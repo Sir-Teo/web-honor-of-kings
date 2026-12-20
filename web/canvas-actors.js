@@ -57,10 +57,12 @@ export function canvasActors(quality){
     // Invalidate static towers as well as moving poses on both edges of a hit.
     const amount=body.control?.amount.value||0
     const surface=amount?body.control.surface.value.image:null
+    const armor=body.suit?.visible?body.suit.dissolve?.armorProgress.value??1:null
     // Low can hold a pose for two combat ticks. Paint the contact frame
     // immediately even when the previous frame was already this swing.
     if(t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
-       f.structure!==structure||f.surface!==surface||f.amount!==amount){
+       f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor){
+      f.armor=armor
       f.contact=contact
       f.surface=surface
       f.amount=amount

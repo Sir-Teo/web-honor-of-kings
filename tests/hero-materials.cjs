@@ -13,16 +13,19 @@ async function main(){
       const T=await import('./lib/three.module.min.js')
       const {loadActor,fadeBody,animate,motion,setArmor}=await import('./models.js')
       const {lightBody}=await import('./lighting.js')
+      const {canvasStage}=await import('./canvas-stage.js')
+      const {canvasActors}=await import('./canvas-actors.js')
       const {outline}=await import('./assets/hero-outline.js')
       const renderer=new T.WebGLRenderer({alpha:true})
       renderer.setSize(384,384)
       const camera=new T.OrthographicCamera(-1.8,1.8,3,-.6,.1,30)
       camera.position.z=10
       const scene=new T.Scene()
-      function coverage(){
+      function coverage(snapshots){
         renderer.render(scene,camera)
         const gl=renderer.getContext(),pixels=new Uint8Array(384*384*4)
         gl.readPixels(0,0,384,384,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+        snapshots?.push(pixels)
         let count=0
         for(let i=0;i<pixels.length;i+=4)if(pixels[i]||pixels[i+1]||pixels[i+2]||pixels[i+3])count++
         return count
@@ -71,30 +74,69 @@ async function main(){
       // Isolate the plates and read both color and shadow coverage.
       kaizer.normal.visible=false
       const ages=[0,.17,.4,7.83,8,undefined]
-      const phases=()=>ages.map(age=>{
+      const snapshots=[]
+      const phases=frames=>ages.map(age=>{
         setArmor(kaizer,true,age)
-        return coverage()
+        return coverage(frames)
       })
-      const plates=phases()
+      const plates=phases(snapshots)
       scene.overrideMaterial=kaizer.suit.customDepthMaterial
       const depth=phases()
       scene.overrideMaterial=null
       setArmor(kaizer,false)
       if(coverage())throw Error('expired suit visible')
-      for(const [quality,webgl] of [['eco',true],['high',false]]){
-        const body=await loadActor(193,quality,webgl,true)
-        lightBody(body,quality)
+      scene.remove(kaizer)
+      for(const webgl of [true,false]){
+        const body=await loadActor(193,'eco',webgl,true)
+        lightBody(body,'eco')
         setArmor(body,true,0)
-        if(body.armorMask||body.suit.dissolve||!body.suit.visible)throw Error('unexpected fallback')
+        if(body.suit.dissolve||!body.suit.visible)throw Error('unexpected fallback')
       }
+      const cpu=await loadActor(193,'high',false,true)
+      lightBody(cpu,'high')
+      if(cpu.suit.customDepthMaterial)throw Error('WebGL resources in Canvas')
+      animate(cpu,await motion(193,'Idle_Suit'),.35)
+      scene.add(cpu)
+      cpu.normal.visible=false
+      const stage=canvasStage('high')
+      stage.setSize(192,192)
+      const ctx=stage.domElement.getContext('2d')
+      const software=ages.map((age,index)=>{
+        setArmor(cpu,true,age)
+        stage.render(scene,camera)
+        const pixels=ctx.getImageData(0,0,384,384).data
+        let count=0,difference=0
+        for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+          const on=!!pixels[4*(384*y+x)+3]
+          if(on)count++
+          if(on!==!!snapshots[index][4*(384*(383-y)+x)+3])difference++
+        }
+        if(difference>plates[index]*.035+5)throw Error('mask mismatch '+[age,count,plates[index],difference])
+        return count
+      })
+      stage.dispose()
+      // A stopped battle clock must still repaint on changes to the mask.
+      const battle=await loadActor(193,'standard',false)
+      battle.normal.visible=false
+      animate(battle,await motion(193,'Idle_Suit'),.35)
+      const actors=canvasActors('standard'),models=new Map([[{},battle]])
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=256
+      const c=canvas.getContext('2d')
+      const cached=ages.map(age=>{
+        c.clearRect(0,0,256,256)
+        setArmor(battle,true,age)
+        actors.paint(c,models,()=>[128,170],30,1)
+        return c.getImageData(0,0,256,256).data.filter((v,i)=>i%4===3&&v).length
+      })
       renderer.dispose()
-      return {skins,samples,plates,depth}
+      return {skins,samples,plates,depth,software,cached}
     })
     assert.deepEqual(errors,[])
     assert.equal(result.skins,20)
     assert.ok(result.samples.every(v=>v>50),JSON.stringify(result))
     assert.ok(result.samples[0]>result.samples[2])
-    for(const [empty,start,full,end,expired,held] of [result.plates,result.depth]){
+    for(const [empty,start,full,end,expired,held] of [result.plates,result.depth,result.software,result.cached]){
       assert.equal(empty,0)
       assert.equal(expired,0)
       assert.equal(full,held)

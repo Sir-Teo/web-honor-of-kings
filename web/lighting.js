@@ -93,8 +93,8 @@ export function lightBody(body,quality){
     part.castShadow=true
     if(!part.isSkinnedMesh)return
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()
-    if(part===body.suit&&body.armorMask){
-      if(!part.dissolve)armorMaterial(part,body.armorMask,shade)
+    if(part===body.suit&&part.dissolve){
+      if(body.renderHero&&!part.customDepthMaterial)armorMaterial(part,shade)
     }else part.material.onBeforeCompile=part.mobileSkin?lightSkin:part.material.heroLight?shadeMapped:shade
     if(outlined&&part!==body.suit&&!part.outline)outlineSkin(part,body.preview)
   })

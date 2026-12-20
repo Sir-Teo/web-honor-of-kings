@@ -104,12 +104,15 @@ export function hurtWeights(mesh,power,light){
 
 // Linear filtering across the edges of a repeated 128 x 128 texture.
 // The APK squares the filtered RGB. Blend in the same space as hit flashes.
-function mineral(base,s,amount,x,y,channel){
+function repeat128(s,x,y,channel){
   const a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b
   const x0=(a&127)*4+channel,x1=((a+1)&127)*4+channel
   const y0=(b&127)*512,y1=((b+1)&127)*512
   const top=s[y0+x0]*(1-fx)+s[y0+x1]*fx,bottom=s[y1+x0]*(1-fx)+s[y1+x1]*fx
-  const color=top*(1-fy)+bottom*fy
+  return top*(1-fy)+bottom*fy
+}
+function mineral(base,s,amount,x,y,channel){
+  const color=repeat128(s,x,y,channel)
   return amount===1?color:Math.sqrt((1-amount)*base*base+amount*color*color)
 }
 
@@ -135,6 +138,10 @@ export function raster(mesh,points,frame,depth,stride,heights){
   const cutout=wind&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
   const surface=frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
+  const armor=mesh.dissolve,progress=armor?.armorProgress.value
+  if(progress===0)return
+  const plates=progress<1&&diffuse(armor.armorMask.value.image).rgba
+  const offset=plates&&armor.armorOffset.value,edge=plates&&armor.armorEdge.value
   const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
   const light=mesh.mobileSkin&&skinLights.get(mesh)
   const edges=(hurt||light)&&hurtWeights(mesh,hurt?.[3],light)
@@ -184,6 +191,18 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
+        if(plates){
+          // Match the shader before writing depth. The base body must
+          // remain visible through gaps opened by the scrolling mask.
+          const sx=(maskX+offset.x)*128-.5,sy=(maskY-offset.y)*128-.5
+          const value=repeat128(plates,sx,sy,1)*(.9/255)+.05+progress*1.33
+          if(value<1)continue
+          const glow=255*255*(value<1+armor.armorWidth.value?1:
+            (1-repeat128(plates,sx,sy,2)/255)*(1-progress))
+          R=Math.sqrt(R*R+glow*edge.r)
+          G=Math.sqrt(G*G+glow*edge.g)
+          B=Math.sqrt(B*B+glow*edge.b)
+        }
         if(light){
           R*=cloud[0];G*=cloud[1];B*=cloud[2]
         }

@@ -25,25 +25,27 @@ function dissolve(shader,uniforms,depth){
   `)
 }
 
-export function armorMaterial(mesh,map,lighting){
+export function armorMask(mesh,map){
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.generateMipmaps=false
   map.minFilter=map.magFilter=T.LinearFilter
-  const uniforms=mesh.dissolve={
+  mesh.dissolve={
     armorMask:{value:map},armorProgress:{value:1},armorOffset:{value:new T.Vector2()},
     armorEdge:{value:new T.Color().fromArray(suit.edge).convertSRGBToLinear()},
     armorWidth:{value:suit.width}
   }
+  mesh.material.addEventListener('dispose',()=>map.dispose())
+}
+
+export function armorMaterial(mesh,lighting){
+  const uniforms=mesh.dissolve
   mesh.material.onBeforeCompile=shader=>{
     lighting(shader)
     dissolve(shader,uniforms,false)
   }
   const depth=mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:mesh.material.map})
   depth.onBeforeCompile=shader=>dissolve(shader,uniforms,true)
-  mesh.material.addEventListener('dispose',()=>{
-    depth.dispose()
-    map.dispose()
-  })
+  mesh.material.addEventListener('dispose',()=>depth.dispose())
 }
 
 // No material animation curve was present in Spell3. Use the duration of

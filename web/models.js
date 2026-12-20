@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 
 import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
-import {armorPhase} from './armor-material.js'
+import {armorPhase,armorMask} from './armor-material.js'
 import {outline} from './assets/hero-outline.js'
 
 const cache = new Map()
@@ -42,7 +42,7 @@ export async function loadBody(id,detail=false,lit=detail) {
       bodyFactory(id),cached('193-mask',()=>new T.TextureLoader().loadAsync('./assets/193-mask.png')).catch(()=>null)
     ])
     const body=make()
-    body.armorMask=mask
+    if(mask)armorMask(body.suit,mask)
     return body
   }
   if(id===110&&lit){
@@ -76,7 +76,7 @@ export async function loadBody(id,detail=false,lit=detail) {
 export async function loadActor(id,quality,webgl,preview=false){
   if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
   const detail=preview?quality!=='eco':webgl&&quality==='high'
-  const body=await loadBody(id,detail,webgl&&quality!=='eco')
+  const body=await loadBody(id,detail,(webgl||id===193)&&quality!=='eco')
   if(quality!=='eco'&&outline.heroes.includes(id)){
     for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit)part.mobileSkin=true
   }
