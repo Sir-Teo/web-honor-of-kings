@@ -16017,6 +16017,86 @@
     "control": "Button_Close",
     "form": "hero-select/most-used"
   },
+  "ban-pick/presets": {
+    "key": "29d11bb35be679e8",
+    "sha256": "645309b4b43641bb92bde57608468dff513317714f1ecd41aa029de673714c1e"
+  },
+  "ban-preset-cancel.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      465,
+      451,
+      605,
+      507
+    ],
+    "sprite": "GolbalB_tn_vL1Bleu",
+    "control": "Button_Cancel",
+    "form": "ban-pick/presets"
+  },
+  "ban-preset-tab.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1880,
+      560,
+      1948,
+      614
+    ],
+    "sprite": "GolbalF_ram_eSelcetBg_ext",
+    "control": "select",
+    "form": "ban-pick/presets"
+  },
+  "ban-pick/preset-list": {
+    "key": "28bf833efa6e7aea",
+    "sha256": "a7b7f2eaf514ecc7e4f8c4a6471f0ff6fc0a15612d1630cc9ea980b86ed1f522"
+  },
+  "ban-preset-edit.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1114,
+      520,
+      1172,
+      578
+    ],
+    "sprite": "GolbalB_tn_iXuGai",
+    "control": "Button",
+    "form": "ban-pick/preset-list"
+  },
+  "ban-preset-lock.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1952,
+      570,
+      1998,
+      616
+    ],
+    "sprite": "GolbalI_conL_ock",
+    "control": "Lock",
+    "form": "ban-pick/preset-list"
+  },
+  "ban-preset-unknown.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      98,
+      272,
+      124,
+      298
+    ],
+    "sprite": "HreoSeelct_cIon_nUknonwIco2n",
+    "control": "Default",
+    "form": "ban-pick/preset-list"
+  },
+  "ban-preset-bg.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      570,
+      181,
+      698,
+      189
+    ],
+    "sprite": "HreoSeelct_gB_HeorChosoeBg",
+    "control": "Bg",
+    "form": "ban-pick/preset-list"
+  },
   "hero-outline/shader": {
     "key": "6da128789fa09866",
     "sha256": "9f5d9a6c41bd1b119336cee7354db8ddbefe9c4c9eed4a532fb29cd8a5774a4f"

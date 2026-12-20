@@ -67,6 +67,35 @@ def export_selection(hero_sheet):
         colors[side]=[round(x*255) for x in struct.unpack_from('<4f',raw,44)]
     common('select-camp.png',sprite,100,10,control='CampColor',form='hero-select/form',colors=colors)
     export_wanted(common)
+    export_ban_presets(common,hero_sheet)
+
+
+def export_ban_presets(common,hero_sheet):
+    # The editor and the compact list are separate prefabs. Check the
+    # control and atlas references, including the exact serialized name.
+    def panel(form,key,root):
+        objects=list(UnityPy.load(source(form,key)).objects)
+        names={o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+        assert root in names.values() and 'BanHeroList' in names.values()
+        images=[]
+        for obj in objects:
+            if obj.type.name=='MonoBehaviour':
+                raw=obj.get_raw_data()
+                images.append((names[struct.unpack_from('<q',raw,4)[0]],raw))
+        def export(key,control,sprite,w,h,sheet=common):
+            atlas=b'904_Common_GroupCommon_Atlas_LOD2' if sheet==common else b'010_HeroSelect_GroupCommon_Atlas_LOD3'
+            field=struct.pack('<I',len(sprite))+sprite.encode()
+            assert sum(n==control and field in raw and atlas in raw for n,raw in images)==1,key
+            sheet('ban-preset-'+key+'.png',sprite,w,h,control=control,form=form)
+        return export
+    editor=panel('ban-pick/presets','29d11bb35be679e8','Form_Presetting_BanHero')
+    editor('cancel','Button_Cancel','GolbalB_tn_vL1Bleu',140,56)
+    editor('tab','select','GolbalF_ram_eSelcetBg_ext',68,54)
+    bar=panel('ban-pick/preset-list','28bf833efa6e7aea','Pnl_ChangeHero')
+    bar('edit','Button','GolbalB_tn_iXuGai',58,58)
+    bar('lock','Lock','GolbalI_conL_ock',46,46)
+    bar('unknown','Default','HreoSeelct_cIon_nUknonwIco2n',26,26,hero_sheet)
+    bar('bg','Bg','HreoSeelct_gB_HeorChosoeBg',128,8,hero_sheet)
 
 
 def export_wanted(common):
