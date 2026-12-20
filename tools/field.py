@@ -27,6 +27,7 @@ from mvp import export_mvp
 from shadow_warning import export_shadow_warning
 from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units, export_map_indicators
+from map_motion import export_map_motion
 from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls, export_cooldown_flash
@@ -844,6 +845,7 @@ def export_field():
         atlas.crop(rect).save(out/file)
         sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
     export_map_units(atlas)
+    export_map_motion()
     export_map_indicators()
     export_bar_atlases()
     # Reuse APK effects for skills, impacts and defensive fire.

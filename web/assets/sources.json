@@ -20352,5 +20352,189 @@
     "sprite": "Battle_Frame_SkillTagBg",
     "form": "battle/skill-buttons",
     "border": 3
+  },
+  "map-motion/red/clip": {
+    "key": "7e3dd63a6ca60ba7",
+    "sha256": "230dfffd446a1a2b1a8f3ceeea042152cc784aa4a8403d72c30aec97970b3112"
+  },
+  "map-motion/red/prefab": {
+    "key": "00eb828f92142732",
+    "sha256": "e5a590e7eac06a09c543240df56be8fd0e5948be74eb4206235887e80398084e"
+  },
+  "map-motion/blue/clip": {
+    "key": "7ea02d446cef8759",
+    "sha256": "884a07ce9f7d9b38dc9f23a5e6ac9667e6f1b927cf1d631bade92087eeba976f"
+  },
+  "map-motion/blue/prefab": {
+    "key": "aff2f8291d76429b",
+    "sha256": "e806942a1c59017485f29ecddcff21f31e1dfb8cae7b21155a28f361b07ce3a7"
+  },
+  "map-motion/plane": {
+    "key": "5211cd1940249544",
+    "sha256": "08c655f678cc6ed477c6e2cf3df5c4397706a5d023020406d99c77870cf56dd5"
+  },
+  "map-motion/attack/prefab": {
+    "key": "7c9f545a2eb43142",
+    "sha256": "e65d4b61993a416ff9013375dcdaa133919e1638c6366023af086384cc2d89d9"
+  },
+  "map-motion/attack/controller": {
+    "key": "3e1feba36cf37ee4",
+    "sha256": "8c2b4e5a79af1dbce0d64fb72a8aab74fcf31dc3243c9ba651a0368c97541884"
+  },
+  "map-motion/attack/clip": {
+    "key": "35fc2d19477f8b0d",
+    "sha256": "cdce84e99f1ee9b0c2920da48d805be81460c25301da08a9a4945e7b9a9479d1"
+  },
+  "map-motion/attack/MeshRenderer": {
+    "key": "5c3d2598ce328e6e",
+    "sha256": "597afbca5c78d12ea1078a8dcd8072ca96b28e4115ddac8a11426239a931c615"
+  },
+  "map-motion/attack/MeshRenderer/texture": {
+    "key": "ce0ef36c5c86c72f",
+    "sha256": "4a07b3f0e869994536fb0ba0dd3cf3f38fd354855edc3876525806efd61edd67"
+  },
+  "map-motion/attack/ParticleSystemRenderer": {
+    "key": "87d1812ab504e7d6",
+    "sha256": "01552324083aa2585ac05f4f40908199fb0a4428e081e8a7790b4607d74a5f5d"
+  },
+  "map-motion/attack/ParticleSystemRenderer/texture": {
+    "key": "17f3c09de50fd5c5",
+    "sha256": "98ae59f48a7fea995826719078a7a656b378a4db0fdf7788667685ba4f94beec"
+  },
+  "ping-wave-attack.png": {
+    "key": "99606de8ab72b91b",
+    "sha256": "90b771ac03f7cd6366407b461140f2451623b00eb9a2a4dccb6c58ed3d25a0d8",
+    "match": "visual",
+    "texture": "UI_xdt_jiantou2"
+  },
+  "map-motion/retreat/prefab": {
+    "key": "5b9adf6d29ff66d9",
+    "sha256": "e3bef76ecd73e45894ea0ad1dd4f0022856893a4f8eb85ef71bc376cbc4e0b8e"
+  },
+  "map-motion/retreat/controller": {
+    "key": "0195a4f3f3ec91d6",
+    "sha256": "c1f297df7bb6b55b35bdd8f5d94d2af4465b101db114ed3ac1a3876451a872af"
+  },
+  "map-motion/retreat/clip": {
+    "key": "8c1a4392decfdee9",
+    "sha256": "8e4d3360cfd2f8f48b3329de865de0d9b1e4abd83cc5bda06ff026b28b900ab3"
+  },
+  "map-motion/retreat/MeshRenderer": {
+    "key": "9d5deeabafd85302",
+    "sha256": "5bb93cd2e2be214122f97f04985505eac263e1c2eabfe0869a13c4ddc11ffe67"
+  },
+  "map-motion/retreat/MeshRenderer/texture": {
+    "key": "f7b432d345d6ca74",
+    "sha256": "00a245d66089ddd216de7edb86c44d401773bf82142bfad6a907237489e54d04"
+  },
+  "map-motion/retreat/ParticleSystemRenderer": {
+    "key": "cc086aa31ec26b70",
+    "sha256": "41b264f19241432e73f8b942bf3416079652acea155a781feb1dff4baacd2d97"
+  },
+  "map-motion/retreat/ParticleSystemRenderer/texture": {
+    "key": "8a2f4d38d87a9995",
+    "sha256": "faa773555a567c129034ae2b131072e13c8dd19808a850daa5016eff3e568e0b"
+  },
+  "ping-wave-glow.png": {
+    "key": "5ab4e4ba48bb95f5",
+    "sha256": "d7e2d53783356e52ac82ec5a7b275206557dfc42d2c9de9c18b1d763296c1272",
+    "match": "visual",
+    "texture": "UI_glow_CPgq_rlt_009"
+  },
+  "map-motion/gather/prefab": {
+    "key": "11cbaf64a3fc25e4",
+    "sha256": "3aedc16ded3a34020320043b1bdbee09eb9582564e74f9f6325fe18ee21cc80b"
+  },
+  "map-motion/gather/controller": {
+    "key": "250bb1b65740db8b",
+    "sha256": "597965d988b18bd68089b1f84f643dd112f860627ba0a13f94e11539e7acdf10"
+  },
+  "map-motion/gather/clip": {
+    "key": "af5981379db93963",
+    "sha256": "09a07f5fea3eb4661d17bf629126e14ad6b6a71540d16742f396c472f8b36279"
+  },
+  "map-motion/gather/MeshRenderer": {
+    "key": "fa3a10d2e8d932d1",
+    "sha256": "c5255a3837bbd7958e8608fc6fa98aeddddaf75f5ad614617e8fb6c905a58587"
+  },
+  "map-motion/gather/MeshRenderer/texture": {
+    "key": "4986122d3b78f591",
+    "sha256": "affee6a2a368e715825f4b6776e46ee90eaad1e902159abaffe8e710b2a200cf"
+  },
+  "map-motion/gather/ParticleSystemRenderer": {
+    "key": "848bc52316e96c28",
+    "sha256": "1c1f215d6dee690e932e93f878ac4b370d7b3312a747d220ed8749553fee0c93"
+  },
+  "map-motion/gather/ParticleSystemRenderer/texture": {
+    "key": "8a2f4d38d87a9995",
+    "sha256": "faa773555a567c129034ae2b131072e13c8dd19808a850daa5016eff3e568e0b"
+  },
+  "map-motion/caution/prefab": {
+    "key": "355a2a5d478f9eb0",
+    "sha256": "f0c3862a46e41dba25d0013609e714f2d97c12355a667b06b76b57c3f1a25d5e"
+  },
+  "map-motion/caution/controller": {
+    "key": "d050ba8142370e8b",
+    "sha256": "f254a6521790bb084777bf60297912c740fe1c71fa4aed58362fae57db25bb70"
+  },
+  "map-motion/caution/clip": {
+    "key": "62785b1e301165a5",
+    "sha256": "27548978df1481ecd09c62dc97da8b4c6e52fe5d486d60372ed85c4bfad16fb0"
+  },
+  "map-motion/caution/MeshRenderer": {
+    "key": "10fceb5a82a1ec61",
+    "sha256": "4eb05545c03c25194da7fc2b4bea3e16f66301e613e0154a2288319de348bae4"
+  },
+  "map-motion/caution/MeshRenderer/texture": {
+    "key": "163b64b24465115b",
+    "sha256": "2f2db5f12ac3dfe8c50a35292fb6b511b8e0ae619e6610fa8f229e583fe05427"
+  },
+  "map-motion/caution/ParticleSystemRenderer": {
+    "key": "16e80bfe04e52cf6",
+    "sha256": "7f184f855d720dcd7500f8191cf55a738a993c0d018964f099acc8f73749a3b4"
+  },
+  "map-motion/caution/ParticleSystemRenderer/texture": {
+    "key": "0ce358601ed0bcb7",
+    "sha256": "9d251c8a949a18311943627e708e9be90e5bfa76f6444edbb7498356a718e9fb"
+  },
+  "ping-wave-caution.png": {
+    "key": "56a41433c41951e4",
+    "sha256": "ba297a7fc8e4afd21b062dd72392258916c0941034e998b6a41bb7971be6527b",
+    "match": "visual",
+    "texture": "UI_xdt_tanhao2"
+  },
+  "map-motion/missing/prefab": {
+    "key": "1759338125a0d99d",
+    "sha256": "514db5242f705c66f8ba6ec0a6062e06d7e8196a3099dfedd7315a5edd136203"
+  },
+  "map-motion/missing/controller": {
+    "key": "d050ba8142370e8b",
+    "sha256": "f254a6521790bb084777bf60297912c740fe1c71fa4aed58362fae57db25bb70"
+  },
+  "map-motion/missing/clip": {
+    "key": "62785b1e301165a5",
+    "sha256": "27548978df1481ecd09c62dc97da8b4c6e52fe5d486d60372ed85c4bfad16fb0"
+  },
+  "map-motion/missing/MeshRenderer": {
+    "key": "0b80b49d3929bf6f",
+    "sha256": "141bba468430d19a7672eb405732df775b2c5f0b400cb19c66c085267f402ab2"
+  },
+  "map-motion/missing/MeshRenderer/texture": {
+    "key": "6fee1d68dd1ba214",
+    "sha256": "6322accd5cc7976e4210b645e4c5d0eda133f3266bdd781bfd700eca24a0775d"
+  },
+  "map-motion/missing/ParticleSystemRenderer": {
+    "key": "9445a00cc69a6f11",
+    "sha256": "bca279165039332bd9d4901f7c6d44dddb19eea671a3a4a717d82586ae109268"
+  },
+  "map-motion/missing/ParticleSystemRenderer/texture": {
+    "key": "f1166338831dbb06",
+    "sha256": "ad2c81e5aca2a325b89794713479eb3029af631e2a54c45a687d8849215a25df"
+  },
+  "ping-wave-missing.png": {
+    "key": "72aed849a039ddc2",
+    "sha256": "41a125db3da1cafeb109edccdd8307f8d0fc8f13af77a5b9f2c4954cd50c8f13",
+    "match": "visual",
+    "texture": "UI_xdt_wenhao2"
   }
 }
