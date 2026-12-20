@@ -22,11 +22,13 @@ function crystalHighlight(scene,layer,textures){
   })
   map.colorSpace=T.NoColorSpace
   const [u,v,x,y]=layer.speed
+  const fade={threshold:layer.threshold,width:layer.width*.5}
   return {
     draw(base,time){
       map.offset.set(u*time,v*time)
       alphaMap.offset.set(layer.offset[0]+x*time,layer.offset[1]+y*time)
       const mesh=pool.take()
+      mesh.userData.crystalFade=fade
       mesh.position.copy(base.position)
       mesh.scale.copy(base.scale)
       mesh.quaternion.copy(base.quaternion)

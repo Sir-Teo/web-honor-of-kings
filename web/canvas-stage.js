@@ -70,7 +70,11 @@ export function canvasStage(quality,shadows=false){
     }
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh&&!mesh.isSprite||!mesh.geometry.index||!mesh.material.visible||!mesh.material.opacity)return
-      if(mesh.material.map?(!mesh.material.map.image||!mesh.geometry.attributes.uv):mesh.geometry.attributes.uv)return
+      // Recall's column is tinted by an alpha mask alone. It still needs
+      // UVs even though the material has no diffuse map.
+      const {map,alphaMap}=mesh.material
+      if(!!(map||alphaMap)!==!!mesh.geometry.attributes.uv)return
+      if(map&&!map.image||alphaMap&&!alphaMap.image)return
       if(mesh.material.transparent)overlays.push(mesh)
       else draw(mesh)
     })

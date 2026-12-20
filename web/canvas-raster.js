@@ -192,7 +192,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const {geometry,material}=mesh
   const {map}=material
   const {w,h,rgba}=map?diffuse(map.image):{}
-  const repeat=map?.wrapS===RepeatWrapping
+  const repeatX=map?.wrapS===RepeatWrapping,repeatY=map?.wrapT===RepeatWrapping
   const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
   const fx=preview&&material.transparent||mesh.fabric
@@ -204,6 +204,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   if(fx&&map?.matrixAutoUpdate)map.updateMatrix()
   const mat=fx&&map?.matrix.elements
   const wind=mask&&mesh.userData.wind
+  const crystal=mask&&mesh.userData.crystalFade
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
@@ -276,7 +277,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           ty=1-(mat[1]*tx+mat[4]*(1-ty)+mat[7])
           tx=s
         }
-        if(repeat){tx-=Math.floor(tx);ty-=Math.floor(ty)}
+        if(repeatX)tx-=Math.floor(tx)
+        if(repeatY)ty-=Math.floor(ty)
         const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
@@ -327,7 +329,11 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
             const mx=maskPixel(s,mask.w,material.alphaMap.wrapS)
             const my=maskPixel(t,mask.h,material.alphaMap.wrapT)
             const index=(my*mask.w+mx)*4
-            alpha*=wind ? .38+.62*mask.rgba[index+3]/255 : mask.rgba[index+1]/255
+            if(crystal){
+              // Match the golem highlight shader's smoothstep on the moving green mask.
+              const f=Math.min(1,Math.max(0,(mask.rgba[index+1]/255-crystal.threshold)/crystal.width))
+              alpha*=f*f*(3-2*f)
+            }else alpha*=wind ? .38+.62*mask.rgba[index+3]/255 : mask.rgba[index+1]/255
           }
           if(vertex){
             const vtx=vertex.array,l=vertex.itemSize
