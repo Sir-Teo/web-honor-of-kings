@@ -4,7 +4,7 @@ import {winterInterval,winterPulses} from './zhaojun.js'
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
-  return [106,109,112,118,152,184].includes(id)||
+  return [106,109,112,118,152,174,184].includes(id)||
     (id===123||id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
 }
 
@@ -15,7 +15,10 @@ export function beginCastMotion(u,i,t,face){
     return
   }
   const song=id===184&&i!==1
-  const duration=song?(i===0?u.songEnd:u.tuneEnd)-t:
+  // Oak Bolt releases on frame 30 of 76 intervals. Keep the speed tier
+  // from cast time through the rest of the clip, even if a buff expires.
+  const duration=id===174&&i===0?76/(30*u.oak.rate):
+    song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
   u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,step:Infinity}
 }
@@ -27,7 +30,7 @@ export function recoverCast(u,t,channel){
   // Once the player walks out of recovery, a quick stop must not resume
   // the spell. Record the step even if this hero is outside the camera.
   if(!cast.song&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
-  // Daji's 63-frame charm is the longest ordinary cast in this set.
+  // Daji's charm is the longest cast without an explicit duration.
   if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||
      t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
 }

@@ -858,8 +858,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
         if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*staffRate
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
-        if(a==='Spell1'&&u.oakMotion)elapsed=(t-u.oakMotion.start)*u.oakMotion.rate
-        if(a==='Spell3'&&u.vault)elapsed=t-u.vault.start
         if(!defeat&&u.tremor)elapsed=t-u.tremor.start
         if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
         const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&

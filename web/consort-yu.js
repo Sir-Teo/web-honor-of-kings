@@ -8,6 +8,7 @@ export const oakDamage=(rank,bonus)=>740+148*rank+2.3*bonus
 export const vaultDamage=(rank,bonus)=>340+170*rank+bonus
 
 const pos=({x,y})=>({x,y})
+const vaultDuration=36/30
 const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
 export const yuTier=(u,t)=>Math.max(0,Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4)))
 
@@ -28,14 +29,13 @@ export function castYu(g,u,i,{target,v,hit}){
     // The firing pose begins around frame 30 of Spell1.
     const rate=1+.2*yuTier(u,t)
     u.oak={start:t,release:t+1/rate,rate,v:pos(v),damage:oakDamage(rank,bonus),hit}
-    u.oakMotion={start:t,rate}
     u.busy=u.oak.release+.12
     return
   }
   // Spell3 reaches the target around frame 9 and lands around frame 36.
   u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+yuTier(u,t),
-    damage:vaultDamage(rank,bonus),fired:0,hit}
-  u.busy=t+1.2
+    damage:vaultDamage(rank,bonus),fired:0,hit,priorImmunity:u.indomitable||0}
+  u.busy=t+vaultDuration
   u.indomitable=Math.max(u.indomitable||0,u.busy)
 }
 
@@ -45,8 +45,18 @@ function advanceVault(g,u){
   if(!a.impact){
     if(!valid){
       Object.assign(u,a.origin)
-      u.vault=null
+      // The target disappeared before contact. Drop only the immunity
+      // and action lock supplied by this vault.
+      if(u.indomitable===a.start+vaultDuration)u.indomitable=a.priorImmunity
+      if(u.busy===a.start+vaultDuration)u.busy=g.time
+      u.vault=u.castMotion=null
       return
+    }
+    const d=dist(a.origin,e)
+    if(d>0){
+      const dx=e.x-a.origin.x,dy=e.y-a.origin.y
+      u.face={x:dx/d,y:dy/d}
+      if(u.castMotion)u.castMotion.yaw=Math.atan2(dx,dy)
     }
     Object.assign(u,interpolate(a.origin,e,Math.min(1,elapsed/.3)))
     if(elapsed<.3)return
@@ -67,7 +77,7 @@ function advanceVault(g,u){
       release,height:2.15,distance:dist(origin,e),
       damage:a.damage*(n===0?1:n===1?.6:.2)})
   }
-  if(elapsed>=1.2){
+  if(elapsed>=vaultDuration){
     Object.assign(u,a.origin)
     u.vault=null
     u.vaultSpeed=g.time+4
@@ -89,7 +99,7 @@ export function advanceYu(g,dt){
     if(u.vault)advanceVault(g,u)
     const a=u.oak
     if(!a)continue
-    if(u.stun>g.time||u.silence>g.time){u.oak=null;u.busy=0;continue}
+    if(u.stun>g.time||u.silence>g.time){u.oak=u.castMotion=null;u.busy=0;continue}
     if(g.time<a.release)continue
     u.oak=null
     g.oakBolts.push({u,...pos(u),origin:pos(u),v:a.v,hit:a.hit,damage:a.damage,

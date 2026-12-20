@@ -86,6 +86,24 @@ test('Protecting Winds plus equipment can cross a speed threshold',()=>{
   assert.equal(u.vault.bolts,2)
 })
 
+test('Vaulting Shot turns with a moving target through impact and releases a lost target',()=>{
+  const {g,u,v,advance}=setup()
+  u.indomitable=.45
+  assert.ok(g.cast(u,2,aim))
+  v.y+=4
+  advance(4)
+  const yaw=Math.atan2(8,4)
+  assert.ok(Math.abs(u.castMotion.yaw-yaw)<1e-6)
+  assert.ok(Math.abs(Math.atan2(u.face.x,u.face.y)-yaw)<1e-6)
+  v.life++
+  advance(1)
+  assert.deepEqual([u.x,u.y],[50,50])
+  assert.equal(u.indomitable,.45)
+  assert.equal(u.vault,null)
+  assert.ok(u.busy<=g.time&&u.cd[2]>g.time)
+  assert.ok(!u.vaultSpeed)
+})
+
 test('an actual six-slot build reaches the six-bolt threshold and selling removes Storm Strike',async()=>{
   const {purchase,indexOf,sell}=await import('../web/equipment.js')
   const {g,u,v,advance}=setup()

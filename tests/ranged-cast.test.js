@@ -6,11 +6,12 @@ import {heroes} from '../web/heroes.js'
 import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
 
-function cast(id,i,aim={x:1,y:0}){
+function cast(id,i,aim={x:1,y:0},speed=0){
   const g=new Match(heroes.find(h=>h.id===id))
   g.bot=()=>{}
   const u=g.player
   Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4})
+  if(speed)u.bonus={speed}
   Object.assign(g.heroes[5],{x:56,y:50})
   assert.ok(g.cast(u,i,aim),id+' slot '+i)
   const name=u.action
@@ -21,23 +22,23 @@ function cast(id,i,aim={x:1,y:0}){
   return {g,u,clip,pose}
 }
 
-test('all 27 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 30 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    assert.equal(u.busy,.65)
+    assert.equal(u.busy,id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=63/30)
-    assert.equal(pose(.66).name,u.action)
+    assert.equal(pose(u.busy+.01).name,u.action)
     assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     assert.equal(pose(duration-.08).base,'Idle')
     assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,27)
+  assert.equal(count,30)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
@@ -88,4 +89,52 @@ test('charm faces its chosen hero and steerable abilities keep their own pose cl
   const {pose}=cast(109,1,{x:0,y:-1})
   assert.equal(pose(.05).yaw,Math.PI/2)
   for(const [id,i] of [[142,2],[153,2],[169,0]])assert.equal(cast(id,i).u.castMotion,null)
+})
+
+test('Oak Bolt keeps the draw and recovery at the launch speed through all six tiers',()=>{
+  for(let tier=0;tier<=5;tier++){
+    const {g,u,clip,pose}=cast(174,0,{x:1,y:0},40*tier)
+    const rate=1+.2*tier
+    assert.equal(u.oak.rate,rate)
+    assert.equal(u.castMotion.duration,(clip.rows.length-1)/(clip.rate*rate))
+    assert.ok(Math.abs(pose(u.oak.release).elapsed*clip.rate-30)<1e-6)
+    u.bonus={speed:0}
+    for(let i=0;i<Math.ceil(u.busy*30)+4;i++)g.tick(1/30)
+    assert.ok(g.time>u.busy&&!u.oak)
+    assert.ok(Math.abs(pose(g.time).elapsed-g.time*rate)<1e-6)
+    assert.equal(pose(g.time).yaw,Math.PI/2)
+    g.attack(u,g.heroes[5])
+    assert.equal(pose(g.time),undefined)
+  }
+})
+
+test('silencing the draw or losing the vault target before contact cancels the animation',()=>{
+  const bolt=cast(174,0)
+  bolt.u.silence=1
+  bolt.g.tick(.05)
+  assert.equal(bolt.u.castMotion,null)
+  assert.equal(bolt.u.oak,null)
+  assert.equal(bolt.g.oakBolts.length,0)
+  const leap=cast(174,2)
+  leap.g.heroes[5].life++
+  leap.g.tick(.05)
+  assert.equal(leap.u.castMotion,null)
+  assert.equal(leap.u.vault,null)
+  assert.ok(leap.u.busy<=leap.g.time)
+  assert.equal(leap.u.indomitable,0)
+})
+
+test('a step blends out Protecting Winds without ending the buff or restarting the cast',()=>{
+  const {g,u,pose}=cast(174,1)
+  g.input.move={x:0,y:-1}
+  for(let n=0;n<5;n++)g.tick(.1)
+  g.tick(.08)
+  assert.equal(pose(g.time).base,'Run')
+  assert.equal(pose(g.time,true).name,'Run')
+  assert.ok(Math.abs(pose(g.time).weight-.5)<1e-6)
+  g.input.move={x:0,y:0}
+  g.tick(.1)
+  assert.ok(u.winds>g.time)
+  assert.equal(u.castMotion,null)
+  assert.equal(pose(g.time),undefined)
 })
