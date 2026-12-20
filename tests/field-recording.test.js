@@ -1,0 +1,131 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {recordMatch,recent} from '../web/history.js'
+import {loadReplay} from '../web/replay-store.js'
+
+function recording(){
+  const g=new Match(heroes.find(h=>h.id===166))
+  Object.assign(g.player,{x:45,y:50})
+  beginRecording(g)
+  return g
+}
+function at(g,time){
+  g.time=time
+  captureFrame(g)
+}
+function replay(g){
+  return fieldPlayback(g,structuredClone(finishRecording(g).field))
+}
+
+test('3D playback preserves combat boundaries and still interpolates motion across a backwards seek',()=>{
+  const g=recording(),p=g.player
+  Object.assign(p,{moving:true,runYaw:Math.PI/2,runDistance:0})
+  at(g,.1)
+  Object.assign(p,{x:46,runDistance:1})
+  at(g,.2)
+  Object.assign(p,{action:'Atk1',attackAt:.22,busy:.68,moving:false})
+  p.swingMotion={action:p.action,start:.22,yaw:1,contact:.45}
+  at(g,.22)
+  p.swingMotion.fired=.47
+  at(g,.47)
+  Object.assign(p,{recall:7.71})
+  at(g,.71)
+  Object.assign(p,{x:4,y:96,recall:0})
+  at(g,7.71)
+  const {game,seek}=replay(g)
+  const actor=game.player
+  seek(7.71,0)
+  assert.equal(actor.x,4)
+  seek(.15,0)
+  assert.equal(actor.x,45.5)
+  assert.ok(Math.abs(actor.runDistance-.5)<1e-6)
+  assert.equal(actor.swingMotion,undefined)
+  assert.equal(actor.action,'Idle')
+  assert.equal(actor.recall,0)
+  seek(.23,0)
+  assert.equal(actor.action,'Atk1')
+  assert.equal(actor.swingMotion.fired,undefined)
+  seek(.48,0)
+  assert.equal(actor.swingMotion.fired,.47)
+  seek(7.7,0)
+  assert.equal(actor.recall,7.71)
+  assert.equal(actor.x,46)
+  assert.equal(g.player.x,4)
+  assert.notEqual(p,actor)
+})
+
+test('camera changes restore lane models, arrows in flight, merged damage and fallen units',()=>{
+  const g=recording(),e=g.heroes[5]
+  const u=g.add(0,'minion',{x:49,y:50},10,20,7)
+  Object.assign(u,{skin:'archer0',lane:1})
+  const shot={u,v:e,life:e.life,x:49,y:50,laneType:'archer',height:.5,flightDistance:5}
+  g.shots.push(shot)
+  u.windup=shot
+  at(g,.1)
+  u.windup=null
+  at(g,.2)
+  Object.assign(shot,{x:51,height:1.1})
+  at(g,.3)
+  g.shots=[]
+  const hit=g.effect('number',e,e,null,1,1,'20')
+  hit.target=e
+  at(g,.4)
+  hit.text='60'
+  g.units.splice(g.units.indexOf(u),1)
+  at(g,.5)
+  g.time=.6
+  g.hurt(g.player,e,1e6)
+  at(g,.6)
+  const {game,seek}=replay(g)
+  seek(.6,5)
+  assert.equal(game.input.spectator,game.heroes[5])
+  assert.equal(game.input.spectator.hp,0)
+  assert.equal(game.input.spectator.defeat.at,.6)
+  assert.ok(!game.units.some(a=>a.skin))
+  seek(.51,2)
+  assert.equal(game.fx[0].text,'60')
+  assert.equal(game.heroes[5].defeat,undefined)
+  seek(.41,0)
+  assert.equal(game.fx[0].text,'20')
+  assert.equal(game.fx[0].target,undefined)
+  assert.equal(game.shots.length,0)
+  seek(.25,5)
+  assert.ok(Math.abs(game.shots[0].x-50)<1e-5)
+  assert.ok(Math.abs(game.shots[0].height-.8)<1e-5)
+  assert.equal(game.shots[0].v,game.heroes[5])
+  assert.equal(game.shots[0].u.skin,'archer0')
+  seek(.19,0)
+  assert.equal(game.shots.length,0)
+  seek(0,0)
+  assert.ok(!game.units.some(a=>a.skin))
+})
+
+test('report playback restores recorded lineups and precise hp after real combat ticks',async()=>{
+  const g=recording(),sample=[]
+  g.order({x:50,y:50})
+  for(let i=0;i<1200;i++){
+    g.tick(1/30)
+    captureFrame(g)
+    if((i+1)%90===0)sample.push([g.time,g.units.map(u=>[u.kind,u.skin,u.x,u.y,Math.ceil(u.hp)])])
+  }
+  g.winner=0
+  recordMatch(g)
+  const [report]=recent()
+  const track=structuredClone(await loadReplay(report.replayKey))
+  const {game,seek}=fieldPlayback(report,track.field)
+  for(const [t,rows] of sample.reverse()){
+    seek(t,0)
+    assert.equal(game.units.length,rows.length)
+    rows.forEach(([kind,skin,x,y,hp],i)=>{
+      const u=game.units[i]
+      assert.equal(u.kind,kind)
+      assert.equal(u.skin,skin)
+      assert.ok(Math.hypot(u.x-x,u.y-y)<.003)
+      assert.equal(u.hp,hp)
+    })
+  }
+})

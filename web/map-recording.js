@@ -1,3 +1,5 @@
+import {fieldRecorder} from './field-recording.js'
+
 // A recording is separate from the simulation and cannot reveal fogged units
 // to the live minimap. One packed frame per six ticks, plus event boundaries.
 const recordings=new WeakMap()
@@ -9,13 +11,14 @@ const coord=v=>Math.min(255,Math.max(0,Math.round(v*2.55)))
 
 export function beginRecording(g){
   if(g.practice||g.heroes.length!==10||recordings.has(g))return
-  recordings.set(g,{frames:[],period:.2,next:0,events:0})
+  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder()})
   captureFrame(g)
 }
 
 export function captureFrame(g,force=false){
   const rec=recordings.get(g)
   if(!rec)return
+  rec.field.capture(g,force)
   const events=g.combatLog.length+g.objectives.length
   const due=g.time+1e-7>=rec.next
   if(!due&&!force&&events===rec.events)return
@@ -61,7 +64,7 @@ export function finishRecording(g){
   frames.forEach(({bytes},i)=>offsets[i+1]=offsets[i]+bytes.length)
   const data=new Uint8Array(offsets.at(-1))
   frames.forEach(({bytes},i)=>data.set(bytes,offsets[i]))
-  return {version:1,ids:g.heroes.map(h=>h.hero.id),sites,times,offsets,data}
+  return {version:1,ids:g.heroes.map(h=>h.hero.id),sites,times,offsets,data,field:rec.field.finish()}
 }
 
 export function matchesReport(track,g){
