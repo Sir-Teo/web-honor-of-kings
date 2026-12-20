@@ -79,7 +79,7 @@ import {chargeReach} from './arthur.js'
 import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
 import {shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
-import {drawEdges,edgeEnemies} from './enemy-edge.js'
+import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
@@ -454,6 +454,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   const inset=aimInset(root.querySelector('#aimInset'),game,radar,bar,aspect)
+  const drawEdges=edgeAlerts(ctx,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
   const hudElements=[...root.querySelectorAll('#portraits,#allies,#score')]
@@ -1996,7 +1997,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.drawImage(collisionIcon,x-width/2,y-height,width,height)
       }
     }
-    drawEdges(ctx,root,bar,portraits,edges,w,h)
+    drawEdges(edges,w,h,t)
   }
   function dewIcon(y){
     const size=flowers?Math.max(15,s):Math.max(21,s*1.85)

@@ -1,6 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {edgeSlots,edgeEnemies} from '../web/enemy-edge.js'
+import {edgeSlots,edgeEnemies,edgeIntro} from '../web/enemy-edge.js'
+
+test('the 22-frame entrance follows each portrait across HUD moves and pauses',()=>{
+  const intro=edgeIntro(),a={},b={}
+  const frames=(time,units,reduced=false)=>intro(units.map(u=>({u})),time,reduced).map(s=>s.frame)
+  assert.deepEqual(frames(50,[a]),[0])
+  assert.deepEqual(frames(50.2,[b,a]),[0,12])
+  assert.deepEqual(frames(50.2,[a,b]),[12,0])
+  assert.deepEqual(frames(50.35,[a,b]),[21,9])
+  assert.deepEqual(frames(50+22/60,[a,b]),[-1,10])
+  assert.deepEqual(frames(50.4,[a]),[-1])
+  assert.deepEqual(frames(50.5,[a,b]),[-1,0])
+  assert.deepEqual(frames(50.6,[a,b],true),[-1,-1])
+  assert.deepEqual(frames(49,[a,b]),[0,0])
+  assert.deepEqual(frames(49.2,[]),[])
+  assert.deepEqual(frames(49.3,[a]),[0])
+})
 
 test('clustered enemies share a screen edge without covering controls or one another',()=>{
   const group=Array.from({length:5},(_,u)=>({x:360,y:280,u}))
