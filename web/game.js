@@ -44,6 +44,7 @@ import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAt
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove,tempestReach} from './kaizer.js'
+import {leaveSweep} from './kaizer-motion.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
@@ -1633,7 +1634,8 @@ export class Match{
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
-          if(s.sweep)flash.sweep=s.sweep
+          if(s.sweep&&s.u.hero.id===193)leaveSweep(this,s.u,v,s.sweep)
+          else if(s.sweep)flash.sweep=s.sweep
           if(s.u.hero?.id===153)flash.gao='swipe'
           if(s.u.hero?.id===129)flash.dian='swing'
           if(s.u.hero?.id===123)flash.halberd='swing'

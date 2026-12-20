@@ -860,7 +860,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===193){
           const armored=defeat?defeat.armored:u.armorUntil>t
           setArmor(m,armored,defeat||reduced.matches?undefined:8-(u.armorUntil-t))
-          const suitMotion=a==='Spell2_1'?u.swingMotion?.tempestArmor??armored:armored
+          // A form change swaps the plates immediately. Keep the original
+          // weapon track through contact, then blend into the current stance.
+          const suitMotion=u.swingMotion&&a===u.swingMotion.action?u.swingMotion.swordArmor:armored
           if(suitMotion&&m.clips[a+'_Suit'])a+='_Suit'
         }
         const legacy=defeat?defeat.legacy:u.legacyUntil>t
@@ -1620,7 +1622,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const [x,y]=screen(f.p,f.height??1)
       ctx.globalAlpha=1-a
       if(f.kind==='bladeSweep'){
-        if(kaizerSprites){
+        if(!fx.kaizer&&kaizerSprites){
           ctx.save()
           ctx.translate(...screen(f.end,1))
           ctx.scale(s,s*aspect)

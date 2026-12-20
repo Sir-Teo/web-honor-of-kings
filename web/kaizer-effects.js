@@ -1,4 +1,4 @@
-import {hitSweep} from './swing-effects.js'
+import {hitSweep,windupSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -14,6 +14,9 @@ export async function kaizerPools(scene){
     pools[name]=effectPool(scene,parts[name],map,name==='slash'?{}:{blending:T.AdditiveBlending})
   }
   pools.flash=effectPool(scene,parts.arc,burst,{blending:T.AdditiveBlending})
+  pools.swordArc=effectPool(scene,parts.arc,arc,{blending:T.AdditiveBlending})
+  pools.finisher=effectPool(scene,parts.finisher,trail,{blending:T.AdditiveBlending})
+  pools.cut.swings=parts.swings
   return pools
 }
 
@@ -26,7 +29,7 @@ export async function kaizerEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,displayPoint=u=>u)=>{
+  return (hidden,visible,displayPoint=u=>u,now=game.time)=>{
     const t=game.time
     for(const u of game.heroes){
       if(!u.hp||u.hero.id!==193||hidden.has(u)||!visible(u))continue
@@ -40,9 +43,10 @@ export async function kaizerEffects(scene,game){
         place('wind',displayPoint(u),.18,t*4,2.9,.55*Math.min(1,remaining*3)).scale.z=3
       }
     }
+    windupSweep(pools,game,hidden,visible,displayPoint,now)
     for(const f of game.fx){
       if(f.sweep&&pools[f.sweep.kind]){
-        hitSweep(f,pools,game,visible)
+        hitSweep(f,pools,game,visible,now)
         continue
       }
       if(!f.kaizer||!visible(f.p)||!inSight(game,f.p,game.player.team))continue

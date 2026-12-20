@@ -231,10 +231,7 @@ function draft(library=false,setup){
     renderer=canvasStage(settings.quality)
   }
   const lighting=settings.shadows&&renderer.isWebGLRenderer?shadowStage(scene,renderer,settings.quality,true):null
-  if(settings.quality!=='eco'){
-    camera.position.y=1.35
-    camera.lookAt(0,0,0)
-  }
+  const stageHeight=settings.quality==='eco'?0:1.35
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight
     if(!w||!h)return
@@ -282,7 +279,7 @@ function draft(library=false,setup){
     if(token!==request||!stage.isConnected)return
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy&&!viewer.held())armorAt=Infinity
-    attackIndex=index;skillSlot=null;preview=clip;played=performance.now()
+    attackIndex=index;suitPreview=suit;skillSlot=null;preview=clip;played=performance.now()
     if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -353,10 +350,16 @@ function draft(library=false,setup){
     const whirl=pick.id===166&&skillSlot===1&&t<5
     const attacking=preview&&skillSlot==null&&attackIndex!=null
     const airSupport=pick.id===112&&skillSlot===2&&t<14
-    // Only the resting pose uses the portrait angle in selection. Skill
-    // sweeps and entrances are framed for the original three-quarter view.
+    // Look down onto Kaizer’s flat strokes. From the usual three-quarter
+    // view the rising stroke is almost exactly edge-on.
+    const sword=pick.id===193&&(attacking||preview&&skillSlot===1)
+    const height=sword?2.4:stageHeight
+    if(camera.position.y!==height){
+      camera.position.y=height
+      camera.lookAt(camera.position.x,0,0)
+    }
     const atRest=!opening&&!preview&&!whirl&&!airSupport
-    const portrait=viewer.active()||atRest&&!armored
+    const portrait=viewer.active()||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)
     const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame):baseFrame
@@ -404,7 +407,8 @@ function draft(library=false,setup){
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
     const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
-    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,(now-skillStart)/1000,recast,attacking?attackIndex:null)
+    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
+      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){

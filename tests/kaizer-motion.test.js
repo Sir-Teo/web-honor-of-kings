@@ -112,3 +112,58 @@ test('steering through Blade Tempest preserves the aim until recovery and cannot
   assert.equal(u.castMotion,null)
   assert.equal(pose(g.time),undefined)
 })
+
+test('all eight sword strokes stay on the attack bearing and leave the correct layered afterimage',async t=>{
+  const T=await import('../web/lib/three.module.min.js')
+  const {kaizerEffects}=await import('../web/kaizer-effects.js')
+  const {swordFrame}=await import('../web/kaizer-motion.js')
+  const parts=JSON.parse(readFileSync('web/assets/kaizer.json'))
+  t.mock.method(globalThis,'fetch',async()=>({json:()=>parts}))
+  t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
+  assert.equal(parts.swings.flat().length,23)
+  const strokes=new Set()
+  for(const suit of [false,true])for(let index=0;index<4;index++){
+    const g=new Match(hero),u=g.player,v=g.heroes[5]
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(u,{x:50,y:50,attackAt:-.8,swing:index-1,armorUntil:suit?2:0})
+    if(index===3)u.bonus.crit=100
+    Object.assign(v,{x:52,y:50,hp:10000,max:10000})
+    g.attack(u,v)
+    const scene=new T.Scene(),paint=await kaizerEffects(scene,g)
+    const visible=()=>scene.children.filter(m=>m.visible&&m.name!==parts.wind.name)
+    const draw=(hidden=false)=>{
+      paint(new Set(hidden?[u]:[]),()=>true)
+      return visible().map(m=>[m.name,...m.position.toArray(),...m.quaternion.toArray(),m.material.opacity])
+    }
+    const {meleeAt,sweep}=g.shots[0]
+    assert.deepEqual(sweep,{kind:suit?'armored':'cut',index,yaw:Math.PI/2})
+    const clip=load('-'+u.action.toLowerCase()+(suit?'_suit':''))
+    assert.ok(Math.abs(meleeAt/u.busy*(clip.rows.length-1)-swordFrame(index,suit))<1e-6)
+    assert.equal(draw().length,0)
+    g.tick(meleeAt*.93)
+    assert.equal(draw(true).length,0)
+    assert.ok(draw().length)
+    assert.equal(v.hp,v.max)
+    v.y+=.5
+    g.tick(meleeAt*.07+.001)
+    assert.ok(v.hp<v.max)
+    assert.deepEqual(g.fx.find(f=>f.sweep).sweep,sweep)
+    const hit=draw()
+    assert.ok(hit.length)
+    u.x-=3
+    u.face={x:0,y:1}
+    assert.deepEqual(draw(),hit)
+    g.tick(.03)
+    const layers=parts.swings[index+4*Number(suit)]
+    const after=draw()
+    assert.deepEqual(after.map(a=>a[0]).sort(),layers.map(l=>parts[l.role].name).sort())
+    assert.ok(after.flat().every(v=>typeof v==='string'||Number.isFinite(v)))
+    strokes.add(JSON.stringify(after))
+    g.tick(.2)
+    assert.deepEqual(draw().map(a=>a[0]),[parts.arc.name])
+    g.tick(.09)
+    assert.equal(draw().length,0)
+  }
+  assert.equal(strokes.size,8)
+})

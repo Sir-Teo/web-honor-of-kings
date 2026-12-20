@@ -5,7 +5,7 @@ import {shape} from './aim.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
-import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
+import {brandRelease,tempestSlash,tempestLaunch,swordSweep,leaveSweep} from './kaizer-motion.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
@@ -137,7 +137,7 @@ export function tempestGuide(g){
 
 // The sword tip crosses the forward arc between frames 8 and 9 of
 // Spell2_1 and at frame 10 of Spell2_1_Suit. Both clips fit the attack lock.
-const contactFrame=armored=>armored?10:8
+export const contactFrame=armored=>armored?10:8
 export const tempestContact=armored=>contactFrame(armored)/(armored?51:37)
 export const tempestPreviewDuration=remaining=>remaining?.65:.5
 export function beginTempest(u,shot){
@@ -147,13 +147,14 @@ export function beginTempest(u,shot){
   const to=tempestLanding(u,shot?.v,u.face)
   u.action='Spell2_1'
   u.empowered=0
-  swingRelease(u,end)
-  u.swingMotion.tempestArmor=armored
+  const yaw=swingRelease(u,end)
+  u.swingMotion.melee=true
+  u.swingMotion.swordArmor=armored
   u.tempestDash={from,to,start,end,shot,life:u.life}
   if(!shot)return
   shot.meleeAt=end
   shot.reach=u.range
-  shot.sweep={kind:armored?'armored':'cut',reverse:0}
+  shot.sweep=swordSweep(0,armored,yaw)
 }
 
 // Both follow-up clips move Bip001 several units forward on frame 1 and
@@ -185,6 +186,7 @@ export function advanceTempest(g,u){
   if(!shot){
     // Swing without inventing a target, impact flash or on-hit reward.
     const tip={x:u.x+u.face.x*1.5,y:u.y+u.face.y*1.5}
-    g.effect('bladeSweep',tip,u,null,.16).sweep={kind:u.swingMotion.tempestArmor?'armored':'cut',reverse:0}
+    u.swingMotion.landed=g.time
+    leaveSweep(g,u,tip,swordSweep(0,u.swingMotion.swordArmor,u.swingMotion.yaw))
   }else if(!shot.done&&distance(u,shot.v)<=u.range)g.shots.push(shot)
 }

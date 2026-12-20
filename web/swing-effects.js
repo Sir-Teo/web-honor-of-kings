@@ -1,36 +1,55 @@
-import {contactFraction} from './melee.js'
+import {Matrix4,Vector3,MathUtils} from './lib/three.module.min.js'
+import {particleFrame} from './particle-frame.js'
+import {fieldLift,meleeClock} from './attack-motion.js'
+import {swordFrame} from './kaizer-motion.js'
 import {inSight} from './vision.js'
 
-// The sword trail wraps around +Y. The armored
-// blade uses a planar mesh whose bright edge lies at the right of its UVs.
-function sweep(pool,kind,reverse,a,x,z,yaw,r){
-  const k=Math.sin(a*Math.PI),turn=(reverse?-1:1)*(a-.5)
-  const mesh=pool.take(.94*Math.min(1,(1-a)*3))
-  const cut=kind==='cut'
-  const offset=cut?-Math.PI/2:Math.PI
-  mesh.rotation.set(-Math.PI/2+turn*.52,yaw+offset+turn*1.8,0,'YXZ')
-  const reach=cut?r*.25:0
-  mesh.position.set(x+reach*Math.cos(yaw),1.03+.23*k,z-reach*Math.sin(yaw))
-  mesh.scale.setScalar(r*(.85+.15*k)/(cut?2.7:.05))
-  return mesh
+const root=new Matrix4(),scale=new Vector3()
+
+// Line up the bright part of the first emitter with sword contact. The
+// prefab contains relative delays, but no binding to a character clip.
+export function swordPose(pools,index,suit,secondsFromHit,point,yaw=0){
+  const layers=pools.cut.swings[index+(suit?4:0)]
+  const age=secondsFromHit+layers[0].delay+(suit&&index!==3?.05:.1)
+  if(point){
+    root.makeRotationY(yaw).scale(scale.set(-1.25,1.25,1.25))
+    root.setPosition(point.x,fieldLift,point.y)
+  }
+  for(const layer of layers){
+    const t=age-layer.delay
+    const frame=particleFrame(layer,t)
+    if(!frame)continue
+    const pos=t/layer.life*(layer.spin.length-1),i=Math.floor(pos)
+    const spin=MathUtils.lerp(layer.spin[i],layer.spin[i+1]??layer.spin[i],pos-i)
+    const mesh=pools[layer.role==='arc'?'swordArc':layer.role].take(frame.alpha*layer.tint[3])
+    mesh.position.fromArray(layer.position)
+    mesh.quaternion.fromArray(layer.rotation)
+    mesh.translateZ(t*layer.speed)
+    mesh.rotateZ(-spin)
+    // The draft has team portraits on either side of the character.
+    // Fit the wide combat telegraphs to the showcase sword's reach.
+    mesh.scale.setScalar(frame.width*(point?1:.62))
+    const [r,g,b]=frame.rgb.map((v,j)=>v*layer.tint[j]/255)
+    mesh.material.color.setRGB(r,g,b)
+    if(point)mesh.applyMatrix4(root)
+    else mesh.material.alphaMap=mesh.material.map
+  }
 }
 
-export function hitSweep(f,pools,game,visible){
-  const {kind,reverse}=f.sweep
-  const a=(game.time-f.start)/f.duration
-  if(a<0||a>=1||!visible(f.end)||!inSight(game,f.end,game.player.team))return
-  const dx=f.p.x-f.end.x,dz=f.p.y-f.end.y
-  sweep(pools[kind],kind,reverse,a,f.end.x,f.end.y,-Math.atan2(dz,dx),Math.max(1.7,Math.hypot(dx,dz)+.35))
+export function windupSweep(pools,game,hidden,visible,displayPoint,now){
+  for(const shot of game.shots){
+    const s=shot.sweep
+    if(!s||shot.done||s.kind==='punch')continue
+    const u=shot.u,m=u.swingMotion
+    if(!m||m.contact!==shot.meleeAt||hidden.has(u)||!visible(u)||!inSight(game,u,game.player.team))continue
+    const suit=s.kind==='armored'
+    const progress=(meleeClock(u,game.time,now)-m.start)/(m.contact-m.start)
+    swordPose(pools,s.index,suit,(progress-1)*swordFrame(s.index,suit)/30,displayPoint(u),s.yaw)
+  }
 }
 
-export function previewSweep(pools,id,index,suit,progress,contact){
-  const armored=id===193&&suit
-  const start=contact??contactFraction(id,index,armored)
-  const a=(progress-start)/.24
-  if(a<0||a>=1)return
-  const kind=armored?'armored':'cut'
-  const mesh=sweep(pools[kind],kind,index%2,a,0,0,-Math.PI/2,1.45)
-  mesh.rotation.x+=.32
-  // A transparent selection canvas needs coverage for additive textures.
-  mesh.material.alphaMap=mesh.material.map
+export function hitSweep(f,pools,game,visible,now){
+  if(!visible(f.end)||!inSight(game,f.end,game.player.team))return
+  const {index,kind,yaw}=f.sweep
+  swordPose(pools,index,kind==='armored',game.time===f.start?0:now-f.start,f.end,yaw)
 }

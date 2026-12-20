@@ -2,9 +2,10 @@ import {arc,lightningPools} from './lightning.js'
 import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
 import {previewProjectile} from './ranged-effects.js'
-import {previewSweep} from './swing-effects.js'
+import {swordPose} from './swing-effects.js'
+import {swordFrame} from './kaizer-motion.js'
 import {punchPose} from './lian-po-effects.js'
-import {tempestContact,tempestPreviewDuration} from './kaizer.js'
+import {contactFrame,tempestPreviewDuration} from './kaizer.js'
 import {vaultPreviewDuration} from './wukong.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
@@ -30,7 +31,7 @@ const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 // Keep the floor in frame as the jump rises or the mech extends its arms.
 export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
   if(attacking&&id===193){
-    const zoom=Math.min(.82,aspect/1.53)
+    const zoom=Math.min(.79,aspect/2.14)
     return {zoom,rise:1.14*(1/zoom-1)}
   }
   if(weaponPools[id])return weaponFraming(id,slot,t,aspect,remaining)
@@ -261,7 +262,7 @@ export async function stageEffects(body,id){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
-  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible)=>{
     if(bolts){
       // Odd indices are the close punches. The other four tracks release
       // from different hand positions in the two forms.
@@ -277,7 +278,9 @@ export async function stageEffects(body,id){
     }
     if(attackIndex!=null){
       if(id===105)punchPose(pools,attackIndex,t)
-      else if(id===193)previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
+      else if(id===193){
+        swordPose(pools,attackIndex,attackSuit,t-swordFrame(attackIndex,attackSuit)/30)
+      }
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
         previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation)
@@ -291,7 +294,7 @@ export async function stageEffects(body,id){
       const suit=body.suit.visible
       const age=progress*tempestPreviewDuration(leftClips)
       fighter(leftClips?slot:null,leftClips?age:age+tempestPreviewDuration(1),leftClips,aspect)
-      if(!leftClips)previewSweep(pools,id,0,suit,progress,tempestContact(suit))
+      if(!leftClips)swordPose(pools,0,suit,t-contactFrame(suit)/30)
     }else if(fighter)fighter(slot,t,leftClips,aspect)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)

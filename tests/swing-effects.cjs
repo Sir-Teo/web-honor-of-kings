@@ -36,6 +36,7 @@ async function run(){
         window.field=skillScene.children.filter(m=>m.visible).map(m=>m.name)
         window.loaded=fx.slam&&fx.kaizer&&models.has(game.player)
         window.actor=models.get(game.player)
+        window.knight=models.get(game.heroes[3])
         window.drawnAt=game.time`))
       await patch('game.js',s=>s.replace('matchTeams(pick,pool)',
         '[[105,117,123,193,166],[118,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))'))
@@ -45,7 +46,7 @@ async function run(){
         await press('.roster button:has-text("'+name+'")')
         await p.waitForFunction(n=>window.ready===n,name)
         assert.ok(!await p.evaluate(names=>names.some(n=>visible.includes(n)),[cut,armor]))
-        await p.evaluate(()=>window.sample=.36)
+        await p.evaluate(name=>window.sample=name==='Kaizer'?7/30:.36,name)
         if(hasTouch)await press('.stage canvas')
         else await p.keyboard.press('Space')
         await p.waitForFunction(m=>visible.includes(m),mesh)
@@ -53,12 +54,22 @@ async function run(){
         await p.evaluate(()=>window.sample=.95)
         await p.waitForFunction(m=>!visible.includes(m),mesh)
         if(name==='Kaizer'){
+          const blade=async(i,suit)=>{
+            const frame=(suit?[9,9,8,9]:[7,8,9,9])[i]
+            await p.evaluate(frame=>window.sample=frame/30+.03,frame)
+            await press('.stage canvas')
+            const layers=[suit?armor:cut,'Plane_a_0002']
+            if(!suit&&i)layers.push(armor)
+            if(suit&&i===3)layers.push('daoguang_ryan_015')
+            await p.waitForFunction(([i,layers])=>comboIndex===i&&layers.every(n=>visible.includes(n)),[i,layers])
+            if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'blade'+width+'-'+(i+4*suit)+'.jpg'})
+            await p.evaluate(()=>window.sample=.8)
+            await p.waitForFunction(layers=>!layers.some(n=>visible.includes(n)),layers)
+          }
+          for(let i=1;i<4;i++)await blade(i,false)
           await press('.skills button[title="Invincible Warrior"]')
           await p.waitForFunction(()=>window.suit)
-          await p.evaluate(()=>window.sample=.42)
-          await press('.stage canvas')
-          await p.waitForFunction(m=>visible.includes(m),armor)
-          if(process.env.CAPTURE)await p.screenshot({path:'.work/swing-'+width+'armor.jpg'})
+          for(let i=0;i<4;i++)await blade(i,true)
         }else{
           for(let i=1;i<=4;i++){
             await p.evaluate(()=>window.sample=7/30)
@@ -95,8 +106,14 @@ async function run(){
       await p.evaluate(()=>{hit(0);hit(3);step(.15)})
       await p.waitForFunction(([a,b])=>field.includes(a)&&field.includes(b),[punch,cut])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/swing-'+width+'battle.jpg'})
-      await p.evaluate(()=>{step(.4);hit(3,true);step(.14)})
+      await p.evaluate(()=>{
+        step(.4)
+        hit(3,true)
+        game.heroes[3].armorUntil=game.time+.02
+        step(.14)
+      })
       await p.waitForFunction(([a,b,c])=>!field.includes(a)&&!field.includes(b)&&field.includes(c),[punch,cut,armor])
+      assert.deepEqual(await p.evaluate(()=>[knight.last,knight.suit.visible]),['Atk2_Suit',false])
       await p.evaluate(()=>step(.4))
       await p.waitForFunction(m=>!field.includes(m),armor)
       await p.evaluate(()=>{
