@@ -55,7 +55,7 @@ export function trailPositions(points,now,life,width,array,facing){
     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z
     const x=a.x+dx*f,y=a.y+dy*f,z=a.z+dz*f
     const sx=facing.y*dz-facing.z*dy,sy=facing.z*dx-facing.x*dz,sz=facing.x*dy-facing.y*dx
-    const k=.5*width/Math.max(.0001,Math.hypot(sx,sy,sz))
+    const k=.5*(typeof width==='number'?width:width[i])/Math.max(.0001,Math.hypot(sx,sy,sz))
     const at=6*i
     array[at]=x-sx*k;array[at+1]=y-sy*k;array[at+2]=z-sz*k
     array[at+3]=x+sx*k;array[at+4]=y+sy*k;array[at+5]=z+sz*k

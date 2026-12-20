@@ -1,0 +1,85 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function main(){
+  const browser=await launch()
+  try{
+    for(const [width,height,quality,flat,missing] of [
+      [1280,720,'high'],[390,844,'eco'],[844,390,'standard',true],[740,320,'standard',false,true]
+    ]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:width<1000,reducedMotion:'no-preference'})
+      const errors=[],requests=[]
+      p.setDefaultTimeout(18000)
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('request',r=>requests.push(r.url().split('/').at(-1)))
+      if(missing)await p.route('**/tower-shot.json',r=>r.abort())
+      await p.route('**/field.js',async r=>{
+        const response=await r.fetch()
+        const body=(await response.text()).replace('const skillScene=renderer?scene:new T.Scene()',
+          'const skillScene=window.effects=renderer?scene:new T.Scene()')
+        await r.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const press=s=>width<1000?p.tap(s):p.click(s)
+      await press('#settings')
+      await p.selectOption('[name=quality]',quality)
+      await press('.settings .gold')
+      await press('#play')
+      await p.evaluate(async flat=>{
+        if(flat){
+          const proto=HTMLCanvasElement.prototype,get=proto.getContext
+          proto.getContext=function(type,...args){
+            return this.id==='world'&&type.startsWith('webgl')?null:get.call(this,type,...args)
+          }
+        }
+        const context=CanvasRenderingContext2D.prototype,draw=context.drawImage
+        context.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/defense-red.png'))window.fallback=true
+          return draw.call(this,image,...args)
+        }
+        window.nodes=()=>effects.children.filter(m=>m.name.startsWith('jianta_')&&m.visible)
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          this.time=10
+          window.tower=this.defenses.find(u=>u.team===(flat?0:1)&&u.tier===3&&u.lane===1)
+          const target=flat?this.heroes[5]:this.player
+          if(flat)Object.assign(this.player,{x:tower.x+3,y:tower.y+2})
+          Object.assign(target,{x:tower.x+(flat?8:-8),y:tower.y+(flat?-5:5)})
+          Object.assign(tower,{focus:target,focusAt:9,chain:2})
+          this.attack(tower,target)
+          for(let i=0;i<7;i++)tick.call(this,1/30)
+        }
+      },!!flat)
+      await press('.confirm button')
+      await p.waitForSelector('#score b')
+      if(missing)await p.waitForFunction(()=>window.fallback)
+      else{
+        const name=flat?'jianta_fly_B_03':'jianta_fly_A_03'
+        await p.waitForFunction(key=>nodes().some(m=>m.name===key),name)
+        const mesh=await p.evaluate(()=>nodes().map(m=>({
+          name:m.name,valid:m.geometry.attributes.position.array.every(Number.isFinite)&&m.position.toArray().every(Number.isFinite)
+        })))
+        assert.ok(mesh.every(m=>m.valid))
+        assert.equal(mesh.some(m=>m.name.endsWith('_trail')),quality!=='eco')
+        assert.equal(requests.includes('tower-shot-trail.png'),quality!=='eco')
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'tower-flight'+width+'.jpg'})
+        await p.emulateMedia({reducedMotion:'reduce'})
+        await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,name)
+        await p.emulateMedia({reducedMotion:'no-preference'})
+        await p.evaluate(()=>{game.shots=[];game.time=tower.next-.055})
+        await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,flat?'jianta_xvli_B_01':'jianta_xvli_A_01')
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'tower-charge'+width+'.jpg'})
+        await p.evaluate(()=>tower.stun=game.time+1)
+        await p.waitForFunction(()=>nodes().length===0)
+      }
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log(width,quality,flat?'Canvas':'WebGL',missing?'fallback':'trails and charge')
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

@@ -97,8 +97,16 @@ export function fieldPlayback(report,track,settings={}){
       const p=path.points,j=Math.max(0,floor(p,t,5)),span=p[j+5]-p[j]
       const f=span>0?Math.max(0,(t-p[j])/span):0
       const at=k=>f?p[j+k]+(p[j+k+5]-p[j+k])*f:p[j+k]
-      game.shots.push({...path.props,u:units[path.from].u,v:units[path.to].u,
-        x:at(1),y:at(2),height:at(3),travel:at(4)})
+      const shot={...path.props,u:units[path.from].u,v:units[path.to].u,
+        x:at(1),y:at(2),height:at(3),travel:at(4)}
+      if(shot.towerAt!=null){
+        // The basic shot track already holds every homing turn. Rebuild
+        // just the visible tail, even on the first frame after a seek.
+        shot.towerPath=[]
+        for(let k=Math.max(0,floor(p,t-.8,5));k<=j&&p[k]<t-1e-5;k+=5)
+          shot.towerPath.push({t:p[k],x:p[k+1],y:p[k+3],z:p[k+2]})
+      }
+      game.shots.push(shot)
     }
     const follow=game.heroes[index]
     game.input.spectator=follow

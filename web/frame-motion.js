@@ -194,6 +194,7 @@ export function frameMotion(game,hidden){
       const p=copy(shot)
       p.x+=dx*travel/distance
       p.y+=dy*travel/distance
+      if(shot.towerPath)p.height+=(1-p.height)*travel/distance
       if(shot.distance!=null)advanceRangedFlight(p,travel,distance)
       flight.shots.push(p)
     }

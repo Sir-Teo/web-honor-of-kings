@@ -617,7 +617,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     for(const d of game.defenses){
       const light=defenseLight(d,t)
-      if(light&&!reduced.matches&&inSight(game,d,player.team)){
+      // The 3D emitter handles wind-up. Keep the brief release flash.
+      const release=t-d.attackAt<.14
+      if(light&&(release||!fx.towers||d.kind!=='tower')&&!reduced.matches&&inSight(game,d,player.team)){
         const glow=d.team===player.team?blueCharge:redCharge
         if(glow.naturalWidth){
           const [x,y]=screen(d,3),size=s*(1.8+2.6*light)
@@ -1868,6 +1870,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     for(const shot of frames.flight.shots){
       if(shot.laneType&&fx.lane)continue
+      if(shot.towerAt!=null&&fx.towers)continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){
         const bolt=shot.u.team===player.team?blueShot:redShot

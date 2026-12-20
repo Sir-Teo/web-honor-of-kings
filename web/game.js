@@ -959,6 +959,13 @@ export class Match{
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
     const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    if(u.kind==='tower'){
+      // Keep the release tier after a retarget or the tower's destruction.
+      shot.towerStage=v.hero?Math.min(2,u.chain-1):0
+      shot.towerAt=t
+      shot.height=3
+      shot.towerPath=[]
+    }
     if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
     else if(u.hero?.id===193&&empowered)beginTempest(u,shot)
@@ -1706,6 +1713,13 @@ export class Match{
         // Projectiles can start outside the grid at a spring or hit a hero
         // beyond the usual two-unit terrain margin. Never clamp their flight.
         const heading=dir(s,s.v)
+        if(s.towerPath){
+          // Record the bend before each homing step, including the launch
+          // point. No tower ribbon in the APK lasts longer than 800 ms.
+          s.towerPath.push({t:t-dt,x:s.x,y:s.height,z:s.y})
+          while(s.towerPath.length>1&&s.towerPath[1].t<t-.8)s.towerPath.shift()
+          s.height+=(1-s.height)*s.speed*flight/remaining
+        }
         if(s.distance!=null)advanceRangedFlight(s,s.speed*flight,remaining)
         s.x+=heading.x*s.speed*flight
         s.y+=heading.y*s.speed*flight

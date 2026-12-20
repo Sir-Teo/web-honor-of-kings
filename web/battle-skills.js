@@ -35,6 +35,7 @@ import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
 import {laneShots} from './lane-shots.js'
+import {towerShots} from './tower-shots.js'
 import {battleContacts} from './contact-effects.js'
 
 // Each group owns its effect pool for both teams, including mirror matches.
@@ -50,7 +51,7 @@ const groups=[
   ['gao',gaoEffects,153],['dian',dianEffects,129],['halberd',halberdEffects,123],
   ['wukong',wukongEffects,167],['arthur',arthurEffects,166],['slam',slamModels,105],
   ['kaizer',kaizerEffects,193],['spear',spearModels,538],['fire',flameModels,142],
-  ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots]
+  ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots],['towers',towerShots]
 ]
 
 // Effects consume projected shots and the same actor positions as the field.
@@ -75,7 +76,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
   // The WebGL loading screen accounts for all of these jobs. Canvas can
   // start play immediately with the sprite fallback and load two at a time.
   function preload(){
-    return queue.map(group=>['lightning','tyrant','crystals'].includes(group[0])?load(group).catch(console.warn):load(group))
+    return queue.map(group=>['lightning','tyrant','crystals','towers'].includes(group[0])?load(group).catch(console.warn):load(group))
   }
   function stream(disposed){
     const {common,hero}=game.player
@@ -128,6 +129,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.spear?.(displayPoint,flight.time,hidden,visible)
     fx.fire?.(hidden,visible,flight,reduced)
     fx.lane?.(visible,flight)
+    fx.towers?.(visible,flight,reduced)
     fx.contacts?.draw(visible,reduced)
     fx.smite?.(visible,reduced)
     fx.crystals?.(hidden,visible,reduced)
