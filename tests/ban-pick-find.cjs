@@ -90,6 +90,7 @@ async function run(){
       const choice=await p.getAttribute('#bpGrid [aria-pressed=true]','data-hero')
       await p.clock.fastForward(30001)
       assert.equal(await p.getAttribute('.bpSlot.me','data-pick'),choice)
+      assert.notEqual(await p.evaluate(()=>document.activeElement.id),'bpQuery')
       assert.ok(await field.isHidden())
       assert.equal(await visible.count(),21)
       if(!touch){
@@ -97,6 +98,7 @@ async function run(){
         await key('Escape')
         await key('d')
         await key('2')
+        assert.equal(await p.getAttribute('.bpSlot.me','data-seat'),'1')
         await key('Enter')
         await key('ArrowRight')
         await key('Enter')

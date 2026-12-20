@@ -149,6 +149,12 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   $('#bpSide').onclick=()=>{draft.plan(selected,draft.seat,1-draft.first);render()}
   $('#bpCancel').onclick=()=>{trading=null;render()}
   function search(open){
+    // WebKit can keep delivering keystrokes to the hidden search field
+    // until the next layout after an automatic pick.
+    if(!open){
+      query.blur()
+      laneMenu.blur()
+    }
     if(open&&helping!=null){
       helping=null
       render()
