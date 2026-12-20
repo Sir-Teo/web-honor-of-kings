@@ -1,0 +1,69 @@
+import {controlLock} from './control.js'
+import {landing} from './lu-bu.js'
+import {contacts} from './lian-po.js'
+import {spinDuration} from './wuyan.js'
+
+// Shared with Match.cast. Movement and attack recovery are independent of
+// spell locks. Wuyan and Lian Po can dash during their ultimates.
+export function motionBlocksSkill(u,i,t){
+  return !!(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||
+    u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0||
+    u.rising>t||u.fan&&i===0||u.halberd||u.halberdSlash||u.oak||u.vault||
+    u.tremor&&i!==0||u.hero.id===538&&u.star?.returnAt>t&&i!==2)
+}
+
+export const skillWindow=.5
+const epsilon=1e-8
+
+// Reject long actions immediately. For short lunges, check the actual
+// motion object each tick, since collisions can end them early.
+function canFinish(u,i,t,until){
+  const lock=controlLock(u,t,'skill')
+  if(lock==='Moonguard')return false
+  if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
+  return ![u.chargeDash?.end,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
+    u.quake?.end,u.oak?.release,u.vault&&u.busy,u.rising,u.halberdSlash?.at,
+    u.halberd&&u.halberd.start+landing,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
+    i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]
+    .some(end=>end>until+epsilon)
+}
+
+function eligible(g,u,i,until){
+  const t=g.time
+  if(!u.hp||g.winner!==null||u.recall||u.teleport||g.portal.channel?.u===u||
+     u.beam>t||!u.ranks[i]||!canFinish(u,i,t,until))return false
+  const follow=g.canRecast(u,i)
+  if(u.cd[i]>t&&!follow)return false
+  return follow&&u.hero.id===538||u.mana>=u.hero.cost[i]
+}
+
+// Only a deliberate player release may queue. An unlearned, unaffordable
+// or cooling skill must not fire just because it becomes ready later.
+export function requestSkill(g,i,aim=null,portrait=null){
+  const u=g.player,t=g.time,input=g.input
+  input.bufferedSkill=input.bufferedAttack=null
+  const blocked=motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')
+  if(!blocked||u.hero.id===142&&g.canRecast(u,i))return g.cast(u,i,aim,portrait)
+  const until=t+skillWindow
+  if(!eligible(g,u,i,until)||portrait&&!g.portraitVisible(portrait))return false
+  input.bufferedSkill={i,until,life:u.life,aim:aim&&{...aim},portrait,portraitLife:portrait?.life,
+    lock:input.lock,follow:!!g.canRecast(u,i)}
+  return true
+}
+
+export function advanceSkill(g){
+  const input=g.input,q=input.bufferedSkill
+  if(!q)return
+  const u=g.player,t=g.time,{i,portrait,until}=q
+  if(t>until+epsilon||u.life!==q.life||input.lock!==q.lock||
+    portrait&&(portrait.life!==q.portraitLife||!g.portraitVisible(portrait))||
+    !eligible(g,u,i,until)||q.follow!==!!g.canRecast(u,i)){
+    input.bufferedSkill=null
+    return
+  }
+  if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill'))return
+  // Consume before resolving. Match.cast rechecks range, visibility and
+  // the original gesture from the landing position exactly once.
+  input.bufferedSkill=null
+  g.cast(u,i,q.aim,portrait)
+}

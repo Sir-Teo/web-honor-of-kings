@@ -10,6 +10,8 @@ export const spinSpeed=u=>u.hurricane?.speed||0
 export const shockAndAwe={kind:'area',reach:4,width:3.5,inner:1.8,delay:21/30}
 export const hurricaneHammer={kind:'self',reach:5,inner:3}
 export const hammerBonus=1.5
+const spinPulses=8,spinInterval=.4
+export const spinDuration=spinPulses*spinInterval
 
 export function clearQuake(g,u){
   if(!u.quake)return
@@ -74,7 +76,7 @@ export function advanceHammer(g,u,dt){
     }
   }
   // Spell3 turns once every twelve frames at 30 fps.
-  while(spin&&spin.count<8&&t+1e-8>=spin.start+(spin.count+1)*.4){
+  while(spin&&spin.count<spinPulses&&t+1e-8>=spin.start+(spin.count+1)*spinInterval){
     spin.count++
     if(spin.count<=4){
       const shield=spinShield(u)
@@ -86,7 +88,7 @@ export function advanceHammer(g,u,dt){
       const edge=Math.hypot(u.x-e.x,u.y-e.y)>hurricaneHammer.inner
       spin.hit(e,1,0,0,false,spin.power*(edge?hammerBonus:1))
     }
-    if(spin.count===8){
+    if(spin.count===spinPulses){
       u.spinEnd=spin.start+3.2
       u.hurricane=null
     }

@@ -12,6 +12,7 @@ import {directionalDash} from './dash.js'
 import {recoverSwing} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock} from './control.js'
+import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {recordLoss} from './health-loss.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
@@ -404,6 +405,7 @@ export class Match{
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
+    this.input.bufferedSkill=null
     this.input.bufferedAttack=null
     this.input.autoStopped=true
     this.player.lastStrike=null
@@ -1107,9 +1109,7 @@ export class Match{
       return true
     }
     if(!alive(u)||controlLock(u,t,'skill')||u.beam>t||!u.ranks[i])return false
-    if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0)return false
-    if(u.rising>t||u.fan&&!i||u.halberd||u.halberdSlash||u.oak||u.vault||u.tremor&&i!==0)return false
-    if(id===538&&u.star?.returnAt>t&&i!==2)return false
+    if(motionBlocksSkill(u,i,t))return false
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
       if(released&&u===this.player)this.onVoice?.('burst')
@@ -1630,6 +1630,7 @@ export class Match{
       }
     }
     this.shots=this.shots.filter(s=>!s.done)
+    if(this.input.bufferedSkill)advanceSkill(this)
     this.fx=this.fx.filter(f=>f.start+f.duration>t)
     if(this.warnings.length)this.warnings=this.warnings.filter(w=>w.at>t)
     this.units=this.units.filter(u=>u.kind!=='minion'||alive(u))

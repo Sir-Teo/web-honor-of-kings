@@ -22,10 +22,13 @@ function breaksControl(u,action){
 // A blocked button can still be held to aim. Recheck on release, so a
 // cast prepared during a stun can fire as soon as the control ends.
 export function controlLock(u,t,action){
-  if(u.moonUntil>t)return 'Moonguard'
+  // Fifteen 30 Hz steps can stop a fraction below an exact half second.
+  // Expire on that frame, as with the dash and knock-up timelines.
+  const now=t+1e-8
+  if(u.moonUntil>now)return 'Moonguard'
   if(breaksControl(u,action))return ''
-  if(u.stun>t)return 'Stunned'
-  if(action!=='attack'&&u.silence>t)return 'Silenced'
+  if(u.stun>now)return 'Stunned'
+  if(action!=='attack'&&u.silence>now)return 'Silenced'
   return ''
 }
 

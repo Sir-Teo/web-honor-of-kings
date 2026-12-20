@@ -2019,6 +2019,11 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   filter:grayscale(1) brightness(.65);
   outline:2px solid #f5a5a5;outline-offset:-3px
 }
+.battle #dock .spell[data-queued]{
+  filter:none;outline:2px solid #ffe496;outline-offset:1px;box-shadow:0 0 12px #ffd985
+}
+.battle #dock .spell[data-queued] img{opacity:.42}
+.battle #dock .spell[data-queued] span{color:#ffefbf;font-size:clamp(9px,.78em,14px);text-shadow:0 1px 3px #021329}
 .teamPairs i{position:relative;flex:none}
 .teamPairs i img{display:block}
 .teamPairs i::after{content:'';position:absolute;right:-.22em;bottom:-.18em;width:1.4em;aspect-ratio:1;background:#07192e var(--spell) center/contain no-repeat;border:1px solid #eed6a4;border-radius:50%;pointer-events:none}

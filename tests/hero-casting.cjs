@@ -66,6 +66,9 @@ async function run(){
     await p.waitForFunction(()=>game.input.preview)
     assert.deepEqual(await p.evaluate(()=>casts),[0])
     await p.mouse.click(782,370)
+    // Whirling Strike waits for an active Valiant Charge dash to land.
+    // Check that the simulation spent the cooldown, not just the input.
+    await p.waitForFunction(()=>!game.player.chargeDash&&game.player.cd[1]>game.time)
     assert.deepEqual(await p.evaluate(()=>casts),[0,1])
     await p.click('#pause')
     await p.click('.pauseMenu nav button:nth-child(3)')

@@ -466,6 +466,10 @@ The WebGL effects use five meshes and two animation clips from the APK’s ZhanS
 
 Hold a skill during crowd control to see the remaining lock time. If a stun ends before a silence, basic attacks become available first. The held skill countdown includes both effects. Cooldown and mana requirements still apply. Purify and other control breaks keep their usual exceptions.
 
+Release a ready skill during a short dash, stun or silence and its button reads **Queued**. For example, try **Q → E** with Wuyan. Shock and Awe starts at the landing point, using your aim at release. Another skill replaces the pending one. Tap Attack, right-click, press **Esc** or **X**, or pause to clear it. Moving the joystick or using WASD keeps it. Losing a selected portrait or its lock drops the cast. The game checks the target, mana and cooldown again before firing.
+
+The [S20 control change](https://www.taptap.cn/moment/30012035009875114) describes discarding a pending skill during hard control longer than half a second. This browser uses a single 0.5-second window for remaining control and the end of movement skills. It leaves immediate combos and control breaks available. This timing is an adaptation. Run `node --test tests/skill-buffer.test.js` and `node tests/skill-buffer.cjs` to check combos, aim, cancellation, resource costs and input layouts.
+
 The health bars use three seven-frame Blood_kongzhi clips from the APK for incoming status badges. Reduced motion shows the settled badge immediately. Stunned minions and jungle monsters show a smaller icon with a duration bar. The browser adapts the icon crop and label timing. Run `node tests/control.cjs` to check overlapping effects, touch aiming and keyboard release.
 
 ### Touch layout

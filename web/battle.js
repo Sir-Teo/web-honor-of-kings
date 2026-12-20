@@ -1,4 +1,5 @@
 import {statusStrip} from './status-ui.js'
+import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
 import {resultCall,battleCalls} from './battle-audio.js'
@@ -221,9 +222,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   })
   let previewSlot,dragTarget=null,gesture=null
   function releaseSkill(i,aim,target=dragTarget){
-    g.input.bufferedAttack=null
-    if(i===3)g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
-    else g.cast(p,i,aim,target)
+    if(i===3){
+      g.input.bufferedSkill=g.input.bufferedAttack=null
+      g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
+    }else requestSkill(g,i,aim,target)
   }
   const casting=i=>castMode(settings,pick.id,i)
   function desktopAim(i,owner){
@@ -234,7 +236,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function startPreview(i){
     statuses.close()
     tip.hide()
-    g.input.bufferedAttack=null
+    g.input.bufferedSkill=g.input.bufferedAttack=null
     previewSlot=i
     $('#keys').classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
@@ -272,7 +274,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
     held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingAttack=mouseAim=null
-    g.input.bufferedAttack=null
+    g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
     g.input.move={x:0,y:0}
     resetStick()
@@ -299,7 +301,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!desktop()&&!contacts.size)setLayout(true)
   }
   function cancelWithRightClick(e){
-    if(e.button!==2||aimOwner==null)return false
+    if(e.button!==2||aimOwner==null&&!g.input.bufferedSkill)return false
+    g.input.bufferedSkill=null
     stopAim()
     e.preventDefault()
     e.stopPropagation()
@@ -486,6 +489,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const pen=map.getContext('2d')
   let spellMap=false
   function toggleMap(spell){
+    g.input.bufferedSkill=null
     if(!picker.hidden&&spellMap===spell){picker.hidden=true;return}
     if(aimOwner!=null)stopAim()
     spellMap=spell
@@ -661,6 +665,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     if(e.button!==0||aimOwner!=null)return
+    g.input.bufferedSkill=null
     if(el===overlay&&e.shiftKey){
       const target=view.pickEnemy(e.clientX,e.clientY)
       g.lockTarget(target===g.lockedTarget()?null:target)
@@ -826,7 +831,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function describeControl(button){
     const rank=button.classList.contains('spell')?button.lastElementChild.textContent:''
-    const description=[button.dataset.blocked,rank,button.dataset.damage].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,rank,button.dataset.damage].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -834,7 +839,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     for(const [button,action,i] of controls){
       if(!button)continue
       const reason=p.hp?blocked(action,i):''
-      if((button.dataset.blocked||'')===reason)continue
+      const queued=action==='skill'&&g.input.bufferedSkill?.i===i
+      if((button.dataset.blocked||'')===reason&&button.hasAttribute('data-queued')===queued)continue
+      if(button.hasAttribute('data-queued')!==queued)nextHud=0
+      button.toggleAttribute('data-queued',queued)
       if(reason)button.dataset.blocked=reason
       else delete button.dataset.blocked
       describeControl(button)
@@ -998,6 +1006,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='g'&&common==='teleport'){showDesktop();toggleTeleport();return}
     if(k==='escape'&&p.teleport){cancelTeleport(p);return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
+    if(k==='escape'&&g.input.bufferedSkill){g.input.bufferedSkill=null;return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
     if(['w','a','s','d'].includes(k)){endSteering();layout(true)}
     held.add(k)
@@ -1009,6 +1018,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       pendingAttack=e.shiftKey?'hero':'basic'
     }
     if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
+    if(k===' '||settings.advanced&&(k==='z'||k==='c'))g.input.bufferedSkill=null
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
@@ -1299,6 +1309,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
       b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(!upgrade.hidden?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
+      if(g.input.bufferedSkill?.i===i)b.firstChild.textContent='Queued'
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
     })
