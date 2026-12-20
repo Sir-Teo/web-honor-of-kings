@@ -21076,5 +21076,94 @@
   "tower-shot/jianta_fly_B_03_LOD4": {
     "key": "85b6d4dcf758e93a",
     "sha256": "0a78be94ac3029cd22190a0888519a71108155a66b8b957c60ed8f396f8c7516"
+  },
+  "ban-pick/PanelSwapHero": {
+    "key": "fb848e48c91180f2",
+    "sha256": "4e2af0dc1c906ec545c1327e19c1a955337be13c7ac5ee7e407cbb2b6bbf7c21"
+  },
+  "ban-pick/PanelSwapHero_Display": {
+    "key": "011f219473891785",
+    "sha256": "6cec54de7ded9bdcc82966b8b21d4e2522347cb176c7cb91becb84e0b75ac7bd"
+  },
+  "bp-swap-heroes.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      989,
+      260,
+      1018,
+      284
+    ],
+    "sprite": "HreoSeelct_cIon_xEchagne",
+    "form": "ban-pick/PanelSwapHero"
+  },
+  "ban-pick/PanelSwapBranch": {
+    "key": "3a922ba9e8c2d66b",
+    "sha256": "eeac8e3b63ccaa748c91a4b14cbf7e7dfb585c67e5014d5e8336dce6b92237f5"
+  },
+  "bp-swap-lanes.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      974,
+      140,
+      998,
+      164
+    ],
+    "sprite": "GolbalI_conc_haneg2",
+    "form": "ban-pick/PanelSwapBranch"
+  },
+  "bp-swap-branch.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      930,
+      140,
+      972,
+      182
+    ],
+    "sprite": "GolbalF_ram_eBracnh",
+    "form": "ban-pick/PanelSwapBranch"
+  },
+  "bp-swap-center.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      223,
+      250,
+      234,
+      261
+    ],
+    "sprite": "HreoSeelct_cIon_hSadign_1",
+    "form": "ban-pick/PanelSwapBranch"
+  },
+  "bp-swap-line.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      36,
+      275,
+      52,
+      285
+    ],
+    "sprite": "HreoSeelct_cIon_hSadign_2",
+    "form": "ban-pick/PanelSwapBranch"
+  },
+  "bp-swap-accept.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      706,
+      137,
+      730,
+      161
+    ],
+    "sprite": "GolbalB_tn_oGuGo3u",
+    "form": "ban-pick/PanelSwapBranch"
+  },
+  "bp-swap-cancel.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      287,
+      133,
+      311,
+      157
+    ],
+    "sprite": "GolbalB_tn_lCosetBn11",
+    "form": "ban-pick/PanelSwapBranch"
   }
 }

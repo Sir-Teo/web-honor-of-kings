@@ -235,6 +235,39 @@ def export_ban_pick():
     Image.frombytes('RGBA',(262,50),pixels).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'bp-time.png')
     export_selection(extract)
     export_ban_display(form,extract)
+    export_swaps(form,extract)
+
+
+def export_swaps(form,extract):
+    """Two distinct trades in Form_HeroSelectBanPick, with one shared fade."""
+    from export import json
+    from loading import prefab
+    assert b'010_HeroSelect/FormPart/PanelSwapHero' in form
+    assert b'010_HeroSelect/NewFormPart/PanelSwapBranch' in form
+    motion = dict(rate=60)
+    for panel,key,images in [
+        ('PanelSwapHero','fb848e48c91180f2',[
+            ('heroes','HreoSeelct_cIon_xEchagne',29,24)]),
+        ('PanelSwapBranch','3a922ba9e8c2d66b',[
+            ('lanes','GolbalI_conc_haneg2',24,24),
+            ('branch','GolbalF_ram_eBracnh',42,42),
+            ('center','HreoSeelct_cIon_hSadign_1',11,11),
+            ('line','HreoSeelct_cIon_hSadign_2',16,10),
+            ('accept','GolbalB_tn_oGuGo3u',24,24),
+            ('cancel','GolbalB_tn_lCosetBn11',24,24)])
+    ]:
+        raw,rects,curves,_=prefab(key,panel,'ban-pick')
+        fade=curves(panel,'PanelSwapHero_Display','011f219473891785',motion['rate'])['','m_Alpha']
+        assert motion.setdefault('fade',fade)==fade and len(fade)==47
+        if panel=='PanelSwapHero':
+            assert rects['heroItemCell1'].x==rects['heroItemCell2'].x==68
+        objects=list(UnityPy.load(raw).objects)
+        components=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour']
+        for name,sprite,w,h in images:
+            field=struct.pack('<I',len(sprite))+sprite.encode()
+            assert any(field in data and b'010_HeroSelect_GroupCommon_Atlas_LOD3' in data for data in components)
+            extract('bp-swap-'+name+'.png',sprite,w,h,form='ban-pick/'+panel)
+    (out/'swap-motion.js').write_text('export const swapMotion='+json.dumps(motion,separators=(',',':'))+'\n')
 
 
 def export_ban_display(form,extract):
