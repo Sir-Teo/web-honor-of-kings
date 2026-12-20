@@ -2,10 +2,14 @@
 from struct import pack, unpack_from
 from effect_mesh import effect_geometry
 from export import Image, UnityPy, json, out, rig, source, sources, texture2ddecoder
-from level_up import particle_layer, size_keys
+from level_up import gradient_keys, particle_layer, size_keys
 
 # Tiers are independent. Wuyan's second swing even changes mesh and pivot.
 prefabs = {
+    153: ('LanLingWang', [
+        ('a060313932a7b777','cad24c9558935099'),
+        ('7f4540fccd5ac718','84d75952562299e8'),
+        ('32f84e30609ee422','64bc2d9c76382655')]),
     129: ('DianWei', [
         ('7e7149bf6cb7cdf9','5d6af1ebef04aea4'),
         ('ccec1f985eaca4ab','013c27d8f3642106'),
@@ -22,6 +26,10 @@ prefabs = {
 # Material and Texture2D pointers are verified. Detached streams are visual
 # matches, with the crescent choices checked against the trimmed mesh UVs.
 materials = {
+    'shadow-blade': ('844e6704d6922eff','ae24e83ebc1e769b','ade78cd65f272e10'),
+    'shadow-glow': ('15be53c927b2b910','6dff5e9f1f8dbe39','31a512dac32f560a'),
+    'shadow-base': ('0dfa1ae6ff11394d','878cd553f54a6af2','881a4b3ada27422d'),
+    'shadow-ray': ('c41f51b11640254d','4706dafaf57baf62','3fae7fd60d742325'),
     'axe-shadow': ('77efe7c1c5fdcf31','3d41999e4f1d9aa4','59d4e9066b573142'),
     'axe-edge': ('92d354e240542449','da9cf8d80897abc9','8ac8398598e83cf7'),
     'axe-halo': ('6e9bb04cbcea0539','7be8724149818baf','c5231fb6772c8d45'),
@@ -37,6 +45,7 @@ materials = {
     'shock': ('686565bcba14c62e','77d94b37c513b8dc','2bd55d111978770a')
 }
 meshes = {
+    'shadow-blade':'03de7b2e714c79ff', 'shadow-plane':'421b2a1550609f17',
     'axe-arc':'d1f8766be3411576', 'axe-edge':'3b2ee37b096a9ab1', 'axe-halo':'a227bc69f020e640',
     'staff1':'3d9b845d4f1b967b', 'staff2':'1858bb9f8aeb73bf',
     'rays':'ffd768ce4d07dee7', 'hammer':'7018663ee2dc952f',
@@ -96,11 +105,26 @@ def emitters(hero, index, lod, key, geometry, variant=''):
         node = names[owner]
         p = component.read()
         initial = p.InitialModule
-        burst, = p.EmissionModule.m_Bursts
-        assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,0 if hero==129 else 2,0)
         raw = renderers[owner].get_raw_data()
-        mode = unpack_from('<i',raw,180)[0]
-        if hero==129:
+        # Each additional renderer material adds a serialized PPtr.
+        slots = unpack_from('<i',raw,116)[0]
+        assert slots in (1,2)
+        offset = 180+12*(slots-1)
+        mode = unpack_from('<i',raw,offset)[0]
+        if hero==153 and index==3:
+            assert mode==1 and not p.EmissionModule.m_Bursts and not p.looping
+            assert not p.SizeModule.enabled and not p.EmissionModule.rateOverTime.minMaxState
+            assert initial.startSize.minMaxState==initial.startLifetime.minMaxState==3
+            label='shadow-ray'
+            layer=dict(name=label,delay=round(p.startDelay.scalar,5),**material(label,raw),
+                       **gradient_keys(p),duration=p.lengthInSec,rate=p.EmissionModule.rateOverTime.scalar,
+                       radius=p.ShapeModule.radius.value,life=[initial.startLifetime.minScalar,initial.startLifetime.scalar],
+                       size=[initial.startSize.minScalar,initial.startSize.scalar])
+        elif hero==153:
+            assert mode==4 and initial.maxNumParticles==1 and not initial.size3D
+            label={'daoguang_andi':'shadow-base','daoguang_glow':'shadow-glow',
+                   'daoguang_liang (1)':'shadow-blade','daoguang (2)':'shadow-blade'}[node]
+        elif hero==129:
             label={'daoguang_andi':'axe-shadow','daoguang_01_gl':'axe-edge',
                    'glow (1)':'axe-halo','daoguang_01_bule':'axe-blade'}[node]
             assert mode==4 and initial.maxNumParticles==1 and not initial.size3D
@@ -110,8 +134,11 @@ def emitters(hero, index, lod, key, geometry, variant=''):
         else:
             label = 'hammer' if index<3 else {'pingmian_ring':'ring','quan':'shock'}[node]
             if lod==4 and index==2:label+='-low'
-        layer = dict(name=label, delay=round(p.startDelay.scalar,5), count=int(burst.countCurve.scalar),
-                     angle=initial.startRotation.scalar,**particle_layer(p),**material(label,raw))
+        if label!='shadow-ray':
+            burst, = p.EmissionModule.m_Bursts
+            assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,0 if hero in (129,153) else 2,0)
+            layer = dict(name=label, delay=round(p.startDelay.scalar,5), count=int(burst.countCurve.scalar),
+                         angle=initial.startRotation.scalar,**particle_layer(p),**material(label,raw))
         # Ignore the staging location of the prefab root. Intermediate
         # transforms apply to the emitter origin even in Shape scaling mode.
         chain = []
@@ -129,10 +156,13 @@ def emitters(hero, index, lod, key, geometry, variant=''):
                              depth=size_keys(p.SizeModule.z,initial.startSize.scalar))
         if mode==4:
             mesh = 'staff'+str(index) if hero==167 and index<3 else label
+            if hero==153:
+                layer['hierarchy']=True
+                if label!='shadow-blade':mesh='shadow-plane'
             if label in ('axe-blade','axe-shadow'):mesh='axe-arc'
             link = asset(meshes[mesh],'Mesh','swings/'+mesh)
             assert pack('<q',link.path_id) in raw
-            geometry[mesh],_ = effect_geometry(link.read(),vertex_alpha=mesh in ('rays','axe-edge','axe-arc'))
+            geometry[mesh],_ = effect_geometry(link.read(),vertex_alpha=mesh in ('rays','axe-edge','axe-arc','shadow-blade'))
             layer['mesh']=mesh
             if p.RotationModule.enabled:
                 if p.RotationModule.curve.minMaxState:
@@ -140,10 +170,10 @@ def emitters(hero, index, lod, key, geometry, variant=''):
                 else:
                     layer['spin']=p.RotationModule.curve.scalar
         elif mode==1:
-            assert label.startswith('thrust') and p.UVModule.enabled
+            assert (label.startswith('thrust') or label=='shadow-ray') and p.UVModule.enabled
             uv=p.UVModule
             assert uv.tilesX==1 and not uv.frameOverTime.minMaxState and not uv.startFrame.scalar
-            layer.update(stretch=-unpack_from('<f',raw,200)[0],rows=uv.tilesY,
+            layer.update(stretch=-unpack_from('<f',raw,offset+20)[0],rows=uv.tilesY,
                          row=int(uv.frameOverTime.scalar*uv.tilesY))
         else:
             assert mode==2 and not initial.startSpeed.scalar
@@ -152,6 +182,9 @@ def emitters(hero, index, lod, key, geometry, variant=''):
             assert p.ShapeModule.enabled and p.ShapeModule.angle==0
             layer['speed']=initial.startSpeed.scalar
         layers.append(layer)
+    if hero==153:
+        assert len(layers)==(3 if index<3 and lod==3 else 1)
+        return sorted(layers,key=lambda x:x['name'])
     if hero==129:
         assert len(layers)==(4 if lod==3 else 2)
         order=['axe-shadow','axe-blade','axe-edge','axe-halo']

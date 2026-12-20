@@ -17972,6 +17972,94 @@
     "key": "67783dd0d5086340",
     "sha256": "8b6cb8b99eb5e888296660e6614bfaa342396598b59b13690fe1d735624ca25a"
   },
+  "swings/LanLingWang_attack_01_LOD3/prefab": {
+    "key": "a060313932a7b777",
+    "sha256": "590e7f2aa4ed656421fef55157c08e02ba76aa2119ca7e7b4724d3a18d2e4754"
+  },
+  "swings/shadow-glow/Material": {
+    "key": "15be53c927b2b910",
+    "sha256": "f54b77504b27f378ac1ce33cbaf464dfb1af095ddd745e93730b0137f9a0bcee"
+  },
+  "swings/shadow-glow/Texture2D": {
+    "key": "6dff5e9f1f8dbe39",
+    "sha256": "2ac4d43b8fa553c3d99a655c92b992d4cf0ee0873973f32a4732b9f967151051"
+  },
+  "swing-shadow-glow.png": {
+    "key": "31a512dac32f560a",
+    "sha256": "da673bf64d54fe0e27fed3c92fadab0d12e343a2b9fcf3073dcd531390a320e0",
+    "match": "visual",
+    "texture": "daoguang_RM_02"
+  },
+  "swings/shadow-plane/Mesh": {
+    "key": "421b2a1550609f17",
+    "sha256": "0906e8e3bcfd1003087a7a9768c6324c755cb31058c6c60dcd492c13c1f21153"
+  },
+  "swings/shadow-base/Material": {
+    "key": "0dfa1ae6ff11394d",
+    "sha256": "8411544c2ab377901aee04d28c7abda6510d1e3cf7f7658791569b5f5f710611"
+  },
+  "swings/shadow-base/Texture2D": {
+    "key": "878cd553f54a6af2",
+    "sha256": "b56a6522c2ef1f97fb4c1572d2486af5bcc7dd7b5aa1e1871b189cb225cb76f3"
+  },
+  "swing-shadow-base.png": {
+    "key": "881a4b3ada27422d",
+    "sha256": "9e4823f8f438b68bc0f083cec1c4bc45f4d88da5a7de74d2f252206172eb1378",
+    "match": "visual",
+    "texture": "daoguang_wjf_01"
+  },
+  "swings/shadow-blade/Material": {
+    "key": "844e6704d6922eff",
+    "sha256": "e8359b1a8fc759a4a3f219e5a52b637b4022b4a2c4600cc11a6649f1c69092f4"
+  },
+  "swings/shadow-blade/Texture2D": {
+    "key": "ae24e83ebc1e769b",
+    "sha256": "f2469439bdf98c59b6bfeabeba2cc88d1f4778761266d8372de9fbdaff0a8f29"
+  },
+  "swing-shadow-blade.png": {
+    "key": "ade78cd65f272e10",
+    "sha256": "2f6ae063314a218bc966ee99735c89e7be41a4933ad679cfc77eb046840d6b20",
+    "match": "visual",
+    "texture": "trail_wjf_lanlingwang_02"
+  },
+  "swings/shadow-blade/Mesh": {
+    "key": "03de7b2e714c79ff",
+    "sha256": "efcfbc0527d2d8421fcf98fb2082cec049dd41993c7b8d346c1e9f16f673fc55"
+  },
+  "swings/LanLingWang_attack_02_LOD3/prefab": {
+    "key": "7f4540fccd5ac718",
+    "sha256": "ee587f437a126ce02732212517ed8a2cac6eae8def3217938a0668e5833f6085"
+  },
+  "swings/LanLingWang_attack_03_LOD3/prefab": {
+    "key": "32f84e30609ee422",
+    "sha256": "7cf366fcbcf77212f11f89f919c35171998fa27b50131bb197106d90c37c15ca"
+  },
+  "swings/shadow-ray/Material": {
+    "key": "c41f51b11640254d",
+    "sha256": "e61b066ebea90faaf07954c1b1e734dc3f6913c71a05fe441de2619f275777c4"
+  },
+  "swings/shadow-ray/Texture2D": {
+    "key": "4706dafaf57baf62",
+    "sha256": "273958609aa7b7aab9934f971c0e374931a9c1814ec94c6776ade28aa000f3b0"
+  },
+  "swing-shadow-ray.png": {
+    "key": "3fae7fd60d742325",
+    "sha256": "6858f856cded196d0f0ef7290369172d64129ca2d581b67699be1ec352b93c5f",
+    "match": "visual",
+    "texture": "Ray_a_0007"
+  },
+  "swings/LanLingWang_attack_01_LOD4/prefab": {
+    "key": "cad24c9558935099",
+    "sha256": "19e1c42a610fa3be63deae63092fc065d1048317f5239115fd0407452787d0f2"
+  },
+  "swings/LanLingWang_attack_02_LOD4/prefab": {
+    "key": "84d75952562299e8",
+    "sha256": "468e3451b7470caa439f3d2f20b79c2107f39e72686376437bdbf881fe514cc7"
+  },
+  "swings/LanLingWang_attack_03_LOD4/prefab": {
+    "key": "64bc2d9c76382655",
+    "sha256": "3bd229d09f507834f8522a2775b43cd7f26a7bc93d779301ff5037c26f07ee19"
+  },
   "swings/staff/Material": {
     "key": "0f9a2e50fdfc0f6d",
     "sha256": "9632b55167528a5e1b9b5cf1a707829ed7ce86632f10153ad410ed65c04ffa95"
