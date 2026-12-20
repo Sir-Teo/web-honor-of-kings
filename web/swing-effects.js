@@ -1,6 +1,6 @@
 import {Matrix4,Vector3,MathUtils} from './lib/three.module.min.js'
 import {particleFrame} from './particle-frame.js'
-import {fieldLift,meleeClock} from './attack-motion.js'
+import {fieldLift,attackClock} from './attack-motion.js'
 import {swordFrame} from './kaizer-motion.js'
 import {inSight} from './vision.js'
 
@@ -43,7 +43,7 @@ export function windupSweep(pools,game,hidden,visible,displayPoint,now){
     const u=shot.u,m=u.swingMotion
     if(!m||m.contact!==shot.meleeAt||hidden.has(u)||!visible(u)||!inSight(game,u,game.player.team))continue
     const suit=s.kind==='armored'
-    const progress=(meleeClock(u,game.time,now)-m.start)/(m.contact-m.start)
+    const progress=(attackClock(u,game.time,now)-m.start)/(m.contact-m.start)
     swordPose(pools,s.index,suit,(progress-1)*swordFrame(s.index,suit)/30,displayPoint(u),s.yaw)
   }
 }

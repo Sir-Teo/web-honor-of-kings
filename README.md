@@ -76,6 +76,8 @@ node tools/shot-origins.mjs
 
 The shot exporter samples the APK battle rigs offline for 48 ranged attack clips. Release frames and weapon attachment choices are estimates. The match and hero viewer share the resulting hand and weapon positions, including a separate right-hand track for Consort Yu’s delayed bolt.
 
+On the tick that fires a basic attack, the renderer samples the weapon pose at the actual release time within that tick. This includes both of Consort Yu’s hands, Garuda’s piercing feathers and Devara’s two forms. If Legacy ends during a windup, the releasing hand stays on its original rig through that tick. Low graphics repaints the attack even between cached poses. Run `node tests/shot-poses.cjs` and `CANVAS=1 node tests/shot-poses.cjs` to compare the displayed bones with the APK tracks at high attack speed.
+
 After terrain export, run `node tools/bake-terrain.cjs` with Playwright and Chrome installed. It renders the static APK scene at the battle camera angle into two WebP files using local assets and SwiftShader. Run with `--check` to compare bytes on the same Chrome version.
 
 After cataloging, run `.work/env/bin/python tools/hero_motion.py` to compare all 363 exported hero clips to the APK. The check reads the Animation and Animator components for 21 heroes and Devara’s Legacy form, follows controller references by object ID and re-decodes 18,888 samples. It also checks the source hashes, skeletons and exported transition times. An unassigned clip or a mismatched export fails the check.

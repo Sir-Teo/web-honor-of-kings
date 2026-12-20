@@ -15,10 +15,29 @@ export function swingRelease(u,at){
   return u.swingMotion.yaw
 }
 
+// Yu queues her delayed right-hand bolt before the primary attack.
+// Keep both cues independent of shot insertion order and target count.
+export function aimShot(u,at){
+  const yaw=swingRelease(u,at)
+  if(yaw!=null){
+    const m=u.swingMotion
+    m.first=Math.min(m.first??at,at)
+  }
+  return yaw
+}
+
+export function confirmShot(u,at,t){
+  const m=u.swingMotion
+  if(m?.first==null||m.start!==u.attackAt||m.action!==u.action||
+     at!==m.first&&at!==m.contact||m.released!=null&&at<=m.released)return
+  m.released=at
+  m.fired=t
+}
+
 // The hand turns with the attack clip, even if a target changes direction
 // during windup. Only the caster's translation is sampled at release.
 export function weaponOffset(u,at,[,,forward,side]){
-  const yaw=swingRelease(u,at)
+  const yaw=aimShot(u,at)
   const x=Math.sin(yaw),y=Math.cos(yaw)
   return {x:x*forward+y*side,y:y*forward-x*side}
 }
@@ -38,14 +57,16 @@ export function recoverSwing(u,t){
 // A contact between simulation ticks would otherwise display a pose that
 // has already recoiled. Stop there until the hit is confirmed, then fit the
 // remaining frames inside the original attack lock. Misses finish normally.
-export function meleeClock(u,t,now=t){
+export function attackClock(u,t,now=t){
   const m=u.swingMotion
-  if(!m?.melee||m.start!==u.attackAt||m.action!==u.action)return t
+  if(!m||!m.melee&&m.first==null||m.start!==u.attackAt||m.action!==u.action)return t
+  const tick=m.fired??m.landed,at=m.released??m.contact
+  if(t===tick)return at
+  if(m.first!=null&&t<m.first)return Math.min(now,m.first)
   if(t<m.contact)return Math.min(now,m.contact)
-  if(t===m.landed)return m.contact
-  if(m.landed==null||m.landed>=u.busy)return Math.min(now,u.busy)
-  const progress=Math.max(0,Math.min(1,(now-m.landed)/(u.busy-m.landed)))
-  return m.contact+(u.busy-m.contact)*progress
+  if(tick==null||tick>=u.busy)return Math.min(now,u.busy)
+  const progress=Math.max(0,Math.min(1,(now-tick)/(u.busy-tick)))
+  return at+(u.busy-at)*progress
 }
 
 export function swingPose(u,action,t,legacy,distance){

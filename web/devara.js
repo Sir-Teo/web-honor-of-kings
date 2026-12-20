@@ -1,6 +1,6 @@
 import {thunderHands} from './assets/shot-origins.js'
 export {thunderHands}
-import {fieldLift,weaponOffset} from './attack-motion.js'
+import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {thunderClips} from './heroes.js'
@@ -32,6 +32,7 @@ export function thunderAttack(g,u,v,power){
   const at=t+(u.busy-t)*hand[0]/hand[1]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at,action:u.action,offset:weaponOffset(u,at,hand)}
+  u.swingMotion.legacy=legacy
 }
 
 export function advanceThunderAttack(g,u){
@@ -44,6 +45,7 @@ export function advanceThunderAttack(g,u){
   u.thunderWindup=null
   const d=dist(u,v)
   if(melee&&d>4.2)return
+  confirmShot(u,at,g.time)
   const dx=(v.x-u.x)/(d||1),dy=(v.y-u.y)/(d||1)
   const start={x:u.x+offset.x,y:u.y+offset.y}
   if(!melee){

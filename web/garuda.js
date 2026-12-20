@@ -1,6 +1,6 @@
 import {recastFraction} from './recast.js'
 import {launches} from './ranged.js'
-import {fieldLift,swingRelease} from './attack-motion.js'
+import {fieldLift,aimShot,confirmShot} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
@@ -64,7 +64,7 @@ export function keenFeathers(g,u,power){
   const damage=featherPower(u,power),roll=u.weaponRoll
   const hand=launches[110][u.swing]
   const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
-  swingRelease(u,release)
+  aimShot(u,release)
   g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
 }
@@ -116,6 +116,7 @@ export function advanceFeathers(g,dt){
     if(p.release>g.time)return true
     let reach=0
     if(p.hand){
+      confirmShot(p.u,p.release,g.time)
       const [,,forward,side,height]=p.hand
       p.hand=null
       p.x=p.u.x;p.y=p.u.y

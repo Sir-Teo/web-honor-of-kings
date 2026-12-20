@@ -42,7 +42,7 @@ import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
 import {devaraPose} from './devara-motion.js'
 import {judgmentPreview} from './devara.js'
-import {fieldLift,swingPose,meleeClock} from './attack-motion.js'
+import {fieldLift,swingPose,attackClock} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise} from './ranged.js'
@@ -865,7 +865,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const suitMotion=u.swingMotion&&a===u.swingMotion.action?u.swingMotion.swordArmor:armored
           if(suitMotion&&m.clips[a+'_Suit'])a+='_Suit'
         }
-        const legacy=defeat?defeat.legacy:u.legacyUntil>t
+        // Devara's two forms have different hand bindings and clip lengths.
+        // Use the one that queued the attack through the release frame.
+        const strike=m.legacyClips&&u.swingMotion
+        const legacy=defeat?defeat.legacy:strike?.action===a&&strike.legacy!=null&&
+          (t<strike.contact||t===strike.fired)?strike.legacy:u.legacyUntil>t
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
         const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110)a=glideAction(m,a,t)
@@ -902,7 +906,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           m.rotation.y=u.runYaw??m.rotation.y
         }
         if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
-          const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):meleeClock(u,t,frames.flight.time)
+          const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):attackClock(u,t,frames.flight.time)
           const fraction=(clock-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes,basicAttacks} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {meleeClock} from '../web/attack-motion.js'
+import {attackClock} from '../web/attack-motion.js'
 import {instantiate,animate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
 
@@ -115,14 +115,14 @@ test('the first damage tick shows the contact pose at both attack rates',()=>{
       assert.equal(busy<.5,speed!==0)
       while(g.time+1/30<meleeAt)g.tick(1/30)
       assert.equal(v.hp,v.max)
-      assert.equal(meleeClock(u,g.time,g.time+1/30),meleeAt)
+      assert.equal(attackClock(u,g.time,g.time+1/30),meleeAt)
       g.tick(1/30)
       assert.ok(v.hp<v.max,hero.name)
-      assert.equal(meleeClock(u,g.time),meleeAt)
-      assert.equal(meleeClock(u,g.time,g.time+1/60),meleeAt)
+      assert.equal(attackClock(u,g.time),meleeAt)
+      assert.equal(attackClock(u,g.time,g.time+1/60),meleeAt)
       g.tick(1/30)
-      assert.ok(meleeClock(u,g.time)>meleeAt)
-      assert.ok(Math.abs(meleeClock(u,busy)-busy)<1e-8)
+      assert.ok(attackClock(u,g.time)>meleeAt)
+      assert.ok(Math.abs(attackClock(u,busy)-busy)<1e-8)
       assert.deepEqual([u.busy,u.next],[busy,next])
     }
   }

@@ -95,7 +95,8 @@ export function canvasActors(quality){
       // Redraw moving shield panels and falling towers until they settle.
       const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
         unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
-      if(draw(ctx,body,...screen({x,y:z},y),s,t,structure,unit?.swingMotion?.landed))drawn.add(unit)
+      const motion=unit?.swingMotion
+      if(draw(ctx,body,...screen({x,y:z},y),s,t,structure,motion?.fired??motion?.landed))drawn.add(unit)
     }
   }
   return {paint,drawn}

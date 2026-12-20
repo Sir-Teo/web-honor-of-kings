@@ -4,7 +4,7 @@ import {inSight} from './vision.js'
 import {particleFrame} from './particle-frame.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {sweepEnd} from './dash-sweep.js'
-import {fieldLift,meleeClock} from './attack-motion.js'
+import {fieldLift,attackClock} from './attack-motion.js'
 
 const root=new T.Matrix4(),parent=new T.Quaternion()
 const punchContact=7/30
@@ -131,7 +131,7 @@ export async function slamModels(scene,game){
       if(s.sweep?.kind!=='punch'||s.done)continue
       const u=s.u,m=u.swingMotion
       if(!m||m.contact!==s.meleeAt||hidden.has(u)||!visible(u)||!inSight(game,u,team))continue
-      const age=punchContact*(meleeClock(u,t,now)-m.start)/(m.contact-m.start)
+      const age=punchContact*(attackClock(u,t,now)-m.start)/(m.contact-m.start)
       punchPose(pools,s.sweep.index,age,displayPoint(u),s.sweep.yaw)
     }
     for(const f of game.fx){
