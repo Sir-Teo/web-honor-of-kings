@@ -1657,7 +1657,6 @@ export class Match{
           else if(s.sweep)flash.sweep=s.sweep
           if(s.u.hero?.id===153)flash.gao='swipe'
           if(s.u.hero?.id===129)flash.dian='swing'
-          if(s.u.hero?.id===123)flash.halberd='swing'
           if(s.u.hero?.id===167)flash.monkey='swing'
         }
         if(s.u.hero?.id===166&&landed){

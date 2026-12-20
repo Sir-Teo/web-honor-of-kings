@@ -1,3 +1,4 @@
+import {attackMaps,halberdAttacks,swingFrame} from './halberd-attacks.js'
 import {arenaPool} from './halberd-arena.js'
 import {motion} from './models.js'
 import * as T from './lib/three.module.min.js'
@@ -24,22 +25,23 @@ function perCast(method,create){
   }
 }
 
-export async function halberdPools(scene){
+export async function halberdPools(scene,quality){
   const loader=new T.TextureLoader()
   async function assets(){
     const data=await fetch('assets/lu-bu.json').then(r=>r.json())
-    const [trails,shield]=await Promise.all([
+    const [trails,shield,attacks]=await Promise.all([
       Promise.all(data.trails.layers.map(layer=>loader.loadAsync('assets/'+layer.texture))),
-      soulMaps(loader,data.souls)
+      soulMaps(loader,data.souls),attackMaps(loader,data.attacks,quality)
     ])
-    return {data,trails,shield}
+    return {data,trails,shield,attacks}
   }
-  const [{data,trails,shield},clip,arena,trail,glow,soul]=await Promise.all([
+  const [{data,trails,shield,attacks},clip,arena,trail,glow,soul]=await Promise.all([
     assets(),motion('halberds','rise'),
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   const [orb,stream,mask]=shield
   const pools={
+    attacks:perCast('draw',copy=>halberdAttacks(scene,data,attacks,copy)),
     arena:perCast('take',()=>arenaPool(scene,data.arena,arena,clip)),
     trails:perCast('draw',copy=>halberdTrails(scene,data,copy?trails.map(map=>map.clone()):trails)),
     shield:perCast('draw',copy=>soulShield(scene,data,[orb,copy?stream.clone():stream,mask]))
@@ -51,7 +53,7 @@ export async function halberdPools(scene){
 }
 
 export async function halberdEffects(scene,game){
-  const pools=await halberdPools(scene)
+  const pools=await halberdPools(scene,game.settings?.quality)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -59,10 +61,14 @@ export async function halberdEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,models,reduced,displayPoint=u=>u)=>{
+  return (hidden,visible,models,reduced,displayPoint=u=>u,now=game.time)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
+      if(!reduced&&!hidden.has(u)&&visible(u)){
+        const swing=swingFrame(u,t,now)
+        if(swing)pools.attacks.draw(swing.index,swing.age,displayPoint(u),swing.yaw,swing.fade)
+      }
       if(soulActive(u,t)&&!hidden.has(u)&&visible(u)){
         pools.shield.draw(t-u.soulUntil+soulDuration,u,u.halberd&&models.get(u)?.leapRoot,reduced,displayPoint(u))
       }
@@ -93,11 +99,6 @@ export async function halberdEffects(scene,game){
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue
       const fade=Math.min(1,2*(1-a))
-      if(f.halberd==='swing'){
-        const yaw=Math.atan2(f.end.y-f.p.y,f.end.x-f.p.x)
-        place('swing',f.end,1,-yaw+Math.PI*(a-.5),Math.hypot(f.end.x-f.p.x,f.end.y-f.p.y)+1,fade)
-        continue
-      }
       // Sector effects store the unit aim vector in end. Local +Y faces -Z.
       const yaw=-Math.PI/2-Math.atan2(f.end.y,f.end.x)
       if(f.halberd==='soul'){

@@ -181,6 +181,11 @@ export function shadowCutout(mesh){
   }
 }
 
+function maskPixel(value,size,wrap){
+  if(wrap===RepeatWrapping)return Math.floor((value-Math.floor(value))*size)
+  return Math.min(size-1,Math.max(0,Math.floor(value*size)))
+}
+
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
 export function raster(mesh,points,frame,depth,stride,heights,hull=false){
@@ -199,8 +204,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   if(fx&&map?.matrixAutoUpdate)map.updateMatrix()
   const mat=fx&&map?.matrix.elements
   const wind=mask&&mesh.userData.wind
-  if(wind)material.alphaMap.updateMatrix()
-  const cutout=wind&&material.alphaMap.matrix.elements
+  if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
+  const cutout=mask&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
   const surface=frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
   const armor=mesh.dissolve,progress=armor?.armorProgress.value
@@ -264,7 +269,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         let tx=uv?r*uv[i*2]+u*uv[j*2]+v*uv[k*2]:0
         let ty=uv?1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1]):0
-        // The tower spiral scrolls through a fixed mask in the original UVs.
+        // Each mask starts at the mesh UVs, even when the color map scrolls.
         const maskX=tx,maskY=ty
         if(mat){
           const s=mat[0]*tx+mat[3]*(1-ty)+mat[6]
@@ -315,18 +320,14 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         if(fx){
           let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
-          else if(wind){
-            // Lu Bu's wind shader uses the second texture's alpha, with
-            // its own wrapping and scale, rather than the green channel.
+          else if(mask){
+            // Lu Bu's wind shader specifically samples the alpha channel.
             const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]
             const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7])
-            const mx=Math.floor((s-Math.floor(s))*mask.w),my=Math.floor((t-Math.floor(t))*mask.h)
-            alpha*=.38+.62*mask.rgba[(my*mask.w+mx)*4+3]/255
-          }
-          else if(mask){
-            const mx=Math.min(mask.w-1,Math.max(0,Math.floor(maskX*mask.w)))
-            const my=Math.min(mask.h-1,Math.max(0,Math.floor(maskY*mask.h)))
-            alpha*=mask.rgba[(my*mask.w+mx)*4+1]/255
+            const mx=maskPixel(s,mask.w,material.alphaMap.wrapS)
+            const my=maskPixel(t,mask.h,material.alphaMap.wrapT)
+            const index=(my*mask.w+mx)*4
+            alpha*=wind ? .38+.62*mask.rgba[index+3]/255 : mask.rgba[index+1]/255
           }
           if(vertex){
             const vtx=vertex.array,l=vertex.itemSize

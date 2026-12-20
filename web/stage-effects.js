@@ -81,8 +81,9 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
+  const option=id===169?quality==='eco':id===123?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
-    id===169?loaders[id](body,quality==='eco'):loaders[id](body),previewProjectile(body,id),
+    loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
     contactLayers(quality)[id]&&contactPools(body,[id],quality)
   ])
@@ -280,6 +281,7 @@ export async function stageEffects(body,id,quality){
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){
+      if(id===123&&!reduced?.matches)pools.attacks.draw(attackIndex+1,t)
       if(id===105)punchPose(pools,attackIndex,t)
       if(id===193){
         swordPose(pools,attackIndex,attackSuit,t-swordFrame(attackIndex,attackSuit)/30)
