@@ -379,9 +379,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     clear()
     stopSounds()
   }
-  function showScores(){
+  function showScores(reveal=false){
     if(!paused)pauseMatch()
-    scoreboard(dialog,g,{copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
+    scoreboard(dialog,g,{reveal,copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
   }
   function loadBattle(hero,spell,match){
@@ -462,7 +462,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(back)back.click()
     else resume()
   },{signal})
-  $('#score').onclick=showScores
+  $('#score').onclick=()=>showScores()
   $('#pause').onclick=()=>options();$('#shop').onclick=shop
   $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon')
@@ -1108,8 +1108,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#skipEnding')?.remove()
     playResult()
     if(spotlight&&!g.practice&&settings.mvpPlayback!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      showMvp(g,p.team,showScores)
-    else showScores()
+      showMvp(g,p.team,()=>showScores(true))
+    else showScores(spotlight)
   }
   function finish(now){
     recordMatch(g)

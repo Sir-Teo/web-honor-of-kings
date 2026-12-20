@@ -12077,6 +12077,22 @@
     "sha256": "ad0e7a50e439726c016191409237c1ef00ba3772c1b1b5b6e2e51d877ec51ada",
     "match": "visual"
   },
+  "settlement/results": {
+    "key": "265ddc9fb4e34cc8",
+    "sha256": "61bbaed30816b6f67243d71c34531b8c91749433d4db7f35642b3d96b481a495"
+  },
+  "settlement/results-mvp": {
+    "key": "9ac632cdc8e2715f",
+    "sha256": "d603221e19b081757353fa61ed17c8c10b17790712132b3094995949984835fb"
+  },
+  "settlement/history": {
+    "key": "13f10ab6a146c925",
+    "sha256": "9877c2af1282a0e9102ba216b261031d75b41501fd8014ca92870ec940f79017"
+  },
+  "settlement/history-mvp": {
+    "key": "2ca80db2feeef9ec",
+    "sha256": "5396207a241a58e6361dd2559377898774da4f167821228ff603b1b345358059"
+  },
   "mvp-crest-5.png/texture": {
     "key": "6e70ab22fc3d2cb4",
     "sha256": "ee63d8f59572fd871071f9f4fc6ade05ffc33c6c29b69cc41b83dbc65a928584"

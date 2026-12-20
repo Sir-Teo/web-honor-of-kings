@@ -61,7 +61,6 @@ export function showHistory(dialog,reuse,copyGear){
           dialog.close()
           reuse(setup)
         })})
-        dialog.querySelector('[data-panel="0"]').focus()
       }
     }
     select.onchange=()=>{filter=select.value;scroll=0;update()}

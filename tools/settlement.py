@@ -1,6 +1,8 @@
-"""Extract the two localized titles, TotalScore decoration and team strips."""
+"""Extract results and history titles, TotalScore, team strips and motion."""
+import json
 from struct import pack
 from export import Image, UnityPy, out, source, sources, texture2ddecoder
+from motion import decode
 
 
 def export_settlement():
@@ -35,3 +37,70 @@ def export_settlement():
             raw = texture2ddecoder.decode_etc2a8(raw,*size)
         image = Image.frombytes('RGBA',size,raw,'raw','RGBA' if localized else 'BGRA')
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/name)
+    export_report_motion()
+
+
+def report_clip(label, key, name, frames):
+    data = source('settlement/'+label, key)
+    clip, = [o for o in UnityPy.load(data).objects if o.type.name == 'AnimationClip']
+    raw = clip.get_raw_data()
+    assert raw.startswith(pack('<I',len(name))+name.encode())
+    tracks = decode(bytes(144)+raw, {}, ui=True)
+    assert tracks['rate'] == 60 and len(tracks['rows']) == frames
+    channels = {}
+    column = 0
+    for node, prop in tracks['tracks']:
+        values = [row[column] for row in tracks['rows']]
+        if prop == 'scalar':
+            channels[node] = values
+            column += 1
+        else:
+            assert prop == 'scale'
+            assert all(row[column:column+3] == [row[column]]*3 for row in tracks['rows'])
+            channels[node, prop] = values
+            column += 3
+    assert column == len(tracks['rows'][0])
+    return channels
+
+
+def export_report_motion():
+    data = {}
+    for history in (False, True):
+        if history:
+            panel = 'pnlContainer/Panel/'
+            controls = 'FuncContainer/Panel/'
+            prefix = 'UX_Form_History_Detail_Info_'
+            slide = report_clip('history', '13f10ab6a146c925', prefix+'Center_Fadein_01', 51)
+            badge = report_clip('history-mvp', '2ca80db2feeef9ec', prefix+'MvpGroup_Fadein_01', 17)
+        else:
+            panel = 'NormalRoot/'
+            controls = 'FuncRoot/FuncRoot/'
+            slide = report_clip('results', '265ddc9fb4e34cc8', 'PvpNewSettlement_In', 209)
+            badge = report_clip('results-mvp', '9ac632cdc8e2715f',
+                                'UX_Form_PvpNewSettlement_Detail_Info_MvpGroup_Fadein_01', 15)
+        def opacity(path):
+            values = slide[path, 'm_Alpha']
+            assert min(values) == values[0] == 0 and max(values) == values[-1] == 1
+            # Omit the steady tail after the last sample that changes.
+            return values[:max(i for i,v in enumerate(values) if v != 1)+2]
+        def team(side):
+            base = panel+side+'PlayerPanel/'
+            path = base+side+'PlayerList/ScrollRect/Content/ContentContainer/ListElement_'
+            return dict(menu=opacity(base+'OverviewMenu'),
+                        rows=[opacity(path+str(i)) for i in range(5)])
+        # The left and right lists reveal in pairs, even on stacked screens.
+        result = team('Left')
+        assert result == team('Right')
+        result.update(score=opacity(panel+'TotalScore'),
+                      tabs=opacity('FuncButtonGrid' if history else controls+'FuncButtonGrid'),
+                      buttons=opacity(controls+'ButtonGrid_RightDown'),
+                      mvp=badge['MvpIcon','m_Color.a'],
+                      lane=badge['BranchIcon','m_Color.a'])
+        if history:
+            assert result['score'] == opacity(panel+'WinLoseTitle')
+            result['rise'] = slide[panel+'TotalScore','m_AnchoredPosition.y'][:16]
+            result['badgeY'] = badge['','m_AnchoredPosition.y']
+        else:
+            result['scale'] = badge['MvpIcon','scale']
+        data['history' if history else 'results'] = result
+    (out/'report-motion.js').write_text('export const reportMotion='+json.dumps(data,separators=(',',':'))+'\n')

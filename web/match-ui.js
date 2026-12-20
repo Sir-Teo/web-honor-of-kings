@@ -3,6 +3,7 @@ import {bindRecaps} from './recap-ui.js'
 import {golemState} from './jungle.js'
 import {bindCampGuide} from './camp-guide.js'
 import {reportKeys} from './report-keys.js'
+import {revealReport} from './report-motion.js'
 import {matchRanks} from './match-ranks.js'
 import {matchAwards,badges} from './awards.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
@@ -420,4 +421,8 @@ export function scoreboard(dialog,g,actions){
     if(button)button.onclick=fn
   }
   if(!dialog.open)dialog.showModal()
+  // Replacing the contents of an already open History dialog can leave
+  // focus on the dialog itself, outside the scoreboard's key handlers.
+  tabs[0].focus({preventScroll:true})
+  if(done&&(actions.back||actions.reveal))revealReport(dialog.querySelector('.results'),!!actions.back)
 }
