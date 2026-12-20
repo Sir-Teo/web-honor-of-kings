@@ -21,10 +21,11 @@ async function run(){
       await page.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
-          if(preview&&skillSlot===window.slot)now=skillStart+window.ms
+          if(preview&&skillSlot===window.slot)now=(skillSlot===null?played:skillStart)+window.ms
           let t=(now-played)/1000`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
-          if(preview)window.shown={model,clip:preview,slot:skillSlot,ms:now-skillStart,viewer:viewer.active()}`)
+          if(preview)window.shown={model,clip:preview,slot:skillSlot,ms:now-skillStart,viewer:viewer.active(),
+            attackIndex,axeExtension,blade:model.children.find(m=>m.name==='swing-axe-blade'&&m.visible)}`)
         await route.fulfill({response,body})
       })
       await page.route('**/field.js',async route=>{
@@ -39,6 +40,7 @@ async function run(){
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Dian Wei")')
+      await page.waitForSelector('#heroActions:visible')
       await page.evaluate(()=>{
         window.sameFrame=({model,clip},frame)=>{
           let offset=0
@@ -55,6 +57,20 @@ async function run(){
       }
       for(const viewer of [false,true]){
         if(viewer)await press('#heroView')
+        for(let i=0;i<3;i++){
+          await page.evaluate(()=>Object.assign(window,{slot:null,ms:300,shown:null}))
+          if(touch)await press(viewer?'.viewActions':'#heroActions')
+          else await page.keyboard.press('v')
+          const button='[data-action="Atk'+(i+1)+'"]'
+          assert.match(await page.innerText(button),/Full Rage/)
+          if(touch)await press(button)
+          else await page.keyboard.press(await page.getAttribute(button,'aria-keyshortcuts'))
+          await page.waitForFunction(i=>window.shown?.attackIndex===i&&shown.axeExtension>2&&shown.blade&&sameFrame(shown,9),i)
+          await capture((viewer?'full-view':'full-attack')+i+'-')
+        }
+        if(touch)await press('.stage canvas')
+        else await page.keyboard.press('Space')
+        await page.waitForFunction(()=>shown.axeExtension===0&&shown.blade&&sameFrame(shown,9))
         for(const [slot,ms,frame,rows] of cues){
           await page.evaluate(({slot,ms})=>Object.assign(window,{slot,ms,shown:null}),{slot,ms})
           if(touch)await press((viewer?'.viewSkills':'.skills')+' button:nth-child('+(slot+1)+')')

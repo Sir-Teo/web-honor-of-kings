@@ -266,7 +266,7 @@ export async function stageEffects(body,id,quality){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
-  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null,axeExtension=0)=>{
     if(id===105&&(heavyAge!=null||attackIndex>=3))
       pools.spirit?.draw(body,camera,true,true,heavyAge??t,reduced?.matches)
     if(bolts){
@@ -283,7 +283,7 @@ export async function stageEffects(body,id,quality){
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){
-      if(!reduced?.matches)pools.swings?.draw(attackIndex,t)
+      if(!reduced?.matches)pools.swings?.draw(attackIndex,t,undefined,0,1,axeExtension)
       if(id===123&&!reduced?.matches)pools.attacks.draw(attackIndex+1,t)
       if(id===105)punchPose(pools,attackIndex,t)
       if(id===193){
@@ -291,7 +291,7 @@ export async function stageEffects(body,id,quality){
       }
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts)
+        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts,axeExtension)
       }
     }
     if(fan)fan(slot===0?t:-1,aspect)

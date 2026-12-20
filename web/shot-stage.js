@@ -14,23 +14,31 @@ export function arcHeight(id,index){
 }
 
 // Allow extra space when a rotated model shoots across the screen.
-export function shotFraming(id,index,aspect,turn,scale,progress,base){
+export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0){
   const strike=strikes[id]?.[index]
   if(strike){
     const [,x,,z]=strike
-    const reach=Math.abs(z*Math.sin(turn)-x*Math.cos(turn))+.55
+    const reach=Math.abs((z+extension)*Math.sin(turn)-x*Math.cos(turn))+.55
     const {zoom=1,rise=0}=base||{}
     const width=index<3&&arcWidth[id]
-    const extent=Math.max(reach,width||0)
-    const axe=id===129
-    const maxZoom=axe?(index===2?.54:.62):width?.8:1
+    const extent=Math.max(reach,(width||0)+extension*Math.abs(Math.sin(turn)))
+    // Leave room above the overhead axe and below both hammer rings.
+    let maxZoom=width?.8:1
+    let lift=id===117&&index===2?.42:0
+    if(id===129){
+      maxZoom=index===2?.54:.62
+      lift=index===2?.7:.51
+      if(extension){
+        const overhead=index===2&&aspect>1
+        maxZoom=overhead?.4:.48
+        lift=overhead?1.58:1.25
+      }
+    }
     const fit=Math.min(maxZoom,1.65*aspect/(scale*extent))
     if(fit>=zoom)return base
     const blend=Math.min(1,progress*9,(1-progress)*5)
     const extra=blend*(1/fit-1/zoom)
-    // Keep the axe blade and both hammer rings above the skill bar.
-    const lift=axe?(index===2?.7:.51)*blend:id===117&&index===2?.42*blend:0
-    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15-lift}
+    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15-lift*blend}
   }
   if(id===537&&index%2===0){
     const {zoom=1,rise=0}=base||{}
@@ -57,11 +65,11 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base){
 
 // Match offsets include the 1.25 battlefield scale. Shorten the flight in
 // the viewer so the shot remains visible when the model is turned sideways.
-export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts){
+export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts,extension=0){
   const strike=strikes[id]?.[index]
   if(strike){
     const [frame,x,y,z]=strike
-    if(t>=frame/30)contacts?.draw(id,t-frame/30,x,y,z,index,reduced,.42*span)
+    if(t>=frame/30)contacts?.draw(id,t-frame/30,x,y,z+extension,index,reduced,.42*span)
     return
   }
   const origins=launches[id]

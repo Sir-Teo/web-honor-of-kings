@@ -17,6 +17,7 @@ import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
+import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -307,7 +308,7 @@ function draft(library=false,setup){
     entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle,rate)
     entrance.manual=true
   }
-  let press,attackIndex,combo=0,request=0
+  let press,attackIndex,axeExtension=0,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false,suitPreview=false
   const staffReady=now=>pick.id===167&&skillSlot!=null&&now-skillStart<staffWindow*1000
   const prompt=document.createElement('span')
@@ -335,6 +336,7 @@ function draft(library=false,setup){
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy&&!viewer.held())armorAt=Infinity
     attackIndex=index;suitPreview=suit;skillSlot=null;preview=clip;played=performance.now()
+    axeExtension=pick.id===129&&action?maxRageReach:0
     if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
@@ -421,7 +423,7 @@ function draft(library=false,setup){
     const portrait=viewer.active()||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)
     const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)
-    const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame):baseFrame
+    const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
     if(camera.view?.enabled)camera.clearViewOffset()
@@ -470,7 +472,7 @@ function draft(library=false,setup){
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
       (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered,
-      pick.id===105&&viewer.held()?(now-armorAt)/1000:null)
+      pick.id===105&&viewer.held()?(now-armorAt)/1000:null,axeExtension)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
