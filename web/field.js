@@ -48,7 +48,7 @@ import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSe
 import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
-import {barrageReady,barrageShape} from './luban.js'
+import {barrageReady,barrageShape,strafeFrame} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
 import {sanctuaryEffects} from './sanctuary-effects.js'
 import {recallEffects} from './recall-effects.js'
@@ -840,7 +840,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(m.clips){
         const stunned=m.clips.Stun&&u.stun>t
-        let a=defeat?'Dead':stunned?'Stun':t<u.busy?u.action:u.moving?'Run':'Idle'
+        const attacking=t<u.busy||t<u.swingMotion?.poseEnd&&u.action===u.swingMotion.action
+        let a=defeat?'Dead':stunned?'Stun':attacking?u.action:u.moving?'Run':'Idle'
         if(u.hero?.id===142&&!defeat&&!stunned){
           if(u.beam>t)a=t-u.beamStart<.42?'Spell3_1':'Spell3_2'
           else if(a==='Idle'&&t-(u.beam||u.beamEnd)<13/30)a='Spell3_3'
@@ -868,8 +869,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // Devara's two forms have different hand bindings and clip lengths.
         // Use the one that queued the attack through the release frame.
         const strike=m.legacyClips&&u.swingMotion
-        const legacy=defeat?defeat.legacy:strike?.action===a&&strike.legacy!=null&&
-          (t<strike.contact||t===strike.fired)?strike.legacy:u.legacyUntil>t
+        const releasing=strike?.legacy!=null&&strike.action===a&&(t<strike.contact||t===strike.fired)
+        const legacy=defeat?defeat.legacy:releasing?strike.legacy:u.legacyUntil>t
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
         const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110)a=glideAction(m,a,t)
@@ -905,7 +906,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           elapsed=runSeconds(u,ground.runDistance)
           m.rotation.y=u.runYaw??m.rotation.y
         }
-        if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
+        if(a==='Atk3'&&u.swingMotion?.strafe!=null){
+          elapsed=strafeFrame(u,t,frames.flight.time)/clip.rate
+        }else if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
           const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):attackClock(u,t,frames.flight.time)
           const fraction=(clock-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
@@ -921,7 +924,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
         if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,pose?.elapsed??elapsed)
         else if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
-        else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
+        else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||
+          !!(m.legacyClips&&pose)||a==='Atk3'&&u.swingMotion?.strafe!=null,weight)
         if(m.dashRoot&&a.startsWith('Spell2_1'))groundTempest(m.dashRoot.position,elapsed*clip.rate,a.endsWith('_Suit'))
         if(u.swingMotion&&!pose&&!defeat&&!stunned){
           const swing=swingPose(u,a,t,legacy,ground.runDistance)

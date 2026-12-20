@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sampleOrigins} from '../tools/shot-origins.mjs'
-import {launches,thunderHands,rightHand} from '../web/assets/shot-origins.js'
+import {sampleOrigins,sampleMuzzles} from '../tools/shot-origins.mjs'
+import {launches,thunderHands,rightHand,muzzles} from '../web/assets/shot-origins.js'
 import {rightBolt} from '../web/ranged.js'
 import {previewShots} from '../web/shot-stage.js'
 import {animate,instantiate} from '../web/models.js'
@@ -14,6 +14,21 @@ test('all 48 ranged clips reproduce the checked-in hand and weapon measurements'
   assert.equal(motions.length,48)
   for(const [frame,last,z,x,y] of motions){
     assert.ok(frame>0&&last>frame&&z>0&&y>0&&Number.isFinite(x))
+  }
+})
+
+test('all three barrage flashes and streaks leave the muzzle at the native preview rate',()=>{
+  assert.deepEqual(sampleMuzzles(),muzzles)
+  for(const [frame,,forward,side,h] of muzzles.slice(0,3)){
+    const lights=[],shots=[]
+    previewShots(112,2,frame/30,1,(key,x,y,z)=>{
+      if(key==='muzzle')lights.push([x,y+.375,z])
+      if(key==='basic')shots.push([x,y,z])
+      return {scale:new Vector3()}
+    })
+    const target=new Vector3(-side,h,forward).divideScalar(1.25)
+    assert.equal(lights.length,1)
+    for(const coords of [lights[0],shots.at(-1)])assert.ok(target.distanceTo(new Vector3(...coords))<1e-7)
   }
 })
 

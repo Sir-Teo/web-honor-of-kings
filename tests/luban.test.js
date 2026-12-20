@@ -3,7 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {barrageReady,bombFlight} from '../web/luban.js'
+import {barrageReady,bombFlight,strafeFrame} from '../web/luban.js'
+import {muzzles} from '../web/assets/shot-origins.js'
 import {clearSlows} from '../web/traits.js'
 import {shape} from '../web/aim.js'
 import {statusList} from '../web/status-list.js'
@@ -131,6 +132,43 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   advance(375)
   assert.equal(g.airships.length,0)
   assert.equal(g.scouts.length,0)
+})
+
+test('a moving barrage keeps the damage lane and pins each muzzle even beyond the attack lock',()=>{
+  for(const speed of [0,150]){
+    const {g,u,e,other,advance}=setup()
+    u.barrage=true
+    u.bonus.speed=speed
+    e.x=47
+    Object.assign(other,{x:47,y:52})
+    g.attack(u,e)
+    const {busy,next}=u
+    let count=0,previous=0
+    for(let i=0;i<13;i++){
+      u.y=50+i*.2
+      const before=e.hp
+      advance(1)
+      const frame=strafeFrame(u,g.time,g.time+1/60)
+      assert.ok(frame>=previous)
+      previous=frame
+      assert.equal(other.hp,4000)
+      assert.deepEqual([u.busy,u.next],[busy,next])
+      if(e.hp===before)continue
+      const [sample,,forward,side,h]=muzzles[[0,3,4][count++]]
+      assert.equal(frame,sample)
+      const flash=g.fx.find(f=>f.strafe&&f.start===g.time)
+      assert.deepEqual(flash.p,{x:40,y:50})
+      assert.deepEqual(flash.end,{x:52,y:50})
+      assert.deepEqual(flash.strafe,{x:u.x+forward,y:u.y-side,height:h+.08})
+    }
+    assert.equal(count,3)
+    if(speed){
+      assert.ok(g.time>u.next)
+      g.attack(u,e)
+      assert.equal(u.attackAt,g.time)
+      assert.equal(u.swingMotion.strafe,undefined)
+    }
+  }
 })
 
 test('Suppressive Fire waits for the gun, snapshots the lane and checks each pulse independently',()=>{

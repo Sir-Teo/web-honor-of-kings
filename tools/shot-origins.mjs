@@ -49,6 +49,26 @@ function point(model,attachment){
   throw Error('Unknown attachment '+attachment)
 }
 
+// Vertex 381 sits at the muzzle throughout the forward part of Atk3.
+// Track one vertex across recoil instead of switching to the sight.
+export function sampleMuzzles(){
+  const {nodes,parts}=load(112),clip=load('112-atk3')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const gun=model.children.find(m=>m.isSkinnedMesh)
+  if(clip.rate!==30||clip.rows.length!==59||
+     gun.skeleton.bones[gun.geometry.attributes.skinIndex.getX(381)].name!=='Bip001 Prop1')
+    throw Error('Unexpected Luban barrage rig')
+  // The viewer plays at 30 fps. Combat compresses the same three bursts
+  // into the attack lock, using forward extensions near each pulse.
+  return [6,10.5,15,24,43].map(frame=>{
+    animate(model,clip,frame/clip.rate,false,true)
+    model.updateMatrixWorld(true)
+    const {x,y,z}=gun.getVertexPosition(381,new Vector3()).applyMatrix4(gun.matrixWorld)
+    return [frame,58,...[z,x,y].map(v=>Number(v.toFixed(5)))]
+  })
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -78,7 +98,7 @@ export function sampleOrigins(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries(sampleOrigins())){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

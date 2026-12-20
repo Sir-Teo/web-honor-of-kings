@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {recoverSwing,swingPose} from '../web/attack-motion.js'
+import {attackClock,recoverSwing,swingPose} from '../web/attack-motion.js'
 import {readFileSync} from 'node:fs'
 
 function scene(hero){
@@ -61,6 +61,27 @@ test('Consort Yu finishes both releases before recovering and stun ends the pose
   u.stun=.3
   recoverSwing(u,.01)
   assert.equal(u.swingMotion,null)
+})
+
+test('losing sight between Yu’s hands cannot replay the first release or show the second',()=>{
+  const {g,u,v}=scene(heroes.find(h=>h.id===174))
+  u.nextBolt=1
+  v.x=56
+  g.attack(u,v)
+  const m=u.swingMotion
+  const dt=1/30
+  g.tick(dt)
+  assert.equal(attackClock(u,g.time,g.time+dt),m.first)
+  g.tick(dt)
+  assert.equal(m.fired,g.time)
+  assert.equal(attackClock(u,g.time),m.first)
+  const released=g.shots.find(s=>!s.launch)
+  assert.ok(released)
+  v.hiddenUntil=1
+  g.tick(dt)
+  assert.deepEqual(g.shots,[released])
+  assert.equal(m.released,m.first)
+  assert.equal(attackClock(u,g.time),g.time)
 })
 
 test('armored Kaizer uses his transformed run and turns across the shortest arc',()=>{

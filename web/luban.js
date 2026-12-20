@@ -1,4 +1,5 @@
-import {swingRelease} from './attack-motion.js'
+import {fieldLift,swingRelease} from './attack-motion.js'
+import {muzzles} from './assets/shot-origins.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
@@ -11,8 +12,22 @@ export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 // Prop1 settles forward on sample 6 of the 58 intervals in Atk3.
-export const strafeOrigin=[6,58,1.32,-.36,.72]
+export const strafeOrigin=muzzles[0]
+const bursts=[strafeOrigin,muzzles[3],muzzles[4]]
 export const strafeInterval=.15
+
+// The firing lane stays fixed. Only the visual muzzle follows the actor.
+// A later attack can interrupt the pose without moving the damage checks.
+export function strafeFrame(u,t,now){
+  const m=u.swingMotion
+  const n=m.pulse
+  const from=n<0?0:bursts[n][0],to=bursts[n+1]?.[0]??strafeOrigin[1]
+  if(m.fired===t)return from
+  const start=m.fired??m.start
+  const end=n===2?m.poseEnd:m.strafe+(n+1)*strafeInterval
+  if(end<=start)return to
+  return from+(to-from)*Math.max(0,Math.min(1,(now-start)/(end-start)))
+}
 export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
 export const barrageBase=u=>70+5*(u.level-1)
@@ -28,6 +43,12 @@ export function suppress(g,u){
   const windup=(u.busy-u.attackAt)*strafeOrigin[0]/strafeOrigin[1]
   const last=windup+2*strafeInterval
   swingRelease(u,g.time+last)
+  const motion=u.swingMotion
+  motion.strafe=g.time+windup
+  // A speed build can end the lock before the third burst. Finish the
+  // recoil if idle, but let a new command take over at the usual time.
+  motion.poseEnd=Math.max(u.busy,motion.contact+.14)
+  motion.pulse=-1
   u.barrage=false;u.hits=0
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape
@@ -37,7 +58,16 @@ export function suppress(g,u){
   g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
   for(let n=0;n<3;n++)g.later(u,windup+n*strafeInterval,()=>{
     if(u.stun>g.time)return
-    g.effect('arrow',start,end,'#ffe598',.18).strafe=true
+    const active=motion===u.swingMotion&&u.action==='Atk3'&&g.time<motion.poseEnd
+    if(active){
+      motion.pulse=n
+      motion.fired=g.time
+    }
+    const [,,forward,side,h]=bursts[n]
+    const p=active?u:start
+    g.effect('arrow',start,end,'#ffe598',.18).strafe={
+      x:p.x+v.x*forward+v.y*side,y:p.y+v.y*forward-v.x*side,height:h+fieldLift
+    }
     for(const e of g.enemies(u,reach,start)){
       const x=e.x-start.x,y=e.y-start.y
       if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width)

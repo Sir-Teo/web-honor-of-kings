@@ -42,6 +42,16 @@ async function check(browser,width,height,ids){
       window.team=this.heroes.slice(0,5)
       team.forEach((u,i)=>Object.assign(u,{x:46+2*i,y:48}))
       window.pending=[]
+      window.barrage=()=>{
+        pending.length=0
+        const u=team.find(u=>u.hero.id===112)
+        u.next=u.busy=game.time
+        u.barrage=true
+        const v=this.units.find(v=>v.kind==='minion'&&v.team===1&&v.x===u.x)
+        this.attack(u,v)
+        const start=game.time+(u.busy-game.time)*6/58
+        for(const [i,frame] of [6,24,43].entries())pending.push({u,id:112,at:start+i*.15,frame})
+      }
       window.fire=()=>{
         for(const u of team){
           const id=u.hero.id
@@ -97,6 +107,16 @@ async function check(browser,width,height,ids){
     checked.push(...await p.evaluate(c=>verify(c),canvas))
   }
   assert.deepEqual(checked.sort(),ids.concat(ids.includes(174)?[174]:[]).sort())
+  if(ids.includes(112)){
+    await p.evaluate(()=>barrage())
+    const pulses=[]
+    for(let i=0;i<11;i++){
+      await p.evaluate(()=>step())
+      await p.waitForFunction(()=>drawnAt===game.time)
+      pulses.push(...await p.evaluate(c=>verify(c),canvas))
+    }
+    assert.deepEqual(pulses,[112,112,112])
+  }
   assert.deepEqual(errors,[])
   console.log(width,height,canvas?'Low Canvas':'WebGL',checked,'release poses passed')
   await p.close()

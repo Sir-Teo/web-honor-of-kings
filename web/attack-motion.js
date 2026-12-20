@@ -47,7 +47,8 @@ export function weaponOffset(u,at,[,,forward,side]){
 export function recoverSwing(u,t){
   const motion=u.swingMotion
   if(!motion)return
-  if(!u.hp||u.stun>t||t>=u.busy||u.action!==motion.action||u.attackAt!==motion.start){
+  if(!u.hp||u.stun>t||t>=(motion.poseEnd??u.busy)||u.action!==motion.action||u.attackAt!==motion.start||
+     motion.poseEnd&&(u.recall||u.teleport)){
     u.swingMotion=null
     return
   }
@@ -64,17 +65,19 @@ export function attackClock(u,t,now=t){
   if(t===tick)return at
   if(m.first!=null&&t<m.first)return Math.min(now,m.first)
   if(t<m.contact)return Math.min(now,m.contact)
-  if(tick==null||tick>=u.busy)return Math.min(now,u.busy)
+  // The second bolt can be cancelled if its target disappears after
+  // the first. Do not replay part of the first hand's recovery.
+  if(at<m.contact||tick==null||tick>=u.busy)return Math.min(now,u.busy)
   const progress=Math.max(0,Math.min(1,(now-tick)/(u.busy-tick)))
   return at+(u.busy-at)*progress
 }
 
 export function swingPose(u,action,t,legacy,distance){
   const m=u.swingMotion
-  if(!m||t>=u.busy||u.attackAt!==m.start||u.action!==m.action||
+  if(!m||t>=(m.poseEnd??u.busy)||u.attackAt!==m.start||u.action!==m.action||
     action!==m.action&&action!==m.action+'_Suit')return
   if(m.step==null)return {yaw:m.yaw}
-  const f=Math.min(1,Math.max(0,(t-m.step)/Math.min(.16,u.busy-m.step)))
+  const f=Math.min(1,Math.max(0,(t-m.step)/Math.min(.16,(m.poseEnd??u.busy)-m.step)))
   const weight=f*f*(3-2*f)
   const direction=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
   const turn=direction-m.yaw
