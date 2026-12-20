@@ -319,10 +319,36 @@ function showName(u,player,mode){
   return mode==='all'||mode==='enemy'&&u.team!==player.team
 }
 
+// Project the head and torso of the visible APK rig, including Devara's
+// alternate form. Canvas reuses a rasterized pose while its origin moves.
+// Anchor the cached pose at the current display position.
+const cores=new WeakMap()
+export function heroBounds(u,body,screen,scale){
+  if(!body?.visible)return
+  const rig=body.transformed?.visible?body.transformed:body.base||body
+  let joints=cores.get(rig)
+  if(!joints){
+    joints=['Bip001 Head','Bip001 Spine1','Bip001 Spine'].map(name=>rig.getObjectByName(name)).filter(Boolean)
+    cores.set(rig,joints)
+  }
+  if(!joints.length)return
+  const origin=body.matrixWorld.elements,p=body.position
+  const offsetX=p.x-origin[12],offsetY=p.y-origin[13],offsetZ=p.z-origin[14]
+  const radius=Math.max(6,.57*scale)
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+  for(const joint of joints){
+    const m=joint.matrixWorld.elements
+    const [x,y]=screen({x:m[12]+offsetX,y:m[14]+offsetZ},m[13]+offsetY)
+    left=Math.min(left,x-radius);right=Math.max(right,x+radius)
+    top=Math.min(top,y-radius);bottom=Math.max(bottom,y+radius)
+  }
+  return {u,left,right,top,bottom}
+}
+
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity){
-  const priority=u=>u===player?0:u.team!==player.team?1:2
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,focus){
+  const priority=u=>u===player||u===focus?.u?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   for(const bar of entries){
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
@@ -336,11 +362,12 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const bottom=Math.ceil(Math.max(gauge,(u.captivated>t?80:43)*k))+2
     const left=149*k,right=97*k
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
-    const neighbors=placed.filter(b=>x-left<b.right&&x+right>b.left)
+    const obstacles=focus?[focus,...placed]:placed
+    const neighbors=obstacles.filter(b=>x-left<b.right&&x+right>b.left)
     const options=[below?Math.max(y,below):y]
     for(const b of neighbors){
       options.push(b.top-bottom)
-      if(b.bottom+top<=y+width*.35)options.push(b.bottom+top)
+      if(b!==focus&&b.bottom+top<=y+width*.35)options.push(b.bottom+top)
     }
     const cost=offset=>{
       let score=Math.abs(offset-y)
@@ -349,7 +376,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
         const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
         if(overlap>0){
           const cover=Math.min(x+right,b.right)-Math.max(x-left,b.left)
-          score+=overlap*Math.max(.18,cover/(246*k))*12
+          score+=overlap*(b===focus?16:Math.max(.18,cover/(246*k))*12)
         }
       }
       return score
@@ -360,17 +387,18 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
       const score=cost(offset)
       if(score<best){bar.y=offset;best=score}
     }
-    // A level badge can cover a sliver of its neighbor's HP. Slide just
-    // enough to separate them. Only allow a longer shift during a leap.
+    // Slide a level badge clear of its neighbor. If stacking would hide
+    // the watched hero or run into the effect strip, use the nearest side.
     const leap=below&&best>width&&y<below+top+bottom
+    const crowd=focus&&focus.u!==u&&best>width*.35
     if(best>0&&neighbors.length){
-      const line=Math.max(y,below)
-      for(const b of neighbors)for(const side of [b.left-right-2,b.right+left+2]){
+      for(const b of neighbors)for(const side of [b.left-right-2,b.right+left+2])for(const line of crowd?options:[options[0]]){
+        if(line<top||line<y-width*1.2)continue
         const score=Math.abs(side-x)+Math.abs(line-y)
-        if(!leap&&Math.abs(side-x)>width*.28)continue
+        if(!leap&&Math.abs(side-x)>width*(crowd?.95:.28))continue
         if(score>=best||side<left||side+right>screenWidth)continue
         if(strip&&side+right>strip.left&&side-left<strip.right&&line-top<strip.bottom)continue
-        if(placed.some(p=>side-left<p.right&&side+right>p.left&&line-top<p.bottom&&line+bottom>p.top))continue
+        if(obstacles.some(p=>side-left<p.right&&side+right>p.left&&line-top<p.bottom&&line+bottom>p.top))continue
         bar.x=side;bar.y=line;best=score
       }
     }

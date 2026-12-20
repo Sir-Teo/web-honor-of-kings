@@ -83,7 +83,7 @@ import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
-import {healthBars,placeBars} from './health.js'
+import {healthBars,placeBars,heroBounds} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
@@ -1455,7 +1455,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
     if(stealth)for(const b of bars)stealth.prepare(b)
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip,w)
+    const watched=player.hp?player:game.input.spectator
+    const focus=watched?.hp&&!hidden.has(watched)&&(!flat||flat.actors.drawn.has(watched))?
+      heroBounds(watched,models.get(watched),screen,s):null
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip,w,focus)
     occupied.push(...structures)
     if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
       drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)

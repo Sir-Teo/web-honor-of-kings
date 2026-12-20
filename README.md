@@ -244,6 +244,8 @@ Under **Settings → Battle**, [Camera elevation and Hero names](https://crypto-
 
 Set names to **Enemies** or **Everyone** to see visible heroes’ names above their health bars. Names default to **Off**. Target HP, control effects, level-up notices and brush status take priority. Run `node tests/elevation.cjs` to check visibility, camera scale, mouse aiming and orientation changes.
 
+Nearby health bars make room for the head and torso of your hero or the ally you are watching. WebGL and Canvas project the animated bones from the APK, including during a vault or transformation. The spacing and placement rules are browser adaptations. Run `node tests/hero-visibility.cjs` to check a duel, an airborne hero, a group fight and spectator view.
+
 In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. Pausing stops the countdown. Changing the plan, offer or inventory starts a fresh countdown. The option defaults to off.
 
 When auto-buy completes, the item icon rises beside your health bar for one second using the APK’s `AutoBuyEquip` motion and fade. Reduced motion holds it still. The browser scales the prefab’s attachment point to the health bar and uses the opposite side if another bar or the shop is in the way. If neither side fits, the usual purchase message still works. Compact layouts reserve both offer slots so buying an item keeps the camera steady. Run `node tests/purchase-confirmation.cjs` with the local server running to check these layouts.

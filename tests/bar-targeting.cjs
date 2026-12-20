@@ -57,7 +57,8 @@ async function run(){
     await p.waitForFunction(()=>game.lockedTarget()===game.heroes[5])
     await p.keyboard.press('x')
     await p.mouse.move(640,360)
-    await p.mouse.wheel(0,-350)
+    // Reach the same zoom cap when Chromium scales wheel input at 2x DPR.
+    await p.mouse.wheel(0,-700)
     await p.waitForFunction(x=>drawnBars.get(game.heroes[5]).x>x+30,a.x)
     await mouse(6)
     await p.keyboard.press('Space')
