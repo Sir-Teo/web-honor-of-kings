@@ -493,6 +493,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const reports=skillReports(root,g,view,signal,()=>!paused&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
+  view.observeHud()
   const pen=map.getContext('2d')
   let spellMap=false
   function toggleMap(spell){

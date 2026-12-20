@@ -41,6 +41,15 @@ export function recipients(g,killer,target,lane){
   })
 }
 
+export function showFarmGold(g,killer,target,earned){
+  const last=g.player===killer
+  const curve=g.player.roam?(last?'roamLastHit':'roamGold'):(last?'gold':'sharedGold')
+  const duration=curve==='sharedGold'?102/60:curve==='roamLastHit'?62/60:72/60
+  const fx=g.effect('gold',target,target,'#ffdf79',duration,1,'+'+earned+'g')
+  fx.curve=curve
+  return fx
+}
+
 export function rewardMinion(g,killer,m){
   const reward=m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
   if(killer.flight){
@@ -57,7 +66,7 @@ export function rewardMinion(g,killer,m){
     hero.xp+=Math.round(reward.xp*xp)
     if(hero!==g.player)continue
     g.cue(hero,'gold')
-    const fx=g.effect('gold',m,m,'#ffdf79',1.2,1,'+'+earned+'g')
-    fx.lastHit=hero===killer
+    // Only a lane last hit releases the extra 3D coins.
+    showFarmGold(g,killer,m,earned).lastHit=hero===killer
   }
 }

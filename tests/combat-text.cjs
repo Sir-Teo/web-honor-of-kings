@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -14,12 +14,24 @@ async function main(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),{restore}=await import('./kits.js')
+        const {glyphs}=await (await fetch('assets/float-text.json')).json()
+        const symbols=new Map(['#',';','(','<','*','{'].map(c=>{
+          const [,,w,h]=glyphs[c]
+          return [(w+8)+'x'+(h+8),c]
+        }))
         const {drawImage}=CanvasRenderingContext2D.prototype
         window.drawn=0
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&img.width===512&&args.length===8){
             window.drawn++
             window.glyphs?.push(args.slice(4))
+            window.bounds?.push(args.slice(4))
+          }else if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&args.length===4){
+            const type=symbols.get(img.width+'x'+img.height)
+            if(type&&window.icons){
+              window.icons.push(type)
+              window.bounds.push(args)
+            }
           }
           return drawImage.call(this,img,...args)
         }
@@ -44,14 +56,27 @@ async function main(){
         const frame=()=>new Promise(r=>requestAnimationFrame(r))
         await frame()
         window.drawn=0
+        window.icons=[];window.bounds=[]
         await frame()
         return window.drawn
       })
       const all=await count()
       assert.ok(all>=17,all)
+      const verify=async expected=>{
+        const [icons,overlap]=await p.evaluate(()=>{
+          const hud=[...document.querySelectorAll('#mini,#score,#portraits,#allies,#directSignals,#shareSkill,#pause')]
+            .map(b=>b.getBoundingClientRect()).filter(b=>b.width&&b.height)
+          return [window.icons,window.bounds.filter(([x,y,w,h])=>hud.some(b=>
+            x+w>b.left&&x<b.right&&y+h>b.top&&y<b.bottom))]
+        })
+        assert.deepEqual(icons,expected)
+        assert.deepEqual(overlap,[])
+      }
+      await verify([';','#'])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/combat'+width+'.jpg'})
       await p.evaluate(()=>game.settings.numbers=false)
       assert.equal(await count(),4)
+      await verify([';'])
       await p.evaluate(()=>{
         game.settings.numbers=true
         game.fx=[]
@@ -63,6 +88,7 @@ async function main(){
         game.time+=.2
       })
       assert.equal(await count(),12)
+      await verify(['(','<'])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/plate'+width+'.jpg'})
       await p.evaluate(()=>{
         game.fx=[]
@@ -87,6 +113,15 @@ async function main(){
       assert.ok(glyphs.slice(4).every(([,y,,h])=>y>foot&&h>=10))
       assert.ok(glyphs[7][1]>glyphs[4][1]+glyphs[4][3])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming'+width+'.jpg'})
+      for(const [curve,icon] of [['sharedGold',''],['roamGold',';'],['roamLastHit',';'],['kill','*'],['assist','{']]){
+        await p.evaluate(curve=>{
+          game.fx=[]
+          game.effect('gold',game.player,game.player,'',1.7,1,'+120g').curve=curve
+          game.time+=.25
+        },curve)
+        assert.equal(await count(),5)
+        await verify(icon?[icon]:[])
+      }
       assert.deepEqual(errors,[])
       console.log(width,'combat labels and gold-only mode OK')
       await p.close()

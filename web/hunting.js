@@ -1,6 +1,6 @@
 import {rewardHunt} from './equipment.js'
 
-import {recipients} from './farming.js'
+import {recipients,showFarmGold} from './farming.js'
 
 export function monsterReward(g,u,v,gold,xp){
   // Camp tables include the solo last hit. Remove that bonus before
@@ -11,6 +11,7 @@ export function monsterReward(g,u,v,gold,xp){
     const amount=Math.round(gold/1.5*share.gold*(tier>=2?1.2:1))
     hero.gold+=amount
     hero.xp+=Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
+    if(hero===g.player&&amount)showFarmGold(g,u,v,amount)
     if(hero===u)earned=amount
   }
   return earned

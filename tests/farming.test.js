@@ -77,6 +77,27 @@ test('tower kills pay nearby living allies only, without last-hit gold',()=>{
   assert.equal(g.fx.find(f=>f.kind==='gold').lastHit,false)
 })
 
+test('the local payout follows the last hit, proximity and roaming clips without changing the split',()=>{
+  for(const [roam,last,curve,frames,amount] of [
+    [false,true,'gold',72,130],[false,false,'sharedGold',102,80],
+    [true,true,'roamLastHit',62,25],[true,false,'roamGold',72,25]
+  ]){
+    const {g,team:[p,a],creep}=group(2)
+    if(roam)p.roam={aura:'Guardian',tier:2}
+    const target=creep()
+    target.reward={gold:100,xp:100}
+    g.hurt(last?p:a,target,1000)
+    const payouts=g.fx.filter(f=>f.kind==='gold')
+    assert.equal(payouts.length,1)
+    assert.equal(payouts[0].curve,curve)
+    assert.equal(payouts[0].lastHit,last)
+    assert.equal(payouts[0].duration,frames/60)
+    assert.equal(payouts[0].text,'+'+amount+'g')
+    assert.equal(p.gold,amount)
+    assert.equal(p.xp,roam?25:80)
+  }
+})
+
 test('roaming and early jungle gear protect lane income, including a support last hit',()=>{
   const {g,team:[p,r,j],creep}=group(3)
   r.roam={aura:'Guardian',tier:2}
@@ -100,4 +121,22 @@ test('camp sharing honors range, last hits and roam income independently of lane
   assert.equal(monsterReward(g,p,mid,150,100),130)
   assert.deepEqual([p.gold,a.gold,r.gold,b.gold],[130,80,38,0])
   assert.deepEqual([p.xp,a.xp,r.xp,b.xp],[80,80,25,0])
+})
+
+test('camp readouts show the local share once, including equipment bonuses, without lane coins',()=>{
+  for(const [role,curve,amount] of [
+    ['hunter','gold',156],['ally','sharedGold',80],['support','roamGold',38],['far',null,0]
+  ]){
+    const {g,team:[p,a]}=group(2)
+    if(role==='hunter')p.jungle={tier:2}
+    if(role==='support'){
+      p.roam={tier:1}
+      Object.assign(g.heroes[2],mid)
+    }
+    if(role==='far')p.x+=8
+    monsterReward(g,role==='hunter'?p:a,mid,150,100)
+    assert.equal(p.gold,amount)
+    const labels=g.fx.filter(f=>f.kind==='gold')
+    assert.deepEqual(labels.map(f=>[f.curve,f.text,f.lastHit]),amount?[[curve,'+'+amount+'g',undefined]]:[])
+  }
 })

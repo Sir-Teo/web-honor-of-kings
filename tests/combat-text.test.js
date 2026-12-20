@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {restore} from '../web/kits.js'
-import {placeNumber} from '../web/combat-text.js'
+import {placeNumber,numberIcon} from '../web/combat-text.js'
 
 test('the APK contains the glyphs and all damage, healing and payout curves',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
@@ -59,6 +59,20 @@ test('FloatTextperformance has separate glyph, activation and tint keys for its 
   assert.deepEqual(curves.physicalCritLeft.icon.colors[3],[255,207,84])
   assert.deepEqual(curves.magicCritRight.icon.colors[3],[255,227,255])
   assert.ok(curves.roamLastHit.icon.frames[12][2]>1.5)
+})
+
+test('long amounts keep their symbol outside the digits and the combined box inside the screen',()=>{
+  assert.equal(numberIcon([-1,0,1,1,0],[0,0,36,36],.5,90),undefined)
+  for(const width of [15,90]){
+    const icon=numberIcon([-1.5,0,1,1,1],[0,0,36,36],.5,width)
+    assert.ok(icon.x+icon.w/2<-width/2)
+    const occupied=[]
+    const box=placeNumber({x:2,y:2,width:width+icon.extra,height:icon.h},occupied,320,568)
+    const amount=box.x+icon.extra/2
+    assert.ok(amount+icon.x-icon.w/2>=0)
+    assert.equal(occupied[0].x-occupied[0].width/2,amount+icon.x-icon.w/2)
+    assert.equal(occupied[0].x+occupied[0].width/2,amount+width/2)
+  }
 })
 
 test('rapid hits add once per target, life, type and crit state without changing damage',()=>{

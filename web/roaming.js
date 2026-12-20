@@ -55,7 +55,7 @@ function collectGold(g,team,side){
       h.collected=(h.collected||0)+amount
       if(h===g.player){
         g.cue(h,'gold')
-        g.effect('gold',drop,drop,'#ffdf79',1.2,1,'+'+amount+'g')
+        g.effect('gold',drop,drop,'#ffdf79',1.2,1,'+'+amount+'g').curve='roamGold'
       }
       return false
     }

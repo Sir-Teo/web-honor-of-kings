@@ -111,6 +111,7 @@ test('Unclaimed minion gold is collected once up to the tier limit',()=>{
   const gold=p.gold
   at(1);at(2)
   assert.equal(p.gold,gold+10)
+  assert.equal(g.fx.find(f=>f.text==='+10g')?.curve,'roamGold')
   assert.equal(g.roaming[0].drops.length,0)
 })
 

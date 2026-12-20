@@ -459,11 +459,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
   const hudElements=[...root.querySelectorAll('#portraits,#allies,#score')]
-  let shopRight=0,shopBottom=0,strip,hudBounds=[]
+  let shopRight=0,shopBottom=0,strip,hudBounds=[],numberBounds=[],numberElements=[]
   function measureHud(){
     const shop=purchaseArea?.getBoundingClientRect()
     shopRight=shop?.right||0
-    shopBottom=Math.max(shop?.bottom||0,shopButton?.getBoundingClientRect().bottom||0)+5
+    const shopIcon=shopButton?.getBoundingClientRect()
+    shopBottom=Math.max(shop?.bottom||0,shopIcon?.bottom||0)+5
     // In landscape the effect row fills the gap between portraits and score.
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
@@ -471,6 +472,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // Portrait effects float below the portraits. Allow bars on either side
     // of that column, as well as above and below it.
     if(w<=h&&box?.height)hudBounds.push({left:box.left-2,right:box.right+2,top:box.top-2,bottom:box.bottom+2})
+    // Reuse measured HUD rectangles. No layout reads on each damage tick.
+    numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>el.getBoundingClientRect())]
+      .filter(b=>b?.width&&b.height)
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -500,8 +504,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
   }
   resize()
-  hudObserver=new ResizeObserver(measureHud)
-  for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs,...hudElements])if(el)hudObserver.observe(el)
+  // The signal buttons mount after field loading, alongside the other input handlers.
+  function observeHud(){
+    numberElements=[...root.querySelectorAll('#mini,#directSignals,#shareSkill,#expandMap,#pause,#quick,#quickAlt,#dock')]
+    hudObserver=new ResizeObserver(measureHud)
+    for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs,...hudElements,...numberElements])if(el)hudObserver.observe(el)
+    measureHud()
+  }
   const player=game.player
   const screen=(object,z=0)=>{
     const p=displayPoint(object)
@@ -1866,7 +1875,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
     }
-    drawNumbers(ctx,game,screen,occupied,w,h,s)
+    if(game.fx.some(f=>f.kind==='number'||f.kind==='gold')){
+      occupied.push(...numberBounds)
+      drawNumbers(ctx,game,screen,occupied,w,h,s)
+    }
     // Keep incoming fire warnings above the Canvas structure portraits.
     drawWarnings()
     if(player.hero.id===174){
@@ -2064,5 +2076,5 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=()=>!!props['crystal'+(1-game.winner)]
-  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,cameraCenter,captureStep,mapOrders:radar.orders}
+  return {render,canFinish,contextLost,resize,observeHud,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,cameraCenter,captureStep,mapOrders:radar.orders}
 }

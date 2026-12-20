@@ -59,7 +59,7 @@ export function placeNumber(box,occupied,w,h){
     const dx=b.x-x+Math.sign(side)*gapX,dy=b.y-y-gapY
     if(Math.abs(dx)<Math.abs(dy))offsets.push([dx,0],[0,dy])
     else offsets.push([0,dy],[dx,0])
-    offsets.push([0,b.y-y+gapY])
+    offsets.push([b.x-x-Math.sign(side)*gapX,0],[0,b.y-y+gapY])
   }
   offsets.push([0,-line],[side,0],[0,line],[0,-2*line],[side*2,0],[0,2*line],[side,-2*line],
     [-side,-2*line],[0,-3*line],[0,3*line],[0,-4*line],[0,4*line])
@@ -77,28 +77,57 @@ export function placeNumber(box,occupied,w,h){
 
 // Turn the signed distance in the APK atlas into a tinted face and dark outline.
 // Cache each tint once, keeping the per-frame path to drawImage calls.
-function tint(image,color){
+function tint(image,color,glyph){
   const sheet=document.createElement('canvas')
-  sheet.width=image.width;sheet.height=image.height
+  const [x,y,w,h]=glyph||[0,0,image.width,image.height]
+  const pad=glyph?4:0
+  sheet.width=w+2*pad;sheet.height=h+2*pad
   const ctx=sheet.getContext('2d')
-  ctx.drawImage(image,0,0)
-  const pixels=ctx.getImageData(0,0,image.width,image.height),p=pixels.data
-  const rgb=color.match(/\w\w/g).map(s=>parseInt(s,16))
+  ctx.drawImage(image,pad-x,pad-y)
+  const pixels=ctx.getImageData(0,0,sheet.width,sheet.height),p=pixels.data
+  const rgb=glyph?null:color.match(/\w\w/g).map(s=>parseInt(s,16))
+  const clamp=n=>Math.min(1,Math.max(0,n))
   for(let i=0;i<p.length;i+=4){
-    const d=p[i],face=Math.min(1,Math.max(0,(d-104)/42))
-    p[i]=rgb[0]*face;p[i+1]=rgb[1]*face;p[i+2]=rgb[2]*face
+    const d=p[i],face=clamp((d-104)/42)
+    if(rgb){
+      p[i]=rgb[0]*face;p[i+1]=rgb[1]*face;p[i+2]=rgb[2]*face
+    }else{
+      // TextMeshPro tints the four corners of the symbol independently.
+      const u=clamp((i/4%sheet.width-pad)/w),v=clamp((Math.floor(i/4/sheet.width)-pad)/h)
+      for(let c=0;c<3;c++){
+        const top=color[0][c]*(1-u)+color[1][c]*u
+        const bottom=color[2][c]*(1-u)+color[3][c]*u
+        p[i+c]=face*(top*(1-v)+bottom*v)
+      }
+    }
     p[i+3]=(d-46)*7
   }
   ctx.putImageData(pixels,0,0)
   return sheet
 }
 
+// The prefab's symbol offset assumes a short number. Move it far enough
+// left for longer payouts and aggregated hits without shifting the amount.
+export function numberIcon(frame,glyph,scale,width){
+  if(!frame||frame[4]<.06)return
+  const [dx,dy,sx,sy,alpha]=frame
+  const w=(glyph[2]+8)*sx*scale,h=(glyph[3]+8)*sy*scale
+  const x=Math.min(dx*37*scale,-(width+w)/2-1)
+  return {w,h,x,y:-dy*37*scale,alpha:Math.min(1,alpha),extra:-x+w/2-width/2}
+}
+
 export async function combatText(){
   const image=new Image()
   image.src='assets/float-text.png'
   const [{glyphs,bearings,curves}]=await Promise.all([fetch('assets/float-text.json').then(r=>r.json()),image.decode()])
-  const sheets=new Map()
-  for(const {color} of Object.values(curves))if(!sheets.has(color))sheets.set(color,tint(image,color))
+  const sheets=new Map(),icons=new Map()
+  for(const {color,icon} of Object.values(curves)){
+    if(!sheets.has(color))sheets.set(color,tint(image,color))
+    if(!icon)continue
+    const key=icon.glyph+icon.colors.flat().join(',')
+    if(!icons.has(key))icons.set(key,tint(image,icon.colors,glyphs[icon.glyph]))
+    icon.sheet=icons.get(key)
+  }
   return (ctx,game,screen,bars,w,h,s)=>{
     const occupied=bars.map(({left,right,top,bottom})=>({
       x:(left+right)/2,y:(top+bottom)/2,width:right-left,height:bottom-top
@@ -109,8 +138,9 @@ export async function combatText(){
       const f=game.fx[i],gold=f.kind==='gold'
       if(!gold&&(f.kind!=='number'||game.settings.numbers===false))continue
       if(gold&&!inSight(game,f.p,game.player.team))continue
-      const {frames,color,rate}=curves[f.curve||'gold']
-      const frame=frames[Math.floor((game.time-f.start)*rate)]
+      const {frames,color,rate,icon}=curves[f.curve||'gold']
+      const index=Math.floor((game.time-f.start)*rate)
+      const frame=frames[index]
       if(!frame||frame[4]<.06)continue
       const [dx,dy,sx,sy,alpha]=frame
       const incoming=f.curve?.startsWith('incoming')
@@ -123,8 +153,22 @@ export async function combatText(){
       const chars=Array.from(f.text,c=>glyphs[c])
       const advance=chars.reduce((sum,g)=>sum+g[2]+3,0)
       const anchor=incoming?y+.55*s:y-1.55*s-(gold?size:0)
-      const box=placeNumber({x:x+dx*size,y:anchor-dy*size,
-        below:incoming,overhead:f.curve?.includes('Heavy'),side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy},occupied,w,h)
+      const label={x:x+dx*size,y:anchor-dy*size,below:incoming,overhead:f.curve?.includes('Heavy'),
+        side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy}
+      const symbol=icon&&numberIcon(icon.frames[index],glyphs[icon.glyph],scale,label.width)
+      let box
+      if(symbol){
+        const {extra}=symbol
+        box=placeNumber({...label,x:label.x-extra/2,width:label.width+extra,
+          height:Math.max(label.height,symbol.h+2*Math.abs(symbol.y))},occupied,w,h)
+        if(box){
+          // Keep the occupied rectangle centered on the combined bounds.
+          box={x:box.x+extra/2,y:box.y}
+          ctx.globalAlpha=symbol.alpha
+          ctx.drawImage(icon.sheet,box.x+symbol.x-symbol.w/2,box.y+symbol.y-symbol.h/2,symbol.w,symbol.h)
+        }
+      }
+      if(!box)box=placeNumber(label,occupied,w,h)
       if(!box)continue
       ctx.globalAlpha=Math.min(1,alpha)
       let offset=-advance/2
