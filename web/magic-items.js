@@ -1,4 +1,4 @@
-import {restore} from './kits.js'
+import {restore,applyImperil} from './kits.js'
 import {maxLevel} from './skill-order.js'
 
 export const magicItems=[
@@ -84,7 +84,7 @@ export function magicHit(g,u,v,cause){
   }
   const skill=u.hero.skills.some(([name])=>name===cause)
   if(!skill&&cause!=='Basic attack')return
-  if(gear.has(12211)&&v.hero)v.imperil=t+2.5
+  if(gear.has(12211)&&v.hero)applyImperil(v,t,12211)
   // Resolve bonus damage after the triggering hit finishes death and reward handling.
   const life=v.life
   const hit=(target,amount,name)=>g.hurt(u,target,amount,true,false,true,name)

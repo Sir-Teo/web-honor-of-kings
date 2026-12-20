@@ -1,4 +1,4 @@
-import {restore} from './kits.js'
+import {restore,applyImperil} from './kits.js'
 
 export const defenseItems=[
   [1331,'Blazing Cape',2040,{armor:150,resist:150,health:1100},[1325,1323]],
@@ -53,6 +53,7 @@ export function resetDefense(u){
   u.bloodConversion=u.impactField=null
   u.bloodUntil=u.furyShield=u.iceUntil=u.iceBarrier=u.impactSlow=0
   u.fearlessUntil=u.coldUntil=u.shockUntil=u.imperil=u.veil=0
+  u.imperilItem=null
 }
 const scale=u=>1+(u.level-1)/14
 export const fearless=(u,t)=>u.fearlessUntil>t?u.fearless*.01:0
@@ -128,7 +129,7 @@ export function defenseTick(g,u,dt){
     if(nearby.length)g.effect('ring',u,u,'#ff9842',.35,3.75)
     for(const e of nearby){
       if(e.invulnerable>t)continue
-      e.imperil=t+2.5
+      applyImperil(e,t,1331)
       g.hurt(u,e,u.max*(e.hero?.015:.03),true,false,true,'Conflagration')
     }
   }

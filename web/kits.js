@@ -12,8 +12,19 @@ export function clearControl(u){
 export const shieldTotal=(v,t)=>(v.shield||0)+(v.lightUntil>t?v.lightShield:0)+(v.bloodUntil>t?v.furyShield:0)+(v.iceUntil>t?v.iceBarrier:0)+(v.manaShieldUntil>t?v.manaShield:0)+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
 export const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y)
 
+// Keep the latest source on the affected unit. The three items refresh
+// one timer and never multiply one another's healing reduction.
+export function applyImperil(u,t,item){
+  u.imperil=t+2.5
+  u.imperilItem=item
+}
+
+export function bloodlineBonus(u){
+  return u.defenseItems?.has(1334)?.05*Math.floor((1-u.hp/u.max)*10+1e-8):0
+}
+
 export function recoveryRate(u,t){
-  const bonus=u.defenseItems?.has(1334)?.05*Math.floor((1-u.hp/u.max)*10+1e-8):0
+  const bonus=u.replayBloodline??bloodlineBonus(u)
   return (1+bonus)*(u.wounded>t?.5:u.imperil>t?.65:1)
 }
 

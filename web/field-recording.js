@@ -12,7 +12,7 @@ const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDu
   'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
   'charmAt','charmEnd','captivated']
 const heroKeys=[...shared,'level','maxMana','resolve','shield','shieldUntil','veil','silence','silenceStart',
-  'immune','indomitable','wounded','imperil','fearUntil','slow','recall',
+  'immune','indomitable','wounded','imperil','imperilItem','fearUntil','slow','recall',
   'lightUntil','lightShield','bloodUntil','furyShield','iceUntil','iceBarrier','manaShieldUntil','manaShield',
   'rescueUntil','rescue','stormUntil','stormShield',
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','detected','traceUntil','beam','beamStart',

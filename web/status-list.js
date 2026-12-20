@@ -23,6 +23,7 @@ import {onPath} from './shadow.js'
 import {captivatePenalty} from './daji.js'
 import {hourglassSpeed} from './sun-bin.js'
 import {songStats} from './cai-yan.js'
+import {recoveryRate} from './kits.js'
 
 const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
 const itemIndex=new Map(items.map(i=>[i.id,i]))
@@ -107,7 +108,8 @@ export function statusList(g,{movement='Steer',castLock}={}){
       sunder?'Physical and magic defense are reduced by 20%. Further hits refresh the duration.':
         'Deal 15% less physical and magic damage after the slam.'),'',true)
   }
-  timed('wounded','Wounded',source('Tempest Dragon','notify-storm','Healing received is reduced by 50%.'),'wounded',true)
+  const recovery=p.wounded>t||p.imperil>t?' Current healing is '+Math.round(100*recoveryRate(p,t))+'% of normal.':''
+  if(p.wounded>t)timed('wounded','Wounded',source('Tempest Dragon','notify-storm','Healing received is reduced by 50%.'+recovery),'wounded',true)
   timed('dread','Dread',skill(110,2),'dread',true)
   timed('legacyUntil','Legacy',skill(537,2),'legacyUntil')
   timed('enchant','Enchant',skill(123),'enchant')
@@ -131,7 +133,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const effect=negative&&upgrade?source(label,'items/'+base,label==='Impact'?'An enemy’s Frigid Charge or Winter slows you before the freeze.':'An enemy’s Pure Sky or Sky Dome slows you and reduces the damage you deal to that enemy.'):item
     add(key,label+' '+left(p[key]),effect,p[key],'',negative)
   }
-  timed('imperil','Imperil',source('Mortal Punisher or Venomous Staff','items/11210','Healing received is reduced by 35%.'),'',true)
+  if(p.imperil>t){
+    const item=itemIndex.get(p.imperilItem)
+    const name=item?.name||'Blazing Cape, Mortal Punisher or Venomous Staff'
+    const priority=p.wounded>t?' The stronger Wounded effect takes priority.':''
+    const detail='Healing received is reduced by 35%.'+priority+recovery
+    timed('imperil','Imperil',{name,icon:item?.icon||gear(11210).icon,detail},'',true)
+  }
   if(p.rescue>0&&p.rescueUntil>t)add('rescue','Rescue · '+Math.ceil(p.rescue)+' shield',
     roaming(p.rescueItem??1724),p.rescueUntil)
   const link=p.link||g.heroes.find(h=>h.team===p.team&&h.link?.ally===p&&h.link.life===p.life)?.link

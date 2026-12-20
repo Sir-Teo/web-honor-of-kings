@@ -145,3 +145,30 @@ test('Devara energy, stat pulse onset, protection priority and XP use original m
   assert.equal(actor.resolve||0,0)
   assert.equal(protectionFrame(actor,0),undefined)
 })
+
+test('Time Flux retains Bloodline tiers at fractional HP thresholds through overlapping healing reductions',()=>{
+  const g=recording(118),p=g.player
+  Object.assign(p,{hp:900.01,max:1001,defenseItems:new Set([1334]),flux:{until:5,damage:200},imperil:3,imperilItem:1331})
+  const frames=[]
+  function sample(t,expected){
+    at(g,t)
+    const pending=healthSegments(p,t).pending
+    assert.ok(Math.abs(pending-expected)<1e-8)
+    frames.push([t,pending,p.imperilItem])
+  }
+  sample(1,34.125)
+  Object.assign(p,{hp:800.01,wounded:2,imperilItem:12211})
+  sample(1.02,27.5)
+  sample(2.2,35.75)
+  p.defenseItems=null
+  sample(2.3,32.5)
+  sample(3.2,50)
+  sample(6,0)
+  const {game,seek,track}=replay(g)
+  assert.deepEqual(track.actors.find(a=>a.kind==='hero').changes.replayBloodline,[1,.05,1.02,.1,2.3,0])
+  for(const [t,pending,item] of [...frames].reverse().concat(frames)){
+    seek(t,0)
+    assert.equal(healthSegments(game.player,t).pending,pending)
+    assert.equal(game.player.imperilItem,item)
+  }
+})

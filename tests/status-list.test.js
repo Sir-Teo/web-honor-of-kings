@@ -9,6 +9,7 @@ import {castDaji,captivatePenalty} from '../web/daji.js'
 import {activateRoam,roamTick} from '../web/roaming.js'
 import {startHunt,huntTick} from '../web/hunting.js'
 import {chargeImpact} from '../web/arthur.js'
+import {defenseTick,resetDefense} from '../web/defense-items.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const find=(g,key)=>statusList(g).find(e=>e.key===key)
@@ -205,4 +206,36 @@ test("Lian Po's protection, full speed bonus and heavy strike are separate effec
   assert.ok(find(g,'heavy'))
   p.ranks[0]=0
   assert.equal(find(g,'heavy'),undefined)
+})
+
+test('Imperil identifies the most recent item hit and shows the effective healing rate',()=>{
+  const g=new Match(hero(166)),p=g.player
+  const [cape,staff,blade]=g.heroes.slice(5,8)
+  Object.assign(p,{x:50,y:50,hp:30000,max:30000,invulnerable:0})
+  for(const [u,id] of [[cape,1331],[staff,12211],[blade,11210]]){
+    Object.assign(u,{x:52,y:50,gold:5000})
+    assert.ok(purchase(u,indexOf(id)))
+  }
+  function verify(id,rate){
+    const info=find(g,'imperil'),item=items[indexOf(id)]
+    assert.equal(info.icon,item.icon)
+    assert.equal(info.name,item.name)
+    assert.ok(info.detail.includes(rate+'% of normal'))
+    assert.equal(info.end,g.time+2.5)
+  }
+  g.time=30
+  defenseTick(g,cape,1)
+  verify(1331,65)
+  g.time=31
+  p.wounded=32
+  g.hurt(staff,p,100,true,false,false,staff.hero.skills[0][0])
+  verify(12211,50)
+  assert.match(find(g,'imperil').detail,/takes priority/)
+  g.time=32
+  g.hurt(blade,p,100)
+  Object.defineProperty(blade,'bag',{get(){throw Error('read inventory after hit')}})
+  verify(11210,65)
+  resetDefense(p)
+  assert.equal(p.imperilItem,null)
+  assert.equal(find(g,'imperil'),undefined)
 })

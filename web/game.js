@@ -84,7 +84,7 @@ import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {brush,concealed} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
-import {clearControl,castKit,restore,dist} from './kits.js'
+import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
@@ -740,7 +740,7 @@ export class Match{
       }
       defenseHit(this,v,u,dealt)
       punisher(v,t)
-      if(u.weapons?.has(11210)&&!secondary)v.imperil=t+2.5
+      if(u.weapons?.has(11210)&&!secondary)applyImperil(v,t,11210)
     }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
     if(v.tier===3&&this.time<plateWindow&&v.hp){
