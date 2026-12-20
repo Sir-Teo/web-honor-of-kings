@@ -66,7 +66,12 @@ export async function loadBody(id,detail=false,lit=detail) {
 export async function loadActor(id,quality,webgl,preview=false){
   if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
   const detail=preview?quality!=='eco':webgl&&quality==='high'
-  return loadBody(id,detail,webgl&&quality!=='eco')
+  const body=await loadBody(id,detail,webgl&&quality!=='eco')
+  if(webgl){
+    body.renderHero=id
+    body.preview=preview
+  }
+  return body
 }
 
 export function bodyFactory(id,detail=false) {
@@ -313,6 +318,7 @@ export function fadeBody(model,opacity){
   // Fade only the skins belonging to this actor.
   model.children.forEach(part=>{
     if(!part.isSkinnedMesh||part.stormEffect||part.defeatLayer)return
+    if(part.outline)part.outline.visible=opacity===1
     const m=part.material
     if(!part.fabric&&m.transparent!==(opacity<1)){
       m.transparent=opacity<1

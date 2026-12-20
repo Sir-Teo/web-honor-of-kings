@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js'
+import {outline} from './assets/hero-outline.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
@@ -50,14 +51,45 @@ function compileBody(shader,light){
   `)
 }
 
+// The APK displaces the posed vertices in object space. Reuse the skin's
+// skeleton and index buffer, including draw-range changes on held weapons.
+function expandSkin(shader){
+  shader.uniforms.outlineWidth={value:outline.width}
+  shader.uniforms.previewLimit={value:this.preview?.0045:0}
+  shader.vertexShader='uniform float outlineWidth, previewLimit;\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
+    #include <skinning_vertex>
+    float width = outlineWidth;
+    // In the orthographic viewer, keep the battle outline off facial features.
+    if(previewLimit > 0.0) width = min(width,previewLimit / (projectionMatrix[1].y * length(modelViewMatrix[1].xyz)));
+    transformed += objectNormal * inversesqrt(max(0.00001, dot(objectNormal, objectNormal))) * width;
+  `)
+}
+function outlineSkin(part,preview){
+  const material=new T.MeshBasicMaterial({
+    color:new T.Color().fromArray(outline.color).convertSRGBToLinear(),
+    side:T.BackSide,transparent:true,opacity:outline.alpha,depthWrite:false
+  })
+  material.preview=preview
+  material.onBeforeCompile=expandSkin
+  const hull=new T.SkinnedMesh(part.geometry,material)
+  hull.bind(part.skeleton,part.bindMatrix)
+  hull.frustumCulled=false
+  hull.isOutline=true
+  hull.visible=part.material.opacity===1
+  part.outline=hull
+  part.add(hull)
+}
+
 export function lightBody(body,quality){
   if(quality==='eco')return
+  const outlined=outline.heroes.includes(body.renderHero)
   body.traverse(part=>{
-    if(!part.isMesh||part.stormEffect||part.defeatLayer)return
+    if(!part.isMesh||part.stormEffect||part.defeatLayer||part.isOutline)return
     part.castShadow=true
     if(!part.isSkinnedMesh)return
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()
     part.material.onBeforeCompile=part.material.heroLight?shadeMapped:shade
+    if(outlined&&part!==body.suit&&!part.outline)outlineSkin(part,body.preview)
   })
 }
 

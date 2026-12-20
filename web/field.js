@@ -761,7 +761,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(!m.moonMaterials){
           m.moonMaterials=new Map()
           m.traverse(part=>{
-            if(!part.isMesh||!part.material.color)return
+            if(!part.isMesh||part.isOutline||!part.material.color)return
             m.moonMaterials.set(part,part.material)
             part.material=part.material.clone()
             part.material.color.setRGB(2.5,1.55,.36)

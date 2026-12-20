@@ -5,6 +5,8 @@ from zlib import crc32
 from rig import rig,prefabs
 import hashlib
 import json
+import struct
+import lz4.block
 from pathlib import Path
 
 import texture2ddecoder
@@ -196,6 +198,50 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
         (out/file).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False))
     (out/name).write_text(json.dumps(dict(nodes=nodes,parts=parts),separators=(',',':')))
 
+def hero_program(name,key):
+    """Read the GLES program block in these 12.1.1.10 YARP shaders."""
+    data=source(name,key)
+    shader,=UnityPy.load(data).objects
+    assert shader.type.name=='Shader'
+    start=data.index(b'Hidden/YARPErrorShader')+24
+    length,_,size,_=struct.unpack_from('<4I',data,start+32)
+    program=lz4.block.decompress(data[start+48:start+48+length],uncompressed_size=size)
+    assert b'#version 300 es' in program
+    return shader.path_id,program
+
+def hero_material(hero,name,key,shader_id):
+    obj,=UnityPy.load(source(name,key)).objects
+    material=obj.read(check_read=False)
+    assert material.m_Shader.path_id==shader_id
+    renderers=[o for o in UnityPy.load((root/prefabs[hero]).read_bytes()).objects
+               if o.type.name=='SkinnedMeshRenderer']
+    links=sum(struct.pack('<q',obj.path_id) in o.get_raw_data() for o in renderers)
+    assert links>0,(hero,material.m_Name)
+    return material.m_SavedProperties,links
+
+def export_outlines():
+    shader,program=hero_program('hero-outline/shader','6da128789fa09866')
+    assert b'in_NORMAL0.xyz' in program and b'vec3(_OutlineSize)' in program
+    assert b'vec3(0.0399999991, 0.0399999991, 0.0399999991) + in_POSITION0.xyz' in program
+    assert b': _OutlineColor;' in program
+    materials={
+        105:'fac9fcd968409efd',106:'4fad1de47dd122d3',109:'0cb69bcbde819768',
+        112:'a8922dca3a7cfbdc',114:'8d36123bff884904',117:'bd9f2f8a4f83072c',
+        118:'01b5b9e6338aaa3b',123:'5bf52f05a9e4534d',129:'4a5000c358fc9e1d',
+        142:'0a97ee4918532d4b',152:'c6211608d4286d7c',153:'6253fa4330154311',
+        166:'d7c1fb5c6567025a',169:'87e5bf55f554a8f1',174:'af867ddd9d260fe5',
+        184:'951b65d6e7cf5ed0',193:'92e117ab003b5d60',538:'55ffa6b1e7020e9b',
+    }
+    styles=set()
+    for hero,key in materials.items():
+        props,links=hero_material(hero,f'hero-outline/{hero}',key,shader)
+        assert links==(2 if hero in (105,184) else 1)
+        c=dict(props.m_Colors)['_OutlineColor']
+        styles.add((c.r,c.g,c.b,c.a,dict(props.m_Floats)['_OutlineSize']))
+    (r,g,b,a,size),=styles
+    settings=dict(heroes=list(materials),color=[r,g,b],alpha=a,width=.04*size)
+    (out/'hero-outline.js').write_text('export const outline='+json.dumps(settings,separators=(',',':'))+'\n')
+
 def export_hero_lighting():
     # _LightTex is separate from the diffuse on these materials. Check
     # the Unity path IDs before using the visually matched ETC2 streams.
@@ -230,6 +276,7 @@ def export_garuda_body(diffuse):
     Image.frombytes('RGBA',(512,512),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
 def export_heroes():
+    export_outlines()
     from hero_motion import export_timing
     export_timing(source)
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
