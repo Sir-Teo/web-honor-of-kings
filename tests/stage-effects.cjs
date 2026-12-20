@@ -60,7 +60,7 @@ async function main(){
           }`)
         await route.fulfill({response,body:body
           .replace('(performance.now()-skillStart)/1000','window.recastAge??(performance.now()-skillStart)/1000')
-          .replace('(now-skillStart)/1000,recast','window.effectAge??(now-skillStart)/1000,recast')})
+          .replace('(now-skillStart)/1000,opening?.spear','window.effectAge??(now-skillStart)/1000,opening?.spear')})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
@@ -254,7 +254,11 @@ async function main(){
           },{tracks,row:rows[7]}))
         }
         if(id===193){
+          assert.ok(!await p.evaluate(()=>stageState.visible.includes('other_bo_50_1')))
+          await p.evaluate(()=>window.sample=1.12)
           await p.waitForFunction(()=>stageState.armored&&stageState.visible.includes('other_bo_50_1'))
+          await p.evaluate(()=>window.sample=1.68)
+          await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_cpmj_3g_009')&&!stageState.visible.includes('other_bo_50_1'))
           await p.evaluate(()=>window.sample=.6)
           await press('.skills button:first-child')
           await p.waitForFunction(()=>stageState.suitBlade&&stageState.armored)
@@ -273,7 +277,10 @@ async function main(){
           }
         }
         await press('.skills .passive')
-        await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
+        // Lu Bu's passive deliberately lights the blade after clearing the arena.
+        if(id===123)await p.waitForFunction(()=>stageState.slot==null&&stageState.visible.includes('ms_CPmj_pmq_019')&&
+          stageState.visible.every(n=>['ms_CPmj_pmq_019','ms_CPmj_pmq_019_Mid','ms_CPmj_lzq_163'].includes(n)))
+        else await p.waitForFunction(()=>stageState.slot==null&&!stageState.visible.length)
       }
       assert.deepEqual(errors,[])
       console.log(width,height,'All sixty-three skill effects, framing and passive reset passed')

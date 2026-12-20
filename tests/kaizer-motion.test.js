@@ -131,7 +131,7 @@ test('all eight sword strokes stay on the attack bearing and leave the correct l
     Object.assign(v,{x:52,y:50,hp:10000,max:10000})
     g.attack(u,v)
     const scene=new T.Scene(),paint=await kaizerEffects(scene,g)
-    const visible=()=>scene.children.filter(m=>m.visible&&m.name!==parts.wind.name)
+    const visible=()=>scene.children.filter(m=>m.visible&&!m.userData.warrior)
     const draw=(hidden=false)=>{
       paint(new Set(hidden?[u]:[]),()=>true)
       return visible().map(m=>[m.name,...m.position.toArray(),...m.quaternion.toArray(),m.material.opacity])

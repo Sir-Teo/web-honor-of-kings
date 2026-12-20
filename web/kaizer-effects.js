@@ -2,15 +2,17 @@ import {hitSweep,windupSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {warriorEffects} from './warrior.js'
 
 export async function kaizerPools(scene){
   const loader=new T.TextureLoader()
-  const [parts,blade,arc,trail,burst]=await Promise.all([
+  const [parts,blade,arc,trail,burst,surface,noise]=await Promise.all([
     fetch('assets/kaizer.json').then(r=>r.json()),
-    ...['blade','arc','trail','burst'].map(n=>loader.loadAsync('assets/kaizer-'+n+'.png'))
+    ...['blade','arc','trail','burst'].map(n=>loader.loadAsync('assets/kaizer-'+n+'.png')),
+    loader.loadAsync('assets/frost-wave.png'),loader.loadAsync('assets/193-mask.png')
   ])
-  const pools={}
-  for(const [name,map] of Object.entries({cut:trail,armored:arc,slash:blade,arc,coil:trail,wind:trail,rise:trail,pulse:trail})){
+  const pools={warrior:warriorEffects(scene,parts,surface,noise,trail)}
+  for(const [name,map] of Object.entries({cut:trail,armored:arc,slash:blade,arc,pulse:trail})){
     pools[name]=effectPool(scene,parts[name],map,name==='slash'?{}:{blending:T.AdditiveBlending})
   }
   pools.flash=effectPool(scene,parts.arc,burst,{blending:T.AdditiveBlending})
@@ -29,19 +31,12 @@ export async function kaizerEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,displayPoint=u=>u,now=game.time)=>{
+  return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false)=>{
     const t=game.time
     for(const u of game.heroes){
       if(!u.hp||u.hero.id!==193||hidden.has(u)||!visible(u))continue
-      if(u.summoning>t){
-        const a=1-(u.summoning-t)
-        place('coil',displayPoint(u),.12,t*5,(4-2*a)/2.45,.5+a*.5)
-        place('rise',displayPoint(u),.15+a*2.4,-t*7,(1+a)/.73,.8)
-        place('wind',displayPoint(u),.18,t*6,(2.8-1.4*a)/.525,.75).scale.z=5+6*a
-      }else if(u.armorUntil>t){
-        const remaining=u.armorUntil-t
-        place('wind',displayPoint(u),.18,t*4,2.9,.55*Math.min(1,remaining*3)).scale.z=3
-      }
+      if(u.summoning>t||u.armorUntil>t)
+        pools.warrior.draw(u.summoning>t?1+now-u.summoning:9+now-u.armorUntil,displayPoint(u),reduced)
     }
     windupSweep(pools,game,hidden,visible,displayPoint,now)
     for(const f of game.fx){
@@ -56,7 +51,7 @@ export async function kaizerEffects(scene,game){
       if(f.kind==='ring'){
         const r=f.r*(.55+.45*Math.sin(a*Math.PI/2))
         place('pulse',f.p,.14,t*3,r/.73,fade*.78)
-        if(f.kaizer==='transform')place('flash',f.p,.2,t*2,r*35,fade)
+        if(f.kaizer==='transform'&&!reduced)place('flash',f.p,.2,t*2,r*35,fade)
         continue
       }
       const up=f.kaizer==='launch',dir=up?-1:1

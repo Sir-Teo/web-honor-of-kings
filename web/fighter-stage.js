@@ -51,10 +51,11 @@ export async function fighterStage(body,id,place,pools){
       blade.material.transparent=true
       body.add(blade)
     }
-    return (slot,t)=>{
+    return (slot,t,remaining,aspect,reduced)=>{
       for(const blade of blades)blade.visible=false
       const armored=body.suit.visible
-      if(armored)place('wind',0,.13,0,2.24,.5,-Math.PI/2,t*4).scale.z=2
+      const age=slot===2?t:body.warriorAge
+      pools.warrior.draw(age,null,reduced,.38)
       if(slot===0&&t>=brandRelease&&t<brandRelease+.96){
         const blade=blades[Number(armored)],age=t-brandRelease,p=age/.96
         blade.visible=true
@@ -70,14 +71,9 @@ export async function fighterStage(body,id,place,pools){
         place('arc',0,y,0,36,k,-Math.PI/2,angle*.28).scale.x=28
         place('slash',Math.sin(angle)*.86,y,Math.cos(angle)*.86,.79,k,-Math.PI/2,angle+Math.PI/2)
       }
-      if(slot!==2)return
-      if(t<1){
-        place('coil',0,.14,0,.63-.28*t,.75,-Math.PI/2,t*5)
-        place('rise',0,.15+t*2,0,1.46,.83,-Math.PI/2,-t*7)
-        place('wind',0,.12,0,2.36,.76,-Math.PI/2,t*6).scale.z=3+4*t
-      }else if(t<1.43){
-        place('pulse',0,.15,0,2,fade(t-1,.43),-Math.PI/2,t*3)
-        place('flash',0,.21,0,36,fade(t-1,.43),-Math.PI/2,t*2)
+      if(age>=1&&age<1.43){
+        place('pulse',0,.15,0,2,fade(age-1,.43),-Math.PI/2,age*3)
+        if(!reduced)place('flash',0,.21,0,36,fade(age-1,.43),-Math.PI/2,age*2)
       }
     }
   }

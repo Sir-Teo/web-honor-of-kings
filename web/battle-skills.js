@@ -125,7 +125,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.wukong?.(hidden,visible,models,reduced,displayPoint,flight.time)
     fx.arthur?.(hidden,visible,displayPoint,flight.time,reduced)
     fx.slam?.(hidden,visible,displayPoint,flight.time,models,reduced)
-    fx.kaizer?.(hidden,visible,displayPoint,flight.time)
+    fx.kaizer?.(hidden,visible,displayPoint,flight.time,reduced)
     fx.spear?.(displayPoint,flight.time,hidden,visible)
     fx.fire?.(hidden,visible,flight,reduced)
     fx.lane?.(visible,flight)
