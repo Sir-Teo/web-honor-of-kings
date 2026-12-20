@@ -16236,5 +16236,24 @@
       0,
       0
     ]
+  },
+  "settlement/form": {
+    "key": "800cdc45921fb6f5",
+    "sha256": "27342d02eaa8084c1ca3ebf1b6d19d27adb34e3ba6e7c7bde465a11ffb98e05e"
+  },
+  "settlement/highlight-texture": {
+    "key": "7594318787a11df4",
+    "sha256": "6b2970fdeeeddde97b9718eb273b40175a938996e5e18cf2f60a67ea2b78b13a"
+  },
+  "highlight.png": {
+    "key": "2b0e7d12194dfc62",
+    "sha256": "be4dbd40be18d18388d62201c463eb179eedb8920534f9f43704e1f36b1e232d",
+    "match": "visual",
+    "sprite": "HighlightBg_2",
+    "form": "settlement/form"
+  },
+  "settlement/highlight": {
+    "key": "4de539593f086b73",
+    "sha256": "dc9e220abe0f3873c2a1154d9dba4de40c9d14657462232edaea8ba17321f879"
   }
 }

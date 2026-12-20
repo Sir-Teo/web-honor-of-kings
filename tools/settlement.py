@@ -38,6 +38,31 @@ def export_settlement():
         image = Image.frombytes('RGBA',size,raw,'raw','RGBA' if localized else 'BGRA')
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/name)
     export_report_motion()
+    export_highlight()
+
+
+def export_highlight():
+    from UnityPy.export.Texture2DConverter import astc
+    form = source('settlement/form', '800cdc45921fb6f5')
+    objects = list(UnityPy.load(source('settlement/highlight-texture','7594318787a11df4')).objects)
+    sprite, = [o for o in objects if o.type.name == 'Sprite']
+    tex, = [o.read() for o in objects if o.type.name == 'Texture2D']
+    assert pack('<q', sprite.path_id) in form and b'HighlightFrame' in form
+    assert tex.m_Name == sprite.read(check_read=False).m_Name == 'HighlightBg_2'
+    assert (tex.m_Width, tex.m_Height, tex.m_TextureFormat) == (351,35,50)
+    raw = source('highlight.png','2b0e7d12194dfc62')
+    assert len(raw) == tex.m_CompleteImageSize
+    sources['highlight.png'].update(match='visual',sprite=tex.m_Name,form='settlement/form')
+    astc(raw,351,35,(6,6)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'highlight.png')
+
+    clip = report_clip('highlight','4de539593f086b73',
+                       'UX_Form_PvpNewSettlement_HighlightFrame_Fadein_01',18)
+    for prop in ('scale','m_Color.a','m_AnchoredPosition.y'):
+        assert clip['icon1',prop] == clip['icon2',prop]
+    motion = dict(size=34, rate=60, x=[clip[k,'m_AnchoredPosition.x'] for k in ('icon1','icon2')],
+                  y=clip['icon1','m_AnchoredPosition.y'], scale=clip['icon1','scale'],
+                  alpha=clip['icon1','m_Color.a'], bg=clip['bg','m_Alpha'], text=clip['text','m_Alpha'])
+    (out/'highlight.js').write_text('export const highlightMotion='+json.dumps(motion,separators=(',',':'))+'\n')
 
 
 def report_clip(label, key, name, frames):
