@@ -25,7 +25,7 @@ import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {holdSurface,releaseSurface} from './control-surfaces.js'
-import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
+import {staffRate,staffWindup,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
@@ -661,7 +661,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           clone.position.set(d.x,.08,d.y)
           clone.rotation.y=Math.atan2(d.v.x,d.v.y)
           const clip=d.execute?m.clips.Execute:m.clips.Atk5||m.clips.Atk4_2
-          const age=t-d.start
+          const age=(m.clips.Atk5?t:frames.flight.time)-d.start
           const elapsed=m.clips.Atk5?splitElapsed(clip,age):
             d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
           animate(clone,clip,elapsed,false,true)
@@ -835,7 +835,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
-        const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
+        const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
           u.hero?.id===538?travel??yingPose(u,m,a,u.action==='Spell2_2'?frames.flight.time:t):
           castPose(u,m,a,u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t,reduced.matches,ground.runDistance)??travel)
@@ -868,7 +868,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }
         if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
-        if(a.startsWith('Atk4_')&&u.hero?.id===167)elapsed=(t-u.attackAt)*staffRate
+        if(a.startsWith('Atk4_')&&u.hero?.id===167){
+          const end=u.staffDash?u.attackAt+staffWindup:u.busy
+          elapsed=(Math.min(frames.flight.time,end)-u.attackAt)*staffRate
+        }
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
         if(!defeat&&u.tremor)elapsed=t-u.tremor.start
         if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}

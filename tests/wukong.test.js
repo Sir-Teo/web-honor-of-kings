@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
-import {monkeyPose,vaultDuration,approachDuration} from '../web/wukong.js'
+import {monkeyPose,vaultDuration,approachDuration,staffWindup} from '../web/wukong.js'
+import {frameMotion} from '../web/frame-motion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -258,6 +259,62 @@ test('Furious Advance tracks entries and exits without hitting units already beh
   assert.equal(g.fx.find(f=>f.monkey==='vault').end.x,54.3)
   g.tick(.1)
   assert.equal(late.hp,1680)
+})
+
+test('intermediate frames stop on visible contact and never disclose an unseen interceptor',()=>{
+  for(const hidden of [false,true]){
+    const {g,u,v}=setup()
+    u.y=v.y=49
+    if(hidden)v.hiddenUntil=5
+    const view=frameMotion(g)
+    g.cast(u,1,east)
+    for(let i=0;i<4;i++){view.capture();g.tick(1/30)}
+    const x=u.x
+    assert.equal(g.concealed(v,u.team),hidden)
+    for(const offset of [1/120,1/90,1/60,1/40]){
+      view.prepare(offset)
+      const point=view.point(u)
+      const limit=hidden?56:53.3
+      assert.ok(Math.abs(point.x-Math.min(limit,50+(g.time+offset)*6/approachDuration))<1e-7)
+      assert.equal(u.x,x)
+      assert.ok(!u.double&&v.hp===9000)
+    }
+    view.capture()
+    g.tick(1/30)
+    assert.ok(u.double&&u.leap&&v.hp<9000)
+    const saved=u.x,hp=v.hp
+    view.prepare(1/60)
+    view.project(()=>true)
+    const point=view.point(u)
+    const progress=(view.flight.time-u.leap.start)/vaultDuration
+    assert.ok(Math.abs(point.x-u.double.x-progress*5)<1e-7)
+    const pose=monkeyPose(u,{clips},'Spell2_2',view.flight.time)
+    assert.ok(Math.abs(pose.elapsed*30-17*progress)<1e-7)
+    assert.equal(u.x,saved)
+    assert.equal(v.hp,hp)
+  }
+})
+
+test('the staff stops at frame 11 until the real hit tick, even when the target has respawned before aiming',()=>{
+  const {g,u,v}=setup()
+  const view=frameMotion(g)
+  u.empowered=5
+  v.life++
+  g.attack(u,v)
+  for(let i=0;i<4;i++){view.capture();g.tick(1/30)}
+  const x=u.x
+  for(const offset of [1/120,1/60,1/40]){
+    view.prepare(offset)
+    const f=Math.min(1,(g.time+offset)/staffWindup)
+    assert.ok(Math.abs(view.point(u).x-50-2.5*f*f*(3-2*f))<1e-7)
+    assert.equal(u.x,x)
+    assert.equal(v.hp,9000)
+  }
+  view.prepare(1/60,false)
+  assert.equal(view.point(u),u)
+  g.tick(1/30)
+  assert.equal(u.x,52.5)
+  assert.ok(v.hp<9000)
 })
 
 test('control or death on approach cancels the double and leaves the trail at the last step',()=>{

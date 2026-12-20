@@ -33,24 +33,30 @@ export function staffDamage(u,target,t,power,critical){
 }
 // All three empowered takes reach the ground on frame 11 at 2.4x playback.
 export const staffRate=2.4,staffWindup=11/30/staffRate
-export function advanceStaff(u,t){
-  const {from,to,start,target,life}=u.staffDash
-  if(!u.hp||u.stun>t||!targetable(target,t,life)){
-    u.staffDash=null
-    return
-  }
+export function staffPoint({from,to,start},t){
   const f=t>=start+staffWindup?1:Math.max(0,(t-start)/staffWindup)
   // Commit to the initial contact point. A target can still evade the swing.
   const p=f*f*(3-2*f)
-  Object.assign(u,destination(from,{x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p}))
-  if(f===1)u.staffDash=null
+  return destination(from,{x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p})
+}
+export function advanceStaff(u,t){
+  const {start,target,targetLife,life}=u.staffDash
+  if(!u.hp||u.life!==life||u.stun>t||!targetable(target,t,targetLife)){
+    u.staffDash=null
+    return
+  }
+  Object.assign(u,staffPoint(u.staffDash,t))
+  if(t>=start+staffWindup){
+    u.sweepLandedAt=start+staffWindup
+    u.staffDash=null
+  }
 }
 
 export function staffAttack(u,target,t){
   if(u.empowered>t){
     const d=Math.max(0,Math.hypot(target.x-u.x,target.y-u.y)-1.5)
     const x=u.x+u.face.x*d,y=u.y+u.face.y*d
-    if(d>0&&open(x,y))u.staffDash={from:{x:u.x,y:u.y},to:{x,y},start:t,target,life:target.life}
+    if(d>0&&open(x,y))u.staffDash={from:{x:u.x,y:u.y},to:{x,y},start:t,target,targetLife:target.life,life:u.life}
     u.action='Atk4_'+(2+(u.staffCombo||0))
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
@@ -108,13 +114,15 @@ export function monkeyPose(u,m,action,t){
     return {name,elapsed,once:true}
 }
 
+export function leapPoint(leap,t){
+  return vaultPoint(leap,leap.v,Math.max(0,Math.min(1,(t-leap.start)/vaultDuration)))
+}
 export function advanceLeap(u,t){
   const leap=u.leap
   if(!leap)return
-  if(u.stun>t||u.recall){u.leap=null;return}
-  const progress=Math.min(1,(t-leap.start)/vaultDuration)
-  Object.assign(u,vaultPoint(leap,leap.v,progress))
-  if(progress>=1){
+  if(u.stun>t||u.recall||u.life!==leap.life){u.leap=null;return}
+  Object.assign(u,leapPoint(leap,t))
+  if(t>=leap.start+vaultDuration){
     u.sweepLandedAt=leap.start+vaultDuration
     u.leap=null
   }
@@ -144,6 +152,13 @@ export function castWukong(g,u,i,v,hit){
   wave.monkey='vault'
   beginSweep(u,wave,v,reach,approachDuration)
   let covered=0
+  // A rendered subframe can reach an enemy before the simulation step.
+  // Stop at visible contact without applying a hit or giving away a hidden unit.
+  u.sweepDash.preview=(dash,time)=>{
+    const until=Math.min(reach,(time-t)*reach/approachDuration)
+    const next=firstContact(g,u,wave.p,dash.dir,covered,Math.min(reach,until+lead),true)
+    return dashLanding(wave.p,dash.dir,next?.distance??until)
+  }
   u.sweepDash.intercept=(game,hero,dash)=>{
     const until=Math.min(reach,(game.time-t)*reach/approachDuration)
     const collision=firstContact(game,hero,wave.p,dash.dir,covered,Math.min(reach,until+lead),false)
@@ -157,7 +172,7 @@ export function castWukong(g,u,i,v,hit){
     hero.sweepDash=null
     hero.sweepLandedAt=start
     hero.double={...contact,v:dash.dir,start}
-    hero.leap={...hero.double}
+    hero.leap={...hero.double,life:hero.life}
     hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
     const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
     hero.double.execute=!!execute
