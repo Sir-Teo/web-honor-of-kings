@@ -256,3 +256,52 @@ test('helping an ally trades pick order, never locks the bot hero for the player
     check(d)
   }
 })
+
+test('ban requests are local to the ban phase and spare shown and wanted picks',()=>{
+  const pick=heroes[0],wanted=heroes.slice(1,4)
+  for(const first of [0,1])for(let seat=0;seat<5;seat++){
+    const d=new BanPick({pick,pool:heroes,opposition:heroes.toReversed(),wanted})
+    d.plan(pick,seat,first)
+    assert.equal(d.banRequests.size,0)
+    assert.ok(!d.suggestBan(heroes[5]))
+    d.start()
+    assert.ok(!d.helpBan(seat))
+    assert.ok(!d.suggestBan(pick))
+    assert.ok(!d.suggestBan({...pick}))
+    const suggested=[...d.banRequests.values()][0]
+    assert.ok(d.suggestBan(suggested))
+    assert.equal(d.banRequests.size,2)
+    for(const [slot,h] of d.banRequests){
+      assert.notEqual(slot,seat)
+      assert.equal(h.lane,d.lanes[0][slot])
+      assert.ok(![pick,suggested,...wanted].includes(h))
+    }
+    const [slot,h]=d.banRequests.entries().next().value
+    assert.ok(d.helpBan(slot))
+    assert.equal(d.bans[0][0],h)
+    assert.equal(d.suggestedBan,null)
+    assert.equal(d.banRequests.size,0)
+    assert.ok(!d.helpBan(slot))
+    assert.ok(!d.suggestBan(suggested))
+    d.advance(true)
+    if(d.mine)d.pick(d.suggestion())
+    d.advance(true)
+    check(d)
+  }
+})
+
+test('bot ban suggestions yield to manual bans, enemy bans and lane availability',()=>{
+  const [arthur,angela,houyi,lianpo,ying,yu]=heroes
+  for(const [request,choice,accepted] of [[ying,houyi,true],[houyi,houyi,false],
+    [angela,lianpo,false],[yu,houyi,false],[null,houyi,false]]){
+    const d=new BanPick({pick:arthur,pool:heroes.toReversed(),opposition:[angela,...heroes.filter(h=>h!==angela)]})
+    d.start()
+    d.suggestBan(ying)
+    assert.ok(d.suggestBan(request))
+    assert.ok(d.ban(choice))
+    assert.equal(d.bans[0][0],choice)
+    assert.equal(d.bans[0][1]===request,accepted)
+    assert.equal(new Set(d.bans.flat()).size,6)
+    for(const [lane] of positions)assert.ok(d.remaining.filter(h=>h.lane===lane).length>=2)
+  }
+})

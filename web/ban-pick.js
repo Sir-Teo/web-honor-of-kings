@@ -29,6 +29,7 @@ export class BanPick{
     this.picks=[[],[]]
     this.turn=0
     this.requested=null
+    this.suggestedBan=null
     this.resetPositions()
   }
   resetPositions(){
@@ -103,6 +104,31 @@ export class BanPick{
     if(this.phase!=='ban'||!this.autoBan)return
     return this.banPresets.find(h=>h!==this.preferred&&!this.wanted.includes(h))
   }
+  // Two allies can ask the player to spend their ban. They only know
+  // their own lane and the player's preferences, never the enemy pool.
+  get banRequests(){
+    const requests=new Map()
+    if(this.phase!=='ban')return requests
+    for(const [slot,lane] of this.lanes[0].entries()){
+      if(slot===this.seat)continue
+      const options=this.pools[0].filter(h=>h.lane===lane&&h!==this.preferred&&
+        h!==this.suggestedBan&&!this.wanted.includes(h))
+      // Leave the bot's first choice open whenever there is an alternative.
+      const hero=options[1]||options[0]
+      if(hero)requests.set(slot,hero)
+      if(requests.size===2)break
+    }
+    return requests
+  }
+  suggestBan(hero){
+    if(this.phase!=='ban'||hero!==null&&(!heroes.includes(hero)||hero===this.preferred))return false
+    this.suggestedBan=hero
+    return true
+  }
+  helpBan(slot){
+    const hero=this.banRequests.get(slot)
+    return !!hero&&this.ban(hero)
+  }
   ban(hero){
     if(this.phase!=='ban'||hero!=null&&(!heroes.includes(hero)||hero===this.preferred))return false
     if(hero)this.bans[0].push(hero)
@@ -114,8 +140,10 @@ export class BanPick{
       const eligible=this.pools[side].filter(h=>free.includes(h)&&(side||h!==this.preferred)&&
         free.filter(v=>v.lane===h.lane).length>2)
       const spare=side?null:eligible.find(h=>!this.wanted.includes(h))
-      this.bans[side].push(spare||eligible[0])
+      const request=!side&&eligible.includes(this.suggestedBan)?this.suggestedBan:null
+      this.bans[side].push(request||spare||eligible[0])
     }
+    this.suggestedBan=null
     this.phase='pick'
     if(!this.remaining.includes(this.requested))this.requested=null
     return true

@@ -182,6 +182,12 @@ Before **Show pick**, open **Ban presets** or press **B**. Save up to three hero
 
 The controls come from `Form_Presetting_BanHero` and the compact `BanHeroList` in 12.1.1.10. The editor fits three 100-unit cells in a 312-unit strip. The browser uses that capacity and a horizontal shortcut row on small screens. The opt-in priority rule is a local adaptation of [smart bans](https://m-ali.gamer.dog/news/240103/207797.html). Run `node tests/ban-presets.cjs` to check both input methods and expiry.
 
+During bans, select a hero and choose **Ask to ban** to send a request to an ally. You can still use your own ban. Tap your slot to cancel, or select another hero and choose **Replace request**. An allied bot honors your request if the hero is still available and at least two heroes would remain for that lane.
+
+Tap an ally’s red request or press their slot number to preview **Help ban**. Confirm to use your ban on that hero. Tap the same slot again or press **Esc** to go back. The clock keeps running and the footer shows what will happen at expiry. A preview alone never changes your timeout choice.
+
+The buttons and chat bubbles come from `Form_SelectChat_BanPick` in 12.1.1.10. The [official draft notes](https://www.taptap.cn/moment/15226698131833215) describe Help Ban. The browser adds a confirmation step and two local bot requests based on allied lanes. Run `node tests/help-ban.cjs` to test requests, cancellation and expiry on keyboard and touch.
+
 Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. Typing alone never selects a hero at expiry.
 
 **Ask for pick** lets an earlier ally secure your selected hero. Tap the hand icon or press **H** before bans or while waiting for a pick. Tap again to cancel. The first eligible allied bot accepts on its turn. Choosing a different hero, a ban or an enemy pick can clear the request. **Skip to pick** advances through the same turns, including any pending request.
@@ -204,13 +210,14 @@ The trade preview combines the 12.1.1.10 `PanelSwapHero` and `PanelSwapBranch` c
 | P | Edit preferred heroes before bans. Choose a slot with 1–3, move with the arrows, press Enter to assign or Delete to remove. Ctrl + Enter saves. |
 | B before bans | Edit ban presets with the same slot controls |
 | Q, W, E | Select a ban preset during bans or a preferred hero during planning and picks |
-| 1–5 | Select your slot before bans, preview an ally’s Help Pick request on your turn or select an ally to trade after picks |
+| 1–5 | Select your slot before bans, preview Help Ban or Help Pick, or select an ally to trade after picks |
+| H during bans | Ask an ally to ban the selected hero or replace your request. Press your slot number to cancel. |
 | H | Request or cancel an early pick before bans or while waiting |
 | H, L | Preview a hero or lane swap with the selected ally |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |
 | B, G, A, S | Equipment, common skill, Arcana, Matchup |
-| Esc | Cancel a Help Pick preview or trade, or return to the lobby |
+| Esc | Cancel a Help Ban or Help Pick preview or trade, or return to the lobby |
 
 The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) describes sharing intent, banning before picks, the blue team's opening pick, the red team's pair and the three bans per team in Peak Tournament. This local mode allows one human ban from any slot, with no rank or proficiency requirement. The browser uses 20 seconds for a ban and 30 for a pick. At expiry it uses the selection or a bot suggestion. A hidden tab pauses the clock. Bots take 950 ms per pick and accept trades immediately. Bot bans leave two natural choices per lane in the 21-hero roster.
 
