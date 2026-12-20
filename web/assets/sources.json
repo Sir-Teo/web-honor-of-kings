@@ -3373,6 +3373,14 @@
     "key": "f7b391f94547cfd4",
     "sha256": "822608831a32a38454f7a7d74c6e44cf5cc1e2a00944fdccb9029cabb1a373bd"
   },
+  "status/hero/attributes": {
+    "key": "c3ea773931f200bb",
+    "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+  },
+  "status/boss/attributes": {
+    "key": "35f22d72c79d3be8",
+    "sha256": "c0844a0522507c6ddabc5ea0d7bca137e03be9828b58d4434a82b9c905b296b1"
+  },
   "luban/scan/Mesh": {
     "key": "b74efc95053680c7",
     "sha256": "d6d449a264c4de6799bbb6b078989229f593499e66a14f2634e1b04b4fe8bea8"
