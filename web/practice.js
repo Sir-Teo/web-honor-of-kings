@@ -10,6 +10,7 @@ import {nextPit,spawnRiverBoss,bossName} from './river.js'
 import {beginRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 import {awakenCamp} from './jungle.js'
+import {tickCombo} from './skill-combos.js'
 
 // Keep the actual fountain for Recall. After a defeat the opponent needs
 // to be reachable again even if AI and minion waves are both turned off.
@@ -80,6 +81,7 @@ export function changePracticeHero(g,hero,common){
     g[key]=g[key].filter(a=>a.u!==old&&a.shot?.u!==old)
   }
   g.units[g.units.indexOf(old)]=g.heroes[0]=g.player=p
+  mode.drill=null
   g.input={move:{x:0,y:0},attack:false,aim:null}
   g.lastRecap=null
   if(g.settings.auto!==false)g.autoUpgrade(p)
@@ -88,6 +90,7 @@ export function changePracticeHero(g,hero,common){
 }
 
 export function refreshPractice(g){
+  tickCombo(g)
   // Only remove cooldowns. Movement locks and active channels still run.
   for(const u of g.practice.unlimited)if(u.hp)refreshSkills(u)
 }

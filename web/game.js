@@ -5,6 +5,7 @@ import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
 import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
+import {comboAction} from './skill-combos.js'
 import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
@@ -229,6 +230,7 @@ export class Match{
     if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
     u.shadowDuration=shadowCooldown(u)
     u.shadowReady=t+u.shadowDuration;u.fade=t+1.5;endRecall(u)
+    if(this.practice)comboAction(this,u,'4')
     return true
   }
   reveal(u){
@@ -891,6 +893,7 @@ export class Match{
     }
     if(u.hero){
       provokeWave(this,u,v)
+      if(this.practice)comboAction(this,u,'A')
       const sequence=basicAttacks(u.hero.id)
       // Luban reserves the longer third track for his piercing barrage.
       const count=u.hero.id===112?2:sequence.length
@@ -1160,6 +1163,7 @@ export class Match{
     if(motionBlocksSkill(u,i,t))return false
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
+      if(released&&this.practice)comboAction(this,u,'3')
       if(released&&u===this.player)this.onVoice?.('burst')
       return released
     }
@@ -1287,6 +1291,7 @@ export class Match{
         break
     }
     beginCastMotion(u,i,t,id===109&&i===1?dir(u,target):v)
+    if(this.practice)comboAction(this,u,String(i+1))
     if(u===this.player&&u.hp&&!(id===538&&bonusCast)){
       const legacy=id===537&&u.legacyUntil>t&&i<2
       this.onVoice?.((legacy?'legacy-':'')+'qer'[i])
