@@ -21199,5 +21199,91 @@
       5,
       4
     ]
+  },
+  "ban-chat/form": {
+    "key": "905d43d28283ae89",
+    "sha256": "e1a60309aa343bebb54122904a3927fbcc52ca1c307d2e166d65a80ef91566a2"
+  },
+  "ban-chat/bubbleElemenForBpSelect": {
+    "key": "40e9f27692cf73f7",
+    "sha256": "a90795261a3154fa2f03dcf6f2f93caa77e1ef58418107ec335fc33c785d0258"
+  },
+  "ban-chat/atlas": {
+    "key": "1983ffe5eb347694",
+    "sha256": "04ec64394ae1d88c34b9b9abafaf654c3865cb4caf377e6f9d5d0db468251d5a"
+  },
+  "ban-chat/pixels": {
+    "key": "4be6eb31b994b24c",
+    "sha256": "ad47f8fa6d140e574349a162c97fd15a7fc47c196ffc35e49d1c66e84261f676",
+    "match": "visual"
+  },
+  "bp-help-ban.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      719,
+      72,
+      759,
+      112
+    ],
+    "sprite": "Chat_Btn_HelpBan",
+    "border": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "form": "ban-chat/bubbleElemenForBpSelect"
+  },
+  "bp-ban-bubble.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      954,
+      74,
+      986,
+      162
+    ],
+    "sprite": "Chat_Frame_TalkBg3",
+    "border": [
+      8,
+      57,
+      18,
+      15
+    ],
+    "form": "ban-chat/bubbleElemenForBpSelect"
+  },
+  "bp-ban-reply.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      986,
+      247,
+      1018,
+      335
+    ],
+    "sprite": "Img_Talk_bg",
+    "border": [
+      7,
+      8,
+      16,
+      55
+    ],
+    "form": "ban-chat/bubbleElemenForBpSelect"
+  },
+  "bp-ask-ban.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      435,
+      187,
+      455,
+      207
+    ],
+    "sprite": "HreoSeelct_tBn_XaioAniNu2",
+    "border": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "form": "ban-pick/form",
+    "control": "btnBan"
   }
 }

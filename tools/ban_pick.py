@@ -18,10 +18,14 @@ def atlas_sheet(prefix,atlas,pixels,name,w,h):
         if o.type.name=='Sprite':
             s=o.read()
             if s.m_RD.texture.path_id==record.path_id:
-                sprites[s.m_Name]=s.m_Rect
+                sprites[s.m_Name]=s
     def extract(file,sprite,width,height,**extra):
-        r=sprites[sprite]
+        s=sprites[sprite]
+        r=s.m_Rect
         assert (r.width,r.height)==(width,height)
+        if 'border' in extra:
+            b=s.m_Border
+            assert [b.x,b.y,b.z,b.w]==extra['border']
         x,y=int(r.x),sheet.height-int(r.y)-height
         rect=(x,y,x+width,y+height)
         sheet.crop(rect).save(out/file)
@@ -237,6 +241,33 @@ def export_ban_pick():
     export_ban_display(form,extract)
     export_swaps(form,extract)
     export_help_pick(form,extract)
+    export_help_ban(form,extract)
+
+
+def export_help_ban(form,extract):
+    """Ban request and response in the draft's chat bubble."""
+    from loading import prefab
+    parent=source('ban-chat/form','905d43d28283ae89')
+    assert b'Form_SelectChat_BanPick' in parent
+    assert b'016_Chat/FormPart/ChatElementItem/bubbleElemenForBpSelect' in parent
+    bubble='bubbleElemenForBpSelect'
+    raw,rects,_,_=prefab('40e9f27692cf73f7',bubble,'ban-chat')
+    state=rects['BpState']
+    assert (state.x,state.y)==(260,108)
+    assert b'btnHelpBan' in raw and b'HeroSelectBanPick_HelpBanBtnName' in raw
+    atlas='016_Chat_GroupCommon_Atlas_LOD3'
+    chat=atlas_sheet('ban-chat','1983ffe5eb347694','4be6eb31b994b24c',atlas,1024,512)
+    elements=[o.get_raw_data() for o in UnityPy.load(raw).objects if o.type.name=='MonoBehaviour']
+    for name,sprite,w,h,border in [
+        ('help-ban','Chat_Btn_HelpBan',40,40,[10,10,10,10]),
+        ('ban-bubble','Chat_Frame_TalkBg3',32,88,[8,57,18,15]),
+        ('ban-reply','Img_Talk_bg',32,88,[7,8,16,55])
+    ]:
+        assert any((sprite+'.png').encode() in d and atlas.encode() in d for d in elements)
+        chat('bp-'+name+'.png',sprite,w,h,border=border,form='ban-chat/'+bubble)
+    button='HreoSeelct_tBn_XaioAniNu2'
+    assert b'btnBan' in form and button.encode() in form
+    extract('bp-ask-ban.png',button,20,20,border=[5]*4,form='ban-pick/form',control='btnBan')
 
 
 def export_help_pick(form,extract):
