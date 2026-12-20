@@ -4363,6 +4363,42 @@
     "key": "5226af5680e1e6b8",
     "sha256": "f701143110428214a61976a3cb36cc41169805c25bfc427d4de7c9ce8eac8493"
   },
+  "lian-po/punch/smoke/Material": {
+    "key": "7a2321456860f517",
+    "sha256": "afad3821b04a05c921af6dcf1f58c89d933e3d4e8df558f6340f301a81e55cf1"
+  },
+  "lian-po/punch/smoke/Texture2D": {
+    "key": "5ab3d34788e66d04",
+    "sha256": "c3886eb3928036c3b9af259a0d08aa9da957233d85e410c82ecded50339c54ca"
+  },
+  "lian-po/punch/uppercut": {
+    "key": "5570b985a7f7c6ea",
+    "sha256": "5bec0819eae3a3ac5191bbf321db819235d731ef5537ec5b98d2642cd33fd1cc"
+  },
+  "lian-po/punch/heavy/prefab": {
+    "key": "2cf4ab00bee7451b",
+    "sha256": "d0e479aabec5df5cd7fbe00fb576120da654e901dbb7dfb05434c39a1ee53d70"
+  },
+  "lian-po/punch/heavy/controller": {
+    "key": "446ab078160a123d",
+    "sha256": "41a84179a9f82dd6f600b07a50c5c0450363f67bad84153a0632f607dc11d74b"
+  },
+  "lian-po/punch/heavy/clip": {
+    "key": "4722a8d4f5357c75",
+    "sha256": "a8af566f1fb95a1ba27390ad416bbf0cb1fb7533d06ed7da9b0fc12b083b04d8"
+  },
+  "lian-po/punch/heavy/Mesh": {
+    "key": "70754692a22f54a3",
+    "sha256": "b719da6c49c612edd3c0676524152de8ac15959371be3e331f04eeeede276107"
+  },
+  "lian-po/punch/heavy/Material": {
+    "key": "774dba73c5dbe0f4",
+    "sha256": "52c04723e18cc06329752bb736f75c3de46f7f27383862bb46f8fc53d9e04bef"
+  },
+  "lian-po/punch/heavy/Texture2D": {
+    "key": "5480e6b58605364a",
+    "sha256": "117e1260bfee39463e01bdfed4822115284bb7a5c383aa97b470bd1f272097db"
+  },
   "lian-po/ram/Mesh": {
     "key": "04b7934e16ca9673",
     "sha256": "ffcdc802bda8bf8dd1f23838b83870c983cf96673510f6d875a7cbf5889a0478"
