@@ -36,7 +36,7 @@ import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
-import {wheelRadius,wheelSkin,wheelDrag} from './skill-wheel.js'
+import {wheelRadius,wheelSkin,wheelDrag,dragThreshold} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
@@ -774,7 +774,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const x=e.clientX-originX,y=e.clientY-originY
       const d=Math.hypot(x,y)
       if(!castDragged){
-        if(d<=10)return
+        if(d<=dragThreshold)return
         tip.hide()
         castDragged=true
         cancel.hidden=!!edge

@@ -1,6 +1,7 @@
 import {castOverride,chargedSkill,setCastOverride} from './match-keys.js'
 import {heroes} from './heroes.js'
-import {validMode,wheelPercent,radiusPercent} from './skill-wheel.js'
+import {validMode,wheelPercent,radiusPercent,wheelSkin} from './skill-wheel.js'
+import {gestureGuide} from './gesture-guide.js'
 
 // Lobby changes stay in a draft until Save. The pause panel commits each edit.
 export function wheelSettings(panel,settings,current,changed){
@@ -23,7 +24,7 @@ export function wheelSettings(panel,settings,current,changed){
       <option value="precise">Precise</option><option value="custom">Custom</option>
     </select></label>
     <div class="aimSample">
-      <div class="aimDisc"><img src="assets/stick.png" alt=""></div>
+      <div class="aimDisc">${wheelSkin('wheelBase')}<img src="assets/stick.png" alt=""></div>
       <div><output aria-live="polite"></output>
         <input aria-label="Skill wheel radius" name="skillRadius" type="range" min="65" max="175" step="1">
         <small>A smaller wheel takes a shorter swipe to reach full range.</small>
@@ -46,6 +47,9 @@ export function wheelSettings(panel,settings,current,changed){
   const slider=box.querySelector('input'),sample=box.querySelector('.aimSample')
   const output=box.querySelector('output'),disc=box.querySelector('.aimDisc')
   const commit=()=>Object.assign(settings,draft)
+  const guide=gestureGuide(box,panel.querySelector('[name=edgeCancel]'),()=>({
+    hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value)
+  }))
   function preview(){
     const percent=Number(slider.value)
     output.textContent='Radius · '+percent+'% of button width'
@@ -53,6 +57,7 @@ export function wheelSettings(panel,settings,current,changed){
     slider.hidden=mode.value!=='custom'
     slider.setAttribute('aria-valuetext',percent+'% of button width')
     sample.hidden=!scope.value&&slider.hidden
+    guide()
   }
   function show(){
     const id=scope.value

@@ -576,7 +576,9 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 #cancelCast{position:absolute;right:22%;bottom:calc(8% + 4 * var(--b));width:var(--b);height:var(--b);border-radius:50%;background:#08223d8c;pointer-events:none}
 #cancelCast.active{box-shadow:0 0 14px #ff7463;transform:scale(1.12)}
 .wheelSkin{position:absolute;inset:0;pointer-events:none;display:grid;grid-template:1fr 1fr/1fr 1fr}
-.wheelSkin>i{display:block;background:var(--quarter) center/100% 100% no-repeat}
+.wheelSkin>i{display:block;background:var(--quarter) center/100% 100% no-repeat;width:calc(100% + .3px);height:calc(100% + .3px)}
+.wheelSkin>i:nth-child(even){justify-self:end}
+.wheelSkin>i:nth-child(n+3){align-self:end}
 .wheelSkin>i:first-child{transform:scaleY(-1)}
 .wheelSkin>i:nth-child(2){transform:scale(-1)}
 .wheelSkin>i:last-child{transform:scaleX(-1)}
@@ -2513,8 +2515,33 @@ dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16
 }
 
 .wheelSettings{grid-column:1/-1}
+.gestureGuide{grid-column:1/-1;min-width:0;border-block-start:1px solid #93b4d932;padding-bottom:.35em;container-type:inline-size}
+.gestureGuide summary{color:var(--gold);padding:.7em 0;cursor:pointer}
+.gestureChoices{display:flex;gap:4px}
+.gestureChoices button{flex:1;padding:.42em .1em;min-width:0;min-height:36px;font-size:.92em}
+.gestureChoices button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background-color:#1b4879}
+.gestureField{position:relative;isolation:isolate;overflow:hidden;height:clamp(178px,37svh,240px);background:#08182ecf;margin-top:5px;user-select:none}
+.gestureField>*{position:absolute;left:36%;top:61%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.gestureTarget{border-radius:50%;background:#052849;z-index:2}
+.gestureField button.gestureSkill{padding:0;margin:0;cursor:grab;pointer-events:auto;touch-action:none;border:0;border-radius:50%;background:none;min-height:0;min-width:0}
+.gestureSkill:before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(44px,100%);aspect-ratio:1}
+.gestureSkill img{display:block;border-radius:50%;width:100%;height:100%;border:2px solid var(--gold);pointer-events:none}
+.gestureWheel{border-radius:50%;background:#0980cb17}
+.gestureWheel.edge:after{content:'';position:absolute;inset:-17.5%;border:2px dashed #ffa099ba;border-radius:50%}
+.gestureWheel.active{background:#c121476e}
+.gestureWheel img{position:absolute;top:50%;left:50%;width:34%;aspect-ratio:1}
+.gestureHand{z-index:3}
+.gestureHand img{position:absolute;width:100%;left:-14%;top:30%;transform:scaleX(-1)}
+.gestureHand .wheelShine{--quarter:url(assets/wheel-glow.png);inset:14%}
+.gestureHint{color:#cde8ff;line-height:1.35;font-size:.91em;padding:.5em .3em;min-height:3.75em}
+@container (min-width:460px){
+  .gestureLesson{display:grid;grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:auto 1fr;gap:.4em .8em}
+  .gestureField{grid-column:1;grid-row:1/3;margin:0;height:clamp(144px,35svh,235px)}
+  .gestureChoices{grid-column:2;align-self:end}
+  .gestureHint{grid-column:2}
+}
 .aimSample:not([hidden]){display:grid;grid-template-columns:clamp(76px,20vw,108px) minmax(0,1fr);align-items:center;gap:1em;background:#06172c80;padding:.65em;margin-bottom:.6em;min-height:clamp(96px,23vw,130px)}
-.aimDisc{display:grid;place-items:center;justify-self:center;aspect-ratio:1;border-radius:50%;background:#07244747 url(assets/aim-range.png) center/contain;border:1px solid #a1edffbe}
+.aimDisc{position:relative;display:grid;place-items:center;justify-self:center;aspect-ratio:1;border-radius:50%;background:#07244747;border:1px solid #a1edffbe}
 .aimDisc img{width:34%;border-radius:50%}
 .aimSample output{font-size:.92em;color:var(--gold)}
 .aimSample small{display:block;line-height:1.35;color:var(--pale)}
