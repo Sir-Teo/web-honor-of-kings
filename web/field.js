@@ -80,6 +80,7 @@ import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
 import {shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
+import {oakPoint} from './oak-bolt.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
@@ -877,9 +878,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===106&&u.action==='Spell1'||
-          u.hero?.id===105&&u.action==='Spell1'||
+          (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||
           u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
-        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):projectedCast?frames.flight.time:t
+        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
+          u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
@@ -1736,8 +1738,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(f)drawShaft(f,x-y*f.lateral,y+x*f.lateral,s*2.3,false,f.height,-f.drop)
       else drawShaft(p,x,y,s*1.6,false,1.5)
     }
-    if(!fx.yu)for(const bolt of game.oakBolts){
-      if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
+    if(!fx.yu)for(const bolt of frames.flight.oakBolts){
+      const p=oakPoint(bolt)
+      drawShaft(p,bolt.v.x,bolt.v.y,2.3*s,false,p.height,0)
     }
     if(!fx.luban)for(const rocket of frames.flight.rockets){
       if(rocket.u.team===player.team||inSight(game,rocket,player.team)){

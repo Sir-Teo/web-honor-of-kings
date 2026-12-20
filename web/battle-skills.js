@@ -100,7 +100,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.lightning?.(visible,reduced)
     fx.tyrant?.(visible,reduced)
     fx.garuda?.(hidden,visible,reduced,displayPoint)
-    fx.yu?.(hidden,visible,displayPoint,flight,fx.contacts?.ready)
+    fx.yu?.(hidden,visible,displayPoint,flight,fx.contacts?.ready,reduced)
     fx.hammer?.(hidden,visible,reduced,models,displayPoint,flight.time)
     fx.mech?.(hidden,visible,displayPoint)
     fx.qiao?.(hidden,visible,reduced,displayPoint,flight)

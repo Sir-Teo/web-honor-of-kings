@@ -17,11 +17,11 @@ function sample(keys,t,channel=1,cubic=false){
 
 export const curveValue=(keys,t)=>sample(keys,t,1,true)
 
-export function particleFrame(layer,age){
+export function particleFrame(layer,age,includeTransparent=false){
   if(!(age>=0&&age<layer.life))return
   const t=age/layer.life
   const alpha=sample(layer.opacity,t)
-  if(!alpha)return
+  if(!alpha&&!includeTransparent)return
   const width=curveValue(layer.width,t)
   const height=layer.length?curveValue(layer.length,t):width
   const rgb=[1,2,3].map(channel=>Math.round(255*sample(layer.color,t,channel)))

@@ -1,0 +1,122 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,quality,canvas,reduced] of [
+      [1280,720,'high',false,false],[740,320,'eco',false,false],
+      [390,844,'standard',true,false],[320,568,'standard',true,true]
+    ]){
+      const hasTouch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduced?'reduce':'no-preference'})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(12000)
+      const capture=async kind=>{
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'oak-'+kind+width+'.jpg'})
+      }
+      await p.addInitScript(({canvas,quality})=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+        if(canvas){
+          const get=HTMLCanvasElement.prototype.getContext
+          HTMLCanvasElement.prototype.getContext=function(type,...args){
+            return type.startsWith('webgl')?null:get.call(this,type,...args)
+          }
+        }
+        window.oakState=(model,scene,camera)=>{
+          const find=name=>scene.children.find(o=>o.name===name&&o.visible)
+          const ray=find('Ray_a_0022'),trail=find('tuowei00')
+          const effect=ray||find('plane_ryan_008')
+          const pos=m=>m.getWorldPosition(m.position.clone())
+          const bow=model.getObjectByName('Bip001 Prop2')
+          const tip=ray&&camera&&pos(ray).project(camera)
+          return {tip,gap:effect&&pos(effect).distanceTo(pos(bow)),active:!!ray,trail:!!trail,
+            length:trail?.scale.y,halo:!!find('Glow_h_0000'),vault:!!find('ms_jian_zhuli_001')}
+        }
+      },{canvas,quality})
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
+          .replace('renderer.render(scene,camera)',`renderer.render(scene,camera)
+            if(pick.id===174&&model.showSkill)window.preview={model,t,slot:skillSlot,camera}`)
+        await route.fulfill({response,body})
+      })
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('frames.prepare(remainder,','frames.prepare(0,')
+          .replace('if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)',`
+            skills.draw(hidden,visible,models,reduced.matches,aspect)
+            if(fx.yu&&models.get(player))window.battle={model:models.get(player),scene:skillScene,t:game.time}`)
+        await route.fulfill({response,body})
+      })
+      await p.goto('http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Consort Yu")')
+      await p.waitForFunction(()=>!!window.preview)
+      await p.evaluate(()=>window.sample=28/30)
+      await press('.skills button[title="Oak Bolt"]')
+      async function stage(t){
+        await p.evaluate(t=>window.sample=t,t)
+        await p.waitForFunction(()=>preview.slot===0&&preview.t===sample)
+        return p.evaluate(()=>oakState(preview.model,preview.model,preview.camera))
+      }
+      function attached(frame,active){
+        assert.ok(frame.gap<.0001,JSON.stringify(frame))
+        assert.equal(frame.active,active)
+        assert.equal(frame.halo,active)
+        assert.equal(frame.vault,false)
+      }
+      attached(await stage(28/30),false)
+      attached(await stage(1),true)
+      const preview=await stage(1.25)
+      assert.equal(preview.trail,!reduced)
+      assert.ok(preview.gap>.5&&preview.active&&!preview.vault)
+      await capture('preview')
+      assert.equal((await stage(1.39)).trail,false)
+      const end=await stage(1.52)
+      assert.ok(Math.abs(end.tip.x)<.74&&Math.abs(end.tip.y)<.8,JSON.stringify(end.tip))
+      if(!reduced)assert.ok(Math.abs(end.tip.x)>.45)
+      await capture('end')
+      assert.equal((await stage(1.58)).active,false)
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity;this.time=40
+          Object.assign(this.player,{x:44,y:50,level:4,ranks:[2,1,1]})
+          window.advance=n=>{while(n--)tick.call(game,1/30)}
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.battle&&window.game)
+      await p.evaluate(()=>game.cast(game.player,0,{x:1,y:0}))
+      async function step(n){
+        await p.evaluate(n=>advance(n),n)
+        await p.waitForFunction(()=>battle.t===game.time)
+        return p.evaluate(()=>oakState(battle.model,battle.scene))
+      }
+      attached(await step(28),false)
+      await capture('charge')
+      attached(await step(2),true)
+      const moving=await step(7)
+      assert.equal(moving.trail,!reduced)
+      if(!reduced)assert.ok(Math.abs(moving.length-32*7/30)<.0001)
+      assert.ok(moving.active&&moving.halo&&!moving.vault)
+      await capture('flight')
+      const late=await step(5)
+      assert.ok(late.active&&!late.trail)
+      assert.equal((await step(6)).active,false)
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log(width,quality,canvas?'Canvas':'WebGL','Oak Bolt preview, charge, release and trail passed')
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

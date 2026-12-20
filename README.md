@@ -836,7 +836,9 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 
 Hold Q and aim with the mouse or drag Oak Bolt on touch. A gold ring marks the first visible target along the shot and green rings mark the others. Oak Bolt can still hit concealed units. The guide updates during the charge, and the projectile checks positions again as it travels. Vaulting Shot releases bolts along the return path and records the skill name in the damage report.
 
-Eight YuJi prefab meshes from the supplied APK drive Consort Yu’s charge, shots, winds, leap and impacts. The browser reuses the ultimate arrow for her other shots. The texture pairings, tint, sizes and movement of these effects are estimates using the APK’s available art.
+Oak Bolt follows the bow through frame 30 of Spell1. The release cue comes from the bow dropping as the other hand snaps forward. The browser samples the APK’s Prop2 track in matches and skill previews. Flight between simulation ticks leaves damage and range on the original aim line. The 12.1.1.10 `YuJi_attack01_spell02_LOD3` prefab supplies two glow layers and a tapering trail. Its animation switches the trail off after 22 frames at 60 fps. Reduced motion omits the trail and the preview camera turn. Enemy trails stop at gaps in team vision.
+
+The detached ray, glow and line textures are visual matches. The browser adapts particle scale, placement, blending and preview distance to the camera. Eight additional YuJi meshes drive the charge, basic shots, winds, leap and impacts. Basic attacks still use the ultimate arrow. Run `node --test tests/oak-motion.test.js` to check the bow samples, timing and vision. With the server running, `node tests/oak-motion.cjs` checks the preview and battle on WebGL and Canvas.
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
 

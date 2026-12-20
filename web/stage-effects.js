@@ -29,6 +29,9 @@ import {soulProgress,dajiRelease} from './daji.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
+import {oakBow,oakRelease,oakLast} from './oak-bolt.js'
+import {oakSpeed} from './projectiles.js'
+import {shape} from './aim.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
 const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:(body,quality)=>qiaoPools(body,true,quality),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
@@ -84,7 +87,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
     const amount=ramp(t*8)*ramp((1.45-t)*3)
     return {zoom:base-(base-.53)*amount,rise:1.12*amount}
   }
-  const amount=fade(t,slot===0?76/30:46/30)
+  const amount=fade(t,slot===0?oakLast/30:46/30)
   const zoom=Math.min(.9,aspect*(slot===0?.77:.87))
   return {zoom:base-(base-zoom)*amount,rise:0}
 }
@@ -152,25 +155,45 @@ export async function stageEffects(body,id,quality){
       halo.rotateZ(turn)
     }
   }
-  function yu(slot,t,span){
+  function yu(slot,t,span,camera){
+    if(slot===0){
+      const {forward,side,height}=oakBow(t)
+      const age=t-oakRelease
+      if(age<0){
+        const k=t/oakRelease
+        place('glow',-side/1.25,height/1.25,forward/1.25,(.6+k)/1.25,.9,0,reduced?.matches?0:t*5)
+        place('wake',-side/1.25,height/1.25,forward/1.25,(1.2-.7*k)/1.25,.8,0)
+        return
+      }
+      const p=age*oakSpeed/shape({id},0).reach
+      if(p>=1)return
+      // Freeze the release point while the firing hand recoils. Fit the
+      // complete sweep to the menu camera without stretching its timing.
+      const room=.84*camera.right/(camera.zoom*body.scale.y)-forward/1.25
+      const k=(1-p)/1.25,distance=Math.min(.8+1.86*span,Math.max(.9,room))*p
+      const head={x:-side*k,y:forward/1.25+distance,height:height*k+1.24*p}
+      body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+      point.set(0,0,1).applyQuaternion(rotation)
+      assets.oak(head,0,age,distance,.49,reduced?.matches,true,Math.atan2(point.x,point.y))
+      return
+    }
     if(slot===1){
       const k=fade(t,46/30)
       place('winds',0,.08,0,1.12*span,k,-Math.PI/2,t*5)
       place('gust',0,.26,0,1.5*span,k,-Math.PI/2,-t*8)
       return
     }
-    const vault=slot===2
-    if(vault&&t<1.3)place('vault',0,.25+2.1*Math.sin(Math.PI*t/1.3),0,1.9,fade(t,1.3),0,t*4)
-    if(vault&&t>=1.18)place('landing',0,.07,0,span*(.6+2*(t-1.18)),fade(t-1.18,.5))
-    const age=t-(vault?.45:1),length=vault?.65:.8
-    if(age>=length||age<0&&(vault||t<.45))return
-    const p=ramp(age/length),k=vault?fade(age,length):fade(t-.45,1.35)
+    if(t<1.3)place('vault',0,.25+2.1*Math.sin(Math.PI*t/1.3),0,1.9,fade(t,1.3),0,t*4)
+    if(t>=1.18)place('landing',0,.07,0,span*(.6+2*(t-1.18)),fade(t-1.18,.5))
+    const age=t-.45,length=.65
+    if(age>=length||age<0)return
+    const p=age/length,k=fade(age,length)
     const hand=joint(bow)
-    const x=hand.x*(1-p),y=hand.y*(1-p)+(vault?.24:1.2)*p,z=hand.z*(1-p)+.28+2.75*p
-    const pitch=vault?.83:0
+    const x=hand.x*(1-p),y=hand.y*(1-p)+.24*p,z=hand.z*(1-p)+.28+2.75*p
+    const pitch=.83
     place('glow',x,y,z,.72,k,-Math.PI/2+pitch)
     place('wake',x,y,z,.47,k,pitch)
-    if(age>=0)place('bolt',x,y,z,vault?1.1:1.4,k,pitch)
+    place('bolt',x,y,z,1.1,k,pitch)
   }
   function mech(slot,t,leftClips){
     if(!slot){
@@ -384,7 +407,7 @@ export async function stageEffects(body,id,quality){
       if(id===184)song(slot,t,span)
       if(id===106)storm(slot,t,span,camera)
       if(id===109)daji(slot,t,span,camera)
-      if(id===174)yu(slot,t,span)
+      if(id===174)yu(slot,t,span,camera)
       if(id===114)mech(slot,t,leftClips)
     }
     for(const pool of Object.values(pools))pool.finish()

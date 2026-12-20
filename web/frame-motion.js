@@ -9,6 +9,7 @@ import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
 import {heartSpeed,soulPosition} from './daji.js'
 import {fanFrame} from './xiao-qiao.js'
+import {oakFrame} from './oak-bolt.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 
@@ -17,7 +18,7 @@ import {noteFrame} from './cai-yan.js'
 // reuse those endpoints until the next simulation step.
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
-  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],fans:new Map(),timeShots:[],notes:[],time:game.time}
+  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],oakBolts:[],fans:new Map(),timeShots:[],notes:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -121,6 +122,12 @@ export function frameMotion(game,hidden){
     }
     globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
     globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
+    flight.oakBolts.length=0
+    for(const b of game.oakBolts||[]){
+      if(!visible(b)||!inSight(game,b,game.player.team))continue
+      const point=progress?oakFrame(b,dt*progress):b
+      if(point===b||inSight(game,point,game.player.team))flight.oakBolts.push(point)
+    }
     flight.notes.length=0
     for(const n of game.notes||[]){
       if(!visible(n)||n.u.team!==game.player.team&&!inSight(game,n,game.player.team))continue

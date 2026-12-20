@@ -7,7 +7,7 @@ import {particleFrame} from './particle-frame.js'
 export function trailStrip(track){
   const strip={name:'tuowei_piaodai (1)',position:[],rgba:[],uv:[],index:[]}
   for(let i=0;i<=16;i++){
-    const t=i/16,frame=particleFrame(track,Math.min(t,.99999)*track.life)
+    const t=i/16,frame=particleFrame(track,Math.min(t,.99999)*track.life,true)
     const half=frame.width/2
     strip.position.push(-half,t,0,half,t,0)
     strip.uv.push(t,0,t,1)

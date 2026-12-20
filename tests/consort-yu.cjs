@@ -67,7 +67,8 @@ async function main(){
         await p.waitForFunction(()=>window.ordered?.[0]===g.heroes[5])
         await p.keyboard.up('q')
       }
-      await p.waitForFunction(()=>window.freeze&&observed.hit&&shown('ms_jian_zhuli_001'))
+      await p.waitForFunction(()=>window.freeze&&observed.hit&&shown('Ray_a_0022')&&shown('tuowei00'))
+      assert.ok(await p.evaluate(()=>shown('Glow_h_0000')&&!shown('ms_jian_zhuli_001')))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/yu-shot'+width+'.jpg'})
       await p.evaluate(()=>{window.released=true;window.freeze=false})
       await p.waitForFunction(()=>g.heroes[5].hp<7900)

@@ -452,14 +452,19 @@ function draft(library=false,setup){
     // edge-on, so lift the camera as the palms meet and ease back on fade.
     const soul=pick.id===109&&preview&&skillSlot===0?
       (reduced.matches?1:Math.max(0,Math.min(1,t*2.5,(1.45-t)*3))):0
-    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:stageHeight+(2.8-stageHeight)*soul
+    // Oak Bolt travels almost directly at the default camera. Follow
+    // the draw from the side while preserving the player's manual turn.
+    const oak=pick.id===174&&preview&&skillSlot===0&&!reduced.matches?
+      Math.max(0,Math.min(1,(t-.38)*2.4,(2.08-t)*2)):0
+    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:
+      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
     }
     const atRest=!opening&&!preview&&!whirl&&!airSupport
     const portrait=viewer.active()||sword||atRest&&!armored
-    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)
+    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
     const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull

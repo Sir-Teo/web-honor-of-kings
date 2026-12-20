@@ -2,22 +2,61 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {rangedHeight,rangedRise} from './ranged.js'
 import {inSight} from './vision.js'
+import {particleFrame} from './particle-frame.js'
+import {trailStrip} from './meteor-storm.js'
+import {oakPoint,oakCharge,oakRelease,oakTail} from './oak-bolt.js'
+import {oakSpeed} from './projectiles.js'
+
+// Stretched particle billboards. Local Y runs from the leading edge back
+// toward the bow. Keep the ribbon facing the camera as the model turns.
+function oakLayers(scene,pools,tracks,ray,halo,trail){
+  const blend={blending:T.AdditiveBlending}
+  const plane={position:[-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],uv:[0,0,0,1,1,0,1,1],index:[0,1,2,2,1,3]}
+  pools.ray=effectPool(scene,{...plane,name:'Ray_a_0022'},ray,blend)
+  pools.halo=effectPool(scene,{...plane,name:'Glow_h_0000'},halo,blend)
+  pools.trail=effectPool(scene,{...trailStrip(tracks.trail),name:'tuowei00'},trail,blend)
+  return (point,yaw,age,distance,size,reduced,stage=false,roll=0)=>{
+    const {x,y,height}=point
+    function place(key,width,length,opacity){
+      const m=pools[key].take(opacity)
+      m.position.set(x,height,y)
+      m.rotation.set(-Math.PI/2,yaw,0,'YXZ')
+      if(roll)m.rotateY(roll)
+      m.scale.set(width,length,1)
+      if(stage)m.material.alphaMap=m.material.map
+      return m
+    }
+    if(!reduced&&age<tracks.trail.end&&distance>0){
+      place('trail',size,Math.min(distance,oakSpeed*tracks.trail.life),1)
+    }
+    for(const key of ['halo','ray']){
+      const layer=tracks[key],frame=particleFrame(layer,age)
+      if(!frame)continue
+      const width=frame.width*size
+      const length=Math.min(width*Math.abs(layer.stretch),Math.max(distance,.55*size))
+      const mesh=place(key,width,length,frame.alpha)
+      mesh.material.color.setRGB(...frame.rgb.map(v=>v/255),T.SRGBColorSpace)
+    }
+  }
+}
 
 export async function yuPools(scene){
   const loader=new T.TextureLoader()
-  const [data,arrow,light,glow,trail]=await Promise.all([
+  const [data,tracks,arrow,light,glow,trail,ray,halo,line]=await Promise.all([
     fetch('assets/consort-yu.json').then(r=>r.json()),
-    ...['bow-arrow','bow-light','luban-glow','kaizer-trail'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    fetch('assets/oak.json').then(r=>r.json()),
+    ...['bow-arrow','bow-light','luban-glow','kaizer-trail','oak-ray','meteor-impact','oak-trail']
+      .map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   const pools={}
   for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,winds:light,gust:trail,vault:trail,landing:light,hit:light})){
     pools[name]=effectPool(scene,data[name],map,{color:0x93ffac,blending:T.AdditiveBlending})
   }
-  return pools
+  return {pools,oak:oakLayers(scene,pools,tracks,ray,halo,line)}
 }
 
 export async function yuEffects(scene,game){
-  const pools=await yuPools(scene)
+  const {pools,oak}=await yuPools(scene)
   function place(name,p,height,yaw,size,opacity,pitch=-Math.PI/2){
     const m=pools[name].take(opacity)
     m.position.set(p.x,height,p.y)
@@ -31,9 +70,8 @@ export async function yuEffects(scene,game){
     const pitch=-Math.atan2(rise,Math.hypot(dx,dy))
     place('bolt',p,h,yaw,size,1,pitch)
     place('glow',p,h,yaw,size,.85,pitch).scale.z*=1.6
-    return yaw
   }
-  return (hidden,visible,displayPoint=u=>u,flight=game,contacts)=>{
+  return (hidden,visible,displayPoint=u=>u,flight=game,contacts,reduced)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==174||hidden.has(u)||!visible(u))continue
@@ -44,10 +82,10 @@ export async function yuEffects(scene,game){
       }
       if(u.oak){
         const {v,start,rate}=u.oak
-        const {x,y}=displayPoint(u)
-        const p={x:x+v.x,y:y+v.y},k=(t-start)*rate
-        place('glow',p,1.75,t*5,.6+k,.9,0)
-        place('wake',p,1.75,Math.atan2(v.x,v.y),1.2-.7*k,.8,0)
+        const age=Math.min(oakRelease,(flight.time-start)*rate)
+        const p=oakCharge(displayPoint(u),v,age),k=age/oakRelease
+        place('glow',p,p.height,reduced?0:age*5,.6+k,.9,0)
+        place('wake',p,p.height,Math.atan2(v.x,v.y),1.2-.7*k,.8,0)
       }
       if(u.vault){
         const a=u.vault,age=t-a.start
@@ -56,10 +94,10 @@ export async function yuEffects(scene,game){
           place('landing',a.impact,.12,0,1+4*(age-.3),(.66-age)*2.6)
       }
     }
-    for(const b of game.oakBolts){
+    for(const b of flight.oakBolts){
       if(!seen(b))continue
-      const yaw=bolt(b,1.55,b.v.x,b.v.y,2.6)
-      place('wake',b,1.55,yaw,1.35,.8,0)
+      const p=oakPoint(b)
+      oak(p,Math.atan2(b.v.x,b.v.y),b.distance/oakSpeed,oakTail(game,b),.82,reduced)
     }
     for(const s of flight.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue

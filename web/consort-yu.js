@@ -1,5 +1,6 @@
 import {targetable} from './targeting.js'
 import {oakSpeed} from './projectiles.js'
+import {oakRelease} from './oak-bolt.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
@@ -26,9 +27,8 @@ export function castYu(g,u,i,{target,v,hit}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   if(i===1)return protectingWinds(g,u)
   if(!i){
-    // The firing pose begins around frame 30 of Spell1.
     const rate=1+.2*yuTier(u,t)
-    u.oak={start:t,release:t+1/rate,rate,v:pos(v),damage:oakDamage(rank,bonus),hit}
+    u.oak={start:t,release:t+oakRelease/rate,rate,v:pos(v),damage:oakDamage(rank,bonus),hit}
     u.busy=u.oak.release+.12
     return
   }
@@ -101,15 +101,15 @@ export function advanceYu(g,dt){
     const a=u.oak
     if(!a)continue
     if(u.stun>g.time||u.silence>g.time){u.oak=u.castMotion=null;u.busy=0;continue}
-    if(g.time<a.release)continue
+    if(g.time+1e-8<a.release)continue
     u.oak=null
     g.oakBolts.push({u,...pos(u),origin:pos(u),v:a.v,hit:a.hit,damage:a.damage,
-      seen:new Set(),distance:0,release:a.release})
+      seen:new Set(),distance:0,reach:shape(u.hero,0).reach,release:a.release})
   }
   for(const b of g.oakBolts){
-    const {reach}=shape(b.u.hero,0)
+    const {reach}=b
     const before=b.distance
-    b.distance=Math.min(reach,before+oakSpeed*Math.min(dt,g.time-b.release))
+    b.distance=Math.min(reach,before+oakSpeed*Math.max(0,Math.min(dt,g.time-b.release)))
     const {x,y}=b.origin,v=b.v
     const targets=oakTargets(g,b.u,v,b.origin,before,b.distance,b.seen)
     for(const e of targets){

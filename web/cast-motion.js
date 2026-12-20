@@ -8,6 +8,7 @@ import {dianCastElapsed} from './dian-motion.js'
 import {spinInterval} from './wuyan.js'
 import {cannonOrigin} from './assets/shot-origins.js'
 import {rocketWindup} from './projectiles.js'
+import {oakLast} from './oak-bolt.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
@@ -27,7 +28,7 @@ export function beginCastMotion(u,i,t,face){
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
     id===112&&i===1?rocketWindup+(cannonOrigin[1]-cannonOrigin[0])/30:
-    id===174&&i===0?76/(30*u.oak.rate):
+    id===174&&i===0?oakLast/(30*u.oak.rate):
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
   const pair=movingCasts[id]?.[u.action]
