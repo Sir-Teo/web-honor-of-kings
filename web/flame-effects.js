@@ -50,22 +50,23 @@ export function flameEffects(ctx,elevation){
     const frame=Math.floor(t*19)%9
     ctx.drawImage(pulse,(frame%3)*42,Math.floor(frame/3)*42,42,42,-size,-size,2*size,2*size)
   }
-  return (game,screen,s,aspect,hidden,modeled)=>{
+  return (game,screen,s,aspect,hidden,modeled,flight,reduced)=>{
     const t=game.time,team=game.player.team
     for(const c of game.cinders){
       if(!inSight(game,c,team))continue
-      const elapsed=t-c.start
+      const elapsed=flight.time-c.start
       ctx.save()
       ctx.translate(...screen(c))
       ctx.scale(s,s*aspect)
-      ctx.rotate(elapsed*3.4)
-      ctx.globalAlpha=Math.min(1,(3-elapsed)*4)
+      if(!reduced)ctx.rotate(elapsed*3.4)
+      ctx.globalAlpha=Math.max(0,Math.min(1,(3-elapsed)*4))
       if(modeled)ctx.globalAlpha*=.38
       sprite(core,3.45)
+      if(modeled){ctx.restore();continue}
       ctx.globalCompositeOperation='lighter'
       ctx.globalAlpha*=.74
       sprite(glow,3)
-      for(let i=0;i<6;i++){
+      if(!reduced)for(let i=0;i<6;i++){
         ctx.rotate(Math.PI/3)
         ctx.save()
         ctx.translate(2.45,0)
@@ -74,19 +75,16 @@ export function flameEffects(ctx,elevation){
       }
       ctx.restore()
     }
-    for(const p of game.fireballs){
-      if(t<p.release||!inSight(game,p,team))continue
-      const elapsed=t-p.release,r=(p.slow?1.55:.79)*s
+    if(!modeled)for(const p of flight.fireballs){
+      const elapsed=p.age,r=(p.slot?1.55:.79)*s
       ctx.save()
-      ctx.translate(...screen(p,1.2))
+      ctx.translate(...screen(p,p.height))
       ctx.rotate(Math.atan2(p.v.y*aspect,p.v.x))
       ctx.globalCompositeOperation='lighter'
-      if(beam.naturalWidth)ctx.drawImage(beam,-3*r,-r,3*r,2*r)
-      if(modeled)ctx.globalAlpha=.55
       sprite(glow,r*1.3)
       flare(elapsed,r)
-      if(p.slow&&!modeled){
-        ctx.rotate(elapsed*7)
+      if(p.slot){
+        if(!reduced)ctx.rotate(elapsed*7)
         sprite(core,r)
       }
       ctx.restore()

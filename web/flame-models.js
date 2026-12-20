@@ -3,29 +3,33 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {shape} from './aim.js'
 import {inSight} from './vision.js'
+import {flameLayers} from './flame-layers.js'
 
-export async function flamePools(scene){
+export async function flamePools(scene,low=false){
   const loader=new T.TextureLoader()
-  const [data,fire,streak,light]=await Promise.all([
+  const names=['cinder','blaze','bow-light','contact-bolt','cinders-spiral']
+  if(!low)names.push('barrage-halo','cinders-flame','cinders-mask','level-glow_shan')
+  const [data,...images]=await Promise.all([
     fetch('assets/flames.json').then(r=>r.json()),
-    ...['cinder','blaze','bow-light'].map(n=>loader.loadAsync('assets/'+n+'.png'))
+    ...names.map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
+  const [fire,streak,light]=images
   const add={blending:T.AdditiveBlending}
   const balls=effectPool(scene,data.ball,fire,{opacity:.96})
   const shields=effectPool(scene,data.shield,fire,{...add,opacity:.47})
-  const funnels=effectPool(scene,data.vortex,streak,{...add,opacity:.82})
   const cores=effectPool(scene,data.core,light,add)
   // Keep the bright section of the streak across the full channel.
   const shaft=streak.clone()
   shaft.offset.x=.43;shaft.repeat.x=.52
   const beams=effectPool(scene,data.beam,shaft,add)
-  return {balls,funnels,shields,cores,beams}
+  return flameLayers(scene,{balls,shields,cores,beams},data,low,Object.fromEntries(names.map((n,i)=>[n,images[i]])))
 }
 
-export async function flameModels(scene,game){
-  const {balls,funnels,shields,cores,beams}=await flamePools(scene)
+export async function flameModels(scene,game,camera){
+  const {pools,orb,vortex}=await flamePools(scene,game.settings.quality==='eco')
+  const {balls,shields,cores,beams}=pools
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
-  return (hidden,visible,flight=game)=>{
+  return (hidden,visible,flight,reduced)=>{
     const t=game.time,team=game.player.team
     for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
@@ -34,21 +38,11 @@ export async function flameModels(scene,game){
       ball.rotation.set(0,Math.atan2(shot.v.x-shot.x,shot.v.y-shot.y),flight.time*11,'YXZ')
       ball.scale.setScalar(2.8)
     }
-    for(const p of game.fireballs){
-      if(t<p.release||!visible(p)||!inSight(game,p,team))continue
-      const ball=balls.take()
-      ball.position.set(p.x,1.2,p.y)
-      ball.rotation.set(0,Math.atan2(p.v.x,p.v.y),(t-p.release)*9,'YXZ')
-      ball.scale.setScalar(p.slow?8:4.2)
-    }
+    for(const p of flight.fireballs)
+      orb(p.x,p.height,p.y,p.age,p.slot?2.6:1.38,camera.quaternion,reduced,p.v)
     for(const c of game.cinders){
       if(!visible(c)||!inSight(game,c,team))continue
-      const age=t-c.start,size=Math.min(1,.35+age*5,(3-age)*4)
-      const funnel=funnels.take()
-      // The authored spiral rises along local Z.
-      funnel.position.set(c.x,.16,c.y)
-      funnel.rotation.set(-Math.PI/2,-age*4,0,'YXZ')
-      funnel.scale.set(1.12*size,1.12*size,.76*size)
+      vortex(c.x,c.y,flight.time-c.start,1,reduced)
     }
     for(const u of game.heroes){
       if(!(u.beam>t)||hidden.has(u))continue
@@ -71,6 +65,6 @@ export async function flameModels(scene,game){
         ray.scale.set(scale,(reach-1)/length,scale)
       }
     }
-    balls.finish();funnels.finish();shields.finish();cores.finish();beams.finish()
+    for(const pool of Object.values(pools))pool.finish()
   }
 }

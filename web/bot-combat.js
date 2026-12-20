@@ -1,4 +1,5 @@
 import {opponentLevel,reactionTime} from './difficulty.js'
+import {flameRelease} from './angela.js'
 import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
@@ -118,7 +119,7 @@ const timing={
   112:[[.3],[rocketWindup,rocketSpeed]],
   117:[null,[shockAndAwe.delay]],
   118:[[0,timeShotSpeed],null,[0,timeShotSpeed]],
-  142:[[.12,fireSpeed],[.12,cinderSpeed]],
+  142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
   152:[null,[.85]],
   153:[null,[0,daggerSpeed]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],

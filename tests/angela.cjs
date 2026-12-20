@@ -57,7 +57,7 @@ async function run(){
       await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time&&window.mark===0)
       await p.evaluate(()=>window.barrage=true)
       await cast(0)
-      await p.waitForFunction(()=>window.freeze&&stage.children.filter(m=>m.name==='yanqiu_van_01'&&m.visible).length===5)
+      await p.waitForFunction(()=>window.freeze&&stage.children.filter(m=>m.name==='huoqiu_fly_01'&&m.visible).length===5)
       assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_xuanfeng_a_RM').visible))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angelaFire'+width+'.jpg'})
       await p.evaluate(()=>window.freeze=window.barrage=false)

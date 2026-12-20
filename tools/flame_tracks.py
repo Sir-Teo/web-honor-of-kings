@@ -33,7 +33,7 @@ def layers(key,materials):
     result={}
     for owner,obj in components('ParticleSystem').items():
         renderer=renderers[owner].get_raw_data()
-        name,=[name for ident,name in materials.items() if ident in renderer]
+        (name,tint),=[entry for ident,entry in materials.items() if ident in renderer]
         p=obj.read()
         init=p.InitialModule
         assert init.maxNumParticles in (1,2) and init.startSpeed.scalar<=.02
@@ -41,6 +41,7 @@ def layers(key,materials):
         layer=particle_layer(p) if p.SizeModule.enabled else dict(
             life=round(init.startLifetime.scalar,5),width=[[0,round(init.startSize.scalar,5),0,0]],**gradient_keys(p))
         tr=positions[owner].read()
+        if tint:layer['tint']=tint
         layer.update(delay=round(p.startDelay.scalar,5),rate=p.simulationSpeed,
                      lift=round(tr.m_LocalPosition.y,5),
                      scale=[round(getattr(tr.m_LocalScale,k),5) for k in 'xyz'])
@@ -74,8 +75,13 @@ def flame_tracks():
         ('center','3dbaf945cff1f45f',record('center','8f35103dbdd3a02c','Texture2D').path_id)
     ]:
         obj=record(name+'/'+key,key,'Material')
-        materials[pack('<q',obj.path_id)]=name
         props=obj.read().m_SavedProperties
+        tint=None
+        if name in ('orb','halo'):
+            color=dict(props.m_Colors)['_TintColor']
+            multiplier=dict(props.m_Floats)['_TintColorMultiplier']
+            tint=[round(getattr(color,k)*multiplier,6) for k in 'rgba']
+        materials[pack('<q',obj.path_id)]=(name,tint)
         maps=dict(props.m_TexEnvs)
         if name=='ring':
             floats=dict(props.m_Floats)

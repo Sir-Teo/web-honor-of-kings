@@ -1,0 +1,141 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,quality,canvas,reduced] of [
+      [1280,720,'high',false,false],[740,320,'eco',false,false],
+      [390,844,'standard',true,false],[320,568,'standard',true,true]
+    ]){
+      const hasTouch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduced?'reduce':'no-preference'})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.setDefaultTimeout(12000)
+      const capture=async kind=>{
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'flame-'+kind+width+'.jpg'})
+      }
+      await p.addInitScript(({canvas,quality})=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+        if(canvas){
+          const get=HTMLCanvasElement.prototype.getContext
+          HTMLCanvasElement.prototype.getContext=function(type,...args){
+            return type.startsWith('webgl')?null:get.call(this,type,...args)
+          }
+        }
+        window.flameState=(model,scene)=>{
+          const active=name=>scene.children.filter(o=>o.name===name&&o.visible)
+          const orbs=active('huoqiu_fly_01')
+          const ring=active('ms_CPgt_zw_01120')[0]
+          const pos=m=>m.getWorldPosition(m.position.clone())
+          const book=pos(model.getObjectByName('Bip001 Prop1'))
+          return {gap:Math.min(...orbs.map(o=>pos(o).distanceTo(book))),count:orbs.length,
+            halos:active('Glow_CPyc_fsw_011').length,ring:!!ring,scroll:ring?.material.map.offset.x,
+            funnel:!!active('anqila_xuanfeng_a_RM').length,burst:!!active('baolie_van_01').length,
+            core:!!active('MeiLin vortex core').length}
+        }
+      },{canvas,quality})
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
+          .replace('renderer.render(scene,camera)',`renderer.render(scene,camera)
+            if(pick.id===142&&model.showSkill)window.preview={model,t,slot:skillSlot}`)
+        await route.fulfill({response,body})
+      })
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text())
+          .replace('frames.prepare(remainder,','frames.prepare(0,')
+          .replace('if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)',`
+            skills.draw(hidden,visible,models,reduced.matches,aspect)
+            if(fx.fire&&models.get(player))window.battle={model:models.get(player),scene:skillScene,t:game.time}`)
+        await route.fulfill({response,body})
+      })
+      await p.goto('http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Angela")')
+      await p.waitForFunction(()=>!!window.preview)
+      const full=quality!=='eco'
+      async function stage(t,slot=0){
+        await p.evaluate(t=>window.sample=t,t)
+        await p.waitForFunction(slot=>preview.slot===slot&&preview.t===sample,slot)
+        return p.evaluate(()=>flameState(preview.model,preview.model))
+      }
+      function released(frame,count){
+        assert.equal(frame.count,count,JSON.stringify(frame))
+        assert.equal(frame.halos,full?count:0)
+        assert.ok(frame.gap<.0001,JSON.stringify(frame))
+      }
+      function vortex(frame,early){
+        assert.equal(frame.count,0)
+        assert.equal(frame.core,true,JSON.stringify(frame))
+        assert.equal(frame.ring,full)
+        assert.equal(frame.burst,early&&!reduced)
+        assert.equal(frame.funnel,!early)
+      }
+      await p.evaluate(()=>window.sample=.11)
+      await press('.skills button[title="Scorching Barrage"]')
+      assert.equal((await stage(.11)).count,0)
+      released(await stage(.12),1)
+      released(await stage(.16),3)
+      released(await stage(.2),5)
+      assert.equal((await stage(.28)).count,5)
+      await capture('preview')
+      assert.equal((await stage(.72)).count,0)
+      await p.evaluate(()=>window.sample=.12)
+      await press('.skills button[title="Chaos Cinders"]')
+      released(await stage(.12,1),1)
+      vortex(await stage(.82,1),true)
+      vortex(await stage(1.12,1),false)
+      await capture('preview-cinders')
+      vortex(await stage(1.4,1),false)
+      assert.equal((await stage(3.8,1)).core,false)
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity;this.time=40
+          Object.assign(this.player,{x:46,y:50,level:4,ranks:[2,1,1]})
+          window.advance=n=>{while(n--)tick.call(game,1/30)}
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.battle&&window.game)
+      await p.evaluate(()=>game.cast(game.player,0,{x:1,y:0}))
+      async function step(n){
+        await p.evaluate(n=>advance(n),n)
+        await p.waitForFunction(()=>battle.t===game.time)
+        return p.evaluate(()=>flameState(battle.model,battle.scene))
+      }
+      assert.equal((await step(3)).count,0)
+      assert.equal((await step(1)).count,1)
+      assert.equal((await step(1)).count,3)
+      released(await step(1),5)
+      assert.equal((await step(2)).count,5)
+      await capture('flight')
+      assert.equal((await step(15)).count,0)
+      assert.ok(await p.evaluate(()=>{
+        Object.assign(game.heroes[5],{x:game.player.x+6,y:50,hp:9000,max:9000,shield:0})
+        return game.cast(game.player,1,{x:1,y:0})
+      }))
+      vortex(await step(14),true)
+      const active=await step(10)
+      vortex(active,false)
+      await capture('vortex')
+      const later=await step(6)
+      assert.equal(active.scroll!==later.scroll,full&&!reduced)
+      const end=await step(80)
+      assert.ok(!end.core&&!end.ring&&!end.funnel)
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log(width,quality,canvas?'Canvas':'WebGL','Angela preview, spellbook release and vortex passed')
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

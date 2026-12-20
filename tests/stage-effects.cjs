@@ -75,7 +75,7 @@ async function main(){
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.65,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
-        ['Angela',142,[[.34,'yanqiu_van_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
+        ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
         ['Wang Zhaojun',152,[[.48,'fangpian_van_03'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.29,'daoguang_van_07'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],

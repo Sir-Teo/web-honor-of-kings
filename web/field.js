@@ -878,7 +878,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===106&&u.action==='Spell1'||
-          (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||
+          (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
           u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
           u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
@@ -1477,7 +1477,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
     }
     thunder?.(game,screen,s,aspect,hidden,!!fx.echo)
-    fire?.(game,screen,s,aspect,hidden,!!fx.fire)
+    fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
       if(f.kind==='formation'&&inSight(game,f.p,player.team)){

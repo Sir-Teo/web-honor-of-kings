@@ -94,7 +94,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
+  const option=id===169||id===142?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -376,7 +376,7 @@ export async function stageEffects(body,id,quality){
       }
     }
     if(fan)fan(slot===0?t:-1,aspect,reduced?.matches)
-    if(ranged)ranged(slot,t,leftClips,aspect,progress,reduced?.matches)
+    if(ranged)ranged(slot,t,leftClips,aspect,progress,reduced?.matches,camera)
     assets.impacts?.finish()
     contacts?.finish()
     if(id===193&&slot===1){

@@ -115,7 +115,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.slam?.(hidden,visible,displayPoint,flight.time,models,reduced)
     fx.kaizer?.(hidden,visible,displayPoint,flight.time)
     fx.spear?.(displayPoint,flight.time,hidden,visible)
-    fx.fire?.(hidden,visible,flight)
+    fx.fire?.(hidden,visible,flight,reduced)
     fx.lane?.(visible,flight)
     fx.contacts?.draw(visible,reduced)
     fx.smite?.(visible,reduced)

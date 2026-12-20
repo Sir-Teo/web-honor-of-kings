@@ -3,11 +3,13 @@ import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
 import {sunRelease} from './hou-yi.js'
-import {sunOrigin} from './assets/shot-origins.js'
+import {sunOrigin,flameOrigins} from './assets/shot-origins.js'
+import {flameRelease} from './angela.js'
+import {fireSpeed,cinderSpeed} from './projectiles.js'
 import {flamePools} from './flame-models.js'
 import {winterPools,fallPhase,dropShard,winterSurface,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
 import {winterInterval,winterPulses,prisonDelay,freezeDuration} from './zhaojun.js'
-import {afterglow} from './aim.js'
+import {afterglow,shape} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
@@ -79,7 +81,7 @@ export function beamSegment(hero,slot,remaining){
   return hero===142&&slot===2?channel[remaining]:null
 }
 
-function flame(place,slot,t,remaining,progress){
+function flame(place,slot,t,remaining,progress,assets,span,facing,reduced){
   if(slot===2){
     // Spell3_1 opens the book, two Spell3_2 loops sustain the beam.
     if(!remaining)return
@@ -96,26 +98,28 @@ function flame(place,slot,t,remaining,progress){
     }
     return
   }
-  const age=t-.12
-  if(slot===1&&age>=.55){
-    const a=age-.55
-    if(a<3){
-      const size=.31*fade(a,3)
-      const funnel=place('funnels',0,.1,.86,size,.89,-Math.PI/2,-a*4)
-      funnel.scale.z*=1.2
-    }
+  const reach=shape({id:142},slot).reach
+  const duration=reach/(slot?cinderSpeed:fireSpeed)
+  const impact=flameRelease(slot)+duration
+  const end=1.2+.8*span
+  if(slot===1&&t>=impact){
+    assets.vortex(0,end,t-impact,.31,reduced)
     return
   }
   const count=slot?0:2
   for(let j=-count;j<=count;j++){
-    const p=(age-.04*Math.abs(j))/.55
+    const age=t-flameRelease(slot,j),p=age/duration
     if(p<0||p>=1)continue
-    const ball=place('balls',j*.42*(1-p),1.15+.22*Math.sin(p*Math.PI),.48+p*1.8,slot?2.7:1.27,fade(p,1),0,-j*.16)
-    ball.rotateZ(p*5)
+    const [,,forward,side,height]=flameOrigins[slot][Math.abs(j)]
+    const k=(1-p)/1.25
+    const spread=j*.44*span*Math.min(1,p*5)*(1-p*reach/9)
+    assets.orb(-side*k+spread,height*k+(slot?.42:1.18)*p+.28*Math.sin(p*Math.PI),
+      forward*k+end*p,age,slot?.86:.46,facing,reduced,{x:-j*.1,y:1})
   }
 }
 
 export function rangedStage(body,id,assets,place){
+  const facing=new T.Quaternion()
   const {bird,clip,tips}=assets,point=new T.Vector3()
   function trail(x,y,z,length,width,k){
     const flare=place('flares',x,y,z,1,k,-Math.PI/2,-Math.PI/2)
@@ -166,11 +170,14 @@ export function rangedStage(body,id,assets,place){
       }
     }
   }
-  return (slot,t,remaining,aspect,progress,reduced)=>{
+  return (slot,t,remaining,aspect,progress,reduced,camera)=>{
     if(bird)bird.visible=false
     if(slot==null||t<0)return
     if(id===169)bow(slot,t,remaining,aspect,reduced)
-    if(id===142)flame(place,slot,t,remaining,progress)
+    if(id===142){
+      body.getWorldQuaternion(facing).invert().multiply(camera.quaternion)
+      flame(place,slot,t,remaining,progress,assets,Math.min(1,aspect),facing,reduced)
+    }
     if(id===152)ice(place,slot,t,assets)
   }
 }
