@@ -9,6 +9,7 @@ import {levelUnit} from './skill-preview.js'
 import {items} from './equipment.js'
 import {spellFor} from './loadouts.js'
 import {art,heroes} from './heroes.js'
+import {maxSpeedBonus,innateCrit,baseCritDamage,criticalRate,criticalMultiplier} from './attack-limits.js'
 
 const display=n=>String(+n.toFixed(2))
 function equipment(unit){
@@ -19,7 +20,7 @@ function equipment(unit){
 }
 
 function stats(u){
-  const {armor=0,resist=0,speed=0,pierce,penetration,attack,move,swift,health,mana,amplify,magic,cdr,...other}=u.bonus
+  const {armor=0,resist=0,speed=0,crit,critDamage,pierce,penetration,attack,move,swift,health,mana,amplify,magic,cdr,...other}=u.bonus
   const base=attributes(u.hero,u.level)
   const rows=new Map()
   function row(name,value,bonus=0,suffix=''){
@@ -31,7 +32,10 @@ function stats(u){
   row('Physical defense',base.armor,armor)
   row('Magic defense',base.resist,resist)
   row('Move speed',base.move,u.speed*50-base.move)
-  row('Attack speed bonus',base.speed,speed,'%')
+  row('Attack speed bonus',base.speed,Math.min(maxSpeedBonus-base.speed,speed),'%')
+  const chance=innateCrit(u.hero.id),damage=baseCritDamage(u.hero.id)
+  row('Critical rate',chance,criticalRate(u)-chance,'%')
+  row('Critical damage',damage,criticalMultiplier(u)*100-damage,'%')
   if(u.magic)row('Magic attack',0,u.magic)
   if(cdr)row('Cooldown reduction',0,Math.min(40,cdr),'%')
   if(pierce)row('Armor penetration',0,pierce,'%')

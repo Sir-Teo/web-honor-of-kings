@@ -13,16 +13,16 @@ import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barragePower} from './luban.js'
 import {onPath} from './shadow.js'
-import {staffDamage,staffCritical} from './wukong.js'
+import {staffDamage} from './wukong.js'
+import {criticalStep,criticalMultiplier} from './attack-limits.js'
+export {criticalRate,criticalMultiplier} from './attack-limits.js'
 import {hammerDamage} from './wuyan.js'
-import {spearCount,spearPower} from './ying.js'
+import {spearCount,spearHits,spearPower} from './ying.js'
 import {iceDamage} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
-export const criticalRate=u=>Math.min(100,(u.bonus?.crit||0)+(u.hero.id===167?20:0))
-export const criticalMultiplier=u=>u.hero.id===167?staffCritical(u):2+(u.bonus?.critDamage||0)/100
 
 // Resolve damage before consuming marks, attack counters, or skill buffs.
 // Reading a health bar must not advance the next attack.
@@ -40,11 +40,10 @@ export function strike(g,u,v,power){
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
   if(id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
-  const rate=building?0:criticalRate(u)
-  const charge=(u.critCharge||0)+rate,critical=charge>=100
+  const {charge,critical}=criticalStep(u,v)
   if(id===167)power=staffDamage(u,v,t,power,critical)
   else if(critical)power*=criticalMultiplier(u)
-  return {power,critical,hammer,charge:critical?charge-100:charge}
+  return {power,critical,hammer,charge}
 }
 
 export function adjustedDamage(g,u,v,damage){
@@ -81,7 +80,15 @@ export function lastHitDamage(g,v){
 function prediction(g,v,u,t,id,hit){
   if(id===538){
     const n=spearCount(u,t)
-    if(n)return hit(spearPower(u,v,n,0))*(n===3?1:4)
+    if(n){
+      let charge=u.critCharge||0,damage=0
+      for(let i=0;i<spearHits[n];i++){
+        const step=criticalStep(u,v,charge)
+        charge=step.charge
+        damage+=hit(spearPower(u,v,n,i)*(step.critical?criticalMultiplier(u):1))
+      }
+      return damage
+    }
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
   if(id===112&&barrageReady(u))return hit(barragePower(u))*3

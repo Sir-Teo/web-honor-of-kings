@@ -4,13 +4,14 @@ import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
 import {beginSweep} from './dash-sweep.js'
+import {criticalMultiplier} from './attack-limits.js'
 
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
 export const vaultStrike=(rank,extra)=>320+64*rank+extra
 export const staffSlam=(rank,extra)=>250+125*rank+.8*extra
 export const markDamage=(rank,extra)=>240+120*rank+.65*extra
 export const staffBonus=u=>475+10*(u.level-1)
-export const staffCritical=u=>1.5+(u.bonus?.critDamage||0)/100
+export const staffCritical=criticalMultiplier
 
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false

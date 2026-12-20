@@ -1,6 +1,7 @@
 import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
 import {strikeContact} from './contact.js'
+import {innateCrit} from './attack-limits.js'
 
 export const weapons=[
   [1125,'Demonsbane',2060,{attack:90,resist:150,health:600},[1122,1313,1111]],
@@ -44,7 +45,7 @@ export function equipWeapons(u,ids,total,base){
   if(gear.has(1137))total.physicalPierce=(total.physicalPierce||0)+Math.round(90+90*progress(u))
   if(gear.has(1155))total.pierce=Math.max(total.pierce||0,ranged(u)?30:15)
   if(gear.has(1133)){
-    const rate=total.crit+(u.hero.id===167?20:0)
+    const rate=total.crit+innateCrit(u.hero.id)
     total.critDamage=(total.critDamage||0)+Math.min(50,20+Math.floor(rate/2))
   }
   if(!gear.has(1127))u.curtainAge=0

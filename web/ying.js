@@ -1,5 +1,6 @@
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
+import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {restore,shieldTotal} from './kits.js'
 import {starburn,startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
@@ -43,6 +44,7 @@ function gain(u,t){
 }
 
 export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk
+export const spearHits=[0,4,3,1]
 export function spearPower(u,e,n,j){
   const level=1+(u.level-1)/14
   return n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
@@ -60,7 +62,7 @@ export function spearAttack(g,u,target,speed){
     u.shield=Math.max(u.shield,spearShield(u))
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
   }
-  const hits=[0,4,3,1][n],roll=u.weaponRoll
+  const hits=spearHits[n],roll=u.weaponRoll
   for(let j=0;j<hits;j++)g.later(u,(n===3?.35:j*.17)/speed,()=>{
     const length=spearForms[n].reach
     const foes=n===1?g.enemies(u,length):lane(g,u,u,v,length,2.2)
@@ -69,14 +71,15 @@ export function spearAttack(g,u,target,speed){
     let healed=false
     for(const e of foes){
       if((e.kind==='base'||e.kind==='tower')&&e!==target)continue
-      let damage=spearPower(u,e,n,j)
-      if(u.bonus?.crit){
-        u.critCharge=(u.critCharge||0)+u.bonus.crit
-        if(u.critCharge>=100){damage*=2+(u.bonus.critDamage||0)/100;u.critCharge-=100}
-      }
+      const {critical,charge}=criticalStep(u,e)
+      u.critCharge=charge
+      const damage=spearPower(u,e,n,j)*(critical?criticalMultiplier(u):1)
       const hp=e.hp,shield=shieldTotal(e,g.time)
-      const dealt=basicHit(g,u,e,roll,damage)
-      if(n>1&&(e.hp<hp||shieldTotal(e,g.time)<shield))contact(g,e,'538-spear'+n+'-hit')
+      const dealt=basicHit(g,u,e,roll,damage,false,false,false,'Basic attack',critical)
+      if(e.hp<hp||shieldTotal(e,g.time)<shield){
+        if(critical&&u.ripper&&u.hp)u.stormStrike=g.time+3.5
+        if(n>1)contact(g,e,'538-spear'+n+'-hit')
+      }
       if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
         restore(g,u,35*level+.12*u.atk)
         healed=true

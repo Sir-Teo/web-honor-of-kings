@@ -4,6 +4,7 @@ import {magicItems,magicNotes,equipMagic} from './magic-items.js'
 import {weapons,weaponNotes,equipWeapons} from './weapons.js'
 import {defenseItems,defenseNotes,equipDefense} from './defense-items.js'
 import {attributes} from './progression.js'
+import {attackInterval} from './attack-limits.js'
 // Slots store catalogue indices. The first six keep existing saved preferences valid.
 // Recipes use item IDs so new items can be added without renumbering components.
 const catalog=[
@@ -212,7 +213,7 @@ function equip(u,bag){
   u.atk=base.atk+attack
   u.magic=magic*(1+amplify/100)
   u.speed=((base.move+move)/50)*(1+swift/100)
-  u.interval=.76/(1+(base.speed+speed)/100)
+  u.interval=attackInterval(1+(base.speed+speed)/100)
   u.haste=1-Math.min(40,cdr)/100
   u.drain=drain/100;u.vamp=vamp/100
 }
