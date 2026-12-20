@@ -62,14 +62,15 @@ export function signalPanel(root,g,view,clear,signal){
       el.style.removeProperty('--preview')
     }
   }
+  function syncMap(){
+    if(!target.hidden)targetPen.drawImage(mini,0,0,board.width,board.height)
+    if(!panel.hidden)pen.drawImage(mini,0,0,map.width,map.height)
+  }
   function draw(){
     const cooling=signalCooling(g)
     direct.classList.toggle('cooling',cooling)
     if(cooling)direct.style.setProperty('--remaining',Math.ceil(360*(latestSignal(g).ready-g.time))+'deg')
-    if(press){
-      if(cooling||!direct.getClientRects().length)resetDirect()
-      else if(!target.hidden)targetPen.drawImage(mini,0,0,480,480)
-    }
+    if(press&&(cooling||!direct.getClientRects().length))resetDirect()
     if(!quick.hidden){
       const {point,command}=finger
       preview(caption,!cooling&&point,cooling?'Signal cooling down':
@@ -83,7 +84,6 @@ export function signalPanel(root,g,view,clear,signal){
       if(routeHint.textContent!==text)routeHint.textContent=text
     }
     if(!cooling)preview(hint,selected==='auto'&&hover,instruction)
-    pen.drawImage(mini,0,0,map.width,map.height)
   }
   function toggle(){
     if(!panel.hidden)return close()
@@ -93,6 +93,7 @@ export function signalPanel(root,g,view,clear,signal){
     choose('auto')
     panel.hidden=false
     draw()
+    syncMap()
   }
   function send(type,point){
     if(sendSignal(g,type,point))close()
@@ -147,7 +148,7 @@ export function signalPanel(root,g,view,clear,signal){
       target.hidden=false
       button.classList.add('dragCall')
       marker.style.backgroundImage='url('+button.firstElementChild.src+')'
-      targetPen.drawImage(mini,0,0,480,480)
+      syncMap()
     }
     const point=locationOn(board,e.clientX,e.clientY)
     marker.hidden=!point
@@ -309,5 +310,5 @@ export function signalPanel(root,g,view,clear,signal){
     send(command[0],point||g.player)
     return true
   }
-  return {draw,close,key,fit,get open(){return !panel.hidden||!target.hidden}}
+  return {draw,syncMap,close,key,fit,get open(){return !panel.hidden||!target.hidden}}
 }

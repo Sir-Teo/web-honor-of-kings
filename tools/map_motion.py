@@ -66,7 +66,8 @@ def ping_map(name,prefab,controller,key,face,mask,pixels,plane):
     tex,tint=linked(particle,'ParticleSystemRenderer',mask)
     assert tex.m_Width==tex.m_Height and tex.m_TextureFormat in (47,50)
     size=tex.m_Width
-    file='ping-wave-'+('glow' if name in ('retreat','gather') else name)+'.png'
+    shared={'retreat':'glow','gather':'glow','coming':'attack'}
+    file='ping-wave-'+shared.get(name,name)+'.png'
     data=source(file,pixels)
     assert len(data)==tex.m_StreamData.size
     if tex.m_TextureFormat==50:
@@ -103,6 +104,8 @@ def export_map_motion():
          ('fa3a10d2e8d932d1','4986122d3b78f591'),('848bc52316e96c28','8a2f4d38d87a9995'),'5ab4e4ba48bb95f5'),
         ('caution','355a2a5d478f9eb0','d050ba8142370e8b','62785b1e301165a5',
          ('10fceb5a82a1ec61','163b64b24465115b'),('16e80bfe04e52cf6','0ce358601ed0bcb7'),'56a41433c41951e4'),
+        ('coming','da4e7d6d08c99842','d050ba8142370e8b','62785b1e301165a5',
+         ('ab6fdc2a993fe88c','6f356538ddd87325'),('87d1812ab504e7d6','17f3c09de50fd5c5'),'99606de8ab72b91b'),
         ('missing','1759338125a0d99d','d050ba8142370e8b','62785b1e301165a5',
          ('0b80b49d3929bf6f','6fee1d68dd1ba214'),('9445a00cc69a6f11','f1166338831dbb06'),'72aed849a039ddc2')
     ]:

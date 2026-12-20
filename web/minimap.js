@@ -9,6 +9,7 @@ import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
 import {portalProgress} from './portal.js'
+import {defeatFrame,mapPulses,signalFrame} from './map-motion.js'
 
 // Keep the horizontal bearing. Use the space over a stack of health bars
 // or just below the marked point. Reserve the largest pulse for the entire
@@ -120,7 +121,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     for(const stop of order.queue)mark(stop,3)
     ctx.restore()
   }
-  const icons={}
+  const icons={},pulses=mapPulses()
   const structures=['tower','shield','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
   const pairs=[...structures,'fallen','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
@@ -143,11 +144,13 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     if(game.signalReport?.until>game.time)drawSignal(field,screen,bars,game.signalReport,occupied,w,h)
   }
   function drawSignal(field,screen,bars,call,occupied,w,h){
+    const frame=signalFrame(call,game.time,reduced?.matches)
+    if(!frame)return
     const icon=icons[signalIcon(call)]
     const img=icon?.naturalWidth?icon:icons[call.type]
     if(!img.naturalWidth)return
     const age=game.time-call.at
-    const pulse=1+.16*Math.sin(age*9)
+    const pulse=reduced?.matches?1:1+.16*Math.sin(age*9)
     const [x,y]=screen(call)
     const bar=call.heroTarget&&bars.find(b=>b.u===call.heroTarget)
     const fieldY=bar?bar.y-(bar.channel||bar.selection?50:32):y-36
@@ -155,6 +158,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     const markerY=call.y*scale
     const offset=raised?(markerY<32?21:-21):0
     const marks=[[ctx,call.x*scale,markerY+offset,raised?10:15]]
+    pulses(ctx,call.type,frame.waves,call.x*scale,markerY+offset,raised?20:30)
     if(!call.heroTarget||bar){
       const slot=signalSlot(x,y,fieldY,occupied,w,h)
       if(slot)marks.push([field,x,slot.cy,slot.r])
@@ -162,8 +166,9 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     for(const [pen,cx,cy,r] of marks){
       pen.save()
       pen.shadowColor='#04152a';pen.shadowBlur=6
-      pen.globalAlpha=Math.min(1,2*(call.until-game.time))
-      const d=r*pulse
+      const map=pen===ctx
+      pen.globalAlpha=map||reduced?.matches?frame.alpha:Math.min(1,2*(call.until-game.time))
+      const d=map?r:r*pulse
       pen.drawImage(img,cx-d,cy-d,d*2,d*2)
       pen.restore()
     }
@@ -344,12 +349,13 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     // this spot later must never reveal an unwitnessed defeat.
     const d=u.defeat
     if(!d?.visible||u.sanctuary||!(u.deadUntil>game.time))return
-    const age=game.time-d.at
+    const frame=defeatFrame(game.time-d.at,reduced?.matches)
     const img=icons[u.team===player.team?'fallen-blue':'fallen-red']
-    if(age<0||age>=3||!img.naturalWidth)return
+    if(!frame||!img.naturalWidth)return
+    const [alpha,sx,sy]=frame,w=20*sx,h=16*sy
     ctx.save()
-    if(!reduced?.matches)ctx.globalAlpha=Math.min(1,2*(3-age))
-    ctx.drawImage(img,d.x*scale-10,d.y*scale-8,20,16)
+    ctx.globalAlpha=alpha
+    ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
     ctx.restore()
   }
   function exit(channel){

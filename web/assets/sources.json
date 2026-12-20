@@ -12230,7 +12230,7 @@
       778
     ],
     "rotation": 90,
-    "match": "visual"
+    "form": "UI_VFX_XDT_siwang_blue"
   },
   "map-tower-blue.png": {
     "atlas": "MiniMap_Atlas",
@@ -12381,7 +12381,7 @@
       872,
       44
     ],
-    "match": "visual"
+    "form": "UI_VFX_XDT_siwang_red"
   },
   "map-tower-red.png": {
     "atlas": "MiniMap_Atlas",
@@ -20536,5 +20536,41 @@
     "sha256": "41a125db3da1cafeb109edccdd8307f8d0fc8f13af77a5b9f2c4954cd50c8f13",
     "match": "visual",
     "texture": "UI_xdt_wenhao2"
+  },
+  "UI_VFX_XDT_siwang_blue": {
+    "key": "aff2f8291d76429b",
+    "sha256": "e806942a1c59017485f29ecddcff21f31e1dfb8cae7b21155a28f361b07ce3a7"
+  },
+  "UI_VFX_XDT_siwang_red": {
+    "key": "00eb828f92142732",
+    "sha256": "e5a590e7eac06a09c543240df56be8fd0e5948be74eb4206235887e80398084e"
+  },
+  "map-motion/coming/prefab": {
+    "key": "da4e7d6d08c99842",
+    "sha256": "fbb4d1d40824810bb70fc6fd6a4ccd77b25a52814f625b6b76f6a91b73da08a1"
+  },
+  "map-motion/coming/controller": {
+    "key": "d050ba8142370e8b",
+    "sha256": "f254a6521790bb084777bf60297912c740fe1c71fa4aed58362fae57db25bb70"
+  },
+  "map-motion/coming/clip": {
+    "key": "62785b1e301165a5",
+    "sha256": "27548978df1481ecd09c62dc97da8b4c6e52fe5d486d60372ed85c4bfad16fb0"
+  },
+  "map-motion/coming/MeshRenderer": {
+    "key": "ab6fdc2a993fe88c",
+    "sha256": "3f597f4d567b52738a5a895b78de07c3df16e5456e59e605ffcf1741480268b7"
+  },
+  "map-motion/coming/MeshRenderer/texture": {
+    "key": "6f356538ddd87325",
+    "sha256": "451d148be04855a9c71079f38e0f28a9ed3f5a7fa246bb2c8deac046204a940a"
+  },
+  "map-motion/coming/ParticleSystemRenderer": {
+    "key": "87d1812ab504e7d6",
+    "sha256": "01552324083aa2585ac05f4f40908199fb0a4428e081e8a7790b4607d74a5f5d"
+  },
+  "map-motion/coming/ParticleSystemRenderer/texture": {
+    "key": "17f3c09de50fd5c5",
+    "sha256": "98ae59f48a7fea995826719078a7a656b378a4db0fdf7788667685ba4f94beec"
   }
 }

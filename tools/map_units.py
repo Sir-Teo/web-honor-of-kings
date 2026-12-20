@@ -69,10 +69,12 @@ def export_map_units(atlas):
         ('red', 'Enemy', 'Red', '7930e4cb8b18ae7a', '981283624ac84f0e', 'd503c4cee750cc54', 'e0c1816cb229ccd0'),
     ]:
         verify('Map_HeroLowHPWarning'+team, warning, names['low-hp'])
-        # Prefab references the older name. The two X sprites in this
-        # version's atlas are named img_map_bluedie and img_map_reddie.
+        # The static marker uses the older name. The animated prefab links
+        # the actual X sprite in this atlas.
         verify('Map_HeroDeadMark'+team, dead, 'Img_Map_'+side.title()+'_Dead')
         names['fallen-'+side] = 'img_map_'+side+'die'
+        verify('UI_VFX_XDT_siwang_'+side,'aff2f8291d76429b' if side=='blue' else '00eb828f92142732',
+               names['fallen-'+side])
         for part, key in [('Tower', tower), ('Base', base)]:
             prefix = 'NewStyle_JGS_'+part+'_'+tint
             verify('Map_'+('Organ' if part=='Tower' else 'Base')+team, key, prefix, prefix+'_Outline')
@@ -98,5 +100,5 @@ def export_map_units(atlas):
             image = image.transpose(Image.Transpose.ROTATE_90)
             sources[file]['rotation'] = 90
         if key.startswith('fallen-'):
-            sources[file]['match'] = 'visual'
+            sources[file]['form'] = 'UI_VFX_XDT_siwang_'+key.split('-')[1]
         image.save(out/file)

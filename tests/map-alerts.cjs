@@ -44,6 +44,7 @@ async function run(){
           advanceSun(this,{...shot,x:69},.1)
           // Even a visible enemy impact is not an allied confirmation.
           advanceSun(this,{...shot,u:target,x:p.x-3,y:p.y},.1)
+          this.time+=5/60
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
@@ -52,7 +53,7 @@ async function run(){
             else if(img.src.includes('/map-')){
               const [x,y,w,h]=args.slice(-4)
               const key=img.src.split('/map-')[1].split('.')[0]
-              window.layers?.push({key,x:(x+w/2)/2.4,y:(y+h/2)/2.4,alpha:this.globalAlpha})
+              window.layers?.push({key,x:(x+w/2)/2.4,y:(y+h/2)/2.4,w,h,alpha:this.globalAlpha})
             }
           }
           return draw.call(this,img,...args)
@@ -72,6 +73,10 @@ async function run(){
         const points=key=>layers.filter(l=>l.key===key).map(l=>[l.x,l.y].map(n=>+n.toFixed(2)))
         assert.deepEqual(points('fallen-blue'),[[29,45]],'skip Sanctuary and hold the original position')
         assert.deepEqual(points('fallen-red'),[[64,27]],'late scout must not reveal the hidden death')
+        const cross=layers.find(l=>l.key==='fallen-blue')
+        assert.ok(Math.abs(cross.alpha-(width===390?1:.5))<.01)
+        assert.ok(Math.abs(cross.w-(width===390?20:25.4804))<.01)
+        assert.ok(Math.abs(cross.h-(width===390?16:20.06304))<.01)
         assert.deepEqual(points('struck'),[[70.5,58],[70,58]],'only allied impacts at the projectile contact point')
         assert.deepEqual(points('ring-red'),[],'a hit does not grant vision')
         assert.equal(points('shield-blue').length,1)

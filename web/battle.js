@@ -507,6 +507,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     picker.querySelector('b').textContent=spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'
     picker.hidden=false
     updatePortal()
+    drawPortalMap()
   }
   function toggleTeleport(){
     if(paused||endingAt!==null)return
@@ -524,6 +525,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     portal.hidden=g.portal.owner!==p||!!p.teleport
     if(spellMap?(!p.hp||p.commonReady>g.time):(portal.hidden||c))picker.hidden=true
     if(!portal.hidden)portal.textContent=c?'Cancel · '+(c.end-g.time).toFixed(1)+'s':'Teleport'
+  }
+  function drawPortalMap(){
     if(picker.hidden)return
     pen.drawImage(mini,0,0,map.width,map.height)
     for(const v of g.units)if(spellMap?teleportTarget(p,v):destination(p,v)){
@@ -1310,6 +1313,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     updateSweeps()
     updateFlashes()
+    // Copy the freshly projected minimap before throttling DOM text updates.
+    calls.syncMap()
+    drawPortalMap()
     if(now<nextHud)return
     nextHud=now+100
     updateVote()
