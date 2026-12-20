@@ -21569,11 +21569,19 @@
     "key": "ac87cf177e466fdb",
     "sha256": "04e107014f65398be81433d959c4e01ec10b137dbce4f73d4d5039a531bf1984"
   },
-  "lian-po/lian-po/magma/charge/controller": {
+  "lian-po/magma/charge/stones/material": {
+    "key": "83479644f150dbcb",
+    "sha256": "3d4904e0910dad5cb3c6ff4cf71d67a79b582948c2d1a002c9c606f9805ed0d0"
+  },
+  "lian-po/magma/charge/stones/texture": {
+    "key": "df234c5b2d930ca9",
+    "sha256": "dc5521ff0c4df4f3d01f363d545362d380f6dcf974b8de0d18ef96c25bce4f46"
+  },
+  "lian-po/magma/charge/controller": {
     "key": "9421716c86ebcf2f",
     "sha256": "14ba7c8e1e4f4fc0487a4f52c9e4b7decf192d0add56c3de3f1c46b25355abf9"
   },
-  "lian-po/lian-po/magma/charge/clip": {
+  "lian-po/magma/charge/clip": {
     "key": "bad2d96de851425d",
     "sha256": "8b6b579eda5fa54d7c12725ac68dbc58e747042e56d229c35aec1c8fb0dfeded"
   },
@@ -21649,11 +21657,11 @@
     "key": "8d9a81ca7f5b1399",
     "sha256": "e5c2f3332333ec187af5756b954c7fc496b9ce521aeedaae57e0f9bbfc05ac18"
   },
-  "lian-po/lian-po/magma/low/controller": {
+  "lian-po/magma/low/controller": {
     "key": "9421716c86ebcf2f",
     "sha256": "14ba7c8e1e4f4fc0487a4f52c9e4b7decf192d0add56c3de3f1c46b25355abf9"
   },
-  "lian-po/lian-po/magma/low/clip": {
+  "lian-po/magma/low/clip": {
     "key": "bad2d96de851425d",
     "sha256": "8b6b579eda5fa54d7c12725ac68dbc58e747042e56d229c35aec1c8fb0dfeded"
   },
@@ -21661,11 +21669,11 @@
     "key": "4d162a46ffca0d0d",
     "sha256": "fce2ccff2fecfcb81aa1d9ce40af041f2b81c3cda56bd7a69bba2175bd87b15c"
   },
-  "lian-po/lian-po/magma/impact/controller": {
+  "lian-po/magma/impact/controller": {
     "key": "cf4ac9257d63a0a0",
     "sha256": "df2d95fb61c078d4809099df577fb3dbf1374ca4303536d2cccdd1ed60509d72"
   },
-  "lian-po/lian-po/magma/impact/clip": {
+  "lian-po/magma/impact/clip": {
     "key": "94f564868665f7af",
     "sha256": "05c4c159f44c7599eb38fc19d314498e56685dd8a4c18709c50c62fadfc24a85"
   },
@@ -21698,8 +21706,8 @@
     "sha256": "0edb1fd8d1a5c087aa7f3ba6d73ad3135532fdfa51effb7afdfd8da0f74d9acb"
   },
   "magma-tide.png": {
-    "key": "0d08159c3f408cd1",
-    "sha256": "b9fa0a1d1537f36dc5791aea1255f9c7ac3ddff699fc9561b11bab9b6c26d102",
+    "key": "40add0d212c1c10d",
+    "sha256": "1206585b435ae105550258be3f65ece9cc9fcf16f793b9cc200c6d120640afe2",
     "match": "visual"
   }
 }

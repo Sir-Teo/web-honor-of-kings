@@ -23,7 +23,7 @@ async function run(){
         const response=await route.fetch()
         const source=await response.text()
         const body=file==='client'?source
-          .replace('let t=(now-played)/1000','let t=skillSlot===1 ? .39 : skillSlot===2 ? .61 : (now-played)/1000')
+          .replace('let t=(now-played)/1000','let t=skillSlot===1 ? .39 : (now-played)/1000')
           .replace('renderer.render(scene,camera)','window.heroModel=model;renderer.render(scene,camera)')
           :source.replace('    poseActors(t,visible)','    poseActors(t,visible);window.frame={flat:!!flat,skillScene,fx,reduced}')
         await route.fulfill({response,body})
@@ -76,11 +76,12 @@ async function run(){
         return frame.skillScene.children.filter(m=>m.visible&&names.includes(m.name)).map(m=>
           [m.name,...m.position.toArray(),m.scale.x,m.material.opacity,...m.material.color.toArray(),
             ...m.material.map.offset.toArray(),...m.material.alphaMap?.offset.toArray()||[]])
-      },{t,names:[tide,ring,wave,'glow1','glow1_1','dimian_CPxs_rmx_003','baodian','fangpian_van_01']})
+      },{t,names:[tide,ring,wave,'glow1','glow1_1','dimian_CPxs_rmx_003','baodian','fangpian_van_01','shitou']})
       const charge=await sample(-.6)
       const has=(frame,name)=>frame.some(m=>m[0]===name)
       assert.ok(has(charge,tide)&&has(charge,'glow1')&&!has(charge,wave),JSON.stringify(charge))
       assert.equal(has(charge,ring),!low)
+      assert.equal(charge.filter(m=>m[0]==='shitou').length,low?0:4)
       await capture('charge')
       const impact=await sample(.16)
       assert.ok(has(impact,wave)&&has(impact,'baodian'),JSON.stringify(impact))

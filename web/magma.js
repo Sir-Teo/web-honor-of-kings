@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool,sample} from './effect-pool.js'
+import {effectPool,impactSprites,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 
 // The mask scrolls independently from the repeating color layer. Only clone
@@ -10,7 +10,7 @@ function scroll(material,key,source,[sx,sy,u,v]){
   material[key].offset.set(u,v)
 }
 
-export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cracks,band}){
+export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cracks,band,rocks}){
   const data=parts.magmaMotion
   const add={blending:T.AdditiveBlending}
   const repeat=map=>{map.wrapS=map.wrapT=T.RepeatWrapping;return map}
@@ -35,12 +35,13 @@ export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cr
     pools.ground=effectPool(scene,parts.ground,crater)
     pools.halo=light('glow1_1',halo)
     pools.orbit=effectPool(scene,parts.orbit,glow,add)
+    pools.debris=impactSprites(scene,'shitou',rocks,false)
   }
   function draw(age,point,reduced,landed=age>=1){
     if(age<0)return
     const preview=!point
     // Scale the outer rim to the six-unit area of effect in the arena.
-    const scale=preview?.26:6/(data.rim.size*.498)
+    const scale=preview?.32:6/(data.rim.size*.498)
     const x=point?.x??0,z=point?.y??0
     const place=(mesh,layer,width,opacity,r,g,b)=>{
       mesh.position.set(x,.035+scale*(low?layer.lowLift??layer.lift:layer.lift),z)
@@ -54,7 +55,7 @@ export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cr
       const layer=data[key]
       const [enabled,sx,sy,u,v,r,g,b,a]=sample(layer,seconds)
       if(!enabled||a<=0)return
-      const mat=place(pools[key].take(a),layer,layer.size,a,r*layer.gain,g*layer.gain,b*layer.gain)
+      const mat=place(pools[key].take(a),layer,layer.size,preview?Math.min(1,a*1.6):a,r*layer.gain,g*layer.gain,b*layer.gain)
       scroll(mat,key==='pull'?'map':'alphaMap',texture,[sx,sy,u,v])
     }
     function emit(key,seconds){
@@ -67,7 +68,7 @@ export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cr
       if(key==='burst')scroll(mat,'map',vortex,[1,1,0,layer.offset])
       if(key==='light'||key==='halo'||key==='flash'){
         mesh.scale.multiplyScalar(10)
-        mat.opacity*=key==='flash'?.52:.38
+        mat.opacity*=preview?1:key==='flash'?.52:.38
         if(preview)mat.alphaMap=mat.map
       }
       return mesh
@@ -83,6 +84,19 @@ export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cr
       surface('rim',age,band)
       emit('halo',age)
       emit('ground',age)
+      const elapsed=age-data.debris.delay
+      data.debris.stones.forEach((stone,i)=>{
+        const frame=particleFrame(stone,elapsed)
+        if(!frame)return
+        const [dx,y,dz,angle]=sample(stone,elapsed)
+        if(y<0)return
+        const sprite=pools.debris.take()
+        const mat=place(sprite,{lift:y},frame.width,frame.alpha,...frame.rgb.map(v=>v/255))
+        sprite.position.x+=scale*dx
+        sprite.position.z+=scale*dz
+        mat.rotation=-angle
+        scroll(mat,'map',rocks,[.5,.5,(i%2)*.5,i<2?.5:0])
+      })
       // Spell02D leaves short-lived glints along the animated pivot's
       // orbit. Reconstruct each birth directly when seeking in a replay.
       const o=data.orbit

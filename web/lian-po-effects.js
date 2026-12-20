@@ -95,11 +95,11 @@ export function ramLayers(age,place){
 export async function slamPools(scene,quality){
   const loader=new T.TextureLoader()
   const low=quality==='eco'
-  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust,tide,cloud,halo,cracks,band]=await Promise.all([
+  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust,tide,cloud,halo,cracks,band,rocks]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
     spiritEffects(scene,quality).catch(console.warn),
     ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust',
-      'magma-tide','cinders-mask','barrage-halo',...low?[]:['winter-cracks','halberd-attack-trail-mask']]
+      'magma-tide','cinders-mask','barrage-halo',...(low?[]:['winter-cracks','halberd-attack-trail-mask','hammer-rocks'])]
       .map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={glow:glowPool(scene,light)}
@@ -108,7 +108,7 @@ export async function slamPools(scene,quality){
   dust.offset.set(0,.75)
   pools.smoke=effectPool(scene,parts.punch,dust,{blending:T.AdditiveBlending})
   pools.gauntlet=effectPool(scene,parts.gauntlet,light,{blending:T.AdditiveBlending})
-  pools.magma=magmaPool(scene,parts,low,{tide,cloud,vortex,glow:light,halo,crater,cracks,band})
+  pools.magma=magmaPool(scene,parts,low,{tide,cloud,vortex,glow:light,halo,crater,cracks,band,rocks})
   for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,ground:crater,ring:glow,finish:streak})){
     const additive=name!=='ground'&&name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
