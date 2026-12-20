@@ -1,7 +1,7 @@
 import {firstCamp} from './jungle.js'
 import {openingRoute} from './lane-routes.js'
 import {route} from './nav.js'
-import {teamFor,art} from './heroes.js'
+import {teamFor,matchTeams,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
 import {commonSkills} from './common.js'
 
@@ -19,6 +19,26 @@ export function laneSymbol(name,selected=false){
 
 export function assigned(hero,lane){
   return lane!==hero.lane&&positions.some(([name])=>name===lane)?{...hero,lane}:hero
+}
+
+// matchTeams takes the first available bot in every lane. Freeze all nine
+// slots in spawn order so the previous enemy laner cannot become an ally.
+export function swapPlayerLane(player,pool,to){
+  if(to===player.lane)return
+  const [allies,enemies]=matchTeams(player,pool)
+  const other=allies.find(h=>h.lane===to)
+  if(!other)return
+  const ally=assigned(other,player.lane)
+  const bots=[...allies.slice(1),...enemies]
+  const bench=pool.filter(h=>!bots.includes(h))
+  // Trade the spare lane slot too. Future hero changes still need the
+  // original lane counts, even if the player picks a benched hero.
+  const spare=bench.find(h=>h.lane===player.lane)
+  if(!spare)return
+  return {player:assigned(player,to),ally,pool:[
+    ...bots.map(h=>h===other?ally:h),
+    ...bench.map(h=>h===spare?assigned(h,to):h)
+  ]}
 }
 export function lanePicker(dialog,hero,lane,pool,settings,apply,keep=false){
   let selected=lane
