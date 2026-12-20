@@ -22,6 +22,9 @@ small{color:var(--pale);font-size:.78em}
 .draft header{height:11%;display:flex;align-items:center;justify-content:space-between;padding:0 3%;background:linear-gradient(#061124cd,transparent);border-bottom:1px solid #87aece33}
 header img{width:calc(13 * var(--u))}
 .draft header .browse{background:transparent;border:none;padding:.4em;position:absolute;left:50%;transform:translateX(-50%);color:var(--gold);font-size:1.35em;letter-spacing:.05em}
+.draft .browse::after{content:"";display:inline-block;width:.8em;height:.5em;margin-left:.3em;background:url(assets/select-down.png) center/contain no-repeat}
+.draft .help{height:2.25em;background:url(assets/select-help.png) center/65% auto no-repeat;border-color:transparent}
+.draft .help:is(:hover,:focus-visible){border-color:var(--gold)}
 .help{padding:.35em;width:2.25em;border-radius:50%;color:var(--pale)}
 .stage{position:absolute;inset:11% 24% calc(22.5% + 2.45em);cursor:grab;touch-action:none}
 .stage>img{position:absolute;inset:0;margin:auto;max-height:93%;mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent)}
@@ -47,7 +50,8 @@ header img{width:calc(13 * var(--u))}
 .bio .role{color:#b9dcff;margin:.45em 0 1.5em}
 .skills{display:flex;gap:1em;padding:.9em 0;border-top:1px solid #a7c2df55}
 .skills button{width:3.35em;aspect-ratio:1;border-radius:50%;padding:0;font:inherit;background:radial-gradient(at 45% 70%,#32618c,#142e56 60%,#051528);box-shadow:inset 0 0 0 3px #0717288a}
-.skills [aria-pressed=true]{color:var(--gold);border:2px solid var(--gold);box-shadow:0 0 16px #f9da8444,inset 0 0 12px #ffb94365}
+.skills button::before{content:"";position:absolute;inset:-5%;background:url(assets/select-skill.png) center/contain no-repeat;pointer-events:none;z-index:1}
+.skills [aria-pressed=true]::before{inset:-20%;background-image:url(assets/select-active.png)}
 #description b{color:var(--gold);font-size:1.04em}
 #description small{margin-left:.75em}
 #description p{font-size:.9em;line-height:1.5;color:#cadff8;margin-top:.55em;max-width:27em}
@@ -59,6 +63,7 @@ header img{width:calc(13 * var(--u))}
 .roster [aria-pressed=true]{border:2px solid #ffe7a2;box-shadow:0 0 12px #ffcc6666;color:#ffe7a2}
 .confirm{text-align:center;width:22%}
 .confirm button{width:100%;font-size:1.23em;padding:.68em}
+.draft .confirm .gold{background:transparent;box-shadow:none;color:#231806;border-image:url(assets/select-confirm.png) 5 52 43 83 fill / 9% 2.4em 77% 3.8em}
 .confirm button span{display:none}
 .confirm small{display:block;margin:.5em 0 0}
 dialog{padding:24px;width:min(560px,92%);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#18385b,#091b31);color:white;border:1px solid #91b9dc8a;box-shadow:0 15px 80px #000a;touch-action:pan-y}
@@ -301,7 +306,7 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
 .skills button{position:relative}
 @media(pointer:fine){
   .skills button[aria-keyshortcuts]::after,.skillPreview nav button::after{
-    content:attr(aria-keyshortcuts);position:absolute;bottom:-.42em;left:50%;transform:translateX(-50%);
+    content:attr(aria-keyshortcuts);position:absolute;bottom:-.42em;left:50%;transform:translateX(-50%);z-index:2;
     font:bold max(10px,.8em)/1.25 HoK;color:#f6e3b9;padding:0 .38em;background:#0a162a;
     border:1px solid #7b91a7;border-radius:4px;pointer-events:none
   }
@@ -1536,7 +1541,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .selectionTools{display:contents}
 /* Keep the three preparation controls together above the hero roster. */
 .draftSetup{position:absolute;bottom:22.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.65em}
-.draftSetup button{white-space:nowrap;min-height:3.2em;padding:.45em .8em}
+.draftSetup button{white-space:nowrap;min-height:3.2em;padding:.45em .8em;background:transparent;border-image:url(assets/select-setup.png) 6 fill / .45em}
 .draftSetup #arcanaPick{order:-1}
 #loadoutPick{color:var(--gold);padding:.25em .65em}
 #loadoutPick span{display:flex;justify-content:center;gap:.17em}

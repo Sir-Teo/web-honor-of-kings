@@ -15373,5 +15373,90 @@
   "537-controller": {
     "key": "ee562eb33c123893",
     "sha256": "aa4c68f045639b383c61929dc062d68b34e9d06b9ea0ae9646902650e5677c10"
+  },
+  "hero-select/form": {
+    "key": "21b58007d34f8c28",
+    "sha256": "6bc6f867c43835c6990fc674afe4762fa82d9f7113e83e7c9a5664019a0fef04"
+  },
+  "hero-select/atlas": {
+    "key": "7c553261ee791e02",
+    "sha256": "10ef60869d6010b34e15b55f2f16c0f6f24fd96f59f7922e4e9d757e6efba295"
+  },
+  "hero-select/pixels": {
+    "key": "64e7ea83760ecd5e",
+    "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6",
+    "match": "visual"
+  },
+  "select-confirm.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      158,
+      458,
+      298,
+      514
+    ],
+    "sprite": "GolbalB_tn_vL1Yellow",
+    "control": "btnConfirm",
+    "form": "hero-select/form"
+  },
+  "select-skill.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1867,
+      200,
+      1927,
+      260
+    ],
+    "sprite": "CmomonB_g_sikllFarmeB1g",
+    "control": "skillFrame",
+    "form": "hero-select/form"
+  },
+  "select-active.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1106,
+      614,
+      1216,
+      724
+    ],
+    "sprite": "GolbalI_mg_eSlect",
+    "control": "skillFrame_Select",
+    "form": "hero-select/form"
+  },
+  "select-setup.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      300,
+      458,
+      340,
+      498
+    ],
+    "sprite": "GolbalB_tn_vL4Bleu",
+    "control": "CustomDefineOverviewBtn",
+    "form": "hero-select/form"
+  },
+  "select-down.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1778,
+      600,
+      1794,
+      610
+    ],
+    "sprite": "GolbalI_mg_iXaLaiJanTuo",
+    "control": "JianTou",
+    "form": "hero-select/form"
+  },
+  "select-help.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      98,
+      300,
+      116,
+      318
+    ],
+    "sprite": "HreoSeelct_cIon_eWnhao",
+    "control": "Image",
+    "form": "hero-select/form"
   }
 }
