@@ -24,6 +24,10 @@ export function battleCalls(g,play=sound){
   async function call(line,effect,priority,guide=false){
     const spoken=line&&g.settings.announcerVolume!==0
     if(!g.settings.sound||active?.priority>priority)return
+    if(!guide){
+      if(effect)g.recordSound?.(null,'battle-call-'+effect,'team')
+      if(spoken)g.recordSound?.(null,'announcer-'+line,'team')
+    }
     if(!spoken){
       if(effect)play('battle-call-'+effect,.19)
       return

@@ -12,6 +12,12 @@ export const lines={
 }
 
 const priority={assist:2,r:2,burst:3,kill:4,first:5,kill2:6,kill3:7,kill4:8,kill5:9,death:10,revive:10}
+export const lineRank=line=>line.startsWith('buy-')?0:priority[line]||1
+
+export function heroVoice(g,u,event){
+  if(u===g.player)g.onVoice?.(event)
+  g.recordVoice?.(u,event)
+}
 
 export function lineFor(id,event){
   const available=lines[id]
@@ -31,7 +37,7 @@ export function speaker(id,settings,play=sound){
       if(event==='death')stop()
       return
     }
-    const rank=line.startsWith('buy-')?0:priority[line]||1
+    const rank=lineRank(line)
     if(active&&rank<=active.rank)return
     active?.controller.abort()
     const voice=active={rank,controller:new AbortController()}

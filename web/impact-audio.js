@@ -8,7 +8,10 @@ export function acoustics(g,source){
   if(source.team!==player.team){
     if(source.hero?g.concealed(source,player.team):!inSight(g,source,player.team))return
   }
-  const listener=g.audioView||player
+  return relativeMix(g.audioView||player,source)
+}
+
+export function relativeMix(listener,source){
   const dx=source.x-listener.x,dy=source.y-listener.y
   const volume=1-Math.hypot(dx,dy)/18
   if(volume<=0)return
@@ -39,11 +42,13 @@ export function skillContact(id,slot,repeat,age,stun){
 }
 
 export function contact(g,target,key){
-  if(!key||!g.onSound)return
+  if(!key)return
   // Collapse a group strike into one contact. Throttle sustained beams
   // separately from the browser's general voice limit.
-  const recent=g.lastContact??=new Map()
   const delay=key==='142-beam'?.45:key==='142-flame'||key==='538-star'?.35:.14
+  g.recordSound?.(target,key,'hit',delay)
+  if(!g.onSound)return
+  const recent=g.lastContact??=new Map()
   if(g.time-(recent.get(key)??-Infinity)<delay)return
   const mix=acoustics(g,target)
   if(!mix)return

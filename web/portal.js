@@ -2,6 +2,7 @@ import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
 import {open} from './nav.js'
+import {heroVoice} from './voices.js'
 
 export function setupPortal(g){
   function objective(buff,name,x,y,base,first){
@@ -150,7 +151,7 @@ export function portalTick(g){
 }
 export function teleportTo(g,u,point){
   u.x=point.x;u.y=point.y;u.route=null
-  if(u===g.player)g.onVoice?.('tp')
+  heroVoice(g,u,'tp')
   const arrival=g.effect('ring',point,point,'#a9efff',.7,3)
   arrival.portalArrival=true
   arrival.portalTeam=u.team

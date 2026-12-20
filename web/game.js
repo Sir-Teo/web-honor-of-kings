@@ -15,6 +15,7 @@ import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
+import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
@@ -546,6 +547,7 @@ export class Match{
     return best
   }
   cue(u,key){
+    this.recordSound?.(u,key)
     if(!this.onSound)return
     const mix=acoustics(this,u)
     if(mix)this.onSound(key,mix.volume*(u===this.player?1:.55),mix.pan)
@@ -1166,7 +1168,7 @@ export class Match{
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
       if(released&&this.practice)comboAction(this,u,'3')
-      if(released&&u===this.player)this.onVoice?.('burst')
+      if(released)heroVoice(this,u,'burst')
       return released
     }
     const bonusCast=this.canRecast(u,i)
@@ -1227,7 +1229,7 @@ export class Match{
       if(damage>0){
         const hp=e.hp,shield=shieldTotal(e,this.time)
         this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
-        if(this.onSound&&(e.hp<hp||shieldTotal(e,this.time)<shield))
+        if((this.onSound||this.recordSound)&&(e.hp<hp||shieldTotal(e,this.time)<shield))
           contact(this,e,skillContact(id,i,bonusCast,this.time-t,stun))
       }
       if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
@@ -1296,9 +1298,9 @@ export class Match{
     }
     beginCastMotion(u,i,t,facing)
     if(this.practice)comboAction(this,u,String(i+1))
-    if(u===this.player&&u.hp&&!(id===538&&bonusCast)){
+    if(u.hp&&!(id===538&&bonusCast)){
       const legacy=id===537&&u.legacyUntil>t&&i<2
-      this.onVoice?.((legacy?'legacy-':'')+'qer'[i])
+      heroVoice(this,u,(legacy?'legacy-':'')+'qer'[i])
     }
     return true
   }
@@ -1564,7 +1566,9 @@ export class Match{
       if(this.practice)practiceSpawn(u)
       else u.baseGuardUntil=t+guardDuration(t)
     }
-    if(u===this.player){this.cue(u,'revive');this.onVoice?.('revive')}
+    if(u===this.player)this.cue(u,'revive')
+    else this.recordSound?.(u,'revive')
+    heroVoice(this,u,'revive')
   }
   tick(dt){
     // A tick skipped due to death, crowd control or a channel drops the request.

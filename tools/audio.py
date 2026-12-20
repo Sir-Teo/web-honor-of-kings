@@ -102,6 +102,9 @@ def export(tool):
                 assert 500<frames<24000*15,(name,frames)
             manifest[name]=dict(bank=key,event=event,media=ident,sha256=hashlib.sha256(raw).hexdigest(),samples=frames)
     (output/'variants.js').write_text('export const variants='+json.dumps(counts,indent=2)+'\n')
+    # Replay can seek into a sound without downloading every clip first.
+    samples={name:info['samples'] for name,info in manifest.items()}
+    (output/'samples.js').write_text('export const samples='+json.dumps(samples,indent=2)+'\n')
     (output/'sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
 
 if __name__=='__main__':export(Path(sys.argv[1]))

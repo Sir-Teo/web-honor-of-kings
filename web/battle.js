@@ -5,6 +5,7 @@ import {spiritDestination} from './vision-spirit.js'
 import {heavyReady} from './lian-po.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
 import {resultCall,battleCalls} from './battle-audio.js'
+import {heroVoice} from './voices.js'
 import {battleGuide} from './battle-guide.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
@@ -212,7 +213,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
   const updateFlashes=skillFlashes(g,skills)
-  p.onPurchase=id=>{if(p.hp)radio.hero('buy-'+id)}
+  p.onPurchase=id=>{if(p.hp)heroVoice(g,p,'buy-'+id)}
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){

@@ -3,6 +3,7 @@ import {actorIcon,bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
 import {attacker,finishRecap} from './recap.js'
 import {firstRespawn} from './ace.js'
+import {heroVoice} from './voices.js'
 import {art} from './heroes.js'
 import {laneNames} from './shadow.js'
 import {sendSignal,liveCall,threatenedStructure,signalCooling} from './signals.js'
@@ -37,11 +38,12 @@ export function recordDefeat(g,killer,v,source,contributors,payouts){
   }
   if(firstRespawn(g,v.team))event.aceTeam=v.team
   g.combatLog.push(event)
-  if(v===g.player)g.onVoice?.('death')
-  else if(killer===g.player&&killer.hp){
+  heroVoice(g,v,'death')
+  if(killer?.hp){
     const line=event.title==='First Blood'?'first':killer.chainKills>1?'kill'+killer.chainKills:'kill'
-    g.onVoice?.(line)
-  }else if(g.player.hp&&contributors.includes(g.player))g.onVoice?.('assist')
+    heroVoice(g,killer,line)
+  }
+  for(const u of contributors)if(u.hp&&u!==killer)heroVoice(g,u,'assist')
 }
 
 function portrait(h){
