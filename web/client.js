@@ -7,7 +7,7 @@ import {emblem} from './proficiency.js'
 import {shotFraming} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
 import {heroViewer} from './hero-viewer.js'
-import {portraitYaw} from './lineup.js'
+import {portraitYaw,previewScale} from './lineup.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
@@ -475,7 +475,7 @@ function draft(library=false,setup){
           body.rest.clips[key]=rest
         }).catch(console.warn)
       }
-      model.scale.multiplyScalar(h.id===110?.81:h.id===537?.96:h.id===112?1.6:h.id===114?.91:h.id===123?.99:h.id===142?1.25:h.id===105?1.06:1.12)
+      model.scale.multiplyScalar(previewScale(h.id))
       lightBody(model,settings.quality)
       scene.add(model)
       stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)

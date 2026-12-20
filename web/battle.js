@@ -6,6 +6,7 @@ import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {changePracticeHero} from './practice.js'
+import {showMvp} from './mvp.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel} from './skill-order.js'
@@ -1099,14 +1100,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   let nextHud=0,endingAt=null,banner,lastRecast=0
   let playResult,crystalAudio
-  function results(){
+  function results(spotlight=false){
     crystalAudio?.abort()
     endingAt=null
     banner?.remove()
     banner=null
     $('#skipEnding')?.remove()
-    showScores()
     playResult()
+    if(spotlight&&!g.practice&&settings.mvpPlayback!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      showMvp(g,p.team,showScores)
+    else showScores()
   }
   function finish(now){
     recordMatch(g)
@@ -1129,7 +1132,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(endingAt!==null){
       const age=(now-endingAt)/1000
       if(age>=bannerStart)playResult()
-      if(age>=2.65)results()
+      if(age>=2.65)results(true)
       else{view.render(age);banner.draw(age)}
       return
     }

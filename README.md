@@ -814,6 +814,12 @@ Click or tap **Skip** or press Enter, Space or Escape to open the results early.
 
 Run `node tests/destruction.cjs` and `CANVAS=1 node tests/destruction.cjs` against the local server to check tower ruins, both crystals, banner timing and placement, touch and keyboard skipping, automatic completion, reduced motion, missing assets and match recording.
 
+After the crystal sequence, the MVP of your team appears with kills, deaths, assists, hero damage, damage share, kill participation and equipment-inclusive gold. Choose **Continue** to go straight to the score. Tap the other portrait or use **←** or **→** to switch teams and stop automatic advance. To watch again, open **Overview**, choose an MVP badge and select **View MVP** or press **V**. This also works from **History**. **Esc** returns to the previous report.
+
+**Settings → Battle → MVP animation** offers Full and Brief as described in the [S20 update](https://www.taptap.cn/moment/30012035009875114). The browser uses 4.3 and 1.9 seconds and adds Off. Brief starts with the crest open. Practice, surrender, skipping the crystal sequence and reduced motion bypass automatic playback. With reduced motion, manual playback shows a still pose.
+
+The APK’s `UI_MVP` prefab supplies nine skinned meshes, three texture sheets, a 107-frame entrance and a 92-frame loop. The detached pixel streams were matched by artwork and mesh UV coverage. Full playback pairs the emblem with the hero’s `Show` entrance when available, then `Idle`. Heroes without an entrance use `Idle` throughout. The lighting, framing, timing and arrangement of statistics are browser adaptations. The MVP selection uses the same browser rating as the scoreboard. Run `node tests/mvp.cjs` and `node tests/mvp-flow.cjs` for rotation, graphics fallback, both teams, settings, automatic playback and saved reports.
+
 If the browser loses its WebGL context during play, the match pauses and clears held inputs. Wait for **Restoring…** to change to **Resume**. The renderer redraws the field before play continues. This requires the browser to restore the context in the same tab. Closing or unloading the page ends the match.
 
 The local server lets browsers cache APK images, fonts and audio for one hour. Equipment icons load at low priority during match setup. A loaded match can survive a connection drop, though uncached sounds and images still need the server. Run `node tests/graphics-recovery.cjs` to test offline recovery, rotation and menu icons in Chrome.

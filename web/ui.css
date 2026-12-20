@@ -2930,3 +2930,79 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
   .campInfo{padding:.24em .45em}
   .campList button{font-size:.95em}
 }
+
+/* The draft platform is centered at 50%, 74% in the APK background.
+   Align its floor with the feet in the orthographic hero camera. */
+dialog.mvpView{
+  padding:0;overflow:hidden;border:0;width:var(--safe-width);height:var(--safe-height);
+  max-height:var(--safe-height);color:#fff;isolation:isolate;touch-action:manipulation;
+  font-size:clamp(13px,min(1.55vw,2.9dvh),23px);background:#07192e;
+  --team-light:#6bc8fa;--team-border:#70b5f0
+}
+.mvpView[data-side=red]{--team-light:#ffab91;--team-border:#d98379}
+.mvpView::before,.mvpView::after{position:absolute;content:'';z-index:-1;pointer-events:none}
+.mvpView::before{left:-21%;width:108%;height:100%;background:url(assets/draft.png) center/100% 100% no-repeat}
+.mvpView::after{
+  inset:0;background:linear-gradient(90deg,#04182e45,transparent 35%,#061a30cb 66%,#081b32 88%),
+  linear-gradient(0deg,#030f21b5,transparent 25%)
+}
+.mvpView button{margin:0}
+.mvpScene{position:absolute;top:2%;left:0;width:66%;height:81%;display:grid;place-items:center;pointer-events:none}
+.mvpScene canvas{display:block;position:absolute;width:100%;height:100%;inset:0}
+.mvpScene img{width:36%;max-height:64%;border:1px solid #cbbb93;border-radius:4px;box-shadow:0 8px 28px #020d1f}
+.mvpSummary{
+  position:absolute;top:1%;height:84%;width:36%;right:5%;display:flex;align-items:center;
+  flex-direction:column;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse closest-side at 50% 33%,#33658b63,transparent)
+}
+.mvpCrest{position:relative;width:min(24vw,35dvh);max-height:43%;aspect-ratio:1;flex:none;pointer-events:none}
+.mvpCrest canvas{position:absolute;width:160%;height:160%;top:-30%;left:-30%;filter:drop-shadow(0 3px 13px #e697353b)}
+.mvpCrest img{width:80%;height:100%;object-fit:contain}
+.mvpIdentity{width:100%;margin-top:.2em}
+.mvpIdentity small{font-size:.92em;letter-spacing:.06em;color:var(--team-light)}
+.mvpIdentity h2{color:var(--gold);font-size:2.1em;line-height:1.2;letter-spacing:.02em;margin:.1em 0 .2em}
+.mvpKda{
+  display:flex;justify-content:space-evenly;align-items:center;width:92%;max-width:20em;
+  background:linear-gradient(90deg,transparent,#1c3f62b0,transparent);padding:.42em 0;
+  border-block:1px solid;border-image:linear-gradient(90deg,transparent,var(--team-border),transparent) 1
+}
+.mvpKda span{display:flex;align-items:center;gap:.4em;font-size:1.16em;font-weight:bold}
+.mvpKda img{width:1em;height:1em;object-fit:contain}
+.mvpSummary dl{
+  margin:.9em 0 0;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:24em;
+  gap:.8em .35em;opacity:var(--mvp-text,1)
+}
+.mvpSummary dd{font-weight:bold;font-size:1.16em;margin:.15em 0 0}
+.mvpSummary dt{font-size:.82em;color:var(--pale)}
+.mvpView footer{position:absolute;bottom:4%;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between}
+.mvpView .swapMvp{
+  display:flex;align-items:center;gap:.7em;color:var(--pale);border:0;text-align:left;padding:.25em .8em .25em .3em;
+  border-radius:2em 0 0 2em;background:linear-gradient(90deg,#102e53ed,#1f45646b);font-size:.83em
+}
+.swapMvp img{width:3.1em;height:3.1em;object-position:center 22%;border-radius:50%;border:1px solid var(--gold)}
+.swapMvp small{display:block;color:white;font-size:1.13em;margin-top:.2em}
+.mvpView .mvpNext{min-width:10em;min-height:2.55em;padding:.42em 1em}
+@media(orientation:landscape) and (max-height:490px){
+ .mvpView .mvpNext{min-width:9em}
+ .mvpView footer{bottom:2%}
+ .mvpSummary{right:3%;width:39%}
+ .mvpIdentity h2{font-size:1.72em;margin:.06em 0}
+ .mvpSummary dl{margin-top:.52em;gap:.42em}
+ .mvpKda{padding:.18em 0}
+ .mvpView .swapMvp{font-size:11px}
+}
+@media(orientation:portrait){
+ dialog.mvpView{font-size:clamp(13px,min(3.9vw,2.05dvh),21px)}
+ .mvpView::before{width:130%;left:-15%;height:63%}
+ .mvpView::after{background:linear-gradient(0deg,#061931 43%,transparent 55%)}
+ .mvpScene{width:100%;height:50%;top:2%}
+ .mvpSummary{left:7%;width:86%;height:35%;top:53%;display:grid;grid-template-columns:30% 70%;align-content:center}
+ .mvpCrest{width:min(25vw,14dvh);max-height:none;grid-area:1/1/3/2}
+ .mvpIdentity{margin:0}
+ .mvpIdentity h2{font-size:1.77em}
+ .mvpKda{margin:auto;padding:.28em 0}
+ .mvpSummary dl{grid-column:1/-1;justify-self:center}
+ .mvpView .mvpNext{min-width:38%}
+ .mvpView footer{bottom:3%}
+}
+.matchAwards .watchMvp{margin:0;padding:.4em .55em;color:var(--gold);white-space:nowrap}

@@ -71,7 +71,7 @@ export function awardPanel(panel,report,time){
     <table><thead><tr><th>Category</th><th>Hero</th><th>Team high</th></tr></thead>
     <tbody>${stats.map(s=>`<tr class="${s.won?'won':''}"><th>${s.label}</th><td>${amount(s.value)}</td><td>${amount(s.lead)}</td></tr>`).join('')}</tbody></table></div>
     <div><h3>Awards earned · ${count}</h3>
-      ${mvp?`<div><img src="assets/award-${mvp}.png" alt="">MVP<small>${mvp==='victory'?'Winning':'Losing'} team</small></div>`:''}
+      ${mvp?`<div><img src="assets/award-${mvp}.png" alt=""><button class="watchMvp" aria-keyshortcuts="V" title="View MVP (V)">View MVP ›</button><small>${mvp==='victory'?'Winning':'Losing'} team</small></div>`:''}
       ${stats.filter(s=>s.won).map(s=>`<div>${icon(s)}${s.label}<small>${s.shared?'Joint leader':'Team leader'}</small></div>`).join('')}
       ${milestones.map(m=>`<div>${icon(m)}${m.label}<small>${time(m.at)}</small></div>`).join('')}
       ${count?'':'<p>No awards this match.</p>'}

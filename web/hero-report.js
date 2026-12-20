@@ -1,4 +1,5 @@
 import {awardPanel} from './awards.js'
+import {showMvp} from './mvp.js'
 import {art,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
 import {equippedSpell} from './common.js'
@@ -154,7 +155,11 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
     if(tab===1)equipmentPanel(panel,u,slot,copyGear)
     if(tab===2)skillPanel(panel,u)
     if(tab===3)stepBuild=buildPanel(panel,u,time,copyGear)
-    if(tab===4)awardPanel(panel,awards.get(u),time)
+    if(tab===4){
+      awardPanel(panel,awards.get(u),time)
+      const play=panel.querySelector('.watchMvp')
+      if(play)play.onclick=()=>showMvp(g,u.team)
+    }
     panel.scrollTop=0
     slot=undefined
   }
@@ -165,6 +170,7 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
   tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
   dialog.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
+    if(!e.repeat&&e.key.toLowerCase()==='v')panel.querySelector('.watchMvp')?.click()
     if(stepBuild&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
       e.preventDefault()
       stepBuild(e.key==='ArrowUp'?-1:1)
