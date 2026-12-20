@@ -24,6 +24,29 @@ test('unrelated units keep their own bar positions',()=>{
   assert.ok(bars.every(b=>b.y===142))
 })
 
+test('a neighboring level badge slides clear of the player during a spin stun',()=>{
+  const player={team:0,stun:2},enemy={team:1}
+  for(const direction of [-1,1]){
+    const occupied=[],x=370+99*direction
+    const [other,self]=placeBars([{u:enemy,x,y:110,width:84},{u:player,x:370,y:110,width:84}],
+      player,1,occupied,'off',null,740)
+    assert.equal(self.x,370)
+    assert.equal(other.y,self.y)
+    assert.ok((other.x-x)*direction>0&&Math.abs(other.x-x)<20)
+    assert.ok(direction===1?occupied[1].left>occupied[0].right:occupied[1].right<occupied[0].left)
+  }
+})
+
+test('an edge or effect strip blocks side placement without covering the player',()=>{
+  const player={team:0,stun:2},enemy={team:1}
+  for(const strip of [null,{left:265,right:320,bottom:120,width:320}]){
+    const bounds=[]
+    placeBars([{u:player,x:116,y:110,width:84},{u:enemy,x:215,y:110,width:84}],
+      player,1,bounds,'off',strip,strip?320:260)
+    assert.ok(bounds[1].bottom<=bounds[0].top)
+  }
+})
+
 test('knock-ups and petrification have distinct APK badges, separate from the eight-second cooldown',()=>{
   const badges=JSON.parse(readFileSync('web/assets/status.json'))
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]

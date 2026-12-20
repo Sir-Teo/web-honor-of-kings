@@ -318,7 +318,7 @@ function showName(u,player,mode){
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names,strip){
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity){
   const priority=u=>u===player?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   for(const bar of entries){
@@ -333,7 +333,7 @@ export function placeBars(entries,player,t,placed=[],names,strip){
     const bottom=Math.ceil(Math.max(gauge,(u.captivated>t?80:43)*k))+2
     const left=149*k,right=97*k
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
-    const neighbors=placed.filter(b=>Math.abs(b.x-x)<246*k)
+    const neighbors=placed.filter(b=>x-left<b.right&&x+right>b.left)
     const options=[below?Math.max(y,below):y]
     for(const b of neighbors){
       options.push(b.top-bottom)
@@ -344,7 +344,10 @@ export function placeBars(entries,player,t,placed=[],names,strip){
       if(offset<top)score+=(top-offset)*3
       for(const b of neighbors){
         const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
-        if(overlap>0)score+=overlap*(1-Math.abs(b.x-x)/(246*k))*12
+        if(overlap>0){
+          const cover=Math.min(x+right,b.right)-Math.max(x-left,b.left)
+          score+=overlap*Math.max(.18,cover/(246*k))*12
+        }
       }
       return score
     }
@@ -354,13 +357,16 @@ export function placeBars(entries,player,t,placed=[],names,strip){
       const score=cost(offset)
       if(score<best){bar.y=offset;best=score}
     }
-    // When a leap leaves no vertical room, move the secondary bar sideways.
-    // The same coordinates drive drawing, mouse hits and damage labels.
-    if(below&&best>width&&y<below+top+bottom){
+    // A level badge can cover a sliver of its neighbor's HP. Slide just
+    // enough to separate them. Only allow a longer shift during a leap.
+    const leap=below&&best>width&&y<below+top+bottom
+    if(best>0&&neighbors.length){
       const line=Math.max(y,below)
       for(const b of neighbors)for(const side of [b.left-right-2,b.right+left+2]){
         const score=Math.abs(side-x)+Math.abs(line-y)
-        if(score>=best||side<left||side+right>strip.width)continue
+        if(!leap&&Math.abs(side-x)>width*.28)continue
+        if(score>=best||side<left||side+right>screenWidth)continue
+        if(strip&&side+right>strip.left&&side-left<strip.right&&line-top<strip.bottom)continue
         if(placed.some(p=>side-left<p.right&&side+right>p.left&&line-top<p.bottom&&line+bottom>p.top))continue
         bar.x=side;bar.y=line;best=score
       }

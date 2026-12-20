@@ -1433,7 +1433,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // A hero just below the camera can still project a detached HP bar over the HUD.
     const occupied=[]
     if(stealth)for(const b of bars)stealth.prepare(b)
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip)
+    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip,w)
     occupied.push(...structures)
     if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
       drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
