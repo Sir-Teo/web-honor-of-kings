@@ -134,6 +134,24 @@ export function sampleDaji(){
   })
 }
 
+// The first frame with the fan handle in front of the caster. Its
+// previous position is behind her, on the other side of the body.
+export function sampleFan(){
+  const {nodes,parts}=load(106),clip=load('106-spell1')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const handle=model.getObjectByName('Bip001 Prop1')
+  const poses=clip.rows.map((_,i)=>{
+    animate(model,clip,i/clip.rate,false,true)
+    return handle.getWorldPosition(new Vector3())
+  })
+  const frame=poses.findIndex(p=>p.z>0)
+  if(clip.rate!==30||frame!==13||poses[frame-1].z>-.8||poses[frame].z<.9)
+    throw Error('Unexpected fan throw')
+  const {x,y,z}=poses[frame]
+  return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -197,7 +215,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

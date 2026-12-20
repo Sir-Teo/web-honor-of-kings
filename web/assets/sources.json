@@ -19519,5 +19519,22 @@
   "match-confirm/timer": {
     "key": "1b49fd5ba9a0fab7",
     "sha256": "3e683e075b6a405b6909bca07354f7eb3b2f6620e7a8a56babe250261ec1fffc"
+  },
+  "xiao-qiao/fan-low/prefab": {
+    "key": "a1cd4709d375f2ee",
+    "sha256": "15eeab663423a9b7c5d0b3068d2c9f51eeb98bf461facac175c0484d595df077"
+  },
+  "xiao-qiao/trail/Material": {
+    "key": "98fb0e870a81ae23",
+    "sha256": "d4346c27f2239b9ea55e71ebb228c7eb403fe1ebc7fc187a3f824af9ee3f952a"
+  },
+  "xiao-qiao/trail/Texture2D": {
+    "key": "ed0c02841f28eac6",
+    "sha256": "fb82b62fb0eb74401148fceaf04662a531321d6e0b9c478eb313d63c4a745571"
+  },
+  "fan-trail.png": {
+    "key": "50f5167c0284217d",
+    "sha256": "793ef802b0165fa0857cadd020f43145b5af19f374e26dc65aa885963f3c3fe6",
+    "match": "visual"
   }
 }
