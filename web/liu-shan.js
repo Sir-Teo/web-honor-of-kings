@@ -5,6 +5,7 @@ import {clawShape} from './aim.js'
 import {restore,dist} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
+import {beginCastMotion} from './cast-motion.js'
 
 export const repairAmount=u=>280+(u.level-1)*28
 export const mechShield=u=>650+130*(u.ranks[0]-1)+.16*(u.bonus?.health||0)
@@ -63,6 +64,7 @@ export function slamMech(g,u,target){
   u.mechJump={roll:u.weaponRoll,start:g.time,x:target.x,y:target.y,damage:mechDamage(u,0)}
   u.action='Spell1_atk'
   u.busy=g.time+.9
+  beginCastMotion(u,0,g.time,u.face)
 }
 
 export function advanceMech(g,u){

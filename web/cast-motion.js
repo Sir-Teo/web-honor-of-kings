@@ -5,7 +5,7 @@ import {winterInterval,winterPulses} from './zhaojun.js'
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
   return [106,109,112,118,152,174,184].includes(id)||
-    (id===123||id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
+    (id===114||id===123||id===142||id===153)&&i<2||id===169&&i>0||id===166&&i===2
 }
 
 export function beginCastMotion(u,i,t,face){
@@ -31,8 +31,15 @@ export function recoverCast(u,t,channel){
   // the spell. Record the step even if this hero is outside the camera.
   if(!cast.song&&u.moving&&t>=u.busy-blend)cast.step=Math.min(cast.step,t)
   // Daji's charm is the longest cast without an explicit duration.
-  if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||
+  if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||u.mechSpin&&t>=u.busy||
      t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
+}
+
+// The last activation pose (frame 27) meets frame zero of the charged idle.
+// Both hovering loops share 41 frame intervals, independent of ground speed.
+function chargedPose(u,t){
+  if(u.hero?.id===114&&u.slam>t)
+    return {name:u.moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-27/30)}
 }
 
 function recoveryPose(u,m,action,t,reduced){
@@ -49,11 +56,12 @@ function recoveryPose(u,m,action,t,reduced){
   const yaw=cast.song?turn:cast.yaw
   const start=Math.min(duration-blend,cast.step-cast.start)
   if(age<=start)return {name,elapsed,yaw,once:true}
-  if(reduced)return {name:u.moving?'Run':'Idle'}
+  const charged=chargedPose(u,t)
+  const base=charged?.name??(u.moving?'Run':'Idle')
+  if(reduced)return charged??{name:base}
   const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
-  const base=u.moving?'Run':'Idle'
   const delta=turn-yaw
-  return {name,elapsed,weight,base,baseTime:groundRun(u,base)?runSeconds(u):age-start,
+  return {name,elapsed,weight,base,baseTime:charged?.elapsed??(groundRun(u,base)?runSeconds(u):age-start),
     yaw:yaw+(1-weight)*Math.atan2(Math.sin(delta),Math.cos(delta))}
 }
 
@@ -62,6 +70,7 @@ export function castPose(u,m,action,t,reduced=false){
   const recovery=recoveryPose(u,m,action,t,reduced)
   if(recovery)return recovery
   const id=u.hero?.id
+  if(id===114&&(action==='Idle'||action==='Run'))return chargedPose(u,t)
   if(id===166&&action==='Idle'&&u.charge>t)return {name:'Spell1_Idle'}
   if(id===105&&action==='Spell2_Suit'&&u.magma)
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}

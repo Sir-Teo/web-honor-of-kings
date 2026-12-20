@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {heroes,action} from '../web/heroes.js'
 import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
 
@@ -17,12 +17,13 @@ function cast(id,i,aim={x:1,y:0},speed=0){
   const name=u.action
   const load=key=>JSON.parse(readFileSync(new URL('../web/assets/'+id+'-'+key.toLowerCase()+'.json',import.meta.url)))
   const clip=load(name)
-  const m={clips:{Spell1:load('Spell1'),[name]:clip}}
+  const first=action(u.hero,0)
+  const m={clips:{[first]:load(first),[name]:clip}}
   const pose=(t,reduced=false)=>castPose(u,m,t<u.busy?u.action:u.moving?'Run':'Idle',t,reduced)
   return {g,u,clip,pose}
 }
 
-test('all 30 recoverable casts sample the APK clock through recovery without extending busy',()=>{
+test('all 32 recoverable casts sample the APK clock through recovery without extending busy',()=>{
   let count=0
   for(const {id} of heroes)for(let i=0;i<3;i++){
     if(!recoverableCast(id,i))continue
@@ -34,11 +35,13 @@ test('all 30 recoverable casts sample the APK clock through recovery without ext
     assert.ok(u.castMotion.duration||length<=63/30)
     assert.equal(pose(u.busy+.01).name,u.action)
     assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
-    assert.equal(pose(duration-.08).base,'Idle')
-    assert.equal(pose(duration),undefined)
+    const charged=id===114&&i===0
+    assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')
+    if(charged)assert.equal(pose(duration).name,'Spell1_idle')
+    else assert.equal(pose(duration),undefined)
     count++
   }
-  assert.equal(count,30)
+  assert.equal(count,32)
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
@@ -137,4 +140,46 @@ test('a step blends out Protecting Winds without ending the buff or restarting t
   assert.ok(u.winds>g.time)
   assert.equal(u.castMotion,null)
   assert.equal(pose(g.time),undefined)
+})
+
+test('Liu Shan keeps one charged cycle across turns and yields to the spin after casting',()=>{
+  const {g,u,pose}=cast(114,0)
+  g.input.move={x:-1,y:0}
+  for(let i=0;i<17;i++)g.tick(1/30)
+  assert.equal(pose(g.time).base,'Spell1_run')
+  assert.equal(pose(g.time,true).name,'Spell1_run')
+  for(let i=0;i<21;i++)g.tick(1/30)
+  assert.equal(pose(g.time).name,'Spell1_run')
+  assert.ok(Math.abs(pose(g.time).elapsed-11/30)<1e-7)
+  g.input.move={x:0,y:0}
+  g.tick(1/30)
+  assert.equal(pose(g.time).name,'Spell1_idle')
+  assert.ok(Math.abs(pose(g.time).elapsed-12/30)<1e-7)
+  assert.ok(g.cast(u,2))
+  assert.ok(g.cast(u,1))
+  assert.equal(u.castMotion.action,'Spell2')
+  for(let i=0;i<21;i++)g.tick(1/30)
+  assert.equal(u.castMotion,null)
+  assert.equal(u.mechSpin.count,1)
+})
+
+test('a slam can release into walking after contact and a new cast replaces its recovery',()=>{
+  const {g,u}=cast(114,0)
+  const target=g.heroes[5]
+  target.x=53
+  for(let i=0;i<21;i++)g.tick(1/30)
+  g.attack(u,target)
+  assert.equal(u.castMotion.action,'Spell1_atk')
+  const clip=JSON.parse(readFileSync(new URL('../web/assets/114-spell1_atk.json',import.meta.url)))
+  const pose=()=>castPose(u,{clips:{Spell1_atk:clip}},u.action,g.time)
+  g.input.move={x:0,y:1}
+  for(let i=0;i<19;i++)g.tick(1/30)
+  assert.equal(u.moving,false)
+  assert.equal(pose().yaw,Math.PI/2)
+  for(let i=0;i<6;i++)g.tick(1/30)
+  assert.equal(u.moving,true)
+  assert.equal(pose().base,'Run')
+  assert.ok(target.launchedUntil>g.time)
+  assert.ok(g.cast(u,1))
+  assert.equal(u.castMotion.action,'Spell2')
 })

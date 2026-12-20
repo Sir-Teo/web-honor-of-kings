@@ -164,7 +164,7 @@ export function signalPose(g,model,action,reduced){
 
 // Blend only ordinary travel. Authored takeoffs, attacks, stance changes
 // and crowd control take over immediately, even midway through a stride.
-const strides=new Set(['Idle','Run','Run2','Run_Suit','Idle_Suit'])
+const strides=new Set(['Idle','Run','Run2','Run_Suit','Idle_Suit','Spell1_idle','Spell1_run'])
 export function strideWeight(model,action,clip,t,enabled){
   if(!enabled||!strides.has(action)){
     model.stride=null
@@ -189,7 +189,7 @@ export function strideWeight(model,action,clip,t,enabled){
   if(action!==state.action){
     state.action=action
     state.start=state.time
-    state.duration=action.startsWith('Idle')?.14:.1
+    state.duration=action.startsWith('Idle')||action==='Spell1_idle'?.14:.1
     // Save the currently displayed pose, including a partially blended
     // stride if the player reversed input. Reuse storage on later steps.
     const cache=model.strideTracks??=new Map()

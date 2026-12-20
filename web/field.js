@@ -796,7 +796,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           if(u.mechJump)a='Spell1_atk'
           else if(u.claw)a='Spell2'
           else if(u.mechSpin&&!(u.busy>t&&a!=='Spell3'))a='Spell3'
-          else if(u.slam>t&&(a==='Run'||a==='Idle'))a=u.moving?'Spell1_run':'Spell1_idle'
         }
         if(u.hurricane&&!defeat&&!stunned)a='Spell3'
         if(u.leap&&!defeat&&!stunned)a='Spell2_2'
