@@ -216,7 +216,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         loading++
         try{await openingActor(unit)}
         catch(error){console.warn(error)}
-        finally{loading--}
+        finally{
+          loading--
+          // A paused replay can have both slots occupied by opening
+          // models on its first draw. Give combat rigs a turn on release.
+          if(!disposed)game.onReplayAsset?.()
+        }
       }
       while(queue.length&&!lineup.closed&&canvas.isConnected)await requestActor(queue.shift(),lineup)
     }
@@ -755,7 +760,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       m.position.set(p.x,fieldLift+elevation(u,t),p.y)
       m.rotation.y=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
       if(m.last!==action){m.last=action;m.since=t}
-      const elapsed=groundRun(u,action)?runSeconds(u,p.runDistance):t-m.since
+      const elapsed=groundRun(u,action)?runSeconds(u,p.runDistance):t-(u.replayStrideAt??m.since)
       animate(m,m.clips[action],elapsed)
     }
     for(const [u,m] of models){
@@ -964,7 +969,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
         let elapsed=t-(defeat?defeat.at:m.since)
         if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
-        if(neutral&&!pose)elapsed=Math.max(0,travelTime-m.since)
+        if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
         if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
         if(u.claw&&a==='Spell2')elapsed=t-u.claw.start

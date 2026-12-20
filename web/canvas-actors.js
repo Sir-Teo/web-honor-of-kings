@@ -87,7 +87,9 @@ export function canvasActors(quality,camera,shadows,arrivals){
     const armor=body.suit?.visible?body.suit.dissolve?.armorProgress.value??1:null
     // Low can hold a pose for two combat ticks. Paint the contact frame
     // immediately even when the previous frame was already this swing.
-    if(t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+    // A replay seek can move behind the cached pose, even for the same
+    // animation. Its pixels, joints and shadow must all rewind together.
+    if(t<f.sampled||t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
        f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
       f.faded=body.fadeOpacity<1
       f.armor=armor
@@ -95,6 +97,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       f.surface=surface
       f.amount=amount
       f.ready=pose(body,f)
+      f.sampled=t
       f.structure=structure
       // Keep drawing the held pose at its current position. A material
       // change, hit flash or cleanse immediately invalidates the pixels.

@@ -42,7 +42,9 @@ test('3D playback preserves combat boundaries and still interpolates motion acro
   const actor=game.player
   seek(7.71,0)
   assert.equal(actor.x,4)
+  assert.equal(actor.replayStrideAt,.71)
   seek(.15,0)
+  assert.equal(actor.replayStrideAt,.1)
   assert.equal(actor.x,45.5)
   assert.ok(Math.abs(actor.runDistance-.5)<1e-6)
   assert.equal(actor.swingMotion,undefined)
@@ -56,6 +58,8 @@ test('3D playback preserves combat boundaries and still interpolates motion acro
   seek(7.7,0)
   assert.equal(actor.recall,7.71)
   assert.equal(actor.x,46)
+  seek(0,0)
+  assert.equal(actor.replayStrideAt,0)
   assert.equal(g.player.x,4)
   assert.notEqual(p,actor)
 })

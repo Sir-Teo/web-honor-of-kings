@@ -136,6 +136,12 @@ function watchUnit(record,u,t,due,cache){
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
+    // The first draw after a seek can be partway through an idle loop.
+    // Use the tick when control returned, even if the rig loads later.
+    const free=u.hp&&!(u.stun>t||u.busy>t||u.swingMotion?.poseEnd>t&&u.action===u.swingMotion.action)
+    const stride=free?(u.moving?'Run':'Idle'):null
+    if(stride&&stride!==cache.stride)channel(record,'replayStrideAt',t,t)
+    cache.stride=stride
     watchSkills(record,u,t,cache,channel)
     if(cache.holyMark!==u.holyMark){
       cache.holyMark=u.holyMark
