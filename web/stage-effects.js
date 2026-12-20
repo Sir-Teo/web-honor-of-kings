@@ -21,7 +21,8 @@ import {timePools} from './time-effects.js'
 import {previewFan,qiaoPools} from './qiao-effects.js'
 import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
-import {dajiPools} from './daji-effects.js'
+import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
+import {soulProgress} from './daji.js'
 import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
@@ -66,7 +67,12 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
     if(slot===2)return {zoom:Math.min(.74,aspect*.47),rise:.23}
     return {zoom:base,rise:0}
   }
-  if(id===109)return {zoom:Math.min(1,aspect*1.17),rise:0}
+  if(id===109){
+    const zoom=Math.min(1,aspect*1.17)
+    if(slot!==0)return {zoom,rise:0}
+    const widen=ramp(t*2.5)*ramp((1.45-t)*3)
+    return {zoom:zoom*(1-.18*widen),rise:.06*widen}
+  }
   if(id!==174)return
   const base=Math.min(1,aspect*1.14)
   if(slot==null)return {zoom:base,rise:0}
@@ -81,7 +87,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[105,117,123,129,153,167].includes(id)?quality:undefined
+  const option=id===169?quality==='eco':[105,109,117,123,129,153,167].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -114,10 +120,10 @@ export async function stageEffects(body,id,quality){
       // Both palms meet at frame 14 of Spell1.
       const age=t-14/30
       if(age<0||age>.7)return
-      const p=age/.7
-      const m=place('wave',0,1.55-.5*p,.6+2.6*p,span*(.45+p),fade(age,.7),-Math.PI/2,-Math.PI/2)
-      m.scale.x*=1.4
-      place('wake',0,1.35-.45*p,.55+2*p,.7*span,fade(age,.7),-Math.PI/2,Math.PI/2)
+      const p=soulProgress(age)
+      soulWave((key,size,alpha,pitch,yaw)=>pools[key]&&
+        place(key,0,1.55-.25*p,.6+2.1*p*span,size,alpha,pitch,yaw),
+        age,.46*span,-Math.PI/2,reduced?.matches)
       return
     }
     const charm=slot===1
@@ -132,11 +138,12 @@ export async function stageEffects(body,id,quality){
       const size=(charm?1.9:1.15)*k
       const heart=place(charm?'charm':'heart',x,y,z,size)
       heart.quaternion.copy(rotation)
-      heart.rotateZ(.2*Math.sin(t*12+i))
+      const turn=heartTurn(charm,age,reduced?.matches)
+      heart.rotateZ(turn)
       heart.rotateX(-Math.PI/2)
       const halo=place('halo',x,y,z,7*size,.8*k)
       halo.quaternion.copy(rotation)
-      halo.rotateZ(t*5)
+      halo.rotateZ(turn)
     }
   }
   function yu(slot,t,span){

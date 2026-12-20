@@ -414,7 +414,11 @@ function draft(library=false,setup){
     // an edge-on camera completely hides the ground rings.
     const arc=attacking&&!reduced.matches&&arcHeight(pick.id,attackIndex)
     const tilt=arc?Math.min(1,progress*9,(1-progress)*5):0
-    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:stageHeight
+    // Soul Impact travels parallel to the floor. Low normally views it
+    // edge-on, so lift the camera as the palms meet and ease back on fade.
+    const soul=pick.id===109&&preview&&skillSlot===0?
+      (reduced.matches?1:Math.max(0,Math.min(1,t*2.5,(1.45-t)*3))):0
+    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:stageHeight+(2.8-stageHeight)*soul
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)

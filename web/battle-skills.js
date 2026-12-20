@@ -75,7 +75,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.hammer?.(hidden,visible,reduced,models,displayPoint,flight.time)
     fx.mech?.(hidden,visible,displayPoint)
     fx.qiao?.(hidden,visible,reduced,displayPoint)
-    fx.daji?.(hidden,visible)
+    fx.daji?.(hidden,visible,reduced,displayPoint,flight)
     fx.song?.(hidden,visible,displayPoint)
     fx.time?.(hidden,visible,displayPoint)
     fx.gao?.(hidden,visible,displayPoint,reduced,flight.time)

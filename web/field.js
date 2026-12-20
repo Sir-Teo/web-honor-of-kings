@@ -1600,7 +1600,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         continue
       }
-      if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.flower&&fx.qiao)continue
+      if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.kind==='soulFade'||f.flower&&fx.qiao)continue
       if(f.kind==='yuHit'){
         if(!fx.yu&&!fx.contacts?.ready.has(f.contactKey)&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
         continue
@@ -1754,7 +1754,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.drawImage(dagger,24,105,230,48,-3.5*s,-.42*s,4*s,.84*s)
       ctx.restore()
     }
-    if(!fx.daji)for(const shot of game.dajiShots){
+    if(!fx.daji)for(const shot of frames.flight.dajiShots){
       const img=hearts[shot.i]
       if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
       const [x,y]=screen(shot,1.35)

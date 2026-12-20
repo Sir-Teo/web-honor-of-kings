@@ -7,13 +7,14 @@ import {tempestPoint} from './kaizer.js'
 import {leapPoint,staffPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
+import {heartSpeed,soulPosition} from './daji.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
 // reuse those endpoints until the next simulation step.
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
-  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],time:game.time}
+  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -109,6 +110,24 @@ export function frameMotion(game,hidden){
     flight.time=progress?game.time+dt*progress:game.time
     globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
     globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
+    flight.dajiShots.length=0
+    for(const shot of game.dajiShots||[]){
+      if(!visible(shot)||!inSight(game,shot,game.player.team))continue
+      const v=shot.target
+      if(!progress||v&&(hidden?.has(v)||!v.hp||v.life!==shot.life)){
+        flight.dajiShots.push(shot)
+        continue
+      }
+      const p=copy(shot)
+      if(!v)soulPosition(p,shot.age+dt*progress)
+      else{
+        const dx=v.x-shot.x,dy=v.y-shot.y
+        const f=Math.min(1,dt*heartSpeed/Math.hypot(dx,dy))*progress
+        p.x+=dx*f
+        p.y+=dy*f
+      }
+      flight.dajiShots.push(p)
+    }
     flight.shots.length=0
     for(const shot of game.shots){
       const {u,v}=shot
