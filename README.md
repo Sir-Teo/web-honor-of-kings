@@ -184,7 +184,13 @@ The controls come from `Form_Presetting_BanHero` and the compact `BanHeroList` i
 
 Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. Typing alone never selects a hero at expiry.
 
-**Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
+**Ask for pick** lets an earlier ally secure your selected hero. Tap the hand icon or press **H** before bans or while waiting for a pick. Tap again to cancel. The first eligible allied bot accepts on its turn. Choosing a different hero, a ban or an enemy pick can clear the request. **Skip to pick** advances through the same turns, including any pending request.
+
+On your turn, tap an ally marked **Help pick** or press their slot number to preview their request. Confirm with **Help pick** to lock their hero and take their later slot. Both players keep their lanes. Tap the same ally again or press **Esc** to cancel. The clock continues during the preview. If it expires, you lock your own selection.
+
+The hand icon and portrait strip come from `Form_HeroSelectBanPick` and `leftTeamListElement` in 12.1.1.10. Player accounts describe [requests across pick rotations](https://www.reddit.com/r/honorofkings/comments/1em4yiq/) and [trading pick order](https://www.reddit.com/r/honorofkings/comments/1kb4s9s/). The browser adds pre-ban queuing and confirmation. Bots request available heroes for their assigned lanes and leave your intended and currently selected heroes alone when requesting. Run `node tests/help-pick.cjs` for keyboard and touch checks through battle entry.
+
+Select **Lock in**, then **Finish picks** to advance to the completed lineup. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
 
 In **Final preparations**, select an ally to preview a trade. **Heroes** exchanges the two heroes and keeps each player's lane. **Lanes** keeps both heroes and exchanges their assignments for this match. The preview shows both resulting positions, your hero's skills and the common skill you’ll enter battle with. A saved common skill takes precedence over the new lane’s default. Choose **Swap heroes** or **Swap lanes** to confirm, or **Cancel** to keep the current lineup. Your saved Lane Pre-pick stays unchanged.
 
@@ -198,12 +204,13 @@ The trade preview combines the 12.1.1.10 `PanelSwapHero` and `PanelSwapBranch` c
 | P | Edit preferred heroes before bans. Choose a slot with 1–3, move with the arrows, press Enter to assign or Delete to remove. Ctrl + Enter saves. |
 | B before bans | Edit ban presets with the same slot controls |
 | Q, W, E | Select a ban preset during bans or a preferred hero during planning and picks |
-| 1–5 | Select your slot before bans or an ally for a trade after picks |
+| 1–5 | Select your slot before bans, preview an ally’s Help Pick request on your turn or select an ally to trade after picks |
+| H | Request or cancel an early pick before bans or while waiting |
 | H, L | Preview a hero or lane swap with the selected ally |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |
 | B, G, A, S | Equipment, common skill, Arcana, Matchup |
-| Esc | Cancel a trade or return to the lobby |
+| Esc | Cancel a Help Pick preview or trade, or return to the lobby |
 
 The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) describes sharing intent, banning before picks, the blue team's opening pick, the red team's pair and the three bans per team in Peak Tournament. This local mode allows one human ban from any slot, with no rank or proficiency requirement. The browser uses 20 seconds for a ban and 30 for a pick. At expiry it uses the selection or a bot suggestion. A hidden tab pauses the clock. Bots take 950 ms per pick and accept trades immediately. Bot bans leave two natural choices per lane in the 21-hero roster.
 

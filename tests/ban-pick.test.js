@@ -148,3 +148,111 @@ test('consecutive hero and lane swaps maintain all ten assignments in the actual
     assert.deepEqual(d.picks[0][other],ally)
   }
 })
+
+test('Help Pick requires an earlier allied rotation and preserves the requested lane in both orders',()=>{
+  const h=heroes.find(h=>h.id===153)
+  for(const first of [0,1])for(let seat=0;seat<5;seat++){
+    const d=new BanPick({pick:h,pool:heroes,opposition:heroes,fixedLane:'Mid Lane'})
+    d.plan(h,seat,first)
+    const lanes=d.lanes[0].slice()
+    assert.equal(d.requestHelp(heroes[2]),false)
+    const allowed=seat>(first?1:0)
+    assert.equal(d.requestHelp(h),allowed)
+    d.start()
+    assert.equal(d.requestHelp(h),false)
+    d.ban(heroes[2])
+    if(first)d.advance()
+    if(!allowed){
+      assert.equal(d.requestHelp(h),false)
+      continue
+    }
+    d.advance()
+    assert.equal(d.seat,0)
+    assert.equal(d.lane,'Mid Lane')
+    assert.equal(d.player.id,h.id)
+    assert.equal(d.player.lane,d.lane)
+    assert.equal(d.lanes[0][seat],lanes[0])
+    assert.equal(d.requested,null)
+    assert.equal(d.requestHelp(heroes[5]),false)
+    d.advance(true)
+    check(d)
+    assert.equal(d.lineup().pick,d.player)
+    assert.equal(d.exchange(4,'lanes'),true)
+    check(d)
+  }
+})
+
+test('a banned, taken or replaced intent cannot be locked by a pending request',()=>{
+  const h=heroes[0]
+  const d=new BanPick({pick:h,pool:heroes,opposition:heroes})
+  assert.ok(d.requestHelp(h))
+  d.plan(heroes[1])
+  assert.equal(d.requested,null)
+  d.plan(h)
+  assert.ok(d.requestHelp(h))
+  d.plan(h,0)
+  assert.equal(d.requested,null)
+  d.plan(h,4,1)
+  assert.ok(d.requestHelp(h))
+  d.start()
+  d.ban(heroes[2])
+  assert.equal(d.requested,null)
+  assert.ok(!d.requestHelp(h))
+  const enemy=d.suggestion()
+  assert.ok(d.requestHelp(enemy))
+  d.advance()
+  assert.equal(d.requested,null)
+  assert.equal(d.seat,4)
+  assert.equal(d.picks[1][0].id,enemy.id)
+  assert.ok(!d.requestHelp(enemy))
+  const backup=d.remaining.at(-1)
+  assert.ok(d.requestHelp(backup))
+  d.advance(true)
+  assert.equal(d.player.id,backup.id)
+  assert.equal(d.player.lane,h.lane)
+  assert.equal(d.seat,0)
+  check(d)
+})
+
+test('helping an ally trades pick order, never locks the bot hero for the player or consumes two turns',()=>{
+  let seed=308
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32)
+  for(const first of [0,1])for(let seat=0;seat<5;seat++)for(let j=0;j<20;j++){
+    const h=heroes[j]
+    const d=new BanPick({pick:h,pool:draftPool(rand),opposition:draftPool(rand)})
+    d.plan(h,seat,first)
+    assert.ok(!d.helpAlly(4,h))
+    d.start()
+    d.ban(heroes[(j+1)%heroes.length])
+    d.advance(true)
+    const selected=d.suggestion(),requests=d.helpRequests(selected)
+    const lanes=d.lanes[0].slice(),turn=d.turn
+    const rotations=first?[0,0,1,1,2]:[0,1,1,2,2]
+    for(const slot of [-1,0,1,2,3,4,5,NaN,'4',null]){
+      if(!Number.isInteger(slot)||!(rotations[slot]>rotations[seat])){
+        assert.equal(d.helpAlly(slot,selected),false)
+        assert.equal(d.turn,turn)
+        assert.deepEqual(d.lanes[0],lanes)
+      }
+    }
+    if(requests.size){
+      const [slot,hero]=[...requests][j%requests.size]
+      assert.notEqual(hero,selected)
+      assert.equal(hero.lane,lanes[slot])
+      assert.ok(d.helpAlly(slot,selected))
+      assert.equal(d.turn,turn+1)
+      assert.equal(d.seat,slot)
+      assert.equal(d.lane,lanes[seat])
+      assert.equal(d.picks[0][seat].id,hero.id)
+      assert.equal(d.picks[0][seat].lane,lanes[slot])
+      assert.equal(d.player,undefined)
+      assert.equal(d.helpRequests(selected).size,0)
+      d.advance(true)
+      assert.ok(d.mine)
+    }
+    d.pick(d.suggestion())
+    assert.equal(d.player.lane,lanes[seat])
+    d.advance(true)
+    check(d)
+  }
+})

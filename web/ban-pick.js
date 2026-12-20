@@ -28,6 +28,7 @@ export class BanPick{
     this.bans=[[],[]]
     this.picks=[[],[]]
     this.turn=0
+    this.requested=null
     this.resetPositions()
   }
   resetPositions(){
@@ -42,7 +43,46 @@ export class BanPick{
     this.seat=seat
     this.first=first
     this.resetPositions()
+    if(this.requested!==hero||!this.canRequest)this.requested=null
     return true
+  }
+  // Blue picks solo, then in pairs. Red has its solo pick at the end.
+  // Two allies picking in the same pair cannot get ahead of an opponent
+  // by trading places.
+  round(slot){return Math.floor((slot+1-this.first)/2)}
+  get canRequest(){
+    return (this.phase==='intent'||this.waiting)&&this.round(this.picks[0].length)<this.round(this.seat)
+  }
+  requestHelp(hero){
+    if(!this.canRequest||!this.remaining.includes(hero)||this.phase==='intent'&&hero!==this.preferred)return false
+    this.requested=hero
+    return true
+  }
+  helpRequests(selected){
+    const requests=new Map()
+    if(!this.mine)return requests
+    const free=this.remaining
+    for(let slot=this.seat+1;slot<5;slot++){
+      if(this.round(slot)===this.round(this.seat))continue
+      const lane=this.lanes[0][slot]
+      const hero=this.pools[0].find(h=>h.lane===lane&&h!==selected&&h!==this.preferred&&free.includes(h))
+      if(hero)requests.set(slot,hero)
+    }
+    return requests
+  }
+  helpAlly(slot,selected){
+    const hero=this.helpRequests(selected).get(slot)
+    if(!hero)return false
+    return this.#helpPick(slot,hero)
+  }
+  #helpPick(slot,hero){
+    const lanes=this.lanes[0],earlier=this.picks[0].length
+    const before=lanes[earlier]
+    lanes[earlier]=lanes[slot]
+    lanes[slot]=before
+    this.seat=this.seat===earlier?slot:earlier
+    this.requested=null
+    return this.pick(hero)
   }
   get lane(){return this.lanes[0][this.seat]}
   get player(){return this.picks[0][this.seat]}
@@ -77,6 +117,7 @@ export class BanPick{
       this.bans[side].push(spare||eligible[0])
     }
     this.phase='pick'
+    if(!this.remaining.includes(this.requested))this.requested=null
     return true
   }
   suggestion(){
@@ -104,12 +145,16 @@ export class BanPick{
     const team=this.team,side=this.picks[team]
     side.push(assigned(hero,this.lanes[team][side.length]))
     if(++this.turn===order.length)this.phase='ready'
+    if(hero===this.requested||!this.canRequest)this.requested=null
     return true
   }
   // A fast-forward always stops at the human's decision.
   advance(skip=false){
     if(!this.waiting)return false
-    do{this.pick(this.suggestion())}while(skip&&this.waiting)
+    do{
+      if(!this.team&&this.requested)this.#helpPick(this.seat,this.requested)
+      else this.pick(this.suggestion())
+    }while(skip&&this.waiting)
     return true
   }
   tradePreview(slot,kind='heroes'){

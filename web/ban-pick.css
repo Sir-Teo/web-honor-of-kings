@@ -57,8 +57,8 @@
 .bpSlot i{margin-left:auto;font-style:normal;color:var(--accent);font-weight:bold}
 .bpSlot i img{width:1.15em;display:block;object-fit:contain}
 .bpSeatFace{display:grid;place-items:center;position:relative;aspect-ratio:1;width:min(34%,calc((var(--safe-height) - var(--row) - var(--foot) - 10dvh - 5 * var(--gap)) / 5 - 1em));flex:none;background:var(--slot) center/100% 100% no-repeat}
-.bpSeatFace img:first-child{width:81%;height:81%;position:absolute;inset:9.5%;border-radius:50%}
-.bpSeatFace .bpLane{position:absolute;right:-4%;bottom:-4%;width:42%;aspect-ratio:1;background:#041731;border-radius:50%;padding:2px;object-fit:contain}
+.bpSeatFace>img:first-child{width:81%;height:81%;position:absolute;inset:9.5%;border-radius:50%}
+.bpSeatFace .bpLane{position:absolute;right:0;bottom:0;width:42%;aspect-ratio:1;background:#041731;border-radius:50%;padding:2px;object-fit:contain}
 .bpSlot.me,.bpSlot.trading,.bpSlot:enabled:hover{border-color:var(--gold);color:var(--gold)}
 .bpSlot.current{background:linear-gradient(110deg,rgba(var(--rgb),.66),#07192fba);box-shadow:0 0 .85em rgba(var(--rgb),.48),inset 0 0 0 1px var(--accent)}
 @media(prefers-reduced-motion:no-preference){
@@ -361,6 +361,56 @@
   .bpShortcuts:not([hidden])~#bpConfirm{grid-row:2;min-height:36px}
   .bpFooter:has(.bpShortcuts:not([hidden])) #bpChoice{grid-row:2}
   .bpFooter:has(.bpShortcuts:not([hidden])) #bpChoice>img{width:calc(.41 * var(--foot))}
+}
+
+/* The APK uses an 84 x 24 help strip across the allied portrait. Keep
+   the whole seat tappable when only the 18 x 18 icon fits. */
+.bpSlot:is(.asking,.offering) .bpSeatFace{container-type:inline-size}
+.bpSlot:is(.asking,.offering) .bpLane{bottom:auto;top:0}
+.bpHelpStrip{
+  position:absolute;bottom:0;display:flex;align-items:center;justify-content:center;gap:3cqw;
+  border-image:url(assets/bp-help-strip.png) 4 5 fill/4px 5px;width:104%;height:30%;
+  color:white;text-shadow:0 1px 2px #082345;font:16cqw/1 HoK,sans-serif;white-space:nowrap
+}
+.bpHelpStrip img{width:22%;aspect-ratio:1}
+@container (max-width:57px){
+  .bpHelpStrip{width:55%;height:48%;left:0}
+  .bpHelpStrip img{width:69%}
+  .bpHelpStrip span{display:none}
+}
+.bpSlot.offering,.bpSlot.asking{border-color:#82caff}
+.bpSlot.helping{border-color:var(--gold);box-shadow:inset 0 0 1.6em #ffcf6766}
+.bpSlot.helping .bpHelpStrip,.bpSlot.asking .bpHelpStrip{filter:brightness(1.16)}
+.bpSlot.asking.me::after{left:auto;right:0}
+@media(orientation:portrait),(max-width:519px){
+  .bpSlot.offering:not(.me) i{display:none}
+}
+#bpChoice:has(#bpHelp){container-type:inline-size;gap:.52em}
+#bpHelp{
+  display:flex;align-items:center;justify-content:center;gap:.34em;flex:none;font-size:.96em;
+  background:url(assets/select-setup.png) center/100% 100%;padding:.35em .62em;
+  white-space:nowrap;min-height:36px;border:1px solid #74bfff88
+}
+#bpHelp img{width:1.15em}
+#bpHelp kbd{border:1px solid #aed8ffaa;padding:0 .32em;font:inherit;font-size:.82em}
+#bpHelp[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+@media(pointer:coarse){#bpHelp kbd{display:none}}
+@media(pointer:fine) and (min-width:960px) and (min-height:540px){
+  .bpFooter:has(#bpHelp){grid-template-columns:minmax(0,1fr) auto auto auto}
+  .bpFooter:has(#bpHelp) #bpKeys{gap:.2em 1em;margin-left:0}
+  .banPick[data-phase=intent] .bpFooter:has(#bpHelp) #bpKeys{grid-template-columns:1fr}
+  .banPick[data-phase=intent] .bpFooter:has(#bpHelp) #bpKeys span:is(:first-child,:last-child){display:none}
+}
+@container (max-width:25em){#bpChoice:has(#bpHelp)>img{display:none}}
+@container (max-width:20em){#bpHelp span span{display:none}}
+@container (max-width:15em){#bpHelp kbd{display:none}}
+@container (max-width:14em){
+  #bpHelp{padding:.32em}
+  #bpChoice:has(#bpHelp) div{font-size:.9em}
+}
+@container (max-width:12em){
+  #bpHelp>span{display:none}
+  #bpHelp{min-width:34px}
 }
 
 /* Form_ChooseHeroMostUsed has three 70 px slots and a 914 px wide grid. */

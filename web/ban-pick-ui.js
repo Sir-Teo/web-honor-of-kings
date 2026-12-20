@@ -132,6 +132,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   }
   let selected=draft.preferred,filter='',displaced='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
   let onlySaved=false
+  let helping=null
   const color=side=>draft.first===side?blue:red
   let tradeKind='heroes'
   let dismissBans
@@ -148,6 +149,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   $('#bpSide').onclick=()=>{draft.plan(selected,draft.seat,1-draft.first);render()}
   $('#bpCancel').onclick=()=>{trading=null;render()}
   function search(open){
+    if(open&&helping!=null){
+      helping=null
+      render()
+    }
     for(const button of filters)button.hidden=open
     $('#bpFind').hidden=open
     query.hidden=laneMenu.hidden=$('#bpClose').hidden=!open
@@ -182,16 +187,32 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     closeSearch()
   }
   function selectSeat(i){
+    if(i===draft.seat&&draft.requested&&draft.phase==='intent')return toggleHelp()
     if(draft.phase==='intent')draft.plan(selected,i)
+    else if(draft.phase==='pick'){
+      if(!draft.mine)return toggleHelp()
+      if(!draft.helpRequests(selected).has(i))return
+      if(!query.hidden)search(false)
+      helping=helping===i?null:i
+      confirm.focus({preventScroll:true})
+    }
     else if(draft.phase==='ready'){
       if(trading==null)tradeKind='heroes'
       trading=i===draft.seat||i===trading?null:i
     }
     render()
   }
+  function toggleHelp(){
+    if(!draft.canRequest||!selected||dismissBans)return
+    if(draft.requested)draft.requested=null
+    else if(!draft.requestHelp(selected))return
+    render()
+    confirm.focus({preventScroll:true})
+  }
   for(const b of sides[0].querySelectorAll('[data-seat]'))b.onclick=()=>selectSeat(+b.dataset.seat)
   function renderSide(el,team){
     const c=color(team),intent=draft.phase==='intent',done=draft.phase==='ready'
+    const requests=!team&&draft.helpRequests(selected)
     el.dataset.color=c
     el.querySelector('.bpBans').innerHTML=`<b>${team?'Enemy':'Allies'}</b>`+
       Array.from({length:3},(_,i)=>{
@@ -201,19 +222,27 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     el.querySelectorAll('[data-seat]').forEach((b,i)=>{
       const me=!team&&i===draft.seat,lane=draft.lanes[team][i],pick=draft.picks[team][i]
       const active=draft.team===team&&i===draft.picks[team].length
-      const hero=pick||(me?(selected&&draft.phase==='pick'?selected:draft.preferred):null)
+      const offer=requests&&requests.get(i)
+      const asking=me&&draft.requested&&draft.phase!=='ban'
+      const hero=pick||offer||(me?(selected&&draft.phase==='pick'?selected:draft.preferred):null)
       const shown=pick||hero&&draft.remaining.includes(hero)
       const canTrade=!team&&done&&!me
-      b.disabled=!!team||!(intent||canTrade)
+      b.disabled=!!team||!(intent||canTrade||offer||asking)
       b.classList.toggle('me',me)
       b.classList.toggle('current',active)
       b.classList.toggle('trading',!team&&i===trading)
+      b.classList.toggle('helping',!team&&i===helping)
+      b.classList.toggle('asking',!!asking)
+      b.classList.toggle('offering',!!offer)
       b.dataset.pick=pick?.id??''
-      const action=intent&&!team?'Choose position '+(i+1):canTrade?'Swap with '+pick.name:me?'You':team?'Enemy':'Ally'
-      b.setAttribute('aria-label',[action,lane,shown?hero.name:'',active?'Choosing':''].filter(Boolean).join(' · '))
+      const action=offer?'Help pick for ally '+(i+1):asking?'Cancel help request':
+        intent&&!team?'Choose position '+(i+1):canTrade?'Swap with '+pick.name:me?'You':team?'Enemy':'Ally'
+      b.title=[action,lane,shown?hero.name:'',active?'Choosing':''].filter(Boolean).join(' · ')
+      b.setAttribute('aria-label',b.title)
+      const help=offer||asking?`<span class="bpHelpStrip">${icon('help-pick')}<span>${offer?'Help pick':'Cancel'}</span></span>`:''
       b.innerHTML=`<span class="bpSlotClip"><span class="bpSlotContent"><span class="bpSeatFace">
           ${shown?portrait(hero):icon('empty')}
-          ${laneIcon(lane,me)}
+          ${laneIcon(lane,me)}${help}
         </span><div><b>${me?'You':shown?hero.name:active?'Choosing…':'Pick '+(i+1)}</b>
         <small>${me&&shown?hero.name:lane}</small></div>
         <i>${canTrade?icon('swap-heroes'):pick?icon('lock-'+c):i+1}</i></span></span>`
@@ -263,6 +292,8 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const searching=!query.hidden
     if(searching)search(false)
     if(draft.phase==='intent')draft.plan(h)
+    if(draft.phase==='pick'&&draft.requested!==h)draft.requested=null
+    helping=null
     displaced=''
     selected=h
     render()
@@ -327,6 +358,12 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     $('.bpBar small').textContent=intent?'Choose a hero and an allied slot':
       ban?'Three bans per team':done?(trading==null?'Choose an ally to swap heroes or lanes':'After the swap'):
       mine?displaced||'Choose for '+lane:'Pick '+turn+' · '+draft.lanes[team][turn-1]
+    if(helping!=null){
+      $('.bpBar h1').textContent='Help pick?'
+      $('.bpBar small').textContent='You pick '+['1st','2nd','3rd','4th','5th'][helping]+' · '+lane
+    }else if(draft.requested&&!ban){
+      $('.bpBar small').textContent='Help requested · '+draft.requested.name
+    }
     $('#bpSide').hidden=!intent
     $('#bpSide').textContent=draft.first?'Pick second ⇄':'Pick first ⇄'
     timer.hidden=intent
@@ -346,19 +383,27 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const {phase,waiting,mine,lane}=draft
     const done=phase==='ready',intent=phase==='intent',ban=phase==='ban'
     const searching=!query.hidden&&!draft.player
-    const h=searching?heroes[cards.indexOf(firstMatch())]:draft.player||selected
-    const note=searching?(h?h.lane:'No available match'):done?settings.difficulty+' AI · 5v5':
+    const offer=helping!=null&&draft.helpRequests(selected).get(helping)
+    const h=offer||(searching?heroes[cards.indexOf(firstMatch())]:draft.player||selected)
+    const note=offer?'Ally '+(helping+1)+' · '+h.lane:searching?(h?h.lane:'No available match'):done?settings.difficulty+' AI · 5v5':
       ban?(!h&&draft.timeoutBan?'On timeout · '+draft.timeoutBan.name:'Banned for both teams'):
       intent?'Pick '+(draft.seat+1)+' · '+lane:draft.player?'Locked in · '+lane:displaced&&!h?displaced:
       h&&h.lane!==lane?'Off lane · '+lane:lane
+    const ask=draft.canRequest&&h&&!searching&&!dismissBans
+    const title=draft.requested?'Cancel request':'Ask for pick'
     $('#bpChoice').innerHTML=`${h?portrait(h):icon(ban?'ban-'+color(0):'empty')}
-      <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>`
+      <div><b>${h?.name||'Select a hero'}</b><small>${note}</small></div>
+      ${ask?`<button id="bpHelp" aria-keyshortcuts="H" aria-pressed="${!!draft.requested}"
+        aria-label="${title} · ${h.name}" title="${title} · ${h.name} (H)">
+        ${icon('help-pick')}<span>${draft.requested?'Cancel':'Ask'}<span>${draft.requested?' request':' for pick'}</span></span><kbd>H</kbd>
+      </button>`:''}`
+    if(ask)$('#bpHelp').onclick=toggleHelp
     renderShortcuts(searching)
     showWanted(draft,selected,!query.hidden||!!dismissBans)
     showBans(draft,selected,!query.hidden)
     $('#bpCancel').hidden=trading==null
     confirm.disabled=(ban||searching)&&!h
-    confirm.textContent=searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
+    confirm.textContent=offer?'Help pick':searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
       trading==null?'Start battle':'Swap '+tradeKind
   }
   function renderShortcuts(searching){
@@ -367,6 +412,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       [['1–5','Swap'],['B','Gear'],['G','Spell'],['A','Arcana'],['S','Matchup']]:
       [['1–5','Ally'],['H','Heroes'],['L','Lanes'],['Esc','Cancel'],['Enter','Swap']]):
       [...(draft.player?[]:[['← ↑ ↓ →','Hero']]),...(phase==='intent'?[['1–5','Slot'],['F','First pick']]:[]),
+        ...(draft.mine&&draft.helpRequests(selected).size?[['1–5','Help pick']]:[]),
         ['Enter',waiting?'Skip':'Confirm']]
     $('#bpKeys').innerHTML=shortcuts.map(([key,action])=>`<span><kbd>${key}</kbd> ${action}</span>`).join('')
   }
@@ -389,6 +435,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(!dismissBans)return
     dismissBans()
     dismissBans=null
+    sides[0].inert=false
     next()
     boardHeading(root)
   }
@@ -400,7 +447,9 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(reveal){
       dismissBans=banDisplay($('.bpArena'),draft.bans,draft.first,resumePicks)
       if(dismissBans){
+        sides[0].inert=true
         $('#bpWanted').hidden=true
+        $('#bpHelp')?.remove()
         $('.bpBar h1').textContent='Banned heroes'
         $('.bpBar small').textContent='Unavailable to both teams'
         timer.hidden=true
@@ -440,15 +489,28 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       if(!selected)displaced=draft.preferred.name+' was banned'
     }else if(draft.waiting){
       draft.advance(!automatic)
-      if(selected&&!draft.remaining.includes(selected)){
+      if(draft.player&&selected){
+        speaker(draft.player.id,settings)('select')
+        selected=null
+        search(false)
+        filter=''
+        onlySaved=false
+      }else if(selected&&!draft.remaining.includes(selected)){
         displaced=selected.name+' was picked'
         selected=null
       }
       if(automatic)sound('select',.3)
     }else if(draft.mine){
-      if(!draft.pick(selected))return
-      speaker(draft.player.id,settings)('select')
-      selected=null
+      if(helping!=null&&!automatic){
+        if(!draft.helpAlly(helping,selected))return
+        sound('select',.3)
+        displaced=''
+      }else{
+        if(!draft.pick(selected))return
+        speaker(draft.player.id,settings)('select')
+        selected=null
+      }
+      helping=null
     }else if(trading!=null){
       draft.exchange(trading,tradeKind)
       trading=null
@@ -489,7 +551,8 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const click=b=>{e.preventDefault();if(!e.repeat)b?.click()}
     if(dismissBans){
       if(key==='enter'&&e.target!==$('#bpExit'))return click(confirm)
-      if(key==='/'||key.startsWith('arrow'))resumePicks()
+      if(key==='/'||key==='h'||key.startsWith('arrow'))resumePicks()
+      else if(key!=='escape')return
     }
     if(key==='escape'&&!query.hidden)return click($('#bpClose'))
     if(e.target===query){
@@ -502,7 +565,9 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     }
     if(e.target===laneMenu)return
     if(key==='/'&&draft.phase!=='ready')return click($('#bpFind'))
+    if(key==='escape'&&helping!=null){e.preventDefault();selectSeat(helping);return}
     if(key==='escape')return click(trading==null?$('#bpExit'):$('#bpCancel'))
+    if(key==='h'&&$('#bpHelp'))return click($('#bpHelp'))
     const bar=$('.bpShortcuts:not([hidden])')
     if(bar){
       if(key==='p'&&draft.phase==='intent')return click($('#bpEditWanted'))
@@ -514,7 +579,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       }
     }
     if(draft.phase==='intent'&&key==='f')return click($('#bpSide'))
-    if((draft.phase==='intent'||draft.phase==='ready')&&/^[1-5]$/.test(key)){
+    if((draft.phase==='intent'||draft.phase==='ready'||draft.mine)&&/^[1-5]$/.test(key)){
       click(sides[0].querySelectorAll('button')[+key-1])
       confirm.focus({preventScroll:true})
       return
