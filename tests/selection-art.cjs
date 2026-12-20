@@ -47,9 +47,12 @@ async function run(){
       for(const selector of ['#swapLanes','#botSpell']){
         assert.ok(await p.locator(selector).evaluate(el=>{
           const css=getComputedStyle(el),em=parseFloat(css.fontSize)
-          return css.appearance==='none'&&parseFloat(css.paddingLeft)>=2*em&&
-            parseFloat(css.paddingRight)>=1.4*em&&css.backgroundImage.includes('select-down.png')&&
-            css.backgroundImage.includes(el.id==='swapLanes'?'select-swap.png':'skills/common-')
+          if(css.appearance!=='none'||parseFloat(css.paddingRight)<1.4*em||!css.backgroundImage.includes('select-down.png'))return false
+          if(el.id==='swapLanes')return parseFloat(css.paddingLeft)>=2*em&&css.backgroundImage.includes('select-swap.png')
+          const icon=el.previousElementSibling,r=icon.getBoundingClientRect()
+          return icon.querySelector('img').src.endsWith('skills/common-'+el.value+'.png')&&
+            r.right<=el.getBoundingClientRect().left&&r.width>=24&&
+            icon.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
         }),selector+' icon spacing '+width)
       }
       const camps=await p.locator('.teamPairs button').evaluateAll(list=>list.map(button=>{

@@ -5,6 +5,37 @@ const order=['flash','smite','heal','execute','teleport','stun','frenzy','intimi
 const icon=key=>'assets/skills/common-'+key+'.png'
 const still=key=>key==='heal'?'assets/spell-heal.png':'assets/demos/'+key+'-still.webp'
 
+// The icon opens the full picker. The adjacent list still supports quick changes.
+export function bindSpellChoice(menu,select){
+  const button=menu.querySelector('.spellChoice button')
+  button.setAttribute('aria-haspopup','dialog')
+  button.setAttribute('aria-keyshortcuts','Shift+G')
+  function openPicker(){
+    const dialog=document.createElement('dialog')
+    document.body.append(dialog)
+    dialog.onclose=()=>dialog.remove()
+    chooseSpell(dialog,select.value,key=>{
+      select.value=key
+      select.dispatchEvent(new Event('change',{bubbles:true}))
+    })
+  }
+  button.onclick=()=>{
+    button.focus({preventScroll:true})
+    openPicker()
+  }
+  menu.addEventListener('keydown',e=>{
+    if(e.key.toLowerCase()!=='g'||!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return
+    e.preventDefault()
+    if(!e.repeat)openPicker()
+  })
+  return ()=>{
+    const key=select.value
+    button.title='Preview common skills · '+commonSkills[key].name+' (Shift+G)'
+    button.setAttribute('aria-label',button.title)
+    button.querySelector('img').src=icon(key)
+  }
+}
+
 // The native panels slide around their resting anchors on a 1280-unit form.
 export function spellFrames(part,phase,width){
   const track=spellMotion[phase][part]

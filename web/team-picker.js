@@ -3,6 +3,7 @@ import {browsePopular} from './loadout-ui.js'
 import {botUpgrade,buildFor,earlyItem,indexOf,items} from './equipment.js'
 import {heroes,skillIcon,art,draftPool,matchTeams,replaceBot,swapBotLanes} from './heroes.js'
 import {selectedSpell,commonSkills,recommended} from './common.js'
+import {bindSpellChoice} from './spellbook.js'
 import {editOrder} from './skill-order-ui.js'
 import {botOrder,botPreview} from './skill-order.js'
 import {editArcana} from './arcana-ui.js'
@@ -112,7 +113,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
         <b>Allies</b><img alt="versus" src="assets/versus.png"><b>Enemies</b>
       </section>
       <section class="botChoices">
-        <section class="botHeading"><h3></h3><select aria-label="Bot common skill" id="botSpell"></select></section>
+        <section class="botHeading"><h3></h3><span class="spellChoice"><button><img alt=""></button><select aria-label="Bot common skill" id="botSpell"></select></span></section>
         <nav id="botLanes" aria-label="Browse heroes by draft lane">
           <span></span>
           ${positions.map(([name])=>`<label title="Browse ${name}"><input type="radio" name="botLane" aria-label="Browse ${name}" value="${name}"><img alt=""></label>`).join('')}
@@ -127,6 +128,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
       <button id="applyTeams" class="gold">Confirm<span> teams</span></button></footer>
   </section>`
   const $=s=>dialog.querySelector(s)
+  const updateSpell=bindSpellChoice($('.teamPicker'),$('#botSpell'))
   const pairs=$('.teamPairs')
   for(const [name] of positions){
     for(const side of [0,1]){
@@ -201,7 +203,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     const key=selectedSpell(selectedHero,spells)
     select.value=key
     select.title=commonSkills[key].description
-    select.style.setProperty('--choice','url(assets/skills/common-'+key+'.png)')
+    updateSpell()
     select.onchange=()=>{
       spells[selectedHero.id]=select.value
       refresh()

@@ -29,6 +29,11 @@ async function run(){
       assert.equal(await p.locator('.opponents button').count(),21)
       assert.equal(await p.locator('.opponents button[value="142"]').count(),1)
       await p.selectOption('.practiceOptions select','sprint')
+      await press('.practiceOptions .spellChoice button')
+      assert.equal(await p.textContent('.spellbook h3'),'Sprint')
+      await press('.spellbook header button')
+      await p.waitForSelector('.spellbook',{state:'hidden'})
+      assert.equal(await p.inputValue('.practiceOptions select'),'sprint')
       await press('.opponents [value="166"]')
       await capture('picker')
       await p.evaluate(async()=>{

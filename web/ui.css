@@ -2285,7 +2285,7 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamPicker h2,.botChoices h3{color:var(--gold)}
 .teamPicker :is(#swapLanes,#botSpell){
   appearance:none;font:inherit;color:var(--gold);border:1px solid #799abe;cursor:pointer;
-  background:var(--choice) .25em center/var(--icon-size,1.45em) auto no-repeat,
+  background:var(--choice,none) .25em center/var(--icon-size,1.45em) auto no-repeat,
     #112843 url(assets/select-down.png) right .4em center/.8em auto no-repeat;
   padding:.4em 1.55em .4em 2.05em
 }
@@ -2448,7 +2448,8 @@ button.ally::before,.teamPairs button[data-side]::before{
 .teamPairs [data-side="1"] i::after{left:-.22em;right:auto}
 .botHeading{display:flex;justify-content:space-between;gap:.25em;align-items:center;margin-bottom:.5em}
 .botHeading h3{margin:0;font-size:1em}
-#botSpell{max-width:58%}
+.botHeading .spellChoice{max-width:58%}
+.teamPicker #botSpell{min-width:0;padding-left:.4em}
 @media(max-height:460px) and (orientation:landscape){
  .botHeading{margin-bottom:.2em}
  .teamPicker #botSpell{padding-block:.2em}
@@ -2959,8 +2960,13 @@ dialog:has(:is(.practicePanel,.practicePicker)){padding:0;width:min(720px,95vw);
 :is(.practicePanel,.practicePicker) [aria-pressed=true]{color:var(--gold);background:#634f34;border-color:var(--gold);box-shadow:inset 0 0 0 1px #ffe19866}
 .practicePicker header img,.trainees img{width:3.25em;aspect-ratio:1;border-radius:50%;object-position:50% 20%;border:1px solid var(--gold)}
 .practiceOptions{justify-content:space-between;flex-wrap:wrap;gap:.3em}
-.practiceOptions label{display:flex;align-items:center;gap:.4em}
-.practiceOptions img{width:2em;border-radius:50%}
+.spellChoice{display:flex;align-items:center;gap:.35em}
+:is(.practicePicker,.teamPicker) .spellChoice button{
+  flex:none;display:grid;place-items:center;padding:0;width:2.4em;aspect-ratio:1;min-height:0;
+  border:0;border-radius:50%;background:transparent url(assets/select-skill.png) center/94% no-repeat
+}
+:is(.practicePicker,.teamPicker) .spellChoice button img{width:90%;border-radius:50%;border:0;pointer-events:none}
+.spellChoice button:is(:hover,:focus-visible){outline:2px solid var(--gold)}
 .practiceOptions select{font:inherit;color:var(--gold);background:#0b233f;padding:.5em;border:1px solid #98b4ce66}
 .opponentName{margin-right:auto;color:var(--gold);font-weight:bold}
 .opponents{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5em;padding:0 1em 1em}

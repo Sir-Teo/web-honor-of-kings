@@ -65,11 +65,19 @@ async function run(){
       assert.ok(await p.evaluate(()=>game.time===elapsed&&game.player.bag.length===1))
       await open()
       await press('.opponents [value="166"]')
-      await p.selectOption('.practiceOptions select','sprint')
+      if(touch)await press('.spellChoice button')
+      else{
+        await p.focus('.opponents [value="166"]')
+        await p.keyboard.press('Shift+g')
+      }
+      await press('[data-common=sprint]')
+      assert.ok(await p.evaluate(()=>game.time===elapsed&&session===game))
+      assert.equal(await p.inputValue('.practiceOptions select'),'sprint')
+      assert.equal(await p.getAttribute('.spellChoice img','src'),'assets/skills/common-sprint.png')
       await capture('pick')
       if(touch)await press('.practicePicker .gold')
       else{
-        await p.focus('.opponents [value="166"]')
+        assert.ok(await p.locator('.opponents [value="166"]:focus').count())
         await p.keyboard.press('Enter')
       }
       await p.waitForFunction(()=>lastPick===166&&game.time>elapsed)

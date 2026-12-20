@@ -1,6 +1,7 @@
 import {art,heroes} from './heroes.js'
 import {spellFor} from './loadouts.js'
 import {commonSkills,canTeleport} from './common.js'
+import {bindSpellChoice} from './spellbook.js'
 import {maxLevel} from './skill-order.js'
 import {practiceCommand,practiceTeleport,comboDps,comboGap,targetVisionSeconds} from './practice.js'
 import {bindCampGuide} from './camp-guide.js'
@@ -14,9 +15,9 @@ export function chooseOpponent(dialog,pick,spell,launch,change){
   dialog.innerHTML=`<section class="practicePicker">
     <header><img src="${art(pick)}" alt=""><div><h2>Practice · ${pick.name}</h2>
     <small>${change?'Keep your level and opponent. Equipment is refunded in full. Skills follow the new hero’s upgrade settings.':'Both heroes start at level 4 in Mid Lane. Practice won’t affect your record.'}</small></div></header>
-    <div class="practiceOptions"><strong>${heading}</strong><label><img alt=""><select aria-label="Common skill">
+    <div class="practiceOptions"><strong>${heading}</strong><span class="spellChoice"><button><img alt=""></button><select aria-label="Common skill">
       ${Object.entries(commonSkills).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('')}
-    </select></label></div>
+    </select></span></div>
     <div class="opponents" role="group" aria-label="${change?'Your hero':'Opponent'}">${roster.map(h=>`<button value="${h.id}"><img src="${art(h)}" alt="">${h.name}</button>`).join('')}</div>
     <footer><span class="opponentName"></span><button>Cancel</button><button class="gold"><img src="assets/practice-dark.png" alt="">${change?heading:'Start practice'}</button></footer>
   </section>`
@@ -49,7 +50,7 @@ export function chooseOpponent(dialog,pick,spell,launch,change){
       if(!e.repeat)start.click()
       return
     }
-    if(e.key.toLowerCase()==='g'){common.focus();return}
+    if(e.key.toLowerCase()==='g'&&!e.shiftKey){common.focus();return}
     const i=roster.indexOf(chosen)
     const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length
     const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-columns,ArrowDown:i+columns,Home:0,End:roster.length-1}[e.key]
@@ -63,7 +64,7 @@ export function chooseOpponent(dialog,pick,spell,launch,change){
   const active=options[roster.indexOf(chosen)]
   if(matchMedia('(pointer:fine)').matches)active.autofocus=true
   common.value=spell
-  common.onchange=()=>menu.querySelector('label img').src='assets/skills/common-'+common.value+'.png'
+  common.onchange=bindSpellChoice(menu,common)
   common.onchange()
   menu.querySelector('footer button').onclick=change?.back||(()=>dialog.close())
   start.onclick=()=>launch(start,chosen,common.value)
