@@ -223,7 +223,7 @@ function guide(g,desktop){
     ['Shift + Space','Attack enemy heroes only. Release Space to end the hold.'],
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],[keys.common,g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + '+keys.common+' to preview.':'Common skill'],[keys.recall+' / '+keys.recovery,'Recall / Recovery'],
-    ['B / V','Shop / Quick buy'],['Tab','Scoreboard'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
+    ['B / V','Shop / Quick buy'],['Tab','Tap for the report. Hold for live scores and add Shift to compare builds.'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Attack to cancel or aim a different skill.')])
@@ -237,6 +237,7 @@ function guide(g,desktop){
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
   lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
+  if(!desktop)lines.push(['Scoreboard','Tap the score for the report. Hold it for live scores and slide down to compare builds.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   if(!g.practice)lines.push(desktop?['Enter then skill or Tab','Share a cooldown or team gold difference. Drag chat to a target to call for help. Esc cancels.']:
     ['Chat bubble','Drag to a skill for its status, the score for team gold, or a target on the field or minimap to call for help.'])

@@ -38,6 +38,7 @@ import {skillReports} from './skill-report-ui.js'
 import {wheelRadius} from './skill-wheel.js'
 import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
+import {liveScore} from './live-score.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
@@ -88,7 +89,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <button id="quick" aria-keyshortcuts="V" hidden></button>
       <button id="quickAlt" aria-keyshortcuts="Shift+V" hidden></button>
     </div>
-    <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
+    <button id="score" aria-label="Scoreboard" aria-keyshortcuts="Tab" title="Tap for the report or hold for live scores"></button><button id="pause" aria-label="Pause"></button>
     <section id="summon" hidden aria-label="Summon Shadow Vanguard">
       <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>
       ${laneNames.map((name,i)=>`<button data-lane="${i}"><kbd>${4+i}</kbd>${name}</button>`).join('')}
@@ -112,6 +113,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const awake=matchWakeLock(navigator.wakeLock)
   signal.addEventListener('abort',awake.stop,{once:true})
   const updateScore=scoreDisplay($('#score'),g)
+  const live=liveScore($('#score'),g,signal,()=>showScores())
   const announce=announcement($('#announcement'),g)
   let recallAudio
   function stopRecall(){
@@ -283,6 +285,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancel.hidden=true;cancel.classList.remove('active')
   }
   function clear(keepRoute=false){
+    live.close()
     statuses.close()
     endSteering()
     precision.clear()
@@ -462,7 +465,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(back)back.click()
     else resume()
   },{signal})
-  $('#score').onclick=()=>showScores()
   $('#pause').onclick=()=>options();$('#shop').onclick=shop
   $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon')
@@ -1051,7 +1053,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='t')shadow?.click()
     if(k==='f')recall.click()
     if(k==='h')recovery.click()
-    if(k==='tab')showScores()
+    if(k==='tab')live.press(e.shiftKey)
+    if(k==='shift')live.shift(true)
     const i=hotkeys.indexOf(k)
     if(i<0||!p.hp)return
     showDesktop()
@@ -1077,6 +1080,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   },{signal})
   window.addEventListener('keyup',e=>{
     const k=actionKey(e,settings)
+    if(k==='tab')live.release()
+    if(k==='shift')live.shift(false)
     allies.release(k)
     held.delete(k)
     if(k===' ')held.delete('heroAttack')
@@ -1286,6 +1291,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     announce(!calls.open&&picker.hidden&&aimOwner==null&&!recapOpen()?threat:null)
     if(desktop())updateVitals()
     updateScore()
+    live.update()
     refreshShop()
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)

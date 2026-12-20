@@ -106,11 +106,14 @@ def export_team_fights():
     for t in range(2):
         heroes=children(children(view)['HeroView'])['HeroList_'+str(t)]
         stats=children(children(view)['BattleMatchInfo'])['HeroList_'+str(t)]
+        values=children(children(view)['HeroValueInfo'])['HeroList_'+str(t)]
         for i in range(5):
             row=children(heroes)[str(i)]
             assert round(row.m_SizeDelta.y)==99 and children(row)['HeadIcon'].m_SizeDelta.x==68
             slots=children(children(children(stats)[str(i)])['RandomTalentsIcon'])
             assert all(children(slots['item'+str(j)])['img'].m_SizeDelta.x==44 for j in range(1,7))
+            fields=children(children(children(values)[str(i)])['ValueInfo'])
+            assert list(fields)==['HP','AD','AP','ADDef','APDef']
     for label,size,colors in [
         ('Img_bg',488,{(10,27,51,128)}),('MineBg',500,{(45,146,232,128),(207,50,50,128)}),
         ('DeadNum',156,{(184,206,232,255)}),('Txt_Score',156,{(227,251,255,255),(255,228,230,255)})]:

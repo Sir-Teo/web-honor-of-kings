@@ -12,6 +12,8 @@ const bosses=new Map([
   ['Tempest Dragon',['storm','Storm Awakening']]
 ])
 
+export const riverObjective=name=>bosses.has(name)
+
 export function actorIcon(by,team){
   const color=team?'red':'blue'
   if(by==='Minions')return team?'notify-soldier-red':'notify-soldier'
