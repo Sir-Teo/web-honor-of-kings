@@ -61,9 +61,11 @@ test('walking during the fan throw preserves the release bearing then hands off 
   const {u,g,pose}=cast(106,0)
   g.input.move={x:0,y:-1}
   for(let n=0;n<4;n++)g.tick(.1)
+  assert.equal(u.fan.x,undefined)
+  g.tick(1/30)
   assert.ok(u.y<50&&u.fan.dx===1&&u.fan.x!=null)
   assert.equal(pose(g.time).yaw,Math.PI/2)
-  g.tick(.1);g.tick(.08)
+  g.tick(.1-1/30);g.tick(.08)
   const midway=pose(g.time)
   assert.ok(Math.abs(midway.weight-.5)<1e-6)
   assert.ok(Math.abs(midway.yaw-3*Math.PI/4)<1e-6)

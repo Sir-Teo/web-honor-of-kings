@@ -8,6 +8,7 @@ import {leapPoint,staffPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
 import {heartSpeed,soulPosition} from './daji.js'
+import {fanFrame} from './xiao-qiao.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 
@@ -16,7 +17,7 @@ import {noteFrame} from './cai-yan.js'
 // reuse those endpoints until the next simulation step.
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
-  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],timeShots:[],notes:[],time:game.time}
+  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],fans:new Map(),timeShots:[],notes:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -111,6 +112,13 @@ export function frameMotion(game,hidden){
     const dt=game.time-start
     const progress=fraction<1?fraction:0
     flight.time=progress?game.time+dt*progress:game.time
+    flight.fans.clear()
+    for(const u of game.heroes){
+      const f=u.fan
+      if(f?.x==null||!visible(f)||!inSight(game,f,game.player.team))continue
+      // Never use a hidden caster's movement to predict a returning shot.
+      flight.fans.set(u,fanFrame(f,hidden?.has(u)?null:u,dt*progress,flight.time))
+    }
     globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
     globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
     flight.notes.length=0

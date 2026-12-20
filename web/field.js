@@ -875,7 +875,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===105&&u.action==='Spell1'||
+        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===106&&u.action==='Spell1'||
+          u.hero?.id===105&&u.action==='Spell1'||
           u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
@@ -986,6 +987,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const visible=u=>(Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9)||!!detail&&inset.contains(u)
     frames.project(visible)
     poseActors(t,visible)
+    for(const [u,fan] of frames.flight.fans){
+      const body=models.get(u)
+      if(!fan.catch||hidden.has(u)||!body?.visible)continue
+      const handle=body.getObjectByName('Bip001 Prop1')
+      const hand=handle.getWorldPosition(new T.Vector3())
+      fan.x+=(hand.x-fan.x)*fan.catch
+      fan.y+=(hand.z-fan.y)*fan.catch
+      fan.height+=(hand.y-fan.height)*fan.catch
+    }
     targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
       ending==null&&game.input.spectator)
     const range=rangePose(game)
@@ -1042,14 +1052,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     inset.finish(hidden,longShot)
     for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
     for(const u of game.heroes){
-      const fan=u.fan
-      if(fan?.x!=null&&inSight(game,fan,player.team)){
-        const [x,y]=screen(fan,1.45)
-        if(!fx.qiao&&fanIcon.naturalWidth)ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
-        for(let k=0;k<6;k++){
-          const angle=t*9+k*Math.PI/3
-          petal(x+Math.cos(angle)*1.8*s,y+Math.sin(angle)*1.8*s*aspect,k,.44*s,angle)
-        }
+      const fan=frames.flight.fans.get(u)
+      if(fan&&!fx.qiao&&fanIcon.naturalWidth){
+        const [x,y]=screen(fan,fan.height)
+        ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
       }
       if(u.meteorUntil>t&&!hidden.has(u)){
         const [x,y]=screen(u),r=shape(u.hero,2).reach*s

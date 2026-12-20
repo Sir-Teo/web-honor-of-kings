@@ -31,7 +31,7 @@ import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
-const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:body=>qiaoPools(body,true),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
+const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:(body,quality)=>qiaoPools(body,true,quality),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
@@ -91,7 +91,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[105,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
+  const option=id===169?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -102,7 +102,7 @@ export async function stageEffects(body,id,quality){
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
   if(basic)pools.basic=basic
-  const fan=id===106&&previewFan(body,splitFan(body),pools.fan)
+  const fan=id===106&&previewFan(body,splitFan(body),pools)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
   const left=bone('L Hand'),right=bone('R Hand'),bow=bone('Prop2')
@@ -352,7 +352,7 @@ export async function stageEffects(body,id,quality){
         previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts,axeExtension)
       }
     }
-    if(fan)fan(slot===0?t:-1,aspect)
+    if(fan)fan(slot===0?t:-1,aspect,reduced?.matches)
     if(ranged)ranged(slot,t,leftClips,aspect,progress,reduced?.matches)
     assets.impacts?.finish()
     contacts?.finish()

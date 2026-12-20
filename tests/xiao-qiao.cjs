@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -51,7 +51,8 @@ async function run(){
           if(!window.freeze)tick.call(this,dt)
           if(window.warning&&this.fx.some(f=>f.kind==='whirlwind'&&!f.active))window.freeze=true
           if(this.player.fan?.x>=46&&window.capture)window.freeze=true
-          if(this.player.fan?.left===0&&this.player.fan.x<46&&window.returning)window.freeze=true
+          // Sample on the return line before the final four units blend to the handle.
+          if(this.player.fan?.left===0&&this.player.fan.x<48&&window.returning)window.freeze=true
         }
       })
       await press('.confirm button')
