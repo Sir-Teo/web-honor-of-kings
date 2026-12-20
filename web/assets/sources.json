@@ -16367,5 +16367,9 @@
   "hurt/structure": {
     "key": "2d8686a65f5934e9",
     "sha256": "5d6ab86abca6f2df63ebe3c4e2b6d65d5b2738f83c16af76fb55e04258aa5149"
+  },
+  "hero-light/shader": {
+    "key": "81a872d233f8a584",
+    "sha256": "36ac6a15571422dfd3c80d4363a5fe088fe9f576373ec80e40c6de7fe3aed776"
   }
 }

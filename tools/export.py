@@ -263,6 +263,13 @@ def export_outlines():
 def export_hero_lighting():
     # _LightTex is separate from the diffuse on these materials. Check
     # the Unity path IDs before using the visually matched ETC2 streams.
+    shader,program=hero_program('hero-light/shader','81a872d233f8a584')
+    # The PBR shader applies blue once and multiplies the result by
+    # linear albedo before adding it to the diffuse and reflection terms.
+    assert b'u_xlat16_0.xyz = texture(_LightTex,' in program
+    assert b'u_xlat16_9.xyz = u_xlat16_0.zzz * vec3(_GlowColor.x' in program
+    assert b'u_xlat16_9.xyz = u_xlat16_9.xyz * vec3(vec3(_GlowIntension' in program
+    assert b'u_xlat16_9.xyz * u_xlat16_2.xyz + u_xlat16_3.xyz' in program
     settings = {}
     for form, mat, meta, base, pixels, size in [
         ('537', '4e5d39705c9b1dcc', '565344d044b1b81c', 'edcde97d9fd78e05', 'de0dff724c14a932', 1024),
@@ -272,7 +279,10 @@ def export_hero_lighting():
     ]:
         key = form+'-light'
         obj, = UnityPy.load(source(key+'/material',mat)).objects
-        props = obj.read().m_SavedProperties
+        material=obj.read()
+        if form!='110-wings':
+            assert material.m_Shader.path_id==shader
+        props = material.m_SavedProperties
         refs = dict(props.m_TexEnvs)
         for slot, asset in [('_MainTex',base),('_LightTex',meta)]:
             tex, = UnityPy.load(source(key+'/'+slot,asset)).objects
