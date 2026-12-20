@@ -9,22 +9,44 @@ const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
 export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const note=item=>item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
-  let focus=-1,scroll=0,origin=-1
+  let focus=-1,scroll=0,origin=-1,preview=-1
   let category='All',selected=-1,editing=prepare,slot=0
   dialog.innerHTML=`<section class="equipment">
-    <header><h2>Equipment</h2><strong></strong>${player?'<button id="shopPresets"></button>':''}<button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
+    <header><h2>Equipment</h2><strong></strong>${player?'<button id="swapShop" aria-label="Categories on the right"></button><button id="shopPresets"></button>':''}<button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
     <nav>${categories.map(c=>`<button>${c}</button>`).join('')}</nav>
     <div class="build" hidden>
       <img alt=""><select aria-label="Hero build">${(player||prepare?[hero]:heroes).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}</select>
       <div class="slots"></div><button id="resetBuild">Reset</button>
     </div>
     <section class="goods"></section>
+    <aside class="gearDetail" aria-label="Item details" aria-live="polite"></aside>
     <footer></footer></section>`
   const $=s=>dialog.querySelector(s)
-  const list=$('.goods'),footer=$('footer')
+  const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const presets=$('#shopPresets')
   if(presets){
+    const flip=$('#swapShop')
+    const position=()=>{
+      const right=!!settings.shopTabsRight
+      panel.classList.toggle('tabsRight',right)
+      flip.setAttribute('aria-pressed',right)
+      flip.textContent=right?'Tabs right':'Tabs left'
+      flip.title=right?'Move categories to the left':'Move categories to the right'
+    }
+    position()
+    flip.onclick=()=>{settings.shopTabsRight=!settings.shopTabsRight;position();onSave()}
+    // Rotation changes the number of columns. Keep the inspected item
+    // in view without resetting the catalog on each purchase or scroll.
+    let width
+    const resize=new ResizeObserver(([entry])=>{
+      if(!list.isConnected||!dialog.open){resize.disconnect();return}
+      if(editing||focus>=0||entry.contentRect.width===width)return
+      if(width!=null)list.querySelector('.viewing')?.scrollIntoView({block:'nearest'})
+      width=entry.contentRect.width
+    })
+    resize.observe(list)
+    dialog.addEventListener('close',()=>resize.disconnect(),{once:true})
     presets.title='P · Quick Buy presets'
     presets.setAttribute('aria-keyshortcuts','P')
     presets.onclick=()=>shopPresets(player,settings,()=>{
@@ -32,14 +54,14 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       render()
       presets.focus()
     })
-    $('.equipment').onkeydown=e=>{
+    panel.onkeydown=e=>{
       if(e.key.toLowerCase()!=='p'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
       e.preventDefault()
       presets.click()
     }
   }
   const tabs=[...dialog.querySelectorAll('nav button')]
-  tabs.forEach(b=>b.onclick=()=>{category=b.textContent;focus=-1;list.scrollTop=0;render()})
+  tabs.forEach(b=>b.onclick=()=>{category=b.textContent;focus=selected=preview=-1;list.scrollTop=0;render()})
   const picker=$('.build select')
   picker.disabled=prepare
   picker.value=hero.id
@@ -51,15 +73,54 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
   }
   function inspect(i){
     if(focus<0){scroll=list.scrollTop;origin=i}
-    focus=i
+    if(player.bag[selected]!==i)selected=-1
+    focus=preview=i
     render()
     list.scrollTop=0
     $('#recipeBack').focus({preventScroll:true})
   }
   function catalog(){
+    preview=origin
     focus=-1;render()
     list.scrollTop=scroll
     list.querySelector(`[data-recipe="${origin}"]`)?.focus({preventScroll:true})
+  }
+  function description(item,deal){
+    const queued=player.preorder===item.id
+    const reason=deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
+      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.keep.length>=6?'Inventory full':
+      item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
+    return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
+        <p>${note(item)}</p>
+        ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
+        <p>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
+  }
+  function previewItem(i){
+    if(!items[i])return
+    preview=i
+    const item=items[i],deal=quote(player,i)
+    const owned=player.bag.includes(i)
+    const queued=player.preorder===item.id
+    const active=list.querySelector('.viewing')
+    active?.classList.remove('viewing')
+    active?.querySelector('[data-look]').setAttribute('aria-pressed','false')
+    const label=list.querySelector(`[data-look="${i}"]`)
+    label?.closest('article').classList.add('viewing')
+    label?.setAttribute('aria-pressed','true')
+    detail.innerHTML=`<div class="recipeInfo">${description(item,deal)}
+        ${owned?`<p class="gearOwned">Owned · Sell for ${resale(i)} gold</p>`:''}</div>
+      <button class="viewTree">Recipe</button>
+      <button class="queueGear" ${!queued&&!deal.allowed?'disabled':''}>${queued?'Cancel order':player.preorder?'Replace order':'Preorder'}</button>
+      <button class="takeGear" ${deal.affordable?'':'disabled'}>${deal.swap?'Switch':'Buy · '+deal.cost}</button>`
+    detail.querySelector('.viewTree').onclick=()=>inspect(i)
+    detail.querySelector('.queueGear').onclick=()=>{preorder(player,queued?null:item.id);render()}
+    detail.querySelector('.takeGear').onclick=()=>buy(i)
+  }
+  function buy(i){
+    if(!purchase(player,i))return
+    selected=-1
+    preview=i
+    render()
   }
   function recipe(){
     const item=items[focus],deal=quote(player,focus)
@@ -71,15 +132,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         ${parts.length?`<div class="parts">${parts.map(branch).join('')}</div>`:''}</div>`
     }
     const upgrades=items.filter(other=>other.recipe.includes(item.id))
-    const reason=deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
-      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.keep.length>=6?'Inventory full':
-      item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
-    list.innerHTML=`<section class="recipeInfo">
-        <div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
-        <p>${note(item)}</p>
-        ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
-        <p>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>
-      </section>
+    list.innerHTML=`<section class="recipeInfo">${description(item,deal)}</section>
       <section class="recipeTree">
         ${deal.parts.length?`<h3>${deal.swap?'Free switch':'Build from'}</h3><div class="parts">${deal.parts.map(branch).join('')}</div>`:''}
         ${upgrades.length?`<h3>Builds into</h3><div class="upgrades">${upgrades.map(other=>`<button data-part="${indexOf(other.id)}">${icon(other)}${other.name}</button>`).join('')}</div>`:''}
@@ -109,6 +162,9 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       dialog.querySelectorAll('.slots button').forEach((b,n)=>b.onclick=()=>{slot=n;render()})
     }
     const buying=player&&!editing
+    panel.classList.toggle('battleShop',!!buying)
+    panel.classList.toggle('showTree',focus>=0)
+    if(!buying||focus>=0)detail.replaceChildren()
     $('header strong').textContent=player?Math.floor(player.gold)+' gold':''
     tabs.forEach(b=>b.setAttribute('aria-pressed',b.textContent===category))
     list.classList.toggle('recipe',focus>=0)
@@ -122,19 +178,38 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       const price=buying?deal.cost:item.price
       const unavailable=(prepare||player&&editing)&&item.jungle&&common!=='smite'
       const recipe=item.recipe.map(id=>items[indexOf(id)].name).join(' + ')
-      const attrs=editing?`data-gear="${item.id}" aria-pressed="${item.id===plan[slot]}"`:buying?'data-buy="'+i+'"'+(deal.affordable?'':' disabled'):'data-order="'+i+'" aria-pressed="'+(settings.order===i)+'"'
+      const attrs=editing?`data-gear="${item.id}" aria-pressed="${item.id===plan[slot]}"`:
+        buying?`data-buy="${i}" aria-label="${deal.swap?'Switch to':'Buy'} ${item.name} · ${price} gold" ${deal.affordable?'':'disabled'}`:
+        `data-order="${i}" aria-pressed="${settings.order===i}"`
       const card=`<button ${attrs} ${unavailable?'disabled':''} class="${!editing&&settings.order===i?'preferred':''}">
-        ${icon(item)}<span>${item.name}<b>${price} gold</b><small>${unavailable?'Requires Smite':note(item)}</small>
+        ${icon(item)}<span><span class="gearName">${item.name}</span><b>${price} gold</b><small>${unavailable?'Requires Smite':note(item)}</small>
         ${recipe?`<small>Build from ${recipe}</small>`:''}
         ${deal?.locked?'<small>Unlocks at 20:00 · Pearl of Origin</small>':deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
       </button>`
       if(!buying)return card
       const queued=player.preorder===item.id
-      return `<article>${card}<button data-recipe="${i}" aria-label="Recipe · ${item.name}" class="${queued?'ordered':''}">${queued?'Preordered':'Recipe'}</button></article>`
+      return `<article class="${player.bag.includes(i)?'owned':''} ${actives[item.id]?'activeGear':''}">
+        ${card}<button class="gearLook" data-look="${i}" aria-pressed="false" aria-label="Inspect · ${item.name}">${item.name}</button>
+        <button data-recipe="${i}" aria-label="Recipe · ${item.name}" class="${queued?'ordered':''}"><span>${queued?'Preordered':'Recipe'}</span></button></article>`
     }).join('')
-    list.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>inspect(Number(b.dataset.recipe)))
-    list.querySelectorAll('button:not([data-recipe])').forEach((b,n)=>b.onclick=()=>{
-      const i=order[n]
+    if(buying){
+      previewItem(player.bag[selected]??(order.includes(preview)?preview:order[0]))
+    }
+    list.onclick=e=>{
+      const button=e.target.closest('button')
+      if(!button||button.disabled||focus>=0)return
+      const {recipe,look,buy:offer,gear,order}=button.dataset
+      if(recipe!=null)return inspect(Number(recipe))
+      if(look!=null){
+        preview=Number(look)
+        if(selected<0)return previewItem(preview)
+        selected=-1
+        render()
+        list.querySelector(`[data-look="${look}"]`).focus({preventScroll:true})
+        return
+      }
+      const i=editing?indexOf(Number(gear)):Number(offer??order)
+      if(!items[i])return
       if(editing){
         const group=items[i].category
         if(['Boots','Roam','Jungle'].includes(group)){
@@ -145,10 +220,10 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
         if(player)editMatchBuild(player,settings,plan)
         else settings.builds[hero.id]=plan
         onSave()
-      }else if(player){purchase(player,i);selected=-1}
+      }else if(player)return buy(i)
       else{settings.order=settings.order===i?-1:i;onSave()}
       render()
-    })
+    }
     const toggle=document.createElement('button')
     toggle.id='editBuild'
     toggle.textContent=editing?'Back': 'Edit build'

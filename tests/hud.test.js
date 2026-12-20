@@ -59,3 +59,29 @@ test('combat HUD rectangles fit their APK textures and all required bars and sta
     }
   }
 })
+
+test('battle equipment graphics match the shop form, both layouts and the shared battle atlas',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  const css=readFileSync('web/shop.css','utf8')
+  assert.equal(sources['battle/shop'].key,'a9f107c3dbd457ed')
+  assert.equal(sources['battle/shop-left'].key,'30f191ade273207e')
+  assert.equal(sources['battle/shop-right'].key,'75fee9db87d6c284')
+  for(const [key,sprite,width,height] of [
+    ['slot','Battle_Img_ZhuangBeiKuang',56,56],['select','Global_Img_Select',72,72],
+    ['owned','BattleEquip_owned',20,20],['order','BattleEquip_Icon_PreBuy_new',37,37],
+    ['active','BattleEquip_Icon_ZhuDong',27,20],['tab','Global_Frame_SelectBg3',126,91],
+    ['pattern','BattleEquip_Img_HuaWen1',114,33],['background','Global_Bg_Diban2',10,10],
+    ['frame','Global_Bg_Frame1',10,10],['blue','Global_Btn_Lv2Blue',119,48],
+    ['gold','Global_Btn_Lv2Yellow',119,48],['flip','Battle_Btn_Shezhi',33,33]
+  ]){
+    const file='gear-'+key+'.png',meta=sources[file]
+    assert.equal(meta.form,'battle/shop')
+    assert.equal(meta.atlas,'012_Battle_GroupCommon_Atlas_LOD3')
+    assert.equal(meta.sprite,sprite)
+    const [x,y,r,b]=meta.rect
+    assert.deepEqual([r-x,b-y],[width,height])
+    const png=readFileSync('web/assets/'+file)
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[width,height])
+    assert.ok(css.includes(file),file)
+  }
+})
