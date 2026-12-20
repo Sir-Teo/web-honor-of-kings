@@ -13,7 +13,7 @@ import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barragePower} from './luban.js'
 import {onPath} from './shadow.js'
-import {staffDamage} from './wukong.js'
+import {staffDamage,staffCritical} from './wukong.js'
 import {hammerDamage} from './wuyan.js'
 import {spearCount,spearPower} from './ying.js'
 import {iceDamage} from './zhaojun.js'
@@ -21,6 +21,8 @@ import {frozenBonus} from './common.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
+export const criticalRate=u=>Math.min(100,(u.bonus?.crit||0)+(u.hero.id===167?20:0))
+export const criticalMultiplier=u=>u.hero.id===167?staffCritical(u):2+(u.bonus?.critDamage||0)/100
 
 // Resolve damage before consuming marks, attack counters, or skill buffs.
 // Reading a health bar must not advance the next attack.
@@ -38,10 +40,10 @@ export function strike(g,u,v,power){
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
   if(id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
-  const rate=building?0:Math.min(100,(u.bonus?.crit||0)+(id===167?20:0))
+  const rate=building?0:criticalRate(u)
   const charge=(u.critCharge||0)+rate,critical=charge>=100
   if(id===167)power=staffDamage(u,v,t,power,critical)
-  else if(critical)power*=2+(u.bonus?.critDamage||0)/100
+  else if(critical)power*=criticalMultiplier(u)
   return {power,critical,hammer,charge:critical?charge-100:charge}
 }
 

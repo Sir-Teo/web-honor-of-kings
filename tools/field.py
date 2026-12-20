@@ -306,6 +306,10 @@ def verify_hero_info(data):
         assert (1210,115.6) in sizes['Panel'+str(i)]
     assert sizes['SkillFrame']==[(80,80)]*5 and sizes['SkillImg']==[(-4,-4)]*5
     assert sizes['SkillDesc']==[(772,0)]*5
+    assert sizes['Panel_HeroProp']==[(1094,363)]
+    for side in ('Left','Right'):
+        assert sizes[side+'NameList'] and sizes[side+'ValueList']
+    assert all(sizes['Bg'+str(i)]==[(0,40)] for i in range(1,6))
     assert colors['Text_Tittle']==[(221,235,255,255)]*5
     for name in ('Text_Detail','Text_CD','Text_EnergyCost'):
         assert colors[name]==[(149,180,224,255)]*5

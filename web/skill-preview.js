@@ -19,13 +19,20 @@ function baseUnit(hero,arcana){
 
 // Rebuild only from fields shared by the scoreboard and saved reports.
 // Never inspect transient buffs, cooldown timers or a player's planned build.
-export function reportSkills({hero,level,bag,arcana,common,ranks}){
-  const u=baseUnit(hero,arcana)
+export function reportUnit({hero,level,bag,arcana,common,ranks},base=false){
+  // An empty page grants no bonuses but keeps the hero's level defenses.
+  const u=baseUnit(hero,base?[]:arcana||[])
   u.level=level
   u.common=common
-  u.bag=bag.slice()
+  if(!base)u.bag=bag.slice()
   if(ranks)u.ranks=ranks.slice()
   refreshGear(u)
+  return u
+}
+
+export function reportSkills(record){
+  const u=reportUnit(record)
+  const {hero,ranks,common}=record
   const skills=hero.skills.map((_,i)=>({
     rank:ranks?.[i]??null,rows:skillRanks(u,i,0)
   }))

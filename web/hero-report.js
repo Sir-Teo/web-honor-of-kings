@@ -5,6 +5,7 @@ import {items,wealth,indexOf} from './equipment.js'
 import {reportSkills} from './skill-preview.js'
 import {rankTable} from './rank-table.js'
 import {matchKeys} from './match-keys.js'
+import {attributePanel} from './report-attributes.js'
 import {arcana,bonuses,summary} from './arcana.js'
 import {shadowInfo} from './gao.js'
 import {passives,passiveIcon} from './passives.js'
@@ -178,10 +179,10 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
   document.body.append(dialog)
   dialog.innerHTML=`<header><button aria-label="Previous hero"></button><img alt=""><div></div>
     <button aria-label="Next hero"></button><button aria-label="Close hero report"></button></header>
-    <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button><button>Build</button>${awards?'<button>Awards</button>':''}</nav><section></section>`
+    <nav><button>Damage</button><button>Equipment</button><button aria-label="Skills &amp; Arcana">Skills<span> &amp; Arcana</span></button><button>Build</button><button>Stats</button>${awards?'<button>Awards</button>':''}</nav><section></section>`
   const [prev,next,close]=dialog.querySelectorAll('header button')
   const tabs=[...dialog.querySelectorAll('nav button')],panel=dialog.querySelector('section')
-  let stepBuild,skillKey,index=g.heroes.indexOf(player),tab=showAwards?4:slot==null?0:1
+  let stepBuild,skillKey,index=g.heroes.indexOf(player),tab=showAwards?5:slot==null?0:1
   function render(){
     const u=g.heroes[index]
     dialog.querySelector('header img').src=art(u.hero)
@@ -189,12 +190,15 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i))
     stepBuild=null
     skillKey=null
-    panel.className=['matchups','matchEquipment','abilityList','matchBuild','matchAwards'][tab]
+    if(tab===4)panel.tabIndex=0
+    else panel.removeAttribute('tabindex')
+    panel.className=['matchups','matchEquipment','abilityList','matchBuild','matchAttributes','matchAwards'][tab]
     if(tab===0)damagePanel(panel,g,u)
     if(tab===1)equipmentPanel(panel,u,slot,copyGear)
     if(tab===2)skillKey=skillPanel(panel,u,g.settings||{})
     if(tab===3)stepBuild=buildPanel(panel,u,time,copyGear)
-    if(tab===4){
+    if(tab===4)attributePanel(panel,u)
+    if(tab===5){
       awardPanel(panel,awards.get(u),time)
       const play=panel.querySelector('.watchMvp')
       if(play)play.onclick=()=>showMvp(g,u.team)

@@ -4,7 +4,7 @@ import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,incomingDefense} from './structures.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
-import {basePower} from './strikes.js'
+import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {shieldStatus} from './zhaojun.js'
 import {wheelSettings} from './wheel-settings.js'
@@ -180,7 +180,7 @@ function stats(g){
   if(p.weapons?.has(1134)||p.magicItems?.has(1236)||p.defenseItems?.has(13310))list.push(['Savagery',p.master?.until>g.time?'Charged':p.masterReady>g.time?Math.ceil(p.masterReady-g.time)+'s':'Ready'])
   if(p.weapons?.has(1135))list.push(['Spark',(p.sparks||0)+' / 3'])
   if(p.weapons?.has(11210))list.push(['Mortal Punisher',p.punisherReady>g.time?Math.ceil(p.punisherReady-g.time)+'s':'Ready'])
-  if(p.bonus?.crit||p.hero.id===167)list.push(['Critical rate',Math.min(100,(p.bonus?.crit||0)+(p.hero.id===167?20:0))+'%'],['Critical damage',((p.hero.id===167?150:200)+(p.bonus?.critDamage||0))+'%'])
+  if(criticalRate(p))list.push(['Critical rate',display(criticalRate(p))+'%'],['Critical damage',display(criticalMultiplier(p)*100)+'%'])
   if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
   if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+Math.max(0,Math.ceil(p.veilReady-g.time)||0)+'s to refresh'])
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])

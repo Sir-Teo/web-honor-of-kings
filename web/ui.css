@@ -1904,9 +1904,13 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .heroReport header b{color:var(--gold);font-size:1.25em}
 .heroReport header small{display:block;font-size:.9em}
 .heroReport header img{width:3.35em;aspect-ratio:1;object-position:50% 22%;border:1px solid var(--gold);border-radius:50%}
-.heroReport nav button{flex:1;border:0;border-bottom:2px solid transparent;color:var(--pale);padding:.75em 0}
+.heroReport nav button{flex:1;border:0;border-bottom:2px solid transparent;color:var(--pale);padding:.75em 0;transition:none}
 .heroReport [aria-pressed=true]{color:var(--gold);background:linear-gradient(90deg,#b9803038,#f6c67415);border-color:var(--gold)}
 .heroReport nav [aria-pressed=true]{background:#235586 url(assets/hero-info-select.png) center/100% 100% no-repeat;color:white;border-color:#64c3ff}
+@media(max-width:650px){
+  .heroReport nav button{flex:1 1 auto;font-size:.92em}
+  .heroReport nav button span{display:none}
+}
 .heroReport section{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2em;overflow-y:auto;touch-action:pan-y;padding:1em;align-items:start;min-height:min(23em,56dvh)}
 .heroReport section>div{min-width:0}
 .heroReport h3,.heroReport strong,.heroReport dd{color:var(--gold)}
@@ -1953,6 +1957,18 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .reportAbilities .liveRanks{--title-height:0px;font-size:.88em;background:#05173199}
 .reportAbilities .liveRanks>small{display:block;padding:0 .75em;color:var(--pale);font-size:.95em}
 .reportArcana dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));column-gap:1.5em}
+.heroReport section.matchAttributes{grid-template-columns:1fr 1fr;gap:.9em;min-height:0;font-size:.92em}
+.matchAttributes table{border-spacing:0;width:100%;font-variant-numeric:tabular-nums;color:#ddebff}
+.matchAttributes th,.matchAttributes td{height:2.45em;padding:.4em .55em;text-align:right;font-weight:normal}
+.matchAttributes th:first-child{text-align:left}
+.matchAttributes thead{color:#95b4e0;position:sticky;top:0;background:#102b47}
+.matchAttributes tbody tr:nth-child(odd){background:#30609232}
+.matchAttributes td:first-of-type,.attributeNote{color:var(--pale)}
+.matchAttributes b{font-weight:normal;color:var(--gold)}
+.attributeNote{grid-column:1/-1;font-size:.95em;line-height:1.4}
+@media(max-width:720px){
+  .heroReport section.matchAttributes{grid-template-columns:1fr}
+}
 @media(pointer:coarse){.showRanks kbd{display:none}}
 @media(max-width:680px){
   .heroReport .reportSkill{grid-template-columns:3.45em 1fr auto;gap:.35em .7em;padding:.7em .2em}

@@ -16,7 +16,7 @@ async function run(){
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'report-'+name+width+'.jpg'})
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      await p.evaluate(async()=>{
+      const count=await p.evaluate(async()=>{
         const {heroes}=await import('./heroes.js')
         const {heroReport}=await import('./hero-report.js')
         const {levelUnit}=await import('./skill-preview.js')
@@ -26,6 +26,7 @@ async function run(){
         const legacy={...gao,ranks:undefined,common:undefined,arcana:undefined}
         const g={heroes:[mage,gao,legacy,...units],score:[0,0],settings:{keyboard:'azerty'}}
         heroReport(g,mage)
+        return units.length
       })
       await press('.heroReport nav button:nth-child(3)')
       await p.evaluate(()=>document.fonts.ready)
@@ -68,9 +69,9 @@ async function run(){
       assert.match(await p.innerText(panel),/Rank unknown/)
       assert.doesNotMatch(await p.innerText(panel),/Smite|NaN|undefined/)
       assert.equal(await p.locator('.reportAbilities [aria-current]').count(),0)
-      const errorsInRoster=await p.evaluate(()=>{
+      const errorsInRoster=await p.evaluate(count=>{
         const d=document.querySelector('.heroReport'),list=d.querySelector('.abilityList'),issues=[]
-        for(let i=0;i<21;i++){
+        for(let i=0;i<count;i++){
           d.querySelector('[aria-label="Next hero"]').click()
           for(const b of list.querySelectorAll('button')){
             b.click()
@@ -80,8 +81,22 @@ async function run(){
           }
         }
         return issues
-      })
+      },count)
       assert.deepEqual(errorsInRoster,[])
+      await press('.heroReport nav button:text-is("Stats")')
+      await capture('stats')
+      await next()
+      assert.equal(await p.locator('.matchAttributes tbody tr').count(),18)
+      assert.deepEqual(await p.evaluate(count=>{
+        const d=document.querySelector('.heroReport'),issues=[]
+        for(let i=0;i<count+3;i++){
+          d.querySelector('[aria-label="Next hero"]').click()
+          for(const el of d.querySelectorAll('nav,.matchAttributes,.matchAttributes>div')){
+            if(el.scrollWidth>el.clientWidth+1||/NaN|undefined/.test(el.innerText))issues.push(d.querySelector('header b').innerText)
+          }
+        }
+        return issues
+      },count),[])
       await press('[aria-label="Close hero report"]')
       await p.waitForSelector('.heroReport',{state:'detached'})
       assert.deepEqual(errors,[])
