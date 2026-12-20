@@ -802,7 +802,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         if(u.hero?.id===193){
           const armored=defeat?defeat.armored:u.armorUntil>t
-          setArmor(m,armored)
+          setArmor(m,armored,defeat||reduced.matches?undefined:8-(u.armorUntil-t))
           if(armored&&m.clips[a+'_Suit'])a+='_Suit'
         }
         const legacy=defeat?defeat.legacy:u.legacyUntil>t

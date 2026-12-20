@@ -356,7 +356,7 @@ function draft(library=false,setup){
       camera.bottom=-.3+rise
       camera.updateProjectionMatrix()
     }
-    if(model.suit)setArmor(model,armored)
+    if(model.suit)setArmor(model,armored,viewer.held()||reduced.matches?undefined:(now-armorAt)/1000)
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle

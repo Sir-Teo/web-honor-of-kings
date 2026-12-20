@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 
 import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
+import {armorPhase} from './armor-material.js'
 
 const cache = new Map()
 // Share successful and pending loads across previews and matches. A network
@@ -35,6 +36,14 @@ function attachLight(body,light,wings=false){
 }
 
 export async function loadBody(id,detail=false,lit=detail) {
+  if(id===193&&lit){
+    const [make,mask]=await Promise.all([
+      bodyFactory(id),cached('193-mask',()=>new T.TextureLoader().loadAsync('./assets/193-mask.png')).catch(()=>null)
+    ])
+    const body=make()
+    body.armorMask=mask
+    return body
+  }
   if(id===110&&lit){
     const [make,armor,wings]=await Promise.all([
       bodyFactory(id),heroLight('110').catch(()=>null),heroLight('110-wings').catch(()=>null)
@@ -185,10 +194,11 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false){
   return group
 }
 
-export function setArmor(model,on){
+export function setArmor(model,on,age){
   // LaFeiEri_Suit_Low adds plates, a helmet and blade extensions.
   // The arms, thighs and sword underneath are on LaFeiEri_Low.
   model.suit.visible=on
+  if(on)armorPhase(model.suit,age)
 }
 
 // Optional clips may key extra wing and accessory transforms. Capture them

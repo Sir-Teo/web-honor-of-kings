@@ -15592,5 +15592,23 @@
   "hero-outline/538": {
     "key": "55ffa6b1e7020e9b",
     "sha256": "cb3299b65b51a83852a7117f90c9cbe1975323b30a8e3a4d2537ec4e9f65e4dd"
+  },
+  "193-suit/shader": {
+    "key": "118a5c20e3e1630c",
+    "sha256": "afc2520d345d499fdccbbdfdaec74cac981346db54120ed142301d2ea61cde24"
+  },
+  "193-suit/material": {
+    "key": "ebb436aed90e7460",
+    "sha256": "10b648fc278229ddb473efbbc459c6267ffa512b1b4e9397b4ecb93ecce02985"
+  },
+  "193-suit/_DissolveTex": {
+    "key": "5c739f6f0e967700",
+    "sha256": "3c07677bae1d9511377a0fc4d96542805d967124c5475e436b1f3de62a07ef89"
+  },
+  "193-mask.png": {
+    "key": "48bda6b01ad6184c",
+    "sha256": "6aa643e9bf700d2663e0bd37df1037898ec4427517b353e823c9bf6cbb8e7016",
+    "texture": "Hero_Dissolve_Mask",
+    "match": "provisional noise substitute"
   }
 }

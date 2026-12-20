@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
+import {armorMaterial} from './armor-material.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
@@ -88,7 +89,9 @@ export function lightBody(body,quality){
     part.castShadow=true
     if(!part.isSkinnedMesh)return
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()
-    part.material.onBeforeCompile=part.material.heroLight?shadeMapped:shade
+    if(part===body.suit&&body.armorMask){
+      if(!part.dissolve)armorMaterial(part,body.armorMask,shade)
+    }else part.material.onBeforeCompile=part.material.heroLight?shadeMapped:shade
     if(outlined&&part!==body.suit&&!part.outline)outlineSkin(part,body.preview)
   })
 }

@@ -11,7 +11,7 @@ async function main(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const result=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
-      const {loadActor,fadeBody,animate,motion}=await import('./models.js')
+      const {loadActor,fadeBody,animate,motion,setArmor}=await import('./models.js')
       const {lightBody}=await import('./lighting.js')
       const {outline}=await import('./assets/hero-outline.js')
       const renderer=new T.WebGLRenderer({alpha:true})
@@ -24,7 +24,7 @@ async function main(){
         const gl=renderer.getContext(),pixels=new Uint8Array(384*384*4)
         gl.readPixels(0,0,384,384,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
         let count=0
-        for(let i=3;i<pixels.length;i+=4)if(pixels[i])count++
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i]||pixels[i+1]||pixels[i+2]||pixels[i+3])count++
         return count
       }
       let skins=0
@@ -58,13 +58,42 @@ async function main(){
         samples.push(full-bare)
         scene.remove(body)
       }
+      const kaizer=await loadActor(193,'standard',true)
+      lightBody(kaizer,'standard')
+      animate(kaizer,await motion(193,'Idle_Suit'),.35)
+      scene.add(kaizer)
+      // Isolate the plates and read both color and shadow coverage.
+      kaizer.normal.visible=false
+      const ages=[0,.17,.4,7.83,8,undefined]
+      const phases=()=>ages.map(age=>{
+        setArmor(kaizer,true,age)
+        return coverage()
+      })
+      const plates=phases()
+      scene.overrideMaterial=kaizer.suit.customDepthMaterial
+      const depth=phases()
+      scene.overrideMaterial=null
+      setArmor(kaizer,false)
+      if(coverage())throw Error('expired suit visible')
+      for(const [quality,webgl] of [['eco',true],['high',false]]){
+        const body=await loadActor(193,quality,webgl,true)
+        lightBody(body,quality)
+        setArmor(body,true,0)
+        if(body.armorMask||body.suit.dissolve||!body.suit.visible)throw Error('unexpected fallback')
+      }
       renderer.dispose()
-      return {skins,samples}
+      return {skins,samples,plates,depth}
     })
     assert.deepEqual(errors,[])
     assert.equal(result.skins,20)
     assert.ok(result.samples.every(v=>v>50),JSON.stringify(result))
     assert.ok(result.samples[0]>result.samples[2])
+    for(const [empty,start,full,end,expired,held] of [result.plates,result.depth]){
+      assert.equal(empty,0)
+      assert.equal(expired,0)
+      assert.equal(full,held)
+      assert.ok(start>0&&start<full&&end>0&&end<full,JSON.stringify(result))
+    }
     console.log(result)
   }finally{await browser.close()}
 }
