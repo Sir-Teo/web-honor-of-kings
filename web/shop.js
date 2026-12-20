@@ -4,7 +4,7 @@ import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
-import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder} from './equipment.js'
+import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} from './equipment.js'
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
@@ -156,7 +156,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
   function description(item,deal){
     const queued=player.preorder===item.id
     const reason=deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
-      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.keep.length>=6?'Inventory full':
+      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?'Inventory full · Select an item in your bag to sell it.':
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
         <p>${note(item)}</p>
@@ -259,8 +259,10 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     list.classList.toggle('recipe',focus>=0)
     if(focus>=0)return recipe()
     let order=items.map((item,i)=>i).filter(i=>category==='All'||items[i].category===category)
-    if(buying&&order.includes(settings.order)){
-      order.splice(order.indexOf(settings.order),1);order.unshift(settings.order)
+    const blocked=buying&&player.bag.length===6?quickStatus(player,plan).blocked:null
+    const first=blocked??settings.order
+    if(buying&&order.includes(first)){
+      order.splice(order.indexOf(first),1);order.unshift(first)
     }
     if(mode==='detailed'){
       for(const button of tiers){
@@ -352,7 +354,13 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     }).join('')}${item?`<button id="sell">Sell +${resale(player.bag[selected])}</button>`:''}</div>`
     if(!item){
       footer.prepend(toggle)
-      if(player.preorder){
+      if(blocked!=null){
+        const warning=document.createElement('button')
+        warning.id='blockedOrder'
+        warning.textContent='Inventory full · '+items[blocked].name
+        warning.onclick=()=>inspect(blocked)
+        footer.querySelector('p').replaceWith(warning)
+      }else if(player.preorder){
         const i=indexOf(player.preorder),order=document.createElement('button')
         order.id='currentOrder'
         order.textContent='Preordered · '+items[i].name

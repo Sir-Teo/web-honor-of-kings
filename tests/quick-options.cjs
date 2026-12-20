@@ -103,6 +103,31 @@ async function run(){
       assert.match(await p.getAttribute('#quick','aria-label'),/at no cost/)
       await press('#quick')
       assert.deepEqual(await p.evaluate(()=>[g.player.boots,g.player.gold,g.player.buildLog.at(-1).action]),[1423,0,'swap'])
+      await p.evaluate(async()=>{
+        const {purchase,indexOf}=await import('./equipment.js'),{settings}=await import('./lobby.js')
+        const player=g.player
+        settings.builds[player.hero.id]=[1423,1124,1221,1212,1212,1212]
+        player.gold=5000
+        for(let i=0;i<4;i++)purchase(player,indexOf(1212))
+        player.gold=820
+      })
+      await p.waitForSelector('#shop.blocked')
+      assert.match(await p.getAttribute('#shop','aria-label'),/Inventory full · Large Rod/)
+      assert.match(await p.locator('#shop b').evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/shop-blocked.png/)
+      assert.equal(await p.isVisible('#quick'),false)
+      if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'blocked-'+width+'.jpg'})
+      await press('#shop')
+      assert.match(await p.innerText('#blockedOrder'),/Large Rod/)
+      await press('#blockedOrder')
+      assert.match(await p.innerText('.recipe .recipeInfo'),/Inventory full/)
+      assert.equal(await p.evaluate(()=>g.player.bag.length),6)
+      await press('#recipeBack')
+      await press('.inventory button:last-child')
+      await press('#sell')
+      assert.equal(await p.isVisible('#blockedOrder'),false)
+      await press('#resume')
+      await p.waitForSelector('#quick[aria-label*="Large Rod"]')
+      assert.equal(await p.isVisible('#shop.blocked'),false)
       assert.deepEqual(errors,[])
       console.log(width,'two offers, movement, shortcut, individual charges and component credit passed')
       await p.close()

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus} from '../web/equipment.js'
 
 function shopper(h=heroes[0]){
   const p=new Match(h).player
@@ -30,6 +30,26 @@ test('quick buy offers distinct components in recipe order and stops at an affor
   assert.equal(purchase(p,indexOf(1311)),true)
   assert.deepEqual(choices(820,1124),[[1221,820],[1218,300]])
   assert.deepEqual(choices(1740,1124),[[1231,1740]])
+})
+
+test('the full inventory warning only marks affordable targets blocked by space',()=>{
+  const p=shopper()
+  p.common='flash'
+  const plan=[1421,1111,1111,1311,1311,1311]
+  for(const id of plan)assert.ok(purchase(p,indexOf(id)))
+  const check=ids=>quickStatus(p,ids).blocked
+  assert.equal(check(plan),null)
+  assert.equal(check([1422,1511,1349]),null)
+  assert.equal(check([1111,1111,1111]),indexOf(1111))
+  assert.equal(check([1221,1121]),null)
+  assert.equal(check([1221]),indexOf(1221))
+  p.gold=819
+  assert.equal(check([1221]),null)
+  p.gold++
+  assert.ok(preorder(p,1121))
+  assert.equal(check([1221]),null)
+  assert.ok(purchase(p,indexOf(1121)))
+  assert.equal(check([1221]),null)
 })
 
 test('every recipe uses cheaper components and an exported APK icon',()=>{

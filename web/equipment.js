@@ -165,8 +165,10 @@ export function quote(u,i){
   const parts=(swap?[exchange]:item.recipe).map(consume)
   const needsPearl=item.id===1349||item.recipe.includes(1349)&&!used.includes(indexOf(1349))
   const locked=needsPearl&&(u.roamClock||0)<1200
-  const allowed=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&(!item.jungle||u.common==='smite')&&keep.length<6&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
-  return {cost,keep,used,parts,swap,swapWait,locked,allowed,affordable:allowed&&u.gold>=cost}
+  const compatible=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&
+    (!item.jungle||u.common==='smite')&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
+  const needsSlot=compatible&&keep.length>=6,allowed=compatible&&!needsSlot
+  return {cost,keep,used,parts,swap,swapWait,locked,needsSlot,allowed,affordable:allowed&&u.gold>=cost}
 }
 
 function equip(u,bag){
@@ -382,13 +384,25 @@ function purchaseChoices(u,{i,deal},limit){
   return choices
 }
 
-export function quickOffers(u,ids,limit=2){
+export function quickStatus(u,ids,limit=2){
+  const status={offers:[],blocked:null}
   if(u.preorder){
     const i=indexOf(u.preorder),deal=quote(u,i)
-    if(deal?.allowed)return purchaseChoices(u,{i,deal},limit)
+    if(deal?.allowed){
+      status.offers=purchaseChoices(u,{i,deal},limit)
+      return status
+    }
   }
-  const next=buildTarget(u,ids)
-  return next?purchaseChoices(u,next,limit):[]
+  const next=buildTarget(u,ids,status)
+  if(next){
+    status.offers=purchaseChoices(u,next,limit)
+    if(status.offers.length)status.blocked=null
+  }
+  return status
+}
+
+export function quickOffers(u,ids,limit=2){
+  return quickStatus(u,ids,limit).offers
 }
 
 export function recommend(u,ids){
@@ -415,12 +429,15 @@ export function nextBuildItem(u,ids){
   return next
 }
 
-function buildTarget(u,ids){
+function buildTarget(u,ids,status){
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
+    // Image_EquipRcmdLock indicates an affordable recommendation that
+    // cannot fit. Check other restrictions before suggesting a free slot.
+    if(status&&status.blocked==null&&deal.needsSlot&&u.gold>=deal.cost)status.blocked=i
     if(deal.swap||!deal.allowed)continue
     return {i,deal}
   }

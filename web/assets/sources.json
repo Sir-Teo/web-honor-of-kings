@@ -16453,6 +16453,18 @@
     "form": "battle/signal-form",
     "border": 0
   },
+  "shop-blocked.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      44,
+      258,
+      63,
+      277
+    ],
+    "sprite": "Battle_Img_TanHao",
+    "form": "battle/signal-form",
+    "border": 0
+  },
   "auto-purchase/health": {
     "key": "c3ea773931f200bb",
     "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"

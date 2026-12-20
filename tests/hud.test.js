@@ -60,7 +60,17 @@ test('combat HUD rectangles fit their APK textures and all required bars and sta
   }
 })
 
-test('battle equipment graphics match the shop form, both layouts and the shared battle atlas',()=>{
+test('the Quick Buy warning uses the Equipment button artwork from the battle form',()=>{
+  const file='shop-blocked.png'
+  const sprite=JSON.parse(readFileSync('web/assets/sources.json'))[file]
+  assert.equal(sprite.form,'battle/signal-form')
+  assert.equal(sprite.sprite,'Battle_Img_TanHao')
+  assert.deepEqual(sprite.rect,[44,258,63,277])
+  const png=readFileSync('web/assets/'+file)
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[19,19])
+})
+
+test('battle equipment graphics match the shop form, three layouts and the shared battle atlas',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
   const css=readFileSync('web/shop.css','utf8')
   assert.equal(sources['battle/shop'].key,'a9f107c3dbd457ed')

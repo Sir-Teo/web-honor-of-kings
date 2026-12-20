@@ -332,6 +332,7 @@ def export_battle_hud():
             ('shop-price','Frame_JiaGeBg',12,12),
             ('shop-info','Global_Frame_JianBian2',100,10),
             ('shop-exchange','Img_Exchange',19,19),
+            ('shop-blocked','Img_TanHao',19,19),
             ('ping-attack','Signal_Voice_Atk',42,42),
             ('ping-retreat','Signal_Voice_Def',42,42),
             ('ping-gather','Signal_Voice_Set',42,42),
@@ -572,6 +573,8 @@ def verify_battle_controls(data):
     equip=child(controls['Panel_Equip'],'EquipBtn')
     plate=child(equip,'Img_BuyBg')
     coin=child(child(equip,'Image_GoldCoin'),'Image_GoldCoin')
+    lock=child(equip,'Image_EquipRcmdLock')
+    assert size(lock)==(28,28) and references(lock,'Battle_Img_TanHao')
     assert size(plate)==(76,76) and references(plate,'Battle_Entrance')
     assert size(coin)==(40,40) and references(coin,'Battle_Icon_Gold')
     panel=child(controls['Panel_Equip'],'Panel_quicklyBuy')

@@ -849,6 +849,10 @@ dialog:has(.gallery){
 }
 #shop::before{content:'';width:2.1em;height:2.1em;background:url(assets/shop-coin.png) center/contain no-repeat}
 #shop b{font-size:.94em;font-variant-numeric:tabular-nums}
+#shop.blocked b:after{
+  content:"";position:absolute;top:-12%;right:-12%;width:37%;height:37%;
+  background:url(assets/shop-blocked.png) center/contain no-repeat;pointer-events:none
+}
 #purchaseArea{
   position:absolute;left:calc(1% + 4.4em);width:13em;pointer-events:none;
   display:flex;flex-direction:column;align-items:flex-start;gap:.6em;
@@ -1975,7 +1979,8 @@ dialog.popular{padding:0;width:min(784px,96vw);overflow:hidden;font-size:clamp(1
 .equipment .goods [data-buy]{flex:1}
 .equipment .goods [data-recipe]{justify-content:center;border-top:0;color:#b8dbff;background:#264b70;padding:.5em;font-size:.92em}
 .equipment .goods .ordered{border-color:var(--gold);color:var(--gold);background:#443827}
-#currentOrder{display:block;max-width:calc(100% - 8em);padding:.4em;color:var(--gold);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#currentOrder,#blockedOrder{display:block;max-width:calc(100% - 8em);padding:.4em;color:var(--gold);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#blockedOrder{background:#102a47 url(assets/shop-blocked.png) .35em center/1.2em no-repeat;padding-left:1.85em}
 .equipment .goods.recipe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);text-align:left;gap:1em}
 .recipeInfo{padding:1em;background:#09203b99;border:1px solid #95c0e338}
 .recipeInfo>div,.recipeActions{display:flex;align-items:center;gap:.7em}

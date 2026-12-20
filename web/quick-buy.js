@@ -1,22 +1,30 @@
-import {items,indexOf,purchase,quickOffers} from './equipment.js'
+import {items,indexOf,purchase,quickStatus} from './equipment.js'
 import {matchBuild} from './loadouts.js'
 
 // Both buttons use the same ordered recipe as auto-buy. Recheck the
 // displayed price on release in case a countdown just spent the gold.
 export function quickBuy(root,game,settings,paused){
   const player=game.player
-  const total=root.querySelector('#shop b')
+  const shop=root.querySelector('#shop'),total=shop.querySelector('b')
+  const label=shop.getAttribute('aria-label'),title=shop.title
   const buttons=[...root.querySelectorAll('#purchaseArea button')]
-  const offers=()=>quickOffers(player,matchBuild(player,settings))
+  const status=()=>quickStatus(player,matchBuild(player,settings))
   const same=(a,b)=>a?.i===b?.i&&a?.cost===b?.cost
-  let shown=[],preorder,gold
+  let shown=[],preorder,gold,blocked=null
   function refresh(){
     const balance=Math.floor(player.gold)
     if(balance!==gold){
       total.textContent=balance
       gold=balance
     }
-    const next=offers()
+    const {offers:next,blocked:missing}=status()
+    if(blocked!==missing){
+      blocked=missing
+      const message=blocked==null?'':' · Inventory full · '+items[blocked].name
+      shop.classList.toggle('blocked',blocked!=null)
+      shop.setAttribute('aria-label',label+message)
+      shop.title=title+message
+    }
     const order=player.autoOrder
     const seconds=order&&same(order,next[0])?Math.max(1,Math.ceil(order.at-game.time))+'s':null
     const first=buttons[0]
@@ -43,7 +51,7 @@ export function quickBuy(root,game,settings,paused){
   function buy(i){
     const offer=shown[i]
     if(paused()||!offer)return
-    if(same(offers()[i],offer))purchase(player,offer.i)
+    if(same(status().offers[i],offer))purchase(player,offer.i)
     refresh()
   }
   buttons.forEach((button,i)=>{
