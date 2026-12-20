@@ -11,8 +11,25 @@ import {strikes} from './assets/strike-origins.js'
 // Wuyan's third swing lands on the floor one frame after first contact.
 function lead(id,index,low){
   if(id===129)return .05
+  if(id===153)return [.15,.1,.055][index]
   if(id===167)return index===2?.04:index===0?(low?.095:.085):(low?.073:.064)
   return index===2?-1/30:index===0?.12:.085
+}
+
+// Sample the emitter once so seeking in previews and replaying the same
+// attack at a different frame rate retain the same spread and lifetimes.
+function streaks(part){
+  const {layer,pivot,start}=part
+  if(!layer.rate)return [part]
+  const interpolate=([min,max],fraction)=>min+(max-min)*fraction
+  return Array.from({length:Math.ceil(layer.duration*layer.rate)},(_,i)=>{
+    const angle=i*2.39996323,r=layer.radius*Math.sqrt((.13+i*.57)%1)
+    const size=interpolate(layer.size,(.3+i*.71)%1)
+    const origin=pivot.clone()
+    origin.translateX(r*Math.cos(angle)).translateY(r*Math.sin(angle))
+    return {...part,pivot:origin,start:start+i/layer.rate,layer:{...layer,count:1,
+      life:interpolate(layer.life,(.45+i*.37)%1),width:[[0,size]]}}
+  })
 }
 
 function mount(chain){
@@ -55,6 +72,7 @@ export function weaponSwings(scene,id,data,maps,low){
     const age=lead(id,i,low)
     return {base:axeMount(data,i,age,false),long:axeMount(data,i,age,true)}
   })
+  const pools=[]
   const attacks=data.layers.map((layers,index)=>layers.map(layer=>{
     const tex=maps.get(layer.file)
     const [sx,sy,x,y]=layer.uv
@@ -67,6 +85,7 @@ export function weaponSwings(scene,id,data,maps,low){
     const pool=effectPool(scene,geometry,tex,{
       blending:layer.normal?T.NormalBlending:T.AdditiveBlending,alphaMap:preview&&layer.opaque?tex:null
     })
+    pools.push(pool)
     const pivot=mount(layer.chain)
     let extended
     if(axes){
@@ -86,7 +105,7 @@ export function weaponSwings(scene,id,data,maps,low){
     // visible through it, especially with a front-facing draft camera.
     const strength=layer.normal?.68:preview&&layer.name==='axe-halo'?.52:1
     return {pool,pivot,layer,start,strength,extended}
-  }))
+  }).flatMap(streaks))
   function draw(index,elapsed,point,yaw=0,fade=1,extra=0){
     if(!attacks[index])return
     if(!preview){
@@ -158,7 +177,7 @@ export function weaponSwings(scene,id,data,maps,low){
       const intervals=strikes[id][m.index][0]/contactFraction(id,m.index)
       draw(m.index,m.progress*intervals/30,point,m.yaw,m.fade,u.swingMotion.axeExtension)
     },
-    finish(){for(const layers of attacks)for(const {pool} of layers)pool.finish()}
+    finish(){for(const pool of pools)pool.finish()}
   }
 }
 

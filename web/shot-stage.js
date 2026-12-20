@@ -5,7 +5,7 @@ import {muzzles} from './assets/shot-origins.js'
 import {strikes} from './assets/strike-origins.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
-const arcWidth={117:2.3,129:3.4,167:2.65}
+const arcWidth={117:2.3,129:3.4,153:2.75,167:2.65}
 
 // Tilt down for the two horizontal swings. Leave room overhead for the chop.
 export function arcHeight(id,index){
@@ -20,7 +20,11 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0
     const [,x,,z]=strike
     const reach=Math.abs((z+extension)*Math.sin(turn)-x*Math.cos(turn))+.55
     const {zoom=1,rise=0}=base||{}
-    const width=index<3&&arcWidth[id]
+    // Gao's second sweep has a wider glow. The last attack stretches
+    // forward, so it needs extra space only when seen from the side.
+    let width=index<3&&arcWidth[id]
+    if(id===153&&index===1)width=3.45
+    if(id===153&&index===2)width=Math.max(width,5.6*Math.abs(Math.sin(turn)))
     const extent=Math.max(reach,(width||0)+extension*Math.abs(Math.sin(turn)))
     // Leave room above the overhead axe and below both hammer rings.
     let maxZoom=width?.8:1

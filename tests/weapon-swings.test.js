@@ -34,11 +34,11 @@ function attack(id,swing,duration){
   return {u,t}
 }
 
-test('each staff, axe and hammer attack links its mobile prefab, material, texture and mesh',()=>{
+test('each staff, axe, blade and hammer attack links its mobile prefab, material, texture and mesh',()=>{
   const keys=new Set(),textures=new Set()
-  for(const id of [117,129,167])for(const tier of [3,4]){
+  for(const id of [117,129,153,167])for(const tier of [3,4]){
     const {data}=setup(id,tier)
-    const name={117:'zhongwuyan',129:'DianWei',167:'Wukong'}[id]
+    const name={117:'zhongwuyan',129:'DianWei',153:'LanLingWang',167:'Wukong'}[id]
     for(const [i,layers] of data.layers.entries()){
       keys.add(sources[`swings/${name}_attack_0${i+1}_LOD${tier}/prefab`].key)
       for(const layer of layers){
@@ -54,8 +54,44 @@ test('each staff, axe and hammer attack links its mobile prefab, material, textu
       }
     }
   }
-  assert.equal(keys.size,18)
-  assert.equal(textures.size,13)
+  assert.equal(keys.size,24)
+  assert.equal(textures.size,17)
+})
+
+test('Gao keeps the blade fade on Low and adds two layers to each swing on Standard',()=>{
+  for(const tier of [3,4]){
+    const {data,fx,finish}=setup(153,tier,true)
+    const blade=data.geometry['shadow-blade']
+    assert.equal(blade.rgba.length,42*4)
+    assert.equal(new Set(blade.rgba.filter((_,i)=>i%4===3)).size,6)
+    for(const i of [0,1]){
+      fx.draw(i,.3)
+      const names=finish().map(m=>m.name).sort()
+      assert.deepEqual(names,tier===4?['swing-shadow-blade']:
+        ['swing-shadow-base','swing-shadow-blade','swing-shadow-glow'])
+      fx.draw(i,.61)
+      assert.deepEqual(finish(),[])
+    }
+  }
+})
+
+test('Gao’s third attack follows its emission rate and can seek without stale streaks',()=>{
+  for(const tier of [3,4]){
+    const {data,fx,finish}=setup(153,tier)
+    const [ray]=data.layers[2]
+    assert.equal(ray.rate,tier===3?25:10)
+    assert.equal(ray.duration,.5)
+    const sample=t=>{
+      fx.draw(2,t,point)
+      return finish().map(m=>m.matrix.toArray())
+    }
+    const atContact=sample(.3)
+    assert.equal(atContact.length,tier===3?2:1)
+    assert.ok(atContact.flat().every(Number.isFinite))
+    assert.deepEqual(sample(.9),[])
+    assert.deepEqual(sample(.3),atContact)
+    assert.deepEqual(sample(.2),[])
+  }
 })
 
 test('the low tier retains the rotating axe edge and blade but omits the shadow and halo',()=>{

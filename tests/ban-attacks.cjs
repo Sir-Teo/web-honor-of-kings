@@ -96,6 +96,11 @@ async function run(){
           if(id===123){
             assert.ok(shot.layers.includes('LuBu_'+['edge','edge','core','heavy-edge'][i]))
           }
+          if(id===153){
+            assert.ok(shot.layers.includes(i===2?'swing-shadow-ray':'swing-shadow-blade'))
+            assert.equal(shot.layers.includes('swing-shadow-glow'),width!==740&&i!==2)
+            if(process.env.BOW_CAPTURE)await stage.screenshot({path:process.env.BOW_CAPTURE+'gao-'+width+'-'+i+'.jpg'})
+          }
           if(id===129){
             assert.ok(shot.layers.includes('swing-axe-edge')&&shot.layers.includes('swing-axe-blade'))
             assert.equal(shot.layers.includes('swing-axe-halo'),width!==740)
