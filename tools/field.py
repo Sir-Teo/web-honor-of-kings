@@ -15,6 +15,7 @@ from lobby import export_lobby
 from ban_pick import export_ban_pick
 from end_banner import export_end_banner
 from settlement import export_settlement
+from mvp import export_mvp
 from shadow_warning import export_shadow_warning
 from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units, export_map_indicators
@@ -189,6 +190,7 @@ def export_field():
     export_ban_pick()
     export_end_banner()
     export_settlement()
+    export_mvp()
     export_shadow_warning()
     export_target_rings()
     export_defense_flashes()

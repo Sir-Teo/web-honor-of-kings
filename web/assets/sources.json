@@ -12077,6 +12077,82 @@
     "sha256": "ad0e7a50e439726c016191409237c1ef00ba3772c1b1b5b6e2e51d877ec51ada",
     "match": "visual"
   },
+  "mvp-crest-5.png/texture": {
+    "key": "6e70ab22fc3d2cb4",
+    "sha256": "ee63d8f59572fd871071f9f4fc6ade05ffc33c6c29b69cc41b83dbc65a928584"
+  },
+  "mvp-crest-5.png": {
+    "key": "83f6afef71942c01",
+    "sha256": "20cd50fde467e1630e25959411d625cc80e3af5bc61331ea348d5ff5d27cee8a"
+  },
+  "mvp-crest-6.png/texture": {
+    "key": "82e6fe3c10b15fd5",
+    "sha256": "61bb1b5206fa7ad4a65decd4c6d0dad86e7518dbd47116a15d9da0e4950f78de"
+  },
+  "mvp-crest-6.png": {
+    "key": "932313eee1fd6457",
+    "sha256": "8ba8811ca20cc37f567a79544d1501c1ca0fbc179ce867288969c7634798c514"
+  },
+  "mvp-crest-7.png/texture": {
+    "key": "2e2d21e5bc54cc81",
+    "sha256": "0b5def19f7a0b2365f15b410886959422e2ba9783534a9f0de0c61b68574ae94"
+  },
+  "mvp-crest-7.png": {
+    "key": "58d7e9428a834c29",
+    "sha256": "541b84bc7f5fc3f0d470fc7269ef7d60d78cbe861b943362db8199bad152ebd7"
+  },
+  "mvp-crest/material/4d7e9328ff974ecf": {
+    "key": "4d7e9328ff974ecf",
+    "sha256": "ffe81532917ee7e0a96a6962f68cd1a8d9cce5cc2b64b23bfdb92734bd13aec3"
+  },
+  "mvp-crest/material/4eee699c5c9a4b7a": {
+    "key": "4eee699c5c9a4b7a",
+    "sha256": "6fee64beb956c789ae7587a5e67219d10729db6754ce4541d6762ff392120102"
+  },
+  "mvp-crest/material/30ea3ff622771d88": {
+    "key": "30ea3ff622771d88",
+    "sha256": "6ebc05f68b5e1d335ae90527efe768f20aab5b3033aa437165f5f48cd0b2b0f3"
+  },
+  "mvp-crest/material/2eec7cf1bcc7fca2": {
+    "key": "2eec7cf1bcc7fca2",
+    "sha256": "fb5f20c80ce9e3eb2ea674e0b64d97a01de090787cb2e440c8af61cea22d5dae"
+  },
+  "mvp-crest/material/40b9a435d28c01e3": {
+    "key": "40b9a435d28c01e3",
+    "sha256": "2e3164617396cee5d38437eff8bd3bf321c449b8ed16efa59583c324428238e7"
+  },
+  "mvp-crest/material/26d6d25f349cc876": {
+    "key": "26d6d25f349cc876",
+    "sha256": "3af39926d274da4c65ea2419255c609c7875c456afdca11e038b8119d943ff47"
+  },
+  "mvp-crest/material/72135b656033a584": {
+    "key": "72135b656033a584",
+    "sha256": "82d5a58bd8162b9cfa6b5f724d0e35bae6b7951f340a7fb15ff905d0c9ec750b"
+  },
+  "mvp-crest/material/182b4aaf0ae3947f": {
+    "key": "182b4aaf0ae3947f",
+    "sha256": "896679c084734fea99b3882e1c5657e916c3185fa41160e21950604bbb35d46f"
+  },
+  "mvp-crest/prefab": {
+    "key": "967d4727c40354e2",
+    "sha256": "b837ca31e1973bc9d0383d3928806414398351c8b43c7b21de1de20c0c54b10d"
+  },
+  "mvp-crest/controller": {
+    "key": "8edc6ffa1cde4cfc",
+    "sha256": "01d2c7a2a302d12a29659fe78d1eaf0c3c13bd159144f37a1fda901b45b2812e"
+  },
+  "mvp-crest/geometry": {
+    "key": "4be5959d799ead7b",
+    "sha256": "9b12cdcb39ae35a43e7d7582117f41aef8f427d4603d7c50d606e06b659d7723"
+  },
+  "mvp-crest/c913e328fb64250b": {
+    "key": "c913e328fb64250b",
+    "sha256": "4cbc0f857fc561e6c95d254f8c3be07a3ae00463e19a28931ef0f599cbd869e8"
+  },
+  "mvp-crest/2c3b9ec47ed61a25": {
+    "key": "2c3b9ec47ed61a25",
+    "sha256": "b2931ced2166494dfc36bc04b5b2600a69e463dee86636f944b2f8af40d53344"
+  },
   "shadow-warning/prefab": {
     "key": "49c3a00bfb3629f2",
     "sha256": "8e15bd84906f3bf769a90f6c5619b79d50f32eba876074ff6ab631bf15fa7e02"

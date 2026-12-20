@@ -114,9 +114,10 @@ def decode(d,nodes,*,ui=False,materials=None):
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
-                # Activation and skinned material curves each take one scalar.
-                if kind==137 and materials is not None:bindings.append(((path,attr),0))
-                elif kind in (1,137):bindings.append((None,0))
+                # CanvasGroup alpha and skinned material curves each take
+                # one scalar alongside the animated transform tracks.
+                if kind in (137,225) and materials is not None:bindings.append(((path,attr),0))
+                elif kind in (1,137,225):bindings.append((None,0))
                 elif kind==4 and attr in props:bindings.append((lookup.get(path),attr))
                 else:break
             if len(bindings)!=n:continue
