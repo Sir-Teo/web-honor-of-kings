@@ -1,3 +1,4 @@
+import {loadingScreen} from './loading.js'
 import {statusStrip} from './status-ui.js'
 import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
@@ -62,7 +63,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const desktop=()=>root.classList.contains('desktop')
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
-    <div id="battleControls">
+    <div id="battleControls" inert>
     <canvas id="aimInset" width="350" height="210" aria-label="Long-range aim" hidden></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
     <canvas id="mini" aria-keyshortcuts="End" aria-label="Drag to look around. Right-click to walk. Right-click the opening badge or press End to follow the lane guide. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
@@ -116,7 +117,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stopSounds()
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
-  $('.loading button').onclick=()=>quit()
+  const disposeLoading=loadingScreen($('.loading'),g,settings,signal)
+  $('.loading header button').onclick=()=>quit()
   // Prime optional status and menu art alongside the battlefield. A missing icon
   // must never delay joining a match or trigger a full battlefield retry.
   const badges=[]
@@ -176,6 +178,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return
   }
   if(signal.aborted){view.dispose();return}
+  disposeLoading()
+  $('#battleControls').inert=false
   $('.loading').remove();paused=false;last=performance.now()
   const radio=battleCalls(g)
   signal.addEventListener('abort',radio.stop,{once:true})

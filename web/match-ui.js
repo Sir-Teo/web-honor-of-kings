@@ -1,3 +1,4 @@
+import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
 import {bindRecaps} from './recap-ui.js'
 import {golemState} from './jungle.js'
@@ -31,7 +32,7 @@ import {commonSkills,equippedSpell} from './common.js'
 
 export function loading(g){
   const total=heroTotals()[g.player.hero.id]||0
-  const side=team=>`<div class="lineup">${g.heroes.filter(u=>u.team===team).map(u=>{
+  const side=team=>`<div class="lineup" role="group" aria-label="${team?'Red':'Blue'} team">${g.heroes.filter(u=>u.team===team).map(u=>{
     const card=cardArt(u.hero),portrait=card||art(u.hero)
     return `<article class="${u===g.player?'you':''}" data-team="${u.team}" data-hero="${u.hero.id}" aria-busy="true">
       <figure class="${card?'bust':'avatar'}" style="--portrait:url(${portrait})"><img src="${portrait}" alt=""></figure>
@@ -44,7 +45,7 @@ export function loading(g){
   return `<section class="loading${g.practice?' solo':''}">
     <header><img src="assets/logo.png" alt="Honor of Kings"><b>Hero’s Gorge &nbsp; · &nbsp; ${g.practice?'Practice':'5v5'}</b><button>Back to heroes</button></header>
     ${side(0)}
-    <div class="versus"><span>Blue team</span><img src="assets/versus.png" alt="versus"><span>Red team</span></div>
+    ${versus(g)}
     ${side(1)}
     <footer><progress value="0" max="100" aria-label="Battlefield loading"></progress><p role="status">Loading battlefield…</p></footer>
   </section>`

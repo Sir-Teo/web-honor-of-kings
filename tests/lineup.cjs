@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,id] of [[1280,720,537],[568,320,110],[320,568,537],[390,844,110],[844,390,110]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -68,11 +68,32 @@ async function run(){
         const loading=document.querySelector('.loading'),stick=document.querySelector('#stick img')
         return Number(getComputedStyle(loading).zIndex)>Number(getComputedStyle(stick).zIndex)
       }))
+      await p.waitForFunction(()=>document.querySelector('.loading').getAnimations({subtree:true}).length===0)
+      const bounds=await p.evaluate(()=>{
+        const [upper,lower]=[...document.querySelectorAll('.lineup')].map(e=>e.getBoundingClientRect())
+        return [...document.querySelectorAll('.loadingHint,.vsMark')].every(e=>{
+          const r=e.getBoundingClientRect()
+          return r.top>=upper.bottom-1&&r.bottom<=lower.top+1
+        })
+      })
+      assert.ok(bounds,'center strip covers a team')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/prepared'+width+'.jpg'})
       const overflow=await p.evaluate(()=>[...document.querySelectorAll('.lineup article,.lineup span,.lineup b,.lineup small')].filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>[el.tagName,el.textContent.trim(),el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
       assert.deepEqual(overflow,[])
+      await press('.loadingHint:first-of-type')
+      await p.waitForSelector('#heroHint')
+      await press('.hintIcons button:last-child')
+      assert.match(await p.textContent('.hintText b'),/^Passive/)
+      await p.keyboard.press('Escape')
+      await p.waitForSelector('#heroHint',{state:'hidden'})
+      await press('.loadingHint:last-of-type')
+      await p.waitForSelector('#heroHint.enemy')
+      await p.waitForFunction(()=>[...document.querySelectorAll('.hintIcons img')].every(i=>i.naturalWidth))
+      assert.equal(await p.locator('.heroProgress[aria-valuenow="100"]').count(),9)
+      // An open bubble must never hold a completed load.
       release()
       await p.waitForSelector('#score b')
+      assert.equal(await p.locator('#heroHint').count(),0)
       assert.equal(await p.getAttribute('#common','aria-label'),'Intimidate')
       assert.deepEqual(errors,[])
       console.log(width,height,'Draft spells, full portrait, per-hero loading and battle OK')

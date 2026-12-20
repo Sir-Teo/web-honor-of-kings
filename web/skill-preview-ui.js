@@ -1,8 +1,7 @@
 import {editOrder} from './skill-order-ui.js'
 import {activeLoadout} from './loadouts.js'
-import {art,skillIcon} from './heroes.js'
-import {passives,passiveIcon} from './passives.js'
-import {shadowInfo} from './gao.js'
+import {art} from './heroes.js'
+import {heroSkills} from './hero-skills.js'
 import {previewRanks,previewPassive} from './skill-preview.js'
 import {castInstructions,castOverride,chargedSkill,matchKeys,setCastOverride} from './match-keys.js'
 
@@ -29,10 +28,7 @@ function castOptions(panel,h,slot,settings,save){
 }
 
 export function showSkillPreview(dialog,h,selected,settings,save){
-  const skills=h.skills.map(([title,,text],i)=>({title,text,icon:skillIcon(h,i)}))
-  if(h.id===153)skills.push({title:'Shadow',text:shadowInfo,icon:skillIcon(h,3)})
-  const [title,text]=passives[h.id]
-  skills.push({title,text,icon:passiveIcon(h)})
+  const skills=heroSkills(h)
   const keys=h.id===153?'qertp':'qerp'
   const desktop=matchMedia('(pointer:fine)').matches
   const labels=desktop?keys.toUpperCase():['I','II','III',...(h.id===153?['IV']:[]),'P']
