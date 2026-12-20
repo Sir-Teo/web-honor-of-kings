@@ -1,7 +1,7 @@
 import {targetable} from './targeting.js'
 import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
-import {intercept} from './projectiles.js'
+import {unitContact} from './projectiles.js'
 
 export const songHeal=(rank,magic)=>60+rank*12+.2*magic
 export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
@@ -74,8 +74,7 @@ function followNote(n,e,elapsed){
 
 export function earwormTarget(g,u,v){
   const n=notePath(u,{x:u.x,y:u.y},v)
-  const visible=candidates(g,n,n.left+n.width).filter(e=>!g.concealed(e,u.team))
-  return intercept(g,n,n.left,n.width,visible)?.first
+  return unitContact(g,n,n.left,e=>g.concealed(e,u.team))?.first
 }
 
 // Extrapolate one partial step on a display copy. Only contacts already
@@ -87,8 +86,7 @@ export function noteFrame(g,n,dt,hidden){
     followNote(n,e,dt)
   }else{
     const step=Math.min(n.left,noteSpeed*dt)
-    const visible=candidates(g,n,step+n.width).filter(e=>!hidden?.has(e))
-    const distance=intercept(g,n,step,n.width,visible)?.distance??step
+    const distance=unitContact(g,n,step,e=>hidden?.has(e))?.distance??step
     n.x+=n.dx*distance
     n.y+=n.dy*distance
   }
@@ -151,7 +149,7 @@ export function advanceNotes(g,dt){
     let elapsed=dt
     if(!n.target){
       const step=Math.min(n.left,elapsed*noteSpeed)
-      const contact=intercept(g,n,step,n.width,candidates(g,n,step+n.width))
+      const contact=unitContact(g,n,step)
       if(!contact){
         n.x+=n.dx*step;n.y+=n.dy*step;n.left-=step
         return n.left>1e-8&&n.x>=0&&n.x<=100&&n.y>=0&&n.y<=100

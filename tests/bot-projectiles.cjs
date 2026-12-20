@@ -4,7 +4,9 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
+    for(const [hero,skill,slot,shots] of [
+      ['Luban No.7','Shark Cannon',1,'rockets'],['Cai Yan','Earworm',1,'notes'],['Sun Bin','Time Bomb',0,'timeShots']
+    ])for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(9000)
       const errors=[]
@@ -12,8 +14,8 @@ async function run(){
       const press=s=>hasTouch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:has-text("Luban No.7")')
-      await p.evaluate(async()=>{
+      await press('.roster button:has-text("'+hero+'")')
+      await p.evaluate(async shots=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!window.game){
@@ -23,38 +25,39 @@ async function run(){
             const think=this.bot.bind(this)
             window.enemy=this.heroes[5]
             this.bot=(u,t)=>{if(u===enemy)think(u,t)}
-            Object.assign(this.player,{x:34,y:50,ranks:[1,1,1],level:4})
-            Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:8})
+            Object.assign(this.player,{x:shots==='rockets'?34:36,y:50,ranks:[1,1,1],level:4})
+            Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:8,nextShop:Infinity})
             window.motion=[]
           }
           if(window.finished)return
           tick.call(this,dt)
-          const r=this.rockets[0]
+          const r=this[shots][0]
           if(r){
             motion.push([this.time,r.x,r.y,enemy.y])
             if(r.x>enemy.x+1)window.finished=true
-          }
+          }else if(motion.length)window.finished=true
         }
-      })
+      },shots)
       await press('.confirm button')
       await p.waitForSelector('#score b')
       if(hasTouch){
-        const b=await p.locator('.spell.s1').boundingBox()
+        const b=await p.locator('.spell.s'+slot).boundingBox()
         const cdp=await p.context().newCDPSession(p)
         const start={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
         for(const [type,touchPoints] of [['touchStart',[start]],['touchMove',[{...start,x:start.x+38}]],['touchEnd',[]]])
           await cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
       }else{
         await p.mouse.move(930,360)
-        await p.keyboard.press('e')
+        await p.keyboard.press('qe'[slot])
       }
       await p.waitForFunction(()=>window.finished)
       const frames=await p.evaluate(()=>motion)
       const start=frames[0][0]
       assert.ok(frames.every(([t,,y,bot])=>Math.abs(y-50)<.01&&(t-start>=.149||bot===50)))
       assert.ok(Math.abs(frames.at(-1)[3]-50)>1.5)
+      assert.ok(await p.evaluate(()=>!enemy.bomb&&!(enemy.stun>game.time)&&enemy.hp===enemy.max))
       assert.deepEqual(errors,[])
-      console.log(width,height,'Bot evaded Shark Cannon after a visible release')
+      console.log(width,height,'Bot evaded',skill,'after a visible release')
       await p.close()
     }
   }finally{await browser.close()}

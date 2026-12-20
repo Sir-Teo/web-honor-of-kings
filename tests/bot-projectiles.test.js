@@ -99,3 +99,62 @@ test('friendly, spent, out-of-range and unreleased shots do not interrupt a bot'
     assert.equal(evadeProjectile(g,bot,dt),false)
   }
 })
+
+for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
+  test(name+' can be avoided at maximum range but a close shot connects',()=>{
+    for(const distance of [14,7]){
+      const {g,bot,cast,tick}=setup(id,distance)
+      // Pin movement speed to keep the outcome independent of draft stats.
+      bot.nextShop=Infinity
+      bot.speed=8
+      cast(slot)
+      tick(5)
+      assert.equal(bot.y,50)
+      tick(13)
+      if(distance===14){
+        assert.ok(bot.y>=51.6)
+        assert.equal(bot.hp,bot.max)
+      }else{
+        assert.equal(bot.y,50)
+        assert.ok(bot.hp<bot.max)
+        assert.ok(id===184?bot.stun>g.time:bot.bomb)
+      }
+    }
+  })
+
+  test(name+' hits the visible minion first and a homing bounce does not prompt a sidestep',()=>{
+    const {g,bot,cast,tick}=setup(id,14)
+    const m=g.add(1,'minion',{x:48,y:50},5000,0,0)
+    cast(slot)
+    tick(13)
+    assert.ok(m.hp<5000)
+    assert.equal(bot.y,50)
+    if(id===184){
+      assert.equal(g.notes[0].target,bot)
+      tick(8)
+      assert.equal(bot.y,50)
+      assert.ok(bot.stun>g.time)
+    }else assert.ok(m.bomb)
+  })
+}
+
+test('Time Lapse allows a fight inside the ring before bots leave ahead of the delayed hit',()=>{
+  const {g,bot,cast,tick}=setup(118,14)
+  cast(2)
+  tick(17)
+  const field=g.timeFields[0],warning=g.warnings.find(w=>w.kind==='timeLapse')
+  assert.equal(warning.at,field.until)
+  assert.equal(warning.radius,6)
+  assert.equal(bot.x,field.x)
+  assert.equal(bot.y,field.y)
+  assert.ok(bot.silence>g.time)
+  tick(90)
+  assert.equal(bot.x,field.x)
+  assert.equal(bot.y,field.y)
+  const hp=bot.hp
+  tick(57)
+  assert.ok(Math.hypot(bot.x-field.x,bot.y-field.y)>6)
+  assert.ok(bot.hp>=hp)
+  assert.equal(g.timeFields.length,0)
+  assert.ok(!g.warnings.includes(warning))
+})

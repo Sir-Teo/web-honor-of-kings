@@ -1,7 +1,7 @@
 import {shape} from './aim.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
-import {intercept} from './projectiles.js'
+import {unitContact} from './projectiles.js'
 import {restore} from './kits.js'
 
 export const bombHit=(rank,magic)=>200+40*rank+.2*magic
@@ -31,16 +31,10 @@ function trajectory(u,start,v,spec){
   return {x:start.x,y:start.y,u,dx,dy,left,width:spec.width}
 }
 
-export function timeContact(g,b,step,hidden){
-  const units=g.enemies(b.u,step+b.width,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
-    !hidden?.(e))
-  return intercept(g,b,step,b.width,units)
-}
-
 // Aiming projects current visible positions. Flight tests every unit again each tick.
 export function timePreview(g,u,v,spec){
   const b=trajectory(u,u,v,spec)
-  const target=timeContact(g,b,b.left,e=>g.concealed(e,u.team))?.first
+  const target=unitContact(g,b,b.left,e=>g.concealed(e,u.team))?.first
   const ultimate=spec===shape(u.hero,2)
   if(!target&&!ultimate)return null
   const center=target||{x:b.x+b.dx*b.left,y:b.y+b.dy*b.left}
@@ -103,12 +97,14 @@ export function advanceTimeShots(g,dt){
   if(!g.timeShots.length)return
   g.timeShots=g.timeShots.filter(b=>{
     const step=Math.min(b.left,dt*timeShotSpeed)
-    const contact=timeContact(g,b,step)?.first
+    const contact=unitContact(g,b,step)?.first
     b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
     if(!contact&&b.left>1e-8&&b.x>0&&b.x<100&&b.y>0&&b.y<100)return true
     if(b.ultimate){
       const {x,y}=contact||b
-      const field={x,y,shot:b,until:g.time+5}
+      const warning=g.warn(b.u,{x,y},6,5)
+      warning.kind='timeLapse'
+      const field={x,y,shot:b,until:warning.at}
       g.timeFields.push(field)
       affect(g,b,field,6,fieldDamage(b),1)
     }else if(contact)attach(g,b,contact)

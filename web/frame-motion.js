@@ -1,6 +1,6 @@
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
-import {intercept,rocketRadius,rocketSpeed,sunRadius} from './projectiles.js'
+import {intercept,rocketRadius,rocketSpeed,sunRadius,unitContact} from './projectiles.js'
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tempestPoint} from './kaizer.js'
@@ -8,7 +8,7 @@ import {leapPoint,staffPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
 import {heartSpeed,soulPosition} from './daji.js'
-import {timeContact,timeShotSpeed} from './sun-bin.js'
+import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
@@ -127,7 +127,7 @@ export function frameMotion(game,hidden){
       // Avoid telegraphing an interception by a hidden unit. The actual
       // impact is resolved against all targets at the next match tick.
       const step=Math.min(shot.left,timeShotSpeed*dt)
-      const contact=timeContact(game,shot,step,e=>hidden?.has(e))
+      const contact=unitContact(game,shot,step,e=>hidden?.has(e))
       const distance=(contact?.distance??step)*progress
       const p=copy(shot)
       p.x+=p.dx*distance

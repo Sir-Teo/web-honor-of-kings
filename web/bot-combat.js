@@ -1,5 +1,5 @@
 import {opponentLevel,reactionTime} from './difficulty.js'
-import {rocketSpeed,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed} from './projectiles.js'
+import {rocketSpeed,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -10,6 +10,8 @@ import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunSpeed} from './hou-yi.js'
+import {timeShotSpeed} from './sun-bin.js'
+import {noteSpeed} from './cai-yan.js'
 import {yuTier} from './consort-yu.js'
 import {judgmentPush,judgmentRadius} from './devara.js'
 import {pursuitMargin} from './jungle.js'
@@ -114,13 +116,13 @@ const timing={
   109:[[0,30]],
   112:[[.3],[0,rocketSpeed]],
   117:[null,[shockAndAwe.delay]],
-  118:[[0,28],null,[0,28]],
+  118:[[0,timeShotSpeed],null,[0,timeShotSpeed]],
   142:[[.12,fireSpeed],[.12,cinderSpeed]],
   152:[null,[.85]],
   153:[null,[0,daggerSpeed]],
   169:[null,[afterglow.delay],[0,sunSpeed]],
   174:[[1,oakSpeed]],
-  184:[null,[0,28]],
+  184:[null,[0,noteSpeed]],
   193:[[.16,32]],
   537:[null,[.12,25]]
 }
@@ -147,6 +149,10 @@ export function leadAim(g,u,v,i,d){
   return {x:(point.x-u.x)/distance,y:(point.y-u.y)/distance,distance}
 }
 
+// Time Lapse is harmless between hits. Keep fighting until there is
+// enough time for a center-to-edge crossing plus a small turning margin.
+const imminent=(g,u,w)=>w.kind!=='timeLapse'||w.at-g.time<=.4+w.radius/u.speed
+
 // Only react to an opposing warning visible on the ground. Measure the
 // reaction delay from first sight, including for late arrivals at the fight.
 export function evadeSpell(g,u,dt){
@@ -157,7 +163,7 @@ export function evadeSpell(g,u,dt){
     const distance=Math.hypot(w.x-u.x,w.y-u.y)
     if(distance>w.radius+3||!inSight(g,w,u.team)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
-    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5)continue
+    if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5||!imminent(g,u,w))continue
     // A late escape from the center can still avoid bonus damage even
     // when the bot has too little time to leave the whole impact circle.
     if(distance+(w.at-g.time)*u.speed<(w.inner||w.radius))continue
@@ -167,7 +173,7 @@ export function evadeSpell(g,u,dt){
   if(Math.hypot(danger.x-u.x,danger.y-u.y)>danger.radius+.12)return true
   if(u.evading?.zone!==danger||u.evading.check<=g.time){
     const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
-      w!==danger&&w.team!==u.team&&w.seen.has(u)&&Math.hypot(p.x-w.x,p.y-w.y)<=w.radius)
+      w!==danger&&w.team!==u.team&&w.seen.has(u)&&imminent(g,u,w)&&Math.hypot(p.x-w.x,p.y-w.y)<=w.radius)
     const heading=escapeHeading(u,null,danger,unsafe)
     u.evading={zone:danger,heading,check:g.time+.2}
   }
@@ -180,9 +186,10 @@ export function evadeSpell(g,u,dt){
 // projectile must spot it again before reacting. Homing attacks are excluded.
 const sightings=new WeakMap()
 export function evadeProjectile(g,u,dt){
-  if(!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&!g.fireballs.length)return false
+  if(!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
+    !g.fireballs.length&&!g.notes.length&&!g.timeShots.length)return false
   let danger,hold=false
-  function watch(p,speed,width,round=false,remaining=p.left){
+  function watch(p,speed,width,round=false,remaining=p.left,interceptable=false){
     if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
     const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
     const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
@@ -195,9 +202,19 @@ export function evadeProjectile(g,u,dt){
       seen.set(u,track)
     }
     track.last=g.time
-    if(g.time-track.start<reactionTime(g,u)||along>remaining||Math.abs(side)>width+.45)return
-    const contact=(along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0))/speed
+    if(g.time-track.start<reactionTime(g,u)||Math.abs(side)>width+.45)return
+    // A circular projectile can touch the near edge even when the
+    // center of a target is just past maximum range.
+    const distance=along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0)
+    if(distance>remaining+1e-8)return
+    const contact=distance/speed
     if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
+    if(interceptable){
+      // A visible ally or monster in the way will take the first hit.
+      // A later Earworm bounce already tracks its target.
+      const hit=unitContact(g,p,along,e=>g.concealed(e,u.team))
+      if(hit&&hit.first!==u)return
+    }
     // Keep the safety margin without letting a near miss mask a direct hit.
     if(Math.abs(side)>=width+.15){hold=true;return}
     if(Math.abs(side)+u.speed*contact<width+.16)return
@@ -206,6 +223,8 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.sunArrows)watch(p,sunSpeed,sunRadius,true,142-p.travel)
   for(const p of g.rockets)watch(p,rocketSpeed,rocketRadius,true,Infinity)
   for(const p of g.daggers)watch(p,daggerSpeed,p.width)
+  for(const p of g.notes)if(!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
+  for(const p of g.timeShots)if(!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
   for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
   for(const p of g.oakBolts){
     const {reach,width}=shape(p.u.hero,0)
@@ -223,7 +242,7 @@ export function evadeProjectile(g,u,dt){
     for(let moved=0;moved<needed;moved+=.3){
       travel(probe,heading,Math.min(.3,needed-moved))
       if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&inSight(g,w,u.team))){
+        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&inSight(g,w,u.team))){
         safe=false
         break
       }
@@ -258,7 +277,7 @@ export function kite(g,u,v,d,dt){
     for(let i=0;i<3;i++){
       travel(probe,dir,length/3)
       if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&inSight(g,w,u.team))){
+        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&inSight(g,w,u.team))){
         safe=false
         break
       }

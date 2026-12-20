@@ -21,6 +21,13 @@ export function mapContact({u,x,y,dx,dy},distance){
   return {team:u.team,x:x+dx*distance,y:y+dy*distance}
 }
 
+// Both Earworm's first leg and Sun Bin's bombs stop at the first unit,
+// including minions and monsters. Only prediction excludes unseen units.
+export function unitContact(g,b,step,hidden){
+  const units=g.enemies(b.u,step+b.width,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&!hidden?.(e))
+  return intercept(g,b,step,b.width,units)
+}
+
 // Sweep a projectile segment against unit hit circles, including unseen enemies.
 export function intercept(g,{u,x,y,dx,dy},step,radius,units=g.heroes){
   let first=null,distance=Infinity
