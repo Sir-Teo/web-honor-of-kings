@@ -1,0 +1,163 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {coverFire} from '../web/bot-marksman.js'
+import {sendSignal} from '../web/signals.js'
+
+function field(id=169){
+  const g=new Match(heroes.find(h=>h.id===id))
+  g.time=90
+  g.defend=()=>{}
+  g.wave=Infinity
+  const [u,a,,,,v,b]=g.heroes
+  g.player=a
+  const bot=g.bot.bind(g)
+  g.bot=()=>{}
+  Object.assign(u,{x:13,y:50,ranks:[1,1,1],gold:0,level:4})
+  Object.assign(a,{x:52,y:53})
+  Object.assign(v,{hero:heroes[0],x:54,y:50,max:5000,hp:5000,exposed:200})
+  const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  const fire=()=>coverFire(g,u)
+  const act=()=>bot(u,1/30)
+  return {g,u,a,v,b,step,fire,act}
+}
+
+test('a real map call can bring an arrow from outside the responder radius and a long stun on impact',()=>{
+  const {g,a,u,v,step,act}=field()
+  assert.ok(sendSignal(g,'auto',v))
+  assert.equal(g.call.heroTarget,v)
+  assert.ok(!g.call.responders.has(u))
+  step(3)
+  act()
+  assert.equal(g.sunArrows.length,0)
+  step(6)
+  act()
+  assert.equal(g.sunArrows.length,1)
+  assert.ok(g.sunArrows[0].drawing)
+  assert.ok(u.cd[2]>g.time)
+  assert.equal(a.heroCombat,undefined)
+  step(55)
+  assert.ok(v.stun>g.time+2)
+  assert.ok(v.hp<v.max)
+  assert.equal(g.sunArrows.length,0)
+})
+
+test('Luban saves the cannon for a finishing shot and accounts for missing health and shields',()=>{
+  const {g,u,a,v,step,act,fire}=field(112)
+  a.heroCombat=g.time
+  step(10)
+  assert.equal(fire(),false)
+  v.hp=510
+  v.shield=900
+  v.shieldUntil=g.time+2
+  step(6)
+  assert.equal(fire(),false)
+  v.shield=0
+  step(6)
+  v.veil=500
+  assert.equal(fire(),false)
+  v.veil=0
+  step(6)
+  act()
+  assert.equal(g.rockets.length,1)
+  assert.ok(u.barrage)
+  step(55)
+  assert.equal(v.hp,0)
+  assert.equal(u.kills,1)
+})
+
+test('a visible blocker prevents the shot while an unseen blocker can catch it during flight',()=>{
+  const {g,a,v,b,step,fire}=field()
+  Object.assign(b,{x:30,y:50,hero:heroes[0],max:5000,hp:5000,revealed:g.time+2})
+  a.heroCombat=g.time
+  step(9)
+  assert.equal(fire(),false)
+  b.revealed=0
+  b.hiddenUntil=g.time+5
+  step(6)
+  assert.ok(g.concealed(b,a.team))
+  assert.ok(fire())
+  step(40)
+  assert.equal(v.hp,v.max)
+  assert.ok(b.hp<b.max)
+  assert.ok(b.stun>g.time)
+})
+
+test('the opposing side has its own visibility and difficulty, and cannot use the player’s call',()=>{
+  const {g,a,v,step,fire}=field()
+  g.player=v
+  g.difficulty='Hard'
+  step(10)
+  assert.ok(sendSignal(g,'auto',a))
+  assert.equal(fire(),false)
+  a.heroCombat=g.time
+  step(6)
+  g.difficulty='Easy'
+  assert.equal(fire(),false)
+  g.difficulty='Standard'
+  assert.ok(fire())
+})
+
+test('an explicit call breaks a tie between visible targets without steering the arrow after release',()=>{
+  const {g,a,b,v,fire,step}=field()
+  Object.assign(b,{x:54,y:58,exposed:200})
+  a.heroCombat=g.time
+  step(10)
+  assert.ok(sendSignal(g,'auto',b))
+  assert.equal(g.call.heroTarget,b)
+  assert.ok(fire())
+  step(55)
+  assert.equal(v.hp,v.max)
+  assert.ok(b.stun>g.time)
+})
+
+test('sight loss and a new life discard the observation even during a fight',()=>{
+  const {g,a,v,fire,step}=field()
+  a.heroCombat=g.time
+  step(10)
+  v.hiddenUntil=g.time+.1
+  assert.equal(fire(),false)
+  step(6)
+  assert.equal(fire(),false)
+  step(6)
+  v.life++
+  assert.equal(fire(),false)
+  step(6)
+  assert.ok(fire())
+})
+
+test('marksmen stay in lane when no enemy needs finishing and teammates are not fighting',()=>{
+  for(const id of [169,112]){
+    const {g,a,u,v,b,step,fire}=field(id)
+    step(10)
+    assert.equal(fire(),false)
+    a.heroCombat=g.time
+    v.hp=80
+    Object.assign(b,{x:u.x+6,y:u.y,exposed:g.time+30})
+    step(6)
+    assert.equal(fire(),false)
+    b.hiddenUntil=g.time+30
+    step(6)
+    assert.equal(coverFire(g,u,{type:'retreat'}),false)
+    assert.ok(fire())
+  }
+})
+
+test('a long shot leads a crossing run, locks its bearing and can be dodged',()=>{
+  for(const dodge of [false,true]){
+    const {g,a,v,step,fire}=field()
+    a.heroCombat=g.time
+    let y=1
+    g.bot=(bot,dt)=>{if(bot===v)g.walk(bot,{x:0,y},dt)}
+    step(10)
+    assert.ok(fire())
+    const s=g.sunArrows[0]
+    assert.ok(s.dy>.07,s.dy)
+    const dy=s.dy
+    y=dodge?-1:1
+    step(55)
+    assert.equal(s.dy,dy)
+    assert.equal(v.hp===v.max,dodge)
+  }
+})

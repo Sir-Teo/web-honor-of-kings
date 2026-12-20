@@ -9,6 +9,7 @@ import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
 export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
+export const rocketBonus=(rank,missing)=>missing*(.05+.01*rank)
 export const rocketPoint=shot=>launchPoint(shot,cannonOrigin,1.4)
 export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 
@@ -94,7 +95,7 @@ function explode(g,b){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
     if(rocket){
-      if(missing>0)g.hurt(u,e,missing*(.05+.01*rank),true,false,true,'Rocket')
+      if(missing>0)g.hurt(u,e,rocketBonus(rank,missing),true,false,true,'Rocket')
     }else if(!(e.indomitable>g.time)){
       const duration=(grenade?2:1)*controlDuration(e,g.time)
       const key=grenade?'grenade':'bomb'

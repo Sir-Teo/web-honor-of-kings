@@ -101,7 +101,8 @@ export function observeMovement(g,dt){
       u.observed=null
       continue
     }
-    const sample={x:u.x,y:u.y,life:u.life,at:g.time}
+    const since=old?.life===u.life&&old.at>=g.time-dt-1e-8?old.since:g.time
+    const sample={x:u.x,y:u.y,life:u.life,at:g.time,since}
     u.observed=sample
     if(!old||old.life!==u.life||!u.moving)continue
     const dx=u.x-old.x,dy=u.y-old.y,d=Math.hypot(dx,dy)
@@ -129,7 +130,7 @@ const timing={
   193:[[.16,32]],
   537:[null,[.12,25]]
 }
-export function leadAim(g,u,v,i,d){
+export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return
   const track=v.observed,id=u.hero.id,shot=timing[id]?.[i]
   if(!shot||!track?.speed||track.life!==v.life||g.time-track.at>.15||
@@ -145,7 +146,7 @@ export function leadAim(g,u,v,i,d){
   for(let step=0;step<(speed||wave?2:1);step++){
     const seconds=delay+(wave?soulTime(distance/wave):speed?distance/speed:0)
     point={x:v.x,y:v.y}
-    travel(point,{x:track.dx,y:track.dy},Math.min(9,track.speed*seconds))
+    travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
     distance=Math.hypot(point.x-u.x,point.y-u.y)
   }
   if(distance<.01)return

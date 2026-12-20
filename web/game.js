@@ -20,6 +20,7 @@ import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {kite,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -1449,6 +1450,7 @@ export class Match{
     let invader
     const assist=u.hero&&riverOrder(this,u)
     const call=assist||u.hero&&activeCall(this,u)
+    if((u.hero?.id===169||u.hero?.id===112)&&coverFire(this,u,call))return
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
     if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
     const push=u.hero&&!call&&acePush(this,u)
