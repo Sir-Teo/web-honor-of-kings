@@ -13,6 +13,7 @@ import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {manaShieldReady} from './magic-items.js'
 import {attributeRenderer} from './attribute-hud.js'
+import {upgradeAssets,drawDial} from './upgrade.js'
 
 // One SoulFore socket per visible hero. Favor the protections that can
 // stop a lethal hit, in the same order as Match.hurt.
@@ -118,8 +119,8 @@ export async function healthBars(game,reduced){
       ctx.drawImage(flame,27,19,58,89,x+size*(j-count/2),y,size,size*1.5)
     }
   }
-  const [bar,badge,clips]=await Promise.all([
-    sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json())
+  const [bar,badge,clips,arrows]=await Promise.all([
+    sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json()),upgradeAssets()
   ])
   const attributes=attributeRenderer(clips.attribute,bar,reduced)
   const shown=new WeakMap()
@@ -315,6 +316,7 @@ export async function healthBars(game,reduced){
       bar(ctx,'Battle_bgHp_Value2',93*k-w/2,-26,w,16)
       ctx.fillText(label,93*k,-14)
     }else if(leveling(u,player,t)){
+      if(!reduced.matches)drawDial(ctx,arrows,t-u.levelAt,-26*k,12*k,k)
       const clip=clips.level
       const index=reduced.matches?20:Math.floor((t-u.levelAt)*clip.rate)
       const [dx,dy,sx,sy,text]=clip.frames[index]

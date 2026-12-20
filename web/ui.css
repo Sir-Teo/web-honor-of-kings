@@ -149,6 +149,7 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #combat #attack{width:calc(var(--b)*1.5);right:0;bottom:0;background:url(assets/attack.png) center/cover;border:none}
 .spell{background:radial-gradient(ellipse at 50% 90%,#4cacf5,#17468a 48%,#092748 72%);border:2px solid #102745;box-shadow:inset 0 0 0 3px #111f39a8,0 1px 6px #051c35}
 .spell{isolation:isolate}
+.spell .skillUpgrade{position:absolute;left:-25%;bottom:-25%;width:150%;height:200%;z-index:2;pointer-events:none}
 .spell img{z-index:-1}
 .spell span{font-size:1.5em}
 .spell small{display:none}

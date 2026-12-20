@@ -30,6 +30,7 @@ async function main(){
             window.particles=[]
             window.banners=[]
             window.labels=0
+            window.arrows=0
           }
           return clear.apply(this,args)
         }
@@ -38,6 +39,7 @@ async function main(){
           return fill.call(this,text,...args)
         }
         proto.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/upgrade-arrow.png'))arrows++
           if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')&&rect.every((v,i)=>v===args[i])){
             const {a,d,f}=this.getTransform()
             banners.push([a,d])
@@ -76,6 +78,7 @@ async function main(){
       assert.ok(await unobstructed(),'notice clear of the level banner')
       await p.evaluate(()=>game.time+=.4)
       await p.waitForFunction(()=>banners[0]?.[0]===1)
+      assert.equal(await p.evaluate(()=>arrows),1)
       assert.ok(await unobstructed(),'notice clear of the full-size banner')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/level-up-'+width+'.jpg'})
       await p.evaluate(()=>{
@@ -91,6 +94,7 @@ async function main(){
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>!particles.length)
       assert.equal(await p.evaluate(()=>labels),2)
+      assert.equal(await p.evaluate(()=>arrows),0)
       assert.deepEqual(await p.evaluate(()=>banners),[[1,1],[1,1]])
       await p.emulateMedia({reducedMotion:'no-preference'})
       await p.waitForFunction(n=>particles.length===n,3*count)
@@ -103,6 +107,37 @@ async function main(){
       await p.waitForFunction(()=>!labels&&banners.length===1&&banners[0][1]<.4)
       await p.evaluate(()=>game.time=game.player.levelAt+3)
       await p.waitForFunction(()=>!banners.length)
+      // The level itself and the initial rank should not play a skill cue.
+      assert.equal(await p.locator('.skillUpgrade').count(),0)
+      const i=await p.evaluate(()=>game.suggestedSkill(game.player))
+      if(hasTouch)await press('.upgrade.s'+i)
+      else await p.keyboard.press(String(i+1))
+      const button='.spell.s'+i
+      await p.waitForSelector(button+' i[data-rank="1"]',{state:'attached'})
+      await p.evaluate(()=>game.time+=.65)
+      const arrow=p.locator(button+' .skillUpgrade')
+      await arrow.waitFor()
+      assert.ok(await arrow.evaluate(canvas=>{
+        const b=canvas.parentElement,r=b.getBoundingClientRect()
+        const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+        return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
+          b.lastElementChild.matches('i')&&data.some((v,i)=>i%4===3&&v>200)
+      }))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/upgrade-'+width+'.jpg'})
+      await p.evaluate(()=>game.time+=.7)
+      await arrow.waitFor({state:'detached'})
+      await p.evaluate(()=>{
+        game.settings.auto=true
+        game.player.xp=250
+        step()
+        game.time=game.player.autoAt
+        step()
+      })
+      await p.waitForFunction(()=>document.querySelector('.spell i[data-rank="2"]'))
+      await p.evaluate(()=>game.time+=.57)
+      await p.waitForSelector('.spell:has(i[data-rank="2"]) .skillUpgrade')
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.waitForSelector('.skillUpgrade',{state:'detached'})
       assert.deepEqual(errors,[])
       console.log(width,height,quality,flat?'Canvas':'WebGL','level, independent timing, concealment and reduced motion OK')
       await p.close()

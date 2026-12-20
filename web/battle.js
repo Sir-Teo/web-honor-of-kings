@@ -8,6 +8,7 @@ import {resultCall,battleCalls} from './battle-audio.js'
 import {battleGuide} from './battle-guide.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
+import {skillUpgrades} from './upgrade.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {changePracticeHero} from './practice.js'
 import {comboHud} from './combo-ui.js'
@@ -114,8 +115,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  let view,raf,paused=true,last=performance.now(),acc=0,mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
+  let view,drawUpgrade,raf,paused=true,last=performance.now(),acc=0,mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
+  const skillImages=skills.map(b=>b.querySelector('img'))
   const awake=matchWakeLock(navigator.wakeLock)
   signal.addEventListener('abort',awake.stop,{once:true})
   const updateScore=scoreDisplay($('#score'),g)
@@ -181,6 +183,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       card.setAttribute('aria-busy','false')
       return card.querySelector('.avatar')
     })
+    drawUpgrade=await skillUpgrades(skills)
   }catch(error){
     if(signal.aborted)return
     console.error(error)
@@ -1331,14 +1334,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const suggested=g.suggestedSkill(p)
     skills.forEach((b,i)=>{
       if(pick.id===537&&i<2){
-        const img=b.querySelector('img')
+        const img=skillImages[i]
         const src=`assets/skills/537-${i}${p.legacyUntil>g.time?'-legacy':''}.png`
         if(img.getAttribute('src')!==src)img.src=src
       }
       const extra=g.canRecast(p,i)
       if(pick.id===538&&i===2){
         const mode=extra?(p.star.returnAt>g.time?'circle':'sweep'):''
-        const img=b.querySelector('img')
+        const img=skillImages[i]
         const src='assets/skills/538-2'+(mode?'-'+mode:'')+'.png'
         if(img.getAttribute('src')!==src)img.src=src
         b.setAttribute('aria-label',mode==='circle'?'Roaring Sun · Spin':mode?'Roaring Sun · Sweep':'Starburn')
@@ -1355,6 +1358,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
       const ring=b.lastElementChild,rank=p.ranks[i]
+      drawUpgrade(i,rank,g.time)
       if(ring.dataset.rank!==String(rank)){
         const limit=maxRank(maxLevel,i)
         ring.dataset.rank=rank
@@ -1363,7 +1367,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         describeControl(b)
       }
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
-      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(!upgrade.hidden?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':b.children.length===4?'':fallback
+      b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(!upgrade.hidden?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':skillImages[i]?'':fallback
       if(g.input.bufferedSkill?.i===i)b.firstChild.textContent='Queued'
       b.classList.toggle('cool',cd>0||!p.ranks[i])
       b.classList.toggle('letter',b.firstChild.textContent===bindings.skills[i])
