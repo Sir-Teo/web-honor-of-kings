@@ -38,11 +38,11 @@ header img{width:calc(13 * var(--u))}
 .stage canvas,.stage>img{width:100%;height:100%;object-fit:contain}
 .team{position:absolute;top:18%;left:3%;width:21%}
 .team h3{color:var(--pale);font-size:.85em;font-weight:normal;letter-spacing:.1em;margin-bottom:1em}
-.ally{display:flex;align-items:center;gap:.8em;height:calc(5.7 * var(--u));background:linear-gradient(90deg,#315e8b55,transparent);margin:.4em 0}
+.ally{display:flex;align-items:center;gap:.8em;height:calc(5.7 * var(--u));background:transparent;margin:.4em 0}
 .ally>span{position:relative;display:block;height:100%;aspect-ratio:1;flex:none}
 .draftSpell{position:absolute;bottom:-3%;right:-7%;width:43%;aspect-ratio:1;border-radius:50%;border:1px solid #d2e6fa;background:#071831 center/cover;box-shadow:0 1px 5px #040d1e}
 .ally img{height:100%;width:100%;object-position:center 22%;border:1px solid #99b4d6ab}
-.ally:first-of-type{color:var(--gold);background:linear-gradient(90deg,#aa834944,transparent)}
+.ally:first-of-type{color:var(--gold)}
 .ally:first-of-type img{border-color:var(--gold)}
 .ally small{display:block;margin-top:.24em}
 .bio{position:absolute;top:21%;right:3%;width:25%;text-shadow:0 2px 6px #020a16}
@@ -63,7 +63,7 @@ header img{width:calc(13 * var(--u))}
 .roster [aria-pressed=true]{border:2px solid #ffe7a2;box-shadow:0 0 12px #ffcc6666;color:#ffe7a2}
 .confirm{text-align:center;width:22%}
 .confirm button{width:100%;font-size:1.23em;padding:.68em}
-.draft .confirm .gold{background:transparent;box-shadow:none;color:#231806;border-image:url(assets/select-confirm.png) 5 52 43 83 fill / 9% 2.4em 77% 3.8em}
+.draft .confirm .gold,#applyTeams{background:transparent;box-shadow:none;color:#231806;border-image:url(assets/select-confirm.png) 5 52 43 83 fill / 9% 2.4em 77% 3.8em}
 .confirm button span{display:none}
 .confirm small{display:block;margin:.5em 0 0}
 dialog{padding:24px;width:min(560px,92%);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#18385b,#091b31);color:white;border:1px solid #91b9dc8a;box-shadow:0 15px 80px #000a;touch-action:pan-y}
@@ -1963,7 +1963,13 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
   .teamPicker footer button span{display:none}
 }
 .teamPicker h2,.botChoices h3{color:var(--gold)}
-#swapLanes{margin-left:auto;font:inherit;color:var(--gold);background:#112843;border:1px solid #799abe;width:8.6em;padding:.4em .25em}
+.teamPicker :is(#swapLanes,#botSpell){
+  appearance:none;font:inherit;color:var(--gold);border:1px solid #799abe;cursor:pointer;
+  background:var(--choice) .25em center/var(--icon-size,1.45em) auto no-repeat,
+    #112843 url(assets/select-down.png) right .4em center/.8em auto no-repeat;
+  padding:.4em 1.55em .4em 2.05em
+}
+#swapLanes{margin-left:auto;--choice:url(assets/select-swap.png);--icon-size:1.65em;width:10.4em}
 .teamPicker header button{padding:.1em .55em;font-size:1.4em}
 .teamBody{display:grid;grid-template-columns:1.55fr 1fr;gap:1.3em;margin:.85em 0;padding:.85em 0;border-block:1px solid #aacfff42}
 .teamPairs{display:grid;grid-template-columns:minmax(0,1fr) 2.6em minmax(0,1fr);gap:.45em;align-items:center;text-align:center}
@@ -1972,10 +1978,22 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamPairs b:first-child{color:#93dcff}
 .teamPairs b:last-of-type{color:#ffaaa0}
 .teamBody button{display:flex;align-items:center;gap:.65em;text-align:left;padding:.25em .5em;min-width:0;background:linear-gradient(110deg,#275383bf,#1233567a)}
-.teamBody button[data-side="1"]{background:linear-gradient(250deg,#903b53a3,#411e3f88);flex-direction:row-reverse;text-align:right}
+.teamBody button[data-side="1"]{flex-direction:row-reverse;text-align:right}
 .teamBody button[aria-pressed=true]{border-color:#ffdc8e;box-shadow:inset 0 0 1em #ffca543b;color:var(--gold)}
 .teamBody button:disabled{color:var(--gold);opacity:.8}
 .teamBody button img{width:3.25em;aspect-ratio:1;object-position:center 22%;border:1px solid #87aac3}
+/* CampColor in Form_HeroSelectNormal. Mirror the strip for portraits on the left. */
+button.ally,.teamPairs button[data-side]{position:relative;isolation:isolate;background:transparent}
+button.ally::before,.teamPairs button[data-side]::before{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:#3093e9c8;transform:scaleX(-1);mask:url(assets/select-camp.png) center/100% 100% no-repeat
+}
+.teamPairs button[data-side="1"]::before{background:#b6323496;transform:none}
+.ally>span::before,.teamPairs i::before{
+  content:'';position:absolute;inset:0;pointer-events:none;border:1px solid transparent;
+  border-image:url(assets/select-frame.png) 4 / 4px
+}
+.ally:not(:first-of-type) img,.teamPairs button[data-side] img{border-color:transparent}
 .teamBody small{display:block;margin-top:.15em}
 #botHeroes[hidden]{display:none}
 #botGear p{color:var(--gold);text-align:center;padding:.25em 0}
@@ -2110,10 +2128,10 @@ dialog:has(.teamPicker){width:min(920px,96vw);max-height:97dvh;padding:0;backgro
 .teamPairs [data-side="1"] i::after{left:-.22em;right:auto}
 .botHeading{display:flex;justify-content:space-between;gap:.25em;align-items:center;margin-bottom:.5em}
 .botHeading h3{margin:0;font-size:1em}
-#botSpell{font:inherit;color:var(--gold);border:1px solid #799abe;background:#112843 .25em center/1.45em no-repeat;padding:.4em .1em .4em 2em;max-width:58%}
+#botSpell{max-width:58%}
 @media(max-height:460px) and (orientation:landscape){
  .botHeading{margin-bottom:.2em}
- #botSpell{padding-block:.2em}
+ .teamPicker #botSpell{padding-block:.2em}
 }
 
 .heroReport section.matchBuild{height:min(25em,56dvh);min-height:0;align-items:stretch;overflow:hidden;grid-template-rows:minmax(0,1fr)}

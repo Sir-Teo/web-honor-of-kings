@@ -6,10 +6,12 @@ test('normal selection controls retain the dimensions and source form of each AP
   const file=name=>readFileSync(new URL('../web/assets/'+name,import.meta.url))
   const sources=JSON.parse(file('sources.json'))
   assert.equal(sources['hero-select/form'].key,'21b58007d34f8c28')
+  assert.deepEqual(sources['select-camp.png'].colors,{Blue:[48,147,233,200],Red:[182,50,52,150]})
   for(const [key,control,w,h] of [
     ['confirm','btnConfirm',140,56],['skill','skillFrame',60,60],
     ['active','skillFrame_Select',110,110],['setup','CustomDefineOverviewBtn',40,40],
-    ['down','JianTou',16,10],['help','Image',18,18]
+    ['down','JianTou',16,10],['help','Image',18,18],['frame','headFrame',16,16],
+    ['swap','ExchangeBtn',58,58],['camp','CampColor',100,10]
   ]){
     const name='select-'+key+'.png'
     const png=file(name)

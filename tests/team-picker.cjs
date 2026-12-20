@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[390,844],[320,568],[740,320],[568,320]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -85,6 +85,17 @@ async function run(){
       if(touch)await press('.arcEditor header button')
       else await p.keyboard.press('Escape')
       assert.match(await p.innerText('#botArcana'),/Custom/)
+      if(!touch){
+        // Advance focus in the same task as close(), before the queued close
+        // event fires. Focus must stay on the next control for Enter.
+        await p.evaluate(()=>{
+          document.querySelector('#botArcana').click()
+          document.querySelector('dialog[open] .arcEditor').closest('dialog').close()
+          document.querySelector('#botOrder').focus()
+        })
+        await p.waitForSelector('.arcEditor',{state:'detached'})
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'botOrder')
+      }
       if(touch)await press('#botOrder')
       else{await p.focus('#botOrder');await p.keyboard.press('Enter')}
       if(touch)await press('.orderEditor [data-rank="1"]')

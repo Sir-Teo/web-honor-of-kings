@@ -37,8 +37,30 @@ async function run(){
       }
       await p.waitForLoadState('networkidle')
       if(process.env.CAPTURE)await p.screenshot({path:`.work/selection-art${width}.jpg`})
-      for(const key of ['active','skill','confirm','down','help','setup'])
+      for(const key of ['active','skill','confirm','down','help','setup','frame','camp'])
         assert.ok(images.includes('select-'+key+'.png'),key+' '+width)
+      const swap=p.waitForResponse(r=>r.ok()&&r.url().endsWith('/select-swap.png'))
+      await press('.ally:nth-of-type(2)')
+      await p.waitForSelector('.teamPairs')
+      await swap
+      assert.ok(await p.locator('.teamPicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      for(const selector of ['#swapLanes','#botSpell']){
+        assert.ok(await p.locator(selector).evaluate(el=>{
+          const css=getComputedStyle(el),em=parseFloat(css.fontSize)
+          return css.appearance==='none'&&parseFloat(css.paddingLeft)>=2*em&&
+            parseFloat(css.paddingRight)>=1.4*em&&css.backgroundImage.includes('select-down.png')&&
+            css.backgroundImage.includes(el.id==='swapLanes'?'select-swap.png':'skills/common-')
+        }),selector+' icon spacing '+width)
+      }
+      const camps=await p.locator('.teamPairs button').evaluateAll(list=>list.map(button=>{
+        const strip=getComputedStyle(button,'::before')
+        return [button.dataset.side,strip.maskImage.includes('select-camp.png'),strip.transform!=='none',
+          getComputedStyle(button.querySelector('i'),'::before').borderImageSource.includes('select-frame.png')]
+      }))
+      assert.equal(camps.length,10)
+      for(const [side,mask,mirror,frame] of camps)assert.deepEqual([mask,mirror,frame],[true,side==='0',true])
+      if(process.env.CAPTURE)await p.screenshot({path:`.work/team-art${width}.jpg`})
+      await press('[aria-label="Cancel team changes"]')
       await press('.draft .help')
       await p.waitForSelector('dialog[open]')
       assert.deepEqual(errors,[])

@@ -40,18 +40,32 @@ def export_selection(hero_sheet):
             images.append((names[struct.unpack_from('<q',raw,4)[0]],raw))
     atlas='904_Common_GroupCommon_Atlas_LOD2'
     common=atlas_sheet('hero-select','7c553261ee791e02','64e7ea83760ecd5e',atlas,2048,2048)
+    def image(control,sprite,texture):
+        # Require the complete serialized sprite name. Several gradients
+        # share the same prefix but have very different alpha profiles.
+        field=struct.pack('<I',len(sprite))+sprite.encode()
+        raw,=[raw for n,raw in images if n==control and field in raw and texture.encode() in raw]
+        return raw
     for key,control,sprite,w,h in [
         ('confirm','btnConfirm','GolbalB_tn_vL1Yellow',140,56),
         ('skill','skillFrame','CmomonB_g_sikllFarmeB1g',60,60),
         ('active','skillFrame_Select','GolbalI_mg_eSlect',110,110),
         ('setup','CustomDefineOverviewBtn','GolbalB_tn_vL4Bleu',40,40),
         ('down','JianTou','GolbalI_mg_iXaLaiJanTuo',16,10),
+        ('frame','headFrame','CmomonF_ram_eHerBogFrmae',16,16),
+        ('swap','ExchangeBtn','CmomonB_tn_xEchagneBtn',58,58),
         ('help','Image','HreoSeelct_cIon_eWnhao',18,18)
     ]:
         sheet=hero_sheet if key=='help' else common
         texture='010_HeroSelect_GroupCommon_Atlas_LOD3' if key=='help' else atlas
-        assert any(n==control and sprite.encode() in raw and texture.encode() in raw for n,raw in images)
+        image(control,sprite,texture)
         sheet('select-'+key+'.png',sprite,w,h,control=control,form='hero-select/form')
+    sprite='GolbalF_ram_eJiaBnian2'
+    colors={}
+    for side in ('Blue','Red'):
+        raw=image(side,sprite,atlas)
+        colors[side]=[round(x*255) for x in struct.unpack_from('<4f',raw,44)]
+    common('select-camp.png',sprite,100,10,control='CampColor',form='hero-select/form',colors=colors)
 
 def export_ban_pick():
     form=source('ban-pick/form','fef5b7fc6cba0d08')

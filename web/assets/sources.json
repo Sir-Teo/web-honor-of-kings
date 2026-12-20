@@ -15466,5 +15466,55 @@
   "538-controller": {
     "key": "fe97b1f22c88f269",
     "sha256": "92ee6d2424d1b0453f4544a0f02432fbe3c259bae3792f6f8da5a723a5ad9769"
+  },
+  "select-frame.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      278,
+      222,
+      294,
+      238
+    ],
+    "sprite": "CmomonF_ram_eHerBogFrmae",
+    "control": "headFrame",
+    "form": "hero-select/form"
+  },
+  "select-swap.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1087,
+      204,
+      1145,
+      262
+    ],
+    "sprite": "CmomonB_tn_xEchagneBtn",
+    "control": "ExchangeBtn",
+    "form": "hero-select/form"
+  },
+  "select-camp.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1848,
+      524,
+      1948,
+      534
+    ],
+    "sprite": "GolbalF_ram_eJiaBnian2",
+    "control": "CampColor",
+    "form": "hero-select/form",
+    "colors": {
+      "Blue": [
+        48,
+        147,
+        233,
+        200
+      ],
+      "Red": [
+        182,
+        50,
+        52,
+        150
+      ]
+    }
   }
 }

@@ -9,6 +9,16 @@ import {editArcana} from './arcana-ui.js'
 import {pageFor,presetName} from './arcana.js'
 import {positions,laneSymbol} from './lanes.js'
 
+// Native dialog focus restoration happens during close(). Its later close
+// event must not steal focus after the player has moved to the next editor.
+function childDialog(opener){
+  opener.focus({preventScroll:true})
+  const editor=document.createElement('dialog')
+  document.body.append(editor)
+  editor.onclose=()=>editor.remove()
+  return editor
+}
+
 function gearPlan(panel,hero,spell,loadouts){
   const {arcana:pages,builds,orders}=loadouts
   const plan=buildFor(hero,builds,spell).map(id=>items[indexOf(id)])
@@ -43,9 +53,7 @@ function gearPlan(panel,hero,spell,loadouts){
   }
   opener()
   orderButton.onclick=()=>{
-    const editor=document.createElement('dialog')
-    document.body.append(editor)
-    editor.onclose=()=>editor.remove()
+    const editor=childDialog(orderButton)
     editOrder(editor,hero,botPreview(hero,loadouts),order=>{
       orders[hero.id]=order
       opener()
@@ -59,9 +67,7 @@ function gearPlan(panel,hero,spell,loadouts){
   }
   label()
   runes.onclick=()=>{
-    const editor=document.createElement('dialog')
-    document.body.append(editor)
-    editor.onclose=()=>{editor.remove();runes.focus({preventScroll:true})}
+    const editor=childDialog(runes)
     editArcana(editor,hero,pages,label)
   }
   const buttons=[...panel.querySelectorAll('li button')]
@@ -166,9 +172,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     const popular=$('#botPopular')
     popular.setAttribute('aria-label','Popular loadouts for '+selectedHero.name)
     popular.onclick=()=>{
-      const child=document.createElement('dialog')
-      document.body.append(child)
-      child.onclose=()=>{child.remove();popular.focus({preventScroll:true})}
+      const child=childDialog(popular)
       browsePopular(child,selectedHero,setup=>{
         Object.assign(loadouts.builds,setup.builds)
         Object.assign(loadouts.arcana,setup.arcana)
@@ -197,7 +201,7 @@ export function teamPicker(dialog,pick,pool,slot,apply,botSpells,playerSpell,bot
     const key=selectedSpell(selectedHero,spells)
     select.value=key
     select.title=commonSkills[key].description
-    select.style.backgroundImage='url(assets/skills/common-'+key+'.png)'
+    select.style.setProperty('--choice','url(assets/skills/common-'+key+'.png)')
     select.onchange=()=>{
       spells[selectedHero.id]=select.value
       refresh()
