@@ -960,6 +960,10 @@ Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed WebKit launcher. The de
 
 ## Equipment
 
+In a 5v5, open **Equipment → Key** or press **B** then **K** for gear suggestions. Each row pairs an item with an opponent, using their hero, public equipment or the physical and magic damage they have dealt to you. Select a row to inspect it. **Preorder** puts one copy ahead of your build in Quick Buy. The browser keeps your saved builds intact.
+
+The [key item recommendations described in the game’s update notes](https://www.taptap.cn/moment/309739763248663740) use matchup data. This offline version uses local rules. For example, against Cai Yan it suggests Blazing Cape for tanks, Venomous Staff for magic users and Mortal Punisher for physical attackers. Each reduces healing by 35% for 2.5 seconds. Run `node --test tests/key-equipment.test.js` and `node tests/key-equipment.cjs` to check effects, opponent selection and purchases.
+
 In a 5v5 match, drag the chat bubble onto the gold bag or press **Enter** then **B** to report how much gold you need for your preorder or next build item. The cost includes owned components. If auto-buy changes the target mid-drag, release to cancel. To [share the price difference for a specific item](https://www.taptap.cn/moment/128967790387266875), inspect it in Equipment and tap the paper plane or press **Y**. Select an inventory slot to report ownership. In portrait Classic view, open **Recipe** to reach the send button.
 
 The icon is `BattleEquip_Btn_Send` from the supplied APK. The browser adds the gold bag gesture and keyboard shortcuts. Sending resumes play and puts the item in team chat history. It leaves purchases and tactical orders unchanged. Run `node --test tests/gear-report.test.js` and `node tests/gear-report.cjs` with the local server to check timing and prices.

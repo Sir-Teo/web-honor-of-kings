@@ -2,6 +2,7 @@ import {plannedGear,shopPresets} from './shop-presets.js'
 import {layoutFor,layoutPicker,browseRows,shopRows,componentTree,tier} from './shop-layout.js'
 import {gearReport} from './gear-report.js'
 import {shareStatus} from './team-messages.js'
+import {keyEquipment,keyRows} from './key-equipment.js'
 import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
@@ -25,7 +26,8 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
         <button id="shopPresets"></button>`:''}
       <button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
     <section id="gearPlan" aria-label="Active build" hidden></section>
-    <nav>${categories.map(c=>`<button>${c}</button>`).join('')}</nav>
+    <nav>${categories.map(c=>`<button>${c}</button>`+
+      (c==='All'&&game&&!game.practice?'<button id="keyGear" title="Key items for this match (K)" aria-keyshortcuts="K">Key</button>':'')).join('')}</nav>
     <div class="build" hidden>
       <img alt=""><select aria-label="Hero build">${(player||prepare?[hero]:heroes).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}</select>
       <div class="slots"></div><button id="resetBuild">Reset</button>
@@ -47,6 +49,7 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
   const tree=$('.shopTree'),tiers=[...panel.querySelectorAll('[data-tier]')]
   if(presets){
     layoutPicker(panel,settings,()=>{
+      if(category==='Key')category='All'
       grade=''
       preview=target>=0?target:preview
       target=part=-1
@@ -167,7 +170,7 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
   }
   function attachReport(info,i){
     if(!game)return
-    const owned=player.bag[selected]===i
+    const owned=player.bag[selected]===i||category==='Key'&&player.bag.includes(i)
     const report=gearReport(game,i,owned)
     if(!report)return
     const send=document.createElement('button')
@@ -270,7 +273,9 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       dialog.querySelectorAll('.slots button').forEach((b,n)=>b.onclick=()=>{slot=n;render()})
     }
     const buying=player&&!editing
-    const mode=buying&&focus<0?layoutFor(settings):'classic'
+    const advice=buying&&category==='Key'&&focus<0?keyEquipment(game):null
+    const mode=advice?'key':buying&&focus<0?layoutFor(settings):'classic'
+    if($('#keyGear'))$('#keyGear').hidden=!buying
     panel.dataset.mode=mode
     panel.classList.toggle('battleShop',!!buying)
     panel.classList.toggle('showTree',focus>=0)
@@ -279,10 +284,10 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
     tabs.forEach(b=>b.setAttribute('aria-pressed',b.textContent===category))
     list.classList.toggle('recipe',focus>=0)
     if(focus>=0)return recipe()
-    let order=items.map((item,i)=>i).filter(i=>category==='All'||items[i].category===category)
+    let order=advice?advice.map(row=>row.i):items.map((item,i)=>i).filter(i=>category==='All'||items[i].category===category)
     const blocked=buying&&player.bag.length===6?quickStatus(player,plan).blocked:null
     const first=blocked??settings.order
-    if(buying&&order.includes(first)){
+    if(buying&&!advice&&order.includes(first)){
       order.splice(order.indexOf(first),1);order.unshift(first)
     }
     if(mode==='detailed'){
@@ -292,7 +297,7 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       }
       if(grade)order=order.filter(i=>tier(items[i])===grade)
     }
-    list.innerHTML=mode!=='classic'?shopRows(player,order,mode):order.map(i=>{
+    list.innerHTML=advice?keyRows(player,advice):mode!=='classic'?shopRows(player,order,mode):order.map(i=>{
       const item=items[i],deal=buying?quote(player,i):null
       const price=buying?deal.cost:item.price
       const unavailable=(prepare||player&&editing)&&item.jungle&&common!=='smite'
@@ -327,12 +332,15 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       if(recipe!=null)return inspect(Number(recipe))
       if(look!=null){
         preview=Number(look)
-        if(mode==='detailed'){
+        if(mode==='key'&&player.bag.includes(preview)){
+          selected=player.bag.indexOf(preview)
+        }else if(mode==='detailed'){
           target=preview
           part=-1
           tree.scrollTop=0
+          selected=-1
         }else if(selected<0)return previewItem(preview)
-        selected=-1
+        else selected=-1
         render()
         list.querySelector(`[data-look="${look}"]`).focus({preventScroll:true})
         return

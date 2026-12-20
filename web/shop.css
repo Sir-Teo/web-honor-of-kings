@@ -303,3 +303,31 @@
   background:url(assets/gear-send.png) center/contain no-repeat
 }
 .battleShop .gearMsg:focus-visible{outline:1px solid var(--gold)}
+
+/* Match-specific recommendations use the opponent's actual hero portrait. */
+.battleShop #keyGear{color:var(--gold)}
+.battleShop[data-mode=key] .shopCatalog .goods{grid-template-columns:minmax(0,1fr);gap:.28em}
+.battleShop[data-mode=key] .goods [data-look]{
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr);
+  column-gap:.75em;padding:.65em;text-align:left;background-color:#0a21384d;
+  border-bottom:1px solid var(--panel-line);overflow-wrap:anywhere
+}
+.battleShop[data-mode=key] .goods [data-look]:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:#336da457;border-color:#c7ae71b5
+}
+.counterGear b{font-size:.9em;font-weight:normal}
+.battleShop .matchThreat{display:flex;align-items:center;gap:.65em;color:#ffccc4}
+.battleShop .matchThreat img{flex:none;width:calc(var(--item)*.78);object-position:center top;border-radius:50%;border:1px solid #d88e85}
+.battleShop .matchThreat small{color:var(--pale);line-height:1.25}
+@media(max-width:680px){
+  .battleShop[data-mode=key] .goods [data-look]{padding:.48em .36em;column-gap:.56em}
+  .battleShop .matchThreat{gap:.42em}
+  .battleShop .matchThreat img{width:2em}
+}
+@media(max-width:414px){
+  .battleShop nav:has(#keyGear:not([hidden])){gap:0;padding-inline:.22em;font-size:clamp(10px,3vw,12px)}
+  .battleShop nav:has(#keyGear:not([hidden])) button{padding-inline:.1em}
+}
+@media(min-width:600px) and (min-aspect-ratio:6/5) and (max-height:355px){
+  .battleShop nav:has(#keyGear:not([hidden])) button{min-height:2.48em}
+}
