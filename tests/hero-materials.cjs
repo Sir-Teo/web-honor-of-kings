@@ -53,6 +53,12 @@ async function main(){
         scene.add(body)
         animate(body,await motion(id,'Idle'),.32)
         const full=coverage()
+        if(!preview){
+          camera.userData.lineup=true
+          const card=coverage()
+          camera.userData.lineup=false
+          if(card>=full||coverage()!==full)throw Error('Lineup outline did not switch back on '+id)
+        }
         for(const m of lines)m.visible=false
         const bare=coverage()
         samples.push(full-bare)

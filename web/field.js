@@ -133,6 +133,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawCoins,drawTarget,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  let disposed=false,drawBreak,loading=0
+  const requested=new Set()
+  const skillScene=renderer?scene:new T.Scene()
+  if(!renderer)scene.add(skillScene)
   let protection,flowers,drawSpirits,drawTowerHit,drawPurchase
   autoPurchase(ctx,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
   towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
@@ -141,17 +145,49 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
-  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel,reticles]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex)])
+  const active=game.heroes.map(u=>u.hero)
+  const surfaces={canvas:!renderer},pools={}
+  // Equipment can freeze a target even without Wang Zhaojun.
+  function controlMaps(){
+    return ['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
+      surfaces[key]=await controlTexture(key)
+    })
+  }
+  const core=[
+    terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),
+    winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex),
+    game.heroes.some(u=>u.common==='flash')&&flashEffects(ctx),
+    active.some(h=>h.id===105)&&slamSprites(ctx,game,!!renderer),
+    !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
+    !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
+  ]
+  async function canvasEntry(){
+    core.push(...controlMaps().map(job=>job.catch(console.warn)))
+    const lineup=lineupStage(null)
+    // Use the two existing download slots while the map is in flight.
+    // Ready actors stay in the match. Stop queuing unseen heroes as soon
+    // as the battlefield is ready, even if a portrait or clip is stalled.
+    const queue=[game.player,...game.heroes.filter(u=>u!==game.player)]
+    async function next(){
+      while(queue.length&&!lineup.closed&&canvas.isConnected)await requestActor(queue.shift(),lineup)
+    }
+    next();next()
+    let done=0
+    const total=core.filter(Boolean).length
+    try{
+      return await Promise.all(core.map(async job=>{
+        const value=await job
+        if(job&&!lineup.closed)report(Math.floor(++done*100/total))
+        return value
+      }))
+    }finally{lineup.dispose()}
+  }
+  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites]=
+    await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
-  const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
-  const active=game.heroes.map(u=>u.hero)
-  const slam=active.some(h=>h.id===105)&&await slamSprites(ctx,game,!!renderer)
-  const hasArthur=active.some(h=>h.id===166)
-  const holy=!renderer&&hasArthur&&await arthurSprites(ctx,game)
-  const hasKaizer=active.some(h=>h.id===193)
-  const kaizerSprites=!renderer&&hasKaizer&&await Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key)))
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
   const spear=active.some(h=>h.id===538)?spearEffects(ctx):null
   const fire=active.some(h=>h.id===142)?flameEffects(ctx,elevation):null
@@ -207,7 +243,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const radar=minimap(mini,map.image,game,portraits,frames.flight)
   let updateTerrain
   const drawOverlord=overlordEffect(scene,game)
-  const surfaces={canvas:!!flat},pools={}
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
     const [make,...entries]=await Promise.all([bodyFactory(id),
@@ -231,7 +266,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       return body
     }}
   }
-  let disposed=false,drawBreak
   async function prepareActor(u,lineup){
     const id=u.buff||u.hero.id
     const body=await loadActor(id,quality,!!renderer)
@@ -245,7 +279,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // Optional idle variations and the card background never gate entry.
     const total=2+actions.length+legacy.length
     let done=0
-    const advance=()=>{if(lineup&&u.hero)heroProgress(u,Math.floor(++done*100/total))}
+    const advance=()=>{if(lineup&&!lineup.closed&&u.hero)heroProgress(u,Math.floor(++done*100/total))}
     advance()
     if(legacy.length)body.legacyClips={}
     await Promise.all([
@@ -306,7 +340,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     if(disposed)return
     models.set(u,body);scene.add(body)
-    if(lineup&&u.hero)lineup.show(heroProgress(u,100),body,id)
+    if(lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
       for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
         if(disposed)return
@@ -335,21 +369,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   // Limit downloads on devices without WebGL. Keep each icon or lane
   // marker until the requested meshes and clips are ready.
-  const requested=new Set()
-  let loading=0
-  function requestActor(u){
+  function requestActor(u,lineup){
     const building=u.kind==='tower'||u.kind==='base'
     const key=building?u.kind+u.team:u.skin||u
     if(loading>=2||requested.has(key))return
     requested.add(key)
     loading++
-    const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u)
-    job.catch(console.warn).finally(()=>loading--)
+    const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u,lineup)
+    return job.catch(error=>{
+      // Retry a failed prefetch once the hero actually comes into view.
+      if(lineup)requested.delete(key)
+      console.warn(error)
+    }).finally(()=>loading--)
   }
   const endingScene=new T.Group()
   scene.add(endingScene)
-  const skillScene=renderer?scene:new T.Scene()
-  if(!renderer)scene.add(skillScene)
   const skills=battleSkills(skillScene,game,camera,!renderer,displayPoint,frames.flight),fx=skills.fx
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
   let effectStage
@@ -383,14 +417,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     props[id]=crystal
     endingScene.add(crystal)
   }
-  // Frozen targets can come from equipment even without Wang Zhaojun.
-  const materials=['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
-    surfaces[key]=await controlTexture(key)
-  })
   if(renderer){
     const lineup=lineupStage(renderer)
     const jobs=[
-      ...materials,
+      ...controlMaps(),
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
@@ -420,10 +450,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       throw error
     }finally{lineup.dispose()}
   }
-  if(!renderer){
-    skills.stream(()=>disposed)
-    await Promise.all(materials.map(job=>job.catch(console.warn)))
-  }
+  if(!renderer)skills.stream(()=>disposed)
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches){
     for(const team of [0,1])prepareCrystal(team).catch(console.warn)

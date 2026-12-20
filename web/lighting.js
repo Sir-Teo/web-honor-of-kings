@@ -55,7 +55,7 @@ function compileBody(shader,light){
 // skeleton and index buffer, including draw-range changes on held weapons.
 function expandSkin(shader){
   shader.uniforms.outlineWidth={value:outline.width}
-  shader.uniforms.previewLimit={value:this.preview?.0045:0}
+  shader.uniforms.previewLimit=this.previewLimit
   shader.vertexShader='uniform float outlineWidth, previewLimit;\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
     #include <skinning_vertex>
     float width = outlineWidth;
@@ -69,9 +69,14 @@ function outlineSkin(part,preview){
     color:new T.Color().fromArray(outline.color).convertSRGBToLinear(),
     side:T.BackSide,transparent:true,opacity:outline.alpha,depthWrite:false
   })
-  material.preview=preview
+  material.previewLimit={value:preview?.0045:0}
   material.onBeforeCompile=expandSkin
   const hull=new T.SkinnedMesh(part.geometry,material)
+  // The match and its lineup card reuse the same actor and shader.
+  // Keep the wider battle outline off the face in the close-up.
+  if(!preview)hull.onBeforeRender=(_renderer,_scene,camera)=>{
+    material.previewLimit.value=camera.userData.lineup?.0045:0
+  }
   hull.bind(part.skeleton,part.bindMatrix)
   hull.frustumCulled=false
   hull.isOutline=true

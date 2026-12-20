@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
+import {canvasStage} from './canvas-stage.js'
 
 // Face the camera in the APK idle pose. The lineup only needs a camera
 // height for heroes that lack a painted loading card.
@@ -20,6 +21,10 @@ const heights={
 // screen. Each ready model needs one frame, with no additional WebGL context.
 export function lineupStage(renderer){
   const scene=new T.Scene(),center=new T.Vector3()
+  // The software stage produces a transparent frame at card resolution.
+  // All cards share its depth buffer until the loading screen closes.
+  const software=!renderer
+  if(software)renderer=canvasStage('eco')
   const pending=[]
   let closed=false
   const sky=new T.TextureLoader().load('assets/lineup-sky.png',map=>{
@@ -46,11 +51,13 @@ export function lineupStage(renderer){
       animate(body,body.clips.Idle,.35)
       head.getWorldPosition(center)
       const camera=new T.OrthographicCamera(-height*.375,height*.375,height*.4,-height*.6,.1,40)
+      camera.userData.lineup=true
       camera.position.copy(center)
       camera.position.z+=9
       if(renderer.domElement.width!==card.width||renderer.domElement.height!==card.height)
         renderer.setSize(card.width,card.height,false)
       renderer.render(scene,camera)
+      if(software)ctx.drawImage(scene.background.image,0,0,card.width,card.height)
       ctx.drawImage(renderer.domElement,0,0)
       figure.append(card)
       figure.classList.add('posed')
@@ -64,6 +71,7 @@ export function lineupStage(renderer){
     closed=true
     pending.length=0
     sky.dispose()
+    if(software)renderer.dispose()
   }
-  return {show,dispose}
+  return {show,dispose,get closed(){return closed}}
 }

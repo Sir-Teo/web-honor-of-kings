@@ -2,6 +2,7 @@ const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
+  const canvas=process.env.CANVAS==='1'
   try{
     for(const [width,height,id] of [[1280,720,537],[568,320,110],[320,568,537],[390,844,110],[844,390,110]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -10,6 +11,12 @@ async function run(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
       const press=s=>touch?p.tap(s):p.click(s)
+      if(canvas)await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child('+(id===537?21:20)+')')
@@ -30,7 +37,27 @@ async function run(){
       },id)
       let release
       const hold=new Promise(resolve=>release=resolve)
-      await p.route('**/'+id+'-dead.json',async route=>{await hold;await route.continue()})
+      const failFirst=canvas&&width===390
+      let attempts=0
+      await p.route('**/'+id+'-dead.json',async route=>{
+        await hold
+        attempts++
+        if(failFirst&&attempts===1)await route.abort()
+        else await route.continue()
+      })
+      let start
+      if(canvas){
+        const map=new Promise(resolve=>start=resolve)
+        await p.route('**/terrain/battlefield*.webp',async route=>{await map;await route.continue()})
+        await p.route('**/field.js',async route=>{
+          const response=await route.fetch()
+          const body=(await response.text()).replace('models.set(u,body);scene.add(body)',`
+            models.set(u,body);scene.add(body)
+            if(u===game.player)window.playerReady=true
+          `)
+          await route.fulfill({response,body})
+        })
+      }
       const offlineSky=width===844
       if(offlineSky)await p.route('**/lineup-sky.png',route=>route.abort())
       await press('.confirm button')
@@ -81,7 +108,7 @@ async function run(){
         })
       })
       assert.ok(bounds,'center strip covers a team')
-      if(process.env.CAPTURE)await p.screenshot({path:'.work/prepared'+width+'.jpg'})
+      if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'prepared'+width+'.jpg'})
       const overflow=await p.evaluate(()=>[...document.querySelectorAll('.lineup article,.lineup span,.lineup b,.lineup small')].filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>[el.tagName,el.textContent.trim(),el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
       assert.deepEqual(overflow,[])
       await press('.you .inspectHero')
@@ -99,8 +126,19 @@ async function run(){
       await p.waitForFunction(()=>[...document.querySelectorAll('.hintIcons img')].every(i=>i.naturalWidth))
       assert.equal(await p.locator('.heroProgress[aria-valuenow="100"]').count(),9)
       // An open bubble must never hold a completed load.
-      release()
+      if(canvas){
+        const value=await p.locator('.loading progress').evaluate(node=>node.value)
+        assert.ok(value>0&&value<100)
+        // A late required hero clip cannot delay the software battlefield.
+        start()
+      }else release()
       await p.waitForSelector('#score b')
+      if(canvas){
+        assert.equal(await p.evaluate(()=>!!window.playerReady),false)
+        release()
+        await p.waitForFunction(()=>window.playerReady)
+        assert.equal(attempts,failFirst?2:1)
+      }
       assert.equal(await p.locator('#heroHint').count(),0)
       assert.equal(await p.getAttribute('#common','aria-label'),'Intimidate')
       assert.deepEqual(errors,[])

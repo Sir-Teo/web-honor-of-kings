@@ -1,19 +1,19 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     const p=await browser.newPage({viewport:{width:980,height:860}})
     const errors=[]
     p.on('pageerror',e=>errors.push(e.message))
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-    await p.evaluate(async()=>{
+    await p.evaluate(async software=>{
       const T=await import('./lib/three.module.min.js')
       const {heroes,cardArt}=await import('./heroes.js')
-      const {loadBody,motion}=await import('./models.js')
+      const {loadActor,loadBody,motion}=await import('./models.js')
       const {lightBody}=await import('./lighting.js')
       const {lineupStage}=await import('./lineup.js')
-      const renderer=new T.WebGLRenderer({antialias:true})
+      const renderer=software?null:new T.WebGLRenderer({antialias:true})
       const stage=lineupStage(renderer)
       document.body.innerHTML='<div id="gallery" style="display:grid;grid-template-columns:repeat(5,1fr);background:#142139;color:white"></div>'
       function checkNormals(body,name){
@@ -29,13 +29,13 @@ async function run(){
         })
       }
       for(const h of heroes){
-        const body=await loadBody(h.id)
+        const body=await loadActor(h.id,'standard',!software)
         checkNormals(body,h.name)
         if([537,538].includes(h.id))checkNormals(await loadBody(h.id,true),h.name)
         if(cardArt(h))continue
         body.scale.multiplyScalar(1.25)
         body.clips={Idle:await motion(h.id,'Idle')}
-        lightBody(body,'standard')
+        if(renderer)lightBody(body,'standard')
         const figure=document.createElement('div')
         figure.innerHTML=h.name+'<br>'
         gallery.append(figure)
@@ -45,7 +45,7 @@ async function run(){
         if(body.parent!==scene||body.rotation.y!==0)throw Error('Modified '+h.name)
       }
       window.stage=stage
-    })
+    },process.env.CANVAS==='1')
     await p.waitForFunction(()=>document.querySelectorAll('#gallery canvas').length===13)
     const colors=await p.evaluate(()=>[...gallery.querySelectorAll('canvas')].map(card=>{
       const pixels=card.getContext('2d').getImageData(60,60,120,120).data
@@ -55,7 +55,7 @@ async function run(){
     }))
     assert.ok(colors.every(n=>n>64),colors.join())
     await p.addStyleTag({content:'#gallery canvas{width:190px;height:auto}'})
-    if(process.env.CAPTURE)await p.screenshot({path:'.work/lineup-models.jpg'})
+    if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'lineup-models.jpg'})
     await p.evaluate(()=>stage.dispose())
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
