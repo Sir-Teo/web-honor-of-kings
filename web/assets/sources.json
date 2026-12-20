@@ -15835,5 +15835,129 @@
   "ban-pick/Timer_Display": {
     "key": "f4b3ace126c6b8a0",
     "sha256": "09ac43f5a2b7e9b8d94890c8697015af3b8507b94c07f34fec175aba0e0ad587"
+  },
+  "loading/Form_Loading": {
+    "key": "897e0094bb01f09e",
+    "sha256": "4e73f0bbbfe76bcb74ade439562bcd6bc6b6276244233a9247d85b299eb73aed"
+  },
+  "loading/Form_LoadingHeroSkillHintDetail": {
+    "key": "288cc0d27abf5b6d",
+    "sha256": "099e60f18c0be69b200fb45ef6d746f9311804fcf555df62ea70f9e7d3c1be29"
+  },
+  "loading/LoadingItemBlue": {
+    "key": "fba614f6c996151c",
+    "sha256": "cd0970c6ef82fe25c756348331c7314d96350991592ac4f94492cb668b90508a"
+  },
+  "loading/UX_Form_Loading_LoadingItemBlue_Fadein_01": {
+    "key": "28d5374b7a0b8e2d",
+    "sha256": "b28525398edc6a4e6726981ecca2cca07a550d9ec0ae120645725340cbd2a294"
+  },
+  "loading/LoadingItemRed": {
+    "key": "f3b8a583c1e72350",
+    "sha256": "fc8065c0623ec4836ace9160eb75483e169dfb8385322a7bf00da0a1736fd801"
+  },
+  "loading/UX_Form_Loading_LoadingItemRed_Fadein_01": {
+    "key": "d31872fde1ef251b",
+    "sha256": "b270ee1513e5a656582bf63ec900795557648c2b7f220d298570ffe325914f63"
+  },
+  "loading/55Loading_FaderIn": {
+    "key": "e6f98f52747931eb",
+    "sha256": "71ea87893f3359bdfff557e3cf010d2a610bbd30cb864cbe02cd796c64173ee4"
+  },
+  "loading/BPLoading_FaderIn": {
+    "key": "bcede3726e42e013",
+    "sha256": "52214220a1aacc7c7483b218d5ae15084c24ae404c410b6c407429385ed84333"
+  },
+  "loading/UX_Form_Loading_Img_Tiao_Fadein": {
+    "key": "13a92e46e1faf2ae",
+    "sha256": "7a52d391381d382cfddf6e8990cde99c8283a8537dc6dac401a234593b27654a"
+  },
+  "loading/UX_Form_LoadingHeroSkillHintDetail_Fadein_01": {
+    "key": "9aa4b4ea08d073de",
+    "sha256": "beccdaacea9021939c0973badefdf95ca662c09706d8c278e26ce7899612559f"
+  },
+  "loading/atlas": {
+    "key": "67d271c0d5b27b07",
+    "sha256": "863ae23885f23a231d00cdbcde974a5dc35226b45d69d1d7fd6f82c985a5d7ea"
+  },
+  "loading/pixels": {
+    "key": "ab21189399c335fd",
+    "sha256": "d3ed0b9255a1d1e45cba40ae6f48aea9896221a207d56c1ee37a174962a469eb",
+    "match": "visual"
+  },
+  "loading/common/atlas": {
+    "key": "7c553261ee791e02",
+    "sha256": "10ef60869d6010b34e15b55f2f16c0f6f24fd96f59f7922e4e9d757e6efba295"
+  },
+  "loading/common/pixels": {
+    "key": "64e7ea83760ecd5e",
+    "sha256": "1f6124ae41809f8dc7eacae1b05f03facc57e4a1e73c8ab13539d95919655ec6",
+    "match": "visual"
+  },
+  "loading-open.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      867,
+      0,
+      907,
+      40
+    ],
+    "sprite": "GolbalB_tn_pOenBnt",
+    "asset": "Global_Btn_OpenBtn"
+  },
+  "loading-close.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      825,
+      0,
+      865,
+      40
+    ],
+    "sprite": "GolbalB_tn_lCosetBn",
+    "asset": "Global_Btn_CloseBtn"
+  },
+  "loading-tip.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      498,
+      38,
+      517,
+      48
+    ],
+    "sprite": "GolbalI_mg_iQPaoaSnJioa2",
+    "asset": "Global_Img_QiPaoSanJiao2"
+  },
+  "loading-frame.png": {
+    "atlas": "loading/common/pixels",
+    "rect": [
+      1956,
+      556,
+      1964,
+      564
+    ],
+    "sprite": "GolbalF_ram_eTouiXanguKang",
+    "asset": "Global_Frame_TouXiangKuang"
+  },
+  "loading-bar.png": {
+    "atlas": "loading/common/pixels",
+    "rect": [
+      1848,
+      524,
+      1948,
+      534
+    ],
+    "sprite": "GolbalF_ram_eJiaBnian2",
+    "asset": "Global_Frame_JianBian2"
+  },
+  "loading-panel.png": {
+    "atlas": "loading/common/pixels",
+    "rect": [
+      20,
+      542,
+      28,
+      550
+    ],
+    "sprite": "GolbalF_ram_eQiPoa4",
+    "asset": "Global_Frame_QiPao4"
   }
 }
