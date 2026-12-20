@@ -109,6 +109,7 @@ def export_battle_hud():
             ('gear-blue','Global_Btn_Lv2Blue',119,48),
             ('gear-gold','Global_Btn_Lv2Yellow',119,48),
             ('gear-flip','Btn_Shezhi',33,33),
+            ('gear-preview','Btn_Preview',37,37),
         ]),
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
@@ -227,6 +228,8 @@ def verify_shop(data):
     assert size(panels['Panel_EquipTab'])==(140,575)
     assert size(panels['Panel_InfoRoot'])==(270,650)
     assert size(panels['Panel_EquipTree'])==(870,549)
+    assert size(panels['PreviewEquipPanel'])==(706,56)
+    assert b'Battle_icon_owned.png' in data and b'Battle_Img_Exchange.png' in data
     bag=panels['Panel_EquipBag']
     slots=[names[rects[c.path_id].m_GameObject.path_id] for c in bag.m_Children]
     assert size(bag)==(722,114) and all('equipItem'+str(i) in slots for i in range(6))

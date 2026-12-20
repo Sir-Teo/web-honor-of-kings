@@ -1,11 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
+import {plannedGear} from '../web/shop-presets.js'
 import {preset,pageFor} from '../web/arcana.js'
 import {buildFor,indexOf,items} from '../web/equipment.js'
 import {loadoutPages,applyLoadout,activeLoadout,spellFor,copiedBuild,storeBuild} from '../web/loadouts.js'
 
 const [arthur,angela]=heroes
+test('preview and presets consume each held copy only once without changing the bag',()=>{
+  const bag=[indexOf(1111),indexOf(1211),indexOf(1111)]
+  const before=bag.slice()
+  const plan=plannedGear({bag},[1111,1111,1111,1211,1211,1132])
+  assert.deepEqual(plan.map(slot=>slot.owned),[true,true,false,true,false,false])
+  assert.deepEqual(bag,before)
+})
 const legacy=()=>({builds:{166:[1111,1131,1124,1132,1325,1323]},spells:{166:'heal'},arcana:{166:preset('Tank')}})
 
 test('old saves become slot one and uncommitted edits stay isolated',()=>{

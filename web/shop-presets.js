@@ -2,13 +2,20 @@ import {items,indexOf,nextBuildItem} from './equipment.js'
 import {loadoutCount,matchBuild,shopSlot} from './loadouts.js'
 import {art} from './heroes.js'
 
+// Match each copy in the bag to just one planned slot.
+export function plannedGear(player,ids){
+  const held=player.bag.slice()
+  return ids.map(id=>{
+    const i=indexOf(id),slot=held.indexOf(i)
+    if(slot>=0)held.splice(slot,1)
+    return {i,item:items[i],owned:slot>=0}
+  })
+}
+
 function presetCard(player,settings,slot){
   const ids=matchBuild(player,settings,slot)
-  const held=player.bag.slice()
-  const gear=ids.map(id=>{
-    const i=indexOf(id),item=items[i],owned=held.indexOf(i)
-    if(owned>=0)held.splice(owned,1)
-    return `<img src="${item.icon}" class="${owned>=0?'held':''}" alt="${item.name}${owned>=0?' (owned)':''}" title="${item.name}">`
+  const gear=plannedGear(player,ids).map(({item,owned})=>{
+    return `<img src="${item.icon}" class="${owned?'held':''}" alt="${item.name}${owned?' (owned)':''}" title="${item.name}">`
   }).join('')
   const next=nextBuildItem(player,ids)
   const offer=next?.offer

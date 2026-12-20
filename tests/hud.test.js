@@ -72,7 +72,8 @@ test('battle equipment graphics match the shop form, both layouts and the shared
     ['active','BattleEquip_Icon_ZhuDong',27,20],['tab','Global_Frame_SelectBg3',126,91],
     ['pattern','BattleEquip_Img_HuaWen1',114,33],['background','Global_Bg_Diban2',10,10],
     ['frame','Global_Bg_Frame1',10,10],['blue','Global_Btn_Lv2Blue',119,48],
-    ['gold','Global_Btn_Lv2Yellow',119,48],['flip','Battle_Btn_Shezhi',33,33]
+    ['gold','Global_Btn_Lv2Yellow',119,48],['flip','Battle_Btn_Shezhi',33,33],
+    ['preview','Battle_Btn_Preview',37,37]
   ]){
     const file='gear-'+key+'.png',meta=sources[file]
     assert.equal(meta.form,'battle/shop')

@@ -16219,5 +16219,22 @@
       0,
       0
     ]
+  },
+  "gear-preview.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1602,
+      50,
+      1639,
+      87
+    ],
+    "sprite": "Battle_Btn_Preview",
+    "form": "battle/shop",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
   }
 }

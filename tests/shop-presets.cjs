@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -31,6 +31,21 @@ async function main(){
       const before=await prefs()
       assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword/)
       await shop()
+      await press('#planPreview')
+      assert.equal(await p.locator('#gearPlan button').count(),6)
+      const first='#gearPlan button:first-of-type'
+      assert.match(await p.getAttribute(first,'aria-label'),/Iron Sword/)
+      assert.ok(await p.evaluate(()=>['#gearPlan','.equipment header'].every(s=>{
+        const el=document.querySelector(s)
+        return el.scrollWidth<=el.clientWidth+1
+      })))
+      await press(first)
+      assert.match(await p.innerText('.recipeInfo'),/Iron Sword/)
+      assert.ok(!await p.isVisible('#gearPlan'))
+      await press('#recipeBack')
+      assert.ok(await p.isVisible('#gearPlan'))
+      assert.equal(await p.evaluate(()=>document.activeElement.dataset.slot),'0')
+      assert.equal(await p.locator('.inventory button').count(),0)
       await press('#shopPresets')
       assert.equal(await p.locator('.presetGear img').count(),18)
       assert.match(await p.innerText('.shopPresets section button:nth-child(2)'),/Spell Tome/)
@@ -40,7 +55,9 @@ async function main(){
       assert.match(await p.innerText('#shopPresets'),/1/)
       if(hasTouch)await press('#shopPresets')
       else await p.keyboard.press('p')
+      await p.waitForSelector('.shopPresets[open]')
       await choose(2)
+      assert.match(await p.getAttribute(first,'aria-label'),/Spell Tome/)
       await press('#resume')
       assert.match(await p.getAttribute('#quick','aria-label'),/Spell Tome for 275/)
       assert.deepEqual(await prefs(),before)
@@ -48,6 +65,10 @@ async function main(){
       else await p.keyboard.press('v')
       await shop()
       assert.equal(await p.getAttribute('.inventory button','aria-label'),'Spell Tome')
+      await press('#planPreview')
+      assert.equal(await p.locator('#gearPlan .held').count(),1)
+      assert.match(await p.getAttribute(first,'aria-label'),/Spell Tome .owned./)
+      if(process.env.CAPTURE)await p.screenshot({path:`.work/plan-${browser.browserType().name()}-${width}.jpg`})
       await press('#shopPresets')
       assert.equal(await p.locator('.presetGear .held').count(),1)
       assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.shopPresets,.shopPresets section,.presetGear,.equipment header')].every(el=>el.scrollWidth<=el.clientWidth+1)))

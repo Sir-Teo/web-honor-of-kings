@@ -1,4 +1,4 @@
-import {shopPresets} from './shop-presets.js'
+import {plannedGear,shopPresets} from './shop-presets.js'
 import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
 import {actives,selectActive} from './active-items.js'
 import {heroes,art} from "./heroes.js"
@@ -9,10 +9,15 @@ const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
 export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const note=item=>item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
-  let focus=-1,scroll=0,origin=-1,preview=-1
+  let focus=-1,scroll=0,origin=-1,preview=-1,showPlan=false,planSlot
   let category='All',selected=-1,editing=prepare,slot=0
   dialog.innerHTML=`<section class="equipment">
-    <header><h2>Equipment</h2><strong></strong>${player?'<button id="swapShop" aria-label="Categories on the right"></button><button id="shopPresets"></button>':''}<button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
+    <header><h2>Equipment</h2><strong></strong>
+      ${player?`<button id="swapShop" aria-label="Categories on the right"></button>
+        <button id="planPreview" aria-label="Preview active build" aria-controls="gearPlan" title="Preview active build"></button>
+        <button id="shopPresets"></button>`:''}
+      <button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
+    <section id="gearPlan" aria-label="Active build" hidden></section>
     <nav>${categories.map(c=>`<button>${c}</button>`).join('')}</nav>
     <div class="build" hidden>
       <img alt=""><select aria-label="Hero build">${(player||prepare?[hero]:heroes).map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}</select>
@@ -25,7 +30,16 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const presets=$('#shopPresets')
+  const planButton=$('#planPreview'),strip=$('#gearPlan')
   if(presets){
+    planButton.onclick=()=>{
+      showPlan=!showPlan
+      updatePlan(matchBuild(player,settings))
+    }
+    strip.onclick=e=>{
+      const button=e.target.closest('[data-plan]')
+      if(button)inspect(Number(button.dataset.plan),button.dataset.slot)
+    }
     const flip=$('#swapShop')
     const position=()=>{
       const right=!!settings.shopTabsRight
@@ -54,11 +68,17 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
       render()
       presets.focus()
     })
-    panel.onkeydown=e=>{
-      if(e.key.toLowerCase()!=='p'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
-      e.preventDefault()
-      presets.click()
-    }
+  }
+  function updatePlan(plan){
+    if(!player)return
+    const open=showPlan&&!editing&&focus<0
+    strip.hidden=!open
+    planButton.setAttribute('aria-expanded',open)
+    if(!open)return
+    strip.innerHTML=`<span>Build ${shopSlot(player,settings)+1}</span>`+plannedGear(player,plan).map(({item,i,owned},n)=>{
+      const name=item.name+(owned?' (owned)':'')
+      return `<button data-plan="${i}" data-slot="${n}" aria-label="Slot ${n+1} recipe · ${name}" title="${name}" class="${owned?'held':''}">${icon(item)}</button>`
+    }).join('')
   }
   const tabs=[...dialog.querySelectorAll('nav button')]
   tabs.forEach(b=>b.onclick=()=>{category=b.textContent;focus=selected=preview=-1;list.scrollTop=0;render()})
@@ -71,8 +91,8 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     else delete settings.builds[hero.id]
     onSave();slot=0;render()
   }
-  function inspect(i){
-    if(focus<0){scroll=list.scrollTop;origin=i}
+  function inspect(i,fromPlan){
+    if(focus<0){scroll=list.scrollTop;origin=i;planSlot=fromPlan}
     if(player.bag[selected]!==i)selected=-1
     focus=preview=i
     render()
@@ -83,7 +103,8 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
     preview=origin
     focus=-1;render()
     list.scrollTop=scroll
-    list.querySelector(`[data-recipe="${origin}"]`)?.focus({preventScroll:true})
+    const back=planSlot!=null?strip.querySelector(`[data-slot="${planSlot}"]`):list.querySelector(`[data-recipe="${origin}"]`)
+    back?.focus({preventScroll:true})
   }
   function description(item,deal){
     const queued=player.preorder===item.id
@@ -151,6 +172,7 @@ export function equipment(dialog,settings,{player,time=0,hero=player?.hero,onSav
   }
   function render(){
     const plan=player?matchBuild(player,settings):buildFor(hero,settings.builds,common)
+    updatePlan(plan)
     if(presets)presets.textContent='Presets · '+(shopSlot(player,settings)+1)
     $('.build').hidden=!editing
     if(editing){

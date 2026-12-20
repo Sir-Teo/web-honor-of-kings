@@ -1,5 +1,24 @@
 /* Battle shop only. Build editing and the portrait list keep their full descriptions. */
-.gearDetail,#swapShop,.equipment .goods .gearLook{display:none}
+.gearDetail,#swapShop,#planPreview,.equipment .goods .gearLook{display:none}
+.battleShop:not(.showTree) #planPreview{
+  display:block;width:2.65em;height:2.65em;flex-shrink:0;padding:0;
+  background:transparent url(assets/gear-preview.png) center/85% auto no-repeat;border-color:transparent
+}
+.battleShop #planPreview[aria-expanded=true]{border-color:var(--gold);background-color:#3976ab55}
+#gearPlan:not([hidden]){
+  grid-area:plan;display:flex;align-items:center;justify-content:center;gap:clamp(2px,.55vw,8px);
+  padding:.3em;color:var(--gold);background:#071b32cc;border-bottom:1px solid #91bae23d
+}
+#gearPlan span{font-size:.92em;margin-right:.35em}
+#gearPlan button{
+  position:relative;width:min(10vw,7dvh,46px);padding:0;aspect-ratio:1;min-width:0;
+  background:transparent url(assets/shop-frame.png) center/100% no-repeat;border:none
+}
+#gearPlan img{display:block;width:100%;border-radius:50%;padding:5%}
+#gearPlan button.held:after{
+  content:"";position:absolute;right:-5%;bottom:-5%;width:46%;height:46%;
+  background:url(assets/gear-owned.png) center/contain no-repeat
+}
 .battleShop header strong{
   color:var(--gold);padding-left:1.65em;line-height:1.7;
   background:url(assets/shop-coin.png) left center/1.55em auto no-repeat
@@ -43,14 +62,14 @@
     font-size:clamp(12px,min(1.44vw,2.55dvh),18px);
     height:min(720px,calc(var(--safe-height) - 14px));
     display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--info);
-    grid-template-rows:auto minmax(0,1fr) auto;
-    grid-template-areas:"head head head" "nav goods info" "nav bag info";
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"head head head" "nav plan info" "nav goods info" "nav bag info";
     border:2px solid transparent;border-image:url(assets/gear-frame.png) 5 1 1 5 stretch;
     background:linear-gradient(100deg,#0d2944eb,#112c48e8 65%,#0a1f38eb)
   }
   .battleShop.tabsRight{
     grid-template-columns:var(--info) minmax(0,1fr) var(--rail);
-    grid-template-areas:"head head head" "info goods nav" "info bag nav"
+    grid-template-areas:"head head head" "info plan nav" "info goods nav" "info bag nav"
   }
   .battleShop header{grid-area:head;padding:.4em .75em;gap:.65em;border-bottom:1px solid #82afd638;background:#07182c80}
   .battleShop header h2{display:block;font-size:1.2em}
@@ -128,6 +147,7 @@
   .battleShop.tabsRight .goods.recipe .recipeInfo{grid-column:1}
   .battleShop.tabsRight .goods.recipe .recipeTree{grid-column:2}
   @media(max-height:450px){
+    #gearPlan button{width:min(5.5vw,34px)}
     .battleShop header{padding:.14em .55em}
     .battleShop #shopPresets,.battleShop header .gold{padding:.48em .75em}
     .battleShop .gearDetail{padding:.35em;gap:.25em}
