@@ -36,11 +36,11 @@ import {castPose,recoverableCast} from './cast-motion.js'
 import {portalEffects} from './portal-effects.js'
 import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
-import {cloudClips,cloudPose} from './nimbus.js'
-import {devaraPose,thunderRecovery} from './devara-motion.js'
+import {cloudPose} from './nimbus.js'
+import {devaraPose} from './devara-motion.js'
 import {judgmentPreview} from './devara.js'
 import {swingPose} from './attack-motion.js'
-import {yingClips,yingPose} from './ying-motion.js'
+import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
@@ -86,7 +86,8 @@ import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
-import {action,art,attackClips,mechClips,dajiEffects,thunderClips} from './heroes.js'
+import {battleClips,legacyClips} from './battle-clips.js'
+import {action,art,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -224,8 +225,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
     if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
     if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
-    const legacy=id===537?['Dead','Stun','Idle','Run',...thunderClips,'Spell1','Spell2','Spell2_1','Spell3']:[]
-    const actions=u.buff?monsterClips(u):['Idle','Run',...attackClips(id),...([129,153].includes(id)?['Run2']:[]),...(id===129?['Spell4']:[]),...(id===153?['Atk5','Spell3_1','Spell3_2']:[]),...(id===114?mechClips:[]),...(id===142?['Spell3_2','Spell3_3']:[]),...(id===110?['Idle_Run','Run_Stop','Spell3_2','Spell3_3','Spell3_4',...movingCasts]:[]),...(id===105?['Run_Suit','Idle_Suit']:[]),...(id===166?['Spell1_Run','Spell1_Idle','Spell2_Idle']:[]),...(id===117?['Spell3_1','Spell3_2']:id===123?['Spell3_2']:[]),...(id===193?['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit','Atk1_Suit','Atk2_Suit','Atk3_Suit','Atk4_Suit','Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit']:[]),...(id===537?thunderRecovery:[]),...(id===538?yingClips:[]),...(id===167?[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4','Spell2_2']:[]),'Dead','Stun',...[0,1,2].map(i=>action(u.hero,i))]
+    const legacy=id===537?legacyClips:[]
+    const actions=u.buff?monsterClips(u):battleClips(u.hero)
     // Count the loaded model, each required track and final scene setup.
     // Optional idle variations and the card background never gate entry.
     const total=2+actions.length+legacy.length

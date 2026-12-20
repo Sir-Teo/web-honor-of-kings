@@ -2274,6 +2274,10 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 .actionPicker>div button{display:flex;align-items:center;text-align:left;gap:.6em;padding:.7em .5em;min-height:3em}
 .actionPicker small{color:var(--gold);border:1px solid #edd09080;border-radius:.25em;padding:.1em .35em}
 @media(max-height:400px),(max-width:420px){.actionPicker{font-size:13px}}
+@media(min-width:540px) and (max-height:415px){
+  dialog:has(.actionPicker [data-action]:nth-child(9)){width:min(586px,94vw)}
+  .actionPicker:has([data-action]:nth-child(9))>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 
 .heroTools #heroStats{display:flex;align-items:center;padding:.35em .65em}
 .matchSpells img{border-radius:50%}

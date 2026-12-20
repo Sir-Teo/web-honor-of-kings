@@ -61,7 +61,7 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,41)
+  assert.equal(extra,42)
 })
 
 test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{
@@ -158,9 +158,10 @@ test('special melee actions clear the portrait team rails through the full weapo
   const {instantiate}=await import('../web/models.js')
   const {Texture}=await import('../web/lib/three.module.min.js')
   const v=new Vector3()
-  for(const [id,key] of [[117,'Spell3a'],[129,'Spell4'],[153,'Atk5'],[167,'Atk4_2']]){
+  const {previewScale}=await import('../web/lineup.js')
+  for(const [id,key] of [[105,'Spell2'],[117,'Spell3a'],[129,'Spell4'],[153,'Atk5'],[167,'Atk4_2']]){
     const {nodes,parts}=asset(id),model=instantiate(nodes,parts,new Texture())
-    model.scale.multiplyScalar(1.12)
+    model.scale.multiplyScalar(previewScale(id))
     const clip=asset(id+'-'+key.toLowerCase())
     const action=entrancePose(model,id,clip,0,key,asset(id+'-idle'))
     for(let i=0;i<clip.rows.length;i++){

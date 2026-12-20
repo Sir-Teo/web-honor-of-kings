@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {heroes,attackClips,previewClips} from '../web/heroes.js'
+import {heroActions} from '../web/hero-actions.js'
+import {battleClips,legacyClips} from '../web/battle-clips.js'
+import {greeting,hasFollowMe,restClips} from '../web/locomotion.js'
+
+const assignments=JSON.parse(readFileSync('tools/clips.json'))
+const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+
+function verify(id,required,optional,preview){
+  const all=new Set([...required,...optional,...preview])
+  assert.equal(new Set(required).size,required.length,'duplicate loading slots')
+  assert.deepEqual([...all].sort(),Object.keys(assignments[id]).sort(),'every export has a consumer')
+  for(const name of all){
+    const file=id+'-'+name.toLowerCase()+'.json'
+    assert.equal(sources[file]?.key,assignments[id][name],file)
+    assert.ok(existsSync('web/assets/'+file),file)
+  }
+}
+
+for(const hero of heroes)test(hero.name+' links all exported clips to battle, selection or gestures',()=>{
+  const {id}=hero
+  const optional=['Idle','Run'].flatMap(action=>restClips(id,action))
+  if(hasFollowMe(id))optional.push('FollowMe',greeting(id))
+  const preview=heroActions(id).map(([key])=>key).filter(key=>key!=='Attack')
+  if(id===193){
+    preview.push(...attackClips(id).map(key=>key+'_Suit'))
+    for(const i of [0,1])preview.push(...previewClips(hero,i,true))
+  }
+  const required=battleClips(hero)
+  verify(id,required,optional,preview)
+  for(const action of optional)assert.ok(!required.includes(action),'optional clip delays entry')
+  if(id===537)verify('legacy',legacyClips,[],['Idle',...attackClips(id),...previewClips(hero,0),...previewClips(hero,1)])
+})

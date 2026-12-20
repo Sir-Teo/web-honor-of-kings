@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,touch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -27,13 +27,32 @@ async function main(){
         await open()
         await p.waitForSelector('.actionPicker')
         const entries=await p.locator('[data-action]').evaluateAll(bs=>bs.map(b=>b.dataset.action))
+        const keys=await p.locator('[data-action]').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-keyshortcuts')))
+        assert.equal(new Set(keys).size,entries.length)
+        if(name==='Lian Po'){
+          assert.equal(keys[entries.indexOf('Spell2')],'M')
+          assert.equal(keys[entries.indexOf('Idle')],'0')
+          assert.ok(await p.evaluate(()=>{
+            const d=document.querySelector('dialog[open]')
+            return d.scrollHeight<=d.clientHeight+1
+          }),'all actions visible without scrolling')
+          await p.keyboard.press('ArrowDown')
+          assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),entries[width===740?3:2])
+          await p.keyboard.press('ArrowUp')
+          assert.equal(await p.evaluate(()=>document.activeElement.dataset.action),entries[0])
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/lian-actions'+width+'.jpg'})
+        }
         assert.ok(await p.evaluate(()=>document.querySelector('.actionPicker').scrollWidth<=document.querySelector('dialog[open]').clientWidth+1))
         if(process.env.CAPTURE&&name==='Lu Bu')await p.screenshot({path:'.work/actions'+width+'.jpg'})
         for(const action of entries.filter(key=>!['Attack','Idle'].includes(key))){
           if(!await p.isVisible('.actionPicker'))await open()
           if(touch)await press('[data-action="'+action+'"]')
-          else await p.keyboard.press(String(entries.indexOf(action)+1))
+          else await p.keyboard.press(keys[entries.indexOf(action)].toLowerCase())
           await p.waitForFunction(a=>window.playing===a,action)
+          if(process.env.CAPTURE&&action==='Spell2'){
+            await p.waitForTimeout(320)
+            await p.screenshot({path:'.work/lian-leap'+width+'.jpg'})
+          }
           if(process.env.CAPTURE&&action.startsWith('Skip')){
             await p.waitForTimeout(740)
             await p.screenshot({path:'.work/'+name.replaceAll(' ','')+action+width+'.jpg'})

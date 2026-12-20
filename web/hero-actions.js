@@ -4,7 +4,7 @@ import {hasEntrance} from './entrance.js'
 // Use the same action names as the combat rigs. Indexed attack previews
 // also play their weapon sweeps and projectile effects.
 const specials={
-  105:[['Atk1_Suit','Heavy punch'],['Atk_Suit','Critical punch']],
+  105:[['Atk1_Suit','Heavy punch'],['Atk_Suit','Critical punch'],['Spell2','Leaping slam','M']],
   112:[['Atk3','Suppressive Fire']],
   117:[['Atk4','Empowered hammer'],['Spell3a','Six-turn spin']],
   118:[['Atk4','Critical shot']],
@@ -37,10 +37,12 @@ export function heroActions(id){
 
 export function chooseAction(dialog,hero,play){
   const choices=heroActions(hero.id)
+  let number=0
+  const shortcuts=choices.map(([,,letter])=>letter||String(++number%10))
   dialog.innerHTML=`<section class="actionPicker">
     <header><img src="${art(hero)}" alt=""><h2>${hero.name} · Actions</h2>
       <button aria-label="Close actions">×</button></header>
-    <div>${choices.map(([key,label],i)=>`<button data-action="${key}"><small>${(i+1)%10}</small>${label}</button>`).join('')}</div>
+    <div>${choices.map(([key,label],i)=>`<button data-action="${key}" aria-keyshortcuts="${shortcuts[i]}"><small>${shortcuts[i]}</small>${label}</button>`).join('')}</div>
   </section>`
   const buttons=[...dialog.querySelectorAll('[data-action]')]
   const close=()=>dialog.close()
@@ -48,14 +50,19 @@ export function chooseAction(dialog,hero,play){
   buttons.forEach(b=>b.onclick=()=>{close();play(b.dataset.action)})
   dialog.querySelector('.actionPicker').onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
-    const step={ArrowUp:-2,ArrowDown:2,ArrowLeft:-1,ArrowRight:1}[e.key]
-    if(step){
+    const shortcut=shortcuts.indexOf(e.key.toUpperCase())
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault()
+      const columns=getComputedStyle(buttons[0].parentElement).gridTemplateColumns.split(' ').length
+      const step={ArrowUp:-columns,ArrowDown:columns,ArrowLeft:-1,ArrowRight:1}[e.key]
       const index=buttons.indexOf(document.activeElement)
-      buttons[(index+step+buttons.length)%buttons.length].focus()
-    }else if(!e.repeat&&/^[0-9]$/.test(e.key)&&buttons[(Number(e.key)+9)%10]){
+      let next=index+step
+      if(step===columns&&next>=buttons.length)next=index%columns
+      if(step===-columns&&next<0)next=index+columns*Math.floor((buttons.length-1-index)/columns)
+      buttons[(next+buttons.length)%buttons.length].focus()
+    }else if(!e.repeat&&shortcut>=0){
       e.preventDefault()
-      buttons[(Number(e.key)+9)%10].click()
+      buttons[shortcut].click()
     }
   }
   dialog.showModal()

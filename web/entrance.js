@@ -74,6 +74,15 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
       }
       animate(model,clip,Math.min(t,duration),false,!run,weight)
       if(showcase)return showcaseFrame(id,action,t,weight,aspect)
+      if(id===105&&action==='Spell2'){
+        // The gauntlets clear 5.7 stage units during frames 6–19.
+        // Follow the leap, then leave space below the floor for the slam.
+        const leap=ease(t/.25)*ease((1.12-t)/.47)
+        const safeWidth=aspect<1.3?.66:1
+        const span=Math.max(3.95+2.8*leap,4.12/Math.max(.5,aspect*safeWidth))
+        const extra=(span-3.3)*weight
+        return {zoom:3.3/(3.3+extra),rise:extra*.5-.25*weight,x:0}
+      }
       if(combatPoses[action]){
         // Keep the widest weapon sweep inside the portrait team rails.
         // Narrow the view only once the attack blends back into idle.
