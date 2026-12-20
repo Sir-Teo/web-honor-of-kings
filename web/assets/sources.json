@@ -18047,5 +18047,29 @@
   "swings/DianWei_attack_03_LOD4/prefab": {
     "key": "a8aa7fa43afe537a",
     "sha256": "038bbbf4fcb4d0ee467c91a6a396b567c5d9224f9765bec66d621064593f6c08"
+  },
+  "swings/DianWei_attack_01_A_LOD3/prefab": {
+    "key": "dd888110ef197aba",
+    "sha256": "e1672c3d5addd6b9ab0dd4acb7b625e6ecf881d84bdf5a9a29844da53bc51645"
+  },
+  "swings/DianWei_attack_02_A_LOD3/prefab": {
+    "key": "ab2cc3e3999215ff",
+    "sha256": "98f096b6960c24d8c1ca86ff1f68b36c5b2de4e006a7126a3be85b53023f3116"
+  },
+  "swings/DianWei_attack_03_A_LOD3/prefab": {
+    "key": "c78cc03bb52318cf",
+    "sha256": "98ed1762695dda06b509f291133d6cf003cee397916d490b7024e8a9c49fc49e"
+  },
+  "swings/DianWei_attack_01_A_LOD4/prefab": {
+    "key": "3e54c1b02c535d49",
+    "sha256": "fd8e5b9dfc23fa14f6dec9ac6d31ff792a2b8260122a71270f8f2ef0939a1de4"
+  },
+  "swings/DianWei_attack_02_A_LOD4/prefab": {
+    "key": "84777f6d160585b9",
+    "sha256": "cb233e9d739c31ce714fd3b012e2bc96f9cbe350c2daea241e19941b8396c38c"
+  },
+  "swings/DianWei_attack_03_A_LOD4/prefab": {
+    "key": "7d57147c8f1da807",
+    "sha256": "68286218b57e13140a668f3ddbc5c089112052cc2afb28c82b976a59a7a34a90"
   }
 }

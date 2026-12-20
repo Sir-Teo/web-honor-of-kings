@@ -91,9 +91,13 @@ async function run(){
             const u=this.player,v=this.heroes[5]
             Object.assign(u,{x:50,y:50,bonus:{crit:0}})
             Object.assign(v,{x:53,y:50,hp:20000,max:20000,shield:0})
-            window.swing=i=>{
+            window.swing=(i,long=false)=>{
               this.time+=1.1
               u.bonus.crit=i===3?100:0
+              if(long){
+                Object.assign(u,{rage:6,rageEnd:this.time+.01,range:5.3})
+                v.x=u.x+5.3
+              }
               this.attack(u,v)
               const hp=v.hp
               advance.call(this,this.shots[0].meleeAt-this.time+.001)
@@ -111,6 +115,14 @@ async function run(){
           await p.waitForFunction(()=>fieldState.time===game.time)
           assert.deepEqual(await p.evaluate(()=>fieldState.names),layers[i])
           await snap(id+'-battle'+i)
+        }
+        if(id===129)for(let i=0;i<3;i++){
+          assert.deepEqual(await p.evaluate(i=>swing(i,true),i),['Atk'+(i+1),true])
+          await p.waitForFunction(()=>fieldState.time===game.time)
+          assert.deepEqual(await p.evaluate(()=>fieldState.names),layers[i])
+          assert.ok(await p.evaluate(()=>game.player.range===game.player.hero.range&&
+            Math.abs(game.player.swingMotion.axeExtension-2.1)<1e-6))
+          await snap(id+'-long'+i)
         }
         await p.emulateMedia({reducedMotion:'reduce'})
         await p.waitForFunction(()=>!fieldState.names.length)

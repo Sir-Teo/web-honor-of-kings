@@ -3,6 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {particleFrame,particleAngle} from './particle-frame.js'
 import {fieldLift,meleeMoment} from './attack-motion.js'
 import {contactFraction} from './melee.js'
+import {maxRageReach} from './dian-wei.js'
 import {strikes} from './assets/strike-origins.js'
 
 // The prefab has emitter delays, but the game event that starts it is
@@ -30,10 +31,12 @@ function mount(chain){
 // The APK supplies the hierarchy but omits the cast event's attachment.
 // Put the outer, fully opaque rim vertex on the skinned axe at contact.
 // Rotate in the emitter plane so the remaining arc trails behind the blade.
-function axeMount(data,index,age){
-  const layer=data.layers[index].find(l=>l.name==='axe-blade')
+function axeMount(data,index,age,extended){
+  const blade=data.layers[index].find(l=>l.name==='axe-blade')
+  const layer=extended?{...blade,...blade.extended}:blade
   const pivot=mount(layer.chain).matrix
   const tip=new T.Vector3().fromArray(strikes[129][index],1)
+  if(extended)tip.z+=maxRageReach
   const target=tip.clone().applyMatrix4(pivot.clone().invert())
   const rim=new T.Vector3().fromArray(data.geometry[layer.mesh].position,98*3)
   rim.multiplyScalar(particleFrame(layer,age).width)
@@ -48,7 +51,10 @@ export function weaponSwings(scene,id,data,maps,low){
   const preview=!scene.isScene,root=new T.Object3D(),local=new T.Object3D()
   const plane=new T.PlaneGeometry()
   const quad={position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:plane.index}
-  const axes=id===129&&data.layers.map((_,i)=>axeMount(data,i,lead(id,i,low)))
+  const axes=id===129&&data.layers.map((_,i)=>{
+    const age=lead(id,i,low)
+    return {base:axeMount(data,i,age,false),long:axeMount(data,i,age,true)}
+  })
   const attacks=data.layers.map((layers,index)=>layers.map(layer=>{
     const tex=maps.get(layer.file)
     const [sx,sy,x,y]=layer.uv
@@ -62,7 +68,14 @@ export function weaponSwings(scene,id,data,maps,low){
       blending:layer.normal?T.NormalBlending:T.AdditiveBlending,alphaMap:preview&&layer.opaque?tex:null
     })
     const pivot=mount(layer.chain)
-    if(axes)pivot.matrix.premultiply(axes[index])
+    let extended
+    if(axes){
+      pivot.matrix.premultiply(axes[index].base)
+      const long={...layer,...layer.extended}
+      const mountPoint=mount(long.chain)
+      mountPoint.matrix.premultiply(axes[index].long)
+      extended={layer:long,pivot:mountPoint}
+    }
     const [frame,side,,forward]=strikes[id][index]
     if(id===117&&index===2){
       pivot.position.x+=side
@@ -72,17 +85,23 @@ export function weaponSwings(scene,id,data,maps,low){
     // The translucent arc has no mobile dissolve shader. Keep the weapon
     // visible through it, especially with a front-facing draft camera.
     const strength=layer.normal?.68:preview&&layer.name==='axe-halo'?.52:1
-    return {pool,pivot,layer,start,strength}
+    return {pool,pivot,layer,start,strength,extended}
   }))
-  function draw(index,elapsed,point,yaw=0,fade=1){
+  function draw(index,elapsed,point,yaw=0,fade=1,extra=0){
     if(!attacks[index])return
     if(!preview){
       root.position.set(point.x,fieldLift,point.y)
       root.scale.x=-1
+      if(axes){
+        const z=strikes[id][index][3]
+        root.scale.z=extra?(z+extra)/(z+maxRageReach):1
+      }
       root.rotation.y=yaw
       root.updateMatrix()
     }
-    for(const {pool,pivot,layer,start,strength} of attacks[index]){
+    for(const part of attacks[index]){
+      const {pool,start,strength}=part
+      const {pivot,layer}=extra&&part.extended||part
       const age=elapsed-start,frame=particleFrame(layer,age)
       if(!frame)continue
       const [r,g,b,a]=layer.tint
@@ -137,7 +156,7 @@ export function weaponSwings(scene,id,data,maps,low){
       const m=meleeMoment(u,t,now)
       if(!m||m.index>2)return
       const intervals=strikes[id][m.index][0]/contactFraction(id,m.index)
-      draw(m.index,m.progress*intervals/30,point,m.yaw,m.fade)
+      draw(m.index,m.progress*intervals/30,point,m.yaw,m.fade,u.swingMotion.axeExtension)
     },
     finish(){for(const layers of attacks)for(const {pool} of layers)pool.finish()}
   }

@@ -28,6 +28,11 @@ export function prepareMelee(s){
   const yaw=swingRelease(u,s.meleeAt)
   if(yaw!=null){
     u.swingMotion.melee=true
+    if(id===129&&s.reach>u.hero.range){
+      // Keep the targeted reach fixed even if Rage expires during windup.
+      const distance=Math.hypot(s.v.x-u.x,s.v.y-u.y)
+      u.swingMotion.axeExtension=Math.max(0,Math.min(s.reach,distance)-u.hero.range)
+    }
     if(id===193){
       u.swingMotion.swordArmor=suit
       s.sweep=swordSweep(index,suit,yaw)

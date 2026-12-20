@@ -122,6 +122,33 @@ test('the axe edge integrates the APK spin curve on an absolute clock',()=>{
   near(angle(.05),-.49048634)
 })
 
+test('long axe swings follow target distance at windup, then reset on a close attack',()=>{
+  for(const tier of [3,4]){
+    const {data,fx,finish}=setup(129,tier)
+    const rim=new T.Vector3().fromArray(data.geometry['axe-arc'].position,98*3)
+    for(const [i,[,x,y,z]] of strikes[129].entries()){
+      const prefab=`swings/DianWei_attack_0${i+1}_A_LOD${tier}/prefab`
+      assert.ok(sources[prefab].sha256)
+      for(const [distance,range,extension] of [[5.3,5.3,2.1],[4.6,5.3,1.4],[3.55,3.55,.35],[2,5.3,0]]){
+        const u={hero:{id:129,range:3.2},range,hp:1,x:0,y:0,face:{x:0,y:1},action:'Atk'+(i+1),swing:i,attackAt:1,busy:1.4}
+        const shot={u,v:{x:0,y:distance}}
+        prepareMelee(shot)
+        near(u.swingMotion.axeExtension,extension)
+        u.range=u.hero.range
+        shot.v.y=2
+        const t=u.swingMotion.landed=shot.meleeAt+.004
+        fx.battle(u,t,t,point)
+        const blade=finish().find(m=>m.name==='swing-axe-blade')
+        const target=new T.Vector3(point.x-x,fieldLift+y,point.y+z+extension)
+        near(rim.clone().applyMatrix4(blade.matrixWorld).distanceTo(target),0)
+        const layer=data.layers[i].find(l=>l.name==='axe-blade')
+        const alpha=(extension?layer.extended:layer).opacity[0][1]
+        near(blade.material.opacity,alpha*.68)
+      }
+    }
+  }
+})
+
 test('a confirmed swing holds its own contact frame at every attack speed, then yields to movement',()=>{
   for(const id of [117,167])for(const tier of [3,4]){
     const {fx,finish}=setup(id,tier)

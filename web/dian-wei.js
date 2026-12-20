@@ -9,7 +9,9 @@ import {rushLock,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint} fr
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 export const ragePerStack=u=>14+u.level
 export const rageAttack=(u,t)=>u.rageEnd>t?u.rage*ragePerStack(u):0
-export const chargeRange=u=>u.hero.range+6*.35
+const reachPerStack=.35
+export const maxRageReach=6*reachPerStack
+export const chargeRange=u=>u.hero.range+maxRageReach
 export function dianDamage(u,i,t){
   const rank=u.ranks[i]-1,bonus=(u.bonus?.attack||0)+rageAttack(u,t)
   return [220+44*rank+.5*bonus,350+70*rank+1.1*bonus,320+160*rank+.9*bonus][i]
@@ -23,7 +25,7 @@ function gainRage(u,t,count){
   if(!count)return
   u.rage=Math.min(6,(u.rageEnd>t?u.rage:0)+count)
   u.rageEnd=t+6
-  u.range=u.hero.range+.35*u.rage
+  u.range=u.hero.range+reachPerStack*u.rage
 }
 
 export function leapTarget(g,u,aim){

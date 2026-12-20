@@ -43,6 +43,12 @@ meshes = {
     'hammer-low':'257adfecd78bac7c'
 }
 
+extended_axes = [
+    ('dd888110ef197aba','3e54c1b02c535d49'),
+    ('ab2cc3e3999215ff','84777f6d160585b9'),
+    ('c78cc03bb52318cf','7d57147c8f1da807')
+]
+
 def asset(key, kind, path):
     data = source(path+'/'+kind,key)
     return next(o for o in UnityPy.load(data).objects if o.type.name==kind)
@@ -75,8 +81,8 @@ def material(label, renderer):
                 uv=[main.m_Scale.x,main.m_Scale.y,main.m_Offset.x,main.m_Offset.y],
                 tint=[tint.r,tint.g,tint.b,tint.a],gain=dict(props.m_Floats)['_TintColorMultiplier'])
 
-def emitters(hero, index, lod, key, geometry):
-    name = '%s_attack_%02d_LOD%d'%(prefabs[hero][0],index,lod)
+def emitters(hero, index, lod, key, geometry, variant=''):
+    name = '%s_attack_%02d%s_LOD%d'%(prefabs[hero][0],index,variant,lod)
     data = source('swings/'+name+'/prefab',key)
     nodes,_ = rig(data)
     objects = list(UnityPy.load(data).objects)
@@ -158,5 +164,16 @@ def export_swings():
         for lod in (3,4):
             geometry = {}
             layers = [emitters(hero,i,lod,tiers[lod-3],geometry) for i,tiers in enumerate(attacks,1)]
+            data=dict(geometry=geometry,layers=layers)
+            if hero==129:
+                for i,tiers in enumerate(extended_axes,1):
+                    wide=emitters(hero,i,lod,tiers[lod-3],geometry,'_A')
+                    for normal,extended in zip(layers[i-1],wide,strict=True):
+                        # Share the geometry and material. Only send the fields
+                        # changed by the longer swing in this quality tier.
+                        assert normal.keys()==extended.keys()
+                        assert extended['mesh']==normal['mesh'] and extended['file']==normal['file']
+                        assert extended['chain'][0]['scale'][2]>normal['chain'][0]['scale'][2]
+                        normal['extended']={k:v for k,v in extended.items() if normal[k]!=v}
             file = out/f'{hero}-swings-{lod}.json'
-            file.write_text(json.dumps(dict(geometry=geometry,layers=layers),separators=(',',':'),allow_nan=False)+'\n')
+            file.write_text(json.dumps(data,separators=(',',':'),allow_nan=False)+'\n')
