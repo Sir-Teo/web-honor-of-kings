@@ -1465,8 +1465,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ring(mx,my,6*s*(u.magma.end-t),'#ffe395',2)
       }
       if(u.tremor){
-        ring(x,y,6*s,'#ffb64d',2)
-        ring(x,y,3*s,'#ffdf94',1)
+        const ally=u.team===player.team
+        ring(x,y,6*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
+        ring(x,y,3*s,ally?'#ffdf94':'#ff9684',1)
       }
       if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)

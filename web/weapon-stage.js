@@ -15,7 +15,7 @@ import {ramMotion} from './assets/ram-motion.js'
 import {spearPools,fireCell,firePattern} from './spear-effects.js'
 import {starburn,starProgress} from './starburn.js'
 import {burstAngle} from './aim.js'
-import {contacts,ramDuration,ramRecovery} from './lian-po.js'
+import {ramDuration,ramRecovery} from './lian-po.js'
 import {formationInterval,formationPulses} from './garuda.js'
 
 // The viewer uses the same recast windows as the battle simulation.
@@ -128,14 +128,6 @@ function slam(place,slot,t){
     })
     return
   }
-  const start=contacts.findLast(at=>at<=t)
-  if(start==null)return
-  const age=t-start
-  if(age>.39)return
-  const k=1-age/.39,size=.46+Math.sqrt(age)*1.7
-  place('ground',0,.07,.22,.82,k)
-  place('ring',0,.12,.22,size,k,-1.35,age*3)
-  if(start===contacts[2])place('finish',0,.24,.22,2*size,k,-1.36,age*4)
 }
 
 function spear(place,slot,t,remaining,recast){

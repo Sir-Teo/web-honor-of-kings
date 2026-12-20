@@ -65,7 +65,7 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
-        ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.74,'xuan_van_03_2']]],
+        ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
         ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
         ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.63,'110_jialouluo_spell01_yu_Mid'],[.67,'110_jialouluo_spell01_yu4_Mid']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
@@ -94,6 +94,11 @@ async function main(){
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
+          if(id===105&&i===2){
+            await p.evaluate(()=>window.sample=2.8)
+            await p.waitForFunction(()=>!stageState.visible.includes('xuan_van_03_2')&&
+              ['dimian_CPxs_rmx_003','zeze_van_Plane001','fangpian_van_01'].every(key=>stageState.visible.includes(key)))
+          }
           if(cpu){
             const samples=await p.evaluate(()=>{
               const c=document.querySelector('.stage canvas')

@@ -32,7 +32,7 @@ async function main(){
           if(window.freeze)return
           tick.call(this,dt)
           if(window.stage==='pull'&&this.player.magma?.end-this.time<.55||
-             this.fx.some(f=>f.slam&&f.slam===window.stage&&this.time-f.start>.09))window.freeze=true
+             this.fx.some(f=>f.slam&&f.slam===window.stage&&this.time-f.start>(f.slam==='finish'?.18:.09)))window.freeze=true
         }
       })
       await press('.confirm button')
@@ -53,6 +53,7 @@ async function main(){
       await stage('finish')
       if(!hasTouch)await p.mouse.move(720,360)
       await cast(2)
+      await p.waitForFunction(()=>g.player.tremor&&meshes.includes('xuan_van_03_2'))
       await p.waitForFunction(()=>g.player.tremor?.stage===1)
       const start=await p.evaluate(()=>g.player.y)
       const client=await p.context().newCDPSession(p)
@@ -64,7 +65,8 @@ async function main(){
       if(hasTouch)await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else await p.keyboard.up('s')
       await p.waitForFunction(()=>g.heroes[5].launchedUntil>g.time&&!g.player.tremor)
-      await verify('finish','xuan_van_03_2','yuanxuanze_van_01')
+      await verify('finish','dimian_CPxs_rmx_003','zeze_van_Plane001','fangpian_van_01')
+      assert.ok(!await p.evaluate(()=>meshes.includes('xuan_van_03_2')))
       await stage('ram')
       await p.waitForFunction(()=>g.player.busy<g.time)
       await cast(0)

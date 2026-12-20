@@ -84,13 +84,15 @@ function charge(g,u,hit,rank){
 
 // Wrist contacts in the APK Spell3_Suit clip at 30 frames per second.
 export const contacts=[24/30,36/30,78/30]
+export const tremorTail=1.5
+export const tremorEnd=contacts[2]+tremorTail
 function tremor(g,u,{v,range,hit,shift},rank){
   const start=g.time
   const state=u.tremor={start,origin:point(u),goal:shift(u,v,range),landed:false,stage:0}
   for(const [i,at] of contacts.entries())g.later(u,at,()=>{
     state.stage=i+1
     if(i)g.cue(u,'105-'+(i+2))
-    g.effect('ring',u,u,color,.35,6).slam=['first','second','finish'][i]
+    g.effect('ring',u,u,color,tremorTail,6).slam=['first','second','finish'][i]
     for(const e of near(g,u,u)){
       const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
       const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)

@@ -3,6 +3,7 @@ import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {particleFrame} from './particle-frame.js'
 import {magmaPool} from './magma.js'
+import {tremorPool} from './tremor.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {spiritEffects} from './battle-spirit.js'
 import {heavyReady,spiritSpeed} from './lian-po.js'
@@ -95,11 +96,12 @@ export function ramLayers(age,place){
 export async function slamPools(scene,quality){
   const loader=new T.TextureLoader()
   const low=quality==='eco'
-  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust,tide,cloud,halo,cracks,band,rocks]=await Promise.all([
+  const [parts,spirit,fissure,crater,vortex,flash,streak,light,dust,tide,cloud,halo,cracks,band,spiral,rocks]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
     spiritEffects(scene,quality).catch(console.warn),
-    ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust',
-      'magma-tide','cinders-mask','barrage-halo',...(low?[]:['winter-cracks','halberd-attack-trail-mask','hammer-rocks'])]
+    ...['ram-fissure','slam-crater','slam-vortex','crystal-glow','blaze','level-glow_shan','slam-dust',
+      'magma-tide','cinders-mask','barrage-halo','winter-cracks','halberd-attack-trail-mask','cinders-spiral',
+      ...(low?[]:['hammer-rocks'])]
       .map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={glow:glowPool(scene,light)}
@@ -109,8 +111,9 @@ export async function slamPools(scene,quality){
   pools.smoke=effectPool(scene,parts.punch,dust,{blending:T.AdditiveBlending})
   pools.gauntlet=effectPool(scene,parts.gauntlet,light,{blending:T.AdditiveBlending})
   pools.magma=magmaPool(scene,parts,low,{tide,cloud,vortex,glow:light,halo,crater,cracks,band,rocks})
-  for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,ground:crater,ring:glow,finish:streak})){
-    const additive=name!=='ground'&&name!=='trail'
+  pools.tremor=tremorPool(scene,parts,low,{crater,vortex,flash,light,tide,cloud,halo,cracks,band,spiral})
+  for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure})){
+    const additive=name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
   }
   pools.punch.motion=parts.punchMotion
@@ -129,6 +132,8 @@ export async function slamModels(scene,game,camera){
   return (hidden,visible,displayPoint,now=game.time,models,reduced)=>{
     const t=game.time,team=game.player.team
     for(const u of game.heroes){
+      if(u.tremor&&u.hp&&!hidden.has(u)&&visible(u))
+        pools.tremor.warning(now-u.tremor.start,displayPoint(u),u.team!==team,reduced)
       if(pools.spirit&&u.hero.id===105&&u.hp&&!hidden.has(u)&&visible(u)){
         const body=models?.get(u),heavy=heavyReady(u),full=spiritSpeed(u)>0
         if(body?.visible&&(heavy||full)){
@@ -163,7 +168,6 @@ export async function slamModels(scene,game,camera){
         pools.magma.draw(1+now-f.start,f.p,reduced,true)
         continue
       }
-      const fade=Math.min(1,(1-a)*3)
       if(f.slam==='ram'){
         const end=sweepEnd(f,displayPoint)
         const dx=end.x-f.p.x,dz=end.y-f.p.y,d=Math.hypot(dx,dz)
@@ -189,11 +193,7 @@ export async function slamModels(scene,game,camera){
         })
         continue
       }
-      const finish=f.slam==='finish',yaw=f.start*3
-      const r=f.r*(.32+.68*Math.sqrt(a))
-      flat('ground',f.p,f.r*.56,yaw,fade,.09)
-      flat('ring',f.p,r,yaw,fade*(finish?.88:.55))
-      if(finish)flat('finish',f.p,2*r,yaw+a*3,fade,.24)
+      pools.tremor.impact(f.slam,now-f.start,f.p,reduced)
     }
     for(const pool of Object.values(pools))pool.finish()
   }
@@ -211,8 +211,8 @@ export async function slamSprites(ctx,game,modeled){
       if(!f.slam||!(inSight(game,f.p,game.player.team)||inSight(game,f.end,game.player.team)))continue
       const dash=f.slam==='ram',end=sweepEnd(f,displayPoint)
       const age=(dash?now:game.time)-f.start
-      if(f.slam==='magma'&&hasModels)continue
-      const a=age/(f.slam==='magma'?.4:f.duration)
+      if(!dash&&hasModels)continue
+      const a=age/(dash?f.duration:f.slam==='magma'?.4:.35)
       if(a<0||a>=1)continue
       ctx.save()
       ctx.translate(...screen(f.p))

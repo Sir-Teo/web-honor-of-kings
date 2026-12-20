@@ -21945,9 +21945,7 @@
   },
   "lian-po/tremor/cracks/_MainTex": {
     "key": "240cff98f63ed2d7",
-    "sha256": "774dcd83d0e22bcb7e2e8605746a7b42413a6c05b3444aeca3529e5484b6a4cf",
-    "match": "visual",
-    "pixels": "slam-crater.png"
+    "sha256": "774dcd83d0e22bcb7e2e8605746a7b42413a6c05b3444aeca3529e5484b6a4cf"
   },
   "lian-po/tremor/cracks/_ColorMaskTex": {
     "key": "d7d815dce56bcd18",
@@ -22053,7 +22051,7 @@
     "key": "c24cb58cd0451914",
     "sha256": "33e534eaaa56b0e40900a6203ef7e6f1584ee0fe2d21f8ab64901fd345050a53",
     "match": "visual",
-    "pixels": "blaze.png"
+    "pixels": "halberd-attack-trail-mask.png"
   },
   "lian-po/tremor/ally/_ColorMaskTex": {
     "key": "f447481326e3d30c",
@@ -22089,7 +22087,7 @@
     "key": "c24cb58cd0451914",
     "sha256": "33e534eaaa56b0e40900a6203ef7e6f1584ee0fe2d21f8ab64901fd345050a53",
     "match": "visual",
-    "pixels": "blaze.png"
+    "pixels": "halberd-attack-trail-mask.png"
   },
   "lian-po/tremor/enemy/_ColorMaskTex": {
     "key": "f447481326e3d30c",

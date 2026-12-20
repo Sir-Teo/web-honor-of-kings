@@ -107,7 +107,8 @@ def tremor_layers():
             layer.update(delay=round(p.startDelay.scalar,5),
                          size=nodes[name]['scale'][0] if p.scalingMode == 1 else 1)
             label = 'fracture' if key == 'cracks' and group.startswith('C') else key
-            assert layers.setdefault(label, layer) == layer, (group, label)
+            previous = layers.setdefault(label, layer)
+            assert previous == layer, (group, label)
         if surfaces:
             bind = animation('zeze_van_01','84917af1961184c5','99ae75b96bac5b5d','impact')
             for key in surfaces:
@@ -120,7 +121,8 @@ def tremor_layers():
                 layer.update(bind(name,'m_Enabled',*(['_MainTex_ST'] if pull else []),'_TintColor'))
                 assert len(layer['frames']) == 92
                 layers.setdefault('sizes', {})[group[0]+key] = nodes[name]['scale'][0]
-                assert layers.setdefault(key, layer) == layer
+                previous = layers.setdefault(key, layer)
+                assert previous == layer
         if group in ('E3','E_E3'):
             enemy = group == 'E_E3'
             keys = ('5eda88a44cc1090e','1091d6884260ccd4') if enemy else ('85b8af3637cf1622','128bea5380784ae0')
@@ -131,13 +133,15 @@ def tremor_layers():
     # Texture references survive, but the detached streams have unrelated
     # filenames. Record the visually matched browser textures separately.
     for key, files in {
-        'ally': ('blaze','cinders-mask'), 'enemy': ('blaze','cinders-mask'),
+        'ally': ('halberd-attack-trail-mask','cinders-mask'), 'enemy': ('halberd-attack-trail-mask','cinders-mask'),
         'lava': ('halberd-attack-trail-mask','magma-tide'),
         'ray': ('cinders-spiral','halberd-attack-trail-mask'),
         'flash': ('crystal-glow',), 'crater': ('slam-crater',), 'light': ('level-glow_shan',),
-        'halo': ('barrage-halo',), 'cracks': ('slam-crater','winter-cracks'),
+        'halo': ('barrage-halo',), 'cracks': (None,'winter-cracks'),
         'pull': ('slam-vortex',), 'burst': ('slam-vortex',), 'surge': ('slam-vortex',)
     }.items():
         for field, name in zip(('_MainTex','_ColorMaskTex'), files):
+            if not name:
+                continue
             sources[prefix+key+'/'+field].update(match='visual', pixels=name+'.png')
     return layers
