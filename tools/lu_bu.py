@@ -2,8 +2,8 @@
 from struct import pack, unpack_from
 from zlib import crc32
 from area_spells import animation
-from effect_mesh import effect_mesh
-from level_up import particle_layer
+from effect_mesh import effect_mesh, effect_geometry
+from level_up import particle_layer, gradient_keys
 from halberd_attacks import export_attacks
 from export import Image, MeshHandler, UnityPy, json, out, rig, source, sources, texture2ddecoder
 
@@ -121,6 +121,56 @@ def slash_trails(swing):
     return dict(layers=layers,rgba=colors,rotation=by_name['LvBu_daooguang_1']['rotation'])
 
 
+def weapon_enchant():
+    layers = {}
+    specs = [
+        ('ms_2','651c9dcc97b9481c','de04404a0c173db3',[('_MainTex1','4bdd58373926bce4')]),
+        ('baodian','f382184ac179570c','ec2c63a53e630a4d',[('_MainTex','ea779b6978d95467')]),
+        ('qiliu01','d6ba397f841a117b','1399e1cbe1885938',
+         [('_MainTex1','d601b62904feae3f'),('_MainTex2','8ab42ff698b3f6bd')])
+    ]
+    for lod,key in [(3,'ba86ab076867fa4e'),(4,'275f10d615b97cc1')]:
+        nodes,names,by_name,emitters,renderers,asset = effect_parts('enchant-lod'+str(lod),key)
+        assert 'LvBU_buff01_Bip001_Prop1_spell03_LOD'+str(lod) in names
+        for name,geometry,material,textures in specs:
+            if lod==4 and name=='qiliu01':
+                assert name not in names
+                continue
+            node = by_name[name]
+            assert nodes[node['parent']]['name']=='all'
+            binding = renderers[names[name]].get_raw_data()
+            mesh = asset(name+'/mesh',geometry)
+            mat = asset(name+'/material',material)
+            assert all(pack('<q',o.path_id) in binding for o in (mesh,mat))
+            props = mat.read().m_SavedProperties
+            colors,floats = dict(props.m_Colors),dict(props.m_Floats)
+            tint = colors.get('_Color') or colors['_TintColor']
+            gain = floats.get('_MMultiplier',floats.get('_TintColorMultiplier'))
+            maps = []
+            for prop,k in textures:
+                ref = dict(props.m_TexEnvs)[prop]
+                record = asset(name+'/'+prop,k)
+                assert ref.m_Texture.m_PathID==record.path_id
+                maps.append(dict(name=record.read().m_Name,offset=[ref.m_Offset.x,ref.m_Offset.y],
+                                 repeat=[ref.m_Scale.x,ref.m_Scale.y]))
+            p = emitters[names[name]].read()
+            init = p.InitialModule
+            burst, = p.EmissionModule.m_Bursts
+            assert (burst.time,burst.countCurve.scalar,init.startSpeed.scalar,p.startDelay.scalar)==(0,1,0,0)
+            assert not p.SizeModule.enabled and not p.RotationModule.enabled and init.size3D
+            assert p.looping==(name=='ms_2') and init.maxNumParticles==1
+            part,_ = effect_geometry(mesh.read(),vertex_alpha=True)
+            part.update(positionOffset=node['position'],rotation=node['rotation'],maps=maps,
+                        size=[init.startSize.scalar,init.startSizeY.scalar,init.startSizeZ.scalar],
+                        gain=gain,tint=[tint.r,tint.g,tint.b,tint.a],scroll=floats.get('_ScrollY',0),
+                        life=round(init.startLifetime.scalar,4),**gradient_keys(p))
+            if lod==4:
+                assert layers[name]==part
+            else:
+                layers[name]=part
+    return layers
+
+
 def export_lu_bu():
     parts={}
     for name,prefab,mesh,material,tex in [
@@ -145,4 +195,5 @@ def export_lu_bu():
     parts['trails']=slash_trails(parts['swing'])
     parts['souls']=soul_shield()
     parts['attacks']=export_attacks(parts['swing'],effect_parts)
+    parts['enchant']=weapon_enchant()
     (out/'lu-bu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')

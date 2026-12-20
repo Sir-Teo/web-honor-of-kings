@@ -22460,5 +22460,77 @@
     "key": "5c5bdb550efe67de",
     "sha256": "ea9e1ceb528ffc7b0a3438692183784d8b1c0613dc2f52d35dfba0f33c0c674a",
     "match": "visual"
+  },
+  "lu-bu/enchant-lod3/prefab": {
+    "key": "ba86ab076867fa4e",
+    "sha256": "b2c275d313d63f3de7731c58aeba7f994613f7ec74d239d0c122617504af42ef"
+  },
+  "lu-bu/enchant-lod3/ms_2/mesh": {
+    "key": "651c9dcc97b9481c",
+    "sha256": "a846a4c3583319e6687905861fa9409d8f3e478d64f8ee981fceff80693227e8"
+  },
+  "lu-bu/enchant-lod3/ms_2/material": {
+    "key": "de04404a0c173db3",
+    "sha256": "50e2e993c3663df2eb15525eab1873645c9c56584ec1c387872ae10574a39592"
+  },
+  "lu-bu/enchant-lod3/ms_2/_MainTex1": {
+    "key": "4bdd58373926bce4",
+    "sha256": "1d98aa244aa4f7966cde158da238a6d876e328d5fa1e02de43992b94034cf9c9"
+  },
+  "lu-bu/enchant-lod3/baodian/mesh": {
+    "key": "f382184ac179570c",
+    "sha256": "13c0ac77ae56db4e9d89bb67e036183e77cdba0aac79c80e2cd1e53211866f9f"
+  },
+  "lu-bu/enchant-lod3/baodian/material": {
+    "key": "ec2c63a53e630a4d",
+    "sha256": "f52fcbdafc854ff95e2df7afe18e7e574115ac96e8355cdb45da9ea4f0f8ef64"
+  },
+  "lu-bu/enchant-lod3/baodian/_MainTex": {
+    "key": "ea779b6978d95467",
+    "sha256": "d5e12571833e6ea50d7c34ee74af281b019c9d38890b6db9504661695b710bb9"
+  },
+  "lu-bu/enchant-lod3/qiliu01/mesh": {
+    "key": "d6ba397f841a117b",
+    "sha256": "385334512f1a5b01ea6c7d4c19f000cf03678141b6d5600fd33a84b779721f94"
+  },
+  "lu-bu/enchant-lod3/qiliu01/material": {
+    "key": "1399e1cbe1885938",
+    "sha256": "f142bc68e4eff5081853762b828f016c39d46022e7a7fd4353d36a2655e4cf36"
+  },
+  "lu-bu/enchant-lod3/qiliu01/_MainTex1": {
+    "key": "d601b62904feae3f",
+    "sha256": "93916582e7429797efdbde1cf5a61457d01f956dec3aae144ec7946f00176701"
+  },
+  "lu-bu/enchant-lod3/qiliu01/_MainTex2": {
+    "key": "8ab42ff698b3f6bd",
+    "sha256": "a7c30a0de33e456514edabadfda2336e1f7cda020bbd58baed122713e59ebb58"
+  },
+  "lu-bu/enchant-lod4/prefab": {
+    "key": "275f10d615b97cc1",
+    "sha256": "7d6046189677bfafb02213fbb0485ea3dac6898921fc0f88f588389d14ec2783"
+  },
+  "lu-bu/enchant-lod4/ms_2/mesh": {
+    "key": "651c9dcc97b9481c",
+    "sha256": "a846a4c3583319e6687905861fa9409d8f3e478d64f8ee981fceff80693227e8"
+  },
+  "lu-bu/enchant-lod4/ms_2/material": {
+    "key": "de04404a0c173db3",
+    "sha256": "50e2e993c3663df2eb15525eab1873645c9c56584ec1c387872ae10574a39592"
+  },
+  "lu-bu/enchant-lod4/ms_2/_MainTex1": {
+    "key": "4bdd58373926bce4",
+    "sha256": "1d98aa244aa4f7966cde158da238a6d876e328d5fa1e02de43992b94034cf9c9"
+  },
+  "lu-bu/enchant-lod4/baodian/mesh": {
+    "key": "f382184ac179570c",
+    "sha256": "13c0ac77ae56db4e9d89bb67e036183e77cdba0aac79c80e2cd1e53211866f9f"
+  },
+  "lu-bu/enchant-lod4/baodian/material": {
+    "key": "ec2c63a53e630a4d",
+    "sha256": "f52fcbdafc854ff95e2df7afe18e7e574115ac96e8355cdb45da9ea4f0f8ef64"
+  },
+  "lu-bu/enchant-lod4/baodian/_MainTex": {
+    "key": "ea779b6978d95467",
+    "sha256": "d5e12571833e6ea50d7c34ee74af281b019c9d38890b6db9504661695b710bb9"
   }
 }
