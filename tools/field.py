@@ -71,6 +71,7 @@ from lane_gold import export_lane_gold
 from fountain import export_fountain
 from sanctuary_effects import export_sanctuary
 from shield_effects import export_shields
+from disrupt import export_disrupt
 from status_motion import export_status_motion
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
@@ -538,6 +539,7 @@ def export_field():
     export_fountain()
     export_sanctuary()
     export_shields()
+    export_disrupt()
     export_status_motion()
     export_luban()
     export_winter()
