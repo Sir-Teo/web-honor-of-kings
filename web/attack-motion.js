@@ -35,6 +35,19 @@ export function recoverSwing(u,t){
   if(u.moving&&t>=motion.contact)motion.step??=t
 }
 
+// A contact between simulation ticks would otherwise display a pose that
+// has already recoiled. Stop there until the hit is confirmed, then fit the
+// remaining frames inside the original attack lock. Misses finish normally.
+export function meleeClock(u,t,now=t){
+  const m=u.swingMotion
+  if(!m?.melee||m.start!==u.attackAt||m.action!==u.action)return t
+  if(t<m.contact)return Math.min(now,m.contact)
+  if(t===m.landed)return m.contact
+  if(m.landed==null||m.landed>=u.busy)return Math.min(now,u.busy)
+  const progress=Math.max(0,Math.min(1,(now-m.landed)/(u.busy-m.landed)))
+  return m.contact+(u.busy-m.contact)*progress
+}
+
 export function swingPose(u,action,t,legacy,distance){
   const m=u.swingMotion
   if(!m||t>=u.busy||u.attackAt!==m.start||u.action!==m.action||

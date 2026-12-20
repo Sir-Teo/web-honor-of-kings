@@ -3,6 +3,7 @@ import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
 import {previewProjectile} from './ranged-effects.js'
 import {previewSweep} from './swing-effects.js'
+import {punchPose} from './lian-po-effects.js'
 import {tempestContact,tempestPreviewDuration} from './kaizer.js'
 import {vaultPreviewDuration} from './wukong.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
@@ -275,7 +276,8 @@ export async function stageEffects(body,id){
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){
-      if(id===105||id===193)previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
+      if(id===105)punchPose(pools,attackIndex,t)
+      else if(id===193)previewSweep(pools,id,attackIndex,body.suit?.visible,progress)
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
         previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation)

@@ -1,10 +1,55 @@
-import {hitSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {particleFrame} from './particle-frame.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {sweepEnd} from './dash-sweep.js'
+import {fieldLift,meleeClock} from './attack-motion.js'
+
+const root=new T.Matrix4(),parent=new T.Quaternion()
+const punchContact=7/30
+
+// The first and third punches descend from opposite sides. Atk2 rises
+// from below. Both heavy punches drive the right gauntlet straight out.
+export function punchPose(pools,index,age,point,yaw=0){
+  const data=pools.punch.motion
+  const scale=point?1.25:1
+  const side=(point?-1:1)*(index===2?-1:1)
+  root.makeRotationY(yaw).scale(size.set(side*scale,scale,scale))
+  if(point)root.setPosition(point.x,fieldLift,point.y)
+  if(index>=3){
+    const clip=data.heavy
+    const [enabled,x,y,z,dx,dy,dz,sx,sy,sz,r,g,b,a]=sample(clip,age)
+    if(enabled<1||a<=0)return
+    const mesh=pools.gauntlet.take(a*clip.gain)
+    parent.fromArray(clip.parent)
+    mesh.position.set(dx,dy,dz).applyQuaternion(parent).add(size.set(x,y,z))
+    mesh.quaternion.fromArray(clip.rotation).premultiply(parent)
+    mesh.scale.set(sx,sy,sz)
+    mesh.material.color.setRGB(r,g,b)
+    if(!point)mesh.material.alphaMap=mesh.material.map
+    mesh.applyMatrix4(root)
+    return
+  }
+  const pose=data.poses[index===1?1:0]
+  const elapsed=age-pose.delay
+  for(const name of ['punch','smoke']){
+    const layer=data[name],frame=particleFrame(layer,elapsed)
+    if(!frame)continue
+    const f=elapsed/layer.life*(data.spin.length-1)
+    const i=Math.floor(f),spin=T.MathUtils.lerp(data.spin[i],data.spin[i+1],f-i)
+    const mesh=pools[name].take(frame.alpha*layer.tint[3])
+    mesh.position.fromArray(pose.position)
+    mesh.quaternion.fromArray(pose[name])
+    mesh.rotateZ(-spin)
+    mesh.scale.setScalar(frame.width)
+    const [r,g,b]=frame.rgb.map((v,j)=>v*layer.tint[j]/255)
+    mesh.material.color.setRGB(r,g,b)
+    if(!point&&name==='punch')mesh.material.alphaMap=mesh.material.map
+    mesh.applyMatrix4(root)
+  }
+}
+const size=new T.Vector3()
 
 // The glow faces the camera on both the field and the hero stage.
 function glowPool(scene,map){
@@ -46,15 +91,20 @@ export function ramLayers(age,place){
 
 export async function slamPools(scene){
   const loader=new T.TextureLoader()
-  const [parts,fissure,crater,vortex,glow,streak,light]=await Promise.all([
+  const [parts,fissure,crater,vortex,glow,streak,light,dust]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
-    ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan'].map(n=>loader.loadAsync('assets/'+n+'.png'))
+    ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust'].map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={glow:glowPool(scene,light)}
+  dust.repeat.set(.25,.25)
+  dust.offset.set(0,.75)
+  pools.smoke=effectPool(scene,parts.punch,dust,{blending:T.AdditiveBlending})
+  pools.gauntlet=effectPool(scene,parts.gauntlet,light,{blending:T.AdditiveBlending})
   for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,pull:vortex,magma:streak,ground:crater,ring:glow,finish:streak})){
     const additive=name!=='ground'&&name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
   }
+  pools.punch.motion=parts.punchMotion
   return pools
 }
 
@@ -75,9 +125,19 @@ export async function slamModels(scene,game){
       flat('pull',u.magma,(2+4*left)/.427,-left*6,.95)
       flat('magma',u.magma,12,left*3,.4+.35*(1-left))
     }
+    // Windup follows the moving actor until contact. Only a landed punch
+    // leaves an afterimage at its original position and bearing.
+    for(const s of game.shots){
+      if(s.sweep?.kind!=='punch'||s.done)continue
+      const u=s.u,m=u.swingMotion
+      if(!m||m.contact!==s.meleeAt||hidden.has(u)||!visible(u)||!inSight(game,u,team))continue
+      const age=punchContact*(meleeClock(u,t,now)-m.start)/(m.contact-m.start)
+      punchPose(pools,s.sweep.index,age,displayPoint(u),s.sweep.yaw)
+    }
     for(const f of game.fx){
-      if(f.sweep&&pools[f.sweep.kind]){
-        hitSweep(f,pools,game,visible)
+      if(f.sweep?.kind==='punch'){
+        if(visible(f.end)&&inSight(game,f.end,team))
+          punchPose(pools,f.sweep.index,punchContact+(t===f.start?0:now-f.start),f.end,f.sweep.yaw)
         continue
       }
       if(!f.slam||!(visible(f.p)&&inSight(game,f.p,team)||visible(f.end)&&inSight(game,f.end,team)))continue

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes,basicAttacks} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {meleeClock} from '../web/attack-motion.js'
+import {instantiate,animate} from '../web/models.js'
+import {Vector3} from '../web/lib/three.module.min.js'
 
 function scene(hero){
   const g=new Match(hero),u=g.player,v=g.heroes[5]
@@ -100,4 +103,63 @@ test('Lian Po uses the second heavy clip for a critical third strike',()=>{
   assert.equal(g.shots[0].damage,2*(u.atk+250))
   g.tick(.1)
   assert.equal(u.ramHits,0)
+})
+
+test('the first damage tick shows the contact pose at both attack rates',()=>{
+  for(const hero of heroes.filter(h=>h.range<=4&&h.id!==538)){
+    for(const speed of [0,120]){
+      const {g,u,v}=scene(hero)
+      u.bonus.speed=speed
+      g.attack(u,v)
+      const {meleeAt}=g.shots[0],{busy,next}=u
+      assert.equal(busy<.5,speed!==0)
+      while(g.time+1/30<meleeAt)g.tick(1/30)
+      assert.equal(v.hp,v.max)
+      assert.equal(meleeClock(u,g.time,g.time+1/30),meleeAt)
+      g.tick(1/30)
+      assert.ok(v.hp<v.max,hero.name)
+      assert.equal(meleeClock(u,g.time),meleeAt)
+      assert.equal(meleeClock(u,g.time,g.time+1/60),meleeAt)
+      g.tick(1/30)
+      assert.ok(meleeClock(u,g.time)>meleeAt)
+      assert.ok(Math.abs(meleeClock(u,busy)-busy)<1e-8)
+      assert.deepEqual([u.busy,u.next],[busy,next])
+    }
+  }
+})
+
+test('punch selection follows the striking fist even after misses decouple combo progress',()=>{
+  const hero=heroes.find(h=>h.id===105)
+  const load=key=>JSON.parse(readFileSync('web/assets/105'+key+'.json'))
+  const {nodes,parts}=load('')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  for(const [index,action] of ['Atk1','Atk2','Atk3','Atk1_Suit','Atk_Suit'].entries()){
+    const {g,u,v}=scene(hero)
+    u.ramHits=index>=3?2:0
+    u.attackAt=-.9
+    u.swing=index%3-1
+    if(index===4)u.bonus.crit=100
+    g.attack(u,v)
+    assert.equal(u.action,action)
+    const {sweep,meleeAt}=g.shots[0]
+    assert.deepEqual(sweep,{kind:'punch',index,yaw:Math.PI/2})
+    const clip=load('-'+action.toLowerCase())
+    const frame=meleeAt/u.busy*(clip.rows.length-1)
+    assert.ok(Math.abs(frame-7)<1e-8)
+    function hands(i){
+      animate(model,clip,i/clip.rate)
+      model.updateMatrixWorld(true)
+      return ['L','R'].map(side=>model.getObjectByName('Bip001 '+side+' Hand').getWorldPosition(new Vector3()))
+    }
+    const hand=index===1||index===2?0:1
+    const hit=hands(frame)
+    assert.ok(hit[hand].z>hit[1-hand].z+1)
+    const after=hands(frame+1)[hand]
+    if(index===1)assert.ok(after.y>hit[hand].y+.5)
+    else if(index<3)assert.ok(after.y<hit[hand].y-.5)
+    else assert.ok(after.z>1.5&&Math.abs(after.x)<.1)
+    v.y+=.5
+    g.tick(.1)
+    assert.deepEqual(g.fx.find(f=>f.sweep)?.sweep,sweep)
+  }
 })

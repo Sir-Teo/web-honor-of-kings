@@ -19,12 +19,19 @@ export function prepareMelee(s){
   if(!contact[id])return
   const suit=u.armorUntil>u.attackAt
   const index=u.action==='Atk4'?3:u.swing
-  if(id===105||id===193)s.sweep={kind:id===105?'punch':suit?'armored':'cut',reverse:index%2}
+  if(id===193)s.sweep={kind:suit?'armored':'cut',reverse:index%2}
   // Wukong's empowered staff clips play at 2.4x their native rate.
   const delay=u.action.startsWith('Atk4_')?staffWindup:contactFraction(id,index,suit)*(u.busy-u.attackAt)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
-  swingRelease(u,s.meleeAt)
+  const yaw=swingRelease(u,s.meleeAt)
+  if(yaw!=null&&!u.action.startsWith('Atk4_')){
+    u.swingMotion.melee=true
+    if(id===105){
+      const punch=u.action==='Atk_Suit'?4:u.action==='Atk1_Suit'?3:index
+      s.sweep={kind:'punch',index:punch,yaw}
+    }
+  }
 }
 
 export function meleeReady(s,t){
@@ -39,5 +46,7 @@ export function meleeReady(s,t){
     s.done=true
     return false
   }
+  const motion=u.swingMotion
+  if(motion?.melee&&motion.contact===s.meleeAt)motion.landed=t
   return true
 }

@@ -25,6 +25,9 @@ def punch_motion():
         return rig(data)[0],parts
     def rounded(v):
         return np.round(v,6).tolist()
+    def shared(data,key,value):
+        previous=data.setdefault(key,value)
+        assert previous==value
     mesh=next(o for o in UnityPy.load(source(prefix+'Mesh','6570708a97bccb76')).objects if o.type.name=='Mesh')
     layers={}
     poses=[]
@@ -61,8 +64,8 @@ def punch_motion():
                 speed=CubicHermiteSpline([t,end],[a,b],[left,right])
                 angles+=speed.antiderivative()(np.clip(times,t,end))*layer['life']
             layer.update(tint=[gain*v for v in (tint.r,tint.g,tint.b,tint.a)])
-            assert layers.setdefault(role,layer)==layer
-            assert layers.setdefault('spin',rounded(angles))==rounded(angles)
+            shared(layers,role,layer)
+            shared(layers,'spin',rounded(angles))
             # Shape-only scaling affects the transforms but not the emitted size.
             node=next(n for n in nodes.values() if n['name']==name)
             xyz=np.zeros(3)
@@ -74,9 +77,8 @@ def punch_motion():
                 if node['parent']=='0':break
                 node=nodes[node['parent']]
             pose[role]=rounded(rot.as_quat())
-            assert pose.setdefault('position',rounded(xyz))==rounded(xyz)
-            delay=round(p.startDelay.scalar,5)
-            assert pose.setdefault('delay',delay)==delay
+            shared(pose,'position',rounded(xyz))
+            shared(pose,'delay',round(p.startDelay.scalar,5))
         poses.append(pose)
     layers['poses']=poses
     key='2cf4ab00bee7451b'

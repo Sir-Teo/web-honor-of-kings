@@ -44,7 +44,7 @@ export function canvasActors(quality){
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
     return true
   }
-  function draw(ctx,body,x,y,s,t,structure){
+  function draw(ctx,body,x,y,s,t,structure,contact){
     let f=frames.get(body)
     if(!f){
       const canvas=document.createElement('canvas')
@@ -57,8 +57,11 @@ export function canvasActors(quality){
     // Invalidate static towers as well as moving poses on both edges of a hit.
     const amount=body.control?.amount.value||0
     const surface=amount?body.control.surface.value.image:null
-    if(t>=f.next||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+    // Low can hold a pose for two combat ticks. Paint the contact frame
+    // immediately even when the previous frame was already this swing.
+    if(t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
        f.structure!==structure||f.surface!==surface||f.amount!==amount){
+      f.contact=contact
       f.surface=surface
       f.amount=amount
       f.ready=pose(body,f)
@@ -90,7 +93,7 @@ export function canvasActors(quality){
       // Redraw moving shield panels and falling towers until they settle.
       const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
         unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
-      if(draw(ctx,body,...screen({x,y:z},y),s,t,structure))drawn.add(unit)
+      if(draw(ctx,body,...screen({x,y:z},y),s,t,structure,unit?.swingMotion?.landed))drawn.add(unit)
     }
   }
   return {paint,drawn}
