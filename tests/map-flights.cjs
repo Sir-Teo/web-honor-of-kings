@@ -5,7 +5,7 @@ async function run(){
   const browser=await launch()
   try{
     for(const flat of [false,true]){
-      const p=await browser.newPage({viewport:flat?{width:844,height:390}:{width:1280,height:720},
+      const p=await browser.newPage({viewport:flat?{width:740,height:320}:{width:1280,height:720},
         hasTouch:flat,reducedMotion:flat?'reduce':'no-preference'})
       const errors=[]
       p.setDefaultTimeout(18000)
@@ -93,6 +93,7 @@ async function run(){
       await seek(1)
       await check(mapX('arrow'))
       assert.equal(await p.innerText('.trackReturn'),'Back to Hou Yi')
+      assert.ok(await p.isHidden('.trackFocus'))
       await p.waitForFunction(()=>document.querySelector('.trackReturn img').naturalWidth>0)
       await shot('follow-shot')
       await seek(1.85)
@@ -100,6 +101,7 @@ async function run(){
       await seek(4)
       await check(20)
       assert.ok(await p.isHidden('.trackReturn'))
+      if(flat)assert.ok(await p.isVisible('.trackFocus'))
       await seek(1)
       await check(mapX('arrow'))
       await jump.selectOption({index:1})

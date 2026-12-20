@@ -27,7 +27,10 @@ async function main(){
         const {Match}=await import('./game.js'),{heroes}=await import('./heroes.js')
         const {beginRecording,captureFrame}=await import('./map-recording.js')
         const {recordMatch}=await import('./history.js')
-        const game=new Match(heroes.find(h=>h.id===166))
+        const lineup=[153,152,166,142,169,174,167,106,112,114]
+        const pool=lineup.map(id=>heroes.find(h=>h.id===id)).concat(heroes.filter(h=>!lineup.includes(h.id)))
+        const game=new Match(pool[0],{},null,pool)
+        if(game.heroes.length!==10)throw Error('Expected two teams of five')
         beginRecording(game)
         for(let i=0;i<1800;i++){
           if(i===0)game.order({x:50,y:50})
@@ -50,7 +53,7 @@ async function main(){
       await p.waitForFunction(()=>window.frame?.time===30)
       assert.equal((await p.evaluate(()=>frame.id)),ids[0])
       assert.ok(await p.evaluate(()=>frame.minions>0))
-      for(const [width,height,i] of [[1280,720,0],[740,320,6],[320,568,2],[390,844,8],[844,390,5],[1024,768,3],[568,320,7],[768,1024,4],[1366,768,1],[940,580,9]]){
+      for(const [width,height,i] of [[1280,720,0],[740,320,6],[320,568,2],[390,844,8],[844,390,5],[1024,768,3],[568,320,7],[768,1024,4],[1366,768,1],[940,580,9],[812,375,0]]){
         await p.setViewportSize({width,height})
         await p.tap('[data-track="'+i+'"]')
         await p.waitForFunction(id=>frame.id===id,ids[i])
@@ -58,6 +61,20 @@ async function main(){
         if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'field-'+Number(flat)+'-'+width+'.jpg'})
         const overflow=await p.evaluate(()=>[...document.querySelectorAll('.results,.report,.mapReplay,.trackStage,.trackTools')].filter(el=>el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2).map(el=>[el.className,el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
         assert.deepEqual(overflow,[],width+' '+JSON.stringify(overflow))
+        const badLabels=await p.evaluate(()=>{
+          const selected=document.querySelector('[data-track][aria-pressed=true]')
+          const label=document.querySelector('.trackFocus')
+          const audio=document.querySelector('.trackAudio')
+          if([...document.querySelectorAll('[data-track] i')].some(el=>!el.offsetHeight||!el.offsetWidth))
+            return ['missing health meter']
+          if(!selected.querySelector('strong').offsetWidth){
+            if(!label.offsetWidth||label.textContent!==selected.getAttribute('aria-label'))return ['missing focus']
+            if(audio&&audio.getBoundingClientRect().left<label.getBoundingClientRect().right)return ['audio overlap']
+          }
+          return [...document.querySelectorAll('[data-track] strong,[data-track] small')].filter(el=>
+            el.offsetWidth&&el.offsetWidth>el.parentElement.clientWidth+1).map(el=>el.textContent)
+        })
+        assert.deepEqual(badLabels,[],width+' '+JSON.stringify(badLabels))
       }
       await p.keyboard.press('Home')
       await p.waitForFunction(()=>frame.time===0&&!frame.minions)

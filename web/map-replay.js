@@ -75,7 +75,7 @@ function lineup(g,team){
   return `<div class="trackSide ${sides[team]}">
     <div><span>${team?'Red':'Blue'} team</span><b>0</b></div>
     ${g.heroes.map(({hero,team:t},i)=>t!==team?'':`<button data-track="${i}" title="Highlight ${hero.name}">
-      <img src="${art(hero)}" alt=""><span>${hero.name}<small></small><i></i></span></button>`).join('')}
+      <img src="${art(hero)}" alt=""><span><strong>${hero.name}</strong><small></small><i></i></span></button>`).join('')}
   </div>`
 }
 
@@ -133,7 +133,7 @@ export async function showMapReplay(report,g,clock){
   let selected=g.heroes.indexOf(g.player),time=0,playing=false,last,request,frame
   const dialog=report.closest('dialog')
   const toggle=root.querySelector('.trackView'),stage=root.querySelector('.trackField')
-  let field,returnButton,closed=false
+  let field,returnButton,focusLabel,closed=false
   function stopFollowing(){
     if(!followShot)return
     followShot=null
@@ -172,6 +172,9 @@ export async function showMapReplay(report,g,clock){
         if(closed)return
         field=await replayStage(stage,g,track.field,n=>toggle.textContent=n+'%',unavailable)
         if(closed)return field.dispose()
+        focusLabel=document.createElement('div')
+        focusLabel.className='trackFocus'
+        stage.append(focusLabel)
         if(flights.events.length){
           returnButton=document.createElement('button')
           returnButton.className='trackReturn'
@@ -252,6 +255,10 @@ export async function showMapReplay(report,g,clock){
       }
       const active=String(i===selected)
       if(button.getAttribute('aria-pressed')!==active)button.setAttribute('aria-pressed',active)
+      if(i===selected&&focusLabel&&!stage.hidden){
+        const label=button.getAttribute('aria-label')
+        if(focusLabel.textContent!==label)focusLabel.textContent=label
+      }
     }
   }
   function setPlaying(value){
