@@ -57,6 +57,7 @@ async function run(){
             if(!beginPortal(g,ally,m))throw Error('Portal unavailable')
           }
           if(i===45&&!g.useCommon(p,{destination:m}))throw Error('Teleport unavailable')
+          if(i===121||i===123)g.toggleRecall(p)
           if(i<=120)m.x=50+i/60
           portalTick(g)
           captureFrame(g)
@@ -90,7 +91,10 @@ async function run(){
       await select(2,0,1.5,'Teleport')
       assert.deepEqual(await seek(2.5),[1,51.25,51.25])
       assert.deepEqual(await seek(3.6),[1,51.8])
+      await seek(4.05)
+      assert.equal(await p.getAttribute('[data-track="0"]','data-channel'),'recall')
       assert.deepEqual(await seek(4.1),[.45])
+      assert.equal(await p.locator('[data-channel]').count(),0)
       assert.deepEqual(await seek(.8),[])
       await select(1,1,1,'Portal')
       await seek(2.5)
@@ -106,6 +110,9 @@ async function run(){
       if(process.env.BOW_CAPTURE)
         await p.screenshot({path:process.env.BOW_CAPTURE+'portal-replay'+Number(flat)+'.jpg'})
       assert.deepEqual(await seek(3.6),[])
+      await seek(4.05)
+      assert.equal(await p.getAttribute('[data-track="0"]','data-channel'),'recall')
+      if(flat)assert.match(await p.locator('[data-track="0"]').evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/map-recall/)
       assert.deepEqual(await seek(.8),[])
       assert.equal(await p.locator('[data-channel]').count(),0)
       assert.deepEqual(await p.evaluate(()=>meshes),[])

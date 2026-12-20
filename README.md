@@ -334,6 +334,8 @@ Choose a **Team** entry in **Jump to event** to pause at a signal. Press **Play*
 
 Choose **Teleport** or **Clash Lane portal** in the same menu to follow the caster from the start of the channel. The exit tracks the chosen minion or structure. If two heroes target the same minion, each can finish or cancel independently. The map and 3D views show each arrival on the recorded tick. Small screens use the APK portal and exit icons on the team portraits. Earlier recordings lack these channel events. Run `node --test tests/portal-recording.test.js` and `node tests/portal-replay.cjs` to check the saved match in both views.
 
+The map also follows Recall starts and cancellations between map samples. On new recordings, a successful Recall returns the hero to the fountain in one tick even at short range. Wukong’s Nimbus keeps its continuous flight through landing. Run `node --test tests/skill-recording.test.js` to check both forms of travel.
+
 If you played Wuyan or Ying, follow your hero in 3D to see the APK gestures for **Assemble** and **On my way**. Replay uses the idle state at the command tick. Moving or attacking cuts the gesture short. Reduced motion keeps the icons and skips the gestures.
 
 Run `node --test tests/signal-recording.test.js` to check visibility and timing. Run `node tests/signal-replay.cjs` to check the APK markers in the map and battlefield views after reloading History and rewinding.

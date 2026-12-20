@@ -211,7 +211,7 @@ export async function showMapReplay(report,g,clock){
       if(status.textContent!==text){
         status.textContent=text
         button.classList.toggle('down',!hp)
-        if(cast)button.dataset.channel=cast.lane?'portal':'teleport'
+        if(action&&hp)button.dataset.channel=cast?(cast.lane?'portal':'teleport'):'recall'
         else delete button.dataset.channel
         button.setAttribute('aria-label',g.heroes[i].hero.name+' · '+text)
       }

@@ -31,6 +31,7 @@
     background:#07192c url(assets/map-exit-lit.png) center/contain no-repeat
   }
   .trackSide [data-channel=portal]::after{background-image:url(assets/map-portal.png)}
+  .trackSide [data-channel=recall]::after{background-image:url(assets/map-recall.png)}
 }
 .trackTools{
   display:grid;width:min(100%,69em);grid-template-columns:5em auto minmax(0,1fr) 5em minmax(9em,22%);

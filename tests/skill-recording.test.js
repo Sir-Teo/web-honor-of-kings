@@ -211,3 +211,50 @@ test('a Flash that cancels Nimbus never interpolates through the intervening ter
     near(frameAt(track,t).heroes[0].x,x)
   }
 })
+
+test('Recall starts, cancels and returns near the fountain between map frames',()=>{
+  const g=new Match(heroes.find(h=>h.id===106)),p=g.player
+  const from=p.spawn.x+1.4
+  p.x=from
+  beginRecording(g)
+  advance(g)
+  assert.ok(g.toggleRecall(p))
+  advance(g)
+  const started=g.time
+  g.toggleRecall(p)
+  advance(g)
+  const canceled=g.time
+  assert.ok(g.toggleRecall(p))
+  for(let i=0;i<225;i++)advance(g)
+  const arrival=p.returnedAt
+  assert.ok(arrival>7)
+  const track=finishRecording(g),{game,seek}=fieldPlayback(g,track.field)
+  for(const t of [arrival,arrival-.001,started,canceled,arrival+.02,0]){
+    seek(t,0)
+    const marker=frameAt(track,t).heroes[0]
+    const x=t<arrival?from:p.spawn.x
+    near(game.player.x,x)
+    assert.ok(Math.abs(marker.x-x)<.01)
+    assert.equal(marker.recall,game.player.recall>t)
+    if(t===started||t===canceled)assert.equal(marker.recall,t===started)
+  }
+})
+
+test('Nimbus keeps the last fraction of the flight when landing between map frames',()=>{
+  const g=recording(167),p=g.player
+  assert.ok(g.toggleRecall(p))
+  assert.ok(g.toggleRecall(p))
+  let before
+  for(let i=0;i<150&&!p.landedAt;i++){
+    before={t:g.time,x:p.x}
+    advance(g)
+  }
+  assert.ok(p.landedAt)
+  assert.ok(before.x>p.spawn.x)
+  const mid=(before.t+p.landedAt)/2,x=(before.x+p.spawn.x)/2
+  for(let i=0;i<10;i++)advance(g)
+  const track=finishRecording(g),{game,seek}=fieldPlayback(g,track.field)
+  seek(mid,0)
+  near(game.player.x,x)
+  near(frameAt(track,mid).heroes[0].x,x)
+})

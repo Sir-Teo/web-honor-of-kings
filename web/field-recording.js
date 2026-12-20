@@ -78,7 +78,9 @@ function watchTravel(record,u,t,cache){
   const travel=skillTravel(u)
   const before=cache.before??={face:{}}
   const previous=before.t<t&&before.alive&&before.life===u.life
-  const blink=previous&&(u.teleportedAt>before.t||u.common==='flash'&&u.commonReady>t&&u.commonReady>before.ready)
+  // A standard Recall snaps home. Nimbus flies to the fountain instead.
+  const blink=previous&&(u.returnedAt>before.t||u.teleportedAt>before.t||
+    u.common==='flash'&&u.commonReady>t&&u.commonReady>before.ready)
   // Preserve both sides of teleports, including short ones near the caster.
   if(previous&&(travel&&!cache.travel||blink)){
     if(record.times.at(-1)<before.t)motion(record,before,before.t)
