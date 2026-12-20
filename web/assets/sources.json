@@ -5726,6 +5726,102 @@
     "key": "77fc2e2cc5c6a694",
     "sha256": "aa81b92b8eb3c845170f58349ad9a66864d31c5181b196c3231091f715b607ee"
   },
+  "sun-bin/band/Mesh": {
+    "key": "ceda64b09c585541",
+    "sha256": "e334b44f67d11c8755c22f55dcfddc1239369995cbdbebaa1ab5bc9b9ce51e93"
+  },
+  "sun-bin/band/Material": {
+    "key": "46c2958ed4856189",
+    "sha256": "f49befcded401401e95b26cc28b5780bd33bb4cee9904f8d71c6d037d93d98d3"
+  },
+  "sun-bin/band/Texture2D": {
+    "key": "019a0aebb3addf2f",
+    "sha256": "94ca4d4fa4e45ee137e948342a0a35c39b96ae9a1a88ea05c323a5577156fc76"
+  },
+  "sun-bin/band/prefab": {
+    "key": "8eeccc08dc801191",
+    "sha256": "6b80688f928cd436415fbf15cbf50f9c3ca054d3bbca23790688ade41f8e2421"
+  },
+  "sun-bin/tip/Mesh": {
+    "key": "41a8aa3433e6ea9d",
+    "sha256": "75a10eabe1729144f14dbf97e5a2d6e7184bb98d8844ee45c9dcae92ac37623b"
+  },
+  "sun-bin/tip/Material": {
+    "key": "594be1c36b706b09",
+    "sha256": "c18c8a97a637effd97e3512cbfecde389fa4ba83900f29078d27c500e2ef8d51"
+  },
+  "sun-bin/tip/Texture2D": {
+    "key": "db86be7a29c500e2",
+    "sha256": "9070117d2765057e4906ed2a7e52d6214de5084a3c27f694f9e159cfdaeb8e8e"
+  },
+  "sun-bin/tip/prefab": {
+    "key": "8eeccc08dc801191",
+    "sha256": "6b80688f928cd436415fbf15cbf50f9c3ca054d3bbca23790688ade41f8e2421"
+  },
+  "sun-bin/warning/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "sun-bin/warning/Material": {
+    "key": "a3d4099411956442",
+    "sha256": "1faa60824d51b5490eda5374d43bd470251b14b726b414a9d2dc922bbd73d658"
+  },
+  "sun-bin/warning/Texture2D": {
+    "key": "3593e66bc78703de",
+    "sha256": "9c3d6a55234a91e65a2f0cdcbd65a2c745d8b6ea57ddbc409c8c267434b75941"
+  },
+  "sun-bin/warning/prefab": {
+    "key": "8ddc102fff0996d5",
+    "sha256": "70ab588da6994be855702504176255efc6bfad85f5fd53f8f07d501e7a7e9192"
+  },
+  "sun-bin/dial-low/prefab": {
+    "key": "7490af64e6000931",
+    "sha256": "1cbc9ac25a9003411ed8afe079babb6f5da550fbad88678d83cd6c5768eca150"
+  },
+  "sun-bin/warning-low/prefab": {
+    "key": "44421c7c5635e290",
+    "sha256": "ddb01c0d9557ea3ce0a400a4558665451e4969279c0fa185583b15a7ffd5a7c7"
+  },
+  "sun-bin/digits/Material": {
+    "key": "d0e3027182a0651d",
+    "sha256": "821047f7dbce3eb44d1468c3de4d31138fd80dfcfd73bc6a397d73a8d5a49baf"
+  },
+  "sun-bin/digits/Texture2D": {
+    "key": "d98cd7b92b9c27d0",
+    "sha256": "33b4f4e0b1746c4297e7d1bfb90098d5b8e60b6335208577ad8b46ff43a32a20"
+  },
+  "sun-bin/timer-low/prefab": {
+    "key": "1a26818848849f79",
+    "sha256": "71f05745a59ec6910f34199b3baa88950183153c61c70177e5c53549556f6a6e"
+  },
+  "sun-bin/enemy-timer/prefab": {
+    "key": "cc55dba91e595225",
+    "sha256": "fe64ff1bb9c808fc637d93a5466ca4e488c4063a85b79ea14434d5aaee065ec0"
+  },
+  "sun-bin/enemy-timer-low/prefab": {
+    "key": "3257dcbee089e70b",
+    "sha256": "ccfd96924566d9db9ed82df5f63c05c176869778593d18ff48df7fb48345e504"
+  },
+  "time-digits.png": {
+    "key": "0d91fcb83f1e3e87",
+    "sha256": "e794c65153a141b328ee3c039c17ea55e9ae75f09c630ab40060a569ecb53eff"
+  },
+  "sun-bin/fluxClock/prefab": {
+    "key": "20f7704cb27e0106",
+    "sha256": "20e99041308a51aec5e9a38e0e04fda660075ffb949753070a26d55988697a31"
+  },
+  "sun-bin/fluxClockLow/prefab": {
+    "key": "59102f44abc86f36",
+    "sha256": "afa731341be38d9e3eb84e6afedd0e8329290a708b649037afa625161273de55"
+  },
+  "sun-bin/enemyFlux/prefab": {
+    "key": "6cacbf91fec76fe6",
+    "sha256": "e488e4579bdbc3ed7010f7e8e5ba400d2dca79ca1aa08e887a0d70f4c8aa9820"
+  },
+  "sun-bin/enemyFluxLow/prefab": {
+    "key": "e46128cdf66bd49c",
+    "sha256": "f46bbb8e30335e2597f0b7e7dc4e538458b27d219a69d66f178c1e39652e5c6f"
+  },
   "cai-yan/hymn/Mesh": {
     "key": "46dd083854cc92e8",
     "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"

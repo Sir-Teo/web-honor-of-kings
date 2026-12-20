@@ -1,6 +1,87 @@
-"""SunBing LOD3 effect mesh and material references from the APK."""
+"""SunBing battle meshes, clock emitters and overhead countdown in the APK."""
+from math import isinf
+from struct import pack,unpack_from
 from effect_mesh import effect_mesh
-from export import out,json
+from export import Image,UnityPy,json,out,source,texture2ddecoder
+from level_up import particle_layer,gradient_keys,size_keys
+
+
+def particles(name,key):
+    raw=source('sun-bin/'+name+'/prefab',key)
+    objects={o.path_id:o for o in UnityPy.load(raw).objects}
+    parts={}
+    for obj in objects.values():
+        if obj.type.name!='ParticleSystem':continue
+        system=obj.read()
+        owner=objects[system.m_GameObject.path_id].read()
+        parts[owner.m_Name.strip()]=system
+    return parts,raw
+
+
+def layer(p):
+    init=p.InitialModule
+    assert not init.startSize.minMaxState and not init.startLifetime.minMaxState
+    assert p.simulationSpeed==1
+    if p.SizeModule.enabled:
+        data=particle_layer(p)
+    else:
+        data=dict(life=round(init.startLifetime.scalar,4),**gradient_keys(p),
+                  width=[[0,init.startSize.scalar,0,0]])
+    if p.RotationModule.enabled:
+        assert not p.RotationModule.separateAxes and not p.RotationModule.curve.minMaxState
+        data.update(angle=init.startRotation.scalar,speed=p.RotationModule.curve.scalar)
+    return dict(**data,delay=round(p.startDelay.scalar,4))
+
+
+def digit_sheet():
+    material=source('sun-bin/digits/Material','d0e3027182a0651d')
+    tex=source('sun-bin/digits/Texture2D','d98cd7b92b9c27d0')
+    def link(data,kind):
+        item,=[o for o in UnityPy.load(data).objects if o.type.name==kind]
+        return pack('<q',item.path_id)
+    assert link(tex,'Texture2D') in material
+    assert unpack_from('<5i',tex,156+(tex[144]+3)//4*4)==(128,128,16384,0,47)
+    slots=[]
+    for name,key in [('timer','b3f296c681e96eca'),('timer-low','1a26818848849f79'),
+                     ('enemy-timer','cc55dba91e595225'),('enemy-timer-low','3257dcbee089e70b')]:
+        parts,blob=particles(name,key)
+        assert link(material,'Material') in blob
+        p=parts['shuzi_b (2)' if name.startswith('enemy') else 'shuzi_b (1)']
+        uv=p.UVModule
+        assert p.InitialModule.maxNumParticles==1 and uv.enabled and uv.cycles==1
+        assert uv.animationType==0 and (uv.tilesX,uv.tilesY)==(2,2) and not uv.startFrame.scalar
+        slots.append(dict(**layer(p),frames=size_keys(uv.frameOverTime,1),columns=uv.tilesX,rows=uv.tilesY))
+    assert all(d==slots[0] for d in slots)
+    # Unity encodes a held segment with infinite tangents at either end.
+    for row in slots[0]['width']:
+        for i in (2,3):
+            if isinf(row[i]):row[i]=None
+    # The ETC2 stream was matched visually to the 2x2 sheet and decreasing UV curve.
+    name='time-digits.png'
+    raw=source(name,'0d91fcb83f1e3e87')
+    assert len(raw)==16384
+    pixels=texture2ddecoder.decode_etc2a8(raw,128,128)
+    Image.frombytes('RGBA',(128,128),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/name)
+    return slots[0]
+
+
+def clocks():
+    field,_=particles('dial','8eeccc08dc801191')
+    low,_=particles('dial-low','7490af64e6000931')
+    timer,_=particles('timer','b3f296c681e96eca')
+    warning,_=particles('warning','8ddc102fff0996d5')
+    simple,_=particles('warning-low','44421c7c5635e290')
+    assert layer(warning['warning_r_03'])==layer(simple['warning_r_03'])
+    def hands(parts):
+        return dict(minute=layer(parts['xiaozhizheng']),hour=layer(parts['dazhizheng']))
+    data=dict(standard=hands(field),low=hands(low),timer=layer(timer['daquan']),
+              dial=layer(field['daquan']),rim=layer(field['shike']),band=layer(field['huan_02']),
+              tip=layer(field['zhizhen_Liang']),warning=layer(warning['warning_r_03']),digits=digit_sheet())
+    for key,prefab in [('fluxClock','20f7704cb27e0106'),('fluxClockLow','59102f44abc86f36'),
+                       ('enemyFlux','6cacbf91fec76fe6'),('enemyFluxLow','e46128cdf66bd49c')]:
+        parts,_=particles(key,prefab)
+        data[key]=layer(parts['shijianzhizhen'])
+    return data
 
 def export_sun_bin():
     parts={}
@@ -15,7 +96,12 @@ def export_sun_bin():
         ('minute','8eeccc08dc801191','c506208d37eafb7f','4c8d93109eaac9c5','d1a87588e3e38eff'),
         ('hour','8eeccc08dc801191','2785f37f150557e3','4c8d93109eaac9c5','d1a87588e3e38eff'),
         ('rim','8eeccc08dc801191','2f322e949d13ed0a','4e25f8119c32644a','d1a87588e3e38eff'),
-        ('wave','77fc2e2cc5c6a694','aea431397c1c7f6e','3462fd76264b0124','3bad7e38897fc3bf')
+        ('wave','77fc2e2cc5c6a694','aea431397c1c7f6e','3462fd76264b0124','3bad7e38897fc3bf'),
+        ('band','8eeccc08dc801191','ceda64b09c585541','46c2958ed4856189','019a0aebb3addf2f'),
+        ('tip','8eeccc08dc801191','41a8aa3433e6ea9d','594be1c36b706b09','db86be7a29c500e2'),
+        ('warning','8ddc102fff0996d5','df4705b52d9ca1be','a3d4099411956442','3593e66bc78703de')
     ]:
-        parts[name]=effect_mesh('sun-bin/'+name,prefab,mesh,material,tex)
+        parts[name]=effect_mesh('sun-bin/'+name,prefab,mesh,material,tex,
+                                vertex_alpha=name in ('minute','hour','rim','band'))
+    (out/'sun-clocks.json').write_text(json.dumps(clocks(),separators=(',',':'),allow_nan=False)+'\n')
     (out/'sun-bin.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')

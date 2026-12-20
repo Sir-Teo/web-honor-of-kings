@@ -7,6 +7,8 @@ function sample(keys,t,channel=1,cubic=false){
     if(t>b[0])continue
     const span=b[0]-a[0],f=(t-a[0])/span
     if(!cubic)return a[channel]+(b[channel]-a[channel])*f
+    // A null tangent represents Unity's infinite slope (constant segment).
+    if(a[3]===null||b[2]===null)return t<b[0]?a[1]:b[1]
     const c=f*f*(3-2*f)
     return a[1]+(b[1]-a[1])*c+span*f*(1-f)*((1-f)*a[3]-f*b[2])
   }
