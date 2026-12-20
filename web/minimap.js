@@ -32,7 +32,7 @@ export function signalSlot(x,y,preferred,occupied,w,h){
 }
 
 // A low resolution sight mask is shared by the map and the field overlay.
-export function minimap(ctx,ground,game,portraits){
+export function minimap(ctx,ground,game,portraits,flight=game){
   const size=ctx.canvas.width,scale=size/100
   const fog=document.createElement('canvas')
   // Portrait cameras can see nearly 30 units past the battlefield.
@@ -459,8 +459,8 @@ export function minimap(ctx,ground,game,portraits){
     shotGuide(impact)
     // The yellow atlas disk sits behind the portrait and its health gauge.
     if(impact)highlight(impact.target)
-    for(const a of game.sunArrows)projectile(a,false)
-    for(const a of game.rockets)projectile(a,true)
+    for(const a of flight.sunArrows)projectile(a,false)
+    for(const a of flight.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }

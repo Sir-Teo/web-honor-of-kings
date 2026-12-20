@@ -54,12 +54,12 @@ export async function lubanEffects(scene,game,camera){
     pools[kind]={meshes,add,used:0}
   }
   const down=new T.Vector3(0,-1,0),direction=new T.Vector3()
-  return visible=>{
+  return (visible,flight=game)=>{
     for(const pool of Object.values(pools))pool.used=0
     const team=game.player.team
-    for(const r of game.rockets){
+    for(const r of flight.rockets){
       if(!visible(r)||r.u.team!==team&&!inSight(game,r,team))continue
-      const scale=Math.min(1,.25+(game.time-r.release)*10)
+      const scale=Math.min(1,.25+(flight.time-r.release)*10)
       cannonFlight(place,r.x,1.4,r.y,Math.atan2(r.dx,r.dy),scale,1)
     }
     for(const ship of game.airships){

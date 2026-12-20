@@ -2,33 +2,38 @@ import {rangedHeight,rangedRise} from './ranged.js'
 import {afterglow} from './aim.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {animate,loadBody,motion} from './models.js'
+import {animate,bodyFactory,motion} from './models.js'
 import {inSight} from './vision.js'
 import {sunSpeed} from './hou-yi.js'
 
 export async function bowPools(scene){
   const loader=new T.TextureLoader()
-  const [data,arrowMap,flareMap,lightMap,bird,clip]=await Promise.all([
+  const [data,arrowMap,flareMap,lightMap,makeBird,clip]=await Promise.all([
     fetch('assets/bow.json').then(r=>r.json()),
     loader.loadAsync('assets/bow-arrow.png'),loader.loadAsync('assets/bow-flare.png'),
-    loader.loadAsync('assets/bow-light.png'),loadBody('phoenix'),motion('phoenix','fly')
+    loader.loadAsync('assets/bow-light.png'),bodyFactory('phoenix'),motion('phoenix','fly')
   ])
   const arrows=effectPool(scene,data.arrow,arrowMap,{color:0xffda64})
   const flares=effectPool(scene,data.flare,flareMap,{blending:T.AdditiveBlending})
   const rings=effectPool(scene,data.ring,lightMap,{blending:T.AdditiveBlending})
   const beams=effectPool(scene,data.beam,lightMap,{blending:T.AdditiveBlending})
   lightMap.wrapS=T.RepeatWrapping
-  const tips=Object.values(bird.bones).filter(b=>b.name==='tuowei')
-  bird.name='Burning Sun Arrow'
-  bird.visible=false
-  const wings=bird.children.find(m=>m.isSkinnedMesh)
-  wings.material.color.multiplyScalar(1.4)
-  scene.add(bird)
-  return {pools:{arrows,flares,rings,beams},bird,clip,tips}
+  function spawn(){
+    const bird=makeBird()
+    const tips=Object.values(bird.bones).filter(b=>b.name==='tuowei')
+    bird.name='Burning Sun Arrow'
+    bird.visible=false
+    const wings=bird.children.find(m=>m.isSkinnedMesh)
+    wings.material.color.multiplyScalar(1.4)
+    scene.add(bird)
+    return {bird,tips}
+  }
+  return {pools:{arrows,flares,rings,beams},...spawn(),clip,spawn}
 }
 
 export async function bowEffects(scene,game){
-  const {pools:{arrows,flares,rings,beams},bird,clip,tips}=await bowPools(scene)
+  const {pools:{arrows,flares,rings,beams},bird,clip,tips,spawn}=await bowPools(scene)
+  const birds=[{bird,tips}]
   // The flare quad starts at its leading edge and extends along local -X.
   function trail(x,y,z,yaw,length,width,slope=0){
     const light=flares.take()
@@ -56,11 +61,12 @@ export async function bowEffects(scene,game){
         trail(x+dx/d*lead,y+lift,z+dy/d*lead,yaw-Math.PI/2,(shot.volley?3.5:2.6)*size,(shot.volley?.88:.58)*size,slope)
       }
     }
-    // One Hou Yi per match. His ultimate crosses the entire map before its
-    // cooldown expires. Sample the APK flight loop from distance traveled.
-    bird.visible=false
-    for(const sun of game.sunArrows){
+    // Practice can refresh the skill while an earlier arrow is still flying.
+    let used=0
+    for(const sun of flight.sunArrows){
       if(!visible(sun)||sun.u.team!==team&&!inSight(game,sun,team))continue
+      if(used===birds.length)birds.push(spawn())
+      const {bird,tips}=birds[used++]
       const yaw=Math.atan2(sun.dx,sun.dy)
       bird.visible=true
       bird.position.set(sun.x,1.8,sun.y)
@@ -73,6 +79,7 @@ export async function bowEffects(scene,game){
       }
       trail(sun.x+sun.dx*.5,1.85,sun.y+sun.dy*.5,yaw-Math.PI/2,5.5,2.2)
     }
+    for(let i=used;i<birds.length;i++)birds[i].bird.visible=false
     for(const f of game.fx){
       if(!f.solar||!visible(f.p)||!inSight(game,f.p,team))continue
       const a=(game.time-f.start)/f.duration

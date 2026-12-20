@@ -200,7 +200,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   if(!renderer)recallRing.src='assets/map-recall.png'
   const dew=new Image()
   dew.src='assets/skills/dew.png'
-  const radar=minimap(mini,map.image,game,portraits)
+  const radar=minimap(mini,map.image,game,portraits,frames.flight)
   let updateTerrain
   const drawOverlord=overlordEffect(scene,game)
   const surfaces={},pools={}
@@ -1650,7 +1650,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(!fx.yu)for(const bolt of game.oakBolts){
       if(inSight(game,bolt,player.team))drawShaft(bolt,bolt.v.x,bolt.v.y,2.3*s)
     }
-    if(!fx.luban)for(const rocket of game.rockets){
+    if(!fx.luban)for(const rocket of frames.flight.rockets){
       if(rocket.u.team===player.team||inSight(game,rocket,player.team))drawShaft(rocket,rocket.dx,rocket.dy,2.2*s)
     }
     for(const ship of game.airships){
@@ -1664,7 +1664,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }else ring(...center,ship.range*s,ship.color,2)
       ctx.restore()
     }
-    if(!fx.bow)for(const sun of game.sunArrows){
+    if(!fx.bow)for(const sun of frames.flight.sunArrows){
       if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
     }
     if(!fx.gao)for(const shot of game.daggers){

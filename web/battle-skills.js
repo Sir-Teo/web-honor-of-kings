@@ -60,7 +60,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     return Promise.all([next(),next()])
   }
   function draw(hidden,visible,models,reduced,aspect){
-    fx.luban?.(visible)
+    fx.luban?.(visible,flight)
     fx.winter?.(hidden,visible,reduced,flight)
     fx.bow?.(visible,flight)
     fx.ranged?.(visible,aspect,flight)

@@ -1,6 +1,49 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
+const close=(a,b,epsilon=1e-6)=>assert.ok(Math.abs(a-b)<epsilon,`${a} vs ${b}`)
+
+async function globalFlight(p){
+  const result=await p.evaluate(()=>{
+    const bow=game.heroes.find(h=>h.hero.id===169)
+    const luban=game.heroes.find(h=>h.hero.id===112)
+    const east={x:1,y:0}
+    Object.assign(bow,{x:44,y:49,ranks:[1,1,1]})
+    Object.assign(luban,{x:44,y:53,ranks:[1,1,1]})
+    if(!game.cast(bow,2,east))throw Error('first phoenix')
+    drawAt(.1)
+    bow.cd[2]=0
+    bow.busy=0
+    bow.y=51
+    if(!game.cast(bow,2,east)||!game.cast(luban,1,east))throw Error('second phoenix or rocket')
+    const birds=()=>skillScene.children.filter(m=>m.name==='Burning Sun Arrow'&&m.visible)
+    const frames=Array.from({length:5},(_,i)=>{
+      window.tracks=[]
+      drawAt(i?1/120:1/30)
+      return {map:tracks.slice(),birds:birds().map(m=>[m.position.x,m.position.z,
+        Object.values(m.bones).find(b=>b.name==='tuowei').matrixWorld.elements[13]])}
+    })
+    game.sunArrows.shift()
+    drawAt(0)
+    const one=birds().map(m=>m.position.z)
+    game.sunArrows.length=game.rockets.length=0
+    drawAt(0)
+    return {frames,one,remaining:birds().length}
+  })
+  for(const [i,{map,birds}] of result.frames.entries()){
+    assert.equal(map.length,3)
+    assert.equal(birds.length,2)
+    assert.notEqual(birds[0][2],birds[1][2])
+    // The canvas transform may store translation as float32.
+    for(let j=0;j<3;j++){
+      close(map[j][0],result.frames[0].map[j][0]+34*i/120,1e-5)
+      if(j===2)continue
+      close(map[j][0],birds[j][0],1e-5)
+      close(map[j][1],birds[j][1],1e-5)
+    }
+  }
+  assert.deepEqual(result.one,[51])
+  assert.equal(result.remaining,0)
+}
 
 async function main(){
   const browser=await launch()
@@ -20,7 +63,13 @@ async function main(){
       await p.route('**/game.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('matchTeams(pick,pool)',
-          '[[166,109,118,129,153],[123,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+          '[[166,109,169,112,153],[123,152,174,184,142]].map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))')
+        await route.fulfill({response,body})
+      })
+      await p.route('**/minimap.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('ctx.translate(a.x*scale,a.y*scale)',
+          'ctx.translate(a.x*scale,a.y*scale);window.tracks?.push([ctx.getTransform().e/scale,ctx.getTransform().f/scale])')
         await route.fulfill({response,body})
       })
       await p.route('**/battle.js',async route=>{
@@ -43,7 +92,7 @@ async function main(){
           window.actor=models.get(player)
           window.battleScene=scene
           window.skillScene=skillScene
-          window.hasBolts=!!(fx.ranged&&fx.lane)
+          window.hasBolts=!!(fx.ranged&&fx.lane&&fx.bow&&fx.luban)
           window.projected=screen(player)
           window.fallback=!!flat
         `)
@@ -138,6 +187,7 @@ async function main(){
         close(f.spin,first.spin+18*i/120)
       }
       assert.ok(shots.hp.every(n=>n<5000)&&shots.removed)
+      await globalFlight(p)
       await p.keyboard.down('d')
       await p.evaluate(()=>drawAt(1/30))
       await p.emulateMedia({reducedMotion:'reduce'})
@@ -147,7 +197,7 @@ async function main(){
       })
       await p.keyboard.up('d')
       assert.deepEqual(errors,[])
-      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, shield, camera, mouse targeting, Daji, cannon and reduced motion passed')
+      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, shield, camera, mouse targeting, Daji, cannon, phoenix pair, map tracks and reduced motion passed')
       await p.close()
     }
   }finally{await browser.close()}

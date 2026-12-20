@@ -1,12 +1,14 @@
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
+import {intercept,rocketRadius,rocketSpeed,sunRadius} from './projectiles.js'
+import {sunSpeed} from './hou-yi.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
 // reuse those endpoints until the next simulation step.
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
-  const bolts=new WeakMap(),flight={shots:[],time:game.time}
+  const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -51,6 +53,32 @@ export function frameMotion(game,hidden){
     }
     return s
   }
+  function copy(shot){
+    let p=bolts.get(shot)
+    if(!p){
+      p={}
+      bolts.set(shot,p)
+    }
+    return Object.assign(p,shot)
+  }
+  // Global shots also appear on the minimap, even outside this camera.
+  // Only a visible hero may shorten the drawn segment before contact.
+  function globalShots(list,out,speed,radius,dt,progress){
+    out.length=0
+    for(const shot of list){
+      if(shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
+      if(!progress){out.push(shot);continue}
+      const step=dt*speed
+      const targets=hidden?.size?game.heroes.filter(u=>!hidden.has(u)):game.heroes
+      const hit=intercept(game,shot,step,radius,targets)
+      const distance=(hit?.distance??step)*progress
+      const p=copy(shot)
+      p.x+=p.dx*distance
+      p.y+=p.dy*distance
+      if(p.travel!=null)p.travel+=distance
+      out.push(p)
+    }
+  }
   // Homing shots move before the next walk step. Follow their current
   // bearing, finishing the last partial step exactly on the hit tick.
   // Keep the shot lists used by damage, targeting and warnings untouched.
@@ -58,6 +86,8 @@ export function frameMotion(game,hidden){
     const dt=game.time-start
     const progress=fraction<1?fraction:0
     flight.time=progress?game.time+dt*progress:game.time
+    globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
+    globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
     flight.shots.length=0
     for(const shot of game.shots){
       const {u,v}=shot
@@ -73,12 +103,7 @@ export function frameMotion(game,hidden){
         flight.shots.push(shot)
         continue
       }
-      let p=bolts.get(shot)
-      if(!p){
-        p={}
-        bolts.set(shot,p)
-      }
-      Object.assign(p,shot)
+      const p=copy(shot)
       p.x+=dx*travel/distance
       p.y+=dy*travel/distance
       if(shot.distance!=null)advanceRangedFlight(p,travel,distance)
