@@ -524,7 +524,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Daji | Heartbreaker releases five hearts. |
 | Consort Yu | The camera rises to follow Vaulting Shot. |
 | Ying | Tap Starburn or press R again during the dash to spin and leave a ring of fire. Let the preview finish to see the forward sweep and its trail of fire. |
-| Lian Po | Tremor Slam’s three impacts follow the gauntlets. |
+| Lian Po | Tremor Smash leaves separate effects at each of the three impacts. |
 | Garuda | Tap Wings of Judgment or press R again between 0.35 and 5 seconds to scatter the remaining arrows. |
 | Devara | Millennium Echo changes his form after 1.5 seconds. Try the first two skills again while transformed. |
 | Wuyan | Storm and Stress previews an immediate empowered attack after the 0.3 s dash. The shock wave starts on frame 9 of Atk4 using the same estimated contact as battle at base attack speed. Shock and Awe shows the warning before the slam. Hurricane Hammer turns with the spin. |
@@ -903,6 +903,10 @@ Lian Po’s Magma Slam stays at the cast point when he dashes. The browser plays
 Run `node --test tests/magma.test.js` for simultaneous casts and both detail levels. With the server running, `node tests/magma.cjs` checks hero selection, replay scrubbing and reduced motion in WebGL and Canvas. Run `node tests/lian-po.cjs` for the keyboard and touch combo checks.
 
 Lian Po can steer Tremor Smash with WASD or the joystick and redirect it with Burst Ram. The three hits follow wrist contact frames 24, 36 and 78 of the APK’s 30 fps Spell3_Suit animation. Cast Magma Slam near an enemy to reset Burst Ram immediately, then dash while the ground impact charges. Damage, slow and shield values follow the [Lian Po skill tables](https://hub-game.com/hok/en/heroes/lian-po). The pull speed, area sizes and steering speed are browser tuning choices.
+
+Tremor Smash shows a gold warning for allies and a red warning for enemies. The ring follows the caster while the ground effects stay where each hit landed. In Hero Selection, press **R** or tap the third skill to see the full sequence. Low uses the short particle bursts from LOD4. Standard and High layer the animated vortex, crater and fading ground textures from LOD3. Reduced motion keeps a steady warning and brief impact marks.
+
+`tools/tremor.py` follows the APK renderer and controller links for Spell03A, B, C, E and E_E. The browser assigns A, B and C to the three wrist contacts and plays the 0.8-second warnings before the first and last strikes. Those assignments, ground scale, light intensity, shader blending and detached texture matches are estimates. Run `node --test tests/tremor.test.js` for team colors and simultaneous impacts. With the server running, `node tests/tremor.cjs` checks the preview, replays and backward seeks across both graphics tiers in WebGL and Canvas.
 
 Arthur uses the [published skill values and directional charge behavior](https://hub-game.com/hok/en/heroes/arthur). Aim Valiant Charge into open space to dash. When enemies are in reach, press Attack to close the gap and silence the target. Whirling Strike follows Arthur, while Might of Excalibur leaves its seal where the target was hit. Hero Selection, combat and replays use the same quality-specific shield and seal meshes. Canvas can fall back to sprites while loading. The gold shield texture was matched by its mirrored UVs. The skill buttons use APK effect textures because dedicated icons have not been verified. Run `node tests/arthur.cjs` to check the preview, charge, orbit and fixed seal in Chrome at desktop and touch sizes.
 
