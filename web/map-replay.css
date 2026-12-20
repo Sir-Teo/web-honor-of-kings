@@ -69,3 +69,28 @@
   }
   .trackSide img{width:min(11cqw,8cqh)}
 }
+
+.trackTools:has(.trackView){grid-template-columns:5em 4em auto minmax(0,1fr) 5em minmax(9em,22%)}
+.results .trackView{height:2.5em;min-width:0;padding:0;color:#baebff;background:#102f4c;border:1px solid #6596b98a}
+.results .trackView[aria-pressed=true]{color:var(--gold);border-color:#d5b470}
+.fieldView .trackStage{grid-template-columns:minmax(0,1fr) 68cqw minmax(0,1fr);gap:.75cqw}
+.trackField{position:relative;width:100%;height:var(--map);overflow:hidden;background:#081825;box-shadow:0 0 0 1px #b3c9de65}
+.trackField canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;cursor:default;box-shadow:none}
+@container (max-height:300px){
+  .fieldView .trackSide button>span{display:block}
+  .fieldView .trackSide small{display:none}
+  .fieldView .trackSide button{gap:.4em;padding-inline:.45em}
+}
+@container (max-width:530px) and (min-aspect-ratio:13/10){
+  .fieldView .trackSide button>span,.fieldView .trackSide>div span{display:none}
+  .fieldView .trackSide>div,.fieldView .trackSide button{justify-content:center;padding:0}
+}
+@container (max-aspect-ratio:13/10){
+  .trackTools:has(.trackView){grid-template-columns:4em 3em auto 1fr 4em;gap:.3em}
+  .trackTools:has(.trackView) select:last-child{grid-column:4}
+  .trackTools:has(.trackView) select:first-of-type{grid-column:5}
+}
+@container (max-aspect-ratio:9/10){
+  .fieldView .trackStage{--map:calc(79cqh - 7.5em);grid-template-columns:100%}
+  .trackField canvas{width:100%}
+}

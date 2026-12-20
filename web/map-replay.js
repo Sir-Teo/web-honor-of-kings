@@ -83,10 +83,12 @@ export async function showMapReplay(report,g,clock){
   }
   if(!root.isConnected)return
   root.innerHTML=`<div class="trackStage">
-    ${lineup(g,0)}<canvas aria-label="Both teams on the battlefield"></canvas>${lineup(g,1)}
+    ${lineup(g,0)}<canvas aria-label="Both teams on the battlefield"></canvas>
+    <div class="trackField" hidden></div>${lineup(g,1)}
   </div>
   <div class="trackTools">
     <button class="trackPlay" aria-keyshortcuts="Space" title="Play or pause (Space)"></button>
+    ${track.field?.version===1?'<button class="trackView" aria-pressed="false" aria-keyshortcuts="F" title="Follow selected hero in 3D (F)">3D</button>':''}
     <span></span>
     <input type="range" min="0" max="${g.time}" value="0" step="any" aria-label="Match time">
     <select aria-label="Playback speed">${[.5,1,2,4,8,16].map(v=>`<option value="${v}" ${v===1?'selected':''}>${v}×</option>`).join('')}</select>
@@ -107,12 +109,68 @@ export async function showMapReplay(report,g,clock){
   jump.disabled=!events.length
   let selected=g.heroes.indexOf(g.player),time=0,playing=false,last,request,frame
   const dialog=report.closest('dialog')
+  const toggle=root.querySelector('.trackView'),stage=root.querySelector('.trackField')
+  let field,closed=false
+  const observer=new MutationObserver(()=>{
+    if(!root.isConnected||!dialog.open){
+      observer.disconnect()
+      closed=true
+      setPlaying(false)
+      field?.dispose()
+    }
+  })
+  observer.observe(dialog,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
+  function unavailable(error){
+    console.warn(error)
+    field?.dispose()
+    field=null
+    stage.hidden=true
+    stage.replaceChildren()
+    canvas.hidden=false
+    root.classList.remove('fieldView')
+    toggle.setAttribute('aria-pressed','false')
+    toggle.disabled=true
+    toggle.textContent='N/A'
+    toggle.title='3D unavailable on this device'
+    draw(frame,time,selected)
+  }
+  if(toggle)toggle.onclick=async()=>{
+    if(!field){
+      setPlaying(false)
+      toggle.disabled=true
+      toggle.textContent='…'
+      try{
+        const {replayStage}=await import('./replay-stage.js')
+        if(closed)return
+        field=await replayStage(stage,g,track.field,n=>toggle.textContent=n+'%',unavailable)
+        if(closed)return field.dispose()
+      }catch(error){
+        unavailable(error)
+        return
+      }
+      toggle.disabled=false
+    }
+    const show=stage.hidden
+    root.classList.toggle('fieldView',show)
+    stage.hidden=!show
+    canvas.hidden=show
+    toggle.textContent=show?'Map':'3D'
+    toggle.title=show?'Return to map (F)':'Follow selected hero in 3D (F)'
+    toggle.setAttribute('aria-pressed',String(show))
+    toggle.focus({preventScroll:true})
+    render()
+  }
   function onVisibility(){
     if(document.hidden)setPlaying(false)
   }
   function render(){
     frame=frameAt(track,time)
-    draw(frame,time,selected)
+    let actors
+    if(stage.hidden)draw(frame,time,selected)
+    else{
+      try{actors=field.draw(time,selected)}
+      catch(error){unavailable(error)}
+    }
     slider.value=time
     const label=clock(time)+' / '+clock(g.time)
     if(timer.textContent!==label){
@@ -121,12 +179,13 @@ export async function showMapReplay(report,g,clock){
     }
     score.forEach((node,i)=>{if(node.textContent!==String(frame.score[i]))node.textContent=frame.score[i]})
     for(const {button,i,status,bar} of cards){
-      const {hp,recall,level}=frame.heroes[i]
-      const text='Lv. '+level+' · '+(!hp?'Defeated':recall?'Recalling':Math.ceil(hp*100/255)+'%')
+      const {hp,recall,level,max=255}=actors?.[i]??frame.heroes[i]
+      const fraction=Math.min(1,hp/max)
+      const text='Lv. '+level+' · '+(!hp?'Defeated':(actors?recall>time:recall)?'Recalling':Math.ceil(fraction*100)+'%')
       if(status.textContent!==text){
         status.textContent=text
         button.classList.toggle('down',!hp)
-        bar.style.transform='scaleX('+hp/255+')'
+        bar.style.transform='scaleX('+fraction+')'
       }
       const active=String(i===selected)
       if(button.getAttribute('aria-pressed')!==active)button.setAttribute('aria-pressed',active)
@@ -166,7 +225,11 @@ export async function showMapReplay(report,g,clock){
     seek(Math.max(0,event.at-4))
     setPlaying(true)
   }
-  for(const {button,i} of cards)button.onclick=()=>{selected=i;render()}
+  for(const {button,i} of cards)button.onclick=()=>{
+    selected=i
+    button.focus({preventScroll:true})
+    render()
+  }
   canvas.onclick=e=>{
     const rect=canvas.getBoundingClientRect()
     const x=(e.clientX-rect.left)*100/rect.width,y=(e.clientY-rect.top)*100/rect.height
@@ -179,7 +242,10 @@ export async function showMapReplay(report,g,clock){
   }
   root.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
-    if(e.key===' '){
+    if(e.key.toLowerCase()==='f'&&toggle){
+      e.preventDefault()
+      if(!e.repeat)toggle.click()
+    }else if(e.key===' '){
       e.preventDefault()
       if(!e.repeat)play.click()
     }else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){

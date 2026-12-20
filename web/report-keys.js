@@ -10,6 +10,11 @@ export function reportKeys(root){
   root.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
     const {key,target}=e
+    if(key.toLowerCase()==='f'&&target.matches('[data-panel="5"]')){
+      const toggle=root.querySelector('.trackView')
+      if(toggle&&!e.repeat){e.preventDefault();toggle.click()}
+      return
+    }
     if(target.matches('input,select'))return
     if(key===' '&&target.matches('[data-panel="5"]')){
       e.preventDefault()

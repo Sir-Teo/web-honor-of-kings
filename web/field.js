@@ -117,8 +117,9 @@ export {crystalStart}
 export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   let hudObserver
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  const canvas=root.querySelector('#world'),overlay=root.querySelector('#overlay')
-  const ctx=overlay.getContext('2d'),mini=root.querySelector('#mini').getContext('2d')
+  const layer=name=>root.querySelector(game.replay?'[data-layer="'+name+'"]':'#'+name)
+  const canvas=layer('world'),overlay=layer('overlay')
+  const ctx=overlay.getContext('2d'),mini=layer('mini').getContext('2d')
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const arrivals=new Map(),loadingPoses=new Map(),armor=[]
@@ -170,7 +171,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
     targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex,rangeArt),
     skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player),
-    !game.practice&&laneGuide(scene,game,guide,tex).catch(console.warn)
+    !game.practice&&!game.replay&&laneGuide(scene,game,guide,tex).catch(console.warn)
   ]
   // A slow combat clip should not keep a ready rig out of the fountain.
   // Stage movement first and promote the same bones when the full set arrives.
@@ -436,7 +437,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         retried.add(key)
       }
       console.warn(error)
-    }).finally(()=>loading--)
+    }).finally(()=>{
+      loading--
+      if(!disposed)game.onReplayAsset?.()
+    })
   }
   const endingScene=new T.Group()
   scene.add(endingScene)
@@ -497,12 +501,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   if(!renderer)skills.stream(()=>disposed)
   // A slow or missing end sequence must never block play or the results.
-  if(!reduced.matches){
+  if(!reduced.matches&&!game.replay){
     for(const team of [0,1])prepareCrystal(team).catch(console.warn)
     crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
-  const inset=aimInset(root.querySelector('#aimInset'),game,radar,bar,aspect)
+  const inset=aimInset(layer('aimInset'),game,radar,bar,aspect)
   const drawEdges=edgeAlerts(ctx,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
@@ -545,6 +549,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function resize(){
     rig.reset()
     w=root.clientWidth;h=root.clientHeight
+    if(!w||!h)return
     measureHud()
     const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
     overlay.width=w*ratio;overlay.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
@@ -961,6 +966,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
         let elapsed=t-(defeat?defeat.at:m.since)
+        if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
         if(neutral&&!pose)elapsed=Math.max(0,travelTime-m.since)
         if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
@@ -1591,7 +1597,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     if(stealth)for(const b of bars)stealth.prepare(b)
-    const watched=player.hp?player:game.input.spectator
+    const watched=game.replay?game.input.spectator:player.hp?player:game.input.spectator
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds,attributes)
     occupied.push(...structures)
