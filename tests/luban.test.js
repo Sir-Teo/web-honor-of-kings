@@ -138,7 +138,7 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   assert.equal(g.scouts.length,0)
 })
 
-test('a moving barrage keeps the damage lane and pins each muzzle even beyond the attack lock',()=>{
+test('forced displacement keeps the damage lane and pins each muzzle even beyond the attack lock',()=>{
   for(const speed of [0,150]){
     const {g,u,e,other,advance}=setup()
     u.barrage=true
@@ -328,4 +328,72 @@ test('targets can leave or enter the knockback lane before fire on a partial ste
   assert.equal(e.x,51)
   assert.ok(other.x>52)
   assert.ok(Math.abs(g.rockets[0].travel-.02*34)<1e-7)
+})
+
+test('stepping, recall, a brief stun or a successful cast interrupt only pending pulses',()=>{
+  for(const action of ['step','stun','recall','grenade']){
+    const {g,u,e,advance}=setup()
+    e.x=46
+    u.barrage=true
+    g.attack(u,e)
+    const next=u.next
+    advance(3)
+    const hp=e.hp
+    assert.ok(hp<4000)
+    assert.equal(statusList(g).find(x=>x.key==='barrage').label,'Firing 1/3')
+    if(action==='step')g.input.move.y=1
+    if(action==='stun')u.stun=g.time+.05
+    if(action==='recall')assert.ok(g.toggleRecall(u))
+    if(action==='grenade'){
+      const aim={x:-1,y:0,distance:7}
+      u.cd[0]=1
+      assert.equal(g.cast(u,0,aim),false)
+      assert.equal(u.swingMotion.pulse,0)
+      u.cd[0]=0
+      assert.ok(g.cast(u,0,aim))
+      assert.ok(barrageReady(u))
+    }
+    advance(1)
+    assert.equal(u.swingMotion,null,action)
+    assert.equal(u.next,next)
+    assert.ok(!g.fx.some(f=>f.kind==='strafeLane'))
+    assert.ok(g.fx.some(f=>f.strafe))
+    advance(15)
+    assert.equal(e.hp,hp,action)
+    assert.ok(!g.fx.some(f=>f.strafe))
+  }
+})
+
+test('a held stick allows one opening shot, a new step cancels windup',()=>{
+  for(const moving of [true,false]){
+    const {g,u,e,advance}=setup()
+    e.x=46
+    u.barrage=true
+    if(moving)g.input.move.y=1
+    g.input.attack=true
+    advance(1)
+    const m=u.swingMotion
+    assert.equal(m.pulse,-1)
+    g.input.attack=false
+    g.input.move.y=1
+    advance(15)
+    assert.equal(m.pulse,moving?0:-1)
+    assert.equal(e.hp<4000,moving)
+    assert.equal(u.swingMotion,null)
+  }
+})
+
+test('holding basic attack at maximum speed lets the final pulse land before firing again',()=>{
+  const {g,u,e,advance}=setup()
+  e.x=46
+  u.bonus.speed=150
+  u.barrage=true
+  g.attack(u,e)
+  const m=u.swingMotion
+  assert.ok(u.next<m.contact)
+  g.input.attack=true
+  advance(11)
+  assert.equal(m.pulse,2)
+  assert.equal(e.hp,4000-3*295)
+  assert.ok(u.attackAt>=m.contact)
 })

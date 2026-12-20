@@ -1,5 +1,5 @@
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,fortifyStructure} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -75,7 +75,7 @@ import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
-import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
+import {advanceLuban,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
@@ -260,6 +260,7 @@ export class Match{
       return false
     }
     if(!this.canRecall(u))return false
+    if(u.hero.id===112)interruptBarrage(this,u)
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -464,7 +465,7 @@ export class Match{
        buffer.until>=t&&(buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&
        dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
       input.focus=buffer.target??null
-      if(Math.max(u.next,u.busy)>t)input.bufferedAttack=buffer
+      if(Math.max(nextBasicAt(u),u.busy)>t)input.bufferedAttack=buffer
       else this.attack(u,input.focus,buffer.dash)
       return
     }
@@ -472,7 +473,7 @@ export class Match{
       input.autoStopped=false
       input.focus=this.attackTarget(range)
       if(input.focus){
-        const ready=Math.max(u.next,u.busy)
+        const ready=Math.max(nextBasicAt(u),u.busy)
         if(pressed&&!input.aiming&&!input.preview&&ready>t&&ready<=t+.15){
           input.bufferedAttack={target:input.focus,life:input.focus.life,lock:input.lock,
             mode:input.attackMode,until:t+.15+dt}
@@ -873,7 +874,7 @@ export class Match{
   }
   attack(u,v,emptyDash){
     if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
-    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||u.busy>this.time)return
+    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<nextBasicAt(u)||u.busy>this.time)return
     const t=this.time
     if(emptyDash){
       if(v||u!==this.player||u.hero.id!==193||!(u.empowered>t))return
@@ -1198,6 +1199,7 @@ export class Match{
       return false
     }
     if(id===153)this.reveal(u)
+    if(id===112)interruptBarrage(this,u)
     u.exposed=t+1
     if(u.traceUntil>t)breakStealth(u,t)
     armSword(u,t)
@@ -1355,6 +1357,10 @@ export class Match{
     }
     const distance=dt*this.walkSpeed(u,v)
     walkGround(u,v,Math.min(distance,limit))
+    // An attack begun while the stick is already held can release its first
+    // shot. A new step from rest cancels even during the opening windup.
+    const burst=u.swingMotion
+    if(u.moving&&burst?.strafe!=null&&(!burst.startedMoving||burst.pulse>=0))interruptBarrage(this,u)
     if(u===this.player&&u.moving&&!this.firstMove){
       this.firstMove=true
       this.onVoice?.('firstmove')
@@ -1513,6 +1519,9 @@ export class Match{
       if(order==='wait')return
       if(order)v=order
     }
+    // At high attack speed the next attack can be ready before pulse three.
+    // Leave emergency evasions, retreat calls and tower exits above this.
+    if(u.swingMotion?.strafe!=null&&t<u.swingMotion.contact)return
     if(call&&!v){
       if(dist(u,call)>2.5)this.walkTo(u,call,dt)
       return
@@ -1880,6 +1889,8 @@ export class Match{
     portalTick(this)
     tickSpirits(this)
     for(const hero of this.heroes){
+      if(hero.swingMotion?.strafe!=null&&(!hero.hp||hero.stun>t||hero.moonUntil>t||hero.teleport))
+        interruptBarrage(this,hero)
       recoverSwing(hero,t)
       recoverCast(hero,t,hero.teleport?hero:this.portal.channel?.u)
     }

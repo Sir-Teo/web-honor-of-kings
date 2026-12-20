@@ -224,7 +224,9 @@ export function statusList(g,{movement='Steer',castLock}={}){
     timed('hammer','Hammer',skill(id,0))
   }
   if(id===112){
-    add('barrage',barrageReady(p)?'Suppressive Fire':'Barrage '+(p.hits||0)+'/4',skill(id))
+    const firing=p.swingMotion?.strafe!=null&&p.action==='Atk3'
+    const progress=firing?'Firing '+(p.swingMotion.pulse+1)+'/3':'Barrage '+(p.hits||0)+'/4'
+    add('barrage',barrageReady(p)?'Suppressive Fire':progress,skill(id))
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
     if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
   }

@@ -19,8 +19,7 @@ export const strafeOrigin=muzzles[0]
 const bursts=[strafeOrigin,muzzles[3],muzzles[4]]
 export const strafeInterval=.15
 
-// The firing lane stays fixed. Only the visual muzzle follows the actor.
-// A later attack can interrupt the pose without moving the damage checks.
+// The firing lane stays fixed through recoil and forced displacement.
 export function strafeFrame(u,t,now){
   const m=u.swingMotion
   const n=m.pulse
@@ -37,6 +36,18 @@ export const barrageBase=u=>70+5*(u.level-1)
 export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
 
 export const barragePower=u=>120+.5*u.atk
+
+// Remove only this cast's warning. Flashes from shots already fired have
+// their own lifetimes, and the next basic attack still costs a full interval.
+export function interruptBarrage(g,u){
+  const m=u.swingMotion
+  if(m?.strafe==null||m.pulse===2)return
+  const index=g.fx.indexOf(m.lane)
+  if(index>=0)g.fx.splice(index,1)
+  u.swingMotion=null
+  if(u.action==='Atk3'&&u.attackAt===m.start)u.busy=Math.min(u.busy,g.time)
+}
+
 export function suppress(g,u){
   if(!barrageReady(u)){
     u.hits=(u.hits||0)+1
@@ -52,24 +63,23 @@ export function suppress(g,u){
   // recoil if idle, but let a new command take over at the usual time.
   motion.poseEnd=Math.max(u.busy,motion.contact+.14)
   motion.pulse=-1
+  motion.startedMoving=!!u.moving
   u.barrage=false;u.hits=0
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
   const base=barrageBase(u),ratio=barrageRatio(u)
   const other=barragePower(u),roll=u.weaponRoll
-  g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
+  motion.lane=g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
   for(let n=0;n<3;n++)g.later(u,windup+n*strafeInterval,()=>{
-    if(u.stun>g.time)return
-    const active=motion===u.swingMotion&&u.action==='Atk3'&&g.time<motion.poseEnd
-    if(active){
-      motion.pulse=n
-      motion.fired=g.time
-    }
+    if(motion!==u.swingMotion)return
+    if(!u.hp||u.stun>g.time||u.recall||u.teleport||u.moonUntil>g.time||u.action!=='Atk3')
+      return interruptBarrage(g,u)
+    motion.pulse=n
+    motion.fired=g.time
     const [,,forward,side,h]=bursts[n]
-    const p=active?u:start
     g.effect('arrow',start,end,'#ffe598',.18).strafe={
-      x:p.x+v.x*forward+v.y*side,y:p.y+v.y*forward-v.x*side,height:h+fieldLift
+      x:u.x+v.x*forward+v.y*side,y:u.y+v.y*forward-v.x*side,height:h+fieldLift
     }
     for(const e of g.enemies(u,reach,start)){
       const x=e.x-start.x,y=e.y-start.y

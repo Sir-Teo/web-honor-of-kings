@@ -54,6 +54,7 @@ import {items} from './equipment.js'
 import {settings,save,copyGear} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
+import {nextBasicAt} from './attack-speed.js'
 import {useActive,actives} from './active-items.js'
 import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
 import {laneNames,summon} from './shadow.js'
@@ -1449,7 +1450,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     // All three attack commands share one timer. Use the actual interval
     // after haste, slows and hero-specific adjustments to the swing.
-    cooldownRing(basic,p.hp?p.next-g.time:0,p.next-p.attackAt)
+    const basicAt=nextBasicAt(p)
+    cooldownRing(basic,p.hp?basicAt-g.time:0,basicAt-p.attackAt)
     if(pick.id===537){
       const ready=p.thunderHit>g.time
       basic.classList.toggle('empowered',ready)

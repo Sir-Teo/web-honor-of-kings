@@ -12,6 +12,13 @@ export const windSpeed=rank=>.1+.025*rank
 export const chaseBonus=u=>.15+.15*(u.level-1)/14
 export const bowSpeed=u=>.02+.02*(u.level-1)/14
 
+// At full attack speed Luban's third shot can outlast the normal cooldown.
+// Keep the original interval on the unit in case movement cancels the shot.
+export function nextBasicAt(u){
+  const m=u.swingMotion
+  return m?.strafe!=null&&m.pulse<2?Math.max(u.next,m.contact):u.next
+}
+
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
 export const attackMultiplier=(u,t)=>(1-attackSlow(u,t))*(1-frostPenalty(u,t))

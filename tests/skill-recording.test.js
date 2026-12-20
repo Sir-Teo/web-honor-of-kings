@@ -258,3 +258,24 @@ test('Nimbus keeps the last fraction of the flight when landing between map fram
   near(game.player.x,x)
   near(frameAt(track,mid).heroes[0].x,x)
 })
+
+test('rewinding across a canceled barrage restores the lane and the right muzzle sample',()=>{
+  const g=recording(112),u=g.player
+  u.barrage=true
+  g.attack(u,g.heroes[5])
+  captureFrame(g)
+  for(let i=0;i<7;i++)advance(g)
+  const firing=g.time
+  assert.equal(u.swingMotion.pulse,1)
+  g.input.move.y=1
+  advance(g)
+  const stop=g.time
+  for(let i=0;i<14;i++)advance(g)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,pulse] of [[g.time,null],[firing,1],[firing-.13,0],[stop,null]]){
+    seek(t,0)
+    assert.equal(game.player.swingMotion?.pulse??null,pulse)
+    assert.equal(game.fx.some(f=>f.kind==='strafeLane'),pulse!==null)
+    assert.equal(game.fx.some(f=>f.strafe),t!==g.time)
+  }
+})
