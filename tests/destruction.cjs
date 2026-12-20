@@ -160,7 +160,9 @@ async function run(){
       assert.equal(await p.locator('#skipEnding').count(),0)
       const line=sounds[team?'announcer-victory':'announcer-defeat'].samples
       const effect=sounds[team?'battle-call-victory':'battle-call-defeat'].samples
-      await p.waitForFunction(expected=>expected.every(n=>cues.some(c=>Math.abs(c[0]-n)<3)),[line,effect])
+      const hit=sounds[team?'battle-call-victory-hit':'battle-call-defeat-hit'].samples
+      await p.waitForFunction(expected=>expected.every(n=>cues.some(c=>Math.abs(c[0]-n)<3)),[line,effect,hit])
+      assert.equal(await p.evaluate(n=>cues.filter(c=>Math.abs(c[0]-n)<3).length,hit),1)
       const spoken=await p.evaluate(n=>cues.filter(c=>Math.abs(c[0]-n)<3),line)
       assert.equal(spoken.length,1)
       if(!team&&!reduced&&!missing)assert.ok(spoken[0][1]>.15&&spoken[0][1]<=.301)

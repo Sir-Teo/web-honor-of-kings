@@ -22,7 +22,8 @@ test('only accepted signals speak and local commands have their own takes',async
   await radio.hero('firstmove')
   const marker={x:50,y:50}
   for(const [type,point,line] of [['attack',g.player,'charge'],['attack',marker,'attack'],
-    ['retreat',marker,'retreat'],['retreat',g.player,'fall-back'],['gather',marker,'gather']]){
+    ['retreat',marker,'retreat'],['retreat',g.player,'fall-back'],['gather',marker,'gather'],
+    ['gather',g.player,'assemble']]){
     const before=heard.length,previous=last()
     assert.ok(sendSignal(g,type,point))
     radio.update()
@@ -116,4 +117,47 @@ test('a deferred tower warning can still play after a command, and stale downloa
   await Promise.resolve()
   radio.stop()
   assert.ok(last().signal.aborted)
+})
+
+test('actual wave deployment and enemy tower losses speak once, without interrupting a command',async()=>{
+  const {g,radio,tower,heard,last}=setup()
+  radio.update()
+  assert.equal(heard.length,0)
+  g.spawnWave()
+  radio.update()
+  assert.equal(last().key,'announcer-move-out')
+  await Promise.resolve()
+  last().node.dispatchEvent(new Event('ended'))
+  radio.update()
+  assert.equal(heard.length,1)
+  g.time+=3
+  sendSignal(g,'gather',g.player)
+  radio.update()
+  Object.assign(tower(3,1),{hp:0,destroyedAt:g.time})
+  radio.update()
+  assert.equal(last().key,'announcer-assemble')
+  await Promise.resolve()
+  last().node.dispatchEvent(new Event('ended'))
+  g.time++
+  radio.update()
+  assert.equal(last().key,'announcer-tower-down')
+  await Promise.resolve()
+  last().node.dispatchEvent(new Event('ended'))
+  Object.assign(tower(2,1),{hp:0,destroyedAt:g.time})
+  g.time++
+  radio.update()
+  assert.equal(heard.length,4)
+})
+
+test('practice, disabled speech and old tower losses do not play match announcements',()=>{
+  for(const mode of ['practice','mute','expired']){
+    const {g,radio,tower,heard}=setup()
+    if(mode==='practice')g.practice={}
+    if(mode==='mute')g.settings.announcerVolume=0
+    g.spawnWave()
+    Object.assign(tower(3,1),{hp:0,destroyedAt:g.time})
+    if(mode==='expired')g.time+=3
+    radio.update()
+    assert.equal(heard.length,0)
+  }
 })

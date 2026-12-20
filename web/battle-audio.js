@@ -7,6 +7,7 @@ const commands={attack:'attack',retreat:'retreat',gather:'gather'}
 function signalLine(call){
   if(call.local&&call.type==='attack')return 'charge'
   if(call.local&&call.type==='retreat')return 'fall-back'
+  if(call.local&&call.type==='gather')return 'assemble'
   return commands[call.type]
 }
 
@@ -14,7 +15,7 @@ function signalLine(call){
 // another, but a crystal warning takes precedence over tactical chatter.
 export function battleCalls(g,play=sound){
   const hero=speaker(g.player.hero.id,g.settings,play)
-  let active,previous,rank=0,ready=0
+  let active,previous,rank=0,ready=0,deployed=false,lastTower=-Infinity
   function stop(){
     hero.stop()
     active?.controller.abort()
@@ -24,13 +25,13 @@ export function battleCalls(g,play=sound){
     const spoken=line&&g.settings.announcerVolume!==0
     if(!g.settings.sound||active?.priority>priority)return
     if(!spoken){
-      play('battle-call-'+effect,.19)
+      if(effect)play('battle-call-'+effect,.19)
       return
     }
     stop()
     const voice=active={priority,controller:new AbortController(),at:g.time}
     const {signal}=voice.controller
-    play('battle-call-'+effect,.19,signal)
+    if(effect)play('battle-call-'+effect,.19,signal)
     const node=await play('announcer-'+line,.64,signal)
     if(active!==voice)return
     if(!node){active=null;return}
@@ -43,6 +44,12 @@ export function battleCalls(g,play=sound){
     const ping=latestSignal(g)
     const fresh=ping&&ping!==previous&&ping.until>g.time&&g.time-ping.at<=1
     previous=ping
+    // Leave a short window for a command to finish. Several towers lost
+    // in the same fight only need one announcement.
+    let down=-Infinity
+    if(!g.practice)for(const d of g.defenses){
+      if(d.team!==g.player.team&&d.kind==='tower'&&!d.hp&&d.destroyedAt>down)down=d.destroyedAt
+    }
     if(target&&(g.time>=ready||urgency(target)>rank)&&!(active?.priority>urgency(target))){
       rank=urgency(target)
       ready=g.time+10
@@ -50,6 +57,14 @@ export function battleCalls(g,play=sound){
     }else if(fresh&&!(active&&target&&ping.objective===target)){
       const effect=ping.type==='gather'||ping.type==='retreat'?ping.type:'warning'
       call(signalLine(ping),effect,2)
+    }else if(!active&&!target&&!g.practice){
+      if(down>lastTower&&g.time-down<=2){
+        lastTower=g.time+2
+        call('tower-down',null,0)
+      }else if(!deployed&&g.time-g.firstDeployment<=1){
+        deployed=true
+        call('move-out',null,0)
+      }
     }
     return target
   }
@@ -61,6 +76,7 @@ export function battleCalls(g,play=sound){
 export function resultCall(winner,signal,play=sound,prime=primeSound){
   const layers=winner?[
     ['battle-call-defeat',.23],
+    ['battle-call-defeat-hit',.15],
     ['announcer-defeat',.68,.3]
   ]:[
     ['battle-call-victory',.19],

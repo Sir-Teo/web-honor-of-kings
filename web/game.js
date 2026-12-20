@@ -199,6 +199,7 @@ export class Match{
     return u
   }
   spawnWave(){
+    if(this.firstDeployment==null)this.firstDeployment=this.time
     const growth=Math.floor(this.time/30)
     for(const team of [0,1])for(let lane=0;lane<3;lane++){
       if(this.vanguards[team]){
