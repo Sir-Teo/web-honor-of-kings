@@ -21709,5 +21709,84 @@
     "key": "40add0d212c1c10d",
     "sha256": "1206585b435ae105550258be3f65ece9cc9fcf16f793b9cc200c6d120640afe2",
     "match": "visual"
+  },
+  "ban-chat/normal": {
+    "key": "b3cc0e0c01589654",
+    "sha256": "081382d7a805a68be48026d72404a42a101c4f7b5515cd88fa64915182d0ab81"
+  },
+  "select-chat-quick.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      960,
+      225,
+      984,
+      248
+    ],
+    "sprite": "Ico_WenBen",
+    "forms": [
+      "ban-chat/form",
+      "ban-chat/normal"
+    ],
+    "control": "img_template"
+  },
+  "select-chat-history.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      457,
+      217,
+      481,
+      240
+    ],
+    "sprite": "Ico_History",
+    "forms": [
+      "ban-chat/form",
+      "ban-chat/normal"
+    ],
+    "control": "img_history"
+  },
+  "select-chat-send.png": {
+    "atlas": "ban-chat/pixels",
+    "rect": [
+      484,
+      179,
+      505,
+      201
+    ],
+    "sprite": "Common_Img_Send",
+    "forms": [
+      "ban-chat/form",
+      "ban-chat/normal"
+    ],
+    "control": "TextSendBtn/Image"
+  },
+  "select-chat-tab.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      579,
+      560,
+      772,
+      700
+    ],
+    "sprite": "GolbalF_ram_eSelcetBg3",
+    "forms": [
+      "ban-chat/form",
+      "ban-chat/normal"
+    ],
+    "control": "imgSelected (1)"
+  },
+  "select-chat-tail.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      508,
+      597,
+      528,
+      609
+    ],
+    "sprite": "GolbalI_mg_iQPaoaSnJioa",
+    "forms": [
+      "ban-chat/form",
+      "ban-chat/normal"
+    ],
+    "control": "ListView/Bg"
   }
 }

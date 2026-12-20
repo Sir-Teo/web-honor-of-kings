@@ -79,6 +79,45 @@ def export_selection(hero_sheet):
     export_ban_presets(common,hero_sheet)
     export_lane_swap(form,common)
     export_player_info(common,hero_sheet)
+    export_select_chat(common)
+
+
+def export_select_chat(common):
+    """Both team selection forms use the same text and history tabs."""
+    forms=[]
+    controls=[
+        ('img_template','Ico_WenBen','quick',24,23),
+        ('img_history','Ico_History','history',24,23),
+        ('TextSendBtn/Image','Common_Img_Send','send',21,22),
+        ('imgSelected (1)','Global_Frame_SelectBg3','tab',193,140),
+        ('ListView/Bg','Global_Img_QiPaoSanJiao','tail',20,12)
+    ]
+    for variant,key,size in [('BanPick','905d43d28283ae89',(415,545)),('Normal','b3cc0e0c01589654',(400,504))]:
+        label='ban-chat/form' if variant=='BanPick' else 'ban-chat/normal'
+        forms.append(label)
+        objects=list(UnityPy.load(source(label,key)).objects)
+        names={o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+        rects={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+        def path(r):
+            parent=r.m_Father.path_id
+            return (path(rects[parent])+'/' if parent else '')+names[r.m_GameObject.path_id]
+        paths={r.m_GameObject.path_id:path(r) for r in rects.values()}
+        root='Form_SelectChat_'+variant+'/Center/'
+        sizes={paths[r.m_GameObject.path_id]:(round(r.m_SizeDelta.x),round(r.m_SizeDelta.y)) for r in rects.values()}
+        assert sizes[root+'chatTools/node']==size
+        assert sizes[root+'chatTools/TextSendBtn']==(64,48)
+        assert all(sizes[root+'bubble_node/bubble'+str(i)]==(240,108) for i in range(5))
+        images=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour']
+        for node,sprite,*_ in controls:
+            atlas=b'904_Common_GroupCommon_Atlas_LOD2' if sprite.startswith('Global') else b'016_Chat_GroupCommon_Atlas_LOD3'
+            assert any(paths.get(struct.unpack_from('<q',b,4)[0],'').endswith('/'+node)
+                       and (sprite+'.png').encode() in b and atlas in b for b in images),node
+    chat=atlas_sheet('ban-chat','1983ffe5eb347694','4be6eb31b994b24c','016_Chat_GroupCommon_Atlas_LOD3',1024,512)
+    for node,sprite,key,w,h in controls:
+        sheet=common if sprite.startswith('Global') else chat
+        sheet('select-chat-'+key+'.png',sprite if sheet==chat else {
+            'tab':'GolbalF_ram_eSelcetBg3','tail':'GolbalI_mg_iQPaoaSnJioa'
+        }[key],w,h,forms=forms,control=node)
 
 
 def export_player_info(common,hero_sheet):
