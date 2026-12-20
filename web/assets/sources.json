@@ -20967,5 +20967,114 @@
   "frost-items/629833e6f0b5d5ed": {
     "key": "629833e6f0b5d5ed",
     "sha256": "34525e59528129edbde568bfe689c93f52635c3c4dd863ba4b8d2caf5c1aecbf"
+  },
+  "tower-shot/trail/material": {
+    "key": "2e28b8c1fc2aef71",
+    "sha256": "10b174b5448500a917e09f1ae515f1f94d159f88477852c333dc2423f303ba6d"
+  },
+  "tower-shot/trail/texture": {
+    "key": "ca3046edd820091b",
+    "sha256": "5da4a9acc5dcd67d19af97ffa60b9aa35b96a5877b4d1e2bdbb820690f89e036"
+  },
+  "tower-shot-trail.png": {
+    "key": "0d1134b93f445c36",
+    "sha256": "c33d60e678e68afc4098ef3a772e515815e91581e8d1011361806b7f4e072f33",
+    "match": "visual"
+  },
+  "tower-shot/red/material": {
+    "key": "8452ae3a160b749c",
+    "sha256": "4f585090b4bc022872fc0a21ae7ab392f9130fc9cfec1afc4664cfbcbc42244c"
+  },
+  "tower-shot/red/texture": {
+    "key": "542736bd86999948",
+    "sha256": "73624f0c690b48f6915560541053f47c02393fff60ca65ce002a9c061511f610"
+  },
+  "tower-shot/charge-red/material": {
+    "key": "821a88d110792fe5",
+    "sha256": "cd3f81af357ee8354eb05365c924e3c1687921baa93883ae0cdc9ecb65a1cdce"
+  },
+  "tower-shot/charge-red/texture": {
+    "key": "e4358d0ab625a78f",
+    "sha256": "edb8138db5410270a991854002716d0a62dd130a90da1be22e51a68a29e1ee7f"
+  },
+  "tower-shot/jianta_xvli_A_01_LOD3": {
+    "key": "c30849fd717bbcc2",
+    "sha256": "08090ab0a630a86de2f519ba5cb0498aaaa4e303a90b132c6d91d98fb6c4c75a"
+  },
+  "tower-shot/jianta_xvli_A_01_LOD4": {
+    "key": "e6d0a360345d9218",
+    "sha256": "2d1315b19a2074ff96d7228f24659444176bf98b96d5db159f9e27a4c88dddb1"
+  },
+  "tower-shot/jianta_fly_A_01_LOD3": {
+    "key": "041c5d2296b9fb2c",
+    "sha256": "5533613be987cc725d48fc04a3d9b79b4743a4ecf09486db9012ad106687b4aa"
+  },
+  "tower-shot/jianta_fly_A_01_LOD4": {
+    "key": "5c3795c68e6a23a4",
+    "sha256": "0bb9a0b4797273d8164775583e58cc0cee03cc7d43fdfb4a15b303961e157265"
+  },
+  "tower-shot/jianta_fly_A_02_LOD3": {
+    "key": "72c9829220a7b577",
+    "sha256": "2d02f15c4fc14455f214f3d0cdeaae8204113e53eaf46c51d4c808cfcf310da6"
+  },
+  "tower-shot/jianta_fly_A_02_LOD4": {
+    "key": "bdfe57b0cf5ebd26",
+    "sha256": "2ae73d6336e29a528f85fd971fb71491fcd41c92dc5dc0501359ce76ea55655a"
+  },
+  "tower-shot/jianta_fly_A_03_LOD3": {
+    "key": "5204e8dd803880c8",
+    "sha256": "3c8f0a69c833b1884d24705ee45f116d819484a557ef61d28aca1f08a9f5d3f1"
+  },
+  "tower-shot/jianta_fly_A_03_LOD4": {
+    "key": "e5a507a6971501cb",
+    "sha256": "66864a6a987a9cc7e11001e733590bd88429f0e51a877c8bb74f319291ac576b"
+  },
+  "tower-shot/blue/material": {
+    "key": "7638656464f02edb",
+    "sha256": "f14945d89ea81f557503400864b6989de952de8a32db44983dfcc44bcaab7ca0"
+  },
+  "tower-shot/blue/texture": {
+    "key": "d4adc24486b4b0d6",
+    "sha256": "693f8f71c927c9efc05356154bb84f00fc781d61449be356a91e6013983f3ef8"
+  },
+  "tower-shot/charge-blue/material": {
+    "key": "49ab3976bb498255",
+    "sha256": "89fe3d540d12ce24e77a798a2df8796b55b513824e62542b8700ba23d9c219d9"
+  },
+  "tower-shot/charge-blue/texture": {
+    "key": "2fcc78ba9d6298b0",
+    "sha256": "bcf9e078948391039a4d27411e687ca38ff6d605762e6f7aec3fe0cbc3d28db1"
+  },
+  "tower-shot/jianta_xvli_B_01_LOD3": {
+    "key": "863f9e3414d5bfdf",
+    "sha256": "127d29abb07893d83dde5000340983a9883ad3754b077c43c4ff71e9816f1263"
+  },
+  "tower-shot/jianta_xvli_B_01_LOD4": {
+    "key": "cd84a43b3f7e33b1",
+    "sha256": "b42f716452ae3b0ab5a6f9f4e2ae9c3c0fe69e7d43dab03bf55beab8df85bc0d"
+  },
+  "tower-shot/jianta_fly_B_01_LOD3": {
+    "key": "73ce628f411dcfcc",
+    "sha256": "f1c30931a7baa8a8b1dd284a92992ddbde06340888b7f4926af81b95022d38b5"
+  },
+  "tower-shot/jianta_fly_B_01_LOD4": {
+    "key": "5ff2bb19ad9eff7a",
+    "sha256": "9b92cead536f1f22b6ec6c43010102dc529dbac2bb7294997cc5d277cd61bf4c"
+  },
+  "tower-shot/jianta_fly_B_02_LOD3": {
+    "key": "cb47414cf90d22f0",
+    "sha256": "15f7c2bf3a2d13e2369eb01a81da97bd986fc0ff5c2dda35a9a582b18b324936"
+  },
+  "tower-shot/jianta_fly_B_02_LOD4": {
+    "key": "2a6dca84f877d632",
+    "sha256": "bc180db2ae68c6b90efcd25372ac0b661e927acdc59bfdec6e9f5f2e7155a139"
+  },
+  "tower-shot/jianta_fly_B_03_LOD3": {
+    "key": "bcdf58d2ae38e066",
+    "sha256": "8c210d294f08197d997ab48fd4d9cd400b93b38323000a184db933ddf2775229"
+  },
+  "tower-shot/jianta_fly_B_03_LOD4": {
+    "key": "85b6d4dcf758e93a",
+    "sha256": "0a78be94ac3029cd22190a0888519a71108155a66b8b957c60ed8f396f8c7516"
   }
 }

@@ -5,6 +5,7 @@ from defense_flashes import export_defense_flashes
 from tower_aim import export_tower_aim
 from color_curves import export_hurt
 from tower_hit import export_tower_hit
+from tower_shots import export_tower_shots
 from tower_protection import export_tower_protection
 from dew import export_dew
 from spirit_eye import export_spirit_eye
@@ -645,6 +646,7 @@ def export_field():
     export_tower_aim()
     export_hurt()
     export_tower_hit()
+    export_tower_shots()
     export_tower_protection()
     export_dew()
     export_spirit_eye()

@@ -17,7 +17,7 @@ def read_trail(raw, expected_keys=(5,4)):
     times=unpack_from('<16H',raw,388)
     colors,alphas=unpack_from('<2B',raw,422)
     assert (colors,alphas)==expected_keys
-    rgba=[unpack_from('<4f',raw,260+16*i) for i in range(colors)]
+    rgba=[unpack_from('<4f',raw,260+16*i) for i in range(max(colors,alphas))]
     return dict(life=round(life,5),width=width,
                 color=[[times[i]/65535,*rgba[i][:3]] for i in range(colors)],
                 opacity=[[times[8+i]/65535,rgba[i][3]] for i in range(alphas)])
