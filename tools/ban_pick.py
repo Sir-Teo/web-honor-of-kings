@@ -236,6 +236,37 @@ def export_ban_pick():
     export_selection(extract)
     export_ban_display(form,extract)
     export_swaps(form,extract)
+    export_help_pick(form,extract)
+
+
+def export_help_pick(form,extract):
+    """Help and cancel share the same portrait strip in the allied seat."""
+    assert b'010_HeroSelect/FormPart/leftTeamListElement' in form
+    name='ban-pick/leftTeamListElement'
+    raw=source(name,'9b939c48e9d73afa')
+    objects=list(UnityPy.load(raw).objects)
+    nodes={o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    rects={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+    images={}
+    for o in objects:
+        if o.type.name=='MonoBehaviour':
+            data=o.get_raw_data()
+            if b'010_HeroSelect_GroupCommon_Atlas_LOD3' in data:
+                images[struct.unpack_from('<q',data,4)[0]]=data
+    icon='HreoSeelct_3V1_Bnt_HeplIcon'
+    strip='HreoSeelct_tBn_BnagQinag'
+    assert icon.encode() in form and b'btnPickBig' in form
+    for button in ('btnHelpSelect','btnCancelHelpSelect'):
+        key,=[i for i,r in rects.items() if nodes[r.m_GameObject.path_id]==button]
+        r=rects[key]
+        assert nodes[rects[r.m_Father.path_id].m_GameObject.path_id]=='DoHelpSelectHero'
+        assert (r.m_SizeDelta.x,r.m_SizeDelta.y)==(84,24)
+        assert strip.encode() in images[r.m_GameObject.path_id]
+        child,=[c for c in rects.values() if c.m_Father.path_id==key and nodes[c.m_GameObject.path_id]=='Icon']
+        assert (child.m_SizeDelta.x,child.m_SizeDelta.y)==(18,18)
+        assert icon.encode() in images[child.m_GameObject.path_id]
+    extract('bp-help-pick.png',icon,12,12,form=name,control='Icon')
+    extract('bp-help-strip.png',strip,22,22,form=name,control='btnHelpSelect',border=[5,4,5,4])
 
 
 def export_swaps(form,extract):

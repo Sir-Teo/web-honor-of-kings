@@ -21165,5 +21165,39 @@
     ],
     "sprite": "GolbalB_tn_lCosetBn11",
     "form": "ban-pick/PanelSwapBranch"
+  },
+  "ban-pick/leftTeamListElement": {
+    "key": "9b939c48e9d73afa",
+    "sha256": "450ddb40bd40f41224613f140f83254828b4b6367221c8186da2762d31cf4718"
+  },
+  "bp-help-pick.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      929,
+      344,
+      941,
+      356
+    ],
+    "sprite": "HreoSeelct_3V1_Bnt_HeplIcon",
+    "form": "ban-pick/leftTeamListElement",
+    "control": "Icon"
+  },
+  "bp-help-strip.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      435,
+      163,
+      457,
+      185
+    ],
+    "sprite": "HreoSeelct_tBn_BnagQinag",
+    "form": "ban-pick/leftTeamListElement",
+    "control": "btnHelpSelect",
+    "border": [
+      5,
+      4,
+      5,
+      4
+    ]
   }
 }
