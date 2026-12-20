@@ -432,3 +432,47 @@ dialog:has(.wantPicker){padding:0;overflow:hidden;width:min(968px,96vw);height:m
   .wantPicker footer button{height:2.65em}
   .wantGrid{padding-block:.45em}
 }
+
+/* Final preparations. The two panel types share an entrance and button
+   row, with the projected assignments always in player, ally order. */
+.bpTradeMode,.bpTradePair,.bpTradeSpell{flex:none;width:min(100%,19em)}
+.bpTradeMode{display:flex;gap:2px}
+.bpTradeMode button{flex:1;min-height:clamp(36px,5.8dvh,56px);color:#c7e1ff}
+.bpTradeMode button[aria-pressed=true]{
+  border-color:#ecc779;color:#fff0bb;background:linear-gradient(#79583599,#a6782d80)}
+.bpTradePair{position:relative;display:grid;grid-template-columns:1fr 2em 1fr;align-items:center;
+  padding-bottom:.92em;text-align:center}
+.bpTradePair>img{width:100%;object-fit:contain;align-self:center;margin-bottom:1.55em}
+.bpRecipient{display:grid;justify-items:center;gap:.23em;line-height:1.12;min-width:0}
+.bpRecipient small{color:#b7d6f4;font-size:.88em}
+.bpRecipient:first-child :is(small,b){color:var(--gold)}
+.bpRecipient>b{max-width:100%;font-size:1.03em;overflow-wrap:anywhere}
+.bpRecipient>span:last-child{font-size:.93em;color:#c6e5ff}
+.bpRecipient>.bpPortrait,.bpBranch{display:grid;place-items:center;aspect-ratio:1;width:clamp(40px,10dvh,5em)}
+.bpRecipient>.bpPortrait{border:1px solid #b3ceea}
+.bpBranch{background:url(assets/bp-swap-branch.png) center/cover}
+.bpBranch img{width:80%;aspect-ratio:1;object-fit:contain}
+.bpTradePair::before,.bpTradePair::after{content:'';position:absolute;bottom:0;left:0;right:0;pointer-events:none}
+.bpTradePair::before{height:.62em;background:url(assets/bp-swap-line.png) left center/47% 100% no-repeat,
+  url(assets/bp-swap-line.png) right center/47% 100% no-repeat}
+.bpTradePair::after{height:.68em;background:url(assets/bp-swap-center.png) center/contain no-repeat}
+.bpTradeSpell{display:flex;justify-content:center;gap:.36em;align-items:center;color:#c8e5ff}
+.bpTradeSpell img{width:1.65em;aspect-ratio:1;border-radius:50%}
+#bpCancel::before,#bpCancel:not([hidden])~#bpConfirm::before{
+  display:inline-block;content:'';vertical-align:middle;width:1.2em;height:1.2em;margin-right:.3em;
+  background:url(assets/bp-swap-cancel.png) center/contain no-repeat}
+#bpCancel:not([hidden])~#bpConfirm::before{background-image:url(assets/bp-swap-accept.png)}
+@media (max-width:1100px){
+  .bpFooter:has(#bpCancel:not([hidden])) #bpKeys{gap:.65em;font-size:.83em}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #bpBuild:has(.bpTradeMode){gap:.46em}
+  .bpRecipient{gap:.14em}
+  .bpTradePair{padding-bottom:.7em}
+  .bpTradeSpell img{width:1.42em}
+}
+@media (max-width:519px){
+  #bpCancel:not([hidden])~#bpConfirm{min-width:0}
+  .bpFooter:has(#bpCancel:not([hidden])) #bpChoice div{display:none}
+  .bpBar:has(#bpTurn img[alt=Ready]) small{font-size:.8em}
+}

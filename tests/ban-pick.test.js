@@ -91,3 +91,60 @@ test('off-lane choices, hero trades and lane pre-picks survive match creation',(
     for(const team of [0,1])assert.deepEqual(sorted(g.heroes.filter(u=>u.team===team).map(u=>u.hero)),sorted(d.picks[team]))
   }
 })
+
+test('previewing a trade never commits a pick or changes a pre-picked lane',()=>{
+  const d=new BanPick({pick:heroes[0],fixedLane:'Mid Lane',pool:heroes,opposition:heroes})
+  assert.equal(d.tradePreview(1,'lanes'),undefined)
+  d.start()
+  d.ban()
+  d.advance(true)
+  assert.equal(d.exchange(1,'lanes'),false)
+  d.pick(d.suggestion())
+  d.advance(true)
+  const before=structuredClone(d.picks)
+  for(const slot of [-1,0,1,2,3,4,5,'1',null]){
+    const pair=d.tradePreview(slot,'lanes')
+    if(!Number.isInteger(slot)||slot<0||slot===d.seat||slot>4){
+      assert.equal(pair,undefined)
+      assert.equal(d.exchange(slot,'lanes'),false)
+    }else{
+      assert.equal(pair[0].lane,before[0][slot].lane)
+      assert.equal(pair[0].id,d.player.id)
+      assert.equal(pair[1].lane,'Mid Lane')
+      assert.equal(pair[1].id,before[0][slot].id)
+      assert.equal(d.tradePreview(slot)[0].id,pair[1].id)
+      assert.equal(d.exchange(slot,'unknown'),false)
+    }
+    assert.equal(d.lane,'Mid Lane')
+    assert.deepEqual(d.picks,before)
+  }
+})
+
+test('consecutive hero and lane swaps maintain all ten assignments in the actual battle',()=>{
+  for(const [lane] of positions)for(const first of [0,1])for(let seat=0;seat<5;seat++){
+    const d=new BanPick({pick:heroes[0],fixedLane:lane,pool:heroes,opposition:heroes})
+    d.plan(heroes[0],seat,first)
+    d.start()
+    d.ban()
+    while(d.phase==='pick')d.pick(d.suggestion())
+    const enemy=d.picks[1].slice(),initial=d.player
+    const other=(seat+2)%5,third=(seat+3)%5,ally=d.picks[0][other]
+    for(const [slot,kind] of [[other,'lanes'],[third,'heroes'],[third,'heroes'],[other,'lanes']]){
+      const preview=d.tradePreview(slot,kind)
+      assert.ok(d.exchange(slot,kind))
+      assert.deepEqual([d.player,d.picks[0][slot]],preview)
+      assert.deepEqual(d.lanes[0],d.picks[0].map(h=>h.lane))
+      assert.equal(d.lane,d.player.lane)
+      assert.equal(d.seat,seat)
+      assert.equal(d.fixedLane,lane)
+      assert.deepEqual(d.picks[1],enemy)
+      check(d)
+      const setup=d.lineup(),game=new Match(setup.pick,{},null,setup.pool)
+      assert.equal(game.player.hero,d.player)
+      assert.deepEqual(sorted(game.heroes.map(u=>u.hero)),sorted(setup.pool))
+      assert.equal(game.heroes.filter(u=>u.team===0&&u.common==='smite').length,1)
+    }
+    assert.deepEqual(d.player,initial)
+    assert.deepEqual(d.picks[0][other],ally)
+  }
+})

@@ -184,7 +184,11 @@ The controls come from `Form_Presetting_BanHero` and the compact `BanHeroList` i
 
 Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. Tap **Find** to search by name within those filters. A single match shows the hero’s role, lane, skills and availability. Tap the portrait or use **Select** for the first available result. Confirm your ban or pick separately. The draft clock keeps running during search. Typing alone never selects a hero at expiry.
 
-**Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Select an ally to preview a trade, then **Swap heroes** to accept. Both players keep their lanes. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
+**Skip to pick** advances to your turn. Select **Lock in**, then **Finish picks** to advance to the completed lineup. Drag the 3D model to rotate it. Inspect skills, choose equipment, Arcana and a common skill, or compare both teams in **Matchup**. **Start battle** loads those ten picks at the selected AI difficulty.
+
+In **Final preparations**, select an ally to preview a trade. **Heroes** exchanges the two heroes and keeps each player's lane. **Lanes** keeps both heroes and exchanges their assignments for this match. The preview shows both resulting positions, your hero's skills and the common skill you’ll enter battle with. A saved common skill takes precedence over the new lane’s default. Choose **Swap heroes** or **Swap lanes** to confirm, or **Cancel** to keep the current lineup. Your saved Lane Pre-pick stays unchanged.
+
+The trade preview combines the 12.1.1.10 `PanelSwapHero` and `PanelSwapBranch` controls. The seven sprites use the hero selection atlas. Both panels reference the same 47-frame `PanelSwapHero_Display` fade at 60 fps. Low graphics and reduced motion skip the fade. Run `node tests/draft-trades.cjs` to check keyboard and touch trades through the loading screen and into the match.
 
 | Desktop input | Draft action |
 | --- | --- |
@@ -195,6 +199,7 @@ Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. T
 | B before bans | Edit ban presets with the same slot controls |
 | Q, W, E | Select a ban preset during bans or a preferred hero during planning and picks |
 | 1–5 | Select your slot before bans or an ally for a trade after picks |
+| H, L | Preview a hero or lane swap with the selected ally |
 | F | Change which team picks first before bans |
 | Enter | Confirm a selection or advance bot turns |
 | B, G, A, S | Equipment, common skill, Arcana, Matchup |

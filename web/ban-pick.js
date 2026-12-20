@@ -112,12 +112,24 @@ export class BanPick{
     do{this.pick(this.suggestion())}while(skip&&this.waiting)
     return true
   }
-  exchange(slot){
-    if(this.phase!=='ready'||!this.picks[0][slot]||slot===this.seat)return false
-    const side=this.picks[0],ally=side[slot],me=this.player
-    const original=h=>heroes.find(hero=>hero.id===h.id)
-    side[slot]=assigned(original(me),ally.lane)
-    side[this.seat]=assigned(original(ally),me.lane)
+  tradePreview(slot,kind='heroes'){
+    if(this.phase!=='ready'||!Number.isInteger(slot)||slot===this.seat)return
+    const ally=this.picks[0][slot],me=this.player
+    if(!ally||kind!=='heroes'&&kind!=='lanes')return
+    const take=(hero,lane)=>assigned(heroes.find(h=>h.id===hero.id),lane)
+    return kind==='lanes'?[take(me,ally.lane),take(ally,me.lane)]:
+      [take(ally,me.lane),take(me,ally.lane)]
+  }
+  exchange(slot,kind='heroes'){
+    const pair=this.tradePreview(slot,kind)
+    if(!pair)return false
+    // A lane trade is local to this lineup. Preserve both draft seats
+    // and the lane preferences saved before matchmaking.
+    const [me,ally]=pair
+    this.picks[0][this.seat]=me
+    this.picks[0][slot]=ally
+    this.lanes[0][this.seat]=me.lane
+    this.lanes[0][slot]=ally.lane
     return true
   }
   lineup(){

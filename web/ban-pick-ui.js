@@ -1,4 +1,5 @@
 import {BanPick} from './ban-pick.js'
+import {swapMotion} from './assets/swap-motion.js'
 import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
 import {heroes,art,matchTeams,skillIcon} from './heroes.js'
@@ -7,7 +8,7 @@ import {heroTotals,recent} from './history.js'
 import {wantedHeroes,frequentHeroes} from './wanted.js'
 import {editPreferences,wantedBar,banBar} from './wanted-ui.js'
 import {emblem} from './proficiency.js'
-import {assigned,laneSymbol,positions} from './lanes.js'
+import {laneSymbol,positions} from './lanes.js'
 import {commonSkills} from './common.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
@@ -23,6 +24,23 @@ const icon=(name,alt='')=>`<img alt="${alt}" src="assets/bp-${name}.png">`
 const laneIcon=(name,active=false)=>`<img class="bpLane" alt="" src="${laneSymbol(name,active)}">`
 const portrait=h=>`<img class="bpPortrait" src="${art(h)}" alt="">`
 const label=lane=>lane.replace(' Lane','')
+
+function tradePanel(pair,kind,spell){
+  const lane=kind==='lanes'
+  const cell=(h,me)=>`<div class="bpRecipient">
+      <small>${me?'You':'Ally'}</small>
+      ${lane?`<span class="bpBranch">${laneIcon(h.lane,me)}</span>`:portrait(h)}
+      <b>${h.name}</b><span>${h.lane}</span>
+    </div>`
+  return `<div class="bpTradeMode" role="group" aria-label="What to swap">
+      <button data-trade="heroes" aria-keyshortcuts="H" aria-pressed="${!lane}">Heroes</button>
+      <button data-trade="lanes" aria-keyshortcuts="L" aria-pressed="${lane}">Lanes</button>
+    </div>
+    <div class="bpTradePair" aria-live="polite">
+      ${cell(pair[0],true)}${icon('swap-'+kind)}${cell(pair[1],false)}
+    </div>
+    <div class="bpTradeSpell">Your skills · <img alt="" src="assets/skills/common-${spell}.png">${commonSkills[spell].name}</div>`
+}
 
 function teamPanel(side){
   return `<aside data-side="${side}" aria-label="${side?'Opponents':'Your team'}">
@@ -115,7 +133,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   let selected=draft.preferred,filter='',displaced='',trading=null,deadline=0,timeout,pausedAt,starting=false,preview
   let onlySaved=false
   const color=side=>draft.first===side?blue:red
-  const tradingHero=()=>trading==null?null:draft.picks[0][trading]
+  let tradeKind='heroes'
   let dismissBans
   function leave(){
     dismissBans?.()
@@ -165,7 +183,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   }
   function selectSeat(i){
     if(draft.phase==='intent')draft.plan(selected,i)
-    else if(draft.phase==='ready')trading=i===draft.seat||i===trading?null:i
+    else if(draft.phase==='ready'){
+      if(trading==null)tradeKind='heroes'
+      trading=i===draft.seat||i===trading?null:i
+    }
     render()
   }
   for(const b of sides[0].querySelectorAll('[data-seat]'))b.onclick=()=>selectSeat(+b.dataset.seat)
@@ -195,7 +216,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
           ${laneIcon(lane,me)}
         </span><div><b>${me?'You':shown?hero.name:active?'Choosing…':'Pick '+(i+1)}</b>
         <small>${me&&shown?hero.name:lane}</small></div>
-        <i>${canTrade?'⇄':pick?icon('lock-'+c):i+1}</i></span></span>`
+        <i>${canTrade?icon('swap-heroes'):pick?icon('lock-'+c):i+1}</i></span></span>`
     })
   }
   function renderGrid(){
@@ -249,23 +270,22 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   }
   cards.forEach((b,i)=>b.onclick=()=>selectHero(heroes[i]))
   function renderReady(){
-    const h=draft.player,spell=spellFor(h,settings)
-    const other=tradingHero()
-    const focus=other?assigned(other,draft.lane):h
+    const h=draft.player,pair=draft.tradePreview(trading,tradeKind)
+    const focus=pair?pair[0]:h,spell=spellFor(focus,settings)
     const skills=focus.skills.map(([name])=>name)
     if(focus.id===153)skills.push('Shadow')
     preview??=banPickStage($('#bpStage'),settings)
     preview.show(focus)
-    $('#bpBuild').innerHTML=`<section class="bpHero">
+    $('#bpBuild').innerHTML=`${pair?tradePanel(pair,tradeKind,spell):`<section class="bpHero">
         ${portrait(focus)}
-        <div><small>${other?'Swap with '+h.name:'Your hero'}</small>
+        <div><small>Your hero</small>
           <h2>${focus.name}</h2><span>${focus.role} · ${draft.lane}</span></div>
-      </section>
+      </section>`}
       <div class="bpSkills">
         ${skills.map((name,i)=>`<button title="${name}" aria-label="${name}">${skillIcon(focus,i)}</button>`).join('')}
         <button aria-label="Passive">${passiveIcon(focus)}</button>
       </div>
-      ${other?`<p>${other.name} takes ${draft.lane}. ${h.name} takes ${other.lane}.</p>`:
+      ${pair?'':
         `<button id="bpGear" aria-keyshortcuts="B">${loadoutLabel(h,settings)}</button>
         <div class="bpOptions">
           <button id="bpSpell" aria-keyshortcuts="G"><img alt="" src="assets/skills/common-${spell}.png">${commonSkills[spell].name}</button>
@@ -275,7 +295,19 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     all('.bpSkills button').forEach((b,i)=>{
       b.onclick=()=>showSkillPreview(dialog,focus,i,settings,save)
     })
-    if(other)return
+    if(pair){
+      if(settings.quality!=='eco'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        $('.bpTradePair').animate?.({opacity:swapMotion.fade},(swapMotion.fade.length-1)*1000/swapMotion.rate)
+      for(const b of all('[data-trade]'))b.onclick=()=>{
+        if(tradeKind!==b.dataset.trade){
+          tradeKind=b.dataset.trade
+          renderReady()
+          renderFooter()
+        }
+        confirm.focus({preventScroll:true})
+      }
+      return
+    }
     $('#bpGear').onclick=()=>editLoadouts(dialog,h,settings,()=>{save();renderReady()})
     $('#bpSpell').onclick=()=>chooseSpell(dialog,spell,key=>{settings.spells[h.id]=key;save();renderReady()})
     $('#bpArcana').onclick=()=>editArcana(dialog,h,settings.arcana,save)
@@ -293,7 +325,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       mine?'Your pick':team?'Enemy picking':'Ally picking'
     $('.bpBar h1').textContent=action
     $('.bpBar small').textContent=intent?'Choose a hero and an allied slot':
-      ban?'Three bans per team':done?'Choose an ally to swap heroes':
+      ban?'Three bans per team':done?(trading==null?'Choose an ally to swap heroes or lanes':'After the swap'):
       mine?displaced||'Choose for '+lane:'Pick '+turn+' · '+draft.lanes[team][turn-1]
     $('#bpSide').hidden=!intent
     $('#bpSide').textContent=draft.first?'Pick second ⇄':'Pick first ⇄'
@@ -327,13 +359,13 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     $('#bpCancel').hidden=trading==null
     confirm.disabled=(ban||searching)&&!h
     confirm.textContent=searching?'Select':intent?'Show pick':ban?'Ban':mine?'Lock in':waiting?draft.player?'Finish picks':'Skip to pick':
-      trading==null?'Start battle':'Swap heroes'
+      trading==null?'Start battle':'Swap '+tradeKind
   }
   function renderShortcuts(searching){
     const {phase,waiting}=draft
     const shortcuts=!query.hidden?[...(searching?[['Enter','Select']]:[]),['Esc','Close search']]:phase==='ready'?(trading==null?
       [['1–5','Swap'],['B','Gear'],['G','Spell'],['A','Arcana'],['S','Matchup']]:
-      [['1–5','Ally'],['Esc','Cancel'],['Enter','Swap']]):
+      [['1–5','Ally'],['H','Heroes'],['L','Lanes'],['Esc','Cancel'],['Enter','Swap']]):
       [...(draft.player?[]:[['← ↑ ↓ →','Hero']]),...(phase==='intent'?[['1–5','Slot'],['F','First pick']]:[]),
         ['Enter',waiting?'Skip':'Confirm']]
     $('#bpKeys').innerHTML=shortcuts.map(([key,action])=>`<span><kbd>${key}</kbd> ${action}</span>`).join('')
@@ -418,7 +450,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       speaker(draft.player.id,settings)('select')
       selected=null
     }else if(trading!=null){
-      draft.exchange(trading)
+      draft.exchange(trading,tradeKind)
       trading=null
     }else{
       starting=true
@@ -488,6 +520,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       return
     }
     if(draft.phase==='ready'){
+      if(trading!=null&&(key==='h'||key==='l'))return click($(key==='h'?'[data-trade=heroes]':'[data-trade=lanes]'))
       if(key===' '&&(e.target===document.body||e.target===confirm))return click($('#bpStage'))
       const id={b:'bpGear',g:'bpSpell',a:'bpArcana',s:'bpMatch'}[key]
       if(id)return click($('#'+id))
