@@ -109,11 +109,18 @@ export const skillCombos={
   ]
 }
 
+export function refreshHeroSkills(u){
+  u.cd.fill(0)
+  u.mana=u.maxMana
+  if(u.hero.id===153)u.shadowReady=0
+}
+
 export function startCombo(g,tier,repeat=false){
   const state=g.practice,id=g.player.hero.id
   if(!state||!skillCombos[id]?.[tier]||!Number.isInteger(tier)||g.winner!==null)return false
   const [steps]=skillCombos[id][tier]
   state.drill={tier,steps,index:0,repeat,until:Infinity}
+  if(repeat&&g.player.hp)refreshHeroSkills(g.player)
   return true
 }
 
@@ -124,6 +131,8 @@ export function tickCombo(g){
   if(!d)return
   if(d.index===d.steps.length&&!d.repeat)return
   if(!g.player.hp||g.time>=d.until){
+    // Leave active casts, HP, common skills and the opponent untouched.
+    if(d.repeat&&g.player.hp)refreshHeroSkills(g.player)
     d.index=0
     d.until=Infinity
   }
@@ -137,7 +146,10 @@ export function comboAction(g,u,step){
   if(step!==d.steps[d.index]){
     if(step==='A')return
     d.index=0
-    if(step!==d.steps[0])return
+    if(step!==d.steps[0]){
+      d.until=d.repeat?g.time+stepWindow:Infinity
+      return
+    }
   }
   d.index++
   d.until=g.time+stepWindow

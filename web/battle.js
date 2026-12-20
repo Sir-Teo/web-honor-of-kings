@@ -411,10 +411,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function again(){loadBattle(pick,common)}
   const training=$('#training')
-  const updateCombo=training&&comboHud($('#comboHud'),g,()=>{
-    training.click()
-    dialog.querySelector('#comboToggle').click()
-  })
   if(training)training.onclick=()=>{
     pauseMatch()
     // Bind the new kit to fresh controls and models while the simulation
@@ -810,6 +806,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const hotkeys='qerg'
   const recall=$('#recall'),basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
+  const updateCombo=training&&comboHud($('#comboHud'),g,{A:basic,1:skills[0],2:skills[1],3:skills[2],4:shadow},()=>{
+    training.click()
+    dialog.querySelector('#comboToggle').click()
+  })
   function setAttackMode(mode){
     const previous=g.input.attackMode
     if(previous===mode)return
@@ -1187,10 +1187,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       pendingAttack=null
       acc-=1/30
     }
-    if(training){
-      updatePracticeDps(training.lastElementChild,g)
-      updateCombo(desktop(),bindings)
-    }
+    if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))
@@ -1440,6 +1437,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.setAttribute('aria-label',ready?'Attack · Three icicles':'Attack')
       }
     }
+    if(training)updateCombo(desktop(),bindings,spearIcons?.[shownForm])
     cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
     const left=Math.ceil(p.recoveryReady-g.time)
     recovery.classList.toggle('cool',left>0)

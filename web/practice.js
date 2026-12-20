@@ -10,7 +10,7 @@ import {nextPit,spawnRiverBoss,bossName} from './river.js'
 import {beginRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 import {awakenCamp} from './jungle.js'
-import {tickCombo} from './skill-combos.js'
+import {tickCombo,refreshHeroSkills} from './skill-combos.js'
 
 // Keep the actual fountain for Recall. After a defeat the opponent needs
 // to be reachable again even if AI and minion waves are both turned off.
@@ -43,10 +43,8 @@ function trainTo(g,u,level){
 }
 
 function refreshSkills(u){
-  u.cd.fill(0)
+  refreshHeroSkills(u)
   u.commonReady=u.recoveryReady=0
-  if(u.hero.id===153)u.shadowReady=0
-  u.mana=u.maxMana
 }
 
 // Keep the same match and opponent. Replace the actor so callbacks and

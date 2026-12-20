@@ -72,15 +72,25 @@ test('rejected spells, opponent actions and damage ticks cannot advance a chain'
 test('repeat, expiration and switching heroes preserve practice commands and separate completions',()=>{
   const {g,p,tick}=setup()
   assert.equal(startCombo(g,3),false)
+  p.commonReady=60
+  p.recoveryReady=45
+  p.cd[1]=20
+  p.mana=0
   startCombo(g,0,true)
+  assert.equal(p.mana,p.maxMana)
+  assert.equal(p.cd[1],0)
   const d=g.practice.drill
   g.cast(p,1)
   tick(.6)
   g.cast(p,0)
   assert.equal(d.index,2)
+  assert.ok(p.cd[1]>g.time)
   tick(stepWindow+.1)
   assert.equal(d.index,0)
-  assert.ok(p.cd[1]>g.time)
+  assert.equal(p.cd[1],0)
+  assert.equal(p.commonReady,60)
+  assert.equal(p.recoveryReady,45)
+  assert.equal(p.mana,p.maxMana)
   g.cast(p,0)
   tick(stepWindow+.1)
   g.cast(p,1)
@@ -91,4 +101,15 @@ test('repeat, expiration and switching heroes preserve practice commands and sep
   assert.equal(g.practice.drill,null)
   assert.deepEqual([...g.practice.completedCombos],['142-0'])
   assert.equal(startCombo(new Match(heroes[0]),0),false)
+})
+
+test('a one-off drill keeps normal cooldowns and its completion until stopped',()=>{
+  const {g,p,tick}=setup()
+  startCombo(g,0)
+  g.cast(p,1)
+  tick(.6)
+  g.cast(p,0)
+  tick(stepWindow+.1)
+  assert.equal(g.practice.drill.index,2)
+  assert.ok(p.cd[1]>g.time)
 })

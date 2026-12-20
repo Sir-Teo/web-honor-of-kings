@@ -30,7 +30,7 @@ export function showCombos(h,settings,desktop,{practice,begin,stop}={}){
       <button aria-label="Close combos">×</button></header>
     <div class="comboList">${rows}</div>
     <p></p>
-    ${begin?`<footer><label><input type="checkbox" ${practice?.drill?.repeat?'checked':''}> Repeat</label>
+    ${begin?`<footer><label><input type="checkbox" ${practice?.drill?.repeat?'checked':''}><span>Repeat<small>Reset skills &amp; MP</small></span></label>
       ${practice?.drill?'<button class="stopDrill">Stop</button>':''}
       <button class="gold">${practice?'Start':'Practice ›'}</button></footer>`:''}`
   document.body.append(dialog)
@@ -59,9 +59,14 @@ export function showCombos(h,settings,desktop,{practice,begin,stop}={}){
     if(e.metaKey||e.ctrlKey||e.altKey)return
     const i=Number(e.code.match(/^Digit([123])$/)?.[1]||e.key)-1
     if(buttons[i]){e.preventDefault();select(i);buttons[i].focus()}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      e.preventDefault()
+      select((selected+(e.key==='ArrowUp'?-1:1)+buttons.length)%buttons.length)
+      buttons[selected].focus()
+    }
     if(e.key==='Enter'&&buttons.includes(e.target)&&start){
       e.preventDefault()
-      if(!e.repeat)start.click()
+      if(!e.repeat){select(buttons.indexOf(e.target));start.click()}
     }
   }
   dialog.onclose=()=>dialog.remove()
@@ -69,11 +74,17 @@ export function showCombos(h,settings,desktop,{practice,begin,stop}={}){
   buttons[selected].focus({preventScroll:true})
 }
 
-export function comboHud(button,g,open){
+export function comboHud(button,g,controls,open){
   button.onclick=open
-  let last
-  return (desktop,bindings)=>{
+  let last,highlight
+  return (desktop,bindings,spear)=>{
     const d=g.practice.drill
+    const step=d?.steps[d.index],next=controls[step]
+    if(next!==highlight){
+      highlight?.classList.remove('comboNext')
+      next?.classList.add('comboNext')
+      highlight=next
+    }
     if(!d){
       button.hidden=true
       last=null
@@ -81,17 +92,22 @@ export function comboHud(button,g,open){
     }
     const done=d.index===d.steps.length
     const keys=desktop&&bindings.skills
-    const cache=d.tier+'-'+d.index+'-'+keys
+    // Mirror the battle controls after they update for recasts, charged
+    // spear strikes and Millennium Echo's alternate skill icons.
+    const image=step==='A'?spear:next?.querySelector('img')
+    const label=next?.getAttribute('aria-label')
+    const cache=d.tier+'-'+d.index+'-'+keys+'-'+image?.src+'-'+label
     if(last!==cache){
       last=cache
-      const {icon,key,title}=done?{icon:'<img src="assets/settings-selected.png" alt="">',key:'',title:'Complete'}:
-        move(g.player.hero,d.steps[d.index],keys)
+      const {icon,key}=done?{icon:'<img src="assets/settings-selected.png" alt="">',key:''}:move(g.player.hero,step,keys)
+      const title=done?'Complete':label
       const progress=d.index+'/'+d.steps.length
       button.innerHTML=`${icon}<div><strong>${title}</strong><div>${key} ${progress}</div></div><em></em>`
+      if(image)button.firstElementChild.src=image.src
       button.setAttribute('aria-label',`${comboTiers[d.tier]} combo · ${progress} · ${title} ${key}`)
       button.hidden=false
     }
-    const fraction=!d.index||done&&!d.repeat?1:Math.max(0,(d.until-g.time)/stepWindow)
+    const fraction=done&&!d.repeat?1:Math.min(1,Math.max(0,(d.until-g.time)/stepWindow))
     button.lastElementChild.style.transform='scaleX('+fraction.toFixed(3)+')'
   }
 }

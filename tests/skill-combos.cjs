@@ -15,6 +15,25 @@ async function run(){
         if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+label+width+'.jpg'})
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const overflow=await p.evaluate(async()=>{
+        const {heroes}=await import('./heroes.js')
+        const {showCombos}=await import('./combo-ui.js')
+        const clipped=[]
+        for(const hero of heroes){
+          const completedCombos=new Set([0,1,2].map(t=>hero.id+'-'+t))
+          showCombos(hero,{},matchMedia('(pointer:fine)').matches,{
+            practice:{drill:{tier:2},completedCombos},begin(){}
+          })
+          const d=document.querySelector('dialog.skillCombos[open]')
+          await document.fonts.ready
+          if(d.scrollHeight>d.clientHeight+1||[d,...d.querySelectorAll('button,.comboMoves')].some(c=>c.scrollWidth>c.clientWidth+2))
+            clipped.push(hero.name)
+          d.close()
+        }
+        return clipped
+      })
+      assert.deepEqual(overflow,[],'menu overflow at '+width+' for '+overflow.join(', '))
+      await p.waitForSelector('.skillCombos',{state:'detached'})
       if(!touch){
         await p.evaluate(()=>localStorage.setItem('hok.preferences',JSON.stringify({keyboard:'azerty',keyLayouts:{azerty:'ZASDCERGFHWQ'}})))
         await p.reload()
@@ -46,11 +65,14 @@ async function run(){
       assert.match(await hint.getAttribute('aria-label'),/Final combo · 0\/3 · Chaos Cinders/)
       await capture('live')
       for(const [i,slot] of [1,0,2].entries()){
+        await p.waitForSelector('.spell.comboNext.s'+slot)
+        assert.equal(await p.locator('.comboNext').count(),1)
         if(touch)await press('.spell.s'+slot)
         else await p.keyboard.press('cer'[slot])
         await p.waitForFunction(n=>game.practice.drill.index===n,i+1)
       }
       await p.waitForFunction(()=>document.querySelector('#comboHud strong').textContent==='Complete')
+      assert.equal(await p.locator('.comboNext').count(),0)
       await capture('done')
       await press('#comboHud')
       await p.waitForSelector('.skillCombos')

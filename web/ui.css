@@ -3376,6 +3376,7 @@ dialog.skillCombos{
 .skillCombos p{text-align:center;color:var(--gold);padding:0 1em;font-size:.94em}
 .skillCombos footer{position:sticky;bottom:0;border-top:1px solid #8cadce57}
 .skillCombos label{display:flex;align-items:center;gap:.4em;margin-right:auto;cursor:pointer}
+.skillCombos label small{display:block;font-size:.84em}
 .skillCombos input{accent-color:var(--gold);width:1.3em;height:1.3em;margin:0}
 .skillCombos footer button{min-width:5em;min-height:2.7em}
 @media(max-width:525px){
@@ -3415,6 +3416,8 @@ dialog.skillCombos{
   border:1px solid #c4ac7eaa;font-size:clamp(11px,1.6dvh,15px);color:var(--gold);text-align:left
 }
 #comboHud strong{display:block;color:#f2f8ff}
+#combat button.comboNext{outline:2px solid #ffe297;outline-offset:2px;box-shadow:0 0 12px 3px #f7c34eb3}
+#combat button.comboNext:is(.cool,.recharging,.empty){outline-style:dashed;box-shadow:none}
 #allies #comboHud img{height:94%;width:auto;border-color:var(--gold)}
 #comboHud em{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform-origin:left}
 @media(max-width:900px){
