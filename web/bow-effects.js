@@ -4,7 +4,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {animate,bodyFactory,motion} from './models.js'
 import {inSight} from './vision.js'
-import {sunSpeed} from './hou-yi.js'
+import {sunSpeed,phoenixPoint} from './hou-yi.js'
 import {bowImpacts} from './bow-impacts.js'
 
 export async function bowPools(scene,low=false){
@@ -71,7 +71,8 @@ export async function bowEffects(scene,game){
       const {bird,tips}=birds[used++]
       const yaw=Math.atan2(sun.dx,sun.dy)
       bird.visible=true
-      bird.position.set(sun.x,1.8,sun.y)
+      const {x,y,height}=phoenixPoint(sun)
+      bird.position.set(x,height,y)
       bird.rotation.y=yaw
       animate(bird,clip,sun.travel/sunSpeed)
       bird.updateMatrixWorld(true)
@@ -79,7 +80,7 @@ export async function bowEffects(scene,game){
         tip.setFromMatrixPosition(bone.matrixWorld)
         trail(tip.x,tip.y,tip.z,yaw-Math.PI/2,3.9,.85)
       }
-      trail(sun.x+sun.dx*.5,1.85,sun.y+sun.dy*.5,yaw-Math.PI/2,5.5,2.2)
+      trail(x+sun.dx*.5,height+.05,y+sun.dy*.5,yaw-Math.PI/2,5.5,2.2)
     }
     for(let i=used;i<birds.length;i++)birds[i].bird.visible=false
     for(const f of game.fx){

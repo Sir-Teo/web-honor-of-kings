@@ -70,6 +70,7 @@ for(const id of [112,169]){
     assert.equal(globalImpact(g,hidden),undefined)
     near.hiddenUntil=5
     assert.ok(g.cast(p,slot,g.input.preview))
+    if(id===169)for(let i=0;i<9;i++)g.tick(1/30)
     for(let i=0;i<8;i++)g.tick(.04)
     assert.ok(near.hp<5000)
     assert.equal(far.hp,5000)
@@ -82,6 +83,7 @@ for(const id of [112,169]){
     assert.equal(near.x,52)
     if(id===112)assert.ok(hit.center.x>55)
     assert.ok(g.cast(p,slot,g.input.preview))
+    if(id===169)for(let i=0;i<9;i++)g.tick(1/30)
     for(let i=0;i<6;i++)g.tick(.04)
     const fx=g.fx.find(f=>f.cannon||f.solar==='sun')
     assert.deepEqual(hit.center,fx.p)

@@ -90,6 +90,7 @@ export function frameMotion(game,hidden){
   function globalShots(list,out,speed,radius,dt,progress){
     out.length=0
     for(const shot of list){
+      if(shot.drawing)continue
       if(shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
       if(!progress){out.push(shot);continue}
       const step=dt*speed

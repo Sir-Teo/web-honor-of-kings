@@ -10,12 +10,22 @@ async function globalFlight(p){
     Object.assign(bow,{x:44,y:49,ranks:[1,1,1]})
     Object.assign(luban,{x:44,y:53,ranks:[1,1,1]})
     if(!game.cast(bow,2,east))throw Error('first phoenix')
-    drawAt(.1)
+    const birds=()=>skillScene.children.filter(m=>m.name==='Burning Sun Arrow'&&m.visible)
+    window.tracks=[]
+    for(let i=0;i<8;i++)drawAt(1/30)
+    if(birds().length||tracks.length)throw Error('phoenix displayed during draw')
+    drawAt(1/30)
+    bowModel.updateMatrixWorld(true)
+    const hand=bowModel.getObjectByName('Bip001 L Hand')
+    const origin=hand.matrixWorld.elements.slice(12,15)
+    const release=birds()[0].position.toArray()
+    drawAt(1/30)
     bow.cd[2]=0
     bow.busy=0
     bow.y=51
-    if(!game.cast(bow,2,east)||!game.cast(luban,1,east))throw Error('second phoenix or rocket')
-    const birds=()=>skillScene.children.filter(m=>m.name==='Burning Sun Arrow'&&m.visible)
+    if(!game.cast(bow,2,east))throw Error('second phoenix')
+    for(let i=0;i<13;i++)drawAt(1/30)
+    if(!game.cast(luban,1,east))throw Error('rocket')
     const frames=Array.from({length:5},(_,i)=>{
       window.tracks=[]
       drawAt(i?1/120:1/30)
@@ -27,8 +37,9 @@ async function globalFlight(p){
     const one=birds().map(m=>m.position.z)
     game.sunArrows.length=game.rockets.length=0
     drawAt(0)
-    return {frames,one,remaining:birds().length}
+    return {frames,one,remaining:birds().length,origin,release}
   })
+  for(let i=0;i<3;i++)close(result.release[i],result.origin[i],.0001)
   for(const [i,{map,birds}] of result.frames.entries()){
     assert.equal(map.length,3)
     assert.equal(birds.length,2)
@@ -90,6 +101,7 @@ async function main(){
         const body=(await response.text()).replace('    poseActors(t,visible)\n',`
           poseActors(t,visible)
           window.actor=models.get(player)
+          window.bowModel=models.get(game.heroes.find(u=>u.hero.id===169))
           window.battleScene=scene
           window.skillScene=skillScene
           window.hasBolts=!!(fx.ranged&&fx.lane&&fx.bow&&fx.luban)

@@ -30,7 +30,9 @@ async function run(){
             renderer.render(scene,camera)
             if(pick.id===169&&model.showSkill){
               const live=model.children.filter(o=>o.visible&&o.name.startsWith('HouYi_hit_'))
-              window.view={flat:!renderer.isWebGLRenderer,t,names:live.map(o=>o.name.slice(10)),slot:skillSlot}
+              const phoenix=model.getObjectByName('Burning Sun Arrow')
+              window.view={flat:!renderer.isWebGLRenderer,t,names:live.map(o=>o.name.slice(10)),slot:skillSlot,
+                launch:phoenix?.visible?phoenix.position.toArray():null}
             }`)
         await route.fulfill({response,body})
       })
@@ -40,13 +42,21 @@ async function run(){
       await page.waitForFunction(()=>window.view)
       assert.equal(await page.evaluate(()=>view.flat),flat)
       for(const [key,t,layer,count] of [
-        ['Space',.695,low?'flare':'star',1],['q',.855,low?'flare':'flash',3],['r',1.245,'wave',1]
+        ['Space',.695,low?'flare':'star',1],['q',.855,low?'flare':'flash',3],['r',1.165,'wave',1]
       ]){
         // Advance past the complete first skill clip into Atk2.
-        const sample=key==='q'?t+35/30:t
+        const sample=key==='q'?t+35/30:key==='r'?.29:t
         await page.evaluate(time=>window.sample=time,sample)
         if(touch)await press(key==='Space'?'.stage canvas':'.skills button:nth-child('+(key==='q'?1:3)+')')
         else await page.keyboard.press(key)
+        if(key==='r'){
+          await page.waitForFunction(()=>view.slot===2&&view.t===.29&&!view.launch)
+          await page.evaluate(()=>window.sample=.301)
+          await page.waitForFunction(()=>view.t===.301&&view.launch)
+          const [x,y,z]=await page.evaluate(()=>view.launch)
+          assert.ok(Math.hypot(x+.35437/1.25,y-1.58411/1.25,z-.54049/1.25)<.005)
+          await page.evaluate(time=>window.sample=time,t)
+        }
         await page.waitForFunction(([name,n])=>view.names.filter(k=>k===name).length===n,[layer,count])
         await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
         assert.equal(await page.evaluate(name=>view.names.filter(k=>k===name).length,layer),count)

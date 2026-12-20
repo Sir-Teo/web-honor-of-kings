@@ -9,7 +9,7 @@ import {afterglow,shape} from './aim.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
-import {sunSpeed} from './hou-yi.js'
+import {sunRelease,sunSpeed} from './hou-yi.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
 import {yuTier} from './consort-yu.js'
@@ -120,7 +120,7 @@ const timing={
   142:[[.12,fireSpeed],[.12,cinderSpeed]],
   152:[null,[.85]],
   153:[null,[0,daggerSpeed]],
-  169:[null,[afterglow.delay],[0,sunSpeed]],
+  169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
   174:[[1,oakSpeed]],
   184:[null,[0,noteSpeed]],
   193:[[.16,32]],
@@ -220,7 +220,7 @@ export function evadeProjectile(g,u,dt){
     if(Math.abs(side)+u.speed*contact<width+.16)return
     if(!danger||contact<danger.contact)danger={dx,dy,side,width,contact}
   }
-  for(const p of g.sunArrows)watch(p,sunSpeed,sunRadius,true,142-p.travel)
+  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunRadius,true,142-p.travel)
   for(const p of g.rockets)watch(p,rocketSpeed,rocketRadius,true,Infinity)
   for(const p of g.daggers)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.target)watch(p,noteSpeed,p.width,true,p.left,true)

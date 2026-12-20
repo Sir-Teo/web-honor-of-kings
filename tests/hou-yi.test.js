@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {stacks} from '../web/hou-yi.js'
+import {stacks,phoenixPoint,sunRelease,sunSpeed} from '../web/hou-yi.js'
+import {requestSkill} from '../web/skill-buffer.js'
 
 const east={x:1,y:0}
 function duel(){
@@ -84,7 +85,7 @@ test('Burning Sun Arrow travels past minions, can be intercepted and splashes wi
   Object.assign(guard,{x:40,y:56,hp:4000,max:4000})
   const side=g.add(1,'minion',{x:40,y:53},2000,10,2)
   g.cast(p,2,east)
-  step(10)
+  step(9+10)
   assert.equal(g.sunArrows.length,1)
   assert.equal(m.hp,1000)
   guard.y=50
@@ -107,7 +108,7 @@ test('a dodged ultimate continues across the map and reaches its stun cap',()=>{
   g.cast(p,2,east)
   step(4)
   e.y=55
-  step(52)
+  step(9+52)
   assert.equal(e.hp,10000)
   assert.equal(far.hp,3200)
   assert.ok(far.stun-g.time>3.4&&far.stun-g.time<=3.5)
@@ -118,7 +119,7 @@ test('tapping the ultimate aims at a visible hero instead of the nearest minion'
   g.add(1,'minion',{x:p.x,y:p.y+1},500,5,1)
   g.cast(p,2)
   assert.equal(g.sunArrows[0].dx,1)
-  step(6)
+  step(9+6)
   assert.equal(e.hp,9200)
 })
 
@@ -126,7 +127,7 @@ test('a spell shield blocks the arrow and interrupts its flight',()=>{
   const {g,p,e,step}=duel()
   e.shroud=1
   g.cast(p,2,east)
-  step(6)
+  step(9+6)
   assert.equal(e.hp,10000)
   assert.equal(e.stun,0)
   assert.ok(e.shield>0)
@@ -145,4 +146,76 @@ test('Afterglow preview boundaries match full damage, half damage and misses',()
   step(13)
   assert.deepEqual(targets.map(v=>v.max-v.hp),[480,240,240,0])
   assert.deepEqual(g.fx.find(f=>f.solar==='strike').p,warning.p)
+})
+
+test('the draw holds the caster, accepts buffered skills, and releases along the selected bearing',()=>{
+  const {g,p,e,step}=duel()
+  assert.ok(g.cast(p,2,east))
+  assert.equal(g.canRecall(p),false)
+  assert.ok(requestSkill(g,0))
+  g.input.move={x:0,y:1}
+  step(8)
+  const arrow=g.sunArrows[0]
+  assert.equal(arrow.drawing,true)
+  assert.equal(arrow.travel,0)
+  assert.equal(p.y,50)
+  assert.ok(!(p.multi>g.time))
+  p.y+=1 // displacement during the draw
+  step(1)
+  assert.equal(arrow.drawing,false)
+  assert.equal(arrow.travel,0)
+  assert.equal(arrow.y,51)
+  assert.equal(arrow.dx,1)
+  assert.ok(p.multi>g.time)
+  assert.equal(g.canRecall(p),true)
+  assert.equal(e.hp,e.max)
+  step(6)
+  assert.ok(e.hp<e.max)
+})
+
+test('a stun, silence, death, or a new life before recoil cancels only the unreleased shot',()=>{
+  for(const field of ['stun','silence','hp','life']){
+    const {g,p,e,step}=duel()
+    g.cast(p,2,east)
+    step(5)
+    p[field]=field==='hp'?0:2
+    step(10)
+    assert.equal(g.sunArrows.length,0)
+    assert.equal(e.hp,e.max)
+    assert.ok(p.cd[2]>g.time)
+  }
+  const {g,p,e,step}=duel()
+  g.cast(p,2,east)
+  step(9)
+  g.hurt(e,p,1e6)
+  assert.equal(p.hp,0)
+  const before=e.taken // the kill also raises the enemy's level and max HP
+  step(6)
+  assert.equal(e.taken-before,800)
+})
+
+test('a partial simulation tick spends only its post-draw time in flight',()=>{
+  const {g,p}=duel()
+  g.cast(p,2,{x:0,y:-1})
+  g.time=sunRelease-.01
+  g.tick(.03)
+  const s=g.sunArrows[0]
+  assert.ok(Math.abs(s.travel-.02*sunSpeed)<1e-8)
+  const start=phoenixPoint({...s,travel:0,y:50})
+  assert.ok(Math.abs(start.x-20.35437)<1e-6)
+  assert.ok(Math.abs(start.y-49.45951)<1e-6)
+  assert.ok(Math.abs(start.height-1.66411)<1e-6)
+  assert.deepEqual(phoenixPoint({...s,travel:4}),{x:s.x,y:s.y,height:1.8})
+})
+
+test('a point-blank hero can intercept at frame nine, never before the draw completes',()=>{
+  const {g,p,e,step}=duel()
+  e.x=p.x+1
+  g.cast(p,2,east)
+  step(8)
+  assert.equal(e.hp,e.max)
+  step(1)
+  assert.equal(g.sunArrows.length,0)
+  assert.equal(e.hp,e.max-800)
+  assert.equal(e.stun,g.time+.75)
 })

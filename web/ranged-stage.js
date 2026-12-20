@@ -2,6 +2,8 @@ import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
+import {sunRelease} from './hou-yi.js'
+import {sunOrigin} from './assets/shot-origins.js'
 import {flamePools} from './flame-models.js'
 import {winterPools,fallPhase,dropShard,winterSurface,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
 import {winterInterval,winterPulses,prisonDelay,freezeDuration} from './zhaojun.js'
@@ -145,14 +147,17 @@ export function rangedStage(body,id,assets,place){
       beam.scale.set(9,7,11).multiplyScalar(k)
     }else{
       // Leave the last half second of Spell3 for the phoenix landing.
-      const age=t-.38,end=.74
+      const age=t-sunRelease,end=.74
       const k=fade(age,end)
       assets.impacts?.preview('sun',.12*end,1.52-.56*end-.38*span,.55+end*1.46,age-end,.3*span,reduced)
       if(!k)return
       bird.visible=true
       bird.scale.setScalar(Math.min(.4,aspect*.38)*k)
       bird.rotation.set(.24,.31,.23)
-      bird.position.set(.12*age,1.52-.56*age,.55+age*1.46)
+      const [,,forward,side,height]=sunOrigin
+      const draw=ramp(1-age/.22)
+      // The stage model omits the battlefield's 1.25 scale.
+      bird.position.set(.12*age+side*draw/1.25,1.52-.56*age+(height/1.25-1.52)*draw,.55+age*1.46+(forward/1.25-.55)*draw)
       animate(bird,clip,age)
       bird.updateWorldMatrix(true,true)
       for(const tip of tips){

@@ -3,11 +3,22 @@ import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
 import {intercept,mapContact,sunRadius,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
+import {sunOrigin} from './assets/shot-origins.js'
+import {fieldLift} from './attack-motion.js'
 
 export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
 export const sunDamage=(rank,bonus)=>800+400*rank+1.2*bonus
 
 export const sunSpeed=34
+export const sunRelease=sunOrigin[0]/30
+// Join the aimed centerline over the first few units. The model's hand
+// offset must not shift collision, shot length, or the minimap bearing.
+export function phoenixPoint({x,y,dx,dy,travel}){
+  const [,,forward,side,height]=sunOrigin
+  const k=Math.max(0,1-travel/4)
+  return {x:x+k*(dx*forward+dy*side),y:y+k*(dy*forward-dx*side),
+    height:1.8+k*(height+fieldLift-1.8)}
+}
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
@@ -79,12 +90,29 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
   }
   const length=Math.hypot(v.x,v.y)
   const dx=length?v.x/length:u.team?-1:1,dy=length?v.y/length:0
-  g.sunArrows.push({u,...start,dx,dy,travel:0,rank,hit,damage:sunDamage(rank,bonus)})
+  u.sunDraw=g.time+sunRelease
+  g.sunArrows.push({u,...start,dx,dy,travel:0,rank,hit,damage:sunDamage(rank,bonus),
+    release:u.sunDraw,sourceLife:u.life,drawing:true})
 }
 
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.
 export function advanceSun(g,arrow,dt){
   const {u,dx,dy,hit,damage,rank}=arrow
+  if(arrow.drawing){
+    if(!u.hp||u.life!==arrow.sourceLife)return false
+    if(u.stun>g.time||u.silence>g.time||u.moonUntil>g.time){
+      u.sunDraw=u.busy=0
+      u.castMotion=null
+      return false
+    }
+    if(g.time+1e-8<arrow.release)return true
+    arrow.drawing=false
+    u.sunDraw=0
+    arrow.x=u.x
+    arrow.y=u.y
+    dt=Math.min(dt,Math.max(0,g.time-arrow.release))
+    if(dt<1e-8)dt=0
+  }
   const step=dt*sunSpeed
   const {first,distance}=intercept(g,arrow,step,sunRadius)||{}
   if(!first){

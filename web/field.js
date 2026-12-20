@@ -1,4 +1,5 @@
 import {battleSkills} from './battle-skills.js'
+import {phoenixPoint} from './hou-yi.js'
 import {frameMotion} from './frame-motion.js'
 import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
@@ -875,7 +876,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
-          u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t
+          u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'||u.hero?.id===169&&u.action==='Spell3'?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
@@ -1745,7 +1746,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.restore()
     }
     if(!fx.bow)for(const sun of frames.flight.sunArrows){
-      if(sun.u.team===player.team||inSight(game,sun,player.team))drawShaft(sun,sun.dx,sun.dy,3*s)
+      if(sun.u.team===player.team||inSight(game,sun,player.team)){
+        const point=phoenixPoint(sun)
+        drawShaft(point,sun.dx,sun.dy,3*s,false,point.height,0)
+      }
     }
     if(!fx.gao)for(const shot of game.daggers){
       if(!dagger.naturalWidth||!inSight(game,shot,player.team))continue

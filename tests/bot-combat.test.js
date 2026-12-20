@@ -148,7 +148,7 @@ function crossing(id,slot){
 }
 
 test('bots lead projectiles and delayed area casts across a moving target',()=>{
-  for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0]]){
+  for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0],[169,2]]){
     const {g,u,e,act,advance}=crossing(id,slot)
     act()
     assert.ok(u.face.y>.2,u.hero.name)
