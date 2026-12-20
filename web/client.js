@@ -11,7 +11,7 @@ import {shotFraming,arcHeight} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
 import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale,releasePreview} from './lineup.js'
-import {chooseAction} from './hero-actions.js'
+import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
@@ -360,6 +360,7 @@ function draft(library=false,setup){
     const portrait=cardArt(h)
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
   }
+  let showPassive
   actions.onclick=()=>chooseAction(dialog,pick,playAction)
   async function playAction(action,rate=1){
     stage.focus({preventScroll:true})
@@ -377,6 +378,7 @@ function draft(library=false,setup){
     if(!clip||token!==request||!model||!stage.isConnected)return
     entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle,rate)
     entrance.manual=true
+    if(previewsPassive(pick.id,action,true))showPassive()
   }
   let press,attackIndex,axeExtension=0,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false,suitPreview=false
@@ -406,6 +408,7 @@ function draft(library=false,setup){
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy&&!viewer.held())armorAt=Infinity
     attackIndex=index;suitPreview=suit;skillSlot=null;preview=clip;played=performance.now()
+    if(previewsPassive(pick.id,sequence[index],!!action))showPassive()
     axeExtension=pick.id===129&&action?maxRageReach:0
     if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
@@ -649,6 +652,8 @@ function draft(library=false,setup){
       }:undefined)
       bio.querySelector('#description').scrollTop=0
     }
+    // Update the details without triggering the passive button's stop action.
+    showPassive=()=>info(skills.length)
     info(0)
     viewer.select(h,buttons)
     buttons.forEach((b,i)=>b.onclick=async()=>{

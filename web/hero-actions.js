@@ -19,6 +19,13 @@ const specials={
   193:[['Atk4','Critical strike']]
 }
 
+// Full Rage uses the ordinary attack clips with extended reach only when
+// selected by name. Other passive attacks have their own dedicated track.
+const passiveAttacks={112:'Atk3',152:'Atk4',167:'Atk4_2',169:'Atk2',174:'Atk4'}
+export function previewsPassive(id,clip,named){
+  return id===129?named&&/^Atk[123]$/.test(clip):passiveAttacks[id]===clip
+}
+
 const gestures={
   117:[['SayHi','Greeting'],['FollowMe','Follow me']],
   123:[['Exclusive','Halberd flourish']],

@@ -49,6 +49,15 @@ async function main(){
           if(touch)await press('[data-action="'+action+'"]')
           else await p.keyboard.press(keys[entries.indexOf(action)].toLowerCase())
           await p.waitForFunction(a=>window.playing===a,action)
+          const passive={
+            'Luban No.7':['Atk3','Suppressive Fire'],'Hou Yi':['Atk2','Chastising Shot'],
+            'Consort Yu':['Atk4','Blessing of the Dryads'],'Wang Zhaojun':['Atk4','Frozen Heart'],
+            Wukong:['Atk4_2','The Great Sage'],'Dian Wei':['Atk[123]','Mounting Rage']
+          }[name]
+          if(passive&&new RegExp('^'+passive[0]+'$').test(action)){
+            assert.equal(await p.locator('#skillDetails b').textContent(),passive[1])
+            assert.equal(await p.locator('.bio .skills .passive').getAttribute('aria-pressed'),'true')
+          }
           if(process.env.CAPTURE&&action==='Spell2'){
             await p.waitForTimeout(320)
             await p.screenshot({path:'.work/lian-leap'+width+'.jpg'})
