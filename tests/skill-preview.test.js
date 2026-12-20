@@ -46,6 +46,16 @@ test('passive healing in Pause respects the current time and anti-healing',()=>{
   assert.match(passiveDetails(u,12),/^280 HP/)
 })
 
+test('Spear Will previews use the same HP recovery and finisher as combat',()=>{
+  const hero=heroes.find(h=>h.id===538)
+  const levels=previewPassive(hero,{},false)
+  assert.deepEqual(levels[0].spear,{shield:207,heal:56,wildfire:306})
+  const u=new Match(hero,{}).player
+  Object.assign(u,{wounded:12,atk:173})
+  assert.match(passiveDetails(u,11),/28 HP per hit at 2 stacks/)
+  assert.match(passiveDetails(u,12),/56 HP per hit at 2 stacks/)
+})
+
 test('every planned upgrade uses its in-match cooldown with the chosen Arcana',()=>{
   for(const h of heroes){
     const order=completeOrder([],1)

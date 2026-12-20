@@ -44,6 +44,7 @@ function gain(u,t){
 }
 
 export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk
+export const spearHeal=u=>35*(1+(u.level-1)/14)+.12*u.atk
 export const spearHits=[0,4,3,1]
 export function spearPower(u,e,n,j){
   const level=1+(u.level-1)/14
@@ -57,7 +58,6 @@ export function spearAttack(g,u,target,speed){
   u.busy=t+.68/speed
   u.action=['','Spell4_Run','Spell5','Spell6'][n]
   g.cue(u,'538-spear'+n)
-  const level=1+(u.level-1)/14
   if(n===1){
     u.shield=Math.max(u.shield,spearShield(u))
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
@@ -81,7 +81,7 @@ export function spearAttack(g,u,target,speed){
         if(n>1)contact(g,e,'538-spear'+n+'-hit')
       }
       if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
-        restore(g,u,35*level+.12*u.atk)
+        restore(g,u,spearHeal(u))
         healed=true
       }
     }

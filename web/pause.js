@@ -31,6 +31,7 @@ import {roamCooldown,pickupLimit} from './roaming.js'
 import {yuTier} from './consort-yu.js'
 import {attackInterval,attackRate,attackMultiplier} from './attack-speed.js'
 import {spearCount} from './ying.js'
+import {spearGuide} from './spear-guide.js'
 import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
 import {recoveryRate} from './kits.js'
 import {art,skillIcon} from './heroes.js'
@@ -52,14 +53,15 @@ function skillList(g,desktop){
   const row=(icon,key,title,detail,text,i,slot=i===3?'shadow':i)=>`<article>
     <div>${icon||key}</div><div>
     ${i==null?'':`<button class="rankToggle" data-slot="${i}" aria-label="${title} ranks" ${desktop?`aria-keyshortcuts="${key}"`:''}>${desktop?`<kbd>${key}</kbd> `:''}Ranks ›</button>`}
-    <b>${title}</b>${slot==null?'':tagMarkup(p,slot)}<small>${detail}</small><p>${text}</p></div>
+    <b>${title}</b>${slot==null?'':tagMarkup(p,slot)}<small>${detail}</small><p>${text}</p>
+    ${i==null&&key==='P'&&h.id===538?spearGuide(p,g.time):''}</div>
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
   const skills=h.skills.map(([title,,text],i)=>{
     return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text,i)
   })
-  const passive='Passive · '+(h.id===166&&p.hp?vanguardStatus(p,g.time):passiveDetails(p,g.time))
+  const passive=h.id===538?'Passive · Damage before defenses':'Passive · '+(h.id===166&&p.hp?vanguardStatus(p,g.time):passiveDetails(p,g.time))
   return [
     row(passiveIcon(h),'P',name,passive,description),
     ...skills,

@@ -33,6 +33,36 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#heroes')
       await press('.roster button:has-text("Ying")')
+      if(width<1000){
+        await press('.skills .passive')
+        await press('#skillDetails')
+      }else{
+        await p.keyboard.press('p')
+        await p.keyboard.press('d')
+      }
+      const names=['1 stack · Peacemaker','2 stacks · Devastation','3 stacks · Wildfire']
+      const inspect=async selector=>{
+        const list=p.locator(selector+' .spearGuide')
+        await list.waitFor()
+        await list.locator('li span').first().evaluate(async el=>{
+          const image=new Image()
+          image.src=JSON.parse(getComputedStyle(el).backgroundImage.slice(4,-1))
+          await image.decode()
+          if(image.width!==256||image.height!==256)throw Error('Unexpected icon sheet')
+        })
+        assert.deepEqual(await list.locator('strong').allTextContents(),names)
+        assert.deepEqual(await list.locator('li span').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundPosition)),['0% 0%','100% 0%','0% 100%'])
+        assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'guide-'+width+selector+'.jpg'})
+      }
+      await inspect('.rankScroll')
+      const entries=()=>p.locator('.spearLevels tbody td').allTextContents()
+      const arcana=await entries()
+      assert.equal(arcana.length,9)
+      assert.ok(arcana.every(x=>Number(x)>0))
+      await press('.skillPreview label')
+      assert.notDeepEqual(await entries(),arcana)
+      await press('.skillPreview header button')
       await press('#practice')
       await press('.opponents [value="538"]')
       await p.evaluate(async()=>{
@@ -62,6 +92,12 @@ async function run(){
       await check([1])
       await p.evaluate(()=>{step(18);cast(1);step(10)})
       await check([2])
+      await press('#pause')
+      const active=p.locator('.skillRows .spearGuide [aria-current]')
+      await active.scrollIntoViewIfNeeded()
+      await inspect('.skillRows')
+      assert.match(await active.innerText(),/Devastation.*Ready[\s\S]*HP per hit/)
+      await press('#resume')
       await p.evaluate(()=>{step(15);cast(2);step(29)})
       await check([3])
       await p.evaluate(()=>{
@@ -81,6 +117,10 @@ async function run(){
         if(game.player.action!=='Spell6')throw Error('Expected Wildfire')
       })
       await check([])
+      await press('#pause')
+      await p.locator('.skillRows .spearGuide').waitFor()
+      assert.equal(await active.count(),0)
+      await press('#resume')
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,'Ying three forms, opposing player, concealment and consumption passed')

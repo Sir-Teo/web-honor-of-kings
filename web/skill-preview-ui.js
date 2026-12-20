@@ -4,6 +4,7 @@ import {art} from './heroes.js'
 import {heroSkills} from './hero-skills.js'
 import {showCombos} from './combo-ui.js'
 import {previewRanks,previewPassive} from './skill-preview.js'
+import {spearTable} from './spear-guide.js'
 import {castInstructions,castOverride,chargedSkill,matchKeys,setCastOverride} from './match-keys.js'
 
 function castOptions(panel,h,slot,settings,save){
@@ -47,9 +48,10 @@ export function showSkillPreview(dialog,h,selected,settings,save,begin){
     const passive=selected===skills.length-1
     const cost=passive?'Passive':selected<3&&h.mana?h.cost[selected]+' MP':'No mana cost'
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
-    const table=passive?`<table class="passiveLevels">
+    const levels=passive&&previewPassive(h,settings,arcana.checked)
+    const table=passive&&h.id===538?spearTable(levels):passive?`<table class="passiveLevels">
       <thead><tr><th>Hero Lv.</th><th>Effect</th></tr></thead>
-      <tbody>${previewPassive(h,settings,arcana.checked).map(r=>`<tr><th scope="row">${r.level}</th><td>${r.detail}</td></tr>`).join('')}</tbody>
+      <tbody>${levels.map(r=>`<tr><th scope="row">${r.level}</th><td>${r.detail}</td></tr>`).join('')}</tbody>
       </table>`:`<table>
       <thead><tr><th>Rank</th><th>Hero Lv.</th><th>Cooldown</th><th>Effect</th></tr></thead>
       <tbody>${previewRanks(h,settings,arcana.checked)[selected].map(r=>`<tr><th scope="row">${r.rank}</th><td>${r.level}</td><td>${+r.cooldown.toFixed(2)}s</td><td>${r.details.join(' · ')}</td></tr>`).join('')}</tbody>

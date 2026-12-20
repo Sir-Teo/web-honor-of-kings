@@ -2333,6 +2333,14 @@ dialog:has(.skillPreview){padding:0;width:min(620px,96vw);max-height:96dvh;overf
 .rankScroll .passiveLevels th:first-child{width:1%;white-space:nowrap;padding-right:1em}
 .rankScroll td:last-child{color:var(--gold)}
 .rankScroll tbody tr:nth-child(even){background:#05163044}
+.spearGuide{list-style:none;margin:.6em 0 0;padding:0;font-size:.94em;line-height:1.32}
+.spearGuide li{display:flex;align-items:center;gap:.55em;padding:.45em;border-left:2px solid transparent;background:#061c354d;color:#deeeff}
+.spearGuide li+li{margin-top:2px}
+.spearGuide li[aria-current]{background:linear-gradient(90deg,#99764950,#9976490c);border-color:var(--gold)}
+.spearGuide span{flex:none;width:2.6em;height:2.6em;background:url(assets/spear-will.png) no-repeat;background-size:200% 200%}
+.spearGuide strong,.spearGuide em{display:inline-block;color:var(--gold)}
+.spearGuide em{margin-inline-start:.6em;color:#9bffe1;font-style:normal}
+.rankScroll .spearLevels tr>:last-child{text-align:center}
 @media(max-width:420px){
   .rankScroll{padding:.8em}
   .rankScroll table{font-size:12px}

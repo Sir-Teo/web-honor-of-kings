@@ -5,7 +5,7 @@ export const passives={
   142:['Flame Incantation','Skill hits build Burning on enemies and increase your speed by 2% per stack. Both effects stack up to 10 times.'],
   169:['Chastising Shot','Basic hits build attack speed. At 3 stacks, each attack fires three arrows for 20% more total damage.'],
   105:["Warrior's Soul",'Resist control while casting. Battle Spirit reduces damage by up to 20% and grants 30% attack speed at full charge. It heals you outside combat.'],
-  538:['Spear Will – Sweeping Fire','Skills grant Spear Will. Attack with 1, 2 or 3 stacks to shield, heal or strike at range. Each empowered attack cuts both basic skill cooldowns by 1.5s.'],
+  538:['Spear Will – Sweeping Fire','Each cast adds a stack and refreshes the 5s timer. Your next basic attack spends all stacks to shield, heal or strike at range and cuts both basic skill cooldowns by 1.5s.'],
   174:['Blessing of the Dryads','Basic attacks have a 25% chance to fire an extra bolt. It slows enemies for 2s by 10–20% per stack, up to 2 stacks.'],
   167:['The Great Sage','After a skill, leap to your next target for 475–615 extra physical damage. Start with 20% critical chance and 150% critical damage. Tap Recall twice to fly home on a Nimbus Cloud.'],
   106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],

@@ -2,7 +2,7 @@ import {skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {skillDetails,skillRanks} from './skill-details.js'
 import {equippedSpell} from './common.js'
-import {passiveDetails} from './passive-details.js'
+import {passiveDetails,spearValues} from './passive-details.js'
 import {pageFor,bonuses} from './arcana.js'
 import {buildFor,indexOf,refreshGear} from './equipment.js'
 import {shadowRank,shadowCooldown} from './gao.js'
@@ -79,7 +79,9 @@ export function previewPassive(hero,settings,withArcana=true){
   return [1,8,15].map(level=>{
     u.level=level
     refreshGear(u)
-    return {level,detail:passiveDetails(u)}
+    const row={level,detail:passiveDetails(u)}
+    if(hero.id===538)row.spear=spearValues(u)
+    return row
   })
 }
 

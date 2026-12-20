@@ -2,7 +2,7 @@ import {vanguardHeal} from './arthur.js'
 import {burnPerStack} from './angela.js'
 import {bowSpeed,chaseBonus} from './attack-speed.js'
 import {spiritRecovery} from './lian-po.js'
-import {spearShield,spearPower} from './ying.js'
+import {spearShield,spearHeal,spearPower} from './ying.js'
 import {boltPower,boltSlow} from './traits.js'
 import {staffBonus,staffCritical} from './wukong.js'
 import {breezeSpeed} from './xiao-qiao.js'
@@ -24,6 +24,14 @@ import {recoveryRate} from './kits.js'
 const percent=n=>+(100*n).toFixed(2)+'%'
 const round=Math.round
 
+export function spearValues(u,t=0){
+  return {
+    shield:round(spearShield(u)),
+    heal:round(spearHeal(u)*recoveryRate(u,t)),
+    wildfire:round(spearPower(u,{hp:1,max:1},3,0))
+  }
+}
+
 // Show the contribution of each passive separately from the final stat.
 // Captivate stores the caster's reduction on the target at impact.
 export function stackReadout(u,t,key){
@@ -44,7 +52,10 @@ export function passiveDetails(u,t=0){
     case 142:return '+'+round(burnPerStack(u))+' damage per Burning stack'
     case 169:return '+'+percent(bowSpeed(u))+' attack speed per stack'
     case 105:return heal(spiritRecovery(u))+' per 10 Battle Spirit'
-    case 538:return round(spearShield(u))+' shield at 1 stack · '+round(spearPower(u,{hp:1,max:1},3,0))+' damage at 3 stacks vs. full HP'
+    case 538:{
+      const {shield,heal,wildfire}=spearValues(u,t)
+      return `${shield} shield at 1 stack · ${heal} HP per hit at 2 stacks · ${wildfire} damage at 3 stacks vs. full HP`
+    }
     case 174:return round(boltPower(u))+' bonus bolt damage · '+percent(boltSlow(u))+' slow'
     case 167:{
       const normal=u.atk+staffBonus(u)
