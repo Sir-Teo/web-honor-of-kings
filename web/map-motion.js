@@ -30,12 +30,13 @@ export function signalFrame(call,t,reduced){
   return {alpha,waves}
 }
 
-export function mapPulses(){
+export function mapPulses(pending){
   const masks=new Map()
   for(const {image} of Object.values(mapMotion.calls)){
     if(masks.has(image))continue
     const source=new Image()
     source.src='assets/'+image
+    pending?.push(source.decode())
     masks.set(image,{source})
   }
   function shade(entry,rgb){

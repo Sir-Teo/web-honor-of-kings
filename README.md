@@ -330,6 +330,10 @@ Choose **Replay** or press **6** in Results or History for a recorded 5v5 match.
 
 For a newly recorded match, choose **3D** or press **F** in Replay to follow the selected hero on the battlefield. Tap a portrait on either team to change the camera. Select **Map** or press **F** again to return to the overview at the same time. Both views show the two teams after the match, including heroes that were hidden in fog.
 
+Choose a **Team** entry in **Jump to event** to pause at a signal. Press **Play** to watch the marker move. The overview shows every active signal from your side. In 3D, signals appear within the camera view. A call stops tracking an enemy when your team loses sight of them, even when you follow that enemy in Replay. Quick reports can appear alongside an order. Earlier recordings lack this signal history.
+
+Run `node --test tests/signal-recording.test.js` to check visibility and timing. Run `node tests/signal-replay.cjs` to check the APK markers in the map and battlefield views after reloading History and rewinding.
+
 The field view reconstructs the fight with the browser game's APK models, terrain and animation clips. It samples movement ten times per second for the first 40 minutes and five times per second after that. It also tracks combat changes between samples, including released attacks, hit flashes and health loss. Seeking uses these records without running the bots or accepting battle commands.
 
 New recordings sample dashes, leaps and Wukong’s Nimbus flight at 30 combat ticks per second. The map and field share these positions from takeoff through landing. Flash still jumps instantly, even when it cancels a flight. In **3D**, rewind through Ying’s Starburn to see both passes of the spear, or pause on Wukong’s vault to see the airborne hero and his double. Kaizer’s returning blade keeps the outfit worn at release. Wang Zhaojun’s storm records each pulse and the positions it hit.

@@ -2,9 +2,9 @@ import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
-import {riverPing} from './river-team.js'
+import {primarySignal,raisedSignal} from './signal-recording.js'
 import {openingAvailable,followOpening} from './lanes.js'
-import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
+import {commands,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
@@ -30,6 +30,46 @@ export function signalSlot(x,y,preferred,occupied,w,h){
       occupied.push({left:x-pad,right:x+pad,top:cy-pad,bottom:cy+pad})
       return {cy,r}
     }
+  }
+}
+
+// Share the APK icon, wave clock and marker offset with the replay map.
+// A paused replay may draw just once, so let it wait for image decoding.
+export function signalPainter(ctx,icons,size,reduced,pending){
+  const scale=size/100,ratio=size/240,pulses=mapPulses(pending)
+  for(const type of [...commands.map(([key])=>key),...specialSignals]){
+    const img=new Image()
+    img.src='assets/signal-'+type+'.png'
+    icons[type]=img
+    pending?.push(img.decode())
+  }
+  function mark(pen,img,x,y,r,alpha){
+    pen.save()
+    pen.shadowColor='#04152a';pen.shadowBlur=6
+    pen.globalAlpha=alpha
+    pen.drawImage(img,x-r,y-r,r*2,r*2)
+    pen.restore()
+  }
+  return (call,time,field,screen,bars,occupied,w,h)=>{
+    const frame=signalFrame(call,time,reduced?.matches)
+    if(!frame)return
+    const icon=icons[call.icon??signalIcon(call)]
+    const img=icon?.naturalWidth?icon:icons[call.type]
+    if(!img?.naturalWidth)return
+    const raised=call.raised??raisedSignal(call)
+    const mx=call.x*scale,my=call.y*scale+(raised?(call.y*scale<32*ratio?21:-21)*ratio:0)
+    const r=(raised?10:15)*ratio
+    pulses(ctx,call.type,frame.waves,mx,my,2*r)
+    mark(ctx,img,mx,my,r,frame.alpha)
+    if(!field)return
+    const [x,y]=screen(call)
+    const bar=call.heroTarget&&bars.find(b=>b.u===call.heroTarget)
+    if(call.heroTarget&&!bar)return
+    const fieldY=bar?bar.y-(bar.channel||bar.selection?50:32):y-36
+    const slot=signalSlot(x,y,fieldY,occupied,w,h)
+    if(!slot)return
+    const pulse=reduced?.matches?1:1+.16*Math.sin((time-call.at)*9)
+    mark(field,img,x,slot.cy,slot.r*pulse,reduced?.matches?frame.alpha:Math.min(1,2*(call.until-time)))
   }
 }
 
@@ -121,7 +161,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     for(const stop of order.queue)mark(stop,3)
     ctx.restore()
   }
-  const icons={},pulses=mapPulses()
+  const icons={}
   const structures=['tower','shield','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
   const pairs=[...structures,'fallen','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
@@ -133,45 +173,13 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     img.src='assets/map-'+key+'.png'
     icons[key]=img
   }
-  for(const type of [...commands.map(([key])=>key),...specialSignals]){
-    const img=new Image()
-    img.src='assets/signal-'+type+'.png'
-    icons[type]=img
-  }
+  const paint=signalPainter(ctx,icons,size,reduced)
   function signal(field,screen,bars,occupied,w,h){
-    const call=liveCall(game)?game.call:riverPing(game)||gankPing(game)
-    if(call)drawSignal(field,screen,bars,call,occupied,w,h)
-    if(game.signalReport?.until>game.time)drawSignal(field,screen,bars,game.signalReport,occupied,w,h)
-  }
-  function drawSignal(field,screen,bars,call,occupied,w,h){
-    const frame=signalFrame(call,game.time,reduced?.matches)
-    if(!frame)return
-    const icon=icons[signalIcon(call)]
-    const img=icon?.naturalWidth?icon:icons[call.type]
-    if(!img.naturalWidth)return
-    const age=game.time-call.at
-    const pulse=reduced?.matches?1:1+.16*Math.sin(age*9)
-    const [x,y]=screen(call)
-    const bar=call.heroTarget&&bars.find(b=>b.u===call.heroTarget)
-    const fieldY=bar?bar.y-(bar.channel||bar.selection?50:32):y-36
-    const raised=call.spawnAt||call.heroTarget||call.waveTarget
-    const markerY=call.y*scale
-    const offset=raised?(markerY<32?21:-21):0
-    const marks=[[ctx,call.x*scale,markerY+offset,raised?10:15]]
-    pulses(ctx,call.type,frame.waves,call.x*scale,markerY+offset,raised?20:30)
-    if(!call.heroTarget||bar){
-      const slot=signalSlot(x,y,fieldY,occupied,w,h)
-      if(slot)marks.push([field,x,slot.cy,slot.r])
-    }
-    for(const [pen,cx,cy,r] of marks){
-      pen.save()
-      pen.shadowColor='#04152a';pen.shadowBlur=6
-      const map=pen===ctx
-      pen.globalAlpha=map||reduced?.matches?frame.alpha:Math.min(1,2*(call.until-game.time))
-      const d=map?r:r*pulse
-      pen.drawImage(img,cx-d,cy-d,d*2,d*2)
-      pen.restore()
-    }
+    const draw=call=>paint(call,game.time,field,screen,bars,occupied,w,h)
+    if(game.replaySignals)return game.replaySignals.forEach(draw)
+    const call=primarySignal(game)
+    if(call)draw(call)
+    if(game.signalReport?.until>game.time)draw(game.signalReport)
   }
   function countdown(point,seconds,color,icon){
     const expanded=ctx.canvas.width>size

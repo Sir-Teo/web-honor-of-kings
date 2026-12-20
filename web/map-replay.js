@@ -1,5 +1,6 @@
 import {art} from './heroes.js'
-import {unitMarker} from './minimap.js'
+import {unitMarker,signalPainter} from './minimap.js'
+import {signalsAt} from './signal-recording.js'
 import {background} from './canvas-terrain.js'
 import {loadReplay} from './replay-store.js'
 import {frameAt,matchesReport} from './map-recording.js'
@@ -23,10 +24,14 @@ async function loadMap(g){
   return {icons,portraits,ground:ground.image}
 }
 
-function mapRenderer(canvas,g,{icons,portraits,ground}){
+async function mapRenderer(canvas,g,{icons,portraits,ground},signals){
   const ctx=canvas.getContext('2d'),size=360
   const view={player:{team:0},input:{}}
-  const marker=unitMarker(ctx,icons,portraits,view,matchMedia('(prefers-reduced-motion: reduce)'),size)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const marker=unitMarker(ctx,icons,portraits,view,reduced,size)
+  const pending=[]
+  const paint=signals&&signalPainter(ctx,icons,size,reduced,pending)
+  await Promise.allSettled(pending)
   // Keep the backing store stable while the report moves between orientations.
   canvas.width=canvas.height=2*size
   ctx.scale(2,2)
@@ -53,6 +58,7 @@ function mapRenderer(canvas,g,{icons,portraits,ground}){
       ctx.drawImage(icons['ring-yellow'],9,9,66,66,focus.x*size/100-r,focus.y*size/100-r,2*r,2*r)
       marker(focus,colors[2])
     }
+    if(paint)for(const c of signalsAt(signals,time,actors))paint(c,time)
   }
 }
 
@@ -94,7 +100,9 @@ export async function showMapReplay(report,g,clock){
     <select aria-label="Playback speed">${[.5,1,2,4,8,16].map(v=>`<option value="${v}" ${v===1?'selected':''}>${v}×</option>`).join('')}</select>
     <select aria-label="Jump to event"><option value="">Jump to event</option></select>
   </div>`
-  const canvas=root.querySelector('canvas'),draw=mapRenderer(canvas,g,images)
+  const canvas=root.querySelector('canvas'),signals=track.field?.signals
+  const draw=await mapRenderer(canvas,g,images,signals)
+  if(!root.isConnected)return
   const play=root.querySelector('.trackPlay'),slider=root.querySelector('input')
   const timer=root.querySelector('.trackTools span'),[speed,jump]=root.querySelectorAll('select')
   const score=root.querySelectorAll('.trackSide b')
@@ -103,7 +111,10 @@ export async function showMapReplay(report,g,clock){
   }))
   const events=[
     ...g.combatLog.map(e=>({at:e.at,name:e.by+' → '+e.victim.name})),
-    ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name}))
+    ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name})),
+    ...(Array.isArray(signals?.events)?signals.events:[])
+      .filter(e=>Number.isFinite(e?.at)&&typeof e.name==='string')
+      .map(e=>({at:e.at,name:'Team · '+e.name,signal:true}))
   ].sort((a,b)=>a.at-b.at)
   events.forEach(({at,name},i)=>jump.add(new Option(clock(at)+'  '+name,String(i))))
   jump.disabled=!events.length
@@ -226,9 +237,10 @@ export async function showMapReplay(report,g,clock){
   slider.oninput=()=>seek(+slider.value)
   jump.onchange=()=>{
     if(jump.value==='')return
-    const event=events[+jump.value]
-    seek(Math.max(0,event.at-4))
-    setPlaying(true)
+    const index=jump.value,event=events[+index]
+    seek(event.signal?event.at:event.at-4)
+    if(event.signal)jump.value=index
+    else setPlaying(true)
   }
   for(const {button,i} of cards)button.onclick=()=>{
     selected=i
