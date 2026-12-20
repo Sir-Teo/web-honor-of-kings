@@ -66,6 +66,42 @@ def export_selection(hero_sheet):
         raw=image(side,sprite,atlas)
         colors[side]=[round(x*255) for x in struct.unpack_from('<4f',raw,44)]
     common('select-camp.png',sprite,100,10,control='CampColor',form='hero-select/form',colors=colors)
+    export_wanted(common)
+
+
+def export_wanted(common):
+    form = 'hero-select/most-used'
+    objects = list(UnityPy.load(source(form, '9a38543348939ca8')).objects)
+    names = {o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    assert 'Form_ChooseHeroMostUsed' in names.values()
+    nodes = {o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+    def name(node):
+        return names[node.m_GameObject.path_id]
+    def children(node):
+        return [nodes[p.path_id] for p in node.m_Children]
+    group, = [node for node in nodes.values() if name(node)=='pnlHeroList']
+    slots = children(group)
+    assert [name(node) for node in slots] == ['head1','head2','head3']
+    for node in slots:
+        assert node.m_SizeDelta.x == node.m_SizeDelta.y == 70
+        assert [name(child) for child in children(node)] == ['Mask','Frame','btnDel']
+    controls = []
+    for o in objects:
+        if o.type.name=='MonoBehaviour':
+            raw = o.get_raw_data()
+            controls.append((names[struct.unpack_from('<q',raw,4)[0]],raw))
+    for key, control, sprite, width, height, count in [
+        ('empty','NoneImg','CmomonP_layreImg2',108,108,3),
+        ('rim','Frame','CmomonF_ram_eTuouYan',66,66,3),
+        ('remove','Img_Icon','GolbalB_tn_lCosetBn3',40,40,3),
+        ('tab','select','GolbalF_ram_eSelcetBg3',193,140,1),
+        ('selected','selectImg','GolbalF_ram_eSelcet',54,88,1),
+        ('close','Button_Close','GolbalM_sgBxo_Bt_nCloes',46,46,1)
+    ]:
+        packed = struct.pack('<I',len(sprite))+sprite.encode()
+        assert sum(n==control and packed in raw and b'904_Common_GroupCommon_Atlas_LOD2' in raw
+                   for n,raw in controls)==count, key
+        common('wanted-'+key+'.png',sprite,width,height,control=control,form=form)
 
 def export_ban_pick():
     form=source('ban-pick/form','fef5b7fc6cba0d08')

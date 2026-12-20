@@ -15941,6 +15941,82 @@
       ]
     }
   },
+  "hero-select/most-used": {
+    "key": "9a38543348939ca8",
+    "sha256": "f95b688233265d4bb652063e500fc2b49f7234f441287f280ad0671ab24bf7fd"
+  },
+  "wanted-empty.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1831,
+      290,
+      1939,
+      398
+    ],
+    "sprite": "CmomonP_layreImg2",
+    "control": "NoneImg",
+    "form": "hero-select/most-used"
+  },
+  "wanted-rim.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1474,
+      243,
+      1540,
+      309
+    ],
+    "sprite": "CmomonF_ram_eTuouYan",
+    "control": "Frame",
+    "form": "hero-select/most-used"
+  },
+  "wanted-remove.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1158,
+      384,
+      1198,
+      424
+    ],
+    "sprite": "GolbalB_tn_lCosetBn3",
+    "control": "Img_Icon",
+    "form": "hero-select/most-used"
+  },
+  "wanted-tab.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      579,
+      560,
+      772,
+      700
+    ],
+    "sprite": "GolbalF_ram_eSelcetBg3",
+    "control": "select",
+    "form": "hero-select/most-used"
+  },
+  "wanted-selected.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1820,
+      556,
+      1874,
+      644
+    ],
+    "sprite": "GolbalF_ram_eSelcet",
+    "control": "selectImg",
+    "form": "hero-select/most-used"
+  },
+  "wanted-close.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      504,
+      613,
+      550,
+      659
+    ],
+    "sprite": "GolbalM_sgBxo_Bt_nCloes",
+    "control": "Button_Close",
+    "form": "hero-select/most-used"
+  },
   "hero-outline/shader": {
     "key": "6da128789fa09866",
     "sha256": "9f5d9a6c41bd1b119336cee7354db8ddbefe9c4c9eed4a532fb29cd8a5774a4f"
