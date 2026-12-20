@@ -4,6 +4,7 @@ import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
 import {armorPhase,armorMask} from './armor-material.js'
 import {outline} from './assets/hero-outline.js'
+import {heroMatcap} from './hero-reflection.js'
 
 const cache = new Map()
 // Share successful and pending loads across previews and matches. A network
@@ -16,11 +17,15 @@ function cached(key,load){
   return cache.get(key)
 }
 async function heroLight(form){
-  const [values,map]=await Promise.all([
+  const [values,map,cap]=await Promise.all([
     cached('hero-light',()=>fetch('./assets/hero-light.json').then(r=>r.json())),
-    cached(form+'-light',()=>new T.TextureLoader().loadAsync('./assets/'+form+'-light.png'))
+    cached(form+'-light',()=>new T.TextureLoader().loadAsync('./assets/'+form+'-light.png')),
+    cached('hero-matcap',heroMatcap)
   ])
-  return {...values[form],map}
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.generateMipmaps=false
+  map.minFilter=map.magFilter=T.LinearFilter
+  return {...values[form],map,cap}
 }
 
 function attachLight(body,light,wings=false){
@@ -31,7 +36,10 @@ function attachLight(body,light,wings=false){
     if(!part.isSkinnedMesh||wings!==(part===body.openWing||part===body.foldedWing))return
     part.material.heroLight={...light,glow}
     // Several skins share one map, just like their diffuse.
-    if(first)part.material.addEventListener('dispose',()=>light.map.dispose())
+    if(first)part.material.addEventListener('dispose',()=>{
+      light.map.dispose()
+      light.cap.dispose()
+    })
     first=false
   })
 }
@@ -76,7 +84,7 @@ export async function loadBody(id,detail=false,lit=detail) {
 export async function loadActor(id,quality,webgl,preview=false){
   if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
   const detail=preview?quality!=='eco':webgl&&quality==='high'
-  const body=await loadBody(id,detail,(webgl||id===193)&&quality!=='eco')
+  const body=await loadBody(id,detail,quality!=='eco')
   if(quality!=='eco'&&outline.heroes.includes(id)){
     for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit)part.mobileSkin=true
   }

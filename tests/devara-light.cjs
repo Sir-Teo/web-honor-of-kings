@@ -4,7 +4,7 @@ const launch=require('./launch-browser.cjs')
 async function run(){
   const browser=await launch()
   try{
-    for(const mode of ['high','standard','eco','canvas','missing']){
+    for(const mode of ['high','standard','eco','canvas','missing','truncated']){
       const mobile=mode==='standard'||mode==='canvas'
       const p=await browser.newPage({viewport:mobile?{width:740,height:360}:{width:1100,height:650},
         hasTouch:mobile,reducedMotion:'reduce'})
@@ -17,6 +17,7 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message))
       p.on('request',r=>{if(/\/(537|legacy)-light\.png/.test(r.url()))requests.push(r.url())})
       if(mode==='missing')await p.route('**/legacy-light.png',r=>r.abort())
+      if(mode==='truncated')await p.route('**/hero-matcap.bin',r=>r.fulfill({body:Buffer.alloc(12)}))
       await p.addInitScript(mode=>{
         localStorage.setItem('hok.preferences',JSON.stringify({quality:mode==='eco'?'eco':mode==='standard'?'standard':'high'}))
         if(mode==='canvas'){
@@ -70,7 +71,7 @@ async function run(){
         if(legacy)await press('.skills button[title="Millennium Echo"]')
         await p.waitForFunction(flag=>window.stageData?.legacy===flag,legacy)
         const {count,lights}=await p.evaluate(()=>stageData)
-        const lit=mode!=='canvas'&&mode!=='eco'&&!(legacy&&mode==='missing')
+        const lit=mode!=='eco'&&mode!=='truncated'&&!(legacy&&mode==='missing')
         assert.ok(count>0)
         assert.deepEqual(lights,Array(count).fill(lit?(legacy?'legacy':'537')+'-light.png':null))
         if(lit){
@@ -82,7 +83,7 @@ async function run(){
         }
         if(process.env.CAPTURE)await p.locator('.stage').screenshot({path:'.work/deva-'+mode+(legacy?'-legacy':'')+'.jpg'})
       }
-      assert.equal(requests.length,mode==='canvas'||mode==='eco'?0:2)
+      assert.equal(requests.length,mode==='eco'?0:2)
       assert.deepEqual(errors,[])
       await p.close()
     }

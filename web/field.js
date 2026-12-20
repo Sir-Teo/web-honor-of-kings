@@ -144,7 +144,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
-    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
+    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera))
   const active=game.heroes.map(u=>u.hero)
   const surfaces={canvas:!renderer},pools={}
   // Equipment can freeze a target even without Wang Zhaojun.

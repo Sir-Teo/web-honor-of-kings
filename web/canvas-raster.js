@@ -2,12 +2,12 @@ import {groundAspect} from './terrain.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
 import {direct,key,side,sky,ground} from './hero-light.js'
+import {reflectionBuffer,reflectVertex,reflectPixel} from './canvas-reflection.js'
 import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
 const skinLights=new WeakMap()
-const [slope,bias,floor]=outline.offset
 const cloud=outline.cloud.map(Math.sqrt)
 function diffuse(image){
   if(textures.has(image))return textures.get(image)
@@ -30,9 +30,12 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   const matrix=mesh.skeleton?.boneMatrices||world.elements
   // Store the direct-light weight in the first channel until the normal
   // pass fills all three. No second skinning pass for local positions.
-  const local=mesh.mobileSkin&&mesh.bindMatrixInverse.elements
-  let light=local&&skinLights.get(mesh)
-  if(local&&!light)skinLights.set(mesh,light=new Float32Array(p.length))
+  const mapped=mesh.material?.heroLight
+  const reflection=mapped&&reflectionBuffer(mesh)
+  const local=(mapped||mesh.mobileSkin)&&mesh.bindMatrixInverse.elements
+  const [slope,bias,floor]=mapped?.offset||outline.offset
+  let light=mesh.mobileSkin&&skinLights.get(mesh)
+  if(mesh.mobileSkin&&!light)skinLights.set(mesh,light=new Float32Array(p.length))
   for(let i=0,j=0;i<p.length;i+=3,j+=4){
     const x=p[i],y=p[i+1],z=p[i+2]
     let a=0,b=0,c=0
@@ -47,7 +50,11 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
     if(local){
       const x=local[0]*a+local[4]*b+local[8]*c+local[12]
       const level=Math.max(0,Math.min(1,bias-slope*x))
-      light[i]=floor+(1-floor)*level*level
+      const weight=floor+(1-floor)*level*level
+      if(reflection){
+        reflection[2*i]=a;reflection[2*i+1]=b;reflection[2*i+2]=c
+        reflection[2*i+3]=weight
+      }else light[i]=weight
     }
     if(heights)heights[i/3]=b
     if(view){
@@ -69,7 +76,7 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
 // Share the animated normals between hit flashes and the hero material.
 // The palette from project() maps directions without bone translation.
 const edgeBuffers=new WeakMap()
-export function hurtWeights(mesh,power,light){
+export function hurtWeights(mesh,power,light,reflection,viewMatrix){
   const g=mesh.geometry
   if(!g.attributes.normal)g.computeVertexNormals()
   const {normal,skinWeight,skinIndex}=g.attributes
@@ -88,6 +95,7 @@ export function hurtWeights(mesh,power,light){
       c+=w*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)
     }
     const inv=1/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
+    if(reflection)reflectVertex(reflection,6*i,a*inv,b*inv,c*inv,viewMatrix)
     if(light){
       const dot=(direct[0]*a+direct[1]*b+direct[2]*c)*inv
       const sun=light[3*i]*Math.max(0,Math.min(1,dot))
@@ -144,16 +152,23 @@ export function raster(mesh,points,frame,depth,stride,heights){
   const offset=plates&&armor.armorOffset.value,edge=plates&&armor.armorEdge.value
   const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
   const light=mesh.mobileSkin&&skinLights.get(mesh)
-  const edges=(hurt||light)&&hurtWeights(mesh,hurt?.[3],light)
+  const mapped=frame.viewMatrix&&material.heroLight
+  const reflection=mapped&&reflectionBuffer(mesh)
+  const texture=mapped&&diffuse(mapped.map.image)
+  const edges=(hurt||light||reflection)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix)
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
-  for(let n=first;n+2<end;n+=3){
+  // Three draws the back of Garuda's translucent fabric first. The
+  // mirrored actor reverses winding, as does the downward canvas Y axis.
+  const front=mesh.fabric?(mesh.matrixWorld.determinant()<0?1:-1):0
+  for(let pass=front?-1:1;pass<=1;pass+=2)for(let n=first;n+2<end;n+=3){
     const i=indices[n],j=indices[n+1],k=indices[n+2]
     if(heights&&Math.max(heights[i],heights[j],heights[k])<0)continue
     const ax=(points[i*3]-left)*scale,ay=(points[i*3+1]-top)*scale
     const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
     const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
     const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+    if(front&&pass*front*det<0)continue
     // The untextured Thunderblaze silhouettes only show outward-facing
     // triangles. The Y axis flips when projected into the Canvas.
     if(Math.abs(det)<.0001||!map&&material.side===FrontSide&&det>0)continue
@@ -211,6 +226,10 @@ export function raster(mesh,points,frame,depth,stride,heights){
           R=mineral(R,surface,frame.amount,sx,sy,0)
           G=mineral(G,surface,frame.amount,sx,sy,1)
           B=mineral(B,surface,frame.amount,sx,sy,2)
+        }
+        if(reflection){
+          const rgb=reflectPixel(mapped,texture,reflection,i,j,k,r,u,v,maskX,maskY,R,G,B)
+          R=rgb[0];G=rgb[1];B=rgb[2]
         }
         if(light){
           R*=Math.sqrt(r*light[3*i]+u*light[3*j]+v*light[3*k])

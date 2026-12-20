@@ -1,6 +1,6 @@
 import {project,raster} from './canvas-raster.js'
 
-export function canvasActors(quality){
+export function canvasActors(quality,camera){
   // Reuse one depth buffer. Refresh poses at a bounded rate while drawing
   // the cached image at the current world position on every display frame.
   const low=quality==='eco',size=low?144:208
@@ -51,7 +51,7 @@ export function canvasActors(quality){
       canvas.width=canvas.height=size
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
-      f={canvas,context,image:context.createImageData(size,size),next:-1}
+      f={canvas,context,image:context.createImageData(size,size),next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
       frames.set(body,f)
     }
     // Invalidate static towers as well as moving poses on both edges of a hit.
@@ -83,6 +83,7 @@ export function canvasActors(quality){
     return true
   }
   function paint(ctx,models,screen,s,t){
+    camera?.updateMatrixWorld()
     drawn.clear()
     const queue=[]
     for(const [unit,body] of models){

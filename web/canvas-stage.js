@@ -26,6 +26,7 @@ export function canvasStage(quality){
     if(!depth)return
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
+    frame.viewMatrix=camera.matrixWorldInverse.elements
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     frame.image.data.fill(0)
     depth.fill(-Infinity)

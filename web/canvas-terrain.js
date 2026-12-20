@@ -59,7 +59,7 @@ async function background(quality){
 }
 
 // Reuse the supplied tower and crystal portraits when WebGL is unavailable.
-export async function canvasTerrain(quality){
+export async function canvasTerrain(quality,camera){
   const [ground,crystals,towers]=await Promise.all([
     background(quality),
     Promise.all(['blue','red'].map(side=>image('notify-crystal-'+side+'.png'))),
@@ -69,5 +69,5 @@ export async function canvasTerrain(quality){
     const base=u.kind==='base',r=(base?2.8:2)*s
     ctx.drawImage((base?crystals:towers)[u.team],x-r,y-r*1.3,r*2,r*2)
   }
-  return {...ground,structure,actors:canvasActors(quality)}
+  return {...ground,structure,actors:canvasActors(quality,camera)}
 }

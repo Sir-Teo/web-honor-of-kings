@@ -1,43 +1,17 @@
 import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
 import {armorMaterial} from './armor-material.js'
+import {shadeMapped} from './hero-reflection.js'
 import {lightSkin,sunOffset} from './hero-light.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
-function shade(shader){compileBody(shader)}
-// A different hook keeps Three's shader cache separate from ordinary skins.
-function shadeMapped(shader){compileBody(shader,this.heroLight)}
-function compileBody(shader,light){
+function shade(shader){
   const normal='varying vec3 vPoseNormal;\n'
   shader.vertexShader=normal+shader.vertexShader.replace('#include <defaultnormal_vertex>',`
     #include <defaultnormal_vertex>
     vPoseNormal = transformedNormal;
   `)
-  if(light){
-    shader.uniforms.heroLight={value:light.map}
-    shader.uniforms.heroGlow={value:light.glow}
-    shader.uniforms.heroSurface={value:new T.Vector2(light.gloss,light.metalness)}
-    shader.fragmentShader=`
-      uniform sampler2D heroLight;
-      uniform vec3 heroGlow;
-      uniform vec2 heroSurface;
-    `+shader.fragmentShader
-  }
-  // _LightTex drives gloss, metal and emission. The APK scales linear
-  // albedo by the blue channel before the light and reflection terms.
-  const surface=light?`
-    vec3 mask = texture2D(heroLight, vMapUv).rgb;
-    float polish = clamp((1.0 - mask.r) * heroSurface.x, 0.0, 1.0);
-    float metal = clamp(mask.g * heroSurface.y, 0.0, 1.0);
-    float spec = pow(max(0.0, dot(n, vec3(-0.24,0.32,0.9165))), 9.0 + polish * 64.0);
-    vec3 reflection = mix(vec3(0.075), diffuseColor.rgb * 1.45, metal);
-    diffuseColor.rgb += reflection * (spec * (0.48 + polish * 2.5) + edge * metal * 0.55);
-    diffuseColor.rgb += albedo * heroGlow * mask.b;
-  `:`
-    float glint = pow(max(0.0, dot(n, vec3(-0.24, 0.32, 0.9165))), 18.0);
-    diffuseColor.rgb += vec3(0.14,0.12,0.09) * glint;
-  `
   shader.fragmentShader=normal+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
     vec3 n = vPoseNormal * inversesqrt(max(0.00001, dot(vPoseNormal, vPoseNormal)));
@@ -46,7 +20,8 @@ function compileBody(shader,light){
     float edge = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
     vec3 albedo = diffuseColor.rgb;
     diffuseColor.rgb = albedo * (vec3(0.69,0.73,0.84) + key * vec3(0.85,0.78,0.65));
-    ${surface}
+    float glint = pow(max(0.0, dot(n, vec3(-0.24, 0.32, 0.9165))), 18.0);
+    diffuseColor.rgb += vec3(0.14,0.12,0.09) * glint;
     diffuseColor.rgb += vec3(0.16,0.29,0.46) * edge * (0.55 + 0.45*n.y);
   `)
 }
