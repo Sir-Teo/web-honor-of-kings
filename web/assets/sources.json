@@ -21330,5 +21330,37 @@
       "btnConfirmSwap",
       "btnConfirmSwapCanel"
     ]
+  },
+  "arthur/whirl/standard": {
+    "key": "731953d741ae9eb8",
+    "sha256": "329209023a6769803e74b8468261ad9f6646d9eba7b9d442433355057ae7016c"
+  },
+  "arthur/whirl/controller": {
+    "key": "3700ad8905c4b241",
+    "sha256": "d1e6ea7e49378e96c481a44dd28230fd25c518d9662543b39c48d1f70cb94109"
+  },
+  "arthur/whirl/motion": {
+    "key": "81922fabb36f9412",
+    "sha256": "6a981bab4bc1e39ef1fd87d4f2b4d47a53dbcefe9848f5f84a75977de532f6ad"
+  },
+  "arthur/whirl/Mesh": {
+    "key": "e5952284979a3957",
+    "sha256": "2e49f1347340a86539cfa289ce216538ec5100fb6c7ee0a5004c34d15aefb9a6"
+  },
+  "arthur/whirl/Material": {
+    "key": "d49e8ea346d70d54",
+    "sha256": "9a0972188d8e680215cff347a0df72074a8bca1dda26c05bd35f509257a75f76"
+  },
+  "arthur/whirl/Texture2D": {
+    "key": "a5964fb0d7cd3466",
+    "sha256": "97d267b2e2c5bdf33627afe469c030659be5a3dbcf08f68921e5dc262434b224"
+  },
+  "arthur/whirl/prefab": {
+    "key": "731953d741ae9eb8",
+    "sha256": "329209023a6769803e74b8468261ad9f6646d9eba7b9d442433355057ae7016c"
+  },
+  "arthur/whirl/low": {
+    "key": "7c2a86ccee3ad152",
+    "sha256": "1fcb2b94f75669ca09ee7499208d201d6b02a4120a96a50dc5756dea0198ac41"
   }
 }
