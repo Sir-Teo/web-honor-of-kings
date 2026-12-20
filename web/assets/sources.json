@@ -17345,6 +17345,127 @@
     "sprite": "Battle_Bg_titleRed",
     "form": "battle/team-fights"
   },
+  "live-head-blue.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1704,
+      4,
+      1710,
+      78
+    ],
+    "sprite": "Battle_Bg_BoxBlue",
+    "form": "battle/team-fights"
+  },
+  "live-head-red.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1718,
+      4,
+      1724,
+      78
+    ],
+    "sprite": "Battle_Bg_BoxRed",
+    "form": "battle/team-fights"
+  },
+  "live-mine.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      303,
+      624,
+      403,
+      634
+    ],
+    "sprite": "Global_Frame_JianBian2",
+    "form": "battle/team-fights"
+  },
+  "live-skill.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1470,
+      263,
+      1496,
+      289
+    ],
+    "sprite": "Battle_Img_TalentSkill",
+    "form": "battle/team-fights"
+  },
+  "live-dragon.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1429,
+      241,
+      1449,
+      259
+    ],
+    "sprite": "Battle_Icon_ZhuZai2",
+    "form": "battle/team-fights"
+  },
+  "live-tower.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1294,
+      206,
+      1314,
+      224
+    ],
+    "sprite": "Battle_Icon_FangYuTa",
+    "form": "battle/team-fights"
+  },
+  "live-gold.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      2004,
+      212,
+      2024,
+      230
+    ],
+    "sprite": "Battle_Icon_JingBi2",
+    "form": "battle/team-fights"
+  },
+  "live-coin.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      179,
+      213,
+      199,
+      233
+    ],
+    "sprite": "Battle_Icon_JingBi",
+    "form": "battle/team-fights"
+  },
+  "live-kill.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      439,
+      212,
+      459,
+      232
+    ],
+    "sprite": "Battle_Icon_Jian",
+    "form": "battle/team-fights"
+  },
+  "live-death.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      235,
+      213,
+      255,
+      233
+    ],
+    "sprite": "Battle_Icon_KuLou",
+    "form": "battle/team-fights"
+  },
+  "live-assist.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1429,
+      219,
+      1449,
+      239
+    ],
+    "sprite": "Battle_Icon_QuanTou",
+    "form": "battle/team-fights"
+  },
   "fight-head.png": {
     "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
     "rect": [

@@ -102,6 +102,22 @@ def export_team_fights():
         return names[node.m_GameObject.path_id]
     def children(node):
         return {name(nodes[c.path_id]):nodes[c.path_id] for c in node.m_Children}
+    view,=[node for node in nodes.values() if name(node)=='BattleStatView']
+    for t in range(2):
+        heroes=children(children(view)['HeroView'])['HeroList_'+str(t)]
+        stats=children(children(view)['BattleMatchInfo'])['HeroList_'+str(t)]
+        for i in range(5):
+            row=children(heroes)[str(i)]
+            assert round(row.m_SizeDelta.y)==99 and children(row)['HeadIcon'].m_SizeDelta.x==68
+            slots=children(children(children(stats)[str(i)])['RandomTalentsIcon'])
+            assert all(children(slots['item'+str(j)])['img'].m_SizeDelta.x==44 for j in range(1,7))
+    for label,size,colors in [
+        ('Img_bg',488,{(10,27,51,128)}),('MineBg',500,{(45,146,232,128),(207,50,50,128)}),
+        ('DeadNum',156,{(184,206,232,255)}),('Txt_Score',156,{(227,251,255,255),(255,228,230,255)})]:
+        actual={tuple(round(v*255) for v in struct.unpack_from('<4f',raw,44))
+                for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==size
+                for raw in [o.get_raw_data()] if names.get(struct.unpack_from('<q',raw,4)[0])==label}
+        assert colors==actual
     panel,=[node for node in nodes.values() if name(node)=='TeamFightDataView']
     title,teams,filters=children(panel).values()
     assert name(title)=='TeamFightCmpBar' and name(teams)=='TeamFightDataList'
@@ -156,6 +172,17 @@ def export_battle_hud():
             ('hero-info-close','Global_Btn_CloseBtn6',30,30),
             ('hero-info-select','Global_Btn_Select3_ext',93,19)]),
         ('e3b66349d1c7aa1b',[
+            ('live-head-blue','Bg_BoxBlue',6,74),
+            ('live-head-red','Bg_BoxRed',6,74),
+            ('live-mine','Global_Frame_JianBian2',100,10),
+            ('live-skill','Img_TalentSkill',26,26),
+            ('live-dragon','Icon_ZhuZai2',20,18),
+            ('live-tower','Icon_FangYuTa',20,18),
+            ('live-gold','Icon_JingBi2',20,18),
+            ('live-coin','Icon_JingBi',20,20),
+            ('live-kill','Icon_Jian',20,20),
+            ('live-death','Icon_KuLou',20,20),
+            ('live-assist','Icon_QuanTou',20,20),
             ('fight-head','HeroBgFrame',20,20),
             ('fight-track','Frame_CommonBg',10,10),
             ('fight-bar','commoncolor1',4,4),
@@ -278,7 +305,7 @@ def export_battle_hud():
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
             if key==info:
                 sources[file+'.png'].update(sprite=name,form='battle/hero-info')
-            if file.startswith('fight-'):
+            if file.startswith(('fight-','live-')):
                 sources[file+'.png'].update(sprite=name,form='battle/team-fights')
             if key==shop:
                 border=struct.unpack_from('<4f',sprites,offset+24)
