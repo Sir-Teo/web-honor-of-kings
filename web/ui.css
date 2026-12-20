@@ -3259,3 +3259,28 @@ dialog.mvpView{
  .results>header .reportMvp{right:0;max-width:6em;font-size:max(10px,.85em)}
  .reportMvp span{display:none}
 }
+
+/* Share the battle guide preference between the reference and match settings. */
+dialog:has(.howTo){width:min(610px,94%);padding:0;overflow:hidden}
+.howTo{display:flex;flex-direction:column;max-height:min(89dvh,var(--safe-height))}
+.howTo header,.howTo label,.howTo summary{display:flex;align-items:center;gap:.8em}
+.howTo header{padding:12px 18px;border-bottom:1px solid #a8d5ff44;justify-content:space-between}
+.howTo h2,.howTo button{margin:0}
+.howTo h2{font-size:1.28em}
+.howTo button{padding:.45em .95em}
+.howTo .topics{overflow:auto;overscroll-behavior:contain;padding:0 18px 10px}
+.howTo summary,.howTo label{cursor:pointer;padding:10px 0;min-height:49px}
+.howTo label{color:var(--gold);font-weight:bold;padding-block:16px}
+.howTo small{display:block;font-weight:normal;margin-top:4px}
+.howTo input{margin-left:auto;flex:none;width:21px;height:21px;accent-color:var(--gold)}
+.howTo details{border-top:1px solid #a8d5ff30}
+.howTo details[open] summary,.howTo summary:hover{color:var(--gold)}
+.howTo summary::-webkit-details-marker{display:none}
+.howTo img{width:1.7em;height:1.7em;object-fit:contain}
+.howTo summary::after{content:"";margin-left:auto;width:1em;height:1em;background:url(assets/select-down.png) center/contain no-repeat}
+.howTo details[open] summary::after{transform:rotate(180deg)}
+.howTo p{font-size:.92em;margin:0 0 13px}
+#battleControls .lessonTarget{outline:2px solid var(--gold);outline-offset:3px;filter:drop-shadow(0 0 5px #ffce69)}
+#status.lesson{max-width:52%;white-space:normal;text-wrap:balance;padding:.38em 1.1em;line-height:1.2}
+@media(orientation:portrait){#status.lesson{max-width:76%;width:max-content}}
+@media(max-width:430px),(max-height:430px){.howTo{font-size:14px}.howTo header{padding:8px 12px}.howTo .topics{padding-inline:12px}}

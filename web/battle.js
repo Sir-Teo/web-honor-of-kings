@@ -4,6 +4,7 @@ import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
 import {resultCall,battleCalls} from './battle-audio.js'
+import {battleGuide} from './battle-guide.js'
 import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
@@ -187,6 +188,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   $('#battleControls').inert=false
   $('.loading').remove();paused=false;last=performance.now()
   const radio=battleCalls(g)
+  const coach=battleGuide(g,radio),quick=$('#quick'),status=$('#status span')
+  let highlighted=null
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
   p.onPurchase=id=>{if(p.hp)radio.hero('buy-'+id)}
@@ -1456,7 +1459,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(badge.hidden===!!icon)badge.hidden=!icon
     const targeting=aimOwner!=null&&previewSlot===3&&common==='disrupt'&&!g.input.cancel
-    $('#status span').textContent=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:(riverPing(g)||gankPing(g))?.label||''
+    const notice=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):g.until>g.time?g.message:(riverPing(g)||gankPing(g))?.label||''
+    const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
+    const target=guideHint?.target?$(guideHint.target):null
+    if(highlighted!==target){
+      highlighted?.classList.remove('lessonTarget')
+      target?.classList.add('lessonTarget')
+      highlighted=target
+    }
+    const caption=notice||guideHint?.text||''
+    if(status.textContent!==caption)status.textContent=caption
+    status.parentElement.classList.toggle('lesson',!!guideHint?.text)
   }
   // Three.js restores its renderer first. Keep the simulation and input
   // paused until the player can see the field and chooses to resume.

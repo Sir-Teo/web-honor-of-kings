@@ -241,6 +241,11 @@ export class Match{
   scout(u,p,range,duration){
     this.scouts.push({...pos(p),team:u.team,range,until:this.time+duration})
   }
+  canRecall(u){
+    const t=this.time
+    return !(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
+      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)
+  }
   toggleRecall(u){
     const t=this.time
     if(u.recall){
@@ -248,18 +253,21 @@ export class Match{
       endRecall(u)
       return false
     }
-    if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
+    if(!this.canRecall(u))return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
     u.recall=t+recallDuration
     return true
   }
+  canRecover(u){
+    const t=this.time
+    return !(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
+      u.star?.returnAt>t||u.recoveryReady>t||u.teleport||this.portal.channel?.u===u)
+  }
   recover(u){
     const t=this.time
-    if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.star?.returnAt>t||u.recoveryReady>t||u.teleport||this.portal.channel?.u===u)return false
+    if(!this.canRecover(u))return false
     if(u.hp>=u.max&&u.mana>=u.maxMana){
       if(u===this.player)this.notice('Health and mana are full')
       return false

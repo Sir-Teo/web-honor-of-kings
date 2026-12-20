@@ -24,6 +24,8 @@ export function matchFields(extra){
       </select></label>
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
+      <label>5v5 battle guide<input name="battleGuide" type="checkbox"></label>
+      <small class="chaseHelp">Show tips and highlight controls during play. Battle announcer volume controls spoken tips.</small>
       <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>
       <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap the item or press V to buy early.</small>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>

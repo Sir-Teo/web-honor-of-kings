@@ -41,5 +41,6 @@ export function speaker(id,settings,play=sound){
     else node.addEventListener('ended',release,{once:true})
   }
   say.stop=stop
+  say.busy=()=>!!active
   return say
 }

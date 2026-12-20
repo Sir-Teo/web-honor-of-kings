@@ -21,7 +21,7 @@ export function battleCalls(g,play=sound){
     active?.controller.abort()
     active=null
   }
-  async function call(line,effect,priority){
+  async function call(line,effect,priority,guide=false){
     const spoken=line&&g.settings.announcerVolume!==0
     if(!g.settings.sound||active?.priority>priority)return
     if(!spoken){
@@ -29,7 +29,7 @@ export function battleCalls(g,play=sound){
       return
     }
     stop()
-    const voice=active={priority,controller:new AbortController(),at:g.time}
+    const voice=active={priority,guide,controller:new AbortController(),at:g.time}
     const {signal}=voice.controller
     if(effect)play('battle-call-'+effect,.19,signal)
     const node=await play('announcer-'+line,.64,signal)
@@ -57,7 +57,7 @@ export function battleCalls(g,play=sound){
     }else if(fresh&&!(active&&target&&ping.objective===target)){
       const effect=ping.type==='gather'||ping.type==='retreat'?ping.type:'warning'
       call(signalLine(ping),effect,2)
-    }else if(!active&&!target&&!g.practice){
+    }else if((!active||active.priority<0)&&!target&&!g.practice){
       if(down>lastTower&&g.time-down<=2){
         lastTower=g.time+2
         call('tower-down',null,0)
@@ -68,7 +68,16 @@ export function battleCalls(g,play=sound){
     }
     return target
   }
-  return {update,stop,hero:event=>{if(!active)return hero(event)}}
+  function guide(line,urgent){
+    if(!line){
+      if(active?.guide)stop()
+      return
+    }
+    if(active&&(!urgent||active.priority>0)||!urgent&&hero.busy())return false
+    call('guide-'+line,null,urgent?0:-1,true)
+    return true
+  }
+  return {update,stop,guide,hero:event=>{if(!active)return hero(event)}}
 }
 
 // Prepare just the winning or losing bank layers during crystal destruction.
