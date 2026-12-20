@@ -15661,6 +15661,51 @@
     "sprite": "Signal_Btn_OpenBigMap",
     "form": "battle/signal-form"
   },
+  "ping-chat.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      362,
+      0,
+      404,
+      42
+    ],
+    "sprite": "Battle_atk_voice",
+    "form": "battle/signal-form"
+  },
+  "ping-communicate.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      536,
+      199,
+      572,
+      235
+    ],
+    "sprite": "Battle_Icon_CommunicationIcon",
+    "form": "battle/signal-form"
+  },
+  "ping-bubble.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      2021,
+      606,
+      2041,
+      626
+    ],
+    "sprite": "Global_Frame_QiPao1",
+    "form": "battle/signal-form",
+    "border": 6
+  },
+  "ping-tail.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      205,
+      653,
+      225,
+      665
+    ],
+    "sprite": "Global_Img_QiPaoSanJiao",
+    "form": "battle/signal-form"
+  },
   "signal-missing.png": {
     "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
     "rect": [

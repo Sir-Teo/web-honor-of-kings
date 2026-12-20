@@ -212,6 +212,10 @@ def export_battle_hud():
             ('ping-drag','AttackOrgan_light',40,41),
             ('ping-cd','Signal_Btn_CD_ext',38,38),
             ('ping-map','Signal_Btn_OpenBigMap',45,45),
+            ('ping-chat','atk_voice',42,42),
+            ('ping-communicate','Icon_CommunicationIcon',36,36),
+            ('ping-bubble','Global_Frame_QiPao1',20,20),
+            ('ping-tail','Global_Img_QiPaoSanJiao',20,12),
             ('signal-brush','AutoMsg_EnemyInGrass',42,42),
             ('signal-buff','AutoMsg_AttackBuff',42,42),
             ('signal-wounded','AutoMsg_BadState',42,42),
@@ -281,7 +285,7 @@ def export_battle_hud():
                 sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))
             if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
-            if file.startswith('shop-'):
+            if file.startswith('shop-') or file=='ping-bubble':
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 assert len(set(border))==1
                 sources[file+'.png']['border']=int(border[0])
@@ -386,6 +390,19 @@ def verify_battle_controls(data):
         assert references(price,'Battle_Frame_JiaGeBg') and size(price)==(48,20)
         assert references(child(child(price,'moneyNode'),'imgExchange'),'Battle_Img_Exchange')
         assert references(info,'Global_Frame_JianBian2') and component(info).m_LocalScale.x==-1
+    chat=controls['Button_Chat']
+    assert size(chat)==(48,48) and round(component(chat).m_AnchoredPosition.y)==-260
+    for name,sprite,w,h in (
+        ('Img_IconBg','Battle_Img_YuanQuan',0,0),
+        ('icon','Battle_atk_voice',40,40),
+        ('icon_drag','Battle_Icon_CommunicationIcon',54,54),
+        ('cd','Signal_Btn_CD_ext',0,0),
+        ('info','Global_Frame_QiPao1',220,64)
+    ):
+        node=child(chat,name)
+        assert tuple(map(round,size(node)))==(w,h) and references(node,sprite), (name,size(node),references(node,sprite))
+    tail=child(child(chat,'info'),'Img_JianTou')
+    assert size(tail)==(20,12) and references(tail,'Global_Img_QiPaoSanJiao')
     icons={2:'Voice_Atk',3:'Voice_Def',4:'Voice_Set',
            6:'Icon_XianShangXiaoShi2',7:'Icon_ZaiLuShang2',8:'Normal'}
     for index,icon in icons.items():
