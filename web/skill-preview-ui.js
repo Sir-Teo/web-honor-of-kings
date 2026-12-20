@@ -2,6 +2,7 @@ import {editOrder} from './skill-order-ui.js'
 import {activeLoadout} from './loadouts.js'
 import {art} from './heroes.js'
 import {heroSkills} from './hero-skills.js'
+import {showCombos} from './combo-ui.js'
 import {previewRanks,previewPassive} from './skill-preview.js'
 import {castInstructions,castOverride,chargedSkill,matchKeys,setCastOverride} from './match-keys.js'
 
@@ -27,7 +28,7 @@ function castOptions(panel,h,slot,settings,save){
   update()
 }
 
-export function showSkillPreview(dialog,h,selected,settings,save){
+export function showSkillPreview(dialog,h,selected,settings,save,begin){
   const skills=heroSkills(h)
   const keys=h.id===153?'qertp':'qerp'
   const desktop=matchMedia('(pointer:fine)').matches
@@ -36,7 +37,7 @@ export function showSkillPreview(dialog,h,selected,settings,save){
     <header><img src="${art(h)}" alt=""><strong>${h.name}</strong>
       <label><input type="checkbox" checked> Arcana</label><button aria-label="Close skills">×</button></header>
     <nav aria-label="Skills">${skills.map(({title,icon},i)=>`<button aria-label="${title}" title="${title}" aria-keyshortcuts="${keys[i].toUpperCase()}">${icon||labels[i]}</button>`).join('')}</nav>
-    <div class="planLine"><span>Loadout ${activeLoadout(h,settings)+1}</span><button aria-haspopup="dialog">Edit skill order ›</button></div>
+    <div class="planLine"><span>Loadout ${activeLoadout(h,settings)+1}</span><button aria-haspopup="dialog">Edit skill order ›</button><button class="seeCombos" aria-haspopup="dialog">Combos ›</button></div>
     <div class="rankScroll" tabindex="0" aria-live="polite"></div>
   </section>`
   const section=dialog.firstElementChild,scroll=section.querySelector('.rankScroll')
@@ -61,6 +62,7 @@ export function showSkillPreview(dialog,h,selected,settings,save){
   }
   buttons.forEach((b,i)=>b.onclick=()=>{selected=i;draw()})
   arcana.onchange=draw
+  section.querySelector('.seeCombos').onclick=()=>showCombos(h,settings,desktop,{begin})
   section.querySelector('.planLine button').onclick=()=>{
     const page={orders:{...settings.orders}},child=document.createElement('dialog')
     document.body.append(child)

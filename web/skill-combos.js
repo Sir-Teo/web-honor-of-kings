@@ -53,7 +53,7 @@ export const skillCombos={
     ['123A','Drop the storm on the prison and keep attacking during the freeze.']
   ],
   123:[
-    ['1A','Hit a hero with the sweep, then attack with the enchanted halberd.'],
+    ['1A','Move in as you sweep. Hit a hero, then attack with the enchanted halberd.'],
     ['21A','Steal a shield and slow the enemy so the sweep connects.'],
     ['231A','Slow first. Land the leap on the target, then sweep and attack in the ring.']
   ],
@@ -78,7 +78,7 @@ export const skillCombos={
     ['4231','Wait for Shadow to conceal you. Mark, dash through and finish with Split.']
   ],
   129:[
-    ['1A','Use the speed boost and attack to charge into a cleave.'],
+    ['1A','Run toward the enemy, then attack to charge into a cleave.'],
     ['12A','Run into stomp range. Hit Outburst before the empowered strike.'],
     ['32A1A','Leap to activate true damage. Stomp, strike and chase with the cleave.']
   ],

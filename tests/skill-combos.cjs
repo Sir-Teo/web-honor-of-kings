@@ -1,0 +1,77 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height] of [[1280,720],[320,568],[568,320],[740,320],[390,844]]){
+      const touch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'})
+      const errors=[]
+      p.setDefaultTimeout(10000)
+      p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>touch?p.tap(s):p.click(s)
+      const capture=async label=>{
+        if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+label+width+'.jpg'})
+      }
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      if(!touch){
+        await p.evaluate(()=>localStorage.setItem('hok.preferences',JSON.stringify({keyboard:'azerty',keyLayouts:{azerty:'ZASDCERGFHWQ'}})))
+        await p.reload()
+      }
+      await press('#heroes')
+      await press('.roster button:has-text("Angela")')
+      await press('#skillDetails')
+      await press('.seeCombos')
+      await p.evaluate(()=>document.fonts.ready)
+      assert.equal(await p.locator('.comboList button').count(),3)
+      const final='.comboList button:last-child'
+      assert.deepEqual(await p.locator(final+' kbd').allTextContents(),touch?['2','1','3']:['E','C','R'])
+      if(touch)await press(final)
+      else await p.keyboard.press('3')
+      await capture('menu')
+      assert.ok(await p.locator('.skillCombos').evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1),'menu fits '+width)
+      if(touch)await press('.skillCombos .gold')
+      else await p.keyboard.press('Enter')
+      await p.waitForSelector('.practicePicker')
+      await press('.opponents [value="166"]')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
+      })
+      await press('.practicePicker .gold')
+      await p.waitForFunction(()=>window.game?.time>.15)
+      const hint=p.locator('#comboHud')
+      await hint.waitFor()
+      assert.match(await hint.getAttribute('aria-label'),/Final combo · 0\/3 · Chaos Cinders/)
+      await capture('live')
+      for(const [i,slot] of [1,0,2].entries()){
+        if(touch)await press('.spell.s'+slot)
+        else await p.keyboard.press('cer'[slot])
+        await p.waitForFunction(n=>game.practice.drill.index===n,i+1)
+      }
+      await p.waitForFunction(()=>document.querySelector('#comboHud strong').textContent==='Complete')
+      await capture('done')
+      await press('#comboHud')
+      await p.waitForSelector('.skillCombos')
+      assert.equal(await p.locator(final+' img[alt=Completed]').count(),1)
+      await press('.stopDrill')
+      await hint.waitFor({state:'hidden'})
+      if(touch){
+        await press('#training')
+        await press('#comboToggle')
+      }else{
+        await p.keyboard.press('7')
+        await p.keyboard.press('k')
+      }
+      await press('.skillCombos label')
+      await press('.skillCombos .gold')
+      await hint.waitFor()
+      assert.deepEqual(await p.evaluate(()=>[game.practice.drill.tier,game.practice.drill.repeat]),[0,true])
+      assert.deepEqual(errors,[])
+      await p.close()
+      console.log(width,'passed')
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

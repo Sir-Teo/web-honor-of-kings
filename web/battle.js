@@ -10,6 +10,8 @@ import {gankPing} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {practicePanel,updatePracticeDps} from './practice-ui.js'
 import {changePracticeHero} from './practice.js'
+import {comboHud} from './combo-ui.js'
+import {startCombo} from './skill-combos.js'
 import {showMvp} from './mvp.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
@@ -52,12 +54,13 @@ import {field,crystalStart} from './field.js'
 import {art} from './heroes.js'
 import {stickMarkup,combatMarkup,applyTouchLayout,layoutFor,controlNodes,orientation,followZone} from './touch-layout.js'
 
-export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session){
+export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session,drill){
   const g=session??new Match(pick,settings,(key,volume,pan)=>{
     if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
     sound(key,volume*.35,undefined,0,false,pan)
   },pool,botSpells,level,botLoadouts,opponent),p=g.player
   p.common=common
+  if(drill)startCombo(g,drill.tier,drill.repeat)
   const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
   const $=s=>root.querySelector(s)
@@ -72,7 +75,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="vote" hidden>
       <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
     </div>
-    <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice<small></small></button>':''}</div>
+    <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice<small></small></button><button id="comboHud" hidden aria-haspopup="dialog" aria-live="polite"></button>':''}</div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
       <b>Select an allied tower or minion</b>
@@ -408,6 +411,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function again(){loadBattle(pick,common)}
   const training=$('#training')
+  const updateCombo=training&&comboHud($('#comboHud'),g,()=>{
+    training.click()
+    dialog.querySelector('#comboToggle').click()
+  })
   if(training)training.onclick=()=>{
     pauseMatch()
     // Bind the new kit to fresh controls and models while the simulation
@@ -416,7 +423,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!changePracticeHero(g,hero,spell))return
       loadBattle(hero,spell,g)
     }
-    practicePanel(dialog,g,{again,mini,change,leave:()=>quit(),resume:jumped=>{
+    practicePanel(dialog,g,{again,mini,change,desktop,leave:()=>quit(),resume:jumped=>{
       if(jumped)setFreeCamera(false)
       refreshShop();resume()
     }})
@@ -934,6 +941,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       if(g.practice&&dialog.open&&!e.repeat){
         const key=e.key.toLowerCase()
+        if(key==='k')dialog.querySelector('#comboToggle')?.click()
         if(key==='h'||key==='j'){
           const command=key==='h'?'#changeHero':'[data-jungle]'
           dialog.querySelector('.practiceCommands:not([hidden]) '+command)?.click()
@@ -1179,7 +1187,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       pendingAttack=null
       acc-=1/30
     }
-    if(training)updatePracticeDps(training.lastElementChild,g)
+    if(training){
+      updatePracticeDps(training.lastElementChild,g)
+      updateCombo(desktop(),bindings)
+    }
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()
       sound('recall',.35,recallAudio.signal,Math.max(0,recallDuration-(p.recall-g.time)))

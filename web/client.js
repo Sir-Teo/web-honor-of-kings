@@ -536,7 +536,10 @@ function draft(library=false,setup){
       const detail=i===skills.length?'Passive':cd+'s base'+(i<3&&h.mana?' · '+h.cost[i]+' MP':'')
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
       bio.querySelector('#description').innerHTML=`<button id="skillDetails" aria-haspopup="dialog" aria-keyshortcuts="D" title="Skill details (D)"><b>${name}</b><small>${detail}</small> ›</button><p>${desc}</p>`
-      bio.querySelector('#skillDetails').onclick=()=>showSkillPreview(dialog,h,i,settings,save)
+      bio.querySelector('#skillDetails').onclick=()=>showSkillPreview(dialog,h,i,settings,save,library?drill=>{
+        dialog.close()
+        chooseOpponent(dialog,pick,current(),(b,enemy,spell)=>launch(b,enemy,spell,drill))
+      }:undefined)
       bio.querySelector('#description').scrollTop=0
     }
     info(0)
@@ -611,7 +614,7 @@ function draft(library=false,setup){
     launch(e.currentTarget)
   }
   if(library)root.querySelector('#practice').onclick=()=>chooseOpponent(dialog,pick,current(),launch)
-  async function launch(b,opponent,spell=current()){
+  async function launch(b,opponent,spell=current(),drill){
     stopSounds();sound('select')
     b.disabled=true;b.textContent='Loading…'
     try{
@@ -622,7 +625,7 @@ function draft(library=false,setup){
       start(root,dialog,assignment,last=>{
         if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
         draft(!!opponent,practice?{pick,practice}:undefined)
-      },spell,pool,home,botSpells,level,botLoadouts,opponent)
+      },spell,pool,home,botSpells,level,botLoadouts,opponent,null,drill)
     }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
   }
 }

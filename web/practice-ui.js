@@ -4,6 +4,8 @@ import {commonSkills,canTeleport} from './common.js'
 import {maxLevel} from './skill-order.js'
 import {practiceCommand,practiceTeleport,comboDps,comboGap,targetVisionSeconds} from './practice.js'
 import {bindCampGuide} from './camp-guide.js'
+import {showCombos} from './combo-ui.js'
+import {startCombo} from './skill-combos.js'
 
 export function chooseOpponent(dialog,pick,spell,launch,change){
   const roster=heroes
@@ -174,7 +176,7 @@ export function practicePanel(dialog,g,actions){
   const {resume,again,leave,mini}=actions
   const state=g.practice
   dialog.innerHTML=`<section class="practicePanel">
-    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><button id="damageToggle" aria-expanded="false" aria-controls="damageStats">Damage</button><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
+    <header><img src="assets/practice-light.png" alt=""><h2>Practice</h2><button id="comboToggle" aria-keyshortcuts="K" title="Skill combos (K)" aria-haspopup="dialog">Combos</button><button id="damageToggle" aria-expanded="false" aria-controls="damageStats">Damage</button><button id="practiceTeleport"><img src="assets/skills/common-teleport.png" alt="">Teleport</button></header>
     ${damageReport(g)}
     <div class="practiceCommands">
     <div class="practiceSwitches"><button data-action="ai">Enemy AI</button><button data-action="waves">Minion waves</button><button data-jungle>Jungle map</button></div>
@@ -192,6 +194,11 @@ export function practicePanel(dialog,g,actions){
     <footer><button id="leave">Heroes</button><button id="replay">Restart</button><button id="resume" class="gold" autofocus>Resume</button></footer>
   </section>`
   const panel=dialog.firstElementChild
+  panel.querySelector('#comboToggle').onclick=()=>showCombos(g.player.hero,g.settings,actions.desktop(),{
+    practice:state,
+    begin:({tier,repeat})=>{startCombo(g,tier,repeat);resume()},
+    stop:()=>{state.drill=null;resume()}
+  })
   const sides=[...panel.querySelectorAll('.trainees section')]
   const toggle=panel.querySelector('#damageToggle')
   const report=panel.querySelector('#damageStats')
