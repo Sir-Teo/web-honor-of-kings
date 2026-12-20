@@ -31,7 +31,7 @@ import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
-import {registerVariation,layeredPose,fadeBody,loadActor,motion,animate,setArmor} from './models.js'
+import {layeredPose,fadeBody,loadActor,motion,animate,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -478,7 +478,6 @@ function draft(library=false,setup){
       if(!reduced.matches&&restClips(h.id,'Idle').length){
         body.rest={clips:{Idle:clip},anticipate:.3}
         for(const key of restClips(h.id,'Idle'))motion(h.id,key).then(rest=>{
-          registerVariation(body,clip,rest)
           body.rest.clips[key]=rest
         }).catch(console.warn)
       }

@@ -68,11 +68,12 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
       // Devara's two conditional poses animate 34 bones. Keep the other
       // mesh bones on the live idle clock even during full-weight playback.
       const partial=id===537&&(action==='Spell1_Rest'||action==='Spell3_1')
-      if(weight<1||partial&&idle){
+      const overIdle=!!idle&&(weight<1||partial)
+      if(weight<1||overIdle){
         reset()
         if(idle)animate(model,idle,now/1000)
       }
-      animate(model,clip,Math.min(t,duration),false,!run,weight)
+      animate(model,clip,Math.min(t,duration),false,!run,weight,overIdle)
       if(showcase)return showcaseFrame(id,action,t,weight,aspect)
       if(id===105&&action==='Spell2'){
         // The gauntlets clear 5.7 stage units during frames 6–19.

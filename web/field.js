@@ -32,7 +32,7 @@ import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
-import {castPose,recoverableCast} from './cast-motion.js'
+import {castPose} from './cast-motion.js'
 import {portalEffects} from './portal-effects.js'
 import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
@@ -87,7 +87,7 @@ import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {battleClips,legacyClips} from './battle-clips.js'
-import {action,art,dajiEffects,thunderClips} from './heroes.js'
+import {art,dajiEffects,thunderClips} from './heroes.js'
 
 const colors=['#5ad5ff','#ff5c60']
 const tex=async key=>{
@@ -256,9 +256,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       body.dashRoot=Object.values(body.bones).find(b=>b.name==='Bip001')
     }
     if(id===106)body.releaseFan=splitFan(body)
-    if(u.hero)for(let i=0;i<3;i++){
-      if(recoverableCast(id,i))registerVariation(body,body.clips.Idle,body.clips[action(u.hero,i)])
-    }
     if(id===167){
       // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
       const mount=new T.Group(),cloud=await prop('nimbus')
@@ -297,14 +294,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
       for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
         if(disposed)return
-        registerVariation(body,body.clips.Idle,clip)
         body.clips[name]=clip
       }).catch(console.warn)
     }
     // Optional variations never hold up entry to a match.
     if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
       for(const key of restClips(id,base))motion(id,key).then(clip=>{
-        registerVariation(body,body.clips[base],clip)
         body.clips[key]=clip
       }).catch(console.warn)
     }
@@ -874,7 +869,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
             m.rotation.y=swing.yaw
             if(swing.weight){
               const base=(legacy?m.legacyClips:m.clips)[swing.base]
-              animate(m,base,swing.elapsed,legacy||wings,false,swing.weight)
+              animate(m,base,swing.elapsed,legacy||wings,false,swing.weight,true)
               // Carry the hover cycle across the end of the attack lock.
               if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}
             }

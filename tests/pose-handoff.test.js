@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Texture} from '../web/lib/three.module.min.js'
+import {instantiate,animate,layeredPose} from '../web/models.js'
+import {heroes} from '../web/heroes.js'
+import {battleClips,legacyClips} from '../web/battle-clips.js'
+
+const load=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
+const actor=({nodes,parts})=>instantiate(nodes,parts,new Texture(),null,null,true)
+const motion=(id,name)=>load(id+'-'+name.toLowerCase())
+
+test('every battle clip starts on the same skeleton after any other battle clip',()=>{
+  for(const hero of [...heroes,{id:'legacy'}]){
+    const {id}=hero,model=actor(load(id))
+    const clips=(id==='legacy'?legacyClips:battleClips(hero)).map(name=>[name,motion(id,name)])
+    const values=Object.values(model.bones).flatMap(b=>[b.position,b.quaternion,b.scale])
+    for(const [name,c] of clips){
+      animate(model,c,.08,false,true)
+      const expected=values.map(v=>v.clone())
+      for(const [prior,other] of clips){
+        animate(model,other,.65*(other.rows.length-1)/other.rate,false,true)
+        animate(model,c,.08,false,true)
+        assert.ok(values.every((v,i)=>v.equals(expected[i])),id+' '+prior+' into '+name)
+      }
+    }
+  }
+})
+
+test('Wuyan stun restores the spin parent even if no earlier idle frame rendered',()=>{
+  const data=load(117),m=actor(data)
+  const root=m.getObjectByName('Bone001')
+  const rest=root.quaternion.clone()
+  animate(m,motion(117,'Spell3'),.2)
+  assert.ok(root.quaternion.angleTo(rest)>3)
+  animate(m,motion(117,'Stun'),.05)
+  assert.ok(root.quaternion.equals(rest))
+})
+
+test('overlaid poses retain the underlying animation and release their extra channels',()=>{
+  const model=actor(load(538))
+  const base=motion(538,'Run'),layer=motion(538,'Spell4_Idle')
+  const [k,p]=base.tracks.find(([key,prop])=>!layer.tracks.some(t=>t[0]===key&&t[1]===prop))
+  animate(model,base,.24)
+  const expected=model.bones[k][p].clone()
+  layeredPose(model,base,layer,{baseTime:.24,elapsed:.1,weight:.65})
+  assert.ok(model.bones[k][p].equals(expected))
+  const clean=actor(load(538)),next=motion(538,'Dead')
+  for(const m of [model,clean])animate(m,next,.18,false,true)
+  for(const [key,b] of Object.entries(model.bones))for(const prop of ['position','quaternion','scale'])
+    assert.ok(b[prop].equals(clean.bones[key][prop]),b.name+' '+prop)
+})

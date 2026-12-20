@@ -105,7 +105,8 @@ async function modelFactory(id,model){
   map.colorSpace=T.SRGBColorSpace
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
-  const make=()=>instantiate(nodes,parts,map,suit,wings)
+  const hero=typeof id==='number'||id==='537'||id==='legacy'
+  const make=()=>instantiate(nodes,parts,map,suit,wings,hero)
   if(id!==167&&id!==153)return make
   return ()=>{
     const body=make()
@@ -115,8 +116,9 @@ async function modelFactory(id,model){
   }
 }
 
-export function instantiate(nodes,parts,map,suit,wings){
+export function instantiate(nodes,parts,map,suit,wings,hero=false){
   const group = new T.Group()
+  if(hero)group.bindNodes=nodes
   const bones={}
   for(const [key,tr] of Object.entries(nodes)) {
     const b=bones[key]=new T.Bone()
@@ -193,7 +195,27 @@ export function registerVariation(model,base,clip){
   model.variations.set(clip,extra.map(([key,prop])=>model.bones[key][prop]))
 }
 
-export function animate(model,clip,elapsed,alternate=false,once=false,weight=1) {
+// The APK omits constant channels from some clips. A Wuyan spin animates
+// the parent of Bip001, for example, but Stun never writes that rotation.
+// Cache the difference by clip pair. Only the rig holds mutable bone values.
+const omissions=new WeakMap()
+function restoreOmitted(model,from,to){
+  if(!from||from===to)return
+  let pairs=omissions.get(to)
+  if(!pairs){
+    pairs={keys:new Set(to.tracks.map(t=>t.join())),missing:new WeakMap()}
+    omissions.set(to,pairs)
+  }
+  let missing=pairs.missing.get(from)
+  if(!missing){
+    missing=from.tracks.filter(t=>!pairs.keys.has(t.join()))
+    pairs.missing.set(from,missing)
+  }
+  for(const [key,prop] of missing)
+    model.bones[key][prop].fromArray(model.bindNodes[key][prop==='quaternion'?'rotation':prop])
+}
+
+export function animate(model,clip,elapsed,alternate=false,once=false,weight=1,overlay=false) {
   if(model.variations&&model.currentClip!==clip){
     if(model.restoreTracks)for(const [value,saved] of model.restoreTracks)value.copy(saved)
     model.restoreTracks=model.variations.get(clip)?.map(value=>[value,value.clone()])
@@ -207,6 +229,15 @@ export function animate(model,clip,elapsed,alternate=false,once=false,weight=1) 
   if(model.openWing){
     model.openWing.visible=alternate
     model.foldedWing.visible=!alternate
+  }
+  if(model.bindNodes){
+    if(overlay)model.overlayClip=clip
+    else{
+      restoreOmitted(model,model.baseClip,clip)
+      restoreOmitted(model,model.overlayClip,clip)
+      model.baseClip=clip
+      model.overlayClip=null
+    }
   }
   const {rows,rate,tracks}=clip
   // A newly loaded pose can have a start time ahead of the render clock.
@@ -237,7 +268,7 @@ const q=new T.Quaternion(),v=new T.Vector3(),blendQ=new T.Quaternion(),blendV=ne
 // Idle underneath them and blend the two long flourishes at both ends.
 export function layeredPose(model,base,clip,pose){
   animate(model,base,pose.baseTime??0)
-  animate(model,clip,pose.elapsed,false,true,pose.weight)
+  animate(model,clip,pose.elapsed,false,true,pose.weight,true)
 }
 
 // Overlay the original hit pose only after sampling the normal animation.
