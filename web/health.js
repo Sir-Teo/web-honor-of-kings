@@ -122,7 +122,7 @@ export async function healthBars(game,reduced){
     ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
     ctx.fillText(label,x+12,y-13)
   }
-  function drawHealth(ctx,u,x,y,width,selection,smiteAim){
+  function drawHealth(ctx,u,x,y,width,selection,smiteAim,hideName){
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -300,7 +300,7 @@ export async function healthBars(game,reduced){
     }else if(u===player&&u.rageEnd>t){
       ctx.fillStyle='#ffdc8b'
       ctx.fillText('Rage ×'+u.rage,87*k,-8)
-    }else if(showName(u,player,game.settings.heroNames)){
+    }else if(!hideName&&showName(u,player,game.settings.heroNames)){
       ctx.font='bold '+Math.max(11,23*k)+'px HoK'
       ctx.fillStyle=u===player?'#fff3c4':u.team===player.team?'#d6f1ff':'#ffdfd4'
       ctx.strokeStyle='#061522'
@@ -347,62 +347,116 @@ export function heroBounds(u,body,screen,scale){
 
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,focus){
-  const priority=u=>u===player||u===focus?.u?0:u.team!==player.team?1:2
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[]){
+  const priority=u=>u===player||u===watched?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
+  const focus=entries.find(b=>b.u===watched)?.body
+  const bodies=entries.map(b=>b.body).filter(Boolean)
+  const deferred=[]
+  // Narrow the other bars gradually as squads converge. Use the original
+  // positions for the whole group so layout order never changes density.
   for(const bar of entries){
+    const {x,y,width}=bar
+    let density=0
+    if(bodies.length>=4)for(const other of entries){
+      if(other===bar)continue
+      const distance=Math.max(Math.abs(x-other.x),1.4*Math.abs(y-other.y))/width
+      density+=Math.min(1,Math.max(0,2.5-distance))
+    }
+    bar.density=density
+  }
+  const blockers=[...placed,...hud]
+  for(const bar of entries){
+    bar.hideName=false
+    if(bar.u!==watched&&bar.density>2){
+      const minimum=Math.min(bar.width,186*.32)
+      bar.width=Math.max(minimum,bar.width*(1-.25*Math.min(1,(bar.density-2)/3)))
+    }
     const {u,x,y,width}=bar,k=Math.max(.32,width/186)
-    let top=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:
-      Math.ceil(17*k)+(showName(u,player,names)?20:2)
+    const badge=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:0
+    const name=!badge&&showName(u,player,names)
+    // In a team fight, fit the optional text after the HP, level and
+    // timed indicators. Units elsewhere on the map must have no effect.
+    const defer=name&&!bar.warningSize&&bar.density>=4
+    let top=badge||Math.ceil(17*k)+(name&&!defer?20:2)
     if(bar.warningSize){
       top+=bar.warningSize
       bar.warningTop=top
     }
-    const gauge=u===player&&u.hiddenUntil>t?(u.dagger?.until>t?40:32)*k+(u.recall>t?7:0)+4:0
-    const bottom=Math.ceil(Math.max(gauge,(u.captivated>t?80:43)*k))+2
+    const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
+    const belowMana=(marked?40:32)*k
+    const gauge=u===player&&u.hiddenUntil>t?belowMana+(u.recall>t?7:0)+4:0
+    const marks=u.mark?.until>t&&u.mark.left?31*k+1.5*Math.max(11,24*k):0
+    const casting=u.recall>t?belowMana+5:0
+    const hearts=u.captivated>t?30*k+.8*Math.max(19,width*.26):0
+    const bottom=Math.ceil(Math.max(gauge,marks,casting,hearts,43*k))+2
     const left=149*k,right=97*k
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
-    const obstacles=focus?[focus,...placed]:placed
-    const neighbors=obstacles.filter(b=>x-left<b.right&&x+right>b.left)
+    // Keep the watched bar anchored when a different character runs
+    // underneath it. Other bars can make room for the entire group.
+    const obstacles=u===watched?(focus?[focus]:[]):bodies
+    const neighbors=blockers.filter(b=>x-left<b.right&&x+right>b.left)
+    const nearby=obstacles.filter(b=>x-left<b.right&&x+right>b.left)
+    // A third row can be necessary when two squads meet on a narrow screen.
+    const limit=y-width*(neighbors.length>=2?2:1.2)
     const options=[below?Math.max(y,below):y]
+    for(const b of nearby)options.push(b.top-bottom)
     for(const b of neighbors){
       options.push(b.top-bottom)
-      if(b!==focus&&b.bottom+top<=y+width*.35)options.push(b.bottom+top)
+      if(b.bottom+top<=y+width*.35)options.push(b.bottom+top)
     }
-    const cost=offset=>{
-      let score=Math.abs(offset-y)
-      if(offset<top)score+=(top-offset)*3
-      for(const b of neighbors){
+    const cost=(side,offset)=>{
+      let score=Math.abs(offset-y)+Math.abs(side-x)
+      if(offset<top)score+=(top-offset)*8
+      for(const b of side===x?nearby:obstacles){
+        if(side-left>=b.right||side+right<=b.left)continue
+        const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
+        if(overlap>0)score+=overlap*(b===focus?32:b===bar.body?9:5)
+      }
+      for(const b of side===x?neighbors:blockers){
         const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
         if(overlap>0){
-          const cover=Math.min(x+right,b.right)-Math.max(x-left,b.left)
-          score+=overlap*(b===focus?16:Math.max(.18,cover/(246*k))*12)
+          const cover=Math.min(side+right,b.right)-Math.max(side-left,b.left)
+          if(cover>0)score+=overlap*Math.max(.4,cover/(246*k))*32
         }
       }
       return score
     }
     let best=Infinity
     for(const offset of options){
-      if(offset<y-width*1.2||below&&offset<below)continue
-      const score=cost(offset)
+      if(offset<limit||below&&offset<below)continue
+      const score=cost(x,offset)
       if(score<best){bar.y=offset;best=score}
     }
     // Slide a level badge clear of its neighbor. If stacking would hide
     // the watched hero or run into the effect strip, use the nearest side.
     const leap=below&&best>width&&y<below+top+bottom
-    const crowd=focus&&focus.u!==u&&best>width*.35
-    if(best>0&&neighbors.length){
-      for(const b of neighbors)for(const side of [b.left-right-2,b.right+left+2])for(const line of crowd?options:[options[0]]){
-        if(line<top||line<y-width*1.2)continue
-        const score=Math.abs(side-x)+Math.abs(line-y)
-        if(!leap&&Math.abs(side-x)>width*(crowd?.95:.28))continue
-        if(score>=best||side<left||side+right>screenWidth)continue
-        if(strip&&side+right>strip.left&&side-left<strip.right&&line-top<strip.bottom)continue
-        if(obstacles.some(p=>side-left<p.right&&side+right>p.left&&line-top<p.bottom&&line+bottom>p.top))continue
-        bar.x=side;bar.y=line;best=score
+    const crowd=bodies.length&&watched!==u&&best>width*.35
+    if(best>0&&(neighbors.length||nearby.length)){
+      const lines=crowd?[...options,...blockers.map(b=>b.top-bottom)]:[options[0]]
+      for(const b of [...neighbors,...nearby])for(const side of [b.left-right-2,b.right+left+2]){
+        const shift=Math.abs(side-x)
+        if(shift>width*(leap?1.45:crowd?1:.28))continue
+        if(shift>=best||side<left||side+right>screenWidth)continue
+        for(const line of lines){
+          if(line<top||line<limit||shift+Math.abs(line-y)>=best)continue
+          if(strip&&side+right>strip.left&&side-left<strip.right&&line-top<strip.bottom)continue
+          const score=cost(side,line)
+          if(score<best){bar.x=side;bar.y=line;best=score}
+        }
       }
     }
-    placed.push({x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom})
+    const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
+    placed.push(box)
+    blockers.push(box)
+    if(defer)deferred.push({bar,box})
+  }
+  for(const {bar,box} of deferred){
+    const top=box.top-18
+    const overlap=b=>b!==box&&box.left<b.right&&box.right>b.left&&top<b.bottom&&box.top>b.top
+    bar.hideName=top<0||blockers.some(overlap)||bodies.some(overlap)||!!(strip&&
+      top<strip.bottom&&box.left<strip.right&&box.right>strip.left)
+    if(!bar.hideName)box.top=top
   }
   return entries.reverse()
 }

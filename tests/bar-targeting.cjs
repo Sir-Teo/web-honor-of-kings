@@ -11,7 +11,7 @@ async function run(){
     // Observe final draw positions, independently of the hit rectangles.
     await p.route('**/health.js',async route=>{
       const response=await route.fetch()
-      const body=(await response.text()).replace('function drawHealth(ctx,u,x,y,width,selection,smiteAim){',
+      const body=(await response.text()).replace('function drawHealth(ctx,u,x,y,width,selection,smiteAim,hideName){',
         '$& (window.drawnBars??=new Map()).set(u,{x,y:y+3,width})')
       await route.fulfill({response,body})
     })

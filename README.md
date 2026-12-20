@@ -244,7 +244,9 @@ Under **Settings → Battle**, [Camera elevation and Hero names](https://crypto-
 
 Set names to **Enemies** or **Everyone** to see visible heroes’ names above their health bars. Names default to **Off**. Target HP, control effects, level-up notices and brush status take priority. Run `node tests/elevation.cjs` to check visibility, camera scale, mouse aiming and orientation changes.
 
-Nearby health bars make room for the head and torso of your hero or the ally you are watching. WebGL and Canvas project the animated bones from the APK, including during a vault or transformation. The spacing and placement rules are browser adaptations. Run `node tests/hero-visibility.cjs` to check a duel, an airborne hero, a group fight and spectator view.
+Nearby health bars make room for the head and torso of your hero or the ally you are watching. WebGL and Canvas project the animated bones from the APK, including during a vault or transformation. During team fights, other bars can narrow by up to 25%. Names temporarily disappear where they would cover a hero, another bar or a control. Tap or click a bar at its displayed position to target that enemy.
+
+These spacing rules are browser adaptations. In tight groups, the layout gives priority to the watched hero, health bars and targeting controls. Other heroes can still be partially covered. Run `node tests/hero-visibility.cjs` to check a duel, a vault, a ten-hero fight and spectator view. Run `node tests/bar-targeting.cjs` to check targeting after zooming and resizing.
 
 In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. Pausing stops the countdown. Changing the plan, offer or inventory starts a fresh countdown. The option defaults to off.
 

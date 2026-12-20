@@ -427,7 +427,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const inset=aimInset(root.querySelector('#aimInset'),game,radar,bar,aspect)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
-  let shopRight=0,shopBottom=0,strip
+  const hudElements=[...root.querySelectorAll('#portraits,#allies,#score')]
+  let shopRight=0,shopBottom=0,strip,hudBounds=[]
   function measureHud(){
     const shop=purchaseArea?.getBoundingClientRect()
     shopRight=shop?.right||0
@@ -435,6 +436,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // In landscape the effect row fills the gap between portraits and score.
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
+    hudBounds=hudElements.map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
@@ -465,7 +467,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   resize()
   hudObserver=new ResizeObserver(measureHud)
-  for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs])if(el)hudObserver.observe(el)
+  for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs,...hudElements])if(el)hudObserver.observe(el)
   const player=game.player
   const screen=(object,z=0)=>{
     const p=displayPoint(object)
@@ -1385,7 +1387,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         drawControlParticle(ctx,u,t,x,barY-height*tilt*s,s,reduced.matches)
-        bars.push({u,x,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
+        const body=flat&&!flat.actors.drawn.has(u)?
+          {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u),screen,s)
+        bars.push({u,x,body,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
       else{
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
@@ -1456,9 +1460,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const occupied=[]
     if(stealth)for(const b of bars)stealth.prepare(b)
     const watched=player.hp?player:game.input.spectator
-    const focus=watched?.hp&&!hidden.has(watched)&&(!flat||flat.actors.drawn.has(watched))?
-      heroBounds(watched,models.get(watched),screen,s):null
-    const sorted=placeBars(edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars,player,t,occupied,game.settings.heroNames,strip,w,focus)
+    const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds)
     occupied.push(...structures)
     if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
       drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
@@ -1488,13 +1491,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     // below the fight when it would occupy the line used for hero names.
     const names=game.settings.heroNames
     root.classList.toggle('namesCrowded',(names==='enemy'||names==='all')&&
-      sorted.some(b=>(names==='all'||b.u.team!==player.team)&&Math.abs(b.x-w/2)<Math.min(190,w*.48)&&
+      sorted.some(b=>!b.hideName&&(names==='all'||b.u.team!==player.team)&&Math.abs(b.x-w/2)<Math.min(190,w*.48)&&
         b.y>h*.11&&b.y<h*.29+28))
     if(stealth)root.classList.toggle('shadowCrowded',sorted.some(b=>b.warning&&
       Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
-      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim)
+      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName)
       stealth?.draw(ctx,b)
       if(b.u.captivated>t&&hearts[2]?.naturalWidth){
         const size=Math.max(19,b.width*.26)

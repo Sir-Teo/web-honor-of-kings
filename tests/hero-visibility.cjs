@@ -33,7 +33,8 @@ async function run(){
               return {id:game.heroes.indexOf(b.u),left:x-56*k,right:x+190*k,
                 top:Math.round(b.y)-17*k,bottom:Math.round(b.y)+43*k}
             })
-            window.layout={bones,bars,s,canvas:!!flat,step:window.step}
+            window.layout={bones,bars,s,canvas:!!flat,step:window.step,
+              ready:sorted.every(b=>models.get(b.u)?.visible&&(!flat||flat.actors.drawn.has(b.u)))}
           }
           for(const b of sorted){`)
         await route.fulfill({response,body})
@@ -54,7 +55,7 @@ async function run(){
       })
       await press('.confirm button')
       async function check(n,label){
-        await p.waitForFunction(n=>window.layout?.step===n&&layout.bars.length>=2,n)
+        await p.waitForFunction(n=>window.layout?.step===n&&layout.ready&&layout.bars.length>=2,n)
         const scene=await p.evaluate(()=>layout)
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+label+width+'.jpg',scale:'css'})
         const {bones,bars,s}=scene
@@ -95,6 +96,15 @@ async function run(){
       })
       await check(3,'crowd')
       await p.evaluate(()=>{
+        window.saved=game.heroes.map(({x,y})=>({x,y}))
+        const spots=[[0,0],[-3,-1.9],[-5,-3],[3,-1.9],[6,-3],[-6,3],[-3,1.9],[0,2.5],[3,1.9],[6,3]]
+        spots.forEach(([x,y],i)=>Object.assign(game.heroes[i],{x:50+x,y:50+y}))
+        window.step++
+      })
+      const group=await check(4,'team')
+      assert.equal(group.length,10)
+      await p.evaluate(()=>{
+        game.heroes.forEach((u,i)=>Object.assign(u,saved[i]))
         const u=game.heroes[1]
         Object.assign(u,{x:50,y:50,face:{x:0,y:1}})
         Object.assign(game.player,{hp:0,deadUntil:200})
@@ -103,10 +113,10 @@ async function run(){
         for(const i of [6,7])Object.assign(game.heroes[i],{x:80,y:30})
         window.step++
       })
-      await check(4,'spectate')
+      await check(5,'spectate')
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,height,'duel, airborne, group and spectator projections passed')
+      console.log(width,height,'duel, airborne, group, ten-hero fight and spectator projections passed')
     }
   }finally{await browser.close()}
 }
