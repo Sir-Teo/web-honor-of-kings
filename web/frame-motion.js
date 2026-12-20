@@ -142,7 +142,7 @@ export function frameMotion(game,hidden){
       if(!progress){flight.notes.push(n);continue}
       const p=copy(n)
       noteFrame(game,p,dt*progress,hidden)
-      flight.notes.push(p)
+      if(n.u.team===game.player.team||inSight(game,p,game.player.team))flight.notes.push(p)
     }
     flight.timeShots.length=0
     for(const shot of game.timeShots||[]){

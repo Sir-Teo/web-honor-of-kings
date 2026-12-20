@@ -32,16 +32,6 @@ export function songRings(assets,slot,age,beat,radius,reduced,draw){
   }
 }
 
-// Keep only observed positions. Break the strip on lost vision, skipped
-// frames or replay seeks so it cannot trace a hidden route across the map.
-export function sampleTrail(points,now,head,life){
-  const last=points.at(-1)
-  if(last&&(now<last.t||now-last.t>.12))points.length=0
-  if(last?.t===now)points.pop()
-  points.push({t:now,...head})
-  while(points.length>2&&points[1].t<=now-life)points.shift()
-}
-
 // A ribbon has one left/right pair for each age along the trail. Clamp
 // both ends to the last seen position on launch and after a final hit.
 export function trailPositions(points,now,life,width,array,facing){
@@ -49,7 +39,9 @@ export function trailPositions(points,now,life,width,array,facing){
   let j=points.length-1
   for(let i=0;i<count;i++){
     const t=now-life*i/(count-1)
-    while(j>1&&points[j-1].t>t)j--
+    // Replay ages are Float32. Choose the same outgoing tangent as the
+    // live tick even when a stored corner rounds up by a few nanoseconds.
+    while(j>1&&points[j-1].t>t+1e-6)j--
     const b=points[j],a=points[j-1]
     const f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)))
     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z

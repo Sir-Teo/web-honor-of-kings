@@ -74,7 +74,7 @@ export function changePracticeHero(g,hero,common){
   old.retired=true
   old.onPurchase=null
   for(const key of ['guard','unlimited'])if(mode[key].delete(old))mode[key].add(p)
-  for(const key of ['queue','shots','notes','fireballs','cinders','daggers','dajiShots','feathers',
+  for(const key of ['queue','shots','notes','noteTails','fireballs','cinders','daggers','dajiShots','feathers',
     'timeShots','timeFields','judgments','sunArrows','oakBolts','bombs','rockets','airships','scouts']){
     g[key]=g[key].filter(a=>a.u!==old&&a.shot?.u!==old)
   }

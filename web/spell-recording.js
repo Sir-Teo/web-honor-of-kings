@@ -1,3 +1,5 @@
+import {noteTrailLife,replayTrail} from './note-trail.js'
+
 // Each row starts with seconds since release. Only record fields consumed
 // by the field renderers. Keep launch vectors separate from mutable paths.
 const xy=['x','y']
@@ -27,7 +29,7 @@ function initial(s){
 }
 
 export function spellRecorder(units){
-  const paths=[],active=new Map()
+  const paths=[],active=new Map(),seenNotes=new WeakSet()
   function sample(key,s,t,owner){
     if(s.drawing||key==='fireballs'&&!s.launched||
       (key==='feathers'||key==='judgments')&&t<s.release)return
@@ -39,6 +41,10 @@ export function spellRecorder(units){
       if(from==null||s.target&&target==null)return
       if(path)path.until=t
       path={key,from,target,at:t,props:initial(s),points:[]}
+      if(key==='notes'){
+        if(active.has(s))delete path.props.origin
+        seenNotes.add(s.trail)
+      }
       if(key==='melee')path.props.sweep={...s.sweep}
       if(key==='timeFields')path.props.color=s.shot.color
       active.set(s,path)
@@ -60,6 +66,16 @@ export function spellRecorder(units){
     for(const key of lists){
       for(const s of g[key])sample(key,s,g.time,key==='timeFields'?s.shot.u:s.u)
     }
+    // A point-blank hit may retire between two captures. Record the strip
+    // at impact, with zero active time so it cannot spawn a second head.
+    for(const {trail,u,start,origin} of g.noteTails){
+      if(seenNotes.has(trail))continue
+      seenNotes.add(trail)
+      const from=units.get(u)?.id
+      if(from==null)continue
+      const {x,z}=trail.at(-1)
+      paths.push({key:'notes',from,at:g.time,until:g.time,props:{start,origin},points:[0,x,z,0]})
+    }
     for(const u of g.heroes){
       if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)
       if(u.blade?.x!=null)sample('blade',u.blade,g.time,u)
@@ -67,6 +83,9 @@ export function spellRecorder(units){
     for(const s of g.shots)if(s.sweep&&!s.done&&s.meleeAt!=null)sample('melee',s,g.time,s.u)
     for(const [s,path] of active)if(path.last!==g.time){
       path.until=g.time
+      // The simulation removes the note on this tick. Save its actual
+      // endpoint for the fading strip without extending the projectile.
+      if(path.key==='notes')path.tip={x:s.x,y:s.y,remaining:s.remaining}
       active.delete(s)
     }
   }
@@ -105,15 +124,31 @@ export function spellPlayback(game,units,paths=[],end,floor){
   const times=paths.map(p=>p.at)
   const span=paths.reduce((max,p)=>Math.max(max,(p.until??end)-p.at),0)
   return t=>{
+    const trails=new Map()
+    game.noteTails.length=0
     for(const key of lists)game[key].length=0
     for(const u of game.heroes)u.fan=u.blade=null
     const last=floor(times,t)
     let first=last
-    while(first>0&&t-times[first-1]<=span)first--
+    while(first>0&&t-times[first-1]<=span+noteTrailLife)first--
     for(let i=Math.max(0,first);i<=last;i++){
       const path=paths[i]
+      let ribbon
+      if(path.key==='notes'&&(path.until==null||t<path.until+noteTrailLife)){
+        const key=path.from+'/'+path.props.start
+        ribbon=trails.get(key)
+        if(!ribbon){
+          ribbon={points:[]}
+          trails.set(key,ribbon)
+        }
+        replayTrail(ribbon.points,path,t)
+      }
       if(t>=path.until)continue
       const s=position(path,t,floor),u=units[path.from].u
+      if(ribbon){
+        ribbon.active=true
+        s.trail=ribbon.points
+      }
       if(path.target!=null)s.target=units[path.target].u
       if(path.key==='fan'||path.key==='blade')u[path.key]=s
       else if(path.key==='melee')game.shots.push({...s,u})
@@ -122,6 +157,9 @@ export function spellPlayback(game,units,paths=[],end,floor){
         else s.u=u
         game[path.key].push(s)
       }
+    }
+    for(const {active,points} of trails.values()){
+      if(!active&&points.length>1&&t-points.at(-1).t<noteTrailLife)game.noteTails.push({trail:points})
     }
     // Angela's five lanes are created left to right but launch center first.
     if(game.fireballs.length>1)game.fireballs.sort((a,b)=>a.lane-b.lane)

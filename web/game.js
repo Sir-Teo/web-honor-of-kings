@@ -130,6 +130,7 @@ export class Match{
     this.springs=[springGuard(0),springGuard(1)]
     this.warnings=[]
     this.notes=[]
+    this.noteTails=[]
     this.timeShots=[];this.timeFields=[]
     this.rockets=[];this.airships=[];this.bombs=[]
     this.roaming=[roamTeam(),roamTeam()]

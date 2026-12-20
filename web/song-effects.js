@@ -2,8 +2,9 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {trailStrip} from './meteor-storm.js'
-import {bounceTime,hymnDuration,tuneDuration} from './cai-yan.js'
-import {sampleTrail,songFrame,songRings,trailPositions} from './song-frame.js'
+import {hymnDuration,tuneDuration} from './cai-yan.js'
+import {noteHeight,sampleNote} from './note-trail.js'
+import {songFrame,songRings,trailPositions} from './song-frame.js'
 
 export async function songPools(scene,quality){
   const loader=new T.TextureLoader(),low=quality==='eco'
@@ -24,7 +25,19 @@ export async function songPools(scene,quality){
   if(trail){
     const strip=trailStrip(tracks.trail)
     strip.name='caiwenji_attack01_spell02 trail'
-    pools.trail=effectPool(scene,strip,trail,blend)
+    // Opposing casts need independent mutable position buffers.
+    const slots=[]
+    let used=0
+    pools.trail={
+      take(opacity){
+        if(used===slots.length)slots.push(effectPool(scene,strip,trail,blend))
+        return slots[used++].take(opacity)
+      },
+      finish(){
+        for(const pool of slots)pool.finish()
+        used=0
+      }
+    }
   }
   return {pools,tracks,low}
 }
@@ -58,7 +71,7 @@ export function songImpact(assets,age,radius,phase,reduced,place){
 export async function songEffects(scene,game,camera){
   const assets=await songPools(scene,game.settings?.quality)
   const {pools,tracks,low}=assets
-  const facing=new T.Vector3(),path=[]
+  const facing=new T.Vector3()
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -99,19 +112,21 @@ export async function songEffects(scene,game,camera){
         if(visible(point))note('sound',point,1.25+Math.sin(progress*Math.PI),2.2,reduced?0:progress*6,.72)
       }
     }
-    // Drafts have one Cai Yan. Even the longest chain ends before the
-    // next cast, so the ribbon can reuse one dynamic vertex buffer.
+    if(!low&&!reduced)camera.getWorldDirection(facing)
     for(const n of flight.notes){
-      const progress=n.target?1-n.remaining/bounceTime:0
-      const y=1.4+Math.sin(progress*Math.PI)
+      const y=noteHeight(n.remaining)
       const age=Math.max(0,t-n.start)
       const head=songFrame(assets,'note',reduced?.04:age%tracks.note.life)
       if(head)songTint(note('head',n,y,head.width*1.35,0,head.alpha),head.rgb)
       note('sound',n,y,2.65,reduced?0:age*7,.72)
-      if(!low&&!reduced)sampleTrail(path,t,{x:n.x,y,z:n.y},tracks.trail.life)
+      if(!low&&!reduced){
+        // A projected head is only valid for this display frame.
+        const path=n.trail.slice()
+        sampleNote(path,t,n)
+        songTrail(assets,path,t,1,facing)
+      }
     }
-    if(low||reduced||!flight.notes.length&&game.notes.length)path.length=0
-    else if(path.length>1)songTrail(assets,path,t,1,camera.getWorldDirection(facing))
+    if(!low&&!reduced)for(const {trail} of game.noteTails)songTrail(assets,trail,t,1,facing)
     for(const f of game.fx){
       if(f.kind!=='earworm'||!visible(f.p)||!inSight(game,f.p,team))continue
       songImpact(assets,t-f.start,f.r,f.bounce*2.4,reduced,(key,size,yaw,alpha,rgb)=>{
