@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 const {judgment}=require('../web/assets/echo.json')
+const {fan}=require('../web/assets/xiao-qiao.json')
 
 async function main(){
   const browser=await launch()
@@ -19,6 +20,7 @@ async function main(){
       const {vortexBlade}=await import('./fan.js')
       const {canvasStage}=await import('./canvas-stage.js')
       const {battleSkills}=await import('./battle-skills.js')
+      const {frameMotion}=await import('./frame-motion.js')
       const stage=canvasStage('eco')
       stage.setSize(320,200)
       const camera=new T.OrthographicCamera(-17,17,11,-11,.1,200)
@@ -34,7 +36,9 @@ async function main(){
           // contribute to the non-transparent pixel count.
           const scene=new T.Scene(),models=new Map()
           const g=new Match(h,{},null,heroes,null,undefined,null,h)
-          const effects=battleSkills(scene,g,camera,true)
+          const hidden=new Set(),visiblePoint=()=>true
+          const frames=frameMotion(g,hidden)
+          const effects=battleSkills(scene,g,camera,true,frames)
           await effects.stream(()=>false)
           const [u,v]=g.heroes
           g.bot=g.defend=()=>{}
@@ -56,7 +60,9 @@ async function main(){
             g.tick(1/30)
             if(blade)blade.updateFlight(u.blade,g.time,true)
             if(n%3)continue
-            effects.draw(new Set(),()=>true,models,false,.76)
+            frames.prepare(0,false)
+            frames.project(visiblePoint)
+            effects.draw(hidden,visiblePoint,models,false,.76)
             const visible=[]
             scene.traverseVisible(m=>{if((m.isMesh||m.isSprite)&&m.material.opacity)visible.push(m.name)})
             if(!visible.length)continue
@@ -81,6 +87,7 @@ async function main(){
     for(const r of rows){
       assert.equal(r.cast,true,JSON.stringify(r))
       assert.ok(r.peak>5,JSON.stringify(r))
+      if(r.hero==='Xiao Qiao'&&r.skill===1)assert.ok(r.names.includes(fan.name),JSON.stringify(r))
       if(r.hero==='Devara'&&r.skill===2){
         assert.ok(r.names.includes('tuan'))
         assert.ok(r.names.includes(judgment.ring.name))

@@ -52,7 +52,9 @@ const groups=[
   ['winter',winterEffects,152],['luban',lubanEffects,112],['lane',laneShots]
 ]
 
-export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=game){
+// Effects consume projected shots and the same actor positions as the field.
+// The simulation alone has no display-only objects such as the flying fan.
+export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight}){
   const fx={},ids=game.heroes.map(u=>u.hero.id)
   const queue=groups.filter(([key,,...owners])=>key==='winter'||!owners.length||owners.some(id=>ids.includes(id)))
   // Spawn and fountain trails are visible immediately. Load them first

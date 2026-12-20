@@ -392,7 +392,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const endingScene=new T.Group()
   scene.add(endingScene)
-  const skills=battleSkills(skillScene,game,camera,!renderer,displayPoint,frames.flight),fx=skills.fx
+  const skills=battleSkills(skillScene,game,camera,!renderer,frames),fx=skills.fx
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
   let effectStage
   function paintEffects(group){

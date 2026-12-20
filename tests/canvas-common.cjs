@@ -12,6 +12,7 @@ async function run(){
     const result=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
       const {battleSkills}=await import('./battle-skills.js')
+      const {frameMotion}=await import('./frame-motion.js')
       const {canvasStage}=await import('./canvas-stage.js')
       const {heroes}=await import('./heroes.js')
       const {Match}=await import('./game.js')
@@ -24,7 +25,8 @@ async function run(){
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,200)
       camera.position.set(50,76,115)
       camera.lookAt(50,0,50)
-      const skills=battleSkills(scene,g,camera,true)
+      const hidden=new Set(),frames=frameMotion(g,hidden)
+      const skills=battleSkills(scene,g,camera,true,frames)
       await skills.stream(()=>false)
       const stage=canvasStage('standard')
       stage.setSize(240,168)
@@ -47,13 +49,20 @@ async function run(){
         return lit
       }
       const rows={}
-      function check(label,reduced=false,hidden=new Set()){
+      function draw(reduced=false,concealed=[]){
+        hidden.clear()
+        for(const u of concealed)hidden.add(u)
+        frames.prepare(0,false)
+        frames.project(seen)
         skills.draw(hidden,seen,new Map(),reduced,.76)
+      }
+      function check(label,reduced,concealed){
+        draw(reduced,concealed)
         rows[label]=count(pixels())
       }
       const clear=()=>{
         g.fx=[]
-        skills.draw(new Set(),seen,new Map(),false,.76)
+        draw()
         if(count(pixels()))throw Error('Stale effect after '+Object.keys(rows).at(-1))
       }
       check('empty')
