@@ -1,23 +1,9 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
-import {particleFrame} from './particle-frame.js'
+import {particleFrame,particleAngle as bladeAngle} from './particle-frame.js'
 import {meleeMoment,fieldLift} from './attack-motion.js'
 
-// Integrate each cubic Hermite segment of angular velocity directly. The
-// last trail key ends just before 1, so hold its value for the final span.
-export function bladeAngle(layer,age){
-  const t=Math.min(1,Math.max(0,age/layer.life)),keys=layer.spin
-  let angle=layer.angle
-  for(let i=1;i<keys.length;i++){
-    const a=keys[i-1],b=keys[i],span=b[0]-a[0]
-    const f=Math.min(1,(t-a[0])/span),p=f*f,q=p*f,r=q*f
-    const sum=a[1]*(f-q+r/2)+b[1]*(q-r/2)+span*(a[3]*(p/2-2*q/3+r/4)+b[2]*(r/4-q/3))
-    angle+=sum*span*layer.life
-    if(t<=b[0])return angle
-  }
-  const last=keys.at(-1)
-  return angle+last[1]*(t-last[0])*layer.life
-}
+export {bladeAngle}
 
 // The third strike has three short particles with velocity limits. Use a
 // fixed 30 Hz damping period so a camera cut doesn't restart the streak.

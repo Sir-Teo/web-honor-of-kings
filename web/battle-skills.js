@@ -79,7 +79,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.song?.(hidden,visible,displayPoint)
     fx.time?.(hidden,visible,displayPoint)
     fx.gao?.(hidden,visible,displayPoint)
-    fx.dian?.(hidden,visible,models,displayPoint)
+    fx.dian?.(hidden,visible,models,displayPoint,reduced,flight.time)
     fx.halberd?.(hidden,visible,models,reduced,displayPoint,flight.time)
     fx.wukong?.(hidden,visible,models,reduced,displayPoint,flight.time)
     fx.arthur?.(hidden,visible,displayPoint)

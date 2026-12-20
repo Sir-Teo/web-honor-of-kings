@@ -80,8 +80,9 @@ export function meleeMoment(u,t,now=t){
   const index=Number(m.action.slice(3))-1
   if(!(index>=0&&index<=3))return
   const progress=(attackClock(u,t,now)-m.start)/(u.busy-m.start)
-  const fade=m.step==null?1:Math.max(0,1-(now-m.step)/.16)
-  if(fade)return {index,progress,yaw:m.yaw,fade}
+  if(m.step!=null&&now>=m.step+.16)return
+  const fade=m.step==null?1:Math.min(1,(m.step+.16-now)/.16)
+  return {index,progress,yaw:m.yaw,fade}
 }
 
 export function swingPose(u,action,t,legacy,distance){

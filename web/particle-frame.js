@@ -28,3 +28,19 @@ export function particleFrame(layer,age){
   if(layer.depth!=null)frame.depth=Array.isArray(layer.depth)?curveValue(layer.depth,t):layer.depth
   return frame
 }
+
+// Integrate each cubic Hermite segment of angular velocity directly. The
+// last trail key ends just before 1, so hold its value for the final span.
+export function particleAngle(layer,age,keys=layer.spin){
+  const t=Math.min(1,Math.max(0,age/layer.life))
+  let angle=layer.angle
+  for(let i=1;i<keys.length;i++){
+    const a=keys[i-1],b=keys[i],span=b[0]-a[0]
+    const f=Math.min(1,(t-a[0])/span),p=f*f,q=p*f,r=q*f
+    const sum=a[1]*(f-q+r/2)+b[1]*(q-r/2)+span*(a[3]*(p/2-2*q/3+r/4)+b[2]*(r/4-q/3))
+    angle+=sum*span*layer.life
+    if(t<=b[0])return angle
+  }
+  const last=keys.at(-1)
+  return angle+last[1]*(t-last[0])*layer.life
+}

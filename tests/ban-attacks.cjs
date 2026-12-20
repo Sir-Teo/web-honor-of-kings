@@ -96,6 +96,11 @@ async function run(){
           if(id===123){
             assert.ok(shot.layers.includes('LuBu_'+['edge','edge','core','heavy-edge'][i]))
           }
+          if(id===129){
+            assert.ok(shot.layers.includes('swing-axe-edge')&&shot.layers.includes('swing-axe-blade'))
+            assert.equal(shot.layers.includes('swing-axe-halo'),width!==740)
+            if(process.env.BOW_CAPTURE)await stage.screenshot({path:process.env.BOW_CAPTURE+'axe-'+width+'-'+i+'.jpg'})
+          }
           if(process.env.BOW_CAPTURE&&[123,193,169,167].includes(id)&&i===0){
             await stage.screenshot({path:process.env.BOW_CAPTURE+'stage-'+width+'-'+id+'.jpg'})
           }
@@ -105,7 +110,7 @@ async function run(){
         await page.waitForFunction(()=>pose.index===null)
         const rest=await page.evaluate(()=>pose)
         assert.equal(rest.height,height)
-        assert.ok(!rest.layers.some(v=>v?.startsWith('LuBu_')))
+        assert.ok(!rest.layers.some(v=>v?.startsWith('LuBu_')||v?.startsWith('swing-')))
         await page.evaluate(()=>window.sample=.3)
       }
       await page.emulateMedia({reducedMotion:'reduce'})

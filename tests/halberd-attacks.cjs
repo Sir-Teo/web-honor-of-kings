@@ -3,7 +3,9 @@ const assert=require('node:assert/strict')
 
 function cases(quality){
   const low=quality==='eco',edge=['edge','trail'],staff=[low?'staff-low':'staff']
+  const axe=low?['axe-blade','axe-edge']:['axe-blade','axe-edge','axe-halo','axe-shadow']
   return [
+    ['Dian Wei',129,'dian',[9,9,9],[axe,axe,axe],axe.length],
     ['Wukong',167,'wukong',[8,10,8],[staff,staff,low?['thrust-low']:['rays','thrust']],low?2:3],
     ['Wuyan',117,'hammer',[8,9,19],[['hammer'],[low?'hammer-low':'hammer'],low?['ring','ring','shock','shock']:['ring','ring','shock']],low?4:3],
     ['Lu Bu',123,'halberd',[9,10,9,9],[edge,edge,low?['core','point']:['core','point','shadow'],['heavy-edge','heavy-trail']],low?8:9]

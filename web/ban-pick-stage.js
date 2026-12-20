@@ -4,7 +4,7 @@ import {lightBody,shadowStage} from './lighting.js'
 import {portraitYaw,previewScale} from './lineup.js'
 import {art,cardArt,attackClips} from './heroes.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
-import {shotFraming} from './shot-stage.js'
+import {shotFraming,arcHeight} from './shot-stage.js'
 import {sound,voiced} from './audio.js'
 import {thunderSound} from './impact-audio.js'
 import {canvasStage} from './canvas-stage.js'
@@ -65,7 +65,8 @@ export function banPickStage(stage,settings){
       // The library leaves room for controls above each hero. This tall
       // panel has none, so keep long swings near the center as we pull out.
       y+=mix*Math.min(1.35+(target?.rise||0)-y,.07*(height-restHeight))
-      tilt+=mix*((active===193?2.4:1.35)-tilt)
+      const targetTilt=active===193?2.4:arcHeight(active,attack.index)??1.35
+      tilt+=mix*(targetTilt-tilt)
     }
     const width=height*aspect
     camera.position.set(x,y+tilt,9)

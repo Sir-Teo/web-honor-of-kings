@@ -1,13 +1,15 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {particleFrame} from './particle-frame.js'
+import {particleFrame,particleAngle} from './particle-frame.js'
 import {fieldLift,meleeMoment} from './attack-motion.js'
+import {contactFraction} from './melee.js'
 import {strikes} from './assets/strike-origins.js'
 
 // The prefab has emitter delays, but the game event that starts it is
 // missing. Match the bright center of each arc to the forward weapon pose.
 // Wuyan's third swing lands on the floor one frame after first contact.
 function lead(id,index,low){
+  if(id===129)return .05
   if(id===167)return index===2?.04:index===0?(low?.095:.085):(low?.073:.064)
   return index===2?-1/30:index===0?.12:.085
 }
@@ -25,10 +27,28 @@ function mount(chain){
   return parent
 }
 
+// The APK supplies the hierarchy but omits the cast event's attachment.
+// Put the outer, fully opaque rim vertex on the skinned axe at contact.
+// Rotate in the emitter plane so the remaining arc trails behind the blade.
+function axeMount(data,index,age){
+  const layer=data.layers[index].find(l=>l.name==='axe-blade')
+  const pivot=mount(layer.chain).matrix
+  const tip=new T.Vector3().fromArray(strikes[129][index],1)
+  const target=tip.clone().applyMatrix4(pivot.clone().invert())
+  const rim=new T.Vector3().fromArray(data.geometry[layer.mesh].position,98*3)
+  rim.multiplyScalar(particleFrame(layer,age).width)
+  rim.applyAxisAngle(new T.Vector3(0,0,1),particleAngle(layer,age,layer.angularVelocity))
+  const angle=Math.atan2(target.y,target.x)-Math.atan2(rim.y,rim.x)
+  const rotation=new T.Matrix4().makeRotationZ(angle)
+  const offset=target.sub(rim.applyMatrix4(rotation))
+  return pivot.clone().multiply(rotation.setPosition(offset)).multiply(pivot.clone().invert())
+}
+
 export function weaponSwings(scene,id,data,maps,low){
   const preview=!scene.isScene,root=new T.Object3D(),local=new T.Object3D()
   const plane=new T.PlaneGeometry()
   const quad={position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:plane.index}
+  const axes=id===129&&data.layers.map((_,i)=>axeMount(data,i,lead(id,i,low)))
   const attacks=data.layers.map((layers,index)=>layers.map(layer=>{
     const tex=maps.get(layer.file)
     const [sx,sy,x,y]=layer.uv
@@ -39,16 +59,20 @@ export function weaponSwings(scene,id,data,maps,low){
     // On a transparent menu surface the black pixels in an additive
     // texture must also leave the page's background alpha untouched.
     const pool=effectPool(scene,geometry,tex,{
-      blending:T.AdditiveBlending,alphaMap:preview&&layer.opaque?tex:null
+      blending:layer.normal?T.NormalBlending:T.AdditiveBlending,alphaMap:preview&&layer.opaque?tex:null
     })
     const pivot=mount(layer.chain)
+    if(axes)pivot.matrix.premultiply(axes[index])
     const [frame,side,,forward]=strikes[id][index]
     if(id===117&&index===2){
       pivot.position.x+=side
       pivot.position.z+=forward
     }
     const start=frame/30-lead(id,index,low)+layer.delay-layers[0].delay
-    return {pool,pivot,layer,start}
+    // The translucent arc has no mobile dissolve shader. Keep the weapon
+    // visible through it, especially with a front-facing draft camera.
+    const strength=layer.normal?.68:preview&&layer.name==='axe-halo'?.52:1
+    return {pool,pivot,layer,start,strength}
   }))
   function draw(index,elapsed,point,yaw=0,fade=1){
     if(!attacks[index])return
@@ -58,15 +82,29 @@ export function weaponSwings(scene,id,data,maps,low){
       root.rotation.y=yaw
       root.updateMatrix()
     }
-    for(const {pool,pivot,layer,start} of attacks[index]){
+    for(const {pool,pivot,layer,start,strength} of attacks[index]){
       const age=elapsed-start,frame=particleFrame(layer,age)
       if(!frame)continue
       const [r,g,b,a]=layer.tint
-      const opacity=Math.min(1,a*layer.gain)*frame.alpha*fade
-      for(let i=0;i<layer.count;i++){
+      const opacity=Math.min(1,a*layer.gain)*frame.alpha*fade*strength
+      const count=Math.min(layer.count,layer.limit??Infinity)
+      for(let i=0;i<count;i++){
         const mesh=pool.take(opacity)
         mesh.name='swing-'+layer.name
         mesh.material.color.setRGB(r*frame.rgb[0],g*frame.rgb[1],b*frame.rgb[2]).multiplyScalar(layer.gain/255)
+        if(layer.hierarchy){
+          // Hierarchy mode retains the mirrored Z axis and parent scales.
+          // Multiplying matrices avoids decomposing a reflected rotation.
+          const angle=layer.angularVelocity?particleAngle(layer,age,layer.angularVelocity):
+            layer.angle+(layer.spin||0)*age
+          local.matrix.makeRotationZ(angle)
+          local.scale.set(frame.width,frame.height,frame.depth??frame.width)
+          local.matrix.scale(local.scale)
+          mesh.matrixAutoUpdate=false
+          mesh.matrix.multiplyMatrices(root.matrix,pivot.matrix).multiply(local.matrix)
+          mesh.matrixWorldNeedsUpdate=true
+          continue
+        }
         local.position.copy(pivot.position)
         local.quaternion.copy(pivot.quaternion)
         local.scale.setScalar(frame.width)
@@ -98,7 +136,7 @@ export function weaponSwings(scene,id,data,maps,low){
     battle(u,t,now,point){
       const m=meleeMoment(u,t,now)
       if(!m||m.index>2)return
-      const intervals=id===167?46:m.index===2?41:39
+      const intervals=strikes[id][m.index][0]/contactFraction(id,m.index)
       draw(m.index,m.progress*intervals/30,point,m.yaw,m.fade)
     },
     finish(){for(const layers of attacks)for(const {pool} of layers)pool.finish()}

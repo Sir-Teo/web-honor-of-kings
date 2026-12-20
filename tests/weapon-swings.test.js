@@ -5,6 +5,8 @@ import * as T from '../web/lib/three.module.min.js'
 import {weaponSwings} from '../web/weapon-swings.js'
 import {prepareMelee} from '../web/melee.js'
 import {strikes} from '../web/assets/strike-origins.js'
+import {fieldLift} from '../web/attack-motion.js'
+import {particleAngle} from '../web/particle-frame.js'
 
 const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
 const sources=read('sources')
@@ -73,6 +75,51 @@ test('the low tier retains the rotating axe edge and blade but omits the shadow 
       }
     }
   }
+})
+
+test('Dian Wei’s outer rim meets the moving axe head on the damage tick in both tiers',()=>{
+  for(const tier of [3,4]){
+    const {data,fx,finish}=setup(129,tier)
+    const preview=setup(129,tier,true)
+    const arc=data.geometry['axe-arc']
+    assert.equal(arc.rgba[98*4+3],1)
+    const rim=new T.Vector3().fromArray(arc.position,98*3)
+    function check(meshes,target){
+      assert.equal(meshes.length,tier===3?4:2)
+      const blade=meshes.find(m=>m.name==='swing-axe-blade')
+      assert.equal(blade.material.blending,T.NormalBlending)
+      assert.ok(meshes.every(m=>m.matrixWorld.elements.every(Number.isFinite)&&m.material.opacity>0))
+      near(rim.clone().applyMatrix4(blade.matrixWorld).distanceTo(target),0)
+      return blade.material.opacity
+    }
+    for(const [i,[frame,x,y,z]] of strikes[129].entries()){
+      preview.fx.draw(i,frame/30)
+      check(preview.finish(),new T.Vector3(x,y,z))
+      for(const duration of [.22,.32,.5]){
+        const {u,t}=attack(129,i,duration)
+        fx.battle(u,t,t+.014,point)
+        const opacity=check(finish(),new T.Vector3(point.x+z,fieldLift+y,point.y+x))
+        u.swingMotion.step=t
+        fx.battle(u,t,t+.08,point)
+        near(finish().find(m=>m.name==='swing-axe-blade').material.opacity,opacity/2)
+        fx.battle(u,t,t+.16,point)
+        assert.equal(finish().length,0)
+        for(const change of [{stun:t+1},{hp:0},{action:'Spell4'}]){
+          fx.battle({...u,...change},t,t,point)
+          assert.equal(finish().length,0)
+        }
+      }
+    }
+  }
+})
+
+test('the axe edge integrates the APK spin curve on an absolute clock',()=>{
+  const layer=read('129-swings-4').layers[0].find(l=>l.name==='axe-edge')
+  const angle=age=>particleAngle(layer,age,layer.angularVelocity)
+  near(angle(0),80*Math.PI/180)
+  near(angle(.05),-.49048634)
+  near(angle(.2),angle(.5))
+  near(angle(.05),-.49048634)
 })
 
 test('a confirmed swing holds its own contact frame at every attack speed, then yields to movement',()=>{

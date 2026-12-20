@@ -4,7 +4,7 @@ import {syncFullscreen} from './display.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
-import {shotFraming} from './shot-stage.js'
+import {shotFraming,arcHeight} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
 import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale} from './lineup.js'
@@ -408,11 +408,11 @@ function draft(library=false,setup){
     // Look down onto Kaizer’s flat strokes. From the usual three-quarter
     // view the rising stroke is almost exactly edge-on.
     const sword=pick.id===193&&(attacking||preview&&skillSlot===1)
-    // View the staff and hammer arcs at an angle, including on Low where
+    // View the staff, axe and hammer arcs at an angle, including on Low where
     // an edge-on camera completely hides the ground rings.
-    const arc=attacking&&(pick.id===117||pick.id===167)&&attackIndex<3&&!reduced.matches
+    const arc=attacking&&!reduced.matches&&arcHeight(pick.id,attackIndex)
     const tilt=arc?Math.min(1,progress*9,(1-progress)*5):0
-    const height=sword?2.4:stageHeight+(2.4-stageHeight)*tilt
+    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:stageHeight
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)

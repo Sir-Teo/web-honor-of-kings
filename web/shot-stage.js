@@ -5,6 +5,14 @@ import {muzzles} from './assets/shot-origins.js'
 import {strikes} from './assets/strike-origins.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
+const arcWidth={117:2.3,129:3.4,167:2.65}
+
+// Tilt down for the two horizontal swings. Leave room overhead for the chop.
+export function arcHeight(id,index){
+  if(index>=3||!arcWidth[id])return
+  return id===129&&index!==2?4.2:2.4
+}
+
 // Allow extra space when a rotated model shoots across the screen.
 export function shotFraming(id,index,aspect,turn,scale,progress,base){
   const strike=strikes[id]?.[index]
@@ -12,14 +20,16 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base){
     const [,x,,z]=strike
     const reach=Math.abs(z*Math.sin(turn)-x*Math.cos(turn))+.55
     const {zoom=1,rise=0}=base||{}
-    const arc=(id===117||id===167)&&index<3
-    const extent=arc?Math.max(reach,id===167?2.65:2.3):reach
-    const fit=Math.min(arc?.8:1,1.65*aspect/(scale*extent))
+    const width=index<3&&arcWidth[id]
+    const extent=Math.max(reach,width||0)
+    const axe=id===129
+    const maxZoom=axe?(index===2?.54:.62):width?.8:1
+    const fit=Math.min(maxZoom,1.65*aspect/(scale*extent))
     if(fit>=zoom)return base
     const blend=Math.min(1,progress*9,(1-progress)*5)
     const extra=blend*(1/fit-1/zoom)
-    // Leave space below the hammer for both rings, above the skill bar.
-    const lift=id===117&&index===2?.42*blend:0
+    // Keep the axe blade and both hammer rings above the skill bar.
+    const lift=axe?(index===2?.7:.51)*blend:id===117&&index===2?.42*blend:0
     return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15-lift}
   }
   if(id===537&&index%2===0){

@@ -2,14 +2,16 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {dianWave,dianFade} from './dian-motion.js'
+import {loadSwings} from './weapon-swings.js'
 
-export async function dianPools(scene){
+export async function dianPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [data,trail,glow,ray,ground]=await Promise.all([
+  const [swings,data,trail,glow,ray,ground]=await Promise.all([
+    loadSwings(scene,129,quality,loader).catch(console.warn),
     fetch('assets/dian-wei.json').then(r=>r.json()),
     ...['arthur-trail','ember','arthur-charge','slam-crater'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={}
+  const pools=swings?{swings}:{}
   for(const [name,map] of Object.entries({axe:glow,rush:trail,aura:glow,charge:ray,cleave:trail,swing:trail,fracture:ground,shock:trail,burst:glow})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
@@ -17,7 +19,7 @@ export async function dianPools(scene){
 }
 
 export async function dianEffects(scene,game){
-  const pools=await dianPools(scene)
+  const pools=await dianPools(scene,game.settings?.quality)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -25,10 +27,11 @@ export async function dianEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,models,displayPoint=u=>u)=>{
+  return (hidden,visible,models,displayPoint=u=>u,reduced=false,now=game.time)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==129||!u.hp||hidden.has(u)||!visible(u))continue
+      if(!reduced)pools.swings?.battle(u,t,now,displayPoint(u))
       const body=models.get(u),motion=u.dianMotion
       const leap=motion&&u.action==='Spell3'
       const bone=body?.axe
@@ -56,6 +59,7 @@ export async function dianEffects(scene,game){
       const a=(t-f.start)/f.duration,fade=dianFade(a)
       if(a<0||a>=1)continue
       if(f.dian==='swing'){
+        if(pools.swings||reduced)continue
         const dx=f.p.x-f.end.x,dy=f.p.y-f.end.y
         place('swing',f.end,1.15,-Math.atan2(dy,dx)+(a-.5)*Math.PI,Math.hypot(dx,dy)+.7,fade)
       }else if(f.dian==='cleave'){
