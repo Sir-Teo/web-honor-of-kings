@@ -1,0 +1,146 @@
+import {groundAspect,shadowGrid,shadowTint} from './terrain.js'
+import {sunOffset} from './hero-light.js'
+
+const {span,density,zero,precision}=shadowGrid
+const edge=span*density,margin=(span-100)/2
+const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
+const sx=sunOffset[0]/sunOffset[1],sz=sunOffset[2]/sunOffset[1]
+const across=tilt/aspect-sz
+const tint=shadowTint.map(value=>Math.round(255*value**(1/2.2)))
+const clearPixel=new Uint32Array(Uint8Array.of(...tint,0).buffer)[0]
+
+export async function shadowHeights(){
+  const response=await fetch('./assets/terrain/heights.bin')
+  if(!response.ok)throw Error('Missing terrain heights')
+  const heights=new Uint8Array(await response.arrayBuffer())
+  if(heights.length!==edge*edge)throw Error('Unexpected terrain height grid')
+  return heights
+}
+
+// Rasterize the highest point blocking each ray from the sun. The map is
+// local to the rig so a held pose can travel, jump or appear in the aiming
+// inset without another skinning pass.
+function cast(depth,width,height,points,geometry,left,top){
+  const {start,count}=geometry.drawRange,indices=geometry.index.array
+  const end=Math.min(start+count,indices.length)
+  for(let n=start;n+2<end;n+=3){
+    const a=3*indices[n],b=3*indices[n+1],c=3*indices[n+2]
+    const x=points[a]-left,y=points[a+1]-top,h=points[a+2]
+    const bx=points[b]-left,by=points[b+1]-top,cx=points[c]-left,cy=points[c+1]-top
+    const x0=Math.max(0,Math.ceil(Math.min(x,bx,cx))),x1=Math.min(width-1,Math.floor(Math.max(x,bx,cx)))
+    const y0=Math.max(0,Math.ceil(Math.min(y,by,cy))),y1=Math.min(height-1,Math.floor(Math.max(y,by,cy)))
+    if(x0>x1||y0>y1)continue
+    const det=(bx-x)*(cy-y)-(by-y)*(cx-x)
+    if(Math.abs(det)<1e-5)continue
+    const du=(cy-y)/det,dv=(y-by)/det
+    const dh=points[b+2]-h,dk=points[c+2]-h
+    for(let row=y0;row<=y1;row++){
+      let u=(x0-x)*du-(row-y)*(cx-x)/det
+      let v=(x0-x)*dv+(row-y)*(bx-x)/det
+      for(let col=x0,i=row*width+x0;col<=x1;col++,i++,u+=du,v+=dv){
+        if(u<0||v<0||u+v>1)continue
+        depth[i]=Math.max(depth[i],h+u*dh+v*dk)
+      }
+    }
+  }
+}
+
+// Reuse the screen-space vertex arrays after the last color pass.
+export function poseShadow(frame,parts){
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,high=-Infinity
+  for(const [mesh,points] of parts){
+    if(!mesh.castShadow)continue
+    for(let i=0;i<points.length;i+=3){
+      const h=points[i+2]*aspect-points[i+1]*tilt
+      const z=points[i+1]*aspect+points[i+2]*tilt
+      const u=(points[i]-sx*h)*density,v=(z-sz*h)*density
+      points[i]=u;points[i+1]=v;points[i+2]=h
+      left=Math.min(left,u);right=Math.max(right,u)
+      top=Math.min(top,v);bottom=Math.max(bottom,v)
+      high=Math.max(high,h)
+    }
+  }
+  if(!Number.isFinite(left+top+right+bottom))return null
+  const width=Math.ceil(right-left)+3,height=Math.ceil(bottom-top)+3
+  left--;top--
+  const size=width*height
+  const depth=frame.shadow?.depth.length>=size?frame.shadow.depth:new Float32Array(size)
+  depth.fill(-Infinity,0,size)
+  for(const [mesh,points] of parts)if(mesh.castShadow)cast(depth,width,height,points,mesh.geometry,left,top)
+  return {depth,width,height,left,top,high}
+}
+
+// Sample the visible terrain at fixed world coordinates, independent of
+// screen DPI and zoom. A single layer prevents shadows stacking in a wave.
+export function battleShadow(heights){
+  // The main camera and aiming inset have different dimensions. Retain
+  // one surface per camera so switching doesn't resize either buffer.
+  const layers=new WeakMap()
+  let layer,x0,y0,w,h,active
+  function begin(ctx,screen,scale,width,height){
+    const [x,y]=screen({x:0,y:0},0)
+    x0=Math.max(0,Math.floor((margin-x/scale)*density)-1)
+    y0=Math.max(0,Math.floor((margin-y/(scale*aspect))*density)-1)
+    w=Math.min(edge-x0,Math.ceil(width/scale*density)+3)
+    h=Math.min(edge-y0,Math.ceil(height/(scale*aspect)*density)+3)
+    active=false
+    if(w<=0||h<=0)return
+    layer=layers.get(ctx)
+    if(!layer||layer.canvas.width!==w||layer.canvas.height!==h){
+      const canvas=layer?.canvas??document.createElement('canvas')
+      canvas.dataset.actor='shadows'
+      canvas.width=w;canvas.height=h
+      const context=canvas.getContext('2d')
+      const image=context.createImageData(w,h)
+      layer={canvas,context,image,words:new Uint32Array(image.data.buffer)}
+      layers.set(ctx,layer)
+    }
+    layer.words.fill(clearPixel)
+  }
+  function add(body,map){
+    if(!map||w<=0||h<=0)return
+    const pixels=layer.image.data
+    const {depth,width,height,high}=map
+    const {x,y,z}=body.position
+    const opacity=255*(body.fadeOpacity??1)
+    const left=(x-sx*y+margin)*density+map.left-x0-.5
+    const top=(z-sz*y+margin)*density+map.top-y0-.5
+    // Taller surfaces can receive a shadow nearer the light. Reject
+    // anything above the blocker or outside this pose's projected bounds.
+    const upper=Math.min((255-zero)/precision,y+high)*density,lower=-zero/precision*density
+    const startX=Math.max(0,Math.floor(left+sx*upper)),endX=Math.min(w,Math.ceil(left+width+sx*lower))
+    const startY=Math.max(0,Math.floor(top-across*upper)),endY=Math.min(h,Math.ceil(top+height-across*lower))
+    for(let row=startY;row<endY;row++){
+      const index=(y0+row)*edge+x0
+      for(let col=startX;col<endX;col++){
+        const sample=heights?heights[index+col]:zero-1
+        if(!sample||sample===255)continue
+        const ground=(sample-zero)/precision
+        const below=ground-y+.016
+        if(below>=high)continue
+        const u=col-left-sx*ground*density,v=row-top+across*ground*density
+        if(u<0||v<0||u>=width-1||v>=height-1)continue
+        const a=Math.floor(u),b=Math.floor(v),i=b*width+a
+        const du=u-a,dv=v-b
+        const near=(depth[i]>below?1-du:0)+(depth[i+1]>below?du:0)
+        const far=(depth[i+width]>below?1-du:0)+(depth[i+width+1]>below?du:0)
+        const amount=Math.round(opacity*(near+(far-near)*dv))
+        if(!amount)continue
+        const pixel=(row*w+col)*4+3
+        pixels[pixel]=Math.max(pixels[pixel],amount)
+        active=true
+      }
+    }
+  }
+  function draw(ctx,screen,scale){
+    if(!active)return
+    const {context,canvas,image}=layer
+    context.putImageData(image,0,0)
+    const [x,y]=screen({x:x0/density-margin,y:y0/density-margin},0)
+    ctx.save()
+    ctx.globalCompositeOperation='multiply'
+    ctx.drawImage(canvas,x,y,w*scale/density,h*scale*aspect/density)
+    ctx.restore()
+  }
+  return {begin,add,draw}
+}

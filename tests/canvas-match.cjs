@@ -4,21 +4,31 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await launch()
   try{
-    for(const [width,height,quality] of [[1280,720,'standard'],[740,320,'eco'],[390,844,'high']]){
+    for(const [width,height,quality,mode] of [[1280,720,'standard'],[740,320,'eco'],[390,844,'high'],
+      [844,390,'standard','off'],[667,375,'standard','truncated']]){
       const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       p.setDefaultTimeout(15000)
       const press=selector=>touch?p.tap(selector):p.click(selector)
       const errors=[]
+      let requests=0
+      p.on('request',r=>{if(r.url().endsWith('/terrain/heights.bin'))requests++})
+      if(mode==='truncated')await p.route('**/terrain/heights.bin',r=>r.fulfill({body:Buffer.alloc(13)}))
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-      await p.addInitScript(quality=>{
-        localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+      await p.addInitScript(({quality,mode})=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({quality,shadows:mode!=='off'}))
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        window.shadowDraws=0
+        CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+          if(image?.dataset?.actor==='shadows'&&this.globalCompositeOperation==='multiply')window.shadowDraws++
+          return draw.call(this,image,...args)
+        }
         const get=HTMLCanvasElement.prototype.getContext
         HTMLCanvasElement.prototype.getContext=function(type,...args){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
-      },quality)
+      },{quality,mode})
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',`
@@ -54,6 +64,9 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game&&window.painted?.has(game.player)&&painted.has(enemy)&&painted.has(camp)&&wave.every(m=>painted.has(m)))
+      const enabled=quality!=='eco'&&mode!=='off'
+      assert.equal(requests,enabled?1:0)
+      assert.equal(await p.evaluate(()=>shadowDraws>0),enabled)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/canvas-match-'+width+'.jpg'})
       await p.evaluate(()=>{
         enemy.hiddenUntil=40

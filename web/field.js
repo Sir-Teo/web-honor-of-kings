@@ -143,8 +143,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
+  const shadows=game.settings.shadows!==false&&quality!=='eco'
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
-    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera))
+    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows))
   const active=game.heroes.map(u=>u.hero)
   const surfaces={canvas:!renderer},pools={}
   // Equipment can freeze a target even without Wang Zhaojun.
@@ -187,7 +188,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
-  const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
+  const lighting=shadows?shadowStage(scene,renderer,quality):null
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
   const spear=active.some(h=>h.id===538)?spearEffects(ctx):null
   const fire=active.some(h=>h.id===142)?flameEffects(ctx,elevation):null
@@ -243,6 +244,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const radar=minimap(mini,map.image,game,portraits,frames.flight)
   let updateTerrain
   const drawOverlord=overlordEffect(scene,game)
+  function actorLighting(body){
+    if(renderer)lightBody(body,quality)
+    else if(shadows)body.traverse(part=>{
+      if(part.isMesh&&!part.stormEffect&&!part.defeatLayer)part.castShadow=true
+    })
+  }
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
     const [make,...entries]=await Promise.all([bodyFactory(id),
@@ -253,10 +260,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!body){
         body=make()
         if(id.startsWith('archer'))body.arrow=splitArrow(body)
-        if(renderer){
-          lightBody(body,quality)
-          bindHurt(body)
-        }
+        actorLighting(body)
+        if(renderer)bindHurt(body)
       }
       // Run includes the cannon carriage position absent from Idle.
       // Clear every defeat channel before recycling a pooled skeleton.
@@ -325,7 +330,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       body.double=body.makeDouble()
       body.double.scale.copy(body.scale)
       body.double.visible=false
-      if(renderer)lightBody(body.double,quality)
+      actorLighting(body.double)
       if(id===153){
         fadeBody(body.double,.48)
         body.double.traverse(part=>{
@@ -334,10 +339,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       scene.add(body.double)
     }
-    if(renderer){
-      lightBody(body,quality)
-      bindHurt(body)
-    }
+    actorLighting(body)
+    if(renderer)bindHurt(body)
     if(disposed)return
     models.set(u,body);scene.add(body)
     if(lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
@@ -364,7 +367,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
     tower.name=key
     ruin.name='ruin'+team
-    tower.castShadow=ruin.castShadow=!!lighting
+    tower.castShadow=ruin.castShadow=shadows
     props[key]=new T.Group().add(tower,ruin)
   }
   // Limit downloads on devices without WebGL. Keep each icon or lane
@@ -762,7 +765,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(!visible(u))continue
         m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
         if(renderer&&!u.skin)bindHurt(m,true)
-        if(!u.skin)m.castShadow=!!lighting
+        if(!u.skin)m.castShadow=shadows
         if(u.vanguard){
           const scale=u.shadowVanguard?1.4:1
           m.scale.set(-scale,scale,scale)
@@ -1021,6 +1024,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       inset.terrain(flat,models)
       flat.draw(ctx,x,y,s,aspect)
+      flat.actors.shade?.(ctx,models,screen,s,t,w,h)
       flowers?.paint(ctx,screen,s)
       if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)

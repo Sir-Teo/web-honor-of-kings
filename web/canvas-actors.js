@@ -1,11 +1,12 @@
 import {project,raster} from './canvas-raster.js'
+import {poseShadow} from './battle-shadow.js'
 
-export function canvasActors(quality,camera){
+export function canvasActors(quality,camera,shadows){
   // Reuse one depth buffer. Refresh poses at a bounded rate while drawing
   // the cached image at the current world position on every display frame.
   const low=quality==='eco',size=low?144:208
   const depth=new Float32Array(size*size)
-  const frames=new WeakMap(),vertices=new WeakMap()
+  const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
   const drawn=new Set()
   function pose(body,frame){
     const parts=[]
@@ -22,7 +23,13 @@ export function canvasActors(quality,camera){
       }
       // Towers sink beneath the platform as the ruined mesh appears.
       const sinking=mesh.position.y<0&&(mesh.name==='tower0'||mesh.name==='tower1')
-      const heights=sinking||mesh.clipGround?(frame.heights??=new Float32Array(points.length/3)):null
+      // Falling panels can have different poses and vertex counts. Keep
+      // their heights separate until all the parts are rasterized.
+      let heights
+      if(sinking||mesh.clipGround){
+        heights=elevations.get(mesh)
+        if(!heights)elevations.set(mesh,heights=new Float32Array(points.length/3))
+      }
       project(mesh,body.position,points,null,heights)
       for(let i=0;i<points.length;i+=3){
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
@@ -41,10 +48,17 @@ export function canvasActors(quality,camera){
     // Blend loose fabric over the solid body, testing against its depth.
     for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
     if(fabric)raster(fabric[0],fabric[1],frame,depth,size)
+    if(shadows){
+      if(fabric)parts.push(fabric)
+      frame.shadow=poseShadow(frame,parts)
+    }
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
     return true
   }
-  function draw(ctx,body,x,y,s,t,structure,contact){
+  function prepare(unit,body,t){
+    const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
+      unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
+    const motion=unit?.swingMotion,contact=motion?.fired??motion?.landed
     let f=frames.get(body)
     if(!f){
       const canvas=document.createElement('canvas')
@@ -74,13 +88,29 @@ export function canvasActors(quality,camera){
       f.last=body.last
       f.form=body.activeForm
     }
-    if(!f.ready)return false
+    return f
+  }
+  function draw(ctx,body,f,x,y,s){
     const {width,height,scale}=f
     const opacity=ctx.globalAlpha
     ctx.globalAlpha=opacity*(body.fadeOpacity??1)
     ctx.drawImage(f.canvas,0,0,width,height,x+f.left*s,y+f.top*s,width*s/scale,height*s/scale)
     ctx.globalAlpha=opacity
-    return true
+  }
+  function shade(ctx,models,screen,s,t,w,h){
+    camera?.updateMatrixWorld()
+    shadows.begin(ctx,screen,s,w,h)
+    for(const [unit,body] of models){
+      if(body.visible){
+        const f=prepare(unit,body,t)
+        if(f.ready)shadows.add(body,f.shadow)
+      }
+      if(body.double?.visible){
+        const f=prepare(null,body.double,t)
+        if(f.ready)shadows.add(body.double,f.shadow)
+      }
+    }
+    shadows.draw(ctx,screen,s)
   }
   function paint(ctx,models,screen,s,t){
     camera?.updateMatrixWorld()
@@ -93,12 +123,11 @@ export function canvasActors(quality,camera){
     queue.sort((a,b)=>a[1].position.z-b[1].position.z)
     for(const [unit,body] of queue){
       const {x,y,z}=body.position
-      // Redraw moving shield panels and falling towers until they settle.
-      const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
-        unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
-      const motion=unit?.swingMotion
-      if(draw(ctx,body,...screen({x,y:z},y),s,t,structure,motion?.fired??motion?.landed))drawn.add(unit)
+      const f=prepare(unit,body,t)
+      if(!f.ready)continue
+      draw(ctx,body,f,...screen({x,y:z},y),s)
+      drawn.add(unit)
     }
   }
-  return {paint,drawn}
+  return {paint,drawn,shade:shadows?shade:null}
 }

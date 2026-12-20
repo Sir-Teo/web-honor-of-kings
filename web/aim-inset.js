@@ -51,6 +51,7 @@ export function aimInset(canvas,game,radar,bar,aspect){
     if(!view)return
     ctx.clearRect(0,0,w,h)
     flat.draw(ctx,...screen({x:0,y:0}),s,aspect)
+    flat.actors.shade?.(ctx,models,screen,s,game.time,w,h)
     flat.actors.paint(ctx,models,screen,s,game.time)
   }
   function finish(hidden,hit){

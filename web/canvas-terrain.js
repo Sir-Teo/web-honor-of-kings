@@ -1,4 +1,5 @@
 import {canvasActors} from './canvas-actors.js'
+import {battleShadow,shadowHeights} from './battle-shadow.js'
 import {platforms} from './assets/terrain/platforms.js'
 
 // Match the camera's maximum overhang plus the soft edge of the vision mask.
@@ -59,15 +60,17 @@ async function background(quality){
 }
 
 // Reuse the supplied tower and crystal portraits when WebGL is unavailable.
-export async function canvasTerrain(quality,camera){
-  const [ground,crystals,towers]=await Promise.all([
+export async function canvasTerrain(quality,camera,shadows=false){
+  const enabled=shadows&&quality!=='eco'
+  const [ground,crystals,towers,heights]=await Promise.all([
     background(quality),
     Promise.all(['blue','red'].map(side=>image('notify-crystal-'+side+'.png'))),
-    Promise.all(['blue','red'].map(side=>image('notify-tower-'+side+'.png')))
+    Promise.all(['blue','red'].map(side=>image('notify-tower-'+side+'.png'))),
+    enabled&&shadowHeights().catch(()=>null)
   ])
   function structure(ctx,u,x,y,s){
     const base=u.kind==='base',r=(base?2.8:2)*s
     ctx.drawImage((base?crystals:towers)[u.team],x-r,y-r*1.3,r*2,r*2)
   }
-  return {...ground,structure,actors:canvasActors(quality,camera)}
+  return {...ground,structure,actors:canvasActors(quality,camera,enabled&&battleShadow(heights))}
 }
