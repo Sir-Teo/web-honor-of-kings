@@ -91,7 +91,7 @@ export function lobby(root,dialog,pick,enter,help){
   $('#banPick').onclick=()=>draft(false,{pick,...prepareDraft(pick,settings),competitive:true})
   $('#solo').onclick=()=>draft(true,{pick,practice:true})
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
-  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear)
+  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear,settings)
   $('#guide').onclick=$('.help').onclick=help
   $('#settings').onclick=()=>{
     dialog.innerHTML=`<form method="dialog" class="settings">

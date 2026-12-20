@@ -2,7 +2,9 @@ import {awardPanel} from './awards.js'
 import {showMvp} from './mvp.js'
 import {art,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
-import {equippedSpell} from './common.js'
+import {reportSkills} from './skill-preview.js'
+import {rankTable} from './rank-table.js'
+import {matchKeys} from './match-keys.js'
 import {arcana,bonuses,summary} from './arcana.js'
 import {shadowInfo} from './gao.js'
 import {passives,passiveIcon} from './passives.js'
@@ -71,15 +73,51 @@ function equipmentPanel(panel,u,slot,copyGear){
   if(gear.length)choose(gear[slot]?slot:0)
 }
 
-function skillPanel(panel,u){
-  const h=u.hero,[name,text]=passives[h.id],spell=equippedSpell(u)
-  const row=(icon,title,info,desc)=>`<article><span>${icon}</span><div><strong>${title}</strong> <small>${info}</small><p>${desc}</p></div></article>`
-  panel.innerHTML=`<div>${row(passiveIcon(h),name,'Passive',text)}
-    ${h.skills.map(([title,,desc],i)=>row(skillIcon(h,i),title,u.ranks?'Rank '+u.ranks[i]:'',desc)).join('')}
-    ${h.id===153?row(skillIcon(h,3),'Shadow','Fourth skill',shadowInfo):''}</div>
-    <div>${spell?row(`<img src="assets/skills/common-${u.common}.png" alt="">`,spell.name,'Common skill',spell.description):''}
-    ${u.arcana?`<h3>Arcana</h3><p>${u.arcana.flatMap((n,i)=>n?[arcana[i][0]+' ×'+n]:[]).join(' · ')}</p>
-      <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</div>`
+function skillPanel(panel,u,settings){
+  const h=u.hero,[name,text]=passives[h.id],{skills,passive,spell}=reportSkills(u)
+  const keys=matchKeys(settings).skills+'T'
+  const row=(icon,title,info,desc,extra='')=>`<span class="reportSkillIcon"><i>${icon}</i></span>
+    <span><strong>${title}</strong><small>${info}</small></span>
+    <span class="skillText">${desc}${extra}</span>`
+  const skillRows=skills.map(({rank,rows},i)=>{
+    const [title,,desc]=i===3?['Shadow',null,shadowInfo]:h.skills[i]
+    const status=rank===null?'Rank unknown':rank?'Rank '+rank:'Unlearned'
+    const cd=+rows[(rank||1)-1].cooldown.toFixed(2)
+    const cost=i!==3&&h.mana?' · '+h.cost[i]+' MP':''
+    return `<button class="reportSkill" aria-keyshortcuts="${keys[i]}" aria-expanded="false" aria-controls="reportRanks${i}">
+      ${row(skillIcon(h,i),title,`${status}<br>${rank?'':'R1 · '}${cd}s CD${cost}`,desc)}
+      <span class="showRanks"><kbd>${keys[i]}</kbd> Ranks</span></button>
+      <div id="reportRanks${i}" class="liveRanks" hidden>
+        ${rankTable(title,rows,rank)}
+        <small>Lv. ${u.level} · Equipment${u.arcana?' and Arcana':''} · No temporary buffs or earned stacks · Damage before defenses</small>
+      </div>`
+  }).join('')
+  panel.innerHTML=`<div class="reportAbilities">
+    <div class="reportSkill">${row(passiveIcon(h),name,'Passive',text,`<small>${passive}</small>`)}</div>
+    ${skillRows}
+    ${spell?`<div class="reportSkill">${row(`<img src="assets/skills/common-${u.common}.png" alt="">`,spell.name,'Common skill<br>'+spell.cd+'s CD',spell.description)}</div>`:''}
+    </div><div class="reportArcana"><h3>Arcana</h3>
+    ${u.arcana?`<p>${u.arcana.flatMap((n,i)=>n?[arcana[i][0]+' ×'+n]:[]).join(' · ')}</p>
+      <dl>${summary(bonuses(u.arcana)).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:'<p>Arcana unavailable for this match.</p>'}</div>`
+  const buttons=[...panel.querySelectorAll('.reportSkill[aria-controls]')]
+  let active
+  function toggle(button){
+    active=active===button?null:button
+    for(const b of buttons){
+      b.setAttribute('aria-expanded',b===active)
+      b.nextElementSibling.hidden=b!==active
+    }
+    button.focus({preventScroll:true})
+    button.scrollIntoView({block:active?'start':'nearest'})
+  }
+  buttons.forEach(b=>b.onclick=()=>toggle(b))
+  return e=>{
+    const key=e.key.toUpperCase()
+    const button=key==='ESCAPE'?active:key.length===1&&buttons[keys.indexOf(key)]
+    if(!button)return
+    e.preventDefault()
+    if(!e.repeat)toggle(button)
+  }
 }
 
 function buildPanel(panel,u,time,copyGear){
@@ -138,22 +176,23 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
   dialog.className='heroReport'
   dialog.setAttribute('aria-label','Hero report')
   document.body.append(dialog)
-  dialog.innerHTML=`<header><button aria-label="Previous hero">‹</button><img alt=""><div></div>
-    <button aria-label="Next hero">›</button><button aria-label="Close hero report">×</button></header>
+  dialog.innerHTML=`<header><button aria-label="Previous hero"></button><img alt=""><div></div>
+    <button aria-label="Next hero"></button><button aria-label="Close hero report"></button></header>
     <nav><button>Damage</button><button>Equipment</button><button>Skills &amp; Arcana</button><button>Build</button>${awards?'<button>Awards</button>':''}</nav><section></section>`
   const [prev,next,close]=dialog.querySelectorAll('header button')
   const tabs=[...dialog.querySelectorAll('nav button')],panel=dialog.querySelector('section')
-  let stepBuild,index=g.heroes.indexOf(player),tab=showAwards?4:slot==null?0:1
+  let stepBuild,skillKey,index=g.heroes.indexOf(player),tab=showAwards?4:slot==null?0:1
   function render(){
     const u=g.heroes[index]
     dialog.querySelector('header img').src=art(u.hero)
     dialog.querySelector('header div').innerHTML=`<b>${u.hero.name}</b> · Lv. ${u.level}<small>${u.team?'Red':'Blue'} · ${u.hero.lane} · ${u.kills}/${u.deaths}/${u.assists}</small>`
     tabs.forEach((b,i)=>b.setAttribute('aria-pressed',tab===i))
     stepBuild=null
+    skillKey=null
     panel.className=['matchups','matchEquipment','abilityList','matchBuild','matchAwards'][tab]
     if(tab===0)damagePanel(panel,g,u)
     if(tab===1)equipmentPanel(panel,u,slot,copyGear)
-    if(tab===2)skillPanel(panel,u)
+    if(tab===2)skillKey=skillPanel(panel,u,g.settings||{})
     if(tab===3)stepBuild=buildPanel(panel,u,time,copyGear)
     if(tab===4){
       awardPanel(panel,awards.get(u),time)
@@ -163,13 +202,19 @@ export function heroReport(g,player,slot,time,copyGear,awards,showAwards){
     panel.scrollTop=0
     slot=undefined
   }
-  const turn=delta=>{index=(index+delta+g.heroes.length)%g.heroes.length;render()}
+  const turn=delta=>{
+    const focused=panel.contains(document.activeElement)
+    index=(index+delta+g.heroes.length)%g.heroes.length
+    render()
+    if(focused)tabs[tab].focus()
+  }
   prev.onclick=()=>turn(-1)
   next.onclick=()=>turn(1)
   close.onclick=()=>dialog.close()
   tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
   dialog.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
+    skillKey?.(e)
     if(!e.repeat&&e.key.toLowerCase()==='v')panel.querySelector('.watchMvp')?.click()
     if(stepBuild&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
       e.preventDefault()

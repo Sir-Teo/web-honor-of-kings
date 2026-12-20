@@ -1896,13 +1896,17 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .heroReport button{margin:0;padding:.5em}
 .heroReport header,.heroReport nav{display:flex;align-items:center}
 .heroReport header{background:#06172c88;gap:.8em;padding:.8em}
-.heroReport header button{font-size:1.5em;padding:.1em;width:1.65em}
+.heroReport header button{width:2.85em;height:2.85em;padding:0;background:transparent url(assets/hero-info-arrow.png) center/auto 87% no-repeat;border-color:transparent}
+.heroReport header button:first-child{transform:scaleX(-1)}
+.heroReport header button:last-child{background-image:url(assets/hero-info-close.png);background-size:70%}
+.heroReport header button:is(:focus-visible,:hover){border-color:#8fcaff66}
 .heroReport header div{flex:1}
 .heroReport header b{color:var(--gold);font-size:1.25em}
 .heroReport header small{display:block;font-size:.9em}
 .heroReport header img{width:3.35em;aspect-ratio:1;object-position:50% 22%;border:1px solid var(--gold);border-radius:50%}
 .heroReport nav button{flex:1;border:0;border-bottom:2px solid transparent;color:var(--pale);padding:.75em 0}
 .heroReport [aria-pressed=true]{color:var(--gold);background:linear-gradient(90deg,#b9803038,#f6c67415);border-color:var(--gold)}
+.heroReport nav [aria-pressed=true]{background:#235586 url(assets/hero-info-select.png) center/100% 100% no-repeat;color:white;border-color:#64c3ff}
 .heroReport section{display:grid;grid-template-columns:1.05fr 1fr;gap:1.2em;overflow-y:auto;touch-action:pan-y;padding:1em;align-items:start;min-height:min(23em,56dvh)}
 .heroReport section>div{min-width:0}
 .heroReport h3,.heroReport strong,.heroReport dd{color:var(--gold)}
@@ -1916,7 +1920,7 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .duels button{min-height:3.45em;border-color:#88a6c435}
 .duels>div,.damageSplit>div:first-of-type{color:var(--pale)}
 .duels span:first-child,.damageSplit span:first-child{display:flex;align-items:center;gap:.5em;text-align:left}
-.duels img,.heroGear img,.gearInfo img,.abilityList article>span{width:2.25em;aspect-ratio:1;border-radius:50%;object-position:50% 22%;flex-shrink:0}
+.duels img,.heroGear img,.gearInfo img{width:2.25em;aspect-ratio:1;border-radius:50%;object-position:50% 22%;flex-shrink:0}
 .duels img{border:1px solid #9bbedf}
 .damageSplit{background:#04152c80;padding:.75em}
 .damageSplit i{display:block;width:.7em;height:.7em}
@@ -1927,9 +1931,35 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .splitBar{display:flex;background:#48668355}
 .heroGear button{display:flex;align-items:center;text-align:left;gap:.7em;width:100%;padding:.4em .55em}
 .gearInfo b{display:block;margin-bottom:.5em}
-.abilityList article{display:flex;gap:.65em}
-.abilityList article>span{display:grid;place-items:center;align-self:flex-start;background:#0a1b34;border:1px solid #789dc0}
-.abilityList article img{width:100%;border-radius:50%}
+.heroReport section.abilityList{grid-template-columns:1fr;gap:.8em;padding-top:0;line-height:1.35}
+/* Form_Battle_HeroInfo uses five 115.6-unit rows, 80-unit frames and 76-unit images. */
+.heroReport .reportSkill{display:grid;grid-template-columns:3.45em 24% 1fr auto;gap:.8em;align-items:center;min-height:5em;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #396fb657;padding:.55em .4em}
+.reportSkill strong{color:#ddebff;font-size:.97em}
+.reportSkill small,.reportSkill .skillText{color:#95b4e0;display:block;font-size:.88em}
+.reportSkill .skillText small{margin-top:.2em;font-size:.95em;color:var(--gold)}
+.heroReport button.reportSkill:is(:hover,:focus-visible,[aria-expanded=true]){background:#30609240}
+.showRanks{font-size:.84em;color:#c0e1ff}
+.showRanks kbd{font:inherit;color:var(--gold);margin-right:.3em}
+.showRanks:after{content:'';display:inline-block;width:1.25em;height:1.25em;vertical-align:middle;margin-left:.3em;background:url(assets/hero-info-arrow.png) center/contain no-repeat;transform:rotate(90deg)}
+[aria-expanded=true]>.showRanks:after{transform:rotate(-90deg)}
+.reportSkillIcon{aspect-ratio:1;position:relative;display:grid;place-items:center}
+.reportSkillIcon i{display:contents}
+.reportSkillIcon img{width:95%;border-radius:50%}
+/* The atlas stores only the bottom left quadrant of the rim. */
+.reportSkillIcon:before,.reportSkillIcon:after,.reportSkillIcon i:before,.reportSkillIcon i:after{content:'';position:absolute;inset:0;background:url(assets/hero-info-frame.png) left bottom/50% 50% no-repeat}
+.reportSkillIcon:after{transform:scaleX(-1)}
+.reportSkillIcon i:before{transform:scaleY(-1)}
+.reportSkillIcon i:after{transform:rotate(180deg)}
+.reportAbilities .liveRanks{--title-height:0px;font-size:.88em;background:#05173199}
+.reportAbilities .liveRanks>small{display:block;padding:0 .75em;color:var(--pale);font-size:.95em}
+.reportArcana dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));column-gap:1.5em}
+@media(pointer:coarse){.showRanks kbd{display:none}}
+@media(max-width:680px){
+  .heroReport .reportSkill{grid-template-columns:3.45em 1fr auto;gap:.35em .7em;padding:.7em .2em}
+  .reportSkill .skillText{grid-row:2;grid-column:1/-1;font-size:.97em}
+  .reportSkill small{font-size:.92em}
+  .reportAbilities .liveRanks td:last-child{overflow-wrap:anywhere}
+}
 @media(max-width:650px) and (orientation:portrait){
   .heroReport section{grid-template-columns:1fr;gap:.75em;padding:.65em}
   .heroReport header{padding:.5em;gap:.4em}

@@ -1,3 +1,4 @@
+import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
@@ -74,19 +75,11 @@ function rankPanel(g,i){
   const [title,,description]=i===3?['Shadow',null,shadowInfo]:h.skills[i]
   const current=i===3?p.ranks[2]+1:p.ranks[i]
   const available=i!==3&&g.canUpgrade(p,i)
-  const rows=liveSkillRanks(g,i).map(({rank,level,cooldown,details})=>`
-    <tr ${rank===current?'aria-current="true"':''}>
-      <th scope="row">${rank}${rank===current?' · Now':available&&rank===current+1?' · Next':''}</th>
-      <td>${level}</td><td>${+cooldown.toFixed(2)}s</td><td>${details.join(' · ')}</td>
-    </tr>`).join('')
   return `<div class="rankTitle"><button aria-label="Back to skills">‹ Skills</button>
     ${skillIcon(h,i)}<div><b>${title}</b>
     <small>${current?'Rank '+current:'Unlearned'}${i!==3&&p.maxMana?' · '+h.cost[i]+' MP':''}</small></div>
     </div>
-    <table aria-label="${title} ranks">
-      <thead><tr><th>Rank</th><th>Min Lv.</th><th>Cooldown</th><th>Effect</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
+    ${rankTable(title,liveSkillRanks(g,i),current,available)}
     <small>At Lv. ${p.level} with current gear, Arcana and buffs. Damage before defenses.</small>
     <p>${description}</p>`
 }
