@@ -54,7 +54,7 @@ export async function lubanEffects(scene,game,camera){
     pools[kind]={meshes,add,used:0}
   }
   const down=new T.Vector3(0,-1,0),direction=new T.Vector3()
-  return (visible,flight=game)=>{
+  return (visible,flight=game,reduced=false)=>{
     for(const pool of Object.values(pools))pool.used=0
     const team=game.player.team
     for(const r of flight.rockets){
@@ -66,7 +66,7 @@ export async function lubanEffects(scene,game,camera){
     for(const ship of game.airships){
       if(!visible(ship)||ship.team!==team&&!inSight(game,ship,team))continue
       const left=ship.until-game.time
-      supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,airSupport.duration-left,Math.min(1,left*4))
+      supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,airSupport.duration-left,Math.min(1,left*4),ship.team!==team,reduced)
     }
     for(const f of game.fx){
       if(f.ordnance&&visible(f.p)&&inSight(game,f.p,team)){

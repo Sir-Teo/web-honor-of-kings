@@ -22380,5 +22380,34 @@
     ],
     "sprite": "Battle_SkillLevelBg4",
     "form": "battle/four-ranks"
+  },
+  "luban/field/material": {
+    "key": "73437ed541c7245f",
+    "sha256": "3985874a14a4b39ceddd869fbf29b02f8285bc5c6f253cbf1583783790cb9c88"
+  },
+  "luban/field/texture": {
+    "key": "b41dd59a26a0c1fd",
+    "sha256": "ffa53264bb5dbea1cb012237f75bf53c7041d88735e7ce718cad2ffa19a2a8a3"
+  },
+  "luban/field/ally/LOD3": {
+    "key": "bc8b775dae3347c4",
+    "sha256": "20ea217e769f63d04096562db211e2c6c650c3538821dfa5a20d3f7c53bd57d6"
+  },
+  "luban/field/ally/LOD4": {
+    "key": "8807b1155a44c322",
+    "sha256": "281a1d3f9cfcb2d8f5a78d608d8423d944433f12c7989a192a9c1a050f1b2793"
+  },
+  "luban/field/enemy/LOD3": {
+    "key": "eefec7adbcc9715e",
+    "sha256": "b5f952ba26345f4ed63e6fb0fe08abc339f091dd34544a26f0200a1d6a2d2a43"
+  },
+  "luban/field/enemy/LOD4": {
+    "key": "1da3fdce6fcaba23",
+    "sha256": "e759cd50199ba458e02bd84d0f4986f23f397b0da31b400a68d84932b9da06c3"
+  },
+  "luban-field.png": {
+    "key": "824e2842902b0ffc",
+    "sha256": "3c6874fbb5f21194c3e50f4f018b86a32f06f02463626294552bc73b1c0a414a",
+    "match": "visual"
   }
 }

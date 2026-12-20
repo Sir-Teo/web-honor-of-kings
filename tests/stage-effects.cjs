@@ -174,7 +174,7 @@ async function main(){
           if(id===112&&i!==1){
             const names=await p.evaluate(()=>stageState.visible)
             assert.ok(names.includes('fazheng_jp_05')&&names.includes('Plane005'))
-            if(i===2)assert.ok(names.includes('ms_CPmj_lzq_009'))
+            if(i===2)assert.ok(names.includes('ms_CPmj_lzq_009')&&names.includes('fazhen'))
             await p.evaluate(()=>window.sample=.64)
             await p.waitForFunction(()=>stageState.t===.64&&['baozha_van_01','Cylinder001','Plane_a_003'].every(n=>stageState.visible.includes(n)))
             if(i===2){

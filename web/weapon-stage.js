@@ -181,7 +181,7 @@ function hammer(place,slot,t,remaining){
   }
 }
 
-function volley(place,slot,t){
+function volley(place,slot,t,leftClips,recast,legacy,reduced){
   if(slot===1){
     const [frame,,forward,side,height]=cannonOrigin
     const age=t-frame/30,flight=.35
@@ -203,7 +203,7 @@ function volley(place,slot,t){
     m.material.color.setScalar(1.8)
     return m
   }
-  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(14-t)*4))
+  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(14-t)*4),false,reduced)
   const age=air?t%1:t-.16,duration=air?.45:.3,p=age/duration
   if(age<0||age>=duration+.4)return
   const x=air?.57*Math.sin(Math.floor(t)*2.4+.9):0

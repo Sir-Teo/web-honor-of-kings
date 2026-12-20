@@ -1,8 +1,51 @@
 """Luban No.7's Suppressive Fire warning, grenade, Shark Cannon effects and Air Support shell from the LOD3 spell prefabs."""
 from effect_mesh import effect_mesh
-from export import source,out,json,Image,texture2ddecoder,texture
+from struct import pack, unpack_from
+from export import source,sources,out,json,Image,texture2ddecoder,texture,UnityPy
+from level_up import particle_layer
+
+
+def support_field():
+    """Resolve all four team and quality variants of the moving Spell03 marker."""
+    mat=source('luban/field/material','73437ed541c7245f')
+    material,=UnityPy.load(mat).objects
+    props=material.read(check_read=False).m_SavedProperties
+    tint=dict(props.m_Colors)['_TintColor']
+    assert tint.r==tint.g==tint.b
+    gain=tint.r*dict(props.m_Floats)['_TintColorMul']
+    image,=UnityPy.load(source('luban/field/texture','b41dd59a26a0c1fd')).objects
+    assert pack('<q',image.path_id) in mat
+    tex=image.read()
+    assert (tex.m_Name,tex.m_Width,tex.m_Height,tex.m_TextureFormat)==('fa_a_0002',128,128,45)
+    variants={}
+    for side,keys in [('ally',('bc8b775dae3347c4','8807b1155a44c322')),
+                      ('enemy',('eefec7adbcc9715e','1da3fdce6fcaba23'))]:
+        for level,key in enumerate(keys,3):
+            objects=list(UnityPy.load(source(f'luban/field/{side}/LOD{level}',key)).objects)
+            renderer,=[o.get_raw_data() for o in objects if o.type.name=='ParticleSystemRenderer']
+            particle,=[o for o in objects if o.type.name=='ParticleSystem']
+            owner=unpack_from('<q',renderer,4)[0]
+            assert owner==unpack_from('<q',particle.get_raw_data(),4)[0]
+            obj=next(o for o in objects if o.path_id==owner)
+            assert obj.read().m_Name=='fazhen'
+            # Horizontal billboard. The serialized grenade mesh slot is inactive.
+            assert unpack_from('<I',renderer,180)[0]==2 and pack('<q',material.path_id) in renderer
+            p=particle.read()
+            burst,=p.EmissionModule.m_Bursts
+            assert (burst.time,burst.countCurve.scalar,p.startDelay.scalar,p.simulationSpeed)==(0,1,0,1)
+            assert p.RotationModule.enabled and not p.RotationModule.curve.minMaxState
+            layer=dict(**particle_layer(p),angle=p.InitialModule.startRotation.scalar,
+                       spin=p.RotationModule.curve.scalar,gain=gain,alpha=tint.a)
+            if level==3:variants[side]=layer
+            else:assert variants[side]==layer
+    # Stream names are detached. This is a visual match for the circular mask.
+    texture('luban-field.png','824e2842902b0ffc',128,128)
+    sources['luban-field.png']['match']='visual'
+    data=json.dumps(variants,separators=(',',':'),allow_nan=False)
+    (out/'luban-field.js').write_text('export const supportField='+data+'\n')
 
 def export_luban():
+    support_field()
     models={}
     for kind,prefab,mesh,material,tex in [
         ('scan','eb2f396ed9cb407c','b74efc95053680c7','8dcc5fe7ffd6bd7d','6c98d4bbbef05d20'),

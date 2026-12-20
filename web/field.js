@@ -1838,7 +1838,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.save()
       ctx.globalAlpha=.65
       const center=screen(ship)
-      if(ship.team===player.team){
+      if(ship.team===player.team&&!fx.luban){
         drawAim(ctx,center,s,aspect,{kind:'self',reach:ship.range},null,ship)
         drawAim(ctx,center,s,aspect,{kind:'dash',reach:2.5},{x:ship.dx,y:ship.dy},ship)
       }else ring(...center,ship.range*s,ship.color,2)

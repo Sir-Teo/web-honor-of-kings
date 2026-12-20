@@ -103,7 +103,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
       load(['frostItems',frostItemEffects]).catch(console.warn)
     }
     fx.frostItems?.(hidden,visible,models,reduced,flight.time)
-    fx.luban?.(visible,flight)
+    fx.luban?.(visible,flight,reduced)
     fx.winter?.(hidden,visible,reduced,flight)
     fx.bow?.(visible,flight,reduced)
     fx.ranged?.(visible,aspect,flight)
