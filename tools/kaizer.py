@@ -1,6 +1,102 @@
 """MoKai Blade Tempest and Invincible Warrior particle prefabs."""
-from effect_mesh import effect_mesh
-from export import out,json,texture,hero_material,hero_program,source,sources,Image,UnityPy,texture2ddecoder
+from effect_mesh import effect_mesh,effect_geometry
+from export import rig,out,json,texture,hero_material,hero_program,source,sources,Image,UnityPy,texture2ddecoder
+
+from struct import pack,unpack_from
+from scipy.spatial.transform import Rotation
+from scipy.interpolate import CubicHermiteSpline
+import numpy as np
+from level_up import gradient_keys,size_keys
+
+
+def sweep_spin(p,life):
+    # Unity stores angular velocity in radians per second. Some tracks
+    # stop before the particle dies and hold the last speed.
+    curve=p.RotationModule.curve
+    times=np.linspace(0,1,31)
+    spin=np.full_like(times,p.InitialModule.startRotation.scalar)
+    if not curve.minMaxState:
+        spin+=times*life*curve.scalar
+    else:
+        keys=size_keys(curve,1)
+        assert keys[0][0]==0 and curve.maxCurve.m_PostInfinity==2
+        for (t,a,_,left),(end,b,right,_) in zip(keys,keys[1:]):
+            speed=CubicHermiteSpline([t,end],[a,b],[left,right])
+            spin+=speed.antiderivative()(np.clip(times,t,end))*life
+        spin+=np.maximum(0,times-keys[-1][0])*keys[-1][1]*life
+    return spin.round(6).tolist()
+
+
+def sword_motion():
+    def data(path,key):
+        # Several of the skill and attack prefabs share a material or mesh.
+        name='kaizer/'+path
+        if name in sources:
+            assert sources[name]['key']==key
+        return source(name,key)
+    def read(path,key,kind):
+        return next(o for o in UnityPy.load(data(path,key)).objects if o.type.name==kind)
+    meshes={name:read(name+'/Mesh',key,'Mesh') for name,key in [
+        ('cut','cd7463b2bf98c29e'),('armored','ef2485255d39eb86'),
+        ('arc','200f1210b2799001'),('finisher','916c740523efbd9b')]}
+    materials={}
+    for name,role,mat,tex in [
+        ('cut','cut','ae7d3f627c2fd9a5','aa300547b8076aec'),
+        ('return','cut','e8ab9116ba8a1496','22c01e0070344a0e'),
+        ('armored','armored','670e2d04d5967780','2392b03d914689a1'),
+        ('outer','arc','4be9bd6df91b777b','fe7bf6c32c3af78e'),
+        ('inner','arc','e1820ba593dcbc7a','ebd63471d9d6d2dc'),
+        ('finisher','finisher','e608cf06b4984801','ff3ed5ac4df5c68f')]:
+        material=read(name+'/Material',mat,'Material')
+        texture=read(name+'/Texture2D',tex,'Texture2D')
+        assert pack('<q',texture.path_id) in material.get_raw_data()
+        props=material.read(check_read=False).m_SavedProperties
+        tint=dict(props.m_Colors)['_TintColor']
+        gain=dict(props.m_Floats)['_TintColorMultiplier']
+        materials[material.path_id]=(role,meshes[role].path_id,[v*gain for v in (tint.r,tint.g,tint.b,tint.a)])
+    attacks=[]
+    for index,key in enumerate(['0da5cf1e7f4762ec','4d312152bf4616d7','cefb0f231cca73db','679b676ad5a751d7',
+                                'c043ac7a92354719','f7e1537445c5efe6','dd0c85f46f38ff9c','08de26fd1adcba7e'],1):
+        label={1:'cut/prefab',5:'armored/prefab'}.get(index,'swing/'+str(index))
+        prefab=data(label,key)
+        nodes,_=rig(prefab)
+        assert any(n['name']==f'Mokai_attack_{index:02}_LOD3' for n in nodes.values())
+        objects=list(UnityPy.load(prefab).objects)
+        def parts(kind):
+            return {unpack_from('<q',o.get_raw_data(),4)[0]:o for o in objects if o.type.name==kind}
+        transforms=parts('Transform')
+        renderers=parts('ParticleSystemRenderer')
+        layers=[]
+        for owner,obj in sorted(parts('ParticleSystem').items()):
+            # The last attack has two different objects named Particle System.
+            renderer=renderers[owner].get_raw_data()
+            (role,mesh,tint),=[info for mid,info in materials.items() if pack('<q',mid) in renderer]
+            assert pack('<q',mesh) in renderer
+            p=obj.read()
+            a=p.InitialModule
+            burst,=p.EmissionModule.m_Bursts
+            assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.looping,p.scalingMode)==(0,1,1,False,2)
+            assert not any(c.minMaxState for c in [a.startRotation,a.startLifetime,a.startSize,a.startSpeed,p.startDelay])
+            assert not (a.size3D or a.rotation3D or p.ShapeModule.enabled or p.VelocityModule.enabled)
+            assert p.RotationModule.enabled and not p.RotationModule.separateAxes and not p.SizeModule.separateAxes
+            life=round(a.startLifetime.scalar,5)
+            width=size_keys(p.SizeModule.curve,a.startSize.scalar) if p.SizeModule.enabled else [[0,a.startSize.scalar]]
+            node=nodes[str(transforms[owner].path_id)]
+            xyz=np.zeros(3)
+            rot=Rotation.identity()
+            while True:
+                r=Rotation.from_quat(node['rotation'])
+                xyz=r.apply(xyz*node['scale'])+node['position']
+                rot=r*rot
+                if node['parent']=='0':break
+                node=nodes[node['parent']]
+            layers.append(dict(role=role,position=xyz.round(6).tolist(),rotation=rot.as_quat().round(6).tolist(),
+                delay=round(p.startDelay.scalar,5),speed=round(a.startSpeed.scalar,5),life=life,
+                width=width,spin=sweep_spin(p,life),tint=tint,**gradient_keys(p)))
+        assert len(layers)==(2 if index==1 else 3)
+        attacks.append(sorted(layers,key=lambda v:(v['delay'],v['role'])))
+    return attacks,effect_geometry(meshes['finisher'].read(),vertex_alpha=True)[0]
+
 
 def export_armor():
     shader,program=hero_program('193-suit/shader','118a5c20e3e1630c')
@@ -47,6 +143,7 @@ def export_kaizer():
         ('pulse','ffef4bed4d822e9f','0924c840fbb6f0ef','12cff1780091b036','b570644dc7d29b01')
     ]:
         parts[name]=effect_mesh('kaizer/'+name,prefab,mesh,material,tex)
+    parts['swings'],parts['finisher']=sword_motion()
     (out/'kaizer.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     texture('kaizer-arc.png','80fb3a53522eaa03',128,128)
     texture('kaizer-trail.png','ef21178c5dcb40e4',128,128)

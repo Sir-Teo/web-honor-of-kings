@@ -4335,6 +4335,66 @@
     "key": "ffef4bed4d822e9f",
     "sha256": "d2f14324330ce3d112294192f085804e828bc06f9fa544f048760399b22df844"
   },
+  "kaizer/finisher/Mesh": {
+    "key": "916c740523efbd9b",
+    "sha256": "7d329604ca684d6da3f73ca13daa9e3c1e0cd4b3e7ec856657312f37422a3da9"
+  },
+  "kaizer/return/Material": {
+    "key": "e8ab9116ba8a1496",
+    "sha256": "0efe09ac2ac18a77a511746f163d141f1821a3195be25536c28aa13f81fe7c50"
+  },
+  "kaizer/return/Texture2D": {
+    "key": "22c01e0070344a0e",
+    "sha256": "e21401677f9298fe46d7a390f133b2371be32f9586c6f06ecaf3f34eea432520"
+  },
+  "kaizer/outer/Material": {
+    "key": "4be9bd6df91b777b",
+    "sha256": "f5a93bbb5156ea0a8700d7c86a6f4d7fe65e09faf72cd570441896023e8eb33c"
+  },
+  "kaizer/outer/Texture2D": {
+    "key": "fe7bf6c32c3af78e",
+    "sha256": "dbf0fe83ee2482fa296954ddbc6fc8e89e46b39ca61a56995474f6e537b01f7f"
+  },
+  "kaizer/inner/Material": {
+    "key": "e1820ba593dcbc7a",
+    "sha256": "2f11f34e4f7b6392478c45882cac1dfea0e715c7af5c398bbc4df2fdc904c170"
+  },
+  "kaizer/inner/Texture2D": {
+    "key": "ebd63471d9d6d2dc",
+    "sha256": "ca588b2e907c6abb3baed8c8ab45c01703bfdb9b6fee74a6689d42a1751cf814"
+  },
+  "kaizer/finisher/Material": {
+    "key": "e608cf06b4984801",
+    "sha256": "011b09f4fba3f7d3356750b6b938ba3bce142c45c4bf757cef743a4d1595e9c9"
+  },
+  "kaizer/finisher/Texture2D": {
+    "key": "ff3ed5ac4df5c68f",
+    "sha256": "ec0fbc7d92f1fc62ceeb786ad1ec1376c6b8416a77905593ffc52337a9f20cf8"
+  },
+  "kaizer/swing/2": {
+    "key": "4d312152bf4616d7",
+    "sha256": "eab1a2f3e794365776cce79fcacf8df9afc1bfa8a401f62772dbc8001ecf0532"
+  },
+  "kaizer/swing/3": {
+    "key": "cefb0f231cca73db",
+    "sha256": "df66ed45412e3d8c0d02b424256c11250a3db9b6a4813ebb1e34582c92cf8a04"
+  },
+  "kaizer/swing/4": {
+    "key": "679b676ad5a751d7",
+    "sha256": "465ce33a6f7a6397140cb8b09e16f571e1b8f0a7f30c0737e38a3ced7731e717"
+  },
+  "kaizer/swing/6": {
+    "key": "f7e1537445c5efe6",
+    "sha256": "75cea3bb39015d13da80ccf37de719d8394b32c5312f7d71950ef14dd4a0406b"
+  },
+  "kaizer/swing/7": {
+    "key": "dd0c85f46f38ff9c",
+    "sha256": "aac779c0983f3fdcea2ec3060f7b9712dc66a71d6e41dfdedd0b7ece31d28d05"
+  },
+  "kaizer/swing/8": {
+    "key": "08de26fd1adcba7e",
+    "sha256": "50eb6c53689c52ef46b91cb10ccc3e2cd409f8b6bccc8c9d5c7d53d0cbe8f7de"
+  },
   "kaizer-arc.png": {
     "key": "80fb3a53522eaa03",
     "sha256": "1952a4c1981d86a5c30f869b78dcf051f53c8f90f9ef7854a35a38aadead5680"
