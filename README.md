@@ -166,6 +166,10 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ### 5v5 Draft
 
+To see the match confirmation screen, enable **Settings → Battle → 5v5 match confirmation** in the lobby. It applies to **Start Battle** and **Draft**. The nine bots are ready immediately. Tap **Confirm** or press **Enter** within 30 seconds. Cancel, press **Escape** or wait for the timer to return to the lobby. Lane assignment runs only after confirmation. The setting defaults to off so quick selection remains available.
+
+The browser uses the supplied 12.1.1.10 APK’s `Form_MatchingConfirmBox` timer and entrance tracks, `NormalRoot` slot coordinates, matching atlas, map, team strips and button. The entrance omits the transparent lead-in. Portrait screens stack the teams around the map. Pixel streams were matched visually. Run `node tests/match-confirm.cjs` to check both entry paths and the timeout.
+
 Choose **Draft** beside Hero’s Gorge or press **D** for a match with nine bots. **Start Battle** still opens quick selection. In Draft, choose a portrait and an allied slot, switch first pick if desired, then select **Show pick**. Lane Pre-pick keeps your assigned position. Otherwise the hero you show sets your lane. Both teams ban three heroes. Choose one allied ban and let the bots handle the other five. If the enemy takes your hero, pick a replacement.
 
 Before bans, tap **Want to play** or press **P** to save up to three heroes in order. Filter by lane and tap a hero. To change a slot, select its portrait above the grid and choose a replacement. Choosing a hero already on your list swaps the two. Tap the small cross to remove a hero. **Confirm** saves the list in this browser. **Most played** returns to automatic choices from the last 20 local match reports, with ties settled by most recent play.

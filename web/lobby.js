@@ -1,5 +1,6 @@
 import {laneSummary,pickLanes} from './prepick-ui.js'
 import {prepareDraft} from './prepick.js'
+import {confirmMatch} from './match-confirm.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {difficulty,levels} from './difficulty.js'
@@ -13,7 +14,7 @@ import {art} from './heroes.js'
 import {lobbyEffects} from './lobby-effects.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',shopTabsRight:false,keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,aimInset:true,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',matchConfirm:false,prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',shopTabsRight:false,keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,aimInset:true,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   for(const k of Object.keys(settings)){
@@ -87,8 +88,16 @@ export function lobby(root,dialog,pick,enter,help){
     save()
     refreshLanes()
   })
-  $('#play').onclick=()=>draft(false,prepareDraft(pick,settings))
-  $('#banPick').onclick=()=>draft(false,{pick,...prepareDraft(pick,settings),competitive:true})
+  function start(button,competitive){
+    const enterMatch=()=>{
+      const setup=prepareDraft(pick,settings)
+      draft(false,competitive?{pick,...setup,competitive}:setup)
+    }
+    if(settings.matchConfirm)confirmMatch(dialog,button,pick,settings.difficulty,competitive,enterMatch)
+    else enterMatch()
+  }
+  $('#play').onclick=()=>start($('#play'),false)
+  $('#banPick').onclick=()=>start($('#banPick'),true)
   $('#solo').onclick=()=>draft(true,{pick,practice:true})
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
   $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear,settings)
@@ -101,6 +110,8 @@ export function lobby(root,dialog,pick,enter,help){
         <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
       </select></label>
       <label>Dynamic shadows<input type="checkbox" name="shadows"></label>
+      <label>5v5 match confirmation<input type="checkbox" name="matchConfirm"></label>
+      <small class="chaseHelp">Confirm within 30 seconds before Hero Selection or Draft.</small>
       `)}
       <button class="gold">Save</button> <button type="button">Cancel</button>
     </form>`
