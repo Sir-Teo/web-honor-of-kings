@@ -19,6 +19,7 @@ from lobby import export_lobby
 from match_confirm import export_match_confirm
 from ban_pick import export_ban_pick
 from team_stage import export_team_stage
+from added_skill import export_added_skill
 from loading import export_loading
 from kill_notify import export_kill_notify
 from end_banner import export_end_banner
@@ -584,6 +585,7 @@ def export_field():
     export_match_confirm()
     export_ban_pick()
     export_team_stage()
+    export_added_skill()
     export_loading()
     export_kill_notify()
     export_end_banner()

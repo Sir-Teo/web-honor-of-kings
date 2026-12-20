@@ -20682,5 +20682,92 @@
     "sha256": "cbe1a629090a5820df5b0b76d52499321e46431bb1a805f799e44f9dbf2b8bd4",
     "match": "visual",
     "texture": "fenluyingdaoUI_xjj_02"
+  },
+  "added-skill/Form_AddedSkill": {
+    "key": "022d2060103669bd",
+    "sha256": "146b8e608cd56ac48f72d87636a82012c93309cf9591659a6141b0de5cdb32c9"
+  },
+  "added-skill/atlas": {
+    "key": "e7025924550a6222",
+    "sha256": "65b0fe97619dd84754dc4382c58e46b92f9bde24103d2b3e57e3c4950416537e"
+  },
+  "added-skill/pixels": {
+    "key": "6856bc827accbf97",
+    "sha256": "022441d44405499dc0d30fb1f98ae45fa13a101c616fd20a5ff38b05e5353d89",
+    "match": "visual"
+  },
+  "spell-active.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1618,
+      556,
+      1730,
+      668
+    ],
+    "sprite": "GolbalF_ram_eSelcet2",
+    "control": "Pnl_GridInfo/Panel_Grid/ToggleList/ScrollRect/Content/Toggle/CheckMark",
+    "form": "added-skill/Form_AddedSkill"
+  },
+  "spell-play.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1480,
+      722,
+      1588,
+      830
+    ],
+    "sprite": "HreoInof_VioePlaBytn",
+    "control": "Panel_SkillDesc/VieoPlayBtn",
+    "form": "added-skill/Form_AddedSkill"
+  },
+  "spell-name.png": {
+    "atlas": "added-skill/pixels",
+    "rect": [
+      0,
+      0,
+      95,
+      32
+    ],
+    "sprite": "CmomonB_g_SikllNmaeBg",
+    "control": "Pnl_GridInfo/Panel_Grid/ToggleList/ScrollRect/Content/Toggle/TextFrame",
+    "form": "added-skill/Form_AddedSkill"
+  },
+  "spell-tips.png": {
+    "atlas": "added-skill/pixels",
+    "rect": [
+      101,
+      4,
+      111,
+      14
+    ],
+    "sprite": "GolbalB_g_Tpis",
+    "control": "Panel_SkillDesc/Img_DesBg",
+    "form": "added-skill/Form_AddedSkill"
+  },
+  "added-skill/heal": {
+    "key": "3c45c1c72ea410b5",
+    "sha256": "ea4d72c981d4d1314a7ea23bbb2f6a7ee25ba16c160393f8d89918d0767ec4dc"
+  },
+  "spell-heal.png": {
+    "key": "e109b97713450066",
+    "sha256": "34b3e0962a6cc637bac419872639e8bb4a579809cccc354fa8fa05299f23e9db",
+    "match": "visual",
+    "control": "Panel_SkillDesc/ContentImg"
+  },
+  "added-skill/FadeIn": {
+    "key": "29068d3edb3801d8",
+    "sha256": "7d26dcd93281bf8008daef7413d044ab679d8998491953a45859259ef82e5c09"
+  },
+  "added-skill/FadeInStart": {
+    "key": "f823e00bea18ee26",
+    "sha256": "99e597487ac8851a1cb0d12f4b38f5d41763d9a7e054fa00b7312a879b70b759"
+  },
+  "added-skill/FadeOut": {
+    "key": "0acf541f5885b2b1",
+    "sha256": "c2e2fde87d451e90af13847278a7cef8a9fd03eb5577244b8b38513a8cceed4d"
+  },
+  "added-skill/FadeOutStart": {
+    "key": "83e8f69ab1d2c5ba",
+    "sha256": "52a31fa1469b92c96ee20654a7e13116a54b67670e4ec1f77959fb77be1b95d4"
   }
 }
