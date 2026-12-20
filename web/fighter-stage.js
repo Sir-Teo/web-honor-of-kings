@@ -2,6 +2,7 @@ import {excaliburContact} from './arthur.js'
 import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
+import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
 import {gaoPools} from './gao-effects.js'
 import {vortexBlade} from './fan.js'
 import {motion,animate,fadeBody} from './models.js'
@@ -60,16 +61,16 @@ export async function fighterStage(body,id,place){
       for(const blade of blades)blade.visible=false
       const armored=body.suit.visible
       if(armored)place('wind',0,.13,0,2.24,.5,-Math.PI/2,t*4).scale.z=2
-      if(slot===0&&t>=.16&&t<1.12){
-        const blade=blades[Number(armored)],age=t-.16,p=age/.96
+      if(slot===0&&t>=brandRelease&&t<brandRelease+.96){
+        const blade=blades[Number(armored)],age=t-brandRelease,p=age/.96
         blade.visible=true
         blade.material.opacity=fade(age,.96)
         blade.scale.setScalar(.46)
         blade.rotation.set(.22,age*22,.2,'YXZ')
         blade.position.set(.68*Math.sin(2*Math.PI*p),1.28+.15*Math.sin(9*p),.6+1.72*Math.sin(Math.PI*p))
       }
-      if(slot===1&&t>=.08&&t<.6){
-        const up=t>=.35,p=(t-(up?.35:.08))/.25
+      if(slot===1&&t>=tempestSlash&&t<tempestLaunch+.25){
+        const up=t>=tempestLaunch,p=(t-(up?tempestLaunch:tempestSlash))/.25
         const k=fade(p,1),angle=(p-.5)*(up?-2:2)
         const y=up?.36+1.36*p:1.48-.85*p
         place('arc',0,y,0,36,k,-Math.PI/2,angle*.28).scale.x=28

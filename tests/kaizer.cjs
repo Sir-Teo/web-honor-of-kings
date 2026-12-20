@@ -28,9 +28,10 @@ async function run(){
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
-          if(pick.id===193&&skillSlot===1&&window.comboTime!=null)now=skillStart+window.comboTime
+          if(pick.id===193&&(skillSlot===0||skillSlot===1)&&window.comboTime!=null)now=skillStart+window.comboTime
           let t=(now-played)/1000`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
+          window.sampled={model,preview,skillSlot,ms:now-skillStart}
           if(model.dashRoot)window.combo={
             suit:model.suit.visible,frames:preview?.rows.length,y:model.dashRoot.position.y,
             parts:model.children.filter(m=>m.isMesh&&m.visible).map(m=>m.name)
@@ -56,10 +57,33 @@ async function run(){
           await p.waitForFunction(src=>document.querySelector(src)?.naturalWidth===128,selector+' img[src$="kaizer-'+name+'.png"]')
       }
       await icons('.skills')
+      // Compare every animated channel against the unretimed APK frame.
+      async function contact(slot,ms,frame){
+        await p.evaluate(ms=>window.comboTime=ms,ms)
+        await p.waitForFunction(([slot,ms])=>sampled.preview&&sampled.skillSlot===slot&&
+          Math.abs(sampled.ms-ms)<.001,[slot,ms])
+        assert.ok(await p.evaluate(frame=>{
+          const {model,preview}=sampled
+          let offset=0
+          return preview.tracks.every(([key,property])=>{
+            const value=model.bones[key][property],target=value.clone().fromArray(preview.rows[frame],offset)
+            offset+=property==='quaternion'?4:3
+            return property==='quaternion'?value.angleTo(target.normalize())<.001:value.distanceTo(target)<.001
+          })
+        },frame),'Kaizer '+ms+' ms should display frame '+frame)
+      }
       const preview=async suit=>{
-        await p.evaluate(()=>window.comboTime=700)
+        await p.evaluate(()=>window.comboTime=160)
+        if(hasTouch)await press('.skills button[title="Vortex Brand"]')
+        else await p.keyboard.press('q')
+        await contact(0,160,suit?3:5)
+        await p.evaluate(()=>window.comboTime=80)
         if(hasTouch)await press('.skills button[title="Blade Tempest"]')
         else await p.keyboard.press('e')
+        await contact(1,80,suit?4:5)
+        await contact(1,350,suit?18:13)
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'launch'+Number(suit)+'-'+width+'.jpg'})
+        await p.evaluate(()=>window.comboTime=700)
         await p.waitForFunction(suit=>window.combo?.frames===(suit?52:38)&&combo.suit===suit,suit)
         assert.ok(await p.evaluate(()=>combo.y>.85&&combo.y<1&&!combo.parts.includes('Mokai_a_0001')))
         await p.evaluate(()=>window.comboTime=790)

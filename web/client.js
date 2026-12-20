@@ -14,6 +14,7 @@ import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
+import {kaizerCastTime} from './kaizer-motion.js'
 import {vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -338,7 +339,7 @@ function draft(library=false,setup){
     camera.position.x=opening?-opening.x:0
     const wings=model.openWing&&preview&&skillSlot===2&&
       openWings(recast?.clip??['Spell3_3','Spell3_2','Spell3_1'][followUps.length],t)
-    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000||!!preview&&skillSlot===1&&suitPreview
+    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000||!!preview&&skillSlot!=null&&suitPreview
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
@@ -366,9 +367,14 @@ function draft(library=false,setup){
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
+    // Keep effects on the match clock. Only retime the first clip of
+    // Blade Tempest. Its follow-up has an independent attack clock.
+    const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
+    const sampleTime=kaizerCast?kaizerCastTime(skillSlot,suitPreview,
+      skillSlot===0?t:progress*tempestPreviewDuration(1),clip):t
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
     else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
-    else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
+    else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,sampleTime):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.dashRoot&&preview&&skillSlot===1&&!followUps.length)
       groundTempest(model.dashRoot.position,t*clip.rate,armored)
     if(model.transformed&&model.lastLegacy!==alternate){
