@@ -1,5 +1,6 @@
 import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
+import {strikeContact} from './contact.js'
 
 export const weapons=[
   [1125,'Demonsbane',2060,{attack:90,resist:150,health:600},[1122,1313,1111]],
@@ -171,6 +172,9 @@ export function weaponHit(g,u,v,roll){
 export function basicHit(g,u,v,roll,...args){
   const hp=v.hp,shield=shieldTotal(v,g.time)
   const dealt=g.hurt(u,v,...args)
-  if(roll&&(hp>v.hp||shield>shieldTotal(v,g.time)))weaponHit(g,u,v,roll)
+  if(hp>v.hp||shield>shieldTotal(v,g.time)){
+    if(u.hero?.id===110)strikeContact(g,v,u.hero.id)
+    if(roll)weaponHit(g,u,v,roll)
+  }
   return dealt
 }

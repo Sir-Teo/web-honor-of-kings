@@ -62,6 +62,7 @@ import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce}
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
 import {recordFight} from './fight-stats.js'
+import {strikeContact} from './contact.js'
 import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
@@ -1634,12 +1635,15 @@ export class Match{
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
         const landed=before>v.hp||shield>shieldTotal(v,t)
+        const contactKey=s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
+        const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
         if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
         if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
+          flash.contactKey=impact
           if(s.sweep&&s.u.hero.id===193)leaveSweep(this,s.u,v,s.sweep)
           else if(s.sweep)flash.sweep=s.sweep
           if(s.u.hero?.id===153)flash.gao='swipe'
@@ -1653,7 +1657,8 @@ export class Match{
         }
         if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
           s.u.stormStrike=t+3.5
-        if(s.u.hero?.id===174&&landed)this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1)
+        if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact))
+          this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1).contactKey=impact
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
         if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){

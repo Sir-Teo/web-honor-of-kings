@@ -41,3 +41,31 @@ export function sample(clip,age){
   const i=Math.floor(frame),a=clip.frames[i],b=clip.frames[i+1]||a
   return a.map((value,j)=>T.MathUtils.lerp(value,b[j],frame-i))
 }
+
+export function impactSprites(scene,name,map,additive){
+  const items=[]
+  let used=0
+  map.colorSpace=T.SRGBColorSpace
+  return {
+    take(){
+      if(used===items.length){
+        const blending=additive?T.AdditiveBlending:T.NormalBlending
+        // Sparks start inside the struck mesh. Let the contact flash show
+        // through it, while the flying debris still passes behind actors.
+        const sprite=new T.Sprite(new T.SpriteMaterial({
+          map,blending,depthWrite:false,depthTest:blending!==T.AdditiveBlending
+        }))
+        sprite.name=name
+        scene.add(sprite)
+        items.push(sprite)
+      }
+      const sprite=items[used++]
+      sprite.visible=true
+      return sprite
+    },
+    finish(){
+      for(let i=used;i<items.length;i++)items[i].visible=false
+      used=0
+    }
+  }
+}

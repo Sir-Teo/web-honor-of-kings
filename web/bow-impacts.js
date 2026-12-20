@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {particleFrame} from './particle-frame.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,impactSprites} from './effect-pool.js'
 
 const radians=Math.PI/180
 const mix=([a,b],t)=>a+(b-a)*t
@@ -42,34 +42,6 @@ export function bowBurst(layer,index,age,seed,reduced){
   return {...frame,x,y,z,rotation}
 }
 
-function sprites(scene,name,map){
-  const items=[]
-  let used=0
-  map.colorSpace=T.SRGBColorSpace
-  return {
-    take(){
-      if(used===items.length){
-        const blending=name==='fragment'||name==='glow'?T.NormalBlending:T.AdditiveBlending
-        // Sparks start inside the struck mesh. Let the contact flash show
-        // through it, while the flying debris still passes behind actors.
-        const sprite=new T.Sprite(new T.SpriteMaterial({
-          map,blending,depthWrite:false,depthTest:blending!==T.AdditiveBlending
-        }))
-        sprite.name='HouYi_hit_'+name
-        scene.add(sprite)
-        items.push(sprite)
-      }
-      const sprite=items[used++]
-      sprite.visible=true
-      return sprite
-    },
-    finish(){
-      for(let i=used;i<items.length;i++)items[i].visible=false
-      used=0
-    }
-  }
-}
-
 export async function bowImpacts(scene,low){
   const data=await fetch('assets/bow-hit-'+(low?4:3)+'.json').then(r=>r.json())
   const loader=new T.TextureLoader(),pools={}
@@ -79,7 +51,7 @@ export async function bowImpacts(scene,low){
     if(name==='wave'){
       map.wrapS=map.wrapT=T.RepeatWrapping
       pools.wave=effectPool(scene,{...data.wave,name:'HouYi_hit_wave'},map,{blending:T.AdditiveBlending})
-    }else pools[name]=sprites(scene,name,map)
+    }else pools[name]=impactSprites(scene,'HouYi_hit_'+name,map,name!=='fragment'&&name!=='glow')
   }))
   const all=Object.values(pools),sun=[...data.sun,...data.blast]
   function draw(f,age,reduced,scale=1){

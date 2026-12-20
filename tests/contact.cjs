@@ -1,0 +1,91 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,quality,hero,key,age,count,flat] of [
+      [1280,720,'high','Lian Po','punch',.14,1,false],
+      [740,320,'eco','Wang Zhaojun','ice-low',.05,2,false],
+      [390,844,'standard','Cai Yan','song',.09,2,true],
+      [844,390,'high','Gao Changgong','dagger',.055,1,true]
+    ]){
+      const touch=width<1000
+      const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'no-preference'})
+      const errors=[],loaded=new Set()
+      page.on('pageerror',e=>errors.push(e.stack))
+      page.on('response',r=>{
+        if(r.status()>=400)errors.push(r.url())
+        if(r.url().includes('/assets/contact-'))loaded.add(r.url().split('/').pop())
+      })
+      page.setDefaultTimeout(10000)
+      const press=s=>touch?page.tap(s):page.click(s)
+      await page.addInitScript(({quality,flat})=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+        if(flat){
+          const proto=HTMLCanvasElement.prototype,get=proto.getContext
+          proto.getContext=function(t,...args){
+            return this.id==='world'&&t.startsWith('webgl')?null:get.call(this,t,...args)
+          }
+        }
+      },{quality,flat})
+      await page.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('radar.draw(ctx,left,top',
+          'window.stage=skillScene;window.frameAt=game.time;window.contacts=fx.contacts;window.cpu=!!flat;radar.draw(ctx,left,top')
+        await route.fulfill({response,body})
+      })
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("'+hero+'")')
+      await page.evaluate(async key=>{
+        const {Match}=await import('./game.js')
+        const {contactLayers}=await import('./contact.js')
+        const tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          const u=this.player,v=this.heroes[5]
+          Object.assign(u,{x:50,y:50})
+          Object.assign(v,{x:53,y:50,hp:10000,max:10000,shield:0})
+          const layers=contactLayers(this.settings.quality)
+          const keys=[...this.heroes.map(h=>h.hero.id),'lane2','lane3']
+          window.needed=[...new Set(keys.flatMap(id=>layers[id]||[]).map(l=>l.map+'.png').filter(n=>n.startsWith('contact-')))]
+          this.attack(u,v)
+          for(let i=0;i<60&&!this.fx.some(f=>f.kind==='contact');i++)tick.call(this,1/60)
+          window.hit=game.fx.find(f=>f.kind==='contact')
+          window.bursts=()=>stage.children.filter(s=>s.name==='hit-contact-'+key&&s.visible)
+        }
+      },key)
+      await press('.confirm button')
+      await page.waitForFunction(()=>window.hit&&window.contacts?.ready.has(game.player.hero.id))
+      assert.equal(await page.evaluate(()=>cpu),flat)
+      assert.deepEqual([...loaded].sort(),(await page.evaluate(()=>needed)).sort())
+      const seek=async(offset,n)=>{
+        await page.evaluate(t=>game.time=hit.start+t,offset)
+        await page.waitForFunction(n=>frameAt===game.time&&bursts().length===n,n)
+      }
+      if(hero==='Lian Po')await seek(.075,0)
+      if(hero==='Cai Yan')await seek(.04,1)
+      await seek(age,count)
+      const alpha=await page.evaluate(()=>bursts()[0].material.opacity)
+      assert.ok(alpha>0)
+      if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'contact'+width+'.jpg'})
+      await page.emulateMedia({reducedMotion:'reduce'})
+      await page.waitForFunction(a=>bursts().length&&bursts()[0].material.opacity<a,alpha)
+      if(key==='ice-low')assert.equal(await page.evaluate(()=>bursts().length),1)
+      await page.emulateMedia({reducedMotion:'no-preference'})
+      await seek(.5,0)
+      await seek(age,count)
+      assert.equal(await page.evaluate(key=>stage.children.filter(s=>s.name==='hit-contact-'+key).length,key),count)
+      await page.evaluate(()=>hit.p={x:96,y:4})
+      await seek(age+.001,0)
+      assert.deepEqual(errors,[])
+      console.log(width,quality,hero,flat?'Canvas':'WebGL','contact timing, textures, motion, reuse and culling passed')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

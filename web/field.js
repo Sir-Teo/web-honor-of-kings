@@ -1608,9 +1608,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         continue
       }
-      if(f.mech&&fx.mech||f.kind==='heartHit'||f.flower&&fx.qiao)continue
+      if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.flower&&fx.qiao)continue
       if(f.kind==='yuHit'){
-        if(!fx.yu&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
+        if(!fx.yu&&!fx.contacts?.ready.has(f.contactKey)&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
         continue
       }
       if(f.kind==='earworm'){
@@ -1657,7 +1657,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(!fx.divine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
       if(!fx.divine&&f.kind==='fist')ring(...screen(f.end,1),s*f.r*(.45+.35*a),f.color,3)
-      if(f.kind==='melee'){
+      if(f.kind==='melee'&&(f.critical||!fx.contacts?.ready.has(f.contactKey))){
         const image=f.critical?meleeCrit:meleeHit
         if(image.naturalWidth){
           const size=s*f.r*(.5+.6*Math.min(1,a*4))

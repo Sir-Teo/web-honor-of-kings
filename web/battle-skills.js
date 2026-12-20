@@ -24,11 +24,13 @@ import {kaizerEffects} from './kaizer-effects.js'
 import {spearModels} from './spear-effects.js'
 import {flameModels} from './flame-models.js'
 import {laneShots} from './lane-shots.js'
+import {battleContacts} from './contact-effects.js'
 
 // Each group owns its effect pool for both teams, including mirror matches.
 // Items can inflict freeze or lightning even without a matching hero.
 const groups=[
   ['tyrant',tyrantEffects],
+  ['contacts',battleContacts],
   ['echo',echoEffects,537],['divine',divineEffects,537,110],
   ['ranged',rangedEffects,109,184,118,112],['lightning',lightningEffects],
   ['garuda',garudaEffects,110],['bow',bowEffects,169],['yu',yuEffects,174],
@@ -69,7 +71,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.lightning?.(visible,reduced)
     fx.tyrant?.(visible,reduced)
     fx.garuda?.(hidden,visible,reduced,displayPoint)
-    fx.yu?.(hidden,visible,displayPoint,flight)
+    fx.yu?.(hidden,visible,displayPoint,flight,fx.contacts?.ready)
     fx.hammer?.(hidden,visible,reduced,models,displayPoint,flight.time)
     fx.mech?.(hidden,visible,displayPoint)
     fx.qiao?.(hidden,visible,reduced,displayPoint)
@@ -86,6 +88,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.spear?.(displayPoint,flight.time,hidden,visible)
     fx.fire?.(hidden,visible,flight)
     fx.lane?.(visible,flight)
+    fx.contacts?.draw(visible,reduced)
   }
   return {preload,stream,draw,fx}
 }

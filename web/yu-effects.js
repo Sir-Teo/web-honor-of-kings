@@ -33,7 +33,7 @@ export async function yuEffects(scene,game){
     place('glow',p,h,yaw,size,.85,pitch).scale.z*=1.6
     return yaw
   }
-  return (hidden,visible,displayPoint=u=>u,flight=game)=>{
+  return (hidden,visible,displayPoint=u=>u,flight=game,contacts)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==174||hidden.has(u)||!visible(u))continue
@@ -66,7 +66,7 @@ export async function yuEffects(scene,game){
       bolt(s,rangedHeight(s),s.v.x-s.x,s.v.y-s.y,s.yuBolt?1.9:s.dryad?1.1:1.4,rangedRise(s))
     }
     for(const f of game.fx){
-      if(f.kind!=='yuHit'||!seen(f.p))continue
+      if(f.kind!=='yuHit'||contacts?.has(f.contactKey)||!seen(f.p))continue
       const a=(t-f.start)/f.duration
       place('hit',f.p,1,a*3,f.r*(.55+a),1-a)
     }
