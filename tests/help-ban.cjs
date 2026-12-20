@@ -88,8 +88,33 @@ async function run(){
         assert.equal((await banned())[0],(manual?'Consort Yu':'Gao Changgong')+' banned')
         await press('#bpExit')
       }
+      // H handles two independent requests. An early pick must survive
+      // asking for a ban and granting a different ban on the same board.
+      await press('#banPick')
+      await press('[data-hero="153"]')
+      await use(ally(4),'5')
+      await ask()
+      await press('#bpConfirm')
+      await press('[data-hero="152"]')
+      await ask()
+      await preview()
+      await use('#bpConfirm','Enter')
+      assert.deepEqual((await banned()).slice(0,2),['Daji banned','Wang Zhaojun banned'])
+      await press('#bpConfirm')
+      await p.waitForSelector('#bpStage[data-hero="153"][aria-busy=false]')
+      assert.equal(await p.getAttribute('.bpSlot.me','data-seat'),'0')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){window.match=this;tick.call(this,dt)}
+      })
+      await press('#bpConfirm')
+      await p.waitForFunction(()=>window.match?.time>.1)
+      const [player,ids]=await p.evaluate(()=>[match.player.hero.id,match.heroes.map(u=>u.hero.id)])
+      assert.equal(player,153)
+      assert.equal(new Set(ids).size,10)
+      assert.ok(!ids.includes(109)&&!ids.includes(152))
       assert.deepEqual(errors,[])
-      console.log(touch?'touch':'keyboard','ban requests, cancel, replace, help, manual and preset expiry passed')
+      console.log(touch?'touch':'keyboard','ban requests, cancel, replace, expiry and early pick through battle passed')
       await p.close()
     }
   }finally{await browser.close()}
