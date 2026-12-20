@@ -14,6 +14,7 @@ import {slamPools,ramLayers} from './lian-po-effects.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {spearPools,fireCell,firePattern} from './spear-effects.js'
 import {starburn,starProgress} from './starburn.js'
+import {spearContact,spearForms,spearHits} from './ying.js'
 import {burstAngle} from './aim.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {formationInterval,formationPulses} from './garuda.js'
@@ -131,6 +132,18 @@ function slam(place,slot,t){
 }
 
 function spear(place,slot,t,remaining,recast){
+  if(slot===3){
+    const n=recast.stacks
+    const radius=spearForms[n].reach*.32
+    for(let j=0;j<spearHits[n];j++){
+      const age=(t-spearContact(n,j))/(n===1?.18:.2)
+      if(age<0||age>=1)continue
+      const opacity=Math.min(1,3*(1-age))
+      if(n===1)place('spin',0,.94,0,radius/3.88,opacity,-1.42,age*2*Math.PI)
+      else place('cut',0,1,radius*.5,1,opacity,-1.41,-Math.PI/2+age*.65-.32).scale.set(radius/6.27,.23,.96)
+    }
+    return
+  }
   if(slot===0){
     const a=t<.4?t:t-.4
     if(a<.44)place('cut',0,.94,.67,1,fade(a,.44),-1.41,-Math.PI/2+a-.22).scale.set(.44,.34,1.3)

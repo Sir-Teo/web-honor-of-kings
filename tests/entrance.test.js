@@ -61,7 +61,7 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,45)
+  assert.equal(extra,48)
 })
 
 test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{
@@ -179,6 +179,48 @@ test('special melee actions clear the portrait team rails through the full weapo
       }
       assert.ok(radius<=1.65*.9*.66/portrait.zoom,key+' width at '+i)
       assert.ok(top<=3+landscape.rise+1.65*(1/landscape.zoom-1),key+' height at '+i)
+    }
+  }
+})
+
+test('Spear Will keeps the weapon in frame at both viewer angles and when rotated',async()=>{
+  const {instantiate}=await import('../web/models.js')
+  const {Texture}=await import('../web/lib/three.module.min.js')
+  const {spearForms,spearDuration}=await import('../web/ying.js')
+  const {previewScale,portraitYaw}=await import('../web/lineup.js')
+  const {nodes,parts}=asset(538),idle=asset('538-idle')
+  const model=instantiate(nodes,parts,new Texture()),point=new Vector3()
+  model.scale.multiplyScalar(previewScale(538))
+  for(const [n,form] of spearForms.entries()){
+    if(!form)continue
+    const exit=form.exit&&asset('538-'+form.exit.toLowerCase())
+    const action=entrancePose(model,538,asset('538-'+form.clip.toLowerCase()),0,form.clip,idle,1,exit)
+    for(const [yaw,aspect,expanded] of [[-.3,1.12,false],[portraitYaw[538],.5,true],[1.7,1.9,true],[-2.3,1.5,false]]){
+      model.rotation.y=yaw
+      for(let i=0;i<=42;i++){
+        const t=i*spearDuration/42
+        const frame=action.frame(t*1000,aspect,yaw,expanded)
+        assert.equal(frame.spear.stacks,n)
+        model.updateMatrixWorld(true)
+        let top=0,bottom=0,extent=0
+        model.traverse(mesh=>{
+          if(!mesh.isMesh)return
+          for(let j=0;j<mesh.geometry.attributes.position.count;j++){
+            mesh.getVertexPosition(j,point).applyMatrix4(mesh.matrixWorld)
+            // Both the level camera on Low and the tilted preview on High.
+            const y=(point.y-.15*point.z)/Math.hypot(1,.15)
+            top=Math.max(top,point.y,y)
+            bottom=Math.min(bottom,point.y,y)
+            extent=Math.max(extent,Math.abs(point.x))
+          }
+        })
+        const half=1.65/frame.zoom,center=1.35+frame.rise
+        const label=`${form.name} yaw ${yaw} sample ${i}`
+        assert.ok(extent<=half*aspect,label+' width '+extent)
+        assert.ok(top<=center+half,label+' top '+top)
+        assert.ok(bottom>=center-half,label+' bottom '+bottom)
+      }
+      action.reset()
     }
   }
 })

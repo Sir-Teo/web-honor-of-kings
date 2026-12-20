@@ -50,6 +50,7 @@ async function main(){
           else await p.keyboard.press(keys[entries.indexOf(action)].toLowerCase())
           await p.waitForFunction(a=>window.playing===a,action)
           const passive={
+            Ying:['Spell4_Idle|Spell5|Spell6','Spear Will – Sweeping Fire'],
             'Luban No.7':['Atk3','Suppressive Fire'],'Hou Yi':['Atk2','Chastising Shot'],
             'Consort Yu':['Atk4','Blessing of the Dryads'],'Wang Zhaojun':['Atk4','Frozen Heart'],
             Wukong:['Atk4_2','The Great Sage'],'Dian Wei':['Atk[123]','Mounting Rage']

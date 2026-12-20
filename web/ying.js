@@ -25,10 +25,12 @@ function lane(g,u,origin,v,length,width){
 export const spearCount=(u,t)=>u.willUntil>t?u.stacks:0
 export const spearForms=[
   null,
-  {name:'Peacemaker',reach:4.5},
-  {name:'Devastation',reach:7},
-  {name:'Wildfire',reach:12}
+  {name:'Peacemaker',reach:4.5,action:'Spell4_Run',clip:'Spell4_Idle'},
+  {name:'Devastation',reach:7,action:'Spell5',clip:'Spell5',exit:'Spell5_Idle01'},
+  {name:'Wildfire',reach:12,action:'Spell6',clip:'Spell6',exit:'Spell6_1'}
 ]
+export const spearDuration=.68
+export const spearContact=(n,j)=>n===3?.35:j*.17
 export const chargeLevel=(u,t)=>u.chargingAt==null?0:Math.min(1,(t-u.chargingAt)/1.5)
 export const cloudReach=(u,t)=>4+3*chargeLevel(u,t)
 export const cloudContact=(cloudchaser.length-1)/(30*cloudSpeed)
@@ -38,7 +40,7 @@ export function beginCharge(g,u){
   u.chargingAt=t
   u.recall=0
 }
-function gain(u,t){
+export function gainWill(u,t){
   u.stacks=Math.min(3,spearCount(u,t)+1)
   u.willUntil=t+5
 }
@@ -55,15 +57,15 @@ export function spearAttack(g,u,target,speed){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
   for(const i of [0,1])u.cd[i]=Math.max(t,u.cd[i]-1.5)
-  u.busy=t+.68/speed
-  u.action=['','Spell4_Run','Spell5','Spell6'][n]
+  u.busy=t+spearDuration/speed
+  u.action=spearForms[n].action
   g.cue(u,'538-spear'+n)
   if(n===1){
     u.shield=Math.max(u.shield,spearShield(u))
     u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
   }
   const hits=spearHits[n],roll=u.weaponRoll
-  for(let j=0;j<hits;j++)g.later(u,(n===3?.35:j*.17)/speed,()=>{
+  for(let j=0;j<hits;j++)g.later(u,spearContact(n,j)/speed,()=>{
     const length=spearForms[n].reach
     const foes=n===1?g.enemies(u,length):lane(g,u,u,v,length,2.2)
     if(n===1)spear(g,'spin',u,u,.18,length)
@@ -91,7 +93,7 @@ export function spearAttack(g,u,target,speed){
 export function castYing(g,u,i,{start,v,hit,shift,repeat}){
   const t=g.time,rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   u.yingCast={start:t,yaw:Math.atan2(v.x,v.y)}
-  gain(u,t)
+  gainWill(u,t)
   const damage=spearDamage(rank,bonus)
   const strike=(length,width,dmg,stun=0)=>{
     spear(g,'cut',start,shift(start,v,length),.24,width)

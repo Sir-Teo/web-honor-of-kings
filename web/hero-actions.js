@@ -1,5 +1,6 @@
 import {art} from './heroes.js'
 import {hasEntrance} from './entrance.js'
+import {spearForms} from './ying.js'
 
 // Use the same action names as the combat rigs. Indexed attack previews
 // also play their weapon sweeps and projectile effects.
@@ -16,13 +17,15 @@ const specials={
   169:[['Atk2','Chastising Shot']],
   174:[['Atk4','Double bolt']],
   184:[['Atk4','Critical shot']],
-  193:[['Atk4','Critical strike']]
+  193:[['Atk4','Critical strike']],
+  538:spearForms.slice(1).map(({clip,name})=>[clip,name])
 }
 
 // Full Rage uses the ordinary attack clips with extended reach only when
 // selected by name. Other passive attacks have their own dedicated track.
 const passiveAttacks={112:'Atk3',152:'Atk4',167:'Atk4_2',169:'Atk2',174:'Atk4'}
 export function previewsPassive(id,clip,named){
+  if(id===538)return spearForms.some(form=>form?.clip===clip)
   return id===129?named&&/^Atk[123]$/.test(clip):passiveAttacks[id]===clip
 }
 

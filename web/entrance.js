@@ -1,4 +1,6 @@
 import {animate,motion} from './models.js'
+import {spearDuration,spearForms} from './ying.js'
+import {yingPose} from './ying-motion.js'
 
 // Room for the full weapon sweep, measured on the scaled selection models.
 // Values give the vertical span and minimum horizontal span in stage units.
@@ -16,6 +18,20 @@ const poses={
 
 const combatPoses={
   Spell3a:[3.8,5.4],Spell4:[4.6,5.5],Atk5:[4.8,4.8],Atk4_2:[5.6,6.5]
+}
+
+// Measured half-widths over the entire swing at the two starting angles.
+// At an arbitrary turn the projected tip can move by at most the chord
+// between its old and new positions, capped by the full rotation radius.
+const spearBounds=[null,[4.3,2.3,1.8,1.92],[4.6,4.35,1.43,2.08],[6.1,4.2,2.84,2.55]]
+function spearFraming(stacks,t,aspect,weight,yaw,expanded){
+  const [height,radius,selection,viewer]=spearBounds[stacks]
+  const shift=angle=>2*radius*Math.abs(Math.sin((yaw-angle)/2))
+  const width=2*Math.min(radius,selection+shift(-.3),viewer+shift(.5))
+  const safe=expanded?.94:aspect<1.3?.68:.92
+  const span=Math.max(height,width/(aspect*safe))
+  const extra=(span-3.3)*weight
+  return {zoom:3.3/(3.3+extra),rise:extra*(stacks===2?.37:.24),x:0,spear:{stacks,t}}
 }
 
 export function loadEntrance(id,reduced){
@@ -40,25 +56,30 @@ function showcaseFrame(id,action,t,weight,aspect){
   return {zoom:3.3/span,rise:(span-3.3)*.5,x:0}
 }
 
-export function entrancePose(model,id,clip,start,action='Show',idle,rate=1){
+export function entrancePose(model,id,clip,start,action='Show',idle,rate=1,exit){
   // Some entrance tracks move the pelvis or bow independently of the idle rig.
   // Save their original transforms for skill interruptions and the idle handoff.
   const run=action==='Run',show=action==='Show'
   const showcase=action==='Skip1'||action==='Skip2'
   const saved=new Map()
   const tracks=idle?clip.tracks.concat(idle.tracks):clip.tracks
-  for(const [key,prop] of tracks){
+  const stacks=id===538?spearForms.findIndex(form=>form?.clip===action):-1
+  const form=spearForms[stacks]
+  // A stationary attack uses the same contact and recovery samples as battle.
+  const actor=form&&{attackAt:0,busy:spearDuration}
+  const rig=form&&{clips:{[action]:clip,[form.exit]:exit}}
+  for(const [key,prop] of exit?tracks.concat(exit.tracks):tracks){
     const value=(model.base||model).bones[key][prop]
     if(!saved.has(value))saved.set(value,value.clone())
   }
   function reset(){
     for(const [target,value] of saved)target.copy(value)
   }
-  const duration=run?3:(clip.rows.length-1)/clip.rate
+  const duration=run?3:form?spearDuration:(clip.rows.length-1)/clip.rate
   return {
     action,
     reset,
-    frame(now,aspect){
+    frame(now,aspect,yaw=-.3,expanded=false){
       const t=Math.max(0,(now-start)*rate/1000)
       // Manual previews hold the final pose while returning to the live
       // idle clock. Rebuild the baseline even after skipped frames.
@@ -73,7 +94,11 @@ export function entrancePose(model,id,clip,start,action='Show',idle,rate=1){
         reset()
         if(idle)animate(model,idle,now/1000)
       }
-      animate(model,clip,Math.min(t,duration),false,!run,weight,overIdle)
+      if(form){
+        const pose=yingPose(actor,rig,form.action,t)
+        animate(model,rig.clips[pose.name],pose.elapsed,false,true,weight,overIdle)
+        return spearFraming(stacks,t,aspect,weight,yaw,expanded)
+      }else animate(model,clip,Math.min(t,duration),false,!run,weight,overIdle)
       if(showcase)return showcaseFrame(id,action,t,weight,aspect)
       if(id===105&&action==='Spell2'){
         // The gauntlets clear 5.7 stage units during frames 6–19.

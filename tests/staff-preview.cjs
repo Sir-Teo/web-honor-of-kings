@@ -37,7 +37,7 @@ async function run(){
       })
       await p.route('**/entrance.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('frame(now,aspect){','frame(now,aspect){window.playRate=rate')
+        const body=(await response.text()).replace(/frame\(now,aspect[^)]*\)\{/, '$&window.playRate=rate')
         await route.fulfill({response,body})
       })
       const press=s=>touch?p.tap(s):p.click(s)

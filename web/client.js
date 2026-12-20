@@ -15,6 +15,7 @@ import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
+import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
@@ -362,6 +363,8 @@ function draft(library=false,setup){
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
   }
   let showPassive
+  const will={}
+  const readyForm=now=>pick.id===538&&skillSlot!=null?spearCount(will,now/1000):0
   actions.onclick=()=>chooseAction(dialog,pick,playAction)
   async function playAction(action,rate=1){
     stage.focus({preventScroll:true})
@@ -375,10 +378,13 @@ function draft(library=false,setup){
     shadowAt=armorAt=Infinity
     stopSounds()
     if(action==='Idle')return
-    const clip=await motion(pick.id,action).catch(()=>null)
+    const n=pick.id===538?spearForms.findIndex(form=>form?.clip===action):-1
+    const exitName=spearForms[n]?.exit
+    const [clip,exit]=await Promise.all([motion(pick.id,action),exitName&&motion(pick.id,exitName)]).catch(()=>[])
     if(!clip||token!==request||!model||!stage.isConnected)return
-    entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle,rate)
+    entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle,rate,exit)
     entrance.manual=true
+    if(n>0)sound('538-spear'+n)
     if(previewsPassive(pick.id,action,true))showPassive()
   }
   let press,attackIndex,axeExtension=0,combo=0,request=0
@@ -387,17 +393,23 @@ function draft(library=false,setup){
   const prompt=document.createElement('span')
   prompt.className='staffPrompt'
   prompt.setAttribute('aria-hidden','true')
-  function hint(ready){
-    if(ready===prompt.isConnected)return
+  function hint(staff,n=0){
+    const ready=!!(staff||n)
+    if(ready===prompt.isConnected&&(!ready||prompt.dataset.form===String(n)))return
+    const form=spearForms[n]
     if(ready){
-      if(!prompt.firstChild)prompt.innerHTML='<img alt="" src="assets/attack.png">Strike<kbd>Space</kbd>'
+      prompt.dataset.form=n
+      const icon=form?'skills/538-attack'+n:'attack'
+      prompt.innerHTML=`<img alt="" src="assets/${icon}.png">${form?.name||'Strike'}<kbd>Space</kbd>`
       stage.append(prompt)
     }
     else prompt.remove()
-    stage.setAttribute('aria-label',ready?'Preview empowered staff attack':'Preview basic attack')
+    stage.setAttribute('aria-label',form?'Preview '+form.name:ready?'Preview empowered staff attack':'Preview basic attack')
   }
   const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
+    const form=spearForms[readyForm(performance.now())]
+    if(!action&&form)return playAction(form.clip)
     if(!action&&staffReady(performance.now()))return playAction('Atk4_2',staffRate)
     if(!action&&pick.id===105&&viewer.held())action='Atk1_Suit'
     viewer.skill(-1)
@@ -474,7 +486,9 @@ function draft(library=false,setup){
     const windup=pick.id===114&&preview&&followUps?.length===1
     const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
     const aspect=camera.right/1.65
-    const opening=entrance&&!preview&&(entrance.manual||!reduced.matches)&&entrance.frame(now,aspect)
+    const expanded=viewer.active()
+    const opening=entrance&&!preview&&(entrance.manual||!reduced.matches)&&entrance.frame(now,aspect,
+      turn+(expanded?portraitYaw[pick.id]??-.3:-.3),expanded)
     if(entrance&&!opening){
       entrance.reset()
       entrance=null
@@ -520,7 +534,7 @@ function draft(library=false,setup){
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
     const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam
-    const portrait=viewer.active()||sword||atRest&&!armored
+    const portrait=expanded||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
     const slot=preview||arthurField||airSupport||ice||slam?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
@@ -578,9 +592,9 @@ function draft(library=false,setup){
       }
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
     }
-    hint(powered)
-    model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
-      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered,
+    hint(powered,readyForm(now))
+    model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??t,aspect,followUps?.length,camera,progress,
+      (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered,
       pick.id===105&&viewer.held()?(now-armorAt)/1000:null,axeExtension)
     renderer.render(scene,camera)
   })
@@ -687,7 +701,9 @@ function draft(library=false,setup){
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){
         followUps=follow.length?follow:null
+        if(skillSlot==null)will.stacks=0
         recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
+        if(h.id===538)gainWill(will,played/1000)
         legacyPreview=legacy;suitPreview=suit
         if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:Infinity
       }
