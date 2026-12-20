@@ -21482,5 +21482,103 @@
   "arthur/excalibur-low/impact/burst/prefab": {
     "key": "f4c67501e6469be4",
     "sha256": "fd326578773a2bdf4b11f630d5fff8b4a3e2c2a88bb572c6d090cb76b6d8278d"
+  },
+  "player-record/Form_HeroSelect_PlayerInfo_Normal": {
+    "key": "45544a4e37164cd5",
+    "sha256": "37b71fe6cd723fa1e9d3618634029f8e657239817ed9275151ad383fbac521a5"
+  },
+  "record-panel.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1498,
+      550,
+      1614,
+      590
+    ],
+    "sprite": "GolbalF_ram_eQiPoa1_ext",
+    "border": [
+      76,
+      31,
+      37,
+      6
+    ],
+    "control": "Bg1",
+    "form": "player-record/Form_HeroSelect_PlayerInfo_Normal"
+  },
+  "record-title.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      530,
+      194,
+      560,
+      214
+    ],
+    "sprite": "HreoSeelct_hCaKa_nBg2",
+    "border": [
+      14,
+      11,
+      14,
+      3
+    ],
+    "control": "Bg2",
+    "form": "player-record/Form_HeroSelect_PlayerInfo_Normal"
+  },
+  "record-row.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      208,
+      210,
+      238,
+      212
+    ],
+    "sprite": "HreoSeelct_hCaKa_nBg3",
+    "border": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "control": "TitleList",
+    "form": "player-record/Form_HeroSelect_PlayerInfo_Normal"
+  },
+  "record-tab.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1880,
+      560,
+      1948,
+      614
+    ],
+    "sprite": "GolbalF_ram_eSelcetBg_ext",
+    "border": [
+      5,
+      9,
+      7,
+      2
+    ],
+    "control": "Select",
+    "form": "player-record/Form_HeroSelect_PlayerInfo_Normal"
+  },
+  "record-empty.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      362,
+      593,
+      502,
+      751
+    ],
+    "sprite": "GolbalI_conT_anHoa",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "control": "Image",
+    "form": "player-record/Form_HeroSelect_PlayerInfo_Normal"
+  },
+  "player-record/Bubble_Left_Layer1": {
+    "key": "f6ffa94564bc5e47",
+    "sha256": "fcb3ff6681dc6bed8648deeff6de6d68bd1fe365c4c176a86c5091f7a4cb6be4"
   }
 }

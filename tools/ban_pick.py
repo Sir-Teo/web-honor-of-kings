@@ -78,6 +78,44 @@ def export_selection(hero_sheet):
     export_wanted(common)
     export_ban_presets(common,hero_sheet)
     export_lane_swap(form,common)
+    export_player_info(common,hero_sheet)
+
+
+def export_player_info(common,hero_sheet):
+    """Player record, highlights, current year and the bubble beside slot one."""
+    import json
+    from loading import prefab
+    form='Form_HeroSelect_PlayerInfo_Normal'
+    raw,_,curves,_=prefab('45544a4e37164cd5',form,'player-record')
+    objects=list(UnityPy.load(raw).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    rects=[o.read() for o in objects if o.type.name=='RectTransform']
+    sizes={names[r.m_GameObject.path_id]:(round(r.m_SizeDelta.x),round(r.m_SizeDelta.y)) for r in rects}
+    assert sizes['Pnl_Tips']==(310,340)
+    assert sizes['Record']==sizes['HighLight']==(155,40) and sizes['CurYear']==(103,40)
+    assert sizes['listJobName']==sizes['listRecentBattleCount']==sizes['listTotalBattleCount']==(90,30)
+    controls=[]
+    for o in objects:
+        if o.type.name=='MonoBehaviour':
+            b=o.get_raw_data()
+            controls.append((names[struct.unpack_from('<q',b,4)[0]],b))
+    for key,node,sprite,w,h,border,sheet in [
+        ('panel','Bg1','GolbalF_ram_eQiPoa1_ext',116,40,[76,31,37,6],common),
+        ('title','Bg2','HreoSeelct_hCaKa_nBg2',30,20,[14,11,14,3],hero_sheet),
+        ('row','TitleList','HreoSeelct_hCaKa_nBg3',30,2,[0,1,0,0],hero_sheet),
+        ('tab','Select','GolbalF_ram_eSelcetBg_ext',68,54,[5,9,7,2],common),
+        ('empty','Image','GolbalI_conT_anHoa',140,158,[0,0,0,0],common)
+    ]:
+        atlas=b'904_Common_GroupCommon_Atlas_LOD2' if sheet is common else b'010_HeroSelect_GroupCommon_Atlas_LOD3'
+        field=struct.pack('<I',len(sprite))+sprite.encode()
+        assert any(n==node and field in b and atlas in b for n,b in controls),node
+        sheet('record-'+key+'.png',sprite,w,h,border=border,control=node,form='player-record/'+form)
+    clip=curves('bubbleInfo','Bubble_Left_Layer1','f6ffa94564bc5e47',60)
+    path='HeroGroup/Pnl_Tips'
+    x,alpha=clip[path,'m_AnchoredPosition.x'],clip[path,'m_Alpha']
+    assert len(x)==len(alpha)==22 and alpha[0]==0 and alpha[-1]==1
+    motion=dict(rate=60,width=sizes['Pnl_Tips'][0],frames=[[round(a-x[-1],5),b] for a,b in zip(x,alpha)])
+    (out/'record-motion.js').write_text('export const recordMotion='+json.dumps(motion,separators=(',',':'))+'\n')
 
 
 def export_lane_swap(form,common):
