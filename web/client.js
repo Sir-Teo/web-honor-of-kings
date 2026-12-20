@@ -391,7 +391,11 @@ function draft(library=false,setup){
     // Look down onto Kaizer’s flat strokes. From the usual three-quarter
     // view the rising stroke is almost exactly edge-on.
     const sword=pick.id===193&&(attacking||preview&&skillSlot===1)
-    const height=sword?2.4:stageHeight
+    // View the staff and hammer arcs at an angle, including on Low where
+    // an edge-on camera completely hides the ground rings.
+    const arc=attacking&&(pick.id===117||pick.id===167)&&attackIndex<3&&!reduced.matches
+    const tilt=arc?Math.min(1,progress*9,(1-progress)*5):0
+    const height=sword?2.4:stageHeight+(2.4-stageHeight)*tilt
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)

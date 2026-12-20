@@ -4,6 +4,7 @@ import {inSight} from './vision.js'
 import {warningClips} from './assets/wuyan-warning.js'
 import {warningLayers} from './wuyan-warning.js'
 import {particleFrame} from './particle-frame.js'
+import {loadSwings} from './weapon-swings.js'
 import {shockAndAwe,spinAngle} from './wuyan.js'
 
 function tint(material,frame,layer){
@@ -70,9 +71,10 @@ function hammerCharge(scene,data,streak,halo){
   }}
 }
 
-export async function wuyanPools(scene){
+export async function wuyanPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [data,trail,charge,glow,halo,ally,enemy]=await Promise.all([
+  const [swings,data,trail,charge,glow,halo,ally,enemy]=await Promise.all([
+    loadSwings(scene,117,quality,loader).catch(console.warn),
     fetch('assets/wuyan.json').then(r=>r.json()),
     ...['arthur-trail','arthur-charge','ember','level-glow_shan'].map(k=>loader.loadAsync('assets/'+k+'.png')),
     ...[warningClips.ally,warningClips.enemy].map(clip=>loader.loadAsync('assets/'+clip.file))
@@ -83,6 +85,7 @@ export async function wuyanPools(scene){
     rim:effectPool(scene,data.rim,ally),
     enemyRim:effectPool(scene,{...data.rim,name:data.rim.name+'_E'},enemy)
   }
+  if(swings)pools.swings=swings
   for(const [key,map] of Object.entries({warning:trail,shock:trail,ground:glow,sweep:trail,head:charge})){
     pools[key]=effectPool(scene,data[key],map,{blending:T.AdditiveBlending})
   }
@@ -97,7 +100,7 @@ export function spinLayers(place,phase,alpha){
 }
 
 export async function wuyanEffects(scene,game,camera,canvas=false){
-  const pools=await wuyanPools(scene)
+  const pools=await wuyanPools(scene,game.settings?.quality)
   // Canvas caches the body separately from translucent skill effects.
   // Follow the animated bone in the effect scene without baking its glow
   // into the next cached pose.
@@ -132,6 +135,7 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
       if(quake&&visible(quake.center)&&inSight(game,quake.center,game.player.team))
         warningLayers(place.bind(null,quake.center),u.team!==game.player.team,t-quake.start)
       if(hidden.has(u)||!visible(u))continue
+      if(!reduced)pools.swings?.battle(u,t,clock,displayPoint(u))
       if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),clock-quake.start,reduced)
       if(dash){
         const p=displayPoint(u)

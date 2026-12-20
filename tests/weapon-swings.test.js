@@ -1,0 +1,143 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import * as T from '../web/lib/three.module.min.js'
+import {weaponSwings} from '../web/weapon-swings.js'
+import {prepareMelee} from '../web/melee.js'
+import {strikes} from '../web/assets/strike-origins.js'
+
+const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
+const sources=read('sources')
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} vs ${b}`)
+const point={x:12,y:35}
+
+function setup(id,tier,preview=false){
+  const scene=preview?new T.Group():new T.Scene()
+  const data=read(id+'-swings-'+tier)
+  const maps=new Map(data.layers.flat().map(l=>[l.file,new T.Texture()]))
+  const fx=weaponSwings(scene,id,data,maps,tier===4)
+  function finish(){
+    fx.finish()
+    scene.updateMatrixWorld(true)
+    return scene.children.filter(o=>o.visible)
+  }
+  return {data,fx,finish}
+}
+
+function attack(id,swing,duration){
+  const u={hero:{id},hp:1,face:{x:1,y:0},action:'Atk'+(swing+1),swing,attackAt:1,busy:1+duration}
+  const shot={u}
+  prepareMelee(shot)
+  const t=u.swingMotion.landed=shot.meleeAt+.008
+  return {u,t}
+}
+
+test('each staff and hammer attack links its mobile prefab, material, texture and mesh',()=>{
+  const keys=new Set(),textures=new Set()
+  for(const id of [117,167])for(const tier of [3,4]){
+    const {data}=setup(id,tier)
+    const name=id===117?'zhongwuyan':'Wukong'
+    for(const [i,layers] of data.layers.entries()){
+      keys.add(sources[`swings/${name}_attack_0${i+1}_LOD${tier}/prefab`].key)
+      for(const layer of layers){
+        for(const role of ['Material','Texture2D'])assert.ok(sources['swings/'+layer.name+'/'+role])
+        assert.equal(sources[layer.file].match,'visual')
+        textures.add(layer.file)
+        if(layer.mesh){
+          const g=data.geometry[layer.mesh]
+          assert.ok(sources['swings/'+layer.mesh+'/Mesh'])
+          assert.equal(g.position.length/3,g.uv.length/2)
+          assert.ok(g.index.every(j=>j>=0&&j<g.position.length/3))
+        }
+      }
+    }
+  }
+  assert.equal(keys.size,12)
+  assert.equal(textures.size,9)
+})
+
+test('a confirmed swing holds its own contact frame at every attack speed, then yields to movement',()=>{
+  for(const id of [117,167])for(const tier of [3,4]){
+    const {fx,finish}=setup(id,tier)
+    for(const i of [0,1,2]){
+      let original
+      for(const speed of [.32,.43,.5]){
+        const {u,t}=attack(id,i,speed)
+        const floor=id===117&&i===2
+        // Sample five clip frames after contact, accounting for the
+        // fractional tick already consumed by the confirmed hit.
+        const age=floor?t+(u.busy-t)*5/(41-14):t
+        fx.battle(u,age,age,point)
+        const shown=finish()
+        assert.equal(shown.length,floor?(tier===3?3:4):i===2&&tier===3?2:1)
+        for(const mesh of shown){
+          assert.ok(mesh.matrixWorld.elements.every(Number.isFinite))
+          assert.ok(mesh.material.opacity>0)
+        }
+        // A tick can land after the exact contact frame. Rendering the
+        // next fraction of that same tick must still display the contact.
+        if(!original)original=shown[0].matrixWorld.clone()
+        else original.elements.forEach((v,j)=>near(v,shown[0].matrixWorld.elements[j]))
+        if(floor)continue
+        const opacity=shown[0].material.opacity
+        u.swingMotion.step=t
+        fx.battle(u,t,t+.08,point)
+        near(finish()[0].material.opacity,opacity*.5)
+        fx.battle(u,t,t+.17,point)
+        assert.equal(finish().length,0)
+      }
+    }
+  }
+})
+
+test('the hammer rings start below the weapon and keep their original delay and burst counts',()=>{
+  for(const tier of [3,4]){
+    const {fx,finish}=setup(117,tier)
+    const [frame,side,,forward]=strikes[117][2],floor=(frame+1)/30
+    fx.draw(2,floor-.001,point)
+    assert.equal(finish().length,0)
+    fx.draw(2,floor+.01,point)
+    const rings=finish()
+    assert.equal(rings.length,2)
+    for(const ring of rings){
+      near(ring.matrixWorld.elements[12],point.x-side)
+      near(ring.matrixWorld.elements[14],point.y+forward)
+    }
+    fx.draw(2,floor+.12,point)
+    assert.equal(finish().length,tier===3?3:4)
+    fx.draw(2,floor+.61,point)
+    assert.equal(finish().length,0)
+  }
+})
+
+test('two simultaneous staff strikes keep separate transforms and never resume a cancelled pose',()=>{
+  const {fx,finish}=setup(167,3)
+  const {u,t}=attack(167,0,.4)
+  fx.battle(u,t,t,point)
+  fx.battle(u,t,t,{x:22,y:55})
+  const [a,b]=finish()
+  near(b.matrixWorld.elements[12]-a.matrixWorld.elements[12],10)
+  near(b.matrixWorld.elements[14]-a.matrixWorld.elements[14],20)
+  for(const change of [{stun:2},{hp:0},{attackAt:1.3},{action:'Atk4_2'},{action:'Spell1'}]){
+    fx.battle({...u,...change},t,t,point)
+    assert.equal(finish().length,0)
+  }
+})
+
+test('preview alpha masks hide black quads and the thrust uses its selected atlas row',()=>{
+  for(const tier of [3,4])for(const id of [167,117]){
+    const {data,fx,finish}=setup(id,tier,true)
+    for(let i=0;i<3;i++){
+      fx.draw(i,strikes[id][i][0]/30+(id===117&&i===2?.17:0))
+      const shown=finish()
+      for(const layer of data.layers[i]){
+        const {material}=shown.find(m=>m.name==='swing-'+layer.name)
+        assert.equal(material.alphaMap===material.map,layer.opaque)
+        if(layer.rows){
+          near(material.map.repeat.y,1/layer.rows)
+          near(material.map.offset.y,tier===3?0:.75)
+        }
+      }
+    }
+  }
+})

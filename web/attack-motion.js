@@ -72,6 +72,18 @@ export function attackClock(u,t,now=t){
   return at+(u.busy-at)*progress
 }
 
+// Basic attack effects use the same contact hold as the skeleton. The
+// normalized clock keeps playback in step when attack speed changes.
+export function meleeMoment(u,t,now=t){
+  const m=u.swingMotion
+  if(!m?.melee||!u.hp||u.stun>t||m.start!==u.attackAt||m.action!==u.action||t>=u.busy)return
+  const index=Number(m.action.slice(3))-1
+  if(!(index>=0&&index<=3))return
+  const progress=(attackClock(u,t,now)-m.start)/(u.busy-m.start)
+  const fade=m.step==null?1:Math.max(0,1-(now-m.step)/.16)
+  if(fade)return {index,progress,yaw:m.yaw,fade}
+}
+
 export function swingPose(u,action,t,legacy,distance){
   const m=u.swingMotion
   if(!m||t>=(m.poseEnd??u.busy)||u.attackAt!==m.start||u.action!==m.action||

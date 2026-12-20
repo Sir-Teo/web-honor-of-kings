@@ -3,6 +3,7 @@ import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
 import {sweepEnd} from './dash-sweep.js'
+import {loadSwings} from './weapon-swings.js'
 
 const ground=new T.Plane(new T.Vector3(0,1,0),0)
 
@@ -54,9 +55,10 @@ function impact(data,pools,age,x,z,size,yaw,reduced){
   }
 }
 
-export async function wukongPools(scene){
+export async function wukongPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [data,staff,trail,spin,ray,power,floor,wave,blast]=await Promise.all([
+  const [swings,data,staff,trail,spin,ray,power,floor,wave,blast]=await Promise.all([
+    loadSwings(scene,167,quality,loader).catch(console.warn),
     fetch('assets/wukong.json').then(r=>r.json()),
     ...['cudgel','arthur-trail','slam-vortex','arthur-charge','cudgel-glow',
       'cudgel-floor','cudgel-wave','cudgel-ray'].map(k=>loader.loadAsync('assets/'+k+'.png'))
@@ -66,7 +68,7 @@ export async function wukongPools(scene){
   power.center.set(.5,.5)
   power.rotation=Math.PI/2
   power.repeat.x=.32
-  const pools={}
+  const pools=swings?{swings}:{}
   const plane=new T.PlaneGeometry()
   data.floor={name:'dimian_baoguang',position:plane.attributes.position.array,
     uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
@@ -94,7 +96,7 @@ export async function wukongPools(scene){
 }
 
 export async function wukongEffects(scene,game){
-  const pools=await wukongPools(scene)
+  const pools=await wukongPools(scene,game.settings?.quality)
   function place(name,p,y,yaw,size,height,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -102,10 +104,11 @@ export async function wukongEffects(scene,game){
     mesh.scale.set(size,size,height)
     return mesh
   }
-  return (hidden,visible,models,reduced,displayPoint=u=>u)=>{
+  return (hidden,visible,models,reduced,displayPoint=u=>u,now=game.time)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==167||!u.hp||hidden.has(u)||!visible(u))continue
+      if(!reduced)pools.swings?.battle(u,t,now,displayPoint(u))
       if(u.empowered>t)pools.power.attach(models.get(u)?.staff,t)
       if(u.shroud>t){
         const left=u.shroud-t
@@ -128,7 +131,7 @@ export async function wukongEffects(scene,game){
           const mid={x:f.p.x+dx/2,y:f.p.y+dz/2}
           const arc=place('vault',mid,.3,yaw+Math.PI/2,34,1,(1-a)*.8)
           arc.scale.y=10*Math.hypot(dx,dz)
-        }else{
+        }else if(!reduced&&(f.empowered||!pools.swings)){
           place('swing',f.p,1.1,yaw+a*3,10*f.r,1,fade)
         }
       }

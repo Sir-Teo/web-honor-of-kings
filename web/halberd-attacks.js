@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {attackClock,fieldLift} from './attack-motion.js'
+import {meleeMoment,fieldLift} from './attack-motion.js'
 
 // Integrate each cubic Hermite segment of angular velocity directly. The
 // last trail key ends just before 1, so hold its value for the final span.
@@ -29,14 +29,12 @@ export function thrustDistance(layer,age){
 }
 
 export function swingFrame(u,t,now=t){
-  const m=u.swingMotion
-  if(!m?.melee||!u.hp||u.stun>t||m.start!==u.attackAt||m.action!==u.action||t>=u.busy)return
-  const index=Number(m.action.slice(3))
-  if(!(index>=1&&index<=4))return
-  const age=(attackClock(u,t,now)-m.start)/(u.busy-m.start)*(index===3?39:43)/30
+  const moment=meleeMoment(u,t,now)
+  if(!moment)return
+  const index=moment.index+1
+  const age=moment.progress*(index===3?39:43)/30
   if(age<.08||age>=.79)return
-  const fade=m.step==null?1:Math.max(0,1-(now-m.step)/.16)
-  if(fade)return {index,age,yaw:m.yaw,fade}
+  return {index,age,yaw:moment.yaw,fade:moment.fade}
 }
 
 export async function attackMaps(loader,attacks,quality){

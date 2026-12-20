@@ -12,10 +12,15 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base){
     const [,x,,z]=strike
     const reach=Math.abs(z*Math.sin(turn)-x*Math.cos(turn))+.55
     const {zoom=1,rise=0}=base||{}
-    const fit=1.65*aspect/(scale*reach)
+    const arc=(id===117||id===167)&&index<3
+    const extent=arc?Math.max(reach,id===167?2.65:2.3):reach
+    const fit=Math.min(arc?.8:1,1.65*aspect/(scale*extent))
     if(fit>=zoom)return base
-    const extra=Math.min(1,progress*9,(1-progress)*5)*(1/fit-1/zoom)
-    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15}
+    const blend=Math.min(1,progress*9,(1-progress)*5)
+    const extra=blend*(1/fit-1/zoom)
+    // Leave space below the hammer for both rings, above the skill bar.
+    const lift=id===117&&index===2?.42*blend:0
+    return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15-lift}
   }
   if(id===537&&index%2===0){
     const {zoom=1,rise=0}=base||{}

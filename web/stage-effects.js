@@ -81,13 +81,13 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':id===123?quality:undefined
+  const option=id===169?quality==='eco':[117,123,167].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
     contactLayers(quality)[id]&&contactPools(body,[id],quality)
   ])
-  const reduced=(contacts||bolts||id===123||id===169)&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
     ['L','R'].map(side=>form.getObjectByName('Bip001 '+side+' Hand')))
   const pools=assets.pools||assets
@@ -281,6 +281,7 @@ export async function stageEffects(body,id,quality){
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){
+      if(!reduced?.matches)pools.swings?.draw(attackIndex,t)
       if(id===123&&!reduced?.matches)pools.attacks.draw(attackIndex+1,t)
       if(id===105)punchPose(pools,attackIndex,t)
       if(id===193){

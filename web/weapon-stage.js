@@ -72,10 +72,10 @@ export const weaponPools={
     ])
     return {...fire,...layers}
   },
-  117:async b=>{
+  117:async (b,quality)=>{
     const [base,layers]=await Promise.all([
       sprites(b,null,[['impact','hammer-impact'],['rock','hammer-rocks',{side:2,frames:[0,1,2,3]}]]),
-      wuyanPools(b)
+      wuyanPools(b,quality)
     ])
     return {...base,...layers}
   },
