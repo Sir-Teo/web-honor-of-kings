@@ -266,7 +266,7 @@ export async function stageEffects(body,id,quality){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
-  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false)=>{
     if(bolts){
       // Odd indices are the close punches. The other four tracks release
       // from different hand positions in the two forms.
@@ -310,8 +310,8 @@ export async function stageEffects(body,id,quality){
       const age=id===167&&slot===1?progress*vaultPreviewDuration(leftClips):t
       strike(slot,age,leftClips,reduced?.matches)
     }
+    if(id===167&&powered)pools.power.attach(bone('Prop1'),reduced?.matches?0:elapsed)
     if(slot!=null&&t>=0){
-      if(id===167)pools.power.attach(bone('Prop1'),elapsed)
       if(id===538&&slot===2&&leftClips)pools.flurry.draw(t,0,0,0,.65)
       if(id===117&&slot===0&&leftClips)pools.dash.draw(progress,0,.7,.15,0,.34)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)

@@ -40,7 +40,7 @@ function showcaseFrame(id,action,t,weight,aspect){
   return {zoom:3.3/span,rise:(span-3.3)*.5,x:0}
 }
 
-export function entrancePose(model,id,clip,start,action='Show',idle){
+export function entrancePose(model,id,clip,start,action='Show',idle,rate=1){
   // Some entrance tracks move the pelvis or bow independently of the idle rig.
   // Save their original transforms for skill interruptions and the idle handoff.
   const run=action==='Run',show=action==='Show'
@@ -59,7 +59,7 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
     action,
     reset,
     frame(now,aspect){
-      const t=Math.max(0,(now-start)/1000)
+      const t=Math.max(0,(now-start)*rate/1000)
       // Manual previews hold the final pose while returning to the live
       // idle clock. Rebuild the baseline even after skipped frames.
       const fade=showcase?.25:idle?.22:0

@@ -32,7 +32,7 @@ export function staffDamage(u,target,t,power,critical){
   return power+(staffMark(u,target,t)?.damage||0)
 }
 // All three empowered takes reach the ground on frame 11 at 2.4x playback.
-export const staffRate=2.4,staffWindup=11/30/staffRate
+export const staffWindow=5,staffRate=2.4,staffWindup=11/30/staffRate
 export function staffPoint({from,to,start},t){
   const f=t>=start+staffWindup?1:Math.max(0,(t-start)/staffWindup)
   // Commit to the initial contact point. A target can still evade the swing.
@@ -132,7 +132,7 @@ export function castWukong(g,u,i,v,hit){
   const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
   u.leap=null
   u.monkeyCast=t
-  u.empowered=t+5;u.next=t;u.busy=t+castLock
+  u.empowered=t+staffWindow;u.next=t;u.busy=t+castLock
   if(i===0){
     u.shroud=t+1.5;u.shroudSpeed=t+1
     return

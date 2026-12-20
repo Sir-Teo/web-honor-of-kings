@@ -17,7 +17,7 @@ import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
-import {vaultPreviewDuration} from './wukong.js'
+import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -199,7 +199,8 @@ function draft(library=false,setup){
   function draftKeys(e){
     if(e.defaultPrevented||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
-    if((k===' '&&(e.target===document.body||roster.contains(e.target)||e.target===stage))||(k==='enter'&&e.target===stage)){
+    const skillKey=staffReady(performance.now())&&e.target.closest?.('.skills,.viewSkills')
+    if((k===' '&&(e.target===document.body||roster.contains(e.target)||e.target===stage||skillKey))||(k==='enter'&&e.target===stage)){
       e.preventDefault()
       if(!e.repeat)previewAttack()
       return
@@ -288,7 +289,8 @@ function draft(library=false,setup){
     viewer.skill(-1)
     stopSounds()
   })
-  actions.onclick=()=>chooseAction(dialog,pick,async action=>{
+  actions.onclick=()=>chooseAction(dialog,pick,playAction)
+  async function playAction(action,rate=1){
     stage.focus({preventScroll:true})
     viewer.skill(-1)
     if(action==='Attack')return previewAttack()
@@ -302,13 +304,27 @@ function draft(library=false,setup){
     if(action==='Idle')return
     const clip=await motion(pick.id,action).catch(()=>null)
     if(!clip||token!==request||!model||!stage.isConnected)return
-    entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle)
+    entrance=entrancePose(model,pick.id,clip,performance.now(),action,idle,rate)
     entrance.manual=true
-  })
+  }
   let press,attackIndex,combo=0,request=0
   let recast,skillStart=0,skillSlot=null,legacyPreview=false,suitPreview=false
+  const staffReady=now=>pick.id===167&&skillSlot!=null&&now-skillStart<staffWindow*1000
+  const prompt=document.createElement('span')
+  prompt.className='staffPrompt'
+  prompt.setAttribute('aria-hidden','true')
+  function hint(ready){
+    if(ready===prompt.isConnected)return
+    if(ready){
+      if(!prompt.firstChild)prompt.innerHTML='<img alt="" src="assets/attack.png">Strike<kbd>Space</kbd>'
+      stage.append(prompt)
+    }
+    else prompt.remove()
+    stage.setAttribute('aria-label',ready?'Preview empowered staff attack':'Preview basic attack')
+  }
   const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
+    if(!action&&staffReady(performance.now()))return playAction('Atk4_2',staffRate)
     viewer.skill(-1)
     const token=++request,sequence=attackClips(pick.id)
     const suit=!action&&formActive(193),legacy=!action&&formActive(537)
@@ -449,8 +465,10 @@ function draft(library=false,setup){
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
     const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
+    const powered=staffReady(now)
+    hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
-      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview)
+      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
@@ -496,6 +514,7 @@ function draft(library=false,setup){
     },!!fixedLane)
   }
   async function select(h){
+    hint(false)
     if(assignment.id!==h.id)assignment=assigned(h,fixedLane)
     const token=++revision,selection=++request
     skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=0;preview=null
