@@ -69,7 +69,9 @@ export function matchFields(extra){
       <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
       <label>Movement collision warning<input type="checkbox" name="collisionWarning"></label>
       <small class="chaseHelp">A red warning marks a destination you can’t reach. The blue circle shows where you’ll land.</small>
-      <label>Follow skill aim<input type="checkbox" name="followSkills"></label>`],
+      <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
+      <label>Long-range aim view<input type="checkbox" name="aimInset"></label>
+      <small class="chaseHelp">See distant enemies near your shot as you aim Burning Sun Arrow or Shark Cannon. Your team needs vision of them.</small>`],
     ['Keys','Mouse and keyboard',`
       <label>Match keyboard<select name="keyboard">
         <option value="qwerty">QWERTY · WASD</option><option value="azerty">AZERTY · ZQSD</option>

@@ -15,7 +15,8 @@ import {doubleDuration,splitElapsed} from './double-motion.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
 import {golemBuffs} from './golem-buffs.js'
-import {globalImpact} from './global-aim.js'
+import {globalImpact,aimWindow} from './global-aim.js'
+import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
@@ -403,6 +404,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
+  const inset=aimInset(root.querySelector('#aimInset'),game,radar,bar,aspect)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),buffs=root.querySelector('#buffs')
   let shopRight=0,strip
@@ -908,7 +910,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     camera.lookAt(cx,0,cy)
     if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
     lighting?.follow(cx,cy)
-    const visible=u=>Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9
+    const onScreen=u=>Math.abs(u.x-cx)<w/2/s&&Math.abs(u.y-cy)<h/2/s/aspect
+    const detail=aimWindow(game,hidden,longShot,onScreen)
+    inset.begin(detail)
+    const visible=u=>(Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9)||!!detail&&inset.contains(u)
     poseActors(t,visible)
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
@@ -930,6 +935,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawRecall(hidden,visible)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
+      inset.world(renderer,scene)
       renderer.render(scene,camera)
       if(ending!=null)return
     }else{
@@ -940,6 +946,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.scale(camera.zoom,camera.zoom)
         ctx.translate(-w/2,-h/2)
       }
+      inset.terrain(flat,models)
       flat.draw(ctx,x,y,s,aspect)
       flowers?.paint(ctx,screen,s)
       flat.actors.paint(ctx,models,screen,s,t)
@@ -954,6 +961,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     const [left,top]=screen({x:0,y:0})
     radar.draw(ctx,left,top,100*s,100*s*aspect)
+    inset.finish(hidden,longShot)
     for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
     for(const u of game.heroes){
       const fan=u.fan

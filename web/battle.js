@@ -60,6 +60,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
     <div id="battleControls">
+    <canvas id="aimInset" width="350" height="210" aria-label="Long-range aim" hidden></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
     <canvas id="mini" aria-keyshortcuts="End" aria-label="Drag to look around. Right-click to walk. Right-click the opening badge or press End to follow the lane guide. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
     <div id="vote" hidden>

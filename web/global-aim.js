@@ -1,8 +1,7 @@
 import {intercept,sunRadius,rocketRadius,sunBlast,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
 import {travel} from './nav.js'
 
-// Predict from visible positions only. Flight still tests every hero each tick.
-export function globalImpact(game,hidden){
+function globalRay(game){
   const {player:u,input}=game
   const {shape,preview:v}=input
   if(!v||!u.hp||input.cancel||input.castError||shape?.kind!=='line'||shape.reach<100)return
@@ -10,7 +9,14 @@ export function globalImpact(game,hidden){
   if(!rocket&&u.hero.id!==169)return
   const length=Math.hypot(v.x,v.y)
   if(!length)return
-  const dx=v.x/length,dy=v.y/length
+  return {dx:v.x/length,dy:v.y/length,rocket,shape}
+}
+
+// Predict from visible positions only. Flight still tests every hero each tick.
+export function globalImpact(game,hidden){
+  const ray=globalRay(game)
+  if(!ray)return
+  const {dx,dy,rocket,shape}=ray,u=game.player
   const candidates=[]
   for(const e of game.heroes){
     if(e.team===u.team||!e.hp||hidden.has(e))continue
@@ -27,4 +33,30 @@ export function globalImpact(game,hidden){
   if(!hit)return
   const {first,distance}=hit
   return {target:first.hero?first:first.target,center:{x:first.x,y:first.y},distance,radius:rocket?rocketBlast:sunBlast}
+}
+
+// Keep the camera on the shot line so a sidestep is visible. While leading
+// a moving target, allow a short miss on either side of that line.
+export function aimWindow(game,hidden,hit,onScreen){
+  if(game.settings.aimInset===false||game.winner!=null)return
+  const ray=globalRay(game)
+  if(!ray)return
+  const {dx,dy,shape}=ray,u=game.player
+  const along=e=>(e.x-u.x)*dx+(e.y-u.y)*dy
+  let target=hit?.target
+  if(target){
+    if(hidden.has(target)||!target.hp||onScreen(target))return
+  }else{
+    let best=5
+    for(const e of game.heroes){
+      if(e.team===u.team||!e.hp||hidden.has(e)||e.invulnerable>game.time||onScreen(e))continue
+      const d=along(e)
+      if(d<=0||d>shape.reach)continue
+      const miss=Math.abs((e.x-u.x)*dy-(e.y-u.y)*dx)
+      if(miss<best){target=e;best=miss}
+    }
+  }
+  if(!target)return
+  const d=along(hit?.center||target)
+  return {x:u.x+dx*d,y:u.y+dy*d,dx,dy,d,target}
 }

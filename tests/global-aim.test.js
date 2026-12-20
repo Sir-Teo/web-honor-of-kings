@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {globalImpact} from '../web/global-aim.js'
+import {globalImpact,aimWindow} from '../web/global-aim.js'
 
 function setup(id){
   const g=new Match(heroes.find(h=>h.id===id)),p=g.player
@@ -19,6 +19,42 @@ function setup(id){
 }
 
 for(const id of [112,169]){
+  test(id+' aim camera follows the ray, respects the first contact and closes on loss of vision',()=>{
+    const {g,near,far}=setup(id)
+    const hidden=new Set(g.heroes.slice(7))
+    const view=()=>aimWindow(g,hidden,globalImpact(g,hidden),e=>e.x<70)
+    assert.equal(view(),undefined)
+    hidden.add(near)
+    assert.equal(view().target,far)
+    far.y+=4
+    assert.equal(globalImpact(g,hidden),undefined)
+    assert.deepEqual([view().x,view().y],[80,50])
+    hidden.add(far)
+    assert.equal(view(),undefined)
+    hidden.delete(far)
+    far.y+=3
+    assert.equal(view(),undefined)
+    Object.assign(far,{x:80,y:20})
+    g.input.preview={x:9,y:-9}
+    assert.equal(view().target,far)
+    assert.ok(Math.abs(view().x-80)+Math.abs(view().y-20)<.001)
+    g.input.preview={x:-1,y:1}
+    assert.equal(view(),undefined)
+  })
+  test(id+' aim camera requires an active, valid global shot',()=>{
+    const {g,p,near}=setup(id)
+    const hidden=new Set([near])
+    const view=()=>aimWindow(g,hidden,globalImpact(g,hidden),()=>false)
+    assert.ok(view())
+    for(const [obj,key,value] of [[p,'hp',0],[g,'winner',0],[g.settings,'aimInset',false],
+      [g.input,'shape',shape(p.hero,0)],[g.input,'cancel',true],[g.input,'castError','Blocked'],
+      [g.input,'preview',null],[g.input,'preview',{x:0,y:0}]]){
+      const old=obj[key]
+      obj[key]=value
+      assert.equal(view(),undefined,key)
+      obj[key]=old
+    }
+  })
   test(id+' preview respects sight and cancellation while flight still hits a hidden interceptor',()=>{
     const {g,p,slot,near,far}=setup(id)
     const hidden=new Set([near])

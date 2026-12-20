@@ -157,6 +157,11 @@ export function minimap(ctx,ground,game,portraits){
     ctx.fillText(label,x,y)
     ctx.restore()
   }
+  function shade(field,x,y,w,h){
+    field.globalAlpha=game.settings.visionRange?.59:.45
+    field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
+    field.globalAlpha=1
+  }
   function draw(field,x,y,w,h){
     const strongEdge=game.settings.visionRange
     halo=strongEdge?sharp:soft
@@ -166,9 +171,7 @@ export function minimap(ctx,ground,game,portraits){
     clear(fountains[player.team],fountainRadius)
     for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
     for(const zone of game.scouts)if(zone.team===player.team&&zone.until>game.time)clear(zone,zone.range)
-    field.globalAlpha=strongEdge?.59:.45
-    field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
-    field.globalAlpha=1
+    shade(field,x,y,w,h)
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=strongEdge?.72:.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.input.order?.goal)walkRoute(game.input.order)
@@ -345,37 +348,37 @@ export function minimap(ctx,ground,game,portraits){
     const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))
     stripGuide(player.x,player.y,dx,dy,distance,shape.width,!!impact)
   }
-  function stripGuide(x,y,dx,dy,reach,width,hit){
-    const distance=reach*scale
+  function stripGuide(x,y,dx,dy,reach,width,hit,pen=ctx,units=scale){
+    const distance=reach*units
     if(distance<=0)return
     const strip=icons[hit?'aim-red':'aim-normal']
-    ctx.save()
-    ctx.translate(x*scale,y*scale)
-    ctx.rotate(Math.atan2(dy,dx))
-    const half=width*scale
+    pen.save()
+    pen.translate(x*units,y*units)
+    pen.rotate(Math.atan2(dy,dx))
+    const half=width*units
     if(strip.naturalWidth){
       // Extend the straight tail while keeping the flare near the contact.
       const head=Math.min(distance,half*5)
-      if(head<distance)ctx.drawImage(strip,0,0,12,29,0,-half,distance-head,2*half)
-      ctx.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
+      if(head<distance)pen.drawImage(strip,0,0,12,29,0,-half,distance-head,2*half)
+      pen.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
     }else{
-      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(distance,0)
-      ctx.strokeStyle='#ffda82';ctx.lineWidth=3;ctx.stroke()
+      pen.beginPath();pen.moveTo(0,0);pen.lineTo(distance,0)
+      pen.strokeStyle='#ffda82';pen.lineWidth=3;pen.stroke()
     }
-    ctx.restore()
+    pen.restore()
   }
-  function circle(x,y,radius){
+  function circle(x,y,radius,pen=ctx,units=scale){
     const arc=icons['aim-circle']
     if(!arc.naturalWidth)return
-    const r=radius*scale
-    ctx.save()
-    ctx.translate(x*scale,y*scale)
+    const r=radius*units
+    pen.save()
+    pen.translate(x*units,y*units)
     // Map_Skill_Indicator_Circle contains only the lower left quadrant.
     for(let i=0;i<4;i++){
-      ctx.drawImage(arc,-r,0,r,r)
-      ctx.rotate(Math.PI/2)
+      pen.drawImage(arc,-r,0,r,r)
+      pen.rotate(Math.PI/2)
     }
-    ctx.restore()
+    pen.restore()
   }
   function blast(impact){
     if(impact)circle(impact.center.x,impact.center.y,impact.radius)
@@ -425,5 +428,12 @@ export function minimap(ctx,ground,game,portraits){
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
     ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
-  return {draw,marker,frame,blast,signal,orders,icons}
+  function aimDetail(field,view,impact){
+    const {dx,dy,d}=view
+    const start=Math.min(d,14)
+    const end=impact?impact.distance-d:14
+    stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
+    if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
+  }
+  return {draw,shade,aimDetail,marker,frame,blast,signal,orders,icons}
 }

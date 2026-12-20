@@ -86,6 +86,21 @@ dialog button{margin-top:10px}
 main.draft,.battle .loading{inset:var(--safe-insets)}
 dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #world,#overlay{position:absolute;inset:0;width:100%;height:100%}
+#aimInset{
+  position:absolute;top:calc(2% + clamp(42px,6.5dvh,51px));right:calc(2% + clamp(43px,min(7vw,10dvh),64px));
+  width:clamp(106px,min(19vw,38dvh),300px);height:auto;pointer-events:none;
+  background:#071731;border:1px solid #cfb485;box-shadow:0 0 0 2px #142635ca,0 3px 9px #00101dbd;border-radius:5px
+}
+@media(orientation:landscape){
+  .battle:not(.desktop) #aimInset{
+    --map-span:clamp(95px,min(18vw,30dvh),220px);
+    left:calc(var(--map-span) + 6px);top:calc(var(--ally-size) + 14px);
+    width:min(22vw,270px,calc((var(--map-span) - var(--ally-size) - 12px)*5/3))
+  }
+}
+@media(orientation:portrait) and (max-width:600px){
+  #aimInset{left:2%;width:min(38vw,17dvh);top:calc(clamp(95px,18vw,220px) + 64px)}
+}
 #mini{cursor:crosshair;touch-action:none;position:absolute;left:0;top:0;width:clamp(95px,min(18vw,30dvh),220px);border:1px solid #779ca8;border-radius:0 0 14px 0}
 .battle button{font-size:clamp(11px,1.8vw,18px);text-shadow:0 1px 3px #000;padding:0;touch-action:none}
 #pause,#score,#shop,#recall{position:absolute;background-color:#061426d4;border-color:#bbd7f45c}
