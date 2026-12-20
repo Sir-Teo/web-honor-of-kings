@@ -3,8 +3,8 @@ import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {bowPools} from './bow-effects.js'
 import {flamePools} from './flame-models.js'
-import {winterPools,fallPhase,dropShard,winterSurface,shieldBreak} from './winter-effects.js'
-import {winterInterval,winterPulses} from './zhaojun.js'
+import {winterPools,fallPhase,dropShard,winterSurface,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
+import {winterInterval,winterPulses,prisonDelay,freezeDuration} from './zhaojun.js'
 import {afterglow} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
@@ -12,7 +12,7 @@ const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
 
 async function frostPools(body){
   const loader=new T.TextureLoader()
-  const [{pools,fall,frost,shatter},snow]=await Promise.all([
+  const [{pools,fall,frost,shatter,warning},snow]=await Promise.all([
     winterPools(body),loader.loadAsync('assets/snow.png')
   ])
   // Use the same circular crop as the in-match overlay.
@@ -20,7 +20,7 @@ async function frostPools(body){
   const disc={position:circle.attributes.position.array,uv:circle.attributes.uv.array,index:Array.from(circle.index.array)}
   pools.frost=effectPool(body,{...disc,name:'Frost'},frost)
   pools.snow=effectPool(body,{...disc,name:'Snow'},snow,{blending:T.AdditiveBlending})
-  return {pools,fall,shatter}
+  return {pools,fall,shatter,warning}
 }
 export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
 
@@ -31,13 +31,14 @@ export function rangedFraming(id,slot,aspect){
   return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)}
 }
 
-function ice(place,slot,t,{fall,shatter}){
+function ice(place,slot,t,{fall,shatter,warning}){
   if(slot===2){
     const duration=winterInterval*winterPulses
     if(t>=duration)return
     const k=fade(t,duration)
     shieldBreak(place,shatter,0,0,1,t,-1.29)
     winterSurface(place,'storm',0,0,1.5,t,k,-1.29)
+    winterBoundary(place,warning,0,0,1.5,t,true,false,-1.29)
     place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(t*.62)
     const phase=fallPhase(t,fall)
     if(!phase)return
@@ -46,12 +47,13 @@ function ice(place,slot,t,{fall,shatter}){
     return
   }
   if(slot===1){
-    if(t>=3.35)return
-    const k=fade(t,3.35)
-    place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/.85))*k,-1.3)
-    if(t<.85)return winterSurface(place,'spiral',0,.42,1.22,t,k,-1.3)
-    const height=.56*ramp((t-.85)*7)*k
-    winterSurface(place,'cage',0,.5,height*1.65,t-3.35,k)
+    const end=prisonDelay+freezeDuration
+    if(t>=end)return
+    const k=fade(t,end)
+    place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonDelay))*k,-1.3)
+    if(t<prisonDelay)return prisonSpiral(place,warning,0,.42,1.22,t,-1.3)
+    const height=.56*ramp((t-prisonDelay)*7)*k
+    winterSurface(place,'cage',0,.5,height*1.65,t-end,k)
     for(let i=0;i<5;i++){
       const angle=i*2*Math.PI/5
       const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)

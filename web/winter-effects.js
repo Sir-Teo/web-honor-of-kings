@@ -1,5 +1,5 @@
 import {rangedHeight,rangedRise} from './ranged.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
@@ -31,11 +31,12 @@ const up=new T.Vector3(0,1,0)
 
 export async function winterPools(scene,withShield=true){
   const loader=new T.TextureLoader()
-  const [data,boltMap,iceMap,frost,trail,glow]=await Promise.all([
+  const [data,boltMap,iceMap,frost,trail,glow,rim]=await Promise.all([
     fetch('assets/winter.json').then(r=>r.json()),
     loader.loadAsync('assets/winter-bolt.png'),loader.loadAsync('assets/winter-ice.png'),
     loader.loadAsync('assets/frost.png'),loader.loadAsync('assets/kaizer-trail.png'),
-    withShield&&loader.loadAsync('assets/level-glow_shan.png')
+    withShield&&loader.loadAsync('assets/level-glow_shan.png'),
+    withShield&&loader.loadAsync('assets/winter-rim.png')
   ])
   const bolts=effectPool(scene,data.bolt,boltMap,{blending:T.AdditiveBlending})
   const ice=effectPool(scene,data.ice,iceMap,{opacity:.82})
@@ -44,10 +45,46 @@ export async function winterPools(scene,withShield=true){
   for(const name of ['wind','spiral'])pools[name]=effectPool(scene,data[name],trail,{blending:T.AdditiveBlending})
   if(withShield){
     const add={blending:T.AdditiveBlending}
+    rim.wrapS=rim.wrapT=T.RepeatWrapping
+    pools.boundary=effectPool(scene,data.warning.model,rim,add)
     pools.ring=effectPool(scene,data.shatter.ring.model,trail,add)
     pools.flash=effectPool(scene,data.shatter.flash.model,glow,add)
   }
-  return {pools,fall:data.fall,frost,shatter:data.shatter}
+  return {pools,fall:data.fall,frost,shatter:data.shatter,warning:data.warning}
+}
+
+// Normalize the prefab's stationary ring to the actual spell radius. Its
+// second emitter contracts independently and expires before the freeze.
+export function winterBoundary(place,warning,x,z,r,age,storm,enemy,pitch=-Math.PI/2){
+  if(!storm&&!enemy)return
+  const base=storm?(enemy?'enemy':'ally'):'danger'
+  const scale=2*r/warning[base].width[0][1]
+  function ring(name){
+    const frame=particleFrame(warning[name],age)
+    if(!frame)return
+    const m=place('boundary',x,.2,z,scale*frame.width,frame.alpha,pitch)
+    const [red,green,blue]=frame.rgb
+    m.material.color.setRGB(red/255,green/255,blue/255,T.SRGBColorSpace)
+  }
+  ring(base)
+  if(!storm)ring('contract')
+}
+
+export function prisonSpiral(place,warning,x,z,r,age,pitch=-Math.PI/2){
+  const clip=warning.spiral
+  const [sx,sy,ox,oy,red,green,blue,alpha]=sample(clip,age)
+  if(alpha<=0)return
+  const m=place('spiral',x,.2,z,r/3.272,clip.gain*alpha,pitch)
+  const mat=m.material
+  // Keep the pixels shared with the wind, but give each cast its own UVs.
+  if(!m.userData.scroll){
+    mat.map=mat.map.clone()
+    m.userData.scroll=true
+  }
+  if(mat.alphaMap)mat.alphaMap=mat.map
+  mat.map.repeat.set(sx,sy)
+  mat.map.offset.set(ox,oy)
+  mat.color.setRGB(red,green,blue,T.SRGBColorSpace)
 }
 
 // Both particles occupy the same plane. The ring mesh has a diameter of
@@ -74,8 +111,6 @@ export function winterSurface(place,name,x,z,r,age,k,pitch=-Math.PI/2){
   if(name==='storm'){
     draw('storm',.2,.24,age*.22,.09)
     draw('wind',.245,.96,-age*2.7,.12+r*.06)
-  }else if(name==='spiral'){
-    draw('spiral',.29,.55+age*.6,age*4,.12)
   }else if(name==='cage'){
     draw('cage',.45,.49,-age*1.2,.12).scale.z*=1.4
   }else if(name==='burst'){
@@ -84,7 +119,7 @@ export function winterSurface(place,name,x,z,r,age,k,pitch=-Math.PI/2){
 }
 
 export async function winterEffects(scene,game){
-  const {pools,fall,shatter}=await winterPools(scene,game.heroes.some(u=>u.hero.id===152))
+  const {pools,fall,shatter,warning}=await winterPools(scene,game.heroes.some(u=>u.hero.id===152))
   const {bolts,ice}=pools
   function place(key,x,y,z,size,opacity,pitch){
     const m=pools[key].take(opacity)
@@ -128,10 +163,13 @@ export async function winterEffects(scene,game){
         continue
       }
       if(f.kind==='prison'){
-        winterSurface(place,'spiral',f.p.x,f.p.y,f.r,age,1)
+        if(f.team==null)continue
+        prisonSpiral(place,warning,f.p.x,f.p.y,f.r,age)
+        winterBoundary(place,warning,f.p.x,f.p.y,f.r,age,false,f.team!==team)
         continue
       }
       if(f.caster.life!==f.life)continue
+      winterBoundary(place,warning,f.p.x,f.p.y,f.r,age,true,f.caster.team!==team)
       winterSurface(place,'storm',f.p.x,f.p.y,f.r,age,Math.min(1,(1-a)*10))
       const phase=fallPhase(t-f.start,fall)
       if(!phase)continue

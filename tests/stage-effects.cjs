@@ -125,7 +125,7 @@ async function main(){
           const bounds=await p.evaluate(()=>window.bounds())
           assert.ok(bounds.every(x=>Math.abs(x)<=1),JSON.stringify({width,id,i,bounds}))
           if(id===152){
-            const names=[['Hanqi_CPxs_zl_004'],['Hanqi_CPxs_kx_001'],['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002']]
+            const names=[['Hanqi_CPxs_zl_004'],['Hanqi_CPxs_kx_001'],['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002','xuanzeyuanhuan_van_01']]
             assert.ok(await p.evaluate(names=>names.every(n=>stageState.visible.includes(n)),names[i]))
             if(i===2){
               await p.evaluate(()=>window.sample=.1)

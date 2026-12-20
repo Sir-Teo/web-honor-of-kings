@@ -1,12 +1,18 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
+      if(process.env.CANVAS==='1')await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
@@ -47,10 +53,16 @@ async function main(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await p.waitForSelector('#attack.empowered')
-      const session=hasTouch&&await p.context().newCDPSession(p)
+      const session=hasTouch&&browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)
       if(hasTouch){
         const box=await p.locator('.spell.s2').boundingBox()
-        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]})
+        const x=box.x+box.width/2,y=box.y+box.height/2
+        if(session)await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+        else{
+          // Playwright exposes tap but no held touch on WebKit.
+          await p.mouse.move(x,y)
+          await p.mouse.down()
+        }
       }
       else{
         await p.mouse.move(770,360)
@@ -62,7 +74,8 @@ async function main(){
       if(process.env.ICE_CAPTURE)await p.screenshot({path:process.env.ICE_CAPTURE+width+'aim.jpg'})
       await p.evaluate(()=>game.hurt(target,game.player,game.player.shield,false,true))
       await p.waitForFunction(()=>zones.length===1&&zones[0][1]===6)
-      if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      if(session)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else if(hasTouch)await p.mouse.up()
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>game.fx.some(f=>f.kind==='winter')&&game.heroes[5].frostEnd>game.time)
       await p.evaluate(()=>{
@@ -91,7 +104,26 @@ async function main(){
       })
       await p.waitForFunction(()=>countIce('Hanqi_CPxs_zl_003')===1&&!countIce('Feng_CPxs_kx_001'))
       await snap('warning')
+      await p.evaluate(()=>{
+        const pt={x:49,y:50}
+        window.other=game.effect('prison',pt,pt,'#97e9ff',.85,3.5)
+        other.team=target.team
+        other.start-=.08
+        window.rims=()=>stage.children.filter(m=>m.visible&&m.name==='xuanzeyuanhuan_van_01'&&m.material.map?.image.src.endsWith('winter-rim.png'))
+      })
+      await p.waitForFunction(()=>rims().length===2)
+      assert.ok(await p.evaluate(()=>{
+        const spirals=stage.children.filter(m=>m.visible&&m.name==='Hanqi_CPxs_zl_003')
+        return spirals.length===2&&spirals[0].material.map.offset.x!==spirals[1].material.map.offset.x&&
+          rims().every(m=>m.material.color.getHex()===0xff0000)&&rims()[0].scale.x===7&&rims()[1].scale.x>7
+      }))
+      await snap('enemy')
+      await p.evaluate(()=>other.start-=.24)
+      await p.waitForFunction(()=>rims().length===1)
+      await snap('danger')
+      await p.evaluate(()=>game.fx.splice(game.fx.indexOf(other),1))
       await p.evaluate(()=>step(16))
+      await p.waitForFunction(()=>!rims().length)
       await p.waitForFunction(()=>target.frozen>game.time&&countIce('Bingzhui_CPxs_kx_001')===5)
       assert.equal(await p.evaluate(()=>countIce('fangpian_van_03')),0)
       assert.deepEqual(await p.evaluate(()=>['Hanqi_CPxs_zl_003','Hanqi_CPxs_kx_001'].map(countIce)),[0,1])
@@ -128,7 +160,7 @@ async function main(){
       })
       const ring='xuanzeyuanhuan_van_06',flash='fangpian_van_01'
       await p.waitForFunction(names=>names.every(n=>countIce(n)===1),[ring,flash])
-      assert.match(await badge.innerText(),/Shield in 5s/)
+      await badge.filter({hasText:'Shield in 5s'}).waitFor()
       await snap('shatter')
       await p.evaluate(()=>step(8))
       await p.waitForFunction(names=>names.every(n=>!countIce(n)),[ring,flash])

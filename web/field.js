@@ -1099,6 +1099,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
       const [x,y]=screen(f.p),a=(t-f.start)/f.duration
       const storm=f.kind==='winter',warning=f.kind==='prison'
+      const enemy=(storm?f.caster.team:f.team??player.team)!==player.team
       const r=f.r*s*(storm||warning?1:.6+.4*Math.min(1,a*3))
       ctx.save()
       ctx.translate(x,y)
@@ -1118,10 +1119,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         for(const y of [offset-1,offset])ctx.drawImage(snow,-r,(2*y-1)*r,2*r,2*r)
       }
       ctx.restore()
+      if(fx.winter&&(storm||warning&&enemy))continue
       ctx.save()
       ctx.globalAlpha=.9*fade
-      ring(x,y,r,f.color,2)
-      if(warning)ring(x,y,r*(1-a),f.color,3)
+      const color=enemy?'#ff4848':f.color
+      ring(x,y,r,color,2)
+      if(warning)ring(x,y,r*(1-a),color,3)
       ctx.restore()
     }
     for(const path of game.paths)if(path){
