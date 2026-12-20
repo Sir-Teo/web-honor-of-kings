@@ -3,6 +3,7 @@ import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
+import {beginSweep} from './dash-sweep.js'
 
 export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
 export const vaultStrike=(rank,extra)=>320+64*rank+extra
@@ -61,16 +62,25 @@ function vaultPoint(start,v,fraction){
   return destination(start,{x:start.x+v.x*fraction*5,y:start.y+v.y*fraction*5})
 }
 
-// A concealed unit can intercept the cast, but cannot change its preview.
-export function vaultPath(g,u,v,visibleOnly=true){
+// Spell2_1 is an in-place crouch. Fit the approach to the trail's 260 ms
+// lifetime. The next clip starts when the front of the dash meets a unit.
+export const approachDuration=.26
+const reach=6,lead=.7
+function firstContact(g,u,origin,v,from,until,visibleOnly){
   let victim,nearest=Infinity
-  for(const e of g.enemies(u,7)){
+  for(const e of g.enemies(u,7,origin)){
     if(e.kind==='tower'||e.kind==='base'||visibleOnly&&g.concealed(e,u.team))continue
-    const x=e.x-u.x,y=e.y-u.y,d=x*v.x+y*v.y
-    if(d<0||d>6||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
+    const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
+    if(d<from-1e-8||d>until+1e-8||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
     nearest=d;victim=e
   }
-  const contact=dashLanding(u,v,victim?Math.max(0,nearest-.7):6)
+  if(victim)return {victim,distance:Math.max(from,nearest-lead)}
+}
+
+// A concealed unit can intercept the cast, but cannot change its preview.
+export function vaultPath(g,u,v,visibleOnly=true){
+  const {victim,distance=reach}=firstContact(g,u,u,v,0,reach,visibleOnly)||{}
+  const contact=dashLanding(u,v,distance)
   return {victim,contact,end:victim?vaultPoint(contact,v,1):contact}
 }
 
@@ -102,7 +112,10 @@ export function advanceLeap(u,t){
   if(u.stun>t||u.recall){u.leap=null;return}
   const progress=Math.min(1,(t-leap.start)/vaultDuration)
   Object.assign(u,vaultPoint(leap,leap.v,progress))
-  if(progress>=1)u.leap=null
+  if(progress>=1){
+    u.sweepLandedAt=leap.start+vaultDuration
+    u.leap=null
+  }
 }
 
 export function castWukong(g,u,i,v,hit){
@@ -125,26 +138,41 @@ export function castWukong(g,u,i,v,hit){
     }
     return
   }
-  const {victim,contact}=vaultPath(g,u,v,false)
-  const origin={x:u.x,y:u.y}
-  Object.assign(u,contact)
-  g.effect('vault',origin,u,'#ffdc88',.26,1.8).monkey='vault'
-  if(!victim)return
-  u.double={x:u.x,y:u.y,v,start:t}
-  u.leap={...u.double}
-  u.action='Spell2_2';u.busy=t;u.leapSpeed=t+1
-  const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
-  u.double.execute=!!execute
-  const damage=(vaultStrike(rank,extra))*(victim.boss?1.25+.05*rank:1)
-  hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
+  const wave=g.effect('vault',u,u,'#ffdc88',approachDuration,1.8)
+  wave.monkey='vault'
+  beginSweep(u,wave,v,reach,approachDuration)
+  let covered=0
+  u.sweepDash.intercept=(game,hero,dash)=>{
+    const until=Math.min(reach,(game.time-t)*reach/approachDuration)
+    const collision=firstContact(game,hero,wave.p,dash.dir,covered,Math.min(reach,until+lead),false)
+    covered=until
+    if(!collision)return false
+    const {victim,distance}=collision
+    const contact=dashLanding(wave.p,dash.dir,distance)
+    const start=t+approachDuration*distance/reach
+    Object.assign(hero,contact)
+    Object.assign(wave.end,contact)
+    hero.sweepDash=null
+    hero.sweepLandedAt=start
+    hero.double={...contact,v:dash.dir,start}
+    hero.leap={...hero.double}
+    hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
+    const execute=!victim.boss&&(victim.kind==='minion'||victim.buff)&&victim.hp<victim.max*.15
+    hero.double.execute=!!execute
+    const damage=vaultStrike(rank,extra)*(victim.boss?1.25+.05*rank:1)
+    hit(victim,1,0,0,!!execute,execute?victim.hp:damage,false,true)
+    return true
+  }
 }
 
 // A flight replaces the remaining channel. Travel time is tuned for the
 // browser map and capped so a late second tap never delays arrival.
+export const nimbusTime=distance=>.65+distance/32
+export const nimbusDelay=.3
 export function rideNimbus(u,t){
   const dx=u.spawn.x-u.x,dy=u.spawn.y-u.y,d=Math.hypot(dx,dy)
   if(d<1||u.recall<=t)return false
-  const duration=Math.min(u.recall-t,.65+d/32)
+  const duration=Math.min(u.recall-t,nimbusTime(d))
   u.nimbus={x:u.x,y:u.y,start:t,duration,launch:Math.min(.65,duration*.4),safe:{x:u.x,y:u.y}}
   u.nimbus.jumps=cloudJumps(u.nimbus,u.spawn)
   u.face={x:dx/d,y:dy/d}

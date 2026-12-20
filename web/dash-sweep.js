@@ -7,11 +7,11 @@ import {destination} from './lu-bu.js'
 export function beginSweep(u,wave,dir,distance,duration,impact,path){
   const to=dashLanding(wave.p,dir,distance)
   wave.dasher=u
-  u.sweepDash={wave,dir:{...dir},to,duration,end:wave.start+duration,path,
+  u.sweepDash={wave,dir:{...dir},to,distance,duration,end:wave.start+duration,path,
     life:u.life,action:u.action,seen:new Set(),impact}
 }
 
-export function sweepPoint({wave:{p,start},to,duration,path},t){
+export function sweepPoint({wave:{p,start},to,duration,path,intercept,dir,distance},t){
   let f=Math.max(0,Math.min(1,(t-start)/duration))
   if(path){
     const frame=f*(path.length-1),i=Math.floor(frame)
@@ -19,6 +19,9 @@ export function sweepPoint({wave:{p,start},to,duration,path},t){
   }
   if(f<1e-10)return p
   if(f>1-1e-10)return to
+  // Any intermediate point can be the final contact. A wall at the far
+  // end must not slow or turn the initial approach to a nearer target.
+  if(intercept)return dashLanding(p,dir,distance*f)
   return destination(p,{x:p.x+(to.x-p.x)*f,y:p.y+(to.y-p.y)*f})
 }
 
@@ -40,6 +43,9 @@ export function advanceSweep(g,u){
     u.sweepDash=null
     return
   }
+  // A first contact can replace the rest of the sweep with a different
+  // movement, as in Wukong's leap. Resolve it before committing this step.
+  if(u.sweepDash.intercept?.(g,u,u.sweepDash))return
   const next=sweepPoint(u.sweepDash,t)
   if(next===wave.p)return
   const from={...wave.end}
@@ -47,6 +53,7 @@ export function advanceSweep(g,u){
   Object.assign(wave.end,next)
   // Test the swept strip, including targets crossed between two ticks.
   function sweep(origin,v,reach){
+    if(!impact)return
     for(const e of g.enemies(u,Math.hypot(reach,wave.r),origin)){
       if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
       const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y

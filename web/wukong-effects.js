@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
+import {sweepEnd} from './dash-sweep.js'
 
 const ground=new T.Plane(new T.Vector3(0,1,0),0)
 
@@ -121,7 +122,8 @@ export async function wukongEffects(scene,game){
       }else if(f.monkey==='block'){
         place('block',f.p,.12,age*7,.5+.45*a,1.6,fade)
       }else{
-        const dx=f.end.x-f.p.x,dz=f.end.y-f.p.y,yaw=-Math.atan2(dz,dx)
+        const end=sweepEnd(f,displayPoint)
+        const dx=end.x-f.p.x,dz=end.y-f.p.y,yaw=-Math.atan2(dz,dx)
         if(f.monkey==='vault'){
           const mid={x:f.p.x+dx/2,y:f.p.y+dz/2}
           const arc=place('vault',mid,.3,yaw+Math.PI/2,34,1,(1-a)*.8)

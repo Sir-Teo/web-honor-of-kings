@@ -64,7 +64,7 @@ import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
-import {advanceNimbus,endRecall,rideNimbus,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
+import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from './lian-po.js'
@@ -1382,7 +1382,7 @@ export class Match{
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
       if(u.recall){
-        if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-.3)this.toggleRecall(u)
+        if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-nimbusDelay)this.toggleRecall(u)
         return
       }
       const safe=!(u.lastFight>t-3)&&dist(u,home(u.team))>10
@@ -1395,7 +1395,11 @@ export class Match{
       if(low&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
       if(drop||u.retreat){
         if(u.retreat)stealSpeed(this,u)
-        if(!drop&&safe&&dist(u,home(u.team))>55&&this.toggleRecall(u))return
+        if(!drop&&safe){
+          const d=dist(u,u.spawn)
+          const faster=u.hero.id===167?nimbusDelay+nimbusTime(d)<d/this.walkSpeed(u):dist(u,home(u.team))>55
+          if(faster&&this.toggleRecall(u))return
+        }
         this.walkTo(u,drop||u.spawn,dt)
         return
       }

@@ -38,6 +38,7 @@ async function main(){
           if(this.player.leap&&this.time-this.player.leap.start>.22&&!this.input.attack)return
           if(window.freeze)return
           tick.call(this,dt)
+          if(this.player.sweepDash&&this.time-this.player.monkeyCast>=.065&&window.checkApproach)window.freeze=true
           if(this.fx.some(f=>f.monkey==='slam'&&this.time-f.start>.12)&&window.holdSlam)window.freeze=true
           if(this.player.nimbus){
             const n=this.player.nimbus,j=n.jumps[window.checkJump]
@@ -81,10 +82,18 @@ async function main(){
       const predicted=await p.evaluate(()=>game.input.dashPath.contact)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/vaultAim'+width+'.jpg'})
       await release()
-      await p.waitForFunction(()=>!game.input.dashPath&&game.player.leap)
-      assert.equal(await p.evaluate(()=>game.player.double.x),predicted.x)
-      await p.evaluate(()=>window.freeze=false)
+      await p.waitForFunction(()=>!game.input.dashPath&&game.player.sweepDash)
+      await p.evaluate(()=>{window.checkApproach=true;window.freeze=false})
+      await p.waitForFunction(()=>window.freeze&&drawTime===game.time&&actor.last==='Spell2_1')
+      assert.ok(await p.evaluate(x=>{
+        const u=game.player
+        return actor.position.x>50&&actor.position.x<x&&u.x>50&&u.x<x&&
+          !u.double&&!actor.double.visible&&game.heroes[5].hp===20000
+      },predicted.x))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/vaultApproach'+width+'.jpg'})
+      await p.evaluate(()=>window.checkApproach=window.freeze=false)
       await p.waitForFunction(()=>game.player.leap&&game.time-game.player.leap.start>.22)
+      assert.equal(await p.evaluate(()=>game.player.double.x),predicted.x)
       assert.ok(await p.evaluate(()=>game.player.x>game.player.double.x&&game.heroes[5].hp<20000))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/vault'+width+'.jpg'})
       if(hasTouch)await press('#attack')

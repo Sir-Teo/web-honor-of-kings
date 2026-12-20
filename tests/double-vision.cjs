@@ -34,6 +34,7 @@ async function run(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const {advanceSweep}=await import('./dash-sweep.js')
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
@@ -44,7 +45,13 @@ async function run(){
             const u=this.heroes.find(h=>h.hero.id===id)
             if(u.team!==1)throw Error('Expected enemy '+id)
             Object.assign(u,{x:47,y:50,ranks:[1,1,1]})
-            if(!this.cast(u,slot,{x:1,y:0})||!u.double)throw Error('Missing double '+id)
+            if(!this.cast(u,slot,{x:1,y:0}))throw Error('Failed cast '+id)
+            if(id===167){
+              this.time+=.1
+              advanceSweep(this,u)
+              this.time-=.1
+            }
+            if(!u.double)throw Error('Missing double '+id)
             u.x=70
           }
           this.time+=.13
@@ -80,7 +87,7 @@ async function run(){
       await check(true,false)
       await p.evaluate(()=>{
         Object.assign(game.player,{x:50,y:50})
-        game.time=1.5
+        game.time=Math.max(...casters.map(u=>u.double.start))+.5
         for(const h of casters)Object.assign(h,{x:70,revealed:0})
       })
       await check(false,false)

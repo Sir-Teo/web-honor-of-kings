@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {monkeyPose,vaultDuration} from '../web/wukong.js'
+import {monkeyPose,vaultDuration,approachDuration} from '../web/wukong.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -21,6 +21,13 @@ test('Body double strikes the nearest enemy once without lifesteal and leaves a 
   const first=g.add(1,'minion',{x:52,y:50},2000,0,1)
   Object.assign(u,{drain:.5,hp:2000,bonus:{attack:45}})
   g.cast(u,1,east)
+  assert.equal(first.hp,2000)
+  assert.equal(u.x,50)
+  const contact=approachDuration*1.3/6
+  g.tick(contact/2)
+  assert.ok(Math.abs(u.x-50.65)<1e-6&&!u.double)
+  assert.equal(first.hp,2000)
+  g.tick(contact/2)
   assert.equal(first.hp,1635)
   assert.equal(v.hp,9000)
   assert.equal(u.hp,2000)
@@ -38,6 +45,7 @@ test('Furious Advance executes a low health minion but only boosts damage agains
     const target=boss?g.bosses[0]:g.add(1,'minion',{x:52,y:50},10000,0,1)
     Object.assign(target,{x:52,y:50,max:10000,hp:1400})
     g.cast(u,1,east)
+    g.tick(.06)
     assert.equal(target.hp,boss?1000:0)
     assert.equal(u.double.execute,!boss)
   }
@@ -46,6 +54,7 @@ test('A staff attack or a skill interrupts a vault, an unavailable skill does no
   for(const attack of [false,true]){
     const {g,u,v}=setup()
     g.cast(u,1,east)
+    g.tick(.15)
     assert.equal(g.cast(u,1,east),false)
     assert.ok(u.leap)
     if(attack)g.attack(u,v)
@@ -208,8 +217,10 @@ test('vault previews identify the first visible contact and match landings again
     assert.equal(open(57.3,50),false)
     assert.ok(path.end.x<57.3&&open(path.end.x,path.end.y))
     g.cast(u,1,east)
-    assert.equal(u.x,path.contact.x)
-    for(let i=0;i<steps;i++)g.tick(.56/steps)
+    assert.ok(!u.double&&u.sweepDash)
+    for(let i=0;i<steps;i++)g.tick(.67/steps)
+    assert.equal(u.double.x,path.contact.x)
+    assert.ok(Math.abs(u.double.start-approachDuration*2.3/6)<1e-8)
     assert.equal(u.x,path.end.x)
     assert.equal(u.y,path.end.y)
   }
@@ -225,7 +236,62 @@ test('hidden enemies do not leak into vault previews but can intercept the relea
   assert.equal(path.victim,undefined)
   assert.deepEqual(path.end,{x:56,y:49})
   g.cast(u,1,east)
+  g.tick(.15)
   assert.ok(u.leap&&u.x<54&&v.hp<9000)
+})
+
+test('Furious Advance tracks entries and exits without hitting units already behind the dash',()=>{
+  const {g,u,v}=setup()
+  const late=g.add(1,'minion',{x:55,y:54},2000,0,1)
+  const behind=g.add(1,'minion',{x:51,y:54},2000,0,1)
+  g.cast(u,1,east)
+  g.tick(.1)
+  assert.ok(u.x>52&&!u.double)
+  v.y=54
+  late.y=behind.y=50
+  g.tick(.1)
+  assert.equal(v.hp,9000)
+  assert.equal(behind.hp,2000)
+  assert.equal(late.hp,1680)
+  assert.equal(u.double.x,54.3)
+  assert.ok(u.leap&&u.x>u.double.x)
+  assert.equal(g.fx.find(f=>f.monkey==='vault').end.x,54.3)
+  g.tick(.1)
+  assert.equal(late.hp,1680)
+})
+
+test('control or death on approach cancels the double and leaves the trail at the last step',()=>{
+  for(const stop of ['stun','death']){
+    const {g,u,v}=setup()
+    const minion=g.add(1,'minion',{x:53,y:50},2000,0,1)
+    g.cast(u,1,east)
+    g.tick(.08)
+    const x=u.x,wave=u.sweepDash.wave
+    if(stop==='stun')u.stun=g.time+1
+    else g.hurt(v,u,1e6)
+    g.tick(.2)
+    assert.ok(!u.sweepDash&&!u.leap&&!u.double)
+    assert.equal(u.x,x)
+    assert.equal(wave.end.x,x)
+    assert.equal(minion.hp,2000)
+  }
+})
+
+test('the execute threshold is sampled on contact, and missed dashes finish without a double',()=>{
+  for(const outcome of ['execute','recover','dodge']){
+    const {g,u,v}=setup()
+    v.x=70
+    const minion=g.add(1,'minion',{x:54,y:50},10000,0,1)
+    minion.hp=outcome==='recover'?1400:1600
+    g.cast(u,1,east)
+    g.tick(.08)
+    if(outcome==='dodge')minion.y+=4
+    else minion.hp=outcome==='execute'?1400:1600
+    g.tick(.19)
+    assert.equal(minion.hp,{execute:0,recover:1280,dodge:1600}[outcome])
+    if(outcome==='dodge')assert.ok(!u.leap&&!u.double&&!u.sweepDash&&u.x>55)
+    else assert.equal(u.double.execute,outcome==='execute')
+  }
 })
 
 test('empowered staff travels to its landing on contact for all three swings',()=>{
@@ -274,8 +340,13 @@ test('Wukong samples the vault by travel time, including a late first render',()
   g.time=3
   assert.ok(g.cast(u,1,east))
   const m={clips,last:'Idle'}
+  g.tick(.12)
+  assert.equal(u.action,'Spell2_1')
+  assert.ok(Math.abs(monkeyPose(u,m,u.action,g.time).elapsed-.12)<1e-8)
+  g.tick(.04)
+  assert.equal(u.action,'Spell2_2')
   for(const frame of [4,8,16,17]){
-    const t=3+vaultDuration*frame/17
+    const t=u.leap.start+vaultDuration*frame/17
     const pose=monkeyPose(u,m,'Spell2_2',t)
     assert.ok(Math.abs(pose.elapsed*30-frame)<1e-8)
     assert.equal(pose.once,true)
@@ -297,7 +368,7 @@ test('Wukong finishes idle skill poses without extending the next command lock',
     assert.equal(monkeyPose(u,m,'Run',2.4),undefined)
     assert.equal(monkeyPose(u,m,'Idle',2+(clips[name].rows.length-1)/30+.001),undefined)
     assert.equal(monkeyPose(u,{clips,last:'Run'},'Idle',2.45),undefined)
-    g.time=2.31
+    g.tick(.31)
     v.x=52
     g.attack(u,v)
     assert.equal(u.action,'Atk4_2')

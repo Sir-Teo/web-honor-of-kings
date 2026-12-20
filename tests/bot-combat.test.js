@@ -20,16 +20,36 @@ test('Wukong closes a gap before spending his slam, then uses staff attacks betw
   const {g,u,e,act}=duel(167,5.8)
   u.x=45;e.x=50.8;u.y=e.y=53
   act()
-  assert.ok(u.double)
+  assert.ok(u.sweepDash&&!u.double)
   assert.equal(u.cd[2],0)
   const moves=[u.action]
   for(let n=0;n<90;n++){
     g.tick(1/30)
+    if(n===7)assert.ok(u.double)
     if(u.action!==moves.at(-1))moves.push(u.action)
   }
   assert.equal(moves.filter(s=>s?.startsWith('Atk4_')).length,3,moves.join())
   assert.ok(e.hp<e.max)
   assert.ok(u.cd[2]>g.time)
+})
+
+test('a retreating Wukong takes Nimbus when it beats walking and waits for a safe opening',()=>{
+  for(const state of ['clear','fighting','fast']){
+    const {g,u,e,act}=duel(167)
+    Object.assign(e,{x:70,y:29})
+    Object.assign(u,{x:30,y:71,hp:450,recoveryReady:100})
+    if(state==='fighting')u.lastFight=g.time-1
+    if(state==='fast')u.speed=30
+    act()
+    if(state!=='clear'){
+      assert.equal(u.recall,0)
+      continue
+    }
+    assert.ok(u.recall>g.time&&!u.nimbus)
+    g.time+=.31
+    act()
+    assert.ok(u.nimbus&&u.recall-g.time<3)
+  }
 })
 
 test('Luban pushes a diver back and fires Suppressive Fire before the next skill',()=>{
@@ -91,10 +111,12 @@ test('junglers avoid unsupported dives, then engage when an allied wave arrives'
   Object.assign(camp,{hp:camp.max,x:30,y:50})
   u.camp=camp
   act()
-  assert.ok(!u.double&&u.x<50)
+  assert.ok(!u.sweepDash&&!u.double&&u.x<50)
   u.x=50;u.y=50
   g.add(0,'minion',{x:tower.x,y:tower.y+4},3000,0,1)
   act()
+  assert.ok(u.sweepDash&&!u.double)
+  for(let n=0;n<8;n++)g.tick(1/30)
   assert.ok(u.double)
 })
 

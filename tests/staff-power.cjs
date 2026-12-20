@@ -64,8 +64,12 @@ async function run(){
         Object.assign(game.heroes[5],{x:70,y:50})
         const camp=game.camps[0]
         Object.assign(camp,{x:52,y:50,hp:10,deadUntil:0})
-        if(!game.cast(game.player,1,{x:1,y:0})||camp.hp)throw Error('Vault missed camp')
-        game.time+=.5*15/31
+        if(!game.cast(game.player,1,{x:1,y:0})||!camp.hp)throw Error('Expected approach before execute')
+        window.freeze=false
+        game.tick(.15)
+        window.freeze=true
+        if(camp.hp)throw Error('Vault missed camp')
+        game.time=game.player.double.start+.5*15/31
       })
       await p.waitForFunction(()=>actor.double.visible&&game.player.double.execute)
       // The double is halfway through the execute clip at frame 15.
