@@ -16770,5 +16770,132 @@
     ],
     "sprite": "Battle_Icon_ShuoXiao",
     "form": "battle/team-fights"
+  },
+  "bow-hit-star/material": {
+    "key": "439a089db13ec30a",
+    "sha256": "7b88c025b9c424cb925533a69566a892e7e9c40892e5ddc3cc07b64f03c6a751"
+  },
+  "bow-hit-star/texture": {
+    "key": "77940f9ec552fc40",
+    "sha256": "426b708131e9a37ebe75821a8a88d0f18977cc3708ed26a953371a9258d2badd"
+  },
+  "bow-hit-star.png": {
+    "key": "373ad59805556438",
+    "sha256": "3f3639a7e0b28f065b9580528ea6fcfd95715e81c8d0b84212dce1b3e2a7f2b2",
+    "match": "visual"
+  },
+  "bow-hit-spark/material": {
+    "key": "73aca85f4131114b",
+    "sha256": "8619834dd44ea115e530fc824e3e2ad388ec62a4b2a1fe0ce9280dcd58a1e199"
+  },
+  "bow-hit-spark/texture": {
+    "key": "fdbafdd10faa9f12",
+    "sha256": "d0c38c3226901ff8d2a018c4c0854518c45b58270554082090d003016599221f"
+  },
+  "bow-hit-spark.png": {
+    "key": "7903a4940b8338dd",
+    "sha256": "684e92bf0166e89cae7fbced688e8f20c50d63dbab97e5bfd0dabe590db7d1f4",
+    "match": "visual"
+  },
+  "bow-hit-flash/material": {
+    "key": "2e6308553c01d062",
+    "sha256": "c74f54d7ac5418e5a56d43b79fc3bfaf965d15c4ec395012d9091e21b47ced48"
+  },
+  "bow-hit-flash/texture": {
+    "key": "258a2bee570f745d",
+    "sha256": "411bc72c4bd4c8013d6c7f43419eaed52f92e0a977e009ff77a65289205547a7"
+  },
+  "bow-hit-flash.png": {
+    "key": "18f5a002cab524d5",
+    "sha256": "e738b28d5d48df72462f568a4fd559fcc1c9c9681b7c8700f802dc0dc09d62fa",
+    "match": "visual"
+  },
+  "bow-hit-fragment/material": {
+    "key": "21e19788d34c73af",
+    "sha256": "5f6fe231846e7a3facc78a28c0ed8be20937817c50b933caaeb2b7e73c0a04d6"
+  },
+  "bow-hit-fragment/texture": {
+    "key": "1667735c44d9663e",
+    "sha256": "680368ee74c5a682171cd0a0f06ed8785dfcf6ad5d554558f48ff998c49dc54c"
+  },
+  "bow-hit-fragment.png": {
+    "key": "11ae71a3a33c33e0",
+    "sha256": "a1f58c135ad4dce9fa2f1d37dfb9b50f98b416d99ba877a031f7d119123bdb09",
+    "match": "visual"
+  },
+  "bow-hit-wave/material": {
+    "key": "eba5f172d946185d",
+    "sha256": "8ac093202d444ec38dcb5c3e8924b7281c4f822755d68294a12904d04747b824"
+  },
+  "bow-hit-wave/texture": {
+    "key": "63ea543151479de4",
+    "sha256": "140afb08b0f881055d5681bd419a50109ec0b553bcbaf4060b2b9162d0b215b6"
+  },
+  "bow-hit-wave.png": {
+    "key": "87a0a01e75348db9",
+    "sha256": "120c4ec38941da3ff52249b84a69026fc8064282c8ed1e202bc2984c7340bcc9",
+    "match": "visual"
+  },
+  "bow-hit-glow/material": {
+    "key": "aef7737dbc2e7b7a",
+    "sha256": "3837e83478c6412549e93da3d97091aeddf3c9dc32c083267a6c91f2a6db27bc"
+  },
+  "bow-hit-glow/texture": {
+    "key": "7a7d4e89e807a495",
+    "sha256": "70a86fae7e6fa8c9f5544e2c3164e64eb394606e138105b80eb26672f509bd0a"
+  },
+  "bow-hit-glow.png": {
+    "key": "0bfaa0c6f936e3bf",
+    "sha256": "9315642d66de618d16b3c1d27aefaf5a4d064653aac56b13128a24d619d6e534",
+    "match": "visual"
+  },
+  "bow-hit-flare/material": {
+    "key": "724cd8b72091e76c",
+    "sha256": "114b3fff35191e1fc0178b2a674bfa73035031b150684fdd880b2b1d51dc2914"
+  },
+  "bow-hit-flare/texture": {
+    "key": "f3848775c16c4de5",
+    "sha256": "b09552d21cbe9f6dd59e81ad454c8f71957a7f2eac17d07b0c3e679eccab79e8"
+  },
+  "bow-hit-flare.png": {
+    "key": "e67db77cb4f1d2f6",
+    "sha256": "2797d4613314ef453b79b3f604bd4b09288e258ce337d819674f3fc81d0fd0e5",
+    "match": "visual"
+  },
+  "bow-hit/wave": {
+    "key": "46dd083854cc92e8",
+    "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"
+  },
+  "bow-hit/basic/LOD3": {
+    "key": "3aa9cc83a8bc08bf",
+    "sha256": "3ee5e13aa220c0bd9ebb344ac1b6e1c349ae5bba06278272023053d88df731c4"
+  },
+  "bow-hit/volley/LOD3": {
+    "key": "5426d31fc6fa5dd2",
+    "sha256": "4da49b511ef435fa8b58b162528bcaf07c49afc279000411a65aac7963f1d1cb"
+  },
+  "bow-hit/sun/LOD3": {
+    "key": "eb8e215dd960005a",
+    "sha256": "40756d99af7dbfae9a6f63b87c4fc9c9037929669f34864b255e352914557655"
+  },
+  "bow-hit/blast/LOD3": {
+    "key": "a43554773683a970",
+    "sha256": "cd9d3b82f0d751229ccf1add748f15fc3ff25f4206b4e17e42e56bcd798a2555"
+  },
+  "bow-hit/basic/LOD4": {
+    "key": "13b59536a15be8c8",
+    "sha256": "6129ea1dee0b22882c7cd39e6cfe5ec1d7b59c9631999591985ed3519dfc575d"
+  },
+  "bow-hit/volley/LOD4": {
+    "key": "8f55be7c3df25cb0",
+    "sha256": "e611d47996939f5f7a43d49a07a12d2c3230b139b0d57151d993591f6ea106af"
+  },
+  "bow-hit/sun/LOD4": {
+    "key": "0005411e12090adf",
+    "sha256": "1edbbe38ae1ea2cb4930cbb7de1134c167188b9dc2978ae30d72f4d459a563b3"
+  },
+  "bow-hit/blast/LOD4": {
+    "key": "fddc73560f3592c7",
+    "sha256": "6da96f9cee7feb81f2bc9bddbd55b10059302a30c81c16d1d92d147523462d22"
   }
 }
