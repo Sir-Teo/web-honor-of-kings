@@ -1549,23 +1549,24 @@ export class Match{
         }
       }
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
-      if(u.hero&&t>=u.busy&&t>=u.next&&primedAttack(u,t)&&d<=attackRange(u,t)){
+      const reach=attackRange(u,t)
+      if(u.hero&&t>=u.busy&&t>=u.next&&primedAttack(u,t)&&d<=reach){
         this.attack(u,v)
         return
       }
-      if(u.hero&&(!buildings(v)||u.hero.id===114)&&t>u.busy&&d<(u.range>5?12:7)){
+      if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&t>u.busy&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
           else this.walkTo(u,v,dt)
           return
         }
         for(const i of rotation(this,u,v,d)){
-          if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i))continue
+          if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach))continue
           const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
           if(this.cast(u,i,aim))return
         }
       }
-      if(d<=attackRange(u,t)){
+      if(d<=reach){
         if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
         else this.attack(u,v)
       }else{

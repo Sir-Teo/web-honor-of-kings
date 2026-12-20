@@ -11,7 +11,7 @@ import {afterglow,shape} from './aim.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
-import {sunRelease,sunSpeed} from './hou-yi.js'
+import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
 import {dajiRelease,soulTime} from './daji.js'
@@ -23,14 +23,15 @@ import {pursuitMargin} from './jungle.js'
 // when it is ready, especially between Wukong's three staff strikes.
 export function primedAttack(u,t){
   return u.charge>t||u.empowered>t||u.hammer>t||u.nextBolt>t||
-    u.hero.id===112&&barrageReady(u)
+    u.hero.id===112&&barrageReady(u)||u.hero.id===169&&u.multi>t
 }
 
 const rotations={
   142:[1,0,2],153:[1,2,0],114:[0,1,2],184:[1],109:[1,2,0],106:[1,0,2],
-  152:[0,1,2],166:[0,1,2],129:[2,1,0]
+  152:[0,1,2],166:[0,1,2],129:[2,1,0],169:[2,1,0]
 }
 const standard=[2,0,1]
+const siegeVolley=[0]
 const secondFirst=[1,0,2],withoutVault=[2,0]
 function unsupported(g,u,x,y){
   return g.defenses.some(t=>t.hp&&t.team!==u.team&&!(t.stun>g.time)&&
@@ -39,6 +40,12 @@ function unsupported(g,u,x,y){
 
 export function rotation(g,u,v,d){
   const id=u.hero.id
+  if(id===169){
+    // Boost the basic attack against a structure without wasting either
+    // damaging skill. In a fight, slow first unless Triple Shot is ready.
+    if(v.kind==='tower'||v.kind==='base')return siegeVolley
+    if(bowStacks(u,g.time)===3)return standard
+  }
   if(id===112&&d<=4)return secondFirst
   if(id===167&&d>0){
     // Furious Advance stops short of contact then vaults five units farther.
@@ -50,7 +57,7 @@ export function rotation(g,u,v,d){
   return rotations[id]||standard
 }
 
-export function inPosition(u,v,d,i){
+export function inPosition(u,v,d,i,reach=u.range){
   const id=u.hero.id
   if(id===537&&i===1&&v.sector){
     // Divine Judgment can knock an entire pack out of its pursuit
@@ -69,8 +76,9 @@ export function inPosition(u,v,d,i){
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
   if(id===106&&i===2&&(!v.hero||d>11))return false
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
+  if(id===169&&!i)return d<=reach
   if(id===167&&i===2||id===129&&i===1||id===105&&i===1||
-     id===166&&i===1||id===123&&i!==2||id===169&&!i){
+     id===166&&i===1||id===123&&i!==2){
     return d<=shape(u.hero,i).reach
   }
   return true

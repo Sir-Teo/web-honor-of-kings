@@ -309,3 +309,50 @@ test('spacing avoids unsupported tower range, visible warnings and a second visi
     else assert.equal(u.x,50,danger)
   }
 })
+
+test('Hou Yi sets up the slow first or immediately fires a primed Volley at boosted range',()=>{
+  for(const primed of [false,true]){
+    const {g,u,act}=duel(169,10.8)
+    u.cd[2]=g.time+10
+    Object.assign(u,{daybreakUntil:g.time+5,chastise:primed?3:0,chastiseUntil:g.time+3})
+    act()
+    if(!primed){
+      assert.equal(u.action,'Spell2')
+      assert.ok(g.fx.some(f=>f.solar==='aim'))
+      continue
+    }
+    assert.equal(u.action,'Spell1')
+    assert.equal(u.multi,g.time+4)
+    g.time=u.busy+.001
+    act()
+    assert.equal(u.action,'Atk2')
+    assert.equal(u.cd[1],0)
+    assert.ok(g.shots.some(s=>s.u===u&&s.bow&&s.enhanced&&s.volley))
+  }
+})
+
+test('Hou Yi boosts shots on a covered tower, holds both spells and leaves if it turns on him',()=>{
+  for(const state of ['covered','exposed','focused']){
+    const {g,u,e,act}=duel(169)
+    const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+    Object.assign(u,{x:tower.x-4,y:tower.y+4})
+    Object.assign(e,{x:80,y:20})
+    if(state!=='exposed'){
+      const minion=g.add(0,'minion',{x:tower.x-2,y:tower.y+1},3000,0,1)
+      tower.focus=state==='focused'?u:minion
+    }
+    const distance=()=>Math.hypot(u.x-tower.x,u.y-tower.y),before=distance()
+    act()
+    assert.deepEqual(u.cd.slice(1),[0,0])
+    if(state==='covered'){
+      assert.equal(u.multi,g.time+4)
+      g.time=u.busy+.001
+      act()
+      assert.ok(g.shots.some(s=>s.u===u&&s.v===tower&&s.volley))
+      assert.deepEqual(u.cd.slice(1),[0,0])
+    }else{
+      assert.equal(u.cd[0],0)
+      assert.ok(distance()>before)
+    }
+  }
+})
