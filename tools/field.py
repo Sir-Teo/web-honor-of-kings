@@ -84,6 +84,48 @@ def export_side_detail():
     sources[file]['match']='visual'
     image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).convert('RGB').save(out/file)
 
+def export_team_fights():
+    """Verify the normal scoreboard's time filters, comparison bars and team strips."""
+    import struct
+    from UnityPy.export.Texture2DConverter import astc
+    form=source('battle/team-fights','e3b66349d1c7aa1b')
+    objects=list(UnityPy.load(form).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    nodes={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+    def name(node):
+        return names[node.m_GameObject.path_id]
+    def children(node):
+        return {name(nodes[c.path_id]):nodes[c.path_id] for c in node.m_Children}
+    panel,=[node for node in nodes.values() if name(node)=='TeamFightDataView']
+    title,teams,filters=children(panel).values()
+    assert name(title)=='TeamFightCmpBar' and name(teams)=='TeamFightDataList'
+    assert {'StartTime','EndTime','Confirm','DataToggleList','ShrinkBottomBtn'}==children(filters).keys()
+    for slot in ['StartTime','EndTime']:
+        assert {'InputField','InputFieldSec','TimeDisp'}<=children(children(filters)[slot]).keys()
+    for side,key,stream,slot in [('Blue','c949d68d3bf49265','dfd9a3bfadcebad2',1),
+                                  ('Red','153a2851a7db1275','9be844f7e9096d48',2)]:
+        row=children(teams)['CampInfoList_'+str(slot)]
+        for part in ['ScrollRect','Content','ListElement_Template_Template_Template']:
+            row=children(row)[part]
+        assert children(row)['Head'].m_SizeDelta.x==70 and children(row)['Bar'].m_SizeDelta.x==325
+        for layer,expected in [('BarFill',[44,122,209,255,80,191,255,255]),('BarFillRed',[148,54,56,255,239,73,89,255])]:
+            go=children(children(row)['Bar'])[layer].m_GameObject.path_id
+            raw,=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==104
+                  and struct.unpack_from('<q',o.get_raw_data(),4)[0]==go]
+            assert [round(v*255) for v in struct.unpack_from('<8f',raw,68)]==expected
+        file='fight-'+side.lower()+'.png'
+        data=list(UnityPy.load(source('battle/fight-'+side.lower(),key)).objects)
+        sprite,=[o for o in data if o.type.name=='Sprite']
+        ref=children(title)[side+'BG'].m_GameObject.path_id
+        assert any(struct.pack('<q',sprite.path_id) in o.get_raw_data() for o in objects
+                   if o.type.name=='MonoBehaviour' and struct.unpack_from('<q',o.get_raw_data(),4)[0]==ref)
+        tex,=[o.read() for o in data if o.type.name=='Texture2D']
+        assert tex.m_Name=='Battle_Bg_title'+side and (tex.m_Width,tex.m_Height,tex.m_TextureFormat)==(254,54,50)
+        raw=source(file,stream)
+        assert len(raw)==tex.m_StreamData.size
+        astc(raw,254,54,(6,6)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+        sources[file].update(match='visual',sprite=tex.m_Name,form='battle/team-fights')
+
 def export_battle_hud():
     import struct
     # Check source names in the prefabs and get each rectangle from its Sprite.
@@ -98,7 +140,15 @@ def export_battle_hud():
     verify_battle_controls(form)
     shop='a9f107c3dbd457ed'
     verify_shop(source('battle/shop',shop))
+    export_team_fights()
     for key,entries in [
+        ('e3b66349d1c7aa1b',[
+            ('fight-head','HeroBgFrame',20,20),
+            ('fight-track','Frame_CommonBg',10,10),
+            ('fight-bar','commoncolor1',4,4),
+            ('fight-box','Global_Bg_ToggleBg',20,20),
+            ('fight-check','Global_Icon_GouGou',26,26),
+            ('fight-fold','Icon_ShuoXiao',24,24)]),
         (shop,[
             ('gear-slot','Img_ZhuangBeiKuang',56,56),
             ('gear-select','Global_Img_Select',72,72),
@@ -207,6 +257,8 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
+            if file.startswith('fight-'):
+                sources[file+'.png'].update(sprite=name,form='battle/team-fights')
             if key==shop:
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))

@@ -16678,5 +16678,97 @@
   "notify/Battle_Assist": {
     "key": "1e024f190c450615",
     "sha256": "7c1e3f1286def97f2ef2c8edf08c191f3df57033243919e280eb551cf226ae8a"
+  },
+  "battle/team-fights": {
+    "key": "e3b66349d1c7aa1b",
+    "sha256": "b6d15881b89cc7a2d18f2af26f9aa317f65aeae1eba5cbedc855731ee9dd1170"
+  },
+  "battle/fight-blue": {
+    "key": "c949d68d3bf49265",
+    "sha256": "c8930ba97e526f66eba1dd0fa1e5b4990481bf486797ba7c38f47312668b3b5a"
+  },
+  "fight-blue.png": {
+    "key": "dfd9a3bfadcebad2",
+    "sha256": "790d3ca65d9472efd30207b2a27dca8a5b6d9bdc4677ff13449dd6bbb5f51c59",
+    "match": "visual",
+    "sprite": "Battle_Bg_titleBlue",
+    "form": "battle/team-fights"
+  },
+  "battle/fight-red": {
+    "key": "153a2851a7db1275",
+    "sha256": "1324e132ad890d365879069c72ca9a6829f26dd0e8a72cd9601aaab8e35d76a3"
+  },
+  "fight-red.png": {
+    "key": "9be844f7e9096d48",
+    "sha256": "e6a775e9249437067dab6d661670967e47b77628a43007b6a76d0b494ba6924e",
+    "match": "visual",
+    "sprite": "Battle_Bg_titleRed",
+    "form": "battle/team-fights"
+  },
+  "fight-head.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      429,
+      168,
+      449,
+      188
+    ],
+    "sprite": "Battle_HeroBgFrame",
+    "form": "battle/team-fights"
+  },
+  "fight-track.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1114,
+      92,
+      1124,
+      102
+    ],
+    "sprite": "Battle_Frame_CommonBg",
+    "form": "battle/team-fights"
+  },
+  "fight-bar.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1393,
+      58,
+      1397,
+      62
+    ],
+    "sprite": "Battle_commoncolor1",
+    "form": "battle/team-fights"
+  },
+  "fight-box.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      233,
+      559,
+      253,
+      579
+    ],
+    "sprite": "Global_Bg_ToggleBg",
+    "form": "battle/team-fights"
+  },
+  "fight-check.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1249,
+      617,
+      1275,
+      643
+    ],
+    "sprite": "Global_Icon_GouGou",
+    "form": "battle/team-fights"
+  },
+  "fight-fold.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1798,
+      220,
+      1822,
+      244
+    ],
+    "sprite": "Battle_Icon_ShuoXiao",
+    "form": "battle/team-fights"
   }
 }
