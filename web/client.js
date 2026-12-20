@@ -1,3 +1,4 @@
+import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
 import {excaliburContact} from './arthur.js'
 import {banPick} from './ban-pick-ui.js'
@@ -87,7 +88,7 @@ function help(){
         <p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p>
       </details>
       <details name="howTo"><summary><img src="assets/lobby-heroes.png" alt="">Hero selection and loadouts</summary>
-        <p>Tap the heading or press / to find a hero. In landscape, scroll the grid or use the arrow keys. Open the full gallery with the tab beside the grid.</p>
+        <p>Tap the heading or press / to find a hero. Tap the hero name or press I for your record. Switch tabs with the arrow keys. In landscape, scroll the grid or use the arrow keys. Open the full gallery with the tab beside the grid.</p>
         <p>Tap Team view or press Y to see your five heroes. Tap your hero or press 1 to choose your lane. Tap an ally or press 2–5 to edit the team. Return with Hero view, Y or Escape.</p>
         <p>Tap the hero model or press Space to preview attacks. Drag or hold Shift and press the left or right arrow to rotate. Press 0 to face forward. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose the passive icon or press P. Tap its name or press D to compare levels 1, 8 and 15 with and without Arcana. Use the same controls on active skills to compare ranks.</p>
         <p>Tap your lane or press L and choose a position. Confirm lane updates the team. Use Swap with or press S to trade lanes and keep all ten heroes. Keep lane lets you try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
@@ -258,6 +259,7 @@ function draft(library=false,setup){
       const index=(pick.id===153?'qertp':'qerp').indexOf(k)
       if(index>=0)root.querySelectorAll('.skills button')[index].click()
       if(k==='/'){e.preventDefault();browse(true);return}
+      if(k==='i')bio.querySelector('.recordOpen').click()
       if(k==='d')bio.querySelector('#skillDetails').click()
       if(k==='f')favorite.click()
       if(k==='v'&&!actions.hidden)actions.click()
@@ -601,8 +603,10 @@ function draft(library=false,setup){
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
     const [passive,effect]=passives[h.id]
     const skills=h.id===153?[...h.skills,['Shadow',24,shadowInfo]]:h.skills
-    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}">${h.name}</h1><div class="role">${h.role} &nbsp; · &nbsp; ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}" aria-keyshortcuts="${'QERT'[i]}">${skillIcon(h,i)}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)}</button></div><div id="description" aria-live="polite"></div>`
+    bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}"><button class="recordOpen" aria-haspopup="dialog" aria-keyshortcuts="I" title="Your record (I)" aria-label="Your record with ${h.name}">${h.name}</button></h1><div class="role">${h.role} &nbsp; · &nbsp; ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}" aria-keyshortcuts="${'QERT'[i]}">${skillIcon(h,i)}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)}</button></div><div id="description" aria-live="polite"></div>`
     if(!library)updateTeam()
+    bio.querySelector('.recordOpen').onclick=()=>showPlayerRecord(dialog,assignment,settings,
+      library?null:()=>bio.querySelector('#lanePick').click())
     const buttons=bio.querySelectorAll('.skills button')
     function info(i){
       const [name,cd,desc]=skills[i]||[passive,null,effect]

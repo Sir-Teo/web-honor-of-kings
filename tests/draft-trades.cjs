@@ -30,6 +30,13 @@ async function main(){
       await press('#bpConfirm')
       await press('#bpConfirm')
       await p.waitForSelector('#bpStage[data-hero="153"][aria-busy=false]')
+      await pick('.bpHero .recordOpen','i')
+      await p.waitForSelector('dialog[open] .playerRecord')
+      assert.equal(await p.textContent('.recordProfile h2'),'Gao Changgong')
+      assert.match(await p.innerText('.recordLane'),/Clash Lane/)
+      assert.equal(await p.locator('.recordLane button').count(),0)
+      await pick('.recordClose','i')
+      await p.waitForSelector('dialog[open]',{state:'detached'})
       const ally='[data-side="0"] [aria-label*="Jungle"]'
       const seat=+await p.getAttribute(ally,'data-seat')
       const other=await p.getAttribute(ally,'data-pick')

@@ -1,3 +1,4 @@
+import {showPlayerRecord} from './player-record.js'
 import {BanPick} from './ban-pick.js'
 import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
@@ -343,7 +344,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     $('#bpBuild').innerHTML=`${pair?tradePanel(pair,tradeKind,spell):`<section class="bpHero">
         ${portrait(focus)}
         <div><small>Your hero</small>
-          <h2>${focus.name}</h2><span>${focus.role} · ${draft.lane}</span></div>
+          <h2><button class="recordOpen" aria-haspopup="dialog" aria-keyshortcuts="I" title="Your record (I)" aria-label="Your record with ${focus.name}">${focus.name}</button></h2><span>${focus.role} · ${draft.lane}</span></div>
       </section>`}
       <div class="bpSkills">
         ${skills.map((name,i)=>`<button title="${name}" aria-label="${name}">${skillIcon(focus,i)}</button>`).join('')}
@@ -371,6 +372,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       }
       return
     }
+    $('.recordOpen').onclick=()=>showPlayerRecord(dialog,h,settings)
     $('#bpGear').onclick=()=>editLoadouts(dialog,h,settings,()=>{save();renderReady()})
     $('#bpSpell').onclick=()=>chooseSpell(dialog,spell,key=>{settings.spells[h.id]=key;save();renderReady()})
     $('#bpArcana').onclick=()=>editArcana(dialog,h,settings.arcana,save)
@@ -634,6 +636,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     if(draft.phase==='ready'){
       if(trading!=null&&(key==='h'||key==='l'))return click($(key==='h'?'[data-trade=heroes]':'[data-trade=lanes]'))
       if(key===' '&&(e.target===document.body||e.target===confirm))return click($('#bpStage'))
+      if(key==='i'&&trading==null)return click($('.recordOpen'))
       const id={b:'bpGear',g:'bpSpell',a:'bpArcana',s:'bpMatch'}[key]
       if(id)return click($('#'+id))
     }
