@@ -1,7 +1,9 @@
+import {spearDirections} from './assets/hero-transitions.js'
+
 export const yingClips=[
-  'Spell4_Run','Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
+  ...Object.values(spearDirections),'Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
   'Atk1_Run','Atk2_Run','Atk3_Run','Run01','Run_Idle','Idle01','Idle01_Up','Run_Rest',
-  'Spell2_1','Spell4_Idle','Spell4_Left','Spell4_Right','Spell4_Back','Spell5_Idle01','Spell6_1'
+  'Spell2_1','Spell4_Idle','Spell5_Idle01','Spell6_1'
 ]
 
 function transition(m,t,name,from,next){
@@ -59,10 +61,18 @@ export function yingPose(u,m,a,t){
       const pose=frame('Spell4_Idle',f<.75?32*f:24+144*(f-.75))
       return {...pose,weight:1}
     }
-    const turn=u.runYaw-yaw
-    const name=Math.cos(turn)<-Math.SQRT1_2?'Spell4_Back':
-      Math.abs(Math.sin(turn))>Math.SQRT1_2?(Math.sin(turn)>0?'Spell4_Left':'Spell4_Right'):a
-    return frame(name,(f*2%1)*(name===a?24:m.clips[name].rows.length-1))
+    // Convert the walk direction to SpellX/SpellY in the spear's local frame.
+    // All four clips finish one spin at frame 24. Later samples contain
+    // different exits, including a large change of stance in the left step.
+    const turn=(u.runYaw??yaw)-yaw,x=-Math.sin(turn),y=Math.cos(turn)
+    const side=spearDirections[x<0?'x-':'x+'],forward=spearDirections[y<0?'y-':'y+']
+    const index=(f*2%1)*24
+    if(Math.abs(x)<1e-7)return frame(forward,index)
+    if(Math.abs(y)<1e-7)return frame(side,index)
+    // The two projections give the relative weights on the edge between
+    // the neighboring directions. Diagonal inputs sample both equally.
+    return {...frame(side,index),base:forward,baseTime:index/m.clips[forward].rate,
+      weight:Math.abs(x)/(Math.abs(x)+Math.abs(y))}
   }
   if(a==='Spell5'){
     // The two thrusts and aerial strike occur at 0, .17 and .34 seconds

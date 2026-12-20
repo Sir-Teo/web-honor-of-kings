@@ -15462,5 +15462,9 @@
   "166-controller": {
     "key": "3f90030d0db1cea3",
     "sha256": "235de728b61b297195d6c64fbb14900c8137bd8c8a873643d0a05dee0569b0bb"
+  },
+  "538-controller": {
+    "key": "fe97b1f22c88f269",
+    "sha256": "92ee6d2424d1b0453f4544a0f02432fbe3c259bae3792f6f8da5a723a5ad9769"
   }
 }

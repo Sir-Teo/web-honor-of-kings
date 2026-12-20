@@ -121,18 +121,43 @@ def movement_pairs(anim, clips):
                     yield names[state.m_NameID], pair
 
 
+def spear_directions(anim, clips):
+    """Resolve Ying's nested SpellX/SpellY tree, preserving the controller's axes."""
+    names = dict(anim.m_TOS)
+    directions = {}
+    for machine in anim.m_Controller.m_StateMachineArray:
+        for ref in machine.data.m_StateConstantArray:
+            for tree in ref.data.m_BlendTreeConstantArray:
+                nodes = [n.data for n in tree.data.m_NodeArray]
+                for node in nodes:
+                    if names.get(node.m_BlendEventID) != 'SpellX' or names.get(node.m_BlendEventYID) != 'SpellY':
+                        continue
+                    assert node.m_BlendType == 1 and node.m_ClipID == 0xffffffff
+                    positions = node.m_Blend2dData.data.m_ChildPositionArray
+                    for pos, i in zip(positions, node.m_ChildIndices, strict=True):
+                        assert abs(pos.x) + abs(pos.y) == 1 and pos.x * pos.y == 0
+                        axis = ('x' if pos.x else 'y') + ('+' if pos.x + pos.y > 0 else '-')
+                        clip = anim.m_AnimationClips[nodes[i].m_ClipID]
+                        directions[axis] = clips[clip.path_id]['name']
+    assert set(directions) == {'x+', 'x-', 'y+', 'y-'} and len(set(directions.values())) == 4
+    return directions
+
+
 def controller_timing(source, clips, controllers):
     """Read locomotion exits and the two-clip movement branches used during casts."""
     values, pairs = {}, {}
     for hero, transitions in [(110, [('Run', 'Run_Rest')]),
                               (166, []),
-                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')])]:
+                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')]), (538, [])]:
         blob = (root/prefabs[hero]).read_bytes()
         animator, = [o.read(check_read=False) for o in UnityPy.load(blob).objects if o.type.name == 'Animator']
         ident = animator.m_Controller.path_id
         data = source(f'{hero}-controller', controllers[ident]['key'])
         obj, = [o for o in UnityPy.load(data).objects if o.path_id == ident]
         anim = obj.read(check_read=False)
+        if hero == 538:
+            directions = spear_directions(anim, clips)
+            continue
         entries = list(states(anim))
         branches = dict(movement_pairs(anim, clips))
         if branches:
@@ -143,7 +168,7 @@ def controller_timing(source, clips, controllers):
                      and t['exitTime'] is not None and t['seconds']]
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
-                   for key, value in [('restTiming', values), ('movingCasts', pairs)])
+                   for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions)])
 
 
 def export_timing(source):
@@ -227,7 +252,7 @@ def main():
         refs = linked_clips(hero, clips, controllers)
         report[hero] = compare(hero, actions[str(hero)], refs, sources, args.sync)
     timing_issues = []
-    if args.hero in (None, 110, 166, 537):
+    if args.hero in (None, 110, 166, 537, 538):
         def controller_source(name, key):
             data = (root/key).read_bytes()
             if args.sync:

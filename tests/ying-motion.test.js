@@ -5,6 +5,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {travelPose} from '../web/locomotion.js'
 import {yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
+import {animate,instantiate,layeredPose} from '../web/models.js'
+import {Vector3,Texture} from '../web/lib/three.module.min.js'
 
 const asset=name=>JSON.parse(readFileSync('web/assets/538-'+name.toLowerCase()+'.json'))
 const clips=Object.fromEntries([...yingClips,'Idle','Idle_Rest','Idle_Rest01','Spell1','Atk1','Atk2','Atk3'].map(name=>[name,asset(name)]))
@@ -42,6 +44,47 @@ test('Peacemaker tracks movement relative to the enemy while keeping the attack 
     const pose=yingPose(u,{clips},u.action,.2)
     assert.equal(pose.name,'Spell4_'+step)
     near(pose.yaw,Math.PI/2)
+  }
+})
+
+test('Peacemaker blends neighboring directions on the same frame through both spins',()=>{
+  const u={attackAt:0,busy:.68,yingAim:.9,moving:true}
+  for(const [angle,side,base] of [[1,'Left','Run'],[3,'Left','Back'],[-3,'Right','Back'],[-1,'Right','Run']]){
+    u.runYaw=u.yingAim+angle*Math.PI/4
+    for(const f of [.1,.4,.6,.9]){
+      const pose=yingPose(u,{clips},'Spell4_Run',f*u.busy)
+      assert.equal(pose.name,'Spell4_'+side)
+      assert.equal(pose.base,'Spell4_'+base)
+      near(pose.weight,.5)
+      near(pose.yaw,u.yingAim)
+      near(pose.baseTime*30,pose.elapsed*30)
+      near(pose.elapsed*30,(f*2%1)*24)
+    }
+  }
+  u.runYaw=u.yingAim+Math.atan(.25)
+  near(yingPose(u,{clips},'Spell4_Run',.1).weight,.2)
+})
+
+test('both Ying meshes stay continuous across diagonal angles and the second turn',()=>{
+  for(const id of ['538','538-detail']){
+    const {nodes,parts}=JSON.parse(readFileSync('web/assets/'+id+'.json'))
+    const m=instantiate(nodes,parts,new Texture(),null,null,true)
+    m.clips=clips
+    const sample=(runYaw,t)=>{
+      const u={attackAt:0,busy:1,moving:true,yingAim:0,runYaw}
+      const pose=yingPose(u,m,'Spell4_Run',t)
+      if(pose.base)layeredPose(m,clips[pose.base],clips[pose.name],pose)
+      else animate(m,clips[pose.name],pose.elapsed)
+      m.updateMatrixWorld(true)
+      return m.children.filter(c=>c.isSkinnedMesh).flatMap(mesh=>
+        Array.from({length:mesh.geometry.attributes.position.count},(_,j)=>mesh.getVertexPosition(j,new Vector3())))
+    }
+    const rms=(a,b)=>Math.sqrt(a.reduce((s,v,j)=>s+v.distanceToSquared(b[j]),0)/a.length)
+    for(let k=0;k<8;k++){
+      const yaw=k*Math.PI/4
+      assert.ok(rms(sample(yaw,.5-1e-6),sample(yaw,.5))<.012,id+' spin '+k)
+      assert.ok(rms(sample(yaw-.0001,.2),sample(yaw+.0001,.2))<.001,id+' angle '+k)
+    }
   }
 })
 
