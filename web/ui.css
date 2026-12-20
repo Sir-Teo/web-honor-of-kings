@@ -314,6 +314,10 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
   .skillPreview nav button img{border-radius:50%}
 }
 .spell img,.skills img,#shadow img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+/* Move the bright edge of the APK arc inside the selection and rank rings. */
+:is(.skills,.viewSkills,.spell) img[src$="/kaizer-arc.png"]{
+  object-position:-.82em 50%;background:#000;rotate:-40deg;filter:brightness(1.55)
+}
 .spell.cool img,.spell.empty img,#shadow.recharging img{opacity:.28}
 .spell span,#shadow span{position:relative;z-index:1}
 #heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
