@@ -25,7 +25,7 @@ import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
-import {staffRate,monkeyPose,vaultDuration} from './wukong.js'
+import {staffRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
@@ -1892,12 +1892,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.restore()
       }
     }
-    if(player.hero.id===193&&player.hp&&player.empowered>t&&!aim&&!preview&&!precise){
-      const guide=tempestGuide(game),origin=screen(player)
+    if((player.hero.id===193||player.hero.id===167)&&player.hp&&player.empowered>t&&!aim&&!preview&&!precise){
+      const staff=player.hero.id===167
+      const guide=staff?staffGuide(game):tempestGuide(game),origin=screen(player)
       ctx.save()
       ctx.globalAlpha=.32
-      drawAim(ctx,origin,s,aspect,{kind:'self',reach:tempestReach},null,player)
-      if(guide){
+      drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
+      if(guide&&!hidden.has(guide.target)){
         const {target,landing}=guide
         const v={x:landing.x-player.x,y:landing.y-player.y}
         const reach=Math.hypot(v.x,v.y)

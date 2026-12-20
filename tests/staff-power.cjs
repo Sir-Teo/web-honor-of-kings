@@ -1,14 +1,24 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const watchActor=require('./watch-actor.cjs')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(10000)
       await watchActor(p)
+      await p.route('**/aim.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('return (ctx,[x,y],scale,aspect,spec,aim,player)=>{',`
+          return (ctx,[x,y],scale,aspect,spec,aim,player)=>{
+            if(player===window.game?.player){
+              if(spec.kind==='self')window.radius=spec.reach
+              if(spec.kind==='dash')window.destination=spec.landing
+            }`)
+        await route.fulfill({response,body})
+      })
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       const press=s=>hasTouch?p.tap(s):p.click(s)
@@ -48,13 +58,24 @@ async function run(){
         assert.ok(ends[0][2]*ends[1][2]<0)
       }
       await p.waitForFunction(()=>game.player.shroud<=game.time&&lights().length===2)
+      await p.waitForSelector('#attack.empowered[aria-label="Attack · The Great Sage"]')
+      await p.waitForFunction(()=>window.radius===7&&window.destination?.x===51.5&&destination.y===50)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-battle'+width+'.jpg'})
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      assert.equal(await p.innerText('.pauseMenu dt:text-is("Attack range") + dd'),'7')
+      await press('#resume')
       await p.waitForFunction(()=>game.player.busy<=game.time)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>game.player.staffCombo===1&&!lights().length)
+      await p.waitForSelector('#attack:not(.empowered)[aria-label="Attack"]')
       await p.waitForFunction(()=>window.freeze&&actor.last==='Atk4_2'&&actor.position.x===game.player.x)
       assert.ok(await p.evaluate(()=>actor.position.x>48&&actor.position.x<51.5))
+      assert.deepEqual(await p.evaluate(()=>game.player.staffDash.to),{x:51.5,y:50})
+      await p.evaluate(()=>window.destination=null)
+      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+      assert.equal(await p.evaluate(()=>window.destination),null)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-charge'+width+'.jpg'})
       await p.evaluate(()=>window.freeze=false)
       await p.waitForFunction(()=>!game.player.staffDash&&game.time>game.player.busy)

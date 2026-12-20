@@ -16,6 +16,7 @@ import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-d
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock,tempestReach} from './kaizer.js'
+import {staffReach} from './wukong.js'
 import {shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
@@ -140,6 +141,7 @@ function stats(g){
     list.push(['Mounting Rage','+'+rageAttack(p,g.time)+' attack'],['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
   }
+  if(p.hero.id===167&&p.empowered>g.time)list.push(['Attack range',staffReach])
   if(p.hero.id===193){
     if(p.empowered>g.time)list.push(['Attack range',tempestReach],['Forward dash',p.hero.range])
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])

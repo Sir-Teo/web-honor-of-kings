@@ -1390,10 +1390,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       basic.classList.toggle('empowered',ready)
       basic.setAttribute('aria-label',ready?'Attack · Cleave':'Attack')
     }
-    if(pick.id===193){
+    if(pick.id===193||pick.id===167){
       const ready=p.empowered>g.time
       basic.classList.toggle('empowered',ready)
-      basic.setAttribute('aria-label',ready?'Attack · Blade Tempest dash':'Attack')
+      basic.setAttribute('aria-label',!ready?'Attack':pick.id===167?'Attack · The Great Sage':'Attack · Blade Tempest dash')
     }
     if(pick.id===114){
       const ready=p.slam>g.time

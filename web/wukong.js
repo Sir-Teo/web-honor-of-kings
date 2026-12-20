@@ -32,7 +32,7 @@ export function staffDamage(u,target,t,power,critical){
   return power+(staffMark(u,target,t)?.damage||0)
 }
 // All three empowered takes reach the ground on frame 11 at 2.4x playback.
-export const staffWindow=5,staffRate=2.4,staffWindup=11/30/staffRate
+export const staffWindow=5,staffReach=7,staffRate=2.4,staffWindup=11/30/staffRate
 export function staffPoint({from,to,start},t){
   const f=t>=start+staffWindup?1:Math.max(0,(t-start)/staffWindup)
   // Commit to the initial contact point. A target can still evade the swing.
@@ -52,11 +52,30 @@ export function advanceStaff(u,t){
   }
 }
 
+function staffLanding(u,target){
+  const dx=target.x-u.x,dy=target.y-u.y,d=Math.hypot(dx,dy)
+  if(d<=1.5)return
+  const x=u.x+dx/d*(d-1.5),y=u.y+dy/d*(d-1.5)
+  if(open(x,y))return {x,y}
+}
+
+// A right-click order takes priority over a buffered attack. A new life
+// invalidates the old target even if the unit object is reused.
+export function staffGuide(g){
+  const {player:u,input,time}=g
+  if(!u.hp||!(u.empowered>time))return
+  const {order,bufferedAttack:buffer}=input
+  const pending=order||(buffer?.until>=time&&buffer.lock===input.lock?buffer:null)
+  if(pending?.target&&pending.life!==pending.target.life)return
+  const target=order?.attackMove?g.attackMoveScan().target:pending?.target||g.attackTarget(staffReach)
+  if(!target||!g.canFocus(target)||Math.hypot(u.x-target.x,u.y-target.y)>staffReach)return
+  return {target,landing:staffLanding(u,target)||{x:u.x,y:u.y}}
+}
+
 export function staffAttack(u,target,t){
   if(u.empowered>t){
-    const d=Math.max(0,Math.hypot(target.x-u.x,target.y-u.y)-1.5)
-    const x=u.x+u.face.x*d,y=u.y+u.face.y*d
-    if(d>0&&open(x,y))u.staffDash={from:{x:u.x,y:u.y},to:{x,y},start:t,target,targetLife:target.life,life:u.life}
+    const to=staffLanding(u,target)
+    if(to)u.staffDash={from:{x:u.x,y:u.y},to,start:t,target,targetLife:target.life,life:u.life}
     u.action='Atk4_'+(2+(u.staffCombo||0))
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0

@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {monkeyPose,vaultDuration,approachDuration,staffWindup} from '../web/wukong.js'
+import {monkeyPose,vaultDuration,approachDuration,staffWindup,staffGuide} from '../web/wukong.js'
 import {frameMotion} from '../web/frame-motion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -351,12 +351,88 @@ test('the execute threshold is sampled on contact, and missed dashes finish with
   }
 })
 
+test('the staff guide uses the attack selector, including auxiliary buttons and queued targets',()=>{
+  const {g,u,v}=setup()
+  assert.equal(staffGuide(g),undefined)
+  u.empowered=5
+  const minion=g.add(1,'minion',{x:53,y:54},1000,0,1)
+  g.input.attackMode='minion'
+  const guide=staffGuide(g)
+  assert.equal(guide.target,minion)
+  assert.equal(u.empowered,5)
+  g.input.attackMode='basic'
+  g.input.hover=v
+  assert.equal(staffGuide(g).target,v)
+  g.input.bufferedAttack={target:minion,life:minion.life,until:.15,lock:g.input.lock}
+  assert.equal(staffGuide(g).target,minion)
+  minion.life++
+  assert.equal(staffGuide(g),undefined)
+  g.time=.16
+  assert.equal(staffGuide(g).target,v)
+  g.input.order={target:minion,life:minion.life}
+  assert.equal(staffGuide(g).target,minion)
+  g.attack(u,minion)
+  assert.deepEqual(u.staffDash.to,guide.landing)
+  assert.equal(staffGuide(g),undefined)
+})
+
+test('the staff guide follows attack-move past idle camps without losing a distant lock',()=>{
+  const {g,u,v}=setup()
+  u.empowered=5
+  const camp=g.camps[0]
+  Object.assign(camp,{x:52,y:50,hp:camp.max,aggro:null})
+  v.x=59
+  assert.ok(g.lockHero(v))
+  g.input.order={attackMove:true,goal:{x:60,y:50}}
+  assert.equal(staffGuide(g),undefined)
+  camp.aggro=u
+  assert.equal(staffGuide(g).target,camp)
+  assert.equal(g.lockedTarget(),v)
+  v.x=56
+  assert.equal(staffGuide(g).target,v)
+})
+
+test('staff guidance stops at seven units, expiry and lost sight, including brush',()=>{
+  const {g,u,v}=setup()
+  u.empowered=5
+  v.x=57
+  g.input.order={target:v,life:v.life}
+  assert.deepEqual(staffGuide(g).landing,{x:55.5,y:50})
+  v.x+=.01
+  assert.equal(staffGuide(g),undefined)
+  Object.assign(u,{x:46,y:44})
+  Object.assign(v,{x:42,y:44})
+  assert.ok(g.concealed(v,u.team))
+  assert.equal(staffGuide(g),undefined)
+  v.revealed=6
+  assert.equal(staffGuide(g).target,v)
+  g.time=5
+  assert.equal(staffGuide(g),undefined)
+})
+
+test('a close target or an obstructed staff landing keeps the player in place',()=>{
+  for(const [x,y,d] of [[50,50,1],[42,40,7]]){
+    const {g,u,v}=setup()
+    Object.assign(u,{x,y,empowered:5})
+    Object.assign(v,{x:x+d,y,revealed:5})
+    if(d===7)assert.ok(!open(x+5.5,y))
+    g.input.hover=v
+    const guide=staffGuide(g)
+    assert.equal(guide.target,v)
+    assert.deepEqual(guide.landing,{x,y})
+    g.attack(u,v)
+    assert.ok(!u.staffDash)
+  }
+})
+
 test('empowered staff travels to its landing on contact for all three swings',()=>{
   for(let combo=0;combo<3;combo++){
     const {g,u,v}=setup()
     Object.assign(u,{empowered:5,staffCombo:combo})
     v.x=56
+    const guide=staffGuide(g)
     g.attack(u,v)
+    assert.deepEqual(u.staffDash.to,guide.landing)
     const shot=g.shots[0]
     assert.equal(u.action,'Atk4_'+(combo+2))
     assert.equal(u.x,50)

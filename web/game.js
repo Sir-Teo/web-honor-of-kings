@@ -67,7 +67,7 @@ import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
-import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack} from './wukong.js'
+import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from './lian-po.js'
@@ -114,7 +114,7 @@ function attackRange(u,t){
   if(u.empowered>t){
     if(u.hero.id===129)return dianReach(u)
     if(u.hero.id===193)return tempestReach
-    return 7
+    return staffReach
   }
   return u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
 }
