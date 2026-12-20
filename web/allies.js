@@ -1,6 +1,7 @@
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,commands,signalIcon} from './signals.js'
 import {art} from './heroes.js'
+import {watchMotion} from './assets/watch-motion.js'
 
 export const allyKeys='7890'
 
@@ -85,9 +86,41 @@ export function spectator(g,allies){
   return {select,cycle,sync,auto,stop,get automatic(){return automatic}}
 }
 
+// The camera and its backing share one entrance clip on PanelAllHeroInfo.
+// Animate the artwork only. The tap target stays in place throughout.
+function spectatorCamera(panel,spectate){
+  const strip=document.createElement('div'),button=document.createElement('button')
+  strip.id='watchStrip'
+  strip.setAttribute('aria-hidden','true')
+  button.id='watchNext'
+  button.title='Watch next living teammate (→)'
+  button.setAttribute('aria-label','Watch next living teammate')
+  button.setAttribute('aria-keyshortcuts','ArrowRight')
+  const camera=document.createElement('em')
+  button.append(camera)
+  button.onclick=()=>spectate.cycle()
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  return visible=>{
+    if(visible===button.isConnected)return
+    if(!visible){
+      strip.remove()
+      button.remove()
+      return
+    }
+    panel.append(strip,button)
+    if(reduced.matches)return
+    const {frames,rate,width}=watchMotion
+    const duration=(frames.length-1)*1000/rate
+    const scale=panel.clientWidth/width
+    strip.animate(frames.map(([sx,,opacity])=>({opacity,transform:`scaleX(${sx})`})),duration)
+    camera.animate(frames.map(([,x,opacity])=>({opacity,transform:`translateX(${x*scale}px)`})),duration)
+  }
+}
+
 export function allyPortraits(panel,g,toggle){
   const allies=g.heroes.filter(u=>u.team===g.player.team&&u!==g.player)
   const spectate=spectator(g,allies)
+  const showCamera=spectatorCamera(panel,spectate)
   const infoLine=toggle.closest('#status').querySelector('#watchInfo')
   toggle.onclick=()=>{
     if(g.input.spectator||spectate.automatic)spectate.stop()
@@ -132,6 +165,7 @@ export function allyPortraits(panel,g,toggle){
     if(watch&&(!watch.u.hp||dead))release()
     const pinned=g.input.spectator
     toggle.hidden=!dead||!allies.some(u=>u.hp)
+    showCamera(!toggle.hidden)
     const text=spectate.automatic?'Stop auto':pinned?'Stop watching':'Auto view'
     const mode=spectate.automatic?'auto':pinned?'manual':'off'
     if(toggle.dataset.mode!==mode)toggle.dataset.mode=mode

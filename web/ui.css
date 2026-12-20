@@ -1434,6 +1434,15 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
   .battle.respawning:not(.desktop) #announcement~#status{width:36vw;max-width:190px;padding:5px;bottom:max(1%,env(safe-area-inset-bottom))}
   .respawning:not(.desktop) #status>div{flex-direction:column;gap:0}
 }
+/* Leave room for the countdown without moving any live controls. */
+@media(orientation:landscape) and (max-width:530px){
+  .battle.respawning:not(.desktop) #dock{--b:8vw}
+}
+@media(orientation:portrait) and (max-height:550px){
+  .battle.respawning:not(.desktop) #dock :is(#recall,#recovery,#common):not(.positioned){
+    bottom:max(158px,calc(7% + 2.5 * var(--b)))
+  }
+}
 .desktop #deathRecap:after{content:"   [K]";color:var(--pale)}
 dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .liveRecap header{z-index:1;display:flex;align-items:center;gap:1em;position:sticky;top:0;background:#153454;padding:.45em 1em;border-bottom:1px solid #f7dda060;font-size:clamp(12px,3vw,16px)}
@@ -1700,7 +1709,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   content:'';position:absolute;z-index:1;right:-7%;bottom:5px;width:max(17px,52%);aspect-ratio:1;border-radius:50%;
   background:#051a30 var(--signal) center/contain no-repeat;filter:drop-shadow(0 1px 2px #001)
 }
-#allies button:not([data-state=dead]):after{
+#allies button:where([data-state]):not([data-state=dead]):after{
   content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
   width:46%;aspect-ratio:5/4;pointer-events:none;
   background:url(assets/ultimate-bg.png) center/contain no-repeat
@@ -1721,6 +1730,18 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   color:#d6eaff;background:#031325d9;border-radius:3px;font:11px HoK
 }
 #allies button.watching img{border:2px solid var(--gold);box-shadow:0 0 7px #ffe6af}
+#allies:has(#watchNext){isolation:isolate}
+#watchStrip{
+  position:absolute;inset:0 -2px 0 -3px;pointer-events:none;z-index:-1;transform-origin:left;
+  border-style:solid;border-width:0 calc(.92 * var(--portrait)) 0 calc(.42 * var(--portrait));
+  border-image:url(assets/watch-strip.png) 0 67 0 29 fill stretch
+}
+#allies #watchNext{
+  width:calc(1.22 * var(--portrait));display:grid;place-items:center;
+  background:transparent;padding:0;border-radius:0 50% 50% 0
+}
+#watchNext em{width:64%;aspect-ratio:28/19;background:url(assets/watch-camera.png) center/contain no-repeat}
+#watchNext:is(:hover,:focus-visible) em{filter:brightness(1.4)}
 #allies .watching span{
   display:block;position:fixed;left:50%;bottom:25%;transform:translateX(-50%);
   padding:.46em .95em;border-bottom:1px solid #98d5ff;background:#061c36e6;white-space:nowrap;
@@ -1756,6 +1777,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
     justify-content:center;flex-wrap:wrap
   }
   .battle #buffs span{font-size:clamp(11px,1.35vw,13px);padding:3px clamp(4px,.65vw,8px)}
+  .battle #allies:has(#watchNext)~#buffs{left:calc(var(--ally-start) + 5.22 * var(--ally-size) + 22px)}
 }
 /* Keep the live numbers in the HUD, with a compact icon row for stacked effects. */
 #buffs{--effect-size:clamp(28px,min(4.2vw,8dvh),38px);font-size:var(--effect-size);align-items:center}
@@ -1816,6 +1838,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 @media(orientation:landscape) and (max-width:539px){
   .battle #buffs,.battle #announcement:not(:empty)~#buffs{top:50px;left:31%;right:15%;transform:none;justify-content:center}
   .battle:has(#buffs:not(:empty)) #announcement{top:84px}
+}
+@media(orientation:landscape) and (max-width:465px){
+  #allies:has(#watchNext){left:100px;top:calc(2% + 40px)}
+  #allies:has(#watchNext)~#announcement{top:calc(2% + 77px)}
+  #allies:has(#watchNext)~#buffs{top:calc(2% + 77px)}
+  .battle:has(#watchNext):has(#buffs:not(:empty)) #announcement{top:calc(2% + 111px)}
 }
 #effectInfo{
   pointer-events:none;position:absolute;z-index:7;left:50%;transform:translateX(-50%);width:min(340px,93vw);
