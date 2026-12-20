@@ -45,3 +45,15 @@ export function attackRate(u,t){
 export function unitAttackInterval(u,t){
   return u.interval/attackMultiplier(u,t)/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)
 }
+
+// The simulation checks held attacks at 30 Hz. Preserve only the fraction
+// lost waiting for the first eligible tick, never time spent idle or locked.
+const cadence=new WeakMap()
+export function nextHeroAttack(g,u,v,interval){
+  const previous=cadence.get(u)
+  const repeating=v&&previous?.target===v&&previous.life===u.life&&previous.targetLife===v.life&&
+    u.next===previous.due&&u.busy<=u.next&&u.next>g.tickStart&&g.time-u.next<=1/30+1e-8
+  const due=(repeating?u.next:g.time)+interval
+  cadence.set(u,{target:v,life:u.life,targetLife:v?.life,due})
+  return due
+}

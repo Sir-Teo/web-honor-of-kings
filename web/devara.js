@@ -11,6 +11,7 @@ import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
+export const inPunchRange=(u,v)=>dist(u,v)<=3.6
 export const judgmentRadius=4,judgmentDelay=.35,judgmentRelease=.12,judgmentSpeed=25
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
@@ -20,14 +21,13 @@ export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
-export function thunderAttack(g,u,v,power){
-  const t=g.time,melee=dist(u,v)<=3.6,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t
+export function thunderAttack(g,u,v,power,melee){
+  const t=g.time,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t
   // Alternate left and right strikes separately for each stance.
   const pair=(enhanced?2:0)+(melee?1:0)
   g.cue(u,thunderSound(pair,legacy))
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
-  if(melee){u.next=t+punchInterval(u.next-t);u.busy=Math.min(u.busy,u.next)}
   const hand=thunderHands[+legacy][thunderClips.indexOf(u.action)]
   const at=t+(u.busy-t)*hand[0]/hand[1]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,

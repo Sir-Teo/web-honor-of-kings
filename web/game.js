@@ -1,5 +1,5 @@
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -41,7 +41,7 @@ import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded,pas
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
-import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack} from './devara.js'
+import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove,tempestReach} from './kaizer.js'
@@ -880,7 +880,11 @@ export class Match{
     u.face=emptyDash||dir(u,v);endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
-    u.next=t+(u.hero ? attackInterval(rate) : unitAttackInterval(u,t))
+    const punch=u.hero?.id===537&&inPunchRange(u,v)
+    if(u.hero){
+      const interval=attackInterval(rate)
+      u.next=nextHeroAttack(this,u,v,punch?punchInterval(interval):interval)
+    }else u.next=t+unitAttackInterval(u,t)
     u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
     if(emptyDash){
       u.attackAt=t
@@ -919,7 +923,7 @@ export class Match{
     if(u.hero?.id===112&&suppress(this,u))return
     let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)
-    if(u.hero?.id===537)return thunderAttack(this,u,v,power)
+    if(u.hero?.id===537)return thunderAttack(this,u,v,power,punch)
     if(buildings(u)&&v.hero){
       power*=shotMultiplier(u)
       u.chain=(u.chain||0)+1
@@ -1577,6 +1581,7 @@ export class Match{
     if(this.practice)refreshPractice(this)
     const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
     sampleControl(this,dt)
+    this.tickStart=this.time
     this.time+=dt
     if(this.vote){
       advanceVote(this)

@@ -103,3 +103,63 @@ test('a tower does not spend or advance Spear Will critical charge',()=>{
   assert.equal(u.critCharge,80)
   assert.ok(!u.stormStrike)
 })
+
+test('continuous 30 Hz attacks stay within one tick of the shown rate for ten seconds',()=>{
+  for(const [id,speed,distance,expected] of [[166,0,2,14],[166,72,2,23],[166,200,2,40],
+    [537,200,2,57],[537,200,5,40],[538,80,2,24]]){
+    const {g,u,v}=arena(id)
+    Object.assign(u,{baseSpeed:0,bonus:{speed}})
+    v.x=u.x+distance
+    v.hp=v.max=1e7
+    g.input.attack=true
+    let count=0,contacts=0
+    const step=()=>{
+      const hp=v.hp
+      g.tick(1/30)
+      if(v.hp<hp)contacts++
+    }
+    const interval=.76/(1+speed/100)*(id===537&&distance===2?.7:1)
+    for(let i=0;i<300;i++){
+      step()
+      if(u.attackAt!==g.time)continue
+      const due=1/30+count*interval
+      assert.ok(g.time>=due-1e-8&&g.time<=due+1/30+1e-8,id+' '+speed+' at '+g.time+' due '+due)
+      near(u.next,due+interval)
+      count++
+    }
+    assert.equal(count,expected,id+' '+speed+' distance '+distance)
+    // Let a final punch or projectile finish after releasing attack.
+    g.input.attack=false
+    for(let i=0;i<22;i++)step()
+    assert.equal(contacts,count,id+' contacts at '+speed+' distance '+distance)
+  }
+})
+
+test('stopping, changing target, reviving or resetting an attack cannot bank a shorter cooldown',()=>{
+  for(const change of ['delay','target','life','respawn','reset','lock']){
+    const {g,u,v}=arena(166)
+    Object.assign(u,{baseSpeed:0,bonus:{speed:200}})
+    g.attack(u,v)
+    for(let i=0;i<8;i++)g.tick(1/30)
+    if(change==='delay')g.tick(1/30)
+    if(change==='life')u.life++
+    if(change==='respawn')v.life++
+    if(change==='reset')u.next=g.time-.01
+    if(change==='lock')u.busy=g.time
+    g.attack(u,change==='target'?g.add(1,'minion',{x:51,y:50},4000,0,0):v)
+    near(u.next,g.time+.76/3)
+  }
+})
+
+test('a speed buff affects only the new swing while preserving the previous scheduled deadline',()=>{
+  const {g,u,v}=arena(166)
+  Object.assign(u,{baseSpeed:0,bonus:{speed:72}})
+  g.attack(u,v)
+  const due=u.next
+  for(let i=0;i<14;i++)g.tick(1/30)
+  u.bonus.speed=100
+  g.attack(u,v)
+  near(u.next,due+.76/2)
+  assert.equal(u.attackAt,g.time)
+  assert.ok(g.shots[0].meleeAt>g.time&&g.shots[0].meleeAt<u.next)
+})
