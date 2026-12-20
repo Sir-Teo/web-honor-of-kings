@@ -1,4 +1,5 @@
 import {open,travel} from './nav.js'
+import {latestSignal} from './signals.js'
 
 // Only walking advances the stride. Teleports, knockbacks and dashes use
 // their own movement paths and must not skip frames of the next run.
@@ -125,16 +126,19 @@ export function travelPose(u,m,action,t,reduced){
 }
 
 // Visual only. Never queue a late gesture after a cast, recall or camera pan.
-export const hasFollowMe=id=>id===117||id===538
+export const greeting=id=>id===117?'SayHi':id===538?'Hi':null
+export const hasFollowMe=id=>!!greeting(id)
 export function signalPose(g,model,action,reduced){
-  const {player,call,time}=g
-  if(!call||call.type!=='gather')return
+  const {player,time}=g,call=latestSignal(g)
+  if(!call)return
+  const name=call.type==='gather'?'FollowMe':call.type==='coming'?greeting(player.hero.id):null
+  if(!name)return
   const age=time-call.at
   if(age<0||age>2)return
-  const clip=model.clips.FollowMe
+  const clip=model.clips[name]
   if(model.signalAt!==call.at){
     model.signalAt=call.at
-    model.following=age<.15
+    model.following=!!clip&&age<.15
   }
   if(reduced||action!=='Idle'||!player.hp||player.moving||player.recall||
     player.stun>time||player.moonUntil>time||player.teleport||g.portal.channel?.u===player){
@@ -143,7 +147,7 @@ export function signalPose(g,model,action,reduced){
   if(!model.following||!clip)return
   const left=duration(clip)-age
   if(left<=0)return
-  return {name:'FollowMe',elapsed:age,baseTime:time,weight:Math.min(1,age/.1,left/.14)}
+  return {name,elapsed:age,baseTime:time,weight:Math.min(1,age/.1,left/.14)}
 }
 
 // Blend only ordinary travel. Authored takeoffs, attacks, stance changes

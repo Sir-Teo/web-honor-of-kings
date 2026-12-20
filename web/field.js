@@ -41,7 +41,7 @@ import {devaraPose,thunderRecovery} from './devara-motion.js'
 import {judgmentPreview} from './devara.js'
 import {swingPose} from './attack-motion.js'
 import {yingClips,yingPose} from './ying-motion.js'
-import {strideWeight,signalPose,hasFollowMe,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
+import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
@@ -292,9 +292,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     models.set(u,body);scene.add(body)
     if(lineup&&u.hero)lineup.show(heroProgress(u,100),body,id)
     if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
-      motion(id,'FollowMe').then(clip=>{
+      for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
+        if(disposed)return
         registerVariation(body,body.clips.Idle,clip)
-        body.clips.FollowMe=clip
+        body.clips[name]=clip
       }).catch(console.warn)
     }
     // Optional variations never hold up entry to a match.

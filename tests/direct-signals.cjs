@@ -11,9 +11,23 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       const press=selector=>touch?p.tap(selector):p.click(selector)
+      const hero=touch?'Wuyan':'Ying',greeting=touch?'SayHi':'Hi'
+      if(process.env.CANVAS)await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(key,...args){
+          if(key.startsWith('webgl'))return null
+          return get.call(this,key,...args)
+        }
+      })
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('    poseActors(t,visible)\n',
+          '    poseActors(t,visible);window.actor=models.get(player);window.frameTime=t;window.isGL=!!renderer\n')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:has-text("Ying")')
+      await press('.roster button:has-text("'+hero+'")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         Match.prototype.tick=function(){
@@ -26,6 +40,23 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForSelector('#portraits button:nth-child(5):visible',{timeout:30000})
+      await p.waitForFunction(key=>window.actor?.clips[key],greeting,{timeout:30000})
+      if(process.env.CANVAS)assert.equal(await p.evaluate(()=>window.isGL),false)
+      const checkGreeting=async()=>{
+        await p.waitForFunction(name=>actor.last===name,greeting)
+        const skeleton=()=>p.evaluate(()=>actor.clips.Idle.tracks.flatMap(([key,prop])=>actor.bones[key][prop].toArray()))
+        const first=await skeleton()
+        await p.evaluate(()=>g.time+=.7)
+        await p.waitForFunction(()=>frameTime===g.time)
+        const wave=await skeleton()
+        assert.ok(wave.every(Number.isFinite)&&wave.some((v,i)=>Math.abs(v-first[i])>.1))
+        assert.equal(await p.evaluate(()=>g.player.busy),0)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/greeting-'+hero+(process.env.CANVAS?'-canvas':'')+'.jpg'})
+        await p.evaluate(()=>{g.player.moving=true;g.time+=.05})
+        await p.waitForFunction(name=>frameTime===g.time&&actor.last!==name,greeting)
+        await p.evaluate(()=>{g.player.moving=false;g.time+=.05})
+        await p.waitForFunction(()=>frameTime===g.time&&actor.last==='Idle')
+      }
       const ready=async()=>{
         await p.evaluate(()=>g.time+=1.1)
         await p.waitForFunction(()=>!document.querySelector('#directSignals').classList.contains('cooling'))
@@ -41,6 +72,7 @@ async function run(){
         for(const [key,type] of [['Shift+j','missing'],['Shift+u','coming']]){
           await p.keyboard.press(key)
           assert.deepEqual(await p.evaluate(()=>[g.signalReport?.type,g.call.type]),[type,'caution'])
+          if(type==='coming')await checkGreeting()
           await ready()
         }
         await p.keyboard.press('m')
@@ -78,6 +110,7 @@ async function run(){
           await press('[data-call=coming]')
           await press('#signalMap canvas')
           assert.ok(await p.evaluate(()=>g.signalReport.type==='coming'&&Math.abs(g.signalReport.x-50)<1))
+          if(width===844)await checkGreeting()
           await ready()
         }
         for(const id of ['portal','summon','vote']){

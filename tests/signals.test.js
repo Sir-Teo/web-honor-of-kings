@@ -157,6 +157,41 @@ test('Assemble gestures never reserve a cast or resume after interruption',async
   }
 })
 
+test('On my way uses the idle greeting on both rigs without holding or replaying a pose',async()=>{
+  const {signalPose,greeting}=await import('../web/locomotion.js')
+  const {readFileSync}=await import('node:fs')
+  assert.deepEqual(heroes.filter(h=>greeting(h.id)).map(h=>h.id).sort(),[117,538])
+  for(const [id,name] of [[117,'SayHi'],[538,'Hi']]){
+    const g=new Match(heroes.find(h=>h.id===id)),u=g.player
+    const clip=JSON.parse(readFileSync('web/assets/'+id+'-'+name.toLowerCase()+'.json'))
+    assert.equal(clip.rows.length,52)
+    const m={clips:{[name]:clip}}
+    const pose=(a='Idle',reduced=false)=>signalPose(g,m,a,reduced)
+    assert.ok(sendSignal(g,'coming',u))
+    g.time=.1
+    assert.equal(pose().name,name)
+    assert.equal(pose().weight,1)
+    assert.equal(u.busy,0)
+    g.time=1.65
+    assert.ok(pose().weight<.4)
+    g.time=1.71
+    assert.equal(pose(),undefined)
+    for(const action of ['Spell1','Atk1','Run','Stun','Dead','Idle']){
+      g.time+=2
+      assert.ok(sendSignal(g,'coming',u))
+      assert.equal(pose(action,action==='Idle'),undefined)
+      assert.equal(pose(),undefined)
+    }
+    g.time+=2
+    assert.ok(sendSignal(g,'coming',u))
+    g.time+=.3
+    assert.equal(pose(),undefined)
+    g.time+=2
+    assert.ok(sendSignal(g,'missing',u))
+    assert.equal(pose(),undefined)
+  }
+})
+
 test('map hero calls follow visible enemies and end permanently at loss of vision',()=>{
   const {g,a,b,e}=setup()
   g.bot=()=>{}
