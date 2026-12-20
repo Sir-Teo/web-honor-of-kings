@@ -24,7 +24,7 @@ materials = {
     'rays': ('10fbc29d42ef28d2','af037a079d7f5569','3aa8b939682b5a0d'),
     'thrust-low': ('e1bc95b213ec1e72','4b92b821b95675ac','00d13aa6d2eb6362'),
     'hammer': ('4eea7e1e1c0ee85a','0fc8a2333d26b496','3a857e1c68caac6d'),
-    'hammer-low': ('e576d46c178a5121','994dfa6c2b0c1b26','385da10b2a1dc9ff'),
+    'hammer-low': ('e576d46c178a5121','994dfa6c2b0c1b26','608ba9ddf208b758'),
     'ring': ('de7e56a04cc421a2','b86462bcea66aa45','748c1cec66ea8402'),
     'shock': ('686565bcba14c62e','77d94b37c513b8dc','2bd55d111978770a')
 }
@@ -58,7 +58,7 @@ def material(label, renderer):
     data = decode[record.m_TextureFormat](raw,w,w)
     Image.frombytes('RGBA',(w,w),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     sources[file].update(match='visual',texture=record.m_Name)
-    return dict(file=file,repeat=record.m_TextureSettings.m_WrapU==0,
+    return dict(file=file,opaque=min(data[3::4])==255,repeat=record.m_TextureSettings.m_WrapU==0,
                 uv=[main.m_Scale.x,main.m_Scale.y,main.m_Offset.x,main.m_Offset.y],
                 tint=[tint.r,tint.g,tint.b,tint.a],gain=dict(props.m_Floats)['_TintColorMultiplier'])
 
