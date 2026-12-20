@@ -61,9 +61,9 @@ export function sampleMuzzles(){
   if(clip.rate!==30||clip.rows.length!==59||
      gun.skeleton.bones[gun.geometry.attributes.skinIndex.getX(381)].name!=='Bip001 Prop1')
     throw Error('Unexpected Luban barrage rig')
-  // The viewer plays at 30 fps. Combat compresses the same three bursts
-  // into the attack lock, using forward extensions near each pulse.
-  return [6,10.5,15,24,43].map(frame=>{
+  // Sample the first extended pose in each recoil cycle. At the end
+  // of the clip the gun holds forward for an extra frame per cycle.
+  return [6,9,12,15,18,21,24,27,30,33,36,39,43,47,51].map(frame=>{
     animate(model,clip,frame/clip.rate,false,true)
     model.updateMatrixWorld(true)
     const {x,y,z}=gun.getVertexPosition(381,new Vector3()).applyMatrix4(gun.matrixWorld)

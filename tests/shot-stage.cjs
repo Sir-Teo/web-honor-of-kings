@@ -80,8 +80,8 @@ async function run(){
             await p.waitForFunction(([i,t])=>state.index===i&&Math.abs(state.t-t)<1e-5,[index,release+age])
             const [visible,bound]=await p.evaluate(name=>[state.names,edge(name)],mesh)
             if(id===112&&index===2){
-              assert.equal(visible.includes('ms_CPmj_lzq_006'),age<.56)
-              assert.equal(visible.includes('ms_CPmj_lzq_007'),age>=0&&age<.42&&age%.15<.12)
+              assert.equal(visible.includes('ms_CPmj_lzq_006'),age<1.72)
+              assert.equal(visible.includes('ms_CPmj_lzq_007'),[0,.6,37/30].some(t=>age>=t&&age<t+.12))
             }
             assert.ok(bound<=1,JSON.stringify({hero,index,age,width,bound}))
             assert.equal(visible.filter(n=>n===mesh).length,count,JSON.stringify({hero,index,age,visible}))
@@ -94,7 +94,12 @@ async function run(){
           if(double)await check(.02,1)
           await check(.19,id===169&&index===1||id===152&&index===3?3:double||burst?2:1)
           if(process.env.CAPTURE&&index===frames.length-1)await p.screenshot({path:'.work/shot-'+width+'-'+id+'.jpg'})
-          if(burst)await check(.46,1)
+          if(burst){
+            await check(.46,2)
+            await check(.64,2)
+            await check(37/30+.04,2)
+            if(process.env.CAPTURE)await p.screenshot({path:'.work/burst-'+width+'.jpg'})
+          }
           if(index===frames.length-1){
             const box=await p.locator('.stage canvas').boundingBox()
             const x=box.x+box.width/2,y=box.y+box.height/2
@@ -104,7 +109,12 @@ async function run(){
             await p.mouse.up()
             await check(.35,id===169||id===152?3:double||burst?2:1)
           }
-          await check(id===184&&index===3?.41:.59,0)
+          if(burst){
+            await check(1.55,2)
+            await check(1.7,1)
+            await check(1.86,0)
+          }
+          await check(burst?1.725:id===184&&index===3?.41:.59,0)
           total++
         }
       }

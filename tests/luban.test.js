@@ -158,7 +158,8 @@ test('forced displacement keeps the damage lane and pins each muzzle even beyond
       assert.equal(other.hp,4000)
       assert.deepEqual([u.busy,u.next],[busy,next])
       if(e.hp===before)continue
-      const [sample,,forward,side,h]=muzzles[[0,3,4][count++]]
+      const cue=[6,24,43][count++]
+      const [sample,,forward,side,h]=muzzles.find(([frame])=>frame===cue)
       assert.equal(frame,sample)
       const flash=g.fx.find(f=>f.strafe&&f.start===g.time)
       assert.deepEqual(flash.p,{x:40,y:50})

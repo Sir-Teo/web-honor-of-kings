@@ -41,18 +41,23 @@ test('all 48 ranged clips reproduce the checked-in hand and weapon measurements'
   }
 })
 
-test('all three barrage flashes and streaks leave the muzzle at the native preview rate',()=>{
+test('barrage rounds track each recoil while flashes mark the three combat poses',()=>{
   assert.deepEqual(sampleMuzzles(),muzzles)
-  for(const [frame,,forward,side,h] of muzzles.slice(0,3)){
+  assert.deepEqual(muzzles.map(m=>m[0]),[6,9,12,15,18,21,24,27,30,33,36,39,43,47,51])
+  for(const reduced of [false,true])for(const [frame,,forward,side,h] of muzzles){
     const lights=[],shots=[]
     previewShots(112,2,frame/30,1,(key,x,y,z)=>{
       if(key==='muzzle')lights.push([x,y+.375,z])
       if(key==='basic')shots.push([x,y,z])
       return {scale:new Vector3()}
-    })
+    },null,null,reduced)
     const target=new Vector3(-side,h,forward).divideScalar(1.25)
-    assert.equal(lights.length,1)
-    for(const coords of [lights[0],shots.at(-1)])assert.ok(target.distanceTo(new Vector3(...coords))<1e-7)
+    const cues=[6,24,43],hit=cues.includes(frame)
+    assert.equal(lights.length,Number(!reduced&&cues.some(f=>frame>=f&&frame-f<.12*30)))
+    assert.ok(shots.length<=(reduced?1:3))
+    if(reduced&&!hit)continue
+    if(hit&&!reduced)assert.ok(target.distanceTo(new Vector3(...lights[0]))<1e-7)
+    assert.ok(target.distanceTo(new Vector3(...shots.at(-1)))<1e-7)
   }
 })
 

@@ -16,8 +16,8 @@ export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 // Prop1 settles forward on sample 6 of the 58 intervals in Atk3.
 export const strafeOrigin=muzzles[0]
-const bursts=[strafeOrigin,muzzles[3],muzzles[4]]
-export const strafeInterval=.15
+export const bursts=[strafeOrigin,muzzles[6],muzzles[12]]
+const strafeInterval=.15
 
 // The firing lane stays fixed through recoil and forced displacement.
 export function strafeFrame(u,t,now){

@@ -440,6 +440,9 @@ function draft(library=false,setup){
     const hammerCombo=pick.id===117&&skillSlot===0
     const starCombo=pick.id===538&&skillSlot===2
     const song=pick.id===184&&(skillSlot===0||skillSlot===2)
+    // The last streak leaves the screen just as Atk3 ends. Ease back
+    // on the resting pose without slowing the gun or looping the clip.
+    const settle=pick.id===112&&skillSlot==null&&attackIndex===2?.25:0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
@@ -449,8 +452,8 @@ function draft(library=false,setup){
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?rushLock:previewSwing):
         beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
-      if(t<duration){
-        progress=t/duration
+      if(t<duration+settle){
+        progress=t/(duration+settle)
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
@@ -545,7 +548,7 @@ function draft(library=false,setup){
       sampleTime=skillSlot===0&&!followUps.length?cleaveElapsed(t,previewSwing,clip):dianCastElapsed(skillSlot,t,clip)
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
     else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
-    else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,sampleTime):alternate?(now-armorAt)/1000:now/1000,alternate)
+    else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,sampleTime):alternate?(now-armorAt)/1000:now/1000,alternate,!!preview&&settle>0)
     if(model.dashRoot&&preview&&skillSlot===1&&!followUps.length)
       groundTempest(model.dashRoot.position,t*clip.rate,armored)
     if(model.transformed&&model.lastLegacy!==alternate){

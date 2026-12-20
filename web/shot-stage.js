@@ -1,4 +1,4 @@
-import {strafeOrigin,strafeInterval} from './luban.js'
+import {strafeOrigin,bursts} from './luban.js'
 import {strafeLane,strafeFlash} from './shark-cannon.js'
 import {launches,rightBolt,boltDelay} from './ranged.js'
 import {muzzles} from './assets/shot-origins.js'
@@ -62,7 +62,8 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0
   const fit=1.65*aspect/extent
   const {zoom=1,rise=0}=base||{}
   const target=Math.min(zoom,id===112?.88:1,aspect,fit)
-  const blend=Math.min(1,progress*10,(1-progress)*(id===184&&index===3?14:6))
+  const returnRate=id===184&&index===3?14:id===112&&index===2?9:6
+  const blend=Math.min(1,progress*10,(1-progress)*returnRate)
   const extra=blend*(1/target-1/zoom)
   return {zoom:1/(1/zoom+extra),rise:rise+1.15*extra}
 }
@@ -133,16 +134,18 @@ export function previewShots(id,index,t,span,place,facing,impacts,reduced,contac
     }
   }
   if(barrage){
-    const [frame,,forward,side]=strafeOrigin
-    const age=t-frame/30,left=2*strafeInterval+.26-age
+    const [,,forward,side]=strafeOrigin
+    const rounds=reduced?bursts:muzzles
+    const flight=.22,left=rounds.at(-1)[0]/30+flight-t
     if(t<0||left<=0)return
     const x=-side/1.25,z=forward/1.25
     strafeLane(place,x,0,0,z+1.95*span,.35,.7*Math.min(1,left*6))
-    for(let i=0;i<3;i++){
-      const [cue,,reach,lateral,height]=muzzles[i]
+    // The model recoils more often than the skill deals damage. Use
+    // streaks for each recoil, with a flash only at the three hit poses.
+    for(const round of rounds)fire(round,0,0,flight)
+    if(!reduced)for(const [cue,,reach,lateral,height] of bursts){
       const elapsed=t-cue/30
       if(elapsed>=0&&elapsed<.12)strafeFlash(place,-lateral/1.25,height/1.25,reach/1.25,0,.75,1-elapsed/.12)
-      fire(muzzles[i],0,0,.26)
     }
   }else if(triple){
     for(let i=-1;i<=1;i++)fire(origins[index],0,i,id===152?.46*27/(27-i*5):.46)
