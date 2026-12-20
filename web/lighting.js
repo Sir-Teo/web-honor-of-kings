@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
 import {armorMaterial} from './armor-material.js'
 import {shadeMapped} from './hero-reflection.js'
-import {lightSkin,sunOffset} from './hero-light.js'
+import {lightSkin,sunOffset,stageShadow} from './hero-light.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
@@ -95,7 +95,8 @@ export function shadowStage(scene,renderer,quality,preview=false){
   // receives shadows directly, including grass and raised stone platforms.
   let floor
   if(preview){
-    const material=new T.ShadowMaterial({color:0x08132c,opacity:.54,depthWrite:false})
+    const color=new T.Color().setRGB(...stageShadow.color.map(c=>c/255),T.SRGBColorSpace)
+    const material=new T.ShadowMaterial({color,opacity:stageShadow.opacity,depthWrite:false})
     floor=new T.Mesh(new T.PlaneGeometry(span,span),material)
     floor.rotation.x=-Math.PI/2
     floor.receiveShadow=true

@@ -228,7 +228,7 @@ function draft(library=false,setup){
     renderer.localClippingEnabled=true
     renderer.setPixelRatio(Math.min(settings.quality==='eco'?1:2,devicePixelRatio))
   }catch{
-    renderer=canvasStage(settings.quality)
+    renderer=canvasStage(settings.quality,settings.shadows)
   }
   const lighting=settings.shadows&&renderer.isWebGLRenderer?shadowStage(scene,renderer,settings.quality,true):null
   const stageHeight=settings.quality==='eco'?0:1.35

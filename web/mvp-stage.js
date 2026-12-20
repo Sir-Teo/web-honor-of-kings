@@ -29,7 +29,7 @@ export function mvpStage(slot,settings,staticPose){
   try{
     renderer=new T.WebGLRenderer({alpha:true,antialias:quality!=='eco'})
     renderer.setPixelRatio(Math.min(quality==='eco'?1:2,devicePixelRatio))
-  }catch{renderer=canvasStage(quality)}
+  }catch{renderer=canvasStage(quality,settings.shadows!==false)}
   const lighting=settings.shadows!==false&&renderer.isWebGLRenderer&&shadowStage(scene,renderer,quality,true)
   let body,idle,entry,token=0,aspect=1
   function frame(t){

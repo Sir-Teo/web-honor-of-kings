@@ -5,6 +5,7 @@ import {outline} from './assets/hero-outline.js'
 // for it, so approximate the samples with one set of sky, side and ground
 // colors. These linear RGB values also keep previews readable off the map.
 export const sunOffset=[-24,60,14]
+export const stageShadow={color:[8,19,44],opacity:.54}
 export const direct=sunOffset.map(v=>v/Math.hypot(...sunOffset))
 export const key=[1.03,.94,.81]
 export const side=[.96,.99,1.08]

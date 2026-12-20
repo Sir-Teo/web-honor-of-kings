@@ -1,9 +1,10 @@
 import {AdditiveBlending,Matrix4,PlaneGeometry,Vector3} from './lib/three.module.min.js'
 import {project,raster} from './canvas-raster.js'
+import {canvasShadow} from './canvas-shadow.js'
 
 // Hero Selection and Heroes use the same orthographic camera, posed scene
 // and preview clock on both rendering paths.
-export function canvasStage(quality){
+export function canvasStage(quality,shadows=false){
   const domElement=document.createElement('canvas')
   const context=domElement.getContext('2d')
   const matrix=new Matrix4(),vertices=new WeakMap()
@@ -11,6 +12,7 @@ export function canvasStage(quality){
   const billboard={geometry:new PlaneGeometry()}
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
+  let shadow=!low&&shadows&&canvasShadow()
   let depth,request,heights
   function setSize(w,h){
     if(!(w>0&&h>0))return
@@ -28,6 +30,8 @@ export function canvasStage(quality){
     camera.updateMatrixWorld()
     frame.viewMatrix=camera.matrixWorldInverse.elements
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    const floor=!composite&&camera.matrixWorld.elements[9]>.001?shadow:null
+    if(floor)floor.begin(frame)
     frame.image.data.fill(0)
     depth.fill(-Infinity)
     const bounds=frame.bounds=crop?{left:frame.width,top:frame.height,right:-1,bottom:-1}:null
@@ -50,14 +54,16 @@ export function canvasStage(quality){
         vertices.set(mesh,points)
       }
       const clip=mesh.clipGround||composite&&mesh.material.depthTest
-      if(clip&&(!heights||heights.length<points.length/3))heights=new Float32Array(points.length/3)
+      const casts=floor&&mesh.castShadow&&mesh.isSkinnedMesh
+      if((clip||casts)&&(!heights||heights.length<points.length/3))heights=new Float32Array(points.length/3)
       const count=mesh.isInstancedMesh?mesh.count:1
       for(let i=0;i<count;i++){
         if(mesh.isInstancedMesh){
           mesh.getMatrixAt(i,world)
           world.premultiply(mesh.matrixWorld)
         }
-        project(mesh,null,points,frame,clip&&heights,mesh.isInstancedMesh?world:mesh.matrixWorld)
+        project(mesh,null,points,frame,(clip||casts)&&heights,mesh.isInstancedMesh?world:mesh.matrixWorld)
+        if(casts)floor.cast(mesh.geometry,points,heights)
         raster(mesh,points,frame,depth,frame.width,clip&&heights)
       }
     }
@@ -97,6 +103,7 @@ export function canvasStage(quality){
       }
       draw(mesh)
     }
+    if(floor)floor.composite(frame.image.data)
     flush()
   }
   function setAnimationLoop(draw){
@@ -116,7 +123,7 @@ export function canvasStage(quality){
     setAnimationLoop(null)
     billboard.geometry.dispose()
     billboard.material=null
-    heights=depth=frame.image=null
+    shadow=heights=depth=frame.image=null
     domElement.width=domElement.height=0
   }
   return {domElement,setSize,render,setAnimationLoop,dispose}
