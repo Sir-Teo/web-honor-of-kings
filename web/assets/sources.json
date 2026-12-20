@@ -15781,5 +15781,59 @@
     "reference": "portrait/538",
     "texture": "3053800",
     "meanError": 9.35
+  },
+  "ban-pick/display": {
+    "key": "fde30f240f1ab2b2",
+    "sha256": "790de306d4f285f31891f50c0a3448d298e4f1e17be8fb4d0b87f2a25119df28"
+  },
+  "bp-line-blue.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      291,
+      166,
+      373,
+      172
+    ],
+    "sprite": "HreoSeelct_aBnDipslayT_itlLeine",
+    "form": "ban-pick/display"
+  },
+  "bp-line-red.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      220,
+      4,
+      301,
+      10
+    ],
+    "sprite": "Bnapic_kDisbaledsipla_ylin_eredN_ew",
+    "form": "ban-pick/display"
+  },
+  "ban-pick/UX_BanHeroDisplay_jinyonjieguo_in01": {
+    "key": "62f57677b0790032",
+    "sha256": "2bd3f88c9f44195a31e2cbb8221b8e4f9c8ecb2b39925519ddfac9b05cdfd700"
+  },
+  "ban-pick/UX_BanHeroDisplay_jinyonjieguo_out01": {
+    "key": "609213a6f2f84154",
+    "sha256": "ca607fc30f01d45c9bb6e7de7c862ea9474c399fee2d0cfaac674d7b807630d7"
+  },
+  "ban-pick/UX_BanHeroDisplay_hero01_in01": {
+    "key": "dbfeba2969180ca2",
+    "sha256": "5aad90d4eacbb446a065e227d5c9065f058ca4b6533a0c66ff72592879424dcb"
+  },
+  "ban-pick/UX_BanHeroDisplay_hero01_out01": {
+    "key": "385dcdc96ace8028",
+    "sha256": "e51f1c5dd3d4d9c6b474fb7f0b9ecbb7f88d511491ade1998024cea2bab06757"
+  },
+  "ban-pick/UI_HeroSelectBanPick_fadein01": {
+    "key": "3c8fb8916e5a15d1",
+    "sha256": "3ccf0f9512d504119c1896033dadf523364820158a8cd2a2d5e5b46530da5e93"
+  },
+  "ban-pick/Tips_Display": {
+    "key": "cca38046def280f3",
+    "sha256": "ccd6888093b9705612d2f66f44dda5e55d06125ddd8e8bb102e1a24ab39e221c"
+  },
+  "ban-pick/Timer_Display": {
+    "key": "f4b3ace126c6b8a0",
+    "sha256": "09ac43f5a2b7e9b8d94890c8697015af3b8507b94c07f34fec175aba0e0ad587"
   }
 }

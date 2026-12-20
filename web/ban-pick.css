@@ -280,3 +280,25 @@
   .bpOptions img{width:1.6em;height:1.6em}
   .bpSkills button{width:clamp(38px,5.6dvh,70px)}
 }
+
+/* The 3-ban panel uses two rows from pnl_BanHeroDisplay. The arena is
+   the sizing container so landscape and portrait share the same layout. */
+.bpArena{position:relative}
+.bpSlotClip{overflow:clip;overflow-clip-margin:2px;gap:inherit;width:100%;min-width:0}
+.bpSlotContent{display:flex;align-items:center;gap:inherit}
+.banPick .banRecap{
+  position:absolute;inset:0;z-index:3;padding:0;overflow:hidden;border:0;container-type:size;
+  display:grid;place-items:center;width:100%;height:100%;
+  background:linear-gradient(#041324a8,#081d37de 24%,#071a32df 76%,#041324a8)
+}
+.banRows{display:grid;gap:6cqh;width:100%;text-shadow:0 2px 5px #00101f}
+.banRow{--line:url(assets/bp-line-blue.png);--face:url(assets/bp-slot-blue.png);color:#92d6ff}
+.banRow[data-color=red]{--line:url(assets/bp-line-red.png);--face:url(assets/bp-slot-red.png);color:#ffabb3}
+.banRow strong{display:flex;justify-content:center;align-items:center;gap:.55em;font:clamp(14px,min(6cqw,5cqh),39px)/1.1 Display,HoK,sans-serif}
+.banRow strong::before,.banRow strong::after{content:'';width:min(18cqw,5em);aspect-ratio:14;background:var(--line) center/100% 100%}
+.banRow strong::after{transform:scaleX(-1)}
+.banFaces{display:flex;justify-content:center;margin-top:2cqh}
+.banFace{display:grid;justify-items:center;width:min(32cqw,36cqh);color:white;gap:1.6cqh;font-size:clamp(11px,min(3.6cqw,3.5cqh),26px)}
+.banFace>span{width:min(23cqw,22cqh);aspect-ratio:1;position:relative;background:var(--face) center/contain no-repeat}
+.banFace img:first-child{position:absolute;inset:4.55%;height:90.9%;width:90.9%;border-radius:50%}
+.banFace img+img{position:absolute;left:36.87%;top:78.28%;width:26.26%;height:28.28%}

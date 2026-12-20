@@ -1,4 +1,5 @@
 import {BanPick} from './ban-pick.js'
+import {banDisplay,boardHeading,boardIntro} from './ban-display.js'
 import {banPickStage} from './ban-pick-stage.js'
 import {heroes,art,cardArt,matchTeams,skillIcon} from './heroes.js'
 import {matchesHero} from './gallery.js'
@@ -74,7 +75,10 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   let onlySaved=false
   const color=side=>draft.first===side?blue:red
   const tradingHero=()=>trading==null?null:draft.picks[0][trading]
+  let dismissBans
   function leave(){
+    dismissBans?.()
+    dismissBans=null
     clearTimeout(timeout)
     events.abort()
     preview?.dispose()
@@ -144,12 +148,12 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       b.dataset.pick=pick?.id??''
       const action=intent&&!team?'Choose position '+(i+1):canTrade?'Swap with '+pick.name:me?'You':team?'Enemy':'Ally'
       b.setAttribute('aria-label',[action,lane,shown?hero.name:'',active?'Choosing':''].filter(Boolean).join(' · '))
-      b.innerHTML=`<span class="bpSeatFace">
+      b.innerHTML=`<span class="bpSlotClip"><span class="bpSlotContent"><span class="bpSeatFace">
           ${shown?portrait(hero):icon('empty')}
           ${laneIcon(lane,me)}
         </span><div><b>${me?'You':shown?hero.name:active?'Choosing…':'Pick '+(i+1)}</b>
         <small>${me&&shown?hero.name:lane}</small></div>
-        <i>${canTrade?'⇄':pick?icon('lock-'+c):i+1}</i>`
+        <i>${canTrade?'⇄':pick?icon('lock-'+c):i+1}</i></span></span>`
     })
   }
   function renderGrid(){
@@ -304,10 +308,31 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     }
     timeout=setTimeout(displayClock,Math.min(left,250))
   }
-  function next(){
-    deadline=draft.waiting?performance.now()+950:draft.seconds?performance.now()+draft.seconds*1000:0
+  function resumePicks(){
+    if(!dismissBans)return
+    dismissBans()
+    dismissBans=null
+    next()
+    boardHeading(root)
+  }
+  function next(reveal=false){
+    clearTimeout(timeout)
+    deadline=0
     timer.classList.remove('urgent')
     render()
+    if(reveal){
+      dismissBans=banDisplay($('.bpArena'),draft.bans,draft.first,resumePicks)
+      if(dismissBans){
+        $('.bpBar h1').textContent='Banned heroes'
+        $('.bpBar small').textContent='Unavailable to both teams'
+        timer.hidden=true
+        if(draft.mine)confirm.textContent='Continue'
+        $('#bpKeys').innerHTML='<span><kbd>Enter</kbd> '+confirm.textContent+'</span>'
+        return
+      }
+    }
+    const now=pausedAt??performance.now()
+    deadline=draft.waiting?now+950:draft.seconds?now+draft.seconds*1000:0
     displayClock()
     if(draft.mine||draft.phase==='ready'){
       if(draft.mine)cards[heroes.indexOf(selected)]?.scrollIntoView({block:'nearest'})
@@ -317,6 +342,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
       pausedAt=performance.now()
+      resumePicks()
       clearTimeout(timeout)
     }else if(pausedAt!=null){
       if(deadline)deadline+=performance.now()-pausedAt
@@ -368,13 +394,25 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       filter=''
       grid.scrollTop=0
     }
-    next()
+    next(previous==='ban')
+    if(previous!==draft.phase)boardHeading(root)
   }
-  confirm.onclick=()=>!query.hidden&&!draft.player?firstMatch()?.click():step()
+  confirm.onclick=()=>{
+    if(dismissBans){
+      resumePicks()
+      if(draft.mine)return
+    }
+    if(!query.hidden&&!draft.player)firstMatch()?.click()
+    else step()
+  }
   window.addEventListener('keydown',e=>{
     if(e.defaultPrevented||dialog.open||starting||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
     const key=e.key.toLowerCase()
     const click=b=>{e.preventDefault();if(!e.repeat)b?.click()}
+    if(dismissBans){
+      if(key==='enter'&&e.target!==$('#bpExit'))return click(confirm)
+      if(key==='/'||key.startsWith('arrow'))resumePicks()
+    }
     if(key==='escape'&&!query.hidden)return click($('#bpClose'))
     if(e.target===query){
       if(key==='enter'||key==='arrowdown'){
@@ -428,4 +466,6 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     target.scrollIntoView({block:'nearest'})
   },{signal})
   next()
+  boardIntro(root)
+  boardHeading(root)
 }

@@ -98,3 +98,80 @@ def export_ban_pick():
     assert len(pixels)==t.m_StreamData.size
     Image.frombytes('RGBA',(262,50),pixels).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'bp-time.png')
     export_selection(extract)
+    export_ban_display(form,extract)
+
+
+def export_ban_display(form,extract):
+    from export import decode,json
+    panel=source('ban-pick/display','fde30f240f1ab2b2')
+    assert b'010_HeroSelect/FormPart/pnl_BanHeroDisplay' in form
+    assert b'Enemy disabled' in panel and b'We disabled' in panel
+    for key,sprite,width in [
+        ('blue','HreoSeelct_aBnDipslayT_itlLeine',82),
+        ('red','Bnapic_kDisbaledsipla_ylin_eredN_ew',81)
+    ]:
+        assert sprite.encode() in panel
+        extract('bp-line-'+key+'.png',sprite,width,6,form='ban-pick/display')
+    for name in ('HeadRed','HeadBlue','Lock_Red','Lock_Blue'):
+        assert (name+'.png').encode() in panel
+
+    # Resolve each clip through the Animation component on its owning object.
+    objects=list(UnityPy.load(form).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    owners={}
+    for o in objects:
+        if o.type.name=='Animation':
+            b=o.get_raw_data()
+            owners.setdefault(names[struct.unpack_from('<q',b,4)[0]],[]).append(b)
+    def curves(key,name,owner,rate):
+        raw=source('ban-pick/'+name,key)
+        obj,=[o for o in UnityPy.load(raw).objects if o.type.name=='AnimationClip']
+        assert any(struct.pack('<q',obj.path_id) in b for b in owners[owner])
+        data=obj.get_raw_data()
+        assert data[4:4+data[0]].decode()==name
+        clip=decode(raw[obj.byte_start-144:],{},ui=True)
+        assert clip['rate']==rate
+        result={}
+        j=0
+        for path,kind in clip['tracks']:
+            if kind=='scalar':result[path]=[row[j] for row in clip['rows']]
+            if kind=='scale':
+                result[path,kind]=[row[j:j+2] for row in clip['rows']]
+            j+=dict(scalar=1,quaternion=4).get(kind,3)
+        assert j==len(clip['rows'][0])
+        return result
+
+    name='UX_BanHeroDisplay_jinyonjieguo_'
+    owner='Form_HeroSelectBanPick'
+    enter=curves('62f57677b0790032',name+'in01',owner,30)
+    leave=curves('609213a6f2f84154',name+'out01',owner,30)
+    base='Center/BanHeroDisplay/pnl_BanHeroDisplay'
+    content=base+'/Content'
+    title=content+'/Down/Title_Red'
+    face=content+'/Down/HeroIcons3/'
+    alpha='m_Alpha'
+    for prop in (alpha,'scale'):
+        assert enter[title,prop]==enter[content+'/Up/Title_Blue',prop]
+        for i in '012':
+            assert enter[face+i,prop]==enter[content+'/Up/HeroIcons3/'+i,prop]
+    assert enter[face+'0','scale']==enter[face+'2','scale']
+    reveal=dict(rate=30,show=enter[base,alpha],hide=leave[base,alpha],
+                title=enter[title,'scale'],titleOpacity=enter[title,alpha],
+                outer=enter[face+'0','scale'],middle=enter[face+'1','scale'],
+                opacity=[enter[face+i,alpha] for i in '012'],shrink=leave[content,'scale'])
+    # The pick grid has its own pair of clips in PanelCenter.
+    grid=curves('dbfeba2969180ca2','UX_BanHeroDisplay_hero01_in01','PanelCenter',30)
+    close=curves('385dcdc96ace8028','UX_BanHeroDisplay_hero01_out01','PanelCenter',30)
+    scroll='ListHostHeroInfo/ScrollRect'
+    for key,c in [('open',grid),('close',close)]:
+        reveal[key]=dict(grid=c[scroll,alpha],scale=c[scroll,'scale'],tabs=c['TabListHero',alpha])
+    intro=curves('3c8fb8916e5a15d1','UI_HeroSelectBanPick_fadein01',owner,60)
+    tips=curves('cca38046def280f3','Tips_Display','Tips',60)
+    timer=curves('f4b3ace126c6b8a0','Timer_Display','Timer',60)
+    x='m_AnchoredPosition.x'
+    y='m_AnchoredPosition.y'
+    board=dict(rate=60,alpha=intro['Center',alpha],left=intro['Center/PanelLeft',x],
+               right=intro['Center/PanelRight',x],timer=timer['',y],tips=tips['',y],
+               title=tips['lblTitle',alpha])
+    (out/'ban-motion.js').write_text('export const banMotion='+json.dumps(
+        dict(reveal=reveal,board=board),separators=(',',':'),allow_nan=False)+'\n')

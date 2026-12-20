@@ -2,6 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes,art,cardArt} from '../web/heroes.js'
+import {banMotion} from '../web/assets/ban-motion.js'
+
+test('draft panels, heading and three ban slots retain independent APK timing',()=>{
+  const {board,reveal}=banMotion
+  assert.equal(board.rate,60)
+  assert.deepEqual([board.left[0],board.right[0],board.alpha[0],board.alpha.at(-1)],[-488,512.00001,0,1])
+  assert.ok(Math.min(...board.timer)<board.timer.at(-1))
+  assert.ok(Math.min(...board.tips)<board.tips.at(-1))
+  assert.equal(reveal.rate,30)
+  assert.equal(reveal.show[6],1)
+  assert.equal(reveal.hide[12],0)
+  assert.equal(reveal.outer.findIndex(([x])=>x<1.8),7)
+  assert.equal(reveal.middle.findIndex(([x])=>x<1.8),8)
+  assert.deepEqual(reveal.opacity.map(alpha=>alpha.indexOf(1)),[8,9,8])
+  assert.deepEqual(reveal.shrink.at(-1),[.8,.8])
+  assert.deepEqual([reveal.open.grid.at(-1),reveal.close.grid.at(-1)],[1,0])
+})
 
 test('each hero has a matched square portrait and keeps any loading card separate',()=>{
   const file=name=>readFileSync(new URL('../web/'+name,import.meta.url))
