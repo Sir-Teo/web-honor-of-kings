@@ -12,8 +12,9 @@ checkRecovery('Wuyan',async({p,width,touch,press,step})=>{
   await p.waitForFunction(()=>!!g.player.hurricane)
   await step(6)
   assert.ok(await p.evaluate(()=>actor.last==='Spell3'&&spinRoot.quaternion.angleTo(rest)>3))
-  await p.evaluate(()=>{g.player.stun=g.time+.3})
-  await step(1)
+  // Advance before the browser can render the stun at the previous tick.
+  await p.evaluate(()=>{g.player.stun=g.time+.3;steps(1)})
+  await p.waitForFunction(()=>frameTime===g.time)
   assert.ok(await p.evaluate(()=>matchesPose('Stun',0)&&spinRoot.quaternion.equals(rest)))
   if(process.env.CAPTURE)await p.screenshot({path:'.work/wuyan-stun-'+width+'.jpg'})
   await step(10)
