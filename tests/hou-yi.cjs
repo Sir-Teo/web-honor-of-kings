@@ -138,10 +138,17 @@ async function main(){
         }
       })
       await p.waitForFunction(()=>count('jian_dr_02')===9&&count('jiantou_van_01')===9)
+      await p.waitForFunction(()=>count('Volley target')===2)
+      await p.waitForSelector('#attack.empowered[aria-label="Attack · Triple Shot and Arrow Volley"]')
       await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-16911.png"]')?.naturalWidth===46)
       await snap('volley')
       await p.evaluate(()=>window.hold=false)
       await p.waitForFunction(()=>count('jian_dr_02')===0&&count('jiantou_van_01')===0)
+      await p.evaluate(()=>{
+        game.player.multi=game.player.chastiseUntil=0
+        game.input.hover=game.heroes[5]
+      })
+      await p.waitForFunction(()=>!count('Volley target')&&!document.querySelector('#attack.empowered'))
       assert.deepEqual(errors,[])
       console.log(width,height,'Triple Shot, animated phoenix, Afterglow, nine arrows and hit sounds OK')
       await p.close()

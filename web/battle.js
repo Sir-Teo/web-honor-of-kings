@@ -54,6 +54,7 @@ import {items} from './equipment.js'
 import {settings,save,copyGear} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
+import {stacks as bowStacks} from './hou-yi.js'
 import {nextBasicAt} from './attack-speed.js'
 import {useActive,actives} from './active-items.js'
 import {activateRoam,roamCooldown,roamDuration} from './roaming.js'
@@ -1490,6 +1491,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         basic.style.backgroundImage=form?'url("'+spearIcons[count].src+'")':''
         basic.classList.toggle('empowered',!!form)
         basic.setAttribute('aria-label',form?'Attack · '+form.name:'Attack')
+      }
+    }
+    if(pick.id===169){
+      const triple=bowStacks(p,g.time)===3,volley=p.multi>g.time
+      const form=Number(triple)+2*Number(volley)
+      if(form!==shownForm){
+        shownForm=form
+        basic.classList.toggle('empowered',!!form)
+        basic.setAttribute('aria-label',['Attack','Attack · Triple Shot','Attack · Arrow Volley',
+          'Attack · Triple Shot and Arrow Volley'][form])
       }
     }
     if(pick.id===152){

@@ -16,17 +16,25 @@ const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
 export const bowPower=(power,enhanced)=>power*(enhanced?1.2:1)
+
+// Aim the forward half-circle at the selected target even before the
+// archer turns. Range buffs apply to the entire attack at windup.
+export function volleyTargets(g,u,target){
+  if(!(u.multi>g.time)||stacks(u,g.time)!==3)return []
+  const x=target.x-u.x,y=target.y-u.y
+  const face=x||y?{x,y}:u.face
+  return g.enemies(u,g.attackReach(u)).filter(e=>e!==target&&!g.concealed(e,u.team)&&
+    (e.x-u.x)*face.x+(e.y-u.y)*face.y>0&&
+    (!(e.kind==='base'||e.kind==='tower')||!g.locked(e)))
+    .sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2)
+}
+
 export function bowAttack(g,u,target,power,critical=false){
   const t=g.time,count=stacks(u,t),enhanced=count===3,volley=u.multi>t
   if(enhanced||volley)u.action='Atk2'
-  const targets=[target]
-  if(volley&&enhanced){
-    const others=g.enemies(u,u.range).filter(e=>e!==target&&!g.concealed(e,u.team)&&
-      (e.x-u.x)*u.face.x+(e.y-u.y)*u.face.y>0&&
-      (!(e.kind==='base'||e.kind==='tower')||!g.locked(e)))
-    targets.push(...others.sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2))
-  }
-  for(const v of targets){
+  const others=volleyTargets(g,u,target)
+  if(u===g.player&&u.lastStrike)u.lastStrike.volley=others.map(v=>({v,life:v.life}))
+  for(const v of [target,...others]){
     // One attack roll and one impact per target. The three shafts travel together.
     g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
       sourceLife:u.life,roll:v===target?u.weaponRoll:null,critical,secondary:v!==target,damage:bowPower(power,enhanced)*(v===target?1:.5)}))

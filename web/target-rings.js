@@ -1,4 +1,5 @@
 import {effectPool} from './effect-pool.js'
+import {volleyTargets} from './hou-yi.js'
 import * as T from './lib/three.module.min.js'
 
 export function targetStyle(u){
@@ -11,7 +12,7 @@ export function targetStyle(u){
 
 // A tap can start and release between two rendered frames. Keep the attack
 // target marked through windup unless a new order or lock replaces it.
-export function targetMarker(game,lock,impact){
+function primaryMarker(game,lock,impact){
   const {player,input,time}=game
   if(!player.hp||game.winner!=null)return
   if(input.movePreview){
@@ -37,6 +38,27 @@ export function targetMarker(game,lock,impact){
   return marker
 }
 
+export function targetMarker(game,lock,impact){
+  const marker=primaryMarker(game,lock,impact)
+  const {player:u,input,time}=game
+  if(!marker||u.hero.id!==169||impact||input.aiming||input.preview||input.cancel||game.replay)return marker
+  const target=marker.engagement?.target??marker.target
+  if(!game.canFocus(target))return marker
+  const strike=u.lastStrike
+  // A new drag previews the next attack. Otherwise hold the actual arrows
+  // through windup even if the three-stack buff expires or enemies move.
+  const fired=strike?.target===target&&strike.life===target.life&&strike.until>time&&
+    !input.movePreview&&(!input.precision||input.precision.pending)
+  let extra
+  if(fired&&strike.volley){
+    extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v)).map(({v})=>v)
+  }else if(Math.hypot(target.x-u.x,target.y-u.y)<=game.attackReach()){
+    extra=volleyTargets(game,u,target)
+  }
+  if(extra?.length)marker.volley=extra.filter(e=>e!==marker.target)
+  return marker
+}
+
 // The bright edge of target-normal sits 77% of the way to the edge of
 // the texture. Reuse it for the browser's player and spectator indicators.
 function personalStyle(radius,color){
@@ -52,6 +74,8 @@ function prepareStyles(styles){
       const color=new T.Color().fromArray(tint).convertSRGBToLinear().multiplyScalar(multiplier)
       result[name][mode]={scale,color,mode,opacity:Math.min(1,tint[3]*multiplier)}
     }
+    const style=result[name].normal
+    result[name].volley={...style,opacity:style.opacity*.65}
   }
   result.personal={
     player:personalStyle(1.65,0xeeffa9),
@@ -148,6 +172,9 @@ export async function targetRings(scene,point=u=>u){
     for(let m=marker;m;m=m.engagement){
       if(hidden.has(m.target)||!visible(m.target))continue
       rings.add(art[m.style][m.mode],'Target '+m.mode+' '+m.style,point(m.target))
+    }
+    for(const target of marker?.volley??[]){
+      if(!hidden.has(target)&&visible(target))rings.add(art[targetStyle(target)].volley,'Volley target',point(target))
     }
     rings.finish?.()
   }

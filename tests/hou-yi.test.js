@@ -5,6 +5,8 @@ import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {stacks,phoenixPoint,sunRelease,sunSpeed} from '../web/hou-yi.js'
 import {requestSkill} from '../web/skill-buffer.js'
+import {targetMarker} from '../web/target-rings.js'
+import {useActive} from '../web/active-items.js'
 
 const east={x:1,y:0}
 function duel(){
@@ -218,4 +220,56 @@ test('a point-blank hero can intercept at frame nine, never before the draw comp
   assert.equal(g.sunArrows.length,0)
   assert.equal(e.hp,e.max-800)
   assert.equal(e.stun,g.time+.75)
+})
+
+test('the Daybreak boost extends all three Volley targets for its five-second duration',()=>{
+  for(const id of [1141,1156]){
+    const {g,p,e,step}=duel()
+    const a=g.add(1,'minion',{x:30.5,y:50},2000,1,1)
+    const b=g.add(1,'minion',{x:31.25,y:50},2000,1,1)
+    const c=g.add(1,'minion',{x:31.251,y:50},2000,1,1)
+    Object.assign(p,{chastise:3,chastiseUntil:3,activeItem:id,face:{x:-1,y:0}})
+    g.input.hover=e
+    assert.ok(g.cast(p,0))
+    step(6)
+    assert.equal(targetMarker(g).volley,undefined)
+    assert.ok(useActive(g,p))
+    assert.equal(g.attackReach(p),11.25)
+    assert.deepEqual(targetMarker(g).volley,[a,b])
+    g.attack(p,e)
+    assert.deepEqual(g.shots.map(s=>s.v),[e,a,b])
+    p.daybreakUntil=g.time
+    c.x=23
+    assert.deepEqual(targetMarker(g).volley,[a,b])
+    step(18)
+    assert.ok(a.hp<2000&&b.hp<2000)
+    assert.equal(c.hp,2000)
+    assert.deepEqual(targetMarker(g).volley,[c])
+  }
+})
+
+test('volley rings respect precision, fog, death, protected buildings and exclusive targets',()=>{
+  const {g,p,e}=duel()
+  const a=g.add(1,'minion',{x:22,y:50},2000,1,1)
+  const b=g.add(1,'minion',{x:23,y:51},2000,1,1)
+  const rear=g.add(1,'minion',{x:18,y:50},2000,1,1)
+  const hidden=g.add(1,'minion',{x:21,y:50},2000,1,1)
+  Object.assign(g.bases[1],{x:21,y:51})
+  g.concealed=v=>v===hidden
+  Object.assign(p,{chastise:3,chastiseUntil:3,multi:4})
+  g.input.precision={target:rear}
+  assert.equal(targetMarker(g,e).volley,undefined)
+  g.input.precision={target:e}
+  assert.deepEqual(targetMarker(g).volley,[a,b])
+  g.input.precision=null
+  g.input.hover=e
+  g.input.aiming=true
+  assert.equal(targetMarker(g).volley,undefined)
+  g.input.aiming=false
+  g.attack(p,e)
+  assert.deepEqual(g.shots.map(s=>s.v),[e,a,b])
+  a.life++
+  assert.deepEqual(targetMarker(g).volley,[b])
+  b.hp=0
+  assert.equal(targetMarker(g).volley,undefined)
 })

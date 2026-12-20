@@ -398,7 +398,7 @@ export class Match{
     if(!this.portraitVisible(e))return null
     return {...dir(this.player,e),distance:dist(this.player,e)}
   }
-  attackReach(){return attackRange(this.player,this.time)}
+  attackReach(u=this.player){return attackRange(u,this.time)}
   attackMoveScan(){
     // The Ctrl preview and the next attack-move step must agree. An
     // out-of-range lock stays saved while we fight a closer enemy.
