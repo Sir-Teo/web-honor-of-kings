@@ -1,5 +1,6 @@
 """Extract the two card entrances, VS reveal and skill hint from 12.1.1.10."""
 import json
+from struct import unpack_from
 from ban_pick import atlas_sheet
 from export import UnityPy, decode, out, source
 
@@ -13,12 +14,18 @@ def prefab(key, name):
     root, = [i for i,r in transforms.items() if names[r.m_GameObject.path_id]==name]
     rects = {names[r.m_GameObject.path_id]:r.m_SizeDelta for i,r in transforms.items()
              if i==root or r.m_Father.path_id==root}
-    owners = {}
+    owners, colors = {}, []
     for o in objects:
         if o.type.name=='Animation':
             component = o.read(check_read=False)
             node = names[component.m_GameObject.path_id]
             owners[node] = [a.path_id for a in component.m_Animations]
+
+        # Both SelSkill and exSkill use this Image component and tint.
+        if o.type.name=='MonoBehaviour':
+            raw = o.get_raw_data()
+            if names.get(unpack_from('<q',raw,4)[0])=='IconFrame' and b'PVPLoading_Bg_skillFrameBg.png' in raw:
+                colors.append(unpack_from('<4f',raw,44))
 
     def curves(owner, title, file, rate):
         raw = source('loading/'+title, file)
@@ -38,27 +45,34 @@ def prefab(key, name):
             j += dict(scalar=1, quaternion=4).get(kind,3)
         assert j==len(clip['rows'][0])
         return result
-    return data, rects, curves
+    return data, rects, curves, colors
 
 
 def export_loading():
-    main, rects, curves = prefab('897e0094bb01f09e','Form_Loading')
-    detail, _, popup = prefab('288cc0d27abf5b6d','Form_LoadingHeroSkillHintDetail')
+    main, rects, curves, _ = prefab('897e0094bb01f09e','Form_Loading')
+    detail, _, popup, _ = prefab('288cc0d27abf5b6d','Form_LoadingHeroSkillHintDetail')
     motion = dict(rate=60, vsRate=30)
+    cards = {}
     for team, key in [('Blue','fba614f6c996151c'),('Red','f3b8a583c1e72350')]:
         name = 'LoadingItem'+team
-        _, sizes, card = prefab(key,name)
+        cards[team], sizes, card, colors = prefab(key,name)
+        assert len(colors)==2 and colors[0]==colors[1] and colors[0][3]==1
+        tint = '#%02x%02x%02x'%tuple(round(v*255) for v in colors[0][:3])
+        shared_tint = motion.setdefault('spellTint',tint)
+        assert shared_tint==tint
         assert sizes[name].y==rects['UpPanel'].y==rects['DownPanel'].y==312
         motion['height'] = sizes[name].y
         clip = card(name,'UX_Form_Loading_'+name+'_Fadein_01',
                     '28d5374b7a0b8e2d' if team=='Blue' else 'd31872fde1ef251b',60)
         motion[team.lower()] = clip['','m_AnchoredPosition.y']
-        assert motion.setdefault('alpha',clip['','m_Alpha'])==clip['','m_Alpha']
+        shared_alpha = motion.setdefault('alpha',clip['','m_Alpha'])
+        assert shared_alpha==clip['','m_Alpha']
     # Normal 5v5 and Ban/Pick use the same 24-frame reveal.
     for title, key in [('55Loading_FaderIn','e6f98f52747931eb'),('BPLoading_FaderIn','bcede3726e42e013')]:
         alpha = curves('Form_Loading',title,key,30)['Panel_Bg/Img_VS','m_Color.a']
         assert all(a==1 for a in alpha[24:])
-        assert motion.setdefault('vs',alpha[:25])==alpha[:25]
+        shared_vs = motion.setdefault('vs',alpha[:25])
+        assert shared_vs==alpha[:25]
 
     hint = curves('Img_Tiao','UX_Form_Loading_Img_Tiao_Fadein','13a92e46e1faf2ae',60)
     assert hint['HeroTipsHint/Image','m_Color.a']==hint['HeroTipsHint/TouXiangKuang','m_Color.a']
@@ -76,6 +90,14 @@ def export_loading():
                         '011_Loading_GroupCommon_Atlas_LOD3',1024,512)
     common = atlas_sheet('loading/common','7c553261ee791e02','64e7ea83760ecd5e',
                          '904_Common_GroupCommon_Atlas_LOD2',2048,2048)
+    for team, data in cards.items():
+        for image, packed in [('PVPLoading_Bg'+team,'PPVLoaidng_gB'+team),
+                              ('PVPLoading_frameCard_2','PPVLoaidng_rfameaCrd_2'),
+                              ('PVPLoading_Bg_skillFrameBg','PPVLoaidng_gB_sklilFrmaeBg')]:
+            assert (image+'.png').encode() in data and packed.encode() in data
+        sheet('loading-edge-'+team.lower()+'.png','PPVLoaidng_gB'+team,36,36,asset='PVPLoading_Bg'+team)
+    sheet('loading-card.png','PPVLoaidng_rfameaCrd_2',34,34,asset='PVPLoading_frameCard_2')
+    common('loading-spell.png','PPVLoaidng_gB_sklilFrmaeBg',40,40,asset='PVPLoading_Bg_skillFrameBg')
     for file, owner, atlas, name, packed, w, h in [
         ('open',main,sheet,'Global_Btn_OpenBtn','GolbalB_tn_pOenBnt',40,40),
         ('close',main,sheet,'Global_Btn_CloseBtn','GolbalB_tn_lCosetBn',40,40),

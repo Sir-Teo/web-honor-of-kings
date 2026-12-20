@@ -25,6 +25,7 @@ export function versus(g){
 // The loading screen has its own lifetime. Neither animation nor reading a
 // skill holds the battlefield open after the last resource becomes ready.
 export function loadingScreen(screen,g,settings,signal){
+  screen.style.setProperty('--spellTint',clip.spellTint)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const controls=[...screen.querySelectorAll('.loadingHint')]
   const panel=screen.querySelector('#heroHint'),content=panel.querySelector('.hintContent')

@@ -15959,5 +15959,49 @@
     ],
     "sprite": "GolbalF_ram_eQiPoa4",
     "asset": "Global_Frame_QiPao4"
+  },
+  "loading-edge-blue.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      131,
+      259,
+      167,
+      295
+    ],
+    "sprite": "PPVLoaidng_gBBlue",
+    "asset": "PVPLoading_BgBlue"
+  },
+  "loading-edge-red.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      968,
+      259,
+      1004,
+      295
+    ],
+    "sprite": "PPVLoaidng_gBRed",
+    "asset": "PVPLoading_BgRed"
+  },
+  "loading-card.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      63,
+      269,
+      97,
+      303
+    ],
+    "sprite": "PPVLoaidng_rfameaCrd_2",
+    "asset": "PVPLoading_frameCard_2"
+  },
+  "loading-spell.png": {
+    "atlas": "loading/common/pixels",
+    "rect": [
+      1997,
+      991,
+      2037,
+      1031
+    ],
+    "sprite": "PPVLoaidng_gB_sklilFrmaeBg",
+    "asset": "PVPLoading_Bg_skillFrameBg"
   }
 }
