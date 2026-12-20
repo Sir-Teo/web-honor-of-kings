@@ -5,10 +5,18 @@ import {soulActive} from './lu-bu.js'
 import {canvasStage} from './canvas-stage.js'
 import {groundAspect} from './terrain.js'
 
+let data
+export function shieldData(){
+  return data??=fetch('assets/shields.json').then(r=>r.json()).catch(error=>{
+    data=null
+    throw error
+  })
+}
+
 export async function shieldEffects(scene,game,elevation,point=u=>u){
   const loader=new T.TextureLoader()
   const [{models,hero,tower},band,streak,glint]=await Promise.all([
-    fetch('assets/shields.json').then(r=>r.json()),
+    shieldData(),
     ...['healing-band','healing-streak','bow-light'].map(key=>loader.loadAsync('assets/'+key+'.png'))
   ])
   const pools={},starts=new WeakMap()

@@ -4,7 +4,7 @@ const meshes={
   execute:['daoguang_van_12','ms_CPgt_zy_628'],
   stun:['juancao_van_03','xuanzeyuanhuan_van_02'],
   intimidate:['ruohua_luoxuan01_RM'],
-  disrupt:['xuanzeyuanhuan_van_02']
+  disrupt:['Disrupt · Disabled']
 }
 
 async function run(){
@@ -37,8 +37,10 @@ async function run(){
             Object.assign(this.player,{x,y:50})
             Object.assign(this.heroes[5],{x:x+3,y:50,hp:80,revealed:20})
           }
-          const fx=this.fx.find(f=>f.areaSpell)
-          if(!fx||this.time-fx.start<hold)tick.call(this,dt)
+          const active=this.fx.some(f=>f.areaSpell)||this.defenses.some(d=>d.disabledBySpellUntil>this.time)
+          if(active)this.castStart??=this.time
+          window.castStart=this.castStart
+          if(!active||this.time-this.castStart<hold)tick.call(this,dt)
         }
       })
       await press('#play')
@@ -56,7 +58,7 @@ async function run(){
         if(hasTouch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
         else await p.keyboard.up('g')
         await p.waitForFunction(names=>names.every(name=>world.getObjectByName(name)?.visible)&&
-          clock===g.time&&clock-g.fx.find(f=>f.areaSpell).start>=hold,names)
+          clock===g.time&&clock-castStart>=hold,names)
         if(process.env.CAPTURE)await p.screenshot({path:'.work/area-'+key+width+'.jpg'})
         await p.evaluate(()=>window.hold=Infinity)
         await p.waitForFunction(names=>names.every(name=>!world.getObjectByName(name).visible),names)

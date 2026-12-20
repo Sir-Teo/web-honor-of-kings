@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 
-export const areaSpells=['execute','stun','intimidate','disrupt']
+export const areaSpells=['execute','stun','intimidate']
 
 export async function areaEffects(scene,game){
   const loader=new T.TextureLoader()
@@ -55,10 +55,6 @@ export async function areaEffects(scene,game){
           place('rim',p,.14,2*r,0,.6*fade,color)
           break
         }
-        case 'disrupt':
-          place('rim',p,.2,2*r,0,fade,color)
-          place('rim',p,reduced?2:.3+4*t,1.45*r,0,.9*fade,color)
-          break
       }
     }
     for(const pool of Object.values(pools))pool.finish()

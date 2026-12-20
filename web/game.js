@@ -1,5 +1,5 @@
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -1087,14 +1087,11 @@ export class Match{
         const duration=disruptDuration(this,u,d)
         d.disruptUntil=t+90
         if(d.team===u.team){
-          const end=Math.max(t,d.fortifiedUntil||0)+duration
-          d.invulnerable=Math.max(d.invulnerable||0,end)
-          if(!(d.fortifiedUntil>t)&&d.next>t)d.next=t+(d.next-t)/2
-          d.fortifiedUntil=end
+          fortifyStructure(d,t,duration)
         }else{
           d.stun=Math.max(d.stun,t)+duration
+          d.disabledBySpellUntil=d.stun
         }
-        this.effect('ring',d,d,d.team===u.team?'#63e4ff':'#ff8970',.65,4).areaSpell=key
         break
       }
       case 'cleanse':

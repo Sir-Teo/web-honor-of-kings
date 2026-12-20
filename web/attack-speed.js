@@ -42,8 +42,25 @@ export function attackRate(u,t){
   return id===538&&spearCount(u,t)?1+(rate-1)/2:rate
 }
 
+// Each second inside the fortification window advances two seconds of
+// normal cooldown. A shot straddling expiry finishes at normal speed.
+function fortifiedDelay(work,remaining){
+  return work-Math.min(work/2,remaining)
+}
+export function fortifyStructure(d,t,duration){
+  const left=d.fortifiedUntil>t?d.fortifiedUntil-t:0
+  if(!left)d.fortifiedAt=t
+  if(d.next>t){
+    const delay=d.next-t
+    const work=delay+Math.min(left,delay)
+    d.next=t+fortifiedDelay(work,left+duration)
+  }
+  d.fortifiedUntil=t+left+duration
+  d.invulnerable=Math.max(d.invulnerable||0,d.fortifiedUntil)
+}
 export function unitAttackInterval(u,t){
-  return u.interval/attackMultiplier(u,t)/(u.fortifiedUntil>t?2:1)*(u.frenzy>t?.65:1)
+  const work=u.interval/attackMultiplier(u,t)*(u.frenzy>t?.65:1)
+  return u.fortifiedUntil>t?fortifiedDelay(work,u.fortifiedUntil-t):work
 }
 
 // The simulation checks held attacks at 30 Hz. Preserve only the fraction

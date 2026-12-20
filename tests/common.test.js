@@ -185,6 +185,7 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
     Object.assign(ally,{x:d.x,y:d.y,common:'disrupt'})
     assert.ok(g.useCommon(ally))
     assert.equal(d.stun,time+duration+1)
+    assert.equal(d.disabledBySpellUntil,d.stun)
   }
   const {g,p,e}=arena('disrupt')
   const d=g.defenses.find(v=>!v.team&&v.tier===3)
@@ -198,6 +199,31 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
   g.time=4
   g.hurt(e,d,100)
   assert.ok(d.hp<d.max)
+})
+
+test('Fortify speeds up only the portion of a pending shot covered by the buff',()=>{
+  for(const kind of ['base','tower']){
+    const {g,p,e}=arena('disrupt')
+    const d=g.defenses.find(v=>!v.team&&v.kind===kind)
+    Object.assign(p,{x:d.x,y:d.y})
+    d.next=.75
+    assert.ok(g.useCommon(p))
+    assert.equal(d.next,.375)
+    g.time=3.75
+    g.attack(d,e)
+    assert.equal(d.next,4.5)
+    const ally=g.heroes[1]
+    Object.assign(ally,{x:d.x,y:d.y,common:'disrupt'})
+    g.time=3.875
+    assert.ok(g.useCommon(ally))
+    assert.equal(d.next,4.25)
+    assert.equal(d.fortifiedAt,0)
+    assert.equal(d.fortifiedUntil,5)
+    assert.equal(d.invulnerable,5)
+    g.time=5
+    g.attack(d,e)
+    assert.equal(d.next,6)
+  }
 })
 
 test('Execute marker follows range, missing HP, shield layers and the actual killing hit',()=>{

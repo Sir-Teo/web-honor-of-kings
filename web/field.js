@@ -78,6 +78,7 @@ import {flashEffects} from './flash-effects.js'
 import {smiteEffects} from './smite-effects.js'
 import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
+import {disruptEffects} from './disrupt-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
 import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
@@ -142,6 +143,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const requested=new Set()
   const skillScene=renderer?scene:new T.Scene()
   if(!renderer)scene.add(skillScene)
+  let drawDisrupt
+  if(game.heroes.some(u=>u.common==='disrupt'))
+    disruptEffects(skillScene,game,tex).then(draw=>drawDisrupt=draw).catch(console.warn)
   let protection,flowers,drawSpirits,drawTowerHit,drawPurchase
   autoPurchase(ctx,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
   towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
@@ -1012,6 +1016,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
     if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
+    drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
@@ -1457,11 +1462,26 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(u.kind==='tower'||u.kind==='base'){
         // Reserve the siege protection badge and shield strip beside the HP bar.
-        structures.push({left:x-width/2-28,right:x+width/2+3,top:barY-16,bottom:barY+18})
-      }
-      if((u.kind==='tower'||u.kind==='base')&&(u.stun>t||u.fortifiedUntil>t)){
-        ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#a9efff'
-        ctx.fillText((u.stun>t?'Disabled · '+Math.ceil(u.stun-t):'Fortified · '+Math.ceil(u.fortifiedUntil-t))+'s',x,barY-5)
+        const bounds={left:x-width/2-28,right:x+width/2+3,top:barY-16,bottom:barY+18}
+        if((u.stun>t||u.fortifiedUntil>t)&&inSight(game,u,player.team)){
+          ctx.save()
+          ctx.font='bold 12px HoK';ctx.textAlign='center'
+          ctx.lineWidth=3;ctx.strokeStyle='#071328';ctx.lineJoin='round'
+          let row=barY-5
+          const timer=(label,until,color)=>{
+            const text=label+' · '+Math.ceil(until-t)+'s'
+            ctx.fillStyle=color
+            ctx.strokeText(text,x,row);ctx.fillText(text,x,row)
+            bounds.right=Math.max(bounds.right,x+ctx.measureText(text).width/2+3)
+            bounds.top=row-12
+            row-=14
+          }
+          if(u.stun>t)timer('Disabled',u.stun,'#ffd1b3')
+          if(u.fortifiedUntil>t)timer('Fortified',u.fortifiedUntil,'#ffdf91')
+          ctx.restore()
+          // A spell timer must participate in hero placement before combat numbers.
+          occupied.push(bounds)
+        }else structures.push(bounds)
       }
       if(repairing(u,t)&&!(u.stun>t||u.fortifiedUntil>t)){
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#91ffb3'
