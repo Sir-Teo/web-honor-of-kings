@@ -344,7 +344,7 @@ export function autoBuy(u){
   if(i==null)return
   const deal=quote(u,i)
   if(!deal.allowed)return
-  const offer=nextPurchase(u,i,deal)
+  const [offer]=purchaseChoices(u,{i,deal},1)
   if(offer&&purchase(u,offer.i)&&offer.i===i)u.buildStep++
 }
 
@@ -363,29 +363,35 @@ export function buildFor(hero,builds,common){
   return defaults[rolePlan(hero,common)].slice()
 }
 
-function nextPurchase(u,i,deal){
-  if(deal.affordable)return {i,cost:deal.cost}
-  // Follow the same inventory allocation as the final price, including duplicates.
+// Walk the quoted recipe in build order. Show the most complete affordable
+// item on each branch, with just one button for repeated components.
+function purchaseChoices(u,{i,deal},limit){
+  if(deal.affordable)return [{i,cost:deal.cost}]
+  const choices=[]
   function missing(parts){
     for(const {index,owned,parts:children} of parts){
-      if(owned)continue
+      if(owned||choices.some(o=>o.i===index))continue
       const offer=quote(u,index)
-      if(offer.affordable)return {i:index,cost:offer.cost}
-      const component=missing(children)
-      if(component)return component
+      if(offer.affordable)choices.push({i:index,cost:offer.cost})
+      else missing(children)
+      if(choices.length===limit)return
     }
-    return null
   }
-  return missing(deal.parts)
+  missing(deal.parts)
+  return choices
+}
+
+export function quickOffers(u,ids,limit=2){
+  if(u.preorder){
+    const i=indexOf(u.preorder),deal=quote(u,i)
+    if(deal?.allowed)return purchaseChoices(u,{i,deal},limit)
+  }
+  const next=buildTarget(u,ids)
+  return next?purchaseChoices(u,next,limit):[]
 }
 
 export function recommend(u,ids){
-  if(u.preorder){
-    const i=indexOf(u.preorder),deal=quote(u,i)
-    if(deal?.allowed)return nextPurchase(u,i,deal)
-  }
-  const next=nextBuildItem(u,ids)
-  return next?.offer??null
+  return quickOffers(u,ids,1)[0]??null
 }
 
 // A countdown belongs to the particular offer the player saw. Check the
@@ -403,13 +409,19 @@ export function advancePurchase(u,ids,time){
 
 // Preview the saved plan independently of a temporary preorder.
 export function nextBuildItem(u,ids){
+  const next=buildTarget(u,ids)
+  if(next)next.offer=purchaseChoices(u,next,1)[0]??null
+  return next
+}
+
+function buildTarget(u,ids){
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)
     if(slot>=0){held.splice(slot,1);continue}
     const deal=quote(u,i)
     if(deal.swap||!deal.allowed)continue
-    return {i,deal,offer:nextPurchase(u,i,deal)}
+    return {i,deal}
   }
   return null
 }

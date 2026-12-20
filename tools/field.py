@@ -90,7 +90,8 @@ def export_battle_hud():
     buff_form=source('Form_Battle_Part_BuffSkill','003e650652f6a7f1')
     assert all(f'BuffSkillBtn_{i}'.encode() in buff_form for i in range(11))
     assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
-    verify_signals(source('battle/signal-form','148ebd4a86362259'))
+    form=source('battle/signal-form','148ebd4a86362259')
+    verify_battle_controls(form)
     for key,entries in [
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
@@ -110,6 +111,12 @@ def export_battle_hud():
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('148ebd4a86362259',[
+            ('shop-entrance','Entrance',16,16),
+            ('shop-coin','Icon_Gold',52,52),
+            ('shop-frame','icon_owned',39,39),
+            ('shop-price','Frame_JiaGeBg',12,12),
+            ('shop-info','Global_Frame_JianBian2',100,10),
+            ('shop-exchange','Img_Exchange',19,19),
             ('ping-attack','Signal_Voice_Atk',42,42),
             ('ping-retreat','Signal_Voice_Def',42,42),
             ('ping-gather','Signal_Voice_Set',42,42),
@@ -173,15 +180,20 @@ def export_battle_hud():
             for i in range(1,len(encoded)-1,5):
                 encoded[i],encoded[i+1]=encoded[i+1],encoded[i]
             start=sprites.index(struct.pack('<I',len(name))+''.join(encoded).encode())
-            x,y,w,h=map(int,struct.unpack_from('<4f',sprites,start+4+4*((len(name)+3)//4)))
+            offset=start+4+4*((len(name)+3)//4)
+            x,y,w,h=map(int,struct.unpack_from('<4f',sprites,offset))
             assert (w,h)==(width,height)
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
-            if file.startswith('ping-') or name.startswith('Signal_'):
+            if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
+            if file.startswith('shop-'):
+                border=struct.unpack_from('<4f',sprites,offset+24)
+                assert len(set(border))==1
+                sources[file+'.png']['border']=int(border[0])
 
-def verify_signals(data):
+def verify_battle_controls(data):
     # The form includes other icons (including CheTui). Follow the child
     # references to resolve the actual three buttons on the primary page.
     objs={o.path_id:o for o in UnityPy.load(data).objects}
@@ -192,6 +204,31 @@ def verify_signals(data):
         return any(path in objs[c.component.path_id].get_raw_data()
                    for c in go.m_Component if c.component.path_id in objs)
     controls={go.m_Name:go for go in (o.read() for o in objs.values() if o.type.name=='GameObject')}
+    def child(go,name):
+        for ref in component(go).m_Children:
+            node=objs[objs[ref.path_id].read().m_GameObject.path_id].read()
+            if node.m_Name==name:return node
+        raise ValueError(name)
+    def size(go):
+        s=component(go).m_SizeDelta
+        return (s.x,s.y)
+    equip=child(controls['Panel_Equip'],'EquipBtn')
+    plate=child(equip,'Img_BuyBg')
+    coin=child(child(equip,'Image_GoldCoin'),'Image_GoldCoin')
+    assert size(plate)==(76,76) and references(plate,'Battle_Entrance')
+    assert size(coin)==(40,40) and references(coin,'Battle_Icon_Gold')
+    panel=child(controls['Panel_Equip'],'Panel_quicklyBuy')
+    for index in range(2):
+        item=child(panel,'equipItem'+str(index))
+        assert size(item)==(170,60) and component(item).m_AnchoredPosition.y==-72*index
+        frame=child(item,'imgFrame')
+        price=child(item,'moneyBg')
+        info=child(child(item,'Panel_Info'),'Img_Bg')
+        assert references(frame,'Battle_icon_owned') and size(frame)==(60,60)
+        assert size(child(item,'imgIcon'))==(56,56)
+        assert references(price,'Battle_Frame_JiaGeBg') and size(price)==(48,20)
+        assert references(child(child(price,'moneyNode'),'imgExchange'),'Battle_Img_Exchange')
+        assert references(info,'Global_Frame_JianBian2') and component(info).m_LocalScale.x==-1
     icons={2:'Voice_Atk',3:'Voice_Def',4:'Voice_Set',
            6:'Icon_XianShangXiaoShi2',7:'Icon_ZaiLuShang2',8:'Normal'}
     for index,icon in icons.items():

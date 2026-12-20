@@ -35,8 +35,8 @@ import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
-import {matchBuild} from './loadouts.js'
-import {recommend,purchase,items,indexOf} from './equipment.js'
+import {quickBuy} from './quick-buy.js'
+import {items} from './equipment.js'
 import {settings,save,copyGear} from './lobby.js'
 import {equipment} from './shop.js'
 import {barrageReady} from './luban.js'
@@ -76,8 +76,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <canvas width="480" height="480" aria-label="Teleport destination"></canvas>
       <button>Cancel</button>
     </section>
-    <button id="shop" aria-label="Equipment"></button>
-    <div id="purchaseArea"><button id="quick" hidden></button></div>
+    <button id="shop" aria-label="Equipment" title="Equipment (B)" aria-keyshortcuts="B"><b></b></button>
+    <div id="purchaseArea" role="group" aria-label="Quick buy">
+      <button id="quick" aria-keyshortcuts="V" hidden></button>
+      <button id="quickAlt" aria-keyshortcuts="Shift+V" hidden></button>
+    </div>
     <button id="score" aria-label="Scoreboard"></button><button id="pause" aria-label="Pause"></button>
     <section id="summon" hidden aria-label="Summon Shadow Vanguard">
       <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>
@@ -427,34 +430,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
     }
   })
-  const quick=$('#quick')
-  let suggestion,orderTarget
-  function refreshShop(){
-    $('#shop').innerHTML='Shop<br>'+Math.floor(p.gold)
-    const offer=recommend(p,matchBuild(p,settings))
-    const order=p.autoOrder
-    if(order&&order.i===offer?.i&&order.cost===offer.cost){
-      const remaining=Math.max(1,Math.ceil(order.at-g.time))+'s'
-      if(quick.dataset.seconds!==remaining)quick.dataset.seconds=remaining
-    }else if(quick.hasAttribute('data-seconds'))delete quick.dataset.seconds
-    if(offer?.i===suggestion?.i&&offer?.cost===suggestion?.cost&&p.preorder===orderTarget)return
-    suggestion=offer
-    orderTarget=p.preorder
-    quick.classList.toggle('ordered',!!orderTarget)
-    quick.hidden=!offer
-    if(!offer)return
-    const item=items[offer.i]
-    quick.title=p.preorder?'Preordered · '+items[indexOf(p.preorder)].name+' · '+item.note:item.note
-    quick.setAttribute('aria-label',`Buy ${item.name} for ${offer.cost} gold`)
-    quick.innerHTML=`<img src="${item.icon}" alt=""><span><span>${item.name}</span><b>${offer.cost} gold</b></span>`
-  }
-  // A second finger tapping while the joystick is held won't emit a click.
-  quick.onpointerup=e=>{
-    if(e.pointerType==='touch'&&!e.isPrimary&&quick.contains(document.elementFromPoint(e.clientX,e.clientY)))quick.click()
-  }
-  quick.onclick=()=>{
-    if(!paused&&suggestion&&purchase(p,suggestion.i))refreshShop()
-  }
+  const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,()=>paused)
   function shop(){
     pauseMatch()
     equipment(dialog,settings,{player:p,time:g.time,onSave:save,onClose:()=>{refreshShop();resume()}})
@@ -1030,7 +1006,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       precision.clear();g.stopAttacks();stopAim()
     }
     if(k==='b')shop()
-    if(k==='v'&&!quick.hidden)quick.click()
+    if(k==='v')buyOffer(e.shiftKey?1:0)
     if(k==='n'&&!moon.hidden)moon.click()
     if(k==='y'&&!roam.hidden)roam.click()
     if(k==='t')shadow?.click()

@@ -2,6 +2,24 @@ import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
+test('shop HUD uses the equipment panel sprites and their slice borders',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  for(const [key,sprite,width,height,border] of [
+    ['entrance','Battle_Entrance',16,16,5],['coin','Battle_Icon_Gold',52,52,0],
+    ['frame','Battle_icon_owned',39,39,0],['price','Battle_Frame_JiaGeBg',12,12,5],
+    ['info','Global_Frame_JianBian2',100,10,2],['exchange','Battle_Img_Exchange',19,19,0]
+  ]){
+    const file='shop-'+key+'.png',meta=sources[file]
+    assert.equal(sources[meta.form].key,'148ebd4a86362259')
+    assert.equal(meta.atlas,'012_Battle_GroupCommon_Atlas_LOD3')
+    assert.equal(meta.sprite,sprite)
+    assert.equal(meta.border,border)
+    const [x,y,right,bottom]=meta.rect,png=readFileSync('web/assets/'+file)
+    assert.deepEqual([right-x,bottom-y],[width,height])
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[width,height])
+  }
+})
+
 test('team commands use the battle form sprites and the correct atlas dimensions',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
   assert.equal(sources['battle/signal-form'].key,'148ebd4a86362259')

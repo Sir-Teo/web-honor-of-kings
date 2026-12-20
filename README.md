@@ -607,7 +607,9 @@ Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed WebKit launcher. The de
 
 Open Equipment → Edit build, choose a hero, select a slot and pick its replacement. Changes save locally per hero. Reset restores that hero's role defaults. You can also edit the active hero's build from the match shop. Moving boots to a different slot swaps the two items.
 
-During a match, press **V** or tap the item beside the shop to buy it immediately. Quick buy follows the six slots in order, offering affordable components while you save for upgrades. You can keep moving during purchases. Use **B** or tap Shop to pause and browse the full catalog.
+During a match, press **V** to buy the first offer or **Shift + V** for the second. Tap either item on touch, even while steering. Tap the gold bag or press **B** to pause and browse the full shop.
+
+Quick buy follows the six build slots in order. It offers up to two distinct affordable components of the current item. An affordable upgrade takes priority over its parts. Auto-buy only counts down on the first offer. The gold bag, shop plate, icon frame, price plate, exchange symbol and description background come from the 12.1.1.10 battle interface. Wide screens stack the offers as in the APK’s `Panel_quicklyBuy`. Portrait and compact screens put them side by side. Run `node tests/quick-options.cjs` with the server running to check the shortcuts, touch controls and component credit.
 
 Use **Shop → Presets** to switch Quick Buy between the hero’s three saved equipment plans, following the [in-match preset flow](https://www.reddit.com/r/honorofkings/comments/1imkiub/). On desktop press **B**, then **P**, then **1–3**. Green borders mark owned copies. The preview shows an affordable purchase or the target you are saving for, with component credit. Existing preorders stay first. Switching lasts for this match and keeps your inventory, common skill, Arcana and skill order. **Edit build** and **Reset** save changes to the selected slot. Run `node tests/shop-presets.cjs` to check switching, purchases and editing.
 

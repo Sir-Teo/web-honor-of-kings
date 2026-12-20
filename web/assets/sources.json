@@ -15273,5 +15273,77 @@
   "167-low.json": {
     "key": "3fb6c9018d3e9a31",
     "sha256": "084dfd5d011833f13895abaab58d389e0e521e6538c6d983789ee52b2154769d"
+  },
+  "shop-entrance.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1803,
+      84,
+      1819,
+      100
+    ],
+    "sprite": "Battle_Entrance",
+    "form": "battle/signal-form",
+    "border": 5
+  },
+  "shop-coin.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      71,
+      212,
+      123,
+      264
+    ],
+    "sprite": "Battle_Icon_Gold",
+    "form": "battle/signal-form",
+    "border": 0
+  },
+  "shop-frame.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1352,
+      219,
+      1391,
+      258
+    ],
+    "sprite": "Battle_icon_owned",
+    "form": "battle/signal-form",
+    "border": 0
+  },
+  "shop-price.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1206,
+      104,
+      1218,
+      116
+    ],
+    "sprite": "Battle_Frame_JiaGeBg",
+    "form": "battle/signal-form",
+    "border": 5
+  },
+  "shop-info.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      303,
+      624,
+      403,
+      634
+    ],
+    "sprite": "Global_Frame_JianBian2",
+    "form": "battle/signal-form",
+    "border": 2
+  },
+  "shop-exchange.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      623,
+      244,
+      642,
+      263
+    ],
+    "sprite": "Battle_Img_Exchange",
+    "form": "battle/signal-form",
+    "border": 0
   }
 }

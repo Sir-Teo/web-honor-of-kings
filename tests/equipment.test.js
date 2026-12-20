@@ -3,13 +3,34 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers} from '../web/equipment.js'
 
 function shopper(h=heroes[0]){
   const p=new Match(h).player
   p.gold=50000
   return p
 }
+
+test('quick buy offers distinct components in recipe order and stops at an affordable upgrade',()=>{
+  const p=shopper()
+  const choices=(gold,...ids)=>{
+    p.gold=gold
+    const offers=quickOffers(p,ids)
+    assert.deepEqual(offers[0]??null,recommend(p,ids))
+    return offers.map(o=>[items[o.i].id,o.cost])
+  }
+  assert.deepEqual(choices(249,1124),[])
+  assert.deepEqual(choices(299,1124),[[1111,250]])
+  assert.deepEqual(choices(300,1124),[[1111,250],[1218,300]])
+  assert.deepEqual(choices(300,1121),[[1111,250]])
+  assert.deepEqual(choices(760,1124),[[1124,760]])
+  assert.equal(preorder(p,1231),true)
+  assert.deepEqual(choices(300,1124),[[1211,275],[1311,300]])
+  assert.deepEqual(choices(820,1124),[[1221,820],[1311,300]])
+  assert.equal(purchase(p,indexOf(1311)),true)
+  assert.deepEqual(choices(820,1124),[[1221,820],[1218,300]])
+  assert.deepEqual(choices(1740,1124),[[1231,1740]])
+})
 
 test('every recipe uses cheaper components and an exported APK icon',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
