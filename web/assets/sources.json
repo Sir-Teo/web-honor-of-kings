@@ -8701,7 +8701,9 @@
   },
   "defense-lock.png": {
     "key": "2586087957c01975",
-    "sha256": "3f0bf6cd402fa71af07f52c687d66274a6b8dbb71f4631f41aa0e60843f8f8c6"
+    "sha256": "3f0bf6cd402fa71af07f52c687d66274a6b8dbb71f4631f41aa0e60843f8f8c6",
+    "match": "visual",
+    "texture": "ta_suoding_van_02"
   },
   "earworm.png": {
     "key": "5e8f096c4c4fff78",
@@ -16267,5 +16269,59 @@
   "settlement/history-highlight": {
     "key": "194978366bc9d28e",
     "sha256": "a8aabab82e61aec293a686b598696321102e667aec32bb50029b5ab8693f7c94"
+  },
+  "tower-aim.acquire.material": {
+    "key": "d29d3daec02d1bfd",
+    "sha256": "7958018a993d1b7a267e156d4682d8e8b5f461181e61f467a27f65965b5420a3"
+  },
+  "tower-aim.acquire.texture": {
+    "key": "8d122c407fe1ad54",
+    "sha256": "b5152a8a46223e0fab1e28815b0af6a5c73231e8c834ab5bdf9229bdfc80cafe"
+  },
+  "tower-aim.acquire.lod3": {
+    "key": "150374f1e78b7255",
+    "sha256": "b1fe09b84270d2235088cb5173b746b021bb57153831328647709d4fc4f29596"
+  },
+  "tower-aim.acquire.lod4": {
+    "key": "ec096b01bec82424",
+    "sha256": "cc1b7514c9a900e66d84a45eaf283e7aadeccc8411311631ddee1a5dff3c79b8"
+  },
+  "defense-acquire.png": {
+    "key": "d8fa784d8aafb932",
+    "sha256": "cb2b9f2840797807672c53f37677ac3e81d9bbfb2de17a8aa7f2c32948397450",
+    "match": "visual",
+    "texture": "ta_suoding_van_01"
+  },
+  "tower-aim.lock.material": {
+    "key": "e3b843a9d169c4d7",
+    "sha256": "e1beafb16ae2ea8410dfdc398c0be1928a9c7e6324324e02431616fa3a2dce58"
+  },
+  "tower-aim.lock.texture": {
+    "key": "ba26ad79e80e520b",
+    "sha256": "2315f1c45ddb9579ac3afd53f31987f9fe10667d3ff713ed0086b376cf030b33"
+  },
+  "tower-aim.lock.lod3": {
+    "key": "15e5c0a8e7c837c0",
+    "sha256": "288099a9b5a1c8caeae7851f33eddfedc989c9b6993c51c9c29fbd6ffdf925c1"
+  },
+  "tower-aim.lock.lod4": {
+    "key": "51797130a3c8634f",
+    "sha256": "2fa1f6d554788af8adbbb0b0f567611f4751d8cf6334b29ddad78482f9acea78"
+  },
+  "tower-aim.range": {
+    "key": "02c009f450013610",
+    "sha256": "8ebaf5ac951820a407f10ac5aa94a6c12464774081e08b88f6f1b09e2add1364"
+  },
+  "tower-aim.hud": {
+    "key": "01f7aa90b32cc0e6",
+    "sha256": "bc502ce107d51a858167f8d41e27b19e41ef91cd185ad71ec30a4b82bbbea7b5"
+  },
+  "tower-aim.hatred1": {
+    "key": "16bc2aa444a5950f",
+    "sha256": "f3b2aeda38205ce3f2004c7864ae7c101540e5a3a39690e4ec562a7ea6eda54c"
+  },
+  "tower-aim.hatred2": {
+    "key": "79a626048b33191d",
+    "sha256": "946b00e1c05f3eee8b88c57786cc2d23059a88d3b10359eb05255bfc944190c9"
   }
 }

@@ -9,7 +9,7 @@ def paths(nodes):
             node=nodes[node['parent']]
         yield '/'.join(path),key
 
-def decode(d,nodes,*,ui=False,materials=None,audit=None):
+def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
     extra=((u(144)+3)&~3)-4
@@ -161,7 +161,7 @@ def decode(d,nodes,*,ui=False,materials=None,audit=None):
     for key,p in bindings:
         n=1 if p==0 else 4 if p==2 else 3
         if key and not p and materials is not None:scalars.append((key,j))
-        elif key:tracks.append((key,props[p],j,n))
+        elif key or (ui and ui_root and key==''):tracks.append((key,props[p],j,n))
         j+=n
     assert tracks
     rows=[]

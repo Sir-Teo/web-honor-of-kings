@@ -2,6 +2,7 @@ from golem_buffs import export_golem_buffs
 from golem_death import export_golem_deaths
 from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
+from tower_aim import export_tower_aim
 from tower_hit import export_tower_hit
 from tower_protection import export_tower_protection
 from dew import export_dew
@@ -332,6 +333,7 @@ def export_field():
     export_shadow_warning()
     export_target_rings()
     export_defense_flashes()
+    export_tower_aim()
     export_tower_hit()
     export_tower_protection()
     export_dew()
@@ -637,7 +639,6 @@ def export_field():
                           ('soul-blast.png','b593cac2c7b2a8e7',64),
                           ('defense-blue.png','746363a9e64a9126',128),
                           ('defense-red.png','c652c7eb54b5bdaf',128),
-                          ('defense-lock.png','2586087957c01975',64),
                           ('earworm.png','5e8f096c4c4fff78',256)]:
         data=source(file,key)
         assert len(data)==size*size
