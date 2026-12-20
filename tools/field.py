@@ -3,6 +3,7 @@ from golem_death import export_golem_deaths
 from river_parts import export_river_parts
 from defense_flashes import export_defense_flashes
 from tower_aim import export_tower_aim
+from color_curves import export_hurt
 from tower_hit import export_tower_hit
 from tower_protection import export_tower_protection
 from dew import export_dew
@@ -334,6 +335,7 @@ def export_field():
     export_target_rings()
     export_defense_flashes()
     export_tower_aim()
+    export_hurt()
     export_tower_hit()
     export_tower_protection()
     export_dew()

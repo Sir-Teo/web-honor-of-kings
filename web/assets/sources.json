@@ -16323,5 +16323,49 @@
   "tower-aim.hatred2": {
     "key": "79a626048b33191d",
     "sha256": "946b00e1c05f3eee8b88c57786cc2d23059a88d3b10359eb05255bfc944190c9"
+  },
+  "hurt/105/shader": {
+    "key": "6da128789fa09866",
+    "sha256": "9f5d9a6c41bd1b119336cee7354db8ddbefe9c4c9eed4a532fb29cd8a5774a4f"
+  },
+  "hurt/105/material": {
+    "key": "fac9fcd968409efd",
+    "sha256": "c6ccbae1002cbedb917f5ce8b33a82fb09d53cb469a25c4115d150ea790d1d96"
+  },
+  "hurt/537/shader": {
+    "key": "81a872d233f8a584",
+    "sha256": "36ac6a15571422dfd3c80d4363a5fe088fe9f576373ec80e40c6de7fe3aed776"
+  },
+  "hurt/537/material": {
+    "key": "4e5d39705c9b1dcc",
+    "sha256": "f4bfc316ba808c178c59b0b5b5fdb031ce8d63481dd3d14577afd578819103fe"
+  },
+  "hurt/110/shader": {
+    "key": "c80007369abf3adf",
+    "sha256": "f52a8f3fa2ab1d897efcea9c3b2b85d362bb8b6fbdd5bda4cd6c4d771fd1b896"
+  },
+  "hurt/110/material": {
+    "key": "8a7bd46cd86c57ec",
+    "sha256": "94177c68a7d38a673f3e34d5483da5f05bfafee15c83c3660419b648ec25ecb9"
+  },
+  "hurt/193/shader": {
+    "key": "118a5c20e3e1630c",
+    "sha256": "afc2520d345d499fdccbbdfdaec74cac981346db54120ed142301d2ea61cde24"
+  },
+  "hurt/193/material": {
+    "key": "ebb436aed90e7460",
+    "sha256": "10b648fc278229ddb473efbbc459c6267ffa512b1b4e9397b4ecb93ecce02985"
+  },
+  "hurt/hero": {
+    "key": "8ec8b0e05cf6e0ef",
+    "sha256": "47adda66106eb6ab0fa4abc0e4d84662c077eadda4b49811111136a5f0e8c35f"
+  },
+  "hurt/unit": {
+    "key": "4a26dcea18206923",
+    "sha256": "c85c949a10c93d16e46184e2e3245a14e92b25e0065ca61a8139a9e7715ff6cd"
+  },
+  "hurt/structure": {
+    "key": "2d8686a65f5934e9",
+    "sha256": "5d6ab86abca6f2df63ebe3c4e2b6d65d5b2738f83c16af76fb55e04258aa5149"
   }
 }

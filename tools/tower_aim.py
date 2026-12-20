@@ -2,6 +2,7 @@
 from struct import pack, unpack_from
 from export import Image, UnityPy, decode, json, out, source, sources, texture2ddecoder
 from level_up import particle_layer
+from color_curves import color_curves
 
 
 def reticle(phase, prefabs, material, texture, stream):
@@ -33,19 +34,6 @@ def reticle(phase, prefabs, material, texture, stream):
     return layer,image.getchannel('A').tobytes()
 
 
-def range_keys():
-    obj, = UnityPy.load(source('tower-aim.range','02c009f450013610')).objects
-    raw = obj.get_raw_data()
-    assert len(raw)==364 and raw[32:63]==b'RGBCurve_TowerWarningRangeAlpha'
-    assert unpack_from('<I',raw,196)==(5,)
-    rows = []
-    for i in range(5):
-        time,value,left,right,weighted = unpack_from('<4fI',raw,200+i*28)
-        assert not weighted
-        rows.append([time,value,left,right])
-    return rows
-
-
 def hatred():
     objects = list(UnityPy.load(source('tower-aim.hud','01f7aa90b32cc0e6')).objects)
     icons = [o.path_id for o in objects if o.type.name=='GameObject'
@@ -70,5 +58,6 @@ def export_tower_aim():
     lock,b = reticle('lock',('15e5c0a8e7c837c0','51797130a3c8634f'),
                      'e3b843a9d169c4d7','ba26ad79e80e520b','2586087957c01975')
     assert a==b
-    data = dict(acquire=acquire,lock=lock,range=range_keys(),hatred=hatred())
+    alpha = color_curves('tower-aim.range','02c009f450013610','TowerWarningRangeAlpha')[3]
+    data = dict(acquire=acquire,lock=lock,range=alpha,hatred=hatred())
     (out/'tower-aim.js').write_text('export const towerAim='+json.dumps(data,separators=(',',':'))+'\n')
