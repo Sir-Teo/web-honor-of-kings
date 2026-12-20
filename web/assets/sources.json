@@ -5966,6 +5966,78 @@
     "key": "4ef552171c2272a5",
     "sha256": "d0b4ddce597a7efd9e6113041e027f3c0a3a5a56a29300a78341829a87ba686a"
   },
+  "daji/crest/Mesh": {
+    "key": "200f1210b2799001",
+    "sha256": "24a0b5eececa8a99a87d9bdef448c7d51c46a633ba79cf09fffe1368b74ba2e6"
+  },
+  "daji/crest/Material": {
+    "key": "8dc5055e7f52c848",
+    "sha256": "c3e1539c496ba72aa123e723fe316b81c3496ff01f83ea665f86db9975f17241"
+  },
+  "daji/crest/Texture2D": {
+    "key": "d31170cce14193bf",
+    "sha256": "82bce963d55be4a26e6a47da175ad7a5e716a63ef8e1a8a8807c5f7327062b7e"
+  },
+  "daji/crest/prefab": {
+    "key": "d51a789767e9eab4",
+    "sha256": "77d7a633c441837cf4f86186aa5b91b7b56217c6721fa69f8232c58ef0e78b14"
+  },
+  "daji/burst/Mesh": {
+    "key": "45be48017733586a",
+    "sha256": "d23850c5a553c1ecf1b8d3d799ae58d7ab18f03d37132f4c36151c298d658b7c"
+  },
+  "daji/burst/Material": {
+    "key": "620bd8b9b050a3f2",
+    "sha256": "39e97c0480ceef9d7a3fc746ef6a233b956870f58a35c425317638887c44e5df"
+  },
+  "daji/burst/Texture2D": {
+    "key": "f2634be060bacc27",
+    "sha256": "8950225361f5f4dd0f9f966dc745f1b4eb32f08c07c8f2ed9d498d0c94043971"
+  },
+  "daji/burst/prefab": {
+    "key": "f567c49607a938a8",
+    "sha256": "f362fe43c334f373a5f8a281782d3faa98c508a34e26f86c0fd9127d2bd7b37f"
+  },
+  "daji/wave-low/prefab": {
+    "key": "758b060607dd2741",
+    "sha256": "9412dd991e2312689546aab0cce14d2c3cb51090a30d5016ced4c7eb0a6f7261"
+  },
+  "daji/wave/controller": {
+    "key": "5b1055f169b6d9b9",
+    "sha256": "b7cae913e49113d444826612cda6362f9cbeb6b2b75bcbce038b0f013da606c5"
+  },
+  "daji/wave/motion": {
+    "key": "7b62567a4937cf5d",
+    "sha256": "9bb5eedd0056f78dd8e81054c5cbbe9e80bf2c4953783e881505e3f7201305ef"
+  },
+  "daji/cage-low/prefab": {
+    "key": "cde802cfbf7a9636",
+    "sha256": "c2241b72a29d99a75941f8572a3ebecaece9c2ed80dcdc7ed8a188336d9742ed"
+  },
+  "daji/cage/controller": {
+    "key": "5d8a2dadef395d65",
+    "sha256": "4edbaa246b3028e4b48a79b1c9d1551ad10e80042b7726d112495c5c50b4167e"
+  },
+  "daji/cage/motion": {
+    "key": "76a8d85b64f886cb",
+    "sha256": "72eae8ae2eab8260ec292294fbff7023209c37c15bf8f34bdecbf0f55b7efd19"
+  },
+  "daji/loop/prefab": {
+    "key": "e45514ecb652cb26",
+    "sha256": "513e02c0c49fcb81b5cf47303789513518805be679b88d03892b8fda3ac477e6"
+  },
+  "daji/loop-low/prefab": {
+    "key": "f8a867d5ea2c02fa",
+    "sha256": "735aae85abaaabdcbc20c4fc560bb84f0504fdd8bdc8afccdffbeaac2bd64e07"
+  },
+  "daji-wake.png": {
+    "key": "71a46129031c7bd3",
+    "sha256": "ab869ff154b535646e24b22025a049b04c88d7d99048cf45389584b16ebfc0a8"
+  },
+  "daji-arc.png": {
+    "key": "9529fdda2703cbb2",
+    "sha256": "e09d06137807275424aca864b055d76e13c807d9b212822d0e0fd525170584f8"
+  },
   "consort-yu/glow/Mesh": {
     "key": "7f47f162cd8624f0",
     "sha256": "dbd806895092f239ce81cb166fdbe4b54131c70da76f118f3da74c88947a51a4"
