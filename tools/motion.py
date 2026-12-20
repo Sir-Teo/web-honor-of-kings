@@ -9,7 +9,7 @@ def paths(nodes):
             node=nodes[node['parent']]
         yield '/'.join(path),key
 
-def decode(d,nodes,*,ui=False,materials=None):
+def decode(d,nodes,*,ui=False,materials=None,audit=None):
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
     extra=((u(144)+3)&~3)-4
@@ -124,6 +124,9 @@ def decode(d,nodes,*,ui=False,materials=None):
             break
         else:raise ValueError('No avatar track bindings')
     assert sum(1 if p==0 else 4 if p==2 else 3 for k,p in bindings)==total
+    if audit is not None:
+        audit.update(unbound=sum(1 for key,p in bindings if p and not key),
+                     scalars=sum(1 for key,p in bindings if not p))
     def stream(curve,t):
         for time,a,b,c,v in reversed(curve):
             if time<=t+1e-6:

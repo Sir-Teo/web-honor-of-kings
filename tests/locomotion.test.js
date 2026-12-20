@@ -129,7 +129,12 @@ test('recall, reduced motion and combat interrupt rest without affecting boosted
     const action=id===110?'Run':'Idle'
     const m=rig(id,action,restClips(id,action)),u={hero:{id}}
     assert.equal(travelPose(u,m,action,0).name,action)
-    assert.equal(travelPose(u,m,action,6).name,id===110?'Run_Rest':'Rest')
+    if(id===110){
+      const delay=5*(m.clips.Run.rows.length-1)/m.clips.Run.rate
+      assert.equal(travelPose(u,m,action,delay-.001).name,'Run')
+      near(travelPose(u,m,action,delay+.01).elapsed,.01)
+      assert.equal(travelPose(u,m,action,delay+.02).name,'Run_Rest')
+    }else assert.equal(travelPose(u,m,action,6).name,'Rest')
     u.recall=9
     assert.equal(travelPose(u,m,action,7),undefined)
     u.recall=0

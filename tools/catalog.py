@@ -30,12 +30,14 @@ def metadata(d):
 
 if __name__=='__main__':
     counts=collections.Counter()
-    with open('.work/index','w') as f:
-        for p in Path('.work/raw').glob('*/*'):
+    pending=Path('.work/index.tmp')
+    with pending.open('w') as f:
+        for p in sorted(Path('.work/raw').glob('*/*')):
             d=p.read_bytes()
             if d[8:12]!=b'\0\0\0\x16':continue
             for t,name,ident,start,length in metadata(d):
                 counts[t]+=1
-                if t in (1,28,43,48,49,74,83,213,21,114,128):
+                if t in (1,28,43,48,49,74,83,91,213,221,21,114,128):
                     print(json.dumps([t,name,str(p.relative_to('.work/raw')),ident,start,length],ensure_ascii=False),file=f)
+    pending.replace('.work/index')
     print(counts.most_common(30))

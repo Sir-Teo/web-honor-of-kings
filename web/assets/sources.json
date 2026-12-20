@@ -15357,5 +15357,21 @@
   "auto-purchase/animation": {
     "key": "97453a9d6521debc",
     "sha256": "0c0d6620b9cff9db299d752a1800c67dd85512a00321cbbf8cd909803ad28a00"
+  },
+  "537-spell1_rest.json": {
+    "key": "e4805814f6675048",
+    "sha256": "5b49c053cdf9223496f473d39df3f24591bf13f50fc5f83d8282ad662ffcef53"
+  },
+  "537-spell3_1.json": {
+    "key": "43bd79fb311b6982",
+    "sha256": "03127c8e309ef5387104425acc09f466d559da2af3cf08366c98508371f42c5f"
+  },
+  "110-controller": {
+    "key": "829df92510db149e",
+    "sha256": "5a27794401ee76c2fbd2a0180d666fd1784613f88cd7e43269f9487c36345a8b"
+  },
+  "537-controller": {
+    "key": "ee562eb33c123893",
+    "sha256": "aa4c68f045639b383c61929dc062d68b34e9d06b9ea0ae9646902650e5677c10"
   }
 }

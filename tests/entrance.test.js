@@ -61,7 +61,7 @@ test('all hero viewer actions animate their own APK rigs and restore the origina
       assert.equal(JSON.stringify(bones),snapshot)
     }
   }
-  assert.equal(extra,39)
+  assert.equal(extra,41)
 })
 
 test('alternate showcases keep rotating weapons and airborne poses in view',async()=>{

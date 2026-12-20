@@ -230,6 +230,8 @@ def export_garuda_body(diffuse):
     Image.frombytes('RGBA',(512,512),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
 def export_heroes():
+    from hero_motion import export_timing
+    export_timing(source)
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
         font=next(o.read() for o in UnityPy.load(source(name+'.ttf',key)).objects if o.type.name=='Font')
         (out/(name+'.ttf')).write_bytes(bytes(font.m_FontData))

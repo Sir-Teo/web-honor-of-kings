@@ -1,4 +1,7 @@
 import {runSeconds} from './locomotion.js'
+import {restTiming} from './assets/hero-transitions.js'
+
+const enter=restTiming['537-Idle'],leave=restTiming['537-Idle_Rest']
 
 export const thunderRecovery=['Idle_Run','Run_Idle','Rest','Spell1_Idle','Spell1_Run','Spell2_1','Spell2_1_Run']
 
@@ -43,12 +46,25 @@ export function devaraPose(u,m,a,t,legacy){
       if(m.last==='Spell2')start(moving?'Spell2_1_Run':'Spell2_1',t,moving)
       else if(moving&&['Idle','Run_Idle','Rest','Spell1_Idle','Spell2_1'].includes(m.last))start('Idle_Run',t,true)
       else if(!moving&&['Run','Idle_Run','Spell1_Run','Spell2_1_Run'].includes(m.last))start('Run_Idle')
-      else if(!moving&&m.last==='Idle'&&t-m.since>=8&&!u.recall)start('Rest')
+      else if(!moving&&m.last==='Idle'&&!u.recall){
+        const at=m.since+duration('Idle')*enter.cycles
+        if(t>=at)start('Rest',at)
+      }
     }
   }
   if(!m.follow)return
   const {name,at,step}=m.follow
   const elapsed=step?walk-m.follow.walk:t-at
+  if(name==='Rest'&&!u.recall){
+    const exit=duration(name)*leave.cycles
+    const back=elapsed-exit
+    if(back>=leave.blend){
+      m.follow=null
+      return {name:'Idle',since:at+exit,elapsed:back}
+    }
+    const weight=Math.min(1,elapsed/enter.blend,1-back/leave.blend)
+    return {name,elapsed,weight,base:'Idle',baseTime:back>=0?back:duration('Idle')*enter.cycles+elapsed}
+  }
   if(elapsed>=duration(name)||name==='Rest'&&u.recall){
     m.follow=null
     return

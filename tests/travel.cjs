@@ -58,13 +58,16 @@ async function run(){
         game.time=15.9
         game.heroes[0].runDistance=4.8*game.heroes[0].hero.move/50
       })
-      await p.waitForFunction(()=>clips[0]==='Run_rest'&&clips[1]==='Run_Rest'&&clips[2]==='Run_1'&&clips[3]==='Run'&&clips[4]==='Rest'&&clips[5]==='Rest')
+      await p.waitForFunction(()=>clips[0]==='Run_rest'&&clips[1]==='Run'&&clips[2]==='Run_1'&&clips[3]==='Run'&&clips[4]==='Rest'&&clips[5]==='Rest')
+      // Allow Garuda's takeoff to finish before counting five full cycles.
+      await p.evaluate(()=>game.time=17.85)
+      await p.waitForFunction(()=>clips[1]==='Run_Rest')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/travel'+width+'.jpg'})
       await p.evaluate(()=>{
         game.time+=.05
         game.heroes[1].moving=false
-        game.heroes[2].stun=17
-        game.heroes[4].busy=17
+        game.heroes[2].stun=game.time+.08
+        game.heroes[4].busy=game.time+.08
         game.heroes[4].action='Atk1'
       })
       await p.waitForFunction(()=>clips[1]==='Run_Stop'&&clips[2]==='Stun'&&clips[4]==='Atk1')

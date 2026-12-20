@@ -1,5 +1,6 @@
 import {open,travel} from './nav.js'
 import {latestSignal} from './signals.js'
+import {restTiming} from './assets/hero-transitions.js'
 
 // Only walking advances the stride. Teleports, knockbacks and dashes use
 // their own movement paths and must not skip frames of the next run.
@@ -63,7 +64,7 @@ export function variedPose(model,id,action,clock){
     return
   }
   const period=duration(model.clips[action])
-  const normal=period*Math.ceil(4/period)
+  const normal=period*(id===110?restTiming['110-Run'].cycles:Math.ceil(4/period))
   if(model.cycle?.action!==action){
     const phase=action==='Run'&&id===105?clock%period:0
     const length=names.reduce((total,k)=>total+normal+duration(model.clips[k]),0)

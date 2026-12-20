@@ -832,7 +832,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           a=pose.name
           m.rotation.y=pose.yaw??m.rotation.y
         }
-        if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=t;m.activeForm=legacy}
+        if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
         let elapsed=t-(defeat?defeat.at:m.since)
         if(u.hero?.id===110&&a.startsWith('Spell')){
           if(a.startsWith('Spell3_3'))elapsed=t-u.volley.start-1

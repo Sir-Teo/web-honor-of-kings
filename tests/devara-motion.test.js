@@ -9,15 +9,15 @@ function load(id,extra){
   return Object.fromEntries(['Spell1','Spell2','Spell3',...extra].map(name=>
     [name,JSON.parse(readFileSync('web/assets/'+id+'-'+name.toLowerCase()+'.json'))]))
 }
-const clips=load(537,thunderRecovery),legacyClips=load('legacy',['Spell2_1'])
+const clips=load(537,['Idle',...thunderRecovery]),legacyClips=load('legacy',['Spell2_1'])
 function scene(){
   const g=new Match(heroes.find(h=>h.id===537)),u=g.player
   Object.assign(u,{x:50,y:50,ranks:[1,1,1],moving:false})
-  const m={clips,legacyClips,last:'Idle',since:0}
+  const m={clips,legacyClips,last:'Idle',since:0,activeForm:false}
   function sample(t,a,legacy=false){
     const pose=devaraPose(u,m,a,t,legacy)
     const name=pose?.name||a
-    if(m.last!==name||legacy!==m.activeForm)m.since=t
+    if(m.last!==name||legacy!==m.activeForm)m.since=pose?.since??t
     m.activeForm=legacy
     m.last=name
     return pose
@@ -73,14 +73,35 @@ test('Legacy lands once and a new cast immediately replaces the landing',()=>{
 
 test('rest, launch and braking use real elapsed time or ground distance as appropriate',()=>{
   const {u,sample}=scene()
-  assert.equal(sample(8,'Idle').name,'Rest')
+  assert.equal(sample(8,'Idle'),undefined)
+  assert.equal(sample(10,'Idle').name,'Rest')
   u.moving=true
-  assert.equal(sample(8.2,'Run').name,'Idle_Run')
+  assert.equal(sample(10.2,'Run').name,'Idle_Run')
   u.runDistance=u.hero.move/100
-  assert.equal(sample(9.5,'Run').elapsed,.5)
+  assert.equal(sample(11.5,'Run').elapsed,.5)
   u.runDistance*=2
-  assert.equal(sample(9.8,'Run'),undefined)
+  assert.equal(sample(11.8,'Run'),undefined)
   u.moving=false
-  assert.equal(sample(10,'Idle').name,'Run_Idle')
-  assert.equal(sample(13,'Idle'),undefined)
+  assert.equal(sample(12,'Idle').name,'Run_Idle')
+  assert.equal(sample(15,'Idle'),undefined)
+})
+
+test('normal form uses controller timing and preserves idle phase through both blends',()=>{
+  const {sample,m}=scene()
+  const start=61/30*4.8790178298950195
+  const end=start+230/30*.9819301962852478
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,[a,b])
+  assert.equal(sample(start-.01,'Idle'),undefined)
+  near(sample(start+.025,'Idle').weight,.1)
+  const entering=sample(start+.125,'Idle')
+  near(entering.weight,.5)
+  near(entering.baseTime,start+.125)
+  assert.equal(sample(start+.3,'Idle').weight,1)
+  const returning=sample(end+.125,'Idle')
+  near(returning.baseTime,.125)
+  near(returning.weight,.5)
+  const idle=sample(end+.27,'Idle')
+  near(idle.elapsed,.27)
+  near(m.since,end)
+  assert.equal(sample(end+.32,'Idle'),undefined)
 })

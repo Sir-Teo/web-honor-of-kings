@@ -65,7 +65,10 @@ export function entrancePose(model,id,clip,start,action='Show',idle){
       const fade=showcase?.25:idle?.22:0
       if(t>=duration+fade)return null
       const weight=t<=duration?1:1-ease((t-duration)/fade)
-      if(weight<1){
+      // Devara's two conditional poses animate 34 bones. Keep the other
+      // mesh bones on the live idle clock even during full-weight playback.
+      const partial=id===537&&(action==='Spell1_Rest'||action==='Spell3_1')
+      if(weight<1||partial&&idle){
         reset()
         if(idle)animate(model,idle,now/1000)
       }
