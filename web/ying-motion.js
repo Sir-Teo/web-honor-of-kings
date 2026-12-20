@@ -1,5 +1,7 @@
 import {spearDirections,cloudSpeed} from './assets/hero-transitions.js'
 import {starburn} from './starburn.js'
+import {attackClock} from './attack-motion.js'
+import {contactFraction} from './melee.js'
 
 // Spell3_1 turns back at frame 20 and finishes the return near frame 26.
 // Roaring Sun fits a separate forward or circular clip to its action lock.
@@ -21,7 +23,7 @@ function transition(m,t,name,from,next){
   return (t-m.since)*clip.rate<clip.rows.length-1?name:next
 }
 
-export function yingPose(u,m,a,t){
+export function yingPose(u,m,a,t,now=t){
   // While stationary Cloudchaser winds up once. Frame 20 meets the
   // opening stance of Spell2_2, so hold it until release or movement.
   if(a==='Spell2_Run01'&&u.chargingAt!=null&&!u.moving)
@@ -50,18 +52,21 @@ export function yingPose(u,m,a,t){
     return {name:transition(m,t,'Idle01_Up','Idle01','Idle')}
   }
   if(!/^Atk[123]$/.test(a)&&!['Spell4_Run','Spell5','Spell6'].includes(a))return
-  const f=Math.min(.99999,age/(u.busy-u.attackAt))
+  const ordinary=a.startsWith('Atk')
+  const clock=ordinary?attackClock(u,t,now)-u.attackAt:age
+  const f=Math.min(.99999,clock/(u.busy-u.attackAt))
   const yaw=u.yingAim
   const frame=(name,index)=>({name,elapsed:index/m.clips[name].rate,yaw})
-  if(a.startsWith('Atk')){
-    if(!u.yingMoving)return {name:a,yaw}
+  if(ordinary){
+    const standing=m.clips[a].rows.length-1
+    if(!u.yingMoving)return frame(a,f*standing)
     // Running strikes share the opening frames but have a shorter recovery.
-    const name=a+'_Run',hit=[5,6,9][u.swing]
-    const end=m.clips[name].rows.length-1,standing=m.clips[a].rows.length-1
+    const name=a+'_Run',hit=Math.round(standing*contactFraction(538,u.swing))
+    const end=m.clips[name].rows.length-1
     const progress=Math.max(0,(f*standing-hit)/(standing-hit))
     const pose=frame(name,Math.min(hit,f*standing)+progress*(end-hit))
     if(u.moving){
-      const turn=u.runYaw-yaw
+      const turn=(u.runYaw??yaw)-yaw
       pose.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*progress
     }
     return pose

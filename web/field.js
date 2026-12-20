@@ -963,7 +963,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
-          u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t):
+          u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time):
           castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
         if(pose){

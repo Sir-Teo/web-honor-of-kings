@@ -18,13 +18,15 @@ test('each ordinary attack faces the victim through contact before turning into 
   for(const hero of heroes){
     const {g,u,v}=scene(hero)
     g.attack(u,v)
-    if(hero.id===538){
-      assert.equal(u.swingMotion,undefined)
-      continue
-    }
     assert.ok(u.swingMotion,hero.name)
     const {contact}=u.swingMotion
     assert.ok(contact>0&&contact<u.busy,hero.name)
+    if(hero.id===538){
+      // Her own Atk_Run tracks take over after the shared contact tick.
+      assert.equal(u.swingMotion.yaw,u.yingAim)
+      assert.equal(u.swingMotion.contact,g.shots[0].meleeAt)
+      continue
+    }
     const {busy,next}=u
     g.input.move={x:0,y:-1}
     g.tick(contact-.001)

@@ -106,7 +106,7 @@ test('Lian Po uses the second heavy clip for a critical third strike',()=>{
 })
 
 test('the first damage tick shows the contact pose at both attack rates',()=>{
-  for(const hero of heroes.filter(h=>h.range<=4&&h.id!==538)){
+  for(const hero of heroes.filter(h=>h.range<=4)){
     for(const speed of [0,120]){
       const {g,u,v}=scene(hero)
       u.bonus.speed=speed

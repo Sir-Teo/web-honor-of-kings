@@ -18,6 +18,35 @@ function duel(){
   return {g,u,v}
 }
 
+test('running and stationary spear poses hold on the damage tick, including between display frames',()=>{
+  for(const moving of [true,false])for(const speed of [0,120,200]){
+    const {g,u,v}=duel()
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    u.bonus.speed=speed
+    for(const [i,hit] of [5,6,9].entries()){
+      Object.assign(u,{x:50,y:50,moving,runYaw:0})
+      if(moving)g.input.move={x:0,y:1}
+      g.attack(u,v)
+      const before=v.hp,action=u.action,dt=1/30
+      const pose=()=>yingPose(u,{clips},action,g.time,g.time+dt*.99)
+      const frame=()=>pose().elapsed*clips[pose().name].rate
+      while(g.time+dt<u.swingMotion.contact)g.tick(dt)
+      assert.equal(v.hp,before)
+      assert.ok(frame()<=hit+1e-6)
+      g.tick(dt)
+      assert.ok(v.hp<before)
+      assert.equal(pose().name,'Atk'+(i+1)+(moving?'_Run':''))
+      near(pose().yaw,Math.PI/2)
+      near(frame(),hit)
+      g.tick(dt)
+      assert.ok(frame()>hit)
+      if(moving)assert.ok(pose().yaw<Math.PI/2)
+      g.time=u.next
+    }
+  }
+})
+
 test('moving Ying lands all three attacks at the same frames as stationary strikes',()=>{
   const {g,u,v}=duel()
   for(const [i,hit] of [5,6,9].entries()){
