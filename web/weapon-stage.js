@@ -165,9 +165,7 @@ function hammer(place,slot,t,remaining){
   if(!k)return
   if(spin){
     spinLayers((name,y,size,alpha,yaw)=>place(name,0,.08+y*.34,0,size*.34,alpha,-1.5,yaw),spinAngle(t),k)
-  }else if(dash){
-    place('dash',0,.7,.15,9,k,0,Math.PI)
-  }else{
+  }else if(!dash){
     place('shock',0,.19,.82,(slot===0?1.7:2.38)*(.2+.8*Math.sqrt(age/duration)),k,-1.31)
   }
   place('impact',0,.16,spin?0:.82,spin?3.2:1+age*5,k,-1.31)

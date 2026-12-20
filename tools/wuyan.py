@@ -3,7 +3,34 @@ from struct import pack, unpack_from
 from zlib import crc32
 from effect_mesh import effect_mesh
 from export import Image, UnityPy, decode, json, out, rig, source, sources, texture2ddecoder
-from level_up import particle_layer, size_keys
+from level_up import gradient_keys, particle_layer, size_keys
+
+
+def dash_layer(prefab, mesh, material):
+    blob=source('wuyan/dash/prefab',prefab)
+    objects=list(UnityPy.load(blob).objects)
+    owner,=[o.path_id for o in objects if o.type.name=='GameObject' and o.read().m_Name=='tuowei']
+    node=next(n for n in rig(blob)[0].values() if n['name']=='tuowei')
+    system,=[o for o in objects if o.type.name=='ParticleSystem']
+    renderer,=[o for o in objects if o.type.name=='ParticleSystemRenderer']
+    for o in (system,renderer):
+        assert unpack_from('<q',o.get_raw_data(),4)[0]==owner
+    def attached(role,key):
+        record,=UnityPy.load(source('wuyan/dash/'+role,key)).objects
+        assert pack('<q',record.path_id) in renderer.get_raw_data()
+        return record
+    attached('Mesh',mesh)
+    props=attached('Material',material).read().m_SavedProperties
+    tint=dict(props.m_Colors)['_TintColor']
+    p=system.read()
+    burst,=p.EmissionModule.m_Bursts
+    init=p.InitialModule
+    assert (burst.time,burst.countCurve.scalar,p.startDelay.scalar,p.simulationSpeed)==(0,1,0,1)
+    assert not (p.looping or init.startSize.minMaxState or init.startSpeed.scalar or init.size3D
+                or init.startLifetime.minMaxState or p.SizeModule.enabled or p.RotationModule.enabled)
+    return dict(life=round(init.startLifetime.scalar,4),width=[[0,init.startSize.scalar]],
+                rotation=node['rotation'],tint=[tint.r,tint.g,tint.b,tint.a],
+                gain=dict(props.m_Floats)['_TintColorMultiplier'],**gradient_keys(p))
 
 
 def hammer_center():
@@ -143,7 +170,9 @@ def export_wuyan():
         ('head',spin,'acf562537e578082','0ed9e89a5cb278c7','e180ea71131a958e'),
         ('charge','c6e15e6b54a934f4','b5edaf0f47275ce2','07a9960535b66938','df7e0cd2adf5808c')
     ]:
-        parts[name]=effect_mesh('wuyan/'+name,prefab,mesh,material,texture)
+        parts[name]=effect_mesh('wuyan/'+name,prefab,mesh,material,texture,vertex_alpha=name=='dash')
+        if name=='dash':
+            parts[name]['layer']=dash_layer(prefab,mesh,material)
     parts['charge'].update(hammer_layers())
     (out/'wuyan.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     export_warnings()

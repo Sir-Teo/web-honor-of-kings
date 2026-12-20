@@ -6,6 +6,29 @@ import {warningLayers} from './wuyan-warning.js'
 import {particleFrame} from './particle-frame.js'
 import {shockAndAwe,spinAngle} from './wuyan.js'
 
+function tint(material,frame,layer){
+  const [r,g,b]=frame.rgb,[x,y,z,a]=layer.tint
+  material.color.setRGB(r*x,g*y,b*z).multiplyScalar(layer.gain/255)
+  material.opacity=frame.alpha*a
+}
+
+function dashTrail(scene,data,map){
+  const pool=effectPool(scene,data,map,{blending:T.AdditiveBlending,alphaMap:scene.isScene?null:map})
+  const layer=data.layer,rotation=new T.Quaternion().fromArray(layer.rotation).normalize()
+  // Stretch the single APK burst to the dash clock during Hurricane Hammer.
+  pool.draw=(progress,x,y,z,yaw,scale=1)=>{
+    const frame=particleFrame(layer,Math.max(0,progress)*layer.life)
+    if(!frame)return
+    const m=pool.take(frame.alpha)
+    m.position.set(x,y,z)
+    m.rotation.set(0,yaw,0)
+    m.quaternion.multiply(rotation)
+    m.scale.setScalar(frame.width*scale)
+    tint(m.material,frame,layer)
+  }
+  return pool
+}
+
 // The moving hammer has two children in the APK effect. Keep both on the
 // weapon itself, including when two Wuyans cast from opposite teams.
 function hammerCharge(scene,data,streak,halo){
@@ -15,11 +38,6 @@ function hammerCharge(scene,data,streak,halo){
   halo.colorSpace=T.SRGBColorSpace
   const shells=effectPool(scene,data,streak,{blending:T.AdditiveBlending})
   const lights=new Map()
-  function tint(material,frame,layer){
-    const [r,g,b]=frame.rgb,[x,y,z,a]=layer.tint
-    material.color.setRGB(r*x,g*y,b*z).multiplyScalar(layer.gain/255)
-    material.opacity=frame.alpha*a
-  }
   function attach(weapon,age,reduced){
     if(!weapon||age<0||age>=shockAndAwe.delay)return
     const time=reduced?.15:age
@@ -60,11 +78,12 @@ export async function wuyanPools(scene){
     ...[warningClips.ally,warningClips.enemy].map(clip=>loader.loadAsync('assets/'+clip.file))
   ])
   const pools={
+    dash:dashTrail(scene,data.dash,charge),
     hammerCharge:hammerCharge(scene,data.charge,charge,halo),
     rim:effectPool(scene,data.rim,ally),
     enemyRim:effectPool(scene,{...data.rim,name:data.rim.name+'_E'},enemy)
   }
-  for(const [key,map] of Object.entries({dash:charge,warning:trail,shock:trail,ground:glow,sweep:trail,head:charge})){
+  for(const [key,map] of Object.entries({warning:trail,shock:trail,ground:glow,sweep:trail,head:charge})){
     pools[key]=effectPool(scene,data[key],map,{blending:T.AdditiveBlending})
   }
   return pools
@@ -115,8 +134,8 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
       if(hidden.has(u)||!visible(u))continue
       if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),clock-quake.start,reduced)
       if(dash){
-        const k=Math.max(0,Math.min(1,3*(dash.end-clock)/dash.duration))
-        place(displayPoint(u),'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)
+        const p=displayPoint(u)
+        pools.dash.draw(1-(dash.end-clock)/dash.duration,p.x,1.1,p.y,Math.atan2(dash.dir.x,dash.dir.y))
       }
       if(spin){
         const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:spinAngle(clock-spin.start))

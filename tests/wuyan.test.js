@@ -225,6 +225,20 @@ test('Wuyan has eight drawable meshes with complete APK references',()=>{
   }
 })
 
+test('Storm and Stress fades a single shaded APK trail from gold to orange',()=>{
+  const {dash}=JSON.parse(readFileSync('web/assets/wuyan.json'))
+  const {layer,rgba,position}=dash
+  assert.equal(rgba.length,position.length/3*4)
+  assert.deepEqual(new Set(rgba.filter((v,i)=>i%4===3)),new Set([0,1]))
+  assert.equal(layer.life,.3)
+  const first=particleFrame(layer,0),mid=particleFrame(layer,.15)
+  assert.equal(first.width,33)
+  assert.deepEqual(first.rgb,[255,246,227])
+  assert.deepEqual(particleFrame(layer,.2).rgb,[249,135,31])
+  assert.equal(mid.alpha,first.alpha/2)
+  assert.equal(particleFrame(layer,.3),undefined)
+})
+
 test('the hammer shell grows around the head as the glow flares then subsides',()=>{
   const {charge}=JSON.parse(readFileSync('web/assets/wuyan.json'))
   const {chuizi,glow_1:glow}=charge

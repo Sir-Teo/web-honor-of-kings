@@ -25,6 +25,7 @@ replay({row:14,clip:'Spell3_1',effect:'hammer'},async(p,touch,width)=>{
       const trail=mesh(dash),ring=mesh(sweep)
       frames.push({x:u.x,actor:actor.position.x,cam:view.cameraCenter().x,clip:actor.last,
         trail:trail?.position.x,alpha:trail?.material.opacity,phase:ring?.rotation.y,
+        blue:trail?.material.color.b,size:trail?.scale.x,
         spin:ring?.position.x,hit:e.hp<e.max,pulses:u.hurricane?.count})
     }
     return frames
@@ -39,7 +40,10 @@ replay({row:14,clip:'Spell3_1',effect:'hammer'},async(p,touch,width)=>{
       near(f.cam,x)
       if(i<count){
         near(f.trail,x)
-        near(f.alpha,Math.min(1,3*(1-i/count)))
+        near(f.alpha,46/255*(1-i/count))
+        near(f.size,33)
+        if(i===0)near(f.blue,227/255)
+        if(i/count>.53)near(f.blue,31/255)
         assert.equal(f.clip,spinning?'Spell3_1':'Spell1')
       }
       if(spinning){
