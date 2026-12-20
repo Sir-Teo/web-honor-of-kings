@@ -206,6 +206,8 @@ The browser adapts the [official lane pre-pick guide](https://www.youtube.com/wa
 
 The five lane banners use fifteen 264 × 72 textures from the 12.1.1.10 package, matched visually to the map emblems. Run `node tests/prepick.cjs` to check keyboard and touch selection, saving and cancelling changes, and the resulting lineup and spell in battle.
 
+In normal 5v5 Hero Selection, tap **Team view** or press **Y** to see all five allies. Your hero is in the center with a gold frame. Tap your hero or press **1** to change lanes. Tap a teammate or use **2–5** to edit that slot. Change your hero with the roster or arrow keys. **Confirm** starts the match from either view. **Hero view**, **Y** or **Escape** returns to the single hero preview.
+
 In Hero Selection, press **H** or tap a teammate to open **Team setup**. Select an ally or opponent and use the common skill menu next to the lane name. A star marks the default. The choice follows that hero when swapping sides, survives **Play again** and **Reuse teams**, and leaves your personal loadouts unchanged. Confirm teams to apply edits. Cancel discards them.
 
 In **Team setup**, select a bot on either team and open **Popular**. Use either setup to fill that hero's equipment, Arcana and common skill for the draft. The Gear panel opens so you can make edits. The bot keeps its skill order. **Confirm teams** applies the changes to matches and rematches. Your own saved setups stay separate. Run `node tests/team-picker.cjs` to verify the opponent's choices in both matches.
@@ -1092,6 +1094,10 @@ If the browser loses its WebGL context during play, the match pauses and clears 
 The local server lets browsers cache APK images, fonts and audio for one hour. Equipment icons load at low priority during match setup. A loaded match can survive a connection drop, though uncached sounds and images still need the server. Run `node tests/graphics-recovery.cjs` to test offline recovery, rotation and menu icons in Chrome.
 
 If a battlefield asset fails to load, press **Retry** or Enter to try again with the same draft. Successful model and animation downloads stay cached. **Back to heroes** returns to selection. Run `node tests/loading-retry.cjs` to simulate interrupted model, texture and animation requests.
+
+Team view shares the solo preview canvas. It loads up to two poses at a time and keeps each portrait visible until the model is ready. The browser fits the idle poses to five columns in landscape and two rows in portrait. These positions and the keyboard controls are browser adaptations. The 60 Hz movement and fade tracks come from `FiveHeroState_Anim`, `SingleHeroState_Anim`, the lane emblem and `PanelCenter_FadeIn` on the 12.1.1.10 selection form. Eco and reduced motion skip the transitions.
+
+Run `node tests/team-stage.cjs` with the local server running to check the roster, touch targets, rotation, Canvas fallback and the five hero, lane and spell assignments at match start.
 
 Hero Selection uses the Confirm button, skill frame, selection ring, arrow and help icon referenced by `Form_HeroSelectNormal` in 12.1.1.10. The preparation row shares the form’s customization button artwork. Team setup uses its exchange icon and the 16 × 16 portrait border. The background of each team slot uses the form’s CampColor mask and its blue and red tints. The browser mirrors this strip for left-aligned portraits. The exporter checks each reference against the owning control and atlas name. Detached pixel streams were matched visually. The browser stretches the center of the button to fit its label and keeps key hints above the selection ring.
 
