@@ -15144,5 +15144,97 @@
     "sha256": "fe3069fbb314d0e27530ad1e45fd72c7b22b1c1e03fd7c4b60dab07111edcf97",
     "texture": "11000_Garuda_Wing_Mask_Mid",
     "match": "visual"
+  },
+  "battle/signal-form": {
+    "key": "148ebd4a86362259",
+    "sha256": "b1e1ff84aec11a25197bcba04d2657ae6c570e1650dd375ed32417c0b9f8744e"
+  },
+  "ping-attack.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1633,
+      844,
+      1675,
+      886
+    ],
+    "sprite": "Signal_Voice_Atk",
+    "form": "battle/signal-form"
+  },
+  "ping-retreat.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1872,
+      845,
+      1914,
+      887
+    ],
+    "sprite": "Signal_Voice_Def",
+    "form": "battle/signal-form"
+  },
+  "ping-gather.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1400,
+      846,
+      1442,
+      888
+    ],
+    "sprite": "Signal_Voice_Set",
+    "form": "battle/signal-form"
+  },
+  "ping-frame.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1498,
+      281,
+      1556,
+      339
+    ],
+    "sprite": "Battle_Img_YuanQuan",
+    "form": "battle/signal-form"
+  },
+  "ping-held.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1644,
+      804,
+      1682,
+      842
+    ],
+    "sprite": "Signal_Btn_Voice_Highlight",
+    "form": "battle/signal-form"
+  },
+  "ping-drag.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      480,
+      0,
+      520,
+      41
+    ],
+    "sprite": "Battle_AttackOrgan_light",
+    "form": "battle/signal-form"
+  },
+  "ping-cd.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      953,
+      804,
+      991,
+      842
+    ],
+    "sprite": "Signal_Btn_CD_ext",
+    "form": "battle/signal-form"
+  },
+  "ping-map.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      867,
+      804,
+      912,
+      849
+    ],
+    "sprite": "Signal_Btn_OpenBigMap",
+    "form": "battle/signal-form"
   }
 }

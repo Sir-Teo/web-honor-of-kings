@@ -2,6 +2,26 @@ import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
+test('team commands use the battle form sprites and the correct atlas dimensions',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  assert.equal(sources['battle/signal-form'].key,'148ebd4a86362259')
+  for(const [key,sprite] of Object.entries({
+    attack:'Signal_Voice_Atk',retreat:'Signal_Voice_Def',gather:'Signal_Voice_Set',
+    frame:'Battle_Img_YuanQuan',held:'Signal_Btn_Voice_Highlight',drag:'Battle_AttackOrgan_light',
+    cd:'Signal_Btn_CD_ext',map:'Signal_Btn_OpenBigMap'
+  })){
+    const file='ping-'+key+'.png',meta=sources[file]
+    assert.equal(meta.form,'battle/signal-form')
+    assert.equal(meta.atlas,'012_Battle_GroupCommon_Atlas_LOD3')
+    assert.equal(meta.sprite,sprite)
+    const [x,y,right,bottom]=meta.rect
+    const png=readFileSync('web/assets/'+file)
+    assert.ok(x>=0&&y>=0&&right<=2048&&bottom<=1024)
+    assert.equal(png.readUInt32BE(16),right-x)
+    assert.equal(png.readUInt32BE(20),bottom-y)
+  }
+})
+
 test('combat HUD rectangles fit their APK textures and all required bars and states exist',()=>{
   for(const [name,required] of [
     ['bars',['Battle_greenHp_deduction','Battle_blueHp_sham','Battle_redHp_deduction','Battle_redHp_deductionHigh',

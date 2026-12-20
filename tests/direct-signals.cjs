@@ -43,6 +43,7 @@ async function run(){
         for(const [width,height] of [[1024,768],[844,390],[740,320],[568,320],[430,932],[390,844],[320,568]]){
           await p.setViewportSize({width,height})
           await p.waitForSelector('#directSignals button')
+          await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
           assert.equal(await p.locator('[data-ping]:visible').count(),3)
           const blocked=await p.evaluate(()=>{
             const list=document.querySelectorAll('[data-ping],#portraits button,#pause,#score,.spell,#attack,#attackTower')
@@ -83,6 +84,8 @@ async function run(){
           assert.deepEqual(await p.evaluate(()=>[g.call?.type,g.call?.local,g.call?.x,g.call?.y]),[type,true,50,50])
           assert.ok(!await p.isVisible('#signalMap'))
           await p.waitForSelector('#directSignals.cooling')
+          assert.ok(await p.locator(command(type)).evaluate(b=>
+            getComputedStyle(b,'::after').backgroundImage.includes('ping-cd.png')))
           await press(command(type==='attack'?'retreat':'attack'))
           assert.equal(await p.evaluate(()=>g.call.type),type)
           await ready()
@@ -112,6 +115,8 @@ async function run(){
             const aim={id:2,x:board.x+board.width*.28,y:board.y+board.height*.72}
             await gesture('touchMove',stick,aim)
             await p.waitForSelector('#pingTarget i:visible')
+            assert.ok(await p.locator(command('retreat')).evaluate(b=>
+              getComputedStyle(b).backgroundImage.includes('ping-drag.png')))
             if(process.env.CAPTURE)await p.screenshot({path:'.work/ping-aim-'+width+'.jpg'})
             await gesture('touchEnd',aim)
             await p.waitForSelector('#pingTarget',{state:'hidden'})

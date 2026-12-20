@@ -1,5 +1,7 @@
 import {commands,mapSignal,sendSignal,signalIcon} from './signals.js'
 
+const commandArt=type=>'assets/'+(type==='caution'?'signal-':'ping-')+type+'.png'
+
 function locationOn(el,x,y){
   const b=el.getBoundingClientRect()
   if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)
@@ -12,20 +14,20 @@ export function signalPanel(root,g,view,clear,signal){
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
     <div id="directSignals" role="group" aria-label="Quick team signals" ${g.practice?'hidden':''}>
       ${commands.slice(0,3).map(([type,name])=>`<button data-ping="${type}" aria-label="${name} signal"
-        title="${name} here or drag onto the map"><img src="assets/signal-${type}.png" alt=""></button>`).join('')}
+        title="${name} here or drag onto the map"><img src="${commandArt(type)}" alt=""></button>`).join('')}
     </div>
     <aside id="pingTarget" hidden aria-hidden="true">
       <canvas width="480" height="480"></canvas><i></i><small></small>
     </aside>
     <aside id="quickSignals" hidden aria-hidden="true">
-      ${commands.map(([type,name])=>`<span data-quick="${type}"><img src="assets/signal-${type}.png" alt="">${name}</span>`).join('')}
+      ${commands.map(([type,name])=>`<span data-quick="${type}"><img src="${commandArt(type)}" alt="">${name}</span>`).join('')}
       <small></small>
     </aside>
     <section id="signalMap" hidden>
       <header>Team signals <span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
       <div>${commands.map(([type,name,key])=>`<button data-call="${type}">
-        <img src="assets/signal-${type}.png" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
+        <img src="${commandArt(type)}" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
       </button>`).join('')}</div>
       <small>Tap a hero, objective or signal</small>
     </section>`)
@@ -62,6 +64,7 @@ export function signalPanel(root,g,view,clear,signal){
   function draw(){
     const cooling=g.call?.ready>g.time
     direct.classList.toggle('cooling',cooling)
+    if(cooling)direct.style.setProperty('--remaining',Math.ceil(360*(g.call.ready-g.time))+'deg')
     if(press){
       if(cooling||!direct.getClientRects().length)resetDirect()
       else if(!target.hidden)targetPen.drawImage(mini,0,0,480,480)
@@ -106,7 +109,7 @@ export function signalPanel(root,g,view,clear,signal){
   let press
   function resetDirect(){
     if(!press)return
-    press.button.classList.remove('aimingCall')
+    press.button.classList.remove('aimingCall','dragCall')
     press=null
     target.hidden=true
   }
@@ -116,6 +119,7 @@ export function signalPanel(root,g,view,clear,signal){
     if(target.hidden){
       if(Math.hypot(x-e.clientX,y-e.clientY)<10)return g.player
       target.hidden=false
+      button.classList.add('dragCall')
       marker.style.backgroundImage='url('+button.firstElementChild.src+')'
       targetPen.drawImage(mini,0,0,480,480)
     }
@@ -158,7 +162,10 @@ export function signalPanel(root,g,view,clear,signal){
     const boxes=[...pings].map(b=>b.getBoundingClientRect())
     pings.forEach((button,i)=>{
       const r=boxes[i]
-      const covered=occupied.some(b=>b.left<r.right&&r.left<b.right&&b.top<r.bottom&&r.top<b.bottom)
+      // Circular skill and signal targets can share bounding-box corners.
+      const covered=occupied.some(b=>Math.hypot(
+        r.left+r.width/2-b.left-b.width/2,r.top+r.height/2-b.top-b.height/2
+      )<(r.width+b.width)/2)
       if(covered&&press?.button===button)resetDirect()
       button.style.visibility=covered?'hidden':''
     })

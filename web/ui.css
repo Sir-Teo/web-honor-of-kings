@@ -1252,18 +1252,24 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   background:#0a2742df;border-radius:0 0 10px 0
 }
 /* The top-right column shares its space with temporary objective controls. */
-.battle{--ping-size:clamp(30px,min(10vw,9.4dvh),49px)}
-#directSignals{display:var(--ping-display,none);position:absolute;top:calc(2% + 43px);right:2%;gap:3px;pointer-events:none}
+.battle:not(.desktop) #expandMap{background:url(assets/ping-map.png) center/contain no-repeat;border:0;font-size:0}
+.battle{--ping-size:clamp(30px,min(10vw,9.4dvh),49px);--ping-gap:calc(.1875 * var(--ping-size))}
+#directSignals{display:var(--ping-display,none);position:absolute;top:calc(2% + 43px);right:2%;gap:var(--ping-gap);pointer-events:none}
 .battle:not(.desktop) #battleControls:has(#directSignals:not([hidden])):not(:has(#summon:not([hidden]),#portal:not([hidden]),#vote:not([hidden]))){
-  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(9px + 3 * var(--ping-size))
+  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(3 * (var(--ping-size) + var(--ping-gap)))
 }
 #directSignals button{
   width:var(--ping-size);height:var(--ping-size);border-radius:50%;display:grid;place-items:center;pointer-events:auto;
-  background:#051832a8;border:1px solid #9fcbed77;box-shadow:0 1px 3px #06162a80
+  position:relative;background:url(assets/ping-frame.png) center/100% 100% no-repeat;border:none;transition:none
 }
-#directSignals img{width:85%;height:85%;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
-#directSignals .aimingCall{border-color:var(--gold);background:#35628cdb}
-#directSignals.cooling{opacity:.54}
+#directSignals img{width:83.333%;height:83.333%;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+#directSignals .aimingCall{background-image:url(assets/ping-held.png)}
+#directSignals .dragCall{background-image:url(assets/ping-drag.png),url(assets/ping-frame.png)}
+#directSignals.cooling button::after{
+  content:'';position:absolute;inset:0;background:url(assets/ping-cd.png) center/100% 100% no-repeat;
+  mask-image:conic-gradient(transparent calc(360deg - var(--remaining)),#000 0)
+}
+@media(prefers-reduced-motion:reduce){#directSignals.cooling button::after{mask-image:none}}
 #pingTarget:not([hidden]){
   display:block;position:absolute;z-index:6;right:calc(2% + var(--ping-size) + 9px);top:calc(2% + 46px);
   width:min(440px,calc(var(--safe-width) - var(--ping-size) - 28px),calc(var(--safe-height) - 66px));

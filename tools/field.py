@@ -90,6 +90,7 @@ def export_battle_hud():
     buff_form=source('Form_Battle_Part_BuffSkill','003e650652f6a7f1')
     assert all(f'BuffSkillBtn_{i}'.encode() in buff_form for i in range(11))
     assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
+    verify_signals(source('battle/signal-form','148ebd4a86362259'))
     for key,entries in [
         ('003e650652f6a7f1',[
             ('buff-negative','BuffFrameNegative',32,32),
@@ -109,6 +110,14 @@ def export_battle_hud():
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('148ebd4a86362259',[
+            ('ping-attack','Signal_Voice_Atk',42,42),
+            ('ping-retreat','Signal_Voice_Def',42,42),
+            ('ping-gather','Signal_Voice_Set',42,42),
+            ('ping-frame','Img_YuanQuan',58,58),
+            ('ping-held','Signal_Btn_Voice_Highlight',38,38),
+            ('ping-drag','AttackOrgan_light',40,41),
+            ('ping-cd','Signal_Btn_CD_ext',38,38),
+            ('ping-map','Signal_Btn_OpenBigMap',45,45),
             ('signal-brush','AutoMsg_EnemyInGrass',42,42),
             ('signal-buff','AutoMsg_AttackBuff',42,42),
             ('signal-wounded','AutoMsg_BadState',42,42),
@@ -154,7 +163,7 @@ def export_battle_hud():
     ]:
         prefab=(root/key).read_bytes()
         for file,suffix,width,height in entries:
-            name=suffix if suffix.startswith(('kn_','Global_')) else 'Battle_'+suffix
+            name=suffix if suffix.startswith(('kn_','Global_','Signal_')) else 'Battle_'+suffix
             assert (name+'.png').encode() in prefab
             # Sprite names swap the second and third characters of each group of five.
             encoded=list(name)
@@ -166,6 +175,35 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
+            if file.startswith('ping-'):
+                sources[file+'.png'].update(sprite=name,form='battle/signal-form')
+
+def verify_signals(data):
+    # The form includes other icons (including CheTui). Follow the child
+    # references to resolve the actual three buttons on the primary page.
+    objs={o.path_id:o for o in UnityPy.load(data).objects}
+    def component(go):
+        return objs[go.m_Component[0].component.path_id].read()
+    def references(go,name):
+        path=('/'+name+'.png').encode()
+        return any(path in objs[c.component.path_id].get_raw_data()
+                   for c in go.m_Component if c.component.path_id in objs)
+    controls={go.m_Name:go for go in (o.read() for o in objs.values() if o.type.name=='GameObject')}
+    for index,(icon,y) in enumerate([('Atk',53),('Def',-4),('Set',-61)],2):
+        button=controls['Button_Signal_'+str(index)]
+        rect=component(button)
+        assert round(rect.m_AnchoredPosition.y)==y and rect.m_SizeDelta.x==rect.m_SizeDelta.y==48
+        assert references(button,'Battle_Img_YuanQuan')
+        children={}
+        for ref in rect.m_Children:
+            child=objs[objs[ref.path_id].read().m_GameObject.path_id].read()
+            children[child.m_Name]=child
+        size=component(children['icon']).m_SizeDelta
+        assert size.x==size.y==40
+        assert references(children['icon'],'Signal_Voice_'+icon)
+        assert references(children['cd'],'Signal_Btn_CD_ext')
+        assert references(children['high'],'Signal_Btn_Voice_Highlight')
+        assert references(children['dragHigh'],'Battle_AttackOrgan_light')
 
 def export_bar_icons(atlas,rects):
     for name,sprite in [('ally-health','Battle_blueHp_v44'),

@@ -491,6 +491,8 @@ Touch matches start with the joystick on the left and attacks and skills on the 
 
 In a 5v5 battle on touch, [tap Attack, Retreat or Assemble](https://m.9u5.net/gonglue/202506/d_6650.html) under Pause to call at your hero. Drag a button over the targeting map to choose a location. Release outside the map to cancel. The joystick stays live throughout. The one-second signal cooldown is shared with the expanded map. Teleport, Vanguard and surrender controls temporarily take priority. A custom control hides any button it overlaps. You can still hold **+** and slide to any of the four commands. Run `node tests/direct-signals.cjs` to check placement, cancellation, simultaneous steering and the desktop shortcuts.
 
+The exporter follows the children of `Button_Signal_2`, `Button_Signal_3` and `Button_Signal_4` in the 12.1.1.10 battle form. Their sword, shield and flag use 42-pixel sprites from the common battle atlas. The browser scales the original 40-unit icons, 48-unit buttons and 57-unit spacing together. The smaller minimap markers retain their separate textures.
+
 Tap a visible enemy portrait on the expanded map to call **Attack**, or tap yourself or an ally for **Protect**. The marker follows the hero for up to seven seconds. Losing sight of an enemy ends the call immediately. Protect responders intercept visible enemy heroes near the moving ally. When icons overlap, a tap at the center of an objective still selects the objective. Choosing a command first leaves its marker at a fixed location.
 
 Small APK signal icons on ally portraits show which bots were assigned to your call. Retreat and recall take priority and hide those badges. These coordination rules are browser adaptations.
