@@ -3773,6 +3773,83 @@
     "key": "f0abdbab2242cf98",
     "sha256": "0d6dc929062ab90288fb3ed46a1b184f6955736d0743807ee536a4a2cbc425d3"
   },
+  "winter/warning/controller": {
+    "key": "c1ea65de33bd2a5f",
+    "sha256": "ac946c0afbba548f03fe97f64cb71214118923412fee6ca0310bdb2de9fb1f05"
+  },
+  "winter/warning/clip": {
+    "key": "e8a3abcaba10ddc1",
+    "sha256": "2cb0e613a9e10319ad6c10a6f54370b0c15715dbb6a4038f2b17b6c73691b604"
+  },
+  "winter/warning/contract/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "winter/warning/contract/Material": {
+    "key": "cbfb24b8b93d337b",
+    "sha256": "c1c089299b2a103cc7128f99997a14e9b46104a8c18f79ebdbb3fd52db72c328"
+  },
+  "winter/warning/contract/Texture2D": {
+    "key": "1b7bf9ffa97904e4",
+    "sha256": "9ae8c2d6e0f5f02e83932823123336454db8b44de74328a161026dc14046928a"
+  },
+  "winter/warning/contract/prefab": {
+    "key": "e5ab0b40975f008f",
+    "sha256": "e15699e326388b957500b1a39f9de57f5e348ebfc4c58bdb4c83b404d87ba784"
+  },
+  "winter/warning/danger/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "winter/warning/danger/Material": {
+    "key": "b63f5a6e24916e19",
+    "sha256": "06e37e9361aeafecc06b9327875c18012aaa03d1ea442f801c348755b76f8946"
+  },
+  "winter/warning/danger/Texture2D": {
+    "key": "1b7bf9ffa97904e4",
+    "sha256": "9ae8c2d6e0f5f02e83932823123336454db8b44de74328a161026dc14046928a"
+  },
+  "winter/warning/danger/prefab": {
+    "key": "e5ab0b40975f008f",
+    "sha256": "e15699e326388b957500b1a39f9de57f5e348ebfc4c58bdb4c83b404d87ba784"
+  },
+  "winter/warning/ally/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "winter/warning/ally/Material": {
+    "key": "cbfb24b8b93d337b",
+    "sha256": "c1c089299b2a103cc7128f99997a14e9b46104a8c18f79ebdbb3fd52db72c328"
+  },
+  "winter/warning/ally/Texture2D": {
+    "key": "1b7bf9ffa97904e4",
+    "sha256": "9ae8c2d6e0f5f02e83932823123336454db8b44de74328a161026dc14046928a"
+  },
+  "winter/warning/ally/prefab": {
+    "key": "446f5b5156983792",
+    "sha256": "5a543eb5511299c80fe5e24fa889cf9743fb6ef634cf58acf11913385ea965a5"
+  },
+  "winter/warning/enemy/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "winter/warning/enemy/Material": {
+    "key": "cbfb24b8b93d337b",
+    "sha256": "c1c089299b2a103cc7128f99997a14e9b46104a8c18f79ebdbb3fd52db72c328"
+  },
+  "winter/warning/enemy/Texture2D": {
+    "key": "1b7bf9ffa97904e4",
+    "sha256": "9ae8c2d6e0f5f02e83932823123336454db8b44de74328a161026dc14046928a"
+  },
+  "winter/warning/enemy/prefab": {
+    "key": "4584c3faf7cd5741",
+    "sha256": "788c1b1945410bc7181b4c5cb84b8368afee7a9a22b36067c1bb691f2fd2b9a6"
+  },
+  "winter-rim.png": {
+    "key": "7a99c5c028b7ee98",
+    "sha256": "98ef3d3ef87ef377d726187cdfda7d083b1dbcc0c70e73e9780eff918ccd3e61",
+    "match": "visual"
+  },
   "winter-bolt.png": {
     "key": "e8782d91fac63e02",
     "sha256": "f32ff78039356ec01c7752ad7b17da7eb7b2fd24b26dad2511211d88d41def84"
