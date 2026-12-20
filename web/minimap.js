@@ -253,109 +253,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     if(!storm.hp&&seconds>0&&(game.time>=1200||seconds<=30))
       countdown({x:50,y:14/scale},seconds,'#8cffff',icons['storm-down'])
   }
-  function defense(u,x,y){
-    const allied=u.team===player.team,base=u.kind==='base'
-    const key=(base?'base':u.shield>0?'shield':'tower')+(allied?'-blue':'-red')
-    const img=icons[key],outline=icons['outline-'+key],dying=icons['dying-'+key]
-    if(!img?.naturalWidth)return false
-    // All JGS layers share a 50 × 54 cell. Clip through the painted
-    // portion only, leaving the atlas padding in place for registration.
-    const h=base?22:16,w=h*50/54
-    const left=x-w/2,top=y-h/2
-    if(u.hp<u.max){
-      if(outline.naturalWidth)ctx.drawImage(outline,left,top,w,h)
-      ctx.save()
-      const cut=top+h*((base?50:52)-(base?44:50)*u.hp/u.max)/54
-      ctx.beginPath()
-      ctx.rect(left,cut,w,top+h-cut)
-      ctx.clip()
-      ctx.drawImage(img,left,top,w,h)
-      ctx.restore()
-      if(u.hp<=u.max*.25&&dying.naturalWidth){
-        ctx.save()
-        ctx.globalAlpha=reduced?.matches ? .45 : .42+.22*Math.sin(game.time*6)
-        ctx.drawImage(dying,left,top,w,h)
-        ctx.restore()
-      }
-    }else{
-      ctx.drawImage(img,left,top,w,h)
-    }
-    if(allied&&u.underAttackUntil>game.time&&icons.danger.naturalWidth){
-      const height=reduced?.matches?14:14+2*Math.sin(game.time*10)
-      ctx.drawImage(icons.danger,x+(base?9:5),y-height,6,height)
-    }
-    return true
-  }
-  function troop(u,x,y,side){
-    const type=u.shadowVanguard?'shadow':u.vanguard?(u.tempest?'tempest':'vanguard'):
-      u.siege?(u.super?'siege':'cannon'):u.super?'super':'troop'
-    const img=icons[u.vanguard?type:type+'-'+side]
-    if(!img.naturalWidth)return false
-    const r=u.shadowVanguard?10:u.vanguard?8:u.super?6:u.siege?5:3
-    ctx.drawImage(img,x-r,y-r,2*r,2*r)
-    return true
-  }
-  function hero(u,x,y,side,color){
-    const r=u===player?12:10,outer=r+3
-    const ring=icons['ring-'+side]
-    const health=icons[u===player?'ring-green':u===game.input.spectator?'ring-yellow':'hp-'+side]
-    if(ring.naturalWidth&&health.naturalWidth){
-      // The 84px APK rings have a 9px transparent margin.
-      ctx.drawImage(ring,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
-      ctx.save()
-      // Reveal the remaining health clockwise from twelve o'clock.
-      if(u.hp<u.max){
-        ctx.beginPath()
-        ctx.moveTo(x,y)
-        ctx.arc(x,y,outer,-Math.PI/2,Math.PI*(2*u.hp/u.max-.5))
-        ctx.closePath()
-        ctx.clip()
-      }
-      ctx.drawImage(health,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
-      ctx.restore()
-    }else{
-      ctx.beginPath();ctx.arc(x,y,outer,0,7);ctx.fillStyle=color;ctx.fill()
-    }
-    const img=portraits[u.hero.id]
-    ctx.save()
-    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip()
-    if(img.naturalWidth)ctx.drawImage(img,0,0,img.naturalWidth,img.naturalWidth,x-r,y-r,r*2,r*2)
-    else{ctx.fillStyle=color;ctx.fill()}
-    ctx.restore()
-    if(u.recall>game.time&&icons.recall.naturalWidth){
-      ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
-      ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
-      ctx.restore()
-    }
-    // Draw only alongside the visible portrait. Keep the full triangle
-    // inside the map even when a hero hugs the edge of the field.
-    const mark=icons['low-hp']
-    if(mark.naturalWidth&&lowHealth(u)){
-      const clamp=v=>Math.max(0,Math.min(size-16,Math.round(v)))
-      ctx.drawImage(mark,clamp(x-8),clamp(y+r-10),16,16)
-    }
-  }
-  function marker(u,color){
-    if(u.boss)return
-    const x=u.x*scale,y=u.y*scale,side=u.team===player.team?'blue':'red'
-    if(u.hero)return hero(u,x,y,side,color)
-    if(u.kind==='golem'&&icons.golem.naturalWidth){
-      ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2)
-      ctx.fillStyle='#07182c';ctx.fill()
-      ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke()
-      ctx.drawImage(icons.golem,x-6,y-6,12,12)
-      return
-    }
-    if(u.kind==='wild'&&!u.sideObjective&&icons.wild.naturalWidth){
-      const r=u.wild.small?2.5:4
-      // Only the central 12 pixels of the 36-pixel sprite are opaque.
-      ctx.drawImage(icons.wild,12,12,12,12,x-r,y-r,2*r,2*r)
-      return
-    }
-    if(u.kind==='minion'&&troop(u,x,y,side))return
-    if((u.kind==='base'||u.kind==='tower')&&defense(u,x,y))return
-    ctx.beginPath();ctx.arc(x,y,u.kind==='minion'?2:4,0,7);ctx.fillStyle=color;ctx.fill()
-  }
+  const marker=unitMarker(ctx,icons,portraits,game,reduced)
   function projectile(a,rocket){
     const allied=a.u.team===player.team
     if(!allied&&!inSight(game,a,player.team))return
@@ -531,4 +429,115 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
   return {draw,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
+}
+
+// Use the same APK atlas registration, health masks and status markers
+// on the live radar and the post-match map.
+export function unitMarker(ctx,icons,portraits,game,reduced,size=ctx.canvas.width){
+  const player=game.player,scale=size/100
+  function defense(u,x,y){
+    const allied=u.team===player.team,base=u.kind==='base'
+    const key=(base?'base':u.shield>0?'shield':'tower')+(allied?'-blue':'-red')
+    const img=icons[key],outline=icons['outline-'+key],dying=icons['dying-'+key]
+    if(!img?.naturalWidth)return false
+    // All JGS layers share a 50 × 54 cell. Clip through the painted
+    // portion only, leaving the atlas padding in place for registration.
+    const h=base?22:16,w=h*50/54
+    const left=x-w/2,top=y-h/2
+    if(u.hp<u.max){
+      if(outline.naturalWidth)ctx.drawImage(outline,left,top,w,h)
+      ctx.save()
+      const cut=top+h*((base?50:52)-(base?44:50)*u.hp/u.max)/54
+      ctx.beginPath()
+      ctx.rect(left,cut,w,top+h-cut)
+      ctx.clip()
+      ctx.drawImage(img,left,top,w,h)
+      ctx.restore()
+      if(u.hp<=u.max*.25&&dying.naturalWidth){
+        ctx.save()
+        ctx.globalAlpha=reduced?.matches ? .45 : .42+.22*Math.sin(game.time*6)
+        ctx.drawImage(dying,left,top,w,h)
+        ctx.restore()
+      }
+    }else{
+      ctx.drawImage(img,left,top,w,h)
+    }
+    if(allied&&u.underAttackUntil>game.time&&icons.danger.naturalWidth){
+      const height=reduced?.matches?14:14+2*Math.sin(game.time*10)
+      ctx.drawImage(icons.danger,x+(base?9:5),y-height,6,height)
+    }
+    return true
+  }
+  function troop(u,x,y,side){
+    const type=u.mapType??(u.shadowVanguard?'shadow':u.vanguard?(u.tempest?'tempest':'vanguard'):
+      u.siege?(u.super?'siege':'cannon'):u.super?'super':'troop')
+    const vanguard=type==='vanguard'||type==='tempest'||type==='shadow'
+    const img=icons[vanguard?type:type+'-'+side]
+    if(!img.naturalWidth)return false
+    const r=type==='shadow'?10:vanguard?8:type==='super'||type==='siege'?6:type==='cannon'?5:3
+    ctx.drawImage(img,x-r,y-r,2*r,2*r)
+    return true
+  }
+  function hero(u,x,y,side,color){
+    const r=u===player?12:10,outer=r+3
+    const ring=icons['ring-'+side]
+    const health=icons[u===player?'ring-green':u===game.input.spectator?'ring-yellow':'hp-'+side]
+    if(ring.naturalWidth&&health.naturalWidth){
+      // The 84px APK rings have a 9px transparent margin.
+      ctx.drawImage(ring,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
+      ctx.save()
+      // Reveal the remaining health clockwise from twelve o'clock.
+      if(u.hp<u.max){
+        ctx.beginPath()
+        ctx.moveTo(x,y)
+        ctx.arc(x,y,outer,-Math.PI/2,Math.PI*(2*u.hp/u.max-.5))
+        ctx.closePath()
+        ctx.clip()
+      }
+      ctx.drawImage(health,9,9,66,66,x-outer,y-outer,outer*2,outer*2)
+      ctx.restore()
+    }else{
+      ctx.beginPath();ctx.arc(x,y,outer,0,7);ctx.fillStyle=color;ctx.fill()
+    }
+    const img=portraits[u.hero.id]
+    ctx.save()
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip()
+    if(img.naturalWidth)ctx.drawImage(img,0,0,img.naturalWidth,img.naturalWidth,x-r,y-r,r*2,r*2)
+    else{ctx.fillStyle=color;ctx.fill()}
+    ctx.restore()
+    if(u.recall>game.time&&icons.recall.naturalWidth){
+      ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
+      ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
+      ctx.restore()
+    }
+    // Draw only alongside the visible portrait. Keep the full triangle
+    // inside the map even when a hero hugs the edge of the field.
+    const mark=icons['low-hp']
+    if(mark.naturalWidth&&lowHealth(u)){
+      const clamp=v=>Math.max(0,Math.min(size-16,Math.round(v)))
+      ctx.drawImage(mark,clamp(x-8),clamp(y+r-10),16,16)
+    }
+  }
+  function marker(u,color){
+    if(u.boss)return
+    const x=u.x*scale,y=u.y*scale,side=u.team===player.team?'blue':'red'
+    if(u.hero)return hero(u,x,y,side,color)
+    if(u.kind==='golem'&&icons.golem.naturalWidth){
+      ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2)
+      ctx.fillStyle='#07182c';ctx.fill()
+      ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke()
+      ctx.drawImage(icons.golem,x-6,y-6,12,12)
+      return
+    }
+    if(u.kind==='wild'&&!u.sideObjective&&icons.wild.naturalWidth){
+      const r=u.wild.small?2.5:4
+      // Only the central 12 pixels of the 36-pixel sprite are opaque.
+      ctx.drawImage(icons.wild,12,12,12,12,x-r,y-r,2*r,2*r)
+      return
+    }
+    if(u.kind==='minion'&&troop(u,x,y,side))return
+    if((u.kind==='base'||u.kind==='tower')&&defense(u,x,y))return
+    ctx.beginPath();ctx.arc(x,y,u.kind==='minion'?2:4,0,7);ctx.fillStyle=color;ctx.fill()
+  }
+  return marker
 }

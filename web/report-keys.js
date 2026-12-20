@@ -11,6 +11,13 @@ export function reportKeys(root){
     if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
     const {key,target}=e
     if(target.matches('input,select'))return
+    if(key===' '&&target.matches('[data-panel="5"]')){
+      e.preventDefault()
+      const play=root.querySelector('.trackPlay')
+      if(!e.repeat&&play){play.focus();play.click()}
+      else if(!e.repeat)target.click()
+      return
+    }
     if(key.toLowerCase()==='t'){
       const button=root.querySelector('.combatTabs>button[aria-pressed=false]')
       if(button&&!e.repeat){e.preventDefault();button.focus();button.click()}
@@ -27,7 +34,7 @@ export function reportKeys(root){
       to.focus()
       if(activate)to.click()
     }
-    if(/^[1-5]$/.test(key)){
+    if(/^[1-6]$/.test(key)){
       if(!e.repeat)move(tabs[Number(key)-1],true)
       return
     }
@@ -40,7 +47,7 @@ export function reportKeys(root){
     if(tabs.includes(target)){
       if(dx)across(tabs,true)
       if(dy<0)move(root.querySelector('.reportMvp'))
-      if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.combatTabs>button[aria-pressed=true]')||root.querySelector('.report button:enabled'))
+      if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.trackPlay,.combatTabs>button[aria-pressed=true]')||root.querySelector('.report button:enabled'))
     }else if(target.matches('.combatTabs>button')){
       if(dx)across(all('.combatTabs>button'),true)
       if(dy)move(dy<0?current():root.querySelector('.fightTools:not([hidden]) select,.defeats:not([hidden]) :is([data-fight],summary)')||root.querySelector('footer .gold'))

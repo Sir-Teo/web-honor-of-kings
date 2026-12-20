@@ -260,6 +260,10 @@ The browser credits completed reports still in local history when progression is
 
 Open **History** in the lobby to review the last 20 completed 5v5 matches on this browser. Filter by hero to see wins, win rate and MVP awards within that set. Opening a record restores both teams’ final equipment, statistics, objectives and combat log. If browser storage is unavailable, new records last only until the tab reloads.
 
+Choose **Replay** or press **6** in Results or History for a recorded 5v5 match. Select a portrait or a hero on the map to highlight them. Press **Space** to start or pause. With Play or the timeline focused, use **← →** to move five seconds and **Home** or **End** to reach either end. Drag the timeline on touchscreens. Choose **Jump to event** to start four seconds before a takedown or objective, and adjust playback from 0.5× to 16×.
+
+The map replay shows both sides after the match, including heroes in fog, lane waves, jungle monsters and structure health. It records positions five times a second with extra samples at combat events and thins long recordings after about 40 minutes. It uses the battlefield and markers from the APK. It has no 3D video or skill animation track. Older reports and Practice have no recordings. The browser keeps up to 20 tracks in IndexedDB, independently of report storage. If it blocks that database, the two latest tracks remain available until the tab reloads. Run `node tests/map-replay.cjs` to verify playback, reload and missing recordings.
+
 After a match, open **Statistics → Lead** and drag along the chart or use the arrow keys. The chart compares each team’s unspent gold plus the value of its equipment. It samples every ten seconds, after kills or objectives and at the final score. The three most recent events at the selected time appear with the chart. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
 
 ### Hero practice

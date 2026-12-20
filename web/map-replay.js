@@ -1,0 +1,191 @@
+import {art} from './heroes.js'
+import {unitMarker} from './minimap.js'
+import {background} from './canvas-terrain.js'
+import {loadReplay} from './replay-store.js'
+import {frameAt,matchesReport} from './map-recording.js'
+
+const sides=['blue','red']
+const structures=['tower','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
+const iconsNeeded=['golem','wild','overlord','overlord-dark','tyrant','tyrant-dark','storm','recall',
+  'ring-green','ring-yellow','low-hp','vanguard','shadow','tempest',
+  ...['ring','hp','troop','cannon','siege','super',...structures].flatMap(k=>sides.map(side=>k+'-'+side))]
+
+async function loadMap(g){
+  const icons={},portraits={}
+  const load=async(path,group,key)=>{
+    const img=group[key]=new Image()
+    img.src=path
+    await img.decode()
+  }
+  const [ground]=await Promise.all([background('eco'),
+    ...iconsNeeded.map(k=>load('assets/map-'+k+'.png',icons,k)),
+    ...g.heroes.map(u=>load(art(u.hero),portraits,u.hero.id))])
+  return {icons,portraits,ground:ground.image}
+}
+
+function mapRenderer(canvas,g,{icons,portraits,ground}){
+  const ctx=canvas.getContext('2d'),size=360
+  const view={player:{team:0},input:{}}
+  const marker=unitMarker(ctx,icons,portraits,view,matchMedia('(prefers-reduced-motion: reduce)'),size)
+  // Keep the backing store stable while the report moves between orientations.
+  canvas.width=canvas.height=2*size
+  ctx.scale(2,2)
+  const colors=['#6edcff','#ff847c','#ffe398']
+  return (frame,time,selected)=>{
+    view.time=time
+    ctx.drawImage(ground,0,0,size,size)
+    for(const d of frame.defenses)if(d.hp)marker({...d,max:255},colors[d.team])
+    for(const u of frame.markers){
+      if(u.team<2)marker({...u,mapType:u.kind,kind:'minion'},colors[u.team])
+      else if(u.kind==='wild'||u.kind==='golem')marker({...u,wild:{}},colors[2])
+      else{
+        const r=u.kind==='storm'?16:13
+        ctx.drawImage(icons[u.kind],u.x*size/100-r,u.y*size/100-r,r*2,r*2)
+      }
+    }
+    const actors=frame.heroes.map((u,i)=>({...u,hero:g.heroes[i].hero,team:g.heroes[i].team,
+      max:255,recall:u.recall?Infinity:0}))
+    view.input.spectator=actors[selected]
+    for(const [i,u] of actors.entries())if(u.hp&&i!==selected)marker(u,colors[u.team])
+    const focus=actors[selected]
+    if(focus.hp){
+      const r=19
+      ctx.drawImage(icons['ring-yellow'],9,9,66,66,focus.x*size/100-r,focus.y*size/100-r,2*r,2*r)
+      marker(focus,colors[2])
+    }
+  }
+}
+
+function lineup(g,team){
+  return `<div class="trackSide ${sides[team]}">
+    <div><span>${team?'Red':'Blue'} team</span><b>0</b></div>
+    ${g.heroes.map(({hero,team:t},i)=>t!==team?'':`<button data-track="${i}" title="Highlight ${hero.name}">
+      <img src="${art(hero)}" alt=""><span>${hero.name}<small></small><i></i></span></button>`).join('')}
+  </div>`
+}
+
+export async function showMapReplay(report,g,clock){
+  const root=document.createElement('div')
+  root.className='mapReplay'
+  root.setAttribute('role','region')
+  root.setAttribute('aria-label','Match replay')
+  root.textContent='Loading replay…'
+  report.replaceChildren(root)
+  let track,images
+  try{
+    track=await loadReplay(g.replayKey)
+    if(!matchesReport(track,g))throw Error()
+    if(!root.isConnected)return
+    images=await loadMap(g)
+  }catch{
+    root.textContent='Replay unavailable on this device'
+    return
+  }
+  if(!root.isConnected)return
+  root.innerHTML=`<div class="trackStage">
+    ${lineup(g,0)}<canvas aria-label="Both teams on the battlefield"></canvas>${lineup(g,1)}
+  </div>
+  <div class="trackTools">
+    <button class="trackPlay" aria-keyshortcuts="Space" title="Play or pause (Space)"></button>
+    <span></span>
+    <input type="range" min="0" max="${g.time}" value="0" step="any" aria-label="Match time">
+    <select aria-label="Playback speed">${[.5,1,2,4,8,16].map(v=>`<option value="${v}" ${v===1?'selected':''}>${v}×</option>`).join('')}</select>
+    <select aria-label="Jump to event"><option value="">Jump to event</option></select>
+  </div>`
+  const canvas=root.querySelector('canvas'),draw=mapRenderer(canvas,g,images)
+  const play=root.querySelector('.trackPlay'),slider=root.querySelector('input')
+  const timer=root.querySelector('.trackTools span'),[speed,jump]=root.querySelectorAll('select')
+  const score=root.querySelectorAll('.trackSide b')
+  const cards=[...root.querySelectorAll('[data-track]')].map(button=>({
+    button,i:+button.dataset.track,status:button.querySelector('small'),bar:button.querySelector('i')
+  }))
+  const events=[
+    ...g.combatLog.map(e=>({at:e.at,name:e.by+' → '+e.victim.name})),
+    ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name}))
+  ].sort((a,b)=>a.at-b.at)
+  events.forEach(({at,name},i)=>jump.add(new Option(clock(at)+'  '+name,String(i))))
+  jump.disabled=!events.length
+  let selected=g.heroes.indexOf(g.player),time=0,playing=false,last,request,frame
+  const dialog=report.closest('dialog')
+  function onVisibility(){
+    if(document.hidden)setPlaying(false)
+  }
+  function render(){
+    frame=frameAt(track,time)
+    draw(frame,time,selected)
+    slider.value=time
+    const label=clock(time)+' / '+clock(g.time)
+    if(timer.textContent!==label){
+      timer.textContent=label
+      slider.setAttribute('aria-valuetext',label)
+    }
+    score.forEach((node,i)=>{if(node.textContent!==String(frame.score[i]))node.textContent=frame.score[i]})
+    for(const {button,i,status,bar} of cards){
+      const {hp,recall,level}=frame.heroes[i]
+      const text='Lv. '+level+' · '+(!hp?'Defeated':recall?'Recalling':Math.ceil(hp*100/255)+'%')
+      if(status.textContent!==text){
+        status.textContent=text
+        button.classList.toggle('down',!hp)
+        bar.style.transform='scaleX('+hp/255+')'
+      }
+      const active=String(i===selected)
+      if(button.getAttribute('aria-pressed')!==active)button.setAttribute('aria-pressed',active)
+    }
+  }
+  function setPlaying(value){
+    playing=value
+    play.textContent=value?'Pause':time>=g.time?'Restart':'Play'
+    cancelAnimationFrame(request)
+    document.removeEventListener('visibilitychange',onVisibility)
+    if(value){
+      document.addEventListener('visibilitychange',onVisibility)
+      if(time>=g.time)time=0
+      last=performance.now()
+      request=requestAnimationFrame(advance)
+    }
+  }
+  function advance(now){
+    if(!root.isConnected||!dialog.open||document.hidden||document.querySelector('.mvpView[open]'))return setPlaying(false)
+    time=Math.min(g.time,time+Math.max(0,now-last)*Number(speed.value)/1000)
+    last=now
+    render()
+    if(time>=g.time)setPlaying(false)
+    else request=requestAnimationFrame(advance)
+  }
+  function seek(t){
+    time=Math.max(0,Math.min(g.time,t))
+    jump.value=''
+    render()
+    setPlaying(false)
+  }
+  play.onclick=()=>setPlaying(!playing)
+  slider.oninput=()=>seek(+slider.value)
+  jump.onchange=()=>{
+    if(jump.value==='')return
+    const event=events[+jump.value]
+    seek(Math.max(0,event.at-4))
+    setPlaying(true)
+  }
+  for(const {button,i} of cards)button.onclick=()=>{selected=i;render()}
+  canvas.onclick=e=>{
+    const rect=canvas.getBoundingClientRect()
+    const x=(e.clientX-rect.left)*100/rect.width,y=(e.clientY-rect.top)*100/rect.height
+    let best=7
+    frame.heroes.forEach((u,i)=>{
+      const d=Math.hypot(x-u.x,y-u.y)
+      if(u.hp&&d<best){best=d;selected=i}
+    })
+    render()
+  }
+  root.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select'))return
+    if(e.key===' '){
+      e.preventDefault()
+      if(!e.repeat)play.click()
+    }else if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+      e.preventDefault()
+      seek(e.key==='Home'?0:e.key==='End'?g.time:time+(e.key==='ArrowRight'?5:-5))
+    }
+  }
+  seek(0)
+}

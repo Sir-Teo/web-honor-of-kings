@@ -1,3 +1,4 @@
+import {showMapReplay} from './map-replay.js'
 import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
 import {combatPanel} from './fight-report.js'
@@ -304,6 +305,7 @@ export function scoreboard(dialog,g,actions){
   const awards=matchAwards(g)
   const panels=[['Overview'],['Statistics','stats'],['Objectives','record'],['Combat'],['Ranks','compare-rank']]
   const done=g.winner!==null,title=g.winner?'Defeat':'Victory'
+  if(done&&g.replayKey)panels.push(['Replay'])
   const historyButtons=actions.reuse?
     '<button id="backHistory">Back to history</button><button id="reuseTeams" class="gold">Reuse teams</button>':
     '<button id="backHistory" class="gold">Back to history</button>'
@@ -369,6 +371,10 @@ export function scoreboard(dialog,g,actions){
       dialog.querySelector('#jumpTeam').hidden=i!=='signals'
       report.onscroll=null
       dialog.querySelector('#scoreHint').textContent=i==='signals'?'Choose a team message':i===4?'Select a column to sort':i===2?(g.practice?'Choose Attacks to practice':'Choose Attacks for dodge tips'):'Kills / Deaths / Assists'
+    }
+    if(i===5){
+      showMapReplay(report,g,time)
+      return
     }
     if(i===4){
       matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))

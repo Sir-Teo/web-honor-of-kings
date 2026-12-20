@@ -31,7 +31,7 @@ async function platform({key,matrix,points,indices}){
   }
 }
 
-async function background(quality){
+export async function background(quality){
   const name=quality==='eco'?'battlefield-low':'battlefield'
   const scene=await image('terrain/'+name+'.webp').catch(()=>null)
   if(scene){
