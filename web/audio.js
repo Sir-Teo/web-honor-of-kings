@@ -15,7 +15,7 @@ function sample(key){
 
 // A context is opened only from a user gesture. Delayed fetches from a
 // previous screen are invalidated when that screen is closed.
-let context,enabled=true,epoch=0
+let context,resuming,enabled=true,epoch=0
 const buffers=new Map(),playing=new Set(),last=new Map()
 export const voiced=new Set([105,142,169,538,537])
 export const skillAudio=id=>voiced.has(id)||id===110
@@ -23,7 +23,11 @@ export function unlock(){
   if(!enabled)return
   try{
     context??=new AudioContext()
-    if(context.state!=='running')context.resume().catch(()=>{})
+    if(context.state!=='running'){
+      // A touch can unlock WebKit after a small WAV is already decoded.
+      // Retry on each gesture, but never queue a stale cue until the next tap.
+      resuming=context.resume().catch(()=>{})
+    }
   }catch{}
 }
 export function stopSounds(){
@@ -74,6 +78,12 @@ export async function sound(key,volume=.35,signal,offset=0,sync=false,pan=0){
   const token=epoch
   try{
     const buffer=await decoded(key)
+    if(context.state!=='running'&&resuming){
+      await new Promise(resolve=>{
+        const timeout=setTimeout(resolve,500)
+        resuming.then(()=>{clearTimeout(timeout);resolve()})
+      })
+    }
     if(!levels[group]||signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
     // A late crystal download should still match the camera's frame.
     if(sync)offset+=(performance.now()-now)/1000

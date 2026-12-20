@@ -19,6 +19,68 @@ test('every sound is a nonempty PCM clip linked to an APK event',()=>{
   }
 })
 
+test('a cue decoded before audio resumes waits for the gesture and respects cancellation',async t=>{
+  let context,resume,plays=0
+  const nativeFetch=globalThis.fetch
+  globalThis.document={hidden:false}
+  globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(0)})
+  globalThis.AudioContext=class{
+    constructor(){context=this;this.state='suspended'}
+    resume(){return new Promise(resolve=>{resume=()=>{this.state='running';resolve()}})}
+    async decodeAudioData(){return {duration:2}}
+    createBufferSource(){return {connect(){},start(){plays++},stop(){}}}
+    createGain(){return {gain:{},connect(){}}}
+  }
+  t.after(()=>{
+    delete globalThis.document
+    delete globalThis.AudioContext
+    globalThis.fetch=nativeFetch
+  })
+  const audio=await import('../web/audio.js?gesture')
+  for(const action of ['play','cancel','mute','leave','hide']){
+    audio.configureAudio({sound:true})
+    audio.unlock()
+    const controller=new AbortController()
+    const pending=audio.sound('start',.35,controller.signal)
+    await new Promise(resolve=>setImmediate(resolve))
+    if(action==='cancel')controller.abort()
+    if(action==='mute')audio.configureAudio({sound:false})
+    if(action==='leave')audio.stopSounds()
+    if(action==='hide')document.hidden=true
+    resume()
+    assert.equal(Boolean(await pending),action==='play',action)
+    assert.equal(plays,1)
+    audio.stopSounds()
+    context.state='suspended'
+  }
+})
+
+test('hero reward sounds distinguish local bonus kills, ordinary kills and assists',()=>{
+  assert.equal(manifest['kill-bonus'].event,'Play_ingame_gold_hero_bonus')
+  assert.notEqual(manifest.kill.media,manifest['kill-bonus'].media)
+  function reward({first=false,step=0,assist=false,allyHit=false,remote=false,tower=false}={}){
+    const heard=[]
+    const g=new Match(heroes[0],{},key=>heard.push(key))
+    g.firstBlood=!first
+    const [p,ally,,,,v]=g.heroes
+    v.shield=0
+    v.bountyStep=step
+    const kill=assist||remote?ally:p
+    if(allyHit)g.hurt(ally,v,100)
+    if(assist)g.hurt(p,v,100)
+    if(tower)g.hurt(p,v,200)
+    g.hurt(tower?g.defenses.find(u=>u.team===0&&u.kind==='tower'):kill,v,1e6)
+    return heard.filter(k=>['kill','kill-bonus','gold'].includes(k))
+  }
+  assert.deepEqual(reward(),['kill'])
+  assert.deepEqual(reward({step:-2}),['kill'])
+  assert.deepEqual(reward({first:true}),['kill-bonus'])
+  assert.deepEqual(reward({step:3,tower:true}),['kill-bonus'])
+  assert.deepEqual(reward({allyHit:true}),['kill-bonus'])
+  assert.deepEqual(reward({assist:true,step:3}),['gold'])
+  assert.deepEqual(reward({remote:true,first:true}),[])
+})
+
 test('skill cues fire only on a successful cast and stay local',()=>{
   for(const id of voiced){
     const cues=[]

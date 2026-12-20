@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     const page=await browser.newPage({hasTouch:true})
     page.setDefaultTimeout(6500)
@@ -75,10 +75,17 @@ async function main(){
     await page.evaluate(()=>game.input.camera=null)
     await page.tap('.spell.s0')
     await page.waitForFunction(()=>played.some(d=>Math.abs(d-1.85)<.02))
+    const bonus=page.waitForResponse(r=>r.url().endsWith('/audio/kill-bonus.wav'))
+    await page.evaluate(()=>{
+      played.length=0
+      game.hurt(game.player,game.heroes[5],1e6)
+    })
+    assert.ok((await bonus).ok())
+    await page.waitForFunction(()=>played.some(d=>Math.abs(d-62624/24000)<.001))
     const before=await page.evaluate(()=>stopped)
     await page.tap('#pause')
     assert.ok(await page.evaluate(()=>stopped)>before)
-    console.log('Playback, stop, saved mute and Angela skill audio OK')
+    console.log('Playback, stop, saved mute, Angela skill and First Blood bonus audio OK')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

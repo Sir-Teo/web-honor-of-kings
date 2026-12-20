@@ -48,6 +48,13 @@
     "sha256": "0c4b6c64e182b56db2d7170168edffdeaa5fb5ddd9ff9f6822964d2c8aae6154",
     "samples": 65271
   },
+  "kill-bonus": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_ingame_gold_hero_bonus",
+    "media": 266936755,
+    "sha256": "ae4af4dabfee596b18d1c9eced23bf704d9952a460f35fe980189ea5d67d454a",
+    "samples": 62624
+  },
   "large": {
     "bank": "e3dba42ed1cd7c75",
     "event": "Play_ingame_gold_large",

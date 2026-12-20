@@ -86,7 +86,10 @@ export function awardDefeat(g,v,source){
     else h.kills++
     if(h===g.player){
       g.effect('gold',h,h,'#ffdf79',index?1.3:1.7,1,'+'+gold+'g').curve=index?'assist':'kill'
-      g.cue(h,index?'gold':'kill')
+      // The bank has separate normal and bonus hero rewards. Use the
+      // local payout, including First Blood, even for a tower finish.
+      const bonusKill=base>200||bonus>0
+      g.cue(h,index?'gold':bonusKill?'kill-bonus':'kill')
     }
     return {id:h.hero.id,gold,bonus,support:assisted.has(h)}
   })

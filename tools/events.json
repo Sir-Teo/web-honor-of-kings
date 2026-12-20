@@ -34,6 +34,11 @@
     "Play_ingame_gold_hero_normal",
     597851847
   ],
+  "kill-bonus": [
+    "e3dba42ed1cd7c75",
+    "Play_ingame_gold_hero_bonus",
+    266936755
+  ],
   "large": [
     "e3dba42ed1cd7c75",
     "Play_ingame_gold_large",
