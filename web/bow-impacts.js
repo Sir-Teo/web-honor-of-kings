@@ -82,7 +82,7 @@ export async function bowImpacts(scene,low){
     }else pools[name]=sprites(scene,name,map)
   }))
   const all=Object.values(pools),sun=[...data.sun,...data.blast]
-  function draw(f,age,reduced){
+  function draw(f,age,reduced,scale=1){
     const layers=f.solar==='sun'?sun:data[f.solar]
     const seed=f.p.x*13+f.p.y*17+f.start*97
     const sin=Math.sin(f.yaw),cos=Math.cos(f.yaw)
@@ -93,14 +93,19 @@ export async function bowImpacts(scene,low){
       const wave=layer.map==='wave'
       const object=pools[layer.map].take(alpha)
       const lift=f.height??(layer.position[1]?0:wave?.08:1.25)
-      object.position.set(f.p.x+x*cos+z*sin,Math.max(.08,lift+y),f.p.y-x*sin+z*cos)
-      object.scale.set(width,height,1)
-      if(wave)object.rotation.set(-Math.PI/2,f.yaw,rotation,'YXZ')
+      object.position.set(f.p.x+(x*cos+z*sin)*scale,Math.max(.08,lift+y*scale),f.p.y+(z*cos-x*sin)*scale)
+      object.scale.set(width*scale,height*scale,1)
+      if(wave)object.rotation.set(scene.isScene?-Math.PI/2:-1.18,f.yaw,rotation,'YXZ')
       else object.material.rotation=rotation
+      if(!scene.isScene&&object.material.blending===T.AdditiveBlending)object.material.alphaMap=object.material.map
       const [r,g,b,a]=layer.tint
       object.material.color.setRGB(rgb[0]*r,rgb[1]*g,rgb[2]*b).multiplyScalar(layer.gain/255)
       object.material.opacity=alpha*a*(reduced?.55:1)
     }
   }
-  return {draw,finish(){for(const pool of all)pool.finish()}}
+  function preview(solar,x,y,z,age,scale,reduced){
+    if(age<0||age>=.5)return
+    draw({solar,p:{x,y:z},height:y,yaw:0,start:0},age,reduced,scale)
+  }
+  return {draw,preview,finish(){for(const pool of all)pool.finish()}}
 }

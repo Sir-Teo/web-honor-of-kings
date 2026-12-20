@@ -119,11 +119,16 @@ export function rangedStage(body,id,assets,place){
     const flare=place('flares',x,y,z,1,k,-Math.PI/2,-Math.PI/2)
     flare.scale.set(length/.7,width/.1,1)
   }
-  function bow(slot,t,remaining,aspect){
+  function bow(slot,t,remaining,aspect,reduced){
+    const span=Math.min(1,aspect)
     if(!slot){
       if(remaining)return
       const p=(t-6/30)/.62
-      if(p<0||p>1)return
+      if(p>=1){
+        for(let i=-1;i<=1;i++)assets.impacts?.preview('volley',i*.58,1.58+i*.16,2.52,t-.82,.38*span,reduced)
+        return
+      }
+      if(p<0)return
       for(let i=-1;i<=1;i++){
         const x=i*(.14+.44*p),y=1.58+i*.16,z=.62+p*1.9,k=fade(p,1)
         place('arrows',x,y,z,1.36,k,0,i*.26)
@@ -139,7 +144,10 @@ export function rangedStage(body,id,assets,place){
       const beam=place('beams',0,2.42*(1-Math.min(1,p*p)),.57,1,k,0,t*3)
       beam.scale.set(9,7,11).multiplyScalar(k)
     }else{
-      const age=t-.38,k=fade(age,1.13)
+      // Leave the last half second of Spell3 for the phoenix landing.
+      const age=t-.38,end=.74
+      const k=fade(age,end)
+      assets.impacts?.preview('sun',.12*end,1.52-.56*end-.38*span,.55+end*1.46,age-end,.3*span,reduced)
       if(!k)return
       bird.visible=true
       bird.scale.setScalar(Math.min(.4,aspect*.38)*k)
@@ -153,10 +161,10 @@ export function rangedStage(body,id,assets,place){
       }
     }
   }
-  return (slot,t,remaining,aspect,progress)=>{
+  return (slot,t,remaining,aspect,progress,reduced)=>{
     if(bird)bird.visible=false
     if(slot==null||t<0)return
-    if(id===169)bow(slot,t,remaining,aspect)
+    if(id===169)bow(slot,t,remaining,aspect,reduced)
     if(id===142)flame(place,slot,t,remaining,progress)
     if(id===152)ice(place,slot,t,assets)
   }

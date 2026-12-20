@@ -31,7 +31,7 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base){
 
 // Match offsets include the 1.25 battlefield scale. Shorten the flight in
 // the viewer so the shot remains visible when the model is turned sideways.
-export function previewShots(id,index,t,span,place,facing){
+export function previewShots(id,index,t,span,place,facing,impacts,reduced){
   const origins=launches[id]
   if(!origins)return
   const triple=tripleShot(id,index)
@@ -39,11 +39,15 @@ export function previewShots(id,index,t,span,place,facing){
   function fire(origin,delay,offset,duration){
     const [frame,,forward,side,height]=origin
     const age=t-frame/30-delay
-    if(age<0||age>=duration)return
-    const p=age/duration,k=Math.min(1,(1-p)*4)
+    if(age<0)return
+    const p=Math.min(1,age/duration),k=Math.min(1,(1-p)*4)
     const spread=offset*(.12+.25*p)
     const x=-side/1.25+spread,y=height/1.25+spread*.44+(1.1-height/1.25)*p*.45
     const z=forward/1.25+p*1.95*span
+    if(age>=duration){
+      if(id===169&&!offset)impacts?.preview('basic',x,y,z,age-duration,.44*span,reduced)
+      return
+    }
     const shot=(key,size,yaw=0)=>place(key,x,y,z,size,k,0,yaw)
     if(id===169){
       shot('arrows',1.45)

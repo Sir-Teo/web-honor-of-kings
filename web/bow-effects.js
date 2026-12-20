@@ -7,12 +7,13 @@ import {inSight} from './vision.js'
 import {sunSpeed} from './hou-yi.js'
 import {bowImpacts} from './bow-impacts.js'
 
-export async function bowPools(scene){
+export async function bowPools(scene,low=false){
   const loader=new T.TextureLoader()
-  const [data,arrowMap,flareMap,lightMap,makeBird,clip]=await Promise.all([
+  const [data,arrowMap,flareMap,lightMap,makeBird,clip,impacts]=await Promise.all([
     fetch('assets/bow.json').then(r=>r.json()),
     loader.loadAsync('assets/bow-arrow.png'),loader.loadAsync('assets/bow-flare.png'),
-    loader.loadAsync('assets/bow-light.png'),bodyFactory('phoenix'),motion('phoenix','fly')
+    loader.loadAsync('assets/bow-light.png'),bodyFactory('phoenix'),motion('phoenix','fly'),
+    bowImpacts(scene,low).catch(console.warn)
   ])
   const arrows=effectPool(scene,data.arrow,arrowMap,{color:0xffda64})
   const flares=effectPool(scene,data.flare,flareMap,{blending:T.AdditiveBlending})
@@ -29,13 +30,11 @@ export async function bowPools(scene){
     scene.add(bird)
     return {bird,tips}
   }
-  return {pools:{arrows,flares,rings,beams},...spawn(),clip,spawn}
+  return {pools:{arrows,flares,rings,beams},...spawn(),clip,spawn,impacts}
 }
 
 export async function bowEffects(scene,game){
-  const [{pools:{arrows,flares,rings,beams},bird,clip,tips,spawn},impacts]=await Promise.all([
-    bowPools(scene),bowImpacts(scene,game.settings.quality==='eco').catch(console.warn)
-  ])
+  const {pools:{arrows,flares,rings,beams},bird,clip,tips,spawn,impacts}=await bowPools(scene,game.settings.quality==='eco')
   const birds=[{bird,tips}]
   // The flare quad starts at its leading edge and extends along local -X.
   function trail(x,y,z,yaw,length,width,slope=0){

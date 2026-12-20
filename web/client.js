@@ -520,7 +520,7 @@ function draft(library=false,setup){
       model.scale.multiplyScalar(previewScale(h.id))
       lightBody(model,settings.quality)
       scene.add(model)
-      stageEffects(body,h.id).then(draw=>{body.showSkill=draw}).catch(console.warn)
+      stageEffects(body,h.id,settings.quality).then(draw=>{body.showSkill=draw}).catch(console.warn)
       stage.replaceChildren(renderer.domElement)
       actions.hidden=false
       viewer.ready(true)
