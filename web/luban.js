@@ -3,7 +3,7 @@ import {muzzles} from './assets/shot-origins.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketSpeed,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -83,7 +83,10 @@ function explode(g,b){
   const radius=grenade?3.5:rocket?rocketBlast:3
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
-  if(rocket)ring.cannon=true
+  if(rocket){
+    ring.cannon=true
+    ring.mapHit=b.mapHit
+  }
   else ring.ordnance=kind
   for(const e of enemies(g,u,center,radius)){
     const missing=e.max-e.hp
@@ -138,7 +141,7 @@ export function advanceLuban(g,dt){
     const step=dt*rocketSpeed
     const contact=intercept(g,r,step,rocketRadius)
     if(contact){
-      explode(g,{...r,center:contact.first})
+      explode(g,{...r,center:contact.first,mapHit:mapContact(r,contact.distance)})
       return false
     }
     r.x+=r.dx*step;r.y+=r.dy*step

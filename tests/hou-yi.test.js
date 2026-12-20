@@ -91,6 +91,7 @@ test('Burning Sun Arrow travels past minions, can be intercepted and splashes wi
   step(7)
   assert.equal(g.sunArrows.length,0)
   assert.equal(guard.hp,3200)
+  assert.deepEqual(g.fx.find(f=>f.solar==='sun').mapHit,{team:p.team,x:38,y:50})
   assert.ok(guard.stun-g.time>1.5)
   assert.equal(e.hp,10000)
   assert.equal(side.hp,1200)

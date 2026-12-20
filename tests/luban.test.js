@@ -43,6 +43,7 @@ test('Shark Cannon passes minions, can be dodged and detonates on a late interce
   assert.deepEqual(impact.p,{x:64,y:50})
   other.x+=5
   assert.equal(impact.p.x,64)
+  assert.deepEqual(impact.mapHit,{team:u.team,x:62.5,y:50})
   advance(13)
   assert.ok(!g.fx.includes(impact))
 })

@@ -40,7 +40,7 @@ test('defeat preserves visible forms, removes targeting and clears on respawn',(
     Object.assign(p,{x:50,y:50,armorUntil:id===193?7:0,legacyUntil:id===537?7:0})
     Object.assign(e,{x:51,y:50})
     g.hurt(e,p,50000,false,true)
-    assert.deepEqual(p.defeat,{at:0,legacy:id===537,armored:id===193,visible:true})
+    assert.deepEqual(p.defeat,{at:0,x:50,y:50,legacy:id===537,armored:id===193,visible:true})
     assert.ok(!g.enemies(e,20).includes(p))
     g.time=p.deadUntil
     g.tick(.01)

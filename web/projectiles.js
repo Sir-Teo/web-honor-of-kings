@@ -15,6 +15,12 @@ export function cannonPush(g,start,dx,dy,e){
 }
 export const oakSpeed=32,daggerSpeed=30,fireSpeed=31,cinderSpeed=23
 
+// Show the end of the allied projectile's path, even in fog. Never give
+// the map the intercepted hero's identity, center or subsequent motion.
+export function mapContact({u,x,y,dx,dy},distance){
+  return {team:u.team,x:x+dx*distance,y:y+dy*distance}
+}
+
 // Sweep a projectile segment against unit hit circles, including unseen enemies.
 export function intercept(g,{u,x,y,dx,dy},step,radius,units=g.heroes){
   let first=null,distance=Infinity

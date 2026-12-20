@@ -1,7 +1,7 @@
 import {controlDuration} from './boots.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
-import {intercept,sunRadius,sunBlast} from './projectiles.js'
+import {intercept,mapContact,sunRadius,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
 
 export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
@@ -95,6 +95,7 @@ export function advanceSun(g,arrow,dt){
   g.cue(u===g.player?u:first,'169-sun')
   const impact=g.effect('ring',first,first,gold,.5,sunBlast)
   impact.solar='sun'
+  impact.mapHit=mapContact(arrow,distance)
   impact.yaw=Math.atan2(dx,dy)
   for(const e of g.enemies(u,sunBlast,first)){
     if(hit(e,0,e===first?stun:0,0,false,damage))slow(g,e,.3+.15*rank,1)

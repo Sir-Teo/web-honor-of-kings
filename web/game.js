@@ -772,7 +772,7 @@ export class Match{
     v.hunters=null;v.rescue=v.rallyUntil=0;v.link=null;v.rallyEnd=0
     if(v===this.player||v===this.input.order?.target)this.input.order=null
     // Keep the visible form for its final animation, independent of combat buffs.
-    if(v.hero||v.buff||v.skin)v.defeat={at:t,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
+    if(v.hero||v.buff||v.skin)v.defeat={at:t,x:v.x,y:v.y,armored:v.armorUntil>t,legacy:v.legacyUntil>t,visible:!this.concealed(v,this.player.team)}
     if(v.monsterStrike)v.monsterStrike=null
     v.purifyUntil=v.rageUntil=v.guardUntil=v.weakenedUntil=v.sprintUntil=0
     v.pitSunder=v.pitWeakness=0

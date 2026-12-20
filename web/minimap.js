@@ -121,9 +121,9 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
   }
   const icons={}
   const structures=['tower','shield','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
-  const pairs=[...structures,'rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
+  const pairs=[...structures,'fallen','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
-  const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
+  const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow','struck',
     'vanguard','shadow','tempest','portal','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
@@ -272,7 +272,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
       ctx.restore()
       if(u.hp<=u.max*.25&&dying.naturalWidth){
         ctx.save()
-        ctx.globalAlpha=reduced?.matches?.45:.42+.22*Math.sin(game.time*6)
+        ctx.globalAlpha=reduced?.matches ? .45 : .42+.22*Math.sin(game.time*6)
         ctx.drawImage(dying,left,top,w,h)
         ctx.restore()
       }
@@ -429,6 +429,30 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
   function blast(impact){
     if(impact)circle(impact.center.x,impact.center.y,impact.radius)
   }
+  function struck(f){
+    const {team,x,y}=f.mapHit
+    if(team!==player.team||!icons.struck.naturalWidth)return
+    const progress=(game.time-f.start)/f.duration
+    if(progress<0||progress>=1)return
+    const r=reduced?.matches?17:15+6*progress
+    ctx.save()
+    ctx.globalAlpha=reduced?.matches ? .6 : Math.min(1,2*(1-progress))
+    ctx.drawImage(icons.struck,x*scale-r,y*scale-r,2*r,2*r)
+    ctx.restore()
+  }
+  function fallen(u){
+    // Visibility was recorded before death cleared stealth. Scouting
+    // this spot later must never reveal an unwitnessed defeat.
+    const d=u.defeat
+    if(!d?.visible||u.sanctuary||!(u.deadUntil>game.time))return
+    const age=game.time-d.at
+    const img=icons[u.team===player.team?'fallen-blue':'fallen-red']
+    if(age<0||age>=3||!img.naturalWidth)return
+    ctx.save()
+    if(!reduced?.matches)ctx.globalAlpha=Math.min(1,2*(3-age))
+    ctx.drawImage(img,d.x*scale-10,d.y*scale-8,20,16)
+    ctx.restore()
+  }
   function support(ship){
     const left=ship.until-game.time
     if(ship.team!==player.team||left<=0)return
@@ -466,6 +490,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
       ctx.stroke()
     }
     for(const ship of game.airships)support(ship)
+    for(const u of game.heroes)if(!u.hp)fallen(u)
     shotGuide(impact)
     // The yellow atlas disk sits behind the portrait and its health gauge.
     if(impact)highlight(impact.target)
@@ -481,5 +506,5 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
-  return {draw,shade,aimDetail,marker,frame,blast,signal,orders,icons}
+  return {draw,shade,aimDetail,marker,frame,blast,struck,signal,orders,icons}
 }
