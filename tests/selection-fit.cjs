@@ -4,7 +4,7 @@ const launch=require('./launch-browser.cjs')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height] of [[1280,720],[740,320],[390,844],[320,568],[768,1024]]){
+    for(const [width,height] of [[1024,768],[1280,720],[740,320],[390,844],[320,568],[768,1024]]){
       const touch=width<800
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
       const errors=[]

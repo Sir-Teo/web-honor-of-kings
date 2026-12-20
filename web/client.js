@@ -86,7 +86,7 @@ function help(){
         <p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p>
       </details>
       <details name="howTo"><summary><img src="assets/lobby-heroes.png" alt="">Hero selection and loadouts</summary>
-        <p>Tap the heading or press / to find a hero.</p>
+        <p>Tap the heading or press / to find a hero. In landscape, scroll the grid or use the arrow keys. Open the full gallery with the tab beside the grid.</p>
         <p>Tap Team view or press Y to see your five heroes. Tap your hero or press 1 to choose your lane. Tap an ally or press 2–5 to edit the team. Return with Hero view, Y or Escape.</p>
         <p>Tap the hero model or press Space to preview attacks. Drag or hold Shift and press the left or right arrow to rotate. Press 0 to face forward. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose the passive icon or press P. Tap its name or press D to compare levels 1, 8 and 15 with and without Arcana. Use the same controls on active skills to compare ranks.</p>
         <p>Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
@@ -141,7 +141,8 @@ function draft(library=false,setup){
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space Shift+ArrowLeft Shift+ArrowRight 0" aria-label="Preview basic attack" title="Tap to attack · Drag or Shift + ←/→ to rotate · 0 to face front"></div>
   <div class="selectionTools"><div class="poseTools"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="heroView" title="View hero (C)" aria-keyshortcuts="C" aria-label="View hero" aria-expanded="false" aria-controls="heroViewer" hidden><img src="assets/viewer-camera.png" alt=""><span>View</span></button></div>
   <div class="draftSetup"><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div></div><aside class="team"></aside><section class="bio"></section>
-  <footer><nav class="roster">${heroes.map(h=>`<button><img src="${art(h)}">${totals[h.id]?emblem(totals[h.id]):''}<span>${h.name}</span></button>`).join('')}</nav>
+  <footer><nav class="roster" aria-label="Heroes">${heroes.map(h=>`<button><img src="${art(h)}" alt="">${totals[h.id]?emblem(totals[h.id]):''}<span>${h.name}</span></button>`).join('')}</nav>
+  <button id="expandRoster" aria-label="Show all heroes" aria-haspopup="dialog" title="Browse heroes (/)"></button>
   ${practice?`<div class="confirm"><button id="practice" class="gold" aria-keyshortcuts="X Enter" aria-haspopup="dialog">Opponent ›</button></div>`:
     library?`<div class="libraryActions"><div class="confirm"><button class="gold">Select hero</button></div>
     <button id="practice" aria-haspopup="dialog" aria-keyshortcuts="X" title="Practice (X)"><img src="assets/practice-light.png" alt="">Practice</button></div>`:
@@ -168,8 +169,15 @@ function draft(library=false,setup){
   }
   favorite.onclick=()=>toggle(pick)
   let fixedLane=setup?.fixedLane||''
-  const browse=search=>gallery(dialog,pick,saved,toggle,i=>cards.get(heroes[i]).click(),search,search?'':fixedLane,totals)
+  const browse=search=>gallery(dialog,pick,saved,toggle,i=>{
+    const selected=cards.get(heroes[i])
+    selected.click()
+    selected.focus({preventScroll:true})
+  },search,search?'':fixedLane,totals)
   root.querySelector('.browse').onclick=()=>browse(false)
+  const expand=root.querySelector('#expandRoster')
+  expand.onclick=()=>browse(false)
+  const gridOpen=()=>expand.offsetWidth>0
   const arcanaPick=root.querySelector('#arcanaPick')
   arcanaPick.onclick=()=>editArcana(dialog,pick,settings.arcana,save)
   const heroStats=root.querySelector('#heroStats')
@@ -193,7 +201,7 @@ function draft(library=false,setup){
     if(!library)updateTeam()
   })
   roster.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+    if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||gridOpen())return
     e.preventDefault()
     roster.scrollLeft+=e.deltaY*(e.deltaMode===1?32:1)
   },{passive:false})
@@ -232,6 +240,13 @@ function draft(library=false,setup){
     }
     if(k==='0'){
       turn=0
+    }else if((k==='arrowup'||k==='arrowdown')&&gridOpen()){
+      e.preventDefault()
+      // Wrap within a column, even if the last row has a single hero.
+      const at=ordered.indexOf(pick),column=at%2
+      const last=column+2*Math.floor((ordered.length-1-column)/2)
+      const next=at+(k==='arrowup'?-2:2)
+      cycleHero((next<0?last:next>last?column:next)-at)
     }else if(k==='arrowright'||k==='arrowleft'){
       e.preventDefault()
       const step=k==='arrowright'?1:-1
@@ -271,7 +286,7 @@ function draft(library=false,setup){
   }
   function dispose(){
     window.removeEventListener('keydown',draftKeys)
-    revision++;observer.disconnect();renderer?.setAnimationLoop(null)
+    revision++;observer.disconnect();rosterObserver.disconnect();renderer?.setAnimationLoop(null)
     teamView?.dispose();releaseHero();lighting?.dispose();renderer?.dispose()
   }
   root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
@@ -297,6 +312,9 @@ function draft(library=false,setup){
   }
   const observer=new ResizeObserver(resize)
   observer.observe(stage)
+  const revealPick=()=>cards.get(pick).scrollIntoView({block:'nearest',inline:'nearest'})
+  const rosterObserver=new ResizeObserver(revealPick)
+  rosterObserver.observe(roster)
   const actions=root.querySelector('#heroActions')
   const viewer=heroViewer(root,stage,actions,cycleHero,reduced,on=>{
     // A late skill download must not overwrite a manually selected rig.
@@ -536,7 +554,7 @@ function draft(library=false,setup){
       button.title=recommended?'Recommended for '+fixedLane:''
       roster.append(button)
     }
-    cards.get(pick).scrollIntoView({block:'nearest',inline:'nearest'})
+    revealPick()
   }
   function updateTeam(){
     const allies=teamFor(assignment,pool)
@@ -571,7 +589,7 @@ function draft(library=false,setup){
     const token=++revision,selection=++request
     skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=0;preview=null
     for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
-    root.querySelector('.roster [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
+    revealPick()
     if(library)root.querySelector('.team').innerHTML=
       `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
     const [passive,effect]=passives[h.id]
