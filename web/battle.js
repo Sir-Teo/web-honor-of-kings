@@ -253,6 +253,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i){
+    g.input.previewAt=g.time
     statuses.close()
     tip.hide()
     g.input.bufferedSkill=g.input.bufferedAttack=null

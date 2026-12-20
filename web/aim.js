@@ -59,7 +59,7 @@ export function indicators(){
     const img=sprites[name]=new Image()
     img.src='assets/aim-'+name+'.png'
   }
-  return (ctx,[x,y],scale,aspect,spec,aim,player)=>{
+  return (ctx,[x,y],scale,aspect,spec,aim,player,groundRing=false)=>{
     const image=(name,...args)=>{
       const img=sprites[name]
       if(img.naturalWidth)ctx.drawImage(img,...args)
@@ -89,7 +89,7 @@ export function indicators(){
       }
     }else if(spec.kind==='area'||spec.kind==='self'){
       const d=spec.reach
-      image('range',-d,-d,2*d,2*d)
+      if(!groundRing)image('range',-d,-d,2*d,2*d)
       if(spec.kind==='self'&&spec.inner)zone(0,0,spec.inner)
       if(spec===burst){
         image('range',-spec.dread,-spec.dread,2*spec.dread,2*spec.dread)

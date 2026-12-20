@@ -14,7 +14,7 @@ async function run(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.shown=n=>scene.getObjectByName(n)?.visible;renderer.render(scene,camera)')
-          .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player)','window.previewReach=spec.reach;drawAim(ctx,screen(player),s,aspect,spec,direction,player)')
+          .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)','{window.previewReach=spec.reach;drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)}')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

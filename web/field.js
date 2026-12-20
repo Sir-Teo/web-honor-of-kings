@@ -23,6 +23,8 @@ import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {attackIndicator,rangePose} from './attack-range.js'
+import {rangeAssets} from './range-layer.js'
+import {skillRing,skillIndicators} from './skill-indicators.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
@@ -155,6 +157,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       surfaces[key]=await controlTexture(key)
     })
   }
+  const rangeArt=rangeAssets(tex)
   const core=[
     terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),
     winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex),
@@ -162,7 +165,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     active.some(h=>h.id===105)&&slamSprites(ctx,game,!!renderer),
     !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
     !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
-    targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex)
+    targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex,rangeArt),
+    skillIndicators(renderer&&scene,tex,rangeArt)
   ]
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
@@ -186,7 +190,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }finally{lineup.dispose()}
   }
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
-    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange]=
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing]=
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
@@ -993,6 +997,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
       ending==null&&game.input.spectator)
     const range=rangePose(game)
+    const indicator=!impact&&skillRing(game)
+    if(renderer)drawSkillRing(indicator,displayPoint(player),reduced.matches)
     if(renderer)drawAttackRange(range,displayPoint(player))
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
     const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
@@ -1032,6 +1038,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flat.actors.shade?.(ctx,models,screen,s,t,w,h)
       flowers?.paint(ctx,screen,s)
       drawAttackRange(range,displayPoint(player),ctx,screen,s,aspect)
+      drawSkillRing(indicator,displayPoint(player),reduced.matches,ctx,screen,s,aspect)
       targets.paint(ctx,screen,s,aspect)
       if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
@@ -1306,7 +1313,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       ctx.save()
       ctx.globalAlpha=.8
-      drawAim(ctx,screen(player),s,aspect,spec,areaAim,player)
+      drawAim(ctx,screen(player),s,aspect,spec,areaAim,player,!!indicator)
       ctx.restore()
     }
     if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
@@ -1973,7 +1980,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const e=game.input.castTarget
         if(e)ring(...screen(e),2*s,'#ffda72',3)
       }
-      drawAim(ctx,screen(player),s,aspect,spec,direction,player)
+      if(!indicator||spec.inner||spec.kind==='area')
+        drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)
       if(game.input.collision&&collisionIcon.naturalWidth){
         const [x,y]=screen(game.input.collision)
         const height=Math.max(24,Math.min(40,s*1.65))
