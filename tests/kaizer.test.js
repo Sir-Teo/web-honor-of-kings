@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {readFileSync} from 'node:fs'
+import {animate,instantiate} from '../web/models.js'
+import {Vector3} from '../web/lib/three.module.min.js'
+import {groundTempest,tempestPoint} from '../web/kaizer.js'
+import {frameMotion} from '../web/frame-motion.js'
 
 function arena(){
   const g=new Match(heroes.find(h=>h.id===193)),u=g.player,[a,b]=g.heroes.slice(5)
@@ -109,4 +114,85 @@ test('Blade Tempest tracks both impacts and Invincible Warrior pulses follow Kai
   assert.equal(effects.find(f=>f.kaizer==='transform').p.y,51)
   assert.equal(pulses.length,16)
   assert.ok(pulses.every(f=>f.p.y===52&&f.r===4))
+})
+
+for(const armored of [false,true])test('Blade Tempest resolves on the APK sword sweep in '+(armored?'armor':'base form'),()=>{
+  const load=suffix=>JSON.parse(readFileSync('web/assets/193'+suffix+'.json'))
+  const {nodes,parts}=load(''),model=instantiate(nodes,parts,null,{},null,true)
+  const clip=load(armored?'-spell2_1_suit':'-spell2_1')
+  const blade=armored?model.suit:model.normal,joints=blade.geometry.attributes.skinIndex
+  const root=model.getObjectByName('Bip001'),prop=model.getObjectByName('Bip001 Prop1')
+  const contact=armored?10:8
+  const tips=[]
+  for(let frame=0;frame<=contact+1;frame++){
+    animate(model,clip,frame/clip.rate,false,true)
+    groundTempest(root.position,frame,armored)
+    assert.ok(root.position.y>.45)
+    if(frame<=contact)assert.equal(Math.abs(root.position.z),0)
+    model.updateMatrixWorld(true)
+    const pivot=prop.getWorldPosition(new Vector3())
+    let tip
+    for(let i=0;i<joints.count;i++){
+      if(blade.skeleton.bones[joints.getX(i)]!==prop)continue
+      const p=blade.getVertexPosition(i,new Vector3()).applyMatrix4(blade.matrixWorld)
+      if(!tip||p.distanceTo(pivot)>tip.distanceTo(pivot))tip=p
+    }
+    tips.push(tip)
+  }
+  assert.ok(tips[contact].z>tips[contact-1].z&&tips[contact].z>tips[contact+1].z)
+  for(const speed of [0,150]){
+    const {g,u,a}=arena()
+    u.bonus.speed=speed
+    u.empowered=4
+    if(armored)u.armorUntil=2
+    a.shield=0
+    const hp=a.hp
+    g.attack(u,a)
+    const {end}=u.tempestDash
+    assert.ok(Math.abs(end/u.busy*(clip.rows.length-1)-contact)<1e-6)
+    assert.equal(u.swingMotion.contact,end)
+    g.tick(end-.0001)
+    assert.equal(a.hp,hp)
+    g.tick(.0002)
+    assert.ok(a.hp<hp)
+    assert.equal(u.x,54.5)
+    assert.equal(g.shots.length,0)
+    assert.equal(g.fx.find(f=>f.sweep)?.sweep.kind,armored?'armored':'cut')
+    const after=a.hp
+    g.tick(.12)
+    assert.equal(a.hp,after)
+  }
+})
+
+test('a stun, a new life or an evasion cancels the dash hit and on-hit effects',()=>{
+  for(const cancel of [(u,v)=>u.stun=1,(u,v)=>u.life++,(u,v)=>v.life++,(u,v)=>v.x+=5,(u,v)=>v.untargetableUntil=.05]){
+    const {g,u,a}=arena()
+    u.empowered=u.crimson=4
+    const before=a.hp
+    g.attack(u,a)
+    cancel(u,a)
+    g.tick(.03)
+    if(u.stun)assert.equal(u.x,50)
+    g.tick(.14)
+    assert.equal(a.hp,before)
+    assert.ok(!a.burn&&!u.tempestDash&&!g.fx.some(f=>f.sweep))
+  }
+})
+
+test('the camera and rig can sample the dash between ticks without advancing damage',()=>{
+  const {g,u,a}=arena()
+  const view=frameMotion(g),before=a.hp
+  u.empowered=4
+  g.attack(u,a)
+  view.capture()
+  g.tick(1/30)
+  const x=u.x
+  for(const remainder of [0,1/120,1/60,1/40]){
+    view.prepare(remainder)
+    view.project(()=>true)
+    const point=view.point(u)
+    assert.equal(point.x,tempestPoint(u.tempestDash,view.flight.time).x)
+    assert.equal(u.x,x)
+    assert.equal(a.hp,before)
+  }
 })

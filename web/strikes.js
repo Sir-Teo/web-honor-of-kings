@@ -7,7 +7,7 @@ import {enhancedDamage} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
 import {featherPower} from './garuda.js'
 import {bowPower,stacks} from './hou-yi.js'
-import {armorAttack,isolatedMultiplier} from './kaizer.js'
+import {armorAttack,isolatedMultiplier,bladeDashBonus} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barragePower} from './luban.js'
@@ -31,7 +31,7 @@ export function strike(g,u,v,power){
   if(id===105&&!building)power+=heavyDamage(u)
   if(id===129&&u.empowered>t)power+=dianDamage(u,0,t)
   if(id===193){
-    if(u.empowered>t)power+=130+32*(u.ranks[1]-1)+.35*((u.bonus?.attack||0)+armorAttack(u,t))
+    if(u.empowered>t)power+=bladeDashBonus(u.ranks[1]-1,(u.bonus?.attack||0)+armorAttack(u,t))
     if(!building&&!g.enemies(u,3,v).some(e=>e!==v&&!structure(e)))power*=isolatedMultiplier
   }
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0

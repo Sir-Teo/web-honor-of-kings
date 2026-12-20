@@ -3,6 +3,7 @@ import {inSight} from './vision.js'
 import {intercept,rocketRadius,rocketSpeed,sunRadius} from './projectiles.js'
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
+import {tempestPoint} from './kaizer.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
@@ -39,15 +40,17 @@ export function frameMotion(game,hidden){
     return start+dt*fraction
   }
   function point(u){
-    if(fraction===1||!u.hp||!u.moving&&!u.sweepDash)return u
+    if(fraction===1||!u.hp||!u.moving&&!u.sweepDash&&!u.tempestDash)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u
     if(s.frame!==frame){
-      if(u.sweepDash){
-        if(u.stun>game.time||u.sweepDash.life!==u.life||hidden?.has(u))return u
+      const dash=u.sweepDash||u.tempestDash
+      if(dash){
+        if(u.stun>game.time||dash.life!==u.life||hidden?.has(u))return u
         // Unlike free walking, this stroke has a known landing and fixed
         // clock. Keep pose, camera and the leading effect on one sample.
-        const p=sweepPoint(u.sweepDash,game.time+(game.time-start)*fraction)
+        const sample=u.tempestDash?tempestPoint:sweepPoint
+        const p=sample(dash,game.time+(game.time-start)*fraction)
         s.x=p.x;s.y=p.y
         s.runDistance=u.runDistance
         s.frame=frame

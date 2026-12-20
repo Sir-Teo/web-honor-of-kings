@@ -1,5 +1,6 @@
 import {battleSkills} from './battle-skills.js'
 import {frameMotion} from './frame-motion.js'
+import {groundTempest} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
@@ -825,7 +826,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===193){
           const armored=defeat?defeat.armored:u.armorUntil>t
           setArmor(m,armored,defeat||reduced.matches?undefined:8-(u.armorUntil-t))
-          if(armored&&m.clips[a+'_Suit'])a+='_Suit'
+          const suitMotion=a==='Spell2_1'?u.swingMotion?.tempestArmor??armored:armored
+          if(suitMotion&&m.clips[a+'_Suit'])a+='_Suit'
         }
         const legacy=defeat?defeat.legacy:u.legacyUntil>t
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
@@ -862,7 +864,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           m.rotation.y=u.runYaw??m.rotation.y
         }
         if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
-          const fraction=(t-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
+          const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):t
+          const fraction=(clock-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }
         if(m.blades&&/^Spell[12](_Suit)?$/.test(a))elapsed=Math.min(.999,elapsed/.65)*(clip.rows.length-1)/clip.rate
@@ -875,6 +878,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,pose?.elapsed??elapsed)
         else if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
         else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
+        if(m.dashRoot&&a.startsWith('Spell2_1'))groundTempest(m.dashRoot.position,elapsed*clip.rate,a.endsWith('_Suit'))
         if(u.swingMotion&&!pose&&!defeat&&!stunned){
           const swing=swingPose(u,a,t,legacy,ground.runDistance)
           if(swing){
@@ -887,8 +891,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
             }
           }
         }
-        // Both follow-up clips dip Bip001 below the floor around frame 5.
-        if(m.dashRoot&&a.startsWith('Spell2_1'))m.dashRoot.position.y=Math.max(.55,m.dashRoot.position.y)
         // Compress only the excess height so the apex clears the HUD.
         if(m.leapRoot&&(a==='Spell3_1'||a==='Spell3')){
           const root=m.leapRoot.position

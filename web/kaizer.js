@@ -2,9 +2,13 @@ import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
 import {shape} from './aim.js'
+import {swingRelease} from './attack-motion.js'
+import {dashLanding} from './nav.js'
+import {destination} from './lu-bu.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
+export const bladeDashBonus=(rank,bonus)=>130+rank*32+.35*bonus
 export const isolatedMultiplier=1.5
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
@@ -108,15 +112,49 @@ export function advanceBlade(g,u,dt){
   }
 }
 
-// The follow-up clip reaches the target in the first quarter of the swing.
+// The sword tip crosses the forward arc between frames 8 and 9 of
+// Spell2_1 and at frame 10 of Spell2_1_Suit. Both clips fit the attack lock.
+const contactFrame=armored=>armored?10:8
+export function beginTempest(u,shot){
+  const start=u.attackAt,armored=u.armorUntil>start
+  const end=start+(u.busy-start)*contactFrame(armored)/(armored?51:37)
+  const from={x:u.x,y:u.y}
+  const to=dashLanding(from,u.face,Math.max(0,distance(u,shot.v)-1.5))
+  u.action='Spell2_1'
+  u.empowered=0
+  swingRelease(u,end)
+  u.swingMotion.tempestArmor=armored
+  u.tempestDash={from,to,start,end,shot,life:u.life}
+  shot.meleeAt=end
+  shot.reach=u.range
+  shot.sweep={kind:armored?'armored':'cut',reverse:0}
+}
+
+// Both follow-up clips move Bip001 several units forward on frame 1 and
+// below ground through frame 6. Use the dash for translation until contact,
+// then blend back into the clip's own recovery over the following four frames.
+export function groundTempest(root,frame,armored){
+  if(frame<7)root.y=.95-(armored?.06:0)*frame/7
+  root.z*=Math.max(0,Math.min(1,(frame-contactFrame(armored))/4))
+}
+
+export function tempestPoint({from,to,start,end},t){
+  if(t>=end)return to
+  const a=Math.max(0,(t-start)/(end-start))
+  const f=a*a*(3-2*a)
+  return destination(from,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f})
+}
+
 export function advanceTempest(g,u){
-  const {from,to,start,end,shot}=u.tempestDash
-  if(g.concealed(shot.v,u.team))shot.done=true
-  const f=Math.min(1,(g.time-start)/(end-start))
-  u.x=from.x+(to.x-from.x)*f
-  u.y=from.y+(to.y-from.y)*f
-  if(f<1)return
+  const {life,end,shot}=u.tempestDash
+  if(!u.hp||u.life!==life||u.stun>g.time||u.action!=='Spell2_1'){
+    u.tempestDash=null
+    return
+  }
+  if(!targetable(shot.v,g.time,shot.life)||g.concealed(shot.v,u.team))shot.done=true
+  Object.assign(u,tempestPoint(u.tempestDash,g.time))
+  if(g.time<end)return
   u.tempestDash=null
-  if(!shot.done&&shot.v.hp&&shot.v.life===shot.life&&distance(u,shot.v)<=u.range)
-    g.shots.push({...shot,x:u.x,y:u.y})
+  u.sweepLandedAt=end
+  if(!shot.done&&distance(u,shot.v)<=u.range)g.shots.push(shot)
 }

@@ -43,7 +43,7 @@ import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,fle
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack} from './devara.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
-import {castKaizer,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
+import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
@@ -887,12 +887,6 @@ export class Match{
       if((critical&&criticalClips.has(u.hero.id))||result.hammer)u.action='Atk4'
       if(u.hero.id===105)ramHits=heavyStrike(u,v,critical)
       if(cleave)u.empowered=0
-      if(u.hero.id===193&&u.empowered>t){
-        const landing=shift(u,u.face,Math.max(0,dist(u,v)-1.5))
-        if(open(landing.x,landing.y))u.tempestDash={from:pos(u),to:landing,start:t,end:t+.13}
-        u.empowered=0
-        u.action='Spell2_1'
-      }
       if(result.hammer){
         u.hammer=0
         hammer={damage:result.hammer,slow:hammerSlow(u)}
@@ -907,7 +901,7 @@ export class Match{
     const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.skin&&u.kind==='minion')windup(shot)
     if(cleave)beginCleave(this,u,v,shot)
-    else if(u.tempestDash)u.tempestDash.shot=shot
+    else if(u.hero?.id===193&&empowered)beginTempest(u,shot)
     else{
       if(u.hero&&u.hero.range>4)rangedShot(shot)
       else if(u.hero){

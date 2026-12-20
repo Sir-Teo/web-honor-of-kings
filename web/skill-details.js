@@ -7,7 +7,7 @@ import {shadowDamage,shadowCooldown} from './gao.js'
 import {commonCooldown,smiteDamage} from './common.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
-import {bladeDamage,tempestDamage,armorAttack,armorBlock} from './kaizer.js'
+import {bladeDamage,tempestDamage,bladeDashBonus,armorAttack,armorBlock} from './kaizer.js'
 import {ramDamage,magmaShield,tremorDamage} from './lian-po.js'
 import {slashDamage,soulDamage,leapDamage,sweepHealing,shieldPerSoul,soulSlow,ringDefense} from './lu-bu.js'
 import {recoveryRate} from './kits.js'
@@ -44,7 +44,8 @@ export function skillDetails(p,i,t){
     }
     case 193:{
       const attack=a+armorAttack(p,t)
-      return [!i?value(bladeDamage(r,attack)):i===1?value(tempestDamage(r,attack),'per hit before isolation'):value(armorBlock(p),'blocked per hit')]
+      if(i===1)return [value(tempestDamage(r,attack),'per hit before isolation'),value(bladeDashBonus(r,attack),'extra dash damage')]
+      return [!i?value(bladeDamage(r,attack)):value(armorBlock(p),'blocked per hit')]
     }
     case 105:return [!i?value(ramDamage(r,p))+' + 5% max HP':i===1?value(magmaShield(r,p),'shield'):value(tremorDamage(r,p),'first outer hit')]
     case 123:{
