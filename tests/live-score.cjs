@@ -105,7 +105,11 @@ async function run(){
         g.spellReports.clear()
         g.heroes[2].deadUntil=g.time-1
       })
-      await p.waitForFunction(()=>document.querySelector('#liveScore header em').textContent==='26')
+      // A HUD refresh can observe the updated score before the next 30 Hz
+      // simulation step actually revives the ally.
+      await p.waitForFunction(()=>g.heroes[2].hp>0&&
+        document.querySelector('#liveScore header em').textContent==='26'&&
+        !document.querySelectorAll('.livePortrait em')[2].textContent)
       assert.deepEqual(await p.locator('.liveValues b').allTextContents(),await report())
       await compare(false)
       assert.equal(await p.locator('.liveYou i:last-of-type b').textContent(),'')
