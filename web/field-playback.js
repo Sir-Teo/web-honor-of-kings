@@ -4,6 +4,7 @@ import {waveTypes} from './waves.js'
 import {spellPlayback} from './spell-recording.js'
 import {signalsAt,gestureAt} from './signal-recording.js'
 import {passiveXP} from './skill-order.js'
+import {restorePortals} from './portal-recording.js'
 
 const skins=new Set([...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'])
 function troop(a){
@@ -61,6 +62,7 @@ export function fieldPlayback(report,track,settings={}){
       if(u.replayXP)u.xp=u.replayXP.xp+passiveXP(u.replayXP.at,t)
       game.units.push(u)
     }
+    restorePortals(game,track,units,t)
     game.fx=[]
     for(let i=floor(eventTimes,t);i>=0&&events[i].at>=t-eventSpan;i--){
       const e=events[i]

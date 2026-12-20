@@ -73,6 +73,53 @@ export function signalPainter(ctx,icons,size,reduced,pending){
   }
 }
 
+// Replays show the full battlefield. Live enemy exits and all arrivals
+// still respect team vision at the destination.
+export function portalPainter(ctx,icons,size,game,reduced){
+  const {player}=game,scale=size/100
+  const visible=p=>game.replay||inSight(game,p,player.team)
+  function entrance({x,y},ready){
+    if(!icons.portal.naturalWidth)return
+    ctx.save()
+    ctx.globalAlpha=ready>game.time?.45:1
+    ctx.drawImage(icons.portal,x*scale-10,y*scale-10,20,20)
+    ctx.restore()
+  }
+  function exit(channel){
+    const {u,v}=channel,allied=u.team===player.team
+    if(!allied&&!visible(v))return
+    const idle=icons.exit,lit=icons['exit-lit']
+    if(!idle.naturalWidth||!lit.naturalWidth)return
+    const x=v.x*scale,y=v.y*scale
+    const start=-Math.PI/2,end=start+2*Math.PI*portalProgress(channel,game.time)
+    ctx.drawImage(idle,x-11,y-11,22,22)
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(x,y)
+    ctx.arc(x,y,16,start,end)
+    ctx.clip()
+    ctx.drawImage(lit,x-11,y-11,22,22)
+    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(x,y,12,end,start+2*Math.PI)
+    ctx.strokeStyle=allied?'#96ffff':'#ff7973'
+    ctx.lineWidth=2
+    ctx.stroke()
+  }
+  function arrival(f){
+    const ring=icons[f.portalTeam===player.team?'hp-blue':'hp-red']
+    if(!ring.naturalWidth||!visible(f.p))return
+    const age=(game.time-f.start)/f.duration
+    if(age<0||age>=1)return
+    const r=reduced?.matches?18:16+9*age
+    ctx.save()
+    if(!reduced?.matches)ctx.globalAlpha=1-age
+    ctx.drawImage(ring,9,9,66,66,f.p.x*scale-r,f.p.y*scale-r,2*r,2*r)
+    ctx.restore()
+  }
+  return {entrance,exit,arrival}
+}
+
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const size=ctx.canvas.width,scale=size/100
@@ -173,6 +220,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     img.src='assets/map-'+key+'.png'
     icons[key]=img
   }
+  const {entrance,exit,arrival}=portalPainter(ctx,icons,size,game,reduced)
   const paint=signalPainter(ctx,icons,size,reduced)
   function signal(field,screen,bars,occupied,w,h){
     const draw=call=>paint(call,game.time,field,screen,bars,occupied,w,h)
@@ -220,12 +268,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.globalAlpha=strongEdge?.72:.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.input.order?.goal)walkRoute(game.input.order)
     else opening()
-    if(game.portal.open&&icons.portal.naturalWidth){
-      const {x,y}=game.sprite.spawn
-      ctx.globalAlpha=game.portal.ready>game.time?.45:1
-      ctx.drawImage(icons.portal,x*scale-10,y*scale-10,20,20)
-      ctx.globalAlpha=1
-    }
+    if(game.portal.open)entrance(game.sprite.spawn,game.portal.ready)
     for(const path of game.paths)if(path){
       ctx.save()
       ctx.beginPath()
@@ -364,38 +407,6 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.save()
     ctx.globalAlpha=alpha
     ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
-    ctx.restore()
-  }
-  function exit(channel){
-    const {u,v}=channel,allied=u.team===player.team
-    if(!allied&&!inSight(game,v,player.team))return
-    const idle=icons.exit,lit=icons['exit-lit']
-    if(!idle.naturalWidth||!lit.naturalWidth)return
-    const x=v.x*scale,y=v.y*scale
-    const start=-Math.PI/2,end=start+2*Math.PI*portalProgress(channel,game.time)
-    ctx.drawImage(idle,x-11,y-11,22,22)
-    ctx.save()
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.arc(x,y,16,start,end)
-    ctx.clip()
-    ctx.drawImage(lit,x-11,y-11,22,22)
-    ctx.restore()
-    ctx.beginPath()
-    ctx.arc(x,y,12,end,start+2*Math.PI)
-    ctx.strokeStyle=allied?'#96ffff':'#ff7973'
-    ctx.lineWidth=2
-    ctx.stroke()
-  }
-  function arrival(f){
-    const ring=icons[f.portalTeam===player.team?'hp-blue':'hp-red']
-    if(!ring.naturalWidth||!inSight(game,f.p,player.team))return
-    const age=(game.time-f.start)/f.duration
-    if(age<0||age>=1)return
-    const r=reduced?.matches?18:16+9*age
-    ctx.save()
-    if(!reduced?.matches)ctx.globalAlpha=1-age
-    ctx.drawImage(ring,9,9,66,66,f.p.x*scale-r,f.p.y*scale-r,2*r,2*r)
     ctx.restore()
   }
   function support(ship){

@@ -4,6 +4,7 @@ import {spellRecorder} from './spell-recording.js'
 import {skillTravel,watchSkills} from './skill-recording.js'
 import {shadowThreat} from './shadow-warning.js'
 import {watchBar} from './bar-recording.js'
+import {portalRecorder} from './portal-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
@@ -77,17 +78,16 @@ function watchTravel(record,u,t,cache){
   const travel=skillTravel(u)
   const before=cache.before??={face:{}}
   const previous=before.t<t&&before.alive&&before.life===u.life
-  const flash=previous&&u.common==='flash'&&u.commonReady>t&&u.commonReady>before.ready
-  // A cast can already have covered ground by its first capture. Keep the
-  // preceding tick so a dash never borrows time from earlier walking.
-  if(previous&&(travel&&!cache.travel||flash)){
+  const blink=previous&&(u.teleportedAt>before.t||u.common==='flash'&&u.commonReady>t&&u.commonReady>before.ready)
+  // Preserve both sides of teleports, including short ones near the caster.
+  if(previous&&(travel&&!cache.travel||blink)){
     if(record.times.at(-1)<before.t)motion(record,before,before.t)
-    if(flash){
+    if(blink){
       record.blinks??=[]
       record.blinks.push(t)
     }
   }
-  const sample=travel||cache.travel||flash
+  const sample=travel||cache.travel||blink
   if(travel!==!!cache.travel)channel(record,'replayTravel',travel,travel&&previous?before.t:t)
   cache.travel=travel
   before.t=t;before.life=u.life;before.alive=!!u.hp;before.ready=u.commonReady||0
@@ -190,6 +190,7 @@ function watchUnit(record,u,t,due,cache){
 export function fieldRecorder(match){
   const actors=[],units=new WeakMap(),events=[],seen=new Map(),shots=[],flying=new Map()
   const spells=spellRecorder(units)
+  const portals=portalRecorder(match,units)
   const warnings=match.heroes.some(u=>u.hero.id===153&&u.team!==match.player.team)
     ?match.heroes.filter(u=>u.team===match.player.team):[]
   let next=0
@@ -229,6 +230,7 @@ export function fieldRecorder(match){
     for(const u of g.heroes)if(u.hero.id===184)
       channel(units.get(u).record,'recipient',units.get(u.recipient)?.id??null,t)
     spells.capture(g)
+    portals.capture()
     // Minions can die and leave the unit list within one tick.
     for(const u of active){
       if(!present.has(u)||u.kind==='minion'&&!u.hp){
@@ -271,6 +273,7 @@ export function fieldRecorder(match){
         if(f.kind==='healing')event.channelUntil=f.until
       }
       events.push(event)
+      if(event.portalArrival)portals.arrivals.push(event)
       seen.set(f,event)
     }
     for(const [f,event] of seen)if(!present.has(f)){
@@ -305,7 +308,7 @@ export function fieldRecorder(match){
       a.points=Int32Array.from(a.points)
     }
     for(const s of shots)s.points=Float32Array.from(s.points)
-    return {version:1,actors,events,shots,spells:spells.finish()}
+    return {version:1,actors,events,shots,spells:spells.finish(),portals:portals.finish()}
   }
   return {capture,finish}
 }

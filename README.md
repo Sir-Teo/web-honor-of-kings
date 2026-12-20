@@ -332,6 +332,8 @@ For a newly recorded match, choose **3D** or press **F** in Replay to follow the
 
 Choose a **Team** entry in **Jump to event** to pause at a signal. Press **Play** to watch the marker move. The overview shows every active signal from your side. In 3D, signals appear within the camera view. A call stops tracking an enemy when your team loses sight of them, even when you follow that enemy in Replay. Quick reports can appear alongside an order. Earlier recordings lack this signal history.
 
+Choose **Teleport** or **Clash Lane portal** in the same menu to follow the caster from the start of the channel. The exit tracks the chosen minion or structure. If two heroes target the same minion, each can finish or cancel independently. The map and 3D views show each arrival on the recorded tick. Small screens use the APK portal and exit icons on the team portraits. Earlier recordings lack these channel events. Run `node --test tests/portal-recording.test.js` and `node tests/portal-replay.cjs` to check the saved match in both views.
+
 If you played Wuyan or Ying, follow your hero in 3D to see the APK gestures for **Assemble** and **On my way**. Replay uses the idle state at the command tick. Moving or attacking cuts the gesture short. Reduced motion keeps the icons and skips the gestures.
 
 Run `node --test tests/signal-recording.test.js` to check visibility and timing. Run `node tests/signal-replay.cjs` to check the APK markers in the map and battlefield views after reloading History and rewinding.

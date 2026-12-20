@@ -24,6 +24,14 @@
 .trackSide button>span{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .trackSide small,.trackSide i{display:block}
 .trackSide i{background:var(--team);height:.22em;margin-top:.28em;transform-origin:left}
+@container (max-height:300px) or (max-aspect-ratio:13/10){
+  .trackSide [data-channel]{position:relative}
+  .trackSide [data-channel]::after{
+    content:"";position:absolute;right:0;top:0;width:1.5em;height:1.5em;border-radius:50%;
+    background:#07192c url(assets/map-exit-lit.png) center/contain no-repeat
+  }
+  .trackSide [data-channel=portal]::after{background-image:url(assets/map-portal.png)}
+}
 .trackTools{
   display:grid;width:min(100%,69em);grid-template-columns:5em auto minmax(0,1fr) 5em minmax(9em,22%);
   gap:.8em;align-items:center;padding-block:.57em;font-variant-numeric:tabular-nums;white-space:nowrap

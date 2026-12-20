@@ -150,6 +150,7 @@ export function portalTick(g){
   arrive(g,u,v,v)
 }
 export function teleportTo(g,u,point){
+  u.teleportedAt=g.time
   u.x=point.x;u.y=point.y;u.route=null
   heroVoice(g,u,'tp')
   const arrival=g.effect('ring',point,point,'#a9efff',.7,3)

@@ -1,5 +1,6 @@
 import {art} from './heroes.js'
-import {unitMarker,signalPainter} from './minimap.js'
+import {unitMarker,signalPainter,portalPainter} from './minimap.js'
+import {portalAt,portalEvents} from './portal-recording.js'
 import {signalsAt} from './signal-recording.js'
 import {background} from './canvas-terrain.js'
 import {loadReplay} from './replay-store.js'
@@ -11,7 +12,7 @@ const iconsNeeded=['golem','wild','overlord','overlord-dark','tyrant','tyrant-da
   'ring-green','ring-yellow','low-hp','vanguard','shadow','tempest',
   ...['ring','hp','troop','cannon','siege','super',...structures].flatMap(k=>sides.map(side=>k+'-'+side))]
 
-async function loadMap(g){
+async function loadMap(g,portals){
   const icons={},portraits={}
   const load=async(path,group,key)=>{
     const img=group[key]=new Image()
@@ -20,15 +21,17 @@ async function loadMap(g){
   }
   const [ground]=await Promise.all([background('eco'),
     ...iconsNeeded.map(k=>load('assets/map-'+k+'.png',icons,k)),
+    ...(portals?['portal','exit','exit-lit']:[]).map(k=>load('assets/map-'+k+'.png',icons,k)),
     ...g.heroes.map(u=>load(art(u.hero),portraits,u.hero.id))])
   return {icons,portraits,ground:ground.image}
 }
 
-async function mapRenderer(canvas,g,{icons,portraits,ground},signals){
+async function mapRenderer(canvas,g,{icons,portraits,ground},field){
   const ctx=canvas.getContext('2d'),size=360
-  const view={player:{team:0},input:{}}
+  const view={player:{team:0},input:{},replay:true},signals=field?.signals
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const marker=unitMarker(ctx,icons,portraits,view,reduced,size)
+  const portal=portalPainter(ctx,icons,size,view,reduced)
   const pending=[]
   const paint=signals&&signalPainter(ctx,icons,size,reduced,pending)
   await Promise.allSettled(pending)
@@ -36,9 +39,10 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},signals){
   canvas.width=canvas.height=2*size
   ctx.scale(2,2)
   const colors=['#6edcff','#ff847c','#ffe398']
-  return (frame,time,selected)=>{
+  return (frame,time,selected,gates)=>{
     view.time=time
     ctx.drawImage(ground,0,0,size,size)
+    if(gates?.open)portal.entrance(gates,gates.ready)
     for(const d of frame.defenses)if(d.hp)marker({...d,max:255},colors[d.team])
     for(const u of frame.markers){
       if(u.team<2)marker({...u,mapType:u.kind,kind:'minion'},colors[u.team])
@@ -58,6 +62,8 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},signals){
       ctx.drawImage(icons['ring-yellow'],9,9,66,66,focus.x*size/100-r,focus.y*size/100-r,2*r,2*r)
       marker(focus,colors[2])
     }
+    if(gates)for(const cast of gates.channels)portal.exit(cast)
+    if(field?.portals)for(const f of field.portals.arrivals)if(time>=f.at&&time<f.until)portal.arrival(f)
     if(paint)for(const c of signalsAt(signals,time,actors))paint(c,time)
   }
 }
@@ -82,7 +88,7 @@ export async function showMapReplay(report,g,clock){
     track=await loadReplay(g.replayKey)
     if(!matchesReport(track,g))throw Error()
     if(!root.isConnected)return
-    images=await loadMap(g)
+    images=await loadMap(g,track.field?.portals)
   }catch{
     root.textContent='Replay unavailable on this device'
     return
@@ -101,7 +107,7 @@ export async function showMapReplay(report,g,clock){
     <select aria-label="Jump to event"><option value="">Jump to event</option></select>
   </div>`
   const canvas=root.querySelector('canvas'),signals=track.field?.signals
-  const draw=await mapRenderer(canvas,g,images,signals)
+  const draw=await mapRenderer(canvas,g,images,track.field)
   if(!root.isConnected)return
   const play=root.querySelector('.trackPlay'),slider=root.querySelector('input')
   const timer=root.querySelector('.trackTools span'),[speed,jump]=root.querySelectorAll('select')
@@ -112,6 +118,7 @@ export async function showMapReplay(report,g,clock){
   const events=[
     ...g.combatLog.map(e=>({at:e.at,name:e.by+' → '+e.victim.name})),
     ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name})),
+    ...portalEvents(track.field?.portals,g.heroes),
     ...(Array.isArray(signals?.events)?signals.events:[])
       .filter(e=>Number.isFinite(e?.at)&&typeof e.name==='string')
       .map(e=>({at:e.at,name:'Team · '+e.name,signal:true}))
@@ -143,7 +150,7 @@ export async function showMapReplay(report,g,clock){
     toggle.disabled=true
     toggle.textContent='N/A'
     toggle.title='3D unavailable on this device'
-    draw(frame,time,selected)
+    draw(frame,time,selected,portalAt(track.field,time))
   }
   if(toggle)toggle.onclick=async()=>{
     if(!field){
@@ -177,8 +184,9 @@ export async function showMapReplay(report,g,clock){
   }
   function render(){
     frame=frameAt(track,time)
+    const gates=portalAt(track.field,time)
     let actors
-    if(stage.hidden)draw(frame,time,selected)
+    if(stage.hidden)draw(frame,time,selected,gates)
     else{
       try{
         actors=field.draw(time,selected)
@@ -193,13 +201,22 @@ export async function showMapReplay(report,g,clock){
       slider.setAttribute('aria-valuetext',label)
     }
     score.forEach((node,i)=>{if(node.textContent!==String(frame.score[i]))node.textContent=frame.score[i]})
-    for(const {button,i,status,bar} of cards){
+    for(const card of cards){
+      const {button,i,status,bar}=card
       const {hp,recall,level,max=255}=actors?.[i]??frame.heroes[i]
       const fraction=Math.min(1,hp/max)
-      const text='Lv. '+level+' · '+(!hp?'Defeated':(actors?recall>time:recall)?'Recalling':Math.ceil(fraction*100)+'%')
+      const cast=gates?.channels.find(c=>c.caster===i)
+      const action=cast?(cast.lane?'Portal':'Teleport'):(actors?recall>time:recall)?'Recalling':null
+      const text='Lv. '+level+' · '+(!hp?'Defeated':action||Math.ceil(fraction*100)+'%')
       if(status.textContent!==text){
         status.textContent=text
         button.classList.toggle('down',!hp)
+        if(cast)button.dataset.channel=cast.lane?'portal':'teleport'
+        else delete button.dataset.channel
+        button.setAttribute('aria-label',g.heroes[i].hero.name+' · '+text)
+      }
+      if(card.fraction!==fraction){
+        card.fraction=fraction
         bar.style.transform='scaleX('+fraction+')'
       }
       const active=String(i===selected)
@@ -238,8 +255,10 @@ export async function showMapReplay(report,g,clock){
   jump.onchange=()=>{
     if(jump.value==='')return
     const index=jump.value,event=events[+index]
-    seek(event.signal?event.at:event.at-4)
-    if(event.signal)jump.value=index
+    if(event.caster!=null)selected=event.caster
+    const exact=event.signal||event.caster!=null
+    seek(exact?event.at:event.at-4)
+    if(exact)jump.value=index
     else setPlaying(true)
   }
   for(const {button,i} of cards)button.onclick=()=>{

@@ -508,7 +508,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       throw error
     }finally{lineup.dispose()}
   }
-  if(!renderer)skills.stream(()=>disposed)
+  if(!renderer)skills.stream(()=>disposed).then(()=>{
+    if(!disposed)game.onReplayAsset?.()
+  })
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches&&!game.replay){
     for(const team of [0,1])prepareCrystal(team).catch(console.warn)
