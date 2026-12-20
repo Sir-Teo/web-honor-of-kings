@@ -4,7 +4,10 @@ async function run(){
   const browser=await launch()
   try{
     for(const [width,height,hasTouch,canvas,delayed] of [[1280,720,false],[360,780,true],[740,320,true],[844,390,true,true,true],[390,844,true,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const low=width===740,reduced=width===390
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduced?'reduce':'no-preference'})
+      await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),
+        low?'eco':width===1280?'high':'standard')
       if(canvas)await p.addInitScript(()=>{
         const draw=CanvasRenderingContext2D.prototype.drawImage
         window.drawn=new Set()
@@ -28,10 +31,10 @@ async function run(){
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
-          if(pick.id===193&&(skillSlot===0||skillSlot===1)&&window.comboTime!=null)now=skillStart+window.comboTime
+          if(pick.id===193&&skillSlot!=null&&window.comboTime!=null)now=skillStart+window.comboTime
           let t=(now-played)/1000`).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
-          window.sampled={model,preview,skillSlot,ms:now-skillStart}
+          window.sampled={model,camera,preview,skillSlot,ms:now-skillStart,live:window.comboTime==null}
           if(model.dashRoot)window.combo={
             suit:model.suit.visible,frames:preview?.rows.length,y:model.dashRoot.position.y,
             parts:model.children.filter(m=>m.isMesh&&m.visible).map(m=>m.name)
@@ -94,8 +97,29 @@ async function run(){
         await p.evaluate(()=>{window.comboTime=null})
       }
       await preview(false)
+      await p.evaluate(()=>window.comboTime=340)
       await press('.skills button[title="Invincible Warrior"]')
-      await p.waitForFunction(()=>combo.suit)
+      await p.waitForFunction(()=>sampled.skillSlot===2&&combo.parts.includes('yuanhuan_cpmj_3g_007'))
+      assert.ok(!await p.evaluate(()=>combo.suit||combo.parts.includes('other_bo_50_1')))
+      await p.evaluate(()=>window.comboTime=1110)
+      await p.waitForFunction(()=>combo.suit&&combo.parts.includes('yuanhuan_cpmj_3g_006'))
+      assert.equal(await p.evaluate(()=>combo.parts.includes('other_bo_50_1')),!low&&!reduced)
+      if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'warrior-'+width+'.jpg'})
+      await p.evaluate(()=>window.comboTime=1320)
+      await p.waitForFunction(()=>Math.round(sampled.ms)===1320)
+      const bounds=await p.evaluate(()=>{
+        const {model,camera}=sampled,x=[],y=[],v=model.position.clone()
+        const ring=model.children.find(m=>m.visible&&m.name==='yuanhuan_cpmj_3g_006')
+        const points=ring.geometry.attributes.position
+        for(let i=0;i<points.count;i++){
+          v.fromBufferAttribute(points,i).applyMatrix4(ring.matrixWorld).project(camera)
+          x.push(v.x);y.push(v.y)
+        }
+        return [Math.max(...x.map(Math.abs)),Math.max(...y.map(Math.abs)),Math.max(...y)-Math.min(...y)]
+      })
+      assert.ok(bounds[0]<=1&&bounds[1]<=1&&bounds[2]>.1,'shock wave bounds '+bounds)
+      await p.evaluate(()=>window.comboTime=null)
+      await p.waitForFunction(()=>sampled.live&&sampled.ms>=1000&&combo.suit)
       await preview(true)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -107,7 +131,7 @@ async function run(){
           }
           if(!window.freeze)tick.call(this,dt)
           const stage=window.stage
-          if(stage==='charging'&&this.player.summoning-this.time>.1&&this.player.summoning-this.time<.5)window.freeze=true
+          if(stage==='charging'&&this.player.summoning-this.time>.1&&this.player.summoning-this.time<.68)window.freeze=true
           if(stage&&this.fx.some(f=>f.kaizer===stage&&this.time-f.start>=.09))window.freeze=true
           if(window.capture&&this.player.blade?.x>52)window.freeze=true
           if(stage==='empty'&&this.fx.some(f=>f.kind==='bladeSweep'&&this.time-f.start>=.05))window.freeze=true
@@ -124,7 +148,7 @@ async function run(){
         await p.waitForFunction(()=>window.freeze&&window.drawTime===game.time)
         const parts=await p.evaluate(()=>window.parts)
         for(const mesh of meshes)assert.ok(parts.includes(mesh),name+' missing '+mesh)
-        if(process.env.CAPTURE)await p.screenshot({path:'.work/kaizer-'+name+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'kaizer-'+name+width+'.jpg'})
       }
       if(delayed){
         await stage('slash')
@@ -149,7 +173,9 @@ async function run(){
       await verify('charging','yuanhuan_cpmj_3g_007','yuanhuan_cpmj_3g_009')
       assert.equal(await p.evaluate(()=>parts.some(n=>['yuanhuan_cpmj_3g_006','other_bo_50_1'].includes(n))),false)
       await stage('transform')
-      await verify('transform','yuanhuan_cpmj_3g_009','Plane_a_0002','yuanhuan_cpmj_3g_006','other_bo_50_1')
+      await verify('transform','yuanhuan_cpmj_3g_009','yuanhuan_cpmj_3g_006')
+      assert.equal(await p.evaluate(()=>parts.includes('other_bo_50_1')),!low&&!reduced)
+      assert.equal(await p.evaluate(()=>parts.includes('Plane_a_0002')),!reduced)
       await stage(null)
       await p.waitForFunction(()=>window.actor?.suit.visible)
       assert.ok(await p.evaluate(()=>actor.normal.visible))

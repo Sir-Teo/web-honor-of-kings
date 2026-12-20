@@ -4,14 +4,14 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {warriorEffects} from './warrior.js'
 
-export async function kaizerPools(scene){
+export async function kaizerPools(scene,quality){
   const loader=new T.TextureLoader()
   const [parts,blade,arc,trail,burst,surface,noise]=await Promise.all([
     fetch('assets/kaizer.json').then(r=>r.json()),
     ...['blade','arc','trail','burst'].map(n=>loader.loadAsync('assets/kaizer-'+n+'.png')),
     loader.loadAsync('assets/frost-wave.png'),loader.loadAsync('assets/193-mask.png')
   ])
-  const pools={warrior:warriorEffects(scene,parts,surface,noise,trail)}
+  const pools={warrior:warriorEffects(scene,parts,surface,noise,trail,quality==='eco')}
   for(const [name,map] of Object.entries({cut:trail,armored:arc,slash:blade,arc,pulse:trail})){
     pools[name]=effectPool(scene,parts[name],map,name==='slash'?{}:{blending:T.AdditiveBlending})
   }
@@ -23,7 +23,7 @@ export async function kaizerPools(scene){
 }
 
 export async function kaizerEffects(scene,game){
-  const pools=await kaizerPools(scene)
+  const pools=await kaizerPools(scene,game.settings?.quality)
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -51,7 +51,7 @@ export async function kaizerEffects(scene,game){
       if(f.kind==='ring'){
         const r=f.r*(.55+.45*Math.sin(a*Math.PI/2))
         place('pulse',f.p,.14,t*3,r/.73,fade*.78)
-        if(f.kaizer==='transform'&&!reduced)place('flash',f.p,.2,t*2,r*35,fade)
+        if(f.kaizer==='transform'&&!reduced)place('flash',f.p,.2,t*2,r*35,fade*.5)
         continue
       }
       const up=f.kaizer==='launch',dir=up?-1:1

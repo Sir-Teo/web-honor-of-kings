@@ -112,3 +112,33 @@ test('a rewind reconstructs charge, contact, moving armor and expiry from live m
     assert.deepEqual(tracks(replay()),tracks(original),'frame at '+time)
   }
 })
+
+test('Low follows three single-particle schedules and holds the angular speed at infinite tangents',async t=>{
+  textures(t)
+  const {low}=parts.warrior
+  assert.deepEqual([low.coil,low.rise,low.aura].map(m=>[m.delay,m.life]),[[.05,1.1],[1,.4],[.25,8.75]])
+  assert.ok(Math.abs(particleAngle(low.coil,.12)-.12*low.coil.spin[0][1])<1e-6)
+  const u={hero,hp:1,x:50,y:50,summoning:1,armorUntil:9}
+  const game={settings:{quality:'eco'},heroes:[u],time:0,fx:[],shots:[]}
+  const paint=await field(game)
+  const visible=t=>{
+    game.time=t
+    return paint().map(m=>m.name).sort()
+  }
+  assert.deepEqual(visible(.04),[])
+  assert.deepEqual(visible(.18),[parts.coil.name])
+  assert.deepEqual(visible(.38),[parts.coil.name,parts.pulse.name].sort())
+  assert.deepEqual(visible(.66),[parts.pulse.name])
+  assert.deepEqual(visible(.9),[parts.coil.name,parts.pulse.name].sort())
+  assert.deepEqual(visible(1.2),[parts.rise.name,parts.pulse.name].sort())
+  assert.deepEqual(visible(8.75),[parts.pulse.name])
+  assert.deepEqual(visible(9),[])
+  for(let i=0;i<270;i++){
+    game.time=i/30
+    for(const m of paint()){
+      assert.ok(m.rotation.every(Number.isFinite))
+      assert.ok(m.scale.every(Number.isFinite))
+      assert.notEqual(m.name,parts.wind.name)
+    }
+  }
+})

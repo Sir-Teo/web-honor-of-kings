@@ -94,7 +94,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,166,167,184].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),

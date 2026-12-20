@@ -39,7 +39,9 @@ export function particleAngle(layer,age,keys=layer.spin){
   for(let i=1;i<keys.length;i++){
     const a=keys[i-1],b=keys[i],span=b[0]-a[0]
     const f=Math.min(1,(t-a[0])/span),p=f*f,q=p*f,r=q*f
-    const sum=a[1]*(f-q+r/2)+b[1]*(q-r/2)+span*(a[3]*(p/2-2*q/3+r/4)+b[2]*(r/4-q/3))
+    // Infinite tangents hold the left angular speed up to the next key.
+    const sum=a[3]===null||b[2]===null?a[1]*f:
+      a[1]*(f-q+r/2)+b[1]*(q-r/2)+span*(a[3]*(p/2-2*q/3+r/4)+b[2]*(r/4-q/3))
     angle+=sum*span*layer.life
     if(t<=b[0])return angle
   }

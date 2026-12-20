@@ -22,7 +22,8 @@ export function fighterFraming(id,slot,t,aspect){
     const zoom=Math.min(.72,aspect*.72)
     return {zoom,rise:1.26*(1/zoom-1)}
   }
-  const width=id===193?[1.47,1.69,1.04]:id===153?[1.24,1.1,1.3]:[1.29]
+  // The Low shock wave reaches a wider final diameter than the LOD3 ring.
+  const width=id===193?[1.47,1.69,1.38]:id===153?[1.24,1.1,1.3]:[1.29]
   const zoom=Math.min(aspect/(width[slot]||1.09),id===193&&slot===1?.74:.93)
   // Keep the floor under Kaizer when portrait screens pull back for his sword.
   const rise=1.14*(1/zoom-1)
@@ -55,7 +56,7 @@ export async function fighterStage(body,id,place,pools){
       for(const blade of blades)blade.visible=false
       const armored=body.suit.visible
       const age=slot===2?t:body.warriorAge
-      pools.warrior.draw(age,null,reduced,.38)
+      pools.warrior.draw(age,null,reduced,.30)
       if(slot===0&&t>=brandRelease&&t<brandRelease+.96){
         const blade=blades[Number(armored)],age=t-brandRelease,p=age/.96
         blade.visible=true

@@ -527,7 +527,8 @@ function draft(library=false,setup){
     const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
       Math.max(0,Math.min(1,followUps?.length?progress:(.94-t)*2)):0
     const blades=bladePhase*bladePhase*(3-2*bladePhase)
-    const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:
+    const warrior=pick.id===193&&(armored||preview&&skillSlot===2)
+    const height=sword?2.4:warrior?1.65:arc?stageHeight+(arc-stageHeight)*tilt:
       stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
     if(camera.position.y!==height){
       camera.position.y=height

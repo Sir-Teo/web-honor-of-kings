@@ -1,6 +1,6 @@
 """MoKai Blade Tempest and Invincible Warrior particle prefabs."""
 from effect_mesh import effect_mesh,effect_geometry
-from export import rig,out,json,texture,hero_material,hero_program,source,sources,Image,UnityPy,texture2ddecoder
+from export import root,rig,out,json,texture,hero_material,hero_program,source,sources,Image,UnityPy,texture2ddecoder
 
 from struct import pack,unpack_from
 from scipy.spatial.transform import Rotation
@@ -241,6 +241,64 @@ def warrior_motion():
 
 
 
+def warrior_low():
+    """The Low prefabs drive all three rings with single-particle bursts."""
+    from math import isfinite
+    records={}
+    def get(key):
+        if key not in records:
+            obj,=UnityPy.load((root/key).read_bytes()).objects
+            records[key]=obj
+        return records[key]
+    for role,prefab,mesh,mat in [
+        ('coil','5b0883bb293c115a','ee3e99033cb27ea1','efdf57655da4698f'),
+        ('rise','5b0883bb293c115a','39f1bd804b2fedc1','d858523a4aaeffb5'),
+        ('aura','49396fd5bb61e117','0924c840fbb6f0ef','9c97ed6ece9241a3')]:
+        prefix='kaizer/warrior/low/'+role
+        data=source(prefix+'/prefab',prefab)
+        source(prefix+'/material',mat)
+        source(prefix+'/mesh',mesh)
+        objects=list(UnityPy.load(data).objects)
+        def owner(obj):return unpack_from('<q',obj.get_raw_data(),4)[0]
+        renderer,=[o for o in objects if o.type.name=='ParticleSystemRenderer'
+                   and pack('<q',get(mesh).path_id) in o.get_raw_data()]
+        assert pack('<q',get(mat).path_id) in renderer.get_raw_data()
+        p,=[o.read() for o in objects if o.type.name=='ParticleSystem' and owner(o)==owner(renderer)]
+        nodes,_=rig(data)
+        node,=[nodes[str(o.path_id)] for o in objects if o.type.name=='Transform' and owner(o)==owner(renderer)]
+        parent=nodes[node['parent']]
+        root_rotation=Rotation.from_quat(parent['rotation'])
+        position=root_rotation.apply(node['position'])+parent['position']
+        rotation=root_rotation*Rotation.from_quat(node['rotation'])
+        init=p.InitialModule
+        assert init.maxNumParticles==1 and not p.looping and not init.startSpeed.scalar
+        assert not init.startRotation.scalar and not init.startLifetime.minMaxState and not init.startSize.minMaxState
+        assert p.EmissionModule.m_Bursts[0].time==0 and not p.EmissionModule.rateOverTime.scalar
+        if role=='aura':
+            # Select the bright endpoint of the random start gradient on every replay.
+            assert init.startColor.minMaxState==2
+            init.startColor.minMaxState=0
+        props=get(mat).read(check_read=False).m_SavedProperties
+        tint=dict(props.m_Colors)['_Color']
+        params=dict(props.m_Floats)
+        coords=[]
+        for i,(name,ref) in enumerate(props.m_TexEnvs,1):
+            assert name=='_MainTex'+str(i)
+            path=sources['kaizer/warrior/'+role+'/'+name]['key']
+            assert ref.m_Texture.path_id==get(path).path_id
+            coords.extend([ref.m_Scale.x,ref.m_Scale.y,ref.m_Offset.x,ref.m_Offset.y])
+        width=size_keys(p.SizeModule.curve,init.startSize.scalar) if p.SizeModule.enabled else [[0,init.startSize.scalar]]
+        layer=dict(delay=round(p.startDelay.scalar,5),life=round(init.startLifetime.scalar,5),width=width,
+                   position=position.round(6).tolist(),rotation=rotation.as_quat().round(6).tolist(),
+                   uv=coords,scroll=[params['_Scroll'+s] for s in ('X','Y','2X','2Y')],
+                   tint=[tint.r,tint.g,tint.b],gain=params['_MMultiplier'],**gradient_keys(p))
+        if p.RotationModule.enabled:
+            keys=size_keys(p.RotationModule.curve,1)
+            layer.update(angle=0,spin=[[v if isfinite(v) else None for v in k] for k in keys])
+        yield role,layer
+
+
+
 def export_kaizer():
     export_armor()
     parts={}
@@ -257,6 +315,7 @@ def export_kaizer():
         parts[name]=effect_mesh('kaizer/'+name,prefab,mesh,material,tex,
                                 vertex_alpha=name in ('coil','rise','wind','pulse'))
     parts['warrior']=warrior_motion()
+    parts['warrior']['low']=dict(warrior_low())
     parts['swings'],parts['finisher']=sword_motion()
     (out/'kaizer.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     texture('kaizer-arc.png','80fb3a53522eaa03',128,128)

@@ -22650,5 +22650,41 @@
   "kaizer/warrior/wind/mesh": {
     "key": "aea431397c1c7f6e",
     "sha256": "2e6fe8455d6045ef512452363cc6a4df2f359de8d13de25a36f44cba7b4c652c"
+  },
+  "kaizer/warrior/low/coil/prefab": {
+    "key": "5b0883bb293c115a",
+    "sha256": "9c1e6f584b450e2ede65781adc99b3b75715a652a7ea722165c01d93167d0efa"
+  },
+  "kaizer/warrior/low/coil/material": {
+    "key": "efdf57655da4698f",
+    "sha256": "69a627d16b4b76830a0c55132426e0e6f6796250522886ecd3bc09175395d3b8"
+  },
+  "kaizer/warrior/low/coil/mesh": {
+    "key": "ee3e99033cb27ea1",
+    "sha256": "b0b119fc05fb2d1ba4ed6493ab94d78672f7a1b8bd3da9f5b010f20936d6444e"
+  },
+  "kaizer/warrior/low/rise/prefab": {
+    "key": "5b0883bb293c115a",
+    "sha256": "9c1e6f584b450e2ede65781adc99b3b75715a652a7ea722165c01d93167d0efa"
+  },
+  "kaizer/warrior/low/rise/material": {
+    "key": "d858523a4aaeffb5",
+    "sha256": "f2b801d7a58fe51c91e677f33cf2383e4a74fd2741c4cc103c4902a31edeabe8"
+  },
+  "kaizer/warrior/low/rise/mesh": {
+    "key": "39f1bd804b2fedc1",
+    "sha256": "90fdd87b66c9c26a357e2c7fa11ca37039c1d5b183ed1770d1e9f68060cddda8"
+  },
+  "kaizer/warrior/low/aura/prefab": {
+    "key": "49396fd5bb61e117",
+    "sha256": "cb071d63a12f97bb7b8f15f6a8db6603e6aca164f17d895056c22f3fbc115050"
+  },
+  "kaizer/warrior/low/aura/material": {
+    "key": "9c97ed6ece9241a3",
+    "sha256": "0f59fc9695d4b559d46693e127e4cfa70b2619820633764e37ec0ea7dceaf050"
+  },
+  "kaizer/warrior/low/aura/mesh": {
+    "key": "0924c840fbb6f0ef",
+    "sha256": "57d7ef2f9569286159d8fe08b97db4f5daa3b79740282dc7fd14401e95f50982"
   }
 }
