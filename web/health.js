@@ -8,6 +8,7 @@ import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
 import {brush,brushEdge} from './vision.js'
 import {shadowDelay,shadowRemaining} from './gao.js'
+import {threatPoses} from './tower-aim.js'
 
 async function sheet(name){
   const image=new Image()
@@ -66,6 +67,7 @@ export function threatIcon(u,player,t){
 }
 
 export async function healthBars(game,reduced){
+  const threatPose=threatPoses()
   // Store the painted bounds in CSS pixels. Jumping heroes and stacked
   // bars can be a long way from the ground position of their models.
   const targets=[]
@@ -172,9 +174,10 @@ export async function healthBars(game,reduced){
         }
       }
       const threat=threatIcon(u,player,t)
+      const pose=threatPose(u,threat,t,reduced.matches)
       if(threat){
-        const size=small?13:17
-        bar(ctx,threat,x+width/2+5,y+(h-size)/2,size,size)
+        const size=small?13:17,side=size*pose.scale
+        bar(ctx,threat,x+width/2+5+(size-side)/2+pose.dx,y+(h-side)/2+pose.dy,side,side)
       }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)

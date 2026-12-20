@@ -13,16 +13,18 @@ function sample(keys,t,channel=1,cubic=false){
   return keys.at(-1)[channel]
 }
 
+export const curveValue=(keys,t)=>sample(keys,t,1,true)
+
 export function particleFrame(layer,age){
   if(!(age>=0&&age<layer.life))return
   const t=age/layer.life
   const alpha=sample(layer.opacity,t)
   if(!alpha)return
-  const width=sample(layer.width,t,1,true)
-  const height=layer.length?sample(layer.length,t,1,true):width
+  const width=curveValue(layer.width,t)
+  const height=layer.length?curveValue(layer.length,t):width
   const rgb=[1,2,3].map(channel=>Math.round(255*sample(layer.color,t,channel)))
   const frame={width,height,alpha,rgb}
   // The crystal beam has a fixed depth, the Cudgel wave a third size track.
-  if(layer.depth!=null)frame.depth=Array.isArray(layer.depth)?sample(layer.depth,t,1,true):layer.depth
+  if(layer.depth!=null)frame.depth=Array.isArray(layer.depth)?curveValue(layer.depth,t):layer.depth
   return frame
 }

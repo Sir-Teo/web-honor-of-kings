@@ -276,13 +276,14 @@ export class Match{
       d.decayAt+=ticks
     }
     if(d.focus&&(!targetable(d.focus,this.time)||dist(d,d.focus)>d.range)){
-      d.focus=null;d.chain=0
+      d.focus=null;d.focusAt=null;d.chain=0
     }
     if(this.time<d.next||this.time<d.stun)return
     if(!d.focus){
       const foes=this.enemies(d,d.range).filter(v=>v.hero||v.kind==='minion')
       const priority=v=>(v.hero?100:0)+dist(v,d)
       d.focus=foes.sort((a,b)=>priority(a)-priority(b))[0]
+      if(d.focus)d.focusAt=this.time
       d.chain=0
     }
     if(d.focus)this.attack(d,d.focus)
@@ -563,7 +564,7 @@ export class Match{
     }
     if(v.hero&&u.hero&&targetable(u,this.time)){
       for(const d of this.defenses)if(d.team===v.team&&alive(d)&&dist(d,v)<=d.range&&dist(d,u)<=d.range&&!d.focus?.hero){
-        d.focus=u;d.chain=0
+        d.focus=u;d.focusAt=this.time;d.chain=0
       }
     }
     if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65

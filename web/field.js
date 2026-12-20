@@ -8,6 +8,7 @@ import {dewRadius} from './dew.js'
 import {poseArmor} from './tower-armor.js'
 import {towerProtection} from './tower-protection.js'
 import {towerHits} from './tower-hit.js'
+import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
@@ -137,7 +138,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
-  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
+  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel,reticles]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex)])
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
@@ -171,8 +172,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     note.src='assets/earworm.png'
     healBadge.src='assets/heal-badge.png'
   }
-  const [blueShot,redShot,lockOn,blueCharge,redCharge,blueImpact,redImpact]=[
-    'blue','red','lock','charge-blue','charge-red','impact-blue','impact-red'
+  const [blueShot,redShot,blueCharge,redCharge,blueImpact,redImpact]=[
+    'blue','red','charge-blue','charge-red','impact-blue','impact-red'
   ].map(name=>{
     const img=new Image()
     img.src='assets/defense-'+name+'.png'
@@ -469,9 +470,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const spirits=spiritMarkers(game,ctx,screen,ring,radar.icons,tex)
   const pickSpirit=(x,y)=>spirits.pick(x,y,s)
+  const incomingPose=threatPoses()
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
   function drawDefenses(t){
     const incoming=incomingDefense(game.shots,player)
+    const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=screen(player)
     let threats=0
     const labels=[]
@@ -488,7 +491,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const y=py+2*s*aspect+size+row*(size+4)
       if(y<=h-8||!row){
         const bottom=Math.min(h-8,y)
-        if(urgent)bar(ctx,'Battle_Hatred',x-margin+7,bottom-size-1,icon,icon)
+        if(urgent){
+          const side=icon*pose.scale,pad=(icon-side)/2
+          bar(ctx,'Battle_Hatred',x-margin+7+pad+pose.dx,bottom-size-1+pad+pose.dy,side,side)
+        }
         ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=urgent?'#ffdf82':'#ffb399'
         ctx.strokeText(label,x+icon/2,bottom)
         ctx.fillText(label,x+icon/2,bottom)
@@ -517,7 +523,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!state)continue
       const [x,y]=screen(d)
       const locked=state==='locked'
+      ctx.save()
+      ctx.globalAlpha*=rangeOpacity(d,player)
       ring(x,y,d.range*s,rangeColors[state],locked?3:1.5)
+      ctx.restore()
       if(!locked&&state!=='distracted')continue
       const [px,py]=screen(d.focus)
       ctx.save()
@@ -529,17 +538,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ring(px,py,s*(d.focus.hero?1.9:1.1),rangeColors[state],2)
         ctx.restore()
         continue
-      }
-      if(!threats){
-        if(lockOn.naturalWidth){
-          const r=s*(reduced.matches?2.4:2.4+.12*Math.sin(t*8))
-          ctx.save()
-          ctx.translate(px,py);ctx.scale(1,aspect)
-          if(!reduced.matches)ctx.rotate(t*.8)
-          ctx.globalAlpha=.72
-          ctx.drawImage(lockOn,-r,-r,2*r,2*r)
-          ctx.restore()
-        }else ring(px,py,s*1.95,'#ff4938',3)
       }
       const label=(d.kind==='base'?'Crystal':'Tower')+' · Next ×'+shotMultiplier(d).toFixed(1)
       warning(label,threats+(incoming?1:0))
@@ -926,6 +924,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const visible=u=>(Math.abs(u.x-cx)<w/2/s+6&&Math.abs(u.y-cy)<h/2/s/aspect+9)||!!detail&&inset.contains(u)
     frames.project(visible)
     poseActors(t,visible)
+    const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
+    const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
     flowers?.update(visible,reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
     if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
@@ -942,6 +942,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawShields(hidden,visible,reduced.matches)
       drawSanctuary(visible,reduced.matches)
       drawTarget(marker,hidden,visible)
+      reticles.place(markerFrame,displayPoint(player))
       drawSpawn(hidden,visible,reduced.matches)
       drawRecall(hidden,visible)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
@@ -960,6 +961,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       inset.terrain(flat,models)
       flat.draw(ctx,x,y,s,aspect)
       flowers?.paint(ctx,screen,s)
+      if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
       if(ending==null&&skillScene.children.some(visiblePart))paintEffects(skillScene)
       if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
