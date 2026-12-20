@@ -70,7 +70,7 @@ import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from '.
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
-import {advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
+import {advanceCloud,advanceStar,castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -231,7 +231,7 @@ export class Match{
       return false
     }
     if(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||
-      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
+      u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.cloudDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)return false
     if(u===this.player)this.input.order=null
     u.route=null
     u.landedAt=null
@@ -748,7 +748,7 @@ export class Match{
     v.hourglass=0
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=0
-    v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
+    v.star=v.cloudDash=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.wingFinish=null;v.resolve=0;v.legacyUntil=0;v.rising=0
@@ -819,7 +819,7 @@ export class Match{
     }
   }
   attack(u,v){
-    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
+    if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.cloudDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
     if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||!targetable(v,this.time)||u.busy>this.time)return
     const t=this.time
     if(u.traceUntil>t)breakStealth(u,t)
@@ -1269,7 +1269,7 @@ export class Match{
   }
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
-    if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.tempestDash||u.staffDash||u.strike||u.leap)return
+    if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.cloudDash||u.tempestDash||u.staffDash||u.strike||u.leap)return
     u.face=v;endRecall(u)
     const t=this.time
     if(u.rising>t){
@@ -1530,6 +1530,7 @@ export class Match{
       if(u.dianMotion)advanceDian(this,u)
       if(u.excalibur)advanceExcalibur(this,u)
       if(u.chargeDash)advanceCharge(this,u)
+      if(u.cloudDash)advanceCloud(this,u)
       if(u.blade)advanceBlade(this,u,dt)
       if(u.tempestDash)advanceTempest(this,u)
       if(u.staffDash)advanceStaff(u,t)
@@ -1770,7 +1771,7 @@ export class Match{
         }
       }
       // Allow short attack taps to buffer as Arthur finishes a directional dash.
-      if(u.chargeDash&&u!==this.player)continue
+      if((u.chargeDash||u.cloudDash)&&u!==this.player)continue
       if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)

@@ -3,7 +3,7 @@ import {commonSkills,flashLanding} from './common.js'
 import {areaLanding,reach} from './aim.js'
 import {strikePath} from './gao.js'
 import {vaultPath} from './wukong.js'
-import {chargeLevel} from './ying.js'
+import {cloudReach} from './ying.js'
 import {chargeInRange} from './arthur.js'
 
 // Directional movement only. Targeted leaps, area placement, common spells
@@ -32,7 +32,7 @@ export function dashGuide(g,u,i,v,manual){
       if(!manual||chargeInRange(g,u))return
       return straight(4)
     case 105:return straight(8)
-    case 538:return straight(i===1?4+3*chargeLevel(u,g.time):10)
+    case 538:return straight(i===1?cloudReach(u,g.time):10)
     case 117:{
       const end={x:u.x,y:u.y},steps=u.hurricane?12:9
       for(let j=0;j<steps;j++)travel(end,v,5/steps)

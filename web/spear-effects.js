@@ -48,7 +48,7 @@ export async function spearModels(scene,game){
         yaw=a*2*Math.PI
         mesh.scale.setScalar(r/3.88)
       }else if(style==='rush'||style==='return'){
-        const progress=style==='rush'?Math.min(1,a*1.6):1-a
+        const progress=f.cloud?1:style==='rush'?Math.min(1,a*1.6):1-a
         mesh.position.set(p.x+dx*progress,.22,p.y+dz*progress)
         mesh.scale.set(r/4.13,r/4.13,.78)
       }else{

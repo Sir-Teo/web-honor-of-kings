@@ -27,7 +27,7 @@ import {recordMatch} from './history.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
-import {beginCharge,chargeLevel,spearForms,spearCount} from './ying.js'
+import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {beginPortal,cancelPortal,destination,teleportTarget,cancelTeleport} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {wheelRadius} from './skill-wheel.js'
@@ -1178,7 +1178,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(joystick!=null&&!p.hp)resetStick()
     if(aimOwner!=null&&(!p.hp||g.input.shape===burst&&!p.volley))stopAim()
     if(pick.id===538&&aimOwner!=null){
-      if(p.chargingAt!=null)g.input.shape={kind:'line',reach:5+3*chargeLevel(p,g.time),width:2}
+      if(p.chargingAt!=null)g.input.shape={kind:'line',reach:cloudReach(p,g.time)+1,width:2}
       else if(previewSlot===2)
         g.input.shape=p.star?.returnAt>g.time?{kind:'self',reach:5}:shape(pick,2)
     }

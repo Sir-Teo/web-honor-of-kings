@@ -1,4 +1,5 @@
 import {spearDirections} from './assets/hero-transitions.js'
+import {cloudContact} from './ying.js'
 
 export const yingClips=[
   ...Object.values(spearDirections),'Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
@@ -26,7 +27,8 @@ export function yingPose(u,m,a,t){
     // Moonslash returns to the low strike at frame 12. Starburn turns
     // back at frame 20 and finishes the return sweep around frame 26.
     const index=a==='Spell1'?(age<.28?12*age/.28:12+(end-12)*(age-.28)/.37):
-      a==='Spell3_1'?Math.min(26,age*30):end*age/span
+      a==='Spell3_1'?Math.min(26,age*30):
+      a==='Spell2_2'?(age<=cloudContact?age*30:6+(end-6)*(age-cloudContact)/(span-cloudContact)):end*age/span
     return {name:a,elapsed:Math.min(index,end)/30,yaw}
   }
   if(u.attackAt==null)return
