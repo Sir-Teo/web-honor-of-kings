@@ -1147,6 +1147,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     for(const f of game.fx){
       if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
+      if(fx.winter&&(f.iceBurst||f.prisonHit))continue
       const [x,y]=screen(f.p),a=(t-f.start)/f.duration
       const storm=f.kind==='winter',warning=f.kind==='prison'
       const enemy=(storm?f.caster.team:f.team??player.team)!==player.team
@@ -1161,11 +1162,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.globalAlpha=fade*(warning?.12+.18*a:storm?.19:.46)
       // WebGL places Wang's ice under the units. Keep the canvas fill for
       // item procs, prison warnings and the fallback renderer.
-      if(!fx.winter||!(storm||f.iceBurst))ctx.drawImage(frost.image,-r,-r,2*r,2*r)
+      if(!fx.winter||!storm)ctx.drawImage(frost.image,-r,-r,2*r,2*r)
       if(storm){
         ctx.globalCompositeOperation='lighter'
         ctx.globalAlpha=.85*fade
-        const offset=(t-f.start)*.62%1
+        const offset=reduced.matches?0:(frames.flight.time-f.start)*.62%1
         for(const y of [offset-1,offset])ctx.drawImage(snow,-r,(2*y-1)*r,2*r,2*r)
       }
       ctx.restore()

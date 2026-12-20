@@ -38,6 +38,7 @@ def export_winter():
     models['shatter']=export_shatter()
     models['warning']=export_warning()
     models['tracks']=winter_tracks()
+    (out/'winter-shard.json').write_text(json.dumps(models.pop('ice'),separators=(',',':'))+'\n')
     (out/'winter.json').write_text(json.dumps(models,separators=(',',':'))+'\n')
     # Visual matches for the separate ETC2 streams. The long axis of Ice_xjj_04
     # points along negative X on the two longitudinal faces of fangpian_van_03.

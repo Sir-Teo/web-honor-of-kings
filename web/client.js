@@ -13,7 +13,7 @@ import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
 import {openWings} from './garuda-motion.js'
-import {beamSegment} from './ranged-stage.js'
+import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
@@ -262,6 +262,7 @@ function draft(library=false,setup){
   window.addEventListener('keydown',draftKeys)
   let entrance
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const vertical=matchMedia('(orientation: portrait)')
   function releaseHero(){
     entrance=null
     if(!model)return
@@ -462,10 +463,12 @@ function draft(library=false,setup){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
     }
-    const atRest=!opening&&!preview&&!whirl&&!airSupport
+    const ice=pick.id===152&&icePreview(skillSlot,t)
+    const atRest=!opening&&!preview&&!whirl&&!airSupport&&!ice
     const portrait=viewer.active()||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
-    const baseFrame=opening||stageFraming(pick.id,preview||whirl||airSupport?skillSlot:null,t,aspect,pull,followUps?.length,attacking)
+    const slot=preview||whirl||airSupport||ice?skillSlot:null
+    const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
     const rise=framing?framing.rise:1.6*pull
@@ -509,7 +512,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,152,184].includes(pick.id)||airSupport
+    const lingering=starCombo||ice||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport
     const powered=staffReady(now)
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,

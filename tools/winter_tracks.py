@@ -2,7 +2,8 @@
 from struct import pack, unpack_from
 from zlib import crc32
 from export import Image, UnityPy, decode, out, source, sources, texture2ddecoder
-from level_up import particle_layer, size_keys
+from level_up import particle_layer, size_keys, gradient_keys
+from effect_mesh import effect_geometry
 
 
 def obj(key):
@@ -27,7 +28,7 @@ def parts(key):
 def texture(file, key, stream):
     tex = obj(key).read()
     assert (tex.m_Width, tex.m_Height) == (128,128)
-    assert tex.m_TextureSettings.m_WrapU == tex.m_TextureSettings.m_WrapV == 0
+    assert tex.m_TextureSettings.m_WrapU == tex.m_TextureSettings.m_WrapV == int(file=='winter-fracture.png')
     data = source(file,stream)
     assert len(data) == tex.m_CompleteImageSize
     decoder = {45:texture2ddecoder.decode_etc2,47:texture2ddecoder.decode_etc2a8}[tex.m_TextureFormat]
@@ -109,6 +110,21 @@ def impact_track(items):
     return dict(rate=anim['rate'],gain=gain,frames=[[r[j] for j in order] for r in anim['rows']])
 
 
+def prison_tracks(key):
+    items = parts(key)
+    def fixed(name, material, tex, mesh=None):
+        p = emitter(items,name,material,tex,mesh)
+        i = p.InitialModule
+        assert not p.looping and not p.SizeModule.enabled and not p.RotationModule.enabled
+        assert not i.startSize.minMaxState and not i.startLifetime.minMaxState
+        return dict(life=round(i.startLifetime.scalar,5),width=[[0,round(i.startSize.scalar,5)]],
+                    **gradient_keys(p))
+    flash = emitter(items,'baodian','d386144ae11a6940','7964d5f40b0773d3','6b4a572659fd2ffa')
+    return dict(fracture=particle_layer(flash),
+                cracks=fixed('bingmian2','adacdb93df93c2b3','afb4766f9d20084f'),
+                wall=fixed('hanqi1','34216bb6e61b1180','1ea74c910c894b02','82a79ec2d048e587'))
+
+
 def winter_tracks():
     storm = storm_tracks('446f5b5156983792')
     assert storm == storm_tracks('22d2100870c0752d')
@@ -126,4 +142,10 @@ def winter_tracks():
     texture('winter-mist.png','ab2c593f995d8804','f07d5435e2c700a4')
     texture('winter-wind.png','6f554135dd204996','ea5d7fbcb8a622a8')
     texture('winter-ground.png','b6c2431224eb7c0f','caa7cefcd834cdba')
-    return dict(**storm,standard=standard,eco=eco)
+    texture('winter-flash.png','aa9d0b04b8b2c953','04c3c66fd627fe9a')
+    texture('winter-cracks.png','afb4766f9d20084f','7bf4baae49d029da')
+    texture('winter-fracture.png','7964d5f40b0773d3','3654ca53e42cf81b')
+    standard['prison'] = prison_tracks('6f4a8618ddf99310')
+    eco['prison'] = prison_tracks('4ad80ae598609734')
+    model,_ = effect_geometry(obj('6b4a572659fd2ffa').read())
+    return dict(**storm,standard=standard,eco=eco,fracture=model)

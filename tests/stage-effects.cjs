@@ -76,7 +76,7 @@ async function main(){
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.65,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
-        ['Wang Zhaojun',152,[[.48,'fangpian_van_03'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
+        ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.29,'daoguang_van_07'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],

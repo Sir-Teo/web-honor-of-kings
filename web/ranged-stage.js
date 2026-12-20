@@ -7,43 +7,50 @@ import {sunOrigin,flameOrigins} from './assets/shot-origins.js'
 import {flameRelease} from './angela.js'
 import {fireSpeed,cinderSpeed} from './projectiles.js'
 import {flamePools} from './flame-models.js'
-import {winterPools,fallPhase,dropShard,winterSurface,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
-import {winterInterval,winterPulses,prisonDelay,freezeDuration} from './zhaojun.js'
+import {winterPools,fallPhase,dropShard,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
+import {winterInterval,winterPulses,prisonDelay,freezeDuration,frostDuration} from './zhaojun.js'
 import {afterglow,shape} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
 
-async function frostPools(body){
+async function frostPools(body,low){
   const loader=new T.TextureLoader()
-  const [{pools,fall,frost,shatter,warning},snow]=await Promise.all([
-    winterPools(body),loader.loadAsync('assets/snow.png')
+  const [{pools,fall,frost,shatter,warning,layers},snow]=await Promise.all([
+    winterPools(body,true,low),loader.loadAsync('assets/snow.png')
   ])
   // Use the same circular crop as the in-match overlay.
   const circle=new T.CircleGeometry(1,48)
   const disc={position:circle.attributes.position.array,uv:circle.attributes.uv.array,index:Array.from(circle.index.array)}
   pools.frost=effectPool(body,{...disc,name:'Frost'},frost)
   pools.snow=effectPool(body,{...disc,name:'Snow'},snow,{blending:T.AdditiveBlending})
-  return {pools,fall,shatter,warning}
+  return {pools,fall,shatter,warning,layers}
 }
 export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
-
-export function rangedFraming(id,slot,aspect){
-  const width=id===142&&slot===2?1.28:1.06
-  const max=id===152&&slot===2?.68:id===152?.88:id===142?.86:.96
-  const zoom=Math.min(max,aspect/width)
-  return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)}
+const frostCue=.23
+export function icePreview(slot,t){
+  return slot===0&&t<frostCue+frostDuration||slot===1&&t<prisonDelay+freezeDuration
 }
 
-function ice(place,slot,t,{fall,shatter,warning}){
+export function rangedFraming(id,slot,aspect,vertical){
+  const width=id===142&&slot===2?1.28:1.06
+  const max=id===152&&slot===2?.68:id===152?.88:id===142?.86:.96
+  // Leave room above Wang's staff for loadouts and below the ice for skills.
+  const narrow=vertical&&id===152&&slot!=null
+  const zoom=Math.min(max,aspect/width)*(narrow?.8:1)
+  const lift=narrow?.22:0
+  return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)-lift}
+}
+
+function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
   if(slot===2){
     const duration=winterInterval*winterPulses
     if(t>=duration)return
     const k=fade(t,duration)
-    shieldBreak(place,shatter,0,0,1,t,-1.29)
-    winterSurface(place,'storm',0,0,1.5,t,k,-1.29)
+    if(!reduced)shieldBreak(place,shatter,0,0,1,t,-1.29)
+    layers.storm(place,0,0,1.5,t,reduced,-1.29)
     winterBoundary(place,warning,0,0,1.5,t,true,false,-1.29)
-    place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(t*.62)
+    place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(reduced?0:t*.62)
     const phase=fallPhase(t,fall)
     if(!phase)return
     const angle=phase.pulse*2.4
@@ -54,10 +61,12 @@ function ice(place,slot,t,{fall,shatter,warning}){
     const end=prisonDelay+freezeDuration
     if(t>=end)return
     const k=fade(t,end)
-    place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonDelay))*k,-1.3)
-    if(t<prisonDelay)return prisonSpiral(place,warning,0,.42,1.22,t,-1.3)
+    if(t<prisonDelay){
+      place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonDelay))*k,-1.3)
+      return prisonSpiral(place,warning,0,.42,1.22,t,-1.3)
+    }
     const height=.56*ramp((t-prisonDelay)*7)*k
-    winterSurface(place,'cage',0,.5,height*1.65,t-end,k)
+    layers.prison(place,0,.42,1.22,t-prisonDelay,reduced,-1.3)
     for(let i=0;i<5;i++){
       const angle=i*2*Math.PI/5
       const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)
@@ -65,14 +74,7 @@ function ice(place,slot,t,{fall,shatter,warning}){
     }
     return
   }
-  const age=t-.23
-  if(age<0||age>.75)return
-  const k=fade(age,.75)
-  winterSurface(place,'burst',0,.5,.53+1.03*Math.sqrt(age),age,k,-1.28)
-  for(let i=0;i<8;i++){
-    const angle=i*Math.PI/4,r=.23+age*1.51
-    place('bolts',r*Math.sin(angle),.24+.42*Math.sin(4*age),.4+r*Math.cos(angle),.89,k,0,angle+Math.PI/2)
-  }
+  layers.impact(place,0,.5,1.32,t-frostCue,reduced,-1.28)
 }
 
 // Opening, two sustain loops and recovery. The beam expires before recovery.
@@ -178,6 +180,6 @@ export function rangedStage(body,id,assets,place){
       body.getWorldQuaternion(facing).invert().multiply(camera.quaternion)
       flame(place,slot,t,remaining,progress,assets,Math.min(1,aspect),facing,reduced)
     }
-    if(id===152)ice(place,slot,t,assets)
+    if(id===152)ice(place,slot,t,assets,reduced)
   }
 }

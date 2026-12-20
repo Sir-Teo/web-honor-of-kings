@@ -5,9 +5,13 @@ async function main(){
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
-      const errors=[]
+      const errors=[],winter=new Set()
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      p.on('request',r=>{
+        const name=r.url().split('/').pop()
+        if(/^winter.*[.](json|png)$/.test(name))winter.add(name)
+      })
       p.setDefaultTimeout(8000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       // Exercise the equipment visuals in a match without the ice mage.
@@ -79,6 +83,7 @@ async function main(){
       for(const name of ['Impact','Blood Fury','Ice Armor'])assert.ok(stats.includes(name))
       assert.deepEqual(errors,[])
       console.log(width,height,'Impact freeze without Wang Zhaojun, Blood Fury and cooldowns OK')
+      assert.deepEqual([...winter].sort(),['winter-ice.png','winter-shard.json'])
       await p.close()
     }
   }finally{await browser.close()}

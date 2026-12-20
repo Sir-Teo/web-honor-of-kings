@@ -39,14 +39,14 @@ const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*8)*ramp((end-t)*6)
 
 // Keep the floor in frame as the jump rises or the mech extends its arms.
-export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
+export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical){
   if(attacking&&id===193){
     const zoom=Math.min(.79,aspect/2.14)
     return {zoom,rise:1.14*(1/zoom-1)}
   }
   if(weaponPools[id])return weaponFraming(id,slot,t,aspect,remaining)
   if(fighterPools[id])return fighterFraming(id,slot,t,aspect)
-  if(rangedPools[id])return rangedFraming(id,slot,aspect)
+  if(rangedPools[id])return rangedFraming(id,slot,aspect,vertical)
   if(melee[id])return meleeFraming(id,slot,t,aspect,remaining)
   if(id===184){
     const zoom=Math.min(.86,aspect*.79)
@@ -94,7 +94,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169||id===142?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),

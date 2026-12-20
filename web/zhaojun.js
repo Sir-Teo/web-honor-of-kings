@@ -47,6 +47,7 @@ export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/2:0
 
 export const winterInterval=.5,winterPulses=10
 export const prisonDelay=.85,freezeDuration=2.5
+export const frostDuration=1.5,crackDuration=1.7
 
 export function castIce(g,u,i,at,area,hit){
   const rank=u.ranks[i]-1,ap=u.magic||0
@@ -66,13 +67,13 @@ export function castIce(g,u,i,at,area,hit){
   }
   if(i===0){
     g.scout(u,at,radius,2)
-    g.effect('frost',at,at,'#aff8ff',.48,radius).iceBurst=true
+    g.effect('frost',at,at,'#aff8ff',frostDuration,radius).iceBurst=true
     strike()
   }else if(i===1){
     g.warn(u,at,radius,prisonDelay)
     g.effect('prison',at,at,'#97e9ff',prisonDelay,radius).team=u.team
     g.later(u,prisonDelay,()=>{
-      g.effect('frost',at,at,'#aff8ff',.5,radius)
+      g.effect('frost',at,at,'#aff8ff',crackDuration,radius).prisonHit=true
       strike()
     })
   }else{

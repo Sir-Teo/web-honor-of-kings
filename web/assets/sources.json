@@ -19928,5 +19928,60 @@
     "key": "caa7cefcd834cdba",
     "sha256": "80c15b69f6ff683a0ae2791086a0c895c92b25c878018ad4a3c110e0d361b7bd",
     "match": "visual"
+  },
+  "winter-flash.png": {
+    "key": "04c3c66fd627fe9a",
+    "sha256": "1c7c0ded83e92dfafa3bbacf582f07559a86195327d0cb208c405c2757453d3f",
+    "match": "visual"
+  },
+  "winter/tracks/afb4766f9d20084f": {
+    "key": "afb4766f9d20084f",
+    "sha256": "8481f6df32df7f1c79eea59c3e7becf18165c9007ba668ee418cfee623db31b1"
+  },
+  "winter-cracks.png": {
+    "key": "7bf4baae49d029da",
+    "sha256": "14e31923577d711a401df6e07468aad246fc3b82cc785331a7868927b5c9b27e",
+    "match": "visual"
+  },
+  "winter/tracks/7964d5f40b0773d3": {
+    "key": "7964d5f40b0773d3",
+    "sha256": "fd02274472080b8b41ea15c099c353502208fdb56c5ea96ceeac5ec7427d3ec3"
+  },
+  "winter-fracture.png": {
+    "key": "3654ca53e42cf81b",
+    "sha256": "9de5d7f1c68d92b8b29e7855d88aee9358d1d366fd051fe21d1495badafb7be2",
+    "match": "visual"
+  },
+  "winter/tracks/6f4a8618ddf99310": {
+    "key": "6f4a8618ddf99310",
+    "sha256": "75594794b7a8affeb935a4676f7c14835a42ee4858298a87097ad0e9d25e80c8"
+  },
+  "winter/tracks/6b4a572659fd2ffa": {
+    "key": "6b4a572659fd2ffa",
+    "sha256": "b6ab51da75fcb9c7c7d87df03dfc37bd3ff2728ac92fd44ec60e4e9e3b606f36"
+  },
+  "winter/tracks/d386144ae11a6940": {
+    "key": "d386144ae11a6940",
+    "sha256": "d2b5ab0c9905254ecf860ca2e014bf125b366389077d85fd7f6a06d2ed8c67a3"
+  },
+  "winter/tracks/adacdb93df93c2b3": {
+    "key": "adacdb93df93c2b3",
+    "sha256": "52f096d5afbc6676ed1a8b0ca0498bf92051f2765818ea6abd6e041681e6e882"
+  },
+  "winter/tracks/82a79ec2d048e587": {
+    "key": "82a79ec2d048e587",
+    "sha256": "88a7b2bbaacc6961051773d98de8e144e6f0ae9065e1ea4956d79b5e40ff95c1"
+  },
+  "winter/tracks/34216bb6e61b1180": {
+    "key": "34216bb6e61b1180",
+    "sha256": "b6c3c3e480c36cbc25f92b2579e5e7d595e9f9e58880b143330d43c36ee2f059"
+  },
+  "winter/tracks/1ea74c910c894b02": {
+    "key": "1ea74c910c894b02",
+    "sha256": "1fc46dab7ece35a0be99d1fee047b3254d474ad739ad2ba48fa903550ddafc0f"
+  },
+  "winter/tracks/4ad80ae598609734": {
+    "key": "4ad80ae598609734",
+    "sha256": "354f4e18b562f7ccdc47cfb57c29cca00301614e811b43e7e94595e9dc9f5178"
   }
 }

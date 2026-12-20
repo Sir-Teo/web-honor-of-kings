@@ -40,6 +40,34 @@ test('high rank ice skills scale separately and only reward hits during the free
   assert.equal(hp-e.hp,100)
 })
 
+test('lingering frost never repeats its strike or follows an escaping enemy',()=>{
+  const {g,u,e,step}=arena()
+  const aim={x:1,y:0,distance:4}
+  assert.ok(g.cast(u,0,aim))
+  const ground=g.fx.find(f=>f.iceBurst)
+  assert.equal(ground.duration,1.5)
+  const hp=e.hp
+  assert.equal(e.max-hp,800)
+  step(32)
+  assert.equal(e.hp,hp)
+  assert.ok(g.fx.includes(ground))
+  step(15)
+  assert.ok(!g.fx.includes(ground))
+  assert.ok(g.cast(u,1,aim))
+  step(26)
+  const cracks=g.fx.find(f=>f.prisonHit)
+  assert.equal(cracks.duration,1.7)
+  assert.equal(e.hp,hp-600)
+  e.frozen=e.stun=0
+  e.x=58
+  step(30)
+  assert.ok(g.fx.includes(cracks))
+  assert.deepEqual(cracks.p,{x:54,y:50})
+  step(23)
+  assert.equal(e.hp,hp-600)
+  assert.ok(!g.fx.includes(cracks))
+})
+
 test('Mana Shield cleanses the triggering prison without suppressing later chill',()=>{
   const {g,u,step}=arena(),v=g.heroes[5]
   Object.assign(v,{x:54,y:50,hp:3000,max:10000,shield:0,magicItems:new Set([1227]),
