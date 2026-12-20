@@ -1,6 +1,20 @@
 import {loadingMotion as clip} from './assets/loading-motion.js'
 import {heroSkills} from './hero-skills.js'
 import {art} from './heroes.js'
+import {equippedSpell} from './common.js'
+import {arcana,summary} from './arcana.js'
+
+function loadout(u){
+  const spell=equippedSpell(u)
+  let text=spell.description
+  if(u.arcana){
+    const runes=u.arcana.flatMap((n,i)=>n?[arcana[i][0]+' ×'+n]:[])
+    const bonuses=summary(u.arcanaStats).map(pair=>pair.join(' '))
+    text+=`<b>Arcana</b>${runes.join(' · ')}<div>${bonuses.join(' · ')}</div>`
+  }
+  return {title:spell.name,heading:'Spell · '+spell.name+' · '+spell.cd+'s',text,
+    icon:`<img alt="" src="assets/skills/common-${u.common}.png">`}
+}
 
 export function laneMatchup(g){
   const enemy=g.heroes.filter(u=>u.team!==g.player.team)
@@ -28,6 +42,7 @@ export function loadingScreen(screen,g,settings,signal){
   screen.style.setProperty('--spellTint',clip.spellTint)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const controls=[...screen.querySelectorAll('.loadingHint')]
+  const cards=[...screen.querySelectorAll('.inspectHero')]
   const panel=screen.querySelector('#heroHint'),content=panel.querySelector('.hintContent')
   const heroes=laneMatchup(g)
   const animations=new Set()
@@ -59,15 +74,25 @@ export function loadingScreen(screen,g,settings,signal){
     play(b.querySelector('.hintArrow'),{opacity:hint.toggle},hint.toggle.length)
   }
 
-  let selected=-1
-  function toggle(index){
-    selected=index===selected?-1:index
-    controls.forEach((b,i)=>b.setAttribute('aria-expanded',i===selected))
-    panel.hidden=selected===-1
-    if(panel.hidden)return
-    const h=heroes[index],skills=heroSkills(h)
-    panel.classList.toggle('enemy',index===1)
-    panel.setAttribute('aria-label',h.name+' skills')
+  let selected
+  function close(){
+    selected?.setAttribute('aria-expanded','false')
+    selected=null
+    panel.hidden=true
+  }
+  function toggle(button,h,enemy,unit,keyboard){
+    const same=selected===button
+    close()
+    if(same)return
+    selected=button
+    button.setAttribute('aria-expanded','true')
+    panel.hidden=false
+    const skills=heroSkills(h).map((s,i,list)=>({...s,
+      heading:(i===list.length-1?'Passive':'Skill '+(i+1))+' · '+s.title}))
+    if(unit)skills.unshift(loadout(unit))
+    panel.classList.toggle('fromCard',!!unit)
+    panel.classList.toggle('enemy',enemy)
+    panel.setAttribute('aria-label',h.name+(unit?' skills and loadout':' skills'))
     content.innerHTML=`<div class="hintIcons"><b>${h.name}</b>
       ${skills.map(s=>`<button aria-label="${s.title}" title="${s.title}">${s.icon}</button>`).join('')}
     </div><div class="hintText" aria-live="polite" tabindex="0"></div>`
@@ -75,36 +100,52 @@ export function loadingScreen(screen,g,settings,signal){
     function show(i){
       buttons.forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
       const skill=skills[i]
-      text.innerHTML=`<b>${i===skills.length-1?'Passive':('Skill '+(i+1))} · ${skill.title}</b>${skill.text}`
+      text.innerHTML=`<b>${skill.heading}</b>${skill.text}`
       text.scrollTop=0
     }
-    buttons.forEach((button,i)=>button.onclick=()=>show(i))
+    buttons.forEach((tab,i)=>{
+      tab.onclick=()=>show(i)
+      tab.onkeydown=e=>{
+        if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+        e.preventDefault()
+        const next=(i+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length
+        buttons[next].focus()
+        show(next)
+      }
+    })
     show(0)
+    if(keyboard)buttons[0].focus()
     for(const [node,curve] of [[panel.firstElementChild,detail.Bg],[content,detail.ContentImg]]){
       for(const anim of node.getAnimations?.()||[])anim.cancel()
       const transform=curve.x.map((x,i)=>`scale(${x},${curve.y[i]})`)
       play(node,{opacity:curve.alpha,transform},transform.length)
     }
   }
-  controls.forEach((button,i)=>button.onclick=()=>toggle(i))
+  controls.forEach((button,i)=>button.onclick=e=>toggle(button,heroes[i],i===1,null,e.detail===0))
+  for(const button of cards){
+    const {team,hero}=button.closest('article').dataset
+    const unit=g.heroes.find(u=>u.team===Number(team)&&u.hero.id===Number(hero))
+    button.onclick=e=>toggle(button,unit.hero,unit.team!==g.player.team,unit,e.detail===0)
+  }
   // A WebKit tap can leave keyboard focus on the document.
   function keydown(e){
-    if(selected<0||e.key!=='Escape')return
+    if(!selected||e.key!=='Escape')return
     e.preventDefault()
-    controls[selected].focus()
-    toggle(selected)
+    selected.focus()
+    close()
   }
   window.addEventListener('keydown',keydown)
   screen.onpointerdown=e=>{
-    if(selected>=0&&!e.target.closest('.loadingHint,#heroHint'))toggle(selected)
+    if(selected&&!e.target.closest('.loadingHint,.inspectHero,#heroHint'))close()
   }
   reduced.addEventListener('change',cancel)
   function dispose(){
     window.removeEventListener('keydown',keydown)
     reduced.removeEventListener('change',cancel)
     cancel()
-    if(selected>=0)toggle(selected)
-    for(const button of controls)button.disabled=true
+    close()
+    screen.onpointerdown=null
+    for(const button of [...controls,...cards])button.disabled=true
     signal.removeEventListener('abort',dispose)
   }
   signal.addEventListener('abort',dispose,{once:true})

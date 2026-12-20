@@ -40,6 +40,8 @@ export function loading(g){
       <div><b>${u.hero.name}</b><small>${u===g.player?'You · ':''}${u.hero.lane}</small></div>
       <span><i style="--spell:url(assets/skills/common-${u.common}.png)"></i><em>${commonSkills[u.common].name}</em></span>
       <i class="heroProgress" role="progressbar" aria-label="${g.practice?(u.team?'Enemy · ':'You · '):''}${u.hero.name} loading" aria-valuenow="0"></i>
+      <button class="inspectHero" aria-controls="heroHint" aria-expanded="false" title="Skills and loadout"
+        aria-label="Inspect ${u===g.player?'your hero':u.team?'enemy':'ally'} · ${u.hero.name} · ${u.hero.lane} · ${commonSkills[u.common].name}"></button>
     </article>`
   }).join('')}</div>`
   return `<section class="loading${g.practice?' solo':''}">
@@ -47,7 +49,7 @@ export function loading(g){
     ${side(0)}
     ${versus(g)}
     ${side(1)}
-    <footer><progress value="0" max="100" aria-label="Battlefield loading"></progress><p role="status">Loading battlefield…</p></footer>
+    <footer><progress value="0" max="100" aria-label="Battlefield loading"></progress><p role="status">Loading battlefield…</p><small>Select a hero for skills and loadout</small></footer>
   </section>`
 }
 
