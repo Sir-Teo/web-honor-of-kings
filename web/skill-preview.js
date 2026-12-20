@@ -40,6 +40,12 @@ export function plannedSkills(u){
   return skills
 }
 
+export function rankInfo(hero,i,row){
+  if(!row.rank)return 'Unlocks at Lv. '+row.unlock
+  const cost=hero.cost[i]?' · '+hero.cost[i]+' MP':''
+  return `Rank ${row.rank} · ${+row.cooldown.toFixed(2)}s${cost}`
+}
+
 export function previewPassive(hero,settings,withArcana=true){
   const u=previewUnit(hero,settings,withArcana)
   return [1,8,15].map(level=>{

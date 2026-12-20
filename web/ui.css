@@ -416,7 +416,7 @@ dialog:has(.spellbook){padding:0;width:min(880px,94vw);overflow:hidden}
 .hintText{max-height:min(8.3em,calc(var(--safe-height)*.33 - 4.2em));overflow:auto;touch-action:pan-y;overscroll-behavior:contain;line-height:1.28}
 .hintText b{display:block;color:var(--gold);margin-bottom:.15em}
 .hintText b:not(:first-child){margin-top:.45em}
-.hintText div{color:var(--pale);margin-top:.2em}
+.hintText div{color:var(--pale);margin:.2em 0}
 #heroHint.fromCard{width:min(100%,max(70%,430px));--origin:50%}
 #heroHint.fromCard:not(.enemy){top:100%;bottom:auto}
 .fromCard:not(.enemy) :is(.hintBubble,.hintContent){transform-origin:center top}

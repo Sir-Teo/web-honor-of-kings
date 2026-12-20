@@ -1,7 +1,7 @@
 import {skillIcon} from './heroes.js'
 import {passiveIcon,passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
-import {plannedSkills} from './skill-preview.js'
+import {plannedSkills,rankInfo} from './skill-preview.js'
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
 
@@ -18,9 +18,7 @@ function describe(unit,slot){
   const i=Number(slot),row=plannedSkills(unit)[i]
   if(!row)return {name:'No fourth skill'}
   const [name,,text]=i===3?['Shadow',0,shadowInfo]:h.skills[i]
-  const cost=h.cost[i]? ' · '+h.cost[i]+' MP':''
-  const info=row.rank?`Rank ${row.rank} · ${+row.cooldown.toFixed(2)}s${cost}`:'Unlocks at Lv. '+row.unlock
-  return {icon:skillIcon(h,i),name,text,info,effect:row.details.join(' · '),locked:!row.rank}
+  return {icon:skillIcon(h,i),name,text,info:rankInfo(h,i,row),effect:row.details.join(' · '),locked:!row.rank}
 }
 
 export function matchupSkills(panel,draft){

@@ -3,6 +3,8 @@ import {heroSkills} from './hero-skills.js'
 import {art} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {arcana,summary} from './arcana.js'
+import {plannedSkills,rankInfo} from './skill-preview.js'
+import {passiveDetails} from './passive-details.js'
 
 function loadout(u){
   const spell=equippedSpell(u)
@@ -16,9 +18,23 @@ function loadout(u){
     icon:`<img alt="" src="assets/skills/common-${u.common}.png">`}
 }
 
-export function laneMatchup(g){
+function laneUnits(g){
   const enemy=g.heroes.filter(u=>u.team!==g.player.team)
-  return [g.player.hero,(enemy.find(u=>u.hero.lane===g.player.hero.lane)||enemy[0]).hero]
+  return [g.player,enemy.find(u=>u.hero.lane===g.player.hero.lane)||enemy[0]]
+}
+
+export function laneMatchup(g){
+  return laneUnits(g).map(u=>u.hero)
+}
+
+export function openingSkills(unit){
+  const h=unit.hero,rows=plannedSkills(unit)
+  return heroSkills(h).map((s,i,list)=>{
+    const passive=i===list.length-1
+    const heading=(passive?'Passive':'Skill '+(i+1))+' · '+s.title
+    const info=passive?passiveDetails(unit):[rankInfo(h,i,rows[i]),...rows[i].details].join(' · ')
+    return {...s,heading,text:`<div>${info}</div>${s.text}`}
+  })
 }
 
 export function versus(g){
@@ -44,7 +60,7 @@ export function loadingScreen(screen,g,settings,signal){
   const controls=[...screen.querySelectorAll('.loadingHint')]
   const cards=[...screen.querySelectorAll('.inspectHero')]
   const panel=screen.querySelector('#heroHint'),content=panel.querySelector('.hintContent')
-  const heroes=laneMatchup(g)
+  const opponents=laneUnits(g)
   const animations=new Set()
   function play(el,frames,count,rate=clip.rate){
     if(reduced.matches||settings.quality==='eco'||!el.animate)return
@@ -80,19 +96,18 @@ export function loadingScreen(screen,g,settings,signal){
     selected=null
     panel.hidden=true
   }
-  function toggle(button,h,enemy,unit,keyboard){
+  function toggle(button,unit,fromCard,keyboard){
     const same=selected===button
     close()
     if(same)return
     selected=button
     button.setAttribute('aria-expanded','true')
     panel.hidden=false
-    const skills=heroSkills(h).map((s,i,list)=>({...s,
-      heading:(i===list.length-1?'Passive':'Skill '+(i+1))+' · '+s.title}))
-    if(unit)skills.unshift(loadout(unit))
-    panel.classList.toggle('fromCard',!!unit)
-    panel.classList.toggle('enemy',enemy)
-    panel.setAttribute('aria-label',h.name+(unit?' skills and loadout':' skills'))
+    const h=unit.hero,skills=openingSkills(unit)
+    if(fromCard)skills.unshift(loadout(unit))
+    panel.classList.toggle('fromCard',fromCard)
+    panel.classList.toggle('enemy',unit.team!==g.player.team)
+    panel.setAttribute('aria-label',h.name+(fromCard?' skills and loadout':' skills'))
     content.innerHTML=`<div class="hintIcons"><b>${h.name}</b>
       ${skills.map(s=>`<button aria-label="${s.title}" title="${s.title}">${s.icon}</button>`).join('')}
     </div><div class="hintText" aria-live="polite" tabindex="0"></div>`
@@ -121,11 +136,11 @@ export function loadingScreen(screen,g,settings,signal){
       play(node,{opacity:curve.alpha,transform},transform.length)
     }
   }
-  controls.forEach((button,i)=>button.onclick=e=>toggle(button,heroes[i],i===1,null,e.detail===0))
+  controls.forEach((button,i)=>button.onclick=e=>toggle(button,opponents[i],false,e.detail===0))
   for(const button of cards){
     const {team,hero}=button.closest('article').dataset
     const unit=g.heroes.find(u=>u.team===Number(team)&&u.hero.id===Number(hero))
-    button.onclick=e=>toggle(button,unit.hero,unit.team!==g.player.team,unit,e.detail===0)
+    button.onclick=e=>toggle(button,unit,true,e.detail===0)
   }
   // A WebKit tap can leave keyboard focus on the document.
   function keydown(e){
@@ -138,6 +153,11 @@ export function loadingScreen(screen,g,settings,signal){
   screen.onpointerdown=e=>{
     if(selected&&!e.target.closest('.loadingHint,.inspectHero,#heroHint'))close()
   }
+  // A keyboard user can tab into the row underneath the open detail.
+  function focusChanged(e){
+    if(selected&&selected!==e.target&&!panel.contains(e.target))close()
+  }
+  screen.addEventListener('focusin',focusChanged)
   reduced.addEventListener('change',cancel)
   function dispose(){
     window.removeEventListener('keydown',keydown)
@@ -145,6 +165,7 @@ export function loadingScreen(screen,g,settings,signal){
     cancel()
     close()
     screen.onpointerdown=null
+    screen.removeEventListener('focusin',focusChanged)
     for(const button of [...controls,...cards])button.disabled=true
     signal.removeEventListener('abort',dispose)
   }

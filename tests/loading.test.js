@@ -4,7 +4,10 @@ import {existsSync,readFileSync} from 'node:fs'
 import {loadingMotion as m} from '../web/assets/loading-motion.js'
 import {heroes,matchTeams,swapBotLanes} from '../web/heroes.js'
 import {heroSkills} from '../web/hero-skills.js'
-import {laneMatchup,versus} from '../web/loading.js'
+import {laneMatchup,openingSkills,versus} from '../web/loading.js'
+import {Match} from '../web/game.js'
+import {completeOrder} from '../web/skill-order.js'
+import {preset} from '../web/arcana.js'
 
 test('both loading teams retain the APK name shade, percentage colors and sliced player strip',()=>{
   assert.deepEqual(m.percent,{blue:'#6fa2eb',red:'#f25a5a'})
@@ -69,6 +72,33 @@ test('every hero can read active and passive skills with the assigned lane oppon
       assert.ok(skill.title&&skill.text)
       const src=skill.icon.match(/src="([^"]+)"/)[1]
       assert.ok(existsSync('web/'+src),src)
+    }
+  }
+})
+
+test('opening details reflect actual ranks, Arcana, planned unlocks and passives for both mirror picks',()=>{
+  for(const h of heroes){
+    const settings={arcana:{[h.id]:preset('Support')},orders:{[h.id]:completeOrder([1,0,1])}}
+    const bots={arcana:{[h.id]:preset('Physical')},orders:{[h.id]:completeOrder([0,1])}}
+    const self=openingSkills(new Match(h,settings).player)
+    const enemy=openingSkills(new Match(h,bots).player)
+    assert.match(self[0].text,/Unlocks at Lv\. 2/)
+    assert.match(enemy[0].text,/Rank 1 · [\d.]+s/)
+    assert.match(self[1].text,/Rank 1 · [\d.]+s/)
+    assert.match(enemy[1].text,/Unlocks at Lv\. 2/)
+    for(const list of [self,enemy]){
+      assert.match(list[2].text,/Unlocks at Lv\. 4/)
+      assert.match(list.at(-1).heading,/^Passive · /)
+      assert.doesNotMatch(list.map(s=>s.text).join(''),/NaN|undefined|Infinity/)
+    }
+    const g=new Match(h,settings,null,heroes,{},undefined,bots,h)
+    const [player,opponent]=g.heroes.map(openingSkills)
+    assert.match(player[1].text,/Rank 2 ·/)
+    assert.match(opponent[0].text,/Rank 2 ·/)
+    if(h.id===153){
+      assert.match(player[2].text,/Rank 1 · 21\.6s/)
+      assert.match(opponent[2].text,/Rank 1 · 24s/)
+      assert.match(player[3].text,/Rank 2 · 22s/)
     }
   }
 })
