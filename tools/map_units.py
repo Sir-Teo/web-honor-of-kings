@@ -32,7 +32,16 @@ def export_map_indicators():
 
 def export_map_units(atlas):
     meta = source('MiniMap_Atlas.prefab', '83b04b8c7160ae2a')
+    # Both hero warning prefabs have a single UI3D Mark. Check the shared
+    # MiniMap_Atlas object ID and the exact length-prefixed sprite name.
+    for side, key in [('Alice','bc3aff08ae371e4d'),('Enemy','7930e4cb8b18ae7a')]:
+        name = 'Map_HeroLowHPWarning'+side
+        prefab = source(name, key)
+        assert name.encode() in prefab
+        mark, = [o for o in UnityPy.load(prefab).objects if o.type.name == 'MonoBehaviour']
+        assert struct.pack('<qI', -1060380616689393933, 6)+b'bl_Hp2' in mark.get_raw_data()
     names = {
+        'low-hp': 'bl_Hp2',
         'troop-blue': 'friend', 'troop-red': 'enemy',
         'ring-green': 'Img_Map_GreenLoop', 'ring-yellow': 'Img_Map_YellowLoop',
         'vanguard': 'Icon_ZhuZaiXianFeng000',

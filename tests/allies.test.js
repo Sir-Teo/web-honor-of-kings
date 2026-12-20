@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {allyState,spectator} from '../web/allies.js'
+import {allyState,lowHealth,spectator} from '../web/allies.js'
 import {readFileSync} from 'node:fs'
 
 test('Ally portraits distinguish locked, cooling, low mana and available ultimates',()=>{
@@ -22,6 +22,16 @@ test('Ally portraits distinguish locked, cooling, low mana and available ultimat
   assert.equal(allyState(g,a).state,'active')
   a.hp=0;a.deadUntil=g.time+3.5
   assert.deepEqual(allyState(g,a),{health:0,state:'dead',seconds:4})
+})
+
+test('Both warning prefabs share the yellow minimap icon and trigger strictly below one fifth HP',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  assert.equal(sources.Map_HeroLowHPWarningAlice.key,'bc3aff08ae371e4d')
+  assert.equal(sources.Map_HeroLowHPWarningEnemy.key,'7930e4cb8b18ae7a')
+  assert.deepEqual(sources['map-low-hp.png'],{atlas:'MiniMap_Atlas',sprite:'bl_Hp2',rect:[119,119,135,135]})
+  const max=4575
+  const warning=hp=>lowHealth({hp,max})
+  assert.deepEqual([0,.1,914.99,915,916,max].map(warning),[false,true,true,false,false,false])
 })
 
 test('Roster health strip and skill states use the supplied APK sprite rectangles',()=>{

@@ -39,11 +39,12 @@ async function run(){
       assert.equal(await tag(team.last()),'none')
       await p.evaluate(()=>{
         const u=game.heroes[2]
-        Object.assign(u,{x:45,y:45,hp:u.max*.2,mana:0})
+        Object.assign(u,{x:45,y:45,hp:u.max*.18,mana:0})
         u.cd[2]=0
         u.hero={...u.hero,cost:[0,0,100]}
       })
       await p.waitForSelector('#allies .low-health[data-state=mana]')
+      assert.match(await team.nth(1).getAttribute('aria-label'),/Low HP/)
       assert.match(await tag(team.nth(1)),/ultimate-mana/)
       if(process.env.ALLY_CAPTURE)await p.screenshot({path:process.env.ALLY_CAPTURE+width+'.jpg'})
       await p.evaluate(()=>game.heroes[2].hp=game.heroes[2].max)

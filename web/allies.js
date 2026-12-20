@@ -4,6 +4,9 @@ import {art} from './heroes.js'
 
 export const allyKeys='7890'
 
+// Use raw HP so the warning can appear before a rounded 20% becomes 19%.
+export const lowHealth=u=>u.hp>0&&u.hp<u.max/5
+
 export function allyState(g,u){
   if(!u.hp)return {health:0,state:'dead',seconds:Math.max(1,respawnSeconds(u.deadUntil,g.time))}
   const health=Math.ceil(100*u.hp/u.max)
@@ -142,7 +145,8 @@ export function allyPortraits(panel,g,toggle){
       const leading=attack&&attack===u.gank
       const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u))
       const command=call&&commands.find(([type])=>type===call.type)
-      const label=describe(u,info)+(!command?'':leading?' · Attacking '+attack.heroTarget.hero.name:
+      const warning=lowHealth(u)
+      const label=describe(u,info)+(warning?' · Low HP':'')+(!command?'':leading?' · Attacking '+attack.heroTarget.hero.name:
         ' · Assigned to '+(call.label||command[1]))
       const icon=command&&signalIcon(call)
       if(command&&button.dataset.icon!==icon){
@@ -162,7 +166,7 @@ export function allyPortraits(panel,g,toggle){
       if(dead&&u.hp)button.setAttribute('aria-pressed',String(selected))
       else button.removeAttribute('aria-pressed')
       button.classList.toggle('watching',selected||watch?.u===u)
-      button.classList.toggle('low-health',info.health>0&&info.health<=25)
+      button.classList.toggle('low-health',warning)
       button.dataset.state=info.state
       button.style.setProperty('--health',info.health+'%')
       button.querySelector('b').textContent=info.state==='dead'?info.seconds:''

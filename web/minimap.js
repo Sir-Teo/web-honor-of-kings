@@ -7,6 +7,7 @@ import {openingGuide,openingAvailable,followOpening} from './lanes.js'
 import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
+import {lowHealth} from './allies.js'
 
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits){
@@ -100,7 +101,7 @@ export function minimap(ctx,ground,game,portraits){
   const pairs=['tower1','tower2','tower3','base','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
   const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
-    'vanguard','shadow','tempest','portal','ring-green','ring-yellow','aim-normal','aim-red','aim-circle',
+    'vanguard','shadow','tempest','portal','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
     const img=new Image()
@@ -286,6 +287,13 @@ export function minimap(ctx,ground,game,portraits){
       ctx.save();ctx.translate(x,y);ctx.rotate(game.time*3)
       ctx.drawImage(icons.recall,-r*2,-r*2,r*4,r*4)
       ctx.restore()
+    }
+    // Draw only alongside the visible portrait. Keep the full triangle
+    // inside the map even when a hero hugs the edge of the field.
+    const mark=icons['low-hp']
+    if(mark.naturalWidth&&lowHealth(u)){
+      const clamp=v=>Math.max(0,Math.min(size-16,Math.round(v)))
+      ctx.drawImage(mark,clamp(x-8),clamp(y+r-10),16,16)
     }
   }
   function marker(u,color){

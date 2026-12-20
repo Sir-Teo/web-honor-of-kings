@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -29,7 +29,7 @@ async function run(){
             Object.assign(m,attrs,{skin:['warrior0','cannon0','super0','siege0','vanguard','vanguard','vanguard'][i]})
           }
           this.add(1,'minion',{x:50,y:50},600,40,2).skin='warrior1'
-          Object.assign(enemy,{x:50,y:50,hp:enemy.max/4})
+          Object.assign(enemy,{x:50,y:50,hp:enemy.max/5-1})
           this.hurt(enemy,tower,1000)
           this.rockets=[{u:ally,x:65,y:40,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
           this.sunArrows=[{u:ally,x:43,y:37,dx:1,dy:0},{u:enemy,x:50,y:50,dx:0,dy:1}]
@@ -64,8 +64,11 @@ async function run(){
       assert.equal(before.filter(k=>k==='supply').length,3)
       assert.equal(before.filter(k=>k==='arrow').length,1)
       assert.ok(!before.includes('rocket-red')&&!before.includes('track-red'))
+      assert.ok(!before.includes('low-hp'),'a hidden enemy cannot reveal a warning')
       await p.evaluate(()=>game.scout(game.player,{x:50,y:50},5,10))
-      await p.waitForFunction(()=>sprites.includes('rocket-red'))
+      await p.waitForFunction(()=>sprites.includes('rocket-red')&&sprites.includes('low-hp'))
+      await p.evaluate(()=>{const enemy=game.heroes[5];enemy.hp=enemy.max/5})
+      await p.waitForFunction(()=>!sprites.includes('low-hp')&&sprites.includes('hp-red'))
       assert.equal((await drawn()).filter(k=>k==='arrow').length,2)
       if(hasTouch)await press('#expandMap')
       else await p.keyboard.press('m')
@@ -75,19 +78,30 @@ async function run(){
       await p.waitForFunction(keys=>keys.every(k=>sprites.includes(k)),[...friendly,...foe])
       await p.waitForFunction(()=>sprites.includes('overlord-down')&&sprites.includes('tyrant-down'))
       assert.ok(!(await drawn()).includes('overlord'))
-      // Quarter-health enemy at map center. Sample the top right and
+      // One-fifth health enemy at map center. Sample the top right and
       // bottom left at radius 11.5 on the double-resolution signal map.
       const [lit,empty]=await p.evaluate(()=>{
         const ctx=document.querySelector('#mini').getContext('2d')
         return [16,-16].map(d=>ctx.getImageData(240+d,240-d,1,1).data[0])
       })
       assert.ok(lit>empty+35,`Red health ring ${lit} vs ${empty}`)
+      await p.evaluate(()=>{
+        for(const u of [game.player,game.heroes[1],game.heroes[5]])u.hp=u.max/5-.1
+      })
+      await p.waitForFunction(()=>sprites.filter(s=>s==='low-hp').length===3)
+      await p.waitForSelector('#allies .low-health[aria-label*="Low HP"]',{state:'attached'})
+      assert.equal(await p.locator('#allies .low-health').count(),1)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/radar'+width+'.jpg'})
       await p.evaluate(()=>{
+        game.heroes[1].hp=0
+        game.player.hp=game.player.max
+        game.scouts=[]
         game.time+=3
         game.dew.find(d=>!d.tower.team).tower.hp=0
       })
       await p.waitForFunction(()=>!sprites.includes('danger')&&sprites.filter(k=>k==='supply').length===2)
+      assert.ok(!(await drawn()).includes('low-hp'),'defeat, recovery and lost vision clear all warnings')
+      await p.waitForSelector('#allies .low-health',{state:'detached'})
       assert.equal((await drawn()).filter(k=>k.startsWith('tower')).length,17)
       const board=await p.locator('#signalMap canvas').boundingBox()
       const point=await p.evaluate(()=>{

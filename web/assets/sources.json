@@ -11342,6 +11342,24 @@
     "key": "83b04b8c7160ae2a",
     "sha256": "5d34167874e0cdc0a217b39fc54c84f9c7a5bb26b9fe3bb32637f5f874978fff"
   },
+  "Map_HeroLowHPWarningAlice": {
+    "key": "bc3aff08ae371e4d",
+    "sha256": "da5606cc73e6e9d84a832bfec1aec8ac03b5887647f6f5daa7c8f1e8b52b058d"
+  },
+  "Map_HeroLowHPWarningEnemy": {
+    "key": "7930e4cb8b18ae7a",
+    "sha256": "3d9f4676260bee9b04b1fac998f02e712f30f52357ddde06b96e99892b89cb0d"
+  },
+  "map-low-hp.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "bl_Hp2",
+    "rect": [
+      119,
+      119,
+      135,
+      135
+    ]
+  },
   "map-troop-blue.png": {
     "atlas": "MiniMap_Atlas",
     "sprite": "friend",
