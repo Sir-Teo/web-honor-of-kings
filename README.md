@@ -691,6 +691,8 @@ Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks 
 
 ## Current fidelity
 
+The animation player looks up each clip’s bone references once per skeleton. Multiple heroes and doubles can share the same clip while keeping their poses independent. Run `node --test tests/pose-sampling.test.js` to compare the cached bindings with direct sampling across all 363 hero clips, including 18,888 source frames and a second actor playing half a frame ahead on a loop.
+
 When a new hero animation omits channels animated by the previous clip, the renderer restores those channels from the APK prefab. This prevents a stun from retaining Wuyan’s spin rotation or a defeat from holding Liu Shan’s previous hand pose. Deliberate overlays keep the animated base until the next standalone pose. Run `node --test tests/pose-handoff.test.js` for all battle clip pairs and `node tests/pose-handoff.cjs` for a mid-spin stun and recovery in the browser.
 
 To compare combat timing, run `CAPTURE=1 node tests/combat-replay.cjs` against the local server. Set `WEBKIT=1` for a second pass in WebKit. This development test uses a fixed lineup, a stationary Lu Bu and a level-four Liu Shan. It operates the desktop and touch controls and samples 170 simulation steps plus the starting state. Look for `.work/combat-<engine>-<width>.json` and screenshots named `.work/replay-<width>-<event>.jpg`. Each log includes positions, action locks, cooldowns, health, shields, control effects and ticks when the game requested sounds.

@@ -230,6 +230,27 @@ function restoreOmitted(model,from,to){
     model.bones[key][prop].fromArray(model.bindNodes[key][prop==='quaternion'?'rotation':prop])
 }
 
+// Resolve APK path IDs once per skeleton and track list. Different actors
+// can play the same clip simultaneously without sharing mutable transforms.
+const rigs=new WeakMap()
+function bindTracks(bones,tracks){
+  let clips=rigs.get(bones)
+  if(!clips)rigs.set(bones,clips=new WeakMap())
+  let binding=clips.get(tracks)
+  if(!binding){
+    binding={rotations:[],vectors:[]}
+    let offset=0
+    for(const [key,prop] of tracks){
+      const rotation=prop==='quaternion'
+      const list=rotation?binding.rotations:binding.vectors
+      list.push({target:bones[key][prop],offset})
+      offset+=rotation?4:3
+    }
+    clips.set(tracks,binding)
+  }
+  return binding
+}
+
 export function animate(model,clip,elapsed,alternate=false,once=false,weight=1,overlay=false) {
   if(model.variations&&model.currentClip!==clip){
     if(model.restoreTracks)for(const [value,saved] of model.restoreTracks)value.copy(saved)
@@ -261,20 +282,16 @@ export function animate(model,clip,elapsed,alternate=false,once=false,weight=1,o
   const row=rows[Math.floor(f)]
   const next=rows[Math.floor(f)+1]||row
   const t=f%1
-  let i=0
-  for(const [key,prop] of tracks) {
-    const target=model.bones[key][prop]
-    if(prop==='quaternion') {
-      const rotation=weight===1?target:blendQ
-      rotation.fromArray(row,i).normalize().slerp(q.fromArray(next,i).normalize(),t)
-      if(weight!==1)target.slerp(rotation,weight)
-      i+=4
-    } else {
-      const vector=weight===1?target:blendV
-      vector.fromArray(row,i).lerp(v.fromArray(next,i),t)
-      if(weight!==1)target.lerp(vector,weight)
-      i+=3
-    }
+  const {rotations,vectors}=bindTracks(model.bones,tracks)
+  for(const {target,offset} of rotations){
+    const rotation=weight===1?target:blendQ
+    rotation.fromArray(row,offset).normalize().slerp(q.fromArray(next,offset).normalize(),t)
+    if(weight!==1)target.slerp(rotation,weight)
+  }
+  for(const {target,offset} of vectors){
+    const vector=weight===1?target:blendV
+    vector.fromArray(row,offset).lerp(v.fromArray(next,offset),t)
+    if(weight!==1)target.lerp(vector,weight)
   }
 }
 const q=new T.Quaternion(),v=new T.Vector3(),blendQ=new T.Quaternion(),blendV=new T.Vector3()
