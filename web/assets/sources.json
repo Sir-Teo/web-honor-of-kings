@@ -21285,5 +21285,50 @@
     ],
     "form": "ban-pick/form",
     "control": "btnBan"
+  },
+  "hero-select/player-info": {
+    "key": "45544a4e37164cd5",
+    "sha256": "37b71fe6cd723fa1e9d3618634029f8e657239817ed9275151ad383fbac521a5"
+  },
+  "lane-swap-panel.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      461,
+      551,
+      577,
+      591
+    ],
+    "sprite": "GolbalF_ram_eQiPoa5",
+    "border": [
+      75,
+      30,
+      37,
+      6
+    ],
+    "form": "ban-pick/PanelSwapBranch",
+    "controls": [
+      "PanelSwapBranch"
+    ]
+  },
+  "lane-swap-button.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1155,
+      478,
+      1235,
+      518
+    ],
+    "sprite": "GolbalB_tn_vL3Bleu",
+    "border": [
+      6,
+      34,
+      6,
+      4
+    ],
+    "form": "ban-pick/PanelSwapBranch",
+    "controls": [
+      "btnConfirmSwap",
+      "btnConfirmSwapCanel"
+    ]
   }
 }

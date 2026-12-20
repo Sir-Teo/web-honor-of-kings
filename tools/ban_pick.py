@@ -77,6 +77,33 @@ def export_selection(hero_sheet):
     export_overview(common)
     export_wanted(common)
     export_ban_presets(common,hero_sheet)
+    export_lane_swap(form,common)
+
+
+def export_lane_swap(form,common):
+    """Normal selection and Draft load the same NewFormPart swap popup."""
+    from loading import prefab
+    assert b'010_HeroSelect/NewFormPart/PanelSwapBranch' in form
+    info=source('hero-select/player-info','45544a4e37164cd5')
+    assert b'Form_HeroSelect_PlayerInfo_Normal' in info
+    assert b'switchBranchBtn' in info and b'CmomonB_tn_xEchagneBtn' in info
+    raw,rects,_,_=prefab('3a922ba9e8c2d66b','PanelSwapBranch','ban-pick')
+    assert 'Swap' in rects and 'Btns' in rects
+    objects=list(UnityPy.load(raw).objects)
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    transforms=(o.read() for o in objects if o.type.name=='RectTransform')
+    sizes={names[t.m_GameObject.path_id]:t.m_SizeDelta for t in transforms}
+    assert sizes['BranchItemCell1'].x==sizes['BranchItemCell2'].x==80
+    images=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour']
+    for key,sprite,w,h,border,controls in [
+        ('panel','GolbalF_ram_eQiPoa5',116,40,[75,30,37,6],['PanelSwapBranch']),
+        ('button','GolbalB_tn_vL3Bleu',80,40,[6,34,6,4],['btnConfirmSwap','btnConfirmSwapCanel'])
+    ]:
+        matches={names[struct.unpack_from('<q',d,4)[0]] for d in images
+                 if sprite.encode() in d and b'904_Common_GroupCommon_Atlas_LOD2' in d}
+        assert set(controls)<=matches
+        common('lane-swap-'+key+'.png',sprite,w,h,border=border,
+               form='ban-pick/PanelSwapBranch',controls=controls)
 
 
 def export_hero_list(common,objects,images):
