@@ -3,6 +3,12 @@ export const stompTime=9/30
 export const leapStart=3/30
 export const leapTime=15/30
 export const cleaveTime=duration=>Math.min(.25,duration*.55)
+// Preview the first available follow-up with no attack speed modifiers.
+export const rushLock=.65
+export const previewSwing=.5
+export const stompWave=.4
+export const dianFade=progress=>Math.min(1,2*(1-progress))
+export const dianWave=progress=>.35+.65*Math.sqrt(progress)
 
 // Both the simulation and the renderer sample the same committed path.
 // The renderer cannot grant damage, Rage or the Fury buff by reaching it.
@@ -23,7 +29,7 @@ export function cleaveElapsed(age,duration,clip){
 }
 
 // The left foot plants at frame 7 of Spell2 and frame 14 of Spell3.
-// Hold the takeoff timing and retime the airborne part of the leap only.
+// Preserve takeoff timing and fit recovery into the original clip length.
 export function dianCastElapsed(slot,age,clip){
   if(slot===0)return age
   const launch=slot===2?leapStart:0

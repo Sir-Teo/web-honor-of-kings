@@ -4,7 +4,7 @@ import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
-import {stompTime,leapStart,leapTime,cleaveTime,dianPoint} from './dian-motion.js'
+import {rushLock,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 export const ragePerStack=u=>14+u.level
@@ -46,13 +46,14 @@ export function castDian(g,u,i,{start,target,hit,color}){
   const soft=clearSlows(u,t)
   gainRage(u,t,2*hard+soft)
   if(!i){
+    u.busy=t+rushLock
     u.rush=t+3;u.empowered=t+4
     return
   }
   const power=dianDamage(u,i,t),rank=u.ranks[i]-1
   const land=()=>{
     let count=0,heroes=0
-    g.effect('ring',u,u,color,.4,4).dian=i===2?'leap':'stomp'
+    g.effect('ring',u,u,color,stompWave,4).dian=i===2?'leap':'stomp'
     for(const e of g.enemies(u,4)){
       if(!unit(e)||i===1&&e.immune>g.time||!hit(e,1,0,0,i===2,power))continue
       count++

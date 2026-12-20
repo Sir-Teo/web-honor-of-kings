@@ -4,6 +4,7 @@ import * as T from './lib/three.module.min.js'
 import {animate,fadeBody,motion} from './models.js'
 import {landing,slashContact} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
+import {rushLock,stompTime,stompWave,leapTime,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
 
 const ramp=x=>Math.min(1,Math.max(0,x))
 const fade=(age,duration)=>ramp(age*12)*ramp((duration-age)*6)
@@ -67,21 +68,24 @@ export async function meleeStage(body,id,place,cudgel){
     axe.matrix.multiplyMatrices(inverse.copy(body.matrixWorld).invert(),weapon.matrixWorld)
     axe.matrixWorldNeedsUpdate=true
     if(slot===0){
-      if(remaining)place('rush',0,.1,0,1.9,fade(t,22/30),-1.35,t*5)
+      if(remaining)place('rush',0,.1,0,1.9,fade(t,rushLock),-1.35,t*5)
       else{
-        const age=t-.19
-        if(age<0||age>.54)return
-        place('cleave',0,.6,.3,10,fade(age,.54),-1.4,age*6)
-        place('swing',0,1,.4,2.1,fade(age,.54),-1.3,age*7)
+        const hit=cleaveTime(previewSwing)
+        if(t+1e-8<hit||t>=previewSwing)return
+        const a=Math.max(0,t-hit)/(previewSwing-hit),k=dianFade(a)
+        place('cleave',0,.6,.3,10,k,-1.4,a*4)
+        place('swing',0,1,.4,2.1,k,-1.3,(a-.5)*Math.PI)
+        place('burst',0,.2,.3,1.1,k*.8,-1.45,-a*5)
       }
       return
     }
-    const age=t-(slot===1?9:15)/30
-    if(age<0||age>.53)return
-    const k=fade(age,.53),size=.45+.68*Math.sqrt(age/.53)
+    const age=t-(slot===1?stompTime:leapTime)
+    if(age< -1e-8||age>=stompWave)return
+    const a=Math.max(0,age)/stompWave,k=dianFade(a),size=1.13*dianWave(a)
     place('fracture',0,.09,.25,.93,k)
-    place('shock',0,.15,.25,size,k,-1.46,age*6)
-    place('burst',0,.19,.25,size*1.45,k*.78,-1.45,-age*8)
+    place('shock',0,.15,.25,size,k,-1.46,a*2)
+    place('burst',0,.19,.25,size*1.45,k*(slot===2?1:.55),-1.45,-a*4)
+    if(slot===2)place('rush',0,.18,.25,size*2,k,-1.45,a*4)
   }
   function halberd(slot,t,remaining){
     if(!slot){

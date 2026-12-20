@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {dianWave,dianFade} from './dian-motion.js'
 
 export async function dianPools(scene){
   const loader=new T.TextureLoader()
@@ -52,7 +53,7 @@ export async function dianEffects(scene,game){
     }
     for(const f of game.fx){
       if(!f.dian||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
-      const a=(t-f.start)/f.duration,fade=Math.min(1,2*(1-a))
+      const a=(t-f.start)/f.duration,fade=dianFade(a)
       if(a<0||a>=1)continue
       if(f.dian==='swing'){
         const dx=f.p.x-f.end.x,dy=f.p.y-f.end.y
@@ -61,9 +62,9 @@ export async function dianEffects(scene,game){
         place('cleave',f.p,.55,a*4,f.r/.18,fade)
         place('burst',f.p,.2,-a*5,f.r,.8*fade)
       }else{
-        // Adapt the Spell02 shockwave to Spell03's frame-15 landing.
+        // Adapt the Spell02 shockwave to the Spell03 landing.
         const leap=f.dian==='leap'
-        const r=f.r*(.35+.65*Math.sqrt(a))
+        const r=f.r*dianWave(a)
         place('fracture',f.p,.1,0,f.r/1.82,fade)
         place('shock',f.p,.16,a*2,r/1.82,fade)
         place('burst',f.p,.25,-a*4,r,(leap?1:.55)*fade)

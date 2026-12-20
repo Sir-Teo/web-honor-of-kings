@@ -15,6 +15,7 @@ import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
+import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
 import {vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -313,14 +314,16 @@ function draft(library=false,setup){
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
+      const rush=pick.id===129&&skillSlot===0
       const duration=pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
+        rush?(followUps.length?rushLock:previewSwing):
         beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration){
         progress=t/duration
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
-        if(!approach&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(!approach&&!rush&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -370,8 +373,11 @@ function draft(library=false,setup){
     // Keep effects on the match clock. Only retime the first clip of
     // Blade Tempest. Its follow-up has an independent attack clock.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
-    const sampleTime=kaizerCast?kaizerCastTime(skillSlot,suitPreview,
-      skillSlot===0?t:progress*tempestPreviewDuration(1),clip):t
+    let sampleTime=t
+    if(kaizerCast)sampleTime=kaizerCastTime(skillSlot,suitPreview,
+      skillSlot===0?t:progress*tempestPreviewDuration(1),clip)
+    if(pick.id===129&&preview&&skillSlot!=null)
+      sampleTime=skillSlot===0&&!followUps.length?cleaveElapsed(t,previewSwing,clip):dianCastElapsed(skillSlot,t,clip)
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
     else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
     else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,sampleTime):alternate?(now-armorAt)/1000:now/1000,alternate)
