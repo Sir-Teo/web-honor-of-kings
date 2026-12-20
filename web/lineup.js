@@ -83,3 +83,29 @@ export function lineupStage(renderer){
   }
   return {show,dispose,get closed(){return closed}}
 }
+
+// Frame the active skin from its posed vertices. Ignore alternate forms,
+// hidden armor and other geometry which can extend far beyond the idle pose.
+export function idleBounds(body,idle){
+  const box=new T.Box3()
+  for(const fraction of [0,.33,.67]){
+    animate(body,idle,fraction*(idle.rows.length-1)/idle.rate)
+    body.updateMatrixWorld(true)
+    body.traverseVisible(m=>{
+      if(m.isSkinnedMesh)box.expandByObject(m,true)
+    })
+  }
+  return box
+}
+
+export function releasePreview(body){
+  body.removeFromParent()
+  body.traverse(part=>{
+    if(!part.isMesh&&!part.isSprite)return
+    if(part.isMesh)part.geometry.dispose()
+    part.skeleton?.dispose()
+    part.material.map?.dispose()
+    if(part.material.alphaMap!==part.material.map)part.material.alphaMap?.dispose()
+    part.material.dispose()
+  })
+}

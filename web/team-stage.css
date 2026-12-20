@@ -1,0 +1,77 @@
+#teamView,.teamPlate{
+  border-image:url(assets/select-setup.png) 6 fill / .45em;
+  background:transparent;color:var(--pale)
+}
+#teamView{min-height:2.55em;padding:.3em 1.1em;margin-top:.3em;color:var(--gold)}
+@media(orientation:landscape){
+  .draft:not(.teamMode) .team:has(#teamView){top:14%}
+  .draft:not(.teamMode) .ally{height:min(calc(5.7 * var(--u)),9dvh)}
+}
+.teamMode .team{top:12%;width:auto}
+.teamMode #teamView{margin:0}
+.teamMode .team>:not(#teamView),.teamMode .bio,.teamMode .poseTools{display:none}
+.draft.teamMode>.stage,#teamActors{position:absolute;inset:calc(12% + 2.65em) 3% calc(22.5% + 3.6em)}
+#teamActors:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+#teamActors button{
+  display:flex;align-items:center;flex-direction:column;background:none;border:0;padding:0 .25em;
+  min-height:0;min-width:0;position:relative
+}
+#teamActors button:first-child{order:3}
+#teamActors button:nth-child(2){order:2}
+#teamActors button:nth-child(3){order:4}
+#teamActors button:nth-child(4){order:1}
+#teamActors button:nth-child(5){order:5}
+.teamPose{width:100%;min-height:0;flex:1;display:grid;place-items:center}
+.teamPose img{width:min(57%,12dvh);border:1px solid var(--gold)}
+.posed .teamPose img{display:none}
+.teamPlate{
+  display:flex;align-items:center;justify-content:space-between;
+  width:min(100%,14em);padding:.42em .65em;gap:.25em;
+  text-shadow:0 1px 4px #030d20;overflow:hidden
+}
+.teamPlate img{width:1.85em;height:1.85em;object-fit:contain}
+.teamSpell{border-radius:50%;border:1px solid #93a8ba}
+.teamPlate b,.teamPlate small{display:block;white-space:nowrap}
+.teamPlate b{color:white}
+.teamPlate small{font-size:.81em;margin-top:.12em}
+#teamActors button:first-child .teamPlate{outline:1px solid var(--gold);outline-offset:-2px}
+#teamActors button:first-child :is(b,small){color:var(--gold)}
+#teamActors button:is(:hover,:focus-visible) .teamPlate,#teamView:hover{filter:brightness(1.3)}
+@media(pointer:fine) and (orientation:landscape){
+  #teamView::after,#teamActors button::after{
+    content:attr(aria-keyshortcuts);display:inline-block;
+    font:bold max(10px,.8em)/1.25 HoK;color:var(--gold);padding:0 .38em;background:#0a162a;
+    border:1px solid #7b91a7;border-radius:4px;pointer-events:none
+  }
+  #teamView::after{margin-left:.65em}
+  #teamActors button::after{position:absolute;left:.6em;bottom:3.45em}
+}
+@media(orientation:portrait){
+  .draft:not(.teamMode) .ally{height:min(11vw,7dvh,calc(9dvh - 1em))}
+  #teamView{width:100%;padding:.15em 0;font-size:.93em}
+  #teamView span{display:none}
+  .teamMode .team{top:9.5%;width:16%}
+  .teamMode #teamView{min-height:3.4em;font-size:min(3.1vw,17px)}
+  .draft.teamMode>.stage,#teamActors{inset:calc(10% + min(11vw,62px)) 1% 21.6%}
+  #teamActors:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  #teamActors button{grid-column:span 2;padding:0 .2em}
+  #teamActors button:nth-child(4){order:5;grid-column:2/span 2}
+  .teamPlate{font-size:min(3.05vw,17px)}
+}
+@media(max-aspect-ratio:3/2),(orientation:landscape) and (max-width:860px){
+  .teamPlate{display:grid;grid-template-columns:auto 1fr auto;gap:0;padding:.35em .45em}
+  .teamPlate>span{display:contents}
+  .teamPlate b{grid-area:1/1/2/4}
+  .teamPlate small{grid-area:2/2}
+  .teamPlate img{width:1.42em;height:1.42em;grid-row:2}
+  .teamSpell{grid-column:3}
+}
+@media(orientation:landscape) and (max-aspect-ratio:3/2){
+  .teamPlate{font-size:min(1.85vw,1em)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .draft:not(.teamMode) .ally{height:8.75dvh}
+  #teamView{margin-top:0;min-height:3.2em}
+  .teamMode .team{top:11.5%}
+  .draft.teamMode>.stage,#teamActors{inset:calc(11.5% + 3.25em) 2% calc(22.5% + 3.4em)}
+}

@@ -7,7 +7,7 @@ import {emblem} from './proficiency.js'
 import {shotFraming,arcHeight} from './shot-stage.js'
 import {matchKeys} from './match-keys.js'
 import {heroViewer} from './hero-viewer.js'
-import {portraitYaw,previewScale} from './lineup.js'
+import {portraitYaw,previewScale,releasePreview} from './lineup.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
@@ -25,6 +25,7 @@ import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
+import {teamStage} from './team-stage.js'
 import {showSkillPreview} from './skill-preview-ui.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
@@ -86,6 +87,7 @@ function help(){
       </details>
       <details name="howTo"><summary><img src="assets/lobby-heroes.png" alt="">Hero selection and loadouts</summary>
         <p>Tap the heading or press / to find a hero.</p>
+        <p>Tap Team view or press Y to see your five heroes. Tap your hero or press 1 to choose your lane. Tap an ally or press 2–5 to edit the team. Return with Hero view, Y or Escape.</p>
         <p>Tap the hero model or press Space to preview attacks. Drag or hold Shift and press the left or right arrow to rotate. Press 0 to face forward. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose the passive icon or press P. Tap its name or press D to compare levels 1, 8 and 15 with and without Arcana. Use the same controls on active skills to compare ranks.</p>
         <p>Tap your lane or press L to change assignments before confirming your hero. Enable Keep lane to try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
         <p>Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level.</p>
@@ -179,15 +181,16 @@ function draft(library=false,setup){
   })
   function showChoice(){
     loadoutPick.innerHTML=loadoutLabel(assignment,settings)
-    const badge=root.querySelector('.ally:first-of-type .draftSpell')
-    if(badge)showSpell(badge,current())
     if(commonPick)commonPick.innerHTML=`<img alt="" src="assets/skills/common-${current()}.png">`+commonSkills[current()].name+' ▾'
   }
   if(commonPick)commonPick.onclick=()=>chooseSpell(dialog,current(),key=>{
     settings.spells[pick.id]=key
-    save();showChoice()
+    save();showChoice();updateTeam()
   })
-  loadoutPick.onclick=()=>editLoadouts(dialog,assignment,settings,()=>{save();showChoice()})
+  loadoutPick.onclick=()=>editLoadouts(dialog,assignment,settings,()=>{
+    save();showChoice()
+    if(!library)updateTeam()
+  })
   roster.addEventListener('wheel',e=>{
     if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
     e.preventDefault()
@@ -201,6 +204,25 @@ function draft(library=false,setup){
   function draftKeys(e){
     if(e.defaultPrevented||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
+    if(teamView&&!viewer.active()){
+      if(k==='y'||k==='escape'&&teamView.active()){
+        e.preventDefault()
+        if(!e.repeat)teamView.toggle()
+        return
+      }
+      if(teamView.active()){
+        if(/^[1-5]$/.test(k)){
+          if(!e.repeat)teamView.slots[Number(k)-1].click()
+          return
+        }
+        if(k===' '&&(e.target===document.body||roster.contains(e.target))){
+          e.preventDefault()
+          if(!e.repeat){teamView.toggle();previewAttack()}
+          return
+        }
+        if(/^[qertpcvd0]$/.test(k)||e.shiftKey&&k.startsWith('arrow'))teamView.toggle()
+      }
+    }
     const skillKey=staffReady(performance.now())&&e.target.closest?.('.skills,.viewSkills')
     if((k===' '&&(e.target===document.body||roster.contains(e.target)||e.target===stage||skillKey))||(k==='enter'&&e.target===stage)){
       e.preventDefault()
@@ -242,21 +264,13 @@ function draft(library=false,setup){
   function releaseHero(){
     entrance=null
     if(!model)return
-    scene.remove(model)
-    model.traverse(part=>{
-      if(!part.isMesh&&!part.isSprite)return
-      if(part.isMesh)part.geometry.dispose()
-      part.skeleton?.dispose()
-      part.material.map?.dispose()
-      if(part.material.alphaMap!==part.material.map)part.material.alphaMap?.dispose()
-      part.material.dispose()
-    })
+    releasePreview(model)
     model=null
   }
   function dispose(){
     window.removeEventListener('keydown',draftKeys)
     revision++;observer.disconnect();renderer?.setAnimationLoop(null)
-    releaseHero();lighting?.dispose();renderer?.dispose()
+    teamView?.dispose();releaseHero();lighting?.dispose();renderer?.dispose()
   }
   root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
@@ -291,6 +305,19 @@ function draft(library=false,setup){
     viewer.skill(-1)
     stopSounds()
   })
+  const teamView=library?null:teamStage(root,stage,renderer,settings.quality,reduced,resize,on=>{
+    request++
+    entrance?.reset();entrance=null
+    preview=followUps=skillSlot=recast=drag=null
+    armorAt=shadowAt=Infinity
+    hint(false)
+    stopSounds()
+    if(!on&&!model)showPortrait(pick)
+  })
+  function showPortrait(h){
+    const portrait=cardArt(h)
+    stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
+  }
   actions.onclick=()=>chooseAction(dialog,pick,playAction)
   async function playAction(action,rate=1){
     stage.focus({preventScroll:true})
@@ -362,6 +389,7 @@ function draft(library=false,setup){
   }
   let armorAt=Infinity,armoredIdle,followUps
   renderer.setAnimationLoop(now=>{
+    if(teamView?.active())return teamView.draw(now)
     if(!model)return
     let t=(now-played)/1000
     // Fit Angela's opening and two sustain loops into the two-second channel.
@@ -508,10 +536,13 @@ function draft(library=false,setup){
       button.onclick=()=>teamPicker(dialog,assignment,pool,allies[i],(next,spells,loadouts)=>{
         pool=next;botSpells=spells;botLoadouts=loadouts
         updateTeam()
-        root.querySelectorAll('.ally')[i].focus({preventScroll:true})
+        const targets=teamView.active()?teamView.slots:root.querySelectorAll('.ally')
+        targets[i].focus({preventScroll:true})
       },botSpells,current(),botLoadouts)
     })
-    root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,i?selectedSpell(allies[i],botSpells):current()))
+    const spells=allies.map((ally,i)=>i?selectedSpell(ally,botSpells):current())
+    root.querySelectorAll('.draftSpell').forEach((badge,i)=>showSpell(badge,spells[i]))
+    teamView.refresh(allies,spells)
     const lane=bio.querySelector('#lanePick')
     lane.textContent=assignment.lane+' ▾'
     lane.title=fixedLane?'Keep lane enabled · Change lane (L)':'Choose lane (L)'
@@ -577,13 +608,12 @@ function draft(library=false,setup){
     })
     releaseHero()
     actions.hidden=true
-    const portrait=cardArt(h)
     stage.setAttribute('aria-busy','true')
-    stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
+    if(!teamView?.active())showPortrait(h)
     try{
-      const show=loadEntrance(h.id,reduced.matches)
+      const show=loadEntrance(h.id,reduced.matches||teamView?.active())
       const [body,clip,suitIdle]=await Promise.all([loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),h.id===193||h.id===105?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
-      if(revision!==token)return
+      if(revision!==token){releasePreview(body);return}
       model=body;idle=clip;armoredIdle=suitIdle
       if(!reduced.matches&&restClips(h.id,'Idle').length){
         body.rest={clips:{Idle:clip},anticipate:.3}
@@ -595,7 +625,7 @@ function draft(library=false,setup){
       lightBody(model,settings.quality)
       scene.add(model)
       stageEffects(body,h.id,settings.quality).then(draw=>{body.showSkill=draw}).catch(console.warn)
-      stage.replaceChildren(renderer.domElement)
+      if(!teamView?.active())stage.replaceChildren(renderer.domElement)
       actions.hidden=false
       viewer.ready(true)
       stage.setAttribute('aria-busy','false')
