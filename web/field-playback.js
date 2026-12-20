@@ -74,7 +74,8 @@ export function fieldPlayback(report,track,settings={}){
       }
       for(const {key,rows,initial} of channels){
         const n=floor(rows,t,2)
-        u[key]=n<0?initial:rows[n+1]
+        const value=n<0?initial:rows[n+1]
+        u[key]=key==='focus'&&value!=null?units[value].u:value
         if(key==='action')u.actionStart=n<0?0:rows[n]
       }
       move(u,a,t)

@@ -11,7 +11,8 @@ const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fear
   'halberdStart','spinEnd','valiantUntil','slam','lastFight']
 const neutralKeys=[...shared,'next','dark','departedAt','spellAt']
 const troopKeys=[...shared,'next','speed']
-const structureKeys=['max','shield','destroyedAt','plates','attackAt','life']
+const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
+  'stun','next','focusAt','chain']
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
   'sector','seal','bolt','hammer','frost','flash','level'])
 const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
@@ -86,8 +87,9 @@ function watchUnit(record,u,t,due,cache){
     cache.hit=hit
     channel(record,'replayHit',{...hit},t)
   }
-  if(!u.hero&&!u.boss&&!changed&&!due)return
-  for(const key of properties(u.kind))channel(record,key,u[key],t)
+  const keys=properties(u.kind)
+  if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
+  for(const key of keys)channel(record,key,u[key],t)
   if(cache.defeat!==u.defeat){
     cache.defeat=u.defeat
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
@@ -153,6 +155,8 @@ export function fieldRecorder(){
       }
       watchUnit(cache.record,u,t,due,cache)
     }
+    // A newly spawned minion may appear after its attacker in the unit list.
+    for(const d of g.defenses)channel(units.get(d).record,'focus',units.get(d.focus)?.id??null,t)
     // Minions can die and leave the unit list within one tick.
     for(const u of active){
       if(!present.has(u)||u.kind==='minion'&&!u.hp){

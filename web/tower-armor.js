@@ -26,12 +26,20 @@ function attach(body,data){
   return armor
 }
 
-export function poseArmor(body,d,t,data,reduced){
+export function poseTower(body,d,t,data,reduced){
+  // A seek may jump from mid-collapse straight back to an intact tower.
+  const [tower,ruin]=body.children
+  const elapsedFall=d.hp?0:Math.max(0,t-(d.destroyedAt??t-.44))
+  const fall=Math.min(1,elapsedFall/.44)
+  tower.visible=fall<1
+  ruin.visible=!d.hp
+  tower.position.y=-5.5*fall*fall
+  tower.rotation.z=.28*fall
   if(!data||d.tier!==3)return
   const {Born,Idle,Dead}=data.clips
   const falling=!d.shield&&d.shieldLostAt>=d.shieldAt&&t-d.shieldLostAt<duration(Dead)
   let armor=body.armor
-  if(!d.hp||!d.shield&&(!armor||reduced||!falling)){
+  if(!d.hp||!d.shield&&(reduced||!falling)){
     if(armor)armor.visible=false
     return
   }

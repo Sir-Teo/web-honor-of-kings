@@ -9,7 +9,7 @@ import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
 import {dewVisuals} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
-import {poseArmor} from './tower-armor.js'
+import {poseTower} from './tower-armor.js'
 import {towerProtection} from './tower-protection.js'
 import {towerHits} from './tower-hit.js'
 import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
@@ -413,7 +413,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       props[key]=await prop(key)
       return
     }
-    fetch('assets/tower-armor'+team+'.json').then(r=>r.json()).then(data=>armor[team]=data).catch(console.warn)
+    fetch('assets/tower-armor'+team+'.json').then(r=>r.json()).then(data=>{
+      armor[team]=data
+      if(!disposed)game.onReplayAsset?.()
+    }).catch(console.warn)
     const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
     tower.name=key
     ruin.name='ruin'+team
@@ -856,15 +859,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // PVP_16 points the front of each static tower along local +X.
         // Converting Unity Z to the screen's south axis reverses yaw.
         m.rotation.y=-u.yaw
-        const [tower,ruin]=m.children
-        const age=u.hp?0:Math.max(0,t-(u.destroyedAt??t-.44))
-        tower.visible=u.hp>0||age<.44
-        ruin.visible=!u.hp
-        poseArmor(m,u,t,armor[u.team],reduced.matches)
-        if(!u.hp&&tower.visible){
-          tower.position.y=-5.5*(age/.44)**2
-          tower.rotation.z=.28*age/.44
-        }
+        poseTower(m,u,t,armor[u.team],reduced.matches)
       }
       if(u.skin){
         const name=laneAction(u,t,m.clips),clip=m.clips[name]

@@ -168,3 +168,44 @@ test('report playback restores recorded lineups and precise hp after real combat
     })
   }
 })
+
+test('tower targeting, plate break and collapse survive out-of-order camera seeks',async()=>{
+  const {poseTower}=await import('../web/tower-armor.js')
+  const {Group,Mesh}=await import('../web/lib/three.module.min.js')
+  const {readFileSync}=await import('node:fs')
+  const data=JSON.parse(readFileSync(new URL('../web/assets/tower-armor1.json',import.meta.url)))
+  const body=new Group().add(new Mesh(),new Mesh())
+  const g=recording(),i=g.defenses.findIndex(d=>d.team&&d.tier===3),tower=g.defenses[i]
+  const troop=g.add(0,'minion',tower,1200,12,2)
+  Object.assign(troop,{skin:'archer0',lane:1})
+  Object.assign(tower,{focus:troop,shield:500,shieldAt:.1,next:.3})
+  at(g,.1)
+  Object.assign(tower,{focus:g.player,shield:0,shieldLostAt:.13,chain:1})
+  at(g,.13)
+  Object.assign(tower,{hp:0,focus:null,destroyedAt:1})
+  at(g,1)
+  at(g,2)
+  const {game,seek}=replay(g),d=game.defenses[i]
+  const [model,ruin]=body.children
+  function draw(t){
+    seek(t,0)
+    poseTower(body,d,t,data,false)
+  }
+  draw(2)
+  assert.equal(model.visible,false)
+  assert.equal(d.focus,null)
+  draw(1.2)
+  assert.ok(ruin.visible&&model.visible&&model.position.y<0)
+  draw(.15)
+  assert.ok(body.armor.visible)
+  assert.equal(d.focus,game.player)
+  assert.equal(d.chain,1)
+  assert.equal(d.shieldLostAt,.13)
+  assert.ok(!ruin.visible&&model.position.y===0&&model.rotation.z===0)
+  draw(.11)
+  assert.equal(d.focus,game.units.find(u=>u.skin==='archer0'))
+  assert.equal(d.shield,500)
+  assert.equal(d.shieldLostAt,undefined)
+  draw(0)
+  assert.equal(body.armor.visible,false)
+})
