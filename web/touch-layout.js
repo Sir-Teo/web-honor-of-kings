@@ -1,6 +1,14 @@
 import {skillIcon} from './heroes.js'
 import {commonSkills} from './common.js'
 
+// While another finger steers, only the first contact gets a native click.
+// Touch capture can deliver a release even after sliding off the control.
+export function secondaryTap(e){
+  if(e.type!=='pointerup'||e.pointerType!=='touch'||e.isPrimary)return
+  const button=e.currentTarget
+  if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
+}
+
 // Editor and battle share the actual DOM, art and CSS hit areas.
 export const stickMarkup=`<div id="stick"><img src="assets/stick.png" alt=""><div aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`
 

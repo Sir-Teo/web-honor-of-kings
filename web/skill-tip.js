@@ -5,6 +5,7 @@ import {castInstructions} from './match-keys.js'
 import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
 import {tagMarkup} from './skill-tags.js'
+import {secondaryTap} from './touch-layout.js'
 
 function instructions(g,i,key){
   const id=g.player.hero.id
@@ -61,18 +62,20 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
   // Teleport and Shadow are click actions. A completed hold consumes the
   // compatibility click, while a short tap keeps the normal click handler.
   function inspectTap(button,i){
-    let pointer,x,y,consumed
+    let pointer,x,y,consumed,inspect
     button.addEventListener('pointerdown',e=>{
+      if(pointer!=null)return
       consumed=false
-      if(e.pointerType==='mouse'||e.button!==0||touch||g.input.aiming||!g.settings.holdSkillInfo)return
-      if(i===3&&g.player.teleport)return
+      if(e.pointerType==='mouse'||e.button!==0||touch||g.input.aiming)return
       pointer=e.pointerId
+      inspect=g.settings.holdSkillInfo&&!(i===3&&g.player.teleport)
+      if(!inspect)return
       x=e.clientX
       y=e.clientY
       hold(i)
     })
     button.addEventListener('pointermove',e=>{
-      if(e.pointerId===pointer&&owner===button&&panel.hidden&&Math.hypot(e.clientX-x,e.clientY-y)>10){
+      if(e.pointerId===pointer&&inspect&&owner===button&&panel.hidden&&Math.hypot(e.clientX-x,e.clientY-y)>10){
         consumed=true
         hide()
       }
@@ -80,9 +83,9 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
     const finish=e=>{
       if(e.pointerId!==pointer)return
       pointer=null
-      consumed=owner!==button||!panel.hidden||e.type!=='pointerup'
-      if(owner===button)hide()
-      if(!consumed&&!e.isPrimary)button.click()
+      consumed=e.type!=='pointerup'||inspect&&(owner!==button||!panel.hidden)
+      if(inspect&&owner===button)hide()
+      if(!consumed)secondaryTap(e)
     }
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,finish)
     button.addEventListener('click',e=>{

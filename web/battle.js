@@ -61,7 +61,7 @@ import {Match,unit,recoveryCooldown} from './game.js'
 import {recallDuration,recallProgress} from './recall.js'
 import {field,crystalStart} from './field.js'
 import {art} from './heroes.js'
-import {stickMarkup,combatMarkup,applyTouchLayout,layoutFor,controlNodes,orientation,followZone} from './touch-layout.js'
+import {stickMarkup,combatMarkup,applyTouchLayout,layoutFor,controlNodes,orientation,followZone,secondaryTap} from './touch-layout.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session,drill){
   const g=session??new Match(pick,settings,(key,volume,pan)=>{
@@ -468,9 +468,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const laneButtons=[...summonPanel.querySelectorAll('button')]
   laneButtons.forEach((button,i)=>{
     button.onclick=()=>{if(!paused&&summon(g,p,i))summonPanel.hidden=true}
-    button.onpointerup=e=>{
-      if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
-    }
+    button.onpointerup=secondaryTap
   })
   const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,()=>paused)
   function shop(){
@@ -486,18 +484,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   $('#pause').onclick=()=>options();$('#shop').onclick=shop
   $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon')
-  moon.onpointerup=e=>{
-    if(e.pointerType==='touch'&&!e.isPrimary&&moon.contains(document.elementFromPoint(e.clientX,e.clientY)))moon.click()
-  }
+  moon.onpointerup=secondaryTap
   moon.onclick=()=>{if(useActive(g,p))stopAim()}
   const roam=$('#roam')
-  roam.onpointerup=e=>{
-    if(e.pointerType==='touch'&&!e.isPrimary&&roam.contains(document.elementFromPoint(e.clientX,e.clientY)))roam.click()
-  }
+  roam.onpointerup=secondaryTap
   roam.onclick=()=>activateRoam(g,p)
   if(shadow)shadow.onclick=()=>g.shadow(p)
-  $('#recall').onclick=()=>g.toggleRecall(p)
-  const recovery=$('#recovery')
+  const recall=$('#recall'),recovery=$('#recovery')
+  recall.onpointerup=recovery.onpointerup=secondaryTap
+  recall.onclick=()=>g.toggleRecall(p)
   recovery.onclick=()=>g.recover(p)
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
@@ -753,9 +748,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const upgrades=[...root.querySelectorAll('.upgrade')]
   upgrades.forEach((b,i)=>{
     b.onclick=()=>{if(!paused)g.upgrade(p,i)}
-    b.onpointerup=e=>{
-      if(e.pointerType==='touch'&&!e.isPrimary&&b.contains(document.elementFromPoint(e.clientX,e.clientY)))b.click()
-    }
+    b.onpointerup=secondaryTap
   })
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
@@ -833,7 +826,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   $('#portraits').onpointerleave=()=>{if(typeof aimOwner==='string')dragTarget=null}
   const hotkeys='qerg'
-  const recall=$('#recall'),basic=$('#attack')
+  const basic=$('#attack')
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
   const updateCombo=training&&comboHud($('#comboHud'),g,{A:basic,1:skills[0],2:skills[1],3:skills[2],4:shadow},()=>{
     training.click()
