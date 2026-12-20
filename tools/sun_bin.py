@@ -83,6 +83,27 @@ def clocks():
         data[key]=layer(parts['shijianzhizhen'])
     return data
 
+
+def watch_textures():
+    # Both billboards are present in the low ally and high enemy prefabs.
+    # Match the 12 tick marks and the centered needle in the raw streams.
+    second=source('sun-bin/fluxClockLow/prefab','59102f44abc86f36')
+    for name,material,texture,key,format_id in [
+            ('watch','d9c78b4feb0cff36','db17ea8669305edb','f85bbba1ea0aa6a6',47),
+            ('needle','e3cdecd3d1909bfa','1afdafc3c8c4cd06','0064483352a28a38',45)]:
+        prefix='sun-bin/'+name
+        data=effect_mesh(prefix,'6cacbf91fec76fe6','3d9b845d4f1b967b',material,texture)
+        mat=source(prefix+'/Material',material)
+        pointer=next(o.path_id for o in UnityPy.load(mat).objects if o.type.name=='Material')
+        assert pack('<q',pointer) in second
+        tex=source(prefix+'/Texture2D',texture)
+        blob=source('time-'+name+'.png',key)
+        assert unpack_from('<5i',tex,156+(tex[144]+3)//4*4)==(128,128,len(blob),0,format_id)
+        decode=texture2ddecoder.decode_etc2a8 if format_id==47 else texture2ddecoder.decode_etc2
+        image=Image.frombytes('RGBA',(128,128),decode(blob,128,128),'raw','BGRA')
+        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/('time-'+name+'.png'))
+    return data
+
 def export_sun_bin():
     parts={}
     for name,prefab,mesh,material,tex in [
@@ -104,4 +125,5 @@ def export_sun_bin():
         parts[name]=effect_mesh('sun-bin/'+name,prefab,mesh,material,tex,
                                 vertex_alpha=name in ('minute','hour','rim','band'))
     (out/'sun-clocks.json').write_text(json.dumps(clocks(),separators=(',',':'),allow_nan=False)+'\n')
+    parts['watch']=watch_textures()
     (out/'sun-bin.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')

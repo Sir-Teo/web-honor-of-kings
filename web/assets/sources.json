@@ -5822,6 +5822,46 @@
     "key": "e46128cdf66bd49c",
     "sha256": "f46bbb8e30335e2597f0b7e7dc4e538458b27d219a69d66f178c1e39652e5c6f"
   },
+  "sun-bin/watch/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "sun-bin/watch/Material": {
+    "key": "d9c78b4feb0cff36",
+    "sha256": "82dfe61304c9040d1bef9170127e40d76f9926017bd253adf3d6da97648c1d8f"
+  },
+  "sun-bin/watch/Texture2D": {
+    "key": "db17ea8669305edb",
+    "sha256": "b29dda4faf5fe73792436e7589d1169b675bfdac49a83c6829874d9165f2c387"
+  },
+  "sun-bin/watch/prefab": {
+    "key": "6cacbf91fec76fe6",
+    "sha256": "e488e4579bdbc3ed7010f7e8e5ba400d2dca79ca1aa08e887a0d70f4c8aa9820"
+  },
+  "time-watch.png": {
+    "key": "f85bbba1ea0aa6a6",
+    "sha256": "f764f28b1634a8261c83ca4c5dd94a1a27ac078196a9ff5d6b6dc8ca9d55644b"
+  },
+  "sun-bin/needle/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "sun-bin/needle/Material": {
+    "key": "e3cdecd3d1909bfa",
+    "sha256": "388377afe5cb659cf0d8abef53e60bac124c6df892cd9cc703a71db309364688"
+  },
+  "sun-bin/needle/Texture2D": {
+    "key": "1afdafc3c8c4cd06",
+    "sha256": "2bf39dcbf522377f808ced7359cf43c2dacffae2fc3f328d7d80745f3eb04a87"
+  },
+  "sun-bin/needle/prefab": {
+    "key": "6cacbf91fec76fe6",
+    "sha256": "e488e4579bdbc3ed7010f7e8e5ba400d2dca79ca1aa08e887a0d70f4c8aa9820"
+  },
+  "time-needle.png": {
+    "key": "0064483352a28a38",
+    "sha256": "6961e627240a81b5ab0ede4c571bcd3c397a3a77c66de94487a08bb2695710b0"
+  },
   "cai-yan/hymn/Mesh": {
     "key": "46dd083854cc92e8",
     "sha256": "7a03d7f5f53b92c9d5e91a949f5a736cd565b4969e5c216f064f698e285b75ad"

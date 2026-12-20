@@ -1,27 +1,63 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {clockParts,drawTimer,fluxHand} from './sun-clock.js'
 
-export async function timePools(scene,enemy=false){
+// Cache the twelve tick marks in the caster's team color. Leave the
+// narrow hand white for contrast when the watch is only 20 pixels wide.
+function watchFace(image,rgb){
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width
+  canvas.height=image.height
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(image,0,0)
+  ctx.globalCompositeOperation='source-in'
+  ctx.fillStyle='rgb('+rgb.join(',')+')'
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  return canvas
+}
+
+export async function timePools(scene,quality,enemy=false){
   const loader=new T.TextureLoader()
-  const [data,blue,trail,glow]=await Promise.all([
+  const low=quality==='eco'
+  const [data,clocks,blue,trail,glow,light,flash,digits,face,needle,back]=await Promise.all([
     fetch('assets/sun-bin.json').then(r=>r.json()),
-    ...['sling-blade',enemy?'arthur-trail':'kaizer-trail',enemy?'ember':'thunder-core'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    fetch('assets/sun-clocks.json').then(r=>r.json()),
+    ...['sling-blade',enemy?'arthur-trail':'kaizer-trail',enemy?'ember':'thunder-core',
+      'aim-arrow',low?null:'level-glow_shan','time-digits','time-watch','time-needle','recap-dial']
+      .map(k=>k&&loader.loadAsync('assets/'+k+'.png'))
   ])
   const pools={}
-  for(const [name,map] of Object.entries({bomb:blue,orb:trail,timer:blue,dial:blue,minute:blue,hour:blue,rim:trail,
+  for(const [name,map] of Object.entries({bomb:blue,orb:trail,timer:light,dial:light,minute:light,hour:light,rim:light,
+    band:low?null:light,tip:flash,warning:enemy?light:null,
     flux:trail,helix:blue,pop:blue,wave:glow})){
+    if(!map)continue
     const options={blending:T.AdditiveBlending}
     if(enemy&&map===blue)options.color=new T.Color().setRGB(5,.22,.1)
     pools[name]=effectPool(scene,data[name],map,options)
   }
-  return pools
+  for(const [key,map] of Object.entries({digits,face,needle,back})){
+    pools[key]=effectPool(scene,data.watch,map,key==='needle'?{blending:T.AdditiveBlending}:{})
+  }
+  const ticks=watchFace(face.image,fluxHand(clocks,.2,enemy,low).rgb)
+  return {pools,clocks,low,enemy,digits:digits.image,face:ticks,needle:needle.image,back:back.image}
+}
+
+// The original clock face is translucent. On the terrain additive pass,
+// boost its tint to keep tick marks legible against bright grass and stone.
+export function spellClock(assets,place,age,field,reduced){
+  clockParts(assets.clocks,age,field,assets.low,assets.enemy,reduced,(key,scale,y,yaw,alpha,rgb)=>{
+    const mesh=place(key,scale,y,yaw,alpha)
+    const gain=key==='dial'?2.4:key==='minute'||key==='hour'?1.6:1
+    mesh.material.color.setRGB(...rgb.map(c=>c/255*gain))
+  })
 }
 
 export async function timeEffects(scene,game){
   // Drafts have a single Sun Bin. Match the field to his team on this client.
   const enemy=game.heroes.some(u=>u.hero.id===118&&u.team!==game.player.team)
-  const pools=await timePools(scene,enemy)
+  const assets=await timePools(scene,game.settings?.quality,enemy)
+  const {pools}=assets
   function place(name,p,y,yaw,size,opacity){
     const mesh=pools[name].take(opacity)
     mesh.position.set(p.x,y,p.y)
@@ -29,18 +65,10 @@ export async function timeEffects(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  function clock(p,r,remaining,field){
-    const fade=Math.min(1,remaining*12)
-    const angle=(1-remaining)*Math.PI*2
-    // Both hands point along local -X. Start at twelve and sweep clockwise.
-    place(field?'dial':'timer',p,.14,0,r/.21,.84*fade)
-    place('minute',p,.18,-Math.PI/2-angle,r/.34,fade)
-    if(field){
-      place('hour',p,.19,-Math.PI/2-angle/12,r/.34,fade)
-      place('rim',p,.12,-angle,r/.8,.75*fade)
-    }
+  function clock(p,r,age,field,reduced){
+    spellClock(assets,(key,scale,y,yaw,alpha)=>place(key,p,y,yaw,r*scale,alpha),age,field,reduced)
   }
-  return (hidden,visible,displayPoint=u=>u)=>{
+  function draw(hidden,visible,displayPoint,reduced,now){
     const t=game.time,team=game.player.team
     for(const shot of game.timeShots){
       if(!visible(shot)||shot.u.team!==team&&!inSight(game,shot,team))continue
@@ -50,11 +78,11 @@ export async function timeEffects(scene,game){
       core.rotation.x=-Math.PI/3
     }
     for(const f of game.timeFields){
-      if(visible(f)&&(f.shot.u.team===team||inSight(game,f,team)))clock(f,6,(f.until-t)/5,true)
+      if(visible(f)&&(f.shot.u.team===team||inSight(game,f,team)))clock(f,6,now+5-f.until,true,reduced)
     }
     for(const u of game.units){
       if(!(u.bomb||u.flux)||hidden.has(u)||!visible(u))continue
-      if(u.bomb?.until>t)clock(displayPoint(u),4,(u.bomb.until-t)/3,false)
+      if(u.bomb?.until>t)clock(displayPoint(u),4,now+3-u.bomb.until,false,reduced)
       if(u.flux?.until>t){
         const fade=Math.min(1,(u.flux.until-t)*4)
         place('flux',displayPoint(u),.15,t*4,2.6,fade)
@@ -72,4 +100,6 @@ export async function timeEffects(scene,game){
     }
     for(const pool of Object.values(pools))pool.finish()
   }
+  draw.timer=(ctx,timer,x,top,reduced)=>drawTimer(ctx,assets,timer,x,top,reduced)
+  return draw
 }

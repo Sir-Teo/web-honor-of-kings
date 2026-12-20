@@ -404,12 +404,16 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const name=!badge&&showName(u,player,names)
     // In a team fight, fit the optional text after the HP, level and
     // timed indicators. Units elsewhere on the map must have no effect.
-    const defer=name&&!bar.warningSize&&bar.density>=4
+    const defer=name&&!bar.warningSize&&!bar.timer&&bar.density>=4
     let top=badge||Math.ceil(17*k)+(name&&!defer?20:2)
     const a=attributes?.prepare(bar,player,t,screenWidth)
     if(attributes)bar.attribute=a
     if(a)top=Math.max(top,Math.ceil(-a.top))
     if(protectionFrame(u,t))top=Math.max(top,Math.ceil(27*k)+2)
+    if(bar.timer){
+      top+=bar.timer.height
+      bar.timerTop=top
+    }
     if(bar.warningSize){
       top+=bar.warningSize
       bar.warningTop=top
@@ -423,7 +427,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const left=Math.max(149*k,a?-a.left:0),right=Math.max(97*k,a?.right||0,badge?43:0)
     // Keep visible control labels and stack digits on screen as one group.
     // Off-camera heroes are handled by the separate edge warning.
-    if((badge||a)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
+    if((badge||a||bar.timer)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
       bar.x=Math.min(screenWidth-right-2,Math.max(left+2,bar.x))
     const x=bar.x
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0

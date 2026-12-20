@@ -17,7 +17,8 @@ import {halberdPools} from './halberd-effects.js'
 import {dianPools} from './dian-effects.js'
 import {wukongPools} from './wukong-effects.js'
 import {songPools} from './song-effects.js'
-import {timePools} from './time-effects.js'
+import {timePools,spellClock} from './time-effects.js'
+import {bombDigit,fluxHand} from './sun-clock.js'
 import {previewFan,qiaoPools} from './qiao-effects.js'
 import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
@@ -87,7 +88,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[105,109,117,123,129,153,167].includes(id)?quality:undefined
+  const option=id===169?quality==='eco':[105,109,117,118,123,129,153,167].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -184,12 +185,28 @@ export async function stageEffects(body,id,quality){
       place('rim',0,.2,0,.51,.55*k,-Math.PI/2,-t*6)
     }
   }
-  function clock(slot,t,span){
+  function clock(slot,t,span,camera){
+    function billboard(key,size,alpha){
+      const mesh=place(key,0,2.46,0,10*size*span,alpha,0)
+      mesh.quaternion.copy(body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion))
+      // The hero root already mirrors the plane's horizontal UV axis.
+      return mesh
+    }
     if(slot===1){
       if(t>=2)return
       const k=fade(t,2)
       place('flux',0,.1,0,1.55*span,k,-1.3,4*t)
       place('helix',0,.17,0,span,.8*k,-Math.PI/2,-5*t)
+      const hand=fluxHand(assets.clocks,t,false,assets.low)
+      if(hand){
+        billboard('back',.6,hand.alpha).renderOrder=1
+        const face=billboard('face',.48,hand.alpha)
+        face.renderOrder=2
+        face.material.color.setRGB(...hand.rgb.map(c=>c/255))
+        const needle=billboard('needle',.48,hand.alpha)
+        needle.renderOrder=3
+        needle.rotateZ(hand.angle)
+      }
       return
     }
     const field=slot===2,start=field?.26:.2
@@ -201,14 +218,16 @@ export async function stageEffects(body,id,quality){
       place(field?'orb':'bomb',x,y,z,field?.51:2.7,ramp(p*5),0,t*9)
       place('wave',x,y,z,.67,ramp(p*5),-.35,-t*7)
     }else if(age<duration){
-      const k=fade(age,duration),angle=-2*Math.PI*age/duration
       const r=span*(field?1.32:.9)
-      place(field?'dial':'timer',0,.24,.28,r/.21,k,-1.29)
-      // Rotate the hands in the plane of the tilted dial.
-      place('minute',0,.27,.28,r/.34,k,-1.29).rotateZ(angle-Math.PI/2)
-      if(field){
-        place('hour',0,.28,.28,r/.34,k,-1.29).rotateZ(angle/12-Math.PI/2)
-        place('rim',0,.24,.28,r/.8,.78*k,-1.29).rotateZ(angle)
+      spellClock(assets,(key,scale,y,yaw,alpha)=>
+        place(key,0,.1+y,.28,r*scale,alpha,-1.29).rotateZ(yaw),age,field,reduced?.matches)
+      if(!field){
+        const digit=bombDigit(assets.clocks.digits,age,reduced?.matches)
+        if(digit){
+          const map=billboard('digits',.48*digit.scale,digit.alpha).material.map
+          map.repeat.set(.5,.5)
+          map.offset.set(.5*digit.u,.5*(1-digit.v))
+        }
       }
     }else if(age<duration+.4){
       const p=(age-duration)/.4
@@ -329,7 +348,7 @@ export async function stageEffects(body,id,quality){
         pools.judgment.preview(t,rotation,reduced?.matches)
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible)
       const span=Math.min(1,aspect)
-      if(id===118)clock(slot,t,span)
+      if(id===118)clock(slot,t,span,camera)
       if(id===184)song(slot,t,span)
       if(id===106)storm(slot,t,span,camera)
       if(id===109)daji(slot,t,span,camera)

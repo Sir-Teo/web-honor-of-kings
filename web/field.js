@@ -34,6 +34,7 @@ import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {stormTargets} from './xiao-qiao.js'
 import {heartTargets} from './daji.js'
+import {overheadTimer} from './sun-clock.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
@@ -1428,11 +1429,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         drawControlParticle(ctx,u,t,x,barY-height*tilt*s,s,reduced.matches)
         const body=flat&&!flat.actors.drawn.has(u)?
           {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u),screen,s)
-        bars.push({u,x,body,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
+        const timer=fx.time&&overheadTimer(u,frames.flight.time,width)
+        bars.push({u,x,body,timer,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
       else{
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
         drawHealth(ctx,u,x,barY,width,u===selected&&selection)
+        if(fx.time&&u.bomb){
+          const timer=overheadTimer(u,frames.flight.time,width)
+          if(timer){
+            const top=barY-timer.height-(u.stun>t?23:4)
+            fx.time.timer(ctx,timer,x,top,reduced.matches)
+            occupied.push({left:x-timer.size,right:x+timer.size,top,bottom:barY})
+          }
+        }
         if(u.boss){
           const b={u,x,y:barY,width}
           const a=attributes.prepare(b,player,t,w,threatIcon(u,player,t))
@@ -1545,6 +1555,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName)
+      if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       stealth?.draw(ctx,b)
     }
