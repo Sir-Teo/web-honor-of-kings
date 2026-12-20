@@ -16593,6 +16593,20 @@
     "key": "81a872d233f8a584",
     "sha256": "36ac6a15571422dfd3c80d4363a5fe088fe9f576373ec80e40c6de7fe3aed776"
   },
+  "hero-light/wing-shader": {
+    "key": "c80007369abf3adf",
+    "sha256": "f52a8f3fa2ab1d897efcea9c3b2b85d362bb8b6fbdd5bda4cd6c4d771fd1b896"
+  },
+  "hero-light/matcap": {
+    "key": "3a1b245ae88b270e",
+    "sha256": "14369f3257b1edfc0e863916f1235baa318062268d4078845c6c8e68856cc93a"
+  },
+  "hero-matcap.bin": {
+    "key": "06e2cb969487d7c0",
+    "sha256": "986bcf08b1c08a787579ea3bf8c0a976fcb2867647568222e3f7290c9ae3767c",
+    "texture": "Hdr_Matcup_01_Mip",
+    "match": "size, mip layout and highlight falloff"
+  },
   "echo-bolt.png": {
     "key": "60b91b6a726c98e2",
     "sha256": "402f6eeff6b91c84dba64f98aa922e86a3280adef2fe5eb57a10d6a2d5fbd791",

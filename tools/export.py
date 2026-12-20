@@ -286,6 +286,29 @@ def export_hero_lighting():
     # _LightTex is separate from the diffuse on these materials. Check
     # the Unity path IDs before using the visually matched ETC2 streams.
     shader,program=hero_program('hero-light/shader','81a872d233f8a584')
+    wing_shader,wing_program=hero_program('hero-light/wing-shader','c80007369abf3adf')
+    for code in [program,wing_program]:
+        for fragment in (b'(-in_POSITION0.x) * _HightOffset.x + _HightOffset.y',
+                         b'(-_HightOffset.w) + 1.0',b'_Metalness, _Glossiness) + vec2(-0.300000012, -1.0)',
+                         b'textureLod(_HeroMatCup, u_xlat16_6.xy',b' * 6.0;',b' * vec3(50.0, 50.0, 50.0)',
+                         b'+ 0.532000005;',b' * 0.0399999991;'):
+            assert fragment in code,fragment
+    # Hdr_Matcup_01_Mip has a unique stream size in this APK. Its ARGB32
+    # levels contain prefiltered light, including a separate sun in alpha.
+    obj,=UnityPy.load(source('hero-light/matcap','3a1b245ae88b270e')).objects
+    cap=obj.read()
+    assert cap.m_Name=='Hdr_Matcup_01_Mip'
+    assert (cap.m_Width,cap.m_Height,cap.m_TextureFormat,cap.m_MipCount,cap.m_ColorSpace)==(128,128,5,8,1)
+    sampling=cap.m_TextureSettings
+    assert (sampling.m_FilterMode,sampling.m_WrapU,sampling.m_WrapV)==(2,0,0)
+    name='hero-matcap.bin'
+    pixels=source(name,'06e2cb969487d7c0')
+    length=cap.m_StreamData.size
+    assert length==sum(4*(128>>i)**2 for i in range(8))==87380
+    assert pixels[length:]==bytes(12)
+    assert max(pixels[:65536:4])==255 and max(pixels[81920:86016:4])==94
+    (out/name).write_bytes(pixels[:length])
+    sources[name].update(texture=cap.m_Name,match='size, mip layout and highlight falloff')
     # The PBR shader applies blue once and multiplies the result by
     # linear albedo before adding it to the diffuse and reflection terms.
     assert b'u_xlat16_0.xyz = texture(_LightTex,' in program
@@ -302,8 +325,7 @@ def export_hero_lighting():
         key = form+'-light'
         obj, = UnityPy.load(source(key+'/material',mat)).objects
         material=obj.read()
-        if form!='110-wings':
-            assert material.m_Shader.path_id==shader
+        assert material.m_Shader.path_id==(wing_shader if form=='110-wings' else shader)
         props = material.m_SavedProperties
         refs = dict(props.m_TexEnvs)
         for slot, asset in [('_MainTex',base),('_LightTex',meta)]:
@@ -316,7 +338,9 @@ def export_hero_lighting():
         sources[key+'.png'].update(texture=info.m_Name,match='visual')
         floats = dict(props.m_Floats)
         color = dict(props.m_Colors)['_GlowColor']
+        offset=dict(props.m_Colors)['_HightOffset']
         settings[form] = dict(glow=[color.r,color.g,color.b],intensity=floats['_GlowIntension'],
+                              offset=[offset.r,offset.g,offset.a],
                               metalness=floats['_Metalness'],gloss=floats['_Glossiness'])
     (out/'hero-light.json').write_text(json.dumps(settings,indent=2)+'\n')
 
