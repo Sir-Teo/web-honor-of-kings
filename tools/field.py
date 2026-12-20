@@ -694,13 +694,9 @@ def export_field():
         'recall':(0,148,92,240),'overlord':(627,109,715,197),'overlord-dark':(433,0,521,88),
         'tyrant':(535,353,623,441),'tyrant-dark':(357,359,445,447),'storm':(535,442,623,530),
         'supply':(165,119,185,139),
+        'danger':(875,805,899,869),
         # The stripped Map_Track prefabs retain names but no sprite rectangles.
         # Match the paired silhouettes directly in the same ETC2 atlas.
-        'tower1-blue':(657,765,688,815),'tower1-red':(759,803,790,853),
-        'tower2-blue':(589,809,622,859),'tower2-red':(436,883,469,933),
-        'tower3-blue':(416,938,443,988),'tower3-red':(115,1091,140,1141),
-        'base-blue':(219,912,265,956),'base-red':(649,714,695,758),
-        'danger':(875,805,899,869),
         'rocket-blue':(836,532,932,581),'rocket-red':(589,710,638,806),
         'arrow':(836,454,944,520),'track-blue':(962,65,1084,114),'track-red':(1027,0,1149,49)
     }.items():

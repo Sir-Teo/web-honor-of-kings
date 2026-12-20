@@ -32,16 +32,16 @@ def export_map_indicators():
 
 def export_map_units(atlas):
     meta = source('MiniMap_Atlas.prefab', '83b04b8c7160ae2a')
-    # Both hero warning prefabs have a single UI3D Mark. Check the shared
-    # MiniMap_Atlas object ID and the exact length-prefixed sprite name.
-    for side, key in [('Alice','bc3aff08ae371e4d'),('Enemy','7930e4cb8b18ae7a')]:
-        name = 'Map_HeroLowHPWarning'+side
+    def verify(name, key, *sprites):
         prefab = source(name, key)
         assert name.encode() in prefab
-        mark, = [o for o in UnityPy.load(prefab).objects if o.type.name == 'MonoBehaviour']
-        assert struct.pack('<qI', -1060380616689393933, 6)+b'bl_Hp2' in mark.get_raw_data()
+        marks = [o.get_raw_data() for o in UnityPy.load(prefab).objects if o.type.name == 'MonoBehaviour']
+        for sprite in sprites:
+            ref = struct.pack('<qI', -1060380616689393933, len(sprite))+sprite.encode()
+            assert any(ref in data for data in marks), (name, sprite)
     names = {
         'low-hp': 'bl_Hp2',
+        'struck': 'img_map_HeroStruck',
         'troop-blue': 'friend', 'troop-red': 'enemy',
         'ring-green': 'Img_Map_GreenLoop', 'ring-yellow': 'Img_Map_YellowLoop',
         'vanguard': 'Icon_ZhuZaiXianFeng000',
@@ -60,7 +60,22 @@ def export_map_units(atlas):
         names[name+'-down'] = 'Icon_'+sprite+'_Dead'
     names['golem'] = 'Icon_XiaoGuai_1'
     names['wild'] = 'Icon_XiaoGuai_2'
-    for side in ('blue', 'red'):
+    for side, team, tint, warning, dead, tower, base in [
+        ('blue', 'Alice', 'Bule', 'bc3aff08ae371e4d', '394f78f8cb97709e', 'e6337f5f743b2f9c', '2cf52865be3646a5'),
+        ('red', 'Enemy', 'Red', '7930e4cb8b18ae7a', '981283624ac84f0e', 'd503c4cee750cc54', 'e0c1816cb229ccd0'),
+    ]:
+        verify('Map_HeroLowHPWarning'+team, warning, names['low-hp'])
+        # Prefab references the older name. The two X sprites in this
+        # version's atlas are named img_map_bluedie and img_map_reddie.
+        verify('Map_HeroDeadMark'+team, dead, 'Img_Map_'+side.title()+'_Dead')
+        names['fallen-'+side] = 'img_map_'+side+'die'
+        for part, key in [('Tower', tower), ('Base', base)]:
+            prefix = 'NewStyle_JGS_'+part+'_'+tint
+            verify('Map_'+('Organ' if part=='Tower' else 'Base')+team, key, prefix, prefix+'_Outline')
+            for shield in (['', '_Shield'] if part=='Tower' else ['']):
+                label = ('shield' if shield else part.lower())+'-'+side
+                for state in ('', '_Outline', '_Dying'):
+                    names[state[1:].lower()+'-'+label if state else label] = prefix+shield+state
         names['cannon-'+side] = 'Img_Map_PaoChe_'+side
         names['siege-'+side] = 'Img_Map_PaoChe_Strengthen_'+side
         names['super-'+side] = 'Img_Map_ChaoJiBing_'+side
@@ -68,8 +83,16 @@ def export_map_units(atlas):
         names['hp-'+side] = 'Img_Map_'+side.title()+'Loop_Hp'
     for key, sprite in names.items():
         pos = meta.index(struct.pack('<I', len(sprite))+sprite.encode())
-        x, y, _, _, _, _, right, bottom = struct.unpack_from('<8f', meta, pos-36)
-        rect = tuple(round(v*atlas.width) for v in (x, 1-y, right, 1-bottom))
+        uv = struct.unpack_from('<8f', meta, pos-36)
+        x, y = uv[::2], uv[1::2]
+        rect = tuple(round(v*atlas.width) for v in (min(x), 1-max(y), max(x), 1-min(y)))
         file = 'map-'+key+'.png'
-        atlas.crop(rect).save(out/file)
+        image = atlas.crop(rect)
         sources[file] = dict(atlas='MiniMap_Atlas', sprite=sprite, rect=rect)
+        if x[0] > x[2]:
+            assert y[0] > y[1] and x[0] == x[1]
+            image = image.transpose(Image.Transpose.ROTATE_90)
+            sources[file]['rotation'] = 90
+        if key.startswith('fallen-'):
+            sources[file]['match'] = 'visual'
+        image.save(out/file)

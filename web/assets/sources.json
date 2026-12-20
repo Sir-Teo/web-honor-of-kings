@@ -8630,78 +8630,6 @@
       139
     ]
   },
-  "map-tower1-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      657,
-      765,
-      688,
-      815
-    ]
-  },
-  "map-tower1-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      759,
-      803,
-      790,
-      853
-    ]
-  },
-  "map-tower2-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      589,
-      809,
-      622,
-      859
-    ]
-  },
-  "map-tower2-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      436,
-      883,
-      469,
-      933
-    ]
-  },
-  "map-tower3-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      416,
-      938,
-      443,
-      988
-    ]
-  },
-  "map-tower3-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      115,
-      1091,
-      140,
-      1141
-    ]
-  },
-  "map-base-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      219,
-      912,
-      265,
-      956
-    ]
-  },
-  "map-base-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "rect": [
-      649,
-      714,
-      695,
-      758
-    ]
-  },
   "map-danger.png": {
     "atlas": "MiniMap_Atlas",
     "rect": [
@@ -11612,9 +11540,33 @@
     "key": "bc3aff08ae371e4d",
     "sha256": "da5606cc73e6e9d84a832bfec1aec8ac03b5887647f6f5daa7c8f1e8b52b058d"
   },
+  "Map_HeroDeadMarkAlice": {
+    "key": "394f78f8cb97709e",
+    "sha256": "d2e51f76bf1b3a169c71bfd76d92620b8a78337757b95cfb776311ff58a48529"
+  },
+  "Map_OrganAlice": {
+    "key": "e6337f5f743b2f9c",
+    "sha256": "4f21260e6175a2cfb521ddab04722c9eed5524973bdd26b88378ff368a9b38d5"
+  },
+  "Map_BaseAlice": {
+    "key": "2cf52865be3646a5",
+    "sha256": "ef492c25c7d3704e680de74be2ac7991354df1524e7f9b4204c569acf71df898"
+  },
   "Map_HeroLowHPWarningEnemy": {
     "key": "7930e4cb8b18ae7a",
     "sha256": "3d9f4676260bee9b04b1fac998f02e712f30f52357ddde06b96e99892b89cb0d"
+  },
+  "Map_HeroDeadMarkEnemy": {
+    "key": "981283624ac84f0e",
+    "sha256": "63c445e73a4e150bafbf0cf3fd1479ffa4da81672fbed10bd421ac7fc8eb744b"
+  },
+  "Map_OrganEnemy": {
+    "key": "d503c4cee750cc54",
+    "sha256": "a3a43b3f2b8a47e34a0680f7302f1886f49b2c9f23991319e71ac8bf4ed4d085"
+  },
+  "Map_BaseEnemy": {
+    "key": "e0c1816cb229ccd0",
+    "sha256": "c76e5f9392efb06e137116a13d4103f51f7ba95a29c5d2b19f0a287d8a4eede2"
   },
   "map-low-hp.png": {
     "atlas": "MiniMap_Atlas",
@@ -11624,6 +11576,16 @@
       119,
       135,
       135
+    ]
+  },
+  "map-struck.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "img_map_HeroStruck",
+    "rect": [
+      649,
+      324,
+      777,
+      452
     ]
   },
   "map-troop-blue.png": {
@@ -11706,6 +11668,218 @@
       40
     ]
   },
+  "map-spirit-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyeguai",
+    "rect": [
+      518,
+      133,
+      626,
+      241
+    ]
+  },
+  "map-spirit-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyeguai_Enemy",
+    "rect": [
+      577,
+      0,
+      685,
+      108
+    ]
+  },
+  "map-watch-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyedaoju",
+    "rect": [
+      522,
+      51,
+      562,
+      91
+    ]
+  },
+  "map-watch-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_shiyedaoju_Enemy",
+    "rect": [
+      518,
+      92,
+      558,
+      132
+    ]
+  },
+  "map-overlord-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_xiaozhuzai_Dead",
+    "rect": [
+      686,
+      0,
+      774,
+      88
+    ]
+  },
+  "map-overlord-dark-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_Dalong2_Dead",
+    "rect": [
+      392,
+      89,
+      480,
+      177
+    ]
+  },
+  "map-tyrant-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_Xiaolong_Dead",
+    "rect": [
+      560,
+      242,
+      648,
+      330
+    ]
+  },
+  "map-tyrant-dark-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_heianbaojun_Dead",
+    "rect": [
+      206,
+      440,
+      294,
+      528
+    ]
+  },
+  "map-storm-down.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_yuangubaojun_Dead",
+    "rect": [
+      176,
+      529,
+      264,
+      617
+    ]
+  },
+  "map-golem.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_XiaoGuai_1",
+    "rect": [
+      486,
+      279,
+      522,
+      315
+    ]
+  },
+  "map-wild.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_XiaoGuai_2",
+    "rect": [
+      486,
+      316,
+      522,
+      352
+    ]
+  },
+  "map-fallen-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "img_map_bluedie",
+    "rect": [
+      0,
+      722,
+      44,
+      778
+    ],
+    "rotation": 90,
+    "match": "visual"
+  },
+  "map-tower-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule",
+    "rect": [
+      647,
+      763,
+      697,
+      817
+    ]
+  },
+  "map-outline-tower-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule_Outline",
+    "rect": [
+      478,
+      826,
+      528,
+      880
+    ]
+  },
+  "map-dying-tower-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule_Dying",
+    "rect": [
+      427,
+      826,
+      477,
+      880
+    ]
+  },
+  "map-shield-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule_Shield",
+    "rect": [
+      580,
+      807,
+      630,
+      861
+    ]
+  },
+  "map-outline-shield-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule_Shield_Outline",
+    "rect": [
+      804,
+      750,
+      854,
+      804
+    ]
+  },
+  "map-dying-shield-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Bule_Shield_Dying",
+    "rect": [
+      698,
+      763,
+      748,
+      817
+    ]
+  },
+  "map-base-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Bule",
+    "rect": [
+      217,
+      906,
+      267,
+      960
+    ]
+  },
+  "map-outline-base-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Bule_Outline",
+    "rect": [
+      478,
+      771,
+      528,
+      825
+    ]
+  },
+  "map-dying-base-blue.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Bule_Dying",
+    "rect": [
+      427,
+      771,
+      477,
+      825
+    ]
+  },
   "map-cannon-blue.png": {
     "atlas": "MiniMap_Atlas",
     "sprite": "Img_Map_PaoChe_blue",
@@ -11754,6 +11928,108 @@
       499,
       506,
       583
+    ]
+  },
+  "map-fallen-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "img_map_reddie",
+    "rect": [
+      816,
+      0,
+      872,
+      44
+    ],
+    "match": "visual"
+  },
+  "map-tower-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red",
+    "rect": [
+      749,
+      801,
+      799,
+      855
+    ]
+  },
+  "map-outline-tower-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red_Outline",
+    "rect": [
+      529,
+      862,
+      579,
+      916
+    ]
+  },
+  "map-dying-tower-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red_Dying",
+    "rect": [
+      631,
+      818,
+      681,
+      872
+    ]
+  },
+  "map-shield-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red_Shield",
+    "rect": [
+      427,
+      881,
+      477,
+      935
+    ]
+  },
+  "map-outline-shield-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red_Shield_Outline",
+    "rect": [
+      186,
+      961,
+      236,
+      1015
+    ]
+  },
+  "map-dying-shield-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Tower_Red_Shield_Dying",
+    "rect": [
+      268,
+      920,
+      318,
+      974
+    ]
+  },
+  "map-base-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Red",
+    "rect": [
+      647,
+      708,
+      697,
+      762
+    ]
+  },
+  "map-outline-base-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Red_Outline",
+    "rect": [
+      749,
+      750,
+      803,
+      800
+    ],
+    "rotation": 90
+  },
+  "map-dying-base-red.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "NewStyle_JGS_Base_Red_Dying",
+    "rect": [
+      698,
+      708,
+      748,
+      762
     ]
   },
   "map-cannon-red.png": {
@@ -14622,76 +14898,6 @@
     "key": "d63d6430441dece3",
     "sha256": "72efc16cc99e970e2019865869c8392e0143c9a3694bbefd7e64711356e39177"
   },
-  "map-overlord-down.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_xiaozhuzai_Dead",
-    "rect": [
-      686,
-      0,
-      774,
-      88
-    ]
-  },
-  "map-overlord-dark-down.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_Dalong2_Dead",
-    "rect": [
-      392,
-      89,
-      480,
-      177
-    ]
-  },
-  "map-tyrant-down.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_Xiaolong_Dead",
-    "rect": [
-      560,
-      242,
-      648,
-      330
-    ]
-  },
-  "map-tyrant-dark-down.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_heianbaojun_Dead",
-    "rect": [
-      206,
-      440,
-      294,
-      528
-    ]
-  },
-  "map-storm-down.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_yuangubaojun_Dead",
-    "rect": [
-      176,
-      529,
-      264,
-      617
-    ]
-  },
-  "map-golem.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_XiaoGuai_1",
-    "rect": [
-      486,
-      279,
-      522,
-      315
-    ]
-  },
-  "map-wild.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_XiaoGuai_2",
-    "rect": [
-      486,
-      316,
-      522,
-      352
-    ]
-  },
   "object:6746563121646821993": {
     "key": "a14a31a553ca3e14",
     "sha256": "6470692f9dffc45bf55880a435d01fcd0d395b0d72528276222a3caa137707fe"
@@ -15207,46 +15413,6 @@
   "sprite-idle3.json": {
     "key": "860200d2143538c8",
     "sha256": "a11802c4e57a75f726541c351745a0cc8f53d82a684a5544e40df3488de624c0"
-  },
-  "map-spirit-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_shiyeguai",
-    "rect": [
-      518,
-      133,
-      626,
-      241
-    ]
-  },
-  "map-spirit-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_shiyeguai_Enemy",
-    "rect": [
-      577,
-      0,
-      685,
-      108
-    ]
-  },
-  "map-watch-blue.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_shiyedaoju",
-    "rect": [
-      522,
-      51,
-      562,
-      91
-    ]
-  },
-  "map-watch-red.png": {
-    "atlas": "MiniMap_Atlas",
-    "sprite": "Icon_shiyedaoju_Enemy",
-    "rect": [
-      518,
-      92,
-      558,
-      132
-    ]
   },
   "spirit-eye/prefab": {
     "key": "f9f292408bfe992c",

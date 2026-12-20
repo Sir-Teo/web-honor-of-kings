@@ -32,7 +32,7 @@ export function signalSlot(x,y,preferred,occupied,w,h){
 }
 
 // A low resolution sight mask is shared by the map and the field overlay.
-export function minimap(ctx,ground,game,portraits,flight=game){
+export function minimap(ctx,ground,game,portraits,flight=game,reduced){
   const size=ctx.canvas.width,scale=size/100
   const fog=document.createElement('canvas')
   // Portrait cameras can see nearly 30 units past the battlefield.
@@ -120,7 +120,8 @@ export function minimap(ctx,ground,game,portraits,flight=game){
     ctx.restore()
   }
   const icons={}
-  const pairs=['tower1','tower2','tower3','base','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
+  const structures=['tower','shield','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
+  const pairs=[...structures,'rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
   const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow',
     'vanguard','shadow','tempest','portal','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
@@ -253,25 +254,34 @@ export function minimap(ctx,ground,game,portraits,flight=game){
   }
   function defense(u,x,y){
     const allied=u.team===player.team,base=u.kind==='base'
-    const img=icons[(base?'base':'tower'+u.tier)+(allied?'-blue':'-red')]
+    const key=(base?'base':u.shield>0?'shield':'tower')+(allied?'-blue':'-red')
+    const img=icons[key],outline=icons['outline-'+key],dying=icons['dying-'+key]
     if(!img?.naturalWidth)return false
-    const h=base?18:14,w=h*img.naturalWidth/img.naturalHeight
+    // All JGS layers share a 50 × 54 cell. Clip through the painted
+    // portion only, leaving the atlas padding in place for registration.
+    const h=base?22:16,w=h*50/54
     const left=x-w/2,top=y-h/2
-    ctx.save()
     if(u.hp<u.max){
-      ctx.globalAlpha=.33
-      ctx.drawImage(img,left,top,w,h)
-      ctx.globalAlpha=1
-      const filled=h*u.hp/u.max
+      if(outline.naturalWidth)ctx.drawImage(outline,left,top,w,h)
+      ctx.save()
+      const cut=top+h*((base?50:52)-(base?44:50)*u.hp/u.max)/54
       ctx.beginPath()
-      ctx.rect(left,top+h-filled,w,filled)
+      ctx.rect(left,cut,w,top+h-cut)
       ctx.clip()
+      ctx.drawImage(img,left,top,w,h)
+      ctx.restore()
+      if(u.hp<=u.max*.25&&dying.naturalWidth){
+        ctx.save()
+        ctx.globalAlpha=reduced?.matches?.45:.42+.22*Math.sin(game.time*6)
+        ctx.drawImage(dying,left,top,w,h)
+        ctx.restore()
+      }
+    }else{
+      ctx.drawImage(img,left,top,w,h)
     }
-    ctx.drawImage(img,left,top,w,h)
-    ctx.restore()
     if(allied&&u.underAttackUntil>game.time&&icons.danger.naturalWidth){
-      const height=14+2*Math.sin(game.time*10)
-      ctx.drawImage(icons.danger,x+w/2,y-height,6,height)
+      const height=reduced?.matches?14:14+2*Math.sin(game.time*10)
+      ctx.drawImage(icons.danger,x+(base?9:5),y-height,6,height)
     }
     return true
   }

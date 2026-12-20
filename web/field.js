@@ -248,7 +248,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   if(!renderer)recallRing.src='assets/map-recall.png'
   const dew=new Image()
   dew.src='assets/skills/dew.png'
-  const radar=minimap(mini,map.image,game,portraits,frames.flight)
+  const radar=minimap(mini,map.image,game,portraits,frames.flight,reduced)
   let updateTerrain
   const drawOverlord=overlordEffect(scene,game)
   function actorLighting(body){
