@@ -347,6 +347,7 @@ export async function stageEffects(body,id,quality){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place,pools)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
+  const polearm=id===123&&bone('Prop1')
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null,axeExtension=0)=>{
     if(id===105&&(heavyAge!=null||attackIndex>=3))
       pools.spirit?.draw(body,camera,true,true,heavyAge??t,reduced?.matches)
@@ -387,6 +388,7 @@ export async function stageEffects(body,id,quality){
       fighter(leftClips?slot:null,leftClips?age:age+tempestPreviewDuration(1),leftClips,aspect)
       if(!leftClips)swordPose(pools,0,suit,t-contactFrame(suit)/30)
     }else if(fighter)fighter(slot,t,leftClips,aspect,reduced?.matches)
+    if(polearm)pools.enchant.draw(polearm,body.enchantAge,reduced?.matches)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
     if(strike){

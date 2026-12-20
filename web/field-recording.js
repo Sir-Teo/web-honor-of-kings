@@ -17,7 +17,7 @@ const heroKeys=[...shared,'level','maxMana','resolve','shield','shieldUntil','ve
   'rescueUntil','rescue','stormUntil','stormShield',
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','detected','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
-  'halberdStart','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
+  'halberdStart','enchant','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
   'meteorUntil','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
   'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
   'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil']

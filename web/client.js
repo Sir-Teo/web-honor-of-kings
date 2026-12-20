@@ -30,6 +30,7 @@ import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {teamStage} from './team-stage.js'
 import {showSkillPreview} from './skill-preview-ui.js'
+import {slashContact,landing} from './lu-bu.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
 import {shadowInfo} from './gao.js'
@@ -568,6 +569,15 @@ function draft(library=false,setup){
     // Area effects can outlast the casting pose.
     const lingering=starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport
     const powered=staffReady(now)
+    // Let the effect carry over to basic attack previews. Switching away
+    // before contact must not give the next attack an enchanted weapon.
+    if(pick.id===123){
+      if(skillSlot===0||skillSlot===2){
+        const at=skillStart+1000*(skillSlot===0?slashContact:landing)
+        if(now>=at)model.enchantAt=at
+      }
+      model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
+    }
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
       (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered,
@@ -665,6 +675,7 @@ function draft(library=false,setup){
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
       if(i>=3){
+        if(h.id===123&&model)model.enchantAt=performance.now()
         skillSlot=null;preview=followUps=null;armorAt=Infinity
         sound('button')
         return

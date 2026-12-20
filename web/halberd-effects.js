@@ -6,7 +6,8 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
-import {landing,slashContact,soulActive,soulDuration} from './lu-bu.js'
+import {enchantDuration,landing,slashContact,soulActive,soulDuration} from './lu-bu.js'
+import {enchantPool} from './halberd-enchant.js'
 
 // Practice allows mirror matches. Each visible cast needs its own transforms,
 // UV animation and skeleton. Keep the second instance only if casts overlap.
@@ -41,6 +42,7 @@ export async function halberdPools(scene,quality){
   ])
   const [orb,stream,mask]=shield
   const pools={
+    enchant:perCast('draw',()=>enchantPool(scene,data.enchant,attacks.get('halberd-attack-core.png'),stream,quality==='eco')),
     attacks:perCast('draw',copy=>halberdAttacks(scene,data,attacks,copy)),
     arena:perCast('take',()=>arenaPool(scene,data.arena,arena,clip)),
     trails:perCast('draw',copy=>halberdTrails(scene,data,copy?trails.map(map=>map.clone()):trails)),
@@ -65,6 +67,9 @@ export async function halberdEffects(scene,game){
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
       if(u.hero.id!==123||!u.hp)continue
+      if(u.enchant>t&&!hidden.has(u)&&visible(u)){
+        pools.enchant.draw(models.get(u)?.polearm,t-u.enchant+enchantDuration,reduced)
+      }
       if(!reduced&&!hidden.has(u)&&visible(u)){
         const swing=swingFrame(u,t,now)
         if(swing)pools.attacks.draw(swing.index,swing.age,displayPoint(u),swing.yaw,swing.fade)

@@ -9,6 +9,7 @@ export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 // In Spell1 the tip of Bip001 Prop1 crosses the forward plane on frame
 // 17, passes through center between 17 and 18 and clears the arc on 19.
 export const slashContact=17/30,slashReach=6
+export const enchantDuration=8
 
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
@@ -87,7 +88,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   }
   const sweep=leap=>{
     const targets=area(u,leap?6:slashReach).filter(e=>leap||forward(e))
-    if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+8
+    if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+enchantDuration
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
     const heal=sweepHealing(u,rank,leap)

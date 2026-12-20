@@ -11,7 +11,7 @@ export const passives={
   106:['Encouraging Thoughts','Hitting an enemy with a skill grants 25% movement speed for 2s. Keep moving between casts.'],
   109:['Captivate','Each skill hit lowers magic defense by 36–72 for 3s, based on your level. Stacks up to 3 times.'],
   152:['Frozen Heart','Refresh your shield after 5s out of combat. It chills physical attackers and bursts for magic damage when broken. Every third attack fires three icicles. Skills, icicles and bursts slow movement and attacks by 25–50%, fading over 2s.'],
-  123:['Bloodthirsty Ancestry','Basic attacks and skills gain 35% physical pierce. While enchanted, they deal true damage and basic attacks restore 80–160 health plus 1.3% of extra health. Equipment effects keep their own damage type.'],
+  123:['Bloodthirsty Ancestry','Gain 35% physical pierce. Hit a hero with a sweep to turn the blade red for 8s. Attacks and skills then deal true damage. Basic hits restore 80–160 HP plus 1.3% extra health. Item damage stays unchanged.'],
   112:['Suppressive Fire','Use a skill or make four basic attacks to prime a three-shot barrage. Moving or casting a skill interrupts it. Each piercing shot deals 70–140 damage plus 4.5% of enemy heroes’ max health. Every 100 bonus physical attack adds another 1% of max health.'],
   114:['Magnetic Barrier','Damaging a structure with a skill restores 280–672 health based on level. Control skills disable structures for 1.2s.'],
   117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. Every 3s, gain a shield for 300–600 plus 8% bonus health.'],

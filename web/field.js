@@ -330,6 +330,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const body=staged?await openingActor(u):await loadActor(id,quality,!!renderer)
     body.clips??={}
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
+    if(id===123)body.polearm=body.getObjectByName('Bip001 Prop1')
     if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
     if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
     const legacy=id===537?legacyClips:[]

@@ -68,7 +68,14 @@ async function run(){
         return a&&b&&a.parent.position.x!==b.parent.position.x&&a.parent.rotation.y!==b.parent.rotation.y&&
           a.material.map!==b.material.map&&!a.material.map.offset.equals(b.material.map.offset)
       }))
-      await page.evaluate(()=>{advance(18);pair(1,4)})
+      await page.evaluate(()=>advance(6))
+      await check('enchant',()=>layers('ms_CPmj_pmq_019').length===2,()=>{
+        const [a,b]=layers('ms_CPmj_pmq_019')
+        return !a.matrixWorld.equals(b.matrixWorld)&&a.material!==b.material&&
+          a.material.opacity!==b.material.opacity
+      })
+      await page.evaluate(()=>{game.heroes[1].enchant=0;advance(12);pair(1,4)})
+      await page.waitForFunction(()=>layers('ms_CPmj_pmq_019').length===1)
       await check('shields',()=>layers('qiu_an').length>0,()=>{
         const [a,b]=layers('qiu_an'),[c,d]=layers('ms_CPmj_lzq_101')
         return a&&b&&c&&d&&a.position.x!==b.position.x&&c.position.x!==d.position.x&&
