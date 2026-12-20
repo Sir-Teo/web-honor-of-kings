@@ -43,6 +43,7 @@ import {shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
 import {healthSegments} from './health.js'
+import {bindHealthWarning} from './health-warning.js'
 import {lastHitDamage} from './strikes.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
@@ -75,6 +76,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const desktop=()=>root.classList.contains('desktop')
   root.classList.toggle('desktop',matchMedia('(pointer:fine)').matches)
   root.innerHTML=`<canvas id="world"></canvas><canvas id="overlay"></canvas>
+    <div id="healthWarning" hidden aria-hidden="true"><i></i><i></i></div>
     <div id="battleControls" inert>
     <canvas id="aimInset" width="350" height="210" aria-label="Long-range aim" hidden></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
@@ -121,6 +123,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const awake=matchWakeLock(navigator.wakeLock)
   signal.addEventListener('abort',awake.stop,{once:true})
   const updateScore=scoreDisplay($('#score'),g)
+  const updateWarning=bindHealthWarning($('#healthWarning'),g)
   const live=liveScore($('#score'),g,signal,()=>showScores())
   const announce=announcement($('#announcement'),g)
   let recallAudio
@@ -1299,6 +1302,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(aimOwner==null)hint.textContent=''
     }
     view.render()
+    updateWarning(acc)
     if(recapOpen()){
       if(p.hp)resume()
       else dialog.querySelector('.liveRecap header span').textContent=countdown()

@@ -29,6 +29,8 @@ export function matchFields(extra){
       <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>
       <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap the item or press V to buy early.</small>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
+      <label>Low HP warning<input type="checkbox" name="healthWarning"></label>
+      <small class="chaseHelp">The screen edges turn red below 20% HP. The pulse speeds up below 10%. Reduced motion keeps the color steady.</small>
       <label>Enemy portraits<input type="checkbox" name="portraits"></label>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
       <label>Highlight vision range<input type="checkbox" name="visionRange"></label>

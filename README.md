@@ -328,6 +328,10 @@ This browser adaptation follows the [solo practice entry](https://www.reddit.com
 
 ### 5v5 battles
 
+When your hero drops below 20% HP, a red warning pulses at the screen edges. Below 10% it pulses faster. Healing fades the warning out. The borders clear immediately on defeat or when Sage’s Sanctuary triggers. Turn off **Low HP warning** in Battle settings to hide it. With reduced motion enabled, the edges stay steady.
+
+The [Honor of Kings guide on the Epic Games Store](https://store.epicgames.com/news/honor-of-kings-guide-tips-beginning-mobile-moba-players?lang=en-US) describes screen dimming at low HP. `tools/health_warning.py` reads the four layers of `Flashing_RedHud` on the 1136 × 640 battle form in 12.1.1.10. The detached 128 × 64 texture stream is a visual match. Four 60 Hz opacity clips and the entrance blend come from `Battle_Flashing_Rid`. The browser uses the minimap’s existing 20% threshold, estimates the second threshold at 10%, and blends between loops over six frames. The triggers are unverified for this APK. Run `node --test tests/health-warning.test.js` for timing and `node tests/health-warning.cjs` with the game running for damage, recovery, defeat and settings.
+
 Choose **Easy**, **Standard** or **Hard** above Start Battle. These browser AI levels change how quickly opponents react to visible ground attacks and incoming projectiles. Easy opponents also aim directly at moving targets. Allies always use Standard. The lobby remembers your choice locally. Play again and Reuse teams keep the previous match’s level without changing your lobby preference.
 
 From the lobby, use Start Battle for the 5v5 draft or Heroes to inspect stats and abilities. Equipment highlights one preferred purchase in the shop. Settings stores sound effects, graphics quality, target priority, damage numbers and automatic skill upgrades locally when browser storage is available.
