@@ -225,6 +225,7 @@ def export_battle_hud():
     assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
     form=source('battle/signal-form','148ebd4a86362259')
     verify_battle_controls(form)
+    export_watch_motion(form)
     shop='a9f107c3dbd457ed'
     verify_shop(source('battle/shop',shop))
     info='45f7110677bfb21d'
@@ -291,6 +292,8 @@ def export_battle_hud():
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('148ebd4a86362259',[
+            ('watch-camera','Signal_Tips_Camera',28,19),
+            ('watch-strip','Signal_Tips_DieBg',150,70),
             ('shop-entrance','Entrance',16,16),
             ('shop-coin','Icon_Gold',52,52),
             ('shop-frame','icon_owned',39,39),
@@ -392,10 +395,50 @@ def export_battle_hud():
                 sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))
             if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
+            if file=='watch-strip':
+                border=list(map(int,struct.unpack_from('<4f',sprites,offset+24)))
+                assert border==[29,0,67,0]
+                sources[file+'.png']['border']=border
             if file.startswith('shop-') or file in ('ping-bubble','skill-panel','skill-tag'):
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 assert len(set(border))==1
                 sources[file+'.png']['border']=int(border[0])
+
+def export_watch_motion(form):
+    from export import decode
+    objs={o.path_id:o for o in UnityPy.load(form).objects}
+    def path(t):
+        name=objs[t.m_GameObject.path_id].read(check_read=False).m_Name
+        return path(objs[t.m_Father.path_id].read())+'/'+name if t.m_Father.path_id else name
+    panel='Form_Battle/Center/MapPanel/Mini/PanelAllHeroInfo/DieBg'
+    tree={}
+    for o in objs.values():
+        if o.type.name=='RectTransform':
+            t=o.read()
+            if path(t).startswith(panel):tree[path(t)[len(panel):]]=t
+    def components(node):
+        go=objs[tree[node].m_GameObject.path_id].read(check_read=False)
+        return [objs[c.component.path_id] for c in go.m_Component]
+    for node,label in [('/Img_Camera','Camera'),('/Bg_TipsDie/Bg_TipsDie','DieBg')]:
+        assert any(('Signal_Tips_'+label+'.png').encode() in c.get_raw_data() for c in components(node))
+        assert round(tree[node].m_LocalScale.x,2)==.66
+    anim,=[c.read(check_read=False) for c in components('') if c.type.name=='Animation']
+    data=source('battle/watch-ally','42f00f8c10b35601')
+    obj,=UnityPy.load(data).objects
+    assert obj.path_id==anim.m_Animation.path_id
+    clip=decode(data[obj.byte_start-144:],{},ui=True)
+    assert clip['tracks']==[['Bg_TipsDie','scale'],[('Img_Camera','m_AnchoredPosition.x'),'scalar'],
+        [('Bg_TipsDie/Bg_TipsDie','m_Color.a'),'scalar'],[('Img_Camera','m_Color.a'),'scalar']]
+    camera=tree['/Img_Camera']
+    assert clip['rate']==60 and len(clip['rows'])==17
+    frames=[]
+    for sx,sy,sz,x,a,b in clip['rows']:
+        assert sy==sz==1 and a==b
+        frames.append([sx,round(x-camera.m_AnchoredPosition.x,4),a])
+    assert frames[-1]==frames[-2]==[1,0,1]
+    motion=dict(rate=60,width=round(tree[''].m_SizeDelta.x,1),frames=frames[:-1])
+    (out/'watch-motion.js').write_text('export const watchMotion='+json.dumps(motion,separators=(',',':'))+'\n')
+
 
 def verify_hero_info(data):
     """Check the source geometry and text colors used by the responsive report."""

@@ -20803,5 +20803,37 @@
   "low-health/exit": {
     "key": "29d95dec5bda979e",
     "sha256": "42253d4c0ecf27f0bd102aca2ecb5284c110c8f016f20d890c16185cf24a1523"
+  },
+  "watch-camera.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1989,
+      808,
+      2017,
+      827
+    ],
+    "sprite": "Signal_Tips_Camera",
+    "form": "battle/signal-form"
+  },
+  "watch-strip.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1481,
+      844,
+      1631,
+      914
+    ],
+    "sprite": "Signal_Tips_DieBg",
+    "form": "battle/signal-form",
+    "border": [
+      29,
+      0,
+      67,
+      0
+    ]
+  },
+  "battle/watch-ally": {
+    "key": "42f00f8c10b35601",
+    "sha256": "192887fdcf1623f5b4e87ea0399ccd19065d95fe859f6f1de700cb04d31654b7"
   }
 }
