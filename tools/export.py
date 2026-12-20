@@ -167,7 +167,8 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
         data=source(file,asset)
-        if hero=='bear' or action=='Hit' or (hero in ('tyrant','overlord') and action=='Spell2'):
+        bow=hero in ('archer0','archer1') and action in ('Atk1','Atk2')
+        if bow or hero=='bear' or action=='Hit' or (hero in ('tyrant','overlord') and action=='Spell2'):
             # Tyrant references an AnimatorController. Overlord and the
             # bear, and camp hit reactions reference the clips directly.
             from struct import pack
@@ -180,6 +181,9 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
             else:
                 assert pack('<q',ref) in prefab
         clip=decode(data,nodes)
+        if bow:
+            assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(42,26,30)
+            assert any(nodes[node]['name']=='Bone06' and prop=='position' for node,prop in clip['tracks'])
         if action=='Spell2' and hero in ('tyrant','overlord'):
             expected={'tyrant':(140,140),'overlord':(117,92)}
             assert (len(clip['tracks']),len(clip['rows']))==expected[hero] and clip['rate']==30

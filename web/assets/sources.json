@@ -6739,6 +6739,10 @@
     "key": "edc910969fdc4792",
     "sha256": "788813492e2f717d0c49e3b13f7ab9baaafb26a5ba9ecc7a9ea63673c0820ab2"
   },
+  "archer0-atk2.json": {
+    "key": "b021dd56e200f5ad",
+    "sha256": "05bdf5aa6518fc5d266cbe1c7b803566553d32c5cae687716af8acb93018d451"
+  },
   "archer0-dead.json": {
     "key": "25f5e171572a6bea",
     "sha256": "239c90aa033bc392ad025fcc3f9943da288713e2dd4a8aac5e44980acee2d982"
@@ -6774,6 +6778,10 @@
   "archer1-atk1.json": {
     "key": "edc910969fdc4792",
     "sha256": "788813492e2f717d0c49e3b13f7ab9baaafb26a5ba9ecc7a9ea63673c0820ab2"
+  },
+  "archer1-atk2.json": {
+    "key": "b021dd56e200f5ad",
+    "sha256": "05bdf5aa6518fc5d266cbe1c7b803566553d32c5cae687716af8acb93018d451"
   },
   "archer1-dead.json": {
     "key": "25f5e171572a6bea",

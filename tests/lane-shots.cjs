@@ -24,7 +24,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('ctx.drawImage(layer,left,top',
           'window.painted=game.time;ctx.drawImage(layer,left,top').replace('radar.draw(ctx,left,top',
-          'window.stage=skillScene;window.frameAt=game.time;window.laneReady=!!fx.lane;window.canvas=!!flat;radar.draw(ctx,left,top')
+          'window.actors=models;window.stage=skillScene;window.frameAt=game.time;window.laneReady=!!fx.lane;window.canvas=!!flat;radar.draw(ctx,left,top')
         await route.fulfill({response,body})
       })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -44,6 +44,11 @@ async function run(){
           })
           window.meshes=name=>stage.children.filter(m=>m.name===name&&m.visible)
           window.counts=()=>['jian_van_01','ChangE_duen_key_001','chongjibo_van_01'].map(n=>meshes(n).length)
+          window.bow=()=>{
+            const model=actors.get(pairs[0][0])
+            const g=model.children.find(m=>m.isSkinnedMesh).geometry
+            return [model.last,(g.index.count-g.drawRange.count)/3]
+          }
           window.fire=()=>{
             for(const [u,v] of pairs){
               this.attack(u,v)
@@ -63,8 +68,10 @@ async function run(){
       await page.waitForFunction(()=>window.frameAt===5&&window.laneReady)
       assert.equal(await page.evaluate(()=>window.canvas),canvas)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
+      assert.deepEqual(await page.evaluate(()=>bow()),['Atk1',0])
       await advance(.18)
       assert.deepEqual(await page.evaluate(()=>counts()),[2,2,5])
+      assert.deepEqual(await page.evaluate(()=>bow()),['Atk1',13])
       if(canvas)assert.equal(await page.evaluate(()=>window.painted),5.18)
       assert.ok(await page.evaluate(()=>{
         window.firstBolt=meshes('jian_van_01')[0]
@@ -75,8 +82,11 @@ async function run(){
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
       assert.ok(await page.evaluate(()=>pairs.every(([,v])=>v.hp<v.max)))
       await advance(1)
+      assert.deepEqual(await page.evaluate(()=>bow()),['Idle',0])
       await page.evaluate(()=>fire())
       await advance(.18)
+      assert.deepEqual(await page.evaluate(()=>bow()),['Atk2',13])
+      assert.deepEqual(await page.evaluate(()=>counts()),[2,2,5])
       assert.ok(await page.evaluate(()=>meshes('jian_van_01')[0]===firstBolt))
       await page.evaluate(()=>{
         for(const shot of game.shots)Object.assign(shot,{x:95,y:6})

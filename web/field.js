@@ -60,6 +60,7 @@ import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
+import {splitArrow} from './archer.js'
 import {repairRate,repairing,shotMultiplier,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {landing} from './lu-bu.js'
@@ -200,10 +201,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const clips=Object.fromEntries(entries)
     pools[id]={free:[],acquire(){
       let body=this.free.pop()
-      if(!body){body=make();if(renderer)lightBody(body,quality)}
+      if(!body){
+        body=make()
+        if(id.startsWith('archer'))body.arrow=splitArrow(body)
+        if(renderer)lightBody(body,quality)
+      }
       // Run includes the cannon carriage position absent from Idle.
       // Clear every defeat channel before recycling a pooled skeleton.
       else animate(body,clips.Run,0)
+      body.arrow?.()
       body.clips=clips;body.last=null
       return body
     }}
@@ -654,6 +660,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           m.last='Dead'
           m.position.set(u.x,.08,u.y)
           animate(m,clip,age,false,true)
+          m.arrow?.()
           continue
         }
       }
@@ -733,6 +740,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(m.last!==name){m.last=name;m.since=t}
         if(u.squad&&(name==='Run'||name==='Run2')){
           const {seconds,weight,fastSeconds}=laneStride(u,m.clips)
+          m.arrow?.()
           m.rotation.y=u.runYaw??m.rotation.y
           if(weight<1)animate(m,m.clips.Run,seconds)
           if(weight>0)animate(m,m.clips.Run2,fastSeconds,false,false,weight)
@@ -742,6 +750,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
             name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
           animate(m,clip,age,false,swing||name==='Born')
+          if(m.arrow)m.arrow(swing&&!!u.windup,swing?age*clip.rate:0)
         }
         hitReaction(m,u,t,reduced.matches)
         continue

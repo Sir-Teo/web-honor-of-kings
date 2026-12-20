@@ -97,13 +97,12 @@ export function deployWave(g,team,lane){
   }
 }
 
-// The archer's second take includes a traveling arrow. The match already
-// renders that projectile from its own target and flight time.
+// Bone06 leaves the bow on frame 9 in the first clip and 7 in the second.
 // Release frame / final frame, measured from weapon extension, recoil
 // and arrow disappearance in each APK clip. Both teams share timings.
 const releases={
   warrior:[15/31,15/31,14/31,10/31],super:[9/41,9/41],
-  archer:[9/25],ballista:[6/31],cannon:[7/31],wizard:[12/41,11/41,11/41],
+  archer:[9/25,7/25],ballista:[6/31],cannon:[7/31],wizard:[12/41,11/41,11/41],
   siege:[8/41,8/41],vanguard:[11/37,45/61]
 }
 const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
