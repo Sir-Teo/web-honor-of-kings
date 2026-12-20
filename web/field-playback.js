@@ -1,5 +1,6 @@
 import {Match} from './game.js'
 import {waveTypes} from './waves.js'
+import {spellPlayback} from './spell-recording.js'
 
 const skins=new Set([...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'])
 function troop(a){
@@ -62,6 +63,7 @@ export function fieldPlayback(report,track,settings={}){
     const channels=Object.entries(a.changes).map(([key,rows])=>({key,rows,initial:u[key]}))
     return {a,u,channels}
   })
+  const seekSpells=spellPlayback(game,units,track.spells,report.time,floor)
   function seek(t,index){
     game.time=t
     game.units=[]
@@ -75,7 +77,7 @@ export function fieldPlayback(report,track,settings={}){
       for(const {key,rows,initial} of channels){
         const n=floor(rows,t,2)
         const value=n<0?initial:rows[n+1]
-        u[key]=key==='focus'&&value!=null?units[value].u:value
+        u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
         if(key==='action')u.actionStart=n<0?0:rows[n]
       }
       move(u,a,t)
@@ -83,9 +85,11 @@ export function fieldPlayback(report,track,settings={}){
     }
     game.fx=[]
     for(let i=floor(eventTimes,t);i>=0&&events[i].at>=t-eventSpan;i--){
-      if(events[i].until>t)game.fx.push(events[i])
+      const e=events[i]
+      if(e.until>t)game.fx.push(e.kind==='meteor'?{...e,target:units[e.targetId].u}:e)
     }
     game.fx.reverse()
+    seekSpells(t)
     game.shots=[]
     for(let i=floor(shotTimes,t);i>=0&&shots[i].at>=t-shotSpan;i--){
       const path=shots[i]

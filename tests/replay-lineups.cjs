@@ -13,7 +13,7 @@ async function main(){
       const {beginRecording,captureFrame,finishRecording}=await import('./map-recording.js')
       const {heroes}=await import('./heroes.js')
       const {replayStage}=await import('./replay-stage.js')
-      const seen=new Set()
+      const seen=new Set(),spells=new Set()
       for(let i=0;i<3;i++){
         const pool=[...heroes].sort((a,b)=>Number(seen.has(a.id))-Number(seen.has(b.id)))
         const game=new Match(pool[0],{},null,pool)
@@ -30,6 +30,15 @@ async function main(){
         document.body.append(root)
         const stage=await replayStage(root,game,track,()=>{})
         const tracks=track.actors.filter(a=>a.kind==='hero')
+        for(const path of track.spells){
+          if(spells.has(path.key))continue
+          const index=tracks.indexOf(track.actors[path.from])
+          if(index<0)throw Error('Unresolved caster for '+path.key)
+          spells.add(path.key)
+          stage.draw((path.at+(path.until??game.time))/2,index)
+          stage.draw(Math.max(0,path.at-.05),index)
+          stage.draw(path.at,index)
+        }
         for(const [index,actor] of tracks.entries()){
           const actions=actor.changes.action,names=new Set()
           for(let j=actions.length-2;j>=0;j-=2){
@@ -45,9 +54,11 @@ async function main(){
         stage.dispose()
         root.remove()
       }
-      return seen.size
+      return {heroes:seen.size,spells:Array.from(spells)}
     })
-    assert.equal(count,21)
+    assert.equal(count.heroes,21)
+    assert.ok(count.spells.length)
+    console.log(count.spells.join(', '))
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

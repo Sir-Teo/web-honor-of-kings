@@ -1,0 +1,123 @@
+// Each row starts with seconds since release. Only record fields consumed
+// by the field renderers. Keep launch vectors separate from mutable paths.
+const xy=['x','y']
+const motion={
+  sunArrows:[...xy,'travel'],rockets:[...xy,'travel'],airships:xy,
+  fireballs:[...xy,'left'],dajiShots:[...xy,'left','age'],oakBolts:[...xy,'distance'],
+  daggers:xy,judgments:xy,feathers:[...xy,'left'],timeShots:xy,notes:[...xy,'remaining'],
+  fan:[...xy,'dx','dy','left'],
+  // Fixed centers or an analytic arc between two fixed endpoints.
+  bombs:[],timeFields:[],cinders:[]
+}
+const lists=Object.keys(motion).filter(k=>k!=='fan')
+const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width',
+  'reach','slot','lane','i','order','life','launched','ultimate']
+function initial(s){
+  const props={}
+  for(const k of fields){
+    const v=s[k]
+    if(v!=null&&typeof v!=='object'&&typeof v!=='function')props[k]=v
+  }
+  for(const k of ['axis','v','center','origin']){
+    const p=s[k]
+    if(p)props[k]={x:p.x,y:p.y}
+  }
+  if(s.flight)props.flight={lateral:s.flight.lateral,drop:s.flight.drop}
+  return props
+}
+
+export function spellRecorder(units){
+  const paths=[],active=new Map()
+  function sample(key,s,t,owner){
+    if(s.drawing||key==='fireballs'&&!s.launched||
+      (key==='feathers'||key==='judgments')&&t<s.release)return
+    const target=units.get(s.target)?.id
+    let path=active.get(s)
+    // Rebounds change target and reset the note's height clock.
+    if(!path||path.target!==target){
+      const from=units.get(owner)?.id
+      if(from==null||s.target&&target==null)return
+      if(path)path.until=t
+      path={key,from,target,at:t,props:initial(s),points:[]}
+      if(key==='timeFields')path.props.color=s.shot.color
+      active.set(s,path)
+      paths.push(path)
+    }
+    path.last=t
+    if(s.detonate&&!path.detonate){
+      path.stopped=t
+      path.detonate=s.detonate
+    }
+    const keys=motion[key]
+    if(!keys.length)return
+    const p=path.points,age=t-path.at
+    if(p.at(-keys.length-1)===age)p.length-=keys.length+1
+    p.push(age)
+    for(const k of keys)p.push(s[k]??0)
+  }
+  function capture(g){
+    for(const key of lists){
+      for(const s of g[key])sample(key,s,g.time,key==='timeFields'?s.shot.u:s.u)
+    }
+    for(const u of g.heroes)if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)
+    for(const [s,path] of active)if(path.last!==g.time){
+      path.until=g.time
+      active.delete(s)
+    }
+  }
+  function finish(){
+    for(const path of paths){
+      delete path.last
+      path.points=Float32Array.from(path.points)
+    }
+    return paths
+  }
+  return {capture,finish}
+}
+
+function position(path,time,floor){
+  const {key,props,points:p}=path
+  const s={...props},keys=motion[key]
+  if(!keys.length)return s
+  const age=time-path.at,stride=keys.length+1
+  const j=floor(p,age,stride),dt=p[j+stride]-p[j]
+  const f=dt>0?(age-p[j])/dt:0
+  for(let i=0;i<keys.length;i++){
+    const n=j+1+i
+    s[keys[i]]=f?p[n]+f*(p[n+stride]-p[n]):p[n]
+  }
+  if(time>=path.stopped)s.detonate=path.detonate
+  if(s.flight){
+    const {lateral,drop}=s.flight,side=lateral*s.left
+    s.flight={lateral,drop,x:s.x+s.v.y*side,y:s.y-s.v.x*side,height:1.2+drop*s.left}
+  }
+  return s
+}
+
+// Seek independently of the previous frame and reuse the live effect pools.
+// Old recordings have no spell track.
+export function spellPlayback(game,units,paths=[],end,floor){
+  const times=paths.map(p=>p.at)
+  const span=paths.reduce((max,p)=>Math.max(max,(p.until??end)-p.at),0)
+  return t=>{
+    for(const key of lists)game[key].length=0
+    for(const u of game.heroes)u.fan=null
+    const last=floor(times,t)
+    let first=last
+    while(first>0&&t-times[first-1]<=span)first--
+    for(let i=Math.max(0,first);i<=last;i++){
+      const path=paths[i]
+      if(t>=path.until)continue
+      const s=position(path,t,floor),u=units[path.from].u
+      if(path.target!=null)s.target=units[path.target].u
+      if(path.key==='fan')u.fan=s
+      else{
+        if(path.key==='timeFields')s.shot={u,color:s.color}
+        else s.u=u
+        game[path.key].push(s)
+      }
+    }
+    // Angela's five lanes are created left to right but launch center first.
+    if(game.fireballs.length>1)game.fireballs.sort((a,b)=>a.lane-b.lane)
+  }
+}

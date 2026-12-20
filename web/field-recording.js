@@ -1,20 +1,24 @@
 import {lastImpact} from './hurt.js'
 import {recentLosses} from './health-loss.js'
+import {spellRecorder} from './spell-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
 const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDuration','petrifiedUntil',
-  'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower']
+  'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
+  'charmAt','charmEnd','captivated']
 const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fearUntil','slow','recall',
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
-  'halberdStart','spinEnd','valiantUntil','slam','lastFight']
+  'halberdStart','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
+  'meteorUntil','wingFinish']
 const neutralKeys=[...shared,'next','dark','departedAt','spellAt']
 const troopKeys=[...shared,'next','speed']
 const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
   'stun','next','focusAt','chain']
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
-  'sector','seal','bolt','hammer','frost','flash','level'])
+  'sector','seal','bolt','hammer','frost','flash','level','heartHit','soulFade','bowHit','yuHit','earworm',
+  'strafeLane','featherRelease','formation','thunder','fist','strike','whirlwind','meteor'])
 const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
   kind==='tower'||kind==='base'?structureKeys:neutralKeys
 
@@ -88,6 +92,14 @@ function watchUnit(record,u,t,due,cache){
     channel(record,'replayHit',{...hit},t)
   }
   const keys=properties(u.kind)
+  if(cache.bomb!==u.bomb){
+    cache.bomb=u.bomb
+    channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color}:null,t)
+  }
+  if(cache.flux!==u.flux){
+    cache.flux=u.flux
+    channel(record,'flux',u.flux?{until:u.flux.until}:null,t)
+  }
   if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
   for(const key of keys)channel(record,key,u[key],t)
   if(cache.defeat!==u.defeat){
@@ -95,6 +107,11 @@ function watchUnit(record,u,t,due,cache){
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
+    if(cache.volley!==u.volley){
+      cache.volley=u.volley
+      const v=u.volley
+      channel(record,'volley',v?{start:v.start,end:v.end,direction:{...v.direction}}:null,t)
+    }
     const losses=recentLosses(u)
     if(losses?.at(-1)!==cache.loss){
       cache.loss=losses.at(-1)
@@ -132,6 +149,7 @@ function watchUnit(record,u,t,due,cache){
 
 export function fieldRecorder(){
   const actors=[],units=new WeakMap(),events=[],seen=new WeakMap(),shots=[],flying=new Map()
+  const spells=spellRecorder(units)
   let next=0
   function capture(g,force){
     const t=g.time,due=force||t+1e-7>=next
@@ -157,6 +175,9 @@ export function fieldRecorder(){
     }
     // A newly spawned minion may appear after its attacker in the unit list.
     for(const d of g.defenses)channel(units.get(d).record,'focus',units.get(d.focus)?.id??null,t)
+    for(const u of g.heroes)if(u.hero.id===184)
+      channel(units.get(u).record,'recipient',units.get(u.recipient)?.id??null,t)
+    spells.capture(g)
     // Minions can die and leave the unit list within one tick.
     for(const u of active){
       if(!present.has(u)||u.kind==='minion'&&!u.hp){
@@ -167,10 +188,17 @@ export function fieldRecorder(){
     for(const f of g.fx){
       if(!effects.has(f.kind))continue
       const last=seen.get(f)
-      if(last&&last.text===f.text&&last.end.x===f.end.x&&last.end.y===f.end.y)continue
+      // Xiao Qiao turns the existing warning into a longer vortex on hit.
+      if(last&&last.start===f.start&&last.duration===f.duration&&last.active===f.active&&
+        last.text===f.text&&last.end.x===f.end.x&&last.end.y===f.end.y)continue
       if(last)last.until=t
       const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
         at:t,until:f.start+f.duration}
+      if(f.strafe)event.strafe=snapshot(f.strafe)
+      if(f.kind==='meteor'){
+        event.targetId=units.get(f.target)?.id
+        if(event.targetId==null)continue
+      }
       events.push(event)
       seen.set(f,event)
     }
@@ -202,7 +230,7 @@ export function fieldRecorder(){
       a.points=Int32Array.from(a.points)
     }
     for(const s of shots)s.points=Float32Array.from(s.points)
-    return {version:1,actors,events,shots}
+    return {version:1,actors,events,shots,spells:spells.finish()}
   }
   return {capture,finish}
 }
