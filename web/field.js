@@ -1,4 +1,6 @@
 import {battleSkills} from './battle-skills.js'
+import {laneGuide} from './lane-guide.js'
+import {openingGuide} from './lanes.js'
 import {phoenixPoint} from './hou-yi.js'
 import {frameMotion} from './frame-motion.js'
 import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
@@ -157,6 +159,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     })
   }
   const rangeArt=rangeAssets(tex)
+  const guide=openingGuide(game)
   const core=[
     terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),
     winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex),
@@ -165,7 +168,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
     !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
     targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex,rangeArt),
-    skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player)
+    skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player),
+    !game.practice&&laneGuide(scene,game,guide,tex).catch(console.warn)
   ]
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
@@ -190,7 +194,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar,attributes},arrow,lightning,frost,snow,
     drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing,
-    {drawAim,place:placeAreas}]=
+    {drawAim,place:placeAreas},opening]=
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
@@ -246,7 +250,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   if(!renderer)recallRing.src='assets/map-recall.png'
   const dew=new Image()
   dew.src='assets/skills/dew.png'
-  const radar=minimap(mini,map.image,game,portraits,frames.flight,reduced)
+  const radar=minimap(mini,map.image,game,portraits,frames.flight,reduced,guide)
   let updateTerrain
   const drawOverlord=overlordEffect(skillScene,game,displayPoint)
   function actorLighting(body){
@@ -406,7 +410,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const sx=w/layer.width,sy=h/layer.height
         ctx.drawImage(layer,left,top,width,height,left*sx,top*sy,width*sx,height*sy)
       }
-    },group===skillScene,undefined,group===skillScene?flat.actors.writeDepth:null)
+    },group!==endingScene,undefined,group===skillScene?flat.actors.writeDepth:null)
     ctx.restore()
   }
   async function prepareCrystal(team){
@@ -1019,6 +1023,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
     const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
     flowers?.update(visible,reduced.matches,ending)
+    if(opening)opening.update(reduced.matches,ending)
     drawSpirits?.(visible,reduced.matches,ending)
     if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
     if(renderer||ending==null)drawOverlord(hidden,visible,reduced.matches)
@@ -1043,6 +1048,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       inset.terrain(flat,models,targets.paint)
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.shade?.(ctx,models,screen,s,t,w,h)
+      if(opening&&opening.group.visible)paintEffects(opening.group)
       flowers?.paint(ctx,screen,s)
       drawAttackRange(range,displayPoint(player),ctx,screen,s,aspect)
       drawSkillRing(indicator,displayPoint(player),reduced.matches,ctx,screen,s,aspect)

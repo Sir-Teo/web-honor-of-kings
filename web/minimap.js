@@ -3,7 +3,7 @@ import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {riverPing} from './river-team.js'
-import {openingGuide,openingAvailable,followOpening} from './lanes.js'
+import {openingAvailable,followOpening} from './lanes.js'
 import {commands,liveCall,gankPing,signalIcon,specialSignals} from './signals.js'
 import {radius,inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
@@ -34,7 +34,7 @@ export function signalSlot(x,y,preferred,occupied,w,h){
 }
 
 // A low resolution sight mask is shared by the map and the field overlay.
-export function minimap(ctx,ground,game,portraits,flight=game,reduced){
+export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const size=ctx.canvas.width,scale=size/100
   const fog=document.createElement('canvas')
   // Portrait cameras can see nearly 30 units past the battlefield.
@@ -58,7 +58,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
   }
   const {player}=game
-  const guide=openingGuide(game),badge=new Image()
+  const badge=new Image()
   badge.src='assets/branch-'+guide.key+'.png'
   const clampBadge=v=>Math.max(14,Math.min(size-14,v*scale))
   const end=guide.points.at(-1),badgeX=clampBadge(end.x),badgeY=clampBadge(end.y)
@@ -85,7 +85,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced){
     ctx.beginPath()
     for(const p of guide.points)ctx.lineTo(p.x*scale,p.y*scale)
     ctx.strokeStyle='#ffe192';ctx.lineWidth=3;ctx.lineCap='round'
-    ctx.setLineDash([4,8]);ctx.lineDashOffset=-game.time*22
+    ctx.setLineDash([4,8]);ctx.lineDashOffset=reduced?.matches?0:-game.time*22
     ctx.stroke()
     ctx.restore()
   }

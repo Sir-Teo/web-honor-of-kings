@@ -80,11 +80,15 @@ export function openingGuide(g){
   return {points,stops,key,until:jungle?30:20}
 }
 
-export function openingAvailable(g,guide){
+export function openingActive(g,guide){
   if(g.time>=guide.until)return false
   const u=g.player,end=guide.points.at(-1)
   if(g.practice||!u.hp||u.lastFight>=0||Math.hypot(u.x-end.x,u.y-end.y)<6)guide.until=0
-  return guide.until>0&&!g.input.order
+  return guide.until>0
+}
+
+export function openingAvailable(g,guide){
+  return openingActive(g,guide)&&!g.input.order
 }
 
 export function followOpening(g,guide,attackMove=false){
