@@ -81,7 +81,8 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
   root.append(panel)
   const [back,prev,next,more,full,close,form]=panel.querySelectorAll('button')
   const icons=panel.querySelector('.viewSkills')
-  const head=new Vector3(),touches=new Map()
+  const head=new Vector3(),origin=new Vector3(),touches=new Map()
+  let podium
   let target=0,blend=0,last=0,pinch=0,fromKeyboard
   const fits=new Map()
   const vertical=matchMedia('(orientation: portrait)')
@@ -113,6 +114,8 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
       stage.focus({preventScroll:true})
     }
     else{
+      root.style.removeProperty('--podium')
+      podium=null
       const card=root.querySelector('.roster [aria-pressed=true]')
       card.scrollIntoView({block:'nearest',inline:'nearest'})
       const focus=fromKeyboard||toggle.hidden?card:toggle
@@ -221,6 +224,16 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
     const weight=camera.zoom*(1-blend)
     if(blend)rig.getObjectByName('Bip001 Head').getWorldPosition(head).project(camera)
     camera.setViewOffset(2,2,x*weight+head.x*blend,y*weight+(.19-head.y)*blend,2,2)
+    if(expanded){
+      // Use the projected ground, even for heroes hovering above it.
+      // Stop panning once the floor is below the close-up frame.
+      const floor=(1-origin.set(0,0,0).project(camera).y)*.5
+      const next=Math.round(Math.max(.78,Math.min(1.18,floor))*1000)/1000
+      if(next!==podium){
+        podium=next
+        root.style.setProperty('--podium',podium)
+      }
+    }
   }
   return {active,select,ready,skill,key,down,move,up,frame,held,releaseForm}
 }

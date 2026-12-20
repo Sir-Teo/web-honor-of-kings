@@ -2344,7 +2344,17 @@ dialog.shopPresets{width:min(630px,95vw);padding:0;font-size:clamp(12px,1.6vw,16
 .draft.viewing{
   --top-bar:clamp(40px,9%,88px);--bottom-bar:clamp(56px,15%,112px);
   font-size:clamp(12px,min(2.45dvh,2.6vw),18px);
-  background-size:100% 100%,100% 100%;
+  background:#06152a;
+}
+/* The platform in draft.png is centered 74% down the image. Keep the
+   stage wide enough to support a full stance on narrow portrait screens. */
+.draft.viewing::before{
+  content:'';position:absolute;pointer-events:none;left:0;width:100%;
+  top:calc(var(--top-bar) + (100% - var(--top-bar) - var(--bottom-bar)) * var(--podium,.87));
+  height:calc(115% + max(0, var(--podium,.87) - .92) * 110%);
+  transform:translateY(-74%);
+  background:linear-gradient(90deg,#031323da,transparent 39%,transparent 56%,#031327dc),
+    url(assets/draft.png) center/max(100%,var(--safe-height)) 100% no-repeat;
 }
 .viewing>:is(header,footer,.selectionTools,.bio,.team){display:none}
 .viewing .stage{inset:var(--top-bar) 0 var(--bottom-bar);outline:none}

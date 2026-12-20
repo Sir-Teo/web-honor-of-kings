@@ -57,7 +57,7 @@ async function main(){
       for(let i=0;i<21;i++){
         await frame()
         assert.deepEqual(await visible(),[])
-        const [name,edge,zoom]=await p.evaluate(()=>{
+        const [name,edge,zoom,alignment]=await p.evaluate(()=>{
           const {rig,camera}=shot,v=camera.position.clone()
           let edge=0
           for(const m of rig.children){
@@ -68,9 +68,14 @@ async function main(){
             }
           }
           window.body=shot.model
-          return [shot.hero,edge,shot.zoom]
+          const stage=document.querySelector('.stage')
+          const floor=stage.offsetTop+(1-v.set(0,0,0).project(camera).y)*stage.clientHeight/2
+          const style=getComputedStyle(document.querySelector('.draft'),'::before')
+          const center=parseFloat(style.top)+new DOMMatrix(style.transform).m42+.74*parseFloat(style.height)
+          return [shot.hero,edge,shot.zoom,Math.abs(center-floor)]
         })
         assert.ok(edge>.69&&edge<1.01,name+' full body extent '+edge)
+        assert.ok(alignment<3,name+' platform alignment '+alignment)
         seen.add(name)
         const label={Devara:'Legacy',Garuda:'Wings',Kaizer:'Armor'}[name]
         assert.equal(await p.isVisible('.viewForm'),!!label)
