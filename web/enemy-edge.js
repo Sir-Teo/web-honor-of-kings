@@ -43,7 +43,7 @@ export function edgeEnemies(game,hidden,screen,w,h){
   return points.sort((a,b)=>a.distance-b.distance)
 }
 
-const controls='#mini,#expandMap,#cameraMode,#quickSignals,#shop,#quick,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
+const controls='#mini,#expandMap,#cameraMode,#quickSignals,#directSignals,#shop,#quick,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
 
 export function drawEdges(ctx,root,bar,portraits,points,w,h){
   if(!points.length)return

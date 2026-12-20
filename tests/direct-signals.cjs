@@ -1,0 +1,140 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const touch of [false,true]){
+      const p=await browser.newPage({viewport:{width:1280,height:720},hasTouch:touch,isMobile:touch})
+      p.setDefaultTimeout(12000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=selector=>touch?p.tap(selector):p.click(selector)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Ying")')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        Match.prototype.tick=function(){
+          if(window.g)return
+          window.g=this
+          this.time=1
+          Object.assign(this.player,{x:50,y:50,level:4,ranks:[1,1,1]})
+          for(const [i,u] of this.heroes.slice(5).entries())Object.assign(u,{x:52+i,y:50,revealed:1000})
+        }
+      })
+      await press('.confirm button')
+      await p.waitForSelector('#portraits button:nth-child(5):visible',{timeout:30000})
+      const ready=async()=>{
+        await p.evaluate(()=>g.time+=1.1)
+        await p.waitForFunction(()=>!document.querySelector('#directSignals').classList.contains('cooling'))
+      }
+      if(!touch){
+        await p.mouse.move(648,352)
+        assert.ok(await p.isHidden('#directSignals'))
+        for(const [key,type] of [['j','attack'],['u','retreat'],['i','gather'],['o','caution']]){
+          await p.keyboard.press(key)
+          assert.equal(await p.evaluate(()=>g.call?.type),type)
+          await ready()
+        }
+      }else{
+        const command=type=>'[data-ping="'+type+'"]'
+        for(const [width,height] of [[1024,768],[844,390],[740,320],[568,320],[430,932],[390,844],[320,568]]){
+          await p.setViewportSize({width,height})
+          await p.waitForSelector('#directSignals button')
+          assert.equal(await p.locator('[data-ping]:visible').count(),3)
+          const blocked=await p.evaluate(()=>{
+            const list=document.querySelectorAll('[data-ping],#portraits button,#pause,#score,.spell,#attack,#attackTower')
+            return [...list].filter(b=>{
+              const r=b.getBoundingClientRect()
+              return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||
+                !b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+            }).map(b=>b.outerHTML.slice(0,83))
+          })
+          assert.deepEqual(blocked,[],width+'×'+height+' '+blocked)
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/ping-buttons-'+width+'.jpg'})
+        }
+        for(const id of ['portal','summon','vote']){
+          assert.ok(await p.evaluate(id=>{
+            const temporary=document.getElementById(id),direct=document.querySelector('#directSignals')
+            temporary.hidden=false
+            const reserved=!direct.offsetWidth&&document.querySelector('#expandMap').offsetWidth>0
+            temporary.hidden=true
+            return reserved&&direct.offsetWidth>0
+          },id),id)
+        }
+        await p.evaluate(()=>{
+          g.settings.touchLayouts={portrait:{all:{skill0:{x:.94,y:.25}}}}
+          window.dispatchEvent(new Event('resize'))
+        })
+        assert.ok(!await p.isVisible(command('gather')))
+        assert.ok(await p.isVisible(command('attack')))
+        assert.ok(await p.locator('.spell.s0.positioned').evaluate(button=>{
+          const r=button.getBoundingClientRect()
+          return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+        }))
+        await p.evaluate(()=>{
+          g.settings.touchLayouts={}
+          window.dispatchEvent(new Event('resize'))
+        })
+        for(const type of ['attack','retreat','gather']){
+          await press(command(type))
+          assert.deepEqual(await p.evaluate(()=>[g.call?.type,g.call?.local,g.call?.x,g.call?.y]),[type,true,50,50])
+          assert.ok(!await p.isVisible('#signalMap'))
+          await p.waitForSelector('#directSignals.cooling')
+          await press(command(type==='attack'?'retreat':'attack'))
+          assert.equal(await p.evaluate(()=>g.call.type),type)
+          await ready()
+        }
+        // Chrome's touch dispatcher can drive two independent contacts.
+        if(!process.env.WEBKIT){
+          const client=await p.context().newCDPSession(p)
+          const gesture=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+          const center=async(s,id)=>{
+            const r=await p.locator(s).boundingBox()
+            return {id,x:r.x+r.width/2,y:r.y+r.height/2}
+          }
+          for(const [width,height] of [[320,568],[740,320],[844,390]]){
+            await p.setViewportSize({width,height})
+            await p.waitForSelector('#directSignals button')
+            const stick=await center('#stick',1),call=await center(command('retreat'),2)
+            stick.x+=22
+            const start=async()=>{
+              await gesture('touchStart',stick)
+              await gesture('touchStart',stick,call)
+              await gesture('touchMove',stick,{...call,x:call.x-25})
+              await p.waitForSelector('#pingTarget')
+            }
+            await start()
+            const board=await p.locator('#pingTarget canvas').boundingBox()
+            assert.ok(board.x>=0&&board.y>=0&&board.x+board.width<=width&&board.y+board.height<=height)
+            const aim={id:2,x:board.x+board.width*.28,y:board.y+board.height*.72}
+            await gesture('touchMove',stick,aim)
+            await p.waitForSelector('#pingTarget i:visible')
+            if(process.env.CAPTURE)await p.screenshot({path:'.work/ping-aim-'+width+'.jpg'})
+            await gesture('touchEnd',aim)
+            await p.waitForSelector('#pingTarget',{state:'hidden'})
+            assert.ok(await p.evaluate(()=>g.call.type==='retreat'&&!g.call.local&&Math.abs(g.call.x-28)<1&&
+              Math.abs(g.call.y-72)<1&&g.input.move.x>.9))
+            await gesture('touchEnd')
+            await ready()
+            const before=await p.evaluate(()=>g.call.at)
+            await start()
+            await gesture('touchCancel')
+            await p.waitForSelector('#pingTarget',{state:'hidden'})
+            await start()
+            await gesture('touchEnd',call)
+            await gesture('touchEnd')
+            assert.equal(await p.evaluate(()=>g.call.at),before)
+            assert.ok(!await p.isVisible('#pingTarget'))
+          }
+        }
+      }
+      assert.deepEqual(errors,[])
+      await p.close()
+    }
+    console.log('Direct team signals, cooldown, responsive targeting and desktop shortcuts passed')
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

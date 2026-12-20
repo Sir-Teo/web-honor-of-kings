@@ -867,6 +867,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const touchNodes=controlNodes(root)
   function syncTouch(){
     applyTouchLayout(touchNodes,layoutFor(settings.touchLayouts,orientation(),pick.id))
+    calls.fit()
   }
   syncTouch()
   const tip=skillTip(g,$('#dock'),casts,upgrades,shadow,basic)

@@ -741,7 +741,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 }
 
 #portraits{
-  position:absolute;right:2%;top:calc(2% + 46px);
+  position:absolute;right:calc(2% + var(--ping-width,0px));top:calc(2% + 46px);
   display:flex;gap:6px;pointer-events:none;--portrait:clamp(35px,min(7vw,10dvh),56px)
 }
 #portraits button{
@@ -754,7 +754,7 @@ dialog:has(.gallery){padding:0;width:min(900px,94vw)}
 #portraits button.chosen{outline:3px solid #8afbff;box-shadow:0 0 10px #39d5ff}
 .desktop #portraits{top:calc(2% + 56px)}
 @media(min-height:520px) and (orientation:portrait){
-  #portraits{flex-direction:column}
+  #portraits{flex-direction:column;right:2%;top:calc(2% + 46px + var(--ping-height,0px))}
 }
 @media(min-height:520px){
   .desktop #portraits{flex-direction:column}
@@ -1250,6 +1250,33 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   position:absolute;left:clamp(95px,min(18vw,30dvh),220px);top:0;
   width:clamp(31px,4vw,42px);aspect-ratio:1;font:23px HoK;color:#d3edff;
   background:#0a2742df;border-radius:0 0 10px 0
+}
+/* The top-right column shares its space with temporary objective controls. */
+.battle{--ping-size:clamp(30px,min(10vw,9.4dvh),49px)}
+#directSignals{display:var(--ping-display,none);position:absolute;top:calc(2% + 43px);right:2%;gap:3px;pointer-events:none}
+.battle:not(.desktop) #battleControls:has(#directSignals:not([hidden])):not(:has(#summon:not([hidden]),#portal:not([hidden]),#vote:not([hidden]))){
+  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(9px + 3 * var(--ping-size))
+}
+#directSignals button{
+  width:var(--ping-size);height:var(--ping-size);border-radius:50%;display:grid;place-items:center;pointer-events:auto;
+  background:#051832a8;border:1px solid #9fcbed77;box-shadow:0 1px 3px #06162a80
+}
+#directSignals img{width:85%;height:85%;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+#directSignals .aimingCall{border-color:var(--gold);background:#35628cdb}
+#directSignals.cooling{opacity:.54}
+#pingTarget:not([hidden]){
+  display:block;position:absolute;z-index:6;right:calc(2% + var(--ping-size) + 9px);top:calc(2% + 46px);
+  width:min(440px,calc(var(--safe-width) - var(--ping-size) - 28px),calc(var(--safe-height) - 66px));
+  pointer-events:none;background:#061932;outline:1px solid #96b7cf;box-shadow:0 3px 14px #020915ad
+}
+#pingTarget canvas{display:block;width:100%}
+#pingTarget small{
+  position:absolute;inset:auto -1px 100%;padding:6px 1px;text-align:center;font-size:clamp(11px,2.5dvh,15px);
+  background:#071b32f2;color:var(--gold)
+}
+#pingTarget i{
+  position:absolute;transform:translate(-50%,-50%);width:clamp(42px,18%,64px);aspect-ratio:1;
+  background:#061933a8 center/65% no-repeat;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 5px #000
 }
 #quickSignals:not([hidden]){
   position:absolute;z-index:6;pointer-events:none;
