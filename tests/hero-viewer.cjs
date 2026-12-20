@@ -30,7 +30,10 @@ async function main(){
           if(attacking)window.attacked=true
           if(window.ageForm){armorAt-=12000;window.ageForm=false}
           shot.held=viewer.held()
-          shot.alternate=!!(model.transformed?.visible||model.openWing?.visible||model.suit?.visible)
+          shot.alternate=pick.id===105?model.children.some(o=>o.name==='LianPo_ci'&&o.visible):
+            !!(model.transformed?.visible||model.openWing?.visible||model.suit?.visible)
+          shot.heavyIdle=pick.id===105&&clip===armoredIdle
+          shot.heavyAttack=pick.id===105&&attackIndex===3
           shot.age=now-armorAt
           shot.playing=!!preview
         `)
@@ -77,7 +80,7 @@ async function main(){
         assert.ok(edge>.69&&edge<1.01,name+' full body extent '+edge)
         assert.ok(alignment<3,name+' platform alignment '+alignment)
         seen.add(name)
-        const label={Devara:'Legacy',Garuda:'Wings',Kaizer:'Armor'}[name]
+        const label={Devara:'Legacy',Garuda:'Wings',Kaizer:'Armor','Lian Po':'Heavy'}[name]
         assert.equal(await p.isVisible('.viewForm'),!!label)
         assert.equal(await p.getAttribute('.viewForm','aria-pressed'),'false')
         if(label){
@@ -87,12 +90,14 @@ async function main(){
           await p.waitForFunction(()=>shot.held&&shot.alternate)
           await p.evaluate(()=>window.ageForm=true)
           await p.waitForFunction(()=>shot.age>11000&&shot.alternate)
+          if(name==='Lian Po')assert.ok(await p.evaluate(()=>shot.heavyIdle))
           if(name==='Kaizer')assert.ok(await p.evaluate(()=>shot.rig.normal.visible&&shot.rig.suit.visible))
           assert.deepEqual(await visible(),[])
           await capture(label)
           if(touch)await press('.stage')
           else await key('Space')
           await p.waitForFunction(()=>shot.attack&&shot.alternate)
+          if(name==='Lian Po')assert.ok(await p.evaluate(()=>shot.heavyAttack))
           if(touch)await press('.viewSkills button:first-child')
           else await key('q')
           await p.waitForFunction(()=>shot.playing&&shot.skill===0&&shot.alternate)

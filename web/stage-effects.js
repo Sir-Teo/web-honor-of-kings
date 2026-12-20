@@ -81,7 +81,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[117,123,167].includes(id)?quality:undefined
+  const option=id===169?quality==='eco':[105,117,123,167].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -266,7 +266,9 @@ export async function stageEffects(body,id,quality){
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place)
   const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
-  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false)=>{
+  return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null)=>{
+    if(id===105&&(heavyAge!=null||attackIndex>=3))
+      pools.spirit?.draw(body,camera,true,true,heavyAge??t,reduced?.matches)
     if(bolts){
       // Odd indices are the close punches. The other four tracks release
       // from different hand positions in the two forms.

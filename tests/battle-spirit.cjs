@@ -19,6 +19,14 @@ async function main(){
           proto.getContext=function(t,...args){return t.startsWith('webgl')?null:get.call(this,t,...args)}
         }
       },{quality,flat})
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('skills.draw(hidden,visible,models,reduced.matches,aspect)',`{
+          skills.draw(hidden,visible,models,reduced.matches,aspect)
+          window.jets=skillScene.children.filter(o=>o.visible&&/^LianPo_(ci|fire|lizi)$/.test(o.name)).map(o=>o.name)
+        }`)
+        await route.fulfill({response,body})
+      })
       const snap=async name=>{
         if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'spirit-'+name+'-'+width+'.jpg'})
       }
@@ -47,6 +55,15 @@ async function main(){
       await p.waitForSelector('#attack.empowered[aria-label="Attack · Heavy strike"]')
       await p.waitForSelector(heavy)
       assert.match(await p.textContent(spirit),/Attack speed \+30%/)
+      await p.evaluate(()=>{
+        if(hero.fullSpiritAt==null||hero.heavyAt==null)throw Error('Missing activation time')
+        // Both 100 ms and 300 ms loops burst at 2.1 seconds.
+        hero.fullSpiritAt=hero.heavyAt=g.time-2.162
+      })
+      await p.waitForFunction(()=>window.jets?.filter(k=>k==='LianPo_ci').length===2)
+      const jets=await p.evaluate(()=>jets)
+      assert.equal(jets.includes('LianPo_fire'),quality!=='eco')
+      assert.equal(jets.includes('LianPo_lizi'),quality!=='eco')
       await snap('full')
       if(!touch)await p.hover(spirit)
       else await p.tap(spirit)
@@ -65,6 +82,7 @@ async function main(){
       assert.ok(await p.isVisible(spirit))
       await p.evaluate(()=>{hero.combatUntil=g.time;hero.hp-=400;step(.1)})
       await p.waitForFunction(s=>document.querySelector(s)?.textContent==='Damage −18%',spirit)
+      await p.waitForFunction(()=>!jets.length)
       await p.evaluate(()=>{for(let i=0;i<9;i++)step(.51)})
       await p.waitForSelector(spirit,{state:'detached'})
       assert.deepEqual(errors,[])

@@ -325,6 +325,7 @@ function draft(library=false,setup){
   const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
     if(!action&&staffReady(performance.now()))return playAction('Atk4_2',staffRate)
+    if(!action&&pick.id===105&&viewer.held())action='Atk1_Suit'
     viewer.skill(-1)
     const token=++request,sequence=attackClips(pick.id)
     const suit=!action&&formActive(193),legacy=!action&&formActive(537)
@@ -468,7 +469,8 @@ function draft(library=false,setup){
     const powered=staffReady(now)
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,
-      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered)
+      (now-skillStart)/1000,recast,attacking?attackIndex:null,suitPreview,powered,
+      pick.id===105&&viewer.held()?(now-armorAt)/1000:null)
     renderer.render(scene,camera)
   })
   function showSpell(badge,key){
@@ -569,7 +571,7 @@ function draft(library=false,setup){
     stage.innerHTML=`<img class="${portrait?'':'avatar'}" src="${portrait||art(h)}" alt="${h.name}">`
     try{
       const show=loadEntrance(h.id,reduced.matches)
-      const [body,clip,suitIdle]=await Promise.all([loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),h.id===193?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
+      const [body,clip,suitIdle]=await Promise.all([loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),h.id===193||h.id===105?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
       if(revision!==token)return
       model=body;idle=clip;armoredIdle=suitIdle
       if(!reduced.matches&&restClips(h.id,'Idle').length){

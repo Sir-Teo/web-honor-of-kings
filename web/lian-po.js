@@ -10,6 +10,11 @@ export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
 export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
 export const spiritReduction=u=>u.spirit*.002
 export const spiritSpeed=u=>u.spirit===100?.3:0
+export function gainSpirit(u,amount,t){
+  if(u.spirit===100)return
+  u.spirit=Math.min(100,u.spirit+amount)
+  if(u.spirit===100)u.fullSpiritAt=t
+}
 
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
@@ -32,6 +37,7 @@ export function heavyStrike(u,v,critical){
 }
 export function heavyImpact(g,u,v,next){
   u.ramHits=next
+  if(next===2)u.heavyAt=g.time
   if(!next)g.effect('ring',v,v,color,.25,2).slam='heavy'
 }
 

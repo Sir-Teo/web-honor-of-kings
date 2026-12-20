@@ -3,6 +3,8 @@ import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {particleFrame} from './particle-frame.js'
 import {ramMotion} from './assets/ram-motion.js'
+import {spiritEffects} from './battle-spirit.js'
+import {heavyReady,spiritSpeed} from './lian-po.js'
 import {sweepEnd} from './dash-sweep.js'
 import {fieldLift,attackClock} from './attack-motion.js'
 
@@ -89,13 +91,15 @@ export function ramLayers(age,place){
   }
 }
 
-export async function slamPools(scene){
+export async function slamPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [parts,fissure,crater,vortex,glow,streak,light,dust]=await Promise.all([
+  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
+    spiritEffects(scene,quality).catch(console.warn),
     ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust'].map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={glow:glowPool(scene,light)}
+  if(spirit)pools.spirit=spirit
   dust.repeat.set(.25,.25)
   dust.offset.set(0,.75)
   pools.smoke=effectPool(scene,parts.punch,dust,{blending:T.AdditiveBlending})
@@ -108,8 +112,8 @@ export async function slamPools(scene){
   return pools
 }
 
-export async function slamModels(scene,game){
-  const pools=await slamPools(scene)
+export async function slamModels(scene,game,camera){
+  const pools=await slamPools(scene,game.settings.quality)
   function flat(name,p,size,yaw,alpha,y=.13){
     const mesh=pools[name].take(alpha)
     mesh.position.set(p.x,y,p.y)
@@ -117,9 +121,18 @@ export async function slamModels(scene,game){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,displayPoint,now=game.time)=>{
+  return (hidden,visible,displayPoint,now=game.time,models,reduced)=>{
     const t=game.time,team=game.player.team
     for(const u of game.heroes){
+      if(pools.spirit&&u.hero.id===105&&u.hp&&!hidden.has(u)&&visible(u)){
+        const body=models?.get(u),heavy=heavyReady(u),full=spiritSpeed(u)>0
+        if(body?.visible&&(heavy||full)){
+          camera.updateMatrixWorld()
+          const age=now-(u.fullSpiritAt??t)
+          if(full)pools.spirit.draw(body,camera,false,false,age,reduced)
+          pools.spirit.draw(body,camera,true,heavy,heavy?now-(u.heavyAt??t):age,reduced)
+        }
+      }
       if(!u.magma||hidden.has(u)||!visible(u.magma)||!inSight(game,u.magma,team))continue
       const left=Math.max(0,u.magma.end-t)
       flat('pull',u.magma,(2+4*left)/.427,-left*6,.95)

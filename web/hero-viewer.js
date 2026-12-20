@@ -16,7 +16,7 @@ function measure(model,rig,camera){
   return {yaw:model.rotation.y,box}
 }
 
-const forms={110:'Wings',193:'Armor',537:'Legacy'}
+const forms={105:'Heavy',110:'Wings',193:'Armor',537:'Legacy'}
 
 // In selection the team and loadout share the screen with the hero. Fit
 // the weapon too, allowing a small shift for an off-center silhouette.
@@ -209,10 +209,11 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
     if(idle){
       // Each form has its own silhouette. Reuse its framing when toggling
       // back so a different sample of the idle loop cannot shift the zoom.
-      const form=rig.suit?.visible?rig.suit:rig.openWing?.visible?rig.openWing:rig
+      const form=hero.id===105&&held()?'heavy':rig.suit?.visible?rig.suit:rig.openWing?.visible?rig.openWing:rig
       let fit=fits.get(form)
       if(!fit||fit.yaw!==model.rotation.y&&(!pose||pose.name==='Idle')){
         fit=measure(model,rig,camera)
+        if(form==='heavy')fit.box.max.y+=.38
         fits.set(form,fit)
       }
       const view=selectionFit(fit.box,camera,vertical.matches,expanded)

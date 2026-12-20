@@ -70,7 +70,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
@@ -625,7 +625,7 @@ export class Match{
     if(!pure&&!buildings(u)&&(v.baseDefense||v.bonus||v.auraDefense||v.wardEnd>t||v.arena?.until>t))
       damage*=defenseMultiplier(u,v,t,magic,secondary)
     if(u.hero?.id===105&&alive(u)){
-      u.spirit=Math.min(100,u.spirit+8)
+      gainSpirit(u,8,t)
       u.combatUntil=this.time+5
     }
     if(v.hero?.id===105){
@@ -1795,7 +1795,7 @@ export class Match{
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate+(u.boots===1424?dt*2:0))
         }
         if(u.hero.id===105){
-          if(t<u.combatUntil)u.spirit=Math.min(100,u.spirit+dt*8)
+          if(t<u.combatUntil)gainSpirit(u,dt*8,t)
           else if(u.spirit>0&&!(u.decay>t)){
             restore(this,u,spiritRecovery(u))
             u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
