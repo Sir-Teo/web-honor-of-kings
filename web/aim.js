@@ -1,5 +1,4 @@
 import {destination,slashReach} from './lu-bu.js'
-import {iceBurstRadius} from './zhaojun.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport} from './projectiles.js'
@@ -55,12 +54,17 @@ export function areaLanding(player,spec,aim,distance=reach(spec,aim)){
   return spec.snap?spec.snap(player,target):target
 }
 
-export function indicators(active){
-  const sprites={}
-  const names=['zone','line','arrow','range']
-  if(active.some(h=>h.id===114))names.push('sector120')
-  if(active.some(h=>h.id===123))names.push('sector180')
-  for(const name of names){
+export function paintFootprint(ctx,sprites,name,x,y,r){
+  const img=sprites[name]
+  const {origin,radius}=aimStyle.shapes[name],k=r/radius
+  ctx.save()
+  paintIndicator(ctx,img,aimStyle.mix,x-origin[0]*k,y-origin[1]*k,
+    img.naturalWidth*k,img.naturalHeight*k,ctx.globalAlpha)
+  ctx.restore()
+}
+
+export function indicators(sprites){
+  for(const name of ['line','arrow','range']){
     const img=sprites[name]=new Image()
     img.src='assets/aim-'+name+'.png'
   }
@@ -71,16 +75,7 @@ export function indicators(active){
     }
     ctx.save()
     ctx.translate(x,y);ctx.scale(scale,scale*aspect)
-    const footprint=(name,x,y,r)=>{
-      const img=sprites[name]
-      if(!img?.naturalWidth)return
-      const {origin,radius}=aimStyle.shapes[name],k=r/radius
-      ctx.save()
-      paintIndicator(ctx,img,aimStyle.mix,x-origin[0]*k,y-origin[1]*k,
-        img.naturalWidth*k,img.naturalHeight*k,ctx.globalAlpha)
-      ctx.restore()
-    }
-    const zone=(x,y,r)=>footprint('zone',x,y,r)
+    const zone=(x,y,r)=>paintFootprint(ctx,sprites,'zone',x,y,r)
     const r=reach(spec,aim),w=spec.width
     if(spec.landing)zone(spec.landing.x-player.x,spec.landing.y-player.y,1.2)
     if(spec.kind==='impact')zone(0,0,r)
@@ -96,10 +91,9 @@ export function indicators(active){
         ctx.globalAlpha*=.45
         zone(0,0,1)
       }
-    }else if(spec.kind==='area'||spec.kind==='self'){
+    }else if(spec.kind==='self'){
       const d=spec.reach
       if(!groundRing)image('range',-d,-d,2*d,2*d)
-      if(spec.kind==='self'&&spec.inner)zone(0,0,spec.inner)
       if(spec===burst){
         image('range',-spec.dread,-spec.dread,2*spec.dread,2*spec.dread)
         const count=player.volley?.left||0
@@ -111,22 +105,10 @@ export function indicators(active){
           ctx.restore()
         }
       }
-      if(spec.kind==='area'){
-        if(spec===kits[152][2]&&player.shield>0){
-          ctx.save()
-          ctx.globalAlpha*=.6
-          zone(0,0,iceBurstRadius)
-          ctx.restore()
-        }
-        const point=areaLanding(player,spec,aim,r)
-        const offset=k=>point[k]-player[k]
-        zone(offset('x'),offset('y'),w)
-        if(spec.inner)zone(offset('x'),offset('y'),spec.inner)
-      }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
-        footprint(spec===clawShape?'sector120':'sector180',0,0,r)
+        paintFootprint(ctx,sprites,spec===clawShape?'sector120':'sector180',0,0,r)
       }else if(spec===airSupport){
         const start=spec.offset
         image('range',start-w,-w,2*w,2*w)

@@ -62,7 +62,7 @@ import {arthurSprites} from './arthur-effects.js'
 import {slamSprites} from './lian-po-effects.js'
 import {spearEffects} from './spear-effects.js'
 import {flameEffects} from './flame-effects.js'
-import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
+import {chargeRange as dianReach} from './dian-wei.js'
 import {cleaveElapsed} from './dian-motion.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
@@ -78,11 +78,12 @@ import {smiteEffects} from './smite-effects.js'
 import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {healingEffects,pulseVisible} from './healing-effects.js'
-import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker,flashLanding,canUseCommon} from './common.js'
+import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
 import {chargeReach} from './arthur.js'
-import {indicators,shape,burst} from './aim.js'
+import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
+import {shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawEdges,edgeEnemies} from './enemy-edge.js'
 import {controlParticles} from './control-particles.js'
@@ -166,7 +167,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
     !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
     targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex,rangeArt),
-    skillIndicators(renderer&&scene,tex,rangeArt)
+    skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player)
   ]
   async function canvasEntry(){
     core.push(...controlMaps().map(job=>job.catch(console.warn)))
@@ -190,7 +191,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }finally{lineup.dispose()}
   }
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,
-    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing]=
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing,
+    {drawAim,place:placeAreas}]=
     await (renderer?Promise.all(core):canvasEntry())
   const flat=renderer?null:map
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
@@ -201,7 +203,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   for(const hero of active){
     const img=new Image();img.src=art(hero);portraits[hero.id]=img
   }
-  const drawAim=indicators(active)
   const meleeHit=new Image(),meleeCrit=new Image()
   meleeHit.src='assets/melee-hit.png'
   meleeCrit.src='assets/melee-crit.png'
@@ -998,6 +999,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ending==null&&game.input.spectator)
     const range=rangePose(game)
     const indicator=!impact&&skillRing(game)
+    const areas=!impact&&castAreas(game,displayPoint)
+    if(renderer)placeAreas(areas)
     if(renderer)drawSkillRing(indicator,displayPoint(player),reduced.matches)
     if(renderer)drawAttackRange(range,displayPoint(player))
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
@@ -1039,6 +1042,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       flowers?.paint(ctx,screen,s)
       drawAttackRange(range,displayPoint(player),ctx,screen,s,aspect)
       drawSkillRing(indicator,displayPoint(player),reduced.matches,ctx,screen,s,aspect)
+      placeAreas(areas,ctx,screen,s,aspect)
       targets.paint(ctx,screen,s,aspect)
       if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
       flat.actors.paint(ctx,models,screen,s,t)
@@ -1282,40 +1286,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()
       ctx.restore()
     }
-    // Draw the radial guide beneath units and labels in crowded fights.
+    // Keep the long path and target highlights below the health bars.
     const aim=game.input.preview
-    // Flash moves the origin during Impaling Thrust. Show the committed
-    // arc at the actual landing cell, under units and the Flash arrow.
-    if(player.halberdSlash&&aim&&!game.input.cancel&&game.input.shape===shape(player.hero,3,'flash')&&canUseCommon(game,player)){
-      const landing=flashLanding(player,aim)
-      if(landing){
-        ctx.save()
-        ctx.globalAlpha=.65
-        drawAim(ctx,screen(landing),s,aspect,shape(player.hero,0),player.halberdSlash.dir,player)
-        ctx.restore()
-      }
-    }
-    // Overlapping area indicators can cover both teams' health bars.
-    // Movement skills still need the corrected landing point below.
+    const spec=game.input.shape
     const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
-      (game.input.shape?.kind==='area'||game.input.shape===airSupport)&&!game.input.dashPath&&!game.input.collision
-    if(groundAim){
-      const spec=game.input.shape
-      let areaAim=aim
-      // Draw the target and impact area together, underneath the health bars.
-      // Dian Wei hits around his landing. Arthur seals the enemy's position.
-      const target=game.input.castTarget
-      if(target&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2)){
-        const center=player.hero.id===129?leapLanding(player,target):target
-        const dx=center.x-player.x,dy=center.y-player.y,distance=Math.hypot(dx,dy)
-        areaAim={x:dx/(distance||1),y:dy/(distance||1),distance}
-        ring(...screen(target),2*s,'#ffda72',3)
-      }
+      (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision
+    if(groundAim&&spec===airSupport){
       ctx.save()
       ctx.globalAlpha=.8
-      drawAim(ctx,screen(player),s,aspect,spec,areaAim,player,!!indicator)
+      drawAim(ctx,screen(player),s,aspect,spec,aim,player)
       ctx.restore()
     }
+    if(groundAim&&game.input.castTarget&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2))
+      ring(...screen(game.input.castTarget),2*s,'#ffda72',3)
     if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
       drawShadow(ctx,screen(player),s,aspect,player.detected)
     const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
@@ -1980,7 +1963,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const e=game.input.castTarget
         if(e)ring(...screen(e),2*s,'#ffda72',3)
       }
-      if(!indicator||spec.inner||spec.kind==='area')
+      if(!indicator&&spec.kind!=='sector'&&spec.kind!=='area')
         drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)
       if(game.input.collision&&collisionIcon.naturalWidth){
         const [x,y]=screen(game.input.collision)

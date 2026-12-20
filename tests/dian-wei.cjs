@@ -31,6 +31,7 @@ async function run(){
           .replace('let t=(now-played)/1000','let t=(now-played)/1000; if(preview&&skillSlot===2)t=Math.min(t,.3)')
         await route.fulfill({response,body})
       })
+      await require('./watch-cast-areas.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Dian Wei")')
@@ -42,12 +43,6 @@ async function run(){
       assert.ok(bottom>=-1&&top<=1&&top>bottom,JSON.stringify({bottom,top}))
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
-        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
-        ctx.drawImage=function(image,x,y,w,h){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png'))
-            window.previewDistance=Math.hypot(x+w/2,y+h/2)
-          return draw.apply(this,arguments)
-        }
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
@@ -70,11 +65,11 @@ async function run(){
         for(const [type,dx] of [['touchStart',0],['touchMove',36]]){
           await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
         }
-        await p.waitForFunction(()=>Math.abs(window.previewDistance-5.75)<1e-6)
+        await p.waitForFunction(()=>castMarks().some(m=>Math.abs(Math.hypot(m.x,m.y)-5.75)<1e-6))
         await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       }else{
         await p.keyboard.down('r')
-        await p.waitForFunction(()=>Math.abs(window.previewDistance-5.75)<1e-6)
+        await p.waitForFunction(()=>castMarks().some(m=>Math.abs(Math.hypot(m.x,m.y)-5.75)<1e-6))
         await p.keyboard.up('r')
       }
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3'&&mesh('ms_dianwei_CPmj_QX_pmq_002')?.visible)

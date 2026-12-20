@@ -21,6 +21,7 @@ async function run(){
           'skills.draw(hidden,visible,models,reduced.matches,aspect);window.world=skillScene')
         await route.fulfill({response,body})
       })
+      await require('./watch-cast-areas.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#solo')
       await press('.roster button:has-text("Wuyan")')
@@ -36,15 +37,10 @@ async function run(){
           }
         }
         const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
-        window.aimZones=[]
         window.corners={}
         ctx.drawImage=function(image,x,y,w,h){
           if(this.canvas.id==='overlay'){
             const src=image.src?.split('/').pop()
-            if(src==='aim-zone.png'&&this.globalCompositeOperation==='source-over'){
-              aimZones.push([x+w/2,y+h/2,w*248/512])
-              if(aimZones.length>2)aimZones.shift()
-            }
             if(src==='wuyan-ally.png'||src==='wuyan-enemy.png'){
               const {a,d}=this.getTransform()
               ;(corners[src]??=new Set()).add([Math.sign(a),Math.sign(d)].join())
@@ -81,8 +77,8 @@ async function run(){
         await p.mouse.move(width/2+110,height/2)
         await p.keyboard.down('e')
       }
-      await p.waitForFunction(()=>aimZones.length===2)
-      const [outer,inner]=await p.evaluate(()=>aimZones)
+      await p.waitForFunction(()=>castMarks().length===2)
+      const [outer,inner]=await p.evaluate(()=>castMarks().map(({x,y,r})=>[x,y,r]))
       assert.ok(Math.hypot(outer[0]-inner[0],outer[1]-inner[1])<1e-6)
       assert.ok(Math.abs(outer[2]-3.5)<1e-6&&Math.abs(inner[2]-1.8)<1e-6)
       if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})

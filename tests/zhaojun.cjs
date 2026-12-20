@@ -16,6 +16,7 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=selector=>hasTouch?p.tap(selector):p.click(selector)
+      await require('./watch-cast-areas.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:nth-child(10)')
@@ -27,17 +28,6 @@ async function main(){
           return add.apply(this,objects)
         }
         window.countIce=name=>stage.children.filter(m=>m.name===name&&m.visible).length
-        const proto=CanvasRenderingContext2D.prototype
-        const {drawImage,clearRect}=proto
-        proto.clearRect=function(...args){
-          if(this.canvas.id==='overlay')window.zones=[]
-          return clearRect.apply(this,args)
-        }
-        proto.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png')&&this.globalCompositeOperation==='source-over')
-            window.zones.push([args[0]+args[2]/2,Math.round(args[2]*248/512)])
-          return drawImage.call(this,image,...args)
-        }
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
@@ -68,12 +58,12 @@ async function main(){
         await p.mouse.move(770,360)
         await p.keyboard.down('r')
       }
-      await p.waitForFunction(()=>window.zones?.length===2)
-      assert.deepEqual(await p.evaluate(()=>zones[0]),[0,4])
-      assert.ok(await p.evaluate(()=>zones[1][0]>4&&zones[1][1]===6))
+      await p.waitForFunction(()=>castMarks().length===2)
+      assert.ok(await p.evaluate(()=>Math.abs(castMarks()[0].x)<.001&&castMarks()[0].r===4))
+      assert.ok(await p.evaluate(()=>castMarks()[1].x>4&&castMarks()[1].r===6))
       if(process.env.ICE_CAPTURE)await p.screenshot({path:process.env.ICE_CAPTURE+width+'aim.jpg'})
       await p.evaluate(()=>game.hurt(target,game.player,game.player.shield,false,true))
-      await p.waitForFunction(()=>zones.length===1&&zones[0][1]===6)
+      await p.waitForFunction(()=>castMarks().length===1&&castMarks()[0].r===6)
       if(session)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else if(hasTouch)await p.mouse.up()
       else await p.keyboard.up('r')

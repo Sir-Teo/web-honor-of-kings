@@ -1,0 +1,62 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {areaLanding,shape} from '../web/aim.js'
+import {castAreas} from '../web/ground-aim.js'
+import {heroes} from '../web/heroes.js'
+import {iceBurstRadius} from '../web/zhaojun.js'
+
+function preview(id,slot){
+  const hero=heroes.find(h=>h.id===id)
+  return {winner:null,player:{hero,hp:100,x:50,y:50},
+    input:{shape:shape(hero,slot),preview:{x:.6,y:-.8,fraction:.5}}}
+}
+
+test('area previews preserve placement, damage radii and inner bonuses across every kit',()=>{
+  for(const hero of heroes)for(const slot of [0,1,2]){
+    const g=preview(hero.id,slot),{shape:s,preview:v}=g.input
+    const marks=castAreas(g)
+    if(s.kind==='area'){
+      assert.deepEqual(marks.map(m=>m.radius),s.inner?[s.width,s.inner]:[s.width])
+      for(const mark of marks){
+        assert.equal(mark.name,'zone')
+        assert.deepEqual(mark.point,areaLanding(g.player,s,v))
+      }
+    }else if(s.kind==='sector'){
+      assert.equal(marks.length,1)
+      assert.equal(marks[0].radius,s.reach)
+      assert.equal(marks[0].point,g.player)
+      assert.equal(marks[0].angle,Math.atan2(v.y,v.x))
+      assert.equal(marks[0].name,hero.id===114?'sector120':'sector180')
+    }else if(s.kind==='self'&&s.inner){
+      assert.equal(marks[0].radius,s.inner)
+      assert.equal(marks[0].point,g.player)
+    }else assert.equal(marks,undefined)
+    if(marks){
+      for(const flag of ['castError','dashPath','cancel']){
+        g.input[flag]=true
+        assert.equal(castAreas(g),undefined)
+        delete g.input[flag]
+      }
+      g.player.hp=0
+      assert.equal(castAreas(g),undefined)
+      g.player.hp=1
+      g.winner=0
+      assert.equal(castAreas(g),undefined)
+    }
+  }
+})
+
+test('Arthur tracks a moving target, Dian Wei stops short, ice burst stays with the caster',()=>{
+  const target={x:56,y:50}
+  const arthur=preview(166,2),dian=preview(129,2),ice=preview(152,2)
+  arthur.input.castTarget=dian.input.castTarget=target
+  const sample=u=>({x:u.x-.25,y:u.y})
+  assert.deepEqual(castAreas(arthur,sample)[0].point,sample(target))
+  assert.deepEqual(castAreas(dian,sample)[0].point,{x:54.75,y:50})
+  ice.player.shield=1
+  const [burst,storm]=castAreas(ice,sample)
+  assert.equal(burst.radius,iceBurstRadius)
+  assert.deepEqual(burst.point,sample(ice.player))
+  ice.player.shield=0
+  assert.deepEqual(castAreas(ice,sample),[storm])
+})

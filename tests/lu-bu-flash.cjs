@@ -10,6 +10,7 @@ async function run(){
       const errors=[]
       page.on('pageerror',e=>errors.push(e.message))
       page.setDefaultTimeout(8000)
+      await require('./watch-cast-areas.cjs')(page)
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#heroes')
       await press('.roster button:has-text("Lu Bu")')
@@ -27,14 +28,10 @@ async function run(){
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-          const sector=image.src?.endsWith('/aim-sector180.png')
-          if(this.canvas.id==='overlay'&&(sector||image.src?.endsWith('/aim-zone.png'))&&
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png')&&
              game.input.shape?.kind==='dash'&&game.player.halberdSlash){
-            const m=this.getTransform(),[x,y,w,h]=args
-            const center=m.transformPoint({x:x+w*(sector?16/288:.5),y:y+h/2})
-            const zone={x:center.x,y:center.y,a:m.a,b:m.b,r:w*(sector?256/288:248/512),dx:x+w/2}
-            if(sector)window.arc=zone
-            else window.blink=zone
+            const [x,y,w,h]=args
+            window.blink={x:x+w/2,y:y+h/2}
           }
           return draw.call(this,image,...args)
         }
@@ -63,10 +60,10 @@ async function run(){
         await page.mouse.move(width/2+100,height/2)
         await page.keyboard.down('g')
       }
-      await page.waitForFunction(()=>window.blink?.dx===4.75&&window.arc)
-      const {arc,blink}=await page.evaluate(()=>({arc,blink}))
+      await page.waitForFunction(()=>window.blink?.x===4.75&&castMarks().length===1)
+      const {arc,blink}=await page.evaluate(()=>({arc:castMarks()[0],blink}))
       assert.ok(Math.hypot(arc.x-blink.x,arc.y-blink.y)<.01)
-      assert.ok(Math.abs(arc.a)<.01&&arc.b<0&&Math.abs(arc.r-6)<.01)
+      assert.ok(arc.name==="aim-sector180.png"&&Math.abs(arc.angle+Math.PI/2)<.01&&Math.abs(arc.r-6)<.01)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-flash-'+width+'.jpg'})
       if(touch)await send('touchEnd')
       else await page.keyboard.up('g')

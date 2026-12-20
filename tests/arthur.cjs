@@ -21,6 +21,7 @@ async function main(){
         const body=(await response.text()).replace('renderer.render(scene,camera)',inspect+';renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
+      await require('./watch-cast-areas.cjs')(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:first-child')
@@ -30,12 +31,6 @@ async function main(){
       await capture('preview')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
-        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
-        ctx.drawImage=function(image,x,y,w,h){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png'))
-            window.sealAim={x:x+w/2,y:y+h/2,r:w*248/512}
-          return draw.apply(this,arguments)
-        }
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.g=this
@@ -96,8 +91,8 @@ async function main(){
         await p.mouse.move(width*.6,height*.5)
         await p.keyboard.down('r')
       }
-      await p.waitForFunction(()=>window.sealAim&&g.input.preview&&g.input.shape.kind==='area')
-      const aim=await p.evaluate(()=>sealAim)
+      await p.waitForFunction(()=>castMarks().length===1&&g.input.preview&&g.input.shape.kind==='area')
+      const aim=await p.evaluate(()=>castMarks()[0])
       assert.ok(Math.abs(aim.x-6)<1e-6&&Math.abs(aim.y)<1e-6&&Math.abs(aim.r-5)<1e-6,JSON.stringify(aim))
       await capture('aim')
       if(hasTouch)await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
