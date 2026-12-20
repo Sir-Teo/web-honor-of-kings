@@ -50,6 +50,7 @@ from wuyan import export_wuyan
 from garuda import export_feathers
 from hou_yi import export_bow
 from bow_impacts import export_bow_impacts
+from contact_effects import export_contacts
 from overlord import export_overlord_buff
 from tyrant import export_tyrant
 from winter import export_winter
@@ -412,6 +413,7 @@ def export_field():
     export_winter()
     export_bow()
     export_bow_impacts()
+    export_contacts()
     export_flames()
     export_spears()
     export_kaizer()

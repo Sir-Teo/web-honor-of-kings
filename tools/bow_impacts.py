@@ -18,8 +18,9 @@ maps = {
 }
 
 def material(name):
-    mat_key, meta_key, pixel_key = maps[name]
-    key = 'bow-hit-'+name
+    return impact_material('bow-hit-'+name,name,*maps[name])
+
+def impact_material(key,name,mat_key,meta_key,pixel_key,file=None):
     mat, = UnityPy.load(source(key+'/material',mat_key)).objects
     tex, = UnityPy.load(source(key+'/texture',meta_key)).objects
     props = mat.read().m_SavedProperties
@@ -28,7 +29,7 @@ def material(name):
     gain = dict(props.m_Floats)['_TintColorMultiplier']
     record = tex.read()
     w,h,fmt = record.m_Width,record.m_Height,record.m_TextureFormat
-    file = key+'.png'
+    file = file or key+'.png'
     raw = source(file,pixel_key)
     assert len(raw) == record.m_StreamData.size == record.m_CompleteImageSize
     sources[file]['match'] = 'visual'

@@ -16897,5 +16897,421 @@
   "bow-hit/blast/LOD4": {
     "key": "fddc73560f3592c7",
     "sha256": "6da96f9cee7feb81f2bc9bddbd55b10059302a30c81c16d1d92d147523462d22"
+  },
+  "contact-punch-ring/material": {
+    "key": "ac89c7c7feb9e506",
+    "sha256": "af580d0e39d03b07f4c93684ecdb51f523774e26b572b9f2889614b93e882cd1"
+  },
+  "contact-punch-ring/texture": {
+    "key": "96ca2c46844dcc1a",
+    "sha256": "a4512f409c13e6a33fa5aa1c9fbbf0a9d8a916261541be844bf7b15f10e2e063"
+  },
+  "contact-punch-ring.png": {
+    "key": "579e650ca5e7afcf",
+    "sha256": "bb4bce063375860b25bc3fbc6a49fbf1895d72e1a991536505bc304fa02c33e6",
+    "match": "visual"
+  },
+  "contact-punch/material": {
+    "key": "ab4fb57c9970acae",
+    "sha256": "221a5b3b63afaec355399542d53655f416b0be7ca24d5a0559329dd8f2bc13c3"
+  },
+  "contact-punch/texture": {
+    "key": "1d0ecb85af061040",
+    "sha256": "425faf47a6a025eef916ffdc994d1b6b48ed23eb4ff7668440bb1c5208b3fc2d"
+  },
+  "contact-punch.png": {
+    "key": "074d6809758d6a3d",
+    "sha256": "671513536da2353aed908d3ee81048dc8eb4e252781e698bb465b733cc49f256",
+    "match": "visual"
+  },
+  "contact-fan/material": {
+    "key": "334ecf1101333f5f",
+    "sha256": "d0951c95a243c1189d610910382199bbd8510966b5f35ad99b980325059b570a"
+  },
+  "contact-fan/texture": {
+    "key": "1c45f70f8e818696",
+    "sha256": "b1f9123c3aec9bb4aaee9c9a99e126b70b54a175636ce0e56e0e4fff57da4a87"
+  },
+  "contact-fan.png": {
+    "key": "077807a675e859b9",
+    "sha256": "482fe48fc3eaf3889083633f8577e0960864cbe8931610fe26788a144eec53cf",
+    "match": "visual"
+  },
+  "contact-feather/material": {
+    "key": "1e0492a00c600091",
+    "sha256": "8216ab855655929ba08c580f589b69ef636b8db0d94c322ea35d528c75582795"
+  },
+  "contact-feather/texture": {
+    "key": "19a698662b807f23",
+    "sha256": "f23baa701f90e9cc8720756d2825597f5dde35fcac4ca72b29414e8aaf844b55"
+  },
+  "contact-feather.png": {
+    "key": "4f010fff3d929adb",
+    "sha256": "78f28c8cc1556315a55bdefa307b89910811383320977c56896eeea9c78217dd",
+    "match": "visual"
+  },
+  "contact-shot/material": {
+    "key": "ccf3c1bf9ed22ac2",
+    "sha256": "eadbf9856371095933fdf5c1697826f5cc602ae3d734bf99ec75e752be8db293"
+  },
+  "contact-shot/texture": {
+    "key": "e4da1a49b67d29f6",
+    "sha256": "6c37396c0d65853d1941420c025047ef5c55493cafd68e42be82ce97a1bdf5c1"
+  },
+  "contact-shot.png": {
+    "key": "0d3bb3e13ff46b91",
+    "sha256": "21a1fb1fcb92fdb8d54a9a53518f16d4755e54547b69b9e0c7b10146daa9f55e",
+    "match": "visual"
+  },
+  "contact-shot-low/material": {
+    "key": "cf2340f47db46966",
+    "sha256": "e72bbea3422d02cd4bb0bac43bb136322a0a495a56c0ae8d97076ab825dfe939"
+  },
+  "contact-shot-low/texture": {
+    "key": "014c2a99f31fc610",
+    "sha256": "fe42ce81bdb7e9360963214e56795da0cff80341bfaf1c07d4d37723d7f5f456"
+  },
+  "contact-shot-low.png": {
+    "key": "d2c101ee40be003a",
+    "sha256": "8a66114a59dafec8c346ce4552a7139df7cef8451516bbce94359347800d6623",
+    "match": "visual"
+  },
+  "contact-mech-ring/material": {
+    "key": "e1ea8e711355a4cf",
+    "sha256": "7bdba74dacb3c5b626c9aab96be8112f6f0ab6eae1699fd8a918850ff06e976d"
+  },
+  "contact-mech-ring/texture": {
+    "key": "94c2045d8615dc63",
+    "sha256": "fe7414dc2ce9d56fd0501e1b2befce960797738bdde676592c6ae4d6ea536768"
+  },
+  "contact-mech-ring.png": {
+    "key": "f19c53f3836b722c",
+    "sha256": "13e584db4ecb3707b21bf771226f18ef271c931093dbc8d1cb61ee13948fec8d",
+    "match": "visual"
+  },
+  "contact-mech/material": {
+    "key": "8056432dd29c7182",
+    "sha256": "88f105f44fa735db0e6e61af804e3a6015883cfd369726eac02a3e65d9f26a69"
+  },
+  "contact-mech/texture": {
+    "key": "01a694fb33d47c57",
+    "sha256": "667cc27688485854c2f0770ef538bb2fb7482af5bf3ea951d2a9e692a8783a3b"
+  },
+  "contact-mech.png": {
+    "key": "3eae64bd6cf4f5f7",
+    "sha256": "38fa27eea78977e5d420473a169e252e739f72b699ffce082681ff7c26deb231",
+    "match": "visual"
+  },
+  "contact-hammer/material": {
+    "key": "147068cd060c5e8d",
+    "sha256": "18c84a0b969429c69f671ef65d0a776878b4b30206361ca83f944b5d5159ba48"
+  },
+  "contact-hammer/texture": {
+    "key": "1c39e5608e6c0fcb",
+    "sha256": "183ebb5771bc563e706da346434a2c22dc76e6afce2ab96ad8abd91fcf368157"
+  },
+  "contact-hammer.png": {
+    "key": "3be85dd9897f25ea",
+    "sha256": "e8c5c9b153163e52b2ddf1192033a7a34061631b16b3f89d0a33e01bd7e689d7",
+    "match": "visual"
+  },
+  "contact-hammer-low/material": {
+    "key": "af6b42bf1d756962",
+    "sha256": "5813418155945123a677636a237eccb8f82ecde7ec5e23c1a1cbd1a0f3d53834"
+  },
+  "contact-hammer-low/texture": {
+    "key": "f3848775c16c4de5",
+    "sha256": "b09552d21cbe9f6dd59e81ad454c8f71957a7f2eac17d07b0c3e679eccab79e8"
+  },
+  "contact-glow/material": {
+    "key": "e0497425324dffaa",
+    "sha256": "aa40b73ce4eda009f6a42aab696d28461eed17c9fbb2b1b5b537227e354987f8"
+  },
+  "contact-glow/texture": {
+    "key": "017b3666f3611c1b",
+    "sha256": "a4d878b5b047d85eb44fea67528f184d37e04cc8475d0be6dad03f7c385a0e1e"
+  },
+  "contact-glow.png": {
+    "key": "119e0184a3c61a92",
+    "sha256": "7a3b54c8d41ed2ddc715cd2c151624fb7f72f9743c44b5148aa0ad70f27931f3",
+    "match": "visual"
+  },
+  "contact-ice/material": {
+    "key": "dc250af60e5a5545",
+    "sha256": "955961f56e53d9f778d3e6dd08dc245c55865400336f34ff38d5548113e81880"
+  },
+  "contact-ice/texture": {
+    "key": "84799c7116cece50",
+    "sha256": "93ad1fb1c2fbfd1ba5d44cc32be917e0b93c7d13c19e876d4897a0f52ff4d4b7"
+  },
+  "contact-ice.png": {
+    "key": "43b56d4ab1176075",
+    "sha256": "137f98b1a2e87fd203422b945cd8463574494f1c0432f6d743fc31ea983cc3fb",
+    "match": "visual"
+  },
+  "contact-ice-low/material": {
+    "key": "a12ae7f95376f911",
+    "sha256": "db16dfad1006e3fb4719bbc909ff85cf9090d1663090167eea560f18abccd4d6"
+  },
+  "contact-ice-low/texture": {
+    "key": "db57befb6956fcb8",
+    "sha256": "51f23bee9746253841e333a4067c539d39d61d44d8e5c75e0f10280d2e99738e"
+  },
+  "contact-ice-low.png": {
+    "key": "6cfe06c6fe81db6a",
+    "sha256": "04d65268c9ad9f7ee988e24dc939035e354458de4fe538b484117e20087432fa",
+    "match": "visual"
+  },
+  "contact-dagger/material": {
+    "key": "fae2f8d868baf333",
+    "sha256": "312e0cbc1810687187a5db587beb5283066f418fdfb721aff4023637d4ee7b43"
+  },
+  "contact-dagger/texture": {
+    "key": "1ccc9b554e908075",
+    "sha256": "ed013aac924291a4527e0fbb6cdaade753732eca5bdf4b35642226deffde0fe5"
+  },
+  "contact-dagger.png": {
+    "key": "cd59cc92ff159860",
+    "sha256": "f2f2735658c5b5c9708a132d77c6ad1dae9a4c88d394b72ed835c2a97c3209d2",
+    "match": "visual"
+  },
+  "contact-dagger-base/material": {
+    "key": "7ae7b368e8b94b75",
+    "sha256": "3141471c8942afb6ce348fe9b051a6fe3a6e276a79e9cec8d4e752e083238482"
+  },
+  "contact-dagger-base/texture": {
+    "key": "6976c99f1b7ad749",
+    "sha256": "0ec9663167de8500d9e6f1829fff7dbc4106d8f6fe42a480b6f93a70174c35f6"
+  },
+  "contact-dagger-base.png": {
+    "key": "1b8583a2e944554c",
+    "sha256": "0a3af5c8e2b0a8b747397f959fd83dc67b2325aa670cb52a8f5e6a8f7c400763",
+    "match": "visual"
+  },
+  "contact-dagger-flash/material": {
+    "key": "d6c066dbc49c0840",
+    "sha256": "4b5d13e50772dbf6b08450ab1023c83f266d976417e4e0449f9012bcc7628279"
+  },
+  "contact-dagger-flash/texture": {
+    "key": "5b883b8de9b71bf2",
+    "sha256": "3960db7cc60864393a0a3e7e3b6d5a03cbd404b7ddd64af454dce08301bfd17d"
+  },
+  "contact-dagger-flash.png": {
+    "key": "e0c758ed723cbc82",
+    "sha256": "583b7f4cbf2cc762119c037b5d9743d69d8f01f7407a4c91905bb6111d593525",
+    "match": "visual"
+  },
+  "contact-staff/material": {
+    "key": "87866bf7356781f5",
+    "sha256": "09d9aa4ed2cee85413ead94b783dfa549ebd3832aa2cd7250069cae2b1a9f09a"
+  },
+  "contact-staff/texture": {
+    "key": "6f5def35dd309dab",
+    "sha256": "6226879c711af716c17e41b24b21fe126509023b0e3076c2c2b848880c2c2934"
+  },
+  "contact-staff.png": {
+    "key": "377582120556c0c9",
+    "sha256": "49d4829c2af0046a3bb52e6989f081c9fa2d3e0bcfa5b9a6fa3c4f0fd8c4aaf0",
+    "match": "visual"
+  },
+  "contact-staff-low/material": {
+    "key": "724cd8b72091e76c",
+    "sha256": "114b3fff35191e1fc0178b2a674bfa73035031b150684fdd880b2b1d51dc2914"
+  },
+  "contact-staff-low/texture": {
+    "key": "f3848775c16c4de5",
+    "sha256": "b09552d21cbe9f6dd59e81ad454c8f71957a7f2eac17d07b0c3e679eccab79e8"
+  },
+  "contact-bolt/material": {
+    "key": "f17a66aa830ce18d",
+    "sha256": "a2e0b0c5a4563cb9359ce69f61e61eefe497d22682913759915b7432212a0494"
+  },
+  "contact-bolt/texture": {
+    "key": "2636b43274abdde6",
+    "sha256": "6e7ad1fe69086b609a6d607683c1de3332808ff9bc976ff62ba5f762227ddb8f"
+  },
+  "contact-bolt.png": {
+    "key": "6af64cb2389e0ca1",
+    "sha256": "fb07ac95c59426175002ca6cbaf2307b834ecaf207ba28fa37bbad6e810122c8",
+    "match": "visual"
+  },
+  "contact-bolt-low/material": {
+    "key": "b4bb877066e3a18c",
+    "sha256": "a2c5f7f2e13a45095ea53914c000a651da44aaefb15141311cc07c309181f2a8"
+  },
+  "contact-bolt-low/texture": {
+    "key": "b441582ca69f7dbc",
+    "sha256": "4ee0514588c5928b2632329b86434b7646c40b6846025ffd3805b94b1bcb3b75"
+  },
+  "contact-bolt-low.png": {
+    "key": "008c9ee4d2b358fe",
+    "sha256": "d56c0cd6ed74156c706476dd72cb5ddce82c28781cd540993a3427f286144f0c",
+    "match": "visual"
+  },
+  "contact-song/material": {
+    "key": "d9c5b7b0ebf2022a",
+    "sha256": "d0d753022845b85124ee39ce352acc2bd45926520579b81d7c9eb8d80d3cac18"
+  },
+  "contact-song/texture": {
+    "key": "47dc390e75e1c7be",
+    "sha256": "e02104a671676cf2310b2c41434cef111c64cc4d632523940d436a53138be0f5"
+  },
+  "contact-song.png": {
+    "key": "382942692abfd25b",
+    "sha256": "b50b20575b6f8d2b34894d66514af6a6cd0f3270ba986b93c8ab738e6f40926d",
+    "match": "visual"
+  },
+  "contact-note/material": {
+    "key": "eec840d53cce5d86",
+    "sha256": "848eb91d391dae4554c6758bb7cf47cc9dfbd896143f4e14e200c85470a27f19"
+  },
+  "contact-note/texture": {
+    "key": "7ca07d1baedd91a7",
+    "sha256": "e25020d6d19d27cf401849541b5a0992c79d15f4f1043c210ec73e3e5ed706b5"
+  },
+  "contact-note.png": {
+    "key": "0c8a83005e29f687",
+    "sha256": "d74e164e7c0dbde8ce185f09487d4d81e5c99acec7871162af019f645c56a0df",
+    "match": "visual"
+  },
+  "contact/105/LOD3": {
+    "key": "4193c6aeb36f2a69",
+    "sha256": "4a644d107bb6ca510660392d5a99e41a579191c5029e69d5cde52b15a41762ba",
+    "prefab": "LianPo_attack_hurt01_LOD3"
+  },
+  "contact/106/LOD3": {
+    "key": "0334d9ea71482add",
+    "sha256": "05b2339bb7583cb03ac80f1c6092ea098f444a3742a0580d0fc742786b92b2d6",
+    "prefab": "xiaoqiao_attack01_hurt_LOD3"
+  },
+  "contact/110/LOD3": {
+    "key": "f309b599c182feae",
+    "sha256": "f494f0f190268ac5ac4a9f2f33b69993cabb2eb5a8aed69365f5fa75838ab03f",
+    "prefab": "JiaLouLuo_hurt_LOD3"
+  },
+  "contact/112/LOD3": {
+    "key": "295961275baa0b97",
+    "sha256": "6d441ceafab384a5ab347d48d69cb94ba6531d4e97fd2a2166120b9cf2655419",
+    "prefab": "gongshuban_hurt_01_LOD3"
+  },
+  "contact/114/LOD3": {
+    "key": "d5a4956d27a05e9d",
+    "sha256": "ee451cd9a82a45734588afcbe7139c4775fd521fc888f5dbbeae6a5d7f64d7e1",
+    "prefab": "LiuChan_hurt01_LOD3"
+  },
+  "contact/117/LOD3": {
+    "key": "8e707863dc6ccc41",
+    "sha256": "6e0738b774b49e353d781c855e8b247ae8f7a37ee626da88593acb91b278aed5",
+    "prefab": "zhongwuyan_hurt01_LOD3"
+  },
+  "contact/129/LOD3": {
+    "key": "54ce480606acb15d",
+    "sha256": "3f4847a20662cd13647464865f4d79b96a52115e96392e3040388350f384fdff",
+    "prefab": "DianWei_hurt01_01_LOD3"
+  },
+  "contact/152/LOD3": {
+    "key": "c67104ced4715c6f",
+    "sha256": "7319982f345224d958691bba3611fab036dbcc73850e0709dfd36a279fa62a3d",
+    "prefab": "wangzhaojun_hurt01_LOD3"
+  },
+  "contact/153/LOD3": {
+    "key": "16ba3717440b1095",
+    "sha256": "850d902e537438addcd1de3f6855700b6f19dc288010cbf8cdf65e50c3397ebf",
+    "prefab": "LanLingWang_hurt01_LOD3"
+  },
+  "contact/167/LOD3": {
+    "key": "173aa4f6254c44f3",
+    "sha256": "f02cc00778fa99fe3b864f8479fcd190e70ffba2eeb8babddbe924ccc86e29e7",
+    "prefab": "Wukong_hurt01_LOD3"
+  },
+  "contact/174/LOD3": {
+    "key": "e96bd2d69b85ab56",
+    "sha256": "5d4d80ad2269eab8089481cd81e69191e31b4e59c342bce61970286ded8c47b5",
+    "prefab": "YuJi_hurt01_LOD3"
+  },
+  "contact/184/LOD3": {
+    "key": "1faf51ebed4e8389",
+    "sha256": "0bfa501784301ef68ef5560f21f2aab93a39942252e23b3a22661a545d9503e2",
+    "prefab": "caiwenji_hurt01_LOD3"
+  },
+  "contact/lane2/LOD3": {
+    "key": "67a24764d546843a",
+    "sha256": "69c76305c1ed46847c1ba1e6aea32db42b6977605e72ac5618319aa47f883bc7",
+    "prefab": "xiaobing_hurt_02_LOD3"
+  },
+  "contact/lane3/LOD3": {
+    "key": "40a9d9d2523fbc77",
+    "sha256": "b8f9bff25802bba58e96a96a4bb7fa80ce60cdf88255d182c85b09501c3cad21",
+    "prefab": "xiaobing_hurt_03_LOD3"
+  },
+  "contact/105/LOD4": {
+    "key": "e2c28253f05bd2ad",
+    "sha256": "fa7efae0e484a930b180f0a57fcb7de4a3090b58bf87e4f5bcb2965e86ba3b39",
+    "prefab": "LianPo_attack_hurt01_LOD4"
+  },
+  "contact/106/LOD4": {
+    "key": "dccc7f398e976c55",
+    "sha256": "41a3bc799aaf266e3d1ce49b45f43a9ed9d80041d71e3823ef530c916b38dd4f",
+    "prefab": "xiaoqiao_attack01_hurt_LOD4"
+  },
+  "contact/110/LOD4": {
+    "key": "eb9997b3d919fc10",
+    "sha256": "ec9dc66c6d3af1d421736d120ebca95a37637d8e141e54bebf234e83f0ce7445",
+    "prefab": "JiaLouLuo_hurt_LOD4"
+  },
+  "contact/112/LOD4": {
+    "key": "49cd19fc3b81bd24",
+    "sha256": "c9c1c4f10a5b9ca85b6fcb2340f05d1c3e1f8eb2f8a1aa567190594e4fdd261d",
+    "prefab": "gongshuban_hurt_01_LOD4"
+  },
+  "contact/114/LOD4": {
+    "key": "20d2c24532b22ae9",
+    "sha256": "2399a75f5ade799cf995d4b73352fe4d7dcfc7dc053c4976d9c9af1e2c001d34",
+    "prefab": "LiuChan_hurt01_LOD4"
+  },
+  "contact/117/LOD4": {
+    "key": "cde37ff3bfcf2bf3",
+    "sha256": "d2a9d4f5acc9e2ab71c3e431ecc2fe70615bb22570addea724e93ebae3ad9514",
+    "prefab": "zhongwuyan_hurt01_LOD4"
+  },
+  "contact/129/LOD4": {
+    "key": "b7a1cac58589a6ff",
+    "sha256": "0313b145b802336026abc89e4308350b3e3c3e800d4d9d61561a94c7631ada62",
+    "prefab": "DianWei_hurt01_01_LOD4"
+  },
+  "contact/152/LOD4": {
+    "key": "2bd31334992d65f2",
+    "sha256": "7b74d342a73e02731d60b7c11d4a6ef9b3a02996d1e69feaeed172dad27921d0",
+    "prefab": "wangzhaojun_hurt01_LOD4"
+  },
+  "contact/153/LOD4": {
+    "key": "828321b910d20316",
+    "sha256": "48bbbf83a44cbfdf306a830dcde66f3a0bacd10491e1d03fbe23b39ef75734e5",
+    "prefab": "LanLingWang_hurt01_LOD4"
+  },
+  "contact/167/LOD4": {
+    "key": "09c94e29fb8605bf",
+    "sha256": "84700ba494eb49578645d4a976641903dbcd990c9054d6ade1d684965efcf030",
+    "prefab": "Wukong_hurt01_LOD4"
+  },
+  "contact/174/LOD4": {
+    "key": "3b6be24709044bc7",
+    "sha256": "4054b7640b9ea065b6fa4863cdb14e6e26d8817a478268807202e5a81312f65d",
+    "prefab": "YuJi_hurt01_LOD4"
+  },
+  "contact/184/LOD4": {
+    "key": "2e6f7dc43ccbb87d",
+    "sha256": "45146c704ef8d529de9b1d5ef393837d2e1cafd3646fe40e20b47b0846156bc4",
+    "prefab": "caiwenji_hurt01_LOD4"
+  },
+  "contact/lane2/LOD4": {
+    "key": "7a76d636e8277b59",
+    "sha256": "fb4db0a86604416de2b3333fed06a759a0714a6f0d84cca2628df235959f497c",
+    "prefab": "xiaobing_hurt_02_LOD4"
+  },
+  "contact/lane3/LOD4": {
+    "key": "812e6a1333d80c3e",
+    "sha256": "84ad9c02a769a86e63f2d276d91b82159670d38d081d3c484e17c168fbb2d144",
+    "prefab": "xiaobing_hurt_03_LOD4"
   }
 }
