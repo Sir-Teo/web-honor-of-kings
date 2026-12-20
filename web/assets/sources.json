@@ -20250,5 +20250,29 @@
     "sprite": "HreoSeelct_rFameH_eroeSlecFtrame",
     "control": "selectImg",
     "form": "hero-select/list-cell"
+  },
+  "float-text/prefab": {
+    "key": "ab89686d19cf9067",
+    "sha256": "d511afc88bc8db3cc6ccc64965aef9cbdab54f47877844512c0c7ad1f31c9932",
+    "symbols": {
+      "critical": "#",
+      "tower": "(",
+      "plate": "<",
+      "gold": ";",
+      "kill": "*",
+      "assist": "{"
+    }
+  },
+  "float-text/sharedGold": {
+    "key": "92bc68f400f614ca",
+    "sha256": "d04f2b8770cc2d1f5144b97f6ebe911aa68bd3946cbf2562d1a40677ef325b9e"
+  },
+  "float-text/roamGold": {
+    "key": "02fff5a910e85051",
+    "sha256": "ae7e41f2b3e649733b66e2a5b762ef8bad8f94b17a4bed8fde831e9334e1a9f6"
+  },
+  "float-text/roamLastHit": {
+    "key": "20898f14b20f4c95",
+    "sha256": "b265a25b1f2b2cec14e0f95af3e1e243d72bdf946172e9bf5c005efab93da746"
   }
 }

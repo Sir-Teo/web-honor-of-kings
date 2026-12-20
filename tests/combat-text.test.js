@@ -33,6 +33,34 @@ test('the APK contains the glyphs and all damage, healing and payout curves',()=
   }
 })
 
+test('FloatTextperformance has separate glyph, activation and tint keys for its child icons',()=>{
+  const {glyphs,curves}=JSON.parse(readFileSync('web/assets/float-text.json'))
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  assert.equal(sources['float-text/prefab'].key,'ab89686d19cf9067')
+  const icons=Object.values(curves).filter(c=>c.icon)
+  assert.equal(icons.length,15)
+  for(const {frames,icon} of icons){
+    assert.equal(icon.frames.length,frames.length)
+    const [x,y,w,h]=glyphs[icon.glyph]
+    assert.ok(x>=4&&y>=4&&x+w+4<=512&&y+h+4<=512)
+    assert.ok(icon.frames.every(f=>f.length===5&&f.every(Number.isFinite)))
+    assert.equal(icon.colors.length,4)
+    assert.ok(icon.colors.every(rgb=>rgb.length===3&&rgb.every(n=>n>=0&&n<=255)))
+  }
+  for(const [key,start,end] of [['physicalCritLeft',7,46],['magicCritRight',7,46],
+    ['trueCritLeft',4,51],['trueCritRight',5,51],['towerLeft',0,51],['plateRight',0,34],
+    ['kill',7,93],['assist',5,67],['gold',6,39],['roamLastHit',0,44]]){
+    const active=curves[key].icon.frames.map(row=>row[4]>.05)
+    assert.equal(active.indexOf(true),start,key)
+    assert.equal(active.lastIndexOf(true),end,key)
+  }
+  assert.equal(curves.sharedGold.icon,undefined)
+  assert.equal(curves.physicalHeavyRight.icon,undefined)
+  assert.deepEqual(curves.physicalCritLeft.icon.colors[3],[255,207,84])
+  assert.deepEqual(curves.magicCritRight.icon.colors[3],[255,227,255])
+  assert.ok(curves.roamLastHit.icon.frames[12][2]>1.5)
+})
+
 test('rapid hits add once per target, life, type and crit state without changing damage',()=>{
   const g=new Match(heroes[0]),p=g.player,v=g.heroes[5]
   Object.assign(p,{x:50,y:50})
