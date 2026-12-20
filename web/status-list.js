@@ -13,6 +13,7 @@ import {sanctuaryStatus} from './sanctuary.js'
 import {mechSpeed} from './liu-shan.js'
 import {spinSpeed} from './wuyan.js'
 import {barrageReady} from './luban.js'
+import {heavyReady,spiritReduction,spiritSpeed} from './lian-po.js'
 import {arenaDefense,leapPhase} from './lu-bu.js'
 import {frostPenalty,shieldStatus} from './zhaojun.js'
 import {stacks as bowStacks} from './hou-yi.js'
@@ -211,8 +212,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   if(p.oak)add('oak','Oak Bolt '+Math.floor(100*(t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
   if(id===105){
+    if(p.spirit>0){
+      const resist='Damage −'+Math.floor(spiritReduction(p)*1000)/10+'%'
+      const speed=spiritSpeed(p)
+      add('spirit',speed?[resist,'Attack speed +'+100*speed+'%']:resist,skill(id),null,'effectStatus',false,'status-10501')
+    }
     if(p.tremor)add('tremor','Tremor '+(p.tremor.stage+1)+' / 3 · '+movement,skill(id,2))
-    else if(p.ramHits===2)add('heavy','Heavy strike ready',skill(id,0))
+    if(heavyReady(p))add('heavy','Heavy strike ready',skill(id,0))
   }
   if(id===538){
     if(p.starGuard>t)add('starGuard','Damage −'+Math.round(starReduction(p.ranks[2])*100)+'% · '+left(p.starGuard),skill(id,2),p.starGuard)

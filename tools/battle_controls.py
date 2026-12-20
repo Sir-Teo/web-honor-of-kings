@@ -97,6 +97,7 @@ def export_status_icons():
     # Match the detached 46px RGBA status art to the existing 128px
     # skill illustrations and the named sprites in the same package.
     for name,record,key in [
+        ('10501','ba99383b28fb93f5','088ee87b5a0a60bb'),
         ('14202','85c30c62b75cba12','96b0153284565b10'),
         ('16901','a3eef5c091646065','a9ac4ec4dbe6743e'),
         ('16911','ff136aba4d6cf2c5','ca05ff3258ad6cb8'),

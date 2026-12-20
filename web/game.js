@@ -70,7 +70,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
-import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery} from './lian-po.js'
+import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape} from './luban.js'
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
@@ -630,7 +630,7 @@ export class Match{
     }
     if(v.hero?.id===105){
       v.combatUntil=this.time+5
-      if(!pure)damage*=1-v.spirit*.002
+      if(!pure)damage*=1-spiritReduction(v)
     }
     if(u.stormUntil>t)u.refreshStorm=t+5
     if(v.hero){

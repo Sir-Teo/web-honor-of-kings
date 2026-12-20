@@ -167,3 +167,24 @@ test('Lu Bu shows both leap phases and keeps a previous arena during unlimited P
   assert.equal(find(g,'leap'),undefined)
   assert.ok(find(g,'arena').end>ring.end)
 })
+
+test("Lian Po's protection, full speed bonus and heavy strike are separate effects",()=>{
+  const g=new Match(hero(105)),p=g.player
+  assert.equal(find(g,'spirit'),undefined)
+  p.spirit=50
+  assert.equal(find(g,'spirit').label,'Damage −10%')
+  assert.equal(find(g,'spirit').icon,'assets/status-10501.png')
+  assert.equal(find(g,'heavy'),undefined)
+  Object.assign(p,{spirit:100,ramHits:2,tremor:{stage:1}})
+  check(statusList(g))
+  assert.deepEqual(find(g,'spirit').label,['Damage −20%','Attack speed +30%'])
+  assert.match(find(g,'heavy').name,/Burst Ram/)
+  assert.ok(find(g,'tremor'))
+  p.spirit=90
+  assert.equal(find(g,'spirit').label,'Damage −18%')
+  p.spirit=0
+  assert.equal(find(g,'spirit'),undefined)
+  assert.ok(find(g,'heavy'))
+  p.ranks[0]=0
+  assert.equal(find(g,'heavy'),undefined)
+})

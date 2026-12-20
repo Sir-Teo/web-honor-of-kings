@@ -2,6 +2,7 @@ import {loadingScreen} from './loading.js'
 import {statusStrip} from './status-ui.js'
 import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
+import {heavyReady} from './lian-po.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
 import {resultCall,battleCalls} from './battle-audio.js'
 import {battleGuide} from './battle-guide.js'
@@ -1405,10 +1406,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       basic.classList.toggle('empowered',ready&&!p.hurricane)
       basic.setAttribute('aria-label',ready?'Attack · Storm and Stress':'Attack')
     }
-    if(pick.id===112){
-      const ready=barrageReady(p)
+    if(pick.id===105||pick.id===112){
+      const ready=pick.id===105?heavyReady(p):barrageReady(p)
       basic.classList.toggle('empowered',ready)
-      basic.setAttribute('aria-label',ready?'Attack · Suppressive Fire':'Attack')
+      basic.setAttribute('aria-label',!ready?'Attack':pick.id===105?'Attack · Heavy strike':'Attack · Suppressive Fire')
     }
     if(pick.id===538){
       const count=spearCount(p,g.time)

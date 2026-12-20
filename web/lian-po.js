@@ -8,6 +8,8 @@ export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
 export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
 export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
 export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
+export const spiritReduction=u=>u.spirit*.002
+export const spiritSpeed=u=>u.spirit===100?.3:0
 
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
@@ -20,7 +22,8 @@ const direction=(a,b)=>{
   return {x:(b.x-a.x)/d,y:(b.y-a.y)/d}
 }
 
-export const heavyDamage=u=>u.ranks[0]&&u.ramHits===2?250+50*(u.ranks[0]-1)+bonus(u):0
+export const heavyReady=u=>u.ranks[0]>0&&u.ramHits===2
+export const heavyDamage=u=>heavyReady(u)?250+50*(u.ranks[0]-1)+bonus(u):0
 export function heavyStrike(u,v,critical){
   if(!u.ranks[0]||!ground(v))return
   const next=((u.ramHits||0)+1)%3

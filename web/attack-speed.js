@@ -4,6 +4,7 @@ import {tempestBonus} from './item-effects.js'
 import {bladeSpeed,curtainSpeed} from './weapons.js'
 import {stacks} from './hou-yi.js'
 import {spearCount} from './ying.js'
+import {spiritSpeed} from './lian-po.js'
 
 export const windSpeed=rank=>.1+.025*rank
 export const chaseBonus=u=>.15+.15*(u.level-1)/14
@@ -35,7 +36,7 @@ export function attackRate(u,t){
   if(id===153&&(u.shadowSpeed>t||u.hiddenUntil>t))extra+=2*chaseBonus(u)
   if(u.outburst>t)extra+=2*u.intensity
   if(u.brand>t)extra+=u.brandRate
-  const rate=(1+extra)*attackMultiplier(u,t)*(u.spirit===100?1.3:1)
+  const rate=(1+extra)*attackMultiplier(u,t)*(1+spiritSpeed(u))
   // Spear Will converts half the effective change in attack speed.
   return id===538&&spearCount(u,t)?1+(rate-1)/2:rate
 }
