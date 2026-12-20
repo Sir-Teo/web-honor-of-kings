@@ -61,6 +61,7 @@ import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy} from './economy.js'
+import {recordFight} from './fight-stats.js'
 import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
@@ -177,6 +178,7 @@ export class Match{
     const lane=laneFor[hero.lane]
     const spawn=spawnSlot(team,i)
     const u=makeUnit(team,'hero',spawn,hero.hp,hero.atk,hero.range)
+    u.fights={damage:[],taken:[],healing:[]}
     u.fixedSpell=!!botSpells?.[hero.id]
     Object.assign(u,{hero,lane,spawn,spawnedAt:0,common:team||i?selectedSpell(hero,botSpells):recommended(hero),commonReady:0,
       mana:hero.mana,maxMana:hero.mana,spirit:0,combatUntil:0,
@@ -678,6 +680,7 @@ export class Match{
       if(u.hero&&damage>0){
         const hit=Math.min(v.hp,damage)
         u.damage+=hit
+        recordFight(u,'damage',t)
         // Hero IDs are unique within each team. Count HP lost after absorption,
         // excluding overkill, exactly as in the team damage totals.
         const split=u.damageTo[v.hero.id]??=[0,0,0]
@@ -696,7 +699,10 @@ export class Match{
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',shotLabel(shot)??cause,critical)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
-    if(v.hero&&u.hero)v.taken+=dealt
+    if(v.hero&&u.hero&&dealt>0){
+      v.taken+=dealt
+      recordFight(v,'taken',t)
+    }
     v.hp=Math.max(0,v.hp-damage)
     if(dealt>0&&v.hp)recordHurt(v,t)
     // Keep flinches visual. A rapid multi-hit should finish one reaction.

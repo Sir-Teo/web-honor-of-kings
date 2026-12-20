@@ -5,6 +5,7 @@ import {commonSkills,recommended} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
 import {sampleEconomy} from './economy.js'
+import {savedFights} from './fight-stats.js'
 import {heroes,matchTeams} from './heroes.js'
 import {items,indexOf,wealth,validBuild} from './equipment.js'
 
@@ -29,6 +30,7 @@ export function snapshot(g,finished=Date.now()){
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
       value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,botBuild:u.botBuild?.slice(),ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
       damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
+      fights:savedFights(u,g.time),
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
     })),
@@ -93,6 +95,7 @@ function restorePayouts(e){
 // substitute today's defaults for unknown spells, ranks or Arcana.
 function details(h,end){
   const info={}
+  if(h.fights)info.fights=savedFights(h,end)
   if(h.buildLog!=null){
     let previous=0
     const itemIndex=id=>{

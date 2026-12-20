@@ -1,4 +1,5 @@
 import {combatNumber} from './combat-text.js'
+import {recordFight} from './fight-stats.js'
 import {castHammer} from './wuyan.js'
 import {support} from './rewards.js'
 import {castHalberd} from './lu-bu.js'
@@ -21,7 +22,10 @@ export function restore(g,u,n,source,active=true){
   const before=u.hp
   u.hp=Math.min(u.max,u.hp+n*recoveryRate(u,g.time))
   const healed=u.hp-before
-  if(source&&source!==u&&u.hero&&source.team===u.team)source.healing+=healed
+  if(source&&source!==u&&u.hero&&source.team===u.team){
+    source.healing+=healed
+    if(healed>0)recordFight(source,'healing',g.time)
+  }
   if(active&&healed>=5&&u.hero&&(u===g.player||source===g.player))combatNumber(g,u,healed,'heal')
   if(active&&source)support(g,source,u,healed)
   return healed

@@ -57,7 +57,7 @@ export function changePracticeHero(g,hero,common){
   const p=g.makeHero(hero,0,0)
   practiceSpawn(p)
   if(old.hp)Object.assign(p,{x:old.x,y:old.y,face:{...old.face}})
-  for(const key of ['level','xp','kills','deaths','assists','damage','damageTo','taken','healing','structureDamage'])
+  for(const key of ['level','xp','kills','deaths','assists','damage','damageTo','taken','healing','structureDamage','fights'])
     p[key]=old[key]
   p.common=common
   p.life=old.life+1
