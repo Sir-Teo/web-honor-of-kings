@@ -22106,5 +22106,28 @@
   "lian-po/tremor/E_E4/prefab": {
     "key": "481b2ee41a1d8152",
     "sha256": "242ab88b0fd88728c34f4ce13a12736e62433e5217fef392c8eb0ae7635f85c6"
+  },
+  "Battle_SkillLevel4": {
+    "key": "63ccda9451a37dbd",
+    "sha256": "2b232a49c315d057050640bcbc5c4f6a86a4efbd70ef55d900b8467d553218a7"
+  },
+  "skill-rank-4.png": {
+    "key": "d4c0e64b069c4951",
+    "sha256": "b0cd22297c9bbeed2b594df8bbe93bdf0939a897f1a6a161289c4b7fc194d15f"
+  },
+  "battle/four-ranks": {
+    "key": "574833bc650af50e",
+    "sha256": "9cad0b4db4b65650b3fa2f54251417c1c73e2f7ee129f591552ff6e301164893"
+  },
+  "skill-track-4.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      97,
+      417,
+      151,
+      524
+    ],
+    "sprite": "Battle_SkillLevelBg4",
+    "form": "battle/four-ranks"
   }
 }

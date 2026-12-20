@@ -243,8 +243,11 @@ def export_battle_hud():
     verify_hero_info(source('battle/hero-info',info))
     skills='5c550cc28ebb5789'
     ultimate='d73f2429e5c77033'
+    fourth='574833bc650af50e'
     verify_skill_buttons(source('battle/skill-buttons',skills))
     source('battle/ultimate-ranks',ultimate)
+    source('battle/four-ranks',fourth)
+    rank_forms={skills:'battle/skill-buttons',ultimate:'battle/ultimate-ranks',fourth:'battle/four-ranks'}
     export_team_fights()
     for key,entries in [
         (chat,[
@@ -373,6 +376,7 @@ def export_battle_hud():
             ('ultimate-mana','HeadSkillTag_ShanDian',7,9),
             ('ally-low','HeadSkillTag_XueLiangDi',21,21)]),
         (ultimate,[('skill-track-3','SkillLevelBg3',54,107)]),
+        (fourth,[('skill-track-4','SkillLevelBg4',54,107)]),
         (skills,[
             ('skill-panel','Global_Frame_QiPao1',20,20),
             ('skill-tag','Frame_SkillTagBg',8,8),
@@ -402,9 +406,8 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
-            if key in (skills,ultimate):
-                form='battle/skill-buttons' if key==skills else 'battle/ultimate-ranks'
-                sources[file+'.png'].update(sprite=name,form=form)
+            if key in rank_forms:
+                sources[file+'.png'].update(sprite=name,form=rank_forms[key])
             if key==info:
                 sources[file+'.png'].update(sprite=name,form='battle/hero-info')
             if key==chat:
