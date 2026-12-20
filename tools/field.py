@@ -226,6 +226,15 @@ def export_battle_hud():
     assert all(f'BuffSkillBtn_{i}'.encode() in buff_form for i in range(11))
     assert all(k in buff_form for k in (b'BuffDesc',b'CountdownText',b'OverlyingNumTxt'))
     form=source('battle/signal-form','148ebd4a86362259')
+    chat='f10cd9b20398b41f'
+    window=source('battle/chat',chat)
+    assert b'Form_InBattleChat' in window
+    objects=list(UnityPy.load(window).objects)
+    names={o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    rects=[o.read() for o in objects if o.type.name=='RectTransform']
+    sizes={(names[t.m_GameObject.path_id],round(t.m_SizeDelta.x),round(t.m_SizeDelta.y)) for t in rects}
+    assert {('ShortCut',259,375),('tab_0',44,77),('ShortCutList',0,-42),('cell',0,48),
+            ('node',258,467),('History',0,-53)}<=sizes
     verify_battle_controls(form)
     export_watch_motion(form)
     shop='a9f107c3dbd457ed'
@@ -238,6 +247,14 @@ def export_battle_hud():
     source('battle/ultimate-ranks',ultimate)
     export_team_fights()
     for key,entries in [
+        (chat,[
+            ('radio-tab','Chat_Bg_Normal',50,4),
+            ('radio-selected','Chat_Bg_Select',34,56),
+            ('radio-quick','Chat_Icon_ShortCut',19,17),
+            ('radio-close','Chat_Btn_Close',39,39),
+            ('radio-divider','Chat_Img_Line1',9,1),
+            ('radio-tabs','Chat_EmojiTabBg',29,29)
+        ]),
         (info,[
             ('hero-info-frame','Img_skillFrame2_ext',33,33),
             ('hero-info-arrow','Global_Btn_JianTou4',39,47),
@@ -370,7 +387,7 @@ def export_battle_hud():
     ]:
         prefab=(root/key).read_bytes()
         for file,suffix,width,height in entries:
-            name=suffix if suffix.startswith(('kn_','Global_','Signal_','BattleEquip_')) else 'Battle_'+suffix
+            name=suffix if suffix.startswith(('kn_','Global_','Signal_','BattleEquip_','Chat_')) else 'Battle_'+suffix
             assert (name+'.png').encode() in prefab
             # Sprite names swap the second and third characters of each group of five.
             encoded=list(name)
@@ -390,6 +407,8 @@ def export_battle_hud():
                 sources[file+'.png'].update(sprite=name,form=form)
             if key==info:
                 sources[file+'.png'].update(sprite=name,form='battle/hero-info')
+            if key==chat:
+                sources[file+'.png'].update(sprite=name,form='battle/chat')
             if file.startswith(('fight-','live-')):
                 sources[file+'.png'].update(sprite=name,form='battle/team-fights')
             if key==shop:

@@ -21788,5 +21788,75 @@
       "ban-chat/normal"
     ],
     "control": "ListView/Bg"
+  },
+  "battle/chat": {
+    "key": "f10cd9b20398b41f",
+    "sha256": "c3ecbb74e2625ef7b4021e5670f57e1ee50289b6e90f650bc749056308d13a3f"
+  },
+  "radio-tab.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1813,
+      543,
+      1863,
+      547
+    ],
+    "sprite": "Chat_Bg_Normal",
+    "form": "battle/chat"
+  },
+  "radio-selected.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      545,
+      539,
+      579,
+      595
+    ],
+    "sprite": "Chat_Bg_Select",
+    "form": "battle/chat"
+  },
+  "radio-quick.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      64,
+      537,
+      83,
+      554
+    ],
+    "sprite": "Chat_Icon_ShortCut",
+    "form": "battle/chat"
+  },
+  "radio-close.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      23,
+      540,
+      62,
+      579
+    ],
+    "sprite": "Chat_Btn_Close",
+    "form": "battle/chat"
+  },
+  "radio-divider.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1993,
+      542,
+      2002,
+      543
+    ],
+    "sprite": "Chat_Img_Line1",
+    "form": "battle/chat"
+  },
+  "radio-tabs.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      256,
+      543,
+      285,
+      572
+    ],
+    "sprite": "Chat_EmojiTabBg",
+    "form": "battle/chat"
   }
 }
