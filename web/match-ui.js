@@ -6,6 +6,7 @@ import {reportKeys} from './report-keys.js'
 import {revealReport} from './report-motion.js'
 import {matchRanks} from './match-ranks.js'
 import {matchAwards,badges} from './awards.js'
+import {showMvp} from './mvp.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
@@ -282,6 +283,7 @@ export function scoreboard(dialog,g,actions){
   dialog.innerHTML=`<section class="results">
     <header>
       ${done&&g.proficiency?`<aside class="proficiencyGain">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b></aside>`:''}
+      ${done?'<button class="reportMvp" type="button" aria-label="View MVP" title="View MVP (V)" aria-keyshortcuts="V"><img src="assets/mvp.png" alt="">View<span> (V)</span></button>':''}
       <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
       <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
@@ -294,6 +296,7 @@ export function scoreboard(dialog,g,actions){
   if(g.practice&&done)dialog.querySelector('#leave').textContent='Heroes'
   const report=dialog.querySelector('.report')
   const tabs=[...dialog.querySelectorAll('[data-panel]')]
+  if(done)dialog.querySelector('.reportMvp').onclick=()=>showMvp(g,g.player.team)
   reportKeys(dialog.querySelector('.results'))
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){

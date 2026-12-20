@@ -10,6 +10,11 @@ export function reportKeys(root){
   root.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
     const {key,target}=e
+    if(key.toLowerCase()==='v'){
+      const button=root.querySelector('.reportMvp')
+      if(button&&!e.repeat){e.preventDefault();button.click()}
+      return
+    }
     function move(to,activate=false){
       if(!to)return
       e.preventDefault()
@@ -28,7 +33,10 @@ export function reportKeys(root){
     }
     if(tabs.includes(target)){
       if(dx)across(tabs,true)
+      if(dy<0)move(root.querySelector('.reportMvp'))
       if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.report button:enabled'))
+    }else if(target.matches('.reportMvp')){
+      if(dy>0)move(current())
     }else if(target.matches('[data-boss-guide],.pit-actions [data-rally]')){
       const card=target.closest('[data-pit]')
       const guide=card.querySelector('[data-boss-guide]')

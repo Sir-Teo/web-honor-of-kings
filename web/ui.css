@@ -3006,3 +3006,16 @@ dialog.mvpView{
  .mvpView footer{bottom:3%}
 }
 .matchAwards .watchMvp{margin:0;padding:.4em .55em;color:var(--gold);white-space:nowrap}
+.results>header .reportMvp{
+  position:absolute;right:1%;width:min(14vw,6.5em);min-height:min(44px,90%);padding:.35em .48em;
+  background:linear-gradient(#163b60e3,#09233bd9);border:1px solid #c6aa68a6;
+  color:var(--gold);font-size:.88em;line-height:1.1;white-space:nowrap
+}
+.results>header .reportMvp img{max-width:4.5em;margin:0 auto .28em}
+@media(max-aspect-ratio:6/5){
+ .results>header:has(.reportMvp){--unit:min(13dvh,15vw)}
+}
+@media(pointer:coarse),(max-width:520px),(max-height:490px){
+ .results>header .reportMvp{right:0;max-width:6em;font-size:max(10px,.85em)}
+ .reportMvp span{display:none}
+}
