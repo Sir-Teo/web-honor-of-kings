@@ -1,5 +1,6 @@
 """LanLingWang LOD3 meshes with prefab, material and texture references."""
 from effect_mesh import effect_mesh
+from gao_strike import strike_blades
 from export import out,json,texture
 
 def export_gao():
@@ -16,6 +17,7 @@ def export_gao():
         ('strike','b1dd1355c3c4f196','fed65e0ceca68305','844e6704d6922eff','ae24e83ebc1e769b')
     ]:
         parts[name]=effect_mesh('gao/'+name,prefab,mesh,material,tex)
+    parts['blades']=strike_blades()
     (out/'gao.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     # The only smooth blue gradient among the 1024-byte ETC2 streams.
     texture('sling-blade.png','44a06e6c1676786f',16,128)

@@ -5550,6 +5550,58 @@
     "key": "b1dd1355c3c4f196",
     "sha256": "031428c8298ac0eaf9c7f98034927991c6ad5d3a772fd7ccc007c8c1b7089f7a"
   },
+  "gao/strike/blade": {
+    "key": "226fddd970844611",
+    "sha256": "2a180f31284380ec0b310f59bad7f76b9f0ee0d85b0f3ef0d11f9cd98c27ea64"
+  },
+  "gao/strike/edge": {
+    "key": "d0f7807202b8f460",
+    "sha256": "bb9c379954f75e7dd3be11915c4b186252e67988de28c5ecf4f7d40970442bec"
+  },
+  "gao-strike.png": {
+    "key": "7e8f38522c41bc2e",
+    "sha256": "8bc8dc7840a656488b1877f6748d7dd9025a0367796cb913600524910642d4b2"
+  },
+  "gao/strike/dao01": {
+    "key": "8173d75df338f34b",
+    "sha256": "d04e4d9d34ebd7fd7710a835f8918485db161378b1e9dc4ec2baacd188ad88be"
+  },
+  "gao/strike/dao02": {
+    "key": "651aa5ab9761855f",
+    "sha256": "9ed21ee0e972768cb77944beb3ec52a8d718a2908fbd9523414313f1f2a0d7bf"
+  },
+  "gao/strike/landing/controller": {
+    "key": "7c092f1cee662aa3",
+    "sha256": "eab08ab28c30ea8e6c495efb1fab7da5f5c7f082727a6e6ed51959545059aef4"
+  },
+  "gao/strike/landing/clip": {
+    "key": "3b81b78809c3e1a2",
+    "sha256": "7ced020c9d9ec6d636cbd2596b750e7a78afb9ebdabb5d934bebf922a8936740"
+  },
+  "gao/strike/landing/LOD3": {
+    "key": "b1dd1355c3c4f196",
+    "sha256": "031428c8298ac0eaf9c7f98034927991c6ad5d3a772fd7ccc007c8c1b7089f7a"
+  },
+  "gao/strike/landing/LOD4": {
+    "key": "3e16d954eceead3a",
+    "sha256": "1db468e31546972b09fb056d047bb27baa90b8f578e0ab7c54797508b1633a79"
+  },
+  "gao/strike/trail/controller": {
+    "key": "3af819ace8976458",
+    "sha256": "5a83eab602623ab00bfc48ecf854eddfd24a664f4d556d8b5c6e92de0bc1416b"
+  },
+  "gao/strike/trail/clip": {
+    "key": "cdca92e47f644926",
+    "sha256": "70fa3f0586c57bfc1600261dfc05c06de427d1d9c82a919f833b3874caa57264"
+  },
+  "gao/strike/trail/LOD3": {
+    "key": "155faa8ba7dc8e08",
+    "sha256": "9b243b2379b4fdd1883611b3012577b686c2b2ddc68f129d0fa2170c35066aa3"
+  },
+  "gao/strike/trail/LOD4": {
+    "key": "2370800391dd5dbd",
+    "sha256": "556df35bcfe9693b1ad6b1372320a1aee3fe93569eb89751d3df09f62cdacb2b"
+  },
   "sling-blade.png": {
     "key": "44a06e6c1676786f",
     "sha256": "6458da5cfea16725a0a9be4e0df5c201380b12dca1d4c542566c6f81292bffd0"
