@@ -5,6 +5,7 @@ import {shadowRadius} from './gao.js'
 // only a distance band, never a target, bearing or position for aim assist.
 export function shadowThreat(g,hero){
   if(!hero.hp)return 0
+  if(g.replay)return hero.replayShadowWarning?.level??0
   let level=0
   for(const enemy of g.heroes){
     if(enemy.team===hero.team||enemy.hero.id!==153||!enemy.hp||!(enemy.hiddenUntil>g.time))continue
@@ -14,9 +15,10 @@ export function shadowThreat(g,hero){
   return level
 }
 
-function layer(name,tint){
+function layer(name,tint,game){
   const image=new Image()
   image.src='assets/'+name+'.png'
+  if(game?.replay)image.addEventListener('load',()=>game.onReplayAsset?.(),{once:true})
   if(!tint)return image
   const canvas=document.createElement('canvas')
   image.onload=()=>{
@@ -34,8 +36,8 @@ function layer(name,tint){
 
 // The ring in aim-range is centered 89 pixels from the middle of the
 // 182-pixel image. Its footprint follows the same rule as the reveal timer.
-export function shadowCircle(){
-  const image=layer('aim-range',[255,221,92,255])
+export function shadowCircle(game){
+  const image=layer('aim-range',[255,221,92,255],game)
   return (ctx,[x,y],scale,aspect,detected)=>{
     const r=shadowRadius*scale*91/89
     ctx.save()
@@ -47,8 +49,8 @@ export function shadowCircle(){
 
 export function shadowWarnings(game,reduced){
   if(!game.heroes.some(u=>u.team!==game.player.team&&u.hero.id===153))return
-  const base=layer('shadow-warning-base',warningArt.base)
-  const fill=layer('shadow-warning-fill'),outline=layer('shadow-warning-outline',warningArt.outline)
+  const base=layer('shadow-warning-base',warningArt.base,game)
+  const fill=layer('shadow-warning-fill',null,game),outline=layer('shadow-warning-outline',warningArt.outline,game)
   const shown=new WeakMap()
   return {
     prepare(bar){
@@ -57,7 +59,8 @@ export function shadowWarnings(game,reduced){
       const level=shadowThreat(game,u)
       if(!level){shown.delete(u);return}
       const previous=shown.get(u)
-      if(!previous||previous.level!==level||previous.life!==u.life){
+      if(game.replay)shown.set(u,u.replayShadowWarning)
+      else if(!previous||previous.level!==level||previous.life!==u.life){
         shown.set(u,{level,life:u.life,at:game.time})
       }
       if(!fill.naturalWidth)return

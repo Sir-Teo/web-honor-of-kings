@@ -14,7 +14,7 @@ const coord=v=>Math.min(255,Math.max(0,Math.round(v*2.55)))
 
 export function beginRecording(g){
   if(g.practice||g.heroes.length!==10||recordings.has(g))return
-  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder(),
+  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder(g),
     audio:soundRecorder(g),signals:signalRecorder(g)})
   captureFrame(g)
 }

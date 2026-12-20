@@ -8,6 +8,8 @@ import {recordMatch,recent} from '../web/history.js'
 import {loadReplay} from '../web/replay-store.js'
 import {hurtFrame} from '../web/hurt.js'
 import {visibleLoss} from '../web/health-loss.js'
+import {shadowThreat} from '../web/shadow-warning.js'
+import {shadowRemaining} from '../web/gao.js'
 
 function recording(){
   const g=new Match(heroes.find(h=>h.id===166))
@@ -22,6 +24,57 @@ function at(g,time){
 function replay(g){
   return fieldPlayback(g,structuredClone(finishRecording(g).field))
 }
+
+test('Shadow warnings keep the live distance band and restart time across reveals and camera seeks',()=>{
+  const order=[538,153]
+  const pool=order.map(id=>heroes.find(h=>h.id===id)).concat(heroes.filter(h=>!order.includes(h.id)))
+  const g=new Match(pool[0],{},null,pool),p=g.player,enemy=g.heroes.find(u=>u.hero.id===153)
+  Object.assign(p,{x:50,y:50})
+  Object.assign(enemy,{x:59,y:50})
+  beginRecording(g)
+  enemy.hiddenUntil=31
+  at(g,1)
+  enemy.x=55
+  at(g,1.03)
+  enemy.revealed=1.08
+  at(g,1.06)
+  at(g,1.09)
+  enemy.x=52
+  at(g,1.4)
+  g.reveal(enemy)
+  at(g,2)
+  const track=structuredClone(finishRecording(g).field)
+  const {game,seek}=fieldPlayback(g,track)
+  for(const [t,level,start] of [[1.8,3,1.4],[1.2,2,1.09],[1.07,0],[1.04,2,1.03],[1.01,1,1],[0,0],[2,0]]){
+    seek(t,6)
+    assert.equal(game.concealed(game.heroes[6],0),false)
+    assert.equal(shadowThreat(game,game.player),level)
+    assert.equal(game.player.replayShadowWarning?.at,start)
+    assert.equal(shadowThreat(game,game.heroes[6]),0)
+  }
+  for(const actor of track.actors)delete actor.changes.replayShadowWarning
+  const old=fieldPlayback(g,track)
+  old.seek(1.8,0)
+  assert.equal(shadowThreat(old.game,old.game.player),0)
+})
+
+test('Gao’s proximity gauge drains, resets and rewinds independently of the spectator camera',()=>{
+  const g=new Match(heroes.find(h=>h.id===153)),p=g.player
+  beginRecording(g)
+  p.hiddenUntil=31
+  at(g,1)
+  p.detected=2
+  at(g,2)
+  p.detected=0
+  at(g,4)
+  g.reveal(p)
+  at(g,5)
+  const {game,seek}=replay(g)
+  for(const [t,left] of [[4.5,3],[3.5,1.5],[1.5,3],[2.5,2.5],[5,0]]){
+    seek(t,0)
+    assert.equal(shadowRemaining(game.player,t),left)
+  }
+})
 
 test('3D playback preserves combat boundaries and still interpolates motion across a backwards seek',()=>{
   const g=recording(),p=g.player

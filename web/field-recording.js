@@ -2,6 +2,7 @@ import {lastImpact} from './hurt.js'
 import {recentLosses} from './health-loss.js'
 import {spellRecorder} from './spell-recording.js'
 import {skillTravel,watchSkills} from './skill-recording.js'
+import {shadowThreat} from './shadow-warning.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
@@ -9,7 +10,7 @@ const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDu
   'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
   'charmAt','charmEnd','captivated']
 const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fearUntil','slow','recall',
-  'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','traceUntil','beam','beamStart',
+  'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','detected','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
   'halberdStart','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
   'meteorUntil','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
@@ -187,9 +188,11 @@ function watchUnit(record,u,t,due,cache){
   }
 }
 
-export function fieldRecorder(){
+export function fieldRecorder(match){
   const actors=[],units=new WeakMap(),events=[],seen=new Map(),shots=[],flying=new Map()
   const spells=spellRecorder(units)
+  const warnings=match.heroes.some(u=>u.hero.id===153&&u.team!==match.player.team)
+    ?match.heroes.filter(u=>u.team===match.player.team):[]
   let next=0
   function capture(g,force){
     const t=g.time,due=force||t+1e-7>=next
@@ -212,6 +215,14 @@ export function fieldRecorder(){
         units.set(u,cache)
       }
       watchUnit(cache.record,u,t,due,cache)
+    }
+    // The replay camera sees both teams. Preserve the warning each ally
+    // actually received, including brief reveals between motion samples.
+    for(const u of warnings){
+      const cache=units.get(u),level=shadowThreat(g,u)
+      if(level===(cache.warning?.level??0))continue
+      cache.warning=level?{level,at:t}:null
+      channel(cache.record,'replayShadowWarning',cache.warning,t)
     }
     // A newly spawned minion may appear after its attacker in the unit list.
     for(const d of g.defenses)channel(units.get(d).record,'focus',units.get(d.focus)?.id??null,t)

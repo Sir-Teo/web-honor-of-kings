@@ -132,7 +132,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   let travelTime=game.time
   const stealth=shadowWarnings(game,reduced)
-  const drawShadow=game.player.hero.id===153&&shadowCircle()
+  const drawShadow=game.player.hero.id===153&&shadowCircle(game)
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawShields
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
