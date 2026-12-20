@@ -10,6 +10,7 @@ import {hurtFrame} from '../web/hurt.js'
 import {visibleLoss} from '../web/health-loss.js'
 import {shadowThreat} from '../web/shadow-warning.js'
 import {shadowRemaining} from '../web/gao.js'
+import {brushStatus} from '../web/vision.js'
 
 function recording(){
   const g=new Match(heroes.find(h=>h.id===166))
@@ -24,6 +25,37 @@ function at(g,time){
 function replay(g){
   return fieldPlayback(g,structuredClone(finishRecording(g).field))
 }
+
+test('brush badges follow the watched hero across seeks, including changes between motion samples',()=>{
+  const g=recording(),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:46,y:43})
+  Object.assign(e,{x:43,y:43})
+  at(g,1)
+  e.x=44.25
+  at(g,1.03)
+  g.attack(e,p)
+  at(g,1.06)
+  at(g,1.09)
+  at(g,2.06)
+  e.x=46
+  at(g,3)
+  const track=structuredClone(finishRecording(g).field)
+  const {game,seek}=fieldPlayback(g,track)
+  for(const [t,hidden,edge] of [[1.07,false,true],[2.2,true,true],[1.04,true,true],[1.01,true,false]]){
+    seek(t,5)
+    const watched=game.input.spectator
+    assert.equal(game.concealed(watched,0),false)
+    assert.deepEqual(brushStatus(game,watched),{hidden,edge})
+  }
+  for(const t of [0,3]){
+    seek(t,5)
+    assert.ok(!brushStatus(game,game.input.spectator))
+  }
+  for(const actor of track.actors)delete actor.changes.replayCover
+  const old=fieldPlayback(g,track)
+  old.seek(1.07,5)
+  assert.ok(!brushStatus(old.game,old.game.input.spectator))
+})
 
 test('Shadow warnings keep the live distance band and restart time across reveals and camera seeks',()=>{
   const order=[538,153]

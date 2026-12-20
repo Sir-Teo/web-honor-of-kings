@@ -6,7 +6,6 @@ import {lastHitDamage} from './strikes.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
-import {brush,brushEdge} from './vision.js'
 import {shadowDelay,shadowRemaining} from './gao.js'
 import {threatPoses} from './tower-aim.js'
 import {curtainReady} from './weapons.js'
@@ -152,7 +151,7 @@ export async function healthBars(game,reduced){
     ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
     ctx.fillText(label,x+12,y-13)
   }
-  function drawHealth(ctx,u,x,y,width,selection,smiteAim,hideName){
+  function drawHealth(ctx,u,x,y,width,selection,smiteAim,hideName,cover){
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
@@ -334,9 +333,9 @@ export async function healthBars(game,reduced){
           ctx.fillText(clip.label,0,5)
         }
       }
-    }else if(u===player&&brush(player)){
+    }else if(cover){
       ctx.shadowColor='black';ctx.shadowBlur=4
-      const hidden=game.concealed(u,1-u.team),edge=brushEdge(u)
+      const {hidden,edge}=cover
       const label=hidden?'Hidden':'Visible'
       const size=Math.max(16,34*k)
       ctx.fillStyle=edge?'#ffdb83':hidden?'white':'#ffaf94'
@@ -417,7 +416,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const {u,y,width}=bar,k=Math.max(.32,width/186)
     const control=bar.channel||status(u,t)
     bar.levelBanner=!control&&!bar.selection&&leveling(u,player,t)
-    const badge=control?30:bar.selection?28:bar.levelBanner?38:u===player&&brush(u)?24:0
+    const badge=control?30:bar.selection?28:bar.levelBanner?38:bar.cover?24:0
     const name=!badge&&showName(u,player,names)
     // In a team fight, fit the optional text after the HP, level and
     // timed indicators. Units elsewhere on the map must have no effect.

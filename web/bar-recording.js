@@ -2,6 +2,7 @@ import {attributeState} from './attribute-hud.js'
 import {protectionFrame,status,threatIcon} from './health.js'
 import {shieldTotal,bloodlineBonus} from './kits.js'
 import {passiveXP} from './skill-order.js'
+import {brushStatus} from './vision.js'
 
 // Save status changes at the combat tick even when a stationary unit
 // needs no position sample. Several skills mutate an existing mark in place.
@@ -42,6 +43,11 @@ export function watchBar(g,u,cache,channel){
     channel(record,'replayAttribute',state?{...state,start:t}:null,t)
   }
   if(!u.hero)return
+  const cover=brushStatus(g,u)
+  if(cache.cover!==cover){
+    cache.cover=cover
+    channel(record,'replayCover',cover,t)
+  }
   // The live bonus changes on fractional HP boundaries. Replay HP is
   // rounded up, so it cannot safely determine the original tier.
   const bonus=bloodlineBonus(u)

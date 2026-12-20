@@ -69,6 +69,15 @@ export function concealed(g,u,team){
   return !inSight(g,u,team)
 }
 
+// Record the edge warning with the visibility state. Interpolating positions
+// between replay samples can move a hero across a brush boundary too early.
+const coverStates=[false,true].map(hidden=>[false,true].map(edge=>({hidden,edge})))
+export function brushStatus(g,u){
+  if(g.replay)return u.replayCover
+  if(!u.hp||!brush(u))return null
+  return coverStates[+g.concealed(u,1-u.team)][+brushEdge(u)]
+}
+
 // A body double is a stationary skill effect. Its caster may already have
 // moved into brush, or out of allied vision, before the animation finishes.
 export function visibleDouble(g,u,team){

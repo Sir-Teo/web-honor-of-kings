@@ -21,6 +21,11 @@ async function run(){
         }
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         window.calls=[]
+        const fill=proto.fillText
+        proto.fillText=function(label,...args){
+          if(this.canvas.dataset.layer==='overlay'&&['Hidden','Visible'].includes(label))calls.push(label)
+          return fill.call(this,label,...args)
+        }
         proto.drawImage=function(image,...args){
           if(this.canvas.dataset.layer==='overlay'){
             if(image.src?.endsWith('/cudgel-mark.png'))calls.push('stack')
@@ -30,6 +35,7 @@ async function run(){
               if(args[7]===2&&matches('Battle_YellowShieldHp'))calls.push('gold')
               if(matches('Battle_Hp_recovery'))calls.push('heal')
               if(matches('Battle_SoulFore_ChiRe'))calls.push('shield')
+              if(matches('Battle_EnemyInGrass'))calls.push('edge')
             }
           }
           return draw.call(this,image,...args)
@@ -59,6 +65,11 @@ async function run(){
           if(i===60){v.dagger.triggered=true;ally.mark.left--;ally.resolve=6}
           if(i===90){ally.flux=null;ally.mark.left--;ally.manaShieldReady=93}
           if(i===120){v.dagger=null;ally.mark.left--}
+          if(i===135){
+            Object.assign(v,{x:44.25,y:43})
+            Object.assign(p,{x:46,y:43})
+          }
+          if(i===150)g.attack(v,p)
           captureFrame(g)
         }
         g.winner=0
@@ -84,6 +95,13 @@ async function run(){
         if(time===1.5&&process.env.BOW_CAPTURE)
           await p.screenshot({path:process.env.BOW_CAPTURE+'bar-replay'+Number(flat)+'.jpg'})
       }
+      assert.deepEqual(await seek(5.2),[])
+      await p.tap('[data-track="6"]')
+      assert.deepEqual(await seek(5.2),['Visible','edge'])
+      assert.deepEqual(await seek(4.7),['Hidden','edge'])
+      if(process.env.BOW_CAPTURE)
+        await p.screenshot({path:process.env.BOW_CAPTURE+'cover-replay'+Number(flat)+'.jpg'})
+      assert.deepEqual(await seek(4.3),[])
       assert.deepEqual(errors,[])
       await p.close()
     }

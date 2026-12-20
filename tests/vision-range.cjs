@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const icon=require('../web/assets/bars.json').Battle_EnemyInGrass
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[390,844],[740,320]]){
       const touch=width<1000,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -53,9 +53,15 @@ async function run(){
       await p.evaluate(()=>game.player.x=44.25)
       await p.waitForFunction(()=>edge&&label==='Hidden')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/brush-edge'+width+'.jpg'})
-      await p.evaluate(()=>game.player.exposed=game.time+1)
+      await p.evaluate(()=>{
+        const enemy=game.heroes[5]
+        Object.assign(enemy,{x:46,y:43})
+        game.attack(game.player,enemy)
+      })
       await p.waitForFunction(()=>edge&&label==='Visible')
-      await p.evaluate(()=>{game.player.x=44.5;game.player.exposed=0})
+      await p.evaluate(()=>game.time+=1)
+      await p.waitForFunction(()=>edge&&label==='Hidden')
+      await p.evaluate(()=>game.player.x=44.5)
       await p.waitForFunction(()=>!edge&&!label)
       await p.evaluate(()=>game.player.x=43)
       await press('#pause')

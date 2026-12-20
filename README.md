@@ -340,6 +340,8 @@ Choose **Replay** or press **6** in Results or History for a recorded 5v5 match.
 
 For a newly recorded match, choose **3D** or press **F** in Replay to follow the selected hero on the battlefield. Tap a portrait on either team to change the camera. Select **Map** or press **F** again to return to the overview at the same time. Both views show the two teams after the match, including heroes that were hidden in fog.
 
+When the hero you follow enters brush, **Hidden** or **Visible** tells you whether the opposing team could see them during play. New recordings capture changes to cover and the edge warning at combat ticks, including the instant an attack gives the hero away. Older recordings omit these labels. Run `node tests/bar-replay.cjs` to check both renderers after changing heroes and rewinding.
+
 Choose a **Team** entry in **Jump to event** to pause at a signal. Press **Play** to watch the marker move. The overview shows every active signal from your side. In 3D, signals appear within the camera view. A call stops tracking an enemy when your team loses sight of them, even when you follow that enemy in Replay. Quick reports can appear alongside an order. Earlier recordings lack this signal history.
 
 Choose **Teleport** or **Clash Lane portal** in the same menu to follow the caster from the start of the channel. The exit tracks the chosen minion or structure. If two heroes target the same minion, each can finish or cancel independently. The map and 3D views show each arrival on the recorded tick. Small screens use the APK portal and exit icons on the team portraits. Earlier recordings lack these channel events. Run `node --test tests/portal-recording.test.js` and `node tests/portal-replay.cjs` to check the saved match in both views.

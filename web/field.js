@@ -87,7 +87,7 @@ import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
-import {inSight,visibleDouble} from './vision.js'
+import {brushStatus,inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
@@ -1502,7 +1502,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const body=flat&&!flat.actors.drawn.has(u)?
           {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u),screen,s)
         const timer=fx.time&&overheadTimer(u,frames.flight.time,width)
-        bars.push({u,x,body,timer,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
+        const cover=u===(game.replay?game.input.spectator:player)?brushStatus(game,u):null
+        bars.push({u,x,body,timer,cover,channel:!!u.teleport||game.portal.channel?.u===u,y:barY-height*tilt*s,width,selection:u===selected&&selection})
       }
       else{
         if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
@@ -1643,7 +1644,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
-      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName)
+      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName,b.cover)
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
       stealth?.draw(ctx,b)
