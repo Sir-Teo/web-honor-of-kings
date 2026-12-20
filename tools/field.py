@@ -76,6 +76,7 @@ from sanctuary_effects import export_sanctuary
 from shield_effects import export_shields
 from disrupt import export_disrupt
 from status_motion import export_status_motion
+from upgrade import export_upgrades
 from combat_text import export_combat_text
 from UnityPy.export.Texture2DConverter import astc
 from export import mesh
@@ -590,6 +591,7 @@ def export_field():
     export_shields()
     export_disrupt()
     export_status_motion()
+    export_upgrades()
     export_luban()
     export_winter()
     export_bow()

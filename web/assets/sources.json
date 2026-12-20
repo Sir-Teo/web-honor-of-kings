@@ -20282,5 +20282,51 @@
   "status/level/motion": {
     "key": "d446f66606bcf4d5",
     "sha256": "183d74f7418c80ee2f2295b1f68fc47a7afa8ebd0b5c74abb22bd4abad1d02f3"
+  },
+  "upgrade-arrow/material": {
+    "key": "29a6956d5b8e9f20",
+    "sha256": "d10535e5dae377caf3782cf1d6f62c2c07f31372ccaa6eaa5f9dafb788ab600b"
+  },
+  "upgrade-arrow/texture": {
+    "key": "b3cd87090152bbd5",
+    "sha256": "d3d9e3b7520a6e8353b74ef16fbfcecf625971ff646d8422d70f72f2c09bc578"
+  },
+  "upgrade-arrow.png": {
+    "key": "d99f8f54ebde76e5",
+    "sha256": "a8831d34d0cafc7530a68c2c5b4a0566bf4db01c222094ee144e737c10c0fc64",
+    "match": "visual"
+  },
+  "upgrade-tail/material": {
+    "key": "532b12482105534d",
+    "sha256": "b55d468941aff6b39df3bdef9b4d9c182c5f70a230f1c741b684b22eb46fb82e"
+  },
+  "upgrade-tail/texture": {
+    "key": "9acc12b408719483",
+    "sha256": "3d17e974b29b7f5341b0dc3d84ab4920c4e098834105de066fb5cada91d14951"
+  },
+  "upgrade-tail.png": {
+    "key": "56651df3c4667a23",
+    "sha256": "4f07553f8de91159503783a18f32c1be00309a7846b5f317104c44f27c165434",
+    "match": "visual"
+  },
+  "upgrade/plane": {
+    "key": "dea772b10caa79a9",
+    "sha256": "2745a110f2c65bde85e150dde20b0c97d1daa27b802542613677908b37711444"
+  },
+  "upgrade/skill/prefab": {
+    "key": "1a20f5f2c84215a0",
+    "sha256": "f0ea5580acd129ebfab1d71c356558a82f5a038d40d2bd2a62409c9cc5d20581"
+  },
+  "upgrade/skill/clip": {
+    "key": "5ae1546a88929075",
+    "sha256": "f9b8e9660aada1905d6da19dde08000f7b6e4518cb9fe1ca6c1c955c253f0860"
+  },
+  "upgrade/dial/prefab": {
+    "key": "c3ea773931f200bb",
+    "sha256": "39fc1df8b4eb2935e88ec08eb6dbc5623376ebd3ebd7b90eac59481a12956dff"
+  },
+  "upgrade/dial/clip": {
+    "key": "ff7799b24dc5c3f5",
+    "sha256": "ff46ee60706670028f3f11c6bbc0ea3afe835ade088f81305a5f4ff01a6aa88c"
   }
 }
