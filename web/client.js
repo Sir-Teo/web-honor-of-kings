@@ -37,6 +37,7 @@ import {showAttributes} from './attributes-ui.js'
 import {editArcana} from './arcana-ui.js'
 import {passives,passiveIcon} from './passives.js'
 import {commonSkills,selectedSpell} from './common.js'
+import {chatButton,selectionChat} from './select-chat.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
@@ -187,6 +188,17 @@ function draft(library=false,setup){
   const loadoutPick=root.querySelector('#loadoutPick')
   let assignment=setup?.assignment??pick
   const current=()=>spellFor(assignment,settings)
+  if(!library&&!practice){
+    root.querySelector('.back').insertAdjacentHTML('afterend',chatButton)
+    const left=document.createElement('span')
+    left.className='selectionLeft'
+    root.querySelector('header').prepend(left)
+    left.append(root.querySelector('.back'),root.querySelector('.selectChatOpen'))
+    selectionChat(root,dialog,()=>({
+      me:{hero:assignment,lane:assignment.lane,spell:current()},
+      allies:teamFor(assignment,pool).slice(1).map(hero=>({hero,lane:hero.lane,spell:selectedSpell(hero,botSpells)}))
+    }))
+  }
   heroStats.onclick=()=>showAttributes(dialog,assignment,settings,library?null:{
     teams:matchTeams(assignment,pool),playerSpell:current(),botSpells,botLoadouts
   })
@@ -215,6 +227,7 @@ function draft(library=false,setup){
   function draftKeys(e){
     if(e.defaultPrevented||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
+    if(k==='j'&&!e.repeat&&!viewer.active())root.querySelector('.selectChatOpen')?.click()
     if(teamView&&!viewer.active()){
       if(k==='y'||k==='escape'&&teamView.active()){
         e.preventDefault()

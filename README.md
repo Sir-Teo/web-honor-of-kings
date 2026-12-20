@@ -164,6 +164,16 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Play
 
+### Team chat during hero selection
+
+In **Start Battle** or **Draft**, tap the chat icon beside **Lobby** or press **J**. Use **←** and **→** to switch between **Quick chat** and **History**. Use **↑** and **↓** to choose a quick message and **Enter** to send. You can also type in the message box. **Esc** returns to selection.
+
+Share your lane or common skill to see replies from the allied bots. Bots report their current assignments and only announce a spell once they have a hero. If you have a saved match with your hero, you can share your wins and games from the local record. The last 60 messages stay in this selection session. Free text is displayed locally and bots only respond to the preset actions.
+
+In Draft, an indicator marks unread messages. **Help ban** or **Help pick** in the conversation opens the same preview as tapping the ally’s slot. Confirm on the board to spend your turn. The countdown keeps running in chat. Expired requests remain readable. Their buttons disappear.
+
+The tabs and send icon come from the supplied 12.1.1.10 APK’s `Form_SelectChat_BanPick` and `Form_SelectChat_Normal`. The labels, bot replies and responsive panel are browser adaptations. Run `node tests/select-chat.cjs` against the local server to check both menus, the timer, history, live requests and the mobile keyboard layout.
+
 ### 5v5 Draft
 
 To see the match confirmation screen, enable **Settings → Battle → 5v5 match confirmation** in the lobby. It applies to **Start Battle** and **Draft**. The nine bots are ready immediately. Tap **Confirm** or press **Enter** within 30 seconds. Cancel, press **Escape** or wait for the timer to return to the lobby. Lane assignment runs only after confirmation. The setting defaults to off so quick selection remains available.
@@ -204,6 +214,7 @@ The trade preview combines the 12.1.1.10 `PanelSwapHero` and `PanelSwapBranch` c
 
 | Desktop input | Draft action |
 | --- | --- |
+| J | Team chat and request history |
 | Arrow keys | Select a hero, or rotate a focused model with left and right |
 | Space | Preview the next attack in Final preparations when the model or confirmation button has focus |
 | / | Search the draft. Enter selects the first available match. Esc closes search |
