@@ -2,8 +2,62 @@
 from struct import pack, unpack_from
 from zlib import crc32
 from effect_mesh import effect_mesh
-from export import source, UnityPy, rig, decode, out, json, hip_travel
-from level_up import particle_layer
+from export import source, UnityPy, rig, decode, out, json, hip_travel, Image, sources, texture2ddecoder
+from level_up import particle_layer, size_keys
+
+
+def export_will():
+    def read(name,key):
+        obj,=UnityPy.load(source('ying/will/'+name,key)).objects
+        return obj
+    mat=read('material','82761f88105c249b')
+    tex=read('atlas','fc1a403a2efadf01')
+    flash=read('flash','c01d3adf12f06c3f')
+    assert dict(mat.read().m_SavedProperties.m_TexEnvs)['_MainTex1'].m_Texture.m_PathID==tex.path_id
+    atlas=tex.read()
+    assert (atlas.m_Name,atlas.m_TextureFormat,atlas.m_Width,atlas.m_Height)==('tubiao_van_01b',47,256,256)
+    icons=[]
+    for stack,keys in enumerate([('87616e15b52382e9','dac1c926c8c9676b'),
+                                 ('12d0208600d8a29a','943ecea5c6829bea'),
+                                 ('cb3bc731795cb350','b56f8170c7306ccc')],1):
+        for lod,key in enumerate(keys,3):
+            prefab=source('ying/will/%d-lod%d'%(stack,lod),key)
+            objects=list(UnityPy.load(prefab).objects)
+            names={o.read().m_Name:o.path_id for o in objects if o.type.name=='GameObject'}
+            assert 'YunYing_beidong_buff%02d_LOD%d'%(stack,lod) in names
+            def particle(name,material):
+                owner=names[name]
+                parts={o.type.name:o for o in objects if o.type.name.startswith('ParticleSystem') and
+                       unpack_from('<q',o.get_raw_data(),4)[0]==owner}
+                assert pack('<q',material.path_id) in parts['ParticleSystemRenderer'].get_raw_data()
+                return parts['ParticleSystem'].read()
+            p=particle('Particle System',mat)
+            uv=p.UVModule
+            assert (uv.enabled,uv.tilesX,uv.tilesY,uv.frameOverTime.minMaxState)==(True,2,2,0)
+            assert p.looping and p.InitialModule.maxNumParticles==1 and p.InitialModule.startLifetime.scalar==5
+            assert p.SizeModule.enabled and not p.SizeModule.separateAxes
+            frame=uv.frameOverTime.scalar*4
+            assert frame==stack-1
+            width=size_keys(p.SizeModule.curve,p.InitialModule.startSize.scalar)
+            icon=dict(frame=int(frame),delay=round(p.startDelay.scalar,4))
+            if not icons:
+                curve=width
+            assert width==curve
+            if lod==3:
+                glow=particle('Particle System (2)',flash)
+                assert not glow.looping and glow.startDelay.scalar==0
+                icons.append(dict(**icon,glow=particle_layer(glow)))
+            else:
+                assert 'Particle System (2)' not in names
+                assert all(icons[-1][k]==v for k,v in icon.items())
+    file='spear-will.png'
+    stream=source(file,'851c0bc0b763b96b')
+    assert len(stream)==atlas.m_StreamData.size
+    sources[file].update(match='visual',texture=atlas.m_Name)
+    pixels=texture2ddecoder.decode_etc2a8(stream,256,256)
+    Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+    data=dict(icons=icons,curve=curve,life=p.InitialModule.startLifetime.scalar)
+    (out/'spear-will.js').write_text('export const willArt='+json.dumps(data,separators=(',',':'),allow_nan=False)+'\n')
 
 
 def starburn():
@@ -97,6 +151,7 @@ def starburn():
 
 
 def export_spears():
+    export_will()
     # Spell2_2 reaches the forward hip extreme at 5. The spear follows at 6.
     path=hip_travel(538,'Spell2_2',6)
     assert path[:2]==[0,0] and path[4]<path[5]==path[6]==1

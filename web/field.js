@@ -85,6 +85,7 @@ import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
+import {spearBadges} from './spear-will.js'
 import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {brushStatus,inSight,visibleDouble} from './vision.js'
@@ -132,6 +133,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   let travelTime=game.time
   const stealth=shadowWarnings(game,reduced)
+  const will=spearBadges(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle(game)
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawShields
@@ -1605,6 +1607,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const edges=ending==null?edgeEnemies(game,hidden,screen,w,h):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     if(stealth)for(const b of bars)stealth.prepare(b)
+    if(will)for(const b of bars)will.prepare(b)
     const watched=game.replay?game.input.spectator:player.hp?player:game.input.spectator
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds,attributes)
@@ -1641,13 +1644,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     root.classList.toggle('namesCrowded',sorted.some(b=>
       (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
       Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
-    if(stealth)root.classList.toggle('shadowCrowded',sorted.some(b=>b.warning&&
-      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-b.warningTop<h*.3&&b.y-b.warningTop+b.warningSize>h*.1))
+    if(stealth||will)root.classList.toggle('shadowCrowded',sorted.some(b=>(b.warning||b.will)&&
+      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
+      b.y-(b.willTop??b.warningTop)+(b.will?.size??b.warningSize)>h*.1))
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName,b.cover)
       if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
       attributes.draw(ctx,b)
+      will?.draw(ctx,b)
       stealth?.draw(ctx,b)
     }
     radar.frame(cx,cy,w/s,h/s/aspect,longShot)

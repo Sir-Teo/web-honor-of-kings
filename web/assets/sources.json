@@ -22532,5 +22532,47 @@
   "lu-bu/enchant-lod4/baodian/_MainTex": {
     "key": "ea779b6978d95467",
     "sha256": "d5e12571833e6ea50d7c34ee74af281b019c9d38890b6db9504661695b710bb9"
+  },
+  "ying/will/material": {
+    "key": "82761f88105c249b",
+    "sha256": "0b3f38cc227f446fcc11ad7d223f3c1c3576302470cd0113631dd05164d9d621"
+  },
+  "ying/will/atlas": {
+    "key": "fc1a403a2efadf01",
+    "sha256": "747dcefec081331b9e82f41e396b2304a862ca0ef718ad5d40544073bf241f3e"
+  },
+  "ying/will/flash": {
+    "key": "c01d3adf12f06c3f",
+    "sha256": "771c24409887a8d44f0f56eaf7094a37a3765b124b7be3b14068cdd70ca17718"
+  },
+  "ying/will/1-lod3": {
+    "key": "87616e15b52382e9",
+    "sha256": "94481f923ffbc9d67735c49c943779d27de9f6db10e73ae5fe08f367f28ca58e"
+  },
+  "ying/will/1-lod4": {
+    "key": "dac1c926c8c9676b",
+    "sha256": "18873838b4801a53f29fa713ba75e4d54f4131d199f2ad2bf2a779aa86654491"
+  },
+  "ying/will/2-lod3": {
+    "key": "12d0208600d8a29a",
+    "sha256": "cf3de335b870e8d89fd58186a351d63f2b5e02b4135315f988d1275fa2369e87"
+  },
+  "ying/will/2-lod4": {
+    "key": "943ecea5c6829bea",
+    "sha256": "63c098b38a2eca728b3631cbb86f9401b109b47674672cf57bcccb90a973ea40"
+  },
+  "ying/will/3-lod3": {
+    "key": "cb3bc731795cb350",
+    "sha256": "dce2e14ef51598a8c6f26c8c27f453e570f56aca902ebf82099819a37cb9951b"
+  },
+  "ying/will/3-lod4": {
+    "key": "b56f8170c7306ccc",
+    "sha256": "6feb5bc08ff02ba1c19dad8604a9b6c24b7c45bddfc99c1a175722943d398bd8"
+  },
+  "spear-will.png": {
+    "key": "851c0bc0b763b96b",
+    "sha256": "c99a3cf93071802db40813227bbc9cdce5ce2d22dc2c38213d824b88ce56d699",
+    "match": "visual",
+    "texture": "tubiao_van_01b"
   }
 }
