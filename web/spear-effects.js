@@ -26,12 +26,16 @@ export async function spearPools(scene){
   return pools
 }
 
+function spearEnd(f,displayPoint){
+  return f.cloud?.cloudDash?.wave===f&&displayPoint?displayPoint(f.cloud):f.end
+}
+
 export async function spearModels(scene,game){
   const pools=await spearPools(scene)
-  return ()=>{
+  return displayPoint=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,end,r,style}=f,age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=spearEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
       const dx=end.x-p.x,dz=end.y-p.y,length=Math.hypot(dx,dz)
       if(style==='burn'&&length)continue
       const pool=pools[style]||pools.cut
@@ -73,11 +77,12 @@ export function spearEffects(ctx){
     const frame=(Math.floor(t*19)+i*5)%9
     ctx.drawImage(sheet,frame%3*42,Math.floor(frame/3)*42,42,42,x-r,y-r,2*r,2*r)
   }
-  return (game,screen,s,aspect)=>{
+  return (game,screen,s,aspect,displayPoint)=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,end,r,style}=f,age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=spearEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
       const dx=end.x-p.x,dy=end.y-p.y,length=Math.hypot(dx,dy)
+      if(f.cloud&&!length)continue
       const burn=style==='burn'
       ctx.save()
       ctx.translate(...screen(p,burn?.08:.94))

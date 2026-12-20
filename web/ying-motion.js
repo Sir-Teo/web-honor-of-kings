@@ -1,5 +1,4 @@
-import {spearDirections} from './assets/hero-transitions.js'
-import {cloudContact} from './ying.js'
+import {spearDirections,cloudSpeed} from './assets/hero-transitions.js'
 
 export const yingClips=[
   ...Object.values(spearDirections),'Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
@@ -19,7 +18,14 @@ export function yingPose(u,m,a,t){
   // opening stance of Spell2_2, so hold it until release or movement.
   if(a==='Spell2_Run01'&&u.chargingAt!=null&&!u.moving)
     return {name:'Spell2_1',elapsed:Math.min(20/30,t-u.chargingAt)}
-  if(u.yingCast&&['Spell1','Spell2_2','Spell3_1','Spell3_2','Spell3_3'].includes(a)){
+  // The controller plays this non-looping clip at 1.4x. At rest its
+  // recovery can finish after the lock without delaying another input.
+  if(u.yingCast&&(a==='Spell2_2'||a==='Idle'&&m.last==='Spell2_2'&&u.action==='Spell2_2'&&!u.recall)){
+    const clip=m.clips.Spell2_2,elapsed=Math.max(0,t-u.yingCast.start)*cloudSpeed
+    if(elapsed*clip.rate<clip.rows.length-1)
+      return {name:'Spell2_2',elapsed,yaw:u.yingCast.yaw,once:true}
+  }
+  if(u.yingCast&&['Spell1','Spell3_1','Spell3_2','Spell3_3'].includes(a)){
     const {start,yaw}=u.yingCast
     const age=Math.max(0,t-start)
     const span=u.busy-start
@@ -27,8 +33,7 @@ export function yingPose(u,m,a,t){
     // Moonslash returns to the low strike at frame 12. Starburn turns
     // back at frame 20 and finishes the return sweep around frame 26.
     const index=a==='Spell1'?(age<.28?12*age/.28:12+(end-12)*(age-.28)/.37):
-      a==='Spell3_1'?Math.min(26,age*30):
-      a==='Spell2_2'?(age<=cloudContact?age*30:6+(end-6)*(age-cloudContact)/(span-cloudContact)):end*age/span
+      a==='Spell3_1'?Math.min(26,age*30):end*age/span
     return {name:a,elapsed:Math.min(index,end)/30,yaw}
   }
   if(u.attackAt==null)return

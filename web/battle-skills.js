@@ -83,7 +83,7 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.arthur?.(hidden,visible,displayPoint)
     fx.slam?.(hidden,visible)
     fx.kaizer?.(hidden,visible,displayPoint)
-    fx.spear?.()
+    fx.spear?.(displayPoint)
     fx.fire?.(hidden,visible,flight)
     fx.lane?.(visible,flight)
   }

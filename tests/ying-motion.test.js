@@ -131,11 +131,15 @@ test('stationary Cloudchaser holds its final charge and releases to a full sweep
   g.time=1.5
   assert.ok(g.cast(u,1,{x:1,y:0}))
   for(let frame=0;frame<=6;frame++){
-    near(30*yingPose(u,{clips},u.action,g.time+frame/30).elapsed,frame)
+    near(30*yingPose(u,{clips},u.action,g.time+frame/42).elapsed,frame)
   }
   const pose=yingPose(u,{clips},u.action,g.time+.425)
   assert.equal(pose.name,'Spell2_2')
-  near(pose.elapsed*30,(6+53)/2)
+  near(pose.elapsed*30,.425*42)
+  const rest={clips,last:'Spell2_2'}
+  near(30*yingPose(u,rest,'Idle',g.time+1).elapsed,42)
+  assert.equal(yingPose(u,rest,'Idle',g.time+1.3),undefined)
+  assert.equal(yingPose(u,{clips,last:'Run'},'Idle',g.time+1),undefined)
   near(pose.yaw,Math.PI/2)
 })
 

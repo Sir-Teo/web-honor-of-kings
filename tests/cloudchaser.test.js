@@ -8,9 +8,14 @@ import {cloudchaser} from '../web/assets/cloudchaser.js'
 import {cloudContact} from '../web/ying.js'
 import {dashGuide} from '../web/dash.js'
 import {open} from '../web/nav.js'
+import {frameMotion} from '../web/frame-motion.js'
 
 const east={x:1,y:0}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} vs ${b}`)
+function travel(t){
+  const frame=Math.min(6,t*42),i=Math.floor(frame)
+  return i===6?1:cloudchaser[i]+(frame-i)*(cloudchaser[i+1]-cloudchaser[i])
+}
 function duel(strength=1){
   const g=new Match(heroes.find(h=>h.id===538)),u=g.player
   g.bot=g.defend=()=>{}
@@ -33,7 +38,7 @@ test('the release track scales the forward stroke and keeps the tip sweep on the
   }
   const z=clip.rows.map(row=>row[col+2])
   assert.ok(z[1]<z[0]&&z[5]>z[6])
-  assert.equal(cloudContact,6/clip.rate)
+  assert.equal(cloudContact,6/(clip.rate*1.4))
   for(let i=1;i<=5;i++)near(cloudchaser[i],(z[i]-z[1])/(z[5]-z[1]))
 })
 
@@ -49,21 +54,21 @@ test('a tap, half charge and full charge follow the preview with no walk or repe
     assert.ok(g.cast(u,1,east))
     const wave=u.cloudDash.wave
     g.input.move={x:0,y:1}
-    for(let i=1;i<=6;i++){
-      if(i===6)g.input.move={x:0,y:0}
+    for(let i=1;i<=5;i++){
+      if(i===5)g.input.move={x:0,y:0}
       step()
-      near(u.x,50+cloudchaser[i]*length)
+      near(u.x,50+travel(i/30)*length)
       near(u.y,48)
       near(wave.end.x,u.x)
       if(i===3)early.x=50+length-.5
-      assert.equal(early.hp,i<2?10000:hp)
-      assert.equal(late.hp,i<5?10000:hp)
-      assert.equal(tip.hp,i<6?10000:hp)
+      assert.equal(early.hp,hp)
+      assert.equal(late.hp,i<4?10000:hp)
+      assert.equal(tip.hp,i<5?10000:hp)
       assert.equal(wide.hp,10000)
       assert.equal(far.hp,10000)
     }
     assert.equal(u.cloudDash,null)
-    near(tip.featherSlow,1+cloudContact)
+    near(tip.featherSlow,1+5/30)
     near(u.x,end.x)
   }
 })
@@ -72,7 +77,7 @@ test('crossing the swept path after contact is safe, entering ahead of Ying is n
   const {g,u,foes:[escaped,late,enter],step}=duel()
   Object.assign(escaped,{x:55,y:48})
   g.cast(u,1,east)
-  step(3)
+  step(2)
   escaped.y=55
   Object.assign(late,{x:51,y:48})
   Object.assign(enter,{x:55,y:48})
@@ -120,11 +125,44 @@ test('buffered Moonslash starts at the landing after the final sweep and preserv
   assert.ok(g.cast(u,1,east))
   assert.ok(requestSkill(g,0,east))
   assert.equal(g.input.bufferedSkill.i,0)
-  step(5)
+  step(4)
   assert.equal(e.taken,0)
   step()
   assert.equal(e.hp,9460)
   assert.equal(u.action,'Spell1')
   assert.equal(u.stacks,2)
   assert.equal(g.input.bufferedSkill,null)
+})
+
+test('extra frames advance only the visible stroke and never move the collision or damage ahead',()=>{
+  const {g,u,foes:[e],step}=duel()
+  Object.assign(e,{x:54,y:48})
+  const hidden=new Set(),frames=frameMotion(g,hidden)
+  assert.ok(g.cast(u,1,east))
+  frames.prepare(1/60)
+  assert.equal(frames.point(u),u)
+  for(let i=0;i<2;i++){frames.capture();step()}
+  const {wave}=u.cloudDash,x=u.x
+  for(const hz of [60,90,120]){
+    for(let j=0;j<hz/30;j++){
+      frames.prepare(j/hz)
+      const sample=frames.point(u)
+      near(sample.x,50+7*travel(g.time+j/hz))
+      assert.equal(frames.point(u),sample)
+      assert.equal(u.x,x)
+      assert.equal(wave.end.x,x)
+      assert.equal(e.taken,0)
+    }
+  }
+  frames.prepare(1/60,false)
+  assert.equal(frames.point(u),u)
+  hidden.add(u)
+  frames.prepare(1/60)
+  assert.equal(frames.point(u),u)
+  frames.capture()
+  step()
+  assert.equal(e.taken,360)
+  hidden.clear()
+  frames.prepare(1/60)
+  assert.equal(frames.point(u),u)
 })

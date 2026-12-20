@@ -157,6 +157,10 @@ def controller_timing(source, clips, controllers):
         anim = obj.read(check_read=False)
         if hero == 538:
             directions = spear_directions(anim, clips)
+            release, = [entry for pid,entry in states(anim)
+                        if entry['state']=='Spell2_2' and pid==4415555739285236243]
+            assert not release['loop'] and release['speed']>0
+            cloud_speed=round(release['speed'],6)
             continue
         entries = list(states(anim))
         branches = dict(movement_pairs(anim, clips))
@@ -168,7 +172,8 @@ def controller_timing(source, clips, controllers):
                      and t['exitTime'] is not None and t['seconds']]
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
-                   for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions)])
+                   for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions),
+                                      ('cloudSpeed',cloud_speed)])
 
 
 def export_timing(source):

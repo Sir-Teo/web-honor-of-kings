@@ -827,7 +827,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
-          u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches,ground.runDistance)??travel)
+          u.hero?.id===538?travel??yingPose(u,m,a,u.action==='Spell2_2'?frames.flight.time:t):
+          castPose(u,m,a,t,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
         if(pose){
           a=pose.name
@@ -1059,7 +1060,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     if(holy&&!fx.arthur)holy(screen,s,aspect,hidden)
     if(slam)slam(screen,s,aspect,!!fx.slam)
-    spear?.(game,screen,s,aspect)
+    spear?.(game,screen,s,aspect,displayPoint)
     if(hammer){
       for(const u of game.heroes){
         if(u.quake&&inSight(game,u.quake.center,player.team))
