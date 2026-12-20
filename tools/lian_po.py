@@ -1,6 +1,7 @@
 """Battle particles linked by LianPo's attack and skill prefabs in 12.1.1.10."""
 from effect_mesh import effect_mesh
 from magma import magma_layers
+from tremor import tremor_layers
 from struct import pack, unpack_from
 from export import out,json,source,UnityPy,rig,decode
 from level_up import gradient_keys,particle_layer,size_keys
@@ -166,10 +167,11 @@ def export_lian_po():
     for name,prefab,mesh,material,texture in [
         ('ram','0ad79e1d185f0108','04b7934e16ca9673','0dea87d27fe5ae11','a89603f6fa82ea4a'),
         ('trail','0ad79e1d185f0108','3d9b845d4f1b967b','b9246400cbf0c162','1ae332a508471414'),
-        ('ground','66ae2aebf49ef076','5ca8101bcef4d690','cd735f737f2c702a','d9f5c0c46b3daacb'),
-        ('ring','66ae2aebf49ef076','dce603fe4e0235b6','e3034d76d199c099','12c3c9e3c0157b22'),
+        ('ground','66ae2aebf49ef076','5ca8101bcef4d690','e3034d76d199c099','12c3c9e3c0157b22'),
+        ('ring','66ae2aebf49ef076','dce603fe4e0235b6','cd735f737f2c702a','d9f5c0c46b3daacb'),
         ('finish','082790e29ac1572b','3445666a26c257d1','d816a5634a6b7b59','c24cb58cd0451914')
     ]:
         parts[name]=effect_mesh('lian-po/'+name,prefab,mesh,material,texture)
     parts['magmaMotion']=magma_layers(parts)
+    parts['tremorMotion']=tremor_layers()
     (out/'lian-po.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
