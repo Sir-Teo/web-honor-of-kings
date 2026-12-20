@@ -20185,5 +20185,70 @@
     "key": "360c57a164700220",
     "sha256": "8fc15bfcdeea94ec8c3209622f3294cae8fd8a6361735dd527add4ad84d8fed8",
     "match": "visual"
+  },
+  "select-expand.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      114,
+      412,
+      154,
+      482
+    ],
+    "sprite": "GolbalB_tn_rEDuotBnBg_ext",
+    "control": "btnOpenFullHeroPanel",
+    "form": "hero-select/form"
+  },
+  "select-arrow.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      667,
+      434,
+      727,
+      506
+    ],
+    "sprite": "GolbalB_tn_iJanTuo4",
+    "control": "Img_Arrow",
+    "form": "hero-select/form"
+  },
+  "select-self.png": {
+    "atlas": "ban-pick/pixels",
+    "rect": [
+      510,
+      349,
+      561,
+      400
+    ],
+    "sprite": "HreoSeelct_eSlfBg",
+    "control": "SelfBg",
+    "form": "hero-select/form"
+  },
+  "hero-select/list-cell": {
+    "key": "ff99b7934d3c4d15",
+    "sha256": "686133f96df84b30f520dc49743d520c85c0e03bb024fd5fc2c7e5b35dcfd47b",
+    "width": 256,
+    "cell": [
+      123,
+      138
+    ],
+    "gap": [
+      5,
+      7
+    ],
+    "icon": [
+      100,
+      100
+    ]
+  },
+  "select-hero.png": {
+    "atlas": "hero-select/pixels",
+    "rect": [
+      1711,
+      735,
+      1761,
+      785
+    ],
+    "sprite": "HreoSeelct_rFameH_eroeSlecFtrame",
+    "control": "selectImg",
+    "form": "hero-select/list-cell"
   }
 }

@@ -53,11 +53,14 @@ def export_selection(hero_sheet):
         ('setup','CustomDefineOverviewBtn','GolbalB_tn_vL4Bleu',40,40),
         ('down','JianTou','GolbalI_mg_iXaLaiJanTuo',16,10),
         ('frame','headFrame','CmomonF_ram_eHerBogFrmae',16,16),
+        ('expand','btnOpenFullHeroPanel','GolbalB_tn_rEDuotBnBg_ext',40,70),
+        ('arrow','Img_Arrow','GolbalB_tn_iJanTuo4',60,72),
+        ('self','SelfBg','HreoSeelct_eSlfBg',51,51),
         ('swap','ExchangeBtn','CmomonB_tn_xEchagneBtn',58,58),
         ('help','Image','HreoSeelct_cIon_eWnhao',18,18)
     ]:
-        sheet=hero_sheet if key=='help' else common
-        texture='010_HeroSelect_GroupCommon_Atlas_LOD3' if key=='help' else atlas
+        sheet=hero_sheet if key in ('help','self') else common
+        texture='010_HeroSelect_GroupCommon_Atlas_LOD3' if sheet is hero_sheet else atlas
         image(control,sprite,texture)
         sheet('select-'+key+'.png',sprite,w,h,control=control,form='hero-select/form')
     sprite='GolbalF_ram_eJiaBnian2'
@@ -66,9 +69,40 @@ def export_selection(hero_sheet):
         raw=image(side,sprite,atlas)
         colors[side]=[round(x*255) for x in struct.unpack_from('<4f',raw,44)]
     common('select-camp.png',sprite,100,10,control='CampColor',form='hero-select/form',colors=colors)
+    export_hero_list(common,objects,images)
     export_overview(common)
     export_wanted(common)
     export_ban_presets(common,hero_sheet)
+
+
+def export_hero_list(common,objects,images):
+    """The normal draft uses a separate, reusable portrait cell in the left scroll view."""
+    def rects(items):
+        names={o.path_id:o.read().m_Name for o in items if o.type.name=='GameObject'}
+        transforms=(o.read() for o in items if o.type.name=='RectTransform')
+        return {names[t.m_GameObject.path_id]:t for t in transforms}
+    normal=rects(objects)
+    host=normal['ListHostHeroInfo']
+    assert host.m_AnchorMax.x==0 and normal['ListTeamHeroInfo'].m_AnchorMax.x==1
+    listing,=[raw for n,raw in images if n=='ListHostHeroInfo' and b'/010_HeroSelect/FormPart/ListElement.prefab' in raw]
+    gap=struct.unpack_from('<2f',listing,76)
+    assert gap==(5,7)
+    form='hero-select/list-cell'
+    elements=list(UnityPy.load(source(form,'ff99b7934d3c4d15')).objects)
+    cell=rects(elements)
+    def size(node):
+        s=cell[node].m_SizeDelta
+        return [int(s.x),int(s.y)]
+    assert size('ListElement')==[123,138] and size('imageIcon')==size('headFrame')==[100,100]
+    assert size('selectImg')==[124,126] and size('Proficiency')==[27,24]
+    width=round(host.m_SizeDelta.x+host.m_AnchoredPosition.x)
+    assert width==256 and width//(size('ListElement')[0]+gap[0])==2
+    sources[form].update(width=width,cell=size('ListElement'),gap=list(map(int,gap)),icon=size('imageIcon'))
+    sprite='HreoSeelct_rFameH_eroeSlecFtrame'
+    components=(o.get_raw_data() for o in elements if o.type.name=='MonoBehaviour')
+    assert any(struct.unpack_from('<q',raw,4)[0]==cell['selectImg'].m_GameObject.path_id
+               and sprite.encode() in raw and b'904_Common_GroupCommon_Atlas_LOD2' in raw for raw in components)
+    common('select-hero.png',sprite,50,50,control='selectImg',form=form)
 
 
 def export_overview(common):
