@@ -1559,9 +1559,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #buffs [data-effect=more]{cursor:pointer;display:grid;place-content:center;grid-template-columns:auto;color:var(--gold);font-size:12px}
 @media(orientation:portrait) and (max-width:600px){
   .battle #buffs:not(.compact) [data-effect]:not(.song,.frozenHeart) b{white-space:normal}
-  .battle #buffs:not(.compact){max-width:40%;left:77%}
+  /* Reserve the same right column as enemy portraits for touch signals. */
+  .battle #buffs:not(.compact),.battle #announcement:not(:empty)~#buffs:not(.compact){
+    max-width:40%;left:auto;right:calc(2% + var(--ping-width,0px));transform:none
+  }
   .battle #buffs.compact,.battle #announcement:not(:empty)~#buffs.compact{
-    left:max(172px,53%);right:2%;max-width:none;justify-content:flex-end;transform:none;gap:4px;flex-direction:row
+    left:max(172px,53%);right:calc(2% + var(--ping-width,0px));max-width:none;justify-content:flex-end;transform:none;gap:4px;flex-direction:row
   }
 }
 @media(orientation:landscape) and (max-width:539px){

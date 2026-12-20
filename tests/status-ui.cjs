@@ -114,6 +114,11 @@ async function run(){
       assert.ok(count<=11&&count>1)
       if(width===1280)assert.equal(count,11)
       await capture('full')
+      if(width===320){
+        const calls=await p.locator('#directSignals').boundingBox()
+        const next=await p.locator('#buffs [data-effect=more]').boundingBox()
+        assert.ok(next.x+next.width<=calls.x,'The effects pager must clear the signal buttons')
+      }
       assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#buffs [data-effect]')].every(el=>{
         const box=el.getBoundingClientRect()
         return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<innerHeight&&
