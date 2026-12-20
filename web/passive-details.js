@@ -6,13 +6,14 @@ import {spearShield,spearPower} from './ying.js'
 import {boltPower,boltSlow} from './traits.js'
 import {staffBonus,staffCritical} from './wukong.js'
 import {breezeSpeed} from './xiao-qiao.js'
-import {reductionPerStack} from './daji.js'
+import {reductionPerStack,captivatePenalty} from './daji.js'
+import {stacks} from './hou-yi.js'
 import {iceCapacity,iceBurstPower} from './zhaojun.js'
 import {basicRecovery} from './lu-bu.js'
 import {barrageBase,barrageRatio} from './luban.js'
 import {repairAmount} from './liu-shan.js'
 import {earthShield} from './wuyan.js'
-import {ragePerStack} from './dian-wei.js'
+import {ragePerStack,rageAttack} from './dian-wei.js'
 import {hymnHeal,hymnBoost} from './cai-yan.js'
 import {hourglassSpeed} from './sun-bin.js'
 import {armorAttack,isolatedMultiplier} from './kaizer.js'
@@ -22,6 +23,17 @@ import {recoveryRate} from './kits.js'
 
 const percent=n=>+(100*n).toFixed(2)+'%'
 const round=Math.round
+
+// Show the contribution of each passive separately from the final stat.
+// Captivate stores the caster's reduction on the target at impact.
+export function stackReadout(u,t,key){
+  if(key==='captivated'&&captivatePenalty(u,t))
+    return u.stacksMagic+'/3 · −'+captivatePenalty(u,t)+' magic defense'
+  if(key==='rage'&&u.rageEnd>t)
+    return u.rage+'/6 · +'+rageAttack(u,t)+' physical attack'
+  if(key==='shot'&&stacks(u,t))
+    return u.chastise+'/3 · +'+percent(u.chastise*bowSpeed(u))+' attack speed'
+}
 
 // These values describe one trigger before target defenses and on-hit effects.
 // When called from Pause use the player's current buffs and healing modifiers.

@@ -44,12 +44,30 @@ test('Captivate reflects actual hits, reduction per stack, refresh and expiratio
     const effect=find(g,'captivated')
     assert.ok(effect.negative)
     assert.equal(effect.name,'Daji · Captivate')
+    assert.ok(effect.detail.startsWith(Math.min(i+1,3)+'/3 · −'+captivatePenalty(p,g.time)+' magic defense.'))
+    assert.match(effect.detail,/Each stack removes 72 magic defense/)
     assert.equal(effect.label,'Captivate −'+captivatePenalty(p,g.time)+' · 3s')
     assert.equal(effect.end,g.time+3)
   }
   assert.equal(captivatePenalty(p,g.time),216)
   g.time+=3
   assert.equal(find(g,'captivated'),undefined)
+})
+
+test('Rage and Chastising Shot descriptions follow stack count, level and expiry',()=>{
+  for(const [id,key,fields,expected] of [
+    [129,'rage',{rageEnd:5,rage:4},['4/6 · +60 physical attack','4/6 · +116 physical attack']],
+    [169,'shot',{chastiseUntil:5,chastise:3},['3/3 · +6% attack speed','3/3 · +12% attack speed']]
+  ]){
+    const g=new Match(hero(id))
+    Object.assign(g.player,fields)
+    for(const [index,level] of [1,15].entries()){
+      g.player.level=level
+      assert.ok(find(g,key).detail.startsWith(expected[index]))
+    }
+    g.time=5
+    assert.equal(find(g,key),undefined)
+  }
 })
 
 test('equipment uses the owned upgrade and enemy debuffs never inspect a hidden inventory',()=>{

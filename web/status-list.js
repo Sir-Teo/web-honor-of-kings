@@ -1,6 +1,7 @@
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
+import {stackReadout} from './passive-details.js'
 import {items} from './equipment.js'
 import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
@@ -56,6 +57,10 @@ function roaming(id,detail){
 export function statusList(g,{movement='Steer',castLock}={}){
   const p=g.player,t=g.time,id=p.hero.id,list=[]
   const left=end=>Math.ceil(end-t)+'s'
+  function stacked(id,key){
+    const passive=skill(id)
+    return {...passive,detail:stackReadout(p,t,key)+'. '+passive.detail}
+  }
   function add(key,label,info,end,style='',negative=false,icon){
     list.push({key,label,name:info.name,detail:info.detail??info.note,icon:icon?'assets/'+icon+'.png':info.icon,
       end,style,negative})
@@ -178,7 +183,10 @@ export function statusList(g,{movement='Steer',castLock}={}){
   timed('breeze','Encouraging Thoughts',skill(106))
   if(p.dagger)add('dagger','Sling '+left(p.dagger.until),skill(153,1),p.dagger.until,'danger',true)
   const penaltyMagic=captivatePenalty(p,t)
-  if(penaltyMagic)add('captivated','Captivate −'+penaltyMagic+' · '+left(p.captivated),skill(109),p.captivated,'',true)
+  if(penaltyMagic)add('captivated','Captivate −'+penaltyMagic+' · '+left(p.captivated),{
+    ...skill(109),detail:stackReadout(p,t,'captivated')+'. Each stack removes '+p.resistPerStack+
+      ' magic defense. Daji’s skill hits refresh the effect for 3s.'
+  },p.captivated,'',true)
   if(p.mark?.until>t&&p.mark.left)add('mark','Golden Cudgel ×'+p.mark.left,skill(167,2),p.mark.until,'',true)
   if(id===537){
     timed('thunderHit','Enhanced',skill(id))
@@ -186,7 +194,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(g.canRecast(p,0)||g.canRecast(p,1))add('free','Free cast',skill(id))
   }
   if(id===129){
-    if(p.rageEnd>t)add('rage','Rage '+p.rage+'/6 · '+left(p.rageEnd),skill(id),p.rageEnd)
+    if(p.rageEnd>t)add('rage','Rage '+p.rage+'/6 · '+left(p.rageEnd),stacked(id,'rage'),p.rageEnd)
     timed('outburst','+'+200*p.intensity+'% attack speed ·',skill(id,1))
     timed('fury','Fury',skill(id,2))
   }
@@ -262,7 +270,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(id===169){
     const count=bowStacks(p,t)
     if(count)add('shot',(count===3?'Triple Shot':count+' / 3')+' · '+left(p.chastiseUntil),
-      skill(id),p.chastiseUntil,'bow',false,'status-16901')
+      stacked(id,'shot'),p.chastiseUntil,'bow',false,'status-16901')
     if(p.multi>t)add('multi','Volley '+left(p.multi),skill(id,0),p.multi,'effectStatus',false,'status-16911')
   }
   if(p.volley)add('arrows',p.volley.left+' arrows',skill(110,2),p.volley.end,'bow')

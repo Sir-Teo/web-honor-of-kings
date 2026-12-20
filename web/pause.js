@@ -15,7 +15,7 @@ import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
-import {rageAttack,chargeRange} from './dian-wei.js'
+import {chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock,tempestReach} from './kaizer.js'
 import {staffReach} from './wukong.js'
@@ -23,7 +23,6 @@ import {shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
-import {captivatePenalty} from './daji.js'
 import {bounty} from './rewards.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -35,7 +34,7 @@ import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
 import {recoveryRate} from './kits.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
-import {passiveDetails} from './passive-details.js'
+import {passiveDetails,stackReadout} from './passive-details.js'
 import {equippedSpell,smiteDamage} from './common.js'
 import {recallDuration,recoveryCooldown} from './game.js'
 import {time,wealth} from './match-ui.js'
@@ -101,6 +100,11 @@ function stats(g){
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
   if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
   if(multiplier<1)list.push(['Attack speed reduction',display(100*(1-multiplier))+'%'])
+  for(const [key,title,end] of [['shot','Chastising Shot',p.chastiseUntil],['rage','Mounting Rage',p.rageEnd],
+    ['captivated','Captivate',p.captivated]]){
+    const summary=stackReadout(p,g.time,key)
+    if(summary)list.push([title,summary+' · '+Math.ceil(end-g.time)+'s'])
+  }
   if(p.hero.id===166&&p.hp)list.push(['Holy Vanguard',vanguardStatus(p,g.time)])
   for(const magic of [false,true]){
     const type=magic?'Magic':'Physical'
@@ -136,7 +140,8 @@ function stats(g){
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'],
     ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
-    list.push(['Mounting Rage','+'+rageAttack(p,g.time)+' attack'],['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
+    if(!(p.rageEnd>g.time))list.push(['Mounting Rage','0/6 · +0 physical attack'])
+    list.push(['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
   }
   if(p.hero.id===167&&p.empowered>g.time)list.push(['Attack range',staffReach])
@@ -191,8 +196,6 @@ function stats(g){
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])
   if(p.defenseItems?.has(1336))list.push(['Frost Shock',p.shockReady>g.time?Math.ceil(p.shockReady-g.time)+'s':'Ready'])
   if(p.defenseItems?.has(1347))list.push(['Longnight Guardian',p.guardReady>g.time?Math.ceil(p.guardReady-g.time)+'s':'Ready'])
-  const penalty=captivatePenalty(p,g.time)
-  if(penalty)list.push(['Captivate','−'+penalty+' magic defense · '+Math.ceil(p.captivated-g.time)+'s'])
   if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
   if(p.hero.id===114){
     list.push(['Mech repair',repairAmount(p)+' HP per hit'])
