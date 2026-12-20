@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -43,6 +43,8 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/earned'+width+'.jpg'})
       const lineup=()=>p.evaluate(()=>game.heroes.map(u=>[u.team,u.hero.id,u.hero.lane]))
       const saved=await lineup()
+      const playerDamage=await p.evaluate(()=>Math.floor(game.player.damage).toLocaleString('en-US'))
+      assert.notEqual(playerDamage,'0')
       const overview=await p.locator('.boards').innerText()
       await press('#lobby')
       await p.reload()
@@ -89,6 +91,9 @@ async function main(){
       await press('[data-panel="3"]')
       assert.match(await p.textContent('.combat-log'),/First Blood/)
       assert.match(await p.textContent('.combat-log .payouts'),/300g/)
+      await press('.combatTabs>button:nth-child(2)')
+      await p.selectOption('.fightTools select','all')
+      assert.equal(await p.innerText('.fightRow.own b'),playerDamage)
       if(hasTouch)await press('#backHistory')
       else await p.keyboard.press('Escape')
       await p.waitForSelector('.historyList')

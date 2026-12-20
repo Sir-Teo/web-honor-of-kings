@@ -10,6 +10,12 @@ export function reportKeys(root){
   root.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
     const {key,target}=e
+    if(target.matches('input,select'))return
+    if(key.toLowerCase()==='t'){
+      const button=root.querySelector('.combatTabs>button[aria-pressed=false]')
+      if(button&&!e.repeat){e.preventDefault();button.focus();button.click()}
+      return
+    }
     if(['h','v'].includes(key.toLowerCase())){
       const button=root.querySelector(key.toLowerCase()==='h'?'.toggleHighlights':'.reportMvp')
       if(button&&!e.repeat){e.preventDefault();button.click()}
@@ -34,7 +40,10 @@ export function reportKeys(root){
     if(tabs.includes(target)){
       if(dx)across(tabs,true)
       if(dy<0)move(root.querySelector('.reportMvp'))
-      if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.report button:enabled'))
+      if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.combatTabs>button[aria-pressed=true]')||root.querySelector('.report button:enabled'))
+    }else if(target.matches('.combatTabs>button')){
+      if(dx)across(all('.combatTabs>button'),true)
+      if(dy)move(dy<0?current():root.querySelector('.fightTools:not([hidden]) select,.defeats:not([hidden]) summary')||root.querySelector('footer .gold'))
     }else if(target.matches('.toggleHighlights')){
       if(dx)across(all('.toggleHighlights'),false)
       if(dy)move(dy<0?current():target.closest('.board').querySelector('[data-player]'))

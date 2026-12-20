@@ -1,6 +1,6 @@
 import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
-import {bindRecaps} from './recap-ui.js'
+import {combatPanel} from './fight-report.js'
 import {golemState} from './jungle.js'
 import {bindCampGuide} from './camp-guide.js'
 import {reportKeys} from './report-keys.js'
@@ -23,7 +23,6 @@ import {bounty} from './rewards.js'
 import {formation,riverArrival} from './waves.js'
 import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
-import {combatReport} from './announcements.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
 import {items,wealth} from './equipment.js'
@@ -335,7 +334,7 @@ export function scoreboard(dialog,g,actions){
       }else select('signals')
     }
     dialog.querySelector('.results').onkeydown=e=>{
-      if(e.altKey||e.ctrlKey||e.metaKey)return
+      if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.matches('input,select'))return
       if(e.key.toLowerCase()==='j'&&report.querySelector('[data-jungle]')){
         e.preventDefault()
         if(!e.repeat)report.querySelector('[data-jungle]').click()
@@ -398,7 +397,11 @@ export function scoreboard(dialog,g,actions){
       report.querySelector('[data-ping="spell"]').focus({preventScroll:true})
       return
     }
-    if(i===3){report.innerHTML=combatReport(g,time);bindRecaps(report);return}
+    if(i===3){
+      combatPanel(report,g,time)
+      if(signals&&report.querySelector('.combatTabs'))dialog.querySelector('#scoreHint').textContent='T · Team fights'
+      return
+    }
     if(i===2){
       report.innerHTML=riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       bindPitGuides(report,g,actions.drill)
