@@ -26,7 +26,7 @@ async function main(){
             window.drawAt=seconds=>frame(last+seconds*1000)
             g.bot=g.defend=()=>{}
             g.wave=Infinity
-            Object.assign(g.player,{x:45,y:50,spawnedAt:-10,guardUntil:0})
+            Object.assign(g.player,{x:45,y:50,spawnedAt:-10,guardUntil:0,shield:400,shieldUntil:20})
           }`)
         await route.fulfill({response,body})
       })
@@ -35,6 +35,7 @@ async function main(){
         const body=(await response.text()).replace('    poseActors(t,visible)\n',`
           poseActors(t,visible)
           window.actor=models.get(player)
+          window.battleScene=scene
           window.projected=screen(player)
           window.fallback=!!flat
         `)
@@ -43,10 +44,14 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await p.click('#play')
       await p.click('.confirm button')
+      await p.evaluate(async()=>{
+        const {models}=await (await fetch('assets/shields.json')).json()
+        window.shieldX=()=>battleScene.getObjectByName(models.hero.mesh.name)?.position.x
+      })
       await p.waitForFunction(()=>{
         if(!window.drawAt)return false
         drawAt(0)
-        return !!window.actor
+        return !!window.actor&&shieldX()!=null
       })
       assert.equal(await p.evaluate(()=>fallback),flat)
       await p.keyboard.down('d')
@@ -57,7 +62,7 @@ async function main(){
           drawAt(i?1/120:0)
           const bones=Object.values(actor.bones).filter(b=>/Foot|Calf|Thigh/.test(b.name))
           return {time:game.time,x:game.player.x,model:actor.position.x,camera:fieldView.cameraCenter().x,
-            screen:projected,aim:fieldView.aim(640,360),pose:bones.flatMap(b=>b.quaternion.toArray())}
+            shield:shieldX(),screen:projected,aim:fieldView.aim(640,360),pose:bones.flatMap(b=>b.quaternion.toArray())}
         })
       })
       const stride=frames[4].x-frames[0].x
@@ -65,6 +70,7 @@ async function main(){
       for(const [i,f] of frames.entries()){
         close(f.model,frames[0].model+i*stride/4)
         close(f.camera,f.model)
+        close(f.shield,f.model)
         close(f.screen[0],640)
         close(f.screen[1],360)
         close(f.aim.x,0)
@@ -89,7 +95,7 @@ async function main(){
       const snap=await p.evaluate(()=>{drawAt(0);return actor.position.x})
       close(snap,frames[4].x)
       assert.deepEqual(errors,[])
-      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, camera, mouse targeting and reduced motion passed')
+      console.log(flat?'Canvas':'WebGL','120 Hz walk, leg animation, shield, camera, mouse targeting and reduced motion passed')
       await p.close()
     }
   }finally{await browser.close()}

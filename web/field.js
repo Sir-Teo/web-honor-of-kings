@@ -139,7 +139,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality))
   const [map,{drawHealth,bar,drawBadge,clearBars,pickBar},arrow,lightning,frost,snow,drawNumbers,drawControlParticle,drawLevel]=await Promise.all([terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality)])
   const flat=renderer?null:map
-  if(flat)canvasShields(scene,game,elevation).then(draw=>drawShields=draw).catch(console.warn)
+  if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
   const lighting=game.settings.shadows!==false?shadowStage(scene,renderer,quality):null
   const drawFlash=game.heroes.some(u=>u.common==='flash')&&await flashEffects(ctx)
   const active=game.heroes.map(u=>u.hero)
@@ -384,15 +384,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
       game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
-      golemBuffs(scene,game).then(draw=>drawCrystals=draw).catch(console.warn),
-      buffEffects(scene,game,camera).then(draw=>drawBuffs=draw),
+      golemBuffs(scene,game,displayPoint).then(draw=>drawCrystals=draw).catch(console.warn),
+      buffEffects(scene,game,camera,displayPoint).then(draw=>drawBuffs=draw),
       game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
-      healingEffects(scene,game,camera).then(draw=>drawHealing=draw),
+      healingEffects(scene,game,camera,displayPoint).then(draw=>drawHealing=draw),
       laneCoins(scene,game).then(draw=>drawCoins=draw),
       portalEffects(scene,game).then(draw=>drawPortal=draw),
-      shieldEffects(scene,game,elevation).then(draw=>drawShields=draw),
+      shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
       sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
-      targetRings(scene).then(draw=>drawTarget=draw),
+      targetRings(scene,displayPoint).then(draw=>drawTarget=draw),
       spawnEffects(scene,game).then(draw=>drawSpawn=draw),
       recallEffects(scene,game).then(draw=>drawRecall=draw),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),

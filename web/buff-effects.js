@@ -3,7 +3,7 @@ import {effectPool,sample} from './effect-pool.js'
 import {commonSkills} from './common.js'
 import {guardSpeed} from './fountain.js'
 
-export async function buffEffects(scene,game,camera){
+export async function buffEffects(scene,game,camera,point=u=>u){
   const loader=new T.TextureLoader()
   const [data,wind,ice,ember]=await Promise.all([
     fetch('assets/buff-spells.json').then(r=>r.json()),
@@ -24,6 +24,7 @@ export async function buffEffects(scene,game,camera){
       const running=active&&(u.common==='sprint'||u.common==='smite')
       const boost=guardSpeed(u,game.time)
       if(!active&&!boost)continue
+      const {x,y}=point(u)
       const left=active?u[skill.timer]-game.time:0,age=skill.duration-left
       const alpha=Math.min(1,left*4)
       if((running||boost)&&u.moving&&!reduced){
@@ -35,7 +36,7 @@ export async function buffEffects(scene,game,camera){
           trail.rotation.y=Math.atan2(u.face.x,u.face.y)
           trail.scale.fromArray(scale)
           // Anchor the leading edge at the runner's feet in world units.
-          trail.position.set(u.x,position[1],u.y)
+          trail.position.set(x,position[1],y)
           trail.translateZ(-1.91*scale[2])
         }
       }
@@ -43,7 +44,7 @@ export async function buffEffects(scene,game,camera){
       if(u.common==='cleanse'){
         for(let i=0;i<4;i++){
           const arc=arcs.take(.8*alpha)
-          arc.position.set(u.x,1.23,u.y)
+          arc.position.set(x,1.23,y)
           arc.scale.setScalar(2.4)
           arc.rotation.y=i*Math.PI/2+(reduced?0:age*3)
         }
@@ -51,13 +52,13 @@ export async function buffEffects(scene,game,camera){
         const frenzy=u.common==='frenzy'
         const [offset]=frenzy&&!reduced?sample(data.glow,age):[0]
         const light=lights.take(alpha*(frenzy?.93:.58))
-        light.position.set(u.x,.75,u.y)
+        light.position.set(x,.75,y)
         light.quaternion.copy(camera.quaternion)
         light.material.color.set(frenzy?0xff5136:0xffdc88)
         light.scale.setScalar(frenzy?35:24)
         if(frenzy){
           const flare=lights.take(alpha*.7)
-          flare.position.set(u.x+offset,.9+offset,u.y)
+          flare.position.set(x+offset,.9+offset,y)
           flare.quaternion.copy(camera.quaternion)
           flare.scale.setScalar(21)
         }

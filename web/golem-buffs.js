@@ -35,7 +35,7 @@ function crystalHighlight(scene,layer,textures){
   }
 }
 
-export async function golemBuffs(scene,game){
+export async function golemBuffs(scene,game,point=u=>u){
   const loader=new T.TextureLoader()
   const [parts,masks]=await Promise.all([
     fetch('assets/golem-buffs.json').then(r=>r.json()),
@@ -57,12 +57,13 @@ export async function golemBuffs(scene,game){
     for(const {key,highlight,ground,size,part,pool,rotation,scale,rate} of effects){
       for(const u of game.heroes){
         if(!(u[key]>t)||hidden.has(u)||!visible(u))continue
+        const {x,y}=point(u)
         const halo=ground.take()
-        halo.position.set(u.x,.09,u.y)
+        halo.position.set(x,.09,y)
         halo.scale.copy(size)
         halo.quaternion.fromArray(part.ground.rotation)
         const mesh=pool.take()
-        mesh.position.set(u.x,.1,u.y)
+        mesh.position.set(x,.1,y)
         mesh.scale.copy(scale)
         mesh.rotation.set(0,reduced?0:rate*(golemBuffDuration+t-u[key]),0)
         mesh.quaternion.multiply(rotation)

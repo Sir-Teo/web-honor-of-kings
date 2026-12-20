@@ -37,7 +37,7 @@ export function targetMarker(game,lock,impact){
   return marker
 }
 
-export async function targetRings(scene){
+export async function targetRings(scene,point=u=>u){
   const loader=new T.TextureLoader()
   const [{mesh,styles},normal,precise]=await Promise.all([
     fetch('assets/target-rings.json').then(r=>r.json()),
@@ -51,7 +51,8 @@ export async function targetRings(scene){
       const {scale,tint,multiplier}=styles[style][mode]
       const ring=pools[mode].take(Math.min(1,tint[3]*multiplier))
       ring.name='Target '+mode+' '+style
-      ring.position.set(target.x,.14,target.y)
+      const {x,y}=point(target)
+      ring.position.set(x,.14,y)
       ring.rotation.x=-Math.PI/2
       // The source plane spans half a unit. Convert to battlefield scale.
       ring.scale.fromArray(scale).multiplyScalar(2)

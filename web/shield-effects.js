@@ -5,7 +5,7 @@ import {soulActive} from './lu-bu.js'
 import {canvasStage} from './canvas-stage.js'
 import {groundAspect} from './terrain.js'
 
-export async function shieldEffects(scene,game,elevation){
+export async function shieldEffects(scene,game,elevation,point=u=>u){
   const loader=new T.TextureLoader()
   const [{models,hero,tower},band,streak,glint]=await Promise.all([
     fetch('assets/shields.json').then(r=>r.json()),
@@ -18,10 +18,11 @@ export async function shieldEffects(scene,game,elevation){
   }
   function place(key,u,size,height,color,opacity){
     const mesh=pools[key].take(opacity),node=models[key]
+    const {x,y}=point(u)
     mesh.position.fromArray(node.position)
-    mesh.position.x+=u.x
+    mesh.position.x+=x
     mesh.position.y+=height
-    mesh.position.z+=u.y
+    mesh.position.z+=y
     mesh.quaternion.fromArray(node.rotation)
     mesh.scale.fromArray(node.scale).multiplyScalar(size)
     mesh.material.color.set(color)
@@ -72,10 +73,10 @@ export async function shieldEffects(scene,game,elevation){
 
 // Share WebGL's pool, color, opacity and UV animation. Only rasterize
 // active shells and reuse the same small surface across all recipients.
-export async function canvasShields(scene,game,elevation){
+export async function canvasShields(scene,game,elevation,point=u=>u){
   const layers=new T.Group()
   scene.add(layers)
-  const update=await shieldEffects(layers,game,elevation)
+  const update=await shieldEffects(layers,game,elevation,point)
   const camera=new T.OrthographicCamera(-3,3,3,-3,.1,24)
   const offset=new T.Vector3(0,10*groundAspect,10*Math.sqrt(1-groundAspect**2))
   camera.position.copy(offset)

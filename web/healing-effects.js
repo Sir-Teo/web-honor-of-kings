@@ -9,7 +9,7 @@ export function pulseVisible(fx,hidden){
     (!fx.channel||u[fx.channel]===fx.until)
 }
 
-export async function healingEffects(scene,game,camera){
+export async function healingEffects(scene,game,camera,point=u=>u){
   const loader=new T.TextureLoader()
   const [data,band,streak]=await Promise.all([
     fetch('assets/healing.json').then(r=>r.json()),
@@ -26,7 +26,7 @@ export async function healingEffects(scene,game,camera){
   return (hidden,visible,reduced)=>{
     for(const fx of game.fx){
       if(fx.kind!=='healing'||!pulseVisible(fx,hidden)||!visible(fx.target))continue
-      const u=fx.target,t=(game.time-fx.start)/fx.duration
+      const u=point(fx.target),t=(game.time-fx.start)/fx.duration
       const fade=Math.min(1,(1-t)*2),rise=reduced?.45:t
       const ring=rings.take(.58*fade)
       ring.rotation.x=-Math.PI/2
