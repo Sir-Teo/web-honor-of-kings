@@ -1,5 +1,8 @@
 import {firstRespawn} from './ace.js'
 import {laneNames} from './shadow.js'
+import {notifyMotion} from './assets/notify-motion.js'
+
+const visibleSeconds=(notifyMotion.alpha.length-1)/notifyMotion.rate
 
 const bosses=new Map([
   ['Tyrant',['tyrant','Reign']],
@@ -52,16 +55,17 @@ export function bannerFeed(g){
         if(ace?.event!==last)ace={event:last,fallen:g.heroes.filter(u=>u.team===last.aceTeam)}
         return ace
       }
-      if(age<2.6&&ace?.event!==last){
+      if(age<visibleSeconds&&ace?.event!==last){
         if(active&&g.time-start<.75)pending.unshift(active)
         active=null
         return last
       }
     }
-    if(active&&g.time-start<2.6)return active.banner
+    if(active&&g.time-start<visibleSeconds)return active.banner
     while(pending.length&&g.time-pending[0].time>=6)pending.shift()
     active=pending.shift()
     start=g.time
+    if(active)active.banner.at=start
     return active?.banner
   }
 }

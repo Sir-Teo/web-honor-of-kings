@@ -9,7 +9,7 @@ def export_kill_notify():
     data, _, curves, _ = prefab('f81463b9aa4bc24d', 'Form_Battle_Part_KillNotify', 'notify')
     objects = list(UnityPy.load(data).objects)
     names = {o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
-    tints, images = {}, set()
+    tints, images, plates = {}, set(), set()
     for o in objects:
         if o.type.name=='MonoBehaviour':
             raw = o.get_raw_data()
@@ -21,6 +21,8 @@ def export_kill_notify():
             if node=='Red_Trail' and len(raw)==500:
                 assert b'Battle_KillNotify_Dead.png' in raw
                 images.add(node)
+            if node.startswith('KillNotify_Bg_Big_') and b'Battle_KillNotify_Stage' in raw:
+                images.add(node)
         elif o.type.name=='RectTransform':
             r = o.read()
             node = names[r.m_GameObject.path_id]
@@ -28,10 +30,11 @@ def export_kill_notify():
                 diameter = r.m_SizeDelta.x
                 assert diameter==r.m_SizeDelta.y==62
                 offset = -r.m_AnchoredPosition.x
-            if node=='KillNotify_Bg_Blue':
-                width = r.m_SizeDelta.x
-                assert width==400
-    assert 'Red_Trail' in images and offset==198
+            if node.startswith('KillNotify_Bg_Big_'):
+                plates.add((r.m_SizeDelta.x,r.m_SizeDelta.y))
+    assert images=={'Red_Trail','KillNotify_Bg_Big_Blue','KillNotify_Bg_Big_Purple','KillNotify_Bg_Big_Orange'}
+    (width,height), = plates
+    assert (width,height,offset)==(568,52,198)
     rate = 30
     def banner(name,key):
         return curves('KillNotify_Sub',name,key,rate)
@@ -58,7 +61,7 @@ def export_kill_notify():
                   distance=name_track('VictimName'), killer=player['KillerName','m_Alpha'],
                   victim=player['VictimName','m_Alpha'])
     assert all(len(values)>end for values in tracks.values())
-    motion = dict(rate=rate, width=width, diameter=diameter, offset=offset,
+    motion = dict(rate=rate, width=width, height=height, diameter=diameter, offset=offset,
                   blue=tints['VictimNameText'], red=tints['KillerNameText'],
                   **{k:v[:end+1] for k,v in tracks.items()})
     (out/'notify-motion.js').write_text('export const notifyMotion='+json.dumps(motion,separators=(',',':'))+'\n')

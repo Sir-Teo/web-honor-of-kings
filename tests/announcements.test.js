@@ -7,7 +7,7 @@ import {notifyMotion as motion} from '../web/assets/notify-motion.js'
 
 test('two-head battle tracks retain the visible samples of the 30 fps APK clips',()=>{
   assert.equal(motion.rate,30)
-  assert.deepEqual([motion.width,motion.diameter,motion.offset],[400,62,198])
+  assert.deepEqual([motion.width,motion.height,motion.diameter,motion.offset],[568,52,62,198])
   for(const track of Object.values(motion).filter(Array.isArray))assert.equal(track.length,61)
   assert.deepEqual(motion.alpha.slice(0,6),[0,.104,.352,.648,.896,1])
   assert.equal(motion.low[1],1)
@@ -74,12 +74,18 @@ test('an enemy tower and a boss share the banner in order while a hero kill has 
   const first=kill(p,foes[0])
   assert.equal(next(),first)
   g.objectives.push({name:'Dark Tyrant',by:foes[1].hero.name,time:.4,team:1})
-  g.time=2.8
+  g.time=2.29
   assert.equal(next(),first)
-  g.time=3
-  assert.equal(next().icon,'notify-tower-red')
-  g.time=5.7
-  assert.equal(next().icon,'notify-tyrant-dark')
+  g.time=2.31
+  const resumed=next()
+  assert.equal(resumed.icon,'notify-tower-red')
+  assert.equal(resumed.at,g.time)
+  g.time=4.3
+  assert.equal(next(),resumed)
+  g.time=4.32
+  const boss=next()
+  assert.equal(boss.icon,'notify-tyrant-dark')
+  assert.equal(boss.at,g.time)
   assert.match(next().detail,/Red .*Reign/)
   g.time=8.5
   assert.equal(next(),undefined)

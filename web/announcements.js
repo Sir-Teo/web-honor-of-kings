@@ -6,6 +6,7 @@ import {firstRespawn} from './ace.js'
 import {art} from './heroes.js'
 import {laneNames} from './shadow.js'
 import {sendSignal,liveCall,threatenedStructure,signalCooling} from './signals.js'
+import {notifyMotion as clip} from './assets/notify-motion.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
 const side=e=>e.team===2?'neutral':e.team?'red':'blue'
@@ -74,14 +75,49 @@ function defenseAlert(g,d){
   return button
 }
 
+// Reserve 21 em between the outer edges of the portrait rings. The plate
+// continues past the rings on both sides, including the transparent ends.
+const extent=clip.offset*2+clip.diameter
+const unit=21/extent
+function playNotice(node,event,g,reduced){
+  const style=node.style,kill=!!event.victim
+  if(kill){
+    style.width=clip.width*unit+'em'
+    style.setProperty('--plateHeight',clip.height*unit+'em')
+    style.setProperty('--head',100*clip.diameter/clip.width+'%')
+    style.setProperty('--headInset',50*(1-extent/clip.width)+'%')
+    style.setProperty('--blueName',clip.blue)
+    style.setProperty('--redName',clip.red)
+  }
+  let previous
+  return ()=>{
+    const eco=g.settings.quality==='eco'
+    const frame=reduced.matches?clip.rate:Math.max(0,Math.min(clip.alpha.length-1,Math.floor((g.time-event.at)*clip.rate+1e-6)))
+    // No layout or style writes during the hold.
+    const pose=frame>=23&&frame<=50?23:frame
+    if(previous===pose)return
+    previous=pose
+    style.opacity=(kill&&eco?clip.low:clip.alpha)[pose]
+    if(!kill)return
+    style.setProperty('--nameShift',clip.distance[pose]*unit/.93+'em')
+    style.setProperty('--killerAlpha',Math.max(0,clip.killer[pose]))
+    style.setProperty('--victimAlpha',Math.max(0,clip.victim[pose]))
+    style.setProperty('--assistAlpha',clip.assists[pose])
+    style.setProperty('--slashAlpha',eco?1:clip.slashAlpha[pose])
+    style.setProperty('--slashScale',eco?1:clip.slash[pose])
+  }
+}
+
 export function announcement(el,g){
   const next=bannerFeed(g)
-  let shown,countdown
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let shown,countdown,advance
   return target=>{
     const current=next()
     if(!current&&target&&!(g.call?.objective===target&&liveCall(g))){
       if(shown!==target||!el.firstChild){
         shown=target
+        advance=null
         el.replaceChildren(defenseAlert(g,target))
       }
       const button=el.firstChild
@@ -99,13 +135,15 @@ export function announcement(el,g){
           <small>${enemy?'Enemy':'Allied'} team down · First respawn in <time></time></small></div>`
         countdown=el.querySelector('time')
         shown=current
+        advance=null
       }
       const left=respawnSeconds(firstRespawn(g,current.event.aceTeam),g.time)+'s'
       if(countdown.textContent!==left)countdown.textContent=left
       return
     }
-    if(shown===current)return
+    if(shown===current)return advance?.()
     shown=current
+    advance=null
     if(!current){el.replaceChildren();return}
     const {team,victim,title,tier,by,icon,detail}=current
     const tint=icon?(team?'red':'mini-blue'):team===2?'purple':tier===3?'gold':tier===2?'purple':team?'red':'blue'
@@ -114,14 +152,17 @@ export function announcement(el,g){
       el.innerHTML=`<div class="objective ${side(current)}" style="${skin}">
         ${actor(g,current)}<strong>${title}</strong><img src="assets/${icon}.png" alt="">
         <small>${detail}</small></div>`
-      return
+      advance=playNotice(el.firstElementChild,current,g,reduced)
+      return advance()
     }
     const killer=actor(g,current)
     const assists=current.assists.length?
       `<span class="assistHeads" role="group" aria-label="Assists">${current.assists.map(portrait).join('')}</span>`:'›'
     el.innerHTML=`<div class="defeatNotice ${side(current)}" style="${skin}">
       ${killer?`<span class="sourceHead">${killer}</span>`:''}<strong>${title}</strong><span class="victimHead">${portrait(victim)}</span>
-      <small><span>${by}</span> ${assists} <span>${victim.name}</span></small></div>`
+      <small><span class="killerName">${by}</span> ${assists} <span class="victimName">${victim.name}</span></small></div>`
+    advance=playNotice(el.firstElementChild,current,g,reduced)
+    advance()
   }
 }
 
