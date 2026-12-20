@@ -399,7 +399,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
       const minimum=Math.min(bar.width,186*.32)
       bar.width=Math.max(minimum,bar.width*(1-.25*Math.min(1,(bar.density-2)/3)))
     }
-    const {u,x,y,width}=bar,k=Math.max(.32,width/186)
+    const {u,y,width}=bar,k=Math.max(.32,width/186)
     const badge=bar.channel||status(u,t)?30:bar.selection?28:leveling(u,player,t)?38:u===player&&brush(u)?24:0
     const name=!badge&&showName(u,player,names)
     // In a team fight, fit the optional text after the HP, level and
@@ -420,7 +420,12 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const marks=u.mark?.until>t&&u.mark.left?31*k+1.5*Math.max(11,24*k):0
     const casting=u.recall>t?belowMana+5:0
     const bottom=Math.ceil(Math.max(gauge,marks,casting,a?.bottom||0,43*k))+2
-    const left=Math.max(149*k,a?-a.left:0),right=Math.max(97*k,a?.right||0)
+    const left=Math.max(149*k,a?-a.left:0),right=Math.max(97*k,a?.right||0,badge?43:0)
+    // Keep visible control labels and stack digits on screen as one group.
+    // Off-camera heroes are handled by the separate edge warning.
+    if((badge||a)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
+      bar.x=Math.min(screenWidth-right-2,Math.max(left+2,bar.x))
+    const x=bar.x
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
     // Keep the watched bar anchored when a different character runs
     // underneath it. Other bars can make room for the entire group.

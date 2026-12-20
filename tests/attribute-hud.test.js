@@ -103,7 +103,8 @@ test('the single self slot selects live debuffs before stacks and temporary stat
 test('bars reserve the entire digit, flip near the edge and leave targets clear',()=>{
   const g=make(109),u=g.player,v=g.heroes[5],renderer=attributeRenderer(data)
   strike(g,u,v)
-  for(const width of [48,65,105])for(const x of [160,297]){
+  v.stun=1
+  for(const width of [48,65,105])for(const x of [4,160,297]){
     const bounds=[],b={u:v,x,y:100,width}
     const a=attributeLayout(b,data.hero,320)
     assert.equal(a.dx<0,x===297)
@@ -111,7 +112,8 @@ test('bars reserve the entire digit, flip near the edge and leave targets clear'
     const k=Math.max(.32,width/186)
     assert.ok(a.left>=93*k||a.right<=-149*k)
     placeBars([b],u,0,bounds,null,null,320,u,[],renderer)
-    assert.ok(bounds[0].left<=x+a.left&&bounds[0].right>=x+a.right)
+    assert.ok(bounds[0].left<=b.x+a.left&&bounds[0].right>=b.x+a.right)
+    assert.ok(bounds[0].left>=0&&bounds[0].right<=320&&b.x>=41&&b.x+41<=320)
     assert.ok(bounds[0].top<=b.y+a.top&&bounds[0].bottom>=b.y+a.bottom)
   }
 })
