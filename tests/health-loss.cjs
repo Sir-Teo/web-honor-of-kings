@@ -1,15 +1,23 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(8000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('    poseActors(t,visible)',`
+          poseActors(t,visible)
+          window.victim=models.get(game.heroes[5])
+        `)
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
@@ -39,20 +47,27 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.sprites?.Battle_bgHp_Select2&&sprites.Battle_redHp_deductionHigh&&sprites.Battle_greenHp_deduction)
+      assert.deepEqual(await p.evaluate(()=>Array.from(victim.hurtColor.value)),[1,1,1,1.5])
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.waitForFunction(()=>victim.hurtColor.value[0]===0)
+      await p.emulateMedia({reducedMotion:'no-preference'})
+      await p.waitForFunction(()=>victim.hurtColor.value[0]===1)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/loss-'+width+'.jpg'})
       const high=await p.evaluate(()=>sprites.Battle_redHp_deductionHigh)
       await p.evaluate(()=>{game.time+=.4;window.sprites={}})
       await p.waitForFunction(()=>sprites.Battle_redHp_deduction)
+      assert.equal(await p.evaluate(()=>victim.hurtColor.value[0]),0)
       assert.ok(Math.abs(await p.evaluate(()=>sprites.Battle_redHp_deduction)/high-.3)<.01)
       await p.evaluate(()=>{game.time+=.2;window.sprites={}})
       await p.waitForFunction(()=>sprites.Battle_bgHp_Select2)
       assert.deepEqual(await p.evaluate(()=>Object.keys(sprites).sort()),['Battle_bgHp_Select2','Battle_bgHp_Value2'])
       await p.evaluate(()=>{
+        game.hurt(game.player,game.heroes[5],30,false,true)
         game.heroes[5].hiddenUntil=game.time+5
         game.heroes[5].revealed=0
         window.sprites={}
       })
-      await p.waitForFunction(()=>!game.input.lock)
+      await p.waitForFunction(()=>!game.input.lock&&!victim.visible)
       assert.deepEqual(await p.evaluate(()=>Object.keys(sprites)),[])
       assert.deepEqual(errors,[])
       console.log(width,height,'post-shield damage sprites, decay and lock passed')
