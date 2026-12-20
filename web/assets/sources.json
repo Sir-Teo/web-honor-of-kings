@@ -4647,22 +4647,6 @@
     "key": "082790e29ac1572b",
     "sha256": "5f68956c2c6191ae366bf171e4aa58b2fe6c3a347744c5dec20fb3b9df7fc17c"
   },
-  "arthur/floor/Mesh": {
-    "key": "3d9b845d4f1b967b",
-    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
-  },
-  "arthur/floor/Material": {
-    "key": "f01ddf6c62f5cf1d",
-    "sha256": "cdc8a44821350c5171d44d3342257418a1dc351c7a1d82f350746612b2c5d273"
-  },
-  "arthur/floor/Texture2D": {
-    "key": "6041db10727511a8",
-    "sha256": "a0eeb0967c4ff98e976250505db3eba6ef97df5ccfd226883aedb0aa103ad74c"
-  },
-  "arthur/floor/prefab": {
-    "key": "4bbb726079a7079d",
-    "sha256": "666a092f74fe5d4a0dab2ffe33ca46a265058203fae9c199b8b8ec808e914819"
-  },
   "arthur/charge/Mesh": {
     "key": "9d41f77a6f2c2e22",
     "sha256": "f86f8289226ce2a57e0d9d08f1e279ce5a74d8d586a7d6a747286d9940361450"
@@ -4711,33 +4695,17 @@
     "key": "731953d741ae9eb8",
     "sha256": "329209023a6769803e74b8468261ad9f6646d9eba7b9d442433355057ae7016c"
   },
-  "arthur/seal/Mesh": {
-    "key": "0552d149b787f658",
-    "sha256": "cb30609e3a2139ce0822d48a5d3c398ee7410bd5374b34da9081b0d5cf3623b4"
-  },
-  "arthur/seal/Material": {
-    "key": "f7d73a774537d29a",
-    "sha256": "77b6743b8f335e04debefcb5aa77d7a0d4ce87c2411a9c3280aa1ab92c0949cf"
-  },
-  "arthur/seal/Texture2D": {
-    "key": "7b2d419149d1fe94",
-    "sha256": "3888d91e332c9294e77bf956a4b0598c44cf9ae83e4db3a9c593cbc4fb5c1fe5"
-  },
-  "arthur/seal/prefab": {
-    "key": "7489884c66fae857",
-    "sha256": "f40c39c8ec62eeb49f2c213477787c6dcfb8cd3c527e2fa2a159c4b3985116d1"
-  },
   "arthur/halo/Mesh": {
     "key": "db62907b2913bcc8",
     "sha256": "44ce56cee349dc292107d247b17b260dc368b32973818eb9a49e6a816b29bbca"
   },
   "arthur/halo/Material": {
-    "key": "952dea5627f01637",
-    "sha256": "bb81575b762228f53d9bff4eee2071108250ac36feebe790d5a19fd24525b570"
+    "key": "428e6f12504d820d",
+    "sha256": "bc6b5ac3b9978be8bea30931164d65b52fd6e07eb02d7cfd26e2bf2e10ece080"
   },
   "arthur/halo/Texture2D": {
-    "key": "f3e934aac1c631eb",
-    "sha256": "38288887afb783a376cdb83b960d799b5b41a7a72d7f0396216b46927beb7e72"
+    "key": "6e2e06a7bce98e78",
+    "sha256": "c89ee31b11c94048319ae331b8c7c58ec7fd920f2119cde67879b24580e4ec58"
   },
   "arthur/halo/prefab": {
     "key": "2ada741fb848436a",
@@ -4758,22 +4726,6 @@
   "arthur/mark/prefab": {
     "key": "288c9597baad5ed0",
     "sha256": "edc956eaebaa737c12d9214ed82c07f4f080ecbe69178c8697aa5d1437dc7e95"
-  },
-  "arthur/ray/Mesh": {
-    "key": "2dc23a315f6ef3bb",
-    "sha256": "fc7d72b210ed2a51f9c66a6834a9caccd7610f3cffc35b00d4c70423fee999b4"
-  },
-  "arthur/ray/Material": {
-    "key": "dd726f96ef3736c1",
-    "sha256": "7313a03677c5e76b0104ae022a655067edf55c9eaeca48a8b4680cd8e8847c67"
-  },
-  "arthur/ray/Texture2D": {
-    "key": "cabf8204d8bedc26",
-    "sha256": "299c7fccc2efa04dfbdd26d5997ab122e45a89638414775100f76feab99a7846"
-  },
-  "arthur/ray/prefab": {
-    "key": "2ada741fb848436a",
-    "sha256": "5972a996999484d114fde389bf7eefb6f865fecf3420ad8bd048f80bc8449643"
   },
   "arthur-shield.png": {
     "key": "5e65d39dcc559070",
@@ -21362,5 +21314,173 @@
   "arthur/whirl/low": {
     "key": "7c2a86ccee3ad152",
     "sha256": "1fcb2b94f75669ca09ee7499208d201d6b02a4120a96a50dc5756dea0198ac41"
+  },
+  "arthur/excalibur/prefab": {
+    "key": "2ada741fb848436a",
+    "sha256": "5972a996999484d114fde389bf7eefb6f865fecf3420ad8bd048f80bc8449643"
+  },
+  "arthur/excalibur/beam/Mesh": {
+    "key": "2dc23a315f6ef3bb",
+    "sha256": "fc7d72b210ed2a51f9c66a6834a9caccd7610f3cffc35b00d4c70423fee999b4"
+  },
+  "arthur/excalibur/beam/Material": {
+    "key": "dd726f96ef3736c1",
+    "sha256": "7313a03677c5e76b0104ae022a655067edf55c9eaeca48a8b4680cd8e8847c67"
+  },
+  "arthur/excalibur/beam/Texture2D": {
+    "key": "cabf8204d8bedc26",
+    "sha256": "299c7fccc2efa04dfbdd26d5997ab122e45a89638414775100f76feab99a7846"
+  },
+  "arthur/excalibur/beam/prefab": {
+    "key": "2ada741fb848436a",
+    "sha256": "5972a996999484d114fde389bf7eefb6f865fecf3420ad8bd048f80bc8449643"
+  },
+  "arthur/excalibur/rim/Mesh": {
+    "key": "db62907b2913bcc8",
+    "sha256": "44ce56cee349dc292107d247b17b260dc368b32973818eb9a49e6a816b29bbca"
+  },
+  "arthur/excalibur/rim/Material": {
+    "key": "428e6f12504d820d",
+    "sha256": "bc6b5ac3b9978be8bea30931164d65b52fd6e07eb02d7cfd26e2bf2e10ece080"
+  },
+  "arthur/excalibur/rim/Texture2D": {
+    "key": "6e2e06a7bce98e78",
+    "sha256": "c89ee31b11c94048319ae331b8c7c58ec7fd920f2119cde67879b24580e4ec58"
+  },
+  "arthur/excalibur/rim/prefab": {
+    "key": "2ada741fb848436a",
+    "sha256": "5972a996999484d114fde389bf7eefb6f865fecf3420ad8bd048f80bc8449643"
+  },
+  "arthur/excalibur/floor/Mesh": {
+    "key": "dce603fe4e0235b6",
+    "sha256": "badb7354febca96c0e92b3b85423f4e3260849735a25bfc3b60e41fe7f444caa"
+  },
+  "arthur/excalibur/floor/Material": {
+    "key": "952dea5627f01637",
+    "sha256": "bb81575b762228f53d9bff4eee2071108250ac36feebe790d5a19fd24525b570"
+  },
+  "arthur/excalibur/floor/Texture2D": {
+    "key": "f3e934aac1c631eb",
+    "sha256": "38288887afb783a376cdb83b960d799b5b41a7a72d7f0396216b46927beb7e72"
+  },
+  "arthur/excalibur/floor/prefab": {
+    "key": "2ada741fb848436a",
+    "sha256": "5972a996999484d114fde389bf7eefb6f865fecf3420ad8bd048f80bc8449643"
+  },
+  "arthur/excalibur/impact/prefab": {
+    "key": "af65eb299d12ce93",
+    "sha256": "52e3a1afe38e67070b3b1188efb9308ddac9f074e06b1f0985a4d57b9948cff8"
+  },
+  "arthur/excalibur/impact/shaft/Mesh": {
+    "key": "20160e283252b26f",
+    "sha256": "18b29fc4508a4d21e407f4fbaae312d9611bedf94bf719d56f32cd8bc35a1f0d"
+  },
+  "arthur/excalibur/impact/shaft/Material": {
+    "key": "974e619b65c4fd53",
+    "sha256": "99bd810f83929138b9234433b4894815b7380e2c845d17150b6e59677a77d437"
+  },
+  "arthur/excalibur/impact/shaft/Texture2D": {
+    "key": "40c740bb12801fc4",
+    "sha256": "a8aa1478a445bc9da141ab13dc205a910dd0f4230e6d98ade0a9ac7e2e56c1f0"
+  },
+  "arthur/excalibur/impact/shaft/prefab": {
+    "key": "af65eb299d12ce93",
+    "sha256": "52e3a1afe38e67070b3b1188efb9308ddac9f074e06b1f0985a4d57b9948cff8"
+  },
+  "arthur/excalibur/impact/burst/Mesh": {
+    "key": "3d9b845d4f1b967b",
+    "sha256": "5464daf3c06bfb17b97b08fa4544fba31dac682d42f2cc8af0661a8c6720cd19"
+  },
+  "arthur/excalibur/impact/burst/Material": {
+    "key": "f44e895b26c2b0fb",
+    "sha256": "fa909ae8b9b1396efc4c2106bc637099f274ad8d81141c62ae48129399334221"
+  },
+  "arthur/excalibur/impact/burst/Texture2D": {
+    "key": "e12c5293136866b6",
+    "sha256": "d50548bdda7d475afb6efd92a3696a597d8989f127c4682261021413e70f8c4c"
+  },
+  "arthur/excalibur/impact/burst/prefab": {
+    "key": "af65eb299d12ce93",
+    "sha256": "52e3a1afe38e67070b3b1188efb9308ddac9f074e06b1f0985a4d57b9948cff8"
+  },
+  "arthur/excalibur-low/prefab": {
+    "key": "7489884c66fae857",
+    "sha256": "f40c39c8ec62eeb49f2c213477787c6dcfb8cd3c527e2fa2a159c4b3985116d1"
+  },
+  "arthur/excalibur-low/floor/Mesh": {
+    "key": "dce603fe4e0235b6",
+    "sha256": "badb7354febca96c0e92b3b85423f4e3260849735a25bfc3b60e41fe7f444caa"
+  },
+  "arthur/excalibur-low/floor/Material": {
+    "key": "f7d73a774537d29a",
+    "sha256": "77b6743b8f335e04debefcb5aa77d7a0d4ce87c2411a9c3280aa1ab92c0949cf"
+  },
+  "arthur/excalibur-low/floor/Texture2D": {
+    "key": "7b2d419149d1fe94",
+    "sha256": "3888d91e332c9294e77bf956a4b0598c44cf9ae83e4db3a9c593cbc4fb5c1fe5"
+  },
+  "arthur/excalibur-low/floor/prefab": {
+    "key": "7489884c66fae857",
+    "sha256": "f40c39c8ec62eeb49f2c213477787c6dcfb8cd3c527e2fa2a159c4b3985116d1"
+  },
+  "arthur/excalibur-low/column/Mesh": {
+    "key": "0552d149b787f658",
+    "sha256": "cb30609e3a2139ce0822d48a5d3c398ee7410bd5374b34da9081b0d5cf3623b4"
+  },
+  "arthur/excalibur-low/column/Material": {
+    "key": "33058f8301f35eac",
+    "sha256": "adbcbcd8f0cdf57d6e0360a6f094a5fe2a74650ac56d58c5cde027cf268ec0ba"
+  },
+  "arthur/excalibur-low/column/Texture2D": {
+    "key": "980b84898a95030e",
+    "sha256": "ddf3790a5547f801228e97e7057024bc03c4207785f2f20259d93dc2cf3ef4b9"
+  },
+  "arthur/excalibur-low/column/prefab": {
+    "key": "7489884c66fae857",
+    "sha256": "f40c39c8ec62eeb49f2c213477787c6dcfb8cd3c527e2fa2a159c4b3985116d1"
+  },
+  "arthur/excalibur-low/controller": {
+    "key": "03a394ad714052aa",
+    "sha256": "591e9b184f9ddb66a85c358562be9291609cf97fc6a38c356897812c38aeec58"
+  },
+  "arthur/excalibur-low/motion": {
+    "key": "55bd40aae7fae992",
+    "sha256": "e36b7e0c69a5cfa514e1563ce29a6603c5864e3272fef281a235b40f2ecfc051"
+  },
+  "arthur/excalibur-low/circle/Mesh": {
+    "key": "0ec59cd95c0d7c1d",
+    "sha256": "9dfe28c1d5088a7d24320f79e9c34db09ded1a5591b9bc5349e63bb2dc5a702e"
+  },
+  "arthur/excalibur-low/circle/Material": {
+    "key": "77429206c5fc181e",
+    "sha256": "9c4230f75350de77d7c3bcd0539a2ee66ff96f217e5e37dc911203f2cc3eab70"
+  },
+  "arthur/excalibur-low/circle/Texture2D": {
+    "key": "1c39e5608e6c0fcb",
+    "sha256": "183ebb5771bc563e706da346434a2c22dc76e6afce2ab96ad8abd91fcf368157"
+  },
+  "arthur/excalibur-low/circle/prefab": {
+    "key": "7489884c66fae857",
+    "sha256": "f40c39c8ec62eeb49f2c213477787c6dcfb8cd3c527e2fa2a159c4b3985116d1"
+  },
+  "arthur/excalibur-low/impact/prefab": {
+    "key": "f4c67501e6469be4",
+    "sha256": "fd326578773a2bdf4b11f630d5fff8b4a3e2c2a88bb572c6d090cb76b6d8278d"
+  },
+  "arthur/excalibur-low/impact/burst/Mesh": {
+    "key": "92e4789c40847284",
+    "sha256": "03ad72414b05e171e677cd10b8313c2c8b5e57b52d8dbebc7c49aeddb72cf287"
+  },
+  "arthur/excalibur-low/impact/burst/Material": {
+    "key": "9c0cdca10e039488",
+    "sha256": "d0c39f231719025214f34c90898714771f0d5e754012d0d8859d5d6498eba5c0"
+  },
+  "arthur/excalibur-low/impact/burst/Texture2D": {
+    "key": "8d36fcc4ffa8fc81",
+    "sha256": "e8d7be455ed2d7364a105a14b38b1f64d7ca4b70d89d44683ca8402e2c1bf01f"
+  },
+  "arthur/excalibur-low/impact/burst/prefab": {
+    "key": "f4c67501e6469be4",
+    "sha256": "fd326578773a2bdf4b11f630d5fff8b4a3e2c2a88bb572c6d090cb76b6d8278d"
   }
 }

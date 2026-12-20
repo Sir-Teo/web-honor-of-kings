@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [quality,flat] of [['standard',false],['high',true],['eco',true]]){
+    for(const [quality,flat] of [['standard',false],['high',true],['eco',false],['eco',true]]){
       const low=quality==='eco'
       const p=await browser.newPage({viewport:flat?{width:844,height:390}:{width:1280,height:720},
         hasTouch:flat,reducedMotion:'no-preference'})
@@ -23,8 +23,8 @@ async function run(){
         const response=await route.fetch()
         const source=await response.text()
         const body=file==='client'?source
-          .replace('let t=(now-played)/1000','let t=skillSlot===1 ? .39 : (now-played)/1000')
-          .replace('renderer.render(scene,camera)','window.preview=model.shields;renderer.render(scene,camera)')
+          .replace('let t=(now-played)/1000','let t=skillSlot===1 ? .39 : skillSlot===2 ? .61 : (now-played)/1000')
+          .replace('renderer.render(scene,camera)','window.preview=model.shields;window.heroModel=model;renderer.render(scene,camera)')
           :source.replace('    poseActors(t,visible)','    poseActors(t,visible);window.frame={flat:!!flat,skillScene,fx,reduced}')
         await route.fulfill({response,body})
       })
@@ -37,9 +37,15 @@ async function run(){
       const count=low?1:3
       assert.equal(await p.evaluate(mesh=>preview.children.filter(o=>o.visible&&o.name===mesh).length,mesh),count)
       const capture=async name=>{
-        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'whirl-'+quality+name+'.jpg'})
+        const tier=low&&!flat?'eco-desktop':quality
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'whirl-'+tier+name+'.jpg'})
       }
       await capture('stage')
+      const floor='yuanxuanze_van_01'
+      const wall=low?'yase_Cylinder_CPhgz_wzj_001_globle':'yuanzhu_van_01'
+      await press('.skills button[title="Might of Excalibur"]')
+      await p.waitForFunction(names=>names.every(n=>heroModel.getObjectByName(n)?.visible),[floor,wall])
+      await capture('seal-stage')
       await press('.draft .back')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
@@ -54,6 +60,14 @@ async function run(){
         beginRecording(g)
         if(!g.cast(g.player,1,{x:1,y:0}))throw Error('cast failed')
         for(let i=0;i<160;i++){g.tick(1/30);captureFrame(g)}
+        Object.assign(g.heroes[5],{x:g.player.x+4,y:g.player.y,shield:0,spawnedAt:0})
+        if(!g.cast(g.player,2,{x:1,y:0}))throw Error('leap failed')
+        for(let i=0;i<175;i++){
+          g.tick(1/30)
+          captureFrame(g)
+          window.contact??=g.fx.find(f=>f.arthur==='seal')?.start
+        }
+        if(!window.contact)throw Error('no seal recorded')
         const root=document.createElement('div')
         root.className='trackField'
         root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'
@@ -78,9 +92,30 @@ async function run(){
       assert.equal((await sample(34.95)).length,count)
       assert.deepEqual(await sample(35.1),[])
       assert.deepEqual(await sample(30.39),a)
+      const seal=t=>p.evaluate(({t,names})=>{
+        stage.draw(window.contact+t,0)
+        return frame.skillScene.children.filter(m=>m.visible&&names.includes(m.name))
+          .map(m=>[m.name,m.scale.x,m.scale.z,m.material.map.offset.y,m.material.opacity,
+            ...m.position.toArray(),...m.material.map.repeat.toArray()])
+      },{t,names:[floor,wall,'guang_van_01','liu_van_02','daoguang_van_11']})
+      assert.deepEqual(await seal(-.05),[])
+      const impact=await seal(.24)
+      assert.equal(impact.length,3,JSON.stringify(impact))
+      assert.ok(impact.some(([name,width])=>name===floor&&Math.abs(width-5)<.0001))
+      assert.deepEqual(impact.find(m=>m[0]===floor).slice(-2),[.5,.5])
+      await capture('seal-impact')
+      const field=await seal(1.2)
+      assert.equal(field.length,low?3:2)
+      await capture('seal-field')
+      if(low)assert.notEqual(impact.find(m=>m[0]===wall)[3],field.find(m=>m[0]===wall)[3])
+      assert.deepEqual(await seal(5.1),[])
+      assert.deepEqual(await seal(.24),impact)
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>frame.reduced.matches)
       assert.deepEqual((await sample(31.3)).slice(0,count),(await sample(32.4)).slice(0,count))
+      assert.deepEqual(await seal(.05),await seal(.24))
+      assert.equal(requests.has('excalibur-low.json'),low)
+      assert.equal(requests.has('excalibur.json'),!low)
       assert.equal(requests.has('arthur-whirl.json'),!low)
       await p.evaluate(()=>stage.dispose())
       assert.deepEqual(errors,[])

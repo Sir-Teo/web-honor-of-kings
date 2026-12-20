@@ -3,6 +3,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {whirlFrame} from './whirl.js'
+import {excaliburFrame} from './excalibur.js'
 
 const loader=new T.TextureLoader()
 const texture=name=>loader.loadAsync('assets/arthur-'+name+'.png')
@@ -41,29 +42,93 @@ function orbit(parent,data,shield,trail,whirl){
   return group
 }
 
-export async function arthurPools(scene,quality){
-  const [data,whirl,shield,trail,flame,seal,charge]=await Promise.all([
+// Detached texture streams are visual matches. Both tiers use the ground
+// circle's final radius (2.88 prefab units) as their common world scale.
+const sheets={floor:'arthur-seal',rim:'arthur-trail',beam:'crystal-beam1',shaft:'crystal-beam0',
+  burst:'level-glow_shan',column:'arthur-flame',circle:'contact-hammer'}
+async function excaliburPool(scene,quality,preview){
+  const data=await fetch('assets/excalibur'+(quality==='eco'?'-low':'')+'.json').then(r=>r.json())
+  const layers=await Promise.all(Object.entries(data).map(async([key,layer])=>{
+    const map=await loader.loadAsync('assets/'+sheets[key]+'.png')
+    if(key==='floor'){
+      // The ground mesh mirrors a quarter decal. Sample from the outer
+      // glow to the centre of the APK ring, once per quadrant.
+      map.repeat.set(.5,.5)
+      map.offset.set(0,.5)
+    }
+    if(key==='beam'){
+      // Wrap a streak across each pair of the twelve cylinder faces.
+      map.wrapS=T.RepeatWrapping
+      map.repeat.x=6
+    }
+    if(key==='rim'){
+      map.wrapS=T.RepeatWrapping
+      map.offset.y=.42
+    }
+    if(layer.scroll){
+      map.wrapT=T.RepeatWrapping
+      map.repeat.y=layer.scroll.repeat
+    }
+    return {key,layer,map,pool:effectPool(scene,layer.mesh,map,add)}
+  }))
+  return {
+    draw(x,z,radius,age,reduced){
+      const scale=radius/data.floor.width.at(-1)[1]
+      for(const {key,layer,pool,map} of layers){
+        const f=excaliburFrame(layer,age,reduced)
+        if(!f)continue
+        // The substitute beam sheet is opaque at its core. Leave the
+        // struck hero readable where both additive passes overlap.
+        const mesh=pool.take(f.alpha*(f.drop!=null?.55:1))
+        const mat=mesh.material
+        if(layer.scroll){
+          // Each active cast has its own scrolling map, including on rewind.
+          if(mat.map===map)mat.map=map.clone()
+          mat.map.offset.y=f.offset
+        }
+        if(preview)mat.alphaMap=mat.map
+        const [r,g,b]=f.rgb
+        mat.color.setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
+        const width=f.width*scale
+        const upright=key==='shaft'
+        const ground=key==='floor'||key==='burst'||key==='circle'
+        mesh.position.set(x,(preview?.12:.14)+(key==='burst'?.2*scale:0),z)
+        mesh.rotation.x=upright?0:ground&&preview?-1.36:-Math.PI/2
+        mesh.scale.set(width,width,(f.depth??f.width)*scale)
+        if(f.drop!=null){
+          // Shorten the exposed portion as the ray travels into the ground.
+          // The menu camera has less headroom than the overhead match view.
+          const height=upright?1.793:2.208
+          const axis=upright?'y':'z'
+          mesh.scale[axis]=(f.width+f.drop/height)*scale*(preview?.4:1)
+        }
+      }
+    },
+    finish(){for(const {pool} of layers)pool.finish()}
+  }
+}
+
+export async function arthurPools(scene,quality,preview=false){
+  const [data,whirl,shield,trail,seal]=await Promise.all([
     parts(),quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),
-    ...['shield','trail','flame','seal','charge'].map(texture)
+    texture('shield'),texture('trail'),excaliburPool(scene,quality,preview)
   ])
   const marks=effectPool(scene,data.mark,shield)
   const rush=effectPool(scene,data.charge,trail,add)
-  const column=effectPool(scene,data.seal,flame,add)
   const rims=effectPool(scene,data.halo,trail,add)
-  const rays=effectPool(scene,data.ray,charge,add)
-  const seals=effectPool(scene,data.floor,seal,add)
-  return {pools:{marks,rush,column,rims,rays,seals},data,shield,trail,whirl}
+  return {pools:{marks,rush,rims,seal},data,shield,trail,whirl}
 }
 
 export async function arthurPreview(body,quality){
-  const [{pools,data,shield,whirl},trail]=await Promise.all([arthurPools(body,quality),glowSheet('arthur-trail')])
+  const [{pools,data,shield,whirl},trail]=await Promise.all([arthurPools(body,quality,true),glowSheet('arthur-trail')])
+  body.seal=pools.seal
   body.shields=orbit(body,data,shield,new T.CanvasTexture(trail),whirl)
   body.shields.position.y=1.1
   return pools
 }
 
 export async function arthurEffects(scene,game){
-  const {pools:{marks,rush,column,rims,rays,seals},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
+  const {pools:{marks,rush,rims,seal},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
   const rings=new Map()
   for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail,whirl))
   function horizontal(pool,p,height,yaw,radius,depth,opacity){
@@ -105,16 +170,11 @@ export async function arthurEffects(scene,game){
         wave.scale.set(2.4,2.4,d/.537)
       }else if(f.arthur==='impact'){
         horizontal(rims,f.p,.14,age*4,f.r/.58,1.7,1-a)
-      }else{
-        const fade=Math.min(1,(f.duration-age)*5)
-        const pulse=Math.max(0,1-age%1*3)
-        horizontal(seals,f.p,.12,-age*.5,28.4*f.r,1,fade*(.48+.35*pulse))
-        horizontal(rims,f.p,.14,age*2,f.r/.58,.55+pulse,fade*.85)
-        horizontal(column,f.p,.15,age*1.4,f.r/.874,.7+1.4*pulse,fade*(.23+.2*pulse))
-        if(age<.5)horizontal(rays,f.p,.15,age*5,4,4.5,.75*(1-age*2))
+      }else if(f.arthur==='seal'){
+        seal.draw(f.p.x,f.p.y,f.r,time-f.start,reduced)
       }
     }
-    for(const pool of [marks,rush,column,rims,rays,seals])pool.finish()
+    for(const pool of [marks,rush,rims,seal])pool.finish()
   }
 }
 

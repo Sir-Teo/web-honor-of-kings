@@ -14,7 +14,7 @@ def effect_geometry(model,*,vertex_alpha=False):
         part['rgba']=flatten(h.m_Colors)
     return part,h
 
-def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_root=None,clip_key=None):
+def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_root=None,clip_key=None,renderer=None):
     files={}
     def read(key,role):
         files[role]=source(prefix+'/'+role,key)
@@ -23,7 +23,9 @@ def effect_mesh(prefix,prefab,mesh,material,tex,*,vertex_alpha=False,animation_r
     mat=read(material,'Material')
     image=read(tex,'Texture2D')
     effect=source(prefix+'/prefab',prefab)
-    assert pack('<q',obj.path_id) in effect and pack('<q',mat.path_id) in effect
+    if renderer is not None:assert renderer in effect
+    binding=effect if renderer is None else renderer
+    assert pack('<q',obj.path_id) in binding and pack('<q',mat.path_id) in binding
     assert pack('<q',image.path_id) in files['Material']
     model=obj.read()
     part,h=effect_geometry(model,vertex_alpha=vertex_alpha)

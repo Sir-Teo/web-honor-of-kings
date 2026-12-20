@@ -50,7 +50,7 @@ async function main(){
             tick.call(this,dt)
           }
           if(window.stage==='leap'&&this.player.excalibur&&this.time-this.player.excalibur.start>=.19)window.freeze=true
-          if(window.stage&&window.stage!=='rush'&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>.06))window.freeze=true
+          if(window.stage&&window.stage!=='rush'&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>(window.stage==='seal'?.2:.06)))window.freeze=true
         }
       })
       await press('.confirm button')
@@ -61,7 +61,7 @@ async function main(){
       const stage=name=>p.evaluate(name=>{window.stage=name;window.freeze=false},name)
       const verify=async(...names)=>{
         await p.waitForFunction(()=>window.freeze&&clock===g.time)
-        for(const name of names)assert.ok(await p.evaluate(n=>world.getObjectByName(n)?.visible,name),name)
+        for(const name of names)assert.ok(await p.evaluate(n=>world.getObjectsByProperty('name',n).some(m=>m.visible),name),name)
       }
       await stage('rush')
       if(hasTouch)await p.tap('#attack')
@@ -107,7 +107,7 @@ async function main(){
       await capture('leap')
       await stage('seal')
       await p.waitForFunction(()=>g.fx.some(f=>f.kind==='seal'))
-      await verify('yase_Cylinder_CPhgz_wzj_001_globle','guang_van_01','yasedun_van_04')
+      await verify('yuanxuanze_van_01','yuanzhu_van_01','guang_van_01','yasedun_van_04')
       assert.ok(await p.evaluate(()=>!g.player.excalibur&&actor.leapRoot.position.y<1&&g.heroes[5].launchedUntil>g.time))
       await capture('seal')
       const anchored=await p.evaluate(()=>{
@@ -118,12 +118,12 @@ async function main(){
       })
       await p.waitForFunction(()=>g.fx.some(f=>f.kind==='seal'&&g.time-f.start>.65))
       assert.deepEqual(await p.evaluate(()=>{
-        const m=world.getObjectByName('yase_Cylinder_CPhgz_wzj_001_globle')
+        const m=world.getObjectByName('yuanxuanze_van_01')
         return [m.position.x,m.position.z]
       }),anchored)
       await capture('ground')
       await p.evaluate(()=>{g.time+=5})
-      await p.waitForFunction(()=>!world.getObjectByName('yase_Cylinder_CPhgz_wzj_001_globle').visible&&
+      await p.waitForFunction(()=>!world.getObjectByName('yuanxuanze_van_01').visible&&
         !world.getObjectByName('yasedun_van_01').parent.visible&&
         !world.getObjectByName('yasedun_van_04').visible)
       assert.deepEqual(errors,[])

@@ -42,14 +42,7 @@ export async function fighterStage(body,id,place){
       const wave=place('rush',0,1,.6,1,fade(t,.85),0,Math.PI)
       wave.scale.set(1.6,1.6,3.1)
     }
-    if(slot!==2)return
-    const age=t-excaliburContact
-    if(age<0||age>=5)return
-    const k=fade(age,5),pulse=ramp(1-age%1*3)
-    place('seals',0,.12,.42,40,k*(.55+.3*pulse),-1.36).rotateZ(-age*.5)
-    place('rims',0,.14,.42,2.42,k*.8,-1.36).rotateZ(age*2)
-    place('column',0,.16,.42,1.62,k*(.28+.3*pulse),-Math.PI/2,age*1.4).scale.z=.53+.65*pulse
-    if(age<.5)place('rays',0,.18,.42,1.35,1-age*2,-Math.PI/2,age*5)
+    if(slot===2)body.seal.draw(0,.42,1.42,t-excaliburContact,reduced)
   }
   if(id===193){
     const blades=[body.normal,body.suit].map(vortexBlade)

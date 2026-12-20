@@ -1,4 +1,5 @@
 import {chooseOpponent} from './practice-ui.js'
+import {excaliburContact} from './arthur.js'
 import {banPick} from './ban-pick-ui.js'
 import {syncFullscreen} from './display.js'
 import {thunderSound} from './impact-audio.js'
@@ -457,7 +458,7 @@ function draft(library=false,setup){
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
-    const whirl=pick.id===166&&skillSlot===1&&t<5
+    const arthurField=pick.id===166&&(skillSlot===1&&t<5||skillSlot===2&&t<excaliburContact+5)
     const attacking=preview&&skillSlot==null&&attackIndex!=null
     const airSupport=pick.id===112&&skillSlot===2&&t<14
     // Look down onto Kaizer’s flat strokes. From the usual three-quarter
@@ -482,10 +483,10 @@ function draft(library=false,setup){
       camera.lookAt(camera.position.x,0,0)
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
-    const atRest=!opening&&!preview&&!whirl&&!airSupport&&!ice
+    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice
     const portrait=viewer.active()||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
-    const slot=preview||whirl||airSupport||ice?skillSlot:null
+    const slot=preview||arthurField||airSupport||ice?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull

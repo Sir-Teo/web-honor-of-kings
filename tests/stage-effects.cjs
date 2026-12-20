@@ -71,7 +71,7 @@ async function main(){
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
-        ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_01'],[.69,'yase_Cylinder_CPhgz_wzj_001_globle']]],
+        ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_01'],[.69,'yuanxuanze_van_01']]],
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.65,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
@@ -216,7 +216,7 @@ async function main(){
         }
         if(id===166){
           await p.evaluate(()=>window.sample=4.2)
-          await p.waitForFunction(()=>stageState.slot==null&&stageState.visible.includes('fangpian_van_01'))
+          await p.waitForFunction(()=>stageState.slot==null&&stageState.visible.includes('yuanxuanze_van_01'))
           await p.evaluate(()=>window.sample=5.5)
           await p.waitForFunction(()=>!stageState.visible.length)
         }
