@@ -1,4 +1,6 @@
 import {validOrder} from './skill-order.js'
+import {finishRecording} from './map-recording.js'
+import {saveReplay} from './replay-store.js'
 import {earned} from './proficiency.js'
 import {difficulty} from './difficulty.js'
 import {commonSkills,recommended} from './common.js'
@@ -167,6 +169,7 @@ export function restoreReport(record){
     return p.map(number)
   })
   return {difficulty:difficulty(record.difficulty),trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),
+    ...(typeof record.replayKey==='string'?{replayKey:record.replayKey}:{}),
     player,heroes,objectives,combatLog,proficiency:validTotal(record.totals?.[record.player])}
 }
 
@@ -256,7 +259,13 @@ export function recordMatch(g){
   sampleEconomy(g)
   const previous=read(),totals=heroTotals(previous),id=g.player.hero.id
   g.proficiency=totals[id]=(totals[id]||0)+earned(g.winner)
-  const records=[{...snapshot(g),totals},...previous].slice(0,limit)
+  const record={...snapshot(g),totals}
+  const track=finishRecording(g)
+  if(track){
+    record.replayKey=g.replayKey=record.finished+'-'+Math.random().toString(36).slice(2)
+    saveReplay(g.replayKey,track,limit)
+  }
+  const records=[record,...previous].slice(0,limit)
   try{
     localStorage.setItem(key,JSON.stringify(records))
     temporary=null

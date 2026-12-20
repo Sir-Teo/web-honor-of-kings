@@ -28,6 +28,7 @@ import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
 import {respawnProgress,respawnSeconds} from './respawn.js'
 import {recordMatch} from './history.js'
+import {beginRecording,captureFrame} from './map-recording.js'
 import {announcement} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
@@ -63,6 +64,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     sound(key,volume*.35,undefined,0,false,pan)
   },pool,botSpells,level,botLoadouts,opponent),p=g.player
   p.common=common
+  beginRecording(g)
   if(drill)startCombo(g,drill.tier,drill.repeat)
   const spell=commonSkills[common]
   const events=new AbortController(),signal=events.signal
@@ -1203,6 +1205,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
       if(acc<2/30)view.captureStep()
       g.tick(1/30)
+      captureFrame(g)
       pendingAttack=null
       acc-=1/30
     }

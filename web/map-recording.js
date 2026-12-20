@@ -1,0 +1,113 @@
+// A recording is separate from the simulation and cannot reveal fogged units
+// to the live minimap. One packed frame per six ticks, plus event boundaries.
+const recordings=new WeakMap()
+const troopTypes=['troop','cannon','super','siege','vanguard','tempest','shadow']
+const neutralTypes=['golem','wild','overlord','tyrant','overlord-dark','tyrant-dark','storm']
+const header=4+6*10
+const vitality=u=>u.hp>0?Math.min(255,Math.ceil(255*u.hp/u.max)):0
+const coord=v=>Math.min(255,Math.max(0,Math.round(v*2.55)))
+
+export function beginRecording(g){
+  if(g.practice||g.heroes.length!==10||recordings.has(g))return
+  recordings.set(g,{frames:[],period:.2,next:0,events:0})
+  captureFrame(g)
+}
+
+export function captureFrame(g,force=false){
+  const rec=recordings.get(g)
+  if(!rec)return
+  const events=g.combatLog.length+g.objectives.length
+  const due=g.time+1e-7>=rec.next
+  if(!due&&!force&&events===rec.events)return
+  const {frames}=rec
+  if(frames.at(-1)?.time===g.time)frames.pop()
+  // Keep the full timeline even in unusually long games.
+  if(frames.length>=12000){
+    rec.frames=frames.filter((_,i)=>i%2===0)
+    rec.period*=2
+  }
+  if(due)rec.next=g.time+rec.period
+  rec.events=events
+  const bytes=[]
+  for(const n of g.score)bytes.push(n&255,n>>8)
+  for(const u of g.heroes){
+    const x=Math.round(u.x*100),y=Math.round(u.y*100)
+    bytes.push(x&255,x>>8,y&255,y>>8,vitality(u),u.level|(u.recall>g.time?128:0))
+  }
+  for(const d of g.defenses)bytes.push(vitality(d))
+  for(const u of g.units){
+    if(!u.hp||u.retired)continue
+    let type
+    if(u.kind==='minion'){
+      type=u.shadowVanguard?6:u.vanguard?(u.tempest?5:4):(u.siege?1:0)+(u.super?2:0)
+      if(u.team)type+=8
+    }else if(u.boss||u.kind==='golem'||u.kind==='wild'){
+      type=16+neutralTypes.indexOf(u.boss?u.buff+(u.dark?'-dark':''):u.kind)
+    }else continue
+    bytes.push(type,coord(u.x),coord(u.y))
+  }
+  rec.frames.push({time:g.time,bytes:Uint8Array.from(bytes)})
+}
+
+export function finishRecording(g){
+  const rec=recordings.get(g)
+  if(!rec)return
+  captureFrame(g,true)
+  recordings.delete(g)
+  const {frames}=rec
+  const sites=g.defenses.map(({x,y,team,kind})=>({x,y,team,kind}))
+  const times=Float64Array.from(frames,f=>f.time)
+  const offsets=new Uint32Array(frames.length+1)
+  frames.forEach(({bytes},i)=>offsets[i+1]=offsets[i]+bytes.length)
+  const data=new Uint8Array(offsets.at(-1))
+  frames.forEach(({bytes},i)=>data.set(bytes,offsets[i]))
+  return {version:1,ids:g.heroes.map(h=>h.hero.id),sites,times,offsets,data}
+}
+
+export function matchesReport(track,g){
+  if(track?.version!==1)return false
+  const {ids,sites,times,offsets,data}=track
+  return Array.isArray(ids)&&ids.length===10&&ids.every((id,i)=>id===g.heroes[i]?.hero.id)
+    &&Array.isArray(sites)&&sites.length===20&&sites.every(d=>d&&[0,1].includes(d.team)
+      &&['base','tower'].includes(d.kind)&&Number.isFinite(d.x)&&Number.isFinite(d.y))
+    &&times instanceof Float64Array&&times.length>0&&times.at(-1)===g.time
+    &&offsets instanceof Uint32Array&&offsets.length===times.length+1&&offsets[0]===0
+    &&data instanceof Uint8Array&&data.length===offsets.at(-1)
+    &&times.every((t,i)=>{
+      const size=offsets[i+1]-offsets[i]-header-sites.length
+      return t>=0&&(!i||t>times[i-1])&&size>=0&&size%3===0
+    })
+}
+
+export function frameAt({times,offsets,data,sites},time){
+  let lo=0,hi=times.length
+  while(lo+1<hi){
+    const mid=(lo+hi)>>1
+    if(times[mid]<=time)lo=mid
+    else hi=mid
+  }
+  let p=offsets[lo]
+  const word=i=>data[i]+256*data[i+1]
+  const score=[word(p),word(p+2)],heroes=[],markers=[]
+  p+=4
+  const span=times[hi]-times[lo],fraction=span>0?Math.max(0,(time-times[lo])/span):0
+  for(let i=0;i<10;i++,p+=6){
+    let x=word(p)/100,y=word(p+2)/100
+    const hp=data[p+4],q=offsets[hi]+4+i*6
+    if(fraction&&hp&&data[q+4]){
+      const dx=word(q)/100-x,dy=word(q+2)/100-y
+      // Never glide through a recall, respawn, portal or blink.
+      if(Math.hypot(dx,dy)<=Math.min(3.5,span*17)){
+        x+=dx*fraction
+        y+=dy*fraction
+      }
+    }
+    heroes.push({x,y,hp,level:data[p+5]&127,recall:!!(data[p+5]&128)})
+  }
+  const defenses=sites.map(site=>({...site,hp:data[p++]}))
+  for(;p<offsets[hi];p+=3){
+    const code=data[p],kind=code>=16?neutralTypes[code-16]:troopTypes[code&7]
+    if(kind)markers.push({kind,team:code>>3,x:data[p+1]/2.55,y:data[p+2]/2.55})
+  }
+  return {score,heroes,defenses,markers}
+}
