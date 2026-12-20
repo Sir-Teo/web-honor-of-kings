@@ -13,11 +13,9 @@ import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
-import {laneCoins} from './lane-coins.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
-import {golemBuffs} from './golem-buffs.js'
 import {globalImpact,aimWindow} from './global-aim.js'
 import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
@@ -26,7 +24,6 @@ import {attackIndicator,rangePose} from './attack-range.js'
 import {rangeAssets} from './range-layer.js'
 import {skillRing,skillIndicators} from './skill-indicators.js'
 import {levelEffects} from './level-up.js'
-import {spawnEffects} from './spawn-effects.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
@@ -40,7 +37,6 @@ import {timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
 import {castPose} from './cast-motion.js'
-import {portalEffects} from './portal-effects.js'
 import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
@@ -54,8 +50,6 @@ import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
 import {barrageReady,barrageShape,strafeFrame} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
-import {sanctuaryEffects} from './sanctuary-effects.js'
-import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {volleyPose,openWings,readyTime} from './garuda-motion.js'
 import {thunderEffects} from './thunder-effects.js'
@@ -75,11 +69,8 @@ import {bindHurt,updateHurt} from './hurt.js'
 import {landing} from './lu-bu.js'
 import {waveTypes,laneClips,laneAction,laneStride} from './waves.js'
 import {flashEffects} from './flash-effects.js'
-import {smiteEffects} from './smite-effects.js'
-import {buffEffects} from './buff-effects.js'
-import {areaEffects,areaSpells} from './area-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
-import {healingEffects,pulseVisible} from './healing-effects.js'
+import {pulseVisible} from './healing-effects.js'
 import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {oakTargets} from './consort-yu.js'
@@ -137,7 +128,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
-  let renderer,drawCoins,drawSpawn,drawShields,drawSanctuary,drawPortal,drawCrystals,drawBuffs,drawArea,drawHealing,drawSmite,drawRecall
+  let renderer,drawShields
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
   let disposed=false,drawBreak,loading=0
   const requested=new Set()
@@ -439,17 +430,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
-      game.heroes.some(u=>u.common==='smite')&&smiteEffects(scene,game,camera).then(draw=>drawSmite=draw),
-      golemBuffs(scene,game,displayPoint).then(draw=>drawCrystals=draw).catch(console.warn),
-      buffEffects(scene,game,camera,displayPoint).then(draw=>drawBuffs=draw),
-      game.heroes.some(u=>areaSpells.includes(u.common))&&areaEffects(scene,game).then(draw=>drawArea=draw),
-      healingEffects(scene,game,camera,displayPoint).then(draw=>drawHealing=draw),
-      laneCoins(scene,game).then(draw=>drawCoins=draw),
-      portalEffects(scene,game).then(draw=>drawPortal=draw),
       shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
-      sanctuaryEffects(scene,game).then(draw=>drawSanctuary=draw),
-      spawnEffects(scene,game).then(draw=>drawSpawn=draw),
-      recallEffects(scene,game).then(draw=>drawRecall=draw),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
       ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
     ]
@@ -1020,18 +1001,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(renderer){
       if(ending==null)protection?.draw(hidden,visible,reduced.matches)
       else protection?.hide()
-      drawSmite?.(visible,reduced.matches)
-      drawCrystals?.(hidden,visible,reduced.matches)
-      drawBuffs?.(hidden,visible,reduced.matches)
-      drawArea?.(visible,reduced.matches)
-      drawHealing(hidden,visible,reduced.matches)
-      drawPortal(hidden,visible,reduced.matches)
-      drawCoins(visible,reduced.matches)
       drawShields(hidden,visible,reduced.matches)
-      drawSanctuary(visible,reduced.matches)
       reticles.place(markerFrame,displayPoint(player))
-      drawSpawn(hidden,visible,reduced.matches)
-      drawRecall(hidden,visible)
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
       drawOverlord(hidden,visible)
       inset.world(renderer,scene)
@@ -1208,7 +1179,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
     }
-    if(!drawCoins&&pickupValue(player)){
+    if(!fx.coins&&pickupValue(player)){
       ctx.save()
       ctx.fillStyle='#ffe38d';ctx.font='bold 13px HoK';ctx.textAlign='center'
       ctx.shadowColor='#231401';ctx.shadowBlur=3
@@ -1260,21 +1231,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(channel&&!hidden.has(channel.u))
         ring(x,y,3*s*(1-portalProgress(channel,t)),'#fff1ae',3)
-      if(channel&&!drawPortal&&!hidden.has(channel.v)&&inSight(game,channel.v,player.team))
+      if(channel&&!fx.portal&&!hidden.has(channel.v)&&inSight(game,channel.v,player.team))
         ring(...screen(channel.v),2*s,'#87ebff',3)
     }
-    if(!drawPortal)for(const u of game.heroes)if(u.teleport){
+    if(!fx.portal)for(const u of game.heroes)if(u.teleport){
       if(!hidden.has(u))ring(...screen(u),2*s*(1-portalProgress(u.teleport,t)),'#fff1ae',3)
       const {v}=u.teleport
       if(u.team===player.team||inSight(game,v,player.team))ring(...screen(v),2*s,'#87ebff',3)
     }
-    if(!renderer&&recallRing.naturalWidth)for(const u of game.heroes){
+    if(!fx.recall&&recallRing.naturalWidth)for(const u of game.heroes){
       if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
       const [x,y]=screen(u)
       ctx.save()
       ctx.translate(x,y)
       ctx.scale(s,s*aspect)
-      ctx.rotate(t*2.4)
+      if(!reduced.matches)ctx.rotate(t*2.4)
       ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
       ctx.restore()
     }
@@ -1411,8 +1382,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
       if(!fx.arthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
-      if((!drawCrystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
-      if((!drawCrystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
+      if((!fx.crystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
+      if((!fx.crystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
       const shielded=shieldTotal(u,t)>0||u.veil>0
       if(u!==player&&shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,'#9bfaff',2)
@@ -1608,12 +1579,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if(f.monkey==='slam'&&(fx.wukong||t-f.start>=.5))continue
-      if(f.portalArrival&&(drawPortal||!inSight(game,f.p,player.team)))continue
+      if(f.portalArrival&&(fx.portal||!inSight(game,f.p,player.team)))continue
       if(f.kind==='bolt'&&fx.lightning)continue
-      if(f.buffSpell&&drawBuffs)continue
-      if(f.areaSpell&&drawArea)continue
+      if(f.buffSpell&&fx.buffs)continue
+      if(f.areaSpell&&fx.area)continue
       if(f.kind==='healing'){
-        if(!drawHealing&&pulseVisible(f,hidden)){
+        if(!fx.healing&&pulseVisible(f,hidden)){
           const age=(t-f.start)/f.duration
           ring(...screen(f.target),s*f.r*(.6+.4*age),f.color,2)
         }
@@ -1625,7 +1596,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(f.kind==='smite'){
         const age=(t-f.start)/.28
-        if(!drawSmite&&age<1&&inSight(game,f.p,player.team)){
+        if(!fx.smite&&age<1&&inSight(game,f.p,player.team)){
           ctx.save()
           ctx.globalAlpha=1-age
           ring(...screen(f.p,1),f.r*s*(.45+age*.55),f.color,4)

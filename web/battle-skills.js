@@ -1,3 +1,13 @@
+import {healingEffects} from './healing-effects.js'
+import {sanctuaryEffects} from './sanctuary-effects.js'
+import {recallEffects} from './recall-effects.js'
+import {spawnEffects} from './spawn-effects.js'
+import {golemBuffs} from './golem-buffs.js'
+import {laneCoins} from './lane-coins.js'
+import {portalEffects} from './portal-effects.js'
+import {smiteEffects} from './smite-effects.js'
+import {buffEffects} from './buff-effects.js'
+import {areaEffects,areaSpells} from './area-effects.js'
 import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
 import {echoEffects} from './echo-effects.js'
@@ -45,16 +55,35 @@ const groups=[
 export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=game){
   const fx={},ids=game.heroes.map(u=>u.hero.id)
   const queue=groups.filter(([key,,...owners])=>key==='winter'||!owners.length||owners.some(id=>ids.includes(id)))
+  // Spawn and fountain trails are visible immediately. Load them first
+  // on Canvas, then the local hero's effects and equipped common skill.
+  const opening=[['spawn',spawnEffects],['buffs',()=>buffEffects(scene,game,camera,displayPoint)]]
+  const shared=[['healing',()=>healingEffects(scene,game,camera,displayPoint)],
+    ['recall',recallEffects],['portal',portalEffects],['coins',laneCoins],
+    ['crystals',()=>golemBuffs(scene,game,displayPoint)],['sanctuary',sanctuaryEffects]]
+  const spells=new Set(game.heroes.map(u=>u.common))
+  if(spells.has('smite'))shared.push(['smite',smiteEffects])
+  if(areaSpells.some(key=>spells.has(key)))shared.push(['area',areaEffects])
+  queue.unshift(...opening)
+  queue.push(...shared)
   async function load([name,create]){
     fx[name]=await create(scene,game,camera,canvas)
   }
   // The WebGL loading screen accounts for all of these jobs. Canvas can
   // start play immediately with the sprite fallback and load two at a time.
   function preload(){
-    return queue.map(group=>['lightning','tyrant'].includes(group[0])?load(group).catch(console.warn):load(group))
+    return queue.map(group=>['lightning','tyrant','crystals'].includes(group[0])?load(group).catch(console.warn):load(group))
   }
   function stream(disposed){
-    const priority=group=>group.includes(game.player.hero.id)?0:1
+    const {common,hero}=game.player
+    const priority=group=>{
+      if(opening.includes(group))return 0
+      if(group.includes(hero.id))return 1
+      const key=group[0]
+      if(key==='healing'||key==='recall'||key===common||
+          key==='area'&&areaSpells.includes(common)||key==='portal'&&common==='teleport')return 2
+      return 3
+    }
     queue.sort((a,b)=>priority(a)-priority(b))
     async function next(){
       while(queue.length&&!disposed())await load(queue.shift()).catch(console.warn)
@@ -89,6 +118,16 @@ export function battleSkills(scene,game,camera,canvas,displayPoint=u=>u,flight=g
     fx.fire?.(hidden,visible,flight)
     fx.lane?.(visible,flight)
     fx.contacts?.draw(visible,reduced)
+    fx.smite?.(visible,reduced)
+    fx.crystals?.(hidden,visible,reduced)
+    fx.buffs?.(hidden,visible,reduced)
+    fx.area?.(visible,reduced)
+    fx.healing?.(hidden,visible,reduced)
+    fx.portal?.(hidden,visible,reduced)
+    fx.coins?.(visible,reduced)
+    fx.sanctuary?.(visible,reduced)
+    fx.spawn?.(hidden,visible,reduced)
+    fx.recall?.(hidden,visible,reduced)
   }
   return {preload,stream,draw,fx}
 }

@@ -45,30 +45,31 @@ export async function recallEffects(scene,game){
     ring.scale.set(1/root.scale[0],1,1/root.scale[2])
     group.add(ring)
     scene.add(group)
-    return {group,play(point,seconds){
+    return {group,play(point,seconds,reduced){
       group.visible=true
       group.position.set(point.x,root.position[1],point.y)
-      ring.rotation.y=-seconds*2.4
+      ring.rotation.y=reduced?0:-seconds*2.4
       ring.material.opacity=name==='channel'?1:1-seconds
       const frame=seconds*rate
       for(const {material,frames} of layers){
         const index=Math.min(frames.length-1,Math.floor(frame))
-        const [r,g,b,a,v]=frames[index]
-        material.color.setRGB(r,g,b)
-        material.opacity=a*(v==null?2.25:1)
-        if(v!=null)material.map.offset.y=v
+        const a=frames[index],b=frames[index+1]||a
+        const value=i=>T.MathUtils.lerp(a[i],b[i],frame-index)
+        material.color.setRGB(value(0),value(1),value(2))
+        material.opacity=value(3)*(a[4]==null?2.25:1)
+        if(a[4]!=null)material.map.offset.y=reduced?frames[0][4]:value(4)
       }
     }}
   }
   const pool={channel:[],arrival:[]}
-  return (hidden,visible)=>{
+  return (hidden,visible,reduced)=>{
     const t=game.time
     for(const list of Object.values(pool))for(const entry of list)entry.group.visible=false
     function play(name,point,seconds){
       const list=pool[name]
       let entry=list.find(item=>!item.group.visible)
       if(!entry){entry=make(name);list.push(entry)}
-      entry.play(point,seconds)
+      entry.play(point,seconds,reduced)
     }
     for(const u of game.heroes){
       if(u.hp&&u.recall>t&&!u.nimbus&&!hidden.has(u)&&visible(u))
