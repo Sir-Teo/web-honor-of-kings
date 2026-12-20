@@ -5,6 +5,10 @@ import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
 export const groundAspect=.76
+// The Canvas height field covers the playable square and six units of
+// overhang. Rows follow the orthographic camera's projected Z coordinate.
+export const shadowGrid={density:12,span:112,zero:64,precision:32}
+export const shadowTint=[.43,.48,.59]
 export async function surface(name){
   const map=await new T.TextureLoader().loadAsync(folder+name+'.webp')
   map.colorSpace=T.SRGBColorSpace
@@ -194,7 +198,7 @@ function receiveShadows(material){
       #include <shadowmask_pars_fragment>
     `).replace('#include <opaque_fragment>',`
       float occlusion=1.0-getShadowMask();
-      outgoingLight=diffuseColor.rgb*mix(vec3(1.0),vec3(0.43,0.48,0.59),occlusion);
+      outgoingLight=diffuseColor.rgb*mix(vec3(1.0),vec3(${shadowTint.join(',')}),occlusion);
       #include <opaque_fragment>
     `)
   }

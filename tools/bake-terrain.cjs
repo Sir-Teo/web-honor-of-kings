@@ -23,7 +23,7 @@ async function run(){
     await p.goto('http://localhost/')
     const images=await p.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
-      const {surface,landscape,groundAspect}=await import('./terrain.js')
+      const {surface,landscape,groundAspect,shadowGrid}=await import('./terrain.js')
       const {bounds}=await import('./canvas-terrain.js')
       const {left,top,width,height}=bounds
       const x=left+width/2,y=top+height/2,h=height*groundAspect/2
@@ -42,14 +42,51 @@ async function run(){
           throw Error('Missing terrain render')
         result[name]=renderer.domElement.toDataURL('image/webp',.91)
       }
+      // Encode the top visible surface along each camera ray. Keep the
+      // original shader's cutouts, UVs and grass masks. Avoid MSAA here
+      // because averaging heights across a cliff would create a new slope.
+      const {span,density,zero,precision}=shadowGrid
+      const side=span*density,half=span/2
+      const target=new T.WebGLRenderTarget(side,side)
+      Object.assign(camera,{left:-half,right:half,top:half*groundAspect,bottom:-half*groundAspect})
+      camera.updateProjectionMatrix()
+      for(const material of new Set(scene.children.map(o=>o.material))){
+        const compile=material.onBeforeCompile
+        const key=material.customProgramCacheKey()
+        material.customProgramCacheKey=()=>key+'-height'
+        material.onBeforeCompile=(shader,renderer)=>{
+          compile.call(material,shader,renderer)
+          shader.vertexShader='varying float terrainHeight;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+            #include <project_vertex>
+            terrainHeight=(modelMatrix*vec4(transformed,1.0)).y;
+          `)
+          shader.fragmentShader='varying float terrainHeight;\n'+shader.fragmentShader.replace('#include <dithering_fragment>',`
+            gl_FragColor=vec4((terrainHeight*${precision}.0+${zero}.0)/255.0,0.0,0.0,1.0);
+          `)
+        }
+        material.needsUpdate=true
+      }
+      renderer.setRenderTarget(target)
+      renderer.render(scene,camera)
+      const rgba=new Uint8Array(side*side*4)
+      renderer.readRenderTargetPixels(target,0,0,side,side,rgba)
+      const rows=[]
+      for(let y=side-1;y>=0;y--){
+        let line=''
+        for(let x=0;x<side;x++)line+=String.fromCharCode(rgba[4*(y*side+x)])
+        rows.push(line)
+      }
+      result.heights=btoa(rows.join(''))
+      target.dispose()
       renderer.dispose()
       return result
     })
     assert.deepEqual(errors,[])
     for(const [name,url] of Object.entries(images)){
-      assert.ok(url.startsWith('data:image/webp;base64,'))
-      const bytes=Buffer.from(url.split(',')[1],'base64')
-      const file=resolve(root,'assets/terrain/'+name+'.webp')
+      const heights=name==='heights'
+      if(!heights)assert.ok(url.startsWith('data:image/webp;base64,'))
+      const bytes=Buffer.from(heights?url:url.split(',')[1],'base64')
+      const file=resolve(root,'assets/terrain/'+name+(heights?'.bin':'.webp'))
       if(process.argv.includes('--check'))assert.ok(bytes.equals(await readFile(file)),name+' differs')
       else await writeFile(file,bytes)
       console.log(name,bytes.length,'bytes')
