@@ -3,13 +3,17 @@ import {recentLosses} from './health-loss.js'
 import {spellRecorder} from './spell-recording.js'
 import {skillTravel,watchSkills} from './skill-recording.js'
 import {shadowThreat} from './shadow-warning.js'
+import {watchBar} from './bar-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
 const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDuration','petrifiedUntil',
   'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
   'charmAt','charmEnd','captivated']
-const heroKeys=[...shared,'level','maxMana','shieldUntil','veil','silence','fearUntil','slow','recall',
+const heroKeys=[...shared,'level','maxMana','resolve','shield','shieldUntil','veil','silence','silenceStart',
+  'immune','indomitable','wounded','imperil','fearUntil','slow','recall',
+  'lightUntil','lightShield','bloodUntil','furyShield','iceUntil','iceBarrier','manaShieldUntil','manaShield',
+  'rescueUntil','rescue','stormUntil','stormShield',
   'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','detected','traceUntil','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','recoverUntil','charge','empowered',
   'halberdStart','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
@@ -113,7 +117,6 @@ function watchUnit(record,u,t,due,cache){
     cache.hp=u.hp
     if(u.hero){
       channel(record,'mana',Math.ceil(u.mana),t)
-      channel(record,'shield',Math.ceil(u.shield),t)
     }
   }
   const hit=lastImpact(u)
@@ -125,10 +128,6 @@ function watchUnit(record,u,t,due,cache){
   if(cache.bomb!==u.bomb){
     cache.bomb=u.bomb
     channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color}:null,t)
-  }
-  if(cache.flux!==u.flux){
-    cache.flux=u.flux
-    channel(record,'flux',u.flux?{until:u.flux.until}:null,t)
   }
   if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
   for(const key of keys)channel(record,key,u[key],t)
@@ -215,6 +214,7 @@ export function fieldRecorder(match){
         units.set(u,cache)
       }
       watchUnit(cache.record,u,t,due,cache)
+      watchBar(g,u,cache,channel)
     }
     // The replay camera sees both teams. Preserve the warning each ally
     // actually received, including brief reveals between motion samples.

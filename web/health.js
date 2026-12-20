@@ -19,6 +19,7 @@ import {upgradeAssets,drawDial} from './upgrade.js'
 // stop a lethal hit, in the same order as Match.hurt.
 export function protectionFrame(u,t){
   if(!u.hp)return
+  if(u.replayProtection!==undefined)return u.replayProtection||undefined
   if(curtainReady(u,t))return 'Battle_SoulFore_Mingdao'
   if(sanctuaryReady(u,t))return 'Battle_SoulFore_Fuhuojia'
   if(manaShieldReady(u,t))return 'Battle_SoulFore_ChiRe'
@@ -30,7 +31,7 @@ export function healthSegments(u,t,ally=true){
   const general=u.hp?shieldTotal(u,t):0,veil=u.hp&&u.veil||0
   const current=u.hp+general+veil,total=Math.max(u.max,current)
   const pending=ally&&u.hp&&u.flux?.until>t?
-    Math.min(u.max-u.hp,u.flux.damage*.25*recoveryRate(u,t)):0
+    Math.min(u.max-u.hp,(u.flux.damage??0)*.25*recoveryRate(u,t)):0
   return {general,veil,current,total,pending,preview:Math.min(total-current,pending)}
 }
 
@@ -83,6 +84,7 @@ function leveling(u,player,t){
 
 // A committed swing keeps its victim until contact even when aggro changes.
 export function threatIcon(u,player,t){
+  if(u.replayThreat)return u.replayThreat.icon
   if(!player.hp||!u.hp||u.team===player.team||u.stun>t||u.returning||u.sideObjective||u.flight)return
   const minion=u.kind==='minion'
   if(!minion&&!u.buff)return
@@ -129,12 +131,13 @@ export async function healthBars(game,reduced){
       key==='petrify'||key==='freeze'?'red':'gold'
     const clip=clips[color]
     let current=shown.get(u)
+    const lockStart=key==='silence'?u.silenceStart:color==='red'?u.stunStart:null
     if(current?.key!==key||current.life!==u.life){
-      const start=key==='silence'?u.silenceStart:color==='red'?u.stunStart:null
-      current={key,life:u.life,start:start??t}
+      current={key,life:u.life,start:lockStart??t}
       shown.set(u,current)
     }
-    const i=Math.max(0,Math.floor((t-current.start)*clip.rate))
+    const start=u.replayBadgeAt!=null?lockStart??u.replayBadgeAt:current.start
+    const i=Math.max(0,Math.floor((t-start)*clip.rate))
     return reduced.matches?clip.frames.at(-1):clip.frames[i]||clip.frames.at(-1)
   }
   function drawControl(ctx,u,state,x,y,t,compact){

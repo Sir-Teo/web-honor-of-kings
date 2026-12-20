@@ -336,6 +336,8 @@ If you played Wuyan or Ying, follow your hero in 3D to see the APK gestures for 
 
 Run `node --test tests/signal-recording.test.js` to check visibility and timing. Run `node tests/signal-replay.cjs` to check the APK markers in the map and battlefield views after reloading History and rewinding.
 
+New battlefield recordings track Sling’s three-second mark, Golden Cudgel’s remaining hits, Devara’s Resolve and Sun Bin’s pending Time Flux heal. They also retain temporary shields, protection frames, status badges, stat changes and minion and monster targeting icons. The experience dial uses the last recorded reward or level change and the match’s passive XP rate. Run `node --test tests/bar-recording.test.js` and `node tests/bar-replay.cjs` to check changes between position samples and when scrubbing backwards through History.
+
 The field view reconstructs the fight with the browser game's APK models, terrain and animation clips. It samples movement ten times per second for the first 40 minutes and five times per second after that. It also tracks combat changes between samples, including released attacks, hit flashes and health loss. Seeking uses these records without running the bots or accepting battle commands.
 
 New recordings retain the original team’s three Shadow warning levels even though the replay camera sees both teams. Rewinding restores each warning at its recorded time. The outline flashes for 100 ms after a change unless reduced motion is enabled. When you play Gao Changgong, the replay also restores his proximity ring and the reveal countdown under his health bar. Older recordings lack these warning and proximity timings. Run `node tests/shadow-replay.cjs` to check the artwork through History in WebGL and Canvas.

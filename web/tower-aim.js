@@ -41,7 +41,7 @@ export function threatPoses(){
       current={life:u.life,start:t}
       seen.set(u,current)
     }
-    const index=reduced?full:Math.min(full,Math.floor((t-current.start)*hatred.rate+1e-6))
+    const index=reduced?full:Math.min(full,Math.floor((t-(u.replayThreat?.start??current.start))*hatred.rate+1e-6))
     const [left,top,scale]=hatred.rows[index]
     return {dx:left-x,dy:y-top,scale}
   }

@@ -55,8 +55,9 @@ export function attributeRenderer(data,bar,reduced){
   const elapsed=attributePulses()
   let mask
   function prepare(b,player,t,screenWidth,threat){
-    const state=attributeState(b.u,player,t)
-    const age=elapsed(b.u,state,t)
+    const {replayAttribute}=b.u
+    const state=replayAttribute===undefined?attributeState(b.u,player,t):replayAttribute
+    const age=replayAttribute?t-replayAttribute.start:elapsed(b.u,state,t)
     if(!state)return
     const anchor=b.u.boss?data.boss:data.hero
     return {...attributeLayout(b,anchor,screenWidth,threat),...state,age,anchor}

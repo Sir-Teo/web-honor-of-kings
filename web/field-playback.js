@@ -3,6 +3,7 @@ import {Match} from './game.js'
 import {waveTypes} from './waves.js'
 import {spellPlayback} from './spell-recording.js'
 import {signalsAt,gestureAt} from './signal-recording.js'
+import {passiveXP} from './skill-order.js'
 
 const skins=new Set([...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'])
 function troop(a){
@@ -52,10 +53,12 @@ export function fieldPlayback(report,track,settings={}){
       for(const {key,rows,initial} of channels){
         const n=floor(rows,t,2)
         const value=n<0?initial:rows[n+1]
-        u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
+        if(key==='dagger'&&value)u.dagger={...value,owner:game.heroes[value.owner]}
+        else u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
         if(key==='action')u.actionStart=n<0?0:rows[n]
       }
       move(u,a,t)
+      if(u.replayXP)u.xp=u.replayXP.xp+passiveXP(u.replayXP.at,t)
       game.units.push(u)
     }
     game.fx=[]

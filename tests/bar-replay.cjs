@@ -1,0 +1,92 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+const atlas=require('../web/assets/bars.json')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const flat of [false,true]){
+      const p=await browser.newPage({viewport:flat?{width:844,height:390}:{width:1280,height:720},
+        hasTouch:true,reducedMotion:flat?'reduce':'no-preference'})
+      const errors=[]
+      p.setDefaultTimeout(15000)
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      await p.addInitScript(({flat,atlas})=>{
+        if(flat){
+          const get=HTMLCanvasElement.prototype.getContext
+          HTMLCanvasElement.prototype.getContext=function(type,...args){
+            return type.startsWith('webgl')?null:get.call(this,type,...args)
+          }
+        }
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        window.calls=[]
+        proto.drawImage=function(image,...args){
+          if(this.canvas.dataset.layer==='overlay'){
+            if(image.src?.endsWith('/cudgel-mark.png'))calls.push('stack')
+            if(image.src?.endsWith('/bars.png')){
+              const matches=name=>atlas[name].every((v,i)=>v===args[i])
+              if(args[7]===2&&matches('Battle_whiteHp'))calls.push('white')
+              if(args[7]===2&&matches('Battle_YellowShieldHp'))calls.push('gold')
+              if(matches('Battle_Hp_recovery'))calls.push('heal')
+              if(matches('Battle_SoulFore_ChiRe'))calls.push('shield')
+            }
+          }
+          return draw.call(this,image,...args)
+        }
+      },{flat,atlas})
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),{heroes}=await import('./heroes.js')
+        const {beginRecording,captureFrame}=await import('./map-recording.js')
+        const {recordMatch}=await import('./history.js')
+        const order=[153,167,537,118]
+        const pool=order.map(id=>heroes.find(h=>h.id===id)).concat(heroes.filter(h=>!order.includes(h.id)))
+        const g=new Match(pool[0],{},null,pool),p=g.player,v=g.heroes[6],ally=g.heroes[1]
+        Object.assign(p,{x:50,y:50})
+        Object.assign(v,{x:54,y:50})
+        Object.assign(ally,{x:46,y:50,hp:2000})
+        beginRecording(g)
+        for(let i=1;i<=180;i++){
+          g.time=i/30
+          if(i===30){
+            v.dagger={owner:p,until:4}
+            ally.mark={owner:v,until:5,left:3}
+            ally.resolve=4
+            ally.flux={until:3,damage:1200}
+            ally.magicItems=new Set([1227])
+          }
+          if(i===60){v.dagger.triggered=true;ally.mark.left--;ally.resolve=6}
+          if(i===90){ally.flux=null;ally.mark.left--;ally.manaShieldReady=93}
+          if(i===120){v.dagger=null;ally.mark.left--}
+          captureFrame(g)
+        }
+        g.winner=0
+        recordMatch(g)
+      })
+      await p.waitForTimeout(250)
+      await p.reload()
+      await p.tap('#history')
+      await p.tap('.matchRow')
+      await p.tap('[data-panel="5"]')
+      const seek=t=>p.locator('.trackTools input').evaluate((slider,t)=>{
+        window.calls=[]
+        slider.value=t
+        slider.dispatchEvent(new Event('input'))
+        return calls.sort()
+      },t)
+      await seek(1.5)
+      await p.tap('.trackView')
+      await p.waitForSelector('.trackView[aria-pressed=true]')
+      await p.waitForFunction(()=>calls.includes('stack')&&calls.includes('gold'))
+      for(const [time,names] of [[2.5,'white stack stack heal shield'],[3.2,'white stack'],[4.1,''],[1.5,'gold stack stack stack heal shield'],[0,'']]){
+        assert.deepEqual(await seek(time),names?names.split(' ').sort():[],'time '+time)
+        if(time===1.5&&process.env.BOW_CAPTURE)
+          await p.screenshot({path:process.env.BOW_CAPTURE+'bar-replay'+Number(flat)+'.jpg'})
+      }
+      assert.deepEqual(errors,[])
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

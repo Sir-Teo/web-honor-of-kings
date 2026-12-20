@@ -1,0 +1,147 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {healthSegments,status,controlProgress,protectionFrame,threatIcon} from '../web/health.js'
+import {attributeState} from '../web/attribute-hud.js'
+import {passiveXP} from '../web/skill-order.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+
+function recording(id){
+  const g=new Match(heroes.find(h=>h.id===id))
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(g.player,{x:48,y:50,ranks:[1,1,1]})
+  Object.assign(g.heroes[5],{x:51,y:50,hp:20000,max:20000})
+  beginRecording(g)
+  return g
+}
+function tick(g,n=1){
+  for(let i=0;i<n;i++){
+    g.tick(1/30)
+    captureFrame(g)
+  }
+}
+function at(g,t){
+  g.time=t
+  captureFrame(g)
+}
+function replay(g){
+  const track=structuredClone(finishRecording(g).field)
+  return {...fieldPlayback(g,track),track}
+}
+
+test('Sling preserves the owner and the change from gold to white on the trigger tick',()=>{
+  const g=recording(153),p=g.player,v=g.heroes[5]
+  assert.ok(g.cast(p,1,{x:1,y:0}))
+  tick(g,6)
+  assert.ok(v.dagger)
+  const before=g.time
+  tick(g,1)
+  g.hurt(p,v,5)
+  captureFrame(g)
+  assert.ok(v.dagger.triggered)
+  const trigger=g.time
+  tick(g,100)
+  const {game,seek}=replay(g),target=game.heroes[5]
+  for(const time of [trigger,0,g.time,before,trigger]){
+    seek(time,5)
+    if(time===0||time===g.time){assert.ok(!target.dagger);continue}
+    assert.equal(target.dagger.owner,game.player)
+    assert.equal(target.dagger.triggered,time===trigger)
+    assert.deepEqual(Object.keys(target.dagger).sort(),['owner','triggered','until'])
+  }
+})
+
+test('Golden Cudgel marks and minion threat survive mutation and out-of-order seeks',()=>{
+  const g=recording(167),p=g.player,v=g.heroes[5]
+  const m=g.add(1,'minion',{x:50,y:50},10000,10,3)
+  Object.assign(m,{skin:'archer1',lane:1,focusedLife:p.life})
+  at(g,.1)
+  assert.ok(g.cast(p,2))
+  at(g,.11)
+  assert.equal(v.mark.left,3)
+  assert.equal(m.mark.left,3)
+  for(const t of [.12,.13,.14]){
+    m.mark.left--
+    v.mark.left--
+    at(g,t)
+  }
+  m.focusedLife=null
+  at(g,.15)
+  const {game,seek}=replay(g)
+  for(const [time,n] of [[.14,0],[.12,2],[.11,3],[.13,1],[.1,0],[.15,0]]){
+    seek(time,1)
+    const troop=game.units.find(u=>u.skin==='archer1')
+    assert.equal(threatIcon(troop,game.player,time),time===.1?'Battle_MinionHatred':undefined)
+    for(const u of [game.heroes[5],troop])assert.equal(u.mark?.left??0,n)
+  }
+})
+
+test('Shield layers, Time Flux recovery and silence progress match the live bar between movement samples',()=>{
+  const g=recording(118),p=g.player
+  p.hp=p.max-500
+  p.flux={until:4,damage:520}
+  Object.assign(p,{silenceStart:1,silence:3,rescueUntil:3,rescue:100,lightUntil:3,lightShield:90,
+    manaShieldUntil:2,manaShield:80,stormUntil:3,stormShield:55,bloodUntil:3,furyShield:23,
+    iceUntil:3,iceBarrier:33,shield:18.5,veil:42})
+  at(g,1)
+  const first=healthSegments(p,1)
+  p.flux.damage+=80
+  p.shield=7.5
+  p.wounded=2
+  at(g,1.02)
+  const second=healthSegments(p,1.02)
+  assert.equal(first.pending,130)
+  assert.equal(second.pending,75)
+  p.flux=null
+  Object.assign(p,{shield:0,veil:0,immune:5})
+  at(g,4)
+  const {game,seek}=replay(g),actor=game.player
+  seek(4,0)
+  assert.equal(status(actor,4)[0],'Battle_WuliMianYi_Tag')
+  assert.equal(healthSegments(actor,4).general,0)
+  assert.equal(actor.replayShieldAt,null)
+  for(const [time,expected] of [[1.02,second],[1,first],[1.02,second]]){
+    seek(time,0)
+    assert.deepEqual(healthSegments(actor,time),expected)
+    assert.equal(actor.replayShieldAt,1)
+    assert.equal(controlProgress(actor,time),(3-time)/2)
+  }
+})
+
+test('Devara energy, stat pulse onset, protection priority and XP use original match time',()=>{
+  const g=recording(537),p=g.player
+  Object.assign(p,{resolve:5,weapons:new Set([1127]),magicItems:new Set([1227]),indomitable:3,brand:4})
+  at(g,1)
+  const state=attributeState(p,p,1)
+  Object.assign(p,{resolve:6,curtainReady:121})
+  at(g,2)
+  p.manaShieldReady=125
+  at(g,4)
+  for(let i=1;i<=180;i++){
+    p.xp=passiveXP(30,30+i/30)+(i>=90?10:0)
+    at(g,30+i/30)
+  }
+  const {game,seek,track}=replay(g),actor=game.player
+  assert.equal(track.actors.find(a=>a.kind==='hero').changes.replayXP.length,4)
+  for(const t of [36,32,33,30.1]){
+    seek(t,1)
+    assert.equal(actor.xp,passiveXP(30,t)+(t>=33?10:0))
+  }
+  seek(4,0)
+  assert.equal(protectionFrame(actor,4),undefined)
+  assert.equal(actor.replayAttribute,null)
+  seek(2,0)
+  assert.equal(actor.resolve,6)
+  assert.equal(status(actor,2)[0],'controlled_immunity')
+  assert.deepEqual(actor.replayAttribute,{...state,start:1})
+  assert.equal(protectionFrame(actor,2),'Battle_SoulFore_ChiRe')
+  seek(1,0)
+  assert.equal(actor.resolve,5)
+  assert.equal(protectionFrame(actor,1),'Battle_SoulFore_Mingdao')
+  seek(0,0)
+  assert.equal(actor.resolve||0,0)
+  assert.equal(protectionFrame(actor,0),undefined)
+})

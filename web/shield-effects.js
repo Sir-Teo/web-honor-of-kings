@@ -44,7 +44,7 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
       if(!amount&&!u.veil){starts.delete(u);continue}
       if(!starts.has(u))starts.set(u,t)
       if(hidden.has(u)||!visible(u))continue
-      const age=t-starts.get(u),height=elevation(u,t)
+      const age=t-(u.replayShieldAt??starts.get(u)),height=elevation(u,t)
       const rescue=u.rescueUntil>t?u.rescue:0
       // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
       const dedicated=soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
