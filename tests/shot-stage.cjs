@@ -1,5 +1,5 @@
 const ribbons=require('../web/assets/lightning.json').map(m=>m.name)
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const names={
   106:'meteor',109:'ms_CPgt_wlt_124',110:'110_jialouluo_spell01_yu4_Mid',
@@ -7,7 +7,7 @@ const names={
   169:'jian_dr_02',174:'ms_jian_zhuli_001',184:'plane_ryan_008'
 }
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})

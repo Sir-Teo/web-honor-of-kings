@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const names=Object.values(require('../web/assets/ranged.json')).map(p=>p.name)
 names.push(require('../web/assets/flames.json').ball.name)
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height] of [[1280,720],[390,844],[740,320]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})

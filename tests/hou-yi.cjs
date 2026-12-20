@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -46,13 +46,15 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      const cdp=await p.context().newCDPSession(p)
+      // Playwright exposes held and simultaneous touch input via Chromium.
+      // WebKit exercises taps and keyboard holds on the same mobile layouts.
+      const cdp=hasTouch&&browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)
       const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points})
       async function center(selector){
         const b=await p.locator(selector).boundingBox()
         return {x:b.x+b.width/2,y:b.y+b.height/2,id:1}
       }
-      if(hasTouch)await touch('touchStart',[await center('#attack')])
+      if(cdp)await touch('touchStart',[await center('#attack')])
       else await p.keyboard.down('Space')
       await p.waitForFunction(()=>document.querySelector('.bow')?.innerText.includes('Triple Shot'))
       const snap=async name=>{
@@ -61,7 +63,7 @@ async function main(){
       await p.waitForFunction(()=>window.hold&&count('jian_dr_02')===3)
       await p.waitForFunction(()=>document.querySelector('#buffs img[src="assets/status-16901.png"]')?.naturalWidth===46)
       await snap('triple')
-      if(hasTouch)await touch('touchEnd',[])
+      if(cdp)await touch('touchEnd',[])
       else await p.keyboard.up('Space')
       await p.evaluate(()=>window.hold=false)
       await p.waitForFunction(()=>!game.shots.some(s=>s.bow))
@@ -70,16 +72,21 @@ async function main(){
         window.pauseAt=4
         window.hold=false
       })
-      if(hasTouch){
+      if(cdp){
         const origin=await center('.spell.s2')
         await touch('touchStart',[origin])
         await touch('touchMove',[{...origin,x:origin.x+36}])
       }else{
-        await p.mouse.move(950,360)
+        // Portrait camera framing puts the hero above the viewport center.
+        const y=await p.evaluate(async()=>{
+          const {groundAspect}=await import('./terrain.js')
+          return innerHeight/2+(game.player.y-game.audioView.y)*groundAspect*innerWidth/(2*game.audioView.halfWidth)
+        })
+        await p.mouse.move(width*.74,y)
         await p.keyboard.down('r')
       }
       await p.waitForFunction(()=>game.input.preview?.x>.99)
-      if(hasTouch)await touch('touchEnd',[])
+      if(cdp)await touch('touchEnd',[])
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>window.hold&&bird.visible&&bird.position.x>43)
       assert.equal(await p.evaluate(()=>count('jiantou_van_01')),3)
@@ -123,10 +130,11 @@ async function main(){
         game.cast(u,0)
         u.busy=0
         game.attack(u,game.heroes[5])
-        const {releaseRanged}=await import('./ranged.js')
+        const {releaseRanged,advanceRangedFlight}=await import('./ranged.js')
         for(const s of game.shots.filter(s=>s.bow)){
           releaseRanged(s,s.launch.at,0)
-          s.x=(u.x+s.v.x)/2;s.y=(u.y+s.v.y)/2
+          advanceRangedFlight(s,s.distance/2,s.distance)
+          s.x=(s.x+s.v.x)/2;s.y=(s.y+s.v.y)/2
         }
       })
       await p.waitForFunction(()=>count('jian_dr_02')===9&&count('jiantou_van_01')===9)

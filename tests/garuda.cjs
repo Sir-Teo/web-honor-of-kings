@@ -1,8 +1,8 @@
 const {pinwheel,scatter}=require('../web/assets/feathers.json')
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -56,7 +56,9 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
-      const session=await p.context().newCDPSession(p)
+      // Playwright exposes held and simultaneous touch input via Chromium.
+      // WebKit exercises taps and keyboard holds on the same mobile layouts.
+      const session=hasTouch&&browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)
       const point=async(selector,id)=>{
         const {x,y,width,height}=await p.locator(selector).boundingBox()
         return {x:x+width/2,y:y+height/2,id}
@@ -64,7 +66,7 @@ async function run(){
       const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
       const stick=hasTouch&&await point('#stick',1)
       const cast=async i=>{
-        if(!hasTouch)return p.keyboard.press('qer'[i])
+        if(!session)return p.keyboard.press('qer'[i])
         const skill=await point('.spell.s'+i,2)
         await touch('touchStart',stick,skill)
         await touch('touchEnd',skill)
@@ -78,7 +80,7 @@ async function run(){
           cloth.material.transparent,cloth.material.depthWrite,actor.foldedWing.visible]
       })
       assert.deepEqual(skins,['110-light.png','110-light.png','110-wings-light.png','110-wings-light.png',true,false,true])
-      if(hasTouch){
+      if(session){
         stick.x+=20
         await touch('touchStart',stick)
       }else{
@@ -87,11 +89,11 @@ async function run(){
       }
       await p.waitForFunction(()=>actor.last==='Idle_Run')
       await p.waitForFunction(()=>actor.last==='Run')
-      if(hasTouch)await touch('touchEnd')
+      if(session)await touch('touchEnd')
       else await p.keyboard.up('d')
       await p.waitForFunction(()=>actor.last==='Run_Stop')
       await p.waitForFunction(()=>actor.last==='Idle')
-      if(hasTouch)await touch('touchStart',stick)
+      if(session)await touch('touchStart',stick)
       else await p.keyboard.down('d')
       await p.waitForFunction(()=>actor.last==='Idle_Run')
       await cast(2)
@@ -109,13 +111,13 @@ async function run(){
       await p.waitForFunction(()=>actor.last==='Spell2_Run'&&game.player.shield>0)
       await p.waitForFunction(()=>stage.getObjectByName('110_jialouluo_spell01_yu_Mid').visible)
       const button=await point('.spell.s2',2)
-      if(hasTouch)await touch('touchStart',stick,button)
+      if(session)await touch('touchStart',stick,button)
       else await p.keyboard.down('r')
       await p.waitForFunction(()=>game.input.preview&&game.input.shape.dread===5)
       assert.ok(await timer()<first)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gBurst'+width+'.jpg'})
       await p.evaluate(()=>{window.waitBurst=game.time})
-      if(hasTouch)await touch('touchEnd',button)
+      if(session)await touch('touchEnd',button)
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>window.pauseSim&&actor.last==='Spell3_4_Run'&&!game.player.volley)
       await p.waitForFunction(([a,b])=>!stage.getObjectByName(a).visible&&stage.getObjectByName(b)?.visible,[pinwheel.name,scatter.name])
@@ -136,7 +138,7 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gScatter'+width+'.jpg'})
       await p.evaluate(()=>{window.waitBurst=0;window.pauseSim=false;game.player.shield=0})
       await p.waitForFunction(()=>!stage.getObjectByName('110_jialouluo_spell01_yu_Mid').visible)
-      if(hasTouch)await touch('touchEnd')
+      if(session)await touch('touchEnd')
       else await p.keyboard.up('d')
       await p.waitForFunction(name=>!stage.getObjectByName(name).visible,scatter.name)
       assert.ok(await p.evaluate(()=>game.player.x>50))
