@@ -5,17 +5,18 @@ import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed} from './dian-motion.js'
+import {spinInterval} from './wuyan.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
   return id===105&&i===0||[106,109,112,118,129,152,174,184,193].includes(id)||
-    (id===110||id===114||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
+    (id===110||id===114||id===117||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
 }
 
 export function beginCastMotion(u,i,t,face){
   const id=u.hero.id
-  if(!recoverableCast(id,i)||u.tremor){
+  if(!recoverableCast(id,i)||u.tremor||u.hurricane){
     u.castMotion=null
     return
   }
@@ -109,7 +110,7 @@ export function castPose(u,m,action,t,reduced=false,distance){
     // The travelling loop makes two turns in 25 frames. Keep the hammer
     // facing forward on every second pulse, even on a mid-spin dash.
     const loop=m.clips.Spell3_1
-    const phase=(t-u.hurricane.start)/.8
+    const phase=(t-u.hurricane.start)/(2*spinInterval)
     return {name:'Spell3_1',elapsed:(phase-Math.floor(phase))*(loop.rows.length-1)/loop.rate}
   }
   if(u.recall||action!=='Idle'&&action!=='Idle_Suit')return

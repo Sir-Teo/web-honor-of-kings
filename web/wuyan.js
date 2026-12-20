@@ -10,8 +10,31 @@ export const spinSpeed=u=>u.hurricane?.speed||0
 export const shockAndAwe={kind:'area',reach:4,width:3.5,inner:1.8,delay:21/30}
 export const hurricaneHammer={kind:'self',reach:5,inner:3}
 export const hammerBonus=1.5
-const spinPulses=8,spinInterval=.4
+const spinPulses=8
+export const spinInterval=.4
 export const spinDuration=spinPulses*spinInterval
+export const spinAngle=age=>age*(2*Math.PI/spinInterval)
+export const hammerReach=5
+export const hammerDuration=spinning=>spinning?spinInterval:.3
+
+// Storm and Stress slides along walls. Use the same short terrain steps
+// for the guide and combat, including when a long tick crosses a corner.
+function slide(p,dir,duration,elapsed){
+  for(let left=elapsed;left>1e-10;left-=1/30)
+    travel(p,dir,hammerReach*Math.min(left,1/30)/duration)
+}
+
+export function hammerLanding(u,dir){
+  const end={x:u.x,y:u.y},duration=hammerDuration(u.hurricane)
+  slide(end,dir,duration,duration)
+  return end
+}
+
+export function hammerPoint(u,t,delta){
+  const p={x:u.x,y:u.y},dash=u.hammerDash
+  slide(p,dash.dir,dash.duration,Math.min(delta,dash.end-t))
+  return p
+}
 
 export function clearQuake(g,u){
   if(!u.quake)return
@@ -27,8 +50,8 @@ export function hammerDamage(u,i){
 export function castHammer(g,u,i,{start,v,range,shift,area,hit}){
   const t=g.time,power=hammerDamage(u,i)
   if(!i){
-    const duration=u.hurricane?.4:.3
-    u.hammerDash={dir:v,end:t+duration,duration}
+    const duration=hammerDuration(u.hurricane)
+    u.hammerDash={dir:{x:v.x,y:v.y},end:t+duration,duration,life:u.life}
     u.hammer=t+4
     u.busy=t+duration
     return
@@ -62,7 +85,7 @@ export function advanceHammer(g,u,dt){
   const t=g.time,dash=u.hammerDash,quake=u.quake,spin=u.hurricane
   if(dash){
     const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
-    travel(u,dash.dir,5*elapsed/dash.duration)
+    slide(u,dash.dir,dash.duration,elapsed)
     if(t+1e-8>=dash.end){
       u.sweepLandedAt=dash.end
       u.hammerDash=null
@@ -92,7 +115,7 @@ export function advanceHammer(g,u,dt){
       spin.hit(e,1,0,0,false,spin.power*(edge?hammerBonus:1))
     }
     if(spin.count===spinPulses){
-      u.spinEnd=spin.start+3.2
+      u.spinEnd=spin.start+spinDuration
       u.hurricane=null
     }
   }

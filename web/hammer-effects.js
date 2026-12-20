@@ -1,4 +1,4 @@
-import {shockAndAwe,hurricaneHammer} from './wuyan.js'
+import {shockAndAwe,hurricaneHammer,spinAngle} from './wuyan.js'
 import {warningClips} from './assets/wuyan-warning.js'
 import {warningFrame,warningExtent} from './wuyan-warning.js'
 
@@ -54,7 +54,7 @@ export function hammerEffects(ctx){
     const spin=u.hurricane
     if(!spin)return
     const [x,y]=screen(u)
-    const phase=(t-spin.start)*Math.PI*5+Math.atan2(spin.face.x,spin.face.y)
+    const phase=spinAngle(t-spin.start)+Math.atan2(spin.face.x,spin.face.y)
     glow(x,y,hurricaneHammer.reach*s,aspect,layered?.16:.6)
     ring(x,y,hurricaneHammer.inner*s,'#ffdb926e',1.5)
     if(reduced)return

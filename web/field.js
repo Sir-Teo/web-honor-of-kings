@@ -838,7 +838,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
-          u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t
+          u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
@@ -856,7 +856,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
         if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
         if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/3
-        if(u.hurricane&&a==='Spell3')elapsed=t-u.hurricane.start
+        if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
         if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*25/30/.42
         if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
@@ -1086,7 +1086,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       for(const u of game.heroes){
         if(u.quake&&inSight(game,u.quake.center,player.team))
           hammer.warning(u.quake,u.team!==player.team,t,screen,s,aspect,ring,!!fx.hammer)
-        if(u.hurricane&&!hidden.has(u))hammer.hero(u,t,screen,s,aspect,ring,!!fx.hammer,reduced.matches)
+        if(u.hurricane&&!hidden.has(u))hammer.hero(u,frames.flight.time,screen,s,aspect,ring,!!fx.hammer,reduced.matches)
       }
       for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&fx.mech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
     }

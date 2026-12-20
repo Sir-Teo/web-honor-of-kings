@@ -1,0 +1,54 @@
+const replay=require('./dash-replay.cjs')
+const assert=require('node:assert/strict')
+const {dash,sweep}=require('../web/assets/wuyan.json')
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-4,`${a} vs ${b}`)
+
+replay({row:14,clip:'Spell3_1',effect:'hammer'},async(p,touch,width)=>{
+  if(touch)await p.tap('.spell.s0')
+  else{
+    await p.mouse.move(990,360)
+    await p.keyboard.press('q')
+  }
+  const sample=(count,reset=false)=>p.evaluate(({count,reset,dash,sweep})=>{
+    const u=game.player,e=game.heroes[5]
+    if(reset){
+      Object.assign(u,{x:50,y:48})
+      u.cd[0]=0
+      game.cast(u,2,{x:1,y:0})
+      game.cast(u,0,{x:1,y:0})
+      align()
+    }
+    const mesh=name=>skillScene.children.find(m=>m.visible&&m.name===name)
+    const frames=[]
+    for(let i=0;i<=count;i++){
+      drawAt(i?1/120:.0000001)
+      const trail=mesh(dash),ring=mesh(sweep)
+      frames.push({x:u.x,actor:actor.position.x,cam:view.cameraCenter().x,clip:actor.last,
+        trail:trail?.position.x,alpha:trail?.material.opacity,phase:ring?.rotation.y,
+        spin:ring?.position.x,hit:e.hp<e.max,pulses:u.hurricane?.count})
+    }
+    return frames
+  },{count,reset,dash:dash.name,sweep:sweep.name})
+  for(const spinning of [false,true]){
+    const count=spinning?48:36
+    const frames=await sample(count,spinning)
+    for(const [i,f] of frames.entries()){
+      const x=50+5*i/count
+      near(f.x,50+5*Math.floor(i/4)*4/count)
+      near(f.actor,x)
+      near(f.cam,x)
+      if(i<count){
+        near(f.trail,x)
+        near(f.alpha,Math.min(1,3*(1-i/count)))
+        assert.equal(f.clip,spinning?'Spell3_1':'Spell1')
+      }
+      if(spinning){
+        near(f.phase,Math.PI/2+Math.PI*2*i/count)
+        near(f.spin,x)
+        assert.equal(f.pulses,i===count?1:0)
+      }
+      assert.equal(f.hit,spinning&&i===count)
+    }
+    if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'dash'+Number(spinning)+'-'+width+'.jpg'})
+  }
+}).catch(e=>{console.error(e);process.exitCode=1})

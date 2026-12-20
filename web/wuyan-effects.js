@@ -4,7 +4,7 @@ import {inSight} from './vision.js'
 import {warningClips} from './assets/wuyan-warning.js'
 import {warningLayers} from './wuyan-warning.js'
 import {particleFrame} from './particle-frame.js'
-import {shockAndAwe} from './wuyan.js'
+import {shockAndAwe,spinAngle} from './wuyan.js'
 
 // The moving hammer has two children in the APK effect. Keep both on the
 // weapon itself, including when two Wuyans cast from opposite teams.
@@ -105,7 +105,7 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
     mesh.scale.setScalar(size)
     return mesh
   }
-  return (hidden,visible,reduced,models,displayPoint=u=>u)=>{
+  return (hidden,visible,reduced,models,displayPoint=u=>u,clock=game.time)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==117||!u.hp)continue
@@ -113,13 +113,13 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
       if(quake&&visible(quake.center)&&inSight(game,quake.center,game.player.team))
         warningLayers(place.bind(null,quake.center),u.team!==game.player.team,t-quake.start)
       if(hidden.has(u)||!visible(u))continue
-      if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),t-quake.start,reduced)
+      if(quake)pools.hammerCharge.attach(mount(models.get(u)?.hammer),clock-quake.start,reduced)
       if(dash){
-        const k=Math.min(1,3*(dash.end-t)/dash.duration)
+        const k=Math.max(0,Math.min(1,3*(dash.end-clock)/dash.duration))
         place(displayPoint(u),'dash',1.1,26,k,Math.atan2(dash.dir.x,dash.dir.y)+Math.PI,0)
       }
       if(spin){
-        const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:(t-spin.start)*5*Math.PI)
+        const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:spinAngle(clock-spin.start))
         spinLayers(place.bind(null,displayPoint(u)),phase,1)
       }
     }

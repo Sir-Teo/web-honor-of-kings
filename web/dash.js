@@ -1,4 +1,5 @@
-import {dashLanding,travel} from './nav.js'
+import {dashLanding} from './nav.js'
+import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {areaLanding,reach} from './aim.js'
 import {strikePath} from './gao.js'
@@ -33,11 +34,7 @@ export function dashGuide(g,u,i,v,manual){
       return straight(4)
     case 105:return straight(8)
     case 538:return straight(i===1?cloudReach(u,g.time):10)
-    case 117:{
-      const end={x:u.x,y:u.y},steps=u.hurricane?12:9
-      for(let j=0;j<steps;j++)travel(end,v,5/steps)
-      return {end,distance:5}
-    }
+    case 117:return {end:hammerLanding(u,v),distance:hammerReach}
   }
 }
 

@@ -1,6 +1,6 @@
 import {destination,slashReach} from './lu-bu.js'
 import {iceBurstRadius} from './zhaojun.js'
-import {shockAndAwe,hurricaneHammer} from './wuyan.js'
+import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport} from './projectiles.js'
 // Distances are measured on the ground plane. A short drag moves an area
@@ -27,7 +27,7 @@ const kits={
   109:[line(15,1.9),self(11),self(11)],
   112:[area(3.5),line(140,1.5),airSupport],
   114:[self(3),clawShape,self(5)],
-  117:[dash(5),shockAndAwe,hurricaneHammer],
+  117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
   142:[line(15,2.4),line(14,1.6),line(19,2)],
   152:[area(3.6),area(3.5),area(6)],

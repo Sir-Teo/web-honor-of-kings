@@ -9,6 +9,10 @@ import {skillDetails} from '../web/skill-details.js'
 import {warningClips} from '../web/assets/wuyan-warning.js'
 import {warningFrame} from '../web/wuyan-warning.js'
 import {particleFrame} from '../web/particle-frame.js'
+import {dashGuide} from '../web/dash.js'
+import {frameMotion} from '../web/frame-motion.js'
+import {open} from '../web/nav.js'
+import {castPose} from '../web/cast-motion.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
@@ -137,6 +141,54 @@ test('Wuyan can dash during Hurricane Hammer without replacing the spin or attac
   g.hurt(e,u,1e6)
   assert.equal(u.hurricane,null)
   assert.equal(u.hammer,0)
+})
+
+test('the dash marker, 120 Hz display and actual wall slide agree with and without Hurricane Hammer',()=>{
+  for(const spinning of [false,true]){
+    const {g,u}=scene(),view=frameMotion(g)
+    Object.assign(u,{x:42,y:41})
+    if(spinning)assert.ok(g.cast(u,2))
+    const aim={x:1,y:0}
+    const {end}=dashGuide(g,u,0,aim,true)
+    assert.ok(Math.abs(end.x-47)>.1)
+    assert.ok(g.cast(u,0,aim))
+    for(let i=0;i<(spinning?12:9);i++){
+      view.capture()
+      g.tick(1/30)
+      const saved={x:u.x,y:u.y}
+      for(let j=0;j<4;j++){
+        view.prepare(j/120)
+        const p=view.point(u)
+        assert.ok(open(p.x,p.y))
+        assert.deepEqual({x:u.x,y:u.y},saved)
+      }
+    }
+    assert.ok(Math.hypot(u.x-end.x,u.y-end.y)<1e-6)
+    assert.equal(u.hammerDash,null)
+    if(spinning)assert.equal(u.castMotion,null)
+  }
+})
+
+test('the hammer follows the cast clock through recovery and yields to a subsequent slam',()=>{
+  const {g,u,frames}=scene(),aim={x:1,y:0}
+  const clips={}
+  for(const name of ['Spell1','Spell2'])clips[name]=JSON.parse(readFileSync('web/assets/117-'+name.toLowerCase()+'.json'))
+  assert.ok(g.cast(u,0,aim))
+  frames(10)
+  const dash=castPose(u,{clips},'Idle',g.time)
+  assert.equal(dash.name,'Spell1')
+  assert.ok(Math.abs(dash.elapsed*30-10)<1e-6)
+  assert.ok(g.cast(u,1,aim))
+  frames(21)
+  const slam=castPose(u,{clips},'Spell2',g.time)
+  assert.ok(Math.abs(slam.elapsed*30-21)<1e-6)
+  frames(9)
+  assert.equal(castPose(u,{clips},'Idle',g.time).name,'Spell2')
+  g.input.move={x:-1,y:0}
+  frames(2)
+  assert.equal(castPose(u,{clips},'Run',g.time).base,'Run')
+  frames(5)
+  assert.equal(u.castMotion,null)
 })
 
 test('spinning bots make space, hold the outer band and dash to catch a fleeing hero',()=>{
