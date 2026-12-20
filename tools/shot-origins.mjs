@@ -71,6 +71,24 @@ export function sampleMuzzles(){
   })
 }
 
+// The largest downward bow-hand step coincides with the string hand
+// snapping back. It is a visual release cue, not an APK hit event.
+export function sampleSun(){
+  const {nodes,parts}=load(169),clip=load('169-spell3')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  if(clip.rate!==30||clip.rows.length!==50)throw Error('Unexpected Hou Yi Spell3')
+  const poses=clip.rows.map((_,frame)=>{
+    animate(model,clip,frame/clip.rate,false,true)
+    model.updateMatrixWorld(true)
+    return {bow:point(model,'L'),string:point(model,'R')}
+  })
+  const frame=poses.findIndex(({bow,string},i)=>i&&poses[i-1].bow.y-bow.y>.15&&poses[i-1].string.z-string.z>.25)
+  if(frame!==9)throw Error('Unexpected bow recoil')
+  const {x,y,z}=poses[frame].bow
+  return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -134,7 +152,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')
