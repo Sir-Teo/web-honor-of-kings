@@ -82,6 +82,11 @@ async function run(){
       assert.equal(await p.getAttribute('.bpSlot.me','data-pick'),mine)
       await fit()
       await capture('ready')
+      const motion=p.waitForResponse(r=>r.url().endsWith('/assets/'+mine+'-atk1.json'))
+      if(touch)await press('#bpStage')
+      else await key('Space')
+      assert.ok((await motion).ok())
+      assert.ok(await p.isVisible('#bpReady'))
       const trade='[data-side="0"] [data-seat="1"]'
       const next=await p.getAttribute(trade,'data-pick')
       await press(trade)

@@ -157,6 +157,7 @@ Use the lane tabs or tap the heart to filter by favorites saved in **Heroes**. T
 | Desktop input | Draft action |
 | --- | --- |
 | Arrow keys | Select a hero, or rotate a focused model with left and right |
+| Space | Preview the next attack in Final preparations when the model or confirmation button has focus |
 | / | Search the draft. Enter selects the first available match. Esc closes search |
 | 1–5 | Select your slot before bans or an ally for a trade after picks |
 | F | Change which team picks first before bans |
@@ -169,6 +170,8 @@ The [draft guide](https://crypto-monsters.jp/otom-lingbao/en/guide/draft-mode/) 
 After the bans, the draft shows the enemy’s three choices above the three allied bans. Tap the portraits or press Enter to continue. **Skip to pick** also advances the bot turns. Your pick clock starts after the reveal. Reduced motion goes straight to the grid, with the six bans still visible above the team slots.
 
 During final preparations, the hero portrait stays visible until the first animated pose has rendered. If the model fails to load, the portrait stays in place and you can still trade. Run `node tests/ban-preview.cjs` for delayed loads, missing models and trade recovery in Canvas and WebGL.
+
+Tap the model or sword in **Final preparations** to cycle through the selected hero’s basic attacks. This works while previewing an ally for a trade. A drag rotates the hero without attacking. The first tap loads the preview effects on demand. Switching heroes resets the sequence and discards delayed requests. The platform in the APK’s draft background follows the projected ground. Reduced motion keeps the camera steady. Run `node tests/ban-attacks.cjs` to check 75 previews across the 21 heroes in three layouts.
 
 The browser uses 15 draft sprites and seven animation clips from the supplied APK. The extractor checks the animation components on Form_HeroSelectBanPick, PanelCenter, Timer and Tips. The team panels and headings follow 60 fps curves. The 30 fps ban display uses the three-portrait layout of pnl_BanHeroDisplay, including its lock icons and title lines. The browser adds hero names and a one-second hold between the two clips. The side animations move inside stationary tap targets on wide screens. Run `node tests/ban-display.cjs` to check the reveal and clock handoff. The atlas texture match is provisional. Run `node --test tests/ban-pick.test.js` for lineups. With the server running, use `node tests/ban-pick.cjs`, `node tests/ban-pick-clock.cjs`, `node tests/ban-pick-find.cjs` and `node tests/ban-pick-layout.cjs` for battle entry, timers, search, touch, keyboard and resizing.
 

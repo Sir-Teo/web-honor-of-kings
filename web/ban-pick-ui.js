@@ -58,7 +58,9 @@ export function banPick(root,dialog,setup,settings,save,back,play){
           <img class="bpPortrait" src="${cardArt(h)||art(h)}" alt="">${laneIcon(h.lane)}<span>${h.name}</span><i></i></button>`).join('')}</div>
         <div id="bpEmpty" hidden><p role="status"></p><button>Show all heroes</button></div>
         <section id="bpReady" hidden>
-          <div id="bpStage" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" title="Drag or use the arrow keys to rotate"></div>
+          <div id="bpStage" role="button" tabindex="0" aria-keyshortcuts="Space Enter ArrowLeft ArrowRight" title="Tap or press Space to attack · Drag or use the arrow keys to rotate">
+            <span aria-hidden="true"><kbd>Space</kbd></span>
+          </div>
           <div id="bpBuild"></div>
         </section>
       </section>
@@ -432,6 +434,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       return
     }
     if(draft.phase==='ready'){
+      if(key===' '&&(e.target===document.body||e.target===confirm))return click($('#bpStage'))
       const id={b:'bpGear',g:'bpSpell',a:'bpArcana',s:'bpMatch'}[key]
       if(id)return click($('#'+id))
     }
