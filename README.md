@@ -297,6 +297,10 @@ For a newly recorded match, choose **3D** or press **F** in Replay to follow the
 
 The field view reconstructs the fight with the browser game's APK models, terrain and animation clips. It samples movement ten times per second for the first 40 minutes and five times per second after that. It also tracks combat changes between samples, including released attacks, hit flashes and health loss. Seeking uses these records without running the bots or accepting battle commands.
 
+New recordings sample dashes, leaps and Wukong’s Nimbus flight at 30 combat ticks per second. The map and field share these positions from takeoff through landing. Flash still jumps instantly, even when it cancels a flight. In **3D**, rewind through Ying’s Starburn to see both passes of the spear, or pause on Wukong’s vault to see the airborne hero and his double. Kaizer’s returning blade keeps the outfit worn at release. Wang Zhaojun’s storm records each pulse and the positions it hit.
+
+Run `node --test tests/skill-recording.test.js` to compare movement and effects with the live simulation, including late-game casts, interrupted healing and Flash. Run `node tests/skill-replay.cjs` for a fight in WebGL and Canvas. It compares the APK models and effects before and after rewinding.
+
 New recordings follow skill projectiles at combat ticks, including Angela’s staggered fireballs, Xiao Qiao’s returning fan and Cai Yan’s bouncing notes. Luban’s bombs use their launch and landing points to replay the same arc. Rewinding a tower dive restores the tower’s target, shield panels and collapse pose. Older recordings still play with the data they captured. Interpolation, animation transitions and particle timing can differ from live play. Some hero-specific effects and camera gestures are omitted.
 
 Run `node --test tests/spell-recording.test.js` to compare 17 casts against live play in reverse order. Run `node tests/spell-replay.cjs` to check that the APK heart and feather meshes disappear on rewind and return to the same frame on a phone-sized screen.
