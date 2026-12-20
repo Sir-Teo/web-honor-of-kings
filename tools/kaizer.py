@@ -129,6 +129,118 @@ def export_armor():
                   scroll=[floats['_Scroll2X'],floats['_Scroll2Y']])
     (out/'193-suit.js').write_text('export const suit='+json.dumps(settings,separators=(',',':'))+'\n')
 
+def warrior_motion():
+    """Read the two non-looping Animator clips, including mesh activation and UV tracks."""
+    from zlib import crc32
+    from export import decode
+    def load(role,key):
+        data=source('kaizer/warrior/'+role,key)
+        obj,=UnityPy.load(data).objects
+        return obj,data
+    def linked(data,obj):
+        assert pack('<q',obj.path_id) in data
+    def clip(label,prefab,controller,key,count):
+        data=source('kaizer/warrior/'+label+'/prefab',prefab)
+        anim,raw=load(label+'/controller',controller)
+        motion,track=load(label+'/motion',key)
+        linked(data,anim)
+        linked(raw,motion)
+        state,=anim.read().m_Controller.m_StateMachineArray[0].data.m_StateConstantArray
+        assert not state.data.m_Loop and state.data.m_Speed==1
+        result=decode(track,{},ui=True)
+        assert result['rate']==30 and len(result['rows'])==count
+        columns={}
+        offset=0
+        for (path,attr),kind in result['tracks']:
+            assert kind in ('scale','scalar')
+            columns[path,attr]=offset
+            offset+=3 if kind=='scale' else 1
+        nodes,_=rig(data)
+        objects=list(UnityPy.load(data).objects)
+        def components(kind):
+            return {unpack_from('<q',o.get_raw_data(),4)[0]:o for o in objects if o.type.name==kind}
+        transforms=components('Transform')
+        def layer(name,role,mesh,mat,textures,activation):
+            path=crc32(name.encode())
+            owner,=[i for i,obj in transforms.items() if nodes[str(obj.path_id)]['name']==name]
+            node=nodes[str(transforms[owner].path_id)]
+            parent=nodes[node['parent']]
+            assert parent['name']=='aim' and not any(parent['position'])
+            obj,_=load(role+'/mesh',mesh)
+            linked(components('MeshFilter')[owner].get_raw_data(),obj)
+            material,_=load(role+'/material',mat)
+            linked(components('MeshRenderer')[owner].get_raw_data(),material)
+            props=material.read(check_read=False).m_SavedProperties
+            params=dict(props.m_Floats)
+            tex=dict(props.m_TexEnvs)
+            def texture(index,key):
+                prop='_MainTex'+index
+                base=tex[prop]
+                record,_=load(role+'/'+prop,key)
+                assert record.path_id==base.m_Texture.path_id
+                prefix='_Scroll'+('2' if index=='2' else '')
+                return [base.m_Scale.x,base.m_Scale.y,base.m_Offset.x,base.m_Offset.y,
+                        params[prefix+'X'],params[prefix+'Y']]
+            uv,mask=[texture(str(i),k) for i,k in enumerate(textures,1)]
+            switch=columns[path,crc32(activation)]
+            def vector(key,start):
+                return [columns.get((path,(crc32(key)&0xfffffff)|(n<<28))) for n in range(start,start+4)]
+            color=vector(b'_Color',4)
+            coords=vector(b'_MainTex1_ST',0)+vector(b'_MainTex2_ST',0)
+            scale=columns.get((path,3))
+            frames=[]
+            for row in result['rows']:
+                if not row[switch]:
+                    frames.append(None)
+                    continue
+                size=row[scale:scale+3] if scale is not None else node['scale']
+                values=[*size,*[row[i] for i in color]]
+                values.extend(row[i] if i is not None else v for i,v in zip(coords,uv[:4]+mask[:4]))
+                frames.append([round(n,6) for n in values])
+            root=Rotation.from_quat(parent['rotation'])
+            rotation=root*Rotation.from_quat(node['rotation'])
+            return dict(frames=frames,position=root.apply(node['position']).round(6).tolist(),
+                        rotation=rotation.as_quat().round(6).tolist(),
+                        gain=params['_MMultiplier'],scroll=uv[4:]+mask[4:])
+        return layer,components
+    cast,components=clip('cast','69c97f681b541bd0','ebf48114d9219a1b','673dbc0bd55919da',46)
+    suit,_=clip('suit','ffef4bed4d822e9f','0a0d5b02184f5387','1ce54101ce841644',16)
+    coil=cast('01','coil','ee3e99033cb27ea1','33f183db01847dab',
+              ('c29653a0908f3570','cde1c6513f8c027c'),b'm_Enabled')
+    rise=cast('kuosanbo','rise','39f1bd804b2fedc1','d858523a4aaeffb5',
+              ('50f406cdc28b9885','6ae4524b78067221'),b'm_Enabled')
+    aura=suit('02','aura','0924c840fbb6f0ef','9c97ed6ece9241a3',
+              ('f3b6f4f6c1f3308f','a671a69234ef2673'),b'm_IsActive')
+    mesh,_=load('wind/mesh','aea431397c1c7f6e')
+    owner,=[i for i,o in components('ParticleSystemRenderer').items() if pack('<q',mesh.path_id) in o.get_raw_data()]
+    emitter=components('ParticleSystem')[owner].read()
+    init=emitter.InitialModule
+    assert not emitter.looping and emitter.simulationSpeed==1 and init.maxNumParticles==1
+    assert emitter.startDelay.scalar==1 and init.startLifetime.scalar==.5 and not init.startSpeed.scalar
+    assert not emitter.EmissionModule.rateOverTime.scalar and emitter.EmissionModule.m_Bursts[0].time==0
+    assert emitter.RotationModule.enabled and emitter.SizeModule.enabled
+    nodes,_=rig(source('kaizer/warrior/cast/prefab','69c97f681b541bd0'))
+    node=nodes[str(components('Transform')[owner].path_id)]
+    parent=nodes[node['parent']]
+    assert node['name']=='xuanzhuan' and parent['name']=='beijing'
+    root=Rotation.from_quat(parent['rotation'])
+    origin=root.apply(node['position'])+parent['position']
+    rotation=root*Rotation.from_quat(node['rotation'])
+    velocity=emitter.VelocityModule
+    assert velocity.enabled and not velocity.inWorldSpace
+    assert not any(v.minMaxState for v in (velocity.x,velocity.y,velocity.z))
+    speed=rotation.apply([velocity.x.scalar,velocity.y.scalar,velocity.z.scalar])
+    # Use a fixed start within the emitter's random range so rewinding is deterministic.
+    assert init.startRotation.minMaxState==3 and init.startRotation.minScalar==0
+    wind=dict(delay=emitter.startDelay.scalar,life=init.startLifetime.scalar,angle=0,
+              position=origin.round(6).tolist(),rotation=rotation.as_quat().round(6).tolist(),
+              velocity=speed.round(6).tolist(),
+              spin=size_keys(emitter.RotationModule.curve,1),width=size_keys(emitter.SizeModule.curve,init.startSize.scalar),
+              **gradient_keys(emitter))
+    return dict(rate=30,coil=coil,rise=rise,aura=aura,wind=wind)
+
+
+
 def export_kaizer():
     export_armor()
     parts={}
@@ -142,7 +254,9 @@ def export_kaizer():
         ('rise','69c97f681b541bd0','39f1bd804b2fedc1','d858523a4aaeffb5','50f406cdc28b9885'),
         ('pulse','ffef4bed4d822e9f','0924c840fbb6f0ef','12cff1780091b036','b570644dc7d29b01')
     ]:
-        parts[name]=effect_mesh('kaizer/'+name,prefab,mesh,material,tex)
+        parts[name]=effect_mesh('kaizer/'+name,prefab,mesh,material,tex,
+                                vertex_alpha=name in ('coil','rise','wind','pulse'))
+    parts['warrior']=warrior_motion()
     parts['swings'],parts['finisher']=sword_motion()
     (out/'kaizer.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     texture('kaizer-arc.png','80fb3a53522eaa03',128,128)

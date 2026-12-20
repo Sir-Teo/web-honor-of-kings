@@ -22574,5 +22574,81 @@
     "sha256": "c99a3cf93071802db40813227bbc9cdce5ce2d22dc2c38213d824b88ce56d699",
     "match": "visual",
     "texture": "tubiao_van_01b"
+  },
+  "kaizer/warrior/cast/prefab": {
+    "key": "69c97f681b541bd0",
+    "sha256": "5d1cd0fbefe5b479ffbeac75dd3be1f7b286104898bf6b379096716e46d17400"
+  },
+  "kaizer/warrior/cast/controller": {
+    "key": "ebf48114d9219a1b",
+    "sha256": "361a89ab74a686fa46993787c66eaa05a5e840a9ebba065afa9b6947a8b51fa0"
+  },
+  "kaizer/warrior/cast/motion": {
+    "key": "673dbc0bd55919da",
+    "sha256": "a0f43230a98d0fd7ebc4bf11ccdae73031da985eaed8e7401590975597eba6ed"
+  },
+  "kaizer/warrior/suit/prefab": {
+    "key": "ffef4bed4d822e9f",
+    "sha256": "d2f14324330ce3d112294192f085804e828bc06f9fa544f048760399b22df844"
+  },
+  "kaizer/warrior/suit/controller": {
+    "key": "0a0d5b02184f5387",
+    "sha256": "5011a4ea61bcc87d49d6d2e0711e48c8d608bcbf0d0322db29dccb7998064674"
+  },
+  "kaizer/warrior/suit/motion": {
+    "key": "1ce54101ce841644",
+    "sha256": "63a67baae260ef027a47b13583d41f232301170b5a41a572051270a197d339c6"
+  },
+  "kaizer/warrior/coil/mesh": {
+    "key": "ee3e99033cb27ea1",
+    "sha256": "b0b119fc05fb2d1ba4ed6493ab94d78672f7a1b8bd3da9f5b010f20936d6444e"
+  },
+  "kaizer/warrior/coil/material": {
+    "key": "33f183db01847dab",
+    "sha256": "0ed9dfab8675cd658b102433bb06c5b58221e3a462a6f7e4c934a2f30485da29"
+  },
+  "kaizer/warrior/coil/_MainTex1": {
+    "key": "c29653a0908f3570",
+    "sha256": "fd61925c1eb032906b0c41550e038b59e55bd7a43d1c311be7f504a6eb87f48f"
+  },
+  "kaizer/warrior/coil/_MainTex2": {
+    "key": "cde1c6513f8c027c",
+    "sha256": "90f181985fb5ca6bc0e6db192a888f31d301257f7b0c89c8a5844abe1fe6f049"
+  },
+  "kaizer/warrior/rise/mesh": {
+    "key": "39f1bd804b2fedc1",
+    "sha256": "90fdd87b66c9c26a357e2c7fa11ca37039c1d5b183ed1770d1e9f68060cddda8"
+  },
+  "kaizer/warrior/rise/material": {
+    "key": "d858523a4aaeffb5",
+    "sha256": "f2b801d7a58fe51c91e677f33cf2383e4a74fd2741c4cc103c4902a31edeabe8"
+  },
+  "kaizer/warrior/rise/_MainTex1": {
+    "key": "50f406cdc28b9885",
+    "sha256": "543cf9e67895950eb7881f5f6da820fcc3902f3948e527f6b1bc7255151741f8"
+  },
+  "kaizer/warrior/rise/_MainTex2": {
+    "key": "6ae4524b78067221",
+    "sha256": "bcf381a303b465a88218c7318a061858bddda67e63b3e07ca145eb9bfaf76e08"
+  },
+  "kaizer/warrior/aura/mesh": {
+    "key": "0924c840fbb6f0ef",
+    "sha256": "57d7ef2f9569286159d8fe08b97db4f5daa3b79740282dc7fd14401e95f50982"
+  },
+  "kaizer/warrior/aura/material": {
+    "key": "9c97ed6ece9241a3",
+    "sha256": "0f59fc9695d4b559d46693e127e4cfa70b2619820633764e37ec0ea7dceaf050"
+  },
+  "kaizer/warrior/aura/_MainTex1": {
+    "key": "f3b6f4f6c1f3308f",
+    "sha256": "8e8934be11320ef00f24dd5bd7868ae8d2c0f6a6958b5ea4ecac7b4f9cc6da36"
+  },
+  "kaizer/warrior/aura/_MainTex2": {
+    "key": "a671a69234ef2673",
+    "sha256": "4128f729a07f83e6411b6711c54ee5a0214463562e73869b314347402e6c3dcf"
+  },
+  "kaizer/warrior/wind/mesh": {
+    "key": "aea431397c1c7f6e",
+    "sha256": "2e6fe8455d6045ef512452363cc6a4df2f359de8d13de25a36f44cba7b4c652c"
   }
 }
