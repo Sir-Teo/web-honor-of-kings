@@ -54,7 +54,8 @@ async function main(){
         const parts=Array.from(header.children,e=>e.getBoundingClientRect())
         return title.naturalWidth===222&&title.getBoundingClientRect().bottom<=text.top&&
           text.left>=bounds.left&&text.right<=bounds.right&&text.bottom<=bounds.bottom&&
-          parts.length===4&&parts.every((box,i)=>!i||parts[i-1].right<=box.left)
+          parts.length===5&&header.lastElementChild.matches('.reportMvp')&&
+          parts.every((box,i)=>box.left>=bounds.left&&box.right<=bounds.right&&(!i||parts[i-1].right<=box.left))
       }))
       await p.tap('[data-panel="1"]')
       for(let i=0;i<4;i++){

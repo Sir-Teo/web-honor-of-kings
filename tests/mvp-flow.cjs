@@ -58,7 +58,7 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/mvp-report'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>{
         const button=document.querySelector('.reportMvp').getBoundingClientRect()
-        const score=document.querySelector('.results>header strong:last-child').getBoundingClientRect()
+        const score=document.querySelector('.results>header strong:last-of-type').getBoundingClientRect()
         return button.left>score.right&&button.top>=0&&button.right<=innerWidth
       }))
       if(touch)await press('.reportMvp')

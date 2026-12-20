@@ -412,7 +412,7 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
     url(assets/score-red.png) right top / 48.25% 72% no-repeat
 }
 .results>header strong{font:calc(.46 * var(--unit)) Display,HoK,sans-serif;width:calc(.88 * var(--unit));color:#a6ebff;padding-bottom:.35em}
-.results>header strong:last-child{color:#ffc0b5}
+.results>header strong:last-of-type{color:#ffc0b5}
 .results>header>div{
   width:calc(2.22 * var(--unit));height:var(--unit);display:grid;
   grid-template:68% 32% / minmax(0,1fr);justify-items:center;align-items:center

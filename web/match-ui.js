@@ -283,11 +283,11 @@ export function scoreboard(dialog,g,actions){
   dialog.innerHTML=`<section class="results">
     <header>
       ${done&&g.proficiency?`<aside class="proficiencyGain">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b></aside>`:''}
-      ${done?'<button class="reportMvp" type="button" aria-label="View MVP" title="View MVP (V)" aria-keyshortcuts="V"><img src="assets/mvp.png" alt="">View<span> (V)</span></button>':''}
       <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
       <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
       <strong>${g.score[1]}</strong>
+      ${done?'<button class="reportMvp" type="button" aria-label="View MVP" title="View MVP (V)" aria-keyshortcuts="V"><img src="assets/mvp.png" alt="">View<span> (V)</span></button>':''}
     </header>
     <nav>${panels.map(([label,icon],i)=>`<button data-panel="${i}" aria-keyshortcuts="${i+1}" aria-label="${label}">${icon?`<img src="assets/${icon}.png" alt="">`:''}${label}</button>`).join('')}</nav>
     <div class="report"></div>
