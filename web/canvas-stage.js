@@ -25,7 +25,7 @@ export function canvasStage(quality,shadows=false){
     frame.image=context.createImageData(width,height)
     depth=new Float32Array(width*height)
   }
-  function render(scene,camera,composite,crop=false,output=context){
+  function render(scene,camera,composite,crop=false,output=context,writeDepth){
     if(!depth)return
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
@@ -35,6 +35,7 @@ export function canvasStage(quality,shadows=false){
     if(floor)floor.begin(frame)
     frame.image.data.fill(0)
     depth.fill(-Infinity)
+    writeDepth?.(frame,depth)
     const bounds=frame.bounds=crop?{left:frame.width,top:frame.height,right:-1,bottom:-1}:null
     const overlays=[]
     function draw(mesh){

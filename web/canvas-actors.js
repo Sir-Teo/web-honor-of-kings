@@ -7,7 +7,7 @@ export function canvasActors(quality,camera,shadows){
   const low=quality==='eco',size=low?144:208
   const depth=new Float32Array(size*size)
   const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
-  const drawn=new Set()
+  const drawn=new Set(),painted=[]
   function pose(body,frame){
     const parts=[]
     let fabric,padding=0
@@ -56,6 +56,9 @@ export function canvasActors(quality,camera,shadows){
       frame.shadow=poseShadow(frame,parts)
     }
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
+    // putImageData copied the colors to the pose canvas. Keep the same
+    // pixels' local depths in the scratch storage until the next pose.
+    frame.depth.set(depth.subarray(0,size*height))
     return true
   }
   function prepare(unit,body,t){
@@ -69,6 +72,7 @@ export function canvasActors(quality,camera,shadows){
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
       f={canvas,context,image:context.createImageData(size,size),next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
+      f.depth=new Float32Array(f.image.data.buffer)
       if(!low)f.outlines=[]
       frames.set(body,f)
     }
@@ -120,6 +124,7 @@ export function canvasActors(quality,camera,shadows){
   function paint(ctx,models,screen,s,t){
     camera?.updateMatrixWorld()
     drawn.clear()
+    painted.length=0
     const queue=[]
     for(const [unit,body] of models){
       if(body.visible)queue.push([unit,body])
@@ -132,7 +137,34 @@ export function canvasActors(quality,camera,shadows){
       if(!f.ready)continue
       draw(ctx,body,f,...screen({x,y:z},y),s)
       drawn.add(unit)
+      if(!(body.fadeOpacity<1))painted.push(body)
     }
   }
-  return {paint,drawn,shade:shadows?shade:null}
+  // Actor images and the effects layer use the same orthographic view,
+  // but different pixel densities. Sample at effect pixel centers and
+  // convert each pose's local depth to the camera's reversed clip depth.
+  function writeDepth({width,height,matrix:m},buffer){
+    const sx=m[0]*width/2,sy=Math.hypot(m[5],m[9])*height/2
+    const dz=Math.hypot(m[6],m[10])
+    for(const body of painted){
+      const f=frames.get(body),{x,y,z}=body.position
+      const left=(1+m[0]*x+m[12])*width/2+f.left*sx
+      const top=(1-m[5]*y-m[9]*z-m[13])*height/2+f.top*sy
+      const base=-(m[6]*y+m[10]*z+m[14])
+      const dx=f.scale/sx,dy=f.scale/sy
+      const x0=Math.max(0,Math.ceil(left-.5)),y0=Math.max(0,Math.ceil(top-.5))
+      const x1=Math.min(width,Math.ceil(left+f.width/dx-.5))
+      const y1=Math.min(height,Math.ceil(top+f.height/dy-.5))
+      if(x0>=x1)continue
+      for(let j=y0;j<y1;j++){
+        const row=Math.floor((j+.5-top)*dy)*size
+        let dest=j*width+x0
+        for(let i=x0;i<x1;i++,dest++){
+          const d=base+dz*f.depth[row+Math.floor((i+.5-left)*dx)]
+          if(d>buffer[dest])buffer[dest]=d
+        }
+      }
+    }
+  }
+  return {paint,drawn,writeDepth,shade:shadows?shade:null}
 }

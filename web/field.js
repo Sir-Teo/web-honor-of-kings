@@ -404,7 +404,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const sx=w/layer.width,sy=h/layer.height
         ctx.drawImage(layer,left,top,width,height,left*sx,top*sy,width*sx,height*sy)
       }
-    },group===skillScene)
+    },group===skillScene,undefined,group===skillScene?flat.actors.writeDepth:null)
     ctx.restore()
   }
   async function prepareCrystal(team){
