@@ -4,6 +4,7 @@ import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
+import {rememberMessage} from './team-messages.js'
 
 export const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
 
@@ -103,6 +104,10 @@ export function mapSignal(g,point,field=false){
   if(!objective)return brush(point)
     ?{type:'caution',brushWarning:true,label:'Check the brush'}
     :{type:'caution',label:'Caution'}
+  return objectiveCall(g,objective)
+}
+
+function objectiveCall(g,objective){
   if(!objective.hp){
     const pit=objective.kind==='golem'?golemState(g,objective).pit:nextPit(g,objective)
     return {objective,pit,type:'gather',label:'Assemble · '+pit.name+' in '+pit.seconds+'s'}
@@ -116,7 +121,19 @@ export function mapSignal(g,point,field=false){
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
   if(type==='wave'&&(!g.units.includes(point)||!visibleTroop(g,point)))return false
-  const auto=type==='auto'||type==='field'?mapSignal(g,point,type==='field'):type==='wave'?waveSignal(point):null
+  // A named target in quick chat is unambiguous even with a second
+  // marker directly on top of it. Recheck the target at the moment of use.
+  let auto
+  if(type==='protect'){
+    if(point!==g.player||!point.hp)return false
+    auto={type:'gather',heroTarget:point,label:'Protect '+point.hero.name}
+  }else if(type==='objective'){
+    if(g.bosses.includes(point)){
+      if(!point.hp&&!(nextPit(g,point)?.seconds<=rallyWindow))return false
+    }else if(!g.defenses.includes(point)||point.team!==g.player.team||!point.hp)return false
+    auto=objectiveCall(g,point)
+  }else if(type==='auto'||type==='field')auto=mapSignal(g,point,type==='field')
+  else if(type==='wave')auto=waveSignal(point)
   if(type==='field'&&auto.type==='caution'&&!auto.brushWarning)return false
   const waveTarget=auto?.waveTarget
   if(waveTarget)point=waveTarget
@@ -136,6 +153,7 @@ export function sendSignal(g,type,point){
     call.until=g.time+3
     call.label=command[1]+'!'
     g.signalReport=call
+    rememberMessage(g,call.label,'assets/signal-'+signalIcon(call)+'.png')
     g.notice(call.label)
     return true
   }
@@ -187,6 +205,7 @@ export function sendSignal(g,type,point){
   }
   g.signalReport=null
   g.call=call
+  rememberMessage(g,call.label||command[1]+'!','assets/signal-'+signalIcon(call)+'.png')
   g.notice(call.label||command[1]+'!')
   return true
 }

@@ -27,6 +27,8 @@ test('Two helpers follow a jungler, even when the boss changes aggro, until a pl
   assert.equal(team.responders.size,2)
   assert.equal(riverOrder(g,j),null)
   assert.match(riverPing(g).label,/Attack Overlord/)
+  assert.equal(g.teamMessages.at(-1).text,'Attack Overlord')
+  assert.equal(g.teamMessages.at(-1).sender,j.hero.name)
   const [u]=team.responders.keys()
   b.aggro=u
   g.time++

@@ -62,6 +62,8 @@ test('the signal follows a visible target, expires before pursuit and stops at l
   ]){
     const s=situation(),{g,jungler:j,enemy:e}=s
     assert.equal(openingGank(g,j),e)
+    assert.equal(g.teamMessages.at(-1).sender,j.hero.name)
+    assert.equal(g.teamMessages.at(-1).text,'Attack '+e.hero.name)
     e.x++
     trackGank(g,j)
     assert.equal(gankPing(g).x,e.x)

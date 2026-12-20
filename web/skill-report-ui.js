@@ -1,5 +1,6 @@
 import {skillReport,shareSkill} from './skill-report.js'
 import {mapSignal,sendSignal,signalCooling} from './signals.js'
+import {battleChat} from './battle-chat.js'
 
 // Button_Chat in the battle form. Keep pointer capture on the reporting
 // control, including when a second finger is already moving the stick.
@@ -7,8 +8,8 @@ export function skillReports(root,g,view,signal,allowed){
   if(g.practice)return
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
-    <button id="shareSkill" aria-label="Share skill status" aria-keyshortcuts="Enter" aria-pressed="false"
-      title="Drag to a skill, score or target · Enter then skill or Tab"><img src="assets/ping-chat.png" alt=""></button>
+    <button id="shareSkill" aria-label="Team chat and skill status" aria-keyshortcuts="Enter" aria-pressed="false"
+      title="Tap for team chat or drag to a skill, score or target · Enter then skill, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
     <div id="shareLayer" hidden>
       <div class="shareHint" role="status"></div>
       <div class="shareLine" hidden></div>
@@ -27,7 +28,17 @@ export function skillReports(root,g,view,signal,allowed){
     mark.onclick=e=>{if(!e.detail)send(key)}
   }
   let press,aim,until,reportedControl
+  const chat=battleChat(layer,g,close,()=>{until=g.time+5})
+  function showChat(){
+    const blocks=[...targets.values()].filter(t=>!t.mark.hidden).map(t=>t.rect)
+    for(const el of root.querySelectorAll('#shareSkill,#stick,#mini,#pause,.positioned:not(.upgrade),.desktop #portraits button')){
+      const rect=el.getBoundingClientRect()
+      if(rect.width)blocks.push(rect)
+    }
+    chat.show(blocks)
+  }
   function close(){
+    chat.hide()
     press=null
     aim=null
     layer.hidden=line.hidden=true
@@ -47,7 +58,7 @@ export function skillReports(root,g,view,signal,allowed){
       (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key or Tab for team gold':'Choose a skill or the score')
     if(hint.textContent!==text)hint.textContent=text
   }
-  function open(){
+  function open(drag=false){
     if(!available())return
     until=g.time+5
     layer.hidden=false
@@ -67,6 +78,7 @@ export function skillReports(root,g,view,signal,allowed){
       Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
     }
     preview()
+    if(!drag)showChat()
   }
   function location(x,y){
     const el=document.elementFromPoint(x,y)
@@ -89,7 +101,8 @@ export function skillReports(root,g,view,signal,allowed){
     if(e.button!==0||press||!available())return
     e.preventDefault()
     const armed=!layer.hidden
-    if(!armed)open()
+    if(!armed)open(true)
+    else chat.hide()
     const r=button.getBoundingClientRect()
     press={id:e.pointerId,armed,key,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2}
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -137,7 +150,10 @@ export function skillReports(root,g,view,signal,allowed){
         if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
         close()
       }else if(press.armed||press.moved)close()
-      else press=null
+      else{
+        press=null
+        showChat()
+      }
     }
     el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}
   }
@@ -162,6 +178,7 @@ export function skillReports(root,g,view,signal,allowed){
     }
     if(layer.hidden)return false
     if(k==='escape'){close();return true}
+    if(!press&&chat.key(k,repeat))return true
     if(!targets.has(k))return false
     if(!repeat&&!press)send(k)
     return true
@@ -184,7 +201,7 @@ export function skillReports(root,g,view,signal,allowed){
     button.classList.toggle('cooling',g.shareReady>g.time)
     if(layer.hidden)return
     if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()
-    else preview()
+    else{preview();chat.update()}
   }
   return {close,key,update,fit}
 }

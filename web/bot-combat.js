@@ -4,6 +4,7 @@ import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fir
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
+import {rememberMessage} from './team-messages.js'
 import {covered} from './structures.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape} from './aim.js'
@@ -328,6 +329,7 @@ export function openingGank(g,u){
   u.ganked=true
   u.gank={type:'attack',heroTarget:best,life:best.life,x:best.x,y:best.y,
     at:g.time,until:g.time+3,label:u.hero.name+' · Attack '+best.hero.name}
+  rememberMessage(g,'Attack '+best.hero.name,'assets/signal-attack.png',u)
   return best
 }
 

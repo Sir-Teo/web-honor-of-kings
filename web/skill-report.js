@@ -1,6 +1,7 @@
 import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {teamGold} from './economy.js'
+import {rememberMessage} from './team-messages.js'
 
 // Use the same clock as the live buttons. A recast remains available
 // even though the underlying cast is already on cooldown.
@@ -47,6 +48,7 @@ export function shareSkill(g,key){
   const report=skillReport(g,key)
   if(!report||g.shareReady>g.time)return false
   g.scoreMessage={text:report.text,image:report.image,until:g.time+3}
+  rememberMessage(g,report.text,report.image)
   g.shareReady=g.time+1
   return true
 }

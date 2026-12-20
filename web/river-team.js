@@ -4,6 +4,7 @@ import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
 import {inSight} from './vision.js'
 import {dangerGap} from './river-attacks.js'
+import {rememberMessage} from './team-messages.js'
 
 // A jungler approaching a pit can ask for help before the first hit. A player
 // engaging a boss also gets support even when the jungler is elsewhere.
@@ -53,6 +54,7 @@ export function organizeRiver(g){
       g.riverPing={type:'attack',x:target.x,y:target.y,objective:target,life:target.life,
         label:leader.hero.name+' · Attack '+bossName(target),at:g.time,until:g.time+3}
       g.nextRiverPing=g.time+18
+      rememberMessage(g,'Attack '+bossName(target),'assets/signal-attack.png',leader)
     }
     g.riverTeams[team]={type:'attack',objective:target,life:target.life,responders,
       x:target.x,y:target.y,leader}

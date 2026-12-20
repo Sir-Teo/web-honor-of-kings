@@ -4,6 +4,7 @@ import {allyState} from './allies.js'
 import {equippedSpell} from './common.js'
 import {items,wealth} from './equipment.js'
 import {art} from './heroes.js'
+import {rememberMessage} from './team-messages.js'
 
 const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
 export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
@@ -65,6 +66,7 @@ export function scoreSignal(g,u,key){
   }else return false
   if(focus)g.focusCall={target:u,life:u.life,until:g.time+7,source:key}
   g.scoreMessage={text:message,icon,until:g.time+3}
+  rememberMessage(g,message,icon?reportIcon(icon):art(u.hero))
   return true
 }
 
