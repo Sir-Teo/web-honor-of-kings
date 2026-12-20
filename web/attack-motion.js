@@ -35,7 +35,7 @@ export function recoverSwing(u,t){
   if(u.moving&&t>=motion.contact)motion.step??=t
 }
 
-export function swingPose(u,action,t,legacy){
+export function swingPose(u,action,t,legacy,distance){
   const m=u.swingMotion
   if(!m||t>=u.busy||u.attackAt!==m.start||u.action!==m.action||
     action!==m.action&&action!==m.action+'_Suit')return
@@ -46,5 +46,5 @@ export function swingPose(u,action,t,legacy){
   const turn=direction-m.yaw
   const base=(u.moving?'Run':'Idle')+(u.hero.id===193&&u.armorUntil>t?'_Suit':'')
   return {yaw:m.yaw+weight*Math.atan2(Math.sin(turn),Math.cos(turn)),weight,base,
-    elapsed:groundRun(u,base,legacy)?runSeconds(u):t-m.step}
+    elapsed:groundRun(u,base,legacy)?runSeconds(u,distance):t-m.step}
 }

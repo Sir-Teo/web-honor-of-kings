@@ -1,4 +1,5 @@
 import {battleSkills} from './battle-skills.js'
+import {frameMotion} from './frame-motion.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
@@ -116,6 +117,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const camera=new T.OrthographicCamera(-30,30,16,-16,.1,220)
   const scene=new T.Scene(),models=new Map(),props={},portraits={}
   const quality=game.settings.quality
+  const hidden=new Set()
+  const frames=frameMotion(game,hidden),displayPoint=frames.point
+  const smoothWalk=()=>!reduced.matches&&quality!=='eco'&&game.winner==null
+  function captureStep(){
+    if(smoothWalk())frames.capture()
+  }
+  let travelTime=game.time
   const stealth=shadowWarnings(game,reduced)
   const drawShadow=game.player.hero.id===153&&shadowCircle()
   const winter=game.heroes.some(u=>u.hero.id===152)
@@ -194,7 +202,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   dew.src='assets/skills/dew.png'
   const radar=minimap(mini,map.image,game,portraits)
   let updateTerrain
-  const hidden=new Set()
   const drawOverlord=overlordEffect(scene,game)
   const surfaces={},pools={}
   async function prepareMinions(id){
@@ -452,7 +459,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   hudObserver=new ResizeObserver(measureHud)
   for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs])if(el)hudObserver.observe(el)
   const player=game.player
-  const screen=(p,z=0)=>[w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
+  const screen=(object,z=0)=>{
+    const p=displayPoint(object)
+    return [w/2+(p.x-cx)*s,h/2+((p.y-cy)*aspect-z*tilt)*s]
+  }
   function ring(x,y,r,color,thick=1.5){
     ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
     ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
@@ -617,14 +627,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   const groundDelta=(x,y)=>({x:x/s,y:y/(s*aspect)})
   const cameraCenter=()=>({x:cx,y:cy})
-  function positionCamera(dt,mouse,assist){
+  function positionCamera(dt,mouse,assist,remainder){
+    travelTime=frames.prepare(remainder,smoothWalk())
     const viewport={width:w/s,height:h/(s*aspect),portrait:w<h}
     // Match the left extent of Battle_bgHp, including its minimum scale.
     // Measure the slot, so buying an item never moves the aim origin.
     if(!viewport.portrait&&shopRight)
       viewport.leftClearance=(shopRight+149*Math.max(.32,barWidth()/186)+6)/s
     const pointer=mouse&&groundDelta(mouse[0]-w/2,mouse[1]-h/2)
-    const center=rig.frame(player,game.input,viewport,dt,assist,pointer)
+    const center=rig.frame(player,game.input,viewport,dt,assist,pointer,displayPoint)
     cx=center.x;cy=center.y
     game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
@@ -718,7 +729,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       m.visible=visible(u)
       if(!m.visible)continue
-      m.position.set(u.x,u.flight?1.2:fieldLift,u.y)
+      const ground=displayPoint(u)
+      m.position.set(ground.x,u.flight?1.2:fieldLift,ground.y)
       if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
       if(u.skin&&holdSurface(m,u,t,surfaces))continue
       const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
@@ -741,7 +753,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const name=laneAction(u,t,m.clips),clip=m.clips[name]
         if(m.last!==name){m.last=name;m.since=t}
         if(u.squad&&(name==='Run'||name==='Run2')){
-          const {seconds,weight,fastSeconds}=laneStride(u,m.clips)
+          const {seconds,weight,fastSeconds}=laneStride(u,m.clips,ground.runDistance)
           m.arrow?.()
           m.rotation.y=u.runYaw??m.rotation.y
           if(weight<1)animate(m,m.clips.Run,seconds)
@@ -810,11 +822,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
         const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110)a=glideAction(m,a,t)
-        const travel=travelPose(u,m,a,t,reduced.matches)
+        const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
+        const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
-          m.legacyClips?devaraPose(u,m,a,t,legacy):
-          u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches)??travel)
+          m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
+          u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
         if(pose){
           a=pose.name
@@ -822,6 +835,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
         let elapsed=t-(defeat?defeat.at:m.since)
+        if(neutral&&!pose)elapsed=Math.max(0,travelTime-m.since)
         if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
         if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
@@ -834,7 +848,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
         const clip=(legacy?m.legacyClips:m.clips)[a]
         if(groundRun(u,a,legacy)){
-          elapsed=runSeconds(u)
+          elapsed=runSeconds(u,ground.runDistance)
           m.rotation.y=u.runYaw??m.rotation.y
         }
         if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
@@ -846,13 +860,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
         if(!defeat&&u.tremor)elapsed=t-u.tremor.start
         if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
-        const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
+        const weight=u.hero?strideWeight(m,a,clip,travelTime,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
           !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
         if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,pose?.elapsed??elapsed)
         else if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
         else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
         if(u.swingMotion&&!pose&&!defeat&&!stunned){
-          const swing=swingPose(u,a,t,legacy)
+          const swing=swingPose(u,a,t,legacy,ground.runDistance)
           if(swing){
             m.rotation.y=swing.yaw
             if(swing.weight){
@@ -1245,7 +1259,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ring(...screen(player),preview.range*s,'#ffe19fcb',1.5)
     }
     if(precise&&!precise.pending){
-      const [x,y]=screen(player),[tx,ty]=screen({x:player.x+precise.x,y:player.y+precise.y})
+      const origin=displayPoint(player)
+      const [x,y]=screen(origin),[tx,ty]=screen({x:origin.x+precise.x,y:origin.y+precise.y})
       ctx.save()
       ring(x,y,16*s,'#94eaff88',1.5)
       ctx.strokeStyle=precise.target?'#ffe598':'#f59898'
@@ -1922,10 +1937,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection
   // before measuring a skill radius or passing a destination to pathfinding.
+  function groundPoint(x,y){
+    return {x:(x-w/2)/s+cx,y:(y-h/2)/(s*aspect)+cy}
+  }
   function aim(x,y){
-    return {x:(x-w/2)/s+cx-player.x,y:(y-h/2)/(s*aspect)+cy-player.y}
+    const target=groundPoint(x,y),origin=displayPoint(player)
+    return {x:target.x-origin.x,y:target.y-origin.y}
   }
   const contextLost=()=>!!renderer?.getContext().isContextLost()
   const canFinish=()=>!!props['crystal'+(1-game.winner)]
-  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,positionCamera,groundDelta,cameraCenter,mapOrders:radar.orders}
+  return {render,canFinish,contextLost,resize,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,cameraCenter,captureStep,mapOrders:radar.orders}
 }

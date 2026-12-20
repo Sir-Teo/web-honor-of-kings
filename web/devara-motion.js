@@ -7,10 +7,10 @@ export const thunderRecovery=['Idle_Run','Run_Idle','Rest','Spell1_Idle','Spell1
 
 // Keep one-shot recoveries on the model. They may be interrupted without
 // extending the simulation's cast lock or altering the next command.
-export function devaraPose(u,m,a,t,legacy){
+export function devaraPose(u,m,a,t,legacy,distance){
   const clips=legacy?m.legacyClips:m.clips
   const duration=name=>(clips[name].rows.length-1)/clips[name].rate
-  const moving=u.moving,walk=runSeconds(u)
+  const moving=u.moving,walk=runSeconds(u,distance)
   const cast=u.thunderCast
   const neutral=a==='Run'||a==='Idle'
   if(!neutral&&(!cast||a!==cast.action)){

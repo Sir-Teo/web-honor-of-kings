@@ -630,14 +630,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         pendingAttack=null
         g.input.bufferedAttack=null
       }
-      const {x,y}=view.aim(e.clientX,e.clientY)
+      const ground=view.groundPoint(e.clientX,e.clientY)
       const target=e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY)
       // A floating pickup icon projects past the actual collection radius.
       // Preserve enemy priority, attack-move and the player's queued route.
       const drop=!target&&!e.ctrlKey&&view.pickDew(e.clientX,e.clientY)
       const spirit=!target&&!drop&&!e.ctrlKey&&view.pickSpirit(e.clientX,e.clientY)
       const goal=drop||(spirit&&spiritDestination(spirit,p.team))
-      g.order(goal||{x:p.x+x,y:p.y+y},target,e.shiftKey,e.ctrlKey)
+      g.order(goal||ground,target,e.shiftKey,e.ctrlKey)
       if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
         steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
         overlay.setPointerCapture(e.pointerId)
@@ -1161,6 +1161,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.aiming=aimOwner!=null
     while(acc>=1/30){
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
+      if(acc<2/30)view.captureStep()
       g.tick(1/30)
       pendingAttack=null
       acc-=1/30
@@ -1184,7 +1185,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const pointer=g.input.attack||p.beam>g.time?null:mouseAim
       scrollCamera(g.input,held,pointer,view,overlay.clientWidth,overlay.clientHeight,elapsed,settings.panSpeed)
     }
-    view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture))
+    view.positionCamera(elapsed,keyboard?mouseAim:null,settings.followSkills&&!dragTarget&&(keyboard?!!mouseAim:!!gesture),acc)
     updateLocks()
     if(aimOwner!=null&&!tip.reading){
       const raw=keyboard?aimCursor(previewSlot):gesture

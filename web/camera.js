@@ -7,8 +7,9 @@ const follow=(n,span,margin)=>clamp(pan(n,span),n-span*margin,n+span*margin)
 export function cameraRig(){
   let dx=0,dy=0
   function reset(){dx=dy=0}
-  function frame(player,input,{width,height,portrait,leftClearance=0},dt,assist,mouse){
-    const target=input.camera||(player.hp?input.freeCamera:input.spectator?.hp?input.spectator:null)
+  function frame(hero,input,{width,height,portrait,leftClearance=0},dt,assist,mouse,point=u=>u){
+    const spectator=input.spectator
+    const target=input.camera||(hero.hp?input.freeCamera:spectator?.hp?point(spectator):null)
     if(target){
       reset()
       // At spawn, follow mode permits a narrow margin beyond the map.
@@ -23,6 +24,7 @@ export function cameraRig(){
     }
     // At the west edge, stop panning before the player's level badge
     // runs behind the shop. Leave the opposite edge and manual pans alone.
+    const player=point(hero)
     const x=Math.min(follow(player.x,width,.19),player.x+Math.max(0,width/2-leftClearance))
     const y=follow(player.y+(portrait?3:0),height,.13)
     let targetX=0,targetY=0

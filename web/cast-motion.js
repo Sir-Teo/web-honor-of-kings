@@ -48,7 +48,7 @@ function chargedPose(u,t,moving=u.moving){
     return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-27/30)}
 }
 
-function recoveryPose(u,m,action,t,reduced){
+function recoveryPose(u,m,action,t,reduced,distance){
   const cast=u.castMotion
   if(!cast||u.action!==cast.action||u.recall||!u.hp||u.stun>t||
     action!==cast.action&&action!=='Idle'&&action!=='Run')return
@@ -70,13 +70,13 @@ function recoveryPose(u,m,action,t,reduced){
   if(reduced)return charged??{name:base}
   const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
   const delta=turn-yaw
-  return {name,elapsed,weight,base,baseTime:charged?.elapsed??(groundRun(u,base)?runSeconds(u):age-start),
+  return {name,elapsed,weight,base,baseTime:charged?.elapsed??(groundRun(u,base)?runSeconds(u,distance):age-start),
     yaw:yaw+(1-weight)*Math.atan2(Math.sin(delta),Math.cos(delta))}
 }
 
 // Optional animation tails never extend the simulation's attack or movement locks.
-export function castPose(u,m,action,t,reduced=false){
-  const recovery=recoveryPose(u,m,action,t,reduced)
+export function castPose(u,m,action,t,reduced=false,distance){
+  const recovery=recoveryPose(u,m,action,t,reduced,distance)
   if(recovery)return recovery
   const id=u.hero?.id
   if((id===114||id===166)&&(action==='Idle'||action==='Run'))return chargedPose(u,t,action==='Run')

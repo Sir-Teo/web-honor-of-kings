@@ -44,8 +44,8 @@ export function riverArrival(team,lane,start,vanguard=false){
 
 // Use distance for the feet and wheels. Both takes cover one cycle but
 // have different frame counts, so sample them at the same fraction of a turn.
-export function laneStride(u,clips){
-  const seconds=(u.runDistance||0)/marchSpeed(1,0)
+export function laneStride(u,clips,distance=u.runDistance){
+  const seconds=(distance||0)/marchSpeed(1,0)
   const normal=clips.Run,fast=clips.Run2
   const period=(normal.rows.length-1)/normal.rate
   const phase=(seconds%period)/period
