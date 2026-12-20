@@ -412,7 +412,9 @@ function draft(library=false,setup){
         progress=t/duration
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
-        if(!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        // A divide/multiply round trip can put an exact release frame
+        // just before the effect starts when the clip plays at 1x.
+        if(duration!==length&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null

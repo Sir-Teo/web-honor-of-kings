@@ -25,7 +25,8 @@ import {previewFan,qiaoPools} from './qiao-effects.js'
 import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
 import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
-import {soulProgress} from './daji.js'
+import {soulProgress,dajiRelease} from './daji.js'
+import {dajiOrigins} from './assets/shot-origins.js'
 import {mechPools} from './mech-effects.js'
 import {yuPools} from './yu-effects.js'
 
@@ -120,24 +121,26 @@ export async function stageEffects(body,id,quality){
   }
   function daji(slot,t,span,camera){
     if(slot===0){
-      // Both palms meet at frame 14 of Spell1.
-      const age=t-14/30
+      const age=t-dajiRelease(slot)
       if(age<0||age>.7)return
       const p=soulProgress(age)
+      const [,,forward,side,height]=dajiOrigins[slot][0],k=(1-p)/1.25
       soulWave((key,size,alpha,pitch,yaw)=>pools[key]&&
-        place(key,0,1.55-.25*p,.6+2.1*p*span,size,alpha,pitch,yaw),
+        place(key,-side*k,height*k+1.3*p,forward*k+(.6+2.1*span)*p,size,alpha,pitch,yaw),
         age,.46*span,-Math.PI/2,reduced?.matches)
       return
     }
     const charm=slot===1
     body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-    for(let i=0;i<(charm?1:5);i++){
-      const age=t-(charm?.25:.04+i*.12),length=charm?1.12:.61
+    for(let i=0;i<dajiOrigins[slot].length;i++){
+      const age=t-dajiRelease(slot,i),length=charm?1.12:.61
       if(age<0||age>=length)continue
-      const p=age/length,k=fade(age,length),hand=joint(charm||i%2?left:right)
-      const x=hand.x*(1-p)+(charm?0:(i-2)*.44*span)*Math.sin(p*Math.PI)
-      const y=hand.y*(1-p)+1.5*p+Math.sin(Math.PI*p)*(charm?.25:.5+(i%3)*.19)
-      const z=hand.z*(1-p)+2.5*p+.17
+      // Keep the launch pose fixed while the hands swing away.
+      const [,,forward,side,height]=dajiOrigins[slot][i]
+      const p=age/length,k=fade(age,length),weight=(1-p)/1.25
+      const x=-side*weight+(charm?0:(i-2)*.44*span)*Math.sin(p*Math.PI)
+      const y=height*weight+1.5*p+Math.sin(Math.PI*p)*(charm?.25:.5+(i%3)*.19)
+      const z=forward*weight+2.67*p
       const size=(charm?1.9:1.15)*k
       const heart=place(charm?'charm':'heart',x,y,z,size)
       heart.quaternion.copy(rotation)
