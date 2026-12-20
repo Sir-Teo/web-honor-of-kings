@@ -1,7 +1,7 @@
 import {groundAspect} from './terrain.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
-import {direct,key,side,sky,ground} from './hero-light.js'
+import {direct,key,side,sky,ground,previewOutlineLimit} from './hero-light.js'
 import {reflectionBuffer,reflectVertex,reflectPixel} from './canvas-reflection.js'
 import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
 
@@ -76,7 +76,44 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
 // Share the animated normals between hit flashes and the hero material.
 // The palette from project() maps directions without bone translation.
 const edgeBuffers=new WeakMap()
-export function hurtWeights(mesh,power,light,reflection,viewMatrix){
+const hullBuffers=new WeakMap()
+const ink=outline.color.map(c=>255*c)
+
+// The hero shaders expand the back faces by a fixed distance in object
+// space. The APK rigs have uniform scale and may be mirrored along X.
+export function outlineWidth(mesh){
+  const m=mesh.matrixWorld.elements
+  return outline.width*Math.hypot(m[0],m[1],m[2])
+}
+function expand(mesh,points,frame){
+  let shell=hullBuffers.get(mesh)
+  if(!shell){
+    shell={mesh,expanded:new Float32Array(points.length)}
+    hullBuffers.set(mesh,shell)
+  }
+  const m=frame.matrix
+  shell.points=points
+  shell.matrix=m
+  shell.width=frame.width
+  shell.height=frame.height
+  shell.amount=outlineWidth(mesh)
+  if(m)shell.amount=Math.min(shell.amount,previewOutlineLimit/Math.hypot(m[1],m[5],m[9]))
+  frame.outlines.push(shell)
+  return shell
+}
+function expandVertex(shell,i,x,y,z){
+  const {matrix:m,points,expanded,amount}=shell
+  expanded[i]=points[i]+amount*(m?(m[0]*x+m[4]*y+m[8]*z)*shell.width/2:x)
+  expanded[i+1]=points[i+1]+amount*(m?-(m[1]*x+m[5]*y+m[9]*z)*shell.height/2:groundAspect*z-tilt*y)
+  expanded[i+2]=points[i+2]+amount*(m?-(m[2]*x+m[6]*y+m[10]*z):groundAspect*y+tilt*z)
+}
+export function drawOutlines(frame,depth,stride){
+  if(!frame.outlines)return
+  for(const {mesh,expanded} of frame.outlines)raster(mesh,expanded,frame,depth,stride,null,true)
+  frame.outlines.length=0
+}
+
+export function hurtWeights(mesh,power,light,reflection,viewMatrix,shell){
   const g=mesh.geometry
   if(!g.attributes.normal)g.computeVertexNormals()
   const {normal,skinWeight,skinIndex}=g.attributes
@@ -95,6 +132,7 @@ export function hurtWeights(mesh,power,light,reflection,viewMatrix){
       c+=w*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)
     }
     const inv=1/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
+    if(shell)expandVertex(shell,3*i,a*inv,b*inv,c*inv)
     if(reflection)reflectVertex(reflection,6*i,a*inv,b*inv,c*inv,viewMatrix)
     if(light){
       const dot=(direct[0]*a+direct[1]*b+direct[2]*c)*inv
@@ -145,7 +183,7 @@ export function shadowCutout(mesh){
 
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
-export function raster(mesh,points,frame,depth,stride,heights){
+export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const {geometry,material}=mesh
   const {map}=material
   const {w,h,rgba}=map?diffuse(map.image):{}
@@ -169,17 +207,19 @@ export function raster(mesh,points,frame,depth,stride,heights){
   if(progress===0)return
   const plates=progress<1&&diffuse(armor.armorMask.value.image).rgba
   const offset=plates&&armor.armorOffset.value,edge=plates&&armor.armorEdge.value
-  const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
-  const light=mesh.mobileSkin&&skinLights.get(mesh)
+  const hurt=!hull&&frame.hurt&&!mesh.clipGround&&frame.hurt
+  const light=!hull&&mesh.mobileSkin&&skinLights.get(mesh)
+  const shell=light&&mesh.canvasOutline&&frame.outlines&&!material.transparent&&material.opacity===1&&expand(mesh,points,frame)
   const mapped=frame.viewMatrix&&material.heroLight
   const reflection=mapped&&reflectionBuffer(mesh)
   const texture=mapped&&diffuse(mapped.map.image)
-  const edges=(hurt||light||reflection)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix)
+  const edges=(hurt||light||reflection)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix,shell)
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   // Three draws the back of Garuda's translucent fabric first. The
   // mirrored actor reverses winding, as does the downward canvas Y axis.
   const front=mesh.fabric?(mesh.matrixWorld.determinant()<0?1:-1):0
+  const facing=hull?(mesh.matrixWorld.determinant()<0?1:-1):0
   for(let pass=front?-1:1;pass<=1;pass+=2)for(let n=first;n+2<end;n+=3){
     const i=indices[n],j=indices[n+1],k=indices[n+2]
     if(heights&&Math.max(heights[i],heights[j],heights[k])<0)continue
@@ -187,6 +227,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
     const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
     const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
     const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+    if(hull&&det*facing>=0)continue
     if(front&&pass*front*det<0)continue
     // The untextured Thunderblaze silhouettes only show outward-facing
     // triangles. The Y axis flips when projected into the Canvas.
@@ -212,6 +253,15 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const dst=y*stride+x
         const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
         if(material.depthTest&&z<=depth[dst])continue
+        if(hull){
+          // Transparent back faces test the completed opaque depth buffer
+          // without writing depth, including across overlapping skins.
+          const d=4*dst,below=pixels[d+3]/255*(1-outline.alpha)
+          const out=outline.alpha+below
+          for(let n=0;n<3;n++)pixels[d+n]=(ink[n]*outline.alpha+pixels[d+n]*below)/out
+          pixels[d+3]=255*out
+          continue
+        }
         let tx=uv?r*uv[i*2]+u*uv[j*2]+v*uv[k*2]:0
         let ty=uv?1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1]):0
         // The tower spiral scrolls through a fixed mask in the original UVs.

@@ -32,6 +32,8 @@ async function run(){
       for(const [index,{id}] of heroes.entries()){
         const body=await loadActor(id,'standard',false,true)
         lightBody(body,'standard')
+        // Isolate floor coverage from the separate silhouette pass.
+        body.children.forEach(m=>m.canvasOutline=false)
         body.scale.set(-1.15,1.15,1.15)
         scene.add(body)
         const clip=await motion(id,'Idle')

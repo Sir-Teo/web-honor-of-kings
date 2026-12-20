@@ -53,6 +53,7 @@ async function main(){
             map.needsUpdate=true
           }
           const other=await loadActor(id,quality,false,true)
+          other.children.forEach(m=>m.canvasOutline=false)
           if(other.children.filter(m=>m.mobileSkin).length!==count)throw Error('Canvas skin count '+id)
           for(const [i,name] of ['Idle','Run'].entries()){
             const clip=await motion(id,name)

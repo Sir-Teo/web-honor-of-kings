@@ -1,5 +1,5 @@
 import {AdditiveBlending,Matrix4,PlaneGeometry,Vector3} from './lib/three.module.min.js'
-import {project,raster} from './canvas-raster.js'
+import {project,raster,drawOutlines} from './canvas-raster.js'
 import {canvasShadow} from './canvas-shadow.js'
 
 // Hero Selection and Heroes use the same orthographic camera, posed scene
@@ -12,6 +12,7 @@ export function canvasStage(quality,shadows=false){
   const billboard={geometry:new PlaneGeometry()}
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
+  if(!low)frame.outlines=[]
   let shadow=!low&&shadows&&canvasShadow()
   let depth,request,heights
   function setSize(w,h){
@@ -73,6 +74,7 @@ export function canvasStage(quality,shadows=false){
       if(mesh.material.transparent)overlays.push(mesh)
       else draw(mesh)
     })
+    drawOutlines(frame,depth,frame.width)
     overlays.sort((a,b)=>a.renderOrder-b.renderOrder)
     // On a painted battlefield, light must add to the terrain as well as
     // the model. Keep the original depth buffer across color passes.

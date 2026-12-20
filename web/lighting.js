@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
 import {armorMaterial} from './armor-material.js'
 import {shadeMapped} from './hero-reflection.js'
-import {lightSkin,sunOffset,stageShadow} from './hero-light.js'
+import {lightSkin,sunOffset,stageShadow,previewOutlineLimit} from './hero-light.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
@@ -44,13 +44,13 @@ function outlineSkin(part,preview){
     color:new T.Color().fromArray(outline.color).convertSRGBToLinear(),
     side:T.BackSide,transparent:true,opacity:outline.alpha,depthWrite:false
   })
-  material.previewLimit={value:preview?.0045:0}
+  material.previewLimit={value:preview?previewOutlineLimit:0}
   material.onBeforeCompile=expandSkin
   const hull=new T.SkinnedMesh(part.geometry,material)
   // The match and its lineup card reuse the same actor and shader.
   // Keep the wider battle outline off the face in the close-up.
   if(!preview)hull.onBeforeRender=(_renderer,_scene,camera)=>{
-    material.previewLimit.value=camera.userData.lineup?.0045:0
+    material.previewLimit.value=camera.userData.lineup?previewOutlineLimit:0
   }
   hull.bind(part.skeleton,part.bindMatrix)
   hull.frustumCulled=false

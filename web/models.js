@@ -86,7 +86,10 @@ export async function loadActor(id,quality,webgl,preview=false){
   const detail=preview?quality!=='eco':webgl&&quality==='high'
   const body=await loadBody(id,detail,quality!=='eco')
   if(quality!=='eco'&&outline.heroes.includes(id)){
-    for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit)part.mobileSkin=true
+    for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit){
+      part.mobileSkin=true
+      part.canvasOutline=!webgl
+    }
   }
   if(webgl){
     body.renderHero=id

@@ -1,4 +1,4 @@
-import {project,raster} from './canvas-raster.js'
+import {project,raster,outlineWidth,drawOutlines} from './canvas-raster.js'
 import {poseShadow} from './battle-shadow.js'
 
 export function canvasActors(quality,camera,shadows){
@@ -10,7 +10,7 @@ export function canvasActors(quality,camera,shadows){
   const drawn=new Set()
   function pose(body,frame){
     const parts=[]
-    let fabric
+    let fabric,padding=0
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
     body.updateMatrixWorld(true)
     body.traverseVisible(mesh=>{
@@ -31,6 +31,7 @@ export function canvasActors(quality,camera,shadows){
         if(!heights)elevations.set(mesh,heights=new Float32Array(points.length/3))
       }
       project(mesh,body.position,points,null,heights)
+      if(mesh.canvasOutline)padding=Math.max(padding,outlineWidth(mesh))
       for(let i=0;i<points.length;i+=3){
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
         top=Math.min(top,points[i+1]);bottom=Math.max(bottom,points[i+1])
@@ -39,6 +40,7 @@ export function canvasActors(quality,camera,shadows){
       else parts.push([mesh,points,heights])
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
+    left-=padding;right+=padding;top-=padding;bottom+=padding
     const scale=Math.min(low?18:30,(size-2)/Math.max(right-left,bottom-top))
     const width=Math.min(size,Math.ceil((right-left)*scale)+2)
     const height=Math.min(size,Math.ceil((bottom-top)*scale)+2)
@@ -47,6 +49,7 @@ export function canvasActors(quality,camera,shadows){
     frame.image.data.fill(0,0,4*size*height)
     // Blend loose fabric over the solid body, testing against its depth.
     for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
+    drawOutlines(frame,depth,size)
     if(fabric)raster(fabric[0],fabric[1],frame,depth,size)
     if(shadows){
       if(fabric)parts.push(fabric)
@@ -66,6 +69,7 @@ export function canvasActors(quality,camera,shadows){
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
       f={canvas,context,image:context.createImageData(size,size),next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
+      if(!low)f.outlines=[]
       frames.set(body,f)
     }
     // Invalidate static towers as well as moving poses on both edges of a hit.
@@ -75,7 +79,8 @@ export function canvasActors(quality,camera,shadows){
     // Low can hold a pose for two combat ticks. Paint the contact frame
     // immediately even when the previous frame was already this swing.
     if(t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
-       f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor){
+       f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
+      f.faded=body.fadeOpacity<1
       f.armor=armor
       f.contact=contact
       f.surface=surface
