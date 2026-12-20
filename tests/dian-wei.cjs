@@ -91,8 +91,11 @@ async function run(){
       await resume('stomp')
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Rage 1/6'))
       await cast(1)
-      await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('+200%'))
       await check('stomp','ms_CPmj_QX_pmq_079')
+      // On a phone the nearby tower penalty can push Outburst to page two.
+      if(!await p.locator('#buffs [data-effect=outburst]').count())
+        await press('#buffs [data-effect=more]')
+      await p.waitForFunction(()=>document.querySelector('#buffs [data-effect=outburst]')?.textContent.includes('+200%'))
       await resume('cleave')
       await cast(0)
       await p.waitForSelector('#attack.empowered')

@@ -5,6 +5,7 @@ import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tempestPoint} from './kaizer.js'
 import {leapPoint,staffPoint} from './wukong.js'
+import {dianPoint} from './dian-motion.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
@@ -42,7 +43,7 @@ export function frameMotion(game,hidden){
   }
   function point(u){
     if(fraction===1||!u.hp)return u
-    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash
+    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion
     if(!u.moving&&!dash)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u
@@ -51,7 +52,8 @@ export function frameMotion(game,hidden){
         if(u.stun>game.time||dash.life!==u.life||hidden?.has(u))return u
         // Unlike free walking, this stroke has a known landing and fixed
         // clock. Keep pose, camera and the leading effect on one sample.
-        const sample=u.leap?leapPoint:u.staffDash?staffPoint:u.tempestDash?tempestPoint:dash.preview||sweepPoint
+        const sample=u.leap?leapPoint:u.staffDash?staffPoint:u.tempestDash?tempestPoint:
+          u.dianMotion?dianPoint:dash.preview||sweepPoint
         const p=sample(dash,game.time+(game.time-start)*fraction)
         s.x=p.x;s.y=p.y
         s.runDistance=u.runDistance

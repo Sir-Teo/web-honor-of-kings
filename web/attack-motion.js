@@ -44,7 +44,8 @@ export function swingPose(u,action,t,legacy,distance){
   const weight=f*f*(3-2*f)
   const direction=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
   const turn=direction-m.yaw
-  const base=(u.moving?'Run':'Idle')+(u.hero.id===193&&u.armorUntil>t?'_Suit':'')
+  const run=u.hero.id===129&&u.rush>t?'Run2':'Run'
+  const base=(u.moving?run:'Idle')+(u.hero.id===193&&u.armorUntil>t?'_Suit':'')
   return {yaw:m.yaw+weight*Math.atan2(Math.sin(turn),Math.cos(turn)),weight,base,
     elapsed:groundRun(u,base,legacy)?runSeconds(u,distance):t-m.step}
 }

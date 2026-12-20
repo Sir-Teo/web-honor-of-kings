@@ -60,6 +60,7 @@ import {slamSprites} from './lian-po-effects.js'
 import {spearEffects} from './spear-effects.js'
 import {flameEffects} from './flame-effects.js'
 import {leapLanding,chargeRange as dianReach} from './dian-wei.js'
+import {cleaveElapsed} from './dian-motion.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {splitFan,vortexBlade} from './fan.js'
@@ -836,11 +837,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
+        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
+          u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
           u.hero?.id===538?travel??yingPose(u,m,a,u.action==='Spell2_2'?frames.flight.time:t):
-          castPose(u,m,a,u.hero?.id===105&&u.action==='Spell1'?frames.flight.time:t,reduced.matches,ground.runDistance)??travel)
+          castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
         if(pose){
           a=pose.name
@@ -858,8 +861,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*25/30/.42
         if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
         if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
-        if(u.hero?.id===129&&a==='Spell4')elapsed=Math.min(.999,(t-u.attackAt)/(u.busy-u.attackAt))*37/30
         const clip=(legacy?m.legacyClips:m.clips)[a]
+        if(u.hero?.id===129&&a==='Spell4')elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip)
         if(groundRun(u,a,legacy)){
           elapsed=runSeconds(u,ground.runDistance)
           m.rotation.y=u.runYaw??m.rotation.y

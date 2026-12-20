@@ -1,0 +1,132 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {animate,instantiate} from '../web/models.js'
+import {Vector3} from '../web/lib/three.module.min.js'
+import {castPose} from '../web/cast-motion.js'
+import {swingPose} from '../web/attack-motion.js'
+import {cameraRig} from '../web/camera.js'
+import {frameMotion} from '../web/frame-motion.js'
+import {cleaveElapsed} from '../web/dian-motion.js'
+
+const load=key=>JSON.parse(readFileSync('web/assets/129'+key+'.json'))
+const {nodes,parts}=load('')
+const tick=1/30,east={x:1,y:0}
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
+function start(slot,intensity=0){
+  const game=new Match(heroes.find(h=>h.id===129))
+  game.bot=game.defend=()=>{}
+  game.wave=Infinity
+  const u=game.player,target=game.heroes[5]
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4})
+  Object.assign(target,{x:slot===2?57:slot===1?52:55,y:50,hp:10000,max:10000})
+  if(slot===3){
+    Object.assign(u,{rush:3,empowered:4,outburst:intensity?3:0,intensity})
+    game.attack(u,target)
+  }else assert.ok(game.cast(u,slot,east))
+  const model=instantiate(nodes,parts,null)
+  const clip=load('-spell'+(slot+1))
+  model.clips={[u.action]:clip}
+  const pose=t=>castPose(u,model,t<u.busy?u.action:u.moving?'Run':'Idle',t)
+  return {game,u,model,clip,target,pose}
+}
+
+for(const slot of [1,2])test('the left foot lands on the '+(slot===1?'Outburst':'Leap of Fury')+' damage cue',()=>{
+  const {game,u,target,model,clip,pose}=start(slot)
+  const foot=model.getObjectByName('Bip001 L Foot')
+  const height=t=>{
+    animate(model,clip,pose(t).elapsed,false,true)
+    model.updateMatrixWorld(true)
+    return foot.matrixWorld.elements[13]
+  }
+  const time=slot===1?.3:.5
+  for(let j=0;j<time*30-1;j++)game.tick(tick)
+  assert.equal(target.hp,target.max)
+  assert.ok(height(game.time)>.8)
+  game.tick(tick)
+  assert.ok(target.hp<target.max)
+  assert.ok(height(game.time)<.25)
+  assert.equal(pose(.7).name,u.action)
+  assert.equal(pose((clip.rows.length-1)/clip.rate-.05).base,'Idle')
+})
+
+test('the axe edge crosses the center line at cleave contact with every Outburst strength',()=>{
+  for(const power of [0,.5,1]){
+    const {u,model,clip,game,target}=start(3,power)
+    const axe=model.getObjectByName('Bip001 Prop1')
+    const mesh=model.children.find(m=>m.isSkinnedMesh)
+    const joints=mesh.geometry.attributes.skinIndex
+    const vertex=i=>mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld)
+    const pivot=axe.getWorldPosition(new Vector3())
+    let far=-1,tip
+    for(let j=0;j<joints.count;j++){
+      if(mesh.skeleton.bones[joints.getX(j)]!==axe)continue
+      const length=vertex(j).distanceTo(pivot)
+      if(length>far){tip=j;far=length}
+    }
+    const at=age=>{
+      animate(model,clip,cleaveElapsed(age,u.busy,clip),false,true)
+      model.updateMatrixWorld(true)
+      return vertex(tip)
+    }
+    const impact=u.dianMotion.until
+    assert.ok(at(impact-.01).x<0)
+    assert.ok(at(impact+.01).x>0)
+    assert.ok(at(impact).z>2.25)
+    const before=target.hp
+    game.tick(impact-.001)
+    assert.equal(target.hp,before)
+    game.tick(.001)
+    assert.ok(target.hp<before)
+    assert.equal(u.dianMotion,null)
+    assert.equal(u.x,53.5)
+  }
+})
+
+for(const slot of [2,3])test((slot===2?'leap':'cleave')+' and camera travel together without resolving hits between ticks',()=>{
+  const results=[]
+  for(const rate of [30,60,90,120]){
+    const {game,u,target}=start(slot)
+    const view=frameMotion(game),camera=cameraRig()
+    const {start:origin,end,from,until}=u.dianMotion
+    for(let j=0;j<15;j++){
+      view.capture()
+      game.tick(tick)
+      const before=[u.x,u.y,target.hp,u.rage,u.fury]
+      for(let n=0;n<rate/30;n++){
+        view.prepare(n/rate)
+        view.project(()=>true)
+        const p=view.point(u)
+        const f=Math.max(0,Math.min(1,(view.flight.time-from)/(until-from)))
+        near(p.x,origin.x+f*(end.x-origin.x))
+        near(camera.frame(u,game.input,{width:36,height:25},1/rate,false,null,view.point).x,p.x)
+        assert.deepEqual([u.x,u.y,target.hp,u.rage,u.fury],before)
+      }
+    }
+    results.push([u.x,u.y,target.hp,u.rage,u.fury])
+  }
+  for(const result of results)assert.deepEqual(result,results[0])
+})
+
+test('rush blends straight into Run2 from activation and the empowered swing',()=>{
+  for(const slot of [0,3]){
+    const {game,u,pose}=start(slot)
+    game.input.move={x:1,y:0}
+    for(let i=0;i<(slot===0?17:10);i++)game.tick(tick)
+    const frame=slot===0?pose(game.time):swingPose(u,u.action,game.time)
+    assert.equal(frame.base,'Run2')
+    assert.ok(frame.weight>0&&frame.weight<1)
+  }
+})
+
+test('a rush stopped against the river wall exits into idle without replaying the cast',()=>{
+  const {game,u,pose}=start(0)
+  game.input.move={x:0,y:-1}
+  for(let i=0;i<17;i++)game.tick(tick)
+  assert.ok(u.y<45&&!u.moving)
+  assert.equal(pose(game.time).base,'Idle')
+  for(let i=0;i<4;i++)game.tick(tick)
+  assert.equal(pose(game.time),undefined)
+})

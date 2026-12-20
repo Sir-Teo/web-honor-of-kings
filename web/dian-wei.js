@@ -3,6 +3,8 @@ import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
 import {destination} from './lu-bu.js'
+import {swingRelease} from './attack-motion.js'
+import {stompTime,leapStart,leapTime,cleaveTime,dianPoint} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 export const ragePerStack=u=>14+u.level
@@ -67,12 +69,11 @@ export function castDian(g,u,i,{start,target,hit,color}){
       u.fury=g.time+5
     }
   }
-  if(i===1)g.later(u,9/30,land)
+  if(i===1)g.later(u,stompTime,land)
   else{
-    // Spell3 lifts after frame 3 and plants the axe at frame 15.
     const end=leapLanding(start,target)
     u.dianStart=t
-    u.dianMotion={start,end,from:t+3/30,until:t+15/30,land}
+    u.dianMotion={start,end,from:t+leapStart,until:t+leapTime,land,life:u.life}
   }
 }
 
@@ -81,8 +82,9 @@ export function beginCleave(g,u,v,shot){
   const f=d>u.range?1-1.5/d:0
   const end=destination(start,{x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f})
   u.action='Spell4'
-  const until=g.time+Math.min(.25,(u.busy-g.time)*.55)
-  u.dianMotion={start,end,from:g.time,until,cleaveTarget:v,land(){
+  const until=g.time+cleaveTime(u.busy-g.time)
+  swingRelease(u,until)
+  u.dianMotion={start,end,from:g.time,until,life:u.life,cleaveTarget:v,land(){
     if(v.life!==shot.life||!v.hp||dist(u,v)>chargeRange(u))return
     g.effect('ring',v,v,'#ffc071',.28,3).dian='cleave'
     for(const e of g.enemies(u,3,v)){
@@ -94,11 +96,10 @@ export function beginCleave(g,u,v,shot){
 
 export function advanceDian(g,u){
   const motion=u.dianMotion
-  const {start,end,from,until,land,cleaveTarget}=motion
+  const {until,land,cleaveTarget}=motion
   if(cleaveTarget&&g.concealed(cleaveTarget,u.team))motion.lostTarget=true
-  const f=Math.min(1,Math.max(0,(g.time-from)/(until-from)))
-  u.x=start.x+(end.x-start.x)*f
-  u.y=start.y+(end.y-start.y)*f
+  const p=dianPoint(motion,g.time)
+  u.x=p.x;u.y=p.y
   if(g.time+1e-8>=until){
     u.dianMotion=null
     if(!motion.lostTarget)land()

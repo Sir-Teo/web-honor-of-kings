@@ -4,11 +4,12 @@ import {movingCasts} from './assets/hero-transitions.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
+import {dianCastElapsed} from './dian-motion.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
-  return id===105&&i===0||[106,109,112,118,152,174,184,193].includes(id)||
+  return id===105&&i===0||[106,109,112,118,129,152,174,184,193].includes(id)||
     (id===110||id===114||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
 }
 
@@ -26,11 +27,8 @@ export function beginCastMotion(u,i,t,face){
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
   const pair=movingCasts[id]?.[u.action]
-  u.castMotion={start:t,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
-  if(id===193){
-    u.castMotion.slot=i
-    u.castMotion.armored=i<2&&u.armorUntil>t
-  }
+  u.castMotion={start:t,slot:i,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
+  if(id===193)u.castMotion.armored=i<2&&u.armorUntil>t
 }
 
 const blend=.16
@@ -71,6 +69,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  else if(u.hero.id===129)elapsed=dianCastElapsed(cast.slot,age,clip)
   else if(u.hero.id===105){
     // Run through the last foot plant, brace by the end of the lock,
     // then play the remaining recovery at its authored speed.
@@ -88,7 +87,8 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(age<=start)return {name,elapsed,yaw,once:true}
   const charged=chargedPose(u,t)
   const suit=kaizer?u.armorUntil>t:u.hero.id===105&&u.ramHits===2
-  const base=charged?.name??((u.moving?'Run':'Idle')+(suit?'_Suit':''))
+  const run=u.hero.id===129&&u.rush>t?'Run2':'Run'
+  const base=charged?.name??((u.moving?run:'Idle')+(suit?'_Suit':''))
   if(reduced)return charged??{name:base}
   const f=Math.min(1,(age-start)/blend),weight=1-f*f*(3-2*f)
   const delta=turn-yaw
