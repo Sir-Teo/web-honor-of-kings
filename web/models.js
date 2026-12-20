@@ -271,6 +271,13 @@ export function layeredPose(model,base,clip,pose){
   animate(model,clip,pose.elapsed,false,true,pose.weight,true)
 }
 
+// Garuda's moving first skill keys only two of the twenty open-wing bones.
+// His second skill keys none. Keep the missing tracks on the barrage clock.
+export function wingCast(model,loop,age,clip,elapsed){
+  animate(model,loop,age,true)
+  animate(model,clip,elapsed,true,true,1,true)
+}
+
 // Overlay the original hit pose only after sampling the normal animation.
 // Keep the weapon windup intact and ease back into the ongoing stride or swing.
 export function hitReaction(model,u,t,reduced){

@@ -8,7 +8,7 @@ import {movingCasts} from './garuda.js'
 // include extra combat branches here. Keep optional gestures off the load path.
 const branches={
   105:['Run_Suit','Idle_Suit'],
-  110:['Idle_Run','Run_Stop',...movingCasts],
+  110:['Idle_Run','Run_Stop','Spell3_4',...movingCasts],
   117:['Spell3_1','Spell3_2'],
   129:['Run2'],
   153:['Run2','Atk5'],

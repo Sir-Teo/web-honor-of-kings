@@ -2,6 +2,7 @@ import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
+import {readyTime,volleyTime} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
 import {shockAndAwe} from './wuyan.js'
@@ -16,12 +17,12 @@ import {formationInterval,formationPulses} from './garuda.js'
 // The viewer uses the same recast windows as the battle simulation.
 export function previewRecast(id,age){
   if(id===538&&age>=0&&age<4)return {clip:age<.85?'Spell3_3':'Spell3_2',spin:age<.85}
-  if(id===110&&age>=.35&&age<5)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
+  if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
 }
 
 export function weaponDuration(id,slot,remaining){
   if(slot!==2||!remaining)return
-  if(id===110)return [0,2,2,.57,.43][remaining]
+  if(id===110)return remaining===2?readyTime:volleyTime-readyTime
   if(id===538)return .85
 }
 

@@ -87,7 +87,7 @@ test('Starburn and Wings of Judgment preview windows follow battle timing',()=>{
   assert.deepEqual(previewRecast(538,dash-.01),{clip:'Spell3_3',spin:true})
   assert.deepEqual(previewRecast(538,dash),{clip:'Spell3_2',spin:false})
   assert.equal(previewRecast(538,4),undefined)
-  const total=[4,3,2,1].reduce((s,left)=>s+weaponDuration(110,2,left),0)
+  const total=weaponDuration(110,2,2)+weaponDuration(110,2,1)
   assert.equal(total,5)
   assert.equal(previewRecast(110,.34),undefined)
   assert.equal(previewRecast(110,.35).arrows,83)

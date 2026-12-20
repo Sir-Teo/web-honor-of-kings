@@ -11,6 +11,18 @@ async function run(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(10000)
       const press=s=>hasTouch?p.tap(s):p.click(s)
+      await p.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('let t=(now-played)/1000',`
+          if(pick.id===110&&skillSlot===2)now=skillStart+window.sample
+          let t=(now-played)/1000
+        `).replace('renderer.render(scene,camera)',`
+          renderer.render(scene,camera)
+          if(pick.id===110&&skillSlot===2)window.wingPreview={
+            sample:window.sample,remaining:preview?followUps.length:-1,open:model.openWing.visible,t}
+        `)
+        await route.fulfill({response,body})
+      })
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.stage=scene;renderer.render(scene,camera)')
@@ -19,9 +31,16 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Garuda")')
-      const demo=p.waitForResponse(r=>r.url().endsWith('/110-spell3_4.json'))
+      await p.evaluate(()=>{window.sample=100})
       await press('.skills button[title="Wings of Judgment"]')
-      await demo
+      for(const [sample,remaining,open] of [[100,2,false],[700,2,true],[3500,1,true],
+        [4950,1,true],[5200,0,true],[5800,0,false],[6500,-1,false]]){
+        await p.evaluate(ms=>{window.sample=ms},sample)
+        await p.waitForFunction(ms=>window.wingPreview?.sample===ms,sample)
+        const state=await p.evaluate(()=>wingPreview)
+        assert.deepEqual([state.remaining,state.open],[remaining,open])
+        if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-26/30))<1e-6)
+      }
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -76,7 +95,7 @@ async function run(){
       else await p.keyboard.down('d')
       await p.waitForFunction(()=>actor.last==='Idle_Run')
       await cast(2)
-      await p.waitForFunction(()=>actor.last==='Spell3_3_Run'&&actor.openWing.visible)
+      await p.waitForFunction(()=>actor.last==='Spell3_2'&&actor.openWing.visible)
       await p.waitForSelector('#buffs span:has-text("arrows")')
       await p.waitForFunction(name=>stage.getObjectByName(name)?.visible,pinwheel.name)
       await p.waitForSelector(".spell.s2.extra")

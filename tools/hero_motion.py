@@ -162,6 +162,22 @@ def compare(hero, actions, refs, sources, sync):
             target.write_text(json.dumps(clip, separators=(',', ':'), allow_nan=False))
         sources[file] = meta
         changed.append(file)
+    if hero == 110:
+        # The browser's volley clock depends on these states and frame counts.
+        # Conditional event times come from gameplay, not the controller.
+        for action, state, frames, loop in [
+            ('Spell3_1', 'Spell3_ready', 27, False),
+            ('Spell3_2', 'Spell3_loop', 38, True),
+            ('Spell3_3', 'Spell3_end', 42, False),
+            ('Spell3_4', 'Spell3_4_1', 64, False)
+        ]:
+            variants = [action, action+'_Run'] if action in ('Spell3_3', 'Spell3_4') else [action]
+            for name in variants:
+                clip = result.get(name, {})
+                matches = [s for s in clip.get('states', []) if s['state'] == state]
+                if (clip.get('rate') != 30 or clip.get('frames') != frames or len(matches) != 1
+                        or matches[0]['loop'] != loop or matches[0]['speed'] != 1):
+                    problems.append(f'Garuda {name} differs from the Wings of Judgment playback clock')
     return dict(rig=source, actions=result, unassigned=unused, issues=problems, updated=changed)
 
 

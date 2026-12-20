@@ -11,6 +11,7 @@ import {portraitYaw,previewScale} from './lineup.js'
 import {chooseAction} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration} from './weapon-stage.js'
+import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
 import {canvasStage} from './canvas-stage.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -31,7 +32,7 @@ import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
 import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
 import {lobby,settings,save} from './lobby.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
-import {layeredPose,fadeBody,loadActor,motion,animate,setArmor} from './models.js'
+import {layeredPose,fadeBody,loadActor,motion,animate,wingCast,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
 const root=document.querySelector('main'),dialog=document.querySelector('dialog')
@@ -311,7 +312,8 @@ function draft(library=false,setup){
       const duration=beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration){
         progress=t/duration
-        t=progress*length
+        // Garuda sustains his loop at the authored rate for the remaining barrage.
+        if(!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -328,7 +330,9 @@ function draft(library=false,setup){
       entrance=null
     }
     camera.position.x=opening?-opening.x:0
-    const armored=viewer.held()||now>=armorAt&&now<armorAt+(model.openWing?4570:8000)
+    const wings=model.openWing&&preview&&skillSlot===2&&
+      openWings(recast?.clip??['Spell3_3','Spell3_2','Spell3_1'][followUps.length],t)
+    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
@@ -357,6 +361,7 @@ function draft(library=false,setup){
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
+    else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
     else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,t):alternate?(now-armorAt)/1000:now/1000,alternate)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
@@ -443,13 +448,12 @@ function draft(library=false,setup){
       if(i>=2)viewer.releaseForm()
       const job=++request
       entrance?.reset();entrance=null
-      followUps=null
       info(i)
       viewer.skill(i)
       stopSounds()
       shadowAt=i===3&&h.id===153?performance.now():Infinity
       if(i>=3){
-        skillSlot=null;preview=null;armorAt=Infinity
+        skillSlot=null;preview=followUps=null;armorAt=Infinity
         sound('button')
         return
       }
@@ -462,7 +466,7 @@ function draft(library=false,setup){
         followUps=follow.length?follow:null
         recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
         legacyPreview=legacy
-        if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:h.id===110?played+430:Infinity
+        if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:Infinity
       }
     })
     releaseHero()

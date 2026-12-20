@@ -8,6 +8,7 @@ import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {walkGround} from './locomotion.js'
+import {volleyTime} from './garuda-motion.js'
 
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -89,7 +90,8 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
     return
   }
-  const volley=u.volley={direction:v,start:t,end:t+5,left:90}
+  u.wingFinish=null
+  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:90}
   const strike=e=>hit(e,1,0,0,false,damage)
   volley.fire=(direction,release)=>{
     volley.left--
@@ -100,7 +102,11 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     const angle=((j*7)%15-7)*.014,c=Math.cos(angle),s=Math.sin(angle)
     volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},t+j/18)
   })
-  g.later(u,5,()=>{if(u.volley===volley)u.volley=null})
+  g.later(u,volleyTime,()=>{
+    if(u.volley!==volley)return
+    u.wingFinish=volley.end
+    u.volley=null
+  })
 }
 
 export function advanceFeathers(g,dt){

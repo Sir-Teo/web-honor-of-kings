@@ -751,7 +751,7 @@ export class Match{
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
-    v.volley=null;v.resolve=0;v.legacyUntil=0;v.rising=0
+    v.volley=null;v.wingFinish=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=v.staffDash=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}

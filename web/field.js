@@ -51,6 +51,7 @@ import {sanctuaryEffects} from './sanctuary-effects.js'
 import {recallEffects} from './recall-effects.js'
 import {combatText} from './combat-text.js'
 import {movingCasts} from './garuda.js'
+import {volleyPose,openWings,readyTime} from './garuda-motion.js'
 import {thunderEffects} from './thunder-effects.js'
 import {arthurSprites} from './arthur-effects.js'
 import {slamSprites} from './lian-po-effects.js'
@@ -85,7 +86,7 @@ import {inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
+import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,wingCast,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {battleClips,legacyClips} from './battle-clips.js'
 import {art,dajiEffects,thunderClips} from './heroes.js'
 
@@ -809,18 +810,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           setArmor(m,armored)
           if(armored&&m.clips[a+'_Suit'])a+='_Suit'
         }
-        const legacy=defeat?defeat.legacy:u.legacyUntil>t,wings=!defeat&&!stunned&&u.volley?.end>t
-        if(wings&&!(t<u.busy&&a!=='Spell3_1')){
-          const elapsed=t-u.volley.start
-          a=elapsed<.43?'Spell3_1':elapsed<1?'Spell3_2':'Spell3_3'
-        }
+        const legacy=defeat?defeat.legacy:u.legacyUntil>t
+        const volley=u.hero?.id===110&&volleyPose(u,a,t)
+        const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110){
           if(u.moving&&movingCasts.includes(a+'_Run'))a+='_Run'
           a=glideAction(m,a,t)
         }
         const travel=travelPose(u,m,a,t,reduced.matches)
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
-        const pose=gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
+        const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,t):
           m.legacyClips?devaraPose(u,m,a,t,legacy):
           u.hero?.id===538?travel??yingPose(u,m,a,t):castPose(u,m,a,t,reduced.matches)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
@@ -830,11 +829,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
         let elapsed=t-(defeat?defeat.at:m.since)
-        if(u.hero?.id===110&&a.startsWith('Spell')){
-          if(a.startsWith('Spell3_3'))elapsed=t-u.volley.start-1
-          else if(a.startsWith('Spell3_4'))elapsed=Math.max(0,t-u.busy+.6)
-          else if(!a.startsWith('Spell3'))elapsed=Math.max(0,t-u.busy+.65)
-        }
+        if(u.hero?.id===110&&a.startsWith('Spell')&&!volley)elapsed=Math.max(0,t-u.busy+.65)
         if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
         if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
@@ -861,7 +856,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
         const weight=u.hero?strideWeight(m,a,clip,t,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
           !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
-        if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
+        if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,elapsed)
+        else if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
         else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||!!(m.legacyClips&&pose),weight)
         if(u.swingMotion&&!pose&&!defeat&&!stunned){
           const swing=swingPose(u,a,t,legacy)

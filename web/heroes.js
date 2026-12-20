@@ -113,7 +113,7 @@ export function attackClips(id){
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)
 
 const followUps={
-  110:{2:['Spell3_2','Spell3_3','Spell3_3','Spell3_4']},
+  110:{2:['Spell3_2','Spell3_3']},
   114:{0:mechClips},
   123:{2:['Spell3_2']},
   129:{0:['Spell4']},
