@@ -1382,9 +1382,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(u.healPulse>t&&healBadge.naturalWidth){
         const life=(u.healPulse-t)/.46
-        const size=Math.min(44,Math.max(25,1.8*s))
+        const hymn=fx.song&&!reduced.matches&&Math.abs(u.healPulse-.46-u.hymnPulse)<1e-6
+        const frame=hymn&&fx.song.heal(frames.flight.time-u.hymnPulse)
+        const size=Math.min(44,Math.max(25,1.8*s))*(frame?frame.width/3:1)
         ctx.save()
-        ctx.globalAlpha=Math.min(1,2*life)
+        ctx.globalAlpha=hymn?frame?.alpha??0:Math.min(1,2*life)
         ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
         ctx.restore()
       }
@@ -1714,8 +1716,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
     }
     ctx.globalAlpha=1
-    if(!fx.song&&note.naturalWidth)for(const n of game.notes){
-      if(n.u.team!==player.team&&!inSight(game,n,player.team))continue
+    if(!fx.song&&note.naturalWidth)for(const n of frames.flight.notes){
       const [x,y]=screen(n,1.4)
       const size=s*1.55
       ctx.save()

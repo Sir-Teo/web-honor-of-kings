@@ -80,7 +80,7 @@ async function main(){
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.75,'sunbin_biao_wjf_001']]],
-        ['Cai Yan',184,[[1.2,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.3,'other_bo_06']]],
+        ['Cai Yan',184,[[.4,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.2,'other_bo_06']]],
         ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
         ['Consort Yu',174,[[1.28,'ms_jian_zhuli_001'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
         ['Daji',109,[[.68,'ms_CPgt_wlt_130'],[.72,'ms_CPgt_wlt_124'],[.57,'ms_CPgt_wlt_124']]],

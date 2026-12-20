@@ -14,6 +14,7 @@ import {previewRecast,weaponDuration} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment} from './ranged-stage.js'
+import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
@@ -368,11 +369,13 @@ function draft(library=false,setup){
     let progress=0
     const hammerCombo=pick.id===117&&skillSlot===0
     const starCombo=pick.id===538&&skillSlot===2
+    const song=pick.id===184&&(skillSlot===0||skillSlot===2)
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
       const rush=pick.id===129&&skillSlot===0
-      const duration=pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
+      const duration=song?(skillSlot===0?hymnDuration:tuneDuration):
+        pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?rushLock:previewSwing):
         beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
@@ -380,7 +383,7 @@ function draft(library=false,setup){
         progress=t/duration
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
-        if(!approach&&!rush&&!hammerCombo&&!starCombo&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -442,10 +445,9 @@ function draft(library=false,setup){
     const alternate=armored&&(!!model.transformed||!!model.openWing)
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
-    // Keep effects on the match clock. Only retime the first clip of
-    // Blade Tempest. Its follow-up has an independent attack clock.
+    // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
-    let sampleTime=t
+    let sampleTime=song&&preview?progress*(clip.rows.length-1)/clip.rate:t
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
@@ -471,7 +473,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&(pick.id===142||pick.id===152)||airSupport
+    const lingering=starCombo||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,152,184].includes(pick.id)||airSupport
     const powered=staffReady(now)
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,

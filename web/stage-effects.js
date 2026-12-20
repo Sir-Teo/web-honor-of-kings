@@ -16,7 +16,9 @@ import {meleeFraming,meleeStage} from './melee-stage.js'
 import {halberdPools} from './halberd-effects.js'
 import {dianPools} from './dian-effects.js'
 import {wukongPools} from './wukong-effects.js'
-import {songPools} from './song-effects.js'
+import {songPools,songImpact,songTint,songTrail} from './song-effects.js'
+import {songFrame,songRings} from './song-frame.js'
+import {bounceTime,hymnDuration,tuneDuration} from './cai-yan.js'
 import {timePools,spellClock} from './time-effects.js'
 import {bombDigit,fluxHand} from './sun-clock.js'
 import {previewFan,qiaoPools} from './qiao-effects.js'
@@ -88,7 +90,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking){
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=id===169?quality==='eco':[105,109,117,118,123,129,153,167].includes(id)?quality:undefined
+  const option=id===169?quality==='eco':[105,109,117,118,123,129,153,167,184].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -235,28 +237,55 @@ export async function stageEffects(body,id,quality){
     }
   }
   function song(slot,t,span){
+    const steady=reduced?.matches
     if(slot===1){
-      const age=t-.22
-      if(age<0||age>1.22)return
-      const p=age/1.22,hand=joint(left)
-      const x=hand.x*(1-p)+span*Math.sin(3*Math.PI*p)
-      const y=hand.y*(1-p)+p+.62*Math.abs(Math.sin(3*Math.PI*p))
-      place('sound',x,y,.6+p,.86,fade(age,1.22),1.35,t*3)
-      const pulse=(age%.41)/.41
-      place('impact',x,.35,.6+p,.95*pulse,1-pulse,-1,t*5)
+      const age=t-.22,first=.32,last=first+5*bounceTime
+      if(age<0||age>=last+.88)return
+      const hand=joint(left)
+      // Alternate between three locations, twice each as in a full chain.
+      const target=i=>({x:[.97,-.93,.15][i%3]*span,y:.87,z:[.65,.84,1.34][i%3]})
+      function at(time){
+        const leg=time<first?0:Math.min(5,1+Math.floor((time-first)/bounceTime))
+        const f=leg?(time-first)/bounceTime-leg+1:time/first
+        const a=leg?target(leg-1):hand,b=target(leg)
+        return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+.55*Math.sin(Math.PI*f),z:a.z+(b.z-a.z)*f}
+      }
+      if(!assets.low&&!steady&&age>0&&age<last+assets.tracks.trail.life){
+        const history=[]
+        for(let i=16;i>=0;i--){
+          const time=Math.max(0,Math.min(last,age-i*assets.tracks.trail.life/16))
+          if(time!==history.at(-1)?.t)history.push({t:time,...at(time)})
+        }
+        songTrail(assets,history,age,.3,{x:0,y:0,z:1},true)
+      }
+      if(age<last){
+        const {x,y,z}=at(age)
+        const f=songFrame(assets,'note',steady?.04:age%assets.tracks.note.life)
+        songTint(place('head',x,y,z,.25*f.width,f.alpha,1.35),f.rgb)
+        place('sound',x,y,z,.56,.85,1.35,steady?0:t*3)
+      }
+      for(let i=0;i<6;i++){
+        const {x,y,z}=target(i)
+        songImpact(assets,age-first-i*bounceTime,i<3?.62:.42,i*2.4,steady,(key,size,yaw,alpha,rgb)=>{
+          const flash=key==='flash'
+          songTint(place(key,x,flash?y:.35,z,size,alpha,flash?1.35:-1).rotateZ(yaw),rgb)
+        })
+      }
       return
     }
-    const k=fade(t,slot===0?3:5),phase=(t*2)%1
-    if(!k)return
-    if(slot===0){
-      place('edge',0,.11,0,2.65*span,k,-1.32,-t)
-      place('hymn',0,.13,0,2.65*span,k,-1.32,t*1.5)
-      place('pulse',0,.16,0,2.35*span*(.4+.6*phase),k*(1-phase),-1.32,-t)
-    }else{
-      place('tune',0,.12,0,2.75*span,k,-1.32,t)
-      place('ward',0,.25,0,4.4*span,k*(1-.45*phase),-1.32,t*3)
+    if(t>=(slot?tuneDuration:hymnDuration))return
+    const beat=t%.5
+    songRings(assets,slot,t,beat,1.56*span,steady,(key,size,y,angle,alpha,rgb)=>{
+      // The transparent menu pass also samples the mask for alpha. Keep
+      // the thin area boundary visible on small landscape screens.
+      const strength=key==='edge'||key==='tune'?Math.min(1,alpha*1.8):alpha
+      songTint(place(key,0,y+.05,0,size,strength,-1.32).rotateZ(angle),rgb)
+    })
+    if(slot){
+      const ward=songFrame(assets,'ward',beat,steady)
+      if(ward)songTint(place('ward',0,.25,0,ward.width*.16*span,ward.alpha,-1.32).rotateZ(ward.angle),[255,203,96])
     }
-    place('sound',span*Math.cos(4*t),.9+phase,.7,.62,k*Math.sin(Math.PI*phase),1.35,t)
+    if(!steady)place('sound',span*Math.cos(4*t),.9+2*beat,.7,.62,Math.sin(2*Math.PI*beat),1.35,t)
   }
   function storm(slot,t,span,camera){
     if(slot===1&&t<1.8){

@@ -6,6 +6,12 @@ import {intercept} from './projectiles.js'
 export const songHeal=(rank,magic)=>60+rank*12+.2*magic
 export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
 export const tuneHeal=(rank,magic)=>90+rank*45+.45*magic
+export const tuneDefense=(rank,magic)=>200+rank*100+.3*magic
+export const repeatRate=.25
+export const noteSpeed=28
+export const bounceTime=.25
+export const hymnDuration=3
+export const tuneDuration=5
 
 const inRange=(u,a)=>a.hp&&a.team===u.team&&dist(u,a)<=8
 export function tuneTarget(g,u){
@@ -14,15 +20,32 @@ export function tuneTarget(g,u){
   return best
 }
 
-function heal(g,u,a,amount){
+function heal(g,u,a,amount,song=false){
   const restored=restore(g,a,amount,u)
   if(a.hero&&restored>=1){
     a.healPulse=g.time+.46
+    if(song)a.hymnPulse=g.time
   }
 }
 
 export const hymnBoost=u=>.35+.025*(u.level-1)
 export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
+export function songStats(u,t){
+  const rows=[]
+  function count(name,pulse){
+    const {left,amount}=pulse
+    const value=left?`${left} × ${Math.round(amount)} HP`:'All pulses sent'
+    rows.push([name,value])
+  }
+  if(u.songEnd>t&&u.song)count('Healing Hymn',u.song)
+  if(u.tuneEnd>t&&u.tune){
+    count('Tune of Tranquility',u.tune)
+    const ally=u.recipient
+    if(ally?.hp&&ally.wardEnd>t)rows.push(['Protected',`${ally===u?'Self':ally.hero.name} · +${Math.round(ally.ward)} both defenses`])
+  }
+  return rows
+}
+
 export function hymnSpeed(u,t){
   const passive=u.hymn>t?hymnBoost(u)*(u.hymn-t)/2:0
   return 1+passive+(u.songEnd>t?.4:0)
@@ -41,33 +64,63 @@ function notePath(u,start,v){
   return {...start,u,dx:length?v.x/length:1,dy:length?v.y/length:0,left:reach,width}
 }
 
+function followNote(n,e,elapsed){
+  const step=Math.min(n.remaining,elapsed),fraction=step/n.remaining
+  n.x+=(e.x-n.x)*fraction
+  n.y+=(e.y-n.y)*fraction
+  n.remaining-=step
+  return step
+}
+
 export function earwormTarget(g,u,v){
   const n=notePath(u,{x:u.x,y:u.y},v)
   const visible=candidates(g,n,n.left+n.width).filter(e=>!g.concealed(e,u.team))
   return intercept(g,n,n.left,n.width,visible)?.first
 }
 
+// Extrapolate one partial step on a display copy. Only contacts already
+// visible to this player can shorten the segment before the next tick.
+export function noteFrame(g,n,dt,hidden){
+  if(n.target){
+    const e=n.target
+    if(hidden?.has(e)||!targetable(e,g.time,n.life)||e.returning)return
+    followNote(n,e,dt)
+  }else{
+    const step=Math.min(n.left,noteSpeed*dt)
+    const visible=candidates(g,n,step+n.width).filter(e=>!hidden?.has(e))
+    const distance=intercept(g,n,step,n.width,visible)?.distance??step
+    n.x+=n.dx*distance
+    n.y+=n.dy*distance
+  }
+}
+
 export function castSong(g,u,i,{start,v,hit}){
   const rank=u.ranks[i]-1,magic=u.magic||0
   if(i===1){
-    g.notes.push({...notePath(u,start,v),hit,
+    g.notes.push({...notePath(u,start,v),hit,start:g.time,
       visits:new Map(),contacts:0,damage:earwormDamage(rank,magic)})
     return
   }
   if(!i){
-    u.songEnd=g.time+3
-    for(let j=0;j<6;j++)g.later(u,j*.5,()=>{
-      u.songPulse=g.time
+    u.songEnd=g.time+hymnDuration
+    const pulse=u.song={left:hymnDuration*2,amount:songHeal(rank,magic)}
+    for(let j=0;j<hymnDuration*2;j++)g.later(u,j*.5,()=>{
+      if(u.song!==pulse)return
+      pulse.left--
       for(const a of g.units)if((a.hero||a.kind==='minion')&&inRange(u,a))
-        heal(g,u,a,(songHeal(rank,magic))*(a.hero?1:.5))
+        heal(g,u,a,pulse.amount*(a.hero?1:.5),true)
     })
   }else{
-    u.tuneEnd=g.time+5
-    for(let j=0;j<10;j++)g.later(u,j*.5,()=>{
+    u.tuneEnd=g.time+tuneDuration
+    u.recipient=null
+    const pulse=u.tune={left:tuneDuration*2,amount:tuneHeal(rank,magic)}
+    for(let j=0;j<tuneDuration*2;j++)g.later(u,j*.5,()=>{
+      if(u.tune!==pulse)return
+      pulse.left--
       const a=tuneTarget(g,u)
       if(!a)return
-      heal(g,u,a,tuneHeal(rank,magic))
-      a.ward=200+rank*100+.3*magic
+      heal(g,u,a,pulse.amount)
+      a.ward=tuneDefense(rank,magic)
       a.wardEnd=g.time+.5
       u.tunePulse=g.time
       u.recipient=a
@@ -78,15 +131,17 @@ export function castSong(g,u,i,{start,v,hit}){
 const candidates=(g,n,r)=>g.enemies(n.u,r,n).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 function bounce(g,n,e){
   const count=n.visits.get(e)||0
-  if(!n.hit(e,0,count?.1875:.75,0,false,n.damage*(count?.25:1)))return false
-  g.effect('earworm',e,e,null,.28,count?1.35:2)
+  const rate=count?repeatRate:1
+  if(!n.hit(e,0,.75*rate,0,false,n.damage*rate))return false
+  // Flash at contact, then an 800 ms ring after the 80 ms burst delay.
+  g.effect('earworm',e,e,null,.88,count?1.35:2).bounce=n.contacts
   n.x=e.x;n.y=e.y
   n.visits.set(e,count+1)
   if(++n.contacts===6)return false
   const next=candidates(g,n,7).filter(a=>a!==e&&!(a.invulnerable>g.time)&&(n.visits.get(a)||0)<2)
     .sort((a,b)=>dist(a,n)-dist(b,n))[0]
   if(!next)return false
-  n.target=next;n.life=next.life;n.remaining=.25
+  n.target=next;n.life=next.life;n.remaining=bounceTime
   return true
 }
 
@@ -95,23 +150,20 @@ export function advanceNotes(g,dt){
   g.notes=g.notes.filter(n=>{
     let elapsed=dt
     if(!n.target){
-      const step=Math.min(n.left,elapsed*28)
+      const step=Math.min(n.left,elapsed*noteSpeed)
       const contact=intercept(g,n,step,n.width,candidates(g,n,step+n.width))
       if(!contact){
         n.x+=n.dx*step;n.y+=n.dy*step;n.left-=step
         return n.left>1e-8&&n.x>=0&&n.x<=100&&n.y>=0&&n.y<=100
       }
       if(!bounce(g,n,contact.first))return false
-      elapsed-=contact.distance/28
+      elapsed-=contact.distance/noteSpeed
     }
     // Carry unused time into each leg so six hits take the same time at any tick rate.
     while(elapsed>1e-8){
       const e=n.target
       if(!targetable(e,g.time,n.life)||e.returning)return false
-      const step=Math.min(n.remaining,elapsed),fraction=step/n.remaining
-      n.x+=(e.x-n.x)*fraction;n.y+=(e.y-n.y)*fraction
-      n.remaining-=step
-      elapsed-=step
+      elapsed-=followNote(n,e,elapsed)
       if(n.remaining<=1e-8&&!bounce(g,n,e))return false
     }
     return true

@@ -412,7 +412,7 @@ All 21 heroes have previews for their three active skills. In Hero Selection or 
 | Lu Bu | The arena appears on landing. |
 | Liu Shan | Overcharge leads into the mech’s jump and slam. |
 | Sun Bin | Clocks keep counting down after the throw. |
-| Cai Yan | Healing pulses every half second. |
+| Cai Yan | Healing pulses every half second. Earworm visits three preview positions twice each, finishing the chain after the cast pose ends. |
 | Xiao Qiao | Meteor Storm lasts six seconds. |
 | Hou Yi | A triple shot follows Arrow Volley. Burning Sun Arrow launches the animated phoenix. |
 | Angela | The beam lasts two seconds. |
@@ -438,7 +438,11 @@ On desktop, scroll the portrait row with the wheel or use the left and right arr
 
 [Cai Yan](https://hub-game.com/hok/en/heroes/cai-wenji) can move while Healing Hymn and Tune of Tranquility are active. A gold ring marks the ally currently receiving the defense bonus. Tune checks for the lowest health percentage every half second, including Cai Yan herself. Earworm can miss, hit a minion or bounce among enemies for up to six hits. The browser uses a projectile speed of 28 map units per second, a seven-unit bounce radius and a quarter second between bounces. Hold E or drag Earworm to highlight the first visible interceptor. A concealed enemy can still intercept the projectile. Hold R or drag Tune to see which ally would receive the next pulse at current health levels.
 
-Cai Yan’s WebGL effects use seven mesh and material pairs from the APK. The healing note restarts with each half-second pulse. The Earworm impact uses the Spell02 hit mesh. Its flight adapts the basic attack sound plane because the Spell02 attack prefab contains no mesh reference. The recovery badge, pulse and projectile glow use APK textures with approximate assignments, sizes and motion. Run `node tests/cai-yan.cjs` for keyboard and touch checks.
+Inspect the song icon or open **Pause → Stats** to check the remaining pulses, the healing per pulse before modifiers, and who currently receives the defense bonus. **Pause → Skills** shows the healing for heroes and minions, first and repeat hit damage, and both defense bonuses at each rank.
+
+The APK’s Healing Hymn opening ring expands over one second and the outer boundary holds for three. Tune uses separate five-second, half-second and 300 ms effects for the area, caster pulses and recipient. WebGL and Canvas use the 12.1.1.10 LOD3 and LOD4 curves. Earworm’s 300 ms flash begins on contact. Standard and High also show a 400 ms trail and an 800 ms ring starting 80 ms after contact. The trail only connects visible positions. Reduced motion keeps a muted hit cue and omits the trail.
+
+The browser uses eight mesh entries, including the separate Low ward mesh. Earworm’s trail uses the width, color and opacity tracks from the Spell02 TrailRenderer. The note still uses the basic attack plane. Five detached texture streams are visual matches. Badge artwork, ring textures, tint, effect scale and the preview bounce path are browser adaptations of APK material. Run `node tests/cai-yan.cjs` for keyboard and touch casts and `node tests/song-frame.cjs` for hero previews, protection transfers, reduced motion and the stats menu.
 
 Open **Statistics → Ally healing** on the scoreboard or in match history to compare how much health each hero restored to other heroes. This counts effective healing from skills, Heal and roaming equipment after healing reductions. It excludes self-heals, minions and overhealing. Older saved matches show zero for this statistic.
 

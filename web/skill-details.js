@@ -1,5 +1,5 @@
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
-import {songHeal,earwormDamage,tuneHeal} from './cai-yan.js'
+import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
 import {afterglowDamage,sunDamage} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
@@ -36,7 +36,11 @@ export function skillDetails(p,i,t){
   const h=p.hero,r=p.ranks[i]-1,a=p.bonus?.attack||0,m=p.magic||0
   switch(h.id){
     case 166:return [!i?value(chargeDamage(p)):i===1?value(whirlDamage(r,p),'per pulse'):percent(sealRate(r))+' max HP']
-    case 184:return [!i?value(songHeal(r,m),'HP per pulse'):i===1?value(earwormDamage(r,m),'first hit'):value(tuneHeal(r,m),'HP per pulse')]
+    case 184:{
+      if(!i)return [value(songHeal(r,m),'HP per pulse'),value(songHeal(r,m)/2,'for minions')]
+      if(i===1)return [value(earwormDamage(r,m),'first hit'),value(earwormDamage(r,m)*repeatRate,'repeat hit')]
+      return [value(tuneHeal(r,m),'HP per pulse'),'+'+value(tuneDefense(r,m),'both defenses')]
+    }
     case 169:return [!i?'4s volley':i===1?value(afterglowDamage(r,a),'center damage'):value(sunDamage(r,a))]
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
     case 153:return [value(shadowDamage(r,a,i),'per hit')]

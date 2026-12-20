@@ -24,6 +24,7 @@ import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
 import {bounty} from './rewards.js'
+import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown,pickupLimit} from './roaming.js'
@@ -134,7 +135,8 @@ function stats(g){
       list.push(['Next conversion','Up to '+heal+' HP in '+(p.soulNext-g.time).toFixed(1)+'s'])
     }
   }
-  if(p.wardEnd>g.time)list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
+  if(p.hero.id===184)list.push(...songStats(p,g.time))
+  if(p.wardEnd>g.time&&!(p.tuneEnd>g.time&&p.recipient===p))list.push(['Tune of Tranquility','+'+display(p.ward)+' defenses'])
   if(p.hero.id===152&&p.hp){
     const {amount,wait}=shieldStatus(p,g.time)
     list.push(['Frozen Heart',amount+' shield'+(wait?' · '+wait+'s to refresh':'')])

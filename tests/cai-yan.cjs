@@ -35,7 +35,8 @@ async function main(){
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
           if(!window.hold)tick.call(this,dt)
-          if(window.capture&&this.notes[0]?.contacts===1&&this.notes[0].remaining<.17)window.hold=true
+          // Wait for the 80 ms impact burst, including a partial contact tick.
+          if(window.capture&&this.notes[0]?.contacts===1&&this.notes[0].remaining<.13)window.hold=true
         }
       })
       await press('.confirm button')

@@ -6,7 +6,8 @@ async function run(){
   try{
     for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Angela',true],
       [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true],
-      [360,780,'Sun Bin',true],[720,320,'Sun Bin',true]]){
+      [360,780,'Sun Bin',true],[720,320,'Sun Bin',true],
+      [320,568,'Cai Yan',true],[640,320,'Cai Yan',true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -48,6 +49,11 @@ async function run(){
         else await p.keyboard.press('qer'[i])
         await p.waitForSelector('.liveRanks table')
         const row=p.locator('.liveRanks [aria-current=true]')
+        if(hero==='Cai Yan')assert.match(await row.innerText(),[
+          /96 HP per pulse.*48 for minions/s,
+          /328 first hit.*82 repeat hit/s,
+          /144 HP per pulse.*236 both defenses/s
+        ][i])
         if(hero==='Sun Bin')assert.match(await row.innerText(),[
           /264 on hit.*762 explosion damage.*18% slow/s,
           /130 move speed.*7.5% cooldown reduction/s,

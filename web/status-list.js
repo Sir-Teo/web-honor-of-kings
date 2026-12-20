@@ -22,6 +22,7 @@ import {chargeLevel,spearForms,spearCount} from './ying.js'
 import {onPath} from './shadow.js'
 import {captivatePenalty} from './daji.js'
 import {hourglassSpeed} from './sun-bin.js'
+import {songStats} from './cai-yan.js'
 
 const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
 const itemIndex=new Map(items.map(i=>[i.id,i]))
@@ -258,7 +259,9 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(p.tuneEnd>t)labels.push('Tune '+left(p.tuneEnd))
     const info=labels.length===1?skill(184,p.songEnd>t?0:2):
       source('Cai Yan · Hymn and Tune','skills/184-0','Heal nearby allies. Tune of Tranquility also protects the ally with the lowest HP.')
-    add('song',labels,info,Math.max(p.songEnd||0,p.tuneEnd||0),'bow song')
+    const values=songStats(p,t).map(([name,value])=>name+' · '+value+'.')
+    const detail=values.length?values.join(' ')+' Healing shown before modifiers.':info.detail
+    add('song',labels,{...info,detail},Math.max(p.songEnd||0,p.tuneEnd||0),'bow song')
   }
   if(p.wardEnd>t&&id!==184)add('ward','Defense +'+Math.round(p.ward),skill(184,2),p.wardEnd)
   if(p.bomb?.until>t){
