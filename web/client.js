@@ -463,6 +463,8 @@ function draft(library=false,setup){
     const arthurField=pick.id===166&&(skillSlot===1&&t<5||skillSlot===2&&t<excaliburContact+5)
     const attacking=preview&&skillSlot==null&&attackIndex!=null
     const airSupport=pick.id===112&&skillSlot===2&&t<14
+    const magma=pick.id===105&&skillSlot===1&&t<2.15
+    const slamTilt=magma?(reduced.matches?1:Math.max(0,Math.min(1,t*5,(2.15-t)*2))):0
     // Look down onto Kaizer’s flat strokes. From the usual three-quarter
     // view the rising stroke is almost exactly edge-on.
     const sword=pick.id===193&&(attacking||preview&&skillSlot===1)
@@ -479,16 +481,16 @@ function draft(library=false,setup){
     const oak=pick.id===174&&preview&&skillSlot===0&&!reduced.matches?
       Math.max(0,Math.min(1,(t-.38)*2.4,(2.08-t)*2)):0
     const height=sword?2.4:arc?stageHeight+(arc-stageHeight)*tilt:
-      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak
+      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
-    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice
+    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!magma
     const portrait=viewer.active()||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
-    const slot=preview||arthurField||airSupport||ice?skillSlot:null
+    const slot=preview||arthurField||airSupport||ice||magma?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
@@ -533,7 +535,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=starCombo||ice||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport
+    const lingering=starCombo||ice||magma||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport
     const powered=staffReady(now)
     hint(powered)
     model.showSkill?.(preview||lingering?skillSlot:null,t,aspect,followUps?.length,camera,progress,

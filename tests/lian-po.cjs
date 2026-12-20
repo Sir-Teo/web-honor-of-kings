@@ -46,10 +46,10 @@ async function main(){
       }
       await stage('pull')
       await cast(1)
-      await verify('pull','zeze_van_Plane001','xuanzeyuanhuan_van_01')
+      await verify('pull','zeze_van_Plane001b','xuanzeyuanhuan_van_01')
       await p.waitForFunction(()=>g.player.magma&&g.player.cd[0]===0&&actor.last==="Spell2_Suit")
       await stage('magma')
-      await verify('magma','dimian_CPxs_rmx_003')
+      await verify('magma','dimian_CPxs_rmx_003','zeze_van_Plane001','baodian')
       await stage('finish')
       if(!hasTouch)await p.mouse.move(720,360)
       await cast(2)

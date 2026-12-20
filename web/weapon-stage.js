@@ -92,6 +92,7 @@ export function weaponFraming(id,slot,t,aspect,remaining){
     return {zoom,rise:offset*(1/zoom-1)}
   }
   if(id===105){
+    if(slot===1)return fit(1.14,.74,-.38)
     if(slot!==2)return fit(.99,.8,.44)
     const first=ramp(t*4)*ramp((.94-t)*4)
     const last=ramp((t-1.68)*4.5)*ramp((2.87-t)*3.1)
@@ -127,19 +128,14 @@ function slam(place,slot,t){
     })
     return
   }
-  if(slot===1&&t<1){
-    place('pull',0,.09,0,3.3-1.75*t,.96,-1.37,-6*t)
-    place('magma',0,.12,0,2.85,.45+.28*t,-1.37,3*t)
-    return
-  }
-  const start=slot===1?1:contacts.findLast(at=>at<=t)
+  const start=contacts.findLast(at=>at<=t)
   if(start==null)return
   const age=t-start
   if(age>.39)return
   const k=1-age/.39,size=.46+Math.sqrt(age)*1.7
   place('ground',0,.07,.22,.82,k)
   place('ring',0,.12,.22,size,k,-1.35,age*3)
-  if(slot===1||start===contacts[2])place('finish',0,.24,.22,2*size,k,-1.36,age*4)
+  if(start===contacts[2])place('finish',0,.24,.22,2*size,k,-1.36,age*4)
 }
 
 function spear(place,slot,t,remaining,recast){

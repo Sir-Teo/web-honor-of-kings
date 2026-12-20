@@ -73,7 +73,8 @@ function charge(g,u,hit,rank){
   if(near(g,u,p).length)u.cd[0]=0
   g.later(u,1,()=>{
     u.magma=null
-    g.effect('ring',p,p,color,.4,6).slam='magma'
+    // Spell02D's two-second light starts 150 ms into the one-second charge.
+    g.effect('ring',p,p,color,1.15,6).slam='magma'
     for(const e of near(g,u,p)){
       const scale=2-dist(e,p)/6
       hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)

@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {particleFrame} from './particle-frame.js'
+import {magmaPool} from './magma.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {spiritEffects} from './battle-spirit.js'
 import {heavyReady,spiritSpeed} from './lian-po.js'
@@ -93,10 +94,13 @@ export function ramLayers(age,place){
 
 export async function slamPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust]=await Promise.all([
+  const low=quality==='eco'
+  const [parts,spirit,fissure,crater,vortex,glow,streak,light,dust,tide,cloud,halo,cracks,band]=await Promise.all([
     fetch('assets/lian-po.json').then(r=>r.json()),
     spiritEffects(scene,quality).catch(console.warn),
-    ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust'].map(n=>loader.loadAsync('assets/'+n+'.png'))
+    ...['ram-fissure','slam-crater','slam-vortex','ember','blaze','level-glow_shan','slam-dust',
+      'magma-tide','cinders-mask','barrage-halo',...low?[]:['winter-cracks','halberd-attack-trail-mask']]
+      .map(n=>loader.loadAsync('assets/'+n+'.png'))
   ])
   const pools={glow:glowPool(scene,light)}
   if(spirit)pools.spirit=spirit
@@ -104,7 +108,8 @@ export async function slamPools(scene,quality){
   dust.offset.set(0,.75)
   pools.smoke=effectPool(scene,parts.punch,dust,{blending:T.AdditiveBlending})
   pools.gauntlet=effectPool(scene,parts.gauntlet,light,{blending:T.AdditiveBlending})
-  for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,pull:vortex,magma:streak,ground:crater,ring:glow,finish:streak})){
+  pools.magma=magmaPool(scene,parts,low,{tide,cloud,vortex,glow:light,halo,crater,cracks,band})
+  for(const [name,map] of Object.entries({punch:streak,ram:streak,trail:fissure,ground:crater,ring:glow,finish:streak})){
     const additive=name!=='ground'&&name!=='trail'
     pools[name]=effectPool(scene,parts[name],map,additive?{blending:T.AdditiveBlending}:{})
   }
@@ -134,9 +139,7 @@ export async function slamModels(scene,game,camera){
         }
       }
       if(!u.magma||hidden.has(u)||!visible(u.magma)||!inSight(game,u.magma,team))continue
-      const left=Math.max(0,u.magma.end-t)
-      flat('pull',u.magma,(2+4*left)/.427,-left*6,.95)
-      flat('magma',u.magma,12,left*3,.4+.35*(1-left))
+      pools.magma.draw(1+now-u.magma.end,u.magma,reduced,false)
     }
     // Windup follows the moving actor until contact. Only a landed punch
     // leaves an afterimage at its original position and bearing.
@@ -156,6 +159,10 @@ export async function slamModels(scene,game,camera){
       if(!f.slam||!(visible(f.p)&&inSight(game,f.p,team)||visible(f.end)&&inSight(game,f.end,team)))continue
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue
+      if(f.slam==='magma'){
+        pools.magma.draw(1+now-f.start,f.p,reduced,true)
+        continue
+      }
       const fade=Math.min(1,(1-a)*3)
       if(f.slam==='ram'){
         const end=sweepEnd(f,displayPoint)
@@ -186,7 +193,7 @@ export async function slamModels(scene,game,camera){
       const r=f.r*(.32+.68*Math.sqrt(a))
       flat('ground',f.p,f.r*.56,yaw,fade,.09)
       flat('ring',f.p,r,yaw,fade*(finish?.88:.55))
-      if(finish||f.slam==='magma')flat('finish',f.p,2*r,yaw+a*3,fade,.24)
+      if(finish)flat('finish',f.p,2*r,yaw+a*3,fade,.24)
     }
     for(const pool of Object.values(pools))pool.finish()
   }
@@ -204,7 +211,8 @@ export async function slamSprites(ctx,game,modeled){
       if(!f.slam||!(inSight(game,f.p,game.player.team)||inSight(game,f.end,game.player.team)))continue
       const dash=f.slam==='ram',end=sweepEnd(f,displayPoint)
       const age=(dash?now:game.time)-f.start
-      const a=age/f.duration
+      if(f.slam==='magma'&&hasModels)continue
+      const a=age/(f.slam==='magma'?.4:f.duration)
       if(a<0||a>=1)continue
       ctx.save()
       ctx.translate(...screen(f.p))

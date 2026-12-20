@@ -398,7 +398,8 @@ export async function stageEffects(body,id,quality){
       if(id===538&&slot===2&&leftClips)pools.flurry.draw(t,0,0,0,.65)
       if(id===117&&slot===0&&leftClips)pools.dash.draw(progress,0,.7,.15,0,.34)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)
-      if(id===537&&slot===1){
+      if(id===105&&slot===1)pools.magma.draw(t,null,reduced?.matches)
+      else if(id===537&&slot===1){
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
         pools.judgment.preview(t,rotation,reduced?.matches)
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible)
