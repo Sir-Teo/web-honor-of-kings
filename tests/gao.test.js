@@ -3,7 +3,8 @@ import {splitElapsed,splitContact,splitSlash,doubleDuration} from '../web/double
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
-import {strikePath} from '../web/gao.js'
+import {strikePath,shadowRank,shadowCooldown} from '../web/gao.js'
+import {shadowSummary} from '../web/skill-details.js'
 import {heroes} from '../web/heroes.js'
 
 function scene(){
@@ -16,6 +17,31 @@ function scene(){
   return {g,u,a,b,advance}
 }
 const east={x:1,y:0}
+
+test('Shadow follows Strike ranks while the current cast keeps its original cooldown',()=>{
+  const {g,u}=scene(),casts=[]
+  Object.assign(u,{ranks:[6,6,0],level:15,points:3})
+  g.onCooldown=i=>casts.push(i)
+  assert.equal(shadowRank(u),1)
+  assert.ok(g.shadow(u))
+  assert.equal(shadowSummary(g),'Rank 1 · 24s cooldown · 24s left')
+  assert.equal(g.upgrade(u,3),false)
+  for(let rank=2;rank<=4;rank++){
+    assert.ok(g.upgrade(u,2))
+    assert.equal(shadowRank(u),rank)
+    assert.equal(shadowCooldown(u),26-2*rank)
+    assert.equal(u.shadowReady,24)
+    assert.equal(u.shadowDuration,24)
+    assert.equal(g.shadow(u),false)
+  }
+  assert.equal(shadowSummary(g),'Rank 4 · 18s next cooldown · 24s left')
+  assert.deepEqual(casts,[3])
+  g.time=24
+  assert.equal(shadowSummary(g),'Rank 4 · 18s cooldown · Ready')
+  assert.ok(g.shadow(u))
+  assert.equal(u.shadowReady,42)
+  assert.deepEqual(casts,[3,3])
+})
 
 test('Sling pierces minions in order and detonates on missing health without self-triggering',()=>{
   const {g,u,a,b,advance}=scene()

@@ -165,11 +165,11 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #combat button{position:absolute;pointer-events:auto}
 #combat #attack{width:calc(var(--b)*1.5);right:0;bottom:0;background:url(assets/attack.png) center/cover;border:none}
 .spell{background:radial-gradient(ellipse at 50% 90%,#4cacf5,#17468a 48%,#092748 72%);border:2px solid #102745;box-shadow:inset 0 0 0 3px #111f39a8,0 1px 6px #051c35}
-.spell{isolation:isolate}
-.spell .skillUpgrade{position:absolute;left:-25%;bottom:-25%;width:150%;height:200%;z-index:2;pointer-events:none}
-.spell img{z-index:-1}
-.spell span{font-size:1.5em}
-.spell small{display:none}
+.rankedSkill{isolation:isolate}
+.rankedSkill .skillUpgrade{position:absolute;left:-25%;bottom:-25%;width:150%;height:200%;z-index:2;pointer-events:none}
+.rankedSkill img{z-index:-1}
+.rankedSkill span{font-size:1.5em}
+.rankedSkill small{display:none}
 .spell.cool{background:#071226cc;border-color:#8395a1}
 .s0{right:52%;bottom:0}.s1{right:42%;bottom:34%}.s2{right:7%;bottom:51%}
 #recall,#recovery{position:absolute;bottom:5%;border-color:#b7ddff;background:#092441 var(--art) center/cover}
@@ -192,7 +192,7 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 .azure{color:#83d4ff}.crimson{color:#ff9974}
 @media(max-width:650px){#buffs{top:12%;left:65%}}
 .spell.empty:not(.cool){border-color:#4089bf;background:#081e38cc;color:#83ccff}
-.spell i{
+.rankedSkill i{
   /* The battle prefab mirrors one 48 × 96 track around the 78px skill. */
   position:absolute;inset:-11.54%;font-size:0;pointer-events:none;
   background:var(--track) right center/50% 100% no-repeat;
@@ -200,15 +200,16 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
   --ring:url(assets/skill-rank-6.png)
 }
 .spell.s2 i{--track:url(assets/skill-track-3.png);--ring:url(assets/skill-rank-3.png)}
-.spell i::before,.spell i::after{content:'';position:absolute;inset:0}
-.spell i::before{background:inherit;transform:scaleX(-1)}
+#shadow i{--track:url(assets/skill-track-4.png);--ring:url(assets/skill-rank-4.png)}
+.rankedSkill i::before,.rankedSkill i::after{content:'';position:absolute;inset:0}
+.rankedSkill i::before{background:inherit;transform:scaleX(-1)}
 @supports(mask-mode:luminance){
-  .spell i em{
+  .rankedSkill i em{
     position:absolute;inset:0;mask-size:100% 100%;mask-mode:luminance;
     mix-blend-mode:screen;pointer-events:none
   }
 }
-.spell i::after{
+.rankedSkill i::after{
   background:var(--ring) center/100% 100% no-repeat;
   mask:conic-gradient(black var(--learned),transparent 0)
 }
@@ -348,15 +349,15 @@ dialog:has(.equipment){width:min(890px,96vw);padding:0;overflow:hidden}
   .skillPreview nav button[aria-keyshortcuts]{position:relative;overflow:visible}
   .skillPreview nav button img{border-radius:50%}
 }
-.spell img,.skills img,#shadow img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
+.rankedSkill img,.skills img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none}
 /* Move the bright edge of the APK arc inside the selection and rank rings. */
 :is(.skills,.viewSkills,.spell) img[src$="/kaizer-arc.png"]{
   object-position:-.82em 50%;background:#000;rotate:-40deg;filter:brightness(1.55)
 }
-.spell.cool:not(.recharging) img,#shadow.recharging img{opacity:.28}
-.spell.recharging img,.spell.empty img{opacity:.8}
-.spell:is(.recharging,.empty,[data-blocked]) span{text-shadow:0 1px 3px #020b1c,0 0 5px #020b1c}
-.spell span,#shadow span{position:relative;z-index:1}
+.spell.cool:not(.recharging) img{opacity:.28}
+.rankedSkill.recharging img,.spell.empty img{opacity:.8}
+.rankedSkill:is(.recharging,.empty,[data-blocked]) span{text-shadow:0 1px 3px #020b1c,0 0 5px #020b1c}
+.rankedSkill span{position:relative;z-index:1}
 #heroStats img,#commonPick img{width:1.7em;vertical-align:middle;margin-right:.5em;border-radius:50%}
 .summary img{float:left;width:2.5em;margin-right:.65em;border-radius:50%}
 #heroStats,#commonPick{color:var(--gold);border-color:#edd09099}
@@ -765,13 +766,13 @@ dialog:has(.gallery){
 }
 .desktop #combat #attack{order:2;width:calc(1.12 * var(--key));height:calc(1.12 * var(--key))}
 .desktop #combat #shadow{order:1}
-.desktop #dock button[data-key]::after,.desktop #dock .spell small,
+.desktop #dock button[data-key]::after,.desktop #dock .rankedSkill small,
 .desktop #score::after,.desktop #shop::after{
   display:block;content:attr(data-key);position:absolute;top:auto;bottom:-.7em;left:50%;transform:translateX(-50%);z-index:2;
   font:bold max(10px,.85em)/1.35 HoK;color:#f6e3b9;padding:0 .43em;background:#0a162a;border:1px solid #7b91a7;border-radius:4px
 }
 /* Different button diameters share one row of keys below the rank text. */
-.desktop #dock button[data-key]::after,.desktop #dock .spell small{
+.desktop #dock button[data-key]::after,.desktop #dock .rankedSkill small{
   top:calc(50% + .53 * var(--key));bottom:auto
 }
 .desktop #shop::after,.desktop #score::after{font-size:11px}
@@ -905,31 +906,31 @@ dialog:has(.gallery){
   .build select{max-width:55%}
 }
 
-.spell.s2.extra::before,#recall.channel::before,.recharging:not(#roam,.spell)::before,#roam.recharging span::before{
+.spell.s2.extra::before,#recall.channel::before,.recharging:not(#roam,.rankedSkill)::before,#roam.recharging span::before{
   content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
   background:conic-gradient(#96faff var(--progress),#23699766 0);
   mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3px))
 }
 
-.recharging:not(#roam,.spell)::before,#roam.recharging span::before{
+.recharging:not(#roam,.rankedSkill)::before,#roam.recharging span::before{
   inset:-2px;z-index:1;background:conic-gradient(#9be4ff var(--progress),#263e59b3 0)
 }
 
 /* cdAniFrame sweeps clockwise from twelve. Keep text and keycaps above it. */
-.spell.recharging::before,.spell.recharging::after,
-.spell.empty:not(.cool)::after,.spell[data-blocked]:not(.locked)::after{
+.rankedSkill.recharging::before,.rankedSkill.recharging::after,
+.spell.empty:not(.cool)::after,.rankedSkill[data-blocked]:not(.locked)::after{
   content:'';position:absolute;inset:0;pointer-events:none;background:center/100% 100% no-repeat
 }
-.spell.recharging::before{
+.rankedSkill.recharging::before{
   background-image:url(assets/skill-cooldown.png);
   mask:conic-gradient(transparent var(--sweep),black 0)
 }
-.spell.recharging:not([data-blocked])::after{
+.rankedSkill.recharging:not([data-blocked])::after{
   background-image:url(assets/skill-pointer.png);
   transform:rotate(var(--sweep)) scaleX(-1)
 }
 .spell.empty:not(.cool)::after{background-image:url(assets/skill-mana.png)}
-.spell[data-blocked]:not(.locked)::after{
+.rankedSkill[data-blocked]:not(.locked)::after{
   inset:-2.56%;background-image:url(assets/skill-disabled.png)
 }
 
@@ -3189,7 +3190,8 @@ dialog.touchEditor[open]{
 }
 .layoutPreview,.layoutBattle{position:absolute;inset:0;display:block}
 .battle.layoutBattle{background:none}
-.layoutBattle .spell i{--learned:0deg}
+.layoutBattle .rankedSkill i{--learned:0deg}
+.layoutBattle #shadow i{--learned:90deg}
 .layoutBattle #battleControls [data-button]{cursor:grab;touch-action:none}
 .layoutBattle #battleControls [data-button][aria-pressed=true]{
   outline:2px solid var(--gold);outline-offset:3px;z-index:2;box-shadow:0 0 15px #ffe8a39c

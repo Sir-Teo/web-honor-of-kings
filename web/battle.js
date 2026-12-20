@@ -3,6 +3,7 @@ import {statusStrip} from './status-ui.js'
 import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
 import {heavyReady} from './lian-po.js'
+import {shadowRank} from './gao.js'
 import {endBanner,endingImages,bannerStart} from './end-banner.js'
 import {resultCall,battleCalls} from './battle-audio.js'
 import {heroVoice} from './voices.js'
@@ -121,6 +122,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let view,drawUpgrade,raf,paused=true,last=performance.now(),acc=0,mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
+  const shadow=$('#shadow')
+  // Shadow shares the rank and cooldown artwork, but has no aim or upgrade slot.
+  const ranked=shadow?[...skills,shadow]:skills
   const awake=matchWakeLock(navigator.wakeLock)
   signal.addEventListener('abort',awake.stop,{once:true})
   const updateScore=scoreDisplay($('#score'),g)
@@ -187,7 +191,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       card.setAttribute('aria-busy','false')
       return card.querySelector('.avatar')
     })
-    drawUpgrade=await skillUpgrades(skills)
+    drawUpgrade=await skillUpgrades(ranked)
   }catch(error){
     if(signal.aborted)return
     console.error(error)
@@ -212,7 +216,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let highlighted=null
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
-  const updateFlashes=skillFlashes(g,skills)
+  const updateFlashes=skillFlashes(g,ranked)
   p.onPurchase=id=>{if(p.hp)heroVoice(g,p,'buy-'+id)}
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
@@ -491,7 +495,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(e.pointerType==='touch'&&!e.isPrimary&&roam.contains(document.elementFromPoint(e.clientX,e.clientY)))roam.click()
   }
   roam.onclick=()=>activateRoam(g,p)
-  const shadow=$('#shadow')
   if(shadow)shadow.onclick=()=>g.shadow(p)
   $('#recall').onclick=()=>g.toggleRecall(p)
   const recovery=$('#recovery')
@@ -858,7 +861,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return controlLock(p,g.time,action)
   }
   function describeControl(button){
-    const rank=button.classList.contains('spell')?button.lastElementChild.textContent:''
+    const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,rank,button.dataset.damage].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
@@ -927,7 +930,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!settings.portraits&&!g.input.lock?.precise)g.lockHero(null)
     portraits.update(false,null)
   }
-  const labels=new Map([[basic,'Space'],[$('#shop'),'B'],[$('#score'),'Tab'],[shadow,'T']])
+  const labels=new Map([[basic,'Space'],[$('#shop'),'B'],[$('#score'),'Tab']])
   for(const [button,key] of labels)if(button)button.dataset.key=key
   syncButtons()
   basic.setAttribute('aria-keyshortcuts','Space Shift+Space F4')
@@ -1133,15 +1136,25 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       button.style.removeProperty('--progress')
     }
   }
+  function updateRank(i,rank,limit){
+    drawUpgrade(i,rank,g.time)
+    const button=ranked[i],ring=button.lastElementChild
+    if(ring.dataset.rank===String(rank))return
+    ring.dataset.rank=rank
+    ring.style.setProperty('--learned',rank/limit*360+'deg')
+    ring.textContent='Rank '+rank+' of '+limit
+    describeControl(button)
+  }
   // Keep the pointer and mask on the same simulation frame. A recast can
   // temporarily hide the cooldown without changing its original duration.
-  const sweeps=skills.map(()=>null)
+  const sweeps=ranked.map(()=>null)
   function updateSweeps(){
-    for(let i=0;i<skills.length;i++){
-      const left=p.cd[i]-g.time,duration=p.cdDuration[i]
-      const turn=left>0&&duration>0&&!g.canRecast(p,i)?Math.max(0,1-left/duration):null
+    for(let i=0;i<ranked.length;i++){
+      const left=(i===3?p.shadowReady:p.cd[i])-g.time
+      const duration=i===3?p.shadowDuration:p.cdDuration[i]
+      const turn=left>0&&duration>0&&(i===3||!g.canRecast(p,i))?Math.max(0,1-left/duration):null
       if(turn===sweeps[i])continue
-      const b=skills[i]
+      const b=ranked[i]
       if(turn===null||sweeps[i]===null){
         b.classList.toggle('recharging',turn!==null)
         nextHud=0
@@ -1368,15 +1381,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       upgrade.classList.toggle('suggested',suggested===i)
       if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
-      const ring=b.lastElementChild,rank=p.ranks[i]
-      drawUpgrade(i,rank,g.time)
-      if(ring.dataset.rank!==String(rank)){
-        const limit=maxRank(maxLevel,i)
-        ring.dataset.rank=rank
-        ring.style.setProperty('--learned',rank/limit*360+'deg')
-        ring.textContent='Rank '+rank+' of '+limit
-        describeControl(b)
-      }
+      updateRank(i,p.ranks[i],maxRank(maxLevel,i))
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
       b.firstChild.textContent=extra?(pick.id===538?'':pick.id===142?'Stop':i===2?'Burst':'Free'):!p.ranks[i]?(!upgrade.hidden?fallback:'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)):cd>0?cd:empty?'MP':skillImages[i]?'':fallback
       if(g.input.bufferedSkill?.i===i)b.firstChild.textContent='Queued'
@@ -1444,8 +1449,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       else delete roam.dataset.charges
     }
     if(shadow){
-      cooldownRing(shadow,p.shadowReady-g.time,p.shadowDuration)
-      shadow.lastElementChild.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):''
+      updateRank(3,shadowRank(p),4)
+      shadow.firstChild.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):''
     }
     // All three attack commands share one timer. Use the actual interval
     // after haste, slows and hero-specific adjustments to the swing.

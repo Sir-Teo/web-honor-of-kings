@@ -19,7 +19,7 @@ import {chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock,tempestReach} from './kaizer.js'
 import {staffReach} from './wukong.js'
-import {shadowInfo} from './gao.js'
+import {shadowRank,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
@@ -75,7 +75,7 @@ function skillList(g,desktop){
 function rankPanel(g,i){
   const p=g.player,h=p.hero
   const [title,,description]=i===3?['Shadow',null,shadowInfo]:h.skills[i]
-  const current=i===3?p.ranks[2]+1:p.ranks[i]
+  const current=i===3?shadowRank(p):p.ranks[i]
   const available=i!==3&&g.canUpgrade(p,i)
   return `<div class="rankTitle"><button aria-label="Back to skills">‹ Skills</button>
     ${skillIcon(h,i)}<div><b>${title}</b>

@@ -232,6 +232,7 @@ export class Match{
     if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
     u.shadowDuration=shadowCooldown(u)
     u.shadowReady=t+u.shadowDuration;u.fade=t+1.5;endRecall(u)
+    if(u===this.player)this.onCooldown?.(3)
     if(this.practice)comboAction(this,u,'4')
     return true
   }

@@ -5,7 +5,7 @@ import {equippedSpell} from './common.js'
 import {passiveDetails} from './passive-details.js'
 import {pageFor,bonuses} from './arcana.js'
 import {buildFor,indexOf,refreshGear} from './equipment.js'
-import {shadowCooldown} from './gao.js'
+import {shadowRank,shadowCooldown} from './gao.js'
 
 function previewUnit(hero,settings,withArcana){
   const arcana=withArcana?pageFor(hero,settings.arcana):null
@@ -36,7 +36,7 @@ export function reportSkills(record){
   const skills=hero.skills.map((_,i)=>({
     rank:ranks?.[i]??null,rows:skillRanks(u,i,0)
   }))
-  if(hero.id===153)skills.push({rank:ranks?1+ranks[2]:null,rows:skillRanks(u,3,0)})
+  if(hero.id===153)skills.push({rank:ranks?shadowRank(u):null,rows:skillRanks(u,3,0)})
   return {skills,passive:passiveDetails(u),spell:common?equippedSpell(u):null}
 }
 
@@ -64,7 +64,7 @@ export function plannedSkills(u){
     rank,unlock:order.indexOf(i)+1,cooldown:rank?skillCooldown(u,i,0):null,
     details:skillDetails(u,i,0)
   }))
-  if(hero.id===153)skills.push({rank:u.ranks[2]+1,unlock:1,cooldown:shadowCooldown(u),details:[]})
+  if(hero.id===153)skills.push({rank:shadowRank(u),unlock:1,cooldown:shadowCooldown(u),details:[]})
   return skills
 }
 

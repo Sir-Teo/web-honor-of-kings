@@ -3,7 +3,7 @@ import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.
 import {afterglowDamage,sunDamage} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
-import {shadowDamage,shadowCooldown} from './gao.js'
+import {shadowRank,shadowDamage,shadowCooldown} from './gao.js'
 import {commonCooldown,smiteDamage} from './common.js'
 import {maxRank,maxLevel} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
@@ -130,8 +130,9 @@ export function commonSummary(g,damage){
 }
 
 export function shadowSummary(g){
-  const p=g.player
-  return 'Rank '+(1+p.ranks[2])+' · '+shadowCooldown(p)+'s cooldown · '+readyState(p.shadowReady,g.time)
+  const p=g.player,cooldown=shadowCooldown(p)
+  const changed=p.shadowReady>g.time&&p.shadowDuration!==cooldown
+  return 'Rank '+shadowRank(p)+' · '+cooldown+(changed?'s next cooldown · ':'s cooldown · ')+readyState(p.shadowReady,g.time)
 }
 
 // Both the pause menu and the desktop action bar use the current loadout.

@@ -6,7 +6,8 @@ import {shape} from './aim.js'
 
 export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
 
-export const shadowCooldown=u=>24-2*u.ranks[2]
+export const shadowRank=u=>1+u.ranks[2]
+export const shadowCooldown=u=>24-2*(shadowRank(u)-1)
 export const shadowRadius=5,shadowDelay=3
 
 export function shadowRemaining(u,t){

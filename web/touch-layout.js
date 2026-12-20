@@ -6,12 +6,13 @@ export const stickMarkup=`<div id="stick"><img src="assets/stick.png" alt=""><di
 
 export function combatMarkup(pick,common,advanced){
   const spell=commonSkills[common]
+  const face=(i,key='')=>`<span></span>${skillIcon(pick,i)}<small>${key}</small><i aria-hidden="true"></i>`
   return `<div id="combat" class="${advanced?'advanced':''}">
       <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit"></button>
       <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures"></button>
       <button id="attack" aria-label="Attack"></button>
-    ${pick.id===153?`<button id="shadow" aria-label="Shadow" aria-keyshortcuts="T">${skillIcon(pick,3)}<span></span></button>`:''}
-    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i}" aria-label="${name}"><span></span>${skillIcon(pick,i)}<small></small><i aria-hidden="true"></i></button>
+    ${pick.id===153?`<button id="shadow" class="rankedSkill" aria-label="Shadow" aria-keyshortcuts="T">${face(3,'T')}</button>`:''}
+    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i} rankedSkill" aria-label="${name}">${face(i)}</button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery"></button><button id="recall" aria-label="Recall"></button>`
 }
