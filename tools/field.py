@@ -33,6 +33,7 @@ from lane_guides import export_lane_guides
 from awards import export_awards
 from lineup_badges import export_badges
 from battle_controls import export_controls, export_cooldown_flash
+from health_warning import export_health_warning
 from gesture import export_gestures
 from edge_alert import export_edge_alert
 from divine import export_divine
@@ -905,6 +906,7 @@ def export_field():
     export_awards()
     export_badges()
     export_controls()
+    export_health_warning()
     export_gestures()
     export_edge_alert()
     b=source('Battle_Atlas','64e7ea83760ecd5e')

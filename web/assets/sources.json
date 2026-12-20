@@ -20769,5 +20769,39 @@
   "added-skill/FadeOutStart": {
     "key": "83e8f69ab1d2c5ba",
     "sha256": "52a31fa1469b92c96ee20654a7e13116a54b67670e4ec1f77959fb77be1b95d4"
+  },
+  "low-health/form": {
+    "key": "148ebd4a86362259",
+    "sha256": "b1e1ff84aec11a25197bcba04d2657ae6c570e1650dd375ed32417c0b9f8744e"
+  },
+  "Battle_Flashing_Red_ext": {
+    "key": "07d933a1b54fe4ec",
+    "sha256": "7363384ab4ed48a6551300ee87563b5eede0592eac59e24cbce490d7b579bf11"
+  },
+  "low-health.png": {
+    "key": "f36ba13cc11ea6f7",
+    "sha256": "68e413241d22da29eebe51b56c71c0eae84f39f1f6991716747d4e86da2fd08f",
+    "match": "visual",
+    "texture": "Battle_Flashing_Red_ext"
+  },
+  "low-health/controller": {
+    "key": "87e02b9ff56dc386",
+    "sha256": "c144f7d3fab1931faa213770f2e3337cdbfbb1c816519289cbe5bb47df7fc727"
+  },
+  "low-health/enter": {
+    "key": "ebf03951d98aef01",
+    "sha256": "6a988bcfd80cfafdeb51332ac9fa44d282a948287f840fac189d60419367c49d"
+  },
+  "low-health/low": {
+    "key": "9c41a0960e5b127a",
+    "sha256": "e84d0a022ed994d4c49b598a20a710e48a63fc9db0af30315a0d1b38cd5cd380"
+  },
+  "low-health/critical": {
+    "key": "b25f98dca069605c",
+    "sha256": "9e7891495a17027aac174a00c58a164788988f7d1b7375a0a5e31d7685d31770"
+  },
+  "low-health/exit": {
+    "key": "29d95dec5bda979e",
+    "sha256": "42253d4c0ecf27f0bd102aca2ecb5284c110c8f016f20d890c16185cf24a1523"
   }
 }
