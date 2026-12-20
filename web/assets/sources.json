@@ -5974,6 +5974,135 @@
     "key": "0ff548b07db7ce20",
     "sha256": "2e49f4e88e809f09ece56092048564bc7a74335d6cdc7a005cc21a5f2686d60f"
   },
+  "cai-yan/wardLow/Mesh": {
+    "key": "dce603fe4e0235b6",
+    "sha256": "badb7354febca96c0e92b3b85423f4e3260849735a25bfc3b60e41fe7f444caa"
+  },
+  "cai-yan/wardLow/Material": {
+    "key": "2a31fee7b83378c2",
+    "sha256": "df5688611625e01bf2b8ca6cb78970a53c3f755a4e632f6e08db5bea58bd0abb"
+  },
+  "cai-yan/wardLow/Texture2D": {
+    "key": "3fb7dad08d25b152",
+    "sha256": "20e95baf38a2b895f567ace607ddec5872a8ba5a4220710051ad762eacbd7a8b"
+  },
+  "cai-yan/wardLow/prefab": {
+    "key": "4fce81903d87df3c",
+    "sha256": "e8d5400498f5ffafa6bfeb9f81da9e76b556e36ce37aec924c159cc40b56530f"
+  },
+  "cai-yan/e2c9b792b00e13ff/prefab": {
+    "key": "e2c9b792b00e13ff",
+    "sha256": "639fc987d460f3cc0a3fca27e36ba2b979dc586d06267f6f6679de49c1545e4f"
+  },
+  "cai-yan/0c162493de8ad08f/prefab": {
+    "key": "0c162493de8ad08f",
+    "sha256": "787a3bed4cbac19cf4dd03ddcca8525639df6387c7f92adb1173164ee1c3ae5b"
+  },
+  "cai-yan/33eed69f81b769d0/prefab": {
+    "key": "33eed69f81b769d0",
+    "sha256": "0823bd26d6a61d3807eaa8b130cb6dec2edafec6924497406c2cf565d4719508"
+  },
+  "cai-yan/ce03d373dc641c3f/prefab": {
+    "key": "ce03d373dc641c3f",
+    "sha256": "32f8023bce8c518f81aa2b262837dd56f8decb959eed709c9492b693e6ff53fb"
+  },
+  "cai-yan/98ba167b0a92bfab/prefab": {
+    "key": "98ba167b0a92bfab",
+    "sha256": "209b2f2e42eee9b0d83c8ad9a345d11bec33d01c344a92694b726e9fb22d0407"
+  },
+  "cai-yan/d045b6cb42d52907/prefab": {
+    "key": "d045b6cb42d52907",
+    "sha256": "35cb1f45e33c4fe93ab2746c8abeb1baa7e512f91113f7cd95d7971a9f24a554"
+  },
+  "cai-yan/92f2c7a78074661c/prefab": {
+    "key": "92f2c7a78074661c",
+    "sha256": "762b26bd66d76fe3782e506944a42de1a586f24aea1b3bb577b0d7a8c3e0a748"
+  },
+  "cai-yan/1d2a2a866f91bd97/prefab": {
+    "key": "1d2a2a866f91bd97",
+    "sha256": "03c881888bdcd403ed8f4fe24f36d6eed74b3b4c9fdc9723afdd6570a2708e4e"
+  },
+  "cai-yan/a576f9f4d70b6e09/prefab": {
+    "key": "a576f9f4d70b6e09",
+    "sha256": "b2c41e7e248cb6a9fbb89e3455ed195c5f57b0057e2cf2bc23229f9521286b23"
+  },
+  "cai-yan/4fce81903d87df3c/prefab": {
+    "key": "4fce81903d87df3c",
+    "sha256": "e8d5400498f5ffafa6bfeb9f81da9e76b556e36ce37aec924c159cc40b56530f"
+  },
+  "cai-yan/6697b4c8f4a72e07/prefab": {
+    "key": "6697b4c8f4a72e07",
+    "sha256": "21a8171d5884a7ac0b4157b7b89957fdd0b9dda9c1f7d4f1ae0dd86145494e66"
+  },
+  "cai-yan/2d1feecd5f1fcbdf/prefab": {
+    "key": "2d1feecd5f1fcbdf",
+    "sha256": "b3ffb6c9af9f3fed44cedbd8d524d133c7cb411ad37b0387aa9ce58e4a8c8267"
+  },
+  "cai-yan/trail/Material": {
+    "key": "377b36080575aa30",
+    "sha256": "7e336043db25046fc60b6025bb85acac4df01ece115ff6789146d38e9f733f43"
+  },
+  "cai-yan/trail/Texture2D": {
+    "key": "5772725ae5a3372f",
+    "sha256": "221ee14455cb625c9db9080c02194467912d6b89a23adad619ccb4017266bc65"
+  },
+  "song-trail.png": {
+    "key": "722b296f20b355a9",
+    "sha256": "881c7975b766628a995255825c8ac72c46a1531f9fb60787d53a22c59e185826",
+    "match": "visual"
+  },
+  "cai-yan/head/Material": {
+    "key": "955acaf7a78dd867",
+    "sha256": "33f0fa2172a38ba5671e86b1b7f0298b234e5bc36a51e1076b7ae133ee9f7110"
+  },
+  "cai-yan/head/Texture2D": {
+    "key": "77349533c55efdcc",
+    "sha256": "8d7cdec4553487564aecfce05ae7ec5498d28e9b07511c2df648532550a028ce"
+  },
+  "song-head.png": {
+    "key": "a49f42ca363cba0c",
+    "sha256": "fb58240d362651bae90686c3edf1dd75af6a515b611c42ab559ca9cbc8dab020",
+    "match": "visual"
+  },
+  "cai-yan/flash/Material": {
+    "key": "850ce769f705ac6f",
+    "sha256": "2cfbef2518d9ec16d357be1a5cecd725356da0f82482d52c48303fdd5ee678a7"
+  },
+  "cai-yan/flash/Texture2D": {
+    "key": "7a7d4e89e807a495",
+    "sha256": "70a86fae7e6fa8c9f5544e2c3164e64eb394606e138105b80eb26672f509bd0a"
+  },
+  "song-flash.png": {
+    "key": "72f80c99a08b445d",
+    "sha256": "29a28c456ebeb860d1396d7e3101bea56643db0b598ce3570df4849bb421164f",
+    "match": "visual"
+  },
+  "cai-yan/dim/Material": {
+    "key": "4c6e04011e95f27e",
+    "sha256": "875e84f4906bac941e7db67b5653264f48cb6ac318799b8b25196b0b3c23fc63"
+  },
+  "cai-yan/dim/Texture2D": {
+    "key": "d7f9de1525dc549c",
+    "sha256": "05b3433763949cd5f27a25285d3be9c686b3c8e4b30eca55d095e64520d26c52"
+  },
+  "song-dim.png": {
+    "key": "5ec3d9ea4cd3c3e1",
+    "sha256": "f9b2001cdfce01fc7dd77282813e9df2a235f319d42e5577ea7ba3eb68686fa4",
+    "match": "visual"
+  },
+  "cai-yan/line/Material": {
+    "key": "9bbae5ebe9e964f9",
+    "sha256": "275588e92a39e6a2b878b4a9c16cca1c52045e980fd60cf323738afc98182ed2"
+  },
+  "cai-yan/line/Texture2D": {
+    "key": "bf7e06e58d1700ba",
+    "sha256": "46c102f06e8ca5517d6047811824ae2576b98fbb19036f3130697803f9f195c0"
+  },
+  "song-line.png": {
+    "key": "a7b8d4fb15cb5d62",
+    "sha256": "9eaf2307d3299346c2fb6086ef0464298528f0e4f63d2ec00ca4a9cd9b81e7b7",
+    "match": "visual"
+  },
   "daji/wave/Mesh": {
     "key": "8c0251851e1f5c10",
     "sha256": "b7fe862e47027ac7605f78056a2803ae5294a718d6341a5963df941db28cd5aa"

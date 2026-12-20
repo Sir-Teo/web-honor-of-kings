@@ -4,7 +4,7 @@ from export import Image, UnityPy, decode, json, out, rig, source, sources, text
 from level_up import particle_layer
 
 
-def read_trail(raw):
+def read_trail(raw, expected_keys=(5,4)):
     # The 12.1.1.10 mobile TrailRenderer has a custom renderer header, then
     # an unweighted width curve and independent RGB and alpha key clocks.
     life, scale, count = unpack_from('<2fI', raw, 180)
@@ -16,7 +16,7 @@ def read_trail(raw):
         width.append([time,value*scale,left*scale,right*scale])
     times=unpack_from('<16H',raw,388)
     colors,alphas=unpack_from('<2B',raw,422)
-    assert (colors,alphas)==(5,4)
+    assert (colors,alphas)==expected_keys
     rgba=[unpack_from('<4f',raw,260+16*i) for i in range(colors)]
     return dict(life=round(life,5),width=width,
                 color=[[times[i]/65535,*rgba[i][:3]] for i in range(colors)],
