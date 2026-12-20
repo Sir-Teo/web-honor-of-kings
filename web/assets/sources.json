@@ -12748,6 +12748,50 @@
     "sha256": "22b5367e340b1eaff04c13f851ab06e208f4f779aae1849a62051153618bb101",
     "match": "visual"
   },
+  "attack-range/LOD3": {
+    "key": "c1cf81f5739a61c3",
+    "sha256": "8fbd0a46c4d26a76dc33ddc2469e475e77bed420179d549b8e5f0edac115c506"
+  },
+  "attack-range/full/Mesh": {
+    "key": "df4705b52d9ca1be",
+    "sha256": "abc968a780805225294da0acfb61127065fc807c8c1ec62cca718b508d3a8a9d"
+  },
+  "attack-range/full/Material": {
+    "key": "e7db06b05566b902",
+    "sha256": "05a3e9c9267802f65327624618c373bb5f6420877f204e4a42ac231f85ad6871"
+  },
+  "attack-range/full/Texture2D": {
+    "key": "8611d3f6d46136f4",
+    "sha256": "8a7f33202d7537ac3dc6506a19a0f28a855238ee641f379edf716ec3b2d81bb6"
+  },
+  "attack-range-full.png": {
+    "key": "2ac2eb6778343896",
+    "sha256": "8de2801b54e561bcb43a1f5720304c5bc9d77c10dc025c4c03fdda989fa5e21c",
+    "match": "visual",
+    "texture": "xuanzeyuanhuan_bo_03b"
+  },
+  "attack-range/front/Mesh": {
+    "key": "5e835c230c91386b",
+    "sha256": "45c33803881f9b06c315dc57ef49d5a494faa0564a559c0439a0d1c68d91deaa"
+  },
+  "attack-range/front/Material": {
+    "key": "38ef251d2a2bd458",
+    "sha256": "240dee98649fe82a77594462610ac2c04c0e802d24ef2778fa6b380760cb1e65"
+  },
+  "attack-range/front/Texture2D": {
+    "key": "dad3411888a4314a",
+    "sha256": "64e6e7cf3e153481e7b057fd16ce821ce2a67c788593179282cb2f78aacf8c0e"
+  },
+  "attack-range-front.png": {
+    "key": "8026310ed2a703a5",
+    "sha256": "e603a40cccc7e71ff19a096022c75e5fd1ed8dd913f02d8c29073feddc17541c",
+    "match": "visual",
+    "texture": "xuanzeyuanhuan_van_01_01"
+  },
+  "attack-range/LOD4": {
+    "key": "94179c134611ea1a",
+    "sha256": "2bf3ecbcd344c857438ac3918f67929384a4679a529ffaf62eb7e33cee47a488"
+  },
   "defense-charge-blue.png": {
     "key": "784f6d5e6a27a84f",
     "sha256": "0a81db5511a8fb1ddc3ae84a7042318ebdb0f36a6ce7f810fbc14ff861ca416b",

@@ -46,3 +46,66 @@ def export_target_rings():
         pixels=texture2ddecoder.decode_etc2a8(source(file,key),256,256)
         Image.frombytes('RGBA',(256,256),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
         sources[file]['match']='visual'
+
+
+def export_attack_range():
+    """Read each Auto_attack emitter and compare the two mobile prefabs."""
+    from export import UnityPy
+    from effect_mesh import effect_geometry
+    result = {}
+    for level, key in [(3, 'c1cf81f5739a61c3'), (4, '94179c134611ea1a')]:
+        data = source(f'attack-range/LOD{level}', key)
+        objects = list(UnityPy.load(data).objects)
+        names = {o.path_id:o.read().m_Name for o in objects if o.type.name == 'GameObject'}
+        assert f'Auto_attack_01A_LOD{level}' in names.values()
+
+        def components(kind):
+            return {names[unpack_from('<q', o.get_raw_data(), 4)[0]]:o
+                    for o in objects if o.type.name == kind}
+
+        systems = components('ParticleSystem')
+        renderers = components('ParticleSystemRenderer')
+        for name, owner, mesh, mat, tex, width, stream in [
+            ('full', 'warning_r_01', 'df4705b52d9ca1be', 'e7db06b05566b902',
+             '8611d3f6d46136f4', 128, '2ac2eb6778343896'),
+            ('front', 'warning_r_01 (1)', '5e835c230c91386b', '38ef251d2a2bd458',
+             'dad3411888a4314a', 32, '8026310ed2a703a5')
+        ]:
+            def read_object(kind, ref):
+                raw = source(f'attack-range/{name}/{kind}', ref)
+                return next(o for o in UnityPy.load(raw).objects if o.type.name == kind)
+
+            geometry = read_object('Mesh', mesh)
+            material = read_object('Material', mat)
+            image = read_object('Texture2D', tex)
+            renderer = renderers[owner].get_raw_data()
+            assert all(pack('<q', o.path_id) in renderer for o in (geometry, material))
+            props = material.read().m_SavedProperties
+            assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id == image.path_id
+            tint = dict(props.m_Colors)['_TintColor']
+            assert tint.r == tint.g == tint.b == .5
+            p = systems[owner].read()
+            init = p.InitialModule
+            assert init.maxNumParticles == 1 and init.startSpeed.scalar == 0
+            assert not p.ColorModule.enabled and not p.SizeModule.enabled
+            assert init.startLifetime.scalar >= 10000 and init.startRotation.scalar == 0
+            color = init.startColor.maxColor
+            part, _ = effect_geometry(geometry.read())
+            layer = dict(mesh=part, size=init.startSize.scalar,
+                         color=[color.r, color.g, color.b], alpha=color.a*tint.a)
+            if level == 4:
+                assert layer == result[name]
+                continue
+            result[name] = layer
+            texture = image.read()
+            assert (texture.m_Width, texture.m_Height, texture.m_TextureFormat) == (width, width, 47)
+            # Visual matches. The 128px strip has an identical red counterpart.
+            file = 'attack-range-' + name + '.png'
+            raw = source(file, stream)
+            assert len(raw) == texture.m_StreamData.size == width*width
+            pixels = texture2ddecoder.decode_etc2a8(raw, width, width)
+            img = Image.frombytes('RGBA', (width, width), pixels, 'raw', 'BGRA')
+            img.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+            sources[file].update(match='visual', texture=texture.m_Name)
+    (out/'attack-range.json').write_text(json.dumps(result, separators=(',', ':'))+'\n')
+
