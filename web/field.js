@@ -31,7 +31,7 @@ import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {stormTargets} from './xiao-qiao.js'
-import {heartTargets} from './daji.js'
+import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {timePreview} from './sun-bin.js'
@@ -875,7 +875,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const projectedCast=u.hero?.id===117||u.hero?.id===105&&u.action==='Spell1'||
+        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===105&&u.action==='Spell1'||
           u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
@@ -1767,7 +1767,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     if(!fx.daji)for(const shot of frames.flight.dajiShots){
       const img=hearts[shot.i]
       if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
-      const [x,y]=screen(shot,1.35)
+      const point=dajiPoint(shot,frames.flight.time,1.35)
+      const [x,y]=screen(point,point.height)
       ctx.save()
       ctx.translate(x,y)
       if(!shot.i){

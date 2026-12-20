@@ -18,8 +18,10 @@ test('Daji charms on impact, caps defense reduction and halves the four repeat h
   p.magic=100
   assert.ok(g.cast(p,1))
   assert.equal(e.stun,0)
+  g.tick(.3)
+  assert.equal(e.stun,0)
   g.tick(.2)
-  assert.equal(e.stun,1.7)
+  assert.equal(e.stun,2)
   assert.equal(e.stacksMagic,1)
   assert.ok(Math.abs(e.hp-(6000-351*600/750))<.001)
   const before=e.hp
@@ -31,6 +33,7 @@ test('Daji charms on impact, caps defense reduction and halves the four repeat h
   assert.ok(Math.abs(before-e.hp-damage)<.001)
   g.time=4
   g.cast(p,0)
+  g.tick(14/30)
   g.tick(.21)
   assert.equal(e.stacksMagic,1)
 })
@@ -42,6 +45,7 @@ test('Soul Impact pierces once per enemy and stacks benefit allied magic attacks
   p.level=15;p.ranks[0]=6;p.magic=50
   e.baseDefense={resist:172,armor:100}
   g.cast(p,0,{x:1,y:0})
+  g.tick(14/30)
   g.tick(.1)
   assert.equal(e.hp,e.max)
   g.tick(.1)
@@ -323,7 +327,7 @@ test('Daji skips untargetable enemies at cast time and between Heartbreaker laun
   assert.equal(p.mana,mana)
   e.invulnerable=0
   assert.ok(g.cast(p,2))
-  g.tick(.02)
+  g.tick(.04)
   assert.equal(g.dajiShots.length,1)
   e.invulnerable=5
   g.tick(.12)
@@ -338,11 +342,13 @@ test('Purify clears the charm timer before an unrelated stun and new Captivate s
   g.bot=g.defend=()=>{}
   Object.assign(e,{stun:0,common:'cleanse',commonReady:0,boots:1422,hp:8000,max:8000})
   assert.ok(g.cast(p,1))
+  g.tick(.3)
   g.tick(.2)
   assert.equal(e.charmEnd,g.time+1.5*.75)
   assert.ok(g.useCommon(e))
   e.stun=g.time+1
   g.cast(p,0,{x:1,y:0})
+  g.tick(14/30)
   g.tick(.25)
   assert.ok(e.captivated>g.time&&e.stun>g.time)
   assert.equal(e.charmEnd,0)

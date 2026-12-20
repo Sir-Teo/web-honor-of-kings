@@ -12,6 +12,7 @@ import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed} from './hou-yi.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
+import {dajiRelease,soulTime} from './daji.js'
 import {yuTier} from './consort-yu.js'
 import {judgmentPush,judgmentRadius} from './devara.js'
 import {pursuitMargin} from './jungle.js'
@@ -113,7 +114,7 @@ export function observeMovement(g,dt){
 // Homing spells, lunges and instant casts use the current target position.
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
-  109:[[0,30]],
+  109:[[dajiRelease(0)]],
   112:[[.3],[rocketWindup,rocketSpeed]],
   117:[null,[shockAndAwe.delay]],
   118:[[0,timeShotSpeed],null,[0,timeShotSpeed]],
@@ -136,11 +137,11 @@ export function leadAim(g,u,v,i,d){
   if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
   const delay=id===174?1/(1+.2*yuTier(u,g.time)):shot[0]
-  const speed=shot[1]
+  const speed=shot[1],wave=id===109&&shape(u.hero,i).reach
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
-  for(let step=0;step<(speed?2:1);step++){
-    const seconds=delay+(speed?distance/speed:0)
+  for(let step=0;step<(speed||wave?2:1);step++){
+    const seconds=delay+(wave?soulTime(distance/wave):speed?distance/speed:0)
     point={x:v.x,y:v.y}
     travel(point,{x:track.dx,y:track.dy},Math.min(9,track.speed*seconds))
     distance=Math.hypot(point.x-u.x,point.y-u.y)

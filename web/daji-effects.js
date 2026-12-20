@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
-import {heartSpeed} from './daji.js'
+import {heartSpeed,dajiPoint} from './daji.js'
 import {dajiMotion as motion} from './assets/daji-motion.js'
 import {particleFrame} from './particle-frame.js'
 
@@ -75,7 +75,7 @@ export async function dajiSpells(scene,game,camera){
     return mesh
   }
   function wave(p,s,age,reduced){
-    soulWave((key,size,alpha,pitch,yaw)=>place(key,p,1,yaw,size,alpha,pitch),
+    soulWave((key,size,alpha,pitch,yaw)=>place(key,p,p.height??1,yaw,size,alpha,pitch),
       age,s.width/(.816*2.5),-Math.atan2(s.dy,s.dx),reduced)
   }
   function charm(p,age,reduced){
@@ -106,21 +106,21 @@ export async function dajiSpells(scene,game,camera){
     for(const s of flight.dajiShots){
       if(!seen(s))continue
       if(!s.i){
-        wave(s,s,s.age,reduced)
+        wave(dajiPoint(s,flight.time,1),s,s.age,reduced)
         continue
       }
       const big=s.i===1,age=flight.time-s.start
       const travelled=age*heartSpeed
       const d=hidden.has(s.target)?0:Math.hypot(s.target.x-s.x,s.target.y-s.y)
       const lift=Math.sin(Math.PI*travelled/(travelled+d||1))
-      const height=1.45+lift*(big?.5:.65+.27*(s.order%3))
+      const p=dajiPoint(s,flight.time,1.45+lift*(big?.5:.65+.27*(s.order%3)))
       const name=big?'charm':'heart'
-      const mesh=place(name,s,height,0,motion[name].size*(big?1.25:2))
+      const mesh=place(name,p,p.height,0,motion[name].size*(big?1.25:2))
       mesh.quaternion.copy(camera.quaternion)
       const turn=heartTurn(big,age,reduced)
       mesh.rotateZ(turn)
       mesh.rotateX(-Math.PI/2)
-      const halo=place('halo',s,height,0,big?35:26,.85)
+      const halo=place('halo',p,p.height,0,big?35:26,.85)
       halo.quaternion.copy(camera.quaternion)
       halo.rotateZ(turn)
     }

@@ -113,6 +113,27 @@ export function sampleCannon(){
   return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
 }
 
+// Daji closes both palms in Spell1, then extends her left wrist in
+// Spell2. For Heartbreaker sample the leading hand at the five existing
+// preview beats. The clips contain poses, not authoritative hit times.
+export function sampleDaji(){
+  const {nodes,parts}=load(109)
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  return [[14],[9],[1.2,4.8,8.4,12,15.6]].map((frames,i)=>{
+    const clip=load('109-spell'+(i+1)),last=clip.rows.length-1
+    if(clip.rate!==30||last!==[49,63,34][i])throw Error('Unexpected Daji cast clip')
+    return frames.map(frame=>{
+      animate(model,clip,frame/clip.rate,false,true)
+      model.updateMatrixWorld(true)
+      const l=point(model,'L'),r=point(model,'R')
+      if(!i&&l.distanceTo(r)>.32||i===1&&l.z<.84)throw Error('Unexpected Daji hand pose')
+      const {x,y,z}=!i?l.lerp(r,.5):l.z>r.z?l:r
+      return [frame,last,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+    })
+  })
+}
+
 export function sampleOrigins(){
   const launches={},rightHand=[]
   for(const [id,attacks] of Object.entries(motions)){
@@ -176,7 +197,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

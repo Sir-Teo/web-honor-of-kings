@@ -2,6 +2,15 @@ import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 import {soulTravel} from './assets/soul-travel.js'
+import {dajiOrigins} from './assets/shot-origins.js'
+import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
+
+export const dajiRelease=(slot,order=0)=>dajiOrigins[slot][order][0]/30
+
+export function dajiPoint(s,time,level){
+  const travel=s.i?(time-s.start)*heartSpeed:s.reach-s.left
+  return launchPoint(s,dajiOrigins[s.i][s.order??0],level,travel)
+}
 
 // The point track stops on its penultimate frame. Its final hold and
 // the emitter fade are visual only. Map the full track onto the aim line.
@@ -13,6 +22,16 @@ export function soulProgress(age){
   const frame=Math.max(0,age*rate),i=Math.floor(frame)
   if(i>=points.length-2)return 1
   return (points[i]+(points[i+1]-points[i])*(frame-i))/points.at(-1)
+}
+
+// Invert the slowing wave's track for aiming at a moving unit.
+export function soulTime(fraction){
+  const {points,rate}=soulTravel
+  if(fraction<=0)return 0
+  if(fraction>=1)return soulDuration
+  const distance=fraction*points.at(-1)
+  const i=points.findIndex(p=>p>=distance)
+  return (i-1+(distance-points[i-1])/(points[i]-points[i-1]))/rate
 }
 
 export function soulPosition(s,age){
@@ -76,23 +95,41 @@ export function castDaji(g,u,i,{start,v,target,hit}){
       e.charmAt=g.time
     }
   }
+  const shot={u,i,x:start.x,y:start.y,dx:v.x,dy:v.y,impact}
   if(!i){
     const {reach,width}=shape(u.hero,i)
-    g.dajiShots.push({u,i,x:start.x,y:start.y,origin:{x:start.x,y:start.y},age:0,
-      dx:v.x,dy:v.y,reach,left:reach,width,impact})
+    g.dajiShots.push(prepareShot(g,{...shot,age:0,reach,left:reach,width},dajiRelease(i)))
     return
   }
-  function launch(e,order=0){
-    if(e)g.dajiShots.push({u,i,x:u.x,y:u.y,target:e,life:e.life,impact,start:g.time,order})
+  if(i===1){
+    const charm=prepareShot(g,{...shot,target,life:target.life,order:0},dajiRelease(i))
+    charm.start=charm.release
+    g.dajiShots.push(charm)
+    return
   }
-  if(i===1)launch(target)
-  else for(let n=0;n<5;n++)g.later(u,n*.12,()=>launch(g.sample(heartTargets(g,u,2)),n))
+  // The hearts can finish during the next spell. Each selects its own
+  // target on launch and only moves for the remainder of its first tick.
+  const cast=g.time
+  for(let order=0;order<dajiOrigins[i].length;order++){
+    const delay=dajiRelease(i,order)
+    g.later(u,delay,()=>{
+      const e=g.sample(heartTargets(g,u,i))
+      if(e)g.dajiShots.push({...shot,x:u.x,y:u.y,target:e,life:e.life,start:cast+delay,order})
+    })
+  }
 }
 
 function advance(g,s,dt){
+  if(s.drawing){
+    dt=releaseShot(g,s,dt)
+    if(dt===null)return false
+    if(s.drawing)return true
+    if(!s.i)s.origin={x:s.x,y:s.y}
+  }
   const e=s.target
   if(e){
     if(!targetable(e,g.time,s.life))return false
+    if(s.i===2)dt=Math.min(dt,g.time-s.start)
     const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*heartSpeed
     if(d<=step){s.impact(e);return false}
     s.x+=dx*step/d;s.y+=dy*step/d

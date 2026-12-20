@@ -1178,6 +1178,7 @@ export class Match{
     }
     aim=result.aim
     const {target,v,range}=result
+    const facing=id===109&&i===1?dir(u,target):v
     const start=pos(u),color=u.team?'#ff8e62':'#7beaff'
     const cost=bonusCast&&id===538?0:u.hero.cost[i]
     if(u.mana<cost){
@@ -1190,7 +1191,7 @@ export class Match{
     armSword(u,t)
     u.mana-=cost
     this.cue(u,id===537&&i<2&&u.legacyUntil>t?'537-legacy-'+i:id+'-'+(id===538&&bonusCast?3:i))
-    endRecall(u);u.face=v;u.action=action(u.hero,i);u.busy=t+.65
+    endRecall(u);u.face=facing;u.action=action(u.hero,i);u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
     else{
       // Keep the original duration when a refund moves the ready time forward.
@@ -1262,7 +1263,7 @@ export class Match{
         castMech(this,u,i,v)
         break
       case 109:
-        castDaji(this,u,i,{start,v,target,hit})
+        castDaji(this,u,i,{start,v:facing,target,hit})
         break
       case 106:
         castQiao(this,u,i,{v,range,shift,hit})
@@ -1292,7 +1293,7 @@ export class Match{
         castYu(this,u,i,{target,v,hit})
         break
     }
-    beginCastMotion(u,i,t,id===109&&i===1?dir(u,target):v)
+    beginCastMotion(u,i,t,facing)
     if(this.practice)comboAction(this,u,String(i+1))
     if(u===this.player&&u.hp&&!(id===538&&bonusCast)){
       const legacy=id===537&&u.legacyUntil>t&&i<2

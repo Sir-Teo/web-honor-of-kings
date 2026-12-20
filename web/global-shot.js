@@ -28,7 +28,8 @@ export function releaseShot(g,shot,dt){
 
 // Model-space offset converges on the aim line without changing the
 // projectile's collision radius, distance or minimap bearing.
-export function launchPoint({x,y,dx,dy,travel=4},[,,forward,side,height],level){
+export function launchPoint(shot,[,,forward,side,height],level,travel=shot.travel??4){
+  const {x,y,dx,dy}=shot
   const k=Math.max(0,1-travel/4)
   return {x:x+k*(dx*forward+dy*side),y:y+k*(dy*forward-dx*side),
     height:level+k*(height+fieldLift-level)}

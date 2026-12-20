@@ -16,7 +16,7 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
     if(p.shotReady){
-      const ticks=hero.id===112?6:9
+      const ticks=hero.id===112?6:hero.id===109&&i===0?14:9
       g.bot=()=>{};g.wave=Infinity
       for(let j=0;j<ticks-1;j++)g.tick(1/30)
       assert.ok(p.shotReady>g.time)

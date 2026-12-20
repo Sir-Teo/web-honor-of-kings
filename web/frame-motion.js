@@ -137,7 +137,7 @@ export function frameMotion(game,hidden){
     }
     flight.dajiShots.length=0
     for(const shot of game.dajiShots||[]){
-      if(!visible(shot)||!inSight(game,shot,game.player.team))continue
+      if(shot.drawing||!visible(shot)||!inSight(game,shot,game.player.team))continue
       const v=shot.target
       if(!progress||v&&(hidden?.has(v)||!v.hp||v.life!==shot.life)){
         flight.dajiShots.push(shot)
