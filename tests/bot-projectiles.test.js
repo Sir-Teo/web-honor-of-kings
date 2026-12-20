@@ -50,6 +50,24 @@ test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
   assert.ok(bot.y>51.7)
 })
 
+test('bots can dodge the slowing tip of Soul Impact but never read the windup',()=>{
+  for(const distance of [15,13,16]){
+    const {g,bot,cast,tick}=setup(109,distance)
+    bot.speed=8
+    bot.nextShop=Infinity
+    cast(0)
+    tick(13)
+    assert.ok(g.dajiShots[0].drawing)
+    assert.equal(bot.y,50)
+    tick(5)
+    assert.equal(bot.y,50)
+    tick(12)
+    if(distance===15)assert.ok(bot.y>=52)
+    else assert.equal(bot.y,50)
+    assert.equal(bot.hp<bot.max,distance===13)
+  }
+})
+
 test('bots sidestep a dagger and a vortex before direct impact',()=>{
   for(const id of [153,142]){
     const {bot,cast,tick}=setup(id,13)

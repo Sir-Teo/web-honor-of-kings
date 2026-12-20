@@ -186,9 +186,14 @@ export function evadeSpell(g,u,dt){
 // Watch released, straight-line shots only. A bot that loses sight of the
 // projectile must spot it again before reacting. Homing attacks are excluded.
 const sightings=new WeakMap()
+// Use the part of Soul Impact's track still ahead. A linear estimate
+// would miss the extra dodge time as the crest slows down near its tip.
+function waveContact(p,distance){
+  return soulTime(1-(p.left-distance)/p.reach)-p.age
+}
 export function evadeProjectile(g,u,dt){
   if(!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
-    !g.fireballs.length&&!g.notes.length&&!g.timeShots.length)return false
+    !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
   function watch(p,speed,width,round=false,remaining=p.left,interceptable=false){
     if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
@@ -208,7 +213,7 @@ export function evadeProjectile(g,u,dt){
     // center of a target is just past maximum range.
     const distance=along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0)
     if(distance>remaining+1e-8)return
-    const contact=distance/speed
+    const contact=typeof speed==='function'?speed(p,distance):distance/speed
     if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
     if(interceptable){
       // A visible ally or monster in the way will take the first hit.
@@ -227,6 +232,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.notes)if(!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
   for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
+  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,waveContact,p.width)
   for(const p of g.oakBolts){
     const {reach,width}=shape(p.u.hero,0)
     watch(p,oakSpeed,width,false,reach-p.distance)
