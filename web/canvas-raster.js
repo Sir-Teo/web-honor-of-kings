@@ -1,9 +1,14 @@
 import {groundAspect} from './terrain.js'
 import {controlStyle} from './assets/control-style.js'
+import {outline} from './assets/hero-outline.js'
+import {direct,key,side,sky,ground} from './hero-light.js'
 import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
+const skinLights=new WeakMap()
+const [slope,bias,floor]=outline.offset
+const cloud=outline.cloud.map(Math.sqrt)
 function diffuse(image){
   if(textures.has(image))return textures.get(image)
   const canvas=document.createElement('canvas')
@@ -23,6 +28,11 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   const p=position.array,indices=skinIndex?.array,weights=skinWeight?.array
   mesh.skeleton?.update()
   const matrix=mesh.skeleton?.boneMatrices||world.elements
+  // Store the direct-light weight in the first channel until the normal
+  // pass fills all three. No second skinning pass for local positions.
+  const local=mesh.mobileSkin&&mesh.bindMatrixInverse.elements
+  let light=local&&skinLights.get(mesh)
+  if(local&&!light)skinLights.set(mesh,light=new Float32Array(p.length))
   for(let i=0,j=0;i<p.length;i+=3,j+=4){
     const x=p[i],y=p[i+1],z=p[i+2]
     let a=0,b=0,c=0
@@ -33,6 +43,11 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
       a+=w*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12])
       b+=w*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13])
       c+=w*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])
+    }
+    if(local){
+      const x=local[0]*a+local[4]*b+local[8]*c+local[12]
+      const level=Math.max(0,Math.min(1,bias-slope*x))
+      light[i]=floor+(1-floor)*level*level
     }
     if(heights)heights[i/3]=b
     if(view){
@@ -51,16 +66,16 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   }
 }
 
-// Only hit frames need the animated normals. Use the palette already updated
-// by project(), without applying bone translation to a direction.
+// Share the animated normals between hit flashes and the hero material.
+// The palette from project() maps directions without bone translation.
 const edgeBuffers=new WeakMap()
-export function hurtWeights(mesh,power){
+export function hurtWeights(mesh,power,light){
   const g=mesh.geometry
   if(!g.attributes.normal)g.computeVertexNormals()
   const {normal,skinWeight,skinIndex}=g.attributes
   const palette=mesh.skeleton?.boneMatrices||mesh.matrixWorld.elements
-  let edges=edgeBuffers.get(mesh)
-  if(!edges)edgeBuffers.set(mesh,edges=new Float32Array(normal.count))
+  let edges=power!=null&&edgeBuffers.get(mesh)
+  if(power!=null&&!edges)edgeBuffers.set(mesh,edges=new Float32Array(normal.count))
   for(let i=0;i<normal.count;i++){
     const x=normal.getX(i),y=normal.getY(i),z=normal.getZ(i)
     let a=0,b=0,c=0
@@ -72,8 +87,17 @@ export function hurtWeights(mesh,power){
       b+=w*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z)
       c+=w*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)
     }
-    const facing=(groundAspect*b+tilt*c)/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
-    edges[i]=(1-Math.min(1,Math.max(0,facing)))**(2*(power+.001))
+    const inv=1/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
+    if(light){
+      const dot=(direct[0]*a+direct[1]*b+direct[2]*c)*inv
+      const sun=light[3*i]*Math.max(0,Math.min(1,dot))
+      const vertical=b>0?sky:ground,weight=b*b*inv*inv
+      for(let j=0;j<3;j++)light[3*i+j]=side[j]+(vertical[j]-side[j])*weight+key[j]*sun
+    }
+    if(edges){
+      const facing=(groundAspect*b+tilt*c)*inv
+      edges[i]=(1-Math.min(1,Math.max(0,facing)))**(2*(power+.001))
+    }
   }
   return edges
 }
@@ -112,7 +136,8 @@ export function raster(mesh,points,frame,depth,stride,heights){
   const pixels=frame.image.data
   const surface=frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
   const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
-  const edges=hurt&&hurtWeights(mesh,hurt[3])
+  const light=mesh.mobileSkin&&skinLights.get(mesh)
+  const edges=(hurt||light)&&hurtWeights(mesh,hurt?.[3],light)
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   for(let n=first;n+2<end;n+=3){
@@ -159,11 +184,19 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
+        if(light){
+          R*=cloud[0];G*=cloud[1];B*=cloud[2]
+        }
         if(surface){
           const sx=maskX*controlStyle.tiles*128-.5,sy=maskY*controlStyle.tiles*128-.5
           R=mineral(R,surface,frame.amount,sx,sy,0)
           G=mineral(G,surface,frame.amount,sx,sy,1)
           B=mineral(B,surface,frame.amount,sx,sy,2)
+        }
+        if(light){
+          R*=Math.sqrt(r*light[3*i]+u*light[3*j]+v*light[3*k])
+          G*=Math.sqrt(r*light[3*i+1]+u*light[3*j+1]+v*light[3*k+1])
+          B*=Math.sqrt(r*light[3*i+2]+u*light[3*j+2]+v*light[3*k+2])
         }
         if(edges){
           const e=(r*edges[i]+u*edges[j]+v*edges[k])*255*255

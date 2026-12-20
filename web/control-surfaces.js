@@ -28,12 +28,13 @@ function install(body,texture,canvas){
         #include <uv_vertex>
         vControlUv=uv*${controlStyle.tiles.toFixed(1)};
       `)
+      const anchor=part.mobileSkin?'#include <color_fragment>':'#include <map_fragment>'
       shader.fragmentShader=`
         varying vec2 vControlUv;
         uniform sampler2D controlMap;
         uniform float controlAmount;
-      `+shader.fragmentShader.replace('#include <map_fragment>',`
-        #include <map_fragment>
+      `+shader.fragmentShader.replace(anchor,`
+        ${anchor}
         if(controlAmount>0.0){
           vec3 mineral=texture2D(controlMap,vControlUv).rgb;
           diffuseColor.rgb=mix(diffuseColor.rgb,mineral*mineral,controlAmount);

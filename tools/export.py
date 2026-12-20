@@ -242,6 +242,18 @@ def export_outlines():
     assert b'in_NORMAL0.xyz' in program and b'vec3(_OutlineSize)' in program
     assert b'vec3(0.0399999991, 0.0399999991, 0.0399999991) + in_POSITION0.xyz' in program
     assert b': _OutlineColor;' in program
+    # The body pass weights direct light per vertex, then adds the volume
+    # lookup and applies cloud tint before mixing in control surfaces.
+    for instruction in (
+        b'(-in_POSITION0.x) * _HightOffset.x + _HightOffset.y',
+        b'u_xlat16_5.x = u_xlat9 * u_xlat9',
+        b'u_xlat16_8 = (-_HightOffset.w) + 1.0',
+        b'u_xlat16_5.x = u_xlat16_5.x * u_xlat16_8 + _HightOffset.w',
+        b'vs_TEXCOORD1.w = u_xlat16_5.x * u_xlat16_2.x',
+        b'vs_TEXCOORD1.www * _HeroMainLightColor.xyz + u_xlat16_4.xyz',
+        b'vec3(_ConstCloudShadowColor.x, _ConstCloudShadowColor.y, _ConstCloudShadowColor.z)',
+    ):
+        assert instruction in program
     materials={
         105:'fac9fcd968409efd',106:'4fad1de47dd122d3',109:'0cb69bcbde819768',
         112:'a8922dca3a7cfbdc',114:'8d36123bff884904',117:'bd9f2f8a4f83072c',
@@ -251,13 +263,23 @@ def export_outlines():
         184:'951b65d6e7cf5ed0',193:'92e117ab003b5d60',538:'55ffa6b1e7020e9b',
     }
     styles=set()
+    lighting=set()
     for hero,key in materials.items():
         props,links=hero_material(hero,f'hero-outline/{hero}',key,shader)
         assert links==(2 if hero in (105,184) else 1)
         c=dict(props.m_Colors)['_OutlineColor']
         styles.add((c.r,c.g,c.b,c.a,dict(props.m_Floats)['_OutlineSize']))
+        channels=dict(props.m_Colors)
+        rim=channels['_RimColor']
+        assert rim.r==rim.g==rim.b==0
+        values=dict(props.m_Floats)
+        assert values['_MulColor']==values['_EffectTexScale']==1
+        offset,cloud=channels['_HightOffset'],channels['_ConstCloudShadowColor']
+        lighting.add((offset.r,offset.g,offset.a,cloud.r,cloud.g,cloud.b))
     (r,g,b,a,size),=styles
-    settings=dict(heroes=list(materials),color=[r,g,b],alpha=a,width=.04*size)
+    (slope,bias,floor,red,green,blue),=lighting
+    settings=dict(heroes=list(materials),color=[r,g,b],alpha=a,width=.04*size,
+                  offset=[slope,bias,floor],cloud=[red,green,blue])
     (out/'hero-outline.js').write_text('export const outline='+json.dumps(settings,separators=(',',':'))+'\n')
 
 def export_hero_lighting():

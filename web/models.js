@@ -3,6 +3,7 @@ import * as T from './lib/three.module.min.js'
 import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
 import {armorPhase} from './armor-material.js'
+import {outline} from './assets/hero-outline.js'
 
 const cache = new Map()
 // Share successful and pending loads across previews and matches. A network
@@ -76,6 +77,9 @@ export async function loadActor(id,quality,webgl,preview=false){
   if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
   const detail=preview?quality!=='eco':webgl&&quality==='high'
   const body=await loadBody(id,detail,webgl&&quality!=='eco')
+  if(quality!=='eco'&&outline.heroes.includes(id)){
+    for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit)part.mobileSkin=true
+  }
   if(webgl){
     body.renderHero=id
     body.preview=preview

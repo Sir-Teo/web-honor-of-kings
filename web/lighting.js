@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
 import {armorMaterial} from './armor-material.js'
+import {lightSkin,sunOffset} from './hero-light.js'
 
 // The APK diffuse maps already contain painted highlights. Preserve them
 // and light the moving silhouette with the animated camera-space normals.
@@ -89,7 +90,7 @@ export function lightBody(body,quality){
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()
     if(part===body.suit&&body.armorMask){
       if(!part.dissolve)armorMaterial(part,body.armorMask,shade)
-    }else part.material.onBeforeCompile=part.material.heroLight?shadeMapped:shade
+    }else part.material.onBeforeCompile=part.mobileSkin?lightSkin:part.material.heroLight?shadeMapped:shade
     if(outlined&&part!==body.suit&&!part.outline)outlineSkin(part,body.preview)
   })
 }
@@ -123,7 +124,7 @@ export function shadowStage(scene,renderer,quality,preview=false){
   const snap=n=>Math.round(n*size/span)*span/size
   function follow(x,z){
     x=snap(x);z=snap(z)
-    sun.position.set(x-24,60,z+14)
+    sun.position.set(x+sunOffset[0],sunOffset[1],z+sunOffset[2])
     sun.target.position.set(x,0,z)
     floor?.position.set(x,0,z)
   }
