@@ -29,13 +29,13 @@ export async function spearPools(scene){
 
 export async function spearModels(scene,game){
   const pools=await spearPools(scene)
-  return displayPoint=>{
+  return (displayPoint,clock=game.time)=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=clock-f.start,a=age/f.duration
       const dx=end.x-p.x,dz=end.y-p.y,length=Math.hypot(dx,dz)
-      if(style==='burn'&&length)continue
-      const pool=pools[style]||pools.cut
+      if(a>=1||style==='burn'&&length)continue
+      const pool=style==='return'?pools.rush:pools[style]||pools.cut
       const mesh=pool.take(Math.min(1,(1-a)*3))
       // The particle planes are authored in XY with depth along Z.
       let yaw=-Math.atan2(dz,dx)
@@ -49,8 +49,7 @@ export async function spearModels(scene,game){
         yaw=a*2*Math.PI
         mesh.scale.setScalar(r/3.88)
       }else if(style==='rush'||style==='return'){
-        const progress=f.dasher?1:style==='rush'?Math.min(1,a*1.6):1-a
-        mesh.position.set(p.x+dx*progress,.22,p.y+dz*progress)
+        mesh.position.set(end.x,.22,end.y)
         mesh.scale.set(r/4.13,r/4.13,.78)
       }else{
         mesh.position.set(p.x+dx*.5,1,p.y+dz*.5)
@@ -74,12 +73,12 @@ export function spearEffects(ctx){
     const frame=(Math.floor(t*19)+i*5)%9
     ctx.drawImage(sheet,frame%3*42,Math.floor(frame/3)*42,42,42,x-r,y-r,2*r,2*r)
   }
-  return (game,screen,s,aspect,displayPoint)=>{
+  return (game,screen,s,aspect,displayPoint,clock=game.time)=>{
     for(const f of game.fx){
       if(!visible(game,f))continue
-      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=game.time-f.start,a=age/f.duration
+      const {p,r,style}=f,end=sweepEnd(f,displayPoint),age=clock-f.start,a=age/f.duration
       const dx=end.x-p.x,dy=end.y-p.y,length=Math.hypot(dx,dy)
-      if(f.dasher&&!length)continue
+      if(a>=1||f.dasher&&!length)continue
       const burn=style==='burn'
       ctx.save()
       ctx.translate(...screen(p,burn?.08:.94))
@@ -104,7 +103,6 @@ export function spearEffects(ctx){
           flame(age,i+6,x,r*.58,1.45)
         }
       }else{
-        if(style==='return'){ctx.translate(length,0);ctx.rotate(Math.PI)}
         const width=r*(style==='thrust'?.55:1.25)
         ctx.globalAlpha*=.5
         if(beam.naturalWidth)ctx.drawImage(beam,0,-width,length,2*width)

@@ -44,7 +44,8 @@ export function frameMotion(game,hidden){
   }
   function point(u){
     if(fraction===1||!u.hp)return u
-    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.hammerDash
+    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.hammerDash||
+      (u.star?.preview&&u.star)
     if(!u.moving&&!dash)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u

@@ -27,7 +27,8 @@ export function sweepPoint({wave:{p,start},to,duration,path,intercept,dir,distan
 
 // Detach at the last reached point, even if the same hero dashes again.
 export function sweepEnd(f,displayPoint){
-  return f.dasher?.sweepDash?.wave===f&&displayPoint?displayPoint(f.dasher):f.end
+  const u=f.dasher
+  return displayPoint&&(u?.sweepDash?.wave===f||u?.star?.wave===f)?displayPoint(u):f.end
 }
 
 // Landing and steering can share a tick. Don't spend the dash's time
