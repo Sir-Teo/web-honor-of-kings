@@ -60,6 +60,7 @@ async function run(){
           if(stage==='charging'&&this.player.summoning-this.time>.1&&this.player.summoning-this.time<.5)window.freeze=true
           if(stage&&this.fx.some(f=>f.kaizer===stage&&this.time-f.start>=.09))window.freeze=true
           if(window.capture&&this.player.blade?.x>52)window.freeze=true
+          if(stage==='empty'&&this.fx.some(f=>f.kind==='bladeSweep'&&this.time-f.start>=.05))window.freeze=true
         }
       })
       let pending
@@ -120,6 +121,22 @@ async function run(){
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>actor.last==='Spell2_1_Suit'&&!game.player.tempestDash)
       assert.ok(await p.evaluate(()=>game.player.x>52))
+      await p.waitForFunction(()=>game.time>game.player.next&&game.time>=game.player.busy)
+      await p.evaluate(()=>{
+        Object.assign(game.player,{x:50,y:50})
+        Object.assign(game.heroes[5],{x:70,y:50})
+        game.player.cd[1]=0
+        window.stage='empty'
+        if(!game.cast(game.player,1,{x:1,y:0}))throw Error('Blade Tempest unavailable')
+      })
+      await p.waitForFunction(()=>game.player.empowered>game.time&&game.time>=game.player.busy)
+      if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'guide'+width+'.jpg'})
+      if(hasTouch)await press('#attack')
+      else await p.keyboard.press('Space')
+      await p.waitForFunction(()=>window.freeze&&drawTime===game.time&&!game.player.tempestDash)
+      assert.ok(await p.evaluate(()=>game.player.x===53.5&&!game.player.empowered&&
+        !game.shots.some(s=>s.u===game.player)&&!document.querySelector('#attack.empowered')))
+      if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'dash'+width+'.jpg'})
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Kaizer armored combo passed',width,height)

@@ -43,7 +43,7 @@ import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,fle
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack} from './devara.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
-import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove} from './kaizer.js'
+import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove,tempestReach} from './kaizer.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
@@ -103,7 +103,17 @@ const pos=u=>({x:u.x,y:u.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]
 const buildings=u=>u.kind==='tower'||u.kind==='base'
-const attackRange=(u,t)=>u.hero?.id===112&&barrageReady(u)?barrageShape.reach:u.charge>t?chargeReach:u.hero?.id===538?(spearForms[spearCount(u,t)]?.reach??u.range):u.empowered>t?(u.hero.id===129?dianReach(u):7):u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
+function attackRange(u,t){
+  if(u.hero?.id===112&&barrageReady(u))return barrageShape.reach
+  if(u.charge>t)return chargeReach
+  if(u.hero?.id===538)return spearForms[spearCount(u,t)]?.reach??u.range
+  if(u.empowered>t){
+    if(u.hero.id===129)return dianReach(u)
+    if(u.hero.id===193)return tempestReach
+    return 7
+  }
+  return u.range+(u.daybreakUntil>t&&u.hero.range>4?1.25:0)
+}
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 function makeUnit(team,kind,p,hp,atk,range){
   return {...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
@@ -430,11 +440,11 @@ export class Match{
     // use normal targeting, and releasing it never schedules another hit.
     if(buffer&&!pressed&&(!input.attack||input.attackMode===buffer.mode)&&
        !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&
-       buffer.until>=t&&buffer.life===buffer.target.life&&
-       dist(u,buffer.target)<=range&&this.canFocus(buffer.target)){
-      input.focus=buffer.target
+       buffer.until>=t&&(buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&
+       dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
+      input.focus=buffer.target??null
       if(Math.max(u.next,u.busy)>t)input.bufferedAttack=buffer
-      else this.attack(u,input.focus)
+      else this.attack(u,input.focus,buffer.dash)
       return
     }
     if(input.attack){
@@ -448,6 +458,19 @@ export class Match{
           return
         }
         return this.attack(u,input.focus)
+      }
+      // An empty Blade Tempest attack follows the direction at the press.
+      // A chase order, precision lock or specialized attack must not spend it.
+      if(pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
+          !input.lock&&!input.aiming&&!input.preview&&!u.recall){
+        const {x,y}=moving?input.move:u.face
+        const length=Math.hypot(x,y)
+        if(length){
+          const dash={x:x/length,y:y/length},ready=Math.max(u.next,u.busy)
+          if(ready<=t)return this.attack(u,null,dash)
+          if(ready<=t+.15)input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+.15+dt}
+        }
+        return
       }
       // A held attack can close a short gap. Steering and aiming always win.
       const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
@@ -822,19 +845,28 @@ export class Match{
       a.xp+=65
     }
   }
-  attack(u,v){
+  attack(u,v,emptyDash){
     if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
-    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||!v||!targetable(v,this.time)||u.busy>this.time)return
+    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<u.next||u.busy>this.time)return
     const t=this.time
+    if(emptyDash){
+      if(v||u!==this.player||u.hero.id!==193||!(u.empowered>t))return
+    }else if(!v||!targetable(v,t))return
     if(u.traceUntil>t)breakStealth(u,t)
     if(u.kind==='base')engageCrystal(u,t)
     if(u.hero)u.exposed=t+1
     u.leap=null
-    u.face=dir(u,v);endRecall(u)
+    u.face=emptyDash||dir(u,v);endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
     u.next=t+(u.hero ? attackInterval(rate) : unitAttackInterval(u,t))
     u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
+    if(emptyDash){
+      u.attackAt=t
+      u.swing=-1
+      u.lastStrike=null
+      return beginTempest(u)
+    }
     if(u.buff||u.skin){
       u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
       u.attackAt=t

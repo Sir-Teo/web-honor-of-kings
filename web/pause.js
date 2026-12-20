@@ -15,7 +15,7 @@ import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
 import {rageAttack,chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
-import {armorAttack,armorBlock} from './kaizer.js'
+import {armorAttack,armorBlock,tempestReach} from './kaizer.js'
 import {shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
@@ -141,6 +141,7 @@ function stats(g){
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
   }
   if(p.hero.id===193){
+    if(p.empowered>g.time)list.push(['Attack range',tempestReach],['Forward dash',p.hero.range])
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
     if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])
     if(p.ranks[1]&&g.time>=p.combatUntil)list.push(['Blade Tempest','+1% HP and MP per second'])

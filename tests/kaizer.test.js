@@ -5,8 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {readFileSync} from 'node:fs'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
-import {groundTempest,tempestPoint} from '../web/kaizer.js'
+import {groundTempest,tempestPoint,tempestGuide} from '../web/kaizer.js'
 import {frameMotion} from '../web/frame-motion.js'
+import {dashLanding,open} from '../web/nav.js'
 
 function arena(){
   const g=new Match(heroes.find(h=>h.id===193)),u=g.player,[a,b]=g.heroes.slice(5)
@@ -194,5 +195,113 @@ test('the camera and rig can sample the dash between ticks without advancing dam
     assert.equal(point.x,tempestPoint(u.tempestDash,view.flight.time).x)
     assert.equal(u.x,x)
     assert.equal(a.hp,before)
+  }
+})
+
+function freeDash(){
+  const {g,u,a,b,advance}=arena()
+  Object.assign(a,{x:64,y:50})
+  Object.assign(b,{x:65,y:50})
+  Object.assign(u,{face:east,empowered:4})
+  Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+  return {g,u,a,advance}
+}
+
+test('an empty manual attack dashes forward without damage or critical charge',()=>{
+  const {g,u,a,advance}=freeDash()
+  u.bonus.crit=100
+  u.critCharge=55
+  advance(1)
+  assert.equal(u.tempestDash.shot,undefined)
+  assert.equal(u.empowered,0)
+  assert.ok(u.next>g.time)
+  assert.ok(!u.lastStrike)
+  a.x=53
+  const hp=a.hp
+  advance(12)
+  assert.equal(u.x,53.5)
+  assert.equal(u.critCharge,55)
+  assert.equal(a.hp,hp)
+  assert.equal(g.shots.length,0)
+  assert.equal(g.fx.filter(f=>f.kind==='bladeSweep').length,1)
+  advance(46)
+  assert.ok(a.hp<hp)
+  assert.equal(u.action,'Atk4')
+})
+
+test('the dash guide matches the real landing and cannot reveal a hidden enemy',()=>{
+  for(const mode of ['target','stealth','wall','lock','turn']){
+    const {g,u,a,advance}=freeDash()
+    if(mode==='lock'){
+      assert.ok(g.lockHero(a))
+      assert.equal(tempestGuide(g),undefined)
+      continue
+    }
+    if(mode==='target'||mode==='stealth')a.x=56
+    if(mode==='stealth')a.hiddenUntil=2
+    if(mode==='wall')Object.assign(u,{x:39,y:49})
+    if(mode==='turn')u.face={x:0,y:-1}
+    const guide=tempestGuide(g)
+    assert.equal(guide.target,mode==='target'?a:undefined)
+    advance(1)
+    assert.deepEqual(u.tempestDash.to,guide.landing)
+    advance(10)
+    assert.deepEqual({x:u.x,y:u.y},guide.landing)
+  }
+})
+
+test('an early tap stores the direction once, while Stop cancels it',()=>{
+  for(const cancel of [false,true]){
+    const {g,u,advance}=freeDash()
+    u.busy=.14
+    g.input.move={x:0,y:1}
+    advance(1)
+    const y=u.y
+    assert.deepEqual(g.input.bufferedAttack.dash,{x:0,y:1})
+    g.input.attack=false
+    g.input.move={x:0,y:0}
+    u.face=east
+    if(cancel)g.stopAttacks()
+    advance(22)
+    assert.equal(u.x,50)
+    assert.equal(u.y,y+(cancel?0:3.5))
+    assert.equal(u.empowered,cancel?4:0)
+  }
+})
+
+test('steering does not double-count the landing tick and a wall keeps the dash on walkable ground',()=>{
+  const {g,u,advance}=freeDash()
+  Object.assign(u,{x:39,y:49})
+  assert.ok(!open(42.5,49))
+  const goal=dashLanding(u,east,u.hero.range)
+  advance(1)
+  assert.deepEqual(u.tempestDash.to,goal)
+  while(u.tempestDash){
+    advance(1)
+    assert.ok(open(u.x,u.y))
+  }
+  assert.equal(u.x,goal.x)
+  assert.equal(u.y,goal.y)
+  const other=freeDash()
+  other.advance(1)
+  other.g.input.move=east
+  other.g.tick(other.u.tempestDash.end-other.g.time)
+  assert.equal(other.u.x,53.5)
+})
+
+test('aim, lock, holds, automatic and specialized commands preserve the empty dash',()=>{
+  for(const reason of ['lock','aiming','preview','auto','hold','hero','tower','minion']){
+    const {g,u,a,advance}=freeDash()
+    if(reason==='lock')assert.ok(g.lockHero(a))
+    else if(reason==='aiming'||reason==='preview')g.input[reason]=true
+    else if(reason==='auto'){
+      g.settings.autoAttack=true
+      g.input.attack=g.input.attackPressed=false
+    }else if(reason==='hold')g.input.attackPressed=false
+    else g.input.attackMode=reason
+    advance(15)
+    assert.equal(u.x,50,reason)
+    assert.equal(u.empowered,4,reason)
+    assert.ok(!u.tempestDash&&!g.input.bufferedAttack,reason)
   }
 })

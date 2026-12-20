@@ -9,6 +9,7 @@ import {destination} from './lu-bu.js'
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
 export const bladeDashBonus=(rank,bonus)=>130+rank*32+.35*bonus
+export const tempestReach=7
 export const isolatedMultiplier=1.5
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
@@ -112,6 +113,27 @@ export function advanceBlade(g,u,dt){
   }
 }
 
+export function tempestLanding(u,target,direction){
+  if(!target)return dashLanding(u,direction,u.hero.range)
+  const d=distance(u,target)
+  if(d<=1.5)return {x:u.x,y:u.y}
+  return dashLanding(u,{x:(target.x-u.x)/d,y:(target.y-u.y)/d},d-1.5)
+}
+
+export function tempestGuide(g){
+  const {player:u,input}=g
+  const buffered=input.bufferedAttack
+  const target=buffered?.dash?null:buffered?.target||g.attackTarget(tempestReach)
+  if(target){
+    if(!g.canFocus(target)||distance(u,target)>tempestReach)return
+    return {target,landing:tempestLanding(u,target)}
+  }
+  if(input.lock||input.attackMode&&input.attackMode!=='basic')return
+  const v=buffered?.dash||((input.move.x||input.move.y)?input.move:u.face)
+  const d=Math.hypot(v.x,v.y)
+  if(d)return {landing:tempestLanding(u,null,{x:v.x/d,y:v.y/d})}
+}
+
 // The sword tip crosses the forward arc between frames 8 and 9 of
 // Spell2_1 and at frame 10 of Spell2_1_Suit. Both clips fit the attack lock.
 const contactFrame=armored=>armored?10:8
@@ -119,12 +141,13 @@ export function beginTempest(u,shot){
   const start=u.attackAt,armored=u.armorUntil>start
   const end=start+(u.busy-start)*contactFrame(armored)/(armored?51:37)
   const from={x:u.x,y:u.y}
-  const to=dashLanding(from,u.face,Math.max(0,distance(u,shot.v)-1.5))
+  const to=tempestLanding(u,shot?.v,u.face)
   u.action='Spell2_1'
   u.empowered=0
   swingRelease(u,end)
   u.swingMotion.tempestArmor=armored
   u.tempestDash={from,to,start,end,shot,life:u.life}
+  if(!shot)return
   shot.meleeAt=end
   shot.reach=u.range
   shot.sweep={kind:armored?'armored':'cut',reverse:0}
@@ -151,10 +174,14 @@ export function advanceTempest(g,u){
     u.tempestDash=null
     return
   }
-  if(!targetable(shot.v,g.time,shot.life)||g.concealed(shot.v,u.team))shot.done=true
+  if(shot&&(!targetable(shot.v,g.time,shot.life)||g.concealed(shot.v,u.team)))shot.done=true
   Object.assign(u,tempestPoint(u.tempestDash,g.time))
   if(g.time<end)return
   u.tempestDash=null
   u.sweepLandedAt=end
-  if(!shot.done&&distance(u,shot.v)<=u.range)g.shots.push(shot)
+  if(!shot){
+    // Swing without inventing a target, impact flash or on-hit reward.
+    const tip={x:u.x+u.face.x*1.5,y:u.y+u.face.y*1.5}
+    g.effect('bladeSweep',tip,u,null,.16).sweep={kind:u.swingMotion.tempestArmor?'armored':'cut',reverse:0}
+  }else if(!shot.done&&distance(u,shot.v)<=u.range)g.shots.push(shot)
 }

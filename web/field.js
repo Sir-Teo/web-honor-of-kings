@@ -1,6 +1,6 @@
 import {battleSkills} from './battle-skills.js'
 import {frameMotion} from './frame-motion.js'
-import {groundTempest} from './kaizer.js'
+import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
 import {crystalBreak,crystalStart} from './crystal-break.js'
@@ -1574,6 +1574,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const a=(t-f.start)/f.duration
       const [x,y]=screen(f.p,f.height??1)
       ctx.globalAlpha=1-a
+      if(f.kind==='bladeSweep'){
+        if(kaizerSprites){
+          ctx.save()
+          ctx.translate(...screen(f.end,1))
+          ctx.scale(s,s*aspect)
+          ctx.rotate(Math.atan2(f.p.y-f.end.y,f.p.x-f.end.x))
+          ctx.drawImage(kaizerSprites[0],-2,-2,4,4)
+          ctx.restore()
+        }
+        continue
+      }
       if(f.kaizer&&kaizerSprites){
         const swing=f.kind==='line'
         const r=swing?5:1.75*f.r*(.55+.45*Math.sin(a*Math.PI/2))
@@ -1820,6 +1831,21 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:form.reach},player.face,player)
         ctx.restore()
       }
+    }
+    if(player.hero.id===193&&player.hp&&player.empowered>t&&!aim&&!preview&&!precise){
+      const guide=tempestGuide(game),origin=screen(player)
+      ctx.save()
+      ctx.globalAlpha=.32
+      drawAim(ctx,origin,s,aspect,{kind:'self',reach:tempestReach},null,player)
+      if(guide){
+        const {target,landing}=guide
+        const v={x:landing.x-player.x,y:landing.y-player.y}
+        const reach=Math.hypot(v.x,v.y)
+        ctx.globalAlpha=.6
+        if(reach>.25)drawAim(ctx,origin,s,aspect,{kind:'dash',reach,landing},v,player)
+        if(target)ring(...screen(target),s*1.25,'#ffda72',2)
+      }
+      ctx.restore()
     }
     if(player.hero.id===129&&player.hp&&player.empowered>t&&!aim){
       ctx.save()
