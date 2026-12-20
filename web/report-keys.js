@@ -10,8 +10,8 @@ export function reportKeys(root){
   root.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
     const {key,target}=e
-    if(key.toLowerCase()==='v'){
-      const button=root.querySelector('.reportMvp')
+    if(['h','v'].includes(key.toLowerCase())){
+      const button=root.querySelector(key.toLowerCase()==='h'?'.toggleHighlights':'.reportMvp')
       if(button&&!e.repeat){e.preventDefault();button.click()}
       return
     }
@@ -35,6 +35,9 @@ export function reportKeys(root){
       if(dx)across(tabs,true)
       if(dy<0)move(root.querySelector('.reportMvp'))
       if(dy>0)move(metric()||sort()||firstPlayer()||root.querySelector('.report button:enabled'))
+    }else if(target.matches('.toggleHighlights')){
+      if(dx)across(all('.toggleHighlights'),false)
+      if(dy)move(dy<0?current():target.closest('.board').querySelector('[data-player]'))
     }else if(target.matches('.reportMvp')){
       if(dy>0)move(current())
     }else if(target.matches('[data-boss-guide],.pit-actions [data-rally]')){

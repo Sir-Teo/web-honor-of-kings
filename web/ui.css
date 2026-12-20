@@ -2380,6 +2380,28 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 }
 
 .boardLoadout{flex:1;min-width:0}
+.results .toggleHighlights{margin:auto;padding:.28em .7em;font-size:.93em;border-color:#c3e4ff88;color:white}
+.board header:has(.toggleHighlights){padding-block:.17em;white-space:nowrap}
+.board header:has(.toggleHighlights) strong{margin:0}
+.showHighlights .boardLoadout{display:none}
+.showHighlights .toggleHighlights{color:var(--gold);border-color:currentColor}
+.medalHighlight,.noMedals{flex:1;min-width:0}
+.noMedals{font-size:.85em;color:#adc3d9}
+.medalHighlight{container-type:inline-size;position:relative;display:flex;align-items:center;gap:1.5%;isolation:isolate;color:#fff}
+.medalRibbon{position:absolute;inset:0;z-index:-1;background:url(assets/highlight.png) center/100% 100%}
+.medalHighlight img{width:min(20%,2.12em);aspect-ratio:1;object-fit:contain}
+.medalHighlight img:first-of-type{margin-left:2%}
+.medalLabel{font-size:.9em;line-height:1.2;text-shadow:0 1px 2px #001634}
+.medalLabel small{color:#ffe2a3;font-size:.93em;margin:0}
+@container (max-width:10em){
+  .medalLabel{font-size:.82em}
+  .medalLabel small{white-space:normal}
+}
+@media(max-width:740px),(max-height:520px){
+  .board header:has(.toggleHighlights){gap:.3em;padding-inline:.45em}
+  .board header:has(.toggleHighlights) span{margin:0}
+  .results .toggleHighlights{padding:.38em .46em}
+}
 .boardSkills{display:flex;align-items:center;gap:.18em .7em;flex-wrap:wrap;font-size:max(10px,.8em);color:#ddeafb}
 .gear:not(:empty)+.boardSkills{margin-top:.24em}
 .boardSkills span{display:flex;align-items:center;gap:.25em}
@@ -2993,7 +3015,8 @@ form.settings>.gold{grid-column:2;justify-self:start}
 .results :is(nav,.metric-tabs,.rankings,footer) button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 .metric-tabs+.boards [data-player],.rankings tbody button{scroll-margin-top:3.2em}
 @media (hover:hover) and (pointer:fine) and (min-width:940px){
-  .results nav button:after{
+  .results .toggleHighlights{display:flex;align-items:center;gap:.45em}
+  .results nav button:after,.results .toggleHighlights:after{
     content:attr(aria-keyshortcuts);font-size:.78em;line-height:1.4;min-width:1.45em;
     border:1px solid #accee26b;border-radius:.23em;background:#03132c99
   }

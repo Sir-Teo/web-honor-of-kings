@@ -4,9 +4,9 @@ import {bindRecaps} from './recap-ui.js'
 import {golemState} from './jungle.js'
 import {bindCampGuide} from './camp-guide.js'
 import {reportKeys} from './report-keys.js'
-import {revealReport} from './report-motion.js'
+import {revealReport,revealHighlights} from './report-motion.js'
 import {matchRanks} from './match-ranks.js'
-import {matchAwards,badges} from './awards.js'
+import {matchAwards,badges,highlight} from './awards.js'
 import {showMvp} from './mvp.js'
 import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
@@ -102,7 +102,9 @@ function boards(g,metric,awards){
     const total=stat?sum(team,stat):0
     const towers=g.towers?.[t]??g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length
     return `<section class="board">
-      <header><b>${teamName(t)} team</b><span>${towers} towers</span><strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
+      <header><b>${teamName(t)} team</b><span>${towers} towers</span>
+        ${awards&&!stat?'<button type="button" class="toggleHighlights" aria-keyshortcuts="H" title="Show highlights for both teams (H)">Highlights</button>':''}
+        <strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="Inspect ${u.hero.name}" data-player="${g.heroes.indexOf(u)}" class="${u===g.player?'you':''}">
         <img alt="" src="${art(u.hero)}">${g.winner===null&&!u.hp?`<span class="boardRespawn">${Math.max(1,respawnSeconds(u.deadUntil,g.time))}</span>`:''}
         ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&bounty(u)!==200?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>
@@ -113,6 +115,29 @@ function boards(g,metric,awards){
       </div>`).join('')}
     </section>`
   }).join('')
+}
+function bindHighlights(content,g,awards){
+  const switches=content.querySelectorAll('.toggleHighlights')
+  for(const button of switches)button.onclick=()=>{
+    const active=content.classList.toggle('showHighlights')
+    // Keep the focused hero and scroll position when switching both teams.
+    for(const control of switches){
+      control.textContent=active?'Equipment':'Highlights'
+      control.title=`Show ${control.textContent.toLowerCase()} for both teams (H)`
+    }
+    for(const row of content.querySelectorAll('[data-player]')){
+      const u=g.heroes[row.dataset.player]
+      if(active){
+        row.querySelector('.boardLoadout').insertAdjacentHTML('afterend',highlight(awards.get(u),time))
+        const label=row.querySelector('.medalLabel,.noMedals').textContent
+        row.setAttribute('aria-label',`View ${u.hero.name} awards · ${label}`)
+      }else{
+        row.querySelector('.medalHighlight,.noMedals').remove()
+        row.setAttribute('aria-label',`Inspect ${u.hero.name}`)
+      }
+    }
+    if(active)revealHighlights(content)
+  }
 }
 export function structureReport(g){
   if(g.winner!==null)return ''
@@ -402,8 +427,10 @@ export function scoreboard(dialog,g,actions){
       if(j===metrics.length)economyChart(content,g,time)
       else{
         content.innerHTML=boards(g,j,awards)
+        if(done&&j===-1)bindHighlights(content,g,awards)
         for(const row of content.querySelectorAll('[data-player]')){
-          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,!!e.target.closest('.honors,.mvp'))
+          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,
+            content.classList.contains('showHighlights')||!!e.target.closest('.honors,.mvp'))
           row.onkeydown=e=>{
             if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}
           }

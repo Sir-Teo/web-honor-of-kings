@@ -63,6 +63,22 @@ export function badges(report){
   return `<span class="honors">${report.badges.map(icon).join('')}</span>`
 }
 
+// The settlement prefab has two medal slots. Put timed events first,
+// then MVP and team leaders, without changing the full Awards list.
+export function highlight(report,time){
+  const medals=[...report.milestones]
+  if(report.mvp)medals.push({key:report.mvp,label:'MVP'})
+  medals.push(...report.stats.filter(s=>s.won))
+  const best=medals[0]
+  if(!best)return '<span class="noMedals">No medals</span>'
+  const detail=best.at!=null?time(best.at):best.value!=null?best.value.toLocaleString('en-US'):
+    report.mvp==='victory'?'Winning team':'Losing team'
+  return `<span class="medalHighlight">
+    <span class="medalRibbon"></span>${medals.slice(0,2).map(icon).join('')}
+    <span class="medalLabel">${best.label} <small>${detail}</small></span>
+  </span>`
+}
+
 export function awardPanel(panel,report,time){
   const {badges,stats,milestones,mvp}=report
   const count=badges.length+(mvp?1:0)
