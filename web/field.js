@@ -24,7 +24,7 @@ import {airSupport} from './projectiles.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {levelEffects} from './level-up.js'
 import {spawnEffects} from './spawn-effects.js'
-import {holdSurface,releaseSurface} from './control-surfaces.js'
+import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,staffWindup,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
@@ -207,7 +207,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const radar=minimap(mini,map.image,game,portraits,frames.flight)
   let updateTerrain
   const drawOverlord=overlordEffect(scene,game)
-  const surfaces={},pools={}
+  const surfaces={canvas:!!flat},pools={}
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
     const [make,...entries]=await Promise.all([bodyFactory(id),
@@ -383,12 +383,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     props[id]=crystal
     endingScene.add(crystal)
   }
+  // Frozen targets can come from equipment even without Wang Zhaojun.
+  const materials=['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
+    surfaces[key]=await controlTexture(key)
+  })
   if(renderer){
     const lineup=lineupStage(renderer)
     const jobs=[
-      ...['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
-        surfaces[key]=await tex('control-'+key)
-      }),
+      ...materials,
       ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
@@ -418,7 +420,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       throw error
     }finally{lineup.dispose()}
   }
-  if(!renderer)skills.stream(()=>disposed)
+  if(!renderer){
+    skills.stream(()=>disposed)
+    await Promise.all(materials.map(job=>job.catch(console.warn)))
+  }
   // A slow or missing end sequence must never block play or the results.
   if(!reduced.matches){
     for(const team of [0,1])prepareCrystal(team).catch(console.warn)
@@ -1970,7 +1975,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   function dispose(){
     disposed=true
     hudObserver?.disconnect()
-    for(const texture of Object.values(surfaces))texture.dispose()
+    surfaces.ice?.dispose()
+    surfaces.stone?.dispose()
     lighting?.dispose()
     protection?.dispose()
     flowers?.dispose()

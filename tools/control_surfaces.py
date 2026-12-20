@@ -1,9 +1,20 @@
 """APK hurt materials and the detached 128x128 ETC2 surface streams."""
-from struct import pack, unpack_from
-from export import source, texture, sources, UnityPy
+from struct import pack
+import re
+from export import source, texture, sources, UnityPy, hero_program, out, json
 
 
 def export_control_surfaces():
+    # Hero_Hurt materials reference the maps as dissolve textures. Both
+    # battle body programs have the same _EffectTex sampling sequence.
+    for label,key in [('hero-outline/shader','6da128789fa09866'),('hero-light/shader','81a872d233f8a584')]:
+        _,program=hero_program(label,key)
+        assert b'.zw = in_TEXCOORD0.xy;' in program
+        uv=re.search(rb'(\w+\.xy) = vs_TEXCOORD0.zw \+ vs_TEXCOORD0.zw;',program)
+        sample=re.search(rb'(\w+\.xyz) = texture\(_EffectTex, '+re.escape(uv[1])+rb'\).xyz;',program[uv.start():])
+        assert program.count(b' * '+sample[1]+b';',uv.start(),uv.start()+250)==2
+        assert b'_EffectTexScale' in program and b'_EffectFactor' in program
+    style=dict(tiles=2)
     # Material -> texture records are exact references. The detached .resS
     # streams are selected visually from the 8192-byte ETC2 candidates.
     for name, effect, material, record, stream in [
@@ -17,17 +28,25 @@ def export_control_surfaces():
         assert ('hero_' + effect.lower()).encode() in tex.lower()
         assert pack('<III', 128, 128, 8192) in tex
         assert pack('<i', 45) in tex[176:208]
-        ref = next(o.path_id for o in UnityPy.load(tex).objects if o.type.name == 'Texture2D')
+        record, = UnityPy.load(tex).objects
+        ref = record.path_id
         assert pack('<q', ref) in mat
+        image=record.read()
+        settings=image.m_TextureSettings
+        assert (settings.m_WrapU,settings.m_WrapV,settings.m_FilterMode,image.m_MipCount)==(0,0,1,1)
+        obj,=UnityPy.load(mat).objects
+        props=obj.read(check_read=False).m_SavedProperties
+        assert dict(props.m_TexEnvs)['_DissolveTex'].m_Texture.path_id==ref
         if name == 'stone':
-            pos = (mat.index(b'_EffectFactor') + len('_EffectFactor') + 3) & ~3
-            assert round(unpack_from('<f', mat, pos)[0], 2) == .85
+            floats=dict(props.m_Floats)
+            assert floats['_EffectTexScale']==1
+            style['stone']=round(floats['_EffectFactor'],5)
         texture(prefix + '.png', stream, 128, 128)
         sources[prefix + '.png']['match'] = 'visual'
+    (out/'control-style.js').write_text('export const controlStyle='+json.dumps(style,separators=(',',':'))+'\n')
 
 
 def export_control_particles():
-    from export import out, json
     prefab = source('stun/prefab', '2985a5abdb1edfc1')
     mat = source('stun/Material', '9f4d781b6d04e8a9')
     tex = source('stun/Texture2D', '4955d854bb9447cb')

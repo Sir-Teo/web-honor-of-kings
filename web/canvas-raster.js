@@ -1,4 +1,5 @@
 import {groundAspect} from './terrain.js'
+import {controlStyle} from './assets/control-style.js'
 import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
@@ -77,6 +78,17 @@ export function hurtWeights(mesh,power){
   return edges
 }
 
+// Linear filtering across the edges of a repeated 128 x 128 texture.
+// The APK squares the filtered RGB. Blend in the same space as hit flashes.
+function mineral(base,s,amount,x,y,channel){
+  const a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b
+  const x0=(a&127)*4+channel,x1=((a+1)&127)*4+channel
+  const y0=(b&127)*512,y1=((b+1)&127)*512
+  const top=s[y0+x0]*(1-fx)+s[y0+x1]*fx,bottom=s[y1+x0]*(1-fx)+s[y1+x1]*fx
+  const color=top*(1-fy)+bottom*fy
+  return amount===1?color:Math.sqrt((1-amount)*base*base+amount*color*color)
+}
+
 // Orthographic projection keeps UVs and depth linear across each triangle.
 // Both sides are visible, as on the WebGL battle materials.
 export function raster(mesh,points,frame,depth,stride,heights){
@@ -98,6 +110,7 @@ export function raster(mesh,points,frame,depth,stride,heights){
   if(wind)material.alphaMap.updateMatrix()
   const cutout=wind&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
+  const surface=frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
   const hurt=frame.hurt&&!mesh.clipGround&&frame.hurt
   const edges=hurt&&hurtWeights(mesh,hurt[3])
   const {scale,left,top,width,height}=frame
@@ -146,6 +159,12 @@ export function raster(mesh,points,frame,depth,stride,heights){
         const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
         let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
+        if(surface){
+          const sx=maskX*controlStyle.tiles*128-.5,sy=maskY*controlStyle.tiles*128-.5
+          R=mineral(R,surface,frame.amount,sx,sy,0)
+          G=mineral(G,surface,frame.amount,sx,sy,1)
+          B=mineral(B,surface,frame.amount,sx,sy,2)
+        }
         if(edges){
           const e=(r*edges[i]+u*edges[j]+v*edges[k])*255*255
           // Canvas stores display RGB. Approximate linear addition with gamma 2.

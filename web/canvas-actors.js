@@ -55,10 +55,17 @@ export function canvasActors(quality){
       frames.set(body,f)
     }
     // Invalidate static towers as well as moving poses on both edges of a hit.
-    if(t>=f.next||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||f.structure!==structure){
+    const amount=body.control?.amount.value||0
+    const surface=amount?body.control.surface.value.image:null
+    if(t>=f.next||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+       f.structure!==structure||f.surface!==surface||f.amount!==amount){
+      f.surface=surface
+      f.amount=amount
       f.ready=pose(body,f)
       f.structure=structure
-      f.next=body.hurt?t+1/30:structure?Infinity:t+1/(low?15:30)
+      // Keep drawing the held pose at its current position. A material
+      // change, hit flash or cleanse immediately invalidates the pixels.
+      f.next=body.hurt?t+1/30:structure||surface?Infinity:t+1/(low?15:30)
       f.last=body.last
       f.form=body.activeForm
     }
