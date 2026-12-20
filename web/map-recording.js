@@ -1,5 +1,6 @@
 import {fieldRecorder} from './field-recording.js'
 import {soundRecorder} from './sound-recording.js'
+import {signalRecorder} from './signal-recording.js'
 import {floor,move} from './replay-motion.js'
 
 // A recording is separate from the simulation and cannot reveal fogged units
@@ -13,7 +14,8 @@ const coord=v=>Math.min(255,Math.max(0,Math.round(v*2.55)))
 
 export function beginRecording(g){
   if(g.practice||g.heroes.length!==10||recordings.has(g))return
-  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder(),audio:soundRecorder(g)})
+  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder(),
+    audio:soundRecorder(g),signals:signalRecorder(g)})
   captureFrame(g)
 }
 
@@ -22,6 +24,7 @@ export function captureFrame(g,force=false){
   if(!rec)return
   rec.field.capture(g,force)
   rec.audio.capture()
+  rec.signals.capture()
   const events=g.combatLog.length+g.objectives.length
   const due=g.time+1e-7>=rec.next
   if(!due&&!force&&events===rec.events)return
@@ -69,6 +72,7 @@ export function finishRecording(g){
   frames.forEach(({bytes},i)=>data.set(bytes,offsets[i]))
   const field=rec.field.finish()
   field.sounds=rec.audio.finish()
+  field.signals=rec.signals.finish()
   return {version:1,ids:g.heroes.map(h=>h.hero.id),sites,times,offsets,data,field}
 }
 

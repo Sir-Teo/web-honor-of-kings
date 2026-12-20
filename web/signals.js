@@ -153,6 +153,7 @@ export function sendSignal(g,type,point){
     call.until=g.time+3
     call.label=command[1]+'!'
     g.signalReport=call
+    g.recordSignal?.()
     rememberMessage(g,call.label,'assets/signal-'+signalIcon(call)+'.png')
     g.notice(call.label)
     return true
@@ -205,6 +206,7 @@ export function sendSignal(g,type,point){
   }
   g.signalReport=null
   g.call=call
+  g.recordSignal?.()
   rememberMessage(g,call.label||command[1]+'!','assets/signal-'+signalIcon(call)+'.png')
   g.notice(call.label||command[1]+'!')
   return true
