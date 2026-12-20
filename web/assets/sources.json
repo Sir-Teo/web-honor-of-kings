@@ -14893,7 +14893,9 @@
       0,
       360,
       58
-    ]
+    ],
+    "sprite": "Battle_add_Icon",
+    "form": "battle/skill-buttons"
   },
   "skill-suggest.png": {
     "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
@@ -14902,7 +14904,9 @@
       44,
       993,
       102
-    ]
+    ],
+    "sprite": "Battle_Btn_AddBtnYellow",
+    "form": "battle/skill-buttons"
   },
   "skill-locked.png": {
     "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
@@ -14911,7 +14915,9 @@
       401,
       1078,
       464
-    ]
+    ],
+    "sprite": "Battle_skillFrameBg_lock",
+    "form": "battle/skill-buttons"
   },
   "notify-ring-blue.png": {
     "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
@@ -20076,5 +20082,83 @@
     ],
     "sprite": "BtatleeSttl_eBg_iLne",
     "form": "profit/form"
+  },
+  "battle/sprites": {
+    "key": "c00b04b6922498ec",
+    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+  },
+  "battle/skill-buttons": {
+    "key": "5c550cc28ebb5789",
+    "sha256": "2f12b6f736e5c5db36b5eab9383b0d16978f44d2e7d13b80c34214c957e54151"
+  },
+  "battle/ultimate-ranks": {
+    "key": "d73f2429e5c77033",
+    "sha256": "f671263306b52655ff5d9505ef4e2be60a210a0d075ad9e0b2cd632790e04793"
+  },
+  "skill-track-3.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      803,
+      414,
+      857,
+      521
+    ],
+    "sprite": "Battle_SkillLevelBg3",
+    "form": "battle/ultimate-ranks"
+  },
+  "skill-track-6.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1605,
+      430,
+      1659,
+      537
+    ],
+    "sprite": "Battle_SkillLevelBg6",
+    "form": "battle/skill-buttons"
+  },
+  "skill-cooldown.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      167,
+      405,
+      239,
+      477
+    ],
+    "sprite": "Battle_SkillCd_2",
+    "form": "battle/skill-buttons"
+  },
+  "skill-pointer.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      44,
+      401,
+      95,
+      452
+    ],
+    "sprite": "Battle_SkillCd",
+    "form": "battle/skill-buttons"
+  },
+  "skill-mana.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1919,
+      323,
+      1970,
+      374
+    ],
+    "sprite": "Battle_NoBlue",
+    "form": "battle/skill-buttons"
+  },
+  "skill-disabled.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1287,
+      356,
+      1375,
+      444
+    ],
+    "sprite": "Battle_NoAction",
+    "form": "battle/skill-buttons"
   }
 }

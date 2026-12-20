@@ -156,10 +156,38 @@ def export_team_fights():
         astc(raw,254,54,(6,6)).transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
         sources[file].update(match='visual',sprite=tex.m_Name,form='battle/team-fights')
 
+def verify_skill_buttons(data):
+    """Follow the actual skill hierarchy, since arrowSkill also names the charge indicator."""
+    objs={o.path_id:o for o in UnityPy.load(data).objects}
+    def read(ref):return objs[ref.path_id].read(check_read=False)
+    def child(rect,name):
+        children=map(read,rect.m_Children)
+        node,=[r for r in children if read(r.m_GameObject).m_Name==name]
+        return node
+    def layer(rect,node,sprite,width,height,scale=1):
+        r=child(rect,node)
+        assert (r.m_SizeDelta.x,r.m_SizeDelta.y,r.m_LocalScale.x)==(width,height,scale)
+        go=read(r.m_GameObject)
+        assert any(('/Battle_'+sprite+'.png').encode() in objs[c.component.path_id].get_raw_data()
+                   for c in go.m_Component)
+        return r
+    buttons={g.m_Name:read(g.m_Component[0].component) for o in objs.values()
+             if o.type.name=='GameObject' and (g:=o.read()).m_Name in ('SkillBtn1','SkillBtn2','SkillBtn3')}
+    assert len(buttons)==3
+    for button in buttons.values():
+        face=child(button,'Present')
+        layer(face,'SkillLvlFrame_right','SkillLevelBg6',48,96)
+        layer(face,'SkillLvlFrame_left','SkillLevelBg6',48,96,-1)
+        layer(face,'SkillLvlImg','SkillLevel6',96,96)
+        layer(face,'noblueFrame','NoBlue',78,78)
+        layer(face,'disableFrame','NoAction',82,82)
+        shade=layer(face,'cdAniFrame','SkillCd_2',78,78,-1)
+        layer(shade,'arrowSkill','SkillCd',78,78)
+
 def export_battle_hud():
     import struct
     # Check source names in the prefabs and get each rectangle from its Sprite.
-    sprites=(root/'c00b04b6922498ec').read_bytes()
+    sprites=source('battle/sprites','c00b04b6922498ec')
     atlas='012_Battle_GroupCommon_Atlas_LOD3'
     pixels=texture2ddecoder.decode_etc2a8(source(atlas,'baf0ec2c681f72ff'),2048,1024)
     image=Image.frombytes('RGBA',(2048,1024),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
@@ -172,6 +200,10 @@ def export_battle_hud():
     verify_shop(source('battle/shop',shop))
     info='45f7110677bfb21d'
     verify_hero_info(source('battle/hero-info',info))
+    skills='5c550cc28ebb5789'
+    ultimate='d73f2429e5c77033'
+    verify_skill_buttons(source('battle/skill-buttons',skills))
+    source('battle/ultimate-ranks',ultimate)
     export_team_fights()
     for key,entries in [
         (info,[
@@ -289,7 +321,13 @@ def export_battle_hud():
             ('ultimate-ready','HeadSkillTag_2',20,16),
             ('ultimate-mana','HeadSkillTag_ShanDian',7,9),
             ('ally-low','HeadSkillTag_XueLiangDi',21,21)]),
-        ('5c550cc28ebb5789',[
+        (ultimate,[('skill-track-3','SkillLevelBg3',54,107)]),
+        (skills,[
+            ('skill-track-6','SkillLevelBg6',54,107),
+            ('skill-cooldown','SkillCd_2',72,72),
+            ('skill-pointer','SkillCd',51,51),
+            ('skill-mana','NoBlue',51,51),
+            ('skill-disabled','NoAction',88,88),
             ('skill-learn','add_Icon',58,58),
             ('skill-suggest','Btn_AddBtnYellow',58,58),
             ('skill-locked','skillFrameBg_lock',63,63)])
@@ -311,6 +349,9 @@ def export_battle_hud():
             rect=(x,1024-y-h,x+w,1024-y)
             image.crop(rect).save(out/(file+'.png'))
             sources[file+'.png']=dict(atlas=atlas,rect=rect)
+            if key in (skills,ultimate):
+                form='battle/skill-buttons' if key==skills else 'battle/ultimate-ranks'
+                sources[file+'.png'].update(sprite=name,form=form)
             if key==info:
                 sources[file+'.png'].update(sprite=name,form='battle/hero-info')
             if file.startswith(('fight-','live-')):
