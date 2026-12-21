@@ -2,6 +2,26 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {open} from '../web/nav.js'
+import {battleCamera} from '../web/assets/terrain/camera.js'
+import {groundAspect} from '../web/terrain.js'
+import {bounds} from '../web/canvas-terrain.js'
+
+test('the APK camera pitch matches both baked terrain resolutions',()=>{
+  const sources=JSON.parse(readFileSync('web/assets/sources.json'))
+  assert.equal(sources['terrain/camera.js'].key,'d4926a1e86cda453')
+  assert.deepEqual(sources['terrain/camera.js'],sources['terrain/brush.js'])
+  assert.equal(battleCamera.pitch,42)
+  assert.equal(battleCamera.fov,30)
+  assert.deepEqual(battleCamera.zoom,{min:15,default:18,max:19})
+  assert.ok(Math.abs(groundAspect-.66913060636)<1e-10)
+  for(const [name,density] of [['battlefield',20],['battlefield-low',10]]){
+    const bytes=readFileSync('web/assets/terrain/'+name+'.webp')
+    const extended=bytes.toString('ascii',12,16)==='VP8X'
+    const dims=extended?[bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]:
+      [bytes.readUInt16LE(26),bytes.readUInt16LE(28)]
+    assert.deepEqual(dims,[bounds.width*density,Math.round(bounds.height*density*groundAspect)])
+  }
+})
 
 test('the packed APK ground covers the navigation grid with continuous projected UVs',()=>{
   const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))

@@ -106,9 +106,10 @@ async function main(){
       const glyphs=await p.evaluate(()=>window.glyphs.slice(-10))
       // Newest first. Four large digits above the opponent, followed by
       // the two three-digit hits below our own hero.
-      const foot=await p.evaluate(()=>{
+      const foot=await p.evaluate(async()=>{
+        const {groundAspect}=await import('./terrain.js')
         const {y,halfWidth}=game.audioView
-        return innerHeight/2+(game.player.y-y)*.76*innerWidth/(2*halfWidth)
+        return innerHeight/2+(game.player.y-y)*groundAspect*innerWidth/(2*halfWidth)
       })
       assert.ok(glyphs.slice(0,4).every(([,y,,h])=>y+h<foot&&h>21))
       assert.ok(glyphs.slice(4).every(([,y,,h])=>y>foot&&h>=10))

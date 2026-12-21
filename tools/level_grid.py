@@ -1,7 +1,8 @@
-"""Read the PVP_16 vision grid and check it against the per-brush cell records."""
+"""Read the PVP_16 camera and check the vision grid against per-brush cell records."""
 from collections import Counter
 from itertools import groupby
 import json
+import math
 import re
 from struct import unpack_from
 
@@ -57,10 +58,46 @@ def outline(cells, origin, step, expected):
     return [a+b for a, b in sorted(boundary)]
 
 
-def export_brush():
-    blob = source('terrain/brush.js', 'd4926a1e86cda453')
+def design(output):
+    blob = source(output, 'd4926a1e86cda453')
     row, = (r for r in metadata(blob) if r[:2] == (49, 'PVP_16_Design'))
-    data = blob[row[3]:row[3]+row[4]]
+    return blob[row[3]:row[3]+row[4]]
+
+
+def export_camera():
+    data = design('terrain/camera.js')
+    start = data.index(b'Camera/MobaCamera.prefab')
+    camera = data[start:data.index(b'Camera/MiniCamera.prefab', start)]
+
+    # Primitive Single fields use decimal strings. Unity vector and matrix
+    # fields store signed fixed-point components, a thousand units per one.
+    def read(section, field, kind, count=0):
+        at = camera.index(field.encode(), camera.index(section.encode()))
+        record = camera[at:at+unpack_from('<I', camera, at-8)[0]-8]
+        offset = record.index(b'V\0\0\0', record.index(kind.encode())) + 4
+        size = unpack_from('<I', record, offset)[0]
+        if count:
+            assert size == 4 + 4*count
+            return [n/1000 for n in unpack_from('<'+str(count)+'i', record, offset+4)]
+        return float(record[offset+4:offset+size])
+
+    pitch, yaw = read('Moba_Camera_Settings_Rotation', 'defualtRotation', 'UnityEngine.Vector2', 2)
+    fov = read('CameraData', 'Fov', 'System.Single')
+    projection = read('CameraData', 'projectionMatrix', 'UnityEngine.Matrix4x4', 16)
+    assert 0 < pitch < 90 and yaw == 0
+    assert projection[14:] == [-1, 0] and abs(projection[5]-1/math.tan(math.radians(fov/2))) < .001
+    zoom = {key:read('Moba_Camera_Settings_Zoom', key+'Zoom', 'System.Single')
+            for key in ('min', 'default', 'max')}
+    assert 0 < zoom['min'] < zoom['default'] < zoom['max']
+    settings = dict(pitch=pitch, fov=fov, zoom=zoom)
+    (out/'terrain/camera.js').write_text(
+        '// PVP_16_Design / MainCamera / CameraOffset / Main Camera\n'
+        'export const battleCamera='+json.dumps(settings, separators=(',', ':'))+'\n')
+    print('Main camera', settings)
+
+
+def export_brush():
+    data = design('terrain/brush.js')
     offset = data.index(b'FOLevelGridNew\0') + 24
     width, height, dx, dz, ox, oz, layers, sectors, length = unpack_from('<9i', data, offset)
     assert (width, height, dx, dz, ox, oz) == (113, 113, 1000, 1000, -56475, -56475)

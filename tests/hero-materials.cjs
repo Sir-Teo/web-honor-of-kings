@@ -11,6 +11,7 @@ async function main(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const result=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
+      const {groundAspect}=await import('./terrain.js')
       const {loadActor,fadeBody,animate,motion,setArmor}=await import('./models.js')
       const {lightBody}=await import('./lighting.js')
       const {canvasStage}=await import('./canvas-stage.js')
@@ -143,7 +144,7 @@ async function main(){
         setArmor(battle,true,age)
         c.fillStyle='white'
         c.fillRect(0,0,256,256)
-        field.shade(c,models,p=>[128+p.x*30,128+p.y*30*.76],30,1,256,256)
+        field.shade(c,models,p=>[128+p.x*30,128+p.y*30*groundAspect],30,1,256,256)
         return c.getImageData(0,0,256,256).data.filter((v,i)=>i%4===1&&v<220).length
       })
       const podium=ages.map(age=>{

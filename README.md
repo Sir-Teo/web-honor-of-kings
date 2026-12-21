@@ -198,6 +198,8 @@ Run `node tests/battle-skills.cjs` to cast all 63 main skills and count visible 
 
 Run `node tests/canvas-actors.cjs` to compare the silhouette and color of idle, running and first skill poses across all 21 heroes against WebGL. Run `node tests/canvas-match.cjs` with the local server running to check in-match loading, stealth, lane units, jungle, tower destruction and base models. Set `WEBKIT=1` for the same match checks in WebKit.
 
+`tools/level_grid.py` reads the main camera in `PVP_16_Design` from APK 12.1.1.10. The stored rotation is 42° with zero yaw. Terrain, actors, aim indicators, the aiming inset, mouse picks and both stick modes share the resulting ground projection. The exporter checks the stored 30° field of view against the perspective matrix. The browser retains orthographic framing to keep screen distances consistent across the field. Horizontal coverage and portrait margins remain browser choices. These are scene defaults and the native client may override them during play.
+
 The exporter matches vertex streams against the combined bounds of each mesh’s submeshes. Texture placement and the ground projection are approximate. Run `node --test tests/terrain.test.js` to sample walkable ground across a 200 × 200 grid and verify texture projection. Run `node tests/terrain.cjs` with Playwright and Chrome to check graphics selection and the lower-right corner of the field.
 
 ## Play
@@ -458,7 +460,7 @@ From the lobby, use Start Battle for the 5v5 draft or Heroes to inspect stats an
 
 Open **Settings** in the lobby or pause a match and choose **Settings**. Jump between sections with a tap, click or the arrow keys when a section button has focus. **Attack** lets you select the basic or advanced diagram to hide or show the last-hit and tower buttons. **Audio** has separate menu, effect and voice levels. All three default to 100% of the original browser mix. Save commits lobby edits and Cancel discards them. Fullscreen and paused-match settings take effect immediately.
 
-Under **Settings → Battle**, [Camera elevation and Hero names](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) work on desktop and touch. **Standard** keeps the full view. **Close-up** enlarges the battlefield by 20% in this browser build. Wheel zoom lasts until you switch to touch, change the preset or start another match. Aim, minimap bounds and screen targeting use the same scale.
+Under **Settings → Battle**, [Camera elevation and Hero names](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) work on desktop and touch. **Standard** keeps the full view. **Close-up** enlarges the battlefield by 20%, using the ratio between the scene’s default and minimum zoom settings (18 and 15). Wheel zoom lasts until you switch to touch, change the preset or start another match. Aim, minimap bounds and screen targeting use the same scale.
 
 Set names to **Enemies** or **Everyone** to see visible heroes’ names above their health bars. Names default to **Off**. Target HP, control effects, level-up notices and brush status take priority. Run `node tests/elevation.cjs` to check visibility, camera scale, mouse aiming and orientation changes.
 

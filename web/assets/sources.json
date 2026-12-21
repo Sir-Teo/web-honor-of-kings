@@ -15890,6 +15890,10 @@
     "key": "d4926a1e86cda453",
     "sha256": "d08a8febd6c4956fb981f535cc01fec503c6adfba076158808b3feb9ee1c54f5"
   },
+  "terrain/camera.js": {
+    "key": "d4926a1e86cda453",
+    "sha256": "d08a8febd6c4956fb981f535cc01fec503c6adfba076158808b3feb9ee1c54f5"
+  },
   "terrain/walk.js": {
     "key": "be9aa14d0c4975df",
     "sha256": "ccab6422002148266ee79be75665552a3d78845690389c52bd88b95e9a347c04"

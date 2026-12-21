@@ -1,3 +1,4 @@
+const {groundAspect}=require('../web/terrain.js')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 
@@ -61,7 +62,7 @@ async function run(){
         await p.keyboard.up('e')
         await p.waitForFunction(()=>game.player.cd[1]>game.time)
       }else{
-        await p.mouse.move(765,314.4)
+        await p.mouse.move(765,360-60*groundAspect)
         await p.keyboard.down('Shift')
         await p.keyboard.down('q')
         await p.waitForFunction(()=>game.input.preview)

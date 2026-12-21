@@ -1,3 +1,4 @@
+const {groundAspect}=require('../web/terrain.js')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function checkRing(p,width){
@@ -47,7 +48,7 @@ async function main(){
       await p.waitForSelector('#score b')
       if(!hasTouch){
         // At 30 CSS pixels per unit, cast 3 units east and 2 north.
-        await p.mouse.move(width/2+90,height/2-45.6)
+        await p.mouse.move(width/2+90,height/2-60*groundAspect)
         await p.keyboard.press('q')
         await p.waitForSelector('.spell.s0.cool')
         const target=await p.evaluate(()=>game.scouts[0])
@@ -79,13 +80,13 @@ async function main(){
       await p.waitForFunction(()=>game.input.preview?.fraction>0)
       const {x,y,fraction:amount}=await p.evaluate(()=>game.input.preview)
       const radiusAtStart=(await p.locator('#skillWheel').boundingBox()).width/2
-      assert.ok(Math.abs(y*.76/x-1)<.01,'projected slope '+y*.76/x)
+      assert.ok(Math.abs(y*groundAspect/x-1)<.01,'projected slope '+y*groundAspect/x)
       assert.ok(Math.abs(Math.hypot(x,y)-1)<.001)
       assert.ok(Math.abs(amount-Math.hypot(19,19)/radiusAtStart)<.01)
       await touch('touchEnd')
       await p.waitForFunction(()=>game.scouts.length===1&&!game.input.preview)
       const landing=await p.evaluate(()=>game.scouts[0])
-      assert.ok(Math.abs((landing.y-50)*.76/(landing.x-50)-1)<.01)
+      assert.ok(Math.abs((landing.y-50)*groundAspect/(landing.x-50)-1)<.01)
       assert.ok(Math.abs(Math.hypot(landing.x-50,landing.y-50)-9*amount)<.01)
       await p.evaluate(()=>{
         const u=game.player

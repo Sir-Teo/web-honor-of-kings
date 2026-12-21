@@ -14,6 +14,7 @@ async function main(){
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const rows=await p.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
+      const {groundAspect}=await import('./terrain.js')
       const {Match}=await import('./game.js')
       const {heroes}=await import('./heroes.js')
       const {loadBody}=await import('./models.js')
@@ -24,7 +25,7 @@ async function main(){
       const stage=canvasStage('eco')
       stage.setSize(320,200)
       const camera=new T.OrthographicCamera(-17,17,11,-11,.1,200)
-      camera.position.set(52,76,115)
+      camera.position.set(52,100*groundAspect,50+100*Math.sqrt(1-groundAspect**2))
       camera.lookAt(52,0,50)
       const frame=document.createElement('canvas')
       frame.width=320;frame.height=200
@@ -62,7 +63,7 @@ async function main(){
             if(n%3)continue
             frames.prepare(0,false)
             frames.project(visiblePoint)
-            effects.draw(hidden,visiblePoint,models,false,.76)
+            effects.draw(hidden,visiblePoint,models,false,groundAspect)
             const visible=[]
             scene.traverseVisible(m=>{if((m.isMesh||m.isSprite)&&m.material.opacity)visible.push(m.name)})
             if(!visible.length)continue

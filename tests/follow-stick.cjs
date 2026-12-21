@@ -1,3 +1,4 @@
+const {groundAspect}=require('../web/terrain.js')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 
@@ -47,7 +48,7 @@ async function run(){
         await send('touchMove',{...origin,id:1,x:origin.x+sign*18,y:origin.y-18})
         await p.waitForFunction(sign=>game.input.move.x*sign>.35&&game.input.move.y<-.35,sign)
         const v=await p.evaluate(()=>game.input.move)
-        assert.ok(Math.abs(.76*v.y/v.x+sign)<.015,'projected slope '+.76*v.y/v.x)
+        assert.ok(Math.abs(groundAspect*v.y/v.x+sign)<.015,'projected slope '+groundAspect*v.y/v.x)
         assert.ok(Math.abs(Math.hypot(v.x,v.y)-1)<1e-6)
         await near(origin)
       }

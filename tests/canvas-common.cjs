@@ -11,6 +11,7 @@ async function run(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const result=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
+      const {groundAspect}=await import('./terrain.js')
       const {battleSkills}=await import('./battle-skills.js')
       const {frameMotion}=await import('./frame-motion.js')
       const {canvasStage}=await import('./canvas-stage.js')
@@ -23,7 +24,7 @@ async function run(){
       g.time=45
       Object.assign(p,{x:50,y:50,spawn:{x:50,y:50},face:{x:1,y:0}})
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,200)
-      camera.position.set(50,76,115)
+      camera.position.set(50,100*groundAspect,50+100*Math.sqrt(1-groundAspect**2))
       camera.lookAt(50,0,50)
       const hidden=new Set(),frames=frameMotion(g,hidden)
       const skills=battleSkills(scene,g,camera,true,frames)
@@ -54,7 +55,7 @@ async function run(){
         for(const u of concealed)hidden.add(u)
         frames.prepare(0,false)
         frames.project(seen)
-        skills.draw(hidden,seen,new Map(),reduced,.76)
+        skills.draw(hidden,seen,new Map(),reduced,groundAspect)
       }
       function check(label,reduced,concealed){
         draw(reduced,concealed)

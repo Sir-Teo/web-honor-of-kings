@@ -72,6 +72,7 @@ import {chargeRange as dianReach} from './dian-wei.js'
 import {cleaveElapsed} from './dian-motion.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
+import {battleCamera} from './assets/terrain/camera.js'
 import {splitFan,vortexBlade} from './fan.js'
 import {splitArrow} from './archer.js'
 import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
@@ -558,7 +559,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,
   // screen picks, minimap bounds and overlay. Wheel zoom is temporary.
-  const defaultZoom=()=>game.settings.cameraElevation==='close'?1.2:1
+  const defaultZoom=()=>game.settings.cameraElevation==='close'?battleCamera.zoom.default/battleCamera.zoom.min:1
   let w,h,s,cx,cy,magnification=defaultZoom()
   function project(){
     clearBars()

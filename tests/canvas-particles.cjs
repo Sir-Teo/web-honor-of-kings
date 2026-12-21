@@ -11,6 +11,7 @@ async function main(){
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const rows=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
+      const {groundAspect}=await import('./terrain.js')
       const {canvasStage}=await import('./canvas-stage.js')
       const {garudaEffects}=await import('./garuda-effects.js')
       const {echoEffects}=await import('./echo-effects.js')
@@ -19,7 +20,7 @@ async function main(){
       const stage=canvasStage('standard')
       stage.setSize(240,160)
       const camera=new T.OrthographicCamera(-12,12,8,-8,.1,200)
-      camera.position.set(50,76,115)
+      camera.position.set(50,100*groundAspect,50+100*Math.sqrt(1-groundAspect**2))
       camera.lookAt(50,0,50)
       const surface=document.createElement('canvas')
       const w=surface.width=stage.domElement.width,h=surface.height=stage.domElement.height
