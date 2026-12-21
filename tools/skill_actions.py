@@ -1382,6 +1382,60 @@ def zhaojun():
     return dict(ice=ice, prison=prison, winter=winter, burst=burst, sources=sources)
 
 
+def dian_wei():
+    stomp = Action('b598cf6e47dc0d3f')
+    leap = Action('70a62f37a23d5d17')
+    assert stomp.slots == leap.slots[:3] == ['self', 'target', 'bullet']
+    for cast, name in ((stomp, 'Spell2'), (leap, 'Spell3')):
+        assert {text(p[1]) for _, _, p in cast.events(0x9ff39e9b)} == {name}
+
+    (at, active, hit), = stomp.events(CONTACT)
+    (shape_at, _, shape), = stomp.events(SHAPE)
+    (spawn_at, life, place), = stomp.events(0xb0bf3fe9)
+    assert shape_at == spawn_at == at and life >= active
+    assert all(integer(p[0], 0) == 2 for p in (hit, shape, place))
+    assert [integer(hit[k], 0) for k in (75, 82, 88, 89)] == [1, 129211, 129200, 129290]
+    def cue(action, suffix):
+        t, = [t for t, _, p in action.events(EFFECT) if text(p[6]).lower().endswith(suffix)]
+        return t
+
+    outburst = dict(contact=at, active=active, radius=integer(shape[11], 0),
+                    shock=cue(stomp, 'dianwei_attack02_spell01_02'),
+                    fracture=cue(stomp, 'dianwei_attack02_spell01'),
+                    recovery=attack_lock(stomp), clip=stomp.duration)
+
+    # The first step uses a signed displacement. Only the second step
+    # targets slot 1 with matching near and far stop offsets.
+    (start, span, lift), (dash, travel, drop) = leap.events(0xd7ed222f)
+    assert start+span < dash and 8 not in lift and drop[8] == bytes([1])
+    assert all(integer(p[0], 0) == 0 and integer(p[7], 0) == 1 for p in (lift, drop))
+    assert drop[9] == drop[10]
+    offset, = unpack_from('<i', drop[9])
+    retreat, = unpack_from('<i', lift[9])
+    assert offset < 0 and retreat < 0
+    # The shape and both contact events have the same dependency on
+    # completion of the targeted movement, unlike the absolute FX clock.
+    assert leap.tracks[23][0] == 0xd7ed222f
+    for index, kind in enumerate((0xb0bf3fe9, SHAPE, CONTACT, CONTACT), 29):
+        tag, track = leap.tracks[index]
+        assert tag == kind and unpack_from('<IIB', track, 10) == (1, 23, 1)
+    (delay, _, box), = leap.events(SHAPE)
+    (spawn_at, life, place), _ = leap.events(0xb0bf3fe9)
+    contacts = list(leap.events(CONTACT))
+    assert len(contacts) == 2 and spawn_at == delay
+    assert all(t == delay and d == life and integer(p[75], 0) == 1 for t, d, p in contacts)
+    assert all(integer(p[0], 0) == 2 for p in (box, place, contacts[0][2], contacts[1][2]))
+    assert [integer(contacts[1][2][k], 0) for k in (88, 89, 90)] == [129300, 129309, 129330]
+    lateral, height, forward = unpack_from('<iii', box[2])
+    width, _, depth = unpack_from('<iii', box[3])
+    assert lateral == height == integer(box[1], 0) == 0
+    fury = dict(start=start, lift=span, retreat=-retreat, dash=dash, travel=travel,
+                offset=-offset, delay=delay, active=life, width=width, depth=depth,
+                forward=forward, impact=cue(leap, 'dianwei_attack03_spell01_02'),
+                recovery=attack_lock(leap), clip=leap.duration)
+    return dict(outburst=outburst, fury=fury, sources=[stomp.source, leap.source])
+
+
 def lu_bu():
     root = 'prefab_characters/prefab_hero/123_lvbu/skill/'
     sources = []
@@ -1513,6 +1567,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'dian-wei-actions.js', 'dianWeiActions', dian_wei(), check)
     write_asset(ASSETS/'lu-bu-actions.js', 'luBuActions', lu_bu(), check)
     write_asset(ASSETS/'zhaojun-actions.js', 'zhaojunActions', zhaojun(), check)
     write_asset(ASSETS/'kaizer-actions.js', 'kaizerActions', kaizer(), check)
