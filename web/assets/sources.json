@@ -6540,38 +6540,6 @@
     "key": "bfe35ce80d211563",
     "sha256": "62dd5e98616dad9c37303365d41a721430c0e0efd2777db740e0a083fa08527f"
   },
-  "liu-shan/spin/Mesh": {
-    "key": "a488c127f60801e7",
-    "sha256": "24583a9b3d03cd39d1986b93ea0a197401dfab98cb24c02b22d23c1310189faa"
-  },
-  "liu-shan/spin/Material": {
-    "key": "d55af95ca70b5bfd",
-    "sha256": "480c0c1a5bd1976f0f0321388a13c3901b534357daeb8510f3236473532e6a9e"
-  },
-  "liu-shan/spin/Texture2D": {
-    "key": "6a02730b78d84397",
-    "sha256": "2f6b7e2d965a9017ead17c530695b65c6ff458d485f93b501788075caeee12e8"
-  },
-  "liu-shan/spin/prefab": {
-    "key": "fc048e192e81ce10",
-    "sha256": "e57b01e06e54c2b4df2ac706eac726c836bba90c30103fdceb2f74265e2dce35"
-  },
-  "liu-shan/rim/Mesh": {
-    "key": "fc5b47a42e49da25",
-    "sha256": "3d1a18c65931bae51cf27cdff2996c1267fdaf711684257688931be10e39880d"
-  },
-  "liu-shan/rim/Material": {
-    "key": "631bd14551917341",
-    "sha256": "a52bfc67cdc6dd34bbe656a72223c4fdb994e22cb978ee3d2a965a94dcbf7483"
-  },
-  "liu-shan/rim/Texture2D": {
-    "key": "ca6200db5870015c",
-    "sha256": "aa7aed79dc99352492485de9212dc4881278dbb901fd23da3212bde8836cdc19"
-  },
-  "liu-shan/rim/prefab": {
-    "key": "fc048e192e81ce10",
-    "sha256": "e57b01e06e54c2b4df2ac706eac726c836bba90c30103fdceb2f74265e2dce35"
-  },
   "xiao-qiao/fan/Mesh": {
     "key": "80597ec4124c6435",
     "sha256": "1722d5ff060af8c814c7da88db1256cd2822f6d43534e7dd25670704187db99c"
@@ -22811,5 +22779,103 @@
     "key": "2038c120b28850fc",
     "sha256": "c157b7d5d24ff211a346faf46e6dda4d83b09166f2d63ca6177fd4d0f06a1ab4",
     "prefab": "XiangYu_attack_spell01_LOD4"
+  },
+  "liu-shan/rotor/band/Texture2D": {
+    "key": "1377c677e11c718b",
+    "sha256": "3ef1d371e16b79be71768ab6bfbf34ca7744376ce379f2dccaffe0d3b0539637"
+  },
+  "mech-band.png": {
+    "key": "4c3ddee39ed053c1",
+    "sha256": "1ba79fd3452be190fd643ad0dc750c394acc4df1a5acbd2784f04303ecfa0baf",
+    "match": "visual"
+  },
+  "liu-shan/rotor/inner/Texture2D": {
+    "key": "48065d515a9edcbe",
+    "sha256": "8c18d8c4eca3d96ea726b2251cab3cedea57cd56f9909be82215b675a38e6927"
+  },
+  "mech-inner.png": {
+    "key": "ffc7b84a4d9f7fd2",
+    "sha256": "f5a456beb448e5490b3eabedb9c61599f99a43b5b6f8659336cfe375b104bcf9",
+    "match": "visual"
+  },
+  "liu-shan/rotor/noise/Texture2D": {
+    "key": "6a02730b78d84397",
+    "sha256": "2f6b7e2d965a9017ead17c530695b65c6ff458d485f93b501788075caeee12e8"
+  },
+  "mech-noise.png": {
+    "key": "a1d46d5c53ed6af0",
+    "sha256": "791be8733ea78081f7e05cda4babe6a6cb01802f471be5294595d889b6675723",
+    "match": "visual"
+  },
+  "liu-shan/rotor/rim/Texture2D": {
+    "key": "ca6200db5870015c",
+    "sha256": "aa7aed79dc99352492485de9212dc4881278dbb901fd23da3212bde8836cdc19"
+  },
+  "mech-rim.png": {
+    "key": "7061591662ef067c",
+    "sha256": "54f83ab470e55de1dc4faa0861fb60b84bc728f62eb3f8b06816f9fb3694db7b",
+    "match": "visual"
+  },
+  "liu-shan/rotor/streak/Texture2D": {
+    "key": "de19f49ecc91323c",
+    "sha256": "3f99357fa5613d475c396ffc21d6e19cbe86a1fcf1f6a0d3d5cf1bbdfd4ecc54"
+  },
+  "mech-streak.png": {
+    "key": "140cb997c683631f",
+    "sha256": "b367afd5007855bf9d22f2def48953f1ee315f19d869bbc299cc0118a031a186",
+    "match": "visual"
+  },
+  "liu-shan/rotor/wind/Texture2D": {
+    "key": "8d06e98b3f0bfbd8",
+    "sha256": "e0559a20677136b4aaac9bf22d53a0ba7f4732543957e7bb3d5cf7334837a823"
+  },
+  "mech-wind.png": {
+    "key": "9cd6d302ce65d990",
+    "sha256": "0a74f64e561e2b7f66895ba6a993f100ccbd49c288294d5db17467c509577fda",
+    "match": "visual"
+  },
+  "liu-shan/rotor/Controller": {
+    "key": "0c58ceb29e3b75b7",
+    "sha256": "aa3f5fb9ea567e3325acbe9d974527ba6361162cf4f0d189dfc85e37b65b214f"
+  },
+  "liu-shan/rotor/AnimationClip": {
+    "key": "f389a494c167c988",
+    "sha256": "16795a225334d973898422baefa71856d9e9fe6a63a0c5b9a4da34391f58a382"
+  },
+  "liu-shan/rotor/ring/Mesh": {
+    "key": "a488c127f60801e7",
+    "sha256": "24583a9b3d03cd39d1986b93ea0a197401dfab98cb24c02b22d23c1310189faa"
+  },
+  "liu-shan/rotor/rim/Mesh": {
+    "key": "fc5b47a42e49da25",
+    "sha256": "3d1a18c65931bae51cf27cdff2996c1267fdaf711684257688931be10e39880d"
+  },
+  "liu-shan/rotor/wind/Mesh": {
+    "key": "5e3260278c80124c",
+    "sha256": "ee00f8a60914844c4465837eb4cbb0daa434091000daf8d28e29b54a7770782f"
+  },
+  "liu-shan/rotor/keji/Material": {
+    "key": "d55af95ca70b5bfd",
+    "sha256": "480c0c1a5bd1976f0f0321388a13c3901b534357daeb8510f3236473532e6a9e"
+  },
+  "liu-shan/rotor/keji02/Material": {
+    "key": "4aa18714d8dc6946",
+    "sha256": "557a6c859f52317d122ebcc7ebfab562b3803e508dd1838f3a4d7f73a7625ffb"
+  },
+  "liu-shan/rotor/ray/Material": {
+    "key": "631bd14551917341",
+    "sha256": "a52bfc67cdc6dd34bbe656a72223c4fdb994e22cb978ee3d2a965a94dcbf7483"
+  },
+  "liu-shan/rotor/wind001/Material": {
+    "key": "f14ded078322a51c",
+    "sha256": "bf17292699ba32fc138b47504a763f957ee7f53dff8e71cfbec219185159d0df"
+  },
+  "liu-shan/rotor/standard": {
+    "key": "fc048e192e81ce10",
+    "sha256": "e57b01e06e54c2b4df2ac706eac726c836bba90c30103fdceb2f74265e2dce35"
+  },
+  "liu-shan/rotor/eco": {
+    "key": "17f0cc6865941566",
+    "sha256": "1b920ead55ebc5e93c2e320895554b04e362f5f24caad22f13d386a441fdf502"
   }
 }

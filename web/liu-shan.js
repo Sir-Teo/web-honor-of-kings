@@ -8,6 +8,9 @@ import {disable} from './rewards.js'
 import {exposeAttack} from './vision.js'
 import {beginCastMotion} from './cast-motion.js'
 
+const spinTicks=6,spinInterval=.5
+export const spinDuration=spinTicks*spinInterval
+
 export const repairAmount=u=>280+(u.level-1)*28
 export const mechShield=u=>650+130*(u.ranks[0]-1)+.16*(u.bonus?.health||0)
 export const mechSpeed=(u,t)=>u.overcharge>t?(.5+.1*(u.ranks[0]-1))*(u.overcharge-t)/3:0
@@ -86,11 +89,11 @@ export function advanceMech(g,u){
     g.effect('hammer',jump,jump,'#ffdc8b',.42,3).mech=true
     for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
   }
-  while(spin&&spin.count<6&&t>=spin.start+.5*(spin.count+1)){
+  while(spin&&spin.count<spinTicks&&t>=spin.start+spinInterval*(spin.count+1)){
     spin.count++
     const slow=spin.count%2===0
     g.effect('ring',u,u,'#8ffaff',.28,5).mech=true
     for(const e of mechTargets(g,u,2))impact(g,u,e,2,spin.damage,slow)
-    if(spin.count===6)u.mechSpin=null
+    if(spin.count===spinTicks)u.mechSpin=null
   }
 }

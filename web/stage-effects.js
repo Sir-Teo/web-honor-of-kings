@@ -28,6 +28,7 @@ import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease} from './daji.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {mechPools} from './mech-effects.js'
+import {spinDuration} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
 import {oakBow,oakRelease,oakLast} from './oak-bolt.js'
 import {oakSpeed} from './projectiles.js'
@@ -94,7 +95,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,114,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -195,7 +196,7 @@ export async function stageEffects(body,id,quality){
     place('wake',x,y,z,.47,k,pitch)
     place('bolt',x,y,z,1.1,k,pitch)
   }
-  function mech(slot,t,leftClips){
+  function mech(slot,t,leftClips,progress){
     if(!slot){
       if(leftClips>0)place('charge',0,1.4,0,5.5,.46,0,3*t)
       else if(t<20/30)place('warning',0,.08,1.45,1.45,.75)
@@ -207,11 +208,7 @@ export async function stageEffects(body,id,quality){
       }
       const age=t-14/30
       if(age>=0&&age<.48)place('claw',0,1,2,.27+.22*age,fade(age,.48),0,5*age)
-    }else{
-      const k=fade(t,121/30)
-      place('spin',0,.12,0,3.2,k,-Math.PI/2,t*9)
-      place('rim',0,.2,0,.51,.55*k,-Math.PI/2,-t*6)
-    }
+    }else pools.rotor.draw(progress*spinDuration,null,0,reduced?.matches)
   }
   function clock(slot,t,span,camera){
     function billboard(key,size,alpha){
@@ -416,7 +413,7 @@ export async function stageEffects(body,id,quality){
       if(id===106)storm(slot,t,span,camera)
       if(id===109)daji(slot,t,span,camera)
       if(id===174)yu(slot,t,span,camera)
-      if(id===114)mech(slot,t,leftClips)
+      if(id===114)mech(slot,t,leftClips,progress)
     }
     for(const pool of Object.values(pools))pool.finish()
   }

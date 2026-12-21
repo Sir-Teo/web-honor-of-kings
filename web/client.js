@@ -19,6 +19,7 @@ import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
+import {spinDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
@@ -471,6 +472,7 @@ function draft(library=false,setup){
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
       const rush=pick.id===129&&skillSlot===0
       const duration=song?(skillSlot===0?hymnDuration:tuneDuration):
+        pick.id===114&&skillSlot===2?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?rushLock:previewSwing):

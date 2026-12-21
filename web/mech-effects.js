@@ -1,22 +1,24 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {loadRotor} from './mech-spin.js'
 
-export async function mechPools(scene){
+export async function mechPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [data,light,ring,impact,trail]=await Promise.all([
-    fetch('assets/liu-shan.json').then(r=>r.json()),
+  const base=fetch('assets/liu-shan.json').then(r=>r.json())
+  const [data,rotor,light,ring,impact,trail]=await Promise.all([
+    base,base.then(d=>loadRotor(scene,d.rotor,quality,loader)),
     ...['kaizer-trail','thunder-ring','hammer-impact','arthur-trail'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={}
-  for(const [name,map] of Object.entries({charge:light,warning:ring,ground:impact,claw:trail,spin:light,rim:light})){
+  const pools={rotor}
+  for(const [name,map] of Object.entries({charge:light,warning:ring,ground:impact,claw:trail})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
   return pools
 }
 
 export async function mechEffects(scene,game){
-  const pools=await mechPools(scene)
+  const pools=await mechPools(scene,game.settings.quality)
   function place(name,p,y,yaw,size,opacity){
     const m=pools[name].take(opacity)
     m.position.set(p.x,y,p.y)
@@ -24,17 +26,15 @@ export async function mechEffects(scene,game){
     m.scale.setScalar(size)
     return m
   }
-  return (hidden,visible,displayPoint=u=>u)=>{
+  return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==114||hidden.has(u)||!visible(u))continue
       if(u.overcharge>t&&u.shield>0)place('charge',displayPoint(u),1.6,3*t,6,.55)
       if(u.mechJump)place('warning',u.mechJump,.13,0,3,.45+.7*(t-u.mechJump.start))
       if(u.mechSpin){
-        const age=t-u.mechSpin.start
-        const fade=Math.min(1,age*6,(3-age)*6)
-        place('spin',displayPoint(u),.16,age*9,6.25,.75*fade)
-        place('rim',displayPoint(u),.2,-age*5,1,.38*fade)
+        const {start,face}=u.mechSpin
+        pools.rotor.draw(now-start,displayPoint(u),Math.atan2(face.x,face.y),reduced)
       }
     }
     for(const f of game.fx){

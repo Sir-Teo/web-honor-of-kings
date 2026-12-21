@@ -1,0 +1,103 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [quality,flat] of [['standard',false],['high',true],['eco',false],['eco',true]]){
+      const low=quality==='eco'
+      const p=await browser.newPage({viewport:flat?{width:844,height:390}:{width:1280,height:720},
+        hasTouch:flat,reducedMotion:'no-preference'})
+      const errors=[],requests=new Set()
+      p.on("console",m=>{if(m.type()==="error"&&m.text().includes("Shader"))errors.push(m.text())})
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url());requests.add(r.url().split('/').at(-1))})
+      p.setDefaultTimeout(12000)
+      await p.addInitScript(({quality,flat})=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+        if(flat){
+          const get=HTMLCanvasElement.prototype.getContext
+          HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.startsWith('webgl')?null:get.call(this,kind,...args)}
+        }
+      },{quality,flat})
+      for(const file of ['field','client'])await p.route('**/'+file+'.js',async route=>{
+        const response=await route.fetch()
+        const source=await response.text()
+        const body=file==='client'?source
+          .replace('let t=(now-played)/1000','let t=skillSlot===2 ? .75 : (now-played)/1000')
+          .replace('renderer.render(scene,camera)','window.preview=model;renderer.render(scene,camera)')
+          :source.replace('    poseActors(t,visible)','    poseActors(t,visible);window.frame={flat:!!flat,skillScene,fx,reduced}')
+        await route.fulfill({response,body})
+      })
+      const press=s=>flat?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Liu Shan")')
+      await press('.skills button[title="Take It for a Spin"]')
+      await p.waitForFunction(()=>window.preview?.getObjectByName('ms_CPgt_zy_246')?.visible)
+      const count=low?3:5
+      const stage=await p.evaluate(()=>{
+        const meshes=[]
+        preview.traverseVisible(o=>{
+          if(o.userData.rotor)meshes.push([o.userData.rotor.map.name,o.material.alphaMap?.offset.y])
+        })
+        return meshes
+      })
+      assert.equal(stage.length,count)
+      assert.ok(Math.abs(stage.find(([k])=>k==='mech-band')[1]-.4)<.001)
+      const capture=async name=>{
+        if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'mech-'+quality+(flat?'-flat':'')+name+'.jpg'})
+      }
+      await capture('stage')
+      await press('.draft .back')
+      await p.evaluate(async quality=>{
+        const {Match}=await import('./game.js')
+        const {heroes}=await import('./heroes.js')
+        const {beginRecording,captureFrame,finishRecording}=await import('./map-recording.js')
+        const {replayStage}=await import('./replay-stage.js')
+        const g=new Match(heroes.find(h=>h.id===114),{quality},null,heroes)
+        g.time=30
+        g.bot=g.defend=()=>{}
+        g.wave=Infinity
+        Object.assign(g.player,{x:50,y:50,ranks:[1,1,1],level:4,spawnedAt:0})
+        beginRecording(g)
+        if(!g.cast(g.player,2,{x:1,y:0}))throw Error('cast failed')
+        for(let i=0;i<120;i++){g.tick(1/30);captureFrame(g)}
+        const root=document.createElement('div')
+        root.className='trackField'
+        root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'
+        document.body.append(root)
+        window.stage=await replayStage(root,g,structuredClone(finishRecording(g).field),()=>{})
+      },quality)
+      await p.waitForFunction(()=>{
+        stage.draw(30.75,0)
+        return frame.fx.mech
+      })
+      assert.equal(await p.evaluate(()=>frame.flat),flat)
+      const sample=t=>p.evaluate(t=>{
+        stage.draw(t,0)
+        return frame.skillScene.children.filter(m=>m.visible&&m.userData.rotor)
+          .map(m=>[m.userData.rotor.map.name,...m.quaternion.toArray(),Math.abs(m.scale.x),
+            m.material.map.offset.x,m.material.alphaMap?.offset.x,m.material.alphaMap?.offset.y])
+      },t)
+      const a=await sample(30.75)
+      assert.equal(a.length,count,JSON.stringify(a))
+      assert.ok(Math.abs(a.find(m=>m[0]==='mech-band')[5]*.8033-5)<.03)
+      assert.equal(a.filter(m=>m[0]==='mech-rim').length,2)
+      await capture('battle')
+      const b=await sample(31.4)
+      for(const k of ['mech-rim','mech-band'])assert.notDeepEqual(a.find(m=>m[0]===k),b.find(m=>m[0]===k))
+      assert.deepEqual(await sample(33.2),[])
+      assert.deepEqual(await sample(30.75),a)
+      await p.emulateMedia({reducedMotion:'reduce'})
+      await p.waitForFunction(()=>frame.reduced.matches)
+      assert.deepEqual(await sample(31.3),await sample(32.1))
+      for(const k of ['inner','wind'])assert.equal(requests.has('mech-'+k+'.png'),!low)
+      await p.evaluate(()=>stage.dispose())
+      assert.deepEqual(errors,[])
+      console.log(quality,flat?'Canvas':'WebGL','spin, replay and reduced motion passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

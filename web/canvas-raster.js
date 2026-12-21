@@ -205,6 +205,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const mat=fx&&map?.matrix.elements
   const wind=mask&&mesh.userData.wind
   const crystal=mask&&mesh.userData.crystalFade
+  const rotor=mask&&mesh.userData.rotor
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
@@ -323,13 +324,23 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
           else if(mask){
-            // Lu Bu's wind shader specifically samples the alpha channel.
-            const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]
-            const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7])
+            // Liu Shan's rim shifts both mask coordinates by the red channel.
+            const shift=rotor?.scroll?rotor.distort*rgba[src]/255:0
+            const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]+shift
+            const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7]+shift)
             const mx=maskPixel(s,mask.w,material.alphaMap.wrapS)
             const my=maskPixel(t,mask.h,material.alphaMap.wrapT)
             const index=(my*mask.w+mx)*4
-            if(crystal){
+            if(rotor?.scroll){
+              R*=mask.rgba[index]/255
+              G*=mask.rgba[index+1]/255
+              B*=mask.rgba[index+2]/255
+              alpha*=mask.rgba[index+3]/255
+            }else if(rotor){
+              const dissolve=Math.min(1,Math.max(0,(mask.rgba[index]/255-rotor.threshold)/rotor.range))
+              if(rgba[src+3]/255*dissolve<rotor.cutoff)continue
+              alpha*=dissolve
+            }else if(crystal){
               // Match the golem highlight shader's smoothstep on the moving green mask.
               const f=Math.min(1,Math.max(0,(mask.rgba[index+1]/255-crystal.threshold)/crystal.width))
               alpha*=f*f*(3-2*f)
