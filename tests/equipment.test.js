@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {popularLoadouts} from '../web/popular-loadouts.js'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -378,3 +379,32 @@ test('every catalog item can lead a custom bot build with incremental income',()
     assert.deepEqual(u.bag.map(i=>items[i].id).sort(),u.botBuild.slice().sort(),name)
   }
 })
+
+for(const [id,ids] of [
+  [169,[1425,1126,1136,1133,1141,1155]],
+  [112,[1425,1135,1133,1155,1126,1138]],
+  [174,[1425,1133,1136,1155,11210,1141]]
+]){
+  const hero=heroes.find(h=>h.id===id)
+  test(hero.name+' spends the same opening gold in Quick Buy and on the default bot plan',()=>{
+    const player=new Match(hero,{arcana:{}}).player,bot=new Match(hero,{arcana:{}}).player
+    const plan=buildFor(hero,null,'flash')
+    assert.deepEqual(plan,ids)
+    assert.deepEqual(plan,popularLoadouts(hero)[0].builds[id])
+    for(const [income,item,cost] of [[0,1411,250],[400,1425,450]]){
+      player.gold+=income
+      bot.gold+=income
+      const offer=recommend(player,plan)
+      assert.deepEqual(offer,{i:indexOf(item),cost})
+      assert.ok(purchase(player,offer.i))
+      autoBuy(bot)
+      assert.deepEqual(bot.bag,player.bag)
+      assert.equal(bot.gold,player.gold)
+      assert.equal(bot.speed,player.speed)
+    }
+    const custom=[1422,1131,1132,1133,1325,1226]
+    assert.deepEqual(buildFor(hero,{[id]:custom},'flash'),custom)
+    assert.equal(buildFor(hero,null,'smite')[0],1533)
+    assert.equal(buildFor({...hero,lane:'Roaming'},null,'flash')[0],1723)
+  })
+}

@@ -134,10 +134,21 @@ async function run(){
       await p.waitForSelector('.equipment',{state:'hidden'})
       assert.match(await p.innerText('#botGear li:first-child'),/Ruby/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/customGear'+width+'.jpg'})
-      await press('[data-side="1"][data-lane="Farm Lane"]')
-      const lastItem='#botGear li:last-child button'
-      if(touch)await press(lastItem)
-      else{await p.focus(lastItem);await p.keyboard.press('Enter')}
+      // The shuffled draft always includes at least one Sunchaser user.
+      let upgradeSide
+      for(const side of [0,1]){
+        const slot='[data-side="'+side+'"][data-lane="Farm Lane"]'
+        await press(slot)
+        const hero=await p.innerText(slot+' span')
+        const second={'Hou Yi':'Doomsday','Luban No.7':'Sparkforged Dagger','Consort Yu':'Eternity Blade'}[hero]
+        assert.ok((await p.innerText('#botGear li:nth-child(2)')).includes(second),hero)
+        if(hero==='Luban No.7')assert.doesNotMatch(await p.innerText('#botGear'),/Sunchaser/)
+        else upgradeSide=slot
+      }
+      await press(upgradeSide)
+      const sunchaser='#botGear li button:has-text("Sunchaser")'
+      if(touch)await press(sunchaser)
+      else{await p.focus(sunchaser);await p.keyboard.press('Enter')}
       const info=await p.innerText('.botItem')
       assert.match(info,/Sunchaser/)
       assert.match(info,/Recipe · 270 gold to combine/)
@@ -146,7 +157,7 @@ async function run(){
       assert.ok(await p.locator('.botItem article').evaluate(el=>el.clientHeight>65&&el.scrollWidth<=el.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/botItem'+width+'.jpg'})
       await press('.botItem button')
-      assert.ok(await p.locator(lastItem).evaluate(el=>el===document.activeElement))
+      assert.ok(await p.locator(sunchaser).evaluate(el=>el===document.activeElement))
       await press('[data-side="1"][data-lane="Roaming"]')
       assert.match(await p.innerText('#botGear'),/Guardian|Crimson Shadow/)
       assert.equal(await p.locator('#swapLanes option:enabled').count(),4)

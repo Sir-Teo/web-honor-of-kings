@@ -1,3 +1,4 @@
+import {popularLoadouts} from './popular-loadouts.js'
 import {movementScale} from './movement.js'
 import {actives} from './active-items.js'
 import {bootNotes,bootScale} from './boots.js'
@@ -335,6 +336,7 @@ export function spentSanctuary(u){
 
 export function refreshGear(u){equip(u,u.bag)}
 // Final slots only. Quick buy walks recipes using the player's current inventory.
+const farmPlans=Object.fromEntries([169,112,174].map(id=>[id,popularLoadouts({id})[0].builds[id]]))
 function rolePlan(hero,common){
   const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
   const jungle=common?common==='smite':hero.lane==='Jungle'
@@ -345,10 +347,12 @@ function rolePlan(hero,common){
     if(magic)return 'RoamSupport'
     return hero.role==='Marksman'?'RoamMarksman':'RoamPhysical'
   }
+  if(farmPlans[hero.id])return hero.id
   if(hero.id===142)return 'Angela'
   return hero.id===537?'Mage':hero.role
 }
 const defaults={
+  ...farmPlans,
   RoamTank:[1724,1422,1333,1335,1341,1347],
   LianPo:[1724,1422,1333,1335,1328,1347],
   RoamSupport:[1747,1423,1226,1325,1231,1232],
@@ -367,6 +371,8 @@ const defaults={
 }
 // Buy a starter and basic boots before completing the six items shown in
 // Team setup. Each opener feeds the first recipes in its role's plan.
+// The Farm Lane plans start with Boots of Dexterity. Walk that recipe
+// directly so a bot at 300 gold gets the same boots as Quick Buy.
 const openers={
   RoamTank:[1701,1714,1411],LianPo:[1701,1714,1411],
   RoamSupport:[1701,1711,1411],RoamPhysical:[1701,1711,1411],RoamMarksman:[1701,1711,1411],
@@ -374,9 +380,9 @@ const openers={
   Support:[1211,1411,1214],Angela:[1211,1411,1214],Mage:[1211,1411,1214],
   Tank:[1311,1411,1325],Marksman:[1111,1411,1121],Fighter:[1111,1411,1122],Assassin:[1111,1411,1124]
 }
-const lateUpgrades={RoamTank:1351,LianPo:1350,Angela:1242,Marksman:1156,Fighter:1157}
+const lateUpgrades={RoamTank:1351,LianPo:1350,Angela:1242,Marksman:1156,169:1156,174:1156,Fighter:1157}
 const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
-  const plan=[...openers[role],...ids]
+  const plan=[...(openers[role]??[]),...ids]
   if(lateUpgrades[role])plan.push(lateUpgrades[role])
   return [role,plan.map(indexOf)]
 }))
