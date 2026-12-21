@@ -60,13 +60,18 @@ class Action:
             offset += size
         assert raw[offset:] == b'\x34\x12\x00\x00'
 
-    def events(self, kind, bindings=None, *, selectors=False):
+    def events(self, kind, bindings=None, *, selectors=False, exclude=None):
         for tag, track in self.tracks:
-            if tag != kind or track[0] != 0 or integer(track, 1) == 0:
+            if tag != kind or track[0] != (11 if exclude else 0) or integer(track, 1) == 0:
                 continue
             assert integer(track, 1) == 1 or selectors and integer(track, 1) == 0x10001
             # Some effects have separate copies for each side.
             offset = 14+5*integer(track, 10)
+            if exclude:
+                n = integer(track, offset)
+                if n != len(exclude) or unpack_from(f'<{n}I', track, offset+4) != exclude:
+                    continue
+                offset += 4+n*4
             count = integer(track, offset)
             offset += 4
             for _ in range(count):
@@ -847,6 +852,100 @@ def battlefield():
     return dict(**result, sources=sources)
 
 
+def angela():
+    sources = []
+    root = 'prefab_characters/prefab_hero/142_caiwenji/skill/'
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def lock(a):
+        (end, _, _), = a.events(0x0d544a85)
+        assert any(t == 0 and d == end for t, d, _ in a.events(0x83c28ced))
+        assert any(t == 0 and d == end for t, d, _ in a.events(0x6c29c8ce))
+        return end
+
+    def box(shape):
+        assert integer(shape[1], 0) == 0
+        width, _, depth = unpack_from('<iii', shape[3])
+        offset = unpack_from('<iii', shape[2])[2] if 2 in shape else 0
+        return dict(width=width, depth=depth, offset=offset)
+
+    def fireball(a):
+        (start, _, spawn), = a.events(0xb0bf3fe9)
+        (at, _, shape), = a.events(SHAPE)
+        assert start == at == 0 and integer(spawn[0], 0) == integer(shape[0], 0) == 2
+        side, height, forward = unpack_from('<iii', spawn[26])
+        hits = list(a.events(CONTACT))
+        assert len(hits) == 2 and all(integer(p[88], 0) == 142100 for _, _, p in hits)
+        (delay, duration, path), (alt, length, other) = a.events(MOTION, {3: '_TargetPos'}, selectors=True)
+        assert delay == alt and duration == length and integer(path[0], 0) == 2
+        assert path[23] == other[23] and integer(other[22], 0) == 17000
+        # The first track has all three special-mode conditions off.
+        tracks = [b for tag, b in a.tracks if tag == MOTION and not b[0] and integer(b, 1)]
+        assert [[b[18+5*i] for i in range(integer(b, 10))] for b in tracks] == [[0]*3, [1]*3]
+        return side, dict(**box(shape), height=height, forward=forward, release=delay,
+                          duration=duration, speed=integer(path[22], 0), acceleration=integer(path[23], 0))
+
+    launch = read('b6dce0f3c45d047d')
+    assert [(t, text(p[3]).lower()) for t, _, p in launch.events(LAUNCH)] == [
+        (0, root+'s1b'+str(i)) for i in range(1, 6)]
+    shots = [fireball(read(k)) for k in ('a5b800ab978faeec', '260d81fcd49d9f05', 'a7c05e1a15f0a5a0',
+                                         '2056efae521b5b0a', 'a18740cc93c05468')]
+    offsets = sorted(side for side, _ in shots)
+    assert offsets == [-2000, -1000, 0, 1000, 2000] and all(p == shots[0][1] for _, p in shots)
+    barrage = dict(**shots[0][1], offsets=offsets, recovery=lock(launch))
+
+    def vortex(a):
+        (_, _, orb), (_, _, area) = a.events(SHAPE)
+        (_, _, spawn), (_, _, field) = a.events(0xb0bf3fe9)
+        (_, _, path), = a.events(0x65e132b6)
+        (at, duration, drift), = a.events(MOTION)
+        assert integer(orb[0], 0) == integer(path[0], 0) == integer(spawn[0], 0) == 2
+        assert integer(area[0], 0) == integer(drift[0], 0) == integer(field[0], 0) == 3
+        assert 1 not in area and at == 0 and integer(path[24], 0) == 142291
+        hits = [(t, d, integer(p[4], 0), integer(p[88], 0)) for t, d, p in a.events(CONTACT)]
+        assert hits == [(0, duration, 500, skill) for skill in (142200, 142101)]
+        assert integer(drift[22], 0)*duration == integer(drift[16], 0)*1000
+        return dict(**box(orb), height=unpack_from('<iii', spawn[26])[1],
+                    speed=integer(path[41], 0), distance=integer(path[36], 0),
+                    radius=integer(area[11], 0), drift=integer(drift[22], 0),
+                    duration=duration, interval=hits[0][2])
+
+    cast = read('358860a2070bc182')
+    (release, _, child), = cast.events(LAUNCH)
+    assert text(child[3]).lower() == root+'s2b1'
+    assert [(t, d) for t, d, _ in cast.events(WINDUP)] == [(0, release)]
+    cinders = vortex(read('a6a86f9654e2f1e6'))
+    assert cinders == vortex(read('4e11a9d91c8d9fe6'))
+    cinders.update(release=release, recovery=lock(cast))
+
+    beam = read('f095c06a024f39f9')
+    (start, duration, hit), (burn, length, passive) = beam.events(CONTACT)
+    assert integer(hit[88], 0) == 142300 and integer(passive[88], 0) == 142101
+    assert start == burn and duration == length and hit[4] == passive[4]
+    assert start+duration == lock(beam)
+    # The base shape is selected when all three optional modifiers are absent.
+    shapes = [b for tag, b in beam.tracks if tag == SHAPE]
+    assert [unpack_from('<IB', shapes[0], 14+i*5) for i in range(3)] == [(21, 0), (22, 0), (23, 0)]
+    assert all(beam.tracks[i][0] == 0x75032941 for i in range(21, 24))
+    assert [integer(p[35], 0) for _, _, p in beam.events(0x75032941)] == [585510, 585511, 585512]
+    at, _, shape = next(beam.events(SHAPE))
+    assert at == start and integer(shape[0], 0) == 2
+    (_, _, _), (zero, cancel, _), (split, tail, _) = beam.events(0x6c29c8ce)
+    assert zero == 0 and split == cancel and split+tail == lock(beam)
+    # Read the default animation rows, excluding the three alternate outfits.
+    clips = [(t, d, text(p[1])) for t, d, p in beam.events(0x9ff39e9b, exclude=(14207, 14208, 14211))]
+    assert [name for _, _, name in clips] == ['Spell3_1']+['Spell3_2']*6+['Spell3_3']
+    assert clips[0][0] == 0 and clips[-1][0] == start+duration
+    assert all(t+d == n for (t,d,_), (n,_,_) in zip(clips, clips[1:]))
+    brilliance = dict(**box(shape), start=start, duration=duration, interval=integer(hit[4], 0),
+                      cancel=cancel, clips=[d for _, d, _ in clips])
+    return dict(barrage=barrage, cinders=cinders, beam=brilliance, sources=sources)
+
+
 def sun_bin():
     # Match the hero paths, not the similarly named CooperationMode actions.
     root = 'prefab_characters/prefab_hero/118_sunbin/skill/'
@@ -916,6 +1015,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'angela-actions.js', 'angelaActions', angela(), check)
     write_asset(ASSETS/'sun-bin-actions.js', 'sunBinActions', sun_bin(), check)
     write_asset(ASSETS/'devara-actions.js', 'devaraActions', devara(), check)
     write_asset(ASSETS/'ranged-actions.js', 'rangedActions', ranged_actions(), check)
