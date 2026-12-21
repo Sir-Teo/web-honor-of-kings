@@ -1,3 +1,4 @@
+import {bladeSpeed,bladeRested} from './movement.js'
 import {targetable} from './targeting.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
@@ -19,7 +20,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const armorAttack=(u,t)=>u.armorUntil>t?50+50*u.ranks[2]:0
 export const armorBlock=u=>30+30*u.ranks[2]
 export function kaizerFlatMove(u,t){
-  const rested=u.ranks[1]&&u.combatUntil<=t?8+2*u.ranks[1]:0
+  const rested=bladeRested(u,t)?bladeSpeed(u):0
   return rested+(u.armorUntil>t?50:0)
 }
 

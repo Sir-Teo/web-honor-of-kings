@@ -8,5 +8,6 @@ export const bootNotes={
 }
 
 export const bootScale=u=>1+(u.level-1)/14
-export const windSpeed=(u,t)=>u.boots===1426&&!(u.lastFight>t-5)?35*bootScale(u):0
+export const windBonus=u=>u.boots===1426?35*bootScale(u):0
+export const windSpeed=(u,t)=>u.lastFight+5>t+1e-8?0:windBonus(u)
 export const controlDuration=(u,t)=>(u.iceArmor?.9:1)*(u.boots===1422?.75:1)*(u.rageUntil>t?.85:1)

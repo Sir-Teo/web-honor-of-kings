@@ -2,7 +2,8 @@ import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent} from './experience.js'
 import {healthRegen} from './progression.js'
-import {movementScale,rangePoints} from './movement.js'
+import {windSpeed} from './boots.js'
+import {movementScale,rangePoints,bladeSpeed,bladeRested} from './movement.js'
 import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
@@ -163,7 +164,8 @@ function stats(g){
     if(p.empowered>g.time)list.push(['Forward dash',rangePoints(p.hero.range)])
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
     if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])
-    if(p.ranks[1]&&g.time>=p.combatUntil)list.push(['Blade Tempest','+1% HP and MP per second'])
+    if(bladeRested(p,g.time))list.push(['Blade Tempest movement speed','+'+bladeSpeed(p)],
+      ['Blade Tempest','+1% HP and MP per second'])
   }
   if(p.hero.id===174){
     const tier=yuTier(p,g.time)
@@ -172,6 +174,7 @@ function stats(g){
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=fountainSpeed(p,g.time)
   if(boost)list.push([insideFountain(p,p.team)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
+  if(windSpeed(p,g.time))list.push(['Divine Wind movement speed','+'+Math.round(windSpeed(p,g.time))])
   if(wingSpeed(p,g.time))list.push(['Golden Winged Blessing movement speed','+'+Math.round(wingSpeed(p,g.time))])
   if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])

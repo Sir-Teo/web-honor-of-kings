@@ -1,6 +1,6 @@
 import {skillDrain} from './weapons.js'
 import {healthRegen} from './progression.js'
-import {buildMovePoints,rangePoints} from './movement.js'
+import {buildMovePoints,rangePoints,restedBonus,restedMovePoints} from './movement.js'
 import {reportUnit} from './skill-preview.js'
 import {attackRate,attackInterval} from './attack-speed.js'
 import {controlDuration} from './boots.js'
@@ -20,8 +20,9 @@ function pierce(u,magic){
 // Keep level and learned ranks fixed so the difference between the two
 // columns comes only from the recorded equipment and Arcana.
 export function reportAttributes(record){
-  const columns=[true,false].map(base=>{
-    const u=reportUnit(record,base)
+  const units=[reportUnit(record,true),reportUnit(record,false)]
+  const rested=units.some(restedBonus)
+  const columns=units.map(u=>{
     const rate=attackRate(u,0)
     return {
       'Physical attack':display(basePower(u,0)),
@@ -43,6 +44,7 @@ export function reportAttributes(record){
       'Physical skill lifesteal':percent(skillDrain(u)),
       'Magic lifesteal':percent(u.vamp),
       'Move speed':display(buildMovePoints(u)),
+      ...(rested?{'Speed out of combat':display(restedMovePoints(u))}:{}),
       'Attack range':display(rangePoints(u.hero.range))
     }
   })

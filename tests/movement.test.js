@@ -58,3 +58,43 @@ test('report movement agrees with ground travel through both speed brackets and 
     }
   }
 })
+
+test('level one Kaizer leaves combat on the 150th step with Blade Tempest and Divine Wind together',()=>{
+  const g=new Match(heroes.find(h=>h.id===193),{arcana:{}}),p=g.player
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:48,y:50,gold:700,mana:p.maxMana-120})
+  assert.ok(purchase(p,indexOf(1426)))
+  // 385 base, boots +70, Blade Tempest +10 and Divine Wind +35.
+  // Apply Hunt after flat stats, then attenuate the part over 500.
+  near(g.walkSpeed(p),5.4)
+  const rows=Object.fromEntries(reportAttributes(p).map(([key,...pair])=>[key,pair]))
+  assert.deepEqual(rows['Move speed'],['385','500.4'])
+  assert.deepEqual(rows['Speed out of combat'],['395','540'])
+  g.hurt(g.heroes[5],p,500,false,true)
+  for(let i=1;i<150;i++)g.tick(1/30)
+  near(g.walkSpeed(p),5.004)
+  const mana=p.mana,hp=p.hp
+  g.tick(1/30)
+  near(g.walkSpeed(p),5.4)
+  assert.ok(p.mana>mana&&p.hp>hp)
+  g.input.move={x:1,y:0}
+  for(let i=0;i<30;i++)g.tick(1/30)
+  near(p.x-48,5.4)
+})
+
+test('rank previews and movement reports apply each learned Blade Tempest speed with or without boots',async()=>{
+  const {previewRanks}=await import('../web/skill-preview.js')
+  const {completeOrder}=await import('../web/skill-order.js')
+  const h=heroes.find(h=>h.id===193)
+  const g=new Match(h,{orders:{193:completeOrder()}}),p=g.player
+  Object.assign(p,{x:50,y:50})
+  assert.equal(reportAttributes(p).some(([k])=>k==='Speed out of combat'),false)
+  const rows=previewRanks(h,{},false)[1]
+  for(const [i,bonus] of [10,12,14,16,18,20].entries()){
+    p.ranks[1]=i+1
+    near(100*g.walkSpeed(p),385+bonus)
+    assert.ok(rows[i].details.includes('+'+bonus+' move speed out of combat'))
+    const [,base,build]=reportAttributes(p).find(([k])=>k==='Speed out of combat')
+    assert.deepEqual([+base,+build],[385+bonus,385+bonus])
+  }
+})

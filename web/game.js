@@ -6,7 +6,7 @@ import {healthRegen} from './progression.js'
 import {midOrder,midSpacing} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
-import {heroWalkSpeed,movementScale} from './movement.js'
+import {heroWalkSpeed,movementScale,bladeRested} from './movement.js'
 import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,attackBuffer,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
@@ -2072,7 +2072,7 @@ export class Match{
           if(u.armorHealth&&t>=u.armorUntil){
             u.max-=u.armorHealth;u.armorHealth=0;u.hp=Math.min(u.max,u.hp)
           }
-          if(u.ranks[1]&&t>=u.combatUntil){
+          if(bladeRested(u,t)){
             restore(this,u,dt*u.max*.01)
             u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.01)
           }

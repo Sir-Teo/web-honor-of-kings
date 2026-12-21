@@ -1,3 +1,5 @@
+import {windBonus} from './boots.js'
+
 // Calibrate the browser map to the mid wave's ~52-unit, 15-second
 // march at 350 movement points. Heroes and soldiers share this scale.
 export const movementScale=100
@@ -15,8 +17,15 @@ export function movementPoints(raw){
 // Learned movement that remains active in combat even with no buffs.
 export const wingPassive=u=>u.hero?.id===110&&u.ranks?.[1]?10+5*u.ranks[1]:0
 
-// Loadouts and reports have no fight timer. Include permanent skill ranks,
-// and leave conditional effects (e.g. Divine Wind) to the live HUD.
+// Loadouts and reports have no fight timer. Separate unconditional
+// movement from the speed available after five seconds out of combat.
+export const bladeSpeed=u=>u.hero?.id===193&&u.ranks?.[1]?8+2*u.ranks[1]:0
+export const bladeRested=(u,t)=>u.ranks[1]&&u.combatUntil<=t+1e-8
+export const restedBonus=u=>bladeSpeed(u)+windBonus(u)
+export function restedMovePoints(u){
+  return heroWalkSpeed(u,wingPassive(u)+restedBonus(u),0,1)*movementScale
+}
+
 export function buildMovePoints(u,boost=0){
   return heroWalkSpeed(u,wingPassive(u),boost,1)*movementScale
 }

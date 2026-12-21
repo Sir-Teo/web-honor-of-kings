@@ -1,5 +1,5 @@
 import {skillDrain} from './weapons.js'
-import {buildMovePoints,rangePoints} from './movement.js'
+import {wingPassive,buildMovePoints,rangePoints,restedBonus,restedMovePoints} from './movement.js'
 import {botPreview} from './skill-order.js'
 import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
@@ -21,7 +21,7 @@ function equipment(unit){
     <div>${plan.map(item=>`<img src="${item.icon}" alt="${item.name}" title="${item.name} · ${item.price} gold">`).join('')}</div></div>`
 }
 
-function stats(u){
+function stats(u,rested){
   const {armor=0,resist=0,speed=0,crit,critDamage,pierce,penetration,attack,move,swift,health,mana,amplify,magic,cdr,regen,...other}=u.bonus
   const base=attributes(u.hero,u.level)
   const rows=new Map()
@@ -35,6 +35,7 @@ function stats(u){
   row('Physical defense',base.armor,armor)
   row('Magic defense',base.resist,resist)
   row('Move speed',base.move,buildMovePoints(u)-base.move)
+  if(rested)row('Speed out of combat',base.move,restedMovePoints(u)-base.move)
   row('Attack range',rangePoints(u.hero.range))
   row('Attack speed bonus',base.speed,Math.min(maxSpeedBonus-base.speed,speed),'%')
   const chance=innateCrit(u.hero.id),damage=baseCritDamage(u.hero.id)
@@ -142,11 +143,12 @@ export function showAttributes(dialog,hero,settings,draft){
     prev.disabled=level===1;max.disabled=next.disabled=level===15
     panel.querySelector('small').textContent=count?'Planned gear and Arcana · Before enemy defenses':'Planned ranks with Arcana · Before equipment and defenses'
     if(!panel.hidden)return renderSkills(pair)
-    const left=stats(a),right=b&&stats(b)
+    const rested=pair.some(restedBonus)
+    const left=stats(a,rested),right=b&&stats(b,rested)
     const side=bot&&(draft.teams[1].includes(rival)?'Enemy':'Ally')
     const heading=(h,label)=>`<th><img alt="" src="${art(h)}">${h.name}${bot?`<small>${label}</small>`:''}</th>`
     $('table').classList.toggle('comparing',!!rival)
-    $('thead tr').innerHTML='<th>Attribute</th>'+(rival?heading(hero,'You')+heading(rival,side):'<th>Base</th><th>'+(count?'Bonus':'Arcana')+'</th><th>Total</th>')
+    $('thead tr').innerHTML='<th>Attribute</th>'+(rival?heading(hero,'You')+heading(rival,side):'<th>Base</th><th>'+(count||rested||wingPassive(a)?'Bonus':'Arcana')+'</th><th>Total</th>')
     const names=new Set([...left.keys(),...right?.keys()??[]])
     $('tbody').innerHTML=spells+Array.from(names,name=>{
       const a=left.get(name)
