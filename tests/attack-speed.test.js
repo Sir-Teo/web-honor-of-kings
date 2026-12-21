@@ -142,3 +142,35 @@ test('haste and slows scale every opening contact while preserving the APK sampl
     near(normal.contact*normal.rate,slow.contact*slow.rate)
   }
 })
+
+test('continuous camp and lane attacks keep fractional intervals across 30 Hz steps',()=>{
+  for(const camp of [true,false]){
+    const {g,u}=duel(166)
+    const a=camp?g.camps.find(c=>c.buff==='cheetah'):g.add(1,'minion',{x:52,y:50},4000,10,6)
+    Object.assign(a,{hp:a.max,x:52,y:50})
+    if(!camp)Object.assign(a,{skin:'wizard1',coldAttack:.2,coldUntil:100})
+    const interval=camp?1.35:1.25
+    const starts=[]
+    for(let i=0;i<=30*interval*20;i++){
+      g.tickStart=g.time
+      g.time=i/30
+      g.attack(a,u)
+      if(a.attackAt===g.time)starts.push(i)
+    }
+    assert.deepEqual(starts,Array.from({length:21},(_,i)=>Math.ceil(i*(interval*30))))
+    near(a.next,21*interval)
+  }
+})
+
+test('switching targets or waiting after a camp attack starts a fresh interval',()=>{
+  for(const reset of ['target','idle','life']){
+    const {g,u}=duel(166),a=g.camps.find(c=>c.buff==='cheetah')
+    Object.assign(a,{hp:a.max,x:52,y:50})
+    g.attack(a,u)
+    g.time=(reset==='idle'?42:41)/30
+    g.tickStart=g.time-1/30
+    if(reset==='life')u.life++
+    g.attack(a,reset==='target'?g.heroes[1]:u)
+    near(a.next,g.time+1.35)
+  }
+})

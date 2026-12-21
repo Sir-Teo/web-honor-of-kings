@@ -8,7 +8,7 @@ import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,hol
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -947,10 +947,8 @@ export class Match{
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
     const punch=u.hero?.id===537&&inPunchRange(u,v)
-    if(u.hero){
-      const interval=attackInterval(u.hero.id,rate)
-      u.next=nextHeroAttack(this,u,v,punch?punchInterval(interval):interval)
-    }else u.next=t+unitAttackInterval(u,t)
+    const interval=u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
+    u.next=nextAttackAt(this,u,v,punch?punchInterval(interval):interval)
     u.action='Atk1'
     // Preserve each clip's contact frame as the attack speeds up or slows
     // down. Dashes and Luban's barrage have their own movement or pulse clock.
