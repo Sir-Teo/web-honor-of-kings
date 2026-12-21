@@ -22,6 +22,7 @@ export function matchFields(extra){
       <label>MVP animation<select name="mvpPlayback">
         <option value="full">Full</option><option value="brief">Brief</option><option value="off">Off</option>
       </select></label>
+      <label>Auto-decline surrender votes<input name="autoReject" type="checkbox"></label>
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
       <label>5v5 battle guide<input name="battleGuide" type="checkbox"></label>

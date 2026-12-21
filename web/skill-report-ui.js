@@ -205,5 +205,5 @@ export function skillReports(root,g,view,signal,allowed){
     if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()
     else{preview();chat.update()}
   }
-  return {close,key,update,fit}
+  return {close,key,update,fit,get open(){return !layer.hidden}}
 }

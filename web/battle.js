@@ -24,7 +24,7 @@ import {matchKeys,actionKey,castMode,chargedSkill,mapSkill} from './match-keys.j
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {precisionControl} from './precision.js'
-import {voteDuration} from './surrender.js'
+import {votePanel,bindVote} from './vote-panel.js'
 import {riverPing} from './river-team.js'
 import {cameraDrag,scrollCamera} from './camera.js'
 import {allyKeys,allyPortraits} from './allies.js'
@@ -86,9 +86,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <canvas id="aimInset" width="350" height="210" aria-label="Long-range aim" hidden></canvas>
     <button id="cameraMode" aria-label="Free camera" aria-pressed="false" aria-keyshortcuts="\` Home" title="Toggle free camera (backquote). Use arrows or screen edges to pan. Home follows your hero.">Follow</button>
     <canvas id="mini" aria-keyshortcuts="End" aria-label="Drag to look around. Right-click to walk. Right-click the opening badge or press End to follow the lane guide. Ctrl-right-click to attack-move. Shift-right-click to add a stop." width="240" height="240"></canvas>
-    <div id="vote" hidden>
-      <span role="status"><b></b><small></small></span><div>${'<i></i>'.repeat(5)}</div><progress max="${voteDuration}"></progress>
-    </div>
+    ${votePanel}
     <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)">Practice<small></small></button><button id="comboHud" hidden aria-haspopup="dialog" aria-live="polite"></button>':''}</div>
     <button id="portal" hidden>Teleport</button>
     <section id="portalMap" hidden>
@@ -1004,6 +1002,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     const k=actionKey(e,settings)
+    if(e.shiftKey&&!reports?.open&&!recapOpen()&&!calls.open&&picker.hidden&&aimOwner==null&&vote.key(k,e.repeat)){
+      e.preventDefault()
+      return
+    }
     if(reports?.key(k,e.repeat)){e.preventDefault();return}
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&!contacts.size&&p.hp&&tip.key(k,e.repeat)){
       if(k==='f4'){showDesktop();statuses.close()}
@@ -1188,23 +1190,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       sweeps[i]=turn
     }
   }
-  const vote=$('#vote')
-  function updateVote(){
-    const v=g.vote
-    vote.hidden=!v
-    if(!v)return
-    const text=v.failedAt!=null?'Vote failed':'Surrender'
-    const count=v.failedAt!=null?'':' · '+v.ballots.filter(Boolean).length+'/4'
-    if(vote.firstElementChild.textContent!==text+count){
-      vote.querySelector('b').textContent=text
-      vote.querySelector('small').textContent=count
-    }
-    vote.querySelectorAll('i').forEach((slot,i)=>{
-      slot.classList.toggle('yes',v.ballots[i]===true)
-      slot.textContent=i>=v.ballots.length?'':v.ballots[i]?'✓':'×'
-    })
-    vote.lastElementChild.value=v.failedAt!=null?0:Math.max(0,voteDuration-g.time+v.start)
-  }
+  const vote=bindVote($('#vote'),g,reducedMotion,signal)
   let nextHud=0,endingAt=null,banner,lastRecast=0
   let playResult,crystalAudio
   function results(spotlight=false){
@@ -1361,7 +1347,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     drawPortalMap()
     if(now<nextHud)return
     nextHud=now+100
-    updateVote()
+    vote.update()
     allies.update()
     const opening=view.mapOrders.available()
     if(openingHint.hidden===opening){

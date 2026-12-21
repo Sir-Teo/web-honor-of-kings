@@ -252,6 +252,8 @@ function guide(g,desktop){
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
   lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
+  if(!g.practice)lines.push(desktop?['Shift + Y / N / P','When an ally proposes surrender, vote yes, vote no or encourage the team.']:
+    ['Surrender vote','Tap the fist to encourage your team. Tap the arrow to decline votes for the rest of this match.'])
   if(!desktop)lines.push(['Scoreboard','Tap the score for the report. Hold it for live scores and slide down to compare builds.'])
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   if(!g.practice)lines.push([desktop?'B then K':'Equipment → Key','Inspect gear suggestions against the opposing team. Preorder an item to prioritize it in Quick Buy.'])
