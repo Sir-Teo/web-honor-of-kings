@@ -15,7 +15,8 @@ export function roamRecipient(g,owner){
 }
 
 const scale=u=>1+(u.level-1)/14
-const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=8)
+export const roamRange=8
+const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=roamRange)
 const fighting=(u,t)=>u.heroCombat>t-1
 
 const recharge=50

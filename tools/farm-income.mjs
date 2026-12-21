@@ -7,14 +7,23 @@ import {passiveGold} from '../web/economy.js'
 import {dist} from '../web/kits.js'
 import {covered} from '../web/structures.js'
 import {sideRewards} from '../web/portal.js'
+import {roamRange} from '../web/roaming.js'
 import {laneShareRadius} from '../web/farming.js'
 
 const opening=process.argv.includes('--opening')
 const seconds=process.argv.includes('--two-minutes')?120:opening?150:600
 const samples=[],waves=[],level4=[]
+const escorts=process.argv.includes('--escort')?[]:null
 const roles=process.argv.includes('--roles')
 for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   const players=roles?g.heroes:g.heroes.filter(h=>h.hero.lane==='Farm Lane').sort((a,b)=>a.team-b.team)
+  const pairs=escorts&&players.filter(h=>h.hero.lane==='Farm Lane').map(h=>{
+    const support=g.heroes.find(u=>u.team===h.team&&u.hero.lane==='Roaming')
+    const row={draft:offset,team:h.team,carry:h.hero.name,support:support.hero.name,
+      seconds:0,together:0,combat:0,covered:0,lost:0,solo:0,deaths:0}
+    escorts.push(row)
+    return {h,support,row}
+  })
   const rows=players.map(h=>({draft:offset,team:h.team,hero:h.hero.name,player:h===g.player,
     ...(roles?{lane:h.hero.lane}:{}),
     farm:0,otherLane:0,jungle:0,falcon:0,sprite:0,boss:0,tower:0,heroGold:0,teamfight:0,
@@ -78,6 +87,11 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
         const outcome=gold>0?(h===u?'finishes':'shared'):!h.hp?'dead':
           dist(h,v)<laneShareRadius+3?'nearMiss':'away'
         r[outcome]++
+        if(pairs&&g.time>=240&&h.hero.lane==='Farm Lane'&&gold<=0){
+          const pair=pairs.find(p=>p.h===h)
+          pair.row.lost++
+          if(u===pair.support)pair.row.solo++
+        }
         if(trace&&h.hero.lane==='Farm Lane'){
           trace[outcome]++
           trace.gold+=gold
@@ -98,11 +112,22 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   const waiting=opening?new Set(players.filter(h=>h.hero.lane==='Farm Lane')):null
   for(let i=0;i<seconds*tickRate&&g.winner===null;i++){
     g.tick(1/tickRate)
+    if(pairs&&g.time>=240&&(i+1)%tickRate===0)for(const {h,support,row} of pairs){
+      if(!h.hp)continue
+      const nearby=support.hp>0&&dist(h,support)<=roamRange
+      row.seconds++
+      if(nearby)row.together++
+      if(h.heroCombat>g.time-3){
+        row.combat++
+        if(nearby)row.covered++
+      }
+    }
     if(waiting?.size)for(const h of waiting)if(h.level>=4){
       level4.push(g.time)
       waiting.delete(h)
     }
   }
+  if(pairs)for(const {support,row} of pairs)row.deaths=support.deaths
   for(const [i,h] of players.entries()){
     const r=rows[i]
     r.seconds=Math.floor(g.time+1e-8)
@@ -140,6 +165,15 @@ console.log(active.length,'of',samples.length,roles?'heroes':'Farm Lane heroes',
 if(process.argv.includes('--heroes')){
   const heroes=[...new Set(active.map(r=>r.hero))].sort()
   console.table(heroes.map(hero=>breakdown({hero},active.filter(r=>r.hero===hero))))
+}
+if(escorts&&seconds>240){
+  const complete=new Set(active.map(r=>r.draft)),pairs=escorts.filter(r=>complete.has(r.draft))
+  if(process.argv.includes('--details'))console.table(pairs)
+  const count=field=>pairs.reduce((sum,pair)=>sum+pair[field],0)
+  const percent=(n,d)=>count(d)?+(100*count(n)/count(d)).toFixed(1):null
+  console.table([{pairs:pairs.length,nearbyPercent:percent('together','seconds'),
+    combatPercent:percent('covered','combat'),missed:count('lost'),
+    supportFinishesMissed:count('solo'),supportDeaths:count('deaths')}])
 }
 const carries=active.filter(r=>!roles||r.lane==='Farm Lane')
 if(carries.length){
