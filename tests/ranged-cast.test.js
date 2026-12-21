@@ -33,7 +33,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    const recovery=id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    const recovery=id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
     assert.equal(u.busy,recovery??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
@@ -54,6 +54,10 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
       assert.equal(duration,1.4)
       assert.equal(pose(.066).elapsed,0)
       assert.ok(Math.abs(pose(.733).elapsed-length/2)<1e-6)
+    }else if(id===152&&i===2){
+      assert.equal(duration,1)
+      assert.equal(pose(.2).elapsed,.2)
+      assert.equal(pose(.8).elapsed,.8)
     }else if(id===112&&i===0){
       assert.ok(Math.abs(pose(.1).elapsed*clip.rate-9)<1e-6)
       assert.ok(Math.abs(pose(.2).elapsed*clip.rate-12)<1e-6)
@@ -101,7 +105,7 @@ test('walking during the fan throw preserves the release bearing then hands off 
 })
 
 test('songs keep playing while moving, storm yields to a step, combat can interrupt both',()=>{
-  for(const [id,i,duration] of [[184,0,3],[184,2,5],[152,2,5]]){
+  for(const [id,i,duration] of [[184,0,3],[184,2,5],[152,2,1]]){
     const {u,g,pose}=cast(id,i)
     assert.equal(u.castMotion.duration,duration)
     g.input.move={x:0,y:-1}

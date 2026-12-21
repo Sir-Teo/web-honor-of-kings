@@ -66,7 +66,10 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-'+width+'.jpg'})
       for(const s of ['.spell.s0','.spell.s1','.spell.s2',...(hero==='Gao Changgong'?['#shadow']:[]),'#common','#attack']){
         await key('ArrowRight')
-        assert.match(await inspect(s),/Esc Close/)
+        const tip=await inspect(s)
+        assert.match(tip,/Esc Close/)
+        if(hero==='Wang Zhaojun'&&s.startsWith('.spell'))
+          assert.ok(tip.includes('After '+[.3,1.2,.7][Number(s.at(-1))]+'s'),tip)
       }
       await key('ArrowLeft')
       await inspect('#common')

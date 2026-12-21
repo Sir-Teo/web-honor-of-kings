@@ -69,8 +69,10 @@ async function run(){
       assert.ok(await p.evaluate(()=>game.heroes[2].y<50&&Math.abs(actors.get(game.heroes[2]).rotation.y-Math.PI/2)<.001))
       await step(23)
       assert.deepEqual(await p.evaluate(()=>poses()),['Spell3','Spell3','Idle','Spell2'])
+      assert.ok(await p.evaluate(()=>matchesAt(1,'Spell3',.8)))
       await step(68)
-      assert.ok(await p.evaluate(()=>matchesAt(0,'Spell3',150/60)&&matchesAt(1,'Spell3',190/60)))
+      assert.ok(await p.evaluate(()=>matchesAt(0,'Spell3',150/60)&&poses()[1]==='Idle'&&
+        game.fx.some(f=>f.kind==='winter'&&f.pulse===3)))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/cast-mid'+width+'.jpg'})
       await step(101)
       assert.deepEqual(await p.evaluate(()=>poses().slice(0,2)),['Idle','Idle'])

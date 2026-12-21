@@ -145,12 +145,15 @@ test('Shattered Ice reveals a stealth target in time for its own damage label',(
   Object.assign(p,{x:50,y:50})
   Object.assign(e,{x:54,y:50,hiddenUntil:10})
   assert.ok(g.concealed(e,p.team))
+  g.bot=()=>{}
   assert.ok(g.cast(p,0,{x:1,y:0,distance:4}))
+  for(let i=0;i<9;i++)g.tick(1/30)
   assert.ok(g.fx.some(f=>f.kind==='number'&&f.target===e&&f.key==='magic'))
   assert.equal(g.concealed(e,p.team),false)
   e.revealed=6
   p.cd[0]=0
   assert.ok(g.cast(p,0,{x:1,y:0,distance:4}))
+  for(let i=0;i<9;i++)g.tick(1/30)
   assert.equal(e.revealed,6)
 })
 

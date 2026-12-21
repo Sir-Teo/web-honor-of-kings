@@ -1,3 +1,4 @@
+import {iceRadius} from './zhaojun-timing.js'
 import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
 import {whirl,seal,chargeDistance} from './arthur-timing.js'
 import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
@@ -45,7 +46,7 @@ const kits={
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
-  152:[area(3.6),area(3.5),area(6)],
+  152:iceRadius.map(radius=>area(radius)),
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
   167:[self(3.2),dash(6),self(5)],

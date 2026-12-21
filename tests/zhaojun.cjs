@@ -59,15 +59,15 @@ async function main(){
         await p.keyboard.down('r')
       }
       await p.waitForFunction(()=>castMarks().length===2)
-      assert.ok(await p.evaluate(()=>Math.abs(castMarks()[0].x)<.001&&castMarks()[0].r===4))
-      assert.ok(await p.evaluate(()=>castMarks()[1].x>4&&castMarks()[1].r===6))
+      assert.ok(await p.evaluate(()=>Math.abs(castMarks()[0].x)<.001&&castMarks()[0].r===5))
+      assert.ok(await p.evaluate(()=>castMarks()[1].x>4&&castMarks()[1].r===5))
       if(process.env.ICE_CAPTURE)await p.screenshot({path:process.env.ICE_CAPTURE+width+'aim.jpg'})
       await p.evaluate(()=>game.hurt(target,game.player,game.player.shield,false,true))
-      await p.waitForFunction(()=>castMarks().length===1&&castMarks()[0].r===6)
+      await p.waitForFunction(()=>castMarks().length===1&&castMarks()[0].r===5)
       if(session)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else if(hasTouch)await p.mouse.up()
       else await p.keyboard.up('r')
-      await p.waitForFunction(()=>game.fx.some(f=>f.kind==='winter')&&game.heroes[5].frostEnd>game.time)
+      await p.waitForFunction(()=>game.fx.some(f=>f.kind==='winter'&&f.pulse>=0)&&game.heroes[5].frostEnd>game.time)
       await p.evaluate(()=>{
         window.freezeTime=true
         const storm=game.fx.find(f=>f.kind==='winter')
@@ -100,7 +100,7 @@ async function main(){
       await snap('warning')
       await p.evaluate(()=>{
         const pt={x:49,y:50}
-        window.other=game.effect('prison',pt,pt,'#97e9ff',.85,3.5)
+        window.other=game.effect('prison',pt,pt,'#97e9ff',.9,2.5)
         other.team=target.team
         other.start-=.08
         window.rims=()=>stage.children.filter(m=>m.visible&&m.name==='xuanzeyuanhuan_van_01'&&m.material.map?.image.src.endsWith('winter-rim.png'))
@@ -109,14 +109,14 @@ async function main(){
       assert.ok(await p.evaluate(()=>{
         const spirals=stage.children.filter(m=>m.visible&&m.name==='Hanqi_CPxs_zl_003')
         return spirals.length===2&&spirals[0].material.map.offset.x!==spirals[1].material.map.offset.x&&
-          rims().every(m=>m.material.color.getHex()===0xff0000)&&rims()[0].scale.x===7&&rims()[1].scale.x>7
+          rims().every(m=>m.material.color.getHex()===0xff0000)&&rims()[0].scale.x===5&&rims()[1].scale.x>5
       }))
       await snap('enemy')
       await p.evaluate(()=>other.start-=.24)
       await p.waitForFunction(()=>rims().length===1)
       await snap('danger')
       await p.evaluate(()=>game.fx.splice(game.fx.indexOf(other),1))
-      await p.evaluate(()=>step(16))
+      await p.evaluate(()=>step(26))
       await p.waitForFunction(()=>!rims().length)
       await p.waitForFunction(()=>target.frozen>game.time&&countIce('Bingzhui_CPxs_kx_001')===5)
       await p.waitForFunction(()=>countIce('baodian_CPxs_kx_001')===1&&countIce('magic_CPxs_kx_018')===1)
@@ -130,7 +130,7 @@ async function main(){
       await p.evaluate(()=>{
         step(20)
         game.cast(game.player,0,{x:1,y:0,distance:5})
-        step(5)
+        step(14)
       })
       await p.waitForFunction(()=>countIce('Hanqi_CPxs_zl_004')===1)
       assert.deepEqual(await p.evaluate(()=>['baodian_CPxs_kx_001','Hanqi_CPxs_kx_001','magic_CPxs_kx_018'].map(countIce)),[0,0,1])

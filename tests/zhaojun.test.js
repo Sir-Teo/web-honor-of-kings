@@ -29,9 +29,10 @@ test('chill fades over two seconds and slows both walking and attacking',()=>{
 test('high rank ice skills scale separately and only reward hits during the freeze',()=>{
   const {g,u,e,step}=arena()
   g.cast(u,1)
-  step(27)
+  step(36)
   assert.equal(e.max-e.hp,600)
   g.cast(u,0)
+  step(9)
   assert.equal(e.max-e.hp,600+800+340)
   assert.ok(e.revealed>g.time)
   step(80)
@@ -44,6 +45,10 @@ test('lingering frost never repeats its strike or follows an escaping enemy',()=
   const {g,u,e,step}=arena()
   const aim={x:1,y:0,distance:4}
   assert.ok(g.cast(u,0,aim))
+  step(8)
+  assert.equal(e.hp,e.max)
+  assert.ok(!g.fx.some(f=>f.iceBurst))
+  step(1)
   const ground=g.fx.find(f=>f.iceBurst)
   assert.equal(ground.duration,1.5)
   const hp=e.hp
@@ -54,7 +59,7 @@ test('lingering frost never repeats its strike or follows an escaping enemy',()=
   step(15)
   assert.ok(!g.fx.includes(ground))
   assert.ok(g.cast(u,1,aim))
-  step(26)
+  step(36)
   const cracks=g.fx.find(f=>f.prisonHit)
   assert.equal(cracks.duration,1.7)
   assert.equal(e.hp,hp-600)
@@ -73,24 +78,33 @@ test('Mana Shield cleanses the triggering prison without suppressing later chill
   Object.assign(v,{x:54,y:50,hp:3000,max:10000,shield:0,magicItems:new Set([1227]),
     magic:210,bonus:{},invulnerable:0,hero:heroes.find(h=>h.id===109)})
   g.cast(u,1,{x:1,y:0,distance:4})
+  step(8)
+  assert.equal(g.warnings.length,0)
+  step(1)
   const fx=g.fx.find(f=>f.kind==='prison')
   assert.equal(fx.team,u.team)
-  assert.equal(fx.duration,.85)
-  step(25)
+  assert.equal(fx.duration,.9)
+  assert.equal(fx.r,2.5)
+  step(26)
   assert.ok(!v.manaShield)
   step(1)
   assert.ok(v.manaShield>0)
   assert.deepEqual([v.stun,v.frozen,v.frostEnd],[0,0,0])
   g.cast(u,0,{x:1,y:0,distance:4})
+  step(9)
   assert.ok(v.frostEnd>g.time)
 })
 
 test('Winter Is Here applies ten pulses to enemies inside and restores the scaled shield',()=>{
   const {g,u,e,step}=arena()
   u.shield=0
+  u.combatUntil=5
   g.cast(u,2)
+  step(5)
+  assert.equal(u.shield,0)
+  step(1)
   assert.equal(u.shield,1016)
-  step(155)
+  step(166)
   assert.equal(e.max-e.hp,4700)
   assert.ok(e.frostEnd>g.time)
   assert.ok(!g.fx.some(f=>f.kind==='winter'))
@@ -125,8 +139,15 @@ test('the third attack sends three separate icicles with level and magic scaling
 test('ice impacts stay at the hit position and ignore late arrivals until the next pulse',()=>{
   const {g,u,e,step}=arena()
   const other=g.add(1,'minion',{x:70,y:50},20000,10,5)
+  u.shield=0
+  u.combatUntil=5
   g.cast(u,2,{x:1,y:0,distance:4})
+  step(6)
   const storm=g.fx.find(f=>f.kind==='winter')
+  assert.equal(storm.r,5)
+  step(14)
+  assert.equal(storm.pulse,-1)
+  assert.equal(e.hp,e.max)
   step(1)
   assert.equal(storm.pulse,0)
   assert.deepEqual(storm.impacts.map(hit=>hit.unit),[e])
@@ -187,11 +208,16 @@ test('Winter Is Here shatters the old shield around Wang, independently of the s
   e.x=48
   const far=g.add(1,'minion',{x:60,y:50},20000,10,5)
   assert.ok(g.cast(u,2,{x:1,y:0,distance:10}))
+  step(5)
+  assert.equal(u.shield,916)
+  step(1)
   assert.equal(u.shield,1016)
   assert.equal(g.fx.filter(f=>f.shatter).length,1)
   Object.assign(u,{x:61,y:55}) // Move outside the burst, clear of jungle protection.
   step(1)
   assert.equal(e.max-e.hp,950)
+  assert.equal(far.hp,far.max)
+  step(14)
   assert.equal(far.max-far.hp,470)
   assert.ok(e.frostEnd>g.time)
   step(14)
@@ -200,7 +226,7 @@ test('Winter Is Here shatters the old shield around Wang, independently of the s
 
 test('a lethal shield break holds its origin and contacts across movement and defeat',()=>{
   const {g,u,e,step}=arena()
-  const other=g.add(1,'minion',{x:55,y:50},20000,10,5)
+  const other=g.add(1,'minion',{x:55.01,y:50},20000,10,5)
   const protectedUnit=g.add(1,'minion',{x:51,y:50},20000,10,5)
   protectedUnit.invulnerable=.01
   g.hurt(e,u,1e6,false,true)
@@ -223,8 +249,71 @@ test('replacing a broken shield cannot duplicate the burst or strike a new life'
   assert.equal(u.shield,0)
   e.life++
   g.cast(u,2,{x:-1,y:0,distance:9})
-  step(1)
+  step(6)
   assert.equal(u.shield,1016)
   assert.equal(e.hp,e.max)
   assert.equal(g.fx.filter(f=>f.shatter).length,1)
+})
+
+test('movement resumes after release while the basic attack still waits for recovery',()=>{
+  for(const [slot,ticks,recovery] of [[0,9,.5],[1,9,.528],[2,6,.5]]){
+    const {g,u,e,step}=arena()
+    assert.ok(g.cast(u,slot,{x:1,y:0,distance:4}))
+    g.input.move={x:0,y:1}
+    step(ticks-1)
+    assert.equal(u.y,50)
+    assert.equal(g.cast(u,(slot+1)%3),false)
+    step(1)
+    assert.equal(u.shotReady,0)
+    assert.equal(u.y,50)
+    assert.equal(u.busy,recovery)
+    step(1)
+    assert.ok(Math.abs(u.y-50-g.walkSpeed(u)/30)<1e-7)
+    g.attack(u,e)
+    assert.equal(u.hits??0,0)
+    step(Math.ceil(recovery*30)-ticks-1)
+    g.attack(u,e)
+    assert.equal(u.hits,1)
+  }
+})
+
+test('control can stop the windup but cannot move or cancel a released prison',()=>{
+  for(const slot of [0,1,2]){
+    const {g,u,e,step}=arena()
+    assert.ok(g.cast(u,slot,{x:1,y:0,distance:4}))
+    u.stun=.1
+    step(40)
+    assert.ok(!u.iceCast&&!u.shotReady&&!u.castMotion)
+    assert.equal(e.hp,e.max)
+    assert.ok(!g.fx.some(f=>f.kind==='winter'||f.iceBurst||f.prisonHit))
+    assert.equal(g.scouts.length,0)
+    assert.ok(u.cd[slot]>g.time)
+  }
+  const {g,u,e,step}=arena()
+  assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
+  step(9)
+  u.stun=2
+  u.x=45
+  e.x=56.51
+  const edge=g.add(1,'minion',{x:56.5,y:50},20000,10,5)
+  step(26)
+  assert.ok(!edge.frozen)
+  step(1)
+  assert.ok(edge.frozen>g.time)
+  assert.equal(e.hp,e.max)
+  assert.deepEqual(g.fx.find(f=>f.prisonHit).p,{x:54,y:50})
+})
+
+test('Shattered Ice separates the damage circle from the larger scouting area',()=>{
+  const {g,u,e,step}=arena()
+  const inside=g.add(1,'minion',{x:57,y:50},20000,10,5)
+  const outside=g.add(1,'minion',{x:57.01,y:50},20000,10,5)
+  assert.ok(g.cast(u,0,{x:1,y:0,distance:4}))
+  e.x=49
+  step(9)
+  assert.equal(inside.max-inside.hp,800)
+  assert.equal(outside.hp,outside.max)
+  assert.equal(e.hp,e.max)
+  assert.equal(g.fx.find(f=>f.iceBurst).r,3)
+  assert.equal(g.scouts[0].range,5)
 })

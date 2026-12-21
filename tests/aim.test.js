@@ -17,9 +17,12 @@ test('drag strength, cursor distance and maximum range place the same area as th
     Object.assign(p,{x:50,y:50})
     const x=50+reach(shape(h,0),aim)
     const hit=g.add(1,'minion',{x,y:50},900,0,2)
-    const miss=g.add(1,'minion',{x:x+3.7,y:50},900,0,2)
+    const miss=g.add(1,'minion',{x:x+3.01,y:50},900,0,2)
     assert.ok(g.cast(p,0,{x:1,y:0,...aim}))
+    g.bot=g.defend=()=>{}
+    for(let i=0;i<9;i++)g.tick(1/30)
     assert.equal(g.scouts[0].x,x)
+    assert.equal(g.scouts[0].range,5)
     assert.ok(hit.hp<900)
     assert.equal(miss.hp,900)
   }
@@ -56,6 +59,8 @@ test('quick cast aims past a nearby tower and ignores unreachable and invulnerab
   Object.assign(immune,{x:47,y:50,revealed:100,hp:1,invulnerable:10})
   assert.ok(g.resolveCast(p,0).target===right)
   assert.ok(g.cast(p,0))
+  g.bot=g.defend=()=>{}
+  for(let i=0;i<9;i++)g.tick(1/30)
   assert.equal(g.scouts[0].x,56)
   assert.ok(right.hp<right.max)
   assert.ok(g.attackTarget(2)===tower)

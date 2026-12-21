@@ -75,7 +75,7 @@ import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
-import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
+import {advanceIce,iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
 import {firstWave,waveInterval,deployWave,beginLaneSwing,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
@@ -2013,6 +2013,7 @@ export class Match{
       else u.arena=null
     }
     for(const u of this.heroes){
+      if(u.iceCast)advanceIce(this,u)
       if(u.afterglow)advanceAfterglow(this,u,dt)
       if(u.grenadeCast)advanceGrenade(this,u,dt)
     }

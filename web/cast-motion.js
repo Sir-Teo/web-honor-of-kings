@@ -1,7 +1,7 @@
 import {actorFrames} from './assets/actor-frames.js'
 import {leapDuration,leapSequence} from './lu-bu.js'
 import {groundRun,runSeconds} from './locomotion.js'
-import {winterInterval,winterPulses} from './zhaojun.js'
+import {iceDuration,icePose} from './zhaojun-timing.js'
 import {movingCasts} from './assets/hero-transitions.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
@@ -40,7 +40,7 @@ export function beginCastMotion(u,i,t,face){
     id===174&&i===0?oakDuration/u.oak.rate:
     id===174&&i===2?vaultDuration:
     song?(i===0?u.songEnd:u.tuneEnd)-t:
-    id===152&&i===2?winterInterval*winterPulses:0
+    id===152?iceDuration[i]:0
   const pair=movingCasts[id]?.[u.action]
   u.castMotion={start:t,slot:i,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
   if(id===193)u.castMotion.armored=i<2&&u.armorUntil>t
@@ -86,6 +86,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
   else if(u.hero.id===166&&cast.slot===2)elapsed=excaliburPose(age,clip)
   else if(u.hero.id===109)elapsed=dajiPose(cast.slot,age,clip)
+  else if(u.hero.id===152)elapsed=icePose(cast.slot,age,clip)
   else if(u.hero.id===106)elapsed=qiaoPose(cast.slot,age,clip)
   else if(u.hero.id===174&&cast.slot===0)elapsed=oakPose(age*oakDuration/duration)
   else if(u.hero.id===174&&cast.slot===2&&cast.duration)elapsed=vaultPose(age)

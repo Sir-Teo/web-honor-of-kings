@@ -1,4 +1,9 @@
+import {advanceTime} from './match-clock.js'
+import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
+  winterDelay,winterDuration,winterInterval,winterPulses} from './zhaojun-timing.js'
 import {controlDuration} from './boots.js'
+
+export {iceBurstRadius,winterInterval,winterPulses}
 export const frostDamage=(rank,ap,i)=>[350+70*rank+.5*ap,250+50*rank+.5*ap,200+100*rank+.35*ap][i]
 
 // Interpolate the published level 1 and level 15 values.
@@ -7,7 +12,6 @@ export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
 export const iceCapacity=u=>iceDamage(u,450,.58)
 export const iceBurstPower=u=>iceDamage(u,400,.75)
 export const iceRecharge=5
-export const iceBurstRadius=4
 
 export function iceShield(u){
   u.shield=iceCapacity(u)
@@ -45,14 +49,33 @@ export function chill(u,e,t){
 
 export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/2:0
 
-export const winterInterval=.5,winterPulses=10
-export const prisonDelay=.85,freezeDuration=2.5
+export const freezeDuration=2.5
 export const frostDuration=1.5,crackDuration=1.7
+
+// Lock the aim point when the player commits. Once released, the
+// ground field can finish while the caster moves or is controlled.
+export function advanceIce(g,u){
+  const cast=u.iceCast
+  if(!u.hp||u.life!==cast.life||u.stun>g.time||u.silence>g.time||u.moonUntil>g.time){
+    u.iceCast=null
+    u.shotReady=u.busy=0
+    u.castMotion=null
+    return
+  }
+  if(g.time+1e-8<u.shotReady)return
+  u.sweepLandedAt=u.shotReady
+  u.shotReady=0
+  u.iceCast=null
+  cast.release()
+}
 
 export function castIce(g,u,i,at,area,hit){
   const rank=u.ranks[i]-1,ap=u.magic||0
   const damage=frostDamage(rank,ap,i)
-  const radius=[3.6,3.5,6][i]
+  const radius=iceRadius[i]
+  u.busy=advanceTime(g.time,iceRecovery[i])
+  u.shotReady=advanceTime(g.time,iceRelease[i])
+  u.iceCast={life:u.life,release}
   const strike=impacts=>{
     for(const e of area(at,radius)){
       if(!hit(e,0,i===1?freezeDuration:0,0,false,damage,true))continue
@@ -65,26 +88,28 @@ export function castIce(g,u,i,at,area,hit){
       }
     }
   }
-  if(i===0){
-    g.scout(u,at,radius,2)
-    g.effect('frost',at,at,'#aff8ff',frostDuration,radius).iceBurst=true
-    strike()
-  }else if(i===1){
-    g.warn(u,at,radius,prisonDelay)
-    g.effect('prison',at,at,'#97e9ff',prisonDelay,radius).team=u.team
-    g.later(u,prisonDelay,()=>{
-      g.effect('frost',at,at,'#aff8ff',crackDuration,radius).prisonHit=true
+  function release(){
+    if(i===0){
+      g.scout(u,at,iceSight,2)
+      g.effect('frost',at,at,'#aff8ff',frostDuration,radius).iceBurst=true
       strike()
-    })
-  }else{
-    if(u.shield>0)burstIce(g,u)
-    iceShield(u)
-    const storm=g.effect('winter',at,at,'#9ae8ff',winterInterval*winterPulses,radius)
-    storm.caster=u;storm.life=u.life;storm.pulse=-1
-    for(let j=0;j<winterPulses;j++)g.later(u,j*winterInterval,()=>{
-      storm.pulse=j
-      storm.impacts=[]
-      strike(storm.impacts)
-    })
+    }else if(i===1){
+      g.warn(u,at,radius,prisonWarning)
+      g.effect('prison',at,at,'#97e9ff',prisonWarning,radius).team=u.team
+      g.later(u,prisonWarning,()=>{
+        g.effect('frost',at,at,'#aff8ff',crackDuration,radius).prisonHit=true
+        strike()
+      })
+    }else{
+      if(u.shield>0)burstIce(g,u)
+      iceShield(u)
+      const storm=g.effect('winter',at,at,'#9ae8ff',winterDuration,radius)
+      storm.caster=u;storm.life=u.life;storm.pulse=-1
+      for(let j=0;j<winterPulses;j++)g.later(u,winterDelay+j*winterInterval,()=>{
+        storm.pulse=j
+        storm.impacts=[]
+        strike(storm.impacts)
+      })
+    }
   }
 }

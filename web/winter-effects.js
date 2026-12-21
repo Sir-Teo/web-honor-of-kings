@@ -3,7 +3,7 @@ import {rangedPoint,rangedHeight,rangedRise} from './ranged.js'
 import {effectPool,sample} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
-import {winterInterval,winterPulses} from './zhaojun.js'
+import {winterInterval,winterPulses,winterDelay,winterDuration} from './zhaojun-timing.js'
 import {particleFrame} from './particle-frame.js'
 
 // The final two frames hold at ground level. Align first contact with damage.
@@ -168,8 +168,10 @@ export async function winterEffects(scene,game){
       }
       if(f.caster.life!==f.life)continue
       winterBoundary(place,warning,f.p.x,f.p.y,f.r,age,true,f.caster.team!==team)
-      layers.storm(place,f.p.x,f.p.y,f.r,age,reduced)
-      const phase=fallPhase(age,fall)
+      // Older replays began with an immediate strike and a five-second field.
+      const active=age-(f.duration===winterDuration?winterDelay:0)
+      layers.storm(place,f.p.x,f.p.y,f.r,active,reduced)
+      const phase=fallPhase(active,fall)
       if(!phase)continue
       const landed=f.pulse===phase.pulse
       const candidates=landed?f.impacts:game.enemies(f.caster,f.r,f.p)

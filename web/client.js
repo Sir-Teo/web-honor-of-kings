@@ -31,6 +31,7 @@ import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
 import {dajiDuration,dajiPose} from './daji-timing.js'
+import {iceDuration,icePose} from './zhaojun-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose} from './yu-timing.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -489,6 +490,7 @@ function draft(library=false,setup){
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
+    const wang=pick.id===152&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
@@ -500,6 +502,7 @@ function draft(library=false,setup){
         valiant?chargeDuration:
         excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
+        wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
         spinning?spinDuration:
@@ -513,7 +516,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -608,6 +611,7 @@ function draft(library=false,setup){
     if(valiant&&preview)sampleTime=chargePose(t,clip)
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
+    if(wang&&preview)sampleTime=icePose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)

@@ -134,7 +134,7 @@ test('ice warning and storm restore the correct team and impact point per pulse'
   assert.ok(g.cast(g.player,1,{...aim,distance:3}))
   for(let i=0;i<30;i++)advance(g)
   assert.ok(g.cast(g.player,2,{...aim,distance:3}))
-  advance(g)
+  for(let i=0;i<21;i++)advance(g)
   const contact=g.time
   e.x=53
   for(let i=0;i<18;i++)advance(g)
@@ -146,7 +146,11 @@ test('ice warning and storm restore the correct team and impact point per pulse'
     assert.equal(f.pulse,pulse)
     assert.equal(f.impacts.find(p=>p.unit===game.heroes[5]).x,x)
   }
-  seek(30.1,0)
+  seek(31.4,0)
+  const storm=game.fx.find(f=>f.kind==='winter')
+  assert.equal(storm.pulse,-1)
+  assert.equal(storm.impacts.length,0)
+  seek(30.4,0)
   assert.equal(game.fx.find(f=>f.kind==='prison').team,0)
   assert.ok(!game.fx.some(f=>f.kind==='winter'))
 })

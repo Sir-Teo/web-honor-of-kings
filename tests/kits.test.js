@@ -14,13 +14,14 @@ function scene(id){
 test('Frigid Prison waits before freezing, amplifies damage and Purify breaks it',()=>{
   const {g,u,e,advance}=scene(152)
   g.cast(u,1)
-  advance(24);assert.equal(e.stun,0)
-  advance(3);assert.ok(e.stun>g.time+2)
+  advance(35);assert.equal(e.stun,0)
+  advance(1);assert.ok(e.stun>g.time+2)
   const hp=e.hp
   g.hurt(u,e,100,true);assert.equal(hp-e.hp,250)
   e.common='cleanse';g.useCommon(e)
   assert.equal(e.frozen,0)
   u.shield=0;g.cast(u,2)
+  advance(6)
   assert.equal(u.shield,450)
 })
 test('Impaling Thrust enchants on hero contact and loses enchant on miss',()=>{

@@ -77,7 +77,7 @@ async function main(){
         ['Kaizer',193,[[.55,'Vortex Brand'],[.52,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'MeiLin vortex core'],[.69,'anqila_van_02']]],
-        ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
+        ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.42,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
@@ -94,7 +94,9 @@ async function main(){
           await p.evaluate(([t,id])=>{window.sample=t;if(id===110||id===537)window.effectAge=t},[t,id])
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
-          await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
+          // Wang's prison and blizzard persist after the casting pose ends.
+          const poseSlot=id===152&&i!==0?null:i
+          await p.waitForFunction(([slot,mesh])=>stageState.slot===slot&&stageState.visible.includes(mesh),[poseSlot,mesh])
             .catch(async e=>{console.error(width,id,i,mesh,await p.evaluate(()=>stageState),errors.slice(0,3));throw e})
           if(id===118&&i===2){
             assert.ok(!await p.evaluate(()=>stageState.visible.includes('sunbin_biao_wjf_001')))
@@ -146,11 +148,11 @@ async function main(){
             const names=[['Hanqi_CPxs_zl_004'],['Hanqi_CPxs_kx_001'],['Feng_CPxs_kx_001','Hanqi_CPxs_zl_002','xuanzeyuanhuan_van_01']]
             assert.ok(await p.evaluate(names=>names.every(n=>stageState.visible.includes(n)),names[i]))
             if(i===2){
-              await p.evaluate(()=>window.sample=.1)
-              await p.waitForFunction(()=>stageState.t===.1&&['xuanzeyuanhuan_van_06','fangpian_van_01'].every(n=>stageState.visible.includes(n)))
+              await p.evaluate(()=>window.sample=.3)
+              await p.waitForFunction(()=>stageState.t===.3&&['xuanzeyuanhuan_van_06','fangpian_van_01'].every(n=>stageState.visible.includes(n)))
               assert.ok((await p.evaluate(()=>window.bounds())).every(x=>Math.abs(x)<=1))
-              await p.evaluate(()=>window.sample=.32)
-              await p.waitForFunction(()=>stageState.t===.32&&!stageState.visible.includes('xuanzeyuanhuan_van_06'))
+              await p.evaluate(()=>window.sample=.52)
+              await p.waitForFunction(()=>stageState.t===.52&&!stageState.visible.includes('xuanzeyuanhuan_van_06'))
             }
             if(i===1){
               await p.evaluate(()=>window.sample=.4)

@@ -73,6 +73,10 @@ test('Luban pushes a diver back and fires Suppressive Fire before the next skill
 test('Wang Zhaojun chills before freezing and saves her storm when farming',()=>{
   const {g,u,e,act}=duel(152,4)
   act()
+  const bot=g.bot
+  g.bot=()=>{}
+  for(let i=0;i<9;i++)g.tick(1/30)
+  g.bot=bot
   assert.ok(e.frostEnd>g.time)
   assert.equal(u.cd[2],0)
   g.time++
@@ -204,8 +208,8 @@ test('bots react to Frigid Prison after a delay and stay outside until it lands'
   for(let i=0;i<4;i++)g.tick(1/30)
   assert.equal(u.x,51)
   assert.equal(u.y,52)
-  for(let i=0;i<22;i++)g.tick(1/30)
-  assert.ok(Math.hypot(u.x-51,u.y-50)>3.5)
+  for(let i=0;i<33;i++)g.tick(1/30)
+  assert.ok(Math.hypot(u.x-51,u.y-50)>2.5)
   assert.equal(u.stun,0)
   assert.equal(g.warnings.length,0)
 })

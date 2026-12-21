@@ -1,3 +1,4 @@
+import {iceContact,winterInterval} from './zhaojun-timing.js'
 import {beamClips} from './beam.js'
 import {movementScale} from './movement.js'
 import {chosenCard,paintingUrl} from './card-art.js'
@@ -28,7 +29,7 @@ export const heroes=[
   {id:109,cdStep:[.2,.4,1.5],mana:640,cost:[40,70,120],name:'Daji',role:'Mage',lane:'Mid Lane',hp:3295,regen:46,atk:172,move:360,range:casterRange,
    skills:[['Soul Impact',5,'Fire a piercing wave for 570–895 magic damage (+120% magic attack).'],['Strike a Pose',10,'Send a heart that stuns for 1.5s and deals 285–460 magic damage (+66% magic attack).'],['Heartbreaker',15,'Fire 5 hearts at random nearby enemies for 325–485 magic damage (+75% magic attack) each. Repeat hits deal half damage.']]},
   {id:152,cdStep:[.2,.4,4],mana:640,cost:[30,60,100],name:'Wang Zhaojun',role:'Mage',lane:'Mid Lane',hp:3206,regen:44,atk:166,move:365,range:casterRange,
-   skills:[['Shattered Ice',5,'Deal 350–700 magic damage (+50% magic attack). Reveal the area and enemies hit for 2s.'],['Frigid Prison',9,'After a delay, freeze for 2.5s. Your hits against frozen targets deal 150–300 extra magic damage (+20% magic attack).'],['Winter Is Here',40,'Burst any remaining Frozen Heart shield, gain a new one and summon a 5s snowstorm. Every 0.5s it deals 200–400 magic damage (+35% magic attack).']]},
+   skills:[['Shattered Ice',5,`After ${iceContact[0]}s, deal 350–700 magic damage (+50% magic attack). Reveal the area and enemies hit for 2s.`],['Frigid Prison',9,`After ${iceContact[1]}s, freeze for 2.5s. Your hits against frozen targets deal 150–300 extra magic damage (+20% magic attack).`],['Winter Is Here',40,`Burst and refresh Frozen Heart. After ${iceContact[2]}s, the storm deals 200–400 magic damage (+35% magic attack) every ${winterInterval}s for 5s.`]]},
   {id:123,cdStep:[0,.3,5],mana:0,cost:[0,0,0],name:'Lu Bu',role:'Fighter',lane:'Clash Lane',hp:3587,regen:54,atk:182,move:380,range:4,
    skills:[['Impaling Thrust',5,'Wind up, then sweep forward. Move or Flash during the windup without changing aim. Hit a hero to enchant your weapon for 8s. Missing all heroes ends the enchantment.'],['Souleater',8.5,'Slow enemies ahead for 3s and shield yourself with up to three souls. Each second, convert 25% of the remaining shield into health at half value.'],['Tremble, Mortals',50,'Resist control during windup. Become untargetable in the air. Launch enemies for 1s on landing. Gain 150–300 defenses inside the ring. Enemies touching the edge take damage and slow for 2s.']]},
   {id:112,cdStep:[.3,.6,7.5],mana:600,cost:[40,70,80],name:'Luban No.7',role:'Marksman',lane:'Farm Lane',hp:3366,regen:42,atk:174,move:370,range:marksmanRange,

@@ -108,11 +108,13 @@ test('blind skillshots can hit brush and scouting zones reveal later arrivals',(
   Object.assign(p,{x:52,y:43})
   assert.equal(g.target(p,12).kind,'tower')
   assert.ok(g.cast(p,0,{x:-1,y:0}))
+  g.bot=g.defend=()=>{}
+  for(let i=0;i<9;i++)g.tick(1/30)
   assert.ok(e.hp<e.max)
   const second=g.heroes[6]
   Object.assign(second,{x:42,y:44})
   assert.equal(g.concealed(second,0),false)
-  g.time=2.1
+  g.time=2.31
   assert.equal(g.concealed(e,0),true)
   assert.equal(g.concealed(second,0),true)
 })

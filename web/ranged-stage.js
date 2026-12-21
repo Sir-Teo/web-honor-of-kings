@@ -10,7 +10,8 @@ import {flameRelease} from './angela.js'
 import {firePath,cinderPath,fireDistance,maxFocus} from './angela-path.js'
 import {flamePools} from './flame-models.js'
 import {winterPools,fallPhase,dropShard,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
-import {winterInterval,winterPulses,prisonDelay,freezeDuration,frostDuration} from './zhaojun.js'
+import {freezeDuration,frostDuration} from './zhaojun.js'
+import {iceRelease,iceContact,prisonWarning,winterDelay,winterDuration} from './zhaojun-timing.js'
 import {afterglow} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
@@ -29,9 +30,9 @@ async function frostPools(body,low){
   return {pools,fall,shatter,warning,layers}
 }
 export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
-const frostCue=.23
 export function icePreview(slot,t){
-  return slot===0&&t<frostCue+frostDuration||slot===1&&t<prisonDelay+freezeDuration
+  return slot===0&&t<iceContact[0]+frostDuration||slot===1&&t<iceContact[1]+freezeDuration||
+    slot===2&&t<iceRelease[2]+winterDuration
 }
 
 export function rangedFraming(id,slot,aspect,vertical){
@@ -45,30 +46,31 @@ export function rangedFraming(id,slot,aspect,vertical){
 }
 
 function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
+  t-=iceRelease[slot]
+  if(t<0)return
   if(slot===2){
-    const duration=winterInterval*winterPulses
-    if(t>=duration)return
-    const k=fade(t,duration)
+    if(t>=winterDuration)return
+    const k=fade(t,winterDuration)
     if(!reduced)shieldBreak(place,shatter,0,0,1,t,-1.29)
-    layers.storm(place,0,0,1.5,t,reduced,-1.29)
+    layers.storm(place,0,0,1.5,t-winterDelay,reduced,-1.29)
     winterBoundary(place,warning,0,0,1.5,t,true,false,-1.29)
     place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(reduced?0:t*.62)
-    const phase=fallPhase(t,fall)
+    const phase=fallPhase(t-winterDelay,fall)
     if(!phase)return
     const angle=phase.pulse*2.4
     dropShard(place('ice',0,0,0,1,.93),fall,phase,Math.cos(angle),.61+Math.sin(angle)*.38,.41,.23)
     return
   }
   if(slot===1){
-    const end=prisonDelay+freezeDuration
+    const end=prisonWarning+freezeDuration
     if(t>=end)return
     const k=fade(t,end)
-    if(t<prisonDelay){
-      place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonDelay))*k,-1.3)
+    if(t<prisonWarning){
+      place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonWarning))*k,-1.3)
       return prisonSpiral(place,warning,0,.42,1.22,t,-1.3)
     }
-    const height=.56*ramp((t-prisonDelay)*7)*k
-    layers.prison(place,0,.42,1.22,t-prisonDelay,reduced,-1.3)
+    const height=.56*ramp((t-prisonWarning)*7)*k
+    layers.prison(place,0,.42,1.22,t-prisonWarning,reduced,-1.3)
     for(let i=0;i<5;i++){
       const angle=i*2*Math.PI/5
       const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)
@@ -76,7 +78,7 @@ function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
     }
     return
   }
-  layers.impact(place,0,.5,1.32,t-frostCue,reduced,-1.28)
+  layers.impact(place,0,.5,1.32,t,reduced,-1.28)
 }
 
 // Opening, two sustain loops and recovery. The beam expires before recovery.
