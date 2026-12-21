@@ -29,7 +29,7 @@ import {shadowRank,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference} from './preferences.js'
-import {bounty} from './rewards.js'
+import {killGold} from './rewards.js'
 import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
@@ -230,7 +230,7 @@ function stats(g){
   const catchUp=catchUpPercent(g,p)
   if(catchUp)list.push(['Catch-up XP','+'+catchUp+'%'])
   list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
-    ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
+    [g.firstBlood?'Your bounty':'First Blood value',killGold(g,p)],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
     ['Structure damage',Math.floor(p.structureDamage)])

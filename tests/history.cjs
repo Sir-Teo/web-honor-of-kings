@@ -106,7 +106,7 @@ async function main(){
       assert.equal(await p.locator('.timeline li').count(),4)
       await press('[data-panel="3"]')
       assert.match(await p.textContent('.combat-log'),/First Blood/)
-      assert.match(await p.textContent('.combat-log .payouts'),/300g/)
+      assert.match(await p.textContent('.combat-log .payouts'),/225g/)
       await press('.combat-log time')
       assert.equal(await p.innerText('.fightRow.own b'),playerDamage)
       await p.selectOption('.fightTools select','all')
