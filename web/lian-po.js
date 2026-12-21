@@ -114,6 +114,23 @@ export function castLianPo(g,u,i,ctx){
   if(i===2)tremor(g,u,ctx,rank)
 }
 
+// During Tremor Smash the ordinary bot loop is suspended. The slams
+// cannot hurt towers, so keep the defender in reach from outside the
+// firing ring. Re-evaluate every step in case Disrupt ends mid-combo.
+function tremorMove(g,u,dt){
+  const foe=g.target(u,10,false,true)||g.target(u,10)
+  const aim=foe&&ground(foe)&&dist(u,foe)>.5?direction(u,foe):null
+  const next=point(u)
+  if(aim)travel(next,aim,dt*g.walkSpeed(u,aim)*.55)
+  for(const d of g.defenses){
+    if(!d.hp||d.team===u.team||d.stun>g.time)continue
+    const gap=dist(u,d)
+    if(gap<=d.range)return gap?direction(d,u):direction(u,u.spawn)
+    if(dist(next,d)<=d.range)return null
+  }
+  return aim
+}
+
 export function advanceLianPo(g,u,dt){
   const m=u.magma
   const charging=m&&Math.min(dt,m.end-g.time+dt)
@@ -140,9 +157,9 @@ export function advanceLianPo(g,u,dt){
     return
   }
   const order=g.input.order
-  const target=u===g.player?(order?.target&&g.canFocus(order.target)?order.target:order?.goal):g.target(u,10)
   const move=u===g.player?g.input.move:null
-  const aim=move&&(move.x||move.y)?move:target&&dist(u,target)>.5?direction(u,target):null
+  const target=move&&(order?.target&&g.canFocus(order.target)?order.target:order?.goal)
+  const aim=!move?tremorMove(g,u,dt):move.x||move.y?move:target&&dist(u,target)>.5?direction(u,target):null
   if(aim){
     if(move&&(move.x||move.y))g.input.order=null
     u.face=aim

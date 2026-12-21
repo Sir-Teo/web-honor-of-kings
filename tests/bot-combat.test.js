@@ -529,3 +529,55 @@ test('a Vanguard under its own tower can be hit across the ring without a dive',
     assert.ok(!u.sweepDash)
   }
 })
+
+test('a covered melee bot hits the tower when its minion swing would strike a defender',()=>{
+  for(const mode of ['inside','behind','hidden','outside','ranged','disabled','leaving','charge']){
+    const {g,u,e,act}=duel(mode==='ranged'?169:166)
+    const tower=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
+    Object.assign(tower,{x:mode==='outside'?59:53,y:50})
+    tower.focus=g.add(0,'minion',tower,4000,20,1)
+    const m=g.add(1,'minion',{x:52,y:50},50,20,1)
+    m.lane=u.lane
+    Object.assign(u,{cd:[100,100,100],commonReady:100})
+    Object.assign(e,{x:mode==='behind'?49:52,y:51})
+    if(mode==='hidden')e.hiddenUntil=g.time+3
+    if(mode==='disabled')tower.stun=g.time+2
+    if(mode==='leaving')tower.focus=u
+    if(mode==='charge')u.charge=g.time+1
+    const order=siege(g,u,m)
+    if(mode==='inside'){
+      assert.equal(order,tower)
+      act()
+      assert.equal(g.shots[0]?.v,tower)
+    }else assert.equal(order,mode==='leaving'?'leave':null,mode)
+  }
+})
+
+test('Tremor Smash stays outside tower fire and still hits the defender on all three contacts',()=>{
+  const {g,u,e}=duel(105,5)
+  const d=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+  Object.assign(d,{x:61,y:50})
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:2}))
+  let nearest=Infinity
+  for(let i=0;i<79;i++){
+    g.tick(1/30)
+    nearest=Math.min(nearest,Math.hypot(u.x-d.x,u.y-d.y))
+    assert.notEqual(d.focus,u)
+  }
+  assert.ok(nearest>d.range&&nearest<d.range+.2)
+  assert.ok(e.stun>g.time)
+  assert.equal(u.tremor,null)
+})
+
+test('a returning tower makes a Tremor bot pull back even after its target disappears',()=>{
+  const {g,u,e}=duel(105,5)
+  const d=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+  Object.assign(d,{x:60,y:50,stun:g.time+1.2})
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:2}))
+  for(let i=0;i<34;i++)g.tick(1/30)
+  const x=u.x
+  assert.ok(x>52)
+  e.hiddenUntil=g.time+5
+  for(let i=0;i<14;i++)g.tick(1/30)
+  assert.ok(u.x<x)
+})

@@ -28,7 +28,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1621,7 +1621,7 @@ export class Match{
             !this.heroes.some(v=>v.team!==u.team&&v.hp&&dist(u,v)<=Math.max(8,v.range+1)&&!this.concealed(v,u.team))&&
             this.toggleRecall(u))return
         }
-        this.walkTo(u,drop||u.spawn,dt)
+        this.walkTo(u,retreatPoint(this,u,drop||u.spawn),dt,true)
         return
       }
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
@@ -1688,7 +1688,7 @@ export class Match{
       const minion=towerFarm(this,u,fallback)
       if(minion){
         if(dist(u,minion)>laneShareRadius-.25)this.walkTo(u,minion,dt)
-      }else if(dist(u,fallback)>2)this.walkTo(u,fallback,dt)
+      }else if(dist(u,fallback)>2)this.walkTo(u,retreatPoint(this,u,fallback),dt,true)
       return
     }
     const sideCamp=laning&&!v&&farmCamp(this,u)

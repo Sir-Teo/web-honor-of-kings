@@ -3,6 +3,8 @@ import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
+import {besideTarget} from './melee.js'
+import {spearCount} from './ying.js'
 
 export const repairRate=55
 export function engageCrystal(c,t){c.repairAt=t+5}
@@ -110,6 +112,15 @@ function losingCover(g,d,u,gap){
   return false
 }
 
+// A defender beside the selected minion can draw tower fire just as a
+// direct attack would. Skip special strikes with their own impact shapes.
+function clipsDefender(g,u,m,d){
+  const t=g.time
+  if(m?.kind!=='minion'||u.hero.range>4||dist(u,m)>u.range||u.charge>t||
+    u.hammer>t||u.slam>t||u.empowered>t||u.hero.id===538&&spearCount(u,t))return false
+  return besideTarget(g,u,m).some(h=>h.hero&&dist(h,d)<=d.range)
+}
+
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.
 export function siege(g,u,target){
   let push=null
@@ -127,8 +138,8 @@ export function siege(g,u,target){
     if(!covered(g,d)||losingCover(g,d,u,gap)){
       if(gap<=0)return 'leave'
       if(!target||dist(d,target)<=d.range)return 'wait'
-    }else if(d.focus?.kind==='minion'&&target?.hero&&dist(d,target)<=d.range&&!g.locked(d)){
-      push=d
+    }else if(d.focus?.kind==='minion'&&!g.locked(d)){
+      if(target?.hero&&dist(d,target)<=d.range||gap<=0&&clipsDefender(g,u,target,d))push=d
     }
   }
   return push

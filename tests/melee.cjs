@@ -79,6 +79,11 @@ async function run(){
           if(process.env.CAPTURE)await p.screenshot({path:'.work/melee-'+kind+width+'.jpg'})
         }
       }
+      await press('#pause')
+      await press('.pauseMenu nav button:last-child')
+      const tip=p.locator('.keyList>div').filter({hasText:'Melee attack'})
+      assert.match(await tip.innerText(),/defender under their tower/)
+      assert.ok(await tip.evaluate(e=>e.scrollWidth<=e.clientWidth+1))
       assert.deepEqual(errors,[])
       console.log(width,height,'Melee windup, dash escape, impact and critical flash OK')
       await p.close()

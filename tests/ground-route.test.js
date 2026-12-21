@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {clearLine,open,routeLength} from '../web/nav.js'
-import {groundRoute} from '../web/ground-route.js'
+import {groundRoute,crossesRing} from '../web/ground-route.js'
 import {turns} from '../web/assets/terrain/turns.js'
 
 test('every cached corner link on PVP_16 is traversable in both directions',()=>{
@@ -47,4 +47,49 @@ test('the chosen path never exceeds the original corridor and keeps visible legs
     assert.ok(d<=routeLength(a,b)+1e-7)
   }
   assert.deepEqual(groundRoute({x:50,y:50},{x:57,y:50}),[])
+})
+
+test('a retreat at the Farm Lane bank routes around the tower instead of pinning the bot to its rim',async()=>{
+  const {retreatPoint}=await import('../web/bot-combat.js')
+  const g=new Match(heroes[0]),u=g.heroes.find(h=>h.team===0&&h.hero.lane==='Roaming')
+  const tower=team=>g.defenses.find(t=>t.team===team&&t.lane===2&&t.tier===3)
+  const enemy=tower(1),goal=tower(0)
+  Object.assign(u,{x:86.4,y:72.6})
+  const start={x:u.x,y:u.y}
+  const ordinary=groundRoute(u,goal)
+  const first=retreatPoint(g,u,goal)
+  assert.ok(u.retreatPath&&first!==goal)
+  const path=u.retreatPath.path.slice()
+  let from=start
+  for(const p of path.reverse()){
+    assert.ok(clearLine(from,p))
+    assert.ok(!crossesRing(from,p,enemy))
+    from=p
+  }
+  assert.equal(dist(from,goal),0)
+  for(let i=0;i<360&&dist(u,goal)>.01;i++){
+    g.time+=1/30
+    g.walkTo(u,retreatPoint(g,u,goal),1/30,true)
+    assert.ok(dist(u,enemy)>enemy.range)
+  }
+  assert.ok(dist(u,goal)<.01)
+  // The detour never changes a manual order through the same stretch.
+  assert.deepEqual(groundRoute(start,goal),ordinary)
+})
+
+test('changes to tower cover and retreat orders discard a cached detour immediately',async()=>{
+  const {retreatPoint}=await import('../web/bot-combat.js')
+  for(const mode of ['destroyed','stunned','covered','new goal']){
+    const g=new Match(heroes[0]),u=g.player
+    const tower=team=>g.defenses.find(t=>t.team===team&&t.lane===2&&t.tier===3)
+    const d=tower(1),goal=tower(0)
+    Object.assign(u,{x:86.4,y:72.6})
+    assert.notEqual(retreatPoint(g,u,goal),goal)
+    if(mode==='destroyed')d.hp=0
+    if(mode==='stunned')d.stun=3
+    if(mode==='covered')g.add(0,'minion',d,500,10,2)
+    const to=mode==='new goal'?{x:85,y:72}:goal
+    assert.equal(retreatPoint(g,u,to),to)
+    assert.equal(u.retreatPath,null)
+  }
 })

@@ -14,7 +14,8 @@ import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding} from './dian-wei.js'
 import {shockAndAwe} from './wuyan.js'
-import {travel} from './nav.js'
+import {travel,clearLine,waypoint} from './nav.js'
+import {crossesRing,groundRoute} from './ground-route.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {timeRelease,timeShotSpeed} from './sun-bin.js'
@@ -43,6 +44,37 @@ const secondFirst=[1,0,2],withoutVault=[2,0]
 function unsupported(g,u,x,y){
   return g.defenses.some(t=>t.hp&&t.team!==u.team&&!(t.stun>g.time)&&
     Math.hypot(x-t.x,y-t.y)<=t.range&&!covered(g,t))
+}
+
+// Avoid getting pinned between the tower ring and a bank on the way
+// home. Keep bends until reached. Ordinary line-of-sight shortcuts could
+// cut straight across the blocked ring again.
+export function retreatPoint(g,u,goal){
+  const plan=u.retreatPath
+  if(plan){
+    const {tower,path}=plan
+    if(goal===plan.goal&&plan.life===u.life&&g.time-plan.last<.25&&tower.hp&&
+       !(tower.stun>g.time)&&!covered(g,tower)){
+      while(path.length&&dist(u,path.at(-1))<1e-5)path.pop()
+      const next=path.at(-1)
+      if(next&&clearLine(u,next)&&!crossesRing(u,next,tower)){
+        plan.last=g.time
+        return next
+      }
+    }
+    u.retreatPath=null
+  }
+  if(u.repathAt>g.time)return goal
+  for(const d of g.defenses){
+    if(d.team===u.team||!d.hp||d.stun>g.time)continue
+    const gap=dist(u,d)-d.range
+    if(gap<=0||gap>3||covered(g,d)||!crossesRing(u,waypoint(u,goal),d))continue
+    const path=groundRoute(u,goal,d)
+    if(!path.length){u.repathAt=g.time+.5;break}
+    u.retreatPath={tower:d,goal,path,life:u.life,last:g.time}
+    return path.at(-1)
+  }
+  return goal
 }
 
 // An enemy can be outside a tower on the far side of its firing arc.
