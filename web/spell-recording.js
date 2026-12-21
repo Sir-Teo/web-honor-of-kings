@@ -44,6 +44,7 @@ export function spellRecorder(units){
       path={key,from,target,at:t,props:initial(s),points:[]}
       if(key==='notes'){
         if(active.has(s))delete path.props.origin
+        if(s.corner)path.corner=s.corner
         seenNotes.add(s.trail)
       }
       if(key==='melee')path.props.sweep={...s.sweep}
@@ -69,13 +70,13 @@ export function spellRecorder(units){
     }
     // A point-blank hit may retire between two captures. Record the strip
     // at impact, with zero active time so it cannot spawn a second head.
-    for(const {trail,u,start,origin} of g.noteTails){
+    for(const {trail,u,start,origin,release,dx,dy} of g.noteTails){
       if(seenNotes.has(trail))continue
       seenNotes.add(trail)
       const from=units.get(u)?.id
       if(from==null)continue
       const {x,z}=trail.at(-1)
-      paths.push({key:'notes',from,at:g.time,until:g.time,props:{start,origin},points:[0,x,z,0]})
+      paths.push({key:'notes',from,at:g.time,until:g.time,instant:true,props:{start,origin,release,dx,dy},points:[0,x,z,0]})
     }
     for(const u of g.heroes){
       if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)

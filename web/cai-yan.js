@@ -3,7 +3,8 @@ import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
 import {unitContact} from './projectiles.js'
 import {inSight} from './vision.js'
-import {bounceTime,noteTrailLife,sampleNote} from './note-trail.js'
+import {bounceTime,noteTrailLife,sampleNote,noteRelease,launchNote,sampleTrail} from './note-trail.js'
+import {prepareShot,releaseShot} from './global-shot.js'
 
 export const songHeal=(rank,magic)=>60+rank*12+.2*magic
 export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
@@ -94,18 +95,17 @@ export function noteFrame(g,n,dt,hidden){
   }
 }
 
+const visibleNote=(g,n)=>n.u.team===g.player.team||inSight(g,n,g.player.team)
 function traceNote(g,n){
-  if(n.u.team===g.player.team||inSight(g,n,g.player.team))sampleNote(n.trail,g.time,n)
+  if(visibleNote(g,n))sampleNote(n.trail,g.time,n)
   else n.trail.length=0
 }
 
 export function castSong(g,u,i,{start,v,hit}){
   const rank=u.ranks[i]-1,magic=u.magic||0
   if(i===1){
-    const n={...notePath(u,start,v),hit,start:g.time,origin:{x:start.x,y:start.y},trail:[],
-      visits:new Map(),contacts:0,damage:earwormDamage(rank,magic)}
-    traceNote(g,n)
-    g.notes.push(n)
+    g.notes.push(prepareShot(g,{...notePath(u,start,v),hit,trail:[],
+      visits:new Map(),contacts:0,damage:earwormDamage(rank,magic)},noteRelease))
     return
   }
   if(!i){
@@ -136,7 +136,7 @@ export function castSong(g,u,i,{start,v,hit}){
 }
 
 const candidates=(g,n,r)=>g.enemies(n.u,r,n).filter(e=>e.kind!=='tower'&&e.kind!=='base')
-function bounce(g,n,e){
+function bounce(g,n,e,elapsed){
   const count=n.visits.get(e)||0
   const rate=count?repeatRate:1
   if(!n.hit(e,0,.75*rate,0,false,n.damage*rate))return false
@@ -149,6 +149,11 @@ function bounce(g,n,e){
     .sort((a,b)=>dist(a,n)-dist(b,n))[0]
   if(!next)return false
   n.target=next;n.life=next.life;n.remaining=bounceTime
+  // Preserve the change of direction between two fixed simulation ticks.
+  if(elapsed>1e-6&&visibleNote(g,n)){
+    n.corner={t:g.time-elapsed,x:e.x,y:1.4,z:e.y}
+    sampleTrail(n.trail,n.corner.t,n.corner)
+  }else n.corner=null
   return true
 }
 
@@ -156,18 +161,26 @@ export function advanceNotes(g,dt){
   if(g.noteTails.length)g.noteTails=g.noteTails.filter(({trail})=>g.time-trail.at(-1).t<noteTrailLife)
   if(!g.notes.length)return
   g.notes=g.notes.filter(n=>{
-    const flying=advanceNote(g,n,dt)
+    let elapsed=dt
+    if(n.drawing){
+      elapsed=releaseShot(g,n,dt)
+      if(elapsed===null)return false
+      if(n.drawing)return true
+      n.origin={x:n.x,y:n.y}
+      n.start=n.release
+      if(visibleNote(g,n))launchNote(n.trail,n)
+    }
+    const flying=advanceNote(g,n,elapsed)
     traceNote(g,n)
     if(!flying&&n.trail.length>1){
-      const {u,trail,start,origin}=n
-      g.noteTails.push({u,trail,start,origin})
+      const {u,trail,start,origin,dx,dy,release}=n
+      g.noteTails.push({u,trail,start,origin,dx,dy,release})
     }
     return flying
   })
 }
 
-function advanceNote(g,n,dt){
-  let elapsed=dt
+function advanceNote(g,n,elapsed){
   if(!n.target){
     const step=Math.min(n.left,elapsed*noteSpeed)
     const contact=unitContact(g,n,step)
@@ -175,15 +188,15 @@ function advanceNote(g,n,dt){
       n.x+=n.dx*step;n.y+=n.dy*step;n.left-=step
       return n.left>1e-8&&n.x>=0&&n.x<=100&&n.y>=0&&n.y<=100
     }
-    if(!bounce(g,n,contact.first))return false
     elapsed-=contact.distance/noteSpeed
+    if(!bounce(g,n,contact.first,elapsed))return false
   }
   // Carry unused time into each leg so six hits take the same time at any tick rate.
   while(elapsed>1e-8){
     const e=n.target
     if(!targetable(e,g.time,n.life)||e.returning)return false
     elapsed-=followNote(n,e,elapsed)
-    if(n.remaining<=1e-8&&!bounce(g,n,e))return false
+    if(n.remaining<=1e-8&&!bounce(g,n,e,elapsed))return false
   }
   return true
 }

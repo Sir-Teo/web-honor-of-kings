@@ -20,6 +20,7 @@ test('Earworm can miss and a late interceptor starts a six-hit chain with two hi
   g.bot=()=>{}
   const m=enemy(50)
   g.cast(p,1,east)
+  g.tick(7/30)
   m.y+=4
   g.tick(.6)
   assert.equal(m.hp,3000)
@@ -27,6 +28,7 @@ test('Earworm can miss and a late interceptor starts a six-hit chain with two hi
   m.y=50
   p.cd[1]=0;p.ranks[1]=6
   g.cast(p,1,east)
+  g.tick(7/30)
   g.tick(.1)
   assert.equal(m.hp,3000)
   const front=enemy(47),back=enemy(52),extra=enemy(56)
@@ -46,12 +48,14 @@ test('Earworm ends on a blocked impact and cannot follow a target into another l
   const m=enemy(47),next=enemy(52)
   m.shroud=1;m.ranks=[1,1,1]
   g.cast(p,1,east)
+  g.tick(7/30)
   g.tick(.3)
   assert.equal(m.hp,3000)
   assert.equal(g.notes.length,0)
   g.tick(.4)
   p.cd[1]=0
   g.cast(p,1,east)
+  g.tick(7/30)
   g.tick(.3)
   assert.equal(g.notes[0].target,next)
   next.life++
@@ -135,6 +139,7 @@ test('Earworm aiming omits concealed heroes without removing them from flight co
   Object.assign(e,{x:50,y:50,hiddenUntil:5})
   assert.equal(earwormTarget(g,p,east),m)
   g.cast(p,1,east)
+  g.tick(7/30)
   g.tick(.32)
   assert.ok(e.stun>g.time)
   assert.equal(g.notes[0].target,m)
@@ -146,6 +151,7 @@ test('Earworm carries partial ticks across each bounce',()=>{
     g.bot=()=>{}
     enemy(47);enemy(51);enemy(56)
     g.cast(p,1,east)
+    g.tick(7/30)
     for(let i=0;i<steps;i++)g.tick((25/30)/steps)
     const n=g.notes[0]
     assert.equal(n.contacts,3)

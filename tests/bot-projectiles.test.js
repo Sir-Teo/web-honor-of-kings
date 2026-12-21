@@ -128,7 +128,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
       bot.nextShop=Infinity
       bot.speed=8
       cast(slot)
-      if(id===118)tick(9)
+      tick(id===118?9:7)
       tick(5)
       assert.equal(bot.y,50)
       tick(13)
@@ -147,7 +147,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
     const {g,bot,cast,tick}=setup(id,14)
     const m=g.add(1,'minion',{x:48,y:50},5000,0,0)
     cast(slot)
-    if(id===118)tick(9)
+    tick(id===118?9:7)
     tick(13)
     assert.ok(m.hp<5000)
     assert.equal(bot.y,50)

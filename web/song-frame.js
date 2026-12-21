@@ -43,7 +43,8 @@ export function trailPositions(points,now,life,width,array,facing){
     // live tick even when a stored corner rounds up by a few nanoseconds.
     while(j>1&&points[j-1].t>t+1e-6)j--
     const b=points[j],a=points[j-1]
-    const f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)))
+    // A point-blank launch and impact can share the same tick.
+    const f=b.t-a.t<1e-6?Number(t>=b.t):Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)))
     const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z
     const x=a.x+dx*f,y=a.y+dy*f,z=a.z+dz*f
     const sx=facing.y*dz-facing.z*dy,sy=facing.z*dx-facing.x*dz,sz=facing.x*dy-facing.y*dx

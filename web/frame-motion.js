@@ -138,7 +138,7 @@ export function frameMotion(game,hidden){
     }
     flight.notes.length=0
     for(const n of game.notes||[]){
-      if(!visible(n)||n.u.team!==game.player.team&&!inSight(game,n,game.player.team))continue
+      if(n.drawing||!visible(n)||n.u.team!==game.player.team&&!inSight(game,n,game.player.team))continue
       if(!progress){flight.notes.push(n);continue}
       const p=copy(n)
       noteFrame(game,p,dt*progress,hidden)

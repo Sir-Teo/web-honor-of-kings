@@ -5,7 +5,10 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
-import {noteTrailLife,sampleNote} from '../web/note-trail.js'
+import {noteRelease,noteTrailLife,notePoint,sampleNote} from '../web/note-trail.js'
+import {sampleNoteOrigin} from '../tools/shot-origins.mjs'
+import {noteOrigin} from '../web/assets/shot-origins.js'
+import {requestSkill} from '../web/skill-buffer.js'
 import {trailPositions} from '../web/song-frame.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {castSong,advanceNotes} from '../web/cai-yan.js'
@@ -22,12 +25,55 @@ function match(){
 }
 function strip(g){
   const n=g.notes[0],path=n?n.trail.slice():g.noteTails[0]?.trail
-  if(n)sampleNote(path,g.time,n)
+  if(n&&!n.drawing)sampleNote(path,g.time,n)
   if(!path||path.length<2||g.time-path.at(-1).t>=noteTrailLife)return []
   const array=new Float32Array(6*17)
   trailPositions(path,g.time,noteTrailLife,tracks.trail.width[0][1],array,{x:0,y:-.8,z:.6})
   return Array.from(array)
 }
+
+test('Earworm releases from both hands on frame 7 then converges on the collision path',()=>{
+  assert.deepEqual(sampleNoteOrigin(),noteOrigin)
+  assert.equal(noteRelease,7/30)
+  const g=match(),p=g.player,view=frameMotion(g,new Set())
+  assert.ok(requestSkill(g,1,{x:1,y:0}))
+  assert.ok(requestSkill(g,0))
+  g.tick(noteRelease-.01)
+  view.project(()=>true)
+  assert.equal(view.flight.notes.length,0)
+  assert.equal(g.notes[0].trail.length,0)
+  assert.ok(!p.song)
+  p.x=41
+  p.face={x:0,y:-1}
+  g.tick(.01)
+  const n=g.notes[0],point=notePoint(n)
+  assert.ok(p.song&&g.input.bufferedSkill===null)
+  assert.deepEqual(n.origin,{x:41,y:50})
+  assert.ok(Math.abs(point.height-2.59266)<1e-6)
+  assert.ok(Math.abs(point.x-42.39841)<1e-6&&Math.abs(point.y-49.88101)<1e-6)
+  p.stun=2
+  for(let i=0;i<5;i++)g.tick(.03)
+  assert.deepEqual(notePoint(n),{x:n.x,y:n.y,height:1.4})
+  g.tick(.02)
+  assert.equal(n.contacts,1)
+  assert.ok(n.trail.some(p=>p.x===47&&p.z===50&&p.y===1.4&&Math.abs(p.t-noteRelease-4.4/28)<1e-6))
+})
+
+test('interrupting the throw leaves no live or recorded projectile, trail or hit',()=>{
+  for(const key of ['stun','silence','moonUntil','hp','life']){
+    const g=match(),p=g.player
+    beginRecording(g)
+    assert.ok(g.cast(p,1,{x:1,y:0}))
+    g.tick(.1)
+    captureFrame(g)
+    if(key==='life')p.life++
+    else p[key]=key==='hp'?0:1
+    g.tick(.15)
+    captureFrame(g)
+    assert.ok(!g.notes.length&&!g.noteTails.length&&!g.fx.some(f=>f.kind==='earworm'))
+    assert.ok(!finishRecording(g).field.spells.some(s=>s.key==='notes'))
+  }
+})
 
 test('the first frame after a seek recovers all six legs and the 400 ms fading tail',()=>{
   assert.equal(tracks.trail.life,noteTrailLife)
@@ -42,6 +88,7 @@ test('the first frame after a seek recovers all six legs and the 400 ms fading t
   const data=structuredClone(finishRecording(g).field)
   const segments=data.spells.filter(p=>p.key==='notes')
   assert.equal(segments.length,6)
+  assert.ok(segments.slice(1).every(s=>s.corner?.t<s.at))
   assert.deepEqual(segments[0].props.origin,{x:40,y:50})
   assert.equal(segments.at(-1).tip.y,50)
   const {game,seek}=fieldPlayback(g,data)
@@ -57,7 +104,7 @@ test('the first frame after a seek recovers all six legs and the 400 ms fading t
   seek(.618,0)
   const mid=strip(game)
   assert.ok(mid.length)
-  seek(1.62,6)
+  seek(1.85,6)
   assert.ok(!game.notes.length&&strip(game).length)
   seek(.618,0)
   assert.deepEqual(strip(game),mid)
@@ -69,10 +116,10 @@ test('point-blank contact records a single tail even when the head never reaches
   for(const u of g.heroes.slice(6))u.x=79
   beginRecording(g)
   g.cast(g.player,1,{x:1,y:0})
-  for(let i=0;i<3;i++){g.tick(1/30);captureFrame(g)}
+  for(let i=0;i<10;i++){g.tick(1/30);captureFrame(g)}
   assert.equal(g.notes.length,0)
   const expected=strip(g)
-  assert.ok(expected.length)
+  assert.ok(expected.length&&expected.every(Number.isFinite))
   const data=finishRecording(g).field
   assert.equal(data.spells.filter(s=>s.key==='notes').length,1)
   const {game,seek}=fieldPlayback(g,data)
@@ -94,7 +141,7 @@ test('previous recordings without endpoints can reconstruct an active chain',()=
   seek(.62,0)
   assert.ok(game.notes[0].trail.length>=12)
   assert.ok(strip(game).every(Number.isFinite))
-  seek(2,0)
+  seek(2.3,0)
   assert.deepEqual(strip(game),[])
 })
 
@@ -108,7 +155,9 @@ test('live vision gaps clear the history and a projected enemy note cannot leave
     advanceNotes(g,1/30)
   }
   const view=frameMotion(g,new Set())
+  u.x=39
   castSong(g,u,1,{start:{x:39,y:50},v:{x:1,y:0}})
+  for(let i=0;i<7;i++)tick()
   view.capture()
   tick()
   const n=g.notes[0]
