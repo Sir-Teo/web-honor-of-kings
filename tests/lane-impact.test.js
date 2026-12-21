@@ -106,8 +106,9 @@ test('the HUD allows one tick for input while an immediate minion attack starts 
 test('an archer in windup opens a brief wait then a finish, respecting armor and cancellation',()=>{
   const {g,u,m,d}=setup()
   const damage=lastHitDamage(g,m)
-  const a=g.add(0,'minion',{x:m.x-4,y:m.y},1200,90,6)
-  Object.assign(a,{skin:'archer0',earlyWave:true})
+  // 233 ms windup plus 4.1 units of flight at 8/s lands on tick 23.
+  const a=g.add(0,'minion',{x:m.x-5.1,y:m.y},1200,90,6)
+  Object.assign(a,{skin:'archer0',interval:1.3,earlyWave:true})
   g.attack(a,m)
   const incoming=90*1.2*1.1*defenseMultiplier(a,m,0,false,false)
   m.hp=damage+incoming-1

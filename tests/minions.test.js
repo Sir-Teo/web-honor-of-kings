@@ -113,7 +113,9 @@ test('warrior swings rotate on attacks and stuns interrupt the animation',()=>{
   for(let n=0;n<5;n++){
     g.time=10+n
     g.attack(m,g.player)
-    assert.equal(laneAction(m,g.time+.1,clips),'Atk'+(n%4+1))
+    assert.equal(laneAction(m,g.time+.1,clips),'Atk'+[1,2,4][n%3])
+    assert.equal(m.windup.release,g.time+.5)
+    assert.ok(Math.abs(30*laneAttackFraction(m,m.windup.release)-[15,15,10][n%3])<1e-8)
   }
   m.stun=15
   assert.equal(laneAction(m,14.4,clips),'Stun')
@@ -152,13 +154,15 @@ test('lane weapons release on the matching animation frame, scaled to the attack
   for(const [skin,frame] of [['archer1',9],['ballista0',6],['wizard1',12],['cannon1',7],['siege0',8],['vanguard',11],['tempest',11]]){
     const {g,a,b}=duel(skin)
     const clip=JSON.parse(readFileSync('web/assets/'+(skin==='tempest'?'vanguard':skin)+'-atk1.json'))
-    const release=skin==='wizard1'?.4/1.3:frame/(clip.rows.length-2)
+    const release={wizard1:400/1300,archer1:233/1300,cannon1:.205,vanguard:205/1200,tempest:205/1200}[skin]??frame/(clip.rows.length-2)
+    assert.ok(Math.abs(a.windup.release-release)<1e-8,skin)
+    assert.ok(Math.abs(laneAttackFraction(a,release)*(clip.rows.length-2)-frame)<1e-8,skin)
     g.tick(release-.01)
     assert.equal(a.windup,g.shots[0],skin)
     assert.equal(a.windup.x,a.x)
     g.tick(.02)
     assert.equal(a.windup,null)
-    const speed={archer1:8,wizard1:8,cannon1:15}[skin]||30
+    const speed={archer1:8,wizard1:8,cannon1:15,vanguard:15,tempest:15}[skin]||30
     const origin=speed===30?.8:0
     assert.equal(g.shots[0].speed,speed)
     assert.ok(Math.abs(g.shots[0].x-a.x-origin-.01*speed)<1e-7)
@@ -167,6 +171,46 @@ test('lane weapons release on the matching animation frame, scaled to the attack
     assert.equal(b.hp,b.max)
     g.tick(.002)
     assert.equal(b.hp,b.max-a.atk*(a.vanguard?1:a.siege?1.5:1.2))
+  }
+})
+
+test('wave deployments use the crossbow lock and keep the link window after the melee and wizard attacks',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0])
+    g.spawnWave()
+    const archer=g.units.find(u=>u.skin==='archer'+team)
+    g.attack(archer,g.heroes[5-5*team])
+    assert.equal(archer.next,1.3)
+    assert.ok(Math.abs(archer.windup.release-.233)<1e-8)
+    for(const [type,lock] of [['wizard',1.25],['warrior',.95]]){
+      const a=g.units.find(u=>u.skin===type+team)
+      const b=g.heroes[5-5*team]
+      g.attack(a,b)
+      g.time+=lock+4.999
+      g.attack(a,b)
+      assert.equal(a.swing,1)
+      g.time+=lock+5.001
+      g.attack(a,b)
+      assert.equal(a.swing,0)
+    }
+  }
+})
+
+test('Vanguard waves use the short action and Storm also uses the heavy action',()=>{
+  for(const storm of [false,true]){
+    const g=new Match(heroes[0])
+    g.vanguards[0]=1;g.tempestWaves[0]=storm
+    g.spawnWave()
+    const a=g.units.find(u=>u.vanguard)
+    for(let i=0;i<3;i++){
+      const heavy=storm&&i===1
+      g.attack(a,g.heroes[5])
+      assert.equal(laneAction(a,g.time,{}),heavy?'Atk2':'Atk1')
+      assert.ok(Math.abs(a.next-g.time-(heavy?2:1.2))<1e-8)
+      assert.ok(Math.abs(a.windup.release-g.time-(heavy?1.4:.205))<1e-8)
+      assert.ok(Math.abs(laneAttackFraction(a,a.windup.release)*(heavy?60:36)-(heavy?45:11))<1e-8)
+      g.time=a.next
+    }
   }
 })
 
@@ -224,7 +268,7 @@ test('the second Tempest animation holds the shot through its long backswing',()
   g.tick(1)
   a.interval=.8
   g.attack(a,b)
-  const release=.8*45/60
+  const release=.8*1400/2000
   assert.equal(a.swing,1)
   assert.ok(Math.abs(a.windup.release-g.time-release)<1e-10)
   g.tick(.55)
@@ -232,7 +276,7 @@ test('the second Tempest animation holds the shot through its long backswing',()
   g.tick(.05)
   assert.equal(a.windup,null)
   assert.ok(g.shots[0].x>a.x)
-  g.tick(.25)
+  g.tick(.3)
   assert.equal(b.hp,b.max-2*a.atk)
 })
 

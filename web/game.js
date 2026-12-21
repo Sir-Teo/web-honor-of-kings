@@ -76,7 +76,8 @@ import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
-import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
+import {battlefieldActions} from './assets/battlefield-actions.js'
+import {firstWave,waveInterval,deployWave,beginLaneSwing,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
@@ -227,7 +228,8 @@ export class Match{
       if(this.vanguards[team]){
         const dragon=this.add(team,'minion',waveStart(team,lane),5000+growth*250,380+growth*25,8)
         Object.assign(dragon,{lane,spawnedAt:this.time,speed:vanguardSpeed,skin:'vanguard',vanguard:true,siege:true,tempest:this.tempestWaves[team]})
-        if(dragon.tempest){dragon.skin='tempest';dragon.interval=.8;dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
+        dragon.interval=battlefieldActions.vanguard.duration/1000
+        if(dragon.tempest){dragon.skin='tempest';dragon.hp=dragon.max=Math.round(dragon.max*1.25)}
         continue
       }
       deployWave(this,team,lane)
@@ -951,6 +953,7 @@ export class Match{
     const rate=u.hero?attackRate(u,t):null
     const punch=u.hero?.id===537&&inPunchRange(u,v,t)
     const barrage=u.hero?.id===112&&barrageReady(u)
+    if(u.skin)beginLaneSwing(u,t)
     const interval=barrage?strafeDuration(rate):u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
     u.next=nextAttackAt(this,u,v,punch?punchInterval(interval):interval)
     u.action='Atk1'
@@ -967,7 +970,7 @@ export class Match{
       return beginTempest(u)
     }
     if(u.buff||u.skin){
-      u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
+      if(!u.skin)u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
       u.attackAt=t
     }
     if(u.hero){

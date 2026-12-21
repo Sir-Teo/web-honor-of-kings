@@ -5,7 +5,7 @@ import {instantiate,animate} from '../web/models.js'
 import {splitArrow} from '../web/archer.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {laneAction} from '../web/waves.js'
+import {laneAction,laneAttackFraction} from '../web/waves.js'
 
 const file=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
 const faces=indices=>{
@@ -47,18 +47,20 @@ for(const team of [0,1]){
     assert.equal(geometry.drawRange.count,indices.length)
   })
 
-  test(skin+' alternates two release times and each projectile deals exactly one hit',()=>{
+  test(skin+' alternates two poses on the same release clock and each projectile deals exactly one hit',()=>{
     const g=new Match(heroes[0])
     g.wave=Infinity;g.bot=g.defend=()=>{}
-    const a=Object.assign(g.add(team,'minion',{x:50,y:50},500,80,6),{skin})
+    const a=Object.assign(g.add(team,'minion',{x:50,y:50},500,80,6),{skin,interval:1.3})
     const b=Object.assign(g.add(1-team,'minion',{x:56,y:50},500,80,2),{skin:'warrior'+(1-team)})
     const clips={Atk1:file(skin+'-atk1'),Atk2:file(skin+'-atk2')}
     for(const [i,frame] of [9,7,9,7].entries()){
       g.attack(a,b)
       const name=laneAction(a,g.time,clips)
       assert.equal(name,i%2?'Atk2':'Atk1')
-      const wait=frame/(clips[name].rows.length-2)*(a.next-g.time)
-      assert.equal(a.windup.release,g.time+wait)
+      const wait=.233
+      assert.ok(Math.abs(a.windup.release-g.time-wait)<1e-8)
+      const pose=laneAttackFraction(a,a.windup.release)*(clips[name].rows.length-2)
+      assert.ok(Math.abs(pose-frame)<1e-8)
       g.tick(wait-.001)
       assert.ok(a.windup)
       g.tick(.002)
@@ -72,7 +74,7 @@ for(const team of [0,1]){
       g.tick(.002)
       assert.equal(b.hp,b.max-96*(i+1))
       assert.equal(g.shots.length,0)
-      g.tick(a.next-g.time+.001)
+      g.tick(a.next-g.time)
     }
   })
 }

@@ -129,8 +129,8 @@ export function deployWave(g,team,lane){
     if(paired)m.marchFile=file
     m.earlyWave=early
     if(type==='ballista')m.interval=1/1.2
-    // Estimate the base attack period from the full three-step combo.
-    if(type==='wizard')m.interval=wizard.duration/1000
+    // Action lengths estimate the unmodified period for these units.
+    if(actions[type])m.interval=actions[type].duration/1000
     m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}
     Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
@@ -146,27 +146,56 @@ const releases={
   archer:[9,7],ballista:[6],cannon:[7],wizard:[12,11,11],
   siege:[8,8],vanguard:[11,45]
 }
-const {arrow,bolt,shell,wizard}=battlefieldActions
-const missiles={archer:arrow,wizard:bolt,cannon:shell}
+const {arrow,bolt,shell,fireball,warrior,wizard,archer,cannon,vanguard,tempest,tempestHeavy}=battlefieldActions
+const missiles={archer:arrow,wizard:bolt,cannon:shell,vanguard:fireball}
+const actions={warrior,wizard,archer,cannon,vanguard}
 const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
 
-// Fit the caster's release pose to the combo event. Its three clips have
-// equal lengths, but the last projectile fires 30 ms earlier.
+// Cycle the two branches of 10010 deterministically for replay. Only the
+// first branch chains into 10011. The long dragon attack belongs to Storm.
+const warriorClips=[0,1,3]
+function clipIndex(u,type){
+  if(type==='warrior')return warriorClips[u.swing%warriorClips.length]
+  if(type==='vanguard'&&u.skin!=='tempest')return 0
+  return u.swing%releases[type].length
+}
+function actionFor(u,type,index){
+  if(u.skin==='tempest')return index?tempestHeavy:tempest
+  return actions[type]
+}
+
+export function beginLaneSwing(u,t){
+  const type=laneType(u.skin),action=actions[type]
+  // The five-second timeout starts on the link event. Only the elapsed
+  // animation up to that event stretches with attack speed.
+  const window=action?.link?(u.next-u.attackAt)*action.link/action.duration+action.timeout/1000:3
+  u.swing=u.attackAt!=null&&t-u.attackAt<window?u.swing+1:0
+  if(u.tempest)u.interval=actionFor(u,type,clipIndex(u,type)).duration/1000
+}
+
+function releasePose(u,type,index){
+  const rig=type==='vanguard'?type:u.skin
+  return releases[type][index]/actorFrames[rig]['atk'+(index+1)]
+}
+function releaseFraction(u,type,index){
+  const action=actionFor(u,type,index)
+  return action?action.release[index%action.release.length]/action.duration:releasePose(u,type,index)
+}
+
+// Fit each rig's weapon pose to the simulation event, preserving both
+// endpoints. This also keeps the second bow's attached arrow in sync.
 export function laneAttackFraction(u,t){
-  const progress=(t-u.attackAt)/(u.next-u.attackAt)
-  if(!u.skin.startsWith('wizard'))return progress
-  const index=u.swing%wizard.release.length
-  const pose=releases.wizard[index]/actorFrames[u.skin]['atk'+(index+1)]
-  const release=wizard.release[index]/wizard.duration
+  const progress=(t-u.attackAt)/(u.next-u.attackAt),type=laneType(u.skin)
+  if(!actions[type])return progress
+  const index=clipIndex(u,type)
+  const pose=releasePose(u,type,index),release=releaseFraction(u,type,index)
   return progress<=release?progress*pose/release:pose+(progress-release)*(1-pose)/(1-release)
 }
 
 export function windup(shot){
-  const {u}=shot,type=laneType(u.skin),frames=releases[type]
-  if(!frames)return
-  const index=u.swing%frames.length
-  const rig=type==='vanguard'?type:u.skin
-  const fraction=type==='wizard'?wizard.release[index]/wizard.duration:frames[index]/actorFrames[rig]['atk'+(index+1)]
+  const {u}=shot,type=laneType(u.skin)
+  if(!releases[type])return
+  const fraction=releaseFraction(u,type,clipIndex(u,type))
   const missile=missiles[type]
   if(missile){
     shot.speed=missile.speed/1000
@@ -226,8 +255,7 @@ export function laneAction(u,t,clips){
   if(!u.hp)return 'Dead'
   if(u.stun>t)return 'Stun'
   if(!u.interrupted&&u.attackAt!=null&&t<u.next&&(!u.moving||t<u.busy)){
-    const count=clips.Atk4?4:clips.Atk3?3:clips.Atk2?2:1
-    return 'Atk'+(1+u.swing%count)
+    return 'Atk'+(1+clipIndex(u,laneType(u.skin)))
   }
   if(clips.Born&&t-u.spawnedAt<1.2&&u.attackAt==null)return 'Born'
   if(!u.moving)return 'Idle'
