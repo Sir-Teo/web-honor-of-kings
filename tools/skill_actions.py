@@ -164,6 +164,16 @@ def hou_yi():
 
 
 def luban():
+    attacks = {}
+    releases = set()
+    for index, key in enumerate(('370daa500536d9a7', 'b4d3fac346e6857c',
+                                 '35054ce1878bd2b8', 'b2280c54c0a027b7'), 1):
+        action = Action(key)
+        (time, _, shot), = action.events(LAUNCH)
+        assert text(shot[3]).lower() == f'prefab_characters/prefab_hero/112_gongshuban/skill/a{index}b1'
+        attacks[f'a{index}'] = action.source
+        releases.add(time)
+    attack_release, = releases
     cast = Action('6631c5551462775b')
     ship = Action('f542c94bc71c861f')
     bomb = Action('7656459d04eac0ed')
@@ -187,9 +197,10 @@ def luban():
     assert integer(hit[88], 0) == 112200 and integer(hit[0], 0) == integer(area[0], 0) == 2
     _, shell = bomb.events(0xb0bf3fe9)
     assert shell[0]+shell[1] == delay
-    return dict(air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
+    return dict(attackRelease=attack_release,
+                air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
                          duration=search[1], release=shell[0], delay=delay, blast=integer(area[11], 0)),
-                sources=dict(cast=cast.source, ship=ship.source, bomb=bomb.source))
+                sources=dict(**attacks, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 
 def write_asset(output, name, data, check):

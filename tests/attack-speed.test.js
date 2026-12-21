@@ -175,3 +175,23 @@ test('switching targets or waiting after a camp attack starts a fresh interval',
     near(a.next,g.time+1.35)
   }
 })
+
+test('both Luban gun poses release at the action time adjusted for the initial attack rate',()=>{
+  for(const boost of [0,40,200]){
+    const {g,u,e}=duel(112)
+    u.auraSpeed=boost
+    for(let i=1;i<=2;i++){
+      const rate=attackRate(u,g.time)
+      g.attack(u,e)
+      assert.equal(u.action,'Atk'+i)
+      const shot=g.shots.find(s=>s.u===u&&s.launch)
+      assert.equal(shot.launch.origin[0],6)
+      near(shot.launch.at-g.time,.2/rate)
+      g.tick(.2/rate-.001)
+      assert.ok(shot.launch)
+      g.tick(.002)
+      assert.equal(shot.launch,null)
+      g.time=u.next
+    }
+  }
+})

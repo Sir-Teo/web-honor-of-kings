@@ -2,6 +2,8 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
+import {houYiActions} from '../web/assets/hou-yi-actions.js'
+import {lubanActions} from '../web/assets/luban-actions.js'
 import {attackClips} from '../web/heroes.js'
 import {judgmentCast,judgmentRelease} from '../web/devara-motion.js'
 import {contactFraction} from '../web/melee.js'
@@ -14,15 +16,17 @@ const motion=(id,name)=>playableClip(id,name,load(id+'-'+name.toLowerCase()))
 
 // Release frames and attachment choices inferred from the attack motions.
 // The two Devara rigs have independent timelines and hand assignments.
+// Sample both gun and bow at the 30 fps frame of their APK launch action.
+const measured=(actions,bone)=>[Math.round(actions.attackRelease*30/1000),bone]
 const motions={
   106:[[9,'R'],[9,'fan'],[6,'R']],
   109:[[9,'L'],[10,'R'],[10,'R']],
   110:[[7,'R'],[5,'L'],[7,'both']],
-  112:[[5,'barrel'],[5,'barrel']],
+  112:[measured(lubanActions,'barrel'),measured(lubanActions,'barrel')],
   118:[[8,'R'],[9,'L'],[6,'R'],[8,'R']],
   142:[[8,'L'],[10,'L'],[8,'L']],
   152:[[4,'staff'],[10,'staff'],[7,'L'],[7,'R']],
-  169:[[6,'L'],[6,'L']],
+  169:[measured(houYiActions,'L'),measured(houYiActions,'L')],
   174:[[4,'L'],[4,'L'],[4,'R'],[4,'L']],
   184:[[10,'L'],[11,'R'],[9,'R'],[10,'R']],
   537:[[5,'R'],[8,'R'],[6,'R'],[6,'R'],[7,'L'],[6,'R'],[5,'R'],[8,'R']],

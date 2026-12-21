@@ -1,12 +1,14 @@
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand} from './assets/shot-origins.js'
+import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 export {launches}
 
 // The half-second attack animation is already scaled by attack speed.
-// The bow has a measured launch time independent of the clip length.
+// Prefer a measured launch time when the attack has one.
+const releases={112:lubanActions.attackRelease,169:houYiActions.attackRelease}
 export function launchDelay(id,[frame,last],duration){
-  if(id===169)return duration*houYiActions.attackRelease/500
+  if(releases[id])return duration*releases[id]/500
   return duration*frame/last
 }
 
@@ -26,7 +28,7 @@ export function rangedShot(shot){
   shot.sourceLife=u.life
   const at=u.attackAt+launchDelay(u.hero.id,origin,duration)+(shot.dryad?boltDelay:0)
   shot.launch={origin,at,offset:weaponOffset(u,at,origin)}
-  if(u.hero.id===169)u.swingMotion.releasePose=origin[0]/origin[1]
+  if(releases[u.hero.id])u.swingMotion.releasePose=origin[0]/origin[1]
   return shot
 }
 
