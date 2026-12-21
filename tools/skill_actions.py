@@ -60,11 +60,11 @@ class Action:
             offset += size
         assert raw[offset:] == b'\x34\x12\x00\x00'
 
-    def events(self, kind, bindings=None):
+    def events(self, kind, bindings=None, *, selectors=False):
         for tag, track in self.tracks:
             if tag != kind or track[0] != 0 or integer(track, 1) == 0:
                 continue
-            assert integer(track, 1) == 1
+            assert integer(track, 1) == 1 or selectors and integer(track, 1) == 0x10001
             # Some effects have separate copies for each side.
             offset = 14+5*integer(track, 10)
             count = integer(track, offset)
@@ -431,6 +431,69 @@ def consort_yu():
                 arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
+def battlefield():
+    # These tower variants reference the same charge and three projectile
+    # emitters as the field renderer. Both attack-count branches must agree.
+    tower = set()
+    sources = {}
+    for key, side in [('2b836c0019f2241f', 'A'), ('1dfe9350af6f5f5b', 'A'),
+                      ('c7384745f504afb3', 'B'), ('71bd3f24031ebe39', 'B')]:
+        a = Action(key)
+        sources.setdefault('tower', []).append(a.source)
+        def tracks(tag):
+            return a.events(tag, selectors=True)
+        effects = [text(p[8]).split('/')[-1] for _, _, p in tracks(ATTACH)]
+        assert effects == ['jianta_xvli_'+side+'_01']+[f'jianta_fly_{side}_0{i}' for i in range(1, 4)]
+        hits = list(tracks(0x353f4812))
+        assert [integer(p[14], 0) for _, _, p in hits] == [500009 if side == 'A' else 50000, 50001]
+        assert [integer(b, 14) for tag, b in a.tracks if tag == 0x353f4812] == [
+            i for i, (tag, _) in enumerate(a.tracks) if tag == MOTION]
+        paths = list(tracks(MOTION))
+        assert len(paths) == 2
+        for at, _, p in paths:
+            assert integer(p[0], 0) == 2 and integer(p[1], 0) == 1
+            tower.add((at, integer(p[22], 0)))
+    (charge, speed), = tower
+    result = dict(tower=dict(charge=charge, speed=speed))
+    # Match the three-animation wizard combo by its next-action IDs.
+    times = []
+    durations = set()
+    for index, key in enumerate(['5b83c9ff69642fd2', '58f98548eaa90499', '59fdf790ebf29499']):
+        a = Action(key)
+        sources.setdefault('wizard', []).append(a.source)
+        (at, _, launch), = a.events(LAUNCH)
+        (_, _, anim), = a.events(0x9ff39e9b)
+        (_, _, combo), = a.events(0xb693893c)
+        assert text(anim[1]) == 'Atk'+str(index+1)
+        assert integer(combo[19], 0) == 10012 and integer(combo[4], 0) == [10022, 10023, 10012][index]
+        suffix = '_'+str(index) if index else ''
+        assert text(launch[3]).lower() == 'prefab_characters/prefab_soldier/mst_bingxianwizard01/skill/monster_atk_bullet'+suffix
+        durations.add(a.duration)
+        times.append(at)
+    duration, = durations
+    result['wizard'] = dict(duration=duration, release=times)
+    for name, hit, effect, keys in [
+        ('arrow', 10010, 'xiaobing_jian_fly', ['3627d243043ade9a']),
+        ('bolt', 10010, 'xiaobing_fly', ['03b9c58371847af7', '006cf1cb5229c1de', 'c3bb6384313685a4',
+                                       '8d20f9047f4971ac', 'd5bea0fb27bfd1ee', 'a0bc46e972efe0e4']),
+        ('shell', 10014, 'mst_11_truck_bullet', ['2c9804e1befeb24f', '892102b0fb52d110'])]:
+        flight = set()
+        for key in keys:
+            a = Action(key)
+            sources.setdefault(name, []).append(a.source)
+            (at, _, motion), = a.events(MOTION)
+            (_, _, attach), = a.events(ATTACH)
+            (_, _, impact), = a.events(0x353f4812)
+            (_, _, shape), = a.events(SHAPE)
+            assert text(attach[8]).split('/')[-1] == effect and integer(impact[14], 0) == hit
+            assert at == 0 and integer(motion[0], 0) == 2 and integer(motion[1], 0) == 1
+            flight.add((integer(motion[22], 0), integer(shape[3], 8)))
+        speed, depth = flight.pop()
+        assert not flight
+        result[name] = dict(speed=speed, depth=depth)
+    return dict(**result, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -441,6 +504,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'battlefield-actions.js', 'battlefieldActions', battlefield(), check)
     write_asset(ASSETS/'hou-yi-actions.js', 'houYiActions', hou_yi(), check)
     write_asset(ASSETS/'luban-actions.js', 'lubanActions', luban(), check)
     write_asset(ASSETS/'consort-yu-actions.js', 'consortYuActions', consort_yu(), check)
