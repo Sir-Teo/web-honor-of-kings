@@ -957,7 +957,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===106&&u.action==='Spell1'||
+        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
           (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
           u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
@@ -978,8 +978,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
         if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
-        if(u.claw&&a==='Spell2')elapsed=t-u.claw.start
-        if(u.mechSpin&&a==='Spell3')elapsed=(t-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/spinDuration
+        if(u.claw&&a==='Spell2')elapsed=castTime-u.claw.start
+        if(u.mechSpin&&a==='Spell3')elapsed=(castTime-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/spinDuration
         if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
         if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*25/30/.42

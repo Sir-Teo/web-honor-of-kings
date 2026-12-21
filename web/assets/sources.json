@@ -6476,22 +6476,6 @@
     "key": "71f3542103a8a824",
     "sha256": "06b4d9a261667d48c133393fff3b6c9b3121f6bf00fd3dd9149d538b7dafa2d1"
   },
-  "liu-shan/charge/Mesh": {
-    "key": "af7349d11d216dca",
-    "sha256": "3a3c3447261bae7ccc8f94c3da37751ed3af15294317aeb06009c751388da77a"
-  },
-  "liu-shan/charge/Material": {
-    "key": "a0f6c5e77223ee48",
-    "sha256": "a017c2fffac4f77dbbc913c021af809e46d71373c977f0e44df2038cd0a42ddf"
-  },
-  "liu-shan/charge/Texture2D": {
-    "key": "da61056e481abee8",
-    "sha256": "05b0f3b16918748e03349eebd974ccb4e56ca48da04c4c7b9e2c4c0ece13a172"
-  },
-  "liu-shan/charge/prefab": {
-    "key": "9193c1f3a31dddd3",
-    "sha256": "65e6222511329b0f407e23d80c40cad9b37428c79102861c6894024ef825cdcd"
-  },
   "liu-shan/warning/Mesh": {
     "key": "292c30badbc9ed48",
     "sha256": "bcb1fb2917a9b6fd9248e0459a46c17af0f19b9f870bd0238893ce82855da255"
@@ -6523,22 +6507,6 @@
   "liu-shan/ground/prefab": {
     "key": "4321f36871fce0e3",
     "sha256": "443195926beb85efb02adccb072a5acc3b3bb886bc93e7e663ce62518f77f117"
-  },
-  "liu-shan/claw/Mesh": {
-    "key": "1ff2f5106dbb50b9",
-    "sha256": "d49a3e0f0d64e3d7885f9f7f6d8f30886588bee0eee63bc1f3bbef2e1b227130"
-  },
-  "liu-shan/claw/Material": {
-    "key": "6d57efe99f4e71d1",
-    "sha256": "e557c81e24cdf9fdf1933f74981ac9930f64c2b2e8ff7677b948db355160963c"
-  },
-  "liu-shan/claw/Texture2D": {
-    "key": "cee2bc695c514148",
-    "sha256": "9543707c6dae62f2718ba62dc173907041fdcf5172e90803e73e788247f03a2a"
-  },
-  "liu-shan/claw/prefab": {
-    "key": "bfe35ce80d211563",
-    "sha256": "62dd5e98616dad9c37303365d41a721430c0e0efd2777db740e0a083fa08527f"
   },
   "xiao-qiao/fan/Mesh": {
     "key": "80597ec4124c6435",
@@ -22927,5 +22895,135 @@
   "liu-shan/rotor/flash/Texture2D": {
     "key": "dd92e8c1afa35446",
     "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "liu-shan/skills/claw/prefab": {
+    "key": "bfe35ce80d211563",
+    "sha256": "62dd5e98616dad9c37303365d41a721430c0e0efd2777db740e0a083fa08527f"
+  },
+  "liu-shan/skills/claw-low/prefab": {
+    "key": "d9c7130eab1e0772",
+    "sha256": "791db40b9be794bcfb5f867143f88298abec61c3238c6746513942324946c068"
+  },
+  "liu-shan/skills/claw/Controller": {
+    "key": "a4f4020076eb220b",
+    "sha256": "59dbdce43ca4b6fd159f3dd45f26eb5b9d954327aeda9f850f7fce868d749237"
+  },
+  "liu-shan/skills/claw/AnimationClip": {
+    "key": "cc18f2ab9ee5ea48",
+    "sha256": "1e9df22cce3392c17f1f63f54368fee3263cadf1e5d745a4e8bcc08d685a5aed"
+  },
+  "liu-shan/skills/sweep/Texture2D": {
+    "key": "ce1955e35c459149",
+    "sha256": "99874e0c952dd33397e61f2ea1f1529ef84cad901162ba0166f1432704ca287e"
+  },
+  "mech-sweep.png": {
+    "key": "0c58237c5e192b42",
+    "sha256": "a6c46ea11f8874c9ff816737e20d74f831ab1affd0162e4a258cd384d23928e9",
+    "match": "visual"
+  },
+  "liu-shan/skills/ribbons/Texture2D": {
+    "key": "d65a0d28c4830b5c",
+    "sha256": "9799e9cd1c7a4ecfa672bf737d718389ac0bd92c00b37165ab5a4c3f6ac47f14"
+  },
+  "mech-ribbons.png": {
+    "key": "37e344f205ee1550",
+    "sha256": "41cb521a60d3822b2c4a1bb548521232d9caa9ec5f5fce74f4fe254b10e9b1e4",
+    "match": "visual"
+  },
+  "liu-shan/skills/gust/Texture2D": {
+    "key": "cee2bc695c514148",
+    "sha256": "9543707c6dae62f2718ba62dc173907041fdcf5172e90803e73e788247f03a2a"
+  },
+  "mech-gust.png": {
+    "key": "4459fca616a27e75",
+    "sha256": "8917a47d5b9e44de2d0ccb082834026f9397ac472eced330ad0185cd266ab483",
+    "match": "visual"
+  },
+  "liu-shan/skills/claw/arc/Mesh": {
+    "key": "65ecd87f17823e11",
+    "sha256": "27e6a253f85c99a1c239aa8d7542aabf88a208ab77cac1ef3a03ef9b36493c60"
+  },
+  "liu-shan/skills/claw/arc/Material": {
+    "key": "2c64acad3e3f2fc4",
+    "sha256": "54a31c1a22cef1d0113d8261a662600698e9bd7756628c693bb498ba792c678f"
+  },
+  "liu-shan/skills/claw/edge/Mesh": {
+    "key": "1ff2f5106dbb50b9",
+    "sha256": "d49a3e0f0d64e3d7885f9f7f6d8f30886588bee0eee63bc1f3bbef2e1b227130"
+  },
+  "liu-shan/skills/claw/edge/Material": {
+    "key": "262a718c3488457e",
+    "sha256": "51479d027e1f3e23d9f60029f5cf77bc858bb04dbb19bff0c9b18fcddf68a130"
+  },
+  "liu-shan/skills/claw/wind/Mesh": {
+    "key": "5e7c002dcc71646a",
+    "sha256": "56cb9222f752a1f663e081794da38d13c3f135fcb6f90e094e7c15faeae255ef"
+  },
+  "liu-shan/skills/claw/wind/Material": {
+    "key": "6d57efe99f4e71d1",
+    "sha256": "e557c81e24cdf9fdf1933f74981ac9930f64c2b2e8ff7677b948db355160963c"
+  },
+  "liu-shan/skills/shield/prefab": {
+    "key": "9193c1f3a31dddd3",
+    "sha256": "65e6222511329b0f407e23d80c40cad9b37428c79102861c6894024ef825cdcd"
+  },
+  "liu-shan/skills/shield-low/prefab": {
+    "key": "c5a894947772daf5",
+    "sha256": "0c70e111a33ad0f3e87791b2d7663f3dcfd5668b15d614822e833546026830ba"
+  },
+  "liu-shan/skills/shield/Controller": {
+    "key": "8617f9c294815bd8",
+    "sha256": "3abc90549ac69ce943a5cc6aca73872abb67c4088de1d5624733c4d8e8ad6ce0"
+  },
+  "liu-shan/skills/shield/AnimationClip": {
+    "key": "89cd7929fba7d658",
+    "sha256": "82b5ee8ac763de0573d1d26021b096e34c6232c63c977ff94f1f1687d1c8574b"
+  },
+  "liu-shan/skills/halo/Texture2D": {
+    "key": "6641ab2d34d94eaf",
+    "sha256": "7d5397c6769bd3f3337c6f88d5f65b6f0693d9ba7497a17db1e03a06243cf26a"
+  },
+  "mech-halo.png": {
+    "key": "e9267f571b9b1bc8",
+    "sha256": "4d4d3f95e7ebbde8e01f73f2e588a3aad1e557b00c6f7d7f7fa41b6038690bae",
+    "match": "visual"
+  },
+  "liu-shan/skills/veil/Texture2D": {
+    "key": "da61056e481abee8",
+    "sha256": "05b0f3b16918748e03349eebd974ccb4e56ca48da04c4c7b9e2c4c0ece13a172"
+  },
+  "mech-veil.png": {
+    "key": "bbdd9c1c09aab892",
+    "sha256": "82e27626986aadfaa4f17d89a7f38df99d506aa45ba8dbe17273ce9563532dfd",
+    "match": "visual"
+  },
+  "liu-shan/skills/shell/Texture2D": {
+    "key": "c006bfc11296cf92",
+    "sha256": "594aa23b84517931ca00b0e3faaf8529d12c837e64b82a09fe64095fc214f325"
+  },
+  "mech-shell.png": {
+    "key": "4efd6c615c8949e9",
+    "sha256": "2978281769dc7a92add47593bbcc57e8a401e93c425fca340543fdc39a297d38",
+    "match": "visual"
+  },
+  "liu-shan/skills/shield/shell/Mesh": {
+    "key": "af7349d11d216dca",
+    "sha256": "3a3c3447261bae7ccc8f94c3da37751ed3af15294317aeb06009c751388da77a"
+  },
+  "liu-shan/skills/shield/shell/Material": {
+    "key": "0df8b242bfdd49b1",
+    "sha256": "59782f3282fb35cb85010bea76c615ba64d8ab71bb6f2904dff39b4328dac850"
+  },
+  "liu-shan/skills/shield/veil/Mesh": {
+    "key": "c02fd4331224b416",
+    "sha256": "46513681991f0b0207c66af40becbc1024168f91244b033ecc5090bca984a184"
+  },
+  "liu-shan/skills/shield/veil/Material": {
+    "key": "a0f6c5e77223ee48",
+    "sha256": "a017c2fffac4f77dbbc913c021af809e46d71373c977f0e44df2038cd0a42ddf"
+  },
+  "liu-shan/skills/shield/halo/Material": {
+    "key": "24132513b69b6ee4",
+    "sha256": "4678d9bbc54780bc9b4d08ec165a1998439336e38e0a2adcfd61ef2dcada3a0d"
   }
 }

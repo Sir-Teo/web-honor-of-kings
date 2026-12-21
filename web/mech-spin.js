@@ -3,7 +3,7 @@ import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {spinDuration} from './liu-shan.js'
 
-function transform(node){
+export function transform(node){
   const m=new T.Object3D()
   m.position.fromArray(node.position)
   m.quaternion.fromArray(node.rotation).normalize()
@@ -97,6 +97,14 @@ export async function loadRotor(scene,data,quality,loader){
   return {draw,finish(){for(const {pool} of layers)pool.finish()}}
 }
 
+export function colorMask(mesh){
+  mesh.userData.mechColorMask=true
+  mesh.material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
+      'diffuseColor *= texture2D(alphaMap, vAlphaMapUv);')
+  }
+}
+
 export async function loadPulse(scene,data,quality,loader){
   const [map,alphaMap,light]=await Promise.all(['mech-pulse','mech-ripple',quality!=='eco'&&'level-glow_shan']
     .map(key=>key?loader.loadAsync('assets/'+key+'.png'):null))
@@ -115,14 +123,10 @@ export async function loadPulse(scene,data,quality,loader){
     m.quaternion.fromArray(data.rotation)
     m.scale.setScalar(size*scale)
     const mat=m.material
-    if(!m.userData.mechPulse){
-      m.userData.mechPulse=true
+    if(!m.userData.mechColorMask){
       mat.map=map.clone()
       mat.alphaMap=alphaMap.clone()
-      mat.onBeforeCompile=shader=>{
-        shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
-          'diffuseColor *= texture2D(alphaMap, vAlphaMapUv);')
-      }
+      colorMask(m)
     }
     mat.map.offset.y=offset
     mat.alphaMap.offset.y=v

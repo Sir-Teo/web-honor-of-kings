@@ -71,7 +71,8 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
       const zoom=base-(base-.46)*pull
       return {zoom,rise:1.14*(base/zoom-1)}
     }
-    if(slot===1)return {zoom:Math.min(.9,aspect*.68),rise:0}
+    // Frame the complete sweep, including the outer wind trail.
+    if(slot===1)return {zoom:Math.min(.84,aspect*.52),rise:0}
     if(slot===2)return {zoom:Math.min(.74,aspect*.47),rise:.23}
     return {zoom:base,rise:0}
   }
@@ -109,7 +110,7 @@ export async function stageEffects(body,id,quality){
   const fan=id===106&&previewFan(body,splitFan(body),pools)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
-  const left=bone('L Hand'),right=bone('R Hand'),bow=bone('Prop2')
+  const left=bone('L Hand'),bow=bone('Prop2')
   function joint(b){
     return body.worldToLocal(b.getWorldPosition(point))
   }
@@ -196,18 +197,13 @@ export async function stageEffects(body,id,quality){
     place('wake',x,y,z,.47,k,pitch)
     place('bolt',x,y,z,1.1,k,pitch)
   }
-  function mech(slot,t,leftClips,camera){
+  function mech(slot,t,leftClips,camera,elapsed){
     if(!slot){
-      if(leftClips>0)place('charge',0,1.4,0,5.5,.46,0,3*t)
+      if(leftClips>0)pools.skills.charge(elapsed,null,camera,reduced?.matches)
       else if(t<20/30)place('warning',0,.08,1.45,1.45,.75)
       else if(t<1.12)place('ground',0,.09,1.45,1.8+t,fade(t-20/30,.45))
     }else if(slot===1){
-      for(const hand of [left,right]){
-        const p=joint(hand)
-        place('charge',p.x,p.y,p.z,1.9,fade(t,.8),0,5*t)
-      }
-      const age=t-14/30
-      if(age>=0&&age<.48)place('claw',0,1,2,.27+.22*age,fade(age,.48),0,5*age)
+      pools.skills.smash(t,null,null,reduced?.matches)
     }else{
       pools.rotor.draw(t,null,0,reduced?.matches)
       const tick=Math.min(spinDuration,Math.floor(t/spinInterval)*spinInterval)
@@ -417,7 +413,7 @@ export async function stageEffects(body,id,quality){
       if(id===106)storm(slot,t,span,camera)
       if(id===109)daji(slot,t,span,camera)
       if(id===174)yu(slot,t,span,camera)
-      if(id===114)mech(slot,t,leftClips,camera)
+      if(id===114)mech(slot,t,leftClips,camera,elapsed)
     }
     for(const pool of Object.values(pools))pool.finish()
   }

@@ -9,12 +9,15 @@ import {exposeAttack} from './vision.js'
 import {beginCastMotion} from './cast-motion.js'
 
 const spinTicks=6
+// The hands reverse on frame 10 and meet on frame 14. The last trail
+// remains visible for another 20 frames after the cone hits.
+export const clawStart=10/30,clawContact=14/30,shieldDuration=3
 export const spinInterval=.5,spinPulseDuration=13/30
 export const spinDuration=spinTicks*spinInterval
 
 export const repairAmount=u=>280+(u.level-1)*28
 export const mechShield=u=>650+130*(u.ranks[0]-1)+.16*(u.bonus?.health||0)
-export const mechSpeed=(u,t)=>u.overcharge>t?(.5+.1*(u.ranks[0]-1))*(u.overcharge-t)/3:0
+export const mechSpeed=(u,t)=>u.overcharge>t?(.5+.1*(u.ranks[0]-1))*(u.overcharge-t)/shieldDuration:0
 export const mechSlow=u=>.15+.075*(u.ranks[2]-1)
 export function mechDamage(u,i){
   const rank=u.ranks[i]-1
@@ -56,7 +59,7 @@ export function castMech(g,u,i,v){
   const start=g.time
   if(!i){
     u.shield=mechShield(u)
-    u.shieldUntil=u.overcharge=start+3
+    u.shieldUntil=u.overcharge=start+shieldDuration
     u.slam=start+4
   }else if(i===1){
     u.claw={start,face:v,damage:mechDamage(u,1)}
@@ -77,10 +80,10 @@ export function advanceMech(g,u){
   const {claw,mechJump:jump,mechSpin:spin}=u
   const t=g.time+1e-8
   // Contact frames from the left and right hand tracks at 30 fps.
-  if(claw&&t>=claw.start+14/30){
+  if(claw&&t>=claw.start+clawContact){
     u.claw=null
     const v=claw.face
-    const fx=g.effect('sector',u,v,'#76ecff',.24,clawShape.reach)
+    const fx=g.effect('sector',u,v,'#76ecff',20/30,clawShape.reach)
     fx.shape=clawShape
     fx.mech=true
     for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw.damage)

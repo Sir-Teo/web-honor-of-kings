@@ -24,7 +24,8 @@ async function run(){
         const response=await route.fetch()
         const source=await response.text()
         const body=file==='client'?source
-          .replace('let t=(now-played)/1000','let t=skillSlot===2 ? .75 : (now-played)/1000')
+          .replace('let t=(now-played)/1000','let t=skillSlot===2 ? .75 : skillSlot==null ? (now-played)/1000 : .47')
+          .replace('(now-skillStart)/1000,opening','t,opening')
           .replace('renderer.render(scene,camera)','window.preview=model;renderer.render(scene,camera)')
           :source.replace('    poseActors(t,visible)','    poseActors(t,visible);window.frame={flat:!!flat,skillScene,fx,reduced}')
         await route.fulfill({response,body})
@@ -50,6 +51,14 @@ async function run(){
         if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'mech-'+quality+(flat?'-flat':'')+name+'.jpg'})
       }
       await capture('stage')
+      await press('.skills button[title="Overcharge!"]')
+      await p.waitForFunction(()=>preview.getObjectByName('mech-halo')?.visible)
+      assert.equal(await p.evaluate(()=>!!preview.getObjectByName('ms_CPgt_zy_228')?.visible),!low)
+      await capture('shield-stage')
+      await press('.skills button[title="Robo Smash"]')
+      await p.waitForFunction(()=>preview.getObjectByName('ms_CPgt_zy_231')?.visible)
+      assert.equal(await p.evaluate(()=>preview.children.filter(m=>m.visible&&m.userData.mechTrack).length),low?1:3)
+      await capture('smash-stage')
       await press('.draft .back')
       await p.evaluate(async quality=>{
         const {Match}=await import('./game.js')
@@ -64,6 +73,10 @@ async function run(){
         beginRecording(g)
         if(!g.cast(g.player,2,{x:1,y:0}))throw Error('cast failed')
         for(let i=0;i<120;i++){g.tick(1/30);captureFrame(g)}
+        if(!g.cast(g.player,0,{x:1,y:0}))throw Error('Overcharge failed')
+        for(let i=0;i<120;i++){g.tick(1/30);captureFrame(g)}
+        if(!g.cast(g.player,1,{x:1,y:0}))throw Error('Robo Smash failed')
+        for(let i=0;i<60;i++){g.tick(1/30);captureFrame(g)}
         const root=document.createElement('div')
         root.className='trackField'
         root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'
@@ -102,14 +115,37 @@ async function run(){
       await sample(33.46)
       assert.deepEqual(await pulse(),[])
       assert.deepEqual(await sample(30.75),a)
+      const skills=t=>p.evaluate(t=>{
+        stage.draw(t,0)
+        return frame.skillScene.children.filter(m=>m.visible&&(m.userData.mechTrack||m.name==='mech-halo'))
+          .map(m=>[m.name,m.material.map.offset.x,m.material.map.offset.y,m.material.opacity,...m.matrixWorld.elements])
+      },t)
+      const activation=await skills(34.47)
+      assert.equal(activation.length,low?1:3,JSON.stringify(activation))
+      await capture('shield')
+      assert.deepEqual((await skills(35.5)).map(a=>a[0]),['mech-halo'])
+      assert.deepEqual(await skills(37.2),[])
+      assert.deepEqual(await skills(38.25),[])
+      const swing=await skills(38.4)
+      assert.equal(swing.length,low?1:3)
+      const hit=await skills(38.47)
+      assert.equal(hit.length,low?1:3)
+      assert.notEqual(hit[0][1],swing[0][1])
+      await capture('smash')
+      assert.equal((await skills(38.93)).length,low?0:1)
+      assert.deepEqual(await skills(39.2),[])
+      assert.deepEqual(await skills(38.47),hit)
+      assert.deepEqual(await skills(34.47),activation)
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>frame.reduced.matches)
       assert.deepEqual(await sample(31.3),await sample(32.1))
       assert.deepEqual(await pulse(),[])
-      for(const k of ['inner','wind'])assert.equal(requests.has('mech-'+k+'.png'),!low)
+      assert.deepEqual(await skills(38.4),[])
+      assert.deepEqual(await skills(34.47),await skills(35.5))
+      for(const k of ['inner','wind','veil','shell','gust'])assert.equal(requests.has('mech-'+k+'.png'),!low)
       await p.evaluate(()=>stage.dispose())
       assert.deepEqual(errors,[])
-      console.log(quality,flat?'Canvas':'WebGL','spin, replay and reduced motion passed')
+      console.log(quality,flat?'Canvas':'WebGL','all three abilities, replay and reduced motion passed')
       await p.close()
     }
   }finally{await browser.close()}
