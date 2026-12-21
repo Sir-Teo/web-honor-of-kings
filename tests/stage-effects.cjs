@@ -80,7 +80,7 @@ async function main(){
         ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.42,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
-        ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
+        ['Lu Bu',123,[[.69,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.72,'other_bo_50_1']]],
         ['Cai Yan',184,[[.4,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.2,'other_bo_06']]],
         ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.72,'other_bo_33'],[1.1,'meteor']]],

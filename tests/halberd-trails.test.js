@@ -45,7 +45,7 @@ test('Lu Bu trails spin on cast time and finish cleanly on a camera cut, reduced
     assert.ok(uv.every((v,i)=>Math.abs(v-actual[i])<1e-6))
   }
   const rotation=a.quaternion.clone(),size=a.scale.clone()
-  assert.equal(draw(.7).length,2)
+  assert.equal(draw(.79).length,2)
   assert.ok(rotation.angleTo(a.quaternion)>.2)
   assert.ok(!size.equals(a.scale))
   trails.finish()
@@ -53,5 +53,5 @@ test('Lu Bu trails spin on cast time and finish cleanly on a camera cut, reduced
   assert.equal(draw(slashContact,true).length,0)
   assert.equal(draw(slashContact)[0],a)
   assert.ok(a.quaternion.equals(rotation))
-  assert.equal(draw(.9).length,0)
+  assert.equal(draw(1).length,0)
 })

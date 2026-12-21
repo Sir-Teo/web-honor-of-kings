@@ -22,6 +22,7 @@ import {excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
+import {slashContact,souleaterBox} from './lu-bu.js'
 import {iceContact} from './zhaojun-timing.js'
 import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
@@ -202,8 +203,9 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
   if(id===142||id===118&&i!==1)return d<=shape(u.hero,i).reach
   if(id===169&&!i)return d<=reach
+  if(id===123&&i===1)return d>=souleaterBox.offset&&d<=souleaterBox.reach
   if(id===167&&i===2||id===129&&i===1||id===105&&i===1||
-     id===166&&i===1||id===123&&i!==2){
+     id===166&&i===1||id===123&&!i){
     return d<=shape(u.hero,i).reach
   }
   return true
@@ -255,6 +257,7 @@ const timing={
   117:[null,[shockAndAwe.delay]],
   118:[[timeBomb.release,timeBomb.speed,timeBomb.front],null,[timeLapse.release,timeLapse.speed,timeLapse.front]],
   142:[[flameRelease(0),fireContact,firePath.front+firePath.forward],[flameRelease(1),cinderPath.speed,cinderPath.front]],
+  123:[[slashContact]],
   152:iceContact.map(time=>[time]),
   153:[null,[slingRelease,daggerSpeed]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],

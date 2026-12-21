@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {Vector3} from '../web/lib/three.module.min.js'
 import {animate,instantiate} from '../web/models.js'
 import {castPose} from '../web/cast-motion.js'
-import {slashContact,destination,soulActive,soulConversion} from '../web/lu-bu.js'
+import {slashContact,slashPose,destination,soulActive,soulConversion} from '../web/lu-bu.js'
 import {skillDetails,liveSkillRanks} from '../web/skill-details.js'
 import {previewRanks} from '../web/skill-preview.js'
 import {open} from '../web/nav.js'
@@ -32,13 +32,13 @@ test('Spell1 crosses the front of the model at contact, even when steering away'
   p.x=50
   g.cast(p,0,east)
   g.input.move={x:-1,y:0}
-  tick(16)
+  tick(19)
   const tip=frame=>{
     animate(body,clip,frame/clip.rate,false,true)
     body.updateMatrixWorld(true)
     return mesh.getVertexPosition(663,new Vector3()).applyMatrix4(mesh.matrixWorld)
   }
-  const frame=Math.round(clip.rate*slashContact)
+  const frame=Math.round(clip.rate*slashPose(slashContact))
   assert.equal(mesh.skeleton.bones[mesh.geometry.attributes.skinIndex.getX(663)].name,'Bip001 Prop1')
   assert.ok(tip(frame-1).z<0)
   const near=tip(frame),far=tip(frame+1)
@@ -46,20 +46,21 @@ test('Spell1 crosses the front of the model at contact, even when steering away'
   tick(1)
   const pose=castPose(p,body,p.action,g.time)
   assert.equal(pose.yaw,Math.PI/2)
-  assert.ok(Math.abs(pose.elapsed*clip.rate-frame)<1e-6)
-  tick(2)
+  assert.ok(Math.abs(pose.elapsed*clip.rate-frame)<.03)
+  tick(6)
   assert.equal(castPose(p,body,p.action,g.time).base,'Run')
 })
 
-test('halberd sweep follows the forward half-circle and scales from bonus attack and health',()=>{
+test('halberd sweep follows the APK event clock and scales from bonus attack and health',()=>{
   const {g,p,e,tick}=setup()
-  for(const i of [0,1])assert.equal(shape(p.hero,i).kind,'sector')
+  assert.deepEqual(shape(p.hero,0),{kind:'sector',reach:5.25})
   const behind=g.add(1,'minion',{x:44,y:50},3000,1,1)
   p.hp=1000
   g.cast(p,0,east)
   assert.equal(g.cast(p,1),false)
   assert.equal(g.toggleRecall(p),false)
-  tick(16)
+  assert.equal(p.busy,.966)
+  tick(19)
   assert.equal(p.hp,1000)
   assert.equal(e.max,e.hp)
   assert.ok(!p.enchant&&!g.fx.some(f=>f.halberd==='slash'))
@@ -70,17 +71,48 @@ test('halberd sweep follows the forward half-circle and scales from bonus attack
   assert.equal(p.enchant,g.time+8)
 })
 
+test('both forms of Impaling Thrust catch the 100-degree edges and stop at 5.25 units',()=>{
+  for(const enchanted of [false,true]){
+    const {g,p,tick}=setup()
+    if(enchanted)p.enchant=9
+    const add=(angle,r=4)=>g.add(1,'minion',{
+      x:p.x+r*Math.cos(angle*Math.PI/180),y:p.y+r*Math.sin(angle*Math.PI/180)
+    },3000,0,0)
+    const units=[add(100),add(-100),add(100.1),add(-100.1),add(0,5.25),add(0,5.26)]
+    g.cast(p,0,east)
+    tick(20)
+    assert.deepEqual(units.map(u=>u.hp<3000),[true,true,false,false,true,false])
+    const hp=units.map(u=>u.hp)
+    tick(10)
+    assert.deepEqual(units.map(u=>u.hp),hp)
+  }
+})
+
+test('Souleater resolves a rotated box immediately, including far corners beyond eight units',()=>{
+  const {g,p}=setup()
+  const v={x:.6,y:-.8}
+  assert.deepEqual(shape(p.hero,1),{kind:'line',offset:.5,reach:7.5,width:3.5})
+  const add=(forward,side)=>g.add(1,'minion',{
+    x:p.x+v.x*forward-v.y*side,y:p.y+v.y*forward+v.x*side
+  },3000,0,0)
+  const units=[add(.49,0),add(.5,0),add(7.5,3.5),add(7.5,-3.5),add(7.51,0),add(4,3.51)]
+  g.cast(p,1,v)
+  assert.equal(p.busy,.3)
+  assert.deepEqual(units.map(u=>u.hp),[3000,2765,2765,2765,3000,3000])
+  assert.equal(p.shield,2310)
+})
+
 test('Flash shifts the sweep without turning its bearing or changing the skill cooldown',()=>{
   const {g,p,e,tick}=setup()
   const facing={x:0,y:1}
   Object.assign(e,{x:50,y:55})
   assert.ok(g.cast(p,0,facing))
   const ready=p.cd[0]
-  tick(13)
+  tick(19)
   assert.ok(g.useCommon(p,east))
   assert.equal(p.x,49)
   assert.deepEqual(p.face,{x:1,y:0})
-  tick(4)
+  tick(1)
   const effect=g.fx.find(f=>f.halberd==='slash')
   assert.deepEqual(effect.p,{x:49,y:50})
   assert.deepEqual(effect.end,facing)
@@ -96,7 +128,7 @@ test('a moving slash can miss an escaping hero, lose enchantment and connect wit
   p.enchant=7
   assert.ok(g.cast(p,0,east))
   g.input.move={x:1,y:0}
-  tick(16)
+  tick(19)
   assert.ok(p.x>47&&p.enchant>g.time)
   e.x=p.x-1
   Object.assign(arrived,{x:p.x+5,y:p.y})
@@ -133,7 +165,7 @@ test('Lu Bu previews use the planned or live build and apply current healing pen
   assert.equal(liveSkillRanks(g,0).at(-1).details[1],'143 HP per enchanted hit')
   assert.equal(liveSkillRanks(g,2)[0].details[2],'78 HP per hero')
   g.cast(p,0,east)
-  tick(17)
+  tick(20)
   assert.equal(p.hp,1142.5)
 })
 

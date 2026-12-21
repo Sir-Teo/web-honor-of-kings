@@ -24917,5 +24917,13 @@
     "sha256": "6ac5eaeef8ce4660931f588439b9108db29dc2dfb228d8a64781757ae9292446",
     "texture": "PVPMonster_DragonSoldier_TouBu_Lod",
     "match": "dimensions, format and UV islands"
+  },
+  "aim-sector200.png": {
+    "atlas": "aim-shapes/atlas",
+    "mesh": "JD_B2_180",
+    "prefabs": [
+      "Sector_180"
+    ],
+    "degrees": 200
   }
 }

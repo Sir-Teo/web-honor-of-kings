@@ -63,7 +63,7 @@ async function run(){
       await page.waitForFunction(()=>window.blink?.x===3.75&&castMarks().length===1)
       const {arc,blink}=await page.evaluate(()=>({arc:castMarks()[0],blink}))
       assert.ok(Math.hypot(arc.x-blink.x,arc.y-blink.y)<.01)
-      assert.ok(arc.name==="aim-sector180.png"&&Math.abs(arc.angle+Math.PI/2)<.01&&Math.abs(arc.r-6)<.01)
+      assert.ok(arc.name==="aim-sector200.png"&&Math.abs(arc.angle+Math.PI/2)<.01&&Math.abs(arc.r-5.25)<.01)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-flash-'+width+'.jpg'})
       if(touch)await send('touchEnd')
       else await page.keyboard.up('g')

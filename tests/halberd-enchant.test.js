@@ -77,7 +77,7 @@ test('saved matches restore contact, loss on a miss, and rewinding through the e
     captureFrame(g)
   }
   const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
-  for(const [t,active] of [[.56,false],[.57,true],[5.64,true],[5.7,false],[.6,true],[0,false]]){
+  for(const [t,active] of [[.66,false],[.67,true],[5.76,true],[5.77,false],[.7,true],[0,false]]){
     seek(t,0)
     assert.equal(game.player.enchant>t,active,'at '+t)
   }

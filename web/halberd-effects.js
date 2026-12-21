@@ -6,7 +6,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
-import {enchantDuration,landing,slashContact,soulActive,soulDuration} from './lu-bu.js'
+import {enchantDuration,landing,slashContact,slashReach,soulActive,soulDuration} from './lu-bu.js'
 import {enchantPool} from './halberd-enchant.js'
 
 // Practice allows mirror matches. Each visible cast needs its own transforms,
@@ -111,9 +111,9 @@ export async function halberdEffects(scene,game){
         fan.scale.set(15,7*(1-.8*a),1)
       }else{
         pools.trails.draw(t-f.start+slashContact,f.p,f.end,reduced)
-        const edge=place('blade',f.p,.7,yaw,6/5.84,fade)
+        const edge=place('blade',f.p,.7,yaw,slashReach/5.84,fade)
         edge.material.color.setRGB(1,.52,.57)
-        const ground=place('slash',f.p,.5,yaw+Math.PI,14,.5*fade)
+        const ground=place('slash',f.p,.5,yaw+Math.PI,14*slashReach/6,.5*fade)
         ground.material.color.setRGB(1,.22,.32)
       }
     }

@@ -19,15 +19,15 @@ module.exports=async function watchCastAreas(page){
     const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
     proto.drawImage=function(img,x,y,w,h){
       if(this.canvas.id==='overlay'&&this.globalCompositeOperation==='source-over'&&
-        window.castScreen&&/aim-(zone|sector120|sector180)\.png$/.test(img.src)){
+        window.castScreen&&/aim-(zone|sector120|sector200)\.png$/.test(img.src)){
         const sector=!img.src.endsWith('zone.png')
         const [px,py]=castScreen(castOrigin,.12)
         const t=this.getTransform()
-        const origin=t.transformPoint({x:x+w*(sector?16/288:.5),y:y+h/2})
+        const origin=t.transformPoint({x:x+w*(sector?1-272/img.naturalWidth:.5),y:y+h/2})
         const sx=Math.hypot(t.a,t.c),sy=Math.hypot(t.b,t.d)
         const dpr=this.canvas.width/this.canvas.clientWidth
         castDraws.push({name:img.src.split('/').pop(),x:(origin.x-px*dpr)/sx,y:(origin.y-py*dpr)/sy,
-          angle:Math.atan2(t.b/sy,t.a/sx),r:w*(sector?256/288:248/512)})
+          angle:Math.atan2(t.b/sy,t.a/sx),r:w*(sector?256/img.naturalWidth:248/512)})
       }
       return draw.apply(this,arguments)
     }

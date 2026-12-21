@@ -40,7 +40,7 @@ import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {teamStage} from './team-stage.js'
 import {showSkillPreview} from './skill-preview-ui.js'
-import {slashContact,landing} from './lu-bu.js'
+import {slashContact,landing,halberdDuration,slashPose} from './lu-bu.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
 import {shadowInfo} from './gao.js'
@@ -490,6 +490,7 @@ function draft(library=false,setup){
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
+    const halberd=pick.id===123&&(skillSlot===0||skillSlot===1)
     const wang=pick.id===152&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
@@ -502,6 +503,7 @@ function draft(library=false,setup){
         valiant?chargeDuration:
         excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
+        halberd?halberdDuration[skillSlot]:
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
@@ -516,7 +518,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -611,6 +613,7 @@ function draft(library=false,setup){
     if(valiant&&preview)sampleTime=chargePose(t,clip)
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
+    if(halberd&&skillSlot===0&&preview)sampleTime=slashPose(t)
     if(wang&&preview)sampleTime=icePose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)

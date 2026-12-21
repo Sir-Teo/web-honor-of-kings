@@ -1,3 +1,4 @@
+import {luBuActions} from './assets/lu-bu-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
@@ -7,9 +8,26 @@ export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
 export const soulDamage=(rank,bonus)=>100+20*rank+.35*bonus
 export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 
-// In Spell1 the tip of Bip001 Prop1 crosses the forward plane on frame
-// 17, passes through center between 17 and 18 and clears the arc on 19.
-export const slashContact=17/30,slashReach=6
+const {slash,soul}=luBuActions
+export const slashContact=slash.contact/1000,slashReach=slash.radius/1000
+const slashCosine=Math.cos(slash.degrees*Math.PI/360)
+export const halberdDuration=[slash.clip/1000,soul.clip/1000]
+// The tip of Bip001 Prop1 crosses the forward plane on frame 17.
+// Align that pose and its trails with the damage event on the action clock.
+export function slashPose(age){
+  const contact=17/30,end=actorFrames[123].spell1/30
+  return age<=slashContact?age*contact/slashContact:
+    contact+(end-contact)*(age-slashContact)/(halberdDuration[0]-slashContact)
+}
+
+const near=(soul.forward-soul.depth/2)/1000,far=(soul.forward+soul.depth/2)/1000
+const halfWidth=soul.width/2000
+export const souleaterBox={kind:'line',offset:near,reach:far,width:halfWidth}
+const soulRange=Math.hypot(far,halfWidth)
+function withinSoulBox(origin,v,e){
+  const x=e.x-origin.x,y=e.y-origin.y,forward=x*v.x+y*v.y
+  return forward>=near-1e-8&&forward<=far+1e-8&&Math.abs(x*v.y-y*v.x)<=halfWidth+1e-8
+}
 export const enchantDuration=8
 
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
@@ -83,14 +101,17 @@ export const soulConversion=u=>{
 
 export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){
   const t=g.time,rank=u.ranks[i]-1
-  const forward=e=>(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0
+  const inSlash=e=>{
+    const dx=e.x-u.x,dy=e.y-u.y
+    return dx*v.x+dy*v.y>=slashCosine*Math.hypot(dx,dy)-1e-8
+  }
   const slow=(e,duration,rate)=>{
     if(e.indomitable>g.time||!e.hp)return
     e.halberdSlow=g.time+duration*controlDuration(e,g.time)
     e.halberdRate=rate
   }
   const sweep=leap=>{
-    const targets=area(u,leap?6:slashReach).filter(e=>leap||forward(e))
+    const targets=area(u,leap?6:slashReach).filter(e=>leap||inSlash(e))
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+enchantDuration
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
@@ -104,6 +125,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   if(!i){
     // Steering and Flash move the origin without redirecting the swing.
     // Resolve the targets together at contact, even if Lu Bu is stunned.
+    u.busy=t+slash.recovery/1000
     u.halberdSlash={at:t+slashContact,dir:v,strike(){
       g.effect('sector',u,v,color,.35,slashReach).halberd='slash'
       sweep(false)
@@ -111,9 +133,12 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     return
   }
   if(i===1){
-    g.effect('sector',start,v,color,.35,8).halberd='soul'
+    u.busy=t+soul.recovery/1000
+    const fx=g.effect('sector',start,v,color,.35,far)
+    fx.halberd='soul'
+    fx.shape=souleaterBox
     let souls=0
-    for(const e of area(u,8))if(forward(e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
+    for(const e of area(start,soulRange+1e-8))if(withinSoulBox(start,v,e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
       slow(e,3,soulSlow(rank))
       souls++
     }

@@ -26,7 +26,7 @@ test('area previews preserve placement, damage radii and inner bonuses across ev
       assert.equal(marks[0].radius,s.reach)
       assert.equal(marks[0].point,g.player)
       assert.equal(marks[0].angle,Math.atan2(v.y,v.x))
-      assert.equal(marks[0].name,hero.id===114?'sector120':'sector180')
+      assert.equal(marks[0].name,hero.id===114?'sector120':'sector200')
     }else if(s.kind==='self'&&s.inner){
       assert.equal(marks[0].radius,s.inner)
       assert.equal(marks[0].point,g.player)

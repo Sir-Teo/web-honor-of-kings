@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
+import {slashPose} from './lu-bu.js'
 import {particleFrame} from './particle-frame.js'
 
 // Both Unity angular velocity keys have zero tangent. Integrate that cubic
@@ -22,8 +23,9 @@ export function halberdTrails(scene,{swing,trails},maps){
     const pool=effectPool(group,mesh,map,{blending:T.AdditiveBlending})
     return {layer,map,pool}
   })
-  function draw(elapsed,p,dir,reduced){
+  function draw(time,p,dir,reduced){
     if(reduced)return
+    const elapsed=slashPose(time)
     if(!preview){
       group.position.set(p.x,0,p.y)
       group.rotation.y=Math.atan2(dir.x,dir.y)

@@ -68,7 +68,7 @@ async function run(){
           Object.assign(this.heroes[5],{x:55,y:50,hp:20000,max:20000})
           window.advance=n=>{for(let j=0;j<n;j++)tick.call(game,1/30)}
           this.cast(this.player,0,{x:1,y:0})
-          advance(16)
+          advance(19)
         }
       })
       await press('.confirm button')

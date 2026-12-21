@@ -27,13 +27,13 @@ test('Frigid Prison waits before freezing, amplifies damage and Purify breaks it
 test('Impaling Thrust enchants on hero contact and loses enchant on miss',()=>{
   const {g,u,e,advance}=scene(123)
   g.cast(u,0)
-  advance(17)
+  advance(20)
   assert.equal(u.enchant,g.time+8)
   e.bonus={armor:600}
   const hp=e.hp
   g.hurt(u,e,100);assert.equal(hp-e.hp,100)
   g.cast(u,1);assert.equal(u.shield,350)
-  g.time=5;g.cast(u,0,{x:-1,y:0});advance(17);assert.equal(u.enchant,0)
+  g.time=5;g.cast(u,0,{x:-1,y:0});advance(20);assert.equal(u.enchant,0)
 })
 test('Luban fires three piercing rounds after a skill',()=>{
   const {g,u,e,advance}=scene(112)

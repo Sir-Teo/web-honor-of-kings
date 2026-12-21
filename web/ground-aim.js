@@ -9,7 +9,7 @@ export function castAreas(g,displayPoint=u=>u){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||!v||!spec||i.cancel||i.castError||i.dashPath)return
   function sector(point,dir,skill,opacity=1){
-    return [{name:skill===clawShape?'sector120':'sector180',point,radius:skill.reach,
+    return [{name:skill===clawShape?'sector120':'sector200',point,radius:skill.reach,
       angle:Math.atan2(dir.y,dir.x),opacity}]
   }
   if(spec.kind==='sector')return sector(displayPoint(u),v,spec)
@@ -50,12 +50,12 @@ export async function groundAim(scene,tex,active,player){
   const sprites={},meshes={}
   const names=['zone']
   if(active.some(h=>h.id===114))names.push('sector120')
-  if(active.some(h=>h.id===123))names.push('sector180')
+  if(active.some(h=>h.id===123))names.push('sector200')
   await Promise.all(names.map(async name=>{
     const map=await tex('aim-'+name)
     const image=sprites[name]=map.image
     if(!scene)return
-    if(name==='sector120'&&player.hero.id!==114||name==='sector180'&&player.hero.id!==123)return
+    if(name==='sector120'&&player.hero.id!==114||name==='sector200'&&player.hero.id!==123)return
     const geometry=quad(name,image)
     const count=name==='zone'?2:1
     for(let n=0;n<count;n++){

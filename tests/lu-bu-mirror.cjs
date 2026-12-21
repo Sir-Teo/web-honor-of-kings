@@ -56,7 +56,7 @@ async function run(){
           if(!cast||!game.cast(right,slot,{x:-1,y:0,distance:3}))throw Error('Mirror cast failed')
           advance(frames)
         }
-        pair(0,14)
+        pair(0,17)
       })
       const check=async(label,ready,inspect)=>{
         await page.waitForFunction(ready)

@@ -9,11 +9,17 @@ from level_up import gradient_keys
 from target_rings import indicator_material
 
 
-def project(mesh, atlas, size, center, scale, sector):
+def project(mesh, atlas, size, center, scale, sector, degrees=180):
     # Supersample the edges. The cone's +Y faces right in aim.js.
     w, h = size
     positions = np.array(mesh['position']).reshape(-1, 3)
     xy = positions[:, [1, 0]] if sector else positions[:, :2]*[1, -1]
+    if degrees != 180:
+        # Widen the APK half-disc for Lu Bu while retaining its UV islands,
+        # radial falloff and corner artwork. The sector faces positive X.
+        r = np.linalg.norm(xy, axis=1)
+        angle = np.arctan2(xy[:, 1], xy[:, 0])*degrees/180
+        xy = r[:, None]*np.stack([np.cos(angle), np.sin(angle)], axis=1)
     coords = (xy*scale + center)*2
     uv = np.array(mesh['uv']).reshape(-1, 2)*[256, -256] + [-.5, 255.5]
     alpha = np.array(mesh['rgba'])[3::4] if sector else np.ones(len(coords))
@@ -104,5 +110,14 @@ def export_aim_shapes():
         image.save(out/file, optimize=True)
         sources[file] = dict(atlas='aim-shapes/atlas', mesh=model, prefabs=[n for n, _ in prefabs])
         shapes[shape] = dict(origin=center, radius=round(10*density))
+        if shape == 'sector180':
+            from skill_actions import lu_bu
+            degrees = lu_bu()['slash']['degrees']
+            assert degrees == 200
+            pivot = (64, 272)
+            projection = project(mesh, sheet, (336, 544), pivot, density*init.startSize.scalar, True, degrees)
+            projection.save(out/'aim-sector200.png', optimize=True)
+            sources['aim-sector200.png'] = dict(sources[file], degrees=degrees)
+            shapes['sector200'] = dict(origin=pivot, radius=round(10*density))
     (out/'aim-style.js').write_text('export const aimStyle='+json.dumps(dict(mix=mix, shapes=shapes),
                                                                          separators=(',', ':'))+'\n')

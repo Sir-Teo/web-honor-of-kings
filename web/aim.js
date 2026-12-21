@@ -6,7 +6,7 @@ import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timin
 import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
-import {destination,slashReach} from './lu-bu.js'
+import {destination,slashReach,souleaterBox} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport,timeBomb,timeLapse,timeFluxRadius,sunBox,rocketBox,blowfish} from './projectiles.js'
@@ -43,7 +43,7 @@ const kits={
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
-  123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
+  123:[sector(slashReach),souleaterBox,{...area(6),snap:destination}],
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
   152:iceRadius.map(radius=>area(radius)),
@@ -144,7 +144,7 @@ export function indicators(sprites){
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
-        paintFootprint(ctx,sprites,spec===clawShape?'sector120':'sector180',0,0,r)
+        paintFootprint(ctx,sprites,spec===clawShape?'sector120':'sector200',0,0,r)
       }else if(spec===kits[142][0]){
         const focus=fireFocus(aim)
         image('range',focus-w,-w,2*w,2*w)
@@ -169,7 +169,10 @@ export function indicators(sprites){
         if(spec===barrage&&sprites.line.naturalWidth){
           guide??=volleyGuide(sprites.line)
           ctx.drawImage(guide,-1.5*w,0,3*w,r)
-        }else image('line',-1.5*w,0,3*w,Math.min(r,24))
+        }else{
+          const start=spec.offset??0
+          image('line',-1.5*w,start,3*w,Math.min(r,24)-start)
+        }
       }else image('arrow',0,-.75,r,1.5)
     }
     ctx.restore()
