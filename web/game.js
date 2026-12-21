@@ -440,9 +440,10 @@ export class Match{
         return
       }
     }
-    if(e&&dist(u,e)<=attackRange(u,this.time)){this.attack(u,e);return}
+    const reach=e&&this.attackReach()
+    if(e&&dist(u,e)<=reach){this.attack(u,e);return}
     const from=pos(u),budget=dt
-    if(e)this.walkTo(u,e,dt)
+    if(e)this.walkTo(u,e,dt,false,reach)
     else while(dt>1e-8){
       // A ground order has no attack radius. Reach the requested point
       // even for small corrections, then spend spare time on the next leg.
@@ -498,7 +499,7 @@ export class Match{
         if(next){
           input.autoStopped=false
           input.focus=next
-          return this.walkTo(u,next,dt)
+          return this.walkTo(u,next,dt,false,range)
         }
       }
     }
@@ -541,7 +542,7 @@ export class Match{
       // Without steering, hold Attack to approach even during recovery.
       if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap)
-      if(input.focus)this.walkTo(u,input.focus,dt)
+      if(input.focus)this.walkTo(u,input.focus,dt,false,range)
       return
     }
     if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
@@ -1423,18 +1424,28 @@ export class Match{
     }
     return true
   }
-  walkTo(u,goal,dt,pursue=false){
+  walkTo(u,goal,dt,pursue=false,reach=0){
     // A bend costs distance, never a full simulation tick. Preserve time
     // across corners, rechecking directional speed and tower cover each leg.
     while(dt>1e-8){
-      const next=waypoint(u,goal,u.hero?groundRoute:undefined)
+      // Basic attacks can cross a bank. Test only the path to the
+      // near edge of attack range before planning a detour to the target.
+      let next
+      if(reach){
+        const gap=dist(u,goal)-reach
+        if(gap<=0)return dt
+        const v=dir(u,goal),step=gap+1e-7
+        const edge={x:u.x+v.x*step,y:u.y+v.y*step}
+        if(clearLine(u,edge)){next=edge;u.route=null}
+      }
+      next??=waypoint(u,goal,u.hero?groundRoute:undefined)
       const limit=dist(u,next)
       if(limit<1e-9)return 0
       const heading=dir(u,next)
       const direction=pursue&&u.hero?pursuitHeading(this,u,heading,dt,limit):heading
       dt=this.walk(u,direction,dt,limit)||0
       if(direction!==heading||dist(u,next)>1e-7)return 0
-      if(dist(u,goal)<=1e-7)return dt
+      if(dist(u,goal)<=reach+1e-7)return dt
     }
     return 0
   }
@@ -1810,7 +1821,7 @@ export class Match{
           return
         }
         if(u.hero&&v.hero)stealSpeed(this,u,v)
-        this.walkTo(u,v,dt,true)
+        this.walkTo(u,v,dt,true,u.hero?reach:0)
       }
       return
     }

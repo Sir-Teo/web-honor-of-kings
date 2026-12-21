@@ -338,10 +338,43 @@ test('holding Attack and ordering a target both take the short side of the jungl
       const before=u.runDistance
       g.playerActions(1/hz)
       assert.ok(open(u.x,u.y))
-      if(!u.lastStrike)assert.ok(Math.abs(u.runDistance-before-speed/hz)<1e-7)
+      assert.ok(u.runDistance-before<=speed/hz+1e-7)
+      if(dist(u,camp)>g.attackReach())assert.ok(Math.abs(u.runDistance-before-speed/hz)<1e-7)
     }
     assert.equal(u.lastStrike?.target,camp)
     assert.ok(dist(u,camp)<=g.attackReach())
     assert.ok(u.runDistance<5.2)
+  }
+})
+
+test('ranged pursuit stops on the near bank of both Azure camps for mouse and held Attack',()=>{
+  for(const x of [34,66])for(const mode of ['target','hold','moving'])for(const extended of [false,true]){
+    const g=new Match(heroes.find(h=>h.id===169),{chase:'close',chaseWhenMove:true})
+    const u=g.player
+    Object.assign(u,{x,y:x===34?40:60,runDistance:0,daybreakUntil:extended?5:0})
+    const camp=g.camps.find(c=>c.buff==='azure'&&dist(u,c)<10)
+    camp.hp=camp.max
+    assert.ok(!clearLine(u,camp))
+    const gap=dist(u,camp)-g.attackReach()
+    assert.ok(gap>0&&gap<2)
+    if(mode==='target')g.order(camp,camp)
+    else{
+      g.input.attack=true
+      if(mode==='moving')g.input.move.x=1
+    }
+    for(let i=0;i<24&&!u.lastStrike;i++){
+      g.time+=1/30
+      g.playerActions(1/30)
+      assert.ok(open(u.x,u.y))
+    }
+    assert.equal(u.lastStrike?.target,camp,mode)
+    assert.ok(!clearLine(u,camp))
+    assert.ok(dist(u,camp)<=g.attackReach())
+    assert.ok(Math.abs(u.runDistance-gap)<1e-6)
+    g.input.attack=false
+    g.input.move.x=0
+    g.bot=g.defend=g.golem=()=>{}
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.ok(camp.hp<camp.max)
   }
 })
