@@ -23688,5 +23688,191 @@
   "garuda/barrage/hit/LOD4": {
     "key": "850df2543735353f",
     "sha256": "9e3e2bb95eda7da5b23d4fd41d3159c36735809651e5a91bf685b94fdc8c6d7e"
+  },
+  "garuda/crest/mesh": {
+    "key": "590ff3feeb488029",
+    "sha256": "9ff5a740d759a2bf54af0c56e0043ca6e8c07c3c74757df0788c309edf3b347f"
+  },
+  "garuda/crest/material": {
+    "key": "e763fbfa55efcdfc",
+    "sha256": "32faa5d9e4a0e15f38f13c781c9cae7c990f634c3ea0a2f549fe4d9f56b3b2ae"
+  },
+  "garuda/crest/texture": {
+    "key": "5ee01eb38cd7cd14",
+    "sha256": "d68995dad95e877a357e3f79e4b3c6c54a9922f5fc505eeed9693f67ecfebe81"
+  },
+  "garuda-crest.png": {
+    "key": "83c395d2f11ba37a",
+    "sha256": "491362ae78beb6da3744036b8629007ce6fb563c548cb23d2307355149e9970b",
+    "match": "visual",
+    "texture": "garuda/crest/texture"
+  },
+  "garuda/hostile/material": {
+    "key": "bd7ad4284f44c177",
+    "sha256": "e3d5b3a421d5a28a3409bff1d8c55258a7ea6bf0ba536fa47055634e38139f19"
+  },
+  "garuda/hostile/texture": {
+    "key": "1e685defcc0bfc1d",
+    "sha256": "7288e0e3961369ae5d372053cc41b4a2ac6cf90baf6af2d10575f50df05817c7"
+  },
+  "garuda-hostile.png": {
+    "key": "87a4a57ff5835b29",
+    "sha256": "55367206a035af8c7dfac2ef0e44cc4e0dc15be8976ae2e408ddd3b9da61a52f",
+    "match": "visual",
+    "texture": "garuda/hostile/texture"
+  },
+  "garuda/ground/mesh": {
+    "key": "1870d9d9ca18a4f6",
+    "sha256": "00809da6849e99a818969e1eab897f440622835a5ffb84057570b3eaebca11c7"
+  },
+  "garuda/ground/material": {
+    "key": "16d5403144fd7f1c",
+    "sha256": "745c0e6d04dcefe5b2c6be57e71472519249441ac1c8409fcb9594fffa3072ad"
+  },
+  "garuda/ground/texture": {
+    "key": "fe2df04dec4beeeb",
+    "sha256": "34d2aeac3bb5f0425f589009078698574517f9b3aa0b378f59b42245a4a72a4f"
+  },
+  "garuda-ground.png": {
+    "key": "39ba696dcbd9cf53",
+    "sha256": "2eb8d1a1d0c3ef7b2cbf1f5e5990e379dfe956e69c8ff642f22f8d6b04c570f9",
+    "match": "substitute",
+    "texture": "garuda/ground/texture"
+  },
+  "garuda/remnant/mesh": {
+    "key": "a8e4c403fa587db2",
+    "sha256": "7a972384a22d30fb6b98b24c1e171e8740659e4da636441bc9ffc11583fde295"
+  },
+  "garuda/remnant/material": {
+    "key": "fb3c6e2fc9e910a3",
+    "sha256": "0f070a7acac8818d2a9ccd8f68b49ff8f6e2134a107939452727d68509f70405"
+  },
+  "garuda/remnant/texture": {
+    "key": "bb442d07898c78d7",
+    "sha256": "66b42fd6dfe5f47e4a208bc2281189004ead6be27f897dbe7cb47b9a67ed8a10"
+  },
+  "garuda-remnant.png": {
+    "key": "9cd6d302ce65d990",
+    "sha256": "0a74f64e561e2b7f66895ba6a993f100ccbd49c288294d5db17467c509577fda",
+    "match": "substitute",
+    "texture": "garuda/remnant/texture"
+  },
+  "garuda/rim/mesh": {
+    "key": "bb73f0bc09ca949a",
+    "sha256": "53af34033e0ee7df1fd67c3fb8eb03763653492af1a18f1586e962aa67308ade"
+  },
+  "garuda/rim/material": {
+    "key": "fe593968acd3ac9c",
+    "sha256": "eebe685b7c6a3ba6e83cc67efd52ae297f6a48ce9ce6cf650e76887dc787afe3"
+  },
+  "garuda/rim/texture": {
+    "key": "87ac268675c5a49a",
+    "sha256": "d875cda36d3c2817c95629ceabee366dd088f4521d206bd30fc1585f0791e8a6"
+  },
+  "garuda-rim.png": {
+    "key": "cba796b1b9d70a1e",
+    "sha256": "e6af0dc246bbe3959fa9cdfb472b4c331dc06cf1309cf0fe594cbe6e83906fdf",
+    "match": "substitute",
+    "texture": "garuda/rim/texture"
+  },
+  "garuda/formation/gold": {
+    "key": "29bc2e905b76d8ee",
+    "sha256": "2adb0bd31680c7c27058656105e3a0746e1f1b8ad1520f1f03bb4194bc9b7cfb"
+  },
+  "garuda/dart/mesh": {
+    "key": "866f5b40145d2168",
+    "sha256": "e25490e3de091798a79542124cdef7d8f6045fa50551b5866a83a9639dbd257b"
+  },
+  "garuda/blades/mesh": {
+    "key": "e1b1b6f093b6dbce",
+    "sha256": "9d6663c26852cff66532edcba3b29b546a9b3a77a5c25689e03b2da7be8a7414"
+  },
+  "garuda/formation/ally/controller": {
+    "key": "4a06a7fc987c3a87",
+    "sha256": "51d5f438646f8e4dd6b608c959b67c486bdb0c70450e39852da71a2b3b36ec00"
+  },
+  "garuda/formation/ally/clip": {
+    "key": "fbbf9737c98b5a24",
+    "sha256": "34f5b66265a9284037beb8dab82f10d39fe9f65bbe14a1c766d88d507cdae76f"
+  },
+  "garuda/formation/ally3": {
+    "key": "f8d3a70feadd7158",
+    "sha256": "17b9116507b0d64320c5c6b5c427d1ad03ef0f97578bcacdcad3f6276bdb2583"
+  },
+  "garuda/formation/ally4": {
+    "key": "25935a8057ab4386",
+    "sha256": "730a4c1903dd04dc8ab27afe1df0749e1c152f231439be9e0b3f3f507f2b5fb9"
+  },
+  "garuda/formation/enemy/controller": {
+    "key": "256149a9571ad5ad",
+    "sha256": "be76cad68742467aa5af0e69cb5575f034e7ee2115faa5147bb5a0cec7536c26"
+  },
+  "garuda/formation/enemy/clip": {
+    "key": "e8cda082fa465ebf",
+    "sha256": "fc9e09c3ae2eefde069f78dfc200d25256fed45c2277e06dcc7d70af1da09bec"
+  },
+  "garuda/formation/enemy3": {
+    "key": "40d5c885920b9e5f",
+    "sha256": "dba611fbdba5e113327694a6938a19e8dbe3d003d829ba5f2ce26d4362a8f441"
+  },
+  "garuda/formation/enemy4": {
+    "key": "f3a69e01c1e58bd9",
+    "sha256": "7835d432e1b54b1d4ff96b8fbed34ff06ba446dc31e9fa93487c68972492c2f3"
+  },
+  "garuda/blessing/mesh": {
+    "key": "0ae4f2255819433b",
+    "sha256": "e22004a4bcf256ab1cedbb415cc7347df727cee8933bff4faf4dd6b52c1e3b95"
+  },
+  "garuda/blessing/material": {
+    "key": "16b18545042bc12c",
+    "sha256": "43ffed2acd16da9955b77fc152fb6a3fd977d8202eb1c7eca4d092665c89f6ae"
+  },
+  "garuda/blessing/texture": {
+    "key": "d24b3f94c00fdbde",
+    "sha256": "68013436c8afddc14402e9e83aff80b237a01f5d657ba8af9fc10c5832de4e70"
+  },
+  "garuda-blessing.png": {
+    "key": "c08f61109252fa11",
+    "sha256": "1c995dbaba99306109eb60cd6bddde26733e6a998803e2c17e42b78aff1d06ea",
+    "match": "visual",
+    "texture": "garuda/blessing/texture"
+  },
+  "garuda/aura/material": {
+    "key": "50ed8b9402dae973",
+    "sha256": "03192bae57f0dfe7e3a9c0ba2ebe4fc05f89446259e0d424ca1fc9a5ed809f32"
+  },
+  "garuda/aura/texture": {
+    "key": "97493e9425d01324",
+    "sha256": "d841bbe490adf77eb1929b6130e39938a3de762650e9436aef0316542ca679b2"
+  },
+  "garuda-aura.png": {
+    "key": "88a1dbe05a159376",
+    "sha256": "002bfdc414bedff99c5a461497923fb360828548af7e32dfc748bb94bcb3c833",
+    "match": "substitute",
+    "texture": "garuda/aura/texture"
+  },
+  "garuda/blessing/controller": {
+    "key": "9e879c998c21e93c",
+    "sha256": "a33c1be962c80273be3b918a69f4180f904af9c015f603b3f15d6ea4492b26cf"
+  },
+  "garuda/blessing/clip": {
+    "key": "5b39803f694a111a",
+    "sha256": "038a7140d7b6ac60a1de042ea1f5201df84beed7ea70e9e30434f933aa62fd5e"
+  },
+  "garuda/blessing/burst3": {
+    "key": "28e15d45faf5299d",
+    "sha256": "e7d18d8784c312fc447d6b0c19a7ec312dc758e245426aedb53af54636f4bcd0"
+  },
+  "garuda/blessing/shield3": {
+    "key": "a3a7fec9917707c9",
+    "sha256": "8457b907196138b28e73981261ddea7eb703f04e317973490c08b88d2af20e86"
+  },
+  "garuda/blessing/burst4": {
+    "key": "54129a364697ebd8",
+    "sha256": "cf11943aa35aefcc848c92dd3bdfb76a3be361f1dad7a09f248388abfbd122c4"
+  },
+  "garuda/blessing/shield4": {
+    "key": "e0b876d1f2062fd7",
+    "sha256": "dc9ca4507528eb0195af4dbfbd8345487ced182e3ca951d67bc87e50e97bed16"
   }
 }
