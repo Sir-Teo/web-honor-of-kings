@@ -225,3 +225,59 @@ test('attack-move kills an enemy and continues through the next stop',()=>{
   assert.ok(dist(p,end)<=.32)
   assert.equal(g.input.order,null)
 })
+
+test('a prolonged stun drops pursuit before movement resumes, even across overlapping hits',()=>{
+  for(const hz of [20,30,60]){
+    const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+    g.bot=g.defend=()=>{}
+    Object.assign(p,{x:50,y:50,stun:.35})
+    Object.assign(e,{x:56,y:50})
+    g.order(e,e)
+    for(let i=0;i<hz/2-1;i++){
+      if(i===5){p.stunStart=g.time;p.stun=.7}
+      g.tick(1/hz)
+    }
+    assert.equal(g.input.order.target,e)
+    g.tick(1/hz)
+    assert.equal(g.input.order,null)
+    for(let i=0;i<hz;i++)g.tick(1/hz)
+    assert.equal(p.x,50)
+    g.order(e,e)
+    g.tick(1/hz)
+    assert.ok(p.x>50)
+  }
+})
+
+test('cleanses, short stuns, silence and fresh pursuit near recovery keep the new command',()=>{
+  for(const kind of ['short','cleansed','silenced','fresh','separate']){
+    const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+    g.bot=g.defend=()=>{}
+    Object.assign(p,{x:50,y:50,stun:kind==='silenced'?0:kind==='short'||kind==='separate'?.3:1,silence:2})
+    Object.assign(e,{x:56,y:50})
+    g.order(e,e)
+    for(let i=0;i<34;i++){
+      if(kind==='cleansed'&&i===8)p.stun=0
+      if(kind==='separate'&&i===12)p.stun=.7
+      if(kind==='fresh'&&i===24)g.order(e,e)
+      g.tick(1/30)
+    }
+    assert.equal(g.input.order.target,e,kind)
+    assert.ok(p.x>50,kind)
+  }
+})
+
+test('a long stun preserves a manual route, a portrait lock and current directional input',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:50,y:50,stun:1})
+  Object.assign(e,{x:56,y:50})
+  g.order({x:54,y:50})
+  g.lockHero(e)
+  for(let i=0;i<25;i++)g.tick(1/30)
+  assert.equal(g.input.order.goal.x,54)
+  assert.equal(g.lockedHero(),e)
+  g.input.move={x:-1,y:0}
+  for(let i=0;i<8;i++)g.tick(1/30)
+  assert.ok(p.x<50)
+  assert.equal(g.lockedHero(),e)
+})

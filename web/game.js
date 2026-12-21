@@ -15,7 +15,7 @@ import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
 import {recoverSwing,swingWalkTime} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
-import {controlLock} from './control.js'
+import {controlLock,expirePursuit} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
 import {acoustics,contact,skillContact} from './impact-audio.js'
 import {heroVoice} from './voices.js'
@@ -1648,6 +1648,7 @@ export class Match{
     sampleControl(this,dt)
     this.tickStart=this.time
     this.time+=dt
+    expirePursuit(this)
     if(this.vote){
       advanceVote(this)
       if(this.winner!==null)return

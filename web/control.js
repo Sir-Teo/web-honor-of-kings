@@ -41,3 +41,21 @@ export function castLockHint(u,t,action){
   const end=Math.max(u.moonUntil||0,bypass?0:u.stun||0,bypass?0:u.silence||0)
   return reason+' · Locked '+(Math.ceil((end-t)*10)/10).toFixed(1)+'s'
 }
+
+// A right-click chase is a stored command. Held buttons, portrait locks,
+// ground routes and queued spells are independent of it. Count time actually
+// spent stunned since this order, including overlapping disables.
+export function expirePursuit(g){
+  const order=g.input.order
+  if(!order?.target)return
+  const u=g.player
+  if(!(u.stun>g.tickStart)){
+    order.blockedAt=null
+    return
+  }
+  order.blockedAt??=g.tickStart
+  if(Math.min(g.time,u.stun)-order.blockedAt>=.5-1e-8){
+    g.input.order=null
+    u.route=null
+  }else if(u.stun<=g.time+1e-8)order.blockedAt=null
+}
