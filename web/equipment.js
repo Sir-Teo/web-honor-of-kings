@@ -495,7 +495,29 @@ export function nextBuildItem(u,ids){
   return next
 }
 
+// A full role recipe also contains cheap damage or HP parts. Buying those
+// while saving for tier two can delay monster rewards and movement by minutes.
+// Share the bot opener only on recommended Jungle and Roaming plans.
+function openingTarget(u,ids){
+  if(ids.length!==6||!u.hero||u.botBuild)return
+  const first=indexOf(ids[0])
+  if((!items[first]?.jungle&&!items[first]?.roam)||u.bag.includes(first))return
+  if((u.jungle||u.ownedRoam)?.tier>=2&&u.bag.some(i=>items[i].stats.move))return
+  const role=rolePlan(u.hero,u.common)
+  if(!openers[role]||!ids.every((id,i)=>id===defaults[role][i]))return
+  for(const id of openers[role]){
+    const i=indexOf(id)
+    if(u.bag.includes(i))continue
+    // An upgraded item can replace its starter. The shop already rules
+    // out duplicate role items, a second pair of boots and full bags.
+    const deal=quote(u,i)
+    if(deal.allowed&&!deal.swap)return {i,deal}
+  }
+}
+
 function buildTarget(u,ids,status){
+  const opening=openingTarget(u,ids)
+  if(opening)return opening
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)

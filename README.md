@@ -324,6 +324,10 @@ Choose **Gear → Edit gear** under a bot’s name to change its six items. Pick
 
 Custom builds buy components for the chosen items directly. Select the final upgraded item to include a late upgrade. The bot buys its base item first while Pearl of Origin is locked. Jungle equipment requires Smite. Switching away from Smite substitutes a role item in the preview and match.
 
+On the recommended Jungle and Roaming plans, Quick Buy, Auto Buy and the Presets preview follow the same opening purchases as bots. Buy the starter, finish its tier-two upgrade, then get Boots of Speed before saving for the final role item. The [jungle item guide](https://crypto-monsters.jp/otom-lingbao/en/guide/jungle-core-build/) describes the tier-two camp bonuses. The [roaming guide](https://crypto-monsters.jp/otom-lingbao/en/guide/roam-core-build/) describes the Gem and aura upgrades. The exact purchase sequence is a browser strategy. Preorders take priority and changing the six-item plan restores ordinary recipe order.
+
+At 950 total gold without Arcana, Ying has Relentless Blade and Boots of Speed, moves at 4.1 map units per second and earns 122 gold, 156 XP and one stack from a solo opening golem. Run `node --test tests/role-opening.test.js` for all hero branches and `node tests/role-opening.cjs` to check the buttons, item prices, six-slot preview and speed change with the default Arcana.
+
 Bots on recommended plans and the default player loadout use the same equipment rules. With Smite, magic heroes including Devara and supports build Runeblade, tanks build Giant’s Grip and physical attackers build Rapacious Bite. Without Smite, roaming marksmen and fighters use Crimson Shadow with Howl and physical items. Tanks leaving Roaming switch to defensive gear. Saved custom builds still take priority for players. Run `node tests/bot-jungle.mjs` to check every hero’s opening camp and first jungle upgrade on both teams.
 
 Bots use the same eleven common skills as the player. Their timing is a browser adaptation. For example, a bot checks shields before using Execute, waits briefly before using Purify during a stun, and uses Disrupt during an active siege.
