@@ -1301,12 +1301,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
     // Keep even a short tap until the simulation has consumed it.
-    let mode=special
-    for(const choice of attackPointers.values())if(choice!=='basic')mode=choice
-    if(pendingAttack&&pendingAttack!=='basic')mode=pendingAttack
+    let heldMode=special
+    for(const choice of attackPointers.values())if(choice!=='basic')heldMode=choice
     const precisionHeld=precision.update()
-    if(!mode&&held.has('heroAttack'))mode='hero'
-    if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
+    if(!heldMode&&held.has('heroAttack'))heldMode='hero'
+    if(!heldMode&&(precisionHeld||attackPointers.size||held.has(' ')))heldMode='basic'
+    let mode=pendingAttack&&pendingAttack!=='basic'?pendingAttack:heldMode||pendingAttack||null
     setAttackMode(mode)
     g.input.aiming=aimOwner!=null
     const batchStart=steps>=normalBatch?performance.now():0
@@ -1321,6 +1321,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(tap)g.input.move=move
       captureFrame(g)
       pendingAttack=null
+      // Only a physical hold survives the first tick of a catch-up batch.
+      // The simulation owns the short cooldown buffer for a released tap.
+      if(mode!==heldMode){
+        mode=heldMode
+        setAttackMode(mode)
+      }
     }
     if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
     if(training)updatePracticeDps(training.lastElementChild,g)
