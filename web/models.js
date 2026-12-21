@@ -17,16 +17,23 @@ function cached(key,load){
   }))
   return cache.get(key)
 }
-async function heroLight(form){
-  const [values,map,cap]=await Promise.all([
-    cached('hero-light',()=>fetch('./assets/hero-light.json').then(r=>r.json())),
-    cached(form+'-light',()=>new T.TextureLoader().loadAsync('./assets/'+form+'-light.png')),
+async function reflectionMaps(file){
+  const [map,cap]=await Promise.all([
+    cached(file,()=>new T.TextureLoader().loadAsync('./assets/'+file)),
     cached('hero-matcap',heroMatcap)
   ])
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.generateMipmaps=false
   map.minFilter=map.magFilter=T.LinearFilter
-  return {...values[form],map,cap}
+  return {map,cap}
+}
+
+async function heroLight(form){
+  const [values,maps]=await Promise.all([
+    cached('hero-light',()=>fetch('./assets/hero-light.json').then(r=>r.json())),
+    reflectionMaps(form+'-light.png')
+  ])
+  return {...values[form],...maps}
 }
 
 function attachLight(body,light,wings=false){
@@ -77,13 +84,16 @@ export async function loadBody(id,detail=false,lit=detail) {
     transformed.visible=false
     return group
   }
-  return (await bodyFactory(id,detail))()
+  return (await bodyFactory(id,detail,lit))()
 }
 
 // Pooled soldiers and individually loaded monsters share the same
 // materials. Only the linked body gets skin lighting, never an effect.
 let unitCap
-function fixedReflection(material){
+function unitSurface(material){
+  const profile=material.unitLight
+  const surface={offset:profile.offset,gloss:1,metalness:1,glow:new T.Color(0)}
+  if(material.reflectionMaps)return {...surface,...material.reflectionMaps}
   if(!unitCap){
     // The mask is white so roughness is always 1. Only the APK's
     // two-by-two mip is sampled, even on the close-up camera.
@@ -93,7 +103,7 @@ function fixedReflection(material){
     unitCap.needsUpdate=true
   }
   material.defines={...material.defines,FIXED_REFLECTION:1}
-  material.heroLight={cap:unitCap,offset:material.unitLight.offset,gloss:1,metalness:1,glow:new T.Color(0)}
+  return {...surface,cap:unitCap}
 }
 
 export function lightUnit(body,quality,webgl){
@@ -101,7 +111,7 @@ export function lightUnit(body,quality,webgl){
   for(const part of body.children){
     const profile=part.material?.unitLight
     if(!profile)continue
-    if(profile.reflective)fixedReflection(part.material)
+    if(profile.reflective)part.material.heroLight=unitSurface(part.material)
     else part.mobileSkin=true
     part.canvasOutline=!webgl
   }
@@ -127,12 +137,12 @@ export async function loadActor(id,quality,webgl,preview=false){
   return body
 }
 
-export function bodyFactory(id,detail=false) {
+export function bodyFactory(id,detail=false,lit=true) {
   const model=detail&&[538,'537','azure','crimson','lizard','sprite','falcon'].includes(id)?id+'-detail':id
-  return modelFactory(id,model)
+  return modelFactory(id,model,lit)
 }
 
-async function modelFactory(id,model){
+async function modelFactory(id,model,lit){
   const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
     fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
       if(!r.ok)throw Error('Missing model '+model)
@@ -146,8 +156,9 @@ async function modelFactory(id,model){
           part.stormMaps=await loadStormMaps(loader,part.stormEffect).catch(()=>null)
           return
         }
-        if(!part.diffuse)return
-        part.texture=await loader.loadAsync('./assets/'+part.diffuse)
+        const diffuse=part.diffuse||unitLight[part.name]?.diffuse
+        if(!diffuse)return
+        part.texture=await cached(diffuse,()=>loader.loadAsync('./assets/'+diffuse))
         part.texture.colorSpace=T.SRGBColorSpace
       }))
       if(id==='azure'||id==='crimson'){
@@ -164,7 +175,10 @@ async function modelFactory(id,model){
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
   const hero=typeof id==='number'||id==='537'||id==='legacy'
-  const make=()=>instantiate(nodes,parts,map,suit,wings,hero)
+  // The two Vanguard variants share UVs and the same reflection mask.
+  const mask=lit&&parts.map(p=>unitLight[p.name]?.mask).find(Boolean)
+  const maps=mask?await reflectionMaps(mask).catch(()=>null):null
+  const make=()=>instantiate(nodes,parts,map,suit,wings,hero,maps)
   if(id!==167&&id!==153)return make
   return ()=>{
     const body=make()
@@ -174,7 +188,7 @@ async function modelFactory(id,model){
   }
 }
 
-export function instantiate(nodes,parts,map,suit,wings,hero=false){
+export function instantiate(nodes,parts,map,suit,wings,hero=false,maps=null){
   const group = new T.Group()
   if(hero)group.bindNodes=nodes
   const bones={}
@@ -203,6 +217,7 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false){
     const material=part.defeat?defeatMaterial(part):part.stormEffect?stormMaterial(group,g,part):
       new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide})
     if(unitLight[part.name])material.unitLight=unitLight[part.name]
+    if(material.unitLight?.mask)material.reflectionMaps=maps
     const mesh=new T.SkinnedMesh(g,material)
     if(wings&&part.name.includes('_Body02_')){
       // Garuda's loose fabric has its own UV island and a feathered edge.

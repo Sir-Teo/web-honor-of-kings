@@ -29,7 +29,7 @@ export function reflectVertex(data,i,a,b,c,m){
   data[i+5]=b*Math.abs(b)
 }
 
-// All four light maps and all reflection levels are square powers of two.
+// All light maps and all reflection levels are square powers of two.
 // Filter before squaring. In particular, alpha is a separate highlight.
 function sample(out,pixels,w,u,v){
   const x=u*w-.5,y=v*w-.5,ix=Math.floor(x),iy=Math.floor(y)

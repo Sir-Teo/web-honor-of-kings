@@ -8136,8 +8136,38 @@
     "sha256": "8078a2928ed19ccfb391e5b26e113e7698c3842a010aa0de25ea18f4b60ee2d7"
   },
   "vanguard-body.png": {
-    "key": "84c1cdeb5653b65d",
-    "sha256": "b56a2b75181f98558d04ee6bdc7d6b85684003cdf184bb4b2089a5a777564413"
+    "key": "70e96fa462b9d804",
+    "sha256": "1f42c685b1827fca00bb1215a565cfeee68f8fa9add1618b44e58c638e55f629",
+    "texture": "PVPMonster_DragonSoldier_01_Lod",
+    "match": "dimensions, format and UV islands",
+    "dye": "vanguard-dye/stream",
+    "palette": [
+      [
+        0.4675455093383789,
+        0.4485294222831726,
+        1.0
+      ],
+      [
+        0.9523327350616455,
+        0.654411792755127,
+        1.0
+      ],
+      [
+        0.6397058963775635,
+        0.7912777662277222,
+        1.0
+      ],
+      [
+        0.6838235259056091,
+        0.908417820930481,
+        1.0
+      ],
+      [
+        0.36764705181121826,
+        0.7645028233528137,
+        1.0
+      ]
+    ]
   },
   "warrior1-rig": {
     "key": "6e21ababbc239dd2",
@@ -24823,5 +24853,55 @@
     "sha256": "370bfdc7b374b21ff4191dbc3a351684334df2f18849c16f06f63ede863741f3",
     "mesh": "PVPMonster_Darkoppressor_New_ZhouBu_Lowlow",
     "material": "PVPMonster_Darkoppressor_New_ZhouBu_Low"
+  },
+  "vanguard-dye/shader": {
+    "key": "25ecefd4d756eedb",
+    "sha256": "6d9dcf8536238ae8a96f10289380d96ea0416200f4bda7daeca987c44c9a22f3"
+  },
+  "unit-light/vanguard": {
+    "key": "2ec3e7fd3c2df1ce",
+    "sha256": "05ad6b740d23d779647adb189791af55b5ade8ad4275a41bc5f63ff55960e311",
+    "mesh": "PVPMonster_DragonSoldier_Low",
+    "material": "PVPMonster_DragonSoldier_Low"
+  },
+  "vanguard-texture/vanguard-light.png": {
+    "key": "ed8697889fcfc643",
+    "sha256": "869067a0cf6e3700bd99edae9367931c7e1ed11cae137d1654e4f6f1ed37c0e4"
+  },
+  "vanguard-light.png": {
+    "key": "73e8adab41a9b3e7",
+    "sha256": "e7c81dabf646e08456726478b7b9d0d58c50fa24ca21a7f60b90831fe09da508",
+    "texture": "PVPMonster_DragonSoldier_Mask_Lod",
+    "match": "dimensions, format and UV islands"
+  },
+  "vanguard-texture/vanguard-body.png": {
+    "key": "97026a25e51429cc",
+    "sha256": "8f06bdf83d4d93cc0620e3965f62228dea8f250fb832b57420ecd60644fa12b6"
+  },
+  "vanguard-texture/vanguard-dye/stream": {
+    "key": "52da44ec40a8db37",
+    "sha256": "cb8ecfa5f56570305dc083042538aa242d5c9f3a4bbdddfc29e02a378df85578"
+  },
+  "vanguard-dye/stream": {
+    "key": "5757cf28a596f60e",
+    "sha256": "90ab2e1c437d03937695cec37fff0fdc56b1d94068b467efcef0151833e777d2",
+    "texture": "PVPMonster_DragonSoldier_Dyeing_Lod",
+    "match": "dimensions, format and UV islands"
+  },
+  "unit-light/vanguard/head": {
+    "key": "bfe2d3b40d7a154d",
+    "sha256": "f7c2d6295ab5b186c65c24928445f3b6dd78f836f7761ad59130de044d7ca079",
+    "mesh": "PVPMonster_DragonSoldier_TouBu_Mid",
+    "material": "PVPMonster_DragonSoldier_TouBu_Low"
+  },
+  "vanguard-texture/vanguard-head.png": {
+    "key": "dd481f0faf87277e",
+    "sha256": "8abe8b79a6438b10585554288d15971522e4190724f1f0b80d5cd0933564fa7d"
+  },
+  "vanguard-head.png": {
+    "key": "6baf1612592611e8",
+    "sha256": "6ac5eaeef8ce4660931f588439b9108db29dc2dfb228d8a64781757ae9292446",
+    "texture": "PVPMonster_DragonSoldier_TouBu_Lod",
+    "match": "dimensions, format and UV islands"
   }
 }

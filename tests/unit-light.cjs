@@ -34,9 +34,11 @@ async function run(){
       }
       const sources=await fetch('./assets/sources.json').then(r=>r.json())
       const ids=Object.keys(sources).filter(k=>k.startsWith('unit-light/')&&k.split('/').length===2).map(k=>k.split('/')[1])
+      ids.push('tempest')
       const rows=[]
       for(const id of ids){
-        const key=sources['unit-light/'+id].mesh
+        const rig=id==='tempest'?'vanguard':id
+        const key=sources['unit-light/'+rig].mesh
         const profile=unitLight[key]
         if(!profile)throw Error('Missing material for '+id)
         const low=await loadActor(id,'eco',true)
@@ -53,6 +55,14 @@ async function run(){
           if(quality==='standard'&&part.material.unitLight!==profile)throw Error('Wrong material '+id)
           for(const actor of [body,other])for(const p of actor.children){
             if(!p.isSkinnedMesh||p===part||p===peer)continue
+            if(rig==='vanguard'){
+              if(p.material.map.image.width!==64||!p.material.defines.FIXED_REFLECTION||
+                !p.outline&&!p.canvasOutline)throw Error('Vanguard head')
+              const torso=actor===body?part:peer
+              if(torso.material.heroLight.map.image.width!==256||torso.material.defines?.FIXED_REFLECTION)
+                throw Error('Vanguard mask')
+              continue
+            }
             if(id==='tyrant'&&actor.darkParts.includes(p)&&p.material.unitLight){
               if(!p.material.heroLight||!p.outline&&!p.canvasOutline)throw Error('Missing dark part')
             }else if(p.mobileSkin||p.outline||p.canvasOutline)throw Error('Lit effect '+id)
@@ -62,7 +72,7 @@ async function run(){
           // The alternate Lizard and Falcon meshes are only loaded on WebGL High.
           if(quality==='high')continue
           for(const name of ['Idle',id==='falcon'?'Spell2':'Atk1']){
-            const clip=await motion(id,name)
+            const clip=await motion(rig,name)
             for(const actor of [body,other]){
               actor.position.set(43,0,61)
               actor.rotation.y=name==='Idle'?1.3:-.7
@@ -109,7 +119,7 @@ async function run(){
     assert.deepEqual(errors,[])
     console.log(results.length,'poses, mean absolute RGB error',results.reduce((v,r)=>v+r.error,0)/results.length,
       'worst',Math.max(...results.map(r=>r.error)))
-    assert.equal(results.length,54)
+    assert.equal(results.length,58)
     for(const row of results)assert.ok(row.visible>250&&row.ink>0&&row.cpuInk>0&&row.error<5&&row.change>3,JSON.stringify(row))
   }finally{await browser.close()}
 }

@@ -855,7 +855,6 @@ def export_field():
         ('bear','2531a826575afc98','2c94926abef23c2b'),
         ('firebeak','bfad29b30d15a47e','cfde1e3d3dcabf7f'),
         ('spiketail','e1cd7d8c9376e2e4','49d035fdfbb00c31'),
-        ('vanguard','e63fda62f4fe708c','84c1cdeb5653b65d'),
         ('warrior1','edc398b41f3a9f41','9fc38e936d6fa997'),
         ('warrior0','0ea7e94fdc1c1084','e2a7253ab0b917e6'),
         ('wizard1','1174217f23e9f206','9719c206e5995bb2'),
@@ -877,6 +876,7 @@ def export_field():
     for name,key in [('azure','f1d11e3683b3871a'),('crimson','76b39cb424ee8bd3'),
                      ('lizard','ce346b7a1ce77d66')]:
         mesh(name+'-detail.json',key,name,detail=True)
+    mesh('vanguard.json','e63fda62f4fe708c','vanguard')
     export_unit_lighting()
     for name,model,diffuse in [
         # MeshFilter of Yun in the Wukong recall prefab e69917acf423b334.

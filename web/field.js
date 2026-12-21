@@ -327,7 +327,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   }
   async function prepareMinions(id){
     const rig=id==='tempest'?'vanguard':id
-    const [make,...entries]=await Promise.all([bodyFactory(id),
+    const [make,...entries]=await Promise.all([bodyFactory(id,false,quality!=='eco'),
       ...laneClips(id).map(async k=>[k,await motion(rig,k)])])
     const clips=Object.fromEntries(entries)
     pools[id]={free:[],acquire(){

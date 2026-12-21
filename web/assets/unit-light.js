@@ -315,6 +315,24 @@ export const unitLight={
     ],
     "reflective": true
   },
+  "PVPMonster_DragonSoldier_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "mask": "vanguard-light.png",
+    "reflective": true
+  },
+  "PVPMonster_DragonSoldier_TouBu_Mid": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "diffuse": "vanguard-head.png",
+    "reflective": true
+  },
   "PVPMonster_BigLizard_02_Low": {
     "offset": [
       0.0,
