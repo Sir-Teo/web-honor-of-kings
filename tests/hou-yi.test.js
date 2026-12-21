@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {stacks,phoenixPoint,sunRelease,sunSpeed} from '../web/hou-yi.js'
+import {lastHitDamage} from '../web/strikes.js'
 import {skillDetails} from '../web/skill-details.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {targetMarker} from '../web/target-rings.js'
@@ -293,4 +294,58 @@ test('Arrow Volley rank previews give one attack total per target, before crit a
     assert.equal(g.shots[1].damage,.6*power)
     assert.deepEqual(details.slice(1).map(parseFloat),[power,...g.shots.map(s=>s.damage)].map(Math.round))
   }
+})
+
+test('the three shafts share one release but independently advance critical charge',()=>{
+  const {g,p,e,step,sounds}=duel()
+  Object.assign(p,{atk:200,bonus:{crit:40},critCharge:25,chastise:3,chastiseUntil:.1,
+    ripper:true,hp:1000,drain:.2})
+  g.attack(p,e)
+  assert.equal(p.critCharge,45)
+  assert.equal(g.shots.length,1)
+  assert.equal(g.shots[0].damage,320)
+  // The passive expires before the arrow lands. Launch state still wins.
+  p.bonus.crit=p.atk=0
+  step(13)
+  assert.equal(e.hp,9680)
+  assert.equal(p.hp,1064)
+  assert.equal(stacks(p,g.time),1)
+  assert.ok(p.stormStrike>g.time)
+  assert.equal(sounds.filter(key=>key==='169-hit').length,1)
+  assert.equal(g.fx.filter(f=>f.kind==='bowHit').length,1)
+  const numbers=g.fx.filter(f=>f.kind==='number'&&f.target===e)
+  assert.deepEqual(numbers.map(f=>[f.key,f.amount]),[['physical',160],['physicalCrit',160]])
+})
+
+test('a lethal first arrow pays once and cannot earn Storm Strike from a later shaft',()=>{
+  const {g,p,step}=duel()
+  const m=g.add(1,'minion',{x:24,y:50},30,1,1)
+  Object.assign(m,{lane:2,reward:{gold:42,xp:65}})
+  Object.assign(p,{atk:200,bonus:{crit:40},critCharge:25,chastise:3,chastiseUntil:3,ripper:true})
+  g.attack(p,m)
+  step(14)
+  assert.equal(m.hp,0)
+  assert.equal(p.gold,363)
+  assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+  assert.ok(!(p.stormStrike>g.time))
+})
+
+test('three arrow previews preserve charge, cross half HP and exclude tower crits',()=>{
+  const {g,p,step}=duel()
+  const m=g.add(1,'minion',{x:24,y:50},1000,1,1)
+  m.hp=550
+  Object.assign(p,{atk:200,bonus:{crit:40},critCharge:25,chastise:3,chastiseUntil:3,weapons:new Set([1138])})
+  const expected=80+1.3*(160+80)
+  assert.equal(lastHitDamage(g,m),expected)
+  assert.equal(p.critCharge,25)
+  g.attack(p,m)
+  step(12)
+  assert.equal(550-m.hp,expected)
+  const tower=g.defenses.find(d=>d.team===1&&d.kind==='tower'&&d.tier===3)
+  Object.assign(tower,{x:26,y:50})
+  Object.assign(p,{next:0,busy:0,critCharge:80,multi:3})
+  g.attack(p,m)
+  const side=g.shots.find(s=>s.v===tower)
+  assert.equal(side.damage,.6*(125+.8*200))
+  assert.equal(side.critical,false)
 })

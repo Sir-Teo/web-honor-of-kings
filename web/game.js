@@ -811,7 +811,7 @@ export class Match{
       const type=pure?'true':magic?'magic':v.kind==='tower'?'tower':'physical'
       combatNumber(this,v,damage,type,critical&&type!=='tower')
     }
-    if(u.hero&&!secondary&&!pure&&dealt>0&&alive(u)&&!buildings(v)){
+    if(u.hero&&(!secondary||shot?.arrows&&!shot.secondary)&&!pure&&dealt>0&&alive(u)&&!buildings(v)){
       const leech=magic?magicDrain(u,t):basic?attackDrain(u,t):skillDrain(u)
       if(leech&&shot?.drainGroup)shot.drainGroup.min=Math.min(shot.drainGroup.min,dealt*leech)
       else if(leech)restore(this,u,dealt*leech)
@@ -1011,6 +1011,7 @@ export class Match{
       const result=strike(this,u,v,power)
       swingPower=result.swingPower
       power=result.power;critical=result.critical;u.critCharge=result.charge
+      if(u.hero.id===169)return bowAttack(this,u,v,result)
       if((critical&&criticalClips.has(u.hero.id))||result.hammer)u.action='Atk4'
       if(u.hero.id===105)ramHits=heavyStrike(u,v,critical)
       if(cleave)u.empowered=0
@@ -1024,7 +1025,6 @@ export class Match{
       u.monsterStrike={v,life:v.life,damage:power,at:monsterContact(u)}
       return
     }
-    if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
     const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,swingPower,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.kind==='tower'){
       // Keep the release tier after a retarget or the tower's destruction.
@@ -1871,7 +1871,18 @@ export class Match{
     const shield=shieldTotal(v,t),veil=s.ice&&veilBeforeHit(v,t)
     if(s.hammer)hammerImpact(this,s)
     if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
-    this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
+    let critical=s.critical
+    if(s.arrows){
+      // One projectile, one set of item effects. Resolve each shaft against
+      // remaining shields and health, stopping immediately on defeat.
+      critical=false
+      for(const [i,arrow] of s.arrows.entries()){
+        if(!v.hp||v.life!==s.life)break
+        const hp=v.hp,barrier=shieldTotal(v,t)
+        this.hurt(s.u,v,arrow.damage,false,false,s.secondary||i>0,undefined,arrow.critical,s)
+        if(arrow.critical&&(hp>v.hp||barrier>shieldTotal(v,t)))critical=true
+      }
+    }else this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
     const landed=before>v.hp||shield>shieldTotal(v,t)||s.ice&&veil>v.veil
     const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
     const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
@@ -1895,7 +1906,7 @@ export class Match{
       markedHit(this,s.u,v)
       if(s.valiant)chargeImpact(this,s.u,v)
     }
-    if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
+    if(critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
       s.u.stormStrike=t+3.5
     if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact)){
       if(s.yuBolt){

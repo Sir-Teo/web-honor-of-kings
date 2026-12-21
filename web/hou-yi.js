@@ -1,3 +1,4 @@
+import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {controlDuration} from './boots.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
@@ -19,6 +20,24 @@ export const volleyDuration=4
 export const volleyPower=(rank,attack)=>125+25*rank+.8*attack
 export const bowPower=(power,enhanced,secondary=false)=>power*(enhanced?1.2:1)*(secondary?.5:1)
 
+// The three arrows travel together but can crit separately. Walk a local
+// copy of the meter so the last-hit preview cannot consume the next crit.
+export function tripleShot(u,target,swingPower){
+  let charge=u.critCharge||0,critical=false
+  const arrows=[]
+  const normal=bowPower(swingPower,true)
+  let power=normal
+  for(let i=0;i<3;i++){
+    const step=criticalStep(u,target,charge)
+    charge=step.charge
+    const bonus=step.critical?normal/3*(criticalMultiplier(u)-1):0
+    arrows.push({damage:normal/3+bonus,critical:step.critical})
+    power+=bonus
+    critical||=step.critical
+  }
+  return {arrows,charge,critical,power,swingPower}
+}
+
 // Aim the forward half-circle at the selected target even before the
 // archer turns. Range buffs apply to the entire attack at windup.
 export function volleyTargets(g,u,target){
@@ -31,15 +50,20 @@ export function volleyTargets(g,u,target){
     .sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2)
 }
 
-export function bowAttack(g,u,target,power,critical=false){
-  const t=g.time,count=stacks(u,t),enhanced=count===3,volley=u.multi>t
+export function bowAttack(g,u,target,{power,critical,arrows,swingPower}){
+  const t=g.time,enhanced=!!arrows,volley=u.multi>t
   if(enhanced||volley)u.action='Atk2'
   const others=volleyTargets(g,u,target)
   if(u===g.player&&u.lastStrike)u.lastStrike.volley=others.map(v=>({v,life:v.life}))
   for(const v of [target,...others]){
-    // One attack roll and one impact per target. The three shafts travel together.
+    // Volley copies the attack at half power. A structure can never
+    // inherit a critical hit from the main target.
+    const secondary=v!==target,building=v.kind==='tower'||v.kind==='base'
+    const split=secondary&&!building?arrows.map(a=>({...a,damage:a.damage/2})):arrows
+    const damage=building?bowPower(swingPower,enhanced,secondary):secondary?power/2:power
     g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
-      sourceLife:u.life,roll:v===target?u.weaponRoll:null,critical,secondary:v!==target,damage:bowPower(power,enhanced,v!==target)}))
+      sourceLife:u.life,roll:secondary?null:u.weaponRoll,critical:!building&&critical,secondary,damage,
+      arrows:building?undefined:split}))
   }
 }
 

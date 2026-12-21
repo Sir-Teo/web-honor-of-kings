@@ -8,7 +8,7 @@ import {chargeDamage} from './arthur.js'
 import {enhancedDamage,inPunchRange} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
 import {featherPower} from './garuda.js'
-import {bowPower,stacks,volleyPower} from './hou-yi.js'
+import {tripleShot,stacks,volleyPower} from './hou-yi.js'
 import {armorAttack,isolatedMultiplier,bladeDashBonus} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
@@ -44,7 +44,10 @@ export function strike(g,u,v,power){
   }
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
-  if(id===169&&u.multi>t)power=volleyPower(u.ranks[0]-1,power)
+  if(id===169){
+    if(u.multi>t)power=volleyPower(u.ranks[0]-1,power)
+    if(stacks(u,t)===3)return tripleShot(u,v,power)
+  }
   const swingPower=power+(id===167&&u.empowered>t?staffBonus(u):0)
   if(isolated)power*=isolatedMultiplier
   const {charge,critical}=criticalStep(u,v)
@@ -100,7 +103,7 @@ export function forecastDamage(g,v,u,hp,between){
   // damage hooks. Their weapon rolls still resolve once on contact.
   const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v))
   let contact=0
-  const hit=(power,magic=false,secondary=false)=>{
+  const hit=(power,magic=false,secondary=false,arrows)=>{
     if(between){
       if(damage>=hp)return
       hp-=between[contact++]||0
@@ -110,6 +113,8 @@ export function forecastDamage(g,v,u,hp,between){
     if(id===123&&u.enchant>t)damage+=power
     else apply(power,magic,false)
     if(primary&&u.weapons?.has(1159))tempest=gainTempest(tempest)
+    // A bow burst resolves its three shafts before its single item trigger.
+    if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true)
     if(!first)return
     first=false
     if(hasWeaponEffects(u)){
@@ -157,7 +162,7 @@ function prediction(g,v,u,t,id,hit,apply,hp){
     if(u.thunderHit>t)apply(enhancedDamage(u),true,!inPunchRange(u,v))
     return hit(base)
   }
-  const {power}=strike(g,u,v,base)
-  hit(id===169?bowPower(power,stacks(u,t)===3):power)
+  const {power,arrows}=strike(g,u,v,base)
+  hit(arrows?arrows[0].damage:power,false,false,arrows)
   if(id===174&&u.nextBolt>t)hit(boltPower(u),false,true)
 }
