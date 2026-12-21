@@ -1,5 +1,5 @@
 import {lanePlan,regroup,towerFarm} from './bot-lane.js'
-import {bossMultiplier,reignSpeed} from './river-rewards.js'
+import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
@@ -722,7 +722,10 @@ export class Match{
     if(v.hero?.id===184&&damage>0)triggerHymn(this,v)
     const dealt=Math.min(v.hp,damage)
     if(v.kind==='base'&&dealt>0)engageCrystal(v,t)
-    if(v.boss&&u===this.player&&dealt>0)v.playerHit=t
+    if(v.boss&&dealt>0){
+      recordPitDamage(v,u.team,dealt)
+      if(u===this.player)v.playerHit=t
+    }
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',shotLabel(shot)??cause,critical)
     if(v.flux)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
@@ -830,7 +833,9 @@ export class Match{
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     if(v.boss||buildings(v)){
       const name=v.boss?bossName(v):v.kind==='base'?'Crystal':['','High ground tower','Inner tower','Outer tower'][v.tier]
-      this.objectives.push({time:this.time,team:u.team,name,lane:v.lane,by:attacker(u)})
+      const event={time:this.time,team:u.team,name,lane:v.lane,by:attacker(u)}
+      if(v.boss)awardSteal(this,u,v,event)
+      this.objectives.push(event)
     }
     if(v.buff){
       shareHunt(this,u,v)

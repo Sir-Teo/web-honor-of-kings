@@ -295,3 +295,56 @@ test('Dark Tyrant scales lightning by target and level, with four units per boun
   assert.equal(g.walkSpeed(p),base)
   assert.equal(status(),undefined)
 })
+
+test('a stolen boss pays the finisher once, on top of each ally’s normal reward',()=>{
+  for(const team of [0,1]){
+    const g=match(),b=g.bosses[1]
+    const [killer,ally]=g.heroes.filter(u=>u.team===team),[a,c]=g.heroes.filter(u=>u.team!==team)
+    const before=g.heroes.map(u=>u.gold)
+    g.hurt(a,b,5600,true)
+    g.hurt(c,b,4800,true)
+    g.hurt(ally,b,2600,true)
+    g.hurt(killer,b,1e6,true)
+    g.hurt(killer,b,1e6,true)
+    assert.equal(g.objectives.length,1)
+    assert.equal(g.objectives[0].steal,60)
+    assert.equal(g.objectives[0].by,killer.hero.name)
+    for(const [i,h] of g.heroes.entries())
+      assert.equal(h.gold-before[i],h===killer?131:h.team===team?71:0)
+  }
+})
+
+test('the steal threshold uses net boss damage, discounts healing and clears on a new life',()=>{
+  for(const [fraction,heal,bonus] of [[0,0,0],[.5,0,0],[.51,0,60],[.6,.1,0],[.7,.1,60],[.9,1,0]]){
+    const g=match(),b=g.bosses[0],p=g.player,e=g.heroes[5],gold=p.gold
+    g.hurt(e,b,b.max*fraction,true)
+    if(heal)riverTick(g,b,heal*10)
+    g.hurt(p,b,1e6,true)
+    assert.equal(p.gold-gold,34+bonus)
+    assert.equal(g.objectives[0].steal,bonus||undefined)
+    g.time=b.deadUntil
+    riverTick(g,b,0)
+    g.hurt(p,b,1e6,true)
+    assert.equal(g.objectives[1].steal,undefined)
+  }
+})
+
+test('Smite can steal each phase and a blocked hit never contributes to a steal',()=>{
+  for(const [at,index,reward] of [[240,0,34],[240,1,71],[600,0,58],[600,1,136],[1200,0,170]]){
+    const g=match(),p=g.player,e=g.heroes[5]
+    g.time=at-.05
+    g.tick(.05)
+    const b=g.bosses[index],gold=p.gold
+    Object.assign(p,b.spawn,{common:'smite'})
+    b.invulnerable=g.time+1
+    g.hurt(e,b,1e6,true)
+    assert.equal(b.contest,undefined)
+    b.invulnerable=0
+    g.hurt(e,b,b.hp-1000,true)
+    assert.ok(g.useCommon(p,{smiteUnit:b}))
+    assert.equal(b.hp,0)
+    assert.equal(p.gold-gold,reward+60)
+    assert.equal(g.objectives.at(-1).steal,60)
+    assert.equal(g.fx.filter(f=>f.curve==='kill'&&f.text==='+60g').length,1)
+  }
+})
