@@ -123,6 +123,21 @@ async function main(){
         assert.equal(await count(),5)
         await verify(icon?[icon]:[])
       }
+      // Exercise the actual lane payment paths, including a support.
+      for(const roam of [false,true]){
+        await p.evaluate(async roam=>{
+          const {rewardMinion}=await import('./farming.js')
+          game.fx=[]
+          const u=game.player,gear=u.roam
+          u.roam=roam?{tier:1}:undefined
+          rewardMinion(game,u,{x:u.x,y:u.y,kind:'minion',reward:{gold:42,xp:65}})
+          u.roam=gear
+          game.time+=.25
+        },roam)
+        assert.ok(await count()>2)
+        await verify(['*'])
+        if(process.env.CAPTURE&&!roam)await p.screenshot({path:'.work/last-sword'+width+'.jpg'})
+      }
       // A visible reward outside the camera stays on the corresponding
       // screen edge. Losing vision must not identify the hidden location.
       for(const sign of [1,-1]){

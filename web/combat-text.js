@@ -159,6 +159,13 @@ export async function combatText(){
     if(!icons.has(key))icons.set(key,tint(image,icon.colors,glyphs[icon.glyph]))
     icon.sheet=icons.get(key)
   }
+  // Lane last hits use the same APK sword as kill credit. Keep each
+  // payout clip's own activation, corner colors, scale and motion.
+  const sword=curves.kill.icon.glyph
+  for(const curve of [curves.gold,curves.roamLastHit]){
+    const icon=curve.icon
+    curve.lastHitIcon={...icon,glyph:sword,sheet:tint(image,icon.colors,glyphs[sword])}
+  }
   return (ctx,game,screen,bars,w,h,s)=>{
     const occupied=bars.map(({left,right,top,bottom})=>({
       x:(left+right)/2,y:(top+bottom)/2,width:right-left,height:bottom-top
@@ -171,7 +178,9 @@ export async function combatText(){
       // A payout belongs to this player. If vision is gone, report the
       // amount at the recipient without locating a target in fog.
       const hidden=gold&&!inSight(game,f.p,game.player.team)
-      const {frames,color,rate,icon}=curves[f.curve||'gold']
+      const curve=curves[f.curve||'gold']
+      const {frames,color,rate}=curve
+      const icon=f.lastHit?curve.lastHitIcon:curve.icon
       const index=Math.floor((game.time-f.start)*rate)
       const frame=frames[index]
       if(!frame||frame[4]<.06)continue

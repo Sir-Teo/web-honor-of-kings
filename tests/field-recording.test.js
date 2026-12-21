@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {rewardMinion} from '../web/farming.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
@@ -341,4 +342,22 @@ test('seeking a shared aura restores individual entry times and suppressed re-en
     assert.equal(game.player.sharedAura,kind)
     assert.equal(game.player.sharedAuraAt,start)
   }
+})
+
+test('seeking across a last hit retains its sword flag separately from shared gold',()=>{
+  const g=recording(),u=g.player
+  const m={x:u.x,y:u.y,kind:'minion',reward:{gold:42,xp:65}}
+  at(g,.2)
+  rewardMinion(g,u,m)
+  at(g,.3)
+  rewardMinion(g,{team:u.team,kind:'minion'},m)
+  at(g,.4)
+  const {game,seek}=replay(g)
+  const payouts=()=>game.fx.filter(f=>f.kind==='gold').map(f=>[f.text,f.lastHit])
+  seek(.4,0)
+  assert.deepEqual(payouts(),[['+63g',true],['+42g',false]])
+  seek(.31,0)
+  assert.deepEqual(payouts(),[['+63g',true]])
+  seek(.1,0)
+  assert.deepEqual(payouts(),[])
 })
