@@ -134,25 +134,25 @@ export function sampleDaji(){
   })
 }
 
-// Time Bomb reaches full two-handed extension. Time Lapse rises with
-// the left hand. Infer the release pose from the peak of each motion.
-export function sampleTime(){
-  const {nodes,parts}=load(118),model=instantiate(nodes,parts,null,null,null,true)
+// Infer the release pose from peak forward reach or hand height.
+function peakHand(id,slot,hand,axis,expected,rows){
+  const {nodes,parts}=load(id),model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
-  return [1,3].map(slot=>{
-    const clip=load('118-spell'+slot),axis=slot===1?'z':'y'
-    const poses=clip.rows.map((_,i)=>{
-      animate(model,clip,i/clip.rate,false,true)
-      model.updateMatrixWorld(true)
-      return point(model,slot===1?'both':'L')
-    })
-    const frame=poses.reduce((best,p,i)=>p[axis]>poses[best][axis]?i:best,0)
-    if(clip.rate!==30||frame!==(slot===1?9:10)||poses.length!==(slot===1?32:25))
-      throw Error('Unexpected Sun Bin throw '+slot)
-    const {x,y,z}=poses[frame]
-    return [frame,poses.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+  const clip=load(id+'-spell'+slot)
+  const poses=clip.rows.map((_,i)=>{
+    animate(model,clip,i/clip.rate,false,true)
+    model.updateMatrixWorld(true)
+    return point(model,hand)
   })
+  const frame=poses.reduce((best,p,i)=>p[axis]>poses[best][axis]?i:best,0)
+  if(clip.rate!==30||frame!==expected||poses.length!==rows)
+    throw Error('Unexpected throw '+id+' Spell'+slot+' at frame '+frame)
+  const {x,y,z}=poses[frame]
+  return [frame,poses.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
 }
+
+export const sampleTime=()=>[peakHand(118,1,'both','z',9,32),peakHand(118,3,'L','y',10,25)]
+export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,46)
 
 // The first frame with the fan handle in front of the caster. Its
 // previous position is behind her, on the other side of the body.
@@ -272,7 +272,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),timeOrigins:sampleTime()})){
+  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin()})){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')
