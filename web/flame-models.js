@@ -1,3 +1,4 @@
+import {beamGuard} from './beam.js'
 import {rangedHeight} from './ranged.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -45,14 +46,16 @@ export async function flameModels(scene,game,camera){
       vortex(c.x,c.y,flight.time-c.start,1,reduced)
     }
     for(const u of game.heroes){
-      if(!(u.beam>t)||hidden.has(u))continue
-      const {reach,width}=shape(u.hero,2),age=t-u.beamStart
-      if(u.shield>0&&u.shieldUntil===u.beam){
+      if(hidden.has(u)||!u.hp)continue
+      const age=t-u.beamStart
+      if(beamGuard(u,t)){
         const shell=shields.take()
         shell.position.set(u.x,1.35,u.y)
         shell.rotation.y=age*2.4
         shell.scale.setScalar(3.9)
       }
+      if(!(u.beam>t))continue
+      const {reach,width}=shape(u.hero,2)
       direction.set(u.face.x,0,u.face.y)
       // Both particle meshes run along +Y. Keep the far end on the last
       // damage point as the player rotates the channel.

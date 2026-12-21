@@ -114,6 +114,28 @@ async function run(){
         return game.useCommon(e)
       }))
       await p.waitForFunction(()=>window.mark===null)
+      // Repeat with an intact shield. Stop must release movement and the
+      // damage rays while keeping the shell on Angela at her new position.
+      await p.evaluate(()=>{
+        const u=game.player
+        u.cd[2]=0;u.mana=u.maxMana
+        game.cast(u,2,{x:1,y:0})
+        for(let n=0;n<16;n++)advance(1/30)
+      })
+      await p.waitForFunction(()=>stage.getObjectByName('anqila_qiu01_RM').visible)
+      await cast(2)
+      await p.evaluate(()=>{
+        game.input.move={x:-1,y:0}
+        for(let n=0;n<8;n++)advance(1/30)
+        game.input.move={x:0,y:0}
+      })
+      await p.waitForFunction(()=>{
+        const u=game.player,shell=stage.getObjectByName('anqila_qiu01_RM')
+        return !u.beam&&u.x<49.5&&u.indomitable>game.time&&shell.visible&&
+          Math.abs(shell.position.x-u.x)<.01&&!stage.getObjectByName('anqila_van_01').visible
+      })
+      await p.evaluate(()=>{for(let n=0;n<70;n++)advance(1/30)})
+      await p.waitForFunction(()=>!game.player.shield&&!stage.getObjectByName('anqila_qiu01_RM').visible)
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/per pulse/)
       await press('#resume')

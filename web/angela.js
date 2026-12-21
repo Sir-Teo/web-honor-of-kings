@@ -1,3 +1,4 @@
+import {beamDuration,beamHits,beamGuard} from './beam.js'
 import {fireSpeed,cinderSpeed} from './projectiles.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
@@ -52,11 +53,11 @@ export const burnPerStack=u=>10+(u.level-1)*10/14+.02*(u.magic||0)
 export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
   const {reach,width}=shape(u.hero,i),power=flameDamage(u,i),t=g.time
   if(i===2){
-    u.beam=t+2;u.beamStart=t;u.busy=u.beam
-    shield(beamShield(u),2)
-    u.preBeamImmunity=u.indomitable||0
+    if(!beamGuard(u,t)||u.indomitable!==u.shieldUntil)u.preBeamImmunity=u.indomitable||0
+    u.beam=t+beamDuration;u.beamStart=t;u.busy=u.beam
+    shield(beamShield(u),beamDuration)
     u.indomitable=Math.max(u.preBeamImmunity,u.beam)
-    for(let j=0;j<12;j++)g.later(u,j/6,()=>{
+    for(let j=0;j<beamHits;j++)g.later(u,j*beamDuration/beamHits,()=>{
       if(u.beam<=g.time||u.beamStart!==t)return
       const {x,y}=u.face
       for(const e of g.enemies(u,reach+width)){

@@ -197,17 +197,19 @@ test('Angela steers without walking, then cancels the beam without paying twice'
   assert.ok(g.cast(p,2,{x:1,y:0}))
   const mana=p.mana,ready=p.cd[2]
   assert.equal(p.shield,850)
-  assert.equal(p.indomitable,2)
+  assert.equal(p.indomitable,3)
   assert.equal(g.cast(p,2),false)
   g.input.move={x:0,y:1}
-  for(let j=0;j<16;j++)g.tick(1/30)
+  for(let j=0;j<15;j++)g.tick(1/30)
   assert.ok(p.face.y>.99)
   assert.equal(p.x,50)
   assert.equal(p.y,50)
   assert.ok(g.cast(p,2))
   assert.equal(p.beam,0)
-  assert.equal(p.indomitable,0)
-  assert.equal(p.shield,0)
+  assert.equal(p.indomitable,3)
+  assert.equal(p.shield,850)
+  g.tick(1/30)
+  assert.ok(p.y>50)
   assert.ok(p.mana>=mana)
   assert.equal(p.cd[2],ready)
 })
@@ -276,6 +278,8 @@ test('Blazing Brilliance strikes at most twelve times and stacks Burning up to t
   g.cast(p,2,{x:1,y:0})
   assert.equal(p.shield,1838)
   for(let i=0;i<65;i++)g.tick(1/30)
+  assert.equal(hits.length,9)
+  for(let i=65;i<90;i++)g.tick(1/30)
   assert.equal(hits.length,12)
   assert.equal(hits[0],251)
   assert.equal(e.burning,10)
@@ -466,4 +470,47 @@ test('a pre-revival vortex still affects new entrants without giving the new lif
   assert.equal(newcomer.stun,0)
   assert.ok(p.hp)
   assert.equal(p.blazeUntil,0)
+})
+
+test('Blazing Brilliance spreads twelve strikes over three seconds and releases on the 90th tick',()=>{
+  const {g,p,e}=duel(142)
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  Object.assign(e,{hp:20000,max:20000})
+  const hits=[],hurt=g.hurt.bind(g)
+  g.hurt=(u,v,...args)=>{
+    if(u===p&&v===e)hits.push(g.time)
+    return hurt(u,v,...args)
+  }
+  g.cast(p,2,{x:1,y:0})
+  for(let n=1;n<=90;n++)g.tick(1/30)
+  assert.equal(hits.length,12)
+  for(const [j,t] of hits.entries())assert.ok(Math.abs(t-j/4)<=1/30+1e-8)
+  assert.equal(p.shield,0)
+  assert.ok(!(p.indomitable>g.time))
+  assert.ok(!(p.beam>g.time))
+})
+
+test('cancelling a damaged shield stops all pending strikes without refilling or extending it',()=>{
+  for(const broken of [false,true]){
+    const {g,p,e}=duel(142)
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    p.indomitable=1
+    g.cast(p,2,{x:1,y:0})
+    g.tick(.5)
+    g.hurt(e,p,600,true)
+    assert.ok(g.cast(p,2))
+    const damage=p.damage
+    assert.equal(p.shield,250)
+    assert.equal(p.shieldUntil,3)
+    if(broken){
+      g.hurt(e,p,250,true)
+      assert.equal(p.shield,0)
+      assert.equal(p.indomitable,1)
+    }
+    g.tick(2.49)
+    assert.equal(p.shield,broken?0:250)
+    g.tick(.02)
+    assert.equal(p.shield,0)
+    assert.equal(p.damage,damage)
+  }
 })

@@ -47,6 +47,7 @@ import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
+import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
@@ -689,7 +690,8 @@ export class Match{
       const block=Math.min(v.shield,damage)
       v.shield-=block;damage-=block
       if(v.spinBarrier)v.spinBarrier=Math.max(0,v.spinBarrier-block)
-      if(block&&!v.shield&&v.beam>t&&v.indomitable===v.beam)v.indomitable=v.preBeamImmunity
+      if(block&&!v.shield&&v.hero.id===142&&v.indomitable===v.shieldUntil)
+        v.indomitable=Math.max(v.preBeamImmunity||0,v.purifyUntil||0)
       if(v.hero.id===152){
         v.combatUntil=t+iceRecharge
         if(block&&!magic&&!pure&&!buildings(u))chill(v,u,t)
@@ -1209,8 +1211,6 @@ export class Match{
     const id=u.hero.id
     if(u.teleport||u.moonUntil>t)return false
     if(id===142&&alive(u)&&this.canRecast(u,i)){
-      if(u.shieldUntil===u.beam)u.shield=0
-      if(u.indomitable===u.beam)u.indomitable=u.preBeamImmunity
       u.beam=0;u.busy=0;u.beamEnd=t
       return true
     }
@@ -1697,6 +1697,7 @@ export class Match{
     }
     const t=this.time
     riverPhase(this)
+    for(const u of this.heroes)if(u.hero.id===142)expireBeam(u,t)
     for(const u of this.heroes)if(u.halberd)liftHalberd(u,t)
     for(const u of this.heroes)if(u.hp&&(u.bloodConversion||u.impactField))defensiveActiveTick(this,u)
     for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)

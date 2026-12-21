@@ -28,11 +28,11 @@ test('Burst and Stop count down only while the second cast is available',()=>{
   check(u,15,0)
   u.volley=null
   check(u,12,0)
-  const mage={hero:{id:142},beam:12}
+  const mage={hero:{id:142},beam:13}
   check(mage,10.49,0)
   check(mage,10.5,1)
-  check(mage,11.25,.5)
-  check(mage,12,0)
+  check(mage,11.75,.5)
+  check(mage,13,0)
   mage.beam=0
   check(mage,11,0)
 })

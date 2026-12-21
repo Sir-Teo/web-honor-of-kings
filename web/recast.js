@@ -1,3 +1,4 @@
+import {beamRemaining} from './beam.js'
 import {starburn} from './starburn.js'
 
 // Fraction of the current follow-up that remains, measured in match time.
@@ -10,7 +11,7 @@ export function recastFraction(u,t){
       // Returning to the origin replaces Spin with a fresh Sweep window.
       return t<s.returnAt?remaining(s.start+starburn.recast,s.returnAt):remaining(s.returnAt,s.until)
     }
-    case 142:return remaining(u.beam-1.5,u.beam)
+    case 142:return beamRemaining(u,t)
     case 110:return u.volley?remaining(u.volley.start+.35,u.volley.end):0
     default:return 0
   }

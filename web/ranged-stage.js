@@ -1,3 +1,4 @@
+import {beamDuration,beamOpening} from './beam.js'
 import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
@@ -79,7 +80,9 @@ function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
 }
 
 // Opening, two sustain loops and recovery. The beam expires before recovery.
-const channel=[null,{start:1.21,duration:.79},{start:.42,duration:.79},{start:0,duration:.42}]
+const sustain=(beamDuration-beamOpening)/2
+const channel=[null,{start:beamOpening+sustain,duration:sustain},
+  {start:beamOpening,duration:sustain},{start:0,duration:beamOpening}]
 export function beamSegment(hero,slot,remaining){
   return hero===142&&slot===2?channel[remaining]:null
 }
@@ -90,7 +93,7 @@ function flame(place,slot,t,remaining,progress,assets,span,facing,reduced){
     if(!remaining)return
     const segment=channel[remaining]
     const age=segment.start+progress*segment.duration
-    const k=fade(age-.15,1.85)
+    const k=fade(age-.15,beamDuration-.15)
     place('shields',0,1.02,0,2.5,.56*k,0,age*2.4)
     if(!k)return
     for(const core of [false,true]){
