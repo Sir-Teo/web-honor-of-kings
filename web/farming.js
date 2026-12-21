@@ -67,18 +67,27 @@ export function showFarmGold(g,killer,target,earned){
   return fx
 }
 
+// A remote Vanguard clear pays gold only, even to allies awaiting respawn.
+// Preserve fractional shares. Repeated fifths must not delay a purchase
+// by leaving an otherwise whole balance just below the price.
+function shareVanguard(g,killer,m,total){
+  const team=g.heroes.filter(h=>h.team===killer.team)
+  for(const h of team){
+    const before=Math.floor(h.gold)
+    const balance=h.gold+total/team.length
+    const whole=Math.round(balance)
+    h.gold=Math.abs(balance-whole)<1e-8?whole:balance
+    if(h===g.player)showFarmGold(g,killer,m,Math.floor(h.gold)-before)
+  }
+}
+
 export function rewardMinion(g,killer,m){
   const reward=m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
-  if(killer.flight){
-    const team=g.heroes.filter(h=>h.team===killer.team)
-    for(const h of team){
-      const before=Math.floor(h.gold)
-      h.gold+=reward.gold*1.5/team.length
-      if(h===g.player)showFarmGold(g,killer,m,Math.floor(h.gold)-before)
-    }
-    return
-  }
+  if(killer.flight)return shareVanguard(g,killer,m,reward.gold*1.5)
   const shares=recipients(g,killer,m,true)
+  // An ordinary Overlord Vanguard does not earn a hero last-hit bonus.
+  // Nearby heroes retain the usual lane split, including roaming gear.
+  if(!shares.length&&killer.vanguard&&!killer.tempest)return shareVanguard(g,killer,m,reward.gold)
   if(!shares.some(s=>!s.hero.roam&&s.gold))dropGold(g,killer,m,reward.gold)
   for(const {hero,gold,xp} of shares){
     if(!gold)continue

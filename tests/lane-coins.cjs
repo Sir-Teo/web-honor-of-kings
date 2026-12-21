@@ -131,6 +131,19 @@ async function run(){
       await p.waitForFunction(()=>clock>=hold)
       if(!reduced)assert.ok(await p.evaluate(()=>matrix()[12])<startX-2)
       await capture('flight')
+      const remote=await p.evaluate(()=>{
+        const dragon=game.units.find(u=>u.vanguard&&u.lane===1)
+        Object.assign(dragon,{x:74,y:50})
+        const p=game.player,before=p.gold
+        game.hurt(dragon,creep(75,50,2),1000)
+        const fx=game.fx.findLast(f=>f.fly)
+        window.hold=game.time+.35
+        return [p.gold-before,fx.text,Math.floor(p.gold)-Math.floor(before),game.roaming[0].drops.length]
+      })
+      assert.ok(Math.abs(remote[0]-49/5)<1e-8)
+      assert.equal(remote[1],'+'+remote[2]+'g')
+      assert.equal(remote[3],0)
+      await p.waitForFunction(()=>clock>=hold&&Number(document.querySelector('#shop b').textContent)===Math.floor(game.player.gold))
       assert.deepEqual(errors,[])
       console.log(width,height,'Side lane icons, last hit, roaming coin, pickup and cleanup OK')
       await p.close()

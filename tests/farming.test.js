@@ -205,3 +205,63 @@ test('the lost gold hint follows actual lane share eligibility, including the ex
     object[key]=old
   }
 })
+
+test('an unaccompanied Overlord Vanguard sends one base reward to its whole team, including dead allies',()=>{
+  for(const side of [0,1]){
+    const g=new Match(heroes[0])
+    g.time=300
+    g.vanguards[side]=1
+    g.spawnWave()
+    const dragon=g.units.find(m=>m.team===side&&m.vanguard&&m.lane===1)
+    Object.assign(dragon,mid)
+    const team=g.heroes.filter(h=>h.team===side)
+    team[1].hp=0
+    team[2].roam={tier:2,aura:'Guardian'}
+    team[3].jungle={tier:2}
+    for(const h of g.heroes)h.gold=0
+    for(let i=0;i<5;i++){
+      const m=g.add(1-side,'minion',mid,100,10,1)
+      m.reward={gold:42,xp:65}
+      g.hurt(dragon,m,1e4)
+    }
+    for(const h of g.heroes){
+      assert.equal(h.gold,h.team===side?42:0)
+      assert.equal(h.xp,0)
+    }
+    assert.equal(g.roaming[side].drops.length,0)
+    const coins=g.fx.filter(f=>f.kind==='gold')
+    assert.equal(coins.length,side?0:5)
+    if(!side){
+      assert.ok(coins.every(f=>f.fly&&!f.lastHit&&f.curve==='sharedGold'))
+      assert.equal(coins.reduce((sum,f)=>sum+parseInt(f.text),0),42)
+    }
+  }
+})
+
+test('nearby heroes retain their lane XP and gold instead of receiving a second Vanguard payment',()=>{
+  for(const n of [1,2]){
+    const {g,team,creep}=group(n)
+    const dragon=Object.assign(g.add(0,'minion',mid,500,10,1),{vanguard:true})
+    team[0].x+=laneShareRadius
+    g.hurt(dragon,creep(),200)
+    team.forEach((h,i)=>{
+      assert.equal(h.gold,i<n?(n===1?42:33):300)
+      assert.equal(h.xp,i<n?(n===1?65:52):0)
+    })
+    const effects=g.fx.filter(f=>f.kind==='gold')
+    assert.equal(effects.length,1)
+    assert.ok(effects[0].fly&&!effects[0].lastHit)
+  }
+})
+
+test('ordinary and Tempest waves keep the roaming drop when nobody collects lane gold',()=>{
+  for(const tempest of [false,true]){
+    const {g,team,creep}=group(0)
+    const wave=Object.assign(g.add(0,'minion',mid,500,10,1),{tempest,vanguard:tempest})
+    team[0].roam={tier:2,aura:'Guardian'}
+    g.hurt(wave,creep(),200)
+    assert.ok(team.every(h=>h.gold===300))
+    assert.equal(g.roaming[0].drops.length,1)
+    assert.equal(g.roaming[0].drops[0].gold,21)
+  }
+})
