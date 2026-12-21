@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {lanePlan,regroup} from '../web/bot-lane.js'
+import {lanePlan,regroup,laneDew} from '../web/bot-lane.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {dist} from '../web/kits.js'
 
@@ -212,4 +212,53 @@ test('an outnumbered laner breaks off earlier while even trades and unseen reinf
   assert.equal(regroup(g,u,enemy),undefined)
   u.hp=u.max*.65
   assert.equal(regroup(g,u,enemy),tower)
+})
+
+function dewReturn(){
+  const {g,u,enemy}=lane()
+  const drop=g.dew.find(d=>d.tower.team===u.team&&d.tower.lane===u.lane)
+  g.time=58
+  g.wave=76
+  Object.assign(u,{x:drop.x-8,y:drop.y,hp:.4*u.max,mana:u.maxMana,recall:61,retreat:true})
+  return {g,u,enemy,drop}
+}
+
+test('a retreating marksman times the return to Dew and takes the heal before defending',()=>{
+  const {g,u,drop}=dewReturn()
+  const before=u.hp
+  g.time=57
+  g.bot(u,1/30)
+  assert.equal(u.recall,61)
+  g.time=58
+  assert.equal(laneDew(g,u),drop)
+  const bot=g.bot.bind(g)
+  g.bot=(h,dt)=>{if(h===u)bot(h,dt)}
+  for(let i=0;i<60;i++)g.tick(1/30)
+  assert.equal(u.recall,0)
+  assert.ok(dist(u,drop)<1)
+  for(let i=0;i<95;i++)g.tick(1/30)
+  assert.ok(drop.ready>130)
+  assert.ok(u.hp>before)
+  assert.equal(u.retreat,false)
+  assert.ok(u.regroupUntil>g.time)
+})
+
+test('Dew never draws a retreating laner through a visible dive or late into a wave',()=>{
+  for(const mode of ['visible','hidden','ruin','disabled','too far','late wave','low HP','low mana','spent','combat','exposed']){
+    const {g,u,enemy,drop}=dewReturn()
+    if(mode==='visible'||mode==='hidden'){
+      Object.assign(enemy,{x:drop.x+5,y:drop.y})
+      g.concealed=h=>h===enemy&&mode==='hidden'
+    }
+    if(mode==='ruin')drop.tower.hp=0
+    if(mode==='disabled')drop.tower.stun=61
+    if(mode==='too far')u.x=drop.x-21
+    if(mode==='late wave')g.time=61
+    if(mode==='low HP')u.hp=u.max*.1
+    if(mode==='low mana')u.mana=1
+    if(mode==='spent')Object.assign(u,{x:drop.x,dewUntil:61})
+    if(mode==='combat')u.lastFight=g.time
+    if(mode==='exposed')u.x=drop.tower.x+4
+    assert.equal(laneDew(g,u),mode==='hidden'?drop:undefined,mode)
+  }
 })

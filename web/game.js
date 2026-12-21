@@ -3,7 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
-import {canResumeLane,lanePlan,regroup,towerFarm} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1564,10 +1564,18 @@ export class Match{
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
-      if(u.retreat&&canResumeLane(this,u)){
-        endRecall(u)
-        u.retreat=false
-        u.regroupUntil=t+3
+      if(u.retreat){
+        const resume=canResumeLane(this,u)
+        const dew=!resume&&laneDew(this,u)
+        if(resume||dew&&u.dewUntil>t&&u.hp>=u.max*.55){
+          endRecall(u)
+          u.retreat=false
+          u.regroupUntil=t+3
+        }else if(dew){
+          endRecall(u)
+          if(dist(u,dew)>.5)this.walkTo(u,dew,dt)
+          return
+        }
       }
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-nimbusDelay)this.toggleRecall(u)

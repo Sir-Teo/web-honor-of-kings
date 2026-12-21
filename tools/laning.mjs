@@ -8,7 +8,7 @@ import {covered} from '../web/structures.js'
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
 const exposure=lanes.map(()=>({shots:0,unsupported:0}))
-for(const {offset,game} of matchSamples()){
+for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
     draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0,xp:0,missXP:0
   }]))

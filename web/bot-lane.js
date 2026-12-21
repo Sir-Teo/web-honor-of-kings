@@ -1,3 +1,5 @@
+import {routeLength} from './nav.js'
+import {firstWave,riverArrival,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
 import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
@@ -69,6 +71,40 @@ function canCollectUnderTower(g,u,distance){
     !(d.stun>g.time)&&dist(u,d)+travel<=d.range)
   if(!protectedStep)return false
   return !g.heroes.some(h=>h.hp&&h.team!==u.team&&dist(u,h)<travel+Math.max(4,u.range*.55)&&!g.concealed(h,u.team))
+}
+
+// A laner can recover enough during Recall to reach an imminent Dew
+// safely. Recheck the route and visible threats every step of the return.
+export function laneDew(g,u){
+  if(g.practice||g.time>=240||u.nimbus||u.hero.lane==='Jungle'||u.hero.lane==='Roaming'||
+    u.roam||opponentLevel(g,u)==='Easy'||u.hp<u.max*.35||u.mana<u.maxMana*.25||
+    u.lastFight>g.time-3)return
+  const drop=g.dew.find(d=>d.tower.team===u.team&&d.tower.lane===u.lane)
+  if(!drop?.tower.hp||drop.tower.stun>g.time)return
+  const d=dist(u,drop)
+  if(d>18||d>dist(u,drop.tower))return
+  // Leave an ongoing Recall alone once the pickup has been spent.
+  // canResumeLane handles an urgent defense during a healing pulse.
+  if(u.dewUntil>g.time&&d<=2){
+    if(u.recall)return
+  }else{
+    // Stay in Recall until the walk can be timed to the pickup. The
+    // first pulse is immediate, so no reason to wait exposed at the tower.
+    if(drop.ready-g.time>6)return
+    const travel=routeLength(u,drop)
+    const arrival=g.time+travel/speedToward(g,u,drop)
+    if(travel>18||drop.ready>arrival)return
+    // Leave time for three pulses before the next clash. Predict it from
+    // the public wave clock without consulting any minions under fog.
+    const wave=g.wave-waveInterval
+    if(wave>=firstWave&&Number.isFinite(wave)){
+      const clash=riverArrival(1-u.team,u.lane,wave)
+      if(clash>=g.time-5&&clash<arrival+2)return
+    }
+  }
+  if(g.heroes.some(h=>h.hp&&h.team!==u.team&&!g.concealed(h,u.team)&&
+    (dist(h,drop.tower)<=drop.tower.range||Math.min(dist(h,u),dist(h,drop))<=Math.max(8,h.range+2))))return
+  return drop
 }
 
 // A retreat can start before Healing Dew has paid all five pulses. Recheck

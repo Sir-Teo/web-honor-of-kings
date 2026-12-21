@@ -5,7 +5,7 @@ import {wealth} from '../web/equipment.js'
 
 const minute=60*tickRate
 const samples=[]
-for(const {game,offset} of matchSamples()){
+for(const {game,offset} of matchSamples(process.argv.includes('--all'))){
   const rows=game.heroes.map(u=>({draft:offset,team:u.team,hero:u.hero.name,lane:u.hero.lane}))
   for(let i=1;i<=10*minute&&game.winner===null;i++){
     game.tick(1/tickRate)
