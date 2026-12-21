@@ -44,8 +44,8 @@ async function main(){
       assert.ok(await p.evaluate(()=>document.querySelector('.goods').scrollWidth<=document.querySelector('.goods').clientWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/weapon-shop'+width+'.jpg'})
       await press('#resume')
-      if(hasTouch)await press('.spell.s0')
-      else await p.keyboard.press('q')
+      if(hasTouch)await press('.spell.s1')
+      else await p.keyboard.press('e')
       await p.waitForSelector('#buffs span:has-text("Savagery")')
       await p.evaluate(()=>{
         const u=game.player,e=game.heroes[5]

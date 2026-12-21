@@ -58,7 +58,7 @@ test('Lian Po builds spirit, reduces damage and recovers out of combat',()=>{
   g.time=6;g.tick(.01)
   assert.equal(p.spirit,90)
   assert.equal(p.hp,p.max-330)
-  assert.ok(g.cast(p,0))
+  assert.ok(g.cast(p,1))
   assert.equal(p.maxMana,0)
 })
 

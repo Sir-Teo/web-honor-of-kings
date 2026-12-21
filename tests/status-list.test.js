@@ -194,7 +194,7 @@ test("Lian Po's protection, full speed bonus and heavy strike are separate effec
   assert.equal(find(g,'spirit').label,'Damage −10%')
   assert.equal(find(g,'spirit').icon,'assets/status-10501.png')
   assert.equal(find(g,'heavy'),undefined)
-  Object.assign(p,{spirit:100,ramHits:2,tremor:{stage:1}})
+  Object.assign(p,{level:4,ranks:[1,2,1],spirit:100,ramHits:2,tremor:{stage:1}})
   check(statusList(g))
   assert.deepEqual(find(g,'spirit').label,['Damage −20%','Attack speed +30%'])
   assert.match(find(g,'heavy').name,/Burst Ram/)

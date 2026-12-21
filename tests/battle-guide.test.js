@@ -61,8 +61,8 @@ test('roles, lane assignments, fog, available upgrades and the attack layout sel
   }
   const {g,p,check}=setup()
   Object.assign(p,{x:50,y:50,points:1,level:2})
-  assert.equal(check('learn').target,'.upgrade.s1')
-  Object.assign(p,{level:4,ranks:[2,1,0]})
+  assert.equal(check('learn').target,'.upgrade.s0')
+  Object.assign(p,{level:4,ranks:[1,2,0]})
   assert.equal(check('ultimate').target,'.upgrade.s2')
   g.settings.auto=true
   p.autoAt=g.time+.4

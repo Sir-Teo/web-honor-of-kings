@@ -47,9 +47,9 @@ async function run(){
       await p.waitForFunction(()=>window.game?.time>.1)
       if(touch){
         assert.equal(await p.isVisible('#stick'),true)
-        const r=await p.locator('.spell.s0').boundingBox()
+        const r=await p.locator('.spell.s1').boundingBox()
         await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
-        await p.waitForFunction(()=>game.player.cd[0]>game.time)
+        await p.waitForFunction(()=>game.player.cd[1]>game.time)
       }else{
         assert.equal(await p.textContent('#keys > b'),'QASD')
         assert.equal(await p.getAttribute('#common','data-key'),'F')

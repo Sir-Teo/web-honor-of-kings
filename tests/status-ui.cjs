@@ -88,7 +88,7 @@ async function run(){
         await panel.waitFor({state:'hidden'})
         assert.ok(await p.evaluate(()=>game.input.move.x>.5))
         await touch('touchEnd')
-        const skill=await center('.spell.s0')
+        const skill=await center('.spell.s1')
         const aim={...skill,x:skill.x-32}
         await touch('touchStart',skill)
         await touch('touchMove',aim)
@@ -103,7 +103,7 @@ async function run(){
         assert.deepEqual(await p.evaluate(()=>game.input.preview),preview)
         await touch('touchCancel')
         await p.waitForSelector('#skillWheel',{state:'hidden'})
-        assert.ok(await p.evaluate(()=>!game.input.preview&&!hero.cd[0]))
+        assert.ok(await p.evaluate(()=>!game.input.preview&&!hero.cd[1]))
       }else{
         await tap('#buffs .azure')
         await panel.waitFor({state:'hidden'})

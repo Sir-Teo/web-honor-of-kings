@@ -6,7 +6,7 @@ export function editOrder(dialog,hero,page,onSave){
   const labels=matchMedia('(pointer:fine)').matches?'QER':['I','II','III']
   dialog.innerHTML=`<section class="orderEditor">
     <header><b>${hero.name} · Skill order</b><button aria-label="Cancel">×</button></header>
-    <p>Choose a level, then a skill. Later ranks adjust to fit.</p>
+    <p>Choose a level, then a skill. <button data-recommend>Restore recommended</button></p>
     <nav>${order.map((_,i)=>`<button data-level="${i+1}"><small>${i+1}</small><strong></strong></button>`).join('')}</nav>
     <h3 aria-live="polite"></h3>
     <div>${hero.skills.map(([name],i)=>`<button data-rank="${i}">${skillIcon(hero,i)}<b>${labels[i]} · ${name}</b><small></small></button>`).join('')}</div>
@@ -38,6 +38,11 @@ export function editOrder(dialog,hero,page,onSave){
     levels[step].focus()
   })
   dialog.querySelector('header button').onclick=()=>dialog.close()
+  dialog.querySelector('[data-recommend]').onclick=()=>{
+    order=skillOrder(hero)
+    step=0
+    render()
+  }
   const [first,second,save]=dialog.querySelectorAll('footer button')
   ;[first,second].forEach((b,i)=>b.onclick=()=>{order=completeOrder([],i);step=0;render()})
   save.onclick=()=>{

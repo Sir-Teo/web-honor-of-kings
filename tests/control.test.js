@@ -23,7 +23,7 @@ test('control feedback matches available common skills, items and Dian Wei casts
     Object.assign(u,{stun:2,silence:3})
   }
   assert.equal(controlLock(u,0,'skill'),'')
-  assert.ok(g.cast(u,0))
+  assert.ok(g.cast(u,1))
   assert.equal(controlLock(u,0,'attack'),'')
 })
 

@@ -23,7 +23,9 @@ test('every unmodified hero covers the same distance per speed point as mid mini
       clock.measured(steps,steps)
     }
     near(g.time,1)
-    near(p.x-48,hero.move/350*marchSpeed(1,0))
+    // Blade Tempest adds 10 points out of combat, including level one.
+    const rested=hero.id===193?10:0
+    near(p.x-48,(hero.move+rested)/350*marchSpeed(1,0))
     near(p.y,50)
   }
   for(const distances of riverDistances)distances.forEach((d,lane)=>{

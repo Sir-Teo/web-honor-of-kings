@@ -17,6 +17,10 @@ async function main(){
       await press('.settings .gold')
       await press('#play')
       await p.evaluate(async()=>{
+        // This wall test needs Valiant Charge as Arthur's opening skill.
+        const {settings}=await import('./lobby.js')
+        const {defaultOrder}=await import('./skill-order.js')
+        settings.orders[166]=defaultOrder
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){

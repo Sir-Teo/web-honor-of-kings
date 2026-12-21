@@ -86,6 +86,7 @@ test('skill cues fire only on a successful cast and stay local',()=>{
     const cues=[]
     const g=new Match(heroes.find(h=>h.id===id),{},(key,volume)=>cues.push([key,volume]))
     const p=g.player
+    p.ranks=[1,0,0] // Exercise the first skill clip across the whole roster.
     g.cue(g.heroes[5],'remote')
     assert.equal(cues.length,0)
     assert.ok(g.cast(p,0))

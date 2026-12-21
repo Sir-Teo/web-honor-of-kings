@@ -33,11 +33,11 @@ test('orders are isolated per hero and per loadout, with invalid saves ignored',
   assert.deepEqual(skillOrder(other,settings),defaultOrder)
   const restored=JSON.parse(JSON.stringify(settings))
   applyLoadout(hero,restored,loadoutPages(hero,restored),0)
-  assert.deepEqual(skillOrder(hero,restored),defaultOrder)
+  assert.deepEqual(skillOrder(hero,restored),completeOrder([],1))
   const reopened=loadoutPages(hero,restored)
   assert.deepEqual(reopened[1].orders[hero.id],order)
   restored.orders[hero.id]=[2,...order.slice(1)]
-  assert.deepEqual(skillOrder(hero,restored),defaultOrder)
+  assert.deepEqual(skillOrder(hero,restored),completeOrder([],1))
 })
 
 test('a large XP award resolves immediately and a delayed ultimate follows the plan',()=>{
@@ -62,13 +62,13 @@ test('a large XP award resolves immediately and a delayed ultimate follows the p
 
 test('bot priorities and custom orders drive every upgrade independently of player settings',()=>{
   const pool=heroes.slice(),pick=heroes[0]
-  const second=[105,110,117,129,166,167,169]
+  const second=[105,112,117,129,166,167,169,193]
   const orders=Object.fromEntries(heroes.map(h=>[h.id,completeOrder([],second.includes(h.id)?0:1)]))
   for(let i=0;i<heroes.length;i++){
     pool.push(pool.shift())
     const defaults=new Match(pick,{orders},null,pool)
     const match=new Match(pick,{},null,pool,{},undefined,{orders})
-    assert.deepEqual(match.player.skillOrder,defaultOrder)
+    assert.deepEqual(match.player.skillOrder,completeOrder([],1))
     for(const bot of defaults.heroes.slice(1)){
       assert.equal(bot.skillOrder[0],Number(second.includes(bot.hero.id)))
       assert.equal(bot.ranks[bot.skillOrder[0]],1)
@@ -83,5 +83,42 @@ test('bot priorities and custom orders drive every upgrade independently of play
         assert.deepEqual(bot.ranks,expected)
       }
     }
+  }
+})
+
+test('all 21 recommended openers agree in the editor, preview and match through both basic skills and ultimate',async()=>{
+  const {levelUnit,previewRanks}=await import('../web/skill-preview.js')
+  const openers={
+    166:'Whirling Strike',142:'Scorching Barrage',169:'Afterglow',105:'Magma Slam',
+    538:'Moonslash',174:'Oak Bolt',167:'Furious Advance',106:'Blossoming Fan',
+    109:'Soul Impact',152:'Shattered Ice',123:'Impaling Thrust',112:'Shark Cannon',
+    114:'Overcharge!',117:'Shock and Awe',153:'Split',129:'Outburst',184:'Healing Hymn',
+    118:'Time Bomb',193:'Blade Tempest',110:'Arrows of Gold',537:'Thunderblaze'
+  }
+  for(const h of heroes){
+    const settings={arcana:{},orders:{}},g=new Match(h,settings),p=g.player
+    const plan=skillOrder(h,settings),first=plan[0],rows=previewRanks(h,settings)
+    assert.equal(h.skills[first][0],openers[h.id],h.name)
+    assert.equal(rows[first][0].level,1,h.name)
+    assert.equal(rows[1-first][0].level,2,h.name)
+    assert.deepEqual(rows[2].map(s=>s.level),[4,8,12],h.name)
+    for(let level=1;level<=15;level++){
+      if(level>1){p.level++;p.points++;g.autoUpgrade(p)}
+      assert.deepEqual(p.ranks,levelUnit(h,settings,level).ranks,h.name+' level '+level)
+      assert.equal(p.points,0)
+    }
+    assert.deepEqual(settings.orders,{})
+  }
+})
+
+test('opening and upgrade priorities can differ and a player can replace either one',()=>{
+  for(const [id,first] of [[110,0],[112,1],[193,1]]){
+    const h=heroes.find(h=>h.id===id)
+    assert.deepEqual(skillOrder(h).slice(0,4),[first,1-first,1-first,2])
+    const override=completeOrder([],1-first)
+    const g=new Match(h,{orders:{[id]:override}})
+    assert.equal(g.player.ranks[1-first],1)
+    assert.deepEqual(g.player.skillOrder,override)
+    assert.notEqual(g.player.skillOrder,override)
   }
 })

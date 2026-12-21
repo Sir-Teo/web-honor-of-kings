@@ -73,7 +73,7 @@ test('knock-ups and petrification have distinct APK badges, separate from the ei
 test('Dian Wei breaks airborne control with a skill and still gets Rage',()=>{
   const g=new Match(heroes.find(h=>h.id===129)),u=g.player
   u.stun=u.launchedUntil=1
-  assert.equal(g.cast(u,0),true)
+  assert.equal(g.cast(u,1),true)
   assert.equal(u.rage,2)
   assert.equal(status(u,0),undefined)
   assert.equal(u.launchedUntil,0)

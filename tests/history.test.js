@@ -139,7 +139,7 @@ test('hero reports preserve post-shield damage by target and type, ranks, common
   assert.deepEqual(u.damageTo[f.hero.id],[0,0,150])
   assert.equal(u.damage,physical+magic+150)
   assert.equal(u.common,p.common)
-  assert.deepEqual(u.ranks,[1,0,0])
+  assert.deepEqual(u.ranks,[0,1,0])
   assert.deepEqual(u.arcana,p.arcana)
 })
 

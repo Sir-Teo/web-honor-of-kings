@@ -51,7 +51,7 @@ test('manual upgrades, combo comparison and training map survive changing heroes
   g.hurt(old,e,123,false,true)
   assert.ok(changePracticeHero(g,pick(112),'flash'))
   const p=g.player
-  assert.deepEqual([p.ranks,p.points,p.damage],[[1,0,0],4,123])
+  assert.deepEqual([p.ranks,p.points,p.damage],[[0,1,0],4,123])
   g.hurt(p,e,75,false,true)
   assert.deepEqual([g.practice.previous.hero,g.practice.previous.total,g.practice.combo.hero,g.practice.combo.total],
     [old.hero.name,123,p.hero.name,75])

@@ -2167,6 +2167,7 @@ dialog:has(.orderEditor){padding:0;width:min(760px,95vw);max-height:94dvh;touch-
 .orderEditor h3{margin:.65em 0}
 .orderEditor button{margin:0;font-size:inherit;padding:.55em .35em}
 .orderEditor header button{padding:.15em .55em}
+.orderEditor [data-recommend]{padding:.25em .4em;background:none;border:0;color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
 .orderEditor nav{display:grid;grid-template-columns:repeat(15,1fr);gap:.25em}
 .orderEditor nav button{padding:.35em 0}
 .orderEditor strong,.orderEditor small{display:block}

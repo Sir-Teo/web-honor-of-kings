@@ -43,20 +43,21 @@ export function validOrder(saved){
   return false
 }
 
+// The published first unlock and the skill prioritized after level 2
+// are separate decisions. Garuda, Kaizer and Luban switch priorities.
+const openSecond=new Set([105,112,117,129,166,167,169,193])
+const maxSecond=new Set([105,110,117,129,166,167,169])
 export function skillOrder(hero,settings){
   const saved=settings?.orders?.[hero.id]
-  return validOrder(saved)?saved.slice():defaultOrder.slice()
-}
-
-// Bot priorities are independent of the player's saved skill orders.
-const secondFirst=new Set([105,110,117,129,166,167,169])
-export function botOrder(hero,loadouts){
-  const saved=loadouts?.orders?.[hero.id]
   if(validOrder(saved))return saved.slice()
   // A jungle Cai Yan needs Earworm to clear the first camp.
   const damageFirst=hero.id===184&&hero.lane==='Jungle'
-  return completeOrder([],secondFirst.has(hero.id)||damageFirst?1:0)
+  const first=Number(damageFirst||openSecond.has(hero.id))
+  return completeOrder([first],Number(damageFirst||maxSecond.has(hero.id)))
 }
+
+// Bot loadouts are independent of the player's saved orders.
+export const botOrder=skillOrder
 
 export function botPreview(hero,loadouts){
   return {...loadouts,orders:{[hero.id]:botOrder(hero,loadouts)}}

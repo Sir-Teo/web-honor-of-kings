@@ -77,7 +77,7 @@ async function run(){
         await p.waitForFunction(()=>!game.input.lock&&!game.input.precision)
         await touch('touchStart',start)
         await p.waitForFunction(()=>foe.hp<foe.max)
-        const skill=await p.locator('.spell.s0').boundingBox()
+        const skill=await p.locator('.spell.s1').boundingBox()
         const finger={x:skill.x+skill.width/2,y:skill.y+skill.height/2,id:3}
         await touch('touchStart',start,finger)
         await touch('touchMove',start,{...finger,x:finger.x-22})
