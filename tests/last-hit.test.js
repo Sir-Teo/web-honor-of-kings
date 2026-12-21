@@ -100,8 +100,13 @@ test('Devara’s enhanced ranged strike only gets the weapon roll, with no Frost
 })
 
 test('equipment and consecutive hits use the remaining HP at each contact without spending stacks in the preview',()=>{
-  for(const h of heroes)for(const buffs of empowered[h.id]?[{},empowered[h.id]]:[{}]){
-    for(const items of [[1138,1135,1126],[1159,1135],[1138,1234],[1233,1234]]){
+  const gear=[[1234],[1138],[1128],[1135],[1534],[1234,1128],
+    [1138,1135,1126],[1159,1135],[1138,1234],[1233,1234]]
+  for(const h of heroes){
+    const attacks=[{}]
+    if(empowered[h.id])attacks.push(empowered[h.id])
+    if(h.id===538)attacks.push({stacks:1,willUntil:5},{stacks:2,willUntil:5})
+    for(const buffs of attacks)for(const items of gear){
       const {g,u,v}=setup(h)
       u.gold=20000
       for(const id of items)assert.ok(purchase(u,indexOf(id)))

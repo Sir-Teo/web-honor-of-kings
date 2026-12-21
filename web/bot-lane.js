@@ -288,8 +288,13 @@ export function regroup(g,u,current){
   // A melee hero at the enemy ring is already beyond the usual cutoff.
   if(dist(u,tower)>30&&!g.defenses.some(d=>d.team!==u.team&&d.lane===u.lane&&
     d.tier===3&&d.hp&&dist(u,d)<=d.range+u.range+1.2))return
-  // Stay free to defend the tower when the enemy follows into range.
-  if(current&&dist(tower,current)<=tower.range)return
+  // Defend a dive or collect a safe wave. During an active trade a
+  // closer minion can hide a pursuer still outside the tower ring.
+  if(current&&dist(tower,current)<=tower.range){
+    if(current.kind!=='minion'||!(u.heroCombat>g.time-3)||dist(u,tower)<=tower.range)return
+    const pursuer=g.target(u,12,false,true)
+    if(!pursuer||dist(tower,pursuer)<=tower.range)return
+  }
   if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/speedToward(g,u,tower)+2)
   return tower
 }

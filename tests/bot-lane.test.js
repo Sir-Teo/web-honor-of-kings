@@ -486,3 +486,23 @@ test('a level one laner gives ground briefly when trailing under fire from sever
     assert.equal(regroup(g,u,enemy),undefined)
   }
 })
+
+test('a minion entering tower range cannot cancel a losing retreat while its hero stays outside',()=>{
+  const {g,u,enemy,creep}=lane()
+  const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+  Object.assign(tower,{x:40,y:50})
+  Object.assign(u,{hp:u.max*.4,heroCombat:g.time})
+  const m=creep(48,1000)
+  assert.equal(g.target(u,14),m)
+  assert.equal(regroup(g,u,m),tower)
+  assert.ok(u.regroupUntil>g.time)
+  assert.equal(regroup(g,u,m),tower)
+  u.x=47
+  assert.equal(regroup(g,u,m),undefined)
+  u.x=49
+  enemy.x=tower.x+tower.range-.5
+  assert.equal(regroup(g,u,m),undefined)
+  enemy.x=55
+  g.concealed=v=>v===enemy
+  assert.equal(regroup(g,u,m),undefined)
+})
