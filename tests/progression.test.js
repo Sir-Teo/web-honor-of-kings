@@ -29,13 +29,13 @@ test('level-ups retain missing health and Arcana, gear swaps preserve growth, an
     u.xp=xpNeeded(u.level)
     g.tick(1/30)
     const stats=attributes(u.hero,level)
-    assert.equal(u.max,stats.hp+300)
+    assert.equal(u.max,stats.hp+1187+300)
     assert.equal(u.max-u.hp,500)
-    assert.equal(u.atk,stats.atk+29)
+    assert.equal(u.atk,stats.atk)
     assert.deepEqual(u.baseDefense,{armor:stats.armor,resist:stats.resist})
   }
   sell(u,0)
-  assert.equal(u.max,8065)
+  assert.equal(u.max,9252)
   u.hp=0
   refreshGear(u)
   assert.equal(u.hp,0)

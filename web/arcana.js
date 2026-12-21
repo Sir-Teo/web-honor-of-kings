@@ -38,13 +38,19 @@ export const presets={
   Physical:{8:10,10:10,26:10},Magic:{5:10,10:10,20:10},Speed:{1:10,18:10,26:10},
   Critical:{2:10,10:10,26:10},Tank:{0:10,15:10,25:10},Support:{0:10,15:10,21:10},
   'Crit Hunt':{3:10,10:10,26:10},'Hunt Mix':{3:10,10:7,18:3,26:10},
-  Tribute:{6:10,10:10,22:10},'Moon Mage':{1:1,5:9,10:10,20:10}
+  Tribute:{6:10,10:10,22:10},'Moon Mage':{1:1,5:9,10:10,20:10},
+  'Halberd':{1:2,7:8,10:1,17:9,25:10},'Stealth':{8:10,17:10,26:10},
+  'Twin Stance':{0:5,1:5,10:10,20:10}
 }
 export function recommendedPage(h){
   if(h.id===167)return 'Critical'
   if(h.id===109)return 'Tribute'
   if(h.id===110)return 'Moon Mage'
-  if(h.id===537||h.role==='Mage')return 'Magic'
+  if(h.id===166)return 'Tank'
+  if(h.id===123)return 'Halberd'
+  if(h.id===117)return 'Stealth'
+  if(h.id===537)return 'Twin Stance'
+  if(h.role==='Mage')return 'Magic'
   if(h.id===169||h.id===112)return 'Crit Hunt'
   if(h.id===174)return 'Hunt Mix'
   if(h.role==='Marksman')return 'Speed'

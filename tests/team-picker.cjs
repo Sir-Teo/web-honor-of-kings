@@ -151,7 +151,7 @@ async function run(){
       else{await p.focus(sunchaser);await p.keyboard.press('Enter')}
       const info=await p.innerText('.botItem')
       assert.match(info,/Sunchaser/)
-      assert.match(info,/Recipe · 270 gold to combine/)
+      assert.match(info,/Recipe · 245 gold to combine/)
       assert.match(info,/20:00.*Sunpool.*[+]1220/s)
       await p.locator('.botItem article').evaluate(el=>el.scrollTop=el.scrollHeight)
       assert.ok(await p.locator('.botItem article').evaluate(el=>el.clientHeight>65&&el.scrollWidth<=el.clientWidth+1))

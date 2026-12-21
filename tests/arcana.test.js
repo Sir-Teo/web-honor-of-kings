@@ -19,7 +19,7 @@ test('level five pages have 10 slots per color and all 30 stones have labeled bo
 })
 test('invalid or overfull pages fall back to a full recommendation',()=>{
   for(const page of [null,[1],Array(30).fill(10),Array(30).fill(-1),Array(30).fill('1'),Array(30)]){
-    assert.deepEqual(pageFor(heroes[0],{166:page}),preset('Physical'))
+    assert.deepEqual(pageFor(heroes[0],{166:page}),preset('Tank'))
   }
 })
 test('pages are locked at spawn and persist through a purchase, sale and level up',()=>{
@@ -39,7 +39,7 @@ test('pages are locked at spawn and persist through a purchase, sale and level u
   assert.equal(p.bonus.physicalPierce,89.2)
 })
 test('flat pierce is distinct from percentage pierce and cannot make defense negative',()=>{
-  const g=new Match(heroes[0],{arcana:{}}),p=g.player,e=g.heroes[5]
+  const g=new Match(heroes[0],{arcana:{166:preset('Physical')}}),p=g.player,e=g.heroes[5]
   assert.deepEqual(e.baseDefense,{armor:150,resist:75})
   e.bonus={armor:50,resist:0}
   const hp=e.hp
@@ -111,5 +111,29 @@ test('Daji and Garuda carry their opening page through Arcane Boots and keep cus
     const saved=new Match(h,{arcana:{[id]:preset('Magic')}})
     assert.equal(saved.player.magic,42)
     assert.equal(saved.player.bonus.magicPierce,88)
+  }
+})
+
+test('Clash Lane pages change stats and opening travel without overriding a saved page',()=>{
+  for(const [id,stats] of [
+    [166,{speed:10,health:1187,armor:23,regen:50,swift:5,cdr:5}],
+    [123,{speed:4.2,crit:1,attack:40,swift:10,health:450,cdr:5}],
+    [117,{attack:45,physicalPierce:100,swift:10}],
+    [537,{speed:29,health:168.5,armor:11.5,crit:2.5,swift:10,magicPierce:64}]
+  ]){
+    const h=heroes.find(hero=>hero.id===id),g=new Match(h,{arcana:{}}),p=g.player
+    assert.deepEqual(p.arcanaStats,stats,h.name)
+    assert.equal(p.max,Math.round(h.hp+(stats.health||0)))
+    assert.equal(p.atk,h.atk+(stats.attack||0))
+    for(const [boots,move] of [[null,0],[1411,30],[id===537?1425:1422,50]]){
+      if(boots){
+        p.gold=700
+        assert.ok(purchase(p,indexOf(boots)))
+      }
+      assert.ok(Math.abs(g.walkSpeed(p)*100-(h.move+move)*(1+stats.swift/100))<1e-8,h.name)
+    }
+    const saved=new Match(h,{arcana:{[id]:preset('Physical')}})
+    assert.deepEqual(saved.player.arcana,preset('Physical'))
+    assert.equal(saved.player.atk,h.atk+29)
   }
 })

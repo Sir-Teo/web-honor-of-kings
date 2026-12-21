@@ -15,7 +15,7 @@ async function main(){
       if(hasTouch)await press('#arcanaPick')
       else await p.keyboard.press('a')
       const select='.arcEditor select'
-      assert.equal(await p.inputValue(select),'Physical')
+      assert.equal(await p.inputValue(select),'Tank')
       await p.selectOption(select,'Tank')
       await press('[data-index="0"] [data-minus]')
       assert.ok(await p.isDisabled('[data-save]'))
@@ -32,7 +32,7 @@ async function main(){
       assert.equal(await p.inputValue(select),'Magic')
       await press('.arcEditor header button')
       for(const [name,page,speed] of [['Hou Yi','Crit Hunt',10],['Luban No.7','Crit Hunt',10],['Consort Yu','Hunt Mix',7],
-        ['Daji','Tribute',10],['Garuda','Moon Mage',10]]){
+        ['Lu Bu','Halberd',10],['Wuyan','Stealth',10],['Devara','Twin Stance',10],['Daji','Tribute',10],['Garuda','Moon Mage',10]]){
         const index=await p.evaluate(async name=>(await import('./heroes.js')).heroes.findIndex(h=>h.name===name),name)
         await press('.roster button:nth-child('+(index+1)+')')
         await press('#arcanaPick')

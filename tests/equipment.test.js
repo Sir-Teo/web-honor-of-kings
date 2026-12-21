@@ -303,7 +303,10 @@ test('bots finish the same six items as the shop across every lane and Smite ove
         assert.equal(u.jungle.stat,magic?'magic':hero.role==='Tank'?'health':'attack',label)
         assert.equal(u.jungle.tier,3,label)
       }else assert.ok(!u.jungle,label)
-      if(magic)assert.ok(u.magic>0,label)
+      if(hero.id===537&&!u.roam&&!u.jungle){
+        assert.ok(u.bonus.attack>0&&u.bonus.speed>0,label)
+        assert.ok(u.weapons.has(1135)&&u.weapons.has(1159),label)
+      }else if(magic)assert.ok(u.magic>0,label)
       else if(hero.role!=='Tank')assert.ok(u.bonus.attack>0,label)
     }
   }
@@ -312,7 +315,7 @@ test('bots finish the same six items as the shop across every lane and Smite ove
 test('bots buy affordable components in combat and combine them while retreating',()=>{
   const g=new Match(heroes[0])
   const u=g.heroes[5]
-  u.hero=heroes[0]
+  u.hero=heroes.find(h=>h.id===193)
   u.common='flash'
   u.bag=[1111,1411].map(indexOf)
   u.buildStep=2
@@ -420,7 +423,11 @@ for(const [id,ids] of [
   [106,[1424,1233,1240,1232,1231,1238]],
   [109,[1424,1233,1232,1240,1238,1231]],
   [152,[1426,12211,1234,1235,1727,1239]],
-  [110,[1424,12211,1234,1727,1232,1231]]
+  [110,[1424,12211,1234,1727,1232,1231]],
+  [166,[1422,13310,1331,1327,1335,1338]],
+  [123,[1422,11311,1138,1338,1125,11210]],
+  [117,[1422,1137,1338,11311,1138,1347]],
+  [537,[1425,1135,1159,1126,1141,1155]]
 ]){
   const hero=heroes.find(h=>h.id===id)
   test(hero.name+' spends the same opening gold in Quick Buy and on the default bot plan',()=>{
@@ -430,7 +437,7 @@ for(const [id,ids] of [
     const [popular]=popularLoadouts(hero)
     assert.deepEqual(plan,popular.builds[id])
     assert.deepEqual(player.arcana,popular.arcana[id])
-    assert.equal(player.common,popular.spells[id])
+    assert.equal(player.common,id===166||id===537?'flash':popular.spells[id])
     for(const [income,item,cost] of [[0,1411,250],[400,ids[0],450]]){
       player.gold+=income
       bot.gold+=income
@@ -444,7 +451,7 @@ for(const [id,ids] of [
     }
     const custom=[1422,1131,1132,1133,1325,1226]
     assert.deepEqual(buildFor(hero,{[id]:custom},'flash'),custom)
-    const mage=hero.role==='Mage'
+    const mage=hero.role==='Mage'||id===537
     assert.equal(buildFor(hero,null,'smite')[0],mage?1531:1533)
     assert.equal(buildFor({...hero,lane:'Roaming'},null,'flash')[0],mage?1747:1723)
   })

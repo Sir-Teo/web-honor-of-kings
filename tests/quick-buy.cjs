@@ -49,7 +49,7 @@ async function main(){
       assert.equal(await p.getAttribute('.inventory button','aria-label'),'Iron Sword')
       await press('#editBuild')
       await press('#resetBuild')
-      assert.match(await p.locator('.slots button').first().getAttribute('aria-label'),/Shadow Boots/)
+      assert.match(await p.locator('.slots button').first().getAttribute('aria-label'),/Resistance Boots/)
       await press('#resume')
       assert.deepEqual(errors,[])
       console.log(width,height,'OK')

@@ -336,7 +336,7 @@ export function spentSanctuary(u){
 
 export function refreshGear(u){equip(u,u.bag)}
 // Final slots only. Quick buy walks recipes using the player's current inventory.
-const lanePlans=Object.fromEntries([169,112,174,142,106,109,152,110].map(id=>[id,firstBuild(id)]))
+const lanePlans=Object.fromEntries([169,112,174,142,106,109,152,110,166,123,117,537].map(id=>[id,firstBuild(id)]))
 function rolePlan(hero,common){
   const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
   const jungle=common?common==='smite':hero.lane==='Jungle'
@@ -369,7 +369,7 @@ const defaults={
 }
 // Buy a starter and basic boots before completing the six items shown in
 // Team setup. Each opener feeds the first recipes in its role's plan.
-// The individual Farm and Mid Lane plans lead with boots. Follow their
+// The individual lane plans lead with boots. Follow their
 // recipes directly to match Quick Buy from the first 300 gold.
 const openers={
   RoamTank:[1701,1714,1411],LianPo:[1701,1714,1411],
@@ -378,7 +378,7 @@ const openers={
   Support:[1211,1411,1214],Mage:[1211,1411,1214],
   Tank:[1311,1411,1325],Marksman:[1111,1411,1121],Fighter:[1111,1411,1122],Assassin:[1111,1411,1124]
 }
-const lateUpgrades={RoamTank:1351,LianPo:1350,152:1242,Marksman:1156,169:1156,174:1156,Fighter:1157}
+const lateUpgrades={RoamTank:1351,LianPo:1350,152:1242,Marksman:1156,169:1156,174:1156,537:1156,117:1157,123:1157,Fighter:1157}
 const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
   const plan=[...(openers[role]??[]),...ids]
   if(lateUpgrades[role])plan.push(lateUpgrades[role])
