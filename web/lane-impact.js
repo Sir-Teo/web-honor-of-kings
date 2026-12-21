@@ -1,5 +1,5 @@
 import {laneFlight} from './waves.js'
-import {attackDeadline,attackInterval,attackRate,basicReady} from './attack-speed.js'
+import {attackBuffer,attackDeadline,attackInterval,attackRate,basicDeadline} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
 import {launches,boltDelay,rightBolt} from './ranged.js'
 import {contactFraction} from './melee.js'
@@ -90,13 +90,21 @@ function project(g,u,m,at,shots,delay){
 }
 
 const waitTicks=6
-export function laneForecast(g,u,m,d){
+// Bots decide during the current tick. The HUD predicts a press sampled
+// on the next tick, after any incoming shots and the remaining cooldown.
+export function laneForecast(g,u,m,d,start=0){
+  let windup=g
+  if(start){
+    windup=Object.create(g)
+    windup.time=g.time+start/tickRate
+    windup.tickStart=windup.time-1/tickRate
+  }
   let contacts,shots,remaining=m.hp,later=0
   for(const s of g.shots){
     if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
     const a=s.u,tower=a.kind==='tower'
     if(!tower&&a.kind!=='minion')continue
-    contacts??=laneContacts(g,u,m,d)
+    contacts??=laneContacts(windup,u,m,d)
     if(!contacts)break
     let time
     if(a.windup===s){
@@ -104,8 +112,8 @@ export function laneForecast(g,u,m,d){
       if(!a.hp||a.stun>g.time||a.life!==s.sourceLife||gap>a.range+.5)continue
       time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed
     }else time=dist(s,m)/s.speed
-    const tick=ticks(time)+Number(contacts.early)
-    if(tick>contacts.at.at(-1)+waitTicks)continue
+    const tick=ticks(time)+Number(contacts.early)-start
+    if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
     const raw=adjustedDamage(g,a,m,s.damage)
     const amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,false,false))
     // Ordinary attacks need only two totals. Do not wait for a finish
@@ -119,12 +127,13 @@ export function laneForecast(g,u,m,d){
     shots.push({tick,amount})
   }
   if(!shots){
-    const damage=lastHitDamage(g,m,u,remaining)
+    const damage=lastHitDamage(windup,m,u,remaining)
     const wait=later>0&&remaining>damage&&remaining>later&&remaining-later<=lastHitDamage(g,m,u,remaining-later)
     return {hp:remaining,damage,wait}
   }
   const {at}=contacts
-  const {hp,damage}=project(g,u,m,at,shots,0)
+  const {hp,damage}=project(windup,u,m,at,shots,0)
+  if(start)return {hp,damage,wait:false}
   // A delay only changes the outcome when a shot crosses a contact.
   // Recheck on the next tick so an interrupted windup releases the wait.
   if(hp>damage||hp===0&&damage>0)for(const shot of shots)for(const hit of at){
@@ -136,15 +145,18 @@ export function laneForecast(g,u,m,d){
   return {hp,damage,wait:false}
 }
 
-// Only project incoming damage when a swing can start from here. For a
-// cooldown or approach, keep the current-HP hint until timing is known.
+// A tap can reserve a swing during the final 150 ms of recovery. Match
+// the actual buffer eligibility and round up to the first actionable tick.
 export function lastHitHint(g,m){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time||m.untargetableUntil>g.time)return false
-  if(g.shots.length&&basicReady(u,g.time)&&!(u.stun>g.time)){
+  const deadline=basicDeadline(u)
+  if(deadline<=g.time+1/tickRate+attackBuffer&&!(u.stun>g.time)){
     const d=dist(u,m)
     if(d<=g.attackReach()){
-      const {hp,damage}=laneForecast(g,u,m,d)
+      const start=ticks(deadline-g.time)
+      if(d>g.attackReach(u,g.time+start/tickRate))return false
+      const {hp,damage}=laneForecast(g,u,m,d,start)
       return hp>0&&hp<=damage
     }
   }

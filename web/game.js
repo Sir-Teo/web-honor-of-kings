@@ -8,7 +8,7 @@ import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,hol
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,attackBuffer,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -418,7 +418,7 @@ export class Match{
     if(!this.portraitVisible(e))return null
     return {...dir(this.player,e),distance:dist(this.player,e)}
   }
-  attackReach(u=this.player){return attackRange(u,this.time)}
+  attackReach(u=this.player,t=this.time){return attackRange(u,t)}
   attackMoveScan(){
     // The Ctrl preview and the next attack-move step must agree. An
     // out-of-range lock stays saved while we fight a closer enemy.
@@ -520,10 +520,10 @@ export class Match{
       input.autoStopped=false
       input.focus=this.attackTarget(range)
       if(input.focus){
-        const ready=Math.max(nextBasicAt(u),u.busy)
-        if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&ready<=t+.15){
+        const ready=basicDeadline(u)
+        if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&ready<=t+attackBuffer){
           input.bufferedAttack={target:input.focus,life:input.focus.life,lock:input.lock,
-            mode:input.attackMode,until:t+.15+dt}
+            mode:input.attackMode,until:t+attackBuffer+dt}
           return
         }
         return this.attack(u,input.focus)
@@ -536,7 +536,7 @@ export class Match{
         if(length){
           const dash={x:x/length,y:y/length},ready=Math.max(u.next,u.busy)
           if(basicReady(u,t))return this.attack(u,null,dash)
-          if(ready<=t+.15)input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+.15+dt}
+          if(ready<=t+attackBuffer)input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+attackBuffer+dt}
         }
         return
       }

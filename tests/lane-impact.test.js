@@ -228,7 +228,8 @@ test('an allied tower landing between strikes can give or take the last hit with
     const finish=outcome!=='tower'
     const label=u.hero.name+' '+outcome
     assert.equal(forecast.hp>0&&forecast.hp<=forecast.damage,finish,label)
-    assert.equal(lastHitHint(g,m),finish,label)
+    // A player tap starts a tick later than the bot already acting.
+    assert.equal(lastHitHint(g,m),outcome==='later',label)
     assert.equal(JSON.stringify([g.seed,u,m,g.shots]),before,label)
     run()
     assert.equal(m.hp,0,label)
@@ -257,8 +258,10 @@ test('a bot waits for a shot just after the last pulse, then fires on the first 
   shoot(last+1,60)
   assert.equal(laneForecast(g,u,m,d).wait,true)
   assert.equal(lanePlan(g,u,m).wait,true)
-  g.tick(1/tickRate)
   assert.equal(lastHitHint(g,m),false)
+  g.tick(1/tickRate)
+  assert.equal(lastHitHint(g,m),true)
+  assert.equal(lanePlan(g,u,m).wait,true)
   g.tick(1/tickRate)
   assert.equal(lastHitHint(g,m),true)
   assert.equal(lanePlan(g,u,m).finish,true)
@@ -280,4 +283,50 @@ test('a tower that would steal a burst kill can set up the first hit if the bot 
   assert.equal(lanePlan(g,u,m).finish,true)
   run()
   assert.ok(g.fx.some(f=>f.lastHit))
+})
+
+test('tap previews agree with queued and immediate player inputs at the exact tower impact boundary',()=>{
+  for(const [id,buffs] of [[169,{}],[166,{}],...bursts])for(const ready of [0,.15,.18]){
+    for(const outcome of ['win','lose']){
+      const {g,u,m,at,early,shoot}=burst(id,buffs)
+      // Put a lethal tower shot on the first contact or one tick to
+      // either side. Queued spear and cannon hits beat same-tick shots.
+      u.next=ready
+      m.hp=1
+      const start=Math.max(1,Math.ceil(ready*tickRate))
+      shoot(start+at[0]-Number(early)+Number(outcome==='win'),500)
+      const label=[u.hero.name,ready,outcome].join(' ')
+      const expected=outcome==='win'
+      assert.equal(lastHitHint(g,m),expected,label)
+      delete g.playerActions
+      Object.assign(g.input,{attack:true,attackMode:'minion',attackPressed:true})
+      g.tick(1/tickRate)
+      Object.assign(g.input,{attack:false,attackMode:null})
+      for(let i=1;i<30;i++)g.tick(1/tickRate)
+      assert.equal(m.hp,0,label)
+      assert.equal(g.fx.some(f=>f.lastHit),expected,label)
+    }
+  }
+})
+
+test('a tap near the end of recovery uses the buffs active when the swing can start',()=>{
+  const {g,u,m}=setup(174)
+  u.next=.18
+  const normal=lastHitDamage(g,m)
+  u.nextBolt=.19
+  m.hp=normal+20
+  assert.ok(lastHitDamage(g,m)>m.hp)
+  assert.equal(lastHitHint(g,m),false)
+  u.nextBolt=.21
+  assert.equal(lastHitHint(g,m),true)
+  assert.equal(u.nextBolt,.21)
+})
+
+test('a queued spear loses its last-hit hint if the extra reach expires before release',()=>{
+  const {g,u,m}=setup(538)
+  Object.assign(u,{next:.18,stacks:3,willUntil:.19})
+  Object.assign(m,{hp:1,x:u.x+6})
+  assert.equal(lastHitHint(g,m),false)
+  u.willUntil=.21
+  assert.equal(lastHitHint(g,m),true)
 })

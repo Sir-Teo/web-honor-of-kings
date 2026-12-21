@@ -1,0 +1,77 @@
+// Drive the real match at the boundary between attack input and tower fire.
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,touch] of [[1280,720,false],[740,320,true],[390,844,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.setDefaultTimeout(15000)
+      await p.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.advance){
+            ${require('./virtual-input.cjs')}
+            window.game=g
+            g.bot=g.defend=()=>{}
+            g.wave=Infinity
+            g.settings.autoAttack=false
+            Object.assign(g.player,{x:50,y:50})
+            window.advance=n=>frame(last+n*1000/tickRate)
+          }`)
+        await route.fulfill({response,body})
+      })
+      const press=s=>touch?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Luban No.7")')
+      await press('.confirm button')
+      await p.waitForFunction(()=>!!window.advance)
+      await p.evaluate(async()=>{
+        const {lastHitDamage}=await import('./strikes.js')
+        const atlas=await fetch('assets/bars.json').then(r=>r.json())
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/bars.png')&&args[7]===3)
+            for(const key of ['Battle_whiteHp','bl_surpersoldier_enemy'])
+              if(atlas[key].every((n,i)=>args[i]===n))window.bar=key
+          return draw.call(this,img,...args)
+        }
+        const p=game.player,tower=game.defenses.find(d=>d.kind==='tower'&&d.team===p.team)
+        Object.assign(p,{next:game.time+.18,barrage:true})
+        const m=game.add(1,'minion',{x:54,y:50},2000,10,2)
+        Object.assign(m,{skin:'warrior1',lane:2,reward:{gold:42,xp:65}})
+        const total=lastHitDamage(game,m)
+        window.placeShot=(tick,hp,damage)=>{
+          window.bar=null
+          m.hp=total*hp
+          game.shots=[{v:m,u:tower,x:m.x-tick+.25,y:m.y,speed:30,life:m.life,damage:total*damage}]
+          advance(0)
+          return [document.querySelector('#lastHit').classList.contains('empowered'),window.bar]
+        }
+      })
+      const shot=(...args)=>p.evaluate(args=>placeShot(...args),args)
+      // Buffered on tick one, ready on six, first pulse on eight.
+      const white=[true,'Battle_whiteHp'],red=[false,'bl_surpersoldier_enemy']
+      assert.deepEqual(await shot(7,.1,.5),red)
+      assert.deepEqual(await shot(8,.1,.5),white)
+      // The same tower hit can steal a kill mid-burst or put a
+      // healthier minion within reach of the final pulse.
+      assert.deepEqual(await shot(10,.8,.6),red)
+      assert.deepEqual(await shot(10,1.2,.6),white)
+      if(touch)await press('#lastHit')
+      else await p.keyboard.press('z')
+      await p.evaluate(()=>advance(1))
+      assert.equal(await p.evaluate(()=>game.input.bufferedAttack?.mode),'minion')
+      await p.evaluate(()=>{advance(7);advance(8);advance(5)})
+      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp,game.fx.filter(f=>f.lastHit).length]),[363,65,1])
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Buffered Strafe, white bar, minion control and 63 gold passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

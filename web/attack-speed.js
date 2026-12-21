@@ -21,7 +21,9 @@ export function nextBasicAt(u){
 
 // A deadline on the thirtieth tick can be a fraction above the sum
 // of thirty deltas. Apply the same tolerance for taps, holds and bots.
-export const basicReady=(u,t)=>t+1e-8>=Math.max(nextBasicAt(u),u.busy??0)
+export const attackBuffer=.15
+export const basicDeadline=u=>Math.max(nextBasicAt(u),u.busy??0)
+export const basicReady=(u,t)=>t+1e-8>=basicDeadline(u)
 
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
