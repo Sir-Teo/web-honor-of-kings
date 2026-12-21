@@ -1,6 +1,6 @@
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
-import {afterglowDamage,sunDamage} from './hou-yi.js'
+import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './hou-yi.js'
 import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
 import {shadowRank,shadowDamage,shadowCooldown} from './gao.js'
@@ -41,7 +41,12 @@ export function skillDetails(p,i,t){
       if(i===1)return [value(earwormDamage(r,m),'first hit'),value(earwormDamage(r,m)*repeatRate,'repeat hit')]
       return [value(tuneHeal(r,m),'HP per pulse'),'+'+value(tuneDefense(r,m),'both defenses')]
     }
-    case 169:return [!i?'4s volley':i===1?value(afterglowDamage(r,a),'center damage'):value(sunDamage(r,a))]
+    case 169:{
+      if(i)return [i===1?value(afterglowDamage(r,a),'center damage'):value(sunDamage(r,a))]
+      const power=volleyPower(r,p.atk)
+      return [volleyDuration+'s',value(power,'per shot'),value(bowPower(power,true),'at 3 stacks'),
+        value(bowPower(power,true,true),'per extra target')]
+    }
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
     case 153:return [value(shadowDamage(r,a,i),'per hit')]
     case 152:{

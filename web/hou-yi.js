@@ -15,7 +15,9 @@ export const phoenixPoint=shot=>launchPoint(shot,sunOrigin,1.8)
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
 
-export const bowPower=(power,enhanced)=>power*(enhanced?1.2:1)
+export const volleyDuration=4
+export const volleyPower=(rank,attack)=>125+25*rank+.8*attack
+export const bowPower=(power,enhanced,secondary=false)=>power*(enhanced?1.2:1)*(secondary?.5:1)
 
 // Aim the forward half-circle at the selected target even before the
 // archer turns. Range buffs apply to the entire attack at windup.
@@ -37,7 +39,7 @@ export function bowAttack(g,u,target,power,critical=false){
   for(const v of [target,...others]){
     // One attack roll and one impact per target. The three shafts travel together.
     g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
-      sourceLife:u.life,roll:v===target?u.weaponRoll:null,critical,secondary:v!==target,damage:bowPower(power,enhanced)*(v===target?1:.5)}))
+      sourceLife:u.life,roll:v===target?u.weaponRoll:null,critical,secondary:v!==target,damage:bowPower(power,enhanced,v!==target)}))
   }
 }
 
@@ -67,7 +69,7 @@ function slow(g,e,rate,duration){
 export function castBow(g,u,i,{start,v,range,hit,shift}){
   const rank=u.ranks[i]-1,bonus=u.bonus?.attack||0
   if(!i){
-    u.multi=g.time+4
+    u.multi=g.time+volleyDuration
     u.busy=g.time+.15
     return
   }

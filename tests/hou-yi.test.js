@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {stacks,phoenixPoint,sunRelease,sunSpeed} from '../web/hou-yi.js'
+import {skillDetails} from '../web/skill-details.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {targetMarker} from '../web/target-rings.js'
 import {useActive} from '../web/active-items.js'
@@ -272,4 +273,24 @@ test('volley rings respect precision, fog, death, protected buildings and exclus
   assert.deepEqual(targetMarker(g).volley,[b])
   b.hp=0
   assert.equal(targetMarker(g).volley,undefined)
+})
+
+test('Arrow Volley rank previews give one attack total per target, before crit and defense',()=>{
+  for(let rank=1;rank<=6;rank++){
+    const {g,p,e}=duel()
+    p.atk=175+30*(rank-1)
+    p.ranks[0]=rank
+    g.add(1,'minion',{x:24,y:52},2000,10,2)
+    const details=skillDetails(p,0,0)
+    const power=100+25*rank+.8*p.atk
+    assert.ok(g.cast(p,0))
+    assert.equal(details[0],p.multi+'s')
+    Object.assign(p,{chastise:3,chastiseUntil:4})
+    g.time=.25
+    g.attack(p,e)
+    assert.equal(g.shots.length,2)
+    assert.equal(g.shots[0].damage,1.2*power)
+    assert.equal(g.shots[1].damage,.6*power)
+    assert.deepEqual(details.slice(1).map(parseFloat),[power,...g.shots.map(s=>s.damage)].map(Math.round))
+  }
 })

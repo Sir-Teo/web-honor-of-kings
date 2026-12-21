@@ -7,7 +7,7 @@ import {chargeDamage} from './arthur.js'
 import {enhancedDamage} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
 import {featherPower} from './garuda.js'
-import {bowPower,stacks} from './hou-yi.js'
+import {bowPower,stacks,volleyPower} from './hou-yi.js'
 import {armorAttack,isolatedMultiplier,bladeDashBonus} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
@@ -40,7 +40,7 @@ export function strike(g,u,v,power){
   }
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
-  if(id===169&&u.multi>t)power=125+25*(u.ranks[0]-1)+.8*power
+  if(id===169&&u.multi>t)power=volleyPower(u.ranks[0]-1,power)
   const {charge,critical}=criticalStep(u,v)
   if(id===167)power=staffDamage(u,v,t,power,critical)
   else if(critical)power*=criticalMultiplier(u)

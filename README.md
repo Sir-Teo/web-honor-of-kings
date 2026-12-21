@@ -76,6 +76,8 @@ The six `YunYing_beidong_buff` prefabs specify three tiles in `tubiao_van_01b`, 
 
 Hou Yi’s [Chastising Shot and skills](https://hub-game.com/hok/en/heroes/hou-yi) build attack speed on impact. At three stacks, each attack fires three arrows and Arrow Volley can hit two additional targets. Afterglow scouts before its delayed strike. The inner ring marks full damage and slow. Both effects are halved between the rings.
 
+Arrow Volley’s rank table shows damage per attack, the total at three stacks and the damage to each extra target. At level one with Crit Hunt, those values are 265, 318 and 159 before critical hits and defense. Toggle Arcana in the hero preview to compare the base values.
+
 The Attack button lights up for Triple Shot and Arrow Volley. When both are active, selecting an enemy previews up to two more targets with dimmer APK rings. The shot uses the closest visible targets in the forward half-circle. Sunchaser and Haste · Sunpool extend the range of all three volleys. Once fired, the rings track the original targets through windup and drop immediately when an enemy leaves vision. The extra target preview is a browser control aid.
 
 Hou Yi bots favor Afterglow before Arrow Volley until Triple Shot is ready. While Volley is active, a basic attack that is ready and in range takes priority over the next ordinary skill cast. During a siege, Hou Yi can use Volley to attack a tower or crystal and save the other two skills for enemies. The usual tower retreat rules take priority. These are browser AI decisions.
