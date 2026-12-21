@@ -55,7 +55,7 @@ async function run(){
         await p.mouse.down()
       }else await p.keyboard.down('Space')
       await p.waitForFunction(()=>layers.length===2&&layers[1].x>0&&Math.abs(layers[1].y)<.001)
-      if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'reach'+width+'.jpg'})
+      if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'reach'+width+'.jpg'})
       const opacity=await p.evaluate(()=>{
         window.masks=layers.map(l=>l.image)
         return masks.map(canvas=>{

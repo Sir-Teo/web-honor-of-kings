@@ -21,7 +21,7 @@ async function main(){
         const proto=CanvasRenderingContext2D.prototype
         const draw=proto.drawImage,fill=proto.fillText,ellipse=proto.ellipse
         proto.ellipse=function(...args){
-          if(this.canvas.id==='overlay'&&window.camp&&
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&window.camp&&
              Math.abs(args[6]-args[5]-2*Math.acos(camp.sector.cos))<1e-6)window.sectorShown=true
           return ellipse.apply(this,args)
         }

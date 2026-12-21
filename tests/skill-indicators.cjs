@@ -66,7 +66,7 @@ async function run(){
         await p.waitForFunction(()=>!game.input.preview&&poses().length===0)
       }
       const capture=async suffix=>{
-        if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+suffix+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+suffix+width+'.jpg'})
       }
       await hold(0)
       await p.waitForFunction(()=>game.input.preview&&poses().length===1)
