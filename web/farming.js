@@ -18,13 +18,15 @@ export function waveReward(type,lane,time){
 }
 
 const fractions=[0,1,.8,.55,.43,.37]
+// The measured lane collection radius is about two Flash lengths.
+const laneRadius=10,campRadius=7
 const earlyJungle=(u,t)=>u.jungle?.tier<3&&t<240
 
 // Nearby ordinary earners share the base. The last hit adds half the
 // unsplit base. Roam income and early jungle compensation are separate.
 export function recipients(g,killer,target,lane){
   const eligible=g.heroes.filter(h=>h.team===killer.team&&
-    (h===killer||h.hp&&(lane?dist(h,target)<17:dist(h,target)<=7)))
+    (h===killer||h.hp&&dist(h,target)<=(lane?laneRadius:campRadius)))
   const regular=eligible.filter(h=>!h.roam&&!(lane&&earlyJungle(h,g.time)))
   const base=fractions[regular.length]
   const transfer=killer.hero&&regular.length&&!regular.includes(killer)

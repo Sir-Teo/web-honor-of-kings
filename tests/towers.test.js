@@ -10,6 +10,21 @@ function push(){
   Object.assign(p,{x:tower.x-2,y:tower.y})
   return {g,p,tower,minion}
 }
+test('tower payouts follow the lane tier, including an outer last hit and a wave finish',()=>{
+  for(const heroFinish of [true,false]){
+    const {g,p,minion}=push()
+    g.time=300
+    g.heroes[2].hp=0
+    for(const [tier,base] of [[3,60],[2,97],[1,120]]){
+      const d=g.defenses.find(u=>u.team&&u.tier===tier&&u.lane===1)
+      const before=g.heroes.map(h=>h.gold)
+      g.hurt(heroFinish?p:minion,d,1e6)
+      assert.equal(d.hp,0)
+      for(const [i,h] of g.heroes.entries())
+        assert.equal(h.gold-before[i],h.team?0:tier===3&&heroFinish&&h===p?75:base)
+    }
+  }
+})
 test('outer tower gains a decaying shield once per quarter during early protection',()=>{
   const {g,p,tower}=push()
   g.hurt(p,tower,2200)

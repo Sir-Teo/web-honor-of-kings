@@ -12,6 +12,12 @@ export function repairCrystal(c,t,dt){
 export const unsupportedDamage=.45
 export const plateWindow=240
 
+// Tiers count outward from the crystal. A minion finish has no hero bonus.
+export function towerGold(tier,lastHit){
+  if(tier===3)return lastHit?75:60
+  return tier===2?97:120
+}
+
 export function protectionRate(time,count){
   if(count<1)return 0
   if(time>=600)return .05

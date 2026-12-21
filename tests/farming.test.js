@@ -66,10 +66,22 @@ test('one to five allies share base rewards, only the last hitter gets the extra
   }
 })
 
+test('a lane last hit from out of range still pays and shares with allies up to two Flashes away',()=>{
+  const {g,team:[p,a,b,r],creep}=group(4)
+  p.x+=14
+  a.x+=6;a.y+=8
+  b.x+=10.01
+  r.x+=11;r.roam={tier:1}
+  const m=creep()
+  m.reward={gold:100,xp:100}
+  g.hurt(p,m,1e4)
+  assert.deepEqual([p,a,b,r].map(h=>[h.gold,h.xp]),[[130,80],[80,80],[0,0],[0,0]])
+})
+
 test('tower kills pay nearby living allies only, without last-hit gold',()=>{
   const {g,team,creep}=group(3)
   team[1].hp=0
-  team[2].x+=17
+  team[2].x+=10.01
   g.hurt(g.defenses[0],creep(),1000)
   assert.equal(team[0].gold,42)
   assert.equal(team[0].xp,65)

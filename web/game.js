@@ -54,7 +54,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty} from './structures.js'
+import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -871,7 +871,7 @@ export class Match{
     if(v.kind==='minion')return rewardMinion(this,u,v)
     if(v.kind==='tower')for(const a of this.heroes)if(a.team===u.team){
       if(a===this.player)this.cue(a,'large')
-      a.gold+=120
+      a.gold+=towerGold(v.tier,a===u)
       a.xp+=65
     }
     if(v.kind==='tower'&&v.tier===1)considerSurrender(this,v.team)
