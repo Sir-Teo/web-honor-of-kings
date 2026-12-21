@@ -42,7 +42,7 @@ function advanceImpact(g,u){
     }
     if(!v.boss&&!(v.indomitable>t)){
       const end=t+.75*controlDuration(v,t)
-      disable(g,u,v,end)
+      disable(g,u,v,end,'stun',warning)
       v.frozen=Math.max(v.frozen||0,end)
     }
     g.hurt(u,v,100*scale(u),true,false,true,'Impact')

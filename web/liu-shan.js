@@ -35,14 +35,15 @@ export function mechTargets(g,u,i,face,center=u){
   })
 }
 
-function impact(g,u,e,i,damage,slow=false,roll){
+function impact(g,u,e,i,cast,slow=false){
+  const {damage,roll}=cast
   const structure=e.kind==='tower'||e.kind==='base',t=g.time
   if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
   exposeAttack(g,u,e)
   if(!(e.indomitable>t)){
     if(i<2){
       const duration=structure?1.2:controlDuration(e,t)
-      disable(g,u,e,t+duration)
+      disable(g,u,e,t+duration,'stun',cast)
       if(!structure&&!i)markLaunch(e,t,1)
     }else if(slow&&!structure){
       e.mechSlow=t+.5
@@ -88,18 +89,18 @@ export function advanceMech(g,u){
     const fx=g.effect('sector',u,v,'#76ecff',20/30,clawShape.reach)
     fx.shape=clawShape
     fx.mech=true
-    for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw.damage)
+    for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw)
   }
   if(jump&&t>=jump.start+slamContact){
     u.mechJump=null
     g.effect('hammer',jump,jump,'#ffdc8b',slamDuration,3).mech=true
-    for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
+    for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump)
   }
   while(spin&&spin.count<spinTicks&&t>=spin.start+spinInterval*(spin.count+1)){
     spin.count++
     const slow=spin.count%2===0
     g.effect('ring',u,u,'#8ffaff',spinPulseDuration,5).mech=true
-    for(const e of mechTargets(g,u,2))impact(g,u,e,2,spin.damage,slow)
+    for(const e of mechTargets(g,u,2))impact(g,u,e,2,spin,slow)
     if(spin.count===spinTicks)u.mechSpin=null
   }
 }

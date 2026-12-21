@@ -54,7 +54,7 @@ export function scatter(g,u){
     const x=foe.x-u.x,y=foe.y-u.y,d=Math.hypot(x,y)
     foe.fleeDir=d?{x:x/d,y:y/d}:volley.direction
     foe.fearUntil=g.time+.5*controlDuration(foe,g.time)
-    disable(g,u,foe,foe.fearUntil)
+    disable(g,u,foe,foe.fearUntil,'stun',volley)
   }
   for(let j=0;j<count;j++){
     const angle=burstAngle(j,count)

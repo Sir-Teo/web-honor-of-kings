@@ -1097,17 +1097,19 @@ export class Match{
         u.sprintUntil=t+skill.duration
         this.effect('ring',u,u,'#ffbf68',.35,2).buffSpell=key
         break
-      case 'stun':
-        for(const v of areaTargets(this,u)){
+      case 'stun':{
+        const cast=areaTargets(this,u)
+        for(const v of cast){
           exposeAttack(this,u,v)
           const duration=controlDuration(v,t)
-          disable(this,u,v,t+.75*duration)
+          disable(this,u,v,t+.75*duration,'stun',cast)
           v.slow=Math.max(v.slow,t+duration)
           endRecall(v)
           cancelPortal(this,v)
         }
         this.effect('ring',u,u,'#7acaff',.35,skill.radius).areaSpell=key
         break
+      }
       case 'frenzy':
         u.rageUntil=t+skill.duration
         this.effect('ring',u,u,'#ff7653',.35,2).buffSpell=key
@@ -1274,7 +1276,7 @@ export class Match{
       exposeAttack(this,u,e,castLife)
       if(stun&&!(e.indomitable>this.time)){
         const end=this.time+stun*controlDuration(e,this.time)
-        disable(this,u,e,end)
+        disable(this,u,e,end,'stun',hit)
       }
       if(slow&&!(e.indomitable>this.time))e.slow=Math.max(e.slow,this.time+slow*controlDuration(e,this.time))
       if(id===142){

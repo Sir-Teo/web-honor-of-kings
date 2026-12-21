@@ -82,7 +82,7 @@ function affect(g,b,center,radius,damage,slow=0){
     const duration=(b.ultimate?1:2)*controlDuration(e,g.time)
     if(b.ultimate){
       e.lapseSlow=g.time+duration
-      disable(g,b.u,e,g.time+duration,'silence')
+      disable(g,b.u,e,g.time+duration,'silence',b.hit)
       if(e.beam>g.time){e.beam=g.time;e.busy=g.time}
     }else{
       e.timeSlow=g.time+duration

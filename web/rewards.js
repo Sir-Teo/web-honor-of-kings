@@ -7,7 +7,9 @@ function prune(events,t){
 
 function add(map,hero,at,amount,kind){
   if(!map.has(hero))map.set(hero,[])
-  prune(map.get(hero),at).push({at,amount,kind})
+  const event={at,amount,kind}
+  prune(map.get(hero),at).push(event)
+  return event
 }
 
 export function support(g,u,a,amount,kind='heal'){
@@ -17,14 +19,34 @@ export function support(g,u,a,amount,kind='heal'){
 
 export function contribute(g,u,v,amount,kind='damage'){
   if(!u.hero||!v.hero||u.team===v.team||amount<=0)return
-  add(v.attackers,u,g.time,amount,kind)
+  const event=add(v.attackers,u,g.time,amount,kind)
   // The last damaging hit wins same-tick ties, even after a control effect.
   if(kind==='damage')v.lastAttacker=u
+  return event
+}
+
+// Each cast has its own hit callback or action object, even when two
+// projectiles from the same hero are in flight at once.
+const controlCasts=new WeakMap()
+export const controlGold=60
+function claimControl(g,u,cast,payout){
+  if(cast.paid||payout.control)return
+  if(cast.targets.size<3||cast.seconds<=2+1e-8){
+    // An area hit can kill the first victim before the loop reaches the
+    // third. Let later contacts in this same tick complete that payout.
+    if(cast.pending?.at!==g.time)cast.pending={at:g.time,payout}
+    return
+  }
+  cast.paid=true
+  payout.control=controlGold
+  payout.gold+=controlGold
+  u.gold+=controlGold
+  if(u===g.player)g.controlHighlight={until:g.time+1.7,text:'Key crowd control · +'+controlGold+' gold'}
 }
 
 // Only credit the additional time an enemy cannot use skills. Simultaneous
 // knock-ups, stuns and silences must not earn the same duration twice.
-export function disable(g,u,v,end,key='stun'){
+export function disable(g,u,v,end,key='stun',action){
   if(!v.hp)return
   if(v.iceArmor&&key==='stun'&&end>g.time&&!(v.iceReady>g.time)){
     v.iceBarrier=.1*v.max
@@ -32,7 +54,18 @@ export function disable(g,u,v,end,key='stun'){
     v.iceReady=g.time+15
   }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
-  contribute(g,u,v,100*(end-before),'control')
+  const event=contribute(g,u,v,100*(end-before),'control')
+  if(event&&action){
+    let cast=controlCasts.get(action)
+    if(!cast){
+      cast={targets:new Set(),seconds:0}
+      controlCasts.set(action,cast)
+    }
+    cast.targets.add(v.hero.id)
+    cast.seconds+=end-before
+    event.cast=cast
+    if(cast.pending?.at===g.time)claimControl(g,u,cast,cast.pending.payout)
+  }
   if(end>(v[key]||0)){
     v[key+'Start']=g.time
     v[key]=end
@@ -45,12 +78,16 @@ export function bounty(v){
 }
 
 export function awardDefeat(g,v,source){
-  const scores=new Map(),assisted=new Set()
+  const scores=new Map(),assisted=new Set(),controls=new Map()
   const credit=(h,n)=>scores.set(h,(scores.get(h)||0)+n)
   const sum=events=>events.reduce((total,e)=>total+e.amount,0)
   for(const [h,events] of v.attackers){
     if(!prune(events,g.time).length)continue
     credit(h,sum(events))
+    for(const event of events)if(event.cast&&!event.cast.paid){
+      if(!controls.has(h))controls.set(h,new Set())
+      controls.get(h).add(event.cast)
+    }
     const taken=h.attackers.get(v)
     if(taken)credit(h,sum(prune(taken,g.time).filter(e=>e.kind==='damage')))
   }
@@ -82,6 +119,8 @@ export function awardDefeat(g,v,source){
     const share=index?Math.floor(pool/assistants.length)+Number(index<=pool%assistants.length):base
     const gold=share+bonus
     h.gold+=gold
+    const payout={id:h.hero.id,gold,bonus,support:assisted.has(h)}
+    if(controls.has(h))for(const cast of controls.get(h))claimControl(g,h,cast,payout)
     if(index)h.assists++
     else h.kills++
     if(h===g.player){
@@ -91,7 +130,7 @@ export function awardDefeat(g,v,source){
       const bonusKill=base>200||bonus>0
       g.cue(h,index?'gold':bonusKill?'kill-bonus':'kill')
     }
-    return {id:h.hero.id,gold,bonus,support:assisted.has(h)}
+    return payout
   })
   v.bountyStep=Math.max(-8,Math.min(0,(v.bountyStep||0)-1))
   killer.bountyStep=Math.min(8,Math.max(0,(killer.bountyStep||0)+1))

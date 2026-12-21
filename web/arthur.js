@@ -162,7 +162,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
         if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))continue
         markedHit(g,u,e)
       }else if(!(e.indomitable>at)){
-        disable(g,u,e,at+.5*controlDuration(e,at))
+        disable(g,u,e,at+.5*controlDuration(e,at),'stun',hit)
       }
       markLaunch(e,at,.5)
     }

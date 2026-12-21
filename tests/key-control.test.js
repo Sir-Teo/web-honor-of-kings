@@ -1,0 +1,84 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {disable} from '../web/rewards.js'
+import {combatReport} from '../web/announcements.js'
+import {snapshot,restoreReport} from '../web/history.js'
+
+function fight(id=114){
+  const g=new Match(heroes.find(h=>h.id===id))
+  g.wave=Infinity
+  g.defend=g.bot=()=>{}
+  const [p,a,,,,x,y,z,w]=g.heroes
+  Object.assign(p,{x:50,y:50,level:4,ranks:[1,1,1],common:'stun'})
+  for(const h of [x,y,z])Object.assign(h,{x:52,y:50})
+  const kill=(v,k=a)=>g.hurt(k,v,1e6,false,true)
+  return {g,p,a,x,y,z,w,kill}
+}
+
+test('one Stun earns one shared-fight reward, counted inside gold in the log and saved report',()=>{
+  const {g,p,x,y,kill}=fight()
+  assert.ok(g.useCommon(p))
+  assert.equal(p.gold,300)
+  g.time=.4
+  kill(x)
+  assert.equal(p.gold,510)
+  assert.match(g.controlHighlight.text,/Key crowd control.*60/)
+  assert.deepEqual(g.combatLog[0].payouts[1],{id:p.hero.id,bonus:0,support:false,gold:210,control:60})
+  kill(y)
+  assert.equal(p.gold,610)
+  assert.equal(g.combatLog[1].payouts[1].control,undefined)
+  g.winner=0
+  const saved=JSON.parse(JSON.stringify(snapshot(g)))
+  const report=restoreReport(saved)
+  assert.match(combatReport(report,String),/210g.*60g key crowd control/)
+  saved.combatLog[0].payouts[1].control=120
+  assert.throws(()=>restoreReport(saved))
+})
+
+test('Robo Smash pays the same bonus whether its first or last contact defeats a hero',()=>{
+  for(const order of [0,2]){
+    const {g,p,x,y,z}=fight()
+    const targets=[x,y,z]
+    targets[order].hp=1
+    assert.ok(g.cast(p,1,{x:1,y:0}))
+    for(let i=0;i<14;i++)g.tick(1/30)
+    assert.equal(g.combatLog.length,1)
+    assert.equal(p.gold,660)
+    assert.equal(g.combatLog[0].payouts[0].gold,360)
+    assert.equal(g.combatLog[0].payouts[0].control,60)
+  }
+})
+
+test('only effective, distinct enemy hero control in one cast can qualify',()=>{
+  for(const reason of ['immune','resistance','overlap','separate','repeated','expired','unrelated']){
+    const {g,p,x,y,z,w,kill}=fight()
+    if(reason==='immune'){
+      z.indomitable=1
+      g.add(1,'minion',{x:51,y:50},1000,10,2)
+    }
+    if(reason==='resistance')x.boots=y.boots=z.boots=1422
+    if(reason==='overlap')z.stun=.25 // exactly two new seconds, needs more
+    if(reason==='separate'||reason==='repeated'){
+      const cast={}
+      disable(g,p,x,1,'stun',cast)
+      disable(g,p,y,1,'stun',cast)
+      if(reason==='separate')disable(g,p,z,1,'stun',{})
+      else disable(g,p,x,2,'stun',cast)
+    }else assert.ok(g.useCommon(p))
+    g.time=reason==='expired'?8.01:.4
+    kill(reason==='unrelated'?w:x)
+    assert.ok(g.combatLog[0].payouts.every(row=>!row.control),reason)
+  }
+})
+
+test('a fresh hit cannot restore expired control credit',()=>{
+  const {g,p,x,kill}=fight()
+  assert.ok(g.useCommon(p))
+  g.time=8.1
+  g.hurt(p,x,10,false,true)
+  kill(x)
+  assert.equal(p.assists,1)
+  assert.equal(p.gold,450)
+})

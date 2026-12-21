@@ -6,6 +6,7 @@ import {difficulty} from './difficulty.js'
 import {commonSkills,recommended} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
+import {controlGold} from './rewards.js'
 import {sampleEconomy} from './economy.js'
 import {savedFights} from './fight-stats.js'
 import {heroes,matchTeams} from './heroes.js'
@@ -87,10 +88,11 @@ function restoreRecap(r,end){
 function restorePayouts(e){
   const ids=[e.killer,...e.assists]
   check(e.killer!=null&&Array.isArray(e.payouts)&&e.payouts.length===ids.length&&ids.length<=5)
-  return e.payouts.map(({id,gold,bonus,support},i)=>{
+  return e.payouts.map(({id,gold,bonus,support,control=0},i)=>{
     check(id===ids[i]&&typeof support==='boolean')
-    check(Number.isInteger(gold)&&Number.isInteger(bonus)&&bonus>=0&&gold>bonus&&gold<=780)
-    return {id,gold,bonus,support}
+    check(control===0||control===controlGold)
+    check(Number.isInteger(gold)&&Number.isInteger(bonus)&&bonus>=0&&gold-control>bonus&&gold-control<=780)
+    return {id,gold,bonus,support,...(control?{control}:{})}
   })
 }
 
