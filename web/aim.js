@@ -1,7 +1,7 @@
 import {destination,slashReach} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
-import {airSupport} from './projectiles.js'
+import {airSupport,sunBox} from './projectiles.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {aimStyle} from './assets/aim-style.js'
 import {volleyWidth} from './garuda-motion.js'
@@ -39,7 +39,7 @@ const kits={
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],
   167:[self(3.2),dash(6),self(5)],
-  169:[self(10),afterglow,line(142,2)],
+  169:[self(10),afterglow,line(142,sunBox.radius)],
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }

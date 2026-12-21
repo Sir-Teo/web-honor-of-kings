@@ -84,7 +84,7 @@ test('a released arrow cannot expose the next life of its caster',()=>{
   for(let i=0;i<24&&g.sunArrows[0]?.drawing;i++)step(1)
   assert.equal(g.sunArrows[0].drawing,false)
   p.life++
-  step(32)
+  step(54)
   assert.ok(e.hp<e.max)
   assert.ok(!(p.exposed>g.time))
 })

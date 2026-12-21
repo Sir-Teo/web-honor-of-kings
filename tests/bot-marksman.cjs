@@ -64,7 +64,7 @@ async function run(){
         return shot()?.drawing&&shot().u===h
       }))
       assert.ok(await p.evaluate(()=>{
-        for(let i=0;i<65&&shot()?.x<48;i++)advance(1)
+        for(let i=0;i<90&&shot()?.x<48;i++)advance(1)
         return !shot()?.drawing&&shot()?.travel>30
       }))
       await p.waitForFunction(()=>window.mapX>46&&mapX<50)

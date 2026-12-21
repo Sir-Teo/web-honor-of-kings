@@ -2,7 +2,7 @@ import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {controlDuration} from './boots.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
-import {intercept,mapContact,sunRadius,sunBlast} from './projectiles.js'
+import {intercept,mapContact,sunBox,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {sunOrigin} from './assets/shot-origins.js'
@@ -11,7 +11,16 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
 export const sunDamage=(rank,bonus)=>800+400*rank+1.2*bonus
 
-export const sunSpeed=34
+const {flight}=houYiActions
+export const sunSpeed=flight.speed/1000
+// Contact IDs 169390–169396 change with flight time. Only the shortest
+// and longest stuns are known, so interpolate the intermediate durations.
+export function sunStun(travel){
+  const age=travel/sunSpeed*1000
+  let index=0
+  while(age+1e-6>=flight.bands[index+1])index++
+  return .75+2.75*index/(flight.bands.length-1)
+}
 export const sunRelease=houYiActions.sunRelease/1000
 export const phoenixPoint=shot=>launchPoint(shot,sunOrigin,1.8)
 const gold='#ffb948'
@@ -146,12 +155,12 @@ export function advanceSun(g,arrow,dt){
     if(arrow.drawing)return true
   }
   const step=dt*sunSpeed
-  const {first,distance}=intercept(g,arrow,step,sunRadius)||{}
+  const {first,distance}=intercept(g,arrow,step,sunBox)||{}
   if(!first){
     arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
     return arrow.x>=0&&arrow.x<=100&&arrow.y>=0&&arrow.y<=100&&arrow.travel<142
   }
-  const stun=.75+2.75*Math.min(1,(arrow.travel+distance)/50)
+  const stun=sunStun(arrow.travel+distance)
   g.cue(u===g.player?u:first,'169-sun')
   const impact=g.effect('ring',first,first,gold,.5,sunBlast)
   impact.solar='sun'

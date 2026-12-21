@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {stacks,phoenixPoint,sunRelease,sunSpeed} from '../web/hou-yi.js'
+import {stacks,phoenixPoint,sunRelease,sunSpeed,sunStun} from '../web/hou-yi.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {skillDetails} from '../web/skill-details.js'
 import {requestSkill} from '../web/skill-buffer.js'
@@ -96,14 +96,14 @@ test('Burning Sun Arrow travels past minions, can be intercepted and splashes wi
   Object.assign(guard,{x:40,y:56,hp:4000,max:4000})
   const side=g.add(1,'minion',{x:40,y:53},2000,10,2)
   g.cast(p,2,east)
-  step(9+10)
+  step(9+31)
   assert.equal(g.sunArrows.length,1)
   assert.equal(m.hp,1000)
   guard.y=50
-  step(7)
+  step(1)
   assert.equal(g.sunArrows.length,0)
   assert.equal(guard.hp,3200)
-  assert.deepEqual(g.fx.find(f=>f.solar==='sun').mapHit,{team:p.team,x:38,y:50})
+  assert.deepEqual(g.fx.find(f=>f.solar==='sun').mapHit,{team:p.team,x:38.25,y:50})
   assert.ok(guard.stun-g.time>1.5)
   assert.equal(e.hp,10000)
   assert.equal(side.hp,1200)
@@ -119,10 +119,12 @@ test('a dodged ultimate continues across the map and reaches its stun cap',()=>{
   g.cast(p,2,east)
   step(4)
   e.y=55
-  step(9+52)
+  step(9+102)
+  assert.equal(far.hp,4000)
+  step(1)
   assert.equal(e.hp,10000)
   assert.equal(far.hp,3200)
-  assert.ok(far.stun-g.time>3.4&&far.stun-g.time<=3.5)
+  assert.ok(far.stun-g.time>3.4&&far.stun-g.time<=3.5+1e-8)
 })
 
 test('tapping the ultimate aims at a visible hero instead of the nearest minion',()=>{
@@ -130,7 +132,7 @@ test('tapping the ultimate aims at a visible hero instead of the nearest minion'
   g.add(1,'minion',{x:p.x,y:p.y+1},500,5,1)
   g.cast(p,2)
   assert.equal(g.sunArrows[0].dx,1)
-  step(9+6)
+  step(9+10)
   assert.equal(e.hp,9200)
 })
 
@@ -138,7 +140,7 @@ test('a spell shield blocks the arrow and interrupts its flight',()=>{
   const {g,p,e,step}=duel()
   e.shroud=1
   g.cast(p,2,east)
-  step(9+6)
+  step(9+10)
   assert.equal(e.hp,10000)
   assert.equal(e.stun,0)
   assert.ok(e.shield>0)
@@ -217,7 +219,7 @@ test('the draw holds the caster, accepts buffered skills, and releases along the
   assert.ok(p.multi>g.time)
   assert.equal(g.canRecall(p),true)
   assert.equal(e.hp,e.max)
-  step(6)
+  step(10)
   assert.ok(e.hp<e.max)
 })
 
@@ -238,7 +240,7 @@ test('a stun, silence, death, or a new life before recoil cancels only the unrel
   g.hurt(e,p,1e6)
   assert.equal(p.hp,0)
   const before=e.taken // the kill also raises the enemy's level and max HP
-  step(6)
+  step(10)
   assert.equal(e.taken-before,800)
 })
 
@@ -392,4 +394,20 @@ test('three arrow previews preserve charge, cross half HP and exclude tower crit
   const side=g.shots.find(s=>s.v===tower)
   assert.equal(side.damage,.6*(125+.8*200))
   assert.equal(side.critical,false)
+})
+
+test('phoenix flight advances 17.5 units per second through seven timed contact bands',()=>{
+  const {g,p,e,step}=duel()
+  e.y=60
+  g.cast(p,2,east)
+  step(9+30)
+  assert.ok(Math.abs(g.sunArrows[0].travel-17.5)<1e-8)
+  assert.equal(sunStun(0),.75)
+  for(let i=1;i<=6;i++){
+    const at=17.5*i/4
+    assert.ok(sunStun(at)>sunStun(at-.001))
+    assert.equal(sunStun(at),sunStun(at+4))
+  }
+  assert.equal(sunStun(26.25),3.5)
+  assert.equal(sunStun(110),3.5)
 })

@@ -99,6 +99,8 @@ test('a teammate can spot a distant sun arrow, but losing vision resets reaction
   g.scouts=[]
   assert.equal(react(),false)
   scout()
+  // Close to within the dodge window after the scout regains sight.
+  arrow.x=40.5
   for(let i=0;i<5;i++)assert.equal(react(),false)
   assert.equal(react(),true)
   assert.ok(bot.y>51)
@@ -198,8 +200,8 @@ test('a sidestep must clear the shot at the actual sprint or slowed movement spe
     bot.speed=4
     bot.y=50.75
     if(state!=='normal')bot[state]=g.time+3
-    // With 0.3s to contact, this exit needs 1.41 units of travel.
-    const arrow={u:caster,x:50-34*.3-Math.sqrt(4-.75**2),y:50,dx:1,dy:0,travel:0}
+    // With 0.25s to contact, this exit needs 1.16 units of travel.
+    const arrow={u:caster,x:50-17.5*.25-1.75,y:50,dx:1,dy:0,travel:0}
     g.sunArrows.push(arrow)
     g.scout(bot,arrow,6,1)
     for(let i=0;i<6;i++){

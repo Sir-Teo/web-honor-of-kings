@@ -37,7 +37,7 @@ test('a real map call can bring an arrow from outside the responder radius and a
   assert.ok(g.sunArrows[0].drawing)
   assert.ok(u.cd[2]>g.time)
   assert.equal(a.heroCombat,undefined)
-  step(55)
+  step(77)
   assert.ok(v.stun>g.time+2)
   assert.ok(v.hp<v.max)
   assert.equal(g.sunArrows.length,0)
@@ -107,7 +107,7 @@ test('an explicit call breaks a tie between visible targets without steering the
   assert.ok(sendSignal(g,'auto',b))
   assert.equal(g.call.heroTarget,b)
   assert.ok(fire())
-  step(55)
+  step(79)
   assert.equal(v.hp,v.max)
   assert.ok(b.stun>g.time)
 })
@@ -156,7 +156,7 @@ test('a long shot leads a crossing run, locks its bearing and can be dodged',()=
     assert.ok(s.dy>.07,s.dy)
     const dy=s.dy
     y=dodge?-1:1
-    step(55)
+    step(84)
     assert.equal(s.dy,dy)
     assert.equal(v.hp===v.max,dodge)
   }

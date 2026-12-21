@@ -16,6 +16,8 @@ LAUNCH = 0x6da996a2
 WINDUP = 0x273e4a99
 SHAPE = 0x991b51c6
 CONTACT = 0x0e8c0442
+MOTION = 0x3d7f12f6
+ATTACH = 0x11e40d76
 EFFECT = 0x66a7cf0d
 
 
@@ -89,10 +91,41 @@ def release(cast, suffix):
     return at
 
 
+def burning_sun(action):
+    assert action.slots[:4] == ['self', 'target', 'bullet', 'bullet1']
+    (at, duration, path), = action.events(MOTION)
+    assert at == 0 and integer(path[0], 0) == 2 and integer(path[16], 0) == 400000
+    effects = {(integer(p[0], 0), text(p[8]).split('/')[-1].lower())
+               for _, _, p in action.events(ATTACH)}
+    assert (2, 'houyi_attack_spell03_001') in effects and (3, 'houyi_hurt_spell03b') in effects
+    shapes = {integer(p[0], 0): p for _, _, p in action.events(SHAPE)}
+    box, blast = shapes[2], shapes[3]
+    assert integer(box[1], 0) == 0 and integer(blast[1], 0) == 2 and integer(blast[24], 0) == 360
+    # The projectile spawns 500 ahead and the box is offset 500 back.
+    spawn, impact = action.events(0xb0bf3fe9)
+    assert integer(spawn[2][0], 0) == 2 and integer(impact[2][0], 0) == 3
+    assert unpack_from('<iii', spawn[2][26]) == (0, 0, 500)
+    assert unpack_from('<iii', box[2]) == (0, 0, -500)
+    width, _, depth = unpack_from('<iii', box[3])
+    contacts = [(at, length, integer(p[0], 0), integer(p[88], 0))
+                for at, length, p in action.events(CONTACT)]
+    assert contacts[-1][2:] == (3, 169300)
+    bands = contacts[:-1]
+    assert [row[2:] for row in bands] == [(2, 169390+i) for i in range(7)]
+    assert bands[0][0] == 0 and bands[-1][0]+bands[-1][1] >= duration
+    assert all(a[0]+a[1] == b[0] for a, b in zip(bands, bands[1:]))
+    return dict(speed=integer(path[22], 0), width=width, depth=depth,
+                blast=integer(blast[21], 0), bands=[row[0] for row in bands])
+
+
 def hou_yi():
     spell = Action('4aad28cfd883b183')
     field = Action('59820797ab9fa604')
     sun = Action('0f72e931bd67af13')
+    arrow = Action('1fd05db22dbe7b62')
+    alternate = Action('956c6a13670f684c')
+    flight = burning_sun(arrow)
+    assert burning_sun(alternate) == flight
     assert spell.slots == ['self', 'target']
     assert field.slots == ['self', 'target', 'b1', 'b2', 'b3']
     # Two concentric sectors centered at the target. Match each shape
@@ -111,8 +144,9 @@ def hou_yi():
     assert (duration, 'houyi_attack_spell02') in effects
     return dict(afterglow=dict(release=release(spell, 's2b1'), warning=duration,
                                outer=radii[outer[1]], inner=radii[inner[1]]),
-                sunRelease=release(sun, 'u1b1'),
-                sources=dict(spell=spell.source, field=field.source, sun=sun.source))
+                sunRelease=release(sun, 'u1b1'), flight=flight,
+                sources=dict(spell=spell.source, field=field.source, sun=sun.source,
+                             arrow=arrow.source, alternate=alternate.source))
 
 
 def export_actions(check=False):

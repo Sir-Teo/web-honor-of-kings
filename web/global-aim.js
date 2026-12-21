@@ -1,4 +1,4 @@
-import {intercept,sunRadius,rocketRadius,sunBlast,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
+import {intercept,sunBox,rocketRadius,sunBlast,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
 import {travel} from './nav.js'
 
 function globalRay(game){
@@ -29,7 +29,7 @@ export function globalImpact(game,hidden){
       candidates.push(point)
     }else candidates.push(e)
   }
-  const hit=intercept(game,{u,x:u.x,y:u.y,dx,dy},shape.reach,rocket?rocketRadius:sunRadius,candidates)
+  const hit=intercept(game,{u,x:u.x,y:u.y,dx,dy},shape.reach,rocket?rocketRadius:sunBox,candidates)
   if(!hit)return
   const {first,distance}=hit
   return {target:first.hero?first:first.target,center:{x:first.x,y:first.y},distance,radius:rocket?rocketBlast:sunBlast}

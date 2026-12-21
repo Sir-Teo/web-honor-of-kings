@@ -1,6 +1,6 @@
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
-import {intercept,rocketRadius,rocketSpeed,sunRadius,unitContact} from './projectiles.js'
+import {intercept,rocketRadius,rocketSpeed,sunBox,unitContact} from './projectiles.js'
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tempestPoint} from './kaizer.js'
@@ -139,7 +139,7 @@ export function frameMotion(game,hidden){
       // Never use a hidden caster's movement to predict a returning shot.
       flight.fans.set(u,fanFrame(f,hidden?.has(u)?null:u,dt*progress,flight.time))
     }
-    globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunRadius,dt,progress)
+    globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunBox,dt,progress)
     globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
     flight.fireballs.length=0
     for(const b of game.fireballs||[]){

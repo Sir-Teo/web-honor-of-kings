@@ -1,7 +1,11 @@
+import {houYiActions} from './assets/hou-yi-actions.js'
+
 // Used by flight, target leading and defensive movement.
-export const rocketSpeed=34,rocketRadius=1.5,sunRadius=2
+export const rocketSpeed=34,rocketRadius=1.5
+const {width,depth,blast}=houYiActions.flight
+export const sunBox={radius:width/2000,front:depth/2000}
 export const rocketWindup=.2
-export const rocketBlast=3,sunBlast=4
+export const rocketBlast=3,sunBlast=blast/1000
 export const recoilRange=4
 // The airship starts ahead of Luban and moves for the full scouting window.
 export const airSupport={kind:'line',reach:32,width:7,offset:4,duration:14}
@@ -29,15 +33,22 @@ export function unitContact(g,b,step,hidden){
   return intercept(g,b,step,b.width,units)
 }
 
-// Sweep a projectile segment against unit hit circles, including unseen enemies.
-export function intercept(g,{u,x,y,dx,dy},step,radius,units=g.heroes){
+// The phoenix uses an oriented box. A circle reaches its outer edges
+// later than its center, while the entire front of a box arrives at once.
+export function leadingEdge(radius,across,front){
+  return front??Math.sqrt(Math.max(0,radius*radius-across*across))
+}
+
+// Sweep against unit centers, including unseen enemies.
+export function intercept(g,{u,x,y,dx,dy},step,shape,units=g.heroes){
+  const radius=shape.radius??shape
   let first=null,distance=Infinity
   for(const e of units){
     if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
     const forward=(e.x-x)*dx+(e.y-y)*dy
     const across=(e.x-x)*dy-(e.y-y)*dx
     if(forward<0||Math.abs(across)>radius)continue
-    const contact=Math.max(0,forward-Math.sqrt(radius*radius-across*across))
+    const contact=Math.max(0,forward-leadingEdge(radius,across,shape.front))
     if(contact<=step&&contact<distance){distance=contact;first=e}
   }
   return first?{first,distance}:null

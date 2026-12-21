@@ -3,7 +3,7 @@ import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {rocketSpeed,rocketWindup,rocketRadius,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -415,7 +415,8 @@ export function evadeProjectile(g,u,dt){
   if(!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
-  function watch(p,speed,width,round=false,remaining=p.left,interceptable=false){
+  function watch(p,speed,shape,round=false,remaining=p.left,interceptable=false){
+    const width=shape.radius??shape
     if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
     const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
     const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
@@ -423,7 +424,7 @@ export function evadeProjectile(g,u,dt){
     if(!reacted(g,u,p,dt)||Math.abs(side)>width+.45)return
     // A circular projectile can touch the near edge even when the
     // center of a target is just past maximum range.
-    const distance=along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0)
+    const distance=along-(round?leadingEdge(width,side,shape.front):0)
     if(distance>remaining+1e-8)return
     const contact=typeof speed==='function'?speed(p,distance):distance/speed
     consider(dx,dy,side,width,contact,interceptable?p:null,along)
@@ -447,7 +448,7 @@ export function evadeProjectile(g,u,dt){
     }
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
-  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunRadius,true,142-p.travel)
+  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,142-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)

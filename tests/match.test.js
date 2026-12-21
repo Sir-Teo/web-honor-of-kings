@@ -64,7 +64,8 @@ test('purchase and death preserve equipment and respawn',()=>{
 })
 test('waves complete an unattended match',()=>{
   const g=new Match(heroes[0])
-  for(let i=0;i<27000&&g.winner===null;i++)g.tick(1/30)
+  // The unattended draft can reach the late game after 15 minutes.
+  for(let i=0;i<20*60*30&&g.winner===null;i++)g.tick(1/30)
   assert.notEqual(g.winner,null)
   assert.equal(g.bases[1-g.winner].hp,0)
   const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g))))

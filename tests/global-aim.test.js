@@ -99,3 +99,24 @@ test('aiming through Shroud leaves the blocker untouched and shows the next targ
   near.indomitable=5
   assert.equal(globalImpact(g,new Set()).target,near)
 })
+
+test('phoenix preview and flight share the square front and the splash boundary',()=>{
+  const {g,p,slot,near,far}=setup(169)
+  near.y=51.7501
+  assert.equal(globalImpact(g,new Set()).target,far)
+  near.y=51.75
+  const spec=globalImpact(g,new Set())
+  assert.equal(spec.target,near)
+  assert.equal(spec.distance,5.25)
+  assert.equal(spec.radius,3.5)
+  assert.equal(g.input.shape.width,1.75)
+  const edge=g.add(1,'minion',{x:near.x,y:near.y+3.5},2000,0,0)
+  const miss=g.add(1,'minion',{x:near.x,y:near.y+3.501},2000,0,0)
+  g.cast(p,slot,g.input.preview)
+  for(let i=0;i<17;i++)g.tick(1/30)
+  assert.equal(near.hp,5000)
+  g.tick(1/30)
+  assert.equal(near.hp,4200)
+  assert.equal(edge.hp,1200)
+  assert.equal(miss.hp,2000)
+})
