@@ -21,7 +21,7 @@ function unlocked(){
   return {g,p,tower:g.defenses.find(t=>!t.team&&t.kind==='tower'&&t.lane===2)}
 }
 
-test('Fire Falcon flees, awards the team once and never counterattacks',()=>{
+test('Fire Falcon flees, awards the team once and fires no damaging shots',()=>{
   const g=match(),p=g.player,f=g.falcon
   g.time=29;g.tick(.5)
   assert.equal(f.hp,0)

@@ -1,3 +1,4 @@
+import {falconBusy} from './falcon.js'
 import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
@@ -19,6 +20,7 @@ export function claimSide(g,u,v){
   v.aggro=null
   g.objectives.push({time:g.time,team:u.team,name:v.wild.name,by:u.hero.name})
   if(v===g.falcon){
+    v.impact=null
     v.deadUntil=Infinity
     monsterReward(g,u,v,55,90)
     for(const h of g.heroes)if(h.team===u.team)h.gold+=20
@@ -32,7 +34,7 @@ export function claimSide(g,u,v){
   if(u===g.player)g.cue(u,'gold')
 }
 
-// Keep the bird in the lower river. It flees attacks without fighting back.
+// The Falcon stays close to Farm Lane and stops to beat its wings.
 export function sideTick(g,u,dt){
   if(u===g.sprite&&g.time>=600){
     if(u.hp){u.hp=0;u.life++;u.burn=null;u.departedAt=600}
@@ -44,10 +46,11 @@ export function sideTick(g,u,dt){
     Object.assign(u,u.spawn,{hp:u.max,defeat:null,aggro:null})
     if(u===g.sprite)g.portal.open=false
   }
-  if(u!==g.falcon||u.stun>g.time)return
+  if(u!==g.falcon)return
   const attacker=u.aggro
   if(attacker&&(!attacker.hp||dist(attacker,u.spawn)>13))u.aggro=null
-  if(u.aggro&&dist(u,attacker)<8&&dist(u,u.spawn)<6){
+  if(falconBusy(g,u))return
+  if(u.aggro&&dist(u,attacker)<8&&dist(u,u.spawn)<3){
     const d=dist(u,attacker)||1
     g.walk(u,{x:(u.x-attacker.x)/d,y:(u.y-attacker.y)/d},dt)
   }else if(!u.aggro&&dist(u,u.spawn)>.4){

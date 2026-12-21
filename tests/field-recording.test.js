@@ -298,3 +298,27 @@ test('tower targeting, plate break and collapse survive out-of-order camera seek
   draw(0)
   assert.equal(body.armor.visible,false)
 })
+
+test('seeking through the Fire Falcon sweep restores the warning, impact and forced travel',()=>{
+  const g=recording(),f=g.falcon
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.time=29.9
+  g.tick(.1)
+  Object.assign(g.player,{x:f.x-1,y:f.y})
+  g.hurt(g.player,f,30)
+  for(let i=0;i<140;i++){
+    g.tick(1/30)
+    captureFrame(g)
+  }
+  const {game,seek}=replay(g)
+  seek(34.5,0)
+  assert.equal(game.falcon.impact.hit,true)
+  const end=game.player.x
+  seek(33.6,0)
+  assert.equal(game.falcon.action,'Spell2')
+  assert.equal(game.falcon.impact.hit,false)
+  assert.ok(game.player.x>end)
+  seek(32,0)
+  assert.ok(!game.falcon.impact)
+})

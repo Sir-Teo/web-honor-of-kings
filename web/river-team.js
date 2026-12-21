@@ -3,7 +3,7 @@ import {bossName} from './river.js'
 import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
 import {inSight} from './vision.js'
-import {dangerGap} from './river-attacks.js'
+import {dangerGap,dangerSources} from './river-attacks.js'
 import {rememberMessage} from './team-messages.js'
 
 // A jungler approaching a pit can ask for help before the first hit. A player
@@ -111,8 +111,9 @@ export function escapeHeading(u,b,zone,unsafe){
 }
 
 export function evadeSlam(g,u,dt){
-  for(const b of g.bosses){
+  for(const b of dangerSources(g)){
     const zone=b.impact
+    if(zone?.kind==='gust'&&u.indomitable>zone.at)continue
     // A dodge step can carry the bot beyond the warning margin.
     // Hold it clear so it cannot dash back into the slam before impact.
     if(!b.hp||!zone||zone.hit||zone.at<g.time)continue

@@ -104,6 +104,7 @@ async function run(){
       await press('#score')
       await press('[data-panel="2"]')
       assert.equal(await p.textContent('[data-pit=falcon] .pit-health'),'1,234 HP')
+      assert.match(await p.textContent('[data-pit=falcon]'),/Dodge the wing gust/)
       await press('[data-rally=falcon]')
       await p.waitForFunction(()=>game.call.objective===game.falcon&&!document.querySelector('dialog[open]'))
       await p.evaluate(()=>{

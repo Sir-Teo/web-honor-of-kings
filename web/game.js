@@ -84,6 +84,7 @@ import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
+import {alertFalcon,advanceGust} from './falcon.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
@@ -729,6 +730,7 @@ export class Match{
     }
     v.hp=Math.max(0,v.hp-damage)
     if(dealt>0&&v.hp)recordHurt(v,t)
+    if(dealt>0&&v.hp&&v===this.falcon)alertFalcon(v,t)
     // Keep flinches visual. A rapid multi-hit should finish one reaction.
     if(dealt>0&&v.hp&&(v.skin||v.buff)&&!(v.stun>t)&&!(v.recoilAt+.38>t)){
       v.recoilAt=t
@@ -1936,6 +1938,7 @@ export class Match{
       if(u===this.player)this.playerActions(dt,attackPressed,bufferedAttack)
       else this.bot(u,dt)
     }
+    advanceGust(this)
     portalTick(this)
     tickSpirits(this)
     for(const hero of this.heroes){

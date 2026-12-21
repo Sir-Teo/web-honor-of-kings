@@ -1,3 +1,4 @@
+import {gustFrame} from './falcon.js'
 import {launchPhase} from './control.js'
 import {phaseOf,riverEntrance} from './river-clock.js'
 // Clip names follow the APK's controller and legacy Animation bindings.
@@ -22,7 +23,7 @@ export function monsterContact(u){
 
 export function monsterClips(u){
   if(u.buff==='sprite')return ['Rise','Rise_idle','Rise_Out','Dead']
-  if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead','Hit']
+  if(u.buff==='falcon')return ['Idle','Run','Born','Stun','Dead','Hit','Spell2']
   const actions=swings[u.buff]||['Atk1']
   return ['Idle','Born',u.buff==='tyrant'?'Leave':'Dead',...actions,
     ...(u.buff==='overlord'?['Leave']:[]),
@@ -62,7 +63,7 @@ export function departing(u,t,clips){
 
 // The Overlord spreads its arms on Spell1, then drives both fists into
 // the ground on Spell2. Tyrant's second clip sustains a roar for 75 frames.
-const contactFrame={overlord:{Spell1:18,Spell2:30},tyrant:{Spell1:44,Spell2:33},storm:{Spell1:23,Spell2:21}}
+const contactFrame={falcon:{Spell2:gustFrame},overlord:{Spell1:18,Spell2:30},tyrant:{Spell1:44,Spell2:33},storm:{Spell1:23,Spell2:21}}
 
 export function monsterPose(u,t,clips,born){
   // These three clips share the same root and meet at the same hover pose.

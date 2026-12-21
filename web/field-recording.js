@@ -182,7 +182,7 @@ function watchUnit(record,u,t,due,cache){
       channel(record,'castMotion',cast?{...snapshot(cast),pair:cast.pair?.slice()}:null,t)
     }
   }
-  if(u.boss&&(cache.impact!==u.impact||cache.pulse!==u.impact?.index)){
+  if((u.boss||u.buff==='falcon')&&(cache.impact!==u.impact||cache.pulse!==u.impact?.index)){
     cache.impact=u.impact
     cache.pulse=u.impact?.index
     channel(record,'impact',u.impact?{...snapshot(u.impact),face:{...u.impact.face}}:null,t)

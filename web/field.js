@@ -54,6 +54,7 @@ import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
+import {dangerSources} from './river-attacks.js'
 import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
 import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
@@ -1170,7 +1171,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
       }
     }
-    for(const boss of game.bosses){
+    for(const boss of dangerSources(game)){
       const zone=boss.impact
       if(!boss.hp||!zone||t>=zone.at+.3||!inSight(game,zone,player.team))continue
       const [x,y]=screen(zone),r=zone.radius*s

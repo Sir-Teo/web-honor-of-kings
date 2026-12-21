@@ -4,6 +4,11 @@ import {markLaunch} from './control.js'
 import {travel} from './nav.js'
 import {dist} from './kits.js'
 
+// Warnings and bot dodges share geometry. The Falcon remains a lane
+// objective and never occupies a river boss slot.
+export const dangerSources=g=>g.falcon?.impact&&g.falcon.hp&&g.time<g.falcon.impact.at+.3?
+  [...g.bosses,g.falcon]:g.bosses
+
 // A sweep is the forward half of a disc. Use the same boundary for
 // combat and bot path probes, including points directly behind the boss.
 export function dangerGap(p,zone){

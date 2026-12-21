@@ -298,7 +298,7 @@ export function riverReport(g){
     sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil),
     portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal','map-portal'):''
   const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
-    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 bonus gold split across the team','branch-farm')
+    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 team gold · Dodge the wing gust','branch-farm')
   const next=g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
     g.time<stormSpawn?'Tempest Dragon in '+remaining(stormSpawn):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''

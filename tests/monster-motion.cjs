@@ -44,6 +44,24 @@ async function run(){
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }
       await p.evaluate(async()=>{
+        window.monster=game.falcon
+        const {sideTick}=await import('./portal.js')
+        window.sideAt=t=>{game.time=t;sideTick(game,monster,0)}
+        game.input.camera={...monster.spawn}
+        Object.assign(game.player,monster.spawn,{x:monster.x-3})
+        sideAt(30)
+        game.hurt(game.player,monster,40)
+        sideAt(33)
+      })
+      await check(33.6,'Spell2','gust-warning')
+      assert.ok(await p.evaluate(()=>danger.some(([t,key])=>t===33.6&&key==='danger-rim.png')))
+      await p.evaluate(()=>sideAt(34))
+      await check(34.05,'Spell2','gust-contact')
+      assert.ok(await p.evaluate(()=>danger.some(([t,key])=>t===34.05&&key==='danger-hit.png')))
+      await p.evaluate(()=>{sideAt(35);window.danger=[]})
+      await check(35.1,'Run')
+      assert.equal(await p.evaluate(()=>danger.length),0)
+      await p.evaluate(async()=>{
         window.monster=game.sprite
         const {sideTick}=await import('./portal.js')
         window.sideAt=t=>{game.time=t;sideTick(game,monster,0)}
