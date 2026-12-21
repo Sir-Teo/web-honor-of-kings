@@ -345,15 +345,14 @@ export async function stageEffects(body,id,quality){
     if(id===105&&(heavyAge!=null||attackIndex>=3))
       pools.spirit?.draw(body,camera,true,true,heavyAge??t,reduced?.matches)
     if(bolts){
-      // Odd indices are the close punches. The other four tracks release
-      // from different hand positions in the two forms.
-      if(attackIndex!=null&&attackIndex%2===0){
+      // The range selector pairs Atk1–4 with Atk5–8.
+      if(attackIndex>=4){
         const form=+body.transformed.visible
         const [frame]=thunderHands[form][attackIndex]
-        const leftHand=attackIndex===4||form&&attackIndex===0
+        const leftHand=attackIndex===4
         const start=joint(hands[form][leftHand?0:1])
         const end={x:(leftHand?1:-1)*Math.min(1,aspect),y:.86,z:1.4+Math.min(1,aspect)}
-        arc(bolts,start,end,(t-frame/30)/(attackIndex%4===2?.22:.32),'#9ffaff',attackIndex,reduced?.matches)
+        arc(bolts,start,end,(t-frame/30)/(attackIndex===7?.22:.32),'#9ffaff',attackIndex,reduced?.matches)
       }
       for(const pool of bolts)pool.finish()
     }

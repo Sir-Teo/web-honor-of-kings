@@ -49,8 +49,8 @@ test('both Devara stances anchor lightning at the posed hand and track the far e
     const {at,hand}=u.thunderWindup
     g.time=at
     advanceThunderAttack(g,u)
-    const bolt=g.fx.find(f=>f.kind==='bolt')
-    check({...bolt.p,height:bolt.height},u,hand)
-    assert.deepEqual(bolt.end,{x:v.x,y:v.y})
+    const bolt=g.shots.find(s=>s.thunder)
+    check({...rangedPoint(bolt),height:bolt.height},u,hand)
+    assert.equal(bolt.v,v)
   }
 })

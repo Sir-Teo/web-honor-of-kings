@@ -178,14 +178,14 @@ test('a tower shot opens a Siege Breaker finish before the archer releases',()=>
   assert.equal(g.fx.filter(f=>f.lastHit).length,1)
 })
 
-test('Devara contacts follow both hands in each stance, at melee and at range',()=>{
+test('Devara contacts follow every combo step in each stance, at melee and at range',()=>{
   for(const legacy of [false,true])for(const enhanced of [false,true])
-    for(const melee of [false,true])for(const alternate of [false,true]){
+    for(const melee of [false,true])for(const step of enhanced?[0]:[0,1,2]){
       const {g,u,m,d}=setup(537)
       if(melee)m.x=u.x+2
       if(legacy)u.legacyUntil=10
       if(enhanced)u.thunderHit=10
-      if(alternate)u.lastThunder=2*enhanced+Number(melee)
+      u.thunderStep=step;u.thunderUntil=2
       const predicted=Math.ceil(impactDelay(u,m,0,melee?2:d)*tickRate-1e-8)
       assert.ok(predicted>0)
       g.attack(u,m)
@@ -197,8 +197,10 @@ test('Devara contacts follow both hands in each stance, at melee and at range',(
 })
 
 test('same-tick tower shots resolve after pre-queue attacks and before ordinary attacks',()=>{
-  for(const id of [110,537,114,538,169,166]){
-    const {g,u,m,d}=setup(id)
+  for(const id of [110,537,114,538,169,166])for(const close of id===537?[false,true]:[false]){
+    const {g,u,m}=setup(id)
+    if(close)m.x=u.x+2
+    const d=m.x-u.x
     if(id===114){g.time=2;u.slam=5}
     if(id===538)Object.assign(u,{willUntil:5,stacks:3})
     const predicted=Math.ceil(impactDelay(u,m,g.time,d)*tickRate-1e-8)
@@ -206,7 +208,7 @@ test('same-tick tower shots resolve after pre-queue attacks and before ordinary 
     const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
     m.hp=1
     g.shots.push({u:tower,v:m,life:m.life,x:m.x-predicted+.5,y:m.y,speed:tickRate,damage:10})
-    const finish=id!==169&&id!==166
+    const finish=id!==169&&id!==166&&(id!==537||close)
     assert.equal(laneForecast(g,u,m,d).hp>0,finish)
     g.attack(u,m)
     for(let i=1;i<=predicted;i++){

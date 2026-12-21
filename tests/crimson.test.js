@@ -38,8 +38,16 @@ test('Crimson grows by 7 per level, doubles on monsters and ticks twice at 30 Hz
   }
 })
 
+test('empowered ranged lightning damages its target without applying Crimson',()=>{
+  const {g,u,v,step}=fight(537,{thunderHit:8},6)
+  g.attack(u,v)
+  step(28)
+  assert.ok(v.hp<v.max)
+  assert.ok(!v.burn&&!v.chillStacks)
+})
+
 for(const [id,buffs,stacks,distance] of [
-  [110,{},1,5],[537,{},1,2],[537,{thunderHit:8},1,6],[114,{slam:10},1,2],
+  [110,{},1,5],[537,{},1,2],[537,{thunderHit:8},1,2],[114,{slam:10},1,2],
   [112,{barrage:true},2,5],[538,{stacks:1,willUntil:10},2,2],
   [538,{stacks:2,willUntil:10},2,2],[538,{stacks:3,willUntil:10},1,5]
 ]){

@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js'
+import {thunderFist} from './devara.js'
 import {inSight} from './vision.js'
 
 // One model per hero. Both effects finish before the next swing can start.
@@ -36,13 +37,13 @@ export async function divineEffects(scene,game){
     game.heroes.some(u=>u.hero.id===110)&&model('ring','feather-ring')
   ])
   const up=new T.Vector3(0,1,0),dir=new T.Vector3()
-  return visible=>{
+  return (visible,now=game.time)=>{
     if(fist)fist.visible=false
     if(ring)ring.visible=false
     for(const f of game.fx){
       if(f.kind!=='fist'&&f.kind!=='featherRelease')continue
-      const point=f.kind==='fist'?f.end:f.p
-      if(!visible(point)||!inSight(game,point,game.player.team))continue
+      const point=f.kind==='fist'?thunderFist(f,now):f.p
+      if(!point||!visible(point)||!inSight(game,point,game.player.team))continue
       const a=(game.time-f.start)/f.duration
       if(f.kind==='fist'&&fist){
         // The knuckles sit one unit above the wrist on local Y.

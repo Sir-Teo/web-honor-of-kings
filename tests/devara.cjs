@@ -35,7 +35,7 @@ async function run(){
             Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
-          if(window.echoPhase==='dash'&&this.player.lightningDash&&this.time-this.player.lightningDash.at>.18)window.freeze=true
+          if(window.echoPhase==='dash'&&this.player.lightningDash&&this.time-this.player.lightningDash.at>.14)window.freeze=true
           if(window.echoPhase==='rise'&&this.player.rising>this.time&&this.player.rising-this.time<.8)window.freeze=true
           if(window.echoPhase==='land'&&this.fx.some(f=>f.echo&&this.time-f.start>.15))window.freeze=true
           if(window.capture&&this.judgments[0]?.detonate)window.freeze=true

@@ -62,9 +62,9 @@ async function run(){
           await p.evaluate(t=>window.sample=t,release+age)
           await p.waitForFunction(([i,t])=>state.index===i&&Math.abs(state.t-t)<1e-5,[i,release+age])
           const bounds=await p.evaluate(names=>state.names.filter(n=>names.includes(n)).map(edge),ribbons)
-          assert.equal(bounds.length,i%2===0&&age===.06?1:0)
+          assert.equal(bounds.length,i>=4&&age===.06?1:0)
           assert.ok(bounds.every(b=>b>0&&b<=1),JSON.stringify({i,width,bounds}))
-          if(process.env.CAPTURE&&age===.06&&i%2===0)await p.screenshot({path:'.work/bolt-stage'+width+'-'+i+'.jpg'})
+          if(process.env.CAPTURE&&age===.06&&i>=4)await p.screenshot({path:'.work/bolt-stage'+width+'-'+i+'.jpg'})
         }
       }
       const heroes=await p.evaluate(async()=>{

@@ -51,7 +51,7 @@ import {portalProgress} from './portal.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
 import {devaraPose} from './devara-motion.js'
-import {judgmentPreview} from './devara.js'
+import {judgmentPreview,thunderFist} from './devara.js'
 import {fieldLift,swingPose,attackClock,attackFraction} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
@@ -1843,7 +1843,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if(!fx.divine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
-      if(!fx.divine&&f.kind==='fist')ring(...screen(f.end,1),s*f.r*(.45+.35*a),f.color,3)
+      if(!fx.divine&&f.kind==='fist'){
+        const point=thunderFist(f,frames.flight.time)
+        if(point)ring(...screen(point,1),s*f.r*(.45+.35*a),f.color,3)
+      }
       if(f.kind==='melee'&&(f.critical||!fx.contacts?.ready.has(f.contactKey))){
         const image=f.critical?meleeCrit:meleeHit
         if(image.naturalWidth){
@@ -2009,6 +2012,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(fx.winter&&shot.u.hero?.id===152)continue
       const projectile=rangedPoint(shot)
+      if(shot.thunder){
+        if(fx.lightning||!lightning.naturalWidth)continue
+        const [x,y]=screen({x:shot.boltX,y:shot.boltY},shot.boltHeight)
+        const [tx,ty]=screen(projectile,shot.height)
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.drawImage(lightning,62,34,130,60,0,-1.25*s,Math.hypot(tx-x,ty-y),2.5*s)
+        ctx.restore()
+        continue
+      }
       if(shot.ice&&snow){
         const [x,y]=screen(projectile,rangedHeight(shot))
         const dx=shot.v.x-projectile.x,dy=(shot.v.y-projectile.y)*aspect-rangedRise(shot)*tilt

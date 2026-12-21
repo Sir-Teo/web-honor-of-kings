@@ -1,7 +1,7 @@
 import {dashLanding} from './nav.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
-import {areaLanding,reach} from './aim.js'
+import {areaLanding,reach,shape as skillShape} from './aim.js'
 import {strikePath} from './gao.js'
 import {vaultPath} from './wukong.js'
 import {cloudReach} from './ying.js'
@@ -29,7 +29,7 @@ export function dashGuide(g,u,i,v,manual){
       return path
     }
     case 153:return strike(9)
-    case 537:return strike(6)
+    case 537:return strike(skillShape(u.hero,i).reach)
     case 166:
       if(!manual||chargeInRange(g,u))return
       return straight(4)

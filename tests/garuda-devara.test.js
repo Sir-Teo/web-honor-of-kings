@@ -82,12 +82,12 @@ test('Millennium Echo lands safely, chains ranged attacks and ends after eight s
   assert.ok(p.shield>0&&e.hp<e.max)
   const m=g.add(1,'minion',{x:56,y:50},2000,0,0)
   g.attack(p,e)
-  g.tick(.12)
+  g.tick(.42)
   assert.equal(m.hp,2000-p.atk*.5)
   g.tick(8.01)
   assert.ok(p.legacyUntil<=g.time)
   g.attack(p,e)
-  g.tick(.12)
+  g.tick(.42)
   assert.equal(m.hp,2000-p.atk*.5)
 })
 
@@ -107,7 +107,7 @@ test('each extra form and attack is bound to the corresponding APK skeleton',()=
 
 test('Thunderblaze hits each unit once during travel and keeps its full shield',()=>{
   const {g,p,e}=duel(537)
-  p.y=e.y=49
+  p.y=e.y=49;e.x=56.3
   p.ranks[0]=6;p.magic=100;p.bonus={health:1000}
   const hits=[]
   g.hurt=(_,target,power,magic)=>hits.push([target.x,power,magic])
@@ -115,10 +115,10 @@ test('Thunderblaze hits each unit once during travel and keeps its full shield',
   assert.equal(p.shield,775)
   assert.equal(p.x,50)
   g.tick(.12)
-  assert.equal(p.x,53)
+  assert.equal(p.x,52.4)
   assert.equal(hits.length,0)
   g.tick(.06);g.tick(.08)
-  assert.equal(p.x,56)
+  assert.equal(p.x,53.52)
   assert.deepEqual(hits,[[e.x,530,true]])
   assert.equal(p.lightningDash,null)
 })
@@ -195,13 +195,14 @@ test('Millennium Echo prioritizes heroes, allows steering and locks basic skills
 
 test('Ranged enhanced attacks heal once without lifesteal and expire their range boost',()=>{
   const {g,p,e}=duel(537)
+  e.x=56
   const m=g.add(1,'minion',{x:55,y:50},2000,0,0)
   Object.assign(p,{legacyUntil:9,thunderHit:5,hp:1000,drain:1,vamp:1,magic:100,bonus:{health:1000}})
   g.tick(.01)
   assert.equal(p.range,11)
   g.attack(p,e)
   assert.equal(p.hp,1000)
-  g.tick(.1)
+  g.tick(.45)
   assert.equal(p.range,8)
   assert.equal(p.hp,1087)
   assert.equal(p.resolve,2)
@@ -224,19 +225,18 @@ test('Divine Judgment detonates at range and is cancelled if the caster dies fir
   }
 })
 
-test('Both forms alternate the two clips for each attack style',()=>{
+test('both forms share combo progress across ranges and reset after enhancement or timeout',()=>{
   for(const legacy of [false,true]){
     const {g,p,e}=duel(537)
-    p.legacyUntil=legacy?20:0
-    for(let i=0;i<4;i++){
-      for(const extra of [0,4]){
-        e.x=i%2?52:55
-        e.hp=10000
-        p.thunderHit=i>=2?g.time+2:0
-        g.attack(p,e)
-        assert.equal(p.action,'Atk'+(1+i+extra))
-        g.time++
-      }
+    p.legacyUntil=legacy?30:0
+    e.max=e.hp=30000
+    for(const [range,clip,wait=1] of [[2,1],[5,6],[2,3],[5,5],[4,4],[2,1],[5,8],[5,5,5],[2,1]]){
+      e.x=p.x+range
+      if(clip===4||clip===8)p.thunderHit=g.time+2
+      g.attack(p,e)
+      assert.equal(p.action,'Atk'+clip)
+      g.tick(.6)
+      g.time+=wait-.6
     }
   }
 })
@@ -320,33 +320,43 @@ test('Burst uses the preview directions, remaining ammo and Dread radius',()=>{
   assert.equal(outside.fearUntil,undefined)
 })
 
-test('all sixteen Devara attack clips resolve once at their contact sample',()=>{
+import {attackFraction} from '../web/attack-motion.js'
+
+test('all sixteen Devara clips reach the sampled hand at release and damage once at contact',()=>{
   for(const legacy of [false,true]){
-    const {g,p,e}=duel(537)
+    const {g,p}=duel(537)
+    const e=g.add(1,'minion',{x:52,y:50},30000,0,0)
     p.legacyUntil=legacy?30:0
-    e.max=e.hp=30000
-    for(const stance of [0,1,2,3])for(const hand of [0,4]){
-      e.x=stance%2?52:55
-      p.thunderHit=stance>=2?g.time+5:0
+    for(let index=0;index<8;index++){
+      const melee=index<4,step=index%4,enhanced=step===3
+      e.x=melee?52:55
+      p.thunderStep=step;p.thunderUntil=g.time+2
+      p.thunderHit=enhanced?g.time+5:0
       const before=e.hp
       g.attack(p,e)
       const pending=p.thunderWindup
       const id=legacy?'legacy':'537'
-      const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+(stance+hand+1)+'.json'))
+      const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+(index+1)+'.json'))
       assert.equal(rows.length-2,pending.hand[1])
-      const speed=legacy&&stance+hand!==7?1.5:1
-      assert.ok(Math.abs(p.busy-g.time-.5*p.interval/speed)<1e-8)
-      assert.ok(Math.abs(p.next-g.time-p.interval*(stance%2?.7:1))<1e-8)
-      assert.ok(Math.abs((pending.at-g.time)/(p.busy-g.time)*(rows.length-2)-pending.hand[0])<1e-6)
+      assert.ok(Math.abs(p.busy-g.time-[.4,.4,.35,.5][step]*p.interval)<1e-8)
+      assert.ok(Math.abs(p.next-g.time-p.interval*(melee?.7:1))<1e-8)
+      assert.ok(Math.abs(pending.at-g.time-(melee||enhanced?.2:.25)*p.interval)<1e-8)
+      assert.ok(Math.abs(attackFraction(p,pending.at)*(rows.length-2)-pending.hand[0])<1e-6)
       g.tick(pending.at-g.time-.001)
       assert.equal(e.hp,before)
       g.tick(.002)
+      assert.equal(p.thunderWindup,null)
+      if(!melee){
+        assert.equal(e.hp,before)
+        g.tick(5/25-.002)
+        assert.equal(e.hp,before)
+        g.tick(.002)
+      }
       const after=e.hp
       assert.ok(after<before)
-      assert.equal(p.thunderWindup,null)
       g.tick(.02)
       assert.equal(e.hp,after)
-      g.time=p.next+.05 // Start outside the one-tick correction for held attacks.
+      g.time=p.next+.05
     }
   }
 })

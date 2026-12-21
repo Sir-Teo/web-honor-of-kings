@@ -88,11 +88,14 @@ test('Frozen Breath previews magic resistance, cooldown and the stronger physica
   verify(heroes.find(h=>h.id===112),{barrage:true,weapons:new Set([1128]),defenseItems:new Set([1534])},defense)
 })
 
-test('Devara’s enhanced ranged strike only gets the weapon roll, with no Frostbite or Devastating Blow',()=>{
+test('Devara’s enhanced ranged strike skips weapon effects, Frostbite and Devastating Blow',()=>{
   const {g,u,v}=setup(heroes.find(h=>h.id===537))
   Object.assign(u,{thunderHit:5,magicItems:new Set([1234]),defenseItems:new Set([1534]),weapons:new Set([1155])})
   v.x=u.x+6
   const predicted=lastHitDamage(g,v)
+  u.weapons.clear()
+  assert.equal(lastHitDamage(g,v),predicted)
+  u.weapons.add(1155)
   g.attack(u,v)
   for(let i=0;i<24;i++)g.tick(1/30)
   assert.ok(Math.abs(v.max-v.hp-predicted)<1e-6)

@@ -3,6 +3,7 @@ import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport,sunBox,rocketBox,blowfish} from './projectiles.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
+import {devaraActions} from './assets/devara-actions.js'
 import {aimStyle} from './assets/aim-style.js'
 import {volleyWidth} from './garuda-motion.js'
 import {paintIndicator} from './indicator-blend.js'
@@ -22,7 +23,7 @@ export const burst={...self(barrage.reach),dread:5}
 export const burstAngle=(i,count)=>2*Math.PI*i/count
 const kits={
   110:[area(4),self(5),barrage],
-  537:[dash(6),line(14,1.6),self(8)],
+  537:[dash(devaraActions.dash.distance/1000),line(14,1.6),self(8)],
   129:[self(5.3),self(4),area(4,8)],
   184:[self(8),line(14,1.6),self(8)],
   118:[line(14,1.6),self(9),line(14,2)],

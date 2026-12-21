@@ -3,7 +3,7 @@ import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {meleeTiming} from './melee.js'
 import {featherImpact} from './garuda.js'
-import {thunderTiming} from './devara.js'
+import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {barrageReady,strafeImpact} from './luban.js'
@@ -19,8 +19,8 @@ export function impactDelay(u,m,t,d){
   if(u.charge>t||u.empowered>t||id===112&&barrageReady(u)||
     id===152&&(u.hits||0)%3===2||id===174&&u.nextBolt>t)return
   if(id===114&&u.slam>t)return slamContact
-  const rate=attackRate(u,t),duration=.5/rate
-  if(id===537)return thunderTiming(u,m,t,duration).delay
+  const rate=attackRate(u,t)
+  if(id===537)return thunderImpact(u,m,t,rate,d).delay
   if(id===538&&spearCount(u,t))return spearCount(u,t)===3?spearContact(3,0)/rate:undefined
   if(u.hero.range<=4)return (u.hammer>t?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
   if(id===174)return yuImpact('basic',rangedTiming[174].recovery/(1000*rate),d)
@@ -34,6 +34,10 @@ const ticks=seconds=>Math.max(1,Math.ceil(seconds*tickRate-1e-8))
 // fired projectile joins the list behind the tower and minion shots.
 export function laneContacts(g,u,m,d){
   const t=g.time,id=u.hero.id
+  if(id===537){
+    const {melee,delay}=thunderImpact(u,m,t,attackRate(u,t),d)
+    return {early:melee,at:[ticks(delay)]}
+  }
   if(id===538&&spearCount(u,t)){
     const n=spearCount(u,t),rate=attackRate(u,t)
     return {early:true,at:Array.from({length:spearHits[n]},(_,i)=>ticks(spearContact(n,i)/rate))}
@@ -55,7 +59,7 @@ export function laneContacts(g,u,m,d){
   }
   const delay=impactDelay(u,m,t,d)
   if(delay==null)return
-  return {early:id===110||id===537||id===114&&u.slam>t,at:[ticks(delay)]}
+  return {early:id===110||id===114&&u.slam>t,at:[ticks(delay)]}
 }
 
 // Each incoming shot affects only the first contact after it arrives.
@@ -102,7 +106,8 @@ export function laneForecast(g,u,m,d,start=0){
     const tick=ticks(time)+Number(contacts.early)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
     const raw=adjustedDamage(g,a,m,s.damage)
-    const amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary))
+    let amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary))
+    if(s.thunder&&s.bonus)amount+=adjustedDamage(g,a,m,s.bonus)*defenseMultiplier(a,m,g.time,true,true)
     // Ordinary attacks need only two totals. Do not wait for a finish
     // that requires slipping between two incoming shots within 200 ms.
     if(contacts.at.length===1){

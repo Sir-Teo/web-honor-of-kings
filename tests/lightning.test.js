@@ -64,7 +64,7 @@ test('both Devara forms attach preview bolts to the striking hand and skip melee
     animate(body,clip,time,legacy)
     draw(null,time,1,0,camera,0,time,null,i)
     const visible=body.children.filter(m=>m.visible&&parts.some(p=>p.name===m.name))
-    assert.equal(visible.length,i%2===0?1:0)
+    assert.equal(visible.length,i>=4?1:0)
     if(!visible.length)continue
     const origin=visible[0].position.clone().multiplyScalar(1.25)
     assert.ok(origin.distanceTo(new T.Vector3(side,height,forward))<.02,JSON.stringify({legacy,i,origin}))

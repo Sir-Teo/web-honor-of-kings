@@ -39,7 +39,7 @@ export function rangedPoint(s){
   if(s.handX==null)return s
   const d=Math.max(0,Math.hypot(s.v.x-s.x,s.v.y-s.y)-s.hitRadius)
   const k=s.travel?d/(d+s.travel):1
-  const front=(1-k)*s.hitRadius/(d+s.hitRadius)
+  const front=s.hitRadius?(1-k)*s.hitRadius/(d+s.hitRadius):0
   return {x:s.x+s.handX*k+(s.v.x-s.x)*front,y:s.y+s.handY*k+(s.v.y-s.y)*front}
 }
 function delayedHand([frame,last],samples,fraction){

@@ -44,7 +44,7 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0
     const extra=blend*(1/fit-1/zoom)
     return {zoom:1/(1/zoom+extra),rise:rise+extra*1.15-lift*blend}
   }
-  if(id===537&&index%2===0){
+  if(id===537&&index>=4){
     const {zoom=1,rise=0}=base||{}
     const span=Math.min(1,aspect)
     const reach=Math.abs(Math.sin(turn))*(1.4+span)+Math.abs(Math.cos(turn))*span+.53

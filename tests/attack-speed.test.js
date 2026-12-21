@@ -26,7 +26,7 @@ test('all heroes respect Chill and the stronger of two armor debuffs, including 
     const rate=1+(base-1-.2-.25)/2
     near(attackRate(u,0),rate)
     g.attack(u,e)
-    // Devara accelerates the punch when the victim is within 3.6 units.
+    // Devara accelerates the punch when the victim is within 3 units.
     near(u.next,period/rate*(id===537?.7:1))
     near(attackRate(u,1),1+(base-1-.2-.125)/2)
     near(attackRate(u,3),base)
@@ -129,7 +129,7 @@ test('haste and slows scale every opening contact while preserving the APK sampl
       g.attack(u,e)
       const {contact}=u.swingMotion
       assert.ok(contact>0&&contact<u.busy&&u.busy<u.next,hero.name)
-      const recovery={105:.45,114:.35,117:.35,129:.35,153:.4,167:.38,193:.4,538:.4}
+      const recovery={105:.45,114:.35,117:.35,129:.35,153:.4,167:.38,193:.4,537:.4,538:.4}
       near(u.busy,(hero.range>4&&hero.id!==537?.35:recovery[hero.id]??.5)/rate)
       const next=u.next
       clearSlows(u)

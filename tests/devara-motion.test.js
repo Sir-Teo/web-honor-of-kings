@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {playableClip} from '../web/models.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {devaraPose,thunderRecovery} from '../web/devara-motion.js'
 
 function load(id,extra){
   return Object.fromEntries(['Spell1','Spell2','Spell3',...extra].map(name=>
-    [name,JSON.parse(readFileSync('web/assets/'+id+'-'+name.toLowerCase()+'.json'))]))
+    [name,playableClip(id,name,JSON.parse(readFileSync('web/assets/'+id+'-'+name.toLowerCase()+'.json')))]))
 }
 const clips=load(537,['Idle',...thunderRecovery]),legacyClips=load('legacy',['Spell2_1'])
 function scene(){
@@ -26,19 +27,19 @@ function scene(){
 }
 const east={x:1,y:0}
 
-test('dash covers all 17 intervals in .24 seconds and branches with movement',()=>{
+test('dash covers all 16 intervals in .2 seconds and branches with movement',()=>{
   for(const move of [false,true]){
     const {g,u,sample}=scene()
     assert.ok(g.cast(u,0,east))
-    const pose=sample(.12,u.action)
+    const pose=sample(.1,u.action)
     assert.equal(pose.name,'Spell1')
-    assert.equal(pose.elapsed*30,8.5)
+    assert.equal(pose.elapsed*30,8)
     u.moving=move
     const branch=move?'Spell1_Run':'Spell1_Idle'
-    assert.equal(sample(.24,u.action).name,branch)
+    assert.equal(sample(.2,move?'Run':'Idle').name,branch)
     assert.equal(sample(.7,move?'Run':'Idle').name,branch)
     assert.equal(sample(.72,'Atk3'),undefined)
-    assert.equal(u.busy,.65)
+    assert.equal(u.busy,.2)
   }
 })
 
@@ -60,7 +61,7 @@ test('Judgment follows through on the matching rig and can be interrupted',()=>{
 test('Legacy lands once and a new cast immediately replaces the landing',()=>{
   const {g,u,sample}=scene()
   assert.ok(g.cast(u,2,east))
-  assert.equal(sample(.75,u.action).elapsed*30,23)
+  assert.equal(sample(.75,u.action).elapsed*30,22.5)
   assert.equal(sample(1.51,'Idle',true).name,'Spell3')
   assert.equal(sample(1.7,'Idle',true).name,'Spell3')
   g.time=1.72
@@ -88,8 +89,8 @@ test('rest, launch and braking use real elapsed time or ground distance as appro
 
 test('normal form uses controller timing and preserves idle phase through both blends',()=>{
   const {sample,m}=scene()
-  const start=61/30*4.8790178298950195
-  const end=start+230/30*.9819301962852478
+  const start=60/30*4.8790178298950195
+  const end=start+229/30*.9819301962852478
   const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,[a,b])
   assert.equal(sample(start-.01,'Idle'),undefined)
   near(sample(start+.025,'Idle').weight,.1)

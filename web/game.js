@@ -53,7 +53,7 @@ import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded,pas
 import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
-import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
+import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,advanceThunderWaves,landThunder,inPunchRange,punchInterval} from './devara.js'
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
@@ -157,7 +157,7 @@ export class Match{
     this.settings=settings
     this.difficulty=difficulty(level)
     this.seed=12345
-    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
+    this.time=0;this.units=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.thunderWaves=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
     this.input={move:{x:0,y:0},attack:false,aim:null}
     const teams=practiceOpponent?[[pick],[practiceOpponent]]:matchTeams(pick,pool)
     for(const team of [0,1]){
@@ -861,7 +861,7 @@ export class Match{
     if(v.hero?.id===112){v.hits=0;v.barrage=false}
     v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=v.shotReady=0
     v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
-    v.lightningDash=v.thunderWindup=null;v.thunderHit=0
+    v.lightningDash=v.thunderWindup=null;v.thunderUntil=v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.wingFinish=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     v.flux=null;v.bomb?.explode()
@@ -949,7 +949,7 @@ export class Match{
     u.face=emptyDash||dir(u,v);endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
-    const punch=u.hero?.id===537&&inPunchRange(u,v)
+    const punch=u.hero?.id===537&&inPunchRange(u,v,t)
     const barrage=u.hero?.id===112&&barrageReady(u)
     const interval=barrage?strafeDuration(rate):u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
     u.next=nextAttackAt(this,u,v,punch?punchInterval(interval):interval)
@@ -993,7 +993,7 @@ export class Match{
     if(u.hero?.id===112&&suppress(this,u,rate))return
     let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)
-    if(u.hero?.id===537)return thunderAttack(this,u,v,power)
+    if(u.hero?.id===537)return thunderAttack(this,u,v,power,rate)
     if(buildings(u)&&v.hero){
       power*=shotMultiplier(u)
       u.chain=(u.chain||0)+1
@@ -1875,6 +1875,7 @@ export class Match{
     heroVoice(this,u,'revive')
   }
   landShot(s){
+    if(s.thunder)return landThunder(this,s)
     if(s.venom)return this.monsterHit(s.u,s.v,s.damage)
     const t=this.time
     const v=s.v
@@ -2011,6 +2012,7 @@ export class Match{
       if(job.at<=t+1e-8)job.fn();else this.queue.push(job)
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
+    advanceThunderWaves(this)
     advanceJudgment(this,dt)
     advanceFeathers(this,dt)
     advanceFire(this,dt)

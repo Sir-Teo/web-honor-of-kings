@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
+import {rangedPoint} from './ranged.js'
 import {inSight} from './vision.js'
 
 // Each ribbon runs along local Z. Its UVs cross the ribbon on V, while
@@ -34,8 +35,15 @@ export function arc(pools,start,end,age,color,seed,reduced=false){
 export async function lightningEffects(scene,game){
   const pools=await lightningPools(scene)
   const start=new T.Vector3(),end=new T.Vector3()
-  return (visible,reduced)=>{
+  return (visible,reduced,flight=game)=>{
     const team=game.player.team
+    for(const s of flight.shots){
+      if(!s.thunder||!visible(s)||!inSight(game,s,team))continue
+      const p=rangedPoint(s)
+      start.set(s.boltX,s.boltHeight,s.boltY)
+      end.set(p.x,s.height,p.y)
+      arc(pools,start,end,Math.min(.65,(flight.time-s.flyAt)*1.5),'#9ffaff',Math.floor(s.flyAt*30),reduced)
+    }
     for(const f of game.fx){
       if(f.kind!=='bolt'||!visible(f.p)&&!visible(f.end))continue
       if(!inSight(game,f.p,team)&&!inSight(game,f.end,team))continue

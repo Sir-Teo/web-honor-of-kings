@@ -99,9 +99,9 @@ export function forecastDamage(g,v,u,hp,between){
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
   }
-  // Strafe and Devara's enhanced ranged strike bypass the primary
-  // damage hooks. Their weapon rolls still resolve once on contact.
-  const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v))
+  // Strafe rolls its weapon once. Devara's enhanced ranged strike
+  // bypasses both primary hooks and the on-hit weapon roll.
+  const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v,t))
   let contact=0
   const hit=(power,magic=false,secondary=false,arrows)=>{
     if(between){
@@ -159,7 +159,8 @@ function prediction(g,v,u,t,id,hit,apply,hp){
   const base=basePower(u,t)
   if(id===110)return hit(featherPower(u,base),true)
   if(id===537){
-    if(u.thunderHit>t)apply(enhancedDamage(u),true,!inPunchRange(u,v))
+    if(u.thunderHit>t)apply(enhancedDamage(u),true,!inPunchRange(u,v,t))
+    if(u.thunderHit>t&&!inPunchRange(u,v,t))return hit(base,false,true)
     return hit(base)
   }
   const {power,arrows}=strike(g,u,v,base)

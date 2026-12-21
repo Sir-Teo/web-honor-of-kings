@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {judgmentLayers} from './judgment-effects.js'
+import {dashDuration} from './devara-motion.js'
 import {judgmentPoint} from './devara.js'
 import {inSight} from './vision.js'
 
@@ -55,8 +56,8 @@ export function dashTraces(place,age,legacy,yaw,length){
   const dx=Math.sin(yaw),dz=Math.cos(yaw)
   for(const fraction of [0,.34,.68]){
     const distance=length*fraction
-    if(length-distance<1.6||age*length/.24-distance<.7)continue
-    const a=(age-.24*fraction)/.27
+    if(length-distance<1.6||age*length/dashDuration-distance<.7)continue
+    const a=(age-dashDuration*fraction)/.27
     if(a<=0||a>=1)continue
     const center=distance-.85
     place(key,center*dx,0,center*dz,1.25,.74*Math.min(1,a*5)*(1-a),0,yaw)

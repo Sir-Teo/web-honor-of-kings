@@ -1,5 +1,8 @@
+import {devaraActions} from './assets/devara-actions.js'
 import {runSeconds} from './locomotion.js'
 import {restTiming,thunderRates} from './assets/hero-transitions.js'
+
+export const dashDuration=devaraActions.dash.duration/1000
 
 // The alternate rig accelerates seven attacks. The eighth keeps its
 // own unmodified rate. This affects playback, never attack frequency.
@@ -35,7 +38,7 @@ export function devaraPose(u,m,a,t,legacy,distance){
   }
   if(!neutral){
     const age=t-cast.at
-    const length=a==='Spell1'?.24:a==='Spell2'?judgmentCast:1.5
+    const length=a==='Spell1'?dashDuration:a==='Spell2'?judgmentCast:1.5
     if(age<length||a!=='Spell1'||legacy||cast.legacy){
       return {name:a,elapsed:duration(a)*Math.min(1,age/length),yaw:a==='Spell3'?undefined:cast.yaw}
     }
@@ -51,7 +54,8 @@ export function devaraPose(u,m,a,t,legacy,distance){
       if(!moving&&m.last==='Spell3'&&!m.activeForm)start('Spell3')
       else if(!moving&&m.last==='Spell2'&&m.activeForm)start('Spell2_1')
     }else if(!m.activeForm){
-      if(m.last==='Spell2')start(moving?'Spell2_1_Run':'Spell2_1',t,moving)
+      if(m.last==='Spell1'&&cast?.action==='Spell1')start(moving?'Spell1_Run':'Spell1_Idle',cast.at+dashDuration,moving)
+      else if(m.last==='Spell2')start(moving?'Spell2_1_Run':'Spell2_1',t,moving)
       else if(moving&&['Idle','Run_Idle','Rest','Spell1_Idle','Spell2_1'].includes(m.last))start('Idle_Run',t,true)
       else if(!moving&&['Run','Idle_Run','Spell1_Run','Spell2_1_Run'].includes(m.last))start('Run_Idle')
       else if(!moving&&m.last==='Idle'&&!u.recall){

@@ -447,6 +447,7 @@ def devara():
         width, _, depth = unpack_from('<iii', shape[3])
         return dict(forward=forward, width=width, depth=depth)
 
+    windows = set()
     attacks = []
     for i, key in enumerate(('640f28bf169e761f', 'e789db4b55563465', '6617862e14c26c9a', '758a147987e1779b')):
         action = read('attack'+str(i+1), key)
@@ -476,6 +477,7 @@ def devara():
             (_, _, chain), = action.events(0xb693893c)
             assert integer(chain[4], 0) == 53700+(i+1)%3
             assert integer(chain[19], 0) == 53700
+            windows.add(integer(chain[3], 0))
         attacks.append(dict(close=integer(condition[4], 0), punch=punch, release=release,
                             recovery=recovery, box=box(action, 4 if i == 3 else 2)))
 
@@ -511,7 +513,8 @@ def devara():
         dashes.append(dict(duration=duration, distance=integer(dash[9], 0),
                            speed=integer(dash[20], 0), box=box(action, 2)))
     assert dashes[0] == dashes[1]
-    return dict(attacks=attacks, boltSpeed=integer(motion[22], 0), waves=waves,
+    comboWindow, = windows
+    return dict(attacks=attacks, comboWindow=comboWindow, boltSpeed=integer(motion[22], 0), waves=waves,
                 dash=dashes[0], sources=sources)
 
 

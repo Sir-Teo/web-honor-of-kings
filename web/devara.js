@@ -1,5 +1,6 @@
+import {devaraActions} from './assets/devara-actions.js'
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
-import {judgmentCast,judgmentRelease,thunderDuration} from './devara-motion.js'
+import {judgmentCast,judgmentRelease,dashDuration} from './devara-motion.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 export {thunderHands,judgmentRelease}
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
@@ -13,7 +14,6 @@ import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
-export const inPunchRange=(u,v)=>dist(u,v)<=3.6
 export const judgmentRadius=4,judgmentDelay=.35,judgmentSpeed=25
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
@@ -23,57 +23,145 @@ export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
-export function thunderTiming(u,v,t,length){
-  const enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t,melee=inPunchRange(u,v)
-  // Alternate left and right strikes separately for each stance.
-  const pair=(enhanced?2:0)+(melee?1:0)
-  const index=pair+(u.lastThunder===pair?4:0)
+const {attacks,waves,dash}=devaraActions
+const boltSpeed=devaraActions.boltSpeed/1000
+export const inPunchRange=(u,v,t)=>dist(u,v)<=attacks[u.thunderHit>t&&unit(v)?3:0].close/1000
+
+// A1, A2 and A3 advance one shared chain. Each action selects its punch
+// or lightning clip by range. The empowered action returns to A1.
+export function thunderTiming(u,v,t,rate){
+  const enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t,melee=inPunchRange(u,v,t)
+  const step=enhanced?3:u.thunderUntil>t?u.thunderStep:0
+  const action=attacks[step],index=melee?step:step+4
   const hand=thunderHands[+legacy][index]
-  const duration=thunderDuration(length,legacy,index)
-  return {enhanced,legacy,melee,pair,index,hand,duration,delay:duration*hand[0]/hand[1]}
+  const duration=action.recovery/(1000*rate)
+  const delay=(melee?action.punch:action.release)/(1000*rate)
+  return {enhanced,legacy,melee,step,index,hand,duration,delay}
 }
 
-export function thunderAttack(g,u,v,power){
+export function thunderImpact(u,v,t,rate,d){
+  const {delay,melee}=thunderTiming(u,v,t,rate)
+  return {delay:delay+(melee?0:d/boltSpeed),melee}
+}
+
+export function thunderAttack(g,u,v,power,rate){
   const t=g.time
-  const {enhanced,legacy,melee,pair,index,hand,duration,delay}=thunderTiming(u,v,t,u.busy-t)
-  g.cue(u,thunderSound(pair,legacy))
+  const {enhanced,legacy,melee,step,index,hand,duration,delay}=thunderTiming(u,v,t,rate)
+  g.cue(u,thunderSound((enhanced?2:0)+(melee?1:0),legacy))
   u.action=thunderClips[index]
-  u.lastThunder=u.lastThunder===pair?null:pair
+  u.thunderStep=enhanced?0:(step+1)%3
+  u.thunderUntil=t+devaraActions.comboWindow/1000
   u.busy=t+duration
-  const at=t+delay
+  const at=t+delay,offset=weaponOffset(u,at,hand)
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
-    at,action:u.action,offset:weaponOffset(u,at,hand)}
+    at,yaw:u.swingMotion.yaw,action:u.action,offset}
   u.swingMotion.legacy=legacy
+  u.swingMotion.releasePose=hand[0]/hand[1]
 }
 
+// Intersect enemy centers with the swept horizontal footprint. The primary
+// has a separate target lock, so it can never also receive a secondary hit.
+function sweep(g,u,start,dir,back,front,width,seen,hit){
+  for(const e of g.enemies(u,Math.hypot(front,width)+1e-8,start)){
+    if(!unit(e)||seen.has(e))continue
+    const x=e.x-start.x,y=e.y-start.y,along=x*dir.x+y*dir.y
+    if(along<back-1e-8||along>front+1e-8||Math.abs(x*dir.y-y*dir.x)>width+1e-8)continue
+    seen.add(e)
+    hit(e)
+  }
+}
+
+const edges=box=>[(box.forward-box.depth/2)/1000,(box.forward+box.depth/2)/1000,box.width/2000]
 export function advanceThunderAttack(g,u){
-  const {v,roll,life,melee,enhanced,legacy,power,hand,at,action,offset}=u.thunderWindup
+  const {v,roll,life,melee,enhanced,legacy,power,hand,at,yaw,action,offset}=u.thunderWindup
   if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action||g.concealed(v,u.team)){
     u.thunderWindup=null
     return
   }
   if(g.time+1e-8<at)return
   u.thunderWindup=null
-  const d=dist(u,v)
-  if(melee&&d>4.2)return
+  const profile=attacks[enhanced?3:0]
+  if(melee&&dist(u,v)>profile.close/1000+.6)return
   confirmShot(u,at,g.time)
-  const dx=(v.x-u.x)/(d||1),dy=(v.y-u.y)/(d||1)
+  const dir={x:Math.sin(yaw),y:Math.cos(yaw)}
   const start={x:u.x+offset.x,y:u.y+offset.y}
-  if(!melee){
-    const wrist=enhanced?{x:v.x-2*dx,y:v.y-2*dy}:v
-    g.effect('bolt',start,wrist,'#9ffaff',enhanced?.22:.32).height=hand[4]+fieldLift
+  const bonus=enhanced?enhancedDamage(u):0
+  const shot={u,v,life,roll,melee,enhanced,legacy,damage:power,bonus,sourceLife:u.life}
+  if(enhanced){
+    u.thunderHit=0
+    u.range=u.hero.range
   }
-  if(enhanced||melee)g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
-  if(unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
+  if(melee){
+    g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
+    if(unit(v))sweep(g,u,u,dir,...edges(profile.box),new Set([v]),e=>{
+      if(bonus)g.hurt(u,e,bonus,true,false,true,'Wish of the Living')
+      if(e.hp)g.hurt(u,e,power,false,false,true)
+    })
+    return landThunder(g,shot)
+  }
+
+  // The homing point starts at the caster. Interpolate the visible tip
+  // from the sampled hand to the target without shortening the flight.
+  g.shots.push({...shot,thunder:true,x:u.x,y:u.y,flyAt:at,travel:0,distance:dist(u,v),
+    speed:boltSpeed,boltX:start.x,boltY:start.y,boltHeight:hand[4]+fieldLift,
+    height:hand[4]+fieldLift,handX:offset.x,handY:offset.y,hitRadius:0,secondary:enhanced})
+  if(enhanced){
+    const wave=waves[+legacy]
+    const origin={x:u.x,y:u.y}
+    g.thunderWaves.push({u,origin,dir,wave,at,bonus,seen:new Set([v]),age:0})
+    const f=g.effect('fist',origin,origin,'#9ffaff',(wave.launch+wave.span)/1000,3)
+    Object.assign(f,{start:at,waveForm:+legacy,dx:dir.x,dy:dir.y})
+  }
+}
+
+function waveFront(wave,age){
+  const travel=Math.min(wave.travel,Math.max(0,age-wave.launch)*wave.speed/1000)
+  return (wave.forward+travel+wave.depth/2)/1000
+}
+
+export function thunderFist(f,t){
+  if(f.waveForm==null)return f.end
+  const wave=waves[f.waveForm],age=(t-f.start)*1000
+  if(age<wave.launch)return
+  const d=waveFront(wave,age)
+  return {x:f.p.x+f.dx*d,y:f.p.y+f.dy*d}
+}
+
+export function advanceThunderWaves(g){
+  if(!g.thunderWaves.length)return
+  g.thunderWaves=g.thunderWaves.filter(p=>{
+    const {u,origin,dir,wave,at,bonus,seen}=p
+    const age=(g.time-at)*1000
+    if(age+1e-6<wave.launch)return true
+    // Split a long tick at each width change so the wider end of the
+    // Legacy wave cannot retroactively hit someone beside its origin.
+    let last=p.age
+    for(const [i,[start,width]] of wave.widths.entries()){
+      const end=wave.widths[i+1]?.[0]??wave.launch+wave.span
+      if(start>age+1e-6||last>end)continue
+      const next=Math.min(age,end)
+      sweep(g,u,origin,dir,waveFront(wave,last)-wave.depth/1000,waveFront(wave,next),
+        width/2000,seen,e=>g.hurt(u,e,.75*bonus,true,false,true,'Wish of the Living'))
+      last=next
+    }
+    p.age=age
+    return age+1e-6<wave.launch+wave.span
+  })
+}
+
+export function landThunder(g,s){
+  const {u,v,roll,melee,enhanced,legacy,damage:power,bonus}=s
+  const sameLife=u.hp&&u.life===s.sourceLife
+  if(sameLife&&unit(v)&&(legacy||melee))resolve(u,legacy?2:1)
   const hp=v.hp,shield=shieldTotal(v,g.time)
   if(enhanced){
-    u.thunderHit=0;u.range=u.hero.range
-    restore(g,u,enhancedHeal(u))
-    const damage=enhancedDamage(u)
-    for(const e of g.enemies(u,legacy?5:3,v))if(unit(e))
-      g.hurt(u,e,damage*(melee||e===v?1:.75),true,false,!melee,'Wish of the Living')
+    if(sameLife)restore(g,u,enhancedHeal(u))
+    g.hurt(u,v,bonus,true,false,!melee,'Wish of the Living')
   }
-  basicHit(g,u,v,roll,power,false,false,enhanced&&!melee)
+  if(v.hp){
+    if(enhanced&&!melee)g.hurt(u,v,power,false,false,true)
+    else basicHit(g,u,v,roll,power,false,false,false)
+  }
   if(v.hp<hp||shieldTotal(v,g.time)<shield){
     const prefix=legacy?'537-legacy-':'537-'
     contact(g,v,melee&&enhanced?'537-close-enhanced-hit':prefix+(melee?'close-hit':'hit'))
@@ -103,7 +191,8 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       const end=destination(start,shift(start,v,spec.reach))
       const length=dist(start,end)
       Object.assign(u.thunderCast,{origin:start,length})
-      u.lightningDash={start,end,length,at:t,hit,power,seen:new Set()}
+      u.busy=t+dashDuration
+      u.lightningDash={start,end,length,at:t,hit,power,seen:new Set(),dir:v}
       shield(thunderShield(u),2.5)
     }else{
       u.busy=t+judgmentCast
@@ -137,23 +226,17 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   })
 }
 
-const dashDuration=.24
 export function advanceThunder(g,u){
-  const {start,end,length,at,seen,hit,power}=u.lightningDash
-  const f=Math.min(1,(g.time-at)/dashDuration)
-  const dx=end.x-start.x,dy=end.y-start.y
+  const {start,end,length,at,seen,hit,power,dir}=u.lightningDash
+  const age=g.time-at
   const from=dist(u,start)
-  u.x=start.x+f*dx;u.y=start.y+f*dy
-  for(const e of g.enemies(u,length+2,start)){
-    if(!unit(e)||seen.has(e))continue
-    const x=e.x-start.x,y=e.y-start.y
-    const projection=length?(x*dx+y*dy)/length:0
-    const lateral=length?Math.abs(x*dy-y*dx)/length:dist(start,e)
-    if(projection<from-1e-6||projection>length*f+1e-6||lateral>2)continue
-    seen.add(e)
-    hit(e,1,0,0,false,power)
-  }
-  if(f===1){
+  const travel=Math.min(length,age*dash.speed/1000)
+  const f=length?travel/length:1
+  u.x=start.x+f*(end.x-start.x)
+  u.y=start.y+f*(end.y-start.y)
+  const [back,front,width]=edges(dash.box)
+  sweep(g,u,start,dir,from+back,travel+front,width,seen,e=>hit(e,1,0,0,false,power))
+  if(age+1e-8>=dashDuration){
     u.sweepLandedAt=at+dashDuration
     u.lightningDash=null
   }

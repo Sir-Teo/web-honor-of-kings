@@ -371,7 +371,7 @@ test('backward seeks restore the hand offsets, flight and release times of basic
     }).sort((a,b)=>a[0]-b[0]),
     ...game.feathers.filter(s=>s.flight).map(({flight:f})=>[0,f.x,f.y,f.height])
   ]
-  for(const id of [109,110,152,174]){
+  for(const id of [109,110,152,174,537]){
     const g=new Match(heroes.find(h=>h.id===id)),u=g.player,v=g.heroes[5]
     g.wave=Infinity
     g.bot=g.defend=()=>{}

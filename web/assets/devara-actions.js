@@ -46,6 +46,7 @@ export const devaraActions={
       }
     }
   ],
+  "comboWindow": 5000,
   "boltSpeed": 25000,
   "waves": [
     {
