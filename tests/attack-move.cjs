@@ -62,12 +62,14 @@ async function run(){
         return game.input.focus===enemy
       }))
       await p.keyboard.press('x')
-      await p.keyboard.down('q')
+      // Hou Yi opens with Afterglow. A locked skill would spend a point instead of aiming.
+      assert.equal(await p.evaluate(()=>game.player.ranks[1]),1)
+      await p.keyboard.down('e')
       await p.keyboard.down('Control')
       await p.waitForFunction(()=>game.input.preview&&!game.input.movePreview)
       assert.match(await hint.innerText(),/to cast|Cooling down/)
       await p.mouse.click(x,y,{button:'right'})
-      await p.keyboard.up('q')
+      await p.keyboard.up('e')
       await p.waitForFunction(()=>game.input.movePreview&&!game.input.preview)
       if(hybrid){
         await p.touchscreen.tap(x,y)
