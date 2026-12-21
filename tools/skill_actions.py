@@ -361,6 +361,40 @@ def vaulting_shot(cast, volleys):
                 retreat=retreat, landing=landing, releases=releases)
 
 
+def yu_arrows(single, double):
+    def read(action, hits):
+        # Trigger tracks refer directly to the motion track for each
+        # impact. This excludes the conditional alternate flight on slot 3.
+        slots = []
+        for tag, data in action.tracks:
+            if tag == 0x353f4812 and integer(data, 10):
+                assert integer(data, 10) == 1 and data[18] == 1
+                slots.append(integer(data, 14))
+        strikes = [integer(p[14], 0) for _, _, p in action.events(0x353f4812) if 14 in p]
+        assert strikes == hits and len(slots) == len(hits)
+        spawns = {integer(p[0], 0): (t, p) for t, _, p in action.events(0xb0bf3fe9)}
+        shapes = {integer(p[0], 0): p for _, _, p in action.events(SHAPE)}
+        moves = dict(zip((i for i, (tag, _) in enumerate(action.tracks) if tag == MOTION),
+                         action.events(MOTION)))
+        result = []
+        for index in slots:
+            at, _, motion = moves[index]
+            slot = integer(motion[0], 0)
+            spawn, obj = spawns[slot]
+            shape = shapes[slot]
+            assert integer(motion[1], 0) == 1 and spawn <= at
+            assert integer(shape[1], 0) == 0
+            width, _, depth = unpack_from('<iii', shape[3])
+            side, _, forward = unpack_from('<iii', obj[26])
+            assert width == depth
+            result.append(dict(launch=at, speed=integer(motion[22], 0),
+                               forward=forward, side=side, depth=depth))
+        return result
+    basic, = read(single, [174000])
+    left, right = read(double, [174000, 174010])
+    return dict(basic=basic, left=left, right=right)
+
+
 def consort_yu():
     # The 610174 summon reuses Yu's sound and animation names but has
     # different launch times. Check the hero action IDs and both paths.
@@ -384,15 +418,17 @@ def consort_yu():
         else:
             releases.add(time)
     release, = releases
+    single = Action('295cf5c41bd33170')
+    double = Action('ac8e4ed15eae3bdf')
     oak = Action('e8fcbf169a46edd0')
     vault = Action('ae43e09f5cb29603')
     volleys = [Action(key) for key in (
         '4c41073b9e011e59', '4fcb4af2fdacaf64', '4ec7d8a9dc3e1da5',
         '4914b9a43bc35044', '4810475c1ad5271d', '4b9a8a137980b928')]
-    sources.update(oak=oak.source, vault=vault.source,
+    sources.update(single=single.source, double=double.source, oak=oak.source, vault=vault.source,
                    volleys=[v.source for v in volleys])
     return dict(attackRelease=release, passiveStart=passive_start,
-                oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
+                arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
 def write_asset(output, name, data, check):

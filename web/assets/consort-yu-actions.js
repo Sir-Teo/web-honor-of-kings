@@ -2,6 +2,29 @@
 export const consortYuActions={
   "attackRelease": 100,
   "passiveStart": 0,
+  "arrows": {
+    "basic": {
+      "launch": 0,
+      "speed": 15000,
+      "forward": 1000,
+      "side": 0,
+      "depth": 2000
+    },
+    "left": {
+      "launch": 0,
+      "speed": 20000,
+      "forward": 2000,
+      "side": 350,
+      "depth": 2000
+    },
+    "right": {
+      "launch": 143,
+      "speed": 20000,
+      "forward": 2000,
+      "side": -350,
+      "depth": 2000
+    }
+  },
   "oak": {
     "release": 660,
     "recovery": 750,
@@ -65,6 +88,14 @@ export const consortYuActions={
     "a4": {
       "key": "bf11c35f8d08dc9a",
       "sha256": "75b956c948507a015266e409e5309318c2e5e0e215ae18b8983bf7a48fe8151b"
+    },
+    "single": {
+      "key": "295cf5c41bd33170",
+      "sha256": "7f8b7327957deaf70af0846493d71d4316cfe799eaae0db2d95e25dabedce833"
+    },
+    "double": {
+      "key": "ac8e4ed15eae3bdf",
+      "sha256": "db5b7e4e427274209396ecdcff23815492989d274cca66493162f55c175e7d24"
     },
     "oak": {
       "key": "e8fcbf169a46edd0",
