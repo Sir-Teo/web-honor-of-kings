@@ -29,7 +29,7 @@ export function campDetails(g,c){
   return {name:campName(g,c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
 }
 
-export function bindCampGuide(button,g,resume){
+export function bindCampGuide(button,g,resume,onView){
   if(!button)return
   const dialog=button.closest('dialog')
   button.onclick=()=>{
@@ -70,11 +70,33 @@ export function bindCampGuide(button,g,resume){
     const choices=[...guide.querySelectorAll('[data-camp]')]
     const sides=[...guide.querySelectorAll('[data-side]')]
     const start=guide.querySelector('[data-start]'),info=guide.querySelector('.campInfo')
-    const blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
-      'Finish your current action first':''
-    if(blocked){start.disabled=true;start.textContent=blocked}
+    const action=start.textContent
+    let description
+    function refresh(){
+      const {buff}=selected
+      const blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
+        'Finish your current action first':''
+      start.disabled=!!blocked
+      if(start.textContent!==(blocked||action))start.textContent=blocked||action
+      if(guard&&!jungleProtected(g.time)){
+        guide.querySelector('.jungleRule')?.remove()
+        guide.querySelector('.jungleZones')?.remove()
+      }
+      choices.forEach((button,i)=>{
+        const label=button.querySelector('.campGold')
+        const price=soloCamp(g,allied[i]).gold+'g'
+        if(label.textContent!==price)label.textContent=price
+      })
+      const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
+      const effect=buff==='azure'?`${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
+        buff==='crimson'?`15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`:''
+      const html=`<strong>${name}</strong><span>${state}</span>
+        <small>${count>1?count+' monsters':'1 monster'} · <b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
+        ${effect?`<small>${golemBuffDuration}s · ${effect}</small>`:''}`
+      if(html!==description)info.innerHTML=description=html
+    }
     function choose(side,buff,focus=false){
-      if(guard){
+      if(guard&&jungleProtected(g.time)){
         const enemy=side!==g.player.team
         guide.classList.toggle('invade',enemy)
         guide.querySelector('.jungleRule').textContent=(enemy?'You':'Foes')+' deal 15% less damage until 4:00'
@@ -91,15 +113,11 @@ export function bindCampGuide(button,g,resume){
         b.tabIndex=active?0:-1
         if(active&&focus)b.focus({preventScroll:true})
       }
-      const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
-      const effect=buff==='azure'?`${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
-        buff==='crimson'?`15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`:''
-      info.innerHTML=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters':'1 monster'} · <b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
-        ${effect?`<small>${golemBuffDuration}s · ${effect}</small>`:''}`
+      refresh()
     }
     const back=()=>{
       guide.replaceWith(previous)
+      onView?.(null)
       dialog.scrollTop=scroll
       if(report)report.scrollTop=reportScroll
       button.focus({preventScroll:true})
@@ -149,6 +167,7 @@ export function bindCampGuide(button,g,resume){
       }
     }
     previous.replaceWith(guide)
+    onView?.(refresh)
     dialog.scrollTop=0
     choose(selected.side,selected.buff,true)
   }

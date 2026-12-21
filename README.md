@@ -1691,7 +1691,11 @@ After an Ace, nearby bots can join a wave sieging an exposed structure. They pre
 
 The top-right score shows both team scores and elapsed time above your kills, deaths and assists. The background, clock, sword, skull and assist icons come from the 12.1.1.10 APK score panel. Run `node tests/score-hud.cjs` for desktop and touch layout checks.
 
-Hold **Tab** or the score for 200 ms to see the live scoreboard. Keep walking with the joystick or keyboard while checking both teams. Hold **Shift** as well, or slide down from the score, to compare max HP, physical attack, magic attack, physical defense and magic defense. Release Shift or slide back up for equipment. Release the score or Tab to return to battle. A quick tap or keypress still pauses play for the detailed report.
+Hold **Tab** or the score for 200 ms to see the live scoreboard. Keep walking with the joystick or keyboard while checking both teams. Hold **Shift** as well, or slide down from the score, to compare max HP, physical attack, magic attack, physical defense and magic defense. Release Shift or slide back up for equipment. Release the score or Tab to return to battle.
+
+Tap the score or press **Tab** briefly to open the detailed report. In 5v5 the clock, combat, income and ground movement orders continue. The report releases held controls. Tap **Close** or press **Escape** to return. Use **Pause** to stop the match. The Practice report still pauses the field.
+
+The overview, statistics tables, ranks, signals, objectives and jungle map refresh during play. New payouts change the ranking without changing your sort direction. Keyboard focus follows the selected hero. The jungle map checks the selected camp’s visibility and the hero’s ability to start walking. Run `node tests/live-report.cjs` for touch and keyboard checks.
 
 Team totals include gold, destroyed towers and river bosses. The latter counts both forms of Tyrant and Overlord and the Tempest Dragon. Allied timers cover the common skill, ultimate, active equipment, roaming equipment and the three protection items shown around the level badge. Enemy timers show only your own estimates from Signals, marked with ~. The comparison uses the hero report’s build values rounded to whole numbers. Temporary effects and earned stacks are excluded.
 

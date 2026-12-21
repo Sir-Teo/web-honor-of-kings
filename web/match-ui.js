@@ -1,3 +1,4 @@
+import {displayTable} from './report-update.js'
 import {sideRewards} from './portal.js'
 import {soloRewards,allyClear} from './hunting.js'
 import {bossGold} from './river-rewards.js'
@@ -347,7 +348,7 @@ export function scoreboard(dialog,g,actions){
       ${done&&g.proficiency?`<button type="button" class="proficiencyGain" aria-keyshortcuts="P" aria-haspopup="dialog" aria-label="Match performance and proficiency" title="Match performance and proficiency (P)">${emblem(g.proficiency)}<b>+${earned(g.winner)}</b><span>Progress (P)</span></button>`:''}
       <strong>${g.score[0]}</strong>
       <div>${done?`<img alt="${title}" src="assets/${title.toLowerCase()}.png">`:'<b>Battle overview</b>'}
-      <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · ${time(g.time)}</small></div>
+      <small>${g.practice?'Practice':g.objectives.at(-1)?.name==='Surrender'?'Surrender':'Hero’s Gorge'} · ${g.difficulty} AI · <time>${time(g.time)}</time></small></div>
       <strong>${g.score[1]}</strong>
       ${done?'<button class="reportMvp" type="button" aria-label="View MVP" title="View MVP (V)" aria-keyshortcuts="V"><img src="assets/mvp.png" alt="">View<span> (V)</span></button>':''}
     </header>
@@ -362,6 +363,7 @@ export function scoreboard(dialog,g,actions){
   const progress=dialog.querySelector('.proficiencyGain')
   if(progress)progress.onclick=()=>showProgress(g,progress)
   reportKeys(dialog.querySelector('.results'))
+  let refresh,refreshCamp
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){
     signals.onclick=()=>{
@@ -399,6 +401,7 @@ export function scoreboard(dialog,g,actions){
     }
   }
   function select(i){
+    refresh=refreshCamp=null
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
     if(signals){
@@ -412,11 +415,11 @@ export function scoreboard(dialog,g,actions){
       return
     }
     if(i===4){
-      matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))
+      refresh=matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))
       return
     }
     if(i==='signals'){
-      report.innerHTML=signalBoard(g)
+      refresh=displayTable(report,()=>signalBoard(g))
       const jump=dialog.querySelector('#jumpTeam')
       const enemy=report.querySelector('.enemy')
       function atEnemies(){
@@ -429,36 +432,41 @@ export function scoreboard(dialog,g,actions){
         if(atEnemies())report.scrollTop=0
         else report.scrollTop+=enemy.getBoundingClientRect().top-report.getBoundingClientRect().top
       }
-      for(const button of report.querySelectorAll('[data-ping]')){
-        button.onclick=()=>{
-          const u=g.heroes[button.closest('[data-sender]').dataset.sender]
-          if(scoreSignal(g,u,button.dataset.ping))actions.resume()
-        }
+      report.querySelector('.pingBoards').onclick=e=>{
+        const button=e.target.closest('[data-ping]')
+        if(!button)return
+        const u=g.heroes[button.closest('[data-sender]').dataset.sender]
+        if(scoreSignal(g,u,button.dataset.ping))actions.resume()
       }
       report.querySelector('[data-ping="spell"]').focus({preventScroll:true})
       return
     }
     if(i===3){
-      combatPanel(report,g,time)
+      refresh=combatPanel(report,g,time)
       if(signals&&report.querySelector('.combatTabs'))dialog.querySelector('#scoreHint').textContent='T · Switch view'
       return
     }
     if(i===2){
-      report.innerHTML=riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
-      bindPitGuides(report,g,actions.drill)
-      bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill)
-      for(const button of report.querySelectorAll('[data-rally]')){
-        button.onclick=()=>{
+      const objectives=()=>riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      refresh=displayTable(report,objectives,()=>{
+        bindPitGuides(report,g,actions.drill)
+        bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill,update=>refreshCamp=update)
+        for(const button of report.querySelectorAll('[data-rally]')){
           const key=button.dataset.rally
-          if(key.startsWith('wave-')){
-            if(sendSignal(g,'wave',g.units[Number(key.slice(5))]))actions.resume()
-            return
+          // The units array is compacted after a death. Hold the target
+          // itself so the same index cannot send a call to another lane.
+          const wave=key.startsWith('wave-')&&g.units[Number(key.slice(5))]
+          button.onclick=()=>{
+            if(key.startsWith('wave-')){
+              if(wave&&visibleTroop(g,wave)&&sendSignal(g,'wave',wave))actions.resume()
+              return
+            }
+            const target=key.startsWith('structure-')?g.defenses[Number(key.slice(10))]:
+              key.startsWith('camp-')?g.camps[Number(key.slice(5))]:key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
+            if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()
           }
-          const target=key.startsWith('structure-')?g.defenses[Number(key.slice(10))]:
-            key.startsWith('camp-')?g.camps[Number(key.slice(5))]:key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
-          if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()
         }
-      }
+      })
       return
     }
     const withLead=g.time>0&&g.trend?.length>(done?1:0)
@@ -471,9 +479,9 @@ export function scoreboard(dialog,g,actions){
       if(signals&&i===1)dialog.querySelector('#scoreHint').textContent=j===metrics.length?'T · Gold / XP':'Kills / Deaths / Assists'
       content.className=j===metrics.length?'trends':'boards'
       report.scrollTop=0
-      if(j===metrics.length)economyChart(content,g,time)
+      if(j===metrics.length)refresh=economyChart(content,g,time)
       else{
-        content.innerHTML=boards(g,j,awards)
+        refresh=displayTable(content,()=>boards(g,j,awards))
         if(done&&j===-1)bindHighlights(content,g,awards,!!actions.back)
         for(const row of content.querySelectorAll('[data-player]')){
           row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,
@@ -503,4 +511,20 @@ export function scoreboard(dialog,g,actions){
   // focus on the dialog itself, outside the scoreboard's key handlers.
   tabs[0].focus({preventScroll:true})
   if(done&&(actions.back||actions.reveal))revealReport(dialog.querySelector('.results'),!!actions.back)
+  if(!actions.running)return
+  dialog.querySelector('#resume').textContent='Close'
+  const clock=dialog.querySelector('.results header time')
+  const scores=dialog.querySelectorAll('.results > header > strong')
+  let previous=g.time
+  return ()=>{
+    const second=matchSecond(g.time)!==matchSecond(previous)
+    if(!second&&g.time-previous<.2-1e-8)return
+    previous=g.time
+    if(second)clock.textContent=time(g.time)
+    if(refreshCamp)return refreshCamp()
+    scores.forEach((node,i)=>{
+      if(node.textContent!==String(g.score[i]))node.textContent=g.score[i]
+    })
+    refresh?.()
+  }
 }

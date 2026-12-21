@@ -436,17 +436,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(graphicsLost)button.title='Waiting for the browser to restore graphics'
     else button.removeAttribute('title')
   }
-  let liveShop
-  function closeShop(){
-    liveShop=null
-    document.querySelector('.shopPresets[open]')?.close()
+  let liveMenu
+  function closeMenu(){
+    liveMenu=null
+    document.querySelector('dialog[open] .copyBuild')?.closest('dialog').close()
+    document.querySelector('.shopPresets[open],.heroReport[open]')?.close()
     dialog.close()
   }
   function resume(){
     if(graphicsLost||document.hidden)return options()
     if(g.winner!==null)return
-    if(liveShop){
-      closeShop()
+    if(liveMenu){
+      closeMenu()
       nextHud=0
       return
     }
@@ -469,7 +470,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     dialog.showModal()
   }
   function pauseMatch(){
-    if(liveShop)closeShop()
+    if(liveMenu)closeMenu()
     paused=true
     clock.pause()
     awake.stop()
@@ -478,8 +479,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stopSounds()
   }
   function showScores(reveal=false){
-    if(!paused)pauseMatch()
-    scoreboard(dialog,g,{reveal,copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
+    const running=!g.practice&&g.winner===null
+    if(running)clear(true)
+    else if(!paused)pauseMatch()
+    liveMenu=scoreboard(dialog,g,{running,reveal,copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
   }
   function loadBattle(hero,spell,match){
@@ -526,7 +529,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // while focus belongs to the shop. Practice still freezes the field.
     if(g.practice)pauseMatch()
     else clear(true)
-    liveShop=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
+    liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
       liveClock:!g.practice&&matchTime,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{
@@ -1064,9 +1067,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       results()
       return
     }
-    if(e.key==='Control'&&!paused&&!liveShop&&!e.metaKey&&!e.altKey)held.add('control')
+    if(e.key==='Control'&&!paused&&!liveMenu&&!e.metaKey&&!e.altKey)held.add('control')
     if(e.metaKey||e.ctrlKey||e.altKey)return
-    if(e.key==='F2'&&!liveShop&&!e.shiftKey&&endingAt===null){
+    if(e.key==='F2'&&!liveMenu&&!e.shiftKey&&endingAt===null){
       if(e.repeat)return
       if(paused){
         if(dialog.open&&dialog.querySelector('.pauseMenu > dl:not([hidden])'))resume()
@@ -1076,10 +1079,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       return
     }
-    if(paused||liveShop){
+    if(paused||liveMenu){
       // In WebKit a mouse click can leave focus outside the command panel.
       if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open]')){
-        if(liveShop&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
+        if(liveMenu&&dialog.querySelector('.equipment')&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
         const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',
           y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[e.key.toLowerCase()]
         const command=selector&&dialog.querySelector(selector)
@@ -1482,7 +1485,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     updateScore()
     live.update()
     refreshShop()
-    liveShop?.()
+    liveMenu?.()
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
     if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'

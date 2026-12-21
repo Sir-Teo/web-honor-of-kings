@@ -1,3 +1,4 @@
+import {displayTable} from './report-update.js'
 import {wealth} from './equipment.js'
 import {art} from './heroes.js'
 
@@ -34,7 +35,7 @@ export function matchRanks(report,g,inspect){
   </table><p class="rankHelp"></p>`
   const buttons=[...report.querySelectorAll('[data-sort]')]
   const body=report.querySelector('tbody')
-  let selected,ascending
+  let selected,ascending,refresh
   function show(key){
     ascending=key===selected&&!ascending
     selected=key
@@ -45,7 +46,7 @@ export function matchRanks(report,g,inspect){
       else th.removeAttribute('aria-sort')
     }
     report.querySelector('.rankHelp').textContent=columns.find(c=>c[0]===key)[2]
-    body.innerHTML=rankedHeroes(g.heroes,key,ascending).map(row=>{
+    refresh=displayTable(body,()=>rankedHeroes(g.heroes,key,ascending).map(row=>{
       const {u,rank,index}=row
       const side=u.team?'Red':'Blue'
       return `<tr data-player="${index}" class="${side.toLowerCase()}${u===g.player?' you':''}">
@@ -55,9 +56,11 @@ export function matchRanks(report,g,inspect){
         ${columns.map(([id])=>`<td class="${id===key?'sortValue':''}">${id==='kda'?
           row.kda.toFixed(2)+'<small>'+u.kills+'/'+u.deaths+'/'+u.assists+'</small>':row[id].toLocaleString('en-US')}</td>`).join('')}
       </tr>`
-    }).join('')
-    for(const row of body.rows)row.onclick=()=>inspect(g.heroes[row.dataset.player])
+    }).join(''),()=>{
+      for(const row of body.rows)row.onclick=()=>inspect(g.heroes[row.dataset.player])
+    })
   }
   for(const button of buttons)button.onclick=()=>show(button.dataset.sort)
   show('gold')
+  return ()=>refresh()
 }
