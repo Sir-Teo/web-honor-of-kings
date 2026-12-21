@@ -1,4 +1,4 @@
-import {heroes,art,cardArt} from './heroes.js'
+import {heroes,art,cardPreview} from './heroes.js'
 import {heroBust,poseCards} from './gallery.js'
 import {alternateCards,chosenCard,hasCards,setCard} from './card-art.js'
 
@@ -34,7 +34,7 @@ export function cardPicker(dialog,initial,changed){
     choices=[[0,'Classic'],...alternateCards(h.id)]
     grid.setAttribute('aria-label',h.name+' cards')
     grid.innerHTML=choices.map(([id,title],i)=>`<button data-card="${id}" aria-keyshortcuts="${i+1}" aria-label="${title}${current===id?', equipped':''}">
-      ${heroBust(h,cardArt(h,id))}<b>${title}</b>${current===id?'<span>Equipped</span>':''}
+      ${heroBust(h,cardPreview(h,id))}<b>${title}</b>${current===id?'<span>Equipped</span>':''}
     </button>`).join('')
     buttons=[...grid.children]
     buttons.forEach((b,i)=>b.onclick=()=>preview(i))

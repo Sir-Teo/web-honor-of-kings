@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {alternateCards,setCard} from '../web/card-art.js'
 import {heroes,art,cardArt} from '../web/heroes.js'
 import {banMotion} from '../web/assets/ban-motion.js'
 
@@ -38,6 +39,20 @@ test('each hero has a matched square portrait and keeps any loading card separat
     assert.deepEqual(size(portrait),[100,100])
     if(card)assert.deepEqual(size(card),[180,280])
   }
+  const cards=new Set()
+  for(const h of heroes)for(const [id] of alternateCards(h.id)){
+    const original=art(h),classic=cardArt(h)
+    assert.ok(setCard(h.id,id))
+    assert.equal(art(h),original)
+    assert.equal(cardArt(h),'./assets/card-'+id+'.png')
+    assert.deepEqual(size(cardArt(h)),[180,280])
+    assert.ok(sources['card-'+id+'.png'])
+    assert.ok(!setCard(h.id,id+10000))
+    assert.ok(setCard(h.id,0))
+    assert.equal(cardArt(h),classic)
+    cards.add(id)
+  }
+  assert.equal(cards.size,5)
   assert.equal(keys.size,heroes.length)
   assert.equal(heroes.filter(cardArt).length,8)
 })

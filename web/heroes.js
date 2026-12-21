@@ -93,7 +93,8 @@ export function swapBotLanes(pick,pool,team,from,to){
 }
 
 // Keep the circular minimap icons separate from the taller loading portraits.
-export function cardArt(h,card=chosenCard(h.id)){
+export const cardArt=h=>cardPreview(h,chosenCard(h.id))
+export function cardPreview(h,card){
   if(card)return paintingUrl(card)
   if(h.id===110||h.id===537)return './assets/'+h.id+'-card.png'
   return paintedCards.has(h.id)?'./assets/'+h.id+'.png':null
