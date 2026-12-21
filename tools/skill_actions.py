@@ -431,6 +431,82 @@ def consort_yu():
                 arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
+def ranged_actions():
+    # The same skill family can have non-homing and conditional variants.
+    # Choose homing child actions by damage family and motion trigger.
+    casts = {
+        106: ('d99ba105ab6b3344', 'da1d012c28f94522', 'db217374295f8171'),
+        109: ('5993f431ab2ed0eb', '5a15545828f5e7c1', '5b19c6a02971c9b3'),
+        110: ('10faeec942dce2db', '1347c3812193662f', '157025f167f61d91'),
+        112: ('370daa500536d9a7', 'b4d3fac346e6857c', '35054ce1878bd2b8', 'b2280c54c0a027b7'),
+        118: ('52381a04a00d2749', '51b6badda3c193ed', '50b248952214505b', '576d4c2b25ecc3a5'),
+        142: ('64ac7ba7961928ee', 'e7262f3455fb7be3', '66b4d916148e4104'),
+        152: ('63f95cbb51a29479', 'e07ea92eb2331af3', '61738b4c93fc5dab'),
+        169: ('9b5b2ef5a9c4f41a', '980e5a3d4aa1fe88'),
+        174: ('3a2d2563c89d9964', 'b9d8a4118b0275d5', '38a753f4ca9eae91'),
+        184: ('eec1f8359c9a262e', '6dae7ce45fee5cbb', 'ecb99ac61e9c1668'),
+    }
+    missiles = {
+        106: ('4a5db5e4b88df03e', 'c95e92e23b00de60', 'c85e13833a9e519a'),
+        109: ('ca34a471b8c1aa21', '4936816f3bfb924b', '483602103a012638'),
+        112: ('2448611ed6ce5690', '27f6edb4951eaabb', 'a6652e3e541ae607', 'a115081213e3b58f'),
+        118: ('41f7daab336edb9a',),
+        142: ('77a3d7c3c50ba5fe',),
+        152: ('f0370c8622b6bc67', '6a2f738bf86a4a8b', 'eb9dd5bfd9f939a2'),
+        169: ('08965380daffc8bb', 'ab374bec19f5c3b2'),
+        184: ('7d15a480cffe85d6', '7ec40e6c0cab4f49', 'ff3271a04d3fda27'),
+    }
+    timings, flights, sources = {}, {}, {}
+    icicles = None
+    for hero, keys in casts.items():
+        sources[hero] = []
+        for key in keys:
+            a = Action(key)
+            sources[hero].append(a.source)
+            assert any(integer(p[19], 0)//100 == hero for _, _, p in a.events(0xb693893c, selectors=True))
+            recovery = max(at+d for at, d, _ in a.events(0x6c29c8ce, selectors=True))
+            assert max(at for at, _, _ in a.events(0x0d544a85, selectors=True)) == recovery
+            shots = sorted((t, text(p[3]).lower()) for t, _, p in a.events(LAUNCH, selectors=True))
+            assert all('/prefab_hero/'+str(hero)+'_' in path for _, path in shots)
+            if len(shots) > 1:
+                assert hero == 152 and [text(p[1]) for _, _, p in a.events(0x9ff39e9b, selectors=True)] == ['Atk3']
+                assert [path.split('/')[-1] for _, path in shots] == ['a3b21', 'a3b11', 'a3b31']
+                icicles = [t for t, _ in shots]
+            assert 0 < shots[-1][0] < recovery <= a.duration
+            timing = dict(release=shots[-1][0], recovery=recovery)
+            assert timings.setdefault(hero, timing) == timing
+        for child in missiles.get(hero, ()):
+            a = Action(child)
+            sources[hero].append(a.source)
+            (start, _, motion), = a.events(MOTION, selectors=True)
+            assert start == 0 and integer(motion[1], 0) == 1
+            (hit,) = [integer(p[14], 0) for _, _, p in a.events(0x353f4812, selectors=True) if 14 in p]
+            assert hit//1000 == hero and hit%1000 <= 30
+            (_, _, origin), = a.events(0xb0bf3fe9, selectors=True)
+            (_, _, shape), = a.events(SHAPE, selectors=True)
+            assert integer(shape[1], 0) == 0
+            assert origin[0] == shape[0] == motion[0]
+            width, _, depth = unpack_from('<iii', shape[3])
+            side, _, forward = unpack_from('<iii', origin[26])
+            assert width == depth and side == 0
+            flight = dict(speed=integer(motion[22], 0), forward=forward, depth=depth)
+            assert flights.setdefault(hero, flight) == flight
+    assert icicles is not None
+    feathers = []
+    for key in ('057c7946774441fb', '803f500cd2fea051', '00d358d4522a0646'):
+        a = Action(key)
+        sources[110].append(a.source)
+        (_, _, motion), = a.events(MOTION)
+        (_, _, origin), = a.events(0xb0bf3fe9)
+        (_, _, shape), = a.events(SHAPE)
+        assert {integer(p[88], 0) for _, _, p in a.events(CONTACT)} == {110000, 110002}
+        side, _, forward = unpack_from('<iii', origin[26])
+        width, _, depth = unpack_from('<iii', shape[3])
+        feathers.append(dict(speed=integer(motion[22], 0), distance=integer(motion[16], 0),
+                             side=side, forward=forward, width=width, depth=depth))
+    return dict(timings=timings, flights=flights, feathers=feathers, icicles=icicles, sources=sources)
+
+
 def melee_actions():
     # Group by basic skill family, including alternate critical and suit
     # tracks. The action duration includes an animation tail. Contact and
@@ -568,6 +644,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'ranged-actions.js', 'rangedActions', ranged_actions(), check)
     write_asset(ASSETS/'melee-actions.js', 'meleeActions', melee_actions(), check)
     write_asset(ASSETS/'battlefield-actions.js', 'battlefieldActions', battlefield(), check)
     write_asset(ASSETS/'hou-yi-actions.js', 'houYiActions', hou_yi(), check)
