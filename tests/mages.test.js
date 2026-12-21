@@ -299,6 +299,10 @@ test('Angela bots lead with Chaos Cinders and turn a channel only toward visible
   g.bot=()=>{}
   e.y=55
   g.tick(.1)
+  assert.equal(p.face.y,0)
+  g.tick(.1)
+  assert.equal(p.face.y,0)
+  g.tick(.1)
   assert.ok(p.face.y>0&&p.face.y<.32)
   const heading={...p.face}
   e.hiddenUntil=g.time+3

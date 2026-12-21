@@ -53,6 +53,7 @@ import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
+import {beamAim} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
@@ -2132,12 +2133,7 @@ export class Match{
       if(t<u.beam){
         let aim
         if(u===this.player)aim=this.input.beamAim||this.input.move
-        else{
-          const target=this.enemies(u,shape(u.hero,2).reach)
-            .filter(e=>e.hero&&!this.concealed(e,u.team)&&!(e.invulnerable>t))
-            .sort((a,b)=>dist(a,u)-dist(b,u))[0]
-          if(target)aim=dir(u,target)
-        }
+        else aim=beamAim(this,u)
         if(aim&&(aim.x||aim.y)){
           const from=Math.atan2(u.face.y,u.face.x),angle=Math.atan2(aim.y,aim.x)-from
           const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
