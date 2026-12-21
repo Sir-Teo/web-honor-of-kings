@@ -27,9 +27,10 @@ bindings={
 def read(role,key,kind):
     return next(o for o in UnityPy.load(source('liu-shan/rotor/'+role,key)).objects if o.type.name==kind)
 
-def image(name):
-    key,stream=images[name]
-    obj=read(name+'/Texture2D',key,'Texture2D')
+def image(name,pair=None,group='rotor'):
+    key,stream=pair or images[name]
+    data=source('liu-shan/'+group+'/'+name+'/Texture2D',key)
+    obj=next(o for o in UnityPy.load(data).objects if o.type.name=='Texture2D')
     tex=obj.read()
     file='mech-'+name+'.png'
     raw=source(file,stream)
