@@ -19,6 +19,23 @@ export const luBuActions={
     "width": 7000,
     "depth": 7000
   },
+  "leap": {
+    "windup": 600,
+    "travel": 390,
+    "speed": 28000,
+    "launch": 500,
+    "radius": 5300,
+    "landing": 1500,
+    "follow": 1800,
+    "active": 5000,
+    "interval": 100
+  },
+  "sweep": {
+    "contact": 300,
+    "active": 500,
+    "interval": 500,
+    "clip": 1000
+  },
   "sources": [
     {
       "key": "6804a1f39a2c0dcd",
@@ -43,6 +60,30 @@ export const luBuActions={
     {
       "key": "783f7ce00aed9890",
       "sha256": "be0cebffd814f91378a12d91483c5b356980757ed123d48228fce99662e34818"
+    },
+    {
+      "key": "2e4bc17cdc062835",
+      "sha256": "53c64bdda7a2643baea16364d14262bb7222972afc9bf1ca06d5af7f199906bb"
+    },
+    {
+      "key": "7f9e8d9bcd0f6d1a",
+      "sha256": "bd724cd3d3e35ba0120303bec624048a07f19b04441815622861b2ea650f1de5"
+    },
+    {
+      "key": "bef1e361ccc2cfba",
+      "sha256": "13f2c217dfaf1aa2bcb2039cf19660052aa01531266a2e580973051d889d95e1"
+    },
+    {
+      "key": "3d9d63108fe53a22",
+      "sha256": "ad0c80c94403621c561f6bdf337e641beea05e5aa6313e676707d3f288a59227"
+    },
+    {
+      "key": "bc6b12f3ce1cec9d",
+      "sha256": "c89f527a272058c1cdcbb130da3951e6f2880594fa75c5e3c17d7ca7d8e2507e"
+    },
+    {
+      "key": "6d6e58d41fe8a716",
+      "sha256": "a02c00adf3c08f56a8fec1526d41d2da3c6b568124772109d1b2c9a972f04a89"
     }
   ]
 }

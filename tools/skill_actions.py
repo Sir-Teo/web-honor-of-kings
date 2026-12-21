@@ -1434,7 +1434,66 @@ def lu_bu():
     width, _, depth = unpack_from('<iii', p[3])
     assert x == y == 0
     soul.update(clip=cast.duration, recovery=attack_lock(cast), forward=forward, width=width, depth=depth)
-    return dict(slash=first, soul=soul, sources=sources)
+    def leap(key, follow):
+        a = read(key)
+        launches = {text(p[3]).lower(): t for t, _, p in a.events(LAUNCH)}
+        begin = launches[root+'u1b1']
+        assert begin == launches[root+'u1b2']
+        swing = launches[root+follow]
+        (move, span, motion), = a.events(0xd7ed222f, {25: '_TargetPos'})
+        assert all(t == 0 and d == move for t, d, _ in a.events(WINDUP))
+        (start, land, warning), = a.events(0xb0bf3fe9, {9: '_TargetPos'})
+        (at, duration, clip), = a.events(0x9ff39e9b, exclude=(12311,))
+        assert start == at == 0 and text(clip[1]) == 'Spell3_1' and duration == swing
+        (end, _, _), = a.events(0x0d544a85)
+        assert end == swing and move+span <= land < swing
+        assert [(t, t+d) for t, d, _ in a.events(0x83c28ced)][0] == (land, end)
+        return dict(windup=move, travel=span, speed=integer(motion[20], 0), launch=begin,
+                    radius=integer(warning[44], 0), landing=land, follow=swing)
+
+    jump = leap('2e4bc17cdc062835', 'u1b0')
+    alternate = leap('7f9e8d9bcd0f6d1a', 'u11b0')
+    assert jump == alternate
+
+    def circle(a, slot, when):
+        (at, _, shape), = a.events(SHAPE)
+        assert at == when and integer(shape[0], 0) == slot
+        assert integer(shape[11], 0) == jump['radius']
+
+    def field(key, effect):
+        a = read(key)
+        circle(a, 2, 0)
+        (start, length, position), = a.events(0xb0bf3fe9, {9: '_TargetPos'})
+        assert start == 0 and integer(position[0], 0) == 2
+        (delay, active, hit), = [(t, d, p) for t, d, p in a.events(CONTACT)
+                                 if 88 in p and integer(p[88], 0) == effect]
+        assert delay+jump['launch'] == jump['landing'] and integer(hit[0], 0) == 2
+        assert delay+active <= length
+        return active, integer(hit[6], 0)
+
+    launch_active, launch_interval = field('bef1e361ccc2cfba', 123390)
+    assert launch_active < launch_interval
+    active, interval = field('3d9d63108fe53a22', 123310)
+    assert active % interval == 0
+    jump.update(active=active, interval=interval)
+
+    def sweep(key, effect):
+        a = read(key)
+        hit = contact(a, (effect,), slot=4)
+        circle(a, 4, hit['contact'])
+        # The second clip places the hit volume on the caster, without
+        # the target-position binding used by both stationary fields.
+        (t, d, position), = a.events(0xb0bf3fe9)
+        assert (t, d) == (hit['contact'], hit['active']) and integer(position[0], 0) == 4
+        assert integer(position[1], 0) == 0 and unpack_from('<iii', position[26]) == (0, 500, 0)
+        (start, length, clip), = a.events(0x9ff39e9b, exclude=(12311,))
+        assert start == 0 and text(clip[1]) == 'Spell3_2' and length == a.duration
+        return dict(**hit, clip=length)
+
+    spin = sweep('bc6b12f3ce1cec9d', 123300)
+    enchanted = sweep('6d6e58d41fe8a716', 123320)
+    assert spin == enchanted
+    return dict(slash=first, soul=soul, leap=jump, sweep=spin, sources=sources)
 
 
 def write_asset(output, name, data, check):
