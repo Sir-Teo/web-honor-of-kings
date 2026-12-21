@@ -99,19 +99,19 @@ test('a losing trade falls back on a live allied tower and gives way to a dive o
   assert.equal(u.regroupUntil,0)
 })
 
-test('a regrouping hero steps back inside XP range after Dew without pursuing a dive',()=>{
-  for(const mode of ['safe','dive','critical','expired','hidden']){
+test('a regrouping hero steps back inside XP range during Dew or Recovery without pursuing a dive',()=>{
+  for(const mode of ['safe','recovery','dive','critical','expired','hidden']){
     const {g,u,enemy,creep}=lane()
     const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
     const m=creep(60.5,100)
     Object.assign(tower,{x:51,y:50,focus:m})
     Object.assign(u,{hp:u.max*(mode==='critical'?.24:.5),regroupUntil:83,
-      dewUntil:mode==='expired'?80:85,recoveryReady:100})
+      dewUntil:mode==='expired'||mode==='recovery'?80:85,recoverUntil:mode==='recovery'?85:0,recoveryReady:100})
     enemy.x=mode==='dive'?56:63
     g.concealed=h=>h===m&&mode==='hidden'
     assert.ok(dist(u,m)>10)
     for(let n=0;n<18;n++)g.bot(u,1/30)
-    if(mode==='safe'){
+    if(mode==='safe'||mode==='recovery'){
       assert.ok(dist(u,m)<=10)
       assert.ok(dist(u,tower)<2)
       const xp=u.xp
@@ -177,4 +177,39 @@ test('a marksman trading under tower walks into range of a lone caster between s
       assert.ok(u.xp>0)
     }else assert.ok(dist(u,m)>=before,mode)
   }
+})
+
+test('a nearby minion does not hide a losing trade from the lane bot',()=>{
+  const {g,u,enemy,creep}=lane()
+  const tower=g.defenses.find(d=>d.team===0&&d.tier===3&&d.lane===u.lane)
+  Object.assign(tower,{x:33,y:50})
+  const minion=creep(50,1000)
+  u.hp=u.max*.4
+  u.heroCombat=g.time-4
+  assert.equal(g.target(u,14),minion)
+  assert.equal(regroup(g,u,minion),undefined)
+  u.heroCombat=g.time-1
+  g.concealed=h=>h===enemy
+  assert.equal(regroup(g,u,minion),undefined)
+  g.concealed=()=>false
+  g.focusCall={target:enemy,life:enemy.life,until:82}
+  assert.equal(regroup(g,u,minion),undefined)
+  g.focusCall=null
+  assert.equal(regroup(g,u,minion),tower)
+})
+
+test('an outnumbered laner breaks off earlier while even trades and unseen reinforcements stay playable',()=>{
+  const {g,u,enemy}=lane()
+  const tower=g.defenses.find(d=>d.team===0&&d.tier===3&&d.lane===u.lane)
+  Object.assign(tower,{x:33,y:50})
+  const other=g.heroes[6]
+  Object.assign(other,{x:54,y:50})
+  u.hp=u.max*.65
+  g.concealed=h=>h===other
+  assert.equal(regroup(g,u,enemy),undefined)
+  g.concealed=()=>false
+  u.hp=u.max*.7
+  assert.equal(regroup(g,u,enemy),undefined)
+  u.hp=u.max*.65
+  assert.equal(regroup(g,u,enemy),tower)
 })

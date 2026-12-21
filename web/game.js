@@ -24,7 +24,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1367,10 +1367,11 @@ export class Match{
     }
     return true
   }
-  walkTo(u,goal,dt){
+  walkTo(u,goal,dt,pursue=false){
     // Stop at a bend even if haste would take us past it in one tick.
     const next=waypoint(u,goal)
-    this.walk(u,dir(u,next),dt,dist(u,next))
+    const heading=dir(u,next),limit=dist(u,next)
+    this.walk(u,pursue&&u.hero?pursuitHeading(this,u,heading,dt,limit):heading,dt,limit)
   }
   walkSpeed(u,v=u.face,t=this.time){
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
@@ -1610,26 +1611,26 @@ export class Match{
     if(holding&&!v)return
     if(plan&&v===plan.target){
       if(plan.finish){this.attack(u,v);return}
-      if(plan.collect){this.walkTo(u,plan.collect,dt);return}
+      if(plan.collect){this.walkTo(u,plan.collect,dt,true);return}
     }
     if(v){
       const d=dist(u,v)
       if(u.hero&&d>2.5&&wouldReset(v,u)){
-        this.walkTo(u,v,dt)
+        this.walkTo(u,v,dt,true)
         return
       }
       if(u.hurricane&&!buildings(v)){
         // Keep the target inside the high-damage annulus. A full dash at
         // point-blank range would leave the target behind the next rotation.
         if(v.hero&&d>=8.3&&d<=9.5&&this.cast(u,0,dir(u,v)))return
-        if(d>4.5)this.walkTo(u,v,dt)
+        if(d>4.5)this.walkTo(u,v,dt,true)
         else if(d<3.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
         return
       }
       if(u.hero?.id===153&&v.hero){
         if(d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
         if(u.fade>t&&d>u.range){
-          this.walkTo(u,v,dt)
+          this.walkTo(u,v,dt,true)
           return
         }
       }
@@ -1651,7 +1652,7 @@ export class Match{
       if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&(t>u.busy||released)&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
-          else this.walkTo(u,v,dt)
+          else this.walkTo(u,v,dt,true)
           return
         }
         for(const i of rotation(this,u,v,d)){
@@ -1666,7 +1667,7 @@ export class Match{
         else this.attack(u,v)
       }else{
         if(u.hero&&v.hero)stealSpeed(this,u,v)
-        this.walkTo(u,v,dt)
+        this.walkTo(u,v,dt,true)
       }
       return
     }

@@ -45,6 +45,31 @@ function unsupported(g,u,x,y){
     Math.hypot(x-t.x,y-t.y)<=t.range&&!covered(g,t))
 }
 
+// An enemy can be outside a tower on the far side of its firing arc.
+// Test the actual next step, including wall sliding, before walking a
+// chord through the ring. Keep the direction along the edge toward the bend.
+export function pursuitHeading(g,u,heading,dt,limit){
+  for(const d of g.defenses){
+    if(!d.hp||d.team===u.team||d.stun>g.time)continue
+    const x=u.x-d.x,y=u.y-d.y,r=d.range+Math.min(8*dt,limit)
+    if(x*x+y*y>r*r||covered(g,d))continue
+    const radius=Math.hypot(x,y)
+    if(radius<=d.range)continue // siege() is already handling the exit
+    const safe=v=>{
+      const p={x:u.x,y:u.y}
+      travel(p,v,Math.min(limit,dt*g.walkSpeed(u,v)))
+      return dist(p,d)>d.range
+    }
+    if(safe(heading))continue
+    const cross=x*heading.y-y*heading.x
+    if(Math.abs(cross)<1e-8)return null
+    const sign=Math.sign(cross)/radius
+    const tangent={x:-y*sign,y:x*sign}
+    return safe(tangent)?tangent:null
+  }
+  return heading
+}
+
 // Use the same terrain and cast targets as the player's skill guides.
 // A target outside the ring can still draw a fixed-length dash inside it.
 export function unsafeEngage(g,u,i,aim,opponent){

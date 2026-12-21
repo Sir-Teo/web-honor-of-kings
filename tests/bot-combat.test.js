@@ -459,3 +459,48 @@ test('a bot retreats before the last covering minion falls and waits beyond the 
     assert.equal(m.hp,450)
   }
 })
+
+test('bots pursue around the firing arc while manual movement and covered paths can cross it',()=>{
+  for(const mode of ['open','covered','disabled','manual']){
+    const {g,u,e,act}=duel(123,5)
+    const d=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+    Object.assign(d,{x:50,y:60.01,range:10})
+    e.y=51
+    u.cd=[120,120,120]
+    const distance=a=>Math.hypot(a.x-d.x,a.y-d.y)
+    assert.ok(distance(u)>10&&distance(e)>10)
+    if(mode==='covered')g.add(0,'minion',d,3000,20,2)
+    if(mode==='disabled')d.stun=g.time+2
+    if(mode==='manual'){
+      g.player=u
+      g.walkTo(u,e,1/30)
+    }else act()
+    assert.ok(u.x>50,mode)
+    if(mode!=='open'){
+      assert.ok(distance(u)<10,mode)
+      continue
+    }
+    for(let i=0;i<10;i++){
+      g.time+=1/30
+      act()
+      assert.ok(distance(u)>10)
+      g.defend(d)
+      assert.notEqual(d.focus,u)
+    }
+    assert.ok(u.x>51)
+  }
+})
+
+test('an unsupported disabler budgets the walk out before a tower reactivates',()=>{
+  const {g,u}=duel(114)
+  const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+  Object.assign(tower,{x:54,y:50,range:10,stun:g.time+3,next:g.time})
+  assert.equal(siege(g,u,tower),null)
+  tower.stun=g.time+1
+  assert.equal(siege(g,u,tower),'leave')
+  tower.next=g.time+4
+  assert.equal(siege(g,u,tower),null)
+  tower.next=g.time
+  g.add(0,'minion',tower,3000,20,2)
+  assert.equal(siege(g,u,tower),null)
+})

@@ -112,9 +112,15 @@ function losingCover(g,d,u,gap){
 export function siege(g,u,target){
   let push=null
   for(const d of g.defenses){
-    if(!d.hp||d.team===u.team||d.stun>g.time)continue
+    if(!d.hp||d.team===u.team)continue
     const gap=dist(d,u)-d.range
     if(gap>1.2)continue
+    if(d.stun>g.time){
+      // Disrupt can expire while the last covering minion is already gone.
+      // Leave enough time to walk clear before the next possible shot.
+      const window=Math.max(d.stun,d.next||0)-g.time
+      if(covered(g,d)||window>.5+Math.max(0,.5-gap)/speedToward(g,u,d,true))continue
+    }
     if(gap<=0&&d.focus===u)return 'leave'
     if(!covered(g,d)||losingCover(g,d,u,gap)){
       if(gap<=0)return 'leave'

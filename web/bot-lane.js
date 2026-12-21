@@ -75,7 +75,7 @@ export function canResumeLane(g,u){
 // A tower can finish a minion just beyond XP range while its laner
 // heals behind it. Stay under cover, and never step up into a dive.
 export function towerFarm(g,u,d){
-  if(u.hp<u.max*.3||!(u.dewUntil>g.time||u.sharedDewUntil>g.time))return
+  if(u.hp<u.max*.3||!(u.dewUntil>g.time||u.sharedDewUntil>g.time||u.recoverUntil>g.time))return
   const m=d.focus
   if(m?.kind!=='minion'||m.flight||!targetable(m,g.time)||dist(u,d)>6||
     dist(d,m)>d.range||g.concealed(m,u.team))return
@@ -90,14 +90,23 @@ export function regroup(g,u,current){
   if(current?.hero&&focusBonus(g,u,current))return
   const active=u.regroupUntil>g.time
   if(!active){
-    if(u.hp>=u.max*.55||!current?.hero)return
+    // Leave an extra health margin when several enemies can hit us
+    // together. In a fair trade, keep farming down to the usual threshold.
+    if(u.hp>=u.max*.7)return
+    // A closer minion or tower can win target selection during a trade.
+    // Check for a visible opponent still in reach before staying to farm.
+    if(!current?.hero){
+      if(!(u.heroCombat>g.time-3))return
+      current=g.target(u,12,false,true)
+      if(!current||focusBonus(g,u,current))return
+    }
     let allies=0,enemies=0
     for(const h of g.heroes){
       if(!h.hp||dist(h,u)>12)continue
       if(h.team===u.team)allies++
       else if(!g.concealed(h,u.team))enemies++
     }
-    if(enemies<=allies&&current.hp/current.max<u.hp/u.max+.2)return
+    if(enemies<=allies&&(u.hp>=u.max*.55||current.hp/current.max<u.hp/u.max+.2))return
   }
   const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
   if(!tower||dist(u,tower)>30)return
