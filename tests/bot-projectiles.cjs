@@ -26,7 +26,10 @@ async function run(){
             window.enemy=this.heroes[5]
             this.bot=(u,t)=>{if(u===enemy)think(u,t)}
             Object.assign(this.player,{x:shots==='rockets'?34:36,y:50,ranks:[1,1,1],level:4})
-            Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:8,nextShop:Infinity})
+            // A full center-line escape requires 800 effective movement points.
+            // 1,055 raw is the start of the 800-point hard cap.
+            Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:10.55,nextShop:Infinity})
+            if(this.walkSpeed(enemy)!==8)throw Error('Expected maximum walking speed')
             window.motion=[]
           }
           if(window.finished)return

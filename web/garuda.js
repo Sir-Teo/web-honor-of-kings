@@ -32,10 +32,11 @@ export function clearDread(u){
   if(u.hero)refreshGear(u)
 }
 
-export function flee(u,t,dt){
+export function flee(g,u,dt){
+  const t=g.time
   if(!(u.fearUntil>t)||u.indomitable>t||u.launchedUntil>t||u.frozen>t||u.petrifiedUntil>t)return
   u.face=u.fleeDir
-  walkGround(u,u.face,u.speed*dt)
+  walkGround(u,u.face,g.walkSpeed(u)*dt)
 }
 
 export function scatter(g,u){

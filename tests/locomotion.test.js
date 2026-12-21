@@ -49,12 +49,12 @@ test('sliding tracks the wall and stops at contact without rotating skill aim',(
 })
 
 test('fear advances the cycle while relocation and knockback leave it alone',()=>{
-  const u=new Match(heroes[0]).player
-  Object.assign(u,{fearUntil:1,fleeDir:east})
-  flee(u,0,.1)
+  const g=new Match(heroes[0]),u=g.player
+  Object.assign(u,{fearUntil:1,fleeDir:east,slow:1})
+  flee(g,u,.1)
   travel(u,east,1)
   u.x+=40
-  near(runSeconds(u),.1)
+  near(runSeconds(u),g.walkSpeed(u)*.1/u.speed)
 })
 
 test('only grounded runs including charge and armor use distance',()=>{

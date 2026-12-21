@@ -56,17 +56,18 @@ test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
 test('bots can dodge the slowing tip of Soul Impact but never read the windup',()=>{
   for(const distance of [15,13,16]){
     const {g,bot,cast,tick}=setup(109,distance)
-    bot.speed=8
+    bot.speed=8 // 672.5 effective points after the curve
+    bot.y=50.45
     bot.nextShop=Infinity
     cast(0)
     tick(13)
     assert.ok(g.dajiShots[0].drawing)
-    assert.equal(bot.y,50)
+    assert.equal(bot.y,50.45)
     tick(5)
-    assert.equal(bot.y,50)
+    assert.equal(bot.y,50.45)
     tick(12)
     if(distance===15)assert.ok(bot.y>=52)
-    else assert.equal(bot.y,50)
+    else assert.equal(bot.y,50.45)
     assert.equal(bot.hp<bot.max,distance===13)
   }
 })
@@ -132,17 +133,18 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
       const {g,bot,cast,tick}=setup(id,distance)
       // Pin movement speed to keep the outcome independent of draft stats.
       bot.nextShop=Infinity
-      bot.speed=8
+      bot.speed=8 // 672.5 effective points after the curve
+      bot.y=50.45
       cast(slot)
       tick(id===118?9:7)
       tick(5)
-      assert.equal(bot.y,50)
+      assert.equal(bot.y,50.45)
       tick(13)
       if(distance===14){
         assert.ok(bot.y>=51.6)
         assert.equal(bot.hp,bot.max)
       }else{
-        assert.equal(bot.y,50)
+        assert.equal(bot.y,50.45)
         assert.ok(bot.hp<bot.max)
         assert.ok(id===184?bot.stun>g.time:bot.bomb)
       }
@@ -186,4 +188,30 @@ test('Time Lapse allows a fight inside the ring before bots leave ahead of the d
   assert.ok(bot.hp>=hp)
   assert.equal(g.timeFields.length,0)
   assert.ok(!g.warnings.includes(warning))
+})
+
+test('a sidestep must clear the shot at the actual sprint or slowed movement speed',()=>{
+  for(const state of ['normal','slow','sprintUntil']){
+    const {g,caster,bot}=setup(169,20)
+    bot.speed=4
+    bot.y=50.75
+    if(state!=='normal')bot[state]=g.time+3
+    // With 0.3s to contact, this exit needs 1.41 units of travel.
+    const arrow={u:caster,x:50-34*.3-Math.sqrt(4-.75**2),y:50,dx:1,dy:0,travel:0}
+    g.sunArrows.push(arrow)
+    g.scout(bot,arrow,6,1)
+    for(let i=0;i<6;i++){
+      g.time+=dt
+      const step=evadeProjectile(g,bot,dt)
+      assert.equal(step,i===5&&state==='sprintUntil')
+    }
+    assert.equal(bot.y>50.75,state==='sprintUntil')
+    if(state==='normal'){
+      bot.y=51.1
+      assert.ok(evadeProjectile(g,bot,dt))
+      bot.y=51.1
+      bot.slow=g.time+1
+      assert.ok(!evadeProjectile(g,bot,dt))
+    }
+  }
 })

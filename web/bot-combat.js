@@ -1,3 +1,4 @@
+import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime} from './difficulty.js'
 import {flameRelease} from './angela.js'
 import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
@@ -165,7 +166,12 @@ export function leadAim(g,u,v,i,d,maxLead=9){
 
 // Time Lapse is harmless between hits. Keep fighting until there is
 // enough time for a center-to-edge crossing plus a small turning margin.
-const imminent=(g,u,w)=>w.kind!=='timeLapse'||w.at-g.time<=.4+w.radius/u.speed
+function imminent(g,u,w){
+  if(w.kind!=='timeLapse')return true
+  // The opening 90% slow wears off well before the delayed blast.
+  const start=u.lapseSlow>g.time?u.lapseSlow:g.time
+  return w.at-start<=.4+w.radius/speedToward(g,u,w,true,start)
+}
 
 // Only react to an opposing warning visible on the ground. Measure the
 // reaction delay from first sight, including for late arrivals at the fight.
@@ -180,7 +186,7 @@ export function evadeSpell(g,u,dt){
     if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5||!imminent(g,u,w))continue
     // A late escape from the center can still avoid bonus damage even
     // when the bot has too little time to leave the whole impact circle.
-    if(distance+(w.at-g.time)*u.speed<(w.inner||w.radius))continue
+    if(distance+(w.at-g.time)*speedToward(g,u,w,true)<(w.inner||w.radius))continue
     if(!danger||w.at<danger.at)danger=w
   }
   if(!danger){u.evading=null;return false}
@@ -236,8 +242,14 @@ export function evadeProjectile(g,u,dt){
     }
     // Keep the safety margin without letting a near miss mask a direct hit.
     if(Math.abs(side)>=width+.15){hold=true;return}
-    if(Math.abs(side)+u.speed*contact<width+.16)return
-    if(!danger||contact<danger.contact)danger={dx,dy,side,width,contact}
+    if(danger&&contact>=danger.contact)return
+    const exits=[]
+    for(const sign of side<0?[-1,1]:[1,-1]){
+      const needed=width+.16-side*sign
+      const heading={x:-dy*sign,y:dx*sign}
+      if(g.walkSpeed(u,heading)*contact>=needed)exits.push({sign,heading,needed})
+    }
+    if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunRadius,true,142-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
@@ -251,12 +263,8 @@ export function evadeProjectile(g,u,dt){
     watch(p,oakSpeed,width,false,reach-p.distance)
   }
   if(!danger)return hold&&!u.recall
-  const {dx,dy,side,width,contact}=danger
-  const distance=u.speed*contact
-  for(const sign of side<0?[-1,1]:[1,-1]){
-    const needed=width+.16-side*sign
-    if(distance<needed)continue
-    const heading={x:-dy*sign,y:dx*sign}
+  const {dx,dy,side,width,exits}=danger
+  for(const {sign,heading,needed} of exits){
     const probe={x:u.x,y:u.y}
     let safe=true
     for(let moved=0;moved<needed;moved+=.3){
@@ -268,7 +276,7 @@ export function evadeProjectile(g,u,dt){
       }
     }
     if(!safe||sign*((probe.y-u.y)*dx-(probe.x-u.x)*dy+side)<width+.15)continue
-    g.walk(u,heading,Math.min(dt,needed/u.speed))
+    g.walk(u,heading,dt,needed)
     return true
   }
   return false

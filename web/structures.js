@@ -1,3 +1,4 @@
+import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
 
@@ -69,7 +70,7 @@ export function acePush(g,u){
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team||d.focus===u)continue
     const distance=dist(d,u)
-    if(distance>28||distance>u.range+u.speed*(remaining-1))continue
+    if(distance>28||distance>u.range+speedToward(g,u,d)*(remaining-1))continue
     if(g.locked(d)||!covered(g,d))continue
     if(d.kind==='base')return d
     if(distance<nearest){best=d;nearest=distance}

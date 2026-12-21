@@ -1,3 +1,4 @@
+import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
 import {lastHitDamage} from './strikes.js'
 import {basicReady} from './attack-speed.js'
@@ -75,6 +76,6 @@ export function regroup(g,u,current){
   if(!tower||dist(u,tower)>30)return
   // Stay free to defend the tower when the enemy follows into range.
   if(current&&dist(tower,current)<=tower.range)return
-  if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/u.speed+2)
+  if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/speedToward(g,u,tower)+2)
   return tower
 }

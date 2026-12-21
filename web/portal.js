@@ -1,3 +1,4 @@
+import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
 import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
@@ -189,7 +190,7 @@ export function portalReach(g,u){
   if(!p.open||p.channel||p.owner&&p.owner!==u||g.time<p.ready||u.portalRotation||
     u.hp<u.max*.45||u.retreat||u.recall||u.stun>g.time||u.beam>g.time)return false
   const d=dist(u,g.sprite.spawn)
-  return d<=10&&g.time+channelDuration+Math.max(0,d-3)/u.speed<Math.min(600,g.sprite.deadUntil)&&
+  return d<=10&&g.time+channelDuration+Math.max(0,d-3)/speedToward(g,u,g.sprite.spawn)<Math.min(600,g.sprite.deadUntil)&&
     !threatened(g,u,11)
 }
 

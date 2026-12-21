@@ -1367,8 +1367,7 @@ export class Match{
     const next=waypoint(u,goal)
     this.walk(u,dir(u,next),dt,dist(u,next))
   }
-  walkSpeed(u,v=u.face){
-    const t=this.time
+  walkSpeed(u,v=u.face,t=this.time){
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?.3:.5):0
@@ -1978,7 +1977,7 @@ export class Match{
       if(u.lightningDash||u.dianMotion||u.excalibur||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.halberd||u.vault||u.oak||u.shotReady>t||u.tremor||u.magma||t<u.beam||u.star?.returnAt>t||this.portal.channel?.u===u)continue
       if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
-      if(u.fearUntil>t)flee(u,t,dt)
+      if(u.fearUntil>t)flee(this,u,dt)
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt,attackPressed,bufferedAttack)
       else this.bot(u,dt)

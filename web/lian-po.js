@@ -146,6 +146,6 @@ export function advanceLianPo(g,u,dt){
   if(aim){
     if(move&&(move.x||move.y))g.input.order=null
     u.face=aim
-    travel(u,aim,dt*u.speed*.55)
+    travel(u,aim,dt*g.walkSpeed(u,aim)*.55)
   }
 }

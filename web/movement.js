@@ -27,3 +27,12 @@ export function heroWalkSpeed(u,flat,boost,slow){
   const points=u.speed*movementScale/permanent+flat
   return movementPoints(points*(permanent+boost)*slow)/movementScale
 }
+
+// A short prediction uses the same heading as the proposed step. In
+// particular, Gao Changgong only gets his pursuit bonus facing a foe.
+export function speedToward(g,u,point,away=false,t=g.time){
+  const x=point.x-u.x,y=point.y-u.y,d=Math.hypot(x,y)
+  if(!d)return g.walkSpeed(u,u.face,t)
+  const scale=(away?-1:1)/d
+  return g.walkSpeed(u,{x:x*scale,y:y*scale},t)
+}
