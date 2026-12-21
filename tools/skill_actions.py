@@ -11,7 +11,7 @@ from pathlib import Path
 from struct import unpack_from
 
 ROOT = Path('.work/raw/0')
-OUTPUT = Path('web/assets/hou-yi-actions.js')
+ASSETS = Path('web/assets')
 LAUNCH = 0x6da996a2
 WINDUP = 0x273e4a99
 SHAPE = 0x991b51c6
@@ -163,14 +163,47 @@ def hou_yi():
                              arrow=arrow.source, alternate=alternate.source))
 
 
-def export_actions(check=False):
-    data = hou_yi()
+def luban():
+    cast = Action('6631c5551462775b')
+    ship = Action('f542c94bc71c861f')
+    bomb = Action('7656459d04eac0ed')
+    (at, _, launch), = cast.events(LAUNCH)
+    assert at == 0 and text(launch[3]).lower() == 'prefab_characters/prefab_hero/112_gongshuban/skill/s2b1'
+    assert ship.slots[2] == bomb.slots[2] == 'bullet'
+    (start, lifetime, path), = ship.events(MOTION)
+    # Read the ship itself. Its child effect has a separate conditional track.
+    _, _, spawn = next(ship.events(0xb0bf3fe9))
+    _, _, radius = next(ship.events(SHAPE))
+    assert start == 0 and all(integer(p[0], 0) == 2 for p in (path, spawn, radius))
+    offset = integer(spawn[26], 8)
+    speed = integer(path[22], 0)
+    assert speed*lifetime == integer(path[16], 0)*1000
+    search, vision = ship.events(CONTACT)
+    assert integer(vision[2][88], 0) == 112210
+    assert search[:2] == vision[:2] and search[0] == 0 and search[1] <= lifetime
+    assert all(integer(p[0], 0) == 2 for _, _, p in (search, vision))
+    (delay, _, hit), = bomb.events(CONTACT)
+    (_, _, area), = bomb.events(SHAPE)
+    assert integer(hit[88], 0) == 112200 and integer(hit[0], 0) == integer(area[0], 0) == 2
+    _, shell = bomb.events(0xb0bf3fe9)
+    assert shell[0]+shell[1] == delay
+    return dict(air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
+                         duration=search[1], release=shell[0], delay=delay, blast=integer(area[11], 0)),
+                sources=dict(cast=cast.source, ship=ship.source, bomb=bomb.source))
+
+
+def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
-            'export const houYiActions='+json.dumps(data, indent=2)+'\n')
+            f'export const {name}='+json.dumps(data, indent=2)+'\n')
     if check:
-        assert OUTPUT.read_text() == body, f'Stale {OUTPUT}'
+        assert output.read_text() == body, f'Stale {output}'
     else:
-        OUTPUT.write_text(body)
+        output.write_text(body)
+
+
+def export_actions(check=False):
+    write_asset(ASSETS/'hou-yi-actions.js', 'houYiActions', hou_yi(), check)
+    write_asset(ASSETS/'luban-actions.js', 'lubanActions', luban(), check)
 
 
 if __name__ == '__main__':

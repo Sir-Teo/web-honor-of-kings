@@ -4,7 +4,7 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,mapContact,rocketSpeed,rocketWindup,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketSpeed,rocketWindup,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -96,7 +96,7 @@ export function suppress(g,u){
 function explode(g,b){
   const {u,center,hit,damage,rank,kind,color}=b
   const grenade=kind==='grenade',rocket=kind==='rocket'
-  const radius=grenade?3.5:rocket?rocketBlast:3
+  const radius=grenade?3.5:rocket?rocketBlast:airBomb.radius
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
   if(rocket){
@@ -120,12 +120,14 @@ function explode(g,b){
 
 function mark(g,b,center,delay){
   const landing={x:center.x,y:center.y}
-  g.warn(b.u,landing,b.kind==='grenade'?3.5:3,delay)
-  g.effect('seal',landing,landing,b.color,delay,b.kind==='grenade'?3.5:3).ordnance=b.kind
+  const radius=b.kind==='grenade'?3.5:airBomb.radius
+  g.warn(b.u,landing,radius,delay)
+  g.effect('seal',landing,landing,b.color,delay,radius).ordnance=b.kind
   // Snapshot both endpoints. The airship, caster and victim can all move
   // during the warning window without steering a projectile already in flight.
   const origin=b.kind==='grenade'?b.u:b
-  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release:g.time,at:g.time+delay})
+  const release=g.time+(b.kind==='air'?airBomb.release:0)
+  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release,at:g.time+delay})
 }
 
 export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
@@ -177,7 +179,7 @@ export function advanceLuban(g,dt){
     if(t>=a.next){
       a.next++
       const targets=enemies(g,a.u,a,a.range)
-      if(targets.length)mark(g,a,g.sample(targets),.45)
+      if(targets.length)mark(g,a,g.sample(targets),airBomb.delay)
     }
     return true
   })

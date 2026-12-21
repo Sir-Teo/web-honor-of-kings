@@ -27,10 +27,10 @@ async function main(){
         proto.drawImage=function(img,...args){
           if(this.canvas.id==='mini'){
             if(!img.src)window.circles=[]
-            if(img.src?.endsWith('map-aim-circle.png')&&Math.abs(args[2]-16.8)<.01)
+            if(img.src?.endsWith('map-aim-circle.png')&&Math.abs(args[2]-12)<.01)
               window.circles?.push(this.getTransform().e/2.4)
           }
-          if(img.src?.endsWith('aim-line.png')&&args[1]===4)window.laneEnd=args[1]+args[3]
+          if(img.src?.endsWith('aim-line.png')&&args[1]===1.5)window.laneEnd=args[1]+args[3]
           return draw.call(this,img,...args)
         }
         Match.prototype.tick=function(dt){
@@ -69,8 +69,8 @@ async function main(){
         }
         await p.waitForFunction(()=>game.input.preview?.x>.99)
         if(index===2){
-          await p.waitForFunction(()=>window.laneEnd===32&&window.circles?.length===8&&
-            Math.abs(circles[0]-44)<.25&&Math.abs(circles[4]-72)<.25)
+          await p.waitForFunction(()=>window.laneEnd===22.5&&window.circles?.length===8&&
+            Math.abs(circles[0]-41.5)<.25&&Math.abs(circles[4]-62.5)<.25)
           if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-path'+width+'.jpg'})
         }
         if(hasTouch)await touch('touchEnd',[])
@@ -200,7 +200,7 @@ async function main(){
       await p.waitForSelector('#buffs [data-effect=airSupport]')
       await p.waitForFunction(()=>window.circles?.length===4&&Math.abs(circles[0]-game.airships[0].x)<.1)
       await p.waitForFunction(()=>game.heroes[5].bombSlow>game.time)
-      assert.ok(await p.evaluate(()=>game.scouts.some(a=>a.x>44&&a.range===7)))
+      assert.ok(await p.evaluate(()=>game.scouts.some(a=>a.x>41.5&&a.range===5)))
       assert.deepEqual(errors,[])
       console.log(width,height,'Shark Cannon, Suppressive Fire, 3D grenade and Air Support OK')
       await p.close()

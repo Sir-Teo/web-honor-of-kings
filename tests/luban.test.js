@@ -125,13 +125,15 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   assert.equal(u.cd[2],20)
   advance(2)
   const scout=g.scouts[0]
-  assert.ok(scout.x>44&&scout.x<45)
+  assert.ok(Math.abs(scout.x-41.6)<1e-6)
   assert.equal(g.bombs.length,1)
-  e.x=50
+  e.x=47
   advance(21)
   assert.equal(e.hp,4000)
-  assert.ok(scout.x>45)
-  advance(26)
+  assert.ok(scout.x>42.5)
+  advance(27)
+  assert.equal(e.hp,4000)
+  advance(1)
   assert.equal(e.hp,2960)
   assert.equal(e.bombRate,.35)
   assert.ok(e.bombSlow>g.time)
@@ -254,7 +256,7 @@ test('Grenade flight snapshots the release and impact points before Luban moves'
 
 test('Air Support shell drops from the release position and lands on the original warning',()=>{
   const {g,u,e,advance}=setup()
-  e.x=48
+  e.x=46
   g.cast(u,2,east)
   advance(1)
   const b=g.bombs[0],ship=g.airships[0]
@@ -262,13 +264,13 @@ test('Air Support shell drops from the release position and lands on the origina
   assert.equal(start.x,ship.x)
   assert.equal(start.dz,0)
   e.x=53
-  advance(6)
+  advance(10)
   assert.ok(ship.x>start.x)
   assert.equal(bombFlight(b,b.release).x,start.x)
   const falling=bombFlight(b,g.time),end=bombFlight(b,b.at)
   assert.ok(falling.z<start.z&&falling.z>end.z&&end.dz<falling.dz)
-  assert.equal(end.x,48)
-  advance(8)
+  assert.equal(end.x,46)
+  advance(11)
   assert.equal(g.bombs.length,0)
   assert.equal(e.hp,4000)
 })
@@ -415,4 +417,25 @@ test('holding basic attack at maximum speed lets the final pulse land before fir
   assert.equal(m.pulse,2)
   assert.equal(e.hp,4000-3*295)
   assert.ok(u.attackAt>=m.contact)
+})
+
+test('Air Support locks a ground point and its 1.5-unit splash after a 670 ms warning',()=>{
+  const {g,u,e,other,advance}=setup()
+  e.x=46
+  assert.equal(shape(u.hero,2).reach,22.5)
+  assert.equal(shape(u.hero,2).width,5)
+  g.cast(u,2,east)
+  advance(1)
+  const b=g.bombs[0]
+  assert.equal(b.center.x,46)
+  assert.ok(Math.abs(b.release-g.time-.2)<1e-8)
+  assert.ok(Math.abs(b.at-b.release-.47)<1e-8)
+  e.x=47.5
+  other.x=47.501
+  advance(20)
+  assert.equal(e.hp,4000)
+  advance(1)
+  assert.equal(e.hp,3480)
+  assert.equal(other.hp,4000)
+  assert.equal(g.fx.find(f=>f.kind==='ring'&&f.ordnance==='air').r,1.5)
 })

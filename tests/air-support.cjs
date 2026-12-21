@@ -34,7 +34,7 @@ async function run(){
           this.bot=this.defend=()=>{}
           this.wave=Infinity
           Object.assign(this.player,{x:40,y:50,level:4,ranks:[1,1,1]})
-          Object.assign(this.heroes[5],{x:52,y:50,hp:12000,max:12000})
+          Object.assign(this.heroes[5],{x:48,y:50,hp:12000,max:12000})
           if(!this.cast(this.player,2,{x:1,y:0}))throw Error('cast')
           window.advance=n=>{for(let i=0;i<n;i++)tick.call(g,1/30)}
           advance(100)
@@ -52,7 +52,7 @@ async function run(){
       })
       const blue=await layer()
       assert.equal(blue.gl,!canvas)
-      assert.ok(Math.abs(blue.width-14)<1e-5)
+      assert.ok(Math.abs(blue.width-10)<1e-5)
       assert.ok(blue.rgb[2]>blue.rgb[1]&&blue.rgb[1]>blue.rgb[0])
       assert.match(blue.icon,/luban-field\.png$/)
       assert.equal(blue.x,blue.ship)

@@ -1,3 +1,4 @@
+import {airBomb,airSupport} from './projectiles.js'
 import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
 import {judgmentCast} from './devara-motion.js'
@@ -224,23 +225,26 @@ function volley(place,slot,t,leftClips,recast,legacy,reduced){
     return
   }
   const air=slot===2
-  if(air&&t>=14)return
+  if(air&&t>=airSupport.duration)return
   // Incline the ground marks toward the front-facing preview camera.
   function ground(key,x,y,z,size,alpha,pitch,yaw){
     const m=place(key,x,y+.13,z,size,alpha,pitch+.42,yaw)
     m.material.color.setScalar(1.8)
     return m
   }
-  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(14-t)*4),false,reduced)
-  const age=air?t%1:t-.16,duration=air?.45:.3,p=age/duration
+  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(airSupport.duration-t)*4),false,reduced)
+  const age=air?t%1:t-.16,duration=air?airBomb.delay:.3,p=age/duration
   if(age<0||age>=duration+.4)return
   const x=air?.57*Math.sin(Math.floor(t)*2.4+.9):0
+  const radius=air?1.61*airBomb.radius/airSupport.width:1.25
   if(p<1){
-    bombWarning(ground,x,1.1,air?.76:1.25,p)
-    const y=air?1.91*(1-p*p):.84*(1-p)+3.6*p*(1-p)
-    place(air?'air':'grenade',x,y+.22,.37+.73*p,air?.89:.88,1,air?0:p*6)
-    place('glow',x,y+.26,.37+.73*p,.94,.77,0)
-  }else bombImpact(place,x,1.1,air?.76:1.25,(age-duration)/.4)
+    bombWarning(ground,x,1.1,radius,p)
+    if(air&&age<airBomb.release)return
+    const flight=air?(age-airBomb.release)/(duration-airBomb.release):p
+    const y=air?1.91*(1-flight*flight):.84*(1-p)+3.6*p*(1-p)
+    place(air?'air':'grenade',x,y+.22,.37+.73*flight,air?.89:.88,1,air?0:p*6)
+    place('glow',x,y+.26,.37+.73*flight,.94,.77,0)
+  }else bombImpact(place,x,1.1,radius,(age-duration)/.4)
 }
 
 function lightning(place,slot,t,leftClips,recast,legacy){

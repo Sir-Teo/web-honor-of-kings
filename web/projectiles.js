@@ -1,3 +1,4 @@
+import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 
 // Used by flight, target leading and defensive movement.
@@ -8,7 +9,10 @@ export const rocketWindup=.2
 export const rocketBlast=3,sunBlast=blast/1000
 export const recoilRange=4
 // The airship starts ahead of Luban and moves for the full scouting window.
-export const airSupport={kind:'line',reach:32,width:7,offset:4,duration:14}
+const {air}=lubanActions
+const offset=air.offset/1000,duration=air.duration/1000
+export const airSupport={kind:'line',reach:offset+duration*air.speed/1000,width:air.radius/1000,offset,duration}
+export const airBomb={release:air.release/1000,delay:air.delay/1000,radius:air.blast/1000}
 export function supportDistance(age){
   const {offset,reach,duration}=airSupport
   return offset+(reach-offset)*Math.max(0,Math.min(1,age/duration))

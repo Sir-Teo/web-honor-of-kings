@@ -87,6 +87,7 @@ export async function lubanEffects(scene,game,camera){
     }
     for(const pool of Object.values(cannon))pool.finish()
     for(const b of game.bombs){
+      if(game.time<b.release)continue
       const p=bombFlight(b,game.time)
       if(!visible(p)||b.u.team!==game.player.team&&!inSight(game,p,game.player.team))continue
       const pool=pools[b.kind],mesh=pool.meshes[pool.used++]||pool.add()
