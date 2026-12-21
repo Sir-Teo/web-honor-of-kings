@@ -1,4 +1,5 @@
 import {loadingScreen} from './loading.js'
+import {openingCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
 import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
@@ -143,7 +144,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stopSounds()
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
-  const disposeLoading=loadingScreen($('.loading'),g,settings,signal)
+  const {dispose:disposeLoading,cheers}=loadingScreen($('.loading'),g,settings,signal)
   $('.loading header button').onclick=()=>quit()
   // Prime optional status and menu art alongside the battlefield. A missing icon
   // must never delay joining a match or trigger a full battlefield retry.
@@ -177,6 +178,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     view=await field(root,g,percent=>{
       if(signal.aborted)return
       progress.value=percent
+      cheers?.progress(percent)
       $('.loading p').textContent='Loading battlefield · '+percent+'%'
     },(u,percent)=>{
       if(signal.aborted)return
@@ -224,6 +226,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){
       started=true
+      if(cheers?.complete)openingCheer(g)
       g.onVoice('start')
     }
   }

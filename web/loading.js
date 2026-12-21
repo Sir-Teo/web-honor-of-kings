@@ -5,6 +5,7 @@ import {equippedSpell} from './common.js'
 import {arcana,summary} from './arcana.js'
 import {plannedSkills,rankInfo} from './skill-preview.js'
 import {passiveDetails} from './passive-details.js'
+import {cheerPanel,cheerControl,loadingCheers} from './loading-cheer.js'
 
 function loadout(u){
   const spell=equippedSpell(u)
@@ -44,8 +45,11 @@ export function versus(g){
     <strong>${i?'Enemy skills':'Your skills'}</strong><i class="hintArrow"></i>
   </button>`
   const [player,enemy]=laneMatchup(g)
-  return `<div class="versus">
+  const team=!g.practice&&g.heroes.length===10
+  return `<div class="versus${team?' withCheers':''}">
+    ${team?cheerPanel():''}
     ${trigger(player,0)}<img class="vsMark" src="assets/versus.png" alt="versus">${trigger(enemy,1)}
+    ${team?cheerControl:''}
     <section id="heroHint" hidden>
       <i class="hintBubble"></i><div class="hintContent"></div>
     </section>
@@ -90,6 +94,7 @@ export function loadingScreen(screen,g,settings,signal){
     play(b.querySelector('.hintArrow'),{opacity:hint.toggle},hint.toggle.length)
   }
 
+  const cheers=loadingCheers(screen,g,play)
   let selected
   function close(){
     selected?.setAttribute('aria-expanded','false')
@@ -144,6 +149,11 @@ export function loadingScreen(screen,g,settings,signal){
   }
   // A WebKit tap can leave keyboard focus on the document.
   function keydown(e){
+    if(cheers&&e.key.toLowerCase()==='j'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault()
+      cheers.cheer()
+      return
+    }
     if(!selected||e.key!=='Escape')return
     e.preventDefault()
     selected.focus()
@@ -160,6 +170,7 @@ export function loadingScreen(screen,g,settings,signal){
   screen.addEventListener('focusin',focusChanged)
   reduced.addEventListener('change',cancel)
   function dispose(){
+    cheers?.dispose()
     window.removeEventListener('keydown',keydown)
     reduced.removeEventListener('change',cancel)
     cancel()
@@ -170,5 +181,5 @@ export function loadingScreen(screen,g,settings,signal){
     signal.removeEventListener('abort',dispose)
   }
   signal.addEventListener('abort',dispose,{once:true})
-  return dispose
+  return {dispose,cheers}
 }

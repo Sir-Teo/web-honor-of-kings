@@ -22,6 +22,14 @@ async function run(){
       })
       await press('.confirm button')
       await requested
+      const cheering=width!==740
+      if(cheering){
+        if(touch)await press('.cheerButton')
+        else await page.keyboard.press('j')
+        await page.waitForSelector('.cheerRow.full')
+        assert.equal(await page.textContent('.cheerAction output'),'5 / 5')
+        if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'ready'+width+'.jpg'})
+      }
       await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
       release()
       await page.waitForSelector('#resume')
@@ -29,6 +37,12 @@ async function run(){
       assert.equal(await page.evaluate(()=>!!window.game),false)
       await press('#resume')
       await page.waitForFunction(()=>window.game?.time>.1)
+      const count=()=>page.evaluate(()=>game.teamMessages?.filter(m=>m.image==='assets/cheer-sent.png').length??0)
+      assert.equal(await count(),Number(cheering))
+      if(cheering){
+        assert.match(await page.textContent('#scoreMessage'),/All five cheered/)
+        if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'start'+width+'.jpg'})
+      }
       if(!touch)await page.keyboard.down('w')
       const time=await page.evaluate(()=>{
         window.currentMatch=game
@@ -42,6 +56,7 @@ async function run(){
       assert.equal(await page.evaluate(()=>game.time),time)
       await press('#resume')
       await page.waitForFunction(t=>game.time>t+.1,time)
+      assert.equal(await count(),Number(cheering))
       assert.ok(await page.evaluate(()=>game===currentMatch&&!game.input.move.x&&!game.input.move.y))
       assert.deepEqual(errors,[])
       await page.close()
