@@ -1,3 +1,4 @@
+import {matchClock,tickRate,matchSecond} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
@@ -120,7 +121,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  let view,drawUpgrade,raf,paused=true,last=performance.now(),acc=0,mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
+  const clock=matchClock()
+  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
   const shadow=$('#shadow')
@@ -417,7 +419,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function resume(){
     if(graphicsLost||document.hidden)return options()
     if(g.winner!==null)return
-    dialog.close();last=performance.now();paused=false
+    dialog.close();last=performance.now();nextHud=0;paused=false
     startPlaying()
   }
   const recapButton=$('#deathRecap')
@@ -437,6 +439,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function pauseMatch(){
     paused=true
+    clock.pause()
     awake.stop()
     radio.stop()
     clear()
@@ -1191,7 +1194,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
   }
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
-  let nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null
+  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null
   let playResult,crystalAudio
   function results(spotlight=false){
     crystalAudio?.abort()
@@ -1230,8 +1233,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     if(paused)return
-    const elapsed=Math.min(.16,(now-last)/1000)
-    acc+=elapsed;last=now
+    const seconds=Math.max(0,(now-last)/1000)
+    last=Math.max(last,now)
+    const {steps,remainder:acc}=clock.advance(seconds)
+    const elapsed=Math.min(.16,seconds)
     if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
     if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
     if(steering?.active){
@@ -1255,13 +1260,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
     setAttackMode(mode)
     g.input.aiming=aimOwner!=null
-    while(acc>=1/30){
+    for(let i=0;i<steps;i++){
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
-      if(acc<2/30)view.captureStep()
-      g.tick(1/30)
+      if(i===steps-1)view.captureStep()
+      g.tick(1/tickRate)
       captureFrame(g)
       pendingAttack=null
-      acc-=1/30
     }
     if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
@@ -1355,7 +1359,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
       })
     }
-    if(now<nextHud)return
+    const second=matchSecond(g.time)
+    if(now<nextHud&&lastSecond===second)return
+    lastSecond=second
     nextHud=now+100
     vote.update()
     allies.update()

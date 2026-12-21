@@ -1,0 +1,69 @@
+const launch=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+async function run(){
+  const browser=await launch()
+  try{
+    for(const touch of [false,true]){
+      const viewport=touch?{width:844,height:390}:{width:1280,height:720}
+      const p=await browser.newPage({viewport,hasTouch:touch})
+      p.setDefaultTimeout(25000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      await p.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.advance){
+            g.bot=g.defend=()=>{}
+            g.wave=Infinity
+            Object.assign(g.player,{x:46,y:50})
+            window.game=g
+            window.advance=seconds=>frame(last+seconds*1000)
+          }`)
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      const press=s=>touch?p.tap(s):p.click(s)
+      await press('#play')
+      await press('.confirm button')
+      await p.waitForSelector('#score time')
+      let send
+      if(touch){
+        const cdp=await p.context().newCDPSession(p)
+        const b=await p.locator('#stick').boundingBox()
+        send=(type,dx=0)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:
+          [{x:b.x+b.width/2+dx,y:b.y+b.height/2,id:1}]})
+        await send('touchStart')
+        await send('touchMove',40)
+      }else await p.keyboard.down('d')
+      const [t,dx,speed]=await p.evaluate(()=>{
+        advance(.55)
+        for(let i=0;i<9;i++)advance(.05)
+        return [game.time,game.player.x-46,game.player.speed]
+      })
+      assert.ok(Math.abs(t-1)<1e-6)
+      assert.ok(Math.abs(dx-speed)<.001,dx+' vs '+speed)
+      if(touch)await send('touchEnd')
+      else await p.keyboard.up('d')
+      const check=async (sec,gold)=>assert.deepEqual(await p.evaluate(()=>[
+        document.querySelector('#score time').textContent,document.querySelector('#shop b').textContent
+      ]),[sec,String(gold)])
+      await check('00:01',300)
+      await p.evaluate(()=>{for(let i=0;i<112;i++)advance(.25)})
+      await check('00:29',300)
+      await p.evaluate(()=>{for(let i=0;i<4;i++)advance(.25)})
+      await check('00:30',303)
+      await press('#pause')
+      await p.evaluate(()=>advance(30))
+      assert.ok(Math.abs(await p.evaluate(()=>game.time)-30)<1e-6)
+      await press('#resume')
+      await p.evaluate(()=>{for(let i=0;i<4;i++)advance(.25)})
+      await check('00:31',306)
+      await p.evaluate(()=>{for(let i=0;i<116;i++)advance(.25)})
+      await check('01:00',393)
+      assert.deepEqual(errors,[])
+      console.log(touch?'touch':'keyboard',dx,'units in one second, passive gold and pause passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

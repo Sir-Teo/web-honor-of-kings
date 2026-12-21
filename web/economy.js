@@ -1,8 +1,9 @@
+import {matchSecond} from './match-clock.js'
 import {wealth} from './equipment.js'
 
 // The first payout is at 0:30. Count full-second boundaries once even
 // when 30 simulation steps sum to just under a second.
-const incomeTicks=t=>Math.max(0,Math.floor(t+1e-8)-29)
+const incomeTicks=t=>Math.max(0,matchSecond(t)-29)
 export const passiveGold=(start,end)=>3*(incomeTicks(end)-incomeTicks(start))
 
 export function teamGold(g){
@@ -16,7 +17,7 @@ export function teamGold(g){
 export function sampleEconomy(g){
   const prev=g.trend.at(-1)
   const count=g.objectives.length+g.combatLog.length
-  if(prev&&g.winner===null&&count===g.sampledEvents&&Math.floor(g.time/10)===Math.floor(prev[0]/10))return
+  if(prev&&g.winner===null&&count===g.sampledEvents&&Math.floor(matchSecond(g.time)/10)===Math.floor(matchSecond(prev[0])/10))return
   if(prev?.[0]===g.time)g.trend.pop()
   g.trend.push([g.time,...teamGold(g)])
   g.sampledEvents=count

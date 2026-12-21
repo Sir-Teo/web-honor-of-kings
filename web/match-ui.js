@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {showMapReplay} from './map-replay.js'
 import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
@@ -55,7 +56,11 @@ export function loading(g){
   </section>`
 }
 
-export const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
+export function time(t){
+  // Keep the visible clock on the same second as passive income.
+  const seconds=matchSecond(t)
+  return [Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
 export function scoreDisplay(button,g){
   let fields
   return ()=>{
