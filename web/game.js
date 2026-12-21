@@ -59,7 +59,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,towerAttack,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {acePush,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -624,7 +624,7 @@ export class Match{
         d.focus=u;d.focusAt=this.time;d.chain=0
       }
     }
-    if(v.siege&&u.kind==='tower')damage*=v.vanguard?.5:.65
+    if(u.kind==='tower')damage*=towerHitScale(v)
     const t=this.time
     if(u.hero?.id===117&&!buildings(v)&&!(v.stoneUntil>t||v.indomitable>t)&&this.sample([true,false])){
       v.petrifiedUntil=t+.75*controlDuration(v,t);disable(this,u,v,v.petrifiedUntil);v.stoneUntil=t+8

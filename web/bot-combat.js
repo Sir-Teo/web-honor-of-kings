@@ -402,6 +402,9 @@ export function kiteCamp(g,u,v,d,dt){
   g.walk(u,heading,dt,step)
 }
 
+const gankDuration=9
+const gankApproach=gankDuration-2
+
 // Between camps, use the first ultimate to help an ally on a side lane.
 // Tower pressure and the ordinary combat AI still decide how to engage.
 export function openingGank(g,u){
@@ -416,6 +419,8 @@ export function openingGank(g,u){
     if(e.team===u.team||!e.hp||e.invulnerable>g.time||g.concealed(e,u.team))continue
     const distance=Math.hypot(e.x-u.x,e.y-u.y)
     if(distance>36||unsupported(g,u,e.x,e.y))continue
+    // Leave two seconds to fight after walking into basic attack range.
+    if(distance>u.range+gankApproach*speedToward(g,u,e))continue
     const near=h=>Math.hypot(e.x-h.x,e.y-h.y)<=15
     const partner=g.heroes.find(h=>h!==u&&h.team===u.team&&h.lane!==1&&
       h.hp>=h.max*.2&&!h.recall&&!h.retreat&&near(h))
@@ -439,7 +444,7 @@ export function trackGank(g,u){
   const call=u.gank
   if(!call)return
   const e=call.heroTarget
-  if(!u.hp||u.recall||u.retreat||u.hp<u.max*.27||g.time>=call.at+9||
+  if(!u.hp||u.recall||u.retreat||u.hp<u.max*.27||g.time>=call.at+gankDuration||
     !e.hp||e.life!==call.life||g.concealed(e,u.team)||
     Math.hypot(e.x-u.x,e.y-u.y)>40||unsupported(g,u,e.x,e.y)){
     u.gank=null

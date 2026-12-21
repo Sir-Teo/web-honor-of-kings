@@ -1,3 +1,4 @@
+import {siege} from '../web/structures.js'
 import {evadeSpell,kite,unsafeEngage} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -431,4 +432,30 @@ test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
   e.x=54.5
   u.shield=1000
   assert.equal(risk(),false)
+})
+
+test('a bot retreats before the last covering minion falls and waits beyond the tower boundary',()=>{
+  for(const state of ['next','flight','expired','reinforced','siege','disabled','late','outside']){
+    const {g,u,act}=duel(169)
+    const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+    const outside=state==='outside'
+    Object.assign(u,{x:tower.x-(outside?8:4),y:tower.y+(outside?8:4)})
+    const m=g.add(0,'minion',{x:tower.x-1,y:tower.y+1},450,0,1)
+    tower.focus=m
+    tower.next=g.time+.4
+    if(['flight','expired','late'].includes(state))tower.next=g.time+3
+    if(state==='flight'||state==='expired')g.shots.push({u:tower,v:m,life:m.life,damage:510,done:state==='expired'})
+    if(state==='reinforced')g.add(0,'minion',m,1000,0,1)
+    if(state==='siege'){m.siege=true;tower.next=g.time+1.5}
+    if(state==='disabled')tower.stun=g.time+4
+    const order=siege(g,u,tower)
+    if(outside)assert.equal(order,'wait')
+    else if(state==='next'||state==='flight'){
+      assert.equal(order,'leave',state)
+      const before=Math.hypot(u.x-tower.x,u.y-tower.y)
+      act()
+      assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>before)
+    }else assert.equal(order,null,state)
+    assert.equal(m.hp,450)
+  }
 })

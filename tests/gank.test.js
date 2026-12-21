@@ -77,3 +77,14 @@ test('the signal follows a visible target, expires before pursuit and stops at l
     assert.equal(openingGank(g,j),undefined)
   }
 })
+
+test('a jungler budgets travel time before signaling and can join after the slow ends',()=>{
+  const {g,jungler:j,enemy}=situation()
+  j.slow=g.time+10
+  assert.equal(openingGank(g,j),undefined)
+  assert.ok(!j.ganked)
+  assert.equal(gankPing(g),undefined)
+  j.slow=g.time
+  assert.equal(openingGank(g,j),enemy)
+  assert.equal(gankPing(g)?.heroTarget,enemy)
+})

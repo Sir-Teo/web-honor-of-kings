@@ -1,3 +1,4 @@
+import {unitAttackInterval} from './attack-speed.js'
 import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
@@ -87,6 +88,26 @@ export function acePush(g,u){
   return best
 }
 
+export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
+
+// Reserve a swing and the walk back out. Don't treat a minion already
+// facing lethal tower fire as cover for the next attack.
+function losingCover(g,d,u,gap){
+  const m=d.focus
+  if(d.kind!=='tower'||m?.kind!=='minion'||!m.hp||dist(m,d)>d.range)return false
+  if(g.units.some(v=>v!==m&&v.kind==='minion'&&v.team===u.team&&v.hp&&dist(v,d)<=d.range))return false
+  let hp=m.hp
+  const scale=towerHitScale(m)
+  for(const s of g.shots)if(!s.done&&s.u===d&&s.v===m&&s.life===m.life)hp-=s.damage*scale
+  if(hp<=0)return true
+  const exit=g.time+.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
+  for(let at=Math.max(d.next,g.time);at<=exit;at+=unitAttackInterval(d,at)){
+    hp-=towerAttack(d.tier,at)*scale
+    if(hp<=0)return true
+  }
+  return false
+}
+
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.
 export function siege(g,u,target){
   let push=null
@@ -95,7 +116,7 @@ export function siege(g,u,target){
     const gap=dist(d,u)-d.range
     if(gap>1.2)continue
     if(gap<=0&&d.focus===u)return 'leave'
-    if(!covered(g,d)){
+    if(!covered(g,d)||losingCover(g,d,u,gap)){
       if(gap<=0)return 'leave'
       if(!target||dist(d,target)<=d.range)return 'wait'
     }else if(d.focus?.kind==='minion'&&target?.hero&&dist(d,target)<=d.range&&!g.locked(d)){
