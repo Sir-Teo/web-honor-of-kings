@@ -5,9 +5,9 @@ import {waveReward} from './farming.js'
 
 // Each entry contains base HP, attack and attack range in map units.
 const stats={
-  warrior:[760,65,2.2],
-  archer:[530,85,6],
-  wizard:[530,85,6],
+  warrior:[760,60,2.2],
+  archer:[530,90,6],
+  wizard:[530,90,6],
   ballista:[1300,110,7],
   cannon:[1800,140,7],
   super:[2400,170,2.6],
@@ -91,7 +91,10 @@ export function deployWave(g,team,lane){
   const squad={}
   for(const [slot,type] of formation(g,team,lane).entries()){
     const [hp,damage,range]=stats[type]
-    const m=g.add(team,'minion',waveStart(team,lane,slot),hp+growth*95,damage+growth*12,range)
+    const clash=lane===0
+    const attack=clash&&type==='warrior'?80:clash&&(type==='archer'||type==='wizard')?120:damage
+    const m=g.add(team,'minion',waveStart(team,lane,slot),hp+growth*95,attack+growth*12,range)
+    m.baseDefense={armor:lane===1?360:180,resist:clash?60:0}
     Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
       super:type==='super'||type==='siege'})

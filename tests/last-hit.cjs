@@ -15,7 +15,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
-        const {waveReward}=await import('./farming.js')
+        const {deployWave}=await import('./waves.js')
+        const {lastHitDamage}=await import('./strikes.js')
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const atlas=await (await fetch('./assets/bars.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
@@ -30,15 +31,18 @@ async function run(){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:50})
-            window.creep=this.add(1,'minion',{x:52.8,y:50},460,10,2)
-            creep.skin='wizard1';creep.lane=2;creep.reward=waveReward('wizard',2,10)
+            deployWave(this,1,2)
+            window.creep=this.units.at(-1)
+            Object.assign(creep,{x:52.8,y:50,hp:this.player.atk})
+            window.limit=lastHitDamage(this,creep)
           }
           tick.call(this,dt)
         }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
-      await p.evaluate(()=>creep.hp=game.player.atk)
+      assert.ok(await p.evaluate(()=>limit<creep.hp&&creep.baseDefense.armor===180))
+      await p.evaluate(()=>creep.hp=Math.floor(limit))
       await p.waitForSelector('#lastHit.empowered')
       await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/lasthit'+width+'.jpg'})

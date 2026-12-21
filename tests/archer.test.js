@@ -64,10 +64,10 @@ for(const team of [0,1]){
       g.tick(.002)
       assert.equal(a.windup,null)
       assert.equal(g.shots.length,1)
-      assert.equal(b.hp,b.max-a.atk*i)
+      assert.equal(b.hp,b.max-96*i)
       if(i===3)g.hurt(g.player,a,1e6)
       g.tick(.25)
-      assert.equal(b.hp,b.max-a.atk*(i+1))
+      assert.equal(b.hp,b.max-96*(i+1))
       assert.equal(g.shots.length,0)
       g.tick(a.next-g.time+.001)
     }

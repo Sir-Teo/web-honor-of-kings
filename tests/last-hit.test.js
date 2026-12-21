@@ -13,9 +13,10 @@ function setup(h){
   return {g,u,v}
 }
 
-function verify(h,buffs={}){
+function verify(h,buffs={},baseDefense){
   const {g,u,v}=setup(h)
   Object.assign(u,buffs)
+  if(baseDefense)v.baseDefense=baseDefense
   const before=JSON.stringify([u,v])
   const prediction=lastHitDamage(g,v)
   assert.ok(prediction>0,h.name)
@@ -53,4 +54,22 @@ test('last-hit threshold reacts to jungle penalty, damage buffs, pure damage and
   assert.equal(lastHitDamage(g,v),0)
   v.invulnerable=0;v.team=u.team
   assert.equal(lastHitDamage(g,v),0)
+})
+
+test('all 21 heroes and their enhanced hits preview armored and magic-resistant minions correctly',()=>{
+  for(const h of heroes){
+    for(const defense of [{armor:360,resist:0},{armor:180,resist:60}]){
+      verify(h,{},defense)
+      if(empowered[h.id])verify(h,empowered[h.id],defense)
+    }
+  }
+})
+
+test('physical and magical item hits use separate defenses, true damage bypasses both',()=>{
+  const arthur=heroes.find(h=>h.id===166)
+  verify(arthur,{weapons:new Set([1155,1135])},{armor:360,resist:60})
+  const {g,u,v}=setup(heroes.find(h=>h.id===123))
+  v.baseDefense={armor:360,resist:60}
+  u.enchant=5
+  assert.equal(lastHitDamage(g,v),u.atk)
 })

@@ -142,6 +142,8 @@ function duel(skin='archer1',range=6){
   g.wave=Infinity;g.bot=g.defend=()=>{}
   const a=Object.assign(g.add(1,'minion',{x:50,y:50},500,80,range),{skin})
   const b=Object.assign(g.add(0,'minion',{x:50+range,y:50},500,80,2),{skin:'warrior0'})
+  a.vanguard=skin==='tempest'||skin==='vanguard'
+  a.siege=/^(ballista|cannon|siege)/.test(skin)
   g.attack(a,b)
   return {g,a,b}
 }
@@ -159,7 +161,7 @@ test('lane weapons release on the matching animation frame, scaled to the attack
     assert.ok(Math.abs(g.shots[0].x-a.x-(skin==='archer1'?1.2:.8)-.3)<1e-7)
     assert.equal(b.hp,b.max)
     g.tick(.2)
-    assert.equal(b.hp,b.max-a.atk)
+    assert.equal(b.hp,b.max-a.atk*(a.vanguard?1:a.siege?1.5:1.2))
   }
 })
 
@@ -181,7 +183,7 @@ test('death, stun, lost vision and leaving reach stop the draw but cannot recall
   g.tick(.38)
   g.hurt(g.player,a,9999)
   g.tick(.2)
-  assert.equal(b.hp,b.max-a.atk)
+  assert.equal(b.hp,b.max-96)
 })
 
 test('melee minions strike at contact and never launch a traveling shot',()=>{
@@ -190,7 +192,7 @@ test('melee minions strike at contact and never launch a traveling shot',()=>{
     g.tick(at-.01)
     assert.equal(b.hp,b.max)
     g.tick(.01)
-    assert.equal(b.hp,b.max-a.atk)
+    assert.equal(b.hp,b.max-96)
     assert.equal(g.shots.length,0)
   }
 })
@@ -261,5 +263,33 @@ test('all 14 walking rigs keep their run phase when slowed, displaced or changin
         assert.ok(Math.abs(phase(clips.Run2,stride.fastSeconds)-phase(clips.Run,stride.seconds))<1e-8)
       }else assert.equal(stride.weight,0)
     }
+  }
+})
+
+test('lane armor, magic resistance and attack power differ on both teams and persist after four minutes',()=>{
+  for(const time of [10,240]){
+    const g=new Match(heroes[0])
+    g.time=time
+    g.spawnWave()
+    for(const m of g.units.filter(v=>v.skin)){
+      assert.equal(m.baseDefense.armor,m.lane===1?360:180)
+      assert.equal(m.baseDefense.resist,m.lane===0?60:0)
+      const melee=m.skin.startsWith('warrior')
+      const base=m.siege?110:m.lane===0?(melee?80:120):(melee?60:90)
+      assert.equal(m.atk,base+12*Math.floor(time/30))
+    }
+  }
+})
+
+test('ordinary and siege minions trade with separate damage multipliers before armor',()=>{
+  const g=new Match(heroes[0])
+  g.time=600
+  g.spawnWave()
+  const mid=g.units.filter(v=>v.skin&&v.lane===1)
+  const target=mid.find(v=>v.team)
+  for(const m of mid.filter(v=>!v.team)){
+    const before=target.hp
+    g.hurt(m,target,160)
+    assert.equal(before-target.hp,m.siege?150:120)
   }
 })

@@ -20,6 +20,7 @@ import {hammerDamage} from './wuyan.js'
 import {spearCount,spearHits,spearPower} from './ying.js'
 import {iceDamage} from './zhaojun.js'
 import {frozenBonus} from './common.js'
+import {defenseMultiplier} from './mitigation.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
@@ -48,6 +49,8 @@ export function strike(g,u,v,power){
 
 export function adjustedDamage(g,u,v,damage){
   const t=g.time
+  if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
+    damage*=u.siege?1.5:1.2
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
   if(u.weapons?.has(1138)&&v.hp<v.max*.5)damage*=1.3
   damage*=1+tempestBonus(u,t)
@@ -71,11 +74,15 @@ export function lastHitDamage(g,v){
   const u=g.player,t=g.time,id=u.hero.id
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   const pure=id===123&&u.enchant>t
-  const hit=power=>(pure?power:adjustedDamage(g,u,v,power))+frozenBonus(u,v,t)
+  const hit=(power,magic=false)=>{
+    if(pure)return power
+    return (adjustedDamage(g,u,v,power)+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,false)
+  }
   const extra=dragonDamage(u,v,t)+frostbiteDamage(u,t)
   if(!hasWeaponEffects(u)&&!extra)return prediction(g,v,u,t,id,hit)
   const {physical,magic}=weaponDamage(u,v,t)
-  return prediction(g,v,u,t,id,hit)+adjustedDamage(g,u,v,physical+magic+extra)
+  const proc=(power,isMagic)=>power?adjustedDamage(g,u,v,power)*defenseMultiplier(u,v,t,isMagic,true):0
+  return prediction(g,v,u,t,id,hit)+proc(physical+extra,false)+proc(magic,true)
 }
 function prediction(g,v,u,t,id,hit){
   if(id===538){
@@ -92,10 +99,10 @@ function prediction(g,v,u,t,id,hit){
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
   if(id===112&&barrageReady(u))return hit(barragePower(u))*3
-  if(id===152&&(u.hits||0)%3===2)return hit(iceDamage(u,60,.12))*3
+  if(id===152&&(u.hits||0)%3===2)return hit(iceDamage(u,60,.12),true)*3
   const base=basePower(u,t)
-  if(id===110)return hit(featherPower(u,base))
-  if(id===537)return hit(base)+(u.thunderHit>t?hit(enhancedDamage(u)):0)
+  if(id===110)return hit(featherPower(u,base),true)
+  if(id===537)return hit(base)+(u.thunderHit>t?hit(enhancedDamage(u),true):0)
   const {power}=strike(g,u,v,base)
   if(id===174&&u.nextBolt>t)return hit(power)+hit(boltPower(u))
   return hit(id===169?bowPower(power,stacks(u,t)===3):power)
