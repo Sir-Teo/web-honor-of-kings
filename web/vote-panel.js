@@ -3,6 +3,7 @@ import {pending,rally,respond,voteDuration} from './surrender.js'
 
 const colors=Object.entries(clip.colors).map(([name,c])=>'--vote-'+name+':'+c).join(';')
 export const votePanel=`<section id="vote" hidden style="${colors}" aria-label="Surrender vote">
+  <div class="voteFrame"></div>
   <span role="status"><b></b><small></small></span>
   <div class="ballots" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
   <progress max="${voteDuration}" aria-label="Time to vote"></progress>
@@ -29,7 +30,7 @@ export function bindVote(node,g,reduced,signal){
   const motion=()=>!reduced.matches&&g.settings.quality!=='eco'&&!!node.animate
   function play(el,frames,count){
     for(const a of el.getAnimations())a.cancel()
-    if(motion())el.animate(frames,(count-1)*1000/clip.rate)
+    if(motion())return el.animate(frames,(count-1)*1000/clip.rate)
   }
   function toggle(open,animate){
     expanded=open
@@ -51,10 +52,35 @@ export function bindVote(node,g,reduced,signal){
       play(buttons[name],{transform},x.length)
     }
   }
-  function collapse(){
-    const {width,height,result}=clip.shrink
-    play(node,{transform:width.map((w,i)=>`scale(${w/width.at(-1)},${height[i]/height.at(-1)})`)},width.length)
-    play(title,{opacity:result},result.length)
+  function collapse(before,previous,row){
+    // The two layouts have different anchors on narrow screens. Interpolate
+    // between measured bounds and keep the text at its native pixel size.
+    const after=node.getBoundingClientRect()
+    const {width,height,actions,scale,title:fade,result}=clip.shrink
+    const remaining=(track,i)=>(track[i]-track.at(-1))/(track[0]-track.at(-1))
+    const dx=before.left-after.left+(before.width-after.width)/2,dy=before.top-after.top
+    const x=width.map((_,i)=>remaining(width,i)),y=height.map((_,i)=>remaining(height,i))
+    const sx=x.map(t=>1+t*(before.width/after.width-1))
+    const sy=y.map(t=>1+t*(before.height/after.height-1))
+    play(node,{transform:x.map((t,i)=>`translate(${dx*t}px,${dy*y[i]}px)`)},width.length)
+    play(node.querySelector('.voteFrame'),{transform:sx.map((s,i)=>`scale(${s},${sy[i]})`)},width.length)
+    for(const el of [bar,slots[0].parentElement])play(el,{transform:sx.map(s=>`scaleX(${s})`)},width.length)
+    play(title.parentElement,{opacity:result},result.length)
+    previous.removeAttribute('role')
+    previous.setAttribute('aria-hidden','true')
+    previous.className='votePrevious'
+    node.append(previous)
+    play(previous,{opacity:fade},fade.length).finished.then(()=>previous.remove(),()=>previous.remove())
+    choices.inert=true
+    choices.style.width=row.width+'px'
+    choices.style.top=row.top-before.top+'px'
+    choices.hidden=false
+    const clean=()=>{
+      choices.hidden=!asking
+      choices.inert=false
+      choices.style.width=choices.style.top=''
+    }
+    play(choices,{opacity:actions,transform:scale.map(s=>`translateX(-50%) scale(${s})`)},actions.length).finished.then(clean,clean)
   }
   function update(){
     const v=g.vote
@@ -68,17 +94,19 @@ export function bindVote(node,g,reduced,signal){
       cheer.disabled=false
     }
     const failed=v.failedAt!=null,question=pending(g)
+    const before=asking&&!question&&!fresh&&motion()&&node.getBoundingClientRect()
+    const previous=before&&title.parentElement.cloneNode(true)
+    const row=before&&choices.getBoundingClientRect()
     const approvals=v.ballots.filter(Boolean).length
     const text=failed?'Vote failed':question?'Surrender?':v.declined?'Declined':'Surrender'
     const count=failed?'':(question?' '+v.initiator+' · ':' · ')+approvals+'/4'
     if(title.textContent!==text)title.textContent=text
     if(label.textContent!==count)label.textContent=count
     if(question!==asking||fresh){
-      const shrink=asking&&!question&&!fresh
       asking=question
       node.classList.toggle('question',question)
       choices.hidden=!question
-      if(shrink&&motion())collapse()
+      if(before?.width)collapse(before,previous,row)
     }
     if(v.rallied&&!cheer.disabled){
       cheer.setAttribute('aria-pressed','true')

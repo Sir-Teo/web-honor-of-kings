@@ -67,8 +67,32 @@ async function run(){
         await choose('more')
         if(prefix)await page.screenshot({path:prefix+'options.jpg'})
         assert.ok(await page.locator('[data-vote=auto]').evaluate(b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1))
-        await choose('auto')
-      }else await page.keyboard.press('Shift+n')
+        await page.emulateMedia({reducedMotion:'no-preference'})
+        await page.setViewportSize({width:320,height:568})
+        await page.waitForFunction(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      }
+      await page.evaluate(touch=>{
+        const node=document.querySelector('#vote')
+        window.questionBounds=node.getBoundingClientRect()
+        function freeze(e){
+          if(!touch&&e.key.toLowerCase()!=='n')return
+          window.removeEventListener(e.type,freeze)
+          for(const a of node.getAnimations({subtree:true})){a.pause();a.currentTime=0}
+        }
+        window.addEventListener(touch?'click':'keydown',freeze)
+      },touch)
+      if(touch)await choose('auto')
+      else await page.keyboard.press('Shift+n')
+      const delta=await page.evaluate(()=>{
+        const r=document.querySelector('.voteFrame').getBoundingClientRect()
+        return Math.max(...['left','top','width','height'].map(k=>Math.abs(r[k]-questionBounds[k])))
+      })
+      if(prefix)await page.screenshot({path:prefix+'collapse'+touch+'.jpg'})
+      assert.ok(delta<1,'panel jumped '+delta+'px on response')
+      if(touch)assert.ok(await page.evaluate(()=>document.querySelector('#scoreMessage').getBoundingClientRect().top>=questionBounds.bottom))
+      assert.equal(await page.locator('.voteChoices[inert]').count(),1)
+      await page.evaluate(()=>document.querySelector('#vote').getAnimations({subtree:true}).forEach(a=>a.play()))
+      await page.waitForSelector('.voteChoices',{state:'hidden'})
       await page.waitForSelector('#vote:has-text("Declined")')
       assert.deepEqual(await page.evaluate(()=>game.vote.ballots),[true,false])
       assert.equal(await page.evaluate(()=>!!game.autoRejectVote),touch)

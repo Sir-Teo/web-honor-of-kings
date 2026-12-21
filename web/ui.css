@@ -1598,7 +1598,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   --chat-x:2%
 }
 @media(orientation:landscape){
-  .battle:not(.desktop) :is(#shareSkill,#shareLayer){--chat-x:max(1px,2% - 7px)}
+  .battle:not(.desktop) :is(#shareSkill,#shareLayer){--chat-x:max(1px,2% - 9px)}
 }
 @media(orientation:portrait) and (min-height:520px){
   /* Keep the fifth target clear of the ultimate in the default layout. */
@@ -2304,8 +2304,13 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .concede button{flex:none;padding:.65em .9em}
 .concede button:disabled{opacity:.52}
 #vote{position:absolute;top:calc(2% + 48px);right:2%;width:10em;font-size:clamp(12px,1.2vw,17px);
-  color:var(--gold);padding:.35em .45em;pointer-events:none;text-align:center;transform-origin:top right;
-  border-image:url(assets/vote-compact.png) 4 fill / 4px;z-index:2}
+  color:var(--gold);padding:.35em .45em;pointer-events:none;text-align:center;z-index:2}
+#vote .voteFrame{position:absolute;inset:0;z-index:-1;transform-origin:top center;border-image:url(assets/vote-compact.png) 4 fill / 4px}
+#vote:is(.question,:has(.votePrevious)) .voteFrame{border-image:url(assets/vote-panel.png) 6 fill / 6px}
+#vote .votePrevious{position:absolute;left:50%;top:5px;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1.09vw,16px)}
+#vote .votePrevious b{font-weight:bold}
+#vote .voteChoices[inert]{position:absolute;left:50%;margin:0;transform-origin:top center}
+#vote .voteChoices[inert] button{pointer-events:none}
 #vote .ballots{display:flex;gap:3px;margin:.2em 0;background:var(--vote-empty)}
 #vote i{flex:1;height:1em;font:normal 11px/1 Arial,sans-serif;color:white}
 #vote i:not(:empty){background:var(--vote-no)}
@@ -2315,7 +2320,7 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 #vote progress::-webkit-progress-value{background:var(--vote-timer)}
 #vote progress::-moz-progress-bar{background:var(--vote-timer)}
 #vote b,#vote small{font:inherit}
-#vote.question{width:clamp(198px,20vw,308px);padding:5px;border-image:url(assets/vote-panel.png) 6 fill / 6px;
+#vote.question{width:clamp(198px,20vw,308px);padding:5px;
   white-space:nowrap;font-size:clamp(11px,1.09vw,16px);right:calc(2% + var(--ping-width,0px))}
 .desktop #vote.question{right:calc(2% + 43px)}
 #vote.question:has(~ #portal:not([hidden])){right:calc(3% + 108px)}
@@ -2339,10 +2344,10 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
   #vote .ballots{gap:2px;margin:2px 0}
   #vote.question,#vote.question:has(~ #portal:not([hidden])){top:var(--notice-top);right:calc(2% + var(--ping-width,0px))}
   #vote.question:has(~ #summon:not([hidden])){right:2%;top:calc(var(--notice-top) + 42px)}
-  #battleControls:has(#vote.question:not([hidden])) :is(#status,#announcement){margin-top:87px}
+  #vote:is(.question,:has(.votePrevious)):not([hidden]) ~ :is(#status,#announcement){margin-top:87px}
 }
 @media(orientation:portrait) and (max-width:365px){
-  #vote:not(.question) small{position:absolute;clip-path:inset(50%)}
+  #vote:not(.question) [role=status] small{position:absolute;clip-path:inset(50%)}
 }
 
 #skillWheel{
