@@ -1,3 +1,4 @@
+import {flashLine} from './flash-combo.js'
 import {beamOpening} from './beam.js'
 import {battleSkills} from './battle-skills.js'
 import {formationInterval,formationPulses} from './garuda.js'
@@ -2000,16 +2001,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     drawWarnings()
+    const blink=flashLine(game)
     if(player.hero.id===174){
-      const direction=player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
+      const direction=blink?.v||player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
       if(direction){
-        const targets=oakTargets(game,player,direction).filter(e=>!hidden.has(e))
+        const targets=oakTargets(game,player,direction,blink?.origin).filter(e=>!hidden.has(e))
         targets.forEach((e,i)=>ring(...screen(e),s*(i?1.2:1.6),i?'#a3ffb7':'#ffda72',i?1.5:3))
       }
     }
-    if(player.oak){
+    if(blink||player.oak){
       ctx.globalAlpha=.5
-      drawAim(ctx,screen(player),s,aspect,shape(player.hero,0),player.oak.v,player)
+      drawAim(ctx,screen(blink?.origin||player),s,aspect,blink?.spec||shape(player.hero,0),blink?.v||player.oak.v,player)
       ctx.globalAlpha=1
     }
     if(!aim&&player.hp&&player.hero.id===112&&barrageReady(player)){
@@ -2087,8 +2089,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),'#ffda72',3)
       }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
       if(player.hero.id===114){
-        const slot=spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
-        if(slot)for(const e of mechTargets(game,player,slot,aim)){
+        const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
+        const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
+        if(slot)for(const e of mechTargets(game,player,slot,landing?.face||aim,landing||player)){
           if(!hidden.has(e))ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
         }
       }

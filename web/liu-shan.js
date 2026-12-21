@@ -31,7 +31,7 @@ export function mechTargets(g,u,i,face,center=u){
   return g.enemies(u,radius,center).filter(e=>{
     if(e.returning||e.invulnerable>g.time||e.immune>g.time)return false
     if((e.kind==='tower'||e.kind==='base')&&g.locked(e))return false
-    return i!==1||(e.x-u.x)*face.x+(e.y-u.y)*face.y>=clawShape.cosine*dist(u,e)
+    return i!==1||(e.x-center.x)*face.x+(e.y-center.y)*face.y>=clawShape.cosine*dist(center,e)
   })
 }
 

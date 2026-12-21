@@ -8,7 +8,7 @@ import {sanctuaryReady} from './sanctuary.js'
 const executeText=seconds=>`Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to ${seconds}s.`
 const teleportText=seconds=>`Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a ${seconds}s cooldown.`
 export const commonSkills={
-  flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to go forward.'},
+  flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to use your Flash direction setting.'},
   smite:{timer:'smiteSpeed',duration:2,radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:5,description:executeText(6)},
@@ -90,8 +90,8 @@ export function smiteTarget(g,u,aim){
   return best
 }
 
-function movingCast(u,t){
-  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak||u.star?.returnAt>t
+function movingCast(u,t,flash=false){
+  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak&&!flash||u.star?.returnAt>t
 }
 
 // The training map shares Teleport's movement restrictions independently
@@ -108,7 +108,7 @@ export function canUseCommon(g,u){
   const t=g.time
   if(u.commonReady>t)return false
   if(u.common==='teleport')return canTeleport(g,u)
-  if(g.winner!==null||u.hp<=0||movingCast(u,t))return false
+  if(g.winner!==null||u.hp<=0||movingCast(u,t,u.common==='flash'))return false
   return !controlLock(u,t,'common')&&(u.common==='cleanse'||!(u.beam>t))
 }
 

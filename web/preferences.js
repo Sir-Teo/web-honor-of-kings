@@ -1,4 +1,8 @@
+import {flashHelp} from './flash-combo.js'
+import {wheelControls} from './assets/wheel-controls.js'
 import {displayControls} from './display.js'
+
+const flashLabels={move:'Movement',face:'Hero facing',smart:'Smart targeting'}
 
 function volume(name,title){
   return `<label class="volumeRow">${title}
@@ -9,7 +13,7 @@ function volume(name,title){
 
 // Both entry points use one scrollable document so keyboard focus, swiping
 // and the section links all navigate the same set of controls.
-export function matchFields(extra){
+export function matchFields(extra,hero){
   const groups=[
     ['Battle','Battle settings',`
       ${extra}
@@ -75,6 +79,10 @@ export function matchFields(extra){
         <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>
       <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
+      <label>Flash direction<select name="flashAim">
+        ${wheelControls.flashDirections.map(key=>`<option value="${key}">${flashLabels[key]}</option>`).join('')}
+      </select></label>
+      <small class="chaseHelp">Movement follows the stick or keys. ${flashHelp(hero)} Drag or aim with the mouse to override.</small>
       <label>Movement collision warning<input type="checkbox" name="collisionWarning"></label>
       <small class="chaseHelp">A red warning marks a destination you can’t reach. The blue circle shows where you’ll land.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>

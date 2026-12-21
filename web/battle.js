@@ -276,6 +276,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function releaseSkill(i,aim,target=dragTarget){
     if(i===3){
       g.input.bufferedSkill=g.input.bufferedAttack=null
+      if(!aim&&common==='flash'&&settings.flashAim==='move'){
+        // A keyboard chord can arrive before the next movement update.
+        const keys=joystick==null&&keyDirection()
+        if(keys&&(keys.x||keys.y))aim=keys
+        // Touch releases in the same frame can clear the stick first.
+        // Keep the displayed heading until the next preview update.
+        else if(i===previewSlot&&aimOwner!=null&&g.input.autoAim&&!g.input.move.x&&!g.input.move.y)
+          aim=g.input.preview
+      }
       g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
     }else requestSkill(g,i,aim,target)
   }
@@ -1137,7 +1146,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     dragTarget=portrait
     startPreview(i)
-    g.input.preview=aim||p.face
+    g.input.preview=i===3&&common==='flash'?g.flashAim(p,aim):aim||p.face
     desktopAim(i,casting(i)==='click'&&desktop()&&!e.shiftKey?'click':k)
   },{signal})
   window.addEventListener('keyup',e=>{
@@ -1168,6 +1177,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   window.addEventListener('resize',()=>{clear();syncTouch();view.resize()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
+  const keyDirection=()=>unit(axis('d','a'),axis('s','w'))
   function cooldownRing(button,left,duration){
     if(left>0&&duration>0){
       button.style.setProperty('--progress',Math.max(0,100*(1-left/duration)).toFixed(2)+'%')
@@ -1249,7 +1259,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     last=Math.max(last,now)
     const {steps,remainder:acc}=clock.advance(seconds)
     const elapsed=Math.min(.16,seconds)
-    if(joystick==null)g.input.move=unit(axis('d','a'),axis('s','w'))
+    if(joystick==null)g.input.move=keyDirection()
     if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
     if(steering?.active){
       const direction=cursor()
@@ -1312,7 +1322,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
           Math.hypot(p.x-dragTarget.x,p.y-dragTarget.y)>spell.radius?'Out of range':null
       }else if(previewSlot===3||g.input.shape===burst){
         g.input.castError=null
-        g.input.preview=raw||p.face
+        g.input.preview=previewSlot===3&&common==='flash'?g.flashAim(p,raw):raw||p.face
       }
       else{
         const result=g.resolveCast(p,previewSlot,raw,dragTarget)

@@ -13,9 +13,10 @@ export function castAreas(g,displayPoint=u=>u){
       angle:Math.atan2(dir.y,dir.x),opacity}]
   }
   if(spec.kind==='sector')return sector(displayPoint(u),v,spec)
-  // Flash changes the origin but preserves the direction of the pending slash.
-  if(u.halberdSlash&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
+  // Robo Smash turns with Flash. Lu Bu retains his original swing.
+  if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
     const point=flashLanding(u,v)
+    if(point&&u.claw)return sector(point,point.face,clawShape,.65)
     if(point)return sector(point,u.halberdSlash.dir,shape(u.hero,0),.65)
   }
   if(spec.kind==='self'&&spec.inner)

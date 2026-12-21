@@ -82,6 +82,20 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
   }
 }
 
+// Rotate the lanes that have not left the book. Rebuild the lateral
+// offsets at the new position even if Angela walked during the windup.
+export function turnFlames(g,u,slot){
+  const {x,y}=u.face
+  for(const p of g.fireballs){
+    if(p.u!==u||p.slot!==slot||p.launched||p.life!==u.life)continue
+    const cos=p.axis.x*x+p.axis.y*y,sin=p.axis.x*y-p.axis.y*x
+    p.x=u.x-y*p.lane*spacing
+    p.y=u.y+x*p.lane*spacing
+    p.v={x:p.v.x*cos-p.v.y*sin,y:p.v.x*sin+p.v.y*cos}
+    p.axis={x,y}
+  }
+}
+
 function sweep(g,p,dt){
   // The five balls leave at different times. Defeat cancels the remaining
   // windups, while a released ball and its ground effect finish unaided.

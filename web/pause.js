@@ -310,7 +310,7 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
         <button id="startVote" aria-describedby="voteHelp" ${wait||g.vote?'disabled':''}>Start vote</button>
         <button id="cancelVote" hidden>Cancel</button>
       </div>
-      `)}
+      `,p.hero)}
     </section>
     <section class="keyList" hidden>${guide(g,desktop)}</section>
     <footer><button id="leave">Hero selection</button><button id="replay">Play again</button><button id="resume" class="gold" autofocus>Resume</button></footer>

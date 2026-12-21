@@ -1,3 +1,4 @@
+import {pendingFlashSkill,flashSearchRange,turnFlashSkill} from './flash-combo.js'
 import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
@@ -1031,6 +1032,24 @@ export class Match{
     return i===2&&recastFraction(u,this.time)>0
   }
   cooldown(u,i){return skillCooldown(u,i,this.time)}
+  flashAim(u,aim){
+    if(aim&&(aim.x||aim.y))return aim
+    if(u!==this.player)return u.face
+    const mode=this.settings.flashAim
+    const facing=u.claw?.face||u.halberdSlash?.dir||u.hurricane?.face||
+      (u.volley?.end>this.time?u.volley.direction:u.face)
+    const slot=mode==='smart'?pendingFlashSkill(this,u):null
+    if(slot!=null){
+      const radius=flashSearchRange(u,slot)
+      const lock=this.lockedHero()
+      const target=lock&&!(lock.invulnerable>this.time)&&dist(u,lock)<=radius?lock:
+        this.preferredEnemy(radius,true,true,false)
+      if(target&&dist(u,target)>0)return dir(u,target)
+    }
+    const move=this.input.move
+    if(mode==='move'&&(move.x||move.y))return unit(move.x,move.y)
+    return facing
+  }
   useCommon(u,aim){
     const t=this.time,key=u.common
     if(!canUseCommon(this,u))return false
@@ -1042,13 +1061,15 @@ export class Match{
         if(!beginTeleport(this,u,aim?.destination,commonCooldown(u,t,true)))return false
         break
       case 'flash':{
-        const dest=flashLanding(u,aim)
+        const dest=flashLanding(u,this.flashAim(u,aim))
         if(!dest){
           if(u===this.player)this.notice('No room to Flash')
           return false
         }
+        const slot=pendingFlashSkill(this,u)
         this.effect('flash',u,u,'#ffe196',10/30)
         Object.assign(u,dest)
+        turnFlashSkill(this,u,slot)
         this.effect('flash',u,u,'#ffe196',10/30).arrival=true
         break
       }
@@ -1164,10 +1185,14 @@ export class Match{
     // Free dashes keep their heading assistance even across a gap.
     const radius=sunArrow?30:directionalDash(u,i,this.time)?16:
       Math.min(16,spec.reach+(!direct&&spec.kind==='area'?spec.width:0))
+    return this.preferredEnemy(radius,heroesOnly,preferHero,id===114)
+  }
+  preferredEnemy(radius,heroesOnly,preferHero,allowBuildings){
+    const u=this.player,mode=this.settings.target
     let best=null,cost=Infinity
     for(const v of this.enemies(u,radius)){
       if(heroesOnly&&!v.hero||v.invulnerable>this.time)continue
-      if(buildings(v)&&(id!==114||this.locked(v))||this.concealed(v,u.team))continue
+      if(buildings(v)&&(!allowBuildings||this.locked(v))||this.concealed(v,u.team))continue
       if(preferHero&&best?.hero&&!v.hero)continue
       const score=v.hero&&mode==='absolute'?v.hp:v.hero&&mode==='weak'?v.hp/v.max:dist(u,v)
       if(score<cost||preferHero&&v.hero&&!best?.hero){best=v;cost=score}

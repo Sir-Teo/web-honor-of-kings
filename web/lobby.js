@@ -1,3 +1,4 @@
+import {wheelControls} from './assets/wheel-controls.js'
 import {laneSummary,pickLanes} from './prepick-ui.js'
 import {prepareDraft} from './prepick.js'
 import {confirmMatch} from './match-confirm.js'
@@ -14,7 +15,7 @@ import {art} from './heroes.js'
 import {lobbyEffects} from './lobby-effects.js'
 
 const key='hok.preferences'
-export const settings={difficulty:'Standard',matchConfirm:false,autoReject:false,prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',shopTabsRight:false,shopLayout:'classic',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,aimInset:true,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,healthWarning:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
+export const settings={difficulty:'Standard',matchConfirm:false,autoReject:false,prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,target:'default',chase:'off',stickMode:'fixed',shopTabsRight:false,shopLayout:'classic',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',flashAim:'face',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,holdSkillInfo:true,followSkills:false,aimInset:true,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,healthWarning:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
 try{
   const saved=JSON.parse(localStorage.getItem(key))
   // Earlier browser builds always aimed relative to the initial press.
@@ -24,6 +25,7 @@ try{
   }
 }catch{}
 settings.difficulty=difficulty(settings.difficulty)
+if(!wheelControls.flashDirections.includes(settings.flashAim))settings.flashAim='face'
 if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
 if(settings.quickCast)settings.clickCast=false
 for(const field of ['touchLayouts','keyLayouts','builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
