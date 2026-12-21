@@ -70,6 +70,12 @@ function build(){
 }
 build()
 
+// Directed edges of the clipped APK mesh, with walkable ground on
+// the same side of each edge. Used by the offline route indexer.
+export function boundaryEdges(){
+  return walls.map(({a,b})=>[a,b])
+}
+
 function locate(x,y){
   if(!(x>=0&&x<100&&y>=0&&y<100))return
   const bin=bins[Math.floor(y*scale)*side+Math.floor(x*scale)]
@@ -87,7 +93,7 @@ export function open(x,y){return !!locate(x,y)}
 
 // Return the first outward crossing of the segment, even if the far end
 // would already be back on walkable ground. Shared triangle edges are free.
-function crossing(p,q){
+function crossing(p,q,any=false){
   const left=cell(Math.min(p.x,q.x)),right=cell(Math.max(p.x,q.x))
   const top=cell(Math.min(p.y,q.y)),bottom=cell(Math.max(p.y,q.y))
   let hit,first=1
@@ -103,6 +109,7 @@ function crossing(p,q){
       const x=p.x+t*(q.x-p.x)-a.x,y=p.y+t*(q.y-p.y)-a.y
       const dx=b.x-a.x,dy=b.y-a.y,s=x*dx+y*dy
       if(s< -eps||s>dx*dx+dy*dy+eps)continue
+      if(any)return wall
       first=t
       hit=wall
     }
@@ -111,7 +118,7 @@ function crossing(p,q){
 }
 
 export function clearLine(a,b){
-  return open(a.x,a.y)&&open(b.x,b.y)&&!crossing(a,b)
+  return open(a.x,a.y)&&open(b.x,b.y)&&!crossing(a,b,true)
 }
 
 // Slide the unused part of the step along the sloping bank. A second
@@ -240,7 +247,7 @@ export function route(a,b){
   const from=locate(a.x,a.y),to=locate(b.x,b.y)
   if(!from||!to)return []
   const goal={x:b.x,y:b.y}
-  if(from===to||!crossing(a,b))return [goal]
+  if(from===to||!crossing(a,b,true))return [goal]
   const path=corridor(from,to)
   return path?pull(a,goal,path):[]
 }
@@ -257,14 +264,14 @@ export function routeLength(from,to){
   return sum
 }
 
-export function waypoint(u,goal){
+export function waypoint(u,goal,plan=route){
   if(u.skyLanding)return goal
   if(clearLine(u,goal)){u.route=null;return goal}
   let path=u.route
   // The target may have moved around a corner or a knockback may have
   // put a wall between this unit and the next bend.
   if(!path||path.length<2||Math.hypot(path[0].x-goal.x,path[0].y-goal.y)>2||!clearLine(u,path.at(-1))){
-    path=u.route=route(u,goal)
+    path=u.route=plan(u,goal)
   }
   while(path.length>1&&clearLine(u,path[path.length-2]))path.pop()
   return path.at(-1)||goal

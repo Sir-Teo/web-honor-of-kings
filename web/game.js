@@ -103,7 +103,8 @@ export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
-import {open,nearGround,dashLanding,waypoint,route,clearLine} from './nav.js'
+import {groundRoute} from './ground-route.js'
+import {open,nearGround,dashLanding,waypoint,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './heroes.js'
 
 import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
@@ -358,7 +359,7 @@ export class Match{
       const back=dir(goal,from)
       for(let i=0;i<20&&!open(goal.x,goal.y);i++)Object.assign(goal,shift(goal,back,.25))
       if(!open(goal.x,goal.y))return
-      const path=route(from,goal)
+      const path=groundRoute(from,goal)
       if(!path.length&&dist(from,goal)>1)return
       if(current){
         current.queue.push({goal,path,attackMove})
@@ -445,7 +446,7 @@ export class Match{
       // A ground order has no attack radius. Reach the requested point
       // even for small corrections, then spend spare time on the next leg.
       if(dist(u,order.goal)>1e-7){
-        const next=waypoint(u,order.goal)
+        const next=waypoint(u,order.goal,groundRoute)
         const limit=dist(u,next)
         if(limit<1e-9)break
         dt=this.walk(u,dir(u,next),dt,limit)||0

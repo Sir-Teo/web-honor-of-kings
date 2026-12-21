@@ -19,7 +19,7 @@ for(const hz of [30,60,20]){
       assert.ok(open(p.x,p.y))
       elapsed++
     }
-    assert.ok(!g.input.order&&dist(p,b)<=.32,
+    assert.ok(!g.input.order&&dist(p,b)<=1e-7,
       `${hz} Hz from (${a.x},${a.y}) to (${b.x},${b.y}) stopped at (${p.x},${p.y})`)
     routes++
   }

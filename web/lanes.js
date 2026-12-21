@@ -1,6 +1,6 @@
 import {firstCamp} from './jungle.js'
 import {openingRoute} from './lane-routes.js'
-import {route} from './nav.js'
+import {groundRoute} from './ground-route.js'
 import {teamFor,matchTeams,art} from './heroes.js'
 import {spellFor} from './loadouts.js'
 import {commonSkills,selectedSpell} from './common.js'
@@ -148,7 +148,7 @@ export function openingGuide(g){
   const goals=jungle?[firstCamp(g,u).spawn]:openingRoute(u)
   const points=[u.spawn],stops=[]
   for(const goal of goals){
-    const steps=route(points.at(-1),goal)
+    const steps=groundRoute(points.at(-1),goal)
     // Keep the opening guide sampled at sub-unit intervals along each leg.
     for(const end of steps.reverse()){
       const start=points.at(-1),dx=end.x-start.x,dy=end.y-start.y
