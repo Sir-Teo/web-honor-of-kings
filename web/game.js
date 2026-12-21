@@ -1143,6 +1143,25 @@ export class Match{
     if(skill.audio)this.cue(u,key)
     return true
   }
+  tapTarget(i,spec,direct){
+    const u=this.player,id=u.hero.id,mode=this.settings.target
+    const preferHero=direct||mode!=='near'
+    const sunArrow=id===169&&i===2
+    const heroesOnly=sunArrow||direct&&(id===166||id===174)
+    // A ground circle can clip a unit beyond its center's travel limit.
+    // Free dashes keep their heading assistance even across a gap.
+    const radius=sunArrow?30:directionalDash(u,i,this.time)?16:
+      Math.min(16,spec.reach+(!direct&&spec.kind==='area'?spec.width:0))
+    let best=null,cost=Infinity
+    for(const v of this.enemies(u,radius)){
+      if(heroesOnly&&!v.hero||v.invulnerable>this.time)continue
+      if(buildings(v)&&(id!==114||this.locked(v))||this.concealed(v,u.team))continue
+      if(preferHero&&best?.hero&&!v.hero)continue
+      const score=v.hero&&mode==='absolute'?v.hp:v.hero&&mode==='weak'?v.hp/v.max:dist(u,v)
+      if(score<cost||preferHero&&v.hero&&!best?.hero){best=v;cost=score}
+    }
+    return best
+  }
   // Resolve from the original gesture. A stationary hold has no explicit
   // aim, even while its indicator follows a moving enemy.
   resolveCast(u,i,aim=null,portrait=null){
@@ -1160,7 +1179,9 @@ export class Match{
     }
     if(chosen&&(portrait||!aim||useLock))aim=this.portraitAim(chosen)
     let target
+    const spec=shape(u.hero,i)
     if(useLock)target=chosen
+    else if(u===this.player&&!aim&&!(id===109&&i===2))target=this.tapTarget(i,spec,direct)
     else if(id===129&&i===2)target=leapTarget(this,u,aim)
     else if(id===174&&i===2)target=vaultTarget(this,u,aim)
     else if(id===166&&i===2)target=excaliburTarget(this,u,aim)
@@ -1179,8 +1200,8 @@ export class Match{
       return {error:'No enemy in range'}
     }
     const v=aim||(target?dir(u,target):u.face)
-    const spec=shape(u.hero,i)
-    const range=aim&&spec.kind==='area'?reach(spec,aim):Math.min(9,aim?9:target?dist(u,target):9)
+    const limit=spec.kind==='area'?spec.reach:9
+    const range=aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(u,target)):limit
     return {aim,target,v,range}
   }
   cast(u,i,aim=null,portrait=null){

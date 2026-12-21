@@ -894,6 +894,8 @@ The [official layout demo](https://www.youtube.com/watch?v=KBU5EdMkBXM) and [con
 
 Touch matches start with the joystick on the left and attacks and skills on the right. Hold a skill still to preview automatic targeting. The indicator tracks moving targets until release. Drag to aim manually, or release over Cancel to stop casting. Hold Attack for repeated basic attacks. On hybrid devices, using the other input layout clears pending movement and aim.
 
+A skill tap or stationary hold uses **Target priority**. Lowest HP compares remaining health and Lowest HP % compares the fraction left. Both update as the fight changes. Direct skills prefer heroes and keep their own rules for manual drags and locks. Ground spells can aim at a target just inside the outer edge of the damage circle. Auto-aim skips invulnerable units and structures except for Liu Shan’s siege skills. These are browser targeting rules informed by the [controls guide](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/).
+
 Diagonal joystick and skill drags follow the direction on screen. The controls account for the camera tilt while keeping movement speed and cast distance in map units. WASD follows the map axes, so W + D follows mid lane. Run `node tests/aim.cjs` for the projected direction and distance of an actual area cast.
 
 The fixed and following sticks use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement. Run `node tests/follow-stick.cjs` for close reversals while aiming, panning and switching control modes.
