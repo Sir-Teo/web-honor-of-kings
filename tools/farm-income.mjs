@@ -5,6 +5,7 @@ import {tickRate} from '../web/match-clock.js'
 import {wealth} from '../web/equipment.js'
 import {passiveGold} from '../web/economy.js'
 import {dist} from '../web/kits.js'
+import {covered} from '../web/structures.js'
 import {sideRewards} from '../web/portal.js'
 import {laneShareRadius} from '../web/farming.js'
 
@@ -16,7 +17,20 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   const rows=players.map(h=>({draft:offset,team:h.team,hero:h.hero.name,player:h===g.player,
     ...(roles?{lane:h.hero.lane}:{}),
     farm:0,otherLane:0,jungle:0,falcon:0,sprite:0,boss:0,tower:0,heroGold:0,teamfight:0,
-    finishes:0,shared:0,dead:0,nearMiss:0,away:0,homeCamps:0,remoteGold:0}))
+    finishes:0,shared:0,dead:0,nearMiss:0,away:0,homeCamps:0,remoteGold:0,towerShots:0,uncovered:0}))
+  // Count at launch, before the wave moves or the last covering unit dies.
+  const defend=g.defend.bind(g)
+  g.defend=tower=>{
+    const before=g.shots.length
+    defend(tower)
+    if(tower.kind!=='tower')return
+    for(let j=before;j<g.shots.length;j++){
+      const shot=g.shots[j],index=players.indexOf(shot.v)
+      if(shot.u!==tower||index<0)continue
+      rows[index].towerShots++
+      if(!covered(g,tower))rows[index].uncovered++
+    }
+  }
   const hurt=g.hurt.bind(g)
   let parent
   g.hurt=(u,v,...args)=>{
@@ -91,9 +105,12 @@ if(process.argv.includes('--heroes')){
 const carries=active.filter(r=>!roles||r.lane==='Farm Lane')
 if(carries.length){
   const paid=carries.filter(r=>r.falcon>0)
+  const total=key=>carries.reduce((sum,row)=>sum+row[key],0)
+  const collected=total('finishes')+total('shared')
+  const missed=total('dead')+total('away')+total('nearMiss')
   console.table([{marksmen:carries.length,level4OrAbove:carries.filter(r=>r.level>=4).length,
     teamOnly:paid.filter(r=>r.falcon===sideRewards.falcon.teamGold).length,
     personal:paid.filter(r=>r.falcon>sideRewards.falcon.teamGold).length,
-    collected:carries.reduce((n,r)=>n+r.finishes+r.shared,0),
-    missed:carries.reduce((n,r)=>n+r.dead+r.away+r.nearMiss,0)}])
+    collected,missed,paidPercent:collected+missed?+(100*collected/(collected+missed)).toFixed(1):null,
+    lastHits:total('finishes'),deaths:total('deaths'),towerShots:total('towerShots'),uncovered:total('uncovered')}])
 }
