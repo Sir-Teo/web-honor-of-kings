@@ -1396,7 +1396,7 @@ def dian_wei():
     assert all(integer(p[0], 0) == 2 for p in (hit, shape, place))
     assert [integer(hit[k], 0) for k in (75, 82, 88, 89)] == [1, 129211, 129200, 129290]
     def cue(action, suffix):
-        t, = [t for t, _, p in action.events(EFFECT) if text(p[6]).lower().endswith(suffix)]
+        t, = [t for t, _, p in action.events(EFFECT, selectors=True) if text(p[6]).lower().endswith(suffix)]
         return t
 
     outburst = dict(contact=at, active=active, radius=integer(shape[11], 0),
@@ -1433,7 +1433,39 @@ def dian_wei():
                 offset=-offset, delay=delay, active=life, width=width, depth=depth,
                 forward=forward, impact=cue(leap, 'dianwei_attack03_spell01_02'),
                 recovery=attack_lock(leap), clip=leap.duration)
-    return dict(outburst=outburst, fury=fury, sources=[stomp.source, leap.source])
+    # The speed buff is a separate, instantaneous action. The two
+    # empowered attacks share their damage records and forward offset.
+    rush = Action('36ed4fc0247bd24d')
+    close = Action('720533f3e001276d')
+    charge = Action('f1f1b6a103efa27e')
+    assert 129100 in {integer(p[7], 0) for t, _, p in rush.events(0x353f4812, selectors=True) if t == 0}
+    assert not any(tag in (0x6c29c8ce, 0x9ff39e9b, CONTACT) for tag, _ in rush.tracks)
+    fields = set()
+    for swing in (close, charge):
+        assert {text(p[1]) for _, _, p in swing.events(0x9ff39e9b)} == {'Spell1'}
+        (at, active, hit), = swing.events(CONTACT)
+        assert [integer(hit[k], 0) for k in (75, 88, 89)] == [1, 129030, 129031]
+        (shape_at, _, shape), = swing.events(SHAPE)
+        (spawn_at, life, place), = [event for event in swing.events(0xb0bf3fe9, {33:'targetdir'})
+                                    if integer(event[2][0], 0) == 2]
+        assert shape_at == spawn_at == at and active == life
+        assert integer(shape[0], 0) == integer(hit[0], 0) == 2
+        assert cue(swing, 'dianwei_attack01_spell02.prefab') == at
+        x, y, forward = unpack_from('<iii', place[26])
+        assert x == y == 0
+        fields.add((at, active, forward, integer(shape[11], 0)))
+    (at, active, forward, radius), = fields
+    assert not list(close.events(0xd7ed222f))
+    (start, travel, step), = charge.events(0xd7ed222f)
+    assert start == 0 and integer(step[7], 0) == 1 and step[8] == bytes([1])
+    assert step[9] == step[10]
+    offset, = unpack_from('<i', step[9])
+    assert offset < 0 and at < travel <= attack_lock(charge)
+    cleave = dict(contact=at, active=active, forward=forward, radius=radius,
+                  recovery=attack_lock(close), chargeRecovery=attack_lock(charge),
+                  travel=travel, offset=-offset, clip=charge.duration)
+    return dict(rush=rush.duration, cleave=cleave, outburst=outburst, fury=fury,
+                sources=[a.source for a in (rush, close, charge, stomp, leap)])
 
 
 def lu_bu():
