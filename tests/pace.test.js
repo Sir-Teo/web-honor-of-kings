@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {matchClock,tickRate} from '../web/match-clock.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {wealth,purchase,indexOf} from '../web/equipment.js'
@@ -11,12 +12,17 @@ import {riverDistances} from '../web/lane-routes.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
 test('every unmodified hero covers the same distance per speed point as mid minions',()=>{
-  for(const hero of heroes){
-    const g=new Match(hero),p=g.player
+  for(const hero of heroes)for(const fps of [3,30,60]){
+    const g=new Match(hero),p=g.player,clock=matchClock()
     Object.assign(p,{x:48,y:50})
     g.input.move={x:1,y:0}
     g.bot=g.defend=()=>{}
-    for(let i=0;i<30;i++)g.tick(1/30)
+    for(let frame=0;frame<fps;frame++){
+      const {steps}=clock.advance(1/fps)
+      for(let i=0;i<steps;i++)g.tick(1/tickRate)
+      clock.measured(steps,steps)
+    }
+    near(g.time,1)
     near(p.x-48,hero.move/350*marchSpeed(1,0))
     near(p.y,50)
   }

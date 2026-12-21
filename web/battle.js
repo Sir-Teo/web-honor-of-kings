@@ -1,4 +1,4 @@
-import {matchClock,tickRate,matchSecond} from './match-clock.js'
+import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
@@ -1272,6 +1272,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')||pendingAttack))mode='basic'
     setAttackMode(mode)
     g.input.aiming=aimOwner!=null
+    const batchStart=steps>=normalBatch?performance.now():0
     for(let i=0;i<steps;i++){
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
       if(i===steps-1)view.captureStep()
@@ -1279,6 +1280,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       captureFrame(g)
       pendingAttack=null
     }
+    if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
     if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()

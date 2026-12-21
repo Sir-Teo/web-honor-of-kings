@@ -102,6 +102,13 @@ async function run(){
           else assert.equal(await status.count(),0)
           await press('#resume')
         }
+        const elapsed=await p.evaluate(()=>{
+          const start=game.time
+          for(let i=0;i<30;i++)advance(1/3)
+          return game.time-start
+        })
+        assert.ok(Math.abs(elapsed-10)<1e-6,'three frames per second for 10s ran '+elapsed+'s')
+        await check('01:25',218)
       }
       assert.deepEqual(errors,[])
       console.log(name,touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')

@@ -2,6 +2,37 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {matchClock,tickRate} from '../web/match-clock.js'
 
+test('cheap simulation batches keep up when rendering drops to two or three FPS',()=>{
+  for(const hz of [2,3]){
+    const clock=matchClock()
+    let ticks=0
+    for(let frame=0;frame<10*hz;frame++){
+      const {steps,remainder}=clock.advance(1/hz)
+      assert.ok(steps<=16)
+      assert.ok(remainder>=0&&remainder<1/tickRate)
+      ticks+=steps
+      clock.measured(steps,steps)
+    }
+    assert.equal(ticks,300)
+  }
+})
+
+test('expensive simulation, fast frames and pausing all disable extended batches',()=>{
+  const clock=matchClock()
+  assert.equal(clock.advance(.5).steps,8)
+  clock.measured(8,24)
+  assert.equal(clock.advance(.5).steps,8)
+  clock.measured(8,4)
+  assert.equal(clock.advance(.01).steps,8)
+  clock.measured(8,4)
+  clock.pause()
+  assert.equal(clock.advance(.5).steps,8)
+  clock.measured(8,4)
+  assert.equal(clock.advance(.5).steps,16)
+  clock.measured(16,40)
+  assert.equal(clock.advance(.5).steps,8)
+})
+
 test('active time advances at one second per second across refresh rates and short stalls',()=>{
   for(const hz of [5,15,30,60,90,120,144]){
     const clock=matchClock()
