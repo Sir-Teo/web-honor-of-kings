@@ -194,3 +194,27 @@ test('each Chaos Cinders pulse uses its own moving center even when a step cross
   assert.equal(c.ticks,6)
   assert.deepEqual(hits.map(u=>u.x),[trailing.x,leading.x,leading.x])
 })
+
+test('Angela and her target return to base speed on the exact expiry tick',()=>{
+  for(const tick of [13,14]){
+    const g=cast(1)
+    const u=g.player,e=Object.assign(g.heroes[5],{x:48.75,y:50})
+    const normal=g.walkSpeed(e)
+    g.tick(tick/30)
+    assert.equal(u.blaze,1)
+    assert.equal(e.burning,1)
+    close(g.walkSpeed(u),3.6*1.02)
+    close(g.walkSpeed(e),normal*.7)
+    // Move the target out so the next pulse cannot refresh either effect.
+    e.y=60
+    g.tick(44/30)
+    close(g.walkSpeed(e),normal*.7)
+    g.tick(1/30)
+    close(g.walkSpeed(e),normal)
+    g.tick(44/30)
+    close(g.walkSpeed(u),3.6*1.02)
+    g.tick(1/30)
+    close(g.walkSpeed(u),3.6)
+    assert.equal(e.burningUntil,g.time)
+  }
+})

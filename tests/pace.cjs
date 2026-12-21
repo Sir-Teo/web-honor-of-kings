@@ -5,6 +5,7 @@ async function run(){
   try{
     for(const [touch,name,expected,boots] of [
       [false,'Arthur',4.0425,4.3575],[true,'Arthur',4.0425,4.3575],
+      [false,'Angela',3.96,4.29],[true,'Angela',3.96,4.29],
       [false,'Hou Yi',4.07,4.4],[true,'Consort Yu',3.959,4.28],[true,'Luban No.7',4.07,4.4]
     ]){
       const viewport=touch?{width:844,height:390}:{width:1280,height:720}

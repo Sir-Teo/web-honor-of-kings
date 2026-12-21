@@ -1351,10 +1351,10 @@ export class Match{
         const stacks=e.burningUntil>this.time?e.burning:0
         damage+=stacks*burnPower
         e.burning=Math.min(10,stacks+1)
-        e.burningUntil=this.time+3
+        e.burningUntil=advanceTime(this.time,3)
         if(u.life===castLife&&u.hp){
           u.blaze=u.blazeUntil>this.time?Math.min(10,u.blaze+1):1
-          u.blazeUntil=this.time+3
+          u.blazeUntil=e.burningUntil
         }
       }
       if((id===152||id===112)&&!i)e.revealed=Math.max(e.revealed||0,this.time+2)
