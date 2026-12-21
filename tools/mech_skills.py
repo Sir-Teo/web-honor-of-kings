@@ -127,3 +127,50 @@ def export_shield():
         '8617f9c294815bd8','89cd7929fba7d658',{
             'shell':('ms_CPgt_zy_224','af7349d11d216dca','0df8b242bfdd49b1','shell'),
             'veil':('mask','c02fd4331224b416','a0f6c5e77223ee48','veil')})
+
+def export_warning():
+    ids={k:image(k,pair,'warning') for k,pair in {
+        'landing':('254d6933d7b04588','fe59ec44ac267170'),
+        'cloud':('820b2424d0b5f9f2','4bba0b17b968d954'),
+        'wash':('1541860f27ce9bdb','3e520ed3ec0f3f88')}.items()}
+    nodes,parts=prefab('warning','73b442d9415f250f')
+    simple,low=prefab('warning-low','ee9fbefa7c619936')
+    result={}
+    for name,key,material,mesh in [
+        ('guangquan2','landing','6b9f9e2659c50860','0b324740f958166a'),
+        ('guangyun','wash','31325bc1c39783e5','292c30badbc9ed48')]:
+        path='warning/'+key
+        mat=read(material,path+'/Material','Material')
+        obj=read(mesh,path+'/Mesh','Mesh')
+        shape,_=effect_geometry(obj.read())
+        # The two meshes put their centers at opposite texture corners.
+        centers={tuple(shape['uv'][2*i:2*i+2]) for i in range(len(shape['position'])//3)
+            if all(abs(v)<.001 for v in shape['position'][3*i:3*i+3])}
+        assert len(centers)==1
+        quadrant=[(1-v)/2 for v in centers.pop()]
+        for components in (parts,low) if name in low else (parts,):
+            renderer=components[name]['ParticleSystemRenderer'].get_raw_data()
+            assert unpack_from('<q',renderer,124)[0]==mat.path_id and pack('<q',obj.path_id) in renderer
+        props=mat.read().m_SavedProperties
+        colors,numbers,maps=map(dict,(props.m_Colors,props.m_Floats,props.m_TexEnvs))
+        p=parts[name]['ParticleSystem'].read()
+        a=p.InitialModule
+        assert not p.startDelay.scalar and not a.startSpeed.scalar and p.SizeModule.enabled
+        layer=dict(**gradient_keys(p),shape=shape,map='mech-'+key,low=name in low,quadrant=quadrant,
+            life=a.startLifetime.scalar,width=size_keys(p.SizeModule.curve,a.startSize.scalar),
+            **transform(nodes[name]))
+        if key=='landing':
+            for field,values in transform(nodes[name]).items():
+                assert all(abs(x-y)<1e-6 for x,y in zip(values,simple[name][field]))
+            other=low[name]['ParticleSystem'].read()
+            assert gradient_keys(other)==gradient_keys(p)
+            assert size_keys(other.SizeModule.curve,other.InitialModule.startSize.scalar)==layer['width']
+            assert maps['_MainTex1'].m_Texture.path_id==ids[key] and maps['_MainTex2'].m_Texture.path_id==ids['cloud']
+            assert not numbers['_ScrollX'] and not numbers['_ScrollY']
+            layer.update(mask='mech-cloud',distort=colors['_UVXX'].r,gain=numbers['_MMultiplier'],
+                drift=[numbers['_Scroll2X']/20,numbers['_Scroll2Y']/20])
+        else:
+            assert maps['_MainTex'].m_Texture.path_id==ids[key]
+            layer.update(cutoff=numbers['_CutOff'],gain=numbers['_TintColorMultiplier'])
+        result[key]=layer
+    return result

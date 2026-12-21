@@ -74,7 +74,12 @@ async function run(){
         if(!g.cast(g.player,2,{x:1,y:0}))throw Error('cast failed')
         for(let i=0;i<120;i++){g.tick(1/30);captureFrame(g)}
         if(!g.cast(g.player,0,{x:1,y:0}))throw Error('Overcharge failed')
-        for(let i=0;i<120;i++){g.tick(1/30);captureFrame(g)}
+        for(let i=0;i<60;i++){g.tick(1/30);captureFrame(g)}
+        const target=g.heroes[5]
+        Object.assign(target,{x:53,y:50,spawnedAt:0})
+        g.attack(g.player,target)
+        if(!g.player.mechJump)throw Error('Slam failed')
+        for(let i=0;i<60;i++){g.tick(1/30);captureFrame(g)}
         if(!g.cast(g.player,1,{x:1,y:0}))throw Error('Robo Smash failed')
         for(let i=0;i<60;i++){g.tick(1/30);captureFrame(g)}
         const root=document.createElement('div')
@@ -124,6 +129,29 @@ async function run(){
       assert.equal(activation.length,low?1:3,JSON.stringify(activation))
       await capture('shield')
       assert.deepEqual((await skills(35.5)).map(a=>a[0]),['mech-halo'])
+      const warning=async t=>(await skills(t)).filter(m=>m[0]!=='mech-halo')
+      const early=await warning(36.07)
+      const landing=await warning(36.35)
+      assert.equal(landing.length,low?1:2)
+      const haloAt=async t=>(await skills(t)).find(m=>m[0]==='mech-halo')[17]
+      assert.ok(await haloAt(36.35)-await haloAt(35.5)>2)
+      await warning(36.35)
+      // A full ring in each UV quadrant would paint four disconnected disks.
+      assert.ok(await p.evaluate(()=>frame.skillScene.children.filter(m=>m.visible&&
+        ['mech-landing','mech-wash'].includes(m.userData.mechTrack)).every(m=>{
+          const {position,uv}=m.geometry.attributes,map=m.material.map
+          for(let i=0;i<position.count;i++){
+            if(Math.hypot(position.getX(i),position.getY(i))>.001)continue
+            if(uv.getX(i)*map.repeat.x+map.offset.x!==.5||uv.getY(i)*map.repeat.y+map.offset.y!==.5)return false
+          }
+          return true
+        })))
+      assert.equal(landing[0][0],'mianpian_cpmj_xxx_001')
+      assert.ok(early[0][4]<landing[0][4])
+      assert.ok(Math.abs(landing[0][4]*1.28*52/64-3)<.1)
+      await capture('warning')
+      assert.deepEqual(await warning(36.7),[])
+      assert.deepEqual(await warning(36.35),landing)
       assert.deepEqual(await skills(37.2),[])
       assert.deepEqual(await skills(38.25),[])
       const swing=await skills(38.4)
@@ -142,7 +170,8 @@ async function run(){
       assert.deepEqual(await pulse(),[])
       assert.deepEqual(await skills(38.4),[])
       assert.deepEqual(await skills(34.47),await skills(35.5))
-      for(const k of ['inner','wind','veil','shell','gust'])assert.equal(requests.has('mech-'+k+'.png'),!low)
+      assert.deepEqual(await warning(36.1),await warning(36.5))
+      for(const k of ['inner','wind','veil','shell','gust','wash'])assert.equal(requests.has('mech-'+k+'.png'),!low)
       await p.evaluate(()=>stage.dispose())
       assert.deepEqual(errors,[])
       console.log(quality,flat?'Canvas':'WebGL','all three abilities, replay and reduced motion passed')

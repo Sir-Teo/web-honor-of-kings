@@ -8,17 +8,13 @@ import {clawContact,shieldDuration} from './liu-shan.js'
 export async function mechPools(scene,quality){
   const loader=new T.TextureLoader()
   const base=fetch('assets/liu-shan.json').then(r=>r.json())
-  const [data,rotor,pulse,skills,ring,impact]=await Promise.all([
+  const [data,rotor,pulse,skills,impact]=await Promise.all([
     base,base.then(d=>loadRotor(scene,d.rotor,quality,loader)),
     base.then(d=>loadPulse(scene,d.rotor.pulse,quality,loader)),
     base.then(d=>loadMechSkills(scene,d,quality,loader)),
-    ...['thunder-ring','hammer-impact'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    loader.loadAsync('assets/hammer-impact.png')
   ])
-  const pools={rotor,pulse,skills}
-  for(const [name,map] of Object.entries({warning:ring,ground:impact})){
-    pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
-  }
-  return pools
+  return {rotor,pulse,skills,ground:effectPool(scene,data.ground,impact,{blending:T.AdditiveBlending})}
 }
 
 export async function mechEffects(scene,game,camera){
@@ -30,13 +26,16 @@ export async function mechEffects(scene,game,camera){
     m.scale.setScalar(size)
     return m
   }
-  return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false)=>{
+  return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false,models)=>{
     const t=game.time
     for(const u of game.heroes){
       if(u.hero.id!==114||hidden.has(u)||!visible(u))continue
-      if(u.overcharge>t&&u.shield>0)pools.skills.charge(now-u.overcharge+shieldDuration,displayPoint(u),camera,reduced)
+      if(u.overcharge>t&&u.shield>0){
+        const head=u.mechJump&&models?.get(u)?.mechHead
+        pools.skills.charge(now-u.overcharge+shieldDuration,displayPoint(u),camera,reduced,head)
+      }
       if(u.claw)pools.skills.smash(now-u.claw.start,displayPoint(u),u.claw.face,reduced)
-      if(u.mechJump)place('warning',u.mechJump,.13,0,3,.45+.7*(t-u.mechJump.start))
+      if(u.mechJump)pools.skills.warning(now-u.mechJump.start,u.mechJump,reduced)
       if(u.mechSpin){
         const {start,face}=u.mechSpin
         pools.rotor.draw(now-start,displayPoint(u),Math.atan2(face.x,face.y),reduced)

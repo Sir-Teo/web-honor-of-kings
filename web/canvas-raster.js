@@ -206,7 +206,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const wind=mask&&mesh.userData.wind
   const crystal=mask&&mesh.userData.crystalFade
   const rotor=mask&&mesh.userData.rotor
-  const colorMask=mask&&(rotor?.scroll||mesh.userData.mechColorMask)
+  const colorMask=mask&&mesh.userData.mechColorMask
+  const distortion=colorMask&&mesh.userData.maskDistortion
   const sampleCutoff=fx&&mesh.userData.sampleCutoff
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
@@ -328,7 +329,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
           else if(mask){
             // Liu Shan's rim shifts both mask coordinates by the red channel.
-            const shift=rotor?.scroll?rotor.distort*rgba[src]/255:0
+            const shift=distortion?distortion*rgba[src]/255:0
             const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]+shift
             const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7]+shift)
             const mx=maskPixel(s,mask.w,material.alphaMap.wrapS)

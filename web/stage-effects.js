@@ -28,7 +28,7 @@ import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease} from './daji.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {mechPools} from './mech-effects.js'
-import {spinDuration,spinInterval} from './liu-shan.js'
+import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
 import {oakBow,oakRelease,oakLast} from './oak-bolt.js'
 import {oakSpeed} from './projectiles.js'
@@ -200,8 +200,8 @@ export async function stageEffects(body,id,quality){
   function mech(slot,t,leftClips,camera,elapsed){
     if(!slot){
       if(leftClips>0)pools.skills.charge(elapsed,null,camera,reduced?.matches)
-      else if(t<20/30)place('warning',0,.08,1.45,1.45,.75)
-      else if(t<1.12)place('ground',0,.09,1.45,1.8+t,fade(t-20/30,.45))
+      else if(t<slamContact)pools.skills.warning(t,null,reduced?.matches)
+      else if(t<1.12)place('ground',0,.09,1.45,1.8+t,fade(t-slamContact,.45))
     }else if(slot===1){
       pools.skills.smash(t,null,null,reduced?.matches)
     }else{

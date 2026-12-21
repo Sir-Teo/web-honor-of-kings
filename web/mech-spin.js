@@ -20,10 +20,10 @@ function configure(mesh,layer){
   if(!layer.mask)return
   if(layer.scroll)mat.map=mat.map.clone()
   if(layer.scroll||layer.offsetSpeed)mat.alphaMap=mat.alphaMap.clone()
+  if(layer.scroll)return colorMask(mesh,layer.distort)
   mat.customProgramCacheKey=()=>layer.mesh
   mat.onBeforeCompile=shader=>{
-    const chunk=layer.scroll?
-      `diffuseColor *= texture2D(alphaMap, vAlphaMapUv + vec2(sampledDiffuseColor.r * ${layer.distort}));`:
+    const chunk=
       `float band = sampledDiffuseColor.a * clamp((texture2D(alphaMap,vAlphaMapUv).r - (${layer.threshold})) / ${layer.range}, 0.0, 1.0);
        if (band < ${layer.cutoff}) discard;
        diffuseColor.a *= band / max(sampledDiffuseColor.a, 0.001);`
@@ -97,11 +97,14 @@ export async function loadRotor(scene,data,quality,loader){
   return {draw,finish(){for(const {pool} of layers)pool.finish()}}
 }
 
-export function colorMask(mesh){
+export function colorMask(mesh,distort=0){
   mesh.userData.mechColorMask=true
+  mesh.userData.maskDistortion=distort
+  mesh.material.customProgramCacheKey=()=>'mech-mask-'+distort
   mesh.material.onBeforeCompile=shader=>{
+    const shift=distort?` + vec2(sampledDiffuseColor.r * ${distort})`:''
     shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
-      'diffuseColor *= texture2D(alphaMap, vAlphaMapUv);')
+      `diffuseColor *= texture2D(alphaMap, vAlphaMapUv${shift});`)
   }
 }
 
