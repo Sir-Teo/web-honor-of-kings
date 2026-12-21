@@ -35,7 +35,7 @@ async function run(){
       await press('#play')
       const names=await p.locator('.roster button span').allTextContents()
       assert.equal(names.length,21)
-      const covered=()=>p.evaluate(()=>[...document.querySelectorAll('.selectionTools button')].filter(button=>{
+      const covered=()=>p.evaluate(()=>[...document.querySelectorAll('.selectionTools button:not([hidden])')].filter(button=>{
         const {x,y,width,height}=button.getBoundingClientRect()
         return x<0||y<0||x+width>innerWidth||y+height>innerHeight||
           !button.contains(document.elementFromPoint(x+width/2,y+height/2))
@@ -44,6 +44,7 @@ async function run(){
         if(touch)await p.locator('.roster button').nth(index).tap()
         else if(index)await key('ArrowRight')
         await ready(name)
+        assert.equal(await p.isVisible('#heroCards'),['Angela','Hou Yi','Lian Po','Xiao Qiao'].includes(name))
         assert.deepEqual(await covered(),[],name+' controls')
         const projection=await p.evaluate(()=>{
           const {model,camera,yaw,front}=shot
