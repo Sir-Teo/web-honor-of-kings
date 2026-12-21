@@ -61,7 +61,7 @@ async function run(){
         const {Scene}=await import('./lib/three.module.min.js')
         const add=Scene.prototype.add
         Scene.prototype.add=function(...objects){
-          if(objects.some(o=>o.name==='sunbin_biao_wjf_002')){
+          if(objects.some(o=>o.name==='sunbin_biao_wjf_002'||o.name==='ms_CPgt_yzw_019')){
             window.stage=this
             window.shown=name=>stage.children.find(o=>o.name===name&&o.visible)
           }
@@ -82,14 +82,28 @@ async function run(){
           window.enemy=Object.assign(g.heroes[5],{x:52,y:50,revealed:50,hp:8000,max:8000})
           window.step=dt=>{g.time+=dt;advanceTimeShots(g,dt)}
           g.cast(me,0,{x:1,y:0})
-          step(.3)
-          g.cast(me,1)
-          step(.35)
+          step(.29)
         }
       })
       await press('.confirm button')
       const timer='sunbin_biao_wjf_002',dial='sunbin_biao_wjf_001'
       const digit=(x,y)=>p.waitForFunction(([x,y])=>window.lastDigit?.[0]===x&&lastDigit[1]===y,[x,y])
+      await p.waitForFunction(()=>window.g?.timeShots[0]?.drawing)
+      const release=async (name,dt,height)=>{
+        assert.ok(!await p.evaluate(n=>!!window.shown?.(n),name))
+        await p.evaluate(t=>step(t),dt)
+        await p.waitForFunction(n=>window.shown?.(n),name)
+        const error=await p.evaluate(async n=>{
+          const {timePoint}=await import('./sun-bin.js')
+          const spot=timePoint(g.timeShots[0]),pos=shown(n).position
+          return [Math.hypot(spot.x-pos.x,spot.y-pos.z,spot.height-pos.y),pos.y]
+        },name)
+        assert.ok(error[0]<.001&&Math.abs(error[1]-height)<.001,JSON.stringify(error))
+      }
+      await release('ms_CPgt_yzw_019',.01,2.62792)
+      await capture('bomb-hand')
+      await p.evaluate(()=>{step(.3);g.cast(me,1);step(.35)})
+      assert.ok(await p.evaluate(()=>enemy.bomb&&me.flux))
       await digit(0,64)
       await p.waitForFunction(n=>window.shown?.(n)&&window.lastWatch===g.time,timer)
       const before=await p.evaluate(()=>lastDigit[2])
@@ -110,7 +124,10 @@ async function run(){
       await digit(0,0)
       await p.evaluate(()=>{enemy.common='cleanse';enemy.commonReady=0;g.useCommon(enemy)})
       await p.waitForFunction(n=>!enemy.bomb&&!shown(n),timer)
-      await p.evaluate(()=>{g.cast(me,2,{x:1,y:0});step(.2);step(1)})
+      await p.evaluate(()=>g.cast(me,2,{x:1,y:0}))
+      await release('ms_CPgt_yy_02_a',10/30,4.97558)
+      await capture('lapse-hand')
+      await p.evaluate(()=>{step(.22);step(1)})
       await p.waitForFunction(n=>shown(n),dial)
       const center=await p.evaluate(n=>shown(n).position.x,dial)
       await p.evaluate(()=>{enemy.x+=3;step(3)})

@@ -26,7 +26,8 @@ import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
 import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease} from './daji.js'
-import {dajiOrigins} from './assets/shot-origins.js'
+import {dajiOrigins,timeOrigins} from './assets/shot-origins.js'
+import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
 import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
@@ -234,12 +235,12 @@ export async function stageEffects(body,id,quality){
       }
       return
     }
-    const field=slot===2,start=field?.26:.2
+    const field=slot===2,start=timeRelease(slot)
     if(t<start)return
     const age=t-start-.42,duration=field?5:3
     if(age<0){
-      const hand=joint(left),p=1+age/.42
-      const x=hand.x*(1-p),y=hand.y*(1-p)+.22*p,z=hand.z*(1-p)+p
+      const [,,forward,side,height]=timeOrigins[+field],p=1+age/.42,k=(1-p)/1.25
+      const x=-side*k,y=height*k+.22*p,z=forward*k+p
       place(field?'orb':'bomb',x,y,z,field?.51:2.7,ramp(p*5),0,t*9)
       place('wave',x,y,z,.67,ramp(p*5),-.35,-t*7)
     }else if(age<duration){

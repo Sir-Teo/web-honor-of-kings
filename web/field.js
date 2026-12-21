@@ -37,7 +37,7 @@ import {stormTargets} from './xiao-qiao.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
-import {timePreview} from './sun-bin.js'
+import {timePoint,timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
 import {castPose} from './cast-motion.js'
@@ -1843,8 +1843,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.restore()
     }
     if(!fx.time)for(const shot of frames.flight.timeShots){
-      drawShaft(shot,shot.dx,shot.dy,shot.ultimate?3*s:2*s)
-      const [x,y]=screen(shot,1.4),r=shot.ultimate?s:s*.68
+      const point=timePoint(shot)
+      drawShaft(point,shot.dx,shot.dy,shot.ultimate?3*s:2*s,false,point.height,0)
+      const [x,y]=screen(point,point.height),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
     }
     if(!fx.garuda)for(const p of game.feathers){

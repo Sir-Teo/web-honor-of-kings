@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {clockParts,drawTimer,fluxHand} from './sun-clock.js'
+import {timePoint} from './sun-bin.js'
 
 // Cache the twelve tick marks in the caster's team color. Leave the
 // narrow hand white for contrast when the watch is only 20 pixels wide.
@@ -71,9 +72,9 @@ export async function timeEffects(scene,game){
   function draw(hidden,visible,displayPoint,reduced,flight){
     const t=game.time,team=game.player.team,now=flight.time
     for(const shot of flight.timeShots){
-      const r=shot.ultimate?1.22:.87
-      place(shot.ultimate?'orb':'bomb',shot,1.2,now*9,r/(shot.ultimate?.88:.12),1)
-      const core=place('wave',shot,1.24,-now*7,r*1.3,1)
+      const r=shot.ultimate?1.22:.87,point=timePoint(shot)
+      place(shot.ultimate?'orb':'bomb',point,point.height,now*9,r/(shot.ultimate?.88:.12),1)
+      const core=place('wave',point,point.height+.04,-now*7,r*1.3,1)
       core.rotation.x=-Math.PI/3
     }
     for(const f of game.timeFields){

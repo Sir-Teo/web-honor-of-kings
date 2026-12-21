@@ -22,7 +22,7 @@ async function main(){
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:nth-child(18)')
+      await press('.roster button:has-text("Sun Bin")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -32,7 +32,7 @@ async function main(){
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
           if(!window.freeze)tick.call(this,dt)
-          if(window.holdShot&&this.timeShots.length)window.freeze=true
+          if(window.holdShot&&this.timeShots.some(s=>!s.drawing))window.freeze=true
         }
       })
       await press('.confirm button')
