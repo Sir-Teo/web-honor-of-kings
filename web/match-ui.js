@@ -1,5 +1,5 @@
 import {sideRewards} from './portal.js'
-import {soloRewards} from './hunting.js'
+import {soloRewards,allyClear} from './hunting.js'
 import {bossGold} from './river-rewards.js'
 import {matchSecond} from './match-clock.js'
 import {showMapReplay} from './map-replay.js'
@@ -297,15 +297,21 @@ export function riverReport(g){
   }).join('')
   function payout(unit){
     const base=sideRewards[unit.buff]
+    const split=allyClear(g,unit,base)
+    if(split){
+      const team=base.teamGold?'Includes '+base.teamGold+'g team bonus<br>':''
+      return `If ${split.name} finishes now<b class="pit-payout">You get ${split.gold}g · ${split.xp} XP</b>${team}`
+    }
     const {gold,xp}=soloRewards(g,[base])
-    return `<b class="pit-payout">${gold}g solo · ${xp} XP</b>`
+    const team=base.teamGold?'Team +'+base.teamGold+'g each<br>':''
+    return `<b class="pit-payout">${gold}g solo · ${xp} XP</b>${team}`
   }
   const portalState=portal.channel?'Channeling':portal.ready>=Math.min(sprite.deadUntil,600)?'Spent':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
   const clash=g.time<600?card(sprite,'sprite','Clash Lane',sprite.wild.name,
     sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil),
     portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):payout(sprite)+'Defeat it to open the portal','map-portal'):''
   const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
-    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),payout(falcon)+'Team +'+sideRewards.falcon.teamGold+'g each<br>Dodge the wing gust','branch-farm')
+    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),payout(falcon)+'Dodge the wing gust','branch-farm')
   const next=g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
     g.time<stormSpawn?'Tempest Dragon in '+remaining(stormSpawn):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''

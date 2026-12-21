@@ -1,7 +1,7 @@
 import {awardXP,catchUpPercent,withCatchUp} from './experience.js'
 import {rewardHunt} from './equipment.js'
 
-import {campRadius,recipients,rewardShares,showFarmGold} from './farming.js'
+import {campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farming.js'
 
 // Camp tables include the solo last hit. Remove that bonus before
 // sharing. Round per monster, after applying each recipient's own gear.
@@ -23,6 +23,17 @@ export function soloRewards(g,rewards){
     xp+=withCatchUp(earned.xp,bonus)
   }
   return {gold,xp:Math.round(xp*10)/10}
+}
+
+// Quote the player's actual split if the visible ally finishes now.
+// Floor/round exactly as on death, then add the independent team grant.
+export function allyClear(g,m,{gold,xp,teamGold=0}){
+  const ally=campAlly(g,m)
+  if(!ally||g.concealed(m,g.player.team))return
+  const share=recipients(g,ally,m,false).find(s=>s.hero===g.player)
+  const pay=share?monsterPayout(share,gold,xp):{gold:0,xp:0}
+  return {name:ally.hero.name,gold:pay.gold+teamGold,
+    xp:Math.round(withCatchUp(pay.xp,catchUpPercent(g,g.player))*10)/10}
 }
 
 export function monsterReward(g,u,v,gold,xp,teamGold=0){

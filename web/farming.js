@@ -46,17 +46,20 @@ export function rememberCampHit(g,h,m){
   allyHits.set(m,{ally:h,life:h.life,campLife:m.life,until:g.time+1.5})
 }
 
+export function campAlly(g,m){
+  const p=g.player,a=m.aggro
+  if(!m.buff||m.boss||m.returning||!m.hp||!a?.hp||a.team!==p.team||g.replay)return
+  if(a!==p)return a
+  const recent=allyHits.get(m)
+  if(recent&&recent.until>g.time&&recent.campLife===m.life&&recent.ally.hp&&
+    recent.ally.life===recent.life&&recent.ally!==p&&recent.ally.team===p.team)return recent.ally
+}
+
 // The team grant from the Falcon is unconditional. Its personal payout,
 // like an ordinary camp, is lost if an ally finishes beyond this radius.
 export function outsideCampShare(g,m){
-  const p=g.player,a=m.aggro
-  if(!m.buff||m.boss||m.returning||!m.hp||!p.hp||!a?.hp||a.team!==p.team||
-    g.replay||g.settings.lastHitHints===false||m.stun>g.time)return false
-  if(a===p){
-    const recent=allyHits.get(m)
-    if(!recent||recent.until<=g.time||recent.campLife!==m.life||!recent.ally.hp||
-       recent.ally.life!==recent.life||recent.ally===p||recent.ally.team!==p.team)return false
-  }
+  const p=g.player
+  if(!p.hp||g.settings.lastHitHints===false||m.stun>g.time||!campAlly(g,m))return false
   const d=dist(p,m)
   return d>campRadius&&d<=16&&!g.concealed(m,p.team)
 }

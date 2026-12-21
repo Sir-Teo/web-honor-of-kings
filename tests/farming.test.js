@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {waveReward,outsideLaneShare,outsideCampShare,recipients,laneShareRadius,campRadius} from '../web/farming.js'
-import {monsterReward} from '../web/hunting.js'
+import {sideRewards} from '../web/portal.js'
+import {monsterReward,allyClear} from '../web/hunting.js'
 
 const mid={x:50,y:50}
 function group(n){
@@ -313,4 +314,29 @@ test('a recent ally strike keeps the share warning through player hits without e
   strike(g.heroes[5])
   strike(p)
   assert.equal(outsideCampShare(g,f),false)
+})
+
+test('objective estimates equal the player reward when the ally finishes, including team gold and catch-up',()=>{
+  for(const key of ['sprite','falcon'])for(const role of ['near','far','roamer','hunter','support finish','dead']){
+    const {g,team:[p,a]}=group(2),m=g[key]
+    g.time=85
+    a.level=3
+    Object.assign(m,{x:55,y:50,hp:100})
+    if(role==='roamer')p.roam={tier:1}
+    if(role==='hunter')p.jungle={tier:2}
+    if(role==='support finish')a.roam={tier:1}
+    if(role==='dead')p.hp=0
+    if(role==='far')p.x=43
+    assert.equal(allyClear(g,m,sideRewards[key]),undefined)
+    g.hurt(a,m,1,false,true)
+    g.concealed=()=>true
+    assert.equal(allyClear(g,m,sideRewards[key]),undefined)
+    g.concealed=()=>false
+    const quote=allyClear(g,m,sideRewards[key])
+    assert.equal(quote.name,a.hero.name)
+    assert.equal(p.gold+p.xp,0)
+    g.hurt(a,m,500,false,true)
+    assert.equal(p.gold,quote.gold,role)
+    assert.ok(Math.abs(p.xp-quote.xp)<1e-7,role)
+  }
 })

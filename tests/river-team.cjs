@@ -101,11 +101,28 @@ async function run(){
       assert.equal(await p.evaluate(()=>game.call.label),'Assemble · Shadow Overlord in 12s')
       await p.evaluate(()=>{
         game.time=595
-        Object.assign(game.player,game.falcon.spawn)
-        game.falcon.hp=1234
+        const a=game.heroes[1],f=game.falcon
+        Object.assign(a,f.spawn)
+        Object.assign(game.player,{x:f.x-8.25,y:f.y})
+        Object.assign(f,{hp:1234,aggro:a})
       })
       await press('#score')
       await press('[data-panel="2"]')
+      const payout='[data-pit=falcon] .pit-payout'
+      assert.equal(await p.textContent(payout),'You get 20g · 0 XP')
+      assert.match(await p.textContent('[data-pit=falcon]'),/Includes 20g team bonus/)
+      await press('#resume')
+      await p.evaluate(()=>Object.assign(game.player,game.falcon.spawn))
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.textContent(payout),'You get 49g · 100.8 XP')
+      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await p.locator('[data-pit=falcon]').scrollIntoViewIfNeeded()
+      assert.ok(await p.locator(payout).evaluate(el=>{
+        const r=el.getBoundingClientRect(),view=el.closest('.report').getBoundingClientRect()
+        return r.top>=view.top-1&&r.bottom<=view.bottom+1
+      }))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/falcon-share'+width+'.jpg'})
       assert.equal(await p.textContent('[data-pit=falcon] .pit-health'),'1,234 HP')
       assert.match(await p.textContent('[data-pit=falcon]'),/Dodge the wing gust/)
       await press('[data-rally=falcon]')
