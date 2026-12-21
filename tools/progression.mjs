@@ -36,11 +36,10 @@ function median(values){
   return +((values[(values.length-1)>>1]+values[values.length>>1])/2).toFixed(2)
 }
 const lanes=[...new Set(samples.map(r=>r.lane))]
-console.table([...lanes,'All'].map(lane=>{
-  const rows=samples.filter(r=>lane==='All'||r.lane===lane)
+function progression(label,rows){
   const reached=rows.filter(r=>r.level4!=null)
   const learned=rows.filter(r=>r.ultimate!=null)
-  const stats={lane,slots:rows.length,reached4:reached.length,level4Seconds:median(reached.map(r=>r.level4)),
+  const stats={...label,slots:rows.length,reached4:reached.length,level4Seconds:median(reached.map(r=>r.level4)),
     learned:learned.length,ultimateSeconds:median(learned.map(r=>r.ultimate))}
   for(const minute of checkpoints){
     const active=rows.filter(r=>r['levelAt'+minute]!=null)
@@ -49,7 +48,15 @@ console.table([...lanes,'All'].map(lane=>{
     stats['goldAt'+minute]=median(active.map(r=>r['goldAt'+minute]))
   }
   return stats
-}))
+}
+console.table([...lanes,'All'].map(lane=>progression({lane},samples.filter(r=>lane==='All'||r.lane===lane))))
+if(process.argv.includes('--heroes')){
+  console.table(lanes.flatMap(lane=>{
+    const rows=samples.filter(r=>r.lane===lane)
+    const heroes=[...new Set(rows.map(r=>r.hero))].sort()
+    return heroes.map(hero=>progression({lane,hero},rows.filter(r=>r.hero===hero)))
+  }))
+}
 console.log('Deaths by interval in drafts that reached the end of each interval')
 console.table(checkpoints.map((end,i)=>{
   const start=checkpoints[i-1]||0

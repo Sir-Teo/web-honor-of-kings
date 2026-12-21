@@ -70,16 +70,24 @@ const active=samples.filter(r=>r.seconds===seconds)
 function means(rows,keys){
   return Object.fromEntries(keys.map(k=>[k,+(rows.reduce((n,r)=>n+r[k],0)/rows.length).toFixed(1)]))
 }
+function breakdown(label,rows){
+  rows.sort((a,b)=>a.total-b.total)
+  const n=rows.length,median=(rows[(n-1)>>1].total+rows[n>>1].total)/2
+  for(const r of rows)r.minions=r.farm+r.otherLane
+  const columns=['minions','remoteGold','jungle','falcon','sprite','boss','tower','heroGold','teamfight','other']
+  columns.push(...(roles?['kills','deaths','assists']:['finishes','shared','dead','nearMiss','away','deaths']))
+  return {...label,n,median,...means(rows,columns)}
+}
 if(roles){
-  console.table([...new Set(active.map(r=>r.lane))].map(lane=>{
-    const rows=active.filter(r=>r.lane===lane).sort((a,b)=>a.total-b.total)
-    const n=rows.length,median=(rows[(n-1)>>1].total+rows[n>>1].total)/2
-    for(const r of rows)r.minions=r.farm+r.otherLane
-    return {lane,n,median,...means(rows,['minions','remoteGold','jungle','falcon','sprite','boss','tower','heroGold','teamfight','other','kills','deaths','assists'])}
-  }))
+  console.table([...new Set(active.map(r=>r.lane))].map(lane=>
+    breakdown({lane},active.filter(r=>r.lane===lane))))
 }else if(active.length)console.table([means(active,Object.keys(samples[0]).slice(4))])
 console.log(active.length,'of',samples.length,roles?'heroes':'Farm Lane heroes','reached',seconds/60,'minutes')
 
+if(process.argv.includes('--heroes')){
+  const heroes=[...new Set(active.map(r=>r.hero))].sort()
+  console.table(heroes.map(hero=>breakdown({hero},active.filter(r=>r.hero===hero))))
+}
 const carries=active.filter(r=>!roles||r.lane==='Farm Lane')
 if(carries.length){
   const paid=carries.filter(r=>r.falcon>0)
