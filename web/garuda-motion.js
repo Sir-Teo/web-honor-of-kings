@@ -4,6 +4,11 @@ import {movingCasts} from './assets/hero-transitions.js'
 // Only the middle pose repeats. Burst follows the separate Spell3_4_1 exit.
 export const readyTime=26/30,closeTime=41/30,volleyTime=5
 const epsilon=1e-8
+export const volleyCount=90,volleyRate=volleyCount/volleyTime,volleySpeed=48
+export const volleyAngle=i=>((i*7)%15-7)*.014
+// The first arrow is due as the channel opens. Keep the fractional part
+// of each release time so a slow frame doesn't merge adjacent arrows.
+export const volleyDue=age=>Math.min(volleyCount,Math.max(0,1+Math.floor(age*volleyRate+epsilon)))
 
 // Both meshes are animated across the opening and closing. Swap near the
 // narrowest spread of each pair, where the silhouette changes least.

@@ -8,7 +8,8 @@ import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {walkGround} from './locomotion.js'
-import {volleyTime} from './garuda-motion.js'
+import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed} from './garuda-motion.js'
+import {targetable} from './targeting.js'
 
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -54,7 +55,7 @@ export function scatter(g,u){
   }
   for(let j=0;j<count;j++){
     const angle=burstAngle(j,count)
-    volley.fire({x:Math.cos(angle),y:Math.sin(angle)},g.time)
+    volley.fire({x:Math.cos(angle),y:Math.sin(angle)},g.time,true)
   }
   return true
 }
@@ -90,30 +91,87 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     return
   }
   u.wingFinish=null
-  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:90}
+  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,life:u.life}
   const strike=e=>hit(e,1,0,0,false,damage)
-  volley.fire=(direction,release)=>{
+  volley.fire=(direction,release,scatter=false)=>{
     volley.left--
-    g.feathers.push({x:u.x,y:u.y,u,life:u.life,v:direction,left:spec.reach,release,strike})
+    g.feathers.push({x:u.x,y:u.y,u,life:u.life,v:direction,left:spec.reach,release,strike,scatter})
   }
-  for(let j=0;j<90;j++)g.later(u,j/18,()=>{
-    if(u.volley!==volley||!volley.left)return
-    const angle=((j*7)%15-7)*.014,c=Math.cos(angle),s=Math.sin(angle)
-    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},t+j/18)
-  })
-  g.later(u,volleyTime,()=>{
-    if(u.volley!==volley)return
-    u.wingFinish=volley.end
-    u.volley=null
-  })
 }
 
+function fireVolley(u,t){
+  const volley=u.volley,v=volley.direction
+  if(!u.hp||u.life!==volley.life){u.volley=null;return}
+  const due=volleyDue(t-volley.start)
+  for(let j=volleyCount-volley.left;j<due;j++){
+    const angle=volleyAngle(j),c=Math.cos(angle),s=Math.sin(angle)
+    // Clamp sub-nanosecond rounding at tick boundaries. A shot emitted
+    // now must also be visible to the recorder on the same tick.
+    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},Math.min(t,volley.start+j/volleyRate))
+  }
+  if(t+1e-9>=volley.end){
+    u.wingFinish=volley.end
+    u.volley=null
+  }
+}
+
+// A radial recast can launch over eighty arrows together. Select the
+// first interceptor in one pass without allocating or sorting per arrow.
+function firstFeather(g,p,step,hidden){
+  const {x,y,v,u}=p
+  let first,distance=step+1e-7
+  for(const e of g.units){
+    if(e.team===u.team||structure(e)||!targetable(e,g.time)||e.buff&&e.returning)continue
+    const dx=e.x-x,dy=e.y-y,along=dx*v.x+dy*v.y
+    if(along<0||along>distance||first&&along===distance||Math.abs(dx*v.y-dy*v.x)>1.2||hidden?.has(e))continue
+    first=e
+    distance=along
+  }
+  return first
+}
+
+function fly(p,step){
+  p.x+=p.v.x*step;p.y+=p.v.y*step;p.left-=step
+  if(p.flight){
+    const f=p.flight,side=f.lateral*p.left
+    f.x=p.x+p.v.y*side;f.y=p.y-p.v.x*side
+    f.height=1.2+f.drop*p.left
+  }
+}
+
+export function featherFrame(g,p,elapsed,hidden){
+  const step=Math.min(p.left,elapsed*(p.flight?36:volleySpeed))
+  const e=!p.flight&&firstFeather(g,p,step,hidden)
+  if(p.flight)p.flight={...p.flight}
+  fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+}
+
+const flashUntil=new WeakMap()
 export function advanceFeathers(g,dt){
+  for(const u of g.heroes)if(u.volley)fireVolley(u,g.time)
   if(!g.feathers.length)return
   g.feathers=g.feathers.filter(p=>{
     if(p.hand&&(!p.u.hp||p.u.stun>g.time||p.life!==p.u.life))return false
     if(!p.seen&&p.life!==p.u.life)return false
     if(p.release>g.time)return true
+    if(!p.seen){
+      const step=Math.min(p.left,volleySpeed*Math.max(0,Math.min(dt,g.time-p.release)))
+      const e=firstFeather(g,p,step)
+      fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+      if(!e&&p.left>1e-7)return true
+      // Darts can converge at point-blank range. Resolve every hit but
+      // keep only one active flash per target to prevent whiteout.
+      const flash=e&&p.strike(e)&&!(flashUntil.get(e)>g.time)
+      if(flash)flashUntil.set(e,g.time+.15)
+      if(flash||!p.scatter){
+        const length=burst.reach-p.left
+        const origin={x:p.x-p.v.x*length,y:p.y-p.v.y*length}
+        const end=g.effect('barrageEnd',p,origin,'#ffda83',p.scatter?.15:.3)
+        end.contact=!!flash
+        end.scatterShot=p.scatter
+      }
+      return false
+    }
     let reach=0
     if(p.hand){
       confirmShot(p.u,p.release,g.time)
@@ -131,23 +189,17 @@ export function advanceFeathers(g,dt){
     }
     // Sweep from the body through the release point so an enemy at
     // point-blank range is still pierced. Total reach stays at eleven.
-    const step=Math.min(p.left,reach+(p.seen?36:48)*Math.min(dt,g.time-p.release))
-    const {v}=p,width=p.seen?1:1.2
+    const step=Math.min(p.left,reach+36*Math.max(0,Math.min(dt,g.time-p.release)))
+    const {v}=p,width=1
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const targets=g.enemies(p.u,step+width,p).filter(e=>(p.seen||!structure(e))&&
-      !p.seen?.has(e)&&along(e)>=0&&along(e)<=step+1e-7&&
+    const targets=g.enemies(p.u,step+width,p).filter(e=>
+      !p.seen.has(e)&&along(e)>=0&&along(e)<=step+1e-7&&
       Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x)<=width)
     for(const e of targets.sort((a,b)=>along(a)-along(b))){
       p.strike(e)
-      if(!p.seen)return false
       p.seen.add(e)
     }
-    p.x+=v.x*step;p.y+=v.y*step;p.left-=step
-    if(p.flight){
-      const f=p.flight,side=f.lateral*p.left
-      f.x=p.x+v.y*side;f.y=p.y-v.x*side
-      f.height=1.2+f.drop*p.left
-    }
+    fly(p,step)
     return p.left>1e-7
   })
 }

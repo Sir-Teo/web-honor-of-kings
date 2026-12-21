@@ -42,6 +42,7 @@ export function spellRecorder(units){
       if(path)path.until=t
       path={key,from,target,at:t,props:initial(s),points:[]}
       if(key==='judgments')path.props.legacy=s.legacy
+      if(key==='feathers'&&s.scatter)path.props.scatter=true
       if(key==='notes'){
         if(active.has(s))delete path.props.origin
         if(s.corner)path.corner=s.corner

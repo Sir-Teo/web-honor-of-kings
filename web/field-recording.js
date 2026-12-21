@@ -27,7 +27,7 @@ const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','pla
   'stun','next','focusAt','chain']
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
   'sector','seal','bolt','hammer','frost','flash','level','heartHit','soulFade','bowHit','yuHit','earworm',
-  'strafeLane','featherRelease','formation','thunder','fist','strike','whirlwind','meteor',
+  'strafeLane','featherRelease','barrageEnd','formation','thunder','fist','strike','whirlwind','meteor',
   'spear','vault','bladeSweep','prison','winter','healing','smite'])
 const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
   kind==='tower'||kind==='base'?structureKeys:neutralKeys
