@@ -25,9 +25,10 @@ export function clearSlows(u,t=Infinity){
   return active
 }
 
+export const windsDuration=2
 export function protectingWinds(g,u){
   clearSlows(u)
-  u.immune=u.winds=g.time+2
+  u.immune=u.winds=g.time+windsDuration
   u.indomitable=Math.max(u.indomitable||0,g.time+.25)
   u.nextBolt=g.time+5
 }

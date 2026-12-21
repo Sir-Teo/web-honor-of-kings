@@ -1,3 +1,4 @@
+import {windsDuration} from './traits.js'
 import {arc,lightningPools} from './lightning.js'
 import {thunderHands} from './devara.js'
 import {previewShots} from './shot-stage.js'
@@ -91,7 +92,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
     const amount=ramp(t*8)*ramp((1.45-t)*3)
     return {zoom:base-(base-.53)*amount,rise:1.12*amount}
   }
-  const amount=fade(t,slot===0?oakLast/30:46/30)
+  const amount=fade(t,slot===0?oakLast/30:windsDuration)
   const zoom=Math.min(.9,aspect*(slot===0?.77:.87))
   return {zoom:base-(base-zoom)*amount,rise:0}
 }
@@ -181,9 +182,7 @@ export async function stageEffects(body,id,quality){
       return
     }
     if(slot===1){
-      const k=fade(t,46/30)
-      place('winds',0,.08,0,1.12*span,k,-Math.PI/2,t*5)
-      place('gust',0,.26,0,1.5*span,k,-Math.PI/2,-t*8)
+      pools.protection.draw(t,0,0,.8,reduced?.matches)
       return
     }
     body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)

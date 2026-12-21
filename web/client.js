@@ -1,3 +1,4 @@
+import {windsDuration} from './traits.js'
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
@@ -538,21 +539,23 @@ function draft(library=false,setup){
     const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
       Math.max(0,Math.min(1,followUps?.length?progress:(.94-t)*2)):0
     const blades=bladePhase*bladePhase*(3-2*bladePhase)
+    const winds=pick.id===174&&skillSlot===1&&t<windsDuration
+    const windTilt=winds?(reduced.matches?1:Math.max(0,Math.min(1,t*5,(windsDuration-t)*3))):0
     const goldHeight=pick.id===110?garudaHeight(skillSlot,t,stageHeight,reduced.matches):undefined
     const gold=goldHeight!=null
     const warrior=pick.id===193&&(armored||preview&&skillSlot===2)
     const height=gold?goldHeight:
       sword?2.4:warrior?1.65:arc?stageHeight+(arc-stageHeight)*tilt:
-      stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
+      stageHeight+(2.5-stageHeight)*windTilt+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
-    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam&&!gold
+    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam&&!gold&&!winds
     const portrait=expanded||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
-    const slot=preview||arthurField||airSupport||ice||slam||gold?skillSlot:null
+    const slot=preview||arthurField||airSupport||ice||slam||gold||winds?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
@@ -597,7 +600,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
+    const lingering=winds||starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
       spinning&&t<spinDuration+spinPulseDuration||
       pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)

@@ -1,3 +1,5 @@
+import {windLayers} from './yu-winds.js'
+import {windsDuration} from './traits.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {rangedHeight,rangedRise} from './ranged.js'
@@ -45,15 +47,16 @@ function oakLayers(scene,pools,tracks,ray,halo,trail){
 export async function yuPools(scene,quality){
   const loader=new T.TextureLoader()
   const base=fetch('assets/consort-yu.json').then(r=>r.json())
-  const [data,tracks,vault,arrow,light,glow,trail,ray,halo,line]=await Promise.all([
+  const [data,tracks,vault,protection,arrow,light,glow,ray,halo,line]=await Promise.all([
     base,
     fetch('assets/oak.json').then(r=>r.json()),
     base.then(data=>vaultLayers(scene,data,quality==='eco',loader)),
-    ...['bow-arrow','bow-light','luban-glow','kaizer-trail','oak-ray','meteor-impact','oak-trail']
+    base.then(data=>windLayers(scene,data,quality==='eco',loader)),
+    ...['bow-arrow','bow-light','luban-glow','oak-ray','meteor-impact','oak-trail']
       .map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={vault}
-  for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,winds:light,gust:trail,hit:light})){
+  const pools={vault,protection}
+  for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,hit:light})){
     pools[name]=effectPool(scene,data[name],map,{color:0x93ffac,blending:T.AdditiveBlending})
   }
   return {pools,oak:oakLayers(scene,pools,tracks,ray,halo,line)}
@@ -80,9 +83,8 @@ export async function yuEffects(scene,game,camera){
     for(const u of game.heroes){
       if(u.hero.id!==174||hidden.has(u)||!visible(u))continue
       if(u.winds>t){
-        const left=u.winds-t,fade=Math.min(1,left*5)
-        place('winds',displayPoint(u),.38,left*5,2.15,.95*fade)
-        place('gust',displayPoint(u),.8,-left*8,2.65,.95*fade)
+        const p=displayPoint(u)
+        pools.protection.draw(windsDuration+flight.time-u.winds,p.x,p.y,1,reduced)
       }
       if(u.oak){
         const {v,start,rate}=u.oak

@@ -11,7 +11,7 @@ def export_winds():
     # Both circles scroll Ray_a_0008. Its detached, repeating ETC2 stream
     # is a visual match. Glow_h_0000 is also used by the cooldown flash.
     ray, ray_map = impact_material('yu-winds','yu-winds','9bf9c627a9160de8',
-                                   '9b6402d229a96b02','8899ba78daa6439d')
+                                   '9b6402d229a96b02','100a70d4c2d72f19')
     tex = texture('barrage-halo.png','f2de855b20898ade','c5873afe77006d31',50)
     mat, = UnityPy.load(source('yu-winds/glow/material','904d53fec2078477')).objects
     props = mat.read().m_SavedProperties

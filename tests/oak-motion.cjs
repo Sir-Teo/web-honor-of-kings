@@ -38,6 +38,14 @@ async function run(){
             rays:visible('Ray_a_0002').length,flash:!!visible('baoguang').length,
             gap:arrows.length?Math.min(...arrows.map(m=>pos(bow).distanceTo(pos(m)))):null}
         }
+        window.windState=scene=>{
+          const visible=name=>scene.children.filter(o=>o.name===name&&o.visible)
+          const rings=visible('Circle_a_0015')
+          const glow=visible('YuJi/glow')[0]
+          return {inner:visible('Circle_a_0006').length,outer:rings.length,
+            opacity:glow?.geometry.attributes.color.array[3]??0,
+            phases:rings.map(m=>[m.scale.x,m.material.opacity,m.rotation.z,m.material.map.offset.x])}
+        }
         window.oakState=(model,scene,camera)=>{
           const find=name=>scene.children.find(o=>o.name===name&&o.visible)
           const ray=find('Ray_a_0022'),trail=find('tuowei00')
@@ -74,6 +82,27 @@ async function run(){
       assert.equal(assets.has('yu-trail.png'),high)
       assert.equal(assets.has('yu-ray.png'),high)
       assert.equal(assets.has('yu-smoke.png'),high)
+      assert.ok(assets.has('yu-winds.png'))
+      await p.evaluate(()=>window.sample=.24)
+      await press('.skills button[title="Protecting Winds"]')
+      async function winds(t){
+        await p.evaluate(t=>window.sample=t,t)
+        await p.waitForFunction(()=>preview.slot===1&&preview.t===sample)
+        return p.evaluate(()=>windState(preview.model))
+      }
+      const early=await winds(.24)
+      assert.equal(early.inner,Number(high))
+      assert.equal(early.outer,1)
+      assert.ok(Math.abs(early.opacity-(high?100:80)/255)<1e-6)
+      const pair=await winds(.7)
+      assert.equal(pair.outer,2)
+      assert.ok(pair.phases[0][0]>pair.phases[1][0])
+      assert.ok(pair.phases.every(f=>f[3]===(reduced?0:.7)))
+      await capture('winds')
+      assert.equal((await winds(1.2)).inner,0)
+      assert.equal((await winds(1.85)).outer,2)
+      assert.deepEqual(await winds(2),{inner:0,outer:0,opacity:0,phases:[]})
+      assert.deepEqual(await winds(.7),pair)
       await p.evaluate(()=>window.sample=.42)
       await press('.skills button[title="Vaulting Shot"]')
       async function volley(t,index=0){
@@ -167,9 +196,21 @@ async function run(){
       await step(24)
       const clear=await p.evaluate(()=>vaultState(battle.model,battle.scene,0))
       assert.ok(!clear.arrows&&!clear.trail&&!clear.rays&&!clear.flash)
+      await p.evaluate(()=>{
+        if(!game.cast(game.player,1,{x:1,y:0}))throw Error('Protecting Winds cast failed')
+      })
+      await step(21)
+      const field=await p.evaluate(()=>windState(battle.scene))
+      assert.equal(field.inner,Number(high))
+      assert.equal(field.outer,2)
+      await capture('protection')
+      await step(33)
+      assert.equal(await p.evaluate(()=>windState(battle.scene).outer),2)
+      await step(7)
+      assert.equal(await p.evaluate(()=>windState(battle.scene).opacity),0)
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,quality,canvas?'Canvas':'WebGL','Oak Bolt and Vaulting Shot previews, releases and trails passed')
+      console.log(width,quality,canvas?'Canvas':'WebGL','Protecting Winds, Oak Bolt and Vaulting Shot previews, releases and trails passed')
     }
   }finally{await browser.close()}
 }
