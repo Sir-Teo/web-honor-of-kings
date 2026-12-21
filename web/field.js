@@ -933,7 +933,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const age=swing?length*laneAttackFraction(u,t):
             name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
           animate(m,clip,age,false,swing||name==='Born')
-          if(m.arrow)m.arrow(swing&&!!u.windup,swing?age*clip.rate:0)
+          if(m.arrow)m.arrow(swing&&(u.drawingArrow??!!u.windup),swing?age*clip.rate:0)
         }
         hitReaction(m,u,t,reduced.matches)
         continue

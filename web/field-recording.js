@@ -102,10 +102,14 @@ function watchTravel(record,u,t,cache){
 
 function watchUnit(record,u,t,due,cache){
   if(u.hero&&watchTravel(record,u,t,cache))due=true
-  const changed=cache.alive!==!!u.hp||cache.moving!==u.moving||cache.life!==u.life||
+  // A cancelled draw can end between position samples. Store just the
+  // bow state so seeking never retains a live shot or its target graph.
+  if(u.skin==='archer0'||u.skin==='archer1')channel(record,'drawingArrow',!!u.windup,t)
+  const changed=cache.interrupted!==u.interrupted||cache.alive!==!!u.hp||cache.moving!==u.moving||cache.life!==u.life||
     cache.action!==u.action||cache.attackAt!==u.attackAt||cache.busy!==u.busy
   if(changed||due){
     motion(record,u,t)
+    cache.interrupted=u.interrupted
     cache.alive=!!u.hp
     cache.moving=u.moving
     cache.life=u.life
