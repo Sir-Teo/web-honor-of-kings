@@ -41,7 +41,9 @@ def export_map_units(atlas):
             assert any(ref in data for data in marks), (name, sprite)
     verify('Map_ChuanSongDian', '10b66ea4c2a312e6', 'Icon_ChuanSongDian1')
     verify('Map_ChuanSongKou', 'e0e603c932180b99', 'Icon_ChuanSongKou')
+    verify('Map_SupportCoin', '2157cc94d3102ef1', 'Icon_MiniMap_SupportCoin')
     names = {
+        'support-coin': 'Icon_MiniMap_SupportCoin',
         'low-hp': 'bl_Hp2',
         'struck': 'img_map_HeroStruck',
         'troop-blue': 'friend', 'troop-red': 'enemy',

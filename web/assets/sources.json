@@ -11877,6 +11877,10 @@
     "key": "e0e603c932180b99",
     "sha256": "ede7077f4a1a58c7479e0dc73120037af82a6e9db9fa7852b6b5e5e9d1f52d65"
   },
+  "Map_SupportCoin": {
+    "key": "2157cc94d3102ef1",
+    "sha256": "48947fc4dde60800c46cf88a8a4c213223fe6389ca5213128d80d8f2223a86da"
+  },
   "Map_HeroLowHPWarningAlice": {
     "key": "bc3aff08ae371e4d",
     "sha256": "da5606cc73e6e9d84a832bfec1aec8ac03b5887647f6f5daa7c8f1e8b52b058d"
@@ -11908,6 +11912,16 @@
   "Map_BaseEnemy": {
     "key": "e0c1816cb229ccd0",
     "sha256": "c76e5f9392efb06e137116a13d4103f51f7ba95a29c5d2b19f0a287d8a4eede2"
+  },
+  "map-support-coin.png": {
+    "atlas": "MiniMap_Atlas",
+    "sprite": "Icon_MiniMap_SupportCoin",
+    "rect": [
+      295,
+      431,
+      330,
+      466
+    ]
   },
   "map-low-hp.png": {
     "atlas": "MiniMap_Atlas",
