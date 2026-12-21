@@ -113,6 +113,48 @@ function crossing(p,q,any=false){
   return hit&&{...hit,t:first}
 }
 
+// Global skills must span the spring platforms, including any launch
+// or target outside the 100 by 100 minimap.
+const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+export const fieldDiagonal=Math.ceil(Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)))
+const square=(x,y)=>x>=0&&x<=100&&y>=0&&y<=100
+export const inField=({x,y})=>square(x,y)||open(x,y)
+
+// A flying spell ignores interior walls. Clip to the square edge unless
+// the ray continues onto a platform. For an outside launch, the first
+// segment must reach the square before leaving the platform.
+const edge=(x,d)=>d>0?(100-x)/d:d<0?-x/d:Infinity
+export function flightRange(start,dx,dy,reach){
+  const end={x:start.x+reach*dx,y:start.y+reach*dy}
+  if(!square(start.x,start.y)){
+    const wall=crossing(start,end)
+    if(wall){
+      const at=wall.t*reach
+      if(!square(start.x+at*dx,start.y+at*dy))return at
+    }
+  }
+  if(square(end.x,end.y))return reach
+  const exit=Math.min(edge(start.x,dx),edge(start.y,dy))
+  const offset=Math.max(0,Math.min(reach,exit))
+  const from={x:start.x+offset*dx,y:start.y+offset*dy}
+  if(!open(from.x,from.y))return offset
+  const wall=crossing(from,end)
+  return wall?offset+(reach-offset)*wall.t:reach
+}
+
+// Keep a legal endpoint on the platform. A per-axis clamp would turn
+// even a stationary area cast or a sideways dash toward the crystal.
+export function castPoint(start,v,distance){
+  const x=start.x+v.x*distance,y=start.y+v.y*distance
+  if(x>=2&&x<=98&&y>=2&&y<=98||open(x,y))return {x,y}
+  if(start.x<2||start.y<2||start.x>98||start.y>98){
+    const sign=Math.sign(distance)
+    const d=sign*flightRange(start,v.x*sign,v.y*sign,Math.abs(distance))
+    return {x:start.x+v.x*d,y:start.y+v.y*d}
+  }
+  return {x:Math.min(98,Math.max(2,x)),y:Math.min(98,Math.max(2,y))}
+}
+
 export function clearLine(a,b){
   return open(a.x,a.y)&&open(b.x,b.y)&&!crossing(a,b,true)
 }
@@ -277,8 +319,7 @@ export function waypoint(u,goal,plan=route){
 // Instant dashes can cross a wall if their endpoint is open. Otherwise
 // use the same edge sliding as walking, without moving the preview actor.
 export function dashLanding(start,v,distance){
-  const axis=k=>Math.min(98,Math.max(2,start[k]+v[k]*distance))
-  const end={x:axis('x'),y:axis('y')}
+  const end=castPoint(start,v,distance)
   if(open(end.x,end.y))return end
   const pos={x:start.x,y:start.y}
   travel(pos,distance<0?{x:-v.x,y:-v.y}:v,Math.abs(distance))

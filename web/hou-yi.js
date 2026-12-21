@@ -2,6 +2,7 @@ import {criticalStep,criticalMultiplier} from './attack-limits.js'
 import {controlDuration} from './boots.js'
 import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
+import {inField,fieldDiagonal} from './nav.js'
 import {intercept,mapContact,sunBox,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
@@ -159,7 +160,7 @@ export function advanceSun(g,arrow,dt){
   const {first,distance}=intercept(g,arrow,step,sunBox)||{}
   if(!first){
     arrow.x+=dx*step;arrow.y+=dy*step;arrow.travel+=step
-    return arrow.x>=0&&arrow.x<=100&&arrow.y>=0&&arrow.y<=100&&arrow.travel<142
+    return inField(arrow)&&arrow.travel<fieldDiagonal
   }
   const stun=sunStun(arrow.travel+distance)
   g.cue(u===g.player?u:first,'169-sun')

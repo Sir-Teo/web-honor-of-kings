@@ -4,7 +4,7 @@ import {muzzles,cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
-import {travel} from './nav.js'
+import {travel,inField} from './nav.js'
 import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
@@ -210,7 +210,7 @@ export function advanceLuban(g,dt){
       return false
     }
     r.x+=r.dx*step;r.y+=r.dy*step;r.travel+=step
-    return r.x>=0&&r.y>=0&&r.x<=100&&r.y<=100
+    return inField(r)
   })
   if(g.airships.length)g.airships=g.airships.filter(a=>{
     if(t>=a.until)return false

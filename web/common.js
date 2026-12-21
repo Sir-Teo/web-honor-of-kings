@@ -28,9 +28,8 @@ export function flashLanding(u,aim){
   const length=Math.hypot(v.x,v.y)
   if(!length)return null
   const face={x:v.x/length,y:v.y/length}
-  const clamp=n=>Math.min(98,Math.max(2,n))
   for(let d=commonSkills.flash.reach;d>=.5;d-=.25){
-    const x=clamp(u.x+face.x*d),y=clamp(u.y+face.y*d)
+    const x=u.x+face.x*d,y=u.y+face.y*d
     if(open(x,y)&&Math.hypot(x-u.x,y-u.y)>.25)return {x,y,face}
   }
   return null

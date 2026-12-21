@@ -124,14 +124,17 @@ export function frameAt({times,offsets,data,sites,field},time){
   }
   let p=offsets[lo]
   const word=i=>data[i]+256*data[i+1]
+  // Hero positions are signed hundredths. The score remains unsigned.
+  // In-range coordinates in existing recordings use the same bytes.
+  const position=i=>(word(i)<<16>>16)/100
   const score=[word(p),word(p+2)],heroes=[],markers=[],actors=skillMarkers(field)
   p+=4
   const span=times[hi]-times[lo],fraction=span>0?Math.max(0,(time-times[lo])/span):0
   for(let i=0;i<10;i++,p+=6){
-    let x=word(p)/100,y=word(p+2)/100
+    let x=position(p),y=position(p+2)
     const hp=data[p+4],q=offsets[hi]+4+i*6
     if(fraction&&hp&&data[q+4]){
-      const dx=word(q)/100-x,dy=word(q+2)/100-y
+      const dx=position(q)-x,dy=position(q+2)-y
       // Never glide through a recall, respawn, portal or blink.
       if(Math.hypot(dx,dy)<=Math.min(3.5,span*17)){
         x+=dx*fraction

@@ -1,5 +1,5 @@
 import {movementScale} from './movement.js'
-import {open,travel} from './nav.js'
+import {open,travel,castPoint} from './nav.js'
 import {latestSignal} from './signals.js'
 import {restTiming,spearRunRates} from './assets/hero-transitions.js'
 
@@ -8,8 +8,7 @@ import {restTiming,spearRunRates} from './assets/hero-transitions.js'
 export function walkGround(u,v,distance){
   const x=u.x,y=u.y
   if(u.skyLanding){
-    u.x=Math.max(0,Math.min(99.99,x+v.x*distance))
-    u.y=Math.max(0,Math.min(99.99,y+v.y*distance))
+    Object.assign(u,castPoint(u,v,distance))
     if(open(u.x,u.y))u.skyLanding={x:u.x,y:u.y}
   }else travel(u,v,distance)
   const moved=Math.hypot(u.x-x,u.y-y)

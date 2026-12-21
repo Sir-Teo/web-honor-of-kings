@@ -17,7 +17,7 @@ import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding} from './dian-wei.js'
 import {shockAndAwe} from './wuyan.js'
-import {travel,clearLine,waypoint} from './nav.js'
+import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute} from './ground-route.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
@@ -455,7 +455,7 @@ export function evadeProjectile(g,u,dt){
     }
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
-  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,142-p.travel)
+  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,fieldDiagonal-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)

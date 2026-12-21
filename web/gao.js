@@ -1,3 +1,4 @@
+import {castPoint} from './nav.js'
 import {targetable} from './targeting.js'
 import {splitContact} from './double-motion.js'
 import {daggerSpeed} from './projectiles.js'
@@ -31,8 +32,7 @@ export function shadowRemaining(u,t){
 }
 
 export function strikePath(start,v,reach){
-  const axis=k=>Math.max(2,Math.min(98,start[k]+v[k]*reach))
-  const end=destination(start,{x:axis('x'),y:axis('y')})
+  const end=destination(start,castPoint(start,v,reach))
   const dx=end.x-start.x,dy=end.y-start.y,left=Math.hypot(dx,dy)
   return {end,left,v:left?{x:dx/left,y:dy/left}:v,origin:{x:start.x,y:start.y}}
 }

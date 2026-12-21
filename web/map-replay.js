@@ -1,6 +1,6 @@
 import {stealLabel} from './economy.js'
 import {art,skillImage} from './heroes.js'
-import {unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
+import {mapHeroPoint,unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
 import {mapFlights} from './spell-recording.js'
 import {portalAt,portalEvents} from './portal-recording.js'
 import {signalsAt} from './signal-recording.js'
@@ -28,8 +28,9 @@ async function loadMap(g,portals,flights){
   return {icons,portraits,ground:ground.image}
 }
 
+const replaySize=360
 async function mapRenderer(canvas,g,{icons,portraits,ground},field,flights){
-  const ctx=canvas.getContext('2d'),size=360
+  const ctx=canvas.getContext('2d'),size=replaySize
   const view={player:{team:0},input:{},replay:true},signals=field?.signals
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const marker=unitMarker(ctx,icons,portraits,view,reduced,size)
@@ -61,8 +62,8 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},field,flights){
     for(const [i,u] of actors.entries())if(u.hp&&i!==selected)marker(u,colors[u.team])
     const focus=actors[selected]
     if(focus.hp){
-      const r=19
-      ctx.drawImage(icons['ring-yellow'],9,9,66,66,focus.x*size/100-r,focus.y*size/100-r,2*r,2*r)
+      const r=19,p=mapHeroPoint(focus,size)
+      ctx.drawImage(icons['ring-yellow'],9,9,66,66,p.x*size/100-r,p.y*size/100-r,2*r,2*r)
       marker(focus,colors[2])
     }
     if(gates)for(const cast of gates.channels)portal.exit(cast)
@@ -312,7 +313,8 @@ export async function showMapReplay(report,g,clock){
     const x=(e.clientX-rect.left)*100/rect.width,y=(e.clientY-rect.top)*100/rect.height
     let best=7
     frame.heroes.forEach((u,i)=>{
-      const d=Math.hypot(x-u.x,y-u.y)
+      const p=mapHeroPoint(u,replaySize)
+      const d=Math.hypot(x-p.x,y-p.y)
       if(u.hp&&d<best){best=d;selected=i;stopFollowing()}
     })
     render()

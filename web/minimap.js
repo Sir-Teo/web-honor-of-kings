@@ -1,4 +1,5 @@
 import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
+import {flightRange} from './nav.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
@@ -409,8 +410,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       stripGuide(x,y,dx,dy,reach-offset,width,false)
       return
     }
-    const edge=(p,v)=>v>0?(100-p)/v:v<0?-p/v:Infinity
-    const distance=Math.min(impact?.distance??shape.reach,edge(player.x,dx),edge(player.y,dy))
+    const distance=flightRange(player,dx,dy,impact?.distance??shape.reach)
     stripGuide(player.x,player.y,dx,dy,distance,shape.width,!!impact)
   }
   function blast(impact){
@@ -470,6 +470,16 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
   return {draw,prepareFog,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
+}
+
+// The square map crops both platforms. Keep portraits and selection rings
+// visible while preserving their relative order as the team leaves spawn.
+export function mapHeroPoint(u,size){
+  const spread=Math.abs(u.x-u.y)
+  if(spread<=80)return u
+  const margin=1300/size,weight=Math.min(1,(spread-80)/10)
+  const edge=d=>d+weight*Math.max(0,margin-d+(d+4)*8/(margin+12))
+  return u.x<u.y?{x:edge(u.x),y:100-edge(100-u.y)}:{x:100-edge(100-u.x),y:edge(u.y)}
 }
 
 // Use the same APK atlas registration, health masks and status markers
@@ -562,7 +572,10 @@ export function unitMarker(ctx,icons,portraits,game,reduced,size=ctx.canvas.widt
   function marker(u,color){
     if(u.boss)return
     const x=u.x*scale,y=u.y*scale,side=u.team===player.team?'blue':'red'
-    if(u.hero)return hero(u,x,y,side,color)
+    if(u.hero){
+      const p=mapHeroPoint(u,size)
+      return hero(u,p.x*scale,p.y*scale,side,color)
+    }
     if(u.kind==='golem'&&icons.golem.naturalWidth){
       ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2)
       ctx.fillStyle='#07182c';ctx.fill()

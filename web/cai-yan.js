@@ -1,3 +1,4 @@
+import {inField} from './nav.js'
 import {targetable} from './targeting.js'
 import {shape} from './aim.js'
 import {dist,restore} from './kits.js'
@@ -186,7 +187,7 @@ function advanceNote(g,n,elapsed){
     const contact=unitContact(g,n,step)
     if(!contact){
       n.x+=n.dx*step;n.y+=n.dy*step;n.left-=step
-      return n.left>1e-8&&n.x>=0&&n.x<=100&&n.y>=0&&n.y<=100
+      return n.left>1e-8&&inField(n)
     }
     elapsed-=contact.distance/noteSpeed
     if(!bounce(g,n,contact.first,elapsed))return false

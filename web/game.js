@@ -108,7 +108,7 @@ import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,common
 import {matchBuild} from './loadouts.js'
 import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
 import {groundRoute} from './ground-route.js'
-import {open,nearGround,dashLanding,waypoint,clearLine} from './nav.js'
+import {castPoint as shift,open,nearGround,dashLanding,waypoint,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './heroes.js'
 
 import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
@@ -123,7 +123,6 @@ export function unit(x,y){
 }
 const dir=(a,b)=>unit(b.x-a.x,b.y-a.y)
 const clamp=n=>Math.min(98,Math.max(2,n))
-const shift=(p,v,d)=>({x:clamp(p.x+v.x*d),y:clamp(p.y+v.y*d)})
 const pos=u=>({x:u.x,y:u.y})
 const alive=u=>u.hp>0
 const home=t=>lanes[1][8*t]

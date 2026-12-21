@@ -1,3 +1,4 @@
+import {castPoint,fieldDiagonal} from './nav.js'
 import {destination,slashReach} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
@@ -32,7 +33,7 @@ const kits={
   105:[line(8,2.7),self(6),area(6)],
   106:[line(15,2),area(3.8),self(11)],
   109:[line(15,1.9),self(11),self(11)],
-  112:[blowfish,line(140,rocketBox.radius),airSupport],
+  112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
@@ -41,7 +42,7 @@ const kits={
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],
   167:[self(3.2),dash(6),self(5)],
-  169:[self(10),afterglow,line(142,sunBox.radius)],
+  169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]
 }
@@ -63,8 +64,7 @@ export function reach(spec,aim){
 }
 
 export function areaLanding(player,spec,aim,distance=reach(spec,aim)){
-  const axis=k=>Math.min(98,Math.max(2,player[k]+aim[k]*distance))
-  const target={x:axis('x'),y:axis('y')}
+  const target=castPoint(player,aim,distance)
   return spec.snap?spec.snap(player,target):target
 }
 

@@ -1,6 +1,7 @@
 import {shape} from './aim.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
+import {flightRange} from './nav.js'
 import {unitContact} from './projectiles.js'
 import {restore} from './kits.js'
 import {timeOrigins} from './assets/shot-origins.js'
@@ -34,13 +35,11 @@ export function timeSpeed(u,t){
   return passive+(u.flux?.until>t?u.flux.speed:0)
 }
 
-const edge=(x,d)=>d>0?(100-x)/d:d<0?-x/d:Infinity
-const remaining=(start,dx,dy,reach)=>Math.min(reach,edge(start.x,dx),edge(start.y,dy))
 
 function trajectory(u,start,v,spec){
   const length=Math.hypot(v.x,v.y)
   const dx=length?v.x/length:1,dy=length?v.y/length:0
-  const left=remaining(start,dx,dy,spec.reach)
+  const left=flightRange(start,dx,dy,spec.reach)
   return {x:start.x,y:start.y,u,dx,dy,left,width:spec.width}
 }
 
@@ -118,12 +117,12 @@ export function advanceTimeShots(g,dt){
       if(b.drawing)return true
       // Displacement during the throw can change the distance to the edge.
       b.origin={x:b.x,y:b.y}
-      b.left=remaining(b,b.dx,b.dy,b.reach)
+      b.left=flightRange(b,b.dx,b.dy,b.reach)
     }
     const step=Math.min(b.left,elapsed*timeShotSpeed)
     const contact=unitContact(g,b,step)?.first
     b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step
-    if(!contact&&b.left>1e-8&&b.x>0&&b.x<100&&b.y>0&&b.y<100)return true
+    if(!contact&&b.left>1e-8)return true
     if(b.ultimate){
       const {x,y}=contact||b
       const warning=g.warn(b.u,{x,y},6,5)

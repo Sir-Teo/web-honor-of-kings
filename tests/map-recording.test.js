@@ -13,6 +13,28 @@ function game(){
   return g
 }
 
+test('signed spring coordinates survive packing, interpolation and seeking on both teams',()=>{
+  const g=new Match(heroes[0])
+  g.score=[32768,65535]
+  beginRecording(g)
+  const starts=g.heroes.map(u=>({x:u.x,y:u.y}))
+  g.time=.2
+  for(const u of g.heroes){
+    u.x+=u.team?-.9:.9
+    u.y+=u.team?.9:-.9
+  }
+  const track=structuredClone(finishRecording(g))
+  for(const t of [.2,.1,0]){
+    const frame=frameAt(track,t)
+    assert.deepEqual(frame.score,g.score)
+    for(const [i,u] of frame.heroes.entries()){
+      const step=(g.heroes[i].team?-1:1)*.9*t/.2
+      assert.ok(Math.abs(u.x-starts[i].x-step)<.006)
+      assert.ok(Math.abs(u.y-starts[i].y+step)<.006)
+    }
+  }
+})
+
 test('interpolate movement but keep recalls, deaths and revivals on their exact frames',()=>{
   const g=game(),p=g.player
   const step=(t,x,hp=p.max)=>{
