@@ -12,7 +12,7 @@ export function canvasStage(quality,shadows=false){
   const billboard={geometry:new PlaneGeometry()}
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
-  if(!low)frame.outlines=[]
+  const outlines=[]
   let shadow=!low&&shadows&&canvasShadow()
   let depth,request,heights,lightContext
   function setSize(w,h){
@@ -30,7 +30,11 @@ export function canvasStage(quality,shadows=false){
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
     frame.viewMatrix=camera.matrixWorldInverse.elements
-    frame.filterSkins=!composite&&(!low||camera.userData?.lineup)
+    // Lineup cards use a native-size buffer. Keep the material of the
+    // loaded actor, including outlines on Standard and High hero skins.
+    const detailed=!low||camera.userData?.lineup
+    frame.outlines=detailed?outlines:null
+    frame.filterSkins=!composite&&detailed
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     const floor=!composite&&camera.matrixWorld.elements[9]>.001?shadow:null
     if(floor)floor.begin(frame)

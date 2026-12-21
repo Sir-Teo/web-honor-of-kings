@@ -19,10 +19,12 @@ async function run(){
       const gpu=new T.WebGLRenderer({alpha:true,preserveDrawingBuffer:true})
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-1,.1,50)
       const stage=canvasStage('standard'),actors=canvasActors('standard',camera)
+      const card=canvasStage('eco')
       const canvas=document.createElement('canvas'),w=canvas.width=canvas.height=320
       const ctx=canvas.getContext('2d',{willReadFrequently:true})
       gpu.setSize(w,w)
       stage.setSize(w/2,w/2)
+      card.setSize(w,w)
       const clear=()=>ctx.clearRect(0,0,w,w)
       const pixels=()=>ctx.getImageData(0,0,w,w).data
       function menu(renderer,body){
@@ -55,6 +57,13 @@ async function run(){
             animate(model,clip,.38)
           }
           const a=menu(gpu,gl),b=menu(stage,cpu)
+          // The lineup renders at native resolution, using the same posed
+          // actor and outline width as a supersampled viewer of equal size.
+          camera.userData.lineup=true
+          const portrait=menu(card,cpu)
+          camera.userData.lineup=false
+          const mismatch=b.findIndex((v,i)=>portrait[i]!==v)
+          if(mismatch!==-1)throw Error('Portrait mismatch on '+id+' at byte '+mismatch)
           let union=0,common=0,error=0
           for(let i=3;i<a.length;i+=4){
             const x=a[i]>0&&a[i]<255,y=b[i]>0&&b[i]<255
@@ -80,7 +89,7 @@ async function run(){
         }
         if(lost<5)throw Error('No stealth change on '+id)
       }
-      gpu.dispose();stage.dispose()
+      gpu.dispose();stage.dispose();card.dispose()
       return rows
     })
     console.table(rows)
