@@ -184,6 +184,27 @@ def shark_cannon(action):
                 offset=integer(shapes[3][2], 8))
 
 
+def blowfish_grenade(cast, field):
+    # The single s1b1 cast has a windup matching its launch, like u1b1.
+    # The alternate Spell1 also creates s1b2 and has no windup track.
+    (start, draw, _), = cast.events(WINDUP)
+    (at, _, shot), = cast.events(LAUNCH)
+    assert start == 0 and draw == at
+    assert text(shot[3]).lower() == 'prefab_characters/prefab_hero/112_gongshuban/skill/s1b1'
+    (_, _, clip), = cast.events(0x9ff39e9b)
+    assert text(clip[1]) == 'Spell1'
+    (start, flight, _), = field.events(WINDUP)
+    assert start == 0
+    sectors = {integer(p[0], 0): p for _, _, p in field.events(SHAPE)}
+    strikes = {integer(p[88], 0): (t, integer(p[0], 0)) for t, _, p in field.events(CONTACT)}
+    assert strikes[112100] == strikes[112991] == (flight, 2)
+    shape = sectors[2]
+    assert integer(shape[24], 0) == 360 and integer(shape[11], 0) == integer(shape[21], 0)
+    effects = [(t, d, text(p[8]).split('/')[-1].lower()) for t, d, p in field.events(ATTACH)]
+    assert (0, flight, 'gongshuban_attack01_spell01') in effects
+    return dict(release=draw, flight=flight, radius=integer(shape[21], 0))
+
+
 def luban():
     attacks = {}
     releases = set()
@@ -195,6 +216,8 @@ def luban():
         attacks[f'a{index}'] = action.source
         releases.add(time)
     attack_release, = releases
+    throw = Action('e51d49045730470e')
+    grenade = Action('f6f13337844eb66c')
     launcher = Action('a38221ca91525c07')
     missile = Action('a2d52c6eb0314911')
     alternate = Action('b0e290cb42ef47ed')
@@ -228,10 +251,12 @@ def luban():
     _, shell = bomb.events(0xb0bf3fe9)
     assert shell[0]+shell[1] == delay
     return dict(attackRelease=attack_release,
+                grenade=blowfish_grenade(throw, grenade),
                 cannon=dict(release=draw, **rocket),
                 air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
                          duration=search[1], release=shell[0], delay=delay, blast=integer(area[11], 0)),
-                sources=dict(**attacks, launcher=launcher.source, missile=missile.source,
+                sources=dict(**attacks, throw=throw.source, grenade=grenade.source,
+                             launcher=launcher.source, missile=missile.source,
                              alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 

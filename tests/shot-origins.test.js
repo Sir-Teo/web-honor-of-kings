@@ -1,13 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {sampleOrigins,sampleMuzzles,sampleStrikes,sampleSun,sampleCannon} from '../tools/shot-origins.mjs'
+import {sampleOrigins,sampleMuzzles,sampleStrikes,sampleSun,sampleCannon,sampleGrenade} from '../tools/shot-origins.mjs'
 import {strikes} from '../web/assets/strike-origins.js'
-import {launches,thunderHands,rightHand,muzzles,sunOrigin,cannonOrigin} from '../web/assets/shot-origins.js'
+import {launches,thunderHands,rightHand,muzzles,sunOrigin,cannonOrigin,grenadeOrigin} from '../web/assets/shot-origins.js'
 import {rightBolt} from '../web/ranged.js'
 import {previewShots} from '../web/shot-stage.js'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
+
+test('Blowfish Grenade follows the right hand to its highest throwing pose',()=>{
+  assert.deepEqual(sampleGrenade(),grenadeOrigin)
+  assert.deepEqual(grenadeOrigin.slice(0,2),[9,28])
+})
 
 test('Shark Cannon lines up with the shoulder launcher before recoil',()=>{
   assert.deepEqual(sampleCannon(),cannonOrigin)

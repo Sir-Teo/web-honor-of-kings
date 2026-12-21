@@ -3,7 +3,7 @@ import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {rocketContact,rocketWindup,rocketBox,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -233,7 +233,7 @@ export function observeMovement(g,dt){
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[dajiRelease(0)]],
-  112:[[.3],[rocketWindup,rocketContact]],
+  112:[[blowfish.delay],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
   118:[[timeRelease(0),timeShotSpeed],null,[timeRelease(2),timeShotSpeed]],
   142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],

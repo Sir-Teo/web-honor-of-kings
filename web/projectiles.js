@@ -2,7 +2,9 @@ import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 
 // Used by flight, target leading and defensive movement.
-const {cannon}=lubanActions
+const {cannon,grenade}=lubanActions
+export const blowfish={kind:'area',reach:9,width:grenade.radius/1000,
+  release:grenade.release/1000,flight:grenade.flight/1000,delay:(grenade.release+grenade.flight)/1000}
 const initial=cannon.speed/1000,acceleration=cannon.acceleration/1000
 const box=({width,depth,offset})=>({radius:width/2000,front:(depth/2+offset)/1000})
 export const rocketBox=box(cannon.body)

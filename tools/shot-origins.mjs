@@ -33,6 +33,22 @@ const motions={
   legacy:[[6,'L'],[6,'R'],[7,'R'],[6,'R'],[6,'L'],[7,'R'],[5,'R'],[7,'R']]
 }
 
+// The throwing hand crests on the frame immediately before its forward snap.
+export function sampleGrenade(){
+  const {nodes,parts}=load(112),clip=motion(112,'Spell1')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const hand=clip.rows.map((_,frame)=>{
+    animate(model,clip,frame/clip.rate,false,true)
+    model.updateMatrixWorld(true)
+    return point(model,'R')
+  })
+  const frame=hand.findIndex((p,i)=>i&&p.y>hand[i-1].y&&hand[i+1]?.z-p.z>1)
+  if(clip.rate!==30||frame!==9)throw Error('Unexpected Luban throwing pose')
+  const {x,y,z}=hand[frame]
+  return [frame,clip.rows.length-1,...[z,x,y].map(v=>Number(v.toFixed(5)))]
+}
+
 function point(model,attachment){
   const hand=side=>model.getObjectByName('Bip001 '+side+' Hand').getWorldPosition(new Vector3())
   if(attachment==='both')return hand('L').lerp(hand('R'),.5)
@@ -329,7 +345,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  const origins={...sampleOrigins(),lizardOrigin:sampleLizard(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
+  const origins={...sampleOrigins(),lizardOrigin:sampleLizard(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),grenadeOrigin:sampleGrenade(),
     dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),vaultOrigins:sampleVault(),flameOrigins:sampleAngela(),
     timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling(),judgmentOrigins:sampleJudgment()}
   for(const [key,value] of Object.entries(origins)){

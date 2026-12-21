@@ -82,9 +82,9 @@ test('Grenade delays damage, reveals and applies a removable rank-scaled slow',(
   u.bonus={attack:100}
   e.x=46
   g.cast(u,0,{...east,distance:6})
-  advance(8)
+  advance(17)
   assert.equal(e.hp,4000)
-  advance(2)
+  advance(1)
   assert.equal(e.hp,4000-1040-120)
   assert.equal(e.grenadeRate,.5)
   assert.ok(e.revealed>2&&e.grenadeSlow>2)
@@ -243,14 +243,21 @@ test('Fourth shot readies a piercing barrage scaling with level and attack equip
 test('Grenade flight snapshots the release and impact points before Luban moves',()=>{
   const {g,u,advance}=setup()
   g.cast(u,0,{...east,distance:8})
+  advance(2)
+  assert.equal(g.bombs.length,0)
+  u.x=41
+  advance(1)
   const b=g.bombs[0]
   u.x=34
-  const start=bombFlight(b,b.release),mid=bombFlight(b,b.release+.15),end=bombFlight(b,b.at)
-  assert.equal(start.x,40)
-  assert.equal(mid.x,44)
+  const start=bombFlight(b,b.release),mid=bombFlight(b,b.release+.25),end=bombFlight(b,b.at)
+  assert.equal(b.release,.1)
+  assert.equal(b.at,.6)
+  assert.ok(Math.abs(start.x-40.50199)<1e-5)
+  assert.ok(Math.abs(start.y-50.41359)<1e-5)
+  assert.ok(Math.abs(mid.x-(start.x+48)/2)<1e-5)
   assert.equal(end.x,48)
   assert.ok(start.dz>0&&end.dz<0&&mid.z>start.z&&end.z<start.z)
-  advance(9)
+  advance(15)
   assert.equal(g.bombs.length,0)
 })
 
@@ -475,4 +482,43 @@ test('Shark Cannon uses independent launch and flight boxes and reveals only str
   assert.equal(other.hp,4000)
   assert.ok(!(other.revealed>g.time))
   assert.deepEqual(g.fx.find(f=>f.cannon).p,{x:58.5,y:50})
+})
+
+test('a grenade can be interrupted before release but survives the death of its caster in flight',()=>{
+  for(const early of [true,false]){
+    const {g,u,e,advance}=setup()
+    e.x=46
+    g.cast(u,0,{...east,distance:6})
+    advance(early?2:3)
+    assert.equal(g.bombs.length,early?0:1)
+    u.hp=0
+    u.life++
+    u.deadUntil=10
+    const before=e.hp
+    advance(16)
+    assert.equal(g.bombs.length,0)
+    assert.equal(u.grenadeCast,null)
+    assert.equal(before-e.hp,early?0:520)
+  }
+})
+
+test('grenade sight, warning and splash use the same boundary and preserve the original partial tick deadline',()=>{
+  const {g,u,e,other}=setup()
+  Object.assign(e,{x:46,y:52.5})
+  Object.assign(other,{x:46,y:52.501})
+  assert.equal(shape(u.hero,0).width,2.5)
+  g.cast(u,0,{...east,distance:6})
+  g.tick(.09)
+  assert.equal(g.warnings.length,0)
+  g.tick(.03)
+  assert.equal(g.bombs[0].at,.6)
+  assert.equal(g.warnings[0].at,.6)
+  assert.equal(g.warnings[0].radius,2.5)
+  assert.equal(g.fx.find(f=>f.ordnance==='grenade').start,.1)
+  g.tick(.479)
+  assert.equal(e.hp,4000)
+  g.tick(.001)
+  assert.equal(e.hp,3480)
+  assert.equal(other.hp,4000)
+  assert.equal(g.scouts[0].range,2.5)
 })

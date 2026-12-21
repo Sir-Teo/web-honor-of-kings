@@ -1,9 +1,9 @@
-import {airBomb,airSupport} from './projectiles.js'
+import {airBomb,airSupport,blowfish} from './projectiles.js'
 import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
 import {judgmentCast} from './devara-motion.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
-import {cannonOrigin} from './assets/shot-origins.js'
+import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
 import {readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
@@ -233,7 +233,7 @@ function volley(place,slot,t,leftClips,recast,legacy,reduced){
     return m
   }
   if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(airSupport.duration-t)*4),false,reduced)
-  const age=air?t%1:t-.16,duration=air?airBomb.delay:.3,p=age/duration
+  const age=air?t%1:t-grenadeOrigin[0]/30,duration=air?airBomb.delay:blowfish.flight,p=age/duration
   if(age<0||age>=duration+.4)return
   const x=air?.57*Math.sin(Math.floor(t)*2.4+.9):0
   const radius=air?1.61*airBomb.radius/airSupport.width:1.25
@@ -241,9 +241,12 @@ function volley(place,slot,t,leftClips,recast,legacy,reduced){
     bombWarning(ground,x,1.1,radius,p)
     if(air&&age<airBomb.release)return
     const flight=air?(age-airBomb.release)/(duration-airBomb.release):p
-    const y=air?1.91*(1-flight*flight):.84*(1-p)+3.6*p*(1-p)
-    place(air?'air':'grenade',x,y+.22,.37+.73*flight,air?.89:.88,1,air?0:p*6)
-    place('glow',x,y+.26,.37+.73*flight,.94,.77,0)
+    const [, ,forward,side,height]=grenadeOrigin
+    const px=air?x:-side/1.25*(1-p)
+    const y=air?1.91*(1-flight*flight)+.22:height/1.25*(1-p)+.22*p+3.6*p*(1-p)
+    const z=(air?.37:forward/1.25)*(1-flight)+1.1*flight
+    place(air?'air':'grenade',px,y,z,air?.89:.88,1,air?0:p*6)
+    place('glow',px,y+.04,z,.94,.77,0)
   }else bombImpact(place,x,1.1,radius,(age-duration)/.4)
 }
 

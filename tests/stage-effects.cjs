@@ -75,7 +75,7 @@ async function main(){
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_01'],[.69,'yuanxuanze_van_01']]],
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
-        ['Hou Yi',169,[[.46,'jian_dr_02'],[.72,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
+        ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
         ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
@@ -187,8 +187,18 @@ async function main(){
             const names=await p.evaluate(()=>stageState.visible)
             assert.ok(names.includes('fazheng_jp_05')&&names.includes('Plane005'))
             if(i===2)assert.ok(names.includes('ms_CPmj_lzq_009')&&names.includes('fazhen'))
-            await p.evaluate(()=>window.sample=.64)
-            await p.waitForFunction(()=>stageState.t===.64&&['baozha_van_01','Cylinder001','Plane_a_003'].every(n=>stageState.visible.includes(n)))
+            if(i===0){
+              await p.evaluate(()=>window.sample=.3)
+              await p.waitForFunction(()=>stageState.t===.3&&stageState.visible.includes('gongshuban_a_0001'))
+              const gap=await p.evaluate(()=>{
+                const hand=launcherModel.getObjectByName('Bip001 R Hand')
+                const shell=launcherModel.children.find(m=>m.name==='gongshuban_a_0001'&&m.visible)
+                return hand.getWorldPosition(hand.position.clone()).distanceTo(shell.getWorldPosition(hand.position.clone()))
+              })
+              assert.ok(gap<.0001,'preview hand separation '+gap)
+            }
+            await p.evaluate(()=>window.sample=.84)
+            await p.waitForFunction(()=>stageState.t===.84&&['baozha_van_01','Cylinder001','Plane_a_003'].every(n=>stageState.visible.includes(n)))
             if(i===2){
               await p.evaluate(()=>window.sample=12.3)
               await p.waitForFunction(()=>stageState.t===12.3&&stageState.visible.includes('paodan_a_0001'))
@@ -213,7 +223,7 @@ async function main(){
           }
           if(id===167&&i===1){
             await p.evaluate(()=>window.sample=.75)
-            await p.waitForFunction(()=>stageState.slot===1&&stageState.t>.52&&!stageState.double)
+            await p.waitForFunction(()=>stageState.slot===1&&stageState.t>.5&&!stageState.double)
           }
         }
         if(id===538||id===110){

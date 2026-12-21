@@ -1,10 +1,10 @@
 import {fieldLift,swingRelease} from './attack-motion.js'
-import {muzzles,cannonOrigin} from './assets/shot-origins.js'
+import {muzzles,cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -96,7 +96,7 @@ export function suppress(g,u){
 function explode(g,b){
   const {u,center,hit,damage,rank,kind,color}=b
   const grenade=kind==='grenade',rocket=kind==='rocket'
-  const radius=grenade?3.5:rocket?rocketBlast:airBomb.radius
+  const radius=grenade?blowfish.width:rocket?rocketBlast:airBomb.radius
   if(grenade)g.scout(u,center,radius,2)
   const ring=g.effect('ring',center,center,color,.4,radius)
   if(rocket){
@@ -119,16 +119,22 @@ function explode(g,b){
   }
 }
 
-function mark(g,b,center,delay){
+function mark(g,b,center){
   const landing={x:center.x,y:center.y}
-  const radius=b.kind==='grenade'?3.5:airBomb.radius
-  g.warn(b.u,landing,radius,delay)
-  g.effect('seal',landing,landing,b.color,delay,radius).ordnance=b.kind
+  const grenade=b.kind==='grenade'
+  const radius=grenade?blowfish.width:airBomb.radius
+  const start=grenade?b.release:g.time
+  const delay=grenade?blowfish.flight:airBomb.delay
+  const at=start+delay
+  if(at>g.time){
+    g.warn(b.u,landing,radius,at-g.time)
+    Object.assign(g.effect('seal',landing,landing,b.color,delay,radius),{start,ordnance:b.kind})
+  }
   // Snapshot both endpoints. The airship, caster and victim can all move
   // during the warning window without steering a projectile already in flight.
-  const origin=b.kind==='grenade'?b.u:b
-  const release=g.time+(b.kind==='air'?airBomb.release:0)
-  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release,at:g.time+delay})
+  const origin=grenade?launchPoint(b,grenadeOrigin,0):b
+  const release=grenade?start:start+airBomb.release
+  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release,at})
 }
 
 export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
@@ -138,7 +144,8 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   const shot={u,rank,hit,color,dx,dy}
   u.barrage=true
   if(!i){
-    mark(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus)},shift(start,v,range),.3)
+    u.grenadeCast=prepareShot(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus),
+      center:shift(start,v,range)},blowfish.release)
   }else if(i===1){
     const rocket={...shot,...start,kind:'rocket',damage:rocketDamage(rank,bonus)}
     g.rockets.push(prepareShot(g,rocket,rocketWindup))
@@ -149,6 +156,14 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
     g.scouts.push(ship)
     g.airships.push(ship)
   }
+}
+
+export function advanceGrenade(g,u,dt){
+  const shot=u.grenadeCast
+  const elapsed=releaseShot(g,shot,dt)
+  if(elapsed!==null&&shot.drawing)return
+  u.grenadeCast=null
+  if(elapsed!==null)mark(g,shot,shot.center)
 }
 
 export function advanceLuban(g,dt){
@@ -180,7 +195,7 @@ export function advanceLuban(g,dt){
     if(t>=a.next){
       a.next++
       const targets=enemies(g,a.u,a,a.range)
-      if(targets.length)mark(g,a,g.sample(targets),airBomb.delay)
+      if(targets.length)mark(g,a,g.sample(targets))
     }
     return true
   })
@@ -196,7 +211,7 @@ export function bombFlight(b,t){
   const f=Math.max(0,Math.min(1,(t-b.release)/(b.at-b.release)))
   const dx=b.center.x-b.origin.x,dy=b.center.y-b.origin.y
   const grenade=b.kind==='grenade'
-  const start=grenade?1.45:7,end=grenade?.45:.58
+  const start=grenade?grenadeOrigin[4]+fieldLift:7,end=grenade?.45:.58
   const lift=grenade?9+Math.hypot(dx,dy)*1.2:start-end
   return {x:b.origin.x+dx*f,y:b.origin.y+dy*f,z:start+(end-start)*f+lift*f*(1-f),
     dx,dy,dz:end-start+lift*(1-2*f),f}

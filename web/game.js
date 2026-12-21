@@ -90,7 +90,7 @@ import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
-import {advanceLuban,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
+import {advanceLuban,advanceGrenade,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
 import {advanceAfterglow,advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
@@ -1991,7 +1991,10 @@ export class Match{
       if(u.arena?.until>t)u.arena.check()
       else u.arena=null
     }
-    for(const u of this.heroes)if(u.afterglow)advanceAfterglow(this,u,dt)
+    for(const u of this.heroes){
+      if(u.afterglow)advanceAfterglow(this,u,dt)
+      if(u.grenadeCast)advanceGrenade(this,u,dt)
+    }
     const work=this.queue;this.queue=[]
     for(const job of work)if(!job.u||job.u.life===job.life){
       if(job.at<=t+1e-8)job.fn();else this.queue.push(job)

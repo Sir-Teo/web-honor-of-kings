@@ -1,6 +1,11 @@
 // Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.
 export const lubanActions={
   "attackRelease": 200,
+  "grenade": {
+    "release": 100,
+    "flight": 500,
+    "radius": 2500
+  },
   "cannon": {
     "release": 200,
     "speed": 20000,
@@ -43,6 +48,14 @@ export const lubanActions={
     "a4": {
       "key": "b2280c54c0a027b7",
       "sha256": "8e6232d463032e0fe2d94e29db77f483e7f4568fc1516fcba8c0b0dfed7c3552"
+    },
+    "throw": {
+      "key": "e51d49045730470e",
+      "sha256": "1e1196878c8ca3f469aca80c91fc309b7544231b71e6fa8e71781d7293a634ae"
+    },
+    "grenade": {
+      "key": "f6f13337844eb66c",
+      "sha256": "6881f34565018538ac6007dd194d07f17d4ecd2b355b0b5f41d6e1adc88a8fbd"
     },
     "launcher": {
       "key": "a38221ca91525c07",
