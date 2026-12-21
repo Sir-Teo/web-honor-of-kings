@@ -1,3 +1,4 @@
+import {targetable} from './targeting.js'
 import {brush} from './vision.js'
 import {golemState} from './jungle.js'
 import {portalReach} from './portal.js'
@@ -263,6 +264,21 @@ export function activeCall(g,u){
   return liveCall(g)&&c.responders.has(u)&&c.responders.get(u)===u.life?c:null
 }
 
+// Removing the attacking wave restores the structure's damage reduction.
+// Keep fighting local to the defense instead of chasing beyond the gate.
+function defenseTarget(g,u,d){
+  let best,cost=Infinity
+  for(const e of g.units){
+    if(e.team!==1-u.team||(!e.hero&&e.kind!=='minion')||e.flight||
+       !targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time)continue
+    const gap=dist(e,d)
+    if(gap>d.range+2||dist(e,u)>14||g.concealed(e,u.team))continue
+    const score=(gap>d.range?40:0)+(e.hero?20:0)+dist(e,u)+e.hp/e.max
+    if(cost>score){best=e;cost=score}
+  }
+  return best??null
+}
+
 export function signalTarget(g,u,call){
   if(call.waveTarget){
     if(!liveCall(g))return null
@@ -279,6 +295,7 @@ export function signalTarget(g,u,call){
     const target=call.objective
     if(call.spawnAt)return null
     if(call.type==='attack')return g.canFocus(target)&&dist(target,u)<=14?target:null
+    if(target.team===u.team&&(target.kind==='base'||target.kind==='tower'))return defenseTarget(g,u,target)
     const threats=g.enemies(u,target.range,call).filter(e=>e.team!==2&&g.canFocus(e)&&dist(e,u)<=14)
     return threats.sort((a,b)=>dist(a,target)-dist(b,target))[0]||null
   }

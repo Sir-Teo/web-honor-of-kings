@@ -1461,7 +1461,7 @@ Destroyed towers disappear from targeting immediately. In WebGL the tower tips a
 
 A red or blue shield beside a tower or crystal’s health bar means the structure takes 55% less damage until an attacking minion enters range. The marks on outer tower bars show the remaining quarter-health thresholds for temporary shields during the first four minutes. Both the shield emblems and the marks use the APK’s battle health atlas.
 
-When a friendly tower or crystal comes under fire, tap **Defend** or press **Shift+I** to rally nearby teammates. The browser shows the structure’s current HP and shares the minimap cooldown. Kill and objective banners take precedence. The shortcut never sends a fallback signal when the warning has expired.
+When a friendly tower or crystal comes under fire, tap **Defend** or press **Shift+I** to rally nearby teammates. The browser shows the structure’s current HP and shares the minimap cooldown. Kill and objective banners take precedence. The shortcut never sends a fallback signal when the warning has expired. Defenders try to clear minions in the firing ring before chasing enemy heroes. Removing the last covering minion restores the structure’s damage reduction.
 
 A teammate calling for high ground or crystal defense places the APK’s gather marker on the field and minimap for up to three seconds. The marker follows the defense into replay. Teammate portraits mark the responders while they are available, and team chat keeps the speaker and objective. Compact screens show the objective alone in the banner. This alert leaves your signal cooldown available. Run `node tests/base-defense.cjs` for desktop and touch layouts.
 

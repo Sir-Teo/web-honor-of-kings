@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
-import {sendSignal,activeCall} from '../web/signals.js'
-import {defenseOrder,defenseTarget,organizeDefense} from '../web/base-defense.js'
+import {sendSignal,activeCall,signalTarget} from '../web/signals.js'
+import {defenseOrder,organizeDefense} from '../web/base-defense.js'
 import {recallDuration} from '../web/recall.js'
 
 function setup(team=0){
@@ -91,7 +91,7 @@ test('a tower loss rallies the team across the vision gap without revealing a hi
   base.underAttackUntil=g.time+1
   advance()
   assert.equal(defenseOrder(g,u).objective,base)
-  assert.equal(defenseTarget(g,u,base),undefined)
+  assert.equal(signalTarget(g,u,defenseOrder(g,u)),null)
 })
 
 test('clear the covering wave before dueling a diver on either side of the map',()=>{
@@ -101,15 +101,15 @@ test('clear the covering wave before dueling a diver on either side of the map',
     Object.assign(enemy,{x:high.x,y:high.y+2})
     m.x+=3
     advance()
-    assert.equal(defenseTarget(g,u,high),m)
+    assert.equal(signalTarget(g,u,defenseOrder(g,u)),m)
     m.invulnerable=g.time+1
-    assert.equal(defenseTarget(g,u,high),enemy)
+    assert.equal(signalTarget(g,u,defenseOrder(g,u)),enemy)
     m.invulnerable=0
     m.x=high.x+high.range+1
-    assert.equal(defenseTarget(g,u,high),enemy)
+    assert.equal(signalTarget(g,u,defenseOrder(g,u)),enemy)
     enemy.hp=0
     m.hp=0
-    assert.equal(defenseTarget(g,u,high),undefined)
+    assert.equal(signalTarget(g,u,defenseOrder(g,u)),null)
   }
 })
 
@@ -192,4 +192,20 @@ test('an intact lane at the crystal does not divert defenders from the gate taki
   assert.ok(dist(m,g.bases[0])>g.bases[0].range)
   advance()
   assert.equal(defenseOrder(g,u).objective,high)
+})
+
+test('pressing Defend keeps teammates on the covering minion even with a closer enemy hero',()=>{
+  const {g,high,u,enemy,m,advance}=setup()
+  Object.assign(u,{x:high.x,y:high.y+1})
+  Object.assign(enemy,{x:high.x,y:high.y+.5})
+  m.x+=4
+  advance()
+  assert.equal(signalTarget(g,u,defenseOrder(g,u)),m)
+  assert.ok(sendSignal(g,'objective',high))
+  assert.equal(activeCall(g,u),g.call)
+  assert.equal(signalTarget(g,u,g.call),m)
+  m.hp=0
+  assert.equal(signalTarget(g,u,g.call),enemy)
+  enemy.hp=0
+  assert.equal(signalTarget(g,u,g.call),null)
 })

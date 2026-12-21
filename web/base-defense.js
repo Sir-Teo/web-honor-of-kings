@@ -3,7 +3,6 @@ import {opponentLevel} from './difficulty.js'
 import {speedToward} from './movement.js'
 import {routeLength} from './nav.js'
 import {recallDuration} from './recall.js'
-import {targetable} from './targeting.js'
 import {activeCall,liveCall,objectiveName} from './signals.js'
 import {rememberMessage} from './team-messages.js'
 import {covered} from './structures.js'
@@ -125,19 +124,4 @@ export function recallToDefend(g,u){
   if(g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,u)<=Math.max(12,e.range+2)&&
      !g.concealed(e,u.team)))return false
   return g.toggleRecall(u)
-}
-
-// Removing the attacking wave restores the structure's damage reduction.
-// Keep fighting local to the defense instead of chasing beyond the gate.
-export function defenseTarget(g,u,d){
-  let best,cost=Infinity
-  for(const e of g.units){
-    if(e.team!==1-u.team||(!e.hero&&e.kind!=='minion')||e.flight||
-       !targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time)continue
-    const gap=dist(e,d)
-    if(gap>d.range+2||dist(e,u)>14||g.concealed(e,u.team))continue
-    const score=(gap>d.range?40:0)+(e.hero?20:0)+dist(e,u)+e.hp/e.max
-    if(cost>score){best=e;cost=score}
-  }
-  return best
 }

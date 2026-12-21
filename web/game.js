@@ -67,7 +67,7 @@ import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall} from './signals.js'
-import {organizeDefense,defenseOrder,recallToDefend,defenseTarget} from './base-defense.js'
+import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
@@ -1661,7 +1661,7 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    let v=u.kind==='minion'?laneTarget(this,u):defense?defenseTarget(this,u,defense.objective):
+    let v=u.kind==='minion'?laneTarget(this,u):
       assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
     const laning=u.hero&&!call&&!push&&!holding&&!invader&&!u.camp
     const fallback=laning&&regroup(this,u,v)
