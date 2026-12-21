@@ -1,3 +1,5 @@
+import {jungleZones} from './assets/terrain/jungle-guard.js'
+import {jungleProtected} from './jungle-guard.js'
 import {campSeconds,golemState,campReward} from './jungle.js'
 import {practiceCamp} from './practice.js'
 import {canTeleport} from './common.js'
@@ -28,14 +30,21 @@ export function bindCampGuide(button,g,resume){
     const camps=g.camps.filter(c=>!c.wild?.small)
     const allied=camps.filter(c=>c.side===g.player.team)
     let selected=allied[0]
+    const guard=jungleProtected(g.time)
     const guide=document.createElement('section')
     guide.className='campGuide'
     guide.setAttribute('aria-label','Jungle map')
     guide.innerHTML=`<header><img src="assets/branch-jungle.png" alt=""><h2>Jungle map</h2>
+      ${guard?'<span class="jungleRule"></span>':''}
       <button data-back>Back</button></header>
       <div class="campBody">
         <div class="campTerrain">
           <img alt="" src="assets/terrain/battlefield-low.webp" style="left:${bounds.left}%;top:${bounds.top}%;width:${bounds.width}%;height:${bounds.height}%">
+          ${guard?`<svg class="jungleZones" viewBox="0 0 100 100" aria-hidden="true">
+            ${jungleZones.map((side,i)=>`<g class="${i===g.player.team?'allied':'enemy'}">
+              ${side.map(points=>`<polygon points="${points.join(' ')}"/>`).join('')}
+            </g>`).join('')}
+          </svg>`:''}
           ${camps.map((c,i)=>`<button data-site="${i}" tabindex="-1" class="${c.buff}"
             aria-label="${c.side===g.player.team?'Allied':'Enemy'} ${campName(g,c)}"
             style="left:${c.spawn.x}%;top:${c.spawn.y}%"><img src="assets/map-${icon(c)}.png" alt=""></button>`).join('')}
@@ -56,6 +65,11 @@ export function bindCampGuide(button,g,resume){
       'Finish your current action first':''
     if(blocked){start.disabled=true;start.textContent=blocked}
     function choose(side,buff,focus=false){
+      if(guard){
+        const enemy=side!==g.player.team
+        guide.classList.toggle('invade',enemy)
+        guide.querySelector('.jungleRule').textContent=(enemy?'You':'Foes')+' deal 15% less damage until 4:00'
+      }
       selected=camps.find(c=>c.side===side&&c.buff===buff)
       for(const b of sides)b.setAttribute('aria-pressed',Number(b.dataset.side)===side)
       sites.forEach((b,i)=>{

@@ -115,7 +115,9 @@ test('full health and mana, enemies and dead allies do not consume Dew',()=>{
 
 test('timed protection applies only within tower range',()=>{
   const {g,p,tower}=push()
-  p.x=tower.x-tower.range-1
+  // Follow mid lane to avoid the separate jungle penalty.
+  p.x=tower.x-(tower.range+1)/Math.SQRT2
+  p.y=tower.y+(tower.range+1)/Math.SQRT2
   g.hurt(p,tower,100)
   assert.equal(tower.hp,tower.max-100)
 })

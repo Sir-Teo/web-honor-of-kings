@@ -1,3 +1,4 @@
+import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
@@ -96,6 +97,9 @@ export function statusList(g,{movement='Steer',castLock}={}){
       detail:'Bring one unclaimed minion coin to you every 10s while alive. '+pickupRemaining(p)+' gold left to collect.'
     },end)
   }
+  if(p.hp&&invading(p,t))add('junglePenalty','Damage dealt −'+protectionPercent(junglePenalty),
+    source('Jungle Spirit’s Blessing','jungle-guard','You deal 15% less physical and magic damage inside the enemy jungle. Leave the area or wait until 4:00.'),
+    guardEnd,'danger junglePenalty',true)
   const penalty=towerPenalty(g,p)
   if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),
     source('Enemy tower','notify-tower-red',towerGuidance(g)),null,'danger towerPenalty',true)

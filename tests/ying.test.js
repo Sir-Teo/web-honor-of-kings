@@ -78,13 +78,14 @@ test('early Starburn recast cancels the return and spends no additional mana',()
 })
 test('Starburn returns before the sweep, burning the lane and enabling long range Wildfire',()=>{
   const {g,p,e,step,sounds}=duel()
-  e.x=60
+  p.x=46 // Keep the full ten-unit dash on neutral ground.
+  e.x=56
   g.cast(p,0,v)
   g.cast(p,2,v)
   step(23)
-  assert.ok(p.x>50&&p.x<60)
+  assert.ok(p.x>46&&p.x<56)
   step(5)
-  assert.equal(p.x,50)
+  assert.equal(p.x,46)
   assert.equal(e.hp,9280)
   assert.ok(g.cast(p,2,v))
   assert.equal(p.action,'Spell3_2')

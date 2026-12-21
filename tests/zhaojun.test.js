@@ -185,7 +185,7 @@ test('Winter Is Here shatters the old shield around Wang, independently of the s
   assert.ok(g.cast(u,2,{x:1,y:0,distance:10}))
   assert.equal(u.shield,1016)
   assert.equal(g.fx.filter(f=>f.shatter).length,1)
-  u.x=61
+  Object.assign(u,{x:61,y:55}) // Move outside the burst, clear of jungle protection.
   step(1)
   assert.equal(e.max-e.hp,950)
   assert.equal(far.max-far.hp,470)
@@ -203,7 +203,7 @@ test('a lethal shield break holds its origin and contacts across movement and de
   assert.equal(u.hp,0)
   const burst=g.fx.find(f=>f.shatter)
   assert.deepEqual(burst.p,{x:50,y:50})
-  Object.assign(u,{x:60,magic:1200})
+  Object.assign(u,{x:60,y:55,magic:1200})
   other.x=52
   e.x=58
   step(2)

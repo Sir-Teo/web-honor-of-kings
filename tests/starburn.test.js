@@ -60,6 +60,7 @@ test('dodging the outward spear still leaves the return dangerous',()=>{
 
 test('the tip deals four stabs independently of the two passes',()=>{
   const {u,e,until,cast}=lane()
+  u.y=e.y=55 // Keep the tip clear of the enemy jungle.
   e.x=61
   assert.ok(cast())
   for(const [i,t] of [.16,.31,.46,.61].entries()){

@@ -1,3 +1,4 @@
+import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent} from './experience.js'
 import {healthRegen} from './progression.js'
 import {movementScale} from './movement.js'
@@ -124,6 +125,7 @@ function stats(g){
     if(flat)list.push([type+' pierce',display(flat)])
     if(percent)list.push([type+' penetration',display(percent)+'%'])
   }
+  if(p.hp&&invading(p,g.time))list.push(['Enemy jungle','−'+protectionPercent(junglePenalty)+' physical and magic damage dealt'])
   const penaltyRate=towerPenalty(g,p)
   if(penaltyRate)list.push(['Enemy tower protection','−'+protectionPercent(penaltyRate)+' damage dealt'])
   for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){

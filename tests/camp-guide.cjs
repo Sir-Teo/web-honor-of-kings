@@ -17,6 +17,9 @@ async function run(){
       }
       const inspect=async label=>{
         await p.waitForFunction(()=>document.querySelector('.campTerrain>img')?.naturalWidth>0)
+        const active=label!=='walk'
+        assert.equal(await p.locator('.jungleZones polygon').count(),active?4:0)
+        if(active)assert.match(await p.textContent('.jungleRule'),/15% less damage until 4:00/)
         await capture(label)
         assert.equal(await p.locator('.campTerrain>img').evaluate(img=>getComputedStyle(img).objectFit),'fill')
         assert.equal(await p.locator('[data-site]').count(),16)
@@ -38,6 +41,12 @@ async function run(){
       if(touch)await press('[data-jungle]')
       else await key('j')
       await inspect('drill')
+      assert.match(await p.textContent('.jungleRule'),/^Foes/)
+      await press('[data-side="1"]')
+      await inspect('enemy')
+      assert.match(await p.textContent('.jungleRule'),/^You/)
+      await press('[data-side="0"]')
+      if(!touch)await p.focus('[data-camp][aria-pressed=true]')
       if(touch){
         await press('[data-site].bear.otherSide')
         await press('[data-start]')
@@ -77,6 +86,27 @@ async function run(){
       await press('#play')
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.player)
+      await p.evaluate(()=>{
+        const site=game.camps.find(c=>c.side===1&&c.buff==='azure').spawn
+        Object.assign(game.player,{x:site.x,y:site.y})
+        game.time=239.9
+      })
+      const badge='#buffs [data-effect="junglePenalty"]'
+      await p.waitForSelector(badge)
+      const cdp=touch&&browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)
+      if(cdp){
+        const {x,y,width,height}=await p.locator(badge).boundingBox()
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]})
+      }else await p.hover(badge)
+      await p.waitForFunction(()=>{
+        const el=document.querySelector('#effectInfo')
+        return !el.hidden&&el.innerText.includes('Jungle Spirit')&&el.querySelector('img').naturalWidth
+      })
+      await capture('penalty')
+      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      else await p.mouse.move(width/2,height/2)
+      await p.evaluate(()=>game.time=240)
+      await p.waitForSelector(badge,{state:'detached'})
       await p.evaluate(()=>game.time=720)
       await press('#score')
       await press('[data-panel="2"]')

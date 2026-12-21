@@ -1,3 +1,4 @@
+import {invading,junglePenalty} from './jungle-guard.js'
 import {starReduction} from './starburn.js'
 import {dragonDamage,tempestBonus,frostbiteDamage} from './item-effects.js'
 import {hasWeaponEffects,weaponDamage} from './weapons.js'
@@ -59,6 +60,7 @@ export function adjustedDamage(g,u,v,damage){
   if(v.enlightenment)damage*=1-v.enlightenment
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
+  if(invading(u,t))damage*=1-junglePenalty
   if(u.pitWeakness>t)damage*=.85
   if(v.skyUntil>t)damage*=v.dome?.65:.7
   if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8

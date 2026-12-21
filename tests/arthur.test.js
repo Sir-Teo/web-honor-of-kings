@@ -181,7 +181,7 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   assert.equal(m.stun,g.time+.5)
   assert.equal(other.launchedUntil,m.stun)
   assert.ok(dist(u,other)<1.3)
-  u.x=70
+  Object.assign(u,{x:56,y:55}) // Leave the seal without entering the enemy jungle.
   const seal=g.fx.find(f=>f.arthur==='seal')
   assert.deepEqual(seal.p,{x:44,y:50})
   assert.equal(seal.duration,5)
