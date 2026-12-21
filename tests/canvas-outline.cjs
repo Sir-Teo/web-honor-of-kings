@@ -94,7 +94,7 @@ async function run(){
     })
     console.table(rows)
     assert.deepEqual(errors,[])
-    assert.equal(rows.length,36)
+    assert.equal(rows.length,38)
     for(const row of rows)assert.ok(row.common>50&&row.overlap>.97&&row.alpha<3,JSON.stringify(row))
   }finally{await browser.close()}
 }

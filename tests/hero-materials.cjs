@@ -35,7 +35,7 @@ async function main(){
       for(const [id,quality,webgl,preview] of [
         ...outline.heroes.map(id=>[id,'standard',true,false]),
         [142,'high',true,true],[166,'eco',true,false],[166,'standard',false,true],
-        [110,'standard',true,false],[167,'standard',true,false],[537,'standard',true,false]
+        [110,'standard',true,false],[167,'eco',true,false],[537,'standard',true,false]
       ]){
         const body=await loadActor(id,quality,webgl,preview)
         lightBody(body,quality)
@@ -157,7 +157,7 @@ async function main(){
       return {skins,samples,plates,depth,software,cached,ground,podium}
     })
     assert.deepEqual(errors,[])
-    assert.equal(result.skins,20)
+    assert.equal(result.skins,21)
     assert.ok(result.samples.every(v=>v>50),JSON.stringify(result))
     assert.ok(result.samples[0]>result.samples[2])
     for(const [empty,start,full,end,expired,held] of [result.plates,result.depth,result.software,result.cached,result.ground,result.podium]){

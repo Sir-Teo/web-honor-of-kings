@@ -16830,6 +16830,24 @@
     "key": "d7c1fb5c6567025a",
     "sha256": "11a690e7aab5032aaf801d6f2a13367cb03fe657f0e37152c2260a6ff68b2a74"
   },
+  "hero-outline/167": {
+    "key": "3ddb76874fcfc2e1",
+    "sha256": "b4266814be44a5267608b3b5c21744f6279b3c18555072e7584dd686eda0c232",
+    "reference": "1671_SunWuKong_Low",
+    "match": "Low body material applied to Mid mesh"
+  },
+  "hero-outline/167/clone": {
+    "key": "87e46585350f1fb0",
+    "sha256": "d3f7cdfc8f42f1cba365a97e8c440bd950cc54b79eaf90c8f2c9584b509edc49"
+  },
+  "hero-outline/167/diffuse": {
+    "key": "58e88c288afbe159",
+    "sha256": "7fdcb20041fcbddbe9eebbabbd18e667524324c42e5a6641ff4247fd0e9e6881"
+  },
+  "hero-outline/167/renderer": {
+    "key": "61acb3941367e7d1",
+    "sha256": "d0dafcca03f048e791654ebabbe6ac015c9a22678c8e5e8e0fd70fca09f4ab53"
+  },
   "hero-outline/169": {
     "key": "87e5bf55f554a8f1",
     "sha256": "8e37abecd781daa01131bb2d0ff7f389f1a4abcf0a4de55eb7aa1202ba8f27a4"

@@ -231,7 +231,21 @@ def hero_material(hero,name,key,shader_id):
     obj,=UnityPy.load(source(name,key)).objects
     material=obj.read(check_read=False)
     assert material.m_Shader.path_id==shader_id
-    renderers=[o for o in UnityPy.load((root/prefabs[hero]).read_bytes()).objects
+    prefab=(root/prefabs[hero]).read_bytes()
+    if hero==167:
+        # The Mid rig comes from a clone effect. Verify that its textured
+        # pass points at the same diffuse as Wukong's normal Low renderer.
+        clone,=UnityPy.load(source(name+'/clone','87e46585350f1fb0')).objects
+        assert any(struct.pack('<q',clone.path_id) in o.get_raw_data() for o in UnityPy.load(prefab).objects
+                   if o.type.name=='SkinnedMeshRenderer')
+        def diffuse(mat):
+            return dict(mat.m_SavedProperties.m_TexEnvs)['_MainTex'].m_Texture.path_id
+        texture,=UnityPy.load(source(name+'/diffuse','58e88c288afbe159')).objects
+        assert texture.read(check_read=False).m_Name=='1671_SunWuKong_D_Lod'
+        assert diffuse(clone.read(check_read=False))==diffuse(material)==texture.path_id
+        prefab=source(name+'/renderer','61acb3941367e7d1')
+        sources[name].update(reference=material.m_Name,match='Low body material applied to Mid mesh')
+    renderers=[o for o in UnityPy.load(prefab).objects
                if o.type.name=='SkinnedMeshRenderer']
     links=sum(struct.pack('<q',obj.path_id) in o.get_raw_data() for o in renderers)
     assert links>0,(hero,material.m_Name)
@@ -259,7 +273,7 @@ def export_outlines():
         112:'a8922dca3a7cfbdc',114:'8d36123bff884904',117:'bd9f2f8a4f83072c',
         118:'01b5b9e6338aaa3b',123:'5bf52f05a9e4534d',129:'4a5000c358fc9e1d',
         142:'0a97ee4918532d4b',152:'c6211608d4286d7c',153:'6253fa4330154311',
-        166:'d7c1fb5c6567025a',169:'87e5bf55f554a8f1',174:'af867ddd9d260fe5',
+        166:'d7c1fb5c6567025a',167:'3ddb76874fcfc2e1',169:'87e5bf55f554a8f1',174:'af867ddd9d260fe5',
         184:'951b65d6e7cf5ed0',193:'92e117ab003b5d60',538:'55ffa6b1e7020e9b',
     }
     styles=set()

@@ -45,13 +45,7 @@ async function main(){
           if(parts.length!==count||parts.some(m=>m.material.onBeforeCompile!==lightSkin))
             throw Error('Unexpected material for '+id+' '+quality)
           if(!count)continue
-          for(const part of parts){
-            part.outline.visible=false
-            const map=part.material.map
-            map.minFilter=map.magFilter=T.NearestFilter
-            map.generateMipmaps=false
-            map.needsUpdate=true
-          }
+          for(const part of parts)part.outline.visible=false
           const other=await loadActor(id,quality,false,true)
           other.children.forEach(m=>m.canvasOutline=false)
           if(other.children.filter(m=>m.mobileSkin).length!==count)throw Error('Canvas skin count '+id)
@@ -94,7 +88,7 @@ async function main(){
     })
     console.log(rows.length,'lit poses. Worst channel error',Math.max(...rows.map(r=>r.error)),
       'minimum change from unlit',Math.min(...rows.map(r=>r.change)))
-    assert.equal(rows.length,36)
+    assert.equal(rows.length,38)
     assert.deepEqual(errors,[])
     for(const row of rows)assert.ok(row.visible>800&&row.error<4&&row.change>3&&row.error<row.change*.55,JSON.stringify(row))
   }finally{await browser.close()}
