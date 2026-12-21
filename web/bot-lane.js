@@ -1,3 +1,4 @@
+import {lanes} from './lane-routes.js'
 import {routeLength} from './nav.js'
 import {firstWave,riverArrival,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
@@ -9,6 +10,27 @@ import {targetable} from './targeting.js'
 import {focusBonus} from './score-signals.js'
 import {covered,towerHitScale} from './structures.js'
 import {campRadius,laneShareRadius} from './farming.js'
+
+const laneRoles=['Clash Lane','Mid Lane','Farm Lane']
+const progress=(team,p)=>team?p.y-p.x:p.x-p.y
+
+// After a clear, stay close enough to share the next wave instead of
+// pursuing a fleeing opponent through the jungle. The current target
+// has already passed vision checks. Only friendly soldiers can escort.
+export function laneRally(g,u,v){
+  if(g.practice||g.time<firstWave||g.time>=240||!Number.isFinite(g.wave)||u.roam||
+     u.hero.lane!==laneRoles[u.lane]||opponentLevel(g,u)==='Easy'||
+     v?.kind==='minion'||v?.sideObjective||progress(u.team,u)<=0)return
+  const center=lanes[u.lane][4]
+  if(v?.hero&&(progress(u.team,v)<=progress(u.team,u)||dist(v,center)<=laneShareRadius||
+     dist(u,v)<=g.attackReach(u)||focusBonus(g,u,v)))return
+  if(g.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&
+      !m.flight&&dist(u,m)<=laneShareRadius))return
+  // Stop inside the collection circle with room for the rear rank.
+  // Returning u means hold position until a target or escort arrives.
+  if(dist(u,center)>laneShareRadius*.5)return center
+  if(!v||v.hero)return u
+}
 
 // A breached lane needs an escort before the short-range crystal order
 // can take over. Rally to a friendly wave, never to an unseen enemy.
@@ -365,8 +387,12 @@ export function regroup(g,u,current){
       if(u.hp>=u.max*.55)return
       const health=u.hp/u.max,opponent=current.hp/current.max
       if(opponent<health+.2){
-        // Keep a support and carry together while they have backup.
-        if(u.level!==1||allies!==1||enemies!==1||opponent<=health||!underWaveFire(g,u))return
+        if(allies!==1||enemies!==1)return
+        // Break off an even melee trade before a forced trip home
+        // costs the next wave. Keep fighting a finishable opponent.
+        const costly=g.time<240&&u.lane===0&&u.hero.lane==='Clash Lane'&&
+          health<.4&&opponent>=.25&&opponent>=health
+        if(!costly&&(u.level!==1||opponent<=health||!underWaveFire(g,u)))return
       }
     }
   }

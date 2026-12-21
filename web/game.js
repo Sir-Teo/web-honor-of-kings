@@ -5,7 +5,7 @@ import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
+import {laneRally,canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1747,6 +1747,12 @@ export class Match{
       const order=siege(this,u,v)
       if(order==='leave'){
         this.walkTo(u,home(u.team),dt)
+        return
+      }
+      const rally=laning&&!plan&&(!order||order==='wait')&&laneRally(this,u,v)
+      if(rally){
+        if(!v&&tendSpirit(this,u,dt))return
+        if(rally!==u)this.walkTo(u,rally,dt,true)
         return
       }
       // Keep collecting through the narrow wait zone outside an
