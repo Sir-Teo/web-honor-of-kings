@@ -146,7 +146,7 @@ export function frameMotion(game,hidden){
     }
     flight.timeShots.length=0
     for(const shot of game.timeShots||[]){
-      if(!visible(shot)||shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
+      if(shot.drawing||!visible(shot)||shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
       if(!progress){flight.timeShots.push(shot);continue}
       // Avoid telegraphing an interception by a hidden unit. The actual
       // impact is resolved against all targets at the next match tick.

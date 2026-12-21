@@ -128,6 +128,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
       bot.nextShop=Infinity
       bot.speed=8
       cast(slot)
+      if(id===118)tick(9)
       tick(5)
       assert.equal(bot.y,50)
       tick(13)
@@ -146,6 +147,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
     const {g,bot,cast,tick}=setup(id,14)
     const m=g.add(1,'minion',{x:48,y:50},5000,0,0)
     cast(slot)
+    if(id===118)tick(9)
     tick(13)
     assert.ok(m.hp<5000)
     assert.equal(bot.y,50)
@@ -161,6 +163,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
 test('Time Lapse allows a fight inside the ring before bots leave ahead of the delayed hit',()=>{
   const {g,bot,cast,tick}=setup(118,14)
   cast(2)
+  tick(10)
   tick(17)
   const field=g.timeFields[0],warning=g.warnings.find(w=>w.kind==='timeLapse')
   assert.equal(warning.at,field.until)

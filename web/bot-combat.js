@@ -12,7 +12,7 @@ import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
-import {timeShotSpeed} from './sun-bin.js'
+import {timeRelease,timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
 import {dajiRelease,soulTime} from './daji.js'
 import {yuTier} from './consort-yu.js'
@@ -128,7 +128,7 @@ const timing={
   109:[[dajiRelease(0)]],
   112:[[.3],[rocketWindup,rocketSpeed]],
   117:[null,[shockAndAwe.delay]],
-  118:[[0,timeShotSpeed],null,[0,timeShotSpeed]],
+  118:[[timeRelease(0),timeShotSpeed],null,[timeRelease(2),timeShotSpeed]],
   142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
   152:[null,[.85]],
   153:[null,[0,daggerSpeed]],
@@ -241,7 +241,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
   for(const p of g.daggers)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
-  for(const p of g.timeShots)if(!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
+  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
   for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
   for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,waveContact,p.width)
   for(const p of g.oakBolts){

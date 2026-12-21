@@ -3,11 +3,15 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {timeSpeed,timePreview} from '../web/sun-bin.js'
+import {timeSpeed,timePreview,timeRelease,timePoint} from '../web/sun-bin.js'
 import {clearSlows} from '../web/traits.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {skillDetails} from '../web/skill-details.js'
 import {statusList} from '../web/status-list.js'
+import {sampleTime} from '../tools/shot-origins.mjs'
+import {timeOrigins} from '../web/assets/shot-origins.js'
+import {fieldLift} from '../web/attack-motion.js'
+import {requestSkill} from '../web/skill-buffer.js'
 
 const east={x:1,y:0}
 function arena(){
@@ -25,6 +29,7 @@ test('A moving minion intercepts Time Bomb and carries its blast to a different 
   p.ranks[0]=6
   const m=g.add(1,'minion',{x:46,y:55},2000,0,0)
   g.cast(p,0,east)
+  g.tick(timeRelease(0))
   g.tick(.1)
   assert.equal(e.hp,6000)
   m.y=50
@@ -46,6 +51,7 @@ test('A lethal Time Bomb hit immediately detonates just once around the victim',
   const {g,p,e}=arena()
   const m=g.add(1,'minion',{x:47,y:50},100,0,0)
   g.cast(p,0,east)
+  g.tick(timeRelease(0))
   g.tick(.3)
   assert.equal(m.hp,0)
   assert.equal(e.hp,5425)
@@ -56,11 +62,13 @@ test('A lethal Time Bomb hit immediately detonates just once around the victim',
 test('Time Bomb can miss and Time Lapse deploys at maximum distance if dodged',()=>{
   const {g,p,e}=arena()
   g.cast(p,0,east)
+  g.tick(timeRelease(0))
   e.y=76
   g.tick(.6)
   assert.equal(g.timeShots.length,0)
   assert.equal(e.hp,6000)
   g.cast(p,2,east)
+  g.tick(timeRelease(2))
   g.tick(.51)
   assert.equal(g.timeFields[0].x,54)
   assert.equal(g.timeFields[0].y,50)
@@ -76,6 +84,7 @@ test('Time Lapse interrupts a vulnerable channel and the second blast stays at i
   p.ranks[2]=3
   e.beam=3
   g.cast(p,2,east)
+  g.tick(timeRelease(2))
   g.tick(.31)
   assert.equal(e.hp,5250)
   assert.equal(e.beam,g.time)
@@ -115,6 +124,7 @@ test('Time previews use the first visible interception and exclude concealed her
   m.y=55
   assert.deepEqual(timePreview(g,p,east,lapse).center,{x:54,y:50})
   g.cast(p,0,east)
+  g.tick(timeRelease(0))
   g.tick(.4)
   assert.ok(e.bomb)
 })
@@ -126,6 +136,7 @@ test('Time Lapse preview and deployment agree at the map edge',()=>{
   assert.equal(preview.radius,6)
   assert.deepEqual(preview.center,{x:100,y:45})
   g.cast(p,2,east)
+  g.tick(timeRelease(2))
   g.tick(.4)
   const {x,y}=g.timeFields[0]
   assert.deepEqual({x,y},preview.center)
@@ -137,6 +148,7 @@ test('The target sees the cast-time bomb damage, then the strongest active slow'
   p.ranks[0]=3
   assert.deepEqual(skillDetails(p,0,g.time),['300 on hit','865 explosion damage','21% slow'])
   g.cast(p,0,east)
+  g.tick(timeRelease(0))
   p.magic=0
   g.tick(.4)
   assert.ok(statusList(g).some(s=>s.key==='hourglass'))
@@ -152,6 +164,7 @@ test('The target sees the cast-time bomb damage, then the strongest active slow'
   assert.ok(!status('timeBomb'))
   assert.match(status('timeSlow').label,/21%/)
   g.cast(p,2,east)
+  g.tick(timeRelease(2))
   g.tick(.4)
   assert.ok(!status('timeSlow'))
   assert.match(status('lapseSlow').label,/90%/)
@@ -165,6 +178,7 @@ for(const i of [0,2])test('Time projectile '+i+' interpolates to visible contact
   const {g,p,e}=arena(),hidden=new Set()
   const view=frameMotion(g,hidden)
   g.cast(p,i,east)
+  g.tick(timeRelease(i))
   view.capture()
   g.tick(1/30)
   const shot=g.timeShots[0],x=shot.x
@@ -184,3 +198,68 @@ for(const i of [0,2])test('Time projectile '+i+' interpolates to visible contact
   if(i)assert.equal(g.timeFields[0].x,e.x)
   else assert.ok(e.bomb)
 })
+
+test('Sun Bin releases at maximum two-hand reach and maximum left-hand height',()=>{
+  assert.deepEqual(sampleTime(),timeOrigins)
+  assert.deepEqual([0,1,2].map(timeRelease),[9/30,0,10/30])
+})
+
+test('a queued Time Lapse keeps its own aim while the bomb is still flying',()=>{
+  const {g,p}=arena()
+  assert.ok(requestSkill(g,0,east))
+  assert.ok(requestSkill(g,2,{x:0,y:1}))
+  for(let i=0;i<9;i++)g.tick(1/30)
+  const [bomb,field]=g.timeShots
+  assert.equal(g.input.bufferedSkill,null)
+  assert.equal(bomb.drawing,false)
+  assert.equal(bomb.dx,1)
+  assert.equal(field.drawing,true)
+  assert.equal(field.dy,1)
+  p.y=99
+  g.tick(timeRelease(2)+.04)
+  assert.deepEqual(g.timeFields.map(f=>[f.x,f.y]),[[40,100]])
+})
+
+for(const i of [0,2]){
+  test('Time projectile '+i+' stays invisible until release, leaves the hand and rejoins the ground path',()=>{
+    const {g,p}=arena(),view=frameMotion(g,new Set())
+    g.cast(p,i,east)
+    g.tick(timeRelease(i)-.01)
+    assert.equal(g.cast(p,1),false)
+    view.project(()=>true)
+    assert.equal(view.flight.timeShots.length,0)
+    p.x=41
+    p.face={x:0,y:1}
+    g.tick(.01)
+    const shot=g.timeShots[0],[,,forward,side,height]=timeOrigins[i/2]
+    assert.equal(shot.drawing,false)
+    assert.deepEqual(shot.origin,{x:41,y:50})
+    assert.deepEqual(timePoint(shot),{x:41+forward,y:50-side,height:height+fieldLift})
+    p.stun=g.time+1
+    g.tick(.16)
+    assert.deepEqual(timePoint(shot),{x:41+28*.16,y:50,height:1.2})
+    g.tick(.24)
+    assert.ok(i?g.timeFields.length:g.heroes[5].bomb)
+  })
+
+  test('Time projectile '+i+' can be interrupted before release',()=>{
+    for(const key of ['stun','silence','moonUntil','life','hp']){
+      const {g,p,e}=arena()
+      g.cast(p,i,east)
+      g.tick(.1)
+      if(key==='life')p.life++
+      else p[key]=key==='hp'?0:2
+      g.tick(.1)
+      assert.equal(g.timeShots.length,0,key)
+      g.tick(.7)
+      assert.ok(!e.bomb&&!g.timeFields.length&&e.hp===6000)
+    }
+  })
+
+  test('Time projectile '+i+' spends only the remainder of a tick in flight',()=>{
+    const {g,p}=arena()
+    g.cast(p,i,east)
+    g.tick(timeRelease(i)+.05)
+    assert.ok(Math.abs(g.timeShots[0].x-41.4)<1e-8)
+  })
+}
