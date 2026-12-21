@@ -4,9 +4,11 @@ import {tickRate} from '../web/match-clock.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {wealth} from '../web/equipment.js'
+import {covered} from '../web/structures.js'
 
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
+const exposure=lanes.map(()=>({shots:0,unsupported:0}))
 for(const offset of [0,5,11,17,3,1]){
   const pool=heroes.slice(offset).concat(heroes.slice(0,offset))
   const game=new Match(pool[0],{arcana:{}},null,pool)
@@ -14,6 +16,20 @@ for(const offset of [0,5,11,17,3,1]){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
     draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0,xp:0,missXP:0
   }]))
+  // Count projectiles as they leave the tower. Cover and aggro can change
+  // before impact, and a hero can leave the radius with a shot in flight.
+  const defend=game.defend.bind(game)
+  game.defend=d=>{
+    const count=game.shots.length
+    defend(d)
+    if(d.kind!=='tower'||game.shots.length===count)return
+    const shot=game.shots.at(-1)
+    if(shot.u===d&&shot.v.hero){
+      const lane=exposure[d.lane]
+      lane.shots++
+      if(!covered(game,d))lane.unsupported++
+    }
+  }
   const opening=new Set()
   const spawn=game.spawnWave.bind(game)
   let waves=0
@@ -55,7 +71,10 @@ console.table(rows)
 for(const lane of [...lanes,'All']){
   const group=rows.filter(r=>lane==='All'||r.lane===lane)
   const total=key=>group.reduce((n,r)=>n+r[key],0)
+  const fire=lane==='All'?exposure:[exposure[lanes.indexOf(lane)]]
+  const count=key=>fire.reduce((n,r)=>n+r[key],0)
   console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
     total('xp'),'XP collected',total('missXP'),'base XP missed',
-    group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00')
+    group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00',
+    count('unsupported'),'of',count('shots'),'tower shots at heroes without minion cover')
 }

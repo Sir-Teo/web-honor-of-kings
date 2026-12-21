@@ -8,7 +8,9 @@ import {inSight} from './vision.js'
 import {rememberMessage} from './team-messages.js'
 import {covered} from './structures.js'
 import {barrageReady} from './luban.js'
-import {afterglow,shape} from './aim.js'
+import {afterglow,shape,areaLanding} from './aim.js'
+import {dashGuide} from './dash.js'
+import {leapLanding} from './dian-wei.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel} from './nav.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
@@ -39,6 +41,23 @@ const secondFirst=[1,0,2],withoutVault=[2,0]
 function unsupported(g,u,x,y){
   return g.defenses.some(t=>t.hp&&t.team!==u.team&&!(t.stun>g.time)&&
     Math.hypot(x-t.x,y-t.y)<=t.range&&!covered(g,t))
+}
+
+// Use the same terrain and cast targets as the player's skill guides.
+// A target outside the ring can still draw a fixed-length dash inside it.
+export function unsafeEngage(g,u,i,aim){
+  const id=u.hero.id
+  // Wukong already checks both legs in rotation, before choosing a combo.
+  if(id===167)return false
+  let end=dashGuide(g,u,i,aim,true)?.end
+  if(i===2){
+    if(id===105||id===123)end=areaLanding(u,shape(u.hero,i),aim)
+    if(id===166||id===129||id===174){
+      const {target}=g.resolveCast(u,i,aim)
+      if(target)end=id===129?leapLanding(u,target):target
+    }
+  }
+  return !!end&&unsupported(g,u,end.x,end.y)
 }
 
 export function rotation(g,u,v,d){

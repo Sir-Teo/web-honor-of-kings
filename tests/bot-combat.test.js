@@ -1,4 +1,4 @@
-import {evadeSpell,kite} from '../web/bot-combat.js'
+import {evadeSpell,kite,unsafeEngage} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -358,4 +358,44 @@ test('Hou Yi boosts shots on a covered tower, holds both spells and leaves if it
       assert.ok(distance()>before)
     }
   }
+})
+
+test('a bot holds Ram when the dash would overshoot a safe target into an uncovered tower',()=>{
+  for(const mode of ['unsupported','covered','disabled','manual']){
+    const {g,u,e,act}=duel(105,4)
+    const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+    Object.assign(tower,{x:66,y:50})
+    u.ranks=[1,0,0]
+    assert.ok(tower.x-e.x>tower.range)
+    if(mode==='covered')g.add(0,'minion',tower,3000,20,2)
+    if(mode==='disabled')tower.stun=g.time+2
+    if(mode==='manual'){
+      g.player=u
+      assert.equal(g.cast(u,0,{x:1,y:0,distance:4}),true)
+    }else act()
+    if(mode==='unsupported'){
+      assert.ok(!u.sweepDash&&!(u.cd[0]>g.time))
+      assert.ok(u.x>50)
+    }else assert.ok(u.sweepDash,mode)
+  }
+})
+
+test('bot landing checks distinguish area casts and leaps from projectiles and short stops',()=>{
+  for(const [id,slot] of [[105,2],[123,2],[117,0],[537,0],[153,2],[538,1],[538,2],[166,2],[174,2],[129,2]]){
+    const {g,u,e}=duel(id,4.5)
+    const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+    Object.assign(tower,{x:64,y:50})
+    const aim={x:1,y:0,distance:4.5}
+    assert.equal(unsafeEngage(g,u,slot,aim),true,id+' '+slot)
+    if(id===129){
+      tower.x=65
+      assert.ok(tower.x-e.x<tower.range)
+      assert.equal(unsafeEngage(g,u,slot,aim),false)
+    }
+    if(id===105||id===123)assert.equal(unsafeEngage(g,u,slot,{...aim,distance:2}),false)
+    tower.hp=0
+    assert.equal(unsafeEngage(g,u,slot,aim),false)
+  }
+  const {g,u}=duel(142,5)
+  assert.equal(unsafeEngage(g,u,0,{x:1,y:0,distance:5}),false)
 })

@@ -22,7 +22,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {kite,kiteCamp,helpFirstBuff,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1653,7 +1653,7 @@ export class Match{
         for(const i of rotation(this,u,v,d)){
           if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach))continue
           const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
-          if(this.cast(u,i,aim))return
+          if(!unsafeEngage(this,u,i,aim)&&this.cast(u,i,aim))return
         }
       }
       if(d<=reach){
