@@ -30,6 +30,7 @@ async function main(){
       await page.waitForFunction(()=>window.game?.units.some(m=>m.skin==='ballista0'))
       assert.ok(assets.includes(id+'-detail.json'))
       assert.ok(assets.includes('ballista1.json'))
+      assert.ok(!assets.some(file=>/^siege[01][.-]/.test(file)))
       await page.evaluate(()=>{
         const g=window.game
         g.time=590;g.wave=604
@@ -48,6 +49,16 @@ async function main(){
       await press('#resume')
       await page.evaluate(()=>{const g=window.game;g.time=604;g.spawnWave()})
       await page.waitForFunction(()=>window.game.units.some(u=>u.skin==='cannon0')&&window.game.units.some(u=>u.skin==='super0'))
+      await page.evaluate(()=>{
+        for(const d of game.defenses)if(d.team===1&&d.tier===1)d.hp=0
+        game.vanguards[1]=0
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.deepEqual(await report.locator('td span').allTextContents(),['Super','Cannon','Super','Cannon','Super','Cannon'])
+      assert.deepEqual(await report.locator('.waveValue').allTextContents().then(v=>v.filter((_,i)=>!(i%2))),
+        Array(3).fill('317g · 215 XP'))
+      await press('#resume')
       assert.deepEqual(errors,[])
       console.log(id,quality,width,'OK')
       await page.close()

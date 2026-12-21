@@ -65,7 +65,7 @@ test('the first wave leaves at ten seconds and the next one at 43 seconds',()=>{
   assert.equal(g.wave,76)
 })
 
-test('ballistas give way to cannons, then melee and ranged super minions',()=>{
+test('the last high-ground breach keeps one melee super per destroyed lane',()=>{
   const g=new Match(heroes[0])
   const next=(t,team=0,lane=1)=>{
     const start=g.units.length
@@ -83,8 +83,9 @@ test('ballistas give way to cannons, then melee and ranged super minions',()=>{
   for(const d of high)d.hp=0
   for(const lane of [0,1,2]){
     const full=next(670,0,lane)
-    assert.deepEqual(names(full),['super0','siege0','cannon0'])
-    assert.ok(full[1].super&&full[1].range>4&&full[1].atk>full[2].atk)
+    assert.deepEqual(names(full),names(push))
+    assert.equal(full.filter(m=>m.super).length,1)
+    assert.ok(!full.some(m=>m.siege))
   }
   assert.deepEqual(names(next(703,1)),['warrior1','wizard1','cannon1'])
 })

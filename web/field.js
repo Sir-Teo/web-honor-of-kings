@@ -80,7 +80,7 @@ import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseW
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing} from './lu-bu.js'
-import {waveTypes,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
+import {liveWaveSkins,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
 import {pulseVisible} from './healing-effects.js'
@@ -516,7 +516,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const lineup=lineupStage(renderer)
     const jobs=[
       ...controlMaps(),
-      ...[...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'].map(prepareMinions),
+      ...(game.replayWaveSkins??liveWaveSkins).map(prepareMinions),
       landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
       ...skills.preload(),
       shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
@@ -849,7 +849,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       let m=models.get(u)
       // A kill late in a tick can leave a minion in units for one more frame.
       if(u.kind==='minion'&&!u.hp)continue
-      if(flat&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
+      if((flat||u.skin)&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
         // The health-based visibility set excludes untargetable arrivals.
         // Stream at the spawn point, even after a kill away from camp.
         if((u.boss||u.campArrival)&&!u.hp){

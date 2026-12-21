@@ -221,7 +221,6 @@ export function waveReport(g){
   const unit=(team,squad)=>{
     if(g.vanguards[team])return g.tempestWaves[team]?['Tempest Vanguard','tempest']:['Vanguard','vanguard']
     const side=team?'-red':'-blue'
-    if(squad.includes('siege'))return ['Double super','siege'+side]
     if(squad.includes('super'))return ['Super','super'+side]
     if(squad.includes('cannon'))return ['Cannon','cannon'+side]
     if(squad.includes('ballista'))return ['Ballista','cannon'+side]

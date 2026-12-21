@@ -163,8 +163,10 @@ test('the next wave report uses the public schedule, towers and boss rewards onl
   g.vanguards[0]=2
   assert.match(waveReport(g),/map-vanguard.png/)
   for(const d of g.defenses)if(d.team===0&&d.tier===1)d.hp=0
-  assert.match(waveReport(g),/Double super/)
-  assert.match(waveReport(g),/map-siege-red.png/)
+  const report=waveReport(g)
+  assert.equal(report.match(/map-super-red.png/g).length,3)
+  assert.equal(report.match(/map-vanguard.png/g).length,3)
+  assert.doesNotMatch(report,/Double super|map-siege/)
   g.wave=Infinity
   assert.equal(waveReport(g),'')
   g.wave=300;g.winner=1
@@ -200,7 +202,7 @@ test('the first seven Mid waves carry four units and the public forecast matches
     const g=new Match(heroes[0]),u=g.player
     g.wave=at
     if(at===637||at===670)for(const d of g.defenses){
-      if(d.team===1&&d.tier===1&&(at===670||d.lane===1))d.hp=0
+      if(d.team===0&&d.tier===1&&(at===670||d.lane===1))d.hp=0
     }
     if(at>=703){g.vanguards[1]=1;g.tempestWaves[1]=at===736}
     const values=[...waveReport(g).matchAll(/class="waveValue">(\d+)g · (\d+) XP/g)]
@@ -217,6 +219,7 @@ test('the first seven Mid waves carry four units and the public forecast matches
         g.hurt(u,m,1e6)
       }
       const [,coins,experience]=values[lane*2+1]
+      if(at===670)assert.deepEqual([+coins,+experience],[317,215])
       assert.deepEqual([u.gold-gold,u.xp-xp],[+coins,+experience])
     }
   }

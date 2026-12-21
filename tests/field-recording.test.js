@@ -444,3 +444,18 @@ test('backward seeks restore the hand offsets, flight and release times of basic
     }
   }
 })
+
+test('replay loads only recorded troop rigs, including older ranged super waves',()=>{
+  const g=recording()
+  for(const skin of ['super1','siege1','cannon1','super1']){
+    const m=g.add(1,'minion',{x:50,y:50},1200,30,5)
+    Object.assign(m,{skin,lane:1})
+  }
+  at(g,.1)
+  at(g,.2)
+  const {game,seek}=replay(g)
+  assert.deepEqual(game.replayWaveSkins,['super1','siege1','cannon1'])
+  seek(.15,0)
+  const ranged=game.units.find(u=>u.skin==='siege1')
+  assert.ok(ranged.super&&ranged.siege)
+})

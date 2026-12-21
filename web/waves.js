@@ -44,6 +44,8 @@ export function waveStats(type,lane,time){
   return {hp:Math.round(hp),attack:Math.round(attack),range,early}
 }
 export const waveTypes=Object.keys(stats)
+// The ranged super rig is still needed when opening older recordings.
+export const liveWaveSkins=[...waveTypes.filter(type=>type!=='siege').flatMap(type=>[type+0,type+1]),'vanguard','tempest']
 export const firstWave=10,waveInterval=33,vanguardSpeed=5
 const rampStart=600,rampEnd=1080
 
@@ -108,9 +110,10 @@ export function laneTarget(g,m){
 }
 
 export function formation(g,team,lane,at=g.time){
-  const high=g.defenses.filter(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.hp)
-  if(!high.length)return ['super','siege','cannon']
-  if(!high.some(d=>d.lane===lane))return ['super','warrior','wizard']
+  // The June 24 update removed the extra promotion on the last breach.
+  // Every lane depends only on its own opposing high-ground tower.
+  const high=g.defenses.find(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.lane===lane)
+  if(high&&!high.hp)return ['super','warrior','wizard']
   const second=matchSecond(at)
   if(second>=600)return ['warrior','wizard','cannon']
   if(second>=240)return ['warrior','wizard','ballista']

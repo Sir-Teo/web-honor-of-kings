@@ -30,6 +30,7 @@ export function fieldPlayback(report,track,settings={}){
   if(game.heroes.length!==10||game.heroes.some((u,i)=>u.hero.id!==heroes[i].id))throw Error('Lineup mismatch')
   game.heroes.forEach((u,i)=>u.common=report.heroes[i].common)
   game.replay=true
+  game.replayWaveSkins=[...new Set(actors.filter(a=>a.kind==='minion').map(a=>a.skin))]
   game.concealed=()=>false
   game.scouts.push({team:0,x:50,y:50,range:100,until:Infinity})
   const pits=game.bosses
