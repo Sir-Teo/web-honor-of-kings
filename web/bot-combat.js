@@ -272,16 +272,28 @@ export function evadeSpell(g,u,dt){
   return true
 }
 
-// Watch released, straight-line shots only. A bot that loses sight of the
+// Watch released shots only. A bot that loses sight of the
 // projectile must spot it again before reacting. Homing attacks are excluded.
 const sightings=new WeakMap()
+function reacted(g,u,p,dt){
+  let seen=sightings.get(p)
+  if(!seen)sightings.set(p,seen=new Map())
+  let track=seen.get(u)
+  if(!track||track.life!==u.life||g.time-track.last>dt+1e-6){
+    track={life:u.life,start:g.time}
+    seen.set(u,track)
+  }
+  track.last=g.time
+  return g.time-track.start>=reactionTime(g,u)
+}
 // Use the part of Soul Impact's track still ahead. A linear estimate
 // would miss the extra dodge time as the crest slows down near its tip.
 function waveContact(p,distance){
   return soulTime(1-(p.left-distance)/p.reach)-p.age
 }
 export function evadeProjectile(g,u,dt){
-  if(!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
+  const caster=g.heroes.find(h=>h.fan?.x!=null&&h.team!==u.team)
+  if(!caster&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
   function watch(p,speed,width,round=false,remaining=p.left,interceptable=false){
@@ -289,25 +301,20 @@ export function evadeProjectile(g,u,dt){
     const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
     const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
     if(along<=0||along>24||Math.abs(side)>width+4||!inSight(g,p,u.team))return
-    let seen=sightings.get(p)
-    if(!seen)sightings.set(p,seen=new Map())
-    let track=seen.get(u)
-    if(!track||track.life!==u.life||g.time-track.last>dt+1e-6){
-      track={life:u.life,start:g.time}
-      seen.set(u,track)
-    }
-    track.last=g.time
-    if(g.time-track.start<reactionTime(g,u)||Math.abs(side)>width+.45)return
+    if(!reacted(g,u,p,dt)||Math.abs(side)>width+.45)return
     // A circular projectile can touch the near edge even when the
     // center of a target is just past maximum range.
     const distance=along-(round?Math.sqrt(Math.max(0,width*width-side*side)):0)
     if(distance>remaining+1e-8)return
     const contact=typeof speed==='function'?speed(p,distance):distance/speed
+    consider(dx,dy,side,width,contact,interceptable?p:null,along)
+  }
+  function consider(dx,dy,side,width,contact,shot,along){
     if(contact<=0||contact>.48||u.invulnerable>g.time+contact||u.recall&&u.recall<g.time+contact)return
-    if(interceptable){
+    if(shot){
       // A visible ally or monster in the way will take the first hit.
       // A later Earworm bounce already tracks its target.
-      const hit=unitContact(g,p,along,e=>g.concealed(e,u.team))
+      const hit=unitContact(g,shot,along,e=>g.concealed(e,u.team))
       if(hit&&hit.first!==u)return
     }
     // Keep the safety margin without letting a near miss mask a direct hit.
@@ -331,6 +338,22 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.oakBolts){
     const {reach,width}=shape(p.u.hero,0)
     watch(p,oakSpeed,width,false,reach-p.distance)
+  }
+  const fan=caster?.fan
+  if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
+    function leg(x,y,dx,dy,length,delay){
+      const along=(u.x-x)*dx+(u.y-y)*dy,side=(u.y-y)*dx-(u.x-x)*dy
+      if(along>0&&along<=length&&Math.abs(side)<=fan.width+.45)
+        consider(dx,dy,side,fan.width,(delay+along)/fanSpeed)
+    }
+    if(fan.left>0&&!fan.seen.has(u))leg(fan.x,fan.y,fan.dx,fan.dy,fan.left,0)
+    // The turn clears the per-leg hit set. Recompute the return line
+    // from the visible caster each step, including after a Flash.
+    if((fan.left>0||!fan.seen.has(u))&&!g.concealed(caster,u.team)){
+      const x=fan.x+fan.left*fan.dx,y=fan.y+fan.left*fan.dy
+      const dx=caster.x-x,dy=caster.y-y,length=Math.hypot(dx,dy)
+      if(length)leg(x,y,dx/length,dy/length,length,fan.left)
+    }
   }
   if(!danger)return hold&&!u.recall
   const {dx,dy,side,width,exits}=danger
