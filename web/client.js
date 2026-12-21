@@ -90,7 +90,7 @@ function help(){
       <details name="howTo"><summary><img src="assets/ping-chat.png" alt="">Team chat</summary>
         <p>During 5v5 hero selection, tap the chat icon or press J to share lanes and spells with allies. In Draft, open History to review pick and ban requests. Confirm on the board to help an ally.</p>
         <p>In battle, tap chat or press Enter. Tap an order or press its number. Nearby bots can protect you, retreat or attack. Defend a threatened tower, clear a visible wave or gather at a river objective when those choices appear.</p>
-        <p>Drag chat onto a skill for its status, the score for team gold or the gold bag for the next item in your build. On desktop press Enter, then a skill key, Tab or B. To report a specific item, select it in Equipment and press Y or tap the send icon. Press → while chat is open to read recent calls, ← for orders and Esc to close.</p>
+        <p>Drag the chat icon onto a skill to share its status. Drag it onto the score to report team gold or onto the gold bag to share the next item in your build. On desktop press Enter, then a skill key, Tab or B. To report a specific item, select it in Equipment and press Y or tap the send icon. Press → while chat is open to read recent calls, ← for orders and Esc to close.</p>
       </details>
       <details name="howTo"><summary><img src="assets/map-recall.png" alt="">Map, healing and recall</summary>
         <p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p>
