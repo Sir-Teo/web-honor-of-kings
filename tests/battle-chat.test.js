@@ -96,3 +96,16 @@ test('History snapshots skill and score calls, excludes enemy speech and caps re
   assert.equal(g.teamMessages[0].text,'10')
   assert.equal(g.teamMessages[0].sender,g.heroes[1].hero.name)
 })
+
+test('Backup gives priority to a healthy aura holder but keeps an immediate responder',()=>{
+  for(const state of ['active','low','retreat','stun','far','inactive']){
+    const g=setup(),[p,a,b,support]=g.heroes
+    support.roam=state==='inactive'?{tier:1}:{tier:2,aura:'Guardian'}
+    support.x=p.x+(state==='far'?12:9)
+    if(state==='low')support.hp=support.max*.49
+    if(state==='stun')support.stun=2
+    if(state==='retreat')support.retreat=true
+    assert.ok(issueOrder(g,quickOrders(g)[0]))
+    assert.deepEqual([...g.call.responders.keys()],[a,state==='active'?support:b],state)
+  }
+})

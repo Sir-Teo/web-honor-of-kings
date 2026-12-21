@@ -5,6 +5,7 @@ import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
+import {roamRange} from './roaming.js'
 import {laneShareRadius} from './farming.js'
 import {rememberMessage} from './team-messages.js'
 
@@ -243,8 +244,15 @@ export function sendSignal(g,type,point){
   }
   const allies=g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
-  // Let a nearby Smite carrier help secure the pit, even with two laners closer.
-  const cost=u=>dist(u,call)-((objective?.boss||tracked(objective))&&u.common==='smite'&&u.commonReady<=call.until?10:0)
+  // A ready Smite helps secure a pit. On a Protect call, keep a
+  // healthy aura holder close enough to cover the named teammate.
+  const protect=heroTarget?.team===g.player.team&&type==='gather'
+  const cost=u=>{
+    const d=dist(u,call)
+    if(protect&&u.roam?.aura&&!u.retreat&&u.hp>=u.max*.5&&!(u.stun>g.time))
+      return Math.max(0,d-roamRange)
+    return (objective?.boss||tracked(objective))&&u.common==='smite'&&u.commonReady<=call.until?d-10:d
+  }
   allies.sort((a,b)=>cost(a)-cost(b))
   const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):allies.slice(0,fallback?4:2)
   call.responders=new Map(responders.map(u=>[u,u.life]))

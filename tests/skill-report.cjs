@@ -67,9 +67,28 @@ async function run(){
         })
         await shot('orders'+width)
         assert.deepEqual(problems,[],width+' '+problems)
+        // Two laners are nearer. The third ally can immediately cover
+        // the caller with a roaming aura. Restore this layout after the call.
+        await p.evaluate(()=>{
+          const allies=g.heroes.slice(1,5)
+          const support=allies.find(u=>u.hero.lane==='Roaming')
+          const saved=allies.map(({x,y,roam})=>({x,y,roam}))
+          let distance=1
+          for(const u of allies){
+            u.x=g.player.x-(u===support?7:distance++)
+            u.y=g.player.y
+          }
+          support.roam={tier:2,aura:'Guardian'}
+          window.checkSupport=()=>{
+            const chosen=g.call.responders.has(support)&&g.call.responders.size===2
+            allies.forEach((u,i)=>Object.assign(u,saved[i]))
+            return chosen
+          }
+        })
         if(touch)await press('[data-order="protect"]')
         else await key('1')
-        await p.waitForFunction(()=>g.call?.heroTarget===g.player)
+        await p.waitForFunction(()=>g.call?.heroTarget===g.player&&g.call.at===g.time)
+        assert.ok(await p.evaluate(()=>checkSupport()))
         assert.ok(!await p.isVisible('#shareLayer'))
         const stamp=await p.evaluate(()=>g.call.at)
         await advance()
