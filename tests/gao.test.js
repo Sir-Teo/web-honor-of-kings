@@ -51,6 +51,7 @@ test('Sling pierces minions in order and detonates on missing health without sel
   g.hurt=(source,target,n)=>hits.push([target.x,n])
   u.bonus={attack:100,health:500}
   g.cast(u,1,east)
+  advance(7)
   advance(2);assert.equal(hits.length,0)
   advance(6);assert.deepEqual(hits,[[53,490],[56,490]])
   assert.equal(g.daggers.length,0)
@@ -91,7 +92,7 @@ test('Strike reveals immediately, winds up and hits each crossed hero once',()=>
 
 test('Purify clears Sling slow, follow-up stun and pending detonation',()=>{
   const {g,u,a,advance}=scene()
-  g.cast(u,1,east);advance(8)
+  g.cast(u,1,east);advance(15)
   assert.ok(a.dagger&&a.daggerSlow>g.time)
   a.common='cleanse'
   g.useCommon(a)

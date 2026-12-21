@@ -35,7 +35,7 @@ function replay(g){
 test('Sling preserves the owner and the change from gold to white on the trigger tick',()=>{
   const g=recording(153),p=g.player,v=g.heroes[5]
   assert.ok(g.cast(p,1,{x:1,y:0}))
-  tick(g,6)
+  tick(g,13)
   assert.ok(v.dagger)
   const before=g.time
   tick(g,1)

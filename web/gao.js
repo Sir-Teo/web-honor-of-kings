@@ -3,6 +3,20 @@ import {splitContact} from './double-motion.js'
 import {daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
+import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
+import {slingOrigin} from './assets/shot-origins.js'
+
+export const slingRelease=slingOrigin[0]/30
+
+// Place the grip between the palms at release. Once clear of the caster,
+// the leading tip follows the collision line. Old replays start on that line.
+export function slingPoint(p,tip){
+  const {x,y,v,origin}=p
+  const distance=origin?(x-origin.x)*v.x+(y-origin.y)*v.y:4
+  const grip=launchPoint({x,y,dx:v.x,dy:v.y},slingOrigin,1.15,distance)
+  const offset=tip*Math.min(1,distance/4)
+  return {x:grip.x-v.x*offset,y:grip.y-v.y*offset,height:grip.height}
+}
 
 export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
 
@@ -46,7 +60,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   if(i===1){
     const mark={owner:u,life:u.life,heal:350+70*rank+.1*(u.bonus?.health||0),
       base:140+28*rank,rate:.12+.01*Math.floor(attack/50)}
-    g.daggers.push({...path,mark})
+    g.daggers.push(prepareShot(g,{...path,mark},slingRelease))
     return
   }
   const route=strikePath(start,v,reach),launch=g.time+.18
@@ -54,14 +68,29 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   u.action='Spell3_1'
 }
 
+function contact(p,e){
+  const x=e.x-p.x,y=e.y-p.y
+  const along=x*p.v.x+y*p.v.y
+  return along>=0&&Math.abs(x*p.v.y-y*p.v.x)<=p.width?along:Infinity
+}
+
+export function slingFrame(g,p,elapsed,hidden){
+  let step=Math.min(p.left,elapsed*daggerSpeed)
+  for(const e of g.heroes){
+    if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time))continue
+    step=Math.min(step,contact(p,e))
+  }
+  p.x+=p.v.x*step
+  p.y+=p.v.y*step
+}
+
 // Sweep each travelled segment in order so minions in front of a hero
 // are marked even when the dagger crosses several units in one frame.
 function sweep(g,p,length){
   const {v,width,u}=p
-  const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
+  const along=e=>contact(p,e)
   const targets=g.enemies(u,length+width,p).filter(e=>!p.seen.has(e)&&
-    e.kind!=='tower'&&e.kind!=='base'&&along(e)>=0&&along(e)<=length&&
-    Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x)<=width)
+    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length)
   for(const e of targets.sort((a,b)=>along(a)-along(b))){
     p.seen.add(e)
     if(p.strike(e)&&e.hp&&p.mark){
@@ -82,7 +111,16 @@ export function advanceGao(g,dt){
     e.dagger=null
     if(e.hp)g.hurt(mark.owner,e,mark.base+mark.rate*(e.max-e.hp),false,false,false,'Sling')
   }
-  if(g.daggers.length)g.daggers=g.daggers.filter(p=>sweep(g,p,Math.min(p.left,daggerSpeed*dt)))
+  if(g.daggers.length)g.daggers=g.daggers.filter(p=>{
+    let elapsed=dt
+    if(p.drawing){
+      elapsed=releaseShot(g,p,dt)
+      if(elapsed===null)return false
+      if(p.drawing)return true
+      p.origin={x:p.x,y:p.y}
+    }
+    return sweep(g,p,Math.min(p.left,daggerSpeed*elapsed))
+  })
   for(const u of g.heroes){
     const p=u.strike
     if(!p||g.time<p.launch)continue

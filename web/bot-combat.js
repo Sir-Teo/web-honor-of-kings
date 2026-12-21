@@ -15,6 +15,7 @@ import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {timeRelease,timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
 import {noteRelease} from './note-trail.js'
+import {slingRelease} from './gao.js'
 import {dajiRelease,soulTime} from './daji.js'
 import {yuTier} from './consort-yu.js'
 import {judgmentPush,judgmentRadius} from './devara.js'
@@ -132,7 +133,7 @@ const timing={
   118:[[timeRelease(0),timeShotSpeed],null,[timeRelease(2),timeShotSpeed]],
   142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
   152:[null,[.85]],
-  153:[null,[0,daggerSpeed]],
+  153:[null,[slingRelease,daggerSpeed]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
   174:[[1,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
@@ -240,7 +241,7 @@ export function evadeProjectile(g,u,dt){
   }
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunRadius,true,142-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
-  for(const p of g.daggers)watch(p,daggerSpeed,p.width)
+  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
   for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
