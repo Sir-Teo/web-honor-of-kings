@@ -64,7 +64,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {acePush,crystalPush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
@@ -1660,7 +1660,7 @@ export class Match{
     if((u.hero?.id===169||u.hero?.id===112)&&coverFire(this,u,call))return
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
     if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
-    const push=u.hero&&!call&&acePush(this,u)
+    const push=u.hero&&!call&&(acePush(this,u)||crystalPush(this,u))
     const trip=u.hero&&midOrder(this,u,call||push)
     if(call||push||trip){
       u.gank=null

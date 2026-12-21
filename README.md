@@ -1673,6 +1673,8 @@ The kill banner samples the APK’s 30 fps Common_2Head animation. PlayerID_A an
 
 An [Ace](https://liquipedia.net/honorofkings/Glossary) occurs when all five heroes on one team are down together. The final kill retains its title and rewards. After 1.6 seconds the browser shows the five portraits and a live countdown to the first respawn for up to 2.2 seconds. A new kill or an early respawn ends that display. These timings are browser choices. Sage’s Sanctuary revivals do not count as deaths. The Combat tab saves the Ace with the final defeat.
 
+Once a lane opens to the enemy crystal, nearby bots can follow a wave on its final approach even with defenders alive. They wait outside the firing ring for cover, consider only visible defenders and abandon the order when outnumbered. A retreat call or home defense takes priority. The three-second wave approach and five-second joining window are estimates. Run `node --test tests/crystal-push.test.js` for both sides of the map.
+
 After an Ace, nearby bots can join a wave sieging an exposed structure. They prefer the crystal, respect retreat calls and stop redirecting when cover disappears or a defender returns. The browser estimates travel time from distance and movement speed, allows a second to attack and limits diversions to 28 map units. Run `node tests/ace.cjs` for desktop and phone checks.
 
 The top-right score shows both team scores and elapsed time above your kills, deaths and assists. The background, clock, sword, skull and assist icons come from the 12.1.1.10 APK score panel. Run `node tests/score-hud.cjs` for desktop and touch layout checks.

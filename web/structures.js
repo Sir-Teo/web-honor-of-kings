@@ -73,6 +73,33 @@ export function covered(g,d){
   return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
 }
 
+// Join a wave on the final approach. The normal siege check holds the
+// firing line until cover arrives. Only visible defenders count.
+export function crystalPush(g,u){
+  const base=g.bases[1-u.team]
+  if(g.practice||!base.hp||u.hp<u.max*.3||u.camp?.boss&&u.camp.hp||
+     g.bases[u.team].underAttackUntil>g.time||base.focus===u)return
+  const distance=dist(u,base)
+  if(distance>32||g.locked(base)||distance>base.range+5*speedToward(g,u,base))return
+  const cover=base.focus?.kind==='minion'&&base.focus.team===u.team&&base.focus.hp&&dist(base.focus,base)<=base.range
+  if(!cover&&!g.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.hp&&!m.flight&&
+     m.moving&&dist(m,base)<=base.range+3*m.speed&&
+     (base.x-m.x)*m.face.x+(base.y-m.y)*m.face.y>0))return
+  let allies=1,defenders=0
+  for(const h of g.heroes){
+    if(h===u||!h.hp||dist(h,base)>base.range+5)continue
+    if(h.team!==u.team){
+      if(!g.concealed(h,u.team))defenders++
+    }else if(!h.retreat&&!h.recall&&h.hp>=h.max*.3)allies++
+  }
+  if(defenders>allies)return
+  if(!cover){
+    const threat=g.target(u,Math.max(u.range,6))
+    if(threat&&threat!==base)return
+  }
+  return base
+}
+
 // After an Ace, use the wave already drawing fire. Reserve time for a
 // swing before the first defender returns. Recheck cover on every decision.
 export function acePush(g,u){
