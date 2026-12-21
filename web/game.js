@@ -13,7 +13,7 @@ import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
-import {recoverSwing,swingWalkTime} from './attack-motion.js'
+import {recoverSwing,swingWalkTime,cancelBasicWindup} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
@@ -1215,6 +1215,7 @@ export class Match{
       if(u===this.player)this.notice('Not enough mana')
       return false
     }
+    cancelBasicWindup(this,u)
     if(id===153)this.reveal(u)
     if(id===112)interruptBarrage(this,u)
     if(u.traceUntil>t)breakStealth(u,t)

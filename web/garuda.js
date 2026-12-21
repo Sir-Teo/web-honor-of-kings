@@ -1,6 +1,6 @@
 import {recastFraction} from './recast.js'
 import {launches} from './ranged.js'
-import {fieldLift,aimShot,confirmShot} from './attack-motion.js'
+import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {blockSkill} from './wukong.js'
@@ -40,6 +40,7 @@ export function flee(u,t,dt){
 export function scatter(g,u){
   const volley=u.volley
   if(!recastFraction(u,g.time))return false
+  cancelBasicWindup(g,u)
   const count=volley.left
   u.volley=null
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true

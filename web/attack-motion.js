@@ -42,6 +42,34 @@ export function weaponOffset(u,at,[,,forward,side]){
   return {x:x*forward+y*side,y:y*forward-x*side}
 }
 
+// A spell can replace an ordinary attack before contact. Only discard
+// the unreleased part, including the second hand of a double shot. Skill
+// follow-ups, heavy punches, icicles and charged volleys keep their hits.
+export function cancelBasicWindup(g,u){
+  const m=u.swingMotion
+  if(!m||m.action!==u.action||m.start!==u.attackAt||m.strafe!=null||
+     m.contact<=g.time||u.thunderWindup)return
+  let cancelled=false
+  if(u.hero.id===110){
+    g.feathers=g.feathers.filter(p=>{
+      if(p.u!==u||!p.hand)return true
+      cancelled=true
+      return false
+    })
+  }else{
+    g.shots=g.shots.filter(s=>{
+      if(s.u!==u||!s.launch&&s.meleeAt==null||s.empowered||s.valiant||
+         s.hammer||s.ramHits===0||s.ice||s.enhanced||s.volley)return true
+      cancelled=true
+      return false
+    })
+  }
+  if(!cancelled)return
+  if(u.hero.id===152||u.hero.id===112)u.hits--
+  if(m.released==null)u.lastStrike=null
+  u.swingMotion=null
+}
+
 // Hold the support foot through the strike or last hand release. When
 // contact falls inside a tick, use the rest of that tick for walking.
 // Ying has moving attack clips. Luban steers to break his own barrage.
