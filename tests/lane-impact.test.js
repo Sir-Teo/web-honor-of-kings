@@ -50,7 +50,7 @@ test('a bot lets the tower finish a doomed minion and takes the surviving last h
   const plan=lanePlan(g,u,m)
   assert.equal(plan.target,other)
   assert.equal(plan.finish,true)
-  assert.equal(laneForecast(g,u,other,9.5,damage).hp,other.hp-130)
+  assert.equal(laneForecast(g,u,other,9.5).hp,other.hp-130)
   g.attack(u,other)
   for(let i=0;i<14;i++)g.tick(1/tickRate)
   assert.equal(m.hp,0)
@@ -66,10 +66,10 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
   g.attack(a,m)
   const incoming=90*1.2*1.1*defenseMultiplier(a,m,0,false,false)
   m.hp=damage+incoming-1
-  const read=()=>laneForecast(g,u,m,d,damage)
+  const read=()=>laneForecast(g,u,m,d)
   assert.equal(lanePlan(g,u,m).wait,true)
   a.stun=.5
-  assert.deepEqual(read(),{hp:m.hp,wait:false})
+  assert.deepEqual(read(),{hp:m.hp,damage,wait:false})
   a.stun=0
   for(let i=0;i<5;i++)g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).finish,true)
@@ -83,5 +83,26 @@ test('ignore spent projectiles, old lives and future hits outside the short timi
   const shot={u:g.defenses.find(a=>a.kind==='tower'&&a.team===u.team),v:m,life:m.life,x:m.x-1.5,y:50,speed:30,damage:60}
   g.shots.push({...shot,done:true},{...shot,life:-1},{...shot,speed:1})
   m.hp=120
-  assert.deepEqual(laneForecast(g,u,m,d,90),{hp:120,wait:false})
+  assert.deepEqual(laneForecast(g,u,m,d),{hp:120,damage:lastHitDamage(g,m),wait:false})
+})
+
+test('a tower shot opens a Siege Breaker finish before the archer releases',()=>{
+  const {g,u,m,d}=setup()
+  u.weapons=new Set([1138])
+  const normal=lastHitDamage(g,m)
+  m.max=4*normal
+  m.hp=2.1*normal
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  const impact=Math.ceil(impactDelay(u,m,g.time,d)*tickRate-1e-8)
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x-impact-1.5,y:m.y,speed:tickRate,damage:normal})
+  assert.equal(lanePlan(g,u,m).wait,true)
+  for(let i=0;i<3;i++)g.tick(1/tickRate)
+  const preview=laneForecast(g,u,m,d)
+  assert.ok(preview.hp>normal&&preview.hp<preview.damage)
+  assert.equal(lastHitDamage(g,m),normal)
+  assert.equal(lanePlan(g,u,m).finish,true)
+  g.attack(u,m)
+  for(let i=0;i<impact;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.equal(g.fx.filter(f=>f.lastHit).length,1)
 })

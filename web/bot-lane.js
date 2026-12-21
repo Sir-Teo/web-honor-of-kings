@@ -3,7 +3,6 @@ import {firstWave,riverArrival,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
 import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
-import {lastHitDamage} from './strikes.js'
 import {basicReady} from './attack-speed.js'
 import {dist} from './kits.js'
 import {targetable} from './targeting.js'
@@ -105,13 +104,12 @@ export function lanePlan(g,u,current){
     const d=dist(u,m)
     if(d>limit||g.concealed(m,u.team))continue
     if(ready&&d<=reach){
-      const damage=lastHitDamage(g,m,u)
-      const forecast=laneForecast(g,u,m,d,damage)
+      const forecast=laneForecast(g,u,m,d)
       if(forecast.hp<=0){
         if(m===current)doomed=m
         continue
       }
-      if(forecast.hp<=damage&&forecast.hp<lowest){
+      if(forecast.hp<=forecast.damage&&forecast.hp<lowest){
         finish=m
         lowest=forecast.hp
       }

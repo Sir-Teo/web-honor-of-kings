@@ -6,7 +6,7 @@ import {contactFraction} from './melee.js'
 import {barrageReady} from './luban.js'
 import {stacks} from './hou-yi.js'
 import {nextSwing,criticalClips} from './heroes.js'
-import {adjustedDamage} from './strikes.js'
+import {adjustedDamage,lastHitDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
 import {tickRate} from './match-clock.js'
@@ -31,7 +31,7 @@ export function impactDelay(u,m,t,d){
 // Shots already in the queue resolve before a new attack on the same tick.
 // No assumptions about future casts or the enemy's movement.
 const ticks=seconds=>Math.max(1,Math.ceil(seconds*tickRate-1e-8))
-export function laneForecast(g,u,m,d,damage){
+export function laneForecast(g,u,m,d){
   let impact,hp=m.hp,later=0
   for(const s of g.shots){
     if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
@@ -57,5 +57,8 @@ export function laneForecast(g,u,m,d,damage){
   }
   // Wait at most six ticks for an allied hit to open a last-hit window.
   // Re-evaluate every tick in case the windup is interrupted.
-  return {hp,wait:hp>damage&&hp-later>0&&hp-later<=damage}
+  // Siege Breaker and Wildfire depend on HP at contact.
+  const damage=lastHitDamage(g,m,u,hp)
+  const wait=later>0&&hp>damage&&hp>later&&hp-later<=lastHitDamage(g,m,u,hp-later)
+  return {hp,damage,wait}
 }

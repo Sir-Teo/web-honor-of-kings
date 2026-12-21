@@ -77,16 +77,16 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
 
 // Estimate a complete attack on a stationary lane minion. Exclude delayed
 // burns, random follow-up bolts, and damage from attacks already in flight.
-export function lastHitDamage(g,v,u=g.player){
+export function lastHitDamage(g,v,u=g.player,hp=v.hp){
   const t=g.time,id=u.hero.id
-  if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
+  if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
   let damage=0,tempest=tempestStacks(u,t),first=true
   const apply=(power,magic,secondary)=>{
     if(!power)return
-    const adjusted=adjustedDamage(g,u,v,power,v.hp-damage,tempest)
+    const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
   }
   // Strafe and Devara's enhanced ranged strike bypass the primary
@@ -115,10 +115,10 @@ export function lastHitDamage(g,v,u=g.player){
       if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,t),true,true)
     }
   }
-  prediction(g,v,u,t,id,hit,apply)
+  prediction(g,v,u,t,id,hit,apply,hp)
   return damage
 }
-function prediction(g,v,u,t,id,hit,apply){
+function prediction(g,v,u,t,id,hit,apply,hp){
   if(id===538){
     const n=spearCount(u,t)
     if(n){
@@ -126,7 +126,7 @@ function prediction(g,v,u,t,id,hit,apply){
       for(let i=0;i<spearHits[n];i++){
         const step=criticalStep(u,v,charge)
         charge=step.charge
-        hit(spearPower(u,v,n,i)*(step.critical?criticalMultiplier(u):1))
+        hit(spearPower(u,v,n,i,hp)*(step.critical?criticalMultiplier(u):1))
       }
       return
     }

@@ -48,9 +48,9 @@ export function gainWill(u,t){
 export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk
 export const spearHeal=u=>35*(1+(u.level-1)/14)+.12*u.atk
 export const spearHits=[0,4,3,1]
-export function spearPower(u,e,n,j){
+export function spearPower(u,e,n,j,hp=e.hp){
   const level=1+(u.level-1)/14
-  return n===3?(150*level+.9*u.atk)*(2-e.hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
+  return n===3?(150*level+.9*u.atk)*(2-hp/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
 }
 
 export function spearAttack(g,u,target,speed){
