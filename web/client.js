@@ -579,7 +579,8 @@ function draft(library=false,setup){
     const goldHeight=pick.id===110?garudaHeight(skillSlot,t,stageHeight,reduced.matches):undefined
     const gold=goldHeight!=null
     const warrior=pick.id===193&&(armored||preview&&skillSlot===2)
-    const height=gold?goldHeight:
+    const landingView=halberd&&skillSlot===2&&preview
+    const height=landingView?1.35:gold?goldHeight:
       sword?2.4:warrior?1.65:arc?stageHeight+(arc-stageHeight)*tilt:
       stageHeight+(2.5-stageHeight)*windTilt+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
     if(camera.position.y!==height){

@@ -318,7 +318,7 @@ test('seeking through Tremble, Mortals separates the landing from a displaced sw
     advance(g)
   }
   const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
-  for(const seconds of [2.3,1.55,1.92,1,2.8,2.12]){
+  for(const seconds of [2.3,1.55,1.92,1,2.8,2.9,2.12]){
     seek(30+seconds,0)
     const p=game.player
     assert.equal(!!p.halberd,seconds<1.5)
@@ -329,8 +329,9 @@ test('seeking through Tremble, Mortals separates the landing from a displaced sw
       assert.equal(p.arena.until,36.5)
     }else assert.ok(!p.arena)
     const spin=game.fx.find(f=>f.halberd==='sweep')
-    if(seconds>=2.1&&seconds<2.6){
+    if(seconds>=2.1&&seconds<2.89){
       assert.equal(spin.r,5.3)
+      near(spin.yaw,Math.PI/2)
       assert.deepEqual(spin.p,{x:54,y:50})
     }else assert.equal(spin,undefined)
   }

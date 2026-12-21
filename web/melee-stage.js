@@ -3,7 +3,7 @@ import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
-import {landing,slashContact,leapDuration,leapSequence,sweepContact} from './lu-bu.js'
+import {landing,slashContact,leapDuration,leapSequence} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
 import {rushLock,stompTime,stompWave,leapTime,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
 
@@ -41,7 +41,11 @@ export function meleeFraming(id,slot,t,aspect,remaining){
       const frame=leapFraming(age,aspect)
       const sweep=ramp((age-1.25)*4)
       const zoom=Math.min(frame.zoom,aspect/(1.51+.89*sweep),.8-.33*sweep)
-      return {zoom,rise:Math.max(0,1.65*(1/zoom-1)-.35-1.36*sweep)}
+      // The blade drops 1.73 units below the pivot on landing. Ease
+      // back to the platform as it rises into the follow-up sweep.
+      const settle=ramp((age-leapDuration)*3.5)
+      const clearance=.43+.7*(1-settle*settle*(3-2*settle))
+      return {zoom,rise:Math.max(0,1.65*(1/zoom-1)-.35-clearance*sweep)}
     }
     return fit(1.62,.94)
   }
@@ -107,8 +111,6 @@ export async function meleeStage(body,id,place,cudgel,vault){
       place('arena',0,0,0,.45,1,0,-.34).pose(age,leapSequence-landing)
       place('rim',0,.12,0,5.8,k,-Math.PI/2,age)
       if(age<.55)place('impact',0,.23,0,1.42,1-age/.55,-Math.PI/2,age*5)
-      const spin=age-(sweepContact-landing)
-      if(spin>=0)place('swing',0,1,0,2.7,fade(spin,.5),-1.4,spin*4*Math.PI)
     }
   }
   function monkey(slot,t,remaining,reduced,camera){

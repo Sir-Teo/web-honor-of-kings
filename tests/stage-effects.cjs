@@ -21,6 +21,7 @@ async function main(){
           // Keep the absolute sample in Gao's second clip after the first frame
           // consumes the 16-frame charge and shifts the follow-up queue.
           if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=16/30)t-=16/30
+          if(pick.id===123&&skillSlot===2&&followUps?.length===0)t-=(played-skillStart)/1000
           if((pick.id===167||pick.id===537)&&skillSlot===1)t-=(played-skillStart)/1000
           if((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
@@ -30,6 +31,9 @@ async function main(){
             if(pick.id===112)window.launcherModel=model
             if(pick.id===110)window.burstArrows=model.getObjectByName('guangjian_01')?.geometry.drawRange.count/6
             const visible=model.children.filter(m=>(m.isMesh||m.isSprite)&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
+            if(pick.id===123)model.traverseVisible(o=>{
+              if(o.name.startsWith('sweep_daoguang_'))visible.push(o.name)
+            })
             const arena=model.getObjectByName('1231_LvBu_Mid004')
             if(arena?.visible)visible.push(arena.name)
             for(const part of ['daoguang_01','daoguang_05','qiu_an'])if(model.getObjectByName(part)?.visible)visible.push(part)
@@ -129,6 +133,12 @@ async function main(){
             if(process.env.CAPTURE)await p.screenshot({path:'.work/hammer-charge-'+width+'.jpg'})
             await p.evaluate(()=>window.sample=.88)
             await p.waitForFunction(()=>stageState.t===.88&&!stageState.visible.includes('glow_1'))
+          }
+          if(id===123&&i===2){
+            assert.ok(!await p.evaluate(()=>stageState.visible.some(name=>name.startsWith('sweep_daoguang_'))))
+            await p.evaluate(()=>window.sample=2.2)
+            await p.waitForFunction(()=>stageState.visible.filter(name=>name.startsWith('sweep_daoguang_')).length===4)
+            if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'stage.jpg'})
           }
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.includes('qiu_an')),i===1)
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n.startsWith('daoguang_0')).length),i===0?2:0)

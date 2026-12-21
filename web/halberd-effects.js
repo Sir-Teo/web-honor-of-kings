@@ -6,7 +6,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
-import {enchantDuration,landing,arenaDuration,arenaRadius,slashContact,slashReach,soulActive,soulDuration} from './lu-bu.js'
+import {enchantDuration,landing,arenaDuration,arenaRadius,sweepEcho,sweepLifetime,slashContact,slashReach,soulActive,soulDuration} from './lu-bu.js'
 import {enchantPool} from './halberd-enchant.js'
 
 // Practice allows mirror matches. Each visible cast needs its own transforms,
@@ -41,14 +41,25 @@ export async function halberdPools(scene,quality){
     ...['halberds','arthur-trail','ember','soul-blast'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   const [orb,stream,mask]=shield
+  // Both turns use the same two Texture2Ds as Impaling Thrust. Separate
+  // UV transforms let the delayed copy and mirrored casts run together.
+  const turns=perCast('draw',()=>halberdTrails(scene,data,trails.map(map=>map.clone()),true))
   const pools={
+    sweep:{
+      draw(age,p,yaw,reduced){
+        if(reduced||age<0||age>=sweepLifetime)return
+        turns.draw(age,p,yaw)
+        if(age>=sweepEcho)turns.draw(age-sweepEcho,p,yaw+Math.PI)
+      },
+      finish:turns.finish
+    },
     enchant:perCast('draw',()=>enchantPool(scene,data.enchant,attacks.get('halberd-attack-core.png'),stream,quality==='eco')),
     attacks:perCast('draw',copy=>halberdAttacks(scene,data,attacks,copy)),
     arena:perCast('take',()=>arenaPool(scene,data.arena,arena,clip)),
     trails:perCast('draw',copy=>halberdTrails(scene,data,copy?trails.map(map=>map.clone()):trails)),
     shield:perCast('draw',copy=>soulShield(scene,data,[orb,copy?stream.clone():stream,mask]))
   }
-  for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul,swing:trail})){
+  for(const [name,map] of Object.entries({rim:trail,warning:trail,impact:glow,blade:trail,slash:glow,soul})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
   return pools
@@ -105,7 +116,7 @@ export async function halberdEffects(scene,game){
       if(a<0||a>=1)continue
       const fade=Math.min(1,2*(1-a))
       if(f.halberd==='sweep'){
-        place('swing',f.p,1.2,reduced?0:a*2*Math.PI,6.5*arenaRadius/6,1-a)
+        pools.sweep.draw(t-f.start,f.p,f.yaw,reduced)
         continue
       }
       // Sector effects store the unit aim vector in end. Local +Y faces -Z.

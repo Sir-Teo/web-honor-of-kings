@@ -3,7 +3,7 @@ from struct import pack, unpack_from
 from zlib import crc32
 from area_spells import animation
 from effect_mesh import effect_mesh, effect_geometry
-from level_up import particle_layer, gradient_keys
+from level_up import particle_layer, gradient_keys, size_keys
 from halberd_attacks import export_attacks
 from export import Image, MeshHandler, UnityPy, json, out, rig, source, sources, texture2ddecoder
 
@@ -121,6 +121,64 @@ def slash_trails(swing):
     return dict(layers=layers,rgba=colors,rotation=by_name['LvBu_daooguang_1']['rotation'])
 
 
+def sweep_trails(trails):
+    # Both mobile prefabs use the same controller, materials and mesh.
+    layers = []
+    for lod, key in [(3, 'f8aca9266a27d976'), (4, 'ae36139a7ce0c7db')]:
+        group = 'sweep-lod'+str(lod)
+        nodes, names, by_name, emitters, renderers, asset = effect_parts(group, key)
+        assert 'LvBu_attack06_spell03_LOD'+str(lod) in names
+        controller = asset('controller', '74c14bb766823259')
+        controller_id = pack('<q', controller.path_id)
+        assert any(controller_id in o.get_raw_data() for o in UnityPy.load(source('lu-bu/'+group+'/prefab', key)).objects
+                   if o.type.name == 'Animator')
+        motion = 'ea6e5cbfb88a5ee3'
+        assert pack('<q', asset('clip', motion).path_id) in controller.get_raw_data()
+        # The controller rotates New about its Y axis and scales the parent.
+        pivot = by_name['New']
+        assert nodes[pivot['parent']]['name'] == 'LvBu_daooguang_1'
+        parent = by_name['LvBu_daooguang_1']['rotation']
+        transform = animation('sweep', motion, [(crc32(b'New'), 4, 1), (0, 3, 0)], 'lu-bu')
+        assert len(transform['frames']) == 56 and transform['rate'] == 30
+        mesh = asset('mesh', '46df3a8894ce1f24')
+        current = []
+        for layer, mat, tex in zip(trails['layers'], ['117ae3d723b30888', 'd5e07333a759a713'],
+                                   ['b65c9a1f242dcae0', 'bef4b30c6c4303ff'], strict=True):
+            name = layer['name']
+            owner = names[name]
+            renderer = renderers[owner].get_raw_data()
+            material = asset(name+'/material', mat)
+            assert all(pack('<q', o.path_id) in renderer for o in (mesh, material))
+            props = material.read().m_SavedProperties
+            assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.m_PathID == asset(name+'/texture', tex).path_id
+            assert tex == sources['lu-bu/trails/'+name+'/texture']['key']
+            floats = dict(props.m_Floats)
+            assert floats['_ZTestMode'] == 8
+            if name == 'daoguang_05':
+                assert (floats['_BlendSrc'], floats['_BlendDst']) == (5, 10)
+            p = emitters[owner].read()
+            burst, = p.EmissionModule.m_Bursts
+            assert (burst.time, burst.countCurve.scalar, p.startDelay.scalar, p.simulationSpeed) == (0, 1, 0, 1)
+            assert p.InitialModule.startSpeed.scalar == 0 and p.scalingMode == 1
+            assert p.RotationModule.enabled and not p.RotationModule.separateAxes
+            node = by_name[name]
+            assert nodes[node['parent']] is pivot
+            path = crc32(('New/'+name).encode())
+            ids = [base+(k<<28) for base in (109495689, 1090582214) for k in range(4)]
+            clip = animation('sweep', motion, [(path, v, 0) for v in ids], 'lu-bu')
+            current.append(dict(name='sweep_'+name, texture=layer['texture'], delay=0,
+                                position=node['position'], rotation=node['rotation'], scale=node['scale'],
+                                angle=p.InitialModule.startRotation.scalar, spin=size_keys(p.RotationModule.curve, 1),
+                                gain=floats.get('_TintColorMultiplier', 1), material=clip,
+                                additive=name == 'daoguang_01', **particle_layer(p)))
+        if lod == 3:
+            layers = current
+        else:
+            assert current == layers
+    assert all(layer['life'] == .74 for layer in layers)
+    return dict(layers=layers, rotation=parent, transform=transform, scale=pivot['scale'])
+
+
 def weapon_enchant():
     layers = {}
     specs = [
@@ -193,6 +251,7 @@ def export_lu_bu():
         else:
             parts[name]=effect_mesh('lu-bu/'+name,prefab,mesh,material,tex)
     parts['trails']=slash_trails(parts['swing'])
+    parts['sweep']=sweep_trails(parts['trails'])
     parts['souls']=soul_shield()
     parts['attacks']=export_attacks(parts['swing'],effect_parts)
     parts['enchant']=weapon_enchant()

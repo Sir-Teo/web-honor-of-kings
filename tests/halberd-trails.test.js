@@ -55,3 +55,49 @@ test('Lu Bu trails spin on cast time and finish cleanly on a camera cut, reduced
   assert.ok(a.quaternion.equals(rotation))
   assert.equal(draw(1).length,0)
 })
+
+test('both mobile ultimate prefabs share the controller, mesh and textures with independently timed ribbons',()=>{
+  const refs=read('sources')
+  for(const tier of [3,4]){
+    const root='lu-bu/sweep-lod'+tier
+    assert.equal(refs[root+'/controller'].key,'74c14bb766823259')
+    assert.equal(refs[root+'/clip'].key,refs['lu-bu/sweep/motion'].key)
+    assert.equal(refs[root+'/mesh'].key,refs['lu-bu/trails/mesh'].key)
+    for(const layer of layers){
+      assert.equal(refs[root+'/'+layer.name+'/texture'].key,refs['lu-bu/trails/'+layer.name+'/texture'].key)
+    }
+  }
+  assert.equal(data.sweep.transform.frames.length,56)
+  assert.deepEqual(data.sweep.layers.map(l=>l.texture),layers.map(l=>l.texture))
+  for(const layer of data.sweep.layers){
+    assert.equal(layer.spin.length,3)
+    assert.equal(layer.life,.74)
+    assert.equal(layer.material.frames.length,56)
+  }
+})
+
+test('seeking restarts the delayed sweep at the original size, angle and UVs',()=>{
+  const scene=new T.Scene(),at={x:54,y:50}
+  const trails=halberdTrails(scene,data,layers.map(()=>new T.Texture()),true)
+  const draw=t=>{
+    trails.draw(t,at,Math.PI/2)
+    trails.finish()
+    return data.sweep.layers.map(l=>scene.getObjectByName(l.name)).filter(m=>m?.visible)
+  }
+  assert.deepEqual(draw(-.03),[])
+  const [a,b]=draw(.1)
+  assert.deepEqual(a.parent.position.toArray(),[54,0,50])
+  assert.equal(a.parent.rotation.y,Math.PI/2)
+  assert.equal(a.material.blending,T.AdditiveBlending)
+  assert.equal(b.material.blending,T.NormalBlending)
+  assert.equal(a.material.depthTest,false)
+  const sample=()=>[...a.position,...b.scale,...b.quaternion,...a.material.map.offset,...b.material.map.repeat]
+  const initial=sample()
+  assert.ok(Math.abs(a.position.y-1.49*.8*.3)<1e-6)
+  assert.deepEqual([...b.material.map.offset],data.sweep.layers[1].material.frames[3].slice(2,4))
+  assert.deepEqual(draw(.34),[b])
+  assert.notDeepEqual(sample(),initial)
+  assert.deepEqual(draw(.74),[])
+  assert.deepEqual(draw(.1),[a,b])
+  assert.deepEqual(sample(),initial)
+})

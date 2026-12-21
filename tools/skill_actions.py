@@ -1441,7 +1441,7 @@ def lu_bu():
         assert begin == launches[root+'u1b2']
         swing = launches[root+follow]
         (move, span, motion), = a.events(0xd7ed222f, {25: '_TargetPos'})
-        assert all(t == 0 and d == move for t, d, _ in a.events(WINDUP))
+        assert {(t, d) for t, d, _ in a.events(WINDUP)} == {(0, move)}
         (start, land, warning), = a.events(0xb0bf3fe9, {9: '_TargetPos'})
         (at, duration, clip), = a.events(0x9ff39e9b, exclude=(12311,))
         assert start == at == 0 and text(clip[1]) == 'Spell3_1' and duration == swing
@@ -1488,7 +1488,14 @@ def lu_bu():
         assert integer(position[1], 0) == 0 and unpack_from('<iii', position[26]) == (0, 500, 0)
         (start, length, clip), = a.events(0x9ff39e9b, exclude=(12311,))
         assert start == 0 and text(clip[1]) == 'Spell3_2' and length == a.duration
-        return dict(**hit, clip=length)
+        # Both casts play an opposite-facing copy just after the first.
+        turns = [(t, p) for exclude in ((12311,), (12309, 12311))
+                 for t, _, p in a.events(EFFECT, selectors=True, exclude=exclude)
+                 if text(p[6]).lower().endswith('/lvbu_attack06_spell03')]
+        (first, initial), (second, opposite) = sorted(turns)
+        assert first == hit['contact'] and 13 not in initial
+        assert tuple(round(x, 6) for x in unpack_from('<ffff', opposite[13])) == (0, 1, 0, 0)
+        return dict(**hit, clip=length, echo=second-first)
 
     spin = sweep('bc6b12f3ce1cec9d', 123300)
     enchanted = sweep('6d6e58d41fe8a716', 123320)

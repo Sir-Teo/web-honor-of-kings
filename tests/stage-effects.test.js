@@ -1,3 +1,4 @@
+import {leapPose,leapDuration} from '../web/lu-bu.js'
 import {oakPose,vaultPose,oakDuration,vaultDuration} from '../web/yu-timing.js'
 import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
 import test from 'node:test'
@@ -36,7 +37,9 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
         for(const [index,name] of clips.entries()){
           const legacy=id===537&&slot<2&&index>=normalLength/2
           const clip=await motion(legacy?'legacy':id,name)
-          for(let f=0;f<clip.rows.length-1;f++){
+          const leap=id===123&&name==='Spell3_1'
+          const frames=leap?leapDuration*clip.rate:clip.rows.length-1
+          for(let f=0;f<frames;f++){
             const time=f/clip.rate
             const yu=id===174&&slot!==1
             if(yu&&time>(slot===0?oakDuration:vaultDuration))break
@@ -52,7 +55,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
               camera.updateMatrixWorld()
             }
             camera.updateProjectionMatrix()
-            animate(model,clip,yu?(slot===0?oakPose(time):vaultPose(time)):time,legacy)
+            animate(model,clip,leap?leapPose(time):yu?(slot===0?oakPose(time):vaultPose(time)):time,legacy)
             if(id===193){
               model.suit.visible=name.endsWith('_Suit')
               if(slot===1&&!remaining)groundTempest(model.dashRoot.position,f,model.suit.visible)

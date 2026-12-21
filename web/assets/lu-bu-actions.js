@@ -34,7 +34,8 @@ export const luBuActions={
     "contact": 300,
     "active": 500,
     "interval": 500,
-    "clip": 1000
+    "clip": 1000,
+    "echo": 50
   },
   "sources": [
     {

@@ -15,6 +15,7 @@ import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
 import {meleeFraming,meleeStage} from './melee-stage.js'
+import {leapDuration,sweepContact} from './lu-bu.js'
 import {halberdPools} from './halberd-effects.js'
 import {dianPools} from './dian-effects.js'
 import {wukongPools} from './wukong-effects.js'
@@ -392,6 +393,7 @@ export async function stageEffects(body,id,quality){
     if(polearm)pools.enchant.draw(polearm,body.enchantAge,reduced?.matches)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
+    if(id===123&&slot===2&&leftClips===0)pools.sweep.draw(t+leapDuration-sweepContact,null,0,reduced?.matches)
     if(strike){
       const age=id===167&&slot===1?progress*vaultPreviewDuration(leftClips):t
       strike(slot,age,leftClips,reduced?.matches,camera)

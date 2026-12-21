@@ -33,6 +33,9 @@ export const enchantDuration=8
 export const lift=leap.windup/1000,landing=leap.landing/1000
 export const leapDuration=leap.follow/1000,leapSequence=(leap.follow+spin.clip)/1000
 export const sweepContact=(leap.follow+spin.contact)/1000
+export const sweepEcho=spin.echo/1000
+// Both APK trail particles have a 740 ms lifetime.
+export const sweepLifetime=.74+sweepEcho
 export const arenaRadius=leap.radius/1000,arenaDuration=leap.active/1000
 const edgeInterval=leap.interval/1000
 
@@ -177,7 +180,9 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
       if(hit(e,0,1,0,false,0))markLaunch(e,g.time,1)
     }
     u.halberdSlash={at:t+sweepContact,dir:v,sweep:true,strike(){
-      g.effect('ring',u,u,color,spin.active/1000,arenaRadius).halberd='sweep'
+      const fx=g.effect('ring',u,u,color,sweepLifetime,arenaRadius)
+      fx.halberd='sweep'
+      fx.yaw=Math.atan2(u.face.x,u.face.y)
       sweep(true)
     }}
     const crossed=new Set()

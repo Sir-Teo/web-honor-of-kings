@@ -86,7 +86,7 @@ async function main(){
       const active=await stats(true)
       assert.equal(active.Souleater,Math.ceil(current.shield)+' shield · '+current.left+'s')
       assert.equal(active['Next conversion'],'Up to '+Math.round(current.shield/8)+' HP in '+current.wait+'s')
-      await p.evaluate(()=>{window.pauseAt='done';window.hold=false})
+      await p.evaluate(()=>{window.pauseAt='sweep';window.hold=false})
       await p.waitForFunction(()=>game.time>game.player.busy)
       assert.ok(await p.evaluate(()=>!shown('daoguang_01')&&!shown('daoguang_05')))
       if(hasTouch)await press('.spell.s2')
@@ -99,8 +99,15 @@ async function main(){
       await p.evaluate(()=>game.player.shield=0)
       await p.waitForFunction(()=>!shown('qiu_an')&&!shown('ms_CPmj_lzq_101'))
       await p.waitForFunction(()=>actor.last==='Spell3_2'&&shown('1231_LvBu_Mid004')&&!shown('xuanzeyuanhuan_van_01fx'))
+      await p.waitForFunction(()=>window.hold&&shown('sweep_daoguang_01'))
+      assert.ok(await p.evaluate(()=>['01','05'].every(suffix=>{
+        const pair=actor.parent.getObjectsByProperty('name','sweep_daoguang_'+suffix).filter(m=>m.visible)
+        return pair.length===2&&Math.abs(pair[1].parent.rotation.y-pair[0].parent.rotation.y-Math.PI)<1e-6&&
+          pair[0].material.map!==pair[1].material.map&&!pair[0].material.map.offset.equals(pair[1].material.map.offset)
+      })))
       if(process.env.LU_CAPTURE)await p.screenshot({path:process.env.LU_CAPTURE+width+'sweep.jpg'})
-      await p.waitForFunction(()=>actor.last==='Idle')
+      await p.evaluate(()=>{window.hold=false;window.pauseAt='done'})
+      await p.waitForFunction(()=>actor.last==='Idle'&&!shown('sweep_daoguang_05'))
       async function stats(paused=false){
         if(!paused)await press('#pause')
         await press('.pauseMenu nav button:nth-child(2)')
