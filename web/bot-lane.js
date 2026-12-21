@@ -76,11 +76,31 @@ function waitForFalcon(g,u,f){
   if(u.falconWaitUntil>g.time)return {target:f,wait:true}
 }
 
+// Marksmen outrange the Falcon's personal payout. Spend recovery time
+// closing that gap if an ally might finish it. Preserve the shot release,
+// lane income and the option to back off from a visible contest.
+function collectFalcon(g,u,f){
+  if(u.hero.lane!=='Farm Lane'||u.lane!==2||u.hp<u.max*.5||u.heroCombat>g.time-3||
+     u.retreat||u.recall||!u.action?.startsWith('Atk')||u.swingMotion?.strafe!=null||
+     u.swingMotion?.contact>g.time||!f.hp||g.concealed(f,u.team))return
+  const gap=dist(u,f)
+  if(gap<=campRadius||gap>g.attackReach(u)||f.impact&&!f.impact.hit)return
+  if(!g.heroes.some(h=>h!==u&&h.hp&&h.team===u.team&&!h.retreat&&!h.recall&&
+    dist(h,f)<=Math.max(campRadius,h.range)+.5))return
+  if(g.heroes.some(h=>h.hp&&h.team!==u.team&&(dist(h,f)<16||dist(h,u)<12)&&!g.concealed(h,u.team)))return
+  if(g.defenses.some(d=>d.team!==u.team&&d.hp&&dist(u,d)<=d.range+gap-campRadius+.5&&!covered(g,d)))return
+  return {target:f,collect:f}
+}
+
 // Pick from visible lane units only. A team order, a nearby dive or a
 // vulnerable opponent can take precedence over a routine farm decision.
 export function lanePlan(g,u,current){
   if(g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy'||!current)return
-  if(current===g.falcon)return waitForFalcon(g,u,current)
+  if(current===g.falcon){
+    if(u.roam)return waitForFalcon(g,u,current)
+    if(!basicReady(u,g.time))return collectFalcon(g,u,current)
+    return
+  }
   if(u.hero.lane==='Roaming'||u.roam)return waitForFarm(g,u,current)
   if(current.kind==='tower'||current.kind==='base'||current.boss)return
   if(current.hero&&(focusBonus(g,u,current)||current.hp<current.max*.25||

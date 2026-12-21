@@ -506,3 +506,52 @@ test('a minion entering tower range cannot cancel a losing retreat while its her
   g.concealed=v=>v===enemy
   assert.equal(regroup(g,u,m),undefined)
 })
+
+test('the marksman steps into Falcon sharing range between attacks and gets the reward on a support finish',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0]),f=g.falcon
+    const ally=lane=>g.heroes.find(h=>h.team===team&&h.hero.lane===lane)
+    const r=ally('Roaming'),u=ally('Farm Lane')
+    g.time=44
+    g.wave=Infinity
+    Object.assign(f,{x:50,y:47,hp:2000,spawn:{x:50,y:47},busy:47})
+    Object.assign(r,{x:49,y:47,roam:{tier:1}})
+    Object.assign(u,{x:42,y:47,gold:0,nextShop:100,cd:[99,99,99]})
+    const think=g.bot.bind(g)
+    g.bot=(h,dt)=>{if(h===u)think(h,dt)}
+    g.defend=g.playerActions=()=>{}
+    g.attack(u,f)
+    assert.equal(lanePlan(g,u,f),undefined)
+    const contact=u.swingMotion.contact
+    for(let i=0;i<30;i++){
+      g.tick(1/30)
+      if(g.time<contact)assert.equal(u.x,42)
+      if(dist(u,f)<=7&&f.hp<2000)break
+    }
+    assert.ok(f.hp<2000)
+    assert.ok(dist(u,f)<=7,u.hero.name)
+    const before=u.gold,xp=u.xp
+    g.hurt(r,f,1e4)
+    assert.equal(u.gold-before,75)
+    assert.equal(u.xp-xp,90)
+  }
+})
+
+test('Falcon sharing movement respects danger, visibility, windup and the next available attack',()=>{
+  const {g,u,enemy}=lane(),f=g.falcon
+  const r=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Roaming')
+  Object.assign(f,{x:50,y:47,hp:1000})
+  Object.assign(r,{x:50,y:47})
+  Object.assign(u,{x:42,y:47,next:81,action:'Atk1'})
+  enemy.x=80
+  g.concealed=h=>!!h.hidden
+  assert.equal(lanePlan(g,u,f).collect,f)
+  for(const [h,k,value] of [[enemy,'x',54],[f,'hidden',true],[r,'x',78],[u,'x',43],
+    [u,'next',79],[u,'hp',1],[u,'heroCombat',79],[u,'swingMotion',{contact:81}],
+    [u,'swingMotion',{strafe:0}],[f,'impact',{hit:false}],[u,'action','Spell1']]){
+    const previous=h[k]
+    h[k]=value
+    assert.equal(lanePlan(g,u,f),undefined,k)
+    h[k]=previous
+  }
+})
