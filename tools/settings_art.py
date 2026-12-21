@@ -14,17 +14,23 @@ def wheel_controls():
         toggle,=[n for n in nodes.values() if name(n)=='RightJoyStickToggle']
         assert children(toggle)==['Text',*locations,'TopIcon']
         if label=='newbie':continue
-        flash,=[n for n in nodes.values() if name(n)=='FlashDir']
-        assert name(nodes[flash.m_Father.path_id])=='OpSettingSkillOpWidget'
+        def control_group(title,buttons,layout,size):
+            parent,=[n for n in nodes.values() if name(n)==title]
+            assert name(nodes[parent.m_Father.path_id])=='OpSettingSkillOpWidget'
+            assert children(parent)==layout
+            # Each serialized Toggle points to the same group on its parent.
+            toggles={unpack_from('<q',o.get_raw_data(),4)[0]:unpack_from('<q',o.get_raw_data(),332)[0]
+                     for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==size}
+            group,={toggles[n.m_GameObject.path_id] for n in nodes.values() if name(n) in buttons}
+            owner,=[unpack_from('<q',o.get_raw_data(),4)[0] for o in objects if o.path_id==group]
+            assert owner==parent.m_GameObject.path_id
+            return [buttons[k] for k in children(parent) if k in buttons]
         choices={'FlashDirFollowJoystick':'move','FlashDirFollowFace':'face','FlashDirAuto':'smart'}
-        assert children(flash)==['TopIcon','Text',*choices]
-        # Each serialized Toggle points to the same group on FlashDir.
-        toggles={unpack_from('<q',o.get_raw_data(),4)[0]:unpack_from('<q',o.get_raw_data(),332)[0]
-                 for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==348}
-        group,={toggles[n.m_GameObject.path_id] for n in nodes.values() if name(n) in choices}
-        owner,=[unpack_from('<q',o.get_raw_data(),4)[0] for o in objects if o.path_id==group]
-        assert owner==flash.m_GameObject.path_id
-        directions=[choices[k] for k in children(flash) if k in choices]
+        directions=control_group('FlashDir',choices,['TopIcon','Text',*choices],348)
+        # The two activation modes are described in the S38 release notes.
+        # Toggle names are numbered, so their English labels are inferred.
+        touch={'SkillNoTargetUseToggle1':'release','SkillNoTargetUseToggle2':'press'}
+        activation=control_group('SkillNoTargetUse',touch,['Title',*touch,'TopIcon'],404)
         slider,=[n for n in nodes.values() if name(n)=='SkillCancleTimeSlider']
         assert name(nodes[slider.m_Father.path_id])=='SkillCancleTime'
         assert children(slider)==['Background','Fill Area','Handle Slide Area']
@@ -35,7 +41,7 @@ def wheel_controls():
         assert not integer and lower<=value<=upper
         limits=[round(s*1000) for s in (lower,upper,value)]
         assert limits==[0,200,99]
-    config=dict(origins=list(locations.values()),flashDirections=directions,minimum=limits[0],maximum=limits[1],preset=limits[2])
+    config=dict(origins=list(locations.values()),flashDirections=directions,touchCast=activation,minimum=limits[0],maximum=limits[1],preset=limits[2])
     (out/'wheel-controls.js').write_text('export const wheelControls='+json.dumps(config,separators=(',',':'))+'\n')
 
 

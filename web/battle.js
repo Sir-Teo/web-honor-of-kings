@@ -43,7 +43,7 @@ import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,wheelDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
-import {shape,burst} from './aim.js'
+import {unaimedSkill,shape,burst} from './aim.js'
 import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
 import {healthSegments} from './health.js'
@@ -819,8 +819,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       if(aimOwner!=null)return
       precision.yieldToSkill(attackPointers)
-      aimOwner=e.pointerId;b.setPointerCapture(aimOwner)
+      b.setPointerCapture(e.pointerId)
       castTouch=e.pointerType!=='mouse'
+      // An instant press never owns the wheel. Releasing that finger
+      // cannot fire twice or cancel another finger's next cast.
+      if(castTouch&&settings.touchCast==='press'&&(i===3||p.ranks[i])&&unaimedSkill(pick,i,common)){
+        statuses.close()
+        tip.hide()
+        releaseSkill(i,null,null)
+        return
+      }
+      aimOwner=e.pointerId
       castGuard=cancelGuard(castTouch?settings.cancelDelay:0)
       start=wheelStart(e,dockPress.get(e)??b.getBoundingClientRect(),castTouch?wheelOrigin(settings,pick.id):'finger')
       edge=castTouch&&settings.edgeCancel

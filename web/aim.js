@@ -43,6 +43,14 @@ const common={flash:dash(commonSkills.flash.reach),heal:self(commonSkills.heal.r
 // Keep one shape per common skill so equal radii never share targeting rules.
 for(const [key,skill] of Object.entries(commonSkills))common[key]??=self(skill.radius)
 export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
+// Some circular indicators still accept an explicit target or a drag.
+// Keep those gestures available even with instant touch casting enabled.
+export function unaimedSkill(hero,i,common){
+  if(shape(hero,i,common).kind!=='self')return false
+  if(i===3)return common!=='smite'&&common!=='teleport'
+  return !(hero.id===109&&i===1||hero.id===174&&i===2)
+}
+
 export function reach(spec,aim){
   if(spec.kind!=='area')return spec.reach
   return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)

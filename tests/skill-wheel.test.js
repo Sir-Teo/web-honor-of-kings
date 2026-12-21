@@ -1,3 +1,7 @@
+import {wheelControls} from '../web/assets/wheel-controls.js'
+import {heroes} from '../web/heroes.js'
+import {commonSkills} from '../web/common.js'
+import {unaimedSkill} from '../web/aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
@@ -72,4 +76,16 @@ test('bad local storage never produces an invalid skill radius',()=>{
     assert.equal(wheelPercent(settings,166),110)
   }
   assert.equal(wheelPercent({},166),110)
+})
+
+test('touch press skips aimed, targeted and charged skills on every hero',()=>{
+  assert.deepEqual(wheelControls.touchCast,['release','press'])
+  const slots={105:[1],106:[2],109:[2],110:[1],114:[0,2],117:[2],118:[1],129:[0,1],
+    153:[0],166:[1],167:[0,2],169:[0],174:[1],184:[0,2],193:[2],537:[2]}
+  for(const hero of heroes){
+    assert.deepEqual([0,1,2].filter(i=>unaimedSkill(hero,i)),slots[hero.id]||[],hero.name)
+    for(const key of Object.keys(commonSkills)){
+      assert.equal(unaimedSkill(hero,3,key),!['smite','flash','teleport'].includes(key),hero.name+' '+key)
+    }
+  }
 })
