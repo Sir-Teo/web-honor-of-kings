@@ -7,6 +7,10 @@ export function playLabel({kind,gold}){
   return grade+' '+({damage:'teamfight damage',taken:'damage taken',initiation:'initiation'})[kind]
 }
 
+export function rewardNotice(g,title,gold,victim,duration){
+  g.controlHighlight={until:g.time+duration,title,gold,victim,text:title+' · +'+gold+' gold'}
+}
+
 function nearby(g,v){
   let nearest,distance=radius
   for(const f of g.exchanges||[]){
@@ -92,7 +96,7 @@ function settle(g,f){
       const u=g.player
       g.effect('gold',u,u,'#ffdf79',1.7,1,'+'+local+'g').curve='kill'
       g.cue(u,'kill-bonus')
-      g.controlHighlight={until:g.time+2,text:description+' · +'+local+' gold'}
+      rewardNotice(g,description,local,event.victim,2)
     }
     if(event.teamAwards)g.teamAwardCount=(g.teamAwardCount||0)+event.teamAwards.length
   }

@@ -35,7 +35,7 @@ import {breakdown,bindRecaps} from './recap-ui.js'
 import {respawnProgress,respawnSeconds} from './respawn.js'
 import {recordMatch} from './history.js'
 import {beginRecording,captureFrame} from './map-recording.js'
-import {announcement} from './announcements.js'
+import {announcement,battleCaption} from './announcements.js'
 import {pauseMenu} from './pause.js'
 import {enemyPortraits} from './portraits.js'
 import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
@@ -219,7 +219,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   $('#battleControls').inert=false
   $('.loading').remove();paused=false;last=performance.now()
   const radio=battleCalls(g)
-  const coach=battleGuide(g,radio),quick=$('#quick'),status=$('#status span')
+  const coach=battleGuide(g,radio),quick=$('#quick'),status=$('#status span'),showCaption=battleCaption(status,g)
   let highlighted=null
   signal.addEventListener('abort',radio.stop,{once:true})
   g.onVoice=radio.hero
@@ -1624,7 +1624,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       highlighted=target
     }
     const caption=notice||guideHint?.text||''
-    if(status.textContent!==caption)status.textContent=caption
+    showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
   }
   // Three.js restores its renderer first. Keep the simulation and input

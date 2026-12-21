@@ -170,6 +170,21 @@ export function announcement(el,g){
   }
 }
 
+// Keep higher-priority channel prompts and the respawn clock in the
+// existing status slot. Reuse the APK portrait rings on reward frames.
+export function battleCaption(status,g){
+  let previous,previousText
+  return (caption,reward)=>{
+    if(reward===previous&&caption===previousText)return
+    previous=reward
+    previousText=caption
+    status.parentElement.classList.toggle('rewardNotice',!!reward)
+    if(!reward){status.textContent=caption;return}
+    status.innerHTML=`<i>${portrait(g.player.hero)}</i>
+      <b class="${reward.title.length>21?'long':''}">${reward.title}</b><small>+${reward.gold} gold</small><i>${portrait(reward.victim)}</i>`
+  }
+}
+
 function rewards(e){
   if(!e.payouts)return e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''
   const heroes=[e.killer,...e.assists]

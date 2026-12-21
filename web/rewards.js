@@ -1,4 +1,4 @@
-import {fightContact,keyGold as controlGold,perfectGold} from './teamfight.js'
+import {fightContact,rewardNotice,keyGold as controlGold,perfectGold} from './teamfight.js'
 
 // Keep individual timestamps so a fresh hit doesn't renew old damage.
 const windowSeconds=8
@@ -34,12 +34,12 @@ export function contribute(g,u,v,amount,kind='damage'){
 // projectiles from the same hero are in flight at once.
 const controlCasts=new WeakMap()
 export {controlGold,perfectGold}
-function claimControl(g,u,cast,payout){
+function claimControl(g,u,cast,payout,victim){
   // A lethal first contact may resolve before the rest of an area cast.
   // Keep its payout until this tick ends. If the fifth target lands last,
   // upgrade the existing reward by the difference, even after a second kill.
   if(cast.paid&&cast.pending?.at!==g.time)return
-  if(cast.pending?.at!==g.time)cast.pending={at:g.time,payout}
+  if(cast.pending?.at!==g.time)cast.pending={at:g.time,payout,victim}
   payout=cast.pending.payout
   if(cast.targets.size<3||cast.seconds<=2+1e-8||payout.control&&!cast.paid)return
   const perfect=cast.targets.size===5
@@ -51,7 +51,7 @@ function claimControl(g,u,cast,payout){
   if(perfect)payout.controlTargets=5
   payout.gold+=extra
   u.gold+=extra
-  if(u===g.player)g.controlHighlight={until:g.time+1.7,text:(perfect?'Perfect':'Key')+' crowd control · +'+gold+' gold'}
+  if(u===g.player)rewardNotice(g,(perfect?'Perfect':'Key')+' crowd control',gold,cast.pending.victim,1.7)
 }
 
 // Only credit the additional time an enemy cannot use skills. Simultaneous
@@ -146,7 +146,7 @@ export function awardDefeat(g,v,source){
     const gold=share+bonus
     h.gold+=gold
     const payout={id:h.hero.id,gold,bonus,support:assisted.has(h)}
-    if(controls.has(h))for(const cast of controls.get(h))claimControl(g,h,cast,payout)
+    if(controls.has(h))for(const cast of controls.get(h))claimControl(g,h,cast,payout,v.hero)
     if(index){
       h.assists++
       if(h.bountyStep<0)h.bountyStep=Math.min(0,h.bountyStep+2)
