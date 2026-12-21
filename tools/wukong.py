@@ -1,7 +1,8 @@
 """Sun Wukong's battle effects from the EN 12.1.1.10 package."""
 from struct import pack, unpack_from
+from zlib import crc32
 from effect_mesh import effect_mesh
-from export import Image, UnityPy, decode, out, json, texture, root, rig, source, sources, texture2ddecoder
+from export import Image, UnityPy, decode, hero_program, out, json, texture, root, rig, source, sources, texture2ddecoder
 from level_up import particle_layer, size_keys
 
 
@@ -70,7 +71,71 @@ def golden_cudgel():
     assert scale[0] == scale[1] == scale[2]
     return dict(rate=motion['rate'],frames=motion['rows'],scale=round(scale[0],4),**layers)
 
+def export_double():
+    from hero_motion import states
+    def asset(label,key):
+        obj,=UnityPy.load(source('wukong/double/'+label,key)).objects
+        return obj
+    controller=asset('controller','6a2efce1b853863f')
+    effect=source('wukong/double/curves','944d0c7586c32653')
+    animation,=UnityPy.load(effect).objects
+    (ref,state),=states(controller.read(check_read=False))
+    assert ref==animation.path_id and state['speed']==1 and not state['loop']
+    values={}
+    clip=decode(effect,{},ui=True,materials=values)
+    assert clip['rate']==30 and len(clip['rows'])==29
+    rim=asset('rim','f0c1eb9d228c190c')
+    body=asset('body','87e46585350f1fb0')
+    def material(obj,name,key,blend):
+        shader,program=hero_program('wukong/double/'+name+'-shader',key)
+        raw=(root/key).read_bytes()
+        offset=raw.index(b'<noninit>')-8
+        assert tuple(unpack_from('<f',raw,offset+i*20)[0] for i in (0,1))==blend
+        mat=obj.read(check_read=False)
+        assert mat.m_Shader.path_id==shader
+        props=mat.m_SavedProperties
+        return program,dict(props.m_Floats),dict(props.m_Colors),dict(props.m_TexEnvs)
+    program,f,c,tex=material(rim,'rim','2cc82a9fbefa5b15',(1,1))
+    assert b'dot(u_xlat1.xyz, u_xlat0.xyz)' in program and b'* _Fnl_xishu' in program
+    assert b'* vec3(_Diffuse_xishu)' in program and b'* _Color.www' in program
+    assert f['_VertexColorMul']==f['_wenli01_xishu']==0 and not tex['_wenli02'].m_Texture.path_id
+    # The first texture has zero weight and the second slot is unbound.
+    # Its shader default is white, so the rim needs no extra sampler.
+    default=(root/'2cc82a9fbefa5b15').read_bytes().split(b'_wenli02',1)[1]
+    assert default[40:49]==pack('<I',5)+b'white'
+    result=dict(rate=clip['rate'],power=f['_Fnl_xishu'],gain=f['_Diffuse_xishu'])
+    program,base,tint,tex=material(body,'body','2fce6fcf9d120efb',(5,10))
+    assert b'_TintColor * vec4(_TintColorMultiplier)' in program and b'0.305306017' in program
+    assert base['_Saturation']==0 and base['_FadeFactor']==base['_ZWriteMode']==1 and base['_Cull']==2
+    assert tex['_MainTex'].m_Texture.path_id==3228903211108260141
+    result['multiplier']=base['_TintColorMultiplier']
+    for action,keys in [('atk',['a79818fd1558dd54','710c4e830370035e']),
+                        ('execute',['1b1441aa294c1754','5c40accc0e1847ba'])]:
+        name=f'16700_SunWuKong_lxy_{action}_01'
+        for level,key in enumerate(keys,3):
+            data=source(f'wukong/double/{action}-lod{level}',key)
+            objects=list(UnityPy.load(data).objects)
+            skin,=[o.get_raw_data() for o in objects if o.type.name=='SkinnedMeshRenderer']
+            assert all(pack('<q',obj.path_id) in skin for obj in [rim,body])
+            assert any(o.type.name=='Animator' and pack('<q',controller.path_id) in o.get_raw_data() for o in objects)
+            assert name.encode() in data
+        path=crc32((name+'/1671_SunWuKong_Mid').encode())
+        active=values[crc32(name.encode()),crc32(b'm_IsActive')]
+        def channel(prop,i,default):
+            # Unity encodes r/g/b/a as 4..7 above the property hash.
+            attr=((4+i)<<28)|(crc32(prop.encode())&0xfffffff)
+            return values.get((path,attr),[default]*len(active))
+        def rgba(prop,color):
+            return list(zip(*(channel(prop,i,getattr(color,k)) for i,k in enumerate('rgba'))))
+        frames=list(zip(rgba('_TintColor',tint['_TintColor']),rgba('_Color',c['_Color'])))
+        assert all(a[0]==a[1]==a[2] for a,b in frames)
+        end=max(i for i,(a,b) in enumerate(frames) if a[3] or b[3])+1
+        assert all(active[:end]) and end<len(frames)
+        result[action]=[[a[0],a[3],*b] for a,b in frames[:end+1]]
+    (out/'wukong-double.js').write_text('export const doubleSkin='+json.dumps(result,separators=(',',':'))+'\n')
+
 def export_wukong():
+    export_double()
     parts={}
     for name,prefab,mesh,material,tex in [
         ('power','092c38453b62c272','43cb2d893198a27d','f737c75445dd3b48','5c645c874e1b537a'),

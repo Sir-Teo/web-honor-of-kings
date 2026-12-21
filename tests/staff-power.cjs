@@ -11,8 +11,8 @@ async function run(){
       await watchActor(p)
       await p.route('**/aim.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('return (ctx,[x,y],scale,aspect,spec,aim,player)=>{',`
-          return (ctx,[x,y],scale,aspect,spec,aim,player)=>{
+        const body=(await response.text()).replace('const r=reach(spec,aim),w=spec.width',`
+            $&
             if(player===window.game?.player){
               if(spec.kind==='self')window.radius=spec.reach
               if(spec.kind==='dash')window.destination=spec.landing
@@ -95,7 +95,7 @@ async function run(){
       await p.waitForFunction(()=>actor.double.visible&&game.player.double.execute)
       // The double is halfway through the execute clip at frame 15.
       assert.ok(await p.evaluate(()=>{
-        const {tracks,rows}=actor.clips.Execute
+        const {tracks,rows}=actor.clips.DoubleExecute
         let i=0
         return tracks.every(([key,prop])=>{
           const value=actor.double.bones[key][prop]

@@ -64,7 +64,8 @@ async function run(){
       await p.evaluate(()=>window.age=750)
       await p.waitForFunction(()=>!preview.getObjectByName('Furious Advance double').visible&&preview.getObjectByName('daoguang_van_07')?.visible)
       await p.evaluate(()=>window.age=null)
-      await p.evaluate(async()=>{
+      const execute=canvas||quality==='high'
+      await p.evaluate(async execute=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!window.g){
@@ -73,11 +74,15 @@ async function run(){
             this.wave=Infinity
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[5],{x:54,y:50,hp:20000,max:20000})
+            if(execute){
+              window.victim=this.add(1,'minion',{x:53,y:50},10000,0,1)
+              Object.assign(victim,{hp:1400,skin:'warrior1'})
+            }
           }
           if(this.player.leap&&this.time-this.player.leap.start>.22)return
           tick.call(this,dt)
         }
-      })
+      },execute)
       await press('.confirm button')
       await p.waitForFunction(()=>window.actor?.staff&&window.g?.time>0)
       if(canvas)assert.equal(await p.evaluate(()=>window.webGL),false)
@@ -85,7 +90,12 @@ async function run(){
       if(touch)await press('.spell.s1')
       else{await p.mouse.move(width*.7,height/2);await p.keyboard.press('e')}
       await p.waitForFunction(()=>actor.double.visible&&actor.last==='Spell2_2'&&g.time-g.player.leap.start>.22)
-      assert.ok(await p.evaluate(()=>g.player.x>g.player.double.x&&g.heroes[5].hp<20000))
+      assert.ok(await p.evaluate(()=>g.player.x>g.player.double.x))
+      const type=execute?'DoubleExecute':'DoubleStrike'
+      assert.ok(await p.evaluate(type=>actor.double.last===type&&actor.double.baseClip===actor.clips[type],type))
+      assert.ok(await p.evaluate(()=>Math.abs(actor.double.doubleMaterial.opacity-.44)<.001))
+      if(execute)assert.ok(await p.evaluate(()=>!victim.hp&&g.heroes[5].hp===20000))
+      else assert.ok(await p.evaluate(()=>g.heroes[5].hp<20000))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/wu-detail-battle'+width+'.jpg'})
       assert.equal(loads.has('167-low.json'),quality==='eco')
       assert.equal(loads.has('167.json'),quality!=='eco')

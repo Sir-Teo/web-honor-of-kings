@@ -38,13 +38,13 @@ for(const id of [167,537,538,'azure','crimson','lizard','sprite','falcon'])test(
   }
 })
 
-test('Low Wukong follows all 21 clips including the staff, vault and cloud jumps',()=>{
+test('Low Wukong follows all 23 clips including both doubles, vault and cloud jumps',()=>{
   const models=['167','167-low'].map(name=>{
     const {nodes,parts}=mesh(name)
     return instantiate(nodes,parts,new T.Texture())
   })
   const clips=Object.keys(JSON.parse(readFileSync('tools/clips.json'))[167])
-  assert.equal(clips.length,21)
+  assert.equal(clips.length,23)
   for(const action of clips){
     const clip=mesh('167-'+action.toLowerCase())
     for(let i=0;i<clip.rows.length;i++){

@@ -23149,5 +23149,45 @@
   "167-doubleexecute.json": {
     "key": "7cea6fa6ae1e4ac0",
     "sha256": "8c289b6071c779aa0fe7eaba5cdaa026535c9063735f292a246162291ff1643e"
+  },
+  "wukong/double/controller": {
+    "key": "6a2efce1b853863f",
+    "sha256": "6586a172852d0b3e6dc7637030c82a1e6c2f6f9e9d1524dde906c2e74ceeddca"
+  },
+  "wukong/double/curves": {
+    "key": "944d0c7586c32653",
+    "sha256": "afbb530201d8f8e73f23f5eee9088192386bd53d40cc3130f8b34003b8073382"
+  },
+  "wukong/double/rim": {
+    "key": "f0c1eb9d228c190c",
+    "sha256": "b1882894ffd29f9e05aa57e4395b1c5d3768d4efd678baa2f6c8c6193088a673"
+  },
+  "wukong/double/body": {
+    "key": "87e46585350f1fb0",
+    "sha256": "d3f7cdfc8f42f1cba365a97e8c440bd950cc54b79eaf90c8f2c9584b509edc49"
+  },
+  "wukong/double/rim-shader": {
+    "key": "2cc82a9fbefa5b15",
+    "sha256": "2ddd3ed1d2422e2ab37ac5d9463a7790cc1ca2873e442c48d0b2ae9f69f34b90"
+  },
+  "wukong/double/body-shader": {
+    "key": "2fce6fcf9d120efb",
+    "sha256": "8927dbda1d259bffd432b22b89bd0844e959dd7854574262fabcdbce3ba700ab"
+  },
+  "wukong/double/atk-lod3": {
+    "key": "a79818fd1558dd54",
+    "sha256": "7b3ab0489baac5b3917e2a739a2ae6d64d3f76d558e528ab69cd78c69a79d859"
+  },
+  "wukong/double/atk-lod4": {
+    "key": "710c4e830370035e",
+    "sha256": "9c2f8ca145be5e8a44ee8fed067d1dba847400f4104f4485e17de20b9fde12a7"
+  },
+  "wukong/double/execute-lod3": {
+    "key": "1b1441aa294c1754",
+    "sha256": "e07d6b2fad5a0e88ab1be27d9a0bce8b667f447c583b46b3c55f0d5345c470db"
+  },
+  "wukong/double/execute-lod4": {
+    "key": "5c40accc0e1847ba",
+    "sha256": "19c71a376372e15f63c8277886d50b58b5a14c16be2af0585db8368eac7dfeb6"
   }
 }

@@ -52,6 +52,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
     Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale,hurt:body.hurt})
     depth.fill(-Infinity,0,size*height)
     frame.image.data.fill(0,0,4*size*height)
+    if(frame.glow)frame.glow.image.data.fill(0,0,4*size*height)
     // Blend loose fabric over the solid body, testing against its depth.
     for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
     drawOutlines(frame,depth,size)
@@ -61,6 +62,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       frame.shadow=poseShadow(frame,parts)
     }
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
+    if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,width,height)
     // putImageData copied the colors to the pose canvas. Keep the same
     // pixels' local depths in the scratch storage until the next pose.
     frame.depth.set(depth.subarray(0,size*height))
@@ -78,6 +80,11 @@ export function canvasActors(quality,camera,shadows,arrivals){
       const context=canvas.getContext('2d')
       f={canvas,context,image:context.createImageData(size,size),next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
       f.depth=new Float32Array(f.image.data.buffer)
+      if(body.doubleMaterial){
+        const glow=document.createElement('canvas')
+        glow.width=glow.height=size
+        f.glow={canvas:glow,context:glow.getContext('2d'),image:context.createImageData(size,size)}
+      }
       if(!low)f.outlines=[]
       frames.set(body,f)
     }
@@ -90,8 +97,10 @@ export function canvasActors(quality,camera,shadows,arrivals){
     // A replay seek can move behind the cached pose, even for the same
     // animation. Its pixels, joints and shadow must all rewind together.
     if(t<f.sampled||t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+       f.glow&&f.opacity!==body.doubleMaterial.opacity||
        f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
       f.faded=body.fadeOpacity<1
+      if(f.glow)f.opacity=body.doubleMaterial.opacity
       f.armor=armor
       f.contact=contact
       f.surface=surface
@@ -112,6 +121,12 @@ export function canvasActors(quality,camera,shadows,arrivals){
     const opacity=ctx.globalAlpha
     ctx.globalAlpha=opacity*(body.fadeOpacity??1)
     ctx.drawImage(f.canvas,0,0,width,height,x+f.left*s,y+f.top*s,width*s/scale,height*s/scale)
+    if(f.glow){
+      const previous=ctx.globalCompositeOperation
+      ctx.globalCompositeOperation='lighter'
+      ctx.drawImage(f.glow.canvas,0,0,width,height,x+f.left*s,y+f.top*s,width*s/scale,height*s/scale)
+      ctx.globalCompositeOperation=previous
+    }
     ctx.globalAlpha=opacity
   }
   function shade(ctx,models,screen,s,t,w,h){

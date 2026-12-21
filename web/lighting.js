@@ -64,7 +64,7 @@ export function lightBody(body,quality){
   if(quality==='eco')return
   const outlined=outline.heroes.includes(body.renderHero)
   body.traverse(part=>{
-    if(!part.isMesh||part.stormEffect||part.defeatLayer||part.isOutline)return
+    if(!part.isMesh||part.stormEffect||part.defeatLayer||part.isOutline||part.material.doubleRim)return
     part.castShadow=true
     if(!part.isSkinnedMesh)return
     if(!part.geometry.attributes.normal)part.geometry.computeVertexNormals()

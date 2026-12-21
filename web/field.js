@@ -17,6 +17,7 @@ import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {pickupValue} from './roaming.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
+import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
 import {globalImpact,aimWindow} from './global-aim.js'
@@ -387,8 +388,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       body.double=body.makeDouble()
       body.double.scale.copy(body.scale)
       body.double.visible=false
-      actorLighting(body.double)
-      if(id===153){
+      if(id===167)prepareDouble(body.double)
+      else{
+        actorLighting(body.double)
         fadeBody(body.double,.48)
         body.double.traverse(part=>{
           if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
@@ -789,6 +791,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const elapsed=m.clips.Atk5?splitElapsed(clip,age):
             d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
           animate(clone,clip,elapsed,false,true)
+          if(clone.doubleMaterial)shadeDouble(clone,age,d.execute)
         }
       }
       if(u.boss&&!u.hp)m.visible=false

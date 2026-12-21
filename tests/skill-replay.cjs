@@ -75,6 +75,7 @@ async function main(){
         const m=frame.model(167),s=frame.model(193)
         return {
           clip:m.last,double:m.double.visible,
+          skin:m.double.visible?[m.double.doubleMaterial.opacity,...m.double.doubleMaterial.doubleRim.toArray()]:null,
           blade:s.blades.find(b=>b.visible)?.position.toArray()||null,
           rush:frame.skillScene.children.filter(c=>c.visible&&c.name===rush)
             .map(c=>[...c.position.toArray(),...c.scale.toArray()]),
@@ -87,6 +88,7 @@ async function main(){
       const jump=await sample(air)
       assert.equal(jump.clip,'Spell2_2')
       assert.equal(jump.double,true)
+      assert.ok(Math.abs(jump.skin[0]-.44)<.001&&jump.skin[1]>1.6&&jump.skin[2]>.8&&jump.skin[3]>.3)
       const flight=await sample(blade)
       assert.ok(flight.blade?.every(Number.isFinite))
       const start=await sample(30)

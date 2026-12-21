@@ -1,7 +1,8 @@
 import {doubleDuration} from './double-motion.js'
+import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {staffRate,vaultDuration,vaultPreviewDuration} from './wukong.js'
 import * as T from './lib/three.module.min.js'
-import {animate,fadeBody,motion} from './models.js'
+import {animate,motion} from './models.js'
 import {landing,slashContact} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
 import {rushLock,stompTime,stompWave,leapTime,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
@@ -49,7 +50,7 @@ export function meleeFraming(id,slot,t,aspect,remaining){
 export async function meleeStage(body,id,place,cudgel){
   // The parent already mirrors the rig on X. Keep the second rig in the
   // same space and offset it to show the strike behind the vault.
-  const double=id===167?body.makeDouble():null
+  const double=id===167?prepareDouble(body.makeDouble()):null
   const attack=double&&await motion(id,'DoubleStrike')
   if(double){
     double.name='Furious Advance double'
@@ -113,7 +114,7 @@ export async function meleeStage(body,id,place,cudgel){
     double.visible=slot===1&&remaining===0&&t>=0&&t<doubleDuration
     if(double.visible){
       animate(double,attack,t*staffRate,false,true)
-      fadeBody(double,.72*ramp((doubleDuration-t)*8))
+      shadeDouble(double,t)
     }
     if(!slot){
       place('guard',0,.12,0,2.3,fade(t,.7),-Math.PI/2,t*4)
