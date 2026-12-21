@@ -104,6 +104,31 @@ async function run(){
         await p.evaluate(()=>window.at=6.5)
         await p.mouse.up({button:'right'})
         await check(8,'RRRUUU..')
+        // Start and stop a route without drawing a frame in between.
+        const at=t=>p.evaluate(t=>window.at=t,t)
+        const distance=()=>p.evaluate(()=>game.player.runDistance*30/game.walkSpeed(game.player))
+        const mini=await p.locator('#mini').boundingBox()
+        for(const [x,y] of [[820,360],[mini.x+mini.width*.7,mini.y+mini.height*.5]]){
+          const before=await distance()
+          await at(2.5)
+          await p.mouse.click(x,y,{button:'right'})
+          await at(6.5)
+          await p.keyboard.press('x')
+          await p.evaluate(()=>advance(8))
+          const walked=(await distance())-before
+          assert.ok(Math.abs(walked-4)<1e-5,'order followed by Stop moved '+walked+' ticks')
+        }
+        // Keep the first leg when the click becomes a drag mid-frame.
+        const before=await distance()
+        await at(1.5)
+        await p.mouse.move(820,360)
+        await p.mouse.down({button:'right'})
+        await at(4.5)
+        await p.mouse.move(640,210)
+        await at(7.5)
+        await p.mouse.up({button:'right'})
+        await check(8,'UUU.')
+        assert.ok(Math.abs((await distance())-before-6)<1e-5)
       }
       assert.deepEqual(errors,[])
       await p.close()

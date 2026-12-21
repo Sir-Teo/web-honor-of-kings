@@ -277,7 +277,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const portraitCast=i=>i<3||common==='smite'&&p.jungle
   const portraits=enemyPortraits($('#portraits'),g,(target,e)=>{
     if(aimOwner!=='click')return false
-    if(!beforeCast(e))return true
+    if(!beforeAction(e))return true
     if(portraitCast(previewSlot)&&g.input.shape!==burst&&g.portraitVisible(target)){
       releaseSkill(previewSlot,null,target)
       stopAim()
@@ -551,7 +551,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function bindUtility(button,key,activate){
     button.onpointerup=secondaryTap
     const use=e=>{
-      if(!button.hidden&&!button.disabled&&beforeCast(e))activate()
+      if(!button.hidden&&!button.disabled&&beforeAction(e))activate()
     }
     button.onclick=use
     utilities.set(key,use)
@@ -562,7 +562,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   bindUtility(recall,'f',()=>g.toggleRecall(p))
   bindUtility(recovery,'h',()=>g.recover(p))
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
-  const calls=signalPanel(root,g,view,()=>clear(true),signal)
+  function walkMap(point,e){
+    if(beforeAction(e))view.mapOrders.walk(point,e)
+  }
+  const calls=signalPanel(root,g,view,()=>clear(true),signal,walkMap)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const reports=skillReports(root,g,view,signal,()=>!paused&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   view.observeHud()
@@ -643,14 +646,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
     if(e.pointerType==='mouse'&&e.button===0&&aimOwner==='click'&&onMap(previewSlot)){
-      if(!beforeCast(e))return
+      if(!beforeAction(e))return
       trackMapMouse(e)
       releaseSkill(previewSlot,aimCursor(previewSlot),null)
       stopAim()
       return
     }
     if(e.pointerType==='mouse'&&e.button===2){
-      view.mapOrders.walk(mapPoint(e),e)
+      walkMap(mapPoint(e),e)
       return
     }
     allies.release()
@@ -755,7 +758,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(panField.start(e)){mouseAim=null;return}
       if(e.pointerType!=='mouse')return
       if(aimOwner==='click'&&e.button===0){
-        if(!beforeCast(e))return
+        if(!beforeAction(e))return
         mouseAim=[e.clientX,e.clientY]
         releaseSkill(previewSlot,cursor(),null)
         stopAim()
@@ -763,7 +766,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     if(e.button===2){
-      if(el.id!=='overlay')return
+      if(el.id!=='overlay'||!beforeAction(e))return
       if(attackPointers.delete(e.pointerId)){
         attacks.clear()
         g.input.bufferedAttack=null
@@ -842,6 +845,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(steering?.id===e.pointerId){
       if(!(e.buttons&2))endSteering(false,e)
       else if(!steering.active&&Math.hypot(e.clientX-steering.x,e.clientY-steering.y)>=8){
+        // Finish the click leg before switching to continuous steering.
+        if(!beforeAction(e)){endSteering();return}
         steering.active=true
         g.input.order=null
         p.route=null
@@ -886,7 +891,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     let start,radius,edge
     b.onpointerdown=e=>{
-      if(e.button!==0||!beforeCast(e))return
+      if(e.button!==0||!beforeAction(e))return
       if(aimOwner==='click'){
         const same=i===previewSlot
         stopAim()
@@ -947,7 +952,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // the desktop skill dock. Match the initiating finger before hit testing
   // the newly exposed controls, even if the button has pointer capture.
   root.addEventListener('pointerup',e=>{
-    if(e.pointerId!==aimOwner||paused||!beforeCast(e))return
+    if(e.pointerId!==aimOwner||paused||!beforeAction(e))return
     const i=previewSlot
     if(!casts[i].contains(e.target))e.stopPropagation()
     if(castGuard&&castDragged)refreshCancel()
@@ -1128,12 +1133,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='backspace'&&endingAt===null&&g.input.order?.goal){
       // A held key must not empty the route or interrupt the current leg.
       e.preventDefault()
-      if(!e.repeat)g.input.order.queue.pop()
+      if(!e.repeat&&beforeAction(e))g.input.order?.queue?.pop()
       return
     }
     if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&view.mapOrders.available()){
       e.preventDefault()
-      if(!e.repeat&&view.mapOrders.follow()){calls.close();showDesktop()}
+      if(!e.repeat&&beforeAction(e)&&view.mapOrders.follow()){calls.close();showDesktop()}
       return
     }
     if(e.shiftKey&&k==='i'&&!calls.open){
@@ -1198,7 +1203,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(['1','2','3'].includes(k)&&beforeCommand(e))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
-    if(k==='x'){
+    if(k==='x'&&beforeCommand(e)){
       endSteering()
       for(const key of [' ','heroAttack','z','c'])held.delete(key)
       attackPointers.clear();attacks.clear()
@@ -1210,7 +1215,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='tab')live.press(e.shiftKey)
     if(k==='shift')live.shift(true)
     const i=hotkeys.indexOf(k)
-    if(i<0||!p.hp||!beforeCast(e))return
+    if(i<0||!p.hp||!beforeAction(e))return
     showDesktop()
     if(aimOwner==='click'){
       const same=i===previewSlot
@@ -1242,7 +1247,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       movement.record(inputTime(e),keyDirection(),true)
     if(k===' ')held.delete('heroAttack')
     if(released&&(k===' '||k==='z'||k==='c'))attacks.record(inputTime(e),heldAttack())
-    if(paused||aimOwner!==k||!beforeCast(e))return
+    if(paused||aimOwner!==k||!beforeAction(e))return
     const i=hotkeys.indexOf(k),aim=aimCursor(i)
     releaseSkill(i,aim)
     stopAim()
@@ -1369,7 +1374,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     return g.winner===null
   }
-  function beforeCast(e){
+  function beforeAction(e){
     const life=p.life
     return !!p.hp&&beforeCommand(e)&&p.life===life&&!!p.hp
   }

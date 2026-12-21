@@ -11,6 +11,7 @@ async function run(){
       page.on('pageerror',e=>errors.push(e.message))
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await page.click('#play')
+      await page.click('.roster button:has-text("Angela")')
       await page.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

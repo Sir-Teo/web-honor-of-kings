@@ -9,7 +9,7 @@ function locationOn(el,x,y){
     return {x:100*(x-b.left)/b.width,y:100*(y-b.top)/b.height}
 }
 
-export function signalPanel(root,g,view,clear,signal){
+export function signalPanel(root,g,view,clear,signal,walkMap){
   const mini=root.querySelector('#mini')
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
@@ -260,7 +260,7 @@ export function signalPanel(root,g,view,clear,signal){
   map.onpointerdown=e=>{
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)
-    if(point)view.mapOrders.walk(point,e)
+    if(point)walkMap(point,e)
     // Keep the larger map open while adding more stops.
     if(e.shiftKey)e.stopPropagation()
   }
