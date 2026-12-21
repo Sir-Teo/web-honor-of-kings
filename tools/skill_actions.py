@@ -847,6 +847,65 @@ def battlefield():
     return dict(**result, sources=sources)
 
 
+def sun_bin():
+    # Match the hero paths, not the similarly named CooperationMode actions.
+    root = 'prefab_characters/prefab_hero/118_sunbin/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def cast(key, child):
+        a = read(key)
+        (release, _, launch), = a.events(LAUNCH)
+        assert text(launch[3]).lower() == root+child
+        (time, delay, _), = a.events(WINDUP)
+        assert time == 0 and delay == release
+        return release
+
+    def projectile(a, slot):
+        spawns = {integer(p[0], 0): p for _, _, p in a.events(0xb0bf3fe9)}
+        x, _, forward = unpack_from('<iii', spawns[slot][26])
+        (at, _, box), = a.events(SHAPE)
+        assert x == at == integer(box[1], 0) == 0 and integer(box[0], 0) == slot
+        width, _, depth = unpack_from('<iii', box[3])
+        offset = unpack_from('<iii', box[2])[2] if 2 in box else 0
+        return dict(spawn=forward, width=width, depth=depth, offset=offset)
+
+    def area(key, expected):
+        a = read(key)
+        radii = {integer(p[0], 0): integer(p[11], 0) for _, _, p in a.events(SHAPE)}
+        hits = [(at, integer(p[88], 0), radii[integer(p[0], 0)]) for at, _, p in a.events(CONTACT)]
+        assert [(time, skill) for time, skill, _ in hits] == expected
+        radius, = {r for _, _, r in hits}
+        return radius
+
+    bomb = dict(release=cast('121b236a60740402', 's1b1'))
+    flight = read('136099b2e1e226a3')
+    (start, span, motion), = flight.events(MOTION, {3: '_TargetPos'})
+    (hit, length, contact), = flight.events(CONTACT)
+    assert start == hit == 0 and length == span and integer(contact[88], 0) == 118100
+    assert integer(motion[0], 0) == integer(contact[0], 0) == 3
+    bomb.update(projectile(flight, 3), distance=integer(motion[16], 0), speed=integer(motion[22], 0))
+    (at, delay, _), = flight.events(WINDUP)
+    assert at == 0 and delay*bomb['speed'] == bomb['distance']*1000
+    bomb['radius'] = area('77c0ef69c5e0e760', [(0, 118140)])
+    flux = area('91c4327be35ec467', [(0, 118200)])
+    lapse = dict(release=cast('d44c96152640d0fe', 'u1b1'))
+    orb = read('d550085ea7e9e28a')
+    (start, span, motion), = orb.events(0x65e132b6, {34: '_TargetDir'})
+    (_, _, launch), = orb.events(LAUNCH)
+    assert text(launch[3]).lower() == root+'u1b2'
+    assert integer(motion[0], 0) == integer(launch[37], 0) == 2 and start == 0
+    lapse.update(projectile(orb, 2), distance=integer(motion[36], 0), speed=integer(motion[41], 0))
+    (at, delay, _), = orb.events(WINDUP)
+    assert at == 0 and delay <= lapse['distance']*1000/lapse['speed'] <= span
+    lapse['radius'] = area('d6d2678424117f9f', [(0, 118300), (0, 118320), (5000, 118310)])
+    return dict(bomb=bomb, fluxRadius=flux, lapse=lapse, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -857,6 +916,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'sun-bin-actions.js', 'sunBinActions', sun_bin(), check)
     write_asset(ASSETS/'devara-actions.js', 'devaraActions', devara(), check)
     write_asset(ASSETS/'ranged-actions.js', 'rangedActions', ranged_actions(), check)
     write_asset(ASSETS/'melee-actions.js', 'meleeActions', melee_actions(), check)
