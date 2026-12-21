@@ -1685,7 +1685,7 @@ export class Match{
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
         const landed=before>v.hp||shield>shieldTotal(v,t)
-        const contactKey=s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
+        const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
         const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
         if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--

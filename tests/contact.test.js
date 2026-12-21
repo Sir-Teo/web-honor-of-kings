@@ -4,15 +4,17 @@ import {readFileSync} from 'node:fs'
 import {contactFrame,contactLayers,strikeContact} from '../web/contact.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 
-const ids=[105,106,110,112,114,117,129,152,153,167,174,184]
+const ids=[105,106,110,112,114,117,129,152,153,166,167,174,184]
 const read=file=>readFileSync(new URL('../web/assets/'+file,import.meta.url))
 const sources=JSON.parse(read('sources.json'))
 
 test('both APK tiers verify their prefab, color, size tracks and decoded sprite',()=>{
   for(const [quality,lod] of [['eco',4],['standard',3],['high',3]]){
     const profile=contactLayers(quality)
-    assert.deepEqual(Object.keys(profile),[...ids.map(String),'lane2','lane3'])
+    assert.deepEqual(Object.keys(profile),[...ids.map(String),'valiant','lane2','lane3'])
     for(const [key,group] of Object.entries(profile)){
       const source=sources['contact/'+key+'/LOD'+lod]
       assert.ok(source.prefab.endsWith('_LOD'+lod))
@@ -60,6 +62,50 @@ test('basic attacks emit on contact with a shield and keep their original positi
     assert.deepEqual(hit.p,{x:53,y:50})
     for(let i=0;i<23;i++)g.tick(1/60)
     assert.equal(effects().length,0)
+  }
+})
+
+test('Valiant Charge consumes its attack boost before the longer hit flash starts',()=>{
+  for(const quality of ['eco','high']){
+    const {g,u,v,finish}=duel(166,quality)
+    u.charge=g.time+3
+    g.attack(u,v)
+    assert.equal(u.charge,0)
+    const [hit]=finish()
+    assert.equal(hit.contact,'valiant')
+    assert.equal(hit.duration,.3)
+    assert.equal(g.fx.find(f=>f.kind==='melee').contactKey,'valiant')
+    assert.equal(contactLayers(quality)[166][0].life,.1)
+  }
+})
+
+test('Arthur’s flash and charge streak keep their impact point and lifetime through 3D replay seeks',()=>{
+  for(const charge of [false,true]){
+    const {g,u,v,effects}=duel(166,'standard')
+    if(charge)u.charge=3
+    beginRecording(g)
+    g.attack(u,v)
+    for(let tick=0;tick<25&&!effects().length;tick++){
+      g.tick(1/30)
+      captureFrame(g)
+    }
+    const [hit]=effects()
+    assert.ok(hit)
+    v.y+=2
+    g.tick(.4)
+    captureFrame(g)
+    const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+    const sample=offset=>{
+      seek(hit.start+offset,0)
+      return game.fx.find(f=>f.kind==='contact')
+    }
+    assert.equal(sample(hit.duration+.01),undefined)
+    const copy=sample(hit.duration-.01)
+    assert.equal(copy.contact,charge?'valiant':166)
+    assert.deepEqual(copy.p,hit.p)
+    assert.equal(copy.height,hit.height)
+    assert.equal(sample(-.001),undefined)
+    assert.equal(sample(0).contact,copy.contact)
   }
 })
 

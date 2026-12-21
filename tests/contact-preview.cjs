@@ -48,7 +48,7 @@ async function run(){
             launches[id].map(([frame],i)=>frame/30+(id===184&&i===3?.38:.46))
         }))
       },quality)
-      assert.equal(heroes.length,12)
+      assert.equal(heroes.length,13)
       let tested=0
       for(const {id,name,times,first} of heroes){
         await press('.roster button:has-text("'+name+'")')
@@ -80,7 +80,7 @@ async function run(){
       }
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,quality,flat?'Canvas':'WebGL',tested,'strike and projectile hits across 12 heroes, placement and cleanup passed')
+      console.log(width,quality,flat?'Canvas':'WebGL',tested,'strike and projectile hits across 13 heroes, placement and cleanup passed')
     }
   }finally{await browser.close()}
 }

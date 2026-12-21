@@ -15,9 +15,11 @@ prefabs = {
     '129': ('DianWei_hurt01_01','54ce480606acb15d','b7a1cac58589a6ff'),
     '152': ('wangzhaojun_hurt01','c67104ced4715c6f','2bd31334992d65f2'),
     '153': ('LanLingWang_hurt01','16ba3717440b1095','828321b910d20316'),
+    '166': ('XiangYu_hurt01','f714d1bf453279df','9735b17a25ce6bd9'),
     '167': ('Wukong_hurt01','173aa4f6254c44f3','09c94e29fb8605bf'),
     '174': ('YuJi_hurt01','e96bd2d69b85ab56','3b6be24709044bc7'),
     '184': ('caiwenji_hurt01','1faf51ebed4e8389','2e6f7dc43ccbb87d'),
+    'valiant': ('XiangYu_hurt02','fa5c106868f11b8f','eb76e86dd909eb51'),
     'lane2': ('xiaobing_hurt_02','67a24764d546843a','7a76d636e8277b59'),
     'lane3': ('xiaobing_hurt_03','40a9d9d2523fbc77','812e6a1333d80c3e')
 }
@@ -25,6 +27,8 @@ prefabs = {
 # Material, _MainTex record and visually matched stream. Two materials use
 # the same flare as Hou Yi. Share those pixels, preserving their own tints.
 textures = {
+    'sword': ('608abf0a72814e9c','be9f0fbb6c9d3511','252a54bf5715f71d'),
+    'valiant': ('d96964936ba7827b','f325cf7dc141bcfa','06ff2bd414c34636'),
     'punch-ring': ('ac89c7c7feb9e506','96ca2c46844dcc1a','579e650ca5e7afcf'),
     'punch': ('ab4fb57c9970acae','1d0ecb85af061040','074d6809758d6a3d'),
     'fan': ('334ecf1101333f5f','1c45f70f8e818696','077807a675e859b9'),

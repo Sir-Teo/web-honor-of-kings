@@ -42,6 +42,7 @@ export async function contactPools(scene,keys,quality){
 
 export async function battleContacts(scene,game){
   const ids=game.heroes.map(u=>u.hero.id)
+  if(ids.includes(166))ids.push('valiant')
   const pools=await contactPools(scene,[...ids,'lane2','lane3'],game.settings.quality)
   return {ready:pools.ready,draw(visible,reduced){
     for(const f of game.fx){

@@ -50,7 +50,10 @@ async function run(){
         },{quality,flat})
         await p.route('**/client.js',async route=>{
           const response=await route.fetch()
-          const body=(await response.text()).replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
+          // Begin on the tested hero so the initial Arthur preview cannot
+          // race selection and add a second weapon's texture to the count.
+          const body=(await response.text()).replace('let pick=heroes[0]',`let pick=heroes.find(h=>h.id===${id})`)
+            .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
             .replace('renderer.render(scene,camera)',`
               renderer.render(scene,camera)
               if(model.showSkill&&pick.id===${id})window.state={index:attacking?attackIndex:null,t,

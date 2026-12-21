@@ -22724,5 +22724,51 @@
   "swings/XiangYu_attack_02_LOD4/prefab": {
     "key": "a38e7f0391849360",
     "sha256": "4699a483ef8cf42a4033f33ddffb3db33d37983be493da753b31b71c2402ce55"
+  },
+  "contact-sword/material": {
+    "key": "608abf0a72814e9c",
+    "sha256": "62bb463b917244df8e56999efd819aab10f2c399f3372e80971958191052438e"
+  },
+  "contact-sword/texture": {
+    "key": "be9f0fbb6c9d3511",
+    "sha256": "af7b6de8cac473d97f62f7e3b4035481123bffcc4b1c57d77150e78cfdb6bbf2"
+  },
+  "contact-sword.png": {
+    "key": "252a54bf5715f71d",
+    "sha256": "f116c4d87d461632ff3d1b80b4f52ac76d38f3dc9c1e088f6fe8c9d1ceac6b97",
+    "match": "visual"
+  },
+  "contact-valiant/material": {
+    "key": "d96964936ba7827b",
+    "sha256": "2425f518ee278fbafb1ddd2e8d01e820c40e66bf731f6759b73ba3fbbc9422d9"
+  },
+  "contact-valiant/texture": {
+    "key": "f325cf7dc141bcfa",
+    "sha256": "05f9a5eccec3c6d15bd7a4424bab8a361b90afecbd29040ffc17d6fca973b85d"
+  },
+  "contact-valiant.png": {
+    "key": "06ff2bd414c34636",
+    "sha256": "3c28996c32ee3f663f4e2faa05192b53f55ad76327a660bb46c0be7aeaaee3e2",
+    "match": "visual"
+  },
+  "contact/166/LOD3": {
+    "key": "f714d1bf453279df",
+    "sha256": "f261f447efad66e52d83ace7332bbbfcae40ef0a6c5fe25daf9af10b484fd130",
+    "prefab": "XiangYu_hurt01_LOD3"
+  },
+  "contact/valiant/LOD3": {
+    "key": "fa5c106868f11b8f",
+    "sha256": "81f19558946c1131f47537d9ac34c323115e865eeccc8c8470ed459b736429c9",
+    "prefab": "XiangYu_hurt02_LOD3"
+  },
+  "contact/166/LOD4": {
+    "key": "9735b17a25ce6bd9",
+    "sha256": "c9c8a6b1236640dd3a08153de3b7aa42dd6464374821e0ea868c2188ba69b943",
+    "prefab": "XiangYu_hurt01_LOD4"
+  },
+  "contact/valiant/LOD4": {
+    "key": "eb76e86dd909eb51",
+    "sha256": "0ee303f7711f70c6590946ad5a3619f746f75755c8f356c7e52b7cd2a34d2eba",
+    "prefab": "XiangYu_hurt02_LOD4"
   }
 }

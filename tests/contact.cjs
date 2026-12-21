@@ -5,6 +5,8 @@ async function run(){
   const browser=await launch()
   try{
     for(const [width,height,quality,hero,key,age,count,flat] of [
+      [844,390,'standard','Arthur','sword',.04,1,false],
+      [568,320,'eco','Arthur','valiant',.12,1,true],
       [1280,720,'high','Lian Po','punch',.14,1,false],
       [740,320,'eco','Wang Zhaojun','ice-low',.05,2,false],
       [390,844,'standard','Cai Yan','song',.09,2,true],
@@ -29,10 +31,18 @@ async function run(){
           }
         }
       },{quality,flat})
+      // The initial preview can finish loading after another hero is chosen.
+      // Start on the intended hero to check the exact set of requested maps.
+      await page.route('**/client.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('let pick=heroes[0]',
+          `let pick=heroes.find(h=>h.name===${JSON.stringify(hero)})`)
+        await route.fulfill({response,body})
+      })
       await page.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('radar.draw(ctx,left,top',
-          'window.stage=skillScene;window.frameAt=game.time;window.contacts=fx.contacts;window.cpu=!!flat;radar.draw(ctx,left,top')
+          'window.stage=skillScene;window.frameAt=game.time;window.groups=fx;window.cpu=!!flat;radar.draw(ctx,left,top')
         await route.fulfill({response,body})
       })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -52,7 +62,12 @@ async function run(){
           Object.assign(v,{x:53,y:50,hp:10000,max:10000,shield:0})
           const layers=contactLayers(this.settings.quality)
           const keys=[...this.heroes.map(h=>h.hero.id),'lane2','lane3']
+          if(keys.includes(166))keys.push('valiant')
           window.needed=[...new Set(keys.flatMap(id=>layers[id]||[]).map(l=>l.map+'.png').filter(n=>n.startsWith('contact-')))]
+          // Other effects reuse impact sprites. Count their requests too.
+          if(keys.includes(166)&&this.settings.quality==='eco')needed.push('contact-hammer.png')
+          if(keys.includes(142)&&!needed.includes('contact-bolt.png'))needed.push('contact-bolt.png')
+          if(key==='valiant')u.charge=10
           this.attack(u,v)
           for(let i=0;i<60&&!this.fx.some(f=>f.kind==='contact');i++)tick.call(this,1/60)
           window.hit=game.fx.find(f=>f.kind==='contact')
@@ -60,7 +75,9 @@ async function run(){
         }
       },key)
       await press('.confirm button')
-      await page.waitForFunction(()=>window.hit&&window.contacts?.ready.has(game.player.hero.id))
+      // Canvas streams the spell groups independently of the impact pool.
+      await page.waitForFunction(()=>window.hit&&window.groups?.contacts?.ready.has(game.player.hero.id)&&
+        game.heroes.every(u=>u.hero.id===166?groups.arthur:u.hero.id===142?groups.fire:true))
       assert.equal(await page.evaluate(()=>cpu),flat)
       assert.deepEqual([...loaded].sort(),(await page.evaluate(()=>needed)).sort())
       const seek=async(offset,n)=>{
