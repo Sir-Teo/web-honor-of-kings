@@ -75,7 +75,7 @@ import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
-import {sampleEconomy,passiveGold} from './economy.js'
+import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
 import {laneShareRadius,rewardMinion} from './farming.js'
@@ -2027,7 +2027,7 @@ export class Match{
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
-        u.gold+=income
+        if(income)creditGold(u,income)
         if(experience)awardXP(this,u,experience,xpLeader)
         if(u===this.player){
           if(u.autoPurchase&&(!u.hp||t-u.autoPurchase.start>=1))u.autoPurchase=null

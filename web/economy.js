@@ -7,6 +7,14 @@ import {wealth} from './equipment.js'
 const incomeTicks=t=>Math.max(0,matchSecond(t)-29)
 export const passiveGold=(start,end)=>3*(incomeTicks(end)-incomeTicks(start))
 
+// Practice income and remote Vanguard shares can pay fractions of a
+// coin. Keep that credit and correct only floating-point drift before
+// the HUD, shop and auto-buy compare the balance with a price.
+export function creditGold(u,amount){
+  const balance=u.gold+amount,whole=Math.round(balance)
+  u.gold=Math.abs(balance-whole)<1e-8?whole:balance
+}
+
 export function teamGold(g){
   const totals=[0,0]
   for(const u of g.heroes)totals[u.team]+=wealth(u)

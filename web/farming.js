@@ -1,3 +1,4 @@
+import {creditGold} from './economy.js'
 import {awardXP} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {dist} from './kits.js'
@@ -83,15 +84,11 @@ export function showFarmGold(g,killer,target,earned){
 }
 
 // A remote Vanguard clear pays gold only, even to allies awaiting respawn.
-// Preserve fractional shares. Repeated fifths must not delay a purchase
-// by leaving an otherwise whole balance just below the price.
 function shareVanguard(g,killer,m,total){
   const team=g.heroes.filter(h=>h.team===killer.team)
   for(const h of team){
     const before=Math.floor(h.gold)
-    const balance=h.gold+total/team.length
-    const whole=Math.round(balance)
-    h.gold=Math.abs(balance-whole)<1e-8?whole:balance
+    creditGold(h,total/team.length)
     if(h===g.player)showFarmGold(g,killer,m,Math.floor(h.gold)-before)
   }
 }

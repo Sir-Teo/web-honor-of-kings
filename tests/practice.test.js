@@ -240,3 +240,22 @@ test('enemy placement cannot bypass movement locks or affect another mode',()=>{
   assert.equal(practiceTeleport(normal,78,52,normal.heroes[5],true),false)
   assert.equal(normal.scouts.length,0)
 })
+
+test('Practice pays for Boots on the exact step and preserves income after large training grants',()=>{
+  for(const hz of [15,30,60]){
+    const {g,p}=setup()
+    p.gold=247
+    const boots=indexOf(1411)
+    for(let i=1;i<hz;i++)g.tick(1/hz)
+    assert.equal(purchase(p,boots),false)
+    assert.ok(Math.abs(p.gold-(250-3/hz))<1e-8)
+    g.tick(1/hz)
+    assert.equal(p.gold,250)
+    assert.ok(purchase(p,boots))
+    assert.equal(p.gold,0)
+    practiceCommand(g,p,'gold')
+    practiceCommand(g,p,'gold')
+    for(let i=0;i<hz;i++)g.tick(1/hz)
+    assert.equal(p.gold,20003)
+  }
+})
