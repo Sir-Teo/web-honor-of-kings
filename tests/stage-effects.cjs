@@ -77,7 +77,7 @@ async function main(){
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.72,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
         ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
-        ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.29,'daoguang_van_07'],[.34,'jingubang_van_01_High']]],
+        ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.75,'sunbin_biao_wjf_001']]],
@@ -94,6 +94,7 @@ async function main(){
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
+            .catch(async e=>{console.error(width,id,i,mesh,await p.evaluate(()=>stageState),errors.slice(0,3));throw e})
           if(id===105&&i===2){
             await p.evaluate(()=>window.sample=2.8)
             await p.waitForFunction(()=>!stageState.visible.includes('xuan_van_03_2')&&

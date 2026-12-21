@@ -53,10 +53,11 @@ export function canvasStage(quality,shadows=false){
         world.multiply(rotation.makeRotationZ(mesh.material.rotation)).scale(scale)
         billboard.matrixWorld=world
         billboard.material=mesh.material
+        billboard.userData=mesh.userData
         mesh=billboard
       }
       let points=vertices.get(mesh)
-      if(!points){
+      if(!points||points.length<mesh.geometry.attributes.position.count*3){
         points=new Float32Array(mesh.geometry.attributes.position.count*3)
         vertices.set(mesh,points)
       }

@@ -67,7 +67,7 @@ async function main(){
       assert.ok(air&&blade,JSON.stringify({air,blade}))
       await p.waitForFunction(()=>{
         stage.draw(30.1,0)
-        return frame.fx.spear&&frame.fx.winter&&frame.model(167)?.clips&&frame.model(193)?.blades
+        return frame.fx.spear&&frame.fx.winter&&frame.fx.wukong&&frame.model(167)?.clips&&frame.model(193)?.blades
       })
       assert.equal(await p.evaluate(()=>frame.flat),flat)
       const sample=t=>p.evaluate(({t,rush})=>{
@@ -75,6 +75,11 @@ async function main(){
         const m=frame.model(167),s=frame.model(193)
         return {
           clip:m.last,double:m.double.visible,
+          vault:frame.skillScene.children.filter(c=>c.visible&&c.name.startsWith('Furious Advance ')&&c.isMesh)
+            .map(({name,geometry:g})=>[name,...['position','uv','color'].map(key=>{
+              const a=g.attributes[key]
+              return Array.from(a.array.subarray(0,g.drawRange.count/6*4*a.itemSize))
+            })]),
           skin:m.double.visible?[m.double.doubleMaterial.opacity,...m.double.doubleMaterial.doubleRim.toArray()]:null,
           blade:s.blades.find(b=>b.visible)?.position.toArray()||null,
           rush:frame.skillScene.children.filter(c=>c.visible&&c.name===rush)
@@ -88,16 +93,21 @@ async function main(){
       const jump=await sample(air)
       assert.equal(jump.clip,'Spell2_2')
       assert.equal(jump.double,true)
+      assert.ok(jump.vault.some(([name])=>name==='Furious Advance smoke'))
+      const impact=await sample(air+.075)
+      assert.ok(impact.vault.some(([name])=>name==='Furious Advance arc'))
       assert.ok(Math.abs(jump.skin[0]-.44)<.001&&jump.skin[1]>1.6&&jump.skin[2]>.8&&jump.skin[3]>.3)
       const flight=await sample(blade)
       assert.ok(flight.blade?.every(Number.isFinite))
       const start=await sample(30)
       assert.deepEqual(start.rush,[])
+      assert.deepEqual(start.vault,[])
       assert.equal(start.double,false)
       assert.equal(start.blade,null)
       assert.deepEqual(await sample(30.1),strike)
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'strike'+Number(flat)+'.jpg'})
       assert.deepEqual(await sample(air),jump)
+      assert.deepEqual(await sample(air+.075),impact)
       assert.deepEqual(await sample(blade),flight)
       await p.evaluate(()=>stage.dispose())
       assert.deepEqual(errors,[])

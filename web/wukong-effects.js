@@ -1,7 +1,8 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {inSight} from './vision.js'
+import {inSight,visibleDouble} from './vision.js'
+import {vaultParticles} from './vault-particles.js'
 import {sweepEnd} from './dash-sweep.js'
 import {loadSwings} from './weapon-swings.js'
 
@@ -56,11 +57,16 @@ function impact(data,pools,age,x,z,size,yaw,reduced){
 }
 
 export async function wukongPools(scene,quality){
-  const loader=new T.TextureLoader()
-  const [swings,data,staff,trail,spin,ray,power,floor,wave,blast]=await Promise.all([
+  const textures=new Map(),images=new T.TextureLoader()
+  const loader={loadAsync(file){
+    if(!textures.has(file))textures.set(file,images.loadAsync(file))
+    return textures.get(file)
+  }}
+  const params=fetch('assets/wukong.json').then(r=>r.json())
+  const [swings,data,vault,staff,trail,spin,power,floor,wave,blast]=await Promise.all([
     loadSwings(scene,167,quality,loader).catch(console.warn),
-    fetch('assets/wukong.json').then(r=>r.json()),
-    ...['cudgel','arthur-trail','slam-vortex','arthur-charge','cudgel-glow',
+    params,params.then(data=>vaultParticles(scene,data,loader)),
+    ...['cudgel','arthur-trail','slam-vortex','cudgel-glow',
       'cudgel-floor','cudgel-wave','cudgel-ray'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
   // The length of the crossed planes follows U. Spread the bright center
@@ -68,11 +74,11 @@ export async function wukongPools(scene,quality){
   power.center.set(.5,.5)
   power.rotation=Math.PI/2
   power.repeat.x=.32
-  const pools=swings?{swings}:{}
+  const pools=swings?{swings,vault}:{vault}
   const plane=new T.PlaneGeometry()
   data.floor={name:'dimian_baoguang',position:plane.attributes.position.array,
     uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
-  for(const [name,map] of Object.entries({power,staff,guard:trail,block:trail,blast,wave,floor,vault:ray,swing:spin})){
+  for(const [name,map] of Object.entries({power,staff,guard:trail,block:trail,blast,wave,floor,swing:spin})){
     pools[name]=effectPool(scene,data[name],map,name==='staff'?{}:{blending:T.AdditiveBlending})
   }
   pools.staff.impact=(...args)=>impact(data.slam,pools,...args)
@@ -95,7 +101,7 @@ export async function wukongPools(scene,quality){
   return pools
 }
 
-export async function wukongEffects(scene,game){
+export async function wukongEffects(scene,game,camera){
   const pools=await wukongPools(scene,game.settings?.quality)
   function place(name,p,y,yaw,size,height,opacity){
     const mesh=pools[name].take(opacity)
@@ -107,7 +113,11 @@ export async function wukongEffects(scene,game){
   return (hidden,visible,models,reduced,displayPoint=u=>u,now=game.time)=>{
     const t=game.time
     for(const u of game.heroes){
-      if(u.hero.id!==167||!u.hp||hidden.has(u)||!visible(u))continue
+      if(u.hero.id!==167||!u.hp)continue
+      const d=u.double
+      if(d&&!d.execute&&visibleDouble(game,u,game.player.team)&&visible(d))
+        pools.vault.impact(now-d.start,d.x,.08,d.y,Math.atan2(d.v.x,d.v.y),1.25,camera,reduced)
+      if(hidden.has(u)||!visible(u))continue
       if(!reduced)pools.swings?.battle(u,t,now,displayPoint(u))
       if(u.empowered>t)pools.power.attach(models.get(u)?.staff,t)
       if(u.shroud>t){
@@ -126,12 +136,10 @@ export async function wukongEffects(scene,game){
         place('block',f.p,.12,age*7,.5+.45*a,1.6,fade)
       }else{
         const end=sweepEnd(f,displayPoint)
-        const dx=end.x-f.p.x,dz=end.y-f.p.y,yaw=-Math.atan2(dz,dx)
         if(f.monkey==='vault'){
-          const mid={x:f.p.x+dx/2,y:f.p.y+dz/2}
-          const arc=place('vault',mid,.3,yaw+Math.PI/2,34,1,(1-a)*.8)
-          arc.scale.y=10*Math.hypot(dx,dz)
+          pools.vault.smokeTrail(now-f.start,f.p,end,camera,reduced)
         }else if(!reduced&&(f.empowered||!pools.swings)){
+          const yaw=-Math.atan2(end.y-f.p.y,end.x-f.p.x)
           place('swing',f.p,1.1,yaw+a*3,10*f.r,1,fade)
         }
       }

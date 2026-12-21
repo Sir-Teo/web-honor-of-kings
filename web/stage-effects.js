@@ -343,7 +343,7 @@ export async function stageEffects(body,id,quality){
   }
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place,pools)
-  const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact)
+  const strike=melee[id]&&await meleeStage(body,id,place,pools.staff?.impact,pools.vault)
   const polearm=id===123&&bone('Prop1')
   return (slot,t,aspect,leftClips,camera,progress,elapsed=t,recast,attackIndex,attackSuit=body.suit?.visible,powered=false,heavyAge=null,axeExtension=0)=>{
     if(id===105&&(heavyAge!=null||attackIndex>=3))
@@ -394,7 +394,7 @@ export async function stageEffects(body,id,quality){
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)
     if(strike){
       const age=id===167&&slot===1?progress*vaultPreviewDuration(leftClips):t
-      strike(slot,age,leftClips,reduced?.matches)
+      strike(slot,age,leftClips,reduced?.matches,camera)
     }
     if(id===167&&powered)pools.power.attach(bone('Prop1'),reduced?.matches?0:elapsed)
     if(slot!=null&&t>=0){

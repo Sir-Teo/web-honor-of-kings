@@ -6,7 +6,8 @@ async function run(){
   try{
     for(const [quality,width,height] of [['standard',1280,720],['eco',740,320],['eco',390,844],['high',960,640]]){
       const touch=width<800,canvas=width===390
-      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+      const reduced=width===740
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:reduced?'reduce':'no-preference'})
       p.setDefaultTimeout(18000)
       const errors=[],loads=new Set()
       p.on('pageerror',e=>errors.push(e.message))
@@ -51,7 +52,7 @@ async function run(){
       await p.evaluate(()=>window.age=120)
       if(touch)await press('.skills button[title="Furious Advance"]')
       else await p.keyboard.press('e')
-      await p.waitForFunction(()=>preview.getObjectByName('Plane_a_0002')?.visible)
+      await p.waitForFunction(()=>preview.getObjectByName('Furious Advance smoke')?.visible)
       assert.ok(await p.evaluate(()=>!preview.getObjectByName('Furious Advance double').visible))
       const capture=async phase=>{
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+phase+width+'.jpg'})
@@ -59,10 +60,19 @@ async function run(){
       await capture('approach')
       await p.evaluate(()=>window.age=390)
       await p.waitForFunction(()=>preview.getObjectByName('Furious Advance double').visible)
-      assert.ok(await p.evaluate(()=>!preview.getObjectByName('Plane_a_0002').visible))
+      assert.ok(await p.evaluate(()=>preview.getObjectByName('Furious Advance smoke').visible))
       await capture('vault')
+      await p.evaluate(()=>window.age=520)
+      await p.waitForFunction(()=>preview.getObjectByName('Furious Advance flash')?.visible)
+      const counts=await p.evaluate(()=>['arc','dust','flash'].map(key=>{
+        const m=preview.getObjectByName('Furious Advance '+key)
+        return m.visible?m.geometry.drawRange.count/6:0
+      }))
+      assert.deepEqual(counts,reduced?[0,0,1]:[1,5,1])
+      await capture('impact')
       await p.evaluate(()=>window.age=750)
-      await p.waitForFunction(()=>!preview.getObjectByName('Furious Advance double').visible&&preview.getObjectByName('daoguang_van_07')?.visible)
+      await p.waitForFunction(()=>!preview.getObjectByName('Furious Advance double').visible&&
+        !preview.getObjectByName('Furious Advance smoke').visible&&!preview.getObjectByName('Furious Advance flash').visible)
       await p.evaluate(()=>window.age=null)
       const execute=canvas||quality==='high'
       await p.evaluate(async execute=>{

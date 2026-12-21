@@ -1,6 +1,6 @@
 import {doubleDuration} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
-import {staffRate,vaultDuration,vaultPreviewDuration} from './wukong.js'
+import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
 import {landing,slashContact} from './lu-bu.js'
@@ -47,7 +47,7 @@ export function meleeFraming(id,slot,t,aspect,remaining){
   }
 }
 
-export async function meleeStage(body,id,place,cudgel){
+export async function meleeStage(body,id,place,cudgel,vault){
   // The parent already mirrors the rig on X. Keep the second rig in the
   // same space and offset it to show the strike behind the vault.
   const double=id===167?prepareDouble(body.makeDouble()):null
@@ -110,7 +110,7 @@ export async function meleeStage(body,id,place,cudgel){
       else place('swing',0,1,0,2.7,fade(age-.55,.52),-1.4,age*7)
     }
   }
-  function monkey(slot,t,remaining,reduced){
+  function monkey(slot,t,remaining,reduced,camera){
     double.visible=slot===1&&remaining===0&&t>=0&&t<doubleDuration
     if(double.visible){
       animate(double,attack,t*staffRate,false,true)
@@ -118,16 +118,12 @@ export async function meleeStage(body,id,place,cudgel){
     }
     if(!slot){
       place('guard',0,.12,0,2.3,fade(t,.7),-Math.PI/2,t*4)
-    }else if(slot===1){
-      if(remaining){
-        const progress=ramp(t/vaultPreviewDuration(remaining))
-        place('vault',0,.28,-.5*progress,1,ramp(progress*4)*(1-progress*.7)).scale.set(19,38*progress,1)
-      }else place('swing',0,1.14,0,1,fade(t,vaultDuration),-.45,t*6).scale.set(27,27,1)
-    }else cudgel(t,0,.85,.4,0,reduced)
+    }else if(slot===1)vault.preview(t,remaining,double,camera,reduced)
+    else cudgel(t,0,.85,.4,0,reduced)
   }
   const cast=id===129?dian:id===123?halberd:monkey
-  return (slot,t,remaining,reduced)=>{
-    if(slot!=null&&t>=0)cast(slot,t,remaining,reduced)
+  return (slot,t,remaining,reduced,camera)=>{
+    if(slot!=null&&t>=0)cast(slot,t,remaining,reduced,camera)
     else if(double)double.visible=false
   }
 }

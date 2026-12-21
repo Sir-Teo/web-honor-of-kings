@@ -88,10 +88,11 @@ function vaultPoint(start,v,fraction){
   return destination(start,{x:start.x+v.x*fraction*5,y:start.y+v.y*fraction*5})
 }
 
-// Spell2_1 is an in-place crouch. Fit the approach to the trail's 260 ms
-// lifetime. The next clip starts when the front of the dash meets a unit.
+// Spell2_1 is an in-place crouch. The smoke can linger for another
+// 400 ms after the final puff, independently of the approach clock.
 export const approachDuration=.26
-const reach=6,lead=.7
+export const vaultReach=6
+const reach=vaultReach,lead=.7
 function firstContact(g,u,origin,v,from,until,visibleOnly){
   let victim,nearest=Infinity
   for(const e of g.enemies(u,7,origin)){
@@ -168,7 +169,7 @@ export function castWukong(g,u,i,v,hit){
     }
     return
   }
-  const wave=g.effect('vault',u,u,'#ffdc88',approachDuration,1.8)
+  const wave=g.effect('vault',u,u,'#ffdc88',approachDuration+.4,1.8)
   wave.monkey='vault'
   beginSweep(u,wave,v,reach,approachDuration)
   let covered=0

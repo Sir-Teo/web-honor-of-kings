@@ -211,6 +211,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
+  const particles=vertex&&mesh.userData.particleBatch&&vertex.array
   const mask=fx&&material.alphaMap&&material.alphaMap!==map&&diffuse(material.alphaMap.image)
   if(fx&&map?.matrixAutoUpdate)map.updateMatrix()
   const mat=fx&&map?.matrix.elements
@@ -267,6 +268,12 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
       bounds.right=Math.max(bounds.right,x1);bounds.bottom=Math.max(bounds.bottom,y1)
     }
     const du=(cy-ay)/det,dv=(ay-by)/det
+    // Each quad carries a single linear tint. Convert once per triangle
+    // like material.color and avoid interpolating four constant channels.
+    const cr=particles?Math.sqrt(particles[i*4]):red
+    const cg=particles?Math.sqrt(particles[i*4+1]):green
+    const cb=particles?Math.sqrt(particles[i*4+2]):blue
+    const ca=particles?particles[i*4+3]:1
     if(mip)selectMip(base,uv,i,j,k,du,dv,(ax-cx)/det,(bx-ax)/det,mip)
     for(let y=y0;y<=y1;y++){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
@@ -323,7 +330,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           depth[dst]=z
           continue
         }
-        let R=(map?color[src]:255)*red,G=(map?color[src+1]:255)*green,B=(map?color[src+2]:255)*blue
+        let R=(map?color[src]:255)*cr,G=(map?color[src+1]:255)*cg,B=(map?color[src+2]:255)*cb
         if(plates){
           // Match the shader before writing depth. The base body must
           // remain visible through gaps opened by the scrolling mask.
@@ -390,7 +397,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
               alpha*=f*f*(3-2*f)
             }else alpha*=wind ? .38+.62*mask.rgba[index+3]/255 : mask.rgba[index+1]/255
           }
-          if(vertex){
+          if(particles)alpha=Math.min(1,alpha*ca)
+          else if(vertex){
             const vtx=vertex.array,l=vertex.itemSize
             R*=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]
             G*=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
