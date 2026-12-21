@@ -92,6 +92,7 @@ export function rewardMinion(g,killer,m){
   for(const {hero,gold,xp} of shares){
     if(!gold)continue
     const earned=Math.floor(reward.gold*gold)
+    if(m.lane===1&&hero.hero?.lane==='Mid Lane')hero.midFarmAt=g.time
     hero.gold+=earned
     awardXP(g,hero,Math.round(reward.xp*xp))
     if(hero!==g.player)continue

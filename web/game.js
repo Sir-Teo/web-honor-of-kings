@@ -3,6 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
+import {midOrder} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
@@ -1618,7 +1619,8 @@ export class Match{
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
     if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
     const push=u.hero&&!call&&acePush(this,u)
-    if(call||push){
+    const trip=u.hero&&midOrder(this,u,call||push)
+    if(call||push||trip){
       u.gank=null
       u.camp=null
       if(defense&&recallToDefend(this,u))return
@@ -1657,13 +1659,14 @@ export class Match{
     }
     let holding=false
     // Hold the outer tower until the first wave catches up. Still defend close dives.
-    if(!call&&!push&&u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
+    if(!call&&!push&&!trip&&u.hero&&!u.camp&&u.step===4&&t<firstWave+20&&!u.joinedWave){
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
     let v=u.kind==='minion'?laneTarget(this,u):
-      assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
-    const laning=u.hero&&!call&&!push&&!holding&&!invader&&!u.camp
+      trip?trip.target:assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):
+      push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
+    const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!u.camp
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
       const minion=towerFarm(this,u,fallback)
@@ -1696,6 +1699,7 @@ export class Match{
     // At high attack speed the next attack can be ready before pulse three.
     // Leave emergency evasions, retreat calls and tower exits above this.
     if(u.swingMotion?.strafe!=null&&t<u.swingMotion.contact)return
+    if(trip&&!v){this.walkTo(u,trip.goal,dt,true);return}
     if(call&&!v){
       if(dist(u,call)>2.5)this.walkTo(u,call,dt)
       return
