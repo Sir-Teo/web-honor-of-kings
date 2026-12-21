@@ -1,0 +1,111 @@
+import {dist} from './kits.js'
+import {opponentLevel} from './difficulty.js'
+import {speedToward} from './movement.js'
+import {routeLength} from './nav.js'
+import {recallDuration} from './recall.js'
+import {targetable} from './targeting.js'
+import {activeCall} from './signals.js'
+import {covered} from './structures.js'
+
+// A broken inner tower opens the approach to high ground. Only act on
+// visible units, public structure damage and the fall of our own towers.
+function pressure(g,d,breaches){
+  let troops=0,heroes=0
+  for(const e of g.units){
+    if(e.team!==1-d.team||!e.hp||e.flight||(!e.hero&&e.kind!=='minion'))continue
+    const gap=dist(e,d)
+    if(gap>d.range+10||g.concealed(e,d.team))continue
+    if(e.hero)heroes++
+    else if(breaches?gap<=d.range||breaches.some(t=>t.lane===e.lane):d.lane===e.lane)troops++
+  }
+  const hit=d.underAttackUntil>g.time
+  if(!hit&&!troops)return
+  const score=(hit?20:0)+heroes*3+troops+1-d.hp/d.max
+  return {type:'gather',objective:d,x:d.x,y:d.y,score,heroes,hit}
+}
+
+function priority(g,team){
+  const base=g.bases[team]
+  const high=g.defenses.filter(d=>d.team===team&&d.tier===1)
+  const breaches=high.filter(d=>!d.hp)
+  if(breaches.length){
+    const threat=pressure(g,base,breaches)
+    if(threat)return threat
+    // Cover the short gap in vision between the last tower falling
+    // and the wave reaching the crystal's sight ring.
+    if(breaches.some(d=>d.destroyedAt>g.time-8))
+      return {type:'gather',objective:base,x:base.x,y:base.y}
+  }
+  let best
+  for(const d of high){
+    if(!d.hp||g.locked(d))continue
+    const threat=pressure(g,d)
+    if(threat&&(!best||best.score<threat.score))best=threat
+  }
+  return best
+}
+
+// Re-evaluate team assignments only three times a second. Keep a small
+// preference for a defender already en route to avoid swapping each tick.
+export function organizeDefense(g){
+  if(g.practice||g.nextDefenseCheck>g.time+1e-8)return
+  g.nextDefenseCheck=g.time+1/3
+  const previous=g.defenders
+  g.defenders=new Map()
+  for(const team of [0,1]){
+    if(!g.defenses.some(d=>d.team===team&&d.tier===2&&!d.hp))continue
+    const order=priority(g,team)
+    if(!order)continue
+    const d=order.objective,enemy=g.bases[1-team]
+    const race=!g.locked(enemy)&&covered(g,enemy)
+    const choices=[]
+    for(const u of g.heroes){
+      if(u.team!==team||!u.hp||u.retreat||activeCall(g,u)||opponentLevel(g,u)==='Easy')continue
+      if(race&&dist(u,enemy)<=enemy.range)continue
+      const gap=dist(u,d)
+      const cost=gap-(previous?.get(u)?.order.objective===d?4:0)
+      choices.push({u,cost,gap})
+    }
+    choices.sort((a,b)=>a.cost-b.cost)
+    let count=d.kind==='base'?choices.length:Math.min(4,1+order.heroes+(order.hit?1:0))
+    for(const {u,gap} of choices){
+      if(!count)break
+      // A distant player can ignore the fight. Reserve the response for
+      // a bot too. Only bot() consumes orders, never playerActions().
+      if(u!==g.player||gap<=d.range)count--
+      const speed=speedToward(g,u,d)
+      const recall=!u.recall&&gap>speed*recallDuration&&
+        routeLength(u,d)>speed*recallDuration+routeLength(u.spawn,d)
+      g.defenders.set(u,{life:u.life,order,recall})
+    }
+  }
+}
+
+export function defenseOrder(g,u){
+  const post=g.defenders?.get(u)
+  if(!post||post.life!==u.life||!post.order.objective.hp||activeCall(g,u))return
+  return post.order
+}
+
+export function recallToDefend(g,u){
+  if(!g.defenders.get(u)?.recall||u.lastFight>g.time-1||
+     g.shots.some(s=>s.v===u&&s.life===u.life&&!s.done))return false
+  if(g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,u)<=Math.max(12,e.range+2)&&
+     !g.concealed(e,u.team)))return false
+  return g.toggleRecall(u)
+}
+
+// Removing the attacking wave restores the structure's damage reduction.
+// Keep fighting local to the defense instead of chasing beyond the gate.
+export function defenseTarget(g,u,d){
+  let best,cost=Infinity
+  for(const e of g.units){
+    if(e.team!==1-u.team||(!e.hero&&e.kind!=='minion')||e.flight||
+       !targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time)continue
+    const gap=dist(e,d)
+    if(gap>d.range+2||dist(e,u)>14||g.concealed(e,u.team))continue
+    const score=(gap>d.range?40:0)+(e.hero?20:0)+dist(e,u)+e.hp/e.max
+    if(cost>score){best=e;cost=score}
+  }
+  return best
+}

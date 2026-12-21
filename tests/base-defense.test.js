@@ -1,0 +1,145 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {dist} from '../web/kits.js'
+import {sendSignal,activeCall} from '../web/signals.js'
+import {defenseOrder,defenseTarget,organizeDefense} from '../web/base-defense.js'
+import {recallDuration} from '../web/recall.js'
+
+function setup(team=0){
+  const g=new Match(heroes[0])
+  g.time=330
+  const base=g.bases[team]
+  const [high,inner,outer]=g.defenses.filter(d=>d.team===team&&d.lane===1)
+  inner.hp=outer.hp=0
+  const allies=g.heroes.filter(h=>h.team===team)
+  const u=allies.find(h=>h.hero.lane==='Jungle')
+  const enemy=g.heroes.find(h=>h.team!==team)
+  const m=Object.assign(g.add(1-team,'minion',high,2000,80,2),{lane:1})
+  const advance=()=>{g.time+=.4;organizeDefense(g)}
+  return {g,base,high,inner,allies,u,m,enemy,advance}
+}
+
+test('a locked gate or an unseen wave cannot summon defenders',()=>{
+  const {g,high,inner,allies,m,advance}=setup()
+  inner.hp=inner.max
+  advance()
+  assert.equal(g.defenders.size,0)
+  inner.hp=0
+  m.x=high.x+14
+  assert.equal(g.concealed(m,0),true)
+  advance()
+  assert.equal(g.defenders.size,0)
+  g.scouts=[{team:0,x:m.x,y:m.y,range:4,until:g.time+1}]
+  advance()
+  assert.equal(allies.filter(h=>h!==g.player&&defenseOrder(g,h)).length,1)
+  const responder=allies.find(h=>h!==g.player&&defenseOrder(g,h))
+  assert.equal(defenseOrder(g,responder).objective,high)
+  responder.life++
+  assert.equal(defenseOrder(g,responder),undefined)
+  g.scouts=[]
+  advance()
+  assert.equal(g.defenders.size,0)
+})
+
+test('both teams leave camps and take a real Recall when it saves travel time',()=>{
+  for(const team of [0,1]){
+    const {g,high,u,allies,advance}=setup(team)
+    for(const h of allies)if(h!==u)h.hp=0
+    const side=g.defenses.find(d=>d.team===team&&d.tier===3&&d.lane===2)
+    Object.assign(u,{x:side.x,y:side.y,camp:g.camps[0]})
+    advance()
+    assert.equal(defenseOrder(g,u).objective,high)
+    const before=[u.x,u.y]
+    g.bot(u,1/30)
+    assert.equal(u.camp,null)
+    assert.equal(u.recall,g.time+recallDuration)
+    assert.deepEqual([u.x,u.y],before)
+    g.hurt(g.heroes.find(h=>h.team!==team),u,100)
+    assert.equal(u.recall,0)
+    g.bot(u,1/30)
+    assert.equal(u.recall,0)
+    assert.ok(dist(u,high)<dist({x:before[0],y:before[1]},high))
+  }
+})
+
+test('an imminent shot or visible pursuer prevents a defensive Recall',()=>{
+  for(const mode of ['bolt','enemy']){
+    const {g,u,allies,enemy,advance}=setup()
+    for(const h of allies)if(h!==u)h.hp=0
+    Object.assign(u,{x:86,y:25})
+    if(mode==='bolt')g.shots.push({u:enemy,v:u,life:u.life})
+    else Object.assign(enemy,{x:83,y:25})
+    advance()
+    assert.ok(defenseOrder(g,u))
+    g.bot(u,1/30)
+    assert.equal(u.recall,0)
+  }
+})
+
+test('a tower loss rallies the team across the vision gap without revealing a hidden attacker',()=>{
+  const {g,high,m,base,u,advance}=setup()
+  advance()
+  high.hp=0;high.destroyedAt=g.time
+  m.hp=0
+  advance()
+  assert.equal(defenseOrder(g,u).objective,base)
+  g.time=high.destroyedAt+8
+  organizeDefense(g)
+  assert.equal(defenseOrder(g,u),undefined)
+  base.underAttackUntil=g.time+1
+  advance()
+  assert.equal(defenseOrder(g,u).objective,base)
+  assert.equal(defenseTarget(g,u,base),undefined)
+})
+
+test('clear the covering wave before dueling a diver on either side of the map',()=>{
+  for(const team of [0,1]){
+    const {g,high,u,m,enemy,advance}=setup(team)
+    Object.assign(u,{x:high.x,y:high.y+1})
+    Object.assign(enemy,{x:high.x,y:high.y+2})
+    m.x+=3
+    advance()
+    assert.equal(defenseTarget(g,u,high),m)
+    m.invulnerable=g.time+1
+    assert.equal(defenseTarget(g,u,high),enemy)
+    m.invulnerable=0
+    m.x=high.x+high.range+1
+    assert.equal(defenseTarget(g,u,high),enemy)
+    enemy.hp=0
+    m.hp=0
+    assert.equal(defenseTarget(g,u,high),undefined)
+  }
+})
+
+test('local orders override defense and automated rotations leave the player controls alone',()=>{
+  const {g,high,u,advance}=setup()
+  Object.assign(u,{x:high.x,y:high.y})
+  advance()
+  assert.ok(defenseOrder(g,u))
+  const before=[g.player.x,g.player.y]
+  g.playerActions(1/30)
+  assert.deepEqual([g.player.x,g.player.y],before)
+  assert.equal(g.player.recall,0)
+  assert.equal(g.call,undefined)
+  assert.ok(sendSignal(g,'retreat',u))
+  assert.ok(activeCall(g,u))
+  assert.equal(defenseOrder(g,u),undefined)
+  advance()
+  assert.equal(defenseOrder(g,u),undefined)
+})
+
+test('a hero finishing the opposing crystal with a wave stays in a simultaneous push',()=>{
+  const {g,u,high,advance}=setup()
+  const enemy=g.bases[1]
+  for(const d of g.defenses)if(d.team&&d.lane===1)d.hp=0
+  high.hp=0;high.destroyedAt=g.time
+  Object.assign(u,{x:enemy.x,y:enemy.y})
+  const cover=g.add(0,'minion',enemy,3000,1,1)
+  advance()
+  assert.equal(defenseOrder(g,u),undefined)
+  cover.hp=0
+  advance()
+  assert.equal(defenseOrder(g,u).objective,g.bases[0])
+})

@@ -67,6 +67,7 @@ import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall} from './signals.js'
+import {organizeDefense,defenseOrder,recallToDefend,defenseTarget} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
@@ -1610,8 +1611,9 @@ export class Match{
       if(u.roam?.skill)botRoam(this,u)
     }
     let invader
-    const assist=u.hero&&riverOrder(this,u)
-    const call=assist||u.hero&&activeCall(this,u)
+    const defense=u.hero&&defenseOrder(this,u)
+    const assist=!defense&&u.hero&&riverOrder(this,u)
+    const call=defense||assist||u.hero&&activeCall(this,u)
     if((u.hero?.id===169||u.hero?.id===112)&&coverFire(this,u,call))return
     if(u.hero&&!assist&&this.portal.open&&botPortal(this,u,dt,call))return
     if(u.hero&&u.common==='teleport'&&!assist&&botTeleport(this,u,call))return
@@ -1619,6 +1621,7 @@ export class Match{
     if(call||push){
       u.gank=null
       u.camp=null
+      if(defense&&recallToDefend(this,u))return
       if(call?.type==='retreat'||call?.type==='caution'){
         this.walkTo(u,home(u.team),dt)
         return
@@ -1658,7 +1661,7 @@ export class Match{
       u.joinedWave=this.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.lane===u.lane&&m.hp&&m.step===4)
       holding=!u.joinedWave
     }
-    let v=u.kind==='minion'?laneTarget(this,u):
+    let v=u.kind==='minion'?laneTarget(this,u):defense?defenseTarget(this,u,defense.objective):
       assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
     const laning=u.hero&&!call&&!push&&!holding&&!invader&&!u.camp
     const fallback=laning&&regroup(this,u,v)
@@ -1824,6 +1827,7 @@ export class Match{
     }
     roamTick(this,dt)
     trackCall(this)
+    organizeDefense(this)
     organizeRiver(this)
     this.collectDew()
     for(const path of this.paths)if(path&&path.until<=t)this.paths[path.team]=null
