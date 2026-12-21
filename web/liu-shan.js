@@ -12,7 +12,7 @@ const spinTicks=6
 // The hands reverse on frame 10 and meet on frame 14. The last trail
 // remains visible for another 20 frames after the cone hits.
 export const clawStart=10/30,clawContact=14/30,shieldDuration=3
-export const slamContact=20/30
+export const slamContact=20/30,slamDuration=80/60
 export const spinInterval=.5,spinPulseDuration=13/30
 export const spinDuration=spinTicks*spinInterval
 
@@ -91,7 +91,7 @@ export function advanceMech(g,u){
   }
   if(jump&&t>=jump.start+slamContact){
     u.mechJump=null
-    g.effect('hammer',jump,jump,'#ffdc8b',.42,3).mech=true
+    g.effect('hammer',jump,jump,'#ffdc8b',slamDuration,3).mech=true
     for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump.damage,false,jump.roll)
   }
   while(spin&&spin.count<spinTicks&&t>=spin.start+spinInterval*(spin.count+1)){

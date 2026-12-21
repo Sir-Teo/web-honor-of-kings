@@ -6476,22 +6476,6 @@
     "key": "71f3542103a8a824",
     "sha256": "06b4d9a261667d48c133393fff3b6c9b3121f6bf00fd3dd9149d538b7dafa2d1"
   },
-  "liu-shan/ground/Mesh": {
-    "key": "d36b3e81a1fd6ad3",
-    "sha256": "29ac203f6816ead4a044d94f0534ad7f5d991137c19c2820048907bba926d200"
-  },
-  "liu-shan/ground/Material": {
-    "key": "d5e3ad37671ff3d4",
-    "sha256": "abf64c5f553f385ef65b531d323164ecd4d3014ecf8123cb36469109ce6ab952"
-  },
-  "liu-shan/ground/Texture2D": {
-    "key": "d9f5c0c46b3daacb",
-    "sha256": "97aeabf13878d41ec4f85d0136bf001a405e4272f8e343577201358a5e37642d"
-  },
-  "liu-shan/ground/prefab": {
-    "key": "4321f36871fce0e3",
-    "sha256": "443195926beb85efb02adccb072a5acc3b3bb886bc93e7e663ce62518f77f117"
-  },
   "xiao-qiao/fan/Mesh": {
     "key": "80597ec4124c6435",
     "sha256": "1722d5ff060af8c814c7da88db1256cd2822f6d43534e7dd25670704187db99c"
@@ -23060,5 +23044,84 @@
   "liu-shan/warning/prefab": {
     "key": "73b442d9415f250f",
     "sha256": "db5250204be3c3e34cb12519ef8388bd0f21e56259df77dda4a33892acbf381c"
+  },
+  "liu-shan/impact/prefab": {
+    "key": "4321f36871fce0e3",
+    "sha256": "443195926beb85efb02adccb072a5acc3b3bb886bc93e7e663ce62518f77f117"
+  },
+  "liu-shan/impact-low/prefab": {
+    "key": "b5cbdd1e47512d80",
+    "sha256": "155633eba48b77996811712e3720d0e5852f04540c69abbcca85cefd195e50da"
+  },
+  "liu-shan/impact/Controller": {
+    "key": "0dfc6f2f7fd8ca0b",
+    "sha256": "6045fc5246633d0550dca79f39473b06b37be8fe7479eed7d68f81d998cde2fb"
+  },
+  "liu-shan/impact/AnimationClip": {
+    "key": "1a6feab5081b8027",
+    "sha256": "c19f046e7019655bd8fa91f66becd19ee68204a0b64be129f33f0b4a0b512b79"
+  },
+  "liu-shan/impact/dome/Texture2D": {
+    "key": "cfc34ecdfda4b663",
+    "sha256": "b398fe4f2833d7c6b8eaa5a20ab22031ed7a41ff14db04917d8182fffe0fea4d"
+  },
+  "mech-dome.png": {
+    "key": "f48d49dc66c7fe0b",
+    "sha256": "ab0e50285ee72ee03812d634645a8aa7f6636132db11de537bcf5240a7fa7838",
+    "match": "visual"
+  },
+  "liu-shan/impact/cracks/Texture2D": {
+    "key": "50ca261b024cc15e",
+    "sha256": "b8edff989ba58c0d0ba7b9b8ee87ff5e8ad49d75cc7a9dd27631a8a439bcbd77"
+  },
+  "mech-cracks.png": {
+    "key": "f3c96ff5c14f9167",
+    "sha256": "8bc7d8122b2cfe42efbeb8986be6fe96d49869ca8eca2d26592361728119174c",
+    "match": "visual"
+  },
+  "liu-shan/impact/smoke/Texture2D": {
+    "key": "66154b54744bc5b2",
+    "sha256": "a207708c1484a76494ec1330f014503a0d6afb90a9a9e28a766546fd08997dbf"
+  },
+  "mech-smoke.png": {
+    "key": "42e035b850662890",
+    "sha256": "3785603529c4768e5d27355680917b5ac70d29af9de3de477f4dcf44058b524b",
+    "match": "visual"
+  },
+  "liu-shan/impact/slam-crater/Texture2D": {
+    "key": "d9f5c0c46b3daacb",
+    "sha256": "97aeabf13878d41ec4f85d0136bf001a405e4272f8e343577201358a5e37642d"
+  },
+  "liu-shan/impact/level-glow_shan/Texture2D": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
+  },
+  "liu-shan/impact/dome/Material": {
+    "key": "68b54a557aa96954",
+    "sha256": "6dc81cde6d8ad362e64afc6c35072f9ba4cd7323015e28fa895e73fa06a665a3"
+  },
+  "liu-shan/impact/dome/Mesh": {
+    "key": "d41fca4a065fb612",
+    "sha256": "38079ddcd4df320ec2da1f4f75bc5e7596011a47d022522cc1698a88d5e436dc"
+  },
+  "liu-shan/impact/cracks/Material": {
+    "key": "8e172ac9dcec9e94",
+    "sha256": "25fe67b35cb3fc8ee373f6740c4ec7685f35dd7279c08c24cd8f3dc8797f0416"
+  },
+  "liu-shan/impact/cracks/Mesh": {
+    "key": "2c59d080fe7e88e1",
+    "sha256": "cb0e0b7e3362ec7860e477ace0f3d197fbfc8257992be53b4925099f44decc31"
+  },
+  "liu-shan/impact/slam-crater/Material": {
+    "key": "d5e3ad37671ff3d4",
+    "sha256": "abf64c5f553f385ef65b531d323164ecd4d3014ecf8123cb36469109ce6ab952"
+  },
+  "liu-shan/impact/slam-crater/Mesh": {
+    "key": "d36b3e81a1fd6ad3",
+    "sha256": "29ac203f6816ead4a044d94f0534ad7f5d991137c19c2820048907bba926d200"
+  },
+  "liu-shan/impact/level-glow_shan/Material": {
+    "key": "ef917ce65d321b9c",
+    "sha256": "4fcf69aa7f70c0a0bec5d4046bc58b2ce1779d11201957180409c72da1f13d20"
   }
 }

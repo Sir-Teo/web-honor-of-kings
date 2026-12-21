@@ -35,7 +35,7 @@ def image(name,pair=None,group='rotor'):
     file='mech-'+name+'.png'
     raw=source(file,stream)
     w,h=tex.m_Width,tex.m_Height
-    assert len(raw)==tex.m_StreamData.size and w==h
+    assert len(raw)==tex.m_StreamData.size
     if tex.m_TextureFormat==50:
         pic=astc(raw,w,h,(6,6))
     else:

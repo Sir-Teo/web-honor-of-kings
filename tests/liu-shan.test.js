@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {mechSpeed,repairAmount,mechTargets,spinPulseDuration} from '../web/liu-shan.js'
+import {clawStart,clawContact,mechSpeed,repairAmount,mechTargets,slamDuration,spinPulseDuration} from '../web/liu-shan.js'
+
+const skills=JSON.parse(readFileSync(new URL('../web/assets/liu-shan.json',import.meta.url)))
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===114)),u=g.player,e=g.heroes[5]
@@ -33,6 +35,14 @@ test('Overcharge speed falls over three seconds and the slam impacts on the 20th
   assert.equal(e.launchedUntil,g.time+1)
   assert.equal(e.stun,e.launchedUntil)
   assert.equal(u.mechJump,null)
+  const impact=g.fx.find(f=>f.mech&&f.kind==='hammer')
+  assert.equal(impact.duration,slamDuration)
+  const {rate,layers}=skills.ground
+  assert.equal(rate,60)
+  assert.equal((layers.cracks.frames.length-1)/rate,impact.duration)
+  assert.equal(layers.cracks.frames.at(-1)[5],1)
+  assert.ok(layers.cracks.frames[10][5]<layers.cracks.frames[0][5])
+  assert.equal(layers.dome.frames.at(-1)[4],0)
 })
 
 test('Robo Smash is a forward cone, checks positions on impact and respects spell blocks',()=>{
@@ -83,9 +93,27 @@ test('spin hits six times and slows once per second while Overcharge remains usa
   assert.equal(e.mechSlow,0)
 })
 
+test('Robo Smash keeps both sweeps through contact and lets the wind finish after the hit',()=>{
+  const {g,u,frames}=scene()
+  const {rate,layers}=skills.claw
+  g.cast(u,1,{x:1,y:0})
+  frames(13)
+  assert.ok(u.claw)
+  frames(1)
+  const hit=g.fx.find(f=>f.mech&&f.kind==='sector')
+  assert.ok(Math.abs(hit.start-clawContact)<1e-6)
+  const elapsed=clawContact-clawStart
+  const contact=Math.round(elapsed*rate)
+  for(const layer of Object.values(layers)){
+    assert.ok(layer.frames[contact][7]>0)
+    assert.equal(layer.frames.at(-1)[7],0)
+  }
+  assert.equal(contact+Math.round(hit.duration*rate),layers.wind.frames.length-1)
+})
+
 test('each spinning hit starts one full APK pulse, including the sixth at the end of the cast',()=>{
   const {g,u,frames}=scene()
-  const {rotor:{pulse}}=JSON.parse(readFileSync(new URL('../web/assets/liu-shan.json',import.meta.url)))
+  const {rotor:{pulse}}=skills
   assert.equal(spinPulseDuration,(pulse.frames.length-1)/pulse.rate)
   assert.ok(pulse.glow.delay+pulse.glow.life<spinPulseDuration)
   const rings=()=>g.fx.filter(f=>f.kind==='ring'&&f.mech)

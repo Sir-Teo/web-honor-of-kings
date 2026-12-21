@@ -208,6 +208,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const rotor=mask&&mesh.userData.rotor
   const colorMask=mask&&mesh.userData.mechColorMask
   const distortion=colorMask&&mesh.userData.maskDistortion
+  const dissolve=mask&&mesh.userData.dissolve
   const sampleCutoff=fx&&mesh.userData.sampleCutoff
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
@@ -340,10 +341,12 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
               G*=mask.rgba[index+1]/255
               B*=mask.rgba[index+2]/255
               alpha*=mask.rgba[index+3]/255
-            }else if(rotor){
-              const dissolve=Math.min(1,Math.max(0,(mask.rgba[index]/255-rotor.threshold)/rotor.range))
-              if(rgba[src+3]/255*dissolve<rotor.cutoff)continue
-              alpha*=dissolve
+            }else if(rotor||dissolve){
+              const threshold=rotor?rotor.threshold:dissolve.x
+              const range=rotor?rotor.range:dissolve.y
+              const amount=Math.min(1,Math.max(0,(mask.rgba[index]/255-threshold)/range))
+              if(rotor&&rgba[src+3]/255*amount<rotor.cutoff)continue
+              alpha*=amount
             }else if(crystal){
               // Match the golem highlight shader's smoothstep on the moving green mask.
               const f=Math.min(1,Math.max(0,(mask.rgba[index+1]/255-crystal.threshold)/crystal.width))

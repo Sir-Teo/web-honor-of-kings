@@ -201,7 +201,7 @@ export async function stageEffects(body,id,quality){
     if(!slot){
       if(leftClips>0)pools.skills.charge(elapsed,null,camera,reduced?.matches)
       else if(t<slamContact)pools.skills.warning(t,null,reduced?.matches)
-      else if(t<1.12)place('ground',0,.09,1.45,1.8+t,fade(t-slamContact,.45))
+      else pools.ground.draw(t-slamContact,null,reduced?.matches)
     }else if(slot===1){
       pools.skills.smash(t,null,null,reduced?.matches)
     }else{

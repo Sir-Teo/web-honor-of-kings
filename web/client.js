@@ -19,7 +19,7 @@ import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
-import {spinDuration,spinPulseDuration} from './liu-shan.js'
+import {slamContact,slamDuration,spinDuration,spinPulseDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
@@ -594,7 +594,8 @@ function draft(library=false,setup){
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
     const lingering=starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
-      spinning&&t<spinDuration+spinPulseDuration
+      spinning&&t<spinDuration+spinPulseDuration||
+      pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)
     // Let the effect carry over to basic attack previews. Switching away
     // before contact must not give the next attack an enchanted weapon.

@@ -1,13 +1,9 @@
-"""Liu Shan skill meshes and material references from the LOD3 prefabs."""
+"""Export both mobile tiers of Liu Shan's three skill effects."""
 from mech_spin import export_spin
-from mech_skills import export_claw,export_shield,export_warning
-from effect_mesh import effect_mesh
+from mech_skills import export_claw,export_shield,export_warning,export_impact
 from export import out,json
 
 def export_liu_shan():
-    parts={'rotor':export_spin(),'claw':export_claw(),'charge':export_shield(),'warning':export_warning()}
-    for name,prefab,mesh,material,tex in [
-        ('ground','4321f36871fce0e3','d36b3e81a1fd6ad3','d5e3ad37671ff3d4','d9f5c0c46b3daacb'),
-    ]:
-        parts[name]=effect_mesh('liu-shan/'+name,prefab,mesh,material,tex)
+    parts=dict(rotor=export_spin(),claw=export_claw(),charge=export_shield(),
+        warning=export_warning(),ground=export_impact())
     (out/'liu-shan.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')

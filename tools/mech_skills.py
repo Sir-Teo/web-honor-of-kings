@@ -40,10 +40,14 @@ def curves(clip,name):
     # The controller includes tracks for emitters removed in the mobile
     # prefabs. Resolve each material by its object path and property.
     path=crc32(name.encode())
-    channels={attr:col for col,((k,attr),kind) in enumerate(clip['tracks']) if k==path}
-    assert channels and all(kind=='scalar' for _,kind in clip['tracks'])
+    channels={}
+    col=0
+    for (k,attr),kind in clip['tracks']:
+        if k==path:channels[attr]=col
+        col+=1 if kind=='scalar' else 4 if kind=='quaternion' else 3
+    assert channels and col==len(clip['rows'][0])
     def value(row,label,default,index=None):
-        tag=crc32(label.encode())
+        tag=crc32(label.encode()) if isinstance(label,str) else label
         if index is not None:tag=tag&0xfffffff|index<<28
         return row[channels[tag]] if tag in channels else default
     return value
@@ -173,4 +177,67 @@ def export_warning():
             assert maps['_MainTex'].m_Texture.path_id==ids[key]
             layer.update(cutoff=numbers['_CutOff'],gain=numbers['_TintColorMultiplier'])
         result[key]=layer
+    return result
+
+def export_impact():
+    path='impact/'
+    nodes,parts=prefab('impact','4321f36871fce0e3')
+    _,low=prefab('impact-low','b5cbdd1e47512d80')
+    root='LiuChan_attack01_spell02 (2)'
+    ctrl=read('0dfc6f2f7fd8ca0b',path+'Controller','AnimatorController')
+    for group in (parts,low):
+        assert group[root]['Animator'].read().m_Controller.path_id==ctrl.path_id
+    raw=source('liu-shan/impact/AnimationClip','1a6feab5081b8027')
+    assert pack('<q',next(iter(UnityPy.load(raw).objects)).path_id) in ctrl.get_raw_data()
+    clip=decode(raw,{},ui=True)
+    assert clip['rate']==60
+    result=dict(rate=clip['rate'],height=nodes[root]['position'][1],layers={})
+    ids={k:image(k,pair,'impact') for k,pair in {
+        'dome':('cfc34ecdfda4b663','f48d49dc66c7fe0b'),
+        'cracks':('50ca261b024cc15e','f3c96ff5c14f9167'),
+        'smoke':('66154b54744bc5b2','42e035b850662890')}.items()}
+    # The crater and light are also bound by Lian Po's Tremor.
+    for key,tex in [('slam-crater','d9f5c0c46b3daacb'),('level-glow_shan','dd92e8c1afa35446')]:
+        ids[key]=read(tex,path+key+'/Texture2D','Texture2D').path_id
+    for name,key,mat,mesh in [
+        ('qiu','dome','68b54a557aa96954','d41fca4a065fb612'),
+        ('ms_CPmj_yl_007','cracks','8e172ac9dcec9e94','2c59d080fe7e88e1'),
+        ('dilie','slam-crater','d5e3ad37671ff3d4','d36b3e81a1fd6ad3'),
+        ('glow_b','level-glow_shan','ef917ce65d321b9c',None)]:
+        prefix=path+key
+        material=read(mat,prefix+'/Material','Material')
+        obj=read(mesh,prefix+'/Mesh','Mesh') if mesh else None
+        props=material.read().m_SavedProperties
+        maps,colors,numbers=map(dict,(props.m_TexEnvs,props.m_Colors,props.m_Floats))
+        main=maps['_MainTex']
+        assert main.m_Texture.path_id==ids[key]
+        particle='ParticleSystem' in parts[name]
+        for group in (parts,) if particle else (parts,low):
+            renderer=group[name]['ParticleSystemRenderer' if particle else 'MeshRenderer'].get_raw_data()
+            assert unpack_from('<q',renderer,124)[0]==material.path_id
+            if particle:assert unpack_from('<i',renderer,180)[0]==(4 if obj else 2)
+            if obj:assert pack('<q',obj.path_id) in (renderer if particle else group[name]['MeshFilter'].get_raw_data())
+        v=curves(clip,name) if name!='glow_b' else None
+        layer=dict(map=key if particle else 'mech-'+key,low=name in low,
+            position=nodes[name]['position'],rotation=nodes[name]['rotation'],gain=numbers['_TintColorMultiplier'],
+            uv=[main.m_Scale.x,main.m_Scale.y,main.m_Offset.x,main.m_Offset.y],frames=[])
+        if obj:layer['shape'],_=effect_geometry(obj.read(),vertex_alpha=key!='cracks')
+        if particle:
+            p=parts[name]['ParticleSystem'].read()
+            a=p.InitialModule
+            layer.update(**gradient_keys(p),life=a.startLifetime.scalar,width=[[0,a.startSize.scalar]])
+        if key=='cracks':
+            mask=maps['_DissolveTex']
+            assert mask.m_Texture.path_id==ids['smoke']
+            layer.update(mask='mech-smoke',range=numbers['_dissolveThresholdRange'],
+                maskUV=[mask.m_Scale.x,mask.m_Scale.y,mask.m_Offset.x,mask.m_Offset.y])
+        tint=colors['_TintColor']
+        for i,row in enumerate(clip['rows']):
+            size=1 if particle else v(row,3,None)
+            rgba=[v(row,'_TintColor',x,j+4) if v else x for j,x in enumerate((tint.r,tint.g,tint.b,tint.a))]
+            threshold=v(row,'_dissolveThreshold',0,8) if key=='cracks' else 0
+            layer['frames'].append([size,*rgba,threshold])
+            if (particle and i>=clip['rate']*layer['life']) or not rgba[3] or threshold>=1:break
+        result['layers'][key]=layer
+    assert len(result['layers']['cracks']['frames'])==81
     return result

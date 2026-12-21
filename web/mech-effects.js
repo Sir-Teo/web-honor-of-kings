@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {loadImpact} from './mech-impact.js'
 import {inSight} from './vision.js'
 import {loadPulse,loadRotor} from './mech-spin.js'
 import {loadMechSkills} from './mech-skills.js'
@@ -8,24 +8,17 @@ import {clawContact,shieldDuration} from './liu-shan.js'
 export async function mechPools(scene,quality){
   const loader=new T.TextureLoader()
   const base=fetch('assets/liu-shan.json').then(r=>r.json())
-  const [data,rotor,pulse,skills,impact]=await Promise.all([
-    base,base.then(d=>loadRotor(scene,d.rotor,quality,loader)),
+  const [rotor,pulse,skills,ground]=await Promise.all([
+    base.then(d=>loadRotor(scene,d.rotor,quality,loader)),
     base.then(d=>loadPulse(scene,d.rotor.pulse,quality,loader)),
     base.then(d=>loadMechSkills(scene,d,quality,loader)),
-    loader.loadAsync('assets/hammer-impact.png')
+    base.then(d=>loadImpact(scene,d.ground,quality,loader))
   ])
-  return {rotor,pulse,skills,ground:effectPool(scene,data.ground,impact,{blending:T.AdditiveBlending})}
+  return {rotor,pulse,skills,ground}
 }
 
 export async function mechEffects(scene,game,camera){
   const pools=await mechPools(scene,game.settings.quality)
-  function place(name,p,y,yaw,size,opacity){
-    const m=pools[name].take(opacity)
-    m.position.set(p.x,y,p.y)
-    m.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    m.scale.setScalar(size)
-    return m
-  }
   return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false,models)=>{
     const t=game.time
     for(const u of game.heroes){
@@ -45,7 +38,7 @@ export async function mechEffects(scene,game,camera){
       if(!f.mech||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue
-      if(f.kind==='hammer')place('ground',f.p,.16,0,3+1.1*a,1-a*a)
+      if(f.kind==='hammer')pools.ground.draw(now-f.start,f.p,reduced)
       if(f.kind==='ring')pools.pulse.draw(now-f.start,f.p,camera,reduced)
       if(f.kind==='sector')pools.skills.smash(now-f.start+clawContact,f.p,f.end,reduced)
     }
