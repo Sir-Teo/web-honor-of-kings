@@ -111,6 +111,7 @@ test('a jungler intercepts an invader then resumes the same camp after losing vi
 test('junglers avoid unsupported dives, then engage when an allied wave arrives',()=>{
   const {g,u,e,act}=duel(167,5.8)
   const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+  tower.y=44
   assert.ok(Math.hypot(u.x-tower.x,u.y-tower.y)>tower.range)
   assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)<tower.range)
   const camp=g.camps[0]
@@ -129,6 +130,7 @@ test('junglers avoid unsupported dives, then engage when an allied wave arrives'
 test('Wukong checks the space beyond a target outside the tower ring',()=>{
   const {g,u,e,act}=duel(167,5.8)
   const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
+  tower.y=44
   u.x=46;e.x=51.8
   assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)>tower.range)
   act()
@@ -284,8 +286,8 @@ test('ranged bots finish the last shot before stepping away and fire again on sc
 })
 
 test('spacing respects difficulty, range and close combat kits',()=>{
-  for(const [id,d,level,move] of [[169,3,'Easy',false],[169,6.6,'Standard',false],
-    [169,6.6,'Hard',true],[169,8,'Hard',false],[537,3,'Hard',false],[166,3,'Hard',false]]){
+  for(const [id,d,level,move] of [[169,3,'Easy',false],[169,5.5,'Standard',false],
+    [169,5.5,'Hard',true],[169,8,'Hard',false],[537,3,'Hard',false],[166,3,'Hard',false]]){
     const {g,u,e,act}=duel(id,d)
     g.difficulty=level
     u.ranks=[0,0,0]
@@ -316,7 +318,7 @@ test('spacing avoids unsupported tower range, visible warnings and a second visi
 
 test('Hou Yi sets up the slow first or immediately fires a primed Volley at boosted range',()=>{
   for(const primed of [false,true]){
-    const {g,u,act}=duel(169,10.8)
+    const {g,u,act}=duel(169,9.1)
     u.cd[2]=g.time+10
     Object.assign(u,{daybreakUntil:g.time+5,chastise:primed?3:0,chastiseUntil:g.time+3})
     act()
@@ -365,7 +367,7 @@ test('a bot holds Ram when the dash would overshoot a safe target into an uncove
   for(const mode of ['unsupported','covered','disabled','manual']){
     const {g,u,e,act}=duel(105,4)
     const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
-    Object.assign(tower,{x:66,y:50})
+    Object.assign(tower,{x:55+tower.range,y:50})
     u.ranks=[1,0,0]
     assert.ok(tower.x-e.x>tower.range)
     if(mode==='covered')g.add(0,'minion',tower,3000,20,2)
@@ -385,11 +387,11 @@ test('bot landing checks distinguish area casts and leaps from projectiles and s
   for(const [id,slot] of [[105,2],[123,2],[117,0],[537,0],[153,2],[538,1],[538,2],[166,2],[174,2],[129,2]]){
     const {g,u,e}=duel(id,4.5)
     const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
-    Object.assign(tower,{x:64,y:50})
+    Object.assign(tower,{x:53+tower.range,y:50})
     const aim={x:1,y:0,distance:4.5}
     assert.equal(unsafeEngage(g,u,slot,aim),true,id+' '+slot)
     if(id===129){
-      tower.x=65
+      tower.x=54+tower.range
       assert.ok(tower.x-e.x<tower.range)
       assert.equal(unsafeEngage(g,u,slot,aim),false)
     }
@@ -404,7 +406,7 @@ test('bot landing checks distinguish area casts and leaps from projectiles and s
 test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
   const {g,u,e}=duel(105,4.5)
   const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
-  Object.assign(tower,{x:65,y:50,next:g.time})
+  Object.assign(tower,{x:54+tower.range,y:50,next:g.time})
   const wave=g.add(0,'minion',tower,3000,20,2)
   tower.focus=wave
   const risk=()=>unsafeEngage(g,u,0,{x:1,y:0,distance:4.5},e)
@@ -439,7 +441,7 @@ test('a bot retreats before the last covering minion falls and waits beyond the 
     const {g,u,act}=duel(169)
     const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
     const outside=state==='outside'
-    Object.assign(u,{x:tower.x-(outside?8:4),y:tower.y+(outside?8:4)})
+    Object.assign(u,{x:tower.x-(outside?6.7:4),y:tower.y+(outside?6.7:4)})
     const m=g.add(0,'minion',{x:tower.x-1,y:tower.y+1},450,0,1)
     tower.focus=m
     tower.next=g.time+.4

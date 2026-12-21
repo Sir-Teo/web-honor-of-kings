@@ -148,14 +148,14 @@ test('crystal combat postpones recovery, which caps at full health',()=>{
 test('lane bot waits for a wave, advances with cover and retreats under fire',()=>{
   const {g,tower,minion}=push()
   const u=g.heroes.slice(1,5).find(h=>h.hero.lane!=='Jungle')
-  Object.assign(u,{x:tower.x-8.5,y:tower.y+8.5,lane:1,step:5})
+  Object.assign(u,{x:tower.x-7,y:tower.y+7,lane:1,step:5})
   minion.hp=0
   g.bot(u,.05)
-  assert.equal(u.x,tower.x-8.5)
+  assert.equal(u.x,tower.x-7)
   minion.hp=minion.max
   g.defend(tower)
   g.bot(u,.05)
-  assert.ok(u.x>tower.x-8.5)
+  assert.ok(u.x>tower.x-7)
   u.x=tower.x-6;u.y=tower.y+6;tower.focus=u
   g.bot(u,.05)
   assert.ok(u.x<tower.x-6)

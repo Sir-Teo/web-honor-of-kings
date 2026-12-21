@@ -104,7 +104,7 @@ test('a regrouping hero steps back inside XP range during Dew or Recovery withou
     const {g,u,enemy,creep}=lane()
     const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
     const m=creep(60.5,100)
-    Object.assign(tower,{x:51,y:50,focus:m})
+    Object.assign(tower,{x:52,y:50,focus:m})
     Object.assign(u,{hp:u.max*(mode==='critical'?.24:.5),regroupUntil:83,
       dewUntil:mode==='expired'||mode==='recovery'?80:85,recoverUntil:mode==='recovery'?85:0,recoveryReady:100})
     enemy.x=mode==='dive'?56:63
@@ -157,7 +157,7 @@ test('a marksman trading under tower walks into range of a lone caster between s
     const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
     Object.assign(tower,{x:mode==='edge'?40:46,y:50,stun:mode==='disabled'?81:0})
     for(const d of g.defenses)if(d.team!==u.team)d.hp=0
-    enemy.x=58.9
+    enemy.x=u.x+u.range-.1
     const m=creep(61.5,500)
     const other=g.heroes[6]
     if(mode==='close'||mode==='hidden')Object.assign(other,{x:53,y:50})

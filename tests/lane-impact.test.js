@@ -80,7 +80,7 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
 
 test('ignore spent projectiles, old lives and future hits outside the short timing window',()=>{
   const {g,u,m,d}=setup()
-  const shot={u:g.defenses.find(a=>a.kind==='tower'&&a.team===u.team),v:m,life:m.life,x:58,y:50,speed:30,damage:60}
+  const shot={u:g.defenses.find(a=>a.kind==='tower'&&a.team===u.team),v:m,life:m.life,x:m.x-1.5,y:50,speed:30,damage:60}
   g.shots.push({...shot,done:true},{...shot,life:-1},{...shot,speed:1})
   m.hp=120
   assert.deepEqual(laneForecast(g,u,m,d,90),{hp:120,wait:false})

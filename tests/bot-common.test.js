@@ -87,7 +87,7 @@ test('a tower target can escape without an enemy hero nearby',()=>{
 test('a bot saves Flash if four units cannot get it out of tower range',()=>{
   const {g,u,enemy,act}=fight('flash')
   const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
-  Object.assign(u,{x:56,y:46,hp:u.max*.2})
+  Object.assign(u,{x:58,y:45,hp:u.max*.2})
   Object.assign(enemy,{x:90,y:10})
   tower.focus=u
   assert.ok(dist(u,tower)+4<tower.range)

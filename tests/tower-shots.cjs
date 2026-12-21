@@ -48,7 +48,7 @@ async function main(){
           window.tower=this.defenses.find(u=>u.team===(flat?0:1)&&u.tier===3&&u.lane===1)
           const target=flat?this.heroes[5]:this.player
           if(flat)Object.assign(this.player,{x:tower.x+3,y:tower.y+2})
-          Object.assign(target,{x:tower.x+(flat?8:-8),y:tower.y+(flat?-5:5)})
+          Object.assign(target,{x:tower.x+(flat?7:-7),y:tower.y+(flat?-5:5)})
           Object.assign(tower,{focus:target,focusAt:9,chain:2})
           this.attack(tower,target)
           for(let i=0;i<7;i++)tick.call(this,1/30)

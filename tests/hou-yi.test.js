@@ -226,16 +226,16 @@ test('a point-blank hero can intercept at frame nine, never before the draw comp
 test('the Daybreak boost extends all three Volley targets for its five-second duration',()=>{
   for(const id of [1141,1156]){
     const {g,p,e,step}=duel()
-    const a=g.add(1,'minion',{x:30.5,y:50},2000,1,1)
-    const b=g.add(1,'minion',{x:31.25,y:50},2000,1,1)
-    const c=g.add(1,'minion',{x:31.251,y:50},2000,1,1)
+    const a=g.add(1,'minion',{x:29,y:50},2000,1,1)
+    const b=g.add(1,'minion',{x:29.5,y:50},2000,1,1)
+    const c=g.add(1,'minion',{x:29.51,y:50},2000,1,1)
     Object.assign(p,{chastise:3,chastiseUntil:3,activeItem:id,face:{x:-1,y:0}})
     g.input.hover=e
     assert.ok(g.cast(p,0))
     step(6)
     assert.equal(targetMarker(g).volley,undefined)
     assert.ok(useActive(g,p))
-    assert.equal(g.attackReach(p),11.25)
+    assert.equal(g.attackReach(p),9.5)
     assert.deepEqual(targetMarker(g).volley,[a,b])
     g.attack(p,e)
     assert.deepEqual(g.shots.map(s=>s.v),[e,a,b])

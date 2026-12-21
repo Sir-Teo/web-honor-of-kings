@@ -159,7 +159,7 @@ export class Match{
       lanes.forEach((path,lane)=>{
         for(let tier=1;tier<=3;tier++){
           const site=path[team?8-tier:tier]
-          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],towerAttack(tier,0),11),{lane,tier,yaw:site.yaw,shield:0,plates:0})
+          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],towerAttack(tier,0),890/movementScale),{lane,tier,yaw:site.yaw,shield:0,plates:0})
         }
       })
       teams[team].forEach((hero,i)=>{

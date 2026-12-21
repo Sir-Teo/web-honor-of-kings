@@ -83,7 +83,7 @@ test('only the traveled corridor buffs friendly heroes and ordinary Vanguards fo
   g.hurt(enemy,u,100)
   assert.equal(u.hp,before-90)
   const tower=g.defenses.find(v=>v.team===1&&v.lane===1&&v.tier===3)
-  Object.assign(u,{x:52,y:48})
+  Object.assign(u,{x:54,y:46})
   assert.ok(onPath(g,u))
   g.hurt(u,tower,1000)
   assert.equal(tower.max-tower.hp,1045)
