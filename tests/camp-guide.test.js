@@ -85,3 +85,38 @@ test('camp details hide unwitnessed deaths and include only the visible part of 
   c.wild.observedClear=true
   assert.equal(campDetails(g,c).state,'Spawns in 70s')
 })
+
+test('the map prices the full camp at kill time even for old spawns or hidden members',()=>{
+  for(const [time,buff,gold,xp] of [
+    [60,'azure',102,120],[89.99,'crimson',102,120],[90-1e-10,'azure',103,128],
+    [600,'azure',127,270],[720,'azure',133,270],[1200,'azure',133,270],
+    [720,'boar',77,180],[720,'bear',75,236]
+  ]){
+    const g=new Match(heroes[1]),p=g.player
+    const camp=g.camps.find(m=>m.buff===buff)
+    const pack=camp.wild?.pack??[camp]
+    g.time=30
+    for(const m of pack)g.golem(m,0)
+    g.time=time
+    g.concealed=()=>true
+    const before=p.gold
+    for(const m of pack){
+      assert.equal(campDetails(g,camp).gold,gold)
+      g.hurt(p,m,1e6,false,true)
+    }
+    assert.equal(p.gold-before,gold,buff+' at '+time)
+    assert.equal(p.xp,xp)
+  }
+})
+
+test('sharing and jungle gear apply once to the grown reward for a fresh spawn',()=>{
+  const g=new Match(heroes[1]),[p,a]=g.heroes,c=g.camps[0]
+  g.time=720
+  g.golem(c,0)
+  Object.assign(p,c.spawn,{jungle:{tier:2},gold:0})
+  Object.assign(a,c.spawn,{gold:0})
+  g.hurt(p,c,1e6,false,true)
+  assert.deepEqual([p.gold,a.gold],[138,71])
+  assert.deepEqual([p.xp,a.xp],[281,216])
+  assert.equal(g.fx.find(f=>f.kind==='gold').text,'+138g')
+})

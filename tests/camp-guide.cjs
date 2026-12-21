@@ -77,11 +77,13 @@ async function run(){
       await press('#play')
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.player)
+      await p.evaluate(()=>game.time=720)
       await press('#score')
       await press('[data-panel="2"]')
       await press('[data-jungle]')
       await press('[data-camp="bear"]')
       await inspect('walk')
+      assert.match(await p.textContent('.campInfo'),/75 solo gold/)
       await press('[data-start]')
       assert.ok(await p.evaluate(()=>{
         const site=game.camps.find(c=>c.side===0&&c.buff==='bear').spawn

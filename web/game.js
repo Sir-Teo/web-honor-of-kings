@@ -70,7 +70,7 @@ import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
 import {rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
-import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
+import {shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
@@ -85,7 +85,7 @@ import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
-import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
+import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {brush,concealed,exposeAttack} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
@@ -834,7 +834,7 @@ export class Match{
       if(v.boss)return claimBoss(this,u,v)
       v.deadUntil=this.time+v.respawn
       v.aggro=null
-      const earned=monsterReward(this,u,v,102,120)
+      const earned=payCamp(this,u,v)
       if(alive(u)){
         restore(this,u,225)
         u[v.buff]=this.time+golemBuffDuration

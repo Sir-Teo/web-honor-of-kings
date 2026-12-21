@@ -27,7 +27,20 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score time')
       let send
-      if(touch){
+      const tap=touch&&process.env.WEBKIT==='1'
+      await p.evaluate(()=>{
+        window.stepSecond=()=>{
+          advance(.55)
+          for(let i=0;i<9;i++)advance(.05)
+        }
+      })
+      if(tap){
+        // WebKit offers taps but no CDP drag. Run one second between
+        // native touch-down on the right of the fixed stick and release.
+        const stick=p.locator('#stick'),b=await stick.boundingBox()
+        await stick.evaluate(el=>el.addEventListener('pointerdown',()=>stepSecond(),{once:true}))
+        await p.touchscreen.tap(b.x+b.width*.8,b.y+b.height/2)
+      }else if(touch){
         const cdp=await p.context().newCDPSession(p)
         const b=await p.locator('#stick').boundingBox()
         send=(type,dx=0)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:
@@ -35,15 +48,14 @@ async function run(){
         await send('touchStart')
         await send('touchMove',40)
       }else await p.keyboard.down('d')
+      if(!tap)await p.evaluate(()=>stepSecond())
       const [t,dx,speed]=await p.evaluate(()=>{
-        advance(.55)
-        for(let i=0;i<9;i++)advance(.05)
         return [game.time,game.player.x-46,game.player.speed]
       })
       assert.ok(Math.abs(t-1)<1e-6)
       assert.ok(Math.abs(dx-speed)<.001,dx+' vs '+speed)
-      if(touch)await send('touchEnd')
-      else await p.keyboard.up('d')
+      if(send)await send('touchEnd')
+      else if(!touch)await p.keyboard.up('d')
       const check=async (sec,gold)=>assert.deepEqual(await p.evaluate(()=>[
         document.querySelector('#score time').textContent,document.querySelector('#shop b').textContent
       ]),[sec,String(gold)])
@@ -61,7 +73,7 @@ async function run(){
       await p.evaluate(()=>{for(let i=0;i<116;i++)advance(.25)})
       await check('01:00',393)
       assert.deepEqual(errors,[])
-      console.log(touch?'touch':'keyboard',dx,'units in one second, passive gold and pause passed')
+      console.log(touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')
       await p.close()
     }
   }finally{await browser.close()}

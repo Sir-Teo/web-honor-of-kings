@@ -1,4 +1,4 @@
-import {campSeconds,golemState} from './jungle.js'
+import {campSeconds,golemState,campReward} from './jungle.js'
 import {practiceCamp} from './practice.js'
 import {canTeleport} from './common.js'
 import {bounds} from './canvas-terrain.js'
@@ -7,7 +7,7 @@ const campName=(g,c)=>c.wild?.name??golemState(g,c).name
 const icon=c=>c.wild?'wild':'golem'
 
 // Show only public openings, witnessed clears and the HP of visible
-// members. The static location and reward never depend on fog state.
+// members. Value the entire pack even if a member is hidden or gone.
 export function campDetails(g,c){
   const members=c.wild?.pack??[c]
   const seconds=g.time<30&&c.deadUntil===30?Math.ceil(30-g.time):campSeconds(g,c)
@@ -15,7 +15,7 @@ export function campDetails(g,c){
   const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
   const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
     visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
-  const gold=c.wild?members.reduce((n,m)=>n+m.wild.gold,0):102
+  const gold=members.reduce((n,m)=>n+campReward(m,g.time).gold,0)
   return {name:campName(g,c),state,gold,count:members.length,respawn:c.respawn}
 }
 
@@ -70,7 +70,7 @@ export function bindCampGuide(button,g,resume){
       }
       const {name,state,gold,count,respawn}=campDetails(g,selected)
       info.innerHTML=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters':'1 monster'} · ${gold} base gold · ${respawn}s respawn</small>`
+        <small>${count>1?count+' monsters':'1 monster'} · ${gold} solo gold · ${respawn}s respawn</small>`
     }
     const back=()=>{
       guide.replaceWith(previous)

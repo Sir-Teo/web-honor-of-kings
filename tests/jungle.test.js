@@ -123,7 +123,7 @@ test('ordinary camps share aggression and respawn only after the last member fal
   g.time=109;g.golem(b,0)
   assert.equal(b.hp,0)
   g.hurt(p,a,a.hp,false,true)
-  assert.equal(p.gold,gold+59)
+  assert.equal(p.gold,gold+19+41)
   assert.deepEqual(g.score,[0,0])
   for(const u of [a,b]){
     assert.equal(u.deadUntil,179)

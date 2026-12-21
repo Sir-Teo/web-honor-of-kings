@@ -12,6 +12,7 @@ for(let i=1;i<=18000&&game.winner===null;i++){
     const row=rows[index]
     if(h.level>=2)row.level2??=+game.time.toFixed(1)
     if(h.level>=4)row.level4??=+game.time.toFixed(1)
+    if(game.winner!==null)row.finish=wealth(h)+' / L'+h.level
     if(i===1800||i===3600||i===7200||i===18000)row[i/1800+'m']=wealth(h)+' / L'+h.level
   }
 }

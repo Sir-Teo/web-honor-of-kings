@@ -1,6 +1,7 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
 import {clearLine} from './nav.js'
+import {matchSecond} from './match-clock.js'
 export const golemBuffDuration=70
 export const huntRadius=12
 
@@ -88,9 +89,26 @@ export function awakenCamp(u,t){
   Object.assign(u,u.spawn,{face:{...u.homeFace},hp:u.max,aggro:null,returning:false,action:'Idle',defeat:null,monsterStrike:null,attackAt:null})
 }
 
+// Estimate growth from the match clock at death, independent of the
+// number of clears. Opening rewards hold through 1:29. Side objectives
+// and river bosses have their own tables.
+export function campReward(m,time){
+  const {gold,xp}=m.wild??{gold:102,xp:120}
+  const steps=Math.max(0,Math.floor(matchSecond(time)/30)-2)
+  return {
+    gold:Math.round(gold*(1+.30*Math.min(steps,22)/22)),
+    xp:Math.round(xp*(1+1.25*Math.min(steps,18)/18))
+  }
+}
+
+export function payCamp(g,u,v){
+  const {gold,xp}=campReward(v,g.time)
+  return monsterReward(g,u,v,gold,xp)
+}
+
 export function claimWild(g,u,v){
-  const {gold,xp,name,pack}=v.wild
-  const earned=monsterReward(g,u,v,gold,xp)
+  const {name,pack}=v.wild
+  const earned=payCamp(g,u,v)
   v.aggro=null
   v.deadUntil=Infinity
   if(pack.every(m=>!m.hp)){
