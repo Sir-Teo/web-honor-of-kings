@@ -80,7 +80,7 @@ import {splitArrow} from './archer.js'
 import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
-import {landing} from './lu-bu.js'
+import {landing,arenaRadius} from './lu-bu.js'
 import {liveWaveSkins,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
@@ -1275,13 +1275,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const point=screen(center),color=colors[u.team]
       ctx.save()
       ctx.globalAlpha=u.halberd?.85:Math.min(.9,u.arena.until-t)
-      ring(...point,6*s,color,3)
+      ring(...point,arenaRadius*s,color,3)
       if(u.halberd){
         const progress=(t-u.halberd.start)/landing
-        ring(...point,6*s*(1-progress),color,2)
+        ring(...point,arenaRadius*s*(1-progress),color,2)
       }else{
         ctx.globalAlpha*=.24
-        ring(...point,6*s,color,1.2*s)
+        ring(...point,arenaRadius*s,color,.25*s)
       }
       ctx.restore()
     }

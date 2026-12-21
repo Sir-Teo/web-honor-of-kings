@@ -1,5 +1,5 @@
 import {actorFrames} from './assets/actor-frames.js'
-import {leapDuration,leapSequence,halberdDuration,slashPose} from './lu-bu.js'
+import {leapDuration,leapSequence,leapPose,halberdDuration,slashPose} from './lu-bu.js'
 import {groundRun,runSeconds} from './locomotion.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {movingCasts} from './assets/hero-transitions.js'
@@ -134,7 +134,11 @@ export function castPose(u,m,action,t,reduced=false,distance){
   if((id===114||id===166)&&(action==='Idle'||action==='Run'))return chargedPose(u,t,action==='Run')
   if(id===105&&action==='Spell2_Suit'&&u.magma)
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
-  if(id===123&&action==='Spell3_1')return {name:action,elapsed:Math.max(0,t-u.halberdStart)}
+  if(id===123&&action==='Spell3_1'){
+    const age=Math.max(0,t-u.halberdStart)
+    return age+1e-8<leapDuration?{name:action,elapsed:leapPose(age)}:
+      {name:'Spell3_2',elapsed:Math.max(0,age-leapDuration)}
+  }
   if(id===117&&action==='Spell3'&&u.hurricane&&(u.moving||u.hammerDash)){
     // The travelling loop makes two turns in 24 frames. Keep the hammer
     // facing forward on every second pulse, even on a mid-spin dash.

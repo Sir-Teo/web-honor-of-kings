@@ -94,7 +94,7 @@ test('the single self slot selects live debuffs before stacks and temporary stat
     assert.equal(attributeState(u,{team:1},1),undefined)
     if(!fields.spirit)assert.equal(attributeState(u,u,3),undefined)
   }
-  const u={hp:100,hero:{id:123},x:9,y:0,arena:{until:3,center:{x:3,y:0},defense:100}}
+  const u={hp:100,hero:{id:123},x:8.3,y:0,arena:{until:3,center:{x:3,y:0},defense:100}}
   assert.equal(attributeState(u,u,2).icon,'Battle_physicalspelldefense_increase')
   u.x+=.1
   assert.equal(attributeState(u,u,2),undefined)

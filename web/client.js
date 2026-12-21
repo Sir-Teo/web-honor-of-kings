@@ -40,7 +40,7 @@ import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
 import {teamStage} from './team-stage.js'
 import {showSkillPreview} from './skill-preview-ui.js'
-import {slashContact,landing,halberdDuration,slashPose} from './lu-bu.js'
+import {slashContact,sweepContact,leapDuration,leapPose,halberdDuration,slashPose} from './lu-bu.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
 import {shadowInfo} from './gao.js'
@@ -490,7 +490,7 @@ function draft(library=false,setup){
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
-    const halberd=pick.id===123&&(skillSlot===0||skillSlot===1)
+    const halberd=pick.id===123&&skillSlot!=null&&skillSlot<3
     const wang=pick.id===152&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
@@ -503,7 +503,7 @@ function draft(library=false,setup){
         valiant?chargeDuration:
         excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
-        halberd?halberdDuration[skillSlot]:
+        halberd?(skillSlot===2?(followUps?.length?leapDuration:length):halberdDuration[skillSlot]):
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
@@ -614,6 +614,7 @@ function draft(library=false,setup){
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
     if(halberd&&skillSlot===0&&preview)sampleTime=slashPose(t)
+    if(halberd&&skillSlot===2&&preview&&followUps?.length)sampleTime=leapPose(t)
     if(wang&&preview)sampleTime=icePose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
@@ -651,7 +652,7 @@ function draft(library=false,setup){
     // before contact must not give the next attack an enchanted weapon.
     if(pick.id===123){
       if(skillSlot===0||skillSlot===2){
-        const at=skillStart+1000*(skillSlot===0?slashContact:landing)
+        const at=skillStart+1000*(skillSlot===0?slashContact:sweepContact)
         if(now>=at)model.enchantAt=at
       }
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000

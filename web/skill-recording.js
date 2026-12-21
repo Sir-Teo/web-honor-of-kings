@@ -13,8 +13,8 @@ const skills={
   },
   123:{
     halberd:s=>({...start(s),to:point(s.to)}),
-    halberdSlash:s=>({at:s.at,dir:point(s.dir)}),
-    arena:s=>({until:s.until,center:point(s.center)})
+    halberdSlash:s=>({at:s.at,dir:point(s.dir),sweep:!!s.sweep}),
+    arena:s=>({until:s.until,center:point(s.center),defense:s.defense})
   },
   129:{dianMotion:s=>({start:point(s.start),from:s.from,until:s.until})},
   153:{double,strike:s=>({origin:point(s.origin),launch:s.launch,width:s.width})},

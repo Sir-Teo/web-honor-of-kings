@@ -306,3 +306,32 @@ test('rewinding Afterglow restores the caster team for both the warning and the 
     }
   }
 })
+
+test('seeking through Tremble, Mortals separates the landing from a displaced sweep',()=>{
+  const g=recording(123),u=g.player
+  Object.assign(u,{x:45,y:50})
+  const enemy=g.heroes[5]
+  Object.assign(enemy,{x:46,y:50})
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:5}))
+  for(let i=0;i<90;i++){
+    if(i===55)assert.ok(g.useCommon(u,aim))
+    advance(g)
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const seconds of [2.3,1.55,1.92,1,2.8,2.12]){
+    seek(30+seconds,0)
+    const p=game.player
+    assert.equal(!!p.halberd,seconds<1.5)
+    assert.equal(!!p.halberdSlash?.sweep,seconds>=1.5&&seconds<2.1)
+    if(seconds>=1.5){
+      assert.deepEqual(p.arena.center,{x:50,y:50})
+      assert.equal(p.arena.defense,150)
+      assert.equal(p.arena.until,36.5)
+    }else assert.ok(!p.arena)
+    const spin=game.fx.find(f=>f.halberd==='sweep')
+    if(seconds>=2.1&&seconds<2.6){
+      assert.equal(spin.r,5.3)
+      assert.deepEqual(spin.p,{x:54,y:50})
+    }else assert.equal(spin,undefined)
+  }
+})

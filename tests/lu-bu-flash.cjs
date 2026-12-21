@@ -82,8 +82,30 @@ async function run(){
       if(touch)await send('touchEnd')
       else await page.keyboard.up('e')
       await page.waitForFunction(()=>game.player.shield>0)
+      // Stop the second action between the launch and the delayed sweep.
+      // Put a fresh target outside the arena but inside the Flash follow-up.
+      assert.ok(await page.evaluate(()=>{
+        const p=game.player
+        Object.assign(p,{x:45,y:50,commonReady:0,enchant:0})
+        Object.assign(game.heroes[1],{x:59,y:50,hp:20000,max:20000})
+        return game.cast(p,2,{x:1,y:0,distance:5})
+      }))
+      await page.waitForFunction(()=>game.player.halberdSlash?.sweep&&game.player.halberdSlash.at-game.time<=.3)
+      if(touch)await drag('#common',42,0)
+      else{
+        await page.mouse.move(width/2+100,height/2)
+        await page.keyboard.down('g')
+      }
+      await page.waitForFunction(()=>castMarks().some(m=>m.name==='aim-zone.png'&&Math.abs(m.r-5.3)<.01))
+      const zone=await page.evaluate(()=>castMarks().find(m=>Math.abs(m.r-5.3)<.01))
+      assert.ok(Math.hypot(zone.x-4,zone.y)<.01)
+      if(touch)await send('touchEnd')
+      else await page.keyboard.up('g')
+      await page.waitForFunction(()=>game.player.commonReady>0&&!game.player.halberdSlash)
+      assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.arena.center.x,game.heroes[1].hp<20000,
+        game.player.enchant>game.time,game.heroes[1].launchedUntil>game.time]),[54,50,true,true,false])
       assert.deepEqual(errors,[])
-      console.log(width,height,'Flash preview, committed sweep and Souleater box passed')
+      console.log(width,height,'Flash previews, Impaling Thrust, Souleater box and delayed sweep passed')
       await page.close()
     }
   }finally{await browser.close()}

@@ -17,6 +17,8 @@ export function castAreas(g,displayPoint=u=>u){
   if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
     const point=flashLanding(u,v)
     if(point&&u.claw)return sector(point,point.face,clawShape,.65)
+    if(point&&u.halberdSlash.sweep)
+      return [{name:'zone',point,radius:shape(u.hero,2).width,opacity:.65,angle:0}]
     if(point)return sector(point,u.halberdSlash.dir,shape(u.hero,0),.65)
   }
   if(spec.kind==='self'&&spec.inner)

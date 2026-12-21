@@ -34,7 +34,7 @@ test('The two waves surface at the same speed in combat and the shorter hero pre
     }
     return count
   }
-  for(const duration of [6,47/30]){
+  for(const duration of [5,1.3]){
     assert.equal(above(0,duration),0)
     const partial=above(2/30,duration),full=above(.4,duration)
     assert.ok(partial>0&&partial<full)

@@ -32,7 +32,7 @@ test('Lu Bu applies his passive to his own attacks and skills, leaving gear effe
 
 test('Guardian, Tune, the halberd ring and Captivate share defense totals with received damage',()=>{
   const {g,u,v}=duel()
-  Object.assign(v,{x:0,y:0,arena:{center:{x:6,y:0},until:3,defense:150},
+  Object.assign(v,{x:0,y:0,arena:{center:{x:5.3,y:0},until:3,defense:150},
     auraDefense:36,ward:215,wardEnd:1,bonus:{armor:40,resist:25},
     stacksMagic:3,resistPerStack:72,captivated:2})
   assert.equal(defense(v,0,false),1041)

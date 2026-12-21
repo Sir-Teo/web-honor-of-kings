@@ -6,7 +6,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
-import {enchantDuration,landing,slashContact,slashReach,soulActive,soulDuration} from './lu-bu.js'
+import {enchantDuration,landing,arenaDuration,arenaRadius,slashContact,slashReach,soulActive,soulDuration} from './lu-bu.js'
 import {enchantPool} from './halberd-enchant.js'
 
 // Practice allows mirror matches. Each visible cast needs its own transforms,
@@ -77,26 +77,26 @@ export async function halberdEffects(scene,game){
       if(soulActive(u,t)&&!hidden.has(u)&&visible(u)){
         pools.shield.draw(t-u.soulUntil+soulDuration,u,u.halberd&&models.get(u)?.leapRoot,reduced,displayPoint(u))
       }
-      if(u.halberdSlash&&!hidden.has(u)&&visible(u)){
+      if(u.halberdSlash&&!u.halberdSlash.sweep&&!hidden.has(u)&&visible(u)){
         const slash=u.halberdSlash
         pools.trails.draw(t-slash.at+slashContact,displayPoint(u),slash.dir,reduced)
       }
       if(u.halberd&&seen(u.halberd.to)){
         const progress=Math.min(1,(t-u.halberd.start)/landing)
-        place('warning',u.halberd.to,.12,t*2,6/.46,.4+.6*progress)
+        place('warning',u.halberd.to,.12,t*2,arenaRadius/.46,.4+.6*progress)
       }
       if(!u.arena||!seen(u.arena.center))continue
-      const p=u.arena.center,left=u.arena.until-t,age=6-left
+      const p=u.arena.center,left=u.arena.until-t,age=arenaDuration-left
       const rise=Math.min(1,age*5,left*3)
-      // The prefab root already scales the ring to the six-unit combat radius.
+      // The supplied arena mesh extends six units from its pivot.
       const arena=pools.arena.take()
       arena.position.set(p.x,0,p.y)
-      arena.pose(age,6,reduced)
-      place('rim',p,.18,age*.45,13.4,.78*rise)
+      arena.scale.setScalar(arenaRadius/6)
+      arena.pose(age,arenaDuration,reduced)
+      place('rim',p,.18,age*.45,13.4*arenaRadius/6,.78*rise)
       if(age<.55){
         const a=age/.55
         place('impact',p,.2,age*3,3.2*Math.sqrt(a),1-a)
-        place('swing',p,1.2,a*6.28,6.5,1-a)
       }
     }
     for(const f of game.fx){
@@ -104,6 +104,10 @@ export async function halberdEffects(scene,game){
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue
       const fade=Math.min(1,2*(1-a))
+      if(f.halberd==='sweep'){
+        place('swing',f.p,1.2,reduced?0:a*2*Math.PI,6.5*arenaRadius/6,1-a)
+        continue
+      }
       // Sector effects store the unit aim vector in end. Local +Y faces -Z.
       const yaw=-Math.PI/2-Math.atan2(f.end.y,f.end.x)
       if(f.halberd==='soul'){

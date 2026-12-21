@@ -6,7 +6,7 @@ import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timin
 import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
-import {destination,slashReach,souleaterBox} from './lu-bu.js'
+import {destination,slashReach,souleaterBox,arenaRadius} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport,timeBomb,timeLapse,timeFluxRadius,sunBox,rocketBox,blowfish} from './projectiles.js'
@@ -43,7 +43,7 @@ const kits={
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
-  123:[sector(slashReach),souleaterBox,{...area(6),snap:destination}],
+  123:[sector(slashReach),souleaterBox,{...area(arenaRadius),snap:destination}],
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
   152:iceRadius.map(radius=>area(radius)),

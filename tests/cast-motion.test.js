@@ -12,8 +12,12 @@ function model(id,last,name){
 
 test('Lu Bu follows the leap with one full sweep and never replays after moving',()=>{
   const u={hero:{id:123},halberdStart:4},m=model(123,'Spell3_1','Spell3_2')
-  const end=4+57/30
-  assert.equal(castPose(u,m,'Spell3_1',5).elapsed,1)
+  const end=4+1.8
+  for(const [seconds,frame] of [[.6,16],[1.5,42]])
+    assert.ok(Math.abs(castPose(u,m,'Spell3_1',4+seconds).elapsed*30-frame)<1e-6)
+  const sweep=castPose(u,m,'Spell3_1',6.1)
+  assert.equal(sweep.name,'Spell3_2')
+  assert.ok(Math.abs(sweep.elapsed-.3)<1e-6)
   assert.equal(castPose(u,m,'Idle',end).name,'Spell3_2')
   m.last='Spell3_2'
   assert.ok(Math.abs(castPose(u,m,'Idle',end+.5).elapsed-.5)<1e-6)

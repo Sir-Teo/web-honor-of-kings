@@ -1,3 +1,4 @@
+import {castAreas} from '../web/ground-aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -206,37 +207,102 @@ test('Souleater caps at three souls and cannot drain a replacement shield',()=>{
   assert.equal(p.shield,600)
 })
 
-test('Tremble, Mortals locks the destination and hits on frame 42 of Spell3_1',()=>{
+test('Tremble, Mortals moves during the flight, launches at 1.5s and hits once at 2.1s',()=>{
   const {g,p,e,tick}=setup()
+  assert.equal(shape(p.hero,2).width,5.3)
   assert.ok(g.cast(p,2,east))
   g.input.move={x:-1,y:0}
-  tick(16)
+  assert.equal(g.warnings[0].radius,5.3)
+  tick(18)
   assert.equal(p.x,45)
   assert.equal(g.cast(p,0),false)
   assert.equal(g.toggleRecall(p),false)
-  tick(14)
-  assert.ok(p.x>45&&p.x<50&&p.indomitable>g.time)
-  tick(11)
-  assert.equal(e.hp,e.max)
-  g.input.move={x:0,y:0}
-  tick(1)
+  assert.equal(g.useCommon(p,east),false)
+  tick(3)
+  assert.ok(Math.abs(p.x-47.8)<1e-6)
+  tick(23)
   assert.equal(p.x,50)
-  assert.equal(e.max-e.hp,1540)
+  assert.ok(p.indomitable>g.time&&!e.launchedUntil)
+  tick(1)
+  assert.equal(e.hp,e.max)
   assert.equal(e.launchedUntil,g.time+1)
   assert.equal(p.halberd,null)
   assert.equal(p.arena.defense,300)
+  assert.equal(p.arena.until,6.5)
+  assert.equal(p.busy,2.1)
+  assert.ok(p.halberdSlash.sweep)
+  assert.ok(!p.enchant)
+  assert.equal(g.toggleRecall(p),false)
+  assert.equal(g.cast(p,1),false)
   const before=p.hp
   g.hurt(e,p,300,true)
   assert.equal(before-p.hp,200)
+  tick(9)
+  assert.equal(p.x,50)
+  g.input.move={x:0,y:0}
+  tick(8)
+  assert.equal(e.hp,e.max)
+  tick(1)
+  assert.equal(e.max-e.hp,1540)
+  assert.equal(e.launchedUntil,2.5)
+  assert.equal(p.halberdSlash,null)
+  assert.equal(p.enchant,10.1)
   p.x=42
-  g.hurt(e,p,300,true)
-  assert.equal(before-p.hp,500)
-  e.x=56
+  assert.equal(g.hurt(e,p,300,true),300)
+  e.x=57
   tick(2)
+  assert.equal(e.max-e.hp,1540)
+  tick(1)
   assert.equal(e.max-e.hp,1540+375)
   assert.equal(e.halberdRate,.6)
-  tick(181)
+  e.x=50
+  tick(3)
+  assert.equal(e.max-e.hp,1540+375)
+  tick(125)
+  assert.ok(p.arena)
+  tick(1)
   assert.equal(p.arena,null)
+})
+
+test('a post-landing Flash moves the sweep and its preview while the launch and arena stay put',()=>{
+  const {g,p,e,tick}=setup()
+  const other=g.heroes[6]
+  e.x=46
+  Object.assign(other,{x:59.25,y:50,hp:20000,max:20000})
+  assert.ok(g.cast(p,2,east))
+  tick(45)
+  assert.ok(e.launchedUntil>g.time&&!other.launchedUntil)
+  g.input.preview=east
+  g.input.shape=shape(p.hero,3,'flash')
+  const [mark]=castAreas(g)
+  assert.equal(mark.name,'zone')
+  assert.equal(mark.radius,5.3)
+  assert.equal(mark.point.x,54)
+  tick(17)
+  assert.ok(g.useCommon(p,east))
+  tick(1)
+  assert.deepEqual(p.arena.center,{x:50,y:50})
+  assert.equal(e.hp,e.max)
+  assert.equal(other.max-other.hp,1540)
+  assert.ok(!other.launchedUntil)
+  assert.equal(g.fx.find(f=>f.halberd==='sweep').p.x,54)
+  assert.equal(castAreas(g),undefined)
+})
+
+test('a step can extend the follow-up, and defeat after landing cancels it',()=>{
+  for(const fatal of [true,false]){
+    const {g,p,e,tick}=setup()
+    e.x=56
+    g.input.move={x:1,y:0}
+    assert.ok(g.cast(p,2,east))
+    tick(54)
+    assert.ok(!e.launchedUntil)
+    if(fatal)g.hurt(e,p,1e6,false,true)
+    tick(10)
+    assert.equal(e.max-e.hp,fatal?0:1540)
+    assert.equal(!!p.arena,!fatal)
+    assert.equal(p.halberdSlash,null)
+  }
 })
 
 test('the landing point backs out of impassable terrain along the aim direction',()=>{
@@ -283,14 +349,14 @@ test('the leap dodge follows the APK root from crouch to landing without protect
     g.hurt(e,p,100,false,true)
     return hp-p.hp
   }
-  tick(16)
+  tick(17)
   assert.equal(damage(),100)
   assert.ok(g.enemies(e,10).includes(p))
   tick(1)
   assert.equal(damage(),0)
   assert.equal(g.concealed(p,e.team),false)
   assert.equal(g.enemies(e,10).includes(p),false)
-  tick(24)
+  tick(26)
   assert.equal(damage(),0)
   tick(1)
   assert.equal(damage(),100)
@@ -302,7 +368,7 @@ test('taking off breaks tower focus, dodges released bolts and restarts the chai
   const d=g.defenses.find(v=>v.kind==='tower'&&v.team===1)
   Object.assign(d,{x:43,y:50,focus:p,chain:4})
   assert.ok(g.cast(p,2,east))
-  tick(16)
+  tick(17)
   g.attack(d,p)
   assert.equal(g.shots.at(-1).damage,d.atk*3)
   tick(1)
@@ -320,7 +386,7 @@ test('taking off breaks tower focus, dodges released bolts and restarts the chai
   defend()
   assert.equal(d.focus,minion)
   minion.hp=0
-  tick(25)
+  tick(27)
   d.next=g.time
   defend()
   assert.equal(d.focus,p)
@@ -337,7 +403,7 @@ test('a leap drops locks and homing spells while ordinary damage immunity keeps 
   assert.ok(g.lockHero(e))
   assert.equal(g.lockedTarget(),e)
   assert.ok(g.cast(e,2,{x:-1,y:0,distance:3}))
-  for(let i=0;i<16;i++)g.tick(1/30)
+  for(let i=0;i<17;i++)g.tick(1/30)
   assert.equal(g.lockedTarget(),e)
   g.dajiShots.push({u:p,target:e,life:e.life,x:44,y:50,impact(){assert.fail('dodge failed')}})
   g.tick(1/30)
@@ -346,6 +412,6 @@ test('a leap drops locks and homing spells while ordinary damage immunity keeps 
   assert.equal(g.lockHero(e),false)
   assert.equal(g.attackTarget(12),null)
   assert.equal(g.preciseTarget({x:e.x-p.x,y:e.y-p.y}),null)
-  for(let i=0;i<25;i++)g.tick(1/30)
+  for(let i=0;i<27;i++)g.tick(1/30)
   assert.ok(g.lockHero(e))
 })

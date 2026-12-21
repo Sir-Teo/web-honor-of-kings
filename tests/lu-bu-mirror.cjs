@@ -86,11 +86,11 @@ async function run(){
       const portrait='#portraits [aria-label="Lock Lu Bu"]'
       await press(portrait)
       await page.waitForSelector(portrait+'[aria-pressed=true]')
-      await page.evaluate(()=>{advance(18);pair(2,8)})
+      await page.evaluate(()=>{advance(18);pair(2,9)})
       await page.waitForFunction(()=>document.querySelector('#buffs [data-effect=leap]')?.textContent==='Takeoff in 0.2s')
       await page.evaluate(()=>advance(8))
       assert.ok(await page.evaluate(()=>game.lockedHero()===game.heroes[1]))
-      await page.evaluate(()=>advance(10))
+      await page.evaluate(()=>advance(12))
       await page.waitForSelector(portrait,{state:'hidden'})
       await page.waitForSelector('#buffs [data-effect=leap][data-timer="0.5s"]')
       assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
@@ -114,7 +114,7 @@ async function run(){
         const [a,b]=layers('1231_LvBu_Mid004').filter(o=>o.isGroup)
         return a&&b&&a.position.x!==b.position.x&&a.children.find(o=>o.isSkinnedMesh).skeleton!==b.children.find(o=>o.isSkinnedMesh).skeleton
       })
-      await page.evaluate(()=>advance(185))
+      await page.evaluate(()=>advance(152))
       await page.waitForFunction(()=>!layers('1231_LvBu_Mid004').some(o=>o.isGroup)&&!layers('qiu_an').length)
       assert.deepEqual(errors,[])
       console.log(width,height,'Lu Bu Practice mirror trails, shield break and arenas OK')

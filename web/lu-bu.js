@@ -8,7 +8,7 @@ export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
 export const soulDamage=(rank,bonus)=>100+20*rank+.35*bonus
 export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 
-const {slash,soul}=luBuActions
+const {slash,soul,leap,sweep:spin}=luBuActions
 export const slashContact=slash.contact/1000,slashReach=slash.radius/1000
 const slashCosine=Math.cos(slash.degrees*Math.PI/360)
 export const halberdDuration=[slash.clip/1000,soul.clip/1000]
@@ -30,19 +30,26 @@ function withinSoulBox(origin,v,e){
 }
 export const enchantDuration=8
 
-// In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
-// standing height again on frame 42. Horizontal travel follows that window.
-export const leapDuration=actorFrames[123].spell3_1/30
-export const leapSequence=leapDuration+actorFrames[123].spell3_2/30
-export const lift=16/30,landing=42/30
-const takeoff=17/30
+export const lift=leap.windup/1000,landing=leap.landing/1000
+export const leapDuration=leap.follow/1000,leapSequence=(leap.follow+spin.clip)/1000
+export const sweepContact=(leap.follow+spin.contact)/1000
+export const arenaRadius=leap.radius/1000,arenaDuration=leap.active/1000
+const edgeInterval=leap.interval/1000
+
+// The root leaves the floor after frame 16 and touches down on 42.
+// Fit those two poses to the action, keeping the final pose for Spell3_2.
+export function leapPose(age){
+  if(age<=lift)return age/lift*16/30
+  if(age<=landing)return (16+26*(age-lift)/(landing-lift))/30
+  return (42+(actorFrames[123].spell3_1-42)*(age-landing)/(leapDuration-landing))/30
+}
 
 // Run before resolving any unit's hits. A windup can still be punished.
-// Use the same tolerance as land() so a hit on frame 42 can connect.
+// Use the same tolerance as land() so a hit on the landing tick can connect.
 export function liftHalberd(u,t){
   const {start}=u.halberd
   const until=start+landing-1e-8
-  if(t+1e-8<start+takeoff||t>=until)return
+  if(t+1e-8<start+lift||t>=until)return
   u.untargetableUntil=until
   u.invulnerable=Math.max(u.invulnerable||0,until)
 }
@@ -50,7 +57,7 @@ export function liftHalberd(u,t){
 export function leapPhase(u,t){
   if(!u.halberd)return
   const flight=u.untargetableUntil>t
-  const end=u.halberd.start+(flight?landing:takeoff)
+  const end=u.halberd.start+(flight?landing:lift)
   const timer=(Math.max(1,Math.ceil((end-t)*10-1e-6))/10).toFixed(1)+'s'
   const label=flight?'Landing':'Takeoff'
   return {end,timer,label,state:flight?'Untargetable':'Control immunity'}
@@ -74,19 +81,21 @@ export function advanceHalberd(u,t){
   }
   if(!u.halberd)return
   const {from,to,start,land}=u.halberd
-  const progress=Math.max(0,Math.min(1,(t-start-lift)/(landing-lift)))
+  const distance=Math.hypot(to.x-from.x,to.y-from.y)
+  const travel=Math.max(0,Math.min(leap.travel/1000,t-start-lift))
+  const progress=distance?Math.min(1,travel*leap.speed/1000/distance):1
   u.x=from.x+(to.x-from.x)*progress
   u.y=from.y+(to.y-from.y)*progress
   if(t+1e-8>=start+landing){
     Object.assign(u,to)
-    u.sweepLandedAt=start+landing
+    u.sweepLandedAt=start+leapDuration
     u.halberd=null
     land()
   }
 }
 
 const extraHealth=u=>u.bonus?.health||0
-export const arenaDefense=(u,t)=>u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=6?u.arena.defense:0
+export const arenaDefense=(u,t)=>u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=arenaRadius+1e-8?u.arena.defense:0
 export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
 export const sweepHealing=(u,rank,leap=false)=>130+(leap?65:26)*rank+.025*extraHealth(u)
 export const ringDefense=rank=>150+75*rank
@@ -111,14 +120,13 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     e.halberdRate=rate
   }
   const sweep=leap=>{
-    const targets=area(u,leap?6:slashReach).filter(e=>leap||inSlash(e))
+    const targets=area(u,leap?arenaRadius+1e-8:slashReach).filter(e=>leap||inSlash(e))
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+enchantDuration
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
     const heal=sweepHealing(u,rank,leap)
     for(const e of targets){
-      if(!hit(e,0,leap?1:0,0,false,damage))continue
-      if(leap)markLaunch(e,g.time,1)
+      if(!hit(e,0,0,0,false,damage))continue
       if(u.enchant>g.time&&(!leap||e.hero))restore(g,u,heal)
     }
   }
@@ -159,15 +167,36 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   }
   const center=destination(start,at)
   u.indomitable=Math.max(u.indomitable||0,t+landing)
-  u.busy=t+leapDuration
-  g.warn(u,center,6,landing)
+  u.busy=t+sweepContact
+  g.warn(u,center,arenaRadius,landing)
   u.halberdStart=t
   u.halberd={start:t,from:start,to:center,land(){
-    sweep(true)
+    // Only the launch and ring bind to _TargetPos. Flash or a step
+    // during Spell3_2 moves the subsequent attack with its caster.
+    for(const e of area(center,arenaRadius+1e-8)){
+      if(hit(e,0,1,0,false,0))markLaunch(e,g.time,1)
+    }
+    u.halberdSlash={at:t+sweepContact,dir:v,sweep:true,strike(){
+      g.effect('ring',u,u,color,spin.active/1000,arenaRadius).halberd='sweep'
+      sweep(true)
+    }}
     const crossed=new Set()
-    u.arena={center,until:g.time+6,defense:ringDefense(rank),check(){
-      for(const e of area(center,6.6)){
-        if(crossed.has(e)||Math.hypot(e.x-center.x,e.y-center.y)<5.4)continue
+    let inside=null,next=t+landing
+    u.arena={center,until:next+arenaDuration,defense:ringDefense(rank),check(){
+      if(g.time+1e-8<next)return
+      next+=edgeInterval
+      // Compare consecutive field samples. A dash can cross the rim
+      // without ever ending a simulation tick on the circumference.
+      const present=new Set(area(center,arenaRadius+1e-8))
+      const contacts=[]
+      for(const e of present){
+        if(inside?!inside.has(e):Math.hypot(e.x-center.x,e.y-center.y)>=arenaRadius-1e-8)contacts.push(e)
+      }
+      if(inside)for(const e of inside)if(!present.has(e)&&e.hp&&!(e.untargetableUntil>g.time)&&
+        Math.hypot(e.x-center.x,e.y-center.y)>arenaRadius)contacts.push(e)
+      inside=present
+      for(const e of contacts){
+        if(crossed.has(e))continue
         crossed.add(e)
         if(!hit(e,0,0,0,false,150+75*rank+.75*bonus))continue
         slow(e,2,.3+.15*rank)
