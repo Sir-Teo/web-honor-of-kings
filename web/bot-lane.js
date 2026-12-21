@@ -11,18 +11,47 @@ import {focusBonus} from './score-signals.js'
 import {covered,towerHitScale} from './structures.js'
 import {laneShareRadius} from './farming.js'
 
+// When the marksman is just about to arrive, wait to clear a safe wave.
+// Use the ally's actual movement and heading, never a future path or order.
+function waitForFarm(g,u,m){
+  if(!u.roam||u.hero.lane!=='Roaming'||m.kind!=='minion'||m.lane!==2||u.lane!==2||m.flight||
+    u.hp<u.max*.5||u.heroCombat>g.time-3||dist(u,m)>12)return
+  const carry=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
+  if(!carry?.hp||!carry.moving||carry.recall||carry.retreat||carry.roam||carry.lane!==2)return
+  const d=dist(carry,m),gap=d-laneShareRadius
+  if(gap<=0||gap>10)return
+  const approach=((m.x-carry.x)*carry.face.x+(m.y-carry.y)*carry.face.y)/d
+  if(approach<.8||gap>2*approach*g.walkSpeed(carry))return
+  if(g.defenses.some(t=>t.hp&&(dist(t,m)<=t.range||t.team!==u.team&&dist(t,u)<=t.range)))return
+  for(const h of g.heroes){
+    if(!h.hp||h===u)continue
+    if(h.team===u.team){
+      if(!h.roam&&dist(h,m)<=laneShareRadius)return
+    }else if((dist(h,u)<=14||dist(h,m)<=12)&&!g.concealed(h,u.team))return
+  }
+  // Don't keep waiting if the ally is slowed or turns into a wall.
+  m.farmWaitUntil??=g.time+2
+  if(g.time<m.farmWaitUntil)return {target:m,wait:true}
+}
+
 // Pick from visible lane units only. A team order, a nearby dive or a
 // vulnerable opponent can take precedence over a routine farm decision.
 export function lanePlan(g,u,current){
-  if(g.practice||u.hero.lane==='Jungle'||u.hero.lane==='Roaming'||u.roam||
-    opponentLevel(g,u)==='Easy'||!current)return
+  if(g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy'||!current)return
+  if(u.hero.lane==='Roaming'||u.roam)return waitForFarm(g,u,current)
   if(current.kind==='tower'||current.kind==='base'||current.boss)return
   if(current.hero&&(focusBonus(g,u,current)||current.hp<current.max*.25||
     u.range>5&&dist(u,current)<=Math.min(4,current.range)))return
   const reach=g.attackReach(u),ready=basicReady(u,g.time)
   const opening=g.time<240
-  if(!ready&&!opening)return
-  const limit=opening?Math.max(14,reach):reach
+  // Keep the back rank in reward range between shots after laning ends
+  // only when the marksman is already clearing an uncontested wave.
+  const collecting=!opening&&!ready&&u.hero.lane==='Farm Lane'&&u.lane===2&&
+    current.kind==='minion'&&current.lane===2&&dist(u,current)<=reach&&
+    u.hp>=u.max*.55&&u.range>5&&!(u.heroCombat>g.time-3)&&
+    !g.heroes.some(h=>h.hp&&h.team!==u.team&&dist(u,h)<=18&&!g.concealed(h,u.team))
+  if(!ready&&!opening&&!collecting)return
+  const limit=opening||collecting?Math.max(14,reach):reach
   let best,finish,back,wait,doomed
   let lowest=Infinity
   let cost=Infinity,backRange=laneShareRadius-.5
@@ -44,7 +73,7 @@ export function lanePlan(g,u,current){
       }
       if(forecast.wait)wait=m
     }
-    if(!opening)continue
+    if(!opening&&!collecting)continue
     if(d>backRange){back=m;backRange=d}
     const priority=Math.max(0,d-reach)+m.hp/m.max
     if(priority<cost){best=m;cost=priority}
@@ -56,13 +85,14 @@ export function lanePlan(g,u,current){
   // A ranged hero can step up between attacks to share both back ranks.
   if(back&&u.range>5&&u.hp>=u.max*.55&&!ready&&
     !g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,back)<=d.range&&!covered(g,d))){
+    if(collecting)return {target:current,collect:back}
     if(dist(u,best)<=reach)return {target:best,collect:back}
     // When only the enemy hero is in range, close the gap to the wave
     // during recovery if the entire step fits inside friendly cover.
     if(current.hero&&dist(u,current)<=reach&&canCollectUnderTower(g,u,backRange))
       return {target:current,collect:back}
   }
-  if(!current.hero||dist(u,best)<=reach||dist(u,current)>reach)return {target:best}
+  if(opening&&(!current.hero||dist(u,best)<=reach||dist(u,current)>reach))return {target:best}
 }
 
 function canCollectUnderTower(g,u,distance){

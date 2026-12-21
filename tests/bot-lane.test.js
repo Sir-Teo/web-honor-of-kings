@@ -311,3 +311,80 @@ test('losing Clash laners can leave the far outer tower on both sides of the APK
     assert.equal(regroup(g,u,foe),undefined)
   }
 })
+
+test('after four minutes a marksman steps toward the back rank only between shots on a safe wave',()=>{
+  for(const state of ['quiet','enemy','hidden','recent','tower','low','ready','other']){
+    const {g,u,enemy,creep}=lane()
+    g.time=300
+    const front=creep(55,900),back=creep(61,1000)
+    enemy.x=state==='enemy'||state==='hidden'?59:80
+    for(const d of g.defenses)if(d.team===1)d.hp=0
+    if(state==='tower'){
+      const d=g.defenses.find(t=>t.team===1&&t.tier===3)
+      Object.assign(d,{hp:d.max,x:64,y:50})
+    }
+    g.concealed=v=>state==='hidden'&&v===enemy
+    if(state==='recent')u.heroCombat=299
+    if(state==='low')u.hp=u.max*.5
+    if(state==='other')back.lane=1
+    u.next=state==='ready'?300:301
+    const plan=lanePlan(g,u,front)
+    if(state==='quiet'||state==='hidden'){
+      assert.equal(plan.collect,back)
+      assert.equal(plan.target,front)
+      const before=dist(u,back)
+      g.bot(u,1/30)
+      assert.ok(dist(u,back)<before)
+    }else assert.equal(plan?.collect,undefined,state)
+  }
+})
+
+test('the roamer saves a safe wave for an approaching marksman and releases it on arrival',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0])
+    const ally=lane=>g.heroes.find(h=>h.team===team&&h.hero.lane===lane)
+    const r=ally('Roaming'),carry=ally('Farm Lane')
+    g.time=300
+    Object.assign(r,{x:50,y:50,roam:{aura:'Guardian',tier:2},cd:[400,400,400],nextShop:400})
+    Object.assign(carry,{x:39,y:50,face:{x:1,y:0},moving:true,gold:0})
+    const m=Object.assign(g.add(1-team,'minion',{x:51,y:50},10,0,1),{lane:2,reward:{gold:100,xp:60}})
+    assert.equal(lanePlan(g,r,m).wait,true)
+    g.bot(r,1/30)
+    assert.equal(r.attackAt,undefined)
+    assert.equal(g.shots.length,0)
+    carry.x=41
+    assert.equal(lanePlan(g,r,m),undefined)
+    g.bot(r,1/30)
+    assert.equal(g.shots[0].v,m)
+    g.hurt(r,m,500)
+    assert.equal(carry.gold,150)
+    assert.equal(carry.xp,60)
+    assert.equal(g.roaming[team].drops.length,0)
+  }
+})
+
+test('roamers keep clearing on danger, slow approaches, a change of direction or a missed rendezvous',()=>{
+  for(const state of ['stopped','slow','retreat','turn','dead','timeout','enemy','tower','ally','low','no gear','elsewhere']){
+    const {g,u,enemy,creep}=lane()
+    const r=g.heroes.find(h=>!h.team&&h.hero.lane==='Roaming')
+    const m=creep(55,500)
+    g.time=300
+    Object.assign(u,{x:38,y:50,moving:true,face:{x:1,y:0}})
+    Object.assign(r,{x:53,y:50,roam:{tier:2}})
+    enemy.x=80
+    assert.equal(lanePlan(g,r,m)?.wait,true)
+    if(state==='stopped')u.moving=false
+    if(state==='slow')u.slow=301
+    if(state==='retreat')u.retreat=true
+    if(state==='turn')u.face.x=-1
+    if(state==='dead')u.hp=0
+    if(state==='timeout')g.time+=2
+    if(state==='enemy')enemy.x=58
+    if(state==='tower')Object.assign(g.defenses[1],{x:54,y:50})
+    if(state==='ally')Object.assign(g.player,{x:54,y:50})
+    if(state==='low')r.hp=r.max*.4
+    if(state==='no gear')r.roam=null
+    if(state==='elsewhere')u.lane=1
+    assert.equal(lanePlan(g,r,m),undefined,state)
+  }
+})
