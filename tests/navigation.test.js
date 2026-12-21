@@ -281,3 +281,43 @@ test('a long stun preserves a manual route, a portrait lock and current directio
   assert.ok(p.x<50)
   assert.equal(g.lockedHero(),e)
 })
+
+test('small clicks and queued turns use their exact endpoints and share one movement budget',()=>{
+  for(const hz of [20,30,60]){
+    const g=new Match(heroes[0]),u=g.player
+    Object.assign(u,{x:50,y:50})
+    const stride=g.walkSpeed(u)/hz
+    const stops=[{x:50+stride/4,y:50},{x:50+stride/4,y:50+stride/4},{x:51,y:50+stride/4}]
+    for(const stop of stops)g.order(stop,null,true)
+    g.followOrder(1/hz)
+    assert.ok(Math.abs(u.x-(50+stride*.75))<1e-8)
+    assert.ok(Math.abs(u.y-(50+stride*.25))<1e-8)
+    assert.ok(Math.abs(u.runDistance-stride)<1e-8)
+    for(let i=0;i<hz&&g.input.order;i++)g.followOrder(1/hz)
+    assert.equal(dist(u,stops.at(-1)),0)
+    assert.equal(g.input.order,null)
+    const tiny={x:u.x-.015,y:u.y}
+    g.order(tiny)
+    g.followOrder(1/hz)
+    assert.equal(dist(u,tiny),0)
+    assert.equal(g.input.order,null)
+  }
+})
+
+test('a fastest-speed order carries walking time across jungle corners without cutting the wall',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  Object.assign(u,{x:26,y:48,speed:12})
+  const goal={x:82.6,y:54.1}
+  g.order(goal)
+  const stride=g.walkSpeed(u)/30
+  assert.equal(stride,8/30)
+  for(let i=0;i<450&&g.input.order;i++){
+    const start=u.runDistance||0
+    g.followOrder(1/30)
+    assert.ok(open(u.x,u.y))
+    if(g.input.order)assert.ok(Math.abs(u.runDistance-start-stride)<1e-7)
+    else assert.ok(u.runDistance-start<=stride+1e-7)
+  }
+  assert.equal(dist(u,goal),0)
+  assert.equal(g.input.order,null)
+})

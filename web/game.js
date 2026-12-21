@@ -438,22 +438,30 @@ export class Match{
         return
       }
     }
-    const goal=e||order.goal
-    if(dist(u,goal)<=(e?attackRange(u,this.time):.32)){
-      if(e)this.attack(u,e)
-      else if(order.queue?.length){
-        const next=order.queue.shift()
-        order.goal=next.goal
-        order.attackMove=next.attackMove
-        order.stuck=0
-        // Replan from the actual arrival point, including any displacement.
-        u.route=route(u,next.goal)
-      }else this.input.order=null
-      return
+    if(e&&dist(u,e)<=attackRange(u,this.time)){this.attack(u,e);return}
+    const from=pos(u),budget=dt
+    if(e)this.walkTo(u,e,dt)
+    else while(dt>1e-8){
+      // A ground order has no attack radius. Reach the requested point
+      // even for small corrections, then spend spare time on the next leg.
+      if(dist(u,order.goal)>1e-7){
+        const next=waypoint(u,order.goal)
+        const limit=dist(u,next)
+        if(limit<1e-9)break
+        dt=this.walk(u,dir(u,next),dt,limit)||0
+        if(dist(u,next)>1e-7)break
+        if(dist(u,order.goal)>1e-7)continue
+      }
+      if(!order.queue?.length){this.input.order=null;return}
+      const next=order.queue.shift()
+      order.goal=next.goal
+      order.attackMove=next.attackMove
+      order.stuck=0
+      u.route=next.path
+      // A fresh attack-move must scan before taking its first step.
+      if(order.attackMove)return
     }
-    const from=pos(u)
-    this.walkTo(u,goal,dt)
-    order.stuck=dist(from,u)<.001?(order.stuck||0)+dt:0
+    order.stuck=dist(from,u)<.001?(order.stuck||0)+budget:0
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
@@ -1461,17 +1469,19 @@ export class Match{
     const t=this.time
     if(u.rising>t){
       u.moving=true
-      Object.assign(u,shift(u,v,dt*this.walkSpeed(u,v)))
+      Object.assign(u,shift(u,v,Math.min(limit,dt*this.walkSpeed(u,v))))
       if(open(u.x,u.y))u.landing=pos(u)
       return
     }
     const speed=this.walkSpeed(u,v)
-    let distance=Math.min(dt*speed,limit)
+    let distance=Math.min(dt*speed,limit),remaining=distance===limit?dt-limit/speed:0
     if(u.hero&&distance>0){
       const edge=fountainCrossing(u,v,distance)
       if(edge!=null){
         const after=fountainSpeed(u,t,!insideFountain(u,u.team))
-        distance=Math.min(limit,edge+(dt-edge/speed)*this.walkSpeed(u,v,t,after))
+        const nextSpeed=this.walkSpeed(u,v,t,after)
+        distance=Math.min(limit,edge+(dt-edge/speed)*nextSpeed)
+        remaining=distance===limit?dt-edge/speed-(limit-edge)/nextSpeed:0
       }
     }
     walkGround(u,v,distance)
@@ -1483,6 +1493,7 @@ export class Match{
       this.firstMove=true
       this.onVoice?.('firstmove')
     }
+    return remaining
   }
   golem(u,dt){
     const t=this.time
