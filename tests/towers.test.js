@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {tickRate} from '../web/match-clock.js'
+import {fortifyStructure} from '../web/attack-speed.js'
 import {plateThresholds,protectionRate} from '../web/structures.js'
 
 function push(){
@@ -75,6 +76,35 @@ test('outer tower gains a decaying shield once per quarter during early protecti
   g.hurt(p,tower,2100)
   assert.equal(tower.shield,0)
   assert.equal(tower.hp,tower.max*.75-1890)
+})
+test('constant tower and crystal fire stays on the one-second beat for ten minutes',()=>{
+  const {g,tower}=push()
+  const crystal=g.bases[1]
+  g.add(0,'minion',crystal,1e6,0,2)
+  for(let tick=0;tick<600*tickRate;tick++){
+    g.defend(tower)
+    g.defend(crystal)
+    if(tick%tickRate===0){
+      assert.equal(g.shots[0]?.u,tower)
+      assert.equal(g.shots[1]?.u,crystal)
+    }
+    assert.equal(g.shots.length,tick%tickRate?0:2)
+    g.shots.length=0
+    g.time+=1/tickRate
+  }
+})
+test('fortified fire doubles on the clock and a disable never banks missed shots',()=>{
+  const {g,tower}=push()
+  const launches=[]
+  fortifyStructure(tower,0,2)
+  for(let tick=0;tick<=6*tickRate;tick++){
+    if(tick===3*tickRate)tower.stun=g.time+2
+    g.defend(tower)
+    if(g.shots.length)launches.push(tick/tickRate)
+    g.shots.length=0
+    g.time+=1/tickRate
+  }
+  assert.deepEqual(launches,[0,.5,1,1.5,2,5,6])
 })
 test('tower switches from minions to an aggressor and resets consecutive fire on exit',()=>{
   const {g,p,tower,minion}=push()

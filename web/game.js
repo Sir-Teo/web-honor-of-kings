@@ -323,7 +323,9 @@ export class Match{
     if(d.focus&&(!targetable(d.focus,this.time)||dist(d,d.focus)>d.range)){
       d.focus=null;d.focusAt=null;d.chain=0
     }
-    if(this.time<d.next||this.time<d.stun)return
+    // Acquire on the cooldown tick even if the previous animation is
+    // still playing. attack() checks the animation lock before firing.
+    if(this.time+1e-8<Math.max(d.next,d.stun))return
     if(!d.focus){
       const foes=this.enemies(d,d.range).filter(v=>v.hero||v.kind==='minion')
       const priority=v=>(v.hero?100:0)+dist(v,d)
