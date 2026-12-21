@@ -52,6 +52,7 @@ async function run(){
           if(!window.freeze)tick.call(this,dt)
           if(!window.hold&&this.player.detected&&this.time-this.player.detected>=1.5)window.freeze=true
           if(window.hold==='dagger'&&this.daggers[0]?.x>52.5)window.freeze=true
+          if(window.hold==='impact'&&this.time+3-this.heroes[5].dagger?.until>.14)window.freeze=true
           if(window.hold==='split'&&this.player.double&&this.time-this.player.double.start>.1)window.freeze=true
           if(window.hold==='strike'&&this.player.strike&&this.player.x>53)window.freeze=true
           if(window.hold==='landing'&&this.fx.some(f=>f.gao==='strike'&&this.time-f.start>.16))window.freeze=true
@@ -93,9 +94,10 @@ async function run(){
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
       assert.deepEqual(await p.evaluate(()=>[guide,segments,game.player.hiddenUntil]),[null,[],0])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'dagger.jpg'})
-      await resume('split')
-      await p.waitForFunction(()=>game.heroes[5].dagger)
+      await resume('impact')
+      await p.waitForFunction(()=>window.freeze&&game.heroes[5].dagger)
       await p.waitForFunction(()=>shown('cjb_wjf_01')&&!shown('bishou_lanlingwang_wjf_01')&&!shown('trail_wjf_003'))
+      await resume('split')
       await cast(0)
       await p.waitForFunction(()=>window.freeze&&actor.double.visible&&shown('daoguang_wjf_lanlingwang_02'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'.jpg'})

@@ -1,23 +1,50 @@
 import {splitSlash} from './double-motion.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
+import {particleFrame} from './particle-frame.js'
+import {slingPoint} from './gao.js'
 import {inSight,visibleDouble} from './vision.js'
 import {loadSwings} from './weapon-swings.js'
 import {strikeBlades} from './strike-blades.js'
 
 export async function gaoPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [swings,data,dagger,trail,light,pulse,edge]=await Promise.all([
+  const low=quality==='eco'
+  const [swings,data,dagger,trail,light,pulse,edge,mark,flash]=await Promise.all([
     loadSwings(scene,153,quality,loader).catch(console.warn),
     fetch('assets/gao.json').then(r=>r.json()),
-    ...['sling-blade','shadow-dagger','kaizer-trail','thunder-core','gao-strike'].map(k=>loader.loadAsync('assets/'+k+'.png'))
+    ...['sling-blade',low?null:'sling-trail','kaizer-trail','thunder-core','gao-strike',low?null:'sling-ring','sling-glow']
+      .map(k=>k&&loader.loadAsync('assets/'+k+'.png'))
   ])
   const pools=swings?{swings}:{}
   pools.blades=strikeBlades(scene,data.blades,edge,quality==='eco')
-  for(const [name,map] of Object.entries({dagger,trail,swipe:light,split:light,double:light,mark:pulse,charge:pulse,dash:light,strike:light})){
+  for(const [name,map] of Object.entries({dagger,trail,swipe:light,split:light,double:light,mark,flash,charge:pulse,dash:light,strike:light})){
+    if(!map)continue
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
+  pools.dagger.motion=data.sling
   return pools
+}
+
+// The APK animates local Z roll independently of the flight bearing.
+export function slingPose(data,age,reduced){
+  const [degrees,length,width]=sample(data.flight,reduced?0:age)
+  return {roll:(data.flight.frames[0][0]-degrees)*Math.PI/180,length,width}
+}
+
+export function slingBurst(pools,age,reduced,draw){
+  const data=pools.dagger.motion
+  for(const key of ['flash','mark']){
+    if(!pools[key]||reduced&&key==='flash')continue
+    const layer=key==='flash'?data.glow:data.ring
+    const frame=particleFrame(layer,age-layer.delay)
+    if(!frame)continue
+    const {width,alpha,rgb}=frame
+    // Apply the four cjb channels as an additional tint on the shock ring.
+    const [r,g,b,a]=key==='mark'?sample(data.tint,age):[1,1,1,1]
+    const m=draw(key,width,Math.min(1,2*alpha*a)*(reduced?.5:1))
+    m.material.color.setRGB(2*r*rgb[0]/255,2*g*rgb[1]/255,2*b*rgb[2]/255)
+  }
 }
 
 export async function gaoEffects(scene,game){
@@ -35,23 +62,25 @@ export async function gaoEffects(scene,game){
     const dash=place('dash',start,1,-Math.atan2(dy,dx),width*2,opacity)
     dash.scale.x=length/2.18
   }
-  return (hidden,visible,displayPoint=u=>u,reduced=false,now=game.time)=>{
+  return (hidden,visible,displayPoint=u=>u,reduced=false,flight)=>{
+    const now=flight.time
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
-    for(const p of game.daggers){
-      if(!seen(p))continue
-      const yaw=-Math.atan2(p.v.y,p.v.x)
-      place('trail',p,1.15,yaw,1.6,1)
-      // The blade tip is at local z=-.4. Align it with the collision point.
-      const blade=place('dagger',p,1.15,0,4.5)
-      blade.rotation.set(0,yaw-Math.PI/2,0)
-      blade.position.x-=1.8*p.v.x
-      blade.position.z-=1.8*p.v.y
+    for(const p of flight.daggers){
+      const yaw=-Math.atan2(p.v.y,p.v.x),data=pools.dagger.motion
+      const age=Math.max(0,now-(p.release??now)),pose=slingPose(data,age,reduced)
+      const grip=slingPoint(p,data.flight.tip*4.5)
+      if(pools.trail&&!reduced){
+        const stripe=place('trail',grip,grip.height,yaw,1,1)
+        stripe.scale.set(pose.length,pose.width,1)
+      }
+      const blade=place('dagger',grip,grip.height,0,4.5)
+      blade.rotation.set(0,yaw-Math.PI/2,pose.roll,'YXZ')
     }
     for(const e of game.units){
       if(!(e.dagger?.until>t)||hidden.has(e)||!visible(e))continue
       if(e.dagger.owner!==game.player&&e!==game.player)continue
-      const remaining=(e.dagger.until-t)/3
-      place('mark',displayPoint(e),.72,t*4,.7+.7*remaining,e.dagger.triggered?.45:.92)
+      slingBurst(pools,now+3-e.dagger.until,reduced,(key,size,opacity)=>
+        place(key,displayPoint(e),.72,0,size,opacity))
     }
     for(const u of game.heroes){
       if(u.hero.id!==153)continue

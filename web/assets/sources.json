@@ -23576,5 +23576,23 @@
   "gao/sling/impact/LOD4": {
     "key": "3f3cb27f8d7651fb",
     "sha256": "44263b616de6fa181c790ae7df3d928a20e130e65b324cb908ea4f7a46a1878b"
+  },
+  "sling-trail.png": {
+    "key": "9f6822526db975bd",
+    "sha256": "65eb4298c92e1099f1a104e2f9c479d4ea3a3de3b877576486249a1699be322a",
+    "match": "visual",
+    "texture": "gao/trail/Texture2D"
+  },
+  "sling-ring.png": {
+    "key": "36c9f3f9e488c23d",
+    "sha256": "92182be4b7d059292c55728759fab6e4c4cc118651deb90d15843d2d2910b566",
+    "match": "visual",
+    "texture": "gao/mark/Texture2D"
+  },
+  "sling-glow.png": {
+    "key": "38db9c34aa1ce55f",
+    "sha256": "83fe800783d5450881a67e559adc1bb7ac4aaca28764b3f3e0a7f162817f1ec8",
+    "match": "visual",
+    "texture": "gao/flash/Texture2D"
   }
 }

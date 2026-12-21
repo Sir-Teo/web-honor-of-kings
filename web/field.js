@@ -38,6 +38,7 @@ import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {notePoint} from './note-trail.js'
+import {slingPoint} from './gao.js'
 import {timePoint,timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
@@ -972,7 +973,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
           (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
-          u.hero?.id===169&&u.action==='Spell3'||u.hero?.id===112&&u.action==='Spell2'
+          u.hero?.id===169&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
+          u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
           u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
@@ -1883,13 +1885,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         drawShaft(point,sun.dx,sun.dy,3*s,false,point.height,0)
       }
     }
-    if(!fx.gao)for(const shot of game.daggers){
-      if(!dagger.naturalWidth||!inSight(game,shot,player.team))continue
+    if(!fx.gao&&dagger.naturalWidth)for(const shot of frames.flight.daggers){
+      const grip=slingPoint(shot,1.8)
       ctx.save()
-      ctx.translate(...screen(shot,1.15))
+      ctx.translate(...screen(grip,grip.height))
       ctx.rotate(Math.atan2(shot.v.y*aspect,shot.v.x))
       ctx.globalCompositeOperation='lighter'
-      ctx.drawImage(dagger,24,105,230,48,-3.5*s,-.42*s,4*s,.84*s)
+      ctx.drawImage(dagger,24,105,230,48,-2.2*s,-.42*s,4*s,.84*s)
       ctx.restore()
     }
     if(!fx.daji)for(const shot of frames.flight.dajiShots){

@@ -4,7 +4,27 @@ from zlib import crc32
 from effect_mesh import effect_mesh
 from gao_strike import strike_blades
 from level_up import particle_layer
-from export import UnityPy,decode,out,json,source,texture
+from export import Image,UnityPy,decode,out,json,source,sources,texture,texture2ddecoder
+
+def sling_textures():
+    # Detached pixels matched by dimensions, format and UV coverage. The
+    # ribbon starts at U=0, the ring wraps in U and its outer lip is V=1.
+    for name,part,key,pixels,w,h,fmt in [
+        ('trail','trail','3f5519798d4c0f9f','9f6822526db975bd',128,64,47),
+        ('ring','mark','eff9916c5d507ffd','36c9f3f9e488c23d',256,128,47),
+        ('glow','flash','793a7b688bda1c15','38db9c34aa1ce55f',64,64,45)
+    ]:
+        label='gao/'+part+'/Texture2D'
+        obj,=(o for o in UnityPy.load(source(label,key)).objects if o.type.name=='Texture2D')
+        t=obj.read()
+        assert (t.m_Width,t.m_Height,t.m_TextureFormat,t.m_MipCount)==(w,h,fmt,1)
+        file='sling-'+name+'.png'
+        data=source(file,pixels)
+        assert len(data)==t.m_StreamData.size
+        sources[file].update(match='visual',texture=label)
+        decode_tex=texture2ddecoder.decode_etc2a8 if fmt==47 else texture2ddecoder.decode_etc2
+        image=Image.frombytes('RGBA',(w,h),decode_tex(data,w,h),'raw','BGRA')
+        image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
 
 def sling_tracks(parts):
     def clip(group,controller,key,tiers):
@@ -71,6 +91,7 @@ def export_gao():
         parts[name]=effect_mesh('gao/'+name,prefab,mesh,material,tex)
     parts['flash']=effect_mesh('gao/flash','5c44e7f28e68ee40','c1637f3ff376981d','44036a6cd63d0295','793a7b688bda1c15')
     parts['sling']=sling_tracks(parts)
+    sling_textures()
     parts['blades']=strike_blades()
     (out/'gao.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     # The only smooth blue gradient among the 1024-byte ETC2 streams.

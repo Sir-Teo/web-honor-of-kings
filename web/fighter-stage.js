@@ -3,7 +3,9 @@ import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
 import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
-import {gaoPools} from './gao-effects.js'
+import {gaoPools,slingPose,slingBurst} from './gao-effects.js'
+import {slingOrigin} from './assets/shot-origins.js'
+import {slingRelease} from './gao.js'
 import {vortexBlade} from './fan.js'
 import {motion,animate,fadeBody} from './models.js'
 
@@ -94,10 +96,22 @@ export async function fighterStage(body,id,place,pools){
       const opacity=splitSlash(t)
       if(opacity)place('double',-.49,1,-.34,2.28,opacity,-Math.PI/2,t*7)
     }
-    if(slot===1&&t>=.13&&t<.87){
-      const age=t-.13,k=fade(age,.74)
-      place('trail',0,1.18,.43+age*3,.71,k,-Math.PI/2,-Math.PI/2)
-      place('dagger',0,1.18,.34+age*3,2.7,k,0,Math.PI)
+    if(slot===1&&t>=slingRelease){
+      const age=t-slingRelease,hit=.49,progress=Math.min(1,age/hit)
+      const [,,forward,side,height]=slingOrigin
+      const x=-side*(1-progress)/1.25,y=height*(1-progress)/1.25+progress
+      const z=forward/1.25+progress*1.12
+      const data=pools.dagger.motion
+      if(age<hit){
+        const pose=slingPose(data,age,reduced)
+        if(pools.trail&&!reduced){
+          const trail=place('trail',x,y,z,.6,1,-Math.PI/2,-Math.PI/2)
+          trail.scale.x*=pose.length
+          trail.scale.y*=pose.width
+        }
+        place('dagger',x,y,z,2.7,1,0,Math.PI).rotateZ(pose.roll)
+      }else slingBurst(pools,age-hit,reduced,(key,size,opacity)=>
+        place(key,x,y,z+2.7*data.flight.tip,size*.56,opacity,0))
     }
     if(slot!==2)return
     if(remaining)place('charge',0,.18,0,2.7,fade(t,.53),-Math.PI/2,t*5)
