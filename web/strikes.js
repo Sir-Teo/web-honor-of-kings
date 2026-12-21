@@ -1,6 +1,6 @@
 import {invading,junglePenalty} from './jungle-guard.js'
 import {starReduction} from './starburn.js'
-import {dragonDamage,tempestBonus,frostbiteDamage} from './item-effects.js'
+import {dragonDamage,tempestBonus,tempestStacks,gainTempest,frostbiteDamage} from './item-effects.js'
 import {hasWeaponEffects,weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
@@ -22,7 +22,7 @@ import {hammerDamage} from './wuyan.js'
 import {spearCount,spearHits,spearPower} from './ying.js'
 import {iceDamage} from './zhaojun.js'
 import {frozenBonus} from './common.js'
-import {frozenBreathDamage} from './magic-items.js'
+import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
@@ -53,13 +53,13 @@ export function strike(g,u,v,power){
   return {power,critical,hammer,charge,swingPower}
 }
 
-export function adjustedDamage(g,u,v,damage){
+export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
   const t=g.time
   if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
     damage*=(u.siege?1.5:1.2)*(u.earlyWave?1.1:1)
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
-  if(u.weapons?.has(1138)&&v.hp<v.max*.5)damage*=1.3
-  damage*=1+tempestBonus(u,t)
+  if(u.weapons?.has(1138)&&hp<v.max*.5)damage*=1.3
+  damage*=1+tempestBonus(u,t,tempest)
   damage*=1+fearless(u,t)
   if(u.enlightenment)damage*=1+u.enlightenment
   if(v.enlightenment)damage*=1-v.enlightenment
@@ -80,41 +80,70 @@ export function adjustedDamage(g,u,v,damage){
 export function lastHitDamage(g,v,u=g.player){
   const t=g.time,id=u.hero.id
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
-  const pure=id===123&&u.enchant>t
-  const hit=(power,magic=false)=>{
-    if(pure)return power
-    return (adjustedDamage(g,u,v,power)+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,false)
+  // Keep a local running balance. The first contact can put the target
+  // below half HP for Siege Breaker and add a Tempest stack before the
+  // weapon damage or remaining hits. Never modify a live unit to preview.
+  let damage=0,tempest=tempestStacks(u,t),first=true
+  const apply=(power,magic,secondary)=>{
+    if(!power)return
+    const adjusted=adjustedDamage(g,u,v,power,v.hp-damage,tempest)
+    damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
   }
   // Strafe and Devara's enhanced ranged strike bypass the primary
   // damage hooks. Their weapon rolls still resolve once on contact.
   const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v))
-  const extra=primary?dragonDamage(u,v,t)+frostbiteDamage(u,t):0
-  const frost=primary?frozenBreathDamage(u,t):0
-  if(!hasWeaponEffects(u)&&!extra&&!frost)return prediction(g,v,u,t,id,hit)
-  const {physical,magic}=weaponDamage(u,v,t)
-  const proc=(power,isMagic)=>power?adjustedDamage(g,u,v,power)*defenseMultiplier(u,v,t,isMagic,true):0
-  return prediction(g,v,u,t,id,hit)+proc(physical+extra,false)+proc(magic+frost,true)
+  const hit=(power,magic=false)=>{
+    if(id===123&&u.enchant>t)damage+=power
+    else apply(power,magic,false)
+    if(primary&&u.weapons?.has(1159))tempest=gainTempest(tempest)
+    if(!first)return
+    first=false
+    if(hasWeaponEffects(u)){
+      const w=weaponDamage(u,v,t)
+      apply(w.scar,false,true)
+      apply(w.physical-w.scar,false,true)
+      apply(w.sorcery,true,true)
+      apply(w.excalibur,true,true)
+      apply(w.spark-w.chain,true,true)
+      apply(w.chain,true,true)
+    }
+    if(primary){
+      apply(dragonDamage(u,v,t),false,true)
+      apply(frostbiteDamage(u,t),false,true)
+      apply(frozenBreathDamage(u,t),true,true)
+      // Overcharge and Storm and Stress also count as skill hits.
+      if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,t),true,true)
+    }
+  }
+  prediction(g,v,u,t,id,hit,apply)
+  return damage
 }
-function prediction(g,v,u,t,id,hit){
+function prediction(g,v,u,t,id,hit,apply){
   if(id===538){
     const n=spearCount(u,t)
     if(n){
-      let charge=u.critCharge||0,damage=0
+      let charge=u.critCharge||0
       for(let i=0;i<spearHits[n];i++){
         const step=criticalStep(u,v,charge)
         charge=step.charge
-        damage+=hit(spearPower(u,v,n,i)*(step.critical?criticalMultiplier(u):1))
+        hit(spearPower(u,v,n,i)*(step.critical?criticalMultiplier(u):1))
       }
-      return damage
+      return
     }
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
-  if(id===112&&barrageReady(u))return hit(barragePower(u))*3
-  if(id===152&&(u.hits||0)%3===2)return hit(iceDamage(u,60,.12),true)*3
+  if(id===112&&barrageReady(u)||id===152&&(u.hits||0)%3===2){
+    const power=id===112?barragePower(u):iceDamage(u,60,.12)
+    for(let i=0;i<3;i++)hit(power,id===152)
+    return
+  }
   const base=basePower(u,t)
   if(id===110)return hit(featherPower(u,base),true)
-  if(id===537)return hit(base)+(u.thunderHit>t?hit(enhancedDamage(u),true):0)
+  if(id===537){
+    if(u.thunderHit>t)apply(enhancedDamage(u),true,!inPunchRange(u,v))
+    return hit(base)
+  }
   const {power}=strike(g,u,v,base)
-  if(id===174&&u.nextBolt>t)return hit(power)+hit(boltPower(u))
-  return hit(id===169?bowPower(power,stacks(u,t)===3):power)
+  hit(id===169?bowPower(power,stacks(u,t)===3):power)
+  if(id===174&&u.nextBolt>t)apply(boltPower(u),false,true)
 }

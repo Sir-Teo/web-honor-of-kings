@@ -1046,7 +1046,7 @@ The browser estimates wave durability from [one-minute health measurements](http
 
 The [ballista and cannon update](https://www.taptap.cn/moment/227582137505681227) supplies the 3,756 and 6,315 HP reference points. The browser interprets ballista attack speed as 1.2 shots per second and estimates cannon attack from ballista growth. Base HP for both super units and the ranged super’s attack remain provisional. These references span different regional seasons.
 
-Last-hit hints account for armor penetration, magic resistance, true damage and the damage types of item effects. Run `node --test tests/last-hit.test.js tests/minions.test.js` to compare previews against actual attacks.
+Last-hit hints account for armor penetration, magic resistance, true damage and the damage types of item effects. The preview tracks remaining HP through an attack. For example, an arrow can bring a minion below half health and trigger Siege Breaker on the following chain lightning. Previewing a hit leaves Tempest stacks, Frozen Breath and other cooldowns unchanged. Run `node --test tests/last-hit.test.js tests/minions.test.js` to compare previews against actual attacks.
 
 With hints enabled, a small EXP or gold badge appears to the left of an enemy ranged minion’s health bar when that lane offers a bonus. The badges reuse the center symbols of the APK’s Battle_Icon_EXP and Battle_Icon_Eco sprites.
 

@@ -80,6 +80,8 @@ export const purgePierce=(u,t)=>u.purgeUntil>t?u.purgeStacks*20*scale(u):0
 export const frozenBreathDamage=(u,t)=>u.magicItems?.has(1234)&&!u.weapons?.has(1128)&&
   !(u.frostbiteReady>t)?75*scale(u)+.15*u.magic:0
 
+export const echoDamage=(u,t)=>u.magicItems?.has(1233)&&!(u.echoReady>t)?140*scale(u)+.28*u.magic:0
+
 export function magicHit(g,u,v,cause){
   const gear=u.magicItems,t=g.time
   if(gear.has(1727)&&v.hero){
@@ -103,13 +105,14 @@ export function magicHit(g,u,v,cause){
     }
   }
   if(!skill)return
-  if(gear.has(1233)&&!(u.echoReady>t)){
+  const echo=echoDamage(u,t)
+  if(echo){
     u.echoReady=t+5
-    const point={x:v.x,y:v.y},amount=140*scale(u)+.28*u.magic
+    const point={x:v.x,y:v.y}
     g.later(u,0,()=>{
       g.effect('ring',point,point,'#94caff',.4,3.75)
       for(const e of g.enemies(u,3.75,point)){
-        if(e.kind!=='tower'&&e.kind!=='base')hit(e,amount,'Echo')
+        if(e.kind!=='tower'&&e.kind!=='base')hit(e,echo,'Echo')
       }
     })
   }

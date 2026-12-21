@@ -1,7 +1,9 @@
 import {restore,dist} from './kits.js'
 
 const scale=u=>1+(u.level-1)/14
-export const tempestBonus=(u,t)=>u.tempestUntil>t?.02*u.tempestCount:0
+export const tempestStacks=(u,t)=>u.tempestUntil>t?u.tempestCount:0
+export const gainTempest=count=>Math.min(5,count+1)
+export const tempestBonus=(u,t,count=tempestStacks(u,t))=>.02*count
 
 export function traceless(u,t){
   const lost=(u.recentLoss||[]).reduce((n,hit)=>hit.at>t-3?n+hit.amount:n,0)
@@ -73,7 +75,7 @@ export function gearHit(g,u,v,cause){
   }
   if(v.kind==='tower'||v.kind==='base')return
   if(u.weapons?.has(1159)){
-    u.tempestCount=u.tempestUntil>t?Math.min(5,u.tempestCount+1):1
+    u.tempestCount=gainTempest(tempestStacks(u,t))
     u.tempestUntil=t+2.5
   }
   if(u.weapons?.has(1128)&&v.hp){

@@ -116,8 +116,9 @@ export function weaponDamage(u,v,t,master=u.master){
     physical+=60
     if(bladeSpeed(u,t)>=.2&&!(u.excaliburReady>t))excalibur=.3*u.magic
   }
-  const spark=gear?.has(1135)?40+40*progress(u)+((u.sparks||0)===2?160+240*progress(u):0):0
-  return {physical:physical+scar,scar,magic:sorcery+excalibur+spark,sorcery,excalibur,spark}
+  const chain=gear?.has(1135)&&u.sparks===2?160+240*progress(u):0
+  const spark=gear?.has(1135)?40+40*progress(u)+chain:0
+  return {physical:physical+scar,scar,magic:sorcery+excalibur+spark,sorcery,excalibur,spark,chain}
 }
 
 export function weaponHit(g,u,v,roll){
@@ -125,7 +126,7 @@ export function weaponHit(g,u,v,roll){
   roll.used=true
   if(u.boots===1425)restore(g,u,(ranged(u)?30:20)*(1+progress(u)),null,false)
   const t=g.time
-  const {physical,scar,sorcery,excalibur,spark}=weaponDamage(u,v,t,roll.master)
+  const {physical,scar,sorcery,excalibur,spark,chain}=weaponDamage(u,v,t,roll.master)
   if(u.magicItems?.has(1728)){
     if(excalibur)u.excaliburReady=t+.2
     u.excaliburStacks=u.excaliburUntil>t?2:1
@@ -157,7 +158,6 @@ export function weaponHit(g,u,v,roll){
   }
   if(!spark)return
   u.sparks=((u.sparks||0)+1)%3
-  const chain=u.sparks===0?160+240*progress(u):0
   if(v.hp)g.hurt(u,v,spark-chain,true,false,true,'Spark')
   if(!chain)return
   const seen=new Set()

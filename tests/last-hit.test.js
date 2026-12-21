@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {purchase,indexOf} from '../web/equipment.js'
 import {lastHitDamage} from '../web/strikes.js'
 
 function setup(h){
@@ -96,4 +97,23 @@ test('Devara’s enhanced ranged strike only gets the weapon roll, with no Frost
   for(let i=0;i<24;i++)g.tick(1/30)
   assert.ok(Math.abs(v.max-v.hp-predicted)<1e-6)
   assert.ok(!u.frostbiteReady&&!u.blowReady)
+})
+
+test('equipment and consecutive hits use the remaining HP at each contact without spending stacks in the preview',()=>{
+  for(const h of heroes)for(const buffs of empowered[h.id]?[{},empowered[h.id]]:[{}]){
+    for(const items of [[1138,1135,1126],[1159,1135],[1138,1234],[1233,1234]]){
+      const {g,u,v}=setup(h)
+      u.gold=20000
+      for(const id of items)assert.ok(purchase(u,indexOf(id)))
+      Object.assign(u,buffs,{sparks:2})
+      Object.assign(v,{hp:620,max:1200,baseDefense:{armor:180,resist:60}})
+      const before=JSON.stringify([u,v])
+      const damage=lastHitDamage(g,v)
+      assert.equal(JSON.stringify([u,v]),before)
+      g.attack(u,v)
+      for(let n=0;n<32;n++)g.tick(1/30)
+      const expected=Math.max(0,620-damage)
+      assert.ok(Math.abs(v.hp-expected)<1e-6,h.name+' '+items+' expected '+expected+' got '+v.hp)
+    }
+  }
 })
