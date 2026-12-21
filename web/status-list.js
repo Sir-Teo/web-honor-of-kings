@@ -15,6 +15,7 @@ import {shadowRemaining,shadowInfo} from './gao.js'
 import {fountainSpeed} from './fountain.js'
 import {protectionPercent,towerPenalty,towerGuidance} from './structures.js'
 import {vanguardBoosted,vanguardWait} from './arthur.js'
+import {sprintSpeed} from './movement.js'
 import {windSpeed} from './boots.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {mechSpeed} from './liu-shan.js'
@@ -138,7 +139,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(pulses)add('huntBurn','Hunt ×'+pulses,source('Jungle equipment · Hunter','items/1511',
       'You take damage every half second. Further hits refresh the burn. The count shows the remaining hits.'),end,'',true)
   }
-  if(p.reign>t){
+  if(p.reign>t+1e-8){
     const speed=p.darkReign?' Move speed +'+Math.round(100*reignSpeed(p,t))+'% (10% in combat, 15% outside).':''
     timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant',
       'Every 3s a hit chains lightning to up to 3 targets. Deals '+reignDamage(p,true)+' magic damage to heroes and '+reignDamage(p,false)+' to other units.'+speed),'reign')
@@ -173,9 +174,10 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(boost)add('baseGuardUntil','Base Guard +'+Math.ceil(boost*100)+'% · '+left(p.baseGuardUntil),
     source('Fountain','guard-blue','Gain extra movement speed on respawn. The bonus fades as you leave the base.'),p.baseGuardUntil,'bow')
   const spell=commonSkills[p.common]
-  if(p.common!=='smite'&&spell?.timer&&p[spell.timer]>t){
-    const end=p[spell.timer],remaining=end-t
-    add(spell.timer,spell.name+' '+(remaining<2?Math.ceil(remaining*10)/10:Math.ceil(remaining))+'s',common(p.common),end,'bow')
+  if(p.common!=='smite'&&spell?.timer&&p[spell.timer]>t+1e-8){
+    const end=p[spell.timer],remaining=end-t-1e-8,info=common(p.common)
+    if(p.common==='sprint')info.detail='Move speed +'+Math.round(100*sprintSpeed(p,t))+'%. '+info.detail
+    add(spell.timer,spell.name+' '+(remaining<2?Math.ceil(remaining*10)/10:Math.ceil(remaining))+'s',info,end,'bow')
   }
   for(const [key,label,base,negative,upgrade] of itemEffects){
     if(!(p[key]>t))continue

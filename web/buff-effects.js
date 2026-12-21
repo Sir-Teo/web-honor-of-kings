@@ -20,7 +20,7 @@ export async function buffEffects(scene,game,camera,point=u=>u){
     for(const u of game.heroes){
       const skill=commonSkills[u.common]
       if(hidden.has(u)||!visible(u))continue
-      const active=skill?.timer&&u[skill.timer]>game.time
+      const active=skill?.timer&&u[skill.timer]>game.time+1e-8
       const running=active&&(u.common==='sprint'||u.common==='smite')
       const boost=guardSpeed(u,game.time)
       if(!active&&!boost)continue

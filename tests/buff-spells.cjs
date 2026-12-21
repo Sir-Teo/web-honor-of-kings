@@ -59,6 +59,16 @@ async function run(){
         await p.evaluate(()=>window.stopAt+=.2)
         await p.waitForFunction(()=>clock>=stopAt)
         assert.ok(await position()>before)
+        if(key==='sprint'){
+          await p.evaluate(()=>Object.assign(g.player,{darkReign:true,reign:g.time+10}))
+          await press('#pause')
+          await press('.pauseMenu nav button:has-text("Stats")')
+          const stats=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.pauseMenu dl div')].map(row=>
+            [row.querySelector('dt').textContent,row.querySelector('dd').textContent])))
+          assert.equal(stats['Sprint movement speed'],'+50%')
+          assert.equal(stats['Dark Tyrant movement speed'],'+15%')
+          await press('#resume')
+        }
         if(key==='cleanse')assert.match(await p.innerText('#buffs'),/Purify 1\.[012]s/)
         if(hasTouch)await p.evaluate(timer=>{g.player[timer]=g.time},timer)
         else{

@@ -98,3 +98,32 @@ test('rank previews and movement reports apply each learned Blade Tempest speed 
     assert.deepEqual([+base,+build],[385+bonus,385+bonus])
   }
 })
+
+test('Sprint, Divine Wind and Dark Tyrant change speed together on the five-second boundary',async()=>{
+  const {statusList}=await import('../web/status-list.js')
+  for(const hz of [20,30,60]){
+    const g=new Match(heroes.find(h=>h.id===109)),u=g.player
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    Object.assign(u,{x:48,y:50,gold:900,common:'sprint',lastFight:0,darkReign:true,reign:10})
+    assert.ok(purchase(u,indexOf(1426)))
+    assert.ok(g.useCommon(u))
+    const flat=u.speed*100
+    const effect=key=>statusList(g).find(e=>e.key===key)
+    for(let i=1;i<5*hz;i++)g.tick(1/hz)
+    near(g.walkSpeed(u)*100,movementPoints(flat*1.4))
+    g.tick(1/hz)
+    near(g.walkSpeed(u)*100,movementPoints((flat+35)*1.65))
+    assert.match(effect('sprintUntil').detail,/\+50%/)
+    assert.equal(effect('sprintUntil').label,'Sprint 5s')
+    assert.match(effect('reign').detail,/\+15%/)
+    for(let i=1;i<5*hz;i++)g.tick(1/hz)
+    near(g.walkSpeed(u)*100,movementPoints((flat+35)*1.65))
+    u.slow=11
+    near(g.walkSpeed(u)*100,movementPoints((flat+35)*1.65*.775))
+    g.tick(1/hz)
+    near(g.walkSpeed(u)*100,movementPoints((flat+35)*.55))
+    assert.equal(effect('sprintUntil'),undefined)
+    assert.equal(effect('reign'),undefined)
+  }
+})

@@ -1,3 +1,4 @@
+import {inCombat} from './match-clock.js'
 import {windBonus} from './boots.js'
 
 // Calibrate the browser map to the mid wave's ~52-unit, 15-second
@@ -13,6 +14,8 @@ export function movementPoints(raw){
   if(raw<=575)return 500+.8*(raw-500)
   return Math.min(800,560+.5*(raw-575))
 }
+
+export const sprintSpeed=(u,t)=>u.sprintUntil>t+1e-8?(inCombat(u,t)?.3:.5):0
 
 // Learned movement that remains active in combat even with no buffs.
 export const wingPassive=u=>u.hero?.id===110&&u.ranks?.[1]?10+5*u.ranks[1]:0

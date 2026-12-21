@@ -6,7 +6,7 @@ import {healthRegen} from './progression.js'
 import {midOrder,midSpacing} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
-import {heroWalkSpeed,movementScale,bladeRested} from './movement.js'
+import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,attackBuffer,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
@@ -815,7 +815,7 @@ export class Match{
       else if(leech)restore(this,u,dealt*leech)
     }
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
-    if(!secondary&&u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
+    if(!secondary&&u.reign>t+1e-8&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){
       if(u.jungle&&!pure&&!secondary&&damage>0)startHunt(this,u,v)
       if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
@@ -1455,8 +1455,7 @@ export class Match{
   }
   walkSpeed(u,v=u.face,t=this.time,homeSpeed=fountainSpeed(u,t)){
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
-    const sprint=u.sprintUntil>t
-    const haste=sprint?(u.lastFight>t-5?.3:.5):0
+    const haste=sprintSpeed(u,t)
     const charge=u.chargingAt!=null?(.2+.05*u.ranks[1])*chargeLevel(u,t):0
     const rush=u.hero?.id===153?pursuit(this,u,v)-1+(u.fadeSpeed>t?chaseBonus(u):0):0
     const winds=u.winds>t?.16+.04*u.ranks[1]:0
@@ -1473,7 +1472,7 @@ export class Match{
     const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
       (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
       (u.healSpeed>t?.15:0)+(u.breeze>t?breezeSpeed-1:0)
-    const penalty=sprint?(1+slow)/2:slow
+    const penalty=haste?(1+slow)/2:slow
     if(!u.hero)return (u.speed+flat/movementScale)*(1+boost)*penalty
     return heroWalkSpeed(u,flat,boost,penalty)
   }

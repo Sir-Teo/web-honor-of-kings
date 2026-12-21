@@ -4,6 +4,9 @@ export const tickRate=30
 export const normalBatch=8
 // Thirty 1/30-second steps can sum to 0.9999999999999999.
 export const matchSecond=t=>Math.floor(t+1e-8)
+// Movement bonuses share the five-second window since the last hit.
+// Heroes with no combat history are already rested.
+export const inCombat=(u,t)=>u.lastFight+5>t+1e-8
 export function matchClock(){
   let credit=0,budget=normalBatch
   return {

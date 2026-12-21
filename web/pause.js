@@ -3,7 +3,8 @@ import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent,withCatchUp} from './experience.js'
 import {healthRegen} from './progression.js'
 import {windSpeed} from './boots.js'
-import {movementScale,rangePoints,bladeSpeed,bladeRested} from './movement.js'
+import {movementScale,rangePoints,bladeSpeed,bladeRested,sprintSpeed} from './movement.js'
+import {reignSpeed} from './river-rewards.js'
 import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
@@ -174,6 +175,9 @@ function stats(g){
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=fountainSpeed(p,g.time)
   if(boost)list.push([insideFountain(p,p.team)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
+  const sprint=sprintSpeed(p,g.time),reign=reignSpeed(p,g.time)
+  if(sprint)list.push(['Sprint movement speed','+'+Math.round(sprint*100)+'%'])
+  if(reign)list.push(['Dark Tyrant movement speed','+'+Math.round(reign*100)+'%'])
   if(windSpeed(p,g.time))list.push(['Divine Wind movement speed','+'+Math.round(windSpeed(p,g.time))])
   if(wingSpeed(p,g.time))list.push(['Golden Winged Blessing movement speed','+'+Math.round(wingSpeed(p,g.time))])
   if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])

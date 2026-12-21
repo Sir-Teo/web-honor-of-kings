@@ -1,3 +1,4 @@
+import {inCombat} from './match-clock.js'
 // The next phase can already be on the scoreboard while the old boss is down.
 export function bossGold(buff,dark){
   if(buff==='storm')return 170
@@ -12,8 +13,8 @@ export function reignDamage(u,hero){
   return scale*(u.darkReign?(hero?30:50):(hero?10:30))
 }
 export function reignSpeed(u,t){
-  if(!u.darkReign||!(u.reign>t))return 0
-  return u.lastFight>t-5?.1:.15
+  if(!u.darkReign||!(u.reign>t+1e-8))return 0
+  return inCombat(u,t)?.1:.15
 }
 
 export const stealGold=60
