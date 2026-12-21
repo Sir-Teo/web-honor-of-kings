@@ -41,11 +41,11 @@ test('Shark Cannon passes minions, can be dodged and detonates on a late interce
   assert.equal(e.hp,4000)
   assert.equal(other.hp,3500)
   const impact=g.fx.find(f=>f.cannon)
-  assert.equal(impact.r,3)
-  assert.deepEqual(impact.p,{x:64,y:50})
+  assert.equal(impact.r,2.5)
+  assert.deepEqual(impact.p,{x:62.5,y:50})
   other.x+=5
-  assert.equal(impact.p.x,64)
-  assert.deepEqual(impact.mapHit,{team:u.team,x:62.5,y:50})
+  assert.equal(impact.p.x,62.5)
+  assert.deepEqual(impact.mapHit,{team:u.team,x:61.5,y:50})
   advance(13)
   assert.ok(!g.fx.includes(impact))
 })
@@ -314,7 +314,7 @@ test('Shark Cannon checks the release position, pushes once, and never steers af
   advance(2)
   assert.equal(other.x,pushed)
   assert.equal(r.y,54)
-  assert.ok(Math.abs(r.travel-68/30)<1e-7)
+  assert.ok(Math.abs(r.travel-(20*2/30+12.5*(2/30)**2))<1e-7)
   advance(4)
   assert.equal(other.hp,3500)
 })
@@ -348,7 +348,7 @@ test('targets can leave or enter the knockback lane before fire on a partial ste
   g.tick(.03)
   assert.equal(e.x,51)
   assert.ok(other.x>52)
-  assert.ok(Math.abs(g.rockets[0].travel-.02*34)<1e-7)
+  assert.ok(Math.abs(g.rockets[0].travel-.405)<1e-7)
 })
 
 test('stepping, recall, a brief stun or a successful cast interrupt only pending pulses',()=>{
@@ -438,4 +438,41 @@ test('Air Support locks a ground point and its 1.5-unit splash after a 670 ms wa
   assert.equal(e.hp,3480)
   assert.equal(other.hp,4000)
   assert.equal(g.fx.find(f=>f.kind==='ring'&&f.ordnance==='air').r,1.5)
+})
+
+test('accelerated cannon flight is independent of frame partition and inverts for bot reactions',async()=>{
+  const {rocketStep,rocketContact}=await import('../web/projectiles.js')
+  const s={travel:0}
+  for(const t of [.01,.02,.12,.45,.1,.3]){
+    const distance=rocketStep(s,t)
+    assert.ok(Math.abs(rocketContact(s,distance)-t)<1e-9)
+    s.travel+=distance
+  }
+  assert.ok(Math.abs(s.travel-32.5)<1e-9)
+  assert.equal(rocketStep({travel:0},2),90)
+  assert.ok(Math.abs(rocketContact(s,57.5)-1)<1e-9)
+  assert.equal(rocketContact(s,-.1),0)
+})
+
+test('Shark Cannon uses independent launch and flight boxes and reveals only struck units',()=>{
+  const {g,u,e,other,advance}=setup()
+  const add=(x,y)=>g.add(1,'minion',{x,y},1500,0,0)
+  const corner=add(43.5,52.5),wide=add(43,52.51),past=add(43.51,50)
+  Object.assign(e,{x:60,y:51.5,hiddenUntil:10})
+  other.x=61.01
+  const edge=add(61,50)
+  g.cast(u,1,east)
+  advance(6)
+  assert.ok(corner.x>43.5)
+  assert.equal(wide.x,43)
+  assert.equal(past.x,43.51)
+  advance(18)
+  assert.equal(e.hp,4000)
+  advance(1)
+  assert.equal(e.hp,3500)
+  assert.ok(e.revealed>g.time)
+  assert.equal(edge.hp,1050)
+  assert.equal(other.hp,4000)
+  assert.ok(!(other.revealed>g.time))
+  assert.deepEqual(g.fx.find(f=>f.cannon).p,{x:58.5,y:50})
 })

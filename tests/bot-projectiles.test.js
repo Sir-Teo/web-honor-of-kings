@@ -22,15 +22,15 @@ function setup(id=112,distance=16){
 test('an incoming rocket gives a distant bot time to sidestep after sighting it',()=>{
   const {g,bot,cast,tick}=setup()
   g.scout(bot,{x:35,y:50},5,1)
-  bot.y=51
+  bot.y=50.9
   cast(1)
   tick(6)
   assert.equal(g.rockets[0].travel,0)
   tick(4)
-  assert.equal(bot.y,51)
+  assert.equal(bot.y,50.9)
   tick(2)
-  assert.ok(bot.y>51)
-  tick(10)
+  assert.ok(bot.y>50.9)
+  tick(12)
   assert.ok(bot.y>51.5)
   assert.equal(g.rockets.length,1)
   assert.ok(g.rockets[0].x>bot.x)
@@ -222,10 +222,10 @@ test('a sidestep must clear the shot at the actual sprint or slowed movement spe
 
 test('without allied vision the same distant rocket arrives too late to sidestep',()=>{
   const {bot,cast,tick}=setup()
-  bot.y=51
+  bot.y=50.9
   cast(1)
   tick(12)
-  assert.equal(bot.y,51)
+  assert.equal(bot.y,50.9)
   tick(10)
   assert.ok(bot.hp<bot.max)
 })

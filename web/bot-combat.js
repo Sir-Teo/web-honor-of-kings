@@ -3,7 +3,7 @@ import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {rocketSpeed,rocketWindup,rocketRadius,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {rocketContact,rocketWindup,rocketBox,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -233,7 +233,7 @@ export function observeMovement(g,dt){
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[dajiRelease(0)]],
-  112:[[.3],[rocketWindup,rocketSpeed]],
+  112:[[.3],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
   118:[[timeRelease(0),timeShotSpeed],null,[timeRelease(2),timeShotSpeed]],
   142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
@@ -259,7 +259,9 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
   for(let step=0;step<(speed||wave?2:1);step++){
-    const seconds=delay+(wave?soulTime(distance/wave):speed?distance/speed:0)
+    const flight=speed===rocketContact?rocketContact(null,distance-rocketBox.front):
+      wave?soulTime(distance/wave):speed?distance/speed:0
+    const seconds=delay+flight
     point={x:v.x,y:v.y}
     travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
     distance=Math.hypot(point.x-u.x,point.y-u.y)
@@ -449,7 +451,7 @@ export function evadeProjectile(g,u,dt){
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,142-p.travel)
-  for(const p of g.rockets)if(!p.drawing)watch(p,rocketSpeed,rocketRadius,true,Infinity)
+  for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)

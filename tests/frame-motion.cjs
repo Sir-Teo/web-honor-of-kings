@@ -67,7 +67,9 @@ async function globalFlight(p){
     assert.notEqual(birds[0][2],birds[1][2])
     // The canvas transform may store translation as float32.
     for(let j=0;j<3;j++){
-      close(map[j][0],result.frames[0].map[j][0]+(j===2?34:17.5)*i/120,1e-5)
+      const dt=i/120
+      const delta=j===2?(20+25/30)*dt+12.5*dt*dt:17.5*dt
+      close(map[j][0],result.frames[0].map[j][0]+delta,1e-5)
       if(j===2)continue
       close(map[j][0],birds[j][0],1e-5)
       close(map[j][1],birds[j][1],1e-5)

@@ -2,12 +2,36 @@ import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 
 // Used by flight, target leading and defensive movement.
-export const rocketSpeed=34,rocketRadius=1.5
+const {cannon}=lubanActions
+const initial=cannon.speed/1000,acceleration=cannon.acceleration/1000
+const box=({width,depth,offset})=>({radius:width/2000,front:(depth/2+offset)/1000})
+export const rocketBox=box(cannon.body)
+const pushBox=box(cannon.push)
+export const rocketWindup=cannon.release/1000
+export const rocketBlast=cannon.radius/1000
+export const recoilRange=Math.hypot(pushBox.front,pushBox.radius)
+
+// Integrate the signed motion term as constant acceleration. Distance
+// identifies the current speed, so replay and partial frames need no timer.
+function rocketVelocity(travel){
+  return Math.sqrt(initial*initial+2*acceleration*travel)
+}
+export function rocketStep(shot,dt){
+  return (rocketVelocity(shot.travel)+.5*acceleration*dt)*dt
+}
+export function rocketContact(shot,distance){
+  const travel=shot?.travel??0
+  if(distance<=0)return 0
+  return 2*distance/(rocketVelocity(travel)+rocketVelocity(travel+distance))
+}
+export function rocketCenter({x,y},dx,dy,distance){
+  const offset=distance+cannon.offset/1000
+  return {x:x+dx*offset,y:y+dy*offset}
+}
+
 const {width,depth,blast}=houYiActions.flight
 export const sunBox={radius:width/2000,front:depth/2000}
-export const rocketWindup=.2
-export const rocketBlast=3,sunBlast=blast/1000
-export const recoilRange=4
+export const sunBlast=blast/1000
 // The airship starts ahead of Luban and moves for the full scouting window.
 const {air}=lubanActions
 const offset=air.offset/1000,duration=air.duration/1000
@@ -19,7 +43,8 @@ export function supportDistance(age){
 }
 export function cannonPush(g,start,dx,dy,e){
   const x=e.x-start.x,y=e.y-start.y
-  return x*dx+y*dy>=0&&Math.abs(x*dy-y*dx)<=rocketRadius&&
+  const along=x*dx+y*dy
+  return along>=0&&along<=pushBox.front&&Math.abs(x*dy-y*dx)<=pushBox.radius&&
     !(e.indomitable>g.time||e.invulnerable>g.time)
 }
 export const oakSpeed=32,daggerSpeed=30,fireSpeed=31,cinderSpeed=23

@@ -2,7 +2,7 @@ import {leadAim} from './bot-combat.js'
 import {opponentLevel,reactionTime} from './difficulty.js'
 import {dist,shieldTotal} from './kits.js'
 import {defenseMultiplier} from './mitigation.js'
-import {intercept,sunBox,rocketRadius} from './projectiles.js'
+import {intercept,sunBox,rocketBox} from './projectiles.js'
 import {sunDamage} from './hou-yi.js'
 import {rocketDamage,rocketBonus} from './luban.js'
 import {liveCall} from './signals.js'
@@ -35,7 +35,7 @@ export function coverFire(g,u,order){
     visible.push(e)
   }
   const call=u.team===g.player.team&&liveCall(g)?g.call:null
-  const shape=slot===2?sunBox:rocketRadius
+  const shape=slot===2?sunBox:rocketBox
   let direction,best=-Infinity
   for(const v of visible){
     const track=v.observed
@@ -54,7 +54,7 @@ export function coverFire(g,u,order){
     // Other heroes can take the hit. Only test visible blockers here.
     // Flight uses the real collision sweep, even after vision is lost.
     const ray={u,x:u.x,y:u.y,dx:aim.x,dy:aim.y}
-    if(intercept(g,ray,aim.distance-(shape.front??shape),shape,visible.filter(e=>e!==v)))continue
+    if(intercept(g,ray,aim.distance-shape.front,shape,visible.filter(e=>e!==v)))continue
     const score=(called?10:0)+(finish?5:0)+focusBonus(g,u,v)+(v.stun>t?1:0)-v.hp/v.max-d/150
     if(score>best){direction=aim;best=score}
   }

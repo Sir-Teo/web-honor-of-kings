@@ -1,6 +1,6 @@
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
-import {intercept,rocketRadius,rocketSpeed,sunBox,unitContact} from './projectiles.js'
+import {intercept,rocketBox,rocketStep,sunBox,unitContact} from './projectiles.js'
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tempestPoint} from './kaizer.js'
@@ -108,16 +108,17 @@ export function frameMotion(game,hidden){
   }
   // Global shots also appear on the minimap, even outside this camera.
   // Only a visible hero may shorten the drawn segment before contact.
-  function globalShots(list,out,speed,radius,dt,progress){
+  function globalShots(list,out,shape,dt,progress){
     out.length=0
     for(const shot of list){
       if(shot.drawing)continue
       if(shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
       if(!progress){out.push(shot);continue}
-      const step=dt*speed
+      const rocket=shape===rocketBox
+      const step=rocket?rocketStep(shot,dt):dt*sunSpeed
       const targets=hidden?.size?game.heroes.filter(u=>!hidden.has(u)):game.heroes
-      const hit=intercept(game,shot,step,radius,targets)
-      const distance=(hit?.distance??step)*progress
+      const hit=intercept(game,shot,step,shape,targets)
+      const distance=rocket&&!hit?rocketStep(shot,dt*progress):(hit?.distance??step)*progress
       const p=copy(shot)
       p.x+=p.dx*distance
       p.y+=p.dy*distance
@@ -139,8 +140,8 @@ export function frameMotion(game,hidden){
       // Never use a hidden caster's movement to predict a returning shot.
       flight.fans.set(u,fanFrame(f,hidden?.has(u)?null:u,dt*progress,flight.time))
     }
-    globalShots(game.sunArrows,flight.sunArrows,sunSpeed,sunBox,dt,progress)
-    globalShots(game.rockets,flight.rockets,rocketSpeed,rocketRadius,dt,progress)
+    globalShots(game.sunArrows,flight.sunArrows,sunBox,dt,progress)
+    globalShots(game.rockets,flight.rockets,rocketBox,dt,progress)
     flight.fireballs.length=0
     for(const b of game.fireballs||[]){
       if(!b.launched||!visible(b)||!inSight(game,b,game.player.team))continue

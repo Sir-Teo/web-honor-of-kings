@@ -1,6 +1,23 @@
 // Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.
 export const lubanActions={
   "attackRelease": 200,
+  "cannon": {
+    "release": 200,
+    "speed": 20000,
+    "acceleration": 25000,
+    "body": {
+      "width": 3000,
+      "depth": 4000,
+      "offset": 500
+    },
+    "push": {
+      "width": 5000,
+      "depth": 5000,
+      "offset": 1000
+    },
+    "radius": 2500,
+    "offset": 1000
+  },
   "air": {
     "offset": 1500,
     "speed": 1500,
@@ -26,6 +43,18 @@ export const lubanActions={
     "a4": {
       "key": "b2280c54c0a027b7",
       "sha256": "8e6232d463032e0fe2d94e29db77f483e7f4568fc1516fcba8c0b0dfed7c3552"
+    },
+    "launcher": {
+      "key": "a38221ca91525c07",
+      "sha256": "64f52ce596d0f2c135ecc945940ec471d085f5427be577043570811d95149d89"
+    },
+    "missile": {
+      "key": "a2d52c6eb0314911",
+      "sha256": "0f96a26bc00434d9ef01f0a364359f058017c54dd8f5932f232c902951c2ff75"
+    },
+    "alternate": {
+      "key": "b0e290cb42ef47ed",
+      "sha256": "30d2ab6579d0ad795f4d224286aacc7ed9bca2f0a532a0bca6767260c1d90a84"
     },
     "cast": {
       "key": "6631c5551462775b",

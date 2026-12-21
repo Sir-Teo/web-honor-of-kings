@@ -4,7 +4,7 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel} from './nav.js'
-import {intercept,mapContact,rocketSpeed,rocketWindup,rocketRadius,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -108,6 +108,7 @@ function explode(g,b){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
     if(rocket){
+      e.revealed=Math.max(e.revealed||0,g.time+2)
       if(missing>0)g.hurt(u,e,rocketBonus(rank,missing),true,false,true,'Rocket')
     }else if(!(e.indomitable>g.time)){
       const duration=(grenade?2:1)*controlDuration(e,g.time)
@@ -163,10 +164,10 @@ export function advanceLuban(g,dt){
         if(!blockSkill(g,e))travel(e,{x:r.dx,y:r.dy},4)
       }
     }
-    const step=elapsed*rocketSpeed
-    const contact=intercept(g,r,step,rocketRadius)
+    const step=rocketStep(r,elapsed)
+    const contact=intercept(g,r,step,rocketBox)
     if(contact){
-      explode(g,{...r,center:contact.first,mapHit:mapContact(r,contact.distance)})
+      explode(g,{...r,center:rocketCenter(r,r.dx,r.dy,contact.distance),mapHit:mapContact(r,contact.distance)})
       return false
     }
     r.x+=r.dx*step;r.y+=r.dy*step;r.travel+=step

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [name,slot,key,radius] of [['Devara',1,'e',4],['Hou Yi',2,'r',3.5],['Luban No.7',1,'e',3]]){
+    for(const [name,slot,key,radius] of [['Devara',1,'e',4],['Hou Yi',2,'r',3.5],['Luban No.7',1,'e',2.5]]){
       for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
         const p=await browser.newPage({viewport:{width,height},hasTouch})
         const errors=[]

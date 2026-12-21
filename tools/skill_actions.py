@@ -163,6 +163,27 @@ def hou_yi():
                              arrow=arrow.source, alternate=alternate.source))
 
 
+def shark_cannon(action):
+    assert action.slots[:5] == ['self', 'target', 'bullet', 'bullet1', 'bullet2']
+    (start, duration, motion), = action.events(MOTION)
+    assert start == 0 and integer(motion[0], 0) == 2 and integer(motion[16], 0) == 400000
+    shapes = {integer(p[0], 0): p for _, _, p in action.events(SHAPE)}
+    hit = {integer(p[88], 0): (integer(p[0], 0), t, d)
+           for t, d, p in action.events(CONTACT)}
+    # A separate box resolves the initial push. The rocket's own box
+    # travels until contact, at which point a circular blast takes over.
+    assert hit[112190] == (4, 0, 200) and hit[112320] == (2, 0, duration)
+    assert hit[112300] == (3, 0, 500)
+    def box(slot):
+        shape = shapes[slot]
+        assert integer(shape[1], 0) == 0
+        width, _, depth = unpack_from('<iii', shape[3])
+        return dict(width=width, depth=depth, offset=integer(shape[2], 8))
+    return dict(speed=integer(motion[22], 0), acceleration=unpack_from('<i', motion[23])[0],
+                body=box(2), push=box(4), radius=integer(shapes[3][11], 0),
+                offset=integer(shapes[3][2], 8))
+
+
 def luban():
     attacks = {}
     releases = set()
@@ -174,6 +195,15 @@ def luban():
         attacks[f'a{index}'] = action.source
         releases.add(time)
     attack_release, = releases
+    launcher = Action('a38221ca91525c07')
+    missile = Action('a2d52c6eb0314911')
+    alternate = Action('b0e290cb42ef47ed')
+    (start, draw, _), = launcher.events(WINDUP)
+    paths = 'prefab_characters/prefab_hero/112_gongshuban/skill/'
+    assert start == 0 and [(at, text(p[3]).lower()) for at, _, p in launcher.events(LAUNCH)] == [
+        (draw, paths+'u1b1'), (draw, paths+'u1b12')]
+    rocket = shark_cannon(missile)
+    assert shark_cannon(alternate) == rocket
     cast = Action('6631c5551462775b')
     ship = Action('f542c94bc71c861f')
     bomb = Action('7656459d04eac0ed')
@@ -198,9 +228,11 @@ def luban():
     _, shell = bomb.events(0xb0bf3fe9)
     assert shell[0]+shell[1] == delay
     return dict(attackRelease=attack_release,
+                cannon=dict(release=draw, **rocket),
                 air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
                          duration=search[1], release=shell[0], delay=delay, blast=integer(area[11], 0)),
-                sources=dict(**attacks, cast=cast.source, ship=ship.source, bomb=bomb.source))
+                sources=dict(**attacks, launcher=launcher.source, missile=missile.source,
+                             alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 
 def write_asset(output, name, data, check):

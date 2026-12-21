@@ -128,7 +128,7 @@ test('windups, concealed targets, fog, low graphics and frozen clocks cannot rev
 })
 
 test('Burning Sun Arrow and Shark Cannon can cross the camera boundary but only slow before a visible impact',()=>{
-  for(const [id,key,slot,radius,speed] of [[169,'sunArrows',2,1.75,17.5],[112,'rockets',1,1.5,34]]){
+  for(const [id,key,slot,front] of [[169,'sunArrows',2,1.75],[112,'rockets',1,2.5]]){
     const {g,u,hidden,step,draw,view}=scene(id)
     const enemy=g.heroes[5]
     Object.assign(u,{ranks:[1,1,1]})
@@ -144,14 +144,15 @@ test('Burning Sun Arrow and Shark Cannon can cross the camera boundary but only 
     const s=g[key][0],x=s.x
     draw(.5,true,()=>false)
     const p=view.flight[key][0]
-    close(p.x,x+speed/60)
-    if(slot===2)close(p.travel,s.travel+speed/60)
-    enemy.x=x+radius+.4
+    const free=id===169?17.5/60:(20+25/30)/60+12.5/60**2
+    close(p.x,x+free)
+    close(p.travel,s.travel+free)
+    enemy.x=x+front+.4
     draw(.5)
     close(view.flight[key][0].x,x+.2)
     hidden.add(enemy)
     draw(.5)
-    close(view.flight[key][0].x,x+speed/60)
+    close(view.flight[key][0].x,x+free)
     assert.equal(s.x,x)
     assert.equal(enemy.hp,10000)
     step()

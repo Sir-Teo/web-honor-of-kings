@@ -37,7 +37,8 @@ for(const id of [112,169]){
     Object.assign(far,{x:80,y:20})
     g.input.preview={x:9,y:-9}
     assert.equal(view().target,far)
-    assert.ok(Math.abs(view().x-80)+Math.abs(view().y-20)<.001)
+    const offset=id===112?1.5/Math.sqrt(2):0
+    assert.ok(Math.abs(view().x-80+offset)+Math.abs(view().y-20-offset)<.001)
     g.input.preview={x:-1,y:1}
     assert.equal(view(),undefined)
   })
@@ -81,7 +82,7 @@ for(const id of [112,169]){
     const hit=globalImpact(g,new Set())
     assert.equal(hit.target,near)
     assert.equal(near.x,52)
-    if(id===112)assert.ok(hit.center.x>55)
+    if(id===112)assert.ok(hit.center.x>54&&hit.center.x<=54.5)
     assert.ok(g.cast(p,slot,g.input.preview))
     for(let i=0;i<(id===169?9:6);i++)g.tick(1/30)
     for(let i=0;i<6;i++)g.tick(.04)
