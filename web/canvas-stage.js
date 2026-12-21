@@ -30,6 +30,7 @@ export function canvasStage(quality,shadows=false){
     scene.updateMatrixWorld()
     camera.updateMatrixWorld()
     frame.viewMatrix=camera.matrixWorldInverse.elements
+    frame.filterSkins=!composite&&(!low||camera.userData?.lineup)
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     const floor=!composite&&camera.matrixWorld.elements[9]>.001?shadow:null
     if(floor)floor.begin(frame)

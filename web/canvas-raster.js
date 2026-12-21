@@ -1,12 +1,14 @@
 import {groundAspect} from './terrain.js'
+import {selectMip,sampleSkin} from './canvas-texture.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
 import {direct,key,side,sky,ground,previewOutlineLimit} from './hero-light.js'
 import {reflectionBuffer,reflectVertex,reflectPixel} from './canvas-reflection.js'
-import {RepeatWrapping,AdditiveBlending,FrontSide} from './lib/three.module.min.js'
+import {RepeatWrapping,AdditiveBlending,FrontSide,SRGBColorSpace} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
+const filtered=new Float32Array(3)
 const skinLights=new WeakMap()
 const cloud=outline.cloud.map(Math.sqrt)
 function diffuse(image){
@@ -191,11 +193,13 @@ function maskPixel(value,size,wrap){
 export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const {geometry,material}=mesh
   const {map}=material
-  const {w,h,rgba}=map?diffuse(map.image):{}
+  const base=map?diffuse(map.image):{}
+  const {w,h,rgba}=base
   const repeatX=map?.wrapS===RepeatWrapping,repeatY=map?.wrapT===RepeatWrapping
   const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
   const fx=preview&&material.transparent||mesh.fabric
+  const mip=frame.filterSkins&&!fx&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&!repeatX&&!repeatY?{}:null
   const additive=fx&&material.blending===AdditiveBlending
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
@@ -252,6 +256,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
       bounds.right=Math.max(bounds.right,x1);bounds.bottom=Math.max(bounds.bottom,y1)
     }
     const du=(cy-ay)/det,dv=(ay-by)/det
+    if(mip)selectMip(base,uv,i,j,k,du,dv,(ax-cx)/det,(bx-ax)/det,mip)
     for(let y=y0;y<=y1;y++){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
       let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
@@ -284,9 +289,11 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         if(repeatX)tx-=Math.floor(tx)
         if(repeatY)ty-=Math.floor(ty)
-        const src=map?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
+        const src=map&&!mip?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
-        let R=(map?rgba[src]:255)*red,G=(map?rgba[src+1]:255)*green,B=(map?rgba[src+2]:255)*blue
+        if(mip)sampleSkin(mip,tx,ty,filtered)
+        const color=mip?filtered:rgba
+        let R=(map?color[src]:255)*red,G=(map?color[src+1]:255)*green,B=(map?color[src+2]:255)*blue
         if(plates){
           // Match the shader before writing depth. The base body must
           // remain visible through gaps opened by the scrolling mask.

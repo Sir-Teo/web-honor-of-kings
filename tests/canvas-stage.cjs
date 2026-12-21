@@ -1,10 +1,10 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 // Compare the same projected mesh in the rotating viewer, including zoom,
 // tilted cameras and partially cropped poses near the edge of the stage.
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     const p=await browser.newPage()
     const errors=[]
@@ -55,9 +55,12 @@ async function main(){
       return rows
     })
     assert.equal(results.length,21)
+    const mean=results.reduce((sum,r)=>sum+r.error,0)/results.length
+    console.log('Canvas hero viewer',results.length,'poses, minimum overlap',Math.min(...results.map(r=>r.coverage)),
+      'mean RGB error',mean,'maximum',Math.max(...results.map(r=>r.error)))
     for(const row of results)
-      assert.ok(row.visible>1000&&row.coverage>.98&&row.error<24,JSON.stringify(row))
-    console.log('Canvas hero viewer',results.length,'poses, minimum overlap',Math.min(...results.map(r=>r.coverage)))
+      assert.ok(row.visible>1000&&row.coverage>.98&&row.error<4,JSON.stringify(row))
+    assert.ok(mean<1,JSON.stringify(results))
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }
