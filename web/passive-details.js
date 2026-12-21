@@ -1,4 +1,4 @@
-import {movementScale} from './movement.js'
+import {buildMovePoints} from './movement.js'
 import {vanguardHeal} from './arthur.js'
 import {burnPerStack} from './angela.js'
 import {bowSpeed,chaseBonus} from './attack-speed.js'
@@ -62,7 +62,7 @@ export function passiveDetails(u,t=0){
       const normal=u.atk+staffBonus(u)
       return round(normal)+' empowered damage · '+round(normal*staffCritical(u))+' critical'
     }
-    case 106:return round(u.speed*movementScale*breezeSpeed)+' movement speed before slows'
+    case 106:return round(buildMovePoints(u,breezeSpeed-1))+' movement speed before slows'
     case 109:return '−'+reductionPerStack(u)+' magic defense per stack'
     case 152:return Math.ceil(iceCapacity(u))+' shield · '+round(iceBurstPower(u))+' burst damage'
     case 123:return heal(basicRecovery(u))+' per enchanted attack'

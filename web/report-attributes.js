@@ -1,4 +1,4 @@
-import {movementScale} from './movement.js'
+import {buildMovePoints} from './movement.js'
 import {reportUnit} from './skill-preview.js'
 import {attackRate,attackInterval} from './attack-speed.js'
 import {controlDuration} from './boots.js'
@@ -38,7 +38,7 @@ export function reportAttributes(record){
       'Control resistance':percent(1-controlDuration(u,0)),
       'Physical lifesteal':percent(u.drain),
       'Magic lifesteal':percent(u.vamp),
-      'Move speed':display(u.speed*movementScale),
+      'Move speed':display(buildMovePoints(u)),
       'Attack range':display(u.hero.range)
     }
   })

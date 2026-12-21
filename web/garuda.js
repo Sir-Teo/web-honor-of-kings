@@ -1,3 +1,4 @@
+import {wingPassive} from './movement.js'
 import {recastFraction} from './recast.js'
 import {launches} from './ranged.js'
 import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.js'
@@ -18,7 +19,7 @@ export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
 export function wingSpeed(u,t){
   if(u.hero?.id!==110||!u.ranks[1])return 0
   const rank=u.ranks[1]
-  return 10+5*rank+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/3:0)
+  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/3:0)
 }
 export function garudaDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0

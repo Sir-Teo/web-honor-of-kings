@@ -11,6 +11,15 @@ export function movementPoints(raw){
   return Math.min(800,560+.5*(raw-575))
 }
 
+// Learned movement that remains active in combat even with no buffs.
+export const wingPassive=u=>u.hero?.id===110&&u.ranks?.[1]?10+5*u.ranks[1]:0
+
+// Loadouts and reports have no fight timer. Include permanent skill ranks,
+// and leave conditional effects (e.g. Divine Wind) to the live HUD.
+export function buildMovePoints(u,boost=0){
+  return heroWalkSpeed(u,wingPassive(u),boost,1)*movementScale
+}
+
 export function heroWalkSpeed(u,flat,boost,slow){
   // Equipment stores permanent percentage bonuses in u.speed for the
   // loadout panel. Recover the flat subtotal before adding temporary ones.
