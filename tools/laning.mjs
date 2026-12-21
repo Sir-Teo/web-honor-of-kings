@@ -5,6 +5,7 @@ import {matchSamples} from './match-samples.mjs'
 import {wealth} from '../web/equipment.js'
 import {covered} from '../web/structures.js'
 import {shotLabel} from '../web/recap.js'
+import {laneShareRadius} from '../web/farming.js'
 import {dist} from '../web/kits.js'
 
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
@@ -13,7 +14,7 @@ const deaths=process.argv.includes('--deaths')?[]:null
 const exposure=lanes.map(()=>({shots:0,unsupported:0}))
 for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
-    draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0,xp:0,missXP:0
+    draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,spawned:0,paid:0,last:0,gold:0,xp:0,missXP:0,deadXP:0,outsideXP:0
   }]))
   // Count projectiles as they leave the tower. Cover and aggro can change
   // before impact, and a hero can leave the radius with a shot in flight.
@@ -29,13 +30,18 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       if(!covered(game,d))lane.unsupported++
     }
   }
-  const opening=new Set()
+  const opening=new Map()
   const spawn=game.spawnWave.bind(game)
   let waves=0
   game.spawnWave=()=>{
     const index=game.units.length
     spawn()
-    if(++waves<=3)for(const m of game.units.slice(index))opening.add(m)
+    if(++waves<=3)for(const m of game.units.slice(index)){
+      if(m.kind!=='minion')continue
+      const laner=game.heroes.find(h=>h.team!==m.team&&h.hero.lane===lanes[m.lane])
+      results.get(laner).spawned++
+      opening.set(m,laner)
+    }
   }
   const hurt=game.hurt.bind(game)
   const recorded=new Map()
@@ -69,7 +75,7 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       return result
     }
     if(!opening.has(v))return hurt(u,v,...args)
-    const laner=game.heroes.find(h=>h.team!==v.team&&h.hero.lane===lanes[v.lane])
+    const laner=opening.get(v)
     const before=laner.gold,priorXP=laner.xp
     const result=hurt(u,v,...args)
     if(v.hp===0&&opening.delete(v)){
@@ -81,7 +87,11 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       row.xp+=earned
       // Only count fully missed minions. Never classify XP shared with
       // another laner as lost, or include later passive income.
-      if(!earned)row.missXP+=v.reward.xp
+      if(!earned){
+        row.missXP+=v.reward.xp
+        if(!laner.hp)row.deadXP+=v.reward.xp
+        else if(dist(laner,v)>laneShareRadius)row.outsideXP+=v.reward.xp
+      }
     }
     return result
   }
@@ -107,8 +117,8 @@ for(const lane of [...lanes,'All']){
   const total=key=>group.reduce((n,r)=>n+r[key],0)
   const fire=lane==='All'?exposure:[exposure[lanes.indexOf(lane)]]
   const count=key=>fire.reduce((n,r)=>n+r[key],0)
-  console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
-    +total('xp').toFixed(1),'XP collected',total('missXP'),'base XP missed',
+  console.log(lane,group.length,'laners',total('paid'),'paid of',total('spawned'),total('last'),'last hits',
+    +total('xp').toFixed(1),'XP collected',total('missXP'),'base XP missed',total('deadXP'),'while dead',total('outsideXP'),'alive out of range',
     group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00',
     median?.toFixed(2)??'—','median seconds to level 4',
     count('unsupported'),'of',count('shots'),'tower shots at heroes without minion cover')
