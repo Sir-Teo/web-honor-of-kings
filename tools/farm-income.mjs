@@ -13,7 +13,7 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   const players=roles?g.heroes:g.heroes.filter(h=>h.hero.lane==='Farm Lane').sort((a,b)=>a.team-b.team)
   const rows=players.map(h=>({draft:offset,team:h.team,hero:h.hero.name,player:h===g.player,
     ...(roles?{lane:h.hero.lane}:{}),
-    farm:0,otherLane:0,jungle:0,falcon:0,sprite:0,boss:0,tower:0,heroGold:0,
+    farm:0,otherLane:0,jungle:0,falcon:0,sprite:0,boss:0,tower:0,heroGold:0,teamfight:0,
     finishes:0,shared:0,dead:0,nearMiss:0,away:0,homeCamps:0,remoteGold:0}))
   const hurt=g.hurt.bind(g)
   let parent
@@ -53,7 +53,11 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
     r.seconds=Math.floor(g.time+1e-8)
     r.deaths=h.deaths
     r.total=wealth(h)
-    r.other=r.total-300-passiveGold(0,g.time)-r.farm-r.otherLane-r.jungle-r.falcon-r.sprite-r.boss-r.tower-r.heroGold
+    // Teamfight contributions settle after the action has ended, separately
+    // from the kill/assist coins counted by the hit callback.
+    for(const e of g.combatLog)if(e.team===h.team&&e.teamAwards)
+      for(const a of e.teamAwards)if(a.id===h.hero.id)r.teamfight+=a.gold
+    r.other=r.total-300-passiveGold(0,g.time)-r.farm-r.otherLane-r.jungle-r.falcon-r.sprite-r.boss-r.tower-r.heroGold-r.teamfight
     if(roles)Object.assign(r,{kills:h.kills,assists:h.assists})
     samples.push(r)
   }
@@ -68,7 +72,7 @@ if(roles){
     const rows=active.filter(r=>r.lane===lane).sort((a,b)=>a.total-b.total)
     const n=rows.length,median=(rows[(n-1)>>1].total+rows[n>>1].total)/2
     for(const r of rows)r.minions=r.farm+r.otherLane
-    return {lane,n,median,...means(rows,['minions','remoteGold','jungle','falcon','sprite','boss','tower','heroGold','other','kills','deaths','assists'])}
+    return {lane,n,median,...means(rows,['minions','remoteGold','jungle','falcon','sprite','boss','tower','heroGold','teamfight','other','kills','deaths','assists'])}
   }))
 }else if(active.length)console.table([means(active,Object.keys(samples[0]).slice(4))])
 console.log(active.length,'of',samples.length,roles?'heroes':'Farm Lane heroes','reached ten minutes')

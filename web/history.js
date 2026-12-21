@@ -6,7 +6,7 @@ import {difficulty} from './difficulty.js'
 import {commonSkills,recommended} from './common.js'
 import {arcana,count} from './arcana.js'
 import {assigned} from './lanes.js'
-import {controlGold,perfectGold} from './rewards.js'
+import {keyGold,perfectGold,settleFights} from './teamfight.js'
 import {sampleEconomy} from './economy.js'
 import {savedFights} from './fight-stats.js'
 import {heroes,matchTeams} from './heroes.js'
@@ -43,6 +43,7 @@ export function snapshot(g,finished=Date.now()){
       at:e.at,team:e.team,by:e.by,killer:e.killer?.id,victim:e.victim.id,
       ...(e.aceTeam==null?{}:{aceTeam:e.aceTeam}),
       ...(e.payouts?{payouts:e.payouts}:{}),
+      ...(e.teamAwards?{teamAwards:e.teamAwards}:{}),
       ...(e.recap?{recap:e.recap}:{}),title:e.title,assists:e.assists.map(h=>h.id)
     }))
   }
@@ -90,9 +91,29 @@ function restorePayouts(e){
   check(e.killer!=null&&Array.isArray(e.payouts)&&e.payouts.length===ids.length&&ids.length<=5)
   return e.payouts.map(({id,gold,bonus,support,control=0,controlTargets},i)=>{
     check(id===ids[i]&&typeof support==='boolean')
-    check(controlTargets===5?control===perfectGold:controlTargets==null&&(control===0||control===controlGold))
+    check(controlTargets===5?control===perfectGold:controlTargets==null&&(control===0||control===keyGold))
     check(Number.isInteger(gold)&&Number.isInteger(bonus)&&bonus>=0&&gold-control>bonus&&gold-control<=780)
     return {id,gold,bonus,support,...(control?{control}:{}),...(controlTargets?{controlTargets}:{})}
+  })
+}
+
+function restoreTeamAwards(e,heroes,end){
+  check(e.killer!=null&&Array.isArray(e.teamAwards)&&e.teamAwards.length>0&&e.teamAwards.length<=5)
+  const seen=new Set(),total={damage:0,taken:0}
+  return e.teamAwards.map(({id,at,kind,gold,share})=>{
+    check(heroes.some(u=>u.team===e.team&&u.hero.id===id))
+    check(number(at)>=e.at&&at<=end&&at===e.teamAwards[0].at)
+    if(kind==='initiation'){
+      check(!seen.has(kind)&&share==null&&gold===keyGold)
+      check(id===e.killer||e.assists.includes(id))
+      seen.add(kind)
+      return {id,at,kind,gold}
+    }
+    check((kind==='damage'||kind==='taken')&&!seen.has(kind+id))
+    check(Number.isInteger(share)&&share>=50&&(total[kind]+=share)<=100)
+    check(gold===(share>=90?perfectGold:keyGold))
+    seen.add(kind+id)
+    return {id,at,kind,gold,share}
   })
 }
 
@@ -166,6 +187,7 @@ export function restoreReport(record){
     team:e.team===2?2:team(e.team),at:number(e.at),title:label(e.title),by:label(e.by),
     ...(e.aceTeam==null?{}:{aceTeam:team(e.aceTeam)}),
     ...(e.payouts?{payouts:restorePayouts(e)}:{}),
+    ...(e.teamAwards?{teamAwards:restoreTeamAwards(e,heroes,time)}:{}),
     ...(e.recap?{recap:restoreRecap(e.recap,e.at)}:{}),
     killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)
   }))
@@ -261,6 +283,7 @@ export function heroTotals(entries=read()){
 export function recordMatch(g){
   if(g.practice||g.winner===null||recorded.has(g))return
   recorded.add(g)
+  settleFights(g)
   sampleEconomy(g)
   const previous=read(),totals=heroTotals(previous),id=g.player.hero.id
   g.proficiency=totals[id]=(totals[id]||0)+earned(g.winner)

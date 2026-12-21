@@ -26,7 +26,7 @@ function point(g){
 // Sample after combat payouts so an event and its impact can be inspected together.
 export function sampleEconomy(g){
   const prev=g.trend.at(-1)
-  const count=g.objectives.length+g.combatLog.length
+  const count=g.objectives.length+g.combatLog.length+(g.teamAwardCount||0)
   if(prev&&g.winner===null&&count===g.sampledEvents&&Math.floor(matchSecond(g.time)/10)===Math.floor(matchSecond(prev[0])/10))return
   if(prev?.[0]===g.time)g.trend.pop()
   g.trend.push(point(g))
@@ -51,6 +51,8 @@ export function economyChart(host,g,time){
   const hasXP=points.every(p=>p.length===5)
   const events=[
     ...g.objectives.map(o=>({t:o.time,team:o.team,label:o.name+' · '+o.by+stealLabel(o)})),
+    ...g.combatLog.filter(e=>e.teamAwards).map(e=>({t:e.teamAwards[0].at,team:e.team,
+      label:'Teamfight highlights +'+e.teamAwards.reduce((n,a)=>n+a.gold,0)+'g'})),
     ...g.combatLog.map(e=>({t:e.at,team:e.team,label:e.by+' › '+e.victim.name}))
   ].sort((a,b)=>a.t-b.t)
   host.innerHTML=`<section class="economy">

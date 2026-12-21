@@ -1,3 +1,4 @@
+import {playLabel} from './teamfight.js'
 import {respawnSeconds} from './respawn.js'
 import {actorIcon,bannerFeed} from './objective-banners.js'
 import {breakdown} from './recap-ui.js'
@@ -183,6 +184,15 @@ function rewards(e){
   </section>`
 }
 
+function teamAwards(g,e,time){
+  if(!e.teamAwards)return ''
+  const rows=e.teamAwards.map(a=>{
+    const u=g.heroes.find(u=>u.team===e.team&&u.hero.id===a.id)
+    return `<div><span>${u.hero.name} · ${playLabel(a)}${a.share?' · '+a.share+'%':''}</span><strong>+${a.gold}g</strong></div>`
+  })
+  return `<section class="teamRewards"><header>Teamfight rewards · ${time(e.teamAwards[0].at)}</header>${rows.join('')}</section>`
+}
+
 export function combatReport(g,time,compare=false){
   if(!g.combatLog.length)return '<p class="empty-log">Hero defeats and assists will appear here.</p>'
   return '<ol class="combat-log">'+g.combatLog.slice().reverse().map((e,i)=>
@@ -192,6 +202,7 @@ export function combatReport(g,time,compare=false){
       <b>${e.title}${e.aceTeam==null?'':'<br><small>Ace · '+(e.aceTeam?'Red':'Blue')+' team down</small>'}</b>
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${rewards(e)}
+      ${teamAwards(g,e,time)}
       ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap,e)}</details>`:''}
     </li>`).join('')+'</ol>'
 }

@@ -1751,6 +1751,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 .payouts>span,.payouts em{color:var(--pale);font-style:normal}
 .payouts>div{display:flex;gap:.4em 1.3em;flex-wrap:wrap}
 .payouts strong,.payouts em{white-space:nowrap}
+.teamRewards{grid-column:1/-1;text-align:left;padding:.6em .7em;font-size:.88em;background:#04142866}
+.teamRewards header{color:var(--pale);margin-bottom:.35em}
+.teamRewards>div{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;padding:.18em 0}
+.teamRewards strong{color:var(--gold);white-space:nowrap}
+.matchAwards .playTitle{margin-top:1em}
+.matchAwards .playTitle~div small{white-space:nowrap}
 
 /* Keep the four team slots fixed as heroes die and respawn. */
 .battle{

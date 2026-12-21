@@ -1,3 +1,5 @@
+import {fightContact,keyGold as controlGold,perfectGold} from './teamfight.js'
+
 // Keep individual timestamps so a fresh hit doesn't renew old damage.
 const windowSeconds=8
 function prune(events,t){
@@ -21,14 +23,17 @@ export function contribute(g,u,v,amount,kind='damage'){
   if(!u.hero||!v.hero||u.team===v.team||amount<=0)return
   const event=add(v.attackers,u,g.time,amount,kind)
   // The last damaging hit wins same-tick ties, even after a control effect.
-  if(kind==='damage')v.lastAttacker=u
+  if(kind==='damage'){
+    v.lastAttacker=u
+    fightContact(g,u,v,amount)
+  }
   return event
 }
 
 // Each cast has its own hit callback or action object, even when two
 // projectiles from the same hero are in flight at once.
 const controlCasts=new WeakMap()
-export const controlGold=60,perfectGold=120
+export {controlGold,perfectGold}
 function claimControl(g,u,cast,payout){
   // A lethal first contact may resolve before the rest of an area cast.
   // Keep its payout until this tick ends. If the fifth target lands last,
@@ -60,6 +65,7 @@ export function disable(g,u,v,end,key='stun',action){
   }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
   const event=contribute(g,u,v,100*(end-before),'control')
+  if(event)fightContact(g,u,v,0,action||event)
   if(event&&action){
     let cast=controlCasts.get(action)
     if(!cast){

@@ -1,3 +1,4 @@
+import {playLabel} from './teamfight.js'
 import {wealth} from './equipment.js'
 
 export function mvp(team){
@@ -37,6 +38,16 @@ export function matchAwards(g){
   }
   for(const u of g.heroes){
     const report=reports.get(u)
+    const plays=[]
+    for(const e of g.combatLog){
+      if(e.team!==u.team)continue
+      const p=e.payouts?.find(p=>p.id===u.hero.id)
+      if(p?.control)plays.push({key:'assists',at:e.at,gold:p.control,
+        label:(p.controlTargets===5?'Perfect':'Key')+' crowd control'})
+      for(const a of e.teamAwards||[])if(a.id===u.hero.id)plays.push({
+        key:a.kind==='initiation'?'assists':a.kind,at:a.at,gold:a.gold,label:playLabel(a)})
+    }
+    if(plays.length)report.plays=plays.sort((a,b)=>a.at-b.at)
     const events=g.combatLog.filter(e=>e.team===u.team&&e.killer?.id===u.hero.id)
     // A Penta Kill also produces earlier Triple and Quadra calls. Display
     // only the highest chain, but retain independent Legendary recognition.
@@ -91,6 +102,8 @@ export function awardPanel(panel,report,time){
       ${mvp?`<div><img src="assets/award-${mvp}.png" alt=""><button class="watchMvp" aria-keyshortcuts="V" title="View MVP (V)">View MVP ›</button><small>${mvp==='victory'?'Winning':'Losing'} team</small></div>`:''}
       ${stats.filter(s=>s.won).map(s=>`<div>${icon(s)}${s.label}<small>${s.shared?'Joint leader':'Team leader'}</small></div>`).join('')}
       ${milestones.map(m=>`<div>${icon(m)}${m.label}<small>${time(m.at)}</small></div>`).join('')}
-      ${count?'':'<p>No awards this match.</p>'}
+      ${count||report.plays?'':'<p>No awards this match.</p>'}
+      ${report.plays?`<h3 class="playTitle">Battle rewards</h3>${report.plays.map(a=>
+        `<div>${icon(a)}${a.label}<small>+${a.gold}g · ${time(a.at)}</small></div>`).join('')}`:''}
     </div>`
 }

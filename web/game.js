@@ -64,6 +64,7 @@ import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} 
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
 import {acePush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -911,6 +912,7 @@ export class Match{
         v[buff]=0
       }
       const event=recordDefeat(this,killer,v,u,contributors,payouts)
+      fightDefeat(this,killer,v,event,contributors)
       if(event.aceTeam===v.team)considerSurrender(this,v.team)
       for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))awardXP(this,h,160)
       return
@@ -2132,6 +2134,7 @@ export class Match{
     trackCall(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
     observeMovement(this,dt)
+    settleFights(this)
     sampleEconomy(this)
   }
 }
