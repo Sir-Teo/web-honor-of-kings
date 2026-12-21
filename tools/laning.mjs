@@ -4,9 +4,12 @@ import {tickRate} from '../web/match-clock.js'
 import {matchSamples} from './match-samples.mjs'
 import {wealth} from '../web/equipment.js'
 import {covered} from '../web/structures.js'
+import {shotLabel} from '../web/recap.js'
+import {dist} from '../web/kits.js'
 
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
+const deaths=process.argv.includes('--deaths')?[]:null
 const exposure=lanes.map(()=>({shots:0,unsupported:0}))
 for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
@@ -35,7 +38,23 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
     if(++waves<=3)for(const m of game.units.slice(index))opening.add(m)
   }
   const hurt=game.hurt.bind(game)
+  const recorded=new Map()
   game.hurt=(u,v,...args)=>{
+    if(deaths&&results.has(v)&&v.hp){
+      const before=v.deaths
+      const result=hurt(u,v,...args)
+      // A hit can trigger another hit. Keep the innermost lethal cause
+      // and exclude revives that did not actually increase the death count.
+      if(v.deaths>before&&recorded.get(v)!==v.deaths){
+        recorded.set(v,v.deaths)
+        const tower=game.defenses.find(d=>d.hp&&d.team===v.team&&d.lane===v.lane&&d.tier===3)
+        deaths.push({draft:offset,seconds:+game.time.toFixed(2),team:v.team,lane:v.hero.lane,
+          hero:v.hero.name,level:v.level,source:u.hero?.name??u.kind,
+          cause:shotLabel(args[6])??args[4]??'Basic attack',
+          x:+v.x.toFixed(1),y:+v.y.toFixed(1),toOuter:tower?+dist(v,tower).toFixed(1):null})
+      }
+      return result
+    }
     // Only one Falcon per match. Attach the payout to the winning
     // team's marksman, including a zero when outside the share radius.
     if(v===game.falcon&&v.hp&&u.hero){
@@ -77,6 +96,10 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   for(const [u,row] of results)rows.push({...row,xp:+row.xp.toFixed(1),deaths:u.deaths})
 }
 console.table(rows)
+if(deaths){
+  if(deaths.length!==rows.reduce((n,r)=>n+r.deaths,0))throw Error('Missing lane death events')
+  console.table(deaths)
+}
 for(const lane of [...lanes,'All']){
   const group=rows.filter(r=>lane==='All'||r.lane===lane)
   const times=group.map(r=>r.level4).filter(Number.isFinite).sort((a,b)=>a-b)
