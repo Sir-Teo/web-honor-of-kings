@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {waveReward} from '../web/farming.js'
+import {waveReward,outsideLaneShare,recipients,laneShareRadius} from '../web/farming.js'
 import {monsterReward} from '../web/hunting.js'
 
 const mid={x:50,y:50}
@@ -181,4 +181,27 @@ test('early jungle isolation ends on the 4:00 tick even after fractional simulat
   g.hurt(p,wave[1],1e4)
   assert.deepEqual([p.gold,j.gold],[solo+Math.floor(base*1.3),Math.floor(base*.8)])
   assert.equal(waveReward('archer',2,g.time).bonus,undefined)
+})
+
+test('the lost gold hint follows actual lane share eligibility, including the exact edge',()=>{
+  const {g,team:[p,ally],creep}=group(2)
+  const m=creep()
+  for(const delta of [-.01,0,.01,3]){
+    m.x=p.x+laneShareRadius+delta
+    const paid=k=>recipients(g,k,m,true).some(r=>r.hero===p&&r.gold>0)
+    assert.equal(outsideLaneShare(g,m),delta>0)
+    assert.equal(outsideLaneShare(g,m),!paid(ally))
+    assert.ok(paid(p))
+  }
+  p.jungle={tier:2}
+  assert.equal(outsideLaneShare(g,m),false)
+  g.time=240
+  assert.equal(outsideLaneShare(g,m),true)
+  for(const [object,key,value] of [[p,'hp',0],[m,'hp',0],[m,'team',0],[m,'flight',true],
+    [m,'kind','hero'],[g,'replay',true],[g.settings,'lastHitHints',false],[m,'x',p.x+17]]){
+    const old=object[key]
+    object[key]=value
+    assert.equal(outsideLaneShare(g,m),false,key)
+    object[key]=old
+  }
 })

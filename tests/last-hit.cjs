@@ -21,6 +21,8 @@ async function run(){
         const atlas=await (await fetch('./assets/bars.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(img,...args){
+          if(img.src?.endsWith('/bars.png')&&atlas.bl_base_timer_bar_Tag.every((n,i)=>n===args[i]))
+            window.warning=true
           if(img.src?.endsWith('/bars.png')&&args[7]===3){
             for(const key of ['Battle_whiteHp','bl_surpersoldier_enemy'])
               if(atlas[key].every((n,i)=>n===args[i]))window.fill=key
@@ -42,7 +44,21 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
       assert.ok(await p.evaluate(()=>limit<creep.hp&&creep.baseDefense.armor===180))
-      await p.evaluate(()=>creep.hp=Math.floor(limit))
+      const moveWave=async distance=>{
+        await p.evaluate(d=>{
+          const portrait=innerWidth<innerHeight
+          Object.assign(creep,{x:50+(portrait?0:d),y:50-(portrait?d:0)})
+          window.warning=false
+          window.fill=null
+        },distance)
+        await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      }
+      await moveWave(10.25)
+      await p.waitForFunction(()=>window.warning)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/sharing'+width+'.jpg'})
+      await moveWave(10)
+      assert.equal(await p.evaluate(()=>warning),false)
+      await p.evaluate(()=>Object.assign(creep,{x:52.8,y:50,hp:Math.floor(limit)}))
       await p.waitForSelector('#lastHit.empowered')
       await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/lasthit'+width+'.jpg'})
@@ -55,6 +71,9 @@ async function run(){
       await toggle()
       await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
       await p.waitForSelector('#lastHit:not(.empowered)')
+      await moveWave(10.25)
+      assert.equal(await p.evaluate(()=>warning),false)
+      await p.evaluate(()=>Object.assign(creep,{x:52.8,y:50}))
       await toggle()
       await p.waitForSelector('#lastHit.empowered')
       if(hasTouch)await press('#lastHit')
@@ -62,7 +81,7 @@ async function run(){
       await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+73g'&&f.lastHit))
       await p.waitForSelector('#lastHit:not(.empowered)')
       assert.deepEqual(errors,[])
-      console.log(width,height,'White bar, toggling, last hit and gold OK')
+      console.log(width,height,'Share warning, white bar, toggling, last hit and gold OK')
       await p.close()
     }
   }finally{await browser.close()}

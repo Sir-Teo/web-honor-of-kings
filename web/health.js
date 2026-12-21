@@ -1,3 +1,4 @@
+import {outsideLaneShare} from './farming.js'
 import {guarded,plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
@@ -194,7 +195,9 @@ export async function healthBars(game,reduced){
         }
       }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
-      if(small&&u.team!==player.team&&game.settings.lastHitHints!==false){
+      const threat=threatIcon(u,player,t)
+      const missed=small&&!threat&&outsideLaneShare(game,u)
+      if(small&&u.team!==player.team&&!missed&&game.settings.lastHitHints!==false){
         const icon=bonuses[u.reward?.bonus]
         if(icon?.naturalWidth){
           // Use the central symbol without the long streaks of the rank badge.
@@ -202,11 +205,15 @@ export async function healthBars(game,reduced){
           ctx.drawImage(icon,12,30,44,44,x-width/2-size-4,y+(h-size)/2,size,size)
         }
       }
-      const threat=threatIcon(u,player,t)
       const pose=threatPose(u,threat,t,reduced.matches)
       if(threat){
         const size=small?13:17,side=size*pose.scale
         bar(ctx,threat,x+width/2+5+(size-side)/2+pose.dx,y+(h-side)/2+pose.dy,side,side)
+      }else if(missed){
+        const size=Math.min(18,Math.max(15,width*.55))
+        const left=x+width/2+4,top=y+(h-size)/2
+        bar(ctx,'Battle_coins_bird',left,top,size,size)
+        bar(ctx,'bl_base_timer_bar_Tag',left+size*.25,top+size*.3,size*1.5,size*1.2)
       }
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)

@@ -26,6 +26,16 @@ export const laneShareRadius=10
 export const campRadius=7
 const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<240
 
+// A last hit still pays at any distance. Only warn about the share
+// another ally's kill would give if the player stepped closer.
+export function outsideLaneShare(g,m){
+  const h=g.player
+  if(!h.hp||!m.hp||m.team===h.team||m.kind!=='minion'||m.flight||g.replay||
+     g.settings.lastHitHints===false||earlyJungle(h,g.time))return false
+  const distance=dist(h,m)
+  return distance>laneShareRadius&&distance<=16
+}
+
 // Nearby ordinary earners share the base. The last hit adds half the
 // unsplit base. Roam income and early jungle compensation are separate.
 export function recipients(g,killer,target,lane){

@@ -694,6 +694,11 @@ def export_bar_atlases():
             offset+=40
             sprite=data[offset:offset+n].decode()
             offset+=((n+3)//4)*4+16
+            # The red minus tag is packed with reversed horizontal UVs.
+            # Its artwork is symmetric. Keep a positive crop for Canvas.
+            if sprite=='bl_base_timer_bar_Tag':
+                assert right<x
+                x,right=right,x
             if right>x:
                 rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
