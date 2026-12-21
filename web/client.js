@@ -1,7 +1,7 @@
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
-import {excaliburContact} from './arthur.js'
+import {chargeWindow,excaliburContact} from './arthur.js'
 import {banPick} from './ban-pick-ui.js'
 import {syncFullscreen} from './display.js'
 import {thunderSound} from './impact-audio.js'
@@ -340,11 +340,13 @@ function draft(library=false,setup){
   const rosterObserver=new ResizeObserver(revealPick)
   rosterObserver.observe(roster)
   const actions=root.querySelector('#heroActions')
+  let chargeUntil=0,valiantPreview=false
   const viewer=heroViewer(root,stage,actions,cycleHero,reduced,on=>{
     // A late skill download must not overwrite a manually selected rig.
     request++
     entrance?.reset();entrance=null
     preview=followUps=skillSlot=recast=null
+    chargeUntil=0
     armorAt=on?performance.now():Infinity
     viewer.skill(-1)
     stopSounds()
@@ -353,6 +355,7 @@ function draft(library=false,setup){
     request++
     entrance?.reset();entrance=null
     preview=followUps=skillSlot=recast=drag=null
+    chargeUntil=0
     armorAt=shadowAt=Infinity
     hint(false)
     stopSounds()
@@ -375,6 +378,7 @@ function draft(library=false,setup){
     const token=++request
     entrance?.reset();entrance=null
     preview=followUps=skillSlot=recast=null
+    chargeUntil=0
     shadowAt=armorAt=Infinity
     stopSounds()
     if(action==='Idle')return
@@ -393,18 +397,18 @@ function draft(library=false,setup){
   const prompt=document.createElement('span')
   prompt.className='staffPrompt'
   prompt.setAttribute('aria-hidden','true')
-  function hint(staff,n=0){
-    const ready=!!(staff||n)
-    if(ready===prompt.isConnected&&(!ready||prompt.dataset.form===String(n)))return
+  function hint(staff,n=0,charge=false){
+    const ready=!!(staff||n||charge),key=charge?'charge':String(n)
+    if(ready===prompt.isConnected&&(!ready||prompt.dataset.form===key))return
     const form=spearForms[n]
     if(ready){
-      prompt.dataset.form=n
+      prompt.dataset.form=key
       const icon=form?'skills/538-attack'+n:'attack'
       prompt.innerHTML=`<img alt="" src="assets/${icon}.png">${form?.name||'Strike'}<kbd>Space</kbd>`
       stage.append(prompt)
     }
     else prompt.remove()
-    stage.setAttribute('aria-label',form?'Preview '+form.name:ready?'Preview empowered staff attack':'Preview basic attack')
+    stage.setAttribute('aria-label',charge?'Preview Valiant Charge attack':form?'Preview '+form.name:ready?'Preview empowered staff attack':'Preview basic attack')
   }
   const formActive=id=>pick.id===id&&(viewer.held()||performance.now()>=armorAt&&performance.now()<armorAt+8000)
   async function previewAttack(action){
@@ -414,10 +418,13 @@ function draft(library=false,setup){
     if(!action&&pick.id===105&&viewer.held())action='Atk1_Suit'
     viewer.skill(-1)
     const token=++request,sequence=attackClips(pick.id)
+    const charged=!action&&pick.id===166&&performance.now()<chargeUntil
     const suit=!action&&formActive(193),legacy=!action&&formActive(537)
     const index=action?sequence.indexOf(action):combo++%sequence.length
     const clip=await motion(legacy?'legacy':pick.id,sequence[index]+(suit?'_Suit':''))
     if(token!==request||!stage.isConnected)return
+    chargeUntil=0
+    valiantPreview=charged
     shadowAt=Infinity;followUps=null;legacyPreview=legacy
     if(!suit&&!legacy&&!viewer.held())armorAt=Infinity
     attackIndex=index;suitPreview=suit;skillSlot=null;preview=clip;played=performance.now()
@@ -594,9 +601,9 @@ function draft(library=false,setup){
       }
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
     }
-    hint(powered,readyForm(now))
+    hint(powered,readyForm(now),now<chargeUntil)
     model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??t,aspect,followUps?.length,camera,progress,
-      (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered,
+      (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered||!!(attacking&&valiantPreview),
       pick.id===105&&viewer.held()?(now-armorAt)/1000:null,axeExtension)
     renderer.render(scene,camera)
   })
@@ -655,6 +662,7 @@ function draft(library=false,setup){
     hint(false)
     if(assignment.id!==h.id)assignment=assigned(h,fixedLane)
     const token=++revision,selection=++request
+    chargeUntil=0
     skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=0;preview=null
     for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
     revealPick()
@@ -705,6 +713,7 @@ function draft(library=false,setup){
         followUps=follow.length?follow:null
         if(skillSlot==null)will.stacks=0
         recast=again;skillSlot=i;preview=clip;skillStart=played=performance.now()
+        if(h.id===166&&i===0)chargeUntil=played+chargeWindow*1000
         if(h.id===538)gainWill(will,played/1000)
         legacyPreview=legacy;suitPreview=suit
         if(!suit&&!legacy&&!viewer.held())armorAt=again?Infinity:i!==2?Infinity:h.id===193?played+1000:h.id===537?played+1500:Infinity

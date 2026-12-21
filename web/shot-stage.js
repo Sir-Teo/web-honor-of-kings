@@ -70,11 +70,11 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0
 
 // Match offsets include the 1.25 battlefield scale. Shorten the flight in
 // the viewer so the shot remains visible when the model is turned sideways.
-export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts,extension=0){
+export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts,extension=0,valiant=false){
   const strike=strikes[id]?.[index]
   if(strike){
     const [frame,x,y,z]=strike
-    if(t>=frame/30)contacts?.draw(id,t-frame/30,x,y,z+extension,index,reduced,.42*span)
+    if(t>=frame/30)contacts?.draw(valiant?'valiant':id,t-frame/30,x,y,z+extension,index,reduced,.42*span)
     return
   }
   const origins=launches[id]

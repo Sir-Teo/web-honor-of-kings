@@ -98,7 +98,7 @@ export async function stageEffects(body,id,quality){
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
-    contactLayers(quality)[id]&&contactPools(body,[id],quality)
+    contactLayers(quality)[id]&&contactPools(body,id===166?[id,'valiant']:[id],quality)
   ])
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
@@ -365,7 +365,11 @@ export async function stageEffects(body,id,quality){
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){
-      if(!reduced?.matches)pools.swings?.draw(attackIndex,t,undefined,0,1,axeExtension)
+      const valiant=id===166&&powered
+      if(!reduced?.matches){
+        if(valiant&&pools.valiant)pools.valiant.draw(t)
+        else pools.swings?.draw(attackIndex,t,undefined,0,1,axeExtension)
+      }
       if(id===123&&!reduced?.matches)pools.attacks.draw(attackIndex+1,t)
       if(id===105)punchPose(pools,attackIndex,t)
       if(id===193){
@@ -373,7 +377,7 @@ export async function stageEffects(body,id,quality){
       }
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts,axeExtension)
+        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts,axeExtension,valiant)
       }
     }
     if(fan)fan(slot===0?t:-1,aspect,reduced?.matches)
