@@ -469,8 +469,30 @@ export class Match{
     }
     if(moving||input.attack)input.order=null
     if(input.order)return this.followOrder(dt)
-    if(moving)this.walk(u,input.move,dt)
     const range=attackRange(u,t)
+    const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
+    const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
+      !input.lock&&!input.aiming&&!input.preview&&!u.recall
+    // Resolve the stick and Attack before moving. Walking twice in a tick
+    // cancels out opposite headings and doubles speed on aligned headings.
+    if(moving&&input.attack&&this.settings.chaseWhenMove&&gap&&!input.aiming&&!input.preview&&
+       !buffer&&basicReady(u,t)){
+      const target=this.attackTarget(range)
+      if(target){
+        input.autoStopped=false
+        input.focus=target
+        return this.attack(u,target)
+      }
+      if(!emptyDash){
+        const next=this.attackTarget(range+gap)
+        if(next){
+          input.autoStopped=false
+          input.focus=next
+          return this.walkTo(u,next,dt)
+        }
+      }
+    }
+    if(moving)this.walk(u,input.move,dt)
     // Only a new press can reserve a swing. A held button continues to
     // use normal targeting, and releasing it never schedules another hit.
     if(buffer&&!pressed&&(!input.attack||input.attackMode===buffer.mode)&&
@@ -496,8 +518,7 @@ export class Match{
       }
       // An empty Blade Tempest attack follows the direction at the press.
       // A chase order, precision lock or specialized attack must not spend it.
-      if(pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
-          !input.lock&&!input.aiming&&!input.preview&&!u.recall){
+      if(emptyDash){
         const {x,y}=moving?input.move:u.face
         const length=Math.hypot(x,y)
         if(length){
@@ -507,8 +528,7 @@ export class Match{
         }
         return
       }
-      // A held attack can close a short gap. Steering and aiming always win.
-      const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
+      // Without steering, hold Attack to approach even during recovery.
       if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap)
       if(input.focus)this.walkTo(u,input.focus,dt)

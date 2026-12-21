@@ -45,8 +45,35 @@ def wheel_controls():
     (out/'wheel-controls.js').write_text('export const wheelControls='+json.dumps(config,separators=(',',':'))+'\n')
 
 
+def attack_controls():
+    objects=list(UnityPy.load(source('settings/attack','826c407710054efa')).objects)
+    nodes={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
+    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
+    def name(node):return names[node.m_GameObject.path_id]
+    def children(node):return {name(nodes[c.path_id]):nodes[c.path_id] for c in node.m_Children}
+    def component(node,size):
+        record,=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==size
+                 and unpack_from('<q',o.get_raw_data(),4)[0]==node.m_GameObject.path_id]
+        return record
+    root,=[n for n in nodes.values() if name(n)=='OpSettingBasicOpWidget']
+    layout=children(root)
+    chase=children(layout['SettingLayerOutElement1'])['ChaseWhenMove']
+    toggle=children(chase)['ChaseWhenMoveToggle']
+    assert 'Checkmark' in children(children(toggle)['Background'])
+    enabled=unpack_from('<I',component(toggle,348),344)[0]
+    distance=children(layout['SettingLayerOutElement2'])['AutoChaseDistance']
+    slider=children(distance)['Slider']
+    lower,upper,integer,value=unpack_from('<ffIf',component(slider,360),340)
+    assert (lower,upper,integer)==(0,1,1) and value in (0,1) and enabled in (0,1)
+    # The short/standard labels and their ordering are inferred. The prefab
+    # supplies two discrete positions and a separate movement checkbox.
+    config=dict(distances=['close','long'],position=int(value),chaseWhenMove=bool(enabled))
+    (out/'attack-controls.js').write_text('export const attackControls='+json.dumps(config,separators=(',',':'))+'\n')
+
+
 def export_settings():
     wheel_controls()
+    attack_controls()
     prefab = source('settings/newbie', '90747cc742af3eb5')
     for key, record, stream, name, size in [
         ('basic', '7331571a4113bf4e', '3aca37bbe802ec08', 'Newbie_Setting_Attack_Mode_1', (476,296)),

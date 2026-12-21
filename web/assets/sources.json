@@ -24534,5 +24534,9 @@
     ],
     "sprite": "BtatletSateE_venstIco_nYeqbuaohDua",
     "form": "jungle-guard/form"
+  },
+  "settings/attack": {
+    "key": "826c407710054efa",
+    "sha256": "6215ea7e12db5a7a55552f6e8a3e45fc1e6af90348cf3e9132d88cc6809330c1"
   }
 }

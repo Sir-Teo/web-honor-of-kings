@@ -99,3 +99,60 @@ test('a precise camp lock waits for a manual attack or aggression against the pl
   g.playerActions(1/30)
   assert.equal(p.lastStrike.target,camp)
 })
+
+test('moving chase uses one movement step, starts a swing at the edge and returns steering after release',()=>{
+  for(const x of [-1,1]){
+    const {g,p,e}=duel({chase:'close',chaseWhenMove:true})
+    e.x=54.5
+    g.input.move.x=x
+    g.input.attack=true
+    const dt=1/30,start=p.x
+    g.tick(dt)
+    assert.equal(g.input.focus,e)
+    assert.ok(Math.abs(p.x-start-g.walkSpeed(p)*dt)<1e-8)
+    for(let i=0;i<20&&!p.attackAt;i++)g.tick(dt)
+    assert.equal(p.lastStrike.target,e)
+    assert.ok(e.x-p.x<=g.attackReach())
+    const at=p.x
+    g.input.attack=false
+    for(let i=0;i<15;i++)g.tick(dt)
+    assert.ok((p.x-at)*x>0)
+    assert.ok(e.hp<e.max)
+  }
+})
+
+test('moving chase yields to skill aim, target restrictions, concealment and attack recovery',()=>{
+  for(const reason of ['aim','preview','tower','far','off','hidden','recovery','idle','precision']){
+    const {g,p,e}=duel({chase:'close',chaseWhenMove:true,autoAttack:true})
+    e.x=reason==='far'?56:54
+    g.input.move.x=-1
+    g.input.attack=reason!=='idle'
+    if(reason==='aim')g.input.aiming=true
+    if(reason==='preview')g.input.preview={x:1,y:0}
+    if(reason==='tower')g.input.attackMode='tower'
+    if(reason==='off')g.settings.chase='off'
+    if(reason==='hidden')e.hiddenUntil=2
+    if(reason==='recovery')p.next=1
+    if(reason==='precision')g.input.precision=true
+    g.tick(1/30)
+    assert.ok(p.x<50,reason)
+    assert.equal(p.attackAt,undefined,reason)
+  }
+})
+
+test('moving chase keeps portrait locks and uses the minion button independently',()=>{
+  const {g,p,e}=duel({chase:'long',chaseWhenMove:true})
+  e.x=56
+  const m=g.add(1,'minion',{x:50,y:54},2000,10,1)
+  g.input.move.x=-1
+  g.input.attack=true
+  assert.ok(g.lockHero(e))
+  g.tick(1/30)
+  assert.ok(p.x>50)
+  assert.equal(g.input.focus,e)
+  g.input.attackMode='minion'
+  g.tick(1/30)
+  assert.equal(g.input.focus,m)
+  assert.ok(p.y>50)
+  assert.equal(g.lockedHero(),e)
+})
