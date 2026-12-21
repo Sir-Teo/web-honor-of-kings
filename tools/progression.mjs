@@ -1,20 +1,28 @@
-// Sample all 60 slots. Never carry an early finish forward as a 10:00 sample.
+// Never carry an early finish forward to a later checkpoint.
 import {matchSamples} from './match-samples.mjs'
 import {tickRate} from '../web/match-clock.js'
 import {wealth} from '../web/equipment.js'
 
 const minute=60*tickRate
+const checkpoints=process.argv.includes('--opening')?[2,4]:[2,4,10]
 const samples=[]
 for(const {game,offset} of matchSamples(process.argv.includes('--all'))){
   const rows=game.heroes.map(u=>({draft:offset,team:u.team,hero:u.hero.name,lane:u.hero.lane}))
-  for(let i=1;i<=10*minute&&game.winner===null;i++){
+  for(let i=1;i<=checkpoints.at(-1)*minute&&game.winner===null;i++){
     game.tick(1/tickRate)
     for(const [j,u] of game.heroes.entries()){
       const row=rows[j]
-      if(u.level>=4)row.level4??=+game.time.toFixed(1)
-      if(i===2*minute||i===4*minute||i===10*minute){
+      if(u.level>=4&&row.level4==null)row.level4=+game.time.toFixed(1)
+      if(u.ranks[2]&&row.ultimate==null)row.ultimate=+game.time.toFixed(1)
+      if(i%minute===0&&checkpoints.includes(i/minute)){
         row['levelAt'+i/minute]=u.level
         row['goldAt'+i/minute]=wealth(u)
+      }
+      // Sample both teams once a second, independent of AI orders.
+      // A trip can come from a ping, a river fight or an automatic rotation.
+      if(u.hero.lane==='Mid Lane'&&i<=4*minute&&i%tickRate===0){
+        if(u.hp&&Math.abs(u.x+u.y-100)>22)row.away=(row.away||0)+1
+        if(i===4*minute)Object.assign(row,{away:row.away||0,kills:u.kills,deaths:u.deaths,assists:u.assists})
       }
     }
   }
@@ -30,8 +38,10 @@ const lanes=[...new Set(samples.map(r=>r.lane))]
 console.table([...lanes,'All'].map(lane=>{
   const rows=samples.filter(r=>lane==='All'||r.lane===lane)
   const reached=rows.filter(r=>r.level4!=null)
-  const stats={lane,slots:rows.length,reached4:reached.length,level4Seconds:median(reached.map(r=>r.level4))}
-  for(const minute of [2,4,10]){
+  const learned=rows.filter(r=>r.ultimate!=null)
+  const stats={lane,slots:rows.length,reached4:reached.length,level4Seconds:median(reached.map(r=>r.level4)),
+    learned:learned.length,ultimateSeconds:median(learned.map(r=>r.ultimate))}
+  for(const minute of checkpoints){
     const active=rows.filter(r=>r['levelAt'+minute]!=null)
     stats['slotsAt'+minute]=active.length
     stats['levelAt'+minute]=median(active.map(r=>r['levelAt'+minute]))
@@ -39,3 +49,10 @@ console.table([...lanes,'All'].map(lane=>{
   }
   return stats
 }))
+const mids=samples.filter(r=>r.lane==='Mid Lane'&&r.goldAt4!=null)
+if(mids.length){
+  const mean=key=>+(mids.reduce((sum,r)=>sum+r[key],0)/mids.length).toFixed(2)
+  console.log('Mid Lane through 4:00')
+  console.table([{slots:mids.length,leftMid:mids.filter(r=>r.away).length,
+    meanSecondsAway:mean('away'),meanKills:mean('kills'),meanDeaths:mean('deaths'),meanAssists:mean('assists')}])
+}
