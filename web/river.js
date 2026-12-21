@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {awardXP} from './experience.js'
 import {bossGold,reignDamage} from './river-rewards.js'
 import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
@@ -122,13 +123,13 @@ export function nextPit(g,b){
   if(b.sideObjective){
     const at=b.deadUntil
     if(at<=g.time||at===Infinity||b===g.sprite&&at>=600)return null
-    return {at,seconds:Math.ceil(at-g.time),name:b.wild.name,life:b.life}
+    return {at,seconds:secondsLeft(at,g.time),name:b.wild.name,life:b.life}
   }
   const upgrade=!b.dark&&b.deadUntil>=opening.until
   const at=fixedArrival(b)
   if(at==null||at<=g.time)return null
   const dark=b.dark||upgrade
-  return {at,dark,seconds:Math.ceil(at-g.time),name:bossName({buff:b.buff,dark}),
+  return {at,dark,seconds:secondsLeft(at,g.time),name:bossName({buff:b.buff,dark}),
     icon:b.buff+(dark?'-dark':''),life:b.life+(upgrade?1:0)}
 }
 

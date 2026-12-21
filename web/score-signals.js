@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
 import {maxRank} from './skill-order.js'
 import {allyState} from './allies.js'
@@ -6,7 +7,7 @@ import {items,wealth} from './equipment.js'
 import {art} from './heroes.js'
 import {rememberMessage} from './team-messages.js'
 
-const remaining=(g,end)=>Math.max(0,Math.ceil((end||0)-g.time))
+const remaining=(g,end)=>secondsLeft(end,g.time)
 export const estimate=(g,u)=>remaining(g,g.spellReports?.get(u))
 export const ultimateEstimate=(g,u)=>remaining(g,g.ultimateReports?.get(u))
 // The APK signal atlas lacks a Teleport badge. Use its portal map sprite.

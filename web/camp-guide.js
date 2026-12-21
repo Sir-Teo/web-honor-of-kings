@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {soloRewards} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
@@ -21,7 +22,7 @@ export function soloCamp(g,c){
 // members. Value the entire pack even if a member is hidden or gone.
 export function campDetails(g,c){
   const members=c.wild?.pack??[c]
-  const seconds=g.time<30&&c.deadUntil===30?Math.ceil(30-g.time):campSeconds(g,c)
+  const seconds=g.time<30&&c.deadUntil===30?secondsLeft(30,g.time):campSeconds(g,c)
   const visible=members.filter(m=>m.hp&&!g.concealed(m,g.player.team))
   const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
   const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':

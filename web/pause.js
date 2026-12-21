@@ -22,7 +22,7 @@ import {attackDrain,magicDrain,skillDrain} from './weapons.js'
 import {fountainSpeed,insideFountain} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
-import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
+import {readyState,skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowRank,shadowInfo} from './gao.js'
@@ -63,7 +63,7 @@ function skillList(g,desktop){
     ${i==null&&key==='P'&&h.id===538?spearGuide(p,g.time):''}</div>
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
-  const state=end=>end>g.time?Math.ceil(end-g.time)+'s left':'Ready'
+  const state=end=>readyState(end,g.time)
   const skills=h.skills.map(([title,,text],i)=>{
     return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text,i)
   })

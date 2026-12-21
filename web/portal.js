@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
 import {monsterReward} from './hunting.js'
@@ -112,7 +113,7 @@ export function cancelTeleport(u){
   const {start,cancelDuration}=u.teleport
   releaseTeleport(u)
   u.commonDuration=cancelDuration
-  u.commonReady=start+cancelDuration
+  u.commonReady=advanceTime(start,cancelDuration)
 }
 function landing(u,v){
   // Prefer the side facing the caster. Search around obstructions at a ruin.

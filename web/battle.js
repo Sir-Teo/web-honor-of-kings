@@ -1,6 +1,6 @@
 import {attackInput} from './attack-input.js'
 import {movementInput} from './movement-input.js'
-import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
+import {matchClock,tickRate,matchSecond,normalBatch,secondsLeft} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
@@ -1488,7 +1488,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     liveMenu?.()
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
-    if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'
+    if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=secondsLeft(p.summonUntil,g.time)+'s'
     const suggested=g.suggestedSkill(p)
     skills.forEach((b,i)=>{
       if(pick.id===537&&i<2){
@@ -1504,8 +1504,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(img.getAttribute('src')!==src)img.src=src
         b.setAttribute('aria-label',mode==='circle'?'Roaring Sun · Spin':mode?'Roaring Sun · Sweep':'Starburn')
       }
-      const remaining=extra?0:p.cd[i]-g.time
-      const cd=Math.ceil(remaining)
+      const cd=extra?0:secondsLeft(p.cd[i],g.time)
       const empty=!extra&&p.mana<pick.cost[i]
       b.classList.toggle('extra',!!extra)
       b.classList.toggle('empty',empty)
@@ -1513,7 +1512,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       upgrade.hidden=!g.canUpgrade(p,i)
       b.classList.toggle('locked',!p.ranks[i]&&upgrade.hidden)
       upgrade.classList.toggle('suggested',suggested===i)
-      if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=Math.ceil(p.autoAt-g.time)+'s'
+      if(suggested===i&&g.settings.auto!==false)upgrade.dataset.seconds=secondsLeft(p.autoAt,g.time)+'s'
       else if(upgrade.hasAttribute('data-seconds'))delete upgrade.dataset.seconds
       updateRank(i,p.ranks[i],maxRank(maxLevel,i))
       const fallback=desktop()?bindings.skills[i]:['I','II','III'][i]
@@ -1536,7 +1535,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     cooldownRing(commonButton,p.teleport?0:p.commonReady-g.time,p.commonDuration)
-    const remaining=Math.ceil(p.commonReady-g.time)
+    const remaining=secondsLeft(p.commonReady,g.time)
     if(common==='smite'){
       const aimed=aimOwner!=null&&previewSlot===3
       const preview=aimed&&g.input.cancel?null:smitePreview(g,p,aimed&&!g.input.autoAim?g.input.preview:null)
@@ -1564,12 +1563,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const left=Math.max(0,(p[skill.ready]||0)-g.time)
       cooldownRing(moon,left,75)
       moon.classList.toggle('cool',left>0)
-      moon.firstChild.textContent=Math.ceil(left)||''
+      moon.firstChild.textContent=secondsLeft(left)||''
     }
     if(active){
       const seconds=roamCooldown(g,p)
       cooldownRing(roam,seconds,roamDuration(g,p))
-      const left=Math.ceil(seconds)
+      const left=secondsLeft(seconds)
       roam.title=(desktop()?'Y · ':'')+active.name+' — '+active.text
       roam.setAttribute('aria-label',active.name)
       roam.style.backgroundImage='url(assets/items/'+p.roam.id+'.png)'
@@ -1580,7 +1579,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(shadow){
       updateRank(3,shadowRank(p),4)
-      shadow.firstChild.textContent=p.shadowReady>g.time?Math.ceil(p.shadowReady-g.time):''
+      shadow.firstChild.textContent=secondsLeft(p.shadowReady,g.time)||''
     }
     // All three attack commands share one timer. Use the actual interval
     // after haste, slows and hero-specific adjustments to the swing.
@@ -1651,7 +1650,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(training)updateCombo(desktop(),bindings,spearIcons?.[shownForm])
     cooldownRing(recovery,p.recoveryReady-g.time,recoveryCooldown)
-    const left=Math.ceil(p.recoveryReady-g.time)
+    const left=secondsLeft(p.recoveryReady,g.time)
     recovery.classList.toggle('cool',left>0)
     recovery.classList.toggle('active',p.recoverUntil>g.time)
     recovery.textContent=left>0?left:''
@@ -1683,7 +1682,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const highlight=g.controlHighlight?.until>g.time?g.controlHighlight.text:''
     const rally=defensePing(g)||riverPing(g)||gankPing(g)
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
-    const notice=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):
+    const notice=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+secondsLeft(p.recall,g.time):
       highlight||(g.until>g.time?g.message:rallyText||'')
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null

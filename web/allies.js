@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
@@ -14,7 +15,8 @@ export function allyState(g,u){
   const health=Math.ceil(100*u.hp/u.max)
   if(!u.ranks[2])return {health,state:'locked'}
   if(g.canRecast(u,2))return {health,state:'active'}
-  if(u.cd[2]>g.time)return {health,state:'cooldown',seconds:Math.ceil(u.cd[2]-g.time)}
+  const seconds=secondsLeft(u.cd[2],g.time)
+  if(seconds)return {health,state:'cooldown',seconds}
   if(u.mana<u.hero.cost[2])return {health,state:'mana'}
   return {health,state:'ready'}
 }

@@ -1,7 +1,7 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
 import {clearLine,routeLength} from './nav.js'
-import {matchSecond} from './match-clock.js'
+import {matchSecond,secondsLeft} from './match-clock.js'
 export const golemBuffDuration=70
 export const huntRadius=12
 
@@ -130,7 +130,7 @@ export function campSeconds(g,camp){
   if(camp.wild){
     if(!camp.wild.observedClear)return 0
   }else if(camp.deadUntil!==30&&!camp.defeat?.visible)return 0
-  return Math.max(0,Math.ceil(camp.deadUntil-g.time))
+  return secondsLeft(camp.deadUntil,g.time)
 }
 
 export function firstCamp(g,u){

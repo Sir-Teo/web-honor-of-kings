@@ -114,7 +114,7 @@ function teamFights(panel,g,time){
     else if(preset.value==='all')setRange(0,end,manual)
     else if(preset.value!=='custom'){
       // Include the lead-in and immediate follow-up around the defeat.
-      const at=Math.floor(defeats[Number(preset.value)].at)
+      const at=matchSecond(defeats[Number(preset.value)].at)
       setRange(Math.max(0,at-10),Math.min(end,at+4),manual)
     }
   }

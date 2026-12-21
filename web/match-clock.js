@@ -2,8 +2,19 @@
 // slow the match, and a long suspension must not trigger unbounded work.
 export const tickRate=30
 export const normalBatch=8
-// Thirty 1/30-second steps can sum to 0.9999999999999999.
+// Repeated addition gives 59.999999999999154 after 1,800 ticks.
+// Snap only values already on the simulation grid to within rounding
+// error. Preserve partial steps and arbitrary starting times.
+export function advanceTime(start,dt){
+  const end=start+dt
+  const tick=Math.round(end*tickRate)
+  const aligned=tick/tickRate
+  return Math.abs(end-aligned)<1e-10?aligned:end
+}
+// Calculated deadlines can still differ by a fraction of a nanosecond.
 export const matchSecond=t=>Math.floor(t+1e-8)
+// At equal tick phases a subtraction can yield 3.0000000000000004.
+export const secondsLeft=(end=0,t=0)=>Math.max(0,-matchSecond(t-end))
 // Movement bonuses share the five-second window since the last hit.
 // Heroes with no combat history are already rested.
 export const inCombat=(u,t)=>u.lastFight+5>t+1e-8

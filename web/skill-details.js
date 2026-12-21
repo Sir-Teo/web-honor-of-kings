@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
 import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './hou-yi.js'
@@ -126,7 +127,10 @@ export function skillDetails(p,i,t){
   return detail
 }
 
-const readyState=(end,t)=>end>t?Math.ceil(end-t)+'s left':'Ready'
+export function readyState(end,t){
+  const left=secondsLeft(end,t)
+  return left?left+'s left':'Ready'
+}
 
 export function commonSummary(g,damage){
   const p=g.player
@@ -149,7 +153,7 @@ export function skillSummary(g,i){
   if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
   detail.push(...skillDetails(p,i,g.time))
   if(p.maxMana)detail.push(p.hero.cost[i]+' MP')
-  if(rank)detail.push(g.canRecast(p,i)?'Recast':p.cd[i]>g.time?Math.ceil(p.cd[i]-g.time)+'s left':'Ready')
+  if(rank)detail.push(g.canRecast(p,i)?'Recast':readyState(p.cd[i],g.time))
   return detail.join(' · ')
 }
 

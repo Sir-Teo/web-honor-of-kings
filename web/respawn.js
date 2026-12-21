@@ -7,10 +7,7 @@ export function respawnDelay(time){
   return Math.min(60,46+Math.floor((step-40)/2))
 }
 
-// Use the same tolerance as the simulation when the clock reaches a tick.
-export function respawnSeconds(deadUntil,t){
-  return Math.max(0,Math.ceil(deadUntil-t-1e-8))
-}
+export {secondsLeft as respawnSeconds} from './match-clock.js'
 
 export function respawnProgress(u,t){
   const start=u.defeat?.at

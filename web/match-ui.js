@@ -2,7 +2,7 @@ import {displayTable} from './report-update.js'
 import {sideRewards} from './portal.js'
 import {soloRewards,allyClear} from './hunting.js'
 import {bossGold} from './river-rewards.js'
-import {matchSecond} from './match-clock.js'
+import {matchSecond,secondsLeft} from './match-clock.js'
 import {showMapReplay} from './map-replay.js'
 import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
@@ -177,7 +177,7 @@ export function structureReport(g){
     if(team!==g.player.team)return ''
     const s=g.spirits?.find(s=>s.team===team&&s.lane===i)
     if(!s||s.state==='sealed')return ''
-    const seconds=end=>Math.max(0,Math.ceil(end-g.time))+'s'
+    const seconds=end=>secondsLeft(end,g.time)+'s'
     const state=s.state==='ready'?'Wake at ruin':s.state==='running'?'On the move':
       s.state==='watching'?'Watching · '+seconds(s.until):'Returns in '+seconds(s.readyAt)
     const icon=s.state==='cooldown'?'watch-blue':spiritIcon(s,team)
@@ -189,7 +189,7 @@ export function structureReport(g){
     const count=front?towerDivers(g,front):0
     const dive=count?`<small class="divers">${count} in range · −${protectionPercent(protectionRate(g.time,count))} damage</small>`:''
     const flower=team===g.player.team&&front?.tier===3&&g.dew.find(d=>d.tower===front)
-    const dew=flower?`<small class="dew"><img src="assets/skills/dew.png" alt="">Dew ${flower.ready<=g.time?'ready':Math.ceil(flower.ready-g.time)+'s'}</small>`:''
+    const dew=flower?`<small class="dew"><img src="assets/skills/dew.png" alt="">Dew ${flower.ready<=g.time+1e-8?'ready':secondsLeft(flower.ready,g.time)+'s'}</small>`:''
     return row.map(percent).join(' / ')+dew+spirit(team,i)+dive+signal(front)
   }
   const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')+signal(c)
@@ -237,7 +237,7 @@ export function waveReport(g){
       <small class="waveValue">${gold}g · ${xp} XP</small></td>`
   }
   const team=g.player.team
-  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time-1e-8)))}
+  return `<table class="wave-report"><caption>Next wave in ${time(secondsLeft(g.wave,g.time))}
       <small>Estimated river arrival if unopposed</small>
       <small>Solo last hits against each wave before gear and catch-up</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
@@ -272,7 +272,7 @@ export function buffReport(g){
 
 export function riverReport(g){
   if(g.winner!==null)return ''
-  const remaining=end=>time(Math.max(0,Math.ceil(end-g.time)))
+  const remaining=end=>time(secondsLeft(end,g.time))
   const {sprite,falcon,portal}=g
   function card(unit,key,location,name,state,reward,icon){
     const upcoming=nextPit(g,unit)

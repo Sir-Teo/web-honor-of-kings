@@ -1,7 +1,7 @@
 import {pendingFlashSkill,flashSearchRange,turnFlashSkill} from './flash-combo.js'
 import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
-import {matchSecond} from './match-clock.js'
+import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {midOrder,midSpacing} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare} from './bot-lane.js'
@@ -249,7 +249,7 @@ export class Match{
     const t=this.time
     if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
     u.shadowDuration=shadowCooldown(u)
-    u.shadowReady=t+u.shadowDuration;u.fade=t+1.5;endRecall(u)
+    u.shadowReady=advanceTime(t,u.shadowDuration);u.fade=t+1.5;endRecall(u)
     if(u===this.player)this.onCooldown?.(3)
     if(this.practice)comboAction(this,u,'4')
     return true
@@ -297,7 +297,7 @@ export class Match{
       return false
     }
     endRecall(u)
-    u.recoveryReady=t+recoveryCooldown
+    u.recoveryReady=advanceTime(t,recoveryCooldown)
     u.recoverUntil=t+5
     this.cue(u,'recovery')
     for(let i=0;i<5;i++)this.later(u,i,()=>{
@@ -1208,7 +1208,7 @@ export class Match{
     }
     endRecall(u)
     u.commonDuration=cooldown
-    u.commonReady=t+cooldown
+    u.commonReady=advanceTime(t,cooldown)
     if(skill.audio)this.cue(u,key)
     return true
   }
@@ -1321,7 +1321,7 @@ export class Match{
     else{
       // Keep the original duration when a refund moves the ready time forward.
       u.cdDuration[i]=this.cooldown(u,i)
-      u.cd[i]=t+u.cdDuration[i]
+      u.cd[i]=advanceTime(t,u.cdDuration[i])
       if(u===this.player)this.onCooldown?.(i)
     }
     const scaling=u.hero.role==='Mage'?u.atk-(u.bonus?.attack||0)+(u.magic||0)*.3:u.atk
@@ -1928,13 +1928,14 @@ export class Match{
     if(this.winner!==null)return
     if(this.practice)refreshPractice(this)
     // Count five-second boundaries once, even after a long frame or replay step.
-    const regenTicks=Math.floor(matchSecond(this.time+dt)/5)-Math.floor(matchSecond(this.time)/5)
-    const income=this.practice?dt*3:passiveGold(this.time,this.time+dt)
-    const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
+    const end=advanceTime(this.time,dt)
+    const regenTicks=Math.floor(matchSecond(end)/5)-Math.floor(matchSecond(this.time)/5)
+    const income=this.practice?dt*3:passiveGold(this.time,end)
+    const experience=this.practice?dt*4:passiveXP(this.time,end)
     const xpLeader=highestLevel(this)
     sampleControl(this,dt)
     this.tickStart=this.time
-    this.time+=dt
+    this.time=end
     expirePursuit(this)
     if(this.vote){
       advanceVote(this)

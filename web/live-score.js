@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {art,skillImage} from './heroes.js'
 import {items,wealth} from './equipment.js'
 import {respawnSeconds} from './respawn.js'
@@ -24,9 +25,9 @@ const passiveTimers={1127:'curtainReady',1227:'manaShieldReady',1337:'reviveRead
 export function itemTimer(g,u,item){
   if(!item||u.team!==g.player.team)return ''
   if(u.inactiveRoam===item.id)return ''
-  if(item.roam?.skill)return Math.ceil(roamCooldown(g,u))||''
+  if(item.roam?.skill)return secondsLeft(roamCooldown(g,u))||''
   const ready=actives[item.id]?.ready||passiveTimers[item.id]
-  return ready&&u[ready]>g.time?Math.ceil(u[ready]-g.time):''
+  return ready&&secondsLeft(u[ready],g.time)||''
 }
 
 function field(root,selector){
@@ -68,7 +69,7 @@ function row(panel,g,u){
     const value=wealth(u)
     counters[0](u.kills);counters[1](u.deaths);counters[2](u.assists);counters[3](value)
     if(u.team===g.player.team){
-      common(u.commonReady>g.time?Math.ceil(u.commonReady-g.time):'')
+      common(secondsLeft(u.commonReady,g.time)||'')
       const {state,seconds}=allyState(g,u)
       ult(state==='cooldown'?seconds:state==='locked'?'–':state==='mana'?'MP':'')
     }else{

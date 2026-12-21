@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {teamGold} from './economy.js'
@@ -42,7 +43,8 @@ export function skillReport(g,key){
     image=skillImage(u.hero,3)
     end=u.shadowReady
   }else return
-  state??=end>t?Math.ceil(end-t)+'s':'Ready'
+  const left=secondsLeft(end,t)
+  state??=left?left+'s':'Ready'
   return {name,image,state,text:u.hero.name+' · '+name+' · '+state}
 }
 

@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 export const fightMetrics=['damage','taken','healing']
 
 // Store the running scoreboard counters at the last hit in each active
@@ -6,7 +7,7 @@ export const fightMetrics=['damage','taken','healing']
 export function recordFight(u,key,time){
   const track=u.fights?.[key]
   if(!track)return
-  const second=Math.floor(time),total=Math.floor(u[key])
+  const second=matchSecond(time),total=Math.floor(u[key])
   if(track.at(-1)===total)return
   if(track.at(-2)===second)track[track.length-1]=total
   else track.push(second,total)

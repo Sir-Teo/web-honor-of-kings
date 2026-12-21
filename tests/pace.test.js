@@ -109,3 +109,33 @@ test('45 seconds of 5v5 give the same positions, purchases and wave rewards thro
   }
   assert.deepEqual(opening(60,.75),opening(2700,1/60))
 })
+
+test('the 5v5 HUD, passive gold, common spell and map timers change on the same tick',async()=>{
+  const {spellStatus}=await import('../web/score-signals.js')
+  const {campSeconds}=await import('../web/jungle.js')
+  const {nextPit}=await import('../web/river.js')
+  const {canUseCommon}=await import('../web/common.js')
+  const g=new Match(heroes[0]),p=g.player
+  g.bot=g.defend=g.playerActions=()=>{}
+  g.wave=Infinity
+  p.commonReady=60
+  for(let tick=1;tick<=240*tickRate;tick++){
+    g.tick(1/tickRate)
+    if(tick===60*tickRate-1){
+      assert.equal(p.gold,390)
+      assert.equal(g.sprite.hp,0)
+      assert.equal(canUseCommon(g,p),false)
+    }
+    if(tick%tickRate)continue
+    const seconds=tick/tickRate
+    assert.equal(g.time,seconds)
+    assert.equal(p.gold,300+3*Math.max(0,seconds-29))
+    assert.equal(spellStatus(g,p),seconds<60?(60-seconds)+'s':'Ready')
+    assert.equal(canUseCommon(g,p),seconds>=60)
+    assert.equal(campSeconds(g,g.camps[0]),Math.max(0,30-seconds))
+    assert.equal(!!g.camps[0].hp,seconds>=30)
+    assert.equal(!!g.sprite.hp,seconds>=60)
+    assert.equal(!!g.bosses[0].hp,seconds>=240)
+    if(seconds<240)assert.equal(nextPit(g,g.bosses[0]).seconds,240-seconds)
+  }
+})

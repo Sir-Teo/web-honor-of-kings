@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {matchClock,tickRate} from '../web/match-clock.js'
+import {advanceTime,matchClock,secondsLeft,tickRate} from '../web/match-clock.js'
 
 test('cheap simulation batches catch up on the second slow frame',()=>{
   for(const hz of [2,3]){
@@ -91,4 +91,23 @@ test('an extended batch cannot carry old tick debt through a suspension',()=>{
   clock.measured(8,0)
   assert.equal(clock.advance(80).steps,tickRate)
   assert.equal(clock.advance(0).steps,0)
+})
+
+test('regular combat ticks land on their exact grid and partial movement steps retain their offset',()=>{
+  let time=0
+  for(let i=1;i<=40*60*tickRate;i++){
+    time=advanceTime(time,1/tickRate)
+    assert.equal(time,i/tickRate)
+  }
+  assert.equal(advanceTime(.005,.012),.005+.012)
+  for(const phase of [0,1,4,8,14,29]){
+    for(const cd of [5,20,45,60,120]){
+      const deadline=advanceTime(phase/tickRate,cd)
+      for(let s=0;s<=cd;s++){
+        const now=(s*tickRate+phase)/tickRate
+        assert.equal(secondsLeft(deadline,now),cd-s)
+        assert.equal(secondsLeft(deadline,now-1/tickRate),cd-s+1)
+      }
+    }
+  }
 })
