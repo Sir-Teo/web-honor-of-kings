@@ -76,6 +76,10 @@ export function augurTick(g,u,dt,leveled=false){
 
 export const purgePierce=(u,t)=>u.purgeUntil>t?u.purgeStacks*20*scale(u):0
 
+// The physical Frostbite item takes priority over Frozen Breath.
+export const frozenBreathDamage=(u,t)=>u.magicItems?.has(1234)&&!u.weapons?.has(1128)&&
+  !(u.frostbiteReady>t)?75*scale(u)+.15*u.magic:0
+
 export function magicHit(g,u,v,cause){
   const gear=u.magicItems,t=g.time
   if(gear.has(1727)&&v.hero){
@@ -92,9 +96,9 @@ export function magicHit(g,u,v,cause){
     v.freezeCount=v.freezeSlow>t?2:1
     v.freezeRate=.05*scale(u)*v.freezeCount
     v.freezeSlow=t+1.5
-    if(!(u.frostbiteReady>t)){
+    const amount=frozenBreathDamage(u,t)
+    if(amount){
       u.frostbiteReady=t+3
-      const amount=75*scale(u)+.15*u.magic
       g.later(u,0,()=>{if(v.hp&&v.life===life)hit(v,amount,'Frostbite')})
     }
   }

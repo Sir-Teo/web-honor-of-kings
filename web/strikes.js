@@ -5,7 +5,7 @@ import {hasWeaponEffects,weaponDamage} from './weapons.js'
 import {fearless} from './defense-items.js'
 import {boltPower} from './traits.js'
 import {chargeDamage} from './arthur.js'
-import {enhancedDamage} from './devara.js'
+import {enhancedDamage,inPunchRange} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
 import {featherPower} from './garuda.js'
 import {bowPower,stacks,volleyPower} from './hou-yi.js'
@@ -22,6 +22,7 @@ import {hammerDamage} from './wuyan.js'
 import {spearCount,spearHits,spearPower} from './ying.js'
 import {iceDamage} from './zhaojun.js'
 import {frozenBonus} from './common.js'
+import {frozenBreathDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
@@ -84,11 +85,15 @@ export function lastHitDamage(g,v,u=g.player){
     if(pure)return power
     return (adjustedDamage(g,u,v,power)+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,false)
   }
-  const extra=dragonDamage(u,v,t)+frostbiteDamage(u,t)
-  if(!hasWeaponEffects(u)&&!extra)return prediction(g,v,u,t,id,hit)
+  // Strafe and Devara's enhanced ranged strike bypass the primary
+  // damage hooks. Their weapon rolls still resolve once on contact.
+  const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v))
+  const extra=primary?dragonDamage(u,v,t)+frostbiteDamage(u,t):0
+  const frost=primary?frozenBreathDamage(u,t):0
+  if(!hasWeaponEffects(u)&&!extra&&!frost)return prediction(g,v,u,t,id,hit)
   const {physical,magic}=weaponDamage(u,v,t)
   const proc=(power,isMagic)=>power?adjustedDamage(g,u,v,power)*defenseMultiplier(u,v,t,isMagic,true):0
-  return prediction(g,v,u,t,id,hit)+proc(physical+extra,false)+proc(magic,true)
+  return prediction(g,v,u,t,id,hit)+proc(physical+extra,false)+proc(magic+frost,true)
 }
 function prediction(g,v,u,t,id,hit){
   if(id===538){

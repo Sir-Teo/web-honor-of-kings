@@ -73,3 +73,27 @@ test('physical and magical item hits use separate defenses, true damage bypasses
   u.enchant=5
   assert.equal(lastHitDamage(g,v),u.atk)
 })
+
+test('Frozen Breath previews magic resistance, cooldown and the stronger physical Frostbite exactly once',()=>{
+  const defense={armor:360,resist:60}
+  for(const hero of heroes){
+    const gear={magicItems:new Set([1234]),magic:180}
+    verify(hero,gear,defense)
+    if(empowered[hero.id])verify(hero,{...gear,...empowered[hero.id]},defense)
+  }
+  const hero=heroes.find(h=>h.id===142)
+  verify(hero,{magicItems:new Set([1234]),frostbiteReady:3},defense)
+  verify(hero,{magicItems:new Set([1234]),weapons:new Set([1128])},defense)
+  verify(heroes.find(h=>h.id===112),{barrage:true,weapons:new Set([1128]),defenseItems:new Set([1534])},defense)
+})
+
+test('Devara’s enhanced ranged strike only gets the weapon roll, with no Frostbite or Devastating Blow',()=>{
+  const {g,u,v}=setup(heroes.find(h=>h.id===537))
+  Object.assign(u,{thunderHit:5,magicItems:new Set([1234]),defenseItems:new Set([1534]),weapons:new Set([1155])})
+  v.x=u.x+6
+  const predicted=lastHitDamage(g,v)
+  g.attack(u,v)
+  for(let i=0;i<24;i++)g.tick(1/30)
+  assert.ok(Math.abs(v.max-v.hp-predicted)<1e-6)
+  assert.ok(!u.frostbiteReady&&!u.blowReady)
+})

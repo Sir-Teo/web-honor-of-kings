@@ -76,6 +76,22 @@ async function run(){
       await p.evaluate(()=>Object.assign(creep,{x:52.8,y:50}))
       await toggle()
       await p.waitForSelector('#lastHit.empowered')
+      // Only a ready Frozen Breath can finish this caster. Check both
+      // APK indicators and the resulting payout with the actual item.
+      await p.evaluate(async()=>{
+        const {indexOf,purchase}=await import('./equipment.js')
+        const u=game.player
+        u.gold=2100
+        if(!purchase(u,indexOf(1234)))throw Error('Frozen Breath unavailable')
+        u.frostbiteReady=game.time+30
+        creep.hp=Math.ceil(limit)+35
+        window.fill=null
+      })
+      await p.waitForSelector('#lastHit:not(.empowered)')
+      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.evaluate(()=>{game.player.frostbiteReady=game.time})
+      await p.waitForSelector('#lastHit.empowered')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
       if(hasTouch)await press('#lastHit')
       else await p.keyboard.press('z')
       await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+73g'&&f.lastHit))
