@@ -3,6 +3,7 @@ import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport} from './projectiles.js'
 import {aimStyle} from './assets/aim-style.js'
+import {volleyWidth} from './garuda-motion.js'
 import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -13,7 +14,7 @@ const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 export const clawShape={...sector(5),cosine:.5}
 export const afterglow={...area(4),inner:2,delay:.4}
-const barrage=line(24,2.5)
+const barrage=line(24,volleyWidth(24))
 export const burst={...self(barrage.reach),dread:5}
 export const burstAngle=(i,count)=>2*Math.PI*i/count
 const kits={
@@ -71,7 +72,21 @@ export function paintFootprint(ctx,sprites,name,x,y,r){
   ctx.restore()
 }
 
+// The two bright rails on the APK line texture span the middle two
+// thirds. Taper that texture once per match, retaining the tip and glow.
+function volleyGuide(line){
+  const canvas=document.createElement('canvas')
+  const w=canvas.width=line.naturalWidth*2,h=canvas.height=line.naturalHeight
+  const ctx=canvas.getContext('2d')
+  for(let y=0;y<h;y++){
+    const span=w*volleyWidth(barrage.reach*(y+.5)/h)/barrage.width
+    ctx.drawImage(line,0,y,line.naturalWidth,1,(w-span)/2,y,span,1)
+  }
+  return canvas
+}
+
 export function indicators(sprites){
+  let guide
   for(const name of ['line','arrow','range']){
     const img=sprites[name]=new Image()
     img.src='assets/aim-'+name+'.png'
@@ -127,7 +142,10 @@ export function indicators(sprites){
         image('line',-1.5*w,start,3*w,r-start)
       }else if(spec.kind==='line'){
         ctx.rotate(-Math.PI/2)
-        image('line',-1.5*w,0,3*w,Math.min(r,24))
+        if(spec===barrage&&sprites.line.naturalWidth){
+          guide??=volleyGuide(sprites.line)
+          ctx.drawImage(guide,-1.5*w,0,3*w,r)
+        }else image('line',-1.5*w,0,3*w,Math.min(r,24))
       }else image('arrow',0,-.75,r,1.5)
     }
     ctx.restore()

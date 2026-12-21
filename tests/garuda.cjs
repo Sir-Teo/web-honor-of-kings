@@ -37,6 +37,17 @@ async function run(){
         const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.stage=scene;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
+      await p.addInitScript(()=>{
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(src,...args){
+          if(src.src?.endsWith('/aim-line.png')&&args.length===8)window.fanStrip=this.canvas
+          if(src===window.fanStrip&&this.canvas.id==='overlay'){
+            window.guideDraws=(window.guideDraws||0)+1
+            window.guideSize=args
+          }
+          return draw.call(this,src,...args)
+        }
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Garuda")')
@@ -114,7 +125,26 @@ async function run(){
       if(session)await touch('touchStart',stick)
       else await p.keyboard.down('d')
       await p.waitForFunction(()=>actor.last==='Idle_Run')
-      await cast(2)
+      const ult=await point('.spell.s2',2)
+      if(session){
+        await touch('touchStart',stick,ult)
+        await touch('touchMove',stick,{...ult,x:ult.x+40})
+      }else await p.keyboard.down('r')
+      await p.waitForFunction(()=>window.guideDraws>=2)
+      const widths=await p.evaluate(()=>{
+        const {width:w,height:h}=fanStrip,ctx=fanStrip.getContext('2d')
+        return [.12,.5,.85].map(t=>{
+          const data=ctx.getImageData(0,Math.floor(t*h),w,1).data
+          let edge=0
+          for(let x=0;x<w/2;x++)if(data[x*4+3]>data[edge*4+3])edge=x
+          return (.5-edge/w)*guideSize[2]
+        })
+      })
+      assert.ok(Math.abs(widths[0]-1.49)<.15&&Math.abs(widths[1]-2.39)<.15&&
+        Math.abs(widths[2]-3.21)<.15,'volley rails '+widths)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gAim'+width+'.jpg'})
+      if(session)await touch('touchEnd',ult)
+      else await p.keyboard.up('r')
       await p.waitForFunction(()=>actor.last==='Spell3_2'&&actor.openWing.visible)
       await p.waitForSelector('#buffs span:has-text("arrows")')
       await p.waitForFunction(name=>stage.getObjectByName(name)?.visible,pinwheel.name)

@@ -5,7 +5,7 @@ import {Texture,TextureLoader,Scene,Quaternion} from '../web/lib/three.module.mi
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {arrowAlpha,barrageLayers} from '../web/garuda-flight.js'
-import {volleyAngle,volleyDue} from '../web/garuda-motion.js'
+import {volleyAngle,volleyDue,volleyCount,volleyWidth,volleyRadius,screensVolley} from '../web/garuda-motion.js'
 import {previewRecast} from '../web/weapon-stage.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
@@ -158,5 +158,20 @@ test('both tiers bind the dedicated projectile and hit layers, with optional tra
     }
     fx.finish()
     assert.ok(scene.children.every(o=>!o.visible))
+  }
+})
+
+test('the aiming edges and blocker limits follow all 90 live arrow angles',()=>{
+  for(const depth of [1,4,8,12,18,23]){
+    const offsets=Array.from({length:volleyCount},(_,i)=>{
+      const angle=volleyAngle(i)
+      return (depth*Math.sin(angle)+volleyRadius)/Math.cos(angle)
+    })
+    assert.ok(Math.abs(Math.max(...offsets)-volleyWidth(depth))<1e-8)
+    const edge=Math.min(...offsets)
+    for(const sign of [-1,1]){
+      assert.equal(screensVolley(depth,sign*Math.max(0,edge-.01)),edge>=0)
+      assert.equal(screensVolley(depth,sign*(Math.max(0,edge)+.01)),false)
+    }
   }
 })
