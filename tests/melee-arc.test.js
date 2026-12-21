@@ -1,0 +1,147 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {xpNeeded} from '../web/skill-order.js'
+import {lastHitDamage} from '../web/strikes.js'
+
+function scene(id=166){
+  const g=new Match(heroes.find(h=>h.id===id),{arcana:{}})
+  const u=g.player
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  g.sample=list=>list.at(-1)
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],bonus:{},drain:0})
+  const add=(dx,dy=0,hp=3000)=>Object.assign(g.add(1,'minion',{x:50+dx,y:50+dy},hp,0,1),{lane:0})
+  const v=add(2)
+  const land=()=>g.tick(g.shots[0].meleeAt-g.time+.0001)
+  return {g,u,v,add,land}
+}
+const loss=e=>e.max-e.hp
+const near=(a,b)=>assert.ok(Math.abs(a-b)<.00001,a+' vs '+b)
+
+for(const h of heroes.filter(h=>h.range<=4))test(h.name+' hits a group at one APK contact with one attack',()=>{
+  const {g,u,v,add,land}=scene(h.id)
+  const other=add(1,1),behind=add(-1),edge=add(1,Math.sqrt(3)),wide=add(1,1.8),far=add(u.range+.05)
+  const hidden=add(1),team=add(1),untouchable=add(2)
+  team.team=u.team
+  untouchable.untargetableUntil=1
+  g.concealed=e=>e===hidden
+  const expected=lastHitDamage(g,v)
+  g.attack(u,v)
+  const next=u.next
+  g.tick(g.shots[0].meleeAt-.002)
+  for(const e of [v,other,edge])assert.equal(loss(e),0)
+  u.face={x:-1,y:0}
+  land()
+  assert.equal(u.next,next)
+  for(const e of [v,other,edge])near(loss(e),expected)
+  for(const e of [behind,wide,far,hidden,team,untouchable])assert.equal(loss(e),0)
+  if(h.id===105)assert.equal(u.ramHits,1)
+  assert.equal(g.shots.length,0)
+})
+
+test('stepping into or out of a swing changes Kaizer isolation and the minion finish preview',()=>{
+  for(const enter of [false,true]){
+    const {g,u,v,add,land}=scene(193)
+    const other=add(enter?-1:1)
+    near(lastHitDamage(g,v),u.atk*(enter?1.5:1))
+    g.attack(u,v)
+    other.x=enter?51:49
+    const expected=lastHitDamage(g,v)
+    land()
+    near(loss(v),expected)
+    near(loss(other),enter?u.atk:0)
+    near(loss(v),u.atk*(enter?1:1.5))
+  }
+})
+
+test('a broken target lock cancels the entire arc and structure attacks stay single target',()=>{
+  for(const mode of ['stun','escape','tower','behind tower','charge']){
+    const {g,u,v,add,land}=scene()
+    const other=add(2,1)
+    if(mode==='tower')v.kind='tower'
+    if(mode==='behind tower')other.kind='tower'
+    if(mode==='charge')u.charge=2
+    g.attack(u,v)
+    if(mode==='stun')u.stun=1
+    if(mode==='escape')v.x=58
+    land()
+    assert.equal(loss(other),0,mode)
+    if(mode==='escape'||mode==='stun')assert.equal(loss(v),0)
+  }
+})
+
+test('three minions pay their own last hits on one contact and a ranged shot stays single target',()=>{
+  for(const id of [166,169]){
+    const {g,u,v,add}=scene(id)
+    const pair=[add(2,1,5),add(2,-1,5)]
+    v.hp=5
+    const gold=u.gold,xp=u.xp
+    g.attack(u,v)
+    for(let i=0;i<15;i++)g.tick(1/30)
+    const n=id===166?3:1
+    assert.equal([v,...pair].filter(e=>!e.hp).length,n)
+    assert.equal(u.gold-gold,63*n)
+    assert.equal(u.level,n===3?2:1)
+    near(u.xp-xp+(u.level===2?xpNeeded(1):0),65*n)
+  }
+})
+
+test('separate crit steps and armor use the smallest single lifesteal return',()=>{
+  const {g,u,v,add,land}=scene(114)
+  const armored=add(2,1),last=add(2,-1)
+  armored.baseDefense={armor:1800}
+  u.hp-=1000
+  u.drain=.2
+  u.bonus.crit=50
+  const hp=u.hp
+  g.attack(u,v)
+  land()
+  near(loss(v),u.atk)
+  near(loss(armored),u.atk/2)
+  near(loss(last),u.atk)
+  near(u.hp-hp,u.atk*.1)
+  assert.equal(u.critCharge,50)
+})
+
+test('Wukong resolves each staff mark only on its owner and only for targets hit',()=>{
+  const {g,u,v,add,land}=scene(167)
+  const other=add(2,1),miss=add(-1)
+  for(const [i,e] of [v,other,miss].entries())e.mark={owner:u,damage:100*(i+1),left:2,until:4}
+  g.attack(u,v)
+  land()
+  near(loss(v),u.atk+100)
+  near(loss(other),u.atk+200)
+  assert.deepEqual([v,other,miss].map(e=>e.mark.left),[1,1,2])
+})
+
+test('hitting a defender beside a minion draws wave and tower aggression',()=>{
+  const {g,u,v,land}=scene()
+  const hero=g.heroes[5],tower=g.defenses.find(d=>d.team===1&&d.tier===3)
+  Object.assign(tower,{x:53,y:50})
+  Object.assign(hero,{x:52,y:51})
+  g.attack(u,v)
+  assert.equal(v.retaliation,undefined)
+  land()
+  assert.equal(v.retaliation?.attacker,u)
+  assert.equal(tower.focus,u)
+  assert.ok(loss(hero)>0)
+})
+
+test('a single attack can tag both live monsters in a pack with Hunter',()=>{
+  const {g,u}=scene(167)
+  g.time=30
+  const [boar,piglet]=g.camps.find(m=>m.buff==='boar').wild.pack
+  for(const m of [boar,piglet])g.golem(m,0)
+  const dx=piglet.x-boar.x,dy=piglet.y-boar.y,d=Math.hypot(dx,dy)
+  // Stand on the perpendicular bisector on the approach to the den.
+  Object.assign(u,{x:boar.x+dx/2-dy/d*2,y:boar.y+dy/2+dx/d*2,jungle:{tier:1}})
+  g.attack(u,boar)
+  g.tick(.16)
+  for(const m of [boar,piglet]){
+    assert.ok(loss(m)>0,m.buff)
+    assert.equal(m.hunters.get(u).left,4)
+    assert.equal(m.aggro,u)
+  }
+})

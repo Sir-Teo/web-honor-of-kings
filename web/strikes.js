@@ -14,7 +14,8 @@ import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barragePower} from './luban.js'
 import {onPath} from './shadow.js'
-import {staffDamage} from './wukong.js'
+import {besideTarget} from './melee.js'
+import {staffDamage,staffBonus} from './wukong.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
 export {criticalRate,criticalMultiplier} from './attack-limits.js'
 import {hammerDamage} from './wuyan.js'
@@ -35,17 +36,20 @@ export function strike(g,u,v,power){
   if(u.charge>t)return {power:chargeDamage(u),critical:false,hammer:0,charge:u.critCharge||0}
   if(id===105&&!building)power+=heavyDamage(u)
   if(id===129&&u.empowered>t)power+=dianDamage(u,0,t)
+  let isolated=false
   if(id===193){
     if(u.empowered>t)power+=bladeDashBonus(u.ranks[1]-1,(u.bonus?.attack||0)+armorAttack(u,t))
-    if(!building&&!g.enemies(u,3,v).some(e=>e!==v&&!structure(e)))power*=isolatedMultiplier
+    if(!building)isolated=u.empowered>t?!g.enemies(u,3,v).some(e=>e!==v&&!structure(e)):!besideTarget(g,u,v).length
   }
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
   if(id===169&&u.multi>t)power=volleyPower(u.ranks[0]-1,power)
+  const swingPower=power+(id===167&&u.empowered>t?staffBonus(u):0)
+  if(isolated)power*=isolatedMultiplier
   const {charge,critical}=criticalStep(u,v)
   if(id===167)power=staffDamage(u,v,t,power,critical)
   else if(critical)power*=criticalMultiplier(u)
-  return {power,critical,hammer,charge}
+  return {power,critical,hammer,charge,swingPower}
 }
 
 export function adjustedDamage(g,u,v,damage){

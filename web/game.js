@@ -42,7 +42,7 @@ import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,veilBeforeHit,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
 import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
-import {prepareMelee,meleeReady} from './melee.js'
+import {prepareMelee,meleeReady,meleeContacts} from './melee.js'
 import {monsterContact} from './monster-motion.js'
 import {skillCooldown,azureActive,azureMana} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
@@ -810,7 +810,8 @@ export class Match{
     }
     if(u.hero&&!secondary&&!pure&&dealt>0&&alive(u)&&!buildings(v)){
       const leech=magic?magicDrain(u,t):basic?attackDrain(u,t):skillDrain(u)
-      if(leech)restore(this,u,dealt*leech)
+      if(leech&&shot?.drainGroup)shot.drainGroup.min=Math.min(shot.drainGroup.min,dealt*leech)
+      else if(leech)restore(this,u,dealt*leech)
     }
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
     if(!secondary&&u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
@@ -1004,9 +1005,10 @@ export class Match{
     }
     const cleave=u.hero?.id===129&&u.empowered>t,valiant=u.charge>t
     const empowered=u.empowered>t
-    let hammer,staffMark,ramHits,critical=false
+    let hammer,staffMark,ramHits,swingPower,critical=false
     if(u.hero){
       const result=strike(this,u,v,power)
+      swingPower=result.swingPower
       power=result.power;critical=result.critical;u.critCharge=result.charge
       if((critical&&criticalClips.has(u.hero.id))||result.hammer)u.action='Atk4'
       if(u.hero.id===105)ramHits=heavyStrike(u,v,critical)
@@ -1022,7 +1024,7 @@ export class Match{
       return
     }
     if(u.hero?.id===169)return bowAttack(this,u,v,power,critical)
-    const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
+    const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,swingPower,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
     if(u.kind==='tower'){
       // Keep the release tier after a retarget or the tower's destruction.
       shot.towerStage=v.hero?Math.min(2,u.chain-1):0
@@ -1820,6 +1822,60 @@ export class Match{
     else this.recordSound?.(u,'revive')
     heroVoice(this,u,'revive')
   }
+  landShot(s){
+    const t=this.time
+    const v=s.v
+    const before=v.hp
+    const shield=shieldTotal(v,t),veil=s.ice&&veilBeforeHit(v,t)
+    if(s.hammer)hammerImpact(this,s)
+    if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
+    this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
+    const landed=before>v.hp||shield>shieldTotal(v,t)||s.ice&&veil>v.veil
+    const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
+    const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
+    if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
+    if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
+    if(landed&&!s.secondary&&s.u.hero)basicContact(this,s.u,v,s.roll)
+    if((s.meleeAt!=null||s.arcHit)&&landed&&!this.concealed(v,this.player.team)){
+      const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
+      flash.critical=s.critical
+      flash.contactKey=impact
+      if(s.sweep&&s.u.hero.id===193)leaveSweep(this,s.u,v,s.sweep)
+      else if(s.sweep)flash.sweep=s.sweep
+      if(s.u.hero?.id===153)flash.gao='swipe'
+      if(s.u.hero?.id===129)flash.dian='swing'
+      if(s.u.hero?.id===167){
+        flash.monkey='swing'
+        flash.empowered=s.empowered
+      }
+    }
+    if(s.u.hero?.id===166&&landed){
+      markedHit(this,s.u,v)
+      if(s.valiant)chargeImpact(this,s.u,v)
+    }
+    if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
+      s.u.stormStrike=t+3.5
+    if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact)){
+      if(s.yuBolt){
+        const fx=this.effect('yuHit',v,{x:s.bowX,y:s.bowY},'#aaffa0',.7,1.6)
+        fx.bowHeight=s.bowHeight
+        fx.release=s.release
+        fx.vaultTrail=s.vaultTrail
+      }else this.effect('yuHit',v,v,'#aaffa0',.18,1).contactKey=impact
+    }
+    if(s.dryad&&landed)dryadHit(this,s.u,v)
+    if(s.bow&&landed)bowHit(this,s)
+    if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){
+      const impact=this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6)
+      impact.team=s.u.team
+      impact.tower=s.u.kind==='tower'
+    }
+    if((s.u.kind==='tower'||s.u.kind==='fountain')&&before>v.hp)this.cue(v,'tower-hit')
+    if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
+      restore(this,s.u,outburstHeal(s.u,before-v.hp))
+    if(s.ice&&landed&&!buildings(v))chill(s.u,v,t)
+    if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&landed)restore(this,s.u,basicRecovery(s.u))
+  }
   tick(dt){
     // A tick skipped due to death, crowd control or a channel drops the request.
     const {attackPressed,bufferedAttack}=this.input
@@ -1908,57 +1964,15 @@ export class Match{
       if(s.done||s.launch||s.u.windup===s)continue
       const remaining=dist(s,s.v)
       if(s.meleeAt!=null||remaining<=s.speed*flight){
-        const v=s.v
-        const before=v.hp
-        const shield=shieldTotal(v,t),veil=s.ice&&veilBeforeHit(v,t)
-        if(s.hammer)hammerImpact(this,s)
-        if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
-        this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
-        const landed=before>v.hp||shield>shieldTotal(v,t)||s.ice&&veil>v.veil
-        const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
-        const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
-        if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
-        if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
-        if(landed&&!s.secondary&&s.u.hero)basicContact(this,s.u,v,s.roll)
-        if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
-          const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
-          flash.critical=s.critical
-          flash.contactKey=impact
-          if(s.sweep&&s.u.hero.id===193)leaveSweep(this,s.u,v,s.sweep)
-          else if(s.sweep)flash.sweep=s.sweep
-          if(s.u.hero?.id===153)flash.gao='swipe'
-          if(s.u.hero?.id===129)flash.dian='swing'
-          if(s.u.hero?.id===167){
-            flash.monkey='swing'
-            flash.empowered=s.empowered
+        const extra=s.arcYaw!=null&&meleeContacts(this,s)
+        this.landShot(s)
+        if(extra){
+          for(const hit of extra)if(targetable(hit.v,t,hit.life)){
+            if(!s.v.hero&&hit.v.hero)provokeWave(this,s.u,hit.v)
+            this.landShot(hit)
           }
+          if(Number.isFinite(s.drainGroup.min))restore(this,s.u,s.drainGroup.min)
         }
-        if(s.u.hero?.id===166&&landed){
-          markedHit(this,s.u,v)
-          if(s.valiant)chargeImpact(this,s.u,v)
-        }
-        if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
-          s.u.stormStrike=t+3.5
-        if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact)){
-          if(s.yuBolt){
-            const fx=this.effect('yuHit',v,{x:s.bowX,y:s.bowY},'#aaffa0',.7,1.6)
-            fx.bowHeight=s.bowHeight
-            fx.release=s.release
-            fx.vaultTrail=s.vaultTrail
-          }else this.effect('yuHit',v,v,'#aaffa0',.18,1).contactKey=impact
-        }
-        if(s.dryad&&landed)dryadHit(this,s.u,v)
-        if(s.bow&&landed)bowHit(this,s)
-        if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){
-          const impact=this.effect('defenseImpact',v,v,null,.2,v.hero?3.8:2.6)
-          impact.team=s.u.team
-          impact.tower=s.u.kind==='tower'
-        }
-        if((s.u.kind==='tower'||s.u.kind==='fountain')&&before>v.hp)this.cue(v,'tower-hit')
-        if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
-          restore(this,s.u,outburstHeal(s.u,before-v.hp))
-        if(s.ice&&landed&&!buildings(v))chill(s.u,v,t)
-        if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&landed)restore(this,s.u,basicRecovery(s.u))
         s.done=true
       }
       else{

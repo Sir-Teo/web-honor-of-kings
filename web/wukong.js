@@ -23,7 +23,7 @@ export function blockSkill(g,u){
   return true
 }
 
-function staffMark(u,target,t){
+export function staffMark(u,target,t){
   const mark=target.mark
   return mark?.owner===u&&mark.until>t&&mark.left?mark:null
 }
