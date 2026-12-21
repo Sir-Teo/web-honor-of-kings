@@ -4,7 +4,7 @@ import {awardXP,highestLevel} from './experience.js'
 import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1718,6 +1718,7 @@ export class Match{
     const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!wave&&!u.camp
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
+      if(holdWaveShare(this,u,fallback))return
       const minion=towerFarm(this,u,fallback)
       if(minion){
         if(dist(u,minion)>laneShareRadius-.25)this.walkTo(u,minion,dt)
@@ -1829,7 +1830,7 @@ export class Match{
       if(u.volley&&!holdLine&&alignBarrage(this,u,v,dt))return
       if(laning&&v.hero&&midSpacing(this,u,v,d,dt))return
       if(d<=reach){
-        if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
+        if(u.hero&&v.hero&&!basicReady(u,t))kite(this,u,v,d,dt)
         else if(weave&&!basicReady(u,t))kiteCamp(this,u,v,d,dt)
         else this.attack(u,v)
       }else{

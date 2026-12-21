@@ -257,6 +257,19 @@ export function canResumeLane(g,u){
     targetable(m,g.time)&&dist(tower,m)<=tower.range+2&&!g.concealed(m,u.team))
 }
 
+// Two laners backing off at once can leave the opening wave fighting
+// unattended. Pause at the edge of XP range while recovering, without
+// following the minions back into the fight.
+export function holdWaveShare(g,u,d){
+  if(g.time>=240||u.roam||u.hero.lane==='Roaming'||u.hp<u.max*.45||
+    u.lastFight>g.time-1||dist(u,d)>d.range||d.stun>g.time)return false
+  if(!g.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.lane===u.lane&&!m.flight&&
+    targetable(m,g.time)&&dist(m,u)<=laneShareRadius&&dist(m,u)>=laneShareRadius-.5&&
+    dist(m,d)>d.range&&!g.concealed(m,u.team)))return false
+  if(g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life))return false
+  return !g.heroes.some(h=>h.hp&&h.team!==u.team&&dist(u,h)<=Math.max(12,h.range+3)&&!g.concealed(h,u.team))
+}
+
 // A tower can finish a minion just beyond XP range while its laner
 // heals behind it. Stay under cover, and never step up into a dive.
 export function towerFarm(g,u,d){

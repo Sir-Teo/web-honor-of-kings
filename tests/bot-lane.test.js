@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {lanePlan,regroup,laneDew} from '../web/bot-lane.js'
+import {lanePlan,regroup,laneDew,holdWaveShare} from '../web/bot-lane.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {dist} from '../web/kits.js'
 
@@ -590,4 +590,47 @@ test('a marksman joins the allied Falcon clear when a defender is out of reach u
   g.hurt(support,f,1e4)
   assert.equal(u.gold-before,75)
   assert.equal(u.xp-xp,90)
+})
+
+test('regrouping laners keep a visible wave in XP range from inside tower cover',()=>{
+  for(const mode of ['safe','incoming','enemy','fog','disabled','exposed','recent hit','low hp','late','outside']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    Object.assign(tower,{x:mode==='exposed'?39:41,y:50})
+    enemy.x=mode==='enemy'?60:70
+    const m=creep(mode==='outside'?59.2:58.9,100)
+    g.concealed=h=>h===m&&mode==='fog'
+    if(mode==='late')g.time=240
+    Object.assign(u,{hp:u.max*(mode==='low hp'?.38:.52),regroupUntil:g.time+3,
+      lastFight:g.time-(mode==='recent hit'?.2:2),recoveryReady:g.time+10})
+    if(mode==='incoming')g.shots.push({v:u,life:u.life,u:enemy,damage:100})
+    if(mode==='disabled'){
+      tower.stun=g.time+1
+      assert.equal(holdWaveShare(g,u,tower),false)
+      continue
+    }
+    const before=u.x
+    g.bot(u,1/30)
+    if(mode!=='safe'){
+      assert.ok(u.x<before,mode)
+      continue
+    }
+    assert.equal(u.x,before)
+    const ally=g.add(u.team,'minion',{x:58,y:50},1000,60,2)
+    const xp=u.xp
+    g.hurt(ally,m,2000)
+    assert.equal(u.xp-xp,65)
+    g.bot(u,1/30)
+    assert.ok(u.x<before)
+  }
+})
+
+test('a bot can fire on the same deadline as a held player attack',()=>{
+  for(const delay of [0,1e-13,.001]){
+    const {g,u,enemy}=lane()
+    g.concealed=()=>false
+    u.next=g.time+delay
+    g.bot(u,1/30)
+    assert.equal(g.shots.some(s=>s.u===u&&s.v===enemy),delay<.001)
+  }
 })
