@@ -1,17 +1,45 @@
+import {matchSecond} from './match-clock.js'
 import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
 import {waveStart,riverDistances} from './lane-routes.js'
 import {waveReward} from './farming.js'
 
-// Each entry contains base HP, attack and attack range in map units.
+// HP and attack growth per minute, before 15:00, from 15:00 and from 20:00.
+// Both early back ranks use ranged stats even though their APK rigs differ.
+const melee=[[134,2],[230,5],[372,9]]
+const ranged=[[110,3],[190,10],[306,18]]
+const artillery=[[192,5],[332,16],[536,28]]
+const enhanced=[[301,17],[518,46],[837,100]]
+
+// Minute of reference, HP, attack, reach, growth. The two upgraded units
+// keep estimated HP at their reference minute. A cannon replaces a ballista
+// with six more minutes of attack growth.
 const stats={
-  warrior:[760,60,2.2],
-  archer:[530,90,6],
-  wizard:[530,90,6],
-  ballista:[1300,110,7],
-  cannon:[1800,140,7],
-  super:[2400,170,2.6],
-  siege:[3000,300,7]
+  warrior:[1,1607,60,2.2,melee],
+  archer:[1,1322,90,6,ranged],
+  wizard:[1,1322,90,6,ranged],
+  ballista:[4,3756,210,7,artillery],
+  cannon:[10,6315,240,7,artillery],
+  super:[4,3160,631,2.6,enhanced],
+  siege:[4,3760,396,7,enhanced]
+}
+
+export function waveStats(type,lane,time){
+  const [start,base,power,range,rates]=stats[type]
+  const minute=Math.floor(matchSecond(time)/30)/2
+  const infantry=rates===melee||rates===ranged
+  const early=infantry&&minute<4
+  // Keep opening attack fixed until the first increase at 1:00.
+  let hp=base,attack=power
+  if(infantry&&lane===0)attack=type==='warrior'?80:120
+  const first=infantry?Math.max(.5,minute):Math.max(start,minute)
+  const spans=[Math.min(first,15)-start,Math.max(0,Math.min(first,20)-15),Math.max(0,first-20)]
+  for(const [i,span] of spans.entries()){
+    hp+=rates[i][0]*span
+    attack+=rates[i][1]*(i===0&&infantry?span+.5:span)
+  }
+  if(early)hp*=lane===1?.88:1.1
+  return {hp:Math.round(hp),attack:Math.round(attack),range,early}
 }
 export const waveTypes=Object.keys(stats)
 export const firstWave=10,waveInterval=33,vanguardSpeed=5
@@ -87,14 +115,13 @@ export function formation(g,team,lane,at=g.time){
 }
 
 export function deployWave(g,team,lane){
-  const growth=Math.floor(g.time/30)
   const squad={}
   for(const [slot,type] of formation(g,team,lane).entries()){
-    const [hp,damage,range]=stats[type]
-    const clash=lane===0
-    const attack=clash&&type==='warrior'?80:clash&&(type==='archer'||type==='wizard')?120:damage
-    const m=g.add(team,'minion',waveStart(team,lane,slot),hp+growth*95,attack+growth*12,range)
-    m.baseDefense={armor:lane===1?360:180,resist:clash?60:0}
+    const {hp,attack,range,early}=waveStats(type,lane,g.time)
+    const m=g.add(team,'minion',waveStart(team,lane,slot),hp,attack,range)
+    m.earlyWave=early
+    if(type==='ballista')m.interval=1/1.2
+    m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}
     Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
       super:type==='super'||type==='siege'})

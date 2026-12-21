@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {clearReport} from '../web/match-ui.js'
-import {waveTypes,laneClips,laneAction} from '../web/waves.js'
+import {waveTypes,laneClips,laneAction,waveStats} from '../web/waves.js'
 
 test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
@@ -275,8 +275,10 @@ test('lane armor, magic resistance and attack power differ on both teams and per
       assert.equal(m.baseDefense.armor,m.lane===1?360:180)
       assert.equal(m.baseDefense.resist,m.lane===0?60:0)
       const melee=m.skin.startsWith('warrior')
-      const base=m.siege?110:m.lane===0?(melee?80:120):(melee?60:90)
-      assert.equal(m.atk,base+12*Math.floor(time/30))
+      const base=m.lane===0?(melee?80:120):(melee?60:90)
+      const growth=time===10?0:melee?7:11
+      assert.equal(m.atk,m.siege?210:base+growth)
+      if(m.siege)assert.equal(m.interval,1/1.2)
     }
   }
 })
@@ -292,4 +294,45 @@ test('ordinary and siege minions trade with separate damage multipliers before a
     g.hurt(m,target,160)
     assert.equal(before-target.hp,m.siege?150:120)
   }
+})
+
+test('infantry use the two opening health pools and grow on half-minute boundaries',()=>{
+  const hp=(type,time,lane=2)=>waveStats(type,lane,time).hp
+  for(const [type,open,mid,next,normal] of [
+    ['warrior',1694,1355,1768,2009],['wizard',1394,1115,1454,1652],['archer',1394,1115,1454,1652]
+  ]){
+    assert.equal(hp(type,10),open)
+    assert.equal(hp(type,59.99,0),open)
+    assert.equal(hp(type,10,1),mid)
+    assert.equal(hp(type,60-1e-10),next)
+    assert.equal(hp(type,89.99),next)
+    assert.ok(hp(type,90)>next)
+    assert.equal(hp(type,240,1),normal)
+    assert.equal(hp(type,240),normal)
+  }
+})
+
+test('the first ballista and cannon have distinct starting values and late growth changes at 15 and 20 minutes',()=>{
+  for(const [type,time,hp,attack] of [
+    ['ballista',240,3756,210],['cannon',600,6315,240],['warrior',600,2813,79],
+    ['wizard',900,2862,134],['wizard',1200,3812,184],['wizard',1260,4118,202],
+    ['super',240,3160,631],['super',600,4966,733]
+  ]){
+    const unit=waveStats(type,2,time)
+    assert.deepEqual([unit.hp,unit.attack],[hp,attack])
+  }
+})
+
+test('the early wave damage boost affects other soldiers only and follows the spawn',()=>{
+  const g=new Match(heroes[0])
+  g.time=10
+  g.spawnWave()
+  const a=g.units.find(m=>m.skin==='warrior0'&&m.lane===1)
+  const b=g.units.find(m=>m.skin==='warrior1'&&m.lane===1)
+  g.time=241
+  g.hurt(a,b,160)
+  assert.equal(b.max-b.hp,132)
+  const neutral=g.add(1,'wild',a,1000,0,2)
+  g.hurt(a,neutral,160)
+  assert.equal(neutral.max-neutral.hp,160)
 })

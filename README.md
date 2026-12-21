@@ -942,6 +942,10 @@ With **Minion last-hit hints** on, enemy lane minions show a [white health bar](
 
 The [global lane guide](https://crypto-monsters.jp/otom-lingbao/en/guide/what-is-hok/) identifies higher physical defense in Mid. For ordinary waves the browser estimates [180 armor on side lanes and 120% damage between soldiers, 150% from siege units](https://www.18183.com/yxzjol/201901/1601405.html). It uses [360 Mid armor and 60 Clash magic resistance](https://bbs.hupu.com/624020123.html). Clash warriors and ranged troops start at 80 and 120 attack, versus 60 and 90 elsewhere. The exact values and growth in the international APK remain unverified. Vanguard waves retain their separate rules.
 
+The browser estimates wave durability from [one-minute health measurements](https://www.sohu.com/a/407237624_120099896), [per-minute growth by troop type](https://game.xiaomi.com/viewpoint/1401739964_1661484284303_100) and the [regional opening adjustment](https://bbs.hupu.com/624020123.html). Health and attack are fixed at spawn in 30-second steps, with faster growth after 15 and 20 minutes. Before four minutes, ordinary troops receive 10% more health and deal 10% more damage to other soldiers. Early Mid troops have 80% of the corresponding side-lane health.
+
+The [ballista and cannon update](https://www.taptap.cn/moment/227582137505681227) supplies the 3,756 and 6,315 HP reference points. The browser interprets ballista attack speed as 1.2 shots per second and estimates cannon attack from ballista growth. Base HP for both super units and the ranged super’s attack remain provisional. These references span different regional seasons.
+
 Last-hit hints account for armor penetration, magic resistance, true damage and the damage types of item effects. Run `node --test tests/last-hit.test.js tests/minions.test.js` to compare previews against actual attacks.
 
 With hints enabled, a small EXP or gold badge appears to the left of an enemy ranged minion’s health bar when that lane offers a bonus. The badges reuse the center symbols of the APK’s Battle_Icon_EXP and Battle_Icon_Eco sprites.

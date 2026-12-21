@@ -50,7 +50,7 @@ export function strike(g,u,v,power){
 export function adjustedDamage(g,u,v,damage){
   const t=g.time
   if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
-    damage*=u.siege?1.5:1.2
+    damage*=(u.siege?1.5:1.2)*(u.earlyWave?1.1:1)
   if(u.jungle&&v.kind==='minion'&&t<600)damage*=.75
   if(u.weapons?.has(1138)&&v.hp<v.max*.5)damage*=1.3
   damage*=1+tempestBonus(u,t)
