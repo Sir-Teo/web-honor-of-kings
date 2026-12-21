@@ -1,3 +1,4 @@
+import {lanePlan,regroup} from './bot-lane.js'
 import {bossMultiplier,reignSpeed} from './river-rewards.js'
 import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1516,6 +1517,14 @@ export class Match{
     }
     let v=u.kind==='minion'?laneTarget(this,u):
       assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
+    const laning=u.hero&&!call&&!push&&!holding&&!invader&&!u.camp
+    const fallback=laning&&regroup(this,u,v)
+    if(fallback){
+      if(dist(u,fallback)>2)this.walkTo(u,fallback,dt)
+      return
+    }
+    const plan=laning&&lanePlan(this,u,v)
+    if(plan)v=plan.target
     // Keep the HUD on the same decision as the lane AI, including pursuit.
     if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
     if(u.hero&&(!call||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
@@ -1541,6 +1550,10 @@ export class Match{
       return
     }
     if(holding&&!v)return
+    if(plan&&v===plan.target){
+      if(plan.finish){this.attack(u,v);return}
+      if(plan.collect){this.walkTo(u,plan.collect,dt);return}
+    }
     if(v){
       const d=dist(u,v)
       if(u.hero&&d>2.5&&wouldReset(v,u)){
@@ -1598,7 +1611,7 @@ export class Match{
     u.levelAt=undefined
     if(u.sanctuary)finishSanctuary(u,t)
     else{
-      Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,leg:null,retreat:false,spawnedAt:t})
+      Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,leg:null,retreat:false,regroupUntil:0,spawnedAt:t})
       if(this.practice)practiceSpawn(u)
       else u.baseGuardUntil=t+guardDuration(t)
     }

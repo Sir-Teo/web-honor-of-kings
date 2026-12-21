@@ -1,0 +1,100 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {lanePlan,regroup} from '../web/bot-lane.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {dist} from '../web/kits.js'
+
+function lane(){
+  const g=new Match(heroes[1])
+  const u=g.heroes.find(h=>h.hero.id===169),enemy=g.heroes[5]
+  g.time=80
+  Object.assign(u,{x:49,y:50,commonReady:100,gold:0,cd:[100,100,100]})
+  Object.assign(enemy,{x:55,y:50})
+  const creep=(x,hp)=>Object.assign(g.add(1,'minion',{x,y:50},1000,60,2),
+    {lane:u.lane,hp,baseDefense:{armor:180,resist:0}})
+  return {g,u,enemy,creep}
+}
+
+test('a bot spends its ready attack on a finishable minion using its own attack and penetration',()=>{
+  const {g,u,enemy,creep}=lane()
+  const m=creep(57,100)
+  g.player.atk=10
+  assert.ok(lastHitDamage(g,m)<m.hp)
+  assert.ok(lastHitDamage(g,m,u)>m.hp)
+  assert.equal(g.target(u,14),enemy)
+  g.bot(u,1/30)
+  assert.equal(g.shots[0].v,m)
+  assert.equal(g.shots[0].u,u)
+  assert.equal(g.player.lastStrike,undefined)
+})
+
+test('a visible burst target, a focus request and a direct attack call override ordinary lane income',()=>{
+  for(const mode of ['low','focus','order']){
+    const {g,u,enemy,creep}=lane()
+    creep(57,50)
+    if(mode==='low')enemy.hp=enemy.max*.2
+    if(mode==='focus')g.focusCall={target:enemy,life:enemy.life,until:90}
+    if(mode==='order')g.call={type:'attack',heroTarget:enemy,life:enemy.life,until:90,responders:new Map([[u,u.life]])}
+    g.bot(u,1/30)
+    assert.equal(g.shots[0].v,enemy,mode)
+  }
+})
+
+test('off-lane, hidden and untargetable minions cannot pull a bot away from combat',()=>{
+  const {g,u,enemy,creep}=lane()
+  creep(56,20).lane=0
+  const hidden=creep(57,1)
+  g.concealed=m=>m===hidden
+  creep(55,5).untargetableUntil=85
+  creep(54,6).invulnerable=85
+  assert.equal(lanePlan(g,u,enemy),undefined)
+  g.bot(u,1/30)
+  assert.equal(g.shots[0].v,enemy)
+})
+
+test('between shots marksmen close to the far rank unless it would lead into unsupported tower fire',()=>{
+  const {g,u,enemy,creep}=lane()
+  const front=creep(55,600),back=creep(61,900)
+  for(const tower of g.defenses)if(tower.team===1&&tower.lane===1)tower.hp=0
+  u.next=81
+  const before=dist(back,u)
+  assert.equal(lanePlan(g,u,enemy).collect,back)
+  g.bot(u,1/30)
+  assert.ok(dist(back,u)<before)
+  const tower=g.defenses.find(d=>d.team===1&&d.tier===3)
+  Object.assign(tower,{x:65,y:50})
+  assert.equal(lanePlan(g,u,enemy).collect,undefined)
+  u.hp=.4*u.max
+  tower.hp=0
+  assert.equal(lanePlan(g,u,enemy).collect,undefined)
+  g.time=241
+  assert.equal(lanePlan(g,u,enemy),undefined)
+  front.hp=1
+  assert.equal(lanePlan(g,u,enemy).target,front)
+})
+
+test('a losing trade falls back on a live allied tower and gives way to a dive or focus signal',()=>{
+  const {g,u,enemy}=lane()
+  const tower=g.defenses.find(d=>d.team===0&&d.tier===3&&d.lane===u.lane)
+  Object.assign(tower,{x:33,y:50})
+  u.hp=u.max*.45
+  enemy.hp=enemy.max*.5
+  const other=g.heroes[6]
+  Object.assign(other,{x:54,y:50})
+  g.concealed=h=>h===other
+  assert.equal(regroup(g,u,enemy),undefined)
+  g.concealed=()=>false
+  assert.equal(regroup(g,u,enemy),tower)
+  assert.equal(regroup(g,u,null),tower)
+  g.focusCall={target:enemy,life:enemy.life,until:82}
+  assert.equal(regroup(g,u,enemy),undefined)
+  g.time=83
+  enemy.x=40
+  assert.equal(regroup(g,u,enemy),undefined)
+  tower.hp=0
+  assert.equal(regroup(g,u,null),undefined)
+  g.respawn(u)
+  assert.equal(u.regroupUntil,0)
+})

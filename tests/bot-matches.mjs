@@ -29,7 +29,7 @@ class BotMatch extends Match{
 }
 
 const custom=['execute','stun','sprint','frenzy','cleanse','intimidate','disrupt','smite','heal']
-for(const offset of [0,5,11,17,3,1]){
+for(const offset of [0,5,11,17,3,1,7]){
   let pool=heroes.slice(offset).concat(heroes.slice(0,offset))
   if(offset===1){
     const pick=pool[0]
@@ -39,10 +39,18 @@ for(const offset of [0,5,11,17,3,1]){
     pool=swapBotLanes(pick,pool,1,'Roaming','Farm Lane')
     assert.equal(pool[0],pick)
   }
-  const overrides=offset===3?Object.fromEntries(matchTeams(pool[0],pool).flat().slice(1)
-    .map((hero,i)=>[hero.id,custom[i]])):undefined
+  // The full custom draft gives Execute to a jungler who may spend
+  // the entire match outside lethal range. Also exercise both solo lanes
+  // with Execute while keeping both junglers on their normal spells.
+  const lineup=matchTeams(pool[0],pool).flat()
+  const overrides=offset===3?Object.fromEntries(lineup.slice(1).map((hero,i)=>[hero.id,custom[i]])):
+    offset===7?Object.fromEntries(lineup.filter(h=>h.lane==='Clash Lane').map(h=>[h.id,'execute'])):undefined
   const g=new BotMatch(pool[0],{},null,pool,overrides)
-  if(overrides)assert.deepEqual(g.heroes.slice(1).map(u=>u.common),custom)
+  if(offset===3)assert.deepEqual(g.heroes.slice(1).map(u=>u.common),custom)
+  if(offset===7)for(const h of g.heroes){
+    if(h.hero.lane==='Clash Lane')assert.equal(h.common,'execute')
+    if(h.hero.lane==='Jungle')assert.equal(h.common,'smite')
+  }
   g.playerActions=dt=>g.bot(g.player,dt)
   for(let i=0;i<20*60*20&&g.winner===null;i++){
     g.tick(1/20)

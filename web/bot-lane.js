@@ -1,0 +1,69 @@
+import {opponentLevel} from './difficulty.js'
+import {lastHitDamage} from './strikes.js'
+import {basicReady} from './attack-speed.js'
+import {dist} from './kits.js'
+import {targetable} from './targeting.js'
+import {focusBonus} from './score-signals.js'
+import {covered} from './structures.js'
+import {laneShareRadius} from './farming.js'
+
+// Pick from visible lane units only. A team order, a nearby dive or a
+// vulnerable opponent can take precedence over a routine farm decision.
+export function lanePlan(g,u,current){
+  if(g.practice||u.hero.lane==='Jungle'||u.hero.lane==='Roaming'||u.roam||
+    opponentLevel(g,u)==='Easy'||!current)return
+  if(current.kind==='tower'||current.kind==='base'||current.boss)return
+  if(current.hero&&(focusBonus(g,u,current)||current.hp<current.max*.25||
+    u.range>5&&dist(u,current)<=Math.min(4,current.range)))return
+  const reach=g.attackReach(u),ready=basicReady(u,g.time)
+  const opening=g.time<240
+  if(!ready&&!opening)return
+  const limit=opening?Math.max(14,reach):reach
+  let best,finish,back
+  let cost=Infinity,backRange=laneShareRadius-.5
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team===u.team||m.lane!==u.lane||m.flight||
+      !targetable(m,g.time)||m.invulnerable>g.time||m.immune>g.time)continue
+    const d=dist(u,m)
+    if(d>limit||g.concealed(m,u.team))continue
+    if(ready&&d<=reach&&m.hp<=lastHitDamage(g,m,u)){
+      if(!finish||m.hp<finish.hp)finish=m
+    }
+    if(!opening)continue
+    if(d>backRange){back=m;backRange=d}
+    const priority=Math.max(0,d-reach)+m.hp/m.max
+    if(priority<cost){best=m;cost=priority}
+  }
+  if(finish)return {target:finish,finish:true}
+  if(!best)return
+  // Don't chase a laner past a wave while the first ultimate is at stake.
+  // A ranged hero can step up between attacks to share both back ranks.
+  if(back&&u.range>5&&u.hp>=u.max*.55&&!ready&&dist(u,best)<=reach&&
+    !g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,back)<=d.range&&!covered(g,d)))
+    return {target:best,collect:back}
+  if(!current.hero||dist(u,best)<=reach||dist(u,current)>reach)return {target:best}
+}
+
+// Reset a losing early trade at the outer tower. Use only nearby visible
+// opponents, not a global count. Hold briefly for Recovery after breaking off.
+export function regroup(g,u,current){
+  if(g.time>=240||g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy')return
+  if(current?.hero&&focusBonus(g,u,current))return
+  const active=u.regroupUntil>g.time
+  if(!active){
+    if(u.hp>=u.max*.55||!current?.hero)return
+    let allies=0,enemies=0
+    for(const h of g.heroes){
+      if(!h.hp||dist(h,u)>12)continue
+      if(h.team===u.team)allies++
+      else if(!g.concealed(h,u.team))enemies++
+    }
+    if(enemies<=allies&&current.hp/current.max<u.hp/u.max+.2)return
+  }
+  const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
+  if(!tower||dist(u,tower)>30)return
+  // Stay free to defend the tower when the enemy follows into range.
+  if(current&&dist(tower,current)<=tower.range)return
+  if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/u.speed+2)
+  return tower
+}

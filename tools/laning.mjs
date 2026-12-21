@@ -1,0 +1,54 @@
+// Compare the first three waves across lineups with the same fixed-step clock.
+// Count actual payouts separately from a hero's own finishing blows.
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {wealth} from '../web/equipment.js'
+
+const lanes=['Clash Lane','Mid Lane','Farm Lane']
+const rows=[]
+for(const offset of [0,5,11,17,3,1]){
+  const pool=heroes.slice(offset).concat(heroes.slice(0,offset))
+  const game=new Match(pool[0],{arcana:{}},null,pool)
+  game.playerActions=dt=>game.bot(game.player,dt)
+  const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
+    draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0
+  }]))
+  const opening=new Set()
+  const spawn=game.spawnWave.bind(game)
+  let waves=0
+  game.spawnWave=()=>{
+    const index=game.units.length
+    spawn()
+    if(++waves<=3)for(const m of game.units.slice(index))opening.add(m)
+  }
+  const hurt=game.hurt.bind(game)
+  game.hurt=(u,v,...args)=>{
+    if(!opening.has(v))return hurt(u,v,...args)
+    const laner=game.heroes.find(h=>h.team!==v.team&&h.hero.lane===lanes[v.lane])
+    const before=laner.gold
+    const result=hurt(u,v,...args)
+    if(v.hp===0&&opening.delete(v)){
+      const row=results.get(laner)
+      if(laner.gold>before)row.paid++
+      if(laner===u)row.last++
+      row.gold+=laner.gold-before
+    }
+    return result
+  }
+  for(let i=1;i<=30*180&&game.winner===null;i++){
+    game.tick(1/30)
+    for(const [u,row] of results){
+      if(u.level>=2)row.level2??=+game.time.toFixed(1)
+      if(u.level>=4)row.level4??=+game.time.toFixed(1)
+      if(i===3600)row.at120=wealth(u)
+    }
+  }
+  for(const [u,row] of results)rows.push({...row,deaths:u.deaths})
+}
+console.table(rows)
+for(const lane of [...lanes,'All']){
+  const group=rows.filter(r=>lane==='All'||r.lane===lane)
+  const total=key=>group.reduce((n,r)=>n+r[key],0)
+  console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
+    group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00')
+}

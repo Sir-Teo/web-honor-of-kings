@@ -70,8 +70,8 @@ export function adjustedDamage(g,u,v,damage){
 
 // Estimate a complete attack on a stationary lane minion. Exclude delayed
 // burns, random follow-up bolts, and damage from attacks already in flight.
-export function lastHitDamage(g,v){
-  const u=g.player,t=g.time,id=u.hero.id
+export function lastHitDamage(g,v,u=g.player){
+  const t=g.time,id=u.hero.id
   if(!u.hp||!v.hp||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
   const pure=id===123&&u.enchant>t
   const hit=(power,magic=false)=>{
