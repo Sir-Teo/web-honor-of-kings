@@ -14,6 +14,17 @@ def wheel_controls():
         toggle,=[n for n in nodes.values() if name(n)=='RightJoyStickToggle']
         assert children(toggle)==['Text',*locations,'TopIcon']
         if label=='newbie':continue
+        flash,=[n for n in nodes.values() if name(n)=='FlashDir']
+        assert name(nodes[flash.m_Father.path_id])=='OpSettingSkillOpWidget'
+        choices={'FlashDirFollowJoystick':'move','FlashDirFollowFace':'face','FlashDirAuto':'smart'}
+        assert children(flash)==['TopIcon','Text',*choices]
+        # Each serialized Toggle points to the same group on FlashDir.
+        toggles={unpack_from('<q',o.get_raw_data(),4)[0]:unpack_from('<q',o.get_raw_data(),332)[0]
+                 for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==348}
+        group,={toggles[n.m_GameObject.path_id] for n in nodes.values() if name(n) in choices}
+        owner,=[unpack_from('<q',o.get_raw_data(),4)[0] for o in objects if o.path_id==group]
+        assert owner==flash.m_GameObject.path_id
+        directions=[choices[k] for k in children(flash) if k in choices]
         slider,=[n for n in nodes.values() if name(n)=='SkillCancleTimeSlider']
         assert name(nodes[slider.m_Father.path_id])=='SkillCancleTime'
         assert children(slider)==['Background','Fill Area','Handle Slide Area']
@@ -24,7 +35,7 @@ def wheel_controls():
         assert not integer and lower<=value<=upper
         limits=[round(s*1000) for s in (lower,upper,value)]
         assert limits==[0,200,99]
-    config=dict(origins=list(locations.values()),minimum=limits[0],maximum=limits[1],preset=limits[2])
+    config=dict(origins=list(locations.values()),flashDirections=directions,minimum=limits[0],maximum=limits[1],preset=limits[2])
     (out/'wheel-controls.js').write_text('export const wheelControls='+json.dumps(config,separators=(',',':'))+'\n')
 
 
