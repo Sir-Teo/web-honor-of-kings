@@ -1,6 +1,8 @@
 import {arthurActions} from './assets/arthur-actions.js'
 
 const {charge,excalibur}=arthurActions
+export const chargePrime=charge.prime/1000,whirlTrigger=arthurActions.whirl.trigger/1000
+export const chargeOffset=charge.offset/1000
 export const chargeWindow=charge.window/1000,chargeDistance=charge.distance/1000
 export const chargeDash=charge.dash/1000,chargeContact=charge.contact/1000,chargeRecovery=charge.recovery/1000
 export const leapStart=excalibur.start/1000,leapDuration=excalibur.dash/1000,leapOffset=excalibur.offset/1000

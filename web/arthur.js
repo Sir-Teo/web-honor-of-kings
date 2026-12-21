@@ -9,7 +9,7 @@ import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 import {destination} from './lu-bu.js'
 import {advanceTime} from './match-clock.js'
-import {chargeWindow,chargeDash,chargeDistance,whirl,seal,launchWindow,leapStart,leapDuration,leapOffset,
+import {chargePrime,whirlTrigger,chargeOffset,chargeWindow,chargeDash,chargeDistance,whirl,seal,launchWindow,leapStart,leapDuration,leapOffset,
   excaliburContact,excaliburRecovery} from './arthur-timing.js'
 
 export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
@@ -89,8 +89,8 @@ export function chargeStrike(g,shot){
   if(u.swingMotion)u.swingMotion.valiant=true
   u.charge=0
   const d=dist(u,v)
-  if(d<=1.25)return
-  const k=1.25/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
+  if(d<=chargeOffset)return
+  const k=chargeOffset/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
   const to=open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
   beginCharge(g,u,to,shot.meleeAt,shot)
 }
@@ -100,6 +100,12 @@ export function chargeImpact(g,u,v){
   if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25*controlDuration(v,g.time),'silence')
   if(v.hero)v.holyMark={owner:u,until:g.time+5}
   g.effect('ring',v,v,gold,.3,2).arthur='impact'
+}
+
+export function excaliburLanding(from,center,progress=1){
+  const d=dist(from,center)
+  const scale=d>leapOffset?progress*(1-leapOffset/d):0
+  return destination(from,{x:from.x+(center.x-from.x)*scale,y:from.y+(center.y-from.y)*scale})
 }
 
 export function advanceExcalibur(g,u){
@@ -117,15 +123,13 @@ export function advanceExcalibur(g,u){
       leap.lost=true
     else {center.x=target.x;center.y=target.y}
   }
-  const d=dist(from,center),fraction=d>leapOffset?1-leapOffset/d:0
   const f=g.time+1e-8>=start+excaliburContact?1:Math.max(0,(g.time-start-leapStart)/leapDuration)
-  const progress=f*f*(3-2*f)*fraction
-  const dx=center.x-from.x,dy=center.y-from.y
+  const dx=center.x-from.x,dy=center.y-from.y,d=Math.hypot(dx,dy)
   if(d>0){
     u.face={x:dx/d,y:dy/d}
     if(u.castMotion)u.castMotion.yaw=Math.atan2(dx,dy)
   }
-  Object.assign(u,destination(from,{x:from.x+dx*progress,y:from.y+dy*progress}))
+  Object.assign(u,excaliburLanding(from,center,f*f*(3-2*f)))
   if(f===1){
     u.sweepLandedAt=start+excaliburContact
     u.excalibur=null
@@ -161,14 +165,18 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
   const t=g.time,rank=u.ranks[i]-1
   if(i===0){
     u.charge=u.valiantUntil=advanceTime(t,chargeWindow)
-    u.busy=t+.18
+    // Both trigger actions lack a separate attack lock. Use their short
+    // lengths without shortening recovery from an earlier action.
+    u.busy=Math.max(u.busy,advanceTime(t,chargePrime))
     if(aim&&!chargeInRange(g,u)){
-      u.busy=advanceTime(t,chargeDash)
-      beginCharge(g,u,dashLanding(u,v,chargeDistance),u.busy)
+      const end=advanceTime(t,chargeDash)
+      u.busy=Math.max(u.busy,end)
+      beginCharge(g,u,dashLanding(u,v,chargeDistance),end)
     }
     return
   }
   if(i===1){
+    u.busy=Math.max(u.busy,advanceTime(t,whirlTrigger))
     u.whirlUntil=advanceTime(t,whirl.duration)
     contacts(g,u,u,whirl,t,e=>{
       if(hit(e,1,0,0,false,whirlDamage(rank,u)))markedHit(g,u,e)

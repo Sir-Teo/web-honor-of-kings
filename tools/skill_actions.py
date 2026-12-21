@@ -1193,29 +1193,40 @@ def arthur():
     assert start == at == 0 and length == duration and aimed[8] == bytes([1])
     (hit, _, p), = strike.events(CONTACT)
     assert integer(p[88], 0) == 166100 and hit >= length
-    charge = dict(**timing(strike, 'Spell1'), window=integer(buff[3], 0), dash=duration,
-                  distance=integer(free[9], 0), contact=hit)
+    def target_offset(motion):
+        assert motion[9] == motion[10]
+        stop, = unpack_from('<i', motion[9])
+        assert stop < 0
+        return -stop
 
-    assert launch(read('d6c50950a43e303e'), 's2b0') == 0
-    whirl = field(read('263627f8d4de5a1d'), 2, 166200)
+    charge = dict(**timing(strike, 'Spell1'), prime=prime.duration, window=integer(buff[3], 0),
+                  dash=duration, distance=integer(free[9], 0), offset=target_offset(aimed), contact=hit)
+
+    shields = read('d6c50950a43e303e')
+    assert launch(shields, 's2b0') == 0
+    for trigger in (prime, shields):
+        assert not list(trigger.events(0x83c28ced))
+    whirl = dict(**field(read('263627f8d4de5a1d'), 2, 166200), trigger=shields.duration)
     leap = read('93e986ef6115390c')
     contact = launch(leap, 'u1b1')
     (delay, duration, motion), = leap.events(0xd7ed222f)
     assert delay+duration == contact and motion[8] == bytes([1])
-    assert motion[9] == motion[10]
-    stop, = unpack_from('<i', motion[9])
-    assert stop < 0
-    excalibur = dict(**timing(leap, 'Spell3'), start=delay, dash=duration, offset=-stop, contact=contact)
+    excalibur = dict(**timing(leap, 'Spell3'), start=delay, dash=duration,
+                     offset=target_offset(motion), contact=contact)
     # All three variants agree on the circle and both contact tracks.
     # The forward-offset variant also spells out the per-target hit cap.
     seals = [read(k) for k in ('6e4a2686fc1e4552', '6b73b1f3598a4ce4', '008286f9f25d48a3')]
     seal = field(seals[0], 3, 166310)
+    limits = set()
     for a in seals:
         assert field(a, 3, 166310) == seal
         (at, active, entry), (_, _, burn) = a.events(CONTACT)
         assert at == 0 and integer(entry[88], 0) == 166390 and integer(entry[75], 0) == 1
         assert active == 500
-    seal.update(limit=integer(burn[75], 0), launchWindow=active)
+        if 75 in burn:
+            limits.add(integer(burn[75], 0))
+    limit, = limits
+    seal.update(limit=limit, launchWindow=active)
     return dict(charge=charge, whirl=whirl, excalibur=excalibur, seal=seal, sources=sources)
 
 

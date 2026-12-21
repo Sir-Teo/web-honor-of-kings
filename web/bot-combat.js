@@ -17,6 +17,7 @@ import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding} from './dian-wei.js'
+import {excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
@@ -120,7 +121,7 @@ export function unsafeEngage(g,u,i,aim,opponent){
       const {target}=g.resolveCast(u,i,aim)
       if(target){
         opponent=target
-        end=id===129?leapLanding(u,target):target
+        end=id===129?leapLanding(u,target):id===166?excaliburLanding(u,target):target
       }
     }
   }

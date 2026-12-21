@@ -1326,7 +1326,8 @@ export class Match{
     armSword(u,t)
     u.mana-=cost
     this.cue(u,id===537&&i<2&&u.legacyUntil>t?'537-legacy-'+i:id+'-'+(id===538&&bonusCast?3:i))
-    endRecall(u);u.face=facing;u.action=action(u.hero,i);u.busy=t+.65
+    endRecall(u);u.face=facing;u.action=action(u.hero,i)
+    if(id!==166)u.busy=t+.65
     if(bonusCast){if(id===537)u.resolve=0}
     else{
       // Keep the original duration when a refund moves the ready time forward.

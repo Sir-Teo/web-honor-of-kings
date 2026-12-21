@@ -3,16 +3,19 @@ export const arthurActions={
   "charge": {
     "clip": 1200,
     "recovery": 500,
+    "prime": 100,
     "window": 3000,
     "dash": 200,
     "distance": 4050,
+    "offset": 1500,
     "contact": 300
   },
   "whirl": {
     "radius": 3500,
     "duration": 5000,
     "scan": 100,
-    "repeat": 900
+    "repeat": 900,
+    "trigger": 30
   },
   "excalibur": {
     "clip": 2000,

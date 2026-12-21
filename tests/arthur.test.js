@@ -32,13 +32,13 @@ test('Valiant Charge primes a gap closer and one silence, then rewards follow-up
   g.input.attack=true;g.tick(.2)
   assert.equal(u.x,50)
   g.input.attack=false;g.tick(.16)
-  assert.ok(u.x>52&&u.x<54.75)
+  assert.ok(u.x>52&&u.x<54.5)
   g.tick(.04)
-  assert.equal(dist(u,v),1.25)
+  assert.equal(dist(u,v),1.5)
   g.tick(.099)
   assert.equal(v.hp,5000)
   g.tick(.001)
-  assert.equal(dist(u,v),1.25)
+  assert.equal(dist(u,v),1.5)
   assert.equal(v.hp,4675)
   assert.equal(v.silence,g.time+1.25)
   const ally=g.heroes.find(a=>a!==u&&!a.team)
@@ -116,7 +116,7 @@ test('a stun, lost vision or new life stops the charge while sidestepping evades
     g.attack(u,v)
     g.tick(.16)
     const x=u.x
-    assert.ok(x>50&&x<54.75)
+    assert.ok(x>50&&x<54.5)
     assert.equal(g.toggleRecall(u),false)
     assert.equal(g.cast(u,1),false)
     assert.equal(g.useCommon(u,{x:1,y:0}),false)
@@ -125,7 +125,7 @@ test('a stun, lost vision or new life stops the charge while sidestepping evades
     if(change==='hidden')v.hiddenUntil=1
     if(change==='sidestep')v.y+=6
     g.tick(.14)
-    assert.equal(u.x,change==='sidestep'?54.75:x)
+    assert.equal(u.x,change==='sidestep'?54.5:x)
     assert.equal(u.chargeDash,null)
     assert.equal(g.shots.length,0)
     assert.equal(v.hp,5000)
@@ -136,7 +136,7 @@ test('a stun, lost vision or new life stops the charge while sidestepping evades
 test('an attack tapped near the end of an aimed dash carries into a single strike',()=>{
   const {g,u,v}=setup()
   u.y=v.y=49
-  v.x=58
+  v.x=58.25
   g.cast(u,0,{x:1,y:0})
   g.tick(.12)
   g.input.attack=g.input.attackPressed=true
@@ -379,4 +379,27 @@ test('point-blank Valiant Charge keeps its own hit and recovery at high attack s
   assert.equal(v.hp,5000)
   g.tick(.001)
   assert.equal(v.taken,325)
+})
+
+test('shields and charge chain without delaying the attack or cancelling existing recovery',()=>{
+  for(const slots of [[1],[0],[0,1],[1,0]]){
+    const {g,u,v}=setup()
+    v.x=52
+    for(const slot of slots)assert.ok(g.cast(u,slot))
+    const delay=slots.includes(0)?.1:.03
+    assert.equal(u.busy,delay)
+    g.input.attack=true
+    g.tick(delay-.001)
+    assert.ok(!u.swingMotion)
+    g.tick(.001)
+    assert.equal(u.attackAt,delay)
+    assert.equal(!!u.swingMotion.valiant,slots.includes(0))
+    assert.equal(u.whirlUntil===5,slots.includes(1))
+  }
+  const {g,u}=setup()
+  g.cast(u,2)
+  g.tick(.35)
+  assert.ok(g.cast(u,1))
+  assert.ok(g.cast(u,0))
+  assert.equal(u.busy,.95)
 })

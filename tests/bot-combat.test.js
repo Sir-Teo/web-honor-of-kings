@@ -392,7 +392,7 @@ test('bot landing checks distinguish area casts and leaps from projectiles and s
     Object.assign(tower,{x:53+tower.range,y:50})
     const aim={x:1,y:0,distance:4.5}
     assert.equal(unsafeEngage(g,u,slot,aim),true,id+' '+slot)
-    if(id===129){
+    if(id===129||id===166){
       tower.x=54+tower.range
       assert.ok(tower.x-e.x<tower.range)
       assert.equal(unsafeEngage(g,u,slot,aim),false)
