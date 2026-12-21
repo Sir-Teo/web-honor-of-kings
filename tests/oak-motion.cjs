@@ -242,10 +242,9 @@ async function run(){
         const u=game.player,v=game.heroes[5]
         Object.assign(v,{x:u.x+7,y:u.y})
         game.attack(u,v)
-        const shots=game.shots.filter(s=>s.u===u&&s.launch)
-        if(shots.length!==2)throw Error('Expected both bows to fire')
-        const at=Math.min(...shots.map(s=>s.launch.at))
-        return Math.ceil((at-game.time+.09)*30)
+        const shots=game.shots.filter(s=>s.u===u)
+        if(shots.length!==2||!shots.some(s=>s.dryad&&s.launch))throw Error('Expected both bows to fire')
+        return 5
       })
       await step(ticks)
       const cells=await p.evaluate(()=>{

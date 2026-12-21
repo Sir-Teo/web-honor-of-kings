@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {jungleWave} from '../web/bot-lane.js'
+import {jungleWave,jungleEscort} from '../web/bot-lane.js'
 
 function setup(team){
   const g=new Match(heroes[1])
@@ -53,4 +53,38 @@ test('a jungler keeps a committed pack, golem or boss and skips contested waves'
   g.concealed=v=>v===g.heroes[5]
   tower.hp=0
   assert.equal(jungleWave(g,u),undefined)
+})
+
+for(const team of [0,1])test('team '+team+' jungler joins a supported breach between camps',()=>{
+  const {g,u,c,m}=setup(team)
+  const base=g.bases[1-team],ally=g.heroes.find(h=>h.team===team&&h!==u)
+  const wave=Object.assign(g.add(team,'minion',base,1000,60,2),{lane:1})
+  const sign=team?1:-1
+  Object.assign(wave,{x:base.x+sign*18,y:base.y-sign*12})
+  Object.assign(ally,{x:wave.x,y:wave.y+sign*3})
+  g.time=720
+  m.hp=0
+  assert.equal(jungleEscort(g,u),undefined)
+  for(const tower of g.defenses)if(tower.team!==team&&tower.lane===1)tower.hp=0
+  assert.equal(jungleEscort(g,u),wave)
+  wave.lane=2
+  assert.equal(jungleEscort(g,u),undefined)
+  wave.lane=1
+  ally.recall=g.time+2
+  assert.equal(jungleEscort(g,u),undefined)
+  ally.recall=0
+  c.aggro=u
+  assert.equal(jungleEscort(g,u),undefined)
+  c.aggro=null
+  u.camp=g.bosses[0]
+  assert.equal(jungleEscort(g,u),undefined)
+  u.camp=c
+  g.bases[team].underAttackUntil=g.time+2
+  assert.equal(jungleEscort(g,u),undefined)
+  g.bases[team].underAttackUntil=0
+  let goal
+  g.walkTo=(_,target)=>{goal=target}
+  g.bot(u,1/30)
+  assert.equal(u.camp,null)
+  assert.equal(goal,wave)
 })

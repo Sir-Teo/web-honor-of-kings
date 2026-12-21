@@ -73,8 +73,8 @@ test('the delayed bolt leaves the right hand at the playback rate of the attack'
   model.scale.multiplyScalar(1.25)
   const hand=model.getObjectByName('Bip001 R Hand')
   for(const duration of [.5,.475,.425,.35,.29,.22,46/30]){
-    const [frame,last,z,x,y]=rightBolt(duration)
-    const at=frame/last*duration+.05
+    const [frame,last,z,x,y]=rightBolt(duration-4/46*duration)
+    const at=frame/last*duration+.132
     animate(model,clip,at/duration*last/clip.rate,false,true)
     const position=hand.getWorldPosition(new Vector3())
     assert.ok(position.distanceTo(new Vector3(x,y,z))<.01,'attack duration '+duration)

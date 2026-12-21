@@ -48,14 +48,14 @@ test('all nine ranged heroes release on the combat clock and reach the next shot
       close(view.flight.time,g.time+dt)
       close(p.x,x+(v.x-x)*f)
       close(p.y,y+(v.y-y)*f)
-      close(p.height,z+rise*f)
+      close(p.height,z+rise*s.speed*dt/(distance-(s.hitRadius||0)))
       close(p.travel,d+s.speed*dt)
       assert.deepEqual([s.x,s.y,s.height,s.travel,v.hp],[x,y,z,d,hp])
     }
     step()
     close(s.travel,d+s.speed*tick)
     close(s.x,x+(v.x-x)*s.speed*tick/distance)
-    close(s.height,z+rise*s.speed*tick/distance)
+    close(s.height,z+rise*s.speed*tick/(distance-(s.hitRadius||0)))
   }
 })
 

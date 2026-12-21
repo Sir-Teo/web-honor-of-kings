@@ -112,6 +112,7 @@ test('Arthur’s flash and charge streak keep their impact point and lifetime th
 test('an interrupted windup, a missed punch and a concealed target produce no flash',()=>{
   for(const id of ids){
     const {g,u,v,finish}=duel(id)
+    if(id===174)g.sample=()=>false // Ordinary arrows have a windup.
     g.attack(u,v)
     u.stun=1.1
     assert.deepEqual(finish(),[],String(id))

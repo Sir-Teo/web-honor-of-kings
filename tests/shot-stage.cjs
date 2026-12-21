@@ -95,11 +95,11 @@ async function run(){
           else await p.keyboard.press('Space')
           await check(-.01,0)
           const double=id===174&&index===3,burst=id===112&&index===2
-          if(double)await check(.02,1)
+          if(double){await check(.131,1);await check(.133,2)}
           await check(.19,id===169&&index===1||id===152&&index===3?3:double||burst?2:1)
           if(process.env.CAPTURE&&index===frames.length-1)await p.screenshot({path:'.work/shot-'+width+'-'+id+'.jpg'})
           if(double){
-            assert.deepEqual(await p.evaluate(()=>cells()),[[0,.5,.5,.25],[.5,.75,.5,.25]])
+            assert.deepEqual(await p.evaluate(()=>cells()),[[0,.5,.5,.25],[0,.75,.5,.25]])
           }
           if(burst){
             await check(.46,2)
@@ -123,7 +123,8 @@ async function run(){
           }
           // Cai Yan's fourth projectile disappears at +380 ms. The clip
           // returns to idle at +400 ms, when the attack index is cleared.
-          await check(burst?1.725:id===184&&index===3?.39:.59,0)
+          if(double)await check(.59,1)
+          await check(double?.593:burst?1.725:id===184&&index===3?.39:.59,0)
           total++
         }
       }

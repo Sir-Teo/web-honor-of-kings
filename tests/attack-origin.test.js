@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {advanceThunderAttack} from '../web/devara.js'
-import {releaseRanged} from '../web/ranged.js'
+import {releaseRanged,launches,yuPoint} from '../web/ranged.js'
 
 function attack(id,properties){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -30,9 +30,14 @@ test('a moving caster releases every shot along the held pose before tracking mo
     const {g,u}=attack(id,props)
     assert.equal(g.shots.length,n)
     for(const shot of g.shots){
+      if(id===174&&!shot.dryad){
+        assert.equal(shot.launch,null)
+        check({...yuPoint(shot),height:shot.height},{x:50,y:50},launches[174][3])
+        continue
+      }
       const {origin,at}=shot.launch
       assert.equal(releaseRanged(shot,at,1/30),0)
-      check(shot,u,origin)
+      check({...yuPoint(shot),height:shot.height},u,origin)
       assert.equal(shot.distance,Math.hypot(shot.v.x-shot.x,shot.v.y-shot.y))
     }
   }

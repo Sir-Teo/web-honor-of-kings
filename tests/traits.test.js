@@ -24,13 +24,20 @@ test('Protecting Winds clears slows and guarantees the next extra bolt even on a
   assert.equal(u.nextBolt,0)
   assert.equal(u.action,'Atk4')
   const bolt=g.shots.find(s=>s.dryad),first=g.shots.find(s=>!s.dryad)
-  assert.ok(bolt.launch.origin[3]<0&&first.launch.origin[3]>0)
-  // The 50 ms delay samples frame 10.21 with +10% innate and +25% Winds.
-  const duration=.5/1.35
-  assert.ok(Math.abs(bolt.launch.at-g.time-duration*4/46-.05)<1e-8)
-  assert.ok(Math.abs(bolt.launch.origin[2]-1.1188067)<1e-6)
-  const impact=duration*4/46+.05+Math.hypot(4-1.1188067,.2386955)/30
-  g.tick(impact-.001)
+  assert.equal(first.launch,null)
+  assert.equal(first.speed,20)
+  assert.equal(first.y,49.65)
+  assert.ok(bolt.launch.origin[3]<0)
+  assert.ok(Math.abs(bolt.launch.at-g.time-.132)<1e-8)
+  assert.ok(Math.abs(bolt.launch.origin[2]-1.08023144)<1e-6)
+  g.tick(.132)
+  assert.equal(bolt.launch,null)
+  assert.equal(bolt.y,50.35)
+  assert.equal(bolt.travel,0)
+  g.tick(.011)
+  assert.ok(bolt.travel<1e-8)
+  const flight=(Math.hypot(2,.35)-1)/20
+  g.tick(flight-.001)
   assert.ok(!e.dryadStacks)
   g.tick(.002)
   assert.equal(e.dryadStacks,1)

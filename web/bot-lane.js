@@ -10,6 +10,32 @@ import {focusBonus} from './score-signals.js'
 import {covered,towerHitScale} from './structures.js'
 import {campRadius,laneShareRadius} from './farming.js'
 
+// A breached lane needs an escort before the short-range crystal order
+// can take over. Rally to a friendly wave, never to an unseen enemy.
+export function jungleEscort(g,u){
+  const home=g.bases[u.team],base=g.bases[1-u.team]
+  if(u.hp<u.max*.65||u.retreat||u.camp?.boss||u.camp?.aggro||
+     home.underAttackUntil>g.time||opponentLevel(g,u)==='Easy'||g.practice||
+     !base.hp||dist(u,base)<=base.range)return
+  let blocked=0
+  for(const d of g.defenses)if(d.kind==='tower'&&d.team===base.team&&d.hp){
+    blocked|=1<<d.lane
+    if(blocked===7)return
+  }
+  const allies=g.heroes.filter(h=>h!==u&&h.team===u.team&&h.hp>=h.max*.3&&
+    !h.retreat&&!h.recall&&dist(h,base)<=32)
+  if(!allies.length)return
+  let wave,best=Infinity
+  for(const m of g.units){
+    if(m.kind!=='minion'||!m.hp||m.flight||m.team!==u.team||
+       blocked&(1<<m.lane)||dist(m,base)>32)continue
+    if(!allies.some(h=>dist(h,m)<=14))continue
+    const d=dist(u,m)
+    if(d<best){best=d;wave=m}
+  }
+  return wave
+}
+
 // After lane sharing unlocks, catch an unattended wave before it dies
 // to a nearby tower. Don't abandon a buff, boss or pack already in combat.
 export function jungleWave(g,u){

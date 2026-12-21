@@ -1,7 +1,7 @@
 import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
-import {launches,boltDelay,rightBolt,launchDelay} from './ranged.js'
+import {launches,launchDelay,yuImpact} from './ranged.js'
 import {contactFraction} from './melee.js'
 import {featherSpeed} from './garuda.js'
 import {thunderTiming} from './devara.js'
@@ -36,6 +36,7 @@ export function impactDelay(u,m,t,d){
   let index=nextSwing(u,t)
   if(u.hammer>t||criticalClips.has(id)&&criticalStep(u,m).critical)index=3
   if(u.hero.range<=4)return duration*contactFraction(id,index,u.armorUntil>t)
+  if(id===174)return yuImpact('basic',duration,d)
   if(id===169&&(u.multi>t||stacks(u,t)===3))index=1
   const origin=launches[id][index]
   const [frame,last,forward]=origin
@@ -64,8 +65,8 @@ export function laneContacts(g,u,m,d){
   if(id===174&&u.nextBolt>t){
     const duration=.5/attackRate(u,t)
     return {early:false,at:[
-      ticks(projectileDelay(launches[id][3],duration,d,30)),
-      ticks(boltDelay+projectileDelay(rightBolt(duration),duration,d,30))
+      ticks(yuImpact('left',duration,d)),
+      ticks(yuImpact('right',duration,d))
     ]}
   }
   const delay=impactDelay(u,m,t,d)

@@ -387,7 +387,7 @@ def yu_arrows(single, double):
             width, _, depth = unpack_from('<iii', shape[3])
             side, _, forward = unpack_from('<iii', obj[26])
             assert width == depth
-            result.append(dict(launch=at, speed=integer(motion[22], 0),
+            result.append(dict(spawn=spawn, launch=at, speed=integer(motion[22], 0),
                                forward=forward, side=side, depth=depth))
         return result
     basic, = read(single, [174000])

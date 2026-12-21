@@ -5,7 +5,7 @@ import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare,holdWaveShare} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1656,7 +1656,7 @@ export class Match{
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }
-    let invader,wave
+    let invader,wave,escort
     const defense=u.hero&&defenseOrder(this,u)
     const assist=!defense&&u.hero&&riverOrder(this,u)
     const call=defense||assist||u.hero&&activeCall(this,u)
@@ -1689,7 +1689,8 @@ export class Match{
       invader??=jungleThreat(this,u)
       if(!invader){
         wave=jungleWave(this,u)
-        if(wave)u.camp=null
+        if(!wave)escort=jungleEscort(this,u)
+        if(wave||escort)u.camp=null
       }
       if(u.hero.id===538&&!invader&&this.chargeCamp(u,dt,chargeTarget===u.camp?chargeStart:null))return
       // Ranged junglers can start a safe pull as soon as a shot will
@@ -1845,6 +1846,10 @@ export class Match{
         if(u.hero&&v.hero)stealSpeed(this,u,v)
         this.walkTo(u,v,dt,true,u.hero?reach:0)
       }
+      return
+    }
+    if(escort){
+      this.walkTo(u,escort,dt,true,u.range)
       return
     }
     if(u.hero&&!push&&!call&&tendSpirit(this,u,dt))return
@@ -2019,9 +2024,11 @@ export class Match{
         continue
       }
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
-      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):s.yuBolt?Math.min(dt,t-s.release):dt
-      if(s.done||s.launch||s.u.windup===s)continue
-      const remaining=dist(s,s.v)
+      // Yu’s second arrow detaches from her hand before its motion starts.
+      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):
+        s.yuBolt?Math.min(dt,t-s.release):s.flyAt>t-dt?Math.max(0,t-s.flyAt):dt
+      if(s.done||s.launch||s.u.windup===s||s.flyAt>t+1e-8)continue
+      const remaining=dist(s,s.v)-(s.hitRadius||0)
       if(s.meleeAt!=null||remaining<=s.speed*flight){
         const extra=s.arcYaw!=null&&meleeContacts(this,s)
         this.landShot(s)

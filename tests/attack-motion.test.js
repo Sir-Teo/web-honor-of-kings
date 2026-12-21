@@ -61,7 +61,7 @@ test('Consort Yu finishes both releases before recovering and stun ends the pose
   u.nextBolt=1
   g.attack(u,v)
   assert.equal(g.shots.length,2)
-  assert.equal(u.swingMotion.contact,Math.max(...g.shots.map(s=>s.launch.at)))
+  assert.equal(u.swingMotion.contact,g.shots.find(s=>s.dryad).launch.at)
   u.stun=.3
   recoverSwing(u,.01)
   assert.equal(u.swingMotion,null)
@@ -74,11 +74,12 @@ test('losing sight between Yu’s hands cannot replay the first release or show 
   g.attack(u,v)
   const m=u.swingMotion
   const dt=1/30
-  g.tick(dt)
-  assert.equal(attackClock(u,g.time,g.time+dt),m.first)
-  g.tick(dt)
   assert.equal(m.fired,g.time)
-  assert.equal(attackClock(u,g.time),m.first)
+  assert.equal(attackClock(u,g.time,g.time+dt),m.first)
+  assert.equal(m.first,u.attackAt)
+  assert.equal(m.contact,.132)
+  g.tick(dt)
+  assert.equal(attackClock(u,g.time),g.time)
   const released=g.shots.find(s=>!s.launch)
   assert.ok(released)
   v.hiddenUntil=1

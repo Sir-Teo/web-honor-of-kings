@@ -4,6 +4,7 @@ export const consortYuActions={
   "passiveStart": 0,
   "arrows": {
     "basic": {
+      "spawn": 0,
       "launch": 0,
       "speed": 15000,
       "forward": 1000,
@@ -11,6 +12,7 @@ export const consortYuActions={
       "depth": 2000
     },
     "left": {
+      "spawn": 0,
       "launch": 0,
       "speed": 20000,
       "forward": 2000,
@@ -18,6 +20,7 @@ export const consortYuActions={
       "depth": 2000
     },
     "right": {
+      "spawn": 132,
       "launch": 143,
       "speed": 20000,
       "forward": 2000,

@@ -113,7 +113,7 @@ test('an actual six-slot build reaches the six-bolt threshold and selling remove
   u.critCharge=20
   g.attack(u,v)
   assert.ok(!u.stormStrike)
-  advance(10)
+  advance(14)
   assert.ok(u.stormStrike>g.time)
   g.cast(u,1)
   assert.ok(yuSpeed(u,g.time)>=2)

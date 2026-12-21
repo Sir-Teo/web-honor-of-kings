@@ -55,7 +55,7 @@ import {judgmentPreview} from './devara.js'
 import {fieldLift,swingPose,attackClock,attackFraction} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
-import {rangedHeight,rangedRise} from './ranged.js'
+import {rangedHeight,rangedRise,yuPoint} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {dangerSources} from './river-attacks.js'
 import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
@@ -2025,7 +2025,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(shot.u.hero?.id===174){
         if(fx.yu)continue
-        const point=vaultPoint(shot)
+        const point=shot.yuBolt?vaultPoint(shot):yuPoint(shot)
         drawShaft(point,shot.v.x-point.x,shot.v.y-point.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot),rangedRise(shot))
         continue
       }

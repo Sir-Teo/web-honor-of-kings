@@ -227,7 +227,10 @@ export function frameMotion(game,hidden){
         continue
       }
       const dx=v.x-shot.x,dy=v.y-shot.y,distance=Math.hypot(dx,dy)
-      const travel=Math.min(distance,shot.speed*dt)*progress
+      const remaining=distance-(shot.hitRadius||0)
+      const delay=Math.max(0,(shot.flyAt??0)-game.time)
+      const travel=delay?Math.min(remaining,shot.speed*Math.max(0,dt*progress-delay)):
+        Math.min(remaining,shot.speed*dt)*progress
       if(!(travel>0)){
         flight.shots.push(shot)
         continue
@@ -236,7 +239,7 @@ export function frameMotion(game,hidden){
       p.x+=dx*travel/distance
       p.y+=dy*travel/distance
       if(shot.towerPath)p.height+=(1-p.height)*travel/distance
-      if(shot.distance!=null)advanceRangedFlight(p,travel,distance)
+      if(shot.distance!=null)advanceRangedFlight(p,travel,remaining)
       flight.shots.push(p)
     }
   }

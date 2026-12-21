@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {attackFraction} from '../web/attack-motion.js'
-import {rangedHeight,rangedRise} from '../web/ranged.js'
+import {rangedHeight,rangedRise,yuPoint} from '../web/ranged.js'
 
 function scene(id){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -34,8 +34,11 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
       g.tick(.002)
       assert.equal(v.hp,hp)
       assert.equal(shot.launch,null)
-      assert.ok(Math.abs(shot.x-u.x-origin[2])<=shot.speed*.001+.0001)
-      assert.ok(Math.abs(shot.y-u.y+origin[3])<=shot.speed*.001+.0001)
+      const p=yuPoint(shot)
+      // The hand and collider converge on the same target over the flight.
+      const step=id===174?.03:shot.speed*.001+.0001
+      assert.ok(Math.abs(p.x-u.x-origin[2])<=step)
+      assert.ok(Math.abs(p.y-u.y+origin[3])<=step)
       assert.ok(Math.abs(rangedHeight(shot)-(origin[4]+.08))<.02)
       g.tick(.45)
       assert.ok(v.hp<hp)
@@ -52,7 +55,7 @@ test('stuns, deaths and respawns cancel pending volleys but never recall release
     u=>u.stun=1,u=>u.hp=0,u=>u.life++
   ]){
     const {g,u,v}=scene(id)
-    Object.assign(u,{hits:2,nextBolt:5,chastise:3,chastiseUntil:3,multi:5})
+    Object.assign(u,{hits:2,nextBolt:0,chastise:3,chastiseUntil:3,multi:5})
     g.attack(u,v)
     const release=Math.max(...g.shots.map(s=>s.launch.at))
     if(when==='after')g.tick(release+.001)
@@ -130,4 +133,42 @@ test('homing shots adjust slope without jumping or changing planar impact time a
     assert.ok(v.hp<hp)
     assert.ok(!g.shots.includes(shot))
   }
+})
+
+test('Yu’s ordinary bolt travels from the APK muzzle and hits at the front of its box',()=>{
+  const {g,u,v}=scene(174)
+  u.baseSpeed=0
+  g.attack(u,v)
+  const shot=g.shots[0]
+  g.tick(.1)
+  assert.equal(shot.speed,15)
+  assert.equal(shot.x,51)
+  assert.equal(shot.hitRadius,1)
+  g.tick(.399)
+  assert.equal(v.hp,v.max)
+  g.tick(.0011)
+  assert.ok(v.hp<v.max)
+})
+
+test('the second bolt survives a stun between detachment and motion and both shots land once',()=>{
+  const {g,u,v}=scene(174)
+  u.nextBolt=5
+  g.attack(u,v)
+  const [right,left]=g.shots
+  assert.equal(left.launch,null)
+  assert.equal(left.x,52)
+  assert.equal(right.launch.at,.132)
+  g.tick(.133)
+  assert.equal(right.launch,null)
+  assert.equal(right.travel,0)
+  u.stun=1
+  g.tick(.011)
+  assert.ok(Math.abs(right.travel-.02)<1e-7)
+  g.tick(.14)
+  const hp=v.hp
+  assert.ok(hp<v.max)
+  assert.equal(g.shots.length,1)
+  g.tick(.2)
+  assert.ok(v.hp<hp)
+  assert.equal(g.shots.length,0)
 })

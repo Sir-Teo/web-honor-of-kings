@@ -118,6 +118,7 @@ export function attackFraction(u,clock){
   const progress=(clock-u.attackAt)/duration
   const m=u.swingMotion
   if(m?.releasePose==null||m.start!==u.attackAt||m.action!==u.action)return progress
+  if(m.first===m.start)return m.releasePose+progress*(1-m.releasePose)
   const release=(m.contact-m.start)/duration
   return progress<=release?progress*m.releasePose/release:
     m.releasePose+(progress-release)*(1-m.releasePose)/(1-release)
