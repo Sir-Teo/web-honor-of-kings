@@ -431,6 +431,90 @@ def consort_yu():
                 arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
+def devara():
+    sources = {}
+    def read(name, key):
+        action = Action(key)
+        sources[name] = action.source
+        return action
+
+    def box(action, slot):
+        (_, _, shape), = action.events(SHAPE)
+        (_, _, origin), = action.events(0xb0bf3fe9)
+        assert integer(shape[0], 0) == integer(origin[0], 0) == slot and integer(shape[1], 0) == 0
+        side, _, forward = unpack_from('<iii', origin[26])
+        assert side == 0
+        width, _, depth = unpack_from('<iii', shape[3])
+        return dict(forward=forward, width=width, depth=depth)
+
+    attacks = []
+    for i, key in enumerate(('640f28bf169e761f', 'e789db4b55563465', '6617862e14c26c9a', '758a147987e1779b')):
+        action = read('attack'+str(i+1), key)
+        # A range test selects either the punch or the projectile branch.
+        # Both share a recovery clock. The fourth also tests the form buff.
+        (branch,) = [n for n, (tag, _) in enumerate(action.tracks) if tag == 0xc4cb4eb9]
+        (_, _, condition), = action.events(0xc4cb4eb9)
+        assert integer(condition[2], 0) == 1 and integer(condition[5], 0) == 2
+        selectors = []
+        for tag, data in action.tracks:
+            if tag in (0x9ff39e9b, LAUNCH, SHAPE) and not data[0] and integer(data, 1):
+                tests = dict(unpack_from('<IB', data, 14+5*n) for n in range(integer(data, 10)))
+                selectors.append((tag, tests[branch]))
+        assert selectors == [(0x9ff39e9b, 1), (SHAPE, 1), (0x9ff39e9b, 0)]+[(LAUNCH, 0)]*(2 if i == 3 else 1)
+        clips = [text(p[1]) for _, _, p in action.events(0x9ff39e9b)]
+        assert clips == ['Atk'+str(i+1), 'Atk'+str(i+5)]
+        punch, = {t for t, _, _ in action.events(CONTACT)}
+        assert any(integer(p[89], 0) == (537008 if i == 3 else 537001)
+                   for _, _, p in action.events(CONTACT) if 89 in p)
+        launches = [(t, text(p[3]).split('/')[-1]) for t, _, p in action.events(LAUNCH)]
+        assert [name for _, name in launches] == (['A1B5.xml', 'A1B6.xml'] if i == 3 else ['A1B12.xml'])
+        release, = {t for t, _ in launches}
+        recovery = max(t+d for t, d, _ in action.events(0x6c29c8ce))
+        assert recovery == max(t for t, _, _ in action.events(0x0d544a85))
+        assert max(release, punch) < recovery
+        if i < 3:
+            (_, _, chain), = action.events(0xb693893c)
+            assert integer(chain[4], 0) == 53700+(i+1)%3
+            assert integer(chain[19], 0) == 53700
+        attacks.append(dict(close=integer(condition[4], 0), punch=punch, release=release,
+                            recovery=recovery, box=box(action, 4 if i == 3 else 2)))
+
+    bolt = read('bolt', '77c62878c562d29e')
+    (start, _, motion), = bolt.events(MOTION)
+    assert start == 0 and integer(motion[1], 0) == 1 and integer(motion[0], 0) == 2
+    assert any(14 in p and integer(p[14], 0) == 537000 for _, _, p in bolt.events(0x353f4812))
+    (_, _, shape), = bolt.events(SHAPE)
+    assert integer(shape[0], 0) == 2
+    # The center is half a depth behind the motion point.
+    assert unpack_from('<iii', shape[3])[2] == -2*unpack_from('<iii', shape[5])[2]
+    waves = []
+    for name, key in [('wave', '73956899c192d016'), ('legacyWave', 'f01ab50c0296c0ef')]:
+        action = read(name, key)
+        (launch, span, move), = action.events(MOTION)
+        assert integer(move[0], 0) == 2
+        assert any(t == launch and 88 in p and integer(p[88], 0) == 537005
+                   for t, _, p in action.events(CONTACT))
+        forward, = {unpack_from('<iii', p[26])[2] for _, _, p in action.events(0xb0bf3fe9, {33:'_TargetDir'})}
+        shapes = [(t, *unpack_from('<iii', p[3])) for t, _, p in action.events(SHAPE)]
+        depth, = {s[3] for s in shapes}
+        waves.append(dict(launch=launch, span=span, speed=integer(move[22], 0), forward=forward,
+                          travel=integer(move[16], 0), depth=depth, widths=[[t,w] for t,w,_,_ in shapes]))
+
+    dashes = []
+    for n, key in enumerate(('b63f8d0bc4cd6893', 'a5b70dbed71c0bad')):
+        action = read('dash'+str(n+1), key)
+        (start, duration, dash), = action.events(0xd7ed222f)
+        (t, span, hit), = action.events(CONTACT)
+        (end, _, _), = action.events(0x0d544a85)
+        assert start == t == 0 and span == duration == end and integer(hit[88], 0) == 537100
+        assert all(text(p[1]) == 'Spell1' for _, _, p in action.events(0x9ff39e9b))
+        dashes.append(dict(duration=duration, distance=integer(dash[9], 0),
+                           speed=integer(dash[20], 0), box=box(action, 2)))
+    assert dashes[0] == dashes[1]
+    return dict(attacks=attacks, boltSpeed=integer(motion[22], 0), waves=waves,
+                dash=dashes[0], sources=sources)
+
+
 def ranged_actions():
     # The same skill family can have non-homing and conditional variants.
     # Choose homing child actions by damage family and motion trigger.
@@ -644,6 +728,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'devara-actions.js', 'devaraActions', devara(), check)
     write_asset(ASSETS/'ranged-actions.js', 'rangedActions', ranged_actions(), check)
     write_asset(ASSETS/'melee-actions.js', 'meleeActions', melee_actions(), check)
     write_asset(ASSETS/'battlefield-actions.js', 'battlefieldActions', battlefield(), check)
