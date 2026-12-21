@@ -16,14 +16,10 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
           if(!window.advance){
+            ${require('./virtual-input.cjs')}
             g.bot=g.defend=()=>{}
             g.wave=Infinity
             Object.assign(g.player,{x:46,y:50})
-            // Input and render timestamps must use the same virtual clock.
-            // These holds start and stop exactly between advance() calls.
-            for(const type of ['keydown','keyup','pointerdown','pointermove','pointerup']){
-              window.addEventListener(type,e=>Object.defineProperty(e,'timeStamp',{value:last}),true)
-            }
             window.game=g
             window.advance=seconds=>frame(last+seconds*1000)
           }`)

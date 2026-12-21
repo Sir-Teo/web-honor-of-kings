@@ -14,6 +14,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
           if(!window.advance){
+            ${require('./virtual-input.cjs')}
             window.game=g
             g.bot=g.defend=()=>{}
             g.wave=Infinity

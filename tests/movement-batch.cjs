@@ -16,16 +16,12 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
           if(!window.advance){
+            ${require('./virtual-input.cjs')}
             window.game=g
             g.bot=g.defend=()=>{}
             g.wave=Infinity
             g.settings.autoAttack=g.settings.autoBuy=false
             Object.assign(g.player,{x:48,y:50,runDistance:0})
-            for(const type of ['keydown','keyup','pointerdown','pointermove','pointerup']){
-              window.addEventListener(type,e=>{
-                if(window.at!=null)Object.defineProperty(e,'timeStamp',{value:last+window.at*1000/30})
-              },true)
-            }
             const tick=g.tick.bind(g)
             let path=''
             g.tick=dt=>{

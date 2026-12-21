@@ -108,6 +108,7 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
           if(!window.drawAt){
+            ${require('./virtual-input.cjs')}
             window.game=g
             window.fieldView=view
             window.drawAt=seconds=>frame(last+seconds*1000)
