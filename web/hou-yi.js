@@ -107,6 +107,7 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
     u.busy=g.time+.15
     return
   }
+  u.busy=g.time+houYiActions.attackLock[i]/1000
   if(i===1){
     u.afterglow=prepareShot(g,{u,center:shift(start,v,range),rank,bonus,hit},afterglow.release)
     return

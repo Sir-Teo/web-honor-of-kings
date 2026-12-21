@@ -7,6 +7,11 @@ export const houYiActions={
     "outer": 3000,
     "inner": 1500
   },
+  "attackLock": [
+    null,
+    600,
+    700
+  ],
   "sunRelease": 300,
   "flight": {
     "speed": 17500,

@@ -83,6 +83,19 @@ class Action:
             assert offset == len(track)
 
 
+def attack_lock(cast):
+    # The first control span, the end of its last segment and a separate
+    # point event all coincide. Interpret that point as basic attack recovery.
+    (start, duration, state), (tail, length, _) = cast.events(0x83c28ced)
+    assert start == 0 and integer(state[0], 0) == 0 and tail+length == duration
+    intervals = [(at, d) for at, d, _ in cast.events(0x6c29c8ce)]
+    assert intervals[0][0] == 0 and sum(intervals[-1]) == duration
+    assert all(at+d == next_at for (at, d), (next_at, _) in zip(intervals, intervals[1:]))
+    (at, span, _), = cast.events(0x0d544a85)
+    assert at == duration and span == 0
+    return duration
+
+
 def release(cast, suffix):
     (at, _, launch), = cast.events(LAUNCH)
     assert text(launch[3]).lower() == 'prefab_characters/prefab_hero/169_houyi/skill/'+suffix
@@ -157,6 +170,7 @@ def hou_yi():
     return dict(attackRelease=attack_release,
                 afterglow=dict(release=release(spell, 's2b1'), warning=duration,
                                outer=radii[outer[1]], inner=radii[inner[1]]),
+                attackLock=[None, attack_lock(spell), attack_lock(sun)],
                 sunRelease=release(sun, 'u1b1'), flight=flight,
                 sources=dict(basic=basic.source, triple=triple.source, volley=volley.source,
                              spell=spell.source, field=field.source, sun=sun.source,
@@ -251,6 +265,7 @@ def luban():
     _, shell = bomb.events(0xb0bf3fe9)
     assert shell[0]+shell[1] == delay
     return dict(attackRelease=attack_release,
+                attackLock=[attack_lock(throw), attack_lock(launcher), attack_lock(cast)],
                 grenade=blowfish_grenade(throw, grenade),
                 cannon=dict(release=draw, **rocket),
                 air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),

@@ -1,3 +1,4 @@
+import {lubanActions} from './assets/luban-actions.js'
 import {fieldLift,swingRelease} from './attack-motion.js'
 import {muzzles,cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
@@ -143,6 +144,7 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   const dx=len?v.x/len:1,dy=len?v.y/len:0
   const shot={u,rank,hit,color,dx,dy}
   u.barrage=true
+  u.busy=g.time+lubanActions.attackLock[i]/1000
   if(!i){
     u.grenadeCast=prepareShot(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus),
       center:shift(start,v,range)},blowfish.release)

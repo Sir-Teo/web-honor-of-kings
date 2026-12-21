@@ -33,7 +33,8 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    assert.equal(u.busy,id===117?(i?.95:.3):id===105?.5:id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
+    const marksman=id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    assert.equal(u.busy,marksman??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
@@ -257,4 +258,22 @@ test('Burst Ram arrives before steering and blends to the primed heavy run witho
   assert.equal(pose(g.time+.08,true).name,'Run_Suit')
   g.tick(.17)
   assert.equal(u.castMotion,null)
+})
+
+test('held attack follows each marksman cast on its first eligible tick and respects an existing attack cooldown',()=>{
+  for(const [id,slot,ticks] of [[112,0,9],[112,1,12],[112,2,6],[169,1,18],[169,2,21]]){
+    for(const blocked of [false,true]){
+      const {g,u}=cast(id,slot)
+      g.wave=Infinity
+      g.defend=()=>{}
+      g.input.attack=true
+      if(blocked)u.next=.9
+      const due=blocked?27:ticks
+      for(let i=1;i<due;i++)g.tick(1/30)
+      assert.ok(u.attackAt==null)
+      g.tick(1/30)
+      assert.equal(u.attackAt,due/30)
+      assert.equal(u.action,id===112?'Atk3':'Atk1')
+    }
+  }
 })
