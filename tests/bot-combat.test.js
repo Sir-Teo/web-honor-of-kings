@@ -34,14 +34,17 @@ test('Wukong closes a gap before spending his slam, then uses staff attacks betw
 })
 
 test('a retreating Wukong takes Nimbus when it beats walking and waits for a safe opening',()=>{
-  for(const state of ['clear','fighting','fast']){
+  for(const state of ['clear','fighting','fast','capped']){
     const {g,u,e,act}=duel(167)
     Object.assign(e,{x:70,y:29})
     Object.assign(u,{x:30,y:71,hp:450,recoveryReady:100})
     if(state==='fighting')u.lastFight=g.time-1
-    if(state==='fast')u.speed=30
+    // Isolate the decision with a hypothetical faster route, then check
+    // that even extreme haste on real ground movement favors Nimbus here.
+    if(state==='fast')g.walkSpeed=()=>30
+    if(state==='capped'){u.speed=30;assert.equal(g.walkSpeed(u),8)}
     act()
-    if(state!=='clear'){
+    if(state==='fighting'||state==='fast'){
       assert.equal(u.recall,0)
       continue
     }

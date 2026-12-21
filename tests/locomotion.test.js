@@ -15,7 +15,7 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
 test('stride follows walking speed across slows, haste and frame rates',()=>{
   for(const steps of [1,6,12]){
     const g=new Match(heroes[0]),u=g.player
-    for(const [status,rate] of [[{},1],[{slow:2},.55],[{slow:0,sprintUntil:2,lastFight:-10},1.5]]){
+    for(const [status,rate] of [[{},1],[{slow:2},230.875/385],[{slow:0,sprintUntil:2,lastFight:-10},561.25/385]]){
       Object.assign(u,status)
       const start=runSeconds(u)
       for(let i=0;i<steps;i++)g.walk(u,east,.1/steps)

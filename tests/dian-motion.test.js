@@ -125,7 +125,10 @@ test('a rush stopped against the river wall exits into idle without replaying th
   const {game,u,pose}=start(0)
   u.y=47
   game.input.move={x:0,y:-1}
-  for(let i=0;i<17;i++)game.tick(tick)
+  for(let i=0;i<22;i++){
+    game.tick(tick)
+    if(u.y<45&&!u.moving)break
+  }
   assert.ok(u.y<45&&!u.moving)
   assert.equal(pose(game.time).base,'Idle')
   for(let i=0;i<4;i++)game.tick(tick)

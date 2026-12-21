@@ -126,7 +126,8 @@ test('melee Sunpool grants speed and Precision without extra hits or duplicate P
   assert.ok(useActive(g,p))
   const x=p.x
   g.walk(p,{x:1,y:0},.05)
-  near(p.x-x,.05*p.speed*1.4)
+  // Two 7.5% bonuses plus 40% active give 596.75 before attenuation.
+  near(p.x-x,.05*5.70875)
   weaponHit(g,p,a,weaponRoll(p,0))
   near(b.max-b.hp,0)
 })

@@ -18,9 +18,9 @@ const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const armorAttack=(u,t)=>u.armorUntil>t?50+50*u.ranks[2]:0
 export const armorBlock=u=>30+30*u.ranks[2]
-export function kaizerMove(u,t){
+export function kaizerFlatMove(u,t){
   const rested=u.ranks[1]&&u.combatUntil<=t?8+2*u.ranks[1]:0
-  return (1+(rested+(u.armorUntil>t?50:0))/u.hero.move)*(u.brand>t?1+u.brandRate:1)
+  return rested+(u.armorUntil>t?50:0)
 }
 
 export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){

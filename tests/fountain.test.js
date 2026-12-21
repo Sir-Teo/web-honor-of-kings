@@ -99,7 +99,8 @@ test('only ordinary respawn grants decaying Base Guard and a second defeat clear
   assert.equal(guardSpeed(p,end),0)
   const x=p.x
   g.walk(p,{x:1,y:0},.1)
-  assert.ok(Math.abs(p.x-x-p.speed*.15)<1e-5)
+  // 360 with Base Guard becomes 540 raw, then 532 effective.
+  assert.ok(Math.abs(p.x-x-.532)<1e-5)
   g.hurt(g.heroes[5],p,10000,false,true)
   assert.equal(guardSpeed(p,g.time),0)
 })

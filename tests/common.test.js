@@ -111,18 +111,18 @@ test('Sprint clears slows, halves new slows and grants extra speed outside comba
   Object.assign(p,{slow:5,chill:6,featherSlow:2,siegeSlow:1})
   assert.ok(g.useCommon(p))
   assert.equal(p.slow+p.chill+p.featherSlow+p.siegeSlow,0)
-  function distance(rate){
+  function distance(points){
     const x=p.x
     g.walk(p,{x:1,y:0},.02)
-    assert.ok(Math.abs(p.x-x-.02*p.speed*rate)<1e-6)
+    assert.ok(Math.abs(p.x-x-.02*points/100)<1e-6)
   }
-  distance(1.5)
+  distance(561.25) // 385 × 1.5 crosses both haste brackets
   g.hurt(e,p,10)
-  distance(1.3)
+  distance(500.4)
   p.slow=20
-  distance(1.3*.775)
+  distance(385*1.3*.775)
   g.time=10
-  distance(.55)
+  distance(230.875) // 211.75 raw after Sprint expires
 })
 
 test('Stun interrupts recalls and respects crowd control immunity and Frenzy',()=>{

@@ -22,7 +22,7 @@ async function main(){
           window.step=dt=>tick.call(this,dt)
           this.wave=Infinity
           this.bot=this.defend=()=>{}
-          Object.assign(this.player,{x:50,y:50,hp:2000,baseGuardUntil:0,cinderSlow:3,cinderRate:.3,
+          Object.assign(this.player,{x:50,y:50,hp:2000,baseGuardUntil:0,cinderSlow:3,cinderRate:.5,
             coldUntil:3,coldAttack:.2,coldRate:.075,vanguardAt:2})
           step(.1)
         }
@@ -32,7 +32,7 @@ async function main(){
       assert.match(await p.textContent('#buffs'),/2× Heal · 1.9s/)
       const {walk,interval,heal}=await p.evaluate(()=>{
         const u=g.player
-        return {walk:Math.round(100*u.speed*.7*.925),interval:u.interval/.8,heal:100+.025*(u.bonus?.health||0)}
+        return {walk:Math.round(125+.5*(100*u.speed*.5*.925)),interval:u.interval/.8,heal:100+.025*(u.bonus?.health||0)}
       })
       await press('#pause')
       assert.match(await p.textContent('.abilityList'),/Passive · \d+ HP \(2×\) · 1.9s/)

@@ -1,6 +1,6 @@
 import {lanePlan,regroup} from './bot-lane.js'
 import {bossMultiplier,reignSpeed} from './river-rewards.js'
-import {movementScale} from './movement.js'
+import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
@@ -49,7 +49,7 @@ import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,fle
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
-import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerMove,tempestReach} from './kaizer.js'
+import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep} from './kaizer-motion.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
@@ -1334,22 +1334,28 @@ export class Match{
   }
   walkSpeed(u,v=u.face){
     const t=this.time
-    if(u.rising>t)return u.speed*1.3
-    const blaze=u.blazeUntil>t?1+.02*u.blaze:1
+    if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
     const sprint=u.sprintUntil>t
-    const haste=sprint?(u.lastFight>t-5?1.3:1.5):1
-    const charge=u.chargingAt!=null?1+(.2+.05*u.ranks[1])*chargeLevel(u,t):1
-    const rush=u.hero?.id===153?pursuit(this,u,v)*(u.fadeSpeed>t?1+chaseBonus(u):1):1
-    const winds=u.winds>t?1.16+.04*u.ranks[1]:1
-    const monkeySpeed=(u.shroudSpeed>t?1.4:1)*(u.leapSpeed>t?1+.9*(u.leapSpeed-t):1)
-    const rally=u.rallyUntil>t?1+(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):1
-    const speed=(u.hero?.id===193?kaizerMove(u,t):1)*(1+mechSpeed(u,t))*(1+spinSpeed(u))*rally*monkeySpeed*(u.stormStrike>t?1.05:1)*rush*winds*(u.hero?markedSpeed(this,u):1)*(u.valiantUntil>t?1.3:1)*blaze*haste*charge*(u.volley?.end>t?1.2:1)
+    const haste=sprint?(u.lastFight>t-5?.3:.5):0
+    const charge=u.chargingAt!=null?(.2+.05*u.ranks[1])*chargeLevel(u,t):0
+    const rush=u.hero?.id===153?pursuit(this,u,v)-1+(u.fadeSpeed>t?chaseBonus(u):0):0
+    const winds=u.winds>t?.16+.04*u.ranks[1]:0
+    const monkeySpeed=(u.shroudSpeed>t?.4:0)+(u.leapSpeed>t?.9*(u.leapSpeed-t):0)
+    const rally=u.rallyUntil>t?(u.heroCombat>=u.rallyFrom?.2:u.rallyRate):0
+    const flat=timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t)+(u.hero?.id===193?kaizerFlatMove(u,t):0)
+    const speed=mechSpeed(u,t)+spinSpeed(u)+rally+monkeySpeed+rush+winds+haste+charge+
+      (u.hero?.id===193&&u.brand>t?u.brandRate:0)+(u.stormStrike>t?.05:0)+(u.hero?markedSpeed(this,u)-1:0)+
+      (u.valiantUntil>t?.3:0)+(u.blazeUntil>t?.02*u.blaze:0)+(u.volley?.end>t?.2:0)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const activeSpeed=guardSpeed(u,t)+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
-    const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?breezeSpeed:1)
-    return (u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/movementScale)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
+    const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
+      (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
+      (u.healSpeed>t?.15:0)+(u.breeze>t?breezeSpeed-1:0)
+    const penalty=sprint?(1+slow)/2:slow
+    if(!u.hero)return (u.speed+flat/movementScale)*(1+boost)*penalty
+    return heroWalkSpeed(u,flat,boost,penalty)
   }
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
