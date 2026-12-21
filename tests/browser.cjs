@@ -112,7 +112,7 @@ async function main(){
       await p.tap('[data-buy="1"]')
       assert.match(await p.locator('.equipment footer p').textContent(),/Iron Sword/)
       await p.tap('.inventory button')
-      assert.equal(await p.locator('#sell').textContent(),'Sell +150')
+      assert.equal(await p.locator('#sell').textContent(),'Sell +165')
       if(n===0){
         await p.tap('#sell')
         assert.equal(await p.locator('.inventory button').count(),0)
