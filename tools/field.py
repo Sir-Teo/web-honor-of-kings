@@ -15,6 +15,7 @@ from skill_indicators import export_skill_indicators
 from aim_shapes import export_aim_shapes
 from spawn import export_spawn
 from crystal_break import export_crystal_break
+from crystal_camera import export_crystal_camera
 from level_up import export_level_up
 from settings_art import export_settings
 from lobby import export_lobby
@@ -718,6 +719,7 @@ def export_field():
     export_combat_text()
     export_recall()
     export_spawn()
+    export_crystal_camera()
     export_crystal_break()
     export_level_up()
     export_settings()

@@ -15418,6 +15418,22 @@
     "key": "c003d25592c0c865",
     "sha256": "eaa61a8de510482c489af7984df8e19c7f371ceb8dc730ce5e469612d8f240e6"
   },
+  "crystal-camera/design": {
+    "key": "d4926a1e86cda453",
+    "sha256": "d08a8febd6c4956fb981f535cc01fec503c6adfba076158808b3feb9ee1c54f5"
+  },
+  "crystal-camera/prefab": {
+    "key": "e740e02a55226748",
+    "sha256": "07c480284379fc5a5ce9081bda9c0a38850d43dc715a9d305b47432fdfcf3024"
+  },
+  "unity/type-trees": {
+    "key": "7e9a5d098c1ae3fa",
+    "sha256": "6b53764b7bfb439336d4db6716194b1d9bb54ac5eb8056ee3631edcbc61921b3"
+  },
+  "crystal-camera/scene": {
+    "key": "1cd66375ce632345",
+    "sha256": "abc9c548164623024d7270a59369f050c8e36b3a2c5e4ce68e2d97daa3b4eaa6"
+  },
   "crystal-break/0/rig": {
     "key": "109545444270196a",
     "sha256": "92e94700400d31574e6022212ebdcef0ffc7555133efaa9d1f73d019635ff27c"
@@ -23269,10 +23285,6 @@
   "wukong/vault/strike4": {
     "key": "710c4e830370035e",
     "sha256": "9c2f8ca145be5e8a44ee8fed067d1dba847400f4104f4485e17de20b9fde12a7"
-  },
-  "unity/type-trees": {
-    "key": "7e9a5d098c1ae3fa",
-    "sha256": "6b53764b7bfb439336d4db6716194b1d9bb54ac5eb8056ee3631edcbc61921b3"
   },
   "touch/skill-anchors": {
     "key": "5c550cc28ebb5789",

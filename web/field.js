@@ -9,7 +9,7 @@ import {frameMotion} from './frame-motion.js'
 import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
-import {crystalBreak,crystalStart} from './crystal-break.js'
+import {crystalBreak,crystalCamera,crystalStart} from './crystal-break.js'
 import {dewVisuals} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
 import {poseTower} from './tower-armor.js'
@@ -466,6 +466,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     })
   }
   const endingScene=new T.Group()
+  const endShot=renderer&&crystalCamera()
   scene.add(endingScene)
   const skills=battleSkills(skillScene,game,camera,!renderer,frames),fx=skills.fx
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
@@ -1063,15 +1064,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const t=game.time
     if(ending!=null){
       const base=game.bases[1-game.winner]
-      const zoom=1-Math.pow(1-Math.min(1,ending/1.15),3)
-      const close=Math.min(w,h)/s/12
-      const wide=Math.min(close,Math.max(1,w/s/24,h/s/aspect/28))
-      camera.zoom=wide+zoom*(close-wide)
-      // Keep the terrain edge outside the shot in both orientations.
-      const halfX=w/(2*s*camera.zoom),halfY=h/(2*s*aspect*camera.zoom)
-      cx=Math.max(halfX,Math.min(100-halfX,base.x))
-      cy=Math.max(halfY,Math.min(100-halfY,base.y-1.3))
-      camera.updateProjectionMatrix()
+      if(renderer){
+        cx=base.x
+        cy=base.y
+      }else{
+        const zoom=1-Math.pow(1-Math.min(1,ending/1.15),3)
+        const close=Math.min(w,h)/s/12
+        const wide=Math.min(close,Math.max(1,w/s/24,h/s/aspect/28))
+        camera.zoom=wide+zoom*(close-wide)
+        // Keep the terrain edge outside the shot in both orientations.
+        const halfX=w/(2*s*camera.zoom),halfY=h/(2*s*aspect*camera.zoom)
+        cx=Math.max(halfX,Math.min(100-halfX,base.x))
+        cy=Math.max(halfY,Math.min(100-halfY,base.y-1.3))
+        camera.updateProjectionMatrix()
+      }
       const crystal=props['crystal'+base.team]
       crystal.visible=true
       crystal.position.set(base.x,.08,base.y)
@@ -1088,7 +1094,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     ctx.clearRect(0,0,w,h)
     camera.position.set(cx,80*aspect,cy+80*tilt)
     camera.lookAt(cx,0,cy)
-    if(ending!=null)drawBreak?.(game.bases[1-game.winner],camera,ending)
+    const shot=ending!=null&&endShot&&endShot(game.bases[1-game.winner],w,h,ending)
+    if(ending!=null)drawBreak?.(game.bases[1-game.winner],shot||camera,ending)
     lighting?.follow(cx,cy)
     const onScreen=u=>Math.abs(u.x-cx)<w/2/s&&Math.abs(u.y-cy)<h/2/s/aspect
     const detail=aimWindow(game,hidden,longShot,onScreen)
@@ -1127,9 +1134,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       drawShields(hidden,visible,reduced.matches)
       reticles.place(markerFrame,displayPoint(player))
       updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
+      if(shot){
+        renderer.render(scene,shot)
+        return
+      }
       inset.world(renderer,scene)
       renderer.render(scene,camera)
-      if(ending!=null)return
     }else{
       const [x,y]=screen({x:0,y:0})
       if(ending!=null){

@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js'
+import {crystalCameras} from './assets/terrain/crystal-camera.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 
@@ -6,6 +7,27 @@ import {particleFrame} from './particle-frame.js'
 // animation runs at twice that rate against the same timeline.
 export const crystalStart=4.05
 const fractureTime=5-crystalStart
+
+export function crystalCamera(){
+  const camera=new T.PerspectiveCamera()
+  return (base,w,h,elapsed)=>{
+    const {offset:[x,y,z],pitch,fov,near,far}=crystalCameras[base.team]
+    if(camera.aspect!==w/h||camera.fov!==fov||camera.near!==near||camera.far!==far){
+      Object.assign(camera,{aspect:w/h,fov,near,far})
+      camera.updateProjectionMatrix()
+    }
+    // Settle at the prefab pose by frame 150. Preserve a square of action
+    // around the base when the shorter screen dimension is horizontal.
+    const approach=Math.max(0,1-elapsed/fractureTime)**3
+    const angle=pitch*Math.PI/180
+    const depth=y*Math.sin(angle)+z*Math.cos(angle)
+    const retreat=depth*(Math.max(1,h/w)*(1+.45*approach)-1)
+    camera.position.set(base.x+x,y,base.y+z)
+    camera.rotation.set(-angle,0,0)
+    camera.translateZ(retreat)
+    return camera
+  }
+}
 
 function emitter(mesh,transform,size){
   mesh.quaternion.fromArray(transform.rotation)

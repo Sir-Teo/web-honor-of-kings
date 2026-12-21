@@ -33,6 +33,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text())
           .replace('const age=(now-endingAt)/1000','const age=window.phase??0')
+          .replace('renderer.render(scene,shot)','renderer.render(scene,shot);window.shot=shot')
           .replace('    poseActors(t,visible)',`    poseActors(t,visible)
             window.models=models;window.crystal=props['crystal'+(1-game.winner)]
             window.rendered=ending;window.blast=scene.getObjectByName('jidibaozha')`)
@@ -98,6 +99,7 @@ async function run(){
         const at=await p.evaluate(()=>game.time)
         assert.equal(await p.evaluate(()=>crystal.name),'crystal'+team)
         if(cpu)assert.ok(await p.isVisible('#overlay'))
+        else assert.deepEqual(await p.evaluate(()=>[shot.isPerspectiveCamera,shot.fov,shot.aspect]),[true,45,width/height])
         let whole
         for(const phase of [.72,1.02,1.32,1.5,2.32]){
           await p.evaluate(t=>window.phase=t,phase)
