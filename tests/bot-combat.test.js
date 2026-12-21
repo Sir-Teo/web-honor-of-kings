@@ -506,3 +506,26 @@ test('an unsupported disabler budgets the walk out before a tower reactivates',(
   g.add(0,'minion',tower,3000,20,2)
   assert.equal(siege(g,u,tower),null)
 })
+
+test('a Vanguard under its own tower can be hit across the ring without a dive',()=>{
+  for(const mode of ['cast','shoot','recharge','melee','far']){
+    const {g,u,e,act}=duel(mode==='shoot'?169:mode==='melee'?167:142)
+    g.time=282
+    Object.assign(e,{x:90,y:10})
+    const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+    const gap=tower.range+.75
+    const point=d=>({x:tower.x-d/Math.SQRT2,y:tower.y+d/Math.SQRT2})
+    Object.assign(u,point(gap),{cd:mode==='cast'?[0,0,0]:[300,300,300]})
+    const m=g.add(1,'minion',point(gap-(mode==='far'?8.5:7.9)),7500,605,8)
+    Object.assign(m,{vanguard:true,skin:'vanguard',siege:true,lane:1})
+    assert.equal(siege(g,u,m),'wait')
+    assert.equal(g.target(u,14),m)
+    act()
+    const after=Math.hypot(u.x-tower.x,u.y-tower.y)
+    if(mode==='cast')assert.ok(u.cd[1]>g.time)
+    if(mode==='shoot')assert.equal(g.shots[0]?.v,m)
+    if(mode==='recharge'||mode==='melee')assert.ok(after>gap,mode)
+    else assert.ok(Math.abs(after-gap)<1e-6,mode)
+    assert.ok(!u.sweepDash)
+  }
+})

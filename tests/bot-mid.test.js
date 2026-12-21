@@ -83,3 +83,41 @@ test('return on loss of sight or ally, and yield to team calls without chasing s
     assert.equal(u.midFarmAt,null)
   }
 })
+
+test('a lone mid mage on cooldown backs out of a healthy duel while preserving focus and finish opportunities',()=>{
+  for(const mode of ['alone','finish','ally','ready','focus']){
+    const {g,u,ally}=fixture()
+    g.time=105
+    g.wave=109
+    const v=g.heroes.find(h=>h.team===1&&h.hero.lane==='Mid Lane')
+    Object.assign(v,{x:55,y:46,exposed:110})
+    Object.assign(u,{ranks:[2,1,1],cd:[109,110,120],gold:0})
+    if(mode==='finish')v.hp=v.max*.3
+    if(mode==='ally')Object.assign(ally,{x:52,y:48})
+    if(mode==='ready')u.cd[0]=100
+    if(mode==='focus')g.focusCall={target:v,life:v.life,until:109}
+    const before=dist(u,v)
+    g.bot(u,1/30)
+    if(mode==='alone'){
+      assert.ok(dist(u,v)>before)
+      assert.equal(g.shots.length,0)
+    }else if(mode==='ready')assert.ok(u.cd[0]>105)
+    else assert.equal(g.shots[0]?.v,v,mode)
+  }
+})
+
+test('a low mid laner sees an approaching enemy past four minutes even while targeting a minion',()=>{
+  const {g,u}=fixture()
+  g.time=295
+  g.wave=307
+  const v=g.heroes.find(h=>h.team===1&&h.hero.lane==='Mid Lane')
+  Object.assign(v,{x:58,y:42,exposed:300})
+  Object.assign(u,{hp:u.max*.3,gold:0})
+  const minion=g.add(1,'minion',{x:51,y:50},500,10,1)
+  minion.lane=1
+  assert.equal(g.target(u,14),minion)
+  const before=dist(u,v)
+  g.bot(u,1/30)
+  assert.ok(u.regroupUntil>g.time)
+  assert.ok(dist(u,v)>before)
+})

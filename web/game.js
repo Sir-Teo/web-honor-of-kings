@@ -3,7 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
-import {midOrder} from './bot-mid.js'
+import {midOrder,midSpacing} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
@@ -1679,6 +1679,7 @@ export class Match{
     if(sideCamp)v=sideCamp
     const plan=laning&&lanePlan(this,u,v)
     if(plan)v=plan.target
+    let holdLine=false
     // Keep the HUD on the same decision as the lane AI, including pursuit.
     if(u.kind==='minion')u.focusedLife=v===this.player?v.life:null
     if(u.hero&&(!call||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
@@ -1693,8 +1694,17 @@ export class Match{
         const coin=nearbyGold(this,u)
         if(coin){this.walkTo(u,coin,dt);return}
       }
-      if(order==='wait')return
-      if(order)v=order
+      // The firing ring forbids stepping in. A Vanguard can already
+      // be shooting across it. Cast from here or draw it out of cover.
+      if(order==='wait'){
+        if(v?.kind!=='minion'||dist(u,v)>Math.max(u.range,v.range))return
+        if(u.range<=5){
+          u.drawUntil=t+1
+          this.walkTo(u,home(u.team),dt)
+          return
+        }
+        holdLine=true
+      }else if(order)v=order
     }
     // At high attack speed the next attack can be ready before pulse three.
     // Leave emergency evasions, retreat calls and tower exits above this.
@@ -1705,13 +1715,17 @@ export class Match{
       return
     }
     if(holding&&!v)return
-    if(plan&&v===plan.target){
+    if(plan&&v===plan.target&&!holdLine){
       if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}
       if(plan.collect){this.walkTo(u,plan.collect,dt,true);return}
     }
     if(v){
       const d=dist(u,v)
+      if(!holdLine&&u.drawUntil>t&&v.kind==='minion'&&d>u.range&&d<=v.range+.5){
+        this.walkTo(u,home(u.team),dt)
+        return
+      }
       if(u.hero&&d>2.5&&wouldReset(v,u)){
         this.walkTo(u,v,dt,true)
         return
@@ -1753,16 +1767,23 @@ export class Match{
           return
         }
         for(const i of rotation(this,u,v,d)){
+          if(holdLine&&directionalDash(u,i,t))continue
           if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach))continue
           const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
           if(!unsafeEngage(this,u,i,aim,v)&&this.cast(u,i,aim))return
         }
       }
+      if(laning&&v.hero&&midSpacing(this,u,v,d,dt))return
       if(d<=reach){
         if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
         else if(weave&&!basicReady(u,t))kiteCamp(this,u,v,d,dt)
         else this.attack(u,v)
       }else{
+        if(holdLine){
+          u.drawUntil=t+1
+          this.walkTo(u,home(u.team),dt)
+          return
+        }
         if(u.hero&&v.hero)stealSpeed(this,u,v)
         this.walkTo(u,v,dt,true)
       }

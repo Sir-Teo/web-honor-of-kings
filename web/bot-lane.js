@@ -180,10 +180,11 @@ export function towerFarm(g,u,d){
   return m
 }
 
-// Reset a losing early trade at the outer tower. Use only nearby visible
-// opponents, not a global count. Hold briefly for Recovery after breaking off.
+// Reset a losing trade at the outer tower. Mid stays close enough to
+// use its tower after the opening. Hold briefly for Recovery on arrival.
 export function regroup(g,u,current){
-  if(g.time>=240||g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy')return
+  const mid=u.hero.lane==='Mid Lane'&&u.lane===1
+  if(g.time>=240&&!mid||g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy')return
   if(current?.hero&&focusBonus(g,u,current))return
   const active=u.regroupUntil>g.time
   if(!active){
@@ -193,7 +194,7 @@ export function regroup(g,u,current){
     // A closer minion or tower can win target selection during a trade.
     // Check for a visible opponent still in reach before staying to farm.
     if(!current?.hero){
-      if(!(u.heroCombat>g.time-3))return
+      if(!(u.heroCombat>g.time-3)&&!(mid&&u.hp<u.max*.45))return
       current=g.target(u,12,false,true)
       if(!current||focusBonus(g,u,current))return
     }
