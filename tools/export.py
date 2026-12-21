@@ -119,6 +119,14 @@ def detail_skin(hero,nodes,m,h,indices):
         m.m_BindPose=[m.m_BindPose[i] for i in kept]
     return palette,indices
 
+def clip_data(hero,action,data):
+    if hero==167 and action=='DoubleExecute':
+        # Take 001 is packaged after the Mid mesh. The motion decoder
+        # expects the standalone clip's 144-byte serialized file header.
+        clip,=[o for o in UnityPy.load(data).objects if o.type.name=='AnimationClip']
+        return bytes(144)+clip.get_raw_data()
+    return data
+
 def mesh(name,key,hero,detail=False,*,golem_effect=False):
     prefab=source(str(hero)+"-rig",prefabs[hero])
     nodes,skins=rig(prefab)
@@ -188,7 +196,7 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
                 assert pack('<q',ref) in obj.get_raw_data()
             else:
                 assert pack('<q',ref) in prefab
-        clip=decode(data,nodes)
+        clip=decode(clip_data(hero,action,data),nodes)
         if bow:
             assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(42,26,30)
             assert any(nodes[node]['name']=='Bone06' and prop=='position' for node,prop in clip['tracks'])

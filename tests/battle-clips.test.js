@@ -9,6 +9,24 @@ import {greeting,hasFollowMe,restClips} from '../web/locomotion.js'
 const assignments=JSON.parse(readFileSync('tools/clips.json'))
 const sources=JSON.parse(readFileSync('web/assets/sources.json'))
 
+test('Furious Advance loads the double’s own staff and execution animations',()=>{
+  const actions=battleClips(heroes.find(h=>h.id===167))
+  for(const [name,frames,key] of [['DoubleStrike',38,'c4a8e6a4d6983992'],['DoubleExecute',32,'7cea6fa6ae1e4ac0']]){
+    assert.ok(actions.includes(name))
+    const file='167-'+name.toLowerCase()+'.json'
+    assert.equal(sources[file].key,key)
+    const clip=JSON.parse(readFileSync('web/assets/'+file))
+    assert.equal(clip.rows.length,frames)
+    assert.equal(clip.rate,30)
+    for(const model of ['167','167-low']){
+      const {parts}=JSON.parse(readFileSync('web/assets/'+model+'.json'))
+      const tracks=new Set(clip.tracks.map(([bone])=>bone))
+      assert.ok(parts.every(part=>part.bones.every(bone=>tracks.has(bone))))
+    }
+  }
+  assert.ok(!actions.includes('Execute'))
+})
+
 test('Wukong empowered staff actions can share their entire decoded track',()=>{
   const clip=readFileSync('web/assets/167-atk4_2.json')
   for(const take of [3,4]){

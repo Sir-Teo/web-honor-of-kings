@@ -4,12 +4,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from export import UnityPy, decode, heroes, out, prefabs, rig, root
+from export import UnityPy, clip_data, decode, heroes, out, prefabs, rig, root
 
 # The high-detail Wukong model comes from a double. His ordinary Animator
 # belongs to the LOD4 battle prefab. Devara's two poses use dash prefabs.
 motion_prefabs = {
-    167: ['61acb3941367e7d1'],
+    167: ['61acb3941367e7d1',prefabs[167],'1b1441aa294c1754'],
     537: [prefabs[537], '44ce37c7561418e5', '7c55d3e5ae071164'],
 }
 
@@ -60,6 +60,10 @@ def linked_clips(hero, clips, controllers):
         objects = {o.path_id: o for o in UnityPy.load((root/key).read_bytes()).objects}
         for obj in objects.values():
             if obj.type.name not in ('Animation', 'Animator'):
+                continue
+            # The double's Animation plays its bones. The parent Animator
+            # drives the two materials and particle systems separately.
+            if hero==167 and key!='61acb3941367e7d1' and obj.type.name=='Animator':
                 continue
             component = obj.read(check_read=False)
             # The other Animator on each dash prefab drives the particle
@@ -200,7 +204,7 @@ def compare(hero, actions, refs, sources, sync):
         raw = (root/key).read_bytes()
         meta = record(key, raw)
         binding = {}
-        clip = decode(raw, nodes, audit=binding)
+        clip = decode(clip_data(hero,name,raw), nodes, audit=binding)
         target = out/file
         frames, rate = len(clip['rows']), clip['rate']
         inherited = sorted(nodes[k]['name'] for k in skin - {k for k, _ in clip['tracks']})

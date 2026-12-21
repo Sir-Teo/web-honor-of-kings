@@ -150,7 +150,9 @@
     "Atk2": "0fac57433d76a44f",
     "Atk3": "f79ac841454e79ce",
     "Float": "75abda7c072692fa",
-    "Execute": "ebbc3f7ed9fc4d5c"
+    "Execute": "ebbc3f7ed9fc4d5c",
+    "DoubleStrike": "c4a8e6a4d6983992",
+    "DoubleExecute": "7cea6fa6ae1e4ac0"
   },
   "azure": {
     "Idle": "9fe47f562d1795bb",

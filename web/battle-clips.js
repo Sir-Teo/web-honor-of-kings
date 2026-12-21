@@ -13,7 +13,7 @@ const branches={
   129:['Run2'],
   153:['Run2','Atk5'],
   166:['Spell1_Run'],
-  167:[...cloudClips,'Float','Execute','Atk4_2','Atk4_3','Atk4_4'],
+  167:[...cloudClips,'Float','DoubleStrike','DoubleExecute','Atk4_2','Atk4_3','Atk4_4'],
   193:['Dead_Suit','Stun_Suit','Idle_Suit','Run_Suit',...attackClips(193).map(a=>a+'_Suit'),
     'Spell2_1','Spell2_1_Suit','Spell1_Suit','Spell2_Suit'],
   537:thunderRecovery,

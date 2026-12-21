@@ -40,5 +40,5 @@ test('bound hero channels reproduce every clip at source frames and between them
       }
     }
   }
-  assert.deepEqual([clips,samples],[363,18888])
+  assert.deepEqual([clips,samples],[365,18958])
 })

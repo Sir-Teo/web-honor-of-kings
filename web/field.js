@@ -784,7 +784,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(clone.visible){
           clone.position.set(d.x,.08,d.y)
           clone.rotation.y=Math.atan2(d.v.x,d.v.y)
-          const clip=d.execute?m.clips.Execute:m.clips.Atk5||m.clips.Atk4_2
+          const clip=m.clips.Atk5||(d.execute?m.clips.DoubleExecute:m.clips.DoubleStrike)
           const age=(m.clips.Atk5?t:frames.flight.time)-d.start
           const elapsed=m.clips.Atk5?splitElapsed(clip,age):
             d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate

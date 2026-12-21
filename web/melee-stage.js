@@ -50,7 +50,7 @@ export async function meleeStage(body,id,place,cudgel){
   // The parent already mirrors the rig on X. Keep the second rig in the
   // same space and offset it to show the strike behind the vault.
   const double=id===167?body.makeDouble():null
-  const attack=double&&await motion(id,'Atk4_2')
+  const attack=double&&await motion(id,'DoubleStrike')
   if(double){
     double.name='Furious Advance double'
     double.scale.setScalar(.84)

@@ -23141,5 +23141,13 @@
   "liu-shan/impact/level-glow_shan/Material": {
     "key": "ef917ce65d321b9c",
     "sha256": "4fcf69aa7f70c0a0bec5d4046bc58b2ce1779d11201957180409c72da1f13d20"
+  },
+  "167-doublestrike.json": {
+    "key": "c4a8e6a4d6983992",
+    "sha256": "6e81d3acedd51517dfdd091d788eff2e807e056d43c5d091430fa907fb374b99"
+  },
+  "167-doubleexecute.json": {
+    "key": "7cea6fa6ae1e4ac0",
+    "sha256": "8c289b6071c779aa0fe7eaba5cdaa026535c9063735f292a246162291ff1643e"
   }
 }
