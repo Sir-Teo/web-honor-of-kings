@@ -345,3 +345,55 @@ test('the 30 second aura limit belongs to each receiver and never delays the sta
   assert.equal(a.auraDefense,0)
   assert.equal(other.sharedAuraAt,null)
 })
+
+test('roaming payouts match the game clock at exact and accumulated tick boundaries',()=>{
+  for(const [seconds,gold,wave,monster] of [[240,47,[14,20],[17,20]],[1200,58,[29,33],[28,33]]]){
+    for(const hz of [0,20,30,60]){
+      const {g,p,a}=setup(1701)
+      if(!hz)g.time=seconds
+      else for(let i=0;i<hz*seconds;i++)g.time+=1/hz
+      const m=g.add(1,'minion',p,1,1,1)
+      m.reward={gold,xp:65}
+      const before=p.gold
+      g.hurt(a,m,50)
+      assert.deepEqual([p.gold-before,p.xp],wave,seconds+'s wave at '+hz+' Hz')
+      const {gold:coin,xp}=p
+      monsterReward(g,a,m,55,65)
+      assert.deepEqual([p.gold-coin,p.xp-xp],monster,seconds+'s camp at '+hz+' Hz')
+    }
+  }
+})
+
+test('the frame before the final share increase still pays the lower amount',()=>{
+  const {g,p,a}=setup(1701)
+  const before=p.gold
+  g.time=1200-1/30
+  const m=g.add(1,'minion',p,1,1,1)
+  m.reward={gold:58,xp:65}
+  g.hurt(a,m,50)
+  assert.deepEqual([p.gold-before,p.xp],[28,32])
+})
+
+test('shop changes open on the same tick as the visible countdown and 20 minute clock',()=>{
+  const {p,at}=setup(1724)
+  assert.ok(purchase(p,indexOf(1753)))
+  let t=0
+  for(let i=1;i<=36000;i++){
+    t+=1/30
+    if(i===8970){
+      at(t)
+      assert.equal(quote(p,indexOf(1724)).swapWait,1)
+    }
+    if(i===8999||i===9000){
+      at(t)
+      assert.equal(quote(p,indexOf(1724)).swap,i===9000)
+    }
+    if(i>=35999){
+      at(t)
+      assert.equal(quote(p,indexOf(1349)).locked,i===35999)
+      assert.equal(quote(p,indexOf(1242)).locked,i===35999)
+    }
+  }
+  assert.ok(purchase(p,indexOf(1349)))
+  assert.equal(p.buildLog.at(-1).at,1200)
+})

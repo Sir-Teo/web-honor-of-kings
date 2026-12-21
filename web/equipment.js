@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {firstBuild} from './popular-loadouts.js'
 import {movementScale} from './movement.js'
 import {actives} from './active-items.js'
@@ -110,12 +111,13 @@ function roamGear(id,recipe,active){
   const effect=aura==='Agility'?'Attack speed, cooldown reduction and mana regen.':'Defenses and health regen.'
   const amount=tier===3?6:5
   const note=(aura?aura+' aura · '+effect+' Half effect for nearby allies. ':'')+
-    'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'
+    'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'+
+    ' Earn 25%–50% of minion and monster gold and XP separately, reaching 50% at 20:00.'
   const coins=aura?' Collect dropped minion gold up to '+(tier===3?600:450)+'.'+
     (tier===3?' Bring one dropped coin to you every '+retrieveInterval+'s.':''):''
   const skill=acts[active]
   const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
-  return {id,tier,aura,skill,note:note+coins+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
+  return {id,tier,aura,income:amount,skill,note:note+coins+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
 }
 
 function jungleGear(id){
@@ -168,11 +170,14 @@ export function quote(u,i){
   const switchBoots=bootNotes[item.id]&&u.boots&&item.id!==u.boots
   const ready=switchBoots?u.bootReady:u.swapReady
   const exchange=switchBoots?u.boots:sameBranch?owned.id:null
-  const swapWait=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
+  // Gear reports, inventory and the shop all ceil this same countdown.
+  const remaining=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
+  const whole=Math.round(remaining)
+  const swapWait=Math.abs(remaining-whole)<1e-8?whole:remaining
   const swap=!!exchange&&!swapWait
   const parts=(swap?[exchange]:item.recipe).map(consume)
   const needsPearl=item.id===1349||item.recipe.includes(1349)&&!used.includes(indexOf(1349))
-  const locked=needsPearl&&(u.roamClock||0)<1200
+  const locked=needsPearl&&matchSecond(u.roamClock||0)<1200
   const compatible=!locked&&(!(item.jungle||item.roam)||!keep.some(k=>items[k].roam||items[k].jungle))&&
     (!item.jungle||u.common==='smite')&&!(item.stats.move&&keep.some(k=>items[k].stats.move))
   const needsSlot=compatible&&keep.length>=6,allowed=compatible&&!needsSlot
@@ -299,7 +304,7 @@ export function preorder(u,id){
 // component credit, exchanges and the positions of duplicate items.
 function logGear(u,action,item,gold,used=[]){
   u.autoOrder=null
-  u.buildLog?.push({at:Math.floor(u.roamClock||0),action,item,gold,used,bag:u.bag.slice()})
+  u.buildLog?.push({at:matchSecond(u.roamClock||0),action,item,gold,used,bag:u.bag.slice()})
 }
 
 export function purchase(u,i){
@@ -410,7 +415,7 @@ export function earlyItem(id){
 
 export function autoBuy(u){
   if(u.botBuild){
-    const plan=(u.roamClock||0)<1200&&!u.bag.includes(indexOf(1349))?u.botBuild.map(earlyItem):u.botBuild
+    const plan=matchSecond(u.roamClock||0)<1200&&!u.bag.includes(indexOf(1349))?u.botBuild.map(earlyItem):u.botBuild
     const next=nextBuildItem(u,plan)
     if(next?.offer)purchase(u,next.offer.i)
     return

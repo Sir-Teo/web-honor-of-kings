@@ -7,6 +7,11 @@ import {wealth} from './equipment.js'
 const incomeTicks=t=>Math.max(0,matchSecond(t)-29)
 export const passiveGold=(start,end)=>3*(incomeTicks(end)-incomeTicks(start))
 
+// Round only the final payout. A 30 Hz clock can leave the roaming
+// multiplier a few trillionths short of a whole coin or half XP.
+export const floorReward=value=>Math.floor(value+1e-8)
+export const roundReward=value=>Math.round(value+1e-8)
+
 // Practice income and remote Vanguard shares can pay fractions of a
 // coin. Keep that credit and correct only floating-point drift before
 // the HUD, shop and auto-buy compare the balance with a price.

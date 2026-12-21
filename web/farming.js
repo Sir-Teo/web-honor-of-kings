@@ -1,4 +1,4 @@
-import {creditGold} from './economy.js'
+import {creditGold,floorReward,roundReward} from './economy.js'
 import {awardXP} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {dist} from './kits.js'
@@ -125,10 +125,10 @@ export function rewardMinion(g,killer,m){
   if(!shares.some(s=>!s.hero.roam&&s.gold))dropGold(g,killer,m,reward.gold)
   for(const {hero,gold,xp} of shares){
     if(!gold)continue
-    const earned=Math.floor(reward.gold*gold)
+    const earned=floorReward(reward.gold*gold)
     if(m.lane===1&&hero.hero?.lane==='Mid Lane')hero.midFarmAt=g.time
     hero.gold+=earned
-    awardXP(g,hero,Math.round(reward.xp*xp))
+    awardXP(g,hero,roundReward(reward.xp*xp))
     if(hero!==g.player)continue
     g.cue(hero,'gold')
     // Only a lane last hit releases the extra 3D coins.

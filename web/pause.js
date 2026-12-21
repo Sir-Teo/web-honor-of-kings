@@ -1,6 +1,6 @@
 import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
-import {catchUpPercent} from './experience.js'
+import {catchUpPercent,withCatchUp} from './experience.js'
 import {healthRegen} from './progression.js'
 import {windSpeed} from './boots.js'
 import {movementScale,rangePoints,bladeSpeed,bladeRested} from './movement.js'
@@ -32,7 +32,7 @@ import {killGold} from './rewards.js'
 import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
-import {roamCooldown,pickupLimit} from './roaming.js'
+import {roamCooldown,pickupLimit,roamShare,roamRecipient} from './roaming.js'
 import {yuTier} from './consort-yu.js'
 import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
 import {spearCount} from './ying.js'
@@ -180,7 +180,15 @@ function stats(g){
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
   if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
   if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
-  if(p.roam?.aura)list.push(['Roaming gold collected',(p.collected||0)+' / '+pickupLimit(p)])
+  const catchUp=catchUpPercent(g,p)
+  if(p.roam){
+    const amount=p.roam.income,recipient=roamRecipient(g,p)
+    const seconds=Math.max(0,Math.ceil(g.roaming[p.team].incomeAt-g.time-1e-8))
+    list.push(['Roaming farm share',+(100*roamShare(g.time)).toFixed(2)+'%'],
+      ['Guerrilla in '+seconds+'s',p.level===maxLevel?'Max level':'+'+withCatchUp(amount,catchUp)+' XP'],
+      ['Gold if paid now',(recipient===p?'You':recipient.hero.name)+' +'+amount])
+    if(p.roam.aura)list.push(['Roaming gold collected',(p.collected||0)+' / '+pickupLimit(p)])
+  }
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',p.bloodReady>g.time?Math.ceil(p.bloodReady-g.time)+'s':'Ready'])
   if(p.iceArmor){
@@ -227,7 +235,6 @@ function stats(g){
     if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
   }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
-  const catchUp=catchUpPercent(g,p)
   if(catchUp)list.push(['Catch-up XP','+'+catchUp+'%'])
   list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
     [g.firstBlood?'Your bounty':'First Blood value',killGold(g,p)],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
@@ -268,6 +275,7 @@ function guide(g,desktop){
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
   lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
+  if(!g.practice&&g.player.hero.lane.endsWith(' Lane'))lines.push([desktop?'Wait for me · Shift + I':'Wait for me','Pan to your lane when an ally is near the wave. Ask them to wait until you can share the rewards.'])
   if(!g.practice)lines.push(desktop?['Shift + Y / N / P','When an ally proposes surrender, vote yes, vote no or encourage the team.']:
     ['Surrender vote','Tap the fist to encourage your team. Tap the arrow to decline votes for the rest of this match.'])
   if(!desktop)lines.push(['Scoreboard','Tap the score for the report. Hold it for live scores and slide down to compare builds.'])

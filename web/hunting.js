@@ -1,4 +1,5 @@
 import {awardXP,catchUpPercent,withCatchUp} from './experience.js'
+import {roundReward} from './economy.js'
 import {rewardHunt} from './equipment.js'
 
 import {campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farming.js'
@@ -8,8 +9,8 @@ import {campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farmin
 export function monsterPayout(share,gold,xp){
   const tier=share.hero.jungle?.tier
   return {
-    gold:Math.round(gold/1.5*share.gold*(tier>=2?1.2:1)),
-    xp:Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
+    gold:roundReward(gold/1.5*share.gold*(tier>=2?1.2:1)),
+    xp:roundReward(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
   }
 }
 

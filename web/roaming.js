@@ -6,6 +6,14 @@ import {endRecall} from './wukong.js'
 
 export const roamTeam=()=>({ready:0,drops:[]})
 export const roamShare=t=>.25+.25*Math.min(1,t/1200)
+// Ties go to the holder. Show the same recipient in Stats as the
+// next pulse would pay if no more gold changed hands.
+export function roamRecipient(g,owner){
+  let poorest=owner
+  for(const h of g.heroes)if(h.team===owner.team&&wealth(h)<wealth(poorest))poorest=h
+  return poorest
+}
+
 const scale=u=>1+(u.level-1)/14
 const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=8)
 const fighting=(u,t)=>u.heroCombat>t-1
@@ -194,10 +202,8 @@ export function roamTick(g,dt){
     // Re-rank after each payment, including when stepping over several
     // deadlines. Spending gold on equipment does not lower a hero's rank.
     while(t+1e-8>=side.incomeAt){
-      const reward=owner.roam.tier===3?6:5
-      let poorest=owner
-      for(const h of g.heroes)if(h.team===team&&wealth(h)<wealth(poorest))poorest=h
-      poorest.gold+=reward
+      const reward=owner.roam.income
+      roamRecipient(g,owner).gold+=reward
       awardXP(g,owner,reward)
       side.incomeAt+=3
       owner=roamOwner(side)
