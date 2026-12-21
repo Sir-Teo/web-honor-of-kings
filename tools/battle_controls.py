@@ -92,13 +92,35 @@ def export_hero_camera():
             assert next(o for o in UnityPy.load(prefab).objects if o.type.name=='GameObject').read().m_Name==name
 
 def export_layout():
-    from struct import pack
-    # Form_SkillButtonCustom directly references this 705 x 192 sprite.
+    from apk_fields import components
+    # Check the editor artwork on its actual image component.
     form=source('Form_SkillButtonCustom','510487f86361368d')
-    assert pack('<q',7939843846340784841) in form
+    assert any(path.endswith('/panelUISlot/Image') and data.get('m_Sprite',{}).get('m_PathID')==7939843846340784841
+               for path,_,data in components(UnityPy.load(form).objects))
+    export_skill_positions()
     export_sprite('SkillButtomCustom_Bg_Huawen2','aa6f3455f8e34c37','a3a0719991028e39','layout-detail.png')
     # Both Customization sprites have the same alpha mask. Match by appearance.
     export_sprite('Customization','c2245bbf90cf13b4','25e61f97576de95e','layout-edit.png')
+
+def export_skill_positions():
+    from apk_fields import components
+    from export import json
+    form=source('touch/skill-anchors','5c550cc28ebb5789')
+    prefix='Form_Battle_Part_SkillBtn/Center/AtkSkill/'
+    anchors={name[len(prefix):]:data for name,obj,data in components(UnityPy.load(form).objects)
+             if obj.type.name=='RectTransform' and name.startswith(prefix)}
+    def point(path,anchor=(1,0)):
+        node=anchors[path]
+        assert all(tuple(node[key].values())==anchor for key in ['m_AnchorMin','m_AnchorMax'])
+        assert tuple(node['m_Pivot'].values())==(.5,.5)
+        return [round(node['m_AnchoredPosition'][k],3) for k in 'xy']
+    def slot(i):
+        key=f'SkillPos/Skill3Pos{i}'
+        assert point(key)==point(f'SkillBtn{i}')
+        assert tuple(anchors[key]['m_SizeDelta'].values())==(95,95)
+        return dict(center=point(key),learn=point(f'SkillBtn{i}/LearnBtn',(.5,.5)))
+    data=dict(diameter=95,attack=point('NormalSkillBtnGroup/AtkBtn'),skills=[slot(i) for i in range(1,4)])
+    (out/'skill-anchors.js').write_text('export const skillAnchors='+json.dumps(data,separators=(',',':'))+'\n')
 
 def export_status_icons():
     # Match the detached 46px RGBA status art to the existing 128px

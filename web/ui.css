@@ -171,7 +171,14 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 .rankedSkill span{font-size:1.5em}
 .rankedSkill small{display:none}
 .spell.cool{background:#071226cc;border-color:#8395a1}
-.s0{right:52%;bottom:0}.s1{right:42%;bottom:34%}.s2{right:7%;bottom:51%}
+.battle:not(.desktop) #combat .slot button:not(.positioned){
+  right:calc((.25 + var(--skill-x)) * var(--b));
+  bottom:calc((.25 + var(--skill-y)) * var(--b))
+}
+.battle:not(.desktop) #combat .slot button.upgrade:not(.positioned){
+  right:calc((.75 + var(--skill-x) + var(--learn-x)) * var(--b) - var(--learn-radius));
+  bottom:calc((.75 + var(--skill-y) + var(--learn-y)) * var(--b) - var(--learn-radius))
+}
 #recall,#recovery{position:absolute;bottom:5%;border-color:#b7ddff;background:#092441 var(--art) center/cover}
 #recall{--art:url(assets/skills/recall.png)}
 #recovery{--art:url(assets/skills/recovery.png);right:calc(5% + var(--b)*4.75);border-color:#b8f8ba}
@@ -214,7 +221,8 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
   mask:conic-gradient(black var(--learned),transparent 0)
 }
 #combat .upgrade{
-  width:max(30px,calc(.52 * var(--b)));transform:translate(calc(-.84 * var(--b)),calc(-.66 * var(--b)));
+  --learn-radius:max(15px,calc(.26 * var(--b)));
+  width:calc(2 * var(--learn-radius));
   background:#07182ee6 url(assets/skill-learn.png) center/contain no-repeat;border:none;
   box-shadow:0 2px 6px #0009;padding:0;z-index:1
 }
@@ -978,10 +986,9 @@ dialog:has(.gallery){
 #combat #attack.empowered,#combat #lastHit.empowered,#common.empowered{box-shadow:0 0 0 2px #ffdc87,0 0 14px #ffb44099}
 #combat #lastHit{background-image:url(assets/attack-minion.png)}
 #combat #attackTower{background-image:url(assets/attack-tower.png)}
-.battle:not(.desktop) #lastHit{right:34%;bottom:0}
-.battle:not(.desktop) #attackTower{right:0;bottom:39%}
-.battle:not(.desktop) .advanced .s0{right:54%}
-.battle:not(.desktop) .advanced .s2{right:10%;bottom:59%}
+/* Fit the larger auxiliary touch areas between Attack and the skill arc. */
+.battle:not(.desktop) #lastHit{right:calc(1.44 * var(--b));bottom:calc(-.06 * var(--b))}
+.battle:not(.desktop) #attackTower{right:calc(-.16 * var(--b));bottom:calc(1.4 * var(--b))}
 .desktop #combat .aux{order:2;width:calc(.82 * var(--key));height:calc(.82 * var(--key))}
 @media(max-width:1000px){.desktop #keys{display:none}}
 @media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}

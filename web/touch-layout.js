@@ -1,5 +1,13 @@
 import {skillIcon} from './heroes.js'
 import {commonSkills} from './common.js'
+import {skillAnchors} from './assets/skill-anchors.js'
+
+// Retain the responsive margins around Attack. Place the three skill
+// centers relative to it in units of the APK's 95 point skill socket.
+const {diameter,attack,skills}=skillAnchors
+const anchors=skills.map(({center,learn})=>
+  `--skill-x:${(attack[0]-center[0])/diameter};--skill-y:${(center[1]-attack[1])/diameter};`+
+  `--learn-x:${-learn[0]/diameter};--learn-y:${learn[1]/diameter}`)
 
 // While another finger steers, only the first contact gets a native click.
 // Touch capture can deliver a release even after sliding off the control.
@@ -20,7 +28,7 @@ export function combatMarkup(pick,common,advanced){
       <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures"></button>
       <button id="attack" aria-label="Attack"></button>
     ${pick.id===153?`<button id="shadow" class="rankedSkill" aria-label="Shadow" aria-keyshortcuts="T">${face(3,'T')}</button>`:''}
-    ${pick.skills.map(([name],i)=>`<div class="slot"><button class="spell s${i} rankedSkill" aria-label="${name}">${face(i)}</button>
+    ${pick.skills.map(([name],i)=>`<div class="slot" style="${anchors[i]}"><button class="spell s${i} rankedSkill" aria-label="${name}">${face(i)}</button>
       <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
     <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery"></button><button id="recall" aria-label="Recall"></button>`
 }
