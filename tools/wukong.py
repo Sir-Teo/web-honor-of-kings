@@ -4,6 +4,7 @@ from zlib import crc32
 from effect_mesh import effect_mesh
 from export import Image, UnityPy, decode, hero_program, out, json, texture, root, rig, source, sources, texture2ddecoder
 from level_up import particle_layer, size_keys
+from wukong_particles import vault_particles
 
 
 def golden_cudgel():
@@ -155,5 +156,6 @@ def export_wukong():
     # Visual match for the separate 128px ETC2 stream on the crossed planes.
     texture('cudgel-glow.png','f9553d3a8b9ea55d',128,128)
     parts['slam'] = golden_cudgel()
+    parts['particles'] = vault_particles(out)
     (out/'wukong.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     texture('cudgel.png','4cc0c9b89e138919',128,128)

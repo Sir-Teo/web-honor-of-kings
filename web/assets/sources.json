@@ -23189,5 +23189,73 @@
   "wukong/double/execute-lod4": {
     "key": "5c40accc0e1847ba",
     "sha256": "19c71a376372e15f63c8277886d50b58b5a14c16be2af0585db8368eac7dfeb6"
+  },
+  "wukong/vault/trail3": {
+    "key": "db9c7d00e90af29f",
+    "sha256": "f401244ff8e89f8e7065d2b48a079d1f90005d940b37160a82f71df09c9a7f44"
+  },
+  "wukong/vault/smoke/material": {
+    "key": "f59a3da087621daf",
+    "sha256": "9ffeb0a23c943f3eda1f8f1bf6cf3ecbb46b6a4976354a8753462105142e1ad7"
+  },
+  "wukong/vault/smoke/texture": {
+    "key": "f5a9fa068775f6c5",
+    "sha256": "86ff1c2011a5d8ad85b78a7a8a49035c3ac31225f7bfcc9b3c3b37ac5ff0068b"
+  },
+  "vault-smoke.png": {
+    "key": "5a12407648eea3ff",
+    "sha256": "cb5003b6cc8203d3c715f6bf237f451647c2d702a0cac6b7bd9ef08fb96e64ed",
+    "match": "visual",
+    "texture": "houzi_van_01"
+  },
+  "wukong/vault/strike3": {
+    "key": "a79818fd1558dd54",
+    "sha256": "7b3ab0489baac5b3917e2a739a2ae6d64d3f76d558e528ab69cd78c69a79d859"
+  },
+  "wukong/vault/daoguang/material": {
+    "key": "0ae3751a1862ea73",
+    "sha256": "b83b33f3493679ae7d7e791e216e529929dd09c0ef69ab71aae12e13e4907943"
+  },
+  "wukong/vault/daoguang/texture": {
+    "key": "12526d0200086dfd",
+    "sha256": "2f37895d8644ada502fba2ee195ec11890db9d04a47743da6916583bffcdadd6"
+  },
+  "wukong/vault/daoguang/stream": {
+    "key": "e62a63f33494f835",
+    "sha256": "d295ea6fef2f2479649d03542cd14ee3fcc7b057c4bdd1a29298a6682c48e1ab"
+  },
+  "wukong/vault/BAOQI/material": {
+    "key": "c0df5b8752b1f53b",
+    "sha256": "96d8993b0fe93fae6289347909f475b796fa5eb8fb942469fb042e19bbb4e21c"
+  },
+  "wukong/vault/BAOQI/texture": {
+    "key": "7e78a46cecf08295",
+    "sha256": "8b87df0bb3e0aa6c1cb73d11ea2516e5be68c7fa4fbdc262236052cac77d41a9"
+  },
+  "vault-dust.png": {
+    "key": "242ceefeb6d73217",
+    "sha256": "3c49eac3fe3e0247e6401e3a11eb73934bdb701e23e20238c0852f101c6c77d0",
+    "match": "visual",
+    "texture": "Smoke_yc_0002"
+  },
+  "wukong/vault/Particle System/material": {
+    "key": "2e6308553c01d062",
+    "sha256": "c74f54d7ac5418e5a56d43b79fc3bfaf965d15c4ec395012d9091e21b47ced48"
+  },
+  "wukong/vault/Particle System/texture": {
+    "key": "258a2bee570f745d",
+    "sha256": "411bc72c4bd4c8013d6c7f43419eaed52f92e0a977e009ff77a65289205547a7"
+  },
+  "wukong/vault/Particle System/stream": {
+    "key": "18f5a002cab524d5",
+    "sha256": "e738b28d5d48df72462f568a4fd559fcc1c9c9681b7c8700f802dc0dc09d62fa"
+  },
+  "wukong/vault/trail4": {
+    "key": "e62ad675f407f2ed",
+    "sha256": "20c85a990b66dec27fae87ab61176fb9bed924467beb272ede0488b721c9413e"
+  },
+  "wukong/vault/strike4": {
+    "key": "710c4e830370035e",
+    "sha256": "9c2f8ca145be5e8a44ee8fed067d1dba847400f4104f4485e17de20b9fde12a7"
   }
 }
