@@ -24266,5 +24266,54 @@
   "legacy-controller": {
     "key": "945b4af30625cea4",
     "sha256": "bdfc3b0e4af1dc0ed60fd573b0551c57ab4fc2e4023a0783804dc1de648ed17c"
+  },
+  "angela/shieldRim/Mesh": {
+    "key": "1e907ffd8c79297d",
+    "sha256": "9156d815f533545fd82c63b13da006ca4bb662e88a022756d957e53be6e7fd36"
+  },
+  "angela/shieldRim/Material": {
+    "key": "d3f56e6561635f74",
+    "sha256": "611372a0c8797abff1f0a545df26b5e7078d0ebb506884e731d2a935edc692ff"
+  },
+  "angela/shieldRim/Texture2D": {
+    "key": "d4b9b7f446390d58",
+    "sha256": "75022120d3348eecaeca15eb4fb832c740599bbee211f6f1c15c4f480334accb"
+  },
+  "angela/shieldRim/prefab": {
+    "key": "a0642e45729b2db4",
+    "sha256": "6ae95f5dd2a1c771ebd5b39742bcd1b74a22f9a5148bf6ea4a4135718939146c"
+  },
+  "angela/blazing-shield.png/texture": {
+    "key": "d4b9b7f446390d58",
+    "sha256": "75022120d3348eecaeca15eb4fb832c740599bbee211f6f1c15c4f480334accb"
+  },
+  "blazing-shield.png": {
+    "key": "5d4741d1efbce3dc",
+    "sha256": "b6bf7c8de967aaf41ad3534566fc2c364184b22ce40dc5b46cb737fbbf846852",
+    "match": "visual"
+  },
+  "angela/guard/shell": {
+    "key": "14273829c6cfe82d",
+    "sha256": "761d0e9c1c14ec0ac1833f6aed32d8a58a9315fb2c254f371475dd6219b2c0ab"
+  },
+  "angela/guard/shell/mesh": {
+    "key": "73695a724180c906",
+    "sha256": "6a43a503b311784930802ee55d2293d9581ea435eeba3c88d5ba6b6f18e857d9"
+  },
+  "angela/guard/rim": {
+    "key": "d3f56e6561635f74",
+    "sha256": "611372a0c8797abff1f0a545df26b5e7078d0ebb506884e731d2a935edc692ff"
+  },
+  "angela/guard/rim/mesh": {
+    "key": "1e907ffd8c79297d",
+    "sha256": "9156d815f533545fd82c63b13da006ca4bb662e88a022756d957e53be6e7fd36"
+  },
+  "angela/e9b573079b37053f/prefab": {
+    "key": "e9b573079b37053f",
+    "sha256": "613c1c6fbd8dfcaccc85a08571fce8ae8d211f7e791a0054a072a310fcae90a1"
+  },
+  "angela/a0642e45729b2db4/prefab": {
+    "key": "a0642e45729b2db4",
+    "sha256": "6ae95f5dd2a1c771ebd5b39742bcd1b74a22f9a5148bf6ea4a4135718939146c"
   }
 }

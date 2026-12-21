@@ -23,7 +23,7 @@ def texture(file,key,stream,fmt,width=128):
     return obj.path_id
 
 
-def layers(key,materials):
+def layers(key,materials,*,meshes=None):
     raw=source('angela/'+key+'/prefab',key)
     objects=list(UnityPy.load(raw).objects)
     def components(kind):
@@ -33,7 +33,9 @@ def layers(key,materials):
     result={}
     for owner,obj in components('ParticleSystem').items():
         renderer=renderers[owner].get_raw_data()
-        (name,tint),=[entry for ident,entry in materials.items() if ident in renderer]
+        matches=[entry for ident,entry in materials.items() if ident in renderer]
+        if meshes and not matches:continue  # billboard glows use different materials
+        (name,tint),=matches
         p=obj.read()
         init=p.InitialModule
         assert init.maxNumParticles in (1,2) and init.startSpeed.scalar<=.02
@@ -41,6 +43,10 @@ def layers(key,materials):
         layer=particle_layer(p) if p.SizeModule.enabled else dict(
             life=round(init.startLifetime.scalar,5),width=[[0,round(init.startSize.scalar,5),0,0]],**gradient_keys(p))
         tr=positions[owner].read()
+        if meshes:
+            assert pack('<q',meshes[name]) in renderer
+            layer['offset']=[round(getattr(tr.m_LocalPosition,k),6) for k in 'xyz']
+            layer['rotation']=[round(getattr(tr.m_LocalRotation,k),7) for k in 'xyzw']
         if tint:layer['tint']=tint
         layer.update(delay=round(p.startDelay.scalar,5),rate=p.simulationSpeed,
                      lift=round(tr.m_LocalPosition.y,5),
@@ -98,3 +104,22 @@ def flame_tracks():
     ]:
         result[tier]=dict(cast=layers(cast,materials),fly=layers(fly,materials),cinders=layers(cinders,materials))
     return result
+
+
+def guard_tracks():
+    # The same shield texture is bound to both spherical surfaces. The
+    # detached orange lava stream is a visual match to the wrap and poles.
+    tex=texture('blazing-shield.png','d4b9b7f446390d58','5d4741d1efbce3dc',47)
+    materials,meshes={},{}
+    for name,key,mesh in [('shell','14273829c6cfe82d','73695a724180c906'),
+                          ('rim','d3f56e6561635f74','1e907ffd8c79297d')]:
+        mat=record('guard/'+name,key,'Material')
+        props=mat.read().m_SavedProperties
+        assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id==tex
+        model=record('guard/'+name+'/mesh',mesh,'Mesh')
+        materials[pack('<q',mat.path_id)]=(name,None)
+        meshes[name]=model.path_id
+    high=layers('e9b573079b37053f',materials,meshes=meshes)
+    low=layers('a0642e45729b2db4',materials,meshes=meshes)
+    assert set(high)=={'shell'} and set(low)=={'shell','rim'}
+    return dict(standard=high,eco=low)
