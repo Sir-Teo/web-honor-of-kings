@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation
 
 from export import out
 from camp_spawns import export_camps
+from jungle_guard import export_guard
 
 def map_position(objects,t):
     # Include parent rotation and scale. The spring triggers and their
@@ -55,6 +56,7 @@ def export_lanes(objects, records, nodes, name):
             points.append(position(child))
         return points
 
+    export_guard(nodes, components, children, position)
     export_camps(nodes, components, name, children, position)
     routes = []
     for team,color in enumerate(['Blue','Red'],1):

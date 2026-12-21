@@ -24502,5 +24502,37 @@
   "roam-aura/126ea034803b47ed": {
     "key": "126ea034803b47ed",
     "sha256": "74bf94e2b25049d9f37d7218001acaf9af48d70676560588c310f4fc85a17215"
+  },
+  "terrain/jungle-guard.js": {
+    "prefab": "fountain/prefab",
+    "node": "Xiagu_Tongyong_YeQuBUFF_5%",
+    "buffs": [
+      600161,
+      600160
+    ]
+  },
+  "jungle-guard/form": {
+    "key": "3d8380a4cf8b7d23",
+    "sha256": "3543c3072086318cff8134653a78ded81a60956cd62650530454fd0668b892af"
+  },
+  "jungle-guard/atlas": {
+    "key": "c00b04b6922498ec",
+    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+  },
+  "jungle-guard/pixels": {
+    "key": "baf0ec2c681f72ff",
+    "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99",
+    "match": "visual"
+  },
+  "jungle-guard.png": {
+    "atlas": "jungle-guard/pixels",
+    "rect": [
+      1697,
+      528,
+      1731,
+      562
+    ],
+    "sprite": "BtatletSateE_venstIco_nYeqbuaohDua",
+    "form": "jungle-guard/form"
   }
 }
