@@ -1,38 +1,20 @@
 import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
-import {soulTravel} from './assets/soul-travel.js'
+import {advanceTime} from './match-clock.js'
+import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartSpeed,heartFront,heartLifetime} from './daji-timing.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
-export const dajiRelease=(slot,order=0)=>dajiOrigins[slot][order][0]/30
+export {dajiRelease,soulProgress}
 
 export function dajiPoint(s,time,level){
-  const travel=s.i?(time-s.start)*heartSpeed:s.reach-s.left
+  const travel=s.i?(time-s.start)*heartSpeed(s.i):s.reach-s.left
   return launchPoint(s,dajiOrigins[s.i][s.order??0],level,travel)
 }
 
-// The point track stops on its penultimate frame. Its final hold and
-// the emitter fade are visual only. Map the full track onto the aim line.
-export const soulDuration=(soulTravel.points.length-2)/soulTravel.rate
 export const charmDuration=1.5
 export const repeatHeart=.5
-export function soulProgress(age){
-  const {rate,points}=soulTravel
-  const frame=Math.max(0,age*rate),i=Math.floor(frame)
-  if(i>=points.length-2)return 1
-  return (points[i]+(points[i+1]-points[i])*(frame-i))/points.at(-1)
-}
-
-// Invert the slowing wave's track for aiming at a moving unit.
-export function soulTime(fraction){
-  const {points,rate}=soulTravel
-  if(fraction<=0)return 0
-  if(fraction>=1)return soulDuration
-  const distance=fraction*points.at(-1)
-  const i=points.findIndex(p=>p>=distance)
-  return (i-1+(distance-points[i-1])/(points[i]-points[i-1]))/rate
-}
 
 export function soulPosition(s,age){
   const distance=s.reach*soulProgress(age)
@@ -41,8 +23,6 @@ export function soulPosition(s,age){
   s.left=s.reach-distance
   s.age=age
 }
-
-export const heartSpeed=32
 
 export function captivatePenalty(v,t){
   return v.captivated>t?v.stacksMagic*v.resistPerStack:0
@@ -75,13 +55,14 @@ export function charmTarget(g,u,aim,locked){
 }
 
 export function castDaji(g,u,i,{start,v,target,hit}){
+  u.busy=advanceTime(g.time,dajiRecovery[i])
   const power=dajiDamage(u,i),reduction=reductionPerStack(u)
   const struck=new Set()
   function impact(e){
     if(!e.hp||e.returning||e.invulnerable>g.time)return
     const repeat=struck.has(e)
     if(!i&&repeat)return
-    const charm=i===1&&!(e.indomitable>g.time)?g.time+charmDuration*controlDuration(e,g.time):0
+    const charm=i===1&&!(e.indomitable>g.time)?advanceTime(g.time,charmDuration*controlDuration(e,g.time)):0
     if(!hit(e,1,i===1?charmDuration:0,0,false,power*(repeat?repeatHeart:1),true))return
     struck.add(e)
     g.effect('heartHit',e,e,null,i===0?.4:.28,repeat?1.4:2.2).spell=i
@@ -89,7 +70,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
     e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
     e.captivator=u
     e.resistPerStack=reduction
-    e.captivated=g.time+3
+    e.captivated=advanceTime(g.time,3)
     if(charm&&e.stun>g.time){
       e.charmEnd=charm
       e.charmAt=g.time
@@ -114,7 +95,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
     const delay=dajiRelease(i,order)
     g.later(u,delay,()=>{
       const e=g.sample(heartTargets(g,u,i))
-      if(e)g.dajiShots.push({...shot,x:u.x,y:u.y,target:e,life:e.life,start:cast+delay,order})
+      if(e)g.dajiShots.push({...shot,x:u.x,y:u.y,target:e,life:e.life,start:advanceTime(cast,delay),order})
     })
   }
 }
@@ -129,26 +110,28 @@ function advance(g,s,dt){
   const e=s.target
   if(e){
     if(!targetable(e,g.time,s.life))return false
-    if(s.i===2)dt=Math.min(dt,g.time-s.start)
-    const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*heartSpeed
-    if(d<=step){s.impact(e);return false}
+    const age=g.time-s.start,life=heartLifetime(s.i)
+    dt=Math.max(0,Math.min(dt,age)-Math.max(0,age-life))
+    const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=dt*heartSpeed(s.i)
+    if(d<=step+heartFront(s.i)+1e-8){s.impact(e);return false}
     s.x+=dx*step/d;s.y+=dy*step/d
-    return true
+    return age<life
   }
   // Sweep the full width between frames so a dropped frame cannot skip a hit.
   const age=s.age+dt,step=s.left-s.reach*(1-soulProgress(age))
-  for(const enemy of g.enemies(s.u,step+s.width,s)){
+  for(const enemy of g.enemies(s.u,Math.hypot(step+soulFront,s.width)+1e-8,s)){
     if(enemy.kind==='tower'||enemy.kind==='base')continue
     const x=enemy.x-s.x,y=enemy.y-s.y,along=x*s.dx+y*s.dy
-    if(along>=-1e-8&&along<=step+1e-8&&Math.abs(x*s.dy-y*s.dx)<=s.width)s.impact(enemy)
+    if(along>=-soulFront-1e-8&&along<=step+soulFront+1e-8&&Math.abs(x*s.dy-y*s.dx)<=s.width+1e-8)s.impact(enemy)
   }
   soulPosition(s,age)
-  if(!s.left&&age<.7){
+  if(age+1e-8<soulActive)return true
+  if(age<.7){
     const fade=g.effect('soulFade',s,s,null,.7)
     fade.start-=age
     fade.dx=s.dx;fade.dy=s.dy;fade.width=s.width
   }
-  return s.left>0
+  return false
 }
 
 export function advanceDaji(g,dt){

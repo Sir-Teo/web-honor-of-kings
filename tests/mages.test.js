@@ -20,35 +20,37 @@ test('Daji charms on impact, caps defense reduction and halves the four repeat h
   assert.equal(e.stun,0)
   g.tick(.3)
   assert.equal(e.stun,0)
-  g.tick(.2)
-  assert.equal(e.stun,2)
+  g.tick(.35)
+  assert.equal(e.stun,0)
+  g.tick(.01)
+  assert.equal(e.stun,2.16)
   assert.equal(e.stacksMagic,1)
   assert.ok(Math.abs(e.hp-(6000-351*600/750))<.001)
   const before=e.hp
   assert.ok(g.cast(p,2))
-  for(let i=0;i<24;i++)g.tick(1/30)
+  for(let i=0;i<28;i++)g.tick(1/30)
   assert.equal(e.stacksMagic,3)
   assert.equal(g.dajiShots.length,0)
   const damage=400*600*(1/706+.5/662+1.5/618)
   assert.ok(Math.abs(before-e.hp-damage)<.001)
-  g.time=4
+  g.time=e.captivated
   g.cast(p,0)
-  g.tick(14/30)
-  g.tick(.21)
+  g.tick(.35)
+  g.tick(.22)
   assert.equal(e.stacksMagic,1)
 })
 
 test('Soul Impact pierces once per enemy and stacks benefit allied magic attacks only',()=>{
   const {g,p,e}=duel(109)
   g.bot=()=>{}
-  const far=g.add(1,'minion',{x:63,y:50},2500,10,2)
+  const far=g.add(1,'minion',{x:61,y:50},2500,10,2)
   p.level=15;p.ranks[0]=6;p.magic=50
   e.baseDefense={resist:172,armor:100}
   g.cast(p,0,{x:1,y:0})
-  g.tick(14/30)
-  g.tick(.1)
+  g.tick(.35)
+  g.tick(.21)
   assert.equal(e.hp,e.max)
-  g.tick(.1)
+  g.tick(.03)
   assert.ok(Math.abs(e.max-e.hp-955*600/772)<.001)
   assert.equal(far.hp,2500)
   g.tick(.3)
@@ -322,7 +324,7 @@ test('Strike a Pose follows cursor distance or drag strength, keeping quick tap 
     [{x:1,y:0,fraction:.95},true,false]
   ]){
     const {g,p,e}=duel(109),other=g.heroes[6]
-    Object.assign(other,{x:60,y:50,revealed:10})
+    Object.assign(other,{x:58,y:50,revealed:10})
     g.add(1,'minion',{x:50.1,y:50},1000,0,1)
     if(lock)assert.ok(g.lockHero(e))
     assert.ok(g.cast(p,1,aim))
@@ -340,7 +342,9 @@ test('Daji skips untargetable enemies at cast time and between Heartbreaker laun
   assert.equal(p.mana,mana)
   e.invulnerable=0
   assert.ok(g.cast(p,2))
-  g.tick(.04)
+  g.tick(.099)
+  assert.equal(g.dajiShots.length,0)
+  g.tick(.001)
   assert.equal(g.dajiShots.length,1)
   e.invulnerable=5
   g.tick(.12)
@@ -356,12 +360,12 @@ test('Purify clears the charm timer before an unrelated stun and new Captivate s
   Object.assign(e,{stun:0,common:'cleanse',commonReady:0,boots:1422,hp:8000,max:8000})
   assert.ok(g.cast(p,1))
   g.tick(.3)
-  g.tick(.2)
+  g.tick(.36)
   assert.equal(e.charmEnd,g.time+1.5*.75)
   assert.ok(g.useCommon(e))
   e.stun=g.time+1
   g.cast(p,0,{x:1,y:0})
-  g.tick(14/30)
+  g.tick(.35)
   g.tick(.25)
   assert.ok(e.captivated>g.time&&e.stun>g.time)
   assert.equal(e.charmEnd,0)

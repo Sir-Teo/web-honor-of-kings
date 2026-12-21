@@ -7,7 +7,8 @@ import {tempestPoint} from './kaizer.js'
 import {leapPoint,staffPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
-import {heartSpeed,soulPosition} from './daji.js'
+import {heartSpeed,heartFront} from './daji-timing.js'
+import {soulPosition} from './daji.js'
 import {fanFrame} from './xiao-qiao.js'
 import {oakFrame} from './oak-bolt.js'
 import {flameFrame} from './angela.js'
@@ -210,7 +211,8 @@ export function frameMotion(game,hidden){
       if(!v)soulPosition(p,shot.age+dt*progress)
       else{
         const dx=v.x-shot.x,dy=v.y-shot.y
-        const f=Math.min(1,dt*heartSpeed/Math.hypot(dx,dy))*progress
+        const d=Math.hypot(dx,dy)
+        const f=d?Math.min(Math.max(0,d-heartFront(shot.i)),dt*heartSpeed(shot.i))*progress/d:0
         p.x+=dx*f
         p.y+=dy*f
       }

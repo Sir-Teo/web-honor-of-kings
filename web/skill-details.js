@@ -26,7 +26,8 @@ import {dianDamage} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
 import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
 import {qiaoDamage} from './xiao-qiao.js'
-import {dajiDamage,dajiRelease,soulDuration,charmDuration,repeatHeart} from './daji.js'
+import {dajiDamage,charmDuration,repeatHeart} from './daji.js'
+import {dajiRelease,soulDistance,soulSpeed} from './daji-timing.js'
 
 const percent=n=>+(100*n).toFixed(2)+'%'
 const value=(n,label='damage')=>Math.round(n)+' '+label
@@ -121,7 +122,7 @@ export function skillDetails(p,i,t){
     const damage=dajiDamage(p,i)
     detail.push(value(damage,i===2?'damage per heart':'damage'))
     if(i<2)detail.push(Number(dajiRelease(i).toFixed(2))+'s windup')
-    detail.push(i===0?soulDuration+'s flight to max range':i===1?charmDuration+'s stun':
+    detail.push(i===0?(soulDistance/soulSpeed).toFixed(2)+'s flight to max range':i===1?charmDuration+'s stun':
       value(damage*repeatHeart,'per repeat hit'))
   }
   return detail

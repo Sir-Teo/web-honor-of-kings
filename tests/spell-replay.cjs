@@ -1,6 +1,5 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
-const {dart}=require('../web/assets/feathers.json')
 const {heart}=require('../web/assets/daji.json')
 
 async function main(){
@@ -49,15 +48,16 @@ async function main(){
       return t
     })
     assert.ok(time>30)
-    const sample=t=>p.evaluate(({t,dart,heart})=>{
+    const sample=t=>p.evaluate(({t,heart})=>{
       stage.draw(t,0)
-      const darts=effects.getObjectByName(dart)?.count||0
+      const arrows=effects.getObjectByName('guangjian_01')
+      const darts=arrows?.visible?arrows.geometry.drawRange.count/6:0
       const hearts=effects.children.filter(m=>m.visible&&m.name===heart)
         .map(m=>m.position.toArray())
       return {darts,hearts}
-    },{t,dart:dart.name,heart:heart.name})
+    },{t,heart:heart.name})
     const frame=await sample(time)
-    assert.ok(frame.darts>0&&frame.hearts.length>0,JSON.stringify(frame))
+    assert.ok(frame.darts>0&&frame.hearts.length===5,JSON.stringify(frame))
     assert.ok(frame.hearts.flat().every(Number.isFinite))
     if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'volley.jpg'})
     assert.deepEqual(await sample(30),{darts:0,hearts:[]})

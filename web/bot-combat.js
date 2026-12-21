@@ -25,7 +25,7 @@ import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {noteSpeed} from './cai-yan.js'
 import {noteRelease} from './note-trail.js'
 import {slingRelease} from './gao.js'
-import {dajiRelease,soulTime} from './daji.js'
+import {dajiRelease,soulSpeed,soulDistance,soulWidth,soulFront} from './daji-timing.js'
 import {oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
 import {judgmentPush} from './devara.js'
@@ -185,6 +185,7 @@ export function inPosition(u,v,d,i,reach=u.range){
   if(id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))return false
   if(id===114&&i&&d>5)return false
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
+  if(id===109)return d<=(i?shape(u.hero,i).reach:soulDistance+soulFront)
   if(id===106&&!i)return d<=fanDistance+fanFront
   if(id===106&&i===1){
     const field=shape(u.hero,i)
@@ -242,7 +243,7 @@ export function observeMovement(g,dt){
 // Homing spells, lunges and instant casts use the current target position.
 const timing={
   106:[[fanRelease,fanSpeed,fanFront],[windHit]],
-  109:[[dajiRelease(0)]],
+  109:[[dajiRelease(0),soulSpeed,soulFront]],
   112:[[blowfish.delay],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
   118:[[timeBomb.release,timeBomb.speed,timeBomb.front],null,[timeLapse.release,timeLapse.speed,timeLapse.front]],
@@ -265,14 +266,14 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
   const delay=id===174?shot[0]/oakRate(u,g.time):shot[0]
-  const speed=shot[1],wave=id===109&&shape(u.hero,i).reach
+  const speed=shot[1]
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
-  for(let step=0;step<(speed||wave?2:1);step++){
+  for(let step=0;step<(speed?2:1);step++){
     const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
       speed===fireContact?fireContact(null,distance-shot[2]):
       speed===rocketContact?rocketContact(null,distance-rocketBox.front):
-      wave?soulTime(distance/wave):speed?Math.max(0,distance-(shot[2]??0))/speed:0
+      speed?Math.max(0,distance-(shot[2]??0))/speed:0
     const seconds=delay+flight
     point={x:v.x,y:v.y}
     travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
@@ -347,11 +348,8 @@ export function evadeSpell(g,u,dt){
   return true
 }
 
-// Use the part of Soul Impact's track still ahead. A linear estimate
-// would miss the extra dodge time as the crest slows down near its tip.
-function waveContact(p,distance){
-  return soulTime(1-(p.left-distance)/p.reach)-p.age
-}
+const soulBox={radius:soulWidth,front:soulFront}
+
 // Beyond normal acquisition range, only follow visible targets already
 // in the firing lane or within one short sidestep of its edge.
 export function barrageTarget(g,u){
@@ -469,7 +467,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
   for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,{radius:p.width,front:p.front},true)
-  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,waveContact,p.width)
+  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,soulSpeed,soulBox,true)
   for(const p of g.oakBolts){
     const {reach,width}=shape(p.u.hero,0)
     watch(p,oakSpeed,width,false,reach-p.distance)

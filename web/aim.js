@@ -1,3 +1,4 @@
+import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
 import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
 import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
@@ -35,7 +36,7 @@ const kits={
   193:[line(14,1.6),line(5,3),self(4)],
   105:[line(8,2.7),self(6),area(6)],
   106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
-  109:[line(15,1.9),self(11),self(11)],
+  109:[{...line(soulDistance,soulWidth),front:soulFront},self(charmReach),self(heartRadius)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],

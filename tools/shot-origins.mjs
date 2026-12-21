@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
+import {dajiActions} from '../web/assets/daji-actions.js'
 import {angelaActions} from '../web/assets/angela-actions.js'
 import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
@@ -157,13 +158,14 @@ export function sampleCannon(){
 }
 
 // Daji closes both palms in Spell1, then extends her left wrist in
-// Spell2. For Heartbreaker sample the leading hand at the five existing
-// preview beats. The clips contain poses, not authoritative hit times.
+// Spell2. Sample the leading hand at each Heartbreaker pulse.
 export function sampleDaji(){
   const {nodes,parts}=load(109)
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
-  return [[14],[9],[1.2,4.8,8.4,12,15.6]].map((frames,i)=>{
+  const {release,interval,count}=dajiActions.hearts
+  const pulses=Array.from({length:count},(_,n)=>(release+n*interval)*30/1000)
+  return [[14],[9],pulses].map((frames,i)=>{
     const clip=motion(109,'Spell'+(i+1)),last=clip.rows.length-1
     if(clip.rate!==30||last!==[48,62,33][i])throw Error('Unexpected Daji cast clip')
     return frames.map(frame=>{

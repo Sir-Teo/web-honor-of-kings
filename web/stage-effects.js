@@ -27,7 +27,7 @@ import {previewFan,qiaoPools} from './qiao-effects.js'
 import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
 import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
-import {soulProgress,dajiRelease} from './daji.js'
+import {soulProgress,dajiRelease,charmReach,heartRadius,heartSpeed,heartFront} from './daji-timing.js'
 import {dajiOrigins,timeOrigins,noteOrigin} from './assets/shot-origins.js'
 import {noteRelease} from './note-trail.js'
 import {timeBomb,timeLapse} from './projectiles.js'
@@ -140,10 +140,10 @@ export async function stageEffects(body,id,quality){
         age,.46*span,-Math.PI/2,reduced?.matches)
       return
     }
-    const charm=slot===1
+    const charm=slot===1,length=((charm?charmReach:heartRadius)-heartFront(slot))/heartSpeed(slot)
     body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
     for(let i=0;i<dajiOrigins[slot].length;i++){
-      const age=t-dajiRelease(slot,i),length=charm?1.12:.61
+      const age=t-dajiRelease(slot,i)
       if(age<0||age>=length)continue
       // Keep the launch pose fixed while the hands swing away.
       const [,,forward,side,height]=dajiOrigins[slot][i]

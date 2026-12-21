@@ -9,7 +9,7 @@ async function checkHand(p,preview,slot,order=0){
   await p.waitForFunction(([preview,name,slot,order])=>preview?
     previewState.skillSlot===slot&&previewState.t===sample&&
       previewState.model.children.filter(o=>o.name===name&&o.visible).length===order+1:
-    window.shown?.(name).length===1,[preview,name,slot,order])
+    window.actor&&window.shown?.(name).length===1,[preview,name,slot,order])
   const gap=await p.evaluate(([preview,name,slot,order])=>{
     const model=preview?previewState.model:window.actor
     const effect=preview?model.children.filter(o=>o.name===name&&o.visible)[order]:shown(name)[0]
@@ -58,7 +58,7 @@ async function run(){
       await press('#play')
       await press('.roster button:has-text("Daji")')
       await p.waitForFunction(()=>window.previewState?.model?.showSkill)
-      await p.evaluate(()=>window.sample=14/30)
+      await p.evaluate(()=>window.sample=.35)
       await press('.skills button:nth-child(1)')
       await checkHand(p,true,0)
       await p.evaluate(()=>window.sample=.68)
@@ -75,11 +75,11 @@ async function run(){
       },wave)
       assert.ok(pose.height>2&&pose.max<=1,JSON.stringify(pose))
       await capture('stage')
-      await p.evaluate(()=>window.sample=.3)
+      await p.evaluate(()=>window.sample=.266)
       await press('.skills button:nth-child(2)')
       await checkHand(p,true,1)
       await press('.skills button:nth-child(3)')
-      for(const [order,frame] of [1.2,4.8,8.4,12,15.6].entries()){
+      for(const [order,frame] of [3,6,9,12,15].entries()){
         await p.evaluate(f=>window.sample=f/30,frame)
         await checkHand(p,true,2,order)
       }
@@ -103,29 +103,29 @@ async function run(){
           window.enemy=Object.assign(g.heroes[5],{x:54,y:50,revealed:50,hp:8000,max:8000})
           window.step=dt=>{g.time+=dt;advanceDaji(g,dt)}
           g.cast(me,0,{x:1,y:0})
-          step(13/30)
+          step(.32)
         }
       })
       await press('.confirm button')
       const check=(name,count)=>p.waitForFunction(([n,c])=>window.shown?.(n).length===c,[name,count])
       await p.waitForFunction(()=>window.g?.dajiShots[0]?.drawing)
       assert.equal(await p.evaluate(wave=>window.shown?.(wave).length??0,wave),0)
-      await p.evaluate(()=>step(1/30))
+      await p.evaluate(()=>step(.03))
       await checkHand(p,false,0)
       await p.evaluate(()=>step(.12))
       await check(wave,1)
       await check(wake,low?0:2)
       await capture('wave')
-      await p.evaluate(()=>step(.13))
+      await p.evaluate(()=>step(.3))
       await check('ms_CPgt_wlt_124_a01',1)
-      await p.evaluate(()=>step(.27))
+      await p.evaluate(()=>step(.15))
       await p.waitForFunction(()=>!g.dajiShots.length)
       await check(wave,1)
       await p.evaluate(()=>step(.2))
       await check(wave,0)
-      await p.evaluate(()=>{g.cast(me,1);step(.3)})
+      await p.evaluate(()=>{enemy.x=53;g.cast(me,1);step(.266)})
       await checkHand(p,false,1)
-      await p.evaluate(()=>{step(.3);step(.16)})
+      await p.evaluate(()=>{step(.54);step(.16)})
       await check('Plane_a_0002',low?2:3)
       await check(cage,low?0:2)
       if(!low)assert.ok(await p.evaluate(key=>{

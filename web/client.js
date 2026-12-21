@@ -30,6 +30,7 @@ import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
+import {dajiDuration,dajiPose} from './daji-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose} from './yu-timing.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
@@ -485,6 +486,7 @@ function draft(library=false,setup){
     // the end of the effect without slowing or looping the attack.
     const settle=skillSlot!=null?0:pick.id===112&&attackIndex===2?.25:
       pick.id===184&&attackIndex===3?.2:0
+    const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
@@ -493,6 +495,7 @@ function draft(library=false,setup){
       const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
         thunderDuration(length,legacyPreview,attackIndex):
         song?(skillSlot===0?hymnDuration:tuneDuration):
+        daji?dajiDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
         spinning?spinDuration:
@@ -506,7 +509,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!daji&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -598,6 +601,7 @@ function draft(library=false,setup){
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
@@ -625,7 +629,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=winds||starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
+    const lingering=winds||starCombo||ice||slam||[166,118,106,109,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
       spinning&&t<spinDuration+spinPulseDuration||
       pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)

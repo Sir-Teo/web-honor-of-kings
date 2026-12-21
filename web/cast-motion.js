@@ -10,6 +10,7 @@ import {dianCastElapsed} from './dian-motion.js'
 import {spinInterval} from './wuyan.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {rocketWindup,blowfish} from './projectiles.js'
+import {dajiDuration,dajiPose} from './daji-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration,vaultPose} from './yu-timing.js'
 
@@ -30,6 +31,7 @@ export function beginCastMotion(u,i,t,face){
   // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
+    id===109?dajiDuration[i]:
     id===106?qiaoDuration[i]:
     id===112&&i===0?blowfish.release+(grenadeOrigin[1]-grenadeOrigin[0])/30:
     id===112&&i===1?rocketWindup+(cannonOrigin[1]-cannonOrigin[0])/30:
@@ -80,6 +82,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  else if(u.hero.id===109)elapsed=dajiPose(cast.slot,age,clip)
   else if(u.hero.id===106)elapsed=qiaoPose(cast.slot,age,clip)
   else if(u.hero.id===174&&cast.slot===0)elapsed=oakPose(age*oakDuration/duration)
   else if(u.hero.id===174&&cast.slot===2&&cast.duration)elapsed=vaultPose(age)

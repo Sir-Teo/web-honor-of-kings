@@ -1,7 +1,8 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {inSight} from './vision.js'
-import {heartSpeed,dajiPoint} from './daji.js'
+import {heartSpeed,heartFront} from './daji-timing.js'
+import {dajiPoint} from './daji.js'
 import {dajiMotion as motion} from './assets/daji-motion.js'
 import {particleFrame} from './particle-frame.js'
 
@@ -110,8 +111,8 @@ export async function dajiSpells(scene,game,camera){
         continue
       }
       const big=s.i===1,age=flight.time-s.start
-      const travelled=age*heartSpeed
-      const d=hidden.has(s.target)?0:Math.hypot(s.target.x-s.x,s.target.y-s.y)
+      const travelled=age*heartSpeed(s.i)
+      const d=hidden.has(s.target)?0:Math.max(0,Math.hypot(s.target.x-s.x,s.target.y-s.y)-heartFront(s.i))
       const lift=Math.sin(Math.PI*travelled/(travelled+d||1))
       const p=dajiPoint(s,flight.time,1.45+lift*(big?.5:.65+.27*(s.order%3)))
       const name=big?'charm':'heart'

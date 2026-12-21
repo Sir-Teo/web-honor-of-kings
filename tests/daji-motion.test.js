@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {castDaji,advanceDaji,soulProgress,soulTime,dajiPoint,dajiRelease} from '../web/daji.js'
+import {castDaji,advanceDaji,soulProgress,dajiPoint,dajiRelease} from '../web/daji.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {sampleDaji} from '../tools/shot-origins.mjs'
 import {dajiOrigins} from '../web/assets/shot-origins.js'
@@ -24,7 +24,7 @@ function arena(){
 
 test('seven spell origins match the 12.1.1.10 hand tracks and converge on the collision line',()=>{
   assert.deepEqual(sampleDaji(),dajiOrigins)
-  assert.deepEqual(dajiOrigins.map(rows=>rows.map(r=>r[0])),[[14],[9],[1.2,4.8,8.4,12,15.6]])
+  assert.deepEqual(dajiOrigins.map(rows=>rows.map(r=>r[0])),[[14],[9],[3,6,9,12,15]])
   for(const [i,rows] of dajiOrigins.entries())for(const [order,[,,front,side,y]] of rows.entries()){
     const shot={i,order,x:20,y:30,dx:.6,dy:.8,start:1,left:15,reach:15}
     const p=dajiPoint(shot,1,1)
@@ -32,9 +32,10 @@ test('seven spell origins match the 12.1.1.10 hand tracks and converge on the co
     close(p.y,30+.8*front-.6*side)
     close(p.height,y+.08)
     shot.left=11
-    assert.deepEqual(dajiPoint(shot,1.125,1),{x:20,y:30,height:1})
+    assert.deepEqual(dajiPoint(shot,1.34,1),{x:20,y:30,height:1})
   }
-  for(let i=0;i<=60;i++)close(soulTime(soulProgress(i/120)),i/120)
+  assert.deepEqual([dajiRelease(0),dajiRelease(1)],[.35,.266])
+  assert.deepEqual(dajiOrigins[2].map((_,i)=>dajiRelease(2,i)),[.1,.2,.3,.4,.5])
 })
 
 test('windup stays invisible and can be interrupted, released spells survive the caster',()=>{
@@ -69,10 +70,10 @@ test('windup stays invisible and can be interrupted, released spells survive the
 
 test('a queued wave begins on charm release and a partial tick advances only the released part',()=>{
   const {g,u}=arena(),v=g.heroes[5]
-  Object.assign(v,{x:49,y:50})
+  Object.assign(v,{x:48,y:50})
   assert.ok(requestSkill(g,1,{x:0,y:1}))
   assert.ok(requestSkill(g,0,{x:0,y:1}))
-  for(let j=0;j<9;j++)g.tick(1/30)
+  for(let j=0;j<8;j++)g.tick(1/30)
   const [heart,wave]=g.dajiShots
   assert.equal(heart.drawing,false)
   close(heart.dx,1)
@@ -80,9 +81,9 @@ test('a queued wave begins on charm release and a partial tick advances only the
   assert.ok(wave.drawing)
   assert.equal(g.input.bufferedSkill,null)
   u.y=51
-  g.tick(14/30+.02)
+  g.tick(.35+.02)
   close(wave.age,.02)
-  close(wave.y,51+15*soulProgress(.02))
+  close(wave.y,51+8.5*soulProgress(.02))
 })
 
 test('the two APK controllers resolve the travel track and all four scrolling texture channels',()=>{
@@ -109,29 +110,42 @@ test('the two APK controllers resolve the travel track and all four scrolling te
   }
 })
 
-test('Soul Impact reaches each point on the APK track and never repeats damage in the hold',()=>{
+test('Soul Impact sweeps a centered 4.5 by 5 box and keeps its last contact until 560 ms',()=>{
   const {g,u}=arena()
-  const targets=[1.6,6,10.7,15,15.01].map(x=>g.add(1,'minion',{x:40+x,y:50},2000,1,1))
-  const outside=g.add(1,'minion',{x:44,y:51.91},2000,1,1)
+  const targets=[-2.51,-2.5,2.5,6,11,11.01].map(x=>g.add(1,'minion',{x:40+x,y:50},2000,1,1))
+  const outside=g.add(1,'minion',{x:44,y:52.251},2000,1,1)
   const hits=[]
-  castDaji(g,u,0,{start:u,v:{x:1,y:0},hit:v=>{hits.push([targets.indexOf(v),g.time]);return true}})
+  castDaji(g,u,0,{start:u,v:{x:1,y:0},hit:v=>{hits.push(targets.indexOf(v));return true}})
   const s=g.dajiShots[0]
-  g.time=14/30
-  advanceDaji(g,g.time)
-  u.x=34
-  for(let i=1;i<=16;i++){
-    g.time=(14+i)/30
-    advanceDaji(g,1/30)
-    close(s.x,40+15*soulTravel.points[i]/8.5)
-    close(s.left,55-s.x)
-    if(i===15)assert.equal(g.dajiShots.length,0)
+  let age=0
+  function to(t){
+    g.time=.35+t
+    advanceDaji(g,t-age)
+    age=t
+    close(s.x,40+Math.min(8.5,16*t))
+    close(s.left,48.5-s.x)
   }
-  assert.deepEqual(hits,[[0,15/30],[1,18/30],[2,22/30],[3,29/30]])
+  to(0)
+  assert.deepEqual(hits,[1,2])
+  u.x=34
+  to(.218)
+  assert.deepEqual(hits,[1,2])
+  to(.219)
+  assert.deepEqual(hits,[1,2,3])
+  to(.531)
+  assert.deepEqual(hits,[1,2,3])
+  to(.53125)
+  assert.deepEqual(hits,[1,2,3,4])
+  targets[5].x=51
+  to(.559)
+  assert.deepEqual(hits,[1,2,3,4,5])
+  to(.56)
+  assert.equal(g.dajiShots.length,0)
   assert.equal(outside.stacksMagic,undefined)
   const fades=g.fx.filter(f=>f.kind==='soulFade')
   assert.equal(fades.length,1)
-  close(fades[0].p.x,55)
-  close(fades[0].start,14/30)
+  close(fades[0].p.x,48.5)
+  close(fades[0].start,.35)
   assert.equal(fades[0].duration,motion.wave.life)
   assert.equal(soulProgress(3),1)
   assert.equal(soulProgress(-1),0)
@@ -140,7 +154,7 @@ test('Soul Impact reaches each point on the APK track and never repeats damage i
 test('one long tick crosses the same targets as a normal cast, including a diagonal edge',()=>{
   for(const dt of [1/30,.05,.8]){
     const {g,u}=arena()
-    const e=g.add(1,'minion',{x:49,y:62},2000,1,1)
+    const e=g.add(1,'minion',{x:40+.6*11-.8*2.25,y:50+.8*11+.6*2.25},2000,1,1)
     castDaji(g,u,0,{start:u,v:{x:.6,y:.8},hit:()=>true})
     for(let i=0;i<31&&g.dajiShots.length;i++){g.time+=dt;advanceDaji(g,dt)}
     assert.equal(e.stacksMagic,1)
@@ -186,14 +200,57 @@ test('between ticks the visible wave and hearts advance without striking or trac
     view.prepare(1/rate)
     view.project(()=>true)
     const [a,b]=view.flight.dajiShots
-    close(a.x,40+15*soulProgress(g.time+1/rate))
-    close(b.x,40+32*(g.time+1/rate))
+    close(a.x,40+8.5*soulProgress(g.time+1/rate))
+    close(b.x,40+13*(g.time+1/rate))
     assert.deepEqual(wave,before)
-    close(heart.x,40+32*g.time)
+    close(heart.x,40+13*g.time)
   }
   hidden.add(v)
   view.project(()=>true)
   assert.equal(view.flight.dajiShots[1],heart)
   view.project(()=>false)
   assert.equal(view.flight.dajiShots.length,0)
+})
+
+test('Strike a Pose closes on a fleeing hero at 13 units per second after release',()=>{
+  for(const rate of [30,60,120]){
+    const {g,u}=arena(),v=g.heroes[5]
+    Object.assign(v,{x:46,y:50})
+    const hits=[]
+    castDaji(g,u,1,{start:u,v:{x:1,y:0},target:v,hit:()=>{hits.push(g.time);return true}})
+    g.time=.266
+    advanceDaji(g,.266)
+    // Run away at 3 units/s. After launch a 5-unit gap closes in half a second.
+    for(let i=1;i<=rate;i++){
+      v.x=46+3*i/rate
+      g.time=.266+i/rate
+      advanceDaji(g,1/rate)
+    }
+    assert.deepEqual(hits,[.766])
+    assert.equal(g.dajiShots.length,0)
+  }
+})
+
+test('Heartbreaker samples a nine-unit radius on each pulse, then tracks outside it',()=>{
+  const {g,u}=arena(),v=g.heroes[5]
+  Object.assign(v,{x:49.001,y:50,hp:8000,max:8000})
+  assert.equal(g.cast(u,2),false)
+  v.x=49
+  assert.ok(g.cast(u,2))
+  for(let tick=1;tick<=15;tick++){
+    v.x=tick===3||tick===15?49:49.001
+    g.tick(1/30)
+  }
+  assert.deepEqual(g.dajiShots.map(p=>p.order),[0,4])
+  close(g.dajiShots[0].x,44.8)
+  close(g.dajiShots[1].x,40)
+  v.x=50
+  for(let tick=1;tick<=10;tick++)g.tick(1/30)
+  assert.equal(v.stacksMagic,undefined)
+  g.tick(1/30)
+  assert.equal(v.stacksMagic,1)
+  assert.equal(g.dajiShots.length,1)
+  for(let tick=1;tick<=12;tick++)g.tick(1/30)
+  assert.equal(v.stacksMagic,2)
+  assert.equal(g.dajiShots.length,0)
 })
