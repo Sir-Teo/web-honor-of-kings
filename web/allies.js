@@ -1,5 +1,6 @@
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,commands,signalIcon} from './signals.js'
+import {defenseOrder} from './base-defense.js'
 import {art} from './heroes.js'
 import {watchMotion} from './assets/watch-motion.js'
 
@@ -177,7 +178,7 @@ export function allyPortraits(panel,g,toggle){
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
       const leading=attack&&attack===u.gank
-      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u))
+      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u))
       const command=call&&commands.find(([type])=>type===call.type)
       const warning=lowHealth(u)
       const label=describe(u,info)+(warning?' · Low HP':'')+(!command?'':leading?' · Attacking '+attack.heroTarget.hero.name:

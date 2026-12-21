@@ -143,3 +143,53 @@ test('a hero finishing the opposing crystal with a wave stays in a simultaneous 
   advance()
   assert.equal(defenseOrder(g,u).objective,g.bases[0])
 })
+
+test('gather markers follow the breach in replays without spending the player radio',async()=>{
+  const {signalRecorder,signalsAt}=await import('../web/signal-recording.js')
+  const {g,high,base,u,advance}=setup()
+  const track=signalRecorder(g)
+  Object.assign(u,{x:high.x,y:high.y})
+  advance();track.capture()
+  const start=g.time
+  assert.equal(g.teamMessages[0].sender,u.hero.name)
+  assert.equal(g.teamMessages[0].image,'assets/signal-gather.png')
+  advance();track.capture()
+  assert.equal(g.teamMessages.length,1)
+  high.hp=0;high.destroyedAt=g.time
+  advance();track.capture()
+  const breach=g.time
+  assert.equal(g.teamMessages.length,2)
+  assert.equal(g.teamMessages[1].text,'Defend crystal')
+  advance();track.capture()
+  assert.ok(sendSignal(g,'retreat',u))
+  const data=structuredClone(track.finish())
+  const at=t=>signalsAt(data,t,g.heroes).map(c=>[c.icon,c.x,c.y])
+  assert.deepEqual(at(start),[['gather',high.x,high.y]])
+  assert.deepEqual(at(breach),[['gather',base.x,base.y]])
+  assert.deepEqual(at(g.time),[['retreat',u.x,u.y]])
+  assert.equal(data.events.length,3)
+  assert.deepEqual(data.gestures,[])
+})
+
+test('opposing rallies stay private, and Practice and Easy opponents skip automatic rotations',()=>{
+  for(const mode of ['Standard','Easy','Practice']){
+    const {g,advance,allies}=setup(1)
+    if(mode==='Practice')g.practice={}
+    else g.difficulty=mode
+    advance()
+    assert.equal(allies.some(h=>defenseOrder(g,h)),mode==='Standard')
+    assert.ok(!g.defenseSignal)
+    assert.equal(g.teamMessages?.length||0,0)
+  }
+})
+
+test('an intact lane at the crystal does not divert defenders from the gate taking fire',()=>{
+  const {g,high,u,m,advance}=setup()
+  const other=g.defenses.filter(d=>d.team===0&&d.lane===0)
+  for(const d of other)d.hp=0
+  Object.assign(u,{x:high.x,y:high.y})
+  high.underAttackUntil=g.time+2
+  assert.ok(dist(m,g.bases[0])>g.bases[0].range)
+  advance()
+  assert.equal(defenseOrder(g,u).objective,high)
+})

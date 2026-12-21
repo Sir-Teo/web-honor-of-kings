@@ -27,6 +27,7 @@ import {controlLock,castLockHint} from './control.js'
 import {precisionControl} from './precision.js'
 import {votePanel,bindVote} from './vote-panel.js'
 import {riverPing} from './river-team.js'
+import {defensePing} from './base-defense.js'
 import {cameraDrag,scrollCamera} from './camera.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
@@ -1611,8 +1612,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // A level-up on the kill tick can otherwise replace the reward
     // before its first frame. Keep targeting and recall prompts first.
     const highlight=g.controlHighlight?.until>g.time?g.controlHighlight.text:''
+    const rally=defensePing(g)||riverPing(g)||gankPing(g)
+    const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
     const notice=!p.hp?countdown():targeting?disruptHint(g,p):p.recall?channel+' · '+Math.ceil(p.recall-g.time):
-      highlight||(g.until>g.time?g.message:(riverPing(g)||gankPing(g))?.label||'')
+      highlight||(g.until>g.time?g.message:rallyText||'')
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){

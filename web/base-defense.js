@@ -4,7 +4,8 @@ import {speedToward} from './movement.js'
 import {routeLength} from './nav.js'
 import {recallDuration} from './recall.js'
 import {targetable} from './targeting.js'
-import {activeCall} from './signals.js'
+import {activeCall,liveCall,objectiveName} from './signals.js'
+import {rememberMessage} from './team-messages.js'
 import {covered} from './structures.js'
 
 // A broken inner tower opens the approach to high ground. Only act on
@@ -57,6 +58,7 @@ export function organizeDefense(g){
     const order=priority(g,team)
     if(!order)continue
     const d=order.objective,enemy=g.bases[1-team]
+    order.label='Defend '+objectiveName(g,d)
     const race=!g.locked(enemy)&&covered(g,enemy)
     const choices=[]
     for(const u of g.heroes){
@@ -79,6 +81,36 @@ export function organizeDefense(g){
       g.defenders.set(u,{life:u.life,order,recall})
     }
   }
+  announceDefense(g)
+}
+
+// A teammate's gather marker is advisory. It must never consume the
+// player's command, radio cooldown, or ability to choose responders.
+function announceDefense(g){
+  const last=g.defenseSignal
+  let speaker,order
+  for(const [u,post] of g.defenders){
+    if(u.team!==g.player.team||u===g.player)continue
+    speaker=u;order=post.order
+    break
+  }
+  if(!speaker||liveCall(g)){g.defenseSignal=null;return}
+  if(last?.objective===order.objective)return
+  // A breach may supersede a recent tower marker immediately.
+  const breach=order.objective.kind==='base'
+  if(g.nextDefensePing>g.time&&(!breach||g.nextCrystalPing>g.time)){
+    g.defenseSignal=null
+    return
+  }
+  g.nextDefensePing=g.time+15
+  if(breach)g.nextCrystalPing=g.nextDefensePing
+  g.defenseSignal={...order,at:g.time,until:g.time+3,compact:order.label,label:speaker.hero.name+' · '+order.label}
+  rememberMessage(g,order.label,'assets/signal-gather.png',speaker)
+}
+
+export function defensePing(g){
+  const c=g.defenseSignal
+  if(c?.until>g.time&&c.objective.hp&&!liveCall(g))return c
 }
 
 export function defenseOrder(g,u){

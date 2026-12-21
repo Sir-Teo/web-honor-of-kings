@@ -60,7 +60,7 @@ function mapObjective(g,point,radius){
 
 const tracked=u=>u?.sideObjective||u?.kind==='golem'
 
-function objectiveName(g,u){
+export function objectiveName(g,u){
   if(u.kind==='golem')return golemState(g,u).name
   if(u.sideObjective)return u.wild.name
   if(u.boss)return bossName(u)

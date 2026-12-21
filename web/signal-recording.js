@@ -1,10 +1,11 @@
 import {latestSignal,liveCall,gankPing,signalChoices,signalIcon,specialSignals} from './signals.js'
 import {canGesture,hasFollowMe} from './locomotion.js'
 import {riverPing} from './river-team.js'
+import {defensePing} from './base-defense.js'
 import {floor} from './replay-motion.js'
 
 export function primarySignal(g){
-  return liveCall(g)?g.call:riverPing(g)||gankPing(g)
+  return liveCall(g)?g.call:defensePing(g)||riverPing(g)||gankPing(g)
 }
 
 export const raisedSignal=c=>!!(c.spawnAt||c.heroTarget||c.waveTarget)
