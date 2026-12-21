@@ -1,12 +1,25 @@
 const assert=require('node:assert/strict')
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch,quality] of [[1280,720,false,'high'],[740,320,true,'eco'],[320,568,true,'standard'],[844,390,true,null]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),quality||'standard')
+      await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',`
+          flat.actors.paint(ctx,models,screen,s,t)
+          window.drawn=new Set(flat.actors.drawn)`)
+        await route.fulfill({response,body})
+      })
       if(!quality){
         for(const file of ['terrain/battlefield.webp','166-stun.json','base0.json','base1.json'])
           await p.route('**/assets/'+file,r=>r.abort())
@@ -58,14 +71,16 @@ async function main(){
         p.waitForEvent('requestfailed',r=>r.url().endsWith('/'+file)))
       await Promise.all([press('.confirm button'),...failures])
       if(!quality)await p.evaluate(()=>visibleArt.clear())
-      await p.waitForFunction(()=>window.game&&visibleArt.has('notify-crystal-blue.png')&&visibleArt.has('platform'))
-      if(!quality)await p.waitForFunction(()=>visibleArt.has('166.png'))
+      await p.waitForFunction(quality=>window.game&&window.drawn&&visibleArt.has('platform')&&
+        (quality?drawn.has(game.bases[0]):visibleArt.has('notify-crystal-blue.png')),quality)
+      if(!quality)await p.waitForFunction(()=>drawn.has(game.player)||visibleArt.has('166.png'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-blue-'+width+'.jpg'})
       await p.evaluate(()=>{
         visibleArt.clear()
         Object.assign(game.player,{x:92,y:8})
       })
-      await p.waitForFunction(()=>warnings.has('Enemy fountain')&&visibleArt.has('notify-crystal-red.png'))
+      await p.waitForFunction(()=>warnings.has('Enemy fountain')&&
+        (drawn.has(game.bases[1])||visibleArt.has('notify-crystal-red.png')))
       await p.evaluate(()=>{
         visibleArt.clear()
         Object.assign(game.player,game.heroes[5].spawn)
@@ -74,8 +89,8 @@ async function main(){
       await p.waitForFunction(()=>warnings.has('Fountain shot incoming')&&visibleArt.has('platform'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-red-'+width+'.jpg'})
       assert.equal(await p.evaluate(()=>{step(24);return game.lastRecap.hits.at(-1).source}),'Fountain')
-      if(quality)assert.deepEqual(downloaded.filter(f=>/\.(webp|bin)$/.test(f)),
-        [quality==='eco'?'battlefield-low.webp':'battlefield.webp'])
+      if(quality)assert.deepEqual(downloaded.filter(f=>/\.(webp|bin)$/.test(f)).sort(),
+        quality==='eco'?['battlefield-low.webp']:['battlefield.webp','heights.bin'])
       else assert.ok(downloaded.includes('ground.webp'))
       assert.deepEqual(errors,[])
       await p.close()

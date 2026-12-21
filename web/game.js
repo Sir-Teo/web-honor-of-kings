@@ -3,7 +3,7 @@ import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
-import {spawnSlot,insideFountain,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
+import {spawnSlot,springRecovery,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {comboAction} from './skill-combos.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -1833,13 +1833,12 @@ export class Match{
           if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
         if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
-        const fountain=insideFountain(u,u.team)
         if(u.magicItems?.has(1226)){
           restore(this,u,u.max*dt*(u.mana>=u.maxMana?.01:.005),null,false)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)
         }
         if(u.maxMana){
-          const rate=.005+(u.azure>t?.03:0)+(fountain?.24:0)
+          const rate=.005+(u.azure>t?.03:0)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate+(u.boots===1424?dt*2:0))
         }
         if(u.hero.id===105){
@@ -1849,7 +1848,7 @@ export class Match{
             u.spirit=Math.max(0,u.spirit-10);u.decay=t+.5
           }
         }
-        if(fountain)u.hp=Math.min(u.max,u.hp+u.max*dt*.24)
+        springRecovery(u,t,dt)
         if(u.hero.id===166)holyVanguard(this,u)
       }
       if(!alive(u))continue

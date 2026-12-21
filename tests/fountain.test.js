@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {fountains} from '../web/assets/terrain/fountain.js'
-import {insideFountain,guardSpeed,guardDuration} from '../web/fountain.js'
+import {fountains,fountainRadius,springInterval} from '../web/assets/terrain/fountain.js'
+import {insideFountain,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
 import {open,route} from '../web/nav.js'
 import {incomingDefense} from '../web/structures.js'
 
@@ -16,6 +16,43 @@ function setup(){
 function advance(g,n){
   for(let i=0;i<n;i++)g.tick(1/60)
 }
+
+test('both APK recovery circles follow their trigger parents, independent of the spawn inset',()=>{
+  assert.equal(fountainRadius,6000/1110)
+  assert.equal(springInterval,.25)
+  for(const [team,[x,z]] of [[-55.2,-55.1],[54.41,54.46]].entries()){
+    const center=fountains[team],dir=team?-1:1
+    assert.ok(Math.abs(center.x-(50+x/1.11))<.0001)
+    assert.ok(Math.abs(center.y-(50-z/1.11))<.0001)
+    const point=d=>({x:center.x+dir*d/Math.SQRT2,y:center.y-dir*d/Math.SQRT2})
+    assert.ok(insideFountain(point(fountainRadius-.001),team))
+    assert.ok(!insideFountain(point(fountainRadius+.001),team))
+    assert.ok(!insideFountain(point(0),1-team))
+  }
+})
+
+test('spring recovery pulses stay aligned on uneven frames and cannot be farmed at the edge',()=>{
+  const p={...fountains[0].slots[2],team:0,hp:100,max:1000,mana:0,maxMana:500}
+  springRecovery(p,1,.03)
+  assert.deepEqual([p.hp,p.mana],[160,30])
+  p.x=30
+  springRecovery(p,1.1,.1)
+  Object.assign(p,fountains[0].slots[2])
+  springRecovery(p,1.24,.14)
+  assert.equal(p.hp,160)
+  springRecovery(p,1.27,.03)
+  assert.equal(p.hp,220)
+  springRecovery(p,1.75,.48)
+  assert.deepEqual([p.hp,p.mana],[340,120])
+  p.x=30
+  springRecovery(p,2.1,.35)
+  Object.assign(p,fountains[0].slots[2])
+  springRecovery(p,7.2,.02)
+  assert.equal(p.hp,400)
+  p.hp=0
+  springRecovery(p,7.5,.3)
+  assert.equal(p.hp,0)
+})
 
 test('the ten distinct formation slots are walkable, behind the crystals and connected to mid',()=>{
   const g=setup()

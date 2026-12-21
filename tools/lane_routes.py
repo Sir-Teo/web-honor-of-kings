@@ -9,6 +9,18 @@ from scipy.spatial.transform import Rotation
 from export import out
 from camp_spawns import export_camps
 
+def map_position(objects,t):
+    # Include parent rotation and scale. The spring triggers and their
+    # revival slots are in separate coordinate systems.
+    p = t.m_LocalPosition
+    x,y,z = p.x,p.y,p.z
+    while t.m_Father.m_PathID:
+        t = objects[t.m_Father.m_PathID].read()
+        p,q,s = t.m_LocalPosition,t.m_LocalRotation,t.m_LocalScale
+        r = Rotation.from_quat([q.x,q.y,q.z,q.w])
+        x,y,z = r.apply([x*s.x,y*s.y,z*s.z])+[p.x,p.y,p.z]
+    return dict(x=round(float(50+x/1.11),4),y=round(float(50-z/1.11),4))
+
 def export_lanes(objects, records, nodes, name):
     transforms = {tr.m_GameObject.m_PathID:tr for tr in records}
     def owner(o):
@@ -25,14 +37,7 @@ def export_lanes(objects, records, nodes, name):
     def position(t):
         # The lane and spawn parents carry offsets, including a common
         # (0.7,0,-0.7) displacement on SoldierWayPoint and SoldierSpawnPoint.
-        p = t.m_LocalPosition
-        x,y,z = p.x,p.y,p.z
-        while t.m_Father.m_PathID:
-            t = objects[t.m_Father.m_PathID].read()
-            p,q,s = t.m_LocalPosition,t.m_LocalRotation,t.m_LocalScale
-            r = Rotation.from_quat([q.x,q.y,q.z,q.w])
-            x,y,z = r.apply([x*s.x,y*s.y,z*s.z])+[p.x,p.y,p.z]
-        return dict(x=round(float(50+x/1.11),4),y=round(float(50-z/1.11),4))
+        return map_position(objects,t)
 
     def path(group, key):
         # Use the component's reference array, not the numeric suffix.

@@ -2,13 +2,13 @@
 from struct import unpack_from
 from math import atan2
 from scipy.spatial.transform import Rotation
-from lane_routes import export_lanes
+from lane_routes import export_lanes, map_position
+from apk_fields import fields
 from export import UnityPy, json, out, source
 
 # SideA/B extend beyond the 100-unit navigation grid. Move each formation
 # inward as a group to leave at least one blocked half-cell at the map edge.
 inset = 3
-radius = 4.5
 
 def export_fountain():
     data = source('fountain/prefab', '1cd66375ce632345')
@@ -22,6 +22,14 @@ def export_fountain():
 
     transforms = [o.read() for o in objects.values() if o.type.name == 'Transform']
     nodes = {name(t):t for t in transforms}
+    def trigger(key):
+        node=nodes[key]
+        go=objects[node.m_GameObject.path_id].read()
+        records=[fields(objects[c.component.path_id]) for c in go.m_Component
+                 if objects[c.component.path_id].type.name=='MonoBehaviour']
+        data,=(r for r in records if 'Radius' in r)
+        return map_position(objects,node),data
+    radii,intervals=set(),set()
     teams,flowers = [],[]
     for side, color, sign in [('Left','Blue',1), ('Right','Red',-1)]:
         area = nodes['ReviveArea_'+side]
@@ -41,7 +49,18 @@ def export_fountain():
         tower = nodes['Tower_Spring_'+color].m_LocalPosition
         # Keep the actual emitter on the decorative mesh outside the playable grid.
         emitter = dict(x=round(50+tower.x/1.11,4), y=round(50-tower.z/1.11,4))
-        teams.append(dict(x=x,y=y,slots=slots,emitter=emitter))
+        center,spring=trigger('Trigger_Spring_'+color)
+        camp=len(teams)+1
+        assert spring['CampType']==camp and spring['onlySameCampTrigger']
+        radii.add(spring['Radius'])
+        for key,update in [('HPbuff',90015),('Speedbuff',900051),('LeaveSpring',900152)]:
+            anchor,rule=trigger('Trigger_'+key+'_'+color)
+            assert rule['TargetActorCamps']==[camp] and rule['IgnoreDeathActor']
+            assert rule['TriggerActions'][0]['UpdateUniqueId']==update
+            if key!='Speedbuff':assert anchor==center
+            radii.add(rule['Radius'])
+            intervals.add(rule['UpdateInterval'])
+        teams.append(dict(**center,slots=slots,emitter=emitter))
 
         # Preserve the displacement from each tower, including the asymmetric side lanes.
         group = nodes['Mst_5_BuXueHuaGroup_'+color]
@@ -58,8 +77,11 @@ def export_fountain():
     export_lanes(objects, transforms, nodes, name)
     (out/'terrain'/'dew.js').write_text(
         'export const dewOffsets='+json.dumps(flowers,separators=(',',':'))+'\n')
+    radius,=radii
+    interval,=intervals
     (out/'terrain'/'fountain.js').write_text(
-        'export const fountainRadius='+str(radius)+'\nexport const fountains='+json.dumps(teams,separators=(',',':'))+'\n')
+        f'export const fountainRadius={radius/1110},springInterval={interval/1000}\n'
+        'export const fountains='+json.dumps(teams,separators=(',',':'))+'\n')
 
 if __name__ == '__main__':
     export_fountain()
