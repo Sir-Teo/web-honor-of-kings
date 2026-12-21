@@ -6,7 +6,9 @@ import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
 import {rememberMessage} from './team-messages.js'
-import {covered} from './structures.js'
+import {covered,shotMultiplier,towerAttack} from './structures.js'
+import {unitAttackInterval} from './attack-speed.js'
+import {dist,shieldTotal} from './kits.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
@@ -45,7 +47,7 @@ function unsupported(g,u,x,y){
 
 // Use the same terrain and cast targets as the player's skill guides.
 // A target outside the ring can still draw a fixed-length dash inside it.
-export function unsafeEngage(g,u,i,aim){
+export function unsafeEngage(g,u,i,aim,opponent){
   const id=u.hero.id
   // Wukong already checks both legs in rotation, before choosing a combo.
   if(id===167)return false
@@ -54,10 +56,34 @@ export function unsafeEngage(g,u,i,aim){
     if(id===105||id===123)end=areaLanding(u,shape(u.hero,i),aim)
     if(id===166||id===129||id===174){
       const {target}=g.resolveCast(u,i,aim)
-      if(target)end=id===129?leapLanding(u,target):target
+      if(target){
+        opponent=target
+        end=id===129?leapLanding(u,target):target
+      }
     }
   }
-  return !!end&&unsupported(g,u,end.x,end.y)
+  if(!end)return false
+  let damage=0
+  for(const d of g.defenses){
+    if(!d.hp||d.team===u.team||d.stun>g.time)continue
+    const depth=d.range-dist(end,d)
+    if(depth<0)continue
+    if(!covered(g,d))return true
+    // Hitting a defender switches the tower off the minion. A different
+    // hero already drawing its fire keeps priority until they leave.
+    if(!opponent?.hero||dist(d,opponent)>d.range||d.focus?.hero&&d.focus!==u)continue
+    const exit=g.time+.5+(depth+.5)/speedToward(g,u,d,true)
+    let chain=d.focus===u?d.chain||0:0
+    for(let at=Math.max(g.time,d.next);at<=exit;at+=unitAttackInterval(d,at)){
+      const power=d.kind==='tower'?towerAttack(d.tier,at):d.atk
+      damage+=power*shotMultiplier({chain:chain++})
+    }
+  }
+  if(!damage)return false
+  for(const s of g.shots)if(!s.done&&s.v===u&&s.life===u.life&&
+    (s.u.kind==='tower'||s.u.kind==='base'))damage+=s.damage
+  // Keep a quarter of maximum HP for the defender's counterattack.
+  return u.hp+shieldTotal(u,g.time)-damage<u.max*.25
 }
 
 export function rotation(g,u,v,d){

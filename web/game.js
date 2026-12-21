@@ -1653,7 +1653,7 @@ export class Match{
         for(const i of rotation(this,u,v,d)){
           if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach))continue
           const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
-          if(!unsafeEngage(this,u,i,aim)&&this.cast(u,i,aim))return
+          if(!unsafeEngage(this,u,i,aim,v)&&this.cast(u,i,aim))return
         }
       }
       if(d<=reach){

@@ -399,3 +399,36 @@ test('bot landing checks distinguish area casts and leaps from projectiles and s
   const {g,u}=duel(142,5)
   assert.equal(unsafeEngage(g,u,0,{x:1,y:0,distance:5}),false)
 })
+
+test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
+  const {g,u,e}=duel(105,4.5)
+  const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
+  Object.assign(tower,{x:65,y:50,next:g.time})
+  const wave=g.add(0,'minion',tower,3000,20,2)
+  tower.focus=wave
+  const risk=()=>unsafeEngage(g,u,0,{x:1,y:0,distance:4.5},e)
+  // Two shots fit in the projected retreat. A third in flight or a
+  // fortified tower's shorter interval would consume the reserve.
+  u.hp=u.max*.25+1400
+  assert.equal(risk(),false)
+  g.shots.push({u:tower,v:u,life:u.life,damage:512})
+  assert.equal(risk(),true)
+  g.shots[0].life--
+  assert.equal(risk(),false)
+  tower.fortifiedUntil=g.time+5
+  assert.equal(risk(),true)
+  tower.fortifiedUntil=0
+  u.hp=u.max*.25+600
+  assert.equal(risk(),true)
+  tower.next=g.time+.95
+  assert.equal(risk(),false)
+  tower.next=g.time
+  tower.focus=g.heroes[1]
+  assert.equal(risk(),false)
+  tower.focus=wave
+  e.x=53
+  assert.equal(risk(),false)
+  e.x=54.5
+  u.shield=1000
+  assert.equal(risk(),false)
+})
