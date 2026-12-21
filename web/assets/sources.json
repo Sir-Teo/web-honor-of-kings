@@ -23528,5 +23528,53 @@
   "surrender/BtnAutoReject_Hide": {
     "key": "be742a086cb5e5a2",
     "sha256": "1a93720bc48bd48d19156e9de23fd5402fb7f3ecb592dea329898890907e1fd4"
+  },
+  "gao/flash/Mesh": {
+    "key": "c1637f3ff376981d",
+    "sha256": "d752286cc60ec77d18e20a35d546cee7915509cb06a16c000614899c76999fc2"
+  },
+  "gao/flash/Material": {
+    "key": "44036a6cd63d0295",
+    "sha256": "b92543d6e876666acb02744a7b21fa08b19991ff24eb75905b27eaaccf5eb278"
+  },
+  "gao/flash/Texture2D": {
+    "key": "793a7b688bda1c15",
+    "sha256": "82a9830385e772ce77a987aa7b83453b5757ad80b377ec63f2e6e33d9049d367"
+  },
+  "gao/flash/prefab": {
+    "key": "5c44e7f28e68ee40",
+    "sha256": "e4c2d157f865773ee94b8b33e12dc6576ae86ac596611d58ac87df7962e74797"
+  },
+  "gao/sling/flight/controller": {
+    "key": "1e831e4dcce02fbd",
+    "sha256": "0cccfa77f8c8af672dadb566b05413d0e7d3fae77fd037c566ddf14f1560c484"
+  },
+  "gao/sling/flight/clip": {
+    "key": "927b357a00f813ef",
+    "sha256": "bd851d54f3e74982836942fca362ae6dfa20597ea64e75fc8497181600fcff0d"
+  },
+  "gao/sling/flight/LOD3": {
+    "key": "6a01405a783915e4",
+    "sha256": "32ddf76f9708d09d86275b70cce1d1ffd194fb3dd32601288533efe351ad5bf9"
+  },
+  "gao/sling/flight/LOD4": {
+    "key": "0bdd781979ae8e3e",
+    "sha256": "2a635f7509504303acb4d9c36109aca65bd733c9a33d7f7f44a6eda462751824"
+  },
+  "gao/sling/impact/controller": {
+    "key": "13c1a2e7a140a08c",
+    "sha256": "fccaf8e2535c5b218cb69f8e7d9caa1e63706098a5c0e4c5218660cc08725a6d"
+  },
+  "gao/sling/impact/clip": {
+    "key": "93a58179a18cc73b",
+    "sha256": "7b7ffa92f8e62745f4a11268cc3b6820979ee888b0c1724b89497999dec1f031"
+  },
+  "gao/sling/impact/LOD3": {
+    "key": "5c44e7f28e68ee40",
+    "sha256": "e4c2d157f865773ee94b8b33e12dc6576ae86ac596611d58ac87df7962e74797"
+  },
+  "gao/sling/impact/LOD4": {
+    "key": "3f3cb27f8d7651fb",
+    "sha256": "44263b616de6fa181c790ae7df3d928a20e130e65b324cb908ea4f7a46a1878b"
   }
 }

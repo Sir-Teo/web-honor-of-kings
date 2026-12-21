@@ -153,6 +153,7 @@ function peakHand(id,slot,hand,axis,expected,rows){
 
 export const sampleTime=()=>[peakHand(118,1,'both','z',9,32),peakHand(118,3,'L','y',10,25)]
 export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,46)
+export const sampleSling=()=>peakHand(153,2,'both','z',7,32)
 
 // The first frame with the fan handle in front of the caster. Its
 // previous position is behind her, on the other side of the body.
@@ -272,7 +273,10 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  for(const [key,value] of Object.entries({...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin()})){
+  const origins={...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
+    dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),
+    timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling()}
+  for(const [key,value] of Object.entries(origins)){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }
   writeFileSync(asset('shot-origins.js'),lines.join('\n')+'\n')

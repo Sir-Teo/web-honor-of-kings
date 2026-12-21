@@ -1,7 +1,59 @@
-"""LanLingWang LOD3 meshes with prefab, material and texture references."""
+"""LanLingWang meshes, flight and impact clips in 12.1.1.10."""
+from struct import pack
+from zlib import crc32
 from effect_mesh import effect_mesh
 from gao_strike import strike_blades
-from export import out,json,texture
+from level_up import particle_layer
+from export import UnityPy,decode,out,json,source,texture
+
+def sling_tracks(parts):
+    def clip(group,controller,key,tiers):
+        def asset(label,file,kind):
+            raw=source('gao/sling/'+group+'/'+label,file)
+            obj,=(o for o in UnityPy.load(raw).objects if o.type.name==kind)
+            return obj
+        ctrl=asset('controller',controller,'AnimatorController')
+        anim=asset('clip',key,'AnimationClip')
+        assert pack('<q',anim.path_id) in ctrl.get_raw_data()
+        layers=[]
+        for level,file in enumerate(tiers,3):
+            raw=source('gao/sling/'+group+'/LOD'+str(level),file)
+            objs={o.path_id:o for o in UnityPy.load(raw).objects}
+            names={i:o.read().m_Name for i,o in objs.items() if o.type.name=='GameObject'}
+            driver,=(o for o in objs.values() if o.type.name=='Animator')
+            assert pack('<q',ctrl.path_id) in driver.get_raw_data()
+            emitters={}
+            for o in objs.values():
+                if o.type.name!='ParticleSystem':continue
+                p=o.read()
+                emitters[names[p.m_GameObject.path_id]]=p
+            layers.append(emitters)
+        m=decode(bytes(144)+anim.get_raw_data(),{},ui=True)
+        assert m['rate']==60
+        return m,*layers
+
+    fly,high,low=clip('flight','1e831e4dcce02fbd','927b357a00f813ef',
+                      ['6a01405a783915e4','0bdd781979ae8e3e'])
+    assert 'andi' in high and not low
+    assert fly['tracks'][:2]==[[(crc32(b'bishou/bishou_lanlingwang_wjf_01'),4),'euler'],
+                              [(crc32(b'bishou/andi'),3),'scale']]
+    assert len(fly['rows'])==62 and all(row[:2]==[0,0] for row in fly['rows'])
+    # The signed local Z of the blade tip fixes its translation when rolling.
+    flight=dict(rate=fly['rate'],frames=[row[2:5] for row in fly['rows']],
+                tip=-min(parts['dagger']['position'][2::3]))
+    hit,high,low=clip('impact','13c1a2e7a140a08c','93a58179a18cc73b',
+                      ['5c44e7f28e68ee40','3f3cb27f8d7651fb'])
+    assert 'cjb' in high and 'cjb' not in low
+    assert len(hit['rows'])==23 and hit['tracks']==[
+        [(crc32(b'cjb'),0x0686c589+(i<<28)),'scalar'] for i in (3,0,1,2)]
+    def layer(p):
+        burst,=p.EmissionModule.m_Bursts
+        assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.looping)==(0,1,1,False)
+        return dict(delay=round(p.startDelay.scalar,5),**particle_layer(p))
+    glow=layer(high['glow'])
+    assert glow==layer(low['glow'])
+    return dict(flight=flight,glow=glow,ring=layer(high['cjb']),
+                tint=dict(rate=hit['rate'],frames=[row[1:]+row[:1] for row in hit['rows']]))
 
 def export_gao():
     parts={}
@@ -17,6 +69,8 @@ def export_gao():
         ('strike','b1dd1355c3c4f196','fed65e0ceca68305','844e6704d6922eff','ae24e83ebc1e769b')
     ]:
         parts[name]=effect_mesh('gao/'+name,prefab,mesh,material,tex)
+    parts['flash']=effect_mesh('gao/flash','5c44e7f28e68ee40','c1637f3ff376981d','44036a6cd63d0295','793a7b688bda1c15')
+    parts['sling']=sling_tracks(parts)
     parts['blades']=strike_blades()
     (out/'gao.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     # The only smooth blue gradient among the 1024-byte ETC2 streams.
