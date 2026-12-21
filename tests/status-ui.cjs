@@ -41,6 +41,7 @@ async function run(){
           const el=document.querySelector('#effectInfo')
           return !el.hidden&&el.innerText.includes(name)&&el.querySelector('img').naturalWidth
         },name)
+        if(name==='Azure Golem')assert.match(await panel.innerText(),/Effective bonus .*40% cap/)
         const box=await panel.boundingBox()
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.1&&box.y+box.height<=height,JSON.stringify(box))
       }

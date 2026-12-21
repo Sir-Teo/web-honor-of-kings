@@ -1,3 +1,4 @@
+import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage,crimsonSlow} from './crimson.js'
 import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
@@ -105,7 +106,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),
     source('Enemy tower','notify-tower-red',towerGuidance(g)),null,'danger towerPenalty',true)
   if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
-  timed('azure','Azure',source('Azure Golem','map-golem','Gain extra mana regeneration and reduce skill cooldowns by 20%.'),'azure')
+  if(azureActive(p,t)){
+    const total=1-cooldownFactor(p,t),gain=total-(1-cooldownFactor(p))
+    const mana=p.maxMana?' Restore '+Number((p.maxMana*azureMana).toFixed(2))+' extra mana per second.':''
+    const detail='Cooldown reduction +'+protectionPercent(azureReduction)+'. Effective bonus +'+
+      protectionPercent(gain)+' · '+protectionPercent(total)+' total (40% cap).'+mana
+    timed('azure','Azure',source('Azure Golem','map-golem',detail),'azure')
+  }
   timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits slow by 15% per stack, up to two stacks. Deal '+crimsonDamage(p.level)+' true damage per second for 2s, doubled against monsters.'),'crimson')
   if(p.chill>t+1e-8)add('crimsonSlow','Slow −'+protectionPercent(crimsonSlow(p))+' · '+left(p.chill),
     source('Crimson Golem','map-golem','Crimson slows you by 15% per stack, up to two stacks.'),p.chill,'',true)

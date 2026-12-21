@@ -42,7 +42,7 @@ import {walkGround} from './locomotion.js'
 import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
-import {skillCooldown} from './skill-cooldown.js'
+import {skillCooldown,azureActive,azureMana} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote,considerSurrender} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget,evadeSlam} from './river-team.js'
@@ -1935,7 +1935,7 @@ export class Match{
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)
         }
         if(u.maxMana){
-          const rate=.005+(u.azure>t?.03:0)
+          const rate=.005+(azureActive(u,t)?azureMana:0)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate+(u.boots===1424?dt*2:0))
         }
         if(u.hero.id===105){

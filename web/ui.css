@@ -3606,13 +3606,13 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 @media(max-width:540px){
   .practiceSwitches :is([data-action],[data-jungle]){font-size:.91em;padding-inline:.23em}
   .practiceSwitches [data-jungle]{background-image:none}
-  .campGuide{--size:clamp(164px,calc(96dvh - 370px),min(81vw,380px))}
-  .campBody{flex-direction:column;padding:.65em;gap:.7em}
+  .campGuide{--size:clamp(164px,calc(96dvh - 30em),min(79vw,380px))}
+  .campBody{flex-direction:column;padding:.48em;gap:.5em}
   .campChoices{width:min(90vw,26em);gap:.55em}
   .campList button{padding-inline:.25em;font-size:.94em}
 }
 @media(max-width:540px) and (max-height:700px){
-  .campGuide{--size:clamp(164px,calc(96dvh - 312px),min(81vw,380px));font-size:13px}
+  .campGuide{--size:clamp(164px,calc(96dvh - 337px),min(81vw,380px));font-size:13px}
   .campGuide header{padding:.28em .65em}
   .campBody{padding:.46em;gap:.5em}
   .campChoices{gap:.36em}
@@ -3623,8 +3623,8 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 @media(max-height:480px) and (orientation:landscape){
   .campGuide{--size:min(43vw,calc(var(--safe-height) - 70px))}
   .campGuide header{padding:.27em .65em}
-  .campBody{flex-direction:row;padding:.6em;gap:.8em}
-  .campChoices{width:min(48vw,28em);gap:.44em}
+  .campBody{flex-direction:row;padding:.18em .6em;gap:.8em}
+  .campChoices{width:min(48vw,28em);gap:.3em}
   .campGuide button{min-height:2.4em}
   .campTerrain [data-site]{min-height:0}
   .campList,.campSides{gap:.24em}

@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Angela',true],
       [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true],
@@ -39,6 +39,10 @@ async function run(){
       await press('.confirm button')
       await p.waitForSelector('#score b')
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Stats")')
+      const reduction=p.locator('.pauseMenu dl div').filter({hasText:/^Cooldown reduction/})
+      assert.equal(await reduction.locator('dd').textContent(),hero==='Sun Bin'?'40%':'35%')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const start=await state()
       assert.ok(await fits())
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranks-list-'+width+'.jpg'})

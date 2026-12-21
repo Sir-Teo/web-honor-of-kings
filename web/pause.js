@@ -1,3 +1,4 @@
+import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent} from './experience.js'
 import {healthRegen} from './progression.js'
@@ -110,6 +111,7 @@ function stats(g){
   const spear=p.hero.id===538&&spearCount(p,g.time)
   list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
+  list.push(['Cooldown reduction',protectionPercent(1-cooldownFactor(p,g.time))])
   if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
   if(penalty>0)list.push(['Attack speed reduction',display(100*penalty)+'%'])
   for(const [key,title,end] of [['shot','Chastising Shot',p.chastiseUntil],['rage','Mounting Rage',p.rageEnd],

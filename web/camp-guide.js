@@ -1,6 +1,8 @@
+import {azureMana,azureReduction} from './skill-cooldown.js'
+import {crimsonDamage} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
-import {campSeconds,golemState,campReward} from './jungle.js'
+import {campSeconds,golemState,campReward,golemBuffDuration} from './jungle.js'
 import {practiceCamp} from './practice.js'
 import {canTeleport} from './common.js'
 import {bounds} from './canvas-terrain.js'
@@ -83,8 +85,11 @@ export function bindCampGuide(button,g,resume){
         if(active&&focus)b.focus({preventScroll:true})
       }
       const {name,state,gold,count,respawn}=campDetails(g,selected)
+      const effect=buff==='azure'?`${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
+        buff==='crimson'?`15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`:''
       info.innerHTML=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters':'1 monster'} · ${gold} solo gold · ${respawn}s respawn</small>`
+        <small>${count>1?count+' monsters':'1 monster'} · ${gold} solo gold · ${respawn}s respawn</small>
+        ${effect?`<small>${golemBuffDuration}s · ${effect}</small>`:''}`
     }
     const back=()=>{
       guide.replaceWith(previous)
