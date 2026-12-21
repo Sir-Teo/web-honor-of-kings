@@ -91,10 +91,10 @@ test('XP costs keep rising after the ultimate and late rates integrate over repl
 })
 
 test('45 seconds of 5v5 give the same positions, purchases and wave rewards through repeated stalls',()=>{
-  function opening(frames,seconds){
+  function opening(frames){
     const clock=matchClock(),g=new Match(heroes[0],{arcana:{}},null,heroes)
     g.playerActions=dt=>g.bot(g.player,dt)
-    for(let i=0;i<frames;i++){
+    for(const seconds of frames){
       const {steps}=clock.advance(seconds)
       for(let j=0;j<steps;j++)g.tick(1/tickRate)
       clock.measured(steps,steps*.5)
@@ -107,7 +107,11 @@ test('45 seconds of 5v5 give the same positions, purchases and wave rewards thro
       items:h.bag.slice(),cooldowns:h.cd.slice(),next:h.next
     }))
   }
-  assert.deepEqual(opening(60,.75),opening(2700,1/60))
+  const steady=opening(Array(2700).fill(1/60))
+  assert.deepEqual(opening(Array(60).fill(.75)),steady)
+  // A second-long draw after 40 seconds at 30 Hz, then 4 FPS.
+  // Stop exactly at 45 seconds without draining any extra frames.
+  assert.deepEqual(opening([...Array(1200).fill(1/30),1,...Array(16).fill(.25)]),steady)
 })
 
 test('the 5v5 HUD, passive gold, common spell and map timers change on the same tick',async()=>{

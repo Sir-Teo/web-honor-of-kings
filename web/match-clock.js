@@ -23,9 +23,10 @@ export function matchClock(){
   return {
     advance(seconds){
       const elapsed=Math.max(0,seconds)*tickRate
-      // A fast frame following one stall uses the ordinary batch. On
-      // consecutive slow frames we can use the measured simulation budget.
-      const limit=elapsed>=normalBatch?budget:normalBatch
+      // At 4 FPS each draw costs 7.5 ticks, leaving only half a tick
+      // per frame for old input. Use the measured budget whenever a
+      // draw consumes at least half a batch. Fast frames stay capped.
+      const limit=elapsed>=normalBatch/2?budget:normalBatch
       budget=normalBatch
       // A suspension replaces stale input time. For active frames, retire
       // this batch BEFORE bounding the debt, otherwise consecutive stalls

@@ -111,3 +111,23 @@ test('regular combat ticks land on their exact grid and partial movement steps r
     }
   }
 })
+
+test('a stall followed by 4 FPS catches up on the first affordable frame with continuous input time',()=>{
+  for(const seconds of [.15,.2,.25,.26]){
+    const clock=matchClock()
+    let now=0,ticks=0
+    for(const elapsed of [.96,seconds,seconds]){
+      now+=elapsed*1000
+      const {steps,remainder}=clock.advance(elapsed)
+      for(let i=steps-1;i>=0;i--)
+        assert.ok(Math.abs(clock.tickEnd(now,i)-++ticks*1000/tickRate)<1e-6)
+      if(ticks===8)assert.equal(now,960)
+      else assert.ok(Math.abs(now/1000-ticks/tickRate-remainder)<1e-8)
+      clock.measured(steps,steps*.5)
+    }
+  }
+  const busy=matchClock()
+  assert.equal(busy.advance(.96).steps,8)
+  busy.measured(8,40)
+  assert.equal(busy.advance(.25).steps,8)
+})
