@@ -282,7 +282,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
     if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
   }
-  if(p.oak)add('oak','Oak Bolt '+percentCharged((t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
+  if(p.oak)add('oak','Oak Bolt '+percentCharged((t-p.oak.start)/(p.oak.release-p.oak.start))+'%',skill(174,0))
   if(id===105){
     if(p.spirit>0){
       const resist='Damage −'+Math.floor(spiritReduction(p)*1000)/10+'%'

@@ -10,7 +10,7 @@ import {dianCastElapsed} from './dian-motion.js'
 import {spinInterval} from './wuyan.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {rocketWindup,blowfish} from './projectiles.js'
-import {oakLast} from './oak-bolt.js'
+import {oakDuration,oakPose,vaultDuration,vaultPose} from './yu-timing.js'
 
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
@@ -31,7 +31,8 @@ export function beginCastMotion(u,i,t,face){
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
     id===112&&i===0?blowfish.release+(grenadeOrigin[1]-grenadeOrigin[0])/30:
     id===112&&i===1?rocketWindup+(cannonOrigin[1]-cannonOrigin[0])/30:
-    id===174&&i===0?oakLast/(30*u.oak.rate):
+    id===174&&i===0?oakDuration/u.oak.rate:
+    id===174&&i===2?vaultDuration:
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===152&&i===2?winterInterval*winterPulses:0
   const pair=movingCasts[id]?.[u.action]
@@ -77,6 +78,8 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  else if(u.hero.id===174&&cast.slot===0)elapsed=oakPose(age*oakDuration/duration)
+  else if(u.hero.id===174&&cast.slot===2&&cast.duration)elapsed=vaultPose(age)
   else if(u.hero.id===112&&cast.slot<2){
     // Fit the hand throw or raised launcher to the gameplay release.
     // Play the follow-through at the original frame rate.

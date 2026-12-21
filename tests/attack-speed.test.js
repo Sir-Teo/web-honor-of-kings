@@ -56,7 +56,7 @@ test('a slowing hit drops Consort Yu below a charge and bolt threshold, with a o
   Object.assign(u,{coldUntil:3,coldAttack:.4,frostEnd:2,frostRate:.5})
   assert.equal(yuTier(u,0),0)
   assert.ok(g.cast(u,0,{x:1,y:0}))
-  assert.equal(u.oak.release,1)
+  assert.equal(u.oak.release,.66)
   const {g:match,u:yu}=duel(174)
   Object.assign(yu,{coldUntil:3,coldAttack:.4,frostEnd:2,frostRate:.5})
   assert.ok(match.cast(yu,2))

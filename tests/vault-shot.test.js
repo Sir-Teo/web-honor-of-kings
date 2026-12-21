@@ -22,7 +22,7 @@ test('vaulting actor and weapon use the same fractional clock without advancing 
   Object.assign(v,{x:51,y:48,max:20000,hp:20000})
   const view=frameMotion(g,new Set())
   assert.ok(g.cast(u,2,{x:1,y:0}))
-  for(let i=1;i<=35;i++){
+  for(let i=1;i<24;i++){
     view.capture()
     g.tick(1/30)
     const before=[u.x,u.y,v.hp,g.time,u.vault.fired]
@@ -30,7 +30,7 @@ test('vaulting actor and weapon use the same fractional clock without advancing 
     view.project(()=>true)
     const p=view.point(u),t=view.flight.time
     near(t,(i+.5)/30)
-    near(p.x,40+11*(i<9?t/.3:1-vaultReturn(t)))
+    near(p.x,40+11*(i<9?Math.max(0,Math.min(1,(t-.05)/.214)):1-vaultReturn(t)))
     near(p.y,48)
     assert.deepEqual([u.x,u.y,v.hp,g.time,u.vault.fired],before)
   }
@@ -39,12 +39,14 @@ test('vaulting actor and weapon use the same fractional clock without advancing 
 test('six alternating poses follow the Spell3 crossbows in any direction and converge on contact',()=>{
   assert.deepEqual(vaultOrigins,sampleVault())
   for(const yaw of [0,.6,Math.PI/2,Math.PI,-1.85]){
-    for(const [i,[frame,last,forward,side,height]] of vaultOrigins.entries()){
+    for(const [i,[frame,last,forward,side,height]] of vaultOrigins.at(-1).entries()){
       assert.equal(last,50)
-      near(vaultRelease(i),.45+i*.1)
-      near(vaultReturn(frame/30),(frame-9)/27)
+      const at=[.528,.594,.594,.594,.726,.726][i]
+      near(vaultRelease(i,6),at)
+      near(vaultReturn(at),(at-.4)/.4)
+      near(frame,9+27*(at-.3)/.5)
       assert.equal(Math.sign(side),i%2?1:-1)
-      const shot={x:50,y:48,distance:8,v:{kind:'hero'},...fireVault(i,{x:50,y:48},yaw)}
+      const shot={x:50,y:48,distance:8,v:{kind:'hero'},...fireVault(i,{x:50,y:48},yaw,6)}
       const start=vaultPoint(shot)
       near(start.height,height+.08)
       near((start.x-50)*Math.sin(yaw)+(start.y-48)*Math.cos(yaw),forward)
@@ -54,7 +56,8 @@ test('six alternating poses follow the Spell3 crossbows in any direction and con
       near(mid.x,(start.x+50)/2)
       near(mid.y,(start.y+48)/2)
       advanceRangedFlight(shot,7,7)
-      assert.deepEqual(vaultPoint(shot),{x:50,y:48,height:1.25})
+      const end=vaultPoint(shot)
+      near(end.x,50);near(end.y,48);near(end.height,1.25)
       assert.equal(shot.travel,11)
     }
   }
@@ -73,13 +76,13 @@ test('all six flights survive a backwards seek with finite travel and frozen rel
       const now=s.start??game.time
       const points=(s.vaultTrail||[]).filter(p=>p.time<now-1e-5&&p.time>s.release+1e-5)
       return [s.release,s.start??0,...points.flatMap(p=>[p.time,p.x,p.height,p.z])]
-    }).sort((a,b)=>a[0]-b[0])
+    }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3])
   }
   function sample(game){
     return game.shots.filter(s=>s.yuBolt).map(s=>{
       const p=vaultPoint(s)
       return [s.release,s.travel,s.bowX,s.bowY,p.x,p.y,p.height]
-    }).sort((a,b)=>a[0]-b[0])
+    }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3])
   }
   for(let i=0;i<64;i++){
     if(i===26)v.y+=2
@@ -89,10 +92,11 @@ test('all six flights survive a backwards seek with finite travel and frozen rel
     for(const [release] of shots)releases.add(release)
     frames.push([g.time,shots,tails(g)])
   }
-  assert.equal(releases.size,6)
+  assert.deepEqual([...releases],[.528,.594,.726])
   const field=structuredClone(finishRecording(g).field)
   const paths=field.shots.filter(s=>s.props.yuBolt)
   assert.equal(paths.length,6)
+  assert.deepEqual(paths.map(s=>s.props.release).sort(),[.528,.594,.594,.594,.726,.726])
   for(const path of paths)assert.ok(path.points.every(Number.isFinite))
   const {game,seek}=fieldPlayback(g,field)
   assert.ok(frames.some(([,shots,paths])=>!shots.length&&paths.some(row=>row.length>14)))

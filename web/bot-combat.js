@@ -25,7 +25,8 @@ import {noteSpeed} from './cai-yan.js'
 import {noteRelease} from './note-trail.js'
 import {slingRelease} from './gao.js'
 import {dajiRelease,soulTime} from './daji.js'
-import {yuTier} from './consort-yu.js'
+import {oakRelease} from './yu-timing.js'
+import {oakRate} from './consort-yu.js'
 import {judgmentPush,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
 import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
 
@@ -240,7 +241,7 @@ const timing={
   152:[null,[.85]],
   153:[null,[slingRelease,daggerSpeed]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
-  174:[[1,oakSpeed]],
+  174:[[oakRelease,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
   193:[[.16,32]],
   537:[null,[judgmentRelease,judgmentSpeed]]
@@ -254,7 +255,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   const dx=v.x-track.x,dy=v.y-track.y,moved=Math.hypot(dx,dy)
   if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
-  const delay=id===174?1/(1+.2*yuTier(u,g.time)):shot[0]
+  const delay=id===174?shot[0]/oakRate(u,g.time):shot[0]
   const speed=shot[1],wave=id===109&&shape(u.hero,i).reach
   // Refine the travel time once for enemies running across or away.
   let distance=d,point

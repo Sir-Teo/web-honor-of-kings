@@ -1,14 +1,16 @@
+import {oakRelease,oakPose} from './yu-timing.js'
+export {oakRelease}
 import {oakDraw} from './assets/shot-origins.js'
 import {launchPoint} from './global-shot.js'
 import {oakSpeed} from './projectiles.js'
 import {inSight} from './vision.js'
 
 const release=oakDraw.at(-1)
-export const oakRelease=release[0]/30,oakLast=release[1]
+export const oakLast=release[1]
 
 // The charge stays on Prop2 as the crossbows swing into alignment.
 function bowSample(seconds){
-  const f=Math.max(0,Math.min(release[0],seconds*30)),i=Math.floor(f)
+  const f=Math.max(0,Math.min(release[0],oakPose(seconds)*30)),i=Math.floor(f)
   const a=oakDraw[i],b=oakDraw[i+1]||a
   const at=k=>a[k]+(b[k]-a[k])*(f-i)
   return [f,oakLast,at(2),at(3),at(4)]

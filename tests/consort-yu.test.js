@@ -20,7 +20,7 @@ test('Oak Bolt travels in distance order and stops scaling down at 40%',()=>{
   v.y=55
   const line=[16,12,8,6,4,2].map(d=>g.add(1,'minion',{x:50+d,y:50},2000,0,1)).reverse()
   g.cast(u,0,aim)
-  advance(29)
+  advance(19)
   assert.ok(line.every(e=>e.hp===e.max))
   advance(4)
   assert.equal(line[0].hp,1260)
@@ -145,10 +145,37 @@ test('vault bolt travels only after its release instant and credits Vaulting Sho
     return hurt(...args)
   }
   g.cast(u,2,aim)
-  advance(14)
+  advance(17)
+  assert.ok(!g.shots.some(s=>s.yuBolt))
+  advance(1)
   const bolt=g.shots.find(s=>s.yuBolt)
-  assert.ok(Math.abs(bolt.x-(61-11/6+34*(14/30-.45)))<1e-6)
-  advance(3)
+  assert.equal(bolt.release,.594)
+  assert.ok(Math.abs(bolt.x-(61-11*(.594-.4)/.4+34*(.6-.594)))<1e-6)
+  advance(5)
   assert.deepEqual(causes,[u.hero.skills[2][0]])
   assert.ok(g.fx.some(f=>f.kind==='yuHit'))
+})
+
+test('Vaulting Shot locks in each APK volley at takeoff and releases simultaneous bolts together',()=>{
+  const volleys=[
+    [594],[594,726],[594,660,726],[594,594,660,726],
+    [528,594,594,660,726],[528,594,594,594,726,726]
+  ]
+  for(const [tier,times] of volleys.entries()){
+    const {g,u,v,advance}=setup()
+    u.bonus.speed=tier*40
+    assert.ok(g.cast(u,2,aim))
+    const cast=u.vault
+    u.bonus.speed=0
+    for(let tick=1;tick<=24;tick++){
+      advance(1)
+      const ms=tick*1000/30
+      assert.equal(cast.fired,times.filter(t=>t<=ms).length)
+      assert.equal(!!cast.impact,ms>=300)
+      if(ms<50||ms===800)assert.equal(u.x,50)
+      if(ms>=264&&ms<=400)assert.equal(u.x,v.x)
+      assert.equal(!!u.vault,ms<800)
+    }
+    assert.equal(u.vaultSpeed,4.8)
+  }
 })

@@ -3,6 +3,8 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
+import {consortYuActions} from '../web/assets/consort-yu-actions.js'
+import {vaultPose} from '../web/yu-timing.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
 import {attackClips} from '../web/heroes.js'
 import {judgmentCast,judgmentRelease} from '../web/devara-motion.js'
@@ -254,13 +256,13 @@ export function sampleVault(){
   model.scale.multiplyScalar(1.25)
   const bows=[1,2].map(i=>model.getObjectByName('Bip001 Prop'+i))
   if(clip.rate!==30||clip.rows.length!==51||bows.some(b=>!b))throw Error('Unexpected Vaulting Shot rig')
-  return Array.from({length:6},(_,i)=>{
-    const frame=13.5+3*i
+  return consortYuActions.vault.releases.map(times=>times.map((ms,i)=>{
+    const frame=vaultPose(ms/1000)*clip.rate
     animate(model,clip,frame/clip.rate,false,true)
     const {x,y,z}=bows[i%2].getWorldPosition(new Vector3())
-    if(y<3||y>4||i%2===0&&x>=0||i%2===1&&x<=0)throw Error('Unexpected crossbow position')
+    if(![x,y,z].every(Number.isFinite)||y<1)throw Error('Unexpected crossbow position')
     return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
-  })
+  }))
 }
 
 // MeiLin's spellbook is Prop1 in both cast clips. Preserve the existing

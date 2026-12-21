@@ -1,3 +1,4 @@
+import {oakPose,vaultPose,oakDuration,vaultDuration} from '../web/yu-timing.js'
 import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -37,6 +38,8 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
           const clip=await motion(legacy?'legacy':id,name)
           for(let f=0;f<clip.rows.length-1;f++){
             const time=f/clip.rate
+            const yu=id===174&&slot!==1
+            if(yu&&time>(slot===0?oakDuration:vaultDuration))break
             const pull=name==='Spell1_atk'?(1.2-time)*2:name==='Spell1_run'?time*2-1.6:0
             const remaining=id===193&&slot===1?1-index%2:Math.max(0,normalLength-index-1)
             const {zoom,rise}=stageFraming(id,slot,time,aspect,Math.min(1,Math.max(0,pull)),remaining)
@@ -49,7 +52,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
               camera.updateMatrixWorld()
             }
             camera.updateProjectionMatrix()
-            animate(model,clip,time,legacy)
+            animate(model,clip,yu?(slot===0?oakPose(time):vaultPose(time)):time,legacy)
             if(id===193){
               model.suit.visible=name.endsWith('_Suit')
               if(slot===1&&!remaining)groundTempest(model.dashRoot.position,f,model.suit.visible)

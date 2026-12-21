@@ -75,7 +75,7 @@ async function main(){
       assert.equal(await p.evaluate(()=>observed.charge),1.4)
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
-      assert.match(await p.textContent('.pauseMenu dl'),/Oak Bolt charge0.71sVaulting Shot bolts3/)
+      assert.match(await p.textContent('.pauseMenu dl'),/Oak Bolt charge0.47sVaulting Shot bolts3/)
       await press('#resume')
       await cast(1)
       await p.waitForFunction(()=>g.player.winds>g.time&&shown('Circle_a_0006'))

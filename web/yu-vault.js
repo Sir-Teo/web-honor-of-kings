@@ -157,11 +157,12 @@ export async function vaultLayers(scene,data,low,loader){
     const target={x:0,z:2.15*span,height:.8}
     jump(t-vaultContact,0,0,0,q,reduced,.62)
     if(t>=vaultContact)contact(t,0,target.z,reduced,.5)
-    for(let i=0;i<vaultOrigins.length;i++){
-      const at=vaultRelease(i),elapsed=t-at
+    const volley=vaultOrigins.at(-1)
+    for(let i=0;i<volley.length;i++){
+      const at=vaultRelease(i,volley.length),elapsed=t-at
       if(elapsed<0)break
       const duration=12*vaultReturn(at)/vaultSpeed,age=elapsed-duration
-      const [,,forward,side,height]=vaultOrigins[i]
+      const [,,forward,side,height]=volley[i]
       const start={x:-side/1.25,height:height/1.25,z:forward/1.25}
       if(age>=0){
         if(!reduced)ribbon(start,target,duration,age,q,.58)

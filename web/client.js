@@ -30,6 +30,7 @@ import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
+import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose} from './yu-timing.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
@@ -478,6 +479,7 @@ function draft(library=false,setup){
     const hammerCombo=pick.id===117&&skillSlot===0
     const spinning=pick.id===114&&skillSlot===2
     const starCombo=pick.id===538&&skillSlot===2
+    const yu=pick.id===174&&(skillSlot===0||skillSlot===2)
     const song=pick.id===184&&(skillSlot===0||skillSlot===2)
     // The last streak leaves the screen just as Atk3 ends. Ease back
     // on the resting pose without slowing the gun or looping the clip.
@@ -489,6 +491,7 @@ function draft(library=false,setup){
       const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
         thunderDuration(length,legacyPreview,attackIndex):
         song?(skillSlot===0?hymnDuration:tuneDuration):
+        yu?(skillSlot===0?oakDuration:yuDuration):
         spinning?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
@@ -500,7 +503,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -548,7 +551,7 @@ function draft(library=false,setup){
     // Oak Bolt travels almost directly at the default camera. Follow
     // the draw from the side while preserving the player's manual turn.
     const oak=pick.id===174&&preview&&skillSlot===0&&!reduced.matches?
-      Math.max(0,Math.min(1,(t-.38)*2.4,(2.08-t)*2)):0
+      Math.max(0,Math.min(1,(t-.15)*2.4,(oakDuration-t)*3)):0
     // Rise during Gao's windup so the flat landing blades face the
     // camera. Keep the view steady through their staggered releases.
     const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
@@ -592,6 +595,7 @@ function draft(library=false,setup){
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.

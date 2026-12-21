@@ -34,7 +34,8 @@ import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient} from './roaming.js'
-import {yuTier} from './consort-yu.js'
+import {oakRelease} from './yu-timing.js'
+import {yuTier,oakRate} from './consort-yu.js'
 import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
 import {spearCount} from './ying.js'
 import {spearGuide} from './spear-guide.js'
@@ -170,7 +171,7 @@ function stats(g){
   }
   if(p.hero.id===174){
     const tier=yuTier(p,g.time)
-    list.push(['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
+    list.push(['Oak Bolt charge',+(oakRelease/oakRate(p,g.time)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=fountainSpeed(p,g.time)

@@ -19,9 +19,9 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 const data=JSON.parse(readFileSync('web/assets/oak.json'))
 test('the Oak Bolt emitter follows the APK Prop2 bone up to its vertical snap',()=>{
   assert.deepEqual(oakDraw,sampleOak())
-  assert.equal(oakRelease,1)
-  assert.ok(oakBow(29/30).height-oakBow(1).height>.4)
-  close(oakBow(29.5/30).height,(oakDraw[29][4]+oakDraw[30][4])/2)
+  assert.equal(oakRelease,.66)
+  assert.ok(oakBow(.66*29/30).height-oakBow(.66).height>.4)
+  close(oakBow(.66*29.5/30).height,(oakDraw[29][4]+oakDraw[30][4])/2)
   const u={x:10,y:45}
   for(const v of [{x:1,y:0},{x:0,y:-1},{x:-.6,y:.8}]){
     const p=oakCharge(u,v,1),b={...u,v,distance:0,reach:18}
@@ -77,19 +77,20 @@ test('Oak Bolt releases on the exact combat tick and draws smooth frames without
     view.project(()=>true)
     return view.flight.oakBolts[0]
   }
-  for(let i=0;i<29;i++)step()
+  for(let i=0;i<19;i++)step()
   assert.equal(sample(.032),undefined)
   step()
   const b=g.oakBolts[0]
-  close(b.distance,0)
+  const residual=32*(20/30-.66)
+  close(b.distance,residual)
   for(const hz of [60,90,120]){
     const f=sample(1/hz)
-    close(f.distance,32/hz)
-    close(f.x,45+32/hz)
-    assert.equal(b.distance,0)
+    close(f.distance,residual+32/hz)
+    close(f.x,45+residual+32/hz)
+    close(b.distance,residual)
     assert.equal(target.hp,2000)
   }
-  close(sample(.03).distance,.96)
+  close(sample(.03).distance,residual+.96)
   assert.equal(target.hp,2000)
   step()
   assert.equal(target.hp,1260)
@@ -152,14 +153,14 @@ test('Oak Bolt draws the charge, flash and piercing impacts again after a revers
     captureFrame(g)
     frames.push([g.time,draw()])
   }
-  assert.ok(frames[17][1].includes('YuJi/ring'))
-  assert.ok(frames[22][1].includes('YuJi/star'))
-  assert.ok(frames[35][1].includes('baoguang'))
-  assert.ok(frames[35][1].filter(n=>n==='Ray_a_0002').length>=2)
+  assert.ok(frames[10][1].includes('YuJi/ring'))
+  assert.ok(frames[15][1].includes('YuJi/star'))
+  assert.ok(frames[28][1].includes('baoguang'))
+  assert.ok(frames[28][1].filter(n=>n==='Ray_a_0002').length>=2)
   assert.deepEqual(frames.at(-1)[1],[])
   const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
   const replay=await particles(t,game)
-  for(const i of [59,35,22,17,22,35,59]){
+  for(const i of [59,28,15,10,15,28,59]){
     const [time,expected]=frames[i]
     seek(time,0)
     assert.deepEqual(replay(),expected,'tick '+(i+1))

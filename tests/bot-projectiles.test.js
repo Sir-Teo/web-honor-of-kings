@@ -49,7 +49,8 @@ test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
   g.scout(bot,{x:35,y:50},5,2)
   bot.y=51
   cast(0)
-  tick(30)
+  tick(19)
+  assert.ok(g.player.oak)
   assert.equal(bot.y,51)
   tick(17)
   assert.ok(bot.y>51.7)

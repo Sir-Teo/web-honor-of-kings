@@ -16,7 +16,7 @@ import {noteFrame} from './cai-yan.js'
 import {slingFrame} from './gao.js'
 import {judgmentStep} from './devara.js'
 import {featherFrame} from './garuda.js'
-import {vaultContact,vaultReturn} from './vault-shot.js'
+import {vaultApproach,vaultReturn} from './yu-timing.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
@@ -66,7 +66,7 @@ export function frameMotion(game,hidden){
         if(!origin||hidden?.has(u))return u
         if(!impact&&(!target?.hp||target.life!==life||hidden?.has(target)))return u
         const age=game.time+(game.time-start)*fraction-u.vault.start
-        const k=impact?1-vaultReturn(age):Math.min(1,age/vaultContact)
+        const k=impact?1-vaultReturn(age):vaultApproach(age)
         const end=impact||target
         s.x=origin.x+(end.x-origin.x)*k
         s.y=origin.y+(end.y-origin.y)*k

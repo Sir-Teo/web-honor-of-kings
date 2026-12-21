@@ -34,7 +34,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
     const marksman=id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
-    assert.equal(u.busy,marksman??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65))
+    assert.equal(u.busy,marksman??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
@@ -48,6 +48,11 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
       assert.ok(Math.abs(pose(.1).elapsed*clip.rate-9)<1e-6)
       assert.ok(Math.abs(pose(.2).elapsed*clip.rate-18)<1e-6)
       assert.ok(Math.abs(pose(.3).elapsed*clip.rate-21)<1e-6)
+    }else if(id===174&&i===0){
+      assert.equal(pose(.66).elapsed,1)
+    }else if(id===174&&i===2){
+      assert.equal(pose(.3).elapsed,.3)
+      assert.equal(pose(.8).elapsed,1.2)
     }else if(id===129&&i>0){
       assert.ok(Math.abs(pose(i===1?.3:.5).elapsed*clip.rate-(i===1?7:14))<1e-6)
     }else if(id===193&&i<2){
@@ -119,12 +124,12 @@ test('Oak Bolt keeps the draw and recovery at the launch speed through all six t
     const {g,u,clip,pose}=cast(174,0,{x:1,y:0},40*tier)
     const rate=1+.2*tier
     assert.equal(u.oak.rate,rate)
-    assert.equal(u.castMotion.duration,(clip.rows.length-1)/(clip.rate*rate))
+    assert.equal(u.castMotion.duration,1.6/rate)
     assert.ok(Math.abs(pose(u.oak.release).elapsed*clip.rate-30)<1e-6)
     u.bonus={speed:0}
     for(let i=0;i<Math.ceil(u.busy*30)+4;i++)g.tick(1/30)
     assert.ok(g.time>u.busy&&!u.oak)
-    assert.ok(Math.abs(pose(g.time).elapsed-g.time*rate)<1e-6)
+    assert.ok(Math.abs(pose(g.time).elapsed-(1+1.5*(g.time*rate-.66)/.94))<1e-6)
     assert.equal(pose(g.time).yaw,Math.PI/2)
     g.attack(u,g.heroes[5])
     assert.equal(pose(g.time),undefined)

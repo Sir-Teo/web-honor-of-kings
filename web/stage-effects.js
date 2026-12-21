@@ -33,7 +33,8 @@ import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
 import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
-import {oakBow,oakRelease,oakLast} from './oak-bolt.js'
+import {oakDuration,vaultDuration} from './yu-timing.js'
+import {oakBow,oakRelease} from './oak-bolt.js'
 import {oakSpeed} from './projectiles.js'
 import {shape} from './aim.js'
 
@@ -89,10 +90,10 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
   const base=Math.min(1,aspect*1.14)
   if(slot==null)return {zoom:base,rise:0}
   if(slot===2){
-    const amount=ramp(t*8)*ramp((1.45-t)*3)
+    const amount=ramp(t*8)*ramp((vaultDuration-t)*3)
     return {zoom:base-(base-.53)*amount,rise:1.12*amount}
   }
-  const amount=fade(t,slot===0?oakLast/30:windsDuration)
+  const amount=fade(t,slot===0?oakDuration:windsDuration)
   const zoom=Math.min(.9,aspect*(slot===0?.77:.87))
   return {zoom:base-(base-zoom)*amount,rise:0}
 }
