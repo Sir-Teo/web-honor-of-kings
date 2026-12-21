@@ -23,6 +23,7 @@ export function buildStats(record){
 const passiveTimers={1127:'curtainReady',1227:'manaShieldReady',1337:'reviveReady'}
 export function itemTimer(g,u,item){
   if(!item||u.team!==g.player.team)return ''
+  if(u.inactiveRoam===item.id)return ''
   if(item.roam?.skill)return Math.ceil(roamCooldown(g,u))||''
   const ready=actives[item.id]?.ready||passiveTimers[item.id]
   return ready&&u[ready]>g.time?Math.ceil(u[ready]-g.time):''
@@ -79,15 +80,18 @@ function row(panel,g,u){
     for(let i=0;i<slots.length;i++){
       const index=u.bag[i],item=items[index]
       cooldowns[i](itemTimer(g,u,item))
-      if(bag[i]===index)continue
-      bag[i]=index
+      const inactive=item&&u.inactiveRoam===item.id
+      const state=inactive?-index-1:index
+      if(bag[i]===state)continue
+      bag[i]=state
       const img=slots[i]
       img.hidden=!item
-      if(item){img.src=item.icon;img.alt=item.name}
+      img.parentElement.classList.toggle('roamInactive',!!inactive)
+      if(item){img.src=item.icon;img.alt=item.name+(inactive?' · Inactive':'')}
       else{img.removeAttribute('src');img.alt=''}
     }
     if(stats){
-      const key=[u.level,u.common,...u.ranks,...u.bag].join(',')
+      const key=[u.level,u.common,u.inactiveRoam,...u.ranks,...u.bag].join(',')
       if(key!==build){
         build=key
         buildStats(u).forEach((value,i)=>values[i](value))

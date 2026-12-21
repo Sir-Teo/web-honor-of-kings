@@ -377,3 +377,25 @@ test('reuse preserves all fifteen planned bot ranks and ignores illegal orders',
   data.heroes[5].botOrder[0]=2
   assert.equal(draftFromReport(restoreReport(data)).botLoadouts.orders[g.heroes[5].hero.id],undefined)
 })
+
+test('disabled roaming gear keeps its slot and gold value without adding stats in a saved match',async()=>{
+  const {buildStats}=await import('../web/live-score.js')
+  const {gearReport}=await import('../web/gear-report.js')
+  const g=new Match(heroes[0]),[u,a]=g.heroes
+  const base=buildStats(u)
+  u.gold=3000
+  const i=indexOf(1724)
+  assert.ok(purchase(u,i))
+  assert.ok(buildStats(u)[0]>base[0])
+  assert.ok(purchase(a,indexOf(1701)))
+  assert.equal(gearReport(g,i,true).state,'Inactive')
+  assert.deepEqual(buildStats(u),base)
+  g.winner=0
+  const record=JSON.parse(JSON.stringify(snapshot(g)))
+  const restored=restoreReport(record).player
+  assert.deepEqual(restored.bag,[i])
+  assert.equal(wealth(restored),3000)
+  assert.deepEqual(buildStats(restored),base)
+  delete record.heroes[0].inactiveRoam
+  assert.ok(buildStats(restoreReport(record).player)[0]>base[0])
+})

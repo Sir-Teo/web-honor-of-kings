@@ -4,7 +4,7 @@ import {skillDetails,skillRanks} from './skill-details.js'
 import {equippedSpell} from './common.js'
 import {passiveDetails,spearValues} from './passive-details.js'
 import {pageFor,bonuses} from './arcana.js'
-import {buildFor,indexOf,refreshGear} from './equipment.js'
+import {items,buildFor,indexOf,refreshGear} from './equipment.js'
 import {shadowRank,shadowCooldown} from './gao.js'
 
 function previewUnit(hero,settings,withArcana){
@@ -19,12 +19,12 @@ function baseUnit(hero,arcana){
 
 // Rebuild only from fields shared by the scoreboard and saved reports.
 // Never inspect transient buffs, cooldown timers or a player's planned build.
-export function reportUnit({hero,level,bag,arcana,common,ranks},base=false){
+export function reportUnit({hero,level,bag,arcana,common,ranks,inactiveRoam},base=false){
   // An empty page grants no bonuses but keeps the hero's level defenses.
   const u=baseUnit(hero,base?[]:arcana||[])
   u.level=level
   u.common=common
-  if(!base)u.bag=bag.slice()
+  if(!base)u.bag=inactiveRoam?bag.filter(i=>items[i].roam?.id!==inactiveRoam):bag.slice()
   if(ranks)u.ranks=ranks.slice()
   refreshGear(u)
   return u

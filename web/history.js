@@ -27,6 +27,7 @@ export function snapshot(g,finished=Date.now()){
     towers:[0,1].map(team=>g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length),
     heroes:g.heroes.map(u=>({
       hero:u.hero.id,lane:u.hero.lane,team:u.team,level:u.level,bag:u.bag.map(i=>items[i].id),
+      inactiveRoam:u.inactiveRoam,
       botOrder:u===g.player?undefined:u.skillOrder?.slice(),
       buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
@@ -147,7 +148,8 @@ export function restoreReport(record){
     check(h.bag.length<=6)
     const bag=h.bag.map(id=>indexOf(id)).filter(i=>i>=0)
     const jungle=bag.map(i=>items[i].jungle).find(Boolean)
-    return {...details(h,time),jungle,hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
+    const inactiveRoam=bag.map(i=>items[i].roam).find(r=>r&&r.id===h.inactiveRoam)?.id
+    return {...details(h,time),jungle,inactiveRoam,hero:assigned(hero(h.hero),h.lane),team:team(h.team),bag,level:number(h.level),value:number(h.value),
       kills:number(h.kills),deaths:number(h.deaths),assists:number(h.assists),
       damage:number(h.damage),taken:number(h.taken),healing:number(h.healing??0),structureDamage:number(h.structureDamage)}
   })

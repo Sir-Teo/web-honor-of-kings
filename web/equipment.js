@@ -225,6 +225,7 @@ function applyGear(u,bag){
   const group=roamGroups.get(u)
   const roam=!group||group.owner===u?u.ownedRoam:undefined
   u.roam=roam
+  u.inactiveRoam=roam?undefined:u.ownedRoam?.id
   for(const i of bag){
     if(items[i].roam&&!roam)continue
     for(const [k,v] of Object.entries(items[i].stats))

@@ -12,7 +12,14 @@ import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
 export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
-  const note=item=>item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
+  const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
+  function note(item){
+    if(inactive(item)){
+      const owner=game?.heroes.find(h=>h.team===player.team&&h.roam)
+      return (owner?.hero.name||'An ally')+' has priority. Only the holder with the least total gold gets roaming bonuses. '+item.note
+    }
+    return item.id===1337&&player?sanctuaryStatus(player,time)+' · '+item.note:item.note
+  }
   let focus=-1,scroll=0,origin=-1,preview=-1,showPlan=false,planSlot
   let category='All',selected=-1,editing=prepare,slot=0
   let grade='',target=-1,part=-1,occurrence=0
@@ -160,7 +167,7 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
   }
   function description(item,deal){
     const queued=player.preorder===item.id
-    const reason=deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
+    const reason=inactive(item)?'Your item activates when you have less gold than the other holders.':deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
       deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?'Inventory full · Select an item in your bag to sell it.':
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
@@ -376,10 +383,10 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       return
     }
     const item=items[player.bag[selected]]
-    footer.innerHTML=`<p>${player.bag.length}/6 · ${item?item.name:player.bag.map(i=>items[i].name).join(' · ')||'Inventory'}</p>
+    footer.innerHTML=`<p>${player.bag.length}/6 · ${item?(inactive(item)?'Inactive · ':'')+item.name:player.bag.map(i=>items[i].name).join(' · ')||'Inventory'}</p>
     <div class="inventory">${Array.from({length:6},(_,slot)=>{
       const entry=items[player.bag[slot]]
-      return entry?`<button data-frame="${tier(entry)}" aria-label="${entry.name}" aria-pressed="${selected===slot}">${icon(entry)}</button>`:'<span></span>'
+      return entry?`<button data-frame="${tier(entry)}" ${inactive(entry)?'class="roamInactive"':''} aria-label="${entry.name}${inactive(entry)?' · Inactive':''}" aria-pressed="${selected===slot}">${icon(entry)}</button>`:'<span></span>'
     }).join('')}${item?`<button id="sell">Sell +${resale(player.bag[selected])}</button>`:''}</div>`
     if(!item){
       footer.prepend(toggle)

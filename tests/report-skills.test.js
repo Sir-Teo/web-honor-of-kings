@@ -40,9 +40,14 @@ test('only public report fields affect the preview, including upgrades to common
   const report=reportSkills(u)
   assert.ok(report.spell.cd<60)
   assert.deepEqual(reportSkills(new Proxy(u,{get(o,k){
-    assert.ok(['hero','level','ranks','arcana','common','bag'].includes(k),k)
+    assert.ok(['hero','level','ranks','arcana','common','bag','inactiveRoam'].includes(k),k)
     return o[k]
   }})),report)
+  // The public warning changes the gear used for scaling, even when
+  // the same item is still listed as owned on the scoreboard.
+  const support={...u,bag:[...u.bag,indexOf(1724)]}
+  assert.notDeepEqual(reportSkills(support),report)
+  assert.deepEqual(reportSkills({...support,inactiveRoam:1724}),report)
   assert.equal(reportSkills({...u,common:'smite',bag:[indexOf(1531)]}).spell.name,'Smite Aura')
 })
 

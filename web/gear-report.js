@@ -10,7 +10,7 @@ export function gearReport(g,i,owned=false){
   let state
   if(owned){
     if(!p.bag.includes(i))return
-    state='Equipped'
+    state=p.inactiveRoam===item.id?'Inactive':'Equipped'
   }else if(deal.needsSlot)state='Inventory full'
   else if(deal.swapWait)state='Switch in '+Math.ceil(deal.swapWait)+'s'
   else if(!deal.allowed)return
