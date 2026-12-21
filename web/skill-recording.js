@@ -30,7 +30,7 @@ const skills={
   193:{tempestDash:s=>({end:s.end})},
   537:{
     lightningDash:s=>({start:point(s.start)}),
-    thunderCast:s=>({at:s.at,action:s.action,yaw:s.yaw,legacy:s.legacy,length:s.length,
+    thunderCast:s=>({at:s.at,follow:s.follow,action:s.action,yaw:s.yaw,legacy:s.legacy,length:s.length,
       origin:s.origin&&point(s.origin)})
   },
   538:{star:s=>s.preview?{...start(s),dir:point(s.dir),preview:true}:null}

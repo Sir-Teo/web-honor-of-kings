@@ -84,7 +84,7 @@ async function main(){
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.72,'other_bo_50_1']]],
         ['Cai Yan',184,[[.4,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.2,'other_bo_06']]],
         ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
-        ['Consort Yu',174,[[1.28,'Ray_a_0022'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
+        ['Consort Yu',174,[[1.12,'Ray_a_0022'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
         ['Daji',109,[[.68,'ms_CPgt_wlt_130'],[.72,'ms_CPgt_wlt_124'],[.57,'ms_CPgt_wlt_124']]],
         ['Liu Shan',114,[[.88,'ms_CPgt_zy_243'],[.63,'ms_CPgt_zy_232'],[1.26,'ms_CPgt_zy_246']]]
       ]){
@@ -164,15 +164,21 @@ async function main(){
             await p.evaluate(()=>window.sample=3.8)
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
           }
+          if(id===174&&i===0){
+            // At 660 ms plus 18 units at 32 per second, impact replaces flight.
+            await p.evaluate(()=>window.sample=1.28)
+            await p.waitForFunction(()=>stageState.t===1.28&&stageState.visible.includes('Ray_a_0002'))
+            assert.ok(!await p.evaluate(()=>stageState.visible.includes('Ray_a_0022')))
+          }
           if(id===537&&i===0)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),dash.trace.name))
           if(id===537&&i===1){
-            for(const [t,orb,glow] of [[.65,true,true],[.94,true,true],[1.4,false,true],[1.56,false,false]]){
+            for(const [t,orb,glow] of [[.38,true,false],[.45,true,true],[.61,true,true],[1.07,false,true],[1.23,false,false]]){
               await p.evaluate(t=>window.effectAge=window.sample=t,t)
               await p.waitForFunction(t=>stageState.t===t,t)
               const names=await p.evaluate(()=>stageState.visible)
               assert.equal(names.includes('tuan'),orb)
               assert.equal(names.includes(echo.judgment.ring.name),glow)
-              if(process.env.CAPTURE&&t===.94)await p.screenshot({path:'.work/judgment-stage-'+width+'.jpg'})
+              if(process.env.CAPTURE&&t===.61)await p.screenshot({path:'.work/judgment-stage-'+width+'.jpg'})
             }
           }
           if(id===537&&i===2){

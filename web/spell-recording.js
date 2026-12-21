@@ -57,6 +57,7 @@ export function spellRecorder(units){
     if(s.detonate&&!path.detonate){
       path.stopped=t
       path.detonate=s.detonate
+      if(key==='judgments'&&s.center)path.blast={...s.center}
     }
     const keys=motion[key]
     if(!keys.length)return
@@ -113,7 +114,11 @@ function position(path,time,floor){
     const n=j+1+i
     s[keys[i]]=f?p[n]+f*(p[n+stride]-p[n]):p[n]
   }
-  if(time>=path.stopped)s.detonate=path.detonate
+  if(key==='judgments'&&s.start!=null)s.age=(time-s.start)*1000
+  if(time>=path.stopped){
+    s.detonate=path.detonate
+    if(path.blast)s.center=path.blast
+  }
   if(s.flight){
     const {lateral,drop,back=0}=s.flight,side=lateral*s.left
     s.flight={lateral,drop,back,x:s.x+s.v.y*side-s.v.x*back*s.left,

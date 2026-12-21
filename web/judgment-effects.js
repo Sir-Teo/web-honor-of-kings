@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {judgmentDelay,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
+import {judgmentDelay,judgmentRadius,judgmentRelease,judgmentFlight,judgmentRecovery} from './judgment.js'
 import {judgmentOrigins} from './assets/shot-origins.js'
 
 // Both tuan emitters face the camera. The impact also drives a separate
@@ -35,10 +35,10 @@ export async function judgmentLayers(scene,{travel,burst,ring}){
     mesh.rotateZ(angle)
     return mesh
   }
-  function flight(x,z,age,remaining,rotation,reduced,scale=1,height=travel.height){
+  function flight(x,z,age,remaining,rotation,reduced,scale=1,height=travel.height,center){
     if(remaining>0){
-      const alpha=reduced?.48:.25+.48*(1-remaining/judgmentDelay)
-      ground(x,z,scale,1,alpha).set(0xffc14b)
+      const alpha=reduced?.48:.25+.48*(1-Math.min(1,remaining/judgmentDelay))
+      ground(center?.x??x,center?.y??z,scale,1,alpha).set(0xffc14b)
     }
     const m=billboard(x,height,z,rotation,travel.angle,1)
     m.material.color.setScalar(burst.orb.gain)
@@ -62,11 +62,11 @@ export async function judgmentLayers(scene,{travel,burst,ring}){
     }
   }
   function preview(time,rotation,reduced,legacy){
-    // Show a nine-unit shot, compressed to fit the hero selection stage.
-    const age=time-judgmentRelease,duration=9/judgmentSpeed,remaining=duration+judgmentDelay-age
-    if(age<0)return
+    // Keep the full-range timing while fitting the path to the stage.
+    const age=time-judgmentRelease,duration=judgmentFlight-judgmentRelease,remaining=judgmentRecovery-time
+    if(age< -1e-8)return
     const [,,forward,side,height]=judgmentOrigins[legacy?1:0]
-    const scale=.56,k=Math.max(0,1-age/duration)
+    const scale=.56,k=Math.max(0,1-Math.max(0,age)/duration)
     // Devara's two mirrored rigs share an unmirrored parent for effects.
     const z=forward*k/1.25+1.8*(1-k),x=side*k/1.25
     const y=height*k/1.25+travel.height*Math.sqrt(scale)*(1-k)

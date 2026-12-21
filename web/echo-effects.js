@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {judgmentLayers} from './judgment-effects.js'
-import {dashDuration} from './devara-motion.js'
+import {dashDuration,echoRadius,echoRise} from './devara-motion.js'
 import {judgmentPoint} from './devara.js'
 import {inSight} from './vision.js'
 
@@ -31,9 +31,9 @@ export async function echoPools(scene,data){
 }
 
 export function ascent(place,t,yaw,reduced=false){
-  const k=Math.min(1,t*6,(1.5-t)*5)
+  const k=Math.min(1,t*6,(echoRise-t)*5)
   const pulse=reduced?.5:(t%.3)/.3
-  const radius=2+2*(1.5-t)
+  const radius=2+2*(echoRise-t)
   place('rim',0,.15,0,2*radius,.65*k,-Math.PI/2)
   place('rise',0,.18,0,(2.5+1.5*pulse)*k,.62*(1-.7*pulse),-Math.PI/2,reduced?0:t*3)
   // Spell03_w's weapon pivot sits 2.19 units up and .62 behind the caster.
@@ -42,7 +42,7 @@ export function ascent(place,t,yaw,reduced=false){
 }
 
 export function landing(place,a,reduced=false){
-  const k=1-a,r=reduced?6:6*Math.sqrt(a)
+  const k=1-a,r=echoRadius*(reduced?1:Math.sqrt(a))
   place('cracks',0,.13,0,2.15,.9*k,-Math.PI/2)
   place('spread',0,.22,0,r/.35,.86*k,-Math.PI/2)
   // The export includes the landing transform and per-vertex tip fades.
@@ -83,12 +83,12 @@ export async function echoEffects(scene,game,camera){
       if(!reduced&&cast?.origin&&t-cast.at<.46&&
         (hero.team===game.player.team||inSight(game,cast.origin,game.player.team)))
         dashTraces(at(cast.origin),t-cast.at,cast.legacy,cast.yaw,cast.length)
-      if(hero.rising>t)ascent(at(hero),Math.max(0,1.5+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
+      if(hero.rising>t)ascent(at(hero),Math.max(0,echoRise+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
       if(hero.legacyUntil>t)at(hero)('aura',0,.13,0,1.25,.6*Math.min(1,(hero.legacyUntil-t)*4),-Math.PI/2,reduced?0:t*1.6)
     }
     for(const p of flight.judgments){
       const {x,y,height}=judgmentPoint(p,pools.judgment.height)
-      pools.judgment.flight(x,y,flight.time-p.release,p.detonate?p.detonate-t:0,camera.quaternion,reduced,1,height)
+      pools.judgment.flight(x,y,flight.time-p.release,p.detonate?Math.max(0,p.detonate-flight.time):0,camera.quaternion,reduced,1,height,p.center)
     }
     for(const f of game.fx){
       if(!(f.echo||f.judgment)||!visible(f.p)||!inSight(game,f.p,game.player.team))continue

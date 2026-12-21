@@ -1,4 +1,5 @@
 import {inSight} from './vision.js'
+import {judgmentRadius} from './judgment.js'
 import {judgmentPoint} from './devara.js'
 
 export function thunderEffects(ctx){
@@ -17,11 +18,11 @@ export function thunderEffects(ctx){
     if(!layered)for(const p of flight.judgments){
       ctx.save()
       if(p.detonate){
-        ctx.translate(...screen(p))
+        ctx.translate(...screen(p.center??p))
         ctx.scale(s,s*aspect)
         ctx.rotate(t*5)
         ctx.globalAlpha=.82
-        sprite(ring,5.2)
+        sprite(ring,judgmentRadius*1.3)
         ctx.globalAlpha=.38
         sprite(core,.7+4*(p.detonate-t))
       }else{

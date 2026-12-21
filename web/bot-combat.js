@@ -28,7 +28,8 @@ import {slingRelease} from './gao.js'
 import {dajiRelease,soulTime} from './daji.js'
 import {oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
-import {judgmentPush,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
+import {judgmentPush} from './devara.js'
+import {judgmentRadius,judgmentBlastTime} from './judgment.js'
 import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
@@ -168,6 +169,7 @@ export function rotation(g,u,v,d){
 
 export function inPosition(u,v,d,i,reach=u.range){
   const id=u.hero.id
+  if(id===537&&i===1&&d>shape(u.hero,i).reach+judgmentRadius)return false
   if(id===537&&i===1&&v.sector){
     // Divine Judgment can knock an entire pack out of its pursuit
     // area. Simulate the push against the same terrain before casting.
@@ -245,7 +247,7 @@ const timing={
   174:[[oakRelease,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
   193:[[.16,32]],
-  537:[null,[judgmentRelease,judgmentSpeed]]
+  537:[null,[0,judgmentBlastTime]]
 }
 export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return
@@ -261,7 +263,8 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
   for(let step=0;step<(speed||wave?2:1);step++){
-    const flight=speed===rocketContact?rocketContact(null,distance-rocketBox.front):
+    const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
+      speed===rocketContact?rocketContact(null,distance-rocketBox.front):
       wave?soulTime(distance/wave):speed?distance/speed:0
     const seconds=delay+flight
     point={x:v.x,y:v.y}

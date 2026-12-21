@@ -1,6 +1,8 @@
 import {devaraActions} from './assets/devara-actions.js'
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
-import {judgmentCast,judgmentRelease,dashDuration} from './devara-motion.js'
+import {dashDuration,echoRise,echoRadius} from './devara-motion.js'
+import {judgmentGuide,judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
+export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 export {thunderHands,judgmentRelease}
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
@@ -14,7 +16,6 @@ import {destination} from './lu-bu.js'
 
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
-export const judgmentRadius=4,judgmentDelay=.35,judgmentSpeed=25
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
@@ -23,7 +24,7 @@ export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
-const {attacks,waves,dash}=devaraActions
+const {attacks,waves,dash,echo,judgment}=devaraActions
 const boltSpeed=devaraActions.boltSpeed/1000
 export const inPunchRange=(u,v,t)=>dist(u,v)<=attacks[u.thunderHit>t&&unit(v)?3:0].close/1000
 
@@ -184,7 +185,7 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
   const t=g.time,rank=u.ranks[i]-1,magic=u.magic||0
   u.thunderCast={action:u.action,at:t,yaw:Math.atan2(v.x,v.y),legacy:u.legacyUntil>t}
   if(i<2){
-    u.thunderHit=t+5;u.next=t
+    u.thunderHit=t+devaraActions.enhancedWindow/1000;u.thunderUntil=0;u.next=t
     if(u.legacyUntil>t)u.range=u.hero.range+3
     const spec=shape(u.hero,i),power=thunderDamage(u,i)
     if(!i){
@@ -195,18 +196,19 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set(),dir:v}
       shield(thunderShield(u),2.5)
     }else{
-      u.busy=t+judgmentCast
-      g.judgments.push(prepareShot(g,{...start,v,u,legacy:u.thunderCast.legacy,
-        left:spec.reach,width:spec.width,power,hit},judgmentRelease))
+      u.busy=t+judgmentRecovery
+      g.judgments.push(prepareShot(g,{...start,v,u,start:t,legacy:u.thunderCast.legacy,
+        contact:null,detonate:null,center:null,power,hit},judgmentRelease))
+      u.shotReady=u.busy
     }
     return
   }
-  u.rising=t+1.5
+  u.rising=t+echoRise
   u.indomitable=Math.max(u.indomitable||0,u.rising)
-  u.busy=u.rising;u.landing=start
+  u.busy=t+echo.recovery/1000;u.landing=start
   const struck=new Set()
-  for(let j=0;j<5;j++)g.later(u,j*.3,()=>{
-    const enemies=g.enemies(u,8).filter(unit).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||
+  for(let j=0;j<5;j++)g.later(u,j*echoRise/5,()=>{
+    const enemies=g.enemies(u,echo.search/1000).filter(unit).sort((a,b)=>Number(!!b.hero)-Number(!!a.hero)||
       Number(struck.has(a))-Number(struck.has(b))||dist(u,a)-dist(u,b))
     const foe=enemies[0]
     if(!foe)return
@@ -218,11 +220,12 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.shieldUntil=g.time+2
     }
   })
-  g.later(u,1.5,()=>{
+  g.later(u,echoRise,()=>{
     if(!open(u.x,u.y))Object.assign(u,u.landing)
-    u.legacyUntil=g.time+8
-    g.effect('thunder',u,u,color,.45,6).echo=true
-    for(const e of g.enemies(u,6))if(unit(e))hit(e,1,0,0,false,200+rank*100+.45*magic)
+    u.legacyUntil=t+echoRise+echo.legacy/1000
+    u.shotReady=t+echo.recovery/1000
+    g.effect('thunder',u,u,color,.45,echoRadius).echo=true
+    for(const e of g.enemies(u,echoRadius))if(unit(e))hit(e,1,0,0,false,200+rank*100+.45*magic)
   })
 }
 
@@ -242,21 +245,6 @@ export function advanceThunder(g,u){
   }
 }
 
-// A glancing hit stops the orb on its original line, never at the
-// interceptor's center. Only the pre-cast guide filters by visibility.
-function judgmentContact(g,u,origin,v,reach,width,hidden){
-  let target,distance=reach
-  for(const e of g.enemies(u,reach+width,origin)){
-    if(!unit(e)||hidden?.has(e))continue
-    const x=e.x-origin.x,y=e.y-origin.y
-    const along=x*v.x+y*v.y
-    if(along<0||along>distance||target&&along===distance||Math.abs(x*v.y-y*v.x)>width)continue
-    target=e
-    distance=along
-  }
-  return {target,distance}
-}
-
 export function judgmentPreview(g,hidden){
   const {player:u,input}=g
   const {preview:v,shape:spec}=input
@@ -264,9 +252,7 @@ export function judgmentPreview(g,hidden){
   const length=Math.hypot(v.x,v.y)
   if(!length)return
   const dir={x:v.x/length,y:v.y/length}
-  const {target,distance}=judgmentContact(g,u,u,dir,spec.reach,spec.width,hidden)
-  const center={x:u.x+dir.x*distance,y:u.y+dir.y*distance}
-  return {target,distance,center,radius:judgmentRadius}
+  return judgmentGuide(g,u,dir,hidden)
 }
 
 export function judgmentPush(u,e,heading){
@@ -274,27 +260,25 @@ export function judgmentPush(u,e,heading){
   travel(e,d?{x:(e.x-u.x)/d,y:(e.y-u.y)/d}:heading,Math.max(1,4-d*.22))
 }
 
-// Keep the simulation and the gold warning on the original aim line.
-// Earlier replays lack the launch point and stay on that line throughout.
+// The collision path starts on the aim line. Blend the visual launch
+// from the sampled hand even if a point-blank target slows the ball.
 export function judgmentPoint(p,height){
   const {x,y,v,origin}=p
-  if(!origin||p.detonate)return {x,y,height}
-  const distance=(x-origin.x)*v.x+(y-origin.y)*v.y
-  return launchPoint({x,y,dx:v.x,dy:v.y},judgmentOrigins[p.legacy?1:0],height,distance)
-}
-
-export function judgmentStep(g,p,elapsed,hidden){
-  const step=Math.min(p.left,judgmentSpeed*elapsed)
-  const {target,distance}=judgmentContact(g,p.u,p,p.v,step,p.width,hidden)
-  p.x+=p.v.x*distance
-  p.y+=p.v.y*distance
-  p.left-=distance
-  return !!target||p.left<=1e-7
+  if(!origin)return {x,y,height}
+  const hand=judgmentOrigins[p.legacy?1:0]
+  if(p.start==null){
+    if(p.detonate)return {x,y,height}
+    return launchPoint({x,y,dx:v.x,dy:v.y},hand,height,(x-origin.x)*v.x+(y-origin.y)*v.y)
+  }
+  const offset=(judgment.forward+judgment.speed*judgmentRelease)/1000
+  const k=Math.min(1,(p.age-judgment.spawn)/150)
+  const start=launchPoint({x:origin.x,y:origin.y,dx:v.x,dy:v.y},hand,height,0)
+  return {x:x+(start.x-origin.x-offset*v.x)*(1-k),y:y+(start.y-origin.y-offset*v.y)*(1-k),
+    height:height+(start.height-height)*(1-k)}
 }
 
 export function advanceJudgment(g,dt){
-  if(!g.judgments.length)return
-  g.judgments=g.judgments.filter(p=>{
+  if(g.judgments.length)g.judgments=g.judgments.filter(p=>{
     if(p.u.life!==p.sourceLife){
       if(p.warning)g.warnings=g.warnings.filter(w=>w!==p.warning)
       return false
@@ -305,13 +289,19 @@ export function advanceJudgment(g,dt){
       if(elapsed===null)return false
       if(p.drawing)return true
       p.origin={x:p.x,y:p.y}
+      p.u.shotReady=p.start+judgmentRecovery
     }
-    if(!p.detonate){
-      if(!judgmentStep(g,p,elapsed))return true
-      p.detonate=g.time+judgmentDelay
-      p.warning=g.warn(p.u,p,judgmentRadius,judgmentDelay)
+    judgmentStep(g,p,elapsed)
+    if(!p.detonate)return true
+    if(!p.warning){
+      const first=judgment.contacts[0]
+      if(p.contact!=null&&p.contact<=first.end+1e-6&&p.u.thunderCast?.at===p.start)
+        p.u.thunderCast={...p.u.thunderCast,follow:first.end/1000}
+      if(g.time+1e-8<p.detonate)p.warning=g.warn(p.u,p.center,judgmentRadius,p.detonate-g.time)
     }
-    if(g.time<p.detonate)return true
+    if(g.time+1e-8<p.detonate)return true
+    if(p.warning&&p.warning.at>g.time)p.warning.at=g.time
+    Object.assign(p,p.center)
     g.cue(p,p.legacy?'537-legacy-blast':'537-blast')
     g.effect('thunder',p,p,'#8fdaff',.7,judgmentRadius).judgment=true
     for(const e of g.enemies(p.u,judgmentRadius,p)){
@@ -320,4 +310,11 @@ export function advanceJudgment(g,dt){
     }
     return false
   })
+  // Projectile release and landing can precede the end of the cast.
+  // Unlock before resolving a queued command, even on a fractional tick.
+  for(const u of g.heroes)if(u.hero.id===537&&u.shotReady&&u.shotReady<=g.time+1e-8){
+    u.sweepLandedAt=u.shotReady
+    if(u.busy===u.shotReady&&u.busy>g.time)u.busy=g.time
+    u.shotReady=0
+  }
 }

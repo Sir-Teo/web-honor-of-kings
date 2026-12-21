@@ -66,7 +66,7 @@ async function main(){
         await press('.skills button[title="Millennium Echo"]')
         await p.waitForSelector('.skills img[src$="537-1-legacy.png"]')
       }
-      await p.evaluate(()=>window.at=.12)
+      await p.evaluate(()=>window.at=.004)
       await press('.skills button:nth-child(2)')
       await p.waitForFunction(()=>window.menu?.gap!=null)
       const preview=await p.evaluate(()=>menu)
@@ -85,8 +85,8 @@ async function main(){
           this.bot=this.defend=()=>{}
           this.wave=Infinity
           // The river wall at (56,50) blocks knockback. Keep the line open.
-          // Legacy expires mid-windup. The original rig must finish the release.
-          Object.assign(this.player,{x:50,y:48,level:4,ranks:[2,1,1],legacyUntil:legacy?10.07:0})
+          // Legacy expires mid-cast. The original rig must finish the release.
+          Object.assign(this.player,{x:50,y:48,level:4,ranks:[2,1,1],legacyUntil:legacy?10.002:0})
           window.foe=this.heroes[5]
           Object.assign(foe,{x:56,y:48,hp:20000,max:20000,exposed:30})
           this.cast(this.player,1,{x:1,y:0,distance:9})
@@ -118,29 +118,30 @@ async function main(){
         await p.evaluate(()=>game.units=allUnits)
         await p.waitForFunction(()=>view.sight)
       }
-      assert.ok(!(await at(10.1)).orb)
-      const release=await at(10.12)
+      assert.ok(!(await at(10.003)).orb)
+      const release=await at(10.004)
       assert.ok(release.gap!=null&&release.gap<.005,JSON.stringify(release))
-      const flight=await at(10.22)
-      assert.ok(flight.orb.x>52.5&&flight.orb.x<53&&!flight.glow)
+      const flight=await at(10.104)
+      assert.ok(flight.orb.x>52&&flight.orb.x<53&&!flight.glow)
       assert.ok(flight.orb.y>travel.height&&flight.orb.y<release.orb.y)
       assert.ok(Math.abs(flight.orb.size-travel.size*travel.scale*travel.frames[3][0])<1e-5)
       await capture('flight')
-      const level=await at(10.3)
-      assert.ok(Math.abs(level.orb.x-54.5)<1e-5)
+      const level=await at(10.2)
+      assert.ok(Math.abs(level.orb.x-53.7)<1e-5)
       assert.equal(level.orb.y,travel.height)
-      const waiting=await at(10.55)
-      assert.ok(waiting.detonate>10.7&&waiting.hp===20000)
-      assert.equal(waiting.orb.x,56)
-      assert.equal(waiting.glow.x,56)
-      assert.ok(Math.abs(waiting.glow.size*Math.max(...ring.position)-4)<1e-5)
+      const waiting=await at(10.35)
+      const blast=54+(.5-3.5/16)*2.5
+      assert.ok(waiting.detonate===10.5&&waiting.hp===20000)
+      assert.ok(waiting.orb.x>54&&waiting.orb.x<blast)
+      assert.ok(Math.abs(waiting.glow.x-blast)<1e-5)
+      assert.ok(Math.abs(waiting.glow.size*Math.max(...ring.position)-2)<1e-5)
       await capture('warning')
       await fog()
       assert.equal((await at(waiting.detonate-.001)).hp,20000)
       const hit=await at(waiting.detonate+.105)
       assert.ok(hit.hp<20000&&hit.x>56)
       assert.ok(hit.orb.size>4&&hit.glow.size<waiting.glow.size)
-      assert.equal(hit.orb.x,56)
+      assert.ok(Math.abs(hit.orb.x-blast)<1e-5)
       await capture('burst')
       await fog()
       await p.emulateMedia({reducedMotion:'reduce'})

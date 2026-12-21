@@ -1,3 +1,5 @@
+import {judgmentCast} from './judgment.js'
+export {judgmentCast,judgmentRelease} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {runSeconds} from './locomotion.js'
 import {restTiming,thunderRates} from './assets/hero-transitions.js'
@@ -10,9 +12,8 @@ export const thunderDuration=(length,legacy,index)=>length/thunderRates[+legacy]
 
 const enter=restTiming['537-Idle'],leave=restTiming['537-Idle_Rest']
 
-// Both Spell2 clips start extended. Sample the hand at the simulated
-// release time within the compressed cast, before the follow-through.
-export const judgmentCast=.65,judgmentRelease=.12
+export const echoRise=devaraActions.echo.rise/1000
+export const echoRadius=devaraActions.echo.radius/1000
 
 export const thunderRecovery=['Idle_Run','Run_Idle','Rest','Spell1_Idle','Spell1_Run','Spell2_1','Spell2_1_Run']
 
@@ -38,11 +39,14 @@ export function devaraPose(u,m,a,t,legacy,distance){
   }
   if(!neutral){
     const age=t-cast.at
-    const length=a==='Spell1'?dashDuration:a==='Spell2'?judgmentCast:1.5
-    if(age<length||a!=='Spell1'||legacy||cast.legacy){
+    const length=a==='Spell1'?dashDuration:a==='Spell2'?judgmentCast:echoRise
+    if(a==='Spell2'&&age>=(cast.follow??length)){
+      if(!m.follow)start('Spell2_1',cast.at+(cast.follow??length))
+    }else if(a==='Spell3'&&legacy&&age>=echoRise){
+      if(!m.follow)start('Spell3',cast.at+echoRise)
+    }else if(age<length||a!=='Spell1'||legacy||cast.legacy){
       return {name:a,elapsed:duration(a)*Math.min(1,age/length),yaw:a==='Spell3'?undefined:cast.yaw}
-    }
-    if(!m.follow||m.follow.moving!==moving){
+    }else if(!m.follow||m.follow.moving!==moving){
       start(moving?'Spell1_Run':'Spell1_Idle',m.follow?t:cast.at+length,moving)
     }
   }else if(m.follow&&(m.follow.legacy!==legacy||m.follow.moving!==moving)){

@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {requestSkill} from '../web/skill-buffer.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {enhancedDamage,thunderFist} from '../web/devara.js'
@@ -116,4 +117,43 @@ test('the empowered wave advances separately from the homing bolt and widens onl
     assert.deepEqual(damage(far),[])
     assert.equal(g.thunderWaves.length,0)
   }
+})
+
+test('both basic skills replace the normal combo with an empowered attack for exactly three seconds',()=>{
+  for(const slot of [0,1])for(const delay of [2.999,3]){
+    const g=new Match(heroes.find(h=>h.id===537)),u=g.player
+    g.bot=g.defend=g.playerActions=()=>{}
+    g.wave=Infinity
+    Object.assign(u,{x:50,y:50,ranks:[1,1,1],thunderStep:2,thunderUntil:5})
+    assert.ok(g.cast(u,slot,{x:1,y:0}))
+    g.tick(delay)
+    const v=g.add(1,'minion',{x:u.x+3.5,y:u.y},10000,0,0)
+    g.attack(u,v)
+    assert.equal(u.action,delay<3?'Atk4':'Atk5')
+  }
+})
+
+test('Echo hits at seven units on landing, then finishes recovery before releasing buffered skills',()=>{
+  const g=new Match(heroes.find(h=>h.id===537)),u=g.player,e=g.heroes[5]
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(e,{x:55,y:50})
+  const edge=g.add(1,'minion',{x:57,y:50},10000,0,0)
+  const outside=g.add(1,'minion',{x:57.01,y:50},10000,0,0)
+  assert.ok(g.cast(u,2))
+  g.tick(1.2)
+  assert.equal(requestSkill(g,0,{x:1,y:0}),false)
+  assert.ok(!g.input.bufferedSkill)
+  g.tick(.29)
+  assert.equal(edge.hp,edge.max)
+  assert.ok(requestSkill(g,0,{x:1,y:0}))
+  g.tick(.02)
+  assert.equal(edge.max-edge.hp,200)
+  assert.equal(outside.hp,outside.max)
+  assert.equal(u.legacyUntil,9.5)
+  g.tick(.28)
+  assert.ok(g.input.bufferedSkill&&!u.lightningDash)
+  g.tick(.01)
+  assert.ok(!g.input.bufferedSkill&&u.lightningDash)
 })

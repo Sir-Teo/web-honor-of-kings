@@ -14,7 +14,7 @@ import {flameFrame} from './angela.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 import {slingFrame} from './gao.js'
-import {judgmentStep} from './devara.js'
+import {judgmentStep} from './judgment.js'
 import {featherFrame} from './garuda.js'
 import {vaultApproach,vaultReturn} from './yu-timing.js'
 
@@ -165,7 +165,7 @@ export function frameMotion(game,hidden){
     flight.judgments.length=0
     for(const shot of game.judgments||[]){
       if(shot.drawing||!visible(shot)||!inSight(game,shot,game.player.team))continue
-      if(!progress||shot.detonate||shot.left==null){flight.judgments.push(shot);continue}
+      if(!progress||game.replay||shot.age==null){flight.judgments.push(shot);continue}
       const p=copy(shot)
       judgmentStep(game,p,dt*progress,hidden)
       if(inSight(game,p,game.player.team))flight.judgments.push(p)

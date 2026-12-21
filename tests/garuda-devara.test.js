@@ -77,10 +77,11 @@ test('Millennium Echo lands safely, chains ranged attacks and ends after eight s
   assert.ok(p.legacyUntil>g.time&&open(p.x,p.y))
   const echo=g.fx.filter(f=>f.echo)
   assert.equal(echo.length,1)
-  assert.equal(echo[0].r,6)
+  assert.equal(echo[0].r,7)
   assert.deepEqual(echo[0].p,{x:p.x,y:p.y})
   assert.ok(p.shield>0&&e.hp<e.max)
   const m=g.add(1,'minion',{x:56,y:50},2000,0,0)
+  g.tick(.3)
   g.attack(p,e)
   g.tick(.42)
   assert.equal(m.hp,2000-p.atk*.5)
@@ -126,17 +127,19 @@ test('Thunderblaze hits each unit once during travel and keeps its full shield',
 test('Judgment aims down the cast line and skips unseen interceptors until release',()=>{
   const {g,p,e}=duel(537)
   e.y=51.5
-  const behind=g.add(1,'minion',{x:59,y:49},2000,0,0)
-  g.add(1,'minion',{x:51,y:51.61},2000,0,0)
+  const behind=g.add(1,'minion',{x:56,y:49},2000,0,0)
+  g.add(1,'minion',{x:51,y:52.01},2000,0,0)
   g.add(1,'tower',{x:51,y:50},2000,0,0)
   Object.assign(g.input,{preview:{x:2,y:0},shape:shape(p.hero,1)})
   const hidden=new Set()
   const preview=()=>judgmentPreview(g,hidden)
-  assert.deepEqual(preview(),{target:e,distance:4,center:{x:54,y:50},radius:4})
+  const entry=4-Math.sqrt(4-1.5**2)
+  const distance=entry+(.3-(entry-.5)/16)*2.5
+  assert.deepEqual(preview(),{target:e,distance,center:{x:50+distance,y:50},radius:2})
   hidden.add(e)
   assert.equal(preview().target,behind)
   hidden.add(behind)
-  assert.deepEqual(preview(),{target:undefined,distance:14,center:{x:64,y:50},radius:4})
+  assert.deepEqual(preview(),{target:undefined,distance:6.9,center:{x:56.9,y:50},radius:2})
   assert.equal(g.judgments.length,0)
   for(const key of ['cancel','castError']){
     g.input[key]=true
@@ -148,27 +151,30 @@ test('Judgment aims down the cast line and skips unseen interceptors until relea
   e.hiddenUntil=3
   assert.ok(g.concealed(e,p.team))
   assert.ok(g.cast(p,1,{x:1,y:0}))
-  g.tick(.32)
-  assert.equal(g.judgments[0].x,54)
-  assert.equal(g.judgments[0].y,50)
+  g.tick(.25)
+  assert.equal(g.judgments[0].detonate,.3)
+  assert.deepEqual(g.judgments[0].center,{x:50+distance,y:50})
 })
 
-test('Divine Judgment stops on contact and only pushes enemies still inside the explosion',()=>{
+test('Divine Judgment slows on contact and only pushes enemies still inside the explosion',()=>{
   const {g,p,e}=duel(537)
-  const far=g.add(1,'minion',{x:57,y:50},2000,0,0)
+  const far=g.add(1,'minion',{x:54.3,y:50},2000,0,0)
   const near=g.add(1,'minion',{x:51,y:54},2000,0,0)
   g.cast(p,1,{x:1,y:0})
   g.tick(.2)
-  assert.ok(g.judgments[0].x>50&&g.judgments[0].x<54)
-  g.tick(.12)
-  assert.equal(g.judgments[0].x,54)
+  const [orb]=g.judgments
+  assert.equal(orb.detonate,.3)
+  const start=orb.x
+  g.tick(.08)
+  assert.ok(Math.abs(orb.x-start-.08*2.5)<1e-8)
+  assert.ok(Math.abs(orb.center.x-(50.5+16*.104+2.5*(.3-.104)))<1e-8)
   assert.equal(far.hp,2000)
   e.y=57;near.y=50
   g.tick(.36)
   assert.equal(e.hp,e.max)
   assert.equal(far.hp,1760)
   assert.equal(near.hp,1760)
-  assert.ok(near.x-51>far.x-57)
+  assert.ok(near.x-51>far.x-54.3)
   assert.equal(g.judgments.length,0)
 })
 
@@ -214,9 +220,9 @@ test('Divine Judgment detonates at range and is cancelled if the caster dies fir
     const {g,p,e}=duel(537)
     e.y=60
     g.cast(p,1,{x:1,y:0})
-    g.tick(.8)
-    assert.equal(g.judgments[0].x,64)
-    e.x=64;e.y=50
+    g.tick(.4)
+    assert.equal(g.judgments[0].x,56.9)
+    e.x=56.9;e.y=50
     if(killed)g.hurt(e,p,9000)
     g.tick(.4)
     assert.equal(g.judgments.length,0)

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   try{
-    for(const [name,slot,key,radius] of [['Devara',1,'e',4],['Hou Yi',2,'r',3.5],['Luban No.7',1,'e',2.5]]){
+    for(const [name,slot,key,radius] of [['Devara',1,'e',2],['Hou Yi',2,'r',3.5],['Luban No.7',1,'e',2.5]]){
       for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
         const p=await browser.newPage({viewport:{width,height},hasTouch})
         const errors=[]
@@ -24,7 +24,7 @@ async function run(){
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
             window.nearby=this.heroes[5]
             window.distant=this.heroes[6]
-            Object.assign(nearby,{x:48,y:50,revealed:90})
+            Object.assign(nearby,{x:this.player.hero.id===537?46:48,y:50,revealed:90})
             Object.assign(distant,{x:76,y:50,revealed:90})
           }
           const proto=CanvasRenderingContext2D.prototype
@@ -62,13 +62,15 @@ async function run(){
           await p.keyboard.down(key)
         }
         const local=name==='Devara'
-        const check=()=>p.waitForFunction(([r,local])=>Math.abs(window.blast-r)<.001&&
-          (local?window.mark===null&&Math.abs(window.pathLength-8)<.01&&!window.guide:
-            window.mark===48&&window.guide?.red&&arc.length===4&&arc.every(n=>Math.abs(n-r*2.4)<.01)),[radius,local])
+        // Enter the two-unit circle four units from the hero, then slow until 500 ms.
+        const blastDistance=4+(.5-3.5/16)*2.5
+        const check=()=>p.waitForFunction(([r,local,d])=>Math.abs(window.blast-r)<.001&&
+          (local?window.mark===null&&Math.abs(window.pathLength-d)<.01&&!window.guide:
+            window.mark===48&&window.guide?.red&&arc.length===4&&arc.every(n=>Math.abs(n-r*2.4)<.01)),[radius,local,blastDistance])
         await check()
         if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
-        if(local)await p.waitForFunction(()=>window.mark===null&&window.pathLength===14&&window.blast===4)
+        if(local)await p.waitForFunction(()=>window.mark===null&&Math.abs(window.pathLength-6.9)<.01&&window.blast===2)
         else{
           await p.waitForFunction(()=>window.mark===76&&window.guide?.red&&guide.end>80&&guide.end<84)
           await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))

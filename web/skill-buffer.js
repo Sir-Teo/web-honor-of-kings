@@ -22,7 +22,7 @@ function canFinish(u,i,t,until){
   if(lock==='Moonguard')return false
   if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
   return ![u.chargeDash?.end,u.sweepDash?.end,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
-    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising,u.halberdSlash?.at,
+    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+landing,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]
     .some(end=>end>until+epsilon)
