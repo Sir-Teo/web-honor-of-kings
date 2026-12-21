@@ -443,13 +443,14 @@ export function scoreboard(dialog,g,actions){
       }
       return
     }
-    const withLead=done&&g.trend?.length>1
+    const withLead=g.time>0&&g.trend?.length>(done?1:0)
     const options=(withLead?[...metrics,['Lead']]:metrics).map(([name],j)=>`<button data-stat="${j}">${name}</button>`).join('')
     report.innerHTML=(i===1?`<div class="metric-tabs">${options}</div>`:'')+'<div class="boards"></div>'
     const buttons=[...report.querySelectorAll('[data-stat]')]
     const content=report.querySelector('.boards')
     function show(j){
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
+      if(signals&&i===1)dialog.querySelector('#scoreHint').textContent=j===metrics.length?'T · Gold / XP':'Kills / Deaths / Assists'
       content.className=j===metrics.length?'trends':'boards'
       report.scrollTop=0
       if(j===metrics.length)economyChart(content,g,time)

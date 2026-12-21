@@ -1,4 +1,5 @@
 import {matchSecond} from './match-clock.js'
+import {maxLevel,xpNeeded} from './skill-order.js'
 import {wealth} from './equipment.js'
 
 // The first payout is at 0:30. Count full-second boundaries once even
@@ -12,64 +13,102 @@ export function teamGold(g){
   return totals
 }
 
-// A sample is [match seconds, blue team value, red team value]. Sample after
-// combat payouts so an event and its impact can be inspected together.
+// A bar resets at each level. Include the cost of all completed levels
+// and stop counting at 15, even if the simulation keeps awarding XP.
+const floors=[0,0]
+for(let i=1;i<maxLevel;i++)floors.push(floors[i]+xpNeeded(i))
+function point(g){
+  const xp=[0,0]
+  for(const u of g.heroes)xp[u.team]+=Math.min(floors[maxLevel],floors[u.level]+u.xp)
+  return [g.time,...teamGold(g),...xp.map(Math.floor)]
+}
+
+// Sample after combat payouts so an event and its impact can be inspected together.
 export function sampleEconomy(g){
   const prev=g.trend.at(-1)
   const count=g.objectives.length+g.combatLog.length
   if(prev&&g.winner===null&&count===g.sampledEvents&&Math.floor(matchSecond(g.time)/10)===Math.floor(matchSecond(prev[0])/10))return
   if(prev?.[0]===g.time)g.trend.pop()
-  g.trend.push([g.time,...teamGold(g)])
+  g.trend.push(point(g))
   g.sampledEvents=count
 }
 
-const diff=point=>point[1]-point[2]
 const format=n=>n.toLocaleString('en-US')
 const lead=n=>n===0?'Even':(n>0?'Blue':'Red')+' +'+format(Math.abs(n))
 
 export const stealLabel=event=>event.steal?' · Steal +'+event.steal+'g':''
 
 export function economyChart(host,g,time){
-  const points=g.trend,last=points.length-1
-  const span=points[last][0]||1
-  const peak=points.reduce((max,p)=>Math.max(max,Math.abs(diff(p))),1)
+  // Inspect the paused instant between samples without changing the recording.
+  const points=g.trend.slice()
+  if(g.winner===null){
+    if(points.at(-1)?.[0]===g.time)points.pop()
+    points.push(point(g))
+  }
+  const last=points.length-1,span=points[last][0]
   const x=p=>1000*p[0]/span
-  const y=p=>100-94*diff(p)/peak
-  const path=points.map(p=>x(p).toFixed(2)+','+y(p).toFixed(2)).join(' ')
+  const divisions=span>=4?4:span>=2?2:1
+  const hasXP=points.every(p=>p.length===5)
   const events=[
     ...g.objectives.map(o=>({t:o.time,team:o.team,label:o.name+' · '+o.by+stealLabel(o)})),
     ...g.combatLog.map(e=>({t:e.at,team:e.team,label:e.by+' › '+e.victim.name}))
   ].sort((a,b)=>a.t-b.t)
   host.innerHTML=`<section class="economy">
-    <h3>Gold lead</h3>
-    <div class="leadSummary" aria-live="polite"></div>
-    <div class="leadPlot" tabindex="0" role="slider" aria-label="Gold lead over time" aria-valuemin="0" aria-valuemax="${last}">
-      <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="teamLead" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1 200)">
-          <stop offset="50%" stop-color="#70ceff"/><stop offset="50%" stop-color="#ff958b"/>
-        </linearGradient></defs>
-        <polygon fill="url(#teamLead)" fill-opacity=".27" points="0,100 ${path} 1000,100"/>
-        <path d="M0 100H1000" stroke="#a3c0df" stroke-width="1" vector-effect="non-scaling-stroke"/>
-        <polyline points="${path}" fill="none" stroke="url(#teamLead)" stroke-width="2" vector-effect="non-scaling-stroke"/>
-      </svg>
-      <i></i>
+    <div class="leadMode" role="group" aria-label="Team lead">
+      <button data-lead="1" aria-pressed="true">Gold lead</button>
+      ${hasXP?'<button data-lead="3" aria-pressed="false">XP lead</button>':''}
     </div>
-    <div class="leadTimes"><span>00:00</span><span>Drag or use arrow keys</span><span>${time(span)}</span></div>
+    <div class="leadSummary" aria-live="polite"></div>
+    <div class="leadGraph">
+      <div class="leadSide blue"><img alt=""></div><div class="leadSide red"><img alt=""></div>
+      <div class="leadScale" aria-hidden="true"></div>
+      <div class="leadPlot" tabindex="0" role="slider" aria-label="Gold lead over time" aria-valuemin="0" aria-valuemax="${last}">
+        <div class="leadGrid" aria-hidden="true">${'<span></span>'.repeat(9)}</div>
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="teamLead" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(1 200)">
+            <stop offset="50%" stop-color="#70ceff"/><stop offset="50%" stop-color="#ff958b"/>
+          </linearGradient></defs>
+          <polygon fill="url(#teamLead)" fill-opacity=".27"/>
+          <polyline fill="none" stroke="url(#teamLead)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <i></i>
+      </div>
+      <div class="leadTimes">${Array.from({length:divisions+1},(_,i)=>`<span>${time(span*i/divisions)}</span>`).join('')}</div>
+    </div>
     <div class="leadEvents"></div>
   </section>`
   const plot=host.querySelector('.leadPlot'),cursor=plot.querySelector('i')
   const summary=host.querySelector('.leadSummary'),list=host.querySelector('.leadEvents')
-  let index=-1
-  function show(n){
+  const modes=host.querySelectorAll('[data-lead]')
+  let index=last,offset,scale
+  const diff=p=>p[offset]-p[offset+1]
+  const y=p=>100-100*diff(p)/scale
+  function select(mode){
+    offset=Number(mode.dataset.lead)
+    for(const button of modes)button.setAttribute('aria-pressed',button===mode)
+    plot.setAttribute('aria-label',mode.textContent+' over time')
+    for(const icon of host.querySelectorAll('.leadSide img'))icon.src=offset===1?'assets/lead-gold.png':'assets/lead-xp.png'
+    const peak=points.reduce((max,p)=>Math.max(max,Math.abs(diff(p))),0)
+    const unit=10**Math.max(0,Math.floor(Math.log10(Math.max(peak,1)/4)))
+    const step=Math.max(1,Math.ceil(peak/(4*unit)))*unit
+    scale=step*4
+    host.querySelector('.leadScale').innerHTML=Array.from({length:9},(_,i)=>
+      `<span>${format(Math.abs(4-i)*step)}</span>`).join('')
+    const path=points.map(p=>x(p).toFixed(2)+','+y(p).toFixed(2)).join(' ')
+    plot.querySelector('polygon').setAttribute('points',`0,100 ${path} 1000,100`)
+    plot.querySelector('polyline').setAttribute('points',path)
+    show(index,true)
+  }
+  function show(n,force=false){
     n=Math.max(0,Math.min(last,n))
-    if(n===index)return
+    if(!force&&n===index)return
     index=n
     const p=points[n],stamp=time(p[0])
     cursor.style.left=x(p)/10+'%'
     cursor.style.setProperty('--height',y(p)/2+'%')
     plot.setAttribute('aria-valuenow',n)
     plot.setAttribute('aria-valuetext',stamp+' · '+lead(diff(p)))
-    summary.innerHTML=`<span>Blue · ${format(p[1])}</span><b>${stamp} · ${lead(diff(p))}</b><span>Red · ${format(p[2])}</span>`
+    summary.innerHTML=`<span>Blue · ${format(p[offset])}</span><b>${stamp} · ${lead(diff(p))}</b><span>Red · ${format(p[offset+1])}</span>`
     const recent=events.filter(e=>e.t<=p[0]).slice(-3).reverse()
     list.innerHTML=recent.map(e=>`<div class="side${e.team}"><time>${time(e.t)}</time> ${e.label}</div>`).join('')||'<small>No kills or objectives yet</small>'
   }
@@ -87,5 +126,6 @@ export function economyChart(host,g,time){
     const next={Home:0,End:last,ArrowLeft:index-1,ArrowDown:index-1,ArrowRight:index+1,ArrowUp:index+1}[e.key]
     if(Number.isInteger(next)){e.preventDefault();show(next)}
   }
-  show(last)
+  for(const mode of modes)mode.onclick=()=>select(mode)
+  select(modes[0])
 }

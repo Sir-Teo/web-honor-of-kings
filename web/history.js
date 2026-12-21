@@ -168,7 +168,7 @@ export function restoreReport(record){
     killer:e.killer==null?null:hero(e.killer),victim:hero(e.victim),assists:e.assists.map(hero)
   }))
   const trend=(record.trend||[]).map(p=>{
-    check(Array.isArray(p)&&p.length===3&&p[0]<=time)
+    check(Array.isArray(p)&&(p.length===3||p.length===5)&&p[0]<=time)
     return p.map(number)
   })
   return {difficulty:difficulty(record.difficulty),trend,finished,winner:team(winner),time:number(time),score:pair(score),towers:pair(towers),

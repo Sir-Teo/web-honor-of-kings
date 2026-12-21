@@ -398,7 +398,9 @@ The replay stores cue times and positions and plays the APK clips on demand. Cha
 
 The map records positions five times a second with extra samples at combat events and thins long recordings after about 40 minutes. Earlier map-only recordings remain playable. Practice has no recordings. The browser keeps up to 20 tracks in IndexedDB, independently of report storage. If it blocks that database, the two latest tracks remain available until the tab reloads. Run `node tests/map-replay.cjs` for map playback, reload and missing recordings, `node tests/field-replay.cjs` for touch and keyboard controls on WebGL and Canvas, and `node tests/replay-lineups.cjs` for all 21 heroes across three five-minute simulations.
 
-After a match, open **Statistics → Lead** and drag along the chart or use the arrow keys. The chart compares each team’s unspent gold plus the value of its equipment. It samples every ten seconds, after kills or objectives and at the final score. The three most recent events at the selected time appear with the chart. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
+Open **Statistics → Lead** during a match or in the results. Drag along the chart or use the arrow keys. Switch between **Gold lead** and **XP lead** with the buttons or **T**. The selected time stays fixed so you can compare both leads against the same three recent events. Gold includes unspent gold and equipment value. XP includes progress through all completed levels and stops at level 15. Older records with gold samples only keep their gold chart.
+
+The game samples every ten seconds, after kills or objectives and at the final score. Opening the scoreboard also shows the latest totals without recording another sample. The team backgrounds, gold and XP symbols, grid, time markers and comparison strips follow `BattleStatView/ChartView` in the supplied 12.1.1.10 APK. The browser adapts their spacing to the available screen. Run `node tests/history.cjs` to verify reload, navigation and chart interaction.
 
 ### Hero practice
 

@@ -24,8 +24,12 @@ export function reportKeys(root){
       return
     }
     if(key.toLowerCase()==='t'){
-      const button=root.querySelector('.combatTabs>button[aria-pressed=false]')
-      if(button&&!e.repeat){e.preventDefault();button.focus();button.click()}
+      const button=root.querySelector('.combatTabs>button[aria-pressed=false],[data-lead][aria-pressed=false]')
+      if(button&&!e.repeat){
+        e.preventDefault()
+        if(!target.matches('.leadPlot'))button.focus()
+        button.click()
+      }
       return
     }
     if(['h','v','p'].includes(key.toLowerCase())){
@@ -83,6 +87,9 @@ export function reportKeys(root){
       const buttons=[...section.querySelectorAll('button')]
       if(dx)across(buttons,false)
       else move(buttons[buttons.indexOf(target)+dy]||(dy<0?guide:guide.parentElement.querySelector('[data-rally]:enabled')||root.querySelector('#resume')))
+    }else if(target.matches('[data-lead]')){
+      if(dx)across(all('[data-lead]'),true)
+      else move(dy<0?metric():root.querySelector('.leadPlot'))
     }else if(target.matches('[data-stat],[data-sort]')){
       const stats=target.hasAttribute('data-stat')
       if(dx)across(all(stats?'[data-stat]':'[data-sort]'),stats)

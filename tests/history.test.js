@@ -1,3 +1,5 @@
+import {sampleEconomy} from '../web/economy.js'
+import {maxLevel,xpNeeded} from '../web/skill-order.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {combatReport} from '../web/announcements.js'
@@ -63,17 +65,38 @@ test('only completed games count once, newest first with a bounded history',()=>
   delete globalThis.localStorage
 })
 
+test('XP lead tracks cumulative progress, including fractional rewards, through level 15',()=>{
+  const g=new Match(heroes[0])
+  const [a,b]=g.heroes
+  a.xp=xpNeeded(1)+.8
+  b.xp=.4
+  g.time=10
+  sampleEconomy(g)
+  assert.deepEqual(g.trend.at(-1).slice(3),[141,0])
+  a.xp-=xpNeeded(a.level++)
+  g.time=20
+  sampleEconomy(g)
+  assert.deepEqual(g.trend.at(-1).slice(3),[141,0])
+  g.heroes[5].level=maxLevel
+  g.heroes[5].xp=123
+  g.time=30
+  sampleEconomy(g)
+  let cap=0
+  for(let i=1;i<maxLevel;i++)cap+=xpNeeded(i)
+  assert.deepEqual(g.trend.at(-1).slice(3),[141,cap])
+})
+
 test('gold lead samples capture purchases, payouts and a lead change without recording every frame',()=>{
   const g=new Match(heroes[0])
   g.wave=Infinity
   g.bot=g.defend=()=>{}
-  assert.deepEqual(g.trend,[[0,1500,1500]])
+  assert.deepEqual(g.trend,[[0,1500,1500,0,0]])
   g.buy(g.player,1)
   g.tick(.01)
   assert.equal(g.trend.length,1)
   g.time=10
   g.tick(.01)
-  assert.deepEqual(g.trend.at(-1),[10.01,1500,1500])
+  assert.deepEqual(g.trend.at(-1),[10.01,1500,1500,0,0])
   g.hurt(g.heroes[5],g.player,1e6)
   g.tick(.01)
   const [,blue,red]=g.trend.at(-1)
@@ -90,6 +113,10 @@ test('gold lead samples capture purchases, payouts and a lead change without rec
   g.winner=0
   const data=snapshot(g)
   assert.deepEqual(restoreReport(data).trend,g.trend)
+  data.trend=data.trend.map(p=>p.slice(0,3))
+  assert.deepEqual(restoreReport(data).trend,data.trend)
+  data.trend[1].push(3)
+  assert.throws(()=>restoreReport(data),/Invalid match record/)
   delete data.trend
   assert.deepEqual(restoreReport(data).trend,[])
 })

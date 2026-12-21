@@ -30,6 +30,16 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      await p.waitForFunction(()=>window.game?.time>0)
+      await press('#score')
+      await press('[data-panel="1"]')
+      await press('.metric-tabs button:text-is("Lead")')
+      await press('[data-lead="3"]')
+      assert.equal(await p.getAttribute('.leadPlot','aria-label'),'XP lead over time')
+      assert.equal(await p.evaluate(()=>game.trend.at(-1)[0]<game.time),true)
+      assert.equal(await p.evaluate(()=>document.querySelector('.leadPlot').getAttribute('aria-valuetext').slice(0,5)),
+        await p.evaluate(async()=>(await import('./match-ui.js')).time(game.time)))
+      await press('#resume')
       await p.evaluate(()=>{
         game.time=125
         game.buy(game.player,1)
@@ -73,6 +83,7 @@ async function main(){
       await press('.metric-tabs button:text-is("Lead")')
       assert.match(await p.textContent('.leadSummary'),/02:05 · Blue/)
       assert.match(await p.textContent('.leadEvents'),/Crystal/)
+      await p.waitForFunction(()=>[...document.querySelectorAll('.leadSide img')].every(img=>img.naturalWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/chart'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>{
         const bottom=document.querySelector('.results footer').getBoundingClientRect().top
@@ -82,7 +93,12 @@ async function main(){
       if(hasTouch)await chart.tap({position:{x:2,y:30}})
       else await chart.press('Home')
       assert.match(await p.textContent('.leadSummary'),/00:00 · Even/)
+      await press('[data-lead="3"]')
+      assert.match(await p.textContent('.leadSummary'),/00:00 · Even/)
       await chart.press('End')
+      assert.match(await p.textContent('.leadSummary'),/02:05 · Blue/)
+      assert.equal(await chart.getAttribute('aria-label'),'XP lead over time')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/chartXP'+width+'.jpg'})
       assert.equal(await p.locator('.leadEvents div').count(),3)
       await press('[data-stat="3"]')
       assert.equal(await p.locator('meter').count(),10)
