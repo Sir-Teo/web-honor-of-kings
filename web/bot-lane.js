@@ -92,6 +92,27 @@ function collectFalcon(g,u,f){
   return {target:f,collect:f}
 }
 
+// An allied hit can draw the Falcon away from a marksman waiting at
+// tower range. Approach before spending a long cast outside XP range.
+// Siege still checks the new target before the bot can take a step.
+function joinFalcon(g,u,defender){
+  const f=g.falcon
+  if(u.hero.lane!=='Farm Lane'||u.lane!==2||u.roam||u.hp<u.max*.55||u.retreat||u.recall||
+    dist(u,f)>14||g.concealed(f,u.team))return
+  if(defender&&dist(u,defender)<=g.attackReach(u))return
+  const ally=f.aggro
+  if(!ally?.hp||ally===u||ally.team!==u.team||ally.retreat||ally.recall||
+    dist(ally,f)>Math.max(ally.range,campRadius)+.5||f.impact&&!f.impact.hit)return
+  if(defender&&!g.defenses.some(d=>d.team!==u.team&&d.kind==='tower'&&d.hp&&!(d.stun>g.time)&&
+    dist(d,defender)<=d.range&&!covered(g,d)))return
+  if(g.heroes.some(h=>h.hp&&h.team!==u.team&&(dist(h,f)<14||dist(h,u)<=Math.max(8,h.range+1))&&
+    !g.concealed(h,u.team)))return
+  if(g.units.some(m=>m.kind==='minion'&&m.lane===2&&m.team!==u.team&&m.hp&&!m.flight&&
+    dist(m,u)<=16&&!g.concealed(m,u.team)))return
+  if(dist(u,f)>campRadius&&f.hp>u.atk*3)return {target:f,collect:f}
+  return {target:f}
+}
+
 // Pick from visible lane units only. A team order, a nearby dive or a
 // vulnerable opponent can take precedence over a routine farm decision.
 export function lanePlan(g,u,current){
@@ -99,12 +120,17 @@ export function lanePlan(g,u,current){
   if(current===g.falcon){
     if(u.roam)return waitForFalcon(g,u,current)
     if(!basicReady(u,g.time))return collectFalcon(g,u,current)
+    if(current.hp&&current.aggro&&dist(u,current)>campRadius)return joinFalcon(g,u)
     return
   }
   if(u.hero.lane==='Roaming'||u.roam)return waitForFarm(g,u,current)
   if(current.kind==='tower'||current.kind==='base'||current.boss)return
   if(current.hero&&(focusBonus(g,u,current)||current.hp<current.max*.25||
     u.range>5&&dist(u,current)<=Math.min(4,current.range)))return
+  if(current.hero&&g.falcon?.hp){
+    const assist=joinFalcon(g,u,current)
+    if(assist)return assist
+  }
   const reach=g.attackReach(u),ready=basicReady(u,g.time)
   const opening=g.time<240
   // Keep the back rank in reward range between shots after laning ends

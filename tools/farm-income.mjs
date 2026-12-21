@@ -5,8 +5,10 @@ import {tickRate} from '../web/match-clock.js'
 import {wealth} from '../web/equipment.js'
 import {passiveGold} from '../web/economy.js'
 import {dist} from '../web/kits.js'
+import {sideRewards} from '../web/portal.js'
 import {laneShareRadius} from '../web/farming.js'
 
+const seconds=process.argv.includes('--two-minutes')?120:600
 const samples=[]
 const roles=process.argv.includes('--roles')
 for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
@@ -47,10 +49,11 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
     }
     return result
   }
-  for(let i=0;i<600*tickRate&&g.winner===null;i++)g.tick(1/tickRate)
+  for(let i=0;i<seconds*tickRate&&g.winner===null;i++)g.tick(1/tickRate)
   for(const [i,h] of players.entries()){
     const r=rows[i]
     r.seconds=Math.floor(g.time+1e-8)
+    r.level=h.level
     r.deaths=h.deaths
     r.total=wealth(h)
     // Teamfight contributions settle after the action has ended, separately
@@ -63,7 +66,7 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   }
 }
 if(process.argv.includes('--details'))console.table(samples)
-const active=samples.filter(r=>r.seconds===600)
+const active=samples.filter(r=>r.seconds===seconds)
 function means(rows,keys){
   return Object.fromEntries(keys.map(k=>[k,+(rows.reduce((n,r)=>n+r[k],0)/rows.length).toFixed(1)]))
 }
@@ -75,4 +78,14 @@ if(roles){
     return {lane,n,median,...means(rows,['minions','remoteGold','jungle','falcon','sprite','boss','tower','heroGold','teamfight','other','kills','deaths','assists'])}
   }))
 }else if(active.length)console.table([means(active,Object.keys(samples[0]).slice(4))])
-console.log(active.length,'of',samples.length,roles?'heroes':'Farm Lane heroes','reached ten minutes')
+console.log(active.length,'of',samples.length,roles?'heroes':'Farm Lane heroes','reached',seconds/60,'minutes')
+
+const carries=active.filter(r=>!roles||r.lane==='Farm Lane')
+if(carries.length){
+  const paid=carries.filter(r=>r.falcon>0)
+  console.table([{marksmen:carries.length,level4OrAbove:carries.filter(r=>r.level>=4).length,
+    teamOnly:paid.filter(r=>r.falcon===sideRewards.falcon.teamGold).length,
+    personal:paid.filter(r=>r.falcon>sideRewards.falcon.teamGold).length,
+    collected:carries.reduce((n,r)=>n+r.finishes+r.shared,0),
+    missed:carries.reduce((n,r)=>n+r.dead+r.away+r.nearMiss,0)}])
+}

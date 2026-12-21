@@ -555,3 +555,39 @@ test('Falcon sharing movement respects danger, visibility, windup and the next a
     h[k]=previous
   }
 })
+
+test('a marksman joins the allied Falcon clear when a defender is out of reach under tower',()=>{
+  const {g,u,enemy,creep}=lane(),f=g.falcon
+  const support=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Roaming')
+  const tower=g.defenses.find(d=>d.team===enemy.team&&d.lane===2&&d.tier===3)
+  for(const d of g.defenses)if(d.team===enemy.team&&d!==tower)d.hp=0
+  Object.assign(tower,{x:61,y:50})
+  Object.assign(enemy,{x:60,y:50})
+  Object.assign(support,{x:43,y:50,roam:{tier:1}})
+  Object.assign(f,{x:37,y:50,hp:2000,aggro:support})
+  g.concealed=h=>!!h.hidden
+  assert.equal(g.target(u,14),enemy)
+  assert.equal(lanePlan(g,u,enemy).collect,f)
+  const m=creep(56,400)
+  assert.equal(lanePlan(g,u,enemy).target,m)
+  m.hidden=true
+  for(const [h,k,value] of [[f,'hidden',true],[f,'aggro',enemy],[support,'retreat',true],
+    [tower,'stun',90],[tower,'hp',0],[u,'hp',10],[enemy,'x',56],[f,'impact',{hit:false}]]){
+    const previous=h[k]
+    h[k]=value
+    assert.notEqual(lanePlan(g,u,enemy)?.target,f,k)
+    h[k]=previous
+  }
+  g.focusCall={target:enemy,life:enemy.life,until:90}
+  assert.equal(lanePlan(g,u,enemy),undefined)
+  g.focusCall=null
+  for(let i=0;i<60&&dist(u,f)>7;i++){
+    g.bot(u,1/30)
+    g.time+=1/30
+  }
+  assert.ok(dist(u,f)<=7)
+  const before=u.gold,xp=u.xp
+  g.hurt(support,f,1e4)
+  assert.equal(u.gold-before,75)
+  assert.equal(u.xp-xp,90)
+})
