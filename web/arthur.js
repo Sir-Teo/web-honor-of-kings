@@ -8,16 +8,17 @@ import {chargeMotion} from './assets/arthur-motion.js'
 import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 import {destination} from './lu-bu.js'
+import {advanceTime} from './match-clock.js'
+import {chargeWindow,chargeDash,chargeDistance,whirl,seal,launchWindow,leapStart,leapDuration,leapOffset,
+  excaliburContact,excaliburRecovery} from './arthur-timing.js'
 
 export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
 export const sealRate=(rank)=>.16+.04*rank
-// Spell3's sword descends on frame 10, then plants on frame 11.
-export const excaliburContact=11/30
+export {chargeWindow,excaliburContact}
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
 export const chargeReach=7
-export const chargeWindow=3
 export function chargeInRange(g,u){
   return g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e)))
 }
@@ -67,13 +68,14 @@ export function advanceCharge(g,u){
     return
   }
   const {start,p}=wave
-  const frame=(samples.length-1)*Math.min(1,(t-start)/(end-start))
+  // A charged strike reaches its destination before the sword hits.
+  const frame=(samples.length-1)*Math.min(1,(t-start)/chargeDash)
   const i=Math.floor(frame)
   const progress=i===samples.length-1?1:samples[i]+(samples[i+1]-samples[i])*(frame-i)
   Object.assign(u,destination(p,{x:p.x+(to.x-p.x)*progress,y:p.y+(to.y-p.y)*progress}))
   wave.end.x=u.x
   wave.end.y=u.y
-  if(t>=end){
+  if(t+1e-8>=end){
     u.sweepLandedAt=end
     u.chargeDash=null
   }
@@ -115,8 +117,8 @@ export function advanceExcalibur(g,u){
       leap.lost=true
     else {center.x=target.x;center.y=target.y}
   }
-  const d=dist(from,center),fraction=d>1.25?1-1.25/d:0
-  const f=g.time+1e-8>=start+excaliburContact?1:(g.time-start)/excaliburContact
+  const d=dist(from,center),fraction=d>leapOffset?1-leapOffset/d:0
+  const f=g.time+1e-8>=start+excaliburContact?1:Math.max(0,(g.time-start-leapStart)/leapDuration)
   const progress=f*f*(3-2*f)*fraction
   const dx=center.x-from.x,dy=center.y-from.y
   if(d>0){
@@ -127,45 +129,69 @@ export function advanceExcalibur(g,u){
   if(f===1){
     u.sweepLandedAt=start+excaliburContact
     u.excalibur=null
-    land(!leap.lost)
+    land(!leap.lost,advanceTime(start,excaliburContact))
   }
+}
+
+// Each contact track samples the current circle. A new entrant need not
+// wait for an earlier victim's repeat timer. Keep one pending scan per field.
+function contacts(g,u,center,spec,start,visit){
+  const victims=new Map(),life=u.life
+  let index=0
+  function scan(){
+    while(index*spec.scan<spec.duration){
+      if(!u.hp||u.life!==life)return
+      const age=index*spec.scan,delay=start+age-g.time
+      if(delay>1e-8){g.later(u,delay,scan);return}
+      index++
+      for(const e of g.enemies(u,spec.radius,center)){
+        if(structure(e)||e.invulnerable>g.time)continue
+        const last=victims.get(e)
+        const count=last?.life===e.life?last.count:0
+        if(count&&(count>=spec.limit||age+1e-8<last.next))continue
+        victims.set(e,{life:e.life,count:count+1,next:age+spec.repeat})
+        visit(e,age,!count)
+      }
+    }
+  }
+  scan()
 }
 
 export function castArthur(g,u,i,{aim,target,v,hit}){
   const t=g.time,rank=u.ranks[i]-1
   if(i===0){
-    u.charge=u.valiantUntil=t+chargeWindow
+    u.charge=u.valiantUntil=advanceTime(t,chargeWindow)
     u.busy=t+.18
     if(aim&&!chargeInRange(g,u)){
-      u.busy=t+(chargeMotion.Spell1.length-1)/30
-      beginCharge(g,u,dashLanding(u,v,4),u.busy)
+      u.busy=advanceTime(t,chargeDash)
+      beginCharge(g,u,dashLanding(u,v,chargeDistance),u.busy)
     }
     return
-  }
-  const pulse=(center,magic,damage)=>{
-    for(const e of g.enemies(u,5,center)){
-      if(hit(e,1,0,0,false,damage,magic))markedHit(g,u,e)
-    }
   }
   if(i===1){
-    u.whirlUntil=t+5
-    for(let n=0;n<5;n++)g.later(u,n,()=>pulse(u,false,whirlDamage(rank,u)))
+    u.whirlUntil=advanceTime(t,whirl.duration)
+    contacts(g,u,u,whirl,t,e=>{
+      if(hit(e,1,0,0,false,whirlDamage(rank,u)))markedHit(g,u,e)
+    })
     return
   }
+  u.busy=advanceTime(t,excaliburRecovery)
   const center={x:target.x,y:target.y}
-  u.excalibur={start:t,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked){
-    const at=g.time
-    g.effect('seal',center,center,gold,5,5).arthur='seal'
-    for(const e of g.enemies(u,5,center)){
-      if(structure(e)||e.invulnerable>at)continue
-      if(e===target&&locked){
-        if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))continue
-        markedHit(g,u,e)
-      }else if(!(e.indomitable>at)){
-        disable(g,u,e,at+.5*controlDuration(e,at),'stun',hit)
+  u.excalibur={start:t,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked,start){
+    const effect=g.effect('seal',center,center,gold,seal.duration,seal.radius)
+    effect.arthur='seal'
+    effect.start=start
+    contacts(g,u,center,seal,start,(e,age,first)=>{
+      if(first&&age<launchWindow){
+        if(e===target&&locked&&age===0){
+          if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))return
+          markedHit(g,u,e)
+        }else if(!(e.indomitable>g.time)){
+          disable(g,u,e,g.time+.5*controlDuration(e,g.time),'stun',hit)
+        }
+        markLaunch(e,g.time,.5)
       }
-      markLaunch(e,at,.5)
-    }
-    for(let n=1;n<=5;n++)g.later(u,n,()=>pulse(center,true,85+20*rank))
+      if(e.hp&&hit(e,1,0,0,false,85+20*rank,true))markedHit(g,u,e)
+    })
   }}
 }

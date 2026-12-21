@@ -106,7 +106,7 @@ test('Valiant Charge keeps the critical meter for the next basic attack',()=>{
   Object.assign(p,{x:50,y:50})
   Object.assign(e,{hero:heroes[0],x:51,y:50,charge:3,ranks:[1,0,0],critCharge:85,bonus:{crit:20}})
   g.attack(e,p)
-  g.tick(.2)
+  g.tick(.3)
   assert.equal(g.incoming[0].cause,'Valiant Charge')
   assert.ok(!g.incoming[0].critical)
   assert.equal(e.critCharge,85)

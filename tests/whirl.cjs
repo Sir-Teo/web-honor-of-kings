@@ -101,7 +101,7 @@ async function run(){
       assert.deepEqual(await seal(-.05),[])
       const impact=await seal(.24)
       assert.equal(impact.length,3,JSON.stringify(impact))
-      assert.ok(impact.some(([name,width])=>name===floor&&Math.abs(width-5)<.0001))
+      assert.ok(impact.some(([name,width])=>name===floor&&Math.abs(width-3.5)<.0001))
       assert.deepEqual(impact.find(m=>m[0]===floor).slice(-2),[.5,.5])
       await capture('seal-impact')
       const field=await seal(1.2)

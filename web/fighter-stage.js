@@ -1,4 +1,4 @@
-import {excaliburContact} from './arthur.js'
+import {excaliburContact,whirl} from './arthur-timing.js'
 import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
@@ -35,7 +35,7 @@ export function fighterFraming(id,slot,t,aspect){
 export async function fighterStage(body,id,place,pools){
   if(id===166)return (slot,t,remaining,aspect,reduced)=>{
     const group=body.shields
-    group.visible=slot===1&&t>=0&&t<5
+    group.visible=slot===1&&t>=0&&t<whirl.duration
     if(group.visible){
       group.rotation.set(.4,body.rotation.y,0)
       group.scale.setScalar(Math.min(.73,aspect*.59))

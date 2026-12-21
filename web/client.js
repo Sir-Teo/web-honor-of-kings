@@ -4,7 +4,7 @@ import {windsDuration} from './traits.js'
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
-import {chargeWindow,excaliburContact} from './arthur.js'
+import {chargeWindow,chargeDuration,chargePose,excaliburContact,excaliburDuration,excaliburPose,whirl,seal} from './arthur-timing.js'
 import {banPick} from './ban-pick-ui.js'
 import {syncFullscreen} from './display.js'
 import {thunderDuration} from './devara-motion.js'
@@ -486,6 +486,8 @@ function draft(library=false,setup){
     // the end of the effect without slowing or looping the attack.
     const settle=skillSlot!=null?0:pick.id===112&&attackIndex===2?.25:
       pick.id===184&&attackIndex===3?.2:0
+    const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
+    const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
@@ -495,6 +497,8 @@ function draft(library=false,setup){
       const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
         thunderDuration(length,legacyPreview,attackIndex):
         song?(skillSlot===0?hymnDuration:tuneDuration):
+        valiant?chargeDuration:
+        excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
@@ -509,7 +513,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!daji&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -537,7 +541,7 @@ function draft(library=false,setup){
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
-    const arthurField=pick.id===166&&(skillSlot===1&&t<5||skillSlot===2&&t<excaliburContact+5)
+    const arthurField=pick.id===166&&(skillSlot===1&&t<whirl.duration||excalibur&&t<excaliburContact+seal.duration)
     const attacking=preview&&skillSlot==null&&attackIndex!=null
     const airSupport=pick.id===112&&skillSlot===2&&t<14
     const slamEnd=skillSlot===1?2.15:skillSlot===2?tremorEnd:0
@@ -601,6 +605,8 @@ function draft(library=false,setup){
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    if(valiant&&preview)sampleTime=chargePose(t,clip)
+    if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
@@ -643,7 +649,7 @@ function draft(library=false,setup){
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
     }
     hint(powered,readyForm(now),now<chargeUntil)
-    model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??t,aspect,followUps?.length,camera,progress,
+    model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??(valiant?sampleTime:t),aspect,followUps?.length,camera,progress,
       (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered||!!(attacking&&valiantPreview),
       pick.id===105&&viewer.held()?(now-armorAt)/1000:null,axeExtension)
     renderer.render(scene,camera)

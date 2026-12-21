@@ -1,3 +1,4 @@
+import {chargeContact} from './arthur-timing.js'
 import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
@@ -13,10 +14,11 @@ import {towerHitScale} from './structures.js'
 import {tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 
-// Ordinary single contacts. Dashes still use the current-HP preview.
+// Single contacts with a known impact time, including Valiant Charge.
 export function impactDelay(u,m,t,d){
   const id=u.hero.id
-  if(u.charge>t||u.empowered>t||id===112&&barrageReady(u)||
+  if(id===166&&u.charge>t)return chargeContact
+  if(u.empowered>t||id===112&&barrageReady(u)||
     id===152&&(u.hits||0)%3===2||id===174&&u.nextBolt>t)return
   if(id===114&&u.slam>t)return slamContact
   const rate=attackRate(u,t)

@@ -2,6 +2,7 @@ import {glowSheet} from './glow-sheet.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
+import {whirl as shieldField} from './arthur-timing.js'
 import {whirlFrame} from './whirl.js'
 import {excaliburFrame} from './excalibur.js'
 import {loadSwings} from './weapon-swings.js'
@@ -157,10 +158,10 @@ export async function arthurEffects(scene,game){
       if(!group.visible)continue
       const {x,y}=displayPoint(u)
       // Both tiers reach about 3.1 prefab units at the outer edge.
-      const scale=5/3.1
+      const scale=shieldField.radius/3.1
       group.position.set(x,(whirl||data.lowOrbit).height*scale,y)
       group.scale.setScalar(scale)
-      group.pose(Math.max(0,time-(u.whirlUntil-5)),reduced)
+      group.pose(Math.max(0,time-(u.whirlUntil-shieldField.duration)),reduced)
     }
     for(const u of game.heroes){
       if(!u.hp||hidden.has(u)||!visible(u)||!(u.holyMark?.until>t))continue
@@ -204,7 +205,8 @@ export async function arthurSprites(ctx,game){
       if(!u.hp||!(u.whirlUntil>t)||hidden.has(u))continue
       ctx.save()
       ctx.translate(...screen(u,1))
-      ctx.scale(s,s*aspect)
+      const scale=s*shieldField.radius/5
+      ctx.scale(scale,scale*aspect)
       if(!reduced)ctx.rotate((u.whirlUntil-t)*2*Math.PI)
       for(let i=0;i<3;i++){
         ctx.rotate(2*Math.PI/3)

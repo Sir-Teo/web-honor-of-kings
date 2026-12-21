@@ -25,7 +25,7 @@ function setup(id,slot,steer){
 
 for(const [id,slot,contact] of [
   [117,0,.3],[117,'spin',.4],[129,2,.5],[129,'cleave',.25],
-  [166,0,.2],[166,2,11/30],[166,'charge',u=>u.chargeDash.end],
+  [166,0,.2],[166,2,.35],[166,'charge',u=>u.chargeDash.end],
   [537,0,.2],[123,2,1.4],[153,2,u=>.18+u.strike.left/40],
   [174,0,.66],[174,2,.8],[538,2,.85]
 ]){

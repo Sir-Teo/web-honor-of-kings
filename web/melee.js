@@ -3,6 +3,7 @@ import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {isolatedMultiplier} from './kaizer.js'
+import {chargeContact,chargeRecovery,chargeFrame} from './arthur-timing.js'
 import {staffWindup,staffMark} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
 import {swordFrame,swordSweep} from './kaizer-motion.js'
@@ -10,7 +11,7 @@ import {swordFrame,swordSweep} from './kaizer-motion.js'
 // skinned weapon to choose the pose shown at that instant.
 export const meleeTiming=meleeActions.timings
 const contact={
-  166:[10,10],105:[7,7,7],538:[5,6,9],
+  166:[chargeFrame,chargeFrame],105:[7,7,7],538:[5,6,9],
   // Atk3 reverses the staff between frames 8 and 9.
   167:[8,10,8],123:[9,10,9,9],
   114:[9,9,9],117:[8,9,14,9],
@@ -32,14 +33,14 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   const timing=s.hammer?meleeTiming.hammer:meleeTiming[id]
   // Valiant Charge and Wukong's staff have independent dash clocks.
   const staff=u.action.startsWith('Atk4_')
-  const delay=staff?staffWindup:s.valiant?pose*(u.busy-u.attackAt):timing.contact/(1000*rate)
-  if(!staff&&!s.valiant)u.busy=u.attackAt+timing.recovery/(1000*rate)
+  const delay=staff?staffWindup:s.valiant?chargeContact:timing.contact/(1000*rate)
+  if(!staff)u.busy=u.attackAt+(s.valiant?chargeRecovery:timing.recovery/(1000*rate))
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
   const yaw=swingRelease(u,s.meleeAt)
   if(yaw!=null){
     u.swingMotion.melee=true
-    if(!staff&&!s.valiant)u.swingMotion.releasePose=pose
+    if(!staff)u.swingMotion.releasePose=pose
     if(s.hammer)s.hammer.yaw=yaw
     if(s.v&&!s.valiant&&!s.hammer&&!structure(s.v)){
       s.arcYaw=yaw

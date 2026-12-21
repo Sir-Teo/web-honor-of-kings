@@ -1,3 +1,4 @@
+import {whirl,seal,chargeDistance} from './arthur-timing.js'
 import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
 import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
 import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
@@ -45,7 +46,7 @@ const kits={
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
   152:[area(3.6),area(3.5),area(6)],
   153:[self(4.5),line(14,1.4),line(9,2)],
-  166:[dash(4),self(5),area(5)],
+  166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
   167:[self(3.2),dash(6),self(5)],
   169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
   174:[line(18,1.7),self(2),self(12)],

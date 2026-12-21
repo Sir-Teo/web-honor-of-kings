@@ -30,7 +30,7 @@ async function run(){
         const body=file==='client'?source
           .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
           .replace('renderer.render(scene,camera)',`renderer.render(scene,camera)
-            if(model.showSkill)window.current={slot:skillSlot,index:attacking?attackIndex:null,t,fx:names(model)}`)
+            if(model.showSkill)window.current={slot:skillSlot,index:attacking?attackIndex:null,t,sampleTime,fx:names(model)}`)
           :source.replace('    poseActors(t,visible)','    poseActors(t,visible);window.frame={flat:!!flat,skillScene,fx,reduced}')
         await route.fulfill({response,body})
       })
@@ -64,10 +64,12 @@ async function run(){
         await p.waitForFunction(()=>current.t===sample)
         return p.evaluate(()=>current.fx)
       }
-      assert.deepEqual(await sample(.199),[])
-      assert.deepEqual(await sample(.24),['valiant-blade'])
-      assert.deepEqual(await sample(.28),['valiant-blade',layer])
-      assert.deepEqual(await sample(.5),['hit-contact-valiant',layer])
+      assert.deepEqual(await sample(.179),[])
+      assert.deepEqual(await sample(.21),['valiant-blade'])
+      assert.deepEqual(await sample(.25),['valiant-blade',layer])
+      assert.deepEqual(await sample(.3),expected)
+      assert.ok(Math.abs(await p.evaluate(()=>current.sampleTime)-10/30)<1e-8)
+      assert.deepEqual(await sample(.42),['hit-contact-valiant',layer])
       assert.deepEqual(await sample(.7),[])
       assert.deepEqual(await attack(1),['hit-contact-sword','swing-arthur'])
       if(width===1280){
@@ -91,7 +93,7 @@ async function run(){
           captureFrame(g)
           window.hit??=g.fx.find(f=>f.contact==='valiant')?.start
         }
-        if(!window.hit)throw Error('No charged hit')
+        if(!window.hit||Math.abs(hit-30-10/30-.3)>1e-6)throw Error('Unexpected charged hit at '+window.hit)
         const root=document.createElement('div')
         root.className='trackField'
         root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'

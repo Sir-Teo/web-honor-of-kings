@@ -94,7 +94,7 @@ test('Arthur changes to the real dash path once the last target leaves charge ra
   guide()
   assert.equal(skillRing(g).age,1)
   Object.assign(g.heroes[1],{x:80,y:80})
-  assert.equal(guide().distance,4)
+  assert.equal(guide().distance,4.05)
   assert.equal(skillRing(g),undefined)
 })
 

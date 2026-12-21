@@ -55,7 +55,7 @@ async function main(){
       }
       await p.waitForFunction(()=>window.warned&&game.input.collision?.x>47.99)
       const before=await p.evaluate(()=>game.input.dashPath.end)
-      assert.ok(Math.hypot(before.x-47.348,before.y-41.662)<.03,JSON.stringify(before))
+      assert.ok(Math.hypot(before.x-47.374,before.y-41.687)<.03,JSON.stringify(before))
       if(!hasTouch)assert.match(await p.innerText('#castHint'),/Short landing/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/collision'+width+'.jpg'})
       await release()

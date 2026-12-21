@@ -43,13 +43,13 @@ async function main(){
             const dash=this.player.chargeDash
             // Stop on the eighth swing frame even when the browser is busy.
             if(window.stage==='rush'&&dash){
-              const at=dash.wave.start+.8*(dash.end-dash.wave.start)
+              const at=dash.wave.start+.8*.2
               dt=Math.min(dt,at-this.time)
               if(this.time+dt>=at-1e-8)window.freeze=true
             }
             tick.call(this,dt)
           }
-          if(window.stage==='leap'&&this.player.excalibur&&this.time-this.player.excalibur.start>=.19)window.freeze=true
+          if(window.stage==='leap'&&this.player.excalibur&&this.time-this.player.excalibur.start>=.22)window.freeze=true
           if(window.stage&&window.stage!=='rush'&&this.fx.some(f=>f.arthur===window.stage&&this.time-f.start>(window.stage==='seal'?.2:.06)))window.freeze=true
         }
       })
@@ -96,14 +96,14 @@ async function main(){
       }
       await p.waitForFunction(()=>castMarks().length===1&&g.input.preview&&g.input.shape.kind==='area')
       const aim=await p.evaluate(()=>castMarks()[0])
-      assert.ok(Math.abs(aim.x-6)<1e-6&&Math.abs(aim.y)<1e-6&&Math.abs(aim.r-5)<1e-6,JSON.stringify(aim))
+      assert.ok(Math.abs(aim.x-6)<1e-6&&Math.abs(aim.y)<1e-6&&Math.abs(aim.r-3.5)<1e-6,JSON.stringify(aim))
       await capture('aim')
       if(hasTouch)await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>window.freeze&&clock===g.time&&actor.last==='Spell3')
       assert.ok(await p.evaluate(()=>{
         const u=g.player
-        return u.x>u.excalibur.from.x+1&&u.x<u.excalibur.center.x-1.25&&actor.leapRoot.position.y>3&&
+        return u.x>u.excalibur.from.x+1&&u.x<u.excalibur.center.x-1&&actor.leapRoot.position.y>3&&
           !g.fx.some(f=>f.arthur==='seal')&&!(g.heroes[5].launchedUntil>g.time)
       }))
       await capture('leap')

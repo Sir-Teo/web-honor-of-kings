@@ -56,7 +56,7 @@ test('a dash, stun, death or new life cancels a pending melee hit and its on-hit
     u.crimson=u.charge=4
     g.attack(u,v)
     change(u,v)
-    g.tick(.2)
+    g.tick(.3)
     assert.equal(v.hp,v.max)
     assert.ok(!v.burn&&!v.holyMark&&!v.silence)
     assert.equal(g.shots.length,0)

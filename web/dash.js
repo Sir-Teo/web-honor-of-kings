@@ -32,7 +32,7 @@ export function dashGuide(g,u,i,v,manual){
     case 537:return strike(skillShape(u.hero,i).reach)
     case 166:
       if(!manual||chargeInRange(g,u))return
-      return straight(4)
+      return straight(skillShape(u.hero,i).reach)
     case 105:return straight(8)
     case 538:return straight(i===1?cloudReach(u,g.time):starburn.reach)
     case 117:return {end:hammerLanding(u,v),distance:hammerReach}

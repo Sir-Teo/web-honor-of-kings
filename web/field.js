@@ -1001,7 +1001,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
+        const projectedCast=u.hero?.id===166&&u.action==='Spell3'||u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
           (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
           (u.hero?.id===169||u.hero?.id===174)&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
           u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
@@ -1548,7 +1548,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
       if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
       if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
-      if(!fx.arthur&&u.whirlUntil>t)ring(x,y,5*s,'#ffdb8399',1.5)
+      if(!fx.arthur&&u.whirlUntil>t)ring(x,y,shape(u.hero,1).reach*s,'#ffdb8399',1.5)
       if((!fx.crystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if((!fx.crystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)

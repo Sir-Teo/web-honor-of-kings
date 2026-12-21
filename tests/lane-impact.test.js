@@ -456,3 +456,21 @@ test('at seven units a ballista hits on tick 18 and the last-hit hint leads the 
     assert.equal(u.gold,300+(press===3?72:48))
   }
 })
+
+test('Valiant Charge includes tower shots before its ninth tick, even after the dash ends',()=>{
+  const {g,u,m}=setup(166)
+  Object.assign(u,{charge:3,ranks:[1,1,1]})
+  Object.assign(m,{x:56,siege:true})
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x+8,y:m.y,speed:30,damage:200})
+  const damage=lastHitDamage(g,m)
+  m.hp=damage+100
+  assert.equal(laneForecast(g,u,m,6).hp,m.hp-130)
+  assert.equal(lastHitHint(g,m),true)
+  g.attack(u,m)
+  for(let i=0;i<8;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,damage-30)
+  g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.ok(g.fx.some(f=>f.lastHit))
+})
