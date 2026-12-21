@@ -24107,5 +24107,97 @@
   "yu-basic/halo/texture": {
     "key": "013f77e5330e7e4d",
     "sha256": "5e356f4431b8e6ddafe3258035b9803bb038314547de71d1467852f2dc7ec3fc"
+  },
+  "yu-oak/oak-core/material": {
+    "key": "a8b186f4ba28dced",
+    "sha256": "e4837877441ddd925311b137dd7b62a0bd61f0c0fcffd35cb7d53d78403e8783"
+  },
+  "yu-oak/oak-core/texture": {
+    "key": "92755794c002ac91",
+    "sha256": "c26456257e39ca4c76ca7ccf7aff2289f4edbb3ff52c56b9b45a51e85dd5c76a"
+  },
+  "oak-core.png": {
+    "key": "43a120b431a3d028",
+    "sha256": "94aa73a2063096ddb51da72c21ddaf476828a290d1ccc1b4a190d09533a322ad",
+    "match": "substitute",
+    "texture": "yu-oak/oak-core/texture"
+  },
+  "yu-oak/oak-ring/material": {
+    "key": "010d801c7374d7fa",
+    "sha256": "bee132451c314ee9c3a3a77bbcdcc756ac5f212f2d4e3e3d3e49f1aba56f33ec"
+  },
+  "yu-oak/oak-ring/texture": {
+    "key": "0c4724a71ef72f14",
+    "sha256": "4ebc06e938d8fbda3517eb8de88f5dd9bbc04e354949a1a8c66688236dc8f9d0"
+  },
+  "oak-ring.png": {
+    "key": "9c93733bcec374c1",
+    "sha256": "45b64ca455d5fe09162bf20ea5f04d59b69962ff1ecce507e755b8dd06a9a67e",
+    "match": "substitute",
+    "texture": "yu-oak/oak-ring/texture"
+  },
+  "yu-oak/oak-star/material": {
+    "key": "318625c9435edf1d",
+    "sha256": "79531ad509eedf08ed5d5fe8cd2e0d094f2b56013a8e3d3683ea4deb47b61e1a"
+  },
+  "yu-oak/oak-star/texture": {
+    "key": "3c22c032ae4042c6",
+    "sha256": "a78519edc1ee5a7e570abf9c8e0d7b9b9eae2fb561bbfd2b3e526dcab9052da4"
+  },
+  "oak-star.png": {
+    "key": "3de6c0b6cf9b7f4d",
+    "sha256": "9d1aec39ea14fbd3dcb3d2935c73002c7b555886c02cc2cab19ecfac372dbb51",
+    "match": "substitute",
+    "texture": "yu-oak/oak-star/texture"
+  },
+  "yu-oak/oak-flash/material": {
+    "key": "ef96dc705ddc3278",
+    "sha256": "59a58725819727cd3439616eec3d6d4774bbc672baedb32ecbf8a5151bd6ca22"
+  },
+  "yu-oak/oak-flash/texture": {
+    "key": "2c9895e87e19c3e6",
+    "sha256": "b388e6f73d14afda8f05fe01315ca0aa1edbedf9c422bd3641b4a1bdc561a7bb"
+  },
+  "oak-flash.png": {
+    "key": "cfc6d2f13d52b500",
+    "sha256": "84b70161c54684be624b2ba950842e9045538a88fd161d84fc9e59fbf9574f13",
+    "match": "substitute",
+    "texture": "yu-oak/oak-flash/texture"
+  },
+  "yu-oak/contact-punch/material": {
+    "key": "9888ddce0aedb35f",
+    "sha256": "17239276d69a7f057c1cf64b7eeaa36cc4c4cc23ac31c6d251633016080c43bb"
+  },
+  "yu-oak/contact-punch/texture": {
+    "key": "9487994306278cef",
+    "sha256": "bdd60df78e47a2a462662a01d46d374b24475317a7e5c8faf48bdba76742224f"
+  },
+  "yu-oak/smoke/material": {
+    "key": "ff39fd024d4d9d1d",
+    "sha256": "bd141b1480d2c0bb7516975d90862abb01192ee276dcaeff48c207846cc3d515"
+  },
+  "yu-oak/standard/charge": {
+    "key": "c6fce13854d89dd3",
+    "sha256": "387e80f4e6a7e06db3f5a7a7f62fdbe5a4bcdb0a7a6a17f1bbfc4e4ef9c10be3"
+  },
+  "yu-oak/standard/release": {
+    "key": "271cbc011554f3fa",
+    "sha256": "7447a2dc00234c43d0631f2359e77ba0b6391833abf1bed08f14eb8a30287965"
+  },
+  "yu-oak/standard/wake": {
+    "key": "b5803928c7f04127",
+    "sha256": "8d787533072d951fe5c3b12ed9d63b66ce2f3703318c2d87371eeafd5cf0985b"
+  },
+  "yu-oak/eco/charge": {
+    "key": "f9b36bb98b38aa1a",
+    "sha256": "ff82ee0d2475971bf04693ebb421972224ee57251529b36cde1c1cf9ed35e91e"
+  },
+  "yu-oak/eco/release": {
+    "key": "b69e2e93a46a588b",
+    "sha256": "e0d56510a5608dd1609923120bc14089a8d42d2f372b864b0215bee9c4d3d15b"
+  },
+  "yu-oak/eco/wake": {
+    "key": "d13957c3236afe4c",
+    "sha256": "1704ea3ab4f9ade0bc94b0153631e3dd512b36cafd919b388c0b37bd3932be85"
   }
 }

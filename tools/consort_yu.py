@@ -6,6 +6,7 @@ from level_up import gradient_keys,size_keys
 from apk_fields import components
 from yu_vault import export_vault
 from yu_winds import export_winds
+from yu_oak import export_draw
 from meteor_storm import read_trail
 
 
@@ -113,6 +114,7 @@ def oak_bolt():
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
         sources[file]['match']='visual'
     result['basic']=basic_bolt()
+    result['draw']=export_draw()
     return result
 
 def export_consort_yu():
