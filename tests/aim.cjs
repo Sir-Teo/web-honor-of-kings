@@ -1,3 +1,4 @@
+const groundPoint=require('./ground-point.cjs')
 const {groundAspect}=require('../web/terrain.js')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
@@ -48,7 +49,7 @@ async function main(){
       await p.waitForSelector('#score b')
       if(!hasTouch){
         // At 30 CSS pixels per unit, cast 3 units east and 2 north.
-        await p.mouse.move(width/2+90,height/2-60*groundAspect)
+        await p.mouse.move(...groundPoint(width,height,3,-2))
         await p.keyboard.press('q')
         await p.waitForSelector('.spell.s0.cool')
         const target=await p.evaluate(()=>game.scouts[0])

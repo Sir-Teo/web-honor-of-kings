@@ -200,9 +200,10 @@ export function flightPainter(ctx,icons,size,game,reduced){
 export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const size=ctx.canvas.width,scale=size/100
   const fog=document.createElement('canvas')
-  // Portrait cameras can see nearly 30 units past the battlefield.
+  fog.dataset.layer='fog'
+  // At 30° FOV the far corners of a portrait view reach 49 map units.
   // Extend the same sight mask across the scenery, cropping only for radar.
-  const pad=Math.ceil(size*.32)
+  const pad=Math.ceil(size*.5)
   fog.width=fog.height=size+2*pad
   const mask=fog.getContext('2d')
   mask.translate(pad,pad)
@@ -427,7 +428,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
     ctx.restore()
   }
-  function frame(cx,cy,w,h,impact){
+  function frame(cx,cy,w,h,impact,bounds){
     // Place the opening badge above the tower or camp it points to.
     if(orders.available()&&badge.naturalWidth){
       ctx.save()
@@ -452,7 +453,12 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     for(const a of flight.sunArrows)projectile(a,false)
     for(const a of flight.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5
-    ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
+    if(bounds){
+      ctx.beginPath()
+      for(const p of bounds)ctx.lineTo((cx+p.x)*scale,(cy+p.y)*scale)
+      ctx.closePath()
+      ctx.stroke()
+    }else ctx.strokeRect((cx-w/2)*scale,(cy-h/2)*scale,w*scale,h*scale)
   }
   function aimDetail(field,view,impact){
     const {dx,dy,d}=view

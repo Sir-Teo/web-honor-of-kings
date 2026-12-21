@@ -49,6 +49,14 @@ async function run(){
       },width<height)
       await press('.confirm button')
       const check=n=>p.waitForFunction(n=>window.counts?.every(v=>v===n),n)
+      if(width===1280){
+        // With perspective, 20 units north is still on screen. Verify the
+        // two far-side heroes get no alerts until they cross the near edge.
+        await check(3)
+        await p.evaluate(()=>{
+          for(const [i,u] of game.heroes.slice(8).entries())Object.assign(u,{x:47-i,y:70})
+        })
+      }
       await check(5)
       const frames=expected=>p.waitForFunction(a=>JSON.stringify(window.framesDrawn)===JSON.stringify(a),expected)
       await frames(reduced?[]:[0,0,0,0,0])

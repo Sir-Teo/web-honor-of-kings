@@ -1,4 +1,4 @@
-const {groundAspect}=require('../web/terrain.js')
+const groundPoint=require('./ground-point.cjs')
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
@@ -95,8 +95,7 @@ async function main(){
     for(const [width,height] of [[1920,1080],[1024,768],[800,450],[640,360],[360,720],[320,568],[1280,720]]){
       await p.setViewportSize({width,height})
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      const scale=width<height?Math.max(width/23,height/46):Math.max(width/45,height/27)
-      await p.mouse.move(width/2-3*scale,height/2+(groundAspect*scale)*(width<height?1:4))
+      await p.mouse.move(...groundPoint(width,height,-3,width<height?1:4))
       await p.keyboard.down('q')
       await p.waitForFunction(()=>game.input.preview)
       const aim=await p.evaluate(()=>game.input.preview)

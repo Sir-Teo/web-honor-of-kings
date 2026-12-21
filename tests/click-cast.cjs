@@ -1,4 +1,4 @@
-const {groundAspect}=require('../web/terrain.js')
+const groundPoint=require('./ground-point.cjs')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 
@@ -71,7 +71,7 @@ async function run(){
         // The first mouse aim after touch must honor click-to-cast without
         // requiring a click on the field (which would order an attack).
         // Portrait follow frames the hero three world units above center.
-        const y=height*.5-(width<height?3*groundAspect*Math.max(width/23,height/46):0)
+        const y=groundPoint(width,height,0,width<height?-3:0)[1]
         await p.mouse.move(width*.7,y)
         assert.equal(await p.isVisible('#stick'),false)
         await p.keyboard.press('e')
@@ -107,7 +107,7 @@ async function run(){
         await p.keyboard.up('e')
         await p.waitForFunction(()=>game.player.cd[1]>game.time)
       }else{
-        const target=[765,360-60*groundAspect]
+        const target=groundPoint(width,height,3,-2)
         const click=options=>p.mouse.click(...target,options)
         const aimed=()=>p.waitForFunction(()=>game.input.preview&&document.querySelector('#castHint').textContent.includes('Left-click'))
         const canceled=()=>p.waitForFunction(()=>!game.input.preview&&!document.querySelector('.aiming'))

@@ -230,11 +230,11 @@ export async function landscape(scene,map,quality,shadows=false){
     quality==='high'&&canopyData().catch(()=>null)
   ])
   const water=waterNormal&&riverSurface(ground,waterNormal)
-  // The APK sky dome uses a perspective camera. Tile its mountain texture
-  // below the arena to cover the same horizon in the orthographic view.
+  // Extend the backdrop under the far corners of the perspective view.
+  // Keep the same 60-unit tiles and mirrored UV phase at map centre.
   sky.wrapS=sky.wrapT=T.MirroredRepeatWrapping
-  sky.repeat.set(3,3)
-  const horizon=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshBasicMaterial({map:sky}))
+  sky.repeat.set(7,7)
+  const horizon=new T.Mesh(new T.PlaneGeometry(420,420),new T.MeshBasicMaterial({map:sky}))
   horizon.rotation.x=-Math.PI/2
   // The lowest mountain vertex is 58.3 units below the lanes. Keep the
   // backdrop behind it, translating along the camera ray to preserve its UVs.

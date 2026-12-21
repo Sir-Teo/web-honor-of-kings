@@ -43,7 +43,7 @@ export async function spiritModels(game,scene,models){
   }
 }
 
-export function spiritMarkers(game,ctx,screen,ring,icons,tex){
+export function spiritMarkers(game,ctx,screen,ring,icons,tex,ground=screen){
   let eye,loading
   const {player}=game
   function placement(spirit,s){
@@ -67,7 +67,7 @@ export function spiritMarkers(game,ctx,screen,ring,icons,tex){
       const contact=spirit.contacts.get(player)
       const color=ally?'#85ffca':'#ff8876'
       ctx.save()
-      if(target)ring(...screen(target),s*touchRadius,color,1.8)
+      if(target)ring(...ground(target),s*touchRadius,color,1.8)
       if(ally&&spirit.state==='watching'&&eye){
         eye(ctx,x,top+size/2,size,game.time-spirit.arrived,reduced)
       }else{

@@ -110,7 +110,10 @@ export function cameraDrag(el,game,view){
     if(!drag.point&&Math.hypot(dx,dy)<(drag.mouse?3:8))return true
     if(game.input.camera&&game.input.camera!==drag.point){release();return true}
     const scale=panScale(game.settings.panSpeed)
-    const delta=view.groundDelta(dx,dy)
+    // The same finger travel covers more ground near the top of the view.
+    const start=view.groundOffset?.(drag.x,drag.y)
+    const end=view.groundOffset?.(e.clientX,e.clientY)
+    const delta=start?{x:start.x-end.x,y:start.y-end.y}:view.groundDelta(dx,dy)
     drag.point={origin:drag.origin,x:drag.origin.x+delta.x*scale,y:drag.origin.y+delta.y*scale}
     game.input.camera=drag.point
     if(game.input.freeCamera)game.input.freeCamera=drag.point

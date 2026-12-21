@@ -31,13 +31,14 @@ async function run(){
         const proto=CanvasRenderingContext2D.prototype,{drawImage,fillText}=proto
         window.fogAlpha={}
         proto.drawImage=function(img,...args){
-          const id=this.canvas.id
-          if(window.game&&img instanceof HTMLCanvasElement&&img.width===394&&(id==='overlay'||id==='mini')){
+          const id=this.canvas.dataset.layer==='ground'?'overlay':this.canvas.id
+          if(window.game&&img instanceof HTMLCanvasElement&&img.dataset.layer==='fog'&&(id==='overlay'||id==='mini')){
             fogAlpha[id]=Math.round(this.globalAlpha*100)
             if(id==='overlay'){
               window.edge=false
               window.label=''
-              window.rim=img.getContext('2d').getImageData(77+Math.round((game.player.x+radius(game.player)*.86)*2.4),77+Math.round(game.player.y*2.4),1,1).data[3]
+              const pad=(img.width-240)/2
+              window.rim=img.getContext('2d').getImageData(pad+Math.round((game.player.x+radius(game.player)*.86)*2.4),pad+Math.round(game.player.y*2.4),1,1).data[3]
             }
           }
           if(img.src?.endsWith('/bars.png')&&icon.every((n,i)=>n===args[i]))window.edge=true
