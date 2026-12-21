@@ -502,9 +502,16 @@ def devara():
         waves.append(dict(launch=launch, span=span, speed=integer(move[22], 0), forward=forward,
                           travel=integer(move[16], 0), depth=depth, widths=[[t,w] for t,w,_,_ in shapes]))
 
+    def enhancement(action):
+        (t, _, follow), = action.events(0xb693893c)
+        assert t == 0 and integer(follow[4], 0) == 53709 and integer(follow[19], 0) == 53700
+        return integer(follow[3], 0)
+
+    enhanced = set()
     dashes = []
     for n, key in enumerate(('b63f8d0bc4cd6893', 'a5b70dbed71c0bad')):
         action = read('dash'+str(n+1), key)
+        enhanced.add(enhancement(action))
         (start, duration, dash), = action.events(0xd7ed222f)
         (t, span, hit), = action.events(CONTACT)
         (end, _, _), = action.events(0x0d544a85)
@@ -513,9 +520,71 @@ def devara():
         dashes.append(dict(duration=duration, distance=integer(dash[9], 0),
                            speed=integer(dash[20], 0), box=box(action, 2)))
     assert dashes[0] == dashes[1]
+    # Both second-skill casts select the moving S2B3 action. The other
+    # Spell2 records have stationary boxes and no projectile motion.
+    casts = set()
+    for n, key in enumerate(('35eb0cba873391a5', '260c8e0f34fe5509')):
+        action = read('judgmentCast'+str(n+1), key)
+        enhanced.add(enhancement(action))
+        (t, _, launch), = action.events(LAUNCH)
+        assert t == 0 and text(launch[3]).endswith('S2B3.xml')
+        (start, lock, _), = action.events(0x6c29c8ce)
+        assert start == 0
+        casts.add(lock)
+
+    orb = read('judgment', 'a445efdb5603225d')
+    (end, _, _), = orb.events(0x0d544a85)
+    assert casts == {end}
+    (start, span, fast), (slow_at, slow_span, slow) = orb.events(MOTION, selectors=True)
+    assert start == slow_at == 0 and slow_span == end
+    for duration, track in [(span, fast), (slow_span, slow)]:
+        assert duration*integer(track[22], 0) == 1000*integer(track[16], 0)
+    origins = list(orb.events(0xb0bf3fe9))
+    (spawn, forward), = {(t, unpack_from('<iii', p[26])[2]) for t, _, p in origins if integer(p[0], 0) == 2}
+    shapes = [(t, integer(p[0], 0), integer(p[11], 0)) for t, _, p in orb.events(SHAPE)]
+    assert [slot for _, slot, _ in shapes] == [2, 2, 3, 3] and shapes[0][0] == spawn
+    hits = list(orb.events(CONTACT))
+    assert [integer(p[88], 0) for _, _, p in hits] == [537208, 537210, 537207, 537209]
+    assert all(integer(p[89], 0) == 537200 for _, _, p in hits[2:])
+    assert [t for t, _, _ in hits[2:]] == [t for t, _, _ in shapes[2:]]
+    # The slow track listens to both collision tests. The early blast
+    # only runs on the first. This also cancels the later blast.
+    def selectors(index):
+        tr = orb.tracks[index][1]
+        return [unpack_from('<IB', tr, 14+5*j) for j in range(integer(tr, 10))]
+    assert [i for i, (tag, _) in enumerate(orb.tracks) if tag == CONTACT] == [14, 15, 29, 37]
+    assert orb.tracks[20][0] == MOTION and selectors(20) == [(14, 1), (15, 1)]
+    assert selectors(29) == selectors(34) == [(14, 1)] and not selectors(37)
+    assert orb.tracks[34][0] == 0xba0a43d0 and 37 in unpack_from('<12i', orb.tracks[34][1], 45)
+    (radius,) = {r for _, _, r in shapes[1:]}
+    clips = [(t, d, text(p[1])) for t, d, p in orb.events(0x9ff39e9b)]
+    assert clips[0] == (0, hits[2][0], 'Spell2')
+    assert [t for t, _, name in clips if name == 'Spell2_1'] == [hits[2][0], hits[0][1]]
+    judgment = dict(spawn=spawn, forward=forward, speed=integer(fast[22], 0),
+                    travel=integer(fast[16], 0), span=span, slow=integer(slow[22], 0),
+                    initialRadius=shapes[0][2], expand=shapes[1][0], radius=radius, recovery=end,
+                    contacts=[dict(start=t, end=t+d, blast=hits[i+2][0]) for i, (t, d, _) in enumerate(hits[:2])])
+
+    ascent = read('echo', 'e07d6a2f1257cd90')
+    (t, rise, clip), = ascent.events(0x9ff39e9b)
+    assert t == 0 and text(clip[1]) == 'Spell3'
+    assert [text(p[3]).split('/')[-1] for t, _, p in ascent.events(LAUNCH) if t == rise] == ['P0B1', 'P0B2']
+    (end, _, _), = ascent.events(0x0d544a85)
+    assert max(t+d for t, d, _ in ascent.events(0x6c29c8ce)) == end
+    (_, _, search), = ascent.events(0xc4cb4eb9)
+    landing = read('echoLanding', '474cb89bb5390f29')
+    (_, _, area), = landing.events(SHAPE)
+    (at, _, impact), = landing.events(CONTACT)
+    assert at == 0 and integer(impact[88], 0) == 537302 and integer(impact[0], 0) == integer(area[0], 0)
+    form = read('legacy', '20d28ff15295bfad')
+    (at, duration, skin), = form.events(0x839277b7)
+    assert at == 0 and '53700_DaSiKong_BianShen' in text(skin[1])
+    echo = dict(rise=rise, recovery=end, search=integer(search[4], 0), radius=integer(area[11], 0), legacy=duration)
     comboWindow, = windows
-    return dict(attacks=attacks, comboWindow=comboWindow, boltSpeed=integer(motion[22], 0), waves=waves,
-                dash=dashes[0], sources=sources)
+    enhancedWindow, = enhanced
+    return dict(attacks=attacks, comboWindow=comboWindow, enhancedWindow=enhancedWindow,
+                boltSpeed=integer(motion[22], 0), waves=waves, dash=dashes[0],
+                judgment=judgment, echo=echo, sources=sources)
 
 
 def ranged_actions():

@@ -47,6 +47,7 @@ export const devaraActions={
     }
   ],
   "comboWindow": 5000,
+  "enhancedWindow": 3000,
   "boltSpeed": 25000,
   "waves": [
     {
@@ -96,6 +97,37 @@ export const devaraActions={
       "depth": 4000
     }
   },
+  "judgment": {
+    "spawn": 4,
+    "forward": 500,
+    "speed": 16000,
+    "travel": 6400,
+    "span": 400,
+    "slow": 2500,
+    "initialRadius": 1000,
+    "expand": 104,
+    "radius": 2000,
+    "recovery": 500,
+    "contacts": [
+      {
+        "start": 0,
+        "end": 200,
+        "blast": 300
+      },
+      {
+        "start": 204,
+        "end": 304,
+        "blast": 500
+      }
+    ]
+  },
+  "echo": {
+    "rise": 1500,
+    "recovery": 1800,
+    "search": 8000,
+    "radius": 7000,
+    "legacy": 8000
+  },
   "sources": {
     "attack1": {
       "key": "640f28bf169e761f",
@@ -132,6 +164,30 @@ export const devaraActions={
     "dash2": {
       "key": "a5b70dbed71c0bad",
       "sha256": "33a6e86d87f5b4e06b9a4bc45fb695ee8fe0da8581bf34b0e480ab00a9248479"
+    },
+    "judgmentCast1": {
+      "key": "35eb0cba873391a5",
+      "sha256": "20bae818aea13648173dcce32176a1a07029726c17cd08aeccd0ebcd9c312e2c"
+    },
+    "judgmentCast2": {
+      "key": "260c8e0f34fe5509",
+      "sha256": "ad587b846a66abe372f779cadd0f1efbf7f269996c3103a7ff2c00fd5fdc7c23"
+    },
+    "judgment": {
+      "key": "a445efdb5603225d",
+      "sha256": "5b4fdba4a7f5414281ea49f3e8719043d94fcc961f9375b86b472816b4e0efe2"
+    },
+    "echo": {
+      "key": "e07d6a2f1257cd90",
+      "sha256": "ea09500195521ce387205ee83e79e4ba7a98a4a82713b860569bce5724f0d53a"
+    },
+    "echoLanding": {
+      "key": "474cb89bb5390f29",
+      "sha256": "b5274dccca5ab0ca61b415518de034fc999925dbda4764253a4f4de747d52bed"
+    },
+    "legacy": {
+      "key": "20d28ff15295bfad",
+      "sha256": "e06abc7823d7a28a04d691a478175d8b3bed561f0643312bbb7c66ea64af66ca"
     }
   }
 }
