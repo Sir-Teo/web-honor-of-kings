@@ -5,9 +5,8 @@ import {positions,laneSymbol} from './lanes.js'
 import {lineupStage} from './lineup.js'
 import {loadActor,motion} from './models.js'
 
-export function heroBust(hero){
-  const painting=cardArt(hero)
-  return `<figure class="heroBust${painting?' painted':''}" aria-hidden="true"><img src="${painting||art(hero)}" alt=""></figure>`
+export function heroBust(hero,painting=cardArt(hero)){
+  return `<figure class="heroBust${painting?' painted':''}" data-bust="${hero.id}" aria-hidden="true"><img src="${painting||art(hero)}" alt=""></figure>`
 }
 
 // Both menus show the same fixed Idle frame. Park only detached canvases,
@@ -64,9 +63,10 @@ export function poseCards(grid,cards){
     }
     pump()
   },{root:grid,rootMargin:'64px 0px'})
-  cards.forEach((card,i)=>{
-    if(cardArt(heroes[i]))return
-    ids.set(card,heroes[i].id)
+  cards.forEach(card=>{
+    const figure=card.querySelector('.heroBust:not(.painted)')
+    if(!figure)return
+    ids.set(card,Number(figure.dataset.bust))
     observer.observe(card)
   })
   return ()=>{

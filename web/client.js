@@ -1,3 +1,5 @@
+import {cardPicker} from './card-picker.js'
+import {hasCards} from './card-art.js'
 import {windsDuration} from './traits.js'
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
@@ -152,7 +154,7 @@ function draft(library=false,setup){
   root.className='draft'
   root.innerHTML=`<header><button class="back">‹ Lobby</button><button class="browse" aria-haspopup="dialog" aria-label="Browse heroes by lane" aria-keyshortcuts="/" title="Browse heroes (/)">${practice?'Practice':library?'Heroes':'Hero Selection'}</button><section class="heroTools">${library?'':'<button id="heroStats" aria-label="Matchup" aria-keyshortcuts="S" aria-haspopup="dialog" title="Compare teams (S)"><img src="assets/stats.png" alt=""><span>Matchup</span></button>'}<button class="heart" aria-keyshortcuts="F"></button><button class="help" aria-label="Controls"></button></section></header>
   <div class="stage" role="button" tabindex="0" aria-keyshortcuts="Space Shift+ArrowLeft Shift+ArrowRight 0" aria-label="Preview basic attack" title="Tap to attack · Drag or Shift + ←/→ to rotate · 0 to face front"></div>
-  <div class="selectionTools"><div class="poseTools"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="heroView" title="View hero (C)" aria-keyshortcuts="C" aria-label="View hero" aria-expanded="false" aria-controls="heroViewer" hidden><img src="assets/viewer-camera.png" alt=""><span>View</span></button></div>
+  <div class="selectionTools"><div class="poseTools"><button id="heroActions" aria-keyshortcuts="V" aria-haspopup="dialog" title="Hero actions (V)" hidden>Actions ▾</button><button id="heroCards" title="Loading cards (U)" aria-label="Loading cards" aria-keyshortcuts="U" aria-haspopup="dialog" hidden><img alt=""><span>Cards</span></button><button id="heroView" title="View hero (C)" aria-keyshortcuts="C" aria-label="View hero" aria-expanded="false" aria-controls="heroViewer" hidden><img src="assets/viewer-camera.png" alt=""><span>View</span></button></div>
   <div class="draftSetup"><button id="loadoutPick" aria-keyshortcuts="B" aria-haspopup="dialog" title="Loadouts (B)"></button>${library?'<button id="heroStats" aria-haspopup="dialog" aria-keyshortcuts="S" title="Attributes (S)"><img src="assets/stats.png" alt="">Attributes</button>':'<button id="commonPick" aria-haspopup="dialog" aria-keyshortcuts="G" title="Common skills (G)"></button>'}<button id="arcanaPick" aria-haspopup="dialog" aria-keyshortcuts="A" title="Arcana (A)"><img src="assets/arcana-slot.png" alt="">Arcana</button></div></div><aside class="team"></aside><section class="bio"></section>
   <footer><nav class="roster" aria-label="Heroes">${heroes.map(h=>`<button><img src="${art(h)}" alt="">${totals[h.id]?emblem(totals[h.id]):''}<span>${h.name}</span></button>`).join('')}</nav>
   <button id="expandRoster" aria-label="Show all heroes" aria-haspopup="dialog" title="Browse heroes (/)"></button>
@@ -286,6 +288,7 @@ function draft(library=false,setup){
       if(k==='d')bio.querySelector('#skillDetails').click()
       if(k==='f')favorite.click()
       if(k==='v'&&!actions.hidden)actions.click()
+      if(k==='u'&&!cardButton.hidden&&!teamView?.active())cardButton.click()
       if(k==='b')loadoutPick.click()
       if(k==='g')commonPick?.click()
       if(k==='h')root.querySelector('.ally')?.click()
@@ -342,6 +345,15 @@ function draft(library=false,setup){
   const rosterObserver=new ResizeObserver(revealPick)
   rosterObserver.observe(roster)
   const actions=root.querySelector('#heroActions')
+  const cardButton=root.querySelector('#heroCards')
+  function syncCard(){
+    cardButton.hidden=!hasCards(pick.id)
+    if(!cardButton.hidden)cardButton.querySelector('img').src=cardArt(pick)||art(pick)
+  }
+  cardButton.onclick=()=>cardPicker(dialog,pick,()=>{
+    syncCard()
+    if(!model&&!teamView?.active())showPortrait(pick)
+  })
   let chargeUntil=0,valiantPreview=false
   const viewer=heroViewer(root,stage,actions,cycleHero,reduced,on=>{
     // A late skill download must not overwrite a manually selected rig.
@@ -677,7 +689,7 @@ function draft(library=false,setup){
     if(assignment.id!==h.id)assignment=assigned(h,fixedLane)
     const token=++revision,selection=++request
     chargeUntil=0
-    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();turn=0;preview=null
+    skillSlot=null;legacyPreview=false;shadowAt=Infinity;combo=0;followUps=null;armorAt=Infinity;pick=h;markFavorites();showChoice();syncCard();turn=0;preview=null
     for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
     revealPick()
     if(library)root.querySelector('.team').innerHTML=
