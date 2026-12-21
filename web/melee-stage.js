@@ -5,7 +5,7 @@ import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
 import {landing,slashContact,leapDuration,leapSequence} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
-import {rushLock,stompTime,stompWave,leapTime,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
+import {rushLock,stompShock,stompFracture,stompWave,leapImpact,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
 
 const ramp=x=>Math.min(1,Math.max(0,x))
 const fade=(age,duration)=>ramp(age*12)*ramp((duration-age)*6)
@@ -84,10 +84,10 @@ export async function meleeStage(body,id,place,cudgel,vault){
       }
       return
     }
-    const age=t-(slot===1?stompTime:leapTime)
+    const age=t-(slot===1?stompShock:leapImpact)
     if(age< -1e-8||age>=stompWave)return
     const a=Math.max(0,age)/stompWave,k=dianFade(a),size=1.13*dianWave(a)
-    place('fracture',0,.09,.25,.93,k)
+    if(slot===2||t>=stompFracture)place('fracture',0,.09,.25,.93,k)
     place('shock',0,.15,.25,size,k,-1.46,a*2)
     place('burst',0,.19,.25,size*1.45,k*(slot===2?1:.55),-1.45,-a*4)
     if(slot===2)place('rush',0,.18,.25,size*2,k,-1.45,a*4)

@@ -22,6 +22,7 @@ import {starReduction,burnDamage} from './starburn.js'
 import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
+import {stompTime,leapHit} from './dian-motion.js'
 import {dianDamage} from './dian-wei.js'
 import {mechDamage,mechShield,mechSlow} from './liu-shan.js'
 import {hammerDamage,hammerBonus,hammerSlow,spinShield} from './wuyan.js'
@@ -103,6 +104,7 @@ export function skillDetails(p,i,t){
   }
   if(h.id===129){
     detail.push(Math.round(dianDamage(p,i,t))+[' extra damage',' damage',' true damage'][i])
+    if(i)detail.push(Math.round((i===1?stompTime:leapHit)*1000)+' ms to hit')
     if(i===1)detail.push((16+4*rank)+'% lifesteal',(24+6*rank)+' HP per hit')
   }
   if(h.id===114){

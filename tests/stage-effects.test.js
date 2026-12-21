@@ -1,3 +1,4 @@
+import {dianCastElapsed,dianDuration} from '../web/dian-motion.js'
 import {leapPose,leapDuration} from '../web/lu-bu.js'
 import {oakPose,vaultPose,oakDuration,vaultDuration} from '../web/yu-timing.js'
 import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
@@ -38,7 +39,8 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
           const legacy=id===537&&slot<2&&index>=normalLength/2
           const clip=await motion(legacy?'legacy':id,name)
           const leap=id===123&&name==='Spell3_1'
-          const frames=leap?leapDuration*clip.rate:clip.rows.length-1
+          const dian=id===129&&slot>0
+          const frames=dian?dianDuration[slot]*clip.rate:leap?leapDuration*clip.rate:clip.rows.length-1
           for(let f=0;f<frames;f++){
             const time=f/clip.rate
             const yu=id===174&&slot!==1
@@ -55,7 +57,9 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
               camera.updateMatrixWorld()
             }
             camera.updateProjectionMatrix()
-            animate(model,clip,leap?leapPose(time):yu?(slot===0?oakPose(time):vaultPose(time)):time,legacy)
+            const sample=dian?dianCastElapsed(slot,time,clip):leap?leapPose(time):
+              yu?(slot===0?oakPose(time):vaultPose(time)):time
+            animate(model,clip,sample,legacy)
             if(id===193){
               model.suit.visible=name.endsWith('_Suit')
               if(slot===1&&!remaining)groundTempest(model.dashRoot.position,f,model.suit.visible)

@@ -26,7 +26,7 @@ import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {slamContact,slamDuration,spinDuration,spinPulseDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime,followTime} from './kaizer-motion.js'
-import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
+import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed,dianDuration} from './dian-motion.js'
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
@@ -490,6 +490,7 @@ function draft(library=false,setup){
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
+    const dian=pick.id===129&&skillSlot>0&&skillSlot<3
     const halberd=pick.id===123&&skillSlot!=null&&skillSlot<3
     const wang=pick.id===152&&skillSlot!=null&&skillSlot<3
     const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
@@ -504,6 +505,7 @@ function draft(library=false,setup){
         excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
         halberd?(skillSlot===2?(followUps?.length?leapDuration:length):halberdDuration[skillSlot]):
+        dian?dianDuration[skillSlot]:
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
@@ -518,7 +520,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null

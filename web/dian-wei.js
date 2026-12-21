@@ -1,10 +1,12 @@
+import {dianWeiActions} from './assets/dian-wei-actions.js'
 import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
-import {rushLock,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint} from './dian-motion.js'
+import {rushLock,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
+  stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 export const ragePerStack=u=>14+u.level
@@ -37,8 +39,34 @@ export function leapTarget(g,u,aim){
 
 // Keep the damage preview and the committed jump on the same open ground.
 export function leapLanding(start,target){
-  const d=dist(start,target),f=Math.max(0,1-1.25/(d||1))
+  const d=dist(start,target),f=Math.max(0,1-leapOffset/(d||1))
   return destination(start,{x:start.x+(target.x-start.x)*f,y:start.y+(target.y-start.y)*f})
+}
+
+// With overlapping centers there is no target vector. Keep the previous
+// facing so a touch drag cannot turn a stationary leap after committing it.
+export function leapFacing(start,target,face=start.face){
+  const distance=dist(start,target)
+  if(distance)return {x:(target.x-start.x)/distance,y:(target.y-start.y)/distance}
+  const length=face&&Math.hypot(face.x,face.y)
+  return length?{x:face.x/length,y:face.y/length}:{x:1,y:0}
+}
+
+export function leapArea(start,target,face){
+  const end=leapLanding(start,target)
+  const dir=leapFacing(start,target,face)
+  const center={x:end.x+dir.x*leapForward,y:end.y+dir.y*leapForward}
+  return {end,center,dir}
+}
+
+export function leapBack(start,dir){
+  return destination(start,{x:start.x-dir.x*leapRetreat,y:start.y-dir.y*leapRetreat})
+}
+
+export function inLeapArea({center,dir},p){
+  const x=p.x-center.x,y=p.y-center.y
+  return Math.abs(x*dir.x+y*dir.y)<=leapDepth+1e-8&&
+    Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
 }
 
 export function castDian(g,u,i,{start,target,hit,color}){
@@ -53,31 +81,54 @@ export function castDian(g,u,i,{start,target,hit,color}){
     return
   }
   const power=dianDamage(u,i,t),rank=u.ranks[i]-1
-  const land=()=>{
-    let count=0,heroes=0
-    g.effect('ring',u,u,color,stompWave,4).dian=i===2?'leap':'stomp'
-    for(const e of g.enemies(u,4)){
-      if(!unit(e)||i===1&&e.immune>g.time||!hit(e,1,0,0,i===2,power))continue
-      count++
-      if(e.hero)heroes++
-      if(e.hp&&!(e.indomitable>g.time)){
-        e.dianRate=i===1?.25+.05*rank:.3+.15*rank
-        e.dianSlow=g.time+(i===1?2:3)*controlDuration(e,g.time)
-      }
-    }
-    if(i===1){
-      u.outburst=g.time+3;u.intensity=count?1:.5
-    }else if(count){
-      gainRage(u,g.time,heroes)
-      u.fury=g.time+5
-    }
-  }
-  if(i===1)g.later(u,stompTime,land)
-  else{
-    const end=leapLanding(start,target)
+  const leap=i===2,action=leap?dianWeiActions.fury:dianWeiActions.outburst
+  const area=leap&&leapArea(start,target,u.face)
+  const contact=leap?leapHit:stompTime
+  const cue=leap?leapImpact:stompShock
+  const until=t+contact+action.active/1000
+  u.busy=t+action.recovery/1000
+  if(leap){
+    const back=leapBack(start,area.dir)
     u.dianStart=t
-    u.dianMotion={start,end,from:t+leapStart,until:t+leapTime,land,life:u.life}
+    u.dianMotion={start,back,end:area.end,from:t+leapStart,until:t+leapTime,life:u.life}
   }
+  // The particle, the contact field and the attack unlock have distinct
+  // clocks. A follow-up cast cannot relocate the committed landing.
+  g.later(u,cue,()=>{
+    const point=leap?area.end:u
+    const fx=g.effect('ring',point,point,color,stompWave,leap?leapDepth:stompRadius)
+    fx.dian=leap?'leap':'stomp'
+    fx.start=t+cue
+  })
+  g.later(u,contact,()=>{
+    const center=leap?area.center:{x:u.x,y:u.y}
+    const radius=leap?Math.hypot(leapDepth,leapWidth):stompRadius
+    const touched=new Set()
+    let landed=false
+    if(!leap){u.outburst=g.time+3;u.intensity=.5}
+    function check(){
+      for(const e of g.enemies(u,radius+1e-8,center)){
+        if(!unit(e)||touched.has(e)||leap&&!inLeapArea(area,e)||!leap&&e.immune>g.time)continue
+        touched.add(e)
+        if(!hit(e,1,0,0,leap,power))continue
+        if(e.hp&&!(e.indomitable>g.time)){
+          e.dianRate=leap?.3+.15*rank:.25+.05*rank
+          e.dianSlow=g.time+(leap?3:2)*controlDuration(e,g.time)
+        }
+        if(!leap)u.intensity=1
+        else{
+          if(e.hero)gainRage(u,g.time,1)
+          if(!landed)u.fury=g.time+5
+        }
+        landed=true
+      }
+      if(g.time<until)g.later(u,0,rescan)
+    }
+    function rescan(){
+      if(g.time+1e-8<until)check()
+    }
+    check()
+  })
 }
 
 export function beginCleave(g,u,v,shot){
@@ -106,6 +157,6 @@ export function advanceDian(g,u){
   if(g.time+1e-8>=until){
     u.sweepLandedAt=until
     u.dianMotion=null
-    if(!motion.lostTarget)land()
+    if(!motion.lostTarget)land?.()
   }
 }

@@ -52,11 +52,21 @@ test('Arthur tracks a moving target, Dian Wei stops short, ice burst stays with 
   arthur.input.castTarget=dian.input.castTarget=target
   const sample=u=>({x:u.x-.25,y:u.y})
   assert.deepEqual(castAreas(arthur,sample)[0].point,sample(target))
-  assert.deepEqual(castAreas(dian,sample)[0].point,{x:54.75,y:50})
+  assert.deepEqual(castAreas(dian,sample),[{name:'line',point:{x:56.9,y:50},
+    radius:1.25,depth:2,angle:-Math.PI/2,opacity:.8}])
   ice.player.shield=1
   const [burst,storm]=castAreas(ice,sample)
   assert.equal(burst.radius,iceBurstRadius)
   assert.deepEqual(burst.point,sample(ice.player))
   ice.player.shield=0
   assert.deepEqual(castAreas(ice,sample),[storm])
+})
+
+test('Dian Wei aims along his previous facing when a target overlaps his center',()=>{
+  const g=preview(129,2)
+  g.player.face={x:0,y:-1}
+  g.input.castTarget={x:50,y:50}
+  const [box]=castAreas(g)
+  assert.equal(box.angle,-Math.PI)
+  assert.deepEqual(box.point,{x:50,y:48.6})
 })

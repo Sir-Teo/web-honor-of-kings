@@ -14,10 +14,19 @@ module.exports=async function watchCastAreas(page){
   await page.addInitScript(()=>{
     window.castMarks=()=>window.castLayers?.length?castLayers.filter(m=>m.visible).map(m=>({
       name:m.material.map.image.src.split('/').pop(),angle:-m.rotation.z,
-      x:m.position.x-castOrigin.x,y:m.position.z-castOrigin.y,r:m.scale.x,depth:m.material.depthTest
+      x:m.position.x-castOrigin.x,y:m.position.z-castOrigin.y,r:m.scale.x,halfLength:m.scale.y,depth:m.material.depthTest
     })):window.castDraws||[]
     const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
     proto.drawImage=function(img,x,y,w,h){
+      if(this.canvas.id==='overlay'&&this.globalCompositeOperation==='source-over'&&
+        window.castScreen&&castOrigin.hero.id===129&&img.src?.endsWith('/aim-line.png')){
+        const [px,py]=castScreen(castOrigin,.12)
+        const t=this.getTransform(),p=t.transformPoint({x:x+w/2,y:y+h/2})
+        const sx=Math.hypot(t.a,t.c),sy=Math.hypot(t.b,t.d)
+        const dpr=this.canvas.width/this.canvas.clientWidth
+        castDraws.push({name:'aim-line.png',x:(p.x-px*dpr)/sx,y:(p.y-py*dpr)/sy,
+          angle:Math.atan2(t.b/sy,t.a/sx),r:w/2,halfLength:h/2})
+      }
       if(this.canvas.id==='overlay'&&this.globalCompositeOperation==='source-over'&&
         window.castScreen&&/aim-(zone|sector120|sector200)\.png$/.test(img.src)){
         const sector=!img.src.endsWith('zone.png')

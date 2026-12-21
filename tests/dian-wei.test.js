@@ -30,13 +30,16 @@ test('A failed leap preserves control, mana and cooldown. Multiple cleanses cap 
 })
 test('Leap of Fury travels during the APK jump, granting Rage per hero at impact',()=>{
   const {g,u,a,b,advance}=arena()
+  a.y=b.y=u.y=48
   const hits=[]
   g.hurt=(_,e,n,magic,pure)=>hits.push([e.x,n,pure])
   g.cast(u,2)
   advance(3);assert.equal(u.x,50)
-  advance(8);assert.ok(u.x>50&&u.x<56)
-  assert.equal(hits.length,0)
-  advance(4)
+  advance(5);assert.equal(u.x,48.5)
+  advance(2);assert.ok(u.x>48.5&&u.x<50)
+  advance(6);assert.equal(u.x,56.5)
+  advance(1);assert.equal(hits.length,0)
+  advance(1)
   assert.deepEqual(hits,[[57,640,true],[58,640,true]])
   assert.equal(u.rage,2)
   assert.equal(a.dianRate,.6)
@@ -47,7 +50,7 @@ test('Dodging the landing denies the follow-up true damage buff',()=>{
   const {g,u,a,b,advance}=arena()
   g.cast(u,2)
   a.y=b.y=60
-  advance(16)
+  advance(26)
   assert.ok(!u.fury&&!u.rage)
 })
 test('Outburst snapshots its hit bonus at the stomp and halves recovery on miss',()=>{
@@ -93,18 +96,110 @@ test('Dian Wei bots can cast through a stun without bypassing player controls',(
 })
 
 test('Leap preview matches the committed point up close, at range and beside terrain',()=>{
-  for(const [x,y,d] of [[50,50,.5],[50,50,7],[36,49,7]]){
+  for(const [x,y,d] of [[50,50,.5],[50,48,7],[36,49,7]]){
     const {g,u,a,advance}=arena()
     Object.assign(u,{x,y})
     Object.assign(a,{x:x+d,y,revealed:10})
     const preview=leapLanding(u,a)
     assert.ok(open(preview.x,preview.y))
-    if(x===36)assert.ok(preview.x<x+d-1.25)
-    else assert.equal(preview.x,x+Math.max(0,d-1.25))
+    if(x===36)assert.ok(preview.x<x+d-.5)
+    else assert.equal(preview.x,x+Math.max(0,d-.5))
     assert.ok(g.cast(u,2,{x:1,y:0,distance:d}))
     assert.deepEqual(u.dianMotion.end,preview)
     a.y+=9
-    advance(15)
+    advance(16)
     assert.deepEqual({x:u.x,y:u.y},preview)
   }
+})
+
+test('Outburst catches a late entrant at 4.2 once and releases an attack after 390 ms',()=>{
+  const {g,u,a,b,advance}=arena()
+  const hits=[]
+  g.hurt=(_,e)=>hits.push(e.hero.id)
+  assert.ok(g.cast(u,1))
+  assert.equal(u.busy,.39)
+  advance(7)
+  assert.ok(!u.outburst)
+  advance(1)
+  assert.equal(u.intensity,.5)
+  assert.equal(hits.length,0)
+  a.x=54.2;b.x=54.201
+  advance(1)
+  assert.equal(u.intensity,1)
+  assert.deepEqual(hits,[a.hero.id])
+  a.x=52
+  advance(2)
+  g.attack(u,a)
+  assert.equal(u.attackAt,undefined)
+  advance(1)
+  g.attack(u,a)
+  assert.equal(u.attackAt,.4)
+  advance(1)
+  b.x=52
+  advance(1)
+  assert.deepEqual(hits,[a.hero.id])
+})
+
+test('Outburst remains on the stomp point when the caster moves away during its active window',()=>{
+  const {g,u,a,b,advance}=arena()
+  g.cast(u,1)
+  advance(8)
+  u.x=54
+  a.x=46;b.x=57
+  advance(6)
+  assert.ok(a.dianSlow>g.time)
+  assert.ok(!b.dianSlow)
+})
+
+test('Leap of Fury keeps its facing through a turn and only hits inside the forward rectangle',()=>{
+  for(const [x,y,hit] of [[55.9,48,true],[55.89,48,false],[59.9,48,true],[59.91,48,false],
+    [57,46.75,true],[57,49.251,false]]){
+    const {g,u,a,b,advance}=arena()
+    a.y=b.y=u.y=48
+    b.x=60
+    assert.ok(g.cast(u,2))
+    assert.equal(u.busy,.8)
+    advance(16)
+    assert.equal(u.x,56.5)
+    Object.assign(a,{x,y})
+    g.input.move={x:0,y:1}
+    advance(1)
+    assert.ok(!u.fury)
+    advance(1)
+    assert.equal(!!u.fury,hit,x+'/'+y)
+    assert.equal(!!a.dianSlow,hit)
+    advance(6)
+    g.attack(u,b)
+    assert.equal(u.attackAt,.8)
+  }
+})
+
+test('a second enemy can enter the landing field during the 200 ms window without refreshing Fury',()=>{
+  const {g,u,a,b,advance}=arena()
+  a.y=u.y=48;b.y=52
+  g.cast(u,2)
+  advance(18)
+  assert.equal(u.rage,1)
+  const end=u.fury
+  b.y=48
+  advance(8)
+  assert.equal(u.rage,2)
+  assert.equal(u.fury,end)
+  assert.equal(a.dianSlow,3.6)
+  assert.ok(b.dianSlow>a.dianSlow)
+})
+
+test('Overlapping Leap of Fury target preserves facing through aim, retreat and impact',()=>{
+  const {g,u,a,b,advance}=arena()
+  u.face={x:0,y:-1}
+  a.x=b.x=u.x
+  b.y=u.y-3
+  const aim={x:1,y:0,distance:1}
+  const {v,target}=g.resolveCast(u,2,aim)
+  assert.equal(target===a,true)
+  assert.deepEqual(v,u.face)
+  assert.ok(g.cast(u,2,aim))
+  assert.deepEqual(u.dianMotion.back,{x:50,y:51.5})
+  advance(18)
+  assert.equal(u.rage,2)
 })

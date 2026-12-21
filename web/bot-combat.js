@@ -16,7 +16,7 @@ import {dist,shieldTotal} from './kits.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
-import {leapLanding} from './dian-wei.js'
+import {leapLanding,leapBack} from './dian-wei.js'
 import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
 import {excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
@@ -121,8 +121,12 @@ export function unsafeEngage(g,u,i,aim,opponent){
   if(i===2){
     if(id===105||id===123)end=areaLanding(u,shape(u.hero,i),aim)
     if(id===166||id===129||id===174){
-      const {target}=g.resolveCast(u,i,aim)
+      const {target,v}=g.resolveCast(u,i,aim)
       if(target){
+        if(id===129){
+          const back=leapBack(u,v)
+          if(unsupported(g,u,back.x,back.y))return true
+        }
         opponent=target
         end=id===129?leapLanding(u,target):id===166?excaliburLanding(u,target):target
       }

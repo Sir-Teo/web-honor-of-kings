@@ -51,7 +51,7 @@ async function run(){
           })
         }
       })
-      const cues=[[1,300,7,32],[2,500,14,36],[0,900,18,37]]
+      const cues=[[1,264,7,32],[2,528,14,36],[0,900,18,37]]
       const capture=async name=>{
         if(process.env.CAPTURE)await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+name+width+'.jpg'})
       }
@@ -106,7 +106,13 @@ async function run(){
             for(let t=1;t<Math.floor(dt*30);t++)tick.call(this,1/30)
             if(hp!==target.hp)throw Error('Early hit')
             tick.call(this,dt-(Math.floor(dt*30)-1)/30+1e-9)
-            if(hp<=target.hp)throw Error('Missing hit')
+            if(slot===2?hp!==target.hp:hp<=target.hp)throw Error('Unexpected impact timing')
+            if(slot===2)window.checkLeap=()=>{
+              tick.call(this,.065)
+              if(hp!==target.hp)throw Error('Early landing hit')
+              tick.call(this,.001)
+              if(hp<=target.hp)throw Error('Missing landing hit')
+            }
           }
         }
       })
@@ -119,6 +125,7 @@ async function run(){
         assert.equal(await page.evaluate(()=>battlePose.canvas),canvas)
         assert.ok(await page.evaluate(f=>sameFrame(battlePose,f),frame),'battle '+slot+' frame '+frame)
         await capture('battle'+slot+'-')
+        if(slot===2)await page.evaluate(()=>checkLeap())
       }
       assert.deepEqual(errors,[])
       console.log(width,height,'Dian Wei selection, viewer and battle match the APK contact frames')

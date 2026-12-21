@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await chromium.launch({channel:'chrome',args:[process.env.CANVAS?'--disable-webgl':'--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -24,7 +24,7 @@ async function run(){
             })
             window.peak=[Math.min(...ys),Math.max(...ys)]
           }`],
-        ['field','renderer.render(scene,camera)','window.actor=models.get(player);window.mesh=n=>scene.getObjectByName(n);renderer.render(scene,camera)']
+        ['field','for(const b of sorted){','window.actor=models.get(player);window.mesh=n=>skillScene.getObjectByName(n);for(const b of sorted){']
       ])await p.route('**/'+name+'.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace(from,to)
@@ -46,18 +46,24 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
-            Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
-            Object.assign(this.heroes[5],{x:57,y:50,hp:10000,max:10000})
+            Object.assign(this.player,{x:50,y:48,level:4,ranks:[2,1,1]})
+            Object.assign(this.heroes[5],{x:57,y:48,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
           if(this.fx.some(f=>f.dian===window.holdAt&&f.dian&&this.time-f.start>.12))window.freeze=true
-          if(window.capture&&this.player.dianMotion&&this.time-this.player.dianStart>.28)window.freeze=true
+          if(window.capture&&this.player.dianMotion&&this.time-this.player.dianStart>=.26)window.freeze=true
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await p.evaluate(()=>window.capture=true)
+      const guide=async()=>{
+        await p.waitForFunction(()=>castMarks().some(m=>m.name==='aim-line.png'&&
+          Math.abs(m.x-7.9)<.001&&Math.abs(m.y)<.001&&m.halfLength===2&&
+          Math.abs(m.r-1.875)<1e-6&&Math.abs(m.angle+Math.PI/2)<1e-6))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/dw-guide'+width+(process.env.CANVAS?'c':'')+'.jpg'})
+      }
       if(hasTouch){
         const client=await p.context().newCDPSession(p)
         const rect=await p.locator('.spell.s2').boundingBox()
@@ -65,17 +71,17 @@ async function run(){
         for(const [type,dx] of [['touchStart',0],['touchMove',36]]){
           await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
         }
-        await p.waitForFunction(()=>castMarks().some(m=>Math.abs(Math.hypot(m.x,m.y)-5.75)<1e-6))
+        await guide()
         await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       }else{
         await p.keyboard.down('r')
-        await p.waitForFunction(()=>castMarks().some(m=>Math.abs(Math.hypot(m.x,m.y)-5.75)<1e-6))
+        await guide()
         await p.keyboard.up('r')
       }
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3'&&mesh('ms_dianwei_CPmj_QX_pmq_002')?.visible)
       assert.ok(await p.evaluate(()=>mesh('ms_CPmj_lzq_230').matrixWorld.equals(actor.axe.matrixWorld)))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/dian'+width+'.jpg'})
-      assert.ok(await p.evaluate(()=>game.player.x>50&&game.player.x<56))
+      assert.ok(await p.evaluate(()=>game.player.x===48.5))
       const resume=hold=>p.evaluate(hold=>{window.capture=window.freeze=false;window.holdAt=hold},hold)
       const check=async(name,id)=>{
         await p.waitForFunction(id=>window.freeze&&mesh(id)?.visible,id)
@@ -109,7 +115,10 @@ async function run(){
       await resume(null)
       await p.waitForFunction(()=>!mesh('ms_CPmj_pxy_142_s3').visible)
       await press('#pause')
-      assert.match(await p.innerText('.abilityList'),/lifesteal/)
+      const details=await p.innerText('.abilityList')
+      assert.match(details,/lifesteal/)
+      assert.match(details,/264 ms to hit/)
+      assert.match(details,/594 ms to hit/)
       assert.deepEqual(errors,[])
       await p.close()
       console.log('Dian Wei leap and cleave passed',width,height)

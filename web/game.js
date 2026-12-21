@@ -57,7 +57,7 @@ import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAt
 import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
-import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
+import {castDian,advanceDian,leapTarget,leapFacing,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
 import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFlatMove,tempestReach} from './kaizer.js'
 import {leaveSweep} from './kaizer-motion.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
@@ -1278,7 +1278,7 @@ export class Match{
       if(!target){
         return {error:id===129?'No enemy in range':'No enemy hero in range'}
       }
-      aim=dir(u,target)
+      aim=id===129?leapFacing(u,target):dir(u,target)
     }
     if(id===109&&i&&!target){
       return {error:'No enemy in range'}

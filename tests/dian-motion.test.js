@@ -20,8 +20,8 @@ function start(slot,intensity=0){
   game.bot=game.defend=()=>{}
   game.wave=Infinity
   const u=game.player,target=game.heroes[5]
-  Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4})
-  Object.assign(target,{x:slot===2?57:slot===1?52:55,y:50,hp:10000,max:10000})
+  Object.assign(u,{x:50,y:slot===2?48:50,ranks:[1,1,1],level:4})
+  Object.assign(target,{x:slot===2?57:slot===1?52:55,y:u.y,hp:10000,max:10000})
   if(slot===3){
     Object.assign(u,{rush:3,empowered:4,outburst:intensity?3:0,intensity})
     game.attack(u,target)
@@ -33,7 +33,7 @@ function start(slot,intensity=0){
   return {game,u,model,clip,target,pose}
 }
 
-for(const slot of [1,2])test('the left foot lands on the '+(slot===1?'Outburst':'Leap of Fury')+' damage cue',()=>{
+for(const slot of [1,2])test('the left foot plants at the '+(slot===1?'Outburst':'Leap of Fury')+' impact pose',()=>{
   const {game,u,target,model,clip,pose}=start(slot)
   const foot=model.getObjectByName('Bip001 L Foot')
   const height=t=>{
@@ -41,15 +41,20 @@ for(const slot of [1,2])test('the left foot lands on the '+(slot===1?'Outburst':
     model.updateMatrixWorld(true)
     return foot.matrixWorld.elements[13]
   }
-  const time=slot===1?.3:.5
-  for(let j=0;j<time*30-1;j++)game.tick(tick)
+  const time=slot===1?.264:.528
+  for(let j=0;j<Math.ceil(time*30)-1;j++)game.tick(tick)
   assert.equal(target.hp,target.max)
-  assert.ok(height(game.time)>.8)
+  assert.ok(height(time-tick)>.8)
   game.tick(tick)
-  assert.ok(target.hp<target.max)
   assert.ok(height(game.time)<.25)
+  if(slot===2){
+    game.tick(tick)
+    assert.equal(target.hp,target.max)
+    game.tick(tick)
+  }
+  assert.ok(target.hp<target.max)
   assert.equal(pose(.7).name,u.action)
-  assert.equal(pose((clip.rows.length-1)/clip.rate-.05).base,'Idle')
+  assert.equal(pose(u.castMotion.duration-.05).base,'Idle')
 })
 
 test('the axe edge crosses the center line at cleave contact with every Outburst strength',()=>{
@@ -91,7 +96,7 @@ for(const slot of [2,3])test((slot===2?'leap':'cleave')+' and camera travel toge
     const {game,u,target}=start(slot)
     const view=frameMotion(game),camera=cameraRig()
     const {start:origin,end,from,until}=u.dianMotion
-    for(let j=0;j<15;j++){
+    for(let j=0;j<19;j++){
       view.capture()
       game.tick(tick)
       const before=[u.x,u.y,target.hp,u.rage,u.fury]
@@ -100,7 +105,10 @@ for(const slot of [2,3])test((slot===2?'leap':'cleave')+' and camera travel toge
         view.project(()=>true)
         const p=view.point(u)
         const f=Math.max(0,Math.min(1,(view.flight.time-from)/(until-from)))
-        near(p.x,origin.x+f*(end.x-origin.x))
+        const t=view.flight.time
+        const x=slot===3?origin.x+f*(end.x-origin.x):
+          t<.33?50-1.5*Math.max(0,Math.min(1,(t-.1)/.15)):48.5+8*Math.min(1,(t-.33)/.198)
+        near(p.x,x)
         near(camera.frame(u,game.input,{width:36,height:25},1/rate,false,null,view.point).x,p.x)
         assert.deepEqual([u.x,u.y,target.hp,u.rage,u.fury],before)
       }

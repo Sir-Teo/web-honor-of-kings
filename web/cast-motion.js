@@ -6,7 +6,7 @@ import {movingCasts} from './assets/hero-transitions.js'
 import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
-import {dianCastElapsed} from './dian-motion.js'
+import {dianCastElapsed,dianDuration} from './dian-motion.js'
 import {spinInterval} from './wuyan.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {rocketWindup,blowfish} from './projectiles.js'
@@ -41,7 +41,7 @@ export function beginCastMotion(u,i,t,face){
     id===174&&i===2?vaultDuration:
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===123?halberdDuration[i]:
-    id===152?iceDuration[i]:0
+    id===129?dianDuration[i]:id===152?iceDuration[i]:0
   const pair=movingCasts[id]?.[u.action]
   u.castMotion={start:t,slot:i,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
   if(id===193)u.castMotion.armored=i<2&&u.armorUntil>t

@@ -1,7 +1,16 @@
-// Match times in seconds. The attack lock shortens at high attack speed.
-export const stompTime=9/30
-export const leapStart=3/30
-export const leapTime=15/30
+import {dianWeiActions} from './assets/dian-wei-actions.js'
+
+const {outburst,fury}=dianWeiActions
+export const dianDuration=[0,outburst.clip/1000,fury.clip/1000]
+export const stompTime=outburst.contact/1000,stompRadius=outburst.radius/1000
+export const stompShock=outburst.shock/1000,stompFracture=outburst.fracture/1000
+export const leapStart=fury.start/1000,leapRetreat=fury.retreat/1000
+export const leapTime=(fury.dash+fury.travel)/1000,leapOffset=fury.offset/1000
+export const leapImpact=fury.impact/1000,leapHit=leapTime+fury.delay/1000
+export const leapWidth=fury.width/2000,leapDepth=fury.depth/2000
+export const leapForward=fury.forward/1000
+const lift=fury.lift/1000,dash=fury.dash/1000
+
 export const cleaveTime=duration=>Math.min(.25,duration*.55)
 // Preview the first available follow-up with no attack speed modifiers.
 export const rushLock=.65
@@ -12,11 +21,16 @@ export const dianWave=progress=>.35+.65*Math.sqrt(progress)
 
 // Both the simulation and the renderer sample the same committed path.
 // The renderer cannot grant damage, Rage or the Fury buff by reaching it.
-export function dianPoint({start,end,from,until},t){
+function along(a,b,f){
+  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}
+}
+export function dianPoint({start,end,from,until,back},t){
   if(t<=from)return start
   if(t>=until-1e-8)return end
-  const f=(t-from)/(until-from)
-  return {x:start.x+(end.x-start.x)*f,y:start.y+(end.y-start.y)*f}
+  if(!back)return along(start,end,(t-from)/(until-from))
+  const age=t-from+leapStart
+  if(age<dash)return along(start,back,Math.min(1,(t-from)/lift))
+  return along(back,end,(age-dash)/(leapTime-dash))
 }
 
 // Spell4 crosses the forward axis on frame 18. Keep that pose on contact
@@ -38,5 +52,5 @@ export function dianCastElapsed(slot,age,clip){
   const contact=(slot===2?14:7)/clip.rate
   const length=(clip.rows.length-1)/clip.rate
   if(age<hit)return launch+(contact-launch)*(age-launch)/(hit-launch)
-  return contact+(length-contact)*(age-hit)/(length-hit)
+  return contact+(length-contact)*Math.min(1,(age-hit)/(dianDuration[slot]-hit))
 }

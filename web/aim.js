@@ -1,3 +1,4 @@
+import {stompRadius,leapWidth} from './dian-motion.js'
 import {iceRadius} from './zhaojun-timing.js'
 import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
 import {whirl,seal,chargeDistance} from './arthur-timing.js'
@@ -33,7 +34,7 @@ export const burstAngle=(i,count)=>2*Math.PI*i/count
 const kits={
   110:[area(4),self(5),barrage],
   537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
-  129:[self(5.3),self(4),area(4,8)],
+  129:[self(5.3),self(stompRadius),area(leapWidth,8)],
   184:[self(8),line(14,1.6),self(8)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
@@ -101,6 +102,7 @@ function volleyGuide(line){
 export function indicators(sprites){
   let guide
   for(const name of ['line','arrow','range']){
+    if(sprites[name])continue
     const img=sprites[name]=new Image()
     img.src='assets/aim-'+name+'.png'
   }

@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
-import {dianWave,dianFade} from './dian-motion.js'
+import {dianWave,dianFade,stompFracture,stompShock} from './dian-motion.js'
 import {loadSwings} from './weapon-swings.js'
 
 export async function dianPools(scene,quality){
@@ -69,7 +69,7 @@ export async function dianEffects(scene,game){
         // Adapt the Spell02 shockwave to the Spell03 landing.
         const leap=f.dian==='leap'
         const r=f.r*dianWave(a)
-        place('fracture',f.p,.1,0,f.r/1.82,fade)
+        if(leap||t-f.start>=stompFracture-stompShock)place('fracture',f.p,.1,0,f.r/1.82,fade)
         place('shock',f.p,.16,a*2,r/1.82,fade)
         place('burst',f.p,.25,-a*4,r,(leap?1:.55)*fade)
         if(leap)place('rush',f.p,.25,a*4,r/.86,fade)
