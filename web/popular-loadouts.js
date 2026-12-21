@@ -24,7 +24,7 @@ const builds={
     ['Pierce and lifesteal',[1425,1136,1133,1131,1138,1132],'flash',{3:10,10:5,18:5,26:10}]
   ],
   114:[ // liu-shan
-    ['Tower pressure',[1737,1422,1137,1331,1328,1347],'cleanse',{0:10,10:10,25:10}],
+    ['Tower pressure',[1737,1422,1137,1331,1328,1347],'cleanse',presets['Tank Hunt']],
     ['Ally protection',[1725,1422,1336,1347,1333,1337],'flash',{0:10,17:10,27:10}]
   ],
   117:[ // zhong-wuyan
@@ -40,8 +40,8 @@ const builds={
     ['Late revival',[1421,1138,11311,1125,1127,1337],'flash',{1:1,7:9,10:1,17:9,25:10}]
   ],
   129:[ // dian-wei
-    ['Damage reduction',[1533,1421,1137,1327,1134,11311],'smite',{3:10,17:10,26:10}],
-    ['Magic defense',[1533,1421,1137,1327,1134,1335],'smite',{3:10,17:10,26:10}]
+    ['Damage reduction',[1533,1421,1137,1327,1134,11311],'smite',presets['Crit Stealth']],
+    ['Magic defense',[1533,1421,1137,1327,1134,1335],'smite',presets['Crit Stealth']]
   ],
   142:[ // angela
     ['Burst and lifesteal',[1424,1233,1232,1240,1231,1238],'flash',presets.Magic],
@@ -60,7 +60,7 @@ const builds={
     ['Physical defense',[1421,1331,13310,1336,1335,1332],'execute',{8:10,15:10,25:10}]
   ],
   167:[ // wukong
-    ['Critical damage',[1533,1421,1133,1136,1137,1132],'smite',{2:10,10:3,18:7,26:10}],
+    ['Critical damage',[1533,1421,1133,1136,1137,1132],'smite',presets['Crit Reaver']],
     ['Extra health',[1533,1421,1133,1136,1137,1132],'smite',{0:10,10:3,18:7,26:10}]
   ],
   169:[ // hou-yi
@@ -72,8 +72,8 @@ const builds={
     ['Sustained attacks',[1425,1136,1126,1133,1132,1155],'flash',presets['Hunt Mix']]
   ],
   184:[ // cai-wenji
-    ['Anti-healing',[1721,1422,1226,12211,1237,1227],'heal',{6:10,15:10,22:10}],
-    ['Stronger healing',[1724,1422,1226,1232,1237,1227],'heal',{6:10,15:10,22:10}]
+    ['Anti-healing',[1721,1422,1226,12211,1237,1227],'heal',presets['Saint Harmony']],
+    ['Stronger healing',[1724,1422,1226,1232,1237,1227],'heal',presets['Saint Harmony']]
   ],
   193:[ // kaizer
     ['Attack and resistance',[1533,1422,1137,1327,1134,1125],'smite',presets['Crit Hunt']],

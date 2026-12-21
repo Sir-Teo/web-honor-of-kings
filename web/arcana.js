@@ -40,15 +40,21 @@ export const presets={
   'Crit Hunt':{3:10,10:10,26:10},'Hunt Mix':{3:10,10:7,18:3,26:10},
   Tribute:{6:10,10:10,22:10},'Moon Mage':{1:1,5:9,10:10,20:10},
   'Halberd':{1:2,7:8,10:1,17:9,25:10},'Stealth':{8:10,17:10,26:10},
+  'Crit Stealth':{3:10,17:10,26:10},'Crit Reaver':{2:10,10:3,18:7,26:10},
+  'Tank Hunt':{0:10,10:10,25:10},'Saint Harmony':{6:10,15:10,22:10},
   'Twin Stance':{0:5,1:5,10:10,20:10}
 }
 export function recommendedPage(h){
-  if(h.id===167)return 'Critical'
+  if(h.id===167)return 'Crit Reaver'
+  if(h.id===129)return 'Crit Stealth'
+  if(h.id===193)return 'Crit Hunt'
   if(h.id===109)return 'Tribute'
   if(h.id===110)return 'Moon Mage'
-  if(h.id===166)return 'Tank'
+  if(h.id===166||h.id===118)return 'Tank'
+  if(h.id===114)return 'Tank Hunt'
+  if(h.id===184)return 'Saint Harmony'
   if(h.id===123)return 'Halberd'
-  if(h.id===117)return 'Stealth'
+  if([117,538,153].includes(h.id))return 'Stealth'
   if(h.id===537)return 'Twin Stance'
   if(h.role==='Mage')return 'Magic'
   if(h.id===169||h.id===112)return 'Crit Hunt'

@@ -140,3 +140,44 @@ test('Clash Lane pages change stats and opening travel without overriding a save
     assert.equal(saved.player.atk,h.atk+29)
   }
 })
+
+test('jungle recommendations match the first Popular page and preserve saved pages',()=>{
+  for(const [id,attack,crit,speed] of [[538,45,0,0],[153,45,0,0],[129,25,16,0],[193,9,16,10],[167,9,7,3]]){
+    const h=heroes.find(h=>h.id===id),g=new Match(h,{arcana:{}}),p=g.player
+    assert.deepEqual(p.arcana,popularLoadouts(h)[0].arcana[id],h.name)
+    assert.equal(p.atk,h.atk+attack,h.name)
+    assert.equal(p.arcanaStats.crit||0,crit,h.name)
+    assert.equal(p.arcanaStats.speed||0,speed,h.name)
+    assert.deepEqual(pageFor(h,{[id]:preset('Physical')}),preset('Physical'))
+  }
+})
+
+test('Wukong walks with three Hunt and seven Reaver on either team, including after buying boots',()=>{
+  const g=new Match(heroes.find(h=>h.id===167),{arcana:{}})
+  const mirror=new Match(heroes[0],{arcana:{}})
+  const bot=mirror.heroes.find(h=>h.hero.id===167)
+  assert.equal(bot.team,1)
+  for(const [match,u] of [[g,g.player],[mirror,bot]]){
+    Object.assign(u,{x:50,y:50})
+    assert.equal(u.arcanaStats.drain,11.2)
+    assert.ok(Math.abs(u.drain-.112)<1e-8)
+    const start=u.x
+    for(let i=0;i<30;i++)match.walk(u,{x:1,y:0},1/30)
+    assert.ok(Math.abs(u.x-start-3.9655)<1e-8)
+    assert.ok(purchase(u,indexOf(1411)))
+    assert.ok(Math.abs(match.walkSpeed(u)-4.2745)<1e-8)
+  }
+})
+
+test('the roster and both teams use the first Popular page when no Arcana was saved',()=>{
+  for(const h of heroes){
+    const g=new Match(h,{arcana:{}})
+    for(const u of g.heroes){
+      const {id,name}=u.hero
+      assert.deepEqual(u.arcana,popularLoadouts(u.hero)[0].arcana[id],name)
+      if(id===114)assert.equal(u.speed,4.125)
+      if(id===184)assert.equal(u.magic,75)
+      if(id===118)assert.equal(u.max,u.hero.hp+1187)
+    }
+  }
+})

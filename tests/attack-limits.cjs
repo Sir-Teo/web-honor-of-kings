@@ -17,6 +17,8 @@ async function main(){
       await press('#heroStats')
       await p.selectOption('#compareHero','')
       const row=name=>p.locator('.attributes tbody tr').filter({hasText:name}).locator('td').allTextContents()
+      assert.deepEqual(await row('Move speed'),['385','+11.55','396.55'])
+      assert.deepEqual(await row('Lifesteal'),['0%','+11.2%','11.2%'])
       assert.deepEqual(await row('Critical rate'),['20%','+7%','27%'])
       assert.deepEqual(await row('Critical damage'),['150%','+36%','186%'])
       await press('[aria-label="Close attributes"]')
