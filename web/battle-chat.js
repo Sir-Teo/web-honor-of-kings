@@ -1,4 +1,4 @@
-import {signalCooling,sendSignal,threatenedStructure,visibleTroop} from './signals.js'
+import {signalCooling,sendSignal,threatenedStructure,visibleTroop,farmWave,canHoldWave,waveIcon,holdLabel} from './signals.js'
 import {laneNames} from './shadow.js'
 import {nextPit,bossName,rallyWindow} from './river.js'
 import {dist} from './kits.js'
@@ -21,6 +21,8 @@ export function quickOrders(g){
     wave=u
     distance=dist(p,u)
   }
+  const hold=farmWave(g)
+  if(hold)choices.push({type:'holdWave',target:hold,text:holdLabel(hold)})
   if(wave)choices.push({type:'wave',icon:'attack',target:wave,text:'Clear '+laneNames[wave.lane]+' Lane!'})
   for(const b of g.bosses){
     const pit=nextPit(g,b)
@@ -34,6 +36,7 @@ export function quickOrders(g){
 
 export function availableOrder(g,choice){
   const {target,type}=choice
+  if(type==='holdWave')return canHoldWave(g,target)
   if(type==='wave')return g.units.includes(target)&&visibleTroop(g,target)
   if(type!=='objective')return target===g.player&&!!target.hp
   if(!target.boss)return !!target.hp&&target.life===choice.life&&target.underAttackUntil>g.time
@@ -143,11 +146,11 @@ export function battleChat(layer,g,close,extend){
     for(const [i,choice] of choices.entries()){
       const b=document.createElement('button')
       b.dataset.order=choice.type
-      b.setAttribute('aria-keyshortcuts',String(i+1))
+      b.setAttribute('aria-keyshortcuts',String((i+1)%10))
       const img=new Image(),key=document.createElement('kbd')
-      img.src='assets/signal-'+(choice.icon||choice.type)+'.png'
+      img.src=choice.type==='holdWave'?waveIcon(choice.target):'assets/signal-'+(choice.icon||choice.type)+'.png'
       img.alt=''
-      key.textContent=i+1
+      key.textContent=(i+1)%10
       b.append(img,choice.text,key)
       b.onclick=()=>choose(i)
       list.append(b)
@@ -168,8 +171,8 @@ export function battleChat(layer,g,close,extend){
       scroll.scrollTop+=(k==='pageup'?-1:1)*scroll.clientHeight*.85
       return true
     }
-    if(!/^[1-9]$/.test(k))return false
-    if(!repeat&&history.hidden)choose(+k-1)
+    if(!/^[0-9]$/.test(k))return false
+    if(!repeat&&history.hidden)choose((+k+9)%10)
     return true
   }
   function hide(){

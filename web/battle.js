@@ -1106,7 +1106,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(e.shiftKey&&k==='i'&&!calls.open){
       e.preventDefault()
-      if(!e.repeat&&!recapOpen()&&picker.hidden&&aimOwner==null)$('#defendAlert')?.click()
+      if(!e.repeat&&!recapOpen()&&picker.hidden&&aimOwner==null)$('#announcement .teamAlert')?.click()
       return
     }
     if(!recapOpen()&&!e.repeat&&calls.key(k,e.shiftKey)){e.preventDefault();return}
@@ -1459,7 +1459,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     calls.draw()
     reports?.update()
     const threat=radio.update()
-    announce(!calls.open&&picker.hidden&&aimOwner==null&&!recapOpen()?threat:null)
+    const alerts=!calls.open&&picker.hidden&&aimOwner==null&&!recapOpen()&&!reports?.open
+    announce(alerts?threat:null,alerts)
     if(desktop())updateVitals()
     updateScore()
     live.update()

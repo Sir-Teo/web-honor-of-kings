@@ -7,7 +7,7 @@ import {firstRespawn} from './ace.js'
 import {heroVoice} from './voices.js'
 import {art} from './heroes.js'
 import {laneNames} from './shadow.js'
-import {sendSignal,liveCall,threatenedStructure,signalCooling} from './signals.js'
+import {sendSignal,liveCall,threatenedStructure,signalCooling,farmWave,canHoldWave,waveIcon} from './signals.js'
 import {notifyMotion as clip} from './assets/notify-motion.js'
 
 const multikills=['','','Double Kill','Triple Kill','Quadra Kill','Penta Kill']
@@ -62,9 +62,7 @@ function defenseAlert(g,d){
   const base=d.kind==='base'
   const title=base?'Defend crystal':'Defend '+laneNames[d.lane]+' Lane'
   const tier=base?'':['','High ground','Inner tower','Outer tower'][d.tier]+' · '
-  const button=document.createElement('button')
-  button.id='defendAlert'
-  button.setAttribute('aria-keyshortcuts','Shift+I')
+  const button=alertButton('defendAlert')
   button.innerHTML=`<img src="assets/${actorIcon(base?'Crystal':'Tower',d.team)}.png" alt="">
     <span>${title}<span>${tier}<b></b> HP</span></span>
     <img src="assets/signal-gather.png" alt="Assemble"><kbd>Shift I</kbd>`
@@ -72,9 +70,29 @@ function defenseAlert(g,d){
     // The target can change while a finger is down or between HUD updates.
     if(button.isConnected&&threatenedStructure(g)===d&&!button.disabled&&sendSignal(g,'auto',d))button.remove()
   }
+  return button
+}
+
+function alertButton(id){
+  const button=document.createElement('button')
+  button.id=id
+  button.className='teamAlert'
+  button.setAttribute('aria-keyshortcuts','Shift+I')
   // With a thumb on the joystick a second contact gets no compatibility click.
   button.onpointerup=e=>{
     if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
+  }
+  return button
+}
+
+function farmAlert(g,m){
+  const button=alertButton('farmAlert')
+  const lane=laneNames[m.lane]
+  button.innerHTML=`<img src="${waveIcon(m)}" alt="">
+    <span>Wait for me<span>${lane} Lane wave</span></span>
+    <img src="assets/signal-coming.png" alt=""><kbd>Shift I</kbd>`
+  button.onclick=()=>{
+    if(button.isConnected&&!button.disabled&&sendSignal(g,'holdWave',m))button.remove()
   }
   return button
 }
@@ -115,9 +133,26 @@ function playNotice(node,event,g,reduced){
 export function announcement(el,g){
   const next=bannerFeed(g)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let shown,countdown,advance
-  return target=>{
+  let shown,countdown,advance,wave,until
+  return (target,allowFarm=false)=>{
+    // Let the player lift a finger from the map before tapping. A new
+    // pan, defense warning or combat banner replaces the previous offer.
     const current=next()
+    const point=g.input.camera||g.input.freeCamera
+    if(!allowFarm||current||target||g.practice)wave=null
+    else if(point){
+      wave=farmWave(g,point)
+      until=g.time+1.5
+    }else if(wave&&(g.time>=until||!canHoldWave(g,wave)))wave=null
+    if(wave){
+      if(shown!==wave||!el.firstChild){
+        shown=wave
+        advance=null
+        el.replaceChildren(farmAlert(g,wave))
+      }
+      el.firstChild.disabled=signalCooling(g)
+      return
+    }
     if(!current&&target&&!(g.call?.objective===target&&liveCall(g))){
       if(shown!==target||!el.firstChild){
         shown=target

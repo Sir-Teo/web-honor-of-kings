@@ -1,5 +1,5 @@
 import {respawnSeconds} from './respawn.js'
-import {activeCall,gankPing,commands,signalIcon} from './signals.js'
+import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
 import {art} from './heroes.js'
 import {watchMotion} from './assets/watch-motion.js'
@@ -178,10 +178,12 @@ export function allyPortraits(panel,g,toggle){
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
       const leading=attack&&attack===u.gank
-      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u))
-      const command=call&&commands.find(([type])=>type===call.type)
+      // Mark only allies who actually held fire on this simulation tick.
+      const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
+      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u)||waiting)
+      const command=call&&signalChoices.find(([type])=>type===call.type)
       const warning=lowHealth(u)
-      const label=describe(u,info)+(warning?' · Low HP':'')+(!command?'':leading?' · Attacking '+attack.heroTarget.hero.name:
+      const label=describe(u,info)+(warning?' · Low HP':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
         ' · Assigned to '+(call.label||command[1]))
       const icon=command&&signalIcon(call)
       if(command&&button.dataset.icon!==icon){

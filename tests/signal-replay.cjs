@@ -28,7 +28,7 @@ async function main(){
       },flat)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('radar.signal(ctx','window.actor=models.get(player);radar.signal(ctx')
+        const body=(await response.text()).replace('radar.signal(','window.actor=models.get(player);radar.signal(')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -46,6 +46,14 @@ async function main(){
           if(i===60)sendSignal(g,'missing',{x:41,y:54})
           if(i===90)g.player.hp=g.player.max*.2
           if(i>=90&&i<120)g.player.x+=.1
+          if(i===252){
+            g.spawnWave()
+            const wave=g.units.find(m=>m.kind==='minion'&&m.lane===0&&m.team===1)
+            Object.assign(wave,{x:59,y:55})
+            Object.assign(g.heroes[1],{x:60,y:55})
+            if(!sendSignal(g,'holdWave',wave))throw Error('Missing wave request')
+          }
+          if(i===282)g.player.x=51
           trackCall(g)
           captureFrame(g)
         }
@@ -70,6 +78,9 @@ async function main(){
       await jump.selectOption({index:2})
       assert.equal(+await slider.inputValue(),2)
       assert.equal(await p.locator('.trackPlay').innerText(),'Play')
+      assert.match(await jump.innerText(),/Wait for me · Clash Lane/)
+      assert.deepEqual(await labels(9),['coming-map'])
+      assert.deepEqual(await labels(9.5),[])
       const marked=await seek(3.25)
       assert.deepEqual(marked.map(([type])=>type),['wounded','missing'])
       assert.ok(marked[0][2]>(await seek(3))[0][2])
@@ -85,6 +96,8 @@ async function main(){
       const both=await seek(3.25)
       assert.deepEqual(both.map(c=>c.slice(0,2)),[['wounded','overlay'],['missing','overlay']])
       await shot('signals-field')
+      assert.deepEqual(await labels(9),['coming-overlay'])
+      assert.deepEqual(await labels(9.5),[])
       assert.deepEqual(await labels(8),[])
       assert.deepEqual(await labels(1.5),['gather-overlay'])
       assert.equal(await p.evaluate(()=>actor.last),flat?'Idle':'FollowMe')

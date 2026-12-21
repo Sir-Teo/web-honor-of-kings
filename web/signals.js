@@ -5,6 +5,7 @@ import {portalReach} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
+import {laneShareRadius} from './farming.js'
 import {rememberMessage} from './team-messages.js'
 
 export const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
@@ -74,6 +75,52 @@ export function visibleTroop(g,u){
     laneNames[u.lane]&&!g.concealed(u,g.player.team)
 }
 
+// A wave request is about this deployment, even if two waves overlap.
+// Include only the soldiers our team can already see.
+function visibleSquad(g,m){
+  const squad=[m]
+  if(m.squad)for(const other of g.units){
+    if(other!==m&&other.squad===m.squad&&visibleTroop(g,other))squad.push(other)
+  }
+  return squad
+}
+
+const atWave=(u,squad)=>squad.some(m=>dist(u,m)<=laneShareRadius)
+const helperAtWave=(g,u,squad)=>u!==g.player&&u.team===g.player.team&&u.hp&&!u.recall&&!u.retreat&&atWave(u,squad)
+export const waveIcon=m=>'assets/select-'+laneNames[m.lane].toLowerCase()+'-gold.png'
+export const holdLabel=m=>'Wait for me · '+laneNames[m.lane]+' Lane'
+
+export function canHoldWave(g,m){
+  const p=g.player
+  if(!m||g.practice||g.winner!==null||!p.hp||p.hero.lane!==laneNames[p.lane]+' Lane'||
+    m.lane!==p.lane||m.flight||!g.units.includes(m)||!visibleTroop(g,m))return false
+  const squad=visibleSquad(g,m)
+  return !atWave(p,squad)&&g.heroes.some(u=>helperAtWave(g,u,squad))&&
+    !(g.call?.holdWave&&g.time<g.call.until&&g.call.squad.includes(m))
+}
+
+// A manual camera pan should only offer the wave in view. Quick chat
+// has no camera restriction and lists the closest eligible wave.
+export function farmWave(g,point){
+  let best,limit=point?7:Infinity
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.lane!==g.player.lane||m.team===g.player.team)continue
+    const d=dist(m,point||g.player)
+    if(d<limit&&canHoldWave(g,m)){best=m;limit=d}
+  }
+  return best
+}
+
+// Stay free to escape and defend. Never freeze a minion, cancel a shot
+// already in flight or interfere with a teammate's own movement order.
+export function waitingForFarm(g,u,m){
+  const c=g.call
+  if(!c?.holdWave||c.responders.get(u)!==u.life||!c.squad.includes(m)||!liveCall(g)||
+    u.hp<u.max*.5||u.heroCombat>g.time-3||u.recall||u.retreat)return false
+  if(g.defenses.some(d=>d.hp&&(dist(m,d)<=d.range||d.team!==u.team&&dist(u,d)<=d.range)))return false
+  return !g.heroes.some(h=>h.hp&&h.team!==u.team&&(dist(h,u)<=14||dist(h,m)<=12)&&!g.concealed(h,u.team))
+}
+
 function waveSignal(waveTarget){
   return {waveTarget,type:'attack',label:'Clear '+laneNames[waveTarget.lane]+' Lane wave'}
 }
@@ -125,7 +172,10 @@ export function sendSignal(g,type,point){
   // A named target in quick chat is unambiguous even with a second
   // marker directly on top of it. Recheck the target at the moment of use.
   let auto
-  if(type==='protect'){
+  if(type==='holdWave'){
+    if(!canHoldWave(g,point))return false
+    auto={waveTarget:point,type:'coming',holdWave:true,label:holdLabel(point)}
+  }else if(type==='protect'){
     if(point!==g.player||!point.hp)return false
     auto={type:'gather',heroTarget:point,label:'Protect '+point.hero.name}
   }else if(type==='objective'){
@@ -150,7 +200,7 @@ export function sendSignal(g,type,point){
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
   if(point===g.player&&!auto)call.local=true
-  if(reports.includes(command)){
+  if(reports.includes(command)&&!auto?.holdWave){
     call.until=g.time+3
     call.label=command[1]+'!'
     g.signalReport=call
@@ -162,10 +212,11 @@ export function sendSignal(g,type,point){
   if(waveTarget){
     call.waveTarget=waveTarget
     call.label=auto.label
-    // Vanguards travel alone. Keep separate deployments apart even when stacked.
-    call.squad=[waveTarget]
-    if(waveTarget.squad)for(const m of g.units){
-      if(m!==waveTarget&&m.squad===waveTarget.squad&&visibleTroop(g,m))call.squad.push(m)
+    call.squad=visibleSquad(g,waveTarget)
+    if(auto.holdWave){
+      call.holdWave=true
+      call.senderLife=g.player.life
+      call.waiting=new Map()
     }
   }
   if(auto?.brushWarning){
@@ -195,7 +246,8 @@ export function sendSignal(g,type,point){
   // Let a nearby Smite carrier help secure the pit, even with two laners closer.
   const cost=u=>dist(u,call)-((objective?.boss||tracked(objective))&&u.common==='smite'&&u.commonReady<=call.until?10:0)
   allies.sort((a,b)=>cost(a)-cost(b))
-  call.responders=new Map(allies.slice(0,fallback?4:2).map(u=>[u,u.life]))
+  const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):allies.slice(0,fallback?4:2)
+  call.responders=new Map(responders.map(u=>[u,u.life]))
   if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
     const helper=g.heroes.filter(u=>u!==g.player&&u.team===objective.team&&u.lane!==objective.lane&&
       !call.responders.has(u)&&portalReach(g,u))
@@ -208,7 +260,7 @@ export function sendSignal(g,type,point){
   g.signalReport=null
   g.call=call
   g.recordSignal?.()
-  rememberMessage(g,call.label||command[1]+'!','assets/signal-'+signalIcon(call)+'.png')
+  rememberMessage(g,call.label||command[1]+'!',call.holdWave?waveIcon(waveTarget):'assets/signal-'+signalIcon(call)+'.png')
   g.notice(call.label||command[1]+'!')
   return true
 }
@@ -216,6 +268,8 @@ export function sendSignal(g,type,point){
 export function liveCall(g){
   const c=g.call
   if(!c||g.time>=c.until)return false
+  if(c.holdWave&&(!g.player.hp||c.senderLife!==g.player.life||
+    c.squad.some(m=>visibleTroop(g,m)&&dist(m,g.player)<=laneShareRadius)))return false
   if(c.waveTarget)return c.squad.some(m=>visibleTroop(g,m))
   if(c.heroTarget)return c.heroTarget.hp>0&&c.heroTarget.life===c.life&&!g.concealed(c.heroTarget,g.player.team)
   if(tracked(c.objective)){
@@ -261,7 +315,9 @@ export function trackCall(g){
 
 export function activeCall(g,u){
   const c=g.call
-  return liveCall(g)&&c.responders.has(u)&&c.responders.get(u)===u.life?c:null
+  // Waiting is a constraint on attacks, never a destination or a reason
+  // to decline a defensive rotation.
+  return !c?.holdWave&&liveCall(g)&&c.responders.has(u)&&c.responders.get(u)===u.life?c:null
 }
 
 // Removing the attacking wave restores the structure's damage reduction.
@@ -281,7 +337,7 @@ function defenseTarget(g,u,d){
 
 export function signalTarget(g,u,call){
   if(call.waveTarget){
-    if(!liveCall(g))return null
+    if(call.holdWave||!liveCall(g))return null
     return call.squad.find(m=>visibleTroop(g,m)&&dist(u,m)<=14)||null
   }
   if(call.heroTarget){

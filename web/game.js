@@ -69,7 +69,7 @@ import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
-import {activeCall,signalTarget,trackCall} from './signals.js'
+import {activeCall,signalTarget,trackCall,waitingForFarm} from './signals.js'
 import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
@@ -1765,6 +1765,10 @@ export class Match{
       return
     }
     if(holding&&!v)return
+    if(u.hero&&!call&&v?.kind==='minion'&&waitingForFarm(this,u,v)){
+      this.call.waiting.set(u,t)
+      return
+    }
     if(plan&&v===plan.target&&!holdLine){
       if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}

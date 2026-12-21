@@ -1163,21 +1163,21 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
   width:3.7em;height:1.85em;background:var(--crest) center bottom/contain no-repeat
 }
 #announcement .objective:before{width:2.6em;height:1.3em}
-#defendAlert{
+#announcement .teamAlert{
   display:flex;align-items:center;justify-content:center;gap:.55em;min-height:38px;
   padding:.18em .85em;pointer-events:auto;font:inherit;white-space:nowrap;
   background:url(assets/notify-mini-blue.png) center/100% 100% no-repeat,#051a34dc;
   border:1px solid #82c9f0aa;border-radius:3em;color:#ffe6ac
 }
-#defendAlert:enabled:is(:hover,:focus-visible){border-color:var(--gold)}
-#defendAlert>span{font:1.14em Display,HoK,sans-serif}
-#defendAlert span span{display:block;color:#e4f4ff;font:.83em HoK,sans-serif}
-#defendAlert img{border:1px solid #7fc6fa;background:#071e35;object-fit:contain}
-#defendAlert img:last-of-type{width:2em;height:2em}
-#defendAlert:disabled{opacity:1}
-#defendAlert:disabled :is(img:last-of-type,kbd){opacity:.35}
-#defendAlert kbd{display:none}
-.desktop #defendAlert kbd{display:block;font:bold .8em HoK,sans-serif;border:1px solid #a6c6e0;border-radius:.3em;padding:.22em}
+#announcement .teamAlert:enabled:is(:hover,:focus-visible){border-color:var(--gold)}
+#announcement .teamAlert>span{font:1.14em Display,HoK,sans-serif}
+#announcement .teamAlert span span{display:block;color:#e4f4ff;font:.83em HoK,sans-serif}
+#announcement .teamAlert img{border:1px solid #7fc6fa;background:#071e35;object-fit:contain}
+#announcement .teamAlert img:last-of-type{width:2em;height:2em}
+#announcement .teamAlert:disabled{opacity:1}
+#announcement .teamAlert:disabled :is(img:last-of-type,kbd){opacity:.35}
+#announcement .teamAlert kbd{display:none}
+.desktop #announcement .teamAlert kbd{display:block;font:bold .8em HoK,sans-serif;border:1px solid #a6c6e0;border-radius:.3em;padding:.22em}
 #announcement .objective{gap:.45em;padding:0 .6em}
 #announcement .objective strong{font-size:1.22em;flex:1;line-height:1}
 #announcement .objective img:last-of-type{object-fit:contain;background:#081d37}
