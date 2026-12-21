@@ -45,6 +45,20 @@ export function lanePlan(g,u,current){
   if(!current.hero||dist(u,best)<=reach||dist(u,current)>reach)return {target:best}
 }
 
+// A retreat can start before Healing Dew has paid all five pulses. Recheck
+// the real HP and the visible wave while the bot is channeling Recall.
+export function canResumeLane(g,u){
+  if(g.practice||g.time>=240||u.nimbus||u.hero.lane==='Jungle'||u.hero.lane==='Roaming'||
+    u.roam||opponentLevel(g,u)==='Easy'||u.hp<u.max*.45||u.mana<u.maxMana*.25)return false
+  if(!(u.dewUntil>g.time||u.sharedDewUntil>g.time||u.recoverUntil>g.time))return false
+  const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
+  if(!tower||dist(u,tower)>6)return false
+  if(g.heroes.some(h=>h.team!==u.team&&h.hp&&(dist(h,tower)<=tower.range||
+    dist(h,u)<=Math.max(8,h.range+1))&&!g.concealed(h,u.team)))return false
+  return g.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.lane===u.lane&&!m.flight&&
+    targetable(m,g.time)&&dist(tower,m)<=tower.range+2&&!g.concealed(m,u.team))
+}
+
 // A tower can finish a minion just beyond XP range while its laner
 // heals behind it. Stay under cover, and never step up into a dive.
 export function towerFarm(g,u,d){

@@ -120,3 +120,33 @@ test('a regrouping hero steps back inside XP range after Dew without pursuing a 
     }else assert.ok(dist(u,m)>10,mode)
   }
 })
+
+test('a recovering laner interrupts its own Recall only for a safe wave beneath its outer tower',()=>{
+  for(const mode of ['dew','shared','recovery','hidden','enemy','hp','mana','missing','expired','late','nimbus','other lane']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    const m=creep(57,100)
+    Object.assign(tower,{x:51,y:50,focus:m})
+    Object.assign(u,{hp:u.max*.46,mana:u.maxMana,retreat:true,recall:83,recoveryReady:100})
+    const key=mode==='shared'?'sharedDewUntil':mode==='recovery'?'recoverUntil':'dewUntil'
+    u[key]=mode==='expired'?80:85
+    enemy.x=mode==='enemy'?56:80
+    if(mode==='hp')u.hp=u.max*.44
+    if(mode==='mana')u.mana=u.maxMana*.2
+    if(mode==='missing')tower.hp=0
+    if(mode==='late'){g.time=240;u[key]=243;u.recall=244}
+    if(mode==='nimbus')u.nimbus={}
+    if(mode==='other lane')m.lane=1
+    g.concealed=h=>h===m&&mode==='hidden'
+    const before=u.recall
+    g.bot(u,1/30)
+    if(['dew','shared','recovery'].includes(mode)){
+      assert.equal(u.recall,0,mode)
+      assert.equal(u.retreat,false)
+      assert.equal(g.shots[0]?.v,m)
+    }else{
+      assert.equal(u.recall,before,mode)
+      assert.ok(u.retreat)
+    }
+  }
+})

@@ -1,4 +1,4 @@
-import {lanePlan,regroup,towerFarm} from './bot-lane.js'
+import {canResumeLane,lanePlan,regroup,towerFarm} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1483,6 +1483,11 @@ export class Match{
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
+      if(u.retreat&&canResumeLane(this,u)){
+        endRecall(u)
+        u.retreat=false
+        u.regroupUntil=t+3
+      }
       if(u.recall){
         if(u.hero.id===167&&!u.nimbus&&u.recall-t<recallDuration-nimbusDelay)this.toggleRecall(u)
         return
