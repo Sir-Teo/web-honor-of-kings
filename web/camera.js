@@ -1,4 +1,5 @@
 import {reach} from './aim.js'
+import {battleCamera} from './assets/terrain/camera.js'
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 const pan=(n,span)=>clamp(n,span/2,100-span/2)
@@ -69,23 +70,27 @@ export function cameraRig(){
 
 const panScale=speed=>speed==='fast'?1.65:speed==='slow'?.65:1
 
-// Scale panning with the visible battlefield so zoom does not change how
-// long it takes to cross the viewport. Keyboard input overrides the mouse.
+// Convert Unity scene units to the same 100-unit map as the terrain.
+// Dragging stays attached to the pointer. Continuous scroll uses map speed.
+const scrollRate=battleCamera.movementRate/1.11
 export function scrollCamera(input,held,pointer,view,width,height,dt,speed){
   if(!input.freeCamera||input.camera||dt<=0)return
   let x=Number(held.has('arrowright'))-Number(held.has('arrowleft'))
   let y=Number(held.has('arrowdown'))-Number(held.has('arrowup'))
   if(!x&&!y&&pointer&&speed!=='off'){
-    const zone=clamp(Math.min(width,height)*.03,10,24)
+    const zone=battleCamera.edgeHoverOffset
     const edge=(n,span)=>clamp((n-span+zone)/zone,0,1)-clamp((zone-n)/zone,0,1)
     x=edge(pointer[0],width)
     y=edge(pointer[1],height)
   }
   if(!x&&!y)return
-  const travel=dt*Math.min(width,height)*panScale(speed)/Math.max(1,Math.hypot(x,y))
-  const delta=view.groundDelta(x*travel,y*travel)
-  input.freeCamera.x+=delta.x
-  input.freeCamera.y+=delta.y
+  // Preserve the screen heading through the tilt, then normalize on the
+  // ground. Moving partway into the edge zone still gives a slower scan.
+  const delta=view.groundDelta(x,y)
+  const distance=dt*scrollRate*panScale(speed)*Math.min(1,Math.hypot(x,y))
+  const scale=distance/Math.hypot(delta.x,delta.y)
+  input.freeCamera.x+=delta.x*scale
+  input.freeCamera.y+=delta.y*scale
 }
 
 export function cameraDrag(el,game,view){

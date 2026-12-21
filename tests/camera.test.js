@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {battleCamera} from '../web/assets/terrain/camera.js'
 import {cameraRig,cameraDrag,scrollCamera} from '../web/camera.js'
 
 const landscape={width:45,height:35,portrait:false}
@@ -118,17 +119,37 @@ test('edge scroll respects drag settings, frame time, zoom and immediate reversa
   scroll([500,300])
   assert.equal(input.freeCamera.x,77)
   scroll([1000,300])
-  assert.equal(input.freeCamera.x,80)
+  const step=2/1.11
+  assert.equal(input.freeCamera.x,77+step)
   cameraRig().frame({...player,hp:1},input,landscape,.1)
   assert.equal(input.freeCamera.x,77.5)
   held.add('arrowleft')
   scroll([1000,300])
-  assert.equal(input.freeCamera.x,74.5)
+  assert.equal(input.freeCamera.x,77.5-step)
   input.camera={x:4,y:6}
   scroll([0,0])
-  assert.equal(input.freeCamera.x,74.5)
+  assert.equal(input.freeCamera.x,77.5-step)
   held.clear()
   input.camera=null
   scroll([500,600],'fast')
-  assert.equal(input.freeCamera.y,59.9)
+  assert.equal(input.freeCamera.y,50+step*1.65)
+})
+
+test('the APK free camera covers the same ground at every zoom, heading and frame rate',()=>{
+  assert.equal(battleCamera.movementRate,20)
+  assert.equal(battleCamera.edgeHoverOffset,10)
+  const aspect=Math.sin(42*Math.PI/180)
+  for(const pixels of [17,28,45])for(const fps of [15,30,60,120]){
+    const view={groundDelta:(x,y)=>({x:x/pixels,y:y/pixels/aspect})}
+    for(const [keys,pointer,amount] of [
+      [['arrowup'],null,1],[['arrowright'],null,1],[['arrowup','arrowright'],null,1],
+      [[],[999,599],1],[[],[995,300],.5],[[],[500,10],0],[[],[500,1],.9]
+    ]){
+      const input={freeCamera:{x:0,y:0}},held=new Set(keys)
+      for(let i=0;i<fps;i++)scrollCamera(input,held,pointer,view,1000,600,1/fps,'normal')
+      const {x,y}=input.freeCamera
+      assert.ok(Math.abs(Math.hypot(x,y)-20*amount/1.11)<1e-9)
+      if(keys.length===2)assert.ok(Math.abs(x+y*aspect)<1e-9)
+    }
+  }
 })

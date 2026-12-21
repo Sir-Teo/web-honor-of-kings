@@ -89,7 +89,11 @@ def export_camera():
     zoom = {key:read('Moba_Camera_Settings_Zoom', key+'Zoom', 'System.Single')
             for key in ('min', 'default', 'max')}
     assert 0 < zoom['min'] < zoom['default'] < zoom['max']
-    settings = dict(pitch=pitch, fov=fov, zoom=zoom)
+    movement = 'Moba_Camera_Settings_Movement'
+    rate = read(movement, 'cameraMovementRate', 'System.Single')
+    edge = read(movement, 'edgeHoverOffset', 'System.Single')
+    assert rate > 0 and edge > 0
+    settings = dict(pitch=pitch, fov=fov, zoom=zoom, movementRate=rate, edgeHoverOffset=edge)
     (out/'terrain/camera.js').write_text(
         '// PVP_16_Design / MainCamera / CameraOffset / Main Camera\n'
         'export const battleCamera='+json.dumps(settings, separators=(',', ':'))+'\n')
