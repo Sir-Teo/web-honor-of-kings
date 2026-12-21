@@ -5,27 +5,33 @@ export const normalBatch=8
 // Thirty 1/30-second steps can sum to 0.9999999999999999.
 export const matchSecond=t=>Math.floor(t+1e-8)
 export function matchClock(){
-  let credit=0,headroom=false
+  let credit=0,budget=normalBatch
   return {
     advance(seconds){
-      credit=Math.min(tickRate,credit+Math.max(0,seconds)*tickRate)
+      const elapsed=Math.max(0,seconds)*tickRate
+      // A fast frame following one stall uses the ordinary batch. On
+      // consecutive slow frames we can use the measured simulation budget.
+      const limit=elapsed>=normalBatch?budget:normalBatch
+      budget=normalBatch
+      // A suspension replaces stale input time. For active frames, retire
+      // this batch BEFORE bounding the debt, otherwise consecutive stalls
+      // discard ticks that the simulation could afford to run right now.
+      credit=elapsed>tickRate?tickRate:credit+elapsed
       const whole=Math.floor(credit+1e-8)
-      // A slow renderer can leave plenty of CPU time for simulation.
-      // Extend a batch only on another slow frame, never on a fast frame
-      // following a single stall. Keep the one-second suspension bound.
-      const limit=headroom&&seconds*tickRate>=normalBatch?2*normalBatch:normalBatch
       const steps=Math.min(limit,whole)
-      headroom=false
-      credit=Math.max(0,credit-steps)
-      // Interpolate only the fractional part, even with whole ticks owed.
-      return {steps,remainder:Math.max(0,credit-(whole-steps))/tickRate}
+      const fraction=Math.max(0,credit-whole)
+      credit=Math.min(tickRate-normalBatch,whole-steps)+fraction
+      return {steps,remainder:fraction/tickRate}
     },
     // The credit includes both the subframe and any unprocessed whole steps.
     tickEnd(now,remaining){return now-(credit+remaining)*1000/tickRate},
     measured(steps,ms){
-      // Even a doubled batch should cost less than one 30 Hz tick.
-      headroom=steps>=normalBatch&&ms/steps<1000/(tickRate*2*normalBatch)
+      // Budget one tick of CPU time, including replay capture. Never
+      // advance more than one second in a single render frame.
+      if(steps<normalBatch)return
+      const affordable=ms>0?Math.floor(1000*steps/(ms*tickRate)):tickRate
+      budget=Math.max(normalBatch,Math.min(tickRate,affordable))
     },
-    pause(){credit%=1;headroom=false}
+    pause(){credit%=1;budget=normalBatch}
   }
 }

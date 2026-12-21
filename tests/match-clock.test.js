@@ -2,13 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {matchClock,tickRate} from '../web/match-clock.js'
 
-test('cheap simulation batches keep up when rendering drops to two or three FPS',()=>{
+test('cheap simulation batches catch up on the second slow frame',()=>{
   for(const hz of [2,3]){
     const clock=matchClock()
     let ticks=0
     for(let frame=0;frame<10*hz;frame++){
       const {steps,remainder}=clock.advance(1/hz)
-      assert.ok(steps<=16)
+      assert.ok(steps<=tickRate)
+      if(frame===1)assert.equal(steps,Math.floor(2*tickRate/hz)-8)
       assert.ok(remainder>=0&&remainder<1/tickRate)
       ticks+=steps
       clock.measured(steps,steps)
@@ -17,19 +18,19 @@ test('cheap simulation batches keep up when rendering drops to two or three FPS'
   }
 })
 
-test('expensive simulation, fast frames and pausing all disable extended batches',()=>{
+test('slow frames scale to the measured cost while fast frames and pauses reset the budget',()=>{
   const clock=matchClock()
   assert.equal(clock.advance(.5).steps,8)
-  clock.measured(8,24)
+  clock.measured(8,36)
   assert.equal(clock.advance(.5).steps,8)
   clock.measured(8,4)
   assert.equal(clock.advance(.01).steps,8)
   clock.measured(8,4)
   clock.pause()
   assert.equal(clock.advance(.5).steps,8)
-  clock.measured(8,4)
+  clock.measured(8,16)
   assert.equal(clock.advance(.5).steps,16)
-  clock.measured(16,40)
+  clock.measured(16,70)
   assert.equal(clock.advance(.5).steps,8)
 })
 
@@ -61,4 +62,33 @@ test('suspension is bounded and pausing discards pending steps without losing th
   c.pause()
   assert.equal(c.advance(0).steps,0)
   assert.equal(c.advance(1/60).steps,1)
+})
+
+test('consecutive long draws retain active time and contiguous input deadlines',()=>{
+  for(const pattern of [[.75],[.58],[.33,.85],[.96,.24,.14],[.45,.75,.14],[1]]){
+    const clock=matchClock()
+    let now=0,ticks=0
+    function render(seconds){
+      now+=seconds*1000
+      const {steps,remainder}=clock.advance(seconds)
+      assert.ok(steps<=tickRate)
+      assert.ok(remainder>=0&&remainder<1/tickRate)
+      for(let i=steps-1;i>=0;i--){
+        const deadline=clock.tickEnd(now,i)
+        assert.ok(Math.abs(deadline-++ticks*1000/tickRate)<1e-6,pattern+' at '+now)
+      }
+      clock.measured(steps,steps*.5)
+    }
+    for(let i=0;i<60;i++)pattern.forEach(render)
+    for(let i=0;i<3;i++)render(0)
+    assert.equal(ticks,Math.floor(now*tickRate/1000+1e-8))
+  }
+})
+
+test('an extended batch cannot carry old tick debt through a suspension',()=>{
+  const clock=matchClock()
+  assert.equal(clock.advance(.75).steps,8)
+  clock.measured(8,0)
+  assert.equal(clock.advance(80).steps,tickRate)
+  assert.equal(clock.advance(0).steps,0)
 })

@@ -87,3 +87,23 @@ test('XP costs keep rising after the ultimate and late rates integrate over repl
   for(let i=0;i<27000;i++)total+=passiveXP(i/30,(i+1)/30)
   near(total,sum)
 })
+
+test('45 seconds of 5v5 give the same positions, purchases and wave rewards through repeated stalls',()=>{
+  function opening(frames,seconds){
+    const clock=matchClock(),g=new Match(heroes[0],{arcana:{}},null,heroes)
+    g.playerActions=dt=>g.bot(g.player,dt)
+    for(let i=0;i<frames;i++){
+      const {steps}=clock.advance(seconds)
+      for(let j=0;j<steps;j++)g.tick(1/tickRate)
+      clock.measured(steps,steps*.5)
+    }
+    near(g.time,45)
+    assert.equal(g.wave,76)
+    assert.ok(g.heroes.some(h=>h.level>1))
+    return g.heroes.map(h=>({
+      x:h.x,y:h.y,hp:h.hp,level:h.level,xp:h.xp,gold:h.gold,total:wealth(h),
+      items:h.bag.slice(),cooldowns:h.cd.slice(),next:h.next
+    }))
+  }
+  assert.deepEqual(opening(60,.75),opening(2700,1/60))
+})

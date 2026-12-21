@@ -35,6 +35,7 @@ async function run(){
       const tap=touch&&process.env.WEBKIT==='1'
       await p.evaluate(()=>{
         window.stepSecond=()=>{
+          window.steering=game.input.move
           advance(.55)
           for(let i=0;i<9;i++)advance(.05)
         }
@@ -54,12 +55,20 @@ async function run(){
         await send('touchMove',40)
       }else await p.keyboard.down('d')
       if(!tap)await p.evaluate(()=>stepSecond())
-      const [t,dx,speed]=await p.evaluate(()=>{
-        return [game.time,game.player.x-46,game.player.speed]
+      const [t,dx,dy,speed,heading]=await p.evaluate(()=>{
+        return [game.time,game.player.x-46,game.player.y-50,game.player.speed,window.steering]
       })
       assert.ok(Math.abs(t-1)<1e-6)
       assert.ok(Math.abs(speed-expected)<.001,name+' equipped speed '+speed)
-      assert.ok(Math.abs(dx-speed)<.001,dx+' vs '+speed)
+      // Touch taps can round the stick center to a device pixel. Verify
+      // direction separately so lateral drift cannot masquerade as lost speed.
+      const distance=Math.hypot(dx,dy)
+      assert.ok(dx>0&&Math.abs(dy)<(tap?.03:1e-5)*dx,JSON.stringify({dx,dy}))
+      assert.ok(Math.abs(distance-speed)<.001,distance+' vs '+speed)
+      if(touch){
+        assert.ok(Math.abs(dx-speed*heading.x)<1e-6)
+        assert.ok(Math.abs(dy-speed*heading.y)<1e-6)
+      }
       if(send){
         await send('touchMove',41)
         await send('touchEnd')
@@ -71,7 +80,7 @@ async function run(){
       await check('00:01',300)
       await p.evaluate(()=>{for(let i=0;i<112;i++)advance(.25)})
       await check('00:29',300)
-      assert.ok(Math.abs(await p.evaluate(()=>game.player.x)-46-dx)<1e-6,'drift after release')
+      assert.ok(await p.evaluate(([dx,dy])=>Math.hypot(game.player.x-46-dx,game.player.y-50-dy),[dx,dy])<1e-6,'drift after release')
       await p.evaluate(()=>{for(let i=0;i<4;i++)advance(.25)})
       await check('00:30',303)
       await press('#pause')
@@ -119,6 +128,16 @@ async function run(){
         })
         assert.ok(Math.abs(elapsed-10)<1e-6,'three frames per second for 10s ran '+elapsed+'s')
         await check('01:25',218)
+        // Render four frames every three seconds. The
+        // old pre-batch cap lost almost a quarter of this active interval.
+        const stalled=await p.evaluate(()=>{
+          const start=game.time
+          for(let i=0;i<20;i++)advance(.75)
+          for(let i=0;i<3;i++)advance(0)
+          return game.time-start
+        })
+        assert.ok(Math.abs(stalled-15)<1e-6,'20 slow draws ran '+stalled+'s')
+        await check('01:40',263)
         // Press and release entirely between simulation ticks. The next
         // frame owes six ticks, but a short movement should consume one.
         const nudge=async()=>{
@@ -141,7 +160,7 @@ async function run(){
         assert.equal(await travel(),0)
       }
       assert.deepEqual(errors,[])
-      console.log(name,touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')
+      console.log(name,touch?'joystick':'keyboard',distance,'units in one second, passive gold and pause passed')
       await p.close()
     }
   }finally{await browser.close()}
