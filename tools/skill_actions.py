@@ -1230,6 +1230,80 @@ def arthur():
     return dict(charge=charge, whirl=whirl, excalibur=excalibur, seal=seal, sources=sources)
 
 
+def kaizer():
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launch(a, name):
+        (at, _, p), = a.events(LAUNCH, selectors=True)
+        assert text(p[3]).lower() == 'prefab_characters/prefab_hero/193_lafeier/skill/'+name
+        return at
+
+    def blade(keys, suit):
+        cast, flight, bounce, home = map(read, keys)
+        prefix = 's11' if suit else 's1'
+        release = launch(cast, prefix+'b1')
+        assert launch(flight, prefix+'b2') == launch(bounce, prefix+'b3') == 0
+        (start, duration, motion), = flight.events(MOTION)
+        (at, span, strike), = flight.events(CONTACT)
+        assert start == at == 0 and duration == span and integer(strike[88], 0) == 193191
+        (_, _, origin), = flight.events(0xb0bf3fe9)
+        (_, _, area), = flight.events(SHAPE)
+        width, _, depth = unpack_from('<iii', area[3])
+        forward = unpack_from('<iii', origin[26])[2]+unpack_from('<iii', area[2])[2]
+        (chain,) = {(integer(p[7], 0), integer(p[11], 0), integer(p[12], 0))
+                    for _, _, p in bounce.events(0x1ecc5944, selectors=True)}
+        (_, lifetime, back), = home.events(MOTION)
+        (_, _, reward), = home.events(0x353f4812)
+        assert (integer(reward[7], 0), integer(reward[8], 0)) == (193150, 193160)
+        return dict(recovery=attack_lock(cast), release=release, speed=integer(motion[22], 0),
+                    distance=integer(motion[16], 0), width=width, front=forward+depth//2,
+                    bounceSpeed=chain[0], hits=chain[1], radius=chain[2],
+                    returnSpeed=integer(back[22], 0), lifetime=lifetime)
+
+    def tempest(key):
+        cast = read(key)
+        steps = [dict(start=t, duration=d, distance=integer(p[9], 0))
+                 for t, d, p in cast.events(0xd7ed222f)]
+        assert len(steps) == 2 and steps[-1]['start']+steps[-1]['duration'] == attack_lock(cast)
+        (at, _, buff), = cast.events(0xb693893c)
+        assert at == 0 and integer(buff[4], 0) == 19303
+        cuts = []
+        for (t, _, box), (at, duration, hit) in zip(cast.events(SHAPE), cast.events(CONTACT), strict=True):
+            assert t == at and integer(hit[88], 0) == 193200 and integer(hit[75], 0) == 1
+            width, _, depth = unpack_from('<iii', box[3])
+            offset = unpack_from('<iii', box[2])[2] if 2 in box else 0
+            cuts.append(dict(at=t, duration=duration, width=width, depth=depth, offset=offset))
+        assert len(cuts) == 2 and integer(hit[89], 0) == 193290
+        return dict(steps=steps, window=integer(buff[3], 0), recovery=attack_lock(cast), cuts=cuts)
+
+    def follow():
+        a = read('6997fbbe1b2dc74e')
+        moves = list(a.events(0xd7ed222f))
+        assert len(moves) == 4 and len({(t, d) for t, d, _ in moves}) == 1
+        (start, dash, free), (_, _, alt), (_, _, plain), (_, _, armor) = moves
+        assert start == 0 and free[9] == alt[9] and free[10] == plain[9] and alt[10] == armor[9]
+        (contact,) = {t for t, _, p in a.events(CONTACT) if integer(p[89], 0) == 193210}
+        (end,) = {t for t, _, _ in a.events(0x0d544a85)}
+        assert dash < contact < end
+        return dict(distance=integer(free[9], 0), dash=dash, contact=contact, recovery=end,
+                    offset=[-unpack_from('<i', p[9])[0] for p in (plain, armor)])
+
+    base = blade(('3e043fcc2cbaadaa', '2de2078ddfd898c0', 'ae3688de3cac764a', '2fea65fc1dceae48'), False)
+    armor = blade(('6f85c777ddaf096e', 'fcd4f1318e371445', '7f4fa5becd879127', 'fedc4fa10cf06acc'), True)
+    base['width'] = [base['width'], armor['width']]
+    base['front'] = [base['front'], armor['front']]
+    assert all(base[k] == v for k, v in armor.items() if k not in ('width', 'front'))
+    swing, suit = tempest('bdafbe7a4f32f4fa'), tempest('4c7b22b23e89962b')
+    cuts = [swing.pop('cuts'), suit.pop('cuts')]
+    assert swing == suit
+    return dict(brand=base, tempest=dict(**swing, cuts=cuts), follow=follow(), sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1240,6 +1314,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'kaizer-actions.js', 'kaizerActions', kaizer(), check)
     write_asset(ASSETS/'arthur-actions.js', 'arthurActions', arthur(), check)
     write_asset(ASSETS/'daji-actions.js', 'dajiActions', daji(), check)
     write_asset(ASSETS/'qiao-actions.js', 'qiaoActions', xiao_qiao(), check)
