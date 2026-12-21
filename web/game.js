@@ -11,7 +11,7 @@ import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
-import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
+import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,insideFountain} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {comboAction} from './skill-combos.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -89,7 +89,7 @@ import {advanceLuban,castLuban,suppress,barrageReady,barrageShape,interruptBarra
 import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
-import {castYing,spearAttack,spearForms,spearCount,chargeLevel} from './ying.js'
+import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape} from './aim.js'
@@ -1398,7 +1398,7 @@ export class Match{
     const heading=dir(u,next),limit=dist(u,next)
     this.walk(u,pursue&&u.hero?pursuitHeading(this,u,heading,dt,limit):heading,dt,limit)
   }
-  walkSpeed(u,v=u.face,t=this.time){
+  walkSpeed(u,v=u.face,t=this.time,homeSpeed=fountainSpeed(u,t)){
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
     const sprint=u.sprintUntil>t
     const haste=sprint?(u.lastFight>t-5?.3:.5):0
@@ -1414,7 +1414,7 @@ export class Match{
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
       (u.chill>t+1e-8?1-crimsonSlow(u):1)*(u.slow>t?.55:1)
-    const activeSpeed=guardSpeed(u,t)+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
+    const activeSpeed=homeSpeed+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
       (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
       (u.healSpeed>t?.15:0)+(u.breeze>t?breezeSpeed-1:0)
@@ -1441,8 +1441,16 @@ export class Match{
       if(open(u.x,u.y))u.landing=pos(u)
       return
     }
-    const distance=dt*this.walkSpeed(u,v)
-    walkGround(u,v,Math.min(distance,limit))
+    const speed=this.walkSpeed(u,v)
+    let distance=Math.min(dt*speed,limit)
+    if(u.hero&&distance>0){
+      const edge=fountainCrossing(u,v,distance)
+      if(edge!=null){
+        const after=fountainSpeed(u,t,!insideFountain(u,u.team))
+        distance=Math.min(limit,edge+(dt-edge/speed)*this.walkSpeed(u,v,t,after))
+      }
+    }
+    walkGround(u,v,distance)
     // An attack begun while the stick is already held can release its first
     // shot. A new step from rest cancels even during the opening windup.
     const burst=u.swingMotion
@@ -1494,7 +1502,29 @@ export class Match{
       contact(this,v,u.buff+(skill?'-smash':'-impact'))
     return true
   }
+  chargeCamp(u,dt,start){
+    const camp=u.camp,t=this.time
+    if(!camp?.hp||camp.boss||u.busy>t)return false
+    // Start about one full charge before entering the seven-unit dash.
+    const d=dist(u,camp)
+    if(d>14||(d<=6&&start==null)||!clearLine(u,camp))return false
+    beginCharge(this,u)
+    if(u.chargingAt==null)return false
+    if(start!=null)u.chargingAt=start
+    if(d>cloudReach(u,t)){
+      this.walkTo(u,camp,dt)
+      return true
+    }
+    const aim={...dir(u,camp),distance:d}
+    if(!unsafeEngage(this,u,1,aim,camp)&&this.cast(u,1,aim))return true
+    u.chargingAt=null
+    return false
+  }
   bot(u,dt){
+    // A camp charge lasts only while the bot keeps pursuing that pack.
+    // Early returns for retreat, evasion and other orders cancel the hold.
+    const chargeStart=u.chargingAt,chargeTarget=u.camp
+    if(chargeStart!=null)u.chargingAt=null
     if(u.hero?.id===129&&(u.stun>this.time||u.silence>this.time)){
       // Prefer the stomp in melee to preserve the charge for a chase.
       const near=this.enemies(u,4).some(e=>!buildings(e)&&!this.concealed(e,u.team))
@@ -1576,6 +1606,7 @@ export class Match{
         u.camp=invader?null:jungleTarget(this,u)
       }
       invader??=jungleThreat(this,u)
+      if(u.hero.id===538&&!invader&&this.chargeCamp(u,dt,chargeTarget===u.camp?chargeStart:null))return
       if(!invader&&u.camp&&dist(u,u.camp)>6){
         // Spend the safe travel time between packs on Recovery. Waiting
         // three seconds after the last hit wastes most of a short crossing.
@@ -2010,6 +2041,7 @@ export class Match{
       if(this.practice&&!this.practice.ai&&u.hero&&u!==this.player)continue
       if(u!==this.player&&u.common==='cleanse')purifyBot(this,u)
       if(u.fearUntil>t)flee(this,u,dt)
+      if(u!==this.player&&u.chargingAt!=null&&(u.stun>t||u.silence>t||u.fearUntil>t))u.chargingAt=null
       if(t<u.stun&&(u===this.player||u.hero?.id!==129))continue
       if(u===this.player)this.playerActions(dt,attackPressed,bufferedAttack)
       else this.bot(u,dt)

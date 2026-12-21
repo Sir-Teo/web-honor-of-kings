@@ -273,7 +273,7 @@ test('Dark Tyrant scales lightning by target and level, with four units per boun
   const g=match(),p=g.player,b=g.bosses[1]
   g.time=600
   riverTick(g,b,0)
-  p.level=10
+  Object.assign(p,{level:10,x:50,y:50})
   const base=g.walkSpeed(p)
   g.hurt(p,b,1e6)
   assert.ok(Math.abs(g.walkSpeed(p)/base-1.1)<1e-8)

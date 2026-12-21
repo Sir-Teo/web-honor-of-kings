@@ -15,6 +15,7 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} vs ${b}`)
 test('stride follows walking speed across slows, haste and frame rates',()=>{
   for(const steps of [1,6,12]){
     const g=new Match(heroes[0]),u=g.player
+    Object.assign(u,{x:50,y:50})
     for(const [status,rate] of [[{},1],[{slow:2},230.875/385],[{slow:0,sprintUntil:2,lastFight:-10},561.25/385]]){
       Object.assign(u,status)
       const start=runSeconds(u)
@@ -50,7 +51,7 @@ test('sliding tracks the wall and stops at contact without rotating skill aim',(
 
 test('fear advances the cycle while relocation and knockback leave it alone',()=>{
   const g=new Match(heroes[0]),u=g.player
-  Object.assign(u,{fearUntil:1,fleeDir:east,slow:1})
+  Object.assign(u,{x:50,y:50,fearUntil:1,fleeDir:east,slow:1})
   flee(g,u,.1)
   travel(u,east,1)
   u.x+=40

@@ -176,3 +176,30 @@ test('a safe marksman recalls after breaking contact instead of walking the enti
     }
   }
 })
+
+test('home speed applies on both platforms, never to enemy heroes or minions, and cannot double on respawn',()=>{
+  const g=setup(),p=g.player
+  for(const team of [0,1]){
+    Object.assign(p,fountains[team].slots[2],{team,spawnedAt:0,baseGuardUntil:5.5})
+    assert.equal(g.walkSpeed(p),5.32)
+    assert.equal(g.walkSpeed(p,p.face,4),5.32)
+    Object.assign(p,fountains[1-team].slots[2])
+    assert.equal(g.walkSpeed(p,p.face,2.75),4.5)
+    assert.equal(g.walkSpeed(p,p.face,6),3.6)
+    const m=g.add(team,'minion',fountains[team].slots[2],500,20,3)
+    assert.equal(g.walkSpeed(m),m.speed)
+  }
+})
+
+test('entering and exiting either APK healing circle divides walking time at the boundary',()=>{
+  for(const team of [0,1])for(const entering of [false,true])for(const hz of [10,30,60]){
+    const g=setup(),p=g.player,f=fountains[team],side=team?-1:1
+    const component=side*(entering?-1:1)/Math.SQRT2
+    const d=fountainRadius+(entering?.2:-.2)
+    Object.assign(p,{team,x:f.x+side*d/Math.SQRT2,y:f.y-side*d/Math.SQRT2})
+    const before=entering?3.6:5.32,after=entering?5.32:3.6
+    for(let i=0;i<hz/10;i++)g.walk(p,{x:component,y:-component},1/hz)
+    const expected=fountainRadius+(entering?-1:1)*(.1-.2/before)*after
+    assert.ok(Math.abs(dist(p,f)-expected)<1e-6)
+  }
+})

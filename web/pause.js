@@ -17,7 +17,7 @@ import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
 import {attackDrain,magicDrain,skillDrain} from './weapons.js'
-import {guardSpeed} from './fountain.js'
+import {fountainSpeed,insideFountain} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
@@ -173,8 +173,8 @@ function stats(g){
     list.push(['Oak Bolt charge',+(1/(1+.2*tier)).toFixed(2)+'s'],['Vaulting Shot bolts',tier+1])
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
-  const boost=guardSpeed(p,g.time)
-  if(boost)list.push(['Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
+  const boost=fountainSpeed(p,g.time)
+  if(boost)list.push([insideFountain(p,p.team)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
   if(wingSpeed(p,g.time))list.push(['Golden Winged Blessing movement speed','+'+Math.round(wingSpeed(p,g.time))])
   if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])

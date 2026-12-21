@@ -11,7 +11,7 @@ import {pickupRemaining} from './roaming.js'
 import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
 import {shadowRemaining,shadowInfo} from './gao.js'
-import {guardSpeed} from './fountain.js'
+import {fountainSpeed} from './fountain.js'
 import {protectionPercent,towerPenalty,towerGuidance} from './structures.js'
 import {vanguardBoosted,vanguardWait} from './arthur.js'
 import {windSpeed} from './boots.js'
@@ -162,7 +162,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(p[key]>t)add(key,label+' speed · '+Math.ceil((p[key]-t)*10)/10+'s',
       {...common('smite'),name:'Smite Aura'},p[key],'bow '+key,key==='smiteSlow')
   }
-  const boost=guardSpeed(p,t)
+  const boost=p.baseGuardUntil>t?fountainSpeed(p,t):0
   if(boost)add('baseGuardUntil','Base Guard +'+Math.ceil(boost*100)+'% · '+left(p.baseGuardUntil),
     source('Fountain','guard-blue','Gain extra movement speed on respawn. The bonus fades as you leave the base.'),p.baseGuardUntil,'bow')
   const spell=commonSkills[p.common]

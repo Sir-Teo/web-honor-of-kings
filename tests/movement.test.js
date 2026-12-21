@@ -19,7 +19,7 @@ test('flat skill speed comes before additive equipment and skill boosts, then sl
   const g=new Match(heroes.find(h=>h.id===193)),u=g.player
   u.gold=5000
   assert.ok(purchase(u,indexOf(1141)))
-  Object.assign(u,{armorUntil:5,brand:4,brandRate:.15,ranks:[1,1,1],combatUntil:3})
+  Object.assign(u,{x:50,y:50,armorUntil:5,brand:4,brandRate:.15,ranks:[1,1,1],combatUntil:3})
   near(g.walkSpeed(u),5.263) // (385 + 50) × 1.225 = 532.875
   u.slow=2
   near(g.walkSpeed(u),5.32875*.55)

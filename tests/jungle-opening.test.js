@@ -112,3 +112,35 @@ test('both starting junglers clear the boars on the crossing and reach level fou
   }
   for(const u of junglers)assert.ok(times.get(u)>=75&&times.get(u)<=90,u.hero.name)
 })
+
+test('Ying holds Cloud Chaser on approach, releases in range and cancels on retreat',()=>{
+  for(const retreat of [false,true]){
+    const g=new Match(heroes[0])
+    const u=g.heroes.find(h=>h.hero.id===538)
+    const camp=g.camps.find(c=>c.side===u.team&&c.buff==='bear')
+    g.time=40
+    g.golem(camp,0)
+    Object.assign(u,{x:camp.x+12,y:camp.y,level:4,ranks:[2,1,1],camp})
+    g.bot(u,1/30)
+    assert.equal(u.chargingAt,40)
+    const mana=u.mana
+    if(retreat)u.hp=u.max*.1
+    for(let i=0;i<60&&!u.sweepDash;i++){
+      g.time+=1/30
+      g.bot(u,1/30)
+      if(retreat)break
+    }
+    assert.equal(u.chargingAt,null)
+    assert.equal(!!u.sweepDash,!retreat)
+    assert.equal(u.mana,mana-(retreat?0:u.hero.cost[1]))
+    if(!retreat)assert.ok(dist(u,camp)<=7&&dist(u,camp)>4)
+  }
+})
+
+test('a short circuit avoids doubling back from Fire Beak through mid',()=>{
+  const {g,jungler:u}=setup(538)
+  g.time=96
+  for(const c of g.camps.filter(c=>c.side===u.team&&['spiketail','bear','firebeak'].includes(c.buff)))g.golem(c,0)
+  Object.assign(u,{x:50,y:78,level:4})
+  assert.equal(jungleTarget(g,u).buff,'firebeak')
+})

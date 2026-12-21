@@ -94,6 +94,7 @@ async function main(){
               if(name in values&&values[name]!==parseFloat(r.cells[1].textContent))failures.push([h.name,name,'comparison'])
             }
             const g=new Match(h,settings),u=g.player
+            Object.assign(u,{x:50,y:50})
             g.bot=g.defend=()=>{}
             for(let level=2;level<=15;level++){u.xp=xpNeeded(u.level);g.tick(1/30)}
             u.ranks=levelUnit(h,settings,15).ranks

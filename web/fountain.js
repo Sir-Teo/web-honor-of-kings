@@ -73,3 +73,24 @@ export function defendFountain(game,guard){
 
 export const guardDuration=t=>5.5*(1+Math.min(1,t/1200))
 export const guardSpeed=(u,t)=>u.baseGuardUntil>t?.5*(u.baseGuardUntil-t)/guardDuration(u.spawnedAt):0
+
+// The in-base speed increase ends at the healing boundary. Only a normal
+// respawn carries speed outside. Do not stack the two fountain effects.
+export function fountainSpeed(u,t,inside){
+  if(!u.hero||!u.hp)return 0
+  return (inside??insideFountain(u,u.team))?.5:guardSpeed(u,t)
+}
+
+// A walking step can straddle the fountain edge. Return the distance
+// traveled at the starting speed, assuming a unit heading.
+export function fountainCrossing(u,v,distance){
+  const f=fountains[u.team],x=u.x-f.x,y=u.y-f.y
+  const r2=fountainRadius*fountainRadius,d2=x*x+y*y
+  if(d2>(fountainRadius+distance)**2)return
+  const dx=x+distance*v.x,dy=y+distance*v.y
+  const inside=d2<=r2
+  if(inside===(dx*dx+dy*dy<=r2))return
+  const along=x*v.x+y*v.y
+  const half=Math.sqrt(Math.max(0,along*along+r2-d2))
+  return Math.max(0,Math.min(distance,(inside?half:-half)-along))
+}

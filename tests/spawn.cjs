@@ -53,7 +53,7 @@ async function main(){
       assert.equal(await p.evaluate(()=>ribbons(true).length),10)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/reborn'+width+'.jpg'})
       await p.waitForSelector("#buffs .bow")
-      assert.match(await p.innerText('#buffs'),/Base Guard \+46%/)
+      assert.match(await p.innerText('#buffs'),/Base Guard \+50%/)
       const wind=require('../web/assets/buff-spells.json').trail.name
       await p.evaluate(()=>{game.input.move.x=1;step();game.input.move.x=0})
       await p.waitForFunction(name=>layers(name).length===2,wind)

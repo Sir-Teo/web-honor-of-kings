@@ -77,6 +77,7 @@ for(const [id,swift,rate] of [[169,10,1.2],[112,10,1.2],[174,7,1.17]]){
   const hero=heroes.find(h=>h.id===id)
   test(hero.name+' uses the first Popular page for walking and attacking unless a page was saved',()=>{
     const g=new Match(hero,{arcana:{}}),p=g.player
+    Object.assign(p,{x:50,y:50})
     assert.deepEqual(p.arcana,popularLoadouts(hero)[0].arcana[id])
     assert.deepEqual(p.arcanaStats,{attack:9,physicalPierce:64,crit:16,speed:swift,swift,...(id===174?{drain:4.8}:{})})
     const period=id===169?.95:1
@@ -90,6 +91,7 @@ for(const [id,swift,rate] of [[169,10,1.2],[112,10,1.2],[174,7,1.17]]){
       assert.ok(Math.abs(attackRate(p,0)-attack)<1e-8)
     }
     const saved=new Match(hero,{arcana:{[id]:preset('Speed')}})
+    Object.assign(saved.player,{x:50,y:50})
     assert.equal(saved.walkSpeed(saved.player),3.7)
     assert.equal(saved.player.arcanaStats.drain,16)
     assert.equal(saved.player.arcanaStats.crit,5)
@@ -122,6 +124,7 @@ test('Clash Lane pages change stats and opening travel without overriding a save
     [537,{speed:29,health:168.5,armor:11.5,crit:2.5,swift:10,magicPierce:64}]
   ]){
     const h=heroes.find(hero=>hero.id===id),g=new Match(h,{arcana:{}}),p=g.player
+    Object.assign(p,{x:50,y:50})
     assert.deepEqual(p.arcanaStats,stats,h.name)
     assert.equal(p.max,Math.round(h.hp+(stats.health||0)))
     assert.equal(p.atk,h.atk+(stats.attack||0))

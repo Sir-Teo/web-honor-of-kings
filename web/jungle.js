@@ -1,6 +1,6 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
-import {clearLine} from './nav.js'
+import {clearLine,route} from './nav.js'
 import {matchSecond} from './match-clock.js'
 export const golemBuffDuration=70
 export const huntRadius=12
@@ -136,6 +136,29 @@ export function firstCamp(g,u){
   return g.camps.find(c=>c.side===u.team&&c.buff==='azure')
 }
 
+// Bound lookahead to the final three packs of the opening circuit. A
+// nearest-only choice can send the jungler all the way across mid twice.
+function circuitStart(u,camps){
+  const length=(a,b)=>{
+    const path=route(a,b)
+    if(!path.length)return Infinity
+    let sum=0
+    for(const point of path){
+      sum+=Math.hypot(point.x-a.x,point.y-a.y)
+      a=point
+    }
+    return sum
+  }
+  const legs=camps.map((a,i)=>camps.map((b,j)=>i===j?0:length(a,b)))
+  let best,cost=Infinity
+  for(const [i,j,k] of [[0,1,2],[1,2,0],[2,0,1]]){
+    const finish=Math.min(legs[i][j]+legs[j][k],legs[i][k]+legs[k][j])
+    const trip=length(u,camps[i])+finish
+    if(trip<cost){best=camps[i];cost=trip}
+  }
+  return best
+}
+
 export function jungleTarget(g,u){
   const nearest=(best,c)=>!best||Math.hypot(u.x-c.x,u.y-c.y)<Math.hypot(u.x-best.x,u.y-best.y)?c:best
   const objective=u.hp>u.max*.65&&g.bosses.filter(b=>b.hp).reduce(nearest,null)
@@ -152,6 +175,10 @@ export function jungleTarget(g,u){
   // Finish the first circuit before doubling back to respawned packs.
   // A retreat can otherwise strand the far corner for several rotations.
   const first=available.filter(c=>c.life===1)
+  if(first.length===3&&first.every(c=>c.wild&&!c.wild.small)){
+    const next=circuitStart(u,first)
+    if(next)return next
+  }
   const pool=first.length?first:available
   return pool.filter(c=>!c.wild).reduce(nearest,null)||pool.reduce(nearest,null)
 }
