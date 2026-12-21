@@ -519,3 +519,22 @@ test('cancelling a damaged shield stops all pending strikes without refilling or
     assert.equal(p.damage,damage)
   }
 })
+
+test('a stunned bot leaves Chaos Cinders after control returns, before the last pulse',()=>{
+  const {g,p,e}=duel(142)
+  const bot=g.bot.bind(g)
+  g.wave=Infinity
+  Object.assign(e,{stun:0,x:54,y:50,commonReady:99,gold:0,cd:[99,99,99]})
+  g.bot=(h,dt)=>{if(h===e&&g.cinders.length)bot(h,dt)}
+  assert.ok(g.cast(p,1,{x:1,y:0}))
+  for(let i=0;i<24;i++)g.tick(1/30)
+  const c=g.cinders[0]
+  assert.equal(c.first,e)
+  assert.ok(e.stun>g.time)
+  assert.equal(e.x,54)
+  assert.equal(e.y,50)
+  for(let i=0;i<80&&c.ticks<6;i++)g.tick(1/30)
+  assert.ok(Math.hypot(e.x-c.x,e.y-c.y)>c.radius)
+  assert.equal(c.ticks,6)
+  assert.ok(e.burning<6)
+})

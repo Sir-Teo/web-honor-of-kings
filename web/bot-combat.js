@@ -2,7 +2,7 @@ import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
-import {flameRelease} from './angela.js'
+import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
 import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
@@ -275,6 +275,32 @@ function imminent(g,u,w){
   // The opening 90% slow wears off well before the delayed blast.
   const start=u.lapseSlow>g.time?u.lapseSlow:g.time
   return w.at-start<=.4+w.radius/speedToward(g,u,w,true,start)
+}
+
+// The fireball stops on the first body. Its ground pulses remain
+// dangerous after stun, even when Angela is out of sight or defeated.
+export function evadeCinders(g,u,dt){
+  for(const c of g.cinders){
+    if(c.u.team===u.team||c.ticks>=cinderPulses)continue
+    const last=c.start+(cinderPulses-1)*cinderInterval
+    if(u.invulnerable>last||u.recall&&u.recall<c.start+c.ticks*cinderInterval)continue
+    const gap=dist(c,u)-c.radius
+    if(gap>.4||!inSight(g,c,u.team))continue
+    if(!(c.first===u&&g.time-c.start>=reactionTime(g,u))&&!reacted(g,u,c,dt))continue
+    if(gap>.1)return !u.recall&&!u.retreat
+    if(u.cinderExit?.zone!==c||u.cinderExit.check<=g.time){
+      const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
+        w.team!==u.team&&imminent(g,u,w)&&dist(p,w)<=w.radius&&inSight(g,w,u.team))
+      const heading=escapeHeading(u,null,c,unsafe)
+      u.cinderExit={zone:c,heading,check:g.time+.2}
+    }
+    const v=u.cinderExit.heading
+    if(!v||gap+(last-g.time)*g.walkSpeed(u,v)<=0)continue
+    g.walk(u,v,dt)
+    return true
+  }
+  u.cinderExit=null
+  return false
 }
 
 // Only react to an opposing warning visible on the ground. Measure the

@@ -28,7 +28,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1599,7 +1599,7 @@ export class Match{
       if(evadeBeam(this,u,dt))return
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
-      if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return
+      if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeCinders(this,u,dt)||evadeProjectile(this,u,dt))return
       if(u.retreat){
         const resume=canResumeLane(this,u)
         const dew=!resume&&laneDew(this,u)

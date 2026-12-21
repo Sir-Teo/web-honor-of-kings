@@ -92,7 +92,8 @@ export function riverTarget(g,u,order){
 // similarly short escapes, favor staying in attack range on the safe side.
 export function escapeHeading(u,b,zone,unsafe){
   let best=-Infinity,heading
-  const away=Math.atan2(u.y-zone.y,u.x-zone.x)
+  const away=u.x===zone.x&&u.y===zone.y&&u.spawn?
+    Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):Math.atan2(u.y-zone.y,u.x-zone.x)
   for(let i=0;i<24;i++){
     const angle=away+i*Math.PI/12
     const v={x:Math.cos(angle),y:Math.sin(angle)}

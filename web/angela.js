@@ -9,6 +9,7 @@ import {fieldLift} from './attack-motion.js'
 export const flameRelease=(slot,lane=0)=>Math.round(flameOrigins[slot][Math.abs(lane)][0]*10)/300
 const speed=slot=>slot?cinderSpeed:fireSpeed
 const spacing=.8
+export const cinderPulses=6,cinderInterval=.5
 
 // The collision lanes are already spread at release. Draw them leaving
 // the book, then merge onto those lanes over the first three map units.
@@ -121,15 +122,15 @@ function sweep(g,p,dt){
 
 function vortex(g,p,first){
   const {x,y}=first||p
-  g.cinders.push({...p,x,y,first,start:g.time,ticks:0})
+  g.cinders.push({...p,x,y,first,start:g.time,ticks:0,radius:3})
 }
 
 export function advanceFire(g,dt){
   if(g.fireballs.length)g.fireballs=g.fireballs.filter(p=>sweep(g,p,dt))
   if(!g.cinders.length)return
   g.cinders=g.cinders.filter(c=>{
-    while(c.ticks<6&&g.time+1e-8>=c.start+c.ticks*.5){
-      for(const e of g.enemies(c.u,3,c)){
+    while(c.ticks<cinderPulses&&g.time+1e-8>=c.start+c.ticks*cinderInterval){
+      for(const e of g.enemies(c.u,c.radius,c)){
         const stun=!c.ticks&&e===c.first?1:0
         if(!c.hit(e,1,stun,0,false,c.power)||!e.hp||e.indomitable>g.time)continue
         e.cinderSlow=g.time+1.5*controlDuration(e,g.time)
@@ -137,6 +138,6 @@ export function advanceFire(g,dt){
       }
       c.ticks++
     }
-    return g.time<c.start+3
+    return g.time<c.start+cinderPulses*cinderInterval
   })
 }
