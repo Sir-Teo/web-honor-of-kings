@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,lane,flat] of [[1280,720,1,false],[844,390,0,false],[390,844,2,true]]){
+    for(const [width,height,lane,flat] of [[1280,720,1,false],[844,390,0,false],[390,844,2,true],[740,320,1,false],[320,568,1,true]]){
       const hasTouch=width<1280
       const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
       p.setDefaultTimeout(12000)
@@ -47,7 +47,7 @@ async function run(){
         }
       },lane)
       await press('.confirm button')
-      await p.waitForFunction(()=>window.pose?.length===6&&pose.every(a=>a==='Run'))
+      await p.waitForFunction(n=>window.pose?.length===n&&pose.every(a=>a==='Run'),lane===1?8:6)
       await p.evaluate(t=>step(t),[29.55,24.8,29.3][lane])
       const hudReady=()=>p.waitForFunction(()=>document.querySelector('#score time')?.textContent===
         [Math.floor(g.time/60),Math.floor(g.time%60)].map(n=>String(n).padStart(2,'0')).join(':'))
@@ -55,6 +55,18 @@ async function run(){
       await hudReady()
       assert.ok(await p.evaluate(()=>pose.filter(a=>a==='Atk1').length>=2))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/march'+width+'.jpg'})
+      if(lane===1){
+        await press('#score')
+        await press('[data-panel="2"]')
+        const report=p.locator('.wave-report')
+        await report.scrollIntoViewIfNeeded()
+        assert.deepEqual(await report.locator('td span').allTextContents(),['3 minions','3 minions','4 minions','4 minions','3 minions','3 minions'])
+        assert.deepEqual(await report.locator('.waveValue').allTextContents(),
+          ['167g · 211 XP','167g · 211 XP','230g · 210 XP','230g · 210 XP','209g · 145 XP','209g · 145 XP'])
+        assert.ok(await report.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/wave-income'+width+'.jpg'})
+        await press('#resume')
+      }
       for(const [start,delay] of [[835,lane===1?11.5:15.4],[1099,lane===1?10.3:13.7]]){
         await p.evaluate(([start,delay])=>{
           window.previous=wave

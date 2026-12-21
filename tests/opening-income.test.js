@@ -8,7 +8,7 @@ import {lanes} from '../web/lane-routes.js'
 import {firstWave,waveInterval,deployWave} from '../web/waves.js'
 
 // An isolated lane at the same clock boundaries in each run. Position
-// the three troops at the river after 20 seconds so the comparison
+// the full formation at the river after 20 seconds so the comparison
 // measures only payments, XP thresholds and equipment sharing.
 function opening(lane,finish='player',falcon){
   const g=new Match(heroes[0]),p=g.player,r=g.heroes[1],center=lanes[lane][4]
@@ -25,8 +25,9 @@ function opening(lane,finish='player',falcon){
   for(let frame=1;frame<=140*tickRate;frame++){
     const t=frame/tickRate
     if(t>=firstWave&&t<=firstWave+2*waveInterval&&(t-firstWave)%waveInterval===0){
+      const start=g.units.length
       deployWave(g,1,lane)
-      wave=g.units.slice(-3)
+      wave=g.units.slice(start)
     }
     if(wave&&t>=30&&(t-30)%waveInterval===0){
       const before=p.gold
@@ -56,7 +57,7 @@ function opening(lane,finish='player',falcon){
 test('the opening three waves separate solo gold from nearby XP and passive leveling',()=>{
   for(const [lane,gold,shared,level4] of [
     [0,[167,167,167],[112,112,112],96*tickRate],
-    [1,[189,189,189],[126,126,126],100*tickRate+20],
+    [1,[230,230,230],[154,154,154],96*tickRate],
     [2,[209,209,213],[140,140,142],132*tickRate+20]
   ]){
     assert.deepEqual(opening(lane),{gold,level4,side:undefined})

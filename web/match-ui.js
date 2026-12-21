@@ -26,6 +26,7 @@ import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
 import {repairing,repairRate,guarded,unsupportedDamage,protectionRate,protectionPercent,towerDivers} from './structures.js'
 import {bounty} from './rewards.js'
+import {soloWave} from './farming.js'
 import {formation,riverArrival} from './waves.js'
 import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
@@ -216,24 +217,28 @@ export function clearReport(g){
 
 export function waveReport(g){
   if(g.winner!==null||!Number.isFinite(g.wave))return ''
-  const unit=(team,lane)=>{
+  const unit=(team,squad)=>{
     if(g.vanguards[team])return g.tempestWaves[team]?['Tempest Vanguard','tempest']:['Vanguard','vanguard']
-    const squad=formation(g,team,lane,g.wave),side=team?'-red':'-blue'
+    const side=team?'-red':'-blue'
     if(squad.includes('siege'))return ['Double super','siege'+side]
     if(squad.includes('super'))return ['Super','super'+side]
     if(squad.includes('cannon'))return ['Cannon','cannon'+side]
     if(squad.includes('ballista'))return ['Ballista','cannon'+side]
-    return ['Standard','troop'+side]
+    return [squad.length+' minions','troop'+side]
   }
   const cell=(team,lane)=>{
-    const [name,icon]=unit(team,lane)
+    const squad=g.vanguards[team]?['vanguard']:formation(g,team,lane,g.wave)
+    const [name,icon]=unit(team,squad)
+    const {gold,xp}=soloWave(squad,lane,g.wave)
     const eta=time(Math.round(riverArrival(team,lane,g.wave,g.vanguards[team])))
     return `<td><span>${name}</span><small><img src="assets/map-${icon}.png" alt="">
-      <time aria-label="Estimated river arrival ${eta}">~${eta}</time></small></td>`
+      <time aria-label="Estimated river arrival ${eta}">~${eta}</time></small>
+      <small class="waveValue">${gold}g · ${xp} XP</small></td>`
   }
   const team=g.player.team
-  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time)))}
-      <small>Estimated river arrival if unopposed</small></caption>
+  return `<table class="wave-report"><caption>Next wave in ${time(Math.max(0,Math.ceil(g.wave-g.time-1e-8)))}
+      <small>Estimated river arrival if unopposed</small>
+      <small>Solo last hits against each wave before gear and catch-up</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
     <tbody>${laneNames.map((name,i)=>`<tr><th>${name}</th>${cell(team,i)}${cell(1-team,i)}</tr>`).join('')}</tbody></table>`
 }

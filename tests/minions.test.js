@@ -29,10 +29,10 @@ test('warriors lead each lane and ballistas replace archers after four minutes',
   const g=new Match(heroes[0])
   g.spawnWave()
   const units=g.units.filter(u=>u.skin)
-  assert.equal(units.length,18)
+  assert.equal(units.length,20)
   for(const team of [0,1])for(const lane of [0,1,2]){
     assert.deepEqual(units.filter(u=>u.lane===lane&&u.team===team).map(u=>u.skin),
-      ['warrior','archer','wizard'].map(s=>s+team))
+      (lane===1?['warrior','warrior','archer','wizard']:['warrior','archer','wizard']).map(s=>s+team))
   }
   g.time=240;g.spawnWave()
   const siege=g.units.filter(u=>u.siege)
@@ -58,10 +58,10 @@ test('the first wave leaves at ten seconds and the next one at 43 seconds',()=>{
   g.time=9.9;g.tick(.05)
   assert.equal(count(),0)
   g.tick(.05)
-  assert.equal(count(),18)
+  assert.equal(count(),20)
   assert.equal(g.wave,43)
   g.time=42.99;g.tick(.02)
-  assert.equal(count(),36)
+  assert.equal(count(),40)
   assert.equal(g.wave,76)
 })
 

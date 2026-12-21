@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {passiveXP,xpNeeded,botOrder,defaultOrder} from '../web/skill-order.js'
 import {tickRate} from '../web/match-clock.js'
+import {formation} from '../web/waves.js'
 import {waveReward} from '../web/farming.js'
 
 test('passive XP starts at camp spawn and is invariant to simulation step size',()=>{
@@ -23,7 +24,7 @@ test('passive XP starts at camp spawn and is invariant to simulation step size',
 
 test('a solo opening wave unlocks one more skill but never the ultimate',()=>{
   for(const lane of [0,1,2]){
-    const xp=['warrior','archer','wizard'].reduce((sum,type)=>sum+waveReward(type,lane,10).xp,0)
+    const xp=formation(new Match(heroes[0]),1,lane,10).reduce((sum,type)=>sum+waveReward(type,lane,10).xp,0)
     assert.ok(xp>=xpNeeded(1)&&xp<xpNeeded(1)+xpNeeded(2))
   }
   const g=new Match(heroes[0])

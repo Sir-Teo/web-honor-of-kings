@@ -3058,6 +3058,7 @@ dialog:has(.actionPicker){padding:0;width:min(480px,94vw)}
 }
 
 .wave-report td small{display:flex;align-items:center;justify-content:center;gap:.3em;font-size:.95em;margin-top:.22em;font-variant-numeric:tabular-nums}
+.wave-report td .waveValue{font-size:.88em;color:#f6dc9e}
 .wave-report td img{width:1.45em;height:1.45em;object-fit:contain}
 .wave-report caption small,.structure-report caption small{display:block;color:#b9d8f2;margin-top:.35em}
 .structure-report .divers{display:block;color:var(--gold);margin-top:.3em}

@@ -312,16 +312,16 @@ test('Clear a visible squad without acquiring stacked waves or regaining lost vi
   const {g,d:a}=setup()
   g.spawnWave()
   g.spawnWave()
-  const [first,next,hidden,later]=g.units.filter(m=>m.kind==='minion'&&m.lane===1&&m.team===1)
-  for(const m of [first,next,hidden,later])Object.assign(m,{x:48,y:51})
+  const [first,next,hidden,back,later]=g.units.filter(m=>m.kind==='minion'&&m.lane===1&&m.team===1)
+  for(const m of [first,next,hidden,back,later])Object.assign(m,{x:48,y:51})
   g.concealed=m=>!!m.unseen
-  hidden.unseen=true
+  hidden.unseen=back.unseen=true
   assert.equal(sendSignal(g,'wave',hidden),false)
   assert.equal(sendSignal(g,'auto',first),true)
   assert.equal(g.call.label,'Clear Mid Lane wave')
   assert.equal(signalTarget(g,a,activeCall(g,a)),first)
   first.hp=0
-  hidden.unseen=false
+  hidden.unseen=back.unseen=false
   next.x=49
   trackCall(g)
   assert.equal(g.call.x,49)

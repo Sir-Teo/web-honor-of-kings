@@ -14,6 +14,7 @@ export const lanes=routes[0].lanes.map((blue,i)=>{
   return [routes[0].crystal,...blue.towers,{x:center,y:center},...red.towers.slice().reverse(),routes[1].crystal]
 })
 
+const spacing=1.65
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 
 // Split each ordered path at its nearest approach to every tower. The two
@@ -50,9 +51,19 @@ export const riverDistances=marches.map((paths,team)=>paths.map(({soldiers},lane
   return path.reduce((sum,p,i)=>i?sum+distance(path[i-1],p):0,0)
 }))
 
+// In the opening four-unit Mid formation, each pair straddles the
+// original route. Translate its bends along the river, perpendicular to
+// the lane. Both columns rejoin at the enemy crystal.
+function onFile(point,file){
+  const shift=file*spacing*.5*Math.SQRT1_2
+  return {x:point.x+shift,y:point.y+shift}
+}
+const midFiles=marches.map((side,team)=>[-1,1].map(file=>
+  side[1].soldiers.map(leg=>leg.map(p=>p===routes[1-team].crystal?p:onFile(p,file)))))
+
 function march(u){
   const lane=marches[u.team][u.lane]
-  if(!u.hero)return lane.soldiers
+  if(!u.hero)return u.marchFile?midFiles[u.team][u.marchFile>0?1:0]:lane.soldiers
   // Give roaming partners their own approach beside the farm laner.
   return lane.bots[u.hero.lane==='Roaming'?1:0]
 }
@@ -62,11 +73,11 @@ export function openingRoute(u){
   return [...goals,lanes[u.lane][u.team?5:3]]
 }
 
-// Keep the wave leader on SoldierArea. Other ranks trail toward their crystal.
-export function waveStart(team,lane,slot=0){
+// Center the front rank on SoldierArea. Others trail toward their crystal.
+export function waveStart(team,lane,slot=0,file=0){
   const {crystal,lanes}=routes[team],start=lanes[lane].spawn
-  const t=slot*1.65/distance(crystal,start)
-  return {x:start.x+(crystal.x-start.x)*t,y:start.y+(crystal.y-start.y)*t}
+  const t=slot*spacing/distance(crystal,start)
+  return onFile({x:start.x+(crystal.x-start.x)*t,y:start.y+(crystal.y-start.y)*t},file)
 }
 
 const legIndex=u=>(u.team?8-u.step:u.step)-1

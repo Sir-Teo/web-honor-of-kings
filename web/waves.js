@@ -109,16 +109,22 @@ export function formation(g,team,lane,at=g.time){
   const high=g.defenses.filter(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.hp)
   if(!high.length)return ['super','siege','cannon']
   if(!high.some(d=>d.lane===lane))return ['super','warrior','wizard']
-  if(at>=600)return ['warrior','wizard','cannon']
-  if(at>=240)return ['warrior','wizard','ballista']
+  const second=matchSecond(at)
+  if(second>=600)return ['warrior','wizard','cannon']
+  if(second>=240)return ['warrior','wizard','ballista']
+  if(lane===1)return ['warrior','warrior','archer','wizard']
   return ['warrior','archer','wizard']
 }
 
 export function deployWave(g,team,lane){
-  const squad={}
-  for(const [slot,type] of formation(g,team,lane).entries()){
+  const squad={},types=formation(g,team,lane)
+  const paired=types.length===4
+  for(const [slot,type] of types.entries()){
+    const rank=paired?Math.floor(slot/2):slot
+    const file=paired?((slot+team)%2?1:-1):0
     const {hp,attack,range,early}=waveStats(type,lane,g.time)
-    const m=g.add(team,'minion',waveStart(team,lane,slot),hp,attack,range)
+    const m=g.add(team,'minion',waveStart(team,lane,rank,file),hp,attack,range)
+    if(paired)m.marchFile=file
     m.earlyWave=early
     if(type==='ballista')m.interval=1/1.2
     m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}

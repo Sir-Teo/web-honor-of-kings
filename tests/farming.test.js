@@ -22,12 +22,12 @@ test('each early side lane spawns two enhanced ranged minions on both sides',()=
   const first=g.units.filter(u=>u.kind==='minion')
   for(const side of [0,1]){
     const wave=first.filter(u=>u.team===side)
-    assert.equal(wave.length,9)
+    assert.equal(wave.length,10)
     for(const m of wave){
       const melee=m.skin.startsWith('warrior')
       const {gold,xp,bonus}=m.reward
       assert.deepEqual([gold,xp,bonus],melee?[42,65,undefined]:
-        [[35,73,'xp'],[42,56,undefined],[49,40,'gold']][m.lane])
+        [[35,73,'xp'],[35,40,undefined],[49,40,'gold']][m.lane])
     }
   }
   g.time=240
