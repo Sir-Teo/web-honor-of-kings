@@ -415,3 +415,42 @@ test('both side lanes can use the next live tower after four minutes without run
     assert.equal(regroup(g,u,v)?.tier,inner.tier)
   }
 })
+
+test('roamers give a marksman outside sharing range a brief chance to finish the Falcon',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0]),f=g.falcon
+    const ally=lane=>g.heroes.find(h=>h.team===team&&h.hero.lane===lane)
+    const r=ally('Roaming'),carry=ally('Farm Lane')
+    g.time=44
+    Object.assign(f,{x:50,y:50,hp:100})
+    Object.assign(r,{x:52,y:50,roam:{tier:1},nextShop:100})
+    Object.assign(carry,{x:42,y:50,gold:0})
+    assert.equal(lanePlan(g,r,f),undefined)
+    g.attack(carry,f)
+    assert.equal(lanePlan(g,r,f).wait,true)
+    g.bot(r,1/30)
+    assert.equal(r.attackAt,undefined)
+    g.hurt(carry,f,1000)
+    assert.equal(carry.gold,75)
+    assert.equal(carry.xp,90)
+  }
+})
+
+test('a roamer continues the Falcon fight on danger, timeout or a change of plans',()=>{
+  const g=new Match(heroes[0]),f=g.falcon,carry=g.heroes.find(h=>!h.team&&h.hero.lane==='Farm Lane')
+  const r=g.heroes.find(h=>!h.team&&h.hero.lane==='Roaming'),enemy=g.heroes[5]
+  g.time=45
+  Object.assign(r,{x:50,y:50,roam:{tier:1}})
+  Object.assign(f,{x:50,y:50,hp:225,aggro:carry})
+  Object.assign(carry,{x:42,y:50,next:45.5})
+  Object.assign(enemy,{x:55,y:50})
+  assert.equal(lanePlan(g,r,f),undefined)
+  enemy.hiddenUntil=50
+  assert.equal(lanePlan(g,r,f).wait,true)
+  for(const [actor,key,value] of [[carry,'retreat',true],[carry,'x',43],[carry,'hp',0],[r,'hp',100],[g,'time',46.51]]){
+    const prior=actor[key]
+    actor[key]=value
+    assert.equal(lanePlan(g,r,f),undefined,key)
+    actor[key]=prior
+  }
+})

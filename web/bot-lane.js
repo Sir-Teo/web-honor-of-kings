@@ -9,7 +9,7 @@ import {dist} from './kits.js'
 import {targetable} from './targeting.js'
 import {focusBonus} from './score-signals.js'
 import {covered,towerHitScale} from './structures.js'
-import {laneShareRadius} from './farming.js'
+import {campRadius,laneShareRadius} from './farming.js'
 
 // After lane sharing unlocks, catch an unattended wave before it dies
 // to a nearby tower. Don't abandon a buff, boss or pack already in combat.
@@ -58,10 +58,30 @@ function waitForFarm(g,u,m){
   if(g.time<m.farmWaitUntil)return {target:m,wait:true}
 }
 
+// Marksmen can shoot the Falcon from outside camp sharing range. A
+// support finishing it there loses the carry's entire local payout.
+// Yield briefly to a committed attack while the river remains clear.
+function waitForFalcon(g,u,f){
+  if(!u.roam||u.lane!==2||!f.hp||u.hp<u.max*.5||u.heroCombat>g.time-3)return
+  const carry=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
+  if(!carry?.hp||carry.recall||carry.retreat||carry.roam||carry.lane!==2||f.hp>carry.atk*3)return
+  const d=dist(carry,f)
+  if(d<=campRadius||d>g.attackReach(carry)+.5)return
+  if(g.heroes.some(h=>h.team!==u.team&&h.hp&&(dist(h,f)<16||dist(h,u)<12)&&!g.concealed(h,u.team)))return
+  // A projectile may already have landed while the shooter is reloading.
+  if(!u.falconWaitUntil){
+    const recovering=f.aggro===carry&&carry.next>g.time
+    if(!recovering&&!g.shots.some(s=>s.u===carry&&s.v===f&&s.life===f.life&&!s.done))return
+    u.falconWaitUntil=g.time+1.5
+  }
+  if(u.falconWaitUntil>g.time)return {target:f,wait:true}
+}
+
 // Pick from visible lane units only. A team order, a nearby dive or a
 // vulnerable opponent can take precedence over a routine farm decision.
 export function lanePlan(g,u,current){
   if(g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy'||!current)return
+  if(current===g.falcon)return waitForFalcon(g,u,current)
   if(u.hero.lane==='Roaming'||u.roam)return waitForFarm(g,u,current)
   if(current.kind==='tower'||current.kind==='base'||current.boss)return
   if(current.hero&&(focusBonus(g,u,current)||current.hp<current.max*.25||
