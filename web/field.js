@@ -1013,7 +1013,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,a==='Spell2'?frames.flight.time:t,legacy,ground.runDistance):
-          u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time):
+          u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time,ground.runDistance):
           castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
         if(pose){
@@ -1037,7 +1037,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
         if(u.hero?.id===129&&a==='Spell4')elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip)
         if(groundRun(u,a,legacy)){
-          elapsed=runSeconds(u,ground.runDistance)
+          elapsed=runSeconds(u,ground.runDistance,a)
           m.rotation.y=u.runYaw??m.rotation.y
         }
         if(a==='Atk3'&&u.swingMotion?.strafe!=null){

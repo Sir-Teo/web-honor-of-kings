@@ -14,7 +14,8 @@ async function main(){
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
           'window.spearMeshes=scene.children.filter(m=>m.visible&&["ms_YunYing_shuaiyao_003","Knife_van_01b"].includes(m.name));window.actor=models.get(player);window.drawTime=game.time;renderer.render(scene,camera)')
-        await route.fulfill({response,body})
+        await route.fulfill({response,body:body.replace('const weight=u.hero?strideWeight',
+          'if(u===player)window.stride={a,elapsed,pose};const weight=u.hero?strideWeight')})
       })
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
@@ -157,6 +158,26 @@ async function main(){
       await p.waitForFunction(()=>actor.last==='Idle')
       await p.evaluate(()=>{game.time+=7})
       await p.waitForFunction(()=>actor.last==='Idle_Rest')
+      // One base second of travel samples different APK clocks in
+      // combat and in the regular stance, even with the match frozen.
+      await p.evaluate(()=>{
+        game.time+=1
+        Object.assign(u,{moving:true,action:'Run',runDistance:u.hero.move/100,runYaw:.5})
+      })
+      await p.waitForFunction(()=>stride.a==='Run')
+      assert.ok(Math.abs(await p.evaluate(()=>stride.elapsed)-1.05)<1e-6)
+      await p.evaluate(()=>u.lastFight=game.time+=.3)
+      await p.waitForFunction(()=>stride.a==='Run01')
+      assert.ok(Math.abs(await p.evaluate(()=>stride.elapsed)-1)<1e-6)
+      await p.evaluate(()=>game.time+=3.01)
+      await p.waitForFunction(()=>actor.last==='Run_Rest')
+      await p.evaluate(()=>game.time=actor.since+1.875)
+      await p.waitForFunction(()=>stride.pose?.base==='Run')
+      const blend=await p.evaluate(()=>stride.pose)
+      assert.ok(Math.abs(blend.weight-.5)<1e-6)
+      assert.ok(Math.abs(blend.baseTime-1.05)<1e-6)
+      await p.evaluate(()=>game.time+=.2)
+      await p.waitForFunction(()=>actor.last==='Run')
       assert.deepEqual(errors,[])
       console.log(width,height,mode,'Starburn, charged Cloudchaser, Wildfire and moving strikes OK')
       await p.close()

@@ -47,7 +47,8 @@ def states(anim):
                            for p in tr.m_ConditionConstantArray]
                 exits.append(dict(to=label(tr.m_DestinationState), conditions=trigger,
                                   exitTime=tr.m_ExitTime if tr.m_HasExitTime else None,
-                                  blend=tr.m_TransitionDuration, seconds=tr.m_HasFixedDuration))
+                                  blend=tr.m_TransitionDuration, seconds=tr.m_HasFixedDuration,
+                                  offset=tr.m_TransitionOffset))
             indices = {n.data.m_ClipID for tree in state.m_BlendTreeConstantArray
                        for n in tree.data.m_NodeArray if n.data.m_ClipID != 0xffffffff}
             for index in sorted(indices):
@@ -153,21 +154,26 @@ def controller_timing(source, clips, controllers):
     values, pairs, thunder = {}, {}, []
     for hero, transitions in [(110, [('Run', 'Run_Rest')]),
                               (166, []),
-                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')]), ('legacy', []), (538, [])]:
+                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')]), ('legacy', []),
+                              (538, [('Run_Idle','Idle01'), ('Idle01_Up','Idle'), ('Run_Rest','Run')])]:
         blob = (root/prefabs[hero]).read_bytes()
         animator, = [o.read(check_read=False) for o in UnityPy.load(blob).objects if o.type.name == 'Animator']
         ident = animator.m_Controller.path_id
         data = source(f'{hero}-controller', controllers[ident]['key'])
         obj, = [o for o in UnityPy.load(data).objects if o.path_id == ident]
         anim = obj.read(check_read=False)
+        entries = list(states(anim))
         if hero == 538:
             directions = spear_directions(anim, clips)
-            release, = [entry for pid,entry in states(anim)
+            release, = [entry for pid,entry in entries
                         if entry['state']=='Spell2_2' and pid==4415555739285236243]
             assert not release['loop'] and release['speed']>0
             cloud_speed=round(release['speed'],6)
-            continue
-        entries = list(states(anim))
+            runs = {}
+            for name in ('Run', 'Run01'):
+                (pid, state), = [(pid, state) for pid, state in entries if state['state'] == name]
+                assert clips[pid]['name'] == name and state['loop'] and state['speed'] > 0
+                runs[name] = round(state['speed'], 6)
         if hero in (537, 'legacy'):
             rates = []
             for i in range(1, 9):
@@ -178,16 +184,18 @@ def controller_timing(source, clips, controllers):
             thunder.append(rates)
             if hero == 'legacy':
                 continue
-        branches = dict(movement_pairs(anim, clips))
+        # Ying uses directional blends and a dedicated charge preview.
+        branches = {} if hero == 538 else dict(movement_pairs(anim, clips))
         if branches:
             pairs[hero] = branches
         for origin, dest in transitions:
             link, = [t for _, state in entries if state['state'] == origin and state['speed'] == 1
                      for t in state['exits'] if t['to'] == dest and not t['conditions']
                      and t['exitTime'] is not None and t['seconds']]
+            assert link['offset'] == 0
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
-                   for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions),
+                   for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions), ('spearRunRates', runs),
                                       ('cloudSpeed',cloud_speed), ('thunderRates', thunder)])
 
 
@@ -231,11 +239,13 @@ def compare(hero, actions, refs, sources, sync):
         raw = (root/key).read_bytes()
         meta = record(key, raw)
         binding = {}
-        clip = decode(clip_data(hero,name,raw), nodes, audit=binding)
+        data = clip_data(hero,name,raw)
+        last = actor_stop_frame(data)
+        clip = decode(data, nodes, audit=binding)
         target = out/file
         frames, rate = len(clip['rows']), clip['rate']
         inherited = sorted(nodes[k]['name'] for k in skin - {k for k, _ in clip['tracks']})
-        result[name] = dict(ref, **binding, rate=rate, frames=frames, duration=(frames-1)/rate,
+        result[name] = dict(ref, **binding, rate=rate, frames=frames, lastFrame=last, duration=last/rate,
                             tracks=len(clip['tracks']), skinWithoutTracks=inherited, sha256=meta['sha256'])
         try:
             previous = json.loads(target.read_bytes())

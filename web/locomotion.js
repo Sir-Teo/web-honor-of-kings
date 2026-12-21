@@ -1,7 +1,7 @@
 import {movementScale} from './movement.js'
 import {open,travel} from './nav.js'
 import {latestSignal} from './signals.js'
-import {restTiming} from './assets/hero-transitions.js'
+import {restTiming,spearRunRates} from './assets/hero-transitions.js'
 
 // Only walking advances the stride. Teleports, knockbacks and dashes use
 // their own movement paths and must not skip frames of the next run.
@@ -27,7 +27,14 @@ export function groundRun(u,action,legacy){
   if(!u.hero||legacy||[110,118,184].includes(u.hero.id))return false
   return action==='Run'||action==='Run2'||action==='Run_rest'||(action==='Run01'&&u.hero.id===538)||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
 }
-export const runSeconds=(u,distance=u.runDistance)=>(distance||0)*movementScale/u.hero.move
+export function runSeconds(u,distance=u.runDistance,action='Run'){
+  const rate=u.hero.id===538?spearRunRates[action]??1:1
+  return (distance||0)*movementScale/u.hero.move*rate
+}
+
+// The controller checks InFight. Use the most recent attack or damage
+// so a hit while running also switches to the combat stride.
+export const spearAge=(u,t)=>t-Math.max(u.attackAt??-Infinity,u.lastFight??-Infinity)
 
 // Garuda's folded-wing takeoff and braking clips play once. A new input
 // may interrupt either, and combat always takes priority.
@@ -103,14 +110,14 @@ export function variedPose(model,id,action,clock){
 // Both spear flourishes cover two strides. Match the feet to the current
 // run cycle even if a slow or a speed boost changes midway through the pose.
 function spearRun(u,m,t,distance){
-  const combat=t-u.attackAt<3
+  const age=spearAge(u,t),combat=age<3
   const base=combat?'Run01':'Run',name=combat?'Atk_Rest01':'Atk_Rest'
   const clip=m.clips[name]
-  if(!clip||!combat&&(t-u.attackAt<4||u.lastFight>t-3)){
+  if(!clip||!combat&&age<4){
     m.cycle=null
     return
   }
-  const clock=runSeconds(u,distance),stride=duration(m.clips[base])
+  const clock=runSeconds(u,distance,base),stride=duration(m.clips[base])
   if(m.cycle?.action!==base){
     const wait=combat?1:Math.ceil(4/stride)
     m.cycle={action:base,start:clock-clock%stride+wait*stride,period:(wait+2)*stride}
@@ -128,7 +135,7 @@ export function travelPose(u,m,action,t,reduced,distance){
   const id=u.hero?.id
   if(!variations[id]&&id!==129)return
   if(id===538&&action==='Run'&&!reduced&&!u.recall)return spearRun(u,m,t,distance)
-  if(id===538&&(action!=='Idle'||t-u.attackAt<4)){m.cycle=null;return}
+  if(id===538&&(action!=='Idle'||spearAge(u,t)<4||m.last==='Idle01_Up')){m.cycle=null;return}
   if(reduced||u.recall||u.lastFight>t-3||action!=='Run'&&action!=='Idle'){
     m.cycle=null
   }else{

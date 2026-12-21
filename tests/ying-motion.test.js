@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {travelPose} from '../web/locomotion.js'
+import {travelPose,runSeconds} from '../web/locomotion.js'
 import {yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
 import {animate,instantiate,layeredPose,playableClip} from '../web/models.js'
 import {Vector3,Texture} from '../web/lib/three.module.min.js'
@@ -225,7 +225,8 @@ test('running flourishes follow stride distance and yield to combat, stops and r
   const a=run(4.8,5)
   assert.equal(a.name,'Atk_Rest')
   near(a.weight,1)
-  near(a.elapsed,.8)
+  near(a.elapsed,4.8*1.05-4)
+  near(a.baseTime,.24)
   assert.deepEqual(run(4.8,6),a)
   assert.equal(travelPose(u,m,'Stun',6),undefined)
   u.attackAt=6
@@ -238,4 +239,41 @@ test('running flourishes follow stride distance and yield to combat, stops and r
   assert.equal(yingPose(u,m,'Run',9.01).name,'Run_Rest')
   assert.equal(run(4/3,7.1,true),undefined)
   assert.equal(m.cycle,null)
+})
+
+
+test('Ying uses the APK stride rate and enters combat stance on a hit before attacking',()=>{
+  const {g,u,v}=duel(),distance=u.hero.move/100
+  near(runSeconds(u,distance,'Run'),1.05)
+  near(runSeconds(u,distance,'Run01'),1)
+  assert.equal(u.attackAt,undefined)
+  g.hurt(v,u,100)
+  assert.equal(yingPose(u,{clips},'Run',g.time+.1).name,'Run01')
+  const m={last:'Run01',since:g.time,clips}
+  assert.equal(yingPose(u,m,'Run',g.time+3).name,'Run_Rest')
+  assert.equal(yingPose(u,m,'Stun',g.time+.2),undefined)
+})
+
+test('the three automatic spear transitions blend on the source exit and preserve the incoming phase',()=>{
+  const {u}=duel(),distance=u.hero.move/100
+  u.attackAt=0
+  for(const [name,start,action,next,at,blend] of [
+    ['Run_Idle',.5,'Idle','Idle01',36/30*17/22,.15],
+    ['Run_Rest',3,'Run','Run',60/30*.875,.25],
+    ['Idle01_Up',3,'Idle','Idle',32/30*.765625,.25]
+  ]){
+    const m={clips,last:name,since:start}
+    const pose=dt=>yingPose(u,m,action,start+dt,start+dt,distance)
+    const early=pose(at-.01)
+    assert.equal(early.name,name)
+    assert.ok(early.once)
+    const mid=pose(at+blend/2)
+    assert.equal(mid.base,next)
+    near(mid.weight,.5)
+    near(mid.baseTime,next==='Run'?1.05:blend/2)
+    near(mid.elapsed,at+blend/2)
+    const late=pose(at+blend+.07)
+    assert.equal(late.name,next)
+    near(late.since,start+at)
+  }
 })

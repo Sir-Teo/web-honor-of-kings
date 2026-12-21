@@ -1,4 +1,5 @@
-import {spearDirections,cloudSpeed} from './assets/hero-transitions.js'
+import {spearDirections,cloudSpeed,restTiming} from './assets/hero-transitions.js'
+import {runSeconds,spearAge} from './locomotion.js'
 import {starburn} from './starburn.js'
 import {attackClock} from './attack-motion.js'
 import {contactFraction} from './melee.js'
@@ -16,14 +17,23 @@ export const yingClips=[
   'Spell2_1','Spell4_Idle','Spell5_Idle01','Spell6_1'
 ]
 
-function transition(m,t,name,from,next){
-  if(m.last===from||from==='Run01'&&m.last==='Atk_Rest01')return name
-  if(m.last!==name)return next
-  const clip=m.clips[name]
-  return (t-m.since)*clip.rate<clip.rows.length-1?name:next
+// Automatic exits begin before the source clip stops. Advance both
+// clips through the blend, then carry the incoming pose into its loop.
+function transition(u,m,t,name,from,next,distance){
+  const entering=m.last===from||from==='Run01'&&m.last==='Atk_Rest01'
+  if(!entering&&m.last!==name)return {name:next}
+  const {cycles,blend}=restTiming['538-'+name],clip=m.clips[name]
+  const start=entering?t:m.since
+  const exit=start+cycles*(clip.rows.length-1)/clip.rate
+  const elapsed=Math.max(0,t-start),age=t-exit
+  if(age<0)return {name,elapsed,once:true}
+  if(age>=blend)return {name:next,since:exit}
+  const running=next==='Run'
+  return {name,elapsed,base:next,weight:1-age/blend,
+    baseTime:running?runSeconds(u,distance,next):age,yaw:running?u.runYaw:undefined}
 }
 
-export function yingPose(u,m,a,t,now=t){
+export function yingPose(u,m,a,t,now=t,distance){
   // While stationary Cloudchaser winds up once. Frame 20 meets the
   // opening stance of Spell2_2, so hold it until release or movement.
   if(a==='Spell2_Run01'&&u.chargingAt!=null&&!u.moving)
@@ -44,13 +54,15 @@ export function yingPose(u,m,a,t,now=t){
     const index=age<.28?12*age/.28:12+(end-12)*(age-.28)/.37
     return {name:a,elapsed:Math.min(index,end)/30,yaw}
   }
+  if(a==='Idle'||a==='Run'){
+    const age=spearAge(u,t)
+    if(!Number.isFinite(age))return
+    if(age<3)return a==='Run'?{name:'Run01'}:transition(u,m,t,'Run_Idle','Run01','Idle01')
+    if(a==='Run')return transition(u,m,t,'Run_Rest','Run01','Run',distance)
+    return transition(u,m,t,'Idle01_Up','Idle01','Idle')
+  }
   if(u.attackAt==null)return
   const age=t-u.attackAt
-  if(a==='Idle'||a==='Run'){
-    if(age<3)return {name:a==='Run'?'Run01':transition(m,t,'Run_Idle','Run01','Idle01')}
-    if(a==='Run')return {name:transition(m,t,'Run_Rest','Run01','Run')}
-    return {name:transition(m,t,'Idle01_Up','Idle01','Idle')}
-  }
   if(!/^Atk[123]$/.test(a)&&!['Spell4_Run','Spell5','Spell6'].includes(a))return
   const ordinary=a.startsWith('Atk')
   const clock=ordinary?attackClock(u,t,now)-u.attackAt:age
