@@ -4,13 +4,57 @@ export const battlefieldActions={
     "charge": 300,
     "speed": 15000
   },
+  "warrior": {
+    "duration": 1000,
+    "release": [
+      500
+    ],
+    "link": 950,
+    "timeout": 5000
+  },
   "wizard": {
     "duration": 1300,
     "release": [
       400,
       400,
       370
+    ],
+    "link": 1250,
+    "timeout": 5000
+  },
+  "archer": {
+    "duration": 1300,
+    "release": [
+      233
     ]
+  },
+  "cannon": {
+    "duration": 1000,
+    "release": [
+      205
+    ]
+  },
+  "vanguard": {
+    "duration": 1200,
+    "release": [
+      205
+    ]
+  },
+  "tempest": {
+    "duration": 1200,
+    "release": [
+      205
+    ]
+  },
+  "tempestHeavy": {
+    "duration": 2000,
+    "release": [
+      1400
+    ]
+  },
+  "fireball": {
+    "speed": 15000,
+    "depth": 2000
   },
   "arrow": {
     "speed": 8000,
@@ -43,6 +87,16 @@ export const battlefieldActions={
         "sha256": "27122f16ce47741aa59cef8e1dba198d96489a3a4b995426fd377042038079da"
       }
     ],
+    "warrior": [
+      {
+        "key": "aafae56038a07e66",
+        "sha256": "7dd0ed856a04073b89ac227885bea7b4b6659e6821610a94c223afc93603bcc3"
+      },
+      {
+        "key": "49ed2571fb606b2c",
+        "sha256": "c1634ca13651dacfaac46d9a4c50a4d0d6f76ed5bf90b29e6e46a99af462a758"
+      }
+    ],
     "wizard": [
       {
         "key": "5b83c9ff69642fd2",
@@ -55,6 +109,62 @@ export const battlefieldActions={
       {
         "key": "59fdf790ebf29499",
         "sha256": "cb2f12f0ff784ef1b77fc932c585c71758bcf5e5da68691fca9f4e8959cdd161"
+      }
+    ],
+    "archer": [
+      {
+        "key": "fe1b324acc5bdf43",
+        "sha256": "656f44772e82696b92cbcd68b0ca5a23760226161791d42c65da256ad6f29ce5"
+      },
+      {
+        "key": "40a6c063d2f5887e",
+        "sha256": "4a00c1a350b0b279afab7550c1e5f0c4ebe39b6cf5f282d8001e2389fd195baf"
+      }
+    ],
+    "cannon": [
+      {
+        "key": "a2244417f0749b3a",
+        "sha256": "2a14720c82ccf9ff4810037f4223e9e8b77de156fbf6d8565298aa6826e0a582"
+      },
+      {
+        "key": "dcac7e2c6e00d215",
+        "sha256": "2a14720c82ccf9ff4810037f4223e9e8b77de156fbf6d8565298aa6826e0a582"
+      }
+    ],
+    "vanguard": [
+      {
+        "key": "87666038b59a7e37",
+        "sha256": "de8313d1612e45bc868fb7850d11962f51c49e3b44764f22b9fbdbaed1810bb8"
+      },
+      {
+        "key": "d21fe98660305767",
+        "sha256": "20354bdd1baf2291e0d7e6a8a72c9e5e305ca6e711a1893a43675a3711a9b44d"
+      }
+    ],
+    "tempest": [
+      {
+        "key": "2d0d58981f7bcf61",
+        "sha256": "a985d37b5d8f39b84e5809b8e91e952e1eda508cba693a5eee59771c8c626b85"
+      },
+      {
+        "key": "389ebf43ca61ce2e",
+        "sha256": "a985d37b5d8f39b84e5809b8e91e952e1eda508cba693a5eee59771c8c626b85"
+      }
+    ],
+    "tempestHeavy": [
+      {
+        "key": "24f3c18796b2be14",
+        "sha256": "5728d4902c6f22839213b1b060c2294ed64ac223f969fbb0a0335850c7ebb5e5"
+      },
+      {
+        "key": "315865e98336e4b3",
+        "sha256": "5728d4902c6f22839213b1b060c2294ed64ac223f969fbb0a0335850c7ebb5e5"
+      }
+    ],
+    "fireball": [
+      {
+        "key": "7946583ecb1f9063",
+        "sha256": "320c9886f72d9936132748e26b593f7fa2b36080b0c8a5caff0254cc53a32aac"
       }
     ],
     "arrow": [

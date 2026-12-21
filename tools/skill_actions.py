@@ -751,6 +751,32 @@ def battlefield():
             tower.add((at, integer(p[22], 0)))
     (charge, speed), = tower
     result = dict(tower=dict(charge=charge, speed=speed))
+    def combo_window(a, combo):
+        at, _, p = combo
+        (start, lock, _), = a.events(0x6c29c8ce)
+        assert start == 0 and at == lock
+        return lock, integer(p[3], 0)
+
+    # 10010 has two animation branches. Both share one damage track.
+    windows, durations, hits = set(), set(), set()
+    for key, base, clips, following in [
+            ('aafae56038a07e66', 10010, ['Atk1', 'Atk4'], [10011, 10010]),
+            ('49ed2571fb606b2c', 10011, ['Atk2'], [10010])]:
+        a = Action(key)
+        sources.setdefault('warrior', []).append(a.source)
+        durations.add(a.duration)
+        assert [text(p[1]) for _, _, p in a.events(0x9ff39e9b, selectors=True)] == clips
+        (at, _, damage), = a.events(0x353f4812)
+        assert integer(damage[14], 0) == 10000
+        hits.add(at)
+        links = list(a.events(0xb693893c, selectors=True))
+        assert [(integer(p[19], 0), integer(p[4], 0)) for _, _, p in links] == [(base, n) for n in following]
+        windows.update(combo_window(a, link) for link in links)
+    duration, = durations
+    hit, = hits
+    (link, timeout), = windows
+    result['warrior'] = dict(duration=duration, release=[hit], link=link, timeout=timeout)
+    windows.clear()
     # Match the three-animation wizard combo by its next-action IDs.
     times = []
     durations = set()
@@ -759,7 +785,9 @@ def battlefield():
         sources.setdefault('wizard', []).append(a.source)
         (at, _, launch), = a.events(LAUNCH)
         (_, _, anim), = a.events(0x9ff39e9b)
-        (_, _, combo), = a.events(0xb693893c)
+        (event,) = a.events(0xb693893c)
+        windows.add(combo_window(a, event))
+        _, _, combo = event
         assert text(anim[1]) == 'Atk'+str(index+1)
         assert integer(combo[19], 0) == 10012 and integer(combo[4], 0) == [10022, 10023, 10012][index]
         suffix = '_'+str(index) if index else ''
@@ -767,8 +795,37 @@ def battlefield():
         durations.add(a.duration)
         times.append(at)
     duration, = durations
-    result['wizard'] = dict(duration=duration, release=times)
+    (link, timeout), = windows
+    result['wizard'] = dict(duration=duration, release=times, link=link, timeout=timeout)
+
+    # Use the animation and its lock. One crossbow action has a longer
+    # tail after both have ended. Check paired records independently.
+    for name, clip, path, keys in [
+        ('archer', 'Atk1', 'soldier/mst_crossbow1/skill/monster_atk_bullet',
+         ['fe1b324acc5bdf43', '40a6c063d2f5887e']),
+        ('cannon', 'Atk', 'soldier/soldier_truck_red/skilleffect/mst_11_truck_bullet',
+         ['a2244417f0749b3a', 'dcac7e2c6e00d215']),
+        ('vanguard', 'Atk1', 'monster/pvpmonster_dragonsoldier_blue/skill/monster_atk_bullet',
+         ['87666038b59a7e37', 'd21fe98660305767']),
+        ('tempest', 'Atk1', 'monster/pvpmonster_dragonstormsoldier/skill/a3b1_new.xml',
+         ['2d0d58981f7bcf61', '389ebf43ca61ce2e']),
+        ('tempestHeavy', 'Atk2', 'monster/pvpmonster_dragonstormsoldier/skill/monster_atk_bullet.xml',
+         ['24f3c18796b2be14', '315865e98336e4b3'])]:
+        timings = set()
+        for key in keys:
+            a = Action(key)
+            sources.setdefault(name, []).append(a.source)
+            (start, duration, anim), = a.events(0x9ff39e9b)
+            (at, _, launch), = a.events(LAUNCH)
+            (begin, lock, _), = a.events(0x6c29c8ce)
+            assert start == begin == 0 and lock == duration <= a.duration
+            assert text(anim[1]) == clip
+            assert text(launch[3]).lower() == 'prefab_characters/prefab_'+path
+            timings.add((duration, at))
+        (duration, at), = timings
+        result[name] = dict(duration=duration, release=[at])
     for name, hit, effect, keys in [
+        ('fireball', 20174, 'huoqiu_red_01', ['7946583ecb1f9063']),
         ('arrow', 10010, 'xiaobing_jian_fly', ['3627d243043ade9a']),
         ('bolt', 10010, 'xiaobing_fly', ['03b9c58371847af7', '006cf1cb5229c1de', 'c3bb6384313685a4',
                                        '8d20f9047f4971ac', 'd5bea0fb27bfd1ee', 'a0bc46e972efe0e4']),
