@@ -72,9 +72,24 @@ export function disable(g,u,v,end,key='stun',action){
   }
 }
 
+// Regional figures at level 8+. The low-level scaling of repeat deaths
+// and the +50 per positive step remain estimates for this client.
+const deathRewards=[200,180,150,120,100,60,40,20]
+
+function levelReward(v){
+  return v.level<4?150:v.level<8?175:200
+}
+
 export function bounty(v){
   const step=v.bountyStep||0
-  return Math.min(600,Math.max(20,200+step*(step>0?50:25)))
+  const normal=levelReward(v)
+  if(step>=0)return Math.min(600,normal+step*50)
+  const reward=deathRewards[Math.min(-step,deathRewards.length-1)]
+  return Math.max(20,Math.floor(normal*reward/deathRewards[0]))
+}
+
+export function killGold(g,v){
+  return g.firstBlood?bounty(v):levelReward(v)+75
 }
 
 export function awardDefeat(g,v,source){
@@ -110,7 +125,7 @@ export function awardDefeat(g,v,source){
   }
   const contributors=[...scores.keys()]
   const assistants=contributors.filter(h=>h!==killer)
-  const base=g.firstBlood?bounty(v):300
+  const base=killGold(g,v)
   const pool=Math.floor(base/2)
   const total=[...scores.values()].reduce((a,b)=>a+b,0)
   const payouts=[killer,...assistants].map((h,index)=>{
@@ -121,18 +136,21 @@ export function awardDefeat(g,v,source){
     h.gold+=gold
     const payout={id:h.hero.id,gold,bonus,support:assisted.has(h)}
     if(controls.has(h))for(const cast of controls.get(h))claimControl(g,h,cast,payout)
-    if(index)h.assists++
-    else h.kills++
+    if(index){
+      h.assists++
+      if(h.bountyStep<0)h.bountyStep=Math.min(0,h.bountyStep+2)
+    }else h.kills++
     if(h===g.player){
       g.effect('gold',h,h,'#ffdf79',index?1.3:1.7,1,'+'+gold+'g').curve=index?'assist':'kill'
       // The bank has separate normal and bonus hero rewards. Use the
       // local payout, including First Blood, even for a tower finish.
-      const bonusKill=base>200||bonus>0
+      const bonusKill=base>levelReward(v)||bonus>0
       g.cue(h,index?'gold':bonusKill?'kill-bonus':'kill')
     }
     return payout
   })
-  v.bountyStep=Math.max(-8,Math.min(0,(v.bountyStep||0)-1))
+  const step=v.bountyStep||0
+  v.bountyStep=step>0?Math.max(0,step-3):Math.max(1-deathRewards.length,step-1)
   killer.bountyStep=Math.min(8,Math.max(0,(killer.bountyStep||0)+1))
   return {killer,contributors,payouts}
 }

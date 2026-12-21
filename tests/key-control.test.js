@@ -23,16 +23,16 @@ test('one Stun earns one shared-fight reward, counted inside gold in the log and
   assert.equal(p.gold,300)
   g.time=.4
   kill(x)
-  assert.equal(p.gold,510)
+  assert.equal(p.gold,472)
   assert.match(g.controlHighlight.text,/Key crowd control.*60/)
-  assert.deepEqual(g.combatLog[0].payouts[1],{id:p.hero.id,bonus:0,support:false,gold:210,control:60})
+  assert.deepEqual(g.combatLog[0].payouts[1],{id:p.hero.id,bonus:0,support:false,gold:172,control:60})
   kill(y)
-  assert.equal(p.gold,610)
+  assert.equal(p.gold,547)
   assert.equal(g.combatLog[1].payouts[1].control,undefined)
   g.winner=0
   const saved=JSON.parse(JSON.stringify(snapshot(g)))
   const report=restoreReport(saved)
-  assert.match(combatReport(report,String),/210g.*60g key crowd control/)
+  assert.match(combatReport(report,String),/172g.*60g key crowd control/)
   saved.combatLog[0].payouts[1].control=120
   assert.throws(()=>restoreReport(saved))
 })
@@ -45,8 +45,8 @@ test('Robo Smash pays the same bonus whether its first or last contact defeats a
     assert.ok(g.cast(p,1,{x:1,y:0}))
     for(let i=0;i<14;i++)g.tick(1/30)
     assert.equal(g.combatLog.length,1)
-    assert.equal(p.gold,660)
-    assert.equal(g.combatLog[0].payouts[0].gold,360)
+    assert.equal(p.gold,585)
+    assert.equal(g.combatLog[0].payouts[0].gold,285)
     assert.equal(g.combatLog[0].payouts[0].control,60)
   }
 })
@@ -80,5 +80,5 @@ test('a fresh hit cannot restore expired control credit',()=>{
   g.hurt(p,x,10,false,true)
   kill(x)
   assert.equal(p.assists,1)
-  assert.equal(p.gold,450)
+  assert.equal(p.gold,412)
 })

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {restore} from '../web/kits.js'
-import {bounty,contribute} from '../web/rewards.js'
+import {bounty,contribute,killGold} from '../web/rewards.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {activateRoam} from '../web/roaming.js'
 
@@ -22,13 +22,13 @@ test('Only combatants receive kill gold, including a healer once even after seve
   restore(g,a,100,p)
   hit(a,v)
   assert.equal(p.assists,1)
-  assert.equal(p.gold,450)
-  assert.equal(a.gold,690)
+  assert.equal(p.gold,412)
+  assert.equal(a.gold,593)
   assert.equal(b.gold,300)
   assert.deepEqual(g.combatLog[0].assists,[p.hero])
   assert.deepEqual(g.combatLog[0].payouts,[
-    {id:a.hero.id,gold:390,bonus:90,support:false},
-    {id:p.hero.id,gold:150,bonus:0,support:true}
+    {id:a.hero.id,gold:293,bonus:68,support:false},
+    {id:p.hero.id,gold:112,bonus:0,support:true}
   ])
 })
 
@@ -71,8 +71,8 @@ test('Recent direct damage and control share one assist pool without duplicating
   hit(a,v)
   const rewards=g.combatLog[0].payouts
   assert.equal(rewards.length,4)
-  assert.equal(rewards.reduce((s,r)=>s+r.gold,0),360)
-  assert.equal(rewards.find(r=>r.id===p.hero.id).bonus,60)
+  assert.equal(rewards.reduce((s,r)=>s+r.gold,0),270)
+  assert.equal(rewards.find(r=>r.id===p.hero.id).bonus,45)
   assert.equal(p.assists,1)
   assert.equal(a.assists,0)
 })
@@ -97,25 +97,58 @@ test('A control-only execution cannot claim first blood or distribute bounty gol
   assert.equal(g.combatLog[0].payouts,undefined)
 })
 
-test('Bounties cap on both streaks, reset on reversal and leave first blood separate',()=>{
-  const {g,p,v,a,hit}=setup()
-  assert.equal(bounty(p),200)
-  hit(p,v)
-  assert.equal(p.gold,600)
-  assert.equal(bounty(p),250)
-  for(let i=0;i<9;i++){
+test('Victim level sets the ordinary reward and First Blood adds 75 exactly once',()=>{
+  for(const [level,normal] of [[1,150],[3,150],[4,175],[7,175],[8,200],[15,200]]){
+    const {g,p,v,w,hit}=setup()
+    v.level=w.level=level
+    p.level=15
+    assert.equal(killGold(g,v),normal+75)
+    hit(p,v)
+    assert.equal(killGold(g,w),normal)
+    hit(p,w)
+    assert.deepEqual(g.combatLog.map(e=>e.payouts[0].gold),[normal+75,normal])
+    assert.equal(p.gold,300+normal*2+75)
+  }
+})
+
+test('Repeated defeats reach the floor, a kill clears the penalty and a shutdown removes three steps',()=>{
+  const {g,p,v,hit}=setup()
+  g.firstBlood=true
+  p.level=v.level=8
+  for(const gold of [200,180,150,120,100,60,40,20,20]){
     v.hp=v.max
     hit(p,v)
+    assert.equal(g.combatLog.at(-1).payouts[0].gold,gold)
   }
   assert.equal(bounty(p),600)
-  assert.equal(bounty(v),20)
   v.hp=v.max
   hit(v,p)
   assert.equal(v.gold,900)
-  assert.equal(bounty(p),200)
+  assert.equal(bounty(p),450)
   assert.equal(bounty(v),200)
+})
+
+test('Assists remove two penalty steps each and cannot create a positive bounty',()=>{
+  const {g,p,a,v,w,hit}=setup()
+  p.bountyStep=-3
+  p.level=4
+  assert.equal(bounty(p),105)
+  hit(p,v,10)
   hit(a,v)
-  assert.equal(a.gold,500)
+  assert.equal(p.bountyStep,-1)
+  assert.equal(bounty(p),157)
+  hit(p,w,10)
+  hit(a,w)
+  assert.equal(p.bountyStep,0)
+  assert.equal(bounty(p),175)
+})
+
+test('Uncredited tower execution preserves streak and First Blood availability',()=>{
+  const {g,v,hit}=setup()
+  v.bountyStep=-2
+  hit(g.defenses.find(d=>!d.team),v)
+  assert.equal(v.bountyStep,-2)
+  assert.equal(g.firstBlood,false)
 })
 
 test('Old damage cannot win a contribution bonus after a fresh tap',()=>{
@@ -124,7 +157,7 @@ test('Old damage cannot win a contribution bonus after a fresh tap',()=>{
   g.time=9
   hit(p,v,10)
   hit(a,v)
-  assert.equal(g.combatLog[0].payouts[0].bonus,90)
+  assert.equal(g.combatLog[0].payouts[0].bonus,68)
 })
 
 test('History restores payout amounts and support attribution, accepts older records and rejects forged rows',async()=>{
