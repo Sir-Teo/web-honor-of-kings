@@ -239,3 +239,18 @@ test('Imperil identifies the most recent item hit and shows the effective healin
   assert.equal(p.imperilItem,null)
   assert.equal(find(g,'imperil'),undefined)
 })
+
+test('charge labels stay on the exact percentage boundary after fractional ticks',()=>{
+  for(const id of [174,538]){
+    const g=new Match(hero(id)),p=g.player
+    const key=id===174?'oak':'chargeLevel'
+    const start=g.time=40
+    if(id===174)p.oak={start,rate:1.2}
+    else p.chargingAt=start
+    const ticks=id===174?15:18
+    for(let i=0;i<ticks;i++)g.time+=1/30
+    assert.equal(find(g,key).label,id===174?'Oak Bolt 60%':'Charge 40%')
+    p.oak=p.chargingAt=null
+    assert.equal(find(g,key),undefined)
+  }
+})

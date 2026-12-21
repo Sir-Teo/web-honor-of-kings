@@ -1191,7 +1191,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
   }
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
-  let nextHud=0,endingAt=null,banner,lastRecast=0
+  let nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null
   let playResult,crystalAudio
   function results(spotlight=false){
     crystalAudio?.abort()
@@ -1345,6 +1345,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // Copy the freshly projected minimap before throttling DOM text updates.
     calls.syncMap()
     drawPortalMap()
+    // The normal HUD interval spans three combat ticks. Refresh the
+    // effect strip on each charge tick and once more on release or cancel.
+    const chargeTick=p.oak||p.chargingAt!=null?g.time:null
+    if(now>=nextHud||chargeTick!==lastChargeTick){
+      lastChargeTick=chargeTick
+      statuses.update({
+        movement:desktop()?bindings.move:'Steer',
+        castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
+      })
+    }
     if(now<nextHud)return
     nextHud=now+100
     vote.update()
@@ -1536,10 +1546,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recovery.classList.toggle('cool',left>0)
     recovery.classList.toggle('active',p.recoverUntil>g.time)
     recovery.textContent=left>0?left:''
-    statuses.update({
-      movement:desktop()?bindings.move:'Steer',
-      castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
-    })
     recall.classList.toggle('channel',p.recall>g.time)
     const canFly=pick.id===167&&p.recall>g.time&&!p.nimbus&&Math.hypot(p.x-p.spawn.x,p.y-p.spawn.y)>=1
     const label=canFly?'Ride Nimbus Cloud':p.nimbus?'Cancel flight':p.recall?'Cancel recall':'Recall'

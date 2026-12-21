@@ -54,6 +54,9 @@ function roaming(id,detail){
   return {name:item.name+' · '+skill.name,icon:item.icon,detail:detail||skill.text}
 }
 
+// Repeated 1/30 s steps can land just below an integer percentage.
+const percentCharged=fraction=>Math.floor(100*fraction+1e-7)
+
 // Each entry has a stable identity even when its label or icon changes.
 // Only expose effects the player can feel. Never include a hidden caster's
 // position or read another player's bag to identify an ambiguous source.
@@ -230,7 +233,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
     if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
   }
-  if(p.oak)add('oak','Oak Bolt '+Math.floor(100*(t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
+  if(p.oak)add('oak','Oak Bolt '+percentCharged((t-p.oak.start)*p.oak.rate)+'%',skill(174,0))
   if(id===105){
     if(p.spirit>0){
       const resist='Damage −'+Math.floor(spiritReduction(p)*1000)/10+'%'
@@ -244,7 +247,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(p.starGuard>t)add('starGuard','Damage −'+Math.round(starReduction(p.ranks[2])*100)+'% · '+left(p.starGuard),skill(id,2),p.starGuard)
     const count=spearCount(p,t),form=spearForms[count]
     if(form)add('will',count+' · '+form.name+' '+left(p.willUntil),skill(id),p.willUntil,'spear',false,'status-53809')
-    if(p.chargingAt!=null)add('chargeLevel','Charge '+Math.floor(100*chargeLevel(p,t))+'%',skill(id,1))
+    if(p.chargingAt!=null)add('chargeLevel','Charge '+percentCharged(chargeLevel(p,t))+'%',skill(id,1))
   }
   const phase=leapPhase(p,t)
   if(phase){
