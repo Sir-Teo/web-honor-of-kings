@@ -24,11 +24,11 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
       g.tick(1/30)
       assert.equal(p.shotReady,0)
     }
-    if(p.hammerDash||p.quake||p.lightningDash||p.sweepDash||p.halberdSlash){
+    if(p.hammerDash||p.quake||p.lightningDash||p.sweepDash||p.tempestDash||p.halberdSlash){
       assert.equal(g.cast(p,i+1),false)
       g.bot=()=>{};g.wave=Infinity
       for(let j=0;j<22;j++)g.tick(1/30)
-      assert.ok(!p.hammerDash&&!p.quake&&!p.lightningDash&&!p.sweepDash&&!p.halberdSlash)
+      assert.ok(!p.hammerDash&&!p.quake&&!p.lightningDash&&!p.sweepDash&&!p.tempestDash&&!p.halberdSlash)
     }
     if(p.oak){
       assert.equal(g.cast(p,1),false)

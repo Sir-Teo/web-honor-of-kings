@@ -1,7 +1,36 @@
 // Match seconds. The same cues drive damage, the thrown blade and previews.
-export const brandRelease=.16
-export const tempestSlash=.08
-export const tempestLaunch=.35
+import {kaizerActions} from './assets/kaizer-actions.js'
+import {contactPose} from './attack-motion.js'
+
+const {brand,tempest,follow,warrior}=kaizerActions
+export const warriorRecovery=warrior.recovery/1000,transformDelay=warrior.transform/1000
+export const blastRadius=warrior.radius/1000,burnRadius=warrior.burnRadius/1000,burnInterval=warrior.interval/1000
+// The global buff lasts eight seconds. The attached aura track has extra tail time.
+export const armorDuration=8
+export const brandRelease=brand.release/1000,brandRecovery=brand.recovery/1000
+export const brandSpeed=brand.speed/1000,brandDistance=brand.distance/1000
+export const brandBoxes=brand.width.map((w,i)=>({radius:w/2000,front:brand.front[i]/1000}))
+export const bounceSpeed=brand.bounceSpeed/1000,bounceRange=brand.radius/1000,brandHits=brand.hits
+export const returnSpeed=brand.returnSpeed/1000,returnLifetime=brand.lifetime/1000
+
+export const tempestSteps=tempest.steps.map(s=>({at:s.start/1000,duration:s.duration/1000,distance:s.distance/1000}))
+export const tempestDistance=tempestSteps.reduce((sum,s)=>sum+s.distance,0)
+export const tempestCuts=tempest.cuts.map(cuts=>cuts.map(c=>({
+  at:c.at/1000,until:(c.at+c.duration)/1000,width:c.width/2000,depth:c.depth/2000,offset:c.offset/1000
+})))
+export const tempestZones=tempestCuts.map(([first,second])=>({
+  reach:tempestDistance+second.offset+second.depth,width:first.width
+}))
+export const tempestSlash=tempestCuts[0][0].at,tempestLaunch=tempestCuts[0][1].at
+export const tempestRecovery=tempest.recovery/1000,tempestWindow=tempest.window/1000
+export const freeDistance=follow.distance/1000,stopShort=follow.offset.map(n=>n/1000)
+export const followDash=follow.dash/1000,followContact=follow.contact/1000,followRecovery=follow.recovery/1000
+export const contactFrame=armored=>armored?10:8
+export const tempestPreviewDuration=remaining=>remaining?tempestRecovery:followRecovery
+export function followTime(progress,suit,clip){
+  const frames=clip.rows.length-1
+  return contactPose(progress,followContact/followRecovery,contactFrame(suit)/frames)*frames/clip.rate
+}
 
 export const swordFrame=(index,suit)=>suit?[9,9,8,9][index]:[7,8,9,9][index]
 export const swordSweep=(index,suit,yaw)=>({kind:suit?'armored':'cut',index,yaw})
@@ -25,8 +54,7 @@ export function kaizerCastTime(slot,armored,age,clip){
   if(slot===0)return contact*age/release
   const slash=(armored?4:5)/rate
   if(age<tempestSlash)return slash*age/tempestSlash
-  // Ease out of the first contact so the blade is still extended when
-  // the next 30 Hz combat tick processes that hit.
+  // Ease between the two measured sword extensions.
   const p=(age-tempestSlash)/(release-tempestSlash)
   return slash+(contact-slash)*p*p*(3-2*p)
 }

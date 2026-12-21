@@ -1,3 +1,4 @@
+import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
 import {whirl,seal,chargeDistance} from './arthur-timing.js'
 import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
 import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
@@ -34,7 +35,7 @@ const kits={
   129:[self(5.3),self(4),area(4,8)],
   184:[self(8),line(14,1.6),self(8)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
-  193:[line(14,1.6),line(5,3),self(4)],
+  193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
   105:[line(8,2.7),self(6),area(6)],
   106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
   109:[{...line(soulDistance,soulWidth),front:soulFront},self(charmReach),self(heartRadius)],

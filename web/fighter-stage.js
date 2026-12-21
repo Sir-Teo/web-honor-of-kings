@@ -67,7 +67,7 @@ export async function fighterStage(body,id,place,pools){
         blade.rotation.set(.22,age*22,.2,'YXZ')
         blade.position.set(.68*Math.sin(2*Math.PI*p),1.28+.15*Math.sin(9*p),.6+1.72*Math.sin(Math.PI*p))
       }
-      if(slot===1&&t>=tempestSlash&&t<tempestLaunch+.25){
+      if(slot===1&&t>=tempestSlash&&t<tempestLaunch+.25&&(t<tempestSlash+.25||t>=tempestLaunch)){
         const up=t>=tempestLaunch,p=(t-(up?tempestLaunch:tempestSlash))/.25
         const k=fade(p,1),angle=(p-.5)*(up?-2:2)
         const y=up?.36+1.36*p:1.48-.85*p

@@ -27,7 +27,7 @@ const casts=[
   [114,1,'claw'],[114,2,'mechSpin'],[117,0,'hammerDash'],[117,1,'quake'],[117,2,'hurricane'],
   [123,0,'halberdSlash'],[123,2,'halberd'],[129,2,'dianMotion'],[153,0,'double'],[153,2,'strike'],
   [166,1,'whirlUntil'],[166,2,'excalibur'],[167,1,'leap'],[167,2,'monkeyCast'],
-  [174,0,'oak'],[174,2,'vault'],[193,2,'summoning'],[537,0,'lightningDash'],[537,2,'rising'],
+  [174,0,'oak'],[174,2,'vault'],[193,1,'tempestDash'],[193,2,'summoning'],[537,0,'lightningDash'],[537,2,'rising'],
   [538,1,'replayTravel'],[538,2,'star'],[167,'recall','nimbus'],
   [166,'charge','chargeDash'],[167,'empowered','replayTravel'],[193,'empowered','tempestDash'],
   [114,'slam','mechJump']

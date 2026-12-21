@@ -25,7 +25,7 @@ import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {slamContact,slamDuration,spinDuration,spinPulseDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
-import {kaizerCastTime} from './kaizer-motion.js'
+import {kaizerCastTime,followTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
@@ -614,6 +614,7 @@ function draft(library=false,setup){
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
     if(hammerCombo&&preview&&!followUps.length)sampleTime=hammerPose(progress)*(clip.rows.length-1)/clip.rate
+    if(pick.id===193&&preview&&skillSlot===1&&!followUps.length)sampleTime=followTime(progress,suitPreview,clip)
     if(kaizerCast)sampleTime=kaizerCastTime(skillSlot,suitPreview,
       skillSlot===0?t:progress*tempestPreviewDuration(1),clip)
     if(pick.id===129&&preview&&skillSlot!=null)
@@ -622,7 +623,7 @@ function draft(library=false,setup){
     else if(model.openWing&&viewer.held()&&preview)wingCast(model,armoredIdle,(now-armorAt)/1000,preview,t)
     else if(!opening)animate(model,pose?model.rest.clips[pose.name]:clip,pose?pose.elapsed:clip===preview?Math.max(0,sampleTime):alternate?(now-armorAt)/1000:now/1000,alternate,!!preview&&settle>0)
     if(model.dashRoot&&preview&&skillSlot===1&&!followUps.length)
-      groundTempest(model.dashRoot.position,t*clip.rate,armored)
+      groundTempest(model.dashRoot.position,sampleTime*clip.rate,suitPreview)
     if(model.transformed&&model.lastLegacy!==alternate){
       model.lastLegacy=alternate
       bio.querySelectorAll('.skills img').forEach((img,i)=>{
@@ -649,7 +650,7 @@ function draft(library=false,setup){
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
     }
     hint(powered,readyForm(now),now<chargeUntil)
-    model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??(valiant?sampleTime:t),aspect,followUps?.length,camera,progress,
+    model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??(valiant||pick.id===193&&skillSlot===1?sampleTime:t),aspect,followUps?.length,camera,progress,
       (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered||!!(attacking&&valiantPreview),
       pick.id===105&&viewer.held()?(now-armorAt)/1000:null,axeExtension)
     renderer.render(scene,camera)

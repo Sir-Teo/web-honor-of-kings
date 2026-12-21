@@ -17,6 +17,7 @@ import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding} from './dian-wei.js'
+import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
 import {excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
@@ -168,7 +169,7 @@ export function rotation(g,u,v,d){
   return rotations[id]||standard
 }
 
-export function inPosition(u,v,d,i,reach=u.range){
+export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   const id=u.hero.id
   if(id===537&&i===1&&d>shape(u.hero,i).reach+judgmentRadius)return false
   if(id===537&&i===1&&v.sector){
@@ -186,6 +187,10 @@ export function inPosition(u,v,d,i,reach=u.range){
   if(id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))return false
   if(id===114&&i&&d>5)return false
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
+  if(id===193&&i<2){
+    const form=Number(u.armorUntil>t)
+    return d<=(i?tempestZones[form].reach:brandDistance+brandBoxes[form].front)
+  }
   if(id===109)return d<=(i?shape(u.hero,i).reach:soulDistance+soulFront)
   if(id===106&&!i)return d<=fanDistance+fanFront
   if(id===106&&i===1){
@@ -254,7 +259,7 @@ const timing={
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
   174:[[oakRelease,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
-  193:[[.16,32]],
+  193:[[brandRelease,brandSpeed]],
   537:[null,[0,judgmentBlastTime]]
 }
 export function leadAim(g,u,v,i,d,maxLead=9){
@@ -267,14 +272,14 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
   const delay=id===174?shot[0]/oakRate(u,g.time):shot[0]
-  const speed=shot[1]
+  const speed=shot[1],front=id===193?brandBoxes[Number(u.armorUntil>g.time)].front:shot[2]??0
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
   for(let step=0;step<(speed?2:1);step++){
     const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
       speed===fireContact?fireContact(null,distance-shot[2]):
       speed===rocketContact?rocketContact(null,distance-rocketBox.front):
-      speed?Math.max(0,distance-(shot[2]??0))/speed:0
+      speed?Math.max(0,distance-front)/speed:0
     const seconds=delay+flight
     point={x:v.x,y:v.y}
     travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))

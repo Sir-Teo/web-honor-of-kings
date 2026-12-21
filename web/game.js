@@ -874,6 +874,7 @@ export class Match{
     clearQuake(this,v)
     v.hurricane=v.hammerDash=null
     v.earth=v.spinBarrier=v.hammer=0
+    if(v.hero?.id===193)v.empowered=0
     v.blade=v.tempestDash=null;v.summoning=v.brand=0;v.fan=null;v.meteorUntil=v.breeze=0
     cancelTeleport(v)
     v.dewUntil=v.sharedDewUntil=0
@@ -1833,7 +1834,7 @@ export class Match{
         }
         for(const i of rotation(this,u,v,d)){
           if(holdLine&&directionalDash(u,i,t))continue
-          if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach))continue
+          if(!u.ranks[i]||u.cd[i]>t&&!this.canRecast(u,i)||!inPosition(u,v,d,i,reach,t))continue
           const aim=leadAim(this,u,v,i,d)||{...dir(u,v),distance:d}
           if(!unsafeEngage(this,u,i,aim,v)&&this.cast(u,i,aim))return
         }

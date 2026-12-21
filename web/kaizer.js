@@ -3,11 +3,15 @@ import {targetable} from './targeting.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
-import {shape} from './aim.js'
+import {advanceTime} from './match-clock.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
-import {brandRelease,tempestSlash,tempestLaunch,swordSweep,leaveSweep} from './kaizer-motion.js'
+import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpeed,bounceRange,brandHits,
+  returnSpeed,returnLifetime,tempestSteps,tempestCuts,tempestRecovery,tempestWindow,contactFrame,
+  warriorRecovery,transformDelay,armorDuration,blastRadius,burnRadius,burnInterval,
+  freeDistance,stopShort,followContact,followDash,followRecovery,swordSweep,leaveSweep} from './kaizer-motion.js'
+export {contactFrame,tempestPreviewDuration} from './kaizer-motion.js'
 
 export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
 export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
@@ -27,42 +31,71 @@ export function kaizerFlatMove(u,t){
 export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   const rank=u.ranks[i]-1,t=g.time,bonus=(u.bonus?.attack||0)+armorAttack(u,t)
   if(!i){
-    const {reach,width}=shape(u.hero,i)
-    u.blade={u,dx:v.x,dy:v.y,release:t+brandRelease,left:reach,width,seen:new Set(),rate:.15+.03*rank,
+    u.busy=advanceTime(t,brandRecovery)
+    const box=brandBoxes[Number(u.armorUntil>t)]
+    u.blade={u,dx:v.x,dy:v.y,release:advanceTime(t,brandRelease),left:brandDistance,box,seen:new Set(),rate:.15+.03*rank,
       damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
       refund:.3*(u.cd[0]-t),hit,restore,armored:u.armorUntil>t}
     return
   }
   if(i===1){
-    for(const delay of [tempestSlash,tempestLaunch])g.later(u,delay,()=>{
-      const foes=g.enemies(u,5).filter(e=>unit(e)&&(e.x-u.x)*v.x+(e.y-u.y)*v.y>=0&&
-        Math.abs((e.x-u.x)*v.y-(e.y-u.y)*v.x)<3)
-      const launch=delay===tempestLaunch
-      g.effect('line',u,shift(u,v,5),color,.25,3).kaizer=launch?'launch':'slash'
-      const power=tempestDamage(rank,bonus)*(foes.length===1?isolatedMultiplier:1)
-      for(const e of foes){
-        if(e.immune>g.time||!hit(e,1,launch?1:0,0,false,power))continue
-        if(launch)markLaunch(e,g.time,1)
+    u.busy=advanceTime(t,tempestRecovery)
+    u.empowered=advanceTime(t,tempestWindow)
+    const path=tempestPath(start,v)
+    const cuts=tempestCuts[Number(u.armorUntil>t)]
+    const dash=u.tempestDash={...path,start:t,end:u.busy,life:u.life,cast:true,action:u.action}
+    for(const [index,cut] of cuts.entries()){
+      const seen=new Set()
+      const launch=index===1
+      // The second box lasts 100 ms beyond recovery. Keep sampling it
+      // without holding movement or replaying the sword flash.
+      const scan=(first=false)=>{
+        if(dash.cancelled||!u.hp||u.life!==dash.life||u.stun>g.time)return
+        const age=g.time-t
+        if(!first&&age+1e-8>=cut.until)return
+        const origin=first?tempestPoint(dash,t+cut.at):u
+        if(first){
+          const effect=g.effect('line',origin,shift(origin,v,cut.depth+cut.offset),color,.25,cut.width)
+          effect.kaizer=launch?'launch':'slash'
+          effect.start=advanceTime(t,cut.at)
+        }
+        const center=shift(origin,v,cut.offset)
+        const foes=g.enemies(u,Math.hypot(cut.width,cut.depth),center).filter(e=>{
+          const dx=e.x-center.x,dy=e.y-center.y
+          return unit(e)&&Math.abs(dx*v.x+dy*v.y)<=cut.depth+1e-8&&Math.abs(dx*v.y-dy*v.x)<=cut.width+1e-8
+        })
+        const power=tempestDamage(rank,bonus)*(foes.length===1?isolatedMultiplier:1)
+        for(const e of foes){
+          if(seen.has(e)||e.immune>g.time)continue
+          seen.add(e)
+          if(hit(e,1,launch?1:0,0,false,power)&&launch)markLaunch(e,g.time,1)
+        }
+        if(age+1e-8<cut.until)g.later(u,0,scan)
       }
-    })
-    u.empowered=t+4
+      g.later(u,cut.at,()=>scan(true))
+    }
     return
   }
-  u.summoning=t+1
-  g.later(u,1,()=>{
-    u.armorUntil=g.time+8
+  u.busy=advanceTime(t,warriorRecovery)
+  const transform=u.summoning=advanceTime(t,transformDelay)
+  g.later(u,transformDelay,()=>{
+    if(!u.hp||u.summoning!==transform)return
+    u.armorUntil=advanceTime(transform,armorDuration)
     u.armorHealth=500+rank*250
     u.hp+=u.armorHealth;u.max+=u.armorHealth
     const pulse=(damage,style='pulse')=>{
-      g.effect('ring',u,u,color,.4,4).kaizer=style
-      for(const e of g.enemies(u,4))if(unit(e)){
+      if(!u.hp||u.summoning!==transform)return
+      const radius=style==='transform'?blastRadius:burnRadius
+      g.effect('ring',u,u,color,.4,radius).kaizer=style
+      for(const e of g.enemies(u,radius))if(unit(e)){
         if(style==='transform'&&!(e.invulnerable>g.time))exposeAttack(g,u,e)
         g.hurt(u,e,damage,true,false,false,u.hero.skills[2][0])
       }
     }
     pulse(250+rank*125+.25*bonus,'transform')
     const burn=50+rank*25+.16*(bonus+armorAttack(u,g.time))
-    for(let j=1;j<=16;j++)g.later(u,j*.5,()=>pulse(burn))
+    for(let age=burnInterval;age<=armorDuration;age+=burnInterval)
+      g.later(u,transform+age-g.time,()=>pulse(burn))
   })
 }
 
@@ -78,36 +111,42 @@ function bounce(g,b,e){
     e.brandPenalty=seen.size?b.rate:.8
   }
   seen.add(e)
-  const next=seen.size<4&&g.enemies(u,7,b).filter(a=>unit(a)&&!seen.has(a)&&!(a.invulnerable>g.time))
-    .sort((a,c)=>distance(a,b)-distance(c,b))[0]
+  const next=seen.size<brandHits&&g.enemies(u,bounceRange,e).filter(a=>unit(a)&&!seen.has(a)&&!(a.invulnerable>g.time))
+    .sort((a,c)=>distance(a,e)-distance(c,e))[0]
   b.target=next||u
   b.life=b.target.life
 }
 
 export function advanceBlade(g,u,dt){
   const b=u.blade
-  if(g.time<b.release)return
+  if(g.time+1e-8<b.release)return
   if(b.x==null){b.x=u.x;b.y=u.y}
-  let step=32*Math.min(dt,g.time-b.release)
-  // Spend remaining travel on subsequent legs even at low frame rates.
-  while(step>0&&u.blade){
+  // Carry time across each contact. Every leg has its own velocity.
+  let left=Math.min(dt,g.time-b.release)
+  while(left>1e-9&&u.blade){
     if(!b.target){
-      const reach=Math.min(b.left,step)
-      const contact=intercept(g,b,reach,b.width,g.units.filter(e=>unit(e)&&!e.returning))
+      const reach=Math.min(b.left,left*brandSpeed)
+      const contact=intercept(g,b,reach,b.box,g.units.filter(e=>unit(e)&&!e.returning))
       const d=contact?.distance??reach
-      b.x+=b.dx*d;b.y+=b.dy*d;b.left-=d;step-=d
+      b.x+=b.dx*d;b.y+=b.dy*d;b.left-=d;left-=d/brandSpeed
       if(contact)bounce(g,b,contact.first)
       else{
-        if(b.left<=0)u.blade=null
+        if(b.left<=1e-8)u.blade=null
         return
       }
     }else{
       if(!targetable(b.target,g.time,b.life)||b.target.returning)b.target=u
       const target=b.target,d=distance(b,target)
+      const speed=target===u?returnSpeed:bounceSpeed
+      if(target===u)b.expires??=g.time-left+returnLifetime
+      const step=speed*Math.min(left,Math.max(0,(b.expires??Infinity)-(g.time-left)))
       const f=d?Math.min(1,step/d):1
       b.x+=(target.x-b.x)*f;b.y+=(target.y-b.y)*f
-      if(step<d)return
-      step-=d
+      if(step+1e-8<d){
+        if(g.time+1e-8>=b.expires)u.blade=null
+        return
+      }
+      left-=d/speed
       if(target!==u)bounce(g,b,target)
       else{
         b.restore(g,u,b.heal)
@@ -119,11 +158,17 @@ export function advanceBlade(g,u,dt){
   }
 }
 
-export function tempestLanding(u,target,direction){
-  if(!target)return dashLanding(u,direction,u.hero.range)
-  const d=distance(u,target)
-  if(d<=1.5)return {x:u.x,y:u.y}
-  return dashLanding(u,{x:(target.x-u.x)/d,y:(target.y-u.y)/d},d-1.5)
+export function tempestPath(from,v){
+  const mid=dashLanding(from,v,tempestSteps[0].distance)
+  const to=dashLanding(mid,v,tempestSteps[1].distance)
+  return {from,mid,to}
+}
+
+export function tempestLanding(u,target,direction,armored=false){
+  if(!target)return dashLanding(u,direction,freeDistance)
+  const d=distance(u,target),offset=stopShort[Number(armored)]
+  if(d<=offset)return {x:u.x,y:u.y}
+  return dashLanding(u,{x:(target.x-u.x)/d,y:(target.y-u.y)/d},d-offset)
 }
 
 export function tempestGuide(g){
@@ -132,7 +177,7 @@ export function tempestGuide(g){
   const target=buffered?.dash?null:buffered?.target||g.attackTarget(tempestReach)
   if(target){
     if(!g.canFocus(target)||distance(u,target)>tempestReach)return
-    return {target,landing:tempestLanding(u,target)}
+    return {target,landing:tempestLanding(u,target,null,u.armorUntil>g.time)}
   }
   if(input.lock||input.attackMode&&input.attackMode!=='basic')return
   const v=buffered?.dash||((input.move.x||input.move.y)?input.move:u.face)
@@ -140,21 +185,18 @@ export function tempestGuide(g){
   if(d)return {landing:tempestLanding(u,null,{x:v.x/d,y:v.y/d})}
 }
 
-// The sword tip crosses the forward arc between frames 8 and 9 of
-// Spell2_1 and at frame 10 of Spell2_1_Suit. Both clips fit the attack lock.
-export const contactFrame=armored=>armored?10:8
-export const tempestContact=armored=>contactFrame(armored)/(armored?51:37)
-export const tempestPreviewDuration=remaining=>remaining?.65:.5
 export function beginTempest(u,shot){
   const start=u.attackAt,armored=u.armorUntil>start
-  const end=start+(u.busy-start)*tempestContact(armored)
+  const end=advanceTime(start,followContact)
+  u.busy=advanceTime(start,followRecovery)
   const from={x:u.x,y:u.y}
-  const to=tempestLanding(u,shot?.v,u.face)
+  const to=tempestLanding(u,shot?.v,u.face,armored)
   u.action='Spell2_1'
   u.empowered=0
   const yaw=swingRelease(u,end)
   u.swingMotion.melee=true
   u.swingMotion.swordArmor=armored
+  u.swingMotion.releasePose=contactFrame(armored)/(armored?51:37)
   u.tempestDash={from,to,start,end,shot,life:u.life}
   if(!shot)return
   shot.meleeAt=end
@@ -170,24 +212,36 @@ export function groundTempest(root,frame,armored){
   root.z*=Math.max(0,Math.min(1,(frame-contactFrame(armored))/4))
 }
 
-export function tempestPoint({from,to,start,end},t){
-  if(t>=end)return to
-  const a=Math.max(0,(t-start)/(end-start))
-  const f=a*a*(3-2*a)
+export function tempestPoint({from,mid,to,start,end},t){
+  if(t+1e-8>=end)return to
+  let f
+  if(mid){
+    const age=t-start,second=age>=tempestSteps[1].at
+    const step=tempestSteps[Number(second)]
+    if(second)from=mid
+    else to=mid
+    f=Math.min(1,Math.max(0,(age-step.at)/step.duration))
+  }else{
+    const a=Math.min(1,Math.max(0,(t-start)/followDash))
+    f=a*a*(3-2*a)
+  }
   return destination(from,{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f})
 }
 
 export function advanceTempest(g,u){
-  const {life,end,shot}=u.tempestDash
-  if(!u.hp||u.life!==life||u.stun>g.time||u.action!=='Spell2_1'){
+  const dash=u.tempestDash,{life,end,shot}=dash
+  if(!u.hp||u.life!==life||u.stun>g.time||u.action!==(dash.action??'Spell2_1')){
+    dash.cancelled=true
+    if(dash.cast)u.empowered=0
     u.tempestDash=null
     return
   }
   if(shot&&(!targetable(shot.v,g.time,shot.life)||g.concealed(shot.v,u.team)))shot.done=true
   Object.assign(u,tempestPoint(u.tempestDash,g.time))
-  if(g.time<end)return
+  if(g.time+1e-8<end)return
   u.tempestDash=null
   u.sweepLandedAt=end
+  if(dash.cast)return
   if(!shot){
     // Swing without inventing a target, impact flash or on-hit reward.
     const tip={x:u.x+u.face.x*1.5,y:u.y+u.face.y*1.5}

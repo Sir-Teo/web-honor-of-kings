@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
 import {groundTempest,tempestPoint,tempestGuide} from '../web/kaizer.js'
+import {attackFraction} from '../web/attack-motion.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {dashLanding,open} from '../web/nav.js'
 
@@ -27,9 +28,11 @@ test('Vortex Brand bounces once per enemy and rewards only a completed return',(
   const hp=u.hp
   g.cast(u,0,east)
   const full=u.cd[0]
-  advance(13)
+  advance(20)
   assert.deepEqual(hits,[])
-  advance(15)
+  advance(1)
+  assert.deepEqual(hits,[[56,685]])
+  advance(18)
   assert.deepEqual(hits,[[56,685],[58,685]])
   assert.equal(a.brandPenalty,.8)
   assert.equal(b.brandPenalty,.3)
@@ -38,7 +41,7 @@ test('Vortex Brand bounces once per enemy and rewards only a completed return',(
   u.x=45
   advance(11)
   assert.equal(u.blade.target,u)
-  advance(17)
+  advance(28)
   assert.equal(u.blade,null)
   assert.equal(u.hp,hp+725)
   assert.ok(Math.abs(u.cd[0]-full*.7)<1e-6)
@@ -63,18 +66,21 @@ test('Blade Tempest checks isolation for each slash and launches on the second',
   a.x=53
   g.hurt=(_,e,n)=>hits.push(n)
   g.cast(u,1,east)
-  advance(10);assert.deepEqual(hits,[480]);assert.ok(!a.launchedUntil)
-  b.x=54
-  advance(15);assert.deepEqual(hits,[480,320,320])
+  advance(12);assert.deepEqual(hits,[480]);assert.ok(!a.launchedUntil)
+  b.x=55.7
+  advance(18);assert.deepEqual(hits,[480,320,320])
   assert.ok(a.launchedUntil>g.time&&b.launchedUntil>g.time)
-  advance(18)
+  advance(6)
+  a.x=56.5
   g.attack(u,a)
   assert.equal(u.action,'Spell2_1')
   assert.equal(u.tempestDash.shot.damage,u.atk+290)
   assert.equal(g.shots.length,0)
-  assert.equal(u.x,50)
-  advance(4);assert.ok(u.x>50&&u.x<51.5)
-  advance(7);assert.equal(u.x,51.5)
+  assert.equal(u.x,54)
+  advance(4);assert.ok(u.x>54&&u.x<55.5)
+  advance(8);assert.equal(u.x,55.5)
+  assert.equal(hits.length,3)
+  advance(6)
   assert.equal(hits.at(-1),u.atk+290)
 })
 test('Max rank armor blocks 120 per hit and adds 200 attack',()=>{
@@ -99,12 +105,14 @@ test('Blade Tempest tracks both impacts and Invincible Warrior pulses follow Kai
     return f
   }
   g.cast(u,1,east)
-  advance(10)
+  advance(42)
   u.y=51
-  advance(32)
   const swings=effects.filter(f=>f.kaizer)
   assert.deepEqual(swings.map(f=>f.kaizer),['slash','launch'])
-  assert.deepEqual(swings.map(f=>f.end),[{x:55,y:50},{x:55,y:51}])
+  assert.ok(Math.abs(swings[0].p.x-(50+2.5*100/164))<1e-6)
+  assert.equal(swings[0].end.x,swings[0].p.x+2)
+  assert.equal(swings[1].p.x,53.25)
+  assert.equal(swings[1].end.x,55.75)
   g.cast(u,2)
   advance(55)
   assert.ok(u.summoning>g.time)
@@ -114,7 +122,7 @@ test('Blade Tempest tracks both impacts and Invincible Warrior pulses follow Kai
   const pulses=effects.filter(f=>f.kaizer==='pulse')
   assert.equal(effects.find(f=>f.kaizer==='transform').p.y,51)
   assert.equal(pulses.length,16)
-  assert.ok(pulses.every(f=>f.p.y===52&&f.r===4))
+  assert.ok(pulses.every(f=>f.p.y===52&&f.r===3))
 })
 
 for(const armored of [false,true])test('Blade Tempest resolves on the APK sword sweep in '+(armored?'armor':'base form'),()=>{
@@ -150,13 +158,15 @@ for(const armored of [false,true])test('Blade Tempest resolves on the APK sword 
     const hp=a.hp
     g.attack(u,a)
     const {end}=u.tempestDash
-    assert.ok(Math.abs(end/u.busy*(clip.rows.length-1)-contact)<1e-6)
+    assert.equal(end,.3)
+    assert.equal(u.busy,.5)
+    assert.ok(Math.abs(attackFraction(u,end)*(clip.rows.length-1)-contact)<1e-6)
     assert.equal(u.swingMotion.contact,end)
     g.tick(end-.0001)
     assert.equal(a.hp,hp)
     g.tick(.0002)
     assert.ok(a.hp<hp)
-    assert.equal(u.x,54.5)
+    assert.equal(u.x,armored?54.5:55)
     assert.equal(g.shots.length,0)
     assert.equal(g.fx.find(f=>f.sweep)?.sweep.kind,armored?'armored':'cut')
     const after=a.hp
@@ -174,7 +184,7 @@ test('a stun, a new life or an evasion cancels the dash hit and on-hit effects',
     cancel(u,a)
     g.tick(.03)
     if(u.stun)assert.equal(u.x,50)
-    g.tick(.14)
+    g.tick(.28)
     assert.equal(a.hp,before)
     assert.ok(!a.burn&&!u.tempestDash&&!g.fx.some(f=>f.sweep))
   }
@@ -218,8 +228,8 @@ test('an empty manual attack dashes forward without damage or critical charge',(
   assert.ok(!u.lastStrike)
   a.x=53
   const hp=a.hp
-  advance(12)
-  assert.equal(u.x,53.5)
+  advance(18)
+  assert.equal(u.x,53.6)
   assert.equal(u.critCharge,55)
   assert.equal(a.hp,hp)
   assert.equal(g.shots.length,0)
@@ -245,7 +255,7 @@ test('the dash guide matches the real landing and cannot reveal a hidden enemy',
     assert.equal(guide.target,mode==='target'?a:undefined)
     advance(1)
     assert.deepEqual(u.tempestDash.to,guide.landing)
-    advance(10)
+    advance(18)
     assert.deepEqual({x:u.x,y:u.y},guide.landing)
   }
 })
@@ -262,9 +272,9 @@ test('an early tap stores the direction once, while Stop cancels it',()=>{
     g.input.move={x:0,y:0}
     u.face=east
     if(cancel)g.stopAttacks()
-    advance(22)
+    advance(29)
     assert.equal(u.x,50)
-    assert.equal(u.y,y+(cancel?0:3.5))
+    assert.equal(u.y,y+(cancel?0:3.6))
     assert.equal(u.empowered,cancel?4:0)
   }
 })
@@ -272,8 +282,8 @@ test('an early tap stores the direction once, while Stop cancels it',()=>{
 test('steering does not double-count the landing tick and a wall keeps the dash on walkable ground',()=>{
   const {g,u,advance}=freeDash()
   Object.assign(u,{x:39,y:49})
-  assert.ok(!open(42.5,49))
-  const goal=dashLanding(u,east,u.hero.range)
+  assert.ok(!open(42.6,49))
+  const goal=dashLanding(u,east,3.6)
   advance(1)
   assert.deepEqual(u.tempestDash.to,goal)
   while(u.tempestDash){
@@ -286,7 +296,7 @@ test('steering does not double-count the landing tick and a wall keeps the dash 
   other.advance(1)
   other.g.input.move=east
   other.g.tick(other.u.tempestDash.end-other.g.time)
-  assert.equal(other.u.x,53.5)
+  assert.equal(other.u.x,53.6)
 })
 
 test('aim, lock, holds, automatic and specialized commands preserve the empty dash',()=>{
@@ -304,4 +314,83 @@ test('aim, lock, holds, automatic and specialized commands preserve the empty da
     assert.equal(u.empowered,4,reason)
     assert.ok(!u.tempestDash&&!g.input.bufferedAttack,reason)
   }
+})
+
+test('Vortex Brand respects each form’s front and sides, then expires on a miss',()=>{
+  for(const armored of [false,true]){
+    const front=armored?8.25:8,width=armored?1.75:1.5
+    for(const [forward,side,hit] of [[front,width,true],[front+.001,0,false],[6,width+.001,false]]){
+      const {g,u,a,b}=arena()
+      if(armored)u.armorUntil=8
+      a.x=50+forward;a.y=50+side;b.x=72
+      g.cast(u,0,east)
+      g.tick(.099)
+      assert.equal(u.blade.x,undefined)
+      g.tick(.001)
+      assert.equal(u.blade.x,50)
+      g.tick(.3499)
+      assert.ok(!a.brandSlow)
+      g.tick(.0001)
+      assert.equal(!!a.brandSlow,hit)
+      assert.equal(!!u.blade,hit)
+    }
+  }
+})
+
+test('Blade Tempest has two separate travel windows and stops when interrupted',()=>{
+  for(const interrupt of [true,false]){
+    const {g,u}=arena()
+    g.cast(u,1,east)
+    assert.equal(u.empowered,5)
+    g.tick(.1)
+    assert.equal(u.x,50)
+    g.tick(.082)
+    assert.ok(Math.abs(u.x-51.25)<1e-7)
+    g.tick(.082)
+    assert.equal(u.x,52.5)
+    g.tick(.136)
+    assert.equal(u.x,52.5)
+    if(interrupt)u.stun=1
+    g.tick(.1)
+    assert.equal(u.x,interrupt?52.5:53.25)
+    g.tick(.1)
+    assert.equal(u.x,interrupt?52.5:54)
+    assert.equal(u.tempestDash,null)
+    assert.equal(!!u.empowered,!interrupt)
+    assert.equal(g.fx.some(f=>f.kaizer==='launch'),!interrupt)
+  }
+})
+
+test('each Tempest box catches late entrants once and retains the starting form',()=>{
+  for(const armored of [true,false]){
+    const {g,u,a,b,advance}=arena()
+    Object.assign(a,{x:54.4,y:52.1})
+    Object.assign(b,{x:57.4,y:50})
+    const hits=[]
+    g.hurt=(_,v)=>hits.push(v===a?'first':'second')
+    if(armored)u.armorUntil=.15
+    g.cast(u,1,east)
+    if(!armored)u.armorUntil=8
+    advance(12)
+    assert.deepEqual(hits,[])
+    advance(31)
+    assert.deepEqual(hits,armored?['first','second']:[])
+    assert.equal(!!b.launchedUntil,armored)
+  }
+})
+
+test('Invincible Warrior bursts out to five units and burns only within three',()=>{
+  const {g,u,a,b}=arena()
+  a.x=55;b.x=53
+  const hits=[]
+  g.hurt=(_,v)=>hits.push(v===a?'edge':'inside')
+  g.cast(u,2)
+  assert.equal(u.busy,.066)
+  g.tick(.999)
+  assert.deepEqual(hits,[])
+  g.tick(.001)
+  assert.deepEqual(hits,['edge','inside'])
+  assert.equal(u.armorUntil,9)
+  g.tick(.5)
+  assert.deepEqual(hits,['edge','inside','inside'])
 })

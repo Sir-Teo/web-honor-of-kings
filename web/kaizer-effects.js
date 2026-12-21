@@ -58,13 +58,14 @@ export async function kaizerEffects(scene,game){
       const yaw=-Math.atan2(f.end.y-f.p.y,f.end.x-f.p.x)
       const angle=yaw+dir*(a-.5)*1.66
       const height=up?.4+1.75*a:1.38-.7*a
-      // The plane's U axis points along local -Y. Its bright edge reaches
-      // the outer five units of the hit area. The sword tip points along -X.
-      const sweep=place('arc',f.p,height,angle*.25+yaw*.75+Math.PI/2,100,fade)
-      sweep.scale.x=70
+      // The bright edge spans five map units at scale 100. Match the
+      // forward reach of this cut and retain the sword's own size.
+      const reach=Math.hypot(f.end.x-f.p.x,f.end.y-f.p.y)
+      const sweep=place('arc',f.p,height,angle*.25+yaw*.75+Math.PI/2,20*reach,fade)
+      sweep.scale.x=14*reach
       const sword=place('slash',f.p,height,angle+Math.PI,2.12,fade)
-      sword.position.x+=2*Math.cos(angle)
-      sword.position.z-=2*Math.sin(angle)
+      sword.position.x+=reach*.4*Math.cos(angle)
+      sword.position.z-=reach*.4*Math.sin(angle)
     }
     for(const pool of Object.values(pools))pool.finish()
   }

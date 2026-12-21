@@ -1301,7 +1301,21 @@ def kaizer():
     swing, suit = tempest('bdafbe7a4f32f4fa'), tempest('4c7b22b23e89962b')
     cuts = [swing.pop('cuts'), suit.pop('cuts')]
     assert swing == suit
-    return dict(brand=base, tempest=dict(**swing, cuts=cuts), follow=follow(), sources=sources)
+    def warrior():
+        cast = read('ea005cd678d04941')
+        (start, recovery, _), = cast.events(0x83c28ced)
+        (end, _, _), = cast.events(0x0d544a85)
+        (at, _, blast), = cast.events(SHAPE)
+        (hit, _, strike), = cast.events(CONTACT)
+        assert start == 0 and recovery == end and hit == at and integer(strike[88], 0) == 193300
+        aura = read('c808eeb01ae5fc10')
+        (at, _, zone), = aura.events(SHAPE)
+        (first, span, pulse), = aura.events(CONTACT)
+        assert first == at == 0 and span == aura.duration and integer(pulse[88], 0) == 193310
+        return dict(recovery=recovery, transform=hit, radius=integer(blast[11], 0),
+                    burnRadius=integer(zone[11], 0), interval=integer(pulse[4], 0))
+
+    return dict(brand=base, tempest=dict(**swing, cuts=cuts), follow=follow(), warrior=warrior(), sources=sources)
 
 
 def write_asset(output, name, data, check):

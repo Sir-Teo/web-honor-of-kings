@@ -49,7 +49,7 @@ for(const armored of [false,true]){
   for(const slot of [0,1])test(form+' '+hero.skills[slot][0]+' reaches forward on its combat cues',()=>{
     const {g,u,model,pose,name,clip}=cast(slot,armored)
     const cues=slot?g.queue.map(e=>e.at):[u.blade.release]
-    assert.deepEqual(cues,slot?[.08,.35]:[.16])
+    assert.deepEqual(cues,slot?[.2,.5]:[.1])
     const hand=model.getObjectByName('Bip001 L Hand')
     const depth=slot?swordTip(model,armored):()=>hand.matrixWorld.elements[14]
     function project(elapsed){
@@ -106,10 +106,12 @@ test('steering through Blade Tempest preserves the aim until recovery and cannot
   g.input.move={x:0,y:-1}
   for(let i=0;i<12;i++)g.tick(1/30)
   assert.equal(pose(g.time).yaw,Math.PI/2)
-  for(let i=0;i<5;i++)g.tick(1/30)
+  assert.equal(u.y,50)
+  for(let i=0;i<8;i++)g.tick(1/30)
+  assert.ok(u.y<50)
   assert.equal(pose(g.time).base,'Run_Suit')
   g.input.move.y=0
-  for(let i=0;i<4;i++)g.tick(1/30)
+  for(let i=0;i<6;i++)g.tick(1/30)
   assert.equal(u.castMotion,null)
   assert.equal(pose(g.time),undefined)
 })

@@ -33,7 +33,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    const recovery=id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    const recovery=id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
     assert.equal(u.busy,recovery??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
@@ -69,7 +69,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     }else if(id===129&&i>0){
       assert.ok(Math.abs(pose(i===1?.3:.5).elapsed*clip.rate-(i===1?7:14))<1e-6)
     }else if(id===193&&i<2){
-      assert.ok(Math.abs(pose(i?.35:.16).elapsed*clip.rate-(i?13:5))<1e-6)
+      assert.ok(Math.abs(pose(i?.5:.1).elapsed*clip.rate-(i?13:5))<1e-6)
     }else assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     const charged=id===114&&i===0
     assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')

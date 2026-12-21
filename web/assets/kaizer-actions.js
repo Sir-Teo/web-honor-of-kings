@@ -79,6 +79,13 @@ export const kaizerActions={
       1500
     ]
   },
+  "warrior": {
+    "recovery": 66,
+    "transform": 1000,
+    "radius": 5000,
+    "burnRadius": 3000,
+    "interval": 500
+  },
   "sources": [
     {
       "key": "3e043fcc2cbaadaa",
@@ -123,6 +130,14 @@ export const kaizerActions={
     {
       "key": "6997fbbe1b2dc74e",
       "sha256": "c45875302cc81f183e99ecf3f2dab0b38981fec7cff001b16080e7ff8b1d53ef"
+    },
+    {
+      "key": "ea005cd678d04941",
+      "sha256": "b602ad777bace8ba89ac8769133adc7be8d16139e0c8b60eb26e5a20d400c0cb"
+    },
+    {
+      "key": "c808eeb01ae5fc10",
+      "sha256": "f52edf86a4586201d0bd1db041e9b081550e94649e052dda7d1ca7af22a57627"
     }
   ]
 }

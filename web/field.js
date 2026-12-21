@@ -6,6 +6,7 @@ import {laneGuide} from './lane-guide.js'
 import {openingGuide} from './lanes.js'
 import {phoenixPoint} from './hou-yi.js'
 import {frameMotion} from './frame-motion.js'
+import {brandDistance,brandBoxes,tempestZones,tempestDistance} from './kaizer-motion.js'
 import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
 import {insideFountain} from './fountain.js'
@@ -1001,7 +1002,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===110)a=glideAction(m,a,t)
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
-        const projectedCast=u.hero?.id===166&&u.action==='Spell3'||u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
+        const projectedCast=u.hero?.id===193&&u.action!=='Spell3'||u.hero?.id===166&&u.action==='Spell3'||u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
           (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
           (u.hero?.id===169||u.hero?.id===174)&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
           u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
@@ -1833,7 +1834,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(f.kaizer&&kaizerSprites){
         const swing=f.kind==='line'
-        const r=swing?5:1.75*f.r*(.55+.45*Math.sin(a*Math.PI/2))
+        const r=swing?Math.hypot(f.end.x-f.p.x,f.end.y-f.p.y):1.75*f.r*(.55+.45*Math.sin(a*Math.PI/2))
         ctx.save()
         ctx.translate(...screen(f.p,swing?1:0))
         ctx.scale(s,s*aspect)
@@ -2151,6 +2152,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(smiteAim)ring(...screen(smiteAim.target),1.85*s,smiteAim.lethal?'#ff6344':'#ffda72',3)
       const path=game.input.dashPath
+      if(player.hero.id===193){
+        const form=Number(player.armorUntil>t)
+        if(spec===shape(player.hero,0)){
+          const box=brandBoxes[form]
+          spec={...spec,reach:brandDistance+box.front,width:box.radius}
+        }else if(spec===shape(player.hero,1)&&path){
+          const {reach,width}=tempestZones[form]
+          spec={...spec,reach:reach-tempestDistance+Math.hypot(path.end.x-player.x,path.end.y-player.y),width}
+        }
+      }
       if(path){
         const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
         spec={...spec,landing:path.end}

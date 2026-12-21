@@ -1,3 +1,5 @@
+import {tempestPath} from './kaizer.js'
+import {tempestDistance} from './kaizer-motion.js'
 import {dashLanding} from './nav.js'
 import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
@@ -13,7 +15,7 @@ import {chargeInRange} from './arthur.js'
 export function directionalDash(u,i,t){
   const id=u.hero.id
   if(i===0)return id===105||id===117||id===166||id===537
-  if(i===1)return id===167||id===538
+  if(i===1)return id===167||id===193||id===538
   return i===2&&(id===153||id===538&&!(u.star?.until>t))
 }
 
@@ -22,6 +24,7 @@ export function dashGuide(g,u,i,v,manual){
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
   const strike=distance=>({...strikePath(u,v,distance),distance})
   switch(u.hero.id){
+    case 193:return {end:tempestPath(u,v).to,distance:tempestDistance}
     case 167:{
       const path=vaultPath(g,u,v)
       // Hitting a visible unit starts a second jump, not a wall collision.
