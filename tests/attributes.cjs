@@ -100,7 +100,7 @@ async function main(){
             u.ranks=levelUnit(h,settings,15).ranks
             u.combatUntil=g.time+5
             for(const [name,n] of Object.entries({
-              'Max HP':u.max,'Physical attack':u.atk,'Move speed':g.walkSpeed(u)*100,
+              'Max HP':u.max,'Physical attack':u.atk,'Move speed':g.walkSpeed(u)*100,'Attack range':100*h.range,
               'Attack speed bonus':100*((u.hero.id===169?.95:u.hero.id===152?.8:1)/u.interval-1),
               'Physical defense':u.baseDefense.armor+(u.bonus.armor||0),
               'Magic defense':u.baseDefense.resist+(u.bonus.resist||0)

@@ -53,6 +53,7 @@ async function main(){
       assert.equal(values['HP per 5s'],'105')
       assert.equal(values['First Blood value'],'225')
       assert.equal(values['Move speed'],String(walk))
+      assert.equal(values['Attack range'],'320')
       assert.equal(values['Attack interval'],interval.toFixed(2)+'s')
       assert.equal(values['Attack speed reduction'],'20%')
       assert.equal(values['Attack speed bonus'],+((1/interval-1)*100).toFixed(1)+'%')

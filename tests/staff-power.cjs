@@ -63,7 +63,7 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-battle'+width+'.jpg'})
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
-      assert.equal(await p.innerText('.pauseMenu dt:text-is("Attack range") + dd'),'7')
+      assert.equal(await p.innerText('.pauseMenu dt:text-is("Attack range") + dd'),'700')
       await press('#resume')
       await p.waitForFunction(()=>game.player.busy<=game.time)
       if(hasTouch)await press('#attack')

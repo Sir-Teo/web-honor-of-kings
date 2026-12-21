@@ -2,7 +2,7 @@ import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent} from './experience.js'
 import {healthRegen} from './progression.js'
-import {movementScale} from './movement.js'
+import {movementScale,rangePoints} from './movement.js'
 import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
@@ -21,10 +21,8 @@ import {fountainSpeed,insideFountain} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
-import {chargeRange} from './dian-wei.js'
 import {sanctuaryStatus} from './sanctuary.js'
-import {armorAttack,armorBlock,tempestReach} from './kaizer.js'
-import {staffReach} from './wukong.js'
+import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowRank,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
 import {earthShield,spinShield,spinSpeed} from './wuyan.js'
@@ -109,7 +107,8 @@ function stats(g){
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
   const rate=attackRate(p,g.time),interval=attackInterval(p.hero.id,rate),penalty=attackPenalty(p,g.time)
   const spear=p.hero.id===538&&spearCount(p,g.time)
-  list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack speed bonus',display(100*(rate-1))+'%'],
+  list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack range',rangePoints(g.attackReach())],
+    ['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
   list.push(['Cooldown reduction',protectionPercent(1-cooldownFactor(p,g.time))])
   if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
@@ -158,12 +157,10 @@ function stats(g){
     ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
     if(!(p.rageEnd>g.time))list.push(['Mounting Rage','0/6 · +0 physical attack'])
-    list.push(['Attack range',+(p.empowered>g.time?chargeRange(p):p.range).toFixed(2)])
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'])
   }
-  if(p.hero.id===167&&p.empowered>g.time)list.push(['Attack range',staffReach])
   if(p.hero.id===193){
-    if(p.empowered>g.time)list.push(['Attack range',tempestReach],['Forward dash',p.hero.range])
+    if(p.empowered>g.time)list.push(['Forward dash',rangePoints(p.hero.range)])
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
     if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])
     if(p.ranks[1]&&g.time>=p.combatUntil)list.push(['Blade Tempest','+1% HP and MP per second'])

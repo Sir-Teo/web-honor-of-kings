@@ -1,5 +1,5 @@
 import {skillDrain} from './weapons.js'
-import {buildMovePoints} from './movement.js'
+import {buildMovePoints,rangePoints} from './movement.js'
 import {botPreview} from './skill-order.js'
 import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
@@ -35,6 +35,7 @@ function stats(u){
   row('Physical defense',base.armor,armor)
   row('Magic defense',base.resist,resist)
   row('Move speed',base.move,buildMovePoints(u)-base.move)
+  row('Attack range',rangePoints(u.hero.range))
   row('Attack speed bonus',base.speed,Math.min(maxSpeedBonus-base.speed,speed),'%')
   const chance=innateCrit(u.hero.id),damage=baseCritDamage(u.hero.id)
   row('Critical rate',chance,criticalRate(u)-chance,'%')

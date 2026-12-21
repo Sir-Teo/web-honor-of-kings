@@ -1,6 +1,7 @@
 // Calibrate the browser map to the mid wave's ~52-unit, 15-second
 // march at 350 movement points. Heroes and soldiers share this scale.
 export const movementScale=100
+export const rangePoints=distance=>Math.round(distance*movementScale)
 
 // Apply the speed brackets once, after boosts and slows. Input and output
 // are movement points, so rounding the stats panel cannot change travel.

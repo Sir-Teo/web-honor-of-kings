@@ -17,6 +17,8 @@ test('hero attributes show the same level across both columns for every build',(
     const r=rows(u)
     const base=attributes(h,level)
     assert.equal(Object.keys(r).length,20)
+    const reach=String(Math.round(h.range*100))
+    assert.deepEqual(r['Attack range'],[reach,reach])
     assert.deepEqual(r['HP per 5s'],[String(h.regen),String(h.regen+(u.bonus.regen||0))])
     assert.doesNotMatch(JSON.stringify(r),/undefined|NaN|Infinity/)
     assert.deepEqual(r['Max HP'],[String(base.hp),String(u.max)])
