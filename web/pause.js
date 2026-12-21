@@ -285,7 +285,9 @@ function guide(g,desktop){
   if(g.settings.panSpeed!=='off')lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to resume your camera mode.'])
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
   if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Moving, aiming, recalling or hiding in brush prevents automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
-  if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance','Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
+  if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',g.settings.chaseWhenMove?
+    'Hold Attack to approach even while steering. Release to follow your movement direction.':
+    'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
   if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
   lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])
   return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')

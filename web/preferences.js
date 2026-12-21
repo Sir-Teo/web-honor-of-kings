@@ -1,3 +1,4 @@
+import {attackControls} from './assets/attack-controls.js'
 import {flashHelp} from './flash-combo.js'
 import {wheelControls} from './assets/wheel-controls.js'
 import {displayControls} from './display.js'
@@ -54,9 +55,11 @@ export function matchFields(extra,hero){
       <small class="chaseHelp">Drag Attack toward a target to lock it. Release over empty ground to unlock.</small>
       <label>Auto basic attack<input type="checkbox" name="autoAttack"></label>
       <label>Chase distance<select name="chase">
-        <option value="off">Off</option><option value="close">Close</option><option value="long">Long</option>
+        <option value="off">Off</option>
+        ${attackControls.distances.map(key=>`<option value="${key}">${key==='close'?'Close':'Standard'}</option>`).join('')}
       </select></label>
-      <small class="chaseHelp">Auto attacks work while standing still. Hold Attack to chase. Move to steer instead.</small>`],
+      <label>Chase while moving<input type="checkbox" name="chaseWhenMove" aria-describedby="chaseHint"></label>
+      <small class="chaseHelp" id="chaseHint"></small>`],
     ['Layout','Movement and camera',`
       <div class="layoutEntry">
         <button class="editLayout" type="button" aria-haspopup="dialog"><img src="assets/layout-edit.png" alt="">Customize touch layout</button>
@@ -154,6 +157,17 @@ function navigation(panel){
 }
 
 function attackLayout(panel){
+  const distance=panel.querySelector('[name=chase]'),moving=panel.querySelector('[name=chaseWhenMove]')
+  const chaseHelp=()=>{
+    moving.disabled=distance.value==='off'
+    panel.querySelector('#chaseHint').textContent=moving.disabled?
+      'Choose Close or Standard to chase a target while holding Attack.':
+      moving.checked?'Hold Attack to close the gap, even while steering. Release to follow your movement direction.':
+      'Hold Attack to approach a target. Steering takes priority, so you can back away while attacking.'
+  }
+  distance.addEventListener('change',chaseHelp)
+  moving.addEventListener('change',chaseHelp)
+  chaseHelp()
   const advanced=panel.querySelector('[name=advanced]')
   for(const button of panel.querySelectorAll('.attackModes button')){
     const extra=button.dataset.mode==='advanced'
