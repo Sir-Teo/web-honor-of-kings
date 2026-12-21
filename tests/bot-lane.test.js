@@ -273,6 +273,50 @@ test('a retreating marksman times the return to Dew and takes the heal before de
   assert.ok(u.regroupUntil>g.time)
 })
 
+test('a Recall ending just before departure can yield to a safe first Dew on either side',()=>{
+  for(const team of [0,1]){
+    const {g}=dewReturn()
+    const u=g.heroes.find(h=>h.team===team&&h.hero.lane==='Farm Lane')
+    const drop=g.dew.find(d=>d.tower.team===team&&d.tower.lane===u.lane)
+    const dx=drop.x-drop.tower.x,dy=drop.y-drop.tower.y,k=6/Math.hypot(dx,dy)
+    Object.assign(u,{x:drop.x+dx*k,y:drop.y+dy*k,hp:.42*u.max,mana:u.maxMana,
+      retreat:true,recall:58.3,recoveryReady:120})
+    g.time=58
+    g.concealed=()=>true
+    assert.equal(laneDew(g,u),drop)
+    const bot=g.bot.bind(g)
+    g.bot=(h,dt)=>{if(h===u)bot(h,dt)}
+    for(let i=0;i<59;i++)g.tick(1/30)
+    assert.equal(u.recall,0)
+    assert.equal(u.returnedAt,undefined)
+    assert.ok(dist(u,drop)<1)
+    assert.equal(drop.ready,60)
+    g.tick(1/30)
+    assert.equal(drop.ready,135)
+    assert.ok(u.dewUntil>g.time)
+    for(let i=0;i<90;i++)g.tick(1/30)
+    assert.equal(u.retreat,false)
+  }
+})
+
+test('early Dew waits preserve Recall when safe and measure healing from actual pickup',()=>{
+  const {g,u,drop}=dewReturn()
+  u.x=drop.x-5
+  assert.equal(laneDew(g,u),undefined)
+  u.recall=58.1
+  assert.equal(laneDew(g,u),drop)
+  drop.ready=60.95
+  assert.equal(laneDew(g,u),undefined)
+  g.time=59.4
+  u.recall=59.45
+  // With a short approach, arrival leaves two seconds until the next
+  // clash, but waiting for this pickup would leave less than two.
+  u.x=drop.x-3
+  assert.equal(laneDew(g,u),undefined)
+  drop.ready=60.3
+  assert.equal(laneDew(g,u),drop)
+})
+
 test('Dew never draws a retreating laner through a visible dive or late into a wave',()=>{
   for(const mode of ['visible','hidden','ruin','disabled','too far','late wave','low HP','low mana','spent','combat','exposed']){
     const {g,u,enemy,drop}=dewReturn()

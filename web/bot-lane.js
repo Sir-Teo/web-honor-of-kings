@@ -232,18 +232,21 @@ export function laneDew(g,u){
   if(u.dewUntil>g.time&&d<=2){
     if(u.recall)return
   }else{
-    // Stay in Recall until the walk can be timed to the pickup. The
-    // first pulse is immediate, so no reason to wait exposed at the tower.
     if(drop.ready-g.time>6)return
     const travel=routeLength(u,drop)
+    if(travel>18)return
     const arrival=g.time+travel/speedToward(g,u,drop)
-    if(travel>18||drop.ready>arrival)return
+    // Channel safely behind the tower until departure. If Recall would
+    // finish first, allow up to one second of waiting at the pickup.
+    const wait=drop.ready-arrival
+    if(wait>1||wait>0&&u.recall>g.time+wait)return
+    const pickup=Math.max(arrival,drop.ready)
     // Leave time for three pulses before the next clash. Predict it from
     // the public wave clock without consulting any minions under fog.
     const wave=g.wave-waveInterval
     if(wave>=firstWave&&Number.isFinite(wave)){
       const clash=riverArrival(1-u.team,u.lane,wave)
-      if(clash>=g.time-5&&clash<arrival+2)return
+      if(clash>=g.time-5&&clash<pickup+2)return
     }
   }
   if(g.heroes.some(h=>h.hp&&h.team!==u.team&&!g.concealed(h,u.team)&&
