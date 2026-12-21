@@ -1060,6 +1060,9 @@ def xiao_qiao():
     release, = launches(call, 'u1b1')
     (end, _, _), = call.events(0x0d544a85)
     assert end == release
+    # The first branch is selected when the alternate skin test is false.
+    (at, clip, anim), _ = call.events(0x9ff39e9b)
+    assert at == release and text(anim[1]) == 'Spell3'
     aura = read('deb6e2962cb28dab')
     (start, duration, p), = aura.events(CONTACT)
     assert start == 0 and duration == aura.duration and integer(p[88], 0) == 106300
@@ -1067,7 +1070,7 @@ def xiao_qiao():
     (hit, _, target), = strike.events(0xcf985ff0)
     assert integer(target[0], 0) == 1
     assert (hit, 'Play_XiaoQiao_Skill_C_hit') in [(t, text(s[1])) for t, _, s in strike.events(0x6f3713b9)]
-    storm = dict(release=release, radius=circle(aura), duration=duration, interval=integer(p[4], 0),
+    storm = dict(release=release, clip=clip, radius=circle(aura), duration=duration, interval=integer(p[4], 0),
                  limit=integer(p[75], 0), hit=hit)
     return dict(fan=fan, wind=wind, storm=storm, sources=sources)
 

@@ -1,3 +1,4 @@
+import {stormRelease,stormInterval,stormDuration,meteorHit,windWarning,windHit} from './qiao-timing.js'
 import {windsDuration} from './traits.js'
 import {arc,lightningPools} from './lightning.js'
 import {thunderHands} from './devara.js'
@@ -65,7 +66,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
     // Interpolate the frustum height to follow the launch and landing.
     const storm=id===106&&slot===2
     const peak=storm?.36:slot===2?.58:.68
-    const pull=id===106?(storm?ramp(t*5+.15)*ramp((1.16-t)*2.2):ramp(t*6+.6)*ramp((.55-t)*4)):
+    const pull=id===106?(storm?ramp(t*5+.15)*ramp((1.16-t)*2.2):ramp(t*6+.6)*ramp((windHit+.25-t)*4)):
       ramp(t*6)*ramp((slot===0?.93-t:.77-t)*4)
     return {zoom:1/((1-pull)/base+pull/Math.min(base,peak)),rise:(1-pull)*floor+pull*(storm?2.8:slot===2?1.06:.64)}
   }
@@ -309,19 +310,21 @@ export async function stageEffects(body,id,quality){
     if(!steady)place('sound',span*Math.cos(4*t),.9+2*beat,.7,.62,Math.sin(2*Math.PI*beat),1.35,t)
   }
   function storm(slot,t,span,camera){
-    if(slot===1&&t<1.8){
-      if(t<.3){
-        place('warning',0,.13,.65,2*span*(1-t/.3),.9,-1.25,t*4)
+    if(slot===1&&t<windWarning)return
+    if(slot===1&&t<windHit+1.5){
+      if(t<windHit){
+        place('warning',0,.13,.65,2*span*(windHit-t)/(windHit-windWarning),.9,-1.25,(t-windWarning)*4)
       }else{
-        const age=t-.3,k=fade(age,1.5)
+        const age=t-windHit,k=fade(age,1.5)
         const funnel=place('spiral',0,.1,.65,.15*span,.65*k,0,-age*6)
         funnel.scale.y=.19*Math.sin(Math.PI*age/1.5)
         place('wind',0,.19,.65,.44*span,k,0,age*6)
       }
     }
-    if(slot!==2||t>=6)return
-    place('flower',0,.17,0,2.65*span,.7*fade(t,6),-1.3).rotateZ(t*.4)
-    const n=Math.floor(t*2),p=(t*2)%1,x=span*Math.cos(n*2.4)
+    t-=stormRelease
+    if(slot!==2||t<0||t>=stormDuration)return
+    place('flower',0,.17,0,2.65*span,.7*fade(t,stormDuration),-1.3).rotateZ(t*.4)
+    const n=Math.floor(t/stormInterval),p=(t-n*stormInterval)/meteorHit,x=span*Math.cos(n*2.4)
     if(pools.meteor.strike){
       body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
       point.set(0,0,1).applyQuaternion(rotation)
@@ -335,9 +338,9 @@ export async function stageEffects(body,id,quality){
       }
       // The impact outlasts a half-second firing interval.
       for(let i=n;i>=Math.max(0,n-1);i--)
-        pools.meteor.strike(t-i*.5,span*Math.cos(i*2.4),.7,.225,yaw,reduced?.matches)
-    }else if(p<.5)place('meteor',x,.28+2.4*(1-2*p),.7,.58,1,0)
-    else place('flower',x,.22,.7,p,2*(1-p),-1.12,t*3)
+        pools.meteor.strike(t-i*stormInterval,span*Math.cos(i*2.4),.7,.225,yaw,reduced?.matches)
+    }else if(p<1)place('meteor',x,.28+2.4*(1-p),.7,.58,1,0)
+    else place('flower',x,.22,.7,p,fade(t-n*stormInterval,stormInterval),-1.12,t*3)
   }
   const ranged=rangedPools[id]&&rangedStage(body,id,assets,place)
   const fighter=fighterPools[id]&&await fighterStage(body,id,place,pools)

@@ -1,4 +1,4 @@
-import {fanRelease,fanSpeed} from './xiao-qiao.js'
+import {fanRelease,fanSpeed,stormDuration,meteorHit} from './qiao-timing.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -80,11 +80,11 @@ export async function qiaoEffects(scene,game){
       }else trail?.(u,0,null)
       if(u.meteorUntil>t&&!hidden.has(u)&&visible(u)){
         const left=u.meteorUntil-t
-        const fade=Math.min(1,(6-left)*4,left*3)
+        const fade=Math.min(1,(stormDuration-left)*4,left*3)
         const origin=displayPoint(u)
         place('flower',origin,.12,left*.4,shape(u.hero,2).reach*2,.28*fade)
-        storm.cast?.(6-left,origin.x,origin.y,scale,Math.atan2(u.face.x,u.face.y),reduced)
-        blooms?.(u,reduced?null:6-left,(p,age)=>{
+        storm.cast?.(stormDuration-left,origin.x,origin.y,scale,Math.atan2(u.face.x,u.face.y),reduced)
+        blooms?.(u,reduced?null:stormDuration-left,(p,age)=>{
           if(seen(p))storm.bloom(age,p.x,p.y,scale,p.angle)
         },origin)
       }else blooms?.(u,null)
@@ -102,7 +102,7 @@ export async function qiaoEffects(scene,game){
       const age=t-f.start,a=age/f.duration
       if(a<0||a>=1)continue
       if(f.flower){
-        if(storm.strike)storm.strike(age+storm.track.impact.delay,f.p.x,f.p.y,scale,0,reduced)
+        if(storm.strike)storm.strike(age+meteorHit,f.p.x,f.p.y,scale,0,reduced)
         else place('flower',f.p,.18,a*2,2*f.r*(.6+a),1-a)
         continue
       }

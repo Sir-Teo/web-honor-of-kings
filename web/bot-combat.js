@@ -20,7 +20,7 @@ import {leapLanding} from './dian-wei.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
-import {fanRelease,fanSpeed} from './xiao-qiao.js'
+import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {noteSpeed} from './cai-yan.js'
 import {noteRelease} from './note-trail.js'
@@ -185,7 +185,12 @@ export function inPosition(u,v,d,i,reach=u.range){
   if(id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))return false
   if(id===114&&i&&d>5)return false
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
-  if(id===106&&i===2&&(!v.hero||d>11))return false
+  if(id===106&&!i)return d<=fanDistance+fanFront
+  if(id===106&&i===1){
+    const field=shape(u.hero,i)
+    return d<=field.reach+field.width
+  }
+  if(id===106&&i===2)return !!v.hero&&d<=stormRadius
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
   if(id===142||id===118&&i!==1)return d<=shape(u.hero,i).reach
   if(id===169&&!i)return d<=reach
@@ -236,7 +241,7 @@ export function observeMovement(g,dt){
 // Release delay in seconds, ground speed and optional leading edge.
 // Homing spells, lunges and instant casts use the current target position.
 const timing={
-  106:[[fanRelease,fanSpeed],[.3]],
+  106:[[fanRelease,fanSpeed,fanFront],[windHit]],
   109:[[dajiRelease(0)]],
   112:[[blowfish.delay],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
@@ -473,8 +478,8 @@ export function evadeProjectile(g,u,dt){
   if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
     function leg(x,y,dx,dy,length,delay){
       const along=(u.x-x)*dx+(u.y-y)*dy,side=(u.y-y)*dx-(u.x-x)*dy
-      if(along>0&&along<=length&&Math.abs(side)<=fan.width+.45)
-        consider(dx,dy,side,fan.width,(delay+along)/fanSpeed)
+      if(along>=-fanFront&&along<=length+fanFront&&Math.abs(side)<=fan.width+.45)
+        consider(dx,dy,side,fan.width,(delay+Math.max(0,along-fanFront))/fanSpeed)
     }
     if(fan.left>0&&!fan.seen.has(u))leg(fan.x,fan.y,fan.dx,fan.dy,fan.left,0)
     // The turn clears the per-leg hit set. Recompute the return line

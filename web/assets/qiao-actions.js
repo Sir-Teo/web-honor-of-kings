@@ -21,6 +21,7 @@ export const qiaoActions={
   },
   "storm": {
     "release": 66,
+    "clip": 1334,
     "radius": 8000,
     "duration": 6000,
     "interval": 500,

@@ -64,15 +64,15 @@ async function run(){
         await p.waitForFunction(()=>preview.slot===0&&preview.t===sample)
         return p.evaluate(()=>fanState(preview.model,preview.model))
       }
-      assert.equal((await stage(.4)).visible,false)
-      const first=await stage(13/30)
+      assert.equal((await stage(.265)).visible,false)
+      const first=await stage(.266)
       assert.ok(first.gap<.0001&&first.indices===2400,JSON.stringify(first))
-      await stage(16/30)
-      const advanced=await stage(19/30+.03)
+      await stage(.366)
+      const advanced=await stage(.496)
       const trail=!reduced&&quality!=='eco'
       assert.equal(advanced.count,trail?3:0)
       await capture('stage')
-      assert.equal((await stage(1.28)).indices,2712)
+      assert.equal((await stage(1.94)).indices,2712)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(){
@@ -92,15 +92,15 @@ async function run(){
         await p.waitForFunction(()=>battle.t===game.time)
         return p.evaluate(()=>fanState(battle.model,battle.scene))
       }
-      assert.equal((await step(12)).visible,false)
+      assert.equal((await step(7)).visible,false)
       const start=await step(1)
-      assert.ok(start.gap<.0001&&start.indices===2400,JSON.stringify(start))
+      assert.ok(start.gap<.05&&start.indices===2400,JSON.stringify(start))
       await step(3);await step(3)
       const moving=await step(1)
       assert.equal(moving.count,trail?3:0)
-      assert.ok(Math.abs(moving.spin-(reduced?0:20.94395065*7/30))<1e-6)
+      assert.ok(Math.abs(moving.spin-(reduced?0:20.94395065*(15/30-.266)))<1e-6)
       await capture('flight')
-      const near=await step(17)
+      const near=await step(42)
       assert.ok(near.gap<1.5&&near.indices===2400,JSON.stringify(near))
       const back=await step(1)
       assert.equal(back.indices,2712)

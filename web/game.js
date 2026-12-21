@@ -1230,7 +1230,7 @@ export class Match{
     // A ground circle can clip a unit beyond its center's travel limit.
     // Free dashes keep their heading assistance even across a gap.
     const radius=sunArrow?30:directionalDash(u,i,this.time)?16:
-      Math.min(16,spec.reach+(!direct&&spec.kind==='area'?spec.width:0))
+      Math.min(16,spec.reach+(!direct&&spec.kind==='area'?spec.width:spec.front??0))
     return this.preferredEnemy(radius,heroesOnly,preferHero,id===114)
   }
   preferredEnemy(radius,heroesOnly,preferHero,allowBuildings){
@@ -1366,7 +1366,7 @@ export class Match{
         if((this.onSound||this.recordSound)&&(e.hp<hp||shieldTotal(e,this.time)<shield))
           contact(this,e,skillContact(id,i,bonusCast,this.time-t,stun))
       }
-      if(id===106)u.breeze=Math.max(u.breeze||0,this.time+2)
+      if(id===106)u.breeze=Math.max(u.breeze||0,advanceTime(this.time,2))
       return true
     }
     const dash=d=>Object.assign(u,dashLanding(u,v,d))

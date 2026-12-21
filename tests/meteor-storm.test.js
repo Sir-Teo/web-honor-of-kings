@@ -54,10 +54,10 @@ test('a concealed target takes the queued meteor without leaving a visible flowe
     Object.assign(p,{x:50,y:50,level:4,ranks:[2,1,1]})
     Object.assign(e,{x:55,y:50,hp:5000,max:5000})
     assert.ok(g.cast(p,2))
-    g.tick(.03)
+    g.tick(.066)
     assert.equal(g.fx.find(f=>f.kind==='meteor').target,e)
     if(hidden)e.hiddenUntil=1
-    g.tick(.26)
+    g.tick(.4)
     assert.equal(e.hp,4600)
     assert.equal(g.fx.some(f=>f.flower),!hidden)
   }

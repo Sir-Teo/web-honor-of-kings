@@ -33,7 +33,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    const recovery=id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    const recovery=id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
     assert.equal(u.busy,recovery??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
@@ -41,6 +41,13 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     if(id===105){
       assert.equal(pose(.3).elapsed,27/30)
       assert.equal(pose(.5).elapsed,40/30)
+    }else if(id===106&&i===0){
+      assert.equal(duration,1.2)
+      assert.ok(Math.abs(pose(.266).elapsed*clip.rate-13)<1e-6)
+    }else if(id===106&&i===2){
+      assert.equal(duration,1.4)
+      assert.equal(pose(.066).elapsed,0)
+      assert.ok(Math.abs(pose(.733).elapsed-length/2)<1e-6)
     }else if(id===112&&i===0){
       assert.ok(Math.abs(pose(.1).elapsed*clip.rate-9)<1e-6)
       assert.ok(Math.abs(pose(.2).elapsed*clip.rate-12)<1e-6)
@@ -70,7 +77,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
   const {u,g,pose}=cast(106,0)
   g.input.move={x:0,y:-1}
-  for(let n=0;n<4;n++)g.tick(.1)
+  for(let n=0;n<7;n++)g.tick(1/30)
   assert.equal(u.fan.x,undefined)
   g.tick(1/30)
   assert.ok(u.y<50&&u.fan.dx===1&&u.fan.x!=null)

@@ -85,19 +85,19 @@ test('Daji needs a nearby enemy for targeted abilities',()=>{
 test('fan travels both ways with progressive falloff to half damage',()=>{
   const {g,p,e}=duel(106)
   g.bot=()=>{}
-  const far=g.add(1,'minion',{x:61,y:50},4000,0,2)
+  const far=g.add(1,'minion',{x:59.5,y:50},4000,0,2)
   p.magic=100;p.ranks[0]=2
   g.cast(p,0,{x:1,y:0})
   g.tick(.5)
   assert.equal(e.hp,e.max)
-  g.tick(.1)
+  g.tick(.15)
   const damage=715
   assert.equal(e.max-e.hp,damage)
-  assert.equal(p.breeze,2.6)
+  assert.equal(p.breeze,2.65)
   assert.equal(far.hp,far.max)
-  g.tick(.2)
+  g.tick(.35)
   assert.equal(far.max-far.hp,damage*.8)
-  g.tick(.5)
+  g.tick(1)
   assert.equal(e.max-e.hp,damage*1.5)
   assert.ok(Math.abs(far.max-far.hp-damage*1.4)<.001)
   assert.equal(p.fan,null)
@@ -108,11 +108,11 @@ test('moving after the turn redirects the fan into a new target',()=>{
   g.bot=()=>{}
   const other=g.add(1,'minion',{x:56,y:56},4000,0,2)
   g.cast(p,0,{x:1,y:0})
-  g.tick(.85)
+  g.tick(1.1)
   assert.equal(p.fan.left,0)
   const before=e.hp
   p.y=60
-  g.tick(.6)
+  g.tick(1.2)
   assert.equal(p.fan,null)
   assert.equal(e.hp,before)
   assert.ok(other.hp<other.max)
@@ -129,7 +129,9 @@ test('whirlwind launches only targets still in its area after the windup',()=>{
   g.tick(.2)
   assert.equal(e.hp,e.max)
   escaped.y+=6
-  g.tick(.1)
+  g.tick(.365)
+  assert.equal(e.hp,e.max)
+  g.tick(.001)
   assert.equal(e.hp,e.max-400)
   assert.equal(e.launchedUntil,e.stun)
   assert.equal(e.launchDuration,1.5)
@@ -146,8 +148,10 @@ test('meteor storm prioritizes heroes, halves repeats and caps hits per enemy at
   g.cast(p,2)
   g.tick(.05)
   assert.equal(e.hp,e.max)
-  assert.equal(p.breeze,6)
-  for(let i=0;i<56;i++)g.tick(1/30)
+  assert.ok(!p.breeze)
+  g.tick(.016)
+  assert.equal(p.breeze,6.066)
+  for(let i=0;i<58;i++)g.tick(1/30)
   assert.equal(minion.hp,minion.max)
   assert.equal(e.hp,e.max-1250)
   for(let i=0;i<130;i++)g.tick(1/30)
@@ -369,13 +373,15 @@ test('Meteor Storm skips invulnerable heroes and switches back when they can be 
   const m=g.add(1,'minion',{x:52,y:50},4000,0,1)
   e.invulnerable=.45
   g.cast(p,2)
-  g.tick(.02)
+  g.tick(.066)
   assert.equal(g.fx.find(f=>f.kind==='meteor').target,m)
-  g.tick(.28)
+  g.tick(.399)
+  assert.equal(m.hp,4000)
+  g.tick(.001)
   assert.equal(m.hp,3600)
-  g.tick(.21)
+  g.tick(.1)
   assert.equal(g.fx.find(f=>f.kind==='meteor').target,e)
-  g.tick(.26)
+  g.tick(.4)
   assert.equal(e.hp,e.max-400)
 })
 
@@ -384,11 +390,14 @@ test('Whirlwind switches from warning to vortex on launch and cancels on death d
     const {g,p,e}=duel(106)
     g.bot=g.defend=()=>{}
     g.cast(p,1,{x:1,y:0,distance:6})
+    g.tick(.065)
+    assert.equal(g.fx.some(f=>f.kind==='whirlwind'),false)
+    g.tick(.001)
     const wind=g.fx.find(f=>f.kind==='whirlwind')
-    g.tick(.2)
+    assert.ok(Math.abs(wind.duration-.5)<1e-9)
     assert.ok(!wind.active)
     if(interrupted)g.hurt(e,p,1e6)
-    g.tick(.12)
+    g.tick(.5)
     assert.equal(g.fx.includes(wind),!interrupted)
     if(interrupted)assert.equal(e.launchedUntil,undefined)
     else{
@@ -537,4 +546,39 @@ test('a stunned bot leaves Chaos Cinders after control returns, before the last 
   assert.ok(Math.hypot(e.x-c.x,e.y-c.y)>c.radius)
   assert.equal(c.ticks,6)
   assert.ok(e.burning<6)
+})
+
+test('Honeysweet Breeze catches late arrivals once within its 200 ms active window',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=g.defend=()=>{}
+  const m=g.add(1,'minion',{x:56,y:52.41},3000,0,0)
+  const late=g.add(1,'minion',{x:56,y:52.41},3000,0,0)
+  assert.ok(g.cast(p,1,{x:1,y:0,distance:6}))
+  for(let i=0;i<21;i++)g.tick(1/30)
+  assert.equal(m.hp,m.max)
+  m.y=52.39
+  g.tick(1/30)
+  late.y=52.39
+  g.tick(1/30)
+  assert.equal(e.max-e.hp,300)
+  assert.equal(m.max-m.hp,300)
+  assert.equal(m.launchDuration,1.5)
+  assert.equal(late.hp,late.max)
+})
+
+test('Meteor Storm checks the eight-unit radius at each selection and tracks the chosen target',()=>{
+  const {g,p,e}=duel(106)
+  g.bot=g.defend=()=>{}
+  e.x=58.01
+  g.cast(p,2)
+  g.tick(.066)
+  assert.ok(!g.fx.some(f=>f.kind==='meteor'))
+  e.x=58
+  g.tick(.5)
+  assert.equal(g.fx.find(f=>f.kind==='meteor').target,e)
+  e.x=59
+  g.tick(.4)
+  assert.equal(e.max-e.hp,400)
+  g.tick(.1)
+  assert.ok(!g.fx.some(f=>f.kind==='meteor'))
 })

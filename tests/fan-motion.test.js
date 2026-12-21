@@ -41,26 +41,27 @@ test('Blossoming Fan uses the first forward handle pose and both mobile particle
 
 test('the 60, 90 and 120 Hz render paths reverse at maximum range without spending return hits',()=>{
   const {g,u,step,view}=scene()
-  g.scout(u,{x:54,y:50},5,2)
-  const e=g.add(1,'minion',{x:54.8,y:50},5000,0,0)
-  step(12/30)
+  g.scout(u,{x:50,y:50},5,2)
+  const e=g.add(1,'minion',{x:51.7,y:50},5000,0,0)
+  step(fanRelease-1/30)
   view.prepare(1/60);view.project(()=>true)
   assert.equal(view.flight.fans.size,0)
   step(1/30)
   close(u.fan.x,40)
-  for(let i=0;i<12;i++)step(1/30)
-  close(u.fan.left,.6)
+  step(10/12-.02-1/30)
+  step(1/30)
+  close(u.fan.left,.24)
   const f=u.fan
   for(const rate of [60,90,120]){
     const dt=1/rate
     view.prepare(dt);view.project(()=>true)
     const p=view.flight.fans.get(u)
-    close(p.x,54.4+dt*fanSpeed)
+    close(p.x,49.76+dt*fanSpeed)
     close(p.y,50)
-    close(p.age,.4+dt)
+    close(p.age,10/12-.02+dt)
   }
   view.prepare(1/40);view.project(()=>true)
-  close(view.flight.fans.get(u).x,54.7)
+  close(view.flight.fans.get(u).x,49.94)
   assert.equal(f.hits,0)
   assert.equal(f.seen.size,0)
   assert.equal(e.hp,e.max)
@@ -68,12 +69,13 @@ test('the 60, 90 and 120 Hz render paths reverse at maximum range without spendi
   assert.equal(f.hits,2)
   assert.equal(f.seen.size,1)
   assert.ok(e.hp<e.max)
-  close(g.time,fanRelease+13/30)
+  close(g.time,fanRelease+10/12-.02+1/30)
 })
 
 test('return prediction follows player movement without disclosing a hidden caster',()=>{
-  const {u,step,view,hidden}=scene()
-  step(fanRelease+.6)
+  const {g,u,step,view,hidden}=scene()
+  g.scout(u,{x:49,y:50},4,2)
+  step(fanRelease+.9)
   step(1/30)
   const f=u.fan
   u.y=60
@@ -114,4 +116,33 @@ test('fan wake stays at emission positions, resets in fog and is independent per
   const seen=draw(a,.27,44)
   assert.ok(seen.every(([x])=>x===44))
   assert.equal(draw(b,.27,109).length,3)
+})
+
+test('the fan sweeps its full box at the turn and behind the caster on catch',()=>{
+  const {g,u,step}=scene()
+  const target=(x,y)=>g.add(1,'minion',{x,y},5000,0,0)
+  const edge=target(51.75,51.75),past=target(51.751,50),wide=target(50,51.751)
+  assert.equal(fanSpeed,12)
+  assert.equal(fanRelease,.266)
+  step(fanRelease+10/12-.001)
+  assert.equal(edge.hp,edge.max)
+  step(.001)
+  assert.equal(u.fan.hits,2)
+  assert.equal(edge.max-edge.hp,585*(1+.8))
+  const behind=target(38.25,50)
+  step(10/12)
+  assert.equal(u.fan,null)
+  assert.equal(behind.max-behind.hp,585*.6)
+  assert.equal(past.hp,past.max)
+  assert.equal(wide.hp,wide.max)
+})
+
+test('tap aiming can pick a visible target touching the leading edge beyond the guide',()=>{
+  const g=new Match(heroes.find(h=>h.id===106)),u=g.player,e=g.heroes[5]
+  Object.assign(u,{x:40,y:50,ranks:[1,1,1]})
+  Object.assign(e,{x:51.75,y:50})
+  g.scout(u,e,4,2)
+  assert.equal(g.resolveCast(u,0).target,e)
+  e.x+=.01
+  assert.equal(g.resolveCast(u,0).target,null)
 })

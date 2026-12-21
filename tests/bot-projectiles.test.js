@@ -234,14 +234,14 @@ test('without allied vision the same distant rocket arrives too late to sidestep
 
 test('a visible Blossoming Fan near the shoulder can be dodged after release, never during windup',()=>{
   const {bot,caster,cast,tick}=setup(106,10)
-  bot.y=51.8
+  bot.y=51.5
   cast(0)
-  tick(17)
+  tick(12)
   assert.ok(caster.fan.x!=null)
-  assert.equal(bot.y,51.8)
-  tick(5)
-  assert.ok(bot.y>52)
-  tick(20)
+  assert.equal(bot.y,51.5)
+  tick(9)
+  assert.ok(bot.y>51.75)
+  tick(37)
   assert.ok(!caster.fan)
   assert.equal(bot.hp,bot.max)
 })
@@ -249,18 +249,18 @@ test('a visible Blossoming Fan near the shoulder can be dodged after release, ne
 test('the second fan hit has a separate escape window that depends on sight of the caster',()=>{
   for(const mode of ['visible','hidden','center']){
     const {g,bot,caster,cast,tick}=setup(106,8)
-    if(mode!=='center')bot.y=51
+    if(mode!=='center')bot.y=50.35
     cast(0)
     tick(18)
     if(mode==='hidden')caster.hiddenUntil=g.time+2
-    tick(4)
+    tick(6)
     const afterFirst=bot.hp
     assert.ok(afterFirst<bot.max)
     assert.ok(caster.fan.seen.has(bot))
-    tick(20)
+    tick(34)
     assert.ok(!caster.fan)
     if(mode==='visible'){
-      assert.ok(bot.y>52)
+      assert.ok(bot.y>51.75)
       assert.equal(bot.hp,afterFirst)
     }else{
       assert.ok(bot.hp<afterFirst)

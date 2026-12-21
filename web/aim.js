@@ -1,3 +1,4 @@
+import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
 import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
@@ -33,7 +34,7 @@ const kits={
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(14,1.6),line(5,3),self(4)],
   105:[line(8,2.7),self(6),area(6)],
-  106:[line(15,2),area(3.8),self(11)],
+  106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
   109:[line(15,1.9),self(11),self(11)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(3),clawShape,self(5)],

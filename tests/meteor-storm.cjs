@@ -63,7 +63,7 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.readyStorm&&window.game)
-      await p.evaluate(()=>{game.cast(game.player,2);step(6)})
+      await p.evaluate(()=>{game.cast(game.player,2);step(7)})
       await p.waitForFunction(()=>drawn===game.time)
       if(!reduced){
         await p.waitForFunction(()=>!!star('tuowei_piaodai (1)'))
@@ -87,7 +87,7 @@ async function run(){
         await capture('impact')
       }else{
         assert.ok(await p.evaluate(()=>!star('tuowei_piaodai (1)')&&!star('liuxing_guang')))
-        await p.evaluate(()=>step(6))
+        await p.evaluate(()=>step(7))
         await p.waitForFunction(()=>!!star('dishang_guang'))
         assert.ok(await p.evaluate(()=>!star('dimian_baozhaguang_dimian02')))
       }

@@ -30,6 +30,7 @@ import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
+import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose} from './yu-timing.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
@@ -484,6 +485,7 @@ function draft(library=false,setup){
     // the end of the effect without slowing or looping the attack.
     const settle=skillSlot!=null?0:pick.id===112&&attackIndex===2?.25:
       pick.id===184&&attackIndex===3?.2:0
+    const qiao=pick.id===106&&skillSlot!=null&&skillSlot<3
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
@@ -491,6 +493,7 @@ function draft(library=false,setup){
       const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
         thunderDuration(length,legacyPreview,attackIndex):
         song?(skillSlot===0?hymnDuration:tuneDuration):
+        qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
         spinning?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
@@ -503,7 +506,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!qiao&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -595,6 +598,7 @@ function draft(library=false,setup){
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
