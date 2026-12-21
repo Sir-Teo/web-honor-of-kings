@@ -431,6 +431,51 @@ def consort_yu():
                 arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
+def melee_actions():
+    # Group by basic skill family, including alternate critical and suit
+    # tracks. The action duration includes an animation tail. Contact and
+    # the last control boundary each have their own event.
+    groups = {
+        105: ('c6aefc84b4d5dba8', 'c52c9d5e37ec7cf4', 'c4282b16366dab35'),
+        114: ('078c0189b5c6719c', '043f2dd1d6b5d26a', '0584a31977a43603'),
+        117: ('7020fb41024e270b', 'f39aaece4131fe84', '722859b100f958fa'),
+        123: ('ba340640482e2c17', 'b8ae34d1ca7f44be', '39e085ee8b4cb340',
+              '3f19a43c0d424aca', '3d1146cd8fcbb631', 'be65c61e4cad2f08'),
+        129: ('8ca83e09de49f5da', '67379e00d5735d8f', 'e6c448e3f42cce5d'),
+        153: ('c0dcbe2192494160', 'c36602d971e42e22', 'c262909050278f30'),
+        166: ('0700422cf501f8d6', '04b36d74f6c1d041'),
+        167: ('b80683d0ca0b6f4d', '3b40325d09721146', 'ba8c543fc8661cd8'),
+        193: ('ecd3d97fbe7a078e', '6f4e8d0cddc14011', 'eedb37effc83eca1'),
+        538: ('42478465d079fc29', '41c5243fb3e2d4dd', '40c1b2f6126e1139'),
+        'hammer': ('3f5c53f40daf7312', 'f5459d3e4740ba2c'),
+    }
+    sources, timings = {}, {}
+    for group, keys in groups.items():
+        hero = 117 if group == 'hammer' else group
+        sources[group] = []
+        records = set()
+        for key in keys:
+            a = Action(key)
+            sources[group].append(a.source)
+            def events(tag):
+                return list(a.events(tag, selectors=True))
+            hits = events(CONTACT)
+            assert any(integer(p[k], 0)//1000 == hero for _, _, p in hits for k in (88, 89) if k in p), key
+            assert any(integer(p[19], 0) == hero*100 for _, _, p in events(0xb693893c)), key
+            contact, = {at for at, _, _ in hits}
+            recovery = max(at+d for at, d, _ in events(0x6c29c8ce))
+            assert max(at for at, _, _ in events(0x0d544a85)) == recovery
+            assert 0 < contact < recovery <= a.duration
+            if hero == 117:
+                (clip,) = {text(p[1]) for _, _, p in events(0x9ff39e9b)}
+                assert (clip == 'Atk3') == (group == 'hammer')
+                assert (117030 if group == 'hammer' else 117000) in {integer(p[88], 0) for _, _, p in hits}
+            records.add((contact, recovery))
+        (contact, recovery), = records
+        timings[group] = dict(contact=contact, recovery=recovery)
+    return dict(timings=timings, sources=sources)
+
+
 def battlefield():
     # These tower variants reference the same charge and three projectile
     # emitters as the field renderer. Both attack-count branches must agree.
@@ -504,6 +549,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'melee-actions.js', 'meleeActions', melee_actions(), check)
     write_asset(ASSETS/'battlefield-actions.js', 'battlefieldActions', battlefield(), check)
     write_asset(ASSETS/'hou-yi-actions.js', 'houYiActions', hou_yi(), check)
     write_asset(ASSETS/'luban-actions.js', 'lubanActions', luban(), check)
