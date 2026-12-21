@@ -608,6 +608,7 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 .timeline li{display:grid;grid-template-columns:5em 5em 1fr auto;padding:.8em;align-items:center;border-bottom:1px solid #ffffff21;background:#3587b525}
 .timeline li span{display:flex;align-items:center;gap:.5em}
 .timeline li img{width:2em;height:2em;object-fit:contain;border-radius:50%;background:#07182d}
+.timeline li small strong{display:block;color:#ffda8d}
 .timeline li.red{background:#ac45642b}
 .timeline b{color:#85d9ff}.timeline .red b{color:#ff9d96}
 .empty-log{text-align:center}

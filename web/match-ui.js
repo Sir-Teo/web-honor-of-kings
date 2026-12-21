@@ -312,7 +312,7 @@ function objectiveArt(o){
 function timeline(g){
   return g.objectives.length?`<ol class="timeline">${g.objectives.slice().reverse().map(o=>
     `<li class="${o.team?'red':'blue'}"><time>${time(o.time)}</time><b>${teamName(o.team)}</b>
-    <span>${objectiveArt(o)}${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}</small></li>`).join('')}</ol>`:
+    <span>${objectiveArt(o)}${o.name}${o.lane==null?'':' · '+['Clash','Mid','Farm'][o.lane]}</span><small>${o.by}${o.steal?`<strong>Steal +${o.steal}g</strong>`:''}</small></li>`).join('')}</ol>`:
     '<p class="empty-log">Structure, boss and summon events will appear here.</p>'
 }
 

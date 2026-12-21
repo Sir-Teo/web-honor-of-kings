@@ -399,3 +399,22 @@ test('disabled roaming gear keeps its slot and gold value without adding stats i
   delete record.heroes[0].inactiveRoam
   assert.ok(buildStats(restoreReport(record).player)[0]>base[0])
 })
+
+test('boss steal gold and the finisher survive reports, including old objectives without a bonus',()=>{
+  const g=new Match(heroes[0])
+  g.time=239.95
+  g.tick(.05)
+  const [b,v]=g.bosses
+  g.hurt(g.heroes[5],b,b.hp-500,true)
+  g.hurt(g.player,b,1e6,true)
+  g.hurt(g.player,v,1e6,true)
+  g.winner=0
+  const data=JSON.parse(JSON.stringify(snapshot(g,100)))
+  const report=restoreReport(data)
+  assert.equal(report.objectives[0].steal,60)
+  assert.equal(report.objectives[0].by,g.player.hero.name)
+  assert.equal(report.objectives[1].steal,undefined)
+  assert.equal(report.player.value,wealth(g.player))
+  data.objectives[0].steal='invalid'
+  assert.throws(()=>restoreReport(data),/Invalid match record/)
+})

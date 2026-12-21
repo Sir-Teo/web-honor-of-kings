@@ -29,6 +29,8 @@ export function objectiveBanner(event){
   const {team,by,lane,name}=event
   const side=team?'Red':'Blue'
   const boss=bosses.get(name)
+  if(boss&&event.steal)return {team,by,title:'Crucial Kill Theft',icon:actorIcon(name,team),
+    detail:by+' · '+name+' +'+event.steal+'g'}
   if(boss)return {team,by,title:name,icon:actorIcon(name,team),detail:side+' · '+by+' · '+boss[1]}
   if(name==='Shadow Vanguard')return {team,by,title:name,icon:actorIcon(name,team),
     detail:side+' · '+by+' · '+laneNames[lane]+' Lane'}

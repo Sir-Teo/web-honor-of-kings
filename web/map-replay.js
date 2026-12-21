@@ -1,3 +1,4 @@
+import {stealLabel} from './economy.js'
 import {art,skillImage} from './heroes.js'
 import {unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
 import {mapFlights} from './spell-recording.js'
@@ -121,7 +122,7 @@ export async function showMapReplay(report,g,clock){
   }))
   const events=[
     ...g.combatLog.map(e=>({at:e.at,name:e.by+' → '+e.victim.name})),
-    ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name})),
+    ...g.objectives.map(e=>({at:e.time,name:e.by+' · '+e.name+stealLabel(e)})),
     ...portalEvents(track.field?.portals,g.heroes),
     ...flights.events,
     ...(Array.isArray(signals?.events)?signals.events:[])

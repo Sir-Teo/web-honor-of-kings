@@ -27,6 +27,8 @@ const diff=point=>point[1]-point[2]
 const format=n=>n.toLocaleString('en-US')
 const lead=n=>n===0?'Even':(n>0?'Blue':'Red')+' +'+format(Math.abs(n))
 
+export const stealLabel=event=>event.steal?' · Steal +'+event.steal+'g':''
+
 export function economyChart(host,g,time){
   const points=g.trend,last=points.length-1
   const span=points[last][0]||1
@@ -35,7 +37,7 @@ export function economyChart(host,g,time){
   const y=p=>100-94*diff(p)/peak
   const path=points.map(p=>x(p).toFixed(2)+','+y(p).toFixed(2)).join(' ')
   const events=[
-    ...g.objectives.map(o=>({t:o.time,team:o.team,label:o.name+' · '+o.by})),
+    ...g.objectives.map(o=>({t:o.time,team:o.team,label:o.name+' · '+o.by+stealLabel(o)})),
     ...g.combatLog.map(e=>({t:e.at,team:e.team,label:e.by+' › '+e.victim.name}))
   ].sort((a,b)=>a.t-b.t)
   host.innerHTML=`<section class="economy">

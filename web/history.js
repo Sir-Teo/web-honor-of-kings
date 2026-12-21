@@ -37,7 +37,7 @@ export function snapshot(g,finished=Date.now()){
       kills:u.kills,deaths:u.deaths,assists:u.assists,
       damage:u.damage,taken:u.taken,healing:u.healing,structureDamage:u.structureDamage
     })),
-    objectives:g.objectives.map(({time,team,name,lane,by})=>({time,team,name,lane,by})),
+    objectives:g.objectives.map(({time,team,name,lane,by,steal})=>({time,team,name,lane,by,steal})),
     combatLog:g.combatLog.map(e=>({
       at:e.at,team:e.team,by:e.by,killer:e.killer?.id,victim:e.victim.id,
       ...(e.aceTeam==null?{}:{aceTeam:e.aceTeam}),
@@ -157,6 +157,7 @@ export function restoreReport(record){
   check(player?.team===0&&heroes.filter(h=>!h.team).length===5)
   const objectives=record.objectives.map(o=>({
     team:team(o.team),time:number(o.time),name:label(o.name),by:label(o.by),
+    ...(o.steal==null?{}:{steal:number(o.steal)}),
     lane:[0,1,2].includes(o.lane)?o.lane:null
   }))
   const combatLog=record.combatLog.map(e=>({
