@@ -31,7 +31,8 @@ test('Agility aura cuts cooldowns and restores mana without stacking',()=>{
   assert.ok(purchase(a,indexOf(1711)))
   p.mana=0;roamTick(g,5)
   assert.equal(p.mana,15)
-  assert.equal(a.auraSpeed,12)
+  assert.equal(a.roam,undefined)
+  assert.equal(a.auraSpeed,10)
   assert.equal(p.auraSpeed,20)
   assert.equal(g.cooldown(p,0),p.hero.skills[0][1]*.85)
 })
@@ -169,4 +170,89 @@ test('unclaimed gold is half the actual minion reward, fixed at death and capped
   p.x=70;at(29.9)
   assert.equal(p.collected,450)
   assert.equal(p.gold-before,197)
+})
+
+test('Guerrilla includes the holder, reranks on each pulse and pays each deadline only once',()=>{
+  const {g,p,a,at}=setup(1701)
+  for(const h of g.heroes)if(h.team===p.team)h.gold=1000
+  p.gold=0
+  a.gold=303
+  at(3-1e-6)
+  assert.equal(p.gold,0)
+  at(3-1e-12)
+  at(3)
+  assert.equal(p.gold,5)
+  assert.equal(p.xp,5)
+  at(12)
+  assert.equal(p.gold,10)
+  assert.equal(a.gold,313)
+  assert.equal(p.xp,20)
+  assert.equal(a.xp,0)
+})
+
+test('two roaming items share one clock, and the less wealthy buyer gains the item stats and active',()=>{
+  const {g,p,a,at}=setup(1724)
+  const original=a.max,speed=a.speed
+  a.gold=10100
+  assert.ok(purchase(a,indexOf(1721)))
+  assert.equal(a.max,original)
+  assert.equal(a.speed,speed)
+  assert.equal(a.roam,undefined)
+  assert.equal(a.ownedRoam.id,1721)
+  assert.ok(quote(a,indexOf(1747)).swap)
+  assert.equal(activateRoam(g,a),false)
+  p.hp=p.max*.4
+  a.hp=a.max*.3
+  at(3)
+  assert.equal(p.xp,6)
+  assert.equal(a.xp,0)
+  p.gold+=200
+  at(4)
+  assert.equal(p.roam,undefined)
+  assert.equal(a.roam.id,1721)
+  assert.equal(a.auraSpeed,20)
+  assert.equal(p.auraDefense,0)
+  assert.equal(a.max,original+1600)
+  assert.ok(Math.abs(p.hp/p.max-.4)<1e-8&&Math.abs(a.hp/a.max-.3)<1e-8)
+  assert.equal(activateRoam(g,p),false)
+  at(6)
+  assert.equal(p.xp,6)
+  assert.equal(a.xp,6)
+  assert.ok(activateRoam(g,a))
+  assert.ok(sell(a,0))
+  assert.equal(p.roam.id,1724)
+  assert.equal(activateRoam(g,p),false)
+  at(9)
+  assert.equal(p.xp,12)
+  assert.equal(a.xp,6)
+})
+
+test('repeated wealth changes cannot restore HP, resurrect a buyer or pay extra XP',()=>{
+  const {p,a,at}=setup(1714)
+  assert.ok(purchase(a,indexOf(1711)))
+  a.hp=0
+  p.hp=p.max/2
+  for(let i=1;i<=20;i++){
+    p.gold+=i%2?10:-20
+    a.gold=p.gold+(i%2?-5:5)
+    at(i/10)
+    assert.equal(p.max/2,p.hp)
+    assert.equal(a.hp,0)
+    assert.equal(!!a.roam,!!(i%2))
+  }
+  assert.equal(p.xp+a.xp,0)
+  at(3)
+  assert.equal(p.xp+a.xp,5)
+})
+
+test('a team can lose and repurchase its only gem without collecting missed payments',()=>{
+  const {p,at}=setup(1701)
+  at(3)
+  assert.ok(sell(p,0))
+  at(60)
+  assert.ok(purchase(p,indexOf(1701)))
+  at(62.99)
+  assert.equal(p.xp,5)
+  at(63)
+  assert.equal(p.xp,10)
 })

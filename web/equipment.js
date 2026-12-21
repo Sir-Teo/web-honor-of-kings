@@ -106,7 +106,9 @@ function roamGear(id,recipe,active){
   const tier=active?3:id===1701?1:2
   const aura=tier===1?'':(active?recipe[0]:id)===1711?'Agility':'Guardian'
   const effect=aura==='Agility'?'Attack speed, cooldown reduction and mana regen.':'Defenses and health regen.'
-  const note=aura?aura+' aura · '+effect+' Half effect for nearby allies.':'Guerrilla · Extra XP and gold for the poorest teammate.'
+  const amount=tier===3?6:5
+  const note=(aura?aura+' aura · '+effect+' Half effect for nearby allies. ':'')+
+    'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'
   const skill=acts[active]
   const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
   return {id,tier,aura,skill,note:note+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
@@ -157,10 +159,11 @@ export function quote(u,i){
     const parts=part.recipe.map(consume)
     return {index,owned:false,parts,credit:parts.reduce((sum,p)=>sum+p.credit,0)}
   }
-  const sameBranch=item.roam?.skill&&u.roam?.skill&&u.roam.aura===item.roam.aura&&u.roam.id!==item.id
+  const owned=u.ownedRoam
+  const sameBranch=item.roam?.skill&&owned?.skill&&owned.aura===item.roam.aura&&owned.id!==item.id
   const switchBoots=bootNotes[item.id]&&u.boots&&item.id!==u.boots
   const ready=switchBoots?u.bootReady:u.swapReady
-  const exchange=switchBoots?u.boots:sameBranch?u.roam.id:null
+  const exchange=switchBoots?u.boots:sameBranch?owned.id:null
   const swapWait=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
   const swap=!!exchange&&!swapWait
   const parts=(swap?[exchange]:item.recipe).map(consume)
@@ -172,14 +175,61 @@ export function quote(u,i){
   return {cost,keep,used,parts,swap,swapWait,locked,needsSlot,allowed,affordable:allowed&&u.gold>=cost}
 }
 
-function equip(u,bag){
-  const total={...u.arcanaStats}
-  for(const i of bag)for(const [k,v] of Object.entries(items[i].stats)){
-    total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
+// Keep purchased equipment separate from its effects. The match owns the
+// income clock so a second buyer or a transfer cannot create another pulse.
+const roamGroups=new WeakMap()
+export function bindRoamGear(g){
+  for(const [team,side] of g.roaming.entries()){
+    const group={side,holders:new Set(),owner:null}
+    roamGroups.set(side,group)
+    for(const h of g.heroes)if(h.team===team)roamGroups.set(h,group)
   }
-  const roam=bag.map(i=>items[i].roam).find(Boolean)
-  if(!u.roam&&roam)u.guerrillaAt=(u.roamClock||0)+3
+}
+function elect(group,changing){
+  // Keep the existing owner on a tie, then use purchase order.
+  const previous=group.owner
+  let owner=group.holders.has(previous)?previous:null
+  for(const h of group.holders)if(!owner||wealth(h)<wealth(owner))owner=h
+  if(owner===previous)return owner
+  group.owner=owner
+  for(const h of [previous,owner]){
+    if(!h||h===changing)continue
+    // Switching an aura on and off must never heal a wounded wearer.
+    const fraction=h.hp/h.max
+    applyGear(h,h.bag)
+    h.hp=h.max*fraction
+  }
+  return owner
+}
+export function roamOwner(side){
+  const group=roamGroups.get(side)
+  return group.holders.size>1?elect(group):group.owner
+}
+function equip(u,bag){
+  const held=bag.map(i=>items[i].roam).find(Boolean)
+  const group=roamGroups.get(u)
+  if(group&&(held||u.ownedRoam)){
+    u.bag=bag
+    if(held){
+      if(!group.holders.size)group.side.incomeAt=(u.roamClock||0)+3
+      group.holders.add(u)
+    }else group.holders.delete(u)
+    elect(group,u)
+  }
+  u.ownedRoam=held
+  applyGear(u,bag)
+}
+
+function applyGear(u,bag){
+  const total={...u.arcanaStats}
+  const group=roamGroups.get(u)
+  const roam=!group||group.owner===u?u.ownedRoam:undefined
   u.roam=roam
+  for(const i of bag){
+    if(items[i].roam&&!roam)continue
+    for(const [k,v] of Object.entries(items[i].stats))
+      total[k]=['pierce','penetration','amplify'].includes(k)?Math.max(total[k]||0,v):(total[k]||0)+v
+  }
   if(roam?.aura){
     const top=roam.tier===3,scale=1+(u.level-1)/14
     const mage=['Mage','Support'].includes(u.hero.role)||u.hero.id===537

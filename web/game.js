@@ -93,7 +93,7 @@ import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
 export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
-import {purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
+import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
 import {open,nearGround,dashLanding,waypoint,route,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
 
@@ -162,6 +162,7 @@ export class Match{
       })
     }
     this.heroes=this.units.filter(u=>u.hero)
+    bindRoamGear(this)
     this.trend=[]
     sampleEconomy(this)
     setupJungle(this)

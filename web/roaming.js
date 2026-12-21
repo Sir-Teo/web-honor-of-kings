@@ -1,4 +1,4 @@
-import {wealth} from './equipment.js'
+import {wealth,roamOwner} from './equipment.js'
 import {dist,restore} from './kits.js'
 import {clearLine} from './nav.js'
 import {endRecall} from './wukong.js'
@@ -167,7 +167,25 @@ function ongoing(g,u){
 // positions so moving away or selling an item removes its effect.
 export function roamTick(g,dt){
   const t=g.time
-  for(const [team,side] of g.roaming.entries())if(side.drops.length)collectGold(g,team,side)
+  for(const [team,side] of g.roaming.entries()){
+    let owner=roamOwner(side)
+    if(side.drops.length){
+      collectGold(g,team,side)
+      owner=roamOwner(side)
+    }
+    if(!owner)continue
+    // Re-rank after each payment, including when stepping over several
+    // deadlines. Spending gold on equipment does not lower a hero's rank.
+    while(t+1e-8>=side.incomeAt){
+      const reward=owner.roam.tier===3?6:5
+      let poorest=owner
+      for(const h of g.heroes)if(h.team===team&&wealth(h)<wealth(poorest))poorest=h
+      poorest.gold+=reward
+      owner.xp+=reward
+      side.incomeAt+=3
+      owner=roamOwner(side)
+    }
+  }
   for(const h of g.heroes){
     h.guardian=null
     h.roamClock=t
@@ -179,14 +197,6 @@ export function roamTick(g,dt){
     const gear=u.roam
     if(!gear)continue
     const top=gear.tier===3
-    if(t>=u.guerrillaAt){
-      const count=1+Math.floor((t-u.guerrillaAt)/3)
-      const reward=(top?6:5)*count
-      u.guerrillaAt+=3*count
-      const poorest=g.heroes.filter(h=>h.team===u.team&&h!==u).reduce((a,b)=>a&&wealth(a)<=wealth(b)?a:b,null)
-      if(poorest)poorest.gold+=reward
-      u.xp+=reward
-    }
     if(!u.hp||!gear.aura)continue
     for(const h of nearby(g,u)){
       const k=h===u?1:.5
