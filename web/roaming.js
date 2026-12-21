@@ -42,6 +42,11 @@ export function dropGold(g,killer,v,baseGold){
 export const pickupLimit=h=>roamCap(h.roam?.tier)
 export const pickupRemaining=h=>h.roam?.aura?Math.max(0,pickupLimit(h)-teamPickups(h)):0
 
+export function visibleCoins(g){
+  if(g.replay)return g.replayCoins
+  if(pickupRemaining(g.player))return g.roaming[g.player.team].drops
+}
+
 // A roamer without a combat target can take a short detour for a coin.
 // Avoid detours through walls or into hostile tower range.
 export function nearbyGold(g,u){

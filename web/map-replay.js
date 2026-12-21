@@ -1,6 +1,7 @@
 import {stealLabel} from './economy.js'
 import {art,skillImage} from './heroes.js'
-import {mapHeroPoint,unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
+import {recordedCoins} from './coin-recording.js'
+import {coinMarkers,mapHeroPoint,unitMarker,signalPainter,portalPainter,flightPainter} from './minimap.js'
 import {mapFlights} from './spell-recording.js'
 import {portalAt,portalEvents} from './portal-recording.js'
 import {signalsAt} from './signal-recording.js'
@@ -10,7 +11,7 @@ import {frameAt,matchesReport} from './map-recording.js'
 
 const sides=['blue','red']
 const structures=['tower','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
-const iconsNeeded=['golem','wild','overlord','overlord-dark','tyrant','tyrant-dark','storm','recall',
+const iconsNeeded=['support-coin','golem','wild','overlord','overlord-dark','tyrant','tyrant-dark','storm','recall',
   'ring-green','ring-yellow','low-hp','vanguard','shadow','tempest',
   ...['ring','hp','troop','cannon','siege','super',...structures].flatMap(k=>sides.map(side=>k+'-'+side))]
 
@@ -46,6 +47,7 @@ async function mapRenderer(canvas,g,{icons,portraits,ground},field,flights){
   return (frame,time,selected,gates)=>{
     view.time=time
     ctx.drawImage(ground,0,0,size,size)
+    coinMarkers(ctx,icons['support-coin'],recordedCoins(field?.pickups,time,selected),size)
     if(gates?.open)portal.entrance(gates,gates.ready)
     for(const d of frame.defenses)if(d.hp)marker({...d,max:255},colors[d.team])
     for(const u of frame.markers){

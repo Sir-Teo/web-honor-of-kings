@@ -4,6 +4,7 @@ import {rewardMinion} from '../web/farming.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {visibleCoins} from '../web/roaming.js'
 import {fieldPlayback} from '../web/field-playback.js'
 import {recordMatch,recent} from '../web/history.js'
 import {loadReplay} from '../web/replay-store.js'
@@ -26,6 +27,48 @@ function at(g,time){
 function replay(g){
   return fieldPlayback(g,structuredClone(finishRecording(g).field))
 }
+
+test('roaming coins follow the active holder on each side, including sales, cap changes and reverse seeks',()=>{
+  const g=recording(),[p,a,,,,e]=g.heroes
+  const gear={tier:2,aura:'Guardian'}
+  p.roam=e.roam=gear
+  const [blue,red]=g.roaming
+  const coin=x=>({x,y:50,start:1,gold:21})
+  blue.drops.push(coin(40))
+  red.drops.push(coin(80))
+  at(g,1)
+  p.roam=null
+  a.roam=gear
+  at(g,1.1)
+  p.collected=450
+  at(g,1.2)
+  a.roam={...gear,tier:3}
+  at(g,1.3)
+  blue.drops[0]=coin(60)
+  at(g,1.4)
+  blue.drops.length=0
+  at(g,1.5)
+  const track=structuredClone(finishRecording(g).field)
+  const {game,seek}=fieldPlayback(g,track)
+  const drops=(t,index)=>{
+    seek(t,index)
+    return (visibleCoins(game)||[]).map(d=>d.x)
+  }
+  assert.deepEqual(drops(1.5,1),[])
+  assert.deepEqual(drops(1.4,1),[60])
+  assert.deepEqual(drops(1.3,1),[40])
+  assert.deepEqual(drops(1.2,1),[])
+  assert.deepEqual(drops(1.2,5),[80])
+  assert.deepEqual(drops(1.1,1),[40])
+  assert.deepEqual(drops(1.1,0),[])
+  assert.deepEqual(drops(1,0),[40])
+  assert.deepEqual(drops(.9,0),[])
+  assert.deepEqual(drops(1.5,5),[80])
+  delete track.pickups
+  const old=fieldPlayback(g,track)
+  old.seek(1,0)
+  assert.equal(visibleCoins(old.game),undefined)
+})
 
 test('brush badges follow the watched hero across seeks, including changes between motion samples',()=>{
   const g=recording(),p=g.player,e=g.heroes[5]

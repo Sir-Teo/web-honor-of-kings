@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {pickupRemaining} from './roaming.js'
+import {visibleCoins} from './roaming.js'
 import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
@@ -34,7 +34,8 @@ export async function laneCoins(scene,g){
         .multiply(bone.matrix).multiply(bind)
       mesh.matrixWorldNeedsUpdate=true
     }
-    if(pickupRemaining(player))for(const drop of g.roaming[player.team].drops)place(drop,drop.start,false)
+    const drops=visibleCoins(g)
+    if(drops)for(const drop of drops)place(drop,drop.start,false)
     if(!reduced)for(const fx of g.fx){
       const age=g.time-fx.start
       if(age>=.85)continue

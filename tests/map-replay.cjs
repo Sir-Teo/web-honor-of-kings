@@ -9,12 +9,28 @@ async function main(){
     p.on('pageerror',e=>errors.push(e.message))
     p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
     p.setDefaultTimeout(10000)
+    await p.addInitScript(()=>{
+      const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+      proto.drawImage=function(img,...args){
+        if(this.canvas.width===720&&img.src?.endsWith('/map-support-coin.png'))window.replayDrop=args
+        return draw.call(this,img,...args)
+      }
+    })
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.click('#play')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
+      const {purchase,indexOf}=await import('./equipment.js')
       Match.prototype.tick=function(dt){
         window.game=this
+        if(this.time>1&&window.carrier===undefined){
+          const h=this.heroes.find(u=>u.team===0&&u.roam)
+          h.gold+=550
+          if(!purchase(h,indexOf(1714)))throw Error('No Guardian')
+          window.carrier=this.heroes.indexOf(h)
+          const m=this.add(1,'minion',{x:50,y:30},1,0,1)
+          this.hurt(this.defenses[0],m,1000)
+        }
         // Run the actual bots, waves, camps and fights between display samples.
         if(this.time<42)for(let i=0;i<6;i++)tick.call(this,dt)
         else tick.call(this,dt)
@@ -22,6 +38,7 @@ async function main(){
     })
     await p.click('.confirm button')
     await p.waitForFunction(()=>window.game?.time>42,null,{timeout:25000})
+    const carrier=await p.evaluate(()=>window.carrier)
     await p.evaluate(()=>{
       game.time=125
       game.hurt(game.player,game.heroes.find(u=>u.team&&u.hp),1e6)
@@ -58,7 +75,13 @@ async function main(){
     await p.tap('.matchRow')
     await p.tap('[data-panel="5"]')
     await p.waitForSelector('.trackPlay')
+    await p.tap('[data-track="'+carrier+'"]')
+    await slider.evaluate(el=>{el.value=5;el.dispatchEvent(new Event('input'))})
+    await p.waitForFunction(()=>window.replayDrop)
+    assert.deepEqual(await p.evaluate(()=>replayDrop),[175,103,10,10])
+    await p.evaluate(()=>window.replayDrop=null)
     await p.tap('[data-track="7"]')
+    assert.equal(await p.evaluate(()=>window.replayDrop),null)
     assert.equal(await p.getAttribute('[data-track="7"]','aria-pressed'),'true')
     await slider.evaluate(el=>{el.value=40;el.dispatchEvent(new Event('input'))})
     assert.equal(await p.locator('.trackTools span').innerText(),'00:40 / 02:05')

@@ -42,6 +42,7 @@ async function run(){
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='mini'){
+            if(img.src?.endsWith('/map-support-coin.png'))window.pickup=[this.canvas.width,...args]
             if(!img.src){window.sprites=[];window.clocks=[]}
             else if(this.globalAlpha>.9&&img.src.includes('/map-'))window.sprites?.push(img.src.split('/map-')[1].split('.')[0])
           }
@@ -65,6 +66,18 @@ async function run(){
       assert.equal(before.filter(k=>k==='arrow').length,1)
       assert.ok(!before.includes('rocket-red')&&!before.includes('track-red'))
       assert.ok(!before.includes('low-hp'),'a hidden enemy cannot reveal a warning')
+      await p.evaluate(async()=>{
+        const {indexOf,purchase}=await import('./equipment.js')
+        game.roaming[0].drops.push({x:50,y:50,start:5,gold:21})
+        game.roaming[1].drops.push({x:25,y:50,start:5,gold:24})
+        game.player.gold=1000
+        if(!purchase(game.player,indexOf(1714)))throw Error('Guardian unavailable')
+      })
+      await p.waitForFunction(()=>sprites.includes('support-coin'))
+      const marked=await drawn()
+      assert.equal(marked.filter(k=>k==='support-coin').length,1)
+      assert.deepEqual(await p.evaluate(()=>pickup),[240,115,115,10,10])
+      assert.ok(foe.every(k=>!marked.includes(k)),'the coin cannot grant sight')
       await p.evaluate(()=>game.scout(game.player,{x:50,y:50},5,10))
       await p.waitForFunction(()=>sprites.includes('rocket-red')&&sprites.includes('low-hp'))
       await p.evaluate(()=>{const enemy=game.heroes[5];enemy.hp=enemy.max/5})
@@ -73,6 +86,10 @@ async function run(){
       if(hasTouch)await press('#expandMap')
       else await p.keyboard.press('m')
       await p.waitForSelector('#signalMap canvas')
+      await p.waitForFunction(()=>pickup[0]===480)
+      assert.equal((await drawn()).filter(k=>k==='support-coin').length,1)
+      await p.evaluate(()=>game.heroes[1].collected=450)
+      await p.waitForFunction(()=>!sprites.includes('support-coin'))
       await p.waitForFunction(()=>document.querySelector('#mini').width===480)
       await p.waitForFunction(()=>clocks.filter(t=>t==='2:55').length===2)
       await p.waitForFunction(keys=>keys.every(k=>sprites.includes(k)),[...friendly,...foe])

@@ -1,4 +1,5 @@
 import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
+import {visibleCoins} from './roaming.js'
 import {flightRange} from './nav.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
@@ -197,6 +198,14 @@ export function flightPainter(ctx,icons,size,game,reduced){
   return {projectile,stripGuide,circle,struck,support}
 }
 
+// Map_SupportCoin uses a centered 10 by 10 pixel sprite. The map shows
+// only the active holder's own pickups. Markers do not grant vision.
+export function coinMarkers(ctx,icon,drops,size){
+  if(!drops?.length||!icon.naturalWidth)return
+  const scale=size/100
+  for(const d of drops)ctx.drawImage(icon,d.x*scale-5,d.y*scale-5,10,10)
+}
+
 // A low resolution sight mask is shared by the map and the field overlay.
 export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const size=ctx.canvas.width,scale=size/100
@@ -290,7 +299,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   const structures=['tower','shield','base'].flatMap(k=>[k,'outline-'+k,'dying-'+k])
   const pairs=[...structures,'fallen','rocket','track','troop','spirit','watch','cannon','siege','super','ring','hp']
   const bosses=['overlord','overlord-dark','tyrant','tyrant-dark','storm']
-  const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','danger','arrow','struck',
+  const sprites=[...bosses,...bosses.map(name=>name+'-down'),'golem','wild','recall','supply','support-coin','danger','arrow','struck',
     'vanguard','shadow','tempest','portal','exit','exit-lit','ring-green','ring-yellow','low-hp','aim-normal','aim-red','aim-circle',
     ...pairs.flatMap(key=>[key+'-blue',key+'-red'])]
   for(const key of sprites){
@@ -358,6 +367,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       ctx.lineWidth=8*scale;ctx.stroke()
       ctx.restore()
     }
+    coinMarkers(ctx,icons['support-coin'],visibleCoins(game),size)
     if(icons.supply.naturalWidth)for(const drop of game.dew){
       if(drop.tower.hp&&drop.ready<=game.time&&inSight(game,drop,player.team))
         ctx.drawImage(icons.supply,drop.x*scale-4,drop.y*scale-4,8,8)

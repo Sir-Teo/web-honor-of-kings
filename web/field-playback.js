@@ -1,4 +1,5 @@
 import {withCatchUp} from './experience.js'
+import {recordedCoins} from './coin-recording.js'
 import {floor,move} from './replay-motion.js'
 import {stormSpawn} from './river-clock.js'
 import {Match} from './game.js'
@@ -116,6 +117,7 @@ export function fieldPlayback(report,track,settings={}){
       game.shots.push(shot)
     }
     const follow=game.heroes[index]
+    game.replayCoins=recordedCoins(track.pickups,t,index)
     game.input.spectator=follow
     game.input.camera={x:follow.x,y:follow.y,origin:follow}
   }
