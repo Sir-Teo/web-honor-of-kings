@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {passiveXP,xpNeeded,botOrder,defaultOrder} from '../web/skill-order.js'
+import {tickRate} from '../web/match-clock.js'
 import {waveReward} from '../web/farming.js'
 
 test('passive XP starts at camp spawn and is invariant to simulation step size',()=>{
@@ -74,7 +75,7 @@ for(const quiet of [true,false]){
     }else g.playerActions=dt=>g.bot(g.player,dt)
     const times=new Map(),both=new Map()
     while(g.time<100&&(times.size<2||both.size<2)){
-      g.tick(.05)
+      g.tick(1/tickRate)
       for(const j of junglers){
         if(!both.has(j)&&j.azure>g.time&&j.crimson>g.time)both.set(j,g.time)
         if(!times.has(j)&&j.ranks[2]){

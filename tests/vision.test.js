@@ -258,3 +258,37 @@ test('doubles cannot appear before creation or after caster death',()=>{
   p.hp=0
   assert.ok(!visibleDouble(g,p,0))
 })
+
+test('the ordinary sight of heroes, waves and outer towers has distinct boundaries',()=>{
+  const {g,p,e}=duel()
+  const m=g.add(0,'minion',p,800,50,2)
+  const tower=g.defenses.find(t=>!t.team&&t.tier===3&&t.lane===1)
+  for(const [observer,r] of [[p,12.5],[m,8],[tower,10]]){
+    g.units=[observer,e]
+    Object.assign(observer,{x:35,y:50})
+    Object.assign(e,{x:35+r,y:50})
+    assert.equal(brush(e),0)
+    assert.equal(g.concealed(e,0),false,observer.kind)
+    e.x+=.01
+    assert.equal(g.concealed(e,0),true,observer.kind)
+  }
+})
+
+test('the outer edge of tower vision neither reveals stealth nor attracts fire',()=>{
+  const {g,e}=duel()
+  const t=g.defenses.find(d=>!d.team&&d.tier===3&&d.lane===1)
+  g.units=[t,e]
+  Object.assign(t,{x:40,y:50})
+  Object.assign(e,{x:49.5,y:50})
+  assert.equal(g.concealed(e,0),false)
+  g.defend(t)
+  assert.ok(!t.focus)
+  e.hiddenUntil=2
+  assert.equal(g.concealed(e,0),true)
+  e.x=48.8
+  assert.equal(g.concealed(e,0),false)
+  g.defend(t)
+  assert.ok(t.focus===e)
+  t.hp=0
+  assert.equal(g.concealed(e,0),true)
+})

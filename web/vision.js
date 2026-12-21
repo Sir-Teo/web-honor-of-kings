@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {insideFountain} from './fountain.js'
 import {doubleDuration} from './double-motion.js'
 import {width,origin,step,spans,edges} from './assets/terrain/brush.js'
@@ -30,7 +31,10 @@ export function brushEdge(p){
   }
   return false
 }
-export const radius=u=>u.hero?16:u.kind==='minion'?9:u.range
+// Ordinary tower vision reaches beyond the firing ring. Only the inner
+// area can reveal hidden heroes. Observers share these radii with the map.
+const heroSight=1250/movementScale,minionSight=800/movementScale,towerSight=1000/movementScale
+export const radius=u=>u.hero?heroSight:u.kind==='minion'?minionSight:u.kind==='tower'?towerSight:u.range
 function within(p,q,r){
   const x=p.x-q.x,y=p.y-q.y
   return x*x+y*y<=r*r

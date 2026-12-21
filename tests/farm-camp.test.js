@@ -15,6 +15,9 @@ function fixture(team=0){
   const jungler=g.heroes.find(h=>h.team===team&&h.hero.lane==='Jungle')
   Object.assign(farm,{x:tower.x,y:tower.y})
   const camp=g.camps.find(c=>c.side===team&&c.buff===(team?'spiketail':'firebeak'))
+  // Move a few steps toward the camp so it is in personal sight.
+  farm.x+=(camp.x-farm.x)*.2
+  farm.y+=(camp.y-farm.y)*.2
   g.golem(camp,0)
   assert.equal(farmCamp(g,farm)?.buff,camp.buff)
   return {g,farm,camp,tower,jungler}

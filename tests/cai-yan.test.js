@@ -136,6 +136,7 @@ test('Earworm aiming omits concealed heroes without removing them from flight co
   const {g,p,enemy}=setup()
   g.bot=()=>{}
   const e=g.heroes[5],m=enemy(53)
+  g.heroes[1].x=44
   Object.assign(e,{x:50,y:50,hiddenUntil:5})
   assert.equal(earwormTarget(g,p,east),m)
   g.cast(p,1,east)

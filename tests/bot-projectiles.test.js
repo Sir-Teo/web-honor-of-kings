@@ -21,6 +21,7 @@ function setup(id=112,distance=16){
 
 test('an incoming rocket gives a distant bot time to sidestep after sighting it',()=>{
   const {g,bot,cast,tick}=setup()
+  g.scout(bot,{x:35,y:50},5,1)
   bot.y=51
   cast(1)
   tick(6)
@@ -44,7 +45,8 @@ test('a close rocket hits before a bot can escape',()=>{
 })
 
 test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
-  const {bot,cast,tick}=setup(174)
+  const {g,bot,cast,tick}=setup(174)
+  g.scout(bot,{x:35,y:50},5,2)
   bot.y=51
   cast(0)
   tick(30)
@@ -214,4 +216,14 @@ test('a sidestep must clear the shot at the actual sprint or slowed movement spe
       assert.ok(!evadeProjectile(g,bot,dt))
     }
   }
+})
+
+test('without allied vision the same distant rocket arrives too late to sidestep',()=>{
+  const {bot,cast,tick}=setup()
+  bot.y=51
+  cast(1)
+  tick(12)
+  assert.equal(bot.y,51)
+  tick(10)
+  assert.ok(bot.hp<bot.max)
 })

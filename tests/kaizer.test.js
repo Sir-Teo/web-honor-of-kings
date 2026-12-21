@@ -200,7 +200,7 @@ test('the camera and rig can sample the dash between ticks without advancing dam
 
 function freeDash(){
   const {g,u,a,b,advance}=arena()
-  Object.assign(a,{x:64,y:50})
+  Object.assign(a,{x:62,y:50})
   Object.assign(b,{x:65,y:50})
   Object.assign(u,{face:east,empowered:4})
   Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})

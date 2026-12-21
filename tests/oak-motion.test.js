@@ -141,6 +141,8 @@ test('Oak Bolt draws the charge, flash and piercing impacts again after a revers
   for(const [i,v] of g.heroes.slice(5,7).entries())Object.assign(v,{x:51+5*i,y:50,max:9000,hp:9000})
   g.wave=Infinity
   g.bot=g.defend=()=>{}
+  // Compare under the same vision as the full-field replay.
+  g.scout(u,u,20,3)
   beginRecording(g)
   assert.ok(g.cast(u,0,{x:1,y:0}))
   assert.equal(u.oak.rate,1.4)

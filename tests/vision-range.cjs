@@ -20,6 +20,7 @@ async function run(){
       await press('#play')
       await p.evaluate(async icon=>{
         const {Match}=await import('./game.js')
+        const {radius}=await import('./vision.js')
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
@@ -36,7 +37,7 @@ async function run(){
             if(id==='overlay'){
               window.edge=false
               window.label=''
-              window.rim=img.getContext('2d').getImageData(77+Math.round(game.player.x*2.4)+33,77+Math.round(game.player.y*2.4),1,1).data[3]
+              window.rim=img.getContext('2d').getImageData(77+Math.round((game.player.x+radius(game.player)*.86)*2.4),77+Math.round(game.player.y*2.4),1,1).data[3]
             }
           }
           if(img.src?.endsWith('/bars.png')&&icon.every((n,i)=>n===args[i]))window.edge=true

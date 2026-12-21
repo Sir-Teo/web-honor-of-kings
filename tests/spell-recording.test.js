@@ -21,6 +21,8 @@ function duel(id){
   Object.assign(g.player,{x:20,y:50,ranks:[1,1,1]})
   Object.assign(g.heroes[5],{x:27,y:50,hp:10000,max:10000})
   Object.assign(g.heroes[6],{x:29,y:50,hp:10000,max:10000})
+  // Match omniscient playback while comparing projectile motion.
+  g.scout(g.player,g.player,30,3)
   beginRecording(g)
   return g
 }

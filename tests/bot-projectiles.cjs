@@ -30,6 +30,8 @@ async function run(){
             // 1,055 raw is the start of the 800-point hard cap.
             Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:10.55,nextShop:Infinity})
             if(this.walkSpeed(enemy)!==8)throw Error('Expected maximum walking speed')
+            // A teammate supplies sight on the release point beyond personal vision.
+            Object.assign(this.heroes[6],{x:39,y:44})
             window.motion=[]
           }
           if(window.finished)return

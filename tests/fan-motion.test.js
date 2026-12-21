@@ -41,6 +41,7 @@ test('Blossoming Fan uses the first forward handle pose and both mobile particle
 
 test('the 60, 90 and 120 Hz render paths reverse at maximum range without spending return hits',()=>{
   const {g,u,step,view}=scene()
+  g.scout(u,{x:54,y:50},5,2)
   const e=g.add(1,'minion',{x:54.8,y:50},5000,0,0)
   step(12/30)
   view.prepare(1/60);view.project(()=>true)

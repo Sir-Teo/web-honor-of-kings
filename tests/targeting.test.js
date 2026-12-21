@@ -140,6 +140,7 @@ test('targeted skills respect range and allow one cast at a different portrait',
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
   Object.assign(a,{x:63,y:50})
   Object.assign(b,{x:51,y:50})
+  g.heroes[1].x=55;g.heroes[1].y=50
   g.lockHero(a)
   assert.equal(g.cast(u,1),false)
   assert.equal(u.cd[1],0)

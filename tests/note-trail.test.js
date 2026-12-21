@@ -149,7 +149,7 @@ test('live vision gaps clear the history and a projected enemy note cannot leave
   const g=match(),u=g.heroes[5]
   u.hero=cai
   g.units=[g.player,u]
-  g.player.x=24
+  g.player.x=27.5
   const tick=()=>{
     g.time+=1/30
     advanceNotes(g,1/30)
