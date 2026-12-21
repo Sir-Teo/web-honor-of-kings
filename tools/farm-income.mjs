@@ -9,8 +9,9 @@ import {covered} from '../web/structures.js'
 import {sideRewards} from '../web/portal.js'
 import {laneShareRadius} from '../web/farming.js'
 
-const seconds=process.argv.includes('--two-minutes')?120:600
-const samples=[]
+const opening=process.argv.includes('--opening')
+const seconds=process.argv.includes('--two-minutes')?120:opening?150:600
+const samples=[],waves=[],level4=[]
 const roles=process.argv.includes('--roles')
 for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
   const players=roles?g.heroes:g.heroes.filter(h=>h.hero.lane==='Farm Lane').sort((a,b)=>a.team-b.team)
@@ -18,6 +19,28 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
     ...(roles?{lane:h.hero.lane}:{}),
     farm:0,otherLane:0,jungle:0,falcon:0,sprite:0,boss:0,tower:0,heroGold:0,teamfight:0,
     finishes:0,shared:0,dead:0,nearMiss:0,away:0,homeCamps:0,remoteGold:0,towerShots:0,uncovered:0}))
+  // Follow the actual formation even if a straggler dies after the next
+  // deployment. Keep the trace outside the simulation and its recordings.
+  const tracked=new WeakMap()
+  if(opening){
+    const spawn=g.spawnWave.bind(g)
+    let wave=0
+    g.spawnWave=()=>{
+      const first=g.units.length
+      spawn()
+      if(++wave>3)return
+      for(const h of players){
+        if(h.hero.lane!=='Farm Lane')continue
+        const row={draft:offset,team:h.team,hero:h.hero.name,wave,spawned:0,finishes:0,shared:0,
+          dead:0,nearMiss:0,away:0,gold:0,xp:0}
+        waves.push(row)
+        for(const m of g.units.slice(first))if(m.lane===2&&m.team!==h.team){
+          tracked.set(m,row)
+          row.spawned++
+        }
+      }
+    }
+  }
   // Count at launch, before the wave moves or the last covering unit dies.
   const defend=g.defend.bind(g)
   g.defend=tower=>{
@@ -37,20 +60,29 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
     if(!v.hp)return hurt(u,v,...args)
     const outer=parent
     const before=players.map(h=>h.gold)
+    const trace=opening&&tracked.get(v)
+    // XP is credited in hurt and converted to levels later in the tick.
+    // Propagate nested rewards through any intermediate damage callbacks.
+    const xp=trace||outer?.xp?players.map(h=>h.xp):null
     const life=v.life
-    parent=Array(players.length).fill(0)
+    parent={gold:Array(players.length).fill(0),xp:xp&&Array(players.length).fill(0)}
     const result=hurt(u,v,...args)
     const nested=parent
     parent=outer
     for(const [i,h] of players.entries()){
       const gross=h.gold-before[i]
-      if(outer)outer[i]+=gross
-      const gold=gross-nested[i],r=rows[i]
+      if(outer)outer.gold[i]+=gross
+      if(outer?.xp)outer.xp[i]+=h.xp-xp[i]
+      const gold=gross-nested.gold[i],r=rows[i]
       if(v.kind==='minion'&&v.lane===2&&v.team!==h.team&&!v.hp&&v.life!==life){
-        if(gold>0)r[h===u?'finishes':'shared']++
-        else if(!h.hp)r.dead++
-        else if(dist(h,v)<laneShareRadius+3)r.nearMiss++
-        else r.away++
+        const outcome=gold>0?(h===u?'finishes':'shared'):!h.hp?'dead':
+          dist(h,v)<laneShareRadius+3?'nearMiss':'away'
+        r[outcome]++
+        if(trace&&h.hero.lane==='Farm Lane'){
+          trace[outcome]++
+          trace.gold+=gold
+          trace.xp+=h.xp-xp[i]-nested.xp[i]
+        }
       }
       if(h===u&&!v.hp&&v.side===h.team&&v.sector&&!v.boss&&v.buff===(h.team?'spiketail':'firebeak'))r.homeCamps++
       if(gold>0){
@@ -63,7 +95,14 @@ for(const {game:g,offset} of matchSamples(process.argv.includes('--all'))){
     }
     return result
   }
-  for(let i=0;i<seconds*tickRate&&g.winner===null;i++)g.tick(1/tickRate)
+  const waiting=opening?new Set(players.filter(h=>h.hero.lane==='Farm Lane')):null
+  for(let i=0;i<seconds*tickRate&&g.winner===null;i++){
+    g.tick(1/tickRate)
+    if(waiting?.size)for(const h of waiting)if(h.level>=4){
+      level4.push(g.time)
+      waiting.delete(h)
+    }
+  }
   for(const [i,h] of players.entries()){
     const r=rows[i]
     r.seconds=Math.floor(g.time+1e-8)
@@ -113,4 +152,23 @@ if(carries.length){
     personal:paid.filter(r=>r.falcon>sideRewards.falcon.teamGold).length,
     collected,missed,paidPercent:collected+missed?+(100*collected/(collected+missed)).toFixed(1):null,
     lastHits:total('finishes'),deaths:total('deaths'),towerShots:total('towerShots'),uncovered:total('uncovered')}])
+}
+
+if(opening&&waves.length){
+  for(const r of waves)r.xp=+r.xp.toFixed(6)
+  if(process.argv.includes('--details'))console.table(waves)
+  console.log('Farm Lane opening by deployment, with mean payouts per marksman')
+  console.table([1,2,3,'All'].map(wave=>{
+    const rows=waves.filter(r=>wave==='All'||r.wave===wave)
+    const total=key=>rows.reduce((sum,r)=>sum+r[key],0)
+    const lastHits=total('finishes'),shared=total('shared'),dead=total('dead')
+    const nearMiss=total('nearMiss'),away=total('away'),missed=dead+nearMiss+away
+    const pending=total('spawned')-lastHits-shared-missed
+    const n=new Set(rows.map(r=>r.draft+'/'+r.team)).size
+    return {wave,n,lastHits,shared,dead,nearMiss,away,missed,pending,
+      gold:+(total('gold')/n).toFixed(1),xp:+(total('xp')/n).toFixed(1)}
+  }))
+  level4.sort((a,b)=>a-b)
+  const n=level4.length,median=n?(level4[(n-1)>>1]+level4[n>>1])/2:null
+  console.table([{marksmen:waves.filter(r=>r.wave===1).length,reached4:n,medianSeconds:median?.toFixed(2)}])
 }
