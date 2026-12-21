@@ -119,6 +119,18 @@ def burning_sun(action):
 
 
 def hou_yi():
+    basic = Action('980e5a3d4aa1fe88')
+    triple = Action('9f8ceed32d647461')
+    volley = Action('9e47788b8cff92f7')
+    paths = 'prefab_characters/prefab_hero/169_houyi/skill/'
+    shots = {}
+    for action in (basic, triple, volley):
+        for at, _, row in action.events(LAUNCH):
+            path = text(row[3]).lower()
+            assert path.startswith(paths) and path not in shots
+            shots[path] = at
+    assert set(shots) == {paths+name for name in ('a1b1', 'a4b0', 'a4b1', 'a4b2', 'a4b3')}
+    attack_release, = set(shots.values())
     spell = Action('4aad28cfd883b183')
     field = Action('59820797ab9fa604')
     sun = Action('0f72e931bd67af13')
@@ -142,10 +154,12 @@ def hou_yi():
     effects = [(at, text(row[6]).split('/')[-1].lower()) for at, _, row in field.events(EFFECT)]
     assert (0, 'houyi_attack02_spell02_e') in effects
     assert (duration, 'houyi_attack_spell02') in effects
-    return dict(afterglow=dict(release=release(spell, 's2b1'), warning=duration,
+    return dict(attackRelease=attack_release,
+                afterglow=dict(release=release(spell, 's2b1'), warning=duration,
                                outer=radii[outer[1]], inner=radii[inner[1]]),
                 sunRelease=release(sun, 'u1b1'), flight=flight,
-                sources=dict(spell=spell.source, field=field.source, sun=sun.source,
+                sources=dict(basic=basic.source, triple=triple.source, volley=volley.source,
+                             spell=spell.source, field=field.source, sun=sun.source,
                              arrow=arrow.source, alternate=alternate.source))
 
 

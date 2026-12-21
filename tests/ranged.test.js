@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {attackFraction} from '../web/attack-motion.js'
 import {rangedHeight,rangedRise} from '../web/ranged.js'
 
 function scene(id){
@@ -25,7 +26,7 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
       const shot=g.shots[0],{origin,at}=shot.launch
       const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-'+u.action.toLowerCase()+'.json'))
       assert.equal(rows.length-2,origin[1])
-      assert.ok(Math.abs((at-g.time)/(u.busy-g.time)*(rows.length-2)-origin[0])<1e-6)
+      assert.ok(Math.abs(attackFraction(u,at)*(rows.length-2)-origin[0])<1e-6)
       const hp=v.hp
       g.tick(at-g.time-.001)
       assert.ok(shot.launch)
@@ -53,7 +54,8 @@ test('stuns, deaths and respawns cancel pending volleys but never recall release
     const {g,u,v}=scene(id)
     Object.assign(u,{hits:2,nextBolt:5,chastise:3,chastiseUntil:3,multi:5})
     g.attack(u,v)
-    if(when==='after')g.tick(.14)
+    const release=Math.max(...g.shots.map(s=>s.launch.at))
+    if(when==='after')g.tick(release+.001)
     interrupt(u)
     g.tick(.5)
     assert.equal(v.hp<v.max,when==='after')

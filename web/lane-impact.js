@@ -1,7 +1,7 @@
 import {laneFlight} from './waves.js'
 import {attackBuffer,attackDeadline,attackInterval,attackRate,basicDeadline} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
-import {launches,boltDelay,rightBolt} from './ranged.js'
+import {launches,boltDelay,rightBolt,launchDelay} from './ranged.js'
 import {contactFraction} from './melee.js'
 import {featherSpeed} from './garuda.js'
 import {thunderTiming} from './devara.js'
@@ -18,9 +18,10 @@ import {tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 
 // Project a stationary target from the APK hand position at release.
-function projectileDelay([frame,last,forward,side],duration,d,speed){
+function projectileDelay(origin,duration,d,speed,id){
+  const [,,forward,side]=origin
   const k=Math.min(1,d/(forward+.25))
-  return duration*frame/last+Math.hypot(d-forward*k,side*k)/speed
+  return launchDelay(id,origin,duration)+Math.hypot(d-forward*k,side*k)/speed
 }
 
 // Ordinary single contacts. Dashes still use the current-HP preview.
@@ -39,7 +40,7 @@ export function impactDelay(u,m,t,d){
   const origin=launches[id][index]
   const [frame,last,forward]=origin
   if(id===110)return duration*frame/last+Math.max(0,d-forward)/featherSpeed
-  return projectileDelay(origin,duration,d,id===169?32:30)
+  return projectileDelay(origin,duration,d,id===169?32:30,id)
 }
 
 const ticks=seconds=>Math.max(1,Math.ceil(seconds*tickRate-1e-8))

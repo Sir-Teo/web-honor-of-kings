@@ -36,6 +36,8 @@ test('Chastising Shot stacks on impact, accelerates attacks and expires after th
   assert.equal(g.shots.length,1)
   assert.equal(g.shots[0].enhanced,true)
   step(10)
+  assert.equal(e.hp,hp)
+  step(1)
   assert.ok(Math.abs(hp-e.hp-1.2*p.atk)<1e-6)
   assert.equal(sounds.filter(k=>k==='169-hit').length,4)
   step(91)
@@ -55,7 +57,7 @@ test('Arrow Volley fans out only at max stacks, hits forward targets and applies
   Object.assign(p,{chastise:3,chastiseUntil:4,crimson:10})
   g.attack(p,e)
   assert.equal(g.shots.length,3)
-  step(10)
+  step(11)
   for(const m of [a,b]){
     assert.ok(Math.abs(2000-m.hp-(125+.8*p.atk)*.6)<1e-6)
     assert.ok(!m.burn)

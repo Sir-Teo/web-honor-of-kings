@@ -116,7 +116,7 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
   a.stun=.5
   assert.deepEqual(read(),{hp:m.hp,damage,wait:false})
   a.stun=0
-  for(let i=0;i<5;i++)g.tick(1/tickRate)
+  for(let i=0;i<2;i++)g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).wait,true)
   g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).finish,true)

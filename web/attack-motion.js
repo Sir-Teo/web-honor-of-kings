@@ -111,6 +111,18 @@ export function attackClock(u,t,now=t){
   return at+(u.busy-at)*progress
 }
 
+// Align the hand with the release pose even when the action's windup
+// occupies a different fraction of the attack than in the original clip.
+export function attackFraction(u,clock){
+  const duration=Math.max(.01,u.busy-u.attackAt)
+  const progress=(clock-u.attackAt)/duration
+  const m=u.swingMotion
+  if(m?.releasePose==null||m.start!==u.attackAt||m.action!==u.action)return progress
+  const release=(m.contact-m.start)/duration
+  return progress<=release?progress*m.releasePose/release:
+    m.releasePose+(progress-release)*(1-m.releasePose)/(1-release)
+}
+
 // Basic attack effects use the same contact hold as the skeleton. The
 // normalized clock keeps playback in step when attack speed changes.
 export function meleeMoment(u,t,now=t){

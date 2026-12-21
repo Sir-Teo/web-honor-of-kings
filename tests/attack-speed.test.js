@@ -41,6 +41,7 @@ test('Hou Yi combines Agility and all three stacks and locks his volley rate at 
   near(u.next,.95/factor)
   assert.equal(g.shots[0].enhanced,true)
   const at=g.shots[0].launch.at
+  near(at,.2/factor)
   clearSlows(u)
   u.auraSpeed=0
   assert.equal(g.shots[0].launch.at,at)

@@ -52,7 +52,7 @@ import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
 import {devaraPose} from './devara-motion.js'
 import {judgmentPreview} from './devara.js'
-import {fieldLift,swingPose,attackClock} from './attack-motion.js'
+import {fieldLift,swingPose,attackClock,attackFraction} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise} from './ranged.js'
@@ -1044,7 +1044,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           elapsed=strafeFrame(u,t,frames.flight.time)/clip.rate
         }else if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
           const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):attackClock(u,t,frames.flight.time)
-          const fraction=(clock-u.attackAt)/Math.max(.01,u.busy-u.attackAt)
+          const fraction=attackFraction(u,clock)
           elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
         }
         if(a.startsWith('Atk4_')&&u.hero?.id===167){

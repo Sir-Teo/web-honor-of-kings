@@ -1,6 +1,14 @@
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand} from './assets/shot-origins.js'
+import {houYiActions} from './assets/hou-yi-actions.js'
 export {launches}
+
+// The half-second attack animation is already scaled by attack speed.
+// The bow has a measured launch time independent of the clip length.
+export function launchDelay(id,[frame,last],duration){
+  if(id===169)return duration*houYiActions.attackRelease/500
+  return duration*frame/last
+}
 
 // Consort Yu's right bolt follows the left by 50 ms in both the viewer
 // and combat. Convert that delay to frames at the actual playback rate.
@@ -15,10 +23,10 @@ export function rightBolt(duration){
 export function rangedShot(shot){
   const {u}=shot,duration=u.busy-u.attackAt
   const origin=shot.dryad?rightBolt(duration):launches[u.hero.id][Number(u.action.at(-1))-1]
-  const [frame,last]=origin
   shot.sourceLife=u.life
-  const at=u.attackAt+duration*frame/last+(shot.dryad?boltDelay:0)
+  const at=u.attackAt+launchDelay(u.hero.id,origin,duration)+(shot.dryad?boltDelay:0)
   shot.launch={origin,at,offset:weaponOffset(u,at,origin)}
+  if(u.hero.id===169)u.swingMotion.releasePose=origin[0]/origin[1]
   return shot
 }
 

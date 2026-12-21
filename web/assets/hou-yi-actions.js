@@ -1,5 +1,6 @@
 // Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.
 export const houYiActions={
+  "attackRelease": 200,
   "afterglow": {
     "release": 250,
     "warning": 500,
@@ -23,6 +24,18 @@ export const houYiActions={
     ]
   },
   "sources": {
+    "basic": {
+      "key": "980e5a3d4aa1fe88",
+      "sha256": "debf39800aa168d24fa434a17fa70f924b718c7d094dd8fc87dc608b12197562"
+    },
+    "triple": {
+      "key": "9f8ceed32d647461",
+      "sha256": "7542ce7e98c6e0eb780df5a98e6d6ec54c0c1dbda241abf2c4f4430a182683ad"
+    },
+    "volley": {
+      "key": "9e47788b8cff92f7",
+      "sha256": "e071128b97953d58f285aeb9c6e2014daa13e1580c52480495b7aad00efd0241"
+    },
     "spell": {
       "key": "4aad28cfd883b183",
       "sha256": "f0bf325fde6c020a7e749ec2073ebc51feb1eb268c9e39219e9bbfe012e9251e"
