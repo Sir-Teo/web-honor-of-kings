@@ -1,3 +1,5 @@
+import {sideRewards} from './portal.js'
+import {soloRewards} from './hunting.js'
 import {bossGold} from './river-rewards.js'
 import {matchSecond} from './match-clock.js'
 import {showMapReplay} from './map-replay.js'
@@ -293,12 +295,17 @@ export function riverReport(g){
     const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
     return card(b,index,pit,name,state,reward,'map-'+icon+(b.hp?'':'-down'))
   }).join('')
+  function payout(unit){
+    const base=sideRewards[unit.buff]
+    const {gold,xp}=soloRewards(g,[base])
+    return `<b class="pit-payout">${gold}g solo · ${xp} XP</b>`
+  }
   const portalState=portal.channel?'Channeling':portal.ready>=Math.min(sprite.deadUntil,600)?'Spent':portal.ready>g.time?'Ready in '+remaining(portal.ready):'Portal open'
   const clash=g.time<600?card(sprite,'sprite','Clash Lane',sprite.wild.name,
     sprite.hp?'Alive':portal.open?portalState:'Spawns in '+remaining(sprite.deadUntil),
-    portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal','map-portal'):''
+    portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):payout(sprite)+'Defeat it to open the portal','map-portal'):''
   const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
-    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 team gold · Dodge the wing gust','branch-farm')
+    falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),payout(falcon)+'Team +'+sideRewards.falcon.teamGold+'g each<br>Dodge the wing gust','branch-farm')
   const next=g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
     g.time<stormSpawn?'Tempest Dragon in '+remaining(stormSpawn):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''

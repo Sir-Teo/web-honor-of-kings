@@ -34,8 +34,25 @@ test('Fire Falcon flees, awards the team once and fires no damaging shots',()=>{
   const before=g.heroes.map(h=>h.gold)
   g.hurt(p,f,5000)
   g.heroes.forEach((h,i)=>assert.equal(h.gold,before[i]+(h.team?0:h===p?75:20)))
+  assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),['+75g'])
   g.time=180;g.tick(.1)
   assert.equal(f.hp,0)
+})
+
+test('the Falcon team grant bypasses equipment, proximity and sharing',()=>{
+  for(const distance of [6,8]){
+    const g=match(),p=g.player,killer=g.heroes[1],fallen=g.heroes[2]
+    g.time=31;g.tick(.01)
+    Object.assign(killer,g.falcon.spawn)
+    Object.assign(p,{x:g.falcon.x-distance,y:g.falcon.y,jungle:{tier:2}})
+    fallen.hp=0
+    const balances=g.heroes.map(h=>h.gold)
+    g.hurt(killer,g.falcon,5000,false,true)
+    const gold=g.heroes.map((h,i)=>h.gold-balances[i])
+    // Nearby: 55 / 1.5 × .8 × 1.2 rounds to 35, plus the flat 20.
+    assert.deepEqual(gold,distance===6?[55,68,20,20,20,0,0,0,0,0]:[20,75,20,20,20,0,0,0,0,0])
+    assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),distance===6?['+55g']:[])
+  }
 })
 
 test('only the first visitor can teleport, and a channel follows a moving minion',()=>{

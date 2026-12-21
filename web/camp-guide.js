@@ -1,6 +1,4 @@
-import {catchUpPercent,withCatchUp} from './experience.js'
-import {rewardShares} from './farming.js'
-import {monsterPayout} from './hunting.js'
+import {soloRewards} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
@@ -16,16 +14,7 @@ const icon=c=>c.wild?'wild':'golem'
 // Each member rolls its own payout. Quote the full pack at the current
 // clock and level, independent of live HP or who is standing in the fog.
 export function soloCamp(g,c){
-  const [share]=rewardShares(g,g.player,[g.player],false)
-  const bonus=catchUpPercent(g,g.player)
-  let gold=0,xp=0
-  for(const m of c.wild?.pack??[c]){
-    const base=campReward(m,g.time)
-    const earned=monsterPayout(share,base.gold,base.xp)
-    gold+=earned.gold
-    xp+=withCatchUp(earned.xp,bonus)
-  }
-  return {gold,xp:Math.round(xp*10)/10}
+  return soloRewards(g,(c.wild?.pack??[c]).map(m=>campReward(m,g.time)))
 }
 
 // Show only public openings, witnessed clears and the HP of visible

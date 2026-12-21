@@ -1,7 +1,7 @@
-import {awardXP} from './experience.js'
+import {awardXP,catchUpPercent,withCatchUp} from './experience.js'
 import {rewardHunt} from './equipment.js'
 
-import {campRadius,recipients,showFarmGold} from './farming.js'
+import {campRadius,recipients,rewardShares,showFarmGold} from './farming.js'
 
 // Camp tables include the solo last hit. Remove that bonus before
 // sharing. Round per monster, after applying each recipient's own gear.
@@ -13,15 +13,29 @@ export function monsterPayout(share,gold,xp){
   }
 }
 
-export function monsterReward(g,u,v,gold,xp){
+export function soloRewards(g,rewards){
+  const [share]=rewardShares(g,g.player,[g.player],false)
+  const bonus=catchUpPercent(g,g.player)
+  let gold=0,xp=0
+  for(const base of rewards){
+    const earned=monsterPayout(share,base.gold,base.xp)
+    gold+=earned.gold
+    xp+=withCatchUp(earned.xp,bonus)
+  }
+  return {gold,xp:Math.round(xp*10)/10}
+}
+
+export function monsterReward(g,u,v,gold,xp,teamGold=0){
+  if(teamGold)for(const h of g.heroes)if(h.team===u.team)h.gold+=teamGold
   let earned=0
   for(const share of recipients(g,u,v,false)){
     const {hero}=share
     const payout=monsterPayout(share,gold,xp)
     hero.gold+=payout.gold
     awardXP(g,hero,payout.xp)
-    if(hero===g.player&&payout.gold)showFarmGold(g,u,v,payout.gold)
-    if(hero===u)earned=payout.gold
+    const total=payout.gold+teamGold
+    if(hero===g.player&&total)showFarmGold(g,u,v,total)
+    if(hero===u)earned=total
   }
   return earned
 }

@@ -844,6 +844,7 @@ dialog:has(.gallery){
 @media(max-width:359px){.river-report{grid-template-columns:1fr}}
 .river-report article{display:grid;grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere;align-items:center;gap:.35em .6em;padding:.9em 1em;border:1px solid #7facd74d;background:linear-gradient(115deg,#1c4971a8,#091b38b0)}
 .river-report strong{font-size:1.1em;color:var(--gold)}
+.pit-payout{display:block;color:var(--gold);font-variant-numeric:tabular-nums;margin-bottom:.18em}
 .river-report small,.river-report span{grid-column:1/-1;color:#b9d1e7}
 .river-report small,.river-report [data-rally],.pit-health{display:flex;align-items:center;gap:.45em}
 .river-report img{width:2em;height:2em;object-fit:contain}
@@ -879,7 +880,7 @@ dialog:has(.gallery){
 .pit-health meter{min-width:0;flex:1;width:4em;height:1.1em}
 .pit-health meter::-webkit-meter-optimum-value{background:#e36d58}
 .pit-health meter::-moz-meter-bar{background:#e36d58}
-.river-report b{color:#96e8ff;font-size:.92em;text-align:right}
+.river-report article>b{color:#96e8ff;font-size:.92em;text-align:right}
 .results .river-clock{text-align:center;color:var(--gold);margin:.55em auto 1em}
 
 /* The 76-unit shop plate and 60-unit item slots come from Panel_Equip. */

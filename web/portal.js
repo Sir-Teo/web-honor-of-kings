@@ -6,6 +6,13 @@ import {dist} from './kits.js'
 import {open} from './nav.js'
 import {heroVoice} from './voices.js'
 
+// Personal rewards share normally. The Falcon team grant is independent
+// of gear, last hit, position and whether a hero is waiting to respawn.
+export const sideRewards={
+  falcon:{gold:55,xp:90,teamGold:20},
+  sprite:{gold:63,xp:100,teamGold:0}
+}
+
 export function setupPortal(g){
   function objective(buff,name,x,y,base,first){
     const spawn={x,y},unit=g.add(2,'neutral',spawn,base,0,0)
@@ -20,15 +27,14 @@ export function setupPortal(g){
 export function claimSide(g,u,v){
   v.aggro=null
   g.objectives.push({time:g.time,team:u.team,name:v.wild.name,by:u.hero.name})
+  const {gold,xp,teamGold}=sideRewards[v.buff]
+  monsterReward(g,u,v,gold,xp,teamGold)
   if(v===g.falcon){
     v.impact=null
     v.deadUntil=Infinity
-    monsterReward(g,u,v,55,90)
-    for(const h of g.heroes)if(h.team===u.team)h.gold+=20
-    g.notice((u.team?'Red':'Blue')+' claimed Fire Falcon · +100 team gold')
+    g.notice((u.team?'Red':'Blue')+' claimed Fire Falcon · +'+teamGold+'g each')
   }else{
     v.deadUntil=g.time+60
-    monsterReward(g,u,v,63,100)
     g.portal.open=g.time<600
     g.notice('Clash Lane portal open')
   }
