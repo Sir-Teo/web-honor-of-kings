@@ -1,3 +1,4 @@
+import {laneCover} from './bot-lane.js'
 import {dist} from './kits.js'
 import {focusBonus} from './score-signals.js'
 import {opponentLevel} from './difficulty.js'
@@ -91,7 +92,7 @@ export function midSpacing(g,u,v,d,dt){
     v.hp<v.max*.35||d>12||u.busy>g.time||u.volley||u.beam>g.time||u.moonUntil>g.time||
     focusBonus(g,u,v)||!u.ranks.some(Boolean)||u.ranks.some((rank,i)=>rank&&u.cd[i]<=g.time))return false
   if(g.heroes.some(a=>a.team===u.team&&a!==u&&a.hp&&!a.retreat&&!a.recall&&dist(a,v)<=d))return false
-  const tower=g.defenses.find(t=>t.team===u.team&&t.lane===1&&t.hp&&t.tier===3)
+  const tower=laneCover(g,u)
   if(!tower||dist(u,tower)>28||dist(v,tower)<=dist(u,tower))return false
   if(dist(u,tower)<=tower.range&&d<=u.range)return false
   const gap=Math.min(10,Math.max(u.range,v.range)+2)

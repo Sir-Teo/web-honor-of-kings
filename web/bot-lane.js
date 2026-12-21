@@ -180,11 +180,24 @@ export function towerFarm(g,u,d){
   return m
 }
 
-// Reset a losing trade at the outer tower. Mid stays close enough to
-// use its tower after the opening. Hold briefly for Recovery on arrival.
+// Use the surviving lane defenses after the opening. A hero who is already
+// behind the front tower should not run through the enemy to reach it.
+export function laneCover(g,u){
+  let cover
+  for(const d of g.defenses){
+    if(d.team!==u.team||d.lane!==u.lane||!d.hp||d.stun>g.time)continue
+    if(d.tier!==3&&g.time<240)continue
+    if(dist(u,u.spawn)+d.range<dist(d,u.spawn))continue
+    if(!cover||d.tier>cover.tier)cover=d
+  }
+  return cover
+}
+
+// Hold briefly for Recovery on arrival. Keep distant retreats on the
+// side lanes from sending a rotating hero back across the whole map.
 export function regroup(g,u,current){
   const mid=u.hero.lane==='Mid Lane'&&u.lane===1
-  if(g.time>=240&&!mid||g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy')return
+  if(g.practice||u.hero.lane==='Jungle'||opponentLevel(g,u)==='Easy')return
   if(current?.hero&&focusBonus(g,u,current))return
   const active=u.regroupUntil>g.time
   if(!active){
@@ -206,7 +219,7 @@ export function regroup(g,u,current){
     }
     if(enemies<=allies&&(u.hp>=u.max*.55||current.hp/current.max<u.hp/u.max+.2))return
   }
-  const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
+  const tower=laneCover(g,u)
   if(!tower)return
   // On PVP_16 the opposing Clash outer towers are 39 units apart.
   // A melee hero at the enemy ring is already beyond the usual cutoff.

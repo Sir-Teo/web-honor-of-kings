@@ -17,6 +17,7 @@ for(const {game,offset} of matchSamples(process.argv.includes('--all'))){
       if(i%minute===0&&checkpoints.includes(i/minute)){
         row['levelAt'+i/minute]=u.level
         row['goldAt'+i/minute]=wealth(u)
+        row['deathsAt'+i/minute]=u.deaths
       }
       // Sample both teams once a second, independent of AI orders.
       // A trip can come from a ping, a river fight or an automatic rotation.
@@ -48,6 +49,14 @@ console.table([...lanes,'All'].map(lane=>{
     stats['goldAt'+minute]=median(active.map(r=>r['goldAt'+minute]))
   }
   return stats
+}))
+console.log('Deaths by interval in drafts that reached the end of each interval')
+console.table(checkpoints.map((end,i)=>{
+  const start=checkpoints[i-1]||0
+  const active=samples.filter(row=>row['deathsAt'+end]!=null)
+  const count=rows=>rows.reduce((sum,row)=>sum+row['deathsAt'+end]-(start?row['deathsAt'+start]:0),0)
+  return {start,end,drafts:active.length/10,total:count(active),
+    ...Object.fromEntries(lanes.map(lane=>[lane,count(active.filter(row=>row.lane===lane))]))}
 }))
 const mids=samples.filter(r=>r.lane==='Mid Lane'&&r.goldAt4!=null)
 if(mids.length){

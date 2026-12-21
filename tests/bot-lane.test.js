@@ -388,3 +388,30 @@ test('roamers keep clearing on danger, slow approaches, a change of direction or
     assert.equal(lanePlan(g,r,m),undefined,state)
   }
 })
+
+test('both side lanes can use the next live tower after four minutes without running forward into a dive',()=>{
+  for(const team of [0,1])for(const lane of [0,2]){
+    const g=new Match(heroes[0])
+    const u=g.heroes.find(h=>h.team===team&&h.lane===lane&&h.hero.lane!=='Jungle'&&h.hero.lane!=='Roaming')
+    const v=g.heroes.find(h=>h.team!==team&&h.lane===lane)
+    const [high,inner,outer]=g.defenses.filter(d=>d.team===team&&d.lane===lane)
+    const dx=outer.x-inner.x,dy=outer.y-inner.y,length=Math.hypot(dx,dy)
+    Object.assign(u,{x:inner.x+dx*11/length,y:inner.y+dy*11/length,hp:u.max*.4})
+    Object.assign(v,{x:u.x+dx*3/length,y:u.y+dy*3/length})
+    g.time=300
+    assert.equal(regroup(g,u,v)?.tier,inner.tier)
+    outer.hp=0
+    assert.equal(regroup(g,u,v)?.tier,inner.tier)
+    Object.assign(v,{x:inner.x,y:inner.y})
+    assert.equal(regroup(g,u,v),undefined)
+    Object.assign(u,{x:inner.x,y:inner.y,regroupUntil:0})
+    inner.stun=g.time+1
+    assert.equal(regroup(g,u,v)?.tier,high.tier)
+    high.hp=0
+    assert.equal(regroup(g,u,v),undefined)
+    g.time+=2
+    v.x=inner.x+dx*.8
+    v.y=inner.y+dy*.8
+    assert.equal(regroup(g,u,v)?.tier,inner.tier)
+  }
+})
