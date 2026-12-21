@@ -21,19 +21,19 @@ export function roamCooldown(g,u){
   return Math.max(0,team.ready-g.time,charge-g.time)
 }
 
-export function dropGold(g,killer,v){
+export function dropGold(g,killer,v,baseGold){
   const team=killer.team
   if(!g.roaming[team]||!g.heroes.some(h=>h.team===team&&h.roam?.aura))return
-  g.roaming[team].drops.push({x:v.x,y:v.y,start:g.time,until:g.time+30})
+  g.roaming[team].drops.push({gold:Math.floor(baseGold/2),x:v.x,y:v.y,start:g.time,until:g.time+30})
 }
 
 export const pickupLimit=h=>h.roam?.aura?(h.roam.tier===3?600:450):0
-export const pickupValue=h=>Math.max(0,Math.min(24,pickupLimit(h)-(h.collected||0)))
+export const pickupRemaining=h=>Math.max(0,pickupLimit(h)-(h.collected||0))
 
 // A roamer without a combat target can take a short detour for a coin.
 // Avoid detours through walls or into hostile tower range.
 export function nearbyGold(g,u){
-  if(!pickupValue(u)||u.lastFight>g.time-3)return
+  if(!pickupRemaining(u)||u.lastFight>g.time-3)return
   let best,limit=6
   for(const drop of g.roaming[u.team].drops){
     const gap=dist(u,drop)
@@ -50,7 +50,7 @@ function collectGold(g,team,side){
     if(drop.until<=g.time)return false
     for(const h of g.heroes){
       if(h.team!==team||!h.hp||!h.roam?.aura||dist(h,drop)>2)continue
-      const amount=pickupValue(h)
+      const amount=Math.min(drop.gold,pickupRemaining(h))
       if(amount<=0)continue
       h.gold+=amount
       h.collected=(h.collected||0)+amount

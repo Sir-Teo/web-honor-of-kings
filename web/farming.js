@@ -60,7 +60,7 @@ export function rewardMinion(g,killer,m){
     return
   }
   const shares=recipients(g,killer,m,true)
-  if(!shares.some(s=>!s.hero.roam&&s.gold))dropGold(g,killer,m)
+  if(!shares.some(s=>!s.hero.roam&&s.gold))dropGold(g,killer,m,reward.gold)
   for(const {hero,gold,xp} of shares){
     if(!gold)continue
     const earned=Math.floor(reward.gold*gold)

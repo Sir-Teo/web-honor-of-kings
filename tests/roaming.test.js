@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {indexOf,purchase,quote,sell} from '../web/equipment.js'
-import {activateRoam,roamCooldown,roamDuration,roamTick,pickupValue,nearbyGold} from '../web/roaming.js'
+import {activateRoam,roamCooldown,roamDuration,roamTick,pickupRemaining,nearbyGold} from '../web/roaming.js'
 import {monsterReward} from '../web/hunting.js'
 
 function setup(id){
@@ -120,7 +120,7 @@ test('roam bots collect safe coins between fights and ignore expired or guarded 
   Object.assign(a,a.spawn)
   Object.assign(e,e.spawn)
   const drops=g.roaming[0].drops
-  drops.push({x:48,y:52,until:0},{x:47,y:53,until:30})
+  drops.push({x:48,y:52,gold:21,until:0},{x:47,y:53,gold:24,until:30})
   const coin=drops[1]
   assert.equal(nearbyGold(g,p),coin)
   p.lastFight=g.time
@@ -140,8 +140,33 @@ test('roam bots collect safe coins between fights and ignore expired or guarded 
   assert.equal(p.collected,24)
   assert.equal(g.roaming[0].drops.length,0)
   p.collected=450
-  assert.equal(pickupValue(p),0)
+  assert.equal(pickupRemaining(p),0)
   p.gold=10000
   assert.ok(purchase(p,indexOf(1724)))
-  assert.equal(pickupValue(p),24)
+  assert.equal(pickupRemaining(p),150)
+})
+
+test('unclaimed gold is half the actual minion reward, fixed at death and capped at pickup',()=>{
+  const {g,p,at}=setup(1714)
+  const spot={x:70,y:50}
+  const killer=g.add(0,'minion',spot,1,1,1)
+  const drop=gold=>{
+    const m=g.add(1,'minion',spot,1,1,1)
+    m.reward={gold,xp:40}
+    g.hurt(killer,m,10)
+  }
+  drop(35);drop(42);drop(49);drop(91);drop(120)
+  assert.deepEqual(g.roaming[0].drops.map(d=>d.gold),[17,21,24,45,60])
+  at(29)
+  const before=p.gold
+  p.x=70
+  at(29.5)
+  assert.equal(p.gold-before,167)
+  assert.equal(p.collected,167)
+  assert.equal(g.roaming[0].drops.length,0)
+  p.collected=420
+  p.x=50;drop(91)
+  p.x=70;at(29.9)
+  assert.equal(p.collected,450)
+  assert.equal(p.gold-before,197)
 })

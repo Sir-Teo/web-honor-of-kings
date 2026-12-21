@@ -16,7 +16,7 @@ import {towerHits} from './tower-hit.js'
 import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
 import {canvasStage} from './canvas-stage.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
-import {pickupValue} from './roaming.js'
+import {pickupRemaining} from './roaming.js'
 import {doubleDuration,splitElapsed} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {launchPhase} from './control.js'
@@ -1293,7 +1293,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
       ctx.restore()
     }
-    if(!fx.coins&&pickupValue(player)){
+    if(!fx.coins&&pickupRemaining(player)){
       ctx.save()
       ctx.fillStyle='#ffe38d';ctx.font='bold 13px HoK';ctx.textAlign='center'
       ctx.shadowColor='#231401';ctx.shadowBlur=3
