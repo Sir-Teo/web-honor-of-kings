@@ -4,9 +4,9 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [hero,degrees,skills] of [['Liu Shan',120,[[1,5]]],['Lu Bu',180,[[0,6],[1,8]]]]){
+    for(const [hero,degrees,skills] of [['Liu Shan',120,[[1,5]]],['Lu Bu',200,[[0,5.25]]]]){
       for(const canvas of [false,true]){
-        const mobile=canvas===(degrees===180)
+        const mobile=canvas===(degrees===200)
         const touch=mobile&&browser.browserType().name()==='chromium'
         const width=mobile?740:1280,height=mobile?320:720
         const p=await browser.newPage({viewport:{width,height},hasTouch:touch})

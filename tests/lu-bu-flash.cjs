@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await chromium.launch({channel:'chrome',args:[process.env.CANVAS==='1'?'--disable-webgl':'--enable-unsafe-swiftshader']})
   try{
     for(const [width,height,touch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -33,6 +33,7 @@ async function run(){
             const [x,y,w,h]=args
             window.blink={x:x+w/2,y:y+h/2}
           }
+          if(image.src?.endsWith('/aim-line.png')&&game.input.shape?.kind==='line')window.soulGuide=args
           return draw.call(this,image,...args)
         }
       })
@@ -60,8 +61,8 @@ async function run(){
         await page.mouse.move(width/2+100,height/2)
         await page.keyboard.down('g')
       }
-      await page.waitForFunction(()=>window.blink?.x===3.75&&castMarks().length===1)
-      const {arc,blink}=await page.evaluate(()=>({arc:castMarks()[0],blink}))
+      await page.waitForFunction(()=>window.blink?.x===3.75&&castMarks().some(m=>m.name==='aim-sector200.png'))
+      const {arc,blink}=await page.evaluate(()=>({arc:castMarks().find(m=>m.name==='aim-sector200.png'),blink}))
       assert.ok(Math.hypot(arc.x-blink.x,arc.y-blink.y)<.01)
       assert.ok(arc.name==="aim-sector200.png"&&Math.abs(arc.angle+Math.PI/2)<.01&&Math.abs(arc.r-5.25)<.01)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-flash-'+width+'.jpg'})
@@ -70,8 +71,19 @@ async function run(){
       await page.waitForFunction(()=>game.player.commonReady>0&&!game.player.halberdSlash)
       assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y,game.player.enchant>game.time,
         game.heroes[1].hp<game.heroes[1].max,game.input.preview]),[49,35,true,true,null])
+      if(touch)await drag('.spell.s1',0,-42)
+      else{
+        await page.mouse.move(width/2,height/2-100)
+        await page.keyboard.down('e')
+      }
+      await page.waitForFunction(()=>window.soulGuide)
+      // The line texture's rails occupy its central two thirds.
+      assert.deepEqual(await page.evaluate(()=>soulGuide),[-5.25,.5,10.5,7])
+      if(touch)await send('touchEnd')
+      else await page.keyboard.up('e')
+      await page.waitForFunction(()=>game.player.shield>0)
       assert.deepEqual(errors,[])
-      console.log(width,height,'Flash preview and committed sweep match at the wall')
+      console.log(width,height,'Flash preview, committed sweep and Souleater box passed')
       await page.close()
     }
   }finally{await browser.close()}
