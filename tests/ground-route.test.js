@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {clearLine,open,routeLength} from '../web/nav.js'
-import {groundRoute,crossesRing} from '../web/ground-route.js'
+import {groundRoute,crossesRing,approachLength} from '../web/ground-route.js'
 import {turns} from '../web/assets/terrain/turns.js'
 
 test('every cached corner link on PVP_16 is traversable in both directions',()=>{
@@ -92,4 +92,25 @@ test('changes to tower cover and retreat orders discard a cached detour immediat
     assert.equal(retreatPoint(g,u,to),to)
     assert.equal(u.retreatPath,null)
   }
+})
+
+test('pursuit stops on the near bank when an attack can already cross the wall',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  Object.assign(u,{x:51,y:78})
+  const enemy={x:58,y:80}
+  assert.ok(!clearLine(u,enemy))
+  const gap=dist(u,enemy)-4
+  assert.ok(Math.abs(approachLength(u,enemy,4)-gap)<1e-7)
+  assert.equal(approachLength(u,enemy,8),0)
+  g.walkTo(u,enemy,2,true,4)
+  assert.ok(Math.abs(dist(u,enemy)-4)<1e-6)
+  assert.ok(Math.abs(dist(u,{x:51,y:78})-gap)<1e-6)
+})
+
+test('the approach estimate charges for bends and excludes the final attack reach',()=>{
+  const a={x:53.509,y:78.379},b={x:79.159,y:85.342}
+  const walk=approachLength(a,b,4)
+  assert.ok(walk>27&&walk<29)
+  assert.ok(walk<routeLength(a,b))
+  assert.equal(approachLength({x:50,y:50},{x:57,y:50},.5),Infinity)
 })

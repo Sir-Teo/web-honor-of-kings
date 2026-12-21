@@ -19,7 +19,7 @@ import {dashGuide} from './dash.js'
 import {leapLanding} from './dian-wei.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
-import {crossesRing,groundRoute} from './ground-route.js'
+import {crossesRing,groundRoute,approachLength} from './ground-route.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {noteSpeed} from './cai-yan.js'
@@ -508,7 +508,7 @@ export function evadeProjectile(g,u,dt){
 
 // Step out of melee reach during a ranged attack's recovery. swingMotion
 // records the LAST release, including both hands and all three strafe pulses.
-export function kite(g,u,v,d,dt){
+export function kite(g,u,v,d,dt,wave){
   if(u.hero.id===537||!u.action?.startsWith('Atk'))return
   const t=g.time,level=opponentLevel(g,u)
   if(level==='Easy'||t>=Math.max(u.next,u.busy))return
@@ -532,14 +532,14 @@ export function kite(g,u,v,d,dt){
     g.walk(u,dir,dt,distance)
     return
   }
-  if(d>=u.range*.72)return
-  const gap=u.range*(level==='Hard'?.72:.62)-d
+  const gap=(wave?u.range-.5:u.range*(level==='Hard'?.72:.62))-d
   if(gap<=0)return
   const others=g.heroes.filter(e=>e!==v&&e.hp&&e.team!==u.team&&
     Math.hypot(e.x-u.x,e.y-u.y)<e.range+3&&!g.concealed(e,u.team))
   const away=Math.atan2(u.y-v.y,u.x-v.x)
   let best=.05,heading
-  const length=Math.min(1.2,gap)
+  const length=wave?Math.min(1.2,gap,u.range-dist(u,wave)):Math.min(1.2,gap)
+  if(length<=0)return
   for(const turn of [0,1,-1,2,-2]){
     const angle=away+turn*Math.PI/6
     const dir={x:Math.cos(angle),y:Math.sin(angle)}
@@ -630,14 +630,17 @@ export function openingGank(g,u){
     const distance=Math.hypot(e.x-u.x,e.y-u.y)
     if(distance>36||unsupported(g,u,e.x,e.y))continue
     // Leave two seconds to fight after walking into basic attack range.
-    if(distance>u.range+gankApproach*speedToward(g,u,e))continue
+    const budget=gankApproach*speedToward(g,u,e)
+    if(distance>u.range+budget)continue
     const near=h=>Math.hypot(e.x-h.x,e.y-h.y)<=15
     const partner=g.heroes.find(h=>h!==u&&h.team===u.team&&h.lane!==1&&
       h.hp>=h.max*.2&&!h.recall&&!h.retreat&&near(h))
     if(!partner)continue
     const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===partner.lane)
     if(!tower||Math.hypot(e.x-tower.x,e.y-tower.y)>25)continue
-    const cost=distance+10*e.hp/e.max
+    const walk=approachLength(u,e,u.range)
+    if(walk>budget)continue
+    const cost=walk+10*e.hp/e.max
     if(cost<score){score=cost;best=e}
   }
   if(!best)return

@@ -1,4 +1,5 @@
-import {leadAim} from './bot-combat.js'
+import {leadAim,kite} from './bot-combat.js'
+import {basicReady} from './attack-speed.js'
 import {opponentLevel,reactionTime} from './difficulty.js'
 import {dist,shieldTotal} from './kits.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -59,4 +60,28 @@ export function coverFire(g,u,order){
     if(score>best){direction=aim;best=score}
   }
   return !!direction&&g.cast(u,slot,direction)
+}
+
+// Keep a visible opponent at the far side of basic range while clearing
+// the wave. Never walk out of reach of the next last hit.
+export function farmSpacing(g,u,m,dt){
+  if(u.hero.lane!=='Farm Lane'||u.lane!==2||u.roam||g.practice||
+     m.kind!=='minion'||m.lane!==2||u.hero.range<=5||
+     basicReady(u,g.time)||!u.action?.startsWith('Atk')||
+     opponentLevel(g,u)==='Easy'||dist(u,m)>u.range)return false
+  let threat,nearest=u.range
+  for(const h of g.heroes){
+    if(h.team===u.team||!h.hp||h.hp<h.max*.25||h.stun>g.time||g.concealed(h,u.team))continue
+    const d=dist(u,h)
+    if(d>=nearest)continue
+    const track=h.observed
+    const closing=track?.speed&&track.life===h.life&&g.time-track.at<=.15&&
+      (u.x-h.x)*track.dx+(u.y-h.y)*track.dy>d*.5
+    if(!closing&&!(u.heroCombat>g.time-3))continue
+    threat=h
+    nearest=d
+  }
+  if(!threat)return false
+  kite(g,u,threat,nearest,dt,m)
+  return true
 }

@@ -30,7 +30,7 @@ import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
 import {retreatPoint,pursuitHeading,kite,kiteCamp,campApproach,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
-import {coverFire} from './bot-marksman.js'
+import {coverFire,farmSpacing} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
 import {finishDome,maim,useActive} from './active-items.js'
@@ -107,7 +107,7 @@ export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
-import {groundRoute} from './ground-route.js'
+import {groundRoute,attackEdge} from './ground-route.js'
 import {castPoint as shift,open,nearGround,dashLanding,waypoint,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './heroes.js'
 
@@ -1446,11 +1446,9 @@ export class Match{
       // near edge of attack range before planning a detour to the target.
       let next
       if(reach){
-        const gap=dist(u,goal)-reach
-        if(gap<=0)return dt
-        const v=dir(u,goal),step=gap+1e-7
-        const edge={x:u.x+v.x*step,y:u.y+v.y*step}
-        if(clearLine(u,edge)){next=edge;u.route=null}
+        next=attackEdge(u,goal,reach)
+        if(next===u)return dt
+        if(next)u.route=null
       }
       next??=waypoint(u,goal,u.hero?groundRoute:undefined)
       const limit=dist(u,next)
@@ -1780,6 +1778,7 @@ export class Match{
       this.call.waiting.set(u,t)
       return
     }
+    if(laning&&!holdLine&&v&&farmSpacing(this,u,v,dt))return
     if(plan&&v===plan.target&&!holdLine){
       if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}

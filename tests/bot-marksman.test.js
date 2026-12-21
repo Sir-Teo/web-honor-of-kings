@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {coverFire} from '../web/bot-marksman.js'
+import {coverFire,farmSpacing} from '../web/bot-marksman.js'
 import {sendSignal} from '../web/signals.js'
 
 function field(id=169){
@@ -159,5 +159,57 @@ test('a long shot leads a crossing run, locks its bearing and can be dodged',()=
     step(84)
     assert.equal(s.dy,dy)
     assert.equal(v.hp===v.max,dodge)
+  }
+})
+
+function clearing(id){
+  const {g,u,v,step}=field(id)
+  Object.assign(u,{x:48,y:50,cd:[150,150,150],commonReady:150})
+  Object.assign(v,{x:54,y:50})
+  const minion=x=>Object.assign(g.add(1,'minion',{x,y:50},5000,10,2),{lane:2})
+  const front=minion(55.5)
+  minion(60)
+  g.attack(u,front)
+  return {g,u,v,front,step}
+}
+
+test('Farm Lane marksmen keep the next shot in reach while backing off from a trade',()=>{
+  for(const id of [169,112,174]){
+    const {g,u,front,step}=clearing(id)
+    const start=u.attackAt,release=u.swingMotion.contact,due=u.next
+    u.heroCombat=start
+    const think=Match.prototype.bot.bind(g)
+    g.bot=(h,dt)=>{if(h===u)think(h,dt)}
+    let walked=false
+    for(let i=0;i<45&&u.attackAt===start;i++){
+      step(1)
+      if(g.time<release)assert.equal(u.x,48)
+      if(u.x<48)walked=true
+      assert.ok(Math.hypot(u.x-front.x,u.y-front.y)<=u.range+1e-8)
+    }
+    assert.ok(walked)
+    assert.ok(front.hp<front.max)
+    assert.ok(u.attackAt>=due&&u.attackAt<due+1/30)
+    assert.ok(g.shots.some(s=>s.u===u&&s.v===front))
+  }
+})
+
+test('only a visible approach or a recent exchange displaces a marksman from a wave',()=>{
+  for(const mode of ['closing','stale','hidden','retreating','stunned','weak','different life','practice','easy','off lane','ready']){
+    const {g,u,v,front}=clearing(169)
+    g.time=u.swingMotion.contact+.05
+    v.observed={speed:4,dx:-1,dy:0,life:v.life,at:g.time}
+    if(mode==='stale')v.observed.at-=.2
+    if(mode==='hidden')g.concealed=h=>h===v
+    if(mode==='retreating')v.observed.dx=1
+    if(mode==='stunned')v.stun=g.time+1
+    if(mode==='weak')v.hp=v.max*.2
+    if(mode==='different life')v.observed.life--
+    if(mode==='practice')g.practice=true
+    if(mode==='easy'){g.difficulty='Easy';g.player=v}
+    if(mode==='off lane')u.lane=0
+    if(mode==='ready')u.busy=u.next=0
+    assert.equal(farmSpacing(g,u,front,1/30),mode==='closing',mode)
+    assert.equal(u.x<48,mode==='closing',mode)
   }
 })

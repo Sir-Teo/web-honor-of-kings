@@ -72,3 +72,37 @@ export function groundRoute(start,end,avoid){
   }
   return avoid?[]:path
 }
+
+// Basic attacks can cross a bank. Only the walking portion needs open ground.
+export function attackEdge(from,to,reach,d=length(from,to)){
+  if(d<=reach)return from
+  const step=d-reach+1e-7
+  const edge={x:from.x+(to.x-from.x)/d*step,y:from.y+(to.y-from.y)/d*step}
+  if(clearLine(from,edge))return edge
+}
+
+// Estimate a pursuit using the same turns and range check as walkTo.
+// Recheck at each bend because the remaining walk may now be clear.
+export function approachLength(from,to,reach){
+  let d=length(from,to)
+  if(attackEdge(from,to,reach,d))return Math.max(0,d-reach)
+  const path=groundRoute(from,to)
+  let walked=0
+  for(let i=path.length-1;i>=0;i--){
+    const next=path[i],leg=length(from,next)
+    if(!leg)continue
+    // A bend can take us through the attack circle even when both
+    // endpoints are outside. Stop at the first intersection.
+    const along=((to.x-from.x)*(next.x-from.x)+(to.y-from.y)*(next.y-from.y))/leg
+    const square=reach*reach-d*d+along*along
+    if(along>0&&square>=0){
+      const entry=along-Math.sqrt(square)
+      if(entry<=leg+1e-8)return walked+entry
+    }
+    walked+=leg
+    from=next
+    d=length(from,to)
+    if(attackEdge(from,to,reach,d))return walked+Math.max(0,d-reach)
+  }
+  return Infinity
+}

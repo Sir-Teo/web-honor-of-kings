@@ -88,3 +88,19 @@ test('a jungler budgets travel time before signaling and can join after the slow
   assert.equal(openingGank(g,j),enemy)
   assert.equal(gankPing(g)?.heroTarget,enemy)
 })
+
+test('the river bank can put an apparently close target beyond the seven-second approach budget',()=>{
+  const {g,jungler:j,enemy,friend}=situation()
+  Object.assign(j,{x:53.509,y:78.379,speed:3.6})
+  Object.assign(enemy,{x:79.159,y:85.342})
+  Object.assign(friend,{x:75,y:88})
+  const budget=7*g.walkSpeed(j)
+  assert.ok(Math.hypot(j.x-enemy.x,j.y-enemy.y)-j.range<budget)
+  assert.equal(openingGank(g,j),undefined)
+  assert.ok(!j.ganked)
+  assert.equal(gankPing(g),undefined)
+  // Crossing the bank reduces the walk. The bot still has its signal.
+  Object.assign(j,{x:55.9,y:82.5})
+  assert.equal(openingGank(g,j),enemy)
+  assert.equal(gankPing(g).heroTarget,enemy)
+})
