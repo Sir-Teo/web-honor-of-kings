@@ -39,10 +39,23 @@ export function lanePlan(g,u,current){
   if(!best)return
   // Don't chase a laner past a wave while the first ultimate is at stake.
   // A ranged hero can step up between attacks to share both back ranks.
-  if(back&&u.range>5&&u.hp>=u.max*.55&&!ready&&dist(u,best)<=reach&&
-    !g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,back)<=d.range&&!covered(g,d)))
-    return {target:best,collect:back}
+  if(back&&u.range>5&&u.hp>=u.max*.55&&!ready&&
+    !g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,back)<=d.range&&!covered(g,d))){
+    if(dist(u,best)<=reach)return {target:best,collect:back}
+    // When only the enemy hero is in range, close the gap to the wave
+    // during recovery if the entire step fits inside friendly cover.
+    if(current.hero&&dist(u,current)<=reach&&canCollectUnderTower(g,u,backRange))
+      return {target:current,collect:back}
+  }
   if(!current.hero||dist(u,best)<=reach||dist(u,current)>reach)return {target:best}
+}
+
+function canCollectUnderTower(g,u,distance){
+  const travel=distance-(laneShareRadius-.5)
+  const protectedStep=g.defenses.some(d=>d.hp&&d.kind==='tower'&&d.team===u.team&&d.lane===u.lane&&
+    !(d.stun>g.time)&&dist(u,d)+travel<=d.range)
+  if(!protectedStep)return false
+  return !g.heroes.some(h=>h.hp&&h.team!==u.team&&dist(u,h)<travel+Math.max(4,u.range*.55)&&!g.concealed(h,u.team))
 }
 
 // A retreat can start before Healing Dew has paid all five pulses. Recheck

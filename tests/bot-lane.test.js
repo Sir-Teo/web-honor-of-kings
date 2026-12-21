@@ -150,3 +150,31 @@ test('a recovering laner interrupts its own Recall only for a safe wave beneath 
     }
   }
 })
+
+test('a marksman trading under tower walks into range of a lone caster between shots',()=>{
+  for(const mode of ['safe','close','disabled','edge','damaged','hidden','focus']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    Object.assign(tower,{x:mode==='edge'?40:46,y:50,stun:mode==='disabled'?81:0})
+    for(const d of g.defenses)if(d.team!==u.team)d.hp=0
+    enemy.x=58.9
+    const m=creep(61.5,500)
+    const other=g.heroes[6]
+    if(mode==='close'||mode==='hidden')Object.assign(other,{x:53,y:50})
+    if(mode==='damaged')u.hp=u.max*.5
+    if(mode==='focus')g.focusCall={target:enemy,life:enemy.life,until:90}
+    g.concealed=h=>h===other&&mode==='hidden'
+    u.next=81
+    const before=dist(u,m)
+    for(let i=0;i<25;i++){
+      g.bot(u,1/30)
+      g.time+=1/30
+    }
+    if(mode==='safe'||mode==='hidden'){
+      assert.ok(dist(u,m)<=10,mode)
+      assert.ok(dist(u,tower)<=tower.range)
+      g.hurt(tower,m,2000)
+      assert.ok(u.xp>0)
+    }else assert.ok(dist(u,m)>=before,mode)
+  }
+})
