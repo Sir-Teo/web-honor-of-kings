@@ -158,7 +158,11 @@ export function regroup(g,u,current){
     if(enemies<=allies&&(u.hp>=u.max*.55||current.hp/current.max<u.hp/u.max+.2))return
   }
   const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
-  if(!tower||dist(u,tower)>30)return
+  if(!tower)return
+  // On PVP_16 the opposing Clash outer towers are 39 units apart.
+  // A melee hero at the enemy ring is already beyond the usual cutoff.
+  if(dist(u,tower)>30&&!g.defenses.some(d=>d.team!==u.team&&d.lane===u.lane&&
+    d.tier===3&&d.hp&&dist(u,d)<=d.range+u.range+1.2))return
   // Stay free to defend the tower when the enemy follows into range.
   if(current&&dist(tower,current)<=tower.range)return
   if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/speedToward(g,u,tower)+2)

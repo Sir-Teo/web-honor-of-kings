@@ -262,3 +262,22 @@ test('Dew never draws a retreating laner through a visible dive or late into a w
     assert.equal(laneDew(g,u),mode==='hidden'?drop:undefined,mode)
   }
 })
+
+test('losing Clash laners can leave the far outer tower on both sides of the APK map',()=>{
+  const g=new Match(heroes[0])
+  g.time=95
+  for(const team of [0,1]){
+    const u=g.heroes.find(h=>h.team===team&&h.hero.lane==='Clash Lane')
+    const foe=g.heroes.find(h=>h.team!==team&&h.hero.lane==='Clash Lane')
+    const outer=side=>g.defenses.find(d=>d.lane===0&&d.tier===3&&d.team===side)
+    const home=outer(team),far=outer(1-team)
+    const gap=far.range+.6
+    Object.assign(u,{x:team?far.x:far.x-gap,y:team?far.y-gap:far.y,hp:u.max*.4})
+    Object.assign(foe,{x:u.x,y:u.y,hp:foe.max})
+    assert.ok(dist(u,home)>30&&dist(u,far)>far.range)
+    assert.ok(regroup(g,u,foe)===home)
+    assert.ok(u.regroupUntil>g.time)
+    Object.assign(u,{x:50,y:50,regroupUntil:0})
+    assert.equal(regroup(g,u,foe),undefined)
+  }
+})
