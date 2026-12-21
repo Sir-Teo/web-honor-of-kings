@@ -5,15 +5,22 @@ from export import source, texture, sources, UnityPy, hero_program, out, json
 
 
 def export_control_surfaces():
-    # Hero_Hurt materials reference the maps as dissolve textures. Both
+    # Hero_Hurt materials reference the maps as dissolve textures. All three
     # battle body programs have the same _EffectTex sampling sequence.
-    for label,key in [('hero-outline/shader','6da128789fa09866'),('hero-light/shader','81a872d233f8a584')]:
+    for label,key in [('hero-outline/shader','6da128789fa09866'),('hero-light/shader','81a872d233f8a584'),
+                      ('hero-light/wing-shader','c80007369abf3adf')]:
         _,program=hero_program(label,key)
         assert b'.zw = in_TEXCOORD0.xy;' in program
         uv=re.search(rb'(\w+\.xy) = vs_TEXCOORD0.zw \+ vs_TEXCOORD0.zw;',program)
         sample=re.search(rb'(\w+\.xyz) = texture\(_EffectTex, '+re.escape(uv[1])+rb'\).xyz;',program[uv.start():])
         assert program.count(b' * '+sample[1]+b';',uv.start(),uv.start()+250)==2
         assert b'_EffectTexScale' in program and b'_EffectFactor' in program
+        if b'_LightTex' in program:
+            # Reflections and emission contribute to the skin before
+            # blending the mineral lit only by the incident light.
+            assert program.index(b'textureLod(_HeroMatCup,') < uv.start()
+            assert b'u_xlat16_5.xyz * '+sample[1]+b';' in program[uv.start():uv.start()+250]
+            assert b'vec3(_EffectFactor)' in program[uv.start():uv.start()+550]
     style=dict(tiles=2)
     # Material -> texture records are exact references. The detached .resS
     # streams are selected visually from the 8192-byte ETC2 candidates.

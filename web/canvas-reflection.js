@@ -50,7 +50,7 @@ const display=Uint8Array.from({length:4097},(_,i)=>{
 const mask=new Float32Array(4),low=new Float32Array(4),high=new Float32Array(4)
 const vary=new Float32Array(6),rgb=new Float32Array(3)
 
-export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B){
+export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B,mineral,amount){
   i*=6;j*=6;k*=6
   for(let n=0;n<6;n++)vary[n]=r*data[i+n]+u*data[j+n]+v*data[k+n]
   if(texture)sample(mask,texture.rgba,texture.w,tx,ty)
@@ -79,7 +79,9 @@ export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B){
     const reflection=(metal*albedo+base)*(ambient*50*environment*env*env+sun*spec)
     const glow=n===0?light.glow.r:n===1?light.glow.g:light.glow.b
     const color=albedo*(diffuse*(sun+ambient)+mask[2]*glow)+reflection
-    rgb[n]=display[Math.min(4096,Math.round(color*outline.cloud[n]*4096))]
+    const skin=color*outline.cloud[n]
+    const result=mineral?skin*(1-amount)+(sun+ambient)*mineral[n]*amount:skin
+    rgb[n]=display[Math.min(4096,Math.round(result*4096))]
   }
   return rgb
 }

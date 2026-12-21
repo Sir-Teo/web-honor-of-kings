@@ -10,6 +10,7 @@ import {NearestFilter,RepeatWrapping,AdditiveBlending,FrontSide,SRGBColorSpace} 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
 const filtered=new Float32Array(3)
+const mineralSample=new Float32Array(3)
 const skinLights=new WeakMap()
 const cloudTints=new Map()
 function cloudTint(rgb){
@@ -355,12 +356,17 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         if(surface){
           const sx=maskX*controlStyle.tiles*128-.5,sy=maskY*controlStyle.tiles*128-.5
-          R=mineral(R,surface,frame.amount,sx,sy,0)
-          G=mineral(G,surface,frame.amount,sx,sy,1)
-          B=mineral(B,surface,frame.amount,sx,sy,2)
+          if(reflection){
+            for(let n=0;n<3;n++)mineralSample[n]=(repeat128(surface,sx,sy,n)/255)**2
+          }else{
+            R=mineral(R,surface,frame.amount,sx,sy,0)
+            G=mineral(G,surface,frame.amount,sx,sy,1)
+            B=mineral(B,surface,frame.amount,sx,sy,2)
+          }
         }
         if(reflection){
-          const rgb=reflectPixel(mapped,texture,reflection,i,j,k,r,u,v,maskX,maskY,R,G,B)
+          const rgb=reflectPixel(mapped,texture,reflection,i,j,k,r,u,v,maskX,maskY,R,G,B,
+            surface&&mineralSample,frame.amount)
           R=rgb[0];G=rgb[1];B=rgb[2]
         }
         if(light){
