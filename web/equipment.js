@@ -340,12 +340,15 @@ const lanePlans=Object.fromEntries([169,112,174,142,106,109,152,110,166,123,117,
 // Both Popular Kaizer pages require Smite. Keep the lane opening separate
 // so a Flash build can finish boots and Meteor before its first major item.
 lanePlans[193]=[1422,1137,1327,1134,11311,1125]
+const junglePlans=Object.fromEntries([538,167,153,129,193].map(id=>['Jungle'+id,firstBuild(id)]))
+const roamPlans=Object.fromEntries([105,114,184,118].map(id=>['Roam'+id,firstBuild(id)]))
 function rolePlan(hero,common){
   const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
   const jungle=common?common==='smite':hero.lane==='Jungle'
+  if(jungle&&junglePlans['Jungle'+hero.id])return 'Jungle'+hero.id
   if(jungle)return magic?'JungleMagic':hero.role==='Tank'?'JungleTank':'Jungle'
   if(hero.lane==='Roaming'){
-    if(hero.id===105)return 'LianPo'
+    if(roamPlans['Roam'+hero.id])return 'Roam'+hero.id
     if(hero.role==='Tank')return 'RoamTank'
     if(magic)return 'RoamSupport'
     return hero.role==='Marksman'?'RoamMarksman':'RoamPhysical'
@@ -354,9 +357,8 @@ function rolePlan(hero,common){
   return hero.id===537?'Mage':hero.role
 }
 const defaults={
-  ...lanePlans,
+  ...lanePlans,...junglePlans,...roamPlans,
   RoamTank:[1724,1422,1333,1335,1341,1347],
-  LianPo:[1724,1422,1333,1335,1328,1347],
   RoamSupport:[1747,1423,1226,1325,1231,1232],
   RoamPhysical:[1723,1422,1131,1132,1327,1335],
   RoamMarksman:[1723,1425,1133,1136,1155,1132],
@@ -370,22 +372,27 @@ const defaults={
   Fighter:[1421,1131,11311,1132,1325,1323],
   Assassin:[1425,1137,1133,1134,1138,1127]
 }
-// Buy a starter and basic boots before completing the six items shown in
-// Team setup. Each opener feeds the first recipes in its role's plan.
-// The individual lane plans lead with boots. Follow their
-// recipes directly to match Quick Buy from the first 300 gold.
+// Keep the six final slots in the same order as the Popular page. Derive
+// the starter and tier two from the actual role item, including off-role picks.
 const openers={
-  RoamTank:[1701,1714,1411],LianPo:[1701,1714,1411],
-  RoamSupport:[1701,1711,1411],RoamPhysical:[1701,1711,1411],RoamMarksman:[1701,1711,1411],
-  JungleMagic:[1511,1521,1411],JungleTank:[1511,1522,1411],Jungle:[1511,1523,1411],
   Support:[1211,1411,1214],Mage:[1211,1411,1214],
   Tank:[1311,1411,1325],Marksman:[1111,1411,1121],Fighter:[1111,1411,1122],Assassin:[1111,1411,1124]
 }
-const lateUpgrades={RoamTank:1351,LianPo:1350,152:1242,Marksman:1156,169:1156,174:1156,537:1156,117:1157,123:1157,193:1157,Fighter:1157}
+const lateUpgrades={RoamTank:1351,Roam105:1351,Roam114:1350,Jungle129:1157,152:1242,Marksman:1156,169:1156,174:1156,537:1156,117:1157,123:1157,193:1157,Fighter:1157}
+const roleOrders={}
 const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
-  const plan=[...(openers[role]??[]),...ids]
-  if(lateUpgrades[role])plan.push(lateUpgrades[role])
-  return [role,plan.map(indexOf)]
+  const gear=items[indexOf(ids[0])]
+  let plan
+  if(gear.jungle||gear.roam){
+    const second=gear.recipe[0],starter=items[indexOf(second)].recipe[0]
+    // Keep tier two's camp income through boots and two core items. The
+    // third tier uses the same component credit after those purchases.
+    const [final,boots,firstCore,secondCore,...rest]=ids
+    const order=gear.jungle?[boots,firstCore,secondCore,final,...rest]:ids
+    plan=[starter,second,1411,...order]
+    roleOrders[role]=plan
+  }else plan=[...(openers[role]??[]),...ids]
+  return [role,[...plan,...(lateUpgrades[role]?[lateUpgrades[role]]:[])].map(indexOf)]
 }))
 
 export function botUpgrade(hero,common,item){
@@ -415,7 +422,12 @@ export function autoBuy(u){
   const deal=quote(u,i)
   if(!deal.allowed)return
   const [offer]=purchaseChoices(u,{i,deal},1)
-  if(offer&&purchase(u,offer.i)&&offer.i===i)u.buildStep++
+  if(offer&&purchase(u,offer.i)&&offer.i===i){
+    u.buildStep++
+    // Dian Wei and Kaizer already own Spikemail when Pure Sky arrives.
+    // Use the active the bot will upgrade, leaving player choices alone.
+    if(actives[items[i].id]&&botUpgrade(u.hero,u.common,items[i]))u.activeItem=items[i].id
+  }
 }
 
 export function validBuild(ids){
@@ -498,29 +510,13 @@ export function nextBuildItem(u,ids){
   return next
 }
 
-// A full role recipe also contains cheap damage or HP parts. Buying those
-// while saving for tier two can delay monster rewards and movement by minutes.
-// Share the bot opener only on recommended Jungle and Roaming plans.
-function openingTarget(u,ids){
-  if(ids.length!==6||!u.hero||u.botBuild)return
-  const first=indexOf(ids[0])
-  if((!items[first]?.jungle&&!items[first]?.roam)||u.bag.includes(first))return
-  if((u.jungle||u.ownedRoam)?.tier>=2&&u.bag.some(i=>items[i].stats.move))return
-  const role=rolePlan(u.hero,u.common)
-  if(!openers[role]||!ids.every((id,i)=>id===defaults[role][i]))return
-  for(const id of openers[role]){
-    const i=indexOf(id)
-    if(u.bag.includes(i))continue
-    // An upgraded item can replace its starter. The shop already rules
-    // out duplicate role items, a second pair of boots and full bags.
-    const deal=quote(u,i)
-    if(deal.allowed&&!deal.swap)return {i,deal}
-  }
-}
-
+// A manual preorder has already taken precedence. Custom six-item plans
+// use their chosen sequence. Only the recommended plans stage role upgrades.
 function buildTarget(u,ids,status){
-  const opening=openingTarget(u,ids)
-  if(opening)return opening
+  if(ids.length===6&&u.hero){
+    const role=rolePlan(u.hero,u.common)
+    if(roleOrders[role]&&ids.every((id,i)=>id===defaults[role][i]))ids=roleOrders[role]
+  }
   const held=u.bag.slice()
   for(const id of ids){
     const i=indexOf(id),slot=held.indexOf(i)

@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {firstBuild} from '../web/popular-loadouts.js'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,autoBuy,purchase,preorder,buildFor,quickStatus,recommend,nextBuildItem,advancePurchase} from '../web/equipment.js'
+import {items,indexOf,wealth,autoBuy,purchase,preorder,buildFor,quickStatus,recommend,nextBuildItem,advancePurchase} from '../web/equipment.js'
 
 function pair(hero,lane){
   const g=new Match(hero)
@@ -35,7 +36,7 @@ for(const lane of ['Jungle','Roaming']){
       }
       assert.deepEqual(log,jungle?[[300,1511],[700,second],[950,1411]]:
         [[300,1701],[600,1311],[850,second],[1100,1411]])
-      assert.equal(quickStatus(player,ids).target,indexOf(ids[0]))
+      assert.equal(quickStatus(player,ids).target,indexOf(ids[jungle?1:0]))
       assert.equal(ids.length,6)
     }
   })
@@ -56,7 +57,7 @@ test('early jungle purchases respect manual preorders, custom recipes and full-p
   p.gold=250
   assert.deepEqual(recommend(p,ids),{i:indexOf(1411),cost:250})
   assert.ok(purchase(p,indexOf(1411)))
-  assert.equal(quickStatus(p,ids).target,indexOf(1425))
+  assert.equal(quickStatus(p,ids).target,indexOf(1422))
 })
 
 test('auto-buy saves for the same 450 gold knife upgrade, then the 250 gold boots',()=>{
@@ -125,4 +126,51 @@ test('recommended player and bot builds spend the same opening income across the
       a.gold+=25;b.gold+=25
     }
   }
+})
+
+test('the recommended six slots match Popular in the original role, including Kaizer with Smite',()=>{
+  for(const h of heroes){
+    const spell=h.lane==='Jungle'||h.id===193?'smite':'flash'
+    assert.deepEqual(buildFor(h,null,spell),firstBuild(h.id),h.name)
+  }
+})
+
+test('Ying keeps lane income separate until 4:00 while building defenses and pierce on tier two',()=>{
+  const g=new Match(heroes.find(h=>h.id===538),{arcana:{}})
+  const [p,laner]=g.heroes
+  const ids=buildFor(p.hero,null,p.common)
+  const buy=(gold,id)=>{
+    p.gold+=gold
+    const status=quickStatus(p,ids)
+    assert.equal(items[status.target].id,id)
+    assert.ok(purchase(p,status.offers[0].i))
+    assert.equal(p.gold,id===1511?50:0)
+  }
+  buy(0,1511)
+  // The first purchase leaves 50 of the starting 300.
+  buy(400,1523)
+  buy(250,1411)
+  buy(450,1422)
+  assert.ok(Math.abs(p.speed-4.73)<1e-8)
+  buy(2040,1534)
+  assert.equal(wealth(p),3440)
+  assert.equal(p.jungle.tier,2)
+  for(const u of [p,laner])Object.assign(u,{x:50,y:50})
+  const finish=()=>{
+    const m=g.add(1,'minion',laner,1,1,1)
+    m.reward={gold:100,xp:100}
+    g.hurt(laner,m,10000)
+  }
+  g.time=240-1/30
+  finish()
+  assert.deepEqual([p.gold,laner.gold],[0,450])
+  g.time=240
+  finish()
+  assert.deepEqual([p.gold,laner.gold],[80,580])
+  buy(2010,1137)
+  assert.equal(wealth(p),5530)
+  assert.equal(p.jungle.tier,2)
+  buy(1460,1533)
+  assert.equal(wealth(p),6990)
+  assert.equal(p.jungle.tier,3)
 })

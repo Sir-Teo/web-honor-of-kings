@@ -6,6 +6,13 @@ import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus} from '../web/equipment.js'
 
+// A tier-two jungle item stays in the bag until boots and both core
+// pieces are complete. Only then does it become the first advertised item.
+function completed(plan){
+  const [gear,boots,first,second,...rest]=plan
+  return items[indexOf(gear)].jungle?[boots,first,second,gear,...rest]:plan
+}
+
 function shopper(h=heroes[0]){
   const p=new Match(h).player
   p.gold=50000
@@ -170,7 +177,7 @@ test('quick buy completes all role builds with incremental income',()=>{
       assert.ok(purchase(p,offer.i))
       assert.equal(before-p.gold,offer.cost)
     }
-    assert.deepEqual(p.bag,plan.map(indexOf),h.name)
+    assert.deepEqual(p.bag,completed(plan).map(indexOf),h.name)
     assert.equal(recommend(p,plan),null)
   }
 })
@@ -293,9 +300,9 @@ test('bots finish the same six items as the shop across every lane and Smite ove
         u.gold+=100
         autoBuy(u)
       }
-      assert.deepEqual(u.bag.map(i=>items[i].id),plan,label)
+      assert.deepEqual(u.bag.map(i=>items[i].id),completed(plan),label)
       const purchases=u.buildLog.map(row=>items[row.item].id)
-      assert.deepEqual(purchases.filter(id=>plan.includes(id)),plan,label)
+      assert.deepEqual(purchases.filter(id=>plan.includes(id)),completed(plan),label)
       assert.equal(u.gold,18000-plan.reduce((n,id)=>n+items[indexOf(id)].price,0),label)
       assert.equal(!!u.roam,lane==='Roaming'&&common!=='smite',label)
       const magic=hero.id===537||['Mage','Support'].includes(hero.role)
@@ -350,7 +357,7 @@ test('uneven bot income finishes every recipe with exact gold and no stranded co
       assert.ok(u.bag.length<=6&&u.gold>=0)
     }
     assert.equal(u.gold,0,h.name)
-    assert.deepEqual(u.bag,plan.map(indexOf),h.name)
+    assert.deepEqual(u.bag,completed(plan).map(indexOf),h.name)
   }
 })
 

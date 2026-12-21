@@ -112,7 +112,10 @@ test('every hero can finish their quick-buy plan without extra purchases',()=>{
     p.gold=50000
     const ids=matchBuild(p,{})
     for(let i=0;i<40;i++)advancePurchase(p,ids,5*i)
-    assert.deepEqual(p.bag,ids.map(indexOf),h.name)
+    const [role,boots,core1,core2,...rest]=ids
+    const expected=h.lane==='Jungle'?[boots,core1,core2,role,...rest]:ids
+    assert.deepEqual(p.bag,expected.map(indexOf),h.name)
+    assert.equal(p.gold,50000-ids.reduce((n,id)=>n+items[indexOf(id)].price,0),h.name)
     assert.equal(p.autoOrder,null)
   }
 })

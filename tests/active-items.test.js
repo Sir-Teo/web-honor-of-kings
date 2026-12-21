@@ -133,7 +133,7 @@ test('melee Sunpool grants speed and Precision without extra hits or duplicate P
 })
 
 test('fighters, marksmen and roaming tanks complete their build before upgrading at twenty minutes',()=>{
-  for(const [id,base,upgrade] of [[117,11311,1157],[123,11311,1157],[537,1141,1156],[169,1141,1156],[105,1328,1350],[114,1341,1351]]){
+  for(const [id,base,upgrade] of [[117,11311,1157],[123,11311,1157],[537,1141,1156],[169,1141,1156],[105,1341,1351],[114,1328,1350],[129,11311,1157],[193,11311,1157]]){
     const p=new Match(heroes.find(h=>h.id===id)).player
     p.gold=50000
     for(let n=0;n<20;n++)autoBuy(p)

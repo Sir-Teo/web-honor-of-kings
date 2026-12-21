@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {commonSkills} from '../web/common.js'
 import {count} from '../web/arcana.js'
-import {nextBuildItem,purchase,validBuild,items} from '../web/equipment.js'
+import {nextBuildItem,purchase,validBuild,items,indexOf} from '../web/equipment.js'
 import {Match} from '../web/game.js'
 import {applyLoadout,loadoutPages,matchBuild} from '../web/loadouts.js'
 import {popularLoadouts} from '../web/popular-loadouts.js'
@@ -24,13 +24,21 @@ for(const hero of heroes)test(hero.name+' has two complete, purchasable Popular 
     player.gold=50000
     const plan=matchBuild(player,settings)
     assert.deepEqual(plan,builds[id])
-    for(const id of plan){
+    // With enough money to buy any item outright, the recommended
+    // pages still open through their role upgrades. Other pages keep
+    // the manual slot order.
+    const [role,boots,core1,core2,...rest]=plan
+    const order=plan.join()!==options[0].builds[id].join()?plan:
+      role===1533?[1511,1523,1411,boots,core1,core2,role,...rest]:
+      items[indexOf(role)].roam?[1701,items[indexOf(role)].recipe[0],1411,...plan]:plan
+    for(const id of order){
       const {offer}=nextBuildItem(player,plan)
       assert.equal(items[offer.i].id,id)
       assert.ok(purchase(player,offer.i))
     }
     assert.equal(nextBuildItem(player,plan),null)
-    assert.equal(player.bag.length,6)
+    assert.deepEqual(player.bag.map(i=>items[i].id).sort(),plan.slice().sort())
+    assert.equal(player.gold,50000-plan.reduce((n,id)=>n+items[indexOf(id)].price,0))
   }
 })
 

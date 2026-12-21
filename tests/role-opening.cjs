@@ -7,6 +7,7 @@ async function run(){
     for(const [width,height,touch] of [[1280,720,false],[740,320,true],[390,844,true]]){
       for(const [hero,opening,next,cost] of [
         ['Ying',[['Hunting Knife',250]],'Relentless Blade',450],
+        ['Wukong',[['Hunting Knife',250],['Relentless Blade',450],['Boots of Speed',250]],'Shadow Boots',450],
         ['Lian Po',[['Knowledge Gem',300],['Ruby',300]],'Guardian',250],
         ['Kaizer',[['Boots of Speed',250]],'Resistance Boots',450]
       ]){
@@ -47,10 +48,20 @@ async function run(){
         const before=await p.evaluate(()=>game.player.speed)
         await buy(next,cost)
         if(hero==='Kaizer')await buy('Meteor',760)
-        else await buy('Boots of Speed',250)
+        else if(hero!=='Wukong')await buy('Boots of Speed',250)
         const equipped=await p.evaluate(()=>({count:game.player.bag.length,speed:game.player.speed}))
         assert.equal(equipped.count,2)
         assert.ok(equipped.speed>before)
+        if(hero==='Wukong'||hero==='Ying'){
+          if(hero==='Ying')await buy('Resistance Boots',450)
+          const [first,second]=hero==='Wukong'?['Eternity Blade','Shadow Ripper']:["Dragon's Rage",'Axe of Torment']
+          const price=async name=>p.evaluate(async name=>(await import('./equipment.js')).items.find(item=>item.name===name).price,name)
+          await buy(first,await price(first))
+          await buy(second,await price(second))
+          assert.equal(await p.evaluate(()=>game.player.jungle.tier),2)
+          await buy('Rapacious Bite',1460)
+          assert.equal(await p.evaluate(()=>game.player.jungle.tier),3)
+        }
         assert.deepEqual(errors,[])
         console.log(width,hero,next,before,'to',equipped.speed)
         await p.close()
