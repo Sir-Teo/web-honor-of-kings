@@ -18,6 +18,7 @@ const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&
 export const strafeOrigin=muzzles[0]
 export const bursts=[strafeOrigin,muzzles[6],muzzles[12]]
 const strafeInterval=.15
+export const strafeDelay=(duration,n)=>duration*strafeOrigin[0]/strafeOrigin[1]+n*strafeInterval
 
 // The firing lane stays fixed through recoil and forced displacement.
 export function strafeFrame(u,t,now){
@@ -54,7 +55,7 @@ export function suppress(g,u){
     return false
   }
   u.action='Atk3'
-  const windup=(u.busy-u.attackAt)*strafeOrigin[0]/strafeOrigin[1]
+  const windup=strafeDelay(u.busy-u.attackAt,0)
   const last=windup+2*strafeInterval
   swingRelease(u,g.time+last)
   const motion=u.swingMotion

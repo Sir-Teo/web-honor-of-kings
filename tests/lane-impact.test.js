@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {impactDelay,laneForecast,lastHitHint} from '../web/lane-impact.js'
+import {impactDelay,laneContacts,laneForecast,lastHitHint} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
 import {tickRate} from '../web/match-clock.js'
 import {lastHitDamage} from '../web/strikes.js'
@@ -182,4 +182,102 @@ test('the player hint only predicts incoming damage within immediate attack rang
   assert.equal(lastHitHint(g,m),true)
   m.immune=3
   assert.equal(lastHitHint(g,m),false)
+})
+
+const bursts=[
+  [112,{barrage:true},3],[152,{hits:2},3],[174,{nextBolt:5},2],
+  [538,{stacks:1,willUntil:5},4],[538,{stacks:2,willUntil:5},3]
+]
+
+function burst(id,buffs,speed=0){
+  const {g,u,m,d}=setup(id)
+  Object.assign(u,buffs)
+  u.bonus.speed=speed
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  const shoot=(tick,amount)=>g.shots.push({u:tower,v:m,life:m.life,x:m.x-tick+.25,y:m.y,speed:tickRate,damage:amount})
+  const {at,early}=laneContacts(g,u,m,d)
+  const run=()=>{
+    const hits=[],hurt=g.hurt.bind(g)
+    g.hurt=(source,target,...args)=>{
+      if(source===u&&target===m)hits.push(Math.round(g.time*tickRate))
+      return hurt(source,target,...args)
+    }
+    g.attack(u,m)
+    for(let i=0;i<30;i++)g.tick(1/tickRate)
+    return hits
+  }
+  return {g,u,m,d,shoot,at,early,run}
+}
+
+test('each burst contact follows the actual hand, icicle, muzzle or spear at all attack rates',()=>{
+  for(const [id,buffs,count] of bursts)for(const speed of [0,40,100,200]){
+    const {at,run,u}=burst(id,buffs,speed)
+    assert.equal(at.length,count)
+    assert.deepEqual(run(),at,u.hero.name+' +'+speed)
+  }
+})
+
+test('an allied tower landing between strikes can give or take the last hit without changing the previewed state',()=>{
+  for(const [id,buffs] of bursts)for(const outcome of ['first','tower','later']){
+    const {g,u,m,d,shoot,at,early,run}=burst(id,buffs)
+    const full=lastHitDamage(g,m)
+    m.hp=outcome==='first'?1:outcome==='tower'?full*.95:full+10
+    shoot(at[0]+(early?0:1),outcome==='tower'?full:20)
+    const before=JSON.stringify([g.seed,u,m,g.shots])
+    const forecast=laneForecast(g,u,m,d)
+    const finish=outcome!=='tower'
+    const label=u.hero.name+' '+outcome
+    assert.equal(forecast.hp>0&&forecast.hp<=forecast.damage,finish,label)
+    assert.equal(lastHitHint(g,m),finish,label)
+    assert.equal(JSON.stringify([g.seed,u,m,g.shots]),before,label)
+    run()
+    assert.equal(m.hp,0,label)
+    assert.equal(g.fx.some(f=>f.lastHit),finish,label)
+  }
+})
+
+test('allied damage crosses the Siege Breaker threshold between icicles and triggers no extra weapon roll',()=>{
+  const {g,u,m,d,at,shoot,run}=burst(152,{hits:2})
+  u.weapons=new Set([1138,1159,1135])
+  m.hp=m.max*.5+500
+  const full=lastHitDamage(g,m)
+  shoot(at[1],480)
+  shoot(at[2],10)
+  const {hp,damage}=laneForecast(g,u,m,d)
+  assert.ok(damage>full)
+  assert.equal(hp,m.hp-490)
+  run()
+  assert.ok(Math.abs(m.hp-(hp-damage))<1e-6,m.hp+' vs '+(hp-damage))
+})
+
+test('a bot waits for a shot just after the last pulse, then fires on the first winning tick',()=>{
+  const {g,u,m,d,at,shoot,run}=burst(112,{barrage:true})
+  const last=at.at(-1)
+  m.hp=lastHitDamage(g,m)+50
+  shoot(last+1,60)
+  assert.equal(laneForecast(g,u,m,d).wait,true)
+  assert.equal(lanePlan(g,u,m).wait,true)
+  g.tick(1/tickRate)
+  assert.equal(lastHitHint(g,m),false)
+  g.tick(1/tickRate)
+  assert.equal(lastHitHint(g,m),true)
+  assert.equal(lanePlan(g,u,m).finish,true)
+  run()
+  assert.ok(g.fx.some(f=>f.lastHit))
+})
+
+test('a tower that would steal a burst kill can set up the first hit if the bot delays',()=>{
+  const {g,u,m,d,at,shoot,run}=burst(112,{hits:4})
+  const full=lastHitDamage(g,m)
+  m.hp=full
+  shoot(at[0],full*.8)
+  const forecast=laneForecast(g,u,m,d)
+  assert.equal(forecast.hp,0)
+  assert.equal(forecast.wait,true)
+  assert.equal(lanePlan(g,u,m).wait,true)
+  g.tick(1/tickRate)
+  assert.equal(lastHitHint(g,m),true)
+  assert.equal(lanePlan(g,u,m).finish,true)
+  run()
+  assert.ok(g.fx.some(f=>f.lastHit))
 })

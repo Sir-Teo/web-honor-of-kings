@@ -74,7 +74,7 @@ import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
-import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
+import {iceShield,iceDamage,icicleSpeeds,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
@@ -998,7 +998,7 @@ export class Match{
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
         u.action='Atk4'
-        for(let n=0;n<3;n++)this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,...pos(u),speed:32-n*5,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
+        for(const [n,speed] of icicleSpeeds.entries())this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,...pos(u),speed,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
         return
       }
     }

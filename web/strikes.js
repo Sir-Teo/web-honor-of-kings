@@ -78,8 +78,15 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
 // Estimate a complete attack on a stationary lane minion. Exclude delayed
 // burns, random follow-up bolts, and damage from attacks already in flight.
 export function lastHitDamage(g,v,u=g.player,hp=v.hp){
+  return forecastDamage(g,v,u,hp).damage
+}
+
+// Incoming damage is indexed by contact, not by damage component. Keep
+// the first strike's item procs together. A later allied shot can lower
+// the next HP threshold, steal the kill, or arrive after our lethal hit.
+export function forecastDamage(g,v,u,hp,between){
   const t=g.time,id=u.hero.id
-  if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return 0
+  if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return {hp,damage:0}
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
@@ -92,7 +99,14 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
   // Strafe and Devara's enhanced ranged strike bypass the primary
   // damage hooks. Their weapon rolls still resolve once on contact.
   const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v))
-  const hit=(power,magic=false)=>{
+  let contact=0
+  const hit=(power,magic=false,secondary=false)=>{
+    if(between){
+      if(damage>=hp)return
+      hp-=between[contact++]||0
+      if(damage>=hp){hp=0;return}
+    }
+    if(secondary)return apply(power,magic,true)
     if(id===123&&u.enchant>t)damage+=power
     else apply(power,magic,false)
     if(primary&&u.weapons?.has(1159))tempest=gainTempest(tempest)
@@ -116,7 +130,7 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
     }
   }
   prediction(g,v,u,t,id,hit,apply,hp)
-  return damage
+  return {hp,damage}
 }
 function prediction(g,v,u,t,id,hit,apply,hp){
   if(id===538){
@@ -145,5 +159,5 @@ function prediction(g,v,u,t,id,hit,apply,hp){
   }
   const {power}=strike(g,u,v,base)
   hit(id===169?bowPower(power,stacks(u,t)===3):power)
-  if(id===174&&u.nextBolt>t)apply(boltPower(u),false,true)
+  if(id===174&&u.nextBolt>t)hit(boltPower(u),false,true)
 }

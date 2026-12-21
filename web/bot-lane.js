@@ -125,6 +125,7 @@ export function lanePlan(g,u,current){
     if(d>limit||g.concealed(m,u.team))continue
     if(ready&&d<=reach){
       const forecast=laneForecast(g,u,m,d)
+      if(forecast.wait)wait=m
       if(forecast.hp<=0){
         if(m===current)doomed=m
         continue
@@ -133,7 +134,6 @@ export function lanePlan(g,u,current){
         finish=m
         lowest=forecast.hp
       }
-      if(forecast.wait)wait=m
     }
     if(!opening&&!collecting)continue
     if(d>backRange){back=m;backRange=d}
