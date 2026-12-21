@@ -128,7 +128,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,aimOwner,mouseAim
   // Touch events can arrive after their timestamp's tick already ran.
   // Give them the next available tick without rewinding committed combat.
-  const inputTime=e=>Math.max(e.timeStamp,clock.tickEnd(last,0))
+  let castThrough=0
+  const simulationTime=()=>Math.max(last,castThrough)
+  const inputTime=e=>Math.max(e.timeStamp,clock.tickEnd(simulationTime(),0))
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
   const shadow=$('#shadow')
@@ -273,8 +275,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   cameraMode.onclick=()=>{cameraMode.blur();toggleCamera()}
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraitCast=i=>i<3||common==='smite'&&p.jungle
-  const portraits=enemyPortraits($('#portraits'),g,target=>{
+  const portraits=enemyPortraits($('#portraits'),g,(target,e)=>{
     if(aimOwner!=='click')return false
+    if(!beforeCast(e))return true
     if(portraitCast(previewSlot)&&g.input.shape!==burst&&g.portraitVisible(target)){
       releaseSkill(previewSlot,null,target)
       stopAim()
@@ -540,17 +543,23 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   },{signal})
   $('#pause').onclick=()=>options();$('#shop').onclick=shop
   $('#combatStats').onclick=()=>options('Stats')
-  const moon=$('#moon')
-  moon.onpointerup=secondaryTap
-  moon.onclick=()=>{if(useActive(g,p))stopAim()}
-  const roam=$('#roam')
-  roam.onpointerup=secondaryTap
-  roam.onclick=()=>activateRoam(g,p)
-  if(shadow)shadow.onclick=()=>g.shadow(p)
-  const recall=$('#recall'),recovery=$('#recovery')
-  recall.onpointerup=recovery.onpointerup=secondaryTap
-  recall.onclick=()=>g.toggleRecall(p)
-  recovery.onclick=()=>g.recover(p)
+  const moon=$('#moon'),roam=$('#roam'),recall=$('#recall'),recovery=$('#recovery')
+  // Use the physical key event's timestamp for shortcuts. Dispatching
+  // a second synthetic click here would substitute its delivery time.
+  const utilities=new Map()
+  function bindUtility(button,key,activate){
+    button.onpointerup=secondaryTap
+    const use=e=>{
+      if(!button.hidden&&!button.disabled&&beforeCast(e))activate()
+    }
+    button.onclick=use
+    utilities.set(key,use)
+  }
+  bindUtility(moon,'n',()=>{if(useActive(g,p))stopAim()})
+  bindUtility(roam,'y',()=>activateRoam(g,p))
+  if(shadow)bindUtility(shadow,'t',()=>g.shadow(p))
+  bindUtility(recall,'f',()=>g.toggleRecall(p))
+  bindUtility(recovery,'h',()=>g.recover(p))
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   const calls=signalPanel(root,g,view,()=>clear(true),signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
@@ -633,6 +642,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   mini.onpointerdown=e=>{
     if(mapOwner!=null||paused)return
     if(e.pointerType==='mouse'&&e.button===0&&aimOwner==='click'&&onMap(previewSlot)){
+      if(!beforeCast(e))return
       trackMapMouse(e)
       releaseSkill(previewSlot,aimCursor(previewSlot),null)
       stopAim()
@@ -744,6 +754,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(panField.start(e)){mouseAim=null;return}
       if(e.pointerType!=='mouse')return
       if(aimOwner==='click'&&e.button===0){
+        if(!beforeCast(e))return
         mouseAim=[e.clientX,e.clientY]
         releaseSkill(previewSlot,cursor(),null)
         stopAim()
@@ -874,7 +885,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     let start,radius,edge
     b.onpointerdown=e=>{
-      if(e.button!==0)return
+      if(e.button!==0||!beforeCast(e))return
       if(aimOwner==='click'){
         const same=i===previewSlot
         stopAim()
@@ -935,7 +946,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // the desktop skill dock. Match the initiating finger before hit testing
   // the newly exposed controls, even if the button has pointer capture.
   root.addEventListener('pointerup',e=>{
-    if(e.pointerId!==aimOwner||paused)return
+    if(e.pointerId!==aimOwner||paused||!beforeCast(e))return
     const i=previewSlot
     if(!casts[i].contains(e.target))e.stopPropagation()
     if(castGuard&&castDragged)refreshCancel()
@@ -1194,15 +1205,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(k==='b')shop()
     if(k==='v')buyOffer(e.shiftKey?1:0)
-    if(k==='n'&&!moon.hidden)moon.click()
-    if(k==='y'&&!roam.hidden)roam.click()
-    if(k==='t')shadow?.click()
-    if(k==='f')recall.click()
-    if(k==='h')recovery.click()
+    utilities.get(k)?.(e)
     if(k==='tab')live.press(e.shiftKey)
     if(k==='shift')live.shift(true)
     const i=hotkeys.indexOf(k)
-    if(i<0||!p.hp)return
+    if(i<0||!p.hp||!beforeCast(e))return
     showDesktop()
     if(aimOwner==='click'){
       const same=i===previewSlot
@@ -1234,7 +1241,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       movement.record(inputTime(e),keyDirection(),true)
     if(k===' ')held.delete('heroAttack')
     if(released&&(k===' '||k==='z'||k==='c'))attacks.record(inputTime(e),heldAttack())
-    if(paused||aimOwner!==k)return
+    if(paused||aimOwner!==k||!beforeCast(e))return
     const i=hotkeys.indexOf(k),aim=aimCursor(i)
     releaseSkill(i,aim)
     stopAim()
@@ -1324,6 +1331,46 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#skipEnding').focus()
     view.render(0)
   }
+  function simulate(steps,through,mode){
+    setAttackMode(mode)
+    g.input.aiming=aimOwner!=null
+    const batchStart=steps>=normalBatch?performance.now():0
+    for(let i=0;i<steps;i++){
+      if(i===steps-1)view.captureStep()
+      const move=g.input.move
+      const deadline=clock.tickEnd(through,steps-i-1)
+      attacks.sample(deadline,mode,g.input)
+      g.input.move=movement.sample(deadline,move)
+      g.tick(1/tickRate)
+      g.input.move=move
+      if(!p.hp){movement.clear();attacks.clear()}
+      captureFrame(g)
+    }
+    // The HUD and hover use the live physical hold between simulation batches.
+    g.input.attackMode=mode
+    g.input.attack=!!mode
+    if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
+  }
+
+  // Do not spend mana or test readiness against the previous draw. Let
+  // queued movement and attacks resolve first, including during a hold.
+  function beforeCast(e){
+    if(paused||g.winner!==null||!p.hp)return false
+    const prior=simulationTime(),at=inputTime(e)
+    const steps=clock.beforeCast((at-prior)/1000)
+    castThrough=Math.max(prior,at)
+    if(steps){
+      const life=p.life
+      if(joystick==null)g.input.move=keyDirection()
+      if(steering?.active)g.input.move=steerDirection()
+      simulate(steps,castThrough,heldAttack(precision.update()))
+      if(!p.hp||p.life!==life||g.winner!==null){
+        stopAim()
+        return false
+      }
+    }
+    return true
+  }
   function frame(now){
     raf=requestAnimationFrame(frame)
     if(endingAt!==null){
@@ -1335,8 +1382,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(paused)return
     const seconds=Math.max(0,(now-last)/1000)
+    const prior=simulationTime()
     last=Math.max(last,now)
-    const {steps,remainder:acc}=clock.advance(seconds)
+    const {steps,remainder:acc}=clock.advance((now-prior)/1000)
     const elapsed=Math.min(.16,seconds)
     if(joystick==null)g.input.move=keyDirection()
     if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
@@ -1349,24 +1397,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.dewHover=picking?view.pickDew(...mouseAim):null
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
     const mode=heldAttack(precision.update())
-    setAttackMode(mode)
-    g.input.aiming=aimOwner!=null
-    const batchStart=steps>=normalBatch?performance.now():0
-    for(let i=0;i<steps;i++){
-      if(i===steps-1)view.captureStep()
-      const move=g.input.move
-      const deadline=clock.tickEnd(last,steps-i-1)
-      attacks.sample(deadline,mode,g.input)
-      g.input.move=movement.sample(deadline,move)
-      g.tick(1/tickRate)
-      g.input.move=move
-      if(!p.hp){movement.clear();attacks.clear()}
-      captureFrame(g)
-    }
-    // The HUD and hover use the live physical hold between simulation batches.
-    g.input.attackMode=mode
-    g.input.attack=!!mode
-    if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
+    simulate(steps,simulationTime(),mode)
     if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){
       recallAudio=new AbortController()

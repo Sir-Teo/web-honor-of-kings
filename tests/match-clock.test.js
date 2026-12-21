@@ -131,3 +131,47 @@ test('a stall followed by 4 FPS catches up on the first affordable frame with co
   busy.measured(8,40)
   assert.equal(busy.advance(.25).steps,8)
 })
+
+test('skill inputs commit complete ticks once, leaving fractional time for the draw',()=>{
+  const clock=matchClock()
+  const at=ticks=>clock.beforeCast(ticks/tickRate)
+  assert.equal(at(5.5),5)
+  assert.equal(at(0),0)
+  assert.equal(at(1),1)
+  assert.equal(clock.advance(1.5/tickRate).steps,2)
+  assert.equal(clock.advance(0).steps,0)
+  assert.equal(at(16.5),16)
+  assert.equal(clock.advance(.5/tickRate).steps,1)
+})
+
+test('a delayed cast can land inside pending time without draining later ticks',()=>{
+  const clock=matchClock()
+  assert.equal(clock.advance(.55).steps,8)
+  assert.equal(clock.beforeCast(-.35),0)
+  assert.equal(clock.beforeCast(-.15),4)
+  assert.ok(Math.abs(clock.tickEnd(550,0)-400)<1e-6)
+  assert.equal(clock.beforeCast(-.15),0)
+  assert.equal(clock.advance(.05).steps,6)
+  assert.equal(clock.beforeCast(30),30)
+  assert.equal(clock.advance(0).steps,0)
+})
+
+test('interleaving ability presses with frames preserves all 1,800 ticks in a minute',()=>{
+  for(const fps of [4,30,60,120]){
+    const clock=matchClock()
+    let ticks=0,through=0
+    for(let i=1;i<=60*fps;i++){
+      const end=i/fps
+      if(i%3===1){
+        const press=(i-.65)/fps
+        ticks+=clock.beforeCast(press-through)
+        assert.equal(ticks,Math.floor(press*tickRate+1e-8))
+        through=press
+      }
+      ticks+=clock.advance(end-through).steps
+      assert.equal(ticks,Math.floor(end*tickRate+1e-8))
+      through=end
+    }
+    assert.equal(ticks,1800)
+  }
+})

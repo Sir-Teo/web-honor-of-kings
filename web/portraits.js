@@ -11,8 +11,8 @@ export function enemyPortraits(panel,g,castOn){
     b.title='Lock '+e.hero.name
     b.setAttribute('aria-label',b.title)
     b.innerHTML=`<img alt="" src="${art(e.hero)}"><span aria-hidden="true"></span>`
-    b.onclick=()=>{
-      if(!castOn?.(e))g.lockHero(g.lockedHero()===e?null:e)
+    b.onclick=event=>{
+      if(!castOn?.(e,event))g.lockHero(g.lockedHero()===e?null:e)
     }
     b.onpointerup=event=>{
       if(event.pointerType==='touch'&&!event.isPrimary&&b.contains(document.elementFromPoint(event.clientX,event.clientY)))b.click()

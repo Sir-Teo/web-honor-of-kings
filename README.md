@@ -1210,6 +1210,8 @@ A [fixed-step accumulator](https://gafferongames.com/post/fix_your_timestep/) ca
 
 WASD, right-button steering and the movement stick use [browser event timestamps](https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp) to replay turns and releases at the corresponding 30 Hz step. For example, a 133 ms hold inside a 267 ms frame moves for four steps. A quick tap entirely between steps still moves once. Pausing discards pending movement. Run `node --test tests/movement-input.test.js` to compare paths across frame rates and `node tests/movement-batch.cjs` to check browser controls and distance through stalls.
 
+Skill presses and releases, active items, Recall and Recovery resolve the whole simulation ticks up to the input event before checking cooldowns, resources and targets. The next draw processes the remaining time. Catch-up on a cast is capped at one second, and a delayed input cannot rewind an already committed tick. Run `node tests/cast-batch.cjs` to test two casts straddling the 0:30 income tick, a delayed skill, Arthur’s speed boost while walking and Recovery on desktop and touch layouts.
+
 Run `node tests/pace.cjs` to check short taps, stops, keyboard and touch movement through a 550 ms stall, pause and resume, and the displayed gold at 0:29, 0:30, 0:31 and 1:00.
 
 With the game server running, `node tests/real-time.cjs` measures five seconds of live Chrome play each with W + D and with an emulated touch drag. The test checks elapsed match time against frame timestamps and verifies travel against the character’s speed. Run it on an idle host. The test does not establish performance on physical phones or timing parity with the Android client.
