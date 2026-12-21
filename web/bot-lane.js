@@ -223,12 +223,26 @@ export function lanePlan(g,u,current){
     !g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,back)<=d.range&&!covered(g,d))){
     if(collecting)return {target:current,collect:back}
     if(dist(u,best)<=reach)return {target:best,collect:back}
-    // When only the enemy hero is in range, close the gap to the wave
-    // during recovery if the entire step fits inside friendly cover.
-    if(current.hero&&dist(u,current)<=reach&&canCollectUnderTower(g,u,backRange))
+    // When only the enemy hero is in range, keep attacking that hero
+    // and use the gap between shots to get inside the reward radius.
+    if(current.hero&&dist(u,current)<=reach&&
+       (canCollectUnderTower(g,u,backRange)||canCollectBehindSupport(g,u,back,backRange)))
       return {target:current,collect:back}
   }
   if(opening&&(!current.hero||dist(u,best)<=reach||dist(u,current)>reach))return {target:best}
+}
+
+// An escort can cover a small step toward a dying caster even at the
+// river. Allow space for melee engages and stay outside ranged attacks.
+function canCollectBehindSupport(g,u,back,distance){
+  if(u.hero.lane!=='Farm Lane'||u.lane!==2||u.roam||u.hp<u.max*.75||
+     distance<=laneShareRadius-.15||distance>laneShareRadius+1||
+     !u.action?.startsWith('Atk')||u.swingMotion?.contact>g.time||u.swingMotion?.strafe!=null)return false
+  const travel=distance-(laneShareRadius-.15)
+  if(!g.heroes.some(h=>h.team===u.team&&h.roam&&h.hp>=h.max*.5&&!h.recall&&!h.retreat&&
+     !(h.stun>g.time)&&dist(u,h)<=7&&dist(h,back)+2<distance))return false
+  return !g.heroes.some(h=>h.team!==u.team&&h.hp&&!g.concealed(h,u.team)&&
+    dist(u,h)<travel+Math.max(5,g.attackReach(h)+1))
 }
 
 function canCollectUnderTower(g,u,distance){

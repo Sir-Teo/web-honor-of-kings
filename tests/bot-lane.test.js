@@ -181,6 +181,39 @@ test('a recovering laner interrupts its own Recall only for a safe wave beneath 
   }
 })
 
+test('a marksman shares the back caster behind a support without interrupting shots or chasing',()=>{
+  for(const mode of ['safe','hidden','alone','behind','recall','danger','windup','barrage','far','tower']){
+    const {g,u,enemy,creep}=lane()
+    Object.assign(u,{x:50,action:'Atk1',next:81,swingMotion:{contact:mode==='windup'?81:79}})
+    if(mode==='barrage')u.swingMotion.strafe=0
+    const ally=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Roaming')
+    Object.assign(ally,{roam:{tier:1},x:mode==='behind'?47:54,y:50,retreat:mode==='alone',recall:mode==='recall'?81:0})
+    Object.assign(enemy,{x:57.5,range:3})
+    const other=g.heroes.find(h=>h.team!==u.team&&h.hero.lane==='Mid Lane')
+    if(mode==='danger'||mode==='hidden')Object.assign(other,{x:57.9,y:50})
+    g.concealed=h=>h===other&&mode==='hidden'
+    for(const d of g.defenses)d.hp=0
+    if(mode==='tower'){
+      const tower=g.defenses.find(d=>d.team!==u.team&&d.kind==='tower')
+      Object.assign(tower,{x:64,y:50,hp:1000})
+    }
+    const back=creep(mode==='far'?62:60.5,300)
+    if(mode!=='safe'&&mode!=='hidden'){
+      assert.equal(lanePlan(g,u,enemy)?.collect,undefined,mode)
+      continue
+    }
+    assert.deepEqual(lanePlan(g,u,enemy),{target:enemy,collect:back})
+    for(let i=0;i<9;i++){
+      g.bot(u,1/30)
+      g.time+=1/30
+    }
+    assert.ok(dist(u,back)<=10&&dist(u,back)>9.5,mode)
+    assert.equal(lanePlan(g,u,enemy)?.collect,undefined)
+    g.hurt(ally,back,2000)
+    assert.ok(u.xp>0)
+  }
+})
+
 test('a marksman trading under tower walks into range of a lone caster between shots',()=>{
   for(const mode of ['safe','close','disabled','edge','damaged','hidden','focus']){
     const {g,u,enemy,creep}=lane()
