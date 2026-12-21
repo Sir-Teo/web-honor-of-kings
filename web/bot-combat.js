@@ -1,5 +1,5 @@
 import {speedToward} from './movement.js'
-import {opponentLevel,reactionTime} from './difficulty.js'
+import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease} from './angela.js'
@@ -306,20 +306,6 @@ export function evadeSpell(g,u,dt){
   return true
 }
 
-// Watch released shots only. A bot that loses sight of the
-// projectile must spot it again before reacting. Homing attacks are excluded.
-const sightings=new WeakMap()
-function reacted(g,u,p,dt){
-  let seen=sightings.get(p)
-  if(!seen)sightings.set(p,seen=new Map())
-  let track=seen.get(u)
-  if(!track||track.life!==u.life||g.time-track.last>dt+1e-6){
-    track={life:u.life,start:g.time}
-    seen.set(u,track)
-  }
-  track.last=g.time
-  return g.time-track.start>=reactionTime(g,u)
-}
 // Use the part of Soul Impact's track still ahead. A linear estimate
 // would miss the extra dodge time as the crest slows down near its tip.
 function waveContact(p,distance){

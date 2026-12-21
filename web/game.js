@@ -53,7 +53,7 @@ import {recallDuration} from './recall.js'
 import {combatNumber} from './combat-text.js'
 import {castGaruda,advanceFeathers,wingSpeed,scatter,keenFeathers,clearDread,flee} from './garuda.js'
 import {castDevara,advanceJudgment,advanceThunder,thunderAttack,advanceThunderAttack,inPunchRange,punchInterval} from './devara.js'
-import {beamAim} from './bot-beam.js'
+import {beamAim,evadeBeam} from './bot-beam.js'
 import {expireBeam} from './beam.js'
 import {castAngela,advanceFire,burnPerStack} from './angela.js'
 import {castDian,advanceDian,leapTarget,chargeRange as dianReach,beginCleave,outburstHeal} from './dian-wei.js'
@@ -1596,6 +1596,7 @@ export class Match{
       }
       if(u.common==='smite'&&secureObjective(this,u))return
       if(u.common==='heal')rescueTeam(this,u,home(u.team))
+      if(evadeBeam(this,u,dt))return
       if(u.common==='flash'&&escapeFlash(this,u,home(u.team)))return
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeProjectile(this,u,dt))return

@@ -26,7 +26,7 @@ export function rescueTeam(g,u,home){
   return false
 }
 
-function exposed(g,u,p){
+export function exposed(g,u,p){
   return g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>g.time)&&dist(d,p)<=d.range)||
     g.warnings.some(w=>w.team!==u.team&&dist(w,p)<=w.radius+.3&&inSight(g,w,u.team))||
     dangerSources(g).some(b=>b.hp&&b.impact&&!b.impact.hit&&b.impact.at>=g.time&&

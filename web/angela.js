@@ -1,4 +1,4 @@
-import {beamDuration,beamHits,beamGuard} from './beam.js'
+import {beamDuration,beamHits,beamGuard,beamGap} from './beam.js'
 import {fireSpeed,cinderSpeed} from './projectiles.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
@@ -59,10 +59,8 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
     u.indomitable=Math.max(u.preBeamImmunity,u.beam)
     for(let j=0;j<beamHits;j++)g.later(u,j*beamDuration/beamHits,()=>{
       if(u.beam<=g.time||u.beamStart!==t)return
-      const {x,y}=u.face
       for(const e of g.enemies(u,reach+width)){
-        const dx=e.x-u.x,dy=e.y-u.y,d=dx*x+dy*y
-        if(d>=0&&d<=reach&&Math.abs(dx*y-dy*x)<=width)hit(e,1,0,0,false,power)
+        if(beamGap(u,e,reach,width)<=0)hit(e,1,0,0,false,power)
       }
     })
     return

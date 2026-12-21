@@ -27,3 +27,10 @@ export function expireBeam(u,t){
     if(u.indomitable===end)u.indomitable=Math.max(u.preBeamImmunity||0,u.purifyUntil||0)
   }
 }
+
+// Signed clearance from the damage strip, including its two ends.
+export function beamGap(u,p,reach,width){
+  const dx=p.x-u.x,dy=p.y-u.y,{x,y}=u.face
+  const along=dx*x+dy*y
+  return Math.max(-along,along-reach,Math.abs(dx*y-dy*x)-width)
+}
