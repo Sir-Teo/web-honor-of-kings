@@ -115,3 +115,82 @@ def export_cheer(form, sheet):
         data['lines'].append([[round(x+sign*w*1.27,3),round(w*2.54,3),round(h*2.54,3),a]
             for x,w,h,a in zip(track(name,1),track(name,3),track(name,3,1),track(name,1895888582))])
     (out/'cheer-motion.js').write_text('export const cheerMotion='+json.dumps(data,separators=(',',':'))+'\n')
+
+def export_opening_cheer():
+    """SignalTips binds a separate legacy clip for the first team message."""
+    from ban_pick import atlas_sheet
+    from battle_controls import export_sprite
+    form = source('battle/cheer-form','f7de9fab455a8dc4')
+    objects = list(UnityPy.load(form).objects)
+    names = {o.path_id:o.read(check_read=False).m_Name for o in objects if o.type.name=='GameObject'}
+    nodes = {o.path_id:o.read() for o in objects if o.type.name in ('Transform','RectTransform')}
+    group, = [n for n in nodes.values() if names[n.m_GameObject.path_id]=='FivePlayerCheerUp']
+    def node(path):
+        current = group
+        for name in path.split('/') if path else []:
+            current, = [nodes[p.path_id] for p in current.m_Children
+                        if names[nodes[p.path_id].m_GameObject.path_id]==name]
+        return current
+    def part(path,kind,pattern=b''):
+        owner = node(path).m_GameObject.path_id
+        obj, = [o for o in objects if o.type.name==kind and pattern in o.get_raw_data()
+                and fields(o)['m_GameObject']['m_PathID']==owner]
+        return obj
+
+    bg = fields(part('Bg','MonoBehaviour',b'BlueBg1.png'))
+    record = '50833e584274fd2d'
+    sprite, = [o for o in UnityPy.load(source('BlueBg1',record)).objects if o.type.name=='Sprite']
+    assert bg['m_Sprite']['m_PathID']==sprite.path_id and bg['m_Type']==1
+    border = sprite.read().m_Border
+    assert [border.x,border.y,border.z,border.w]==[100,20,100,20]
+    export_sprite('BlueBg1',record,'49903f0dfbdc8e37','cheer-band.png')
+    sources['cheer-band.png']['match']='visual'
+    atlas = atlas_sheet('battle/cheer','c00b04b6922498ec','baf0ec2c681f72ff',
+                        '012_Battle_GroupCommon_Atlas_LOD3',2048,1024)
+    icon = part('Icon','MonoBehaviour',b'Battle_Icon_PunchMass.png')
+    assert b'BtatleI_conP_uncMhass' in icon.get_raw_data()
+    atlas('cheer-punch.png','BtatleI_conP_uncMhass',34,34,asset='Battle_Icon_PunchMass')
+    assert node('Bg').m_SizeDelta.x==560 and node('Bg').m_SizeDelta.y==44
+    assert node('Icon').m_SizeDelta.x==40 and node('Icon').m_AnchoredPosition.x==-192
+    assert fields(part('Text','MonoBehaviour','团队的荣耀'.encode()))['m_FontData']['m_FontSize']==24
+
+    materials = {}
+    for name,renderer,key in [('quantou_01','MeshRenderer','179dfab2a5cc39cf'),
+                              ('glow','ParticleSystemRenderer','e03df0f1f29ac556')]:
+        ref, = fields(part('Effect/'+name,renderer))['m_Materials']
+        material, = UnityPy.load(source('battle/cheer/'+name,key)).objects
+        assert ref['m_PathID']==material.path_id
+        materials[name] = fields(material)['m_SavedProperties']
+    ref = dict(materials['glow']['m_TexEnvs'])['_MainTex']['m_Texture']
+    tex, = UnityPy.load(source('battle/cheer/glow-texture','07700fdb75b23435')).objects
+    assert tex.path_id==ref['m_PathID']
+    texture = tex.read()
+    assert (texture.m_Width,texture.m_Height,texture.m_TextureFormat)==(256,256,47)
+    pixels = source('cheer-glow.png','dc52a9420e588251')
+    assert len(pixels)==texture.m_CompleteImageSize
+    sources['cheer-glow.png']['match']='visual'
+    rgba = texture2ddecoder.decode_etc2a8(pixels,256,256)
+    Image.frombytes('RGBA',(256,256),rgba,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'cheer-glow.png')
+    glow = node('Effect/glow')
+    layer = particle_layer(part('Effect/glow','ParticleSystem').read(check_read=False))
+    layer.update(x=glow.m_LocalPosition.x,y=glow.m_LocalPosition.y,
+                 sx=glow.m_LocalScale.x,sy=glow.m_LocalScale.y)
+
+    owner = fields(part('','Animation'))
+    raw = source('battle/cheer/clip','6a213d0478944fdf')
+    obj, = UnityPy.load(raw).objects
+    assert obj.path_id==owner['m_Animation']['m_PathID']
+    clip = decode(raw[obj.byte_start-144:],{},ui=True)
+    assert clip['rate']==60
+    fist = 'Effect/quantou_01'
+    assert clip['tracks'][:6]==[
+        [('','m_Alpha'),'scalar'],[(fist,'material._TintColor.a'),'scalar'],
+        [(fist,'m_IsActive'),'scalar'],[('Effect/glow','m_IsActive'),'scalar'],
+        [fist,'position'],[fist,'scale']]
+    rows = clip['rows']
+    end = max(i for i,r in enumerate(rows) if r[1])+1
+    assert all(r[2] for r in rows[:end])
+    data = dict(rate=60,opacity=[r[0] for r in rows],glow=layer,
+                burst=next(i for i,r in enumerate(rows) if r[3]),
+                fist=[[r[5],r[7],r[8],r[1]*2] for r in rows[:end]])
+    (out/'cheer-opening.js').write_text('export const openingMotion='+json.dumps(data,separators=(',',':'))+'\n')

@@ -1,5 +1,5 @@
 import {loadingScreen} from './loading.js'
-import {openingCheer} from './loading-cheer.js'
+import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
 import {requestSkill} from './skill-buffer.js'
 import {spiritDestination} from './vision-spirit.js'
@@ -145,6 +145,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     events.abort();cancelAnimationFrame(raf);view?.dispose();dialog.close();next()
   }
   const {dispose:disposeLoading,cheers}=loadingScreen($('.loading'),g,settings,signal)
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
   $('.loading header button').onclick=()=>quit()
   // Prime optional status and menu art alongside the battlefield. A missing icon
   // must never delay joining a match or trigger a full battlefield retry.
@@ -212,6 +213,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return
   }
   if(signal.aborted){view.dispose();return}
+  const cheered=cheers?.complete
   disposeLoading()
   $('#battleControls').inert=false
   $('.loading').remove();paused=false;last=performance.now()
@@ -222,11 +224,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   g.onVoice=radio.hero
   const updateFlashes=skillFlashes(g,ranked)
   p.onPurchase=id=>{if(p.hp)heroVoice(g,p,'buy-'+id)}
+  let showingCheer=false
   function startPlaying(){
     if(settings.keepAwake&&!document.hidden)awake.start()
     if(!started){
       started=true
-      if(cheers?.complete)openingCheer(g)
+      if(cheered){
+        openingCheer(g)
+        showingCheer=true
+      }
       g.onVoice('start')
     }
   }
@@ -1560,6 +1566,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     recapButton.hidden=!!p.hp||!!p.sanctuary||!g.lastRecap
     const message=$('#scoreMessage')
     message.hidden=!(g.scoreMessage?.until>g.time)
+    if(showingCheer)showingCheer=updateCheer(message,g,reducedMotion)
     const text=message.hidden?'':g.scoreMessage.text
     const badge=message.firstElementChild,messageLabel=message.lastElementChild
     if(messageLabel.textContent!==text)messageLabel.textContent=text

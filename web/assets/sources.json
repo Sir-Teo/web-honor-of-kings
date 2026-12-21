@@ -23360,5 +23360,59 @@
   "loading/cheer/plane": {
     "key": "bb8dc04489a900f6",
     "sha256": "7bbe574e8c1ad12631943e2d8b0f6cf855223f846df2309dea06f3690c65a25a"
+  },
+  "battle/cheer-form": {
+    "key": "f7de9fab455a8dc4",
+    "sha256": "4a6509ee7ada9abb4af0f3a0873eee745902749a3576a07bba1bfa4beb5af874"
+  },
+  "BlueBg1": {
+    "key": "50833e584274fd2d",
+    "sha256": "9e656e4916e72810eaaac25d43962f4c6b0807cc81c0e128ad55c8a500eb0604"
+  },
+  "cheer-band.png": {
+    "key": "49903f0dfbdc8e37",
+    "sha256": "3d451af93ffe1e90e1e33488d7f97491529fc34d87afe39a364920b9ca6c5d13",
+    "match": "visual"
+  },
+  "battle/cheer/atlas": {
+    "key": "c00b04b6922498ec",
+    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+  },
+  "battle/cheer/pixels": {
+    "key": "baf0ec2c681f72ff",
+    "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99",
+    "match": "visual"
+  },
+  "cheer-punch.png": {
+    "atlas": "battle/cheer/pixels",
+    "rect": [
+      1393,
+      219,
+      1427,
+      253
+    ],
+    "sprite": "BtatleI_conP_uncMhass",
+    "asset": "Battle_Icon_PunchMass"
+  },
+  "battle/cheer/quantou_01": {
+    "key": "179dfab2a5cc39cf",
+    "sha256": "ce5ef31535c05132a2914916b9b1247b5edbcbb9eaa73292ca64c247d86166eb"
+  },
+  "battle/cheer/glow": {
+    "key": "e03df0f1f29ac556",
+    "sha256": "c9f939c528d3bc8c67d4db03d17303b1397a38aa815a8f873558ed7b593f6ac6"
+  },
+  "battle/cheer/glow-texture": {
+    "key": "07700fdb75b23435",
+    "sha256": "dd08f8e697cef175dde16d74b90b3ecdb40158e95adb134f30872ec9d5450b43"
+  },
+  "cheer-glow.png": {
+    "key": "dc52a9420e588251",
+    "sha256": "0b1bfb1b10ad84a6cd3036c4df49f129b5708974451c11d3e9e5abf46ad7863a",
+    "match": "visual"
+  },
+  "battle/cheer/clip": {
+    "key": "6a213d0478944fdf",
+    "sha256": "7c1ff9ea7e87f6da3fde6a2db6ff80ac7fc9f055918c2f993d7c48a677d738e6"
   }
 }

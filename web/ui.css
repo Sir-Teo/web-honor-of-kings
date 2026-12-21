@@ -2526,6 +2526,14 @@ button.ally::before,.teamPairs button[data-side]::before{
 #status:has(#scoreMessage:not([hidden])){display:block;max-width:94%;padding-inline:.8em}
 #scoreMessage img{width:1.8em;height:1.8em;vertical-align:middle;margin-right:.4em}
 #scoreMessage:not([hidden]){display:block;color:#c7efff;white-space:normal;font-size:.95em}
+#status:has(.openingCheer){width:max-content}
+#scoreMessage.openingCheer{position:relative;isolation:isolate;color:#ccd9e8;margin-top:.2em;padding-inline:.35em}
+#scoreMessage.openingCheer img,#scoreMessage.openingCheer b{opacity:var(--band)}
+#scoreMessage.openingCheer b{display:inline-block;vertical-align:middle;max-width:calc(100% - 2.2em);text-wrap:balance}
+#scoreMessage.openingCheer b::before{content:"";position:absolute;inset:0 -1em;z-index:-1;border-image:url(assets/cheer-band.png) 20 100 fill / .82em 4.16em}
+#scoreMessage.openingCheer::before,#scoreMessage.openingCheer::after{content:"";position:absolute;inset:0;margin:auto;width:3.33em;height:3.33em;background:center/contain no-repeat}
+#scoreMessage.openingCheer::before{background-image:url(assets/cheer-glow.png);opacity:var(--glow);transform:var(--glowPose)}
+#scoreMessage.openingCheer::after{background-image:url(assets/cheer-fist.png);opacity:var(--fist);transform:var(--fistPose)}
 @media(min-width:730px) and (min-aspect-ratio:13/10){
   #jumpTeam{display:none}
 }

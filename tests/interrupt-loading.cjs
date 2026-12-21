@@ -37,10 +37,12 @@ async function run(){
       assert.equal(await page.evaluate(()=>!!window.game),false)
       await press('#resume')
       await page.waitForFunction(()=>window.game?.time>.1)
-      const count=()=>page.evaluate(()=>game.teamMessages?.filter(m=>m.image==='assets/cheer-sent.png').length??0)
+      const count=()=>page.evaluate(()=>game.teamMessages?.filter(m=>m.image==='assets/cheer-punch.png').length??0)
       assert.equal(await count(),Number(cheering))
       if(cheering){
         assert.match(await page.textContent('#scoreMessage'),/All five cheered/)
+        await page.waitForFunction(()=>game.time>1.15)
+        assert.equal(await page.locator('#scoreMessage b').evaluate(b=>getComputedStyle(b).opacity),'1')
         if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'start'+width+'.jpg'})
       }
       if(!touch)await page.keyboard.down('w')
@@ -57,6 +59,16 @@ async function run(){
       await press('#resume')
       await page.waitForFunction(t=>game.time>t+.1,time)
       assert.equal(await count(),Number(cheering))
+      if(cheering){
+        await page.evaluate(async()=>{
+          const {shareStatus}=await import('./team-messages.js')
+          shareStatus(game,{text:'Gather in Mid',image:'assets/signal-gather.png'})
+        })
+        await page.waitForFunction(()=>document.querySelector('#scoreMessage b').textContent==='Gather in Mid')
+        assert.ok(await page.locator('#scoreMessage').evaluate(el=>
+          !el.classList.contains('openingCheer')&&!el.style.getPropertyValue('--band')&&
+          el.querySelector('img').src.endsWith('signal-gather.png')))
+      }
       assert.ok(await page.evaluate(()=>game===currentMatch&&!game.input.move.x&&!game.input.move.y))
       assert.deepEqual(errors,[])
       await page.close()

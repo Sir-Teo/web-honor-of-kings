@@ -1,4 +1,5 @@
 import {cheerMotion as clip} from './assets/cheer-motion.js'
+import {openingMotion as opening} from './assets/cheer-opening.js'
 import {particleFrame} from './particle-frame.js'
 import {art} from './heroes.js'
 import {rememberMessage} from './team-messages.js'
@@ -91,7 +92,35 @@ export function loadingCheers(screen,g,play){
 
 export function openingCheer(g){
   const text='All five cheered! Glory belongs to the team.'
-  const image='assets/cheer-sent.png'
-  g.scoreMessage={text,image,until:g.time+3}
+  const image='assets/cheer-punch.png'
+  g.scoreMessage={text,image,cheeredAt:g.time,until:g.time+(opening.opacity.length-1)/opening.rate}
   rememberMessage(g,text,image)
+}
+
+// The mesh and glow live outside the CanvasGroup that fades the banner.
+export function updateCheer(node,g,reduced){
+  const start=g.scoreMessage?.cheeredAt
+  if(node.hidden||start==null){
+    if(node.classList.contains('openingCheer')){
+      node.classList.remove('openingCheer')
+      for(const key of ['band','fist','fistPose','glow','glowPose'])node.style.removeProperty('--'+key)
+    }
+    return false
+  }
+  const {opacity,fist,rate,burst,glow}=opening
+  const frame=Math.floor((g.time-start)*rate+1e-7)
+  const steady=reduced.matches||g.settings.quality==='eco'
+  const pose=!steady&&fist[frame]
+  const flash=!steady&&particleFrame(glow,(frame-burst)/rate)
+  node.classList.add('openingCheer')
+  node.style.setProperty('--band',steady?1:opacity[frame]??0)
+  node.style.setProperty('--fist',pose?pose[3]:0)
+  if(pose){
+    const [y,w,h]=pose
+    node.style.setProperty('--fistPose',`translateY(${-y/24}em) scale(${w/80},${h/80})`)
+  }
+  node.style.setProperty('--glow',flash?flash.alpha:0)
+  if(flash)node.style.setProperty('--glowPose',
+    `translate(${glow.x/24}em,${-glow.y/24}em) scale(${flash.width*glow.sx/80},${flash.height*glow.sy/80})`)
+  return true
 }
