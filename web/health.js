@@ -2,6 +2,7 @@ import {outsideLaneShare,outsideCampShare} from './farming.js'
 import {guarded,plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
+import {fluxHealing} from './sun-bin.js'
 import {recoveryRate} from './kits.js'
 import {lastHitHint} from './lane-impact.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
@@ -31,7 +32,7 @@ export function healthSegments(u,t,ally=true){
   const general=u.hp?shieldTotal(u,t):0,veil=u.hp&&u.veil||0
   const current=u.hp+general+veil,total=Math.max(u.max,current)
   const pending=ally&&u.hp&&u.flux?.until>t?
-    Math.min(u.max-u.hp,(u.flux.damage??0)*.25*recoveryRate(u,t)):0
+    Math.min(u.max-u.hp,fluxHealing(u.flux)*recoveryRate(u,t)):0
   return {general,veil,current,total,pending,preview:Math.min(total-current,pending)}
 }
 

@@ -333,7 +333,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   if(p.lapseSlow>t)add('lapseSlow','Slow −90% · '+left(p.lapseSlow),skill(118,2),p.lapseSlow,'',true)
   else if(p.timeSlow>t)add('timeSlow','Slow −'+Math.round(p.timeRate*100)+'% · '+left(p.timeSlow),skill(118,0),p.timeSlow,'',true)
-  if(p.flux?.until>t)add('flux','Time Flux · '+(p.flux.until-t).toFixed(1)+'s',skill(118,1),p.flux.until,'bow')
+  if(p.flux?.until>t){
+    const {speed,rate,until}=p.flux
+    const info=skill(118,1)
+    const detail=speed&&rate?'Gain '+speed+' movement speed for 2s. When the effect ends, recover '+
+      Math.round(100*rate)+'% of the damage you took during it.':info.detail
+    add('flux','Time Flux · '+(until-t).toFixed(1)+'s',{...info,detail},until,'bow')
+  }
   if(p.hourglass>t)add('hourglass','Speed +'+Math.round(hourglassSpeed(p))+' · '+left(p.hourglass),skill(118),p.hourglass)
   if(p.frostEnd>t)add('chill','Chill −'+Math.ceil(100*frostPenalty(p,t))+'%',skill(152),p.frostEnd,'',true)
   if(id===167){

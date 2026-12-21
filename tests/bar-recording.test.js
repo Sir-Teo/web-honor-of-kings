@@ -79,6 +79,23 @@ test('Golden Cudgel marks and minion threat survive mutation and out-of-order se
   }
 })
 
+test('Time Flux keeps its cast rank through damage, rank changes, expiration and rewind',()=>{
+  const g=recording(118),p=g.player
+  p.ranks[1]=5
+  assert.ok(g.cast(p,1))
+  tick(g)
+  g.hurt(g.heroes[5],p,400,false,true)
+  tick(g)
+  p.ranks[1]=6
+  tick(g,58)
+  assert.equal(p.max-p.hp,220)
+  const {game,seek}=replay(g)
+  for(const [frame,expected] of [[60,0],[2,180],[1,0],[59,180],[60,0]]){
+    seek(frame/30,0)
+    assert.equal(healthSegments(game.player,frame/30).pending,expected)
+  }
+})
+
 test('Shield layers, Time Flux recovery and silence progress match the live bar between movement samples',()=>{
   const g=recording(118),p=g.player
   p.hp=p.max-500

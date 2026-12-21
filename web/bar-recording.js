@@ -24,7 +24,7 @@ export function watchBar(g,u,cache,channel){
   if(cache.flux!==flux||cache.fluxDamage!==flux?.damage){
     cache.flux=flux
     cache.fluxDamage=flux?.damage
-    channel(record,'flux',flux?{until:flux.until,damage:flux.damage??0}:null,t)
+    channel(record,'flux',flux?{until:flux.until,damage:flux.damage??0,rate:flux.rate}:null,t)
   }
   if(!u.hero&&(u.buff||u.kind==='minion')){
     const threat=threatIcon(u,g.player,t)

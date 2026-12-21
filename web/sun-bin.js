@@ -11,6 +11,9 @@ export const bombHit=(rank,magic)=>200+40*rank+.2*magic
 export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
 export const bombSlow=rank=>.15+.03*rank
 export const fluxSpeed=rank=>130+26*rank
+export const fluxRate=rank=>(25+5*rank)/100
+// Record the rank at cast time. Older recordings always returned 25%.
+export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
 export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
 export const fieldBlast=(b)=>1500+375*b.rank+1.35*b.magic
 export const timeShotSpeed=28
@@ -60,10 +63,10 @@ export function castTime(g,u,i,{start,v,hit,color}){
     g.effect('ring',u,u,color,.4,9).timeSpell='flux'
     for(const a of g.heroes){
       if(!a.hp||a.team!==u.team||Math.hypot(a.x-u.x,a.y-u.y)>9)continue
-      const flux=a.flux={damage:0,until:g.time+2,speed:fluxSpeed(rank)}
+      const flux=a.flux={damage:0,until:g.time+2,speed:fluxSpeed(rank),rate:fluxRate(rank)}
       g.later(a,2,()=>{
         if(a.flux!==flux)return
-        restore(g,a,flux.damage*.25,u)
+        restore(g,a,fluxHealing(flux),u)
         a.flux=null
       })
     }

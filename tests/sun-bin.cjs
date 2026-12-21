@@ -28,7 +28,7 @@ async function main(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
-            Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
+            Object.assign(this.player,{x:40,y:50,ranks:[1,6,1],level:12})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
           if(!window.freeze)tick.call(this,dt)
@@ -77,7 +77,7 @@ async function main(){
         game.hurt(game.heroes[5],game.player,500,false,true)
       })
       await p.waitForFunction(()=>!game.player.flux&&!mesh('quan_wjf_001').visible)
-      assert.equal(await p.evaluate(()=>game.player.max-game.player.hp),375)
+      assert.equal(await p.evaluate(()=>game.player.max-game.player.hp),250)
       await p.waitForFunction(()=>!game.heroes[5].bomb&&!mesh('sunbin_biao_wjf_002').visible)
       await aim(2,'r')
       await p.waitForFunction(()=>game.timeFields.length===1)

@@ -62,7 +62,7 @@ async function run(){
         ][i])
         if(hero==='Sun Bin')assert.match(await row.innerText(),[
           /264 on hit.*762 explosion damage.*18% slow/s,
-          /130 move speed.*7.5% cooldown reduction/s,
+          /130 move speed.*7.5% cooldown reduction.*25% damage restored/s,
           /554 on impact.*1662 after 5s/s
         ][i])
         if(hero==='Ying'&&i===2)assert.match(await row.innerText(),/per dash.*per stab.*30% damage reduction.*spin damage.*per burn tick/s)

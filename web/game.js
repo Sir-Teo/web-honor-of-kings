@@ -768,7 +768,7 @@ export class Match{
       if(u===this.player)v.playerHit=t
     }
     if(v===this.player&&dealt>0)incoming(this,u,dealt,pure?'true':magic?'magic':'physical',shotLabel(shot)??cause,critical)
-    if(v.flux)v.flux.damage+=dealt
+    if(v.flux?.until>t+1e-8)v.flux.damage+=dealt
     if(u.hero&&buildings(v))u.structureDamage+=dealt
     if(v.hero&&u.hero&&dealt>0){
       v.taken+=dealt

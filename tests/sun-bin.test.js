@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
 import {timeSpeed,timePreview,timeRelease,timePoint} from '../web/sun-bin.js'
+import {healthSegments} from '../web/health.js'
 import {clearSlows} from '../web/traits.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {skillDetails} from '../web/skill-details.js'
@@ -113,6 +114,40 @@ test('Time Flux and Hourglass grant flat speed and ranked cooldown reduction',()
   assert.equal(timeSpeed(p,g.time),390)
   assert.equal(timeSpeed(a,g.time),260)
   assert.equal(g.cooldown(p,1),8.5)
+})
+
+test('Each rank returns its share of damage after shields to the caster and nearby allies',()=>{
+  for(const [i,rate] of [25,30,35,40,45,50].entries()){
+    const {g,p,a,e}=arena()
+    p.ranks[1]=i+1
+    assert.equal(skillDetails(p,1,0).at(-1),rate+'% damage restored')
+    assert.ok(g.cast(p,1))
+    assert.ok(statusList(g).find(s=>s.key==='flux').detail.includes('recover '+rate+'%'))
+    assert.ok(!e.flux)
+    a.vanguardAt=10 // Keep Arthur’s own heal off the two-second boundary.
+    a.shield=100
+    g.hurt(e,p,600,false,true)
+    g.hurt(e,a,500,false,true)
+    a.wounded=3
+    p.ranks[1]=6
+    for(let j=0;j<59;j++)g.tick(1/30)
+    assert.equal(healthSegments(p,g.time).pending,6*rate)
+    assert.equal(healthSegments(a,g.time).pending,2*rate)
+    assert.equal(healthSegments(a,g.time,false).pending,0)
+    g.tick(1/30)
+    assert.equal(p.max-p.hp,600-6*rate)
+    assert.equal(a.max-a.hp,400-2*rate)
+    assert.equal(p.healing,2*rate)
+  }
+})
+
+test('A hit at the end of Time Flux is outside the window even when queued before the heal',()=>{
+  const {g,p,e}=arena()
+  g.later(e,2,()=>g.hurt(e,p,200,false,true))
+  assert.ok(g.cast(p,1))
+  g.hurt(e,p,400,false,true)
+  g.tick(2)
+  assert.equal(p.max-p.hp,500)
 })
 
 test('Time previews use the first visible interception and exclude concealed heroes',()=>{
