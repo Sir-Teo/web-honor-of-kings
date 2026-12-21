@@ -1,15 +1,22 @@
 // Never carry an early finish forward to a later checkpoint.
 import {matchSamples} from './match-samples.mjs'
 import {tickRate} from '../web/match-clock.js'
-import {wealth} from '../web/equipment.js'
+import {wealth,teamPickups,roamCap} from '../web/equipment.js'
 
 const minute=60*tickRate
 const checkpoints=process.argv.includes('--opening')?[2,4]:[2,4,10]
-const samples=[]
+const includeRoaming=process.argv.includes('--roaming')
+const samples=[],roaming=[]
 for(const {game,offset} of matchSamples(process.argv.includes('--all'))){
   const rows=game.heroes.map(u=>({draft:offset,team:u.team,hero:u.hero.name,lane:u.hero.lane}))
   for(let i=1;i<=checkpoints.at(-1)*minute&&game.winner===null;i++){
     game.tick(1/tickRate)
+    if(includeRoaming&&i%(2*minute)===0)for(const [team,side] of game.roaming.entries()){
+      const holder=game.heroes.find(u=>u.team===team&&u.roam)
+      const collected=teamPickups(side),tier=holder?.roam.tier??0
+      roaming.push({draft:offset,team,minute:i/minute,tier,collected,remainingDrops:side.drops.length,
+        wealth:holder?wealth(holder):null})
+    }
     for(const [j,u] of game.heroes.entries()){
       const row=rows[j]
       if(u.level>=4&&row.level4==null)row.level4=+game.time.toFixed(1)
@@ -34,6 +41,20 @@ function median(values){
   if(!values.length)return '—'
   values.sort((a,b)=>a-b)
   return +((values[(values.length-1)>>1]+values[values.length>>1])/2).toFixed(2)
+}
+if(includeRoaming){
+  if(process.argv.includes('--details'))console.table(roaming)
+  console.log('Roaming gold per team')
+  console.table([...new Set(roaming.map(r=>r.minute))].map(minute=>{
+    const active=roaming.filter(r=>r.minute===minute)
+    const holders=active.filter(r=>r.wealth!=null)
+    return {minute,teams:active.length,holders:holders.length,
+      tier3:holders.filter(r=>r.tier===3).length,
+      medianPickupGold:median(active.map(r=>r.collected)),
+      atFinalCap:active.filter(r=>r.collected===roamCap(3)).length,
+      medianDropsLeft:median(active.map(r=>r.remainingDrops)),
+      medianHolderGold:median(holders.map(r=>r.wealth))}
+  }))
 }
 const lanes=[...new Set(samples.map(r=>r.lane))]
 function progression(label,rows){
