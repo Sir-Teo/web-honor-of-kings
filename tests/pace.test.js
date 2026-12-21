@@ -143,3 +143,18 @@ test('the 5v5 HUD, passive gold, common spell and map timers change on the same 
     if(seconds<240)assert.equal(nextPit(g,g.bosses[0]).seconds,240-seconds)
   }
 })
+
+test('delayed effects resolve on the scheduled tick without rounding away partial delays',()=>{
+  for(const step of [1/30,.1]){
+    const g=new Match(heroes[0]),events=[]
+    g.tick(.1)
+    g.later(null,.2,()=>events.push(['strike',g.time]))
+    g.later(null,.201,()=>events.push(['tail',g.time]))
+    for(let i=0;i<Math.round(.2/step)-1;i++)g.tick(step)
+    assert.deepEqual(events,[])
+    g.tick(step)
+    assert.deepEqual(events,[['strike',.3]])
+    g.tick(.001)
+    assert.deepEqual(events,[['strike',.3],['tail',.301]])
+  }
+})

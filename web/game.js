@@ -1979,7 +1979,7 @@ export class Match{
     }
     const work=this.queue;this.queue=[]
     for(const job of work)if(!job.u||job.u.life===job.life){
-      if(job.at<=t)job.fn();else this.queue.push(job)
+      if(job.at<=t+1e-8)job.fn();else this.queue.push(job)
     }
     for(const u of this.heroes)if(u.fan)advanceFan(this,u,dt)
     advanceJudgment(this,dt)
