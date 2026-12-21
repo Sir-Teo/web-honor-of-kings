@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {barrageReady,bombFlight,strafeFrame} from '../web/luban.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {passiveDetails} from '../web/passive-details.js'
 import {muzzles} from '../web/assets/shot-origins.js'
 import {clearSlows} from '../web/traits.js'
 import {shape} from '../web/aim.js'
@@ -203,6 +205,22 @@ test('Suppressive Fire waits for the gun, snapshots the lane and checks each pul
   advance(12)
   assert.equal(other.hp,4000-damage)
   assert.ok(!g.fx.some(f=>f.strafe||f.kind==='strafeLane'))
+})
+
+test('Suppressive Fire scales each non-hero hit in the skill panel, forecast and actual burst',()=>{
+  for(const [level,base] of [[1,120],[8,180],[15,240]]){
+    const {g,u,advance}=setup()
+    Object.assign(u,{level,atk:300,bonus:{attack:100},barrage:true})
+    const m=g.add(1,'minion',{x:46,y:50},3000,0,0)
+    const shot=base+150
+    assert.ok(passiveDetails(u).includes(shot+' vs. minions'))
+    assert.equal(lastHitDamage(g,m),shot*3)
+    g.attack(u,m)
+    advance(2)
+    assert.equal(m.hp,m.max-shot)
+    advance(10)
+    assert.equal(m.hp,m.max-3*shot)
+  }
 })
 
 test('Fourth shot readies a piercing barrage scaling with level and attack equipment',()=>{

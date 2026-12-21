@@ -36,7 +36,9 @@ export const barrageReady=u=>u.barrage||u.hits>=4
 export const barrageBase=u=>70+5*(u.level-1)
 export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
 
-export const barragePower=u=>120+.5*u.atk
+// The non-hero base grows from 120 to 240. Interpolate the published
+// endpoints over fourteen level gains before adding total physical attack.
+export const barragePower=u=>120+120*(u.level-1)/14+.5*u.atk
 
 // Remove only this cast's warning. Flashes from shots already fired have
 // their own lifetimes, and the next basic attack still costs a full interval.
