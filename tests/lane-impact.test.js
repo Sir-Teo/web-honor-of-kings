@@ -475,3 +475,21 @@ test(heroes.find(h=>h.id===id).name+' includes tower shots between dash landing 
   assert.equal(m.hp,0)
   assert.ok(g.fx.some(f=>f.lastHit))
 })
+
+test('Dian Wei last-hit timing follows the axe while a charge is still moving',()=>{
+  for(const distance of [2,5.3]){
+    const {g,u,m}=setup(129)
+    m.x=u.x+distance
+    u.ranks[0]=1
+    assert.ok(g.cast(u,0))
+    const forecast=laneContacts(g,u,m,distance)
+    assert.deepEqual(forecast.at,[3])
+    const before=m.hp
+    g.attack(u,m)
+    for(let i=1;i<=3;i++){
+      g.tick(1/tickRate)
+      assert.equal(m.hp<before,i===3)
+    }
+    assert.equal(!!u.dianMotion,distance>u.range)
+  }
+})

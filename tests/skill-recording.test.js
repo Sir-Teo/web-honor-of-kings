@@ -29,13 +29,15 @@ const casts=[
   [166,1,'whirlUntil'],[166,2,'excalibur'],[167,1,'leap'],[167,2,'monkeyCast'],
   [174,0,'oak'],[174,2,'vault'],[193,1,'tempestDash'],[193,2,'summoning'],[537,0,'lightningDash'],[537,2,'rising'],
   [538,1,'replayTravel'],[538,2,'star'],[167,'recall','nimbus'],
-  [166,'charge','chargeDash'],[167,'empowered','replayTravel'],[193,'empowered','tempestDash'],
+  [129,'empowered','dianMotion'],[166,'charge','chargeDash'],[167,'empowered','replayTravel'],[193,'empowered','tempestDash'],
   [114,'slam','mechJump']
 ]
 function state(g){
   const u=g.player
   return {
     action:u.action,yaw:u.castMotion?.yaw,monkey:u.monkeyCast,
+    cleave:u.swingMotion?.action==='Spell1'?u.swingMotion.contact:null,
+    axe:g.fx.filter(f=>f.dian==='cleave').map(f=>[f.start,f.r,f.p.x,f.p.y]),
     double:u.double?.start,copy:u.double?.v?.x,leap:u.leap?.start,
     strike:g.fx.filter(f=>f.gao==='strike').map(f=>[f.start,f.duration,f.p.x,f.p.y,f.end.x,f.end.y]),
     thunder:u.thunderCast?.origin?.x,slash:u.halberdSlash?.dir.x,arena:u.arena?.center.x,
@@ -55,6 +57,7 @@ for(const [id,slot,key] of casts)test(`seek ${id} ${slot} in reverse with ${key}
     g.toggleRecall(u)
   }else if(typeof slot==='string'){
     u[slot]=40
+    if(id===129)g.heroes[5].x=54
     g.attack(u,g.heroes[5])
   }else assert.ok(g.cast(u,slot,aim))
   for(let i=0;i<100;i++){

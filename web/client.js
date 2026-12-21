@@ -26,7 +26,7 @@ import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {slamContact,slamDuration,spinDuration,spinPulseDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime,followTime} from './kaizer-motion.js'
-import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed,dianDuration} from './dian-motion.js'
+import {previewRush,previewSwing,cleaveElapsed,dianCastElapsed,dianDuration} from './dian-motion.js'
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
@@ -512,7 +512,7 @@ function draft(library=false,setup){
         spinning?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
-        rush?(followUps.length?rushLock:previewSwing):
+        rush?(followUps.length?previewRush:previewSwing):
         beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
       if(t<duration+settle){
         progress=t/(duration+settle)

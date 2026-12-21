@@ -1327,8 +1327,12 @@ export class Match{
     armSword(u,t)
     u.mana-=cost
     this.cue(u,id===537&&i<2&&u.legacyUntil>t?'537-legacy-'+i:id+'-'+(id===538&&bonusCast?3:i))
-    endRecall(u);u.face=facing;u.action=action(u.hero,i)
-    if(id!==166)u.busy=t+.65
+    endRecall(u)
+    const rush=id===129&&i===0
+    if(!rush){
+      u.face=facing;u.action=action(u.hero,i)
+      if(id!==166)u.busy=t+.65
+    }
     if(bonusCast){if(id===537)u.resolve=0}
     else{
       // Keep the original duration when a refund moves the ready time forward.
@@ -1432,7 +1436,7 @@ export class Match{
         castYu(this,u,i,{target,v,hit})
         break
     }
-    beginCastMotion(u,i,t,facing)
+    if(!rush)beginCastMotion(u,i,t,facing)
     if(this.practice)comboAction(this,u,String(i+1))
     if(u.hp&&!(id===538&&bonusCast)){
       const legacy=id===537&&u.legacyUntil>t&&i<2
@@ -1697,7 +1701,7 @@ export class Match{
       invader??=jungleThreat(this,u)
       // A laner can step into vision after the last camp dies. Recheck
       // during the crossing, before beginning a pull at the next pack.
-      if(!choosingCamp&&!invader&&u.level===4&&!u.ganked&&t<120&&!u.camp.boss&&
+      if(!choosingCamp&&!invader&&u.level===4&&!u.ganked&&t<90&&!u.camp.boss&&
         !(u.nextGankLook>t+1e-8)&&dist(u,u.camp)>Math.max(6,attackRange(u,t))){
         u.nextGankLook=t+.2
         invader=openingGank(this,u)

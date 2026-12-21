@@ -103,7 +103,7 @@ async function run(){
       await p.waitForFunction(()=>game.time>=game.player.busy)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
-      await p.waitForFunction(()=>actor.last==='Spell4')
+      await p.waitForFunction(()=>actor.last==='Spell1')
       await check('cleave','ms_CPmj_pxy_142_s3')
       assert.ok(await p.evaluate(()=>{
         const buffs=document.querySelector('#buffs').getBoundingClientRect()

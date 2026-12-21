@@ -138,3 +138,16 @@ test('an opening rotation keeps a nearby camp, an active pull or a boss commitme
     assert.ok(!j.ganked&&j.camp===c,kind)
   }
 })
+
+test('past the first 90 seconds recheck at the next clear without doubling back mid-route',()=>{
+  const {g,jungler:j,enemy}=situation()
+  g.time=90
+  const c=g.camps.find(m=>m.side===j.team&&m.buff==='bear')
+  g.golem(c,0)
+  j.camp=c
+  g.bot(j,1/30)
+  assert.ok(!j.ganked&&j.camp===c)
+  c.hp=0
+  g.bot(j,1/30)
+  assert.ok(j.gank?.heroTarget===enemy)
+})

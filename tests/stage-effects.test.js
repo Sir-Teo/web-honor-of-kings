@@ -1,4 +1,4 @@
-import {dianCastElapsed,dianDuration} from '../web/dian-motion.js'
+import {dianCastElapsed,dianDuration,cleaveElapsed,previewSwing,previewRush} from '../web/dian-motion.js'
 import {leapPose,leapDuration} from '../web/lu-bu.js'
 import {oakPose,vaultPose,oakDuration,vaultDuration} from '../web/yu-timing.js'
 import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
@@ -39,8 +39,9 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
           const legacy=id===537&&slot<2&&index>=normalLength/2
           const clip=await motion(legacy?'legacy':id,name)
           const leap=id===123&&name==='Spell3_1'
-          const dian=id===129&&slot>0
-          const frames=dian?dianDuration[slot]*clip.rate:leap?leapDuration*clip.rate:clip.rows.length-1
+          const dian=id===129
+          const duration=slot?dianDuration[slot]:name==='Run2'?previewRush:previewSwing
+          const frames=dian?duration*clip.rate:leap?leapDuration*clip.rate:clip.rows.length-1
           for(let f=0;f<frames;f++){
             const time=f/clip.rate
             const yu=id===174&&slot!==1
@@ -57,7 +58,8 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
               camera.updateMatrixWorld()
             }
             camera.updateProjectionMatrix()
-            const sample=dian?dianCastElapsed(slot,time,clip):leap?leapPose(time):
+            const sample=dian&&name==='Spell1'?cleaveElapsed(time,previewSwing,clip):
+              dian?dianCastElapsed(slot,time,clip):leap?leapPose(time):
               yu?(slot===0?oakPose(time):vaultPose(time)):time
             animate(model,clip,sample,legacy)
             if(id===193){

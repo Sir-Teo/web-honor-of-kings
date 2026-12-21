@@ -17,7 +17,7 @@ async function run(){
         }
       })
       // Freeze the presentation clock only. The real input handlers still
-      // choose the hero and load each sequence, including Spell4.
+      // choose the hero and load each sequence, including the Run2 to Spell1 transition.
       await page.route('**/client.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('let t=(now-played)/1000',`
@@ -51,7 +51,7 @@ async function run(){
           })
         }
       })
-      const cues=[[1,264,7,32],[2,528,14,36],[0,900,18,37]]
+      const cues=[[1,264,7,32],[2,528,14,36],[0,450,5,22]]
       const capture=async name=>{
         if(process.env.CAPTURE)await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+name+width+'.jpg'})
       }
@@ -99,7 +99,7 @@ async function run(){
             if(slot===0){
               u.outburst=0
               if(!this.cast(u,0,{x:1,y:0}))throw Error('Rush unavailable')
-              tick.call(this,.66)
+              tick.call(this,.21)
               this.attack(u,target)
             }else if(!this.cast(u,slot,{x:1,y:0}))throw Error('Cast unavailable')
             const hp=target.hp
@@ -119,9 +119,9 @@ async function run(){
       await press('.confirm button')
       await page.waitForFunction(()=>window.game&&window.battlePose)
       for(const [slot,ms,frame] of cues){
-        await page.evaluate(([slot,dt])=>advance(slot,dt),[slot,slot===0?.25:ms/1000])
+        await page.evaluate(([slot,dt])=>advance(slot,dt),[slot,slot===0?.1:ms/1000])
         await page.waitForFunction(()=>battlePose.time===game.time)
-        assert.equal(await page.evaluate(()=>battlePose.name),'Spell'+(slot===0?4:slot+1))
+        assert.equal(await page.evaluate(()=>battlePose.name),'Spell'+(slot+1))
         assert.equal(await page.evaluate(()=>battlePose.canvas),canvas)
         assert.ok(await page.evaluate(f=>sameFrame(battlePose,f),frame),'battle '+slot+' frame '+frame)
         await capture('battle'+slot+'-')

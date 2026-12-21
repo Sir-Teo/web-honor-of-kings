@@ -1,3 +1,4 @@
+import {cleaveTime} from './dian-motion.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
 import {laneFlight} from './waves.js'
@@ -18,6 +19,7 @@ import {dist} from './kits.js'
 // Single contacts with a known impact time, including Valiant Charge.
 export function impactDelay(u,m,t,d){
   const id=u.hero.id
+  if(id===129&&u.empowered>t)return cleaveTime
   if(id===193&&u.empowered>t)return followContact
   if(id===166&&u.charge>t)return chargeContact
   if(u.empowered>t||id===112&&barrageReady(u)||

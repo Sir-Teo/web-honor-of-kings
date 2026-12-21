@@ -5,7 +5,7 @@ import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
 import {landing,slashContact,leapDuration,leapSequence} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
-import {rushLock,stompShock,stompFracture,stompWave,leapImpact,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
+import {previewRush,stompShock,stompFracture,stompWave,leapImpact,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
 
 const ramp=x=>Math.min(1,Math.max(0,x))
 const fade=(age,duration)=>ramp(age*12)*ramp((duration-age)*6)
@@ -25,7 +25,7 @@ export function meleeFraming(id,slot,t,aspect,remaining){
   }
   if(id===129){
     if(slot===0){
-      const k=remaining?0:ramp(t*4)
+      const k=remaining?0:ramp((t-.32)*4)
       return fit(2.05-.68*k,.77,.32)
     }
     if(slot===1)return fit(1.12,.84)
@@ -73,9 +73,9 @@ export async function meleeStage(body,id,place,cudgel,vault){
     axe.matrix.multiplyMatrices(inverse.copy(body.matrixWorld).invert(),weapon.matrixWorld)
     axe.matrixWorldNeedsUpdate=true
     if(slot===0){
-      if(remaining)place('rush',0,.1,0,1.9,fade(t,rushLock),-1.35,t*5)
+      if(remaining)place('rush',0,.1,0,1.9,fade(t,previewRush),-1.35,t*5)
       else{
-        const hit=cleaveTime(previewSwing)
+        const hit=cleaveTime
         if(t+1e-8<hit||t>=previewSwing)return
         const a=Math.max(0,t-hit)/(previewSwing-hit),k=dianFade(a)
         place('cleave',0,.6,.3,10,k,-1.4,a*4)

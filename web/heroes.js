@@ -144,7 +144,6 @@ const followUps={
   114:{0:mechClips},
   117:{0:['Atk3']},
   123:{2:['Spell3_2']},
-  129:{0:['Spell4']},
   142:{2:[...Array(beamClips.length-2).fill('Spell3_2'),'Spell3_3']},
   166:{0:['Spell1_Idle']},
   167:{1:['Spell2_2']},
@@ -152,6 +151,7 @@ const followUps={
   537:{1:['Spell2_1']}
 }
 export function previewClips(hero,slot,suit=false){
+  if(hero.id===129&&slot===0)return ['Run2','Spell1']
   if(hero.id===193&&slot===1)return suit?['Spell2_Suit','Spell2_1_Suit']:['Spell2','Spell2_1']
   if(hero.id===153&&slot===2)return ['Spell3_1','Spell3_2']
   if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']

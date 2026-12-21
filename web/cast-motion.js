@@ -18,8 +18,8 @@ import {oakDuration,oakPose,vaultDuration,vaultPose} from './yu-timing.js'
 // Casts that can blend directly to Idle or Run. Other
 // actions (the steerable beam, Shadow's dash) have dedicated pose clocks.
 export function recoverableCast(id,i){
-  return id===105&&i===0||[106,109,112,118,129,152,174,184,193].includes(id)||
-    (id===110||id===114||id===117||id===123||id===142||id===153)&&i<2||(id===169||id===166)&&i>0
+  return id===105&&i===0||[106,109,112,118,152,174,184,193].includes(id)||
+    (id===110||id===114||id===117||id===123||id===142||id===153)&&i<2||(id===169||id===166||id===129)&&i>0
 }
 
 export function beginCastMotion(u,i,t,face){

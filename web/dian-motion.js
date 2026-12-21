@@ -1,6 +1,6 @@
 import {dianWeiActions} from './assets/dian-wei-actions.js'
 
-const {outburst,fury}=dianWeiActions
+const {outburst,fury,cleave}=dianWeiActions
 export const dianDuration=[0,outburst.clip/1000,fury.clip/1000]
 export const stompTime=outburst.contact/1000,stompRadius=outburst.radius/1000
 export const stompShock=outburst.shock/1000,stompFracture=outburst.fracture/1000
@@ -11,10 +11,11 @@ export const leapWidth=fury.width/2000,leapDepth=fury.depth/2000
 export const leapForward=fury.forward/1000
 const lift=fury.lift/1000,dash=fury.dash/1000
 
-export const cleaveTime=duration=>Math.min(.25,duration*.55)
-// Preview the first available follow-up with no attack speed modifiers.
-export const rushLock=.65
-export const previewSwing=.5
+export const cleaveTime=cleave.contact/1000
+export const cleaveRadius=cleave.radius/1000
+export const cleaveForward=cleave.forward/1000
+export const previewRush=dianWeiActions.rush/1000
+export const previewSwing=cleave.clip/1000
 export const stompWave=.4
 export const dianFade=progress=>Math.min(1,2*(1-progress))
 export const dianWave=progress=>.35+.65*Math.sqrt(progress)
@@ -33,10 +34,12 @@ export function dianPoint({start,end,from,until,back},t){
   return along(back,end,(age-dash)/(leapTime-dash))
 }
 
-// Spell4 crosses the forward axis on frame 18. Keep that pose on contact
-// and fit the rising axe into the rest of the attack lock.
-export function cleaveElapsed(age,duration,clip){
-  const hit=cleaveTime(duration),contact=18/clip.rate
+// The spinning Spell1 axe first reaches forward on frame 5. Keep this
+// pose at contact for both the stationary and charging attacks.
+export function cleaveElapsed(age,duration,clip,legacy=false){
+  // Older 3D replays recorded the overhead Spell4 sweep.
+  const hit=legacy?Math.min(.25,duration*.55):cleaveTime
+  const contact=(legacy?18:5)/clip.rate
   const length=(clip.rows.length-1)/clip.rate
   if(age<hit)return Math.max(0,age)*contact/hit
   return contact+(length-contact)*Math.min(1,(age-hit)/(duration-hit))

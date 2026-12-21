@@ -27,7 +27,7 @@ function start(slot,intensity=0){
     game.attack(u,target)
   }else assert.ok(game.cast(u,slot,east))
   const model=instantiate(nodes,parts,null)
-  const clip=load('-spell'+(slot+1))
+  const clip=load('-spell'+(slot===3?1:slot+1))
   model.clips={[u.action]:clip}
   const pose=t=>castPose(u,model,t<u.busy?u.action:u.moving?'Run':'Idle',t)
   return {game,u,model,clip,target,pose}
@@ -57,7 +57,7 @@ for(const slot of [1,2])test('the left foot plants at the '+(slot===1?'Outburst'
   assert.equal(pose(u.castMotion.duration-.05).base,'Idle')
 })
 
-test('the axe edge crosses the center line at cleave contact with every Outburst strength',()=>{
+test('the spinning axe reaches forward at cleave contact with every Outburst strength',()=>{
   for(const power of [0,.5,1]){
     const {u,model,clip,game,target}=start(3,power)
     const axe=model.getObjectByName('Bip001 Prop1')
@@ -76,17 +76,21 @@ test('the axe edge crosses the center line at cleave contact with every Outburst
       model.updateMatrixWorld(true)
       return vertex(tip)
     }
-    const impact=u.dianMotion.until
-    assert.ok(at(impact-.01).x<0)
-    assert.ok(at(impact+.01).x>0)
-    assert.ok(at(impact).z>2.25)
+    const impact=u.swingMotion.contact
+    near(impact,.1)
+    near(cleaveElapsed(impact,u.busy,clip),5/clip.rate)
+    assert.ok(at(impact-.01).x>0)
+    assert.ok(at(impact).x<0)
+    assert.ok(at(impact).z>2.5)
     const before=target.hp
     game.tick(impact-.001)
     assert.equal(target.hp,before)
     game.tick(.001)
     assert.ok(target.hp<before)
+    assert.ok(u.dianMotion)
+    game.tick(.197)
     assert.equal(u.dianMotion,null)
-    assert.equal(u.x,53.5)
+    assert.equal(u.x,54)
   }
 })
 
@@ -118,27 +122,29 @@ for(const slot of [2,3])test((slot===2?'leap':'cleave')+' and camera travel toge
   for(const result of results)assert.deepEqual(result,results[0])
 })
 
-test('rush blends straight into Run2 from activation and the empowered swing',()=>{
-  for(const slot of [0,3]){
-    const {game,u,pose}=start(slot)
-    game.input.move={x:1,y:0}
-    for(let i=0;i<(slot===0?17:10);i++)game.tick(tick)
-    const frame=slot===0?pose(game.time):swingPose(u,u.action,game.time)
-    assert.equal(frame.base,'Run2')
-    assert.ok(frame.weight>0&&frame.weight<1)
-  }
+test('rush grants speed without an extra cast animation or an attack delay',()=>{
+  const {game,u,target}=start(0)
+  assert.equal(u.busy,0)
+  assert.ok(!u.castMotion)
+  assert.ok(game.walkSpeed(u)>u.speed)
+  game.attack(u,target)
+  assert.equal(u.action,'Spell1')
+  assert.equal(u.attackAt,0)
+  assert.equal(u.dianMotion.until,.297)
 })
 
-test('a rush stopped against the river wall exits into idle without replaying the cast',()=>{
-  const {game,u,pose}=start(0)
-  u.y=47
+test('moving out of a stationary cleave blends into Run2 then stops at the bank',()=>{
+  const {game,u,target}=start(0)
+  u.y=target.y=47
+  target.x=52
+  game.attack(u,target)
   game.input.move={x:0,y:-1}
-  for(let i=0;i<22;i++){
-    game.tick(tick)
-    if(u.y<45&&!u.moving)break
-  }
+  for(let i=0;i<5;i++)game.tick(tick)
+  const frame=swingPose(u,u.action,game.time)
+  assert.equal(frame.base,'Run2')
+  assert.ok(frame.weight>0&&frame.weight<1)
+  for(let i=0;i<22;i++)game.tick(tick)
   assert.ok(u.y<45&&!u.moving)
-  assert.equal(pose(game.time).base,'Idle')
-  for(let i=0;i<4;i++)game.tick(tick)
-  assert.equal(pose(game.time),undefined)
+  assert.equal(u.swingMotion,null)
+  assert.equal(u.castMotion,null)
 })

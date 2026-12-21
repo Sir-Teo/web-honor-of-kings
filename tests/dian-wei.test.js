@@ -75,10 +75,14 @@ test('Enhanced attack charges only beyond normal reach and cleaves once per targ
     g.cast(u,0);advance(21)
     assert.equal(g.attackTarget(),a)
     g.attack(u,a)
-    assert.equal(u.action,'Spell4')
-    advance(3);assert.equal(hits.length,0)
+    assert.equal(u.action,'Spell1')
+    assert.equal(u.busy,g.time+(x===52?.35:.3))
+    advance(2);assert.equal(hits.length,0)
+    advance(1)
+    assert.equal(hits.length,2)
+    if(x===55)assert.ok(u.x>50&&u.x<54)
     advance(7)
-    assert.equal(u.x,x===52?50:53.5)
+    assert.equal(u.x,x===52?50:54)
     assert.deepEqual(hits,[[x,u.atk+440],[x+1,u.atk+440]])
   }
 })
@@ -202,4 +206,58 @@ test('Overlapping Leap of Fury target preserves facing through aim, retreat and 
   assert.deepEqual(u.dianMotion.back,{x:50,y:51.5})
   advance(18)
   assert.equal(u.rage,2)
+})
+
+test('rush resets a basic swing but cannot bypass Outburst recovery',()=>{
+  for(const stomp of [false,true]){
+    const {g,u,a,advance}=arena()
+    a.x=52
+    if(stomp)g.cast(u,1)
+    else g.attack(u,a)
+    advance(9)
+    if(!stomp)assert.ok(u.next>g.time)
+    assert.ok(g.cast(u,0))
+    g.attack(u,a)
+    if(stomp){
+      assert.equal(u.busy,.39)
+      assert.equal(u.action,'Spell2')
+      advance(3)
+      g.attack(u,a)
+    }
+    assert.equal(u.attackAt,stomp?.4:.3)
+    assert.equal(u.action,'Spell1')
+  }
+})
+
+test('the cleave stays 1.5 units forward with a four-unit radius and hits each entrant once',()=>{
+  for(const late of [false,true]){
+    const {g,u,a,b,advance}=arena()
+    const hits=[]
+    g.hurt=(_,e)=>hits.push(e.hero.id)
+    a.x=52
+    b.x=55.501
+    g.cast(u,0)
+    g.attack(u,a)
+    advance(3)
+    assert.deepEqual(hits,[a.hero.id])
+    advance(late?8:7)
+    b.x=55.5
+    advance(4)
+    assert.deepEqual(hits,late?[a.hero.id]:[a.hero.id,b.hero.id])
+  }
+})
+
+test('losing the marked target before contact cancels cleave damage without rewinding travel',()=>{
+  const {g,u,a,b,advance}=arena()
+  a.x=55;b.x=53
+  u.empowered=4
+  g.attack(u,a)
+  advance(1)
+  a.hiddenUntil=1
+  advance(1)
+  a.hiddenUntil=0
+  const before=[a.hp,b.hp]
+  advance(12)
+  assert.equal(u.x,54)
+  assert.deepEqual([a.hp,b.hp],before)
 })

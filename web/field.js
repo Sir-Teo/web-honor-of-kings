@@ -1033,7 +1033,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hero?.id===142&&a==='Spell3_2')elapsed=beamPose(t-u.beamStart,(clip.rows.length-1)/clip.rate)
         if(u.hero?.id===142&&a==='Spell3_3')elapsed=(t-(u.beam||u.beamEnd))*(clip.rows.length-1)/clip.rate/beamEnding
         if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
-        if(u.hero?.id===129&&a==='Spell4')elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip)
+        if(u.hero?.id===129&&u.swingMotion?.action===a&&(a==='Spell1'||a==='Spell4'))
+          elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip,a==='Spell4')
         if(groundRun(u,a,legacy)){
           elapsed=runSeconds(u,ground.runDistance,a)
           m.rotation.y=u.runYaw??m.rotation.y

@@ -5,7 +5,7 @@ import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
-import {rushLock,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
+import {cleaveForward,cleaveRadius,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
   stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
@@ -69,6 +69,24 @@ export function inLeapArea({center,dir},p){
     Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
 }
 
+// Sample a fixed attack volume once per tick, including its first
+// contact even if a coarse simulation step crosses the whole window.
+function contactField(g,u,center,radius,until,accept,apply){
+  const touched=new Set()
+  function scan(){
+    for(const e of g.enemies(u,radius+1e-8,center)){
+      if(touched.has(e)||!accept(e))continue
+      touched.add(e)
+      apply(e)
+    }
+    if(g.time<until)g.later(u,0,rescan)
+  }
+  function rescan(){
+    if(g.time+1e-8<until)scan()
+  }
+  scan()
+}
+
 export function castDian(g,u,i,{start,target,hit,color}){
   const t=g.time
   const hard=Number(u.stun>t)+Number(u.silence>t)
@@ -76,7 +94,9 @@ export function castDian(g,u,i,{start,target,hit,color}){
   const soft=clearSlows(u,t)
   gainRage(u,t,2*hard+soft)
   if(!i){
-    u.busy=t+rushLock
+    // Refresh the basic attack without cancelling another skill's recovery.
+    u.next=t
+    if(!u.castMotion||!(u.busy>t))u.busy=t
     u.rush=t+3;u.empowered=t+4
     return
   }
@@ -103,60 +123,61 @@ export function castDian(g,u,i,{start,target,hit,color}){
   g.later(u,contact,()=>{
     const center=leap?area.center:{x:u.x,y:u.y}
     const radius=leap?Math.hypot(leapDepth,leapWidth):stompRadius
-    const touched=new Set()
     let landed=false
     if(!leap){u.outburst=g.time+3;u.intensity=.5}
-    function check(){
-      for(const e of g.enemies(u,radius+1e-8,center)){
-        if(!unit(e)||touched.has(e)||leap&&!inLeapArea(area,e)||!leap&&e.immune>g.time)continue
-        touched.add(e)
-        if(!hit(e,1,0,0,leap,power))continue
-        if(e.hp&&!(e.indomitable>g.time)){
-          e.dianRate=leap?.3+.15*rank:.25+.05*rank
-          e.dianSlow=g.time+(leap?3:2)*controlDuration(e,g.time)
-        }
-        if(!leap)u.intensity=1
-        else{
-          if(e.hero)gainRage(u,g.time,1)
-          if(!landed)u.fury=g.time+5
-        }
-        landed=true
+    const accept=e=>unit(e)&&(leap?inLeapArea(area,e):!(e.immune>g.time))
+    contactField(g,u,center,radius,until,accept,e=>{
+      if(!hit(e,1,0,0,leap,power))return
+      if(e.hp&&!(e.indomitable>g.time)){
+        e.dianRate=leap?.3+.15*rank:.25+.05*rank
+        e.dianSlow=g.time+(leap?3:2)*controlDuration(e,g.time)
       }
-      if(g.time<until)g.later(u,0,rescan)
-    }
-    function rescan(){
-      if(g.time+1e-8<until)check()
-    }
-    check()
+      if(!leap)u.intensity=1
+      else{
+        if(e.hero)gainRage(u,g.time,1)
+        if(!landed)u.fury=g.time+5
+      }
+      landed=true
+    })
   })
 }
 
 export function beginCleave(g,u,v,shot){
-  const start={x:u.x,y:u.y},d=dist(u,v)
-  const f=d>u.range?1-1.5/d:0
-  const end=destination(start,{x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f})
-  u.action='Spell4'
-  const until=g.time+cleaveTime(u.busy-g.time)
-  swingRelease(u,until)
-  u.dianMotion={start,end,from:g.time,until,life:u.life,cleaveTarget:v,land(){
-    if(v.life!==shot.life||!v.hp||dist(u,v)>chargeRange(u))return
-    g.effect('ring',v,v,'#ffc071',.28,3).dian='cleave'
-    for(const e of g.enemies(u,3,v)){
-      if(e!==v&&!unit(e))continue
+  const t=g.time,action=dianWeiActions.cleave
+  const start={x:u.x,y:u.y},d=dist(u,v),dir=leapFacing(start,v)
+  const charge=d>u.range
+  const f=charge?1-action.offset/1000/d:0
+  const end=destination(start,{x:start.x+(v.x-u.x)*f,y:start.y+(v.y-u.y)*f})
+  u.castMotion=null
+  u.action='Spell1'
+  u.busy=t+(charge?action.chargeRecovery:action.recovery)/1000
+  const at=t+cleaveTime
+  swingRelease(u,at)
+  // A point-blank strike holds its footing through contact. During a
+  // charge the axe lands while the hero is still travelling.
+  const motion=u.dianMotion={start,end,from:t,until:charge?t+action.travel/1000:at,
+    life:u.life,cleaveTarget:v}
+  g.later(u,cleaveTime,()=>{
+    if(motion.lostTarget||v.life!==shot.life||!v.hp||g.concealed(v,u.team))return
+    const p=dianPoint(motion,at)
+    const center={x:p.x+dir.x*cleaveForward,y:p.y+dir.y*cleaveForward}
+    const fx=g.effect('ring',center,center,'#ffc071',action.active/1000,cleaveRadius)
+    fx.start=at
+    fx.dian='cleave'
+    contactField(g,u,center,cleaveRadius,at+action.active/1000,e=>e===v||unit(e),e=>{
       g.shots.push({...shot,x:e.x,y:e.y,v:e,life:e.life})
-    }
-  }}
+    })
+  })
 }
 
 export function advanceDian(g,u){
   const motion=u.dianMotion
-  const {until,land,cleaveTarget}=motion
+  const {until,cleaveTarget}=motion
   if(cleaveTarget&&g.concealed(cleaveTarget,u.team))motion.lostTarget=true
   const p=dianPoint(motion,g.time)
   u.x=p.x;u.y=p.y
   if(g.time+1e-8>=until){
     u.sweepLandedAt=until
     u.dianMotion=null
-    if(!motion.lostTarget)land?.()
   }
 }

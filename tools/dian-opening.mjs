@@ -1,9 +1,31 @@
 // Compare the former attack lock with the APK recovery, holding the rest of
 // the current simulation fixed. These are lineup rotations, not live matches.
 import {matchSamples} from './match-samples.mjs'
+import {passiveGold} from '../web/economy.js'
 import {wealth} from '../web/equipment.js'
 import {tickRate} from '../web/match-clock.js'
 import {dianWeiActions} from '../web/assets/dian-wei-actions.js'
+
+const detailed=process.argv.includes('--detail')
+
+// Count gold at the event that granted it. A hit may trigger another
+// defeat, so subtract nested payouts before assigning a category.
+function traceRewards(game,hero,row){
+  const hurt=game.hurt.bind(game)
+  Object.assign(row,{camps:0,combat:0,objectives:0,lane:0})
+  let credited=0
+  game.hurt=(u,v,...args)=>{
+    const before=hero.gold,counted=credited
+    const result=hurt(u,v,...args)
+    const amount=hero.gold-before-(credited-counted)
+    if(amount){
+      credited+=amount
+      const key=v.hero?'combat':v.kind==='minion'?'lane':game.camps.includes(v)?'camps':'objectives'
+      row[key]+=amount
+    }
+    return result
+  }
+}
 
 function openings(legacy){
   const rows=[]
@@ -11,6 +33,8 @@ function openings(legacy){
     const hero=game.heroes.find(h=>h.hero.id===129)
     if(!hero)continue
     const row={offset}
+    const initial=wealth(hero)
+    if(detailed)traceRewards(game,hero,row)
     const cast=game.cast.bind(game)
     game.cast=(u,i,...args)=>{
       const result=cast(u,i,...args)
@@ -26,7 +50,11 @@ function openings(legacy){
       if(hero.azure>game.time)row.azure??=game.time
       if(hero.level>=4)row.level4??=game.time
     }
-    rows.push({...row,wealth120:wealth(hero)})
+    row.wealth120=wealth(hero)
+    if(detailed){
+      row.other=row.wealth120-initial-passiveGold(0,game.time)-row.camps-row.combat-row.lane-row.objectives
+    }
+    rows.push(row)
   }
   return rows
 }
@@ -47,7 +75,8 @@ const rows=[]
 for(const legacy of [true,false]){
   const samples=openings(legacy)
   const recoveryMs=legacy?650:dianWeiActions.outburst.recovery
-  if(process.argv.includes('--detail'))console.table(samples)
+  if(detailed)console.table(samples.map(row=>Object.fromEntries(
+    Object.entries(row).map(([key,value])=>[key,+value.toFixed(3)]))))
   rows.push({recoveryMs,...summarize(samples)})
 }
 console.table(rows)
