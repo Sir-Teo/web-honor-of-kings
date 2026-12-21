@@ -76,14 +76,14 @@ async function main(){
         ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.48,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
-        ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'anqila_xuanfeng_a_RM'],[.69,'anqila_van_02']]],
+        ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'MeiLin vortex core'],[.69,'anqila_van_02']]],
         ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.07,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.72,'other_bo_50_1']]],
         ['Cai Yan',184,[[.4,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.2,'other_bo_06']]],
-        ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
+        ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.72,'other_bo_33'],[1.1,'meteor']]],
         ['Consort Yu',174,[[1.12,'Ray_a_0022'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
         ['Daji',109,[[.68,'ms_CPgt_wlt_130'],[.72,'ms_CPgt_wlt_124'],[.57,'ms_CPgt_wlt_124']]],
         ['Liu Shan',114,[[.88,'ms_CPgt_zy_243'],[.63,'ms_CPgt_zy_232'],[1.26,'ms_CPgt_zy_246']]]
@@ -98,8 +98,8 @@ async function main(){
             .catch(async e=>{console.error(width,id,i,mesh,await p.evaluate(()=>stageState),errors.slice(0,3));throw e})
           if(id===118&&i===2){
             assert.ok(!await p.evaluate(()=>stageState.visible.includes('sunbin_biao_wjf_001')))
-            await p.evaluate(()=>window.sample=.96)
-            await p.waitForFunction(()=>stageState.t===.96&&stageState.visible.includes('sunbin_biao_wjf_001'))
+            await p.evaluate(()=>window.sample=1.2)
+            await p.waitForFunction(()=>stageState.t===1.2&&stageState.visible.includes('sunbin_biao_wjf_001'))
           }
           if(id===105&&i===2){
             await p.evaluate(()=>window.sample=2.8)
@@ -158,9 +158,17 @@ async function main(){
               assert.ok(!await p.evaluate(()=>stageState.visible.includes('Hanqi_CPxs_kx_001')))
             }
           }
+          if(id===106&&i===1){
+            await p.evaluate(()=>window.sample=.565)
+            await p.waitForFunction(()=>stageState.t===.565&&stageState.visible.includes('xuanzeyuanhuan_van_004_01'))
+            assert.ok(!await p.evaluate(()=>stageState.visible.includes('other_bo_33')))
+            await p.evaluate(()=>window.sample=.6)
+            await p.waitForFunction(()=>stageState.t===.6&&stageState.visible.includes('other_bo_33'))
+            assert.ok(!await p.evaluate(()=>stageState.visible.includes('xuanzeyuanhuan_van_004_01')))
+          }
           if((id===152||id===142)&&i===1){
             await p.evaluate(()=>window.sample=2.2)
-            await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),mesh)
+            await p.waitForFunction(mesh=>stageState.t===2.2&&stageState.slot===null&&stageState.visible.includes(mesh),id===142?'anqila_xuanfeng_a_RM':mesh)
             await p.evaluate(()=>window.sample=3.8)
             await p.waitForFunction(()=>stageState.t===3.8&&!stageState.visible.length)
           }
@@ -301,9 +309,9 @@ async function main(){
           await p.waitForFunction(name=>stageState.t===4.1&&stageState.slot==null&&stageState.visible.includes(name),
             id===118?'zhizhen_van_01':'meteor')
           if(id===118){
-            await p.evaluate(()=>window.sample=5.85)
-            await p.waitForFunction(()=>stageState.visible.includes('other_bo_50_1')&&!stageState.visible.includes('zhizhen_van_01'))
             await p.evaluate(()=>window.sample=6.2)
+            await p.waitForFunction(()=>stageState.visible.includes('other_bo_50_1')&&!stageState.visible.includes('zhizhen_van_01'))
+            await p.evaluate(()=>window.sample=6.51)
             await p.waitForFunction(()=>!stageState.visible.length)
           }
         }
