@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {purchase,sell,indexOf,items,refreshGear} from '../web/equipment.js'
-import {weaponTick,weaponDamage,weapons,armSword} from '../web/weapons.js'
+import {basicHit,weaponTick,weaponDamage,weapons,armSword} from '../web/weapons.js'
 import {strike,lastHitDamage} from '../web/strikes.js'
 import {restore} from '../web/kits.js'
 
@@ -147,4 +147,57 @@ test('Mortal Punisher reduces healing and restores health over five seconds belo
   assert.equal(p.punisherReady,20)
   assert.equal(p.punisherHeal,null)
   near(restore(g,e,100),100)
+})
+
+test('Whirling Strike heals only from Recuperation, independently of attack lifesteal and Frenzy',()=>{
+  for(const [gear,rate] of [[[1114],0],[[1132],.25],[[1132,1132,1114],.25]]){
+    const {g,p,e}=duel(166,...gear)
+    p.hp=1000
+    p.rageUntil=7
+    const before=e.hp
+    assert.ok(g.cast(p,1))
+    g.tick(.01)
+    const damage=before-e.hp
+    assert.ok(damage>0)
+    near(p.hp,1000+damage*rate)
+    const hp=p.hp
+    const basic=g.hurt(p,e,100)
+    near(p.hp,hp+basic*(p.drain+.2))
+  }
+})
+
+test('named enhanced attacks retain ordinary lifesteal and a sold Bloodweeper loses its passive',()=>{
+  const {g,p,e}=duel(112,1132,1114)
+  p.hp=1000
+  const hit=basicHit(g,p,e,null,100,false,false,false,'Strafe')
+  near(p.hp,1000+hit*.33)
+  const hp=p.hp
+  p.imperil=2
+  const skill=()=>g.hurt(p,e,100,false,false,false,p.hero.skills[0][0])
+  const dealt=skill()
+  near(p.hp,hp+dealt*.25*.65)
+  const healed=p.hp
+  assert.ok(sell(p,0))
+  assert.ok(skill()>0)
+  near(p.hp,healed)
+  const normal=g.hurt(p,e,100)
+  near(p.hp,healed+normal*.08*.65)
+})
+
+test('Recuperation only counts HP lost on primary physical skill hits',()=>{
+  const {g,p,e}=duel(166,1132)
+  p.hp=1000
+  const ability=p.hero.skills[1][0]
+  for(const args of [[true,false,false],[false,true,false],[false,false,true]]){
+    assert.ok(g.hurt(p,e,100,...args,ability)>0)
+    near(p.hp,1000)
+  }
+  e.shield=1000
+  e.shieldUntil=1
+  g.hurt(p,e,100,false,false,false,ability)
+  near(p.hp,1000)
+  e.shield=0
+  e.hp=12
+  g.hurt(p,e,500,false,false,false,ability)
+  near(p.hp,1003)
 })

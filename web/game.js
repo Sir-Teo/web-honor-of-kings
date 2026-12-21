@@ -33,7 +33,7 @@ import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {manaShield,magicHit,augurTick} from './magic-items.js'
-import {weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
+import {attackDrain,magicDrain,skillDrain,weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
@@ -582,7 +582,7 @@ export class Match{
   }
   // Pass null for an effect that has already detached from its caster.
   later(u,delay,fn){this.queue.push({u,life:u?.life,at:this.time+delay,fn})}
-  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false,shot){
+  hurt(u,v,damage,magic=false,pure=false,secondary=false,cause='Basic attack',critical=false,shot,basic=cause==='Basic attack'||!!shot?.hammer){
     if(u.retired)return
     if(v.buff){
       if(!u.hero||v.returning)return
@@ -771,8 +771,10 @@ export class Match{
       const type=pure?'true':magic?'magic':v.kind==='tower'?'tower':'physical'
       combatNumber(this,v,damage,type,critical&&type!=='tower')
     }
-    const leech=((magic?u.vamp:u.drain)||0)+(u.rageUntil>t?(magic?.3:.2):0)
-    if(!secondary&&leech&&!pure&&alive(u)&&!buildings(v))restore(this,u,dealt*leech)
+    if(u.hero&&!secondary&&!pure&&dealt>0&&alive(u)&&!buildings(v)){
+      const leech=magic?magicDrain(u,t):basic?attackDrain(u,t):skillDrain(u)
+      if(leech)restore(this,u,dealt*leech)
+    }
     if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
     if(!secondary&&u.reign>t&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){

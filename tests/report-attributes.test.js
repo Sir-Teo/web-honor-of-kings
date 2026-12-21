@@ -16,7 +16,7 @@ test('hero attributes show the same level across both columns for every build',(
     const u=levelUnit(h,{},level,level===1?0:6,h.lane==='Jungle'?'smite':'flash')
     const r=rows(u)
     const base=attributes(h,level)
-    assert.equal(Object.keys(r).length,19)
+    assert.equal(Object.keys(r).length,20)
     assert.deepEqual(r['HP per 5s'],[String(h.regen),String(h.regen+(u.bonus.regen||0))])
     assert.doesNotMatch(JSON.stringify(r),/undefined|NaN|Infinity/)
     assert.deepEqual(r['Max HP'],[String(base.hp),String(u.max)])
@@ -42,4 +42,10 @@ test('learned passives stay in both columns and gear effects only affect the bui
   assert.deepEqual(arthur['Max mana'],['—','—'])
   assert.ok(+arthur['Physical defense'][1]>0)
   assert.ok(Object.values(arthur).every(([a,b])=>a===b))
+})
+
+test('a recorded build distinguishes attack lifesteal from the single Recuperation passive',()=>{
+  const r=rows({hero:pick(166),level:15,bag:[1132,1132,1114].map(indexOf)})
+  assert.deepEqual(r['Physical lifesteal'],['0%','58%'])
+  assert.deepEqual(r['Physical skill lifesteal'],['0%','25%'])
 })

@@ -1,3 +1,4 @@
+import {skillDrain} from './weapons.js'
 import {buildMovePoints} from './movement.js'
 import {botPreview} from './skill-order.js'
 import {matchupSkills} from './matchup-skills.js'
@@ -38,6 +39,7 @@ function stats(u){
   const chance=innateCrit(u.hero.id),damage=baseCritDamage(u.hero.id)
   row('Critical rate',chance,criticalRate(u)-chance,'%')
   row('Critical damage',damage,criticalMultiplier(u)*100-damage,'%')
+  if(skillDrain(u))row('Physical skill lifesteal',0,100*skillDrain(u),'%')
   if(u.magic)row('Magic attack',0,u.magic)
   if(cdr)row('Cooldown reduction',0,Math.min(40,cdr),'%')
   if(pierce)row('Armor penetration',0,pierce,'%')

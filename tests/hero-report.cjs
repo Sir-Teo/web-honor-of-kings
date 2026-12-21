@@ -78,7 +78,9 @@ async function run(){
       await check('attributes')
       const attributes=await p.innerText('.matchAttributes')
       assert.match(attributes,/Cooldown reduction/)
-      assert.equal(await p.locator('.matchAttributes tbody tr').count(),19)
+      const skillDrain=p.locator('.matchAttributes tr').filter({hasText:'Physical skill lifesteal'})
+      assert.deepEqual(await skillDrain.locator('td').allTextContents(),['0%','25%'])
+      assert.equal(await p.locator('.matchAttributes tbody tr').count(),20)
       assert.ok(await p.locator('.matchAttributes b').count()>0)
       const build='.heroReport nav button:nth-child(4)'
       await press(build)

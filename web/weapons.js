@@ -18,6 +18,7 @@ export const weapons=[
 const maimNote='Maim · The first hero hit by a skill slows by 10–20% and deals 20% less damage to you for 3s. Cooldown 8s. '
 const precisionNote='Precision · Basic hits deal 25 extra damage, doubled for ranged heroes. '
 export const weaponNotes={
+  1132:'Recuperation · Gain 25% physical skill lifesteal. This passive does not stack.',
   1128:'Deepfrost · Hits slow by 5–10% for 1.5s, stacking twice. Frostbite deals 135–270 plus 45% extra physical attack every 3s.',
   1159:'Tempest · Basic attack and skill hits grant 2% attack speed, movement speed and damage for 2.5s. Stacks five times.',
   1161:'Traceless · Enter stealth for 2.5s (1.25s melee), gain 30% movement speed and heal 130–260 plus 6% of HP lost in the preceding 3s every second. Attacking or casting breaks stealth after 0.5s. Cooldown 75s.',
@@ -170,10 +171,17 @@ export function weaponHit(g,u,v,roll){
   }
 }
 
+// Ordinary physical lifesteal (including Frenzy) is an attack stat.
+// Recuperation applies once per physical skill hit, regardless of copies.
+export const attackDrain=(u,t)=>(u.drain||0)+(u.rageUntil>t?.2:0)
+export const magicDrain=(u,t)=>(u.vamp||0)+(u.rageUntil>t?.3:0)
+export const skillDrain=u=>u.weapons?.has(1132)?.25:0
+
 // Special basic attacks bypass the normal shot queue.
-export function basicHit(g,u,v,roll,...args){
+export function basicHit(g,u,v,roll,damage,magic,pure,secondary,cause,critical){
   const hp=v.hp,shield=shieldTotal(v,g.time)
-  const dealt=g.hurt(u,v,...args)
+  // An enhanced attack can have its own label in the death recap.
+  const dealt=g.hurt(u,v,damage,magic,pure,secondary,cause,critical,undefined,true)
   if(hp>v.hp||shield>shieldTotal(v,g.time)){
     if(u.hero?.id===110)strikeContact(g,v,u.hero.id)
     if(roll)weaponHit(g,u,v,roll)

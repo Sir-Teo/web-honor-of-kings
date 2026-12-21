@@ -86,7 +86,7 @@ async function run(){
       await press('.heroReport nav button:text-is("Stats")')
       await capture('stats')
       await next()
-      assert.equal(await p.locator('.matchAttributes tbody tr').count(),19)
+      assert.equal(await p.locator('.matchAttributes tbody tr').count(),20)
       assert.deepEqual(await p.evaluate(count=>{
         const d=document.querySelector('.heroReport'),issues=[]
         for(let i=0;i<count+3;i++){

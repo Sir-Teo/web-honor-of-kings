@@ -13,6 +13,7 @@ import {healthSegments} from './health.js'
 import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
+import {attackDrain,magicDrain,skillDrain} from './weapons.js'
 import {guardSpeed} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
@@ -201,6 +202,9 @@ function stats(g){
   if(p.weapons?.has(1134)||p.magicItems?.has(1236)||p.defenseItems?.has(13310))list.push(['Savagery',p.master?.until>g.time?'Charged':p.masterReady>g.time?Math.ceil(p.masterReady-g.time)+'s':'Ready'])
   if(p.weapons?.has(1135))list.push(['Spark',(p.sparks||0)+' / 3'])
   if(p.weapons?.has(11210))list.push(['Mortal Punisher',p.punisherReady>g.time?Math.ceil(p.punisherReady-g.time)+'s':'Ready'])
+  for(const [label,rate] of [['Physical lifesteal',attackDrain(p,g.time)],['Physical skill lifesteal',skillDrain(p)],['Magic lifesteal',magicDrain(p,g.time)]]){
+    if(rate)list.push([label,display(rate*100)+'%'])
+  }
   if(criticalRate(p))list.push(['Critical rate',display(criticalRate(p))+'%'],['Critical damage',display(criticalMultiplier(p)*100)+'%'])
   if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
   if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+Math.max(0,Math.ceil(p.veilReady-g.time)||0)+'s to refresh'])

@@ -50,7 +50,8 @@ function impact(g,u,e,i,damage,slow=false,roll){
     }
   }
   const hp=e.hp,shield=e.shield
-  basicHit(g,u,e,roll,damage,false,false,false,u.hero.skills[i][0])
+  if(i===0)basicHit(g,u,e,roll,damage,false,false,false,u.hero.skills[i][0])
+  else g.hurt(u,e,damage,false,false,false,u.hero.skills[i][0])
   if(structure&&(e.hp<hp||e.shield<shield)){
     restore(g,u,repairAmount(u))
   }

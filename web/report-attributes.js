@@ -1,3 +1,4 @@
+import {skillDrain} from './weapons.js'
 import {healthRegen} from './progression.js'
 import {buildMovePoints} from './movement.js'
 import {reportUnit} from './skill-preview.js'
@@ -39,6 +40,7 @@ export function reportAttributes(record){
       'Magic defense':display(defense(u,0,true)),
       'Control resistance':percent(1-controlDuration(u,0)),
       'Physical lifesteal':percent(u.drain),
+      'Physical skill lifesteal':percent(skillDrain(u)),
       'Magic lifesteal':percent(u.vamp),
       'Move speed':display(buildMovePoints(u)),
       'Attack range':display(u.hero.range)
