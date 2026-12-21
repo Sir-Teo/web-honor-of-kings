@@ -6,17 +6,20 @@ import {dropGold,roamShare} from './roaming.js'
 
 // Base rewards before the last hit. Fix them when the wave spawns so a
 // surviving early caster keeps the lane bonus displayed over its health.
+// The measured four-unit Mid opener pays 46 per melee last hit and
+// 58 per caster. With the 50% bonus rounded down, the bases are 31/39.
+const midGold={warrior:31,archer:39,wizard:39}
 const casters=[[35,73,'xp'],null,[49,40,'gold']]
 const rewards={
   warrior:[42,65],archer:[35,40],wizard:[35,40],ballista:[65,90],
   cannon:[65,90],super:[75,110],siege:[75,110]
 }
-export function waveReward(type,lane,time){
+export function waveReward(type,lane,time,paired=true){
   if(type==='vanguard')return {gold:120,xp:195}
   const second=matchSecond(time)
   const enhanced=second<240&&lane!==1&&(type==='archer'||type==='wizard')
-  // Mid gets a second melee unit. Only side lanes enhance the casters.
-  const [gold,xp,bonus]=enhanced?casters[lane]:rewards[type]
+  const [base,xp,bonus]=enhanced?casters[lane]:rewards[type]
+  const gold=paired&&lane===1&&second<240?midGold[type]??base:base
   // Nineteen growth steps from the first minute through ten minutes.
   const steps=Math.max(0,Math.min(19,Math.floor(second/30)-1))
   return {gold:Math.floor(gold*(95+2*steps)/95),xp,bonus}
@@ -27,7 +30,7 @@ export function waveReward(type,lane,time){
 export function soloWave(types,lane,time){
   let gold=0,xp=0
   for(const type of types){
-    const reward=waveReward(type,lane,time)
+    const reward=waveReward(type,lane,time,types.length===4)
     gold+=floorReward(reward.gold*1.5)
     xp+=reward.xp
   }

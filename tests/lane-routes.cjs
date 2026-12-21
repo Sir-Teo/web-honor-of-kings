@@ -62,7 +62,7 @@ async function run(){
         await report.scrollIntoViewIfNeeded()
         assert.deepEqual(await report.locator('td span').allTextContents(),['3 minions','3 minions','4 minions','4 minions','3 minions','3 minions'])
         assert.deepEqual(await report.locator('.waveValue').allTextContents(),
-          ['167g · 211 XP','167g · 211 XP','230g · 210 XP','230g · 210 XP','209g · 145 XP','209g · 145 XP'])
+          ['167g · 211 XP','167g · 211 XP','208g · 210 XP','208g · 210 XP','209g · 145 XP','209g · 145 XP'])
         assert.ok(await report.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/wave-income'+width+'.jpg'})
         await press('#resume')

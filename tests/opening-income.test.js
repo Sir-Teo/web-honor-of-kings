@@ -57,7 +57,7 @@ function opening(lane,finish='player',falcon){
 test('the opening three waves separate solo gold from nearby XP and passive leveling',()=>{
   for(const [lane,gold,shared,level4] of [
     [0,[167,167,167],[112,112,112],96*tickRate],
-    [1,[230,230,230],[154,154,154],96*tickRate],
+    [1,[208,208,208],[140,140,140],96*tickRate],
     [2,[209,209,213],[140,140,142],132*tickRate+20]
   ]){
     assert.deepEqual(opening(lane),{gold,level4,side:undefined})
@@ -72,4 +72,26 @@ test('a Knowledge Gem ally finishing the Falcon changes the level four clock onl
   assert.deepEqual(near.side,[75,90])
   assert.equal(near.level4,102*tickRate+20)
   assert.equal(far.level4-near.level4,30*tickRate)
+})
+
+test('the paired Mid reward belongs to the formation that spawned, even after a breach',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  const spawn=()=>{
+    const start=g.units.length
+    deployWave(g,1,1)
+    return g.units.slice(start)
+  }
+  g.time=10
+  const paired=spawn()
+  g.defenses.find(d=>d.team===0&&d.tier===1&&d.lane===1).hp=0
+  g.time=43
+  const promoted=spawn()
+  g.time=241
+  const payout=m=>{
+    const before=u.gold
+    g.hurt(u,m,1e5)
+    return u.gold-before
+  }
+  assert.deepEqual(paired.map(payout),[46,46,58,58])
+  assert.deepEqual(promoted.map(payout),[112,63,52])
 })

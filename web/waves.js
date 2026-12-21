@@ -136,7 +136,7 @@ export function deployWave(g,team,lane){
     if(type==='ballista')m.interval=1/1.2
     else if(actions[type])m.interval=actions[type].duration/1000
     m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}
-    Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
+    Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time,paired),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
       super:type==='super'||type==='siege'})
   }

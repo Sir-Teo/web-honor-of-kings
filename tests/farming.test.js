@@ -26,8 +26,8 @@ test('each early side lane spawns two enhanced ranged minions on both sides',()=
     for(const m of wave){
       const melee=m.skin.startsWith('warrior')
       const {gold,xp,bonus}=m.reward
-      assert.deepEqual([gold,xp,bonus],melee?[42,65,undefined]:
-        [[35,73,'xp'],[35,40,undefined],[49,40,'gold']][m.lane])
+      assert.deepEqual([gold,xp,bonus],melee?[m.lane===1?31:42,65,undefined]:
+        [[35,73,'xp'],[39,40,undefined],[49,40,'gold']][m.lane])
     }
   }
   g.time=240
@@ -176,17 +176,17 @@ test('only a solo jungle finish earns half a minion before 4:00, including the e
     j.jungle={tier}
     p.x+=laneShareRadius+offset
     if(!alive)p.hp=0
-    // Use the same 3:28 wave (46 base gold) on both sides of the cutoff.
+    // Use the same 3:28 Mid wave (34 base gold) on both sides of the cutoff.
     const wave=[creep(),creep()]
     for(const m of wave)m.reward=waveReward('warrior',1,208)
     g.time=240-1/30
     g.hurt(j,wave[0],1e4)
-    assert.deepEqual([j.gold,j.xp,p.gold,p.xp],solo?[34,33,0,0]:[0,0,69,65])
+    assert.deepEqual([j.gold,j.xp,p.gold,p.xp],solo?[25,33,0,0]:[0,0,51,65])
     assert.equal(g.fx.some(f=>f.lastHit),solo)
     if(!solo){
       g.time+=1/30
       g.hurt(j,wave[1],1e4)
-      assert.deepEqual([j.gold,j.xp,p.gold,p.xp],[59,52,105,117])
+      assert.deepEqual([j.gold,j.xp,p.gold,p.xp],[44,52,78,117])
     }
   }
 })
