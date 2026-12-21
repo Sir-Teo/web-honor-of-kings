@@ -11,7 +11,7 @@ import {defenseMultiplier} from './mitigation.js'
 import {recastFraction} from './recast.js'
 import {difficulty} from './difficulty.js'
 import {directionalDash} from './dash.js'
-import {recoverSwing} from './attack-motion.js'
+import {recoverSwing,swingWalkTime} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
@@ -1355,6 +1355,10 @@ export class Match{
     if(u.sweepLandedAt!=null){
       dt=afterSweep(u,this.time,dt)
       if(dt<1e-8)return
+    }
+    if(u.swingMotion){
+      dt=swingWalkTime(u,this.time,dt)
+      if(dt<=1e-8)return
     }
     u.face=v;endRecall(u)
     const t=this.time

@@ -99,9 +99,13 @@ async function check(browser,width,height,ids){
   })
   await press('.confirm button')
   await p.waitForFunction(()=>window.team&&window.actors&&team.every(u=>actors.has(u)))
-  await p.evaluate(()=>fire())
+  const steps=await p.evaluate(()=>{
+    fire()
+    return Math.ceil(30*(Math.max(...pending.map(s=>s.at))-game.time))
+  })
+  assert.ok(steps>0&&steps<=15)
   const checked=[]
-  for(let i=0;i<5;i++){
+  for(let i=0;i<steps;i++){
     await p.evaluate(()=>step())
     await p.waitForFunction(()=>drawnAt===game.time)
     checked.push(...await p.evaluate(c=>verify(c),canvas))

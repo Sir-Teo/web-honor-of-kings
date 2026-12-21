@@ -42,6 +42,17 @@ export function weaponOffset(u,at,[,,forward,side]){
   return {x:x*forward+y*side,y:y*forward-x*side}
 }
 
+// Hold the support foot through the strike or last hand release. When
+// contact falls inside a tick, use the rest of that tick for walking.
+// Ying has moving attack clips. Luban steers to break his own barrage.
+// Dashes and other scripted movement have separate travel timelines.
+export function swingWalkTime(u,t,dt){
+  const m=u.swingMotion
+  if(!m||u.hero.id===538||m.strafe!=null||m.start!==u.attackAt||m.action!==u.action||
+     !m.melee&&m.first==null||m.contact<=t-dt)return dt
+  return Math.max(0,t-m.contact)
+}
+
 // Record the first step after impact on the simulation clock. Releasing the
 // joystick during recovery must not bring back the end of the attack clip.
 export function recoverSwing(u,t){
