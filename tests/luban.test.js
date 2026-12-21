@@ -387,7 +387,7 @@ test('a held stick allows one opening shot, a new step cancels windup',()=>{
 test('holding basic attack at maximum speed lets the final pulse land before firing again',()=>{
   const {g,u,e,advance}=setup()
   e.x=46
-  u.bonus.speed=150
+  u.bonus.speed=190
   u.barrage=true
   g.attack(u,e)
   const m=u.swingMotion

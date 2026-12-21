@@ -24,8 +24,8 @@ test('Chastising Shot stacks on impact, accelerates attacks and expires after th
   for(let i=0;i<3;i++){
     g.attack(p,e)
     assert.equal(stacks(p,g.time),i)
-    assert.ok(Math.abs(p.next-g.time-.76/(1.1+.02*i))<1e-6)
-    step(24)
+    assert.ok(Math.abs(p.next-g.time-.95/(1.1+.02*i))<1e-6)
+    step(27)
     assert.equal(stacks(p,g.time),i+1)
   }
   const hp=e.hp
@@ -49,7 +49,7 @@ test('Arrow Volley fans out only at max stacks, hits forward targets and applies
   step(6)
   g.attack(p,e)
   assert.equal(g.shots.length,1)
-  step(25)
+  step(27)
   Object.assign(p,{chastise:3,chastiseUntil:4,crimson:10})
   g.attack(p,e)
   assert.equal(g.shots.length,3)

@@ -224,7 +224,7 @@ test('an empty manual attack dashes forward without damage or critical charge',(
   assert.equal(a.hp,hp)
   assert.equal(g.shots.length,0)
   assert.equal(g.fx.filter(f=>f.kind==='bladeSweep').length,1)
-  advance(46)
+  advance(Math.ceil((u.next-g.time)*60)+12)
   assert.ok(a.hp<hp)
   assert.equal(u.action,'Atk4')
 })

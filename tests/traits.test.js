@@ -40,11 +40,11 @@ test('Dryad slow stacks at most twice, expires and respects physical immunity',(
   g.sample=()=>true
   u.level=15
   for(let i=0;i<3;i++){
-    g.attack(u,e);g.tick(.8)
+    g.attack(u,e);g.tick(u.next-g.time)
     assert.equal(e.dryadRate,i?.4:.2)
   }
   g.tick(2.1)
-  g.attack(u,e);g.tick(.8)
+  g.attack(u,e);g.tick(u.next-g.time)
   assert.equal(e.dryadRate,.2)
   const end=e.dryadSlow
   e.immune=g.time+2
@@ -62,6 +62,6 @@ test('Gao gains speed toward visible heroes only and gains attack speed when Sha
   assert.equal(pursuit(g,u,{x:1,y:0}),1.3)
   u.hiddenUntil=30
   g.attack(u,e)
-  assert.ok(Math.abs(u.next-.76/(1.05+.6))<1e-8)
+  assert.ok(Math.abs(u.next-1/(1.05+.6))<1e-8)
   assert.equal(u.shadowSpeed,5)
 })

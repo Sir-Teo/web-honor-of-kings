@@ -29,10 +29,10 @@ test('Dian Wei caps a full Outburst at +200% after gear and slow effects',()=>{
   assert.equal(u.intensity,1)
   assert.equal(attackRate(u,g.time),3)
   g.attack(u,v)
-  near(u.next-g.time,.76/3)
+  near(u.next-g.time,1/3)
   Object.assign(u,{coldUntil:2,coldAttack:.4})
   near(attackRate(u,g.time),(3+(u.baseSpeed+u.bonus.speed)/100)*.6)
-  near(u.next-g.time,.76/3)
+  near(u.next-g.time,1/3)
   near(attackRate(u,4),1+(u.baseSpeed+u.bonus.speed)/100)
 })
 
@@ -42,7 +42,7 @@ test('overcapped gear, Consort Yu attack and bolt tiers and Ying conversion use 
     u.bag=Array(6).fill(indexOf(1136))
     refreshGear(u)
     assert.ok(u.bonus.speed>=210)
-    near(u.interval,.76/3)
+    near(u.interval,(id===169?.95:1)/3)
     assert.equal(attackRate(u,0),3)
     if(id===174){
       assert.equal(yuSpeed(u,0),2)
@@ -105,8 +105,8 @@ test('a tower does not spend or advance Spear Will critical charge',()=>{
 })
 
 test('continuous 30 Hz attacks stay within one tick of the shown rate for ten seconds',()=>{
-  for(const [id,speed,distance,expected] of [[166,0,2,14],[166,72,2,23],[166,200,2,40],
-    [537,200,2,57],[537,200,5,40],[538,80,2,24]]){
+  for(const [id,speed,distance,expected] of [[166,0,2,10],[166,72,2,18],[166,200,2,30],
+    [537,200,2,43],[537,200,5,30],[538,80,2,18]]){
     const {g,u,v}=arena(id)
     Object.assign(u,{baseSpeed:0,bonus:{speed}})
     v.x=u.x+distance
@@ -118,7 +118,7 @@ test('continuous 30 Hz attacks stay within one tick of the shown rate for ten se
       g.tick(1/30)
       if(v.hp<hp)contacts++
     }
-    const interval=.76/(1+speed/100)*(id===537&&distance===2?.7:1)
+    const interval=1/(1+speed/100)*(id===537&&distance===2?.7:1)
     for(let i=0;i<300;i++){
       step()
       if(u.attackAt!==g.time)continue
@@ -138,16 +138,16 @@ test('continuous 30 Hz attacks stay within one tick of the shown rate for ten se
 test('stopping, changing target, reviving or resetting an attack cannot bank a shorter cooldown',()=>{
   for(const change of ['delay','target','life','respawn','reset','lock']){
     const {g,u,v}=arena(166)
-    Object.assign(u,{baseSpeed:0,bonus:{speed:200}})
+    Object.assign(u,{baseSpeed:0,bonus:{speed:170}})
     g.attack(u,v)
-    for(let i=0;i<8;i++)g.tick(1/30)
+    for(let i=0;i<12;i++)g.tick(1/30)
     if(change==='delay')g.tick(1/30)
     if(change==='life')u.life++
     if(change==='respawn')v.life++
     if(change==='reset')u.next=g.time-.01
     if(change==='lock')u.busy=g.time
     g.attack(u,change==='target'?g.add(1,'minion',{x:51,y:50},4000,0,0):v)
-    near(u.next,g.time+.76/3)
+    near(u.next,g.time+1/2.7)
   }
 })
 
@@ -156,10 +156,23 @@ test('a speed buff affects only the new swing while preserving the previous sche
   Object.assign(u,{baseSpeed:0,bonus:{speed:72}})
   g.attack(u,v)
   const due=u.next
-  for(let i=0;i<14;i++)g.tick(1/30)
+  for(let i=0;i<18;i++)g.tick(1/30)
   u.bonus.speed=100
   g.attack(u,v)
-  near(u.next,due+.76/2)
+  near(u.next,due+1/2)
   assert.equal(u.attackAt,g.time)
   assert.ok(g.shots[0].meleeAt>g.time&&g.shots[0].meleeAt<u.next)
+})
+
+test('a one-second repeat is ready on tick 30 for held, tapped and automatic attacks',()=>{
+  for(const input of ['hold','tap','automatic']){
+    const {g,u,v}=arena(166)
+    g.settings.autoAttack=input==='automatic'
+    for(let i=1;i<=91;i++){
+      g.input.attack=input==='hold'||input==='tap'&&i%30===1
+      g.input.attackPressed=input==='tap'&&g.input.attack
+      g.tick(1/30)
+      assert.equal(u.attackAt===g.time,i%30===1,input+' tick '+i)
+    }
+  }
 })

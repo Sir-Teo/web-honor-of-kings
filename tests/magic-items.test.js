@@ -225,5 +225,5 @@ test('Golden Blade grants attack speed on actual impacts including shield hits',
   near(e.hp,e.max)
   g.time=1
   g.attack(p,e)
-  near(p.next-1,.76/(.76/p.interval+.1))
+  near(p.next-1,1/(1/p.interval+.1))
 })

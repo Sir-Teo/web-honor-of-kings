@@ -1,6 +1,6 @@
 import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,fortifyStructure} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
@@ -467,7 +467,7 @@ export class Match{
        buffer.until>=t&&(buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&
        dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
       input.focus=buffer.target??null
-      if(Math.max(nextBasicAt(u),u.busy)>t)input.bufferedAttack=buffer
+      if(!basicReady(u,t))input.bufferedAttack=buffer
       else this.attack(u,input.focus,buffer.dash)
       return
     }
@@ -476,7 +476,7 @@ export class Match{
       input.focus=this.attackTarget(range)
       if(input.focus){
         const ready=Math.max(nextBasicAt(u),u.busy)
-        if(pressed&&!input.aiming&&!input.preview&&ready>t&&ready<=t+.15){
+        if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&ready<=t+.15){
           input.bufferedAttack={target:input.focus,life:input.focus.life,lock:input.lock,
             mode:input.attackMode,until:t+.15+dt}
           return
@@ -491,7 +491,7 @@ export class Match{
         const length=Math.hypot(x,y)
         if(length){
           const dash={x:x/length,y:y/length},ready=Math.max(u.next,u.busy)
-          if(ready<=t)return this.attack(u,null,dash)
+          if(basicReady(u,t))return this.attack(u,null,dash)
           if(ready<=t+.15)input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+.15+dt}
         }
         return
@@ -504,7 +504,7 @@ export class Match{
       return
     }
     if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
-       u.traceUntil>t||u.hiddenUntil>t||u.fade>t||brush(u)||u.busy>t||u.next>t)return
+       u.traceUntil>t||u.hiddenUntil>t||u.fade>t||brush(u)||!basicReady(u,t))return
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)
   }
@@ -878,7 +878,7 @@ export class Match{
   }
   attack(u,v,emptyDash){
     if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
-    if(u.hurricane||u.hammerDash||u.quake||u.halberd||this.time<nextBasicAt(u)||u.busy>this.time)return
+    if(u.hurricane||u.hammerDash||u.quake||u.halberd||!basicReady(u,this.time))return
     const t=this.time
     if(emptyDash){
       if(v||u!==this.player||u.hero.id!==193||!(u.empowered>t))return
@@ -892,7 +892,7 @@ export class Match{
     const rate=u.hero?attackRate(u,t):null
     const punch=u.hero?.id===537&&inPunchRange(u,v)
     if(u.hero){
-      const interval=attackInterval(rate)
+      const interval=attackInterval(u.hero.id,rate)
       u.next=nextHeroAttack(this,u,v,punch?punchInterval(interval):interval)
     }else u.next=t+unitAttackInterval(u,t)
     u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
@@ -1559,7 +1559,7 @@ export class Match{
       }
       if(u.hero?.id===538&&spearCount(u,t)===3&&d<=spearForms[3].reach){this.attack(u,v);return}
       const reach=attackRange(u,t)
-      if(u.hero&&t>=u.busy&&t>=u.next&&primedAttack(u,t)&&d<=reach){
+      if(u.hero&&basicReady(u,t)&&primedAttack(u,t)&&d<=reach){
         this.attack(u,v)
         return
       }

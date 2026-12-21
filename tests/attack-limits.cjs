@@ -65,13 +65,13 @@ async function main(){
         return {...values,fits:dl.scrollWidth<=dl.clientWidth+1}
       })
       assert.equal(stats.fits,true)
-      assert.equal(stats['Attack interval'],'0.25s')
+      assert.equal(stats['Attack interval'],'0.33s')
       assert.equal(stats['Attack speed bonus'],'200%')
       assert.equal(stats['Critical rate'],'100%')
       assert.equal(stats['Critical damage'],'250%')
       const times=await p.evaluate(()=>started)
       for(const [i,t] of times.entries()){
-        const late=t-times[0]-i*.76/3
+        const late=t-times[0]-i/3
         assert.ok(late>=-1e-8&&late<=1/30+1e-8,JSON.stringify(times))
       }
       await p.locator('.pauseMenu dl dt').filter({hasText:'Critical damage'}).scrollIntoViewIfNeeded()

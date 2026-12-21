@@ -56,7 +56,7 @@ test('Garuda disperses remaining arrows without paying twice or restarting coold
 test('Devara earns an extra basic cast and keeps the original cooldown',()=>{
   const {g,p,e}=duel(537)
   e.x=52
-  for(let i=0;i<6;i++){g.attack(p,e);g.tick(.6)}
+  for(let i=0;i<6;i++){g.attack(p,e);g.tick(p.next-g.time)}
   assert.equal(p.resolve,6)
   g.cast(p,0,{x:1,y:0})
   const ready=p.cd[0]

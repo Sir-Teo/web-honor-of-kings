@@ -84,7 +84,7 @@ test('Sun Bin and Cai Yan use distinct critical releases without changing the ne
     assert.equal(g.shots.length,1)
     assert.equal(g.shots[0].damage,u.atk*2)
     assert.equal(g.shots[0].launch.at,.5*frame/last)
-    g.tick(.9)
+    g.tick(u.next-g.time)
     u.bonus.crit=0
     g.attack(u,v)
     assert.equal(u.action,'Atk2')

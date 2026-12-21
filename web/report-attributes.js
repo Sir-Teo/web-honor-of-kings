@@ -27,7 +27,7 @@ export function reportAttributes(record){
       'Physical pierce':pierce(u,false),
       'Magic pierce':pierce(u,true),
       'Attack speed bonus':percent(rate-1),
-      [u.hero.id===537?'Ranged interval':'Attack interval']:attackInterval(rate).toFixed(2)+'s',
+      [u.hero.id===537?'Ranged interval':'Attack interval']:attackInterval(u.hero.id,rate).toFixed(2)+'s',
       'Critical rate':display(criticalRate(u))+'%',
       'Critical damage':percent(criticalMultiplier(u)),
       'Cooldown reduction':percent(1-cooldownFactor(u)),

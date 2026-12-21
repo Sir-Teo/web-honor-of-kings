@@ -23,7 +23,7 @@ test('hero attributes show the same level across both columns for every build',(
     assert.equal(+r['Magic defense'][0],base.resist)
     assert.equal(+r['Physical defense'][1],+defense(u,0,false).toFixed(2))
     assert.equal(+r['Magic defense'][1],+defense(u,0,true).toFixed(2))
-    assert.equal(r[h.id===537?'Ranged interval':'Attack interval'][1],attackInterval(attackRate(u,0)).toFixed(2)+'s')
+    assert.equal(r[h.id===537?'Ranged interval':'Attack interval'][1],attackInterval(h.id,attackRate(u,0)).toFixed(2)+'s')
     assert.deepEqual(rows({...u,stun:4,spirit:100,azure:5,hp:0,brand:7,brandRate:.4,bonus:{attack:99},hiddenUntil:10}),r)
   }
 })

@@ -19,6 +19,10 @@ export function nextBasicAt(u){
   return m?.strafe!=null&&m.pulse<2?Math.max(u.next,m.contact):u.next
 }
 
+// A deadline on the thirtieth tick can be a fraction above the sum
+// of thirty deltas. Apply the same tolerance for taps, holds and bots.
+export const basicReady=(u,t)=>t+1e-8>=Math.max(nextBasicAt(u),u.busy??0)
+
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
 export const attackMultiplier=(u,t)=>(1-attackSlow(u,t))*(1-frostPenalty(u,t))
@@ -34,7 +38,7 @@ export function yuSpeed(u,t){
   return cappedRate((1+bonus(u,t)+winds+(u.vaultSpeed>t?.2:0))*attackMultiplier(u,t))-1
 }
 
-// Relative to a 0.76s hero attack. Share this with the Stats panel and
+// Relative to the hero's base interval. Share this with the Stats panel and
 // Ying’s contact frames, before the attack consumes any passive stacks.
 export function attackRate(u,t){
   const id=u.hero.id
@@ -76,7 +80,7 @@ const cadence=new WeakMap()
 export function nextHeroAttack(g,u,v,interval){
   const previous=cadence.get(u)
   const repeating=v&&previous?.target===v&&previous.life===u.life&&previous.targetLife===v.life&&
-    u.next===previous.due&&u.busy<=u.next&&u.next>g.tickStart&&g.time-u.next<=1/30+1e-8
+    u.next===previous.due&&u.busy<=u.next&&u.next>g.tickStart+1e-8&&g.time-u.next<=1/30+1e-8
   const due=(repeating?u.next:g.time)+interval
   cadence.set(u,{target:v,life:u.life,targetLife:v?.life,due})
   return due

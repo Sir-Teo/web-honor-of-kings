@@ -32,7 +32,7 @@ async function main(){
       assert.match(await p.textContent('#buffs'),/2× Heal · 1.9s/)
       const {walk,interval,heal}=await p.evaluate(()=>{
         const u=g.player
-        return {walk:Math.round(50*u.speed*.7*.925),interval:u.interval/.8,heal:100+.025*(u.bonus?.health||0)}
+        return {walk:Math.round(100*u.speed*.7*.925),interval:u.interval/.8,heal:100+.025*(u.bonus?.health||0)}
       })
       await press('#pause')
       assert.match(await p.textContent('.abilityList'),/Passive · \d+ HP \(2×\) · 1.9s/)
@@ -53,7 +53,7 @@ async function main(){
       assert.equal(values['Move speed'],String(walk))
       assert.equal(values['Attack interval'],interval.toFixed(2)+'s')
       assert.equal(values['Attack speed reduction'],'20%')
-      assert.equal(values['Attack speed bonus'],+((.76/interval-1)*100).toFixed(1)+'%')
+      assert.equal(values['Attack speed bonus'],+((1/interval-1)*100).toFixed(1)+'%')
       assert.equal(values['Holy Vanguard'],Math.round(2*heal)+' HP (2×) · 1.9s')
       await p.locator('.pauseMenu dl div:last-child').scrollIntoViewIfNeeded()
       await press('#resume')

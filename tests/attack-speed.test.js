@@ -21,12 +21,13 @@ test('all heroes respect Chill and the stronger of two armor debuffs, including 
   for(const {id} of heroes){
     const {g,u,e}=duel(id)
     Object.assign(u,{coldUntil:3,coldAttack:.2,shockUntil:3,frostEnd:2,frostRate:.25})
-    const base=.76/u.interval+(id===174?.125:0)
+    const period=id===169?.95:id===152?.8:1
+    const base=period/u.interval+(id===174?.125:0)
     const rate=base*.8*.75
     near(attackRate(u,0),rate)
     g.attack(u,e)
     // Devara accelerates the punch when the victim is within 3.6 units.
-    near(u.next,.76/rate*(id===537?.7:1))
+    near(u.next,period/rate*(id===537?.7:1))
     near(attackRate(u,1),base*.8*.875)
     near(attackRate(u,3),base)
   }
@@ -37,13 +38,13 @@ test('Hou Yi combines Agility and all three stacks and locks his volley rate at 
   Object.assign(u,{chastise:3,chastiseUntil:3,multi:5,auraSpeed:20,stormStrike:3,coldUntil:2,coldAttack:.4})
   g.attack(u,e)
   const factor=(1.1+.06+.2+.2)*.6
-  near(u.next,.76/factor)
+  near(u.next,.95/factor)
   assert.equal(g.shots[0].enhanced,true)
   const at=g.shots[0].launch.at
   clearSlows(u)
   u.auraSpeed=0
   assert.equal(g.shots[0].launch.at,at)
-  near(u.next,.76/factor)
+  near(u.next,.95/factor)
   near(attackRate(u,0),1.36)
 })
 
@@ -66,7 +67,7 @@ test('Spear Will converts half the attack rate change and snapshots all four con
   Object.assign(u,{stacks:1,willUntil:5,auraSpeed:20,stormStrike:3,coldUntil:3,coldAttack:.4})
   const rate=1+((1.05+.2+.2)*.6-1)/2
   g.attack(u,e)
-  near(u.next,.76/rate)
+  near(u.next,1/rate)
   near(u.busy,.68/rate)
   clearSlows(u)
   u.stormStrike=0

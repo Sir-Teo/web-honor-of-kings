@@ -76,7 +76,7 @@ test('every third attack uses the heavy clip and bonus damage',()=>{
   for(let i=0;i<3;i++){
     g.attack(u,e)
     assert.equal(u.action,i===2?'Atk1_Suit':'Atk'+(i+1))
-    g.tick(.9)
+    g.tick(u.next-g.time)
   }
   assert.equal(e.hp,5000-3*u.atk-250)
 })
