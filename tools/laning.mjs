@@ -1,5 +1,6 @@
 // Compare the first three waves across lineups with the same fixed-step clock.
 // Count actual payouts separately from a hero's own finishing blows.
+import {tickRate} from '../web/match-clock.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {wealth} from '../web/equipment.js'
@@ -35,12 +36,12 @@ for(const offset of [0,5,11,17,3,1]){
     }
     return result
   }
-  for(let i=1;i<=30*180&&game.winner===null;i++){
-    game.tick(1/30)
+  for(let i=1;i<=tickRate*180&&game.winner===null;i++){
+    game.tick(1/tickRate)
     for(const [u,row] of results){
       if(u.level>=2)row.level2??=+game.time.toFixed(1)
       if(u.level>=4)row.level4??=+game.time.toFixed(1)
-      if(i===3600)row.at120=wealth(u)
+      if(i===tickRate*120)row.at120=wealth(u)
     }
   }
   for(const [u,row] of results)rows.push({...row,deaths:u.deaths})

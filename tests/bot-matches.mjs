@@ -1,5 +1,6 @@
 // Exercise the full simulation without browser input or rendering.
 import assert from 'node:assert/strict'
+import {tickRate} from '../web/match-clock.js'
 import {Match} from '../web/game.js'
 import {heroes,matchTeams,swapBotLanes} from '../web/heroes.js'
 import {open} from '../web/nav.js'
@@ -52,9 +53,9 @@ for(const offset of [0,5,11,17,3,1,7]){
     if(h.hero.lane==='Jungle')assert.equal(h.common,'smite')
   }
   g.playerActions=dt=>g.bot(g.player,dt)
-  for(let i=0;i<20*60*20&&g.winner===null;i++){
-    g.tick(1/20)
-    if(i%20===0)for(const u of g.heroes){
+  for(let i=0;i<20*60*tickRate&&g.winner===null;i++){
+    g.tick(1/tickRate)
+    if(i%tickRate===0)for(const u of g.heroes){
       assert.ok(Number.isFinite(u.x+u.y+u.hp),u.hero.name+' at '+g.time)
     }
   }
