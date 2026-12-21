@@ -142,23 +142,26 @@ export function skillReports(root,g,view,signal,allowed){
   button.onclick=e=>{if(!e.detail)layer.hidden?open():close()}
   for(const el of [button,layer]){
     el.onpointermove=track
-    el.onpointerup=e=>{
-      if(press?.id!==e.pointerId)return
-      track(e)
-      reportedControl=targets.get(aim)?.source
-      if(aim)send(aim)
-      else if(press.location){
-        const {type,point}=press.location
-        if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
-        close()
-      }else if(press.armed||press.moved)close()
-      else{
-        press=null
-        showChat()
-      }
-    }
     el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}
   }
+  // A switch from mouse to touch moves the dock. WebKit can then
+  // deliver the release over a different control despite pointer capture.
+  root.addEventListener('pointerup',e=>{
+    if(press?.id!==e.pointerId)return
+    if(!button.contains(e.target)&&!layer.contains(e.target))e.stopPropagation()
+    track(e)
+    reportedControl=targets.get(aim)?.source
+    if(aim)send(aim)
+    else if(press.location){
+      const {type,point}=press.location
+      if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
+      close()
+    }else if(press.armed||press.moved)close()
+    else{
+      press=null
+      showChat()
+    }
+  },{signal,capture:true})
   // Chromium can hit-test the touch click after pointerup has hidden the
   // marker, exposing the cast button. Discard only that compatibility click.
   root.addEventListener('click',e=>{
