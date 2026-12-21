@@ -633,13 +633,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function move(e){
     if(e.pointerId!==joystick)return
     const x=e.clientX-origin.x,y=e.clientY-origin.y,d=Math.hypot(x,y),v=unit(x,y)
-    stick.classList.toggle('steering',d>=5)
-    g.input.move=d<5?{x:0,y:0}:v
+    // A centered tap may be rounded to an adjacent device pixel. Once
+    // dragging, accept every direction right up to the exact center.
+    const active=d>(e.type==='pointerdown'?.75:1e-5)
+    stick.classList.toggle('steering',active)
+    g.input.move=active?v:{x:0,y:0}
     const r=Math.min(d,travel)
     if(origin!==stickHome){
-      // Carry the base along once the thumb reaches full travel.
-      origin.x=e.clientX-v.x*r
-      origin.y=e.clientY-v.y*r
+      // Keep the center stationary during fine turns. Carry it only when
+      // the thumb exceeds full travel, avoiding rounding drift on reversal.
+      if(d>travel){
+        origin.x=e.clientX-v.x*r
+        origin.y=e.clientY-v.y*r
+      }
       stick.style.transform='translate('+(origin.x-stickHome.x)+'px,'+(origin.y-stickHome.y)+'px)'
     }
     stick.firstChild.style.transform='translate('+v.x*r+'px,'+v.y*r+'px)'

@@ -46,6 +46,12 @@ async function run(){
       await near(start)
       const dir=x=>p.waitForFunction(x=>game.input.move.x===x&&!game.input.move.y,x)
       await dir(0)
+      // Cross the former five-pixel center zone in both directions.
+      for(const dx of [2,-1,1]){
+        await send('touchMove',{...start,x:start.x+dx})
+        await dir(Math.sign(dx))
+        await near(start)
+      }
       const right={...start,x:start.x+118}
       await send('touchMove',right)
       await dir(1)
@@ -54,9 +60,12 @@ async function run(){
       assert.ok(base.x>start.x+10)
       const skill={...await center('.spell.s0'),id:2}
       await send('touchStart',right,skill)
-      await send('touchMove',{...right,x:base.x-12},{...skill,y:skill.y-35})
+      await p.waitForFunction(()=>game.input.preview)
+      const aim={...skill,y:skill.y-35}
+      await send('touchMove',right,aim)
+      await send('touchMove',{...right,x:base.x-2},aim)
       await p.waitForSelector('#skillWheel:visible')
-      await dir(-1)
+      await p.waitForFunction(()=>game.input.move.x<-.99)
       await send('touchCancel')
       await dir(0)
       assert.equal(await p.locator('#stick.steering').count(),0)
@@ -81,7 +90,13 @@ async function run(){
       assert.equal(await p.inputValue(mode),'follow')
       await p.selectOption(mode,'fixed')
       await p.tap('#resume')
-      await send('touchStart',{...home,x:home.x+16,id:1})
+      await send('touchStart',{...home,id:1})
+      await dir(0)
+      for(const dx of [2,-2,1]){
+        await send('touchMove',{...home,x:home.x+dx,id:1})
+        await p.waitForFunction(sign=>game.input.move.x*sign>.99,Math.sign(dx))
+      }
+      await send('touchMove',{...home,x:home.x+16,id:1})
       await dir(1)
       await near(home)
       await send('touchEnd')
