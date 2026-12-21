@@ -5,7 +5,11 @@ async function run(){
   const browser=await launch()
   try{
     for(const [width,height,touch] of [[1280,720,false],[740,320,true],[390,844,true]]){
-      for(const hero of ['Ying','Lian Po']){
+      for(const [hero,opening,next,cost] of [
+        ['Ying',[['Hunting Knife',250]],'Relentless Blade',450],
+        ['Lian Po',[['Knowledge Gem',300],['Ruby',300]],'Guardian',250],
+        ['Kaizer',[['Boots of Speed',250]],'Resistance Boots',450]
+      ]){
         const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
         const errors=[]
         p.on('pageerror',e=>errors.push(e.message))
@@ -31,10 +35,7 @@ async function run(){
           await p.waitForFunction(()=>game.player.gold===0)
           await p.waitForSelector('#quick',{state:'hidden'})
         }
-        const jungle=hero==='Ying'
-        await buy(jungle?'Hunting Knife':'Knowledge Gem',jungle?250:300)
-        if(!jungle)await buy('Ruby',300)
-        const next=jungle?'Relentless Blade':'Guardian',cost=jungle?450:250
+        for(const [item,price] of opening)await buy(item,price)
         await income(cost-1)
         await press('#shop')
         await press('#shopPresets')
@@ -43,14 +44,15 @@ async function run(){
         assert.equal(await plan.locator('img').count(),6)
         await press('[aria-label="Close presets"]')
         await press('#resume')
-        await buy(next,cost)
         const before=await p.evaluate(()=>game.player.speed)
-        await buy('Boots of Speed',250)
+        await buy(next,cost)
+        if(hero==='Kaizer')await buy('Meteor',760)
+        else await buy('Boots of Speed',250)
         const equipped=await p.evaluate(()=>({count:game.player.bag.length,speed:game.player.speed}))
         assert.equal(equipped.count,2)
         assert.ok(equipped.speed>before)
         assert.deepEqual(errors,[])
-        console.log(width,hero,next,'and boots',before,'to',equipped.speed)
+        console.log(width,hero,next,before,'to',equipped.speed)
         await p.close()
       }
     }

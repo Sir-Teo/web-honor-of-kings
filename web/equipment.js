@@ -337,6 +337,9 @@ export function spentSanctuary(u){
 export function refreshGear(u){equip(u,u.bag)}
 // Final slots only. Quick buy walks recipes using the player's current inventory.
 const lanePlans=Object.fromEntries([169,112,174,142,106,109,152,110,166,123,117,537].map(id=>[id,firstBuild(id)]))
+// Both Popular Kaizer pages require Smite. Keep the lane opening separate
+// so a Flash build can finish boots and Meteor before its first major item.
+lanePlans[193]=[1422,1137,1327,1134,11311,1125]
 function rolePlan(hero,common){
   const magic=hero.id===537||hero.role==='Mage'||hero.role==='Support'
   const jungle=common?common==='smite':hero.lane==='Jungle'
@@ -378,7 +381,7 @@ const openers={
   Support:[1211,1411,1214],Mage:[1211,1411,1214],
   Tank:[1311,1411,1325],Marksman:[1111,1411,1121],Fighter:[1111,1411,1122],Assassin:[1111,1411,1124]
 }
-const lateUpgrades={RoamTank:1351,LianPo:1350,152:1242,Marksman:1156,169:1156,174:1156,537:1156,117:1157,123:1157,Fighter:1157}
+const lateUpgrades={RoamTank:1351,LianPo:1350,152:1242,Marksman:1156,169:1156,174:1156,537:1156,117:1157,123:1157,193:1157,Fighter:1157}
 const plans=Object.fromEntries(Object.entries(defaults).map(([role,ids])=>{
   const plan=[...(openers[role]??[]),...ids]
   if(lateUpgrades[role])plan.push(lateUpgrades[role])

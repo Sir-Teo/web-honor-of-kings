@@ -315,7 +315,8 @@ test('bots finish the same six items as the shop across every lane and Smite ove
 test('bots buy affordable components in combat and combine them while retreating',()=>{
   const g=new Match(heroes[0])
   const u=g.heroes[5]
-  u.hero=heroes.find(h=>h.id===193)
+  // A Fighter without a dedicated non-Smite build uses the Sunglow opener.
+  u.hero={...heroes.find(h=>h.id===129),lane:'Clash Lane'}
   u.common='flash'
   u.bag=[1111,1411].map(indexOf)
   u.buildStep=2

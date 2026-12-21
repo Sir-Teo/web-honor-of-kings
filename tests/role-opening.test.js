@@ -93,3 +93,36 @@ test('the recommended 950-gold loadout gives Ying her movement and camp bonuses'
   g.hurt(p,m,1e5)
   assert.deepEqual([p.gold,p.xp,p.hunts],[122,156,1])
 })
+
+test('Kaizer finishes resistance boots and Meteor on the lane route, keeping Smite and saved builds separate',()=>{
+  const h=heroes.find(h=>h.id===193)
+  const plan=buildFor(h,null,'flash')
+  assert.deepEqual(plan,[1422,1137,1327,1134,11311,1125])
+  assert.equal(buildFor(h,null,'smite')[0],1533)
+  const saved=[1421,1131,11311,1132,1325,1323]
+  assert.deepEqual(buildFor(h,{193:saved},'flash'),saved)
+  const p=new Match(h).player
+  for(const [income,id,cost] of [[0,1411,250],[400,1422,450],[275,1111,275],[300,1218,300],[185,1124,185]]){
+    p.gold+=income
+    assert.deepEqual(recommend(p,plan),{i:indexOf(id),cost})
+    assert.ok(purchase(p,indexOf(id)))
+  }
+  assert.deepEqual(p.bag.map(i=>items[i].id),[1422,1124])
+})
+
+test('recommended player and bot builds spend the same opening income across the entire roster',()=>{
+  for(const h of heroes){
+    const a=new Match(h).player,b=new Match(h).player
+    const plan=buildFor(h,null,a.common)
+    for(let total=300;total<=3000;total+=25){
+      const offer=recommend(a,plan)
+      if(offer)assert.ok(purchase(a,offer.i))
+      autoBuy(b)
+      const label=h.name+' at '+total
+      assert.deepEqual(a.bag,b.bag,label)
+      assert.equal(a.speed,b.speed,label)
+      assert.equal(a.gold,b.gold,label)
+      a.gold+=25;b.gold+=25
+    }
+  }
+})
