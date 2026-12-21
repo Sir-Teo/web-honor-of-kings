@@ -325,6 +325,49 @@ function reacted(g,u,p,dt){
 function waveContact(p,distance){
   return soulTime(1-(p.left-distance)/p.reach)-p.age
 }
+// Beyond normal acquisition range, only follow visible targets already
+// in the firing lane or within one short sidestep of its edge.
+export function barrageTarget(g,u){
+  if(opponentLevel(g,u)==='Easy')return
+  const {x,y}=u.volley.direction,reach=shape(u.hero,2).reach
+  let best,gap=Infinity
+  for(const v of g.heroes){
+    if(v.team===u.team||!targetable(v,g.time)||v.invulnerable>g.time)continue
+    const dx=v.x-u.x,dy=v.y-u.y,ahead=x*dx+y*dy,side=Math.abs(x*dy-y*dx)
+    if(ahead<=0||ahead>reach||side>volleyWidth(ahead)+3||g.concealed(v,u.team))continue
+    const cost=side+ahead*.1
+    if(cost<gap){best=v;gap=cost}
+  }
+  return best
+}
+
+// Move the firing lane with Garuda's feet. Never rotate a live volley
+// or chase a target behind him.
+export function alignBarrage(g,u,v,dt){
+  const cast=u.volley,t=g.time
+  if(!cast||cast.end<=t||!v.hero||opponentLevel(g,u)==='Easy'||u.retreat||
+    !v.observed||v.observed.life!==v.life||t-v.observed.since<reactionTime(g,u)||
+    !targetable(v,t)||v.invulnerable>t||g.concealed(v,u.team))return false
+  const {x,y}=cast.direction,dx=v.x-u.x,dy=v.y-u.y
+  const ahead=x*dx+y*dy,offset=x*dy-y*dx
+  if(ahead<3||ahead>shape(u.hero,2).reach)return false
+  // Keep firing from outside basic attack range. Walking straight up to a
+  // distant target wastes the reach of the barrage and invites a counter.
+  const lateral=Math.abs(offset)>=.65?Math.sign(offset):0
+  const back=ahead<Math.max(u.range,v.range)+2&&!lateral?1:0
+  if(!lateral&&!back)return ahead>u.range
+  const heading={x:-y*lateral-x*back,y:x*lateral-y*back}
+  const speed=g.walkSpeed(u,heading)
+  if((cast.end-t)*speed<Math.abs(offset)-volleyWidth(ahead))return false
+  const probe={x:u.x,y:u.y}
+  travel(probe,heading,.8)
+  if((probe.x-u.x)*heading.x+(probe.y-u.y)*heading.y<.2||
+    g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>t)&&dist(d,probe)<=d.range)||
+    g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&dist(w,probe)<=w.radius&&inSight(g,w,u.team)))return false
+  g.walk(u,heading,dt,lateral?Math.abs(offset):Infinity)
+  return true
+}
+
 // Wings of Judgment locks its axis but moves with Garuda. React to the
 // visible barrage once, then recalculate the escape from his current
 // position. Losing vision resets the reaction delay even during the cast.

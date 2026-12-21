@@ -28,7 +28,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1685,7 +1685,8 @@ export class Match{
     }
     let v=u.kind==='minion'?laneTarget(this,u):
       trip?trip.target:assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):
-      push||invader||wave||u.camp||this.target(u,holding?Math.max(5,u.range):14)
+      push||invader||wave||u.camp||u.volley&&barrageTarget(this,u)||
+      this.target(u,holding?Math.max(5,u.range):14)
     const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!wave&&!u.camp
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
@@ -1793,6 +1794,7 @@ export class Match{
           if(!unsafeEngage(this,u,i,aim,v)&&this.cast(u,i,aim))return
         }
       }
+      if(u.volley&&!holdLine&&alignBarrage(this,u,v,dt))return
       if(laning&&v.hero&&midSpacing(this,u,v,d,dt))return
       if(d<=reach){
         if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
