@@ -23602,5 +23602,91 @@
   "judgment/impactLow": {
     "key": "354b760cc768ad86",
     "sha256": "c9ab644bda266d852fcbc548634d171838f2c87c0347126d8c86b216d550558b"
+  },
+  "garuda/barrage/arrow/texture": {
+    "key": "51ea2582e39233bd",
+    "sha256": "e795ad3c8d6b9f439c650d8678b0bd015964f3de397ea150a6bcb287c2f0b930"
+  },
+  "garuda-arrow.png": {
+    "key": "64410430f62bd7c2",
+    "sha256": "905129542f044bf3d1c6b9f63d93008a40974392801e3dc1e3d342817a7404be",
+    "match": "visual",
+    "texture": "garuda/barrage/arrow/texture"
+  },
+  "garuda/barrage/hit/texture": {
+    "key": "80267b21d24bf5af",
+    "sha256": "528d0e71686920f1d2fd7e3cefc4a234e887cc6caf008a484602aac8a60233c5"
+  },
+  "garuda-hit.png": {
+    "key": "9d49c2b7af9673ad",
+    "sha256": "13dd3738c53e79f1d9542d3d0d43cf86abdbf656a0d7b0108d93f705a8a54391",
+    "match": "visual",
+    "texture": "garuda/barrage/hit/texture"
+  },
+  "garuda/barrage/trail/texture": {
+    "key": "23de535b91fd7d19",
+    "sha256": "fa78f6dac6389e71b768ec1c479f62af5f271ab3edfdd68a6ad309761557a2e3"
+  },
+  "garuda-trail.png": {
+    "key": "3d2da4174fac5f5c",
+    "sha256": "d8881ac39f7fd2bfd43e02449906db852a30979268b007075234f9f963f049b9",
+    "match": "visual",
+    "texture": "garuda/barrage/trail/texture"
+  },
+  "garuda/barrage/trail/material": {
+    "key": "65b728ea97a9af1b",
+    "sha256": "c92ed88c2d9245fbe267f792897312548c38f89db4b278cfcd73c315b2deb094"
+  },
+  "garuda/barrage/flight/material": {
+    "key": "79a101ee0b86a7fa",
+    "sha256": "b407e8b79db796a26a5bdd24cf0825d46b4b87e160da5b789903d464ddf0cd5f"
+  },
+  "garuda/barrage/flight/controller": {
+    "key": "6ec1da35bc697d54",
+    "sha256": "579a709e4f9d5a899747e280cbde6efad8ed846deb49270f8e5e3adcde3cb7ef"
+  },
+  "garuda/barrage/flight/clip": {
+    "key": "6caf99a7be0b169d",
+    "sha256": "aa8877ec0d825520fe65b0b9ee70083abc20585ddf5a34260e3c65d678bf4adb"
+  },
+  "garuda/barrage/flight/LOD3": {
+    "key": "3b01c894899451fd",
+    "sha256": "05aa16218c7316099fc75ab18e188d975612e8663066caa6b76611a78302de58"
+  },
+  "garuda/barrage/flight/LOD4": {
+    "key": "710dd2cc83ba41f6",
+    "sha256": "e874063e50d6d1b7716975a5084448a269dac87ef365c5513f550444e10a3d5d"
+  },
+  "garuda/barrage/burst/material": {
+    "key": "b2eb33fbe0ef1559",
+    "sha256": "bbbf4a7192fa33455abf27e1fa6e21bd9d8b43088d0bf1900091922f0c037403"
+  },
+  "garuda/barrage/burst/controller": {
+    "key": "596515ab6b4be1f7",
+    "sha256": "c34fb9cdffa559ff8df81a9c6f466a016d7c7a716eb08901c588c1f555b87cd0"
+  },
+  "garuda/barrage/burst/clip": {
+    "key": "c4265e3e160eb8de",
+    "sha256": "c1667e6a7d24ae19456f30c7682b09b609354640070e103af540c84450691bb8"
+  },
+  "garuda/barrage/burst/LOD3": {
+    "key": "4d49409dff2de358",
+    "sha256": "cb511a3dbd2dc301be1f52abae63982d81e37757581785d6bf6688751a092f28"
+  },
+  "garuda/barrage/burst/LOD4": {
+    "key": "33bfef0701adaec7",
+    "sha256": "4c9a749256c84986f658007b7609980b9ce138eb4908f97571173a9a116bfed4"
+  },
+  "garuda/barrage/hit/material": {
+    "key": "2f60c56d1d2da0e8",
+    "sha256": "8ef3b9070f18dd41e876dc8c67308d23d03fc827e9992710badd8be298849c8e"
+  },
+  "garuda/barrage/hit/LOD3": {
+    "key": "008477b2d23b8b02",
+    "sha256": "bddc689bfee32a4f5aca1b8e91f3f15a5a66a2f16658edada43c4c12b64f37ee"
+  },
+  "garuda/barrage/hit/LOD4": {
+    "key": "850df2543735353f",
+    "sha256": "9e3e2bb95eda7da5b23d4fd41d3159c36735809651e5a91bf685b94fdc8c6d7e"
   }
 }

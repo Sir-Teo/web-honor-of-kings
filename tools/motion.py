@@ -46,7 +46,7 @@ def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
             bindings=[]
             for t in range(n):
                 path,attr,_,_,_,kind,_=read('7I',j+4+t*28)
-                if kind not in (1,4,23,114,137,198,199,224,225):break
+                if kind not in (1,4,23,96,114,137,198,199,224,225):break
                 # Scalar clip endpoints can look like a one-entry binding
                 # immediately before the real CanvasGroup alpha channel.
                 if kind==1 and attr!=zlib.crc32(b'm_IsActive'):break

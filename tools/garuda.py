@@ -1,9 +1,10 @@
 """Garuda's two gold meshes share a material in the LOD3 skill effect."""
 from effect_mesh import effect_mesh
+from garuda_flight import export_barrage
 from export import out,json,texture,source,Image,texture2ddecoder
 
 def export_feathers():
-    models={}
+    models={'barrage':export_barrage()}
     for name,mesh in [('dart','866f5b40145d2168'),('blades','e1b1b6f093b6dbce')]:
         models[name]=effect_mesh('garuda/'+name,'f8d3a70feadd7158',mesh,
             '29bc2e905b76d8ee','e2ecf3adf0679afb')
