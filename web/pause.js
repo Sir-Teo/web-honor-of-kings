@@ -400,7 +400,12 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
     tabs.forEach((t,j)=>t.setAttribute('aria-pressed',i===j))
     pages.forEach((page,j)=>page.hidden=i!==j)
   }
-  tabs.forEach((b,i)=>b.onclick=()=>select(i))
+  tabs.forEach((b,i)=>b.onclick=()=>{
+    // WebKit can leave focus in a hidden select after a key change.
+    // Keep the next shortcut inside the pause menu on desktop.
+    if(desktop)b.focus({preventScroll:true})
+    select(i)
+  })
   select(Math.max(0,labels.indexOf(page)))
   dialog.querySelector('.pauseMenu').onkeydown=e=>{
     // Leave sliders, drop-downs and the layout editor in charge of their keys.
