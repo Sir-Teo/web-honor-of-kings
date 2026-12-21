@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[844,390,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -31,6 +31,18 @@ async function main(){
       await press('#arcanaPick')
       assert.equal(await p.inputValue(select),'Magic')
       await press('.arcEditor header button')
+      for(const [name,page,speed] of [['Hou Yi','Crit Hunt',10],['Luban No.7','Crit Hunt',10],['Consort Yu','Hunt Mix',7]]){
+        const index=await p.evaluate(async name=>(await import('./heroes.js')).heroes.findIndex(h=>h.name===name),name)
+        await press('.roster button:nth-child('+(index+1)+')')
+        await press('#arcanaPick')
+        assert.equal(await p.inputValue(select),page)
+        await p.selectOption(select,'Speed')
+        await press('[data-reset]')
+        assert.equal(await p.inputValue(select),page)
+        assert.ok((await p.textContent('.arcEditor dl')).includes('Move speed+'+speed+'%'))
+        assert.ok(await p.locator('.arcEditor header').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        await press('.arcEditor header button')
+      }
       await p.reload()
       await press('#play')
       await press('#arcanaPick')

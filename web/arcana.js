@@ -35,16 +35,20 @@ export const arcana=[
 const labels={attack:'Physical attack',magic:'Magic attack',physicalPierce:'Physical pierce',magicPierce:'Magic pierce',health:'Max HP',regen:'HP per 5s',armor:'Physical defense',resist:'Magic defense',speed:'Attack speed',swift:'Move speed',crit:'Crit rate',critDamage:'Crit damage',drain:'Lifesteal',vamp:'Magic lifesteal',cdr:'Cooldown reduction'}
 export const summary=stats=>Object.entries(stats).map(([k,v])=>[labels[k],'+'+v+(['crit','critDamage','drain','vamp','speed','swift','cdr'].includes(k)?'%':'')])
 export const presets={
-  Physical:[8,10,26],Magic:[5,10,20],Speed:[1,18,26],Critical:[2,10,26],Tank:[0,15,25],Support:[0,15,21]
+  Physical:{8:10,10:10,26:10},Magic:{5:10,10:10,20:10},Speed:{1:10,18:10,26:10},
+  Critical:{2:10,10:10,26:10},Tank:{0:10,15:10,25:10},Support:{0:10,15:10,21:10},
+  'Crit Hunt':{3:10,10:10,26:10},'Hunt Mix':{3:10,10:7,18:3,26:10}
 }
 export function recommendedPage(h){
   if(h.id===167)return 'Critical'
   if(h.id===537||h.role==='Mage')return 'Magic'
+  if(h.id===169||h.id===112)return 'Crit Hunt'
+  if(h.id===174)return 'Hunt Mix'
   if(h.role==='Marksman')return 'Speed'
   if(h.role==='Tank'||h.role==='Support')return h.role
   return 'Physical'
 }
-export const preset=name=>arcana.map((_,i)=>presets[name].includes(i)?10:0)
+export const preset=name=>arcana.map((_,i)=>presets[name][i]??0)
 export const presetName=page=>Object.keys(presets).find(name=>preset(name).every((n,i)=>n===page[i]))
 export const count=(page,c)=>page.slice(c*10,c*10+10).reduce((a,b)=>a+b,0)
 export function pageFor(hero,pages){

@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {attackRate} from '../web/attack-speed.js'
+import {popularLoadouts} from '../web/popular-loadouts.js'
 import {arcana,bonuses,colors,count,pageFor,preset,presets,summary} from '../web/arcana.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
@@ -70,3 +72,26 @@ test('prepared teams finish a match with a full page per player',()=>{
   assert.equal(g.bases[1-g.winner].hp,0)
   assert.ok(g.heroes.every(u=>Number.isFinite(u.hp)&&u.arcana.reduce((a,b)=>a+b)===30))
 })
+
+for(const [id,swift,rate] of [[169,10,1.2],[112,10,1.2],[174,7,1.17]]){
+  const hero=heroes.find(h=>h.id===id)
+  test(hero.name+' uses the first Popular page for walking and attacking unless a page was saved',()=>{
+    const g=new Match(hero,{arcana:{}}),p=g.player
+    assert.deepEqual(p.arcana,popularLoadouts(hero)[0].arcana[id])
+    assert.deepEqual(p.arcanaStats,{attack:9,physicalPierce:64,crit:16,speed:swift,swift,...(id===174?{drain:4.8}:{})})
+    const period=id===169?.95:1
+    for(const [item,move,attack] of [[null,370,rate],[1411,400,rate],[1425,420,rate+.2]]){
+      if(item){
+        if(item===1425)p.gold+=400
+        assert.ok(purchase(p,indexOf(item)))
+      }
+      assert.ok(Math.abs(g.walkSpeed(p)*100-move*(1+swift/100))<1e-8)
+      assert.ok(Math.abs(p.interval-period/attack)<1e-8)
+      assert.ok(Math.abs(attackRate(p,0)-attack)<1e-8)
+    }
+    const saved=new Match(hero,{arcana:{[id]:preset('Speed')}})
+    assert.equal(saved.walkSpeed(saved.player),3.7)
+    assert.equal(saved.player.arcanaStats.drain,16)
+    assert.equal(saved.player.arcanaStats.crit,5)
+  })
+}

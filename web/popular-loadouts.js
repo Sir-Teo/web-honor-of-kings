@@ -1,4 +1,4 @@
-import {arcana} from './arcana.js'
+import {arcana,presets} from './arcana.js'
 
 // Adapted from the Popular loadouts at https://hub-game.com/hok/en/heroes/{slug}.
 // Use catalogue IDs and saved Arcana indices.
@@ -20,7 +20,7 @@ const builds={
     ['Sustained pressure',[1424,1234,1235,1727,1238,1231],'flash',{1:1,5:9,10:10,20:10}]
   ],
   112:[ // luban-no-7
-    ['Chain lightning',[1425,1135,1133,1155,1126,1138],'flash',{3:10,10:10,26:10}],
+    ['Chain lightning',[1425,1135,1133,1155,1126,1138],'flash',presets['Crit Hunt']],
     ['Pierce and lifesteal',[1425,1136,1133,1131,1138,1132],'flash',{3:10,10:5,18:5,26:10}]
   ],
   114:[ // liu-shan
@@ -64,20 +64,20 @@ const builds={
     ['Extra health',[1533,1421,1133,1136,1137,1132],'smite',{0:10,10:3,18:7,26:10}]
   ],
   169:[ // hou-yi
-    ['Early attack speed',[1425,1126,1136,1133,1141,1155],'flash',{3:10,10:10,26:10}],
-    ['Early lifesteal',[1126,1425,1136,1155,1133,1141],'flash',{3:10,10:7,18:3,26:10}]
+    ['Early attack speed',[1425,1126,1136,1133,1141,1155],'flash',presets['Crit Hunt']],
+    ['Early lifesteal',[1126,1425,1136,1155,1133,1141],'flash',presets['Hunt Mix']]
   ],
   174:[ // consort-yu
-    ['Anti-healing and range',[1425,1133,1136,1155,11210,1141],'flash',{3:10,10:7,18:3,26:10}],
-    ['Sustained attacks',[1425,1136,1126,1133,1132,1155],'flash',{3:10,10:7,18:3,26:10}]
+    ['Anti-healing and range',[1425,1133,1136,1155,11210,1141],'flash',presets['Hunt Mix']],
+    ['Sustained attacks',[1425,1136,1126,1133,1132,1155],'flash',presets['Hunt Mix']]
   ],
   184:[ // cai-wenji
     ['Anti-healing',[1721,1422,1226,12211,1237,1227],'heal',{6:10,15:10,22:10}],
     ['Stronger healing',[1724,1422,1226,1232,1237,1227],'heal',{6:10,15:10,22:10}]
   ],
   193:[ // kaizer
-    ['Attack and resistance',[1533,1422,1137,1327,1134,1125],'smite',{3:10,10:10,26:10}],
-    ['Magic defense',[1533,1422,1137,1327,1134,1335],'smite',{3:10,10:10,26:10}]
+    ['Attack and resistance',[1533,1422,1137,1327,1134,1125],'smite',presets['Crit Hunt']],
+    ['Magic defense',[1533,1422,1137,1327,1134,1335],'smite',presets['Crit Hunt']]
   ],
   537:[ // devara
     ['Range and attack speed',[1425,1135,1159,1126,1141,1155],'cleanse',{0:5,1:5,10:10,20:10}],
