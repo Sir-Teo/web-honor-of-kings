@@ -4,7 +4,7 @@ import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,holdTowerShare} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1627,7 +1627,7 @@ export class Match{
       if(u.hero.id===184&&t>u.busy&&supportTeam(this,u))return
       if(u.roam?.skill)botRoam(this,u)
     }
-    let invader
+    let invader,wave
     const defense=u.hero&&defenseOrder(this,u)
     const assist=!defense&&u.hero&&riverOrder(this,u)
     const call=defense||assist||u.hero&&activeCall(this,u)
@@ -1658,6 +1658,10 @@ export class Match{
         u.camp=invader?null:jungleTarget(this,u)
       }
       invader??=jungleThreat(this,u)
+      if(!invader){
+        wave=jungleWave(this,u)
+        if(wave)u.camp=null
+      }
       if(u.hero.id===538&&!invader&&this.chargeCamp(u,dt,chargeTarget===u.camp?chargeStart:null))return
       if(!invader&&u.camp&&dist(u,u.camp)>6){
         // Spend the safe travel time between packs on Recovery. Waiting
@@ -1681,8 +1685,8 @@ export class Match{
     }
     let v=u.kind==='minion'?laneTarget(this,u):
       trip?trip.target:assist?riverTarget(this,u,assist):call?signalTarget(this,u,call):
-      push||invader||u.camp||this.target(u,holding?Math.max(5,u.range):14)
-    const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!u.camp
+      push||invader||wave||u.camp||this.target(u,holding?Math.max(5,u.range):14)
+    const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!wave&&!u.camp
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
       const minion=towerFarm(this,u,fallback)

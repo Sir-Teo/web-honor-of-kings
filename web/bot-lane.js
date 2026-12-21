@@ -11,6 +11,30 @@ import {focusBonus} from './score-signals.js'
 import {covered,towerHitScale} from './structures.js'
 import {laneShareRadius} from './farming.js'
 
+// After lane sharing unlocks, catch an unattended wave before it dies
+// to a nearby tower. Don't abandon a buff, boss or pack already in combat.
+export function jungleWave(g,u){
+  if(g.time<240||u.level<4||u.hp<u.max*.55||u.heroCombat>g.time-3||
+    opponentLevel(g,u)==='Easy'||g.practice)return
+  const c=u.camp
+  if(c&&(!c.wild||c.aggro||dist(u,c)<=6))return
+  let nearest,range=18
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team===u.team||m.flight||!targetable(m,g.time)||
+      m.invulnerable>g.time||m.immune>g.time)continue
+    const d=dist(u,m)
+    if(d>range||g.concealed(m,u.team))continue
+    if(!g.defenses.some(t=>t.hp&&t.team===u.team&&t.lane===m.lane&&dist(t,m)<=t.range+3))continue
+    // Leave room for a returning laner, including one just outside XP range.
+    if(g.heroes.some(h=>h!==u&&h.hp&&(h.team===u.team?
+      !h.roam&&!h.recall&&dist(h,m)<=laneShareRadius+6:
+      (dist(h,m)<14||dist(h,u)<12)&&!g.concealed(h,u.team))))continue
+    nearest=m
+    range=d
+  }
+  return nearest
+}
+
 // When the marksman is just about to arrive, wait to clear a safe wave.
 // Use the ally's actual movement and heading, never a future path or order.
 function waitForFarm(g,u,m){
