@@ -174,3 +174,22 @@ test('automatic skill upgrade lands on the last tick of its six-second countdown
   assert.equal(g.time,1085/tickRate)
   assert.equal(p.points,0)
 })
+
+test('movement, passive income and cooldowns reach the command time after consecutive stalls',()=>{
+  const clock=matchClock(),g=new Match(heroes[0]),p=g.player
+  g.time=28.5
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(p,{x:47,y:50,speed:4})
+  g.input.move={x:1,y:0}
+  p.cd[0]=30
+  const simulate=n=>{for(let i=0;i<n;i++)g.tick(1/tickRate)}
+  simulate(clock.advance(.9).steps)
+  simulate(clock.beforeCommand(.6))
+  near(p.x-47,6)
+  assert.equal(g.time,30)
+  assert.equal(p.gold,303)
+  p.ranks[0]=1
+  assert.ok(g.cast(p,0,{x:1,y:0}))
+  assert.equal(clock.advance(0).steps,0)
+})

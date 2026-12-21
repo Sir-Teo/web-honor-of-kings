@@ -93,6 +93,21 @@ async function run(){
         return game.player.recoverUntil-game.time
       })
       assert.ok(Math.abs(recovered-4.9)<1e-6)
+      // 27 ticks until a stalled draw, 18 more until the next press.
+      // Even when the draw ran just 8 ticks the cast must see both payouts.
+      await page.evaluate(()=>{
+        game.time=31.5
+        game.player.gold=306
+        game.player.cd[1]=33
+        game.settings.autoBuy=false
+        advance(27)
+      })
+      await castAt(18)
+      const stalled=await page.evaluate(()=>{
+        advance(18)
+        return [casts.at(-1),game.time,game.player.gold]
+      })
+      assert.deepEqual(stalled,[[33,312,true],33,312])
       assert.deepEqual(errors,[])
       console.log(width,height,'cooldowns, casts and gold agree between draws')
       await page.close()

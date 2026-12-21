@@ -43,9 +43,17 @@ export function matchClock(){
     // backlog, in which case leave all the later ticks for the draw.
     beforeCommand(seconds){
       const ticks=seconds*tickRate
+      // Only a new gap over one second counts as a suspension. An input
+      // can be due up to 22 pending ticks plus 30 new ticks after the
+      // last committed step. Dropping any of those skips movement and
+      // checks resources and cooldowns against an earlier match time.
+      if(ticks>tickRate+1e-8){
+        credit=0
+        return tickRate
+      }
       const due=Math.max(0,Math.floor(credit+ticks+1e-8))
       credit=Math.max(0,credit+Math.max(0,ticks)-due)
-      return Math.min(tickRate,due)
+      return due
     },
     // The credit includes both the subframe and any unprocessed whole steps.
     tickEnd(now,remaining){return now-(credit+remaining)*1000/tickRate},

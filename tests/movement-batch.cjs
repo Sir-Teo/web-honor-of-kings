@@ -130,6 +130,26 @@ async function run(){
         await check(8,'UUU.')
         assert.ok(Math.abs((await distance())-before-6)<1e-5)
       }
+      // Hold right over consecutive stalls, then release before Recovery.
+      // Its command must commit the outstanding movement before checking HP.
+      held=null
+      await p.evaluate(()=>{
+        game.time=28.5
+        const u=game.player
+        Object.assign(u,{x:47,y:50,speed:4,runDistance:0,hp:u.max/2,gold:300})
+      })
+      await move(.5,'d')
+      await check(27,'RRRRRRRR')
+      await move(17.5)
+      await p.evaluate(()=>window.at=18)
+      if(touch)await press('#recovery')
+      else await p.keyboard.press('h')
+      const result=await p.evaluate(()=>{
+        const u=game.player
+        return [game.time,u.gold,Math.round(u.runDistance*30/game.walkSpeed(u))]
+      })
+      assert.deepEqual(result,[30,303,44])
+      await check(18,'')
       assert.deepEqual(errors,[])
       await p.close()
     }

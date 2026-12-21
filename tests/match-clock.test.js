@@ -175,3 +175,28 @@ test('interleaving ability presses with frames preserves all 1,800 ticks in a mi
     assert.equal(ticks,1800)
   }
 })
+
+test('a command after two slow frames keeps the entire pending input timeline',()=>{
+  for(const [draw,press] of [[27,18],[30,30],[26.5,17.75],[28,20.5]]){
+    const clock=matchClock()
+    const before=clock.advance(draw/tickRate).steps
+    const through=(draw+press)*1000/tickRate
+    const steps=clock.beforeCommand(press/tickRate)
+    assert.equal(before+steps,Math.floor(draw+press))
+    for(let i=0;i<steps;i++){
+      const deadline=clock.tickEnd(through,steps-i-1)
+      assert.ok(Math.abs(deadline-(before+i+1)*1000/tickRate)<1e-6)
+    }
+    assert.equal(clock.beforeCommand(0),0)
+    assert.equal(clock.advance(0).steps,0)
+    assert.equal(clock.advance((1-(draw+press)%1)/tickRate).steps,1)
+  }
+})
+
+test('a command after a suspension discards stale steps like a resumed draw',()=>{
+  const clock=matchClock()
+  assert.equal(clock.advance(.95).steps,8)
+  assert.equal(clock.beforeCommand(3.25),tickRate)
+  assert.equal(clock.tickEnd(4200,0),4200)
+  assert.equal(clock.advance(.5/tickRate).steps,0)
+})
