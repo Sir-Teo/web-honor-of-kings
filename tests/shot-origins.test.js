@@ -11,12 +11,12 @@ import {Vector3} from '../web/lib/three.module.min.js'
 
 test('Shark Cannon lines up with the shoulder launcher before recoil',()=>{
   assert.deepEqual(sampleCannon(),cannonOrigin)
-  assert.deepEqual(cannonOrigin.slice(0,2),[18,41])
+  assert.deepEqual(cannonOrigin.slice(0,2),[18,40])
 })
 
 test('Burning Sun Arrow starts at the APK bow recoil on frame nine',()=>{
   assert.deepEqual(sampleSun(),sunOrigin)
-  assert.deepEqual(sunOrigin.slice(0,2),[9,49])
+  assert.deepEqual(sunOrigin.slice(0,2),[9,48])
 })
 
 test('all 23 melee preview anchors follow the APK weapon surface at the combat frame',()=>{
@@ -67,13 +67,13 @@ test('the delayed bolt leaves the right hand at the playback rate of the attack'
   const model=instantiate(nodes,[],null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const hand=model.getObjectByName('Bip001 R Hand')
-  for(const duration of [.5,.475,.425,.35,.29,.22,47/30]){
+  for(const duration of [.5,.475,.425,.35,.29,.22,46/30]){
     const [frame,last,z,x,y]=rightBolt(duration)
     const at=frame/last*duration+.05
     animate(model,clip,at/duration*last/clip.rate,false,true)
     const position=hand.getWorldPosition(new Vector3())
     assert.ok(position.distanceTo(new Vector3(x,y,z))<.01,'attack duration '+duration)
-    if(duration===47/30){
+    if(duration===46/30){
       const bolts=[]
       previewShots(174,3,at+1e-9,1,null,null,{
         bolt(x,y,z){bolts.push(new Vector3(-x,y,z).multiplyScalar(1.25))}

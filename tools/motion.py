@@ -9,7 +9,8 @@ def paths(nodes):
             node=nodes[node['parent']]
         yield '/'.join(path),key
 
-def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
+def clip_layout(d):
+    """Find the streamed channels, compressed samples and trailing clip settings."""
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
     extra=((u(144)+3)&~3)-4
@@ -17,15 +18,6 @@ def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
     start=(220 if legacy else 1580)+extra
     i=start+4
     end=i+4*u(start)
-    curves=[[] for _ in range(u(end))]
-    while i<end:
-        time,count=read('fI',i)
-        i+=8
-        for _ in range(count):
-            idx,a,b,c,v=read('I4f',i)
-            curves[idx].append((time,a,b,c,v))
-            i+=20
-    assert i==end
     streams,frames,cols,hz,zero,raw,count=read('IIIffII',end)
     assert raw==0 and frames>0 and count%frames==0
     stride=count//frames*2
@@ -35,6 +27,35 @@ def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
     i+=4+len(groups)*12
     constants=read(str(u(i))+'f',i+4)
     i+=4+len(constants)*4
+    return legacy,start,end,streams,frames,cols,hz,zero,stride,offset,groups,constants,i
+
+
+def actor_stop_frame(d):
+    legacy,_,_,_,frames,_,hz,zero,_,_,_,_,i = clip_layout(d)
+    pad = struct.unpack_from('<I',d,i+8)[0] if legacy else 0
+    assert pad in (0,4)
+    begin,stop = struct.unpack_from('<ff',d,i+36+pad)
+    last = round(stop*hz)
+    assert begin == zero == 0 and hz == 30 and abs(stop*hz-last)<.001
+    assert last+2 == frames, (stop,hz,frames)
+    return last
+
+
+def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
+    def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
+    def u(i):return read('I',i)[0]
+    legacy,start,end,streams,frames,cols,hz,zero,stride,offset,groups,constants,settings=clip_layout(d)
+    i=start+4
+    curves=[[] for _ in range(u(end))]
+    while i<end:
+        time,count=read('fI',i)
+        i+=8
+        for _ in range(count):
+            idx,a,b,c,v=read('I4f',i)
+            curves[idx].append((time,a,b,c,v))
+            i+=20
+    assert i==end
+    i=settings
     total=streams+cols+len(constants)
     props={1:'position',2:'quaternion',3:'scale'}
     if ui and not legacy:

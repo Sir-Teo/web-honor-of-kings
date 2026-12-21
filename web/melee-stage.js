@@ -3,13 +3,13 @@ import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {staffRate} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
-import {landing,slashContact} from './lu-bu.js'
+import {landing,slashContact,leapDuration,leapSequence} from './lu-bu.js'
 import {leapFraming} from './cast-motion.js'
 import {rushLock,stompTime,stompWave,leapTime,cleaveTime,previewSwing,dianFade,dianWave} from './dian-motion.js'
 
 const ramp=x=>Math.min(1,Math.max(0,x))
 const fade=(age,duration)=>ramp(age*12)*ramp((duration-age)*6)
-const luTime=(t,remaining)=>remaining===0?t+58/30:t
+const luTime=(t,remaining)=>remaining===0?t+leapDuration:t
 
 // Horizontal spans include the staff and axe tips at full extension.
 // Scale the vertical offset separately so ground strikes stay visible.
@@ -103,8 +103,8 @@ export async function meleeStage(body,id,place,cudgel,vault){
         place('warning',0,.08,0,5.7,.8,-Math.PI/2,t*2)
         return
       }
-      const k=fade(age,89/30-landing)
-      place('arena',0,0,0,.45,1,0,-.34).pose(age,89/30-landing)
+      const k=fade(age,leapSequence-landing)
+      place('arena',0,0,0,.45,1,0,-.34).pose(age,leapSequence-landing)
       place('rim',0,.12,0,5.8,k,-Math.PI/2,age)
       if(age<.55)place('impact',0,.23,0,1.42,1-age/.55,-Math.PI/2,age*5)
       else place('swing',0,1,0,2.7,fade(age-.55,.52),-1.4,age*7)

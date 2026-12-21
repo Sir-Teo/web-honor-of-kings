@@ -186,7 +186,7 @@ test('Suppressive Fire waits for the gun, snapshots the lane and checks each pul
   const lane=g.fx.find(f=>f.kind==='strafeLane')
   assert.deepEqual(lane.end,{x:52,y:50})
   assert.equal(lane.r,1.3)
-  assert.equal(u.swingMotion.contact,u.attackAt+6/58*(u.busy-u.attackAt)+.3)
+  assert.equal(u.swingMotion.contact,u.attackAt+6/57*(u.busy-u.attackAt)+.3)
   u.face={x:0,y:1}
   advance(1)
   assert.equal(e.hp,4000)

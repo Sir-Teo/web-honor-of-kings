@@ -1,3 +1,5 @@
+import {actorFrames} from './assets/actor-frames.js'
+import {leapDuration,leapSequence} from './lu-bu.js'
 import {groundRun,runSeconds} from './locomotion.js'
 import {winterInterval,winterPulses} from './zhaojun.js'
 import {movingCasts} from './assets/hero-transitions.js'
@@ -24,7 +26,7 @@ export function beginCastMotion(u,i,t,face){
     return
   }
   const song=id===184&&i!==1
-  // Oak Bolt releases on frame 30 of 76 intervals. Keep the speed tier
+  // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
     id===112&&i===1?rocketWindup+(cannonOrigin[1]-cannonOrigin[0])/30:
@@ -45,18 +47,18 @@ export function recoverCast(u,t,channel){
   if(!cast.song&&!cast.pair&&u.moving&&(u.hero.id===105||t>=u.busy-blend))cast.step=Math.min(cast.step,t)
   // Daji's charm is the longest cast without an explicit duration.
   if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||u.mechSpin&&t>=u.busy||
-    u.volley&&t>=u.busy||t>=cast.step+blend||t>=cast.start+(cast.duration||63/30))u.castMotion=null
+    u.volley&&t>=u.busy||t>=cast.step+blend||t>=cast.start+(cast.duration||actorFrames[109].spell2/30))u.castMotion=null
 }
 
-// The last activation pose (frame 27) meets frame zero of the charged idle.
-// Both hovering loops share 41 frame intervals, independent of ground speed.
+// The last activation pose (frame 26) meets frame zero of the charged idle.
+// Both hovering loops share 40 frame intervals, independent of ground speed.
 function chargedPose(u,t,moving=u.moving){
   if(u.hero?.id===166){
     if(moving&&u.valiantUntil>t)return {name:'Spell1_Run'}
     if(!moving&&u.charge>t)return {name:'Spell1_Idle'}
   }
   if(u.hero?.id===114&&u.slam>t)
-    return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-27/30)}
+    return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-actorFrames[114].spell1_start/30)}
 }
 
 function recoveryPose(u,m,action,t,reduced,distance){
@@ -117,7 +119,7 @@ export function castPose(u,m,action,t,reduced=false,distance){
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
   if(id===123&&action==='Spell3_1')return {name:action,elapsed:Math.max(0,t-u.halberdStart)}
   if(id===117&&action==='Spell3'&&u.hurricane&&(u.moving||u.hammerDash)){
-    // The travelling loop makes two turns in 25 frames. Keep the hammer
+    // The travelling loop makes two turns in 24 frames. Keep the hammer
     // facing forward on every second pulse, even on a mid-spin dash.
     const loop=m.clips.Spell3_1
     const phase=(t-u.hurricane.start)/(2*spinInterval)
@@ -127,7 +129,7 @@ export function castPose(u,m,action,t,reduced=false,distance){
   let from,name,elapsed
   if(id===123){
     // Spell3_1 ends with the halberd at the exact start pose of Spell3_2.
-    from='Spell3_1';name='Spell3_2';elapsed=t-u.halberdStart-58/30
+    from='Spell3_1';name='Spell3_2';elapsed=t-u.halberdStart-leapDuration
   }else if(id===117){
     // The hammer returns to the front on the eighth damage pulse at frame 96.
     from=m.last==='Spell3_1'?'Spell3_1':'Spell3';name='Spell3_2';elapsed=t-u.spinEnd
@@ -148,7 +150,7 @@ export function leapFraming(seconds,aspect){
   // The second clip sweeps across eight units in its first twelve frames.
   const sweep=Math.min(1,Math.max(0,(seconds-1.3)/.45))
   const wide=Math.max(4.5,(6+2.25*sweep)/Math.max(.82,aspect))
-  const settle=Math.min(1,Math.max(0,(89/30-seconds)/.55))
+  const settle=Math.min(1,Math.max(0,(leapSequence-seconds)/.55))
   const span=3.3+(wide-3.3+(13.3-wide)*rise)*settle
   return {zoom:3.3/span,rise:(span-3.3)/2}
 }

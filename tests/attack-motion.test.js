@@ -122,16 +122,19 @@ test('a contact on the simulation boundary does not wait for another frame at te
   }
 })
 
-test('Devara connects on the third 30 Hz step while steering and starts walking on the fourth',()=>{
+test('Devara connects partway through the fourth 30 Hz step and walks for its remaining fraction',()=>{
   const {g,u,v}=scene(heroes.find(hero=>hero.id===537))
   g.time=600
   u.baseSpeed=u.bonus.speed=0
   g.attack(u,v)
   g.input.move={x:0,y:-1}
   for(let i=0;i<3;i++)g.tick(1/30)
-  assert.ok(v.hp<v.max)
+  assert.equal(v.hp,v.max)
   assert.equal(u.y,50)
-  assert.equal(u.swingMotion.fired,g.time)
+  const release=600+.5*8/39
+  assert.equal(u.swingMotion.contact,release)
   g.tick(1/30)
-  assert.ok(Math.abs(u.y-(50-g.walkSpeed(u)/30))<1e-8)
+  assert.ok(v.hp<v.max)
+  assert.equal(u.swingMotion.fired,g.time)
+  assert.ok(Math.abs(u.y-(50-g.walkSpeed(u)*(g.time-release)))<1e-8)
 })

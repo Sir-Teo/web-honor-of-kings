@@ -51,7 +51,7 @@ async function run(){
           })
         }
       })
-      const cues=[[1,300,7,33],[2,500,14,37],[0,900,18,38]]
+      const cues=[[1,300,7,32],[2,500,14,36],[0,900,18,37]]
       const capture=async name=>{
         if(process.env.CAPTURE)await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+name+width+'.jpg'})
       }

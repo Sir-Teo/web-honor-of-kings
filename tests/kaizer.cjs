@@ -87,7 +87,7 @@ async function run(){
         await contact(1,350,suit?18:13)
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'launch'+Number(suit)+'-'+width+'.jpg'})
         await p.evaluate(()=>window.comboTime=700)
-        await p.waitForFunction(suit=>window.combo?.frames===(suit?52:38)&&combo.suit===suit,suit)
+        await p.waitForFunction(suit=>window.combo?.frames===(suit?51:37)&&combo.suit===suit,suit)
         assert.ok(await p.evaluate(()=>combo.y>.85&&combo.y<1&&!combo.parts.includes('Mokai_a_0001')))
         await p.evaluate(()=>window.comboTime=760)
         await p.waitForFunction(suit=>combo.parts.includes(suit?'daoguang_df_01':'daoguang_van_13'),suit)

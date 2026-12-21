@@ -1,8 +1,9 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {movingCasts} from './assets/hero-transitions.js'
 
 // 12.1.1.10 Animator states Spell3_ready, Spell3_loop and Spell3_end.
 // Only the middle pose repeats. Burst follows the separate Spell3_4_1 exit.
-export const readyTime=26/30,closeTime=41/30,volleyTime=5
+export const readyTime=actorFrames[110].spell3_1/30,closeTime=actorFrames[110].spell3_3/30,volleyTime=5
 const epsilon=1e-8
 export const volleyCount=90,volleyRate=volleyCount/volleyTime,volleySpeed=48
 export const volleyAngle=i=>((i*7)%15-7)*.014

@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {lizardOrigin} from './assets/shot-origins.js'
 import {fieldLift} from './attack-motion.js'
 import {gustFrame} from './falcon.js'
@@ -13,14 +14,16 @@ const swings={
 // Estimated contact frames from forward extension in the exported clips.
 // Scale with the same attack interval as playback, including attack slows.
 const contact={
-  overlord:[10/46,15/56],tyrant:[9/51,9/51],storm:[12/47,13/47],
-  azure:[9/46,9/46,16/71],crimson:[9/46,9/46,16/71],
-  cheetah:[9/46,9/46],cub:[9/46,9/46],lizard:[lizardOrigin[0]/lizardOrigin[1]],hatchling:[9/46],
-  spiketail:[11/46],boar:[8/37],piglet:[8/37],firebeak:[9/37],bear:[8/46,9/46]
+  overlord:[10,15],tyrant:[9,9],storm:[12,13],
+  azure:[9,9,16],crimson:[9,9,16],
+  cheetah:[9,9],cub:[9,9],lizard:[lizardOrigin[0]],hatchling:[9],
+  spiketail:[11],boar:[8],piglet:[8],firebeak:[9],bear:[8,9]
 }
 export function monsterContact(u){
   const frames=contact[u.buff]
-  return u.attackAt+(u.next-u.attackAt)*frames[u.swing%frames.length]
+  const index=u.swing%frames.length
+  const action=swings[u.buff]?.[index]||'Atk1'
+  return u.attackAt+(u.next-u.attackAt)*(frames[index]/actorFrames[u.buff][action.toLowerCase()])
 }
 
 // At bite range the snout itself makes contact. Outside it, launch
@@ -87,7 +90,7 @@ export function monsterPose(u,t,clips,born){
   // These three clips share the same root and meet at the same hover pose.
   // Finishing the entrance never grants early vision or targetability.
   if(clips.Rise){
-    if(born)return ['Rise',Math.max(0,duration(clips.Rise)-(u.deadUntil-t)),true]
+    if(born)return ['Rise',Math.max(0,t-(u.deadUntil-duration(clips.Rise))),true]
     if(u.hp)return ['Rise_idle',Math.max(0,t-u.deadUntil),false]
     if(departing(u,t,clips))return ['Rise_Out',t-u.departedAt,true]
     if(!u.defeat)return null

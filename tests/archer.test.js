@@ -57,7 +57,7 @@ for(const team of [0,1]){
       g.attack(a,b)
       const name=laneAction(a,g.time,clips)
       assert.equal(name,i%2?'Atk2':'Atk1')
-      const wait=frame/(clips[name].rows.length-1)*(a.next-g.time)
+      const wait=frame/(clips[name].rows.length-2)*(a.next-g.time)
       assert.equal(a.windup.release,g.time+wait)
       g.tick(wait-.001)
       assert.ok(a.windup)

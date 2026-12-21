@@ -152,7 +152,7 @@ test('lane weapons release on the matching animation frame, scaled to the attack
   for(const [skin,frame] of [['archer1',9],['ballista0',6],['wizard1',12],['cannon1',7],['siege0',8],['vanguard',11],['tempest',11]]){
     const {g,a,b}=duel(skin)
     const clip=JSON.parse(readFileSync('web/assets/'+(skin==='tempest'?'vanguard':skin)+'-atk1.json'))
-    const release=frame/(clip.rows.length-1)
+    const release=frame/(clip.rows.length-2)
     g.tick(release-.01)
     assert.equal(a.windup,g.shots[0],skin)
     assert.equal(a.windup.x,a.x)
@@ -187,7 +187,7 @@ test('death, stun, lost vision and leaving reach stop the draw but cannot recall
 })
 
 test('melee minions strike at contact and never launch a traveling shot',()=>{
-  for(const [skin,at] of [['warrior1',15/31],['super0',9/41]]){
+  for(const [skin,at] of [['warrior1',15/30],['super0',9/40]]){
     const {g,a,b}=duel(skin,2)
     g.tick(at-.01)
     assert.equal(b.hp,b.max)
@@ -202,7 +202,7 @@ test('the second Tempest animation holds the shot through its long backswing',()
   g.tick(1)
   a.interval=.8
   g.attack(a,b)
-  const release=.8*45/61
+  const release=.8*45/60
   assert.equal(a.swing,1)
   assert.ok(Math.abs(a.windup.release-g.time-release)<1e-10)
   g.tick(.55)

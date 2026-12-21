@@ -82,7 +82,7 @@ test('both swings and the aimed dash follow the forward excursion of the APK hip
     assert.equal(u.action,action)
     const {tracks,rows,rate}=asset('-'+action.toLowerCase())
     const frames=action==='Spell1'?6:10
-    assert.equal(end,action==='Spell1'?frames/rate:frames/(rows.length-1)*u.busy)
+    assert.equal(end,action==='Spell1'?frames/rate:frames/(rows.length-2)*u.busy)
     let col=0
     for(const [node,kind] of tracks){
       if(nodes[node].name==='Bip001'&&kind==='position')break

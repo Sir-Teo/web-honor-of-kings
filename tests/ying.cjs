@@ -27,15 +27,15 @@ async function main(){
       await press('#play')
       await press('.roster button:nth-child(5)')
       await p.waitForFunction(()=>window.poseName==='Idle')
-      await p.evaluate(()=>window.menuClock=10.1)
+      await p.evaluate(()=>window.menuClock=10)
       await p.waitForFunction(()=>window.poseName==='Idle_Rest')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-throw'+width+'.jpg'})
-      await p.evaluate(()=>window.menuClock=19.96667)
+      await p.evaluate(()=>window.menuClock=19.73333)
       await p.waitForFunction(()=>window.poseName==='Idle_Rest01')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-menu'+width+'.jpg'})
       await press('.skills button:nth-child(2)')
-      await p.waitForFunction(()=>window.previewClip?.rows.length===22)
-      await p.waitForFunction(()=>window.previewClip?.rows.length===55)
+      await p.waitForFunction(()=>window.previewClip?.rows.length===21)
+      await p.waitForFunction(()=>window.previewClip?.rows.length===54)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

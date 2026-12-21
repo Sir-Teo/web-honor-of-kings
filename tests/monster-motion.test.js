@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {playableClip} from '../web/models.js'
 import {monsterClips,arriving,monsterPose,monsterContact} from '../web/monster-motion.js'
 import {riverPhase,riverTick} from '../web/river.js'
 import {sideTick} from '../web/portal.js'
 
 const asset=k=>JSON.parse(readFileSync(new URL('../web/assets/'+k+'.json',import.meta.url)))
 function clips(u){
-  return Object.fromEntries(monsterClips(u).map(k=>[k,asset(u.buff+'-'+k.toLowerCase())]))
+  return Object.fromEntries(monsterClips(u).map(k=>[k,playableClip(u.buff,k,asset(u.buff+'-'+k.toLowerCase()))]))
 }
 
 test('Mountain Bear alternates swipes and deals damage at peak paw extension',()=>{
@@ -47,8 +48,8 @@ test('every monster action has finite samples bound to the matching skeleton',()
 test('the sprite emerges before becoming targetable and leaves without a kill at ten minutes',()=>{
   const g=new Match(heroes[0]),u=g.sprite,c=clips(u)
   const pose=t=>monsterPose(u,t,c,arriving(u,t,c))
-  assert.equal(pose(59.29),null)
-  assert.deepEqual(pose(59.3),['Rise',0,true])
+  assert.equal(pose(59.33),null)
+  assert.deepEqual(pose(60-20/30),['Rise',0,true])
   assert.equal(u.hp,0)
   g.time=60
   sideTick(g,u,0)
@@ -154,7 +155,9 @@ test('all camp swings deal one melee hit at their animated contact frame',()=>{
       const [action,elapsed]=monsterPose(c,at,motions,false)
       assert.equal(action,name)
       const frame=elapsed*motions[name].rate
-      assert.ok(Math.abs(Math.round(frame)-frame)<1e-6&&frame>=8&&frame<=16)
+      const expected=c.buff==='spiketail'?11:name==='Atk3'&&['azure','crimson'].includes(c.buff)?16:
+        name==='Atk1'&&['boar','piglet','bear'].includes(c.buff)?8:9
+      assert.ok(Math.abs(frame-expected)<1e-6,c.buff+' '+name+' '+frame)
       assert.equal(g.shots.length,0)
       g.time=at-.001;g.golem(c,0)
       assert.equal(p.hp,before)
@@ -377,7 +380,7 @@ test('both golems sample all Float channels once over the resolved knock-up, the
     assert.equal(motions.Float.tracks.length,122)
     assert.deepEqual(keys(motions.Float),keys(motions.Idle))
     assert.deepEqual(monsterPose(u,2,motions),['Float',0,true])
-    assert.deepEqual(monsterPose(u,2.375,motions),['Float',.35,true])
+    assert.deepEqual(monsterPose(u,2.375,motions),['Float',10/30,true])
     assert.deepEqual(monsterPose(u,2.75,motions),['Stun',.75,false])
     assert.deepEqual(monsterPose(u,3,motions),['Idle',3,false])
   }

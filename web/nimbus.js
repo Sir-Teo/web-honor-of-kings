@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {launchPhase} from './control.js'
 import {open} from './nav.js'
 
@@ -27,8 +28,9 @@ export function cloudJumps(n,goal){
   const jumps=[]
   for(const {width,peak} of spans.sort((a,b)=>b.width-a.width)){
     const early=width<12||peak<.4
-    const rise=(early?11:17)/41
-    const length=Math.min(41/30,peak/rise,(flight-peak)/(1-rise))
+    const frames=actorFrames[167][early?'run1_jump1':'run1_jump2']
+    const rise=(early?11:17)/frames
+    const length=Math.min(frames/30,peak/rise,(flight-peak)/(1-rise))
     if(length<.65)continue
     const start=peak-rise*length,end=start+length
     if(jumps.some(j=>j.end>start&&j.start<end))continue

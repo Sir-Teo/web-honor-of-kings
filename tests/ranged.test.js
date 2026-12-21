@@ -24,8 +24,8 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
       assert.equal(u.action,id===152&&n===3?'Atk4':'Atk'+n)
       const shot=g.shots[0],{origin,at}=shot.launch
       const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-'+u.action.toLowerCase()+'.json'))
-      assert.equal(rows.length-1,origin[1])
-      assert.ok(Math.abs((at-g.time)/(u.busy-g.time)*(rows.length-1)-origin[0])<1e-6)
+      assert.equal(rows.length-2,origin[1])
+      assert.ok(Math.abs((at-g.time)/(u.busy-g.time)*(rows.length-2)-origin[0])<1e-6)
       const hp=v.hp
       g.tick(at-g.time-.001)
       assert.ok(shot.launch)
@@ -76,7 +76,7 @@ test('ranged meshes have valid geometry and traceable APK prefab, material and t
 })
 
 test('Sun Bin and Cai Yan use distinct critical releases without changing the next combo step',()=>{
-  for(const [id,frame,last] of [[118,8,31],[184,10,23]]){
+  for(const [id,frame,last] of [[118,8,30],[184,10,22]]){
     const {g,u,v}=scene(id)
     u.bonus.crit=100
     g.attack(u,v)
@@ -97,7 +97,7 @@ test('Wang Zhaojun cycles three normal motions around her triple icicles',()=>{
     g.attack(u,v)
     assert.equal(u.action,'Atk'+n)
     assert.equal(g.shots.length,n===4?3:1)
-    if(n===4)for(const shot of g.shots)assert.deepEqual(shot.launch.origin.slice(0,2),[7,48])
+    if(n===4)for(const shot of g.shots)assert.deepEqual(shot.launch.origin.slice(0,2),[7,47])
     g.tick(.85)
   }
 })

@@ -36,11 +36,11 @@ async function run(){
         await page.evaluate(()=>{window.ms=200;window.shown=null})
         if(touch)await press((viewer?'.viewSkills':'.skills')+' button:first-child')
         else await page.keyboard.press('q')
-        for(const frame of [6,0,8,9,15,23,38]){
-          const flying=frame===6,ms=flying?200:300+500*frame/39
+        for(const frame of [6,0,8,9,15,23,37]){
+          const flying=frame===6,ms=flying?200:300+500*frame/38
           await page.evaluate(ms=>window.ms=ms,ms)
           await page.waitForFunction(({ms,viewer,flying})=>window.shown?.viewer===viewer&&
-            Math.abs(shown.ms-ms)<.001&&(!flying||shown.clip.rows.length===19),{ms,viewer,flying})
+            Math.abs(shown.ms-ms)<.001&&(!flying||shown.clip.rows.length===18),{ms,viewer,flying})
           const state=await page.evaluate(({frame,dash,shock})=>{
             const {model,clip,camera}=shown
             let offset=0
@@ -62,7 +62,7 @@ async function run(){
             return {rows:clip.rows.length,exact,dash:visible(dash),shock:visible(shock),x,y}
           },{frame,dash:dash.name,shock:shock.name})
           console.log(width,viewer,frame,JSON.stringify(state))
-          assert.equal(state.rows,flying?19:40)
+          assert.equal(state.rows,flying?18:39)
           assert.ok(state.exact)
           assert.equal(state.dash,flying)
           assert.equal(state.shock,frame>=9&&frame<=23)

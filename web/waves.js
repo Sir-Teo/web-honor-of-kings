@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {matchSecond} from './match-clock.js'
 import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -138,16 +139,18 @@ export function deployWave(g,team,lane){
 // Release frame / final frame, measured from weapon extension, recoil
 // and arrow disappearance in each APK clip. Both teams share timings.
 const releases={
-  warrior:[15/31,15/31,14/31,10/31],super:[9/41,9/41],
-  archer:[9/25,7/25],ballista:[6/31],cannon:[7/31],wizard:[12/41,11/41,11/41],
-  siege:[8/41,8/41],vanguard:[11/37,45/61]
+  warrior:[15,15,14,10],super:[9,9],
+  archer:[9,7],ballista:[6],cannon:[7],wizard:[12,11,11],
+  siege:[8,8],vanguard:[11,45]
 }
 const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
 
 export function windup(shot){
   const {u}=shot,type=laneType(u.skin),frames=releases[type]
   if(!frames)return
-  const fraction=frames[u.swing%frames.length]
+  const index=u.swing%frames.length
+  const rig=type==='vanguard'?type:u.skin
+  const fraction=frames[index]/actorFrames[rig]['atk'+(index+1)]
   shot.laneType=type
   shot.release=u.attackAt+fraction*(u.next-u.attackAt)
   u.windup=shot

@@ -14,7 +14,7 @@ export const rocketPoint=shot=>launchPoint(shot,cannonOrigin,1.4)
 export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
-// Prop1 settles forward on sample 6 of the 58 intervals in Atk3.
+// Prop1 settles forward on sample 6 of the 57 intervals in Atk3.
 export const strafeOrigin=muzzles[0]
 export const bursts=[strafeOrigin,muzzles[6],muzzles[12]]
 const strafeInterval=.15

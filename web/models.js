@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import * as T from './lib/three.module.min.js'
 
 import {loadDefeat,defeatMaterial} from './golem-death.js'
@@ -391,6 +392,16 @@ export function hitReaction(model,u,t,reduced){
   animate(model,Hit,phase*(Hit.rows.length-1)/Hit.rate,false,true,weight)
 }
 
+// Unity stores one additional dense sample beyond the stop time. Keep
+// the raw export for audits, but give every consumer the playable range,
+// including the actual final pose. Other effect clips keep their own clock.
+export function playableClip(id,action,clip){
+  const last=actorFrames[id]?.[action.toLowerCase()]
+  if(last==null)return clip
+  if(clip.rows.length!==last+2)throw Error('Unexpected sample count for '+id+' '+action)
+  return {...clip,rows:clip.rows.slice(0,last+1)}
+}
+
 export function motion(id,action) {
   // 12.1.1.10 binds three distinct empowered staff actions to byte-identical
   // exported tracks. Keep the action IDs, share one request and decoded clip.
@@ -399,7 +410,7 @@ export function motion(id,action) {
   return cached(url,()=>fetch(url).then(r=>{
     if (!r.ok) throw Error('Missing animation '+url)
     return r.json()
-  }))
+  }).then(clip=>playableClip(id,action,clip)))
 }
 
 export function fadeBody(model,opacity){

@@ -139,7 +139,7 @@ test('all eight sword strokes stay on the attack bearing and leave the correct l
     const {meleeAt,sweep}=g.shots[0]
     assert.deepEqual(sweep,{kind:suit?'armored':'cut',index,yaw:Math.PI/2})
     const clip=load('-'+u.action.toLowerCase()+(suit?'_suit':''))
-    assert.ok(Math.abs(meleeAt/u.busy*(clip.rows.length-1)-swordFrame(index,suit))<1e-6)
+    assert.ok(Math.abs(meleeAt/u.busy*(clip.rows.length-2)-swordFrame(index,suit))<1e-6)
     assert.equal(draw().length,0)
     g.tick(meleeAt*.93)
     assert.equal(draw(true).length,0)

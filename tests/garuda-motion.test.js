@@ -9,18 +9,18 @@ import {readyTime,closeTime,volleyTime,volleyPose,openWings} from '../web/garuda
 const load=(key='')=>JSON.parse(readFileSync('web/assets/110'+key+'.json'))
 const loop=load('-spell3_2')
 
-test('Wings of Judgment opens once, sustains the 37-frame loop and closes once',()=>{
+test('Wings of Judgment opens once, sustains the 36-interval loop and closes once',()=>{
   const sequence=previewClips({id:110},2)
   assert.deepEqual(sequence,['Spell3_1','Spell3_2','Spell3_3'])
   const durations=sequence.map(name=>{
     const c=load('-'+name.toLowerCase())
-    return (c.rows.length-1)/c.rate
+    return (c.rows.length-2)/c.rate
   })
-  assert.deepEqual(durations,[readyTime,37/30,closeTime])
+  assert.deepEqual(durations,[readyTime,36/30,closeTime])
   const u={hp:1,volley:{start:1,end:1+volleyTime}}
   for(let n=0;n<150;n++){
     const pose=volleyPose(u,'Idle',1+n/30)
-    assert.equal(pose.name,n<26?'Spell3_1':'Spell3_2')
+    assert.equal(pose.name,n<25?'Spell3_1':'Spell3_2')
     assert.equal(openWings(pose.name,pose.elapsed),n>=12)
   }
   u.wingFinish=u.volley.end

@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame,particleAngle as bladeAngle} from './particle-frame.js'
@@ -18,7 +19,7 @@ export function swingFrame(u,t,now=t){
   const moment=meleeMoment(u,t,now)
   if(!moment)return
   const index=moment.index+1
-  const age=moment.progress*(index===3?39:43)/30
+  const age=moment.progress*actorFrames[123]['atk'+index]/30
   if(age<.08||age>=.79)return
   return {index,age,yaw:moment.yaw,fade:moment.fade}
 }

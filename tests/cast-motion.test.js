@@ -1,17 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {playableClip} from '../web/models.js'
 import {castPose,leapFraming} from '../web/cast-motion.js'
 import {action} from '../web/heroes.js'
 
 function model(id,last,name){
   const path=new URL('../web/assets/'+id+'-'+name.toLowerCase()+'.json',import.meta.url)
-  return {last,clips:{[name]:JSON.parse(readFileSync(path))}}
+  return {last,clips:{[name]:playableClip(id,name,JSON.parse(readFileSync(path)))}}
 }
 
 test('Lu Bu follows the leap with one full sweep and never replays after moving',()=>{
   const u={hero:{id:123},halberdStart:4},m=model(123,'Spell3_1','Spell3_2')
-  const end=4+58/30
+  const end=4+57/30
   assert.equal(castPose(u,m,'Spell3_1',5).elapsed,1)
   assert.equal(castPose(u,m,'Idle',end).name,'Spell3_2')
   m.last='Spell3_2'
@@ -64,7 +65,7 @@ test('a moving Hurricane Hammer follows the pulse clock across dashes and recove
   for(let n=0;n<8;n++){
     const pose=castPose(u,m,'Spell3',4+n*.4+.01)
     assert.equal(pose.name,'Spell3_1')
-    assert.ok(Math.abs(pose.elapsed*30-(n%2*.5+.01/.8)*25)<1e-6)
+    assert.ok(Math.abs(pose.elapsed*30-(n%2*.5+.01/.8)*24)<1e-6)
   }
   u.moving=false
   assert.equal(castPose(u,m,'Spell3',6),undefined)

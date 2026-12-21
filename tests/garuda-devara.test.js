@@ -333,11 +333,11 @@ test('all sixteen Devara attack clips resolve once at their contact sample',()=>
       const pending=p.thunderWindup
       const id=legacy?'legacy':'537'
       const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+(stance+hand+1)+'.json'))
-      assert.equal(rows.length-1,pending.hand[1])
+      assert.equal(rows.length-2,pending.hand[1])
       const speed=legacy&&stance+hand!==7?1.5:1
       assert.ok(Math.abs(p.busy-g.time-.5*p.interval/speed)<1e-8)
       assert.ok(Math.abs(p.next-g.time-p.interval*(stance%2?.7:1))<1e-8)
-      assert.ok(Math.abs((pending.at-g.time)/(p.busy-g.time)*(rows.length-1)-pending.hand[0])<1e-6)
+      assert.ok(Math.abs((pending.at-g.time)/(p.busy-g.time)*(rows.length-2)-pending.hand[0])<1e-6)
       g.tick(pending.at-g.time-.001)
       assert.equal(e.hp,before)
       g.tick(.002)
@@ -375,7 +375,7 @@ test('Garuda releases from the moving rig, pierces point blank and keeps the ele
     g.attack(p,e)
     const f=g.feathers[0],before=e.hp
     const {rows}=JSON.parse(readFileSync('web/assets/110-atk'+n+'.json'))
-    assert.equal(rows.length-1,f.hand[1])
+    assert.equal(rows.length-2,f.hand[1])
     g.tick(f.release-g.time-.001)
     assert.equal(e.hp,before)
     p.x=50.5

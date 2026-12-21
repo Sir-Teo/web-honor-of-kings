@@ -1,3 +1,4 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {open} from './nav.js'
@@ -13,6 +14,8 @@ export const enchantDuration=8
 
 // In the 30 fps Spell3_1 track Bip001 lifts after frame 16 and reaches
 // standing height again on frame 42. Horizontal travel follows that window.
+export const leapDuration=actorFrames[123].spell3_1/30
+export const leapSequence=leapDuration+actorFrames[123].spell3_2/30
 export const lift=16/30,landing=42/30
 const takeoff=17/30
 
@@ -131,7 +134,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   }
   const center=destination(start,at)
   u.indomitable=Math.max(u.indomitable||0,t+landing)
-  u.busy=t+58/30
+  u.busy=t+leapDuration
   g.warn(u,center,6,landing)
   u.halberdStart=t
   u.halberd={start:t,from:start,to:center,land(){

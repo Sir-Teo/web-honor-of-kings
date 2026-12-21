@@ -67,7 +67,7 @@ async function run(){
           await p.emulateMedia({reducedMotion:'no-preference'})
           await p.waitForFunction(()=>wingPreview.trail)
         }
-        if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-26/30))<1e-6)
+        if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-25/30))<1e-6)
       }
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick

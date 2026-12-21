@@ -192,9 +192,9 @@ test('moving through one, two or three attacks per second loses only the scaled 
       if(u.attackAt===g.time)started++
     }
     assert.equal(started,swings)
-    // Arthur's first two contacts are frame 10/47. Daji alternates
+    // Arthur's first two contacts are frame 10/46. Daji alternates
     // between release frames 9, 10 and 10 on her own 49-frame timeline.
-    const fraction=id===166?10/47:(10*swings-1)/(49*swings)
+    const fraction=id===166?10/46:(10*swings-1)/(48*swings)
     near(u.x-48,u.speed*(1-.5*fraction))
   }
 })

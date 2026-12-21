@@ -6,7 +6,7 @@ import {contactFraction} from './melee.js'
 // Spell3_1 turns back at frame 20 and finishes the return near frame 26.
 // Roaring Sun fits a separate forward or circular clip to its action lock.
 export function starElapsed(first,age,clip){
-  const end=clip.rows.length-2
+  const end=clip.rows.length-1
   return first?Math.min(age,26/clip.rate):Math.min(1,age/starburn.sweep)*end/clip.rate
 }
 
@@ -39,7 +39,7 @@ export function yingPose(u,m,a,t,now=t){
     const {start,yaw}=u.yingCast
     const age=Math.max(0,t-start)
     if(a!=='Spell1')return {name:a,elapsed:starElapsed(a==='Spell3_1',age,m.clips[a]),yaw}
-    const end=m.clips[a].rows.length-2
+    const end=m.clips[a].rows.length-1
     // Moonslash returns to the low strike at frame 12.
     const index=age<.28?12*age/.28:12+(end-12)*(age-.28)/.37
     return {name:a,elapsed:Math.min(index,end)/30,yaw}

@@ -120,7 +120,7 @@ function spearRun(u,m,t,distance){
   const phase=(offset%m.cycle.period)/(2*stride)
   if(phase>=1)return
   const f=Math.min(1,phase*6,(1-phase)*6)
-  return {name,base,baseTime:clock%stride,elapsed:phase*(clip.rows.length-2)/clip.rate,
+  return {name,base,baseTime:clock%stride,elapsed:phase*(clip.rows.length-1)/clip.rate,
     weight:f*f*(3-2*f),yaw:u.runYaw}
 }
 

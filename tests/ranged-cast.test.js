@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes,action} from '../web/heroes.js'
+import {playableClip} from '../web/models.js'
 import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
 import {movingCasts} from '../web/assets/hero-transitions.js'
@@ -16,7 +17,7 @@ function cast(id,i,aim={x:1,y:0},speed=0){
   Object.assign(g.heroes[5],{x:56,y:50})
   assert.ok(g.cast(u,i,aim),id+' slot '+i)
   const name=u.action
-  const load=key=>JSON.parse(readFileSync(new URL('../web/assets/'+id+'-'+key.toLowerCase()+'.json',import.meta.url)))
+  const load=key=>playableClip(id,key,JSON.parse(readFileSync(new URL('../web/assets/'+id+'-'+key.toLowerCase()+'.json',import.meta.url))))
   const clip=load(name)
   const first=action(u.hero,0)
   const m={clips:{[first]:load(first),[name]:clip}}
@@ -34,7 +35,7 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const duration=u.castMotion.duration||length
     assert.equal(u.busy,id===117?(i?.95:.3):id===105?.5:id===174&&i===0?u.oak.release+.12:id===174&&i===2?1.2:.65)
     assert.ok(duration>u.busy)
-    assert.ok(u.castMotion.duration||length<=63/30)
+    assert.ok(u.castMotion.duration||length<=62/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
     if(id===105){
       assert.equal(pose(.3).elapsed,27/30)
@@ -165,11 +166,11 @@ test('Liu Shan keeps one charged cycle across turns and yields to the spin after
   assert.equal(pose(g.time,true).name,'Spell1_run')
   for(let i=0;i<21;i++)g.tick(1/30)
   assert.equal(pose(g.time).name,'Spell1_run')
-  assert.ok(Math.abs(pose(g.time).elapsed-11/30)<1e-7)
+  assert.ok(Math.abs(pose(g.time).elapsed-12/30)<1e-7)
   g.input.move={x:0,y:0}
   g.tick(1/30)
   assert.equal(pose(g.time).name,'Spell1_idle')
-  assert.ok(Math.abs(pose(g.time).elapsed-12/30)<1e-7)
+  assert.ok(Math.abs(pose(g.time).elapsed-13/30)<1e-7)
   assert.ok(g.cast(u,2))
   assert.ok(g.cast(u,1))
   assert.equal(u.castMotion.action,'Spell2')
@@ -185,7 +186,7 @@ test('a slam can release into walking after contact and a new cast replaces its 
   for(let i=0;i<21;i++)g.tick(1/30)
   g.attack(u,target)
   assert.equal(u.castMotion.action,'Spell1_atk')
-  const clip=JSON.parse(readFileSync(new URL('../web/assets/114-spell1_atk.json',import.meta.url)))
+  const clip=playableClip(114,'Spell1_atk',JSON.parse(readFileSync(new URL('../web/assets/114-spell1_atk.json',import.meta.url))))
   const pose=()=>castPose(u,{clips:{Spell1_atk:clip}},u.action,g.time)
   g.input.move={x:0,y:1}
   for(let i=0;i<19;i++)g.tick(1/30)
@@ -212,7 +213,8 @@ test('movement changes the Whirling Strike pose once without replaying the shiel
   assert.equal(pose(g.time).name,'Spell2_Idle')
   assert.ok(Math.abs(pose(g.time).elapsed-.8)<1e-7)
   u.charge=u.valiantUntil=3
-  assert.equal(pose(1).base,'Spell1_Idle')
+  assert.equal(pose(.95).base,'Spell1_Idle')
+  assert.equal(pose(1).name,'Spell1_Idle')
   assert.equal(pose(1.2).name,'Spell1_Idle')
   assert.equal(pose(4),undefined)
   assert.equal(u.whirlUntil,end)

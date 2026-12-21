@@ -1,21 +1,23 @@
+import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {staffWindup,staffMark} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
 import {swordFrame,swordSweep} from './kaizer-motion.js'
 // Approximate first contact from forward extension and weapon velocity in
-// each APK clip. Denominators count intervals between animation samples.
+// each APK clip. Use the same stop frame as the attack pose.
 const contact={
-  166:[10/47,10/47],105:[7/46,7/46,7/46],538:[5/53,6/56,9/53],
+  166:[10,10],105:[7,7,7],538:[5,6,9],
   // Atk3 reverses the staff between frames 8 and 9.
-  167:[8/46,10/46,8/46],123:[9/43,10/43,9/39,9/43],
-  114:[9/34,9/34,9/40],117:[8/39,9/39,14/41,9/39],
-  153:[9/40,9/40,9/40],129:[9/31,9/40,9/34]
+  167:[8,10,8],123:[9,10,9,9],
+  114:[9,9,9],117:[8,9,14,9],
+  153:[9,9,9],129:[9,9,9]
 }
-const armored=[46,58,57,57]
 
 export function contactFraction(id,index,suit){
-  return id===193?swordFrame(index,suit)/(suit?armored[index]:41):contact[id][index]
+  const frame=id===193?swordFrame(index,suit):contact[id][index]
+  const action='atk'+(index+1)+(id===193&&suit?'_suit':'')
+  return frame/actorFrames[id][action]
 }
 
 export function prepareMelee(s){

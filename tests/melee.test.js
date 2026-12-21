@@ -28,7 +28,7 @@ test('melee contact follows each APK clip including armored swings',()=>{
         const shot=g.shots.at(-1)
         assert.equal(u.action,action)
         const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-'+action.toLowerCase()+(armor?'_suit':'')+'.json'))
-        const frame=(shot.meleeAt-u.attackAt)/(u.busy-u.attackAt)*(clip.rows.length-1)
+        const frame=(shot.meleeAt-u.attackAt)/(u.busy-u.attackAt)*(clip.rows.length-2)
         assert.ok(frame>=4.99&&frame<15&&Math.abs(frame-Math.round(frame))<1e-6,hero.name+' '+frame)
         const before=v.hp
         g.tick(shot.meleeAt-g.time-.001)
@@ -78,7 +78,7 @@ test('Wukong marks and Lian Po heavy punches survive a missed swing',()=>{
 })
 
 test('fourth attack clips hit on frame nine and keep their special damage',()=>{
-  for(const [id,armor,last] of [[117,false,39],[123,false,43],[193,false,41],[193,true,57]]){
+  for(const [id,armor,last] of [[117,false,38],[123,false,42],[193,false,40],[193,true,56]]){
     const {g,u,v}=scene(heroes.find(h=>h.id===id))
     if(armor)u.armorUntil=5
     if(id===117)u.hammer=2
@@ -144,7 +144,7 @@ test('punch selection follows the striking fist even after misses decouple combo
     const {sweep,meleeAt}=g.shots[0]
     assert.deepEqual(sweep,{kind:'punch',index,yaw:Math.PI/2})
     const clip=load('-'+action.toLowerCase())
-    const frame=meleeAt/u.busy*(clip.rows.length-1)
+    const frame=meleeAt/u.busy*(clip.rows.length-2)
     assert.ok(Math.abs(frame-7)<1e-8)
     function hands(i){
       animate(model,clip,i/clip.rate)

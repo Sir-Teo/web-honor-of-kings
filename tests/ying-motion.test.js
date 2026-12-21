@@ -5,10 +5,10 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {travelPose} from '../web/locomotion.js'
 import {yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
-import {animate,instantiate,layeredPose} from '../web/models.js'
+import {animate,instantiate,layeredPose,playableClip} from '../web/models.js'
 import {Vector3,Texture} from '../web/lib/three.module.min.js'
 
-const asset=name=>JSON.parse(readFileSync('web/assets/538-'+name.toLowerCase()+'.json'))
+const asset=name=>playableClip(538,name,JSON.parse(readFileSync('web/assets/538-'+name.toLowerCase()+'.json')))
 const clips=Object.fromEntries([...yingClips,'Idle','Idle_Rest','Idle_Rest01','Spell1','Atk1','Atk2','Atk3'].map(name=>[name,asset(name)]))
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
 function duel(){
@@ -200,7 +200,7 @@ test('Ying’s two rest tracks blend at the endpoints and widen the camera durin
   const {u}=duel(),model={clips}
   const idle=t=>travelPose(u,model,'Idle',t,false)
   assert.equal(idle(0).name,'Idle')
-  const start=idle(5.1+.001),toss=idle(10.1),vault=idle(19.96667)
+  const start=idle(5+.001),toss=idle(10),vault=idle(19.73333)
   assert.ok(start.weight<.001)
   assert.equal(toss.name,'Idle_Rest')
   assert.equal(vault.name,'Idle_Rest01')
@@ -222,20 +222,20 @@ test('running flourishes follow stride distance and yield to combat, stops and r
     return travelPose(u,m,'Run',t,reduced)
   }
   assert.equal(run(0,0),undefined)
-  const a=run(5,5)
+  const a=run(4.8,5)
   assert.equal(a.name,'Atk_Rest')
   near(a.weight,1)
   near(a.elapsed,.8)
-  assert.deepEqual(run(5,6),a)
+  assert.deepEqual(run(4.8,6),a)
   assert.equal(travelPose(u,m,'Stun',6),undefined)
   u.attackAt=6
   assert.equal(run(0,6.5),undefined)
-  const b=run(1.4,7)
+  const b=run(4/3,7)
   assert.equal(b.name,'Atk_Rest01')
   near(b.elapsed,19/30)
   m.last=b.name
   assert.equal(yingPose(u,m,'Idle',7).name,'Run_Idle')
   assert.equal(yingPose(u,m,'Run',9.01).name,'Run_Rest')
-  assert.equal(run(1.4,7.1,true),undefined)
+  assert.equal(run(4/3,7.1,true),undefined)
   assert.equal(m.cycle,null)
 })

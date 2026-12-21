@@ -37,7 +37,7 @@ test('the APK jaw releases on frame 9 and venom slows only on impact',()=>{
   assert.equal(g.walkSpeed(m),2)
   const hp=u.hp,speed=g.walkSpeed(u)
   const shot=release()
-  assert.ok(Math.abs(shot.release-30-9/46*m.interval)<1e-8)
+  assert.ok(Math.abs(shot.release-30-9/45*m.interval)<1e-8)
   const [,,forward,side,height]=lizardOrigin
   assert.equal(shot.x,m.x+forward)
   assert.equal(shot.y,m.y-side)

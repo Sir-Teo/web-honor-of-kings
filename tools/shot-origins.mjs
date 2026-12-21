@@ -1,7 +1,7 @@
 // Offline only. Sample the same skinning, axes and poses used by the field.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {animate,instantiate} from '../web/models.js'
+import {animate,instantiate,playableClip} from '../web/models.js'
 import {attackClips} from '../web/heroes.js'
 import {judgmentCast,judgmentRelease} from '../web/devara-motion.js'
 import {contactFraction} from '../web/melee.js'
@@ -9,6 +9,8 @@ import {Box3,Vector3} from '../web/lib/three.module.min.js'
 
 const asset=file=>new URL('../web/assets/'+file,import.meta.url)
 const load=name=>JSON.parse(readFileSync(asset(name+'.json')))
+
+const motion=(id,name)=>playableClip(id,name,load(id+'-'+name.toLowerCase()))
 
 // Release frames and attachment choices inferred from the attack motions.
 // The two Devara rigs have independent timelines and hand assignments.
@@ -55,27 +57,27 @@ function point(model,attachment){
 // The two halves of the lizard's jaw meet at vertices 228 and 271
 // on frame 9 of Atk1. Match the field scale for ordinary wild camps.
 export function sampleLizard(){
-  const {nodes,parts}=load('lizard'),clip=load('lizard-atk1')
+  const {nodes,parts}=load('lizard'),clip=motion('lizard','Atk1')
   const body=instantiate(nodes,parts,null,null,null,true)
   body.scale.multiplyScalar(1.2)
   const mesh=body.children.find(m=>m.isSkinnedMesh)
-  if(clip.rate!==30||clip.rows.length!==47)throw Error('Unexpected lizard attack')
+  if(clip.rate!==30||clip.rows.length!==46)throw Error('Unexpected lizard attack')
   animate(body,clip,9/30,false,true)
   body.updateMatrixWorld(true)
   const jaw=i=>mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld)
   const tip=jaw(228)
   if(tip.distanceTo(jaw(271))>.001)throw Error('Unexpected lizard jaw')
-  return [9,46,...[tip.z,tip.x,tip.y].map(v=>Number(v.toFixed(5)))]
+  return [9,clip.rows.length-1,...[tip.z,tip.x,tip.y].map(v=>Number(v.toFixed(5)))]
 }
 
 // Vertex 381 sits at the muzzle throughout the forward part of Atk3.
 // Track one vertex across recoil instead of switching to the sight.
 export function sampleMuzzles(){
-  const {nodes,parts}=load(112),clip=load('112-atk3')
+  const {nodes,parts}=load(112),clip=motion(112,'Atk3')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const gun=model.children.find(m=>m.isSkinnedMesh)
-  if(clip.rate!==30||clip.rows.length!==59||
+  if(clip.rate!==30||clip.rows.length!==58||
      gun.skeleton.bones[gun.geometry.attributes.skinIndex.getX(381)].name!=='Bip001 Prop1')
     throw Error('Unexpected Luban barrage rig')
   // Sample the first extended pose in each recoil cycle. At the end
@@ -84,17 +86,17 @@ export function sampleMuzzles(){
     animate(model,clip,frame/clip.rate,false,true)
     model.updateMatrixWorld(true)
     const {x,y,z}=gun.getVertexPosition(381,new Vector3()).applyMatrix4(gun.matrixWorld)
-    return [frame,58,...[z,x,y].map(v=>Number(v.toFixed(5)))]
+    return [frame,clip.rows.length-1,...[z,x,y].map(v=>Number(v.toFixed(5)))]
   })
 }
 
 // The largest downward bow-hand step coincides with the string hand
 // snapping back. It is a visual release cue, not an APK hit event.
 export function sampleSun(){
-  const {nodes,parts}=load(169),clip=load('169-spell3')
+  const {nodes,parts}=load(169),clip=motion(169,'Spell3')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
-  if(clip.rate!==30||clip.rows.length!==50)throw Error('Unexpected Hou Yi Spell3')
+  if(clip.rate!==30||clip.rows.length!==49)throw Error('Unexpected Hou Yi Spell3')
   const poses=clip.rows.map((_,frame)=>{
     animate(model,clip,frame/clip.rate,false,true)
     model.updateMatrixWorld(true)
@@ -109,11 +111,11 @@ export function sampleSun(){
 // Spell2 raises the shoulder launcher (Prop3). Vertex 659 is the center
 // of its front cap. Prop1, used by the basic attacks, stays on his back.
 export function sampleCannon(){
-  const {nodes,parts}=load(112),clip=load('112-spell2')
+  const {nodes,parts}=load(112),clip=motion(112,'Spell2')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const gun=model.children.find(m=>m.isSkinnedMesh)
-  if(clip.rate!==30||clip.rows.length!==42||![637,659].every(i=>
+  if(clip.rate!==30||clip.rows.length!==41||![637,659].every(i=>
     gun.skeleton.bones[gun.geometry.attributes.skinIndex.getX(i)].name==='Bip001 Prop3'))
     throw Error('Unexpected Shark Cannon rig')
   const vertex=i=>gun.getVertexPosition(i,new Vector3()).applyMatrix4(gun.matrixWorld)
@@ -138,8 +140,8 @@ export function sampleDaji(){
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   return [[14],[9],[1.2,4.8,8.4,12,15.6]].map((frames,i)=>{
-    const clip=load('109-spell'+(i+1)),last=clip.rows.length-1
-    if(clip.rate!==30||last!==[49,63,34][i])throw Error('Unexpected Daji cast clip')
+    const clip=motion(109,'Spell'+(i+1)),last=clip.rows.length-1
+    if(clip.rate!==30||last!==[48,62,33][i])throw Error('Unexpected Daji cast clip')
     return frames.map(frame=>{
       animate(model,clip,frame/clip.rate,false,true)
       model.updateMatrixWorld(true)
@@ -155,7 +157,7 @@ export function sampleDaji(){
 function peakHand(id,slot,hand,axis,expected,rows){
   const {nodes,parts}=load(id),model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
-  const clip=load(id+'-spell'+slot)
+  const clip=motion(id,'Spell'+slot)
   const poses=clip.rows.map((_,i)=>{
     animate(model,clip,i/clip.rate,false,true)
     model.updateMatrixWorld(true)
@@ -168,17 +170,17 @@ function peakHand(id,slot,hand,axis,expected,rows){
   return [frame,poses.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
 }
 
-export const sampleTime=()=>[peakHand(118,1,'both','z',9,32),peakHand(118,3,'L','y',10,25)]
-export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,46)
-export const sampleSling=()=>peakHand(153,2,'both','z',7,32)
+export const sampleTime=()=>[peakHand(118,1,'both','z',9,31),peakHand(118,3,'L','y',10,24)]
+export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,45)
+export const sampleSling=()=>peakHand(153,2,'both','z',7,31)
 
 export function sampleJudgment(){
   return [537,'legacy'].map(id=>{
     const {nodes,parts}=load(id),model=instantiate(nodes,parts,null,null,null,true)
     model.scale.multiplyScalar(1.25)
-    const clip=load(id+'-spell2'),last=clip.rows.length-1
+    const clip=motion(id,'Spell2'),last=clip.rows.length-1
     const frame=last*judgmentRelease/judgmentCast
-    if(clip.rate!==30||last!==31)throw Error('Unexpected Judgment timeline '+id)
+    if(clip.rate!==30||last!==30)throw Error('Unexpected Judgment timeline '+id)
     animate(model,clip,frame/clip.rate,false,true)
     model.updateMatrixWorld(true)
     const l=point(model,'L'),r=point(model,'R')
@@ -191,7 +193,7 @@ export function sampleJudgment(){
 // The first frame with the fan handle in front of the caster. Its
 // previous position is behind her, on the other side of the body.
 export function sampleFan(){
-  const {nodes,parts}=load(106),clip=load('106-spell1')
+  const {nodes,parts}=load(106),clip=motion(106,'Spell1')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const handle=model.getObjectByName('Bip001 Prop1')
@@ -209,7 +211,7 @@ export function sampleFan(){
 // Consort Yu draws Prop1 back, then snaps it forward while Prop2 falls.
 // Track the bow from the windup through this visual release cue.
 export function sampleOak(){
-  const {nodes,parts}=load(174),clip=load('174-spell1')
+  const {nodes,parts}=load(174),clip=motion(174,'Spell1')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const bow=model.getObjectByName('Bip001 Prop2'),string=model.getObjectByName('Bip001 Prop1')
@@ -219,7 +221,7 @@ export function sampleOak(){
   })
   const frame=poses.findIndex((p,i)=>i&&Math.abs(p.string.x-p.bow.x)<.15&&
     poses[i-1].bow.y-p.bow.y>.4&&p.string.z-poses[i-1].string.z>.4)
-  if(clip.rate!==30||clip.rows.length!==77||frame!==30)throw Error('Unexpected Oak Bolt release')
+  if(clip.rate!==30||clip.rows.length!==76||frame!==30)throw Error('Unexpected Oak Bolt release')
   return poses.slice(0,frame+1).map(({bow:{x,y,z}},i)=>
     [i,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))])
 }
@@ -227,11 +229,11 @@ export function sampleOak(){
 // Both crossbows have their own 110-vertex mount. Use the lower one at
 // the first release during the flip, then alternate at the combat cadence.
 export function sampleVault(){
-  const {nodes,parts}=load(174),clip=load('174-spell3')
+  const {nodes,parts}=load(174),clip=motion(174,'Spell3')
   const model=instantiate(nodes,parts,null,null,null,true)
   model.scale.multiplyScalar(1.25)
   const bows=[1,2].map(i=>model.getObjectByName('Bip001 Prop'+i))
-  if(clip.rate!==30||clip.rows.length!==52||bows.some(b=>!b))throw Error('Unexpected Vaulting Shot rig')
+  if(clip.rate!==30||clip.rows.length!==51||bows.some(b=>!b))throw Error('Unexpected Vaulting Shot rig')
   return Array.from({length:6},(_,i)=>{
     const frame=13.5+3*i
     animate(model,clip,frame/clip.rate,false,true)
@@ -249,8 +251,8 @@ export function sampleAngela(){
   model.scale.multiplyScalar(1.25)
   const book=model.getObjectByName('Bip001 Prop1')
   return [1,2].map(slot=>{
-    const clip=load('142-spell'+slot)
-    if(clip.rate!==30||clip.rows.length!==37-slot)throw Error('Unexpected Angela Spell'+slot)
+    const clip=motion(142,'Spell'+slot)
+    if(clip.rate!==30||clip.rows.length!==36-slot)throw Error('Unexpected Angela Spell'+slot)
     return (slot===1?[3.6,4.8,6]:[3.6]).map(frame=>{
       animate(model,clip,frame/clip.rate,false,true)
       const {x,y,z}=book.getWorldPosition(new Vector3())
@@ -267,7 +269,7 @@ export function sampleOrigins(){
     const model=instantiate(nodes,parts,null,null,null,true)
     model.scale.multiplyScalar(1.25)
     launches[id]=attacks.map(([frame,attachment],index)=>{
-      const clip=load(id+'-atk'+(index+1)),last=clip.rows.length-1
+      const clip=motion(id,'Atk'+(index+1)),last=clip.rows.length-1
       if(frame>last||clip.rate!==30)throw Error('Unexpected timeline '+id+' '+index)
       function sample(f,name){
         animate(model,clip,f/clip.rate,false,true)
@@ -296,7 +298,7 @@ export function sampleStrikes(){
     const id=Number(key),{nodes,parts}=load(id)
     const model=instantiate(nodes,parts,null,null,null,true)
     strikes[id]=attackClips(id).map((name,i)=>{
-      const clip=load(id+'-'+name.toLowerCase())
+      const clip=motion(id,name)
       const frame=contactFraction(id,id===105?Math.min(i,2):i)*(clip.rows.length-1)
       if(clip.rate!==30||Math.abs(frame-Math.round(frame))>1e-6)throw Error('Unexpected contact '+id+' '+name)
       animate(model,clip,frame/clip.rate,false,true)

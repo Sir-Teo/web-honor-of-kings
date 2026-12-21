@@ -40,7 +40,7 @@ test('six alternating poses follow the Spell3 crossbows in any direction and con
   assert.deepEqual(vaultOrigins,sampleVault())
   for(const yaw of [0,.6,Math.PI/2,Math.PI,-1.85]){
     for(const [i,[frame,last,forward,side,height]] of vaultOrigins.entries()){
-      assert.equal(last,51)
+      assert.equal(last,50)
       near(vaultRelease(i),.45+i*.1)
       near(vaultReturn(frame/30),(frame-9)/27)
       assert.equal(Math.sign(side),i%2?1:-1)

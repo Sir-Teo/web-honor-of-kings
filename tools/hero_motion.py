@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from motion import actor_stop_frame
 from export import UnityPy, clip_data, decode, heroes, out, prefabs, rig, root
 
 # The high-detail Wukong model comes from a double. His ordinary Animator
@@ -190,7 +191,23 @@ def controller_timing(source, clips, controllers):
                                       ('cloudSpeed',cloud_speed), ('thunderRates', thunder)])
 
 
+def actor_frames():
+    """Read Unity stop times separately from the compressed sample count."""
+    ends = {}
+    for actor, actions in json.loads(Path('tools/clips.json').read_bytes()).items():
+        hero = int(actor) if actor.isdigit() else actor
+        ends[actor] = {}
+        for action, key in actions.items():
+            data = clip_data(hero, action, (root/key).read_bytes())
+            ends[actor][action.lower()] = actor_stop_frame(data)
+    lines = ['// Last playable frame from tools/hero_motion.py, inclusive.','export const actorFrames={']
+    for actor, actions in ends.items():
+        lines.append('  '+json.dumps(actor)+':'+json.dumps(actions,separators=(',',':'))+',')
+    return '\n'.join(lines+['}', ''])
+
+
 def export_timing(source):
+    (out/'actor-frames.js').write_text(actor_frames())
     clips, controllers = catalog()
     (out/'hero-transitions.js').write_text(controller_timing(source, clips, controllers))
 
@@ -271,6 +288,13 @@ def main():
         refs = linked_clips(hero, clips, controllers)
         report[hero] = compare(hero, actions[str(hero)], refs, sources, args.sync)
     timing_issues = []
+    if args.hero is None:
+        target = out/'actor-frames.js'
+        ends = actor_frames()
+        if args.sync:
+            target.write_text(ends)
+        elif not target.exists() or target.read_text() != ends:
+            timing_issues.append('Actor playback limits differ from APK stop times')
     if args.hero in (None, 110, 166, 537, 538):
         def controller_source(name, key):
             data = (root/key).read_bytes()
