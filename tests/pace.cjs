@@ -3,7 +3,10 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const touch of [false,true]){
+    for(const [touch,name,expected,boots] of [
+      [false,'Arthur',4.235],[true,'Arthur',4.235],
+      [false,'Hou Yi',4.07,4.4],[true,'Consort Yu',3.959,4.28],[true,'Luban No.7',4.07,4.4]
+    ]){
       const viewport=touch?{width:844,height:390}:{width:1280,height:720}
       const p=await browser.newPage({viewport,hasTouch:touch})
       p.setDefaultTimeout(25000)
@@ -24,6 +27,7 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const press=s=>touch?p.tap(s):p.click(s)
       await press('#play')
+      if(boots)await press('.roster button:has-text("'+name+'")')
       await press('.confirm button')
       await p.waitForSelector('#score time')
       let send
@@ -53,6 +57,7 @@ async function run(){
         return [game.time,game.player.x-46,game.player.speed]
       })
       assert.ok(Math.abs(t-1)<1e-6)
+      assert.ok(Math.abs(speed-expected)<.001,name+' equipped speed '+speed)
       assert.ok(Math.abs(dx-speed)<.001,dx+' vs '+speed)
       if(send)await send('touchEnd')
       else if(!touch)await p.keyboard.up('d')
@@ -72,8 +77,15 @@ async function run(){
       await check('00:31',306)
       await p.evaluate(()=>{for(let i=0;i<116;i++)advance(.25)})
       await check('01:00',393)
+      if(boots){
+        assert.match(await p.getAttribute('#quick','aria-label'),/Boots of Speed for 250/)
+        await press('#quick')
+        await p.evaluate(()=>advance(.05))
+        await check('01:00',143)
+        assert.ok(Math.abs(await p.evaluate(()=>game.walkSpeed(game.player))-boots)<.001)
+      }
       assert.deepEqual(errors,[])
-      console.log(touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')
+      console.log(name,touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')
       await p.close()
     }
   }finally{await browser.close()}
