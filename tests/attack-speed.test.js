@@ -195,3 +195,28 @@ test('both Luban gun poses release at the action time adjusted for the initial a
     }
   }
 })
+
+test('all three of Consort Yu’s ordinary shots hold movement through the hero release',()=>{
+  for(const boost of [0,40,200]){
+    const {g,u,e}=duel(174)
+    g.sample=()=>false
+    u.auraSpeed=boost
+    for(let n=1;n<=3;n++){
+      const delay=.1/attackRate(u,g.time)
+      g.attack(u,e)
+      assert.equal(u.action,'Atk'+n)
+      const shot=g.shots.find(s=>s.u===u&&s.launch)
+      near(shot.launch.at-g.time,delay)
+      const x=u.x
+      g.input.move={x:1,y:0}
+      g.tick(delay-.001)
+      near(u.x,x)
+      assert.ok(shot.launch)
+      g.tick(.002)
+      assert.equal(shot.launch,null)
+      near(u.x,x+.001*g.walkSpeed(u,u.face))
+      g.input.move={x:0,y:0}
+      g.tick(u.next-g.time)
+    }
+  }
+})

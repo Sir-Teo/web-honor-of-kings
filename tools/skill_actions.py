@@ -317,6 +317,32 @@ def luban():
                              alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 
+def consort_yu():
+    # The 610174 summon reuses Yu's sound and animation names but has
+    # different launch times. Check the hero action IDs and both paths.
+    sources = {}
+    releases = set()
+    for index, key in enumerate(('3a2d2563c89d9964', 'b9d8a4118b0275d5',
+                                 '38a753f4ca9eae91', 'bf11c35f8d08dc9a')):
+        action = Action(key)
+        (_, _, chain), = action.events(0xb693893c)
+        assert [integer(chain[k], 0) for k in range(4, 8)] == list(range(17400, 17404))
+        assert integer(chain[19], 0) == 17400+index
+        (time, _, shot), = action.events(LAUNCH)
+        path = 'prefab_characters/prefab_hero/174_yuji/skill/'
+        prefix = 'a4b' if index == 3 else 'a1b'
+        assert [text(shot[k]).lower() for k in (3, 10)] == [path+prefix+n for n in '12']
+        sources[f'a{index+1}'] = action.source
+        if index == 3:
+            # This creates the passive child action. It does not identify
+            # either hand's release within that action.
+            passive_start = time
+        else:
+            releases.add(time)
+    release, = releases
+    return dict(attackRelease=release, passiveStart=passive_start, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -329,6 +355,7 @@ def write_asset(output, name, data, check):
 def export_actions(check=False):
     write_asset(ASSETS/'hou-yi-actions.js', 'houYiActions', hou_yi(), check)
     write_asset(ASSETS/'luban-actions.js', 'lubanActions', luban(), check)
+    write_asset(ASSETS/'consort-yu-actions.js', 'consortYuActions', consort_yu(), check)
 
 
 if __name__ == '__main__':

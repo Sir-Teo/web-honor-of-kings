@@ -129,7 +129,7 @@ python3 -m venv .work/env
 node tools/shot-origins.mjs
 ```
 
-The shot exporter samples the APK battle rigs offline for 48 ranged attack clips. The normal bow and gun launches for Hou Yi and Luban come from APK action events. Other basic release frames and the attachment choices are estimates. The match and hero viewer share the resulting hand and weapon positions, including a separate right-hand track for Consort Yu’s delayed bolt.
+The shot exporter samples the APK battle rigs offline for 48 ranged attack clips. The ordinary shots for Hou Yi, Luban and Consort Yu use APK action events. Yu’s hero actions 17400 through 17402 release at 100 ms before attack-speed adjustments. Her summoned counterpart uses a separate 450 ms timeline. The fourth hero action starts a different projectile at time zero, so the two hand timings within that action still come from pose estimates. Other basic release frames and the attachment choices are estimates. The match and hero viewer share the resulting hand and weapon positions, including a separate right-hand track for Consort Yu’s delayed bolt.
 
 **Melee basics** can hit several enemies with one swing. Line up the minions in front of your hero. If the swing catches a defending hero under a tower, the tower can switch to you. Each target checks armor, shield, critical damage and last-hit rewards separately. A single swing spends one equipment charge and [uses the smallest positive lifesteal return](https://www.taptap.cn/moment/321320591057488143). [Kaizer’s single-target bonus](https://wiki.bittopup.com/hok/193) checks how many enemies are in the swing at contact.
 

@@ -1,12 +1,13 @@
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand} from './assets/shot-origins.js'
 import {lubanActions} from './assets/luban-actions.js'
+import {consortYuActions} from './assets/consort-yu-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 export {launches}
 
 // The half-second attack animation is already scaled by attack speed.
 // Prefer a measured launch time when the attack has one.
-const releases={112:lubanActions.attackRelease,169:houYiActions.attackRelease}
+const releases={112:lubanActions.attackRelease,169:houYiActions.attackRelease,174:consortYuActions.attackRelease}
 export function launchDelay(id,[frame,last],duration){
   if(releases[id])return duration*releases[id]/500
   return duration*frame/last
@@ -24,11 +25,15 @@ export function rightBolt(duration){
 
 export function rangedShot(shot){
   const {u}=shot,duration=u.busy-u.attackAt
-  const origin=shot.dryad?rightBolt(duration):launches[u.hero.id][Number(u.action.at(-1))-1]
+  const id=u.hero.id,index=Number(u.action.at(-1))-1
+  const origin=shot.dryad?rightBolt(duration):launches[id][index]
+  // Yu's fourth action delegates both hands to a separate child action.
+  // Keep the same pose-based fallback as the two-shot lane forecast.
+  const ordinary=id===174&&index===3?undefined:id
   shot.sourceLife=u.life
-  const at=u.attackAt+launchDelay(u.hero.id,origin,duration)+(shot.dryad?boltDelay:0)
+  const at=u.attackAt+launchDelay(ordinary,origin,duration)+(shot.dryad?boltDelay:0)
   shot.launch={origin,at,offset:weaponOffset(u,at,origin)}
-  if(releases[u.hero.id])u.swingMotion.releasePose=origin[0]/origin[1]
+  if(releases[ordinary])u.swingMotion.releasePose=origin[0]/origin[1]
   return shot
 }
 
