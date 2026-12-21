@@ -51,23 +51,32 @@ const lead=n=>n===0?'Even':(n>0?'Blue':'Red')+' +'+format(Math.abs(n))
 
 export const stealLabel=event=>event.steal?' · Steal +'+event.steal+'g':''
 
-export function economyChart(host,g,time){
-  // Inspect the paused instant between samples without changing the recording.
-  const points=g.trend.slice()
-  if(g.winner===null){
-    if(points.at(-1)?.[0]===g.time)points.pop()
-    points.push(point(g))
-  }
-  const last=points.length-1,span=points[last][0]
-  const x=p=>1000*p[0]/span
-  const divisions=span>=4?4:span>=2?2:1
-  const hasXP=points.every(p=>p.length===5)
-  const events=[
+function leadEvents(g){
+  return [
     ...g.objectives.map(o=>({t:o.time,team:o.team,label:o.name+' · '+o.by+stealLabel(o)})),
     ...g.combatLog.filter(e=>e.teamAwards).map(e=>({t:e.teamAwards[0].at,team:e.team,
       label:'Teamfight highlights +'+e.teamAwards.reduce((n,a)=>n+a.gold,0)+'g'})),
     ...g.combatLog.map(e=>({t:e.at,team:e.team,label:e.by+' › '+e.victim.name}))
   ].sort((a,b)=>a.t-b.t)
+}
+
+export function economyChart(host,g,time){
+  // Follow the current instant without writing temporary samples into the replay.
+  let points,last,span,events,latest
+  function sample(){
+    latest=g.trend.at(-1)
+    points=g.trend.slice()
+    if(g.winner===null){
+      if(points.at(-1)?.[0]===g.time)points.pop()
+      points.push(point(g))
+    }
+    last=points.length-1
+    span=points[last][0]
+    events=leadEvents(g)
+  }
+  sample()
+  const x=p=>span?1000*p[0]/span:0
+  const hasXP=points.every(p=>p.length===5)
   host.innerHTML=`<section class="economy">
     <div class="leadMode" role="group" aria-label="Team lead">
       <button data-lead="1" aria-pressed="true">Gold lead</button>
@@ -88,7 +97,7 @@ export function economyChart(host,g,time){
         </svg>
         <i></i>
       </div>
-      <div class="leadTimes">${Array.from({length:divisions+1},(_,i)=>`<span>${time(span*i/divisions)}</span>`).join('')}</div>
+      <div class="leadTimes"></div>
     </div>
     <div class="leadEvents"></div>
   </section>`
@@ -103,6 +112,12 @@ export function economyChart(host,g,time){
     for(const button of modes)button.setAttribute('aria-pressed',button===mode)
     plot.setAttribute('aria-label',mode.textContent+' over time')
     for(const icon of host.querySelectorAll('.leadSide img'))icon.src=offset===1?'assets/lead-gold.png':'assets/lead-xp.png'
+    draw()
+  }
+  function draw(){
+    const divisions=span>=4?4:span>=2?2:1
+    host.querySelector('.leadTimes').innerHTML=Array.from({length:divisions+1},(_,i)=>
+      `<span>${time(span*i/divisions)}</span>`).join('')
     const peak=points.reduce((max,p)=>Math.max(max,Math.abs(diff(p))),0)
     const unit=10**Math.max(0,Math.floor(Math.log10(Math.max(peak,1)/4)))
     const step=Math.max(1,Math.ceil(peak/(4*unit)))*unit
@@ -143,4 +158,14 @@ export function economyChart(host,g,time){
   }
   for(const mode of modes)mode.onclick=()=>select(mode)
   select(modes[0])
+  return ()=>{
+    if(matchSecond(span)===matchSecond(g.time)&&latest===g.trend.at(-1))return
+    const follow=index===last
+    sample()
+    // Earlier samples are append-only. A player studying one can keep
+    // that cursor even when another kill or ten-second sample arrives.
+    if(follow)index=last
+    plot.setAttribute('aria-valuemax',last)
+    draw()
+  }
 }

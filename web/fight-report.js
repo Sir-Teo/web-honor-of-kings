@@ -1,3 +1,5 @@
+import {displayTable} from './report-update.js'
+import {matchSecond} from './match-clock.js'
 import {art} from './heroes.js'
 import {fightStats,fightMetrics} from './fight-stats.js'
 import {combatReport} from './announcements.js'
@@ -33,8 +35,9 @@ function comparison(g,key,from,to,time){
 }
 
 function teamFights(panel,g,time){
-  const end=Math.floor(g.time),digits=Math.max(2,String(Math.floor(end/60)).length)
-  const defeats=g.combatLog.slice().reverse()
+  let end=matchSecond(g.time)
+  const digits=Math.max(2,String(Math.floor(end/60)).length)
+  let defeats=g.combatLog.slice().reverse()
   panel.innerHTML=`<div class="fightChart" aria-live="polite"></div>
     <form autocomplete="off">
       <div class="fightRange">${clock('Start',digits)}${clock('End',digits)}</div>
@@ -50,18 +53,28 @@ function teamFights(panel,g,time){
   tools.innerHTML=`<select aria-label="Fight interval">
     <option value="recent">Last 15s</option><option value="all">Full match</option>
     <option value="custom" disabled>Custom</option>
-    ${defeats.map((e,i)=>`<option value="${i}">${time(e.at)} · ${e.victim.name}</option>`).join('')}
     </select><button type="button" aria-expanded="true" aria-label="Toggle time filters" title="Toggle time filters">
     <img src="assets/fight-fold.png" alt=""></button>`
   const preset=tools.querySelector('select'),fold=tools.querySelector('button')
+  function syncDefeats(){
+    // Numeric choices are newest first. Preserve the historical fight
+    // being inspected when another defeat is prepended.
+    const choice=preset.value
+    const picked=defeats[Number(choice)]
+    defeats=g.combatLog.slice().reverse()
+    while(preset.options.length>3)preset.remove(3)
+    defeats.forEach((e,i)=>preset.add(new Option(time(e.at)+' · '+e.victim.name,i)))
+    preset.value=picked?String(defeats.indexOf(picked)):choice
+  }
+  syncDefeats()
   const parent=panel.closest('.report')
   function setClock(key,at){
     fields[key+'Min'].value=two(Math.floor(at/60))
     fields[key+'Sec'].value=two(at%60)
   }
-  function setRange(from,to){
+  function setRange(from,to,manual){
     setClock('start',from);setClock('end',to)
-    show()
+    show(manual)
   }
   function invalid(input,message){
     error.textContent=message
@@ -70,7 +83,7 @@ function teamFights(panel,g,time){
     input.focus()
     input.select()
   }
-  function show(){
+  function show(manual=true){
     error.hidden=true
     for(const input of form.querySelectorAll('input[inputmode]')){
       input.removeAttribute('aria-invalid')
@@ -80,10 +93,11 @@ function teamFights(panel,g,time){
     const from=60*Number(fields.startMin.value)+Number(fields.startSec.value)
     const to=60*Number(fields.endMin.value)+Number(fields.endSec.value)
     if(from>to)return invalid(Math.floor(from/60)===Math.floor(to/60)?fields.startSec:fields.startMin,'Start must be at or before End.')
+    end=matchSecond(g.time)
     if(to>end)return invalid(Math.floor(to/60)===Math.floor(end/60)?fields.endSec:fields.endMin,'Match time ends at '+time(end)+'.')
     setClock('start',from);setClock('end',to)
     chart.innerHTML=comparison(g,fields.metric.value,from,to,time)
-    parent.scrollTop=0
+    if(manual)parent.scrollTop=0
   }
   form.onsubmit=e=>{e.preventDefault();show()}
   form.oninput=e=>{
@@ -94,24 +108,32 @@ function teamFights(panel,g,time){
   }
   for(const field of form.querySelectorAll('input[inputmode]'))field.onfocus=()=>field.select()
   form.onchange=e=>{if(e.target.type==='radio')show()}
-  preset.onchange=()=>{
-    if(preset.value==='recent')setRange(Math.max(0,end-14),end)
-    else if(preset.value==='all')setRange(0,end)
-    else{
+  function apply(manual=true){
+    end=matchSecond(g.time)
+    if(preset.value==='recent')setRange(Math.max(0,end-14),end,manual)
+    else if(preset.value==='all')setRange(0,end,manual)
+    else if(preset.value!=='custom'){
       // Include the lead-in and immediate follow-up around the defeat.
       const at=Math.floor(defeats[Number(preset.value)].at)
-      setRange(Math.max(0,at-10),Math.min(end,at+4))
+      setRange(Math.max(0,at-10),Math.min(end,at+4),manual)
     }
   }
+  preset.onchange=()=>apply()
   fold.onclick=()=>{
     form.hidden=!form.hidden
     fold.setAttribute('aria-expanded',!form.hidden)
     parent.scrollTop=0
   }
-  preset.onchange()
-  return index=>{
-    preset.value=index
-    preset.onchange()
+  apply()
+  return {
+    select(index){preset.value=index;apply()},
+    refresh(){
+      const added=defeats.length!==g.combatLog.length
+      if(added)syncDefeats()
+      if(panel.hidden||(!added&&end===matchSecond(g.time)))return
+      if(form.contains(document.activeElement)&&document.activeElement.inputMode==='numeric')return
+      if(preset.value!=='custom')apply(false)
+    }
   }
 }
 
@@ -121,17 +143,18 @@ export function combatPanel(report,g,time){
       <button type="button" aria-pressed="true">Defeats</button>
       <button type="button" aria-pressed="false" aria-keyshortcuts="T" title="Team fights (T)">Team fights</button>
       <div class="fightTools" hidden></div></div>`:'')+
-    `<div class="defeats">${combatReport(g,time,available)}</div>`
-  bindRecaps(report)
+    '<div class="defeats"></div>'
+  const events=report.querySelector('.defeats')
+  const logView=displayTable(events,()=>combatReport(g,time,available),()=>bindRecaps(events))
   if(!available)return
   const tabs=report.querySelector('.combatTabs')
   const [log,compare]=tabs.querySelectorAll('button')
-  const events=report.querySelector('.defeats'),tools=tabs.querySelector('.fightTools')
+  const tools=tabs.querySelector('.fightTools')
   const panel=document.createElement('section')
   panel.className='fightPanel'
   panel.hidden=true
   report.append(panel)
-  let showFight,logScroll=0
+  let fights,logScroll=0
   function select(show){
     if(events.hidden===show)return
     if(show)logScroll=report.scrollTop
@@ -139,16 +162,28 @@ export function combatPanel(report,g,time){
     tools.hidden=panel.hidden=!show
     log.setAttribute('aria-pressed',!show)
     compare.setAttribute('aria-pressed',show)
-    if(show&&!showFight)showFight=teamFights(panel,g,time)
+    if(show){
+      fights??=teamFights(panel,g,time)
+      fights.refresh()
+    }
     report.scrollTop=show?0:logScroll
   }
   events.addEventListener('click',e=>{
     const button=e.target.closest('[data-fight]')
     if(!button)return
     select(true)
-    showFight(button.dataset.fight)
+    fights.select(button.dataset.fight)
     compare.focus({preventScroll:true})
   })
   log.onclick=()=>select(false)
   compare.onclick=()=>select(true)
+  let count=g.combatLog.length,rewards=g.teamAwardCount
+  return ()=>{
+    if(count!==g.combatLog.length||rewards!==g.teamAwardCount){
+      count=g.combatLog.length
+      rewards=g.teamAwardCount
+      logView()
+    }
+    fights?.refresh()
+  }
 }

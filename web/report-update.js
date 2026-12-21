@@ -4,7 +4,7 @@ function sameRow(node,next){
   if(node.nodeName!==next.nodeName)return false
   if(node.nodeType!==1)return true
   if(node.tagName==='TABLE')return node.className===next.className
-  for(const name of ['data-player','data-ping','data-pit','data-rally','data-guide','data-boss-guide']){
+  for(const name of ['data-player','data-defeat','data-ping','data-pit','data-rally','data-guide','data-boss-guide']){
     if(node.getAttribute(name)!==next.getAttribute(name))return false
   }
   return true
@@ -20,7 +20,9 @@ function update(parent,source){
       parent.insertBefore(match,current)
       current=match
     }
-    if(!current.isEqualNode(next)){
+    // A death recap is immutable. An open breakdown, nested attacker
+    // details and its damage filter belong to that particular defeat.
+    if(current.nodeName!=='DETAILS'&&!current.isEqualNode(next)){
       if(next.nodeType===3)current.data=next.data
       else{
         // The user owns the expanded state of a pit guide.
