@@ -101,8 +101,8 @@ async function run(){
       assert.equal((await stage(3.8,1)).core,false)
       await p.evaluate(()=>window.sample=.22)
       await press('.skills button[title="Blazing Brilliance"]')
-      // The preview scales the opening clip to the 420 ms windup.
-      await p.waitForFunction(()=>preview.slot===2&&Math.abs(preview.progress-.22/.42)<1e-6)
+      // The preview scales the opening clip to the 800 ms opening.
+      await p.waitForFunction(()=>preview.slot===2&&Math.abs(preview.progress-.22/.8)<1e-6)
       const preview=await p.evaluate(()=>flameState(preview.model,preview.model))
       assert.ok(Math.abs(preview.shell-2.7)<1e-5)
       assert.equal(preview.rim!=null,!full)
@@ -149,13 +149,15 @@ async function run(){
       assert.equal((await step(2)).shell,undefined)
       const opening=await p.evaluate(()=>window.beamPose)
       assert.equal(opening.a,'Spell3_1')
-      assert.ok(Math.abs(opening.frame-24*(2/30)/.42)<1e-6)
+      assert.ok(Math.abs(opening.frame-24*(2/30)/.8)<1e-6)
       // Skip the handoff. A late draw still has to sample the channel
       // relative to the cast, not restart its loop on the next render.
-      const guard=await step(16)
+      assert.ok(!(await step(6)).beam)
+      assert.ok((await step(1)).beam)
+      const guard=await step(18)
       const channel=await p.evaluate(()=>window.beamPose)
       assert.equal(channel.a,'Spell3_2')
-      assert.ok(Math.abs(channel.elapsed-(18/30-.42))<1e-6)
+      assert.ok(Math.abs(channel.elapsed-(27/30-.8))<1e-6)
       assert.ok(guard.beam&&Math.abs(guard.shell-2.7*1.33)<1e-5)
       assert.equal(guard.rim!=null,!full)
       await capture('guard')
@@ -164,7 +166,7 @@ async function run(){
       assert.ok(!stopped.beam&&stopped.shell)
       if(!full)assert.notEqual(stopped.rim,guard.rim)
       await capture('stopped')
-      assert.equal((await step(67)).shell,undefined)
+      assert.equal((await step(68)).shell,undefined)
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,quality,canvas?'Canvas':'WebGL','Angela preview, spellbook release and vortex passed')

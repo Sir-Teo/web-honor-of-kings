@@ -1,3 +1,4 @@
+import {beamActive} from './beam.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
 import {burningArt as art} from './assets/burning.js'
@@ -90,7 +91,7 @@ export function flameEffects(ctx,elevation){
       ctx.restore()
     }
     for(const u of game.heroes){
-      if(!(u.beam>t)||hidden.has(u))continue
+      if(!beamActive(u,t)||hidden.has(u))continue
       const {reach,width}=shape(u.hero,2),elapsed=t-u.beamStart
       ctx.save()
       ctx.translate(...screen(u,1.25))

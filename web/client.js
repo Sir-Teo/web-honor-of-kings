@@ -473,7 +473,6 @@ function draft(library=false,setup){
     if(teamView?.active())return teamView.draw(now)
     if(!model)return
     let t=(now-played)/1000
-    // Fit Angela's opening and two sustain loops into the two-second channel.
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
     const hammerCombo=pick.id===117&&skillSlot===0

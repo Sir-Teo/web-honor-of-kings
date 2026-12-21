@@ -1,6 +1,5 @@
-import {actorFrames} from './assets/actor-frames.js'
 import {flashLine} from './flash-combo.js'
-import {beamOpening} from './beam.js'
+import {beamOpening,beamEnding,beamPose} from './beam.js'
 import {battleSkills} from './battle-skills.js'
 import {formationInterval,formationPulses} from './garuda.js'
 import {laneGuide} from './lane-guide.js'
@@ -969,7 +968,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         let a=defeat?'Dead':stunned?'Stun':attacking?u.action:u.moving?'Run':'Idle'
         if(u.hero?.id===142&&!defeat&&!stunned){
           if(u.beam>t)a=t-u.beamStart<beamOpening?'Spell3_1':'Spell3_2'
-          else if(a==='Idle'&&t-(u.beam||u.beamEnd)<actorFrames[142].spell3_3/30)a='Spell3_3'
+          else if(a==='Idle'&&t-(u.beam||u.beamEnd)<beamEnding)a='Spell3_3'
         }
         if(m.mechHead&&!defeat&&!stunned){
           if(u.mechJump)a='Spell1_atk'
@@ -1030,8 +1029,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
         if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*(clip.rows.length-1)/clip.rate/beamOpening
-        if(u.hero?.id===142&&a==='Spell3_2')elapsed=t-u.beamStart-beamOpening
-        if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
+        if(u.hero?.id===142&&a==='Spell3_2')elapsed=beamPose(t-u.beamStart,(clip.rows.length-1)/clip.rate)
+        if(u.hero?.id===142&&a==='Spell3_3')elapsed=(t-(u.beam||u.beamEnd))*(clip.rows.length-1)/clip.rate/beamEnding
         if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
         if(u.hero?.id===129&&a==='Spell4')elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip)
         if(groundRun(u,a,legacy)){

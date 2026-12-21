@@ -1,4 +1,4 @@
-import {beamGuard} from './beam.js'
+import {beamGuard,beamActive} from './beam.js'
 import {rangedPoint,rangedHeight} from './ranged.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -49,7 +49,7 @@ export async function flameModels(scene,game,camera){
       if(hidden.has(u)||!u.hp)continue
       const age=t-u.beamStart
       if(beamGuard(u,t))guard(u.x,u.y,age,Math.atan2(u.face.x,u.face.y),1.33,reduced)
-      if(!(u.beam>t))continue
+      if(!beamActive(u,t))continue
       const {reach,width}=shape(u.hero,2)
       direction.set(u.face.x,0,u.face.y)
       // Both particle meshes run along +Y. Keep the far end on the last

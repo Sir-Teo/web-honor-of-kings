@@ -1,3 +1,4 @@
+import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
 import {destination,slashReach} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
@@ -37,7 +38,7 @@ const kits={
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
-  142:[line(15,2.4),line(14,1.6),line(19,2)],
+  142:[line(15,2.4),line(14,1.6),line(beamReach,beamWidth)],
   152:[area(3.6),area(3.5),area(6)],
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],

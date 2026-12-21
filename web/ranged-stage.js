@@ -1,4 +1,4 @@
-import {beamDuration,beamOpening} from './beam.js'
+import {beamDuration,beamDelay,beamClips} from './beam.js'
 import * as T from './lib/three.module.min.js'
 import {animate} from './models.js'
 import {effectPool} from './effect-pool.js'
@@ -80,20 +80,17 @@ function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
 }
 
 // Opening, two sustain loops and recovery. The beam expires before recovery.
-const sustain=(beamDuration-beamOpening)/2
-const channel=[null,{start:beamOpening+sustain,duration:sustain},
-  {start:beamOpening,duration:sustain},{start:0,duration:beamOpening}]
+const channel=beamClips.slice().reverse()
 export function beamSegment(hero,slot,remaining){
   return hero===142&&slot===2?channel[remaining]:null
 }
 
 function flame(place,slot,t,remaining,progress,assets,span,facing,reduced){
   if(slot===2){
-    // Spell3_1 opens the book, two Spell3_2 loops sustain the beam.
     if(!remaining)return
     const segment=channel[remaining]
     const age=segment.start+progress*segment.duration
-    const k=fade(age-.15,beamDuration-.15)
+    const k=fade(age-beamDelay,beamDuration-beamDelay)
     assets.guard(0,0,age,0,1,reduced,fade(age,beamDuration))
     if(!k)return
     for(const core of [false,true]){

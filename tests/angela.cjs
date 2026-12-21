@@ -47,7 +47,7 @@ async function run(){
           if(!window.freeze)tick.call(this,dt)
           if(window.barrage&&this.fireballs.filter(p=>this.time>=p.release).length===5)window.freeze=true
           if(window.turning&&this.player.face.y<-.8)window.freeze=true
-          if(window.capture&&this.player.beam>this.time&&this.time-this.player.beamStart>.55)window.freeze=true
+          if(window.capture&&this.player.beam>this.time&&this.time-this.player.beamStart>.85)window.freeze=true
         }
       })
       await press('.confirm button')
@@ -91,7 +91,7 @@ async function run(){
           const m=stage.getObjectByName(name)
           m.geometry.computeBoundingBox()
           const end=m.position.clone().set(0,m.geometry.boundingBox.max.y,0).applyMatrix4(m.matrixWorld)
-          return m.visible&&Math.hypot(end.x-u.x-19*u.face.x,end.z-u.y-19*u.face.y)<.04
+          return m.visible&&Math.hypot(end.x-u.x-12.25*u.face.x,end.z-u.y-12.25*u.face.y)<.04
         })
       }),'both beam layers track the damage endpoint after shield break')
       if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})

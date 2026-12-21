@@ -1,5 +1,5 @@
 import {shape} from './aim.js'
-import {beamDuration,beamHits,beamGap} from './beam.js'
+import {beamActive,beamInterval,beamBehind,beamGap} from './beam.js'
 import {dist,shieldTotal} from './kits.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {exposed} from './bot-common.js'
@@ -60,9 +60,9 @@ function blink(g,u,a,reach,width){
 }
 
 export function evadeBeam(g,u,dt){
-  const a=g.heroes.find(e=>e.team!==u.team&&e.beam>g.time)
+  const a=g.heroes.find(e=>e.team!==u.team&&beamActive(e,g.time))
   if(!a||!a.hp||u.invulnerable>g.time||g.concealed(a,u.team)||!reacted(g,u,a,dt))return false
-  const left=a.beam-beamDuration/beamHits-g.time
+  const left=a.beam-beamInterval-g.time
   if(left<=0)return false
   const {reach,width}=shape(a.hero,2),gap=beamGap(a,u,reach,width)
   if(gap>.45)return false
@@ -74,7 +74,7 @@ export function evadeBeam(g,u,dt){
   // point-blank range, and prefer a path toward home on a tie.
   const exits=[
     {x:-y,y:x,d:width-side+.3},{x:y,y:-x,d:width+side+.3},
-    {x,y,d:reach-along+.3},{x:-x,y:-y,d:along+.3}
+    {x,y,d:reach-along+.3},{x:-x,y:-y,d:along+beamBehind+.3}
   ]
   let best=Infinity,exit
   for(const v of exits){
