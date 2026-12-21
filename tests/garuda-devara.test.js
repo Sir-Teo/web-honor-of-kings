@@ -458,7 +458,7 @@ test('Divine Judgment retains three scale channels, a ring and independent impac
   assert.ok(ring.index.length&&ring.index.every(i=>Number.isInteger(i)&&i>=0&&i<66))
   assert.equal(refs['judgment-orb.png'].match,'visual')
   assert.equal(refs['judgment-glow.png'].match,'substitute')
-  for(const name of ['flight','impact','controller','clip','ring','orb/material','orb/texture','glow/material','glow/texture'])
+  for(const name of ['flight','impact','flightLow','impactLow','controller','clip','ring','orb/material','orb/texture','glow/material','glow/texture'])
     assert.match(refs['judgment/'+name].sha256,/^[a-f0-9]{64}$/)
   assert.equal(particleFrame(burst.orb,.1).alpha,1)
   assert.ok(particleFrame(burst.orb,.1).width>5)

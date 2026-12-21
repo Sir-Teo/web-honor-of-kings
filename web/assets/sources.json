@@ -23594,5 +23594,13 @@
     "sha256": "83fe800783d5450881a67e559adc1bb7ac4aaca28764b3f3e0a7f162817f1ec8",
     "match": "visual",
     "texture": "gao/flash/Texture2D"
+  },
+  "judgment/flightLow": {
+    "key": "cc1c23291e20b709",
+    "sha256": "4856e633773591084c72bc172596a2f9feb55ec86c6cc8e8322af367b911bbb1"
+  },
+  "judgment/impactLow": {
+    "key": "354b760cc768ad86",
+    "sha256": "c9ab644bda266d852fcbc548634d171838f2c87c0347126d8c86b216d550558b"
   }
 }

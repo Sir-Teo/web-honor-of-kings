@@ -25,9 +25,12 @@ def export_judgment():
 
     flight,a=prefab('flight','899be5c5bb41e884')
     impact,b=prefab('impact','6640ca35b46ddb47')
+    flight_low,c=prefab('flightLow','cc1c23291e20b709')
+    impact_low,d=prefab('impactLow','354b760cc768ad86')
     controller=asset('controller','9c12ffc6ce545884')
     clip=asset('clip','95bfa2bd677835ed')
-    assert pack('<q',controller.path_id) in a['ani','Animator'].get_raw_data()
+    for parts in (a,c):
+        assert pack('<q',controller.path_id) in parts['ani','Animator'].get_raw_data()
     assert pack('<q',clip.path_id) in controller.get_raw_data()
     ids={n['name']:i for i,n in flight.items()}
     # The Animator on ani addresses the scale of its child main by relative path.
@@ -51,24 +54,31 @@ def export_judgment():
         assert x==y==z
         return dict(height=round(node['position'][1],5),scale=round(x,7))
 
-    p=emitter(a,'tuan')
-    assert not p.SizeModule.enabled and not p.ColorModule.enabled
-    travel=dict(**mount(flight),life=round(p.InitialModule.startLifetime.scalar,4),
-                size=round(p.InitialModule.startSize.scalar,4),angle=p.InitialModule.startRotation.scalar,
-                rate=motion['rate'],frames=motion['rows'])
-    ball=emitter(b,'tuan')
-    glow=emitter(b,'add_glow')
-    burst=dict(**mount(impact),orb=particle_layer(ball),angle=ball.InitialModule.startRotation.scalar,
-               glow=particle_layer(glow))
+    def layers(flight,impact,a,b):
+        p=emitter(a,'tuan')
+        assert not p.SizeModule.enabled and not p.ColorModule.enabled
+        travel=dict(**mount(flight),life=round(p.InitialModule.startLifetime.scalar,4),
+                    size=round(p.InitialModule.startSize.scalar,4),angle=p.InitialModule.startRotation.scalar,
+                    rate=motion['rate'],frames=motion['rows'])
+        ball=emitter(b,'tuan')
+        glow=emitter(b,'add_glow')
+        burst=dict(**mount(impact),orb=particle_layer(ball),angle=ball.InitialModule.startRotation.scalar,
+                   glow=particle_layer(glow))
+        return travel,burst
+
+    # Share a single payload only if the two tiers agree on the rendered curves.
+    travel,burst=layers(flight,impact,a,b)
+    assert (travel,burst)==layers(flight_low,impact_low,c,d)
     ring=asset('ring','71ac529383557c6d')
-    assert pack('<q',ring.path_id) in b['add_glow','ParticleSystemRenderer'].get_raw_data()
+    for parts in (b,d):
+        assert pack('<q',ring.path_id) in parts['add_glow','ParticleSystemRenderer'].get_raw_data()
     geometry,_=effect_geometry(ring.read())
 
     # Prefab -> renderer -> material -> texture is verified. The separate
     # ETC2 streams have no direct path association in the unpacked catalog.
     for label,name,parts,mat,tex,key,size,match in [
-        ('orb','tuan',(a,b),'f43ea912261e3ebb','44081a17d6d3ab13','ad804e1a5fdee8b1',256,'visual'),
-        ('glow','add_glow',(b,),'129394b34042f86e','cb23181b395997ad','222ae43770f9b1f0',128,'substitute')
+        ('orb','tuan',(a,b,c,d),'f43ea912261e3ebb','44081a17d6d3ab13','ad804e1a5fdee8b1',256,'visual'),
+        ('glow','add_glow',(b,d),'129394b34042f86e','cb23181b395997ad','222ae43770f9b1f0',128,'substitute')
     ]:
         material=asset(label+'/material',mat)
         for group in parts:
