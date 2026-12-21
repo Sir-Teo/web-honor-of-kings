@@ -20,6 +20,22 @@ async function run(){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
       })
+      await p.route('**/aim-inset.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('renderer.render(layer,camera)',`
+          renderer.render(layer,camera)
+          const p=layer.position.clone().set(view.target.x,3.7,view.target.y).project(camera)
+          const [x,y]=screen(view.target,3.7)
+          window.aimShot={angle:camera.fov,aspect:camera.aspect,
+            error:Math.hypot(x-(1+p.x)*w/2,y-(1-p.y)*h/2),
+            corners:[0,1,2,3].map(i=>{
+              const v=layer.position.clone().fromBufferAttribute(layer.geometry.attributes.position,i)
+              v.applyMatrix4(layer.matrixWorld).project(camera)
+              return [Math.round(v.x*1000),Math.round(v.y*1000)]
+            })}
+        `)
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("'+name+'")')
@@ -36,7 +52,7 @@ async function run(){
         }
         const {drawImage}=CanvasRenderingContext2D.prototype
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-          if(this.canvas.id==='aimInset'){
+          if(this.canvas.id==='aimInset'||this.canvas.dataset.layer==='aimGuide'){
             if(img.id==='world')window.glFrame=true
             if(img.dataset?.actor==='battle')window.actorFrame=true
             if(img.src?.includes('map-aim-')&&!img.src.endsWith('circle.png'))
@@ -84,6 +100,14 @@ async function run(){
       await p.evaluate(()=>far.y=53.5)
       await p.waitForFunction(()=>!aimInset.hidden&&window.hit===false)
       await capture('lead')
+      if(!canvas){
+        const shot=await p.evaluate(()=>aimShot)
+        assert.equal(shot.angle,30)
+        assert.equal(shot.aspect,350/210)
+        assert.ok(shot.error<1e-6)
+        assert.deepEqual(shot.corners.slice(0,2),[[-1000,1000],[1000,1000]])
+        assert.ok(shot.corners.slice(2).every(([x,y])=>Math.abs(x)>1000&&y===-1000))
+      }
       await p.evaluate(()=>far.hiddenUntil=75)
       await hidden()
       await p.evaluate(()=>{far.y=50;far.hiddenUntil=0;game.scouts=[]})

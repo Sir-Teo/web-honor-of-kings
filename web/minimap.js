@@ -331,15 +331,17 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
     field.globalAlpha=1
   }
-  function draw(field,x,y,w,h){
-    const strongEdge=game.settings.visionRange
-    halo=strongEdge?sharp:soft
+  function prepareFog(){
+    halo=game.settings.visionRange?sharp:soft
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
     mask.globalCompositeOperation='destination-out'
     clear(fountains[player.team],fountainRadius)
     for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
     for(const zone of game.scouts)if(zone.team===player.team&&zone.until>game.time)clear(zone,zone.range)
+  }
+  function draw(field,x,y,w,h){
+    const strongEdge=game.settings.visionRange
     shade(field,x,y,w,h)
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=strongEdge?.72:.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
@@ -467,7 +469,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
-  return {draw,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
+  return {draw,prepareFog,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
 }
 
 // Use the same APK atlas registration, health masks and status markers

@@ -1,11 +1,47 @@
+import {battleProjection} from './battle-projection.js'
+import {battleCamera} from './assets/terrain/camera.js'
 import * as T from './lib/three.module.min.js'
 
 // The same actor poses, sight mask and map indicators are used by both
 // cameras. Keep the main projection, pointer coordinates and audio unchanged.
-export function aimInset(canvas,game,radar,bar,aspect){
+export function aimInset(canvas,game,radar,bar,aspect,perspective){
   const ctx=canvas.getContext('2d'),tilt=Math.sqrt(1-aspect*aspect)
   const w=canvas.width,h=canvas.height,s=w/16
-  const camera=new T.OrthographicCamera(-8,8,h/2/s,-h/2/s,.1,220)
+  const lens=battleProjection(w,h,s,perspective)
+  const camera=new T.PerspectiveCamera(battleCamera.fov,w/h,.1,400)
+  // The sight mask and map guide must cover exactly the same trapezoid
+  // as the actors. Allocate the small texture only on first use.
+  let layer,paint
+  function prepareLayer(){
+    const [north,east,south]=lens.bounds
+    const width=east.x-north.x,height=south.y-north.y
+    const sheet=document.createElement('canvas')
+    sheet.dataset.layer='aimGuide'
+    sheet.width=Math.ceil(width*s)
+    sheet.height=Math.ceil(height*s*aspect)
+    paint=sheet.getContext('2d')
+    paint.setTransform(sheet.width/width,0,0,sheet.height/height,
+      -north.x*sheet.width/width,-north.y*sheet.height/height)
+    const map=new T.CanvasTexture(sheet)
+    map.colorSpace=T.SRGBColorSpace
+    map.generateMipmaps=false
+    map.minFilter=T.LinearFilter
+    layer=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({
+      map,transparent:true,depthWrite:false,depthTest:false
+    }))
+    layer.rotation.x=-Math.PI/2
+    layer.name='Aim inset ground'
+  }
+  function guide(pen,hit){
+    radar.shade(pen,-view.x,-view.y,100,100)
+    radar.aimDetail(pen,view,hit)
+  }
+  function dispose(){
+    if(!layer)return
+    layer.geometry.dispose()
+    layer.material.map.dispose()
+    layer.material.dispose()
+  }
   const viewport=new T.Vector4(),scissor=new T.Vector4()
   let view
   function begin(next){
@@ -16,11 +52,17 @@ export function aimInset(canvas,game,radar,bar,aspect){
     return Math.abs(p.x-view.x)<12&&Math.abs(p.y-view.y)<12
   }
   function screen(p,z=0){
-    return [w/2+(p.x-view.x)*s,h/2+((p.y-view.y)*aspect-z*tilt)*s]
+    return lens.project(p.x-view.x,p.y-view.y,z)
   }
-  function world(renderer,scene){
+  function world(renderer,scene,hit){
     if(!view)return
-    camera.position.set(view.x,80*aspect,view.y+80*tilt)
+    if(!layer)prepareLayer()
+    const [north,east,south]=lens.bounds
+    paint.clearRect(north.x,north.y,east.x-north.x,south.y-north.y)
+    guide(paint,hit)
+    layer.material.map.needsUpdate=true
+    layer.position.set(view.x,0,view.y+(north.y+south.y)/2)
+    camera.position.set(view.x,lens.distance*aspect,view.y+lens.distance*tilt)
     camera.lookAt(view.x,0,view.y)
     // Render only the small rectangle and copy it before the main clear.
     // Three takes logical pixels, drawImage takes drawing-buffer pixels.
@@ -31,7 +73,7 @@ export function aimInset(canvas,game,radar,bar,aspect){
     renderer.getScissor(scissor)
     const clipping=renderer.getScissorTest()
     const shadows=renderer.shadowMap
-    const wasUpdating=shadows.autoUpdate
+    const wasUpdating=shadows.autoUpdate,autoClear=renderer.autoClear
     try{
       // The main view updates the shadow map around the player every frame.
       shadows.autoUpdate=false
@@ -39,8 +81,11 @@ export function aimInset(canvas,game,radar,bar,aspect){
       renderer.setScissor(0,0,width/ratio,height/ratio)
       renderer.setScissorTest(true)
       renderer.render(scene,camera)
+      renderer.autoClear=false
+      renderer.render(layer,camera)
       ctx.drawImage(source,0,source.height-height,width,height,0,0,w,h)
     }finally{
+      renderer.autoClear=autoClear
       shadows.autoUpdate=wasUpdating
       renderer.setScissorTest(clipping)
       renderer.setScissor(scissor)
@@ -57,12 +102,13 @@ export function aimInset(canvas,game,radar,bar,aspect){
   }
   function finish(hidden,hit){
     if(!view)return
-    radar.shade(ctx,...screen({x:0,y:0}),100*s,100*s*aspect)
-    ctx.save()
-    ctx.translate(w/2,h/2)
-    ctx.scale(s,s*aspect)
-    radar.aimDetail(ctx,view,hit)
-    ctx.restore()
+    if(!perspective){
+      ctx.save()
+      ctx.translate(w/2,h/2)
+      ctx.scale(s,s*aspect)
+      guide(ctx,hit)
+      ctx.restore()
+    }
     for(const u of game.heroes){
       if(!u.hp||hidden.has(u)||!contains(u))continue
       const [x,y]=screen(u,3.7)
@@ -73,5 +119,5 @@ export function aimInset(canvas,game,radar,bar,aspect){
       bar(ctx,u.team===game.player.team?'bl_organ_self':'bl_organ_enemy',x-width/2,top,width*u.hp/u.max,height)
     }
   }
-  return {begin,contains,world,terrain,finish}
+  return {begin,contains,world,terrain,finish,dispose}
 }

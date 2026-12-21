@@ -542,7 +542,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
-  const inset=aimInset(layer('aimInset'),game,radar,bar,aspect)
+  const inset=aimInset(layer('aimInset'),game,radar,bar,aspect,!!renderer)
   const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
@@ -1128,6 +1128,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       return x>=0&&x<w&&y>=0&&y<h
     }
     const detail=aimWindow(game,hidden,longShot,onScreen)
+    if(ending==null)radar.prepareFog()
     inset.begin(detail)
     // Preserve margin for tall units and moving effects at both edges.
     const [north,east,south]=projection.bounds
@@ -1169,7 +1170,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         renderer.render(scene,shot)
         return
       }
-      inset.world(renderer,scene)
+      inset.world(renderer,scene,longShot)
       renderer.render(scene,camera)
     }else{
       const [x,y]=screen({x:0,y:0})
@@ -2221,6 +2222,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     disposed=true
     hudObserver?.disconnect()
     groundLayer?.remove()
+    inset.dispose()
     surfaces.ice?.dispose()
     surfaces.stone?.dispose()
     lighting?.dispose()
