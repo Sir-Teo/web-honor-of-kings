@@ -8,6 +8,8 @@ from level_up import gradient_keys
 
 # Detached pixel streams selected by format, dimensions and appearance.
 images={
+    'pulse':('87710a3cb5427c57','36f3136be4eb7088'),
+    'ripple':('a6efb61774c8d49b','96a11ab384e2909a'),
     'band':('1377c677e11c718b','4c3ddee39ed053c1'),
     'inner':('48065d515a9edcbe','ffc7b84a4d9f7fd2'),
     'noise':('6a02730b78d84397','a1d46d5c53ed6af0'),
@@ -128,6 +130,58 @@ def export_spin():
         else:assert all(root[k]==parent[k] for k in ['position','rotation','scale'])
     assert tiers['eco']=={k:tiers['standard'][k] for k in ('keji','ray')}
     assert tiers['standard'].keys()==bindings.keys()
-    return dict(meshes=meshes,layers=tiers['standard'],low=list(tiers['eco']),offsetSpeed=speed,
+    return dict(meshes=meshes,layers=tiers['standard'],low=list(tiers['eco']),offsetSpeed=speed,pulse=export_pulse(ids),
         position=root['position'],rotation=root['rotation'],scale=root['scale'])
+
+
+def export_pulse(ids):
+    raw=source('liu-shan/rotor/pulse','e80960537a623cd9')
+    low=source('liu-shan/rotor/pulse-low','7b180fef49b9d61c')
+    assert not any('ParticleSystem' in o.type.name for o in UnityPy.load(low).objects)
+    nodes,_=rig(raw)
+    nodes={n['name']:n for n in nodes.values()}
+    objs={o.type.name:o for o in UnityPy.load(raw).objects}
+    controller=read('pulse/Controller','e112e0331371633e','AnimatorController')
+    assert objs['Animator'].read().m_Controller.m_PathID==controller.path_id
+    clip=source('liu-shan/rotor/pulse/AnimationClip','08aeef6eda4ede6a')
+    assert pack('<q',next(iter(UnityPy.load(clip).objects)).path_id) in controller.get_raw_data()
+    motion=decode(clip,{},ui=True)
+    mesh=read('pulse/Mesh','41019c24338320aa','Mesh')
+    assert pack('<q',mesh.path_id) in objs['MeshFilter'].get_raw_data()
+    shape,_=effect_geometry(mesh.read(),vertex_alpha=True)
+    mat=read('pulse/Material','d0ea201d026a06dd','Material')
+    assert pack('<q',mat.path_id) in objs['MeshRenderer'].get_raw_data()
+    assert all(pack('<q',obj.path_id) in low for obj in (mat,mesh,controller))
+    maps=dict(mat.read().m_SavedProperties.m_TexEnvs)
+    assert maps['_MainTex'].m_Texture.path_id==ids['pulse'] and maps['_ColorMaskTex'].m_Texture.path_id==ids['ripple']
+    # Decode the mixed scalar and three-component scale bindings.
+    cols={}
+    col=0
+    for (path,attr),kind in motion['tracks']:
+        assert path==crc32(b'GameObject/ms_CPgt_zy_245')
+        cols[attr]=col
+        col+=3 if kind=='scale' else 1
+    def channel(key,component):
+        return cols[(crc32(key.encode())&0xfffffff)|(component<<28)]
+    frames=[]
+    for row in motion['rows']:
+        alpha=row[channel('_TintColor',7)]
+        frames.append([row[cols[3]],row[channel('_ColorMaskTex_ST',3)],alpha,row[channel('_Level',8)],
+            row[channel('_MainTex_ST',3)]])
+        if not row[cols[crc32(b'm_Enabled')]]:break
+    assert len(frames)==14 and frames[-1][2]==0
+    first=motion['rows'][0]
+    glow=read('flash/Material','c9e5ce073b8b78b7','Material')
+    assert pack('<q',glow.path_id) in objs['ParticleSystemRenderer'].get_raw_data()
+    props=glow.read().m_SavedProperties
+    tex=read('flash/Texture2D','dd92e8c1afa35446','Texture2D')
+    assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id==tex.path_id
+    p=objs['ParticleSystem'].read()
+    a=p.InitialModule
+    tint=dict(props.m_Colors)['_TintColor']
+    return dict(shape=shape,rate=motion['rate'],frames=frames,height=nodes['GameObject']['position'][1],
+        rotation=nodes[shape['name']]['rotation'],tint=[first[channel('_TintColor',i)] for i in (4,5,6)],
+        tile=first[channel('_ColorMaskTex_ST',0)],glow=dict(**gradient_keys(p),delay=p.startDelay.scalar,
+            tint=[tint.r,tint.g,tint.b,tint.a],gain=dict(props.m_Floats)['_TintColorMultiplier'],
+            life=a.startLifetime.scalar,width=[[0,a.startSize.scalar]]))
 

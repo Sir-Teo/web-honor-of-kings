@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {spinDuration} from './liu-shan.js'
 
@@ -95,4 +95,47 @@ export async function loadRotor(scene,data,quality,loader){
     }
   }
   return {draw,finish(){for(const {pool} of layers)pool.finish()}}
+}
+
+export async function loadPulse(scene,data,quality,loader){
+  const [map,alphaMap,light]=await Promise.all(['mech-pulse','mech-ripple',quality!=='eco'&&'level-glow_shan']
+    .map(key=>key?loader.loadAsync('assets/'+key+'.png'):null))
+  alphaMap.wrapS=alphaMap.wrapT=T.RepeatWrapping
+  alphaMap.repeat.x=data.tile
+  const wave=effectPool(scene,data.shape,map,{alphaMap,blending:T.AdditiveBlending})
+  const plane=new T.PlaneGeometry()
+  const quad={name:'mech-flash',position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:plane.index}
+  const glow=light&&effectPool(scene,quad,light,{blending:T.AdditiveBlending,depthTest:false})
+  function draw(age,p,camera,reduced){
+    if(reduced||age<0||age*data.rate>=data.frames.length-1)return
+    const scale=p?1.25:.64
+    const [size,v,opacity,gain,offset]=sample(data,age)
+    const m=wave.take(Math.min(1,opacity*gain))
+    m.position.set(p?.x??0,data.height*scale,p?.y??0)
+    m.quaternion.fromArray(data.rotation)
+    m.scale.setScalar(size*scale)
+    const mat=m.material
+    if(!m.userData.mechPulse){
+      m.userData.mechPulse=true
+      mat.map=map.clone()
+      mat.alphaMap=alphaMap.clone()
+      mat.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
+          'diffuseColor *= texture2D(alphaMap, vAlphaMapUv);')
+      }
+    }
+    mat.map.offset.y=offset
+    mat.alphaMap.offset.y=v
+    mat.color.fromArray(data.tint).multiplyScalar(gain)
+    const l=data.glow,f=glow&&particleFrame(l,age-l.delay)
+    if(!f)return
+    const [r,g,b,a]=l.tint
+    const flash=glow.take(f.alpha*Math.min(1,l.gain*a))
+    flash.material.color.setRGB(r*f.rgb[0],g*f.rgb[1],b*f.rgb[2]).multiplyScalar(l.gain/255)
+    flash.position.copy(m.position)
+    flash.scale.setScalar(scale*f.width)
+    if(p)flash.quaternion.copy(camera.quaternion)
+    else scene.getWorldQuaternion(flash.quaternion).invert().multiply(camera.quaternion)
+  }
+  return {draw,finish(){wave.finish();glow?.finish()}}
 }

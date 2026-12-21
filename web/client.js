@@ -19,7 +19,7 @@ import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
-import {spinDuration} from './liu-shan.js'
+import {spinDuration,spinPulseDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {rushLock,previewSwing,cleaveElapsed,dianCastElapsed} from './dian-motion.js'
@@ -462,6 +462,7 @@ function draft(library=false,setup){
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
     const hammerCombo=pick.id===117&&skillSlot===0
+    const spinning=pick.id===114&&skillSlot===2
     const starCombo=pick.id===538&&skillSlot===2
     const song=pick.id===184&&(skillSlot===0||skillSlot===2)
     // The last streak leaves the screen just as Atk3 ends. Ease back
@@ -472,7 +473,7 @@ function draft(library=false,setup){
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
       const rush=pick.id===129&&skillSlot===0
       const duration=song?(skillSlot===0?hymnDuration:tuneDuration):
-        pick.id===114&&skillSlot===2?spinDuration:
+        spinning?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?rushLock:previewSwing):
@@ -483,7 +484,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -566,7 +567,7 @@ function draft(library=false,setup){
     const clip=showing?preview:armored?armoredIdle:idle
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
-    let sampleTime=song&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
@@ -592,7 +593,8 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport
+    const lingering=starCombo||ice||slam||[166,118,106,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
+      spinning&&t<spinDuration+spinPulseDuration
     const powered=staffReady(now)
     // Let the effect carry over to basic attack previews. Switching away
     // before contact must not give the next attack an enchanted weapon.

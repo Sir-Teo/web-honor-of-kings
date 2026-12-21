@@ -1,23 +1,24 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
-import {loadRotor} from './mech-spin.js'
+import {loadPulse,loadRotor} from './mech-spin.js'
 
 export async function mechPools(scene,quality){
   const loader=new T.TextureLoader()
   const base=fetch('assets/liu-shan.json').then(r=>r.json())
-  const [data,rotor,light,ring,impact,trail]=await Promise.all([
+  const [data,rotor,pulse,light,ring,impact,trail]=await Promise.all([
     base,base.then(d=>loadRotor(scene,d.rotor,quality,loader)),
+    base.then(d=>loadPulse(scene,d.rotor.pulse,quality,loader)),
     ...['kaizer-trail','thunder-ring','hammer-impact','arthur-trail'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={rotor}
+  const pools={rotor,pulse}
   for(const [name,map] of Object.entries({charge:light,warning:ring,ground:impact,claw:trail})){
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
   return pools
 }
 
-export async function mechEffects(scene,game){
+export async function mechEffects(scene,game,camera){
   const pools=await mechPools(scene,game.settings.quality)
   function place(name,p,y,yaw,size,opacity){
     const m=pools[name].take(opacity)
@@ -42,7 +43,7 @@ export async function mechEffects(scene,game){
       const a=(t-f.start)/f.duration
       if(a<0||a>=1)continue
       if(f.kind==='hammer')place('ground',f.p,.16,0,3+1.1*a,1-a*a)
-      if(f.kind==='ring')place('warning',f.p,.14,0,3+2*a,.65*(1-a))
+      if(f.kind==='ring')pools.pulse.draw(now-f.start,f.p,camera,reduced)
       if(f.kind==='sector'){
         const p={x:f.p.x+2.6*f.end.x,y:f.p.y+2.6*f.end.y}
         place('claw',p,1.1,-Math.atan2(f.end.y,f.end.x)+a*3,.6+.22*a,1-a)

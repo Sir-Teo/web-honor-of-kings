@@ -206,6 +206,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const wind=mask&&mesh.userData.wind
   const crystal=mask&&mesh.userData.crystalFade
   const rotor=mask&&mesh.userData.rotor
+  const colorMask=mask&&(rotor?.scroll||mesh.userData.mechPulse)
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
   const pixels=frame.image.data
@@ -331,7 +332,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
             const mx=maskPixel(s,mask.w,material.alphaMap.wrapS)
             const my=maskPixel(t,mask.h,material.alphaMap.wrapT)
             const index=(my*mask.w+mx)*4
-            if(rotor?.scroll){
+            if(colorMask){
               R*=mask.rgba[index]/255
               G*=mask.rgba[index+1]/255
               B*=mask.rgba[index+2]/255

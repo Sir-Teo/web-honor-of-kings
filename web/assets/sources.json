@@ -22877,5 +22877,55 @@
   "liu-shan/rotor/eco": {
     "key": "17f0cc6865941566",
     "sha256": "1b920ead55ebc5e93c2e320895554b04e362f5f24caad22f13d386a441fdf502"
+  },
+  "liu-shan/rotor/pulse/Texture2D": {
+    "key": "87710a3cb5427c57",
+    "sha256": "64f7bc83c8b9c90d27c4b7838088267bff678676a260568f95f34aa0fa8e031c"
+  },
+  "mech-pulse.png": {
+    "key": "36f3136be4eb7088",
+    "sha256": "0f1f7c2539b51e2f76773f88ef2e1d56ae66ab621043269aae702404ce9b3208",
+    "match": "visual"
+  },
+  "liu-shan/rotor/ripple/Texture2D": {
+    "key": "a6efb61774c8d49b",
+    "sha256": "10129c55b86694926eb74226fac84153996d2ea6c61e6e33ac471fcfcf17a359"
+  },
+  "mech-ripple.png": {
+    "key": "96a11ab384e2909a",
+    "sha256": "52be3c51816d849120c0bc835241370f11a13fb976767cb3935841ab6dfa2069",
+    "match": "visual"
+  },
+  "liu-shan/rotor/pulse": {
+    "key": "e80960537a623cd9",
+    "sha256": "7b6fe6421c4fef5a98d59ca7742e10da4c2695d3d1ccd92539dbad3c9b11a8e7"
+  },
+  "liu-shan/rotor/pulse-low": {
+    "key": "7b180fef49b9d61c",
+    "sha256": "db979203eea367da97272adef4a2db9e11a3cfff48e8ed88dec183380a04c76e"
+  },
+  "liu-shan/rotor/pulse/Controller": {
+    "key": "e112e0331371633e",
+    "sha256": "ed529bacc91f9d94fd042c2957fa10a399cb8f6c3915aeb1c48246f43218249d"
+  },
+  "liu-shan/rotor/pulse/AnimationClip": {
+    "key": "08aeef6eda4ede6a",
+    "sha256": "4245f85f352980796e866c23d40f86576cbb28906989d01bffa60361bc1cace1"
+  },
+  "liu-shan/rotor/pulse/Mesh": {
+    "key": "41019c24338320aa",
+    "sha256": "c982b53ee78762c2da4e11fbadb021ceb980335ff48447b746f85bc922879ec9"
+  },
+  "liu-shan/rotor/pulse/Material": {
+    "key": "d0ea201d026a06dd",
+    "sha256": "1809700e71a6d6c729f0ae692bdb467b091400187236e50f0733970a3d751db8"
+  },
+  "liu-shan/rotor/flash/Material": {
+    "key": "c9e5ce073b8b78b7",
+    "sha256": "a595915f9e6db9dcc81151c803b1efa27e619c0be2cfd3610a1dfd08cc1df368"
+  },
+  "liu-shan/rotor/flash/Texture2D": {
+    "key": "dd92e8c1afa35446",
+    "sha256": "0baa497942ec4866a1588e71c372d0774f89c14f26b3943f0659ca014b454ff7"
   }
 }

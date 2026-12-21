@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {mechSpeed,repairAmount,mechTargets} from '../web/liu-shan.js'
+import {mechSpeed,repairAmount,mechTargets,spinPulseDuration} from '../web/liu-shan.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===114)),u=g.player,e=g.heroes[5]
@@ -80,6 +81,26 @@ test('spin hits six times and slows once per second while Overcharge remains usa
   e.common='cleanse'
   assert.ok(g.useCommon(e))
   assert.equal(e.mechSlow,0)
+})
+
+test('each spinning hit starts one full APK pulse, including the sixth at the end of the cast',()=>{
+  const {g,u,frames}=scene()
+  const {rotor:{pulse}}=JSON.parse(readFileSync(new URL('../web/assets/liu-shan.json',import.meta.url)))
+  assert.equal(spinPulseDuration,(pulse.frames.length-1)/pulse.rate)
+  assert.ok(pulse.glow.delay+pulse.glow.life<spinPulseDuration)
+  const rings=()=>g.fx.filter(f=>f.kind==='ring'&&f.mech)
+  g.cast(u,2)
+  for(let i=1;i<=6;i++){
+    frames(14)
+    assert.equal(rings().length,0)
+    frames(1)
+    assert.equal(rings().length,1)
+    assert.ok(Math.abs(rings()[0].start-i*.5)<1e-6)
+    assert.equal(rings()[0].duration,spinPulseDuration)
+  }
+  assert.equal(u.mechSpin,null)
+  frames(14)
+  assert.equal(rings().length,0)
 })
 
 test('structure repairs scale with level and lethal damage still recovers parts',()=>{
