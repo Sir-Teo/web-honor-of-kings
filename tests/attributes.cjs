@@ -47,6 +47,7 @@ async function main(){
       await press('[data-save]')
       await press('#heroStats')
       await press('.maxLevel')
+      assert.deepEqual(await row('HP per 5s'),['47','+50','97'])
       assert.deepEqual(await row('Max HP'),['6071','+1187','7258'])
       assert.deepEqual(await row('Max mana'),['1280','—','1280'])
       assert.deepEqual(await row('Physical defense'),['360','+23','383'])

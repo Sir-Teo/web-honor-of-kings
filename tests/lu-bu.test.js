@@ -155,7 +155,7 @@ test('Souleater conversion follows shield damage and stops one second before exp
   assert.equal(soulActive(p,g.time),true)
   tick(30)
   assert.equal(soulActive(p,g.time),false)
-  assert.equal(p.hp,1218.75)
+  assert.equal(p.hp,1218.75+p.hero.regen)
 })
 
 test('Souleater caps at three souls and cannot drain a replacement shield',()=>{

@@ -96,3 +96,19 @@ test('Consort Yu waits for both hands before weaving her skill into a camp attac
   assert.ok(u.cd[0]>g.time)
   assert.ok(!g.shots.some(s=>s.u===u&&s.launch))
 })
+
+test('both starting junglers clear the boars on the crossing and reach level four with both buffs',()=>{
+  const g=new Match(heroes[0],{arcana:{}})
+  const junglers=g.heroes.filter(h=>h.hero.lane==='Jungle')
+  assert.equal(junglers.length,2)
+  const times=new Map()
+  for(let i=0;i<90*30&&times.size<2;i++){
+    g.tick(1/30)
+    for(const u of junglers)if(u.level>=4&&!times.has(u)){
+      assert.ok(g.camps.filter(c=>c.side===u.team&&['boar','piglet'].includes(c.buff)).every(c=>c.life>1))
+      assert.ok(u.azure>g.time&&u.crimson>g.time)
+      times.set(u,g.time)
+    }
+  }
+  for(const u of junglers)assert.ok(times.get(u)>=75&&times.get(u)<=90,u.hero.name)
+})

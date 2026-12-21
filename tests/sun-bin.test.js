@@ -75,7 +75,8 @@ test('Time Bomb can miss and Time Lapse deploys at maximum distance if dodged',(
   assert.equal(e.hp,6000)
   e.y=50
   g.tick(5.01)
-  assert.equal(e.hp,4500)
+  assert.equal(e.taken,1500)
+  assert.equal(e.hp,4500+e.hero.regen)
   assert.equal(g.timeFields.length,0)
 })
 
@@ -94,7 +95,8 @@ test('Time Lapse interrupts a vulnerable channel and the second blast stays at i
   e.y=76
   g.hurt(g.heroes[6],p,1e6)
   g.tick(5.01)
-  assert.equal(e.hp,5250)
+  assert.equal(e.taken,750)
+  assert.equal(e.hp,5250+e.hero.regen)
   assert.equal(m.hp,1750)
 })
 

@@ -62,7 +62,7 @@ test('Recovery has five pulses, separate cooldown and respects reduced healing',
   assert.equal(p.commonReady,30)
   assert.equal(g.recover(p),false)
   step(151)
-  assert.ok(Math.abs(p.hp-(1500+p.max*.075))<.01)
+  assert.ok(Math.abs(p.hp-(1500+p.max*.075+p.hero.regen*.5))<.01)
   assert.ok(Math.abs(p.mana-p.maxMana*(.15+.005*g.time))<.01)
   assert.deepEqual(cues,['recovery'])
   g.time=60
@@ -78,7 +78,7 @@ test('an incoming hit interrupts Recovery even through a shield without refundin
   g.hurt(e,p,100)
   assert.equal(p.recoverUntil,0)
   step(150)
-  assert.equal(p.hp,hp)
+  assert.equal(p.hp,hp+p.hero.regen)
   assert.equal(p.recoveryReady,60)
 })
 
@@ -134,4 +134,36 @@ test('healing visuals respect vision, interruptions and recipient lives',async()
   assert.ok(pulseVisible(heal,visible))
   p.life++
   assert.equal(pulseVisible(heal,visible),false)
+})
+
+test('natural recovery pays once per five seconds regardless of simulation step size',()=>{
+  for(const [id,value] of [[142,47],[169,41],[174,36],[112,42],[105,78]]){
+    const {g,p,step,cues}=arena(id)
+    p.combatUntil=40
+    step(149)
+    assert.equal(p.hp,1500)
+    step(1)
+    assert.equal(p.hp,1500+value)
+    step(1)
+    assert.equal(p.hp,1500+value)
+    g.tick(10)
+    assert.equal(p.hp,1500+3*value)
+    assert.equal(p.healing,0)
+    assert.deepEqual(cues,[])
+  }
+})
+
+test('natural recovery combines with Arcana before anti-heal and cannot revive or overheal',()=>{
+  const {g,p,step}=arena()
+  p.bonus.regen=50
+  p.imperil=6
+  step(150)
+  assert.ok(Math.abs(p.hp-(1500+97*.65))<1e-8)
+  p.hp=p.max-1
+  g.tick(5)
+  assert.equal(p.hp,p.max)
+  p.hp=0
+  p.deadUntil=20
+  g.tick(5)
+  assert.equal(p.hp,0)
 })

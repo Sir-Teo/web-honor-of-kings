@@ -41,7 +41,8 @@ export function wouldReset(camp,hero){
 }
 
 const golemHP=6000
-const openingRoute=['azure','lizard','cheetah','crimson','firebeak']
+// Clear the boars on the crossing so the second buff is fresh for a side-lane fight.
+const openingRoute=['azure','lizard','cheetah','boar','crimson','firebeak']
 
 // Species, display name, estimated base health, attack, gold and XP.
 // Keep the solo lizard's camp economy together after removing the hatchling.

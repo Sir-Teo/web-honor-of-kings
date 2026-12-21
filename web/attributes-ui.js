@@ -21,13 +21,14 @@ function equipment(unit){
 }
 
 function stats(u){
-  const {armor=0,resist=0,speed=0,crit,critDamage,pierce,penetration,attack,move,swift,health,mana,amplify,magic,cdr,...other}=u.bonus
+  const {armor=0,resist=0,speed=0,crit,critDamage,pierce,penetration,attack,move,swift,health,mana,amplify,magic,cdr,regen,...other}=u.bonus
   const base=attributes(u.hero,u.level)
   const rows=new Map()
   function row(name,value,bonus=0,suffix=''){
     rows.set(name,{value,bonus,suffix,total:value+bonus})
   }
   row('Max HP',base.hp,u.max-base.hp)
+  row('HP per 5s',u.hero.regen,regen)
   if(base.mana)row('Max mana',base.mana,u.maxMana-base.mana)
   row('Physical attack',base.atk,u.atk-base.atk)
   row('Physical defense',base.armor,armor)

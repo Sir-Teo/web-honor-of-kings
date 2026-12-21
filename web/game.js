@@ -1,3 +1,5 @@
+import {matchSecond} from './match-clock.js'
+import {healthRegen} from './progression.js'
 import {canResumeLane,lanePlan,regroup,towerFarm} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
@@ -1695,6 +1697,8 @@ export class Match{
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     if(this.practice)refreshPractice(this)
+    // Count five-second boundaries once, even after a long frame or replay step.
+    const regenTicks=Math.floor(matchSecond(this.time+dt)/5)-Math.floor(matchSecond(this.time)/5)
     const income=this.practice?dt*3:passiveGold(this.time,this.time+dt)
     const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
     sampleControl(this,dt)
@@ -1928,7 +1932,7 @@ export class Match{
           u.step=u.team?7:1;u.route=u.leg=null
           if(u.landedAt===t)this.effect('ring',u,u,'#75eaff',.5,2.5)
         }
-        if(u.bonus?.regen)restore(this,u,u.bonus.regen*dt/5)
+        if(regenTicks&&u.hp<u.max)restore(this,u,healthRegen(u)*regenTicks,null,false)
         if(u.magicItems?.has(1226)){
           restore(this,u,u.max*dt*(u.mana>=u.maxMana?.01:.005),null,false)
           u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)

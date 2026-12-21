@@ -1,3 +1,4 @@
+import {healthRegen} from './progression.js'
 import {buildMovePoints} from './movement.js'
 import {reportUnit} from './skill-preview.js'
 import {attackRate,attackInterval} from './attack-speed.js'
@@ -32,6 +33,7 @@ export function reportAttributes(record){
       'Critical damage':percent(criticalMultiplier(u)),
       'Cooldown reduction':percent(1-cooldownFactor(u)),
       'Max HP':display(u.max),
+      'HP per 5s':display(healthRegen(u)),
       'Max mana':u.maxMana?display(u.maxMana):'—',
       'Physical defense':display(defense(u,0,false)),
       'Magic defense':display(defense(u,0,true)),

@@ -1,3 +1,4 @@
+import {healthRegen} from './progression.js'
 import {movementScale} from './movement.js'
 import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
@@ -98,6 +99,7 @@ function stats(g){
   if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+(p.bomb.until-g.time).toFixed(1)+'s'])
   if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+(p.flux.until-g.time).toFixed(1)+'s'])
   if(pending)list.push(['Time Flux healing',Math.round(pending)+' HP expected'])
+  list.push(['HP per 5s',healthRegen(p)])
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])

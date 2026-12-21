@@ -151,7 +151,8 @@ test('meteor storm prioritizes heroes, halves repeats and caps hits per enemy at
   assert.equal(minion.hp,minion.max)
   assert.equal(e.hp,e.max-1250)
   for(let i=0;i<130;i++)g.tick(1/30)
-  assert.equal(e.hp,e.max-1250)
+  assert.equal(e.taken,1250)
+  assert.equal(e.hp,e.max-1250+e.hero.regen)
   assert.equal(minion.hp,minion.max-1250)
 })
 

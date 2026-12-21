@@ -57,7 +57,8 @@ test('Time Flux restores actual damage after shields and time bomb detonates onc
   g.useCommon(e)
   assert.equal(e.hp,hp-775)
   g.tick(3.2)
-  assert.equal(e.hp,hp-775)
+  assert.equal(e.taken,775)
+  assert.equal(e.hp,hp-775+e.hero.regen)
 })
 
 test('Kaizer armor activates after windup, blocks hits and expires on time or death',()=>{

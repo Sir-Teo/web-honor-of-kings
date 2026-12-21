@@ -37,3 +37,6 @@ export function attributes(hero,level){
     resist:75+Math.round(resist*n)
   }
 }
+
+// HP restored per five seconds. Keep passive skills and temporary effects separate.
+export const healthRegen=u=>u.hero.regen+(u.bonus?.regen||0)

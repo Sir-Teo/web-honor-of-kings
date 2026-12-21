@@ -62,7 +62,7 @@ test('critical damage and recovery use the equipped page in a prepared match',()
   const tank=g.heroes.find(h=>h.hero.id===105)
   Object.assign(tank,{x:50,y:50,hp:2000,combatUntil:10})
   for(let i=0;i<150;i++)g.tick(1/30)
-  assert.ok(Math.abs(tank.hp-2050)<1e-6)
+  assert.ok(Math.abs(tank.hp-(2000+tank.hero.regen+50))<1e-6)
 })
 
 test('prepared teams finish a match with a full page per player',()=>{

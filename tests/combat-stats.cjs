@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[844,390,true],[1280,720,false],[390,844,true],[320,568,true]]){
       const p=await browser.newPage({hasTouch,viewport:{width,height}})
@@ -50,6 +50,7 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/combat-stats-'+width+'.jpg',animations:'disabled'})
       assert.equal(values.fits,true)
       assert.equal(values.columns,width>=600?2:1)
+      assert.equal(values['HP per 5s'],'55')
       assert.equal(values['Move speed'],String(walk))
       assert.equal(values['Attack interval'],interval.toFixed(2)+'s')
       assert.equal(values['Attack speed reduction'],'20%')

@@ -154,7 +154,8 @@ test('orbit applies exactly five physical hits',()=>{
   for(let i=0;i<5;i++)g.tick(i?1:.01)
   assert.equal(v.hp,5000-5*(145+.8*u.atk))
   g.tick(1)
-  assert.equal(v.hp,5000-5*(145+.8*u.atk))
+  assert.equal(v.taken,5*(145+.8*u.atk))
+  assert.equal(v.hp,5000-v.taken+v.hero.regen)
 })
 test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',()=>{
   const {g,u,v}=setup()
@@ -186,7 +187,8 @@ test('Excalibur needs a visible hero, locks by aim and leaves its seal behind',(
   assert.equal(seal.duration,5)
   for(let i=0;i<5;i++)g.tick(1)
   assert.ok(!g.fx.includes(seal))
-  assert.equal(other.hp,4200-5*85)
+  assert.equal(other.taken,800+5*85)
+  assert.equal(other.hp,4200-5*85+other.hero.regen)
   assert.equal(m.hp,2000-5*85)
 })
 test('Excalibur tracks its chosen hero through movement until the sword lands',()=>{
