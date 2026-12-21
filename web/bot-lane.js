@@ -8,7 +8,7 @@ import {basicReady} from './attack-speed.js'
 import {dist} from './kits.js'
 import {targetable} from './targeting.js'
 import {focusBonus} from './score-signals.js'
-import {covered} from './structures.js'
+import {covered,towerHitScale} from './structures.js'
 import {laneShareRadius} from './farming.js'
 
 // Pick from visible lane units only. A team order, a nearby dive or a
@@ -105,6 +105,24 @@ export function laneDew(g,u){
   if(g.heroes.some(h=>h.hp&&h.team!==u.team&&!g.concealed(h,u.team)&&
     (dist(h,drop.tower)<=drop.tower.range||Math.min(dist(h,u),dist(h,drop))<=Math.max(8,h.range+2))))return
   return drop
+}
+
+// A retreating laner can hold the edge of reward range for an incoming
+// tower kill. Keep the usual Recall timer and leave as soon as it is safe.
+export function holdTowerShare(g,u){
+  if(g.practice||g.time>=240||u.lastFight>g.time-.5||u.roam||u.hero.lane==='Jungle'||
+    u.hero.lane==='Roaming'||opponentLevel(g,u)==='Easy')return false
+  const d=g.defenses.find(d=>d.team===u.team&&d.lane===u.lane&&d.tier===3&&d.hp)
+  if(!d||d.stun>g.time||dist(u,d)>6||dist(u,u.spawn)>dist(d,u.spawn)-2)return false
+  const m=d.focus
+  if(m?.kind!=='minion'||m.flight||!targetable(m,g.time)||dist(m,d)>d.range)return false
+  const gap=laneShareRadius-dist(m,u)
+  if(gap<0||gap>.3||g.concealed(m,u.team))return false
+  const bolt=g.shots.find(s=>!s.done&&s.u===d&&s.v===m&&s.life===m.life)
+  if(!bolt&&d.next>g.time+.5||m.hp>(bolt?.damage??d.atk)*towerHitScale(m))return false
+  if(g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life))return false
+  return !g.heroes.some(h=>h.hp&&h.team!==u.team&&
+    (dist(h,d)<=d.range||dist(h,u)<=Math.max(12,h.range+3))&&!g.concealed(h,u.team))
 }
 
 // A retreat can start before Healing Dew has paid all five pulses. Recheck

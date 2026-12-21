@@ -121,6 +121,36 @@ test('a regrouping hero steps back inside XP range during Dew or Recovery withou
   }
 })
 
+test('a retreating marksman holds reward range only for a safe imminent tower finish',()=>{
+  for(const mode of ['clear','bolt','diver','fresh hit','incoming','hidden','outside','forward','disabled','lost','healthy','siege','delayed','wrong focus']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    const m=creep(mode==='outside'?59.2:58.8,mode==='healthy'?900:100)
+    Object.assign(tower,{x:mode==='forward'?50:52,y:50,focus:m})
+    Object.assign(u,{hp:u.max*.15,lastFight:mode==='fresh hit'?g.time:g.time-1,retreat:true,recoveryReady:100})
+    enemy.x=mode==='diver'?60:80
+    if(mode==='incoming')g.shots.push({v:u,life:u.life,u:enemy,damage:30})
+    if(mode==='disabled')tower.stun=90
+    if(mode==='lost')tower.hp=0
+    if(mode==='wrong focus')tower.focus=enemy
+    if(mode==='siege')Object.assign(m,{siege:true,hp:400})
+    if(mode==='delayed'||mode==='bolt')tower.next=g.time+.9
+    if(mode==='bolt')g.shots.push({v:m,life:m.life,u:tower,damage:510})
+    g.concealed=h=>h===m&&mode==='hidden'
+    const before=dist(m,u)
+    g.bot(u,1/30)
+    assert.equal(u.recall,0,mode)
+    if(mode==='clear'||mode==='bolt'){
+      assert.equal(dist(m,u),before)
+      g.hurt(tower,m,500)
+      assert.equal(u.gold,42)
+      assert.equal(u.xp,65)
+      g.bot(u,1/30)
+    }
+    assert.ok(dist(m,u)>before,mode)
+  }
+})
+
 test('a recovering laner interrupts its own Recall only for a safe wave beneath its outer tower',()=>{
   for(const mode of ['dew','shared','recovery','hidden','enemy','hp','mana','missing','expired','late','nimbus','other lane']){
     const {g,u,enemy,creep}=lane()

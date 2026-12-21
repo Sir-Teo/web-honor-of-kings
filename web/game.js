@@ -3,7 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,holdTowerShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1596,6 +1596,7 @@ export class Match{
       if(low&&!clearing&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
       if(drop||u.retreat){
         if(u.retreat)stealSpeed(this,u)
+        if(!drop&&!safe&&holdTowerShare(this,u))return
         if(!drop&&safe){
           const duration=u.hero.id===167?Math.min(recallDuration,nimbusDelay+nimbusTime(dist(u,u.spawn))):recallDuration
           if(fasterToRecall(u,this.walkSpeed(u,dir(u,u.spawn)),duration)&&
