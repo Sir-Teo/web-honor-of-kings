@@ -20,7 +20,7 @@ test('Garuda arrows pierce nearby targets and the full volley is exactly 90 shot
   const m=g.add(1,'minion',{x:57,y:50},2000,0,0)
   g.attack(p,e)
   assert.equal(e.hp,e.max)
-  g.tick(.32)
+  g.tick(.38)
   assert.equal(m.hp,2000-287)
   assert.equal(e.hp,e.max-287)
   assert.ok(g.cast(p,2))
@@ -367,13 +367,16 @@ test('escaping the fist or interrupting Devara denies Resolve and preserves the 
   }
 })
 
-test('Garuda releases from the moving rig, pierces point blank and keeps the eleven-unit limit',()=>{
+test('Garuda releases from the moving rig, pierces point blank and keeps the 11.5-unit leading edge',()=>{
   const {g,p,e}=duel(110)
   e.x=50.8
-  const far=g.add(1,'minion',{x:61.7,y:50},5000,0,0)
+  const edge=g.add(1,'minion',{x:62,y:50},5000,0,0)
+  const far=g.add(1,'minion',{x:62.01,y:50},5000,0,0)
   for(let n=1;n<=3;n++){
     g.attack(p,e)
     const f=g.feathers[0],before=e.hp
+    assert.equal(f.side,[-.35,.5,.075][n-1])
+    assert.equal(f.width,n===2?1.1:1)
     const {rows}=JSON.parse(readFileSync('web/assets/110-atk'+n+'.json'))
     assert.equal(rows.length-2,f.hand[1])
     g.tick(f.release-g.time-.001)
@@ -383,6 +386,7 @@ test('Garuda releases from the moving rig, pierces point blank and keeps the ele
     assert.ok(f.x>51&&e.hp<before)
     assert.ok(g.fx.some(a=>a.kind==='featherRelease'&&a.p.x>51))
     g.tick(.4)
+    assert.equal(edge.hp,5000-287*n)
     assert.equal(far.hp,far.max)
     assert.equal(g.feathers.length,0)
     g.time=p.next;p.x=50
@@ -399,9 +403,9 @@ test('the visible feather starts at its ring and reaches the centerline at the e
     const {flight}=dart
     assert.ok(Math.hypot(flight.x-ring.p.x,flight.y-ring.p.y,flight.height-ring.height)<1e-8)
     const left=dart.left
-    g.tick(left/72)
+    g.tick(left/50)
     assert.ok(Math.abs(flight.height-(ring.height+1.2)/2)<1e-8)
-    g.tick(left/72)
+    g.tick(left/50)
     assert.ok(Math.hypot(flight.x-dart.x,flight.y-dart.y,flight.height-1.2)<1e-8)
     assert.equal(g.feathers.length,0)
     g.time=p.next
@@ -412,10 +416,10 @@ test('only an unreleased basic feather is stopped by stun or death',()=>{
   for(const release of [true,false])for(const die of [true,false]){
     const {g,p,e}=duel(110)
     g.attack(p,e)
-    if(release)g.tick(.09)
+    if(release)g.tick(g.feathers[0].release)
     if(die)g.hurt(e,p,1e6)
     else p.stun=1
-    g.tick(.4)
+    g.tick(.6)
     assert.equal(e.hp<e.max,release)
     assert.equal(g.feathers.length,0)
   }

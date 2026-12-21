@@ -1,5 +1,5 @@
 import {beamGuard} from './beam.js'
-import {rangedHeight} from './ranged.js'
+import {rangedPoint,rangedHeight} from './ranged.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {shape} from './aim.js'
@@ -33,9 +33,10 @@ export async function flameModels(scene,game,camera){
     const t=game.time,team=game.player.team
     for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
+      const point=rangedPoint(shot)
       const ball=balls.take()
-      ball.position.set(shot.x,rangedHeight(shot),shot.y)
-      ball.rotation.set(0,Math.atan2(shot.v.x-shot.x,shot.v.y-shot.y),flight.time*11,'YXZ')
+      ball.position.set(point.x,rangedHeight(shot),point.y)
+      ball.rotation.set(0,Math.atan2(shot.v.x-point.x,shot.v.y-point.y),flight.time*11,'YXZ')
       ball.scale.setScalar(2.8)
     }
     for(const p of flight.fireballs)

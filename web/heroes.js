@@ -112,6 +112,7 @@ export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 export function basicAttacks(id){
   if(id===537)return thunderClips
   if(id===169)return ['Atk1']
+  if(id===152)return ['Atk1','Atk2']
   // The hammer slam uses Atk3. Atk4 carries the ordinary attack event.
   if(id===117)return ['Atk1','Atk2','Atk4']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']
@@ -126,11 +127,11 @@ export function nextSwing(u,t,sequence=basicAttacks(u.hero.id)){
   return u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
 }
 export function attackClips(id){
-  if(id===117)return ['Atk1','Atk2','Atk3','Atk4']
+  if(id===117||id===152)return ['Atk1','Atk2','Atk3','Atk4']
   const base=basicAttacks(id)
   if(id===169)return [...base,'Atk2']
   if(id===105)return [...base,'Atk1_Suit','Atk_Suit']
-  if(criticalClips.has(id)||id===174||id===152)return [...base,'Atk4']
+  if(criticalClips.has(id)||id===174)return [...base,'Atk4']
   return base
 }
 export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'Spell2_1':[110,123,142].includes(h.id)&&i===2?'Spell3_1':h.id===105&&i>0?'Spell'+(i+1)+'_Suit':'Spell'+(i+1)

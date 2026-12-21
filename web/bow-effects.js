@@ -1,4 +1,4 @@
-import {rangedHeight,rangedRise} from './ranged.js'
+import {rangedPoint,rangedHeight,rangedRise} from './ranged.js'
 import {drawAfterglow} from './afterglow.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
@@ -60,14 +60,15 @@ export async function bowEffects(scene,game){
     const team=game.player.team
     for(const shot of flight.shots){
       if(shot.launch||!shot.bow||!visible(shot)||!inSight(game,shot,team))continue
-      const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
+      const point=rangedPoint(shot)
+      const dx=shot.v.x-point.x,dy=shot.v.y-point.y,d=Math.hypot(dx,dy)||1
       const yaw=Math.atan2(dx,dy),size=shot.secondary?.76:1
       const count=shot.enhanced?1:0
       const slope=Math.atan2(rangedRise(shot),d)
       const lead=.87*size*Math.cos(slope),lift=.87*size*Math.sin(slope)
       for(let i=-count;i<=count;i++){
         const spread=i*Math.min(.62*size,d*.24,shot.travel*.42)
-        const x=shot.x-dy/d*spread,z=shot.y+dx/d*spread,y=rangedHeight(shot)+spread*.32
+        const x=point.x-dy/d*spread,z=point.y+dx/d*spread,y=rangedHeight(shot)+spread*.32
         const arrow=arrows.take()
         arrow.position.set(x,y,z)
         arrow.rotation.set(-slope,yaw,0,'YXZ')

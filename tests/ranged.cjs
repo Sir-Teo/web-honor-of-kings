@@ -51,11 +51,11 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.game)
       assert.equal(await p.evaluate(()=>window.stage?active().length:0),0)
-      await p.evaluate(()=>step(.16))
+      await p.evaluate(()=>step(.19))
       await p.waitForFunction(()=>window.stage&&active().length===5)
       assert.deepEqual(await p.evaluate(()=>active().map(m=>m.name).sort()),names.slice().sort())
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranged'+width+'.jpg'})
-      await p.evaluate(()=>step(.35))
+      await p.evaluate(()=>step(.65))
       await p.waitForFunction(()=>!active().length)
       // Replay the same shot with sight lost on opposite sides of release.
       for(const released of [false,true]){
@@ -76,7 +76,7 @@ async function run(){
         await p.waitForFunction(n=>active().length===n,Number(released))
         assert.equal(await p.evaluate(()=>game.lockedHero()),null)
         assert.equal(await p.evaluate(()=>game.shots.length),Number(released))
-        await p.evaluate(()=>step(.4))
+        await p.evaluate(()=>step(.6))
         await p.waitForFunction(()=>!active().length)
         assert.equal(await p.evaluate(()=>victim.hp<before),released)
       }

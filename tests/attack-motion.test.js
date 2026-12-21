@@ -143,6 +143,7 @@ test('Devara connects partway through the fourth 30 Hz step and walks for its re
 test('Hou Yi resumes walking at the action release with frame six held through the firing tick',()=>{
   for(const triple of [false,true]){
     const {g,u,v}=scene(heroes.find(h=>h.id===169))
+    v.x=56
     if(triple)Object.assign(u,{chastise:3,chastiseUntil:2,multi:3})
     const release=.2/(triple?1.16:1.1)
     g.attack(u,v)
@@ -158,6 +159,6 @@ test('Hou Yi resumes walking at the action release with frame six held through t
     assert.ok(Math.abs(frame()-6)<1e-8)
     g.tick(1/30)
     assert.ok(frame()>6)
-    assert.ok(Math.abs(attackFraction(u,u.busy)-1)<1e-8)
+    assert.ok(Math.abs(attackFraction(u,u.swingMotion.poseEnd??u.busy)-1)<1e-8)
   }
 })

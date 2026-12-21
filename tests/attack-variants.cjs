@@ -52,7 +52,8 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.clips?.[0]==='Atk2')
       const clips=await p.evaluate(()=>clips)
-      for(const i of [1,2,3,5,6,7,8])assert.equal(clips[i],'Atk4','slot '+i)
+      assert.equal(clips[6],'Atk3')
+      for(const i of [1,2,3,5,7,8])assert.equal(clips[i],'Atk4','slot '+i)
       await p.evaluate(()=>{
         const h=game.heroes
         h[3].armorUntil=20

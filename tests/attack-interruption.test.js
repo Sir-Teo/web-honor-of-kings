@@ -23,7 +23,7 @@ test('a skill takes over an ordinary swing only before contact or release',()=>{
     const hit=v.hp<v.max
     assert.equal(hit,id===166&&after)
     assert.ok(g.cast(u,0,away))
-    for(let n=0;n<12;n++)g.tick(1/30)
+    for(let n=0;n<20;n++)g.tick(1/30)
     assert.equal(v.hp<v.max,after,u.hero.name+' after='+after)
   }
 })
@@ -34,7 +34,7 @@ test('rejected casts leave the basic attack and its interval intact',()=>{
   const next=u.next
   u.mana=0
   assert.equal(g.cast(u,0,away),false)
-  for(let n=0;n<12;n++)g.tick(1/30)
+  for(let n=0;n<20;n++)g.tick(1/30)
   assert.ok(v.hp<v.max)
   assert.equal(u.next,next)
 })
@@ -49,7 +49,7 @@ test('a cast between Consort Yu’s two releases only cancels the second bolt',(
   assert.ok(g.shots.find(s=>s.dryad)?.launch)
   assert.ok(g.cast(u,1))
   assert.deepEqual(g.shots,[primary])
-  for(let n=0;n<12;n++)g.tick(1/30)
+  for(let n=0;n<20;n++)g.tick(1/30)
   assert.ok(v.hp<v.max)
   assert.ok(!v.dryadStacks)
 })
@@ -86,7 +86,7 @@ test('charged icicles still fire when a spell takes over the pose',()=>{
   assert.equal(g.shots.length,3)
   assert.ok(g.cast(u,0,away))
   assert.equal(g.shots.length,3)
-  for(let n=0;n<15;n++)g.tick(1/30)
+  for(let n=0;n<17;n++)g.tick(1/30)
   assert.ok(v.hp<v.max)
   assert.equal(g.shots.length,0)
 })

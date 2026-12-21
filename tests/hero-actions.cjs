@@ -52,7 +52,7 @@ async function main(){
           const passive={
             Ying:['Spell4_Idle|Spell5|Spell6','Spear Will – Sweeping Fire'],
             'Luban No.7':['Atk3','Suppressive Fire'],'Hou Yi':['Atk2','Chastising Shot'],
-            'Consort Yu':['Atk4','Blessing of the Dryads'],'Wang Zhaojun':['Atk4','Frozen Heart'],
+            'Consort Yu':['Atk4','Blessing of the Dryads'],'Wang Zhaojun':['Atk3','Frozen Heart'],
             Wukong:['Atk4_2','The Great Sage'],'Dian Wei':['Atk[123]','Mounting Rage']
           }[name]
           if(passive&&new RegExp('^'+passive[0]+'$').test(action)){

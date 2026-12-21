@@ -481,9 +481,10 @@ function draft(library=false,setup){
     const starCombo=pick.id===538&&skillSlot===2
     const yu=pick.id===174&&(skillSlot===0||skillSlot===2)
     const song=pick.id===184&&(skillSlot===0||skillSlot===2)
-    // The last streak leaves the screen just as Atk3 ends. Ease back
-    // on the resting pose without slowing the gun or looping the clip.
-    const settle=pick.id===112&&skillSlot==null&&attackIndex===2?.25:0
+    // Keep Luban's last streak and Cai Yan's hit flash on screen through
+    // the end of the effect without slowing or looping the attack.
+    const settle=skillSlot!=null?0:pick.id===112&&attackIndex===2?.25:
+      pick.id===184&&attackIndex===3?.2:0
     while(preview){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length

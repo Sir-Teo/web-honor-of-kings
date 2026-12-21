@@ -100,7 +100,7 @@ test('a real critical projectile uses the critical curve, shields hide zeros and
   Object.assign(p,{x:50,y:50,bonus:{crit:100}})
   Object.assign(v,{x:54,y:50})
   g.attack(p,v)
-  g.tick(.3)
+  g.tick(.31)
   assert.ok(g.fx.some(f=>f.key==='physicalCrit'))
   g.fx=[]
   p.shield=1000

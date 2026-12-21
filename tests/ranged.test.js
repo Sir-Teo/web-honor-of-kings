@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {attackFraction} from '../web/attack-motion.js'
-import {rangedHeight,rangedRise,yuPoint} from '../web/ranged.js'
+import {rangedHeight,rangedRise,rangedPoint} from '../web/ranged.js'
 
 function scene(id){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player
@@ -22,8 +22,19 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
     for(let n=1;n<=([169,112].includes(id)?2:3);n++){
       if(id===169&&n===2)u.multi=10
       g.attack(u,v)
-      assert.equal(u.action,id===152&&n===3?'Atk4':'Atk'+n)
-      const shot=g.shots[0],{origin,at}=shot.launch
+      assert.equal(u.action,'Atk'+n)
+      const shot=g.shots[0]
+      if(shot.ice){
+        assert.equal(shot.launch,null)
+        assert.ok(Math.abs(attackFraction(u,g.time)*38-7)<1e-6)
+        g.tick(.85)
+        assert.ok(v.hp<v.max)
+        assert.equal(g.shots.length,0)
+        g.time=u.next
+        count++
+        continue
+      }
+      const {origin,at}=shot.launch
       const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-'+u.action.toLowerCase()+'.json'))
       assert.equal(rows.length-2,origin[1])
       assert.ok(Math.abs(attackFraction(u,at)*(rows.length-2)-origin[0])<1e-6)
@@ -34,13 +45,13 @@ test('25 firing motions use the APK sample timeline and spawn from the moving ca
       g.tick(.002)
       assert.equal(v.hp,hp)
       assert.equal(shot.launch,null)
-      const p=yuPoint(shot)
+      const p=rangedPoint(shot)
       // The hand and collider converge on the same target over the flight.
-      const step=id===174?.03:shot.speed*.001+.0001
+      const step=shot.speed*.001*1.5
       assert.ok(Math.abs(p.x-u.x-origin[2])<=step)
       assert.ok(Math.abs(p.y-u.y+origin[3])<=step)
       assert.ok(Math.abs(rangedHeight(shot)-(origin[4]+.08))<.02)
-      g.tick(.45)
+      g.tick(.65)
       assert.ok(v.hp<hp)
       assert.equal(g.shots.length,0)
       g.time=u.next
@@ -55,12 +66,12 @@ test('stuns, deaths and respawns cancel pending volleys but never recall release
     u=>u.stun=1,u=>u.hp=0,u=>u.life++
   ]){
     const {g,u,v}=scene(id)
-    Object.assign(u,{hits:2,nextBolt:0,chastise:3,chastiseUntil:3,multi:5})
+    Object.assign(u,{hits:0,nextBolt:0,chastise:3,chastiseUntil:3,multi:5})
     g.attack(u,v)
     const release=Math.max(...g.shots.map(s=>s.launch.at))
     if(when==='after')g.tick(release+.001)
     interrupt(u)
-    g.tick(.5)
+    g.tick(.6)
     assert.equal(v.hp<v.max,when==='after')
     assert.equal(g.shots.length,0)
   }
@@ -88,7 +99,8 @@ test('Sun Bin and Cai Yan use distinct critical releases without changing the ne
     assert.equal(u.action,'Atk4')
     assert.equal(g.shots.length,1)
     assert.equal(g.shots[0].damage,u.atk*2)
-    assert.equal(g.shots[0].launch.at,.5/1.05*frame/last)
+    assert.ok(Math.abs(g.shots[0].launch.at-.2/1.05)<1e-8)
+    assert.ok(Math.abs(attackFraction(u,g.shots[0].launch.at)-frame/last)<1e-8)
     g.tick(u.next-g.time)
     u.bonus.crit=0
     g.attack(u,v)
@@ -96,13 +108,19 @@ test('Sun Bin and Cai Yan use distinct critical releases without changing the ne
   }
 })
 
-test('Wang Zhaojun cycles three normal motions around her triple icicles',()=>{
+test('Wang Zhaojun cycles two normal motions around her triple icicles',()=>{
   const {g,u,v}=scene(152)
-  for(const n of [1,2,4,3,1,4]){
+  for(const n of [1,2,3,1,2,3]){
     g.attack(u,v)
     assert.equal(u.action,'Atk'+n)
-    assert.equal(g.shots.length,n===4?3:1)
-    if(n===4)for(const shot of g.shots)assert.deepEqual(shot.launch.origin.slice(0,2),[7,47])
+    assert.equal(g.shots.length,n===3?3:1)
+    if(n===3){
+      assert.equal(g.shots[0].launch,null)
+      for(const [i,shot] of g.shots.slice(1).entries()){
+        assert.deepEqual(shot.launch.origin.slice(0,2),[7,38])
+        assert.ok(Math.abs(shot.launch.at-g.time-.1*(i+1)/1.05)<1e-8)
+      }
+    }
     g.tick(.85)
   }
 })
@@ -115,18 +133,18 @@ test('homing shots adjust slope without jumping or changing planar impact time a
     g.tick(shot.launch.at)
     const start=rangedHeight(shot)
     assert.equal(shot.travel,0)
-    g.tick(shot.distance*.4/shot.speed)
+    g.tick((shot.distance-shot.hitRadius)*.4/shot.speed)
     const before=rangedHeight(shot)
     assert.ok(Math.abs(before-(start*.6+.7*.4))<1e-8)
     v.x+=delta
     v.y+=1
     assert.equal(rangedHeight(shot),before)
     assert.ok(Math.abs(before+rangedRise(shot)-.7)<1e-8)
-    const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
+    const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)-shot.hitRadius
     const flight=remaining/shot.speed
     g.tick(flight*.5)
     assert.ok(Math.abs(rangedHeight(shot)-(before+.7)/2)<1e-8)
-    assert.ok(Math.abs(shot.travel-(shot.distance*.4+remaining*.5))<1e-8)
+    assert.ok(Math.abs(shot.travel-((shot.distance-shot.hitRadius)*.4+remaining*.5))<1e-8)
     g.tick(flight*.5-.0001)
     assert.equal(v.hp,hp)
     g.tick(.0002)
@@ -171,4 +189,47 @@ test('the second bolt survives a stun between detachment and motion and both sho
   g.tick(.2)
   assert.ok(v.hp<hp)
   assert.equal(g.shots.length,0)
+})
+
+test('the leading edges of eight homing profiles hit at their APK travel times',()=>{
+  for(const [id,speed,forward] of [
+    [106,12,0],[109,12,.2],[112,30,1],[118,40,1],
+    [142,12,0],[152,12,1],[169,18,.8],[184,14,0]
+  ])for(const rate of [1,2,3]){
+    const {g,u,v}=scene(id)
+    u.baseSpeed=0
+    u.bonus.speed=100*(rate-1)
+    g.attack(u,v)
+    const shot=g.shots[0]
+    assert.ok(Math.abs(shot.launch.at-.2/rate)<1e-8)
+    assert.ok(Math.abs(u.busy-.35/rate)<1e-8)
+    u.bonus.speed=0
+    g.tick(shot.launch.at)
+    assert.equal(shot.speed,speed)
+    assert.equal(shot.hitRadius,1)
+    assert.equal(shot.x,50+forward)
+    assert.equal(shot.y,50)
+    g.tick((8-forward-1)/speed-.0001)
+    assert.equal(v.hp,v.max)
+    assert.ok(Math.abs(rangedPoint(shot).x-v.x)<.01)
+    g.tick(.0002)
+    assert.ok(v.hp<v.max)
+    assert.equal(g.shots.length,0)
+  }
+})
+
+test('stunning Wang after each release stops only icicles still in her hand',()=>{
+  for(const count of [1,2,3]){
+    const {g,u,v}=scene(152)
+    u.hits=2
+    u.baseSpeed=0
+    g.attack(u,v)
+    const damage=g.shots[0].damage
+    g.tick((count-1)*.1+.001)
+    assert.equal(g.shots.filter(s=>!s.launch).length,count)
+    u.stun=g.time+1
+    g.tick(.8)
+    assert.equal(v.max-v.hp,count*damage)
+    assert.equal(g.shots.length,0)
+  }
 })

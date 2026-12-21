@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {rangedHeight,rangedRise} from './ranged.js'
+import {rangedPoint,rangedHeight,rangedRise} from './ranged.js'
 import {inSight} from './vision.js'
 
 // Pair the prefab geometry with visually matching textures from the APK.
@@ -33,8 +33,9 @@ export async function rangedEffects(scene,game,camera){
     for(const shot of flight.shots){
       const id=shot.u.hero?.id
       if(!pools[id]||shot.launch||!visible(shot)||!inSight(game,shot,game.player.team))continue
-      const mesh=pools[id].take(),dx=shot.v.x-shot.x,dz=shot.v.y-shot.y
-      mesh.position.set(shot.x,rangedHeight(shot),shot.y)
+      const point=rangedPoint(shot)
+      const mesh=pools[id].take(),dx=shot.v.x-point.x,dz=shot.v.y-point.y
+      mesh.position.set(point.x,rangedHeight(shot),point.y)
       if(id===112){
         // Crossed streaks run along the local X axis.
         mesh.quaternion.setFromUnitVectors(axis,dir.set(dx,rangedRise(shot),dz).normalize())

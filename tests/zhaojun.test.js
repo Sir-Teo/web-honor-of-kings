@@ -113,7 +113,11 @@ test('the third attack sends three separate icicles with level and magic scaling
   u.hits=2
   g.attack(u,e)
   assert.deepEqual(g.shots.map(s=>[s.ice,s.damage,s.offset]),[[true,144,-1],[true,144,0],[true,144,1]])
-  step(8)
+  step(5)
+  assert.equal(e.max-e.hp,144)
+  step(3)
+  assert.equal(e.max-e.hp,288)
+  step(3)
   assert.equal(e.max-e.hp,432)
   assert.ok(e.frostEnd>g.time)
 })

@@ -71,7 +71,7 @@ export function bowAttack(g,u,target,{power,critical,arrows,swingPower}){
     const secondary=v!==target,building=v.kind==='tower'||v.kind==='base'
     const split=secondary&&!building?arrows.map(a=>({...a,damage:a.damage/2})):arrows
     const damage=building?bowPower(swingPower,enhanced,secondary):secondary?power/2:power
-    g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,speed:32,bow:true,volley,enhanced,
+    g.shots.push(rangedShot({u,v,life:v.life,x:u.x,y:u.y,bow:true,volley,enhanced,
       sourceLife:u.life,roll:secondary?null:u.weaponRoll,critical:!building&&critical,secondary,damage,
       arrows:building?undefined:split}))
   }

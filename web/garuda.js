@@ -1,6 +1,7 @@
 import {wingPassive} from './movement.js'
 import {recastFraction} from './recast.js'
-import {launches} from './ranged.js'
+import {launches,rangedRelease} from './ranged.js'
+import {rangedActions} from './assets/ranged-actions.js'
 import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
@@ -12,7 +13,13 @@ import {walkGround} from './locomotion.js'
 import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
 import {targetable} from './targeting.js'
 
-export const featherSpeed=36
+const {feathers}=rangedActions
+// Match the three box centers to the lateral order of the hands on Atk1–3.
+const featherBoxes=[feathers[1],feathers[2],feathers[0]]
+export const featherSpeed=feathers[0].speed/1000
+const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
+export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
+  Math.max(0,d-featherReach)/featherSpeed
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
@@ -68,9 +75,12 @@ export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.3
 export function keenFeathers(g,u,power){
   const damage=featherPower(u,power),roll=u.weaponRoll
   const hand=launches[110][u.swing]
-  const release=g.time+(u.busy-g.time)*hand[0]/hand[1]
+  const release=g.time+rangedRelease(110,u.busy-g.time)
   aimShot(u,release)
-  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:11,release,hand,seen:new Set(),
+  u.swingMotion.releasePose=hand[0]/hand[1]
+  const box=featherBoxes[u.swing]
+  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:featherReach+box.distance/1000,
+    side:box.side/1000,width:box.width/2000,release,hand,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
 }
 
@@ -138,8 +148,8 @@ function firstFeather(g,p,step,hidden){
 function fly(p,step){
   p.x+=p.v.x*step;p.y+=p.v.y*step;p.left-=step
   if(p.flight){
-    const f=p.flight,side=f.lateral*p.left
-    f.x=p.x+p.v.y*side;f.y=p.y-p.v.x*side
+    const f=p.flight,side=f.lateral*p.left,back=f.back*p.left
+    f.x=p.x+p.v.y*side-p.v.x*back;f.y=p.y-p.v.x*side-p.v.y*back
     f.height=1.2+f.drop*p.left
   }
 }
@@ -183,23 +193,23 @@ export function advanceFeathers(g,dt){
       const [,,forward,side,height]=p.hand
       p.hand=null
       p.x=p.u.x;p.y=p.u.y
-      // The collision sweep includes the distance from the body to the
-      // hand. The visible dart only descends over the remaining distance.
-      const span=p.left-forward
-      p.flight={lateral:side/span,drop:(height+fieldLift-1.2)/span}
-      reach=forward
+      // Sweep with the leading edge of the box. The visible dart starts
+      // at the hand and catches up with the edge over the rest of the path.
+      reach=featherReach
+      const span=p.left-reach
+      p.flight={lateral:side/span,back:(reach-forward)/span,drop:(height+fieldLift-1.2)/span}
       const hand={x:p.x+forward*p.v.x+side*p.v.y,y:p.y+forward*p.v.y-side*p.v.x}
       const ring=g.effect('featherRelease',hand,hand,'#ffde90',.23)
       ring.height=height+fieldLift;ring.yaw=Math.atan2(p.v.x,p.v.y)
     }
     // Sweep from the body through the release point so an enemy at
-    // point-blank range is still pierced. Total reach stays at eleven.
+    // point-blank range is still pierced.
     const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
-    const {v}=p,width=1
+    const {v,width,side}=p
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
-    const targets=g.enemies(p.u,step+width,p).filter(e=>
+    const targets=g.enemies(p.u,step+width+Math.abs(side),p).filter(e=>
       !p.seen.has(e)&&along(e)>=0&&along(e)<=step+1e-7&&
-      Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x)<=width)
+      Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x-side)<=width)
     for(const e of targets.sort((a,b)=>along(a)-along(b))){
       p.strike(e)
       p.seen.add(e)

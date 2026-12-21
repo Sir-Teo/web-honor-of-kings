@@ -83,13 +83,16 @@ async function main(){
       await p.evaluate(()=>{
         game.player.busy=0
         game.attack(game.player,target)
-        step(4)
+        step(1)
       })
-      await p.waitForFunction(()=>countIce('fangpian_van_03')===3)
+      for(const n of [1,2,3]){
+        if(n>1)await p.evaluate(dt=>step(dt),n===2?2:3)
+        await p.waitForFunction(n=>countIce('fangpian_van_03')===n,n)
+      }
       await snap('attack')
       assert.equal(await p.evaluate(()=>game.player.hits),3)
       await p.evaluate(()=>{
-        step(158)
+        step(156)
         game.cast(game.player,1,{x:1,y:0,distance:5})
         step(12)
       })

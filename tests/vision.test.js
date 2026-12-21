@@ -176,7 +176,7 @@ test('entering unscouted brush cancels the windup while allied sight keeps it va
     Object.assign(e,{x:43,y:43})
     if(sight==='ally')Object.assign(ally,{x:41,y:45})
     if(sight==='scout')g.scout(p,e,3,1)
-    g.tick(.4)
+    g.tick(.5)
     assert.equal(e.hp<hp,sight!=='none',sight)
   }
 })

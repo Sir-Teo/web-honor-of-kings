@@ -96,7 +96,13 @@ async function run(){
           await check(-.01,0)
           const double=id===174&&index===3,burst=id===112&&index===2
           if(double){await check(.131,1);await check(.133,2)}
-          await check(.19,id===169&&index===1||id===152&&index===3?3:double||burst?2:1)
+          const icicles=id===152&&index===2
+          if(icicles){
+            await check(.099,1)
+            await check(.101,2)
+            await check(.201,3)
+          }
+          await check(.19,id===169&&index===1?3:double||burst||icicles?2:1)
           if(process.env.CAPTURE&&index===frames.length-1)await p.screenshot({path:'.work/shot-'+width+'-'+id+'.jpg'})
           if(double){
             assert.deepEqual(await p.evaluate(()=>cells()),[[0,.5,.5,.25],[0,.75,.5,.25]])
@@ -114,17 +120,17 @@ async function run(){
             await p.mouse.down()
             await p.mouse.move(x-90,y)
             await p.mouse.up()
-            await check(.35,id===169||id===152?3:double||burst?2:1)
+            await check(.35,id===169?3:double||burst?2:1)
           }
           if(burst){
             await check(1.55,2)
             await check(1.7,1)
             await check(1.86,0)
           }
-          // Cai Yan's fourth projectile disappears at +380 ms. The clip
-          // returns to idle at +400 ms, when the attack index is cleared.
+          // Cai Yan's projectile disappears at +380 ms. The last pose
+          // holds through the hit flash until +600 ms.
           if(double)await check(.59,1)
-          await check(double?.593:burst?1.725:id===184&&index===3?.39:.59,0)
+          await check(double?.593:icicles?.661:burst?1.725:id===184&&index===3?.39:.59,0)
           total++
         }
       }

@@ -55,13 +55,13 @@ async function run(){
         await p.waitForFunction(id=>window.view?.id===id,id)
         for(const [index,t] of times.entries()){
           const start=t+(id===105?.1:0)
-          const before=start-(id===152&&index===3?.1:.01)
+          const before=start-.01
           await p.evaluate(t=>window.sample=t,before)
           if(touch)await press('.stage canvas')
           else await p.keyboard.press('Space')
           await p.waitForFunction(([i,t])=>view.index===i&&Math.abs(view.t-t)<1e-6,[index,before])
           assert.deepEqual(await p.evaluate(()=>view.hits),[],name+' before impact')
-          const sample=start+(id===174&&index===3?.09:.045)
+          const sample=start+(id===174&&index===3?.141:id===152&&index===2?.22:.045)
           await p.evaluate(t=>window.sample=t,sample)
           await p.waitForFunction(t=>Math.abs(view.t-t)<1e-6,sample)
           const view=await p.evaluate(()=>window.view)
@@ -70,6 +70,7 @@ async function run(){
           const hits=view.hits.filter(([n])=>n===first)
           assert.ok(hits.length>0,info)
           if(id===174&&index===3)assert.equal(hits.length,2,info)
+          if(id===152&&index===2)assert.equal(new Set(hits.map(([,x,y])=>x.toFixed(3)+','+y.toFixed(3))).size,3,info)
           for(const [,x,y,alpha] of hits)assert.ok(alpha>0&&Math.abs(x)<1&&Math.abs(y)<1,info)
           if(process.env.BOW_CAPTURE&&index===0)
             await p.screenshot({path:process.env.BOW_CAPTURE+'preview-'+id+'-'+width+'.jpg'})

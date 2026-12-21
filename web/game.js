@@ -42,7 +42,7 @@ import {attackDrain,magicDrain,skillDrain,weaponRoll,basicContact,curtainReady,d
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
 import {defenseHit,defenseTick,resetDefense,refreshVeil,veilBeforeHit,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
-import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
+import {advanceRangedFlight,rangedShot,releaseRanged,rangedTiming,icicles} from './ranged.js'
 import {prepareMelee,meleeReady,meleeContacts} from './melee.js'
 import {monsterContact,lizardShot} from './monster-motion.js'
 import {skillCooldown,azureActive,azureMana} from './skill-cooldown.js'
@@ -75,7 +75,7 @@ import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
-import {iceShield,iceDamage,icicleSpeeds,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
+import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
@@ -957,7 +957,8 @@ export class Match{
     // Preserve each clip's contact frame as the attack speeds up or slows
     // down. Dashes and Luban's barrage have their own movement or pulse clock.
     const timed=u.empowered>t||u.charge>t
-    const duration=u.hero&&!timed ? .5/rate : .5
+    const recovery=rangedTiming[u.hero?.id]?.recovery??500
+    const duration=u.hero&&!timed ? recovery/(1000*rate) : .5
     u.busy=barrage?u.next:u.hero?Math.min(t+duration,u.next):t+duration
     if(emptyDash){
       u.attackAt=t
@@ -1000,8 +1001,9 @@ export class Match{
     if(u.hero?.id===152){
       u.hits=(u.hits||0)+1
       if(u.hits%3===0){
-        u.action='Atk4'
-        for(const [n,speed] of icicleSpeeds.entries())this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,...pos(u),speed,damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
+        u.action='Atk3'
+        for(const n of icicles.keys())this.shots.push(rangedShot({u,v,life:v.life,roll:u.weaponRoll,
+          ...pos(u),damage:iceDamage(u,60,.12),ice:true,offset:n-1}))
         return
       }
     }

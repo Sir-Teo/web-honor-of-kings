@@ -285,7 +285,7 @@ export function sampleAngela(){
 }
 
 export function sampleOrigins(){
-  const launches={},rightHand=[]
+  const launches={},rightHand=[],icicleHand=[]
   for(const [id,attacks] of Object.entries(motions)){
     const {nodes,parts}=load(id)
     const model=instantiate(nodes,parts,null,null,null,true)
@@ -304,11 +304,14 @@ export function sampleOrigins(){
       if(id==='174'&&index===3){
         for(let f=frame;f<=last;f++)rightHand.push(sample(f,'R'))
       }
+      if(id==='152'&&index===2){
+        for(let f=frame;f<=last;f++)icicleHand.push(sample(f,attachment))
+      }
       return origin
     })
   }
   const {537:normal,legacy,...basic}=launches
-  return {launches:basic,thunderHands:[normal,legacy],rightHand}
+  return {launches:basic,thunderHands:[normal,legacy],rightHand,icicleHand}
 }
 
 // The hero viewer has no enemy to attach a hit to. Sample the leading

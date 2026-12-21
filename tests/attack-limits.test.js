@@ -192,9 +192,7 @@ test('moving through one, two or three attacks per second loses only the scaled 
       if(u.attackAt===g.time)started++
     }
     assert.equal(started,swings)
-    // Arthur's first two contact events are both at 200 ms. Daji alternates
-    // between release frames 9, 10 and 10 on her own 49-frame timeline.
-    const fraction=id===166?.4:(10*swings-1)/(48*swings)
-    near(u.x-48,u.speed*(1-.5*fraction))
+    // Arthur and Daji each hold for 200 ms total across all swings.
+    near(u.x-48,u.speed*.8)
   }
 })

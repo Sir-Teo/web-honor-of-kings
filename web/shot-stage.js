@@ -1,10 +1,10 @@
 import {strafeOrigin,bursts} from './luban.js'
 import {strafeLane,strafeFlash} from './shark-cannon.js'
-import {launches,rightBolt,boltDelay} from './ranged.js'
+import {launches,rightBolt,boltDelay,iceOrigin,icicles} from './ranged.js'
 import {muzzles} from './assets/shot-origins.js'
 import {strikes} from './assets/strike-origins.js'
 
-const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
+const tripleShot=(id,index)=>id===152&&index===2||id===169&&index===1
 const arcWidth={117:2.3,129:3.4,153:2.75,166:3.5,167:2.65}
 
 // Tilt down for the two horizontal swings. Leave room overhead for the chop.
@@ -142,8 +142,11 @@ export function previewShots(id,index,t,span,place,facing,assets,reduced,contact
       const elapsed=t-cue/30
       if(elapsed>=0&&elapsed<.12)strafeFlash(place,-lateral/1.25,height/1.25,reach/1.25,0,.75,1-elapsed/.12)
     }
+  }else if(triple&&id===152){
+    const remaining=(origins[index][1]-origins[index][0])/30
+    for(const [i,at] of icicles.entries())fire(iceOrigin(at/1000/remaining),at/1000,i-1,.46)
   }else if(triple){
-    for(let i=-1;i<=1;i++)fire(origins[index],0,i,id===152?.46*27/(27-i*5):.46)
+    for(let i=-1;i<=1;i++)fire(origins[index],0,i,.46)
   }else{
     fire(origins[index],0,0,id===184&&index===3?.38:.46)
     if(id===174&&index===3)fire(rightBolt((origins[index][1]-origins[index][0])/30),boltDelay,0,.46)

@@ -361,3 +361,39 @@ test('seeking across a last hit retains its sword flag separately from shared go
   seek(.1,0)
   assert.deepEqual(payouts(),[])
 })
+
+test('backward seeks restore the hand offsets, flight and release times of basic projectiles',async()=>{
+  const {rangedPoint}=await import('../web/ranged.js')
+  const positions=game=>[
+    ...game.shots.filter(s=>s.u===game.player&&!s.launch).map(s=>{
+      const {x,y}=rangedPoint(s)
+      return [s.offset??0,x,y,s.height]
+    }).sort((a,b)=>a[0]-b[0]),
+    ...game.feathers.filter(s=>s.flight).map(({flight:f})=>[0,f.x,f.y,f.height])
+  ]
+  for(const id of [109,110,152,174]){
+    const g=new Match(heroes.find(h=>h.id===id)),u=g.player,v=g.heroes[5]
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    Object.assign(u,{x:47,y:50,hits:id===152?2:0,nextBolt:id===174?2:0})
+    Object.assign(v,{x:55,y:50,hp:5000,max:5000})
+    beginRecording(g)
+    g.attack(u,v)
+    const frames=[]
+    for(let i=0;i<26;i++){
+      g.tick(1/30)
+      captureFrame(g)
+      frames.push({t:g.time,points:positions(g)})
+    }
+    const {game,seek}=replay(g)
+    const count=id===152?3:id===174?2:1
+    assert.equal(Math.max(...frames.map(f=>f.points.length)),count)
+    for(const {t,points} of frames.reverse()){
+      seek(t+.000001,0)
+      const actual=positions(game)
+      assert.equal(actual.length,points.length,id+' at '+t)
+      for(const [i,values] of points.entries())for(const [j,n] of values.entries())
+        assert.ok(Math.abs(n-actual[i][j])<.0001,id+' at '+t+' '+n+' vs '+actual[i][j])
+    }
+  }
+})

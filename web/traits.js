@@ -1,7 +1,7 @@
 import {chaseBonus} from './attack-speed.js'
 export {chaseBonus,windSpeed,yuSpeed} from './attack-speed.js'
 import {controlDuration} from './boots.js'
-import {rangedShot} from './ranged.js'
+import {rangedShot,boltDelay} from './ranged.js'
 import {dist} from './kits.js'
 
 export function pursuit(g,u,v){
@@ -52,9 +52,10 @@ export function dryadAttack(g,u,v){
   if(!(u.nextBolt>t)&&!g.sample([true,false,false,false]))return
   u.nextBolt=0
   u.action='Atk4'
+  u.busy=Math.max(u.busy,t+boltDelay)
   const damage=boltPower(u)
   const life=v.life
-  g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,speed:30,damage,secondary:true,dryad:true}))
+  g.shots.push(rangedShot({u,v,life,x:u.x,y:u.y,damage,secondary:true,dryad:true}))
 }
 export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return

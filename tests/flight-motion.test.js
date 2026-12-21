@@ -71,7 +71,7 @@ test('a moving target receives the same hit and damage at 30, 60, 90 and 120 Hz'
       for(let j=0;j<rate/30;j++){
         const [p]=draw(j*30/rate)
         if(s.done||s.launch){assert.equal(p,undefined);continue}
-        const remaining=distance-Math.min(distance,s.speed*tick)*j*30/rate
+        const remaining=distance-Math.min(distance-s.hitRadius,s.speed*tick)*j*30/rate
         close(Math.hypot(v.x-p.x,v.y-p.y),remaining)
         assert.ok(remaining>0)
       }

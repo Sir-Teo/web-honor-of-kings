@@ -29,7 +29,7 @@ test('Protecting Winds clears slows and guarantees the next extra bolt even on a
   assert.equal(first.y,49.65)
   assert.ok(bolt.launch.origin[3]<0)
   assert.ok(Math.abs(bolt.launch.at-g.time-.132)<1e-8)
-  assert.ok(Math.abs(bolt.launch.origin[2]-1.08023144)<1e-6)
+  assert.ok(Math.abs(bolt.launch.origin[2]-1.12369304)<1e-6)
   g.tick(.132)
   assert.equal(bolt.launch,null)
   assert.equal(bolt.y,50.35)

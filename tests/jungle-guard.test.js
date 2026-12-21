@@ -89,7 +89,7 @@ test('last-hit hint and projectile impact both use the current position on each 
     u.x=entering?59:58
     const expected=lastHitDamage(g,m)
     assert.equal(expected,entering?full*.85:full)
-    for(let i=0;i<7;i++)g.tick(1/30)
+    for(let i=0;i<14;i++)g.tick(1/30)
     assert.ok(Math.abs(m.max-m.hp-expected)<1e-6)
   }
 })

@@ -55,7 +55,7 @@ import {judgmentPreview} from './devara.js'
 import {fieldLift,swingPose,attackClock,attackFraction} from './attack-motion.js'
 import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
-import {rangedHeight,rangedRise,yuPoint} from './ranged.js'
+import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {dangerSources} from './river-attacks.js'
 import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
@@ -2008,9 +2008,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }
       }
       if(fx.winter&&shot.u.hero?.id===152)continue
+      const projectile=rangedPoint(shot)
       if(shot.ice&&snow){
-        const [x,y]=screen(shot,rangedHeight(shot))
-        const dx=shot.v.x-shot.x,dy=(shot.v.y-shot.y)*aspect-rangedRise(shot)*tilt
+        const [x,y]=screen(projectile,rangedHeight(shot))
+        const dx=shot.v.x-projectile.x,dy=(shot.v.y-projectile.y)*aspect-rangedRise(shot)*tilt
         const size=Math.max(11,s*.84)
         ctx.save()
         ctx.translate(x,y)
@@ -2023,18 +2024,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(shot.u.hero?.id===174){
         if(fx.yu)continue
-        const point=shot.yuBolt?vaultPoint(shot):yuPoint(shot)
+        const point=shot.yuBolt?vaultPoint(shot):projectile
         drawShaft(point,shot.v.x-point.x,shot.v.y-point.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot),rangedRise(shot))
         continue
       }
       if(shot.bow){
         if(fx.bow)continue
-        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
+        drawShaft(projectile,shot.v.x-projectile.x,shot.v.y-projectile.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
         continue
       }
       const id=shot.u.hero?.id
       if(fx.ranged&&[109,184,118,112].includes(id)||fx.fire&&id===142)continue
-      const point=screen(shot,rangedHeight(shot))
+      const point=screen(projectile,rangedHeight(shot))
       if(id===106){
         if(meteor.naturalWidth)ctx.drawImage(meteor,point[0]-s,point[1]-s,s*2,s*2)
         petal(...point,shot.u.swing,.85*s,t*9)
@@ -2046,7 +2047,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if(id===112||id===118||id===142||id===152){
-        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s,false,rangedHeight(shot))
+        drawShaft(projectile,shot.v.x-projectile.x,shot.v.y-projectile.y,s,false,rangedHeight(shot))
         continue
       }
       ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()

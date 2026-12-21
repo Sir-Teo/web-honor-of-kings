@@ -3,7 +3,7 @@ import {windLayers} from './yu-winds.js'
 import {windsDuration} from './traits.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
-import {rangedHeight,rangedRise,yuPoint} from './ranged.js'
+import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {inSight} from './vision.js'
 import {curveValue,particleFrame} from './particle-frame.js'
 import {trailStrip} from './meteor-storm.js'
@@ -145,7 +145,7 @@ export async function yuEffects(scene,game,camera){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue
       if(s.yuBolt)pools.vault.flying(s,flight.time,camera.quaternion,reduced,seen)
       else{
-        const p=yuPoint(s)
+        const p=rangedPoint(s)
         bolt(p.x,rangedHeight(s),p.y,s.travel/s.speed,s.travel,camera.quaternion,
           s.v.x-p.x,rangedRise(s),s.v.y-p.y,1,1,reduced)
       }

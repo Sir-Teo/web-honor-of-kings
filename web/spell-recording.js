@@ -25,7 +25,7 @@ function initial(s){
     const p=s[k]
     if(p)props[k]={x:p.x,y:p.y}
   }
-  if(s.flight)props.flight={lateral:s.flight.lateral,drop:s.flight.drop}
+  if(s.flight)props.flight={lateral:s.flight.lateral,drop:s.flight.drop,back:s.flight.back}
   return props
 }
 
@@ -115,8 +115,9 @@ function position(path,time,floor){
   }
   if(time>=path.stopped)s.detonate=path.detonate
   if(s.flight){
-    const {lateral,drop}=s.flight,side=lateral*s.left
-    s.flight={lateral,drop,x:s.x+s.v.y*side,y:s.y-s.v.x*side,height:1.2+drop*s.left}
+    const {lateral,drop,back=0}=s.flight,side=lateral*s.left
+    s.flight={lateral,drop,back,x:s.x+s.v.y*side-s.v.x*back*s.left,
+      y:s.y-s.v.x*side-s.v.y*back*s.left,height:1.2+drop*s.left}
   }
   return s
 }

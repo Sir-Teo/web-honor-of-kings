@@ -54,7 +54,7 @@ test('a bot lets the tower finish a doomed minion and takes the surviving last h
   assert.equal(plan.finish,true)
   assert.equal(laneForecast(g,u,other,9.5).hp,other.hp-130)
   g.attack(u,other)
-  for(let i=0;i<14;i++)g.tick(1/tickRate)
+  for(let i=0;i<17;i++)g.tick(1/tickRate)
   assert.equal(m.hp,0)
   assert.equal(other.hp,0)
   assert.equal(g.fx.filter(f=>f.lastHit).length,1)
@@ -113,7 +113,7 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
   m.hp=damage+incoming-1
   const read=()=>laneForecast(g,u,m,d)
   assert.equal(read().wait,false)
-  for(let i=0;i<8;i++)g.tick(1/tickRate)
+  for(let i=0;i<5;i++)g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).wait,true)
   a.stun=.5
   assert.deepEqual(read(),{hp:m.hp,damage,wait:false})
@@ -123,7 +123,7 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
   g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).finish,true)
   const expected=read().hp
-  for(let i=0;i<12;i++)g.tick(1/tickRate)
+  for(let i=0;i<16;i++)g.tick(1/tickRate)
   assert.ok(Math.abs(m.hp-expected)<1e-7)
 })
 
@@ -396,4 +396,30 @@ test('a queued spear loses its last-hit hint if the extra reach expires before r
   assert.equal(lastHitHint(g,m),false)
   u.willUntil=.21
   assert.equal(lastHitHint(g,m),true)
+})
+
+test('a released allied basic attack takes a minion before the player can finish it',()=>{
+  const {g,u,m,d,minion}=setup()
+  const ally=g.heroes.slice(1,5).find(h=>h.hero.range>4&&![110,537].includes(h.hero.id))
+  assert.ok(ally)
+  Object.assign(ally,{x:m.x-4,y:m.y})
+  const other=minion()
+  m.hp=1
+  other.hp=5
+  g.attack(ally,m)
+  const shot=g.shots.find(s=>s.u===ally)
+  const windup=shot.launch.at
+  g.tick(windup-.001)
+  assert.equal(laneForecast(g,u,m,d).hp,1)
+  assert.equal(lastHitHint(g,m),true)
+  g.tick(.002)
+  assert.ok(shot.travel>0)
+  assert.equal(m.hp,1)
+  assert.ok(laneForecast(g,u,m,d).hp<=0)
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(lanePlan(g,u,m).target,other)
+  g.attack(u,other)
+  for(let i=0;i<24;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,0)
 })

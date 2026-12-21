@@ -7,11 +7,11 @@ import {spearForms} from './ying.js'
 const specials={
   105:[['Atk1_Suit','Heavy punch'],['Atk_Suit','Critical punch'],['Spell2','Leaping slam','M']],
   112:[['Atk3','Suppressive Fire']],
-  117:[['Atk4','Empowered hammer'],['Spell3a','Six-turn spin']],
+  117:[['Atk3','Empowered hammer'],['Spell3a','Six-turn spin']],
   118:[['Atk4','Critical shot']],
   123:[['Atk4','Critical strike']],
   129:[['Spell4','Charging cleave'],['Atk1','Full Rage I'],['Atk2','Full Rage II'],['Atk3','Full Rage III']],
-  152:[['Atk4','Triple icicles']],
+  152:[['Atk3','Triple icicles']],
   153:[['Atk5','Shadow strike']],
   167:[['Atk4_2','Empowered staff']],
   169:[['Atk2','Chastising Shot']],
@@ -23,7 +23,7 @@ const specials={
 
 // Full Rage uses the ordinary attack clips with extended reach only when
 // selected by name. Other passive attacks have their own dedicated track.
-const passiveAttacks={112:'Atk3',152:'Atk4',167:'Atk4_2',169:'Atk2',174:'Atk4'}
+const passiveAttacks={112:'Atk3',152:'Atk3',167:'Atk4_2',169:'Atk2',174:'Atk4'}
 export function previewsPassive(id,clip,named){
   if(id===538)return spearForms.some(form=>form?.clip===clip)
   return id===129?named&&/^Atk[123]$/.test(clip):passiveAttacks[id]===clip

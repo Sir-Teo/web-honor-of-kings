@@ -1,5 +1,5 @@
 import {winterLayers} from './winter-layers.js'
-import {rangedHeight,rangedRise} from './ranged.js'
+import {rangedPoint,rangedHeight,rangedRise} from './ranged.js'
 import {effectPool,sample} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
@@ -127,10 +127,11 @@ export async function winterEffects(scene,game){
     const t=game.time,team=game.player.team
     if(hasWang)for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
-      const dx=shot.v.x-shot.x,dy=shot.v.y-shot.y,d=Math.hypot(dx,dy)||1
+      const point=rangedPoint(shot)
+      const dx=shot.v.x-point.x,dy=shot.v.y-point.y,d=Math.hypot(dx,dy)||1
       const offset=(shot.offset||0)*Math.min(.66,d*.27,shot.travel*.42)
       const mesh=bolts.take()
-      mesh.position.set(shot.x-dy/d*offset,rangedHeight(shot)+offset*.48,shot.y+dx/d*offset)
+      mesh.position.set(point.x-dy/d*offset,rangedHeight(shot)+offset*.48,point.y+dx/d*offset)
       mesh.quaternion.setFromUnitVectors(forward,direction.set(dx,rangedRise(shot),dy).normalize())
       mesh.scale.setScalar(shot.ice?1.84:1.45)
     }

@@ -1,28 +1,17 @@
 import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
-import {criticalStep} from './attack-limits.js'
-import {launches,launchDelay,yuImpact} from './ranged.js'
+import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {meleeTiming} from './melee.js'
-import {featherSpeed} from './garuda.js'
+import {featherImpact} from './garuda.js'
 import {thunderTiming} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
 import {barrageReady,strafeImpact} from './luban.js'
-import {icicleSpeeds} from './zhaojun.js'
-import {stacks} from './hou-yi.js'
-import {nextSwing,criticalClips} from './heroes.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {towerHitScale} from './structures.js'
 import {tickRate} from './match-clock.js'
 import {dist} from './kits.js'
-
-// Project a stationary target from the APK hand position at release.
-function projectileDelay(origin,duration,d,speed,id){
-  const [,,forward,side]=origin
-  const k=Math.min(1,d/(forward+.25))
-  return launchDelay(id,origin,duration)+Math.hypot(d-forward*k,side*k)/speed
-}
 
 // Ordinary single contacts. Dashes still use the current-HP preview.
 export function impactDelay(u,m,t,d){
@@ -34,14 +23,9 @@ export function impactDelay(u,m,t,d){
   if(id===537)return thunderTiming(u,m,t,duration).delay
   if(id===538&&spearCount(u,t))return spearCount(u,t)===3?spearContact(3,0)/rate:undefined
   if(u.hero.range<=4)return (u.hammer>t?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
-  let index=nextSwing(u,t)
-  if(criticalClips.has(id)&&criticalStep(u,m).critical)index=3
-  if(id===174)return yuImpact('basic',duration,d)
-  if(id===169&&(u.multi>t||stacks(u,t)===3))index=1
-  const origin=launches[id][index]
-  const [frame,last,forward]=origin
-  if(id===110)return duration*frame/last+Math.max(0,d-forward)/featherSpeed
-  return projectileDelay(origin,duration,d,id===169?32:30,id)
+  if(id===174)return yuImpact('basic',rangedTiming[174].recovery/(1000*rate),d)
+  if(id===110)return featherImpact(rate,d)
+  return rangedImpact(id,rate,d)
 }
 
 const ticks=seconds=>Math.max(1,Math.ceil(seconds*tickRate-1e-8))
@@ -59,11 +43,11 @@ export function laneContacts(g,u,m,d){
     return {early:true,at:[0,1,2].map(i=>ticks(strafeImpact(rate,i,d)))}
   }
   if(id===152&&(u.hits||0)%3===2){
-    const duration=.5/attackRate(u,t)
-    return {early:false,at:icicleSpeeds.map(speed=>ticks(projectileDelay(launches[id][3],duration,d,speed)))}
+    const rate=attackRate(u,t)
+    return {early:false,at:icicles.map(at=>ticks(rangedImpact(id,rate,d,at)))}
   }
   if(id===174&&u.nextBolt>t){
-    const duration=.5/attackRate(u,t)
+    const duration=rangedTiming[id].recovery/(1000*attackRate(u,t))
     return {early:false,at:[
       ticks(yuImpact('left',duration,d)),
       ticks(yuImpact('right',duration,d))
@@ -104,7 +88,9 @@ export function laneForecast(g,u,m,d,start=0){
   for(const s of g.shots){
     if(s.v!==m||s.done||s.life!==m.life||s.u.team!==u.team)continue
     const a=s.u,tower=a.kind==='tower'
-    if(!tower&&a.kind!=='minion')continue
+    // Count basic projectiles that have already left a hero's hand,
+    // including our own. A pending cast can still lose its target.
+    if(!tower&&a.kind!=='minion'&&!(a.hero&&s.handX!=null&&!s.launch))continue
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)break
     let time
@@ -116,7 +102,7 @@ export function laneForecast(g,u,m,d,start=0){
     const tick=ticks(time)+Number(contacts.early)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
     const raw=adjustedDamage(g,a,m,s.damage)
-    const amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,false,false))
+    const amount=raw*(tower?towerHitScale(m):defenseMultiplier(a,m,g.time,!!s.ice,!!s.secondary))
     // Ordinary attacks need only two totals. Do not wait for a finish
     // that requires slipping between two incoming shots within 200 ms.
     if(contacts.at.length===1){

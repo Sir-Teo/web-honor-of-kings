@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {sampleOrigins,sampleMuzzles,sampleStrikes,sampleSun,sampleCannon,sampleGrenade} from '../tools/shot-origins.mjs'
 import {strikes} from '../web/assets/strike-origins.js'
-import {launches,thunderHands,rightHand,muzzles,sunOrigin,cannonOrigin,grenadeOrigin} from '../web/assets/shot-origins.js'
+import {launches,thunderHands,rightHand,icicleHand,muzzles,sunOrigin,cannonOrigin,grenadeOrigin} from '../web/assets/shot-origins.js'
 import {rightBolt} from '../web/ranged.js'
 import {previewShots} from '../web/shot-stage.js'
 import {animate,instantiate} from '../web/models.js'
@@ -38,7 +38,7 @@ test('all 23 melee preview anchors follow the APK weapon surface at the combat f
 })
 
 test('all 48 ranged clips reproduce the checked-in hand and weapon measurements',()=>{
-  assert.deepEqual(sampleOrigins(),{launches,thunderHands,rightHand})
+  assert.deepEqual(sampleOrigins(),{launches,thunderHands,rightHand,icicleHand})
   const motions=[...Object.values(launches),...thunderHands].flat()
   assert.equal(motions.length,48)
   for(const [frame,last,z,x,y] of motions){

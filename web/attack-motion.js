@@ -29,7 +29,7 @@ export function aimShot(u,at){
 export function confirmShot(u,at,t){
   const m=u.swingMotion
   if(m?.first==null||m.start!==u.attackAt||m.action!==u.action||
-     at!==m.first&&at!==m.contact||m.released!=null&&at<=m.released)return
+     at!==m.first&&at!==m.middle&&at!==m.contact||m.released!=null&&at<=m.released)return
   m.released=at
   m.fired=t
 }
@@ -89,8 +89,8 @@ export function recoverSwing(u,t){
   // Liu Shan can have less than a tick of recovery at high attack speed.
   // Keep the contact sample visible and allow the turn to finish without
   // extending the gameplay lock or delaying the next attack.
-  if(motion.melee&&motion.releasePose!=null){
-    if(motion.landed===t&&u.busy<=t)motion.poseEnd=t+1/30
+  if(motion.releasePose!=null){
+    if((motion.landed===t||motion.fired===t)&&u.busy<=t)motion.poseEnd=t+1/30
     if(u.moving&&motion.step==null&&t>=motion.contact&&t<(motion.poseEnd??u.busy)&&u.busy<t+.2)
       motion.poseEnd=t+.2
   }
@@ -111,6 +111,7 @@ export function attackClock(u,t,now=t){
   const tick=m.fired??m.landed,at=m.released??m.contact
   if(t===tick)return at
   if(m.first!=null&&t<m.first)return Math.min(now,m.first)
+  if(t<m.middle)return Math.min(now,m.middle)
   if(t<m.contact)return Math.min(now,m.contact)
   // The second bolt can be cancelled if its target disappears after
   // the first. Do not replay part of the first hand's recovery.
@@ -127,7 +128,14 @@ export function attackFraction(u,clock){
   const duration=Math.max(.01,(m?.poseEnd??u.busy)-u.attackAt)
   const progress=(clock-u.attackAt)/duration
   if(m?.releasePose==null||m.start!==u.attackAt||m.action!==u.action)return progress
-  if(m.first===m.start)return m.releasePose+progress*(1-m.releasePose)
+  if(m.first===m.start){
+    // Delayed hands were sampled at windup. Extending the fade into a
+    // running pose must not shift any of those releases to another frame.
+    const final=Math.min(1,(m.contact-m.start)/(u.busy-m.start))
+    if(m.contact===m.start)return m.releasePose+progress*(1-m.releasePose)
+    const blend=contactPose(Math.min(1,progress),(m.contact-m.start)/duration,final)
+    return m.releasePose+blend*(1-m.releasePose)
+  }
   const release=(m.contact-m.start)/duration
   return contactPose(progress,release,m.releasePose)
 }

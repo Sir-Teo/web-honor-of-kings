@@ -23,13 +23,14 @@ async function check(browser,width,height,ids){
     JSON.stringify([ids,[166,105,129,114,153]])+'.map(ids=>ids.map(id=>heroes.find(h=>h.id===id)))'))
   if(canvas)await patch('canvas-actors.js',s=>s.replace('f.ready=pose(body,f)',
     'f.ready=pose(body,f);if(f.ready)body.userData.painted=t'))
-  await patch('field.js',s=>s.replace('radar.draw(ctx,left,top',
+  await patch('field.js',s=>s.replace('frames.prepare(remainder,smoothWalk())','frames.prepare(0,false)').replace('radar.draw(ctx,left,top',
     'window.actors=models;window.drawnAt=game.time;radar.draw(ctx,left,top'))
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   const press=s=>touch?p.tap(s):p.click(s)
   await press('#play')
   await p.evaluate(async()=>{
     const {Match}=await import('./game.js'),tick=Match.prototype.tick
+    const {attackRate}=await import('./attack-speed.js')
     const {launches,thunderHands}=await import('./assets/shot-origins.js')
     Match.prototype.tick=function(){
       if(window.game)return
@@ -49,8 +50,9 @@ async function check(browser,width,height,ids){
         u.barrage=true
         const v=this.units.find(v=>v.kind==='minion'&&v.team===1&&v.x===u.x)
         this.attack(u,v)
-        const start=game.time+(u.busy-game.time)*6/58
-        for(const [i,frame] of [6,24,43].entries())pending.push({u,id:112,at:start+i*.15,frame})
+        const rate=attackRate(u,game.time)
+        for(const [i,frame] of [6,24,43].entries())
+          pending.push({u,id:112,at:game.time+(.1+i*.5)/rate,frame})
       }
       window.fire=()=>{
         for(const u of team){
@@ -66,15 +68,22 @@ async function check(browser,width,height,ids){
           this.attack(u,v)
           const index=Number(u.action.slice(-1))-1
           const [frame,last]=id===537?thunderHands[1][index]:launches[id][index]
-          const at=10+frame/last*(u.busy-10)
+          const at=u.swingMotion.first??u.swingMotion.contact
           pending.push({u,id,at,frame})
-          if(id===174)pending.push({u,id,at:at+.05,frame:frame+.05*last/(u.busy-10)})
+          if(id===174||id===152){
+            if(id===152){
+              const middle=u.swingMotion.middle
+              pending.push({u,id,at:middle,frame:frame+(middle-at)*(last-frame)/(u.busy-10)})
+            }
+            const delay=u.swingMotion.contact-at
+            pending.push({u,id,at:at+delay,frame:frame+delay*(last-frame)/(u.busy-10)})
+          }
         }
       }
       window.verify=canvas=>{
         const checked=[]
         for(const {u,id,at,frame} of pending){
-          if(at>game.time||at<=game.time-1/30)continue
+          if(at>game.time+1e-8||at<=game.time-1/30+1e-8)continue
           const model=actors.get(u)
           if(!model?.visible||model.last!==u.action)throw Error('attack missing '+id+' '+model?.last)
           if(canvas&&model.userData.painted!==game.time)throw Error('stale Canvas pose '+id)
@@ -100,21 +109,23 @@ async function check(browser,width,height,ids){
   await press('.confirm button')
   await p.waitForFunction(()=>window.team&&window.actors&&team.every(u=>actors.has(u)))
   const steps=await p.evaluate(()=>{
+    window.drawnAt=null
     fire()
     return Math.ceil(30*(Math.max(...pending.map(s=>s.at))-game.time))
   })
   assert.ok(steps>0&&steps<=15)
-  const checked=[]
+  await p.waitForFunction(()=>drawnAt===game.time)
+  const checked=await p.evaluate(c=>verify(c),canvas)
   for(let i=0;i<steps;i++){
     await p.evaluate(()=>step())
     await p.waitForFunction(()=>drawnAt===game.time)
     checked.push(...await p.evaluate(c=>verify(c),canvas))
   }
-  assert.deepEqual(checked.sort(),ids.concat(ids.includes(174)?[174]:[]).sort())
+  assert.deepEqual(checked.sort(),ids.concat(ids.filter(id=>id===174||id===152),ids.filter(id=>id===152)).sort())
   if(ids.includes(112)){
     await p.evaluate(()=>barrage())
     const pulses=[]
-    for(let i=0;i<11;i++){
+    for(let i=0;i<15;i++){
       await p.evaluate(()=>step())
       await p.waitForFunction(()=>drawnAt===game.time)
       pulses.push(...await p.evaluate(c=>verify(c),canvas))

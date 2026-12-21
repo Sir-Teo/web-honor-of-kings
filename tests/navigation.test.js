@@ -374,7 +374,7 @@ test('ranged pursuit stops on the near bank of both Azure camps for mouse and he
     g.input.attack=false
     g.input.move.x=0
     g.bot=g.defend=g.golem=()=>{}
-    for(let i=0;i<15;i++)g.tick(1/30)
+    for(let i=0;i<24;i++)g.tick(1/30)
     assert.ok(camp.hp<camp.max)
   }
 })
