@@ -1013,7 +1013,8 @@ export class Match{
       swingPower=result.swingPower
       power=result.power;critical=result.critical;u.critCharge=result.charge
       if(u.hero.id===169)return bowAttack(this,u,v,result)
-      if((critical&&criticalClips.has(u.hero.id))||result.hammer)u.action='Atk4'
+      if(result.hammer)u.action='Atk3'
+      else if(critical&&criticalClips.has(u.hero.id))u.action='Atk4'
       if(u.hero.id===105)ramHits=heavyStrike(u,v,critical)
       if(cleave)u.empowered=0
       if(result.hammer){
@@ -1042,7 +1043,7 @@ export class Match{
     else{
       if(u.hero&&u.hero.range>4)rangedShot(shot)
       else if(u.hero){
-        prepareMelee(shot)
+        prepareMelee(shot,rate)
         if(valiant)chargeStrike(this,shot)
       }
       this.shots.push(shot)

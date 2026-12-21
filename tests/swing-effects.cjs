@@ -101,16 +101,16 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.loaded&&window.game)
-      await p.evaluate(()=>{hit(0,false,true);step(.15)})
+      await p.evaluate(()=>{hit(0,false,true);step(.21)})
       assert.ok(await p.evaluate(()=>!game.fx.some(f=>f.sweep)))
-      await p.evaluate(()=>{hit(0);hit(3);step(.15)})
+      await p.evaluate(()=>{hit(0);hit(3);step(.21)})
       await p.waitForFunction(([a,b])=>field.includes(a)&&field.includes(b),[punch,cut])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/swing-'+width+'battle.jpg'})
       await p.evaluate(()=>{
         step(.4)
         hit(3,true)
         game.heroes[3].armorUntil=game.time+.02
-        step(.14)
+        step(.21)
       })
       await p.waitForFunction(([a,b,c])=>!field.includes(a)&&!field.includes(b)&&field.includes(c),[punch,cut,armor])
       assert.deepEqual(await p.evaluate(()=>[knight.last,knight.suit.visible]),['Atk2_Suit',false])
@@ -120,7 +120,8 @@ async function run(){
         game.player.ranks[0]=1
         game.player.ramHits=2
         hit(0)
-        step(1/30);step(1/30)
+        const impact=game.shots.find(s=>s.u===game.player).meleeAt
+        step(impact-game.time-.01)
       })
       await p.waitForFunction(m=>drawnAt===game.time&&field.includes(m),heavy)
       assert.equal(await p.evaluate(()=>game.player.ramHits),2)

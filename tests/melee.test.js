@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes,basicAttacks} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {attackClock} from '../web/attack-motion.js'
+import {attackClock,attackFraction} from '../web/attack-motion.js'
 import {instantiate,animate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
 
@@ -28,7 +28,7 @@ test('melee contact follows each APK clip including armored swings',()=>{
         const shot=g.shots.at(-1)
         assert.equal(u.action,action)
         const clip=JSON.parse(readFileSync('web/assets/'+hero.id+'-'+action.toLowerCase()+(armor?'_suit':'')+'.json'))
-        const frame=(shot.meleeAt-u.attackAt)/(u.busy-u.attackAt)*(clip.rows.length-2)
+        const frame=attackFraction(u,shot.meleeAt)*(clip.rows.length-2)
         assert.ok(frame>=4.99&&frame<15&&Math.abs(frame-Math.round(frame))<1e-6,hero.name+' '+frame)
         const before=v.hp
         g.tick(shot.meleeAt-g.time-.001)
@@ -77,17 +77,18 @@ test('Wukong marks and Lian Po heavy punches survive a missed swing',()=>{
   }
 })
 
-test('fourth attack clips hit on frame nine and keep their special damage',()=>{
-  for(const [id,armor,last] of [[117,false,38],[123,false,42],[193,false,40],[193,true,56]]){
+test('the hammer slam and critical blades hit on their own action events and keep their special damage',()=>{
+  for(const [id,armor,last] of [[117,false,40],[123,false,42],[193,false,40],[193,true,56]]){
     const {g,u,v}=scene(heroes.find(h=>h.id===id))
     if(armor)u.armorUntil=5
     if(id===117)u.hammer=2
     else u.bonus.crit=100
     g.attack(u,v)
     const shot=g.shots[0]
-    assert.equal(u.action,'Atk4')
+    assert.equal(u.action,id===117?'Atk3':'Atk4')
     assert.ok(id===117?shot.hammer:shot.critical)
-    assert.ok(Math.abs(shot.meleeAt-.5*9/last)<1e-6)
+    assert.equal(shot.meleeAt,id===117?.462:.2)
+    assert.ok(Math.abs(attackFraction(u,shot.meleeAt)*last-(id===117?14:9))<1e-6)
     g.tick(shot.meleeAt-.001)
     assert.equal(v.hp,v.max)
     g.tick(.002)
@@ -101,7 +102,7 @@ test('Lian Po uses the second heavy clip for a critical third strike',()=>{
   g.attack(u,v)
   assert.equal(u.action,'Atk_Suit')
   assert.equal(g.shots[0].damage,2*(u.atk+250))
-  g.tick(.1)
+  g.tick(.2)
   assert.equal(u.ramHits,0)
 })
 
@@ -112,10 +113,12 @@ test('the first damage tick shows the contact pose at both attack rates',()=>{
       u.bonus.speed=speed
       g.attack(u,v)
       const {meleeAt}=g.shots[0],{busy,next}=u
-      assert.ok(Math.abs(busy-.5/(1+(u.baseSpeed+speed)/100))<1e-8)
-      while(g.time+1/30<meleeAt)g.tick(1/30)
+      const rate=1+(u.baseSpeed+speed)/100
+      const contact=hero.id===114?.3:hero.id===129?.25:.2
+      assert.ok(Math.abs(meleeAt-contact/rate)<1e-8,hero.name)
+      while(g.time+1/30<meleeAt-1e-8)g.tick(1/30)
       assert.equal(v.hp,v.max)
-      assert.equal(attackClock(u,g.time,g.time+1/30),meleeAt)
+      assert.ok(Math.abs(attackClock(u,g.time,g.time+1/30)-meleeAt)<1e-8)
       g.tick(1/30)
       assert.ok(v.hp<v.max,hero.name)
       assert.equal(attackClock(u,g.time),meleeAt)
@@ -144,7 +147,7 @@ test('punch selection follows the striking fist even after misses decouple combo
     const {sweep,meleeAt}=g.shots[0]
     assert.deepEqual(sweep,{kind:'punch',index,yaw:Math.PI/2})
     const clip=load('-'+action.toLowerCase())
-    const frame=meleeAt/u.busy*(clip.rows.length-2)
+    const frame=attackFraction(u,meleeAt)*(clip.rows.length-2)
     assert.ok(Math.abs(frame-7)<1e-8)
     function hands(i){
       animate(model,clip,i/clip.rate)
@@ -159,7 +162,7 @@ test('punch selection follows the striking fist even after misses decouple combo
     else if(index<3)assert.ok(after.y<hit[hand].y-.5)
     else assert.ok(after.z>1.5&&Math.abs(after.x)<.1)
     v.y+=.5
-    g.tick(.1)
+    g.tick(.2)
     assert.deepEqual(g.fx.find(f=>f.sweep)?.sweep,sweep)
   }
 })

@@ -9,7 +9,8 @@ import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
 import {rememberMessage} from './team-messages.js'
 import {covered,shotMultiplier,towerAttack} from './structures.js'
-import {unitAttackInterval} from './attack-speed.js'
+import {meleeActions} from './assets/melee-actions.js'
+import {attackRate,unitAttackInterval} from './attack-speed.js'
 import {dist,shieldTotal} from './kits.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
@@ -502,11 +503,30 @@ export function evadeProjectile(g,u,dt){
 // Step out of melee reach during a ranged attack's recovery. swingMotion
 // records the LAST release, including both hands and all three strafe pulses.
 export function kite(g,u,v,d,dt){
-  if(u.hero.range<=4||u.hero.id===537||d>=u.range*.72||!u.action?.startsWith('Atk'))return
+  if(u.hero.id===537||!u.action?.startsWith('Atk'))return
   const t=g.time,level=opponentLevel(g,u)
   if(level==='Easy'||t>=Math.max(u.next,u.busy))return
   const motion=u.swingMotion
   if(t<u.busy&&(!motion||motion.action!==u.action||motion.start!==u.attackAt||t<motion.contact))return
+  if(u.hero.range<=4){
+    // Follow a retreating opponent between swings. Reserve the distance
+    // they can move during the next windup, without stepping into danger.
+    const track=v.observed
+    if(!d||!track?.speed||track.life!==v.life||t-track.at>.15||g.concealed(v,u.team))return
+    const dir={x:(v.x-u.x)/d,y:(v.y-u.y)/d}
+    const speed=track.speed*(track.dx*dir.x+track.dy*dir.y)
+    if(speed<=0)return
+    const windup=meleeActions.timings[u.hero.id].contact/(1000*attackRate(u,t))
+    const distance=Math.min(d-1.25,d+speed*(Math.max(0,u.next-t)+windup)-u.range)
+    if(distance<=0)return
+    const step=Math.min(distance,g.walkSpeed(u,dir)*dt)
+    const x=u.x+dir.x*step,y=u.y+dir.y*step
+    if(unsupported(g,u,x,y)||g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&
+      Math.hypot(x-w.x,y-w.y)<=w.radius+.15&&inSight(g,w,u.team)))return
+    g.walk(u,dir,dt,distance)
+    return
+  }
+  if(d>=u.range*.72)return
   const gap=u.range*(level==='Hard'?.72:.62)-d
   if(gap<=0)return
   const others=g.heroes.filter(e=>e!==v&&e.hp&&e.team!==u.team&&

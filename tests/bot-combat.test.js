@@ -610,3 +610,21 @@ test('a lane mage backs away from an active tower defender and resumes with cove
   g.add(0,'minion',tower,600,20,1)
   assert.equal(siege(g,u,e),null)
 })
+
+test('melee bots follow a visible retreat between swings and respect contact, vision and danger',()=>{
+  for(const mode of ['follow','turn','early','hidden','stale','life','tower','warning','easy']){
+    const {g,u,e}=duel(166,2.8)
+    g.attack(u,e)
+    g.time+=mode==='early'?.1:.25
+    e.observed={at:g.time,life:e.life,speed:4,dx:1,dy:0}
+    if(mode==='easy')g.difficulty='Easy'
+    if(mode==='turn')e.observed.dx=-1
+    if(mode==='stale')e.observed.at-=.3
+    if(mode==='life')e.observed.life--
+    if(mode==='hidden')g.concealed=()=>true
+    if(mode==='tower')g.defenses.push({team:e.team,x:60.05,y:50,range:10,hp:1})
+    if(mode==='warning')g.warnings.push({team:e.team,x:50.6,y:50,radius:.55})
+    kite(g,u,e,2.8,1/30)
+    assert.equal(u.x>50,mode==='follow',mode)
+  }
+})

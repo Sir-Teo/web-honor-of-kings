@@ -2,7 +2,7 @@ import {laneFlight} from './waves.js'
 import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
 import {launches,launchDelay,yuImpact} from './ranged.js'
-import {contactFraction} from './melee.js'
+import {meleeTiming} from './melee.js'
 import {featherSpeed} from './garuda.js'
 import {thunderTiming} from './devara.js'
 import {slamContact} from './liu-shan.js'
@@ -33,9 +33,9 @@ export function impactDelay(u,m,t,d){
   const rate=attackRate(u,t),duration=.5/rate
   if(id===537)return thunderTiming(u,m,t,duration).delay
   if(id===538&&spearCount(u,t))return spearCount(u,t)===3?spearContact(3,0)/rate:undefined
+  if(u.hero.range<=4)return (u.hammer>t?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
   let index=nextSwing(u,t)
-  if(u.hammer>t||criticalClips.has(id)&&criticalStep(u,m).critical)index=3
-  if(u.hero.range<=4)return duration*contactFraction(id,index,u.armorUntil>t)
+  if(criticalClips.has(id)&&criticalStep(u,m).critical)index=3
   if(id===174)return yuImpact('basic',duration,d)
   if(id===169&&(u.multi>t||stacks(u,t)===3))index=1
   const origin=launches[id][index]

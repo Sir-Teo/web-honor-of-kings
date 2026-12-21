@@ -1,7 +1,7 @@
 import {spearDirections,cloudSpeed,restTiming} from './assets/hero-transitions.js'
 import {runSeconds,spearAge} from './locomotion.js'
 import {starburn} from './starburn.js'
-import {attackClock} from './attack-motion.js'
+import {attackClock,attackFraction} from './attack-motion.js'
 import {contactFraction} from './melee.js'
 
 // Spell3_1 turns back at frame 20 and finishes the return near frame 26.
@@ -65,8 +65,7 @@ export function yingPose(u,m,a,t,now=t,distance){
   const age=t-u.attackAt
   if(!/^Atk[123]$/.test(a)&&!['Spell4_Run','Spell5','Spell6'].includes(a))return
   const ordinary=a.startsWith('Atk')
-  const clock=ordinary?attackClock(u,t,now)-u.attackAt:age
-  const f=Math.min(.99999,clock/(u.busy-u.attackAt))
+  const f=Math.min(.99999,ordinary?attackFraction(u,attackClock(u,t,now)):age/(u.busy-u.attackAt))
   const yaw=u.yingAim
   const frame=(name,index)=>({name,elapsed:index/m.clips[name].rate,yaw})
   if(ordinary){

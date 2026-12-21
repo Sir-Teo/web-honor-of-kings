@@ -51,7 +51,7 @@ test('each ordinary attack faces the victim through contact before turning into 
     assert.equal(pose().weight,1)
     assert.equal(u.busy,busy)
     assert.equal(u.next,next)
-    g.tick(busy-g.time+.01)
+    g.tick((u.swingMotion.poseEnd??busy)-g.time+.01)
     assert.equal(u.swingMotion,null)
   }
 })

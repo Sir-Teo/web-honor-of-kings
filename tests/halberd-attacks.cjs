@@ -9,8 +9,8 @@ function cases(quality){
     ['Arthur',166,'arthur',[10,10],[['arthur'],['arthur']],1],
     ['Gao Changgong',153,'gao',[9,9,9],[blade,blade,Array(low?1:2).fill('shadow-ray')],low?2:4],
     ['Dian Wei',129,'dian',[9,9,9],[axe,axe,axe],axe.length],
-    ['Wukong',167,'wukong',[8,10,8],[staff,staff,low?['thrust-low']:['rays','thrust']],low?2:3],
-    ['Wuyan',117,'hammer',[8,9,19],[['hammer'],[low?'hammer-low':'hammer'],low?['ring','ring','shock','shock']:['ring','ring','shock']],low?4:3],
+    ['Wukong',167,'wukong',[8,10,8],[staff,staff,low?['thrust-low']:['rays','thrust']],low?2:4],
+    ['Wuyan',117,'hammer',[8,9,19,9],[['hammer'],[low?'hammer-low':'hammer'],low?['ring','ring','shock','shock']:['ring','ring','shock'],[low?'hammer-low':'hammer']],low?4:3],
     ['Lu Bu',123,'halberd',[9,10,9,9],[edge,edge,low?['core','point']:['core','point','shadow'],['heavy-edge','heavy-trail']],low?8:9]
   ]
 }
@@ -72,7 +72,7 @@ async function run(){
         await press('.roster button:has-text("'+hero+'")')
         await p.waitForFunction(()=>window.state)
         assert.equal(await p.evaluate(()=>state.flat),flat)
-        assert.equal(maps.size,files)
+        assert.equal(maps.size,files,hero+' '+quality+' '+[...maps])
         for(const [i,frame] of frames.entries()){
           await p.evaluate(()=>window.sample=.07)
           if(touch)await press('.stage canvas')
@@ -100,6 +100,7 @@ async function run(){
             window.swing=(i,long=false)=>{
               this.time+=1.1
               u.bonus.crit=i===3?100:0
+              if(u.hero.id===117&&i===2)u.hammer=this.time+2
               if(long){
                 Object.assign(u,{rage:6,rageEnd:this.time+.01,range:5.3})
                 v.x=u.x+5.3

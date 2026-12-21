@@ -17,7 +17,7 @@ import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale,releasePreview} from './lineup.js'
 import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
-import {previewRecast,weaponDuration,garudaHeight} from './weapon-stage.js'
+import {previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
 import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
@@ -599,7 +599,7 @@ function draft(library=false,setup){
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
-    if(hammerCombo&&preview&&!followUps.length)sampleTime=progress*(clip.rows.length-1)/clip.rate
+    if(hammerCombo&&preview&&!followUps.length)sampleTime=hammerPose(progress)*(clip.rows.length-1)/clip.rate
     if(kaizerCast)sampleTime=kaizerCastTime(skillSlot,suitPreview,
       skillSlot===0?t:progress*tempestPreviewDuration(1),clip)
     if(pick.id===129&&preview&&skillSlot!=null)

@@ -112,6 +112,8 @@ export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 export function basicAttacks(id){
   if(id===537)return thunderClips
   if(id===169)return ['Atk1']
+  // The hammer slam uses Atk3. Atk4 carries the ordinary attack event.
+  if(id===117)return ['Atk1','Atk2','Atk4']
   return id===166?['Atk1','Atk2']:['Atk1','Atk2','Atk3']
 }
 // Keep special strikes out of the ordinary combo rotation.
@@ -124,6 +126,7 @@ export function nextSwing(u,t,sequence=basicAttacks(u.hero.id)){
   return u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
 }
 export function attackClips(id){
+  if(id===117)return ['Atk1','Atk2','Atk3','Atk4']
   const base=basicAttacks(id)
   if(id===169)return [...base,'Atk2']
   if(id===105)return [...base,'Atk1_Suit','Atk_Suit']
@@ -135,7 +138,7 @@ export const action=(h,i)=>h.id===114&&i===0?'Spell1_start':h.id===167&&i===1?'S
 const followUps={
   110:{2:['Spell3_2','Spell3_3']},
   114:{0:mechClips},
-  117:{0:['Atk4']},
+  117:{0:['Atk3']},
   123:{2:['Spell3_2']},
   129:{0:['Spell4']},
   142:{2:['Spell3_2','Spell3_2','Spell3_3']},

@@ -117,6 +117,8 @@ export function weaponSwings(scene,id,data,maps,low){
     return {pool,pivot,layer,start,strength,extended}
   }).flatMap(streaks))
   function draw(index,elapsed,point,yaw=0,fade=1,extra=0){
+    // The ordinary fourth hammer clip shares the second swing's reach.
+    if(id===117&&index===3)index=1
     if(!attacks[index])return
     if(!preview){
       root.position.set(point.x,fieldLift,point.y)
@@ -184,9 +186,10 @@ export function weaponSwings(scene,id,data,maps,low){
     draw,
     battle(u,t,now,point){
       const m=meleeMoment(u,t,now)
-      if(!m||m.index>2)return
-      const intervals=strikes[id][m.index][0]/contactFraction(id,m.index)
-      draw(m.index,m.progress*intervals/30,point,m.yaw,m.fade,u.swingMotion.axeExtension)
+      if(!m||m.index>2&&!(id===117&&m.index===3))return
+      const {index}=m
+      const intervals=strikes[id][index][0]/contactFraction(id,index)
+      draw(index,m.progress*intervals/30,point,m.yaw,m.fade,u.swingMotion.axeExtension)
     },
     finish(){for(const pool of pools)pool.finish()}
   }

@@ -78,7 +78,7 @@ test('Critical rate stacks with equipment while Cudgel marks stay outside critic
     g.time=i
     g.attack(u,v)
     const shot=g.shots.at(-1)
-    g.tick(.16)
+    g.tick(.2)
     assert.equal(shot.critical,i===3)
     assert.equal(shot.damage,(u.atk+(i===1?475:0))*(i===3?1.5:1)+(i<=3?272.5:0))
   }

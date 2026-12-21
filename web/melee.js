@@ -1,11 +1,14 @@
+import {structure,besideTarget} from './melee-area.js'
+import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {staffWindup,staffMark} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
 import {swordFrame,swordSweep} from './kaizer-motion.js'
-// Approximate first contact from forward extension and weapon velocity in
-// each APK clip. Use the same stop frame as the attack pose.
+// The action event determines the hit time. Use the extension of each
+// skinned weapon to choose the pose shown at that instant.
+export const meleeTiming=meleeActions.timings
 const contact={
   166:[10,10],105:[7,7,7],538:[5,6,9],
   // Atk3 reverses the staff between frames 8 and 9.
@@ -20,18 +23,24 @@ export function contactFraction(id,index,suit){
   return frame/actorFrames[id][action]
 }
 
-export function prepareMelee(s){
+export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   const u=s.u,id=u.hero.id
   if(id!==193&&!contact[id])return
   const suit=u.armorUntil>u.attackAt
-  const index=u.action==='Atk4'?3:u.swing
-  // Wukong's empowered staff clips play at 2.4x their native rate.
-  const delay=u.action.startsWith('Atk4_')?staffWindup:contactFraction(id,index,suit)*(u.busy-u.attackAt)
+  const index=s.hammer?2:u.action==='Atk4'?3:u.swing
+  const pose=contactFraction(id,index,suit)
+  const timing=s.hammer?meleeTiming.hammer:meleeTiming[id]
+  // Valiant Charge and Wukong's staff have independent dash clocks.
+  const staff=u.action.startsWith('Atk4_')
+  const delay=staff?staffWindup:s.valiant?pose*(u.busy-u.attackAt):timing.contact/(1000*rate)
+  if(!staff&&!s.valiant)u.busy=u.attackAt+timing.recovery/(1000*rate)
   s.meleeAt=u.attackAt+delay
   s.reach=u.range
   const yaw=swingRelease(u,s.meleeAt)
   if(yaw!=null){
     u.swingMotion.melee=true
+    if(!staff&&!s.valiant)u.swingMotion.releasePose=pose
+    if(s.hammer)s.hammer.yaw=yaw
     if(s.v&&!s.valiant&&!s.hammer&&!structure(s.v)){
       s.arcYaw=yaw
       s.critMultiplier=criticalMultiplier(u)
@@ -67,19 +76,6 @@ export function meleeReady(s,t){
   const motion=u.swingMotion
   if(motion?.melee&&motion.contact===s.meleeAt)motion.landed=t
   return true
-}
-
-// Keep a single aim and contact clock for the whole attack. The APK gives
-// the weapon poses, not the server hit volume. Estimate a 120 degree arc
-// within normal reach. Only the tracked target gets the .6 step allowance.
-const structure=v=>v.kind==='tower'||v.kind==='base'
-export function besideTarget(g,u,v,reach=u.range,yaw=Math.atan2(v.x-u.x,v.y-u.y)){
-  const forwardX=Math.sin(yaw),forwardY=Math.cos(yaw)
-  return g.enemies(u,reach).filter(e=>{
-    if(e===v||structure(e))return false
-    const x=e.x-u.x,y=e.y-u.y
-    return x*forwardX+y*forwardY>=.5*Math.hypot(x,y)-1e-8&&!g.concealed(e,u.team)
-  })
 }
 
 // Resolve the group before the first kill changes levels or triggers gear.

@@ -36,8 +36,8 @@ async function run(){
         await page.evaluate(()=>{window.ms=200;window.shown=null})
         if(touch)await press((viewer?'.viewSkills':'.skills')+' button:first-child')
         else await page.keyboard.press('q')
-        for(const frame of [6,0,8,9,15,23,37]){
-          const flying=frame===6,ms=flying?200:300+500*frame/38
+        for(const frame of [6,0,13,14,18,28,39]){
+          const flying=frame===6,ms=flying?200:300+(frame<=14?462*frame/14:462+200*(frame-14)/26)
           await page.evaluate(ms=>window.ms=ms,ms)
           await page.waitForFunction(({ms,viewer,flying})=>window.shown?.viewer===viewer&&
             Math.abs(shown.ms-ms)<.001&&(!flying||shown.clip.rows.length===18),{ms,viewer,flying})
@@ -62,12 +62,12 @@ async function run(){
             return {rows:clip.rows.length,exact,dash:visible(dash),shock:visible(shock),x,y}
           },{frame,dash:dash.name,shock:shock.name})
           console.log(width,viewer,frame,JSON.stringify(state))
-          assert.equal(state.rows,flying?18:39)
+          assert.equal(state.rows,flying?18:41)
           assert.ok(state.exact)
           assert.equal(state.dash,flying)
-          assert.equal(state.shock,frame>=9&&frame<=23)
+          assert.equal(state.shock,frame>=14)
           assert.ok(state.x>0&&state.x<1&&state.y>0&&state.y<1)
-          if(process.env.CAPTURE&&[6,9,15].includes(frame))
+          if(process.env.CAPTURE&&[6,14,18].includes(frame))
             await page.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+(viewer?'view':'draft')+frame+'-'+width+'.jpg'})
         }
       }

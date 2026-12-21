@@ -9,7 +9,8 @@ import {readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
 import {hammerDuration,shockAndAwe,spinAngle,spinDuration} from './wuyan.js'
-import {contactFraction} from './melee.js'
+import {contactPose} from './attack-motion.js'
+import {meleeTiming,contactFraction} from './melee.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools,ramLayers} from './lian-po-effects.js'
@@ -28,7 +29,9 @@ export function previewRecast(id,age){
   if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:volleyCount-volleyDue(age)}
 }
 
-const hammerSwing=.5
+const hammerSwing=meleeTiming.hammer.recovery/1000
+const hammerHit=meleeTiming.hammer.contact/1000
+export const hammerPose=progress=>contactPose(progress,hammerHit/hammerSwing,contactFraction(117,2))
 export function weaponDuration(id,slot,remaining){
   if(id===537&&slot===1&&remaining)return judgmentCast
   if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
@@ -185,7 +188,7 @@ function spear(place,slot,t,remaining,recast){
 
 function hammer(place,slot,t,remaining){
   const dash=slot===0&&remaining,spin=slot===2
-  const hit=slot===1?shockAndAwe.delay:slot===0&&!dash?hammerSwing*contactFraction(117,3):0
+  const hit=slot===1?shockAndAwe.delay:slot===0&&!dash?hammerHit:0
   const age=Math.max(0,t-hit)
   if(t+1e-8<hit){
     if(slot===0)return

@@ -42,7 +42,7 @@ test('Valiant Charge primes a gap closer and one silence, then rewards follow-up
   Object.assign(ally,{x:v.x,y:v.y})
   assert.equal(markedSpeed(g,ally),1.1)
   g.tick(1)
-  g.attack(u,v);g.tick(.11)
+  g.attack(u,v);g.tick(.2)
   assert.equal(v.hp,4675-u.atk-50)
   g.tick(4)
   assert.equal(markedSpeed(g,ally),1)

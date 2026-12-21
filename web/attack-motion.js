@@ -86,6 +86,14 @@ export function swingWalkTime(u,t,dt){
 export function recoverSwing(u,t){
   const motion=u.swingMotion
   if(!motion)return
+  // Liu Shan can have less than a tick of recovery at high attack speed.
+  // Keep the contact sample visible and allow the turn to finish without
+  // extending the gameplay lock or delaying the next attack.
+  if(motion.melee&&motion.releasePose!=null){
+    if(motion.landed===t&&u.busy<=t)motion.poseEnd=t+1/30
+    if(u.moving&&motion.step==null&&t>=motion.contact&&t<(motion.poseEnd??u.busy)&&u.busy<t+.2)
+      motion.poseEnd=t+.2
+  }
   if(!u.hp||u.stun>t||t>=(motion.poseEnd??u.busy)||u.action!==motion.action||u.attackAt!==motion.start||
      motion.poseEnd&&(u.recall||u.teleport)){
     u.swingMotion=null
@@ -106,22 +114,26 @@ export function attackClock(u,t,now=t){
   if(t<m.contact)return Math.min(now,m.contact)
   // The second bolt can be cancelled if its target disappears after
   // the first. Do not replay part of the first hand's recovery.
-  if(at<m.contact||tick==null||tick>=u.busy)return Math.min(now,u.busy)
-  const progress=Math.max(0,Math.min(1,(now-tick)/(u.busy-tick)))
-  return at+(u.busy-at)*progress
+  const end=m.poseEnd??u.busy
+  if(at<m.contact||tick==null||tick>=end)return Math.min(now,end)
+  const progress=Math.max(0,Math.min(1,(now-tick)/(end-tick)))
+  return at+(end-at)*progress
 }
 
 // Align the hand with the release pose even when the action's windup
 // occupies a different fraction of the attack than in the original clip.
 export function attackFraction(u,clock){
-  const duration=Math.max(.01,u.busy-u.attackAt)
-  const progress=(clock-u.attackAt)/duration
   const m=u.swingMotion
+  const duration=Math.max(.01,(m?.poseEnd??u.busy)-u.attackAt)
+  const progress=(clock-u.attackAt)/duration
   if(m?.releasePose==null||m.start!==u.attackAt||m.action!==u.action)return progress
   if(m.first===m.start)return m.releasePose+progress*(1-m.releasePose)
   const release=(m.contact-m.start)/duration
-  return progress<=release?progress*m.releasePose/release:
-    m.releasePose+(progress-release)*(1-m.releasePose)/(1-release)
+  return contactPose(progress,release,m.releasePose)
+}
+
+export function contactPose(progress,release,pose){
+  return progress<=release?progress*pose/release:pose+(progress-release)*(1-pose)/(1-release)
 }
 
 // Basic attack effects use the same contact hold as the skeleton. The
@@ -131,7 +143,7 @@ export function meleeMoment(u,t,now=t){
   if(!m?.melee||!u.hp||u.stun>t||m.start!==u.attackAt||m.action!==u.action||t>=u.busy)return
   const index=Number(m.action.slice(3))-1
   if(!(index>=0&&index<=3))return
-  const progress=(attackClock(u,t,now)-m.start)/(u.busy-m.start)
+  const progress=attackFraction(u,attackClock(u,t,now))
   if(m.step!=null&&now>=m.step+.16)return
   const fade=m.step==null?1:Math.min(1,(m.step+.16-now)/.16)
   return {index,progress,yaw:m.yaw,fade}

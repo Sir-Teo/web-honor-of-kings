@@ -1,3 +1,4 @@
+import {meleeArea} from './melee-area.js'
 import {travel} from './nav.js'
 
 const health=u=>u.bonus?.health||0
@@ -124,8 +125,10 @@ export function advanceHammer(g,u,dt){
 export function hammerImpact(g,shot){
   const {u,v,hammer}=shot
   g.effect('hammer',v,v,'#ffdc8b',.32,2.5)
-  for(const e of g.enemies(u,2.5,v)){
-    if(e.kind==='tower'||e.kind==='base'||e.immune>g.time||e.invulnerable>g.time)continue
+  const targets=meleeArea(g,u,'hammer',hammer.yaw)
+  if(!targets.includes(v))targets.push(v)
+  for(const e of targets){
+    if(e.immune>g.time||e.invulnerable>g.time)continue
     if(!(e.indomitable>g.time)){
       e.hammerSlow=g.time+2
       e.hammerRate=hammer.slow

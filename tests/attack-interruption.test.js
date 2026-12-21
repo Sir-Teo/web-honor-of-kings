@@ -75,7 +75,7 @@ test('a cast leaves the windup of a different hero targeting the same enemy inta
   assert.ok(g.cast(u,0,away))
   assert.equal(g.shots.length,1)
   assert.equal(g.shots[0].u,ally)
-  for(let n=0;n<5;n++)g.tick(1/30)
+  for(let n=0;n<6;n++)g.tick(1/30)
   assert.ok(v.hp<v.max)
 })
 

@@ -4,7 +4,7 @@ import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
-import {besideTarget} from './melee.js'
+import {besideTarget} from './melee-area.js'
 import {spearCount} from './ying.js'
 
 export const repairRate=55

@@ -224,13 +224,13 @@ test('enchanted attacks bypass physical immunity and heal only on a successful h
   p.hp=1000;p.enchant=8
   e.immune=8
   g.attack(p,e)
-  tick(4)
+  tick(6)
   assert.equal(p.hp,1173)
   assert.equal(e.max-e.hp,p.atk)
   p.busy=p.next=0
   e.invulnerable=8
   g.attack(p,e)
-  tick(4)
+  tick(6)
   assert.equal(p.hp,1173)
 })
 

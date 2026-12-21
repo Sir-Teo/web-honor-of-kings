@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {attackFraction} from '../web/attack-motion.js'
 import {castPose} from '../web/cast-motion.js'
 import {animate,instantiate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
@@ -139,7 +140,7 @@ test('all eight sword strokes stay on the attack bearing and leave the correct l
     const {meleeAt,sweep}=g.shots[0]
     assert.deepEqual(sweep,{kind:suit?'armored':'cut',index,yaw:Math.PI/2})
     const clip=load('-'+u.action.toLowerCase()+(suit?'_suit':''))
-    assert.ok(Math.abs(meleeAt/u.busy*(clip.rows.length-2)-swordFrame(index,suit))<1e-6)
+    assert.ok(Math.abs(attackFraction(u,meleeAt)*(clip.rows.length-2)-swordFrame(index,suit))<1e-6)
     assert.equal(draw().length,0)
     g.tick(meleeAt*.93)
     assert.equal(draw(true).length,0)

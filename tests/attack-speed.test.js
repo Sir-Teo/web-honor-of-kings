@@ -129,7 +129,8 @@ test('haste and slows scale every opening contact while preserving the APK sampl
       g.attack(u,e)
       const {contact}=u.swingMotion
       assert.ok(contact>0&&contact<u.busy&&u.busy<u.next,hero.name)
-      near(u.busy,.5/rate)
+      const recovery={105:.45,114:.35,117:.35,129:.35,153:.4,167:.38,193:.4,538:.4}
+      near(u.busy,(recovery[hero.id]??.5)/rate)
       const next=u.next
       clearSlows(u)
       u.bonus.speed=0

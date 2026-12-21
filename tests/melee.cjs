@@ -13,7 +13,7 @@ async function run(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('radar.draw(ctx,left,top',
-          'window.stage=scene;window.contacts=fx.contacts;radar.draw(ctx,left,top')
+          'window.stage=skillScene;window.contacts=fx.contacts;radar.draw(ctx,left,top')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -38,7 +38,7 @@ async function run(){
           const foes=this.heroes.slice(5).filter(h=>![117,152,184].includes(h.hero.id))
           window.v=foes[0]
           window.side=foes[1]
-          Object.assign(side,{x:51.8,y:48,hp:5000,max:5000,shield:0})
+          Object.assign(side,{x:51.8,y:49,hp:5000,max:5000,shield:0})
           Object.assign(u,{x:50,y:50,bonus:{crit:0}})
           Object.assign(v,{x:53,y:50,hp:5000,max:5000,shield:0})
         }

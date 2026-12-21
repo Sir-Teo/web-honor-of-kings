@@ -21,6 +21,7 @@ module.exports=async function dashReplay({row,clip,effect},replay){
         const body=(await response.text()).replace('const clock=matchClock()', 'let clock=matchClock()')
           .replace('raf=requestAnimationFrame(frame)',`
           if(!window.drawAt){
+            ${require('./virtual-input.cjs')}
             window.game=g
             window.view=view
             window.drawAt=dt=>frame(last+dt*1000)

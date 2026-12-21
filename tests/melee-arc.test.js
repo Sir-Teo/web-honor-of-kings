@@ -22,7 +22,10 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<.00001,a+' vs '+b)
 
 for(const h of heroes.filter(h=>h.range<=4))test(h.name+' hits a group at one APK contact with one attack',()=>{
   const {g,u,v,add,land}=scene(h.id)
-  const other=add(1,1),behind=add(-1),edge=add(1,Math.sqrt(3)),wide=add(1,1.8),far=add(u.range+.05)
+  const side=({105:2.25,123:2,167:1.75,538:1.75})[h.id]??1.5
+  const front=({114:4.5,123:5,129:4.5,167:4,538:5.25})[h.id]??3.5
+  const other=add(1,1),behind=add(-1.01),edge=add(1,side),wide=add(1,side+.01)
+  const corner=add(front,-side),far=add(front+.01)
   const hidden=add(1),team=add(1),untouchable=add(2)
   team.team=u.team
   untouchable.untargetableUntil=1
@@ -31,11 +34,11 @@ for(const h of heroes.filter(h=>h.range<=4))test(h.name+' hits a group at one AP
   g.attack(u,v)
   const next=u.next
   g.tick(g.shots[0].meleeAt-.002)
-  for(const e of [v,other,edge])assert.equal(loss(e),0)
+  for(const e of [v,other,edge,corner])assert.equal(loss(e),0)
   u.face={x:-1,y:0}
   land()
   assert.equal(u.next,next)
-  for(const e of [v,other,edge])near(loss(e),expected)
+  for(const e of [v,other,edge,corner])near(loss(e),expected)
   for(const e of [behind,wide,far,hidden,team,untouchable])assert.equal(loss(e),0)
   if(h.id===105)assert.equal(u.ramHits,1)
   assert.equal(g.shots.length,0)
@@ -107,7 +110,7 @@ test('separate crit steps and armor use the smallest single lifesteal return',()
 
 test('Wukong resolves each staff mark only on its owner and only for targets hit',()=>{
   const {g,u,v,add,land}=scene(167)
-  const other=add(2,1),miss=add(-1)
+  const other=add(2,1),miss=add(-1.01)
   for(const [i,e] of [v,other,miss].entries())e.mark={owner:u,damage:100*(i+1),left:2,until:4}
   g.attack(u,v)
   land()
@@ -135,13 +138,42 @@ test('a single attack can tag both live monsters in a pack with Hunter',()=>{
   const [boar,piglet]=g.camps.find(m=>m.buff==='boar').wild.pack
   for(const m of [boar,piglet])g.golem(m,0)
   const dx=piglet.x-boar.x,dy=piglet.y-boar.y,d=Math.hypot(dx,dy)
-  // Stand on the perpendicular bisector on the approach to the den.
-  Object.assign(u,{x:boar.x+dx/2-dy/d*2,y:boar.y+dy/2+dx/d*2,jungle:{tier:1}})
+  // Line the two monsters up inside the four-unit staff reach.
+  Object.assign(u,{x:boar.x-dx/d*1.5,y:boar.y-dy/d*1.5,jungle:{tier:1}})
   g.attack(u,boar)
-  g.tick(.16)
+  g.tick(.2)
   for(const m of [boar,piglet]){
     assert.ok(loss(m)>0,m.buff)
     assert.equal(m.hunters.get(u).left,4)
     assert.equal(m.aggro,u)
   }
+})
+
+test('the wider fist, staff thrust and extended axe change the contact box, including on a diagonal',()=>{
+  for(const [id,prior,reach,along,side,hit] of [
+    [105,{},0,4,0,false],[105,{ramHits:2},0,4,0,true],
+    [167,{},0,2,1.6,true],[167,{swing:1,attackAt:-1},0,2,1.6,false],
+    [129,{},0,5,0,false],[129,{},1,5,0,true]
+  ]){
+    const {g,u,v,add,land}=scene(id)
+    Object.assign(u,prior)
+    u.range+=reach
+    v.y+=2
+    const other=add((along-side)*Math.SQRT1_2,(along+side)*Math.SQRT1_2)
+    g.attack(u,v)
+    u.range=u.hero.range
+    land()
+    assert.equal(loss(other)>0,hit,id+' '+u.action)
+  }
+})
+
+test('Storm and Stress locks its hammer area on the original aim through the longer windup',()=>{
+  const {g,u,v,add,land}=scene(117)
+  const edge=add(5,3),wide=add(5,3.01)
+  u.hammer=4
+  g.attack(u,v)
+  v.y-=1
+  land()
+  assert.ok(loss(edge)>0&&edge.hammerSlow>g.time)
+  assert.equal(loss(wide),0)
 })
