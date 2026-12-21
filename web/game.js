@@ -1689,11 +1689,20 @@ export class Match{
           return
         }
       }
-      if(!u.camp?.hp||u.camp.returning){
+      const choosingCamp=!u.camp?.hp||u.camp.returning
+      if(choosingCamp){
         invader=openingGank(this,u)
         u.camp=invader?null:jungleTarget(this,u)
       }
       invader??=jungleThreat(this,u)
+      // A laner can step into vision after the last camp dies. Recheck
+      // during the crossing, before beginning a pull at the next pack.
+      if(!choosingCamp&&!invader&&u.level===4&&!u.ganked&&t<120&&!u.camp.boss&&
+        !(u.nextGankLook>t+1e-8)&&dist(u,u.camp)>Math.max(6,attackRange(u,t))){
+        u.nextGankLook=t+.2
+        invader=openingGank(this,u)
+        if(invader)u.camp=null
+      }
       if(!invader){
         wave=jungleWave(this,u)
         if(!wave)escort=jungleEscort(this,u)

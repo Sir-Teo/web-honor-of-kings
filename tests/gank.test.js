@@ -104,3 +104,37 @@ test('the river bank can put an apparently close target beyond the seven-second 
   assert.equal(openingGank(g,j),enemy)
   assert.equal(gankPing(g).heroTarget,enemy)
 })
+
+test('a new side-lane opportunity during a long crossing can redirect either jungler',()=>{
+  for(const team of [0,1]){
+    const {g,jungler:j,enemy}=situation(team)
+    const camp=g.camps.find(c=>c.side===team&&c.buff==='bear')
+    g.golem(camp,0)
+    j.camp=camp
+    enemy.hiddenUntil=80.1
+    g.bot(j,1/30)
+    assert.ok(!j.ganked&&j.camp===camp)
+    g.time=80.15
+    g.bot(j,1/30)
+    assert.ok(!j.ganked)
+    g.time=80.2
+    g.bot(j,1/30)
+    assert.ok(j.gank?.heroTarget===enemy)
+    assert.equal(j.camp,null)
+    assert.equal(!!gankPing(g),!team)
+  }
+})
+
+test('an opening rotation keeps a nearby camp, an active pull or a boss commitment',()=>{
+  for(const kind of ['close','pull','boss']){
+    const {g,jungler:j}=situation()
+    const c=g.camps.find(m=>m.side===j.team&&m.buff==='bear')
+    g.golem(c,0)
+    j.camp=c
+    if(kind==='close')Object.assign(c,{x:j.x+2,y:j.y})
+    if(kind==='pull')c.aggro=j
+    if(kind==='boss')c.boss=true
+    g.bot(j,1/30)
+    assert.ok(!j.ganked&&j.camp===c,kind)
+  }
+})
