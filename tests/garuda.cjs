@@ -5,7 +5,14 @@ async function run(){
   const browser=await launchBrowser()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const low=width===740
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
+      await p.addInitScript(low=>localStorage.setItem('hok.preferences',JSON.stringify({quality:low?'eco':'standard'})),low)
+      const assets=new Set()
+      p.on('request',r=>{
+        const match=r.url().match(/\/assets\/garuda-(arrow|trail|hit)\.png$/)
+        if(match)assets.add(match[1])
+      })
       const errors=[]
       p.on('pageerror',e=>errors.push(e.stack))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -18,7 +25,9 @@ async function run(){
           let t=(now-played)/1000
         `).replace('renderer.render(scene,camera)',`
           renderer.render(scene,camera)
-          if(pick.id===110&&skillSlot===2)window.wingPreview={
+          if(pick.id===110&&skillSlot===2&&model.showSkill)window.wingPreview={
+            count:model.getObjectByName('guangjian_01').geometry.drawRange.count/6,
+            trail:!!model.getObjectByName('tuowei_03_02')?.visible,
             sample:window.sample,remaining:preview?followUps.length:-1,open:model.openWing.visible,t}
         `)
         await route.fulfill({response,body})
@@ -39,6 +48,14 @@ async function run(){
         await p.waitForFunction(ms=>window.wingPreview?.sample===ms,sample)
         const state=await p.evaluate(()=>wingPreview)
         assert.deepEqual([state.remaining,state.open],[remaining,open])
+        assert.equal(state.count,({100:2,700:9,3500:9,4950:9,5200:5,5800:0,6500:0})[sample])
+        assert.equal(state.trail,!low&&sample<5800)
+        if(sample===700&&!low){
+          await p.emulateMedia({reducedMotion:'reduce'})
+          await p.waitForFunction(()=>!wingPreview.trail&&wingPreview.count===9)
+          await p.emulateMedia({reducedMotion:'no-preference'})
+          await p.waitForFunction(()=>wingPreview.trail)
+        }
         if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-26/30))<1e-6)
       }
       await p.evaluate(async()=>{
@@ -79,7 +96,8 @@ async function run(){
         return [texture(body),texture(cloth),texture(actor.foldedWing),texture(actor.openWing),
           cloth.material.transparent,cloth.material.depthWrite,actor.foldedWing.visible]
       })
-      assert.deepEqual(skins,['110-light.png','110-light.png','110-wings-light.png','110-wings-light.png',true,false,true])
+      assert.deepEqual(skins,low?[undefined,undefined,undefined,undefined,true,false,true]:
+        ['110-light.png','110-light.png','110-wings-light.png','110-wings-light.png',true,false,true])
       if(session){
         stick.x+=20
         await touch('touchStart',stick)
@@ -130,8 +148,8 @@ async function run(){
       },scatter.name)
       assert.deepEqual(at,[0,0])
       const stats=await p.evaluate(()=>{
-        const meshes=stage.children.filter(m=>m.name==='110_jialouluo_spell01_yu4_Mid')
-        return [meshes.length,meshes[0].isInstancedMesh,meshes[0].count]
+        const meshes=stage.children.filter(m=>m.name==='guangjian_01')
+        return [meshes.length,meshes[0].userData.particleBatch,meshes[0].geometry.drawRange.count/6]
       })
       assert.equal(stats[0],1)
       assert.ok(stats[1]&&stats[2]>15)
@@ -142,6 +160,7 @@ async function run(){
       else await p.keyboard.up('d')
       await p.waitForFunction(name=>!stage.getObjectByName(name).visible,scatter.name)
       assert.ok(await p.evaluate(()=>game.player.x>50))
+      assert.deepEqual([...assets].sort(),low?['arrow','hit']:['arrow','hit','trail'])
       assert.deepEqual(errors,[])
       console.log(width,'moving barrage and recast OK')
       await p.close()

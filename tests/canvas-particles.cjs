@@ -50,12 +50,13 @@ async function main(){
         const identical=reference.pixels.every((x,i)=>x===pixels[i])
         rows.push({label,identical,...row,fraction:row.area/(w*h)})
       }
-      const garuda=await garudaEffects(scene,g)
-      for(const x of [45,55])g.feathers.push({x,y:50,v:{x:0,y:1},release:4,left:5})
-      garuda(new Set(),seen,false)
+      const draw=await garudaEffects(scene,g,camera)
+      const garuda=()=>draw(new Set(),seen,false,undefined,g)
+      for(const x of [45,55])g.feathers.push({x,y:50,v:{x:0,y:1},release:4,left:5,flight:{x,y:50,height:1.2,lateral:0,drop:0}})
+      garuda()
       check('two feather instances')
       g.feathers=[]
-      garuda(new Set(),seen,false)
+      garuda()
       p.hero.id=537
       const echo=await echoEffects(scene,g,camera)
       for(const legacy of [false,true]){
@@ -78,12 +79,12 @@ async function main(){
       shell.visible=true
       check('masked shield')
       sprite.visible=true
-      g.feathers.push({x:46,y:50,v:{x:0,y:1},release:4,left:5})
-      garuda(new Set(),seen,false)
+      g.feathers.push({x:46,y:50,v:{x:0,y:1},release:4.89,left:18.72})
+      garuda()
       check('opaque then additive')
       lu(new Set([p]),seen,new Map(),false)
       g.feathers=[]
-      garuda(new Set(),seen,false)
+      garuda()
       check('hidden')
       const lanes=await laneShots(scene,g)
       for(const laneType of ['archer','ballista','wizard','cannon','siege','vanguard']){

@@ -2,6 +2,8 @@ import {effectPool} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
 import {formationInterval} from './garuda.js'
+import {barrageLayers} from './garuda-flight.js'
+import {burst} from './aim.js'
 
 function geometry(data){
   const mesh=new T.BufferGeometry()
@@ -11,12 +13,14 @@ function geometry(data){
   return mesh
 }
 
-export async function judgmentPools(scene,data){
+export async function judgmentPools(scene,data,quality){
   const loader=new T.TextureLoader(),pools={}
-  await Promise.all(['pinwheel','scatter'].map(async key=>{
+  const load=async key=>{
     const map=await loader.loadAsync('assets/garuda-'+key+'.png')
     pools[key]=effectPool(scene,data[key],map,{blending:T.AdditiveBlending,color:0xffcb60})
-  }))
+  }
+  const [barrage]=await Promise.all([barrageLayers(scene,data.barrage,quality==='eco'),load('pinwheel'),load('scatter')])
+  pools.barrage=barrage
   return pools
 }
 
@@ -33,12 +37,13 @@ export function judgment(place,t,scatter,radius,reduced=false){
   }
 }
 
-export async function garudaEffects(scene,game){
+export async function garudaEffects(scene,game,camera){
   const [data,map]=await Promise.all([
     fetch('assets/feathers.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('assets/feathers.png')
   ])
-  const layers=await judgmentPools(scene,data)
+  const layers=await judgmentPools(scene,data,game.settings?.quality)
+  const sight=p=>inSight(game,p,game.player.team)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.color.setRGB(1.65,2.25,1.15)
@@ -81,22 +86,35 @@ export async function garudaEffects(scene,game){
       return mesh
     }
   }
-  return (hidden,visible,reduced,displayPoint=u=>u)=>{
+  return (hidden,visible,reduced,displayPoint=u=>u,flight)=>{
     const t=game.time,team=game.player.team
-    const required=game.feathers.length+game.fx.reduce((n,f)=>n+(f.kind==='formation'?10:0),0)
+    const required=flight.feathers.length+game.fx.reduce((n,f)=>n+(f.kind==='formation'?10:0),0)
     if(required>arrows.instanceMatrix.count){
       scene.remove(arrows)
       arrows.dispose()
       arrows=batch(required*2)
     }
     arrows.count=0
-    for(const p of game.feathers){
-      if(t<p.release||!visible(p)||!inSight(game,p,team))continue
+    for(const p of flight.feathers){
       const yaw=Math.atan2(p.v.x,p.v.y),f=p.flight
       if(f)place(f.x,f.height,f.y,Math.atan2(f.drop,Math.hypot(1,f.lateral)),yaw-Math.atan(f.lateral),1.2,1.55)
-      else place(p.x,1.5,p.y,0,yaw,.72,1.06)
+      else{
+        const {x,y,v}=p
+        layers.barrage.head(x,1.5,y,v.x,v.y,flight.time-p.release,p.scatter)
+        if(!p.scatter&&!reduced)layers.barrage.tail(x,1.5,y,v.x,v.y,burst.reach-p.left,0,1,sight)
+      }
     }
     for(const f of game.fx){
+      if(f.kind==='barrageEnd'){
+        if(reduced||!visible(f.p)||!sight(f.p))continue
+        const age=flight.time-f.start
+        if(f.contact)layers.barrage.impact(f.p,age,camera)
+        if(!f.scatterShot){
+          const dx=f.p.x-f.end.x,dz=f.p.y-f.end.y,length=Math.hypot(dx,dz)
+          if(length>0)layers.barrage.tail(f.p.x,1.5,f.p.y,dx/length,dz/length,length,age,1,sight)
+        }
+        continue
+      }
       if(f.scatter&&visible(f.p)&&inSight(game,f.p,team))judgment(drawAt(f.p,0),t-f.start,true,f.r,reduced)
       if(f.kind!=='formation'||!visible(f.p)||!inSight(game,f.p,team))continue
       const cycle=(t-f.start)/formationInterval
@@ -114,7 +132,7 @@ export async function garudaEffects(scene,game){
       const volley=hero.volley
       if(volley&&shown){
         const yaw=Math.atan2(volley.direction.x,volley.direction.y)
-        judgment(drawAt(hero,yaw),t-volley.start,false,2.14,reduced)
+        judgment(drawAt(displayPoint(hero),yaw),flight.time-volley.start,false,2.14,reduced)
       }
       blades.visible=!!shown&&hero.wingSpeed>t&&hero.shield>0
       if(!blades.visible)continue
@@ -127,5 +145,6 @@ export async function garudaEffects(scene,game){
     }
     layers.pinwheel.finish()
     layers.scatter.finish()
+    layers.barrage.finish()
   }
 }

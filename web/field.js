@@ -1736,7 +1736,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if((f.cannon||f.ordnance&&f.kind==='ring')&&fx.luban)continue
-      if(f.scatter&&fx.garuda)continue
+      if(f.kind==='barrageEnd'||f.scatter&&fx.garuda)continue
       if(f.timeSpell&&fx.time)continue
       if(f.gao&&fx.gao)continue
       if(f.dian&&fx.dian)continue
@@ -1853,8 +1853,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       const [x,y]=screen(point,point.height),r=shot.ultimate?s:s*.68
       if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
     }
-    if(!fx.garuda)for(const p of game.feathers){
-      if(t<p.release||!inSight(game,p,player.team))continue
+    if(!fx.garuda)for(const p of frames.flight.feathers){
       const f=p.flight,{x,y}=p.v
       if(f)drawShaft(f,x-y*f.lateral,y+x*f.lateral,s*2.3,false,f.height,-f.drop)
       else drawShaft(p,x,y,s*1.6,false,1.5)

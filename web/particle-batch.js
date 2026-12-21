@@ -49,6 +49,19 @@ export function particleBatch(parent,name,map,{additive=false,depthTest=true,cap
     }
     count++
   }
+  // Adjacent sections share the exact same edge. Interpolate width,
+  // colour and opacity at the vertices even when a tail is clipped.
+  function strip(a,b,dx,dz){
+    if(count===capacity)reserve(capacity*2)
+    const {position,uv,color}=mesh.geometry.attributes
+    for(let k=0;k<4;k++){
+      const p=k&1?b:a,i=4*count+k,s=(k&2?-1:1)*p.half
+      position.setXYZ(i,p.x+dx*s,p.y,p.z+dz*s)
+      uv.setXY(i,p.u,1-(k>>1))
+      color.setXYZW(i,p.r,p.g,p.b,p.alpha)
+    }
+    count++
+  }
   function finish(){
     mesh.visible=count>0
     mesh.geometry.setDrawRange(0,6*count)
@@ -59,5 +72,5 @@ export function particleBatch(parent,name,map,{additive=false,depthTest=true,cap
     }
     count=0
   }
-  return {add,finish,mesh}
+  return {add,strip,finish,mesh}
 }

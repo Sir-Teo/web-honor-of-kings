@@ -98,7 +98,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,114,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,110,114,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -411,6 +411,7 @@ export async function stageEffects(body,id,quality){
         pools.judgment.preview(elapsed,rotation,reduced?.matches,body.transformed.visible)
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible,reduced?.matches)
       const span=Math.min(1,aspect)
+      if(id===110&&slot===2)pools.barrage.preview(elapsed,recast,reduced?.matches)
       if(id===118)clock(slot,t,span,camera)
       if(id===184)song(slot,t,span)
       if(id===106)storm(slot,t,span,camera)

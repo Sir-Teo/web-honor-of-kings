@@ -4,7 +4,7 @@ import {judgmentCast} from './devara-motion.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {cannonOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
-import {readyTime,volleyTime} from './garuda-motion.js'
+import {readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
 import {hammerDuration,shockAndAwe,spinAngle,spinDuration} from './wuyan.js'
@@ -16,7 +16,6 @@ import {ramMotion} from './assets/ram-motion.js'
 import {spearPools,fireCell,firePattern} from './spear-effects.js'
 import {starburn,starProgress} from './starburn.js'
 import {spearContact,spearForms,spearHits} from './ying.js'
-import {burstAngle} from './aim.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {formationInterval,formationPulses} from './garuda.js'
 
@@ -26,7 +25,7 @@ export function previewRecast(id,age){
     const spin=age<starburn.duration
     return {clip:spin?'Spell3_3':'Spell3_2',spin}
   }
-  if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:89-Math.floor(age*18)}
+  if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:volleyCount-volleyDue(age)}
 }
 
 const hammerSwing=.5
@@ -85,7 +84,8 @@ export const weaponPools={
   },
   112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow']],cannonPools),
   537:b=>sprites(b,'echo',[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']],echoPools),
-  110:b=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers'],['release','feather-ring']],judgmentPools)
+  110:(b,quality)=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers']],
+    (body,data)=>judgmentPools(body,data,quality))
 }
 
 export function weaponFraming(id,slot,t,aspect,remaining){
@@ -260,10 +260,10 @@ function lightning(place,slot,t,leftClips,recast,legacy){
   }
 }
 
-function feathers(place,slot,t,remaining,recast){
+function feathers(place,slot,t,remaining,recast,legacy,reduced){
   if(slot===2){
     judgment((key,y,size,opacity,pitch)=>place(key,0,recast?.12:1.45,recast?0:-.26,size,opacity,pitch),
-      t,!!recast,recast?1.7:1.1)
+      t,!!recast,recast?1.7:1.1,reduced)
   }
   if(!slot){
     if(t>=formationInterval*formationPulses)return
@@ -273,19 +273,6 @@ function feathers(place,slot,t,remaining,recast){
     }
   }else if(slot===1){
     if(t<3)place('blades',0,.28,0,.83*fade(t,3),1,-1.4,t*4)
-  }else if(recast){
-    if(t>=.6)return
-    const k=fade(t,.6)
-    place('release',0,1.47,0,3.1,k,-1.38)
-    for(let i=0;i<recast.arrows;i++){
-      const angle=burstAngle(i,recast.arrows),r=.44+t*3.24
-      place('dart',r*Math.cos(angle),1.46,r*Math.sin(angle),.34,k,0,Math.PI/2-angle)
-    }
-  }else if(t<5.42){
-    for(let j=Math.max(0,Math.ceil((t-.42)*18));j<=Math.min(89,Math.floor(t*18));j++){
-      const p=(t-j/18)/.42,offset=((j*7)%15-7)*.095
-      place('dart',offset,1.4-p*.34,.43+2.7*p,.49,fade(p,1),.1,offset*.3)
-    }
   }
 }
 
