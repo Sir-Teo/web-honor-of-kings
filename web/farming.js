@@ -41,6 +41,11 @@ export function outsideLaneShare(g,m){
 export function recipients(g,killer,target,lane){
   const eligible=g.heroes.filter(h=>h.team===killer.team&&
     (h===killer||h.hp&&dist(h,target)<=(lane?laneShareRadius:campRadius)))
+  return rewardShares(g,killer,eligible,lane)
+}
+
+// The camp map can price a solo clear without consulting hidden units.
+export function rewardShares(g,killer,eligible,lane){
   const regular=eligible.filter(h=>!h.roam&&!(lane&&earlyJungle(h,g.time)))
   const base=fractions[regular.length]
   const transfer=killer.hero&&regular.length&&!regular.includes(killer)

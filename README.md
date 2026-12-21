@@ -1435,7 +1435,7 @@ The browser uses [1,600–3,000 monster damage](https://www.taptap.cn/moment/128
 
 ## Jungle camps
 
-Open **Objectives → Jungle map** from the scoreboard or press **Tab**, **3**, **J**. Pick a side, then tap the camp on the map or choose its name. **Walk to camp** sends your hero to the spawn point without starting an attack. The map shows current solo gold for a full pack before equipment bonuses, respawn time and visible health. If you missed a clear in fog, the map keeps that timer hidden.
+Open **Objectives → Jungle map** from the scoreboard or press **Tab**, **3**, **J**. Pick a side, then tap the camp on the map or choose its name. **Walk to camp** sends your hero to the spawn point without starting an attack. Compare solo gold across all eight camps. The selected camp shows XP, respawn time and visible health. The estimate covers a full pack at the current clock and level, including your equipment and any catch-up XP. Combat rounds each monster separately and shares rewards with nearby allies. If you missed a clear in fog, the map keeps that timer hidden.
 
 Before 4:00, select either side to see the two areas protected by [Jungle Spirit’s Blessing](https://crypto-monsters.jp/otom-lingbao/en/field-guide/). An invading hero deals 15% less damage. The battle screen shows a debuff when you enter an enemy area. Check **Pause → Stats** for the penalty. The browser checks the attacker’s position at impact and applies the reduction to physical and magic damage. True damage, including Smite, keeps its usual value. The impact timing and true damage interaction are estimates for this version.
 

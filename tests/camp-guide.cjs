@@ -41,6 +41,7 @@ async function run(){
       if(touch)await press('[data-jungle]')
       else await key('j')
       await inspect('drill')
+      assert.match(await p.textContent('.campInfo'),/102 solo gold · 120 XP/)
       assert.match(await p.textContent('.campInfo'),/70s · 20% cooldown reduction · 3% mana\/s/)
       await press('[data-camp="crimson"]')
       assert.match(await p.textContent('.campInfo'),/70s · 15–30% slow · 51 true damage\/s/)
@@ -111,13 +112,20 @@ async function run(){
       else await p.mouse.move(width/2,height/2)
       await p.evaluate(()=>game.time=240)
       await p.waitForSelector(badge,{state:'detached'})
-      await p.evaluate(()=>game.time=720)
+      await p.evaluate(async()=>{
+        const {purchase,indexOf}=await import('./equipment.js')
+        game.time=720
+        game.heroes[5].level=3
+        Object.assign(game.player,{common:'smite',gold:1000})
+        if(!purchase(game.player,indexOf(1523)))throw Error('Relentless Blade purchase failed')
+      })
       await press('#score')
       await press('[data-panel="2"]')
       await press('[data-jungle]')
       await press('[data-camp="bear"]')
       await inspect('walk')
-      assert.match(await p.textContent('.campInfo'),/75 solo gold/)
+      assert.equal(await p.textContent('[data-camp="bear"] .campGold'),'90g')
+      assert.match(await p.textContent('.campInfo'),/90 solo gold · 429.8 XP/)
       await press('[data-start]')
       assert.ok(await p.evaluate(()=>{
         const site=game.camps.find(c=>c.side===0&&c.buff==='bear').spawn

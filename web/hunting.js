@@ -3,17 +3,25 @@ import {rewardHunt} from './equipment.js'
 
 import {campRadius,recipients,showFarmGold} from './farming.js'
 
+// Camp tables include the solo last hit. Remove that bonus before
+// sharing. Round per monster, after applying each recipient's own gear.
+export function monsterPayout(share,gold,xp){
+  const tier=share.hero.jungle?.tier
+  return {
+    gold:Math.round(gold/1.5*share.gold*(tier>=2?1.2:1)),
+    xp:Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
+  }
+}
+
 export function monsterReward(g,u,v,gold,xp){
-  // Camp tables include the solo last hit. Remove that bonus before
-  // sharing. Each recipient's gear modifies only their own reward.
   let earned=0
   for(const share of recipients(g,u,v,false)){
-    const {hero}=share,tier=hero.jungle?.tier
-    const amount=Math.round(gold/1.5*share.gold*(tier>=2?1.2:1))
-    hero.gold+=amount
-    awardXP(g,hero,Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1)))
-    if(hero===g.player&&amount)showFarmGold(g,u,v,amount)
-    if(hero===u)earned=amount
+    const {hero}=share
+    const payout=monsterPayout(share,gold,xp)
+    hero.gold+=payout.gold
+    awardXP(g,hero,payout.xp)
+    if(hero===g.player&&payout.gold)showFarmGold(g,u,v,payout.gold)
+    if(hero===u)earned=payout.gold
   }
   return earned
 }

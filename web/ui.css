@@ -3603,7 +3603,12 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 .campList [aria-pressed=true]{border-color:var(--gold);background:linear-gradient(110deg,#755832,#443a31);color:#ffebbc}
 .campList kbd{font:inherit;font-size:.85em;border:1px solid #8eabc478;padding:.08em .35em;background:#071931ac;border-radius:3px}
 .campInfo{display:grid;grid-template-columns:1fr auto;gap:.25em;padding:.55em .6em;background:#071d35bd}
-.campInfo strong{color:var(--gold)}
+.campInfo strong,.campInfo b,.campGold{color:var(--gold)}
+.campGold{margin-left:auto;font-size:.92em;font-variant-numeric:tabular-nums}
+@media(min-width:920px){
+  .campChoices{width:min(42vw,29em)}
+  .campGold{padding-left:1.27em;background:url(assets/bounty.png) left center/1.12em auto no-repeat}
+}
 .campInfo small{grid-column:1/-1;color:var(--pale);font-size:.91em}
 @media(pointer:coarse){
   .campList kbd{display:none}

@@ -1,3 +1,6 @@
+import {catchUpPercent,withCatchUp} from './experience.js'
+import {rewardShares} from './farming.js'
+import {monsterPayout} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
@@ -10,6 +13,21 @@ import {bounds} from './canvas-terrain.js'
 const campName=(g,c)=>c.wild?.name??golemState(g,c).name
 const icon=c=>c.wild?'wild':'golem'
 
+// Each member rolls its own payout. Quote the full pack at the current
+// clock and level, independent of live HP or who is standing in the fog.
+export function soloCamp(g,c){
+  const [share]=rewardShares(g,g.player,[g.player],false)
+  const bonus=catchUpPercent(g,g.player)
+  let gold=0,xp=0
+  for(const m of c.wild?.pack??[c]){
+    const base=campReward(m,g.time)
+    const earned=monsterPayout(share,base.gold,base.xp)
+    gold+=earned.gold
+    xp+=withCatchUp(earned.xp,bonus)
+  }
+  return {gold,xp:Math.round(xp*10)/10}
+}
+
 // Show only public openings, witnessed clears and the HP of visible
 // members. Value the entire pack even if a member is hidden or gone.
 export function campDetails(g,c){
@@ -19,8 +37,7 @@ export function campDetails(g,c){
   const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
   const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
     visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
-  const gold=members.reduce((n,m)=>n+campReward(m,g.time).gold,0)
-  return {name:campName(g,c),state,gold,count:members.length,respawn:c.respawn}
+  return {name:campName(g,c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
 }
 
 export function bindCampGuide(button,g,resume){
@@ -54,7 +71,8 @@ export function bindCampGuide(button,g,resume){
         <div class="campChoices">
           <div class="campSides">${['Allied side','Enemy side'].map((label,i)=>
             `<button data-side="${i?1-g.player.team:g.player.team}">${label}</button>`).join('')}</div>
-          <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(g,c)}</button>`).join('')}</div>
+          <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(g,c)}
+            <span class="campGold">${soloCamp(g,c).gold}g</span></button>`).join('')}</div>
           <div class="campInfo" role="status"></div>
           <button class="gold" data-start>${g.practice?'Start camp drill':'Walk to camp'}</button>
         </div>
@@ -84,11 +102,11 @@ export function bindCampGuide(button,g,resume){
         b.tabIndex=active?0:-1
         if(active&&focus)b.focus({preventScroll:true})
       }
-      const {name,state,gold,count,respawn}=campDetails(g,selected)
+      const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
       const effect=buff==='azure'?`${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
         buff==='crimson'?`15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`:''
       info.innerHTML=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters':'1 monster'} · ${gold} solo gold · ${respawn}s respawn</small>
+        <small>${count>1?count+' monsters':'1 monster'} · <b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
         ${effect?`<small>${golemBuffDuration}s · ${effect}</small>`:''}`
     }
     const back=()=>{

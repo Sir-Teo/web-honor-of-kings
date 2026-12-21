@@ -120,3 +120,30 @@ test('sharing and jungle gear apply once to the grown reward for a fresh spawn',
   assert.deepEqual([p.xp,a.xp],[281,216])
   assert.equal(g.fx.find(f=>f.kind==='gold').text,'+138g')
 })
+
+test('solo map quotes match actual per-monster payouts through gear, scaling and catch-up',()=>{
+  for(const time of [30,240,720])for(const tier of [0,1,2,3,'roam']){
+    const g=new Match(heroes[1]),p=g.player
+    g.time=time
+    g.heroes[5].level=time===30?1:time===240?2:3
+    if(tier==='roam')p.roam={tier:1}
+    else if(tier)p.jungle={tier}
+    const seen=new Set()
+    for(const c of g.camps){
+      if(c.side!==0||c.wild&&c.wild.pack[0]!==c)continue
+      seen.add(c.buff)
+      const members=c.wild?.pack??[c]
+      for(const m of members)g.golem(m,0)
+      Object.assign(p,c.spawn)
+      const {gold,xp}=p
+      const quote=campDetails(g,c)
+      assert.deepEqual([p.gold,p.xp],[gold,xp])
+      if(time===30&&tier===2&&c.buff==='boar')assert.deepEqual([quote.gold,quote.xp],[71,105])
+      for(const m of members)g.hurt(p,m,1e6,false,true)
+      const label=[c.buff,time,tier].join(' ')
+      assert.equal(p.gold-gold,quote.gold,label)
+      assert.ok(Math.abs(p.xp-xp-quote.xp)<1e-6,label)
+    }
+    assert.equal(seen.size,8)
+  }
+})
