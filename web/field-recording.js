@@ -135,7 +135,7 @@ function watchUnit(record,u,t,due,cache){
   const keys=properties(u.kind)
   if(cache.bomb!==u.bomb){
     cache.bomb=u.bomb
-    channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color}:null,t)
+    channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color,radius:u.bomb.radius}:null,t)
   }
   if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
   for(const key of keys)channel(record,key,u[key],t)

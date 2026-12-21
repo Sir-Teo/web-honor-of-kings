@@ -13,7 +13,7 @@ const motion={
   bombs:[],timeFields:[],cinders:[]
 }
 const lists=Object.keys(motion).filter(k=>!['fan','blade','melee'].includes(k))
-const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width',
+const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width','radius',
   'reach','slot','lane','i','order','life','launched','ultimate','armored','meleeAt']
 function initial(s){
   const props={}
@@ -50,6 +50,7 @@ export function spellRecorder(units){
       }
       if(key==='melee')path.props.sweep={...s.sweep}
       if(key==='timeFields')path.props.color=s.shot.color
+      if(key==='timeShots')path.props.spawn=s.spawn
       active.set(s,path)
       paths.push(path)
     }

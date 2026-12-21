@@ -1,3 +1,4 @@
+import {sunBinActions} from './assets/sun-bin-actions.js'
 import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 
@@ -7,6 +8,18 @@ export const blowfish={kind:'area',reach:9,width:grenade.radius/1000,
   release:grenade.release/1000,flight:grenade.flight/1000,delay:(grenade.release+grenade.flight)/1000}
 const initial=cannon.speed/1000,acceleration=cannon.acceleration/1000
 const box=({width,depth,offset})=>({radius:width/2000,front:(depth/2+offset)/1000})
+// Keep the flight coordinate at the launcher. The front edge includes
+// the projectile spawn offset as well as the local collision-box offset.
+function timePath(action){
+  const spawn=action.spawn/1000,distance=action.distance/1000
+  const {radius,front}=box(action)
+  return {radius,front:front+spawn,spawn,distance,height:action.height/1000,speed:action.speed/1000,
+    release:action.release/1000,blast:action.radius/1000,reach:distance+front+spawn}
+}
+export const timeBomb=timePath(sunBinActions.bomb)
+export const timeLapse=timePath(sunBinActions.lapse)
+export const timeFluxRadius=sunBinActions.fluxRadius/1000
+
 export const rocketBox=box(cannon.body)
 const pushBox=box(cannon.push)
 export const rocketWindup=cannon.release/1000
@@ -60,8 +73,9 @@ export function mapContact({u,x,y,dx,dy},distance){
 // Both Earworm's first leg and Sun Bin's bombs stop at the first unit,
 // including minions and monsters. Only prediction excludes unseen units.
 export function unitContact(g,b,step,hidden){
-  const units=g.enemies(b.u,step+b.width,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&!hidden?.(e))
-  return intercept(g,b,step,b.width,units)
+  const reach=b.front==null?step+b.width:Math.hypot(b.width,step+b.front)+1e-8
+  const units=g.enemies(b.u,reach,b).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&!hidden?.(e))
+  return intercept(g,b,step,b.front==null?b.width:{radius:b.width,front:b.front},units)
 }
 
 // The phoenix uses an oriented box. A circle reaches its outer edges
@@ -78,9 +92,9 @@ export function intercept(g,{u,x,y,dx,dy},step,shape,units=g.heroes){
     if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
     const forward=(e.x-x)*dx+(e.y-y)*dy
     const across=(e.x-x)*dy-(e.y-y)*dx
-    if(forward<0||Math.abs(across)>radius)continue
+    if(forward<0||Math.abs(across)>radius+1e-8)continue
     const contact=Math.max(0,forward-leadingEdge(radius,across,shape.front))
-    if(contact<=step&&contact<distance){distance=contact;first=e}
+    if(contact<=step+1e-8&&contact<distance){distance=Math.min(step,contact);first=e}
   }
   return first?{first,distance}:null
 }

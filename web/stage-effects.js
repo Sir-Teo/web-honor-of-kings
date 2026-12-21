@@ -29,6 +29,7 @@ import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease} from './daji.js'
 import {dajiOrigins,timeOrigins,noteOrigin} from './assets/shot-origins.js'
 import {noteRelease} from './note-trail.js'
+import {timeBomb,timeLapse} from './projectiles.js'
 import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
 import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
@@ -231,9 +232,10 @@ export async function stageEffects(body,id,quality){
     }
     const field=slot===2,start=timeRelease(slot)
     if(t<start)return
-    const age=t-start-.42,duration=field?5:3
+    const path=field?timeLapse:timeBomb,flight=path.distance/path.speed
+    const age=t-start-flight,duration=field?5:3
     if(age<0){
-      const [,,forward,side,height]=timeOrigins[+field],p=1+age/.42,k=(1-p)/1.25
+      const [,,forward,side,height]=timeOrigins[+field],p=1+age/flight,k=(1-p)/1.25
       const x=-side*k,y=height*k+.22*p,z=forward*k+p
       place(field?'orb':'bomb',x,y,z,field?.51:2.7,ramp(p*5),0,t*9)
       place('wave',x,y,z,.67,ramp(p*5),-.35,-t*7)

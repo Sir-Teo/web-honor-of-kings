@@ -134,19 +134,20 @@ test('friendly, spent, out-of-range and unreleased shots do not interrupt a bot'
 
 for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
   test(name+' can be avoided at maximum range but a close shot connects',()=>{
-    for(const distance of [14,7]){
+    const far=id===118?11:14
+    for(const distance of [far,id===118?5:7]){
       const {g,bot,cast,tick}=setup(id,distance)
       // Pin movement speed to keep the outcome independent of draft stats.
       bot.nextShop=Infinity
       bot.speed=8 // 672.5 effective points after the curve
       bot.y=50.45
       cast(slot)
-      tick(id===118?9:7)
-      tick(5)
+      tick(id===118?8:7)
+      tick(id===118?3:5)
       assert.equal(bot.y,50.45)
       tick(13)
-      if(distance===14){
-        assert.ok(bot.y>=51.6)
+      if(distance===far){
+        assert.ok(bot.y>=(id===118?51:51.6))
         assert.equal(bot.hp,bot.max)
       }else{
         assert.equal(bot.y,50.45)
@@ -157,7 +158,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
   })
 
   test(name+' hits the visible minion first and a homing bounce does not prompt a sidestep',()=>{
-    const {g,bot,cast,tick}=setup(id,14)
+    const {g,bot,cast,tick}=setup(id,id===118?11:14)
     const m=g.add(1,'minion',{x:48,y:50},5000,0,0)
     cast(slot)
     tick(id===118?9:7)
@@ -174,13 +175,13 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
 }
 
 test('Time Lapse allows a fight inside the ring before bots leave ahead of the delayed hit',()=>{
-  const {g,bot,cast,tick}=setup(118,14)
+  const {g,bot,cast,tick}=setup(118,11)
   cast(2)
-  tick(10)
-  tick(17)
+  tick(8)
+  tick(22)
   const field=g.timeFields[0],warning=g.warnings.find(w=>w.kind==='timeLapse')
   assert.equal(warning.at,field.until)
-  assert.equal(warning.radius,6)
+  assert.equal(warning.radius,5)
   assert.equal(bot.x,field.x)
   assert.equal(bot.y,field.y)
   assert.ok(bot.silence>g.time)
@@ -188,8 +189,8 @@ test('Time Lapse allows a fight inside the ring before bots leave ahead of the d
   assert.equal(bot.x,field.x)
   assert.equal(bot.y,field.y)
   const hp=bot.hp
-  tick(72)
-  assert.ok(Math.hypot(bot.x-field.x,bot.y-field.y)>6)
+  tick(76)
+  assert.ok(Math.hypot(bot.x-field.x,bot.y-field.y)>5)
   assert.ok(bot.hp>=hp)
   assert.equal(g.timeFields.length,0)
   assert.ok(!g.warnings.includes(warning))

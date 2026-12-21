@@ -27,6 +27,23 @@ function duel(id){
   return g
 }
 
+test('Time Bomb follows its carrier and keeps the recorded blast radius after a seek',()=>{
+  const g=duel(118)
+  g.cast(g.player,0,{x:1,y:0})
+  for(let i=0;i<120;i++){
+    g.tick(1/30)
+    if(i===40)g.heroes[5].y+=2
+    captureFrame(g)
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,r,y] of [[4,undefined,52],[2,3,52],[1,3,50],[0,undefined,50],[2,3,52]]){
+    seek(t,0)
+    const carrier=game.heroes[5]
+    assert.equal(carrier.bomb?.radius,r)
+    assert.equal(carrier.y,y)
+  }
+})
+
 const casts=[
   [169,2,'sunArrows'],[112,1,'rockets'],[112,0,'bombs'],[112,2,'airships'],
   [142,0,'fireballs'],[142,1,'cinders'],[174,0,'oakBolts'],[153,1,'daggers'],
@@ -42,7 +59,7 @@ function displayed(g,key){
       key==='sunArrows'?phoenixPoint(s):key==='rockets'?rocketPoint(s):
       key==='dajiShots'?dajiPoint(s,g.time,1.35):key==='timeShots'?timePoint(s):
       key==='daggers'?slingPoint(s,1.8):key==='judgments'?judgmentPoint(s,1.79):s.flight||s
-    const values=[p.x,p.y,p.height,p.z,p.dx,p.dy,p.age,p.detonate,p.lane,
+    const values=[p.x,p.y,p.height,p.z,p.dx,p.dy,p.age,p.detonate,p.lane,s.radius,
       s.v?.x,s.v?.y,s.target?s.remaining:null,g.heroes.indexOf(s.target),g.heroes.indexOf((s.shot||s).u)]
     return values.map(n=>n??null)
   })

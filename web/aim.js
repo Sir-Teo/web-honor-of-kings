@@ -2,7 +2,7 @@ import {castPoint,fieldDiagonal} from './nav.js'
 import {destination,slashReach} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
-import {airSupport,sunBox,rocketBox,blowfish} from './projectiles.js'
+import {airSupport,timeBomb,timeLapse,timeFluxRadius,sunBox,rocketBox,blowfish} from './projectiles.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
@@ -28,7 +28,7 @@ const kits={
   537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(4),area(4,8)],
   184:[self(8),line(14,1.6),self(8)],
-  118:[line(14,1.6),self(9),line(14,2)],
+  118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(14,1.6),line(5,3),self(4)],
   105:[line(8,2.7),self(6),area(6)],
   106:[line(15,2),area(3.8),self(11)],

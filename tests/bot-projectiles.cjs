@@ -25,7 +25,7 @@ async function run(){
             const think=this.bot.bind(this)
             window.enemy=this.heroes[5]
             this.bot=(u,t)=>{if(u===enemy)think(u,t)}
-            Object.assign(this.player,{x:shots==='rockets'?34:36,y:50,ranks:[1,1,1],level:4})
+            Object.assign(this.player,{x:shots==='rockets'?34:shots==='timeShots'?39:36,y:50,ranks:[1,1,1],level:4})
             // A full center-line escape requires 800 effective movement points.
             // 1,055 raw is the start of the 800-point hard cap.
             Object.assign(enemy,{x:50,y:50,range:22,busy:100,commonReady:100,speed:10.55,nextShop:Infinity})
@@ -59,7 +59,9 @@ async function run(){
       const frames=await p.evaluate(()=>motion)
       const start=frames[0][0]
       assert.ok(frames.every(([t,,y,bot])=>Math.abs(y-50)<.01&&(t-start>=.149||bot===50)))
-      assert.ok(Math.abs(frames.at(-1)[3]-50)>1.5)
+      // Time Bomb has a one-unit half-width plus the bot's 0.15 margin.
+      const clearance=shots==='timeShots'?1.15:1.5
+      assert.ok(Math.abs(frames.at(-1)[3]-50)>clearance,JSON.stringify(frames))
       assert.ok(await p.evaluate(()=>!enemy.bomb&&!(enemy.stun>game.time)&&enemy.hp===enemy.max))
       assert.deepEqual(errors,[])
       console.log(width,height,'Bot evaded',skill,'after a visible release')

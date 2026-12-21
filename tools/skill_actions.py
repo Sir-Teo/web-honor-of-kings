@@ -867,12 +867,12 @@ def sun_bin():
 
     def projectile(a, slot):
         spawns = {integer(p[0], 0): p for _, _, p in a.events(0xb0bf3fe9)}
-        x, _, forward = unpack_from('<iii', spawns[slot][26])
+        x, height, forward = unpack_from('<iii', spawns[slot][26])
         (at, _, box), = a.events(SHAPE)
         assert x == at == integer(box[1], 0) == 0 and integer(box[0], 0) == slot
         width, _, depth = unpack_from('<iii', box[3])
         offset = unpack_from('<iii', box[2])[2] if 2 in box else 0
-        return dict(spawn=forward, width=width, depth=depth, offset=offset)
+        return dict(spawn=forward, height=height, width=width, depth=depth, offset=offset)
 
     def area(key, expected):
         a = read(key)

@@ -11,7 +11,6 @@ import {heartSpeed,soulPosition} from './daji.js'
 import {fanFrame} from './xiao-qiao.js'
 import {oakFrame} from './oak-bolt.js'
 import {flameFrame} from './angela.js'
-import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 import {slingFrame} from './gao.js'
 import {judgmentStep} from './judgment.js'
@@ -191,7 +190,7 @@ export function frameMotion(game,hidden){
       if(!progress){flight.timeShots.push(shot);continue}
       // Avoid telegraphing an interception by a hidden unit. The actual
       // impact is resolved against all targets at the next match tick.
-      const step=Math.min(shot.left,timeShotSpeed*dt)
+      const step=Math.min(shot.left,shot.speed*dt)
       const contact=unitContact(game,shot,step,e=>hidden?.has(e))
       const distance=(contact?.distance??step)*progress
       const p=copy(shot)

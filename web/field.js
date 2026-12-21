@@ -1266,7 +1266,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     for(const f of game.timeFields){
       if(f.shot.u.team===player.team||inSight(game,f,player.team))
-        timeZone(f,6,f.shot.color,f.until,5)
+        timeZone(f,f.radius??6,f.shot.color,f.until,5)
     }
     for(const u of game.heroes){
       if(!u.halberd&&!u.arena)continue
@@ -1533,7 +1533,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
         ctx.restore()
       }
-      if(u.bomb)timeZone(u,4,u.bomb.color,u.bomb.until,3)
+      if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3)
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)

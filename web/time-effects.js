@@ -78,11 +78,11 @@ export async function timeEffects(scene,game){
       core.rotation.x=-Math.PI/3
     }
     for(const f of game.timeFields){
-      if(visible(f)&&(f.shot.u.team===team||inSight(game,f,team)))clock(f,6,now+5-f.until,true,reduced)
+      if(visible(f)&&(f.shot.u.team===team||inSight(game,f,team)))clock(f,f.radius??6,now+5-f.until,true,reduced)
     }
     for(const u of game.units){
       if(!(u.bomb||u.flux)||hidden.has(u)||!visible(u))continue
-      if(u.bomb?.until>t)clock(displayPoint(u),4,now+3-u.bomb.until,false,reduced)
+      if(u.bomb?.until>t)clock(displayPoint(u),u.bomb.radius??4,now+3-u.bomb.until,false,reduced)
       if(u.flux?.until>t){
         const fade=Math.min(1,Math.max(0,u.flux.until-now)*4)
         place('flux',displayPoint(u),.15,now*4,2.6,fade)

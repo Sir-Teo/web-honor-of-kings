@@ -54,7 +54,7 @@ async function main(){
         }
         await p.waitForFunction(()=>game.input.preview?.x>.99)
         if(index!==1){
-          await p.waitForFunction(radius=>window.prediction?.x===48&&prediction.radius===radius,index?6:4)
+          await p.waitForFunction(radius=>window.prediction?.x===48&&prediction.radius===radius,index?5:3)
           await p.evaluate(()=>window.holdShot=true)
         }
         if(hasTouch)await touch('touchEnd',[])

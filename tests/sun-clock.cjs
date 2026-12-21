@@ -82,7 +82,7 @@ async function run(){
           window.enemy=Object.assign(g.heroes[5],{x:52,y:50,revealed:50,hp:8000,max:8000})
           window.step=dt=>{g.time+=dt;advanceTimeShots(g,dt)}
           g.cast(me,0,{x:1,y:0})
-          step(.29)
+          step(.256)
         }
       })
       await press('.confirm button')
@@ -100,7 +100,7 @@ async function run(){
         },name)
         assert.ok(error[0]<.001&&Math.abs(error[1]-height)<.001,JSON.stringify(error))
       }
-      await release('ms_CPgt_yzw_019',.01,2.62792)
+      await release('ms_CPgt_yzw_019',.01,2.99702)
       await capture('bomb-hand')
       await p.evaluate(()=>{step(.3);g.cast(me,1);step(.35)})
       assert.ok(await p.evaluate(()=>enemy.bomb&&me.flux))
@@ -125,7 +125,7 @@ async function run(){
       await p.evaluate(()=>{enemy.common='cleanse';enemy.commonReady=0;g.useCommon(enemy)})
       await p.waitForFunction(n=>!enemy.bomb&&!shown(n),timer)
       await p.evaluate(()=>g.cast(me,2,{x:1,y:0}))
-      await release('ms_CPgt_yy_02_a',10/30,4.97558)
+      await release('ms_CPgt_yy_02_a',.266,4.7448)
       await capture('lapse-hand')
       await p.evaluate(()=>{step(.22);step(1)})
       await p.waitForFunction(n=>shown(n),dial)

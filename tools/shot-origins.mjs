@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
+import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
 import {consortYuActions} from '../web/assets/consort-yu-actions.js'
 import {vaultPose} from '../web/yu-timing.js'
@@ -192,7 +193,19 @@ function peakHand(id,slot,hand,axis,expected,rows){
   return [frame,poses.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
 }
 
-export const sampleTime=()=>[peakHand(118,1,'both','z',9,31),peakHand(118,3,'L','y',10,24)]
+export function sampleTime(){
+  const {nodes,parts}=load(118),model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  return [sunBinActions.bomb,sunBinActions.lapse].map(({release},i)=>{
+    const clip=motion(118,i?'Spell3':'Spell1')
+    const frame=release*clip.rate/1000
+    if(clip.rate!==30||frame>clip.rows.length-1)throw Error('Invalid Sun Bin release')
+    animate(model,clip,release/1000,false,true)
+    model.updateMatrixWorld(true)
+    const {x,y,z}=point(model,i?'L':'both')
+    return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+  })
+}
 export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,45)
 export const sampleSling=()=>peakHand(153,2,'both','z',7,31)
 

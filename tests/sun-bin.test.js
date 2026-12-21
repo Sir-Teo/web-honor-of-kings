@@ -70,8 +70,8 @@ test('Time Bomb can miss and Time Lapse deploys at maximum distance if dodged',(
   assert.equal(e.hp,6000)
   g.cast(p,2,east)
   g.tick(timeRelease(2))
-  g.tick(.51)
-  assert.equal(g.timeFields[0].x,54)
+  g.tick(.84)
+  assert.equal(g.timeFields[0].x,51)
   assert.equal(g.timeFields[0].y,50)
   assert.equal(e.hp,6000)
   e.y=50
@@ -87,7 +87,7 @@ test('Time Lapse interrupts a vulnerable channel and the second blast stays at i
   e.beam=3
   g.cast(p,2,east)
   g.tick(timeRelease(2))
-  g.tick(.31)
+  g.tick(.63)
   assert.equal(e.hp,5250)
   assert.equal(e.beam,g.time)
   assert.equal(e.silence,g.time+1)
@@ -153,28 +153,95 @@ test('A hit at the end of Time Flux is outside the window even when queued befor
 test('Time previews use the first visible interception and exclude concealed heroes',()=>{
   const {g,p,e}=arena()
   const bomb=shape(p.hero,0),lapse=shape(p.hero,2)
-  const m=g.add(1,'minion',{x:46,y:51.8},3000,0,0)
+  const m=g.add(1,'minion',{x:46,y:51.25},3000,0,0)
   assert.equal(timePreview(g,p,east,bomb).target,e)
   assert.equal(timePreview(g,p,east,lapse).target,m)
   e.hiddenUntil=5
   assert.equal(timePreview(g,p,east,bomb),null)
   m.y=55
-  assert.deepEqual(timePreview(g,p,east,lapse).center,{x:54,y:50})
+  assert.deepEqual(timePreview(g,p,east,lapse).center,{x:51,y:50})
   g.cast(p,0,east)
   g.tick(timeRelease(0))
-  g.tick(.4)
+  g.tick(.45)
   assert.ok(e.bomb)
+})
+
+test('At 30 Hz, both shots release on tick eight and contact at different distances and times',()=>{
+  for(const [distance,bomb,lapse] of [[3,10,10],[7,17,20],[10,22,27],[11,23,30]]){
+    for(const i of [0,2]){
+      const {g,p,e}=arena()
+      e.x=p.x+distance
+      assert.ok(g.cast(p,i,east))
+      const contact=i?lapse:bomb
+      for(let tick=1;tick<contact;tick++){
+        g.tick(1/30)
+        assert.equal(g.timeShots[0].drawing,tick<8)
+        assert.equal(e.hp,6000)
+      }
+      g.tick(1/30)
+      assert.equal(g.timeShots.length,0)
+      assert.equal(e.hp,i?5500:5800)
+    }
+  }
+})
+
+test('The two rectangular shots hit at their far corners and miss just outside each edge',()=>{
+  for(const [i,width,reach,speed,front] of [[0,1,11,18,2],[2,1.375,12.5,12,2.5]]){
+    for(const [dx,dy,hit] of [[reach,width,true],[reach+.01,0,false],[6,width+.01,false]]){
+      const {g,p,e}=arena()
+      Object.assign(e,{x:40+dx,y:50+dy})
+      const spec=shape(p.hero,i),preview=timePreview(g,p,east,spec)
+      assert.equal(spec.reach,reach)
+      assert.equal(spec.width,width)
+      assert.equal(preview?.target===e,hit)
+      g.cast(p,i,east)
+      g.tick(.266+(reach-front)/speed-.001)
+      assert.equal(g.timeShots.length,1)
+      g.tick(.002)
+      assert.equal(g.timeShots.length,0)
+      if(i)assert.equal(g.timeFields[0].x,hit?e.x:51)
+      else assert.equal(!!e.bomb,hit)
+    }
+  }
+})
+
+test('A miss travels to the orb center, while the two blast radii include only units inside the edge',()=>{
+  for(const [i,r] of [[0,3],[2,5]]){
+    const {g,p,e}=arena()
+    e.y=i?70:50
+    const center=i?51:50
+    const inside=g.add(1,'minion',{x:center,y:50+r},4000,0,0)
+    const outside=g.add(1,'minion',{x:center,y:50+r+.01},4000,0,0)
+    g.cast(p,i,east)
+    for(let j=0;j<120;j++)g.tick(1/30)
+    if(i){
+      assert.equal(g.timeFields[0].radius,r)
+      assert.equal(g.timeFields[0].x,center)
+    }else assert.equal(e.bomb,null)
+    assert.equal(inside.hp,4000-(i?500:575))
+    assert.equal(outside.hp,4000)
+  }
+})
+
+test('Time Flux grants its full benefit on the eight-unit boundary only',()=>{
+  for(const d of [8,8.01]){
+    const {g,p,a}=arena()
+    Object.assign(a,{x:p.x+d,y:p.y})
+    assert.equal(shape(p.hero,1).reach,8)
+    g.cast(p,1)
+    assert.equal(timeSpeed(a,0),d===8?130:0)
+  }
 })
 
 test('Time Lapse preview and deployment agree at the map edge',()=>{
   const {g,p}=arena()
   Object.assign(p,{x:96,y:45})
   const preview=timePreview(g,p,east,shape(p.hero,2))
-  assert.equal(preview.radius,6)
+  assert.equal(preview.radius,5)
   assert.deepEqual(preview.center,{x:100,y:45})
   g.cast(p,2,east)
   g.tick(timeRelease(2))
-  g.tick(.4)
+  g.tick(.65)
   const {x,y}=g.timeFields[0]
   assert.deepEqual({x,y},preview.center)
 })
@@ -187,7 +254,7 @@ test('The target sees the cast-time bomb damage, then the strongest active slow'
   g.cast(p,0,east)
   g.tick(timeRelease(0))
   p.magic=0
-  g.tick(.4)
+  g.tick(.45)
   assert.ok(statusList(g).some(s=>s.key==='hourglass'))
   g.player=e
   const status=key=>statusList(g).find(s=>s.key===key)
@@ -202,7 +269,7 @@ test('The target sees the cast-time bomb damage, then the strongest active slow'
   assert.match(status('timeSlow').label,/21%/)
   g.cast(p,2,east)
   g.tick(timeRelease(2))
-  g.tick(.4)
+  g.tick(.65)
   assert.ok(!status('timeSlow'))
   assert.match(status('lapseSlow').label,/90%/)
   g.tick(1.01)
@@ -224,11 +291,11 @@ for(const i of [0,2])test('Time projectile '+i+' interpolates to visible contact
     view.project(()=>true)
     return view.flight.timeShots[0].x
   }
-  assert.ok(Math.abs(sample(.5)-x-28/60)<1e-6)
-  e.x=x+shot.width+.2
+  assert.ok(Math.abs(sample(.5)-x-(i?12:18)/60)<1e-6)
+  e.x=x+(i?2.5:2)+.2
   assert.ok(Math.abs(sample(.5)-x-.1)<1e-6)
   hidden.add(e)
-  assert.ok(Math.abs(sample(.5)-x-28/60)<1e-6)
+  assert.ok(Math.abs(sample(.5)-x-(i?12:18)/60)<1e-6)
   assert.equal(shot.x,x)
   g.tick(1/30)
   assert.equal(g.timeShots.length,0)
@@ -236,9 +303,9 @@ for(const i of [0,2])test('Time projectile '+i+' interpolates to visible contact
   else assert.ok(e.bomb)
 })
 
-test('Sun Bin releases at maximum two-hand reach and maximum left-hand height',()=>{
+test('Sun Bin samples the two hands and raised left hand at the APK launch events',()=>{
   assert.deepEqual(sampleTime(),timeOrigins)
-  assert.deepEqual([0,1,2].map(timeRelease),[9/30,0,10/30])
+  assert.deepEqual([0,1,2].map(timeRelease),[.266,0,.266])
 })
 
 test('a queued Time Lapse keeps its own aim while the bomb is still flying',()=>{
@@ -273,9 +340,9 @@ for(const i of [0,2]){
     assert.deepEqual(shot.origin,{x:41,y:50})
     assert.deepEqual(timePoint(shot),{x:41+forward,y:50-side,height:height+fieldLift})
     p.stun=g.time+1
-    g.tick(.16)
-    assert.deepEqual(timePoint(shot),{x:41+28*.16,y:50,height:1.2})
-    g.tick(.24)
+    g.tick(.35)
+    assert.deepEqual(timePoint(shot),{x:42+(i?12:18)*.35,y:50,height:1.5})
+    g.tick(.21)
     assert.ok(i?g.timeFields.length:g.heroes[5].bomb)
   })
 
@@ -297,6 +364,6 @@ for(const i of [0,2]){
     const {g,p}=arena()
     g.cast(p,i,east)
     g.tick(timeRelease(i)+.05)
-    assert.ok(Math.abs(g.timeShots[0].x-41.4)<1e-8)
+    assert.ok(Math.abs(g.timeShots[0].x-(i?40.6:40.9))<1e-8)
   })
 }

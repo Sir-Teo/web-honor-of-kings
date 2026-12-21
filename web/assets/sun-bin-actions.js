@@ -3,6 +3,7 @@ export const sunBinActions={
   "bomb": {
     "release": 266,
     "spawn": 1000,
+    "height": 1500,
     "width": 2000,
     "depth": 3000,
     "offset": -500,
@@ -14,6 +15,7 @@ export const sunBinActions={
   "lapse": {
     "release": 266,
     "spawn": 1000,
+    "height": 1500,
     "width": 2750,
     "depth": 3000,
     "offset": 0,

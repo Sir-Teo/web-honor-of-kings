@@ -3,7 +3,7 @@ import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -21,7 +21,6 @@ import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute} from './ground-route.js'
 import {fanRelease,fanSpeed} from './xiao-qiao.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
-import {timeRelease,timeShotSpeed} from './sun-bin.js'
 import {noteSpeed} from './cai-yan.js'
 import {noteRelease} from './note-trail.js'
 import {slingRelease} from './gao.js'
@@ -187,6 +186,7 @@ export function inPosition(u,v,d,i,reach=u.range){
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
   if(id===106&&i===2&&(!v.hero||d>11))return false
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
+  if(id===118&&i!==1)return d<=shape(u.hero,i).reach
   if(id===169&&!i)return d<=reach
   if(id===167&&i===2||id===129&&i===1||id===105&&i===1||
      id===166&&i===1||id===123&&i!==2){
@@ -232,14 +232,14 @@ export function observeMovement(g,dt){
   }
 }
 
-// Release delay in seconds, then ground speed for travelling shots.
+// Release delay in seconds, ground speed and optional leading edge.
 // Homing spells, lunges and instant casts use the current target position.
 const timing={
   106:[[fanRelease,fanSpeed],[.3]],
   109:[[dajiRelease(0)]],
   112:[[blowfish.delay],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
-  118:[[timeRelease(0),timeShotSpeed],null,[timeRelease(2),timeShotSpeed]],
+  118:[[timeBomb.release,timeBomb.speed,timeBomb.front],null,[timeLapse.release,timeLapse.speed,timeLapse.front]],
   142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
   152:[null,[.85]],
   153:[null,[slingRelease,daggerSpeed]],
@@ -265,7 +265,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   for(let step=0;step<(speed||wave?2:1);step++){
     const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
       speed===rocketContact?rocketContact(null,distance-rocketBox.front):
-      wave?soulTime(distance/wave):speed?distance/speed:0
+      wave?soulTime(distance/wave):speed?Math.max(0,distance-(shot[2]??0))/speed:0
     const seconds=delay+flight
     point={x:v.x,y:v.y}
     travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
@@ -459,7 +459,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
-  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,timeShotSpeed,p.width,true,p.left,true)
+  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
   for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
   for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,waveContact,p.width)
   for(const p of g.oakBolts){
