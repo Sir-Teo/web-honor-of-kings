@@ -11,6 +11,7 @@ import {dist} from '../web/kits.js'
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
 const deaths=process.argv.includes('--deaths')?[]:null
+const misses=process.argv.includes('--misses')?[]:null
 const exposure=lanes.map(()=>({shots:0,unsupported:0}))
 for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
@@ -40,7 +41,7 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       if(m.kind!=='minion')continue
       const laner=game.heroes.find(h=>h.team!==m.team&&h.hero.lane===lanes[m.lane])
       results.get(laner).spawned++
-      opening.set(m,laner)
+      opening.set(m,{laner,wave:waves})
     }
   }
   const hurt=game.hurt.bind(game)
@@ -75,7 +76,7 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       return result
     }
     if(!opening.has(v))return hurt(u,v,...args)
-    const laner=opening.get(v)
+    const {laner,wave}=opening.get(v)
     const before=laner.gold,priorXP=laner.xp
     const result=hurt(u,v,...args)
     if(v.hp===0&&opening.delete(v)){
@@ -89,6 +90,19 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       // another laner as lost, or include later passive income.
       if(!earned){
         row.missXP+=v.reward.xp
+        if(misses){
+          // Signed projection on the river normal. A positive gap puts
+          // the hero farther into enemy territory than the lost minion.
+          const lead=(laner.x-v.x-laner.y+v.y)*(laner.team?-1:1)/Math.SQRT2
+          const home=Math.max(laner.returnedAt??0,laner.landedAt??0,laner.spawnedAt??0)
+          misses.push({draft:offset,seconds:+game.time.toFixed(2),team:laner.team,
+            lane:row.lane,hero:row.hero,wave,unit:v.skin,xp:v.reward.xp,killer:u.hero?.name??u.kind,
+            state:!laner.hp?'dead':laner.recall?'recall':laner.retreat?'retreat':
+              laner.regroupUntil>game.time?'regroup':laner.midTrip?'rotation':
+              laner.heroCombat>game.time-3?'combat':'other',
+            hpPercent:Math.round(laner.hp*100/laner.max),distance:+dist(laner,v).toFixed(1),
+            lead:+lead.toFixed(1),sinceBase:home?+(game.time-home).toFixed(1):null})
+        }
         if(!laner.hp)row.deadXP+=v.reward.xp
         else if(dist(laner,v)>laneShareRadius)row.outsideXP+=v.reward.xp
       }
@@ -106,6 +120,11 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   for(const [u,row] of results)rows.push({...row,xp:+row.xp.toFixed(1),deaths:u.deaths})
 }
 console.table(rows)
+if(misses){
+  if(misses.reduce((sum,m)=>sum+m.xp,0)!==rows.reduce((sum,r)=>sum+r.missXP,0))
+    throw Error('Missing lane XP events')
+  console.table(misses)
+}
 if(deaths){
   if(deaths.length!==rows.reduce((n,r)=>n+r.deaths,0))throw Error('Missing lane death events')
   console.table(deaths)
@@ -119,6 +138,7 @@ for(const lane of [...lanes,'All']){
   const count=key=>fire.reduce((n,r)=>n+r[key],0)
   console.log(lane,group.length,'laners',total('paid'),'paid of',total('spawned'),total('last'),'last hits',
     +total('xp').toFixed(1),'XP collected',total('missXP'),'base XP missed',total('deadXP'),'while dead',total('outsideXP'),'alive out of range',
+    total('gold'),'opening gold',Math.round(total('at120')/group.length),'mean wealth at 2:00',
     group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00',
     median?.toFixed(2)??'—','median seconds to level 4',
     count('unsupported'),'of',count('shots'),'tower shots at heroes without minion cover')
