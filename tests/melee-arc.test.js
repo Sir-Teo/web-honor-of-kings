@@ -76,14 +76,16 @@ test('a broken target lock cancels the entire arc and structure attacks stay sin
 })
 
 test('three minions pay their own last hits on one contact and a ranged shot stays single target',()=>{
-  for(const id of [166,169]){
+  for(const id of [166,169,193]){
     const {g,u,v,add}=scene(id)
-    const pair=[add(2,1,5),add(2,-1,5)]
+    const d=id===193?6:2
+    if(id===193){u.empowered=5;v.x=50+d}
+    const pair=[add(d,1,5),add(d,-1,5)]
     v.hp=5
     const gold=u.gold,xp=u.xp
     g.attack(u,v)
     for(let i=0;i<15;i++)g.tick(1/30)
-    const n=id===166?3:1
+    const n=id===169?1:3
     assert.equal([v,...pair].filter(e=>!e.hp).length,n)
     assert.equal(u.gold-gold,63*n)
     assert.equal(u.level,n===3?2:1)
@@ -176,4 +178,29 @@ test('Storm and Stress locks its hammer area on the original aim through the lon
   land()
   assert.ok(loss(edge)>0&&edge.hammerSlow>g.time)
   assert.equal(loss(wide),0)
+})
+
+test('Tempest checks isolation against the box at landing and damages late entrants once',()=>{
+  for(const armored of [false,true])for(const enter of [false,true]){
+    const {g,u,v,add}=scene(193)
+    v.x=56
+    const landing=armored?54.5:55
+    if(armored)u.armorUntil=1
+    u.empowered=5
+    const solo=lastHitDamage(g,v)
+    // A unit just behind the box is close to the primary but outside the cut.
+    const behind=add(landing-50-.501)
+    const side=add(landing-50+4.5,enter?1.501:1.5)
+    near(lastHitDamage(g,v),enter?solo:solo/1.5)
+    g.attack(u,v)
+    g.tick(.2)
+    near(u.x,landing)
+    near(loss(v),0)
+    side.y=enter?51.5:51.501
+    g.tick(.1)
+    near(loss(v),enter?solo/1.5:solo)
+    near(loss(side),enter?solo/1.5:0)
+    near(loss(behind),0)
+    assert.equal(g.shots.length,0)
+  }
 })

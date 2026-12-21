@@ -2,7 +2,7 @@ import {structure,besideTarget} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
-import {isolatedMultiplier} from './kaizer.js'
+import {isolatedMultiplier,tempestNeighbors} from './kaizer.js'
 import {chargeContact,chargeRecovery,chargeFrame} from './arthur-timing.js'
 import {staffWindup,staffMark} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
@@ -84,7 +84,8 @@ export function meleeReady(s,t){
 // rolls once, but the attack, weapon charges and animation are shared.
 export function meleeContacts(g,s){
   const {u,v}=s
-  const others=besideTarget(g,u,v,s.reach,s.arcYaw)
+  const others=u.hero.id===193&&s.empowered?tempestNeighbors(g,u,v,s.arcYaw):
+    besideTarget(g,u,v,s.reach,s.arcYaw)
   const multiplier=s.critMultiplier
   if(u.hero.id===193)s.damage=s.swingPower*(s.critical?multiplier:1)*(others.length?1:isolatedMultiplier)
   if(!others.length)return

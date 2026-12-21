@@ -1288,9 +1288,16 @@ def kaizer():
         (start, dash, free), (_, _, alt), (_, _, plain), (_, _, armor) = moves
         assert start == 0 and free[9] == alt[9] and free[10] == plain[9] and alt[10] == armor[9]
         (contact,) = {t for t, _, p in a.events(CONTACT) if integer(p[89], 0) == 193210}
+        # Both forms spawn the same box ahead of the landing position.
+        origins = [unpack_from('<iii', p[26]) for t, _, p in a.events(0xb0bf3fe9) if t == contact]
+        boxes = [unpack_from('<iii', p[3]) for t, _, p in a.events(SHAPE) if t == contact]
+        assert len(origins) == len(boxes) == 2 and origins[0] == origins[1] and boxes[0] == boxes[1]
+        (width, _, depth), (side, _, forward) = boxes[0], origins[0]
+        assert side == 0
         (end,) = {t for t, _, _ in a.events(0x0d544a85)}
         assert dash < contact < end
         return dict(distance=integer(free[9], 0), dash=dash, contact=contact, recovery=end,
+                    box=dict(forward=forward, width=width, depth=depth),
                     offset=[-unpack_from('<i', p[9])[0] for p in (plain, armor)])
 
     base = blade(('3e043fcc2cbaadaa', '2de2078ddfd898c0', 'ae3688de3cac764a', '2fea65fc1dceae48'), False)
@@ -1301,6 +1308,7 @@ def kaizer():
     swing, suit = tempest('bdafbe7a4f32f4fa'), tempest('4c7b22b23e89962b')
     cuts = [swing.pop('cuts'), suit.pop('cuts')]
     assert swing == suit
+
     def warrior():
         cast = read('ea005cd678d04941')
         (start, recovery, _), = cast.events(0x83c28ced)

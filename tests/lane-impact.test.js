@@ -457,9 +457,10 @@ test('at seven units a ballista hits on tick 18 and the last-hit hint leads the 
   }
 })
 
-test('Valiant Charge includes tower shots before its ninth tick, even after the dash ends',()=>{
-  const {g,u,m}=setup(166)
-  Object.assign(u,{charge:3,ranks:[1,1,1]})
+for(const [id,buff] of [[166,'charge'],[193,'empowered']])
+test(heroes.find(h=>h.id===id).name+' includes tower shots between dash landing and the ninth tick hit',()=>{
+  const {g,u,m}=setup(id)
+  Object.assign(u,{[buff]:3,ranks:[1,1,1]})
   Object.assign(m,{x:56,siege:true})
   const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
   g.shots.push({u:tower,v:m,life:m.life,x:m.x+8,y:m.y,speed:30,damage:200})

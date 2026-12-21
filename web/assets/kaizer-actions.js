@@ -74,6 +74,11 @@ export const kaizerActions={
     "dash": 200,
     "contact": 300,
     "recovery": 500,
+    "box": {
+      "forward": 2000,
+      "width": 3000,
+      "depth": 5000
+    },
     "offset": [
       1000,
       1500

@@ -189,17 +189,27 @@ async function run(){
       await stage('slash')
       await cast(1)
       await verify('slash','Mokai_a_0001','Plane_a_0002')
+      assert.ok(await p.evaluate(()=>Math.abs(game.player.x-52.5)<1e-6))
       await stage('launch')
       await verify('launch','Mokai_a_0001','Plane_a_0002')
+      assert.ok(await p.evaluate(()=>Math.abs(game.player.x-54)<1e-6))
+      // Beyond both the armor burn and the second slash, inside the
+      // empowered attack's forward edge. It must share the sword hit.
+      await p.evaluate(()=>{
+        if(!game.lockTarget(game.heroes[5]))throw Error('Primary target unavailable')
+        Object.assign(game.heroes[6],{x:58.25,y:51,hp:30000,max:30000,shield:0})
+      })
       await stage(null)
       await p.waitForSelector('#attack.empowered')
       await p.waitForFunction(()=>game.heroes[5].launchedUntil>game.time&&game.time>=game.player.busy)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForFunction(()=>actor.last==='Spell2_1_Suit'&&!game.player.tempestDash)
-      assert.ok(await p.evaluate(()=>game.player.x>52))
+      assert.ok(await p.evaluate(()=>game.heroes[6].hp<30000&&Math.abs(game.player.x-54)<1e-6))
       await p.waitForFunction(()=>game.time>game.player.next&&game.time>=game.player.busy)
       await p.evaluate(()=>{
+        game.lockHero(null)
+        Object.assign(game.heroes[6],{x:80,y:80})
         Object.assign(game.player,{x:50,y:50})
         Object.assign(game.heroes[5],{x:70,y:50})
         game.player.cd[1]=0

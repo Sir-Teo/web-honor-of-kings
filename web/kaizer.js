@@ -4,6 +4,9 @@ import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
 import {advanceTime} from './match-clock.js'
+import {kaizerActions} from './assets/kaizer-actions.js'
+import {meleeBox} from './melee-area.js'
+import {criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
@@ -171,6 +174,14 @@ export function tempestLanding(u,target,direction,armored=false){
   return dashLanding(u,{x:(target.x-u.x)/d,y:(target.y-u.y)/d},d-offset)
 }
 
+// Preview from the projected landing. On contact use the actual position
+// and original attack bearing, even if the primary moved during the dash.
+export function tempestNeighbors(g,u,v,yaw){
+  const center=yaw==null?tempestLanding(u,v,null,u.armorUntil>g.time):u
+  yaw??=Math.atan2(v.x-u.x,v.y-u.y)
+  return meleeBox(g,u,kaizerActions.follow.box,yaw,center).filter(e=>e!==v)
+}
+
 export function tempestGuide(g){
   const {player:u,input}=g
   const buffered=input.bufferedAttack
@@ -201,6 +212,10 @@ export function beginTempest(u,shot){
   if(!shot)return
   shot.meleeAt=end
   shot.reach=u.range
+  if(unit(shot.v)){
+    shot.arcYaw=yaw
+    shot.critMultiplier=criticalMultiplier(u)
+  }
   shot.sweep=swordSweep(0,armored,yaw)
 }
 

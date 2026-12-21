@@ -9,7 +9,7 @@ import {enhancedDamage,inPunchRange} from './devara.js'
 import {rageAttack,dianDamage} from './dian-wei.js'
 import {featherPower} from './garuda.js'
 import {tripleShot,stacks,volleyPower} from './hou-yi.js'
-import {armorAttack,isolatedMultiplier,bladeDashBonus} from './kaizer.js'
+import {armorAttack,isolatedMultiplier,bladeDashBonus,tempestNeighbors} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barragePower} from './luban.js'
@@ -40,7 +40,7 @@ export function strike(g,u,v,power){
   let isolated=false
   if(id===193){
     if(u.empowered>t)power+=bladeDashBonus(u.ranks[1]-1,(u.bonus?.attack||0)+armorAttack(u,t))
-    if(!building)isolated=u.empowered>t?!g.enemies(u,3,v).some(e=>e!==v&&!structure(e)):!besideTarget(g,u,v).length
+    if(!building)isolated=u.empowered>t?!tempestNeighbors(g,u,v).length:!besideTarget(g,u,v).length
   }
   const hammer=u.hammer>t&&!building?hammerDamage(u,0):0
   power+=hammer
