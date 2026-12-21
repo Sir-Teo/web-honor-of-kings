@@ -28,6 +28,12 @@ export const battlefieldActions={
       233
     ]
   },
+  "ballista": {
+    "duration": 1000,
+    "release": [
+      205
+    ]
+  },
   "cannon": {
     "duration": 1000,
     "release": [
@@ -55,6 +61,11 @@ export const battlefieldActions={
   "fireball": {
     "speed": 15000,
     "depth": 2000
+  },
+  "ballistaBolt": {
+    "speed": 15000,
+    "depth": 2000,
+    "height": 1000
   },
   "arrow": {
     "speed": 8000,
@@ -121,6 +132,12 @@ export const battlefieldActions={
         "sha256": "4a00c1a350b0b279afab7550c1e5f0c4ebe39b6cf5f282d8001e2389fd195baf"
       }
     ],
+    "ballista": [
+      {
+        "key": "0384db2331a4cff0",
+        "sha256": "586171a5c99bab4471f816917b61da1ef2abff5deacfcc878018d3f7e4e164f8"
+      }
+    ],
     "cannon": [
       {
         "key": "a2244417f0749b3a",
@@ -165,6 +182,12 @@ export const battlefieldActions={
       {
         "key": "7946583ecb1f9063",
         "sha256": "320c9886f72d9936132748e26b593f7fa2b36080b0c8a5caff0254cc53a32aac"
+      }
+    ],
+    "ballistaBolt": [
+      {
+        "key": "cbe7f463f95134c3",
+        "sha256": "f234dbb8d8576073943054e4eb53d90191db839b69639e9fc5b4c6a68c2ee711"
       }
     ],
     "arrow": [

@@ -1,10 +1,11 @@
 import * as T from './lib/three.module.min.js'
+import {battlefieldActions} from './assets/battlefield-actions.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 
 // Release elevation, arc at mid-flight and projectile length in map units.
 const profiles={
-  archer:[.65,.12,1.5],ballista:[.48,.3,2.05],
+  archer:[.65,.12,1.5],ballista:[battlefieldActions.ballistaBolt.height/1000,.3,2.05],
   wizard:[.73,.38,1.6],cannon:[.95,1.35,2.25],
   siege:[.88,1.1,2.45],vanguard:[1.95,.55,2.7]
 }

@@ -155,7 +155,7 @@ test('lane weapons release on the matching animation frame, scaled to the attack
   for(const [skin,frame] of [['archer1',9],['ballista0',6],['wizard1',12],['cannon1',7],['siege0',8],['vanguard',11],['tempest',11]]){
     const {g,a,b}=duel(skin)
     const clip=JSON.parse(readFileSync('web/assets/'+(skin==='tempest'?'vanguard':skin)+'-atk1.json'))
-    const release={wizard1:400/1300,archer1:233/1300,cannon1:.205,vanguard:205/1200,tempest:205/1200}[skin]??frame/(clip.rows.length-2)
+    const release={wizard1:400/1300,archer1:233/1300,ballista0:.205,cannon1:.205,vanguard:205/1200,tempest:205/1200}[skin]??frame/(clip.rows.length-2)
     assert.ok(Math.abs(a.windup.release-release)<1e-8,skin)
     assert.ok(Math.abs(laneAttackFraction(a,release)*(clip.rows.length-2)-frame)<1e-8,skin)
     g.tick(release-.01)
@@ -163,7 +163,7 @@ test('lane weapons release on the matching animation frame, scaled to the attack
     assert.equal(a.windup.x,a.x)
     g.tick(.02)
     assert.equal(a.windup,null)
-    const speed={archer1:8,wizard1:8,cannon1:15,vanguard:15,tempest:15}[skin]||30
+    const speed={archer1:8,wizard1:8,ballista0:15,cannon1:15,vanguard:15,tempest:15}[skin]||30
     const origin=speed===30?.8:0
     assert.equal(g.shots[0].speed,speed)
     assert.ok(Math.abs(g.shots[0].x-a.x-origin-.01*speed)<1e-7)

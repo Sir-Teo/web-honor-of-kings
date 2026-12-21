@@ -131,9 +131,10 @@ export function deployWave(g,team,lane){
     const m=g.add(team,'minion',waveStart(team,lane,rank,file),hp,attack,range)
     if(paired)m.marchFile=file
     m.earlyWave=early
+    // Ballistas play the action at 1.2 attacks per second. Other
+    // units use the action length as their unmodified attack period.
     if(type==='ballista')m.interval=1/1.2
-    // Action lengths estimate the unmodified period for these units.
-    if(actions[type])m.interval=actions[type].duration/1000
+    else if(actions[type])m.interval=actions[type].duration/1000
     m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}
     Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
@@ -149,9 +150,9 @@ const releases={
   archer:[9,7],ballista:[6],cannon:[7],wizard:[12,11,11],
   siege:[8,8],vanguard:[11,45]
 }
-const {arrow,bolt,shell,fireball,warrior,wizard,archer,cannon,vanguard,tempest,tempestHeavy}=battlefieldActions
-const missiles={archer:arrow,wizard:bolt,cannon:shell,vanguard:fireball}
-const actions={warrior,wizard,archer,cannon,vanguard}
+const {arrow,bolt,ballistaBolt,shell,fireball,warrior,wizard,archer,ballista,cannon,vanguard,tempest,tempestHeavy}=battlefieldActions
+const missiles={archer:arrow,wizard:bolt,ballista:ballistaBolt,cannon:shell,vanguard:fireball}
+const actions={warrior,wizard,archer,ballista,cannon,vanguard}
 const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
 
 // Cycle the two branches of 10010 deterministically for replay. Only the

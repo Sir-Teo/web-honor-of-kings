@@ -808,6 +808,8 @@ def battlefield():
     for name, clip, path, keys in [
         ('archer', 'Atk1', 'soldier/mst_crossbow1/skill/monster_atk_bullet',
          ['fe1b324acc5bdf43', '40a6c063d2f5887e']),
+        ('ballista', 'Atk1', 'soldier/mst_truck3/skill/monster_atk_bullet',
+         ['0384db2331a4cff0']),
         ('cannon', 'Atk', 'soldier/soldier_truck_red/skilleffect/mst_11_truck_bullet',
          ['a2244417f0749b3a', 'dcac7e2c6e00d215']),
         ('vanguard', 'Atk1', 'monster/pvpmonster_dragonsoldier_blue/skill/monster_atk_bullet',
@@ -826,11 +828,19 @@ def battlefield():
             assert start == begin == 0 and lock == duration <= a.duration
             assert text(anim[1]) == clip
             assert text(launch[3]).lower() == 'prefab_characters/prefab_'+path
+            if name == 'ballista':
+                # The two Tank attacks also use the truck burst. Check
+                # the sound cue to distinguish the single ballista row.
+                (zero, _, cue), = a.events(0xc10a035c)
+                assert zero == 0 and text(cue[1]) == 'Play_V72_SFX_Ballista_Attack'
             timings.add((duration, at))
         (duration, at), = timings
         result[name] = dict(duration=duration, release=[at])
     for name, hit, effect, keys in [
         ('fireball', 20174, 'huoqiu_red_01', ['7946583ecb1f9063']),
+        # The 20160 shot family includes shells. Only this variant
+        # attaches the same arrow mesh used by the lane crossbow.
+        ('ballistaBolt', 20160, 'xiaobing_jian_fly', ['cbe7f463f95134c3']),
         ('arrow', 10010, 'xiaobing_jian_fly', ['3627d243043ade9a']),
         ('bolt', 10010, 'xiaobing_fly', ['03b9c58371847af7', '006cf1cb5229c1de', 'c3bb6384313685a4',
                                        '8d20f9047f4971ac', 'd5bea0fb27bfd1ee', 'a0bc46e972efe0e4']),
@@ -849,6 +859,11 @@ def battlefield():
         speed, depth = flight.pop()
         assert not flight
         result[name] = dict(speed=speed, depth=depth)
+        if name == 'ballistaBolt':
+            (_, _, spawn), = a.events(0xb0bf3fe9)
+            x, height, z = unpack_from('<iii', spawn[26])
+            assert x == z == 0 and integer(spawn[0], 0) == 2
+            result[name]['height'] = height
     return dict(**result, sources=sources)
 
 

@@ -426,3 +426,33 @@ test('a released allied basic attack takes a minion before the player can finish
   assert.equal(m.hp,0)
   assert.equal(other.hp,0)
 })
+
+test('at seven units a ballista hits on tick 18 and the last-hit hint leads the winning press by one tick',()=>{
+  for(const press of [2,3]){
+    const {g,u,m,d}=setup(169)
+    g.time=241
+    g.wave=Infinity
+    g.spawnWave()
+    const cart=g.units.find(a=>a.skin==='ballista0'&&a.lane===2)
+    Object.assign(cart,{x:m.x-7,y:m.y})
+    const target=g.units.find(a=>a.skin==='warrior1'&&a.lane===2)
+    Object.assign(target,{x:m.x,y:m.y,hp:300})
+    g.attack(cart,target)
+    // 205 ms at 1.2 attacks/s, then 6 units to first contact at 15/s.
+    assert.ok(Math.abs(cart.windup.release-g.time-.205/1.2)<1e-8)
+    assert.equal(cart.windup.hitRadius,1)
+    assert.equal(laneContacts(g,u,target,d).at[0],15)
+    assert.equal(laneForecast(g,u,target,d).wait,true)
+    for(let tick=1;tick<=18;tick++){
+      g.tick(1/tickRate)
+      if(tick===1||tick===2)assert.equal(lastHitHint(g,target),tick===2)
+      if(tick===press){
+        assert.equal(laneForecast(g,u,target,d).wait,press===2)
+        g.attack(u,target)
+      }
+      if(tick===17)assert.equal(target.hp===300,press===3)
+    }
+    assert.equal(target.hp,0)
+    assert.equal(u.gold,300+(press===3?72:48))
+  }
+})

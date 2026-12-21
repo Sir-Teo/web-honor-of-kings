@@ -1511,13 +1511,16 @@ Lane attacks use the damage or launch event from the supplied 12.1.1.10 APK wher
 | Warrior | 1,000 ms | 500 ms |
 | Archer | 1,300 ms | 233 ms |
 | Wizard | 1,300 ms | 400, 400, 370 ms |
+| Ballista | 833.3 ms | 170.8 ms |
 | Cannon | 1,000 ms | 205 ms |
 | Vanguard and first Tempest attack | 1,200 ms | 205 ms |
 | Second Tempest attack | 2,000 ms | 1,400 ms |
 
-The browser cycles the warrior’s two branches deterministically through Atk1, Atk2 and Atk4. Its next-action window starts at 950 ms. The wizard’s starts at 1,250 ms. Both expire five seconds after the link event. The archer uses the same crossbow timing for both poses. Cannon timing uses the matching truck shell variant. Tempest alternation and the Shadow Vanguard’s shorter interval are estimates. Ballistas and both super minion types still use contact poses from the APK clips.
+The browser cycles the warrior’s two branches deterministically through Atk1, Atk2 and Atk4. Its next-action window starts at 950 ms. The wizard’s starts at 1,250 ms. Both expire five seconds after the link event. The archer uses the same crossbow timing for both poses. Cannon timing uses the matching truck shell variant. Tempest alternation and the Shadow Vanguard’s shorter interval are estimates. Both super minion types still use contact poses from the APK clips.
 
-The APK’s `xiaobing_jian_fly` arrows and `xiaobing_fly` bolts travel at 8 map units per second. The `mst_11_truck_bullet` shells and `huoqiu_red_01` fireball travel at 15. The browser assigns these to archers, wizards, cannons and dragon soldiers respectively. It estimates contact from the leading edge of the two-unit projectile box. At six units an archer’s shot takes 625 ms after release. Ballistas and ranged super minions retain estimated flight speeds. Run `python3 tools/skill_actions.py --check` against the unpacked APK to verify source hashes and timings.
+The action with the `Play_V72_SFX_Ballista_Attack` cue releases at 205 ms in a one-second animation. At the estimated 1.2 attacks per second, frame six of the thrower matches release at 170.8 ms. The browser pairs the ballista with the `xiaobing_jian_fly` arrow in the 20160 projectile family. That assignment is inferred from the shared cart effects and the arrow mesh. The APK gives this projectile a speed of 15 map units per second and a two-unit box. At seven units it hits on simulation tick 18. Run `node --test tests/lane-impact.test.js` to check the last-hit hint against the 48 and 72 gold outcomes for Hou Yi at 4:01.
+
+The APK’s ordinary archer `xiaobing_jian_fly` arrows and `xiaobing_fly` bolts travel at 8 map units per second. The `mst_11_truck_bullet` shells and `huoqiu_red_01` fireball travel at 15. The browser assigns these to archers, wizards, cannons and dragon soldiers respectively. It estimates contact from the leading edge of the two-unit projectile box. At six units an archer’s shot takes 625 ms after release. Older recordings retain their own shot positions. Run `python3 tools/skill_actions.py --check` against the unpacked APK to verify source hashes and timings.
 
 During windup, a stun, death, loss of vision or a target moving beyond the half-unit reach allowance interrupts the attack. Released shots keep flying if the shooter dies. WebGL and Canvas use the APK’s `jian_van_01`, `ChangE_duen_key_001` and `chongjibo_van_01` meshes for arrows, shells and trails. The texture matches, muzzle positions and arcs are approximate. Canvas uses the tower bolt sprites while loading the meshes. Run `node tests/lane-shots.cjs` and `CANVAS=1 node tests/lane-shots.cjs` to check windups, flight, impact and reuse.
 
