@@ -36,6 +36,16 @@ export function outsideLaneShare(g,m){
   return distance>laneShareRadius&&distance<=16
 }
 
+// The team grant from the Falcon is unconditional. Its personal payout,
+// like an ordinary camp, is lost if an ally finishes beyond this radius.
+export function outsideCampShare(g,m){
+  const p=g.player,a=m.aggro
+  if(!m.buff||m.boss||m.returning||!m.hp||!p.hp||!a?.hp||a===p||a.team!==p.team||
+    g.replay||g.settings.lastHitHints===false||m.stun>g.time)return false
+  const d=dist(p,m)
+  return d>campRadius&&d<=16&&!g.concealed(m,p.team)
+}
+
 // Nearby ordinary earners share the base. The last hit adds half the
 // unsplit base. Roam income and early jungle compensation are separate.
 export function recipients(g,killer,target,lane){

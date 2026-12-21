@@ -1,4 +1,4 @@
-import {outsideLaneShare} from './farming.js'
+import {outsideLaneShare,outsideCampShare} from './farming.js'
 import {guarded,plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
@@ -196,7 +196,7 @@ export async function healthBars(game,reduced){
       }else shown.delete(u)
       if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
       const threat=threatIcon(u,player,t)
-      const missed=small&&!threat&&outsideLaneShare(game,u)
+      const missed=!threat&&(small?outsideLaneShare(game,u):outsideCampShare(game,u))
       if(small&&u.team!==player.team&&!missed&&game.settings.lastHitHints!==false){
         const icon=bonuses[u.reward?.bonus]
         if(icon?.naturalWidth){

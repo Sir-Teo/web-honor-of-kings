@@ -80,6 +80,24 @@ async function run(){
       else await p.keyboard.press('z')
       await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+73g'&&f.lastHit))
       await p.waitForSelector('#lastHit:not(.empowered)')
+      await p.evaluate(()=>{
+        // Hold the units still across renders at each side of the share edge.
+        game.tick=()=>{}
+        game.time=40
+        window.placeFalcon=d=>{
+          const {x,y}=game.player,portrait=innerHeight>innerWidth
+          const f=game.falcon
+          Object.assign(f,{x:x+(portrait?0:d),y:y-(portrait?d:0),hp:1500,aggro:game.heroes[1]})
+          Object.assign(game.heroes[1],{x:f.x-3,y:f.y+4})
+          window.warning=false
+        }
+        placeFalcon(8.25)
+      })
+      await p.waitForFunction(()=>window.warning)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/camp-share'+width+'.jpg'})
+      await p.evaluate(()=>placeFalcon(7))
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+      assert.equal(await p.evaluate(()=>warning),false)
       assert.deepEqual(errors,[])
       console.log(width,height,'Share warning, white bar, toggling, last hit and gold OK')
       await p.close()

@@ -47,7 +47,7 @@ export function matchFields(extra,hero){
         <button type="button" data-mode="advanced"><img width="476" height="296" alt="" src="assets/settings-advanced.png"><span>Advanced</span></button>
       </div>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
-      <label>Minion last-hit hints<input type="checkbox" name="lastHitHints"></label>
+      <label>Last-hit and sharing hints<input type="checkbox" name="lastHitHints"></label>
       <label>Target priority<select name="target">
         <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
       </select></label>

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {waveReward,outsideLaneShare,recipients,laneShareRadius} from '../web/farming.js'
+import {waveReward,outsideLaneShare,outsideCampShare,recipients,laneShareRadius,campRadius} from '../web/farming.js'
 import {monsterReward} from '../web/hunting.js'
 
 const mid={x:50,y:50}
@@ -263,5 +263,26 @@ test('ordinary and Tempest waves keep the roaming drop when nobody collects lane
     assert.ok(team.every(h=>h.gold===300))
     assert.equal(g.roaming[0].drops.length,1)
     assert.equal(g.roaming[0].drops[0].gold,21)
+  }
+})
+
+test('the camp hint warns only for a visible ally clear outside the personal share radius',()=>{
+  const {g,team:[p,ally]}=group(2)
+  const m=g.falcon
+  g.time=55
+  Object.assign(m,{hp:1500,x:58,y:50,aggro:ally})
+  p.jungle={tier:1}
+  for(const delta of [-.01,0,.01,1.25]){
+    m.x=p.x+campRadius+delta
+    const paid=recipients(g,ally,m,false).some(r=>r.hero===p&&r.gold>0)
+    assert.equal(outsideCampShare(g,m),!paid)
+  }
+  for(const [actor,key,value] of [[m,'boss',true],[m,'hp',0],[m,'aggro',g.heroes[5]],[m,'aggro',p],
+    [m,'aggro',null],[m,'returning',true],[m,'stun',57],[p,'hp',0],[ally,'hp',0],
+    [g,'replay',true],[g,'concealed',()=>true],[g.settings,'lastHitHints',false]]){
+    const prior=actor[key]
+    actor[key]=value
+    assert.equal(outsideCampShare(g,m),false,key)
+    actor[key]=prior
   }
 })
