@@ -10,6 +10,11 @@ export function heroBust(hero){
   return `<figure class="heroBust${painting?' painted':''}" aria-hidden="true"><img src="${painting||art(hero)}" alt=""></figure>`
 }
 
+// Both menus show the same fixed Idle frame. Park only detached canvases,
+// one per unpainted hero (at most 13 × 240 × 320 pixels). The live preview
+// and the match loading screen have their own cameras and rendering modes.
+const portraits=new Map()
+
 // Keep the BustCircle fallback until a frame of the actual hero is ready.
 // One software stage serves every card without competing with the live
 // hero preview for WebGL contexts. Only request nearby, unfiltered cards.
@@ -36,10 +41,18 @@ export function poseCards(grid,cards){
   function pump(){
     if(!active())return
     for(const card of pending){
-      if(loading>=2)return
+      const id=ids.get(card),saved=portraits.get(id)
+      if(!saved&&loading>=2)continue
       pending.delete(card)
       if(card.hidden||grid.hidden)continue
       observer.unobserve(card)
+      if(saved){
+        portraits.delete(id)
+        const figure=card.querySelector('.heroBust')
+        figure.append(saved)
+        figure.classList.add('posed')
+        continue
+      }
       loading++
       pose(card)
     }
@@ -61,6 +74,12 @@ export function poseCards(grid,cards){
     observer.disconnect()
     pending.clear()
     stage?.dispose()
+    for(const [card,id] of ids){
+      const canvas=card.querySelector('.heroBust.posed canvas')
+      if(!canvas)continue
+      canvas.remove()
+      portraits.set(id,canvas)
+    }
   }
 }
 

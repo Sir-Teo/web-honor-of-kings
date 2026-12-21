@@ -43,6 +43,10 @@ async function run(){
       await card.locator('canvas').waitFor()
     }
     assert.equal(await p.locator('.gallery .posed').count(),13)
+    await p.evaluate(()=>{
+      window.poses=new Map([...document.querySelectorAll('.gallery .posed canvas')].map(canvas=>
+        [canvas.closest('button').querySelector('b').textContent,canvas]))
+    })
     await p.evaluate(()=>document.querySelector('.gallery div').scrollTop=0)
     for(const [width,height] of [[320,568],[390,844],[480,320],[568,320],[740,320],[760,412],[768,1024],[1024,768],[1280,720],[1920,1080]]){
       await p.setViewportSize({width,height})
@@ -75,9 +79,11 @@ async function run(){
     assert.ok(await p.locator('.gallery article button').nth(cols+1).evaluate(el=>el===document.activeElement))
     await p.keyboard.press('Enter')
     assert.ok(await p.isHidden('.gallery'))
-    await open()
+    await p.tap('.back')
     await p.tap('#banPick')
     await p.waitForFunction(()=>document.querySelectorAll('#bpGrid .posed canvas').length===13)
+    assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#bpGrid .posed canvas')].every(canvas=>
+      poses.get(canvas.closest('button').title.split(' · ')[0])===canvas)),true,'draft reuses each matching gallery pose')
     await p.setViewportSize({width:1280,height:720})
     await p.waitForFunction(()=>!document.querySelector('.bpArena').getAnimations().length)
     await capture('draft')
@@ -89,6 +95,13 @@ async function run(){
     await capture('single')
     await p.tap('#bpGrid.single button:visible')
     assert.equal(await p.textContent('#bpChoice b'),'Wukong')
+    await p.tap('#bpExit')
+    await p.setViewportSize({width:320,height:568})
+    await p.tap('#heroes')
+    await p.tap('.browse')
+    await p.waitForSelector(wukong+' canvas')
+    assert.ok(await p.locator(wukong+' canvas').evaluate(el=>el===poses.get('Wukong')))
+    assert.ok(await p.locator('.gallery .posed').count()<13,'cached cards still respect the viewport')
     assert.deepEqual(errors,[])
     console.log('Hero cards, lazy poses, reopening, layouts, keyboard navigation and draft search passed')
   }finally{await browser.close()}
