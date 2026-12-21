@@ -14,6 +14,8 @@ async function main(){
       await press('#play')
       await page.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const {onSpeedPlatform}=await import('./fountain.js')
+        window.onSpeedPlatform=onSpeedPlatform
         const tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           window.game=this
@@ -36,18 +38,29 @@ async function main(){
       await page.waitForFunction(()=>game.player.runDistance>1)
       const sample=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(start=>{
         const p=game.player,initial=game.time,from=p.runDistance
-        const speed=game.walkSpeed(p)
+        // Arthur starts on the fountain. Locate the exit along the
+        // held heading independently of the per-tick crossing code.
+        const speed=game.walkSpeed(p),v=game.input.move
+        let edge=0,far=20
+        for(let i=0;i<32;i++){
+          const d=(edge+far)/2
+          if(onSpeedPlatform({x:p.x+d*v.x,y:p.y+d*v.y,team:p.team}))edge=d
+          else far=d
+        }
         let frames=0
         function measure(now){
           frames++
           if(now-start<5000)return requestAnimationFrame(measure)
           const wall=(now-start)/1000,sim=game.time-initial
-          resolve({hero:p.hero.name,wall,sim,frames,speed,travel:p.runDistance-from})
+          const outside=game.walkSpeed(p)
+          const expected=edge+(sim-edge/speed)*outside
+          resolve({hero:p.hero.name,wall,sim,frames,speed,outside,edge,expected,travel:p.runDistance-from})
         }
         requestAnimationFrame(measure)
       })))
       console.log(width,height,JSON.stringify(sample))
-      assert.ok(Math.abs(sample.travel-sample.speed*sample.sim)<.01,'walking disagrees with movement stats')
+      assert.ok(sample.edge>0&&sample.edge<sample.travel&&sample.outside<sample.speed)
+      assert.ok(Math.abs(sample.travel-sample.expected)<.01,'walking disagrees with movement stats')
       assert.ok(Math.abs(sample.sim-sample.wall)<.1,'match clock drifted by at least 100 ms')
       await page.close()
     }
