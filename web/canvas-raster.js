@@ -5,7 +5,7 @@ import {outline} from './assets/hero-outline.js'
 import {direct,key,side,sky,ground,previewOutlineLimit} from './hero-light.js'
 import {reflectionBuffer,reflectVertex,reflectPixel} from './canvas-reflection.js'
 import {doubleBuffer,doubleVertex,doublePixel} from './canvas-double.js'
-import {RepeatWrapping,AdditiveBlending,FrontSide,SRGBColorSpace} from './lib/three.module.min.js'
+import {NearestFilter,RepeatWrapping,AdditiveBlending,FrontSide,SRGBColorSpace} from './lib/three.module.min.js'
 
 const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
@@ -210,7 +210,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const preview=!!frame.matrix
   const fx=preview&&material.transparent||mesh.fabric
   const double=material.doubleRim&&doubleBuffer(mesh)
-  const mip=frame.filterSkins&&(!fx||double)&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&!repeatX&&!repeatY?{}:null
+  const mip=frame.filterSkins&&(!fx||double)&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&
+    !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY?{}:null
   const additive=fx&&material.blending===AdditiveBlending
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
@@ -236,10 +237,10 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const offset=plates&&armor.armorOffset.value,edge=plates&&armor.armorEdge.value
   const hurt=!hull&&frame.hurt&&!mesh.clipGround&&frame.hurt
   const light=!hull&&mesh.mobileSkin&&skinLights.get(mesh)
-  const shell=light&&mesh.canvasOutline&&frame.outlines&&!material.transparent&&material.opacity===1&&expand(mesh,points,frame)
-  const mapped=frame.viewMatrix&&material.heroLight
+  const shell=!hull&&mesh.canvasOutline&&frame.outlines&&!material.transparent&&material.opacity===1&&expand(mesh,points,frame)
+  const mapped=!hull&&frame.viewMatrix&&material.heroLight
   const reflection=mapped&&reflectionBuffer(mesh)
-  const texture=mapped&&diffuse(mapped.map.image)
+  const texture=mapped?.map&&diffuse(mapped.map.image)
   const edges=(hurt||light||reflection||double)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix,shell,double)
   const tintRGB=material.unitLight?.cloud||outline.cloud
   const litTint=mip&&light&&!surface&&!plates&&!reflection&&!edges&&[

@@ -56,10 +56,18 @@ export function shadeMapped(shader){
     uniform vec2 heroSurface;
   `+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
-    vec3 mask=texture2D(heroLight,vMapUv).rgb;
+    #ifdef FIXED_REFLECTION
+      vec3 mask=vec3(1.0);
+    #else
+      vec3 mask=texture2D(heroLight,vMapUv).rgb;
+    #endif
     float rough=1.0+vReflection.w*(mask.r*heroSurface.x-1.0);
     float metal=mask.g*heroSurface.y;
-    vec4 env=textureLod(heroMatcap,vReflection.xy,rough*6.0).gbar;
+    #ifdef FIXED_REFLECTION
+      vec4 env=texture2D(heroMatcap,vReflection.xy).gbar;
+    #else
+      vec4 env=textureLod(heroMatcap,vReflection.xy,rough*6.0).gbar;
+    #endif
     env*=env*50.0;
     vec3 albedo=diffuseColor.rgb;
     vec3 f0=albedo*metal+vec3((1.0-metal)*0.04+vReflection.z*max(0.0,0.532-rough));

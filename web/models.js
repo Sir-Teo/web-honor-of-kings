@@ -4,7 +4,7 @@ import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
 import {armorPhase,armorMask} from './armor-material.js'
 import {outline} from './assets/hero-outline.js'
-import {unitLight} from './assets/unit-light.js'
+import {unitLight,unitReflection} from './assets/unit-light.js'
 import {heroMatcap} from './hero-reflection.js'
 
 const cache = new Map()
@@ -82,11 +82,27 @@ export async function loadBody(id,detail=false,lit=detail) {
 
 // Pooled soldiers and individually loaded monsters share the same
 // materials. Only the linked body gets skin lighting, never an effect.
+let unitCap
+function fixedReflection(material){
+  if(!unitCap){
+    // The mask is white so roughness is always 1. Only the APK's
+    // two-by-two mip is sampled, even on the close-up camera.
+    unitCap=new T.DataTexture(Uint8Array.from(unitReflection),2,2)
+    unitCap.wrapS=unitCap.wrapT=T.RepeatWrapping
+    unitCap.minFilter=unitCap.magFilter=T.LinearFilter
+    unitCap.needsUpdate=true
+  }
+  material.defines={...material.defines,FIXED_REFLECTION:1}
+  material.heroLight={cap:unitCap,offset:material.unitLight.offset,gloss:1,metalness:1,glow:new T.Color(0)}
+}
+
 export function lightUnit(body,quality,webgl){
   if(quality==='eco')return
   for(const part of body.children){
-    if(!part.material?.unitLight)continue
-    part.mobileSkin=true
+    const profile=part.material?.unitLight
+    if(!profile)continue
+    if(profile.reflective)fixedReflection(part.material)
+    else part.mobileSkin=true
     part.canvasOutline=!webgl
   }
 }

@@ -24747,5 +24747,81 @@
     "sha256": "eb4b25c9e919b0a176694a22ee5fb91c7bdd52d01970a33b4a34db1f9415f630",
     "mesh": "Mst_SuperSoldier1_LowLow",
     "material": "Mst_SuperSoldier1_Low"
+  },
+  "unit-mask/texture": {
+    "key": "3e0b826aacd376a6",
+    "sha256": "8969bd5104267cf63a363adba7ef3f38fdb71cfd878ebb25c398ac8757111221"
+  },
+  "unit-mask/stream": {
+    "key": "9702566065c5dbe3",
+    "sha256": "6d7e3ab436a87466159be16bb5ade6346975f85f0143f1f31b4cc04266c9c9b1",
+    "texture": "Light_01",
+    "match": "size and constant white mask"
+  },
+  "unit-light/warrior0": {
+    "key": "17c37d2fe518a8af",
+    "sha256": "599c4419c3ad3d94ca95de8c0c218bb5d9c1fb629b43b0669ce58d52412f8f12",
+    "mesh": "Mst_Bingxianwarrior02_2023_Low",
+    "material": "Mst_Bingxianwarrior02_2023_Blue_low"
+  },
+  "unit-light/warrior1": {
+    "key": "3e9ae9276c340e98",
+    "sha256": "de1b34bcd731304e052f97e39d6e84d33478fadf72047069757e4866b6b5e666",
+    "mesh": "Mst_Bingxianwarrior01_2023_Low",
+    "material": "Mst_Bingxianwarrior01_2023_Red_low"
+  },
+  "unit-light/wizard0": {
+    "key": "dd09d6072f8e879c",
+    "sha256": "a6c4967e49c566631697016507e65e463be08a33e2f1affc5c3b82b4e7976cad",
+    "mesh": "Mst_Bingxianwizard02_2023_Low",
+    "material": "Mst_Bingxianwizard02_2023_Blue_low"
+  },
+  "unit-light/wizard1": {
+    "key": "89528905bb4118bf",
+    "sha256": "6a5c31aa1c45ccd9f7d9cc86b2486bdeeb47b4518f1c15d064b1086e8396a0c0",
+    "mesh": "Mst_Bingxianwizard01_2023_Low",
+    "material": "Mst_Bingxianwizard01_2023_Red_low"
+  },
+  "unit-light/siege0": {
+    "key": "c2ef80e210cdcb0f",
+    "sha256": "3e16bb5f655e94c51af21025aa090d31a7e76eed68c72a7149dcda18cda2067d",
+    "mesh": "Mst_SuperCannonSoldier2_Low",
+    "material": "Mst_SuperCannonSoldier2_Low"
+  },
+  "unit-light/siege1": {
+    "key": "154e6575a7f87709",
+    "sha256": "d8745c7c2ef56ee2b40781259aeff93b5053ebcb8877fb90098fbd147ffbfef5",
+    "mesh": "Mst_SuperCannonSoldier1_Low",
+    "material": "Mst_SuperCannonSoldier1_Low"
+  },
+  "unit-light/falcon": {
+    "key": "172c3cf425133a29",
+    "sha256": "2b17c33d6e731c322a5efc3265e891e74b113d383d1f93c0d17eceb8c5bc795b",
+    "mesh": "PVPMonster_BlueBird_Low",
+    "material": "PVPMonster_BlueBird_Low"
+  },
+  "unit-light/tyrant": {
+    "key": "9ff365c52d4ca321",
+    "sha256": "ffd4d7083ccc163ca0f47eeb99067265d1364d0bda92ceadc90098ff97d7eb1b",
+    "mesh": "PVPMonster_Oppressor_New_TD_Lowlow",
+    "material": "PVPMonster_Oppressor_New_TD_Low"
+  },
+  "unit-light/tyrant/feet": {
+    "key": "6e34b394bcb6fbb6",
+    "sha256": "addb4be952d17fa172bb99bd685111dbb6b08553b189bd114edca76dc5330c9f",
+    "mesh": "PVPMonster_Darkoppressor_New_JiaoBu_Lowlow",
+    "material": "PVPMonster_Darkoppressor_New_JiaoBu_Low"
+  },
+  "unit-light/tyrant/head": {
+    "key": "750c102b0707199c",
+    "sha256": "7449008926757739c504d5767909b4e6864a143e9e4be93e091b24faa242ac10",
+    "mesh": "PVPMonster_Darkoppressor_New_TouBu_Lowlow",
+    "material": "PVPMonster_Darkoppressor_New_TouBu_Low"
+  },
+  "unit-light/tyrant/elbows": {
+    "key": "5cc4acd04eb0bbfc",
+    "sha256": "370bfdc7b374b21ff4191dbc3a351684334df2f18849c16f06f63ede863741f3",
+    "mesh": "PVPMonster_Darkoppressor_New_ZhouBu_Lowlow",
+    "material": "PVPMonster_Darkoppressor_New_ZhouBu_Low"
   }
 }

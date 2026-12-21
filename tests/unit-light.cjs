@@ -33,7 +33,7 @@ async function run(){
         return ctx.getImageData(0,0,size,size).data
       }
       const sources=await fetch('./assets/sources.json').then(r=>r.json())
-      const ids=Object.keys(sources).filter(k=>k.startsWith('unit-light/')).map(k=>k.split('/')[1])
+      const ids=Object.keys(sources).filter(k=>k.startsWith('unit-light/')&&k.split('/').length===2).map(k=>k.split('/')[1])
       const rows=[]
       for(const id of ids){
         const key=sources['unit-light/'+id].mesh
@@ -41,24 +41,27 @@ async function run(){
         if(!profile)throw Error('Missing material for '+id)
         const low=await loadActor(id,'eco',true)
         lightBody(low,'eco')
-        if(low.children.some(p=>p.mobileSkin||p.outline))throw Error('Low '+id)
-        for(const quality of id==='lizard'?['standard','high']:['standard']){
+        if(low.children.some(p=>p.mobileSkin||p.outline||p.material?.heroLight))throw Error('Low '+id)
+        for(const quality of id==='lizard'||id==='falcon'?['standard','high']:['standard']){
           const body=await loadActor(id,quality,true)
           const other=await loadActor(id,quality,false)
           lightBody(body,quality)
           bindHurt(body)
-          const part=body.children.find(p=>p.mobileSkin),peer=other.children.find(p=>p.mobileSkin)
+          const part=body.children.find(p=>p.outline),peer=other.children.find(p=>p.canvasOutline)
           if(!part?.outline||part.outline.geometry!==part.geometry||!peer?.canvasOutline)
             throw Error('Missing outline '+id)
           if(quality==='standard'&&part.material.unitLight!==profile)throw Error('Wrong material '+id)
           for(const actor of [body,other])for(const p of actor.children){
             if(!p.isSkinnedMesh||p===part||p===peer)continue
-            if(p.mobileSkin||p.outline||p.canvasOutline)throw Error('Lit effect '+id)
+            if(id==='tyrant'&&actor.darkParts.includes(p)&&p.material.unitLight){
+              if(!p.material.heroLight||!p.outline&&!p.canvasOutline)throw Error('Missing dark part')
+            }else if(p.mobileSkin||p.outline||p.canvasOutline)throw Error('Lit effect '+id)
             p.visible=false
           }
-          // The alternate Lizard mesh is only loaded on WebGL High.
+          if(id==='tyrant'&&body.darkParts.filter(p=>p.outline).length!==3)throw Error('Dark Tyrant layers')
+          // The alternate Lizard and Falcon meshes are only loaded on WebGL High.
           if(quality==='high')continue
-          for(const name of ['Idle','Atk1']){
+          for(const name of ['Idle',id==='falcon'?'Spell2':'Atk1']){
             const clip=await motion(id,name)
             for(const actor of [body,other]){
               actor.position.set(43,0,61)
@@ -78,9 +81,12 @@ async function run(){
             const line=draw(body,gpu),canvasLine=draw(other,cpu)
             part.outline.visible=peer.canvasOutline=false
             const a=draw(body,gpu),b=draw(other,cpu)
+            const saved=peer.material.heroLight
             peer.mobileSkin=false
+            peer.material.heroLight=null
             const bare=draw(other,cpu)
-            peer.mobileSkin=true
+            peer.mobileSkin=!saved
+            peer.material.heroLight=saved
             let visible=0,error=0,change=0,ink=0,cpuInk=0
             for(let i=0;i<a.length;i+=4){
               if(line[i+3]&&!a[i+3])ink++
@@ -103,7 +109,7 @@ async function run(){
     assert.deepEqual(errors,[])
     console.log(results.length,'poses, mean absolute RGB error',results.reduce((v,r)=>v+r.error,0)/results.length,
       'worst',Math.max(...results.map(r=>r.error)))
-    assert.equal(results.length,38)
+    assert.equal(results.length,54)
     for(const row of results)assert.ok(row.visible>250&&row.ink>0&&row.cpuInk>0&&row.error<5&&row.change>3,JSON.stringify(row))
   }finally{await browser.close()}
 }

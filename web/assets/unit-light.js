@@ -227,6 +227,94 @@ export const unitLight={
       0.5299999713897705
     ]
   },
+  "Mst_Bingxianwarrior02_2023_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "Mst_Bingxianwarrior01_2023_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "Mst_Bingxianwizard02_2023_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "Mst_Bingxianwizard01_2023_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "Mst_SuperCannonSoldier2_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "Mst_SuperCannonSoldier1_Low": {
+    "offset": [
+      0.25,
+      0.75,
+      0.5
+    ],
+    "reflective": true
+  },
+  "PVPMonster_BlueBird_Low": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
+  },
+  "PVPMonster_Oppressor_New_TD_Lowlow": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
+  },
+  "PVPMonster_Darkoppressor_New_JiaoBu_Lowlow": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
+  },
+  "PVPMonster_Darkoppressor_New_TouBu_Lowlow": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
+  },
+  "PVPMonster_Darkoppressor_New_ZhouBu_Lowlow": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
+  },
   "PVPMonster_BigLizard_02_Low": {
     "offset": [
       0.0,
@@ -238,5 +326,14 @@ export const unitLight={
       0.5199999809265137,
       0.5299999713897705
     ]
+  },
+  "PVPMonster_BlueBird_02_Low": {
+    "offset": [
+      0.0,
+      1.0,
+      0.5
+    ],
+    "reflective": true
   }
 }
+export const unitReflection=[6, 21, 21, 21, 7, 21, 21, 21, 6, 22, 22, 23, 9, 24, 24, 26]

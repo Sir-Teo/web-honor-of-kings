@@ -53,15 +53,21 @@ const vary=new Float32Array(6),rgb=new Float32Array(3)
 export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B){
   i*=6;j*=6;k*=6
   for(let n=0;n<6;n++)vary[n]=r*data[i+n]+u*data[j+n]+v*data[k+n]
-  sample(mask,texture.rgba,texture.w,tx,ty)
+  if(texture)sample(mask,texture.rgba,texture.w,tx,ty)
+  else mask.fill(1)
   const weight=vary[3],rough=1+weight*(mask[0]*light.gloss-1)
   const metal=mask[1]*light.metalness
   const base=(1-metal)*.04+vary[2]*Math.max(0,.532-rough)
   const diffuse=1-Math.max(0,metal-.3)
   const lod=Math.max(0,rough*6),level=Math.floor(lod),blend=lod-level
-  const mips=light.cap.mipmaps
-  sample(low,mips[level].data,mips[level].width,vary[0],vary[1])
-  sample(high,mips[level+1].data,mips[level+1].width,vary[0],vary[1])
+  if(texture){
+    const mips=light.cap.mipmaps
+    sample(low,mips[level].data,mips[level].width,vary[0],vary[1])
+    sample(high,mips[level+1].data,mips[level+1].width,vary[0],vary[1])
+  }else{
+    sample(low,light.cap.image.data,2,vary[0],vary[1])
+    high.set(low)
+  }
   const spec=50*weight*(low[0]+(high[0]-low[0])*blend)**2
   const vertical=vary[5]>0?sky:ground
   rgb[0]=R;rgb[1]=G;rgb[2]=B
