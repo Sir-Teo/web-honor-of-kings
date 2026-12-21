@@ -1,5 +1,5 @@
 import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
-import {judgmentCast,judgmentRelease} from './devara-motion.js'
+import {judgmentCast,judgmentRelease,thunderDuration} from './devara-motion.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 export {thunderHands,judgmentRelease}
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
@@ -30,7 +30,9 @@ export function thunderAttack(g,u,v,power,melee){
   g.cue(u,thunderSound(pair,legacy))
   u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
   u.lastThunder=u.lastThunder===pair?null:pair
-  const hand=thunderHands[+legacy][thunderClips.indexOf(u.action)]
+  const index=thunderClips.indexOf(u.action)
+  const hand=thunderHands[+legacy][index]
+  u.busy=t+thunderDuration(u.busy-t,legacy,index)
   const at=t+(u.busy-t)*hand[0]/hand[1]
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at,action:u.action,offset:weaponOffset(u,at,hand)}

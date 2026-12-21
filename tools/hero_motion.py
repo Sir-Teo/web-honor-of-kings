@@ -149,10 +149,10 @@ def spear_directions(anim, clips):
 
 def controller_timing(source, clips, controllers):
     """Read locomotion exits and the two-clip movement branches used during casts."""
-    values, pairs = {}, {}
+    values, pairs, thunder = {}, {}, []
     for hero, transitions in [(110, [('Run', 'Run_Rest')]),
                               (166, []),
-                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')]), (538, [])]:
+                              (537, [('Idle', 'Idle_Rest'), ('Idle_Rest', 'Idle')]), ('legacy', []), (538, [])]:
         blob = (root/prefabs[hero]).read_bytes()
         animator, = [o.read(check_read=False) for o in UnityPy.load(blob).objects if o.type.name == 'Animator']
         ident = animator.m_Controller.path_id
@@ -167,6 +167,16 @@ def controller_timing(source, clips, controllers):
             cloud_speed=round(release['speed'],6)
             continue
         entries = list(states(anim))
+        if hero in (537, 'legacy'):
+            rates = []
+            for i in range(1, 9):
+                name = f'Atk{i}'
+                (pid, state), = [(pid, state) for pid, state in entries if state['state'] == name]
+                assert clips[pid]['name'] == name and not state['loop'] and state['speed'] > 0
+                rates.append(round(state['speed'], 6))
+            thunder.append(rates)
+            if hero == 'legacy':
+                continue
         branches = dict(movement_pairs(anim, clips))
         if branches:
             pairs[hero] = branches
@@ -177,7 +187,7 @@ def controller_timing(source, clips, controllers):
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
                    for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions),
-                                      ('cloudSpeed',cloud_speed)])
+                                      ('cloudSpeed',cloud_speed), ('thunderRates', thunder)])
 
 
 def export_timing(source):

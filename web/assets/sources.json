@@ -24254,5 +24254,9 @@
     "reference": "hero-card/3016903",
     "texture": "3016903",
     "match": "visual"
+  },
+  "legacy-controller": {
+    "key": "945b4af30625cea4",
+    "sha256": "bdfc3b0e4af1dc0ed60fd573b0551c57ab4fc2e4023a0783804dc1de648ed17c"
   }
 }

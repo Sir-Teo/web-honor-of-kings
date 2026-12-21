@@ -334,6 +334,9 @@ test('all sixteen Devara attack clips resolve once at their contact sample',()=>
       const id=legacy?'legacy':'537'
       const {rows}=JSON.parse(readFileSync('web/assets/'+id+'-atk'+(stance+hand+1)+'.json'))
       assert.equal(rows.length-1,pending.hand[1])
+      const speed=legacy&&stance+hand!==7?1.5:1
+      assert.ok(Math.abs(p.busy-g.time-.5/speed)<1e-8)
+      assert.ok(Math.abs(p.next-g.time-p.interval*(stance%2?.7:1))<1e-8)
       assert.ok(Math.abs((pending.at-g.time)/(p.busy-g.time)*(rows.length-1)-pending.hand[0])<1e-6)
       g.tick(pending.at-g.time-.001)
       assert.equal(e.hp,before)
@@ -343,7 +346,7 @@ test('all sixteen Devara attack clips resolve once at their contact sample',()=>
       assert.equal(p.thunderWindup,null)
       g.tick(.02)
       assert.equal(e.hp,after)
-      g.time=p.next+.01
+      g.time=p.next+.05 // Start outside the one-tick correction for held attacks.
     }
   }
 })

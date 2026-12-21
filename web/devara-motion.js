@@ -1,5 +1,9 @@
 import {runSeconds} from './locomotion.js'
-import {restTiming} from './assets/hero-transitions.js'
+import {restTiming,thunderRates} from './assets/hero-transitions.js'
+
+// The alternate rig accelerates seven attacks. The eighth keeps its
+// own unmodified rate. This affects playback, never attack frequency.
+export const thunderDuration=(length,legacy,index)=>length/thunderRates[+legacy][index]
 
 const enter=restTiming['537-Idle'],leave=restTiming['537-Idle_Rest']
 

@@ -7,6 +7,7 @@ import {chooseOpponent} from './practice-ui.js'
 import {chargeWindow,excaliburContact} from './arthur.js'
 import {banPick} from './ban-pick-ui.js'
 import {syncFullscreen} from './display.js'
+import {thunderDuration} from './devara-motion.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
@@ -485,7 +486,9 @@ function draft(library=false,setup){
       const length=(preview.rows.length-1)/preview.rate
       const approach=pick.id===167&&skillSlot===1&&followUps?.length
       const rush=pick.id===129&&skillSlot===0
-      const duration=song?(skillSlot===0?hymnDuration:tuneDuration):
+      const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
+        thunderDuration(length,legacyPreview,attackIndex):
+        song?(skillSlot===0?hymnDuration:tuneDuration):
         spinning?spinDuration:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
