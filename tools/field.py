@@ -117,6 +117,38 @@ def export_team_fights():
     def children(node):
         return {name(nodes[c.path_id]):nodes[c.path_id] for c in node.m_Children}
     view,=[node for node in nodes.values() if name(node)=='BattleStatView']
+    chart=children(view)['ChartView']
+    assert {'Coin','Exp'}==children(children(chart)['Banner']).keys()
+    for side,parts in [
+        ('Blue',[('Blue','ed9fe6221f8e3374','398b2f59cbc1ce6e'),
+                     ('bg1','505dd249428998f5','e35c4841d15f2198'),
+                     ('bg3','0474d5bbd669f6b2','5a82ed7dc8bf2231')]),
+        ('Red',[('Red','74165f2266306815','780c6e45eadc2bed'),
+                    ('bg2','983038feca254558','92c3d95a0031462b'),
+                    ('bg4','00567024129fd112','3611602be4c8d5c2')])
+    ]:
+        bg=children(chart)[side+'bg']
+        assert round(bg.m_SizeDelta.x)==1209
+        for (suffix,key,stream),layer,node in zip(parts,['','-strip','-edge'],
+                                                  [bg,children(bg)['Redbg1'],children(bg)['Redbg2']]):
+            sprite='Battle_Bg_Eco'+suffix
+            assert any(o.type.name=='MonoBehaviour' and (sprite+'.png').encode() in o.get_raw_data()
+                       and struct.unpack_from('<q',o.get_raw_data(),4)[0]==node.m_GameObject.path_id for o in objects)
+            data=UnityPy.load(source('battle/'+sprite,key))
+            tex,=[o.read() for o in data.objects if o.type.name=='Texture2D']
+            assert tex.m_Name==sprite
+            file='lead-'+side.lower()+layer+'.png'
+            raw=source(file,stream)
+            size=tex.m_Width,tex.m_Height
+            length=tex.m_CompleteImageSize
+            assert len(raw)==(length+15)//16*16 and not any(raw[length:])
+            if tex.m_TextureFormat==50:
+                image=astc(raw,*size,(6,6))
+            else:
+                assert tex.m_TextureFormat==4
+                image=Image.frombytes('RGBA',size,raw[:length])
+            image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+            sources[file].update(match='visual',sprite=sprite,form='battle/team-fights')
     for t in range(2):
         heroes=children(children(view)['HeroView'])['HeroList_'+str(t)]
         stats=children(children(view)['BattleMatchInfo'])['HeroList_'+str(t)]
@@ -266,6 +298,11 @@ def export_battle_hud():
             ('hero-info-close','Global_Btn_CloseBtn6',30,30),
             ('hero-info-select','Global_Btn_Select3_ext',93,19)]),
         ('e3b66349d1c7aa1b',[
+            ('lead-gold','Icon_Coin',27,27),
+            ('lead-xp','Icon_Exp2',28,28),
+            ('lead-grid','Bg_Minetaget_03',100,8),
+            ('lead-tick','Bg_Tag_1',14,14),
+            ('lead-zero','Line_Middo_2',60,1),
             ('live-head-blue','Bg_BoxBlue',6,74),
             ('live-head-red','Bg_BoxRed',6,74),
             ('live-mine','Global_Frame_JianBian2',100,10),
@@ -426,7 +463,7 @@ def export_battle_hud():
                 sources[file+'.png'].update(sprite=name,form='battle/hero-info')
             if key==chat:
                 sources[file+'.png'].update(sprite=name,form='battle/chat')
-            if file.startswith(('fight-','live-')):
+            if file.startswith(('fight-','live-','lead-')):
                 sources[file+'.png'].update(sprite=name,form='battle/team-fights')
             if key==shop:
                 border=struct.unpack_from('<4f',sprites,offset+24)

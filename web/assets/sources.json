@@ -24315,5 +24315,126 @@
   "angela/a0642e45729b2db4/prefab": {
     "key": "a0642e45729b2db4",
     "sha256": "6ae95f5dd2a1c771ebd5b39742bcd1b74a22f9a5148bf6ea4a4135718939146c"
+  },
+  "battle/Battle_Bg_EcoBlue": {
+    "key": "ed9fe6221f8e3374",
+    "sha256": "22eee85ed8f187482f024de1a902b093c0dedff300fdfa1475e259f9af117399"
+  },
+  "lead-blue.png": {
+    "key": "398b2f59cbc1ce6e",
+    "sha256": "dd866a74016a8eff532d2adc3b9a33d99def1f95009716a6751d2c70044e317f",
+    "match": "visual",
+    "sprite": "Battle_Bg_EcoBlue",
+    "form": "battle/team-fights"
+  },
+  "battle/Battle_Bg_Ecobg1": {
+    "key": "505dd249428998f5",
+    "sha256": "6b443e98831dc4384fbb9569614c70db6f42263f3f5d998295a29a3e6ddc02d0"
+  },
+  "lead-blue-strip.png": {
+    "key": "e35c4841d15f2198",
+    "sha256": "3c52eebbd289ecb6440d34362229687ad6530443cba9dc8e24fd307f1a499d52",
+    "match": "visual",
+    "sprite": "Battle_Bg_Ecobg1",
+    "form": "battle/team-fights"
+  },
+  "battle/Battle_Bg_Ecobg3": {
+    "key": "0474d5bbd669f6b2",
+    "sha256": "fde3bb5056b717021f43366a63dfd946f9d7161c972a7ca3bf84c42a5559ffa5"
+  },
+  "lead-blue-edge.png": {
+    "key": "5a82ed7dc8bf2231",
+    "sha256": "a306998e8baa5be7e06bd66ef3da7b2c9d5e6fd0a198e42f8a01a1aa57ad7a9c",
+    "match": "visual",
+    "sprite": "Battle_Bg_Ecobg3",
+    "form": "battle/team-fights"
+  },
+  "battle/Battle_Bg_EcoRed": {
+    "key": "74165f2266306815",
+    "sha256": "85b0591448175315aaf510d68ea1035e72f9912265f307551d5d64e3c7317cfa"
+  },
+  "lead-red.png": {
+    "key": "780c6e45eadc2bed",
+    "sha256": "5c86327d6f487913e51c760ef2485213a50248f2b0c82c8a453cebcaa9daffb7",
+    "match": "visual",
+    "sprite": "Battle_Bg_EcoRed",
+    "form": "battle/team-fights"
+  },
+  "battle/Battle_Bg_Ecobg2": {
+    "key": "983038feca254558",
+    "sha256": "7944d42bdbeedfaad855491c4bfa1fb5597e9ab1dc45a6b6a1d6554b2a4b179e"
+  },
+  "lead-red-strip.png": {
+    "key": "92c3d95a0031462b",
+    "sha256": "f7df266750caa405889241004ca2885966034e7c537249a06cc1339b6f099855",
+    "match": "visual",
+    "sprite": "Battle_Bg_Ecobg2",
+    "form": "battle/team-fights"
+  },
+  "battle/Battle_Bg_Ecobg4": {
+    "key": "00567024129fd112",
+    "sha256": "0218966b9b2876986568806d8ba097d8a471d6ec43e28f676a8da0deadeeae3d"
+  },
+  "lead-red-edge.png": {
+    "key": "3611602be4c8d5c2",
+    "sha256": "72834bdd7b1cea4c41eaf9507890ce1fe834805573282b0b90f1d253e4213309",
+    "match": "visual",
+    "sprite": "Battle_Bg_Ecobg4",
+    "form": "battle/team-fights"
+  },
+  "lead-gold.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1216,
+      197,
+      1243,
+      224
+    ],
+    "sprite": "Battle_Icon_Coin",
+    "form": "battle/team-fights"
+  },
+  "lead-xp.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      268,
+      208,
+      296,
+      236
+    ],
+    "sprite": "Battle_Icon_Exp2",
+    "form": "battle/team-fights"
+  },
+  "lead-grid.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1732,
+      43,
+      1832,
+      51
+    ],
+    "sprite": "Battle_Bg_Minetaget_03",
+    "form": "battle/team-fights"
+  },
+  "lead-tick.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      790,
+      38,
+      804,
+      52
+    ],
+    "sprite": "Battle_Bg_Tag_1",
+    "form": "battle/team-fights"
+  },
+  "lead-zero.png": {
+    "atlas": "012_Battle_GroupCommon_Atlas_LOD3",
+    "rect": [
+      1291,
+      351,
+      1351,
+      352
+    ],
+    "sprite": "Battle_Line_Middo_2",
+    "form": "battle/team-fights"
   }
 }
