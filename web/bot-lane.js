@@ -1,4 +1,5 @@
 import {lanes} from './lane-routes.js'
+import {roamRange} from './roaming.js'
 import {routeLength} from './nav.js'
 import {firstWave,riverArrival,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
@@ -80,6 +81,55 @@ export function jungleWave(g,u){
     range=d
   }
   return nearest
+}
+
+function farmPartner(g,u){
+  if(!u.roam||u.hero.lane!=='Roaming'||u.lane!==2||g.practice||g.time<240||
+    opponentLevel(g,u)==='Easy'||u.retreat||u.recall)return
+  const h=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
+  if(h?.hp&&h.lane===2&&!h.roam)return h
+}
+
+// A diver reaching the back line matters more than the closest creep.
+// Even a fleeing marksman can be protected. Respect focus calls and
+// require team vision before comparing enemy positions.
+export function peelTarget(g,u,v){
+  const h=farmPartner(g,u)
+  if(!h||!(h.heroCombat>g.time-3)||dist(u,h)>14||v?.hero&&focusBonus(g,u,v))return
+  let closest=5,target
+  for(const e of g.heroes){
+    if(e.team===u.team||!targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time||
+      g.concealed(e,u.team))continue
+    const d=dist(e,h)
+    if(d<closest&&dist(u,e)<=14){closest=d;target=e}
+  }
+  return target
+}
+
+// Between pushes, stay a few steps ahead of the returning marksman.
+// Walking alone to the next tower can clear a wave before its main
+// earner arrives and leave both heroes without cover for the next fight.
+export function escortCarry(g,u,v){
+  if(u.hp<u.max*.45||u.heroCombat>g.time-3||v?.sideObjective||v?.boss)return
+  const h=farmPartner(g,u)
+  if(!h||h.recall||h.retreat||dist(h,h.spawn)<12)return
+  const gap=dist(u,h)
+  if(gap>36||gap<roamRange-2)return
+  const ahead=progress(u.team,u)>progress(u.team,h)
+  if(!ahead&&gap<=roamRange)return
+  if(v){
+    if(dist(v,h)<=laneShareRadius)return
+    if(v.hero&&(dist(u,v)<=g.attackReach(u)||focusBonus(g,u,v)||v.hp<v.max*.25))return
+    if(v.kind==='minion'&&dist(u,v)<=u.range)return
+    if(g.defenses.some(d=>d.hp&&d.team===u.team&&dist(d,v)<=d.range+3))return
+    if(v.kind==='tower'||v.kind==='base'){
+      if(dist(u,v)<=v.range||covered(g,v)&&dist(h,v)<=v.range+roamRange)return
+    }
+  }
+  // Keep helping a nearby ally, especially a jungler contesting the river.
+  if(g.heroes.some(a=>a!==u&&a!==h&&a.team===u.team&&a.hp&&!a.retreat&&!a.recall&&dist(u,a)<=roamRange))return
+  // Leave a unit of slack inside the aura for turns and attack stops.
+  return gap>roamRange-1?h:u
 }
 
 // When the marksman is just about to arrive, wait to clear a safe wave.

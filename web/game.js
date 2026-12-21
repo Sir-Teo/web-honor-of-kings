@@ -5,7 +5,7 @@ import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {laneRally,canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
+import {laneRally,escortCarry,peelTarget,canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1727,6 +1727,7 @@ export class Match{
       push||invader||wave||u.camp||u.volley&&barrageTarget(this,u)||
       this.target(u,holding?Math.max(5,u.range):14)
     const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!wave&&!u.camp
+    if(laning&&u.roam)v=peelTarget(this,u,v)??v
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
       if(holdWaveShare(this,u,fallback))return
@@ -1749,17 +1750,18 @@ export class Match{
         this.walkTo(u,home(u.team),dt)
         return
       }
-      const rally=laning&&!plan&&(!order||order==='wait')&&laneRally(this,u,v)
-      if(rally){
-        if(!v&&tendSpirit(this,u,dt))return
-        if(rally!==u)this.walkTo(u,rally,dt,true)
-        return
-      }
       // Keep collecting through the narrow wait zone outside an
       // unsupported tower. Turning back at its edge would cause oscillation.
       if(!call&&!push&&!holding&&u.roam&&(!v||buildings(v)&&!covered(this,v)&&dist(u,v)>v.range)){
         const coin=nearbyGold(this,u)
         if(coin){this.walkTo(u,coin,dt);return}
+      }
+      const rally=laning&&!plan&&(!order||order==='wait')&&
+        (u.roam?escortCarry(this,u,v):laneRally(this,u,v))
+      if(rally){
+        if(!v&&tendSpirit(this,u,dt))return
+        if(rally!==u)this.walkTo(u,rally,dt,true)
+        return
       }
       // The firing ring forbids stepping in. A Vanguard can already
       // be shooting across it. Cast from here or draw it out of cover.
