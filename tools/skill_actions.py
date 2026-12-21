@@ -1152,6 +1152,73 @@ def daji():
     return dict(soul=soul, charm=charm, hearts=hearts, sources=sources)
 
 
+def arthur():
+    root = 'prefab_characters/prefab_hero/166_yasewang/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launch(a, name):
+        (at, _, p), = a.events(LAUNCH)
+        assert text(p[3]).lower() == root+name
+        return at
+
+    def timing(a, spell):
+        (start, duration, clip), = a.events(0x9ff39e9b)
+        (at, lock, _), (tail, length, _) = a.events(0x83c28ced)
+        (first, _, _), (end, _, _) = a.events(0x0d544a85)
+        assert start == at == 0 and text(clip[1]) == spell
+        assert end == lock == tail+length and first < end
+        return dict(clip=duration, recovery=end)
+
+    def field(a, slot, effect):
+        (at, _, area), = a.events(SHAPE)
+        assert at == 0 and integer(area[0], 0) == slot
+        if 1 in area:
+            assert integer(area[1], 0) == 2 and integer(area[24], 0) == 360
+        (begin, duration, hit), = [(t, d, p) for t, d, p in a.events(CONTACT) if integer(p[88], 0) == effect]
+        assert begin == 0 and duration == a.duration and integer(hit[0], 0) == slot
+        assert integer(hit[89], 0) == 166130
+        return dict(radius=integer(area[11], 0), duration=duration, scan=integer(hit[4], 0),
+                    repeat=integer(hit[6], 0))
+
+    prime = read('d543aa2927487ae5')
+    (_, _, buff), = prime.events(0xb693893c)
+    assert integer(buff[4], 0) == 16603
+    strike = read('028a0b0570c683ff')
+    (start, duration, free), (at, length, aimed) = strike.events(0xd7ed222f)
+    assert start == at == 0 and length == duration and aimed[8] == bytes([1])
+    (hit, _, p), = strike.events(CONTACT)
+    assert integer(p[88], 0) == 166100 and hit >= length
+    charge = dict(**timing(strike, 'Spell1'), window=integer(buff[3], 0), dash=duration,
+                  distance=integer(free[9], 0), contact=hit)
+
+    assert launch(read('d6c50950a43e303e'), 's2b0') == 0
+    whirl = field(read('263627f8d4de5a1d'), 2, 166200)
+    leap = read('93e986ef6115390c')
+    contact = launch(leap, 'u1b1')
+    (delay, duration, motion), = leap.events(0xd7ed222f)
+    assert delay+duration == contact and motion[8] == bytes([1])
+    assert motion[9] == motion[10]
+    stop, = unpack_from('<i', motion[9])
+    assert stop < 0
+    excalibur = dict(**timing(leap, 'Spell3'), start=delay, dash=duration, offset=-stop, contact=contact)
+    # All three variants agree on the circle and both contact tracks.
+    # The forward-offset variant also spells out the per-target hit cap.
+    seals = [read(k) for k in ('6e4a2686fc1e4552', '6b73b1f3598a4ce4', '008286f9f25d48a3')]
+    seal = field(seals[0], 3, 166310)
+    for a in seals:
+        assert field(a, 3, 166310) == seal
+        (at, active, entry), (_, _, burn) = a.events(CONTACT)
+        assert at == 0 and integer(entry[88], 0) == 166390 and integer(entry[75], 0) == 1
+        assert active == 500
+    seal.update(limit=integer(burn[75], 0), launchWindow=active)
+    return dict(charge=charge, whirl=whirl, excalibur=excalibur, seal=seal, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1162,6 +1229,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'arthur-actions.js', 'arthurActions', arthur(), check)
     write_asset(ASSETS/'daji-actions.js', 'dajiActions', daji(), check)
     write_asset(ASSETS/'qiao-actions.js', 'qiaoActions', xiao_qiao(), check)
     write_asset(ASSETS/'angela-actions.js', 'angelaActions', angela(), check)
