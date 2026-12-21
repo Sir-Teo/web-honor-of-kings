@@ -44,6 +44,7 @@ export function recordDefeat(g,killer,v,source,contributors,payouts){
     heroVoice(g,killer,line)
   }
   for(const u of contributors)if(u.hp&&u!==killer)heroVoice(g,u,'assist')
+  return event
 }
 
 function portrait(h){

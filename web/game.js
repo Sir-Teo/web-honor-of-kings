@@ -37,7 +37,7 @@ import {prepareMelee,meleeReady} from './melee.js'
 import {monsterContact} from './monster-motion.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
-import {advanceVote} from './surrender.js'
+import {advanceVote,considerSurrender} from './surrender.js'
 import {organizeRiver,riverOrder,riverTarget,evadeSlam} from './river-team.js'
 import {maxLevel,maxRank,skillOrder,botOrder,defaultOrder,nextSkill,xpNeeded,passiveXP} from './skill-order.js'
 import {recallDuration} from './recall.js'
@@ -855,7 +855,8 @@ export class Match{
         if(killer&&alive(killer)&&v[buff]>this.time)killer[buff]=this.time+golemBuffDuration
         v[buff]=0
       }
-      recordDefeat(this,killer,v,u,contributors,payouts)
+      const event=recordDefeat(this,killer,v,u,contributors,payouts)
+      if(event.aceTeam===v.team)considerSurrender(this,v.team)
       for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))h.xp+=160
       return
     }else if(v.kind==='tower'){
@@ -871,6 +872,7 @@ export class Match{
       a.gold+=120
       a.xp+=65
     }
+    if(v.kind==='tower'&&v.tier===1)considerSurrender(this,v.team)
   }
   attack(u,v,emptyDash){
     if(u.teleport||u.mechSpin&&!(u.slam>this.time)||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw)return
