@@ -16,5 +16,9 @@ export function catchUpPercent(g,u,highest=highestLevel(g)){
 // sharing and equipment modifiers in their usual order before this step.
 export const withCatchUp=(amount,percent=0)=>amount+amount*percent/100
 export function awardXP(g,u,amount,highest){
-  u.xp+=withCatchUp(amount,catchUpPercent(g,u,highest))
+  // At 30 Hz the first minute can otherwise pay 56.99999999999926 XP
+  // and a mathematically complete bar can wait another tick to level.
+  const balance=u.xp+withCatchUp(amount,catchUpPercent(g,u,highest))
+  const whole=Math.round(balance)
+  u.xp=Math.abs(balance-whole)<1e-8?whole:balance
 }

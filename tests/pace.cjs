@@ -81,6 +81,11 @@ async function run(){
       await check('00:31',306)
       await p.evaluate(()=>{for(let i=0;i<116;i++)advance(.25)})
       await check('01:00',393)
+      await press('#pause')
+      await press('.pauseMenu nav button:has-text("Stats")')
+      const xp=p.locator('.pauseMenu dl div').filter({has:p.locator('dt',{hasText:/^XP$/})})
+      assert.equal(await xp.locator('dd').innerText(),'57 / 140')
+      await press('#resume')
       if(boots){
         assert.match(await p.getAttribute('#quick','aria-label'),/Boots of Speed for 250/)
         await press('#quick')

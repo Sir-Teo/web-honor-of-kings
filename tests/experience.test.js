@@ -104,3 +104,33 @@ test('defeats, towers and river bosses use the same bonus without changing team 
   assert.deepEqual([p.xp,a.xp,far.xp],[469,368.5,245])
   assert.equal(enemy.xp,0)
 })
+
+test('passive income displays 57 XP at a minute and reaches level 2 on the exact earning tick',()=>{
+  for(const hz of [15,30,60,120]){
+    const g=setup(),p=g.player
+    const first=60*hz,level=first+83*hz/3
+    for(let i=0;i<first;i++)g.tick(1/hz)
+    assert.equal(p.xp,57,'XP at 1:00 at '+hz+' Hz')
+    for(let i=first;i<level-1;i++)g.tick(1/hz)
+    assert.equal(p.level,1)
+    near(p.xp,140-3/hz)
+    g.tick(1/hz)
+    assert.equal(p.level,2,'level on tick '+level)
+    assert.equal(p.xp,0)
+    near(p.levelAt,60+83/3)
+    for(let i=level;i<89*hz;i++)g.tick(1/hz)
+    assert.equal(p.xp,4)
+  }
+})
+
+test('fractional XP survives normal payments and stays below a genuinely unmet threshold',()=>{
+  const g=setup(),p=g.player
+  awardXP(g,p,139.99999)
+  g.tick(1/30)
+  assert.equal(p.level,1)
+  assert.equal(p.xp,139.99999)
+  awardXP(g,p,.00001)
+  g.tick(1/30)
+  assert.equal(p.level,2)
+  assert.equal(p.xp,0)
+})

@@ -36,6 +36,19 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
   }
   const hurt=game.hurt.bind(game)
   game.hurt=(u,v,...args)=>{
+    // Only one Falcon per match. Attach the payout to the winning
+    // team's marksman, including a zero when outside the share radius.
+    if(v===game.falcon&&v.hp&&u.hero){
+      const carry=game.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
+      const prior=carry.xp
+      const result=hurt(u,v,...args)
+      if(!v.hp){
+        const row=results.get(carry)
+        row.falconAt=+game.time.toFixed(1)
+        row.falconXP=+(carry.xp-prior).toFixed(1)
+      }
+      return result
+    }
     if(!opening.has(v))return hurt(u,v,...args)
     const laner=game.heroes.find(h=>h.team!==v.team&&h.hero.lane===lanes[v.lane])
     const before=laner.gold,priorXP=laner.xp
@@ -66,11 +79,16 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
 console.table(rows)
 for(const lane of [...lanes,'All']){
   const group=rows.filter(r=>lane==='All'||r.lane===lane)
+  const times=group.map(r=>r.level4).filter(Number.isFinite).sort((a,b)=>a-b)
+  const median=times.length?(times[(times.length-1)>>1]+times[times.length>>1])/2:null
   const total=key=>group.reduce((n,r)=>n+r[key],0)
   const fire=lane==='All'?exposure:[exposure[lanes.indexOf(lane)]]
   const count=key=>fire.reduce((n,r)=>n+r[key],0)
   console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
     +total('xp').toFixed(1),'XP collected',total('missXP'),'base XP missed',
     group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00',
+    median?.toFixed(2)??'—','median seconds to level 4',
     count('unsupported'),'of',count('shots'),'tower shots at heroes without minion cover')
 }
+const claims=rows.filter(r=>r.falconAt!=null)
+console.log('Farm laners earning Falcon XP by 3:00',claims.filter(r=>r.falconXP>0).length,'of',claims.length,'allied clears')
