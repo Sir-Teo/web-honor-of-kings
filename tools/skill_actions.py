@@ -1090,6 +1090,68 @@ def xiao_qiao():
     return dict(fan=fan, wind=wind, storm=storm, sources=sources)
 
 
+def daji():
+    root = 'prefab_characters/prefab_hero/109_daji/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launch(a, name):
+        (at, _, p), = a.events(LAUNCH)
+        assert text(p[3]).lower() == root+name
+        return at
+
+    def cast(a, slot):
+        release = launch(a, f's{slot}b1')
+        (at, duration, p), = a.events(0x9ff39e9b, exclude=(10909, 10912) if slot == 1 else (10912, 10909))
+        assert at == 0 and text(p[1]) == f'Spell{slot}'
+        # Spell1 launches before the end of the windup track.
+        return dict(release=release, recovery=attack_lock(a), clip=duration)
+
+    def projectile(a, homing):
+        (start, _, box), = a.events(SHAPE)
+        (at, active, move), = a.events(MOTION)
+        assert integer(box[0], 0) == integer(move[0], 0) == 2
+        assert start == at == integer(box[1], 0) == 0 and 2 not in box
+        width, _, depth = unpack_from('<iii', box[3])
+        data = dict(width=width, depth=depth, active=active, speed=integer(move[22], 0))
+        if homing:
+            assert integer(move[1], 0) == 1
+            (_, _, spawn), = a.events(0xb0bf3fe9)
+            side, height, forward = unpack_from('<iii', spawn[26])
+            assert side == forward == 0
+            data.update(height=height)
+        else:
+            data.update(distance=integer(move[16], 0))
+        return data
+
+    wave = read('e6cc7a0b3482364f')
+    soul = dict(**cast(read('8b4f8c34f9dccb3a'), 1), **projectile(wave, False))
+    (at, duration, contact), = wave.events(CONTACT)
+    assert at == 0 and duration == soul['active']
+    assert [integer(contact[k], 0) for k in (88, 89, 75)] == [109900, 109100, 1]
+
+    charm = dict(**cast(read('8802b87cfa4caa0b'), 2), **projectile(read('9b1e073869251d7a'), True))
+    assert launch(read('cda9af6e3fe1f72c'), 'u1b0') == 0
+    volley = read('5f92436c2d706232')
+    (start, clip, anim), = volley.events(0x9ff39e9b, exclude=(10912,))
+    assert start == 0 and text(anim[1]) == 'Spell3'
+    (recovery, _, _), = volley.events(0x0d544a85)
+    (at, _, area), = volley.events(SHAPE)
+    assert integer(area[0], 0) == 2
+    # Both skin branches launch the same primary projectile on each pulse.
+    pulses = [(t, d, integer(p[4], 0), integer(p[75], 0), text(p[109]).lower())
+              for t, d, p in volley.events(CONTACT)]
+    _, duration, interval, count, _ = pulses[0]
+    assert pulses == [(at, duration, interval, count, root+'u1b1')]*2 and duration == count*interval
+    hearts = dict(release=at, interval=interval, count=count, radius=integer(area[11], 0),
+                  recovery=recovery, clip=clip, **projectile(read('5e8ed1232cf06042'), True))
+    return dict(soul=soul, charm=charm, hearts=hearts, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1100,6 +1162,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'daji-actions.js', 'dajiActions', daji(), check)
     write_asset(ASSETS/'qiao-actions.js', 'qiaoActions', xiao_qiao(), check)
     write_asset(ASSETS/'angela-actions.js', 'angelaActions', angela(), check)
     write_asset(ASSETS/'sun-bin-actions.js', 'sunBinActions', sun_bin(), check)
