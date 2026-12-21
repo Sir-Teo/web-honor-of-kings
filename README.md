@@ -146,6 +146,8 @@ For audio, build [ww2ogg](https://github.com/hcs64/ww2ogg) and run `.work/env/bi
 
 The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
 
+For named field inspection run `.work/env/bin/python tools/apk_fields.py`. The APK stores 950 Unity type trees in a separate database, including 870 MonoBehaviour layouts. The reader matches the serialized type of each component, caches its layout and requires the entire record to decode. Run `.work/env/bin/python tools/apk_fields.py 510487f86361368d --fields m_Text` to locate menu labels by hierarchy path, or `.work/env/bin/python tools/apk_fields.py a79818fd1558dd54 --fields m_RenderMode m_LengthScale` to inspect the strike emitters. These layouts describe serialized fields. They do not identify detached pixel streams.
+
 ## Battlefield graphics
 
 On Low, Wukong and his Furious Advance double use the APK’s 797-triangle `1671_SunWuKong_Low` mesh in previews and matches. Standard and High keep the 2,978-triangle model. Both models use the same 33 animated bones, including the staff. Run `node tests/wukong-detail.cjs` to check browser downloads, the preview and the vault in battle.

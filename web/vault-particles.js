@@ -40,6 +40,8 @@ export async function vaultParticles(parent,data,loader){
   const mount=new T.Quaternion().fromArray(data.particles.mount)
   const offset=new T.Vector3(...arc.offset).applyQuaternion(mount)
   const plane=mount.multiply(new T.Quaternion().fromArray(arc.rotation))
+  const direction=new T.Vector3(0,0,1).applyQuaternion(new T.Quaternion().fromArray(dust.rotation))
+  const projected=new T.Vector3(),inverse=new T.Quaternion()
   const edge=new T.Vector3().fromArray(data.vault.position,3).sub(new T.Vector3().fromArray(data.vault.position))
   const arcSize=arc.size[0]*edge.length(),arcAngle=Math.atan2(edge.y,edge.x)
   function billboard(camera){
@@ -79,6 +81,8 @@ export async function vaultParticles(parent,data,loader){
     }
     if(reduced)return
     const face=billboard(camera)
+    projected.copy(direction).applyQuaternion(q).applyQuaternion(inverse.copy(face).invert())
+    const angle=Math.atan2(projected.y,projected.x)
     for(let i=0;i<dust.count;i++){
       const f=(i+.5)/dust.count
       const life=mix(dust.lifeRange,(.23+i*.618034)%1)
@@ -87,10 +91,14 @@ export async function vaultParticles(parent,data,loader){
       p.fromArray(dust.offset)
       p.y+=(f-.5)*dust.box[1]
       p.z+=((.31+i*.618034)%1-.5)*dust.box[2]
+      p.addScaledVector(direction,dust.speed*(clock-dust.delay))
       p.multiplyScalar(scale).applyQuaternion(q).add(pivot)
       p.y=Math.max(.08,p.y)
       const size=mote.width*mix(dust.size,(.63+i*.381966)%1)*scale
-      burst.add(p,face,size,size,mix(dust.angle,f),mote.rgb,mote.alpha)
+      // The APK uses stretched billboards. Keep the signed U direction
+      // and project the emitter's velocity onto the current camera plane.
+      const length=size*dust.stretch+dust.speed*dust.velocity*scale
+      burst.add(p,face,length,size,angle,mote.rgb,mote.alpha)
     }
   }
   const duration=vaultPreviewDuration(1)

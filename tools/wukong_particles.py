@@ -1,5 +1,5 @@
 """Double and approach emitters from both mobile tiers of Furious Advance."""
-from struct import pack, unpack_from
+from apk_fields import fields
 from zlib import crc32
 from export import Image, UnityPy, decode, rig, source, sources
 from level_up import gradient_keys, size_keys
@@ -18,9 +18,11 @@ def components(blob):
     nodes,_=rig(blob)
     objects=list(UnityPy.load(blob).objects)
     names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
-    def group(kind):
-        return {names[unpack_from('<q',o.get_raw_data(),4)[0]]:o for o in objects if o.type.name==kind}
-    return group('ParticleSystem'),group('ParticleSystemRenderer'),{n['name']:n for n in nodes.values()}
+    ps=[o.read() for o in objects if o.type.name=='ParticleSystem']
+    rs=[fields(o) for o in objects if o.type.name=='ParticleSystemRenderer']
+    return ({names[p.m_GameObject.path_id]:p for p in ps},
+            {names[r['m_GameObject']['m_PathID']]:r for r in rs},
+            {n['name']:n for n in nodes.values()})
 
 def binding(name,out,check):
     mat,meta,key,file=bindings[name]
@@ -40,7 +42,7 @@ def binding(name,out,check):
         with Image.open(out/file) as saved:
             assert saved.size==image.size and saved.convert('RGBA').tobytes()==image.convert('RGBA').tobytes(),file
     elif own:image.save(out/file)
-    return pack('<q',material.path_id),file
+    return material.path_id,file
 
 def layer(p):
     init=p.InitialModule
@@ -74,11 +76,16 @@ def vault_particles(out,check=False):
             ps,rs,nodes=components(source('wukong/vault/'+label+str(lod),key))
             if label=='strike':
                 layers['mount']=nodes['Ani']['rotation']
-            for name,record in ps.items():
-                p=record.read()
+            for name,p in ps.items():
                 data=layer(p)
                 ref,file=materials[name]
-                assert ref in rs[name].get_raw_data()
+                renderer=rs[name]
+                material,=renderer['m_Materials']
+                assert material['m_PathID']==ref
+                assert renderer['m_RenderMode']=={'smoke':0,'BAOQI':1,'Particle System':2,'daoguang':4}[name]
+                if name=='daoguang':
+                    assert renderer['m_RenderAlignment']==2
+                    assert renderer['m_Mesh']['m_PathID']==-2776332087394481373
                 data.update(file=file,offset=nodes[name]['position'],
                             rotation=nodes[name]['rotation'])
                 if name=='smoke':
@@ -92,7 +99,10 @@ def vault_particles(out,check=False):
                     if name=='BAOQI':
                         shape=p.ShapeModule
                         assert shape.enabled and shape.type==5
-                        data.update(box=[getattr(shape.m_Scale,c) for c in 'xyz'])
+                        assert not shape.randomDirectionAmount and not shape.sphericalDirectionAmount
+                        data.update(box=[getattr(shape.m_Scale,c) for c in 'xyz'],
+                                    speed=p.InitialModule.startSpeed.scalar,
+                                    stretch=renderer['m_LengthScale'],velocity=renderer['m_VelocityScale'])
                 layers[name]=data
         tiers.append(layers)
     assert tiers[0]==tiers[1] and set(tiers[0])==set(bindings)|{'mount'}

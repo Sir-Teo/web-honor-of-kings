@@ -23257,5 +23257,9 @@
   "wukong/vault/strike4": {
     "key": "710c4e830370035e",
     "sha256": "9c2f8ca145be5e8a44ee8fed067d1dba847400f4104f4485e17de20b9fde12a7"
+  },
+  "unity/type-trees": {
+    "key": "7e9a5d098c1ae3fa",
+    "sha256": "6b53764b7bfb439336d4db6716194b1d9bb54ac5eb8056ee3631edcbc61921b3"
   }
 }
