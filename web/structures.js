@@ -127,6 +127,12 @@ export function siege(g,u,target){
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team)continue
     const gap=dist(d,u)-d.range
+    // Don't hold still under a defender's spells while waiting for
+    // cover. Keep moving past the ring until outside casting distance.
+    if(target?.hero&&u.heroCombat>g.time-3&&gap>0&&gap<5&&d.kind==='tower'&&
+      !(d.stun>g.time)&&dist(d,target)<=d.range&&dist(u,target)>u.range&&!covered(g,d)){
+      return gap<4&&dist(u,target)<12?'leave':'wait'
+    }
     if(gap>1.2)continue
     if(d.stun>g.time){
       // Disrupt can expire while the last covering minion is already gone.

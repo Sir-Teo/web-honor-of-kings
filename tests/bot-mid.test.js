@@ -121,3 +121,15 @@ test('a low mid laner sees an approaching enemy past four minutes even while tar
   assert.ok(u.regroupUntil>g.time)
   assert.ok(dist(u,v)>before)
 })
+
+test('a ranged duel at the edge of basic attack range delays a rotation until contact breaks',()=>{
+  const {g,u,clear,enemy}=fixture()
+  const rival=g.heroes.find(h=>h.team===1&&h.hero.lane==='Mid Lane')
+  Object.assign(rival,{x:56.4,y:50,exposed:50})
+  u.heroCombat=g.time
+  clear()
+  assert.equal(midOrder(g,u),undefined)
+  g.time+=.6
+  rival.hiddenUntil=g.time+2
+  assert.equal(midOrder(g,u).goal,enemy)
+})

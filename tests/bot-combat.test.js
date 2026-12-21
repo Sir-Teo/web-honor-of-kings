@@ -581,3 +581,30 @@ test('a returning tower makes a Tremor bot pull back even after its target disap
   for(let i=0;i<14;i++)g.tick(1/30)
   assert.ok(u.x<x)
 })
+
+test('a lane mage backs away from an active tower defender and resumes with cover',()=>{
+  const {g,u,e,act}=duel(106,9)
+  const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  Object.assign(tower,{x:60,y:50})
+  e.exposed=100
+  assert.equal(siege(g,u,e),'wait')
+  u.heroCombat=g.time
+  assert.equal(siege(g,u,e),'leave')
+  const start=u.x
+  act()
+  assert.ok(u.x<start)
+  Object.assign(u,{x:46.9,y:50})
+  assert.equal(siege(g,u,e),'wait')
+  u.x=48
+  assert.equal(siege(g,u,e),'leave')
+  const range=u.range
+  u.range=11
+  assert.equal(siege(g,u,e),null)
+  u.range=range
+  tower.stun=g.time+2
+  assert.equal(siege(g,u,e),null)
+  tower.stun=0
+  assert.equal(siege(g,u,e),'leave')
+  g.add(0,'minion',tower,600,20,1)
+  assert.equal(siege(g,u,e),null)
+})

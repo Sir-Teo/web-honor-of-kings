@@ -58,7 +58,10 @@ export function midOrder(g,u,overridden){
     u.midCheck=g.time+.5
     const last=riverArrival(1-u.team,1,g.wave-waveInterval)
     const until=last>g.time?last:riverArrival(1-u.team,1,g.wave)
-    if(until<g.time+7||threatened(g,u)||g.target(u,6,false,true))return
+    // A clear can land in the middle of a duel. Keep lane spacing and
+    // retreat decisions until the nearby opponent breaks contact.
+    const duel=u.heroCombat>g.time-3?12:6
+    if(until<g.time+7||threatened(g,u)||g.target(u,duel,false,true))return
     const enemy=pickFight(g,u,until)
     if(!enemy)return
     u.midFarmAt=null
