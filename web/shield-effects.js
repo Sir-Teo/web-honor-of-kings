@@ -1,3 +1,4 @@
+import {beamGuard} from './beam.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {shieldTotal} from './kits.js'
@@ -47,7 +48,7 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
       const age=t-(u.replayShieldAt??starts.get(u)),height=elevation(u,t)
       const rescue=u.rescueUntil>t?u.rescue:0
       // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
-      const dedicated=soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
+      const dedicated=beamGuard(u,t)||soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
       const general=amount>rescue+(dedicated?u.shield:0)
       if(general||u.veil){
         const [alpha,offset]=sample(hero,reduced?1:age)

@@ -8,7 +8,7 @@ import {flameLayers} from './flame-layers.js'
 
 export async function flamePools(scene,low=false){
   const loader=new T.TextureLoader()
-  const names=['cinder','blaze','bow-light','contact-bolt','cinders-spiral']
+  const names=['cinder','blaze','bow-light','contact-bolt','cinders-spiral','blazing-shield']
   if(!low)names.push('barrage-halo','cinders-flame','cinders-mask','level-glow_shan')
   const [data,...images]=await Promise.all([
     fetch('assets/flames.json').then(r=>r.json()),
@@ -17,18 +17,17 @@ export async function flamePools(scene,low=false){
   const [fire,streak,light]=images
   const add={blending:T.AdditiveBlending}
   const balls=effectPool(scene,data.ball,fire,{opacity:.96})
-  const shields=effectPool(scene,data.shield,fire,{...add,opacity:.47})
   const cores=effectPool(scene,data.core,light,add)
   // Keep the bright section of the streak across the full channel.
   const shaft=streak.clone()
   shaft.offset.x=.43;shaft.repeat.x=.52
   const beams=effectPool(scene,data.beam,shaft,add)
-  return flameLayers(scene,{balls,shields,cores,beams},data,low,Object.fromEntries(names.map((n,i)=>[n,images[i]])))
+  return flameLayers(scene,{balls,cores,beams},data,low,Object.fromEntries(names.map((n,i)=>[n,images[i]])))
 }
 
 export async function flameModels(scene,game,camera){
-  const {pools,orb,vortex}=await flamePools(scene,game.settings.quality==='eco')
-  const {balls,shields,cores,beams}=pools
+  const {pools,orb,vortex,guard}=await flamePools(scene,game.settings.quality==='eco')
+  const {balls,cores,beams}=pools
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
   return (hidden,visible,flight,reduced)=>{
     const t=game.time,team=game.player.team
@@ -48,12 +47,7 @@ export async function flameModels(scene,game,camera){
     for(const u of game.heroes){
       if(hidden.has(u)||!u.hp)continue
       const age=t-u.beamStart
-      if(beamGuard(u,t)){
-        const shell=shields.take()
-        shell.position.set(u.x,1.35,u.y)
-        shell.rotation.y=age*2.4
-        shell.scale.setScalar(3.9)
-      }
+      if(beamGuard(u,t))guard(u.x,u.y,age,Math.atan2(u.face.x,u.face.y),1.33,reduced)
       if(!(u.beam>t))continue
       const {reach,width}=shape(u.hero,2)
       direction.set(u.face.x,0,u.face.y)

@@ -18,9 +18,32 @@ export function cinderLayers(tier,age,reduced,draw){
   }
 }
 
+// Both graphics tiers begin 100 ms after the shield becomes effective.
+// The low tier has a second, rotating cap on the back of the sphere.
+export function drawBeamGuard(pools,tracks,x,z,age,yaw,scale,reduced,fade=1){
+  for(const [key,layer] of Object.entries(tracks)){
+    const local=(age-layer.delay)*layer.rate
+    const frame=particleFrame(layer,local)
+    if(!frame)continue
+    const mesh=pools[key].take(frame.alpha*fade)
+    const [dx,dy,dz]=layer.offset,c=Math.cos(yaw),s=Math.sin(yaw)
+    mesh.position.set(x+(dx*c+dz*s)*scale,dy*scale,z+(dz*c-dx*s)*scale)
+    mesh.quaternion.fromArray(layer.rotation)
+    mesh.rotateOnWorldAxis(up,yaw)
+    if(layer.spin&&!reduced)mesh.rotateZ(-local*layer.spin)
+    mesh.scale.fromArray(layer.scale).multiplyScalar(frame.width*scale)
+    mesh.material.color.setRGB(...frame.rgb.map(n=>n/255))
+  }
+}
+const up=new T.Vector3(0,1,0)
+
 export function flameLayers(scene,pools,data,low,maps){
   const tier=low?data.tracks.eco:data.tracks.standard
   const add={blending:T.AdditiveBlending}
+  const guardTier=low?data.guard.eco:data.guard.standard
+  pools.shell=effectPool(scene,data.shield,maps['blazing-shield'],add)
+  if(low)pools.rim=effectPool(scene,data.shieldRim,maps['blazing-shield'],add)
+  function guard(...args){drawBeamGuard(pools,guardTier,...args)}
   const plane=new T.PlaneGeometry()
   const sprite={position:plane.attributes.position.array,uv:plane.attributes.uv.array,index:Array.from(plane.index.array)}
   function layer(key,name,map,style=add){
@@ -89,5 +112,5 @@ export function flameLayers(scene,pools,data,low,maps){
       }
     })
   }
-  return {pools,orb,vortex}
+  return {pools,orb,vortex,guard}
 }

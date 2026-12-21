@@ -35,7 +35,10 @@ async function run(){
           return {gap:Math.min(...orbs.map(o=>pos(o).distanceTo(book))),count:orbs.length,
             halos:active('Glow_CPyc_fsw_011').length,ring:!!ring,scroll:ring?.material.map.offset.x,
             funnel:!!active('anqila_xuanfeng_a_RM').length,burst:!!active('baolie_van_01').length,
-            core:!!active('MeiLin vortex core').length}
+            core:!!active('MeiLin vortex core').length,
+            shell:active('anqila_qiu01_RM')[0]?.scale.x,
+            rim:active('anqila_qiu02_RM')[0]?.quaternion.z,
+            beam:!!active('anqila_van_01').length}
         }
       },{canvas,quality})
       await p.route('**/client.js',async route=>{
@@ -43,7 +46,7 @@ async function run(){
         const body=(await response.text())
           .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
           .replace('renderer.render(scene,camera)',`renderer.render(scene,camera)
-            if(pick.id===142&&model.showSkill)window.preview={model,t,slot:skillSlot}`)
+            if(pick.id===142&&model.showSkill)window.preview={model,t,progress,slot:skillSlot}`)
         await route.fulfill({response,body})
       })
       await p.route('**/field.js',async route=>{
@@ -94,6 +97,14 @@ async function run(){
       await capture('preview-cinders')
       vortex(await stage(1.4,1),false)
       assert.equal((await stage(3.8,1)).core,false)
+      await p.evaluate(()=>window.sample=.22)
+      await press('.skills button[title="Blazing Brilliance"]')
+      // The preview scales the opening clip to the 420 ms windup.
+      await p.waitForFunction(()=>preview.slot===2&&Math.abs(preview.progress-.22/.42)<1e-6)
+      const preview=await p.evaluate(()=>flameState(preview.model,preview.model))
+      assert.ok(Math.abs(preview.shell-2.7)<1e-5)
+      assert.equal(preview.rim!=null,!full)
+      await capture('preview-guard')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(){
@@ -132,6 +143,18 @@ async function run(){
       assert.equal(active.scroll!==later.scroll,full&&!reduced)
       const end=await step(80)
       assert.ok(!end.core&&!end.ring&&!end.funnel)
+      assert.ok(await p.evaluate(()=>game.cast(game.player,2,{x:1,y:0})))
+      assert.equal((await step(2)).shell,undefined)
+      const guard=await step(16)
+      assert.ok(guard.beam&&Math.abs(guard.shell-2.7*1.33)<1e-5)
+      assert.equal(guard.rim!=null,!full)
+      await capture('guard')
+      assert.ok(await p.evaluate(()=>game.cast(game.player,2)))
+      const stopped=await step(5)
+      assert.ok(!stopped.beam&&stopped.shell)
+      if(!full)assert.notEqual(stopped.rim,guard.rim)
+      await capture('stopped')
+      assert.equal((await step(67)).shell,undefined)
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,quality,canvas?'Canvas':'WebGL','Angela preview, spellbook release and vortex passed')

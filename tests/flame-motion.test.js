@@ -6,7 +6,8 @@ import {heroes} from '../web/heroes.js'
 import {flameOrigins} from '../web/assets/shot-origins.js'
 import {sampleAngela} from '../tools/shot-origins.mjs'
 import {flamePoint,flameFrame,flameRelease} from '../web/angela.js'
-import {cinderLayers} from '../web/flame-layers.js'
+import {Mesh} from '../web/lib/three.module.min.js'
+import {cinderLayers,drawBeamGuard} from '../web/flame-layers.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {fieldLift} from '../web/attack-motion.js'
 
@@ -119,4 +120,33 @@ test('high refresh frames interpolate only released fireballs and respect team s
   g.units=[g.player]
   g.player.y=20
   assert.equal(sample(.01).length,0)
+})
+
+test('both MeiLin shields delay the shell, and reduced motion holds the low-tier cap still',()=>{
+  const draw=(tier,age,reduced=false)=>{
+    const meshes={},pools={}
+    for(const key of ['shell','rim'])pools[key]={take(alpha){
+      const mesh=meshes[key]=new Mesh()
+      mesh.material.opacity=alpha
+      return mesh
+    }}
+    drawBeamGuard(pools,data.guard[tier],4,9,age,Math.PI/2,1,reduced)
+    return meshes
+  }
+  assert.equal(data.shieldRim.name,'anqila_qiu02_RM')
+  for(const tier of ['standard','eco']){
+    assert.deepEqual(draw(tier,.099),{})
+    const {shell,rim}=draw(tier,.1)
+    assert.ok(!rim)
+    close(shell.scale.x,2.7)
+    close(shell.position.y,1.014)
+    assert.equal(draw(tier,.6).rim!=null,tier==='eco')
+  }
+  const {rim}=draw('eco',.6)
+  close(rim.position.x,4-.68)
+  close(rim.position.z,9+.03)
+  close(rim.scale.x,2.71698117)
+  const still=draw('eco',.6,true).rim
+  close(still.quaternion.angleTo(draw('eco',1.6,true).rim.quaternion),0)
+  close(still.quaternion.angleTo(rim.quaternion),.5*.872665)
 })

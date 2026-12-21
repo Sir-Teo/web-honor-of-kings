@@ -163,8 +163,11 @@ test('a blocked skill only plays the cast, and a sustained beam limits repeat hi
   advance(33)
   assert.deepEqual(cues,['142-0'])
   g.cast(u,2,{x:1,y:0})
+  // The 450 ms sound cooldown permits every other 250 ms strike.
   advance(63)
-  assert.equal(cues.filter(key=>key==='142-beam').length,4)
+  assert.equal(cues.filter(key=>key==='142-beam').length,5)
+  advance(30)
+  assert.equal(cues.filter(key=>key==='142-beam').length,6)
 })
 
 test('Devara uses separate close and ranged attacks and misses a retreating target',()=>{

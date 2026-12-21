@@ -94,7 +94,7 @@ function flame(place,slot,t,remaining,progress,assets,span,facing,reduced){
     const segment=channel[remaining]
     const age=segment.start+progress*segment.duration
     const k=fade(age-.15,beamDuration-.15)
-    place('shields',0,1.02,0,2.5,.56*k,0,age*2.4)
+    assets.guard(0,0,age,0,1,reduced,fade(age,beamDuration))
     if(!k)return
     for(const core of [false,true]){
       const ray=place(core?'cores':'beams',0,1,.46,1,k,Math.PI/2+.09,.49)
