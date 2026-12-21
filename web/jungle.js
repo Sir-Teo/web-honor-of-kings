@@ -1,6 +1,6 @@
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
-import {clearLine,route} from './nav.js'
+import {clearLine,routeLength} from './nav.js'
 import {matchSecond} from './match-clock.js'
 export const golemBuffDuration=70
 export const huntRadius=12
@@ -139,21 +139,11 @@ export function firstCamp(g,u){
 // Bound lookahead to the final three packs of the opening circuit. A
 // nearest-only choice can send the jungler all the way across mid twice.
 function circuitStart(u,camps){
-  const length=(a,b)=>{
-    const path=route(a,b)
-    if(!path.length)return Infinity
-    let sum=0
-    for(const point of path){
-      sum+=Math.hypot(point.x-a.x,point.y-a.y)
-      a=point
-    }
-    return sum
-  }
-  const legs=camps.map((a,i)=>camps.map((b,j)=>i===j?0:length(a,b)))
+  const legs=camps.map((a,i)=>camps.map((b,j)=>i===j?0:routeLength(a,b)))
   let best,cost=Infinity
   for(const [i,j,k] of [[0,1,2],[1,2,0],[2,0,1]]){
     const finish=Math.min(legs[i][j]+legs[j][k],legs[i][k]+legs[k][j])
-    const trip=length(u,camps[i])+finish
+    const trip=routeLength(u,camps[i])+finish
     if(trip<cost){best=camps[i];cost=trip}
   }
   return best

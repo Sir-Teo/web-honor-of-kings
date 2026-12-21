@@ -245,6 +245,18 @@ export function route(a,b){
   return path?pull(a,goal,path):[]
 }
 
+// Routes are stacks: the final goal is first and the next bend is last.
+export function routeLength(from,to){
+  const path=route(from,to)
+  if(!path.length)return Infinity
+  let sum=0
+  for(let i=path.length-1;i>=0;i--){
+    sum+=length(from,path[i])
+    from=path[i]
+  }
+  return sum
+}
+
 export function waypoint(u,goal){
   if(u.skyLanding)return goal
   if(clearLine(u,goal)){u.route=null;return goal}

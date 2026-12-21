@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {open,travel,route,nearGround,clearLine,waypoint} from '../web/nav.js'
+import {open,travel,route,routeLength,nearGround,clearLine,waypoint} from '../web/nav.js'
 import {triangles,vertices} from '../web/assets/terrain/walk.js'
 import {brush} from '../web/vision.js'
 
@@ -17,12 +17,14 @@ test('every playable APK triangle has a route to mid with no blocked segments',(
     assert.ok(open(x,y))
     const path=route(start,mid)
     assert.deepEqual(path[0],mid)
-    let p=start
+    let p=start,walked=0
     for(const q of path.reverse()){
       assert.ok(clearLine(p,q))
       assert.ok(clearLine(q,p))
+      walked+=Math.hypot(q.x-p.x,q.y-p.y)
       p=q
     }
+    assert.equal(routeLength(start,mid),walked)
     count++
   }
   assert.ok(count>1090)
