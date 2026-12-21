@@ -23,11 +23,9 @@ function presetCard(player,settings,slot){
   const hint=target?(offer?'Buy now':'Save for')+' · '+items[target.i].name+' · '+(offer?.cost??next.deal.cost)+' gold':
     player.bag.length===6?'Inventory full':'No available purchases'
   const current=slot===shopSlot(player,settings)
-  return `<button aria-pressed="${current}">
-    <span>Loadout ${slot+1}${current?' · In use':''}</span>
+  return `<span>Loadout ${slot+1}${current?' · In use':''}</span>
     <span class="presetGear">${gear}</span>
-    <small>${hint}</small>
-  </button>`
+    <small>${hint}</small>`
 }
 
 export function shopPresets(player,settings,onSelect){
@@ -39,7 +37,8 @@ export function shopPresets(player,settings,onSelect){
     <small>Choose a build for this match. Green borders mark owned items.</small></div>
     <button aria-label="Close presets">×</button></header>
     ${player.preorder?`<p>Preorder first · ${items[indexOf(player.preorder)].name}</p>`:''}
-    <section>${Array.from({length:loadoutCount},(_,i)=>presetCard(player,settings,i)).join('')}</section>`
+    <section>${Array.from({length:loadoutCount},(_,i)=>
+      `<button aria-pressed="${i===shopSlot(player,settings)}">${presetCard(player,settings,i)}</button>`).join('')}</section>`
   const buttons=[...dialog.querySelectorAll('section button')]
   const choose=i=>{
     player.shopSlot=i
@@ -65,4 +64,9 @@ export function shopPresets(player,settings,onSelect){
   document.body.append(dialog)
   dialog.showModal()
   buttons[shopSlot(player,settings)].focus()
+  return ()=>{
+    if(!dialog.open)return
+    if(!player.preorder)dialog.querySelector('p')?.remove()
+    buttons.forEach((button,i)=>button.innerHTML=presetCard(player,settings,i))
+  }
 }

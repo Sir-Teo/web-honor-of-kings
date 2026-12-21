@@ -1240,7 +1240,9 @@ The 12.1.1.10 `Form_Battle_Equip` prefab supplies three layout choices, the 554-
 
 Open Equipment → Edit build, choose a hero, select a slot and pick its replacement. Changes save locally per hero. Reset restores that hero's role defaults. You can also edit the active hero's build from the match shop. Moving boots to a different slot swaps the two items.
 
-During a match, press **V** to buy the first offer or **Shift + V** for the second. Tap either item on touch, even while steering. Tap the gold bag or press **B** to pause and browse the full shop.
+During a match, press **V** to buy the first offer or **Shift + V** for the second. Tap either item on touch, even while steering. Tap the gold bag or press **B** to browse the full shop. In 5v5, the match clock below **Close** keeps running. A route to a ground destination continues while the shop releases held controls. Combat, respawns, income, auto-buy and free switch timers continue. Press **B** again, press **Escape** or tap **Close** to return. Use **Pause** to stop the match. Practice still pauses while you shop.
+
+Run `node tests/live-shop.cjs` for the 5v5 checks. With 247 gold at 0:29 and the Boots of Speed recipe open, the first three passive gold enable the purchase at 0:30. The test also checks auto-buy under the presets panel, the free switch deadline and pausing when the window loses focus. Run `node tests/practice.cjs` for the Practice shop.
 
 Quick buy follows the six build slots in order. It offers up to two distinct affordable components of the current item. An affordable upgrade takes priority over its parts. Auto-buy only counts down on the first offer. The gold bag, shop plate, icon frame, price plate, exchange symbol and description background come from the 12.1.1.10 battle interface. Wide screens stack the offers as in the APK’s `Panel_quicklyBuy`. Portrait and compact screens put them side by side. Run `node tests/quick-options.cjs` with the server running to check the shortcuts, touch controls and component credit.
 

@@ -337,3 +337,8 @@
 @media(min-width:600px) and (min-aspect-ratio:6/5) and (max-height:355px){
   .battleShop nav:has(#keyGear:not([hidden])) button{min-height:2.48em}
 }
+
+.equipment header #resume time{
+  display:block;font-size:.85em;font-variant-numeric:tabular-nums;line-height:1.1
+}
+.equipment header #resume:has(time){padding-block:.22em}

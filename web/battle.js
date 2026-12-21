@@ -47,7 +47,7 @@ import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,wheelDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {unaimedSkill,shape,burst} from './aim.js'
-import {loading,scoreboard,scoreDisplay} from './match-ui.js'
+import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
 import {liveScore} from './live-score.js'
 import {healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
@@ -436,9 +436,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(graphicsLost)button.title='Waiting for the browser to restore graphics'
     else button.removeAttribute('title')
   }
+  let liveShop
+  function closeShop(){
+    liveShop=null
+    document.querySelector('.shopPresets[open]')?.close()
+    dialog.close()
+  }
   function resume(){
     if(graphicsLost||document.hidden)return options()
     if(g.winner!==null)return
+    if(liveShop){
+      closeShop()
+      nextHud=0
+      return
+    }
     dialog.close();last=performance.now();nextHud=0;paused=false
     startPlaying()
   }
@@ -458,6 +469,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     dialog.showModal()
   }
   function pauseMatch(){
+    if(liveShop)closeShop()
     paused=true
     clock.pause()
     awake.stop()
@@ -510,8 +522,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   })
   const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,()=>paused)
   function shop(){
-    pauseMatch()
-    equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,onClose:()=>{refreshShop();resume()}})
+    // Keep a route to a ground destination, but release held combat inputs
+    // while focus belongs to the shop. Practice still freezes the field.
+    if(g.practice)pauseMatch()
+    else clear(true)
+    liveShop=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
+      liveClock:!g.practice&&matchTime,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{
     e.preventDefault()
@@ -1048,9 +1064,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       results()
       return
     }
-    if(e.key==='Control'&&!paused&&!e.metaKey&&!e.altKey)held.add('control')
+    if(e.key==='Control'&&!paused&&!liveShop&&!e.metaKey&&!e.altKey)held.add('control')
     if(e.metaKey||e.ctrlKey||e.altKey)return
-    if(e.key==='F2'&&!e.shiftKey&&endingAt===null){
+    if(e.key==='F2'&&!liveShop&&!e.shiftKey&&endingAt===null){
       if(e.repeat)return
       if(paused){
         if(dialog.open&&dialog.querySelector('.pauseMenu > dl:not([hidden])'))resume()
@@ -1060,9 +1076,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       return
     }
-    if(paused){
+    if(paused||liveShop){
       // In WebKit a mouse click can leave focus outside the command panel.
       if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open]')){
+        if(liveShop&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
         const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',
           y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[e.key.toLowerCase()]
         const command=selector&&dialog.querySelector(selector)
@@ -1465,6 +1482,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     updateScore()
     live.update()
     refreshShop()
+    liveShop?.()
     updatePortal()
     summonPanel.hidden=!(p.hp&&p.summonUntil>g.time)
     if(!summonPanel.hidden)summonPanel.querySelector('b').textContent=Math.ceil(p.summonUntil-g.time)+'s'

@@ -62,7 +62,7 @@ export function keyRows(p,rows){
     const price=held?'Owned':deal.swap?'Free switch':deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.cost+' gold'
     return `<button data-look="${i}" aria-pressed="false" class="${held?'held':''} ${ordered?'ordered':''}">
       <span class="gearImage"><img src="${item.icon}" alt=""></span>
-      <span class="counterGear">${item.name}<b>${price}</b></span>
+      <span class="counterGear">${item.name}<b${!held&&deal.swapWait?' data-switch="'+i+'"':''}>${price}</b></span>
       <span class="matchThreat"><img src="${art(hero)}" alt=""><span>${hero.name}<small>${reason}</small></span></span>
     </button>`
   }).join('')

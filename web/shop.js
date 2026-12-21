@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {plannedGear,shopPresets} from './shop-presets.js'
 import {layoutFor,layoutPicker,browseRows,shopRows,componentTree,tier} from './shop-layout.js'
 import {gearReport} from './gear-report.js'
@@ -11,7 +12,7 @@ import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} 
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
-export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+export function equipment(dialog,settings,{player,time=0,game,liveClock,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
   function note(item){
     if(inactive(item)){
@@ -31,7 +32,7 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       ${player?`<button id="swapShop" aria-label="Categories on the right"></button>
         <button id="planPreview" aria-label="Preview active build" aria-controls="gearPlan" title="Preview active build"></button>
         <button id="shopPresets"></button>`:''}
-      <button id="${player?'resume':'done'}" class="gold">${player?'Resume':'Done'}</button></header>
+      <button id="${player?'resume':'done'}" class="gold">${liveClock?'Close<time aria-label="Match time"></time>':player?'Resume':'Done'}</button></header>
     <section id="gearPlan" aria-label="Active build" hidden></section>
     <nav>${categories.map(c=>`<button>${c}</button>`+
       (c==='All'&&game&&!game.practice?'<button id="keyGear" title="Key items for this match (K)" aria-keyshortcuts="K">Key</button>':'')).join('')}</nav>
@@ -51,6 +52,8 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
   const $=s=>dialog.querySelector(s)
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
+  const clock=$('header time')
+  let balance,bag,state,updatePresets,updateReport
   const presets=$('#shopPresets')
   const planButton=$('#planPreview'),strip=$('#gearPlan')
   const tree=$('.shopTree'),tiers=[...panel.querySelectorAll('[data-tier]')]
@@ -116,11 +119,13 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
     dialog.addEventListener('close',()=>resize.disconnect(),{once:true})
     presets.title='P · Quick Buy presets'
     presets.setAttribute('aria-keyshortcuts','P')
-    presets.onclick=()=>shopPresets(player,settings,()=>{
-      slot=0
-      render()
-      presets.focus()
-    })
+    presets.onclick=()=>{
+      updatePresets=shopPresets(player,settings,()=>{
+        slot=0
+        render()
+        presets.focus()
+      })
+    }
   }
   function updatePlan(plan){
     if(!player)return
@@ -171,9 +176,9 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
       deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?'Inventory full · Select an item in your bag to sell it.':
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
-        <p>${note(item)}</p>
+        <p${item.id===1337?' data-revive':''}>${note(item)}</p>
         ${deal.used.length?`<p>Component credit · ${item.price-deal.cost} gold</p>`:''}
-        <p>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
+        <p${deal.swapWait?' data-switch="'+indexOf(item.id)+'"':''}>${reason||(queued?'Preordered for Quick Buy.':'Preorder to prioritize this item in Quick Buy.')}</p>`
   }
   function attachReport(info,i){
     if(!game)return
@@ -182,11 +187,15 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
     if(!report)return
     const send=document.createElement('button')
     send.className='gearMsg'
-    send.disabled=game.shareReady>time
-    send.textContent=send.disabled?'Chat cooling down':report.state
-    send.setAttribute('aria-label','Tell team · '+report.text)
     send.setAttribute('aria-keyshortcuts','Y')
-    send.title='Tell team (Y) · '+report.text
+    updateReport=(current=gearReport(game,i,owned))=>{
+      if(!current)return
+      send.disabled=game.shareReady>time
+      send.textContent=send.disabled?'Chat cooling down':current.state
+      send.setAttribute('aria-label','Tell team · '+current.text)
+      send.title='Tell team (Y) · '+current.text
+    }
+    updateReport(report)
     send.onclick=()=>{
       if(shareStatus(game,gearReport(game,i,owned)))onClose()
     }
@@ -266,7 +275,65 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
     }
     $('#buyPart').onclick=()=>{if(purchase(player,focus)){selected=-1;catalog()}}
   }
+  // Refresh prices and ownership only when a deal can change. Ordinary
+  // income should never replace a button between pointerdown and pointerup.
+  function dealState(){
+    const waiting=until=>until>time+1e-8
+    return [player.preorder,player.activeItem,player.inactiveRoam,
+      matchSecond(time)>=1200,waiting(player.bootReady),waiting(player.swapReady)].join('/')
+  }
+  function refresh(){
+    const previous=time
+    time=game.time
+    const second=matchSecond(time)!==matchSecond(previous)
+    if(second)clock.textContent=liveClock(time)
+    const gearChanged=bag!==player.bag.join(',')
+    if(gearChanged||state!==dealState()){
+      if(gearChanged)selected=-1
+      render()
+      return
+    }
+    if(balance!==Math.floor(player.gold)){
+      balance=Math.floor(player.gold)
+      $('header strong').textContent=balance+' gold'
+      if(!editing){
+        if(focus>=0)$('#buyPart').disabled=!quote(player,focus).affordable
+        else{
+          for(const b of list.querySelectorAll('[data-buy]'))b.disabled=!quote(player,+b.dataset.buy).affordable
+          if(['compact','detailed'].includes(panel.dataset.mode)){
+            for(const b of list.querySelectorAll('[data-look]'))
+              b.classList.toggle('saving',!quote(player,+b.dataset.look).affordable)
+          }
+          const take=$('.takeGear')
+          if(take)take.disabled=!quote(player,preview).affordable
+        }
+      }
+      updatePresets?.()
+      updateReport?.()
+    }else if(previous<game.shareReady&&time>=game.shareReady)updateReport?.()
+    if(player.bootReady>time||player.swapReady>time){
+      for(const el of panel.querySelectorAll('[data-switch]')){
+        const label='Switch in '+Math.ceil(quote(player,+el.dataset.switch).swapWait)+'s'
+        if(el.textContent!==label){el.textContent=label;updateReport?.()}
+      }
+    }
+    if(player.reviveReady>previous){
+      for(const el of panel.querySelectorAll('[data-revive]')){
+        const label=note(items[indexOf(1337)])
+        if(el.textContent!==label)el.textContent=label
+      }
+    }
+  }
   function render(){
+    updateReport=null
+    if(clock){
+      time=game.time
+      clock.textContent=liveClock(time)
+      balance=Math.floor(player.gold)
+      bag=player.bag.join(',')
+      state=dealState()
+      updatePresets?.()
+    }
     const plan=player?matchBuild(player,settings):buildFor(hero,settings.builds,common)
     updatePlan(plan)
     if(presets)presets.textContent='Presets · '+(shopSlot(player,settings)+1)
@@ -313,9 +380,9 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
         buying?`data-buy="${i}" aria-label="${deal.swap?'Switch to':'Buy'} ${item.name} · ${price} gold" ${deal.affordable?'':'disabled'}`:
         `data-order="${i}" aria-pressed="${settings.order===i}"`
       const card=`<button ${attrs} ${unavailable?'disabled':''} class="${!editing&&settings.order===i?'preferred':''}">
-        ${icon(item)}<span><span class="gearName">${item.name}</span><b>${price} gold</b><small>${unavailable?'Requires Smite':note(item)}</small>
+        ${icon(item)}<span><span class="gearName">${item.name}</span><b>${price} gold</b><small${item.id===1337?' data-revive':''}>${unavailable?'Requires Smite':note(item)}</small>
         ${recipe?`<small>Build from ${recipe}</small>`:''}
-        ${deal?.locked?'<small>Unlocks at 20:00 · Pearl of Origin</small>':deal?.swapWait?'<small>Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
+        ${deal?.locked?'<small>Unlocks at 20:00 · Pearl of Origin</small>':deal?.swapWait?'<small data-switch="'+i+'">Switch in '+Math.ceil(deal.swapWait)+'s</small>':deal?.swap?'<small>Free switch · 300s cooldown</small>':deal?.used.length?`<small>Credit · ${item.price-price} gold</small>`:''}</span>
       </button>`
       if(!buying)return card
       const queued=player.preorder===item.id
@@ -428,4 +495,5 @@ export function equipment(dialog,settings,{player,time=0,game,hero=player?.hero,
   }
   render()
   if(!dialog.open)dialog.showModal()
+  if(clock)return refresh
 }
