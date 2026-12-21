@@ -1382,6 +1382,61 @@ def zhaojun():
     return dict(ice=ice, prison=prison, winter=winter, burst=burst, sources=sources)
 
 
+def lu_bu():
+    root = 'prefab_characters/prefab_hero/123_lvbu/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launch(key, child):
+        a = read(key)
+        (at, _, event), = a.events(LAUNCH)
+        assert at == 0 and text(event[3]).lower() == root+child
+        return a
+
+    def contact(a, effects, slot=2):
+        (at, active, hit), = [(t, d, p) for t, d, p in a.events(CONTACT)
+                              if 88 in p and integer(p[88], 0) == effects[0]]
+        assert integer(hit[0], 0) == slot and integer(hit[75], 0) == 1
+        assert tuple(integer(hit[k], 0) for k in (88, 89, 90) if k in hit) == effects
+        interval = integer(hit[6], 0)
+        assert active <= interval
+        return dict(contact=at, active=active, interval=interval)
+
+    def slash(key, effect):
+        a = read(key)
+        hit = contact(a, (effect,))
+        (at, _, p), = a.events(SHAPE)
+        assert at == hit['contact'] and list(a.events(WINDUP)) == [(0, at, {})]
+        assert tuple(integer(p[k], 0) for k in (0, 1, 25)) == (2, 2, 0)
+        (start, lock, _), = a.events(0x83c28ced)
+        (unlock, _, _), = a.events(0x0d544a85)
+        assert start == 0 and lock == unlock == at+hit['active']
+        return dict(**hit, clip=a.duration, recovery=lock, radius=integer(p[21], 0),
+                    degrees=integer(p[24], 0))
+
+    launch('6804a1f39a2c0dcd', 's1b0')
+    first = slash('fabbb7590894c620', 123100)
+    launch('f920093b8bfa7222', 's11b0')
+    assert first == slash('6ba6845a59e0a6ea', 123120)
+
+    cast = launch('eb7e5480591dae32', 's2b1')
+    a = read('783f7ce00aed9890')
+    soul = contact(a, (123290, 123200))
+    (at, _, p), = a.events(SHAPE)
+    (start, length, place), = a.events(0xb0bf3fe9)
+    assert at == start == soul['contact'] == 0 and length == soul['active']
+    assert all((integer(row[0], 0), integer(row[1], 0)) == (2, 0) for row in (p, place))
+    x, y, forward = unpack_from('<iii', place[26])
+    width, _, depth = unpack_from('<iii', p[3])
+    assert x == y == 0
+    soul.update(clip=cast.duration, recovery=attack_lock(cast), forward=forward, width=width, depth=depth)
+    return dict(slash=first, soul=soul, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1392,6 +1447,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'lu-bu-actions.js', 'luBuActions', lu_bu(), check)
     write_asset(ASSETS/'zhaojun-actions.js', 'zhaojunActions', zhaojun(), check)
     write_asset(ASSETS/'kaizer-actions.js', 'kaizerActions', kaizer(), check)
     write_asset(ASSETS/'arthur-actions.js', 'arthurActions', arthur(), check)
