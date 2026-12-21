@@ -383,15 +383,23 @@ test('every catalog item can lead a custom bot build with incremental income',()
 for(const [id,ids] of [
   [169,[1425,1126,1136,1133,1141,1155]],
   [112,[1425,1135,1133,1155,1126,1138]],
-  [174,[1425,1133,1136,1155,11210,1141]]
+  [174,[1425,1133,1136,1155,11210,1141]],
+  [142,[1424,1233,1232,1240,1231,1238]],
+  [106,[1424,1233,1240,1232,1231,1238]],
+  [109,[1424,1233,1232,1240,1238,1231]],
+  [152,[1426,12211,1234,1235,1727,1239]],
+  [110,[1424,12211,1234,1727,1232,1231]]
 ]){
   const hero=heroes.find(h=>h.id===id)
   test(hero.name+' spends the same opening gold in Quick Buy and on the default bot plan',()=>{
     const player=new Match(hero,{arcana:{}}).player,bot=new Match(hero,{arcana:{}}).player
     const plan=buildFor(hero,null,'flash')
     assert.deepEqual(plan,ids)
-    assert.deepEqual(plan,popularLoadouts(hero)[0].builds[id])
-    for(const [income,item,cost] of [[0,1411,250],[400,1425,450]]){
+    const [popular]=popularLoadouts(hero)
+    assert.deepEqual(plan,popular.builds[id])
+    assert.deepEqual(player.arcana,popular.arcana[id])
+    assert.equal(player.common,popular.spells[id])
+    for(const [income,item,cost] of [[0,1411,250],[400,ids[0],450]]){
       player.gold+=income
       bot.gold+=income
       const offer=recommend(player,plan)
@@ -404,7 +412,8 @@ for(const [id,ids] of [
     }
     const custom=[1422,1131,1132,1133,1325,1226]
     assert.deepEqual(buildFor(hero,{[id]:custom},'flash'),custom)
-    assert.equal(buildFor(hero,null,'smite')[0],1533)
-    assert.equal(buildFor({...hero,lane:'Roaming'},null,'flash')[0],1723)
+    const mage=hero.role==='Mage'
+    assert.equal(buildFor(hero,null,'smite')[0],mage?1531:1533)
+    assert.equal(buildFor({...hero,lane:'Roaming'},null,'flash')[0],mage?1747:1723)
   })
 }

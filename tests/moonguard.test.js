@@ -105,11 +105,12 @@ test('Moon Goddess recovery handles partial time steps and fading movement',()=>
   near(moonSpeed(u,4),0)
 })
 
-test('Angela builds Splendor and protects herself at low health in combat',()=>{
-  const {g,u,v}=duel()
+for(const id of [152,142])test((id===152?'Wang Zhaojun':'Angela with saved Splendor')+' protects herself at low health in combat',()=>{
+  const {g,u,v}=duel(id)
+  if(id===142)v.botBuild=[1423,1226,1233,1232,1231,1239]
   v.hero=u.hero;v.gold=50000;v.common='flash'
   for(let i=0;i<12;i++)autoBuy(v)
-  assert.deepEqual(v.bag.slice().sort(),buildFor(v.hero).map(indexOf).sort())
+  assert.deepEqual(v.bag.slice().sort(),(v.botBuild||buildFor(v.hero)).map(indexOf).sort())
   v.hp=v.max*.15;v.heroCombat=g.time
   g.tick(.03)
   assert.ok(v.moonUntil>g.time)

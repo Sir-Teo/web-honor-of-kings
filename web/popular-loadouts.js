@@ -8,16 +8,16 @@ const builds={
     ['Redemption and sustain',[1724,1421,1333,1331,1335,1347],'flash',{0:10,15:10,25:10}]
   ],
   106:[ // xiao-qiao
-    ['Magic burst',[1424,1233,1240,1232,1231,1238],'flash',{5:10,10:10,20:10}],
-    ['Splendor defense',[1424,1233,1240,1231,1239,1238],'teleport',{5:10,10:10,20:10}]
+    ['Magic burst',[1424,1233,1240,1232,1231,1238],'flash',presets.Magic],
+    ['Splendor defense',[1424,1233,1240,1231,1239,1238],'teleport',presets.Magic]
   ],
   109:[ // daji
-    ['High magic power',[1424,1233,1232,1240,1238,1231],'flash',{6:10,10:10,22:10}],
+    ['High magic power',[1424,1233,1232,1240,1238,1231],'flash',presets.Tribute],
     ['Anti-healing',[1426,1233,1232,1231,1240,12211],'flash',{5:10,10:6,12:4,22:10}]
   ],
   110:[ // karura
-    ['Anti-healing and slows',[1424,12211,1234,1727,1232,1231],'flash',{1:1,5:9,10:10,20:10}],
-    ['Sustained pressure',[1424,1234,1235,1727,1238,1231],'flash',{1:1,5:9,10:10,20:10}]
+    ['Anti-healing and slows',[1424,12211,1234,1727,1232,1231],'flash',presets['Moon Mage']],
+    ['Sustained pressure',[1424,1234,1235,1727,1238,1231],'flash',presets['Moon Mage']]
   ],
   112:[ // luban-no-7
     ['Chain lightning',[1425,1135,1133,1155,1126,1138],'flash',presets['Crit Hunt']],
@@ -44,12 +44,12 @@ const builds={
     ['Magic defense',[1533,1421,1137,1327,1134,1335],'smite',{3:10,17:10,26:10}]
   ],
   142:[ // angela
-    ['Burst and lifesteal',[1424,1233,1232,1240,1231,1238],'flash',{5:10,10:10,20:10}],
-    ['Anti-healing and cleanse',[1424,12211,1232,1227,1238,1231],'flash',{5:10,10:10,20:10}]
+    ['Burst and lifesteal',[1424,1233,1232,1240,1231,1238],'flash',presets.Magic],
+    ['Anti-healing and cleanse',[1424,12211,1232,1227,1238,1231],'flash',presets.Magic]
   ],
   152:[ // wang-zhaojun
-    ['Early roaming',[1426,12211,1234,1235,1727,1239],'flash',{5:10,10:10,20:10}],
-    ['Magic penetration',[1424,1235,1234,12211,1231,1238],'flash',{5:10,10:10,20:10}]
+    ['Early roaming',[1426,12211,1234,1235,1727,1239],'flash',presets.Magic],
+    ['Magic penetration',[1424,1235,1234,12211,1231,1238],'flash',presets.Magic]
   ],
   153:[ // prince-of-lanling
     ['Cooldown and durability',[1533,1423,1137,1138,1338,1131],'smite',{8:10,17:10,26:10}],
@@ -88,6 +88,9 @@ const builds={
     ['Shield and sustain',[1533,1422,1137,13310,1328,1335],'smite',{8:10,17:10,26:10}]
   ]
 }
+
+// The default shop only needs the item list, not both spell and Arcana pages.
+export const firstBuild=id=>builds[id][0][1].slice()
 
 // Return fresh pages for the editor. Applying one replaces the three
 // displayed choices but leaves the player's skill upgrade order alone.

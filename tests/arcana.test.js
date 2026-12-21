@@ -95,3 +95,21 @@ for(const [id,swift,rate] of [[169,10,1.2],[112,10,1.2],[174,7,1.17]]){
     assert.equal(saved.player.arcanaStats.crit,5)
   })
 }
+
+test('Daji and Garuda carry their opening page through Arcane Boots and keep custom Magic pages',()=>{
+  for(const [id,power,pierce,speed,crit,cdr] of [[109,75,0,10,0,7],[110,37.8,85.6,17.6,.5,0]]){
+    const h=heroes.find(h=>h.id===id),g=new Match(h,{arcana:{}}),p=g.player
+    assert.equal(p.magic,power)
+    assert.equal(p.bonus.magicPierce||0,pierce)
+    assert.equal(p.bonus.speed,speed)
+    assert.equal(p.bonus.crit||0,crit)
+    assert.ok(Math.abs(g.cooldown(p,0)-h.skills[0][1]*(1-cdr/100))<1e-8)
+    p.gold=700
+    assert.ok(purchase(p,indexOf(1424)))
+    assert.equal(p.bonus.magicPierce,pierce+60)
+    assert.equal(p.maxMana,1040)
+    const saved=new Match(h,{arcana:{[id]:preset('Magic')}})
+    assert.equal(saved.player.magic,42)
+    assert.equal(saved.player.bonus.magicPierce,88)
+  }
+})

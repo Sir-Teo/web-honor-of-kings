@@ -15,7 +15,7 @@ async function main(){
       await press('#editBuild')
       await press('[data-gear="1111"]')
       await p.selectOption('.build select','142')
-      assert.match(await p.locator('.slots button').first().getAttribute('aria-label'),/Calm Boots/)
+      assert.match(await p.locator('.slots button').first().getAttribute('aria-label'),/Arcane Boots/)
       await p.reload()
       await press('#play')
       await press('.confirm button')

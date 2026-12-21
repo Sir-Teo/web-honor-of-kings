@@ -31,7 +31,8 @@ async function main(){
       await press('#arcanaPick')
       assert.equal(await p.inputValue(select),'Magic')
       await press('.arcEditor header button')
-      for(const [name,page,speed] of [['Hou Yi','Crit Hunt',10],['Luban No.7','Crit Hunt',10],['Consort Yu','Hunt Mix',7]]){
+      for(const [name,page,speed] of [['Hou Yi','Crit Hunt',10],['Luban No.7','Crit Hunt',10],['Consort Yu','Hunt Mix',7],
+        ['Daji','Tribute',10],['Garuda','Moon Mage',10]]){
         const index=await p.evaluate(async name=>(await import('./heroes.js')).heroes.findIndex(h=>h.name===name),name)
         await press('.roster button:nth-child('+(index+1)+')')
         await press('#arcanaPick')
