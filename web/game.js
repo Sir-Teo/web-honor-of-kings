@@ -898,7 +898,12 @@ export class Match{
       const interval=attackInterval(u.hero.id,rate)
       u.next=nextHeroAttack(this,u,v,punch?punchInterval(interval):interval)
     }else u.next=t+unitAttackInterval(u,t)
-    u.action='Atk1';u.busy=u.hero?Math.min(t+.5,u.next):t+.5
+    u.action='Atk1'
+    // Preserve each clip's contact frame as the attack speeds up or slows
+    // down. Dashes and Luban's barrage have their own movement or pulse clock.
+    const timed=u.empowered>t||u.charge>t||u.hero?.id===112&&barrageReady(u)
+    const duration=u.hero&&!timed ? .5/rate : .5
+    u.busy=u.hero?Math.min(t+duration,u.next):t+duration
     if(emptyDash){
       u.attackAt=t
       u.swing=-1

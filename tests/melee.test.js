@@ -112,7 +112,7 @@ test('the first damage tick shows the contact pose at both attack rates',()=>{
       u.bonus.speed=speed
       g.attack(u,v)
       const {meleeAt}=g.shots[0],{busy,next}=u
-      assert.equal(busy<.5,speed!==0)
+      assert.ok(Math.abs(busy-.5/(1+(u.baseSpeed+speed)/100))<1e-8)
       while(g.time+1/30<meleeAt)g.tick(1/30)
       assert.equal(v.hp,v.max)
       assert.equal(attackClock(u,g.time,g.time+1/30),meleeAt)

@@ -88,7 +88,7 @@ test('a fast equipment build can start its next basic attack without waiting for
   for(let i=0;i<4;i++)assert.ok(purchase(u,indexOf(1136)))
   g.attack(u,e)
   assert.ok(u.next<.5)
-  near(u.busy,u.next)
+  near(u.busy,u.next/2)
   assert.ok(g.shots[0].meleeAt<u.next)
   g.time=u.next
   g.attack(u,e)
@@ -115,4 +115,30 @@ test('Battle Spirit stacks in percentage points and an attack lock survives a cl
   near(u.next,1/1.35)
   near(g.shots[0].meleeAt,at)
   near(attackRate(u,0),1.5)
+})
+
+test('haste and slows scale every opening contact while preserving the APK sample and the next attack',()=>{
+  for(const hero of heroes){
+    const swing=(bonus,slow)=>{
+      const {g,u,e}=duel(hero.id)
+      g.sample=()=>false
+      u.bonus.speed=bonus
+      Object.assign(u,{coldUntil:2,coldAttack:slow})
+      const rate=attackRate(u,0)
+      g.attack(u,e)
+      const {contact}=u.swingMotion
+      assert.ok(contact>0&&contact<u.busy&&u.busy<u.next,hero.name)
+      near(u.busy,.5/rate)
+      const next=u.next
+      clearSlows(u)
+      u.bonus.speed=0
+      near(u.swingMotion.contact,contact)
+      near(u.next,next)
+      return {contact,rate}
+    }
+    const normal=swing(0,0),fast=swing(100,0),slow=swing(0,.4)
+    assert.ok(slow.contact>normal.contact&&normal.contact>fast.contact,hero.name)
+    near(normal.contact*normal.rate,fast.contact*fast.rate)
+    near(normal.contact*normal.rate,slow.contact*slow.rate)
+  }
 })

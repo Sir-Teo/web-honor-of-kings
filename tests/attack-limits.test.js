@@ -176,3 +176,25 @@ test('a one-second repeat is ready on tick 30 for held, tapped and automatic att
     }
   }
 })
+
+test('moving through one, two or three attacks per second loses only the scaled contact time of each clip',()=>{
+  for(const id of [166,109])for(const swings of [1,2,3]){
+    const {g,u,v}=arena(id)
+    u.baseSpeed=0
+    u.bonus.speed=(swings-1)*100
+    u.x=48
+    g.input.move={x:1,y:0}
+    g.input.attack=true
+    let started=0
+    for(let i=0;i<30;i++){
+      v.x=u.x+1.5
+      g.tick(1/30)
+      if(u.attackAt===g.time)started++
+    }
+    assert.equal(started,swings)
+    // Arthur's first two contacts are frame 10/47. Daji alternates
+    // between release frames 9, 10 and 10 on her own 49-frame timeline.
+    const fraction=id===166?10/47:(10*swings-1)/(49*swings)
+    near(u.x-48,u.speed*(1-.5*fraction))
+  }
+})

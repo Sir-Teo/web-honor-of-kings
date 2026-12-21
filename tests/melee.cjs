@@ -10,6 +10,12 @@ async function run(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
       const press=s=>touch?p.tap(s):p.click(s)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('radar.draw(ctx,left,top',
+          'window.stage=scene;window.contacts=fx.contacts;radar.draw(ctx,left,top')
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await p.evaluate(async()=>{
@@ -33,11 +39,12 @@ async function run(){
         }
       })
       await press('.confirm button')
-      await p.waitForFunction(()=>window.game)
-      for(const kind of ['miss','hit','crit']){
+      await p.waitForFunction(()=>window.game&&window.contacts?.ready.has(166))
+      for(const kind of ['miss','hit','crit','fallback']){
         await p.evaluate(kind=>{
           flashes.length=0
           game.time+=1
+          if(kind==='fallback')contacts.ready.delete(166)
           v.x=53
           u.bonus.crit=kind==='crit'?100:0
           window.before=v.hp
@@ -53,7 +60,14 @@ async function run(){
         if(kind==='miss'){
           assert.ok(await p.evaluate(()=>v.hp===before&&!game.fx.some(f=>f.kind==='melee')))
         }else{
-          await p.waitForFunction(kind=>flashes.includes('melee-'+kind+'.png'),kind)
+          if(kind==='hit'){
+            // Arthur uses the APK impact prefab when the atlas is ready.
+            await p.evaluate(()=>game.time+=.04)
+            await p.waitForFunction(()=>stage.children.some(s=>s.visible&&s.name==='hit-contact-sword'&&s.material.opacity>0))
+            assert.deepEqual(await p.evaluate(()=>flashes),[])
+          }else{
+            await p.waitForFunction(file=>flashes.includes(file),kind==='crit'?'melee-crit.png':'melee-hit.png')
+          }
           assert.ok(await p.evaluate(()=>v.hp<before))
           if(process.env.CAPTURE)await p.screenshot({path:'.work/melee-'+kind+width+'.jpg'})
         }
