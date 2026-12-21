@@ -164,3 +164,32 @@ export function regroup(g,u,current){
   if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/speedToward(g,u,tower)+2)
   return tower
 }
+
+// The small home camp behind the Farm outer tower is Fire Beak for blue
+// and Spiketail for red on PVP_16. Leave the first circuit to the jungler.
+export function farmCamp(g,u){
+  if(u.hero.lane!=='Farm Lane'||g.practice||g.time<240||u.lane!==2||u.roam||
+     u.range<=5||u.retreat||u.hp<u.max*.55||u.heroCombat>g.time-3||
+     opponentLevel(g,u)==='Easy')return
+  const kind=u.team?'spiketail':'firebeak'
+  const camp=g.camps.find(c=>c.side===u.team&&c.buff===kind)
+  if(!camp?.hp||camp.returning||dist(u,camp)>16||g.concealed(camp,u.team)||
+     camp.aggro&&camp.aggro!==u)return
+  for(const h of g.heroes){
+    if(!h.hp)continue
+    if(h.team===u.team){
+      if(h.hero.lane==='Jungle'&&(h.camp===camp||dist(h,camp)<24))return
+    }else if((dist(h,u)<16||dist(h,camp)<16)&&!g.concealed(h,u.team))return
+  }
+  // A visible wave approaching the outer tower always takes priority.
+  const tower=g.defenses.find(d=>d.team===u.team&&d.lane===2&&d.tier===3)
+  if(g.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.hp&&m.lane===2&&
+    (dist(m,u)<20||tower&&dist(m,tower)<22)&&!g.concealed(m,u.team)))return
+  if(camp.aggro===u)return camp
+  const wave=g.wave-waveInterval
+  if(wave>=firstWave&&Number.isFinite(wave)){
+    const clash=riverArrival(1-u.team,2,wave)
+    if(clash>g.time-2&&clash<g.time+10)return
+  }
+  return camp
+}

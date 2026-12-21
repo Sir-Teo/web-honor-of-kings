@@ -3,7 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
-import {canResumeLane,laneDew,lanePlan,regroup,towerFarm} from './bot-lane.js'
+import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1666,6 +1666,8 @@ export class Match{
       }else if(dist(u,fallback)>2)this.walkTo(u,fallback,dt)
       return
     }
+    const sideCamp=laning&&!v&&farmCamp(this,u)
+    if(sideCamp)v=sideCamp
     const plan=laning&&lanePlan(this,u,v)
     if(plan)v=plan.target
     // Keep the HUD on the same decision as the lane AI, including pursuit.
@@ -1727,7 +1729,7 @@ export class Match{
       }
       // On a camp, weave ranged spells into the gap after a shot has
       // left the hand. This keeps the attack clock running during the cast.
-      const weave=u.camp===v&&v.sector&&u.range>5&&!v.boss
+      const weave=(u.camp===v||sideCamp===v)&&v.sector&&u.range>5&&!v.boss
       if(weave&&d<=reach&&basicReady(u,t)){
         this.attack(u,v)
         return
