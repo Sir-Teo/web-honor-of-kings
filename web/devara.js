@@ -98,7 +98,8 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       shield(thunderShield(u),2.5)
     }else{
       u.busy=t+judgmentCast
-      g.judgments.push(prepareShot(g,{...start,v,u,left:spec.reach,width:spec.width,power,hit},judgmentRelease))
+      g.judgments.push(prepareShot(g,{...start,v,u,legacy:u.thunderCast.legacy,
+        left:spec.reach,width:spec.width,power,hit},judgmentRelease))
     }
     return
   }
@@ -212,7 +213,6 @@ export function advanceJudgment(g,dt){
       if(elapsed===null)return false
       if(p.drawing)return true
       p.origin={x:p.x,y:p.y}
-      p.legacy=p.u.legacyUntil>g.time
     }
     if(!p.detonate){
       if(!judgmentStep(g,p,elapsed))return true

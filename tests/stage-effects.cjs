@@ -21,7 +21,7 @@ async function main(){
           // Keep the absolute sample in Gao's second clip after the first frame
           // consumes the 16-frame charge and shifts the follow-up queue.
           if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=16/30)t-=16/30
-          if(pick.id===167&&skillSlot===1)t-=(played-skillStart)/1000
+          if((pick.id===167||pick.id===537)&&skillSlot===1)t-=(played-skillStart)/1000
           if((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
           }`).replace('renderer.render(scene,camera)',`
@@ -41,7 +41,7 @@ async function main(){
             window.splitModel=model.getObjectByName('Split double')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
-            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t,double,height:camera.position.y,
+            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t:pick.id===537&&skillSlot===1?window.effectAge:t,double,height:camera.position.y,
               armored:model.suit?.visible,suitBlade:!!blade&&blade.material.map===model.suit.material.map,
               fade:model.fadeOpacity,split:model.getObjectByName('Split double')?.visible}
             window.bounds=()=>{
@@ -80,7 +80,7 @@ async function main(){
         ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.58,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
-        ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.75,'sunbin_biao_wjf_001']]],
+        ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.72,'other_bo_50_1']]],
         ['Cai Yan',184,[[.4,'xuanzeyuanhuan_van_06'],[.68,'plane_ryan_008'],[2.2,'other_bo_06']]],
         ['Xiao Qiao',106,[[.72,'sanzi_xjj_01'],[.86,'other_bo_33'],[1.1,'meteor']]],
         ['Consort Yu',174,[[1.28,'Ray_a_0022'],[.68,'Circle_a_0006'],[.55,'ms_qiliu_zhuli_001']]],
@@ -90,11 +90,16 @@ async function main(){
         await press('.roster button:has-text("'+name+'")')
         await p.waitForFunction(id=>window.stageState?.id===id&&!stageState.visible.length,id)
         for(const [i,[t,mesh]] of frames.entries()){
-          await p.evaluate(([t,id])=>{window.sample=t;if(id===110)window.effectAge=t},[t,id])
+          await p.evaluate(([t,id])=>{window.sample=t;if(id===110||id===537)window.effectAge=t},[t,id])
           if(hasTouch)await press('.skills button:nth-child('+(i+1)+')')
           else await p.keyboard.press('qer'[i])
           await p.waitForFunction(([i,mesh])=>stageState.slot===i&&stageState.visible.includes(mesh),[i,mesh])
             .catch(async e=>{console.error(width,id,i,mesh,await p.evaluate(()=>stageState),errors.slice(0,3));throw e})
+          if(id===118&&i===2){
+            assert.ok(!await p.evaluate(()=>stageState.visible.includes('sunbin_biao_wjf_001')))
+            await p.evaluate(()=>window.sample=.96)
+            await p.waitForFunction(()=>stageState.t===.96&&stageState.visible.includes('sunbin_biao_wjf_001'))
+          }
           if(id===105&&i===2){
             await p.evaluate(()=>window.sample=2.8)
             await p.waitForFunction(()=>!stageState.visible.includes('xuan_van_03_2')&&
@@ -156,7 +161,7 @@ async function main(){
           if(id===537&&i===0)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),dash.trace.name))
           if(id===537&&i===1){
             for(const [t,orb,glow] of [[.65,true,true],[.94,true,true],[1.4,false,true],[1.56,false,false]]){
-              await p.evaluate(t=>window.sample=t,t)
+              await p.evaluate(t=>window.effectAge=window.sample=t,t)
               await p.waitForFunction(t=>stageState.t===t,t)
               const names=await p.evaluate(()=>stageState.visible)
               assert.equal(names.includes('tuan'),orb)

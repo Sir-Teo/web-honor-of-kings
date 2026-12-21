@@ -107,7 +107,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.winter?.(hidden,visible,reduced,flight)
     fx.bow?.(visible,flight,reduced)
     fx.ranged?.(visible,aspect,flight)
-    fx.echo?.(hidden,visible,reduced)
+    fx.echo?.(hidden,visible,reduced,flight)
     fx.divine?.(visible)
     fx.lightning?.(visible,reduced)
     fx.tyrant?.(visible,reduced)

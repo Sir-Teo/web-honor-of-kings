@@ -60,10 +60,10 @@ async function main(){
       const echo=await echoEffects(scene,g,camera)
       for(const legacy of [false,true]){
         p.thunderCast={origin:{x:46,y:50},length:10,yaw:Math.PI/2,at:4.79,legacy}
-        echo(new Set(),seen,false)
+        echo(new Set(),seen,false,g)
         check(legacy?'legacy dash':'dash')
       }
-      echo(new Set(),seen,true)
+      echo(new Set(),seen,true,g)
       check('reduced')
       p.hero.id=123
       p.soulUntil=p.shieldUntil=9

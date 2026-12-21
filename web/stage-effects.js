@@ -408,7 +408,7 @@ export async function stageEffects(body,id,quality){
       else if(id===105&&slot===2)pools.tremor.preview(t,reduced?.matches)
       else if(id===537&&slot===1){
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-        pools.judgment.preview(t,rotation,reduced?.matches)
+        pools.judgment.preview(elapsed,rotation,reduced?.matches,body.transformed.visible)
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible,reduced?.matches)
       const span=Math.min(1,aspect)
       if(id===118)clock(slot,t,span,camera)

@@ -1,4 +1,5 @@
 import {inSight} from './vision.js'
+import {judgmentPoint} from './devara.js'
 
 export function thunderEffects(ctx){
   const [core,ring,flash]=['core','ring','flash'].map(name=>{
@@ -9,12 +10,11 @@ export function thunderEffects(ctx){
   const sprite=(img,r)=>{
     if(img.naturalWidth)ctx.drawImage(img,-r,-r,2*r,2*r)
   }
-  return (g,screen,s,aspect,hidden,layered)=>{
+  return (g,screen,s,aspect,hidden,layered,flight)=>{
     const t=g.time,team=g.player.team
     ctx.save()
     ctx.globalCompositeOperation='lighter'
-    if(!layered)for(const p of g.judgments){
-      if(p.release>t||!inSight(g,p,team))continue
+    if(!layered)for(const p of flight.judgments){
       ctx.save()
       if(p.detonate){
         ctx.translate(...screen(p))
@@ -25,7 +25,8 @@ export function thunderEffects(ctx){
         ctx.globalAlpha=.38
         sprite(core,.7+4*(p.detonate-t))
       }else{
-        ctx.translate(...screen(p,1.25))
+        const point=judgmentPoint(p,1.79)
+        ctx.translate(...screen(point,point.height))
         ctx.scale(s,s)
         ctx.rotate(Math.atan2(p.v.y*aspect,p.v.x))
         if(flash.naturalWidth)ctx.drawImage(flash,-3,-1.2,4.8,2.4)

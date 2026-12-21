@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {judgmentLayers} from './judgment-effects.js'
+import {judgmentPoint} from './devara.js'
 import {inSight} from './vision.js'
 
 export async function echoPools(scene,data){
@@ -74,7 +75,7 @@ export async function echoEffects(scene,game,camera){
       return mesh
     }
   }
-  return (hidden,visible,reduced)=>{
+  return (hidden,visible,reduced,flight)=>{
     const t=game.time
     for(const hero of casters)if(hero.hp&&!hidden.has(hero)&&visible(hero)){
       const cast=hero.thunderCast
@@ -84,9 +85,9 @@ export async function echoEffects(scene,game,camera){
       if(hero.rising>t)ascent(at(hero),Math.max(0,1.5+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
       if(hero.legacyUntil>t)at(hero)('aura',0,.13,0,1.25,.6*Math.min(1,(hero.legacyUntil-t)*4),-Math.PI/2,reduced?0:t*1.6)
     }
-    for(const p of game.judgments){
-      if(t<p.release||!visible(p)||!inSight(game,p,game.player.team))continue
-      pools.judgment.flight(p.x,p.y,t-p.release,p.detonate?p.detonate-t:0,camera.quaternion,reduced)
+    for(const p of flight.judgments){
+      const {x,y,height}=judgmentPoint(p,pools.judgment.height)
+      pools.judgment.flight(x,y,flight.time-p.release,p.detonate?p.detonate-t:0,camera.quaternion,reduced,1,height)
     }
     for(const f of game.fx){
       if(!(f.echo||f.judgment)||!visible(f.p)||!inSight(game,f.p,game.player.team))continue

@@ -1,5 +1,6 @@
 import {supportScan,bombImpact,bombWarning} from './air-support.js'
 import {echoPools,ascent,landing} from './echo-effects.js'
+import {judgmentCast} from './devara-motion.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {cannonOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
@@ -30,6 +31,7 @@ export function previewRecast(id,age){
 
 const hammerSwing=.5
 export function weaponDuration(id,slot,remaining){
+  if(id===537&&slot===1&&remaining)return judgmentCast
   if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
   if(id===538&&slot===2)return remaining?starburn.duration:starburn.sweep
   if(slot!==2||!remaining)return

@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {judgmentDelay,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
+import {judgmentOrigins} from './assets/shot-origins.js'
 
 // Both tuan emitters face the camera. The impact also drives a separate
 // mesh whose second UV axis runs from the outside of the ring inwards.
@@ -34,12 +35,12 @@ export async function judgmentLayers(scene,{travel,burst,ring}){
     mesh.rotateZ(angle)
     return mesh
   }
-  function flight(x,z,age,remaining,rotation,reduced,scale=1){
+  function flight(x,z,age,remaining,rotation,reduced,scale=1,height=travel.height){
     if(remaining>0){
       const alpha=reduced?.48:.25+.48*(1-remaining/judgmentDelay)
       ground(x,z,scale,1,alpha).set(0xffc14b)
     }
-    const m=billboard(x,travel.height*Math.sqrt(scale),z,rotation,travel.angle,1)
+    const m=billboard(x,height,z,rotation,travel.angle,1)
     m.material.color.setScalar(burst.orb.gain)
     if(reduced)m.scale.setScalar(1)
     else m.scale.fromArray(sample(travel,Math.min(age,travel.life)))
@@ -60,17 +61,21 @@ export async function judgmentLayers(scene,{travel,burst,ring}){
       color.setRGB(...pulse.rgb.map(v=>v/255),T.SRGBColorSpace).multiplyScalar(burst.glow.gain)
     }
   }
-  function preview(time,rotation,reduced){
+  function preview(time,rotation,reduced,legacy){
     // Show a nine-unit shot, compressed to fit the hero selection stage.
     const age=time-judgmentRelease,duration=9/judgmentSpeed,remaining=duration+judgmentDelay-age
     if(age<0)return
-    const z=.72+Math.min(duration,age)*3
-    if(remaining>0)flight(0,z,age,remaining<=judgmentDelay?remaining:0,rotation,reduced,.56)
-    else impact(0,z,-remaining,rotation,reduced,.56)
+    const [,,forward,side,height]=judgmentOrigins[legacy?1:0]
+    const scale=.56,k=Math.max(0,1-age/duration)
+    // Devara's two mirrored rigs share an unmirrored parent for effects.
+    const z=forward*k/1.25+1.8*(1-k),x=side*k/1.25
+    const y=height*k/1.25+travel.height*Math.sqrt(scale)*(1-k)
+    if(remaining>0)flight(x,z,age,remaining<=judgmentDelay?remaining:0,rotation,reduced,scale,y)
+    else impact(0,z,-remaining,rotation,reduced,scale)
   }
   function finish(){
     orb.finish()
     glow.finish()
   }
-  return {flight,impact,preview,finish}
+  return {flight,impact,preview,finish,height:travel.height}
 }

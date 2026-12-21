@@ -506,7 +506,8 @@ function draft(library=false,setup){
     camera.position.x=opening?-opening.x:0
     const wings=model.openWing&&preview&&skillSlot===2&&
       openWings(recast?.clip??['Spell3_3','Spell3_2','Spell3_1'][followUps.length],t)
-    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000||!!preview&&skillSlot!=null&&suitPreview
+    const armored=viewer.held()||wings||now>=armorAt&&now<armorAt+8000||
+      !!preview&&skillSlot!=null&&(suitPreview||legacyPreview&&skillSlot===1)
     if(pick.id===193)model.warriorAge=viewer.held()?2+(now-armorAt)/1000%7:1+(now-armorAt)/1000
     const resting=model.rest&&!armored&&!opening&&!preview&&!reduced.matches&&(shadowAt===Infinity||now>=shadowAt+4300)
     if(model.rest&&!resting)model.rest.cycle=null

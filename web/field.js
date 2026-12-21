@@ -965,7 +965,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         // Use the one that queued the attack through the release frame.
         const strike=m.legacyClips&&u.swingMotion
         const releasing=strike?.legacy!=null&&strike.action===a&&(t<strike.contact||t===strike.fired)
-        const legacy=defeat?defeat.legacy:releasing?strike.legacy:u.legacyUntil>t
+        const judgment=a==='Spell2'&&u.thunderCast?.action===a
+        const legacy=defeat?defeat.legacy:releasing?strike.legacy:judgment?u.thunderCast.legacy:u.legacyUntil>t
         const volley=u.hero?.id===110&&volleyPose(u,a,t)
         const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
         if(u.hero?.id===110)a=glideAction(m,a,t)
@@ -979,7 +980,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
         const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
-          m.legacyClips?devaraPose(u,m,a,t,legacy,ground.runDistance):
+          m.legacyClips?devaraPose(u,m,a,a==='Spell2'?frames.flight.time:t,legacy,ground.runDistance):
           u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time):
           castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
         if(m.nimbus)m.nimbus.visible=!!pose?.visible
@@ -1578,7 +1579,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         monsterLabel((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
       }
     }
-    thunder?.(game,screen,s,aspect,hidden,!!fx.echo)
+    thunder?.(game,screen,s,aspect,hidden,!!fx.echo,frames.flight)
     fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){

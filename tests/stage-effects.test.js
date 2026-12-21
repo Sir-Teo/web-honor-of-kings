@@ -33,7 +33,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
         const normalLength=clips.length
         if(id===538&&slot===2)clips.push('Spell3_3')
         for(const [index,name] of clips.entries()){
-          const legacy=id===537&&slot<2&&index===1
+          const legacy=id===537&&slot<2&&index>=normalLength/2
           const clip=await motion(legacy?'legacy':id,name)
           for(let f=0;f<clip.rows.length-1;f++){
             const time=f/clip.rate
