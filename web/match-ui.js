@@ -363,7 +363,10 @@ export function scoreboard(dialog,g,actions){
   const progress=dialog.querySelector('.proficiencyGain')
   if(progress)progress.onclick=()=>showProgress(g,progress)
   reportKeys(dialog.querySelector('.results'))
-  let refresh,refreshCamp
+  let refresh,refreshCamp,refreshHero
+  function inspect(u,slot,showAwards){
+    refreshHero=heroReport(g,u,slot,time,actions.copyGear,awards,showAwards)
+  }
   const signals=dialog.querySelector('#scoreSignals')
   if(signals){
     signals.onclick=()=>{
@@ -415,7 +418,7 @@ export function scoreboard(dialog,g,actions){
       return
     }
     if(i===4){
-      refresh=matchRanks(report,g,u=>heroReport(g,u,undefined,time,actions.copyGear,awards))
+      refresh=matchRanks(report,g,inspect)
       return
     }
     if(i==='signals'){
@@ -484,7 +487,7 @@ export function scoreboard(dialog,g,actions){
         refresh=displayTable(content,()=>boards(g,j,awards))
         if(done&&j===-1)bindHighlights(content,g,awards,!!actions.back)
         for(const row of content.querySelectorAll('[data-player]')){
-          row.onclick=e=>heroReport(g,g.heroes[row.dataset.player],e.target.dataset.slot,time,actions.copyGear,awards,
+          row.onclick=e=>inspect(g.heroes[row.dataset.player],e.target.dataset.slot,
             content.classList.contains('showHighlights')||!!e.target.closest('.honors,.mvp'))
           row.onkeydown=e=>{
             if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}
@@ -526,5 +529,6 @@ export function scoreboard(dialog,g,actions){
       if(node.textContent!==String(g.score[i]))node.textContent=g.score[i]
     })
     refresh?.()
+    if(refreshHero&&!refreshHero())refreshHero=null
   }
 }
