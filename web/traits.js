@@ -1,5 +1,6 @@
 import {chaseBonus} from './attack-speed.js'
 export {chaseBonus,windSpeed,yuSpeed} from './attack-speed.js'
+import {controlDuration} from './boots.js'
 import {rangedShot} from './ranged.js'
 import {dist} from './kits.js'
 
@@ -14,10 +15,21 @@ export function pursuit(g,u,v){
 const slows=['smiteSlow','scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
   'coldUntil','shockUntil','bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
   'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
+// The large boar and lizard refresh one slow. A cleanse removes every
+// stack together and gives Dian Wei one control break for this effect.
+export const campPenalty=(u,t)=>u.campSlow>t+1e-8?.05*u.campStacks:0
+export function slowFromCamp(m,v,t){
+  if(!v.hero||!v.hp||v.indomitable>t||m.buff!=='boar'&&m.buff!=='lizard')return
+  v.campStacks=campPenalty(v,t)?Math.min(3,v.campStacks+1):1
+  v.campSlow=t+2*controlDuration(v,t)
+  v.campSource=m.buff
+}
+
 // Sprint, cleanses and passives must all recognize the same active slows.
-export const slowed=(u,t)=>slows.some(key=>u[key]>t)
+export const slowed=(u,t)=>campPenalty(u,t)>0||slows.some(key=>u[key]>t)
 export function clearSlows(u,t=Infinity){
-  let active=0
+  let active=Number(campPenalty(u,t)>0)
+  if(u.campSlow)u.campSlow=u.campStacks=0
   for(const key of slows){
     if(u[key]>t)active++
     u[key]=0

@@ -1,3 +1,5 @@
+import {lizardOrigin} from './assets/shot-origins.js'
+import {fieldLift} from './attack-motion.js'
 import {gustFrame} from './falcon.js'
 import {launchPhase} from './control.js'
 import {phaseOf,riverEntrance} from './river-clock.js'
@@ -13,12 +15,28 @@ const swings={
 const contact={
   overlord:[10/46,15/56],tyrant:[9/51,9/51],storm:[12/47,13/47],
   azure:[9/46,9/46,16/71],crimson:[9/46,9/46,16/71],
-  cheetah:[9/46,9/46],cub:[9/46,9/46],lizard:[9/46],hatchling:[9/46],
+  cheetah:[9/46,9/46],cub:[9/46,9/46],lizard:[lizardOrigin[0]/lizardOrigin[1]],hatchling:[9/46],
   spiketail:[11/46],boar:[8/37],piglet:[8/37],firebeak:[9/37],bear:[8/46,9/46]
 }
 export function monsterContact(u){
   const frames=contact[u.buff]
   return u.attackAt+(u.next-u.attackAt)*frames[u.swing%frames.length]
+}
+
+// At bite range the snout itself makes contact. Outside it, launch
+// from the sampled jaw and consume only the time since release. Camp
+// windups resolve after the ordinary projectile pass for this tick.
+export function lizardShot(u,v,damage,at,t){
+  const [,,forward,side,height]=lizardOrigin,{x,y}=u.face
+  const distance=Math.hypot(v.x-u.x,v.y-u.y)
+  if(distance<=forward)return
+  const px=u.x+x*forward+y*side,py=u.y+y*forward-x*side
+  const dx=v.x-px,dy=v.y-py,d=Math.hypot(dx,dy)
+  const speed=30,travel=Math.max(0,t-at)*speed
+  if(travel>=d)return
+  const f=travel/d
+  return {u,v,life:v.life,venom:true,release:at,damage,speed,distance:d,travel,
+    x:px+dx*f,y:py+dy*f,height:height+fieldLift+(1.25-height-fieldLift)*f}
 }
 
 export function monsterClips(u){

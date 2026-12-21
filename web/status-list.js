@@ -1,4 +1,5 @@
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
+import {campPenalty} from './traits.js'
 import {crimsonDamage,crimsonSlow} from './crimson.js'
 import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
@@ -114,6 +115,12 @@ export function statusList(g,{movement='Steer',castLock}={}){
     timed('azure','Azure',source('Azure Golem','map-golem',detail),'azure')
   }
   timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits slow by 15% per stack, up to two stacks. Deal '+crimsonDamage(p.level)+' true damage per second for 2s, doubled against monsters.'),'crimson')
+  const campSlow=campPenalty(p,t)
+  if(campSlow){
+    const name=p.campSource==='boar'?'Tusked Boar':'Lizard'
+    add('campSlow','Slow −'+protectionPercent(campSlow)+' · '+left(p.campSlow),
+      source(name,'map-wild','Movement speed −5% per stack for 2s. Stacks up to 3 times.'),p.campSlow,'',true)
+  }
   if(p.chill>t+1e-8)add('crimsonSlow','Slow −'+protectionPercent(crimsonSlow(p))+' · '+left(p.chill),
     source('Crimson Golem','map-golem','Crimson slows you by 15% per stack, up to two stacks.'),p.chill,'',true)
   if(p.burn?.left){

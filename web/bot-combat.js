@@ -557,6 +557,18 @@ export function helpFirstBuff(g,u,dt){
   return true
 }
 
+// A support clearing alone has little dueling power. Cross mid behind
+// the outer tower on long trips between our two jungle quadrants.
+export function campApproach(g,u,c){
+  if(u.hero.role!=='Support'||!c.wild||c.side!==u.team||c.aggro||u.level<4)return c
+  // Mid runs along x+y=100. Once in the lane, continue to the pack
+  // even if the next step leaves the tower's radius.
+  const side=c.x+c.y-100
+  if(Math.abs(side)<15||(u.x+u.y-100)*Math.sign(side)>=-12)return c
+  const tower=g.defenses.find(d=>d.team===u.team&&d.lane===1&&d.tier===2&&d.hp)
+  return tower&&dist(u,tower)>tower.range?tower:c
+}
+
 // Step just outside the monster's reach during attack recovery. Check
 // the entire pack against the APK leash before pulling it toward a bank.
 export function kiteCamp(g,u,v,d,dt){

@@ -14,7 +14,7 @@ const sources=JSON.parse(read('sources.json'))
 test('both APK tiers verify their prefab, color, size tracks and decoded sprite',()=>{
   for(const [quality,lod] of [['eco',4],['standard',3],['high',3]]){
     const profile=contactLayers(quality)
-    assert.deepEqual(Object.keys(profile),[...ids.map(String),'valiant','lane2','lane3'])
+    assert.deepEqual(Object.keys(profile),[...ids.map(String),'valiant','lane2','lane3','lizard','boar','piglet','venom'])
     for(const [key,group] of Object.entries(profile)){
       const source=sources['contact/'+key+'/LOD'+lod]
       assert.ok(source.prefab.endsWith('_LOD'+lod))

@@ -28,7 +28,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {retreatPoint,pursuitHeading,kite,kiteCamp,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
+import {retreatPoint,pursuitHeading,kite,kiteCamp,campApproach,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -43,7 +43,7 @@ import {defenseHit,defenseTick,resetDefense,refreshVeil,veilBeforeHit,fearless,a
 import {walkGround} from './locomotion.js'
 import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady,meleeContacts} from './melee.js'
-import {monsterContact} from './monster-motion.js'
+import {monsterContact,lizardShot} from './monster-motion.js'
 import {skillCooldown,azureActive,azureMana} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote,considerSurrender} from './surrender.js'
@@ -86,7 +86,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {rememberVault} from './vault-shot.js'
-import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
+import {pursuit,chaseBonus,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
@@ -1468,7 +1468,7 @@ export class Match{
       (u.valiantUntil>t?.3:0)+(u.blazeUntil>t?.02*u.blaze:0)+(u.volley?.end>t?.2:0)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
-      (u.chill>t+1e-8?1-crimsonSlow(u):1)*(u.slow>t?.55:1)
+      (u.chill>t+1e-8?1-crimsonSlow(u):1)*(1-campPenalty(u,t))*(u.slow>t?.55:1)
     const activeSpeed=homeSpeed+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
       (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
@@ -1539,7 +1539,11 @@ export class Match{
         u.face=dir(u,v)
         if(t+1e-8<at)return
         u.monsterStrike=null
-        if(dist(u,v)<=u.range)this.monsterHit(u,v,damage)
+        if(dist(u,v)<=u.range){
+          const shot=u.buff==='lizard'&&lizardShot(u,v,damage,at,t)
+          if(shot)this.shots.push(shot)
+          else this.monsterHit(u,v,damage)
+        }
         return
       }
     }
@@ -1556,6 +1560,10 @@ export class Match{
     const hp=v.hp,shield=shieldTotal(v,this.time)
     this.hurt(u,v,damage,false,false,false,skill||'Basic attack')
     if(!(v.hp<hp||shieldTotal(v,this.time)<shield))return false
+    if(u.wild){
+      slowFromCamp(u,v,this.time)
+      strikeContact(this,v,u.buff)
+    }
     if(u.buff==='azure'||u.buff==='crimson'||u.buff==='tyrant'||u.buff==='overlord')
       contact(this,v,u.buff+(skill?'-smash':'-impact'))
     return true
@@ -1682,13 +1690,15 @@ export class Match{
         if(wave)u.camp=null
       }
       if(u.hero.id===538&&!invader&&this.chargeCamp(u,dt,chargeTarget===u.camp?chargeStart:null))return
-      if(!invader&&u.camp&&dist(u,u.camp)>6){
+      // Ranged junglers can start a safe pull as soon as a shot will
+      // reach. The leash check below still brings them around banks.
+      if(!invader&&u.camp&&dist(u,u.camp)>Math.max(6,attackRange(u,t))){
         // Spend the safe travel time between packs on Recovery. Waiting
         // three seconds after the last hit wastes most of a short crossing.
         if(!u.camp.boss&&u.hp<u.max*.65&&t>=u.recoveryReady&&dist(u,u.camp)>12&&
           !this.camps.some(c=>c.hp&&c.aggro===u)&&!this.heroes.some(v=>v.hp&&v.team!==u.team&&
             dist(v,u)<=12&&!this.concealed(v,u.team)))this.recover(u)
-        this.walkTo(u,u.camp,dt)
+        this.walkTo(u,campApproach(this,u,u.camp),dt)
         return
       }
     }
@@ -1848,6 +1858,7 @@ export class Match{
     heroVoice(this,u,'revive')
   }
   landShot(s){
+    if(s.venom)return this.monsterHit(s.u,s.v,s.damage)
     const t=this.time
     const v=s.v
     const before=v.hp

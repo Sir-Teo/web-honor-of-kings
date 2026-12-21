@@ -52,6 +52,22 @@ function point(model,attachment){
   throw Error('Unknown attachment '+attachment)
 }
 
+// The two halves of the lizard's jaw meet at vertices 228 and 271
+// on frame 9 of Atk1. Match the field scale for ordinary wild camps.
+export function sampleLizard(){
+  const {nodes,parts}=load('lizard'),clip=load('lizard-atk1')
+  const body=instantiate(nodes,parts,null,null,null,true)
+  body.scale.multiplyScalar(1.2)
+  const mesh=body.children.find(m=>m.isSkinnedMesh)
+  if(clip.rate!==30||clip.rows.length!==47)throw Error('Unexpected lizard attack')
+  animate(body,clip,9/30,false,true)
+  body.updateMatrixWorld(true)
+  const jaw=i=>mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld)
+  const tip=jaw(228)
+  if(tip.distanceTo(jaw(271))>.001)throw Error('Unexpected lizard jaw')
+  return [9,46,...[tip.z,tip.x,tip.y].map(v=>Number(v.toFixed(5)))]
+}
+
 // Vertex 381 sits at the muzzle throughout the forward part of Atk3.
 // Track one vertex across recoil instead of switching to the sight.
 export function sampleMuzzles(){
@@ -307,7 +323,7 @@ export function sampleStrikes(){
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
-  const origins={...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
+  const origins={...sampleOrigins(),lizardOrigin:sampleLizard(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
     dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),vaultOrigins:sampleVault(),flameOrigins:sampleAngela(),
     timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling(),judgmentOrigins:sampleJudgment()}
   for(const [key,value] of Object.entries(origins)){

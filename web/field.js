@@ -1973,6 +1973,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.restore()
     }
     for(const shot of frames.flight.shots){
+      if(shot.venom&&fx.contacts?.ready.has('venom'))continue
       if(shot.laneType&&fx.lane)continue
       if(shot.towerAt!=null&&fx.towers)continue
       if(!inSight(game,shot,player.team))continue

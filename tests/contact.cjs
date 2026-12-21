@@ -5,6 +5,9 @@ async function run(){
   const browser=await launch()
   try{
     for(const [width,height,quality,hero,key,age,count,flat] of [
+      [844,390,'standard','Arthur','lizard',.04,2,false],
+      [740,320,'eco','Arthur','lizard',.04,2,true],
+      [740,320,'eco','Arthur','boar',.04,1,true],
       [844,390,'standard','Arthur','sword',.04,1,false],
       [568,320,'eco','Arthur','valiant',.12,1,true],
       [1280,720,'high','Lian Po','punch',.14,1,false],
@@ -61,23 +64,42 @@ async function run(){
           Object.assign(u,{x:50,y:50})
           Object.assign(v,{x:53,y:50,hp:10000,max:10000,shield:0})
           const layers=contactLayers(this.settings.quality)
-          const keys=[...this.heroes.map(h=>h.hero.id),'lane2','lane3']
+          const keys=[...this.heroes.map(h=>h.hero.id),'lane2','lane3','lizard','boar','piglet','venom']
           if(keys.includes(166))keys.push('valiant')
           window.needed=[...new Set(keys.flatMap(id=>layers[id]||[]).map(l=>l.map+'.png').filter(n=>n.startsWith('contact-')))]
           // Other effects reuse impact sprites. Count their requests too.
           if(keys.includes(166)&&this.settings.quality==='eco')needed.push('contact-hammer.png')
+          if(keys.includes(174)&&this.settings.quality==='eco'&&!needed.includes('contact-punch.png'))needed.push('contact-punch.png')
           if(keys.includes(142)&&!needed.includes('contact-bolt.png'))needed.push('contact-bolt.png')
           if(key==='valiant')u.charge=10
-          this.attack(u,v)
-          for(let i=0;i<60&&!this.fx.some(f=>f.kind==='contact');i++)tick.call(this,1/60)
-          window.hit=game.fx.find(f=>f.kind==='contact')
-          window.bursts=()=>stage.children.filter(s=>s.name==='hit-contact-'+key&&s.visible)
+          if(key==='lizard'||key==='boar'){
+            const camp=this.camps.find(c=>c.buff===key)
+            this.time=30
+            this.golem(camp,0)
+            Object.assign(u,{x:camp.x+(key==='lizard'?5:2),y:camp.y})
+            camp.aggro=u
+            this.golem(camp,0)
+            this.time=camp.monsterStrike.at
+            this.golem(camp,0)
+          }else this.attack(u,v)
+          window.advanceHit=()=>{
+            for(let i=0;i<60&&!this.fx.some(f=>f.kind==='contact');i++)tick.call(this,1/60)
+            window.hit=game.fx.find(f=>f.kind==='contact')
+          }
+          window.bursts=(name=key)=>stage.children.filter(s=>s.name==='hit-contact-'+name&&s.visible)
+          if(key!=='lizard')advanceHit()
         }
       },key)
       await press('.confirm button')
+      if(key==='lizard'){
+        await page.waitForFunction(()=>window.stage&&window.bursts&&bursts('venom').length===1)
+        assert.ok(await page.evaluate(()=>!bursts().length&&bursts('venom')[0].position.y>0))
+        await page.evaluate(()=>advanceHit())
+        await page.waitForFunction(()=>!bursts('venom').length)
+      }
       // Canvas streams the spell groups independently of the impact pool.
       await page.waitForFunction(()=>window.hit&&window.groups?.contacts?.ready.has(game.player.hero.id)&&
-        game.heroes.every(u=>u.hero.id===166?groups.arthur:u.hero.id===142?groups.fire:true))
+        game.heroes.every(u=>u.hero.id===166?groups.arthur:u.hero.id===142?groups.fire:u.hero.id===174?groups.yu:true))
       assert.equal(await page.evaluate(()=>cpu),flat)
       assert.deepEqual([...loaded].sort(),(await page.evaluate(()=>needed)).sort())
       const seek=async(offset,n)=>{

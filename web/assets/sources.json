@@ -24554,5 +24554,84 @@
   "settings/attack": {
     "key": "826c407710054efa",
     "sha256": "6215ea7e12db5a7a55552f6e8a3e45fc1e6af90348cf3e9132d88cc6809330c1"
+  },
+  "contact-lizard/material": {
+    "key": "122f57ee00d46751",
+    "sha256": "2053f606e3c1ef3f314f62012dd14ee21a731c464ff868bbf4597bd019452a90"
+  },
+  "contact-lizard/texture": {
+    "key": "4ee374e81cbdb5ad",
+    "sha256": "929d99cc85efc76a5eebc539463c23130d6eb1a0de7172e968f0df23708fb035"
+  },
+  "contact-lizard.png": {
+    "key": "c574f67a77a11c39",
+    "sha256": "b1cd6d0b55b31245c3d8bf74fc91693a028da957055e1806db08705825afdd85",
+    "match": "visual"
+  },
+  "contact-boar/material": {
+    "key": "1fc85531ed66008c",
+    "sha256": "a532b93af574f7fa4325e650d496d88ae0134cd85b0d1baef2ba3c010c0228b9"
+  },
+  "contact-boar/texture": {
+    "key": "76a066e2248dd7e3",
+    "sha256": "1dd037cd1315fd37678bf6dad04f499da11bfe527e4ddb7c86cbd73f00b399c9"
+  },
+  "contact-boar.png": {
+    "key": "872e7c7ff57b87ea",
+    "sha256": "0202e5fa59a99e6ed0f6289e8152903e9fe68e6e34499884f4c750528fa9e243",
+    "match": "visual"
+  },
+  "contact-venom/material": {
+    "key": "ef7ced8d5d1d4820",
+    "sha256": "d0ac22b191e9d250c7a19977b26463b130b34e0d3731f5bdb5d04901582c30a4"
+  },
+  "contact-venom/texture": {
+    "key": "817b23447341b066",
+    "sha256": "9b01411a066898bc58dbd42a9b5886fc54d0be53d22718f2be3d33deb0568669"
+  },
+  "contact-venom.png": {
+    "key": "ae741b92fc6188f2",
+    "sha256": "b546ba0065fb496a3ea6141f84218703fc5362a019471ba9980b7450f4377034",
+    "match": "visual"
+  },
+  "contact/lizard/LOD3": {
+    "key": "4bc94b28790cca59",
+    "sha256": "889aba6ead6b1e496ee5620addbab159ab3f2bd9676f22f98876dbda89c80e2b",
+    "prefab": "PoisonLizard_hurt_01_LOD3"
+  },
+  "contact/boar/LOD3": {
+    "key": "6ab9eaa338a4ec5c",
+    "sha256": "f6d059b785fc4a82912d87f0af0c879d477259460dc2e0613827138c95e54756",
+    "prefab": "PVPMonster_VFX_Boar_Big_Hurt_01_LOD3"
+  },
+  "contact/piglet/LOD3": {
+    "key": "afdd4c9f9d5e37d7",
+    "sha256": "63343c165215456b5f015d5e36e8bd2227a9939cf6e9a28cfb0a60dcabfad815",
+    "prefab": "PVPMonster_VFX_Boar_Small_Hurt_01_LOD3"
+  },
+  "contact/venom/LOD3": {
+    "key": "c423cde816d9f520",
+    "sha256": "4f9c660aed0d523d0efcf193d66f4e15eaf1841f38fe2534f90409ef54e08733",
+    "prefab": "PoisonLizard_attack_01_LOD3"
+  },
+  "contact/lizard/LOD4": {
+    "key": "388cce18eab493ad",
+    "sha256": "57f50eeba87198fa44966e00812252afad107865323180872ddd9713f8f31e1b",
+    "prefab": "PoisonLizard_hurt_01_LOD4"
+  },
+  "contact/boar/LOD4": {
+    "key": "1703fa2b25763d96",
+    "sha256": "0c382f937a431642ccedfb01eef4f0d21a79a4e16316275ef3d74b99f0e7895b",
+    "prefab": "PVPMonster_VFX_Boar_Big_Hurt_01_LOD4"
+  },
+  "contact/piglet/LOD4": {
+    "key": "9a360389c841e772",
+    "sha256": "fc5f59d274d736223509922ea3a4cd1da60ff0adbd41b3bf0f2a9d8207bb4793",
+    "prefab": "PVPMonster_VFX_Boar_Small_Hurt_01_LOD4"
+  },
+  "contact/venom/LOD4": {
+    "key": "a1c0a137d36dd7cc",
+    "sha256": "a758dbadce126d6fa312774cea27247ac77f59ee64b9b1ba85a89bb7c920f037",
+    "prefab": "PoisonLizard_attack_01_LOD4"
   }
 }

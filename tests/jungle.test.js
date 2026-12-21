@@ -162,7 +162,8 @@ test('equally distant ranged pulls can be safe or lead the lizard across a flank
   const g=new Match(heroes[0]),c=g.camps.find(m=>m.buff==='lizard')
   g.time=30
   g.golem(c,0)
-  const side={x:c.x+5,y:c.y},along={x:c.x+5/Math.SQRT2,y:c.y+5/Math.SQRT2}
+  const d=6.8
+  const side={x:c.x+d,y:c.y},along={x:c.x+d/Math.SQRT2,y:c.y+d/Math.SQRT2}
   assert.ok(open(side.x,side.y)&&open(along.x,along.y))
   assert.equal(wouldReset(c,side),true)
   assert.equal(wouldReset(c,along),false)

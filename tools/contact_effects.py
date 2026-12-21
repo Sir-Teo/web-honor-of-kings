@@ -21,7 +21,11 @@ prefabs = {
     '184': ('caiwenji_hurt01','1faf51ebed4e8389','2e6f7dc43ccbb87d'),
     'valiant': ('XiangYu_hurt02','fa5c106868f11b8f','eb76e86dd909eb51'),
     'lane2': ('xiaobing_hurt_02','67a24764d546843a','7a76d636e8277b59'),
-    'lane3': ('xiaobing_hurt_03','40a9d9d2523fbc77','812e6a1333d80c3e')
+    'lane3': ('xiaobing_hurt_03','40a9d9d2523fbc77','812e6a1333d80c3e'),
+    'lizard': ('PoisonLizard_hurt_01','4bc94b28790cca59','388cce18eab493ad'),
+    'boar': ('PVPMonster_VFX_Boar_Big_Hurt_01','6ab9eaa338a4ec5c','1703fa2b25763d96'),
+    'piglet': ('PVPMonster_VFX_Boar_Small_Hurt_01','afdd4c9f9d5e37d7','9a360389c841e772'),
+    'venom': ('PoisonLizard_attack_01','c423cde816d9f520','a1c0a137d36dd7cc')
 }
 
 # Material, _MainTex record and visually matched stream. Two materials use
@@ -50,7 +54,10 @@ textures = {
     'bolt': ('f17a66aa830ce18d','2636b43274abdde6','6af64cb2389e0ca1'),
     'bolt-low': ('b4bb877066e3a18c','b441582ca69f7dbc','008c9ee4d2b358fe'),
     'song': ('d9c5b7b0ebf2022a','47dc390e75e1c7be','382942692abfd25b'),
-    'note': ('eec840d53cce5d86','7ca07d1baedd91a7','0c8a83005e29f687')
+    'note': ('eec840d53cce5d86','7ca07d1baedd91a7','0c8a83005e29f687'),
+    'lizard': ('122f57ee00d46751','4ee374e81cbdb5ad','c574f67a77a11c39'),
+    'boar': ('1fc85531ed66008c','76a066e2248dd7e3','872e7c7ff57b87ea'),
+    'venom': ('ef7ced8d5d1d4820','817b23447341b066','ae741b92fc6188f2')
 }
 
 def particles(p,props):
@@ -59,7 +66,8 @@ def particles(p,props):
     assert emit.rateOverTime.scalar==emit.rateOverDistance.scalar==0
     assert i.startSpeed.scalar<=.01 and not i.startSize.minMaxState and not p.startDelay.minMaxState
     life = extent(i.startLifetime)
-    data = dict(props, **gradient_keys(p),width=size_keys(size.curve,i.startSize.scalar),
+    colors = gradient_keys(p) if p.ColorModule.enabled else dict(color=[[0,1,1,1]],opacity=[[0,1]])
+    data = dict(props, **colors,width=size_keys(size.curve,i.startSize.scalar),
                 rotation=extent(i.startRotation),life=round(life[1],5))
     if size.separateAxes:
         data['length']=size_keys(size.y,i.startSizeY.scalar)

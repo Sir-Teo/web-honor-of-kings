@@ -138,7 +138,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.fire?.(hidden,visible,flight,reduced)
     fx.lane?.(visible,flight)
     fx.towers?.(visible,flight,reduced)
-    fx.contacts?.draw(visible,reduced)
+    fx.contacts?.draw(visible,reduced,flight)
     fx.smite?.(visible,reduced)
     fx.crystals?.(hidden,visible,reduced)
     fx.buffs?.(hidden,visible,reduced)

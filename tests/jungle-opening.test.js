@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes,swapBotLanes,replaceBot} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
 import {firstCamp,jungleTarget,wouldReset} from '../web/jungle.js'
-import {helpFirstBuff,kiteCamp} from '../web/bot-combat.js'
+import {helpFirstBuff,kiteCamp,campApproach} from '../web/bot-combat.js'
 
 function setup(id){
   const pick=heroes.find(h=>h.id===166)
@@ -143,4 +143,35 @@ test('a short circuit avoids doubling back from Fire Beak through mid',()=>{
   for(const c of g.camps.filter(c=>c.side===u.team&&['spiketail','bear','firebeak'].includes(c.buff)))g.golem(c,0)
   Object.assign(u,{x:50,y:78,level:4})
   assert.equal(jungleTarget(g,u).buff,'firebeak')
+})
+
+test('a support jungler crosses behind mid without turning back or abandoning a fight',()=>{
+  const {g,jungler:u}=setup(184)
+  const tower=g.defenses.find(d=>!d.team&&d.lane===1&&d.tier===2)
+  const pack=buff=>g.camps.find(c=>!c.side&&c.buff===buff)
+  const from=pack('firebeak'),to=pack('spiketail')
+  Object.assign(u,from.spawn,{level:5})
+  assert.equal(campApproach(g,u,to),tower)
+  to.aggro=u
+  assert.equal(campApproach(g,u,to),to)
+  to.aggro=null
+  tower.hp=0
+  assert.equal(campApproach(g,u,to),to)
+  tower.hp=tower.max
+  Object.assign(u,{x:45,y:56})
+  assert.equal(campApproach(g,u,to),to)
+  Object.assign(u,to.spawn)
+  assert.equal(campApproach(g,u,from),tower)
+})
+
+test('a ranged jungler opens a safe pull outside six units using actual attack reach',()=>{
+  const {g,jungler:u,c}=setup(169)
+  g.time=40
+  g.golem(c,0)
+  const delta=7/Math.SQRT2
+  Object.assign(u,{x:c.x-delta,y:c.y+delta,camp:c})
+  assert.equal(wouldReset(c,u),false)
+  g.bot(u,1/30)
+  assert.ok(g.shots.some(s=>s.u===u&&s.v===c&&s.launch))
+  assert.ok(Math.abs(dist(u,c)-7)<1e-7)
 })
