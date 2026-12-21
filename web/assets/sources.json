@@ -23874,5 +23874,189 @@
   "garuda/blessing/shield4": {
     "key": "e0b876d1f2062fd7",
     "sha256": "dc9ca4507528eb0195af4dbfbd8345487ced182e3ca951d67bc87e50e97bed16"
+  },
+  "consort-yu/vault/wind/material": {
+    "key": "1c94fda64e016d01",
+    "sha256": "81eea6ec014762979b5bcce08451ec5178588ce67cd1b3afffa25504552758bf"
+  },
+  "consort-yu/vault/wind/texture": {
+    "key": "bb58c8048987961b",
+    "sha256": "38033971afcdd476ffa11999089daf8c13e849011967003fd2b99718173e6c2e"
+  },
+  "yu-wind.png": {
+    "key": "e9cbbc341b160626",
+    "sha256": "6ea73940a27b9fe85bca4a90b40ba7d323fcdc678b5b8196d6d273134f91f8ca",
+    "match": "substitute",
+    "texture": "consort-yu/vault/wind/texture"
+  },
+  "consort-yu/vault/column/material": {
+    "key": "10d39a3bc24d6042",
+    "sha256": "af7463d03c5684264f5396665a98340830c0ff075b6eb0b9ecb85c687cafbe47"
+  },
+  "consort-yu/vault/column/texture": {
+    "key": "06fb6588147723eb",
+    "sha256": "3d500802073a2a008623c4845dedb6d01523f607ed025d717557e99094180b54"
+  },
+  "yu-column.png": {
+    "key": "df606707ad23a4e1",
+    "sha256": "5614d813b4e42651ad02ca640c9baac3b837753eb03dccb63383bb449e98bcf8",
+    "match": "substitute",
+    "texture": "consort-yu/vault/column/texture"
+  },
+  "consort-yu/vault/glow/material": {
+    "key": "2650feb0b4190f71",
+    "sha256": "4072df1034ab1db5d82fc39b5891dc6afda7681092fed87078b1c4e4c191e042"
+  },
+  "consort-yu/vault/glow/texture": {
+    "key": "4ef414641ce483cb",
+    "sha256": "8d05df65a211f088bd4eabaafbea1176319270e3294b1b43a77aaec1a0f53f05"
+  },
+  "yu-glow.png": {
+    "key": "c3945f18b13ef1d5",
+    "sha256": "32a3c7342cd9c2cc7c09fec520d73995cf717ab6c193a2d7d55203199e0b37ec",
+    "match": "substitute",
+    "texture": "consort-yu/vault/glow/texture"
+  },
+  "consort-yu/vault/smoke/material": {
+    "key": "ff39fd024d4d9d1d",
+    "sha256": "bd141b1480d2c0bb7516975d90862abb01192ee276dcaeff48c207846cc3d515"
+  },
+  "consort-yu/vault/smoke/texture": {
+    "key": "b29a7f58a0b94d5d",
+    "sha256": "67e071f89e1bcb64516d21ae088dbc58dcad0fbe169cf016cebdcab1f6abc797"
+  },
+  "yu-smoke.png": {
+    "key": "161ae35a848c28b9",
+    "sha256": "5854313aa64ba094e3d925d2d27e1b574ed7b2959aac8de3db98b7ba1e20156b",
+    "match": "substitute",
+    "texture": "consort-yu/vault/smoke/texture"
+  },
+  "consort-yu/vault/ground/material": {
+    "key": "fe1d196e6c9748b0",
+    "sha256": "8045206f298ee6158843dd8fa57fec0cbc78fa1f72bf11e46e5d042428a9126b"
+  },
+  "consort-yu/vault/ground/texture": {
+    "key": "e12c5293136866b6",
+    "sha256": "d50548bdda7d475afb6efd92a3696a597d8989f127c4682261021413e70f8c4c"
+  },
+  "yu-ground.png": {
+    "key": "4a53456258c63231",
+    "sha256": "f47b6ad14eeeff8f4e7d9f165287bd3e0e1d4b58bb3b68854492725e2d184d72",
+    "match": "substitute",
+    "texture": "consort-yu/vault/ground/texture"
+  },
+  "consort-yu/vault/arrow/material": {
+    "key": "13d873ffa1852d73",
+    "sha256": "7ee70d0029e4f4ea98c46a45a815b62488b02466b1cc6f4c261e7505c69d743e"
+  },
+  "consort-yu/vault/arrow/texture": {
+    "key": "fed427e62c36db91",
+    "sha256": "4dfcfccc478781aafea1c64c01ccea859a1220e4c63f1ca01182d6c96e2c7608"
+  },
+  "yu-arrow.png": {
+    "key": "daf4ef59489df53c",
+    "sha256": "fb5445015f26f49c8c91b6bb2cdd785cd727a15d4ef15c88731ba6076b6e210e",
+    "match": "visual",
+    "texture": "consort-yu/vault/arrow/texture"
+  },
+  "consort-yu/vault/trail/material": {
+    "key": "70b5b189e284ea5a",
+    "sha256": "42bf6c408fb8600b0be08bb53ad6937367c489c684dc89699152642474cffe0b"
+  },
+  "consort-yu/vault/trail/texture": {
+    "key": "e9e21fdf9b0361a9",
+    "sha256": "419ce39dc939a58de40c490d09fed33f48501932c0ebace00edd67d9582b2b77"
+  },
+  "yu-trail.png": {
+    "key": "8489b9bb566d4922",
+    "sha256": "2a2818b594fd03853830a34cb868062cf45516b2d2aecb21c3f82705d7894fc4",
+    "match": "visual",
+    "texture": "consort-yu/vault/trail/texture"
+  },
+  "consort-yu/vault/ray/material": {
+    "key": "670e2d04d5967780",
+    "sha256": "a43bc6f07c0fbb8535a2265a9d9bfb80cd98cc53548e1e9900618fe37e0eaa4d"
+  },
+  "consort-yu/vault/ray/texture": {
+    "key": "2392b03d914689a1",
+    "sha256": "c304cd9a46aee3ba3851c488694b48b665061cfa55f0cbcb9f604045212392e1"
+  },
+  "yu-ray.png": {
+    "key": "cad0809158358513",
+    "sha256": "29ae5d41ca5e789efbb058caf3b1f3a6b21be94cb79dc125519e4fd1a39f6c1c",
+    "match": "substitute",
+    "texture": "consort-yu/vault/ray/texture"
+  },
+  "consort-yu/vault/flash/material": {
+    "key": "f17a66aa830ce18d",
+    "sha256": "a2e0b0c5a4563cb9359ce69f61e61eefe497d22682913759915b7432212a0494"
+  },
+  "consort-yu/vault/flash/texture": {
+    "key": "2636b43274abdde6",
+    "sha256": "6e7ad1fe69086b609a6d607683c1de3332808ff9bc976ff62ba5f762227ddb8f"
+  },
+  "consort-yu/vault/flare/material": {
+    "key": "724cd8b72091e76c",
+    "sha256": "114b3fff35191e1fc0178b2a674bfa73035031b150684fdd880b2b1d51dc2914"
+  },
+  "consort-yu/vault/flare/texture": {
+    "key": "f3848775c16c4de5",
+    "sha256": "b09552d21cbe9f6dd59e81ad454c8f71957a7f2eac17d07b0c3e679eccab79e8"
+  },
+  "consort-yu/vault/jump3": {
+    "key": "18d9c998cac285d0",
+    "sha256": "0cd6d49de482b16c8290ac77c8597d6aa3be6ef15a3ecd8e93c5c03bc4fa8e2a"
+  },
+  "consort-yu/vault/wind/mesh": {
+    "key": "e5f90313170ff7bc",
+    "sha256": "f77ebb7e8551016fc6fca350aba3a0c1fabfe932dc1513117a21f598d08586e7"
+  },
+  "consort-yu/vault/jump4": {
+    "key": "369dc6eca4b6db5f",
+    "sha256": "5aa579b09dc2731895cb4867225eb3fc34e660bd40ca7d024b2f36bddb3eaf80"
+  },
+  "consort-yu/vault/contact3": {
+    "key": "4684b64454c48a46",
+    "sha256": "d340f5afcbed8dd2529e919c41d0853a6b5f14632476819c4bd54bb04569f8f6"
+  },
+  "consort-yu/vault/smoke/mesh": {
+    "key": "8c8f4be25ef59a9d",
+    "sha256": "761f34b862f3f6e20b4c3d43c098b6e33d28043c0d9fd067b2c3da1598b49ae3"
+  },
+  "consort-yu/vault/contact4": {
+    "key": "45d267f8377460ff",
+    "sha256": "87957b2ec35a1e25db77784d2d0e5623b418246d3e5dd3eaf49de33408e4faaf"
+  },
+  "consort-yu/vault/flight3": {
+    "key": "a0eb83d6f25c7f0a",
+    "sha256": "829f33b30ef273c6b8311abc823a554e6527b6c349224a09a31624fcad584845"
+  },
+  "consort-yu/vault/arrow/mesh": {
+    "key": "292fa6165bb71ea6",
+    "sha256": "de8b5f8c86faf04bbc106cd96176adc1b067667c4a739b3eb15a22cc0151bcd2"
+  },
+  "consort-yu/vault/flight4": {
+    "key": "beb244e32c4e2e79",
+    "sha256": "1c0a561a979649f43fd8395119524e8a126edb32f5bf9ba71e7c31cfb3052848"
+  },
+  "consort-yu/vault/impact3": {
+    "key": "71f3542103a8a824",
+    "sha256": "06b4d9a261667d48c133393fff3b6c9b3121f6bf00fd3dd9149d538b7dafa2d1"
+  },
+  "consort-yu/vault/ray/mesh": {
+    "key": "296e84c45b0491b4",
+    "sha256": "ef6daf855814e7c01a2ccf17becd98ee2f766c75e6baa57cb97b3f967c3dc8bb"
+  },
+  "consort-yu/vault/impact4": {
+    "key": "e8d5c1fcfabefd22",
+    "sha256": "2092bc1b7007a357a1cd53fcb917f944d039d222b95a486683ce31ee7026f585"
+  },
+  "consort-yu/vault/controller": {
+    "key": "d514d69667fe2519",
+    "sha256": "2b3fecfedde2f5349d1a0c0ffebc0a1701f77af54e0128a6f96faf16dc4d4fc0"
+  },
+  "consort-yu/vault/clip": {
+    "key": "4fa533a03da9a21a",
+    "sha256": "524cb7945b7c7906feb3d7bea93fc277e3fa35e839a2e5dc0c77fe4a044aee2a"
   }
 }
