@@ -22,6 +22,7 @@ from ban_pick import export_ban_pick
 from team_stage import export_team_stage
 from added_skill import export_added_skill
 from loading import export_loading
+from surrender import export_surrender
 from kill_notify import export_kill_notify
 from end_banner import export_end_banner
 from settlement import export_settlement
@@ -682,6 +683,7 @@ def export_field():
     export_team_stage()
     export_added_skill()
     export_loading()
+    export_surrender()
     export_kill_notify()
     export_end_banner()
     export_settlement()

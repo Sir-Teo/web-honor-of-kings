@@ -23414,5 +23414,119 @@
   "battle/cheer/clip": {
     "key": "6a213d0478944fdf",
     "sha256": "7c1ff9ea7e87f6da3fde6a2db6ff80ac7fc9f055918c2f993d7c48a677d738e6"
+  },
+  "surrender/settings": {
+    "key": "0d31b1e3bfbe72ab",
+    "sha256": "90cf066eebaa5ad030e691110928c4c42748e6521961bd427ca24dda470937c8"
+  },
+  "surrender/Form_Surrender": {
+    "key": "d2e3e51040ef8081",
+    "sha256": "c07120a74f3e129cbed16fbc2662b51257762f1bb0f318281cf2e763d43bf5a9"
+  },
+  "surrender/atlas": {
+    "key": "c00b04b6922498ec",
+    "sha256": "02ab40f3f621c34114089169abeff630206d238fe7b42af663702194ca3940bb"
+  },
+  "surrender/pixels": {
+    "key": "baf0ec2c681f72ff",
+    "sha256": "7cc8984fe52119f63937bbd8ddaacf44122c098953fb52611b926248b17a9d99",
+    "match": "visual"
+  },
+  "vote-panel.png": {
+    "atlas": "surrender/pixels",
+    "rect": [
+      2021,
+      606,
+      2041,
+      626
+    ],
+    "sprite": "GolbalF_ram_eQiPoa1",
+    "asset": "Global_Frame_QiPao1",
+    "border": [
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "vote-compact.png": {
+    "atlas": "surrender/pixels",
+    "rect": [
+      1396,
+      38,
+      1408,
+      50
+    ],
+    "sprite": "BtatleB_g_TuoXiagnBg",
+    "asset": "Battle_Bg_TouXiangBg",
+    "border": [
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "vote-button.png": {
+    "atlas": "surrender/pixels",
+    "rect": [
+      1279,
+      48,
+      1291,
+      60
+    ],
+    "sprite": "BtatleB_tn_eMnuBnt",
+    "asset": "Battle_Btn_MenuBtn",
+    "border": [
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "vote-arrow.png": {
+    "atlas": "surrender/pixels",
+    "rect": [
+      1455,
+      241,
+      1466,
+      261
+    ],
+    "sprite": "BtatleI_mg_iJanTuo",
+    "asset": "Battle_Img_JianTou",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "vote-cheer.png": {
+    "atlas": "surrender/pixels",
+    "rect": [
+      719,
+      218,
+      753,
+      252
+    ],
+    "sprite": "BtatleI_conP_uncLhine",
+    "asset": "Battle_Icon_PunchLine",
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "surrender/Surrender_tosmall": {
+    "key": "0f12e7b97d9f4673",
+    "sha256": "83bdceb0ad3dd9afdc4f60f03996cffe1d88f90cf12c5257c07f242738605068"
+  },
+  "surrender/BtnAutoReject_Display": {
+    "key": "f86889e16a09102a",
+    "sha256": "bec7c93ea1faa2c1820d0ab1a7eecbb0170e04c12f53862048b38e787ad4e5a1"
+  },
+  "surrender/BtnAutoReject_Hide": {
+    "key": "be742a086cb5e5a2",
+    "sha256": "1a93720bc48bd48d19156e9de23fd5402fb7f3ecb592dea329898890907e1fd4"
   }
 }
