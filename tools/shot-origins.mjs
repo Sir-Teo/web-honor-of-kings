@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
+import {angelaActions} from '../web/assets/angela-actions.js'
 import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
 import {consortYuActions} from '../web/assets/consort-yu-actions.js'
@@ -278,8 +279,7 @@ export function sampleVault(){
   }))
 }
 
-// MeiLin's spellbook is Prop1 in both cast clips. Preserve the existing
-// 120 ms windup and 40 ms stagger, sampling between the 30 Hz poses.
+// Sample MeiLin's Prop1 at the motion or launch event for each spell.
 export function sampleAngela(){
   const {nodes,parts}=load(142)
   const model=instantiate(nodes,parts,null,null,null,true)
@@ -288,7 +288,9 @@ export function sampleAngela(){
   return [1,2].map(slot=>{
     const clip=motion(142,'Spell'+slot)
     if(clip.rate!==30||clip.rows.length!==36-slot)throw Error('Unexpected Angela Spell'+slot)
-    return (slot===1?[3.6,4.8,6]:[3.6]).map(frame=>{
+    const path=slot===1?angelaActions.barrage:angelaActions.cinders
+    return Array.from({length:slot===1?3:1},()=>{
+      const frame=path.release*clip.rate/1000
       animate(model,clip,frame/clip.rate,false,true)
       const {x,y,z}=book.getWorldPosition(new Vector3())
       if(z<1.2||z>1.5)throw Error('Unexpected book position')

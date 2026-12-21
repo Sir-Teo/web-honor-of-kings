@@ -1,3 +1,4 @@
+import {cinderPoint} from './angela-path.js'
 import {beamGuard,beamActive} from './beam.js'
 import {rangedPoint,rangedHeight} from './ranged.js'
 import * as T from './lib/three.module.min.js'
@@ -43,7 +44,8 @@ export async function flameModels(scene,game,camera){
       orb(p.x,p.height,p.y,p.age,p.slot?2.6:1.38,camera.quaternion,reduced,p.v)
     for(const c of game.cinders){
       if(!visible(c)||!inSight(game,c,team))continue
-      vortex(c.x,c.y,flight.time-c.start,1,reduced)
+      const point=cinderPoint(c,flight.time)
+      vortex(point.x,point.y,flight.time-c.start,c.radius/3,reduced)
     }
     for(const u of game.heroes){
       if(hidden.has(u)||!u.hp)continue

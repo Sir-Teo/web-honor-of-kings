@@ -2,8 +2,9 @@ import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
+import {firePath,cinderPath,fireContact,cinderPoint} from './angela-path.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
+import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
@@ -186,7 +187,7 @@ export function inPosition(u,v,d,i,reach=u.range){
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
   if(id===106&&i===2&&(!v.hero||d>11))return false
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
-  if(id===118&&i!==1)return d<=shape(u.hero,i).reach
+  if(id===142||id===118&&i!==1)return d<=shape(u.hero,i).reach
   if(id===169&&!i)return d<=reach
   if(id===167&&i===2||id===129&&i===1||id===105&&i===1||
      id===166&&i===1||id===123&&i!==2){
@@ -240,7 +241,7 @@ const timing={
   112:[[blowfish.delay],[rocketWindup,rocketContact]],
   117:[null,[shockAndAwe.delay]],
   118:[[timeBomb.release,timeBomb.speed,timeBomb.front],null,[timeLapse.release,timeLapse.speed,timeLapse.front]],
-  142:[[flameRelease(0),fireSpeed],[flameRelease(1),cinderSpeed]],
+  142:[[flameRelease(0),fireContact,firePath.front+firePath.forward],[flameRelease(1),cinderPath.speed,cinderPath.front]],
   152:[null,[.85]],
   153:[null,[slingRelease,daggerSpeed]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
@@ -264,6 +265,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   let distance=d,point
   for(let step=0;step<(speed||wave?2:1);step++){
     const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
+      speed===fireContact?fireContact(null,distance-shot[2]):
       speed===rocketContact?rocketContact(null,distance-rocketBox.front):
       wave?soulTime(distance/wave):speed?Math.max(0,distance-(shot[2]??0))/speed:0
     const seconds=delay+flight
@@ -291,14 +293,15 @@ export function evadeCinders(g,u,dt){
     if(c.u.team===u.team||c.ticks>=cinderPulses)continue
     const last=c.start+(cinderPulses-1)*cinderInterval
     if(u.invulnerable>last||u.recall&&u.recall<c.start+c.ticks*cinderInterval)continue
-    const gap=dist(c,u)-c.radius
+    const point=cinderPoint(c,c.start+c.ticks*cinderInterval)
+    const gap=dist(point,u)-c.radius
     if(gap>.4||!inSight(g,c,u.team))continue
     if(!(c.first===u&&g.time-c.start>=reactionTime(g,u))&&!reacted(g,u,c,dt))continue
     if(gap>.1)return !u.recall&&!u.retreat
     if(u.cinderExit?.zone!==c||u.cinderExit.check<=g.time){
       const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
         w.team!==u.team&&imminent(g,u,w)&&dist(p,w)<=w.radius&&inSight(g,w,u.team))
-      const heading=escapeHeading(u,null,c,unsafe)
+      const heading=escapeHeading(u,null,{x:point.x,y:point.y,radius:c.radius},unsafe)
       u.cinderExit={zone:c,heading,check:g.time+.2}
     }
     const v=u.cinderExit.heading
@@ -460,7 +463,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
-  for(const p of g.fireballs)watch(p,p.slow?cinderSpeed:fireSpeed,p.width)
+  for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,{radius:p.width,front:p.front},true)
   for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,waveContact,p.width)
   for(const p of g.oakBolts){
     const {reach,width}=shape(p.u.hero,0)

@@ -112,7 +112,7 @@ test('Wukong blocks a control spell and spends a mark on his leap attack',()=>{
   Object.assign(mage,{x:53,y:50})
   g.cast(p,0)
   g.cast(mage,1,{x:-1,y:0})
-  g.bot=()=>{};g.wave=Infinity;g.tick(.28)
+  g.bot=()=>{};g.wave=Infinity;g.tick(.36)
   assert.equal(p.hp,p.max)
   assert.equal(p.stun,0)
   assert.ok(p.shield>0)

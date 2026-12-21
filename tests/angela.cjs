@@ -52,6 +52,38 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      // Hold the simulation between commands so all five initial directions
+      // can be inspected before a projectile hits anything.
+      await p.evaluate(()=>window.freeze=true)
+      const session=hasTouch&&await p.context().newCDPSession(p)
+      const focus=[]
+      for(const long of [false,true]){
+        if(hasTouch){
+          const button=await p.locator('.spell.s0').boundingBox()
+          const point={x:button.x+button.width/2,y:button.y+button.height/2,id:1}
+          const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+          await send('touchStart',point)
+          await send('touchMove',{...point,x:point.x-button.width*(long?1.08:.45)})
+          await p.waitForFunction(()=>game.input.preview?.fraction>0)
+          await send('touchEnd')
+        }else{
+          await p.mouse.move(width*(long?.72:.55),height*.5)
+          await cast(0)
+        }
+        focus.push(await p.evaluate(()=>{
+          const b=game.fireballs.find(b=>b.lane===2)
+          if(!b)throw Error('No barrage after aim')
+          const {x,y}=b.axis
+          const distance=-2-2*(x*b.v.x+y*b.v.y)/(x*b.v.y-y*b.v.x)
+          game.fireballs.length=0
+          game.player.cd[0]=0
+          game.player.busy=0
+          game.player.mana=game.player.maxMana
+          return distance
+        }))
+      }
+      assert.ok(focus[0]>0&&focus[0]<focus[1]&&focus[1]<=9.001,focus)
+      await p.evaluate(()=>window.freeze=false)
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(1)
       await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time&&window.mark===0)
@@ -70,7 +102,6 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angela'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_qiu01_RM').visible))
       const stick=await p.locator('#stick').boundingBox()
-      const session=hasTouch&&await p.context().newCDPSession(p)
       if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{
         x:stick.x+stick.width/2,y:stick.y+stick.height*.15,id:1
       }]})
@@ -134,7 +165,7 @@ async function run(){
         return !u.beam&&u.x<49.5&&u.indomitable>game.time&&shell.visible&&
           Math.abs(shell.position.x-u.x)<.01&&!stage.getObjectByName('anqila_van_01').visible
       })
-      await p.evaluate(()=>{for(let n=0;n<70;n++)advance(1/30)})
+      await p.evaluate(()=>{for(let n=0;n<76;n++)advance(1/30)})
       await p.waitForFunction(()=>!game.player.shield&&!stage.getObjectByName('anqila_qiu01_RM').visible)
       await press('#pause')
       assert.match(await p.innerText('.abilityList'),/per pulse/)

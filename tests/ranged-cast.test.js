@@ -33,8 +33,8 @@ test('all 44 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    const marksman=id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
-    assert.equal(u.busy,marksman??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
+    const recovery=id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    assert.equal(u.busy,recovery??(id===117?(i?.95:.3):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)

@@ -167,7 +167,7 @@ test('a blocked skill only plays the cast, and a sustained beam limits repeat hi
   assert.deepEqual(cues,['142-0'])
   g.cast(u,2,{x:1,y:0})
   // The 450 ms sound cooldown permits every other 250 ms strike.
-  advance(63)
+  advance(70)
   assert.equal(cues.filter(key=>key==='142-beam').length,5)
   advance(30)
   assert.equal(cues.filter(key=>key==='142-beam').length,6)

@@ -3,8 +3,7 @@ import {shape} from './aim.js'
 import {canUseCommon,commonSkills,flashLanding} from './common.js'
 
 // The supported casts each have their own contact or launch clock.
-// Bolts with a homing target keep their lock. Angela's five projectiles
-// can be on opposite sides of a release boundary on the same tick.
+// Bolts with a homing target keep their lock. All five fireballs turn together.
 const drawing=(s,u)=>s.u===u&&s.drawing&&s.sourceLife===u.life&&!s.i
 const drawnShot=(slot,key)=>({slot,key,active:(g,u)=>g[key].some(s=>drawing(s,u))})
 const flame=slot=>({slot,active:(g,u)=>g.fireballs.some(p=>

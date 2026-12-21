@@ -1,3 +1,4 @@
+import {cinderPoint} from './angela-path.js'
 import {noteTrailLife,replayTrail} from './note-trail.js'
 import {floor as frameIndex} from './replay-motion.js'
 
@@ -107,6 +108,7 @@ export function spellRecorder(units){
 function position(path,time,floor){
   const {key,props,points:p}=path
   const s={...props},keys=motion[key]
+  if(key==='cinders')return Object.assign(s,cinderPoint(s,time))
   if(!keys.length)return s
   const age=time-path.at,stride=keys.length+1
   const j=floor(p,age,stride),dt=p[j+stride]-p[j]
@@ -221,7 +223,7 @@ export function spellPlayback(game,units,paths=[],end,floor){
     for(const {active,points} of trails.values()){
       if(!active&&points.length>1&&t-points.at(-1).t<noteTrailLife)game.noteTails.push({trail:points})
     }
-    // Angela's five lanes are created left to right but launch center first.
+    // Preserve lane order when seeking across the volley release.
     if(game.fireballs.length>1)game.fireballs.sort((a,b)=>a.lane-b.lane)
   }
 }

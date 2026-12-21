@@ -163,7 +163,7 @@ test('Angela passes through a wave, stops at the first hero and reduces repeat d
   p.level=1;p.ranks[0]=1
   assert.ok(g.cast(p,0))
   g.bot=()=>{};g.wave=Infinity
-  for(let i=0;i<14;i++)g.tick(1/30)
+  for(let i=0;i<27;i++)g.tick(1/30)
   assert.equal(wave.hp,4000-(280+4*84+10*10))
   assert.equal(behind.hp,4000)
   assert.equal(e.burning,5)
@@ -180,7 +180,7 @@ test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
   e.shroud=1
   assert.ok(g.cast(p,0))
   g.bot=()=>{};g.wave=Infinity
-  for(let i=0;i<14;i++)g.tick(1/30)
+  for(let i=0;i<27;i++)g.tick(1/30)
   assert.ok(!p.blaze)
   assert.ok(!e.burning)
   Object.assign(p,{blaze:10,blazeUntil:2})
@@ -188,7 +188,7 @@ test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
   g.time=6
   assert.ok(g.cast(p,0))
   g.bot=()=>{};g.wave=Infinity
-  for(let i=0;i<14;i++)g.tick(1/30)
+  for(let i=0;i<27;i++)g.tick(1/30)
   assert.equal(p.blaze,5)
   assert.equal(e.burning,5)
 })
@@ -238,13 +238,13 @@ test('Chaos Cinders stops at the first minion and hits enemies entering the vort
   g.cast(p,1,{x:1,y:0})
   g.tick(.2)
   assert.equal(hits.length,0)
-  g.tick(.1)
+  g.tick(.23)
   assert.equal(g.fireballs.length,0)
-  assert.equal(g.cinders[0].x,54)
+  assert.equal(g.cinders[0].x,53.25)
   assert.equal(wave.stun,g.time+1)
   assert.equal(wave.cinderRate,.6)
   assert.deepEqual(hits,[[54,270]])
-  e.x=56;wave.y=58
+  e.x=55.9;wave.y=58
   g.tick(.5)
   assert.equal(e.stun,0)
   assert.equal(e.cinderSlow,g.time+1.5)
@@ -260,11 +260,11 @@ test('Chaos Cinders forms a vortex at maximum range on a miss',()=>{
   e.y=60
   p.ranks[1]=1
   g.cast(p,1,{x:1,y:0})
-  g.tick(.8)
-  assert.equal(g.cinders[0].x,64)
+  g.tick(.9)
+  assert.equal(g.cinders[0].x,60)
   assert.equal(g.cinders[0].y,50)
   assert.ok(!p.blaze)
-  e.x=64;e.y=50;e.stun=0
+  e.x=60;e.y=50;e.stun=0
   g.tick(.5)
   assert.equal(e.stun,0)
   assert.equal(e.burning,1)
@@ -399,14 +399,14 @@ test('Whirlwind switches from warning to vortex on launch and cancels on death d
   }
 })
 
-test('Angela loses unreleased fireballs at defeat, including the last pair of a staggered cast',()=>{
-  for(const [delay,count] of [[.1,0],[.14,1],[.18,3],[.21,5]]){
+test('defeat cancels the whole barrage until its shared release frame',()=>{
+  for(const [delay,count] of [[.1,0],[.199,0],[.2,5],[.21,5]]){
     const {g,p,e}=duel(142)
     g.bot=g.defend=()=>{};g.wave=Infinity
     g.cast(p,0,{x:1,y:0})
     g.tick(delay)
     g.hurt(e,p,1e6,false,true)
-    g.tick(.45)
+    g.tick(.8)
     assert.equal(g.fireballs.length,0)
     assert.equal(e.burning||0,count)
     assert.equal(p.hp,0)
@@ -425,7 +425,7 @@ test('a flying Chaos Cinders can stun after defeat and all six pulses use cast-t
   assert.equal(g.cinders.length,0)
   g.hurt(e,p,1e6,false,true)
   p.magic=900
-  g.tick(.25)
+  g.tick(.37)
   assert.equal(g.cinders.length,1)
   assert.equal(e.stun,g.time+1)
   assert.equal(e.burning,1)
@@ -443,7 +443,7 @@ test('a lingering vortex can trade kills but a defeated Angela cannot keep chann
   const {g,p,e}=duel(142)
   g.bot=g.defend=()=>{};g.wave=Infinity
   g.cast(p,1,{x:1,y:0})
-  g.tick(.5)
+  g.tick(.57)
   assert.equal(g.cinders[0].ticks,1)
   g.cast(p,2,{x:1,y:0})
   assert.ok(p.beam>g.time)
@@ -464,7 +464,7 @@ test('a pre-revival vortex still affects new entrants without giving the new lif
   const {g,p,e}=duel(142)
   g.bot=g.defend=()=>{};g.wave=Infinity
   g.cast(p,1,{x:1,y:0})
-  g.tick(.5)
+  g.tick(.57)
   g.hurt(e,p,1e6,false,true)
   const newcomer=g.heroes[6]
   Object.assign(newcomer,{x:e.x,y:e.y})

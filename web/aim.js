@@ -1,3 +1,4 @@
+import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
 import {destination,slashReach} from './lu-bu.js'
@@ -38,7 +39,8 @@ const kits={
   114:[self(3),clawShape,self(5)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),sector(8),{...area(6),snap:destination}],
-  142:[line(15,2.4),line(14,1.6),line(beamReach,beamWidth)],
+  142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
+    line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
   152:[area(3.6),area(3.5),area(6)],
   153:[self(4.5),line(14,1.4),line(9,2)],
   166:[dash(4),self(5),area(5)],
@@ -138,6 +140,17 @@ export function indicators(sprites){
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='sector'){
         paintFootprint(ctx,sprites,spec===clawShape?'sector120':'sector180',0,0,r)
+      }else if(spec===kits[142][0]){
+        const focus=fireFocus(aim)
+        image('range',focus-w,-w,2*w,2*w)
+        for(const lane of firePath.offsets){
+          ctx.save()
+          ctx.globalAlpha*=lane?.55:.95
+          ctx.translate(firePath.forward,lane)
+          ctx.rotate(fireAngle(lane,focus))
+          image('arrow',0,-.32,firePath.distance+firePath.front,.64)
+          ctx.restore()
+        }
       }else if(spec===airSupport){
         const start=spec.offset
         image('range',start-w,-w,2*w,2*w)

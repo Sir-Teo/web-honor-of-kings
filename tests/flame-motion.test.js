@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flameOrigins} from '../web/assets/shot-origins.js'
 import {sampleAngela} from '../tools/shot-origins.mjs'
+import {fireStep,fireDistance,fireContact} from '../web/angela-path.js'
 import {flamePoint,flameFrame,flameRelease} from '../web/angela.js'
 import {Mesh} from '../web/lib/three.module.min.js'
 import {cinderLayers,drawBeamGuard} from '../web/flame-layers.js'
@@ -24,8 +25,8 @@ function cast(slot,v={x:1,y:0}){
 
 test('both spells leave Prop1 at the corresponding Spell1 and Spell2 poses in every direction',()=>{
   assert.deepEqual(flameOrigins,sampleAngela())
-  assert.deepEqual([0,1,2].map(i=>flameRelease(0,i)),[.12,.16,.2])
-  assert.equal(flameRelease(1),.12)
+  assert.deepEqual([0,1,2].map(i=>flameRelease(0,i)),[.2,.2,.2])
+  assert.equal(flameRelease(1),.2)
   for(const v of [{x:1,y:0},{x:0,y:-1},{x:.6,y:-.8}]){
     for(const slot of [0,1]){
       const g=cast(slot,v),u=g.player
@@ -37,7 +38,7 @@ test('both spells leave Prop1 at the corresponding Spell1 and Spell2 poses in ev
         close((p.x-u.x)*v.y-(p.y-u.y)*v.x,side)
         close(p.height,height+fieldLift)
         close(b.release,g.time+flameRelease(slot,b.lane))
-        assert.deepEqual(flamePoint({...b,left:b.reach-3}),{x:b.x,y:b.y,height:1.2})
+        assert.deepEqual(flamePoint({...b,left:b.reach-3}),{x:b.x,y:b.y,height:1})
       }
     }
   }
@@ -83,13 +84,13 @@ test('subframes stop at the first visible blocking unit without applying damage 
     const g=cast(slot)
     const b=g.fireballs.find(p=>!p.lane)
     Object.assign(b,{x:50,left:b.reach-5,launched:true})
-    const wave=g.add(1,'minion',{x:50.1,y:50},2000,0,1)
-    const hero=Object.assign(g.heroes[5],{x:50.5,y:50})
+    const wave=g.add(1,'minion',{x:slot?50.85:50.1,y:50},2000,0,1)
+    const hero=Object.assign(g.heroes[5],{x:slot?51:50.5,y:50})
     const hp=hero.hp
     const sample=(...hidden)=>flameFrame(g,b,1/30,.5,new Set(hidden))
-    close(sample().x,slot?50.05:50.25)
-    close(sample(wave).x,50.25)
-    close(sample(hero,wave).x,50+(slot?23:31)/60)
+    close(sample().x,slot?50.05:50.125)
+    close(sample(wave).x,50.125)
+    close(sample(hero,wave).x,50+(slot?14.5/60:fireStep(5,1/60)))
     assert.equal(hero.hp,hp)
     assert.equal(wave.hp,2000)
     assert.equal(b.x,50)
@@ -107,14 +108,14 @@ test('high refresh frames interpolate only released fireballs and respect team s
     view.project(()=>true)
     return view.flight.fireballs
   }
-  for(let i=0;i<3;i++)step()
+  for(let i=0;i<5;i++)step()
   assert.equal(sample(.032).length,0)
-  for(const count of [1,3,5]){
+  for(const count of [5,5,5]){
     step()
     for(const hz of [60,90,120]){
       const projected=sample(1/hz)
       assert.equal(projected.length,count)
-      close(projected.find(p=>!p.lane).age,g.time-.12+1/hz)
+      close(projected.find(p=>!p.lane).age,g.time-.2+1/hz)
     }
   }
   g.units=[g.player]
@@ -149,4 +150,47 @@ test('both MeiLin shields delay the shell, and reduced motion holds the low-tier
   const still=draw('eco',.6,true).rim
   close(still.quaternion.angleTo(draw('eco',1.6,true).rim.quaternion),0)
   close(still.quaternion.angleTo(rim.quaternion),.5*.872665)
+})
+
+test('cursor distance and touch drag select the same focal point on all five accelerating tracks',()=>{
+  for(const [aim,focus] of [[{distance:3},3],[{fraction:1/3},3],[{distance:20},9],[{fraction:1},9]]){
+    const g=cast(0,{x:1,y:0,...aim})
+    g.tick(.199)
+    assert.ok(g.fireballs.every(p=>!p.launched))
+    g.tick(.001)
+    assert.deepEqual(g.fireballs.map(p=>p.lane).sort((a,b)=>a-b),[-2,-1,0,1,2])
+    for(const p of g.fireballs){
+      assert.ok(p.launched)
+      close(p.x,43)
+      close(p.y,50+p.lane)
+      const travel=Math.hypot(focus+2,p.lane)
+      close(p.x+p.v.x*travel,45+focus)
+      close(p.y+p.v.y*travel,50)
+      close(fireDistance(fireContact(p,travel)),travel)
+    }
+    g.tick(.4)
+    const center=g.fireballs.find(p=>p.lane===0)
+    close(center.x,43+13*.4+10*.4**2)
+    close(fireContact(center,13*.6+10*.6**2-(center.x-43)),.2)
+    g.tick(.257)
+    assert.equal(g.fireballs.length,5)
+    g.tick(.001)
+    assert.equal(g.fireballs.length,0)
+  }
+})
+
+test('each Chaos Cinders pulse uses its own moving center even when a step crosses several pulses',()=>{
+  const g=cast(1)
+  g.tick(.89)
+  const c=g.cinders[0]
+  close(c.x,55)
+  close(c.radius,2.2)
+  const trailing=g.add(1,'minion',{x:53.4,y:50},9000,0,0)
+  const leading=g.add(1,'minion',{x:59,y:50},9000,0,0)
+  const hits=[]
+  c.hit=unit=>{hits.push(unit)}
+  g.tick(2.51)
+  close(c.x,57.51)
+  assert.equal(c.ticks,6)
+  assert.deepEqual(hits.map(u=>u.x),[trailing.x,leading.x,leading.x])
 })

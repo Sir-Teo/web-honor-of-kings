@@ -1,3 +1,4 @@
+import {cinderPoint,cinderPath} from './angela-path.js'
 import {beamActive} from './beam.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
@@ -57,10 +58,10 @@ export function flameEffects(ctx,elevation){
       if(!inSight(game,c,team))continue
       const elapsed=flight.time-c.start
       ctx.save()
-      ctx.translate(...screen(c))
-      ctx.scale(s,s*aspect)
+      ctx.translate(...screen(cinderPoint(c,flight.time)))
+      ctx.scale(s*c.radius/3,s*aspect*c.radius/3)
       if(!reduced)ctx.rotate(elapsed*3.4)
-      ctx.globalAlpha=Math.max(0,Math.min(1,(3-elapsed)*4))
+      ctx.globalAlpha=Math.max(0,Math.min(1,(cinderPath.duration-elapsed)*4))
       if(modeled)ctx.globalAlpha*=.38
       sprite(core,3.45)
       if(modeled){ctx.restore();continue}

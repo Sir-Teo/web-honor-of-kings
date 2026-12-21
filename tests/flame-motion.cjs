@@ -35,7 +35,7 @@ async function run(){
           return {gap:Math.min(...orbs.map(o=>pos(o).distanceTo(book))),count:orbs.length,
             halos:active('Glow_CPyc_fsw_011').length,ring:!!ring,scroll:ring?.material.map.offset.x,
             funnel:!!active('anqila_xuanfeng_a_RM').length,burst:!!active('baolie_van_01').length,
-            core:!!active('MeiLin vortex core').length,
+            core:!!active('MeiLin vortex core').length,coreX:active('MeiLin vortex core')[0]?.position.x,
             shell:active('anqila_qiu01_RM')[0]?.scale.x,
             rim:active('anqila_qiu02_RM')[0]?.quaternion.z,
             beam:!!active('anqila_van_01').length}
@@ -85,17 +85,17 @@ async function run(){
       await p.evaluate(()=>window.sample=.11)
       await press('.skills button[title="Scorching Barrage"]')
       assert.equal((await stage(.11)).count,0)
-      released(await stage(.12),1)
-      released(await stage(.16),3)
+      assert.equal((await stage(.12)).count,0)
+      assert.equal((await stage(.16)).count,0)
       released(await stage(.2),5)
       assert.equal((await stage(.28)).count,5)
       await capture('preview')
-      assert.equal((await stage(.72)).count,0)
+      assert.equal((await stage(.87)).count,0)
       await p.evaluate(()=>window.sample=.12)
       await press('.skills button[title="Chaos Cinders"]')
-      released(await stage(.12,1),1)
-      vortex(await stage(.82,1),true)
-      vortex(await stage(1.12,1),false)
+      released(await stage(.2,1),1)
+      vortex(await stage(.94,1),true)
+      vortex(await stage(1.29,1),false)
       await capture('preview-cinders')
       vortex(await stage(1.4,1),false)
       assert.equal((await stage(3.8,1)).core,false)
@@ -127,21 +127,22 @@ async function run(){
         return p.evaluate(()=>flameState(battle.model,battle.scene))
       }
       assert.equal((await step(3)).count,0)
-      assert.equal((await step(1)).count,1)
-      assert.equal((await step(1)).count,3)
+      assert.equal((await step(1)).count,0)
+      assert.equal((await step(1)).count,0)
       released(await step(1),5)
       assert.equal((await step(2)).count,5)
       await capture('flight')
-      assert.equal((await step(15)).count,0)
+      assert.equal((await step(19)).count,0)
       assert.ok(await p.evaluate(()=>{
         Object.assign(game.heroes[5],{x:game.player.x+6,y:50,hp:9000,max:9000,shield:0})
         return game.cast(game.player,1,{x:1,y:0})
       }))
-      vortex(await step(14),true)
+      vortex(await step(18),true)
       const active=await step(10)
       vortex(active,false)
       await capture('vortex')
       const later=await step(6)
+      assert.ok(Math.abs(later.coreX-active.coreX-.2)<.04,[active.coreX,later.coreX])
       assert.equal(active.scroll!==later.scroll,full&&!reduced)
       const end=await step(80)
       assert.ok(!end.core&&!end.ring&&!end.funnel)
@@ -157,7 +158,7 @@ async function run(){
       const guard=await step(18)
       const channel=await p.evaluate(()=>window.beamPose)
       assert.equal(channel.a,'Spell3_2')
-      assert.ok(Math.abs(channel.elapsed-(27/30-.8))<1e-6)
+      assert.ok(Math.abs(channel.frame-18*(27/30-.8)/.4)<1e-6)
       assert.ok(guard.beam&&Math.abs(guard.shell-2.7*1.33)<1e-5)
       assert.equal(guard.rim!=null,!full)
       await capture('guard')

@@ -1443,7 +1443,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         g.input.castTarget=result.target
         g.input.dashPath=!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
         g.input.castError=result.error
-        g.input.preview=result.error?p.face:!result.aim&&g.input.shape.kind==='area'
+        g.input.preview=result.error?p.face:!result.aim&&(g.input.shape.kind==='area'||pick.id===142&&previewSlot===0)
           ?{...result.v,distance:result.range}:result.aim||result.v
       }
       g.input.collision=settings.collisionWarning&&!g.input.cancel&&!g.input.castError

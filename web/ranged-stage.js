@@ -7,11 +7,11 @@ import {drawAfterglow} from './afterglow.js'
 import {sunRelease} from './hou-yi.js'
 import {sunOrigin,flameOrigins} from './assets/shot-origins.js'
 import {flameRelease} from './angela.js'
-import {fireSpeed,cinderSpeed} from './projectiles.js'
+import {firePath,cinderPath,fireDistance,maxFocus} from './angela-path.js'
 import {flamePools} from './flame-models.js'
 import {winterPools,fallPhase,dropShard,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
 import {winterInterval,winterPulses,prisonDelay,freezeDuration,frostDuration} from './zhaojun.js'
-import {afterglow,shape} from './aim.js'
+import {afterglow} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
@@ -101,21 +101,21 @@ function flame(place,slot,t,remaining,progress,assets,span,facing,reduced){
     }
     return
   }
-  const reach=shape({id:142},slot).reach
-  const duration=reach/(slot?cinderSpeed:fireSpeed)
+  const path=slot?cinderPath:firePath,reach=path.distance
+  const duration=slot?reach/path.speed:path.duration
   const impact=flameRelease(slot)+duration
   const end=1.2+.8*span
   if(slot===1&&t>=impact){
-    assets.vortex(0,end,t-impact,.31,reduced)
+    assets.vortex(0,end+(t-impact)*end*cinderPath.drift/reach,t-impact,.31,reduced)
     return
   }
   const count=slot?0:2
   for(let j=-count;j<=count;j++){
-    const age=t-flameRelease(slot,j),p=age/duration
+    const age=t-flameRelease(slot),p=slot?age/duration:fireDistance(age)/reach
     if(p<0||p>=1)continue
     const [,,forward,side,height]=flameOrigins[slot][Math.abs(j)]
     const k=(1-p)/1.25
-    const spread=j*.44*span*Math.min(1,p*5)*(1-p*reach/9)
+    const spread=j*.44*span*Math.min(1,p*5)*(1-p*reach/(maxFocus-firePath.forward))
     assets.orb(-side*k+spread,height*k+(slot?.42:1.18)*p+.28*Math.sin(p*Math.PI),
       forward*k+end*p,age,slot?.86:.46,facing,reduced,{x:-j*.1,y:1})
   }

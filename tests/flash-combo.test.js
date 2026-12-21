@@ -117,20 +117,23 @@ test('a released bolt cannot be turned by a later Flash',()=>{
   assert.deepEqual(bolt.v,north)
 })
 
-test('Angela keeps launched projectiles in flight while the remaining volley turns',()=>{
-  const {g,u}=setup(142)
-  assert.ok(g.cast(u,0,north))
-  while(!g.fireballs.some(p=>p.launched)&&g.time<1)g.tick(1/30)
-  const released=g.fireballs.filter(p=>p.launched),held=g.fireballs.filter(p=>!p.launched)
-  assert.ok(released.length&&held.length)
-  const state=p=>[p.x,p.y,p.axis,p.v,p.release]
-  const original=structuredClone(released.map(state))
-  assert.ok(g.useCommon(u,east))
-  assert.deepEqual(released.map(state),original)
-  for(const p of held){
-    assert.deepEqual(p.axis,east)
-    assert.equal(p.x,54)
-    assert.ok(p.v.x>.9)
+test('Flash redirects all five fireballs before release and none after release',()=>{
+  for(const ticks of [5,6]){
+    const {g,u}=setup(142)
+    g.input.move={x:0,y:0}
+    assert.ok(g.cast(u,0,north))
+    for(let i=0;i<ticks;i++)g.tick(1/30)
+    assert.equal(g.fireballs.length,5)
+    const state=()=>g.fireballs.map(p=>[p.x,p.y,p.axis,p.v,p.release])
+    const original=structuredClone(state())
+    assert.ok(g.useCommon(u,east))
+    if(ticks===6)assert.deepEqual(state(),original)
+    else for(const p of g.fireballs){
+      assert.deepEqual(p.axis,east)
+      assert.equal(p.x,52)
+      assert.equal(p.y,50+p.lane)
+      assert.ok(p.v.x>.9)
+    }
   }
 })
 
