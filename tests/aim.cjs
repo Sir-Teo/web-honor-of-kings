@@ -71,6 +71,26 @@ async function main(){
         game.tick=()=>{}
         Object.assign(game.heroes[5],{x:54,y:50,revealed:100})
       })
+      // The wheel is round in screen pixels. The same length should
+      // set the same range on every heading, even on a tilted map.
+      const diagonal={...a,x:a.x-19,y:a.y-19}
+      await touch('touchStart',a)
+      await touch('touchMove',diagonal)
+      await p.waitForFunction(()=>game.input.preview?.fraction>0)
+      const {x,y,fraction:amount}=await p.evaluate(()=>game.input.preview)
+      const radiusAtStart=(await p.locator('#skillWheel').boundingBox()).width/2
+      assert.ok(Math.abs(y*.76/x-1)<.01,'projected slope '+y*.76/x)
+      assert.ok(Math.abs(Math.hypot(x,y)-1)<.001)
+      assert.ok(Math.abs(amount-Math.hypot(19,19)/radiusAtStart)<.01)
+      await touch('touchEnd')
+      await p.waitForFunction(()=>game.scouts.length===1&&!game.input.preview)
+      const landing=await p.evaluate(()=>game.scouts[0])
+      assert.ok(Math.abs((landing.y-50)*.76/(landing.x-50)-1)<.01)
+      assert.ok(Math.abs(Math.hypot(landing.x-50,landing.y-50)-9*amount)<.01)
+      await p.evaluate(()=>{
+        const u=game.player
+        u.cd[0]=0;u.mana=u.maxMana;game.scouts=[]
+      })
       await touch('touchStart',a)
       await p.waitForFunction(()=>game.input.autoAim&&game.input.preview?.distance===4)
       await p.evaluate(()=>Object.assign(game.heroes[5],{x:50,y:45}))

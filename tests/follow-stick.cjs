@@ -43,9 +43,18 @@ async function run(){
         const c=await center('#stick')
         assert.ok(Math.hypot(c.x-point.x,c.y-point.y)<1,JSON.stringify({point,c}))
       }
+      const diagonal=async(origin,sign)=>{
+        await send('touchMove',{...origin,id:1,x:origin.x+sign*18,y:origin.y-18})
+        await p.waitForFunction(sign=>game.input.move.x*sign>.35&&game.input.move.y<-.35,sign)
+        const v=await p.evaluate(()=>game.input.move)
+        assert.ok(Math.abs(.76*v.y/v.x+sign)<.015,'projected slope '+.76*v.y/v.x)
+        assert.ok(Math.abs(Math.hypot(v.x,v.y)-1)<1e-6)
+        await near(origin)
+      }
       await near(start)
       const dir=x=>p.waitForFunction(x=>game.input.move.x===x&&!game.input.move.y,x)
       await dir(0)
+      await diagonal(start,1)
       // Cross the former five-pixel center zone in both directions.
       for(const dx of [2,-1,1]){
         await send('touchMove',{...start,x:start.x+dx})
@@ -56,6 +65,12 @@ async function run(){
       await send('touchMove',right)
       await dir(1)
       assert.equal(await p.locator('#stick.steering i').count(),4)
+      // The preceding one-pixel move already points right. Wait for the
+      // full drag to move the circle before reading its new center.
+      await p.waitForFunction(x=>{
+        const box=document.querySelector('#stick').getBoundingClientRect()
+        return box.x+box.width/2>x+10
+      },start.x)
       const base=await center('#stick')
       assert.ok(base.x>start.x+10)
       const skill={...await center('.spell.s0'),id:2}
@@ -92,6 +107,7 @@ async function run(){
       await p.tap('#resume')
       await send('touchStart',{...home,id:1})
       await dir(0)
+      await diagonal(home,-1)
       for(const dx of [2,-2,1]){
         await send('touchMove',{...home,x:home.x+dx,id:1})
         await p.waitForFunction(sign=>game.input.move.x*sign>.99,Math.sign(dx))

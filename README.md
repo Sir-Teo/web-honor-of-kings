@@ -894,6 +894,8 @@ The [official layout demo](https://www.youtube.com/watch?v=KBU5EdMkBXM) and [con
 
 Touch matches start with the joystick on the left and attacks and skills on the right. Hold a skill still to preview automatic targeting. The indicator tracks moving targets until release. Drag to aim manually, or release over Cancel to stop casting. Hold Attack for repeated basic attacks. On hybrid devices, using the other input layout clears pending movement and aim.
 
+Diagonal joystick and skill drags follow the direction on screen. The controls account for the camera tilt while keeping movement speed and cast distance in map units. WASD follows the map axes, so W + D follows mid lane. Run `node tests/aim.cjs` for the projected direction and distance of an actual area cast.
+
 The fixed and following sticks use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement. Run `node tests/follow-stick.cjs` for close reversals while aiming, panning and switching control modes.
 
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. These taps work with skill descriptions on or off. Run `node tests/joystick-taps.cjs` to check simultaneous touches, slide-off cancellation and held descriptions in Chrome.

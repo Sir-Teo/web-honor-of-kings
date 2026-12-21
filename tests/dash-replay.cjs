@@ -18,12 +18,13 @@ module.exports=async function dashReplay({row,clip,effect},replay){
       })
       await p.route('**/battle.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+        const body=(await response.text()).replace('const clock=matchClock()', 'let clock=matchClock()')
+          .replace('raf=requestAnimationFrame(frame)',`
           if(!window.drawAt){
             window.game=g
             window.view=view
             window.drawAt=dt=>frame(last+dt*1000)
-            window.align=()=>{acc=0}
+            window.align=()=>{clock=matchClock()}
             g.bot=g.defend=()=>{}
             g.wave=Infinity
             Object.assign(g.player,{x:50,y:48,level:4,ranks:[1,1,1],spawnedAt:-10,guardUntil:0})

@@ -622,6 +622,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const r=el.getBoundingClientRect()
     return [e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2]
   }
+  // Measure travel and cancellation on the circular controls in CSS
+  // pixels. Only the heading belongs on the tilted ground plane.
+  function groundDirection(dx,dy){
+    const {x,y}=view.groundDelta(dx,dy)
+    return unit(x,y)
+  }
   let origin,stickHome,travel
   function resetStick(){
     if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
@@ -637,7 +643,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // dragging, accept every direction right up to the exact center.
     const active=d>(e.type==='pointerdown'?.75:1e-5)
     stick.classList.toggle('steering',active)
-    g.input.move=active?v:{x:0,y:0}
+    g.input.move=active?groundDirection(x,y):{x:0,y:0}
     const r=Math.min(d,travel)
     if(origin!==stickHome){
       // Keep the center stationary during fine turns. Carry it only when
@@ -840,7 +846,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         wheel.firstChild.style.transform='translate('+drag.x+'px,'+drag.y+'px)'
         wheel.classList.toggle('locked',!!dragTarget)
       }
-      gesture=d<3?null:{...unit(x,y),fraction:drag.fraction}
+      gesture=d<3?null:{...groundDirection(x,y),fraction:drag.fraction}
     }
     b.onlostpointercapture=e=>{if(e.pointerId===aimOwner)stopAim()}
   })
