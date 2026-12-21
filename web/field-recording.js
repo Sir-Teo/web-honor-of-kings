@@ -256,6 +256,7 @@ export function fieldRecorder(match){
       const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
         at:t,until:f.start+f.duration}
       if(f.strafe)event.strafe=snapshot(f.strafe)
+      if(f.vaultTrail)event.vaultTrail=f.vaultTrail.map(snapshot)
       if(f.mapHit)event.mapHit=snapshot(f.mapHit)
       if(f.sweep)event.sweep=snapshot(f.sweep)
       if(f.shape)event.shape=snapshot(f.shape)

@@ -23,3 +23,13 @@ export function vaultPoint(s){
   const k=Math.max(0,Math.min(1,(s.height-1.25)/(s.bowHeight-1.25)))
   return {x:s.x+s.offsetX*k,y:s.y+s.offsetY*k,height:s.height}
 }
+
+// Save bends in the homing path. A target dash changes the next segment,
+// but cannot rotate a trail that has already left the crossbow.
+export function rememberVault(s,time){
+  if(time<=s.release)return
+  const path=s.vaultTrail??=[]
+  const p=vaultPoint(s)
+  path.push({time,x:p.x,z:p.y,height:p.height})
+  while(path.length>1&&path[1].time<time-.4)path.shift()
+}

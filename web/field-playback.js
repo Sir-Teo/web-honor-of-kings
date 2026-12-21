@@ -6,6 +6,7 @@ import {spellPlayback} from './spell-recording.js'
 import {signalsAt,gestureAt} from './signal-recording.js'
 import {passiveXP} from './skill-order.js'
 import {restorePortals} from './portal-recording.js'
+import {rememberVault} from './vault-shot.js'
 
 const skins=new Set([...waveTypes.flatMap(type=>[type+0,type+1]),'vanguard','tempest'])
 function troop(a){
@@ -93,6 +94,14 @@ export function fieldPlayback(report,track,settings={}){
       const at=k=>f?p[j+k]+(p[j+k+5]-p[j+k])*f:p[j+k]
       const shot={...path.props,u:units[path.from].u,v:units[path.to].u,
         x:at(1),y:at(2),height:at(3),travel:at(4)}
+      if(shot.bowHeight!=null){
+        const history={...shot}
+        for(let k=Math.max(0,floor(p,t-.4,5));k<=j&&p[k]<t-1e-5;k+=5){
+          history.x=p[k+1];history.y=p[k+2];history.height=p[k+3]
+          rememberVault(history,p[k])
+        }
+        shot.vaultTrail=history.vaultTrail
+      }
       if(shot.towerAt!=null){
         // The basic shot track already holds every homing turn. Rebuild
         // just the visible tail, even on the first frame after a seek.

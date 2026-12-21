@@ -98,7 +98,7 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
-  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,110,114,117,118,123,129,153,166,167,184,193].includes(id)?quality:undefined
+  const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,110,114,117,118,123,129,153,166,167,174,184,193].includes(id)?quality:undefined
   const [assets,basic,bolts,contacts]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
@@ -112,7 +112,6 @@ export async function stageEffects(body,id,quality){
   const fan=id===106&&previewFan(body,splitFan(body),pools)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
-  const bow=bone('Prop2')
   function joint(b){
     return body.worldToLocal(b.getWorldPosition(point))
   }
@@ -187,17 +186,8 @@ export async function stageEffects(body,id,quality){
       place('gust',0,.26,0,1.5*span,k,-Math.PI/2,-t*8)
       return
     }
-    if(t<1.3)place('vault',0,.25+2.1*Math.sin(Math.PI*t/1.3),0,1.9,fade(t,1.3),0,t*4)
-    if(t>=1.18)place('landing',0,.07,0,span*(.6+2*(t-1.18)),fade(t-1.18,.5))
-    const age=t-.45,length=.65
-    if(age>=length||age<0)return
-    const p=age/length,k=fade(age,length)
-    const hand=joint(bow)
-    const x=hand.x*(1-p),y=hand.y*(1-p)+.24*p,z=hand.z*(1-p)+.28+2.75*p
-    const pitch=.83
-    place('glow',x,y,z,.72,k,-Math.PI/2+pitch)
-    place('wake',x,y,z,.47,k,pitch)
-    place('bolt',x,y,z,1.1,k,pitch)
+    body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+    pools.vault.preview(t,span,rotation,reduced?.matches)
   }
   function mech(slot,t,leftClips,camera,elapsed){
     if(!slot){

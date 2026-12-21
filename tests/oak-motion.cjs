@@ -12,6 +12,8 @@ async function run(){
       const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:reduced?'reduce':'no-preference'})
       const press=s=>hasTouch?p.tap(s):p.click(s)
       const errors=[]
+      const assets=new Set()
+      p.on('request',r=>assets.add(r.url().split('/').pop()))
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
@@ -25,6 +27,16 @@ async function run(){
           HTMLCanvasElement.prototype.getContext=function(type,...args){
             return type.startsWith('webgl')?null:get.call(this,type,...args)
           }
+        }
+        window.vaultState=(model,scene,index)=>{
+          const visible=name=>scene.children.filter(m=>m.name===name&&m.visible)
+          const arrows=visible('ms_jian_zhuli_001')
+          const trail=visible('tuowei01 (1)')[0]
+          const pos=m=>m.getWorldPosition(m.position.clone())
+          const bow=model.getObjectByName('Bip001 Prop'+(1+index%2))
+          return {arrows:arrows.length,trail:!!trail,segments:trail?.geometry.drawRange.count/6,
+            rays:visible('Ray_a_0002').length,flash:!!visible('baoguang').length,
+            gap:arrows.length?Math.min(...arrows.map(m=>pos(bow).distanceTo(pos(m)))):null}
         }
         window.oakState=(model,scene,camera)=>{
           const find=name=>scene.children.find(o=>o.name===name&&o.visible)
@@ -58,6 +70,30 @@ async function run(){
       await press('#play')
       await press('.roster button:has-text("Consort Yu")')
       await p.waitForFunction(()=>!!window.preview)
+      const high=quality!=='eco'
+      assert.equal(assets.has('yu-trail.png'),high)
+      assert.equal(assets.has('yu-ray.png'),high)
+      assert.equal(assets.has('yu-smoke.png'),high)
+      await p.evaluate(()=>window.sample=.42)
+      await press('.skills button[title="Vaulting Shot"]')
+      async function volley(t,index=0){
+        await p.evaluate(t=>window.sample=t,t)
+        await p.waitForFunction(()=>preview.slot===2&&preview.t===sample)
+        return p.evaluate(i=>vaultState(preview.model,preview.model,i),index)
+      }
+      assert.equal((await volley(.42)).arrows,0)
+      for(let i=0;i<6;i++){
+        const frame=await volley((13.5+3*i)/30,i)
+        assert.ok(frame.gap!=null&&frame.gap<.0001,JSON.stringify({i,width,frame}))
+      }
+      const peak=await volley(.89)
+      assert.equal(peak.arrows,2)
+      assert.equal(peak.trail,high&&!reduced)
+      assert.equal(peak.rays>0,high&&!reduced)
+      await capture('volley')
+      assert.equal((await volley(1.27)).arrows,0)
+      assert.equal((await volley(1.27)).trail,high&&!reduced)
+      assert.equal((await volley(.42)).trail,false)
       await p.evaluate(()=>window.sample=28/30)
       await press('.skills button[title="Oak Bolt"]')
       async function stage(t){
@@ -113,9 +149,27 @@ async function run(){
       const late=await step(5)
       assert.ok(late.active&&!late.trail)
       assert.equal((await step(6)).active,false)
+      await p.evaluate(()=>{
+        Object.assign(game.player,{x:40,y:48,bonus:{speed:200}})
+        Object.assign(game.heroes[5],{x:51,y:48,max:20000,hp:20000})
+        if(!game.cast(game.player,2,{x:1,y:0}))throw Error('Vault cast failed')
+      })
+      await step(26)
+      const active=await p.evaluate(()=>vaultState(battle.model,battle.scene,0))
+      assert.equal(active.arrows,2)
+      assert.equal(active.trail,high&&!reduced)
+      assert.equal(active.rays>0,high&&!reduced)
+      await capture('vault')
+      await step(13)
+      const fading=await p.evaluate(()=>vaultState(battle.model,battle.scene,0))
+      assert.equal(fading.arrows,0)
+      assert.equal(fading.trail,high&&!reduced)
+      await step(24)
+      const clear=await p.evaluate(()=>vaultState(battle.model,battle.scene,0))
+      assert.ok(!clear.arrows&&!clear.trail&&!clear.rays&&!clear.flash)
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,quality,canvas?'Canvas':'WebGL','Oak Bolt preview, charge, release and trail passed')
+      console.log(width,quality,canvas?'Canvas':'WebGL','Oak Bolt and Vaulting Shot previews, releases and trails passed')
     }
   }finally{await browser.close()}
 }

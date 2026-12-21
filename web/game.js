@@ -72,6 +72,7 @@ import {monsterReward,shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
+import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,clearSlows,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
@@ -1711,8 +1712,14 @@ export class Match{
         }
         if(s.critical&&s.u.ripper&&s.u.hp&&s.sourceLife===s.u.life&&landed)
           s.u.stormStrike=t+3.5
-        if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact))
-          this.effect('yuHit',v,v,'#aaffa0',.18,s.yuBolt?1.6:1).contactKey=impact
+        if(s.u.hero?.id===174&&landed&&(s.yuBolt||impact)){
+          if(s.yuBolt){
+            const fx=this.effect('yuHit',v,{x:s.bowX,y:s.bowY},'#aaffa0',.7,1.6)
+            fx.bowHeight=s.bowHeight
+            fx.release=s.release
+            fx.vaultTrail=s.vaultTrail
+          }else this.effect('yuHit',v,v,'#aaffa0',.18,1).contactKey=impact
+        }
         if(s.dryad&&landed)dryadHit(this,s.u,v)
         if(s.bow&&landed)bowHit(this,s)
         if((buildings(s.u)||s.u.kind==='fountain')&&landed&&!this.concealed(v,this.player.team)){
@@ -1745,6 +1752,7 @@ export class Match{
         if(s.distance!=null)advanceRangedFlight(s,s.speed*flight,remaining)
         s.x+=heading.x*s.speed*flight
         s.y+=heading.y*s.speed*flight
+        if(s.yuBolt)rememberVault(s,t)
       }
     }
     this.shots=this.shots.filter(s=>!s.done)

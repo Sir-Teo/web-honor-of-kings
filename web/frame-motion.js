@@ -16,6 +16,7 @@ import {noteFrame} from './cai-yan.js'
 import {slingFrame} from './gao.js'
 import {judgmentStep} from './devara.js'
 import {featherFrame} from './garuda.js'
+import {vaultContact,vaultReturn} from './vault-shot.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
@@ -56,10 +57,23 @@ export function frameMotion(game,hidden){
     if(fraction===1||!u.hp)return u
     const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.hammerDash||
       (u.star?.preview&&u.star)
-    if(!u.moving&&!dash)return u
+    if(!u.moving&&!dash&&!u.vault)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u
     if(s.frame!==frame){
+      if(u.vault){
+        const {origin,impact,target,life}=u.vault
+        if(!origin||hidden?.has(u))return u
+        if(!impact&&(!target?.hp||target.life!==life||hidden?.has(target)))return u
+        const age=game.time+(game.time-start)*fraction-u.vault.start
+        const k=impact?1-vaultReturn(age):Math.min(1,age/vaultContact)
+        const end=impact||target
+        s.x=origin.x+(end.x-origin.x)*k
+        s.y=origin.y+(end.y-origin.y)*k
+        s.runDistance=u.runDistance
+        s.frame=frame
+        return s
+      }
       if(dash){
         if(u.stun>game.time||dash.life!==u.life||hidden?.has(u))return u
         // Unlike free walking, this stroke has a known landing and fixed

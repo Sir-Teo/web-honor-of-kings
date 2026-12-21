@@ -6,7 +6,8 @@ import {particleFrame} from './particle-frame.js'
 import {trailStrip} from './meteor-storm.js'
 import {oakPoint,oakCharge,oakRelease,oakTail} from './oak-bolt.js'
 import {oakSpeed} from './projectiles.js'
-import {vaultPoint} from './vault-shot.js'
+import {vaultContact} from './vault-shot.js'
+import {vaultLayers} from './yu-vault.js'
 
 // Stretched particle billboards. Local Y runs from the leading edge back
 // toward the bow. Keep the ribbon facing the camera as the model turns.
@@ -41,23 +42,25 @@ function oakLayers(scene,pools,tracks,ray,halo,trail){
   }
 }
 
-export async function yuPools(scene){
+export async function yuPools(scene,quality){
   const loader=new T.TextureLoader()
-  const [data,tracks,arrow,light,glow,trail,ray,halo,line]=await Promise.all([
-    fetch('assets/consort-yu.json').then(r=>r.json()),
+  const base=fetch('assets/consort-yu.json').then(r=>r.json())
+  const [data,tracks,vault,arrow,light,glow,trail,ray,halo,line]=await Promise.all([
+    base,
     fetch('assets/oak.json').then(r=>r.json()),
+    base.then(data=>vaultLayers(scene,data,quality==='eco',loader)),
     ...['bow-arrow','bow-light','luban-glow','kaizer-trail','oak-ray','meteor-impact','oak-trail']
       .map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={}
-  for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,winds:light,gust:trail,vault:trail,landing:light,hit:light})){
+  const pools={vault}
+  for(const [name,map] of Object.entries({bolt:arrow,glow,wake:light,winds:light,gust:trail,hit:light})){
     pools[name]=effectPool(scene,data[name],map,{color:0x93ffac,blending:T.AdditiveBlending})
   }
   return {pools,oak:oakLayers(scene,pools,tracks,ray,halo,line)}
 }
 
-export async function yuEffects(scene,game){
-  const {pools,oak}=await yuPools(scene)
+export async function yuEffects(scene,game,camera){
+  const {pools,oak}=await yuPools(scene,game.settings?.quality)
   function place(name,p,height,yaw,size,opacity,pitch=-Math.PI/2){
     const m=pools[name].take(opacity)
     m.position.set(p.x,height,p.y)
@@ -88,11 +91,10 @@ export async function yuEffects(scene,game){
         place('glow',p,p.height,reduced?0:age*5,.6+k,.9,0)
         place('wake',p,p.height,Math.atan2(v.x,v.y),1.2-.7*k,.8,0)
       }
-      if(u.vault){
-        const a=u.vault,age=t-a.start
-        place('vault',displayPoint(u),.95,Math.atan2(u.face.x,u.face.y),3.8,.65,0)
-        if(a.impact&&age<.66&&seen(a.impact))
-          place('landing',a.impact,.12,0,1+4*(age-.3),(.66-age)*2.6)
+      if(u.vault?.impact){
+        const a=u.vault,age=flight.time-a.start,p=displayPoint(u)
+        pools.vault.jump(age-vaultContact,p.x,p.y,Math.atan2(u.face.x,u.face.y),camera.quaternion,reduced)
+        if(seen(a.impact))pools.vault.contact(age,a.impact.x,a.impact.y,reduced)
       }
     }
     for(const b of flight.oakBolts){
@@ -102,11 +104,15 @@ export async function yuEffects(scene,game){
     }
     for(const s of flight.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue
-      const point=vaultPoint(s)
-      bolt(point,rangedHeight(s),s.v.x-point.x,s.v.y-point.y,s.yuBolt?1.9:s.dryad?1.1:1.4,rangedRise(s))
+      if(s.yuBolt)pools.vault.flying(s,flight.time,camera.quaternion,reduced,seen)
+      else bolt(s,rangedHeight(s),s.v.x-s.x,s.v.y-s.y,s.dryad?1.1:1.4,rangedRise(s))
     }
     for(const f of game.fx){
       if(f.kind!=='yuHit'||contacts?.has(f.contactKey)||!seen(f.p))continue
+      if(f.bowHeight!=null){
+        pools.vault.hit(f,flight.time,camera.quaternion,reduced,seen)
+        continue
+      }
       const a=(t-f.start)/f.duration
       place('hit',f.p,1,a*3,f.r*(.55+a),1-a)
     }

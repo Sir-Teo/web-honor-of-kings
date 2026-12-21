@@ -1727,7 +1727,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.kind==='soulFade'||f.flower&&fx.qiao)continue
       if(f.kind==='yuHit'){
-        if(!fx.yu&&!fx.contacts?.ready.has(f.contactKey)&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
+        if(!fx.yu&&t-f.start<.18&&!fx.contacts?.ready.has(f.contactKey)&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
         continue
       }
       if(f.kind==='earworm'){
