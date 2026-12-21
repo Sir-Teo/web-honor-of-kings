@@ -1021,6 +1021,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           m.rotation.y=pose.yaw??m.rotation.y
         }
         if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
+        const clip=(legacy?m.legacyClips:m.clips)[a]
         let elapsed=t-(defeat?defeat.at:m.since)
         if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
         if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
@@ -1031,9 +1032,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
         if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*(clip.rows.length-1)/clip.rate/beamOpening
+        if(u.hero?.id===142&&a==='Spell3_2')elapsed=t-u.beamStart-beamOpening
         if(u.hero?.id===142&&a==='Spell3_3')elapsed=t-(u.beam||u.beamEnd)
         if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
-        const clip=(legacy?m.legacyClips:m.clips)[a]
         if(u.hero?.id===129&&a==='Spell4')elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip)
         if(groundRun(u,a,legacy)){
           elapsed=runSeconds(u,ground.runDistance)

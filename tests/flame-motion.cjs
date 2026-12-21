@@ -52,6 +52,8 @@ async function run(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text())
+          .replace('const weight=u.hero?strideWeight',`if(u===player&&u.hero.id===142)window.beamPose={a,elapsed,frame:elapsed*clip.rate}
+            const weight=u.hero?strideWeight`)
           .replace('frames.prepare(remainder,','frames.prepare(0,')
           .replace('if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)',`
             skills.draw(hidden,visible,models,reduced.matches,aspect)
@@ -145,7 +147,15 @@ async function run(){
       assert.ok(!end.core&&!end.ring&&!end.funnel)
       assert.ok(await p.evaluate(()=>game.cast(game.player,2,{x:1,y:0})))
       assert.equal((await step(2)).shell,undefined)
+      const opening=await p.evaluate(()=>window.beamPose)
+      assert.equal(opening.a,'Spell3_1')
+      assert.ok(Math.abs(opening.frame-24*(2/30)/.42)<1e-6)
+      // Skip the handoff. A late draw still has to sample the channel
+      // relative to the cast, not restart its loop on the next render.
       const guard=await step(16)
+      const channel=await p.evaluate(()=>window.beamPose)
+      assert.equal(channel.a,'Spell3_2')
+      assert.ok(Math.abs(channel.elapsed-(18/30-.42))<1e-6)
       assert.ok(guard.beam&&Math.abs(guard.shell-2.7*1.33)<1e-5)
       assert.equal(guard.rim!=null,!full)
       await capture('guard')
