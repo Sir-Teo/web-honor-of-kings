@@ -59,7 +59,10 @@ async function run(){
       assert.ok(Math.abs(t-1)<1e-6)
       assert.ok(Math.abs(speed-expected)<.001,name+' equipped speed '+speed)
       assert.ok(Math.abs(dx-speed)<.001,dx+' vs '+speed)
-      if(send)await send('touchEnd')
+      if(send){
+        await send('touchMove',41)
+        await send('touchEnd')
+      }
       else if(!touch)await p.keyboard.up('d')
       const check=async (sec,gold)=>assert.deepEqual(await p.evaluate(()=>[
         document.querySelector('#score time').textContent,document.querySelector('#shop b').textContent
@@ -67,6 +70,7 @@ async function run(){
       await check('00:01',300)
       await p.evaluate(()=>{for(let i=0;i<112;i++)advance(.25)})
       await check('00:29',300)
+      assert.ok(Math.abs(await p.evaluate(()=>game.player.x)-46-dx)<1e-6,'drift after release')
       await p.evaluate(()=>{for(let i=0;i<4;i++)advance(.25)})
       await check('00:30',303)
       await press('#pause')
@@ -109,6 +113,26 @@ async function run(){
         })
         assert.ok(Math.abs(elapsed-10)<1e-6,'three frames per second for 10s ran '+elapsed+'s')
         await check('01:25',218)
+        // Press and release entirely between simulation ticks. The next
+        // frame owes six ticks, but a short movement should consume one.
+        const nudge=async()=>{
+          if(!touch)return p.keyboard.press('d')
+          const box=await p.locator('#stick').boundingBox()
+          await p.touchscreen.tap(box.x+box.width*.8,box.y+box.height/2)
+        }
+        const travel=()=>p.evaluate(()=>{
+          const {x,y}=game.player
+          advance(.2)
+          return Math.hypot(game.player.x-x,game.player.y-y)
+        })
+        await nudge()
+        const step=await travel()
+        assert.ok(Math.abs(step-boots/30)<.001,'short movement traveled '+step)
+        assert.equal(await travel(),0)
+        await nudge()
+        await press('#pause')
+        await press('#resume')
+        assert.equal(await travel(),0)
       }
       assert.deepEqual(errors,[])
       console.log(name,touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')

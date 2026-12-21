@@ -123,7 +123,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     </div>
     ${loading(g)}`
   const clock=matchClock()
-  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
+  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingMove,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
   const shadow=$('#shadow')
@@ -341,7 +341,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
-    held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingAttack=mouseAim=null
+    held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingMove=pendingAttack=mouseAim=null
     g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
     g.input.move={x:0,y:0}
@@ -639,6 +639,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return unit(x,y)
   }
   let origin,stickHome,travel
+  // Preserve a direction that starts and ends between simulation ticks.
+  // A new route or a different life takes precedence over the old tap.
+  function rememberMove(direction){
+    pendingMove=p.hp&&(direction.x||direction.y)?{direction,order:g.input.order,life:p.life}:null
+  }
   function resetStick(){
     if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
     joystick=null
@@ -653,7 +658,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // dragging, accept every direction right up to the exact center.
     const active=d>(e.type==='pointerdown'?.75:1e-5)
     stick.classList.toggle('steering',active)
-    g.input.move=active?groundDirection(x,y):{x:0,y:0}
+    const direction=active?groundDirection(x,y):{x:0,y:0}
+    // Once a drag has moved the hero, a final pointer jitter just before
+    // release must not add a step beyond the player's intended stop.
+    if(pendingMove||!g.input.move.x&&!g.input.move.y)rememberMove(direction)
+    g.input.move=direction
     const r=Math.min(d,travel)
     if(origin!==stickHome){
       // Keep the center stationary during fine turns. Carry it only when
@@ -680,7 +689,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   stick.onpointerdown=startStick
   stick.onpointermove=move
-  stick.onlostpointercapture=e=>{if(e.pointerId===joystick)resetStick()}
+  stick.onpointerup=e=>{if(e.pointerId===joystick)resetStick()}
+  stick.onpointercancel=stick.onlostpointercapture=e=>{
+    if(e.pointerId!==joystick)return
+    pendingMove=null
+    resetStick()
+  }
   function combatPress(e){
     const el=e.currentTarget
     if(el===overlay){
@@ -713,6 +727,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const drop=!target&&!e.ctrlKey&&view.pickDew(e.clientX,e.clientY)
       const spirit=!target&&!drop&&!e.ctrlKey&&view.pickSpirit(e.clientX,e.clientY)
       const goal=drop||(spirit&&spiritDestination(spirit,p.team))
+      pendingMove=null
       g.order(goal||ground,target,e.shiftKey,e.ctrlKey)
       if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
         steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
@@ -1107,8 +1122,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
     if(k==='escape'&&g.input.bufferedSkill){g.input.bufferedSkill=null;return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
-    if(['w','a','s','d'].includes(k)){endSteering();layout(true)}
+    const movement=['w','a','s','d'].includes(k)
+    if(movement){endSteering();layout(true)}
     held.add(k)
+    if(movement&&joystick==null)rememberMove(keyDirection())
     if(k===' '){
       showDesktop()
       // Keep the chosen filter until Space is released, even when Shift
@@ -1296,7 +1313,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     for(let i=0;i<steps;i++){
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
       if(i===steps-1)view.captureStep()
+      const move=g.input.move
+      const tap=pendingMove&&!move.x&&!move.y&&pendingMove.life===p.life&&pendingMove.order===g.input.order
+      if(tap)g.input.move=pendingMove.direction
+      pendingMove=null
       g.tick(1/tickRate)
+      if(tap)g.input.move=move
       captureFrame(g)
       pendingAttack=null
     }
