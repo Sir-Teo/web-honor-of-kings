@@ -18,7 +18,7 @@ import {noteRelease} from './note-trail.js'
 import {slingRelease} from './gao.js'
 import {dajiRelease,soulTime} from './daji.js'
 import {yuTier} from './consort-yu.js'
-import {judgmentPush,judgmentRadius} from './devara.js'
+import {judgmentPush,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
 import {pursuitMargin} from './jungle.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
@@ -138,7 +138,7 @@ const timing={
   174:[[1,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
   193:[[.16,32]],
-  537:[null,[.12,25]]
+  537:[null,[judgmentRelease,judgmentSpeed]]
 }
 export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return

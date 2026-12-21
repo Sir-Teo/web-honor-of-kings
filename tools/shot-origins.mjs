@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate} from '../web/models.js'
 import {attackClips} from '../web/heroes.js'
+import {judgmentCast,judgmentRelease} from '../web/devara-motion.js'
 import {contactFraction} from '../web/melee.js'
 import {Box3,Vector3} from '../web/lib/three.module.min.js'
 
@@ -155,6 +156,22 @@ export const sampleTime=()=>[peakHand(118,1,'both','z',9,32),peakHand(118,3,'L',
 export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,46)
 export const sampleSling=()=>peakHand(153,2,'both','z',7,32)
 
+export function sampleJudgment(){
+  return [537,'legacy'].map(id=>{
+    const {nodes,parts}=load(id),model=instantiate(nodes,parts,null,null,null,true)
+    model.scale.multiplyScalar(1.25)
+    const clip=load(id+'-spell2'),last=clip.rows.length-1
+    const frame=last*judgmentRelease/judgmentCast
+    if(clip.rate!==30||last!==31)throw Error('Unexpected Judgment timeline '+id)
+    animate(model,clip,frame/clip.rate,false,true)
+    model.updateMatrixWorld(true)
+    const l=point(model,'L'),r=point(model,'R')
+    if((id===537?r.z-l.z:l.z-r.z)<1.3)throw Error('Unexpected Judgment pose '+id)
+    const {x,y,z}=l.z>r.z?l:r
+    return [frame,last,z,x,y].map(n=>Number(n.toFixed(5)))
+  })
+}
+
 // The first frame with the fan handle in front of the caster. Its
 // previous position is behind her, on the other side of the body.
 export function sampleFan(){
@@ -275,7 +292,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
   const origins={...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
     dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),
-    timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling()}
+    timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling(),judgmentOrigins:sampleJudgment()}
   for(const [key,value] of Object.entries(origins)){
     lines.push('export const '+key+'='+JSON.stringify(value))
   }

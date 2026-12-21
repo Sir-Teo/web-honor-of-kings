@@ -32,8 +32,7 @@ function initial(s){
 export function spellRecorder(units){
   const paths=[],active=new Map(),seenNotes=new WeakSet()
   function sample(key,s,t,owner){
-    if(s.drawing||key==='fireballs'&&!s.launched||
-      (key==='feathers'||key==='judgments')&&t<s.release)return
+    if(s.drawing||key==='fireballs'&&!s.launched||key==='feathers'&&t<s.release)return
     const target=units.get(s.target)?.id
     let path=active.get(s)
     // Rebounds change target and reset the note's height clock.
@@ -42,6 +41,7 @@ export function spellRecorder(units){
       if(from==null||s.target&&target==null)return
       if(path)path.until=t
       path={key,from,target,at:t,props:initial(s),points:[]}
+      if(key==='judgments')path.props.legacy=s.legacy
       if(key==='notes'){
         if(active.has(s))delete path.props.origin
         if(s.corner)path.corner=s.corner

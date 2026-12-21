@@ -1,5 +1,7 @@
-import {thunderHands} from './assets/shot-origins.js'
-export {thunderHands}
+import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
+import {judgmentCast,judgmentRelease} from './devara-motion.js'
+import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
+export {thunderHands,judgmentRelease}
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {contact,thunderSound} from './impact-audio.js'
 import {basicHit} from './weapons.js'
@@ -12,7 +14,7 @@ import {destination} from './lu-bu.js'
 export const legacyDamage=(rank,magic)=>100+50*rank+.22*magic
 export const punchInterval=interval=>interval*.7
 export const inPunchRange=(u,v)=>dist(u,v)<=3.6
-export const judgmentRadius=4,judgmentDelay=.35,judgmentRelease=.12,judgmentSpeed=25
+export const judgmentRadius=4,judgmentDelay=.35,judgmentSpeed=25
 
 const unit=e=>e.kind!=='tower'&&e.kind!=='base'
 const resolve=(u,n)=>u.resolve=Math.min(6,(u.resolve||0)+n)
@@ -95,7 +97,8 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set()}
       shield(thunderShield(u),2.5)
     }else{
-      g.judgments.push({...start,legacy:u.legacyUntil>t,v,u,life:u.life,left:spec.reach,width:spec.width,power,hit,release:t+judgmentRelease})
+      u.busy=t+judgmentCast
+      g.judgments.push(prepareShot(g,{...start,v,u,left:spec.reach,width:spec.width,power,hit},judgmentRelease))
     }
     return
   }
@@ -178,17 +181,43 @@ export function judgmentPush(u,e,heading){
   travel(e,d?{x:(e.x-u.x)/d,y:(e.y-u.y)/d}:heading,Math.max(1,4-d*.22))
 }
 
+// Keep the simulation and the gold warning on the original aim line.
+// Earlier replays lack the launch point and stay on that line throughout.
+export function judgmentPoint(p,height){
+  const {x,y,v,origin}=p
+  if(!origin||p.detonate)return {x,y,height}
+  const distance=(x-origin.x)*v.x+(y-origin.y)*v.y
+  return launchPoint({x,y,dx:v.x,dy:v.y},judgmentOrigins[p.legacy?1:0],height,distance)
+}
+
+export function judgmentStep(g,p,elapsed,hidden){
+  const step=Math.min(p.left,judgmentSpeed*elapsed)
+  const {target,distance}=judgmentContact(g,p.u,p,p.v,step,p.width,hidden)
+  p.x+=p.v.x*distance
+  p.y+=p.v.y*distance
+  p.left-=distance
+  return !!target||p.left<=1e-7
+}
+
 export function advanceJudgment(g,dt){
   if(!g.judgments.length)return
   g.judgments=g.judgments.filter(p=>{
-    if(p.u.life!==p.life)return false
-    if(g.time<p.release)return true
+    if(p.u.life!==p.sourceLife){
+      if(p.warning)g.warnings=g.warnings.filter(w=>w!==p.warning)
+      return false
+    }
+    let elapsed=dt
+    if(p.drawing){
+      elapsed=releaseShot(g,p,dt)
+      if(elapsed===null)return false
+      if(p.drawing)return true
+      p.origin={x:p.x,y:p.y}
+      p.legacy=p.u.legacyUntil>g.time
+    }
     if(!p.detonate){
-      const step=Math.min(p.left,judgmentSpeed*Math.min(dt,g.time-p.release))
-      const {target:first,distance:d}=judgmentContact(g,p.u,p,p.v,step,p.width)
-      p.x+=p.v.x*d;p.y+=p.v.y*d;p.left-=d
-      if(!first&&p.left>1e-7)return true
+      if(!judgmentStep(g,p,elapsed))return true
       p.detonate=g.time+judgmentDelay
+      p.warning=g.warn(p.u,p,judgmentRadius,judgmentDelay)
     }
     if(g.time<p.detonate)return true
     g.cue(p,p.legacy?'537-legacy-blast':'537-blast')

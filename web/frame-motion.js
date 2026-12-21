@@ -14,6 +14,7 @@ import {flameFrame} from './angela.js'
 import {timeShotSpeed} from './sun-bin.js'
 import {noteFrame} from './cai-yan.js'
 import {slingFrame} from './gao.js'
+import {judgmentStep} from './devara.js'
 
 // Display only. World coordinates and collision tests stay on the match clock.
 // Capture the state before the last fixed step of each browser frame, then
@@ -21,7 +22,7 @@ import {slingFrame} from './gao.js'
 export function frameMotion(game,hidden){
   const samples=new WeakMap()
   const bolts=new WeakMap(),flight={shots:[],rockets:[],sunArrows:[],dajiShots:[],oakBolts:[],fireballs:[],
-    fans:new Map(),timeShots:[],notes:[],daggers:[],time:game.time}
+    fans:new Map(),timeShots:[],notes:[],daggers:[],judgments:[],time:game.time}
   let start=-Infinity,step=0,frame=0,fraction=1
   function capture(){
     start=game.time
@@ -136,6 +137,14 @@ export function frameMotion(game,hidden){
       if(!visible(b)||!inSight(game,b,game.player.team))continue
       const point=progress?oakFrame(b,dt*progress):b
       if(point===b||inSight(game,point,game.player.team))flight.oakBolts.push(point)
+    }
+    flight.judgments.length=0
+    for(const shot of game.judgments||[]){
+      if(shot.drawing||!visible(shot)||!inSight(game,shot,game.player.team))continue
+      if(!progress||shot.detonate||shot.left==null){flight.judgments.push(shot);continue}
+      const p=copy(shot)
+      judgmentStep(game,p,dt*progress,hidden)
+      if(inSight(game,p,game.player.team))flight.judgments.push(p)
     }
     flight.daggers.length=0
     for(const shot of game.daggers||[]){

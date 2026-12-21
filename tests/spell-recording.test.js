@@ -11,6 +11,7 @@ import {phoenixPoint} from '../web/hou-yi.js'
 import {dajiPoint} from '../web/daji.js'
 import {timePoint} from '../web/sun-bin.js'
 import {slingPoint} from '../web/gao.js'
+import {judgmentPoint} from '../web/devara.js'
 
 function duel(id){
   const g=new Match(heroes.find(h=>h.id===id))
@@ -38,7 +39,7 @@ function displayed(g,key){
     const p=key==='bombs'?bombFlight(s,g.time):key==='oakBolts'?oakPoint(s):
       key==='sunArrows'?phoenixPoint(s):key==='rockets'?rocketPoint(s):
       key==='dajiShots'?dajiPoint(s,g.time,1.35):key==='timeShots'?timePoint(s):
-      key==='daggers'?slingPoint(s,1.8):s.flight||s
+      key==='daggers'?slingPoint(s,1.8):key==='judgments'?judgmentPoint(s,1.79):s.flight||s
     const values=[p.x,p.y,p.height,p.z,p.dx,p.dy,p.age,p.detonate,p.lane,
       s.v?.x,s.v?.y,s.target?s.remaining:null,g.heroes.indexOf(s.target),g.heroes.indexOf((s.shot||s).u)]
     return values.map(n=>n??null)
