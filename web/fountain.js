@@ -3,7 +3,7 @@ import {targetable} from './targeting.js'
 import {fountains,fountainRadius,springInterval} from './assets/terrain/fountain.js'
 
 export function spawnSlot(team,i){
-  // Put the player in the forward slot, clear of both map boundaries.
+  // Put the player in the forward slot on the original platform.
   return {...fountains[team].slots[[2,0,1,3,4][i]]}
 }
 
@@ -74,17 +74,23 @@ export function defendFountain(game,guard){
 export const guardDuration=t=>5.5*(1+Math.min(1,t/1200))
 export const guardSpeed=(u,t)=>u.baseGuardUntil>t?.5*(u.baseGuardUntil-t)/guardDuration(u.spawnedAt):0
 
-// The in-base speed increase ends at the healing boundary. Only a normal
+// The red speed trigger is slightly offset from the healing trigger.
+export function onSpeedPlatform(u){
+  const f=fountains[u.team].speedCenter
+  return (u.x-f.x)**2+(u.y-f.y)**2<=fountainRadius**2
+}
+
+// The in-base speed increase ends at the speed boundary. Only a normal
 // respawn carries speed outside. Do not stack the two fountain effects.
 export function fountainSpeed(u,t,inside){
   if(!u.hero||!u.hp)return 0
-  return (inside??insideFountain(u,u.team))?.5:guardSpeed(u,t)
+  return (inside??onSpeedPlatform(u))?.5:guardSpeed(u,t)
 }
 
 // A walking step can straddle the fountain edge. Return the distance
 // traveled at the starting speed, assuming a unit heading.
 export function fountainCrossing(u,v,distance){
-  const f=fountains[u.team],x=u.x-f.x,y=u.y-f.y
+  const f=fountains[u.team].speedCenter,x=u.x-f.x,y=u.y-f.y
   const r2=fountainRadius*fountainRadius,d2=x*x+y*y
   if(d2>(fountainRadius+distance)**2)return
   const dx=x+distance*v.x,dy=y+distance*v.y

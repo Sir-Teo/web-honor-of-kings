@@ -1,14 +1,9 @@
 """Project PVP_16 revive formations and outer tower pickups onto browser terrain."""
 from struct import unpack_from
 from math import atan2
-from scipy.spatial.transform import Rotation
 from lane_routes import export_lanes, map_position
 from apk_fields import fields
 from export import UnityPy, json, out, source
-
-# SideA/B extend beyond the 100-unit navigation grid. Move each formation
-# inward as a group to leave at least one blocked half-cell at the map edge.
-inset = 3
 
 def export_fountain():
     data = source('fountain/prefab', '1cd66375ce632345')
@@ -35,17 +30,9 @@ def export_fountain():
         area = nodes['ReviveArea_'+side]
         origin = area.m_LocalPosition
         assert round(origin.x) == round(origin.z) == -55*sign
-        q = area.m_LocalRotation
-        rotation = Rotation.from_quat([q.x,q.y,q.z,q.w])
         children = [objects[c.m_PathID].read() for c in area.m_Children]
-        points = {name(t):t.m_LocalPosition for t in children}
-        x = inset if sign == 1 else 100-inset
-        y = 100-x
-        slots = []
-        for i in range(5):
-            p = points['SpawnPoint'+str(i)]
-            dx,_,dz = rotation.apply([p.x,p.y,p.z])/1.11
-            slots.append(dict(x=round(x+dx,4), y=round(y-dz,4)))
+        points = {name(t):t for t in children}
+        slots = [map_position(objects, points['SpawnPoint'+str(i)]) for i in range(5)]
         tower = nodes['Tower_Spring_'+color].m_LocalPosition
         # Keep the actual emitter on the decorative mesh outside the playable grid.
         emitter = dict(x=round(50+tower.x/1.11,4), y=round(50-tower.z/1.11,4))
@@ -57,10 +44,13 @@ def export_fountain():
             anchor,rule=trigger('Trigger_'+key+'_'+color)
             assert rule['TargetActorCamps']==[camp] and rule['IgnoreDeathActor']
             assert rule['TriggerActions'][0]['UpdateUniqueId']==update
-            if key!='Speedbuff':assert anchor==center
+            if key=='Speedbuff':
+                speed_center=anchor
+            else:
+                assert anchor==center
             radii.add(rule['Radius'])
             intervals.add(rule['UpdateInterval'])
-        teams.append(dict(**center,slots=slots,emitter=emitter))
+        teams.append(dict(**center,speedCenter=speed_center,slots=slots,emitter=emitter))
 
         # Preserve the displacement from each tower, including the asymmetric side lanes.
         group = nodes['Mst_5_BuXueHuaGroup_'+color]

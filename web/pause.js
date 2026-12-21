@@ -19,7 +19,7 @@ import {wheelSettings} from './wheel-settings.js'
 import {propose,waitToVote} from './surrender.js'
 import {xpNeeded,maxLevel} from './skill-order.js'
 import {attackDrain,magicDrain,skillDrain} from './weapons.js'
-import {fountainSpeed,insideFountain} from './fountain.js'
+import {fountainSpeed,onSpeedPlatform} from './fountain.js'
 import {wingSpeed} from './garuda.js'
 import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
 import {readyState,skillSummary,liveSkillRanks,commonSummary,shadowSummary} from './skill-details.js'
@@ -175,7 +175,7 @@ function stats(g){
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=fountainSpeed(p,g.time)
-  if(boost)list.push([insideFountain(p,p.team)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
+  if(boost)list.push([onSpeedPlatform(p)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
   const sprint=sprintSpeed(p,g.time),reign=reignSpeed(p,g.time)
   if(sprint)list.push(['Sprint movement speed','+'+Math.round(sprint*100)+'%'])
   if(reign)list.push(['Dark Tyrant movement speed','+'+Math.round(reign*100)+'%'])

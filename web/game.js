@@ -13,7 +13,7 @@ import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
-import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,insideFountain} from './fountain.js'
+import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {comboAction} from './skill-combos.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -1511,7 +1511,7 @@ export class Match{
     if(u.hero&&distance>0){
       const edge=fountainCrossing(u,v,distance)
       if(edge!=null){
-        const after=fountainSpeed(u,t,!insideFountain(u,u.team))
+        const after=fountainSpeed(u,t,!onSpeedPlatform(u))
         const nextSpeed=this.walkSpeed(u,v,t,after)
         distance=Math.min(limit,edge+(dt-edge/speed)*nextSpeed)
         remaining=distance===limit?dt-edge/speed-(limit-edge)/nextSpeed:0

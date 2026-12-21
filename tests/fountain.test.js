@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {fountains,fountainRadius,springInterval} from '../web/assets/terrain/fountain.js'
-import {insideFountain,fasterToRecall,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
+import {insideFountain,onSpeedPlatform,fasterToRecall,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
 import {open,route} from '../web/nav.js'
 import {incomingDefense} from '../web/structures.js'
 
@@ -52,6 +52,23 @@ test('spring recovery pulses stay aligned on uneven frames and cannot be farmed 
   p.hp=0
   springRecovery(p,7.5,.3)
   assert.equal(p.hp,0)
+})
+
+test('PVP_16 revival points are unshifted, including the eight outside the square minimap',()=>{
+  const [blue,red]=fountains
+  assert.deepEqual(blue.slots[2],{x:1.4315,y:98.5937})
+  assert.deepEqual(red.slots[2],{x:98.6892,y:1.3108})
+  const offMap=p=>p.x<0||p.x>100||p.y<0||p.y>100
+  for(const f of fountains)assert.equal(f.slots.filter(offMap).length,4)
+  const g=setup()
+  for(const u of g.heroes){
+    const start={x:u.x,y:u.y}
+    for(let i=0;i<30;i++)g.walkTo(u,g.bases[u.team],1/30)
+    assert.ok(open(u.x,u.y))
+    assert.ok(dist(start,u)>u.hero.move/100)
+    assert.ok(dist(start,u)<=u.runDistance+1e-7)
+    assert.ok(!offMap(u))
+  }
 })
 
 test('the ten distinct formation slots are walkable, behind the crystals and connected to mid',()=>{
@@ -177,6 +194,15 @@ test('a safe marksman recalls after breaking contact instead of walking the enti
   }
 })
 
+test('red speed extends a little farther toward Mid than recovery, while blue shares a center',()=>{
+  const [a,b]=fountains
+  assert.deepEqual(a.speedCenter,{x:a.x,y:a.y})
+  assert.deepEqual(b.speedCenter,{x:99,y:.955})
+  const u={x:b.x-(fountainRadius+.01),y:b.y,team:1}
+  assert.equal(insideFountain(u,1),false)
+  assert.equal(onSpeedPlatform(u),true)
+})
+
 test('home speed applies on both platforms, never to enemy heroes or minions, and cannot double on respawn',()=>{
   const g=setup(),p=g.player
   for(const team of [0,1]){
@@ -191,9 +217,9 @@ test('home speed applies on both platforms, never to enemy heroes or minions, an
   }
 })
 
-test('entering and exiting either APK healing circle divides walking time at the boundary',()=>{
+test('entering and exiting either APK movement circle divides walking time at the boundary',()=>{
   for(const team of [0,1])for(const entering of [false,true])for(const hz of [10,30,60]){
-    const g=setup(),p=g.player,f=fountains[team],side=team?-1:1
+    const g=setup(),p=g.player,f=fountains[team].speedCenter,side=team?-1:1
     const component=side*(entering?-1:1)/Math.SQRT2
     const d=fountainRadius+(entering?.2:-.2)
     Object.assign(p,{team,x:f.x+side*d/Math.SQRT2,y:f.y-side*d/Math.SQRT2})

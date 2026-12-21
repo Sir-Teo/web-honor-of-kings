@@ -1,8 +1,8 @@
 import {vertices,triangles} from './assets/terrain/walk.js'
 
 // PVP_16 uses millimetres in XZ. Positive Z points up the browser map.
-// Clip the outer fountain triangles to the playable window. The rest of
-// the field retains the original edges, including the narrow river turns.
+// Both spring platforms extend beyond the square minimap. Keep their
+// authored edges and store the overflow in the outermost spatial bins.
 const points=vertices.map(([x,z])=>({x:50+x/1110,y:50-z/1110}))
 const eps=1e-8
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)
@@ -40,10 +40,6 @@ function build(){
     // Nav extends past the Clash Lane bank. Its innermost terrain vertex
     // is at (5.455, 6.922). Keep movement on the rendered side of the rim.
     poly=clip(poly,p=>p.x+p.y-12.4)
-    for(const axis of ['x','y']){
-      poly=clip(poly,p=>p[axis])
-      poly=clip(poly,p=>99.9999-p[axis])
-    }
     if(poly.length<3)continue
     const center={x:0,y:0}
     for(const p of poly){center.x+=p.x/poly.length;center.y+=p.y/poly.length}
@@ -77,8 +73,8 @@ export function boundaryEdges(){
 }
 
 function locate(x,y){
-  if(!(x>=0&&x<100&&y>=0&&y<100))return
-  const bin=bins[Math.floor(y*scale)*side+Math.floor(x*scale)]
+  if(!Number.isFinite(x+y))return
+  const bin=bins[cell(y)*side+cell(x)]
   outer:for(const face of bin.faces){
     const {poly}=face
     let a=poly.at(-1)
@@ -143,8 +139,9 @@ export function travel(u,v,distance){
 }
 
 export function nearGround(x,y,radius){
-  if(!Number.isFinite(x+y)||x<0||x>=100||y<0||y>=100)return null
+  if(!Number.isFinite(x+y))return null
   if(open(x,y))return {x,y}
+  if(x<0||x>=100||y<0||y>=100)return null
   let best=null,limit=radius*radius
   for(const {a,b} of walls){
     const dx=b.x-a.x,dy=b.y-a.y
