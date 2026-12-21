@@ -5,6 +5,7 @@ import {inSight} from './vision.js'
 import {whirlFrame} from './whirl.js'
 import {excaliburFrame} from './excalibur.js'
 import {loadSwings} from './weapon-swings.js'
+import {loadValiant} from './valiant-effects.js'
 
 const loader=new T.TextureLoader()
 const texture=name=>loader.loadAsync('assets/arthur-'+name+'.png')
@@ -110,16 +111,19 @@ async function excaliburPool(scene,quality,preview){
 }
 
 export async function arthurPools(scene,quality,preview=false){
-  const [data,whirl,shield,trail,seal,swings]=await Promise.all([
-    parts(),quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),
+  const base=parts()
+  const [data,whirl,shield,trail,seal,swings,valiant]=await Promise.all([
+    base,quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),
     texture('shield'),texture('trail'),excaliburPool(scene,quality,preview),
-    loadSwings(scene,166,quality,loader).catch(console.warn)
+    loadSwings(scene,166,quality,loader).catch(console.warn),
+    base.then(data=>loadValiant(scene,data.valiant,quality,loader)).catch(console.warn)
   ])
   const marks=effectPool(scene,data.mark,shield)
   const rush=effectPool(scene,data.charge,trail,add)
   const rims=effectPool(scene,data.halo,trail,add)
   const pools={marks,rush,rims,seal}
   if(swings)pools.swings=swings
+  if(valiant)pools.valiant=valiant
   return {pools,data,shield,trail,whirl}
 }
 
@@ -132,7 +136,7 @@ export async function arthurPreview(body,quality){
 }
 
 export async function arthurEffects(scene,game){
-  const {pools:{marks,rush,rims,seal,swings},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
+  const {pools:{marks,rush,rims,seal,swings,valiant},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
   const rings=new Map()
   for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail,whirl))
   function horizontal(pool,p,height,yaw,radius,depth,opacity){
@@ -145,7 +149,10 @@ export async function arthurEffects(scene,game){
     const t=game.time
     for(const [u,group] of rings){
       const seen=!!u.hp&&!hidden.has(u)&&visible(u)
-      if(seen&&!reduced)swings?.battle(u,t,time,displayPoint(u))
+      if(seen&&!reduced){
+        const strike=u.swingMotion?.valiant&&valiant||swings
+        strike?.battle(u,t,time,displayPoint(u))
+      }
       group.visible=seen&&u.whirlUntil>t
       if(!group.visible)continue
       const {x,y}=displayPoint(u)
@@ -182,6 +189,7 @@ export async function arthurEffects(scene,game){
     }
     for(const pool of [marks,rush,rims,seal])pool.finish()
     swings?.finish()
+    valiant?.finish()
   }
 }
 

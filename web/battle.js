@@ -1472,6 +1472,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // after haste, slows and hero-specific adjustments to the swing.
     const basicAt=nextBasicAt(p)
     cooldownRing(basic,p.hp?basicAt-g.time:0,basicAt-p.attackAt)
+    if(pick.id===166){
+      const ready=p.charge>g.time
+      basic.classList.toggle('empowered',ready)
+      basic.setAttribute('aria-label',ready?'Attack · Valiant Charge':'Attack')
+    }
     if(pick.id===537){
       const ready=p.thunderHit>g.time
       basic.classList.toggle('empowered',ready)

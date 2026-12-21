@@ -17,6 +17,7 @@ export const excaliburContact=11/30
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
 export const chargeReach=7
+export const chargeWindow=3
 export function chargeInRange(g,u){
   return g.enemies(u,chargeReach).some(e=>!g.concealed(e,u.team)&&!(structure(e)&&g.locked(e)))
 }
@@ -81,6 +82,9 @@ export function advanceCharge(g,u){
 export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
 export function chargeStrike(g,shot){
   const {u,v}=shot
+  // The ready buff is spent on press. Keep the chosen strike through
+  // contact, including at point blank where there is no dash to record.
+  if(u.swingMotion)u.swingMotion.valiant=true
   u.charge=0
   const d=dist(u,v)
   if(d<=1.25)return
@@ -130,7 +134,7 @@ export function advanceExcalibur(g,u){
 export function castArthur(g,u,i,{aim,target,v,hit}){
   const t=g.time,rank=u.ranks[i]-1
   if(i===0){
-    u.charge=u.valiantUntil=t+3
+    u.charge=u.valiantUntil=t+chargeWindow
     u.busy=t+.18
     if(aim&&!chargeInRange(g,u)){
       u.busy=t+(chargeMotion.Spell1.length-1)/30

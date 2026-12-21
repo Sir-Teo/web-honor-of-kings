@@ -58,6 +58,7 @@ async function main(){
       assert.ok(files.has('166-spell1_run.json')&&files.has('166-spell2_idle.json'))
       await cast(0)
       await p.waitForFunction(()=>g.player.charge>g.time&&g.player.busy<g.time&&actor.last==="Spell1_Idle")
+      await p.waitForSelector('#attack.empowered[aria-label="Attack · Valiant Charge"]')
       const stage=name=>p.evaluate(name=>{window.stage=name;window.freeze=false},name)
       const verify=async(...names)=>{
         await p.waitForFunction(()=>window.freeze&&clock===g.time)
@@ -67,6 +68,7 @@ async function main(){
       if(hasTouch)await p.tap('#attack')
       else await p.keyboard.press('Space')
       await verify('Chongjibo_xjj_02')
+      await p.waitForSelector('#attack:not(.empowered)[aria-label="Attack"]')
       assert.ok(await p.evaluate(()=>{
         const wave=world.getObjectByName('Chongjibo_xjj_02')
         return g.player.x>52&&g.player.x<54&&Math.abs(wave.position.x-g.player.x)<.001&&

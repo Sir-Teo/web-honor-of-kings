@@ -1,10 +1,11 @@
 """The XiangYu spell prefabs reference YaSe shield and seal materials."""
-from effect_mesh import effect_mesh
-from export import out,json,texture,hip_travel,source,UnityPy,decode
-from level_up import gradient_keys
+from effect_mesh import effect_mesh,effect_geometry
+from export import out,json,texture,hip_travel,source,sources,UnityPy,decode,rig
+from level_up import gradient_keys,particle_layer
+from bow_impacts import impact_material
 from excalibur import export_excalibur
 from math import atan2,pi
-from struct import pack
+from struct import pack,unpack_from
 
 def whirl_motion():
     """The three pivots share a single local animation. Store the uniform
@@ -82,11 +83,69 @@ def charge_motion():
            for action,last in [('Spell1',6),('Atk1',10),('Atk2',10)]}
     (out/'arthur-motion.js').write_text('export const chargeMotion='+json.dumps(paths,separators=(',',':'))+'\n')
 
+def charge_layers():
+    """Resolve each material on its own renderer. Only daoguang01 uses mesh mode."""
+    def mesh(name,key):
+        obj=next(o for o in UnityPy.load(source('arthur/'+name+'/Mesh',key)).objects if o.type.name=='Mesh')
+        return obj.path_id,effect_geometry(obj.read())[0]
+    arc,blade=mesh('charge-blade','3d9b845d4f1b967b')
+    wave,trail=mesh('charge','9d41f77a6f2c2e22')
+    # Each pair of linked objects is followed by a visually matched stream.
+    links={
+        'blade':('a36fbb4c119da987','22a3a8e4b0a5a192','4c5e98f59ea8e39f'),
+        'ring':('f01ddf6c62f5cf1d','6041db10727511a8','4eeba371dc452db9'),
+        'glow':('80dbd861d2925b40','f9914d158bb26244','585ba7e40a9e3545')
+    }
+    materials={k:impact_material('valiant-'+k,'valiant-'+k,*v) for k,v in links.items()}
+    parts={'mesh':blade}
+    for lod,key in [(3,'4bbb726079a7079d'),(4,'2038c120b28850fc')]:
+        label='arthur/charge/LOD'+str(lod)
+        blob=source(label,key)
+        nodes={n['name']:n for n in rig(blob)[0].values()}
+        prefab='XiangYu_attack_spell01_LOD'+str(lod)
+        assert prefab in nodes
+        sources[label]['prefab']=prefab
+        objs=list(UnityPy.load(blob).objects)
+        names={o.path_id:o.read().m_Name for o in objs if o.type.name=='GameObject'}
+        renderers={unpack_from('<q',o.get_raw_data(),4)[0]:o.get_raw_data()
+                   for o in objs if o.type.name=='ParticleSystemRenderer'}
+        for obj in objs:
+            if obj.type.name!='ParticleSystem':continue
+            p=obj.read()
+            owner=p.m_GameObject.path_id
+            raw=renderers[owner]
+            name=names[owner]
+            assert name in ('daoguang01','chongji')
+            sword=name=='daoguang01'
+            role='blade' if sword else 'ring' if lod==3 else 'glow'
+            mid,props=materials[role]
+            assert unpack_from('<q',raw,124)[0]==mid
+            assert unpack_from('<i',raw,180)[0]==(4 if sword else 1)
+            assert unpack_from('<q',raw,384)[0]==(arc if sword else wave)
+            burst,=p.EmissionModule.m_Bursts
+            assert (burst.time,burst.countCurve.scalar,p.simulationSpeed,p.scalingMode)==(0,1,1,2)
+            assert not p.InitialModule.startSpeed.scalar and not p.EmissionModule.rateOverTime.scalar
+            node=nodes[name]
+            layer=dict(**props,**particle_layer(p),delay=round(p.startDelay.scalar,5),
+                       angle=p.InitialModule.startRotation.scalar,height=round(node['position'][1],4))
+            if sword:
+                assert p.RotationModule.enabled and not p.RotationModule.curve.minMaxState
+                layer.update(spin=p.RotationModule.curve.scalar,rotation=node['rotation'])
+            else:
+                v=p.VelocityModule
+                assert v.enabled and not v.inWorldSpace and not v.z.minMaxState
+                assert v.x.scalar==v.y.scalar==0
+                length,speed=unpack_from('<ff',raw,200)
+                layer.update(speed=v.z.scalar,lengthScale=length,velocityScale=speed)
+            assert parts.setdefault(role,layer)==layer
+    assert set(parts)=={'mesh','blade','ring','glow'}
+    return trail,parts
+
 def export_arthur():
     charge_motion()
     parts={}
+    parts['charge'],parts['valiant']=charge_layers()
     for name,prefab,mesh,material,tex in [
-        ('charge','4bbb726079a7079d','9d41f77a6f2c2e22','a36fbb4c119da987','22a3a8e4b0a5a192'),
         ('shield','7c2a86ccee3ad152','69304de31b7d75b5','d49e8ea346d70d54','a5964fb0d7cd3466'),
         ('trail','731953d741ae9eb8','3c14c7722e2b22d7','746bdb5026a539dd','85fb398df7defbeb'),
         ('halo','2ada741fb848436a','db62907b2913bcc8','428e6f12504d820d','6e2e06a7bce98e78'),
