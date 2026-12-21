@@ -61,10 +61,10 @@ async function run(){
       const a=await sample(.62)
       assert.ok(a.head&&a.points.length===102&&a.points.every(Number.isFinite))
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'earworm-'+(flat?'canvas':'webgl')+'.jpg'})
-      const b=await sample(1.55)
+      const b=await sample(1.79)
       assert.ok(!b.head&&b.points.length===102)
-      assert.deepEqual(await sample(2),{head:false,points:[]})
-      assert.deepEqual(await sample(1.55),b)
+      assert.deepEqual(await sample(2.25),{head:false,points:[]})
+      assert.deepEqual(await sample(1.79),b)
       assert.deepEqual(await sample(.62),a)
       await sample(.1)
       await sample(.47)
@@ -88,7 +88,7 @@ async function run(){
           u.ranks=[1,1,1]
           if(!g.cast(u,1,{x:u.team?-1:1,y:0}))throw Error('practice cast failed')
         }
-        for(let i=0;i<3;i++)g.tick(1/30)
+        for(let i=0;i<10;i++)g.tick(1/30)
         const show=()=>true,hidden=new Set(),view=frameMotion(g,hidden)
         view.project(show)
         draw(hidden,show,u=>u,false,view.flight)

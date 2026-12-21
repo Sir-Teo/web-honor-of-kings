@@ -26,7 +26,8 @@ import {splitFan} from './fan.js'
 import * as T from './lib/three.module.min.js'
 import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease} from './daji.js'
-import {dajiOrigins,timeOrigins} from './assets/shot-origins.js'
+import {dajiOrigins,timeOrigins,noteOrigin} from './assets/shot-origins.js'
+import {noteRelease} from './note-trail.js'
 import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
 import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
@@ -111,7 +112,7 @@ export async function stageEffects(body,id,quality){
   const fan=id===106&&previewFan(body,splitFan(body),pools)
   const point=new T.Vector3(),rotation=new T.Quaternion()
   const bone=name=>body.getObjectByName('Bip001 '+name)
-  const left=bone('L Hand'),bow=bone('Prop2')
+  const bow=bone('Prop2')
   function joint(b){
     return body.worldToLocal(b.getWorldPosition(point))
   }
@@ -263,9 +264,10 @@ export async function stageEffects(body,id,quality){
   function song(slot,t,span){
     const steady=reduced?.matches
     if(slot===1){
-      const age=t-.22,first=.32,last=first+5*bounceTime
+      const age=t-noteRelease,first=.32,last=first+5*bounceTime
       if(age<0||age>=last+.88)return
-      const hand=joint(left)
+      const [,,forward,side,height]=noteOrigin
+      const hand={x:-side/1.25,y:height/1.25,z:forward/1.25}
       // Alternate between three locations, twice each as in a full chain.
       const target=i=>({x:[.97,-.93,.15][i%3]*span,y:.87,z:[.65,.84,1.34][i%3]})
       function at(time){

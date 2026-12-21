@@ -37,6 +37,7 @@ import {stormTargets} from './xiao-qiao.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
+import {notePoint} from './note-trail.js'
 import {timePoint,timePreview} from './sun-bin.js'
 import {glowSheet} from './glow-sheet.js'
 import {shieldTotal} from './kits.js'
@@ -1834,7 +1835,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     }
     ctx.globalAlpha=1
     if(!fx.song&&note.naturalWidth)for(const n of frames.flight.notes){
-      const [x,y]=screen(n,1.4)
+      const point=notePoint(n)
+      const [x,y]=screen(point,point.height)
       const size=s*1.55
       ctx.save()
       ctx.translate(x,y)

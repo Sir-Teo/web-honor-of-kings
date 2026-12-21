@@ -3,7 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {trailStrip} from './meteor-storm.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
-import {noteHeight,sampleNote} from './note-trail.js'
+import {notePoint,sampleNote} from './note-trail.js'
 import {songFrame,songRings,trailPositions} from './song-frame.js'
 
 export async function songPools(scene,quality){
@@ -114,11 +114,11 @@ export async function songEffects(scene,game,camera){
     }
     if(!low&&!reduced)camera.getWorldDirection(facing)
     for(const n of flight.notes){
-      const y=noteHeight(n.remaining)
+      const p=notePoint(n)
       const age=Math.max(0,t-n.start)
       const head=songFrame(assets,'note',reduced?.04:age%tracks.note.life)
-      if(head)songTint(note('head',n,y,head.width*1.35,0,head.alpha),head.rgb)
-      note('sound',n,y,2.65,reduced?0:age*7,.72)
+      if(head)songTint(note('head',p,p.height,head.width*1.35,0,head.alpha),head.rgb)
+      note('sound',p,p.height,2.65,reduced?0:age*7,.72)
       if(!low&&!reduced){
         // A projected head is only valid for this display frame.
         const path=n.trail.slice()
