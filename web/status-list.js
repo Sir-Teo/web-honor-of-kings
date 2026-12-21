@@ -1,3 +1,4 @@
+import {crimsonDamage,crimsonSlow} from './crimson.js'
 import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
 import {starReduction} from './starburn.js'
@@ -105,8 +106,8 @@ export function statusList(g,{movement='Steer',castLock}={}){
     source('Enemy tower','notify-tower-red',towerGuidance(g)),null,'danger towerPenalty',true)
   if(castLock)add('castLock',castLock,source('Skill unavailable','skill-locked','The selected skill cannot be released yet.'),null,'',true)
   timed('azure','Azure',source('Azure Golem','map-golem','Gain extra mana regeneration and reduce skill cooldowns by 20%.'),'azure')
-  timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits burn the target and stack a slow twice. Towers and crystals are unaffected.'),'crimson')
-  if(p.chill>t)add('crimsonSlow','Slow −'+15*p.chillStacks+'% · '+left(p.chill),
+  timed('crimson','Crimson',source('Crimson Golem','map-golem','Basic hits slow by 15% per stack, up to two stacks. Deal '+crimsonDamage(p.level)+' true damage per second for 2s, doubled against monsters.'),'crimson')
+  if(p.chill>t+1e-8)add('crimsonSlow','Slow −'+protectionPercent(crimsonSlow(p))+' · '+left(p.chill),
     source('Crimson Golem','map-golem','Crimson slows you by 15% per stack, up to two stacks.'),p.chill,'',true)
   if(p.burn?.left){
     const end=p.burn.next+(p.burn.left-1)

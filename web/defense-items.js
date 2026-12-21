@@ -61,9 +61,16 @@ export const armorSlow=(u,t)=>Math.max(u.coldUntil>t?u.coldRate:0,u.shockUntil>t
 export const attackSlow=(u,t)=>Math.max(u.coldUntil>t?u.coldAttack:0,u.shockUntil>t?.15:0)
 const units=(g,u,r)=>g.enemies(u,r).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 
+// A magic hit may arrive in the same tick as the barrier refresh, before
+// the defender's own update. Use the same capacity for contact detection.
+export function veilBeforeHit(u,t){
+  return u.defenseItems?.has(1335)&&!(u.veilReady>t)?
+    Math.round(400*scale(u)+.07*(u.bonus.health||0)):u.veil
+}
+
 export function refreshVeil(u,t){
   if(u.defenseItems?.has(1335)&&!(u.veilReady>t)){
-    u.veil=Math.round(400*scale(u)+.07*(u.bonus.health||0))
+    u.veil=veilBeforeHit(u,t)
     u.veilReady=t+15
   }
 }

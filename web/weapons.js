@@ -1,3 +1,5 @@
+import {veilBeforeHit} from './defense-items.js'
+import {crimsonHit} from './crimson.js'
 import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
 import {strikeContact} from './contact.js'
@@ -177,14 +179,21 @@ export const attackDrain=(u,t)=>(u.drain||0)+(u.rageUntil>t?.2:0)
 export const magicDrain=(u,t)=>(u.vamp||0)+(u.rageUntil>t?.3:0)
 export const skillDrain=u=>u.weapons?.has(1132)?.25:0
 
+// Both paths call this only on HP or shield contact. The equipment
+// roll is optional, so a bare hero also applies the golem buff.
+export function basicContact(g,u,v,roll){
+  if(roll)weaponHit(g,u,v,roll)
+  crimsonHit(u,v,g.time)
+}
+
 // Special basic attacks bypass the normal shot queue.
 export function basicHit(g,u,v,roll,damage,magic,pure,secondary,cause,critical){
-  const hp=v.hp,shield=shieldTotal(v,g.time)
+  const hp=v.hp,shield=shieldTotal(v,g.time),veil=magic&&veilBeforeHit(v,g.time)
   // An enhanced attack can have its own label in the death recap.
   const dealt=g.hurt(u,v,damage,magic,pure,secondary,cause,critical,undefined,true)
-  if(hp>v.hp||shield>shieldTotal(v,g.time)){
+  if(hp>v.hp||shield>shieldTotal(v,g.time)||magic&&veil>v.veil){
     if(u.hero?.id===110)strikeContact(g,v,u.hero.id)
-    if(roll)weaponHit(g,u,v,roll)
+    basicContact(g,u,v,roll)
   }
   return dealt
 }

@@ -81,7 +81,7 @@ test('crimson attacks stack slow twice and burn for two ticks',()=>{
   }
   const before=c.hp
   for(let i=0;i<62;i++)g.tick(1/30)
-  assert.equal(c.hp,before-140)
+  assert.equal(c.hp,before-120)
   assert.equal(c.burn,null)
 })
 

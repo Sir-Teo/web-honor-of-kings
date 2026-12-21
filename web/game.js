@@ -1,3 +1,4 @@
+import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
@@ -34,9 +35,9 @@ import {controlDuration,bootScale,windSpeed} from './boots.js'
 import {focusBonus} from './score-signals.js'
 import {moonguard,moonTick,moonSpeed} from './moonguard.js'
 import {manaShield,magicHit,augurTick} from './magic-items.js'
-import {attackDrain,magicDrain,skillDrain,weaponRoll,weaponHit,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
+import {attackDrain,magicDrain,skillDrain,weaponRoll,basicContact,curtainReady,darkCurtain,curtainSpeed,masterSpeed,armSword,punisher,weaponTick} from './weapons.js'
 import {beginSanctuary,finishSanctuary} from './sanctuary.js'
-import {defenseHit,defenseTick,resetDefense,refreshVeil,fearless,armorSlow} from './defense-items.js'
+import {defenseHit,defenseTick,resetDefense,refreshVeil,veilBeforeHit,fearless,armorSlow} from './defense-items.js'
 import {walkGround} from './locomotion.js'
 import {advanceRangedFlight,rangedShot,releaseRanged} from './ranged.js'
 import {prepareMelee,meleeReady} from './melee.js'
@@ -1387,7 +1388,7 @@ export class Match{
       (u.valiantUntil>t?.3:0)+(u.blazeUntil>t?.02*u.blaze:0)+(u.volley?.end>t?.2:0)
     const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
     const slow=(u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*(u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*(u.brandSlow>t?1-u.brandPenalty:1)*(u.daggerSlow>t?1-.45*(u.daggerSlow-t):1)*(u.mechSlow>t?1-u.mechRate:1)*(u.hammerSlow>t?1-u.hammerRate:1)*(u.lapseSlow>t?.1:u.timeSlow>t?1-u.timeRate:1)*(u.halberdSlow>t?1-u.halberdRate:1)*(1-frostPenalty(u,t))*(1-ordnance)*(u.mirrorUntil>t?1-u.mirrorRate:1)*(u.vaultSlow>t?.1:1)*(u.dryadSlow>t?1-u.dryadRate:1)*(u.slamSlow>t?1-u.slamRate:1)*(u.sunSlow>t?1-u.sunRate:1)*(u.featherSlow>t?1-u.featherRate:1)*(u.siegeSlow>t?u.siegeSpeed:1)*
-      (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
+      (u.chill>t+1e-8?1-crimsonSlow(u):1)*(u.slow>t?.55:1)
     const activeSpeed=guardSpeed(u,t)+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
       (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
@@ -1777,16 +1778,16 @@ export class Match{
       if(s.meleeAt!=null||remaining<=s.speed*flight){
         const v=s.v
         const before=v.hp
-        const shield=shieldTotal(v,t)
+        const shield=shieldTotal(v,t),veil=s.ice&&veilBeforeHit(v,t)
         if(s.hammer)hammerImpact(this,s)
         if(s.ramHits!=null)heavyImpact(this,s.u,v,s.ramHits)
         this.hurt(s.u,v,s.damage,!!s.ice,false,s.secondary,s.hammer?s.u.hero.skills[0][0]:s.yuBolt?s.u.hero.skills[2][0]:undefined,s.critical,s)
-        const landed=before>v.hp||shield>shieldTotal(v,t)
+        const landed=before>v.hp||shield>shieldTotal(v,t)||s.ice&&veil>v.veil
         const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
         const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
         if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
         if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
-        if(s.roll&&landed)weaponHit(this,s.u,v,s.roll)
+        if(landed&&!s.secondary&&s.u.hero)basicContact(this,s.u,v,s.roll)
         if(s.meleeAt!=null&&landed&&!this.concealed(v,this.player.team)){
           const flash=this.effect('melee',v,s.u,null,s.critical?.23:.16,s.critical?2.3:1.4)
           flash.critical=s.critical
@@ -1824,12 +1825,8 @@ export class Match{
         if((s.u.kind==='tower'||s.u.kind==='fountain')&&before>v.hp)this.cue(v,'tower-hit')
         if(s.u.outburst>t&&s.u.hp&&before>v.hp&&!buildings(v))
           restore(this,s.u,outburstHeal(s.u,before-v.hp))
-        if(s.ice&&!buildings(v))chill(s.u,v,t)
+        if(s.ice&&landed&&!buildings(v))chill(s.u,v,t)
         if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&landed)restore(this,s.u,basicRecovery(s.u))
-        if(!s.secondary&&s.u.crimson>t&&alive(v)&&!buildings(v)&&!v.returning&&!(v.invulnerable>t||v.immune>t)){
-          if(!(v.indomitable>t)){v.chillStacks=v.chill>t?2:1;v.chill=t+2}
-          v.burn={owner:s.u,next:v.burn?.next??t+1,left:2}
-        }
         s.done=true
       }
       else{
@@ -1858,12 +1855,7 @@ export class Match{
       u.moving=false
       if(u.squad)u.speed=marchSpeed(u.lane,t)
       if(u.hunters)huntTick(this,u)
-      const burn=u.burn
-      if(burn&&burn.next<=t){
-        burn.next++
-        if(!--burn.left)u.burn=null
-        this.hurt(burn.owner,u,(35+Math.floor((burn.owner.level-1)*93/14))*(u.buff?2:1),false,true,false,'Crimson buff')
-      }
+      if(u.burn)burnTick(this,u)
       if(u.sideObjective){sideTick(this,u,dt);continue}
       if(u.boss){riverTick(this,u,dt);continue}
       if(u.buff){this.golem(u,dt);continue}
