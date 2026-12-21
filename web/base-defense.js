@@ -21,7 +21,7 @@ function pressure(g,d,breaches){
   const hit=d.underAttackUntil>g.time
   if(!hit&&!troops)return
   const score=(hit?20:0)+heroes*3+troops+1-d.hp/d.max
-  return {type:'gather',objective:d,x:d.x,y:d.y,score,heroes,hit}
+  return {type:'gather',objective:d,x:d.x,y:d.y,score,heroes,troops,hit}
 }
 
 function priority(g,team){
@@ -68,12 +68,16 @@ export function organizeDefense(g){
       choices.push({u,cost,gap})
     }
     choices.sort((a,b)=>a.cost-b.cost)
-    let count=d.kind==='base'?choices.length:Math.min(4,1+order.heroes+(order.hit?1:0))
+    // Don't recall the whole team for an unescorted wave. Keep the
+    // full response to a fresh breach, a damaged crystal or a dive.
+    const waveOnly=d.kind==='base'&&order.troops&&!order.heroes&&d.hp>d.max/2&&
+      !g.defenses.some(t=>t.team===team&&t.tier===1&&t.destroyedAt>g.time-8)
+    let count=waveOnly?(order.hit?2:1):d.kind==='base'?choices.length:Math.min(4,1+order.heroes+(order.hit?1:0))
     for(const {u,gap} of choices){
       if(!count)break
       // A distant player can ignore the fight. Reserve the response for
       // a bot too. Only bot() consumes orders, never playerActions().
-      if(u!==g.player||gap<=d.range)count--
+      if(u!==g.player||!waveOnly&&gap<=d.range)count--
       const speed=speedToward(g,u,d)
       const recall=!u.recall&&gap>speed*recallDuration&&
         routeLength(u,d)>speed*recallDuration+routeLength(u.spawn,d)

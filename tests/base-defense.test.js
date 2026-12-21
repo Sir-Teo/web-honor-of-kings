@@ -209,3 +209,28 @@ test('pressing Defend keeps teammates on the covering minion even with a closer 
   enemy.hp=0
   assert.equal(signalTarget(g,u,g.call),null)
 })
+
+test('one bot covers an unescorted wave until the crystal needs reinforcements',()=>{
+  for(const team of [0,1]){
+    const {g,high,base,m,allies,enemy,advance}=setup(team)
+    const count=()=>allies.filter(u=>u!==g.player&&defenseOrder(g,u)).length
+    high.hp=0
+    Object.assign(m,{x:base.x,y:base.y})
+    advance()
+    assert.equal(count(),1)
+    base.underAttackUntil=g.time+3
+    advance()
+    assert.equal(count(),2)
+    base.hp=base.max/2
+    advance()
+    assert.equal(count(),team?5:4)
+    base.hp=base.max
+    Object.assign(enemy,{x:base.x+1,y:base.y})
+    advance()
+    assert.equal(count(),team?5:4)
+    enemy.hp=0
+    high.destroyedAt=g.time
+    advance()
+    assert.equal(count(),team?5:4)
+  }
+})
