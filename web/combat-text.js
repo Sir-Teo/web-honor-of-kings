@@ -40,6 +40,14 @@ export function combatNumber(game,target,amount,type,critical=false){
   f.text=(type==='heal'?'+':'')+Math.round(f.amount)
 }
 
+// Intersect the ray from screen center with an inset viewport. Clamping
+// each coordinate separately would send most distant awards to a corner.
+export function payoutAnchor(x,y,w,h){
+  const dx=x-w/2,dy=y-h/2
+  const k=Math.max(1,Math.abs(dx)/(.44*w),Math.abs(dy)/(.42*h))
+  return [w/2+dx/k,h/2+dy/k]
+}
+
 // Lay out the newest hits first, leaving space above health bars for status badges.
 export function placeNumber(box,occupied,w,h){
   const {width,height}=box
@@ -63,16 +71,39 @@ export function placeNumber(box,occupied,w,h){
   }
   offsets.push([0,-line],[side,0],[0,line],[0,-2*line],[side*2,0],[0,2*line],[side,-2*line],
     [-side,-2*line],[0,-3*line],[0,3*line],[0,-4*line],[0,4*line])
+  function free(cx,cy){
+    return !occupied.some(b=>Math.abs(b.x-cx)<(b.width+width)/2+2&&Math.abs(b.y-cy)<(b.height+height)/2+2)
+  }
   for(const [dx,dy] of offsets){
     const cx=x+dx
     if(cx<width/2||cx>w-width/2)continue
     const cy=y+dy
     if(cy<height/2||cy>h-height/2)continue
-    if(occupied.some(b=>Math.abs(b.x-cx)<(b.width+width)/2+2&&Math.abs(b.y-cy)<(b.height+height)/2+2))continue
+    if(!free(cx,cy))continue
     const placed={x:cx,y:cy,width,height}
     occupied.push(placed)
     return placed
   }
+  // On compact screens a tower, buff row and another label can surround
+  // a gap that none of the fixed offsets hit. Slide along nearby edges,
+  // staying within the same two-column, four-line neighborhood.
+  let best,score=Infinity
+  for(const b of occupied){
+    const gap=(b.height+height)/2+2.01
+    if(Math.abs(b.x-x)>(b.width+width)/2+2*Math.abs(side))continue
+    for(const cy of [b.y-gap,b.y+gap]){
+      if(cy<height/2+2||cy>h-height/2-2||Math.abs(cy-y)>4*line)continue
+      for(const cx of [x,x+side,x-side,x+side*2,x-side*2]){
+        const d=(cx-x)**2+(cy-y)**2
+        if(d>=score||cx<width/2+2||cx>w-width/2-2)continue
+        if(!free(cx,cy))continue
+        best={x:cx,y:cy,width,height}
+        score=d
+      }
+    }
+  }
+  if(best)occupied.push(best)
+  return best
 }
 
 // Turn the signed distance in the APK atlas into a tinted face and dark outline.
@@ -137,15 +168,17 @@ export async function combatText(){
     for(let i=game.fx.length-1;i>=0;i--){
       const f=game.fx[i],gold=f.kind==='gold'
       if(!gold&&(f.kind!=='number'||game.settings.numbers===false))continue
-      if(gold&&!inSight(game,f.p,game.player.team))continue
+      // A payout belongs to this player. If vision is gone, report the
+      // amount at the recipient without locating a target in fog.
+      const hidden=gold&&!inSight(game,f.p,game.player.team)
       const {frames,color,rate,icon}=curves[f.curve||'gold']
       const index=Math.floor((game.time-f.start)*rate)
       const frame=frames[index]
       if(!frame||frame[4]<.06)continue
       const [dx,dy,sx,sy,alpha]=frame
       const incoming=f.curve?.startsWith('incoming')
-      const [x,y]=screen(f.p,incoming?0:1)
-      if(x< -20||x>w+20||y< -20||y>h+50)continue
+      const [x,y]=screen(hidden?game.player:f.p,incoming?0:1)
+      if(!gold&&(x< -20||x>w+20||y< -20||y>h+50))continue
       const immune=f.key==='immune'
       // The magic take stays at 0.4 scale. Normalize the two incoming
       // peaks for legibility at phone sizes while preserving their curves.
@@ -155,6 +188,11 @@ export async function combatText(){
       const anchor=incoming?y+.55*s:y-1.55*s-(gold?size:0)
       const label={x:x+dx*size,y:anchor-dy*size,below:incoming,overhead:f.curve?.includes('Heavy'),
         side:Math.sign(dx),width:(advance+5)*scale*sx,height:46*scale*sy}
+      if(gold&&(x<0||x>w||y<0||y>h)){
+        const [edgeX,edgeY]=payoutAnchor(x,y,w,h)
+        label.x=edgeX
+        label.y=edgeY
+      }
       const symbol=icon&&numberIcon(icon.frames[index],glyphs[icon.glyph],scale,label.width)
       let box
       if(symbol){

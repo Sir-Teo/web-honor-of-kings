@@ -87,6 +87,7 @@ async function main(){
         game.hurt(tower,game.player,400)
         game.time+=.2
       })
+      await p.waitForSelector('#buffs [data-effect="towerPenalty"]')
       assert.equal(await count(),12)
       await verify(['(','<'])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/plate'+width+'.jpg'})
@@ -121,6 +122,30 @@ async function main(){
         },curve)
         assert.equal(await count(),5)
         await verify(icon?[icon]:[])
+      }
+      // A visible reward outside the camera stays on the corresponding
+      // screen edge. Losing vision must not identify the hidden location.
+      for(const sign of [1,-1]){
+        await p.evaluate(sign=>{
+          game.fx=[]
+          game.settings.numbers=false
+          Object.assign(game.player,{x:50,y:50})
+          game.units=[game.player]
+          const far={x:50+sign*47,y:50}
+          game.scout(game.player,far,5,3)
+          game.effect('gold',far,far,'',1.7,1,'+125g').curve='sharedGold'
+          game.time+=.25
+        },sign)
+        assert.equal(await count(),5)
+        await verify([])
+        const positions=await p.evaluate(()=>window.bounds)
+        assert.ok(positions.every(([x,y,w,h])=>x>=0&&y>=0&&x+w<=width&&y+h<=height&&
+          sign*(x+w/2-width/2)>width*.22),JSON.stringify(positions))
+        if(process.env.CAPTURE&&sign===1)await p.screenshot({path:'.work/gold-side'+width+'.jpg'})
+        await p.evaluate(()=>game.scouts=[])
+        assert.equal(await count(),5)
+        const center=await p.evaluate(()=>window.bounds.map(([x,,w])=>(x+w/2)/innerWidth))
+        assert.ok(center.every(x=>Math.abs(x-.5)<.28),JSON.stringify(center))
       }
       assert.deepEqual(errors,[])
       console.log(width,'combat labels and gold-only mode OK')

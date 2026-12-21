@@ -52,6 +52,7 @@ export function showFarmGold(g,killer,target,earned){
   const duration=curve==='sharedGold'?102/60:curve==='roamLastHit'?62/60:72/60
   const fx=g.effect('gold',target,target,'#ffdf79',duration,1,'+'+earned+'g')
   fx.curve=curve
+  if(killer.vanguard)fx.fly=true
   return fx
 }
 
@@ -59,7 +60,11 @@ export function rewardMinion(g,killer,m){
   const reward=m.reward||waveReward(m.vanguard?'vanguard':'warrior',m.lane,g.time)
   if(killer.flight){
     const team=g.heroes.filter(h=>h.team===killer.team)
-    for(const h of team)h.gold+=reward.gold*1.5/team.length
+    for(const h of team){
+      const before=Math.floor(h.gold)
+      h.gold+=reward.gold*1.5/team.length
+      if(h===g.player)showFarmGold(g,killer,m,Math.floor(h.gold)-before)
+    }
     return
   }
   const shares=recipients(g,killer,m,true)

@@ -240,3 +240,17 @@ test('a single large outgoing hit promotes only its own label and retains the or
     }
   }
 })
+
+test('compact tower hits fit between the shop and health bar with their icon',()=>{
+  const occupied=[
+    {x:211,y:29,width:116,height:36},
+    {x:154,y:200.5,width:99,height:49},{x:217,y:156,width:101,height:34},
+    {x:94,y:122,width:85,height:38},{x:212,y:118,width:132,height:36},
+    {x:25,y:125,width:44,height:44},{x:72,y:206,width:59,height:14},
+    {x:166,y:69,width:132,height:35},{x:47.5,y:47.5,width:95,height:95},
+    {x:155,y:263,width:92,height:28},{x:298,y:151,width:32,height:161}
+  ]
+  const hit=placeNumber({x:186,y:155,side:-1,width:86.52,height:30.14},occupied,320,568)
+  assert.ok(hit&&hit.y-hit.height/2>=143&&hit.y+hit.height/2<=174)
+  assert.ok(hit.x+hit.width/2<166)
+})

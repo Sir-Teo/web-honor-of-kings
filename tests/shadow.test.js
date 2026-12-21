@@ -44,6 +44,12 @@ test('sweep hits minions once, splits bonus gold across teammates and stops at a
     assert.equal(ally.hp,1000)
     assert.equal(d.flight,null)
     assert.equal(d.step,team?3:5)
+    const coins=g.fx.filter(f=>f.fly)
+    assert.equal(coins.length,team===0?1:0)
+    if(!team){
+      assert.equal(coins[0].curve,'sharedGold')
+      assert.equal(coins[0].text,'+'+(Math.floor(g.player.gold)-Math.floor(gold[0]))+'g')
+    }
     g.heroes.forEach((h,i)=>assert.equal(h.gold,gold[i]+(h.team===team?58*1.5/5:0)))
   }
 })

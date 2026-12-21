@@ -18,7 +18,7 @@ export async function laneCoins(scene,g){
   const {player}=g
 
   return (visible,reduced)=>{
-    function place(point,start,hit){
+    function place(point,start,hit,lift=0){
       if(!visible(point)||!inSight(g,point,player.team))return
       const age=g.time-start
       const mesh=pool.take()
@@ -28,14 +28,24 @@ export async function laneCoins(scene,g){
       bone.updateMatrix()
       // Show a shorter flourish alongside the floating last-hit payout.
       const scale=hit?1.85*Math.min(1,(.85-age)*5):2.65
-      const height=hit?1.15+age*1.8:.86
+      const height=hit?1.15+age*1.8+lift:.86
       mesh.matrixAutoUpdate=false
       mesh.matrix.makeScale(-scale,scale,scale).setPosition(point.x,height,point.y)
         .multiply(bone.matrix).multiply(bind)
       mesh.matrixWorldNeedsUpdate=true
     }
     if(pickupRemaining(player))for(const drop of g.roaming[player.team].drops)place(drop,drop.start,false)
-    if(!reduced)for(const fx of g.fx)if((fx.lastHit||fx.retrieved)&&g.time-fx.start<.85)place(fx.p,fx.start,true)
+    if(!reduced)for(const fx of g.fx){
+      const age=g.time-fx.start
+      if(age>=.85)continue
+      if(fx.fly){
+        // Accelerate toward the moving recipient. The coin samples the
+        // same Born clip as a pickup and is culled in unseen terrain.
+        const k=(age/.85)**2
+        place({x:fx.p.x+(player.x-fx.p.x)*k,y:fx.p.y+(player.y-fx.p.y)*k},
+          fx.start,true,4*k*(1-k))
+      }else if(fx.lastHit||fx.retrieved)place(fx.p,fx.start,true)
+    }
     pool.finish()
   }
 }

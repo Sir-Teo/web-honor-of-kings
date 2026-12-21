@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,reduced] of [[1280,720,false],[320,568,true],[740,320,false]]){
       const touch=width!==1280
@@ -112,6 +112,25 @@ async function run(){
       assert.equal(await p.evaluate(()=>game.roaming[0].drops.length),0)
       assert.equal(await p.evaluate(()=>coins().length),reduced?0:1)
       await capture('retrieve')
+      await p.evaluate(()=>{
+        window.hold=game.time+.6
+        while(game.time<hold)game.tick(1/30)
+        game.vanguards[0]=1
+        game.spawnWave()
+        const dragon=game.units.find(u=>u.vanguard&&u.lane===1)
+        Object.assign(dragon,{x:56,y:50})
+        // An ordinary earner keeps this death from also dropping a roaming pickup.
+        Object.assign(game.heroes[1],{x:56,y:51})
+        game.hurt(dragon,creep(57,50,2),1000)
+        window.hold=game.time+.15
+      })
+      await p.waitForFunction(()=>clock>=hold&&game.fx.some(f=>f.fly))
+      assert.equal(await p.evaluate(()=>coins().length),reduced?0:1)
+      const startX=await p.evaluate(()=>coins()[0]?.matrixWorld.elements[12])
+      await p.evaluate(()=>window.hold+=.5)
+      await p.waitForFunction(()=>clock>=hold)
+      if(!reduced)assert.ok(await p.evaluate(()=>matrix()[12])<startX-2)
+      await capture('flight')
       assert.deepEqual(errors,[])
       console.log(width,height,'Side lane icons, last hit, roaming coin, pickup and cleanup OK')
       await p.close()
