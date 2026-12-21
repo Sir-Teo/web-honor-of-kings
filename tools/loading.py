@@ -2,6 +2,7 @@
 import json
 from struct import unpack_from
 from ban_pick import atlas_sheet
+from loading_cheer import export_cheer
 from export import UnityPy, decode, out, source
 
 
@@ -97,6 +98,7 @@ def export_loading():
 
     sheet = atlas_sheet('loading','67d271c0d5b27b07','ab21189399c335fd',
                         '011_Loading_GroupCommon_Atlas_LOD3',1024,512)
+    export_cheer(main,sheet)
     common = atlas_sheet('loading/common','7c553261ee791e02','64e7ea83760ecd5e',
                          '904_Common_GroupCommon_Atlas_LOD2',2048,2048)
     for team, data in cards.items():

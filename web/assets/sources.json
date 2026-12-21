@@ -23269,5 +23269,96 @@
   "overlord-leave.json": {
     "key": "a250ed9b70fcbe83",
     "sha256": "6eb13cc8161a5814fcdf7b762c2ca9cd743b07a7fa5744ab92197f31b98415f6"
+  },
+  "cheer-send.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      945,
+      297,
+      1005,
+      363
+    ],
+    "sprite": "PPVLoaidng_cIon_hCatCeher2",
+    "asset": "PVPLoading_Icon_ChatCheer2"
+  },
+  "cheer-sent.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      0,
+      314,
+      60,
+      380
+    ],
+    "sprite": "PPVLoaidng_cIon_hCatCeher",
+    "asset": "PVPLoading_Icon_ChatCheer"
+  },
+  "cheer-banner.png": {
+    "atlas": "loading/pixels",
+    "rect": [
+      546,
+      276,
+      745,
+      320
+    ],
+    "sprite": "PPVLoaidng_gB_CheerUp",
+    "asset": "PVPLoading_Bg_CheerUp"
+  },
+  "loading/cheer/portrait-1": {
+    "key": "1d9dbdfb2fe0850b",
+    "sha256": "d037f05df1846d3935307657068ba6202d69483adfc921061bfe76360a96f99f"
+  },
+  "loading/cheer/portrait-2": {
+    "key": "5623a91884187032",
+    "sha256": "e43ff5b38effd49d4ed2990942970b439998cb1f11f49d2f81f36b1d82057fba"
+  },
+  "loading/cheer/portrait-3": {
+    "key": "a224298830eb930c",
+    "sha256": "4ace191b2a1eefafbfce3949de1e3381b7dfb8e52670eb849943148d5ba7c55b"
+  },
+  "loading/cheer/portrait-4": {
+    "key": "a63865acb43feb83",
+    "sha256": "043a0d43b55ba18683fbdca7c42c29b8ec59d611febacaff6a9ea8b70e16cdb7"
+  },
+  "loading/cheer/portrait-5": {
+    "key": "42c798f4d0eea8a7",
+    "sha256": "b1c82adf1ab2a2c2ed49591e6e00ba2399609a88776ba63508f07cdf6660bcbe"
+  },
+  "loading/cheer/controller": {
+    "key": "a30e482411da3165",
+    "sha256": "82c890a779a1bdfd7a4a64f0b808d0da5a17ee14bcb82bb363a823b34660a2c7"
+  },
+  "loading/cheer/celebration": {
+    "key": "f0d648326229844c",
+    "sha256": "0233be8edb40c43e551324b2b13f202b95955219c0eb6269c6bcfbdee938befe"
+  },
+  "loading/cheer/fist-material": {
+    "key": "179dfab2a5cc39cf",
+    "sha256": "ce5ef31535c05132a2914916b9b1247b5edbcbb9eaa73292ca64c247d86166eb"
+  },
+  "loading/cheer/fist-texture": {
+    "key": "7f78a2e5cddd6831",
+    "sha256": "399913cfbf6bfa0803f6de7a73102fc0f1275b5f8fe74a5d0311080afbfdefe4"
+  },
+  "cheer-fist.png": {
+    "key": "676ab4bcd56a58c6",
+    "sha256": "71555d0848278548ab3c97d916942bd3523016fc0d3dac89bcc1e963e113420f",
+    "match": "visual"
+  },
+  "loading/cheer/light-material": {
+    "key": "4adc4302182246b9",
+    "sha256": "025e985797a540feac4d6bdf7541f95bc696cd8199c9548ffa1d66000dc05416"
+  },
+  "loading/cheer/light-texture": {
+    "key": "0c39b2fbde7ada32",
+    "sha256": "183aaf7e878d3e36f688840237a0a996a066e121a32654d9fd0e9800ed505ada"
+  },
+  "cheer-light.png": {
+    "key": "179e052f651e0236",
+    "sha256": "365c103b0ec7e9f0a4277c92493346320640107a699842dcb5664072e7ffeb07",
+    "match": "visual"
+  },
+  "loading/cheer/plane": {
+    "key": "bb8dc04489a900f6",
+    "sha256": "7bbe574e8c1ad12631943e2d8b0f6cf855223f846df2309dea06f3690c65a25a"
   }
 }
