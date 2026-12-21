@@ -51,7 +51,7 @@ import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
-import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
+import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
 import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
@@ -820,9 +820,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(u.kind==='minion'&&!u.hp)continue
       if(flat&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
         // The health-based visibility set excludes untargetable arrivals.
-        // Stream the actor at the selected pit only when it comes into view.
-        if(u.boss&&!u.hp){
-          const site=riverEntrance(u,t)?arrivingSite(u):
+        // Stream at the spawn point, even after a kill away from camp.
+        if((u.boss||u.campArrival)&&!u.hp){
+          const site=u.campArrival?(campEntering(u,t)?u.spawn:null):
+            riverEntrance(u,t)?arrivingSite(u):
             u.departedAt!=null&&!reduced.matches&&t-u.departedAt<=61/30?u:null
           if(site&&visible(site)&&inSight(game,site,player.team))requestActor(u)
         }else if(visible(u)&&(!hidden.has(u)||u.kind==='tower'))requestActor(u)

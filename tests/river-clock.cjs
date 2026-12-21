@@ -46,10 +46,32 @@ async function run(){
             game.input.camera={...pos}
             Object.assign(game.player,near?{x:pos.x-4,y:pos.y}:game.player.spawn)
           }
-          change(1197,false)
+          // The allied inner tower has vision over the near bear.
+          window.bear=game.camps.find(c=>c.buff==='bear'&&c.side!==game.player.team)
+          game.input.camera={...bear.spawn}
+          game.time=27.2
         }
       })
       await p.click('.confirm button')
+      await p.waitForFunction(()=>window.tickAt===27.2)
+      const camp=()=>p.evaluate(()=>result(bear))
+      assert.ok(!(await camp()).visible)
+      if(canvas)assert.equal((await camp()).loaded,false)
+      await p.evaluate(()=>{
+        Object.assign(game.player,bear.spawn,{x:bear.spawn.x-4})
+        game.time=27.8
+      })
+      await p.waitForFunction(()=>tickAt===27.8&&result(bear).shown)
+      assert.equal((await camp()).action,'Born')
+      assert.equal((await camp()).hp,0)
+      await p.evaluate(()=>{
+        game.time=30
+        game.golem(bear,0)
+      })
+      await p.waitForFunction(()=>tickAt===30&&result(bear).shown)
+      assert.equal((await camp()).action,'Idle')
+      assert.ok((await camp()).hp)
+      await p.evaluate(()=>change(1197,false))
       await p.waitForFunction(()=>window.tickAt===1197)
       const state=()=>p.evaluate(()=>result(game.storm))
       const hidden=await state()
@@ -69,7 +91,7 @@ async function run(){
       assert.equal(active.x,arriving.x)
       assert.equal(active.action,'Idle')
       assert.deepEqual(errors,[])
-      console.log(canvas?'Canvas':'WebGL','hidden pit, first visible entrance and activation passed')
+      console.log(canvas?'Canvas':'WebGL','hidden camp and pit, first visible entrances and activation passed')
       await p.close()
     }
   }finally{await browser.close()}

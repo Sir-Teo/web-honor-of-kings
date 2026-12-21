@@ -73,6 +73,30 @@ test('the sprite emerges before becoming targetable and leaves without a kill at
   assert.equal(arriving(u,599.9,c),false)
 })
 
+test('all twenty camp actors fit their opening and repeat display windows without becoming targets',()=>{
+  const g=new Match(heroes[0])
+  const windows={
+    azure:[27.001,3],crimson:[27.132,3],bear:[27,3],lizard:[27,3],firebeak:[27.5,2],
+    boar:[28.132,2],piglet:[28.132,2],cheetah:[27.8,2],cub:[27.8,2],spiketail:[26,4]
+  }
+  for(const u of g.camps){
+    const [start,seconds]=windows[u.buff],c=clips(u)
+    const opening=u.side===1&&u.buff==='azure'?27.066:start
+    for(const [a,b] of [[opening,30],[122-seconds,122]]){
+      u.deadUntil=b
+      assert.ok(!arriving(u,a-.0001,c))
+      assert.ok(arriving(u,a,c))
+      assert.deepEqual(monsterPose(u,a,c,true),['Born',0,true])
+      const mid=(a+b)/2
+      const [name,time,once]=monsterPose(u,mid,c,arriving(u,mid,c))
+      assert.equal(name,'Born')
+      assert.ok(once&&Math.abs(time*c.Born.rate-(c.Born.rows.length-1)/2)<1e-6)
+      assert.ok(!arriving(u,b,c))
+      assert.equal(u.hp,0)
+    }
+  }
+})
+
 test('a cleared pack arrives together at spawn without restoring health early',()=>{
   const g=new Match(heroes[0]),p=g.player
   const pack=g.camps.find(c=>c.buff==='boar').wild.pack

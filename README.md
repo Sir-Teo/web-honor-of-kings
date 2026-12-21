@@ -1231,6 +1231,8 @@ When Execute is available, a marker on visible enemy health bars shows how much 
 
 ## Jungle equipment and Smite
 
+Jungle entrances use the PVP_16 spawn groups in the supplied APK. Spiketail Beast starts at 26 seconds, Mountain Bear at 27 and the boars at 28.132. The cub and piglet follow their parent’s clock. The browser fits the first animation to a shared 30-second combat start, then uses each group’s two-, three- or four-second display window for later entrances. This is an approximation of how the client handles the delay. Both renderers check team vision at the spawn point before showing an entrance.
+
 The [S37 update notes](https://www.taptap.cn/moment/587296784879977373) describe nearby minions switching to a hero who basic-attacks an opposing hero. In the browser, starting that attack draws enemy minions within eight map units for 2.5 seconds. Further basic attacks refresh the timer. Minions finish committed swings and drop pursuit if the attacker dies, leaves range or breaks vision. The range, timing and treatment of swings are estimates. Skill damage alone does not trigger retaliation.
 
 A yellow mark beside a minion’s health bar shows it is pursuing or attacking you. A red horned mark identifies monsters targeting you. During a swing the mark follows the committed victim, even if another hero draws the monster’s attention. The browser uses `Battle_MinionHatred` and `Battle_MonsterIcon` from the APK’s Battle_Atlas. Placement and timing are browser choices.

@@ -1,7 +1,6 @@
 """PVP_16 neutral spawn groups from the same scene as the towers and waves."""
 import json
 from math import hypot
-from struct import unpack_from
 from scipy.spatial.transform import Rotation
 from export import out
 from apk_fields import fields
@@ -27,31 +26,39 @@ def export_camps(nodes, components, name, children, position):
         x,_,z = rotation.apply([0,0,1])
         return dict(**position(t),face=dict(x=round(float(x),6),y=round(float(-z),6)))
 
-    def spawn(t,sizes):
-        entries = [o.get_raw_data() for o in components[t.m_GameObject.m_PathID]
-                   if o.byte_size in sizes]
+    def spawn(t):
+        entries = [group for o in components[t.m_GameObject.m_PathID]
+                   if (group:=fields(o)).get('SpawnerList')]
         if not entries:
             return None,None
-        data, = entries
-        return species.get(unpack_from('<i',data,68)[0]),data
+        group, = entries
+        actor = group['SpawnerList'][0]
+        return species.get(actor['TheActorMeta']['ConfigId']),group
 
     for tr in children(root):
-        kind,data = spawn(tr,(444,484))
+        kind,data = spawn(tr)
         if not kind:
             continue
         side = sides[int(name(tr).split('_')[2])-1]
         rotation = orientation(tr)
         actor = point(tr,rotation)
         # Pursuit sector fields use millimetres in XZ, a fixed-point direction
-        # and cosine. The blueprint string before the timer varies in length.
-        _,angle,x,_,z,r,dx,_,dz,cos = unpack_from('<10i',data,184)
+        # and cosine.
+        pursuit = data['SpawnerList'][0]['Pursuit']
+        origin, direction = pursuit['PursuitOrigin'], pursuit['PursuitDir']
+        x,z = origin['x'],origin['z']
+        dx,dz = direction['x'],direction['z']
+        angle,r,cos = pursuit['PursuitAngle'],pursuit['PursuitRadius'],pursuit['CosHalfAngle']
         length = hypot(dx,dz)
         assert 0<angle<180 and 998<length<1002
         sector = dict(x=round(50+x/1110,4),y=round(50-z/1110,4),radius=round(r/1110,5),
                       dx=round(dx/length,6),dy=round(-dz/length,6),cos=cos/1000000)
-        respawn = unpack_from('<i',data,len(data)-88)[0]/1000
+        assert not data['StartUpDelayRandomRange'] and not data['SpawnInternvalRandomRange']
+        respawn = data['SpawnInternval']/1000
         assert respawn==(90 if kind in ('azure','crimson') else 70)
-        actor.update(respawn=int(respawn),sector=sector)
+        arrival = dict(start=data['StartUpDelay']/1000, duration=data['DisplayDelayTime']/1000)
+        assert 0<arrival['start']<30 and arrival['duration']>0
+        actor.update(respawn=int(respawn),sector=sector,arrival=arrival)
         side[kind] = actor
         for child in children(tr):
             # The den itself is behind the navigation edge. Its marker on
@@ -60,10 +67,10 @@ def export_camps(nodes, components, name, children, position):
                 assert kind=='lizard'
                 actor['den'] = position(tr)
                 actor.update(position(child))
-            small,extra = spawn(child,(348,))
+            small,extra = spawn(child)
             if small:
                 assert (kind,small) in (('cheetah','cub'),('boar','piglet'))
-                assert extra[184:224]==data[184:224]
+                assert extra['SpawnerList'][0]['Pursuit']==pursuit
                 side[small] = point(child,rotation*orientation(child))
         assert (kind=='lizard')==('den' in actor)
 

@@ -33,6 +33,16 @@ export function monsterClips(u){
 
 const duration=clip=>(clip.rows.length-1)/clip.rate
 
+// The first display window is anchored to match time. Later ones count
+// backwards from the pack's next spawn, including for the smaller members.
+function campStart(u){
+  return u.deadUntil===30?u.campArrival.start:u.deadUntil-u.campArrival.duration
+}
+
+export function campEntering(u,t){
+  return !u.hp&&Number.isFinite(u.deadUntil)&&t<u.deadUntil&&t>=campStart(u)
+}
+
 // Play arrivals at the spawn point, even if the previous kill was away
 // from camp. The dragon chooses its pit at the start of its entrance.
 export function arriving(u,t,clips){
@@ -41,6 +51,7 @@ export function arriving(u,t,clips){
   if(clips.Rise)return u.deadUntil<600&&left>0&&t>=u.deadUntil-duration(clips.Rise)
   if(!clips.Born)return false
   if(u.boss)return riverEntrance(u,t)
+  if(u.campArrival)return campEntering(u,t)
   return left>0&&left<=duration(clips.Born)
 }
 
@@ -68,6 +79,10 @@ export function monsterPose(u,t,clips,born){
     // Reverse the actual dive for the last two seconds of the entrance.
     if(u.buff==='tyrant'&&left<=duration(clips.Leave))return ['Leave',left,true]
     if(u.boss)return ['Born',duration(clips.Born)*Math.max(0,1-left/phaseOf(u).entrance),true]
+    if(u.campArrival){
+      const start=campStart(u)
+      return ['Born',duration(clips.Born)*(t-start)/(u.deadUntil-start),true]
+    }
     return ['Born',Math.max(0,duration(clips.Born)-left),true]
   }
   if(!u.hp){

@@ -54,10 +54,11 @@ const camps=[
 ]
 
 function placeCamp(g,side,buff,base,attack,pack){
-  const {x,y,face,respawn,sector}=campSites[side][buff]
+  const {x,y,face,respawn,sector,arrival}=campSites[side][buff]
   const spawn={x,y}
   const u=g.add(2,pack?'wild':'golem',spawn,base,attack,pack?2.5:3.5)
   Object.assign(u,{buff,side,spawn,face:{...face},homeFace:face,hp:0,deadUntil:30,
+    campArrival:arrival??pack[0].campArrival,
     interval:pack?1.35:1.4,respawn:respawn??pack[0].respawn,sector:sector??pack[0].sector})
   g.camps.push(u)
   return u
