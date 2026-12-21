@@ -91,7 +91,7 @@ async function run(){
         window.freeze=true
         window.d=game.defenses.find(d=>d.focus===game.player)
         const scale=innerWidth<innerHeight?Math.max(innerWidth/23,innerHeight/46):Math.max(innerWidth/45,innerHeight/27)
-        Object.assign(game.player,{x:d.x-10.8,y:d.y})
+        Object.assign(game.player,{x:d.x-d.range+.2,y:d.y})
         game.input.camera={x:d.x-(innerWidth/2+104)/scale,y:d.y}
         d.chain=4
         window.warning=null

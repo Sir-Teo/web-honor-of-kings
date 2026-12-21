@@ -14,6 +14,8 @@ export function repairCrystal(c,t,dt){
 }
 export const unsupportedDamage=.45
 export const plateWindow=240
+// Tiers count outward. S10 updated the outer and inner towers only.
+export const towerHealth=tier=>tier===3?7500:tier===2?8500:9500
 
 // 19 increases at half-minute boundaries, from 1:00 through 10:00.
 // Use the global practice measurement for the outer/inner endpoint and
@@ -31,8 +33,8 @@ export function towerGold(tier,lastHit){
 
 export function protectionRate(time,count){
   if(count<1)return 0
-  if(time>=600)return .05
-  return time<plateWindow ? .25+.0375*(count-1) : .10+.015*(count-1)
+  if(matchSecond(time)>=600)return .05
+  return matchSecond(time)<plateWindow ? .25+.0375*(count-1) : .10+.015*(count-1)
 }
 export const protectionPercent=rate=>Math.round(rate*10000)/100+'%'
 
@@ -58,7 +60,7 @@ export function towerPenalty(g,u,target){
 }
 
 export function plateThresholds(d,t){
-  return d.hp&&d.tier===3&&t<plateWindow?Math.max(0,3-d.plates):0
+  return d.hp&&d.tier===3&&matchSecond(t)<plateWindow?Math.max(0,3-d.plates):0
 }
 
 export function guarded(g,d){

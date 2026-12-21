@@ -44,7 +44,7 @@ async function run(){
           window.b=this.heroes[5]
           Object.assign(a,{x:tower.x-4,y:tower.y+2,shield:400,shieldUntil:30})
           Object.assign(b,{x:tower.x+4,y:tower.y+2,shield:600,shieldUntil:30,revealed:40})
-          this.hurt(a,tower,2200)
+          this.hurt(a,tower,tower.max/3)
         }
       })
       await press('.confirm button')
@@ -56,7 +56,7 @@ async function run(){
       await p.evaluate(()=>{
         a.x+=1
         b.revealed=0;b.hiddenUntil=40
-        g.hurt(a,tower,2200)
+        g.hurt(a,tower,tower.max/3)
       })
       await p.waitForFunction(()=>meshes('hero').length===1&&meshes('hero')[0].position.x===a.x&&
         !meshes('guard').length&&!meshes('wall').length)

@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {tickRate} from '../web/match-clock.js'
+import {plateThresholds,protectionRate} from '../web/structures.js'
 
 function push(){
   const g=new Match(heroes[0]),p=g.player
@@ -10,6 +12,41 @@ function push(){
   Object.assign(p,{x:tower.x-2,y:tower.y})
   return {g,p,tower,minion}
 }
+test('both teams start every lane with the S10 outer and inner tower health',()=>{
+  const {g}=push()
+  for(const team of [0,1])for(const lane of [0,1,2]){
+    for(const [tier,hp] of [[3,7500],[2,8500]]){
+      const d=g.defenses.find(u=>u.team===team&&u.lane===lane&&u.tier===tier)
+      assert.equal(d.hp,hp)
+      assert.equal(d.max,hp)
+    }
+  }
+})
+test('outer shields and dive protection use the same 30 Hz clock as the HUD',()=>{
+  const {g,p,tower}=push()
+  const advance=steps=>{for(let i=0;i<steps;i++)g.time+=1/tickRate}
+  advance(tickRate*239-1)
+  g.hurt(p,tower,2500)
+  assert.equal(tower.shield,1875)
+  advance(tickRate-1)
+  g.defend(tower)
+  assert.equal(tower.shield,1875)
+  advance(1)
+  g.defend(tower)
+  assert.equal(tower.shield,1500)
+  assert.equal(plateThresholds(tower,g.time),2)
+  assert.equal(protectionRate(g.time,1),.25)
+  advance(1)
+  assert.equal(plateThresholds(tower,g.time),0)
+  assert.equal(protectionRate(g.time,1),.1)
+  g.hurt(p,tower,4000)
+  assert.equal(tower.hp,3525)
+  assert.equal(tower.shield,0)
+  advance(360*tickRate-1)
+  assert.equal(protectionRate(g.time,1),.1)
+  advance(1)
+  assert.equal(protectionRate(g.time,1),.05)
+})
 test('tower payouts follow the lane tier, including an outer last hit and a wave finish',()=>{
   for(const heroFinish of [true,false]){
     const {g,p,minion}=push()
@@ -27,17 +64,17 @@ test('tower payouts follow the lane tier, including an outer last hit and a wave
 })
 test('outer tower gains a decaying shield once per quarter during early protection',()=>{
   const {g,p,tower}=push()
-  g.hurt(p,tower,2200)
-  assert.equal(tower.hp,tower.max-1650)
+  g.hurt(p,tower,tower.max/3)
+  assert.equal(tower.hp,tower.max*.75)
   assert.equal(tower.shield,tower.max*.25)
   g.hurt(p,tower,100)
-  assert.equal(tower.hp,tower.max-1650)
+  assert.equal(tower.hp,tower.max*.75)
   g.time=1;g.defend(tower)
   assert.equal(tower.shield,tower.max*.2-75)
   g.time=241;tower.shield=0
   g.hurt(p,tower,2100)
   assert.equal(tower.shield,0)
-  assert.equal(tower.hp,tower.max-3540)
+  assert.equal(tower.hp,tower.max*.75-1890)
 })
 test('tower switches from minions to an aggressor and resets consecutive fire on exit',()=>{
   const {g,p,tower,minion}=push()
@@ -259,11 +296,10 @@ test('structure guards follow live minion cover, lane locks and crystal exposure
   assert.equal(base.hp,hp-145)
 })
 
-test('outer tower plate marks clear on break or timeout and shields decay across skipped ticks',async()=>{
-  const {plateThresholds}=await import('../web/structures.js')
+test('outer tower plate marks clear on break or timeout and shields decay across skipped ticks',()=>{
   const {g,p,tower}=push()
   assert.equal(plateThresholds(tower,0),3)
-  g.hurt(p,tower,2200)
+  g.hurt(p,tower,tower.max/3)
   assert.equal(plateThresholds(tower,g.time),2)
   g.time=3.8;g.defend(tower)
   assert.equal(tower.shield,tower.max*.1)

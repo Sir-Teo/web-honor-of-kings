@@ -62,7 +62,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {acePush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -159,7 +159,7 @@ export class Match{
       lanes.forEach((path,lane)=>{
         for(let tier=1;tier<=3;tier++){
           const site=path[team?8-tier:tier]
-          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],towerAttack(tier,0),890/movementScale),{lane,tier,yaw:site.yaw,shield:0,plates:0})
+          Object.assign(this.add(team,'tower',site,towerHealth(tier),towerAttack(tier,0),890/movementScale),{lane,tier,yaw:site.yaw,shield:0,plates:0})
         }
       })
       teams[team].forEach((hero,i)=>{
@@ -314,8 +314,8 @@ export class Match{
   }
   defend(d){
     if(d.kind==='tower')d.atk=towerAttack(d.tier,this.time)
-    if(d.shield&&this.time>=d.decayAt){
-      const ticks=1+Math.floor(this.time-d.decayAt)
+    if(d.shield&&matchSecond(this.time-d.decayAt)>=0){
+      const ticks=1+matchSecond(this.time-d.decayAt)
       d.shield=Math.max(0,d.shield-ticks*d.max*.05)
       if(!d.shield)this.breakTowerShield(d)
       d.decayAt+=ticks
@@ -783,7 +783,7 @@ export class Match{
       if(u.weapons?.has(11210)&&!secondary)applyImperil(v,t,11210)
     }
     if(v.kind==='tower'&&damage>0&&v.hp)this.cue(v,'tower-damage')
-    if(v.tier===3&&this.time<plateWindow&&v.hp){
+    if(v.tier===3&&matchSecond(this.time)<plateWindow&&v.hp){
       const plates=Math.floor(4*(v.max-v.hp)/v.max)
       if(plates>v.plates){
         this.cue(v,v.team?'tower-generate-red':'tower-generate-blue')
