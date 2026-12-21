@@ -30,7 +30,7 @@ import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {roamCooldown,pickupLimit} from './roaming.js'
 import {yuTier} from './consort-yu.js'
-import {attackInterval,attackRate,attackMultiplier} from './attack-speed.js'
+import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
 import {spearCount} from './ying.js'
 import {spearGuide} from './spear-guide.js'
 import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
@@ -101,12 +101,12 @@ function stats(g){
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
-  const rate=attackRate(p,g.time),interval=attackInterval(p.hero.id,rate),multiplier=attackMultiplier(p,g.time)
+  const rate=attackRate(p,g.time),interval=attackInterval(p.hero.id,rate),penalty=attackPenalty(p,g.time)
   const spear=p.hero.id===538&&spearCount(p,g.time)
   list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
   if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
-  if(multiplier<1)list.push(['Attack speed reduction',display(100*(1-multiplier))+'%'])
+  if(penalty>0)list.push(['Attack speed reduction',display(100*penalty)+'%'])
   for(const [key,title,end] of [['shot','Chastising Shot',p.chastiseUntil],['rage','Mounting Rage',p.rageEnd],
     ['captivated','Captivate',p.captivated]]){
     const summary=stackReadout(p,g.time,key)

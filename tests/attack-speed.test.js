@@ -23,12 +23,12 @@ test('all heroes respect Chill and the stronger of two armor debuffs, including 
     Object.assign(u,{coldUntil:3,coldAttack:.2,shockUntil:3,frostEnd:2,frostRate:.25})
     const period=id===169?.95:id===152?.8:1
     const base=period/u.interval+(id===174?.125:0)
-    const rate=base*.8*.75
+    const rate=1+(base-1-.2-.25)/2
     near(attackRate(u,0),rate)
     g.attack(u,e)
     // Devara accelerates the punch when the victim is within 3.6 units.
     near(u.next,period/rate*(id===537?.7:1))
-    near(attackRate(u,1),base*.8*.875)
+    near(attackRate(u,1),1+(base-1-.2-.125)/2)
     near(attackRate(u,3),base)
   }
 })
@@ -37,7 +37,7 @@ test('Hou Yi combines Agility and all three stacks and locks his volley rate at 
   const {g,u,e}=duel(169)
   Object.assign(u,{chastise:3,chastiseUntil:3,multi:5,auraSpeed:20,stormStrike:3,coldUntil:2,coldAttack:.4})
   g.attack(u,e)
-  const factor=(1.1+.06+.2+.2)*.6
+  const factor=1.1+.06+.2+.2-.4
   near(u.next,.95/factor)
   assert.equal(g.shots[0].enhanced,true)
   const at=g.shots[0].launch.at
@@ -65,7 +65,7 @@ test('a slowing hit drops Consort Yu below a charge and bolt threshold, with a o
 test('Spear Will converts half the attack rate change and snapshots all four contacts together',()=>{
   const {g,u,e}=duel(538)
   Object.assign(u,{stacks:1,willUntil:5,auraSpeed:20,stormStrike:3,coldUntil:3,coldAttack:.4})
-  const rate=1+((1.05+.2+.2)*.6-1)/2
+  const rate=1+(.05+.2+.2-.4)/2
   g.attack(u,e)
   near(u.next,1/rate)
   near(u.busy,.68/rate)
@@ -93,4 +93,26 @@ test('a fast equipment build can start its next basic attack without waiting for
   g.time=u.next
   g.attack(u,e)
   assert.equal(u.swing,1)
+})
+
+test('the below-zero half penalty applies only to the deficit after bonuses',()=>{
+  const {u}=duel(166)
+  u.baseSpeed=0
+  Object.assign(u,{coldUntil:5,coldAttack:.3})
+  for(const [speed,rate] of [[0,.85],[10,.9],[30,1],[50,1.2],[210,2.8],[230,3],[260,3]]){
+    u.bonus.speed=speed
+    near(attackRate(u,0),rate)
+  }
+})
+
+test('Battle Spirit stacks in percentage points and an attack lock survives a cleanse',()=>{
+  const {g,u,e}=duel(105)
+  Object.assign(u,{baseSpeed:0,spirit:100,shockUntil:3,auraSpeed:20})
+  near(attackRate(u,0),1.35)
+  g.attack(u,e)
+  const at=g.shots[0].meleeAt
+  clearSlows(u)
+  near(u.next,1/1.35)
+  near(g.shots[0].meleeAt,at)
+  near(attackRate(u,0),1.5)
 })

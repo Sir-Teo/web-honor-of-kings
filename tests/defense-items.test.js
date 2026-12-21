@@ -58,7 +58,7 @@ test('Cold Steel slows each attacker separately and cleansing does not reset the
   g.walk(e,{x:1,y:0},.1)
   near(e.x-x,e.speed*.0925)
   g.attack(e,p)
-  near(e.next,e.interval/.8)
+  near(e.next,1/.95) // +10% growth minus 20 points leaves a protected −5%
   clearSlows(e)
   g.time=2
   g.hurt(e,p,1)

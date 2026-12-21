@@ -30,9 +30,9 @@ async function main(){
       await press('.confirm button')
       await p.waitForSelector('#buffs img[alt="Holy Vanguard"]')
       assert.match(await p.textContent('#buffs'),/2× Heal · 1.9s/)
-      const {walk,interval,heal}=await p.evaluate(()=>{
+      const {walk,interval,baseInterval,heal}=await p.evaluate(()=>{
         const u=g.player
-        return {walk:Math.round(125+.5*(100*u.speed*.5*.925)),interval:u.interval/.8,heal:100+.025*(u.bonus?.health||0)}
+        return {walk:Math.round(125+.5*(100*u.speed*.5*.925)),baseInterval:u.interval,interval:1/(1+(1/u.interval-1-.2)/2),heal:100+.025*(u.bonus?.health||0)}
       })
       await press('#pause')
       assert.match(await p.textContent('.abilityList'),/Passive · \d+ HP \(2×\) · 1.9s/)
@@ -88,7 +88,7 @@ async function main(){
       await press('#pause')
       const after=await stats()
       assert.equal(after['Holy Vanguard'],Math.round(heal)+' HP · 0.9s')
-      assert.equal(after['Attack interval'],(interval*.8).toFixed(2)+'s')
+      assert.equal(after['Attack interval'],baseInterval.toFixed(2)+'s')
       assert.equal(after['Attack speed reduction'],undefined)
       assert.ok(+after['Move speed']>walk)
       await press('#resume')

@@ -3,7 +3,7 @@ import {captivatePenalty} from './daji.js'
 import {arenaDefense} from './lu-bu.js'
 import {stacks} from './hou-yi.js'
 import {spiritSpeed} from './lian-po.js'
-import {attackMultiplier} from './attack-speed.js'
+import {attackPenalty} from './attack-speed.js'
 
 // Each bar has one SpecialBuffIcon. Show incoming penalties first, then
 // stack counts, then temporary stat gains. Keep other heroes' buffs private.
@@ -13,7 +13,7 @@ export function attributeState(u,player,t){
     return {icon:'Battle_spelldefense_reduce',count:u.stacksMagic}
   if(u!==player)return
   if(u.pitSunder>t)return {icon:'Battle_physicalspelldefense_reduce'}
-  if(attackMultiplier(u,t)<1)return {icon:'Battle_attackspeed_reduce'}
+  if(attackPenalty(u,t)>0)return {icon:'Battle_attackspeed_reduce'}
   if(u.rageEnd>t&&u.rage)return {icon:'Battle_physicalattack_increase',count:u.rage}
   if(stacks(u,t))return {icon:'Battle_attackspeed_increase',count:u.chastise}
   if(u.wardEnd>t&&u.ward||arenaDefense(u,t))return {icon:'Battle_physicalspelldefense_increase'}

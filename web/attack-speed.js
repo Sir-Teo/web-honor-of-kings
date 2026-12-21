@@ -25,7 +25,14 @@ export const basicReady=(u,t)=>t+1e-8>=Math.max(nextBasicAt(u),u.busy??0)
 
 // Cold Steel and Frost Shock share the stronger penalty. Chill fades
 // independently. Sample both at windup so neither can retime a flying shot.
-export const attackMultiplier=(u,t)=>(1-attackSlow(u,t))*(1-frostPenalty(u,t))
+export const attackPenalty=(u,t)=>attackSlow(u,t)+frostPenalty(u,t)
+
+// Debuffs subtract percentage points. Only the part of the resulting
+// bonus below zero is halved. Apply the upper limit after reductions.
+function effectiveRate(u,t,extra){
+  const net=extra-attackPenalty(u,t)
+  return cappedRate(1+(net<0?net/2:net))
+}
 
 function bonus(u,t){
   return ((u.baseSpeed||0)+(u.bonus?.speed||0)+(u.auraSpeed||0))/100+
@@ -35,7 +42,7 @@ function bonus(u,t){
 export function yuSpeed(u,t){
   const rank=u.ranks[1]
   const winds=rank?windSpeed(rank)*(u.winds>t?2:1):0
-  return cappedRate((1+bonus(u,t)+winds+(u.vaultSpeed>t?.2:0))*attackMultiplier(u,t))-1
+  return effectiveRate(u,t,bonus(u,t)+winds+(u.vaultSpeed>t?.2:0))-1
 }
 
 // Relative to the hero's base interval. Share this with the Stats panel and
@@ -48,7 +55,7 @@ export function attackRate(u,t){
   if(id===153&&(u.shadowSpeed>t||u.hiddenUntil>t))extra+=2*chaseBonus(u)
   if(u.outburst>t)extra+=2*u.intensity
   if(u.brand>t)extra+=u.brandRate
-  const rate=cappedRate((1+extra)*attackMultiplier(u,t)*(1+spiritSpeed(u)))
+  const rate=effectiveRate(u,t,extra+spiritSpeed(u))
   // Spear Will converts half the effective change in attack speed.
   return id===538&&spearCount(u,t)?1+(rate-1)/2:rate
 }
@@ -70,7 +77,9 @@ export function fortifyStructure(d,t,duration){
   d.invulnerable=Math.max(d.invulnerable||0,d.fortifiedUntil)
 }
 export function unitAttackInterval(u,t){
-  const work=u.interval/attackMultiplier(u,t)*(u.frenzy>t?.65:1)
+  // Minions, structures and monsters do not use hero stat protection.
+  const rate=(1-attackSlow(u,t))*(1-frostPenalty(u,t))
+  const work=u.interval/rate*(u.frenzy>t?.65:1)
   return u.fortifiedUntil>t?fortifiedDelay(work,u.fortifiedUntil-t):work
 }
 

@@ -31,7 +31,7 @@ test('Dian Wei caps a full Outburst at +200% after gear and slow effects',()=>{
   g.attack(u,v)
   near(u.next-g.time,1/3)
   Object.assign(u,{coldUntil:2,coldAttack:.4})
-  near(attackRate(u,g.time),(3+(u.baseSpeed+u.bonus.speed)/100)*.6)
+  near(attackRate(u,g.time),3+(u.baseSpeed+u.bonus.speed)/100-.4)
   near(u.next-g.time,1/3)
   near(attackRate(u,4),1+(u.baseSpeed+u.bonus.speed)/100)
 })
