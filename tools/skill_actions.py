@@ -1382,6 +1382,58 @@ def zhaojun():
     return dict(ice=ice, prison=prison, winter=winter, burst=burst, sources=sources)
 
 
+def gao_changgong():
+    split = Action('12cc1f6e80f5a2f8')
+    sling = Action('1109384763dcd391')
+    blade = Action('022957e110602bed')
+    strike = Action('061dfb61740797e9')
+    root = 'prefab_characters/prefab_hero/153_lanlingwang/skill/'
+    for cast, name in ((split, 'Spell1'), (sling, 'Spell2')):
+        assert [text(p[1]) for _, _, p in cast.events(0x9ff39e9b)] == [name]
+
+    (at, active, first), *choices = split.events(CONTACT)
+    assert [integer(first[k], 0) for k in (0, 89, 90)] == [3, 153210, 153100]
+    assert len(choices) == 2 and {integer(p[66], 0) for _, _, p in choices} == {5, 7}
+    assert all(text(p[109]) == root+'s1b1' for _, _, p in split.events(CONTACT))
+    (select, window), = {(t, d) for t, d, _ in choices}
+    (shape_at, radius), = {(t, integer(p[11], 0)) for t, _, p in split.events(SHAPE)}
+    assert shape_at == at < select < at+active
+    burst = dict(contact=at, active=active, select=select, window=window, radius=radius,
+                 recovery=attack_lock(split), clip=split.duration)
+
+    (release, _, launch), = sling.events(LAUNCH)
+    assert text(launch[3]) == root+'s2b1'
+    # The two hit paths and visual blade agree on speed, distance and box.
+    paths = list(blade.events(0x65e132b6))
+    assert [integer(p[0], 0) for _, _, p in paths] == [2, 3, 4]
+    for _, _, p in paths[:2]:
+        assert [integer(p[k], 0) for k in (24, 25, 26)] == [153290, 153200, 153230]
+    (distance, speed), = {(integer(p[36], 0), integer(p[41], 0)) for _, _, p in paths}
+    (width, _, depth), = {unpack_from('<iii', p[3]) for _, _, p in blade.events(SHAPE)}
+    assert all(integer(p[1], 0) == 0 for _, _, p in blade.events(SHAPE))
+    assert [d for t, d, _ in blade.events(WINDUP)] == [round(distance*1000/speed)]
+    dagger = dict(release=release, distance=distance, speed=speed, width=width, depth=depth,
+                  recovery=attack_lock(sling), clip=sling.duration)
+
+    (start, span, lift), (dash, travel, step) = strike.events(0xd7ed222f)
+    retreat, = unpack_from('<i', lift[9])
+    advance, = unpack_from('<i', step[9])
+    assert retreat < 0 < advance and start+span <= dash
+    assert [(t, d, text(p[1])) for t, d, p in strike.events(0x9ff39e9b)] == [
+        (0, dash, 'Spell3_1'), (dash, strike.duration-dash, 'Spell3_2')]
+    (spawn, life, place), = strike.events(0xb0bf3fe9, {33: 'targetdir'})
+    (shape_at, _, box), = strike.events(SHAPE)
+    (contact, active, hit), = strike.events(CONTACT)
+    assert [integer(hit[k], 0) for k in (89, 90)] == [153210, 153300]
+    assert spawn == shape_at == contact == dash and active == life >= travel
+    width, _, depth = unpack_from('<iii', box[3])
+    assert unpack_from('<iii', place[26]) == (0, 0, depth//2)
+    rush = dict(start=start, lift=span, retreat=-retreat, dash=dash, travel=travel, advance=advance,
+                width=width, depth=depth, active=active, recovery=attack_lock(strike), clip=strike.duration)
+    return dict(split=burst, sling=dagger, strike=rush,
+                sources=[a.source for a in (split, sling, blade, strike)])
+
+
 def dian_wei():
     stomp = Action('b598cf6e47dc0d3f')
     leap = Action('70a62f37a23d5d17')
@@ -1599,6 +1651,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'gao-actions.js', 'gaoActions', gao_changgong(), check)
     write_asset(ASSETS/'dian-wei-actions.js', 'dianWeiActions', dian_wei(), check)
     write_asset(ASSETS/'lu-bu-actions.js', 'luBuActions', lu_bu(), check)
     write_asset(ASSETS/'zhaojun-actions.js', 'zhaojunActions', zhaojun(), check)
