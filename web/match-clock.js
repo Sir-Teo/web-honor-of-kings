@@ -20,6 +20,8 @@ export function matchClock(){
       // Interpolate only the fractional part, even with whole ticks owed.
       return {steps,remainder:Math.max(0,credit-(whole-steps))/tickRate}
     },
+    // The credit includes both the subframe and any unprocessed whole steps.
+    tickEnd(now,remaining){return now-(credit+remaining)*1000/tickRate},
     measured(steps,ms){
       // Even a doubled batch should cost less than one 30 Hz tick.
       headroom=steps>=normalBatch&&ms/steps<1000/(tickRate*2*normalBatch)

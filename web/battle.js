@@ -1,3 +1,4 @@
+import {movementInput} from './movement-input.js'
 import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
@@ -122,8 +123,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  const clock=matchClock()
-  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingMove,pendingAttack,aimOwner,mouseAim
+  const clock=matchClock(),movement=movementInput(g)
+  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
   const shadow=$('#shadow')
@@ -243,11 +244,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const precision=precisionControl(g,view,$('#attack'),wheel)
   const panField=cameraDrag(overlay,g,view)
   let steering=null
-  function endSteering(keepCapture=false){
+  function endSteering(keepCapture=false,release){
     if(!steering)return
     const {id,active}=steering
     steering=null
-    if(active)g.input.move={x:0,y:0}
+    if(active){
+      g.input.move={x:0,y:0}
+      if(release)movement.record(release.timeStamp,g.input.move,true)
+      else movement.clear()
+    }
     if(!keepCapture&&overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)
   }
   const cameraMode=$('#cameraMode')
@@ -341,7 +346,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
-    held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingMove=pendingAttack=mouseAim=null
+    movement.clear();held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingAttack=mouseAim=null
     g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
     g.input.move={x:0,y:0}
@@ -639,11 +644,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return unit(x,y)
   }
   let origin,stickHome,travel
-  // Preserve a direction that starts and ends between simulation ticks.
-  // A new route or a different life takes precedence over the old tap.
-  function rememberMove(direction){
-    pendingMove=p.hp&&(direction.x||direction.y)?{direction,order:g.input.order,life:p.life}:null
-  }
   function resetStick(){
     if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
     joystick=null
@@ -659,9 +659,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const active=d>(e.type==='pointerdown'?.75:1e-5)
     stick.classList.toggle('steering',active)
     const direction=active?groundDirection(x,y):{x:0,y:0}
-    // Once a drag has moved the hero, a final pointer jitter just before
-    // release must not add a step beyond the player's intended stop.
-    if(pendingMove||!g.input.move.x&&!g.input.move.y)rememberMove(direction)
+    movement.record(e.timeStamp,direction)
     g.input.move=direction
     const r=Math.min(d,travel)
     if(origin!==stickHome){
@@ -689,10 +687,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   stick.onpointerdown=startStick
   stick.onpointermove=move
-  stick.onpointerup=e=>{if(e.pointerId===joystick)resetStick()}
+  stick.onpointerup=e=>{
+    if(e.pointerId!==joystick)return
+    resetStick()
+    movement.record(e.timeStamp,keyDirection(),true)
+  }
   stick.onpointercancel=stick.onlostpointercapture=e=>{
     if(e.pointerId!==joystick)return
-    pendingMove=null
+    movement.clear()
     resetStick()
   }
   function combatPress(e){
@@ -727,7 +729,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const drop=!target&&!e.ctrlKey&&view.pickDew(e.clientX,e.clientY)
       const spirit=!target&&!drop&&!e.ctrlKey&&view.pickSpirit(e.clientX,e.clientY)
       const goal=drop||(spirit&&spiritDestination(spirit,p.team))
-      pendingMove=null
+      movement.clear()
       g.order(goal||ground,target,e.shiftKey,e.ctrlKey)
       if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
         steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
@@ -770,7 +772,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       attackPointers.delete(e.pointerId)
       panField.release(e)
-      if(steering?.id===e.pointerId)endSteering()
+      if(steering?.id===e.pointerId)endSteering(false,event==='pointerup'?e:null)
     },{signal})
   overlay.onpointermove=e=>{
     if(panField.move(e))return
@@ -786,13 +788,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     if(steering?.id===e.pointerId){
-      if(!(e.buttons&2))endSteering()
+      if(!(e.buttons&2))endSteering(false,e)
       else if(!steering.active&&Math.hypot(e.clientX-steering.x,e.clientY-steering.y)>=8){
         steering.active=true
         g.input.order=null
         p.route=null
       }
+      if(steering?.active)movement.record(e.timeStamp,steerDirection())
     }
+  }
+  function steerDirection(){
+    const d=cursor()
+    return d?.distance>.45?{x:d.x,y:d.y}:{x:0,y:0}
   }
   $('#overlay').onpointerleave=()=>{mouseAim=null;g.input.hover=null}
   function cursor(){
@@ -1122,10 +1129,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
     if(k==='escape'&&g.input.bufferedSkill){g.input.bufferedSkill=null;return}
     if(k==='escape'){if(aimOwner!=null)stopAim();else options();return}
-    const movement=['w','a','s','d'].includes(k)
-    if(movement){endSteering();layout(true)}
+    const moving=moveKeys.includes(k)
+    if(moving){endSteering();layout(true)}
     held.add(k)
-    if(movement&&joystick==null)rememberMove(keyDirection())
+    if(moving&&joystick==null&&p.hp)movement.record(e.timeStamp,keyDirection())
     if(k===' '){
       showDesktop()
       // Keep the chosen filter until Space is released, even when Shift
@@ -1181,7 +1188,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='tab')live.release()
     if(k==='shift')live.shift(false)
     allies.release(k)
-    held.delete(k)
+    if(held.delete(k)&&moveKeys.includes(k)&&joystick==null&&p.hp)
+      movement.record(e.timeStamp,keyDirection(),true)
     if(k===' ')held.delete('heroAttack')
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=aimCursor(i)
@@ -1204,6 +1212,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   window.addEventListener('resize',()=>{clear();syncTouch();view.resize()},{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
+  const moveKeys=['w','a','s','d']
   const keyDirection=()=>unit(axis('d','a'),axis('s','w'))
   function cooldownRing(button,left,duration){
     if(left>0&&duration>0){
@@ -1288,10 +1297,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const elapsed=Math.min(.16,seconds)
     if(joystick==null)g.input.move=keyDirection()
     if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
-    if(steering?.active){
-      const direction=cursor()
-      if(direction?.distance>.45)g.input.move={x:direction.x,y:direction.y}
-    }
+    if(steering?.active)g.input.move=steerDirection()
     g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     const scanning=desktop()&&held.has('control')&&mouseAim&&aimOwner==null&&
@@ -1314,11 +1320,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
       if(i===steps-1)view.captureStep()
       const move=g.input.move
-      const tap=pendingMove&&!move.x&&!move.y&&pendingMove.life===p.life&&pendingMove.order===g.input.order
-      if(tap)g.input.move=pendingMove.direction
-      pendingMove=null
+      const deadline=clock.tickEnd(last,steps-i-1)
+      g.input.move=movement.sample(deadline,move)
       g.tick(1/tickRate)
-      if(tap)g.input.move=move
+      g.input.move=move
+      if(!p.hp)movement.clear()
       captureFrame(g)
       pendingAttack=null
       // Only a physical hold survives the first tick of a catch-up batch.
