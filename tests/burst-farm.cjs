@@ -62,14 +62,27 @@ async function run(){
       // healthier minion within reach of the final pulse.
       assert.deepEqual(await shot(10,.8,.6),red)
       assert.deepEqual(await shot(10,1.2,.6),white)
+      // The weaker minion dies to a tower on tick seven. The queued
+      // attack should take the other caster even with hints turned off.
+      assert.equal(await p.evaluate(()=>{
+        const shot=game.shots[0]
+        window.survivor=shot.v
+        const m=game.add(1,'minion',{x:50,y:54},40,10,2)
+        Object.assign(m,{skin:'archer1',lane:2,reward:{gold:49,xp:40}})
+        game.shots.push({...shot,x:m.x-6.75,y:m.y,v:m,life:m.life,damage:100})
+        advance(0)
+        return document.querySelector('#lastHit').classList.contains('empowered')
+      }),true)
+      await p.evaluate(()=>game.settings.lastHitHints=false)
       if(touch)await press('#lastHit')
       else await p.keyboard.press('z')
       await p.evaluate(()=>advance(1))
       assert.equal(await p.evaluate(()=>game.input.bufferedAttack?.mode),'minion')
+      assert.ok(await p.evaluate(()=>game.input.bufferedAttack.target===survivor))
       await p.evaluate(()=>{advance(7);advance(8);advance(5)})
-      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp,game.fx.filter(f=>f.lastHit).length]),[363,65,1])
+      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp,game.fx.filter(f=>f.lastHit).length]),[412,105,1])
       assert.deepEqual(errors,[])
-      console.log(width,height,'Buffered Strafe, white bar, minion control and 63 gold passed')
+      console.log(width,height,'Buffered Strafe, white bar, minion control, 49 shared and 63 last-hit gold passed')
       await p.close()
     }
   }finally{await browser.close()}

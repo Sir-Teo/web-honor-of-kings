@@ -60,6 +60,49 @@ test('a bot lets the tower finish a doomed minion and takes the surviving last h
   assert.equal(g.fx.filter(f=>f.lastHit).length,1)
 })
 
+test('Minion chooses a surviving last hit while respecting hover, range and immunity',()=>{
+  const {g,u,m,minion}=setup()
+  const survivor=minion(),closer=minion()
+  g.input.attackMode='minion'
+  m.hp=30
+  survivor.hp=closer.hp=60
+  closer.x-=1
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  const shot={u:tower,v:m,life:m.life,x:m.x-2,y:m.y,speed:30,damage:200}
+  assert.equal(g.attackTarget(),m)
+  g.shots.push(shot)
+  assert.equal(g.auxiliaryTarget('minion'),closer)
+  assert.equal(g.attackTarget(),closer)
+  g.input.hover=m
+  assert.equal(g.attackTarget(),m)
+  g.input.hover=null
+  closer.immune=1
+  assert.equal(g.attackTarget(),survivor)
+  survivor.x+=2
+  assert.equal(g.attackTarget(),m)
+  survivor.x-=2
+  survivor.hp=survivor.max
+  assert.equal(g.attackTarget(),m)
+  survivor.hp=60
+  shot.done=true
+  assert.equal(g.attackTarget(),m)
+})
+
+test('the HUD allows one tick for input while an immediate minion attack starts now',()=>{
+  const {g,u,m,d,minion}=setup()
+  const other=minion()
+  m.hp=30
+  other.hp=60
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  const hit=laneContacts(g,u,m,d).at[0]
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x-hit-.5,y:m.y,speed:tickRate,damage:200})
+  g.input.attackMode='minion'
+  assert.equal(g.attackTarget(),m)
+  assert.equal(g.auxiliaryTarget('minion'),other)
+  g.tick(1/tickRate)
+  assert.equal(g.attackTarget(),other)
+})
+
 test('an archer in windup opens a brief wait then a finish, respecting armor and cancellation',()=>{
   const {g,u,m,d}=setup()
   const damage=lastHitDamage(g,m)

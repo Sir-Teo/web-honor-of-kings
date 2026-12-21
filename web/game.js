@@ -3,6 +3,7 @@ import {crimsonSlow,burnTick} from './crimson.js'
 import {awardXP,highestLevel} from './experience.js'
 import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
+import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
 import {canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
@@ -551,7 +552,7 @@ export class Match{
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)
   }
-  auxiliaryTarget(mode,r=attackRange(this.player,this.time)){
+  auxiliaryTarget(mode,r=attackRange(this.player,this.time),lead=1){
     const u=this.player,tower=mode==='tower'
     let best=null,distance=Infinity
     for(const v of this.units){
@@ -563,11 +564,12 @@ export class Match{
         best=v;distance=d
       }
     }
+    if(best?.kind==='minion'&&this.shots.length)return survivingLastHit(this,best,r,lead)
     return best
   }
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
     const u=this.player,{hover,attackMode}=this.input
-    if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r)
+    if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r,0)
     const heroesOnly=!automatic&&attackMode==='hero'
     const locked=heroesOnly?this.lockedHero():this.lockedTarget()
     if(locked){

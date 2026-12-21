@@ -145,20 +145,43 @@ export function laneForecast(g,u,m,d,start=0){
   return {hp,damage,wait:false}
 }
 
-// A tap can reserve a swing during the final 150 ms of recovery. Match
-// the actual buffer eligibility and round up to the first actionable tick.
+// Predict the next tick for the HUD. An attack sampled during playerActions
+// can start now. Both can reserve a swing in the final 150 ms of recovery.
+function tapForecast(g,m,lead){
+  const u=g.player,deadline=basicDeadline(u)
+  if(deadline>g.time+lead/tickRate+attackBuffer||u.stun>g.time)return
+  const d=dist(u,m)
+  if(d>g.attackReach())return
+  const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
+  if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
+  return laneForecast(g,u,m,d,start)
+}
+
 export function lastHitHint(g,m){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time||m.untargetableUntil>g.time)return false
-  const deadline=basicDeadline(u)
-  if(deadline<=g.time+1/tickRate+attackBuffer&&!(u.stun>g.time)){
+  const hit=tapForecast(g,m,1)
+  return hit?hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
+}
+
+// Only reconsider the usual lowest-HP choice when allied fire will
+// take that minion first. Never chase a substitute or change a manual aim.
+export function survivingLastHit(g,chosen,r,lead){
+  const u=g.player
+  if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done))return chosen
+  const hit=tapForecast(g,chosen,lead)
+  if(!hit||hit.hp>0)return chosen
+  let best,distance=Infinity
+  for(const m of g.units){
+    if(m===chosen||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time)continue
+    if(best&&m.hp>best.hp)continue
     const d=dist(u,m)
-    if(d<=g.attackReach()){
-      const start=ticks(deadline-g.time)
-      if(d>g.attackReach(u,g.time+start/tickRate))return false
-      const {hp,damage}=laneForecast(g,u,m,d,start)
-      return hp>0&&hp<=damage
+    if(d>r||m.hp===best?.hp&&d>=distance||!g.canFocus(m))continue
+    const next=tapForecast(g,m,lead)
+    if(next&&next.hp>0&&next.hp<=next.damage){
+      best=m
+      distance=d
     }
   }
-  return m.hp<=lastHitDamage(g,m)
+  return best||chosen
 }
