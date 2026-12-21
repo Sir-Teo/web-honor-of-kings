@@ -24058,5 +24058,30 @@
   "consort-yu/vault/clip": {
     "key": "4fa533a03da9a21a",
     "sha256": "524cb7945b7c7906feb3d7bea93fc277e3fa35e839a2e5dc0c77fe4a044aee2a"
+  },
+  "yu-winds/material": {
+    "key": "9bf9c627a9160de8",
+    "sha256": "cebfe8fe5fc89d90dfa3f28b1177268595bfc492e4158d2268aaa0382ff6bd4f"
+  },
+  "yu-winds/texture": {
+    "key": "9b6402d229a96b02",
+    "sha256": "84132d6a9e2d0faf3fc841c547b45a92f67faa05a5e55c87e8ba1bd5216a5bc0"
+  },
+  "yu-winds.png": {
+    "key": "8899ba78daa6439d",
+    "sha256": "a9d9e12ae941101342c12c658265c9447a3f32d51d79bb0f14080b0a2cf45145",
+    "match": "visual"
+  },
+  "yu-winds/glow/material": {
+    "key": "904d53fec2078477",
+    "sha256": "fc8e1b214b67e8a1be914eb77d416d5e221fdc2045b7e9f7a92b563aa1e589fe"
+  },
+  "yu-winds/f7a612864563ef6c": {
+    "key": "f7a612864563ef6c",
+    "sha256": "8d224d5f982a748ca93fdd8fbaa1b5695c8978bf22aa180fe3cf8a2c1441d0a8"
+  },
+  "yu-winds/610fde0993723a0d": {
+    "key": "610fde0993723a0d",
+    "sha256": "27da34fa63368ef5870df46594bf7e99f2ec6dce263e35190c104a8a1a0b0471"
   }
 }

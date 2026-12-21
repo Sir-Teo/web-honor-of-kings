@@ -4,6 +4,7 @@ from effect_mesh import effect_mesh
 from export import out,json,source,sources,decode,UnityPy,Image,texture2ddecoder
 from level_up import gradient_keys
 from yu_vault import export_vault
+from yu_winds import export_winds
 from meteor_storm import read_trail
 
 
@@ -74,7 +75,8 @@ def export_consort_yu():
         ('bolt','a0eb83d6f25c7f0a','292fa6165bb71ea6','13d873ffa1852d73','fed427e62c36db91'),
         ('hit','71f3542103a8a824','296e84c45b0491b4','670e2d04d5967780','2392b03d914689a1')
     ]:
-        parts[name]=effect_mesh('consort-yu/'+name,prefab,mesh,material,tex,vertex_alpha=name in ('vault','bolt','hit'))
+        parts[name]=effect_mesh('consort-yu/'+name,prefab,mesh,material,tex,vertex_alpha=name in ('vault','bolt','hit','winds','gust'))
     parts['flight']=export_vault()
+    parts['protection']=export_winds()
     (out/'consort-yu.json').write_text(json.dumps(parts,separators=(',',':'),allow_nan=False)+'\n')
     (out/'oak.json').write_text(json.dumps(oak_bolt(),separators=(',',':'),allow_nan=False)+'\n')
