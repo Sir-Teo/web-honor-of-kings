@@ -28,18 +28,21 @@ def impact_material(key,name,mat_key,meta_key,pixel_key,file=None):
     tint = dict(props.m_Colors)['_TintColor']
     gain = dict(props.m_Floats)['_TintColorMultiplier']
     record = tex.read()
-    w,h,fmt = record.m_Width,record.m_Height,record.m_TextureFormat
     file = file or key+'.png'
     raw = source(file,pixel_key)
-    assert len(raw) == record.m_StreamData.size == record.m_CompleteImageSize
     sources[file]['match'] = 'visual'
+    particle_image(record,raw).save(out/file)
+    return mat.path_id,dict(map=name,tint=[getattr(tint,c) for c in 'rgba'],gain=gain)
+
+def particle_image(record,raw):
+    w,h,fmt = record.m_Width,record.m_Height,record.m_TextureFormat
+    assert len(raw) == record.m_StreamData.size == record.m_CompleteImageSize
     if fmt == 50:
         image = astc(raw,w,h,(6,6))
     else:
         decode = {45:texture2ddecoder.decode_etc2,47:texture2ddecoder.decode_etc2a8}[fmt]
         image = Image.frombytes('RGBA',(w,h),decode(raw,w,h),'raw','BGRA')
-    image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
-    return mat.path_id,dict(map=name,tint=[getattr(tint,c) for c in 'rgba'],gain=gain)
+    return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 
 def extent(curve):
     assert curve.minMaxState in (0,3)

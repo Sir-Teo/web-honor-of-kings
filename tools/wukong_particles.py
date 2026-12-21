@@ -1,9 +1,9 @@
 """Double and approach emitters from both mobile tiers of Furious Advance."""
 from struct import pack, unpack_from
 from zlib import crc32
-from export import Image, UnityPy, decode, rig, source, sources, texture2ddecoder
+from export import Image, UnityPy, decode, rig, source, sources
 from level_up import gradient_keys, size_keys
-from bow_impacts import extent
+from bow_impacts import extent, particle_image
 
 # Material, texture record, detached stream, browser file. Two already
 # ship with the staff swings and Hou Yi hit effects. Reuse those files.
@@ -22,27 +22,25 @@ def components(blob):
         return {names[unpack_from('<q',o.get_raw_data(),4)[0]]:o for o in objects if o.type.name==kind}
     return group('ParticleSystem'),group('ParticleSystemRenderer'),{n['name']:n for n in nodes.values()}
 
-def binding(name,renderer,out):
+def binding(name,out,check):
     mat,meta,key,file=bindings[name]
     prefix='wukong/vault/'+name
     material,=UnityPy.load(source(prefix+'/material',mat)).objects
     texture,=UnityPy.load(source(prefix+'/texture',meta)).objects
     props=material.read(check_read=False).m_SavedProperties
-    assert pack('<q',material.path_id) in renderer.get_raw_data()
     assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id==texture.path_id
     tint=dict(props.m_Colors)['_TintColor']
     assert all(getattr(tint,c)==.5 for c in 'rgba') and dict(props.m_Floats)['_TintColorMultiplier']==2
-    if file.startswith('vault-'):
-        record=texture.read(check_read=False)
-        data=source(file,key)
-        w,h=record.m_Width,record.m_Height
-        assert record.m_TextureFormat==47 and len(data)==record.m_StreamData.size==w*h
-        raw=texture2ddecoder.decode_etc2a8(data,w,h)
-        Image.frombytes('RGBA',(w,h),raw,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
-        sources[file].update(match='visual',texture=record.m_Name)
-    else:
-        assert len(source(prefix+'/stream',key))==texture.read(check_read=False).m_StreamData.size
-    return file
+    record=texture.read(check_read=False)
+    own=file.startswith('vault-')
+    raw=source(file if own else prefix+'/stream',key)
+    image=particle_image(record,raw)
+    if own:sources[file].update(match='visual',texture=record.m_Name)
+    if check:
+        with Image.open(out/file) as saved:
+            assert saved.size==image.size and saved.convert('RGBA').tobytes()==image.convert('RGBA').tobytes(),file
+    elif own:image.save(out/file)
+    return pack('<q',material.path_id),file
 
 def layer(p):
     init=p.InitialModule
@@ -50,6 +48,7 @@ def layer(p):
     a,b=extent(init.startLifetime)
     data=dict(life=b,lifeRange=[a,b],size=extent(init.startSize),angle=extent(init.startRotation),
               delay=round(p.startDelay.scalar,5),**gradient_keys(p))
+    if init.size3D:data['sizeY']=init.startSizeY.scalar
     if p.EmissionModule.m_Bursts:
         burst,=p.EmissionModule.m_Bursts
         assert burst.time==0 and burst.cycleCount==1 and burst.probability==1
@@ -61,7 +60,8 @@ def layer(p):
         data['spin']=size_keys(p.RotationModule.curve,1)
     return data
 
-def vault_particles(out):
+def vault_particles(out,check=False):
+    materials={name:binding(name,out,check) for name in bindings}
     values={}
     clip=decode(source('wukong/double/curves','944d0c7586c32653'),{},ui=True,materials=values)
     def activation(path):
@@ -77,7 +77,9 @@ def vault_particles(out):
             for name,record in ps.items():
                 p=record.read()
                 data=layer(p)
-                data.update(file=binding(name,rs[name],out),offset=nodes[name]['position'],
+                ref,file=materials[name]
+                assert ref in rs[name].get_raw_data()
+                data.update(file=file,offset=nodes[name]['position'],
                             rotation=nodes[name]['rotation'])
                 if name=='smoke':
                     uv=p.UVModule
@@ -95,3 +97,12 @@ def vault_particles(out):
         tiers.append(layers)
     assert tiers[0]==tiers[1] and set(tiers[0])==set(bindings)|{'mount'}
     return tiers[0]
+
+if __name__=='__main__':
+    from export import json, out
+    layers=vault_particles(out,check=True)
+    assert layers==json.loads((out/'wukong.json').read_bytes())['particles']
+    manifest=json.loads((out/'sources.json').read_bytes())
+    for key,value in sources.items():
+        assert manifest[key]==value,key
+    print(f'Furious Advance verified both mobile tiers, {len(bindings)} textures and {len(sources)} source records')
