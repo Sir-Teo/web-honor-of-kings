@@ -6,6 +6,7 @@ function cases(quality){
   const axe=low?['axe-blade','axe-edge']:['axe-blade','axe-edge','axe-halo','axe-shadow']
   const blade=low?['shadow-blade']:['shadow-base','shadow-blade','shadow-glow']
   return [
+    ['Arthur',166,'arthur',[10,10],[['arthur'],['arthur']],1],
     ['Gao Changgong',153,'gao',[9,9,9],[blade,blade,Array(low?1:2).fill('shadow-ray')],low?2:4],
     ['Dian Wei',129,'dian',[9,9,9],[axe,axe,axe],axe.length],
     ['Wukong',167,'wukong',[8,10,8],[staff,staff,low?['thrust-low']:['rays','thrust']],low?2:3],

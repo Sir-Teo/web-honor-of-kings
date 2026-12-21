@@ -4,6 +4,7 @@ import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {whirlFrame} from './whirl.js'
 import {excaliburFrame} from './excalibur.js'
+import {loadSwings} from './weapon-swings.js'
 
 const loader=new T.TextureLoader()
 const texture=name=>loader.loadAsync('assets/arthur-'+name+'.png')
@@ -109,14 +110,17 @@ async function excaliburPool(scene,quality,preview){
 }
 
 export async function arthurPools(scene,quality,preview=false){
-  const [data,whirl,shield,trail,seal]=await Promise.all([
+  const [data,whirl,shield,trail,seal,swings]=await Promise.all([
     parts(),quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),
-    texture('shield'),texture('trail'),excaliburPool(scene,quality,preview)
+    texture('shield'),texture('trail'),excaliburPool(scene,quality,preview),
+    loadSwings(scene,166,quality,loader).catch(console.warn)
   ])
   const marks=effectPool(scene,data.mark,shield)
   const rush=effectPool(scene,data.charge,trail,add)
   const rims=effectPool(scene,data.halo,trail,add)
-  return {pools:{marks,rush,rims,seal},data,shield,trail,whirl}
+  const pools={marks,rush,rims,seal}
+  if(swings)pools.swings=swings
+  return {pools,data,shield,trail,whirl}
 }
 
 export async function arthurPreview(body,quality){
@@ -128,7 +132,7 @@ export async function arthurPreview(body,quality){
 }
 
 export async function arthurEffects(scene,game){
-  const {pools:{marks,rush,rims,seal},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
+  const {pools:{marks,rush,rims,seal,swings},data,shield,trail,whirl}=await arthurPools(scene,game.settings.quality)
   const rings=new Map()
   for(const u of game.heroes)if(u.hero.id===166)rings.set(u,orbit(scene,data,shield,trail,whirl))
   function horizontal(pool,p,height,yaw,radius,depth,opacity){
@@ -140,7 +144,9 @@ export async function arthurEffects(scene,game){
   return (hidden,visible,displayPoint=u=>u,time=game.time,reduced=false)=>{
     const t=game.time
     for(const [u,group] of rings){
-      group.visible=!!u.hp&&u.whirlUntil>t&&!hidden.has(u)&&visible(u)
+      const seen=!!u.hp&&!hidden.has(u)&&visible(u)
+      if(seen&&!reduced)swings?.battle(u,t,time,displayPoint(u))
+      group.visible=seen&&u.whirlUntil>t
       if(!group.visible)continue
       const {x,y}=displayPoint(u)
       // Both tiers reach about 3.1 prefab units at the outer edge.
@@ -175,6 +181,7 @@ export async function arthurEffects(scene,game){
       }
     }
     for(const pool of [marks,rush,rims,seal])pool.finish()
+    swings?.finish()
   }
 }
 

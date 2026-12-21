@@ -22690,5 +22690,39 @@
   "settings/controls": {
     "key": "a84cdd43faa16a84",
     "sha256": "1fa5287aff5510e5450f3bcd01505d462de0baa7ec31e0d63480baf45f4e9552"
+  },
+  "swings/XiangYu_attack_01_LOD3/prefab": {
+    "key": "d65b8618c41a0678",
+    "sha256": "c2f478c45f5699ac86458e0dc3ada275e4e47c9a5cca7edf10b5d280963872ad"
+  },
+  "swings/arthur/Material": {
+    "key": "3b4acf5989843261",
+    "sha256": "7dfb87fef665356dcfc6315a88f90af349756ea488afa0304d88c86715e967b9"
+  },
+  "swings/arthur/Texture2D": {
+    "key": "7e2e52092c0da172",
+    "sha256": "8ce58557ae82f5c9f30c308b2e9f30773e6d1d282ce9c8dafffd345c0066ba8a"
+  },
+  "swing-arthur.png": {
+    "key": "6b761cb659e3f97f",
+    "sha256": "e257dd65200708a39efb96121cfdaee607aeeb80112022d9415e0cdec3cc97d4",
+    "match": "visual",
+    "texture": "daoguang_van_01"
+  },
+  "swings/arthur/Mesh": {
+    "key": "0213491850e29813",
+    "sha256": "297566565de75f6a7bae062a1821e9c96d1ea3c196692dc383c6c6bf4cfc7f4b"
+  },
+  "swings/XiangYu_attack_02_LOD3/prefab": {
+    "key": "c9e924eafb605dae",
+    "sha256": "c86bdfa9da6eabafb093114e88d2383c6d83d1aca6b87a1ac1f9141d0ab2dc99"
+  },
+  "swings/XiangYu_attack_01_LOD4/prefab": {
+    "key": "b201d1dc60840f95",
+    "sha256": "809f2db0aa96b77bd4dcd2231f6a402628d07aa9dc396a6d028ac4345a006225"
+  },
+  "swings/XiangYu_attack_02_LOD4/prefab": {
+    "key": "a38e7f0391849360",
+    "sha256": "4699a483ef8cf42a4033f33ddffb3db33d37983be493da753b31b71c2402ce55"
   }
 }

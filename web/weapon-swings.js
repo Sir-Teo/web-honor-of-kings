@@ -87,6 +87,18 @@ export function weaponSwings(scene,id,data,maps,low){
     })
     pools.push(pool)
     const pivot=mount(layer.chain)
+    const [frame,side,,forward]=strikes[id][index]
+    const start=id===166?layer.delay:frame/30-lead(id,index,low)+layer.delay-layers[0].delay
+    if(id===166){
+      // Keep the serialized start delay, rotation and spin. The attachment
+      // point is missing, so anchor the texture's highlight at the sword tip.
+      const age=frame/30-start
+      const peak=new T.Vector3().fromArray(data.glint)
+        .multiplyScalar(particleFrame(layer,age).width)
+        .applyAxisAngle(new T.Vector3(0,0,1),layer.angle+layer.spin*age)
+        .applyQuaternion(pivot.quaternion)
+      pivot.position.fromArray(strikes[id][index],1).sub(peak)
+    }
     let extended
     if(axes){
       pivot.matrix.premultiply(axes[index].base)
@@ -95,12 +107,10 @@ export function weaponSwings(scene,id,data,maps,low){
       mountPoint.matrix.premultiply(axes[index].long)
       extended={layer:long,pivot:mountPoint}
     }
-    const [frame,side,,forward]=strikes[id][index]
     if(id===117&&index===2){
       pivot.position.x+=side
       pivot.position.z+=forward
     }
-    const start=frame/30-lead(id,index,low)+layer.delay-layers[0].delay
     // The translucent arc has no mobile dissolve shader. Keep the weapon
     // visible through it, especially with a front-facing draft camera.
     const strength=layer.normal?.68:preview&&layer.name==='axe-halo'?.52:1
@@ -111,6 +121,7 @@ export function weaponSwings(scene,id,data,maps,low){
     if(!preview){
       root.position.set(point.x,fieldLift,point.y)
       root.scale.x=-1
+      if(id===166)root.scale.set(-1.25,1.25,1.25)
       if(axes){
         const z=strikes[id][index][3]
         root.scale.z=extra?(z+extra)/(z+maxRageReach):1
@@ -157,7 +168,7 @@ export function weaponSwings(scene,id,data,maps,low){
           local.scale.x=length
         }else if(layer.speed)local.translateZ(layer.speed*age)
         else if(layer.randomAngle)local.rotateZ(i*Math.PI*2/layer.count)
-        if(preview){
+        if(preview&&id!==166){
           local.position.z*=.8
           if(layer.spin)local.scale.multiplyScalar(.8)
           else if(!layer.mesh&&!layer.stretch)local.scale.multiplyScalar(.45)

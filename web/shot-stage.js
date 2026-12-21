@@ -5,7 +5,7 @@ import {muzzles} from './assets/shot-origins.js'
 import {strikes} from './assets/strike-origins.js'
 
 const tripleShot=(id,index)=>id===152&&index===3||id===169&&index===1
-const arcWidth={117:2.3,129:3.4,153:2.75,167:2.65}
+const arcWidth={117:2.3,129:3.4,153:2.75,166:3.5,167:2.65}
 
 // Tilt down for the two horizontal swings. Leave room overhead for the chop.
 export function arcHeight(id,index){

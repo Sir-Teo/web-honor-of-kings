@@ -19,9 +19,9 @@ test('Burning Sun Arrow starts at the APK bow recoil on frame nine',()=>{
   assert.deepEqual(sunOrigin.slice(0,2),[9,49])
 })
 
-test('all 21 melee preview anchors follow the APK weapon surface at the combat frame',()=>{
+test('all 23 melee preview anchors follow the APK weapon surface at the combat frame',()=>{
   assert.deepEqual(sampleStrikes(),strikes)
-  assert.equal(Object.values(strikes).flat().length,21)
+  assert.equal(Object.values(strikes).flat().length,23)
   for(const [id,clips] of Object.entries(strikes))for(const [i,[frame,x,y,z]] of clips.entries()){
     const calls=[]
     const sample=t=>previewShots(+id,i,t,1,null,null,null,false,{draw(...args){calls.push(args)}})

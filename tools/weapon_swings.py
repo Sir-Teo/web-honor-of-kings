@@ -6,6 +6,9 @@ from level_up import gradient_keys, particle_layer, size_keys
 
 # Tiers are independent. Wuyan's second swing even changes mesh and pivot.
 prefabs = {
+    166: ('XiangYu', [
+        ('d65b8618c41a0678','b201d1dc60840f95'),
+        ('c9e924eafb605dae','a38e7f0391849360')]),
     153: ('LanLingWang', [
         ('a060313932a7b777','cad24c9558935099'),
         ('7f4540fccd5ac718','84d75952562299e8'),
@@ -26,6 +29,7 @@ prefabs = {
 # Material and Texture2D pointers are verified. Detached streams are visual
 # matches, with the crescent choices checked against the trimmed mesh UVs.
 materials = {
+    'arthur': ('3b4acf5989843261','7e2e52092c0da172','6b761cb659e3f97f'),
     'shadow-blade': ('844e6704d6922eff','ae24e83ebc1e769b','ade78cd65f272e10'),
     'shadow-glow': ('15be53c927b2b910','6dff5e9f1f8dbe39','31a512dac32f560a'),
     'shadow-base': ('0dfa1ae6ff11394d','878cd553f54a6af2','881a4b3ada27422d'),
@@ -45,6 +49,7 @@ materials = {
     'shock': ('686565bcba14c62e','77d94b37c513b8dc','2bd55d111978770a')
 }
 meshes = {
+    'arthur':'0213491850e29813',
     'shadow-blade':'03de7b2e714c79ff', 'shadow-plane':'421b2a1550609f17',
     'axe-arc':'d1f8766be3411576', 'axe-edge':'3b2ee37b096a9ab1', 'axe-halo':'a227bc69f020e640',
     'staff1':'3d9b845d4f1b967b', 'staff2':'1858bb9f8aeb73bf',
@@ -128,6 +133,9 @@ def emitters(hero, index, lod, key, geometry, variant=''):
             label={'daoguang_andi':'axe-shadow','daoguang_01_gl':'axe-edge',
                    'glow (1)':'axe-halo','daoguang_01_bule':'axe-blade'}[node]
             assert mode==4 and initial.maxNumParticles==1 and not initial.size3D
+        elif hero==166:
+            assert mode==4 and initial.maxNumParticles==1 and p.RotationModule.enabled
+            label='arthur'
         elif hero==167:
             label = 'staff' if index<3 else 'rays' if node=='ray002' else 'thrust'
             if lod==4:label+='-low'
@@ -192,12 +200,33 @@ def emitters(hero, index, lod, key, geometry, variant=''):
     assert len(layers)==(2 if index==3 and (hero==117 or lod==3) else 1)
     return sorted(layers,key=lambda x:x['name'])
 
+def sword_glint(geo):
+    """Interpolate the brightest texels back onto the nine-triangle arc."""
+    image = Image.open(out/'swing-arthur.png')
+    bright = [(x,y) for x in range(image.width) for y in range(image.height)
+              if min(image.getpixel((x,y))[:3])==255]
+    assert len(bright)==3
+    u,v = [(sum(axis)/len(axis)+.5)/128 for axis in zip(*bright)]
+    v = 1-v
+    uv,xyz = geo['uv'],geo['position']
+    for i in range(0,len(geo['index']),3):
+        triangle = geo['index'][i:i+3]
+        (a,b),(c,d),(e,f) = [uv[2*j:2*j+2] for j in triangle]
+        det = (d-f)*(a-e)+(e-c)*(b-f)
+        p = ((d-f)*(u-e)+(e-c)*(v-f))/det
+        q = ((f-b)*(u-e)+(a-e)*(v-f))/det
+        weights = (p,q,1-p-q)
+        if min(weights)>=0:
+            return [round(sum(w*xyz[3*j+k] for w,j in zip(weights,triangle)),8) for k in range(3)]
+    raise ValueError('Sword highlight falls outside the mesh')
+
 def export_swings():
     for hero,(_,attacks) in prefabs.items():
         for lod in (3,4):
             geometry = {}
             layers = [emitters(hero,i,lod,tiers[lod-3],geometry) for i,tiers in enumerate(attacks,1)]
             data=dict(geometry=geometry,layers=layers)
+            if hero==166:data['glint']=sword_glint(geometry['arthur'])
             if hero==129:
                 for i,tiers in enumerate(extended_axes,1):
                     wide=emitters(hero,i,lod,tiers[lod-3],geometry,'_A')

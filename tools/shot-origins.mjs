@@ -220,7 +220,7 @@ export function sampleOrigins(){
 // surface of the weapon at the damage frame, in the model's local axes.
 export function sampleStrikes(){
   const strikes={}
-  const partsByHero={105:/shield/i,114:/Finger/,117:/Prop1/,129:/Prop1/,153:/Forearm/,167:/Prop1/}
+  const partsByHero={105:/shield/i,114:/Finger/,117:/Prop1/,129:/Prop1/,153:/Forearm/,166:/Prop2/,167:/Prop1/}
   for(const [key,bone] of Object.entries(partsByHero)){
     const id=Number(key),{nodes,parts}=load(id)
     const model=instantiate(nodes,parts,null,null,null,true)

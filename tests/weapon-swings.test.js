@@ -7,6 +7,10 @@ import {prepareMelee} from '../web/melee.js'
 import {strikes} from '../web/assets/strike-origins.js'
 import {fieldLift} from '../web/attack-motion.js'
 import {particleAngle} from '../web/particle-frame.js'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 
 const read=name=>JSON.parse(readFileSync(new URL('../web/assets/'+name+'.json',import.meta.url)))
 const sources=read('sources')
@@ -34,11 +38,11 @@ function attack(id,swing,duration){
   return {u,t}
 }
 
-test('each staff, axe, blade and hammer attack links its mobile prefab, material, texture and mesh',()=>{
+test('each staff, axe, blade, sword and hammer attack links its mobile prefab, material, texture and mesh',()=>{
   const keys=new Set(),textures=new Set()
-  for(const id of [117,129,153,167])for(const tier of [3,4]){
+  for(const id of [117,129,153,166,167])for(const tier of [3,4]){
     const {data}=setup(id,tier)
-    const name={117:'zhongwuyan',129:'DianWei',153:'LanLingWang',167:'Wukong'}[id]
+    const name={117:'zhongwuyan',129:'DianWei',153:'LanLingWang',166:'XiangYu',167:'Wukong'}[id]
     for(const [i,layers] of data.layers.entries()){
       keys.add(sources[`swings/${name}_attack_0${i+1}_LOD${tier}/prefab`].key)
       for(const layer of layers){
@@ -54,8 +58,65 @@ test('each staff, axe, blade and hammer attack links its mobile prefab, material
       }
     }
   }
-  assert.equal(keys.size,24)
-  assert.equal(textures.size,17)
+  assert.equal(keys.size,28)
+  assert.equal(textures.size,18)
+})
+
+test('Arthur’s two arcs follow the sword tip in previews and at variable attack speeds',()=>{
+  for(const tier of [3,4])for(const i of [0,1]){
+    const [frame,x,y,z]=strikes[166][i]
+    const preview=setup(166,tier,true)
+    const {fx,finish,data}=setup(166,tier)
+    assert.equal(data.layers[i][0].delay,.28)
+    assert.equal(data.layers[i][0].life,.15)
+    const glint=mesh=>new T.Vector3().fromArray(data.glint).applyMatrix4(mesh.matrixWorld)
+    preview.fx.draw(i,frame/30)
+    near(glint(preview.finish()[0]).distanceTo(new T.Vector3(x,y,z)),0)
+    for(const duration of [.42,.88]){
+      const {u,t}=attack(166,i,duration)
+      fx.battle(u,t,t+.02,point)
+      const tip=new T.Vector3(point.x+z*1.25,fieldLift+y*1.25,point.y+x*1.25)
+      near(glint(finish()[0]).distanceTo(tip),0)
+      fx.battle(u,u.busy,u.busy,point)
+      assert.deepEqual(finish(),[])
+    }
+  }
+})
+
+test('Arthur’s live blade transforms and opacity survive a reverse 3D replay seek',()=>{
+  const g=new Match(heroes.find(h=>h.id===166)),u=g.player,v=g.heroes[5]
+  Object.assign(u,{x:50,y:50})
+  Object.assign(v,{x:53,y:50,hp:20000,max:20000})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const {fx,finish}=setup(166,3)
+  function pose(game){
+    fx.battle(game.player,game.time,game.time,game.player)
+    return finish().map(mesh=>[mesh.material.opacity,...mesh.matrixWorld.elements])
+  }
+  beginRecording(g)
+  const samples=[]
+  for(let i=0;i<2;i++){
+    g.time+=1
+    g.attack(u,v)
+    assert.equal(u.action,'Atk'+(i+1))
+    captureFrame(g)
+    const hit=g.shots[0].meleeAt
+    g.tick(hit-g.time+.003)
+    captureFrame(g)
+    const blade=pose(g)
+    assert.equal(blade.length,1)
+    samples.push([g.time,blade])
+    g.tick(.25)
+    captureFrame(g)
+    assert.deepEqual(pose(g),[])
+    samples.push([g.time,[]])
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [time,expected] of samples.reverse()){
+    seek(time,0)
+    assert.deepEqual(pose(game),expected)
+  }
 })
 
 test('Gao keeps the blade fade on Low and adds two layers to each swing on Standard',()=>{
