@@ -4,6 +4,7 @@ from math import hypot
 from struct import unpack_from
 from scipy.spatial.transform import Rotation
 from export import out
+from apk_fields import fields
 
 # CommonSpawnGroup.TheActorMeta.ConfigId. Each side can have its own actor.
 species = {
@@ -68,16 +69,28 @@ def export_camps(nodes, components, name, children, position):
 
     assert all(set(side)==set(species.values()) for side in sides)
     pits = {}
+    def timing(t):
+        group,=(r for o in components[t.m_GameObject.m_PathID] if 'StartUpDelay' in (r:=fields(o)))
+        assert not group['StartUpDelayRandomRange'] and not group['SpawnInternvalRandomRange']
+        assert not group['SpawnTimes'] and not group['bTriggerSpawn']
+        assert bool(group['KillCurrentWhenSwitch'])==bool(group['InvalidTime'])
+        return dict(start=group['StartUpDelay']/1000,entrance=group['DisplayDelayTime']/1000,
+                    respawn=group['SpawnInternval']/1000,until=group['InvalidTime']/1000 or None)
+    phases=[]
     for key,suffixes in [('overlord',('littleduke','duke')),
                          ('tyrant',('baojun','baojunadvance'))]:
         pits[key] = []
-        for suffix in suffixes:
+        for i,suffix in enumerate(suffixes):
             t = nodes['pvp_jungle_'+suffix]
             pits[key].append(point(t,orientation(t)))
+            phase=timing(t)
+            if key=='overlord':phases.append(phase)
+            else:assert phases[i]==phase
     upper = nodes['pvp_jungle_baojunAncientDuke']
     lower = nodes['pvp_jungle_baojunAncientBaoJun']
     assert lower.m_Father.m_PathID==upper.object_reader.path_id
+    phases.append(timing(upper))
     pits['storm'] = [point(upper,orientation(upper)),point(lower,orientation(upper)*orientation(lower))]
     def export(key,records):
         return 'export const '+key+'='+json.dumps(records,separators=(',',':'),allow_nan=False)+'\n'
-    (out/'terrain'/'camps.js').write_text(export('campSites',sides)+export('riverSites',pits))
+    (out/'terrain'/'camps.js').write_text(export('campSites',sides)+export('riverSites',pits)+export('riverPhases',phases))
