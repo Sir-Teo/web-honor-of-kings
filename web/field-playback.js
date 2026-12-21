@@ -1,4 +1,5 @@
 import {floor,move} from './replay-motion.js'
+import {stormSpawn} from './river-clock.js'
 import {Match} from './game.js'
 import {waveTypes} from './waves.js'
 import {spellPlayback} from './spell-recording.js'
@@ -44,7 +45,7 @@ export function fieldPlayback(report,track,settings={}){
     game.replaySignals=signalsAt(track.signals,t,game.heroes)
     game.replayGesture=gestureAt(track.signals,t)
     game.units=[]
-    game.bosses=t>=1200?[game.storm]:pits
+    game.bosses=t+1e-8>=stormSpawn?[game.storm]:pits
     for(const {a,u,channels} of units){
       if(t<a.times[0]||t>=a.end){
         u.hp=0

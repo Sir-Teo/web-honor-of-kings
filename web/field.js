@@ -52,6 +52,7 @@ import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSe
 import {rangedHeight,rangedRise} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
 import {monsterClips,arriving,departing,monsterPose} from './monster-motion.js'
+import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
 import {combatText} from './combat-text.js'
@@ -818,19 +819,26 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       // A kill late in a tick can leave a minion in units for one more frame.
       if(u.kind==='minion'&&!u.hp)continue
       if(flat&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
-        if(visible(u)&&(!hidden.has(u)||u.kind==='tower'))requestActor(u)
+        // The health-based visibility set excludes untargetable arrivals.
+        // Stream the actor at the selected pit only when it comes into view.
+        if(u.boss&&!u.hp){
+          const site=riverEntrance(u,t)?arrivingSite(u):
+            u.departedAt!=null&&!reduced.matches&&t-u.departedAt<=61/30?u:null
+          if(site&&visible(site)&&inSight(game,site,player.team))requestActor(u)
+        }else if(visible(u)&&(!hidden.has(u)||u.kind==='tower'))requestActor(u)
         continue
       }
       if(u.buff){
         const sprite=u===game.sprite
         const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
-        const leaving=sprite&&!reduced.matches&&departing(u,t,m.clips)
-        const point=born?u.spawn:u
+        const leaving=!reduced.matches&&departing(u,t,m.clips)
+        const site=born&&u.boss?arrivingSite(u):null
+        const point=site||(born?u.spawn:u)
         m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
           u.hp?!hidden.has(u):!!u.defeat?.visible)
         if(!m.visible)continue
         updateHurt(m,u,t,reduced.matches)
-        if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark
+        if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark||born&&u.deadUntil===shadowSpawn
         const pose=monsterPose(u,t,m.clips,born)
         if(!pose){m.visible=false;continue}
         const [name,age,once]=pose
@@ -839,7 +847,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.hp)m.position.y+=elevation(u,t)
         if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
         if(holdSurface(m,u,t,surfaces))continue
-        const facing=born&&u.homeFace||u.face
+        const facing=site?.face||born&&u.homeFace||u.face
         m.rotation.y=Math.atan2(facing.x,facing.y)
         m.last=name
         if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)

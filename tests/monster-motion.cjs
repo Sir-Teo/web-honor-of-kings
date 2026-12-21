@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1000,600],[390,844]]){
       const touch=width<500,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -157,6 +157,24 @@ async function run(){
         }
         await check(at+12,null)
       }
+      for(const index of [0,1]){
+        await p.evaluate(async index=>{
+          const {riverTick}=await import('./river.js')
+          window.monster=game.bosses[index]
+          game.input.camera={...monster.spawn}
+          Object.assign(game.player,monster.spawn,{x:monster.x-5})
+          game.time=569
+          riverTick(game,monster,0)
+          game.time=570
+          riverTick(game,monster,0)
+        },index)
+        await check(570.65,'Leave','retiring'+index)
+        assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
+        await check(572.2,null)
+        await check(595.95,null)
+        await check(598.7,index?'Leave':'Born','entering'+index)
+        if(index)assert.ok(await p.evaluate(()=>models.get(monster).darkParts.every(m=>m.visible)))
+      }
       await p.evaluate(()=>{
         game.time=600
         advancePit()
@@ -186,14 +204,17 @@ async function run(){
       assert.equal(armorRequests.length,4)
       await p.evaluate(async()=>{
         const {riverPhase,riverTick}=await import('./river.js')
-        game.time=1200
+        game.time=1196
         riverPhase(game)
         window.monster=game.storm
         riverTick(game,monster,0)
         game.input.camera={...monster.spawn}
-        Object.assign(game.player,monster.spawn,{x:monster.x-4,hp:game.player.max})
+        Object.assign(game.player,game.player.spawn)
       })
-      await check(1202,'Born')
+      await check(1197,null)
+      await p.evaluate(()=>Object.assign(game.player,monster.spawn,{x:monster.spawn.x-4,hp:game.player.max}))
+      await check(1198,'Born','storm-entrance')
+      assert.equal(await p.evaluate(()=>game.canFocus(monster)),false)
       const smoke=()=>p.evaluate(()=>{
         const effects=models.get(monster).children.filter(m=>m.stormEffect)
         if(effects.length!==2||effects.some(m=>!m.visible||m.castShadow||!m.isSkinnedMesh||
@@ -203,14 +224,21 @@ async function run(){
         return [alphaMap.offset.x,map.offset.x]
       })
       const start=await smoke()
-      await check(1202.1,'Born')
+      await check(1198.1,'Born')
       const moved=await smoke()
       assert.ok(Math.abs(moved[0]-start[0]-.07)<1e-6)
       assert.ok(Math.abs(moved[1]-start[1]-.03)<1e-6)
       await p.emulateMedia({reducedMotion:'reduce'})
-      await check(1202.2,'Born')
+      await check(1198.2,'Born')
       assert.deepEqual(await smoke(),[0,0])
       await p.emulateMedia({reducedMotion:'no-preference'})
+      await p.evaluate(async()=>{
+        game.time=1200
+        const {riverPhase}=await import('./river.js')
+        riverPhase(game)
+        advancePit()
+      })
+      await check(1200.1,'Idle')
       for(const [time,action] of [[1204,'Spell2'],[1216,'Spell1']]){
         await p.evaluate(time=>{
           game.time=time

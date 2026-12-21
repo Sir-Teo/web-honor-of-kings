@@ -84,9 +84,11 @@ test('Tyrant telegraphs a dodgeable slam and ten-minute phase cancels pending da
   assert.equal(b.action,'Spell1')
   p.x+=7;g.tick(1.01)
   assert.equal(p.stun,0)
-  g.time=599.5;b.slam=g.time;riverTick(g,b,.01)
+  g.time=569.5;b.slam=g.time;riverTick(g,b,.01)
   g.tick(.6);g.tick(.6)
   assert.equal(p.stun,0)
+  assert.equal(b.hp,0)
+  g.time=599.5;g.tick(.5)
   assert.equal(b.hp,b.max)
   assert.deepEqual(g.bosses.map(bossName),['Shadow Overlord','Dark Tyrant'])
 })
@@ -107,7 +109,7 @@ test('nearby boss swings, slams, kills and lightning trigger their APK events',(
 
 test('at 20 minutes only the Tempest Dragon remains and pending boss attacks are cancelled',()=>{
   const g=match(),old=g.bosses,p=g.player
-  g.time=1199
+  g.time=1169
   g.tick(.5)
   Object.assign(p,old[1].spawn)
   g.hurt(p,old[1],1)
@@ -116,8 +118,15 @@ test('at 20 minutes only the Tempest Dragon remains and pending boss attacks are
   g.tick(.5)
   g.tick(.6)
   assert.equal(p.stun,0)
+  assert.ok(old.every(b=>!b.hp))
+  g.time=1195.5;g.tick(.5)
+  assert.ok(g.pits.includes(g.storm.spawn))
+  assert.equal(g.storm.hp,0)
+  const chosen=g.storm.spawn
+  g.time=1199.5;g.tick(.5)
   assert.deepEqual(g.units.filter(u=>u.boss),[g.storm])
-  assert.equal(g.storm.action,'Born')
+  assert.equal(g.storm.action,'Idle')
+  assert.equal(g.storm.spawn,chosen)
   assert.ok(g.pits.includes(g.storm.spawn))
   assert.ok(g.storm.hp&&old.every(b=>!b.hp))
   g.hurt(p,g.storm,1e6)
@@ -128,7 +137,7 @@ test('at 20 minutes only the Tempest Dragon remains and pending boss attacks are
   assert.equal(g.storm.hp,0)
   g.tick(.25)
   assert.equal(g.storm.hp,g.storm.max)
-  assert.equal(g.storm.action,'Born')
+  assert.equal(g.storm.action,'Idle')
 })
 
 test('Storm Awakening gives gold, independent shields and timed lightning without striking buildings',()=>{

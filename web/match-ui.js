@@ -26,6 +26,7 @@ import {formation,riverArrival} from './waves.js'
 import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
+import {phaseOf,shadowSpawn,stormSpawn} from './river-clock.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
 import {items,wealth} from './equipment.js'
 import {art,cardArt,skillIcon} from './heroes.js'
@@ -276,7 +277,9 @@ export function riverReport(g){
     const name=upcoming?.name??bossName(b)
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
     const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':(upcoming?.dark??b.dark)?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
-    const state=b.hp?'Alive':!storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
+    const until=phaseOf(b).until
+    const state=b.hp?(until&&until-g.time<=30?'Leaves in '+remaining(until):'Alive'):
+      !storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
     const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
     return card(b,index,pit,name,state,reward,'map-'+icon+(b.hp?'':'-down'))
   }).join('')
@@ -286,7 +289,8 @@ export function riverReport(g){
     portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):'Defeat it to open the portal','map-portal'):''
   const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
     falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),'100 bonus gold split across the team','branch-farm')
-  const next=g.time<600?'Dark bosses in '+remaining(600):g.time<1200?'Tempest Dragon in '+remaining(1200):''
+  const next=g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
+    g.time<stormSpawn?'Tempest Dragon in '+remaining(stormSpawn):''
   const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
   const guides=g.bosses.map((b,i)=>pitGuide(g,b,i)).join('')
   return `<section class="river-report">${cards}${guides}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`

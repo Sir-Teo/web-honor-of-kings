@@ -1618,6 +1618,7 @@ export class Match{
       if(this.winner!==null)return
     }
     const t=this.time
+    riverPhase(this)
     for(const u of this.heroes)if(u.halberd)liftHalberd(u,t)
     for(const u of this.heroes)if(u.hp&&(u.bloodConversion||u.impactField))defensiveActiveTick(this,u)
     for(const u of this.heroes)if(u.dread&&u.dread<=t)clearDread(u)
@@ -1635,7 +1636,6 @@ export class Match{
       if(u.staffDash)advanceStaff(u,t)
     }
     roamTick(this,dt)
-    riverPhase(this)
     trackCall(this)
     organizeRiver(this)
     this.collectDew()

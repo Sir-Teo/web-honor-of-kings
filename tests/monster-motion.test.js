@@ -105,7 +105,7 @@ test('river transitions suppress obsolete arrivals and use the chosen Tempest pi
   assert.equal(arriving(b,1199,boss),false)
   assert.equal(arriving(storm,1199,dragon),false)
   g.time=1200.3;riverPhase(g);riverTick(g,storm,0)
-  assert.deepEqual(monsterPose(storm,g.time,dragon,false),['Born',0,true])
+  assert.equal(monsterPose(storm,g.time,dragon,false)[0],'Idle')
   Object.assign(g.player,storm.spawn)
   g.hurt(g.player,storm,1e6)
   assert.equal(storm.defeat.visible,true)

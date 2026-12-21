@@ -1,6 +1,7 @@
 import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 import {riverSites} from './assets/terrain/camps.js'
+import {firstSpawn,shadowSpawn,stormSpawn,opening,tempest,phaseOf,fixedArrival} from './river-clock.js'
 
 const location=({x,y})=>({x,y})
 
@@ -11,29 +12,58 @@ export function setupRiver(g){
   g.bosses=['overlord','tyrant'].map(buff=>{
     const [site]=riverSites[buff],spawn=location(site)
     const b=g.add(2,'boss',spawn,16000,320,11)
-    return Object.assign(b,{spawn,homeFace:site.face,buff,boss:true,hp:0,deadUntil:240,interval:2,indomitable:Infinity})
+    return Object.assign(b,{spawn,homeFace:site.face,buff,boss:true,hp:0,deadUntil:firstSpawn,interval:2,indomitable:Infinity})
   })
   g.pits=riverSites.storm.map(location)
   g.storm=Object.assign(g.add(2,'boss',g.pits[0],50000,760,11),{
-    buff:'storm',boss:true,hp:0,deadUntil:1200,interval:1.7,indomitable:Infinity
+    buff:'storm',boss:true,hp:0,deadUntil:stormSpawn,interval:1.7,indomitable:Infinity
   })
 }
 
-// Invalidate pending slams and projectiles before processing the next tick.
+// A scheduled departure is not a defeat. Only a living boss plays Leave.
+// Preserve witnessed deaths while cancelling unfinished attacks and locks.
+function retire(g,b,at){
+  if(b.retiredAt===at)return
+  b.retiredAt=at
+  if(b.hp){
+    b.departedAt=at
+    if(g.time<at+1&&!g.bosses.some(other=>other!==b&&other.departedAt===at))
+      g.notice(at===opening.until?'Dark bosses at 10:00':'Tempest Dragon at 20:00')
+    b.life++
+    b.hp=0
+    b.defeat=null
+  }
+  b.deadUntil=at===opening.until?shadowSpawn:stormSpawn
+  b.aggro=b.impact=b.monsterStrike=b.burn=b.attackAt=null
+  b.playerHit=b.busy=0
+  g.shots=g.shots.filter(s=>s.u!==b&&s.v!==b)
+}
+
+function choosePit(g,b){
+  b.pitIndex=g.pits.indexOf(g.sample(g.pits))
+  b.spawn=g.pits[b.pitIndex]
+  b.homeFace=riverSites.storm[b.pitIndex].face
+}
+
 export function riverPhase(g){
-  if(g.time<1200||g.bosses[0]===g.storm)return
-  const retired=g.bosses
-  for(const b of retired){b.hp=0;b.life++;b.aggro=b.impact=b.monsterStrike=null}
-  g.units=g.units.filter(u=>!retired.includes(u))
-  g.shots=g.shots.filter(s=>!retired.includes(s.u))
+  const t=g.time+1e-8,dragon=g.storm
+  if(t<opening.until)return
+  if(!dragon.hp&&dragon.pitIndex==null&&t>=dragon.deadUntil-tempest.entrance&&t<dragon.deadUntil)
+    choosePit(g,dragon)
+  if(g.bosses[0]===dragon)return
+  for(const b of g.bosses){
+    const {until}=phaseOf(b)
+    if(t>=until)retire(g,b,until)
+  }
+  if(t<stormSpawn)return
+  g.units=g.units.filter(u=>!g.bosses.includes(u))
   g.bosses=[g.storm]
 }
 
 function spawnStorm(g,b){
-  b.spawn=g.sample(g.pits)
-  b.homeFace=riverSites.storm[g.pits.indexOf(b.spawn)].face
-  const hp=50000+2000*Math.floor((g.time-1200)/60)
-  Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Born',busy:g.time+3.7,
+  if(b.pitIndex==null)choosePit(g,b)
+  const hp=50000+2000*Math.floor((g.time+1e-8-stormSpawn)/60)
+  Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Idle',busy:0,
     burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{...b.homeFace}})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
@@ -66,7 +96,8 @@ export function stormTick(g,u){
 }
 
 function claimStorm(g,u,b){
-  b.deadUntil=g.time+180
+  b.pitIndex=null
+  b.deadUntil=g.time+tempest.respawn
   g.vanguards[u.team]=3
   g.tempestWaves[u.team]=true
   for(const h of g.heroes)if(h.team===u.team){
@@ -82,8 +113,7 @@ export function bossName(b){
   return b.buff==='tyrant'?(b.dark?'Dark Tyrant':'Tyrant'):(b.dark?'Shadow Overlord':'Overlord')
 }
 
-// Fixed pits upgrade at ten minutes, even when the previous boss's
-// respawn was later. The Tempest Dragon chooses its pit only at spawn.
+// The random pit is never a rally target before the dragon is active.
 export const rallyWindow=15
 export function nextPit(g,b){
   if(b.hp||b===g.storm)return null
@@ -92,9 +122,9 @@ export function nextPit(g,b){
     if(at<=g.time||at===Infinity||b===g.sprite&&at>=600)return null
     return {at,seconds:Math.ceil(at-g.time),name:b.wild.name,life:b.life}
   }
-  const upgrade=!b.dark&&b.deadUntil>=600
-  const at=upgrade?600:b.deadUntil
-  if(at>=1200||at<=g.time)return null
+  const upgrade=!b.dark&&b.deadUntil>=opening.until
+  const at=fixedArrival(b)
+  if(at==null||at<=g.time)return null
   const dark=b.dark||upgrade
   return {at,dark,seconds:Math.ceil(at-g.time),name:bossName({buff:b.buff,dark}),
     icon:b.buff+(dark?'-dark':''),life:b.life+(upgrade?1:0)}
@@ -106,21 +136,25 @@ export function spawnRiverBoss(b){
   b.homeFace=site.face
   b.max=b.dark?32000:16000
   b.atk=b.dark?520:320
-  Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+  Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,departedAt:null,retiredAt:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
 }
 
 export function riverTick(g,b,dt){
   const t=g.time
   const storm=b===g.storm
   if(storm&&!b.hp){
-    if(t>=b.deadUntil)spawnStorm(g,b)
+    if(t+1e-8>=b.deadUntil)spawnStorm(g,b)
     return
   }
-  if(!storm&&t>=600&&!b.dark){
-    b.life++;b.hp=0;b.dark=true;b.deadUntil=600
+  if(!storm&&t+1e-8>=shadowSpawn&&!b.dark){
+    b.life++;b.hp=0;b.dark=true;b.deadUntil=shadowSpawn
+  }
+  if(!storm&&t+1e-8>=phaseOf(b).until){
+    retire(g,b,phaseOf(b).until)
+    return
   }
   if(!b.hp){
-    if(t<b.deadUntil)return
+    if(t+1e-8<b.deadUntil)return
     spawnRiverBoss(b)
     const call=g.call
     if(call?.objective===b&&call.spawnAt===b.deadUntil&&call.life===b.life&&call.until>t){
@@ -129,7 +163,8 @@ export function riverTick(g,b,dt){
       call.at=t
       delete call.spawnAt
     }
-    if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
+    if(b.deadUntil!==firstSpawn&&b.deadUntil!==shadowSpawn)g.notice(bossName(b)+' has returned')
+    else if(b===g.bosses[0])g.notice(b.dark?'Shadow Overlord and Dark Tyrant have arrived':'Overlord and Tyrant have arrived')
   }
   // Resolve committed attacks before retargeting or resetting the pit.
   if(b.monsterStrike&&t>=b.monsterStrike.at){
@@ -165,7 +200,7 @@ export function riverTick(g,b,dt){
 }
 
 export function claimBoss(g,u,b){
-  b.aggro=b.impact=b.monsterStrike=null;b.deadUntil=g.time+(b.dark?210:240)
+  b.aggro=b.impact=b.monsterStrike=null;b.deadUntil=g.time+phaseOf(b).respawn
   if(b===g.storm)return claimStorm(g,u,b)
   const tyrant=b.buff==='tyrant'
   for(const h of g.heroes)if(h.team===u.team){

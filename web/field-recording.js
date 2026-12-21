@@ -21,7 +21,7 @@ const heroKeys=[...shared,'level','maxMana','resolve','shield','shieldUntil','ve
   'meteorUntil','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
   'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
   'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil']
-const neutralKeys=[...shared,'next','dark','departedAt','spellAt']
+const neutralKeys=[...shared,'next','dark','departedAt','pitIndex','spellAt']
 const troopKeys=[...shared,'next','speed']
 const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
   'stun','next','focusAt','chain']

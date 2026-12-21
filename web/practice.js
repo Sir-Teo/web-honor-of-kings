@@ -7,6 +7,7 @@ import {nearGround} from './nav.js'
 import {teleportTo,cancelPortal,cancelTeleport} from './portal.js'
 import {endRecall} from './wukong.js'
 import {nextPit,spawnRiverBoss,bossName} from './river.js'
+import {phaseOf} from './river-clock.js'
 import {beginRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 import {awakenCamp} from './jungle.js'
@@ -158,7 +159,7 @@ export function drillLock(g,b){
   if(!g.practice||!g.bosses.includes(b))return 'Practice only'
   if(!canTeleport(g,g.player))return g.player.hp?'Finish your current action first':'Revive first'
   if(b===g.storm)return b.hp?'':'Wait for Tempest Dragon to spawn'
-  if((!b.hp&&!nextPit(g,b))||g.time+5>=(b.dark?1200:600))return 'Wait for the next river phase'
+  if((!b.hp&&!nextPit(g,b))||g.time+5>=phaseOf(b).until)return 'Wait for the next river phase'
   return ''
 }
 
