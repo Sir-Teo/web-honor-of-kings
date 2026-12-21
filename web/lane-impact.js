@@ -1,5 +1,5 @@
 import {laneFlight} from './waves.js'
-import {attackBuffer,attackDeadline,attackInterval,attackRate,basicDeadline} from './attack-speed.js'
+import {attackBuffer,attackRate,basicDeadline} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
 import {launches,boltDelay,rightBolt,launchDelay} from './ranged.js'
 import {contactFraction} from './melee.js'
@@ -7,7 +7,7 @@ import {featherSpeed} from './garuda.js'
 import {thunderTiming} from './devara.js'
 import {slamContact} from './liu-shan.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
-import {barrageReady,strafeDelay} from './luban.js'
+import {barrageReady,strafeImpact} from './luban.js'
 import {icicleSpeeds} from './zhaojun.js'
 import {stacks} from './hou-yi.js'
 import {nextSwing,criticalClips} from './heroes.js'
@@ -54,9 +54,8 @@ export function laneContacts(g,u,m,d){
     return {early:true,at:Array.from({length:spearHits[n]},(_,i)=>ticks(spearContact(n,i)/rate))}
   }
   if(id===112&&barrageReady(u)){
-    const due=attackDeadline(g,u,m,attackInterval(id,attackRate(u,t)))
-    const duration=Math.min(.5,due-t)
-    return {early:true,at:[0,1,2].map(i=>ticks(strafeDelay(duration,i)))}
+    const rate=attackRate(u,t)
+    return {early:true,at:[0,1,2].map(i=>ticks(strafeImpact(rate,i,d)))}
   }
   if(id===152&&(u.hits||0)%3===2){
     const duration=.5/attackRate(u,t)

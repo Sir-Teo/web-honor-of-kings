@@ -53,7 +53,7 @@ export async function rangedEffects(scene,game,camera){
     }
     if(pools[112])for(const f of game.fx){
       if(!f.strafe)continue
-      const a=Math.min(1,(flight.time-f.start)/f.duration)
+      const a=Math.min(1,Math.max(0,flight.time-f.start)/(f.strafe.flight??f.duration))
       const {x,y,height}=f.strafe
       const dx=f.end.x-x,dz=f.end.y-y
       const point={x:x+dx*a,y:y+dz*a}

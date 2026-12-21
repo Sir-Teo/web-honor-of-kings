@@ -130,7 +130,7 @@ async function main(){
         const points=Array.from({length:pos.count},(_,i)=>mesh.localToWorld(mesh.position.clone().fromBufferAttribute(pos,i)))
         return [Math.min(...points.map(p=>p.x)),Math.max(...points.map(p=>p.x)),Math.max(...points.map(p=>p.z))]
       },parts.rails.name)
-      for(const [i,value] of [40,52,51.3].entries())assert.ok(Math.abs(bounds[i]-value)<.1,JSON.stringify(bounds))
+      for(const [i,value] of [40,50,51].entries())assert.ok(Math.abs(bounds[i]-value)<.1,JSON.stringify(bounds))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/luban-strafe'+width+'.jpg'})
       await p.evaluate(()=>{
         window.allies=game.units.filter(u=>!u.team).map(u=>[u,u.x,u.y])

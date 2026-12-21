@@ -264,7 +264,7 @@ test('rewinding across a canceled barrage restores the lane and the right muzzle
   u.barrage=true
   g.attack(u,g.heroes[5])
   captureFrame(g)
-  for(let i=0;i<7;i++)advance(g)
+  for(let i=0;i<35&&u.swingMotion.pulse<1;i++)advance(g)
   const firing=g.time
   assert.equal(u.swingMotion.pulse,1)
   g.input.move.y=1
@@ -276,7 +276,7 @@ test('rewinding across a canceled barrage restores the lane and the right muzzle
     seek(t,0)
     assert.equal(game.player.swingMotion?.pulse??null,pulse)
     assert.equal(game.fx.some(f=>f.kind==='strafeLane'),pulse!==null)
-    assert.equal(game.fx.some(f=>f.strafe),t!==g.time)
+    assert.equal(game.fx.some(f=>f.strafe),t===firing||t===stop)
   }
 })
 

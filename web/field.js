@@ -1874,6 +1874,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(f.kind==='ring'&&!(fx.bow&&f.solar))ring(x,y,f.r*s*(.45+a*.55),f.color,4)
       if(f.kind==='arrow'&&!(f.strafe&&fx.ranged)){
+        const a=(t-f.start)/(f.strafe?.flight??f.duration)
+        if(a<0||a>=1)continue
         const [tx,ty]=screen(f.end,1)
         const step=Math.min(7,Math.floor(a*8))+3
         ctx.save()

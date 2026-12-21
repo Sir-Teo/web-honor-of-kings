@@ -18,8 +18,15 @@ const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&
 // Prop1 settles forward on sample 6 of the 57 intervals in Atk3.
 export const strafeOrigin=muzzles[0]
 export const bursts=[strafeOrigin,muzzles[6],muzzles[12]]
-const strafeInterval=.15
-export const strafeDelay=(duration,n)=>duration*strafeOrigin[0]/strafeOrigin[1]+n*strafeInterval
+const pattern=lubanActions.strafe
+const travelLimit=pattern.travel/1000,velocity=pattern.speed/1000
+const front=(pattern.offset+pattern.depth/2)/1000
+const back=(pattern.offset-pattern.depth/2)/1000
+export const barrageShape={kind:'line',reach:travelLimit+front,width:pattern.width/2000}
+const searchRadius=Math.hypot(barrageShape.reach,barrageShape.width)
+export const strafeDuration=rate=>pattern.recovery/1000/rate
+const strafeDelay=(rate,n)=>pattern.releases[n]/1000/rate
+export const strafeImpact=(rate,n,d)=>strafeDelay(rate,n)+Math.max(0,d-front)/velocity
 
 // The firing lane stays fixed through recoil and forced displacement.
 export function strafeFrame(u,t,now){
@@ -28,11 +35,10 @@ export function strafeFrame(u,t,now){
   const from=n<0?0:bursts[n][0],to=bursts[n+1]?.[0]??strafeOrigin[1]
   if(m.fired===t)return from
   const start=m.fired??m.start
-  const end=n===2?m.poseEnd:m.strafe+(n+1)*strafeInterval
+  const end=n===2?m.poseEnd:m.strafe+(n+1)*(m.contact-m.strafe)/2
   if(end<=start)return to
   return from+(to-from)*Math.max(0,Math.min(1,(now-start)/(end-start)))
 }
-export const barrageShape={kind:'line',reach:12,width:1.3}
 export const barrageReady=u=>u.barrage||u.hits>=4
 export const barrageBase=u=>70+5*(u.level-1)
 export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
@@ -52,20 +58,18 @@ export function interruptBarrage(g,u){
   if(u.action==='Atk3'&&u.attackAt===m.start)u.busy=Math.min(u.busy,g.time)
 }
 
-export function suppress(g,u){
+export function suppress(g,u,rate){
   if(!barrageReady(u)){
     u.hits=(u.hits||0)+1
     return false
   }
   u.action='Atk3'
-  const windup=strafeDelay(u.busy-u.attackAt,0)
-  const last=windup+2*strafeInterval
+  const windup=strafeDelay(rate,0)
+  const last=strafeDelay(rate,2)
   swingRelease(u,g.time+last)
   const motion=u.swingMotion
   motion.strafe=g.time+windup
-  // A speed build can end the lock before the third burst. Finish the
-  // recoil if idle, but let a new command take over at the usual time.
-  motion.poseEnd=Math.max(u.busy,motion.contact+.14)
+  motion.poseEnd=u.busy
   motion.pulse=-1
   motion.startedMoving=!!u.moving
   u.barrage=false;u.hits=0
@@ -75,23 +79,40 @@ export function suppress(g,u){
   const base=barrageBase(u),ratio=barrageRatio(u)
   const other=barragePower(u),roll=u.weaponRoll
   motion.lane=g.effect('strafeLane',start,end,'#ffe598',last+.18,width)
-  for(let n=0;n<3;n++)g.later(u,windup+n*strafeInterval,()=>{
+  for(let n=0;n<3;n++)g.later(u,strafeDelay(rate,n),()=>{
     if(motion!==u.swingMotion)return
     if(!u.hp||u.stun>g.time||u.recall||u.teleport||u.moonUntil>g.time||u.action!=='Atk3')
       return interruptBarrage(g,u)
     motion.pulse=n
     motion.fired=g.time
     const [,,forward,side,h]=bursts[n]
-    g.effect('arrow',start,end,'#ffe598',.18).strafe={
-      x:u.x+v.x*forward+v.y*side,y:u.y+v.y*forward-v.x*side,height:h+fieldLift
+    const release=motion.start+strafeDelay(rate,n)
+    const flash=g.effect('arrow',start,end,'#ffe598',.18)
+    flash.start=release
+    flash.strafe={
+      x:u.x+v.x*forward+v.y*side,y:u.y+v.y*forward-v.x*side,height:h+fieldLift,
+      flight:travelLimit/velocity
     }
-    for(const e of g.enemies(u,reach,start)){
-      const x=e.x-start.x,y=e.y-start.y
-      if(x*v.x+y*v.y>=0&&Math.abs(x*v.y-y*v.x)<width)
-        basicHit(g,u,e,roll,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
-    }
+    g.strafes.push({u,start,v,release,base,ratio,other,roll,distance:0,seen:new Set()})
   })
   return true
+}
+
+// Keep released rounds independent of their shooter. Sweep the rectangle
+// from its previous position, including any fraction of the launch tick.
+function advanceRound(g,shot){
+  const {u,start,v,release,base,ratio,other,roll,seen}=shot
+  const d=Math.min(travelLimit,Math.max(0,g.time-release)*velocity)
+  for(const e of g.enemies(u,searchRadius,start)){
+    if(seen.has(e))continue
+    const x=e.x-start.x,y=e.y-start.y,along=x*v.x+y*v.y
+    if(along<shot.distance+back-1e-8||along>d+front+1e-8||
+       Math.abs(x*v.y-y*v.x)>barrageShape.width+1e-8)continue
+    seen.add(e)
+    basicHit(g,u,e,roll,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
+  }
+  shot.distance=d
+  return d<travelLimit-1e-8
 }
 
 function explode(g,b){
@@ -170,6 +191,7 @@ export function advanceGrenade(g,u,dt){
 
 export function advanceLuban(g,dt){
   const t=g.time
+  if(g.strafes.length)g.strafes=g.strafes.filter(shot=>advanceRound(g,shot))
   if(g.rockets.length)g.rockets=g.rockets.filter(r=>{
     let elapsed=dt
     if(r.drawing){

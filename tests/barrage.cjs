@@ -37,7 +37,7 @@ async function run(){
             window.motion=u.swingMotion
           }
           fire(0)
-          advance(3)
+          advance(6)
         }
       })
       await press('.confirm button')
@@ -79,12 +79,12 @@ async function run(){
       }
       await p.waitForFunction(()=>g.input.move.y===0)
       assert.deepEqual(await p.evaluate(()=>{
-        advance(30)
+        advance(45)
         return [g.heroes[5].hp,motion.pulse,g.player.y<50,g.fx.some(f=>f.kind==='strafeLane')]
       }),[hp,0,true,false])
       await p.evaluate(()=>{
         fire(150)
-        advance(8)
+        advance(17)
         window.armed=true
       })
       await p.waitForSelector('#attack.recharging')

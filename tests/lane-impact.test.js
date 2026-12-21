@@ -248,7 +248,7 @@ function burst(id,buffs,speed=0){
       return hurt(source,target,...args)
     }
     g.attack(u,m)
-    for(let i=0;i<30;i++)g.tick(1/tickRate)
+    for(let i=0;i<at.at(-1)+1;i++)g.tick(1/tickRate)
     return hits
   }
   return {g,u,m,d,shoot,at,early,run}

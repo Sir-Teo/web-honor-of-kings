@@ -12,8 +12,8 @@ export const windSpeed=rank=>.1+.025*rank
 export const chaseBonus=u=>.15+.15*(u.level-1)/14
 export const bowSpeed=u=>.02+.02*(u.level-1)/14
 
-// At full attack speed Luban's third shot can outlast the normal cooldown.
-// Keep the original interval on the unit in case movement cancels the shot.
+// A cooldown reset cannot overlap a channel's outstanding launches.
+// Movement can still cancel them and expose the remaining cooldown.
 export function nextBasicAt(u){
   const m=u.swingMotion
   return m?.strafe!=null&&m.pulse<2?Math.max(u.next,m.contact):u.next

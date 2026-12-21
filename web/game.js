@@ -90,7 +90,7 @@ import {rememberVault} from './vault-shot.js'
 import {pursuit,chaseBonus,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
-import {advanceLuban,advanceGrenade,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
+import {advanceLuban,advanceGrenade,castLuban,suppress,strafeDuration,barrageReady,barrageShape,interruptBarrage} from './luban.js'
 import {advanceAfterglow,advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
@@ -150,7 +150,7 @@ export class Match{
     this.notes=[]
     this.noteTails=[]
     this.timeShots=[];this.timeFields=[]
-    this.rockets=[];this.airships=[];this.bombs=[]
+    this.strafes=[];this.rockets=[];this.airships=[];this.bombs=[]
     this.roaming=[roamTeam(),roamTeam()]
     this.combatLog=[];this.firstBlood=false
     this.onSound=onSound
@@ -950,14 +950,15 @@ export class Match{
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
     const punch=u.hero?.id===537&&inPunchRange(u,v)
-    const interval=u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
+    const barrage=u.hero?.id===112&&barrageReady(u)
+    const interval=barrage?strafeDuration(rate):u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
     u.next=nextAttackAt(this,u,v,punch?punchInterval(interval):interval)
     u.action='Atk1'
     // Preserve each clip's contact frame as the attack speeds up or slows
     // down. Dashes and Luban's barrage have their own movement or pulse clock.
-    const timed=u.empowered>t||u.charge>t||u.hero?.id===112&&barrageReady(u)
+    const timed=u.empowered>t||u.charge>t
     const duration=u.hero&&!timed ? .5/rate : .5
-    u.busy=u.hero?Math.min(t+duration,u.next):t+duration
+    u.busy=barrage?u.next:u.hero?Math.min(t+duration,u.next):t+duration
     if(emptyDash){
       u.attackAt=t
       u.swing=-1
@@ -988,7 +989,7 @@ export class Match{
     if((u.hero&&u.hero.id!==537)||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===174)dryadAttack(this,u,v)
     if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
-    if(u.hero?.id===112&&suppress(this,u))return
+    if(u.hero?.id===112&&suppress(this,u,rate))return
     let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)
     if(u.hero?.id===537)return thunderAttack(this,u,v,power)

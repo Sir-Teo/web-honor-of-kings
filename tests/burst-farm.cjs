@@ -54,14 +54,14 @@ async function run(){
         }
       })
       const shot=(...args)=>p.evaluate(args=>placeShot(...args),args)
-      // Buffered on tick one, ready on six, first pulse on eight.
+      // Buffered on tick one, ready on six, first impact on ten.
       const white=[true,'Battle_whiteHp'],red=[false,'bl_surpersoldier_enemy']
-      assert.deepEqual(await shot(7,.1,.5),red)
-      assert.deepEqual(await shot(8,.1,.5),white)
+      assert.deepEqual(await shot(9,.1,.5),red)
+      assert.deepEqual(await shot(10,.1,.5),white)
       // The same tower hit can steal a kill mid-burst or put a
       // healthier minion within reach of the final pulse.
-      assert.deepEqual(await shot(10,.8,.6),red)
-      assert.deepEqual(await shot(10,1.2,.6),white)
+      assert.deepEqual(await shot(12,.8,.6),red)
+      assert.deepEqual(await shot(12,1.2,.6),white)
       // The weaker minion dies to a tower on tick seven. The queued
       // attack should take the other caster even with hints turned off.
       assert.equal(await p.evaluate(()=>{
@@ -79,7 +79,7 @@ async function run(){
       await p.evaluate(()=>advance(1))
       assert.equal(await p.evaluate(()=>game.input.bufferedAttack?.mode),'minion')
       assert.ok(await p.evaluate(()=>game.input.bufferedAttack.target===survivor))
-      await p.evaluate(()=>{advance(7);advance(8);advance(5)})
+      await p.evaluate(()=>{advance(7);advance(8);advance(8);advance(8);advance(8)})
       assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp,game.fx.filter(f=>f.lastHit).length]),[412,105,1])
       assert.deepEqual(errors,[])
       console.log(width,height,'Buffered Strafe, white bar, minion control, 49 shared and 63 last-hit gold passed')

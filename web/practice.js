@@ -77,7 +77,7 @@ export function changePracticeHero(g,hero,common){
   for(const key of ['guard','unlimited'])if(mode[key].delete(old))mode[key].add(p)
   if(g.judgments.length)g.warnings=g.warnings.filter(w=>!g.judgments.some(p=>p.u===old&&p.warning===w))
   for(const key of ['queue','shots','notes','noteTails','fireballs','cinders','daggers','dajiShots','feathers',
-    'timeShots','timeFields','judgments','sunArrows','oakBolts','bombs','rockets','airships','scouts']){
+    'timeShots','timeFields','judgments','sunArrows','oakBolts','bombs','strafes','rockets','airships','scouts']){
     g[key]=g[key].filter(a=>a.u!==old&&a.shot?.u!==old)
   }
   g.units[g.units.indexOf(old)]=g.heroes[0]=g.player=p

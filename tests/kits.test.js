@@ -38,7 +38,7 @@ test('Luban fires three piercing rounds after a skill',()=>{
   const {g,u,e,advance}=scene(112)
   const m=g.add(1,'minion',{x:56,y:50},1000,0,0)
   g.cast(u,0,{x:-1,y:0})
-  advance(21);g.attack(u,e);advance(12)
+  advance(21);g.attack(u,e);advance(33)
   assert.equal(m.hp,1000-3*(120+.5*u.atk))
   assert.ok(Math.abs(e.hp-(e.max-3*(70+e.max*.045)))<.001)
   assert.equal(u.barrage,false)

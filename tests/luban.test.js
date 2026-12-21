@@ -142,7 +142,7 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   assert.equal(g.scouts.length,0)
 })
 
-test('forced displacement keeps the damage lane and pins each muzzle even beyond the attack lock',()=>{
+test('forced displacement keeps the damage lane and pins each muzzle on the corresponding launch',()=>{
   for(const speed of [0,150]){
     const {g,u,e,other,advance}=setup()
     u.barrage=true
@@ -151,8 +151,10 @@ test('forced displacement keeps the damage lane and pins each muzzle even beyond
     Object.assign(other,{x:47,y:52})
     g.attack(u,e)
     const {busy,next}=u
-    let count=0,previous=0
-    for(let i=0;i<13;i++){
+    const rate=1.1+speed/100
+    assert.ok(Math.abs(next-1.7/rate)<1e-8)
+    let count=0,previous=0,hits=0
+    for(let i=0;i<Math.ceil((1.1/rate+5/60)*30);i++){
       u.y=50+i*.2
       const before=e.hp
       advance(1)
@@ -161,17 +163,21 @@ test('forced displacement keeps the damage lane and pins each muzzle even beyond
       previous=frame
       assert.equal(other.hp,4000)
       assert.deepEqual([u.busy,u.next],[busy,next])
-      if(e.hp===before)continue
+      if(e.hp!==before)hits++
+      if(u.swingMotion.fired!==g.time)continue
+      assert.equal(i+1,Math.ceil([.1,.6,1.1][count]/rate*30))
       const cue=[6,24,43][count++]
       const [sample,,forward,side,h]=muzzles.find(([frame])=>frame===cue)
       assert.equal(frame,sample)
-      const flash=g.fx.find(f=>f.strafe&&f.start===g.time)
+      const flash=g.fx.find(f=>f.strafe)
       assert.deepEqual(flash.p,{x:40,y:50})
-      assert.deepEqual(flash.end,{x:52,y:50})
-      assert.deepEqual(flash.strafe,{x:u.x+forward,y:u.y-side,height:h+.08})
+      assert.deepEqual(flash.end,{x:50,y:50})
+      assert.deepEqual(flash.strafe,{x:u.x+forward,y:u.y-side,height:h+.08,flight:8/60})
     }
     assert.equal(count,3)
+    assert.equal(hits,3)
     if(speed){
+      advance(Math.ceil((next-g.time)*30))
       assert.ok(g.time>u.next)
       g.attack(u,e)
       assert.equal(u.attackAt,g.time)
@@ -188,25 +194,71 @@ test('Suppressive Fire waits for the gun, snapshots the lane and checks each pul
   other.y=52
   g.attack(u,e)
   const lane=g.fx.find(f=>f.kind==='strafeLane')
-  assert.deepEqual(lane.end,{x:52,y:50})
-  assert.equal(lane.r,1.3)
-  assert.equal(u.swingMotion.contact,u.attackAt+6/57*(u.busy-u.attackAt)+.3)
+  assert.deepEqual(lane.end,{x:50,y:50})
+  assert.equal(lane.r,1)
+  assert.equal(u.swingMotion.contact,u.attackAt+1.1/1.1)
   u.face={x:0,y:1}
   advance(1)
   assert.equal(e.hp,4000)
   assert.ok(!g.fx.some(f=>f.strafe))
-  advance(1)
+  advance(2)
+  assert.equal(e.hp,4000)
+  assert.equal(g.strafes.length,1)
+  advance(3)
   const damage=4000-e.hp
   assert.ok(damage>0)
   assert.deepEqual(g.fx.find(f=>f.strafe).end,lane.end)
+  advance(2)
   e.y=52;other.y=50
-  advance(5)
+  advance(13)
   assert.equal(e.hp,4000-damage)
   assert.equal(other.hp,4000-damage)
   u.stun=g.time+1
   advance(12)
   assert.equal(other.hp,4000-damage)
   assert.ok(!g.fx.some(f=>f.strafe||f.kind==='strafeLane'))
+})
+
+test('base-speed A5B1 sweeps the default lane once per round and stops at ten units',()=>{
+  const {g,u,e,other,advance}=setup()
+  Object.assign(u,{baseSpeed:0,barrage:true})
+  Object.assign(e,{x:50,y:50})
+  Object.assign(other,{x:45,y:51.001})
+  const close=g.add(1,'minion',{x:42,y:50},3000,0,0)
+  const corner=g.add(1,'minion',{x:50,y:51},3000,0,0)
+  const beyond=g.add(1,'minion',{x:50.001,y:50},3000,0,0)
+  const contacts=new Map()
+  g.hurt=(source,target)=>{
+    if(!contacts.has(target))contacts.set(target,[])
+    contacts.get(target).push(Math.round(g.time*30))
+  }
+  g.attack(u,e)
+  assert.equal(u.next,1.7)
+  advance(51)
+  assert.deepEqual(contacts.get(close),[3,18,33])
+  assert.deepEqual(contacts.get(e),[7,22,37])
+  assert.deepEqual(contacts.get(corner),contacts.get(e))
+  assert.equal(contacts.has(other)||contacts.has(beyond),false)
+  assert.equal(g.strafes.length,0)
+})
+
+test('sidestepping after release dodges the shot even if its caster cancels the channel',()=>{
+  const {g,u,e,other,advance}=setup()
+  u.barrage=true
+  e.x=50
+  other.x=49
+  g.attack(u,e)
+  advance(3)
+  assert.equal(g.strafes.length,1)
+  e.y+=1.1
+  g.input.move.y=1
+  advance(1)
+  assert.equal(u.swingMotion,null)
+  assert.equal(other.hp,4000)
+  advance(35)
+  assert.equal(e.hp,4000)
+  assert.equal(other.hp,4000-295)
+  assert.equal(g.strafes.length,0)
 })
 
 test('Suppressive Fire scales each non-hero hit in the skill panel, forecast and actual burst',()=>{
@@ -218,9 +270,9 @@ test('Suppressive Fire scales each non-hero hit in the skill panel, forecast and
     assert.ok(passiveDetails(u).includes(shot+' vs. minions'))
     assert.equal(lastHitDamage(g,m),shot*3)
     g.attack(u,m)
-    advance(2)
+    advance(5)
     assert.equal(m.hp,m.max-shot)
-    advance(10)
+    advance(30)
     assert.equal(m.hp,m.max-3*shot)
   }
 })
@@ -232,9 +284,10 @@ test('Fourth shot readies a piercing barrage scaling with level and attack equip
   for(let i=0;i<4;i++){g.attack(u,e);g.time++}
   assert.ok(barrageReady(u))
   g.shots=[]
-  e.x=51
+  g.time=5 // keep the full attack between regeneration ticks
+  e.x=50
   g.attack(u,e)
-  advance(12)
+  advance(35)
   assert.equal(u.action,'Atk3')
   assert.equal(e.hp,4000-3*(140+275))
   assert.equal(barrageReady(u),false)
@@ -365,7 +418,7 @@ test('stepping, recall, a brief stun or a successful cast interrupt only pending
     u.barrage=true
     g.attack(u,e)
     const next=u.next
-    advance(3)
+    advance(5)
     const hp=e.hp
     assert.ok(hp<4000)
     assert.equal(statusList(g).find(x=>x.key==='barrage').label,'Firing 1/3')
@@ -418,12 +471,15 @@ test('holding basic attack at maximum speed lets the final pulse land before fir
   u.barrage=true
   g.attack(u,e)
   const m=u.swingMotion
-  assert.ok(u.next<m.contact)
+  const next=u.next
+  assert.ok(Math.abs(next-1.7/3)<1e-8)
   g.input.attack=true
-  advance(11)
+  advance(16)
   assert.equal(m.pulse,2)
   assert.equal(e.hp,4000-3*295)
-  assert.ok(u.attackAt>=m.contact)
+  assert.equal(u.attackAt,m.start)
+  advance(1)
+  assert.ok(Math.abs(u.attackAt-next)<1e-8)
 })
 
 test('Air Support locks a ground point and its 1.5-unit splash after a 670 ms warning',()=>{
