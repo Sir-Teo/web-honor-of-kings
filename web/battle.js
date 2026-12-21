@@ -1,3 +1,4 @@
+import {attackInput} from './attack-input.js'
 import {movementInput} from './movement-input.js'
 import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
 import {loadingScreen} from './loading.js'
@@ -123,8 +124,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  const clock=matchClock(),movement=movementInput(g)
-  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,pendingAttack,aimOwner,mouseAim
+  const clock=matchClock(),movement=movementInput(g),attacks=attackInput()
+  let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,aimOwner,mouseAim
+  // Touch events can arrive after their timestamp's tick already ran.
+  // Give them the next available tick without rewinding committed combat.
+  const inputTime=e=>Math.max(e.timeStamp,clock.tickEnd(last,0))
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
   const shadow=$('#shadow')
@@ -250,7 +254,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     steering=null
     if(active){
       g.input.move={x:0,y:0}
-      if(release)movement.record(release.timeStamp,g.input.move,true)
+      if(release)movement.record(inputTime(release),g.input.move,true)
       else movement.clear()
     }
     if(!keepCapture&&overlay.hasPointerCapture(id))overlay.releasePointerCapture(id)
@@ -346,7 +350,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
-    movement.clear();held.clear();attackPointers.clear();g.input.camera=mapOwner=mapMouse=pendingAttack=mouseAim=null
+    movement.clear();attacks.clear();held.clear();attackPointers.clear()
+    g.input.camera=mapOwner=mapMouse=mouseAim=null
     g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
     g.input.move={x:0,y:0}
@@ -659,7 +664,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const active=d>(e.type==='pointerdown'?.75:1e-5)
     stick.classList.toggle('steering',active)
     const direction=active?groundDirection(x,y):{x:0,y:0}
-    movement.record(e.timeStamp,direction)
+    movement.record(inputTime(e),direction)
     g.input.move=direction
     const r=Math.min(d,travel)
     if(origin!==stickHome){
@@ -690,12 +695,22 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   stick.onpointerup=e=>{
     if(e.pointerId!==joystick)return
     resetStick()
-    movement.record(e.timeStamp,keyDirection(),true)
+    movement.record(inputTime(e),keyDirection(),true)
   }
   stick.onpointercancel=stick.onlostpointercapture=e=>{
     if(e.pointerId!==joystick)return
     movement.clear()
     resetStick()
+  }
+  function heldAttack(precisionHeld=false){
+    let mode=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
+    for(const choice of attackPointers.values())if(choice!=='basic')mode=choice
+    if(!mode&&held.has('heroAttack'))mode='hero'
+    if(!mode&&(precisionHeld||attackPointers.size||held.has(' ')))mode='basic'
+    return mode||null
+  }
+  function releaseAttack(e){
+    if(attackPointers.delete(e.pointerId))attacks.record(inputTime(e),heldAttack())
   }
   function combatPress(e){
     const el=e.currentTarget
@@ -719,7 +734,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(e.button===2){
       if(el.id!=='overlay')return
       if(attackPointers.delete(e.pointerId)){
-        pendingAttack=null
+        attacks.clear()
         g.input.bufferedAttack=null
       }
       const ground=view.groundPoint(e.clientX,e.clientY)
@@ -752,14 +767,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       endSteering(true)
       mouseAim=[e.clientX,e.clientY]
     }
-    pendingAttack=el.dataset.attack||'basic'
-    attackPointers.set(e.pointerId,pendingAttack)
+    const mode=el.dataset.attack||'basic'
+    attackPointers.set(e.pointerId,mode)
+    attacks.record(inputTime(e),heldAttack(),mode)
     el.setPointerCapture(e.pointerId)
   }
   for(const el of [$('#attack'),overlay,...root.querySelectorAll('.aux')]){
     el.onpointerdown=combatPress
-    if(el.id==='attack')el.onpointerup=e=>{if(precision.release(e))pendingAttack='basic'}
-    if(el!==overlay)el.onlostpointercapture=e=>{precision.lost(e);attackPointers.delete(e.pointerId)}
+    if(el!==overlay){
+      el.onpointerup=e=>{
+        if(el.id==='attack'&&precision.release(e))attacks.record(inputTime(e),heldAttack(),'basic')
+        releaseAttack(e)
+      }
+      el.onlostpointercapture=e=>{precision.lost(e);releaseAttack(e)}
+    }
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])
     overlay.addEventListener(event,e=>{
@@ -770,7 +791,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         overlay.setPointerCapture(e.pointerId)
         return
       }
-      attackPointers.delete(e.pointerId)
+      releaseAttack(e)
       panField.release(e)
       if(steering?.id===e.pointerId)endSteering(false,event==='pointerup'?e:null)
     },{signal})
@@ -781,7 +802,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       mouseAim=[e.clientX,e.clientY]
       // Only the first press and final release get pointerdown/up.
       // Let a new attack or move replace the previous mouse command.
-      if(!(e.buttons&1))attackPointers.delete(e.pointerId)
+      if(!(e.buttons&1))releaseAttack(e)
       if((e.buttons&3)===3&&(e.button===0||e.button===2)){
         combatPress(e)
         return
@@ -794,7 +815,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         g.input.order=null
         p.route=null
       }
-      if(steering?.active)movement.record(e.timeStamp,steerDirection())
+      if(steering?.active)movement.record(inputTime(e),steerDirection())
     }
   }
   function steerDirection(){
@@ -1132,15 +1153,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const moving=moveKeys.includes(k)
     if(moving){endSteering();layout(true)}
     held.add(k)
-    if(moving&&joystick==null&&p.hp)movement.record(e.timeStamp,keyDirection())
+    if(moving&&joystick==null&&p.hp)movement.record(inputTime(e),keyDirection())
     if(k===' '){
       showDesktop()
       // Keep the chosen filter until Space is released, even when Shift
       // comes up first or the press ends between simulation ticks.
       if(e.shiftKey)held.add('heroAttack')
-      pendingAttack=e.shiftKey?'hero':'basic'
+      attacks.record(inputTime(e),heldAttack(),e.shiftKey?'hero':'basic')
     }
-    if(settings.advanced&&(k==='z'||k==='c'))pendingAttack=k==='z'?'minion':'tower'
+    if(settings.advanced&&(k==='z'||k==='c'))attacks.record(inputTime(e),heldAttack(),k==='z'?'minion':'tower')
     if(k===' '||settings.advanced&&(k==='z'||k==='c'))g.input.bufferedSkill=null
     if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
@@ -1148,7 +1169,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='x'){
       endSteering()
       for(const key of [' ','heroAttack','z','c'])held.delete(key)
-      attackPointers.clear();pendingAttack=null
+      attackPointers.clear();attacks.clear()
       precision.clear();g.stopAttacks();stopAim()
     }
     if(k==='b')shop()
@@ -1188,9 +1209,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='tab')live.release()
     if(k==='shift')live.shift(false)
     allies.release(k)
-    if(held.delete(k)&&moveKeys.includes(k)&&joystick==null&&p.hp)
-      movement.record(e.timeStamp,keyDirection(),true)
+    const released=held.delete(k)
+    if(released&&moveKeys.includes(k)&&joystick==null&&p.hp)
+      movement.record(inputTime(e),keyDirection(),true)
     if(k===' ')held.delete('heroAttack')
+    if(released&&(k===' '||k==='z'||k==='c'))attacks.record(inputTime(e),heldAttack())
     if(paused||aimOwner!==k)return
     const i=hotkeys.indexOf(k),aim=aimCursor(i)
     releaseSkill(i,aim)
@@ -1305,35 +1328,24 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const picking=desktop()&&mouseAim&&p.hp&&!g.input.hover&&aimOwner==null&&!scanning
     g.input.dewHover=picking?view.pickDew(...mouseAim):null
     g.input.spiritHover=picking&&!g.input.dewHover?view.pickSpirit(...mouseAim):null
-    const special=settings.advanced&&(held.has('z')?'minion':held.has('c')?'tower':null)
-    // Keep even a short tap until the simulation has consumed it.
-    let heldMode=special
-    for(const choice of attackPointers.values())if(choice!=='basic')heldMode=choice
-    const precisionHeld=precision.update()
-    if(!heldMode&&held.has('heroAttack'))heldMode='hero'
-    if(!heldMode&&(precisionHeld||attackPointers.size||held.has(' ')))heldMode='basic'
-    let mode=pendingAttack&&pendingAttack!=='basic'?pendingAttack:heldMode||pendingAttack||null
+    const mode=heldAttack(precision.update())
     setAttackMode(mode)
     g.input.aiming=aimOwner!=null
     const batchStart=steps>=normalBatch?performance.now():0
     for(let i=0;i<steps;i++){
-      g.input.attackPressed=!!pendingAttack&&pendingAttack===mode
       if(i===steps-1)view.captureStep()
       const move=g.input.move
       const deadline=clock.tickEnd(last,steps-i-1)
+      attacks.sample(deadline,mode,g.input)
       g.input.move=movement.sample(deadline,move)
       g.tick(1/tickRate)
       g.input.move=move
-      if(!p.hp)movement.clear()
+      if(!p.hp){movement.clear();attacks.clear()}
       captureFrame(g)
-      pendingAttack=null
-      // Only a physical hold survives the first tick of a catch-up batch.
-      // The simulation owns the short cooldown buffer for a released tap.
-      if(mode!==heldMode){
-        mode=heldMode
-        setAttackMode(mode)
-      }
     }
+    // The HUD and hover use the live physical hold between simulation batches.
+    g.input.attackMode=mode
+    g.input.attack=!!mode
     if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
     if(training)updatePracticeDps(training.lastElementChild,g)
     if(p.recall>g.time&&!p.nimbus&&!recallAudio){

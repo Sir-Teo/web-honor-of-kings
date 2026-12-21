@@ -21,7 +21,8 @@ async function run(){
             g.settings.autoAttack=false
             Object.assign(g.player,{x:50,y:50})
             Object.assign(g.heroes[5],{x:52,y:50})
-            g.add(1,'minion',{x:49,y:50},4000,10,2).skin='wizard1'
+            const creep=g.add(1,'minion',{x:49,y:50},4000,10,2)
+            Object.assign(creep,{skin:'warrior1',hp:1,lane:1})
             const tick=g.tick.bind(g)
             let modes=[]
             g.tick=dt=>{
@@ -48,12 +49,28 @@ async function run(){
       // The last-hit tap is too early to buffer. Its cooldown expires
       // inside the same video frame, on the seventh simulation step.
       await ready(.22)
+      // The dispatch arrived after its timestamp's tick had run.
+      await p.evaluate(()=>window.at=-2)
       if(touch)await press('#lastHit')
       else await p.keyboard.press('z')
       await advance(.25)
       const [modes,attacked]=await advance(7.75)
       assert.equal(attacked,false,'a released tap retried after the buffer window')
       assert.deepEqual(modes,['minion',...Array(7).fill(null)])
+      // The same tap five ticks later is now inside the buffer window.
+      await ready(.22)
+      await p.evaluate(()=>window.at=5.5)
+      if(touch)await press('#lastHit')
+      else await p.keyboard.press('z')
+      const [lateModes,lateHit,target]=await advance(8)
+      assert.deepEqual(lateModes,[...Array(5).fill(null),'minion',null,null])
+      assert.equal(lateHit,true)
+      assert.equal(target,'minion')
+      // Allow the windup and impact to resolve. A solo warrior last hit
+      // pays 42 base + 21 bonus and 65 XP before passive income begins.
+      for(let i=0;i<3;i++)await advance(8)
+      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp]),[363,65])
+      await p.evaluate(()=>window.at=0)
       // A valid buffer should still fire once, even with no button held.
       await ready(.15)
       if(touch)await press('#attack')
@@ -69,6 +86,12 @@ async function run(){
         await p.keyboard.press('z')
         assert.deepEqual(await advance(8),[['minion',...Array(7).fill('basic')],true,'hero'])
         await p.keyboard.up('Space')
+        await advance(1)
+        await p.evaluate(()=>window.at=2.5)
+        await p.keyboard.down('Space')
+        await p.evaluate(()=>window.at=6.5)
+        await p.keyboard.up('Space')
+        assert.deepEqual((await advance(8))[0],[null,null,...Array(4).fill('basic'),null,null])
       }
       assert.deepEqual(errors,[])
       console.log('Attack taps and catch-up passed',width,height)

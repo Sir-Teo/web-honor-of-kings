@@ -35,7 +35,7 @@ export function movementInput(game){
       const {at,direction,release}=queue.shift()
       // A press and release between ticks should still move once. Ignore
       // jitter at the end of a hold and expired taps after a suspension.
-      if(release&&!started&&moving(current)&&at>deadline-1000/tickRate)tap=current
+      if(release&&!started&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
       else tap=null
       current=direction
     }
