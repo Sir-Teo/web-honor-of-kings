@@ -17,7 +17,6 @@ import {spearPools,fireCell,firePattern} from './spear-effects.js'
 import {starburn,starProgress} from './starburn.js'
 import {spearContact,spearForms,spearHits} from './ying.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
-import {formationInterval,formationPulses} from './garuda.js'
 
 // The viewer uses the same recast windows as the battle simulation.
 export function previewRecast(id,age){
@@ -40,6 +39,16 @@ export function weaponDuration(id,slot,remaining){
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(t,end)=>ramp(t*13)*ramp((end-t)*7)
 const add={blending:T.AdditiveBlending}
+
+// The cast animation ends before the feathers and shield fade. On Low
+// the default horizontal camera would hide both ground effects.
+export function garudaHeight(slot,t,base,reduced){
+  const end=slot===0?3.5:slot===1?3:0
+  if(!end||t>=end)return
+  const tilt=reduced?1:ramp(Math.min(t*5,(end-t)*2.5))
+  return base+((slot===0?4.15:2.45)-base)*tilt
+}
+
 async function sprites(body,sheet,entries,extras){
   const loader=new T.TextureLoader()
   const [models,...textures]=await Promise.all([
@@ -84,7 +93,7 @@ export const weaponPools={
   },
   112:b=>sprites(b,'luban-projectiles',[['grenade','luban-grenade'],['air','luban-air'],['glow','luban-glow']],cannonPools),
   537:b=>sprites(b,'echo',[['ringFx','thunder-ring'],['flash','thunder-flash'],['core','thunder-core']],echoPools),
-  110:(b,quality)=>sprites(b,'feathers',[['dart','feathers'],['blades','feathers']],
+  110:(b,quality)=>sprites(b,'feathers',[],
     (body,data)=>judgmentPools(body,data,quality))
 }
 
@@ -103,6 +112,10 @@ export function weaponFraming(id,slot,t,aspect,remaining){
     return {zoom:1/Math.max(span,1.12/aspect),rise:1.55*first+2.48*last}
   }
   if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
+  if(id===110&&slot===0){
+    const {zoom,rise}=fit(1.63,.68,1.3)
+    return {zoom,rise:rise-.38}
+  }
   if(id===110)return fit(1.63,slot===2&&remaining===0?.65:.78,1.35)
   if(id===112)return slot===1?fit(1.58,.74,1.27):slot===2?fit(1.74,.7,.96):fit(1.39,.82,1.02)
   // Keep the same framing through the dash, low sweep and overhead recovery.
@@ -264,15 +277,6 @@ function feathers(place,slot,t,remaining,recast,legacy,reduced){
   if(slot===2){
     judgment((key,y,size,opacity,pitch)=>place(key,0,recast?.12:1.45,recast?0:-.26,size,opacity,pitch),
       t,!!recast,recast?1.7:1.1,reduced)
-  }
-  if(!slot){
-    if(t>=formationInterval*formationPulses)return
-    for(let i=0;i<10;i++){
-      const phase=t/formationInterval+i*.035,angle=i*2.4+Math.floor(phase),r=1.42*Math.sqrt(i/10)
-      place('dart',r*Math.cos(angle),2.92*(1-(phase%1)**2),r*Math.sin(angle),.39,1,Math.PI/2,angle)
-    }
-  }else if(slot===1){
-    if(t<3)place('blades',0,.28,0,.83*fade(t,3),1,-1.4,t*4)
   }
 }
 

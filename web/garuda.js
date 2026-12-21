@@ -74,7 +74,8 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   const t=g.time,spec=shape(u.hero,i),damage=garudaDamage(u,i)
   if(!i){
     const at=shift(start,v,range),slow=featherSlow(u)
-    g.effect('formation',at,at,color,formationPulses*formationInterval,spec.width)
+    // The 106-frame clip leaves a fading imprint after the final pulse.
+    g.effect('formation',at,at,color,3.5,spec.width).team=u.team
     for(let j=0;j<formationPulses;j++)g.later(u,j*formationInterval,()=>{
       for(const e of g.enemies(u,spec.width,at)){
         if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
@@ -86,7 +87,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   if(i===1){
     shield(wingShield(u),3)
     u.wingSpeed=t+3
-    g.effect('ring',u,u,color,.4,spec.reach)
+    g.effect('ring',u,u,color,.54,spec.reach).blessing=true
     for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
     return
   }

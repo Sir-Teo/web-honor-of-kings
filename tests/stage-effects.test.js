@@ -1,4 +1,4 @@
-import {previewRecast,weaponDuration} from '../web/weapon-stage.js'
+import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -18,7 +18,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
     const model=await loadBody(id)
     model.scale.multiplyScalar(id===110?.81:id===112?1.6:id===537?.96:id===105?1.06:id===114?.91:id===123?.99:id===142?1.25:1.12)
     model.rotation.y=-.3
-    const effects=[167,169,142,153,193].includes(id)&&await stageEffects(model,id)
+    const effects=[110,167,169,142,153,193].includes(id)&&await stageEffects(model,id)
     const meshes=[]
     model.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m)})
     for(const aspect of [.78,.9,1.6]){
@@ -43,6 +43,11 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
             camera.zoom=zoom
             camera.top=3+rise
             camera.bottom=-.3+rise
+            if(id===110){
+              camera.position.y=garudaHeight(slot,time,1.35,false)??1.35
+              camera.lookAt(0,0,0)
+              camera.updateMatrixWorld()
+            }
             camera.updateProjectionMatrix()
             animate(model,clip,time,legacy)
             if(id===193){
@@ -51,7 +56,8 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
             }
             if(effects)effects(slot,time,aspect,remaining,camera,f/(clip.rows.length-1))
             model.updateMatrixWorld()
-            const rays=id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]
+            const rays=id===110&&slot<2?model.children.filter(m=>m.visible&&m.isMesh&&!m.isSkinnedMesh):
+              id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]
             for(const m of rays.length?[...meshes,...rays]:meshes){
               if(!m.parent.visible)continue
               for(let i=0;i<m.geometry.attributes.position.count;i++){

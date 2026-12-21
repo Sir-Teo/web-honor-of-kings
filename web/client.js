@@ -13,7 +13,7 @@ import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale,releasePreview} from './lineup.js'
 import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
-import {previewRecast,weaponDuration} from './weapon-stage.js'
+import {previewRecast,weaponDuration,garudaHeight} from './weapon-stage.js'
 import {starElapsed} from './ying-motion.js'
 import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
@@ -538,18 +538,21 @@ function draft(library=false,setup){
     const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
       Math.max(0,Math.min(1,followUps?.length?progress:(.94-t)*2)):0
     const blades=bladePhase*bladePhase*(3-2*bladePhase)
+    const goldHeight=pick.id===110?garudaHeight(skillSlot,t,stageHeight,reduced.matches):undefined
+    const gold=goldHeight!=null
     const warrior=pick.id===193&&(armored||preview&&skillSlot===2)
-    const height=sword?2.4:warrior?1.65:arc?stageHeight+(arc-stageHeight)*tilt:
+    const height=gold?goldHeight:
+      sword?2.4:warrior?1.65:arc?stageHeight+(arc-stageHeight)*tilt:
       stageHeight+(2.8-stageHeight)*soul+(2.1-stageHeight)*oak+(3.1-stageHeight)*slamTilt+(4.5-stageHeight)*blades
     if(camera.position.y!==height){
       camera.position.y=height
       camera.lookAt(camera.position.x,0,0)
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
-    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam
+    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam&&!gold
     const portrait=expanded||sword||atRest&&!armored
     model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
-    const slot=preview||arthurField||airSupport||ice||slam?skillSlot:null
+    const slot=preview||arthurField||airSupport||ice||slam||gold?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull

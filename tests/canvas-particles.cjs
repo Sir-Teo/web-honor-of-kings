@@ -56,6 +56,20 @@ async function main(){
       garuda()
       check('two feather instances')
       g.feathers=[]
+      g.fx=[{kind:'formation',p,start:4.46,r:4,team:0}]
+      garuda()
+      check('Arrows of Gold')
+      g.fx[0].start=1.94
+      garuda()
+      check('fading formation')
+      g.fx=[{kind:'ring',blessing:true,p,start:4.82,r:5}]
+      p.wingSpeed=7.82;p.shield=300
+      garuda()
+      check('Golden Winged Blessing')
+      g.fx=[];p.shield=0
+      garuda()
+      check('hidden')
+      p.wingSpeed=0
       garuda()
       p.hero.id=537
       const echo=await echoEffects(scene,g,camera)

@@ -1,4 +1,5 @@
 import {battleSkills} from './battle-skills.js'
+import {formationInterval,formationPulses} from './garuda.js'
 import {laneGuide} from './lane-guide.js'
 import {openingGuide} from './lanes.js'
 import {phoenixPoint} from './hou-yi.js'
@@ -1583,8 +1584,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
-      if(f.kind==='formation'&&inSight(game,f.p,player.team)){
-        const pulse=(t-f.start)*2
+      if(f.kind==='formation'&&t-f.start<formationInterval*formationPulses&&inSight(game,f.p,player.team)){
+        const pulse=(t-f.start)/formationInterval
         ring(...screen(f.p),s*f.r,f.color)
         if(fx.garuda)continue
         for(let k=0;k<10;k++){
@@ -1736,7 +1737,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         continue
       }
       if((f.cannon||f.ordnance&&f.kind==='ring')&&fx.luban)continue
-      if(f.kind==='barrageEnd'||f.scatter&&fx.garuda)continue
+      if(f.kind==='barrageEnd'||(f.scatter||f.blessing)&&fx.garuda)continue
       if(f.timeSpell&&fx.time)continue
       if(f.gao&&fx.gao)continue
       if(f.dian&&fx.dian)continue

@@ -1,7 +1,7 @@
 import {effectPool} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
-import {formationInterval} from './garuda.js'
+import {formationLayers} from './garuda-formation.js'
 import {barrageLayers} from './garuda-flight.js'
 import {burst} from './aim.js'
 
@@ -13,14 +13,19 @@ function geometry(data){
   return mesh
 }
 
-export async function judgmentPools(scene,data,quality){
+export async function judgmentPools(scene,data,quality,map,teams=new Set(['ally'])){
   const loader=new T.TextureLoader(),pools={}
   const load=async key=>{
     const map=await loader.loadAsync('assets/garuda-'+key+'.png')
     pools[key]=effectPool(scene,data[key],map,{blending:T.AdditiveBlending,color:0xffcb60})
   }
-  const [barrage]=await Promise.all([barrageLayers(scene,data.barrage,quality==='eco'),load('pinwheel'),load('scatter')])
+  const [barrage,formation]=await Promise.all([
+    barrageLayers(scene,data.barrage,quality==='eco'),
+    formationLayers(scene,data,map||loader.loadAsync('assets/feathers.png'),quality==='eco',teams),
+    load('pinwheel'),load('scatter')
+  ])
   pools.barrage=barrage
+  pools.formation=formation
   return pools
 }
 
@@ -42,14 +47,15 @@ export async function garudaEffects(scene,game,camera){
     fetch('assets/feathers.json').then(r=>r.json()),
     new T.TextureLoader().loadAsync('assets/feathers.png')
   ])
-  const layers=await judgmentPools(scene,data,game.settings?.quality)
+  const casters=game.heroes.filter(u=>u.hero.id===110)
+  const teams=new Set(casters.map(u=>u.team===game.player.team?'ally':'enemy'))
+  const layers=await judgmentPools(scene,data,game.settings?.quality,map,teams)
   const sight=p=>inSight(game,p,game.player.team)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.color.setRGB(1.65,2.25,1.15)
   const dart=geometry(data.dart)
-  // Reserve a full radial recast plus the regular attacks and formation.
-  // Grow if the simulation ever has more simultaneous arrows.
+  // The instanced mesh is only used for piercing basic attacks.
   function batch(capacity){
     const mesh=new T.InstancedMesh(dart,material,capacity)
     mesh.name=data.dart.name
@@ -59,15 +65,7 @@ export async function garudaEffects(scene,game,camera){
     scene.add(mesh)
     return mesh
   }
-  let arrows=batch(128)
-  const wings=geometry(data.blades)
-  const casters=game.heroes.filter(u=>u.hero.id===110).map(hero=>{
-    const blades=new T.Mesh(wings,material)
-    blades.name=data.blades.name
-    blades.visible=false
-    scene.add(blades)
-    return {hero,blades}
-  })
+  let arrows=batch(8)
   const transform=new T.Object3D()
   function place(x,height,z,pitch,yaw,width,length){
     transform.position.set(x,height,z)
@@ -88,7 +86,11 @@ export async function garudaEffects(scene,game,camera){
   }
   return (hidden,visible,reduced,displayPoint=u=>u,flight)=>{
     const t=game.time,team=game.player.team
-    const required=flight.feathers.length+game.fx.reduce((n,f)=>n+(f.kind==='formation'?10:0),0)
+    let required=flight.feathers.length
+    if(required>arrows.instanceMatrix.count){
+      required=0
+      for(const p of flight.feathers)if(p.flight)required++
+    }
     if(required>arrows.instanceMatrix.count){
       scene.remove(arrows)
       arrows.dispose()
@@ -116,35 +118,27 @@ export async function garudaEffects(scene,game,camera){
         continue
       }
       if(f.scatter&&visible(f.p)&&inSight(game,f.p,team))judgment(drawAt(f.p,0),t-f.start,true,f.r,reduced)
-      if(f.kind!=='formation'||!visible(f.p)||!inSight(game,f.p,team))continue
-      const cycle=(t-f.start)/formationInterval
-      for(let k=0;k<10;k++){
-        const phase=cycle+k*.035,angle=k*2.4+Math.floor(phase)
-        const r=f.r*Math.sqrt(k/10),fall=phase%1
-        const height=6*(1-fall*fall)
-        place(f.p.x+r*Math.cos(angle),height,f.p.y+r*Math.sin(angle),Math.PI/2,angle,.75,.96)
-      }
+      if((f.kind!=='formation'&&!f.blessing)||!visible(f.p)||!sight(f.p))continue
+      const age=flight.time-f.start
+      if(f.blessing)layers.formation.burst(f.p.x,f.p.y,age,f.r)
+      else layers.formation.draw(f.p.x,f.p.y,age,f.r,(f.team??casters[0]?.team)!==team,reduced)
     }
     arrows.visible=arrows.count>0
     if(arrows.visible)arrows.instanceMatrix.needsUpdate=true
-    for(const {hero,blades} of casters){
+    for(const hero of casters){
       const shown=hero.hp&&!hidden.has(hero)&&visible(hero)
       const volley=hero.volley
       if(volley&&shown){
         const yaw=Math.atan2(volley.direction.x,volley.direction.y)
         judgment(drawAt(displayPoint(hero),yaw),flight.time-volley.start,false,2.14,reduced)
       }
-      blades.visible=!!shown&&hero.wingSpeed>t&&hero.shield>0
-      if(!blades.visible)continue
-      const elapsed=3-(hero.wingSpeed-t)
-      const size=Math.min(1,elapsed*6,(hero.wingSpeed-t)*5)
+      if(!shown||!(hero.wingSpeed>t&&hero.shield>0))continue
       const {x,y}=displayPoint(hero)
-      blades.position.set(x,.32,y)
-      blades.rotation.set(-Math.PI/2,elapsed*4,0,'YXZ')
-      blades.scale.setScalar(size)
+      layers.formation.shield(x,y,3-(hero.wingSpeed-t))
     }
     layers.pinwheel.finish()
     layers.scatter.finish()
     layers.barrage.finish()
+    layers.formation.finish()
   }
 }

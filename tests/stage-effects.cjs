@@ -1,6 +1,6 @@
 const dash=require('../web/assets/thunderblaze.json')
 const echo=require('../web/assets/echo.json')
-const {pinwheel,scatter}=require('../web/assets/feathers.json')
+const {pinwheel,scatter,blades,formation}=require('../web/assets/feathers.json')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function main(){
@@ -29,7 +29,7 @@ async function main(){
           if(model.showSkill){
             if(pick.id===112)window.launcherModel=model
             if(pick.id===110)window.burstArrows=model.getObjectByName('guangjian_01')?.geometry.drawRange.count/6
-            const visible=model.children.filter(m=>m.isMesh&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
+            const visible=model.children.filter(m=>(m.isMesh||m.isSprite)&&!m.isSkinnedMesh&&m.visible).map(m=>m.name)
             const arena=model.getObjectByName('1231_LvBu_Mid004')
             if(arena?.visible)visible.push(arena.name)
             for(const part of ['daoguang_01','daoguang_05','qiu_an'])if(model.getObjectByName(part)?.visible)visible.push(part)
@@ -68,7 +68,7 @@ async function main(){
       for(const [name,id,frames] of [
         ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
         ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
-        ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.63,'110_jialouluo_spell01_yu_Mid'],[.67,'guangjian_01']]],
+        ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.22,'anguang'],[.67,'guangjian_01']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
@@ -130,7 +130,12 @@ async function main(){
           }
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.includes('qiu_an')),i===1)
           if(id===123)assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n.startsWith('daoguang_0')).length),i===0?2:0)
-          if(id===110&&i===2)assert.ok(await p.evaluate(name=>stageState.visible.includes(name),pinwheel.name))
+          if(id===110){
+            const names=await p.evaluate(()=>stageState.visible)
+            if(i===0)assert.ok(names.includes(blades.name)&&names.includes(formation.meshes.crest.name))
+            if(i===1)assert.ok(names.includes(formation.meshes.blessing.name)&&!names.includes(blades.name))
+            if(i===2)assert.ok(names.includes(pinwheel.name))
+          }
           if(id===167){
             assert.equal(await p.evaluate(()=>stageState.double),i===1)
             assert.equal(await p.evaluate(()=>stageState.visible.filter(n=>n==='liu_van_01').length),2)

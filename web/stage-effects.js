@@ -411,7 +411,14 @@ export async function stageEffects(body,id,quality){
         pools.judgment.preview(elapsed,rotation,reduced?.matches,body.transformed.visible)
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible,reduced?.matches)
       const span=Math.min(1,aspect)
-      if(id===110&&slot===2)pools.barrage.preview(elapsed,recast,reduced?.matches)
+      if(id===110){
+        if(slot===0)pools.formation.draw(0,.73,elapsed,1.62,false,reduced?.matches)
+        if(slot===1){
+          pools.formation.burst(0,0,elapsed,1.9)
+          pools.formation.shield(0,0,elapsed)
+        }
+        if(slot===2)pools.barrage.preview(elapsed,recast,reduced?.matches)
+      }
       if(id===118)clock(slot,t,span,camera)
       if(id===184)song(slot,t,span)
       if(id===106)storm(slot,t,span,camera)
