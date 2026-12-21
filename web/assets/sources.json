@@ -7599,6 +7599,14 @@
     "key": "50e6ce62020837a1",
     "sha256": "f70b1f35b9284526752546d41710e4e7e0495a67fa407929240b59ec4249edcf"
   },
+  "falcon-spell2.json": {
+    "key": "6e7272aefc295110",
+    "sha256": "59ce453a3f502d3a9e469f3139a276311b43db18e5a755a6544c3ffe238fd827"
+  },
+  "falcon-spell-rig": {
+    "key": "fec94daf6cbfaf41",
+    "sha256": "b10b8b6a7ebef4b58c1d1cdf5dd58918f6dea8370a0a9a7f93c7fadf27b8bbbe"
+  },
   "falcon-body.png": {
     "key": "92c294130072e744",
     "sha256": "98c4eb61bc73c9a53544eedeeddd204ee678f5fddb546802fecc2b7d5952027a"

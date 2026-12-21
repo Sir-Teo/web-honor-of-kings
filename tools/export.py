@@ -184,6 +184,12 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
         file=f'{hero}-{action.lower()}.json'
         data=source(file,asset)
         bow=hero in ('archer0','archer1') and action in ('Atk1','Atk2')
+        if hero=='falcon' and action=='Spell2':
+            # Only the detailed 5v5 bird binds the gust. Both meshes share
+            # the same animated hierarchy, so sample it on the battle rig.
+            detail_rig=source('falcon-spell-rig','fec94daf6cbfaf41')
+            ref,=[o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip']
+            assert struct.pack('<q',ref) in detail_rig
         if bow or hero=='bear' or action=='Hit' or (hero in ('tyrant','overlord') and action in ('Spell2','Leave')):
             # Tyrant references an AnimatorController. Overlord and the
             # bear, and camp hit reactions reference the clips directly.
@@ -197,6 +203,8 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
             else:
                 assert pack('<q',ref) in prefab
         clip=decode(clip_data(hero,action,data),nodes)
+        if hero=='falcon' and action=='Spell2':
+            assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(113,54,30)
         if bow:
             assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(42,26,30)
             assert any(nodes[node]['name']=='Bone06' and prop=='position' for node,prop in clip['tracks'])
