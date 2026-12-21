@@ -1,5 +1,5 @@
 import {awardXP} from './experience.js'
-import {wealth,roamOwner,retrieveInterval} from './equipment.js'
+import {wealth,roamOwner,retrieveInterval,teamPickups,roamCap} from './equipment.js'
 import {dist,restore} from './kits.js'
 import {clearLine} from './nav.js'
 import {endRecall} from './wukong.js'
@@ -32,12 +32,15 @@ export function roamCooldown(g,u){
 
 export function dropGold(g,killer,v,baseGold){
   const team=killer.team
-  if(!g.roaming[team]||!g.heroes.some(h=>h.team===team&&h.roam?.aura))return
-  g.roaming[team].drops.push({gold:Math.floor(baseGold/2),x:v.x,y:v.y,start:g.time,until:g.time+30})
+  const side=g.roaming[team]
+  if(!side||teamPickups(side)>=roamCap(3)||!g.heroes.some(h=>h.team===team&&h.roam?.aura))return
+  // Only the tier-three retrieval clock moves coins. A tier-two team
+  // can return for an older drop or collect it after upgrading.
+  side.drops.push({gold:Math.floor(baseGold/2),x:v.x,y:v.y,start:g.time})
 }
 
-export const pickupLimit=h=>h.roam?.aura?(h.roam.tier===3?600:450):0
-export const pickupRemaining=h=>Math.max(0,pickupLimit(h)-(h.collected||0))
+export const pickupLimit=h=>roamCap(h.roam?.tier)
+export const pickupRemaining=h=>h.roam?.aura?Math.max(0,pickupLimit(h)-teamPickups(h)):0
 
 // A roamer without a combat target can take a short detour for a coin.
 // Avoid detours through walls or into hostile tower range.
@@ -69,15 +72,20 @@ function collectCoin(g,h,drop,retrieved=false){
   return true
 }
 
-function collectGold(g,team,side){
-  side.drops=side.drops.filter(drop=>{
-    if(drop.until<=g.time+1e-8)return false
-    for(const h of g.heroes){
-      if(h.team!==team||!h.hp||!h.roam?.aura||dist(h,drop)>2)continue
-      if(collectCoin(g,h,drop))return false
+// Compact in place so old drops need neither a new list nor a full
+// roster scan each tick. A pickup can change who owns the active item.
+function collectGold(g,side,owner){
+  let count=0
+  for(const drop of side.drops){
+    if(drop.until<=g.time+1e-8)continue
+    if(owner?.hp&&dist(owner,drop)<=2&&collectCoin(g,owner,drop)){
+      owner=roamOwner(side)
+      continue
     }
-    return true
-  })
+    side.drops[count++]=drop
+  }
+  side.drops.length=count
+  return owner
 }
 
 function pulse(g,u){
@@ -183,12 +191,9 @@ function ongoing(g,u){
 // positions so moving away or selling an item removes its effect.
 export function roamTick(g,dt){
   const t=g.time
-  for(const [team,side] of g.roaming.entries()){
+  for(const side of g.roaming){
     let owner=roamOwner(side)
-    if(side.drops.length){
-      collectGold(g,team,side)
-      owner=roamOwner(side)
-    }
+    if(side.drops.length)owner=collectGold(g,side,owner)
     // Resolve walking pickups and expiry first. Bring one oldest remaining
     // drop into pickup range. Missed pulses never bank a second collection.
     if(t+1e-8>=side.retrieveAt){
@@ -198,6 +203,7 @@ export function roamTick(g,dt){
         owner=roamOwner(side)
       }
     }
+    if(side.drops.length&&teamPickups(side)>=roamCap(3))side.drops.length=0
     if(!owner)continue
     // Re-rank after each payment, including when stepping over several
     // deadlines. Spending gold on equipment does not lower a hero's rank.

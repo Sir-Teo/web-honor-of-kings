@@ -98,7 +98,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const end=g.roaming[p.team].retrieveAt
     if(end>t)add('retrieveCoin','Coin '+left(end),{
       name:'Guerrilla',icon:itemIndex.get(p.roam.id).icon,
-      detail:'Bring one unclaimed minion coin to you every 10s while alive. '+pickupRemaining(p)+' gold left to collect.'
+      detail:'Bring one unclaimed minion coin to you every 10s while alive. '+pickupRemaining(p)+' gold left for your team to collect.'
     },end)
   }
   if(p.hp&&invading(p,t))add('junglePenalty','Damage dealt −'+protectionPercent(junglePenalty),

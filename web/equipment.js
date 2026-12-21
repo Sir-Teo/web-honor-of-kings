@@ -105,6 +105,7 @@ const acts=[
   {name:'Mirror Domain',cd:75,text:'Reveal and slow enemies nearby, dealing 3% of current HP four times. Recover 75% of cooldown on a miss.'}
 ]
 export const retrieveInterval=10
+export const roamCap=tier=>tier===3?600:tier===2?450:0
 function roamGear(id,recipe,active){
   const tier=active?3:id===1701?1:2
   const aura=tier===1?'':(active?recipe[0]:id)===1711?'Agility':'Guardian'
@@ -113,7 +114,7 @@ function roamGear(id,recipe,active){
   const note=(aura?aura+' aura · '+effect+' Half effect for nearby allies. ':'')+
     'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'+
     ' Earn 25%–50% of minion and monster gold and XP separately, reaching 50% at 20:00.'
-  const coins=aura?' Collect dropped minion gold up to '+(tier===3?600:450)+'.'+
+  const coins=aura?' Collect dropped minion gold up to a team total of ' +roamCap(tier)+'.'+
     (tier===3?' Bring one dropped coin to you every '+retrieveInterval+'s.':''):''
   const skill=acts[active]
   const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
@@ -189,10 +190,20 @@ export function quote(u,i){
 const roamGroups=new WeakMap()
 export function bindRoamGear(g){
   for(const [team,side] of g.roaming.entries()){
-    const group={side,holders:new Set(),owner:null}
+    const members=g.heroes.filter(h=>h.team===team)
+    const group={side,members,holders:new Set(),owner:null}
     roamGroups.set(side,group)
-    for(const h of g.heroes)if(h.team===team)roamGroups.set(h,group)
+    for(const h of members)roamGroups.set(h,group)
   }
+}
+// A sale removes the wearer from holders, but the gold they picked up
+// still counts. Keep one source of truth in each hero's actual receipts.
+export function teamPickups(h){
+  const group=roamGroups.get(h)
+  if(!group)return h.collected||0
+  let total=0
+  for(const member of group.members)total+=member.collected||0
+  return total
 }
 function elect(group,changing){
   // Keep the existing owner on a tie, then use purchase order.

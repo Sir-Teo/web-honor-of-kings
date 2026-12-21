@@ -84,7 +84,7 @@ async function run(){
       await p.waitForFunction(()=>game.player.collected===24&&!game.roaming[0].drops.length&&!coins().length)
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
-      assert.match(await p.textContent('.pauseMenu'),/Roaming gold collected\s*24 \/ 450/)
+      assert.match(await p.textContent('.pauseMenu'),/Team roaming gold\s*24 \/ 450/)
       await press('#resume')
       await p.evaluate(()=>{
         game.player.collected=450

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {indexOf,purchase,quote,sell} from '../web/equipment.js'
+import {indexOf,purchase,quote,sell,teamPickups} from '../web/equipment.js'
 import {activateRoam,roamCooldown,roamDuration,roamTick,pickupRemaining,nearbyGold} from '../web/roaming.js'
 import {monsterReward} from '../web/hunting.js'
 
@@ -172,6 +172,80 @@ test('unclaimed gold is half the actual minion reward, fixed at death and capped
   assert.equal(p.gold-before,197)
 })
 
+test('a missed wave can be collected after the next spawn and after an upgrade',()=>{
+  const {g,p,at}=setup(1714)
+  const spot={x:70,y:50}
+  for(const x of [70,85]){
+    const m=g.add(1,'minion',{...spot,x},1,1,1)
+    m.reward={gold:49,xp:40}
+    g.hurt(g.defenses[0],m,10)
+  }
+  at(33)
+  assert.equal(g.roaming[0].drops.length,2)
+  p.x=70
+  at(34)
+  assert.equal(p.collected,24)
+  assert.ok(purchase(p,indexOf(1724)))
+  at(43.99)
+  assert.equal(p.collected,24)
+  at(44)
+  assert.equal(p.collected,48)
+  assert.equal(g.roaming[0].drops.length,0)
+})
+
+test('the team pickup budget survives a sale, an upgrade and a change of holder',()=>{
+  const {g,p,a,e,at}=setup(1714)
+  const pos={x:70,y:50}
+  const drop=()=>{
+    const m=g.add(1,'minion',pos,1,1,1)
+    m.reward={gold:120,xp:195}
+    g.hurt(g.defenses[0],m,10)
+  }
+  for(let i=0;i<7;i++)drop()
+  p.x=70
+  at(1)
+  assert.equal(p.collected,420)
+  assert.ok(sell(p,0))
+  p.x=50
+  assert.ok(purchase(a,indexOf(1714)))
+  drop();drop()
+  a.x=70
+  const before=a.gold
+  at(2)
+  assert.equal(a.gold-before,30)
+  assert.equal(teamPickups(a),450)
+  assert.equal(teamPickups(e),0)
+  assert.equal(pickupRemaining(a),0)
+  assert.equal(g.roaming[0].drops.length,1)
+  assert.ok(purchase(a,indexOf(1724)))
+  assert.equal(pickupRemaining(a),150)
+  at(2.1)
+  assert.equal(teamPickups(a),510)
+  a.x=50
+  drop();drop();drop()
+  at(12);at(22)
+  assert.equal(a.collected,180)
+  assert.equal(teamPickups(p),600)
+  assert.equal(pickupRemaining(a),0)
+  drop()
+  assert.equal(g.roaming[0].drops.length,0)
+  assert.ok(purchase(e,indexOf(1724)))
+  assert.equal(pickupRemaining(e),600)
+})
+
+test('a coin can transfer the active item before a second pickup on the same tick',()=>{
+  const {g,p,a,at}=setup(1714)
+  a.gold=10001
+  assert.ok(purchase(a,indexOf(1714)))
+  assert.equal(p.roam.tier,2)
+  g.roaming[0].drops.push({x:51,y:50,gold:21,start:0},{x:49,y:50,gold:24,start:0})
+  at(1)
+  assert.equal(p.collected,21)
+  assert.equal(a.collected,24)
+  assert.equal(teamPickups(p),45)
+  assert.equal(pickupRemaining(p),405)
+})
+
 test('Guerrilla includes the holder, reranks on each pulse and pays each deadline only once',()=>{
   const {g,p,a,at}=setup(1701)
   for(const h of g.heroes)if(h.team===p.team)h.gold=1000
@@ -289,7 +363,7 @@ test('tier three retrieves one unclaimed coin per ten seconds from upgrade, afte
   at(35)
   assert.equal(p.collected,600)
   at(45)
-  assert.deepEqual(side.drops.map(d=>d.gold),[45])
+  assert.equal(side.drops.length,0) // The whole team has reached the final cap.
   assert.ok(sell(p,0))
   assert.equal(side.retrieveAt,undefined)
 })
@@ -311,6 +385,8 @@ test('retrieval stays on a single clock across holders and empty intervals never
   assert.ok(!p.collected)
   at(30)
   assert.equal(p.collected,21)
+  assert.equal(teamPickups(p),42)
+  assert.equal(pickupRemaining(p),558)
   assert.equal(side.drops.length,1)
 })
 

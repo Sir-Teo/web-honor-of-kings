@@ -33,6 +33,7 @@ import {killGold} from './rewards.js'
 import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
+import {teamPickups} from './equipment.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
@@ -192,7 +193,7 @@ function stats(g){
     list.push(['Roaming farm share',+(100*roamShare(g.time)).toFixed(2)+'%'],
       ['Guerrilla in '+seconds+'s',p.level===maxLevel?'Max level':'+'+withCatchUp(amount,catchUp)+' XP'],
       ['Gold if paid now',(recipient===p?'You':recipient.hero.name)+' +'+amount])
-    if(p.roam.aura)list.push(['Roaming gold collected',(p.collected||0)+' / '+pickupLimit(p)])
+    if(p.roam.aura)list.push(['Team roaming gold',teamPickups(p)+' / '+pickupLimit(p)])
   }
   if(p.jungle?.limit)list.push(['Jungle rewards',p.hunts+' / '+p.jungle.limit])
   if(p.defenseItems?.has(1328)||p.defenseItems?.has(1350))list.push(['Blood Fury',p.bloodReady>g.time?Math.ceil(p.bloodReady-g.time)+'s':'Ready'])
