@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {fountains,fountainRadius,springInterval} from '../web/assets/terrain/fountain.js'
-import {insideFountain,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
+import {insideFountain,fasterToRecall,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
 import {open,route} from '../web/nav.js'
 import {incomingDefense} from '../web/structures.js'
 
@@ -143,4 +143,36 @@ test('a retreating bot walks past the crystal to recover at its own fountain',()
   advance(g,240)
   assert.ok(insideFountain(u,1))
   assert.ok(u.hp>u.max*.3)
+})
+
+test('retreat compares the walk to first healing with Recall, including bends and speed changes',()=>{
+  const u={team:0,spawn:fountains[0].slots[1],x:32,y:96}
+  assert.ok(dist(u,u.spawn)>28)
+  assert.equal(fasterToRecall(u,4,7),false)
+  Object.assign(u,{x:28,y:85})
+  assert.ok(dist(u,fountains[0])-fountainRadius<28)
+  assert.ok(route(u,u.spawn).length>1)
+  assert.equal(fasterToRecall(u,4,7),true)
+  assert.equal(fasterToRecall(u,6,7),false)
+  Object.assign(u,u.spawn)
+  assert.equal(fasterToRecall(u,4,7),false)
+})
+
+test('a safe marksman recalls after breaking contact instead of walking the entire lane',()=>{
+  for(const risk of ['clear','pursued','fighting','silenced']){
+    const g=setup(),u=g.heroes.find(h=>h.hero.id===169&&h.team===0)
+    g.time=54
+    Object.assign(u,{x:45,y:94,retreat:true,hp:u.max*.35,lastFight:50,gold:0,recoveryReady:100})
+    if(risk==='fighting')u.lastFight=53
+    if(risk==='silenced')u.silence=55
+    if(risk==='pursued')Object.assign(g.heroes[5],{x:50,y:94})
+    Match.prototype.bot.call(g,u,1/30)
+    if(risk==='clear'){
+      assert.equal(u.recall,61)
+      assert.equal(u.x,45)
+    }else{
+      assert.equal(u.recall,0,risk)
+      assert.ok(u.x<45,risk)
+    }
+  }
 })

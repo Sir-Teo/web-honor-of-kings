@@ -148,7 +148,11 @@ export function jungleTarget(g,u){
       if(camp)return camp
     }
   }
-  return available.filter(c=>!c.wild).reduce(nearest,null)||available.reduce(nearest,null)
+  // Finish the first circuit before doubling back to respawned packs.
+  // A retreat can otherwise strand the far corner for several rotations.
+  const first=available.filter(c=>c.life===1)
+  const pool=first.length?first:available
+  return pool.filter(c=>!c.wild).reduce(nearest,null)||pool.reduce(nearest,null)
 }
 
 // The initial spawn is public. Subsequent countdowns require a witnessed

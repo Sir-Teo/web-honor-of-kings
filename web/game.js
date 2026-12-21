@@ -6,7 +6,7 @@ import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay} from './respawn.js'
-import {spawnSlot,springRecovery,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
+import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,guardSpeed} from './fountain.js'
 import {beginPractice,practiceSpawn,refreshPractice,recordPracticeHit} from './practice.js'
 import {comboAction} from './skill-combos.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -22,7 +22,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {kite,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
+import {kite,kiteCamp,helpFirstBuff,primedAttack,rotation,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,evadeSpell,evadeProjectile} from './bot-combat.js'
 import {coverFire} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1469,13 +1469,17 @@ export class Match{
       const drop=(u.retreat||low)&&this.dew.find(d=>d.tower.hp&&d.tower.team===u.team&&d.ready<=t&&
         dist(u,d)<(u.retreat?12:6)&&dist(d,home(u.team))<=dist(u,home(u.team))+1&&
         (u.retreat||clearLine(u,d)))
-      if(low&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
+      // The camp route below times Recovery for a safe crossing. Three
+      // quiet seconds can also mean the next monster is about to hit us.
+      const clearing=u.hero.lane==='Jungle'&&u.camp&&!u.retreat&&!this.practice
+      if(low&&!clearing&&!drop&&!(u.dewUntil>t||u.sharedDewUntil>t))this.recover(u)
       if(drop||u.retreat){
         if(u.retreat)stealSpeed(this,u)
         if(!drop&&safe){
-          const d=dist(u,u.spawn)
-          const faster=u.hero.id===167?nimbusDelay+nimbusTime(d)<d/this.walkSpeed(u):dist(u,home(u.team))>55
-          if(faster&&this.toggleRecall(u))return
+          const duration=u.hero.id===167?Math.min(recallDuration,nimbusDelay+nimbusTime(dist(u,u.spawn))):recallDuration
+          if(fasterToRecall(u,this.walkSpeed(u,dir(u,u.spawn)),duration)&&
+            !this.heroes.some(v=>v.team!==u.team&&v.hp&&dist(u,v)<=Math.max(8,v.range+1)&&!this.concealed(v,u.team))&&
+            this.toggleRecall(u))return
         }
         this.walkTo(u,drop||u.spawn,dt)
         return
@@ -1497,7 +1501,8 @@ export class Match{
         this.walkTo(u,home(u.team),dt)
         return
       }
-    }else if(!this.practice&&u.hero?.lane==='Jungle'){
+    }else if(u.hero&&helpFirstBuff(this,u,dt))return
+    else if(!this.practice&&u.hero?.lane==='Jungle'){
       if(t<30&&!u.camp&&!this.target(u,8)){
         const camp=firstCamp(this,u)
         if(camp&&!camp.hp){
@@ -1596,7 +1601,16 @@ export class Match{
         this.attack(u,v)
         return
       }
-      if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&t>u.busy&&d<(u.range>5?12:7)){
+      // On a camp, weave ranged spells into the gap after a shot has
+      // left the hand. This keeps the attack clock running during the cast.
+      const weave=u.camp===v&&v.sector&&u.range>5&&!v.boss
+      if(weave&&d<=reach&&basicReady(u,t)){
+        this.attack(u,v)
+        return
+      }
+      const swing=u.swingMotion
+      const released=weave&&swing?.released!=null&&swing.released>=swing.contact&&u.action===swing.action
+      if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&(t>u.busy||released)&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
           else this.walkTo(u,v,dt)
@@ -1610,6 +1624,7 @@ export class Match{
       }
       if(d<=reach){
         if(u.hero&&v.hero&&(u.next>t||u.busy>t))kite(this,u,v,d,dt)
+        else if(weave&&!basicReady(u,t))kiteCamp(this,u,v,d,dt)
         else this.attack(u,v)
       }else{
         if(u.hero&&v.hero)stealSpeed(this,u,v)

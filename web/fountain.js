@@ -1,3 +1,4 @@
+import {route} from './nav.js'
 import {targetable} from './targeting.js'
 import {fountains,fountainRadius,springInterval} from './assets/terrain/fountain.js'
 
@@ -9,6 +10,33 @@ export function spawnSlot(team,i){
 export function insideFountain(u,team){
   const f=fountains[team]
   return (u.x-f.x)**2+(u.y-f.y)**2<=fountainRadius**2
+}
+
+// Walking starts healing at the spring boundary, often several units
+// before reaching the hero's individual spawn slot. Follow the same bends
+// as walkTo. A straight-line lower bound skips long route searches.
+export function fasterToRecall(u,speed,seconds){
+  const f=fountains[u.team],budget=speed*seconds
+  if(insideFountain(u,u.team))return false
+  if(Math.hypot(f.x-u.x,f.y-u.y)>fountainRadius+budget)return true
+  const path=route(u,u.spawn)
+  let from=u,walked=0
+  for(let i=path.length-1;i>=0;i--){
+    const to=path[i],dx=to.x-from.x,dy=to.y-from.y
+    const length=Math.hypot(dx,dy)
+    if(!length)continue
+    const x=f.x-from.x,y=f.y-from.y
+    const along=(x*dx+y*dy)/length,across=(x*dy-y*dx)/length
+    if(along>0&&Math.abs(across)<=fountainRadius){
+      const entry=along-Math.sqrt(fountainRadius**2-across**2)
+      if(entry<=length)return walked+entry>budget
+    }
+    walked+=length
+    if(walked>budget)return true
+    from=to
+  }
+  // No walkable connection back to the spring.
+  return true
 }
 
 // The APK sets the trigger period. Keep the browser's estimated 24% per

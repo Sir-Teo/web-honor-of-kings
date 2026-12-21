@@ -19,7 +19,7 @@ import {slingRelease} from './gao.js'
 import {dajiRelease,soulTime} from './daji.js'
 import {yuTier} from './consort-yu.js'
 import {judgmentPush,judgmentRadius,judgmentRelease,judgmentSpeed} from './devara.js'
-import {pursuitMargin} from './jungle.js'
+import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
 // when it is ready, especially between Wukong's three staff strikes.
@@ -311,6 +311,42 @@ export function kite(g,u,v,d,dt){
     if(score>best){best=score;heading=dir}
   }
   if(heading)g.walk(u,heading,dt,length)
+}
+
+// A support drafted into Jungle has very little solo damage at level
+// one. With a roaming gem, help briefly at Azure without taking its buff.
+export function helpFirstBuff(g,u,dt){
+  if(g.time>=36||g.practice||!u.roam||u.hero.lane!=='Roaming'||u.retreat||u.recall)return false
+  const ally=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Jungle'&&
+    h.hero.role==='Support'&&h.common==='smite'&&h.hp&&!h.retreat&&!h.recall)
+  if(!ally)return false
+  const c=firstCamp(g,u)
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+  if(c.life!==1||c.returning||g.time>=30&&(!c.hp||c.hp<=c.max*.6)||
+     g.time>=25&&distance(ally,c.spawn)>12||
+     g.heroes.some(v=>v.team!==u.team&&v.hp&&distance(v,u)<12&&!g.concealed(v,u.team)))return false
+  // Rejoin at the outer tower instead of backtracking through our base.
+  u.step=u.team?5:3
+  if(!c.hp){
+    if(distance(u,c.spawn)>2)g.walkTo(u,c.spawn,dt)
+  }else if(!g.concealed(c,u.team)){
+    if(distance(u,c)>g.attackReach(u)||wouldReset(c,u))g.walkTo(u,c,dt)
+    else g.attack(u,c)
+  }else return false
+  return true
+}
+
+// Step just outside the monster's reach during attack recovery. Check
+// the entire pack against the APK leash before pulling it toward a bank.
+export function kiteCamp(g,u,v,d,dt){
+  if(u.range<=5||!v.sector||v.aggro!==u||u.swingMotion?.strafe!=null||
+     d>=v.range+.35||!d||opponentLevel(g,u)==='Easy')return
+  const heading={x:(u.x-v.x)/d,y:(u.y-v.y)/d}
+  const step=Math.min(v.range+.35-d,g.walkSpeed(u,heading)*dt)
+  const to={x:u.x,y:u.y}
+  travel(to,heading,step)
+  if(wouldReset(v,to)||unsupported(g,u,to.x,to.y))return
+  g.walk(u,heading,dt,step)
 }
 
 // Between camps, use the first ultimate to help an ally on a side lane.
