@@ -111,6 +111,12 @@ async function run(){
       })
       await p.waitForFunction(()=>window.warning)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/camp-share'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.hurt(game.heroes[1],game.falcon,10,false,true)
+        game.hurt(game.player,game.falcon,10,false,true)
+        window.warning=false
+      })
+      await p.waitForFunction(()=>window.warning)
       await p.evaluate(()=>placeFalcon(7))
       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
       assert.equal(await p.evaluate(()=>warning),false)

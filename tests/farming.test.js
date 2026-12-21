@@ -286,3 +286,31 @@ test('the camp hint warns only for a visible ally clear outside the personal sha
     actor[key]=prior
   }
 })
+
+test('a recent ally strike keeps the share warning through player hits without extending it indefinitely',()=>{
+  const {g,team:[p,a]}=group(2),f=g.falcon
+  Object.assign(f,{x:58,y:50,hp:2000})
+  g.time=45
+  const strike=h=>g.hurt(h,f,10,false,true)
+  strike(p)
+  assert.equal(outsideCampShare(g,f),false)
+  strike(a)
+  strike(p)
+  assert.equal(f.aggro,p)
+  assert.equal(outsideCampShare(g,f),true)
+  for(const [unit,key,value] of [[p,'x',51],[f,'life',f.life+1],[a,'life',a.life+1],
+    [a,'hp',0],[g,'replay',true],[g,'concealed',()=>true],[g.settings,'lastHitHints',false]]){
+    const before=unit[key]
+    unit[key]=value
+    assert.equal(outsideCampShare(g,f),false,key)
+    unit[key]=before
+  }
+  g.time+=1
+  strike(p)
+  assert.equal(outsideCampShare(g,f),true)
+  g.time+=.5
+  assert.equal(outsideCampShare(g,f),false)
+  strike(g.heroes[5])
+  strike(p)
+  assert.equal(outsideCampShare(g,f),false)
+})

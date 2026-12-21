@@ -37,12 +37,26 @@ export function outsideLaneShare(g,m){
   return distance>laneShareRadius&&distance<=16
 }
 
+// Taking aggro with a return shot doesn't end a teammate's attempt.
+// Bridge the gap between attacks without extending it on the player's
+// own hits. Discard sightings across either unit's respawn.
+const allyHits=new WeakMap()
+export function rememberCampHit(g,h,m){
+  if(h===g.player||h.team!==g.player.team||m.boss)return
+  allyHits.set(m,{ally:h,life:h.life,campLife:m.life,until:g.time+1.5})
+}
+
 // The team grant from the Falcon is unconditional. Its personal payout,
 // like an ordinary camp, is lost if an ally finishes beyond this radius.
 export function outsideCampShare(g,m){
   const p=g.player,a=m.aggro
-  if(!m.buff||m.boss||m.returning||!m.hp||!p.hp||!a?.hp||a===p||a.team!==p.team||
+  if(!m.buff||m.boss||m.returning||!m.hp||!p.hp||!a?.hp||a.team!==p.team||
     g.replay||g.settings.lastHitHints===false||m.stun>g.time)return false
+  if(a===p){
+    const recent=allyHits.get(m)
+    if(!recent||recent.until<=g.time||recent.campLife!==m.life||!recent.ally.hp||
+       recent.ally.life!==recent.life||recent.ally===p||recent.ally.team!==p.team)return false
+  }
   const d=dist(p,m)
   return d>campRadius&&d<=16&&!g.concealed(m,p.team)
 }

@@ -79,7 +79,7 @@ import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,l
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
-import {laneShareRadius,rewardMinion} from './farming.js'
+import {laneShareRadius,rewardMinion,rememberCampHit} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
@@ -773,7 +773,10 @@ export class Match{
     }
     v.hp=Math.max(0,v.hp-damage)
     if(dealt>0&&v.hp)recordHurt(v,t)
-    if(dealt>0&&v.hp&&v===this.falcon)alertFalcon(v,t)
+    if(dealt>0&&v.hp&&v.buff){
+      rememberCampHit(this,u,v)
+      if(v===this.falcon)alertFalcon(v,t)
+    }
     // Keep flinches visual. A rapid multi-hit should finish one reaction.
     if(dealt>0&&v.hp&&(v.skin||v.buff)&&!(v.stun>t)&&!(v.recoilAt+.38>t)){
       v.recoilAt=t
