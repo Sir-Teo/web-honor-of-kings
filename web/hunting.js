@@ -1,3 +1,4 @@
+import {awardXP} from './experience.js'
 import {rewardHunt} from './equipment.js'
 
 import {campRadius,recipients,showFarmGold} from './farming.js'
@@ -10,7 +11,7 @@ export function monsterReward(g,u,v,gold,xp){
     const {hero}=share,tier=hero.jungle?.tier
     const amount=Math.round(gold/1.5*share.gold*(tier>=2?1.2:1))
     hero.gold+=amount
-    hero.xp+=Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
+    awardXP(g,hero,Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1)))
     if(hero===g.player&&amount)showFarmGold(g,u,v,amount)
     if(hero===u)earned=amount
   }

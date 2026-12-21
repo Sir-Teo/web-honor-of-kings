@@ -172,3 +172,27 @@ test('Time Flux retains Bloodline tiers at fractional HP thresholds through over
     assert.equal(game.player.imperilItem,item)
   }
 })
+
+test('XP replay stores a new rate when the leader changes and seeks in both directions',()=>{
+  const g=recording(166),p=g.player,leader=g.heroes[8]
+  at(g,30)
+  tick(g,30)
+  leader.level=2
+  at(g,31)
+  tick(g,30)
+  leader.level=3
+  at(g,32)
+  tick(g,30)
+  const {game,seek,track}=replay(g)
+  const xp=track.actors.find(a=>a.kind==='hero').changes.replayXP
+  assert.equal(xp.length,6)
+  assert.deepEqual([xp[1].xpBonus,xp[3].xpBonus,xp[5].xpBonus],[0,10,40])
+  for(const [time,expected] of [[33,6.65],[31.5,2.945],[30.5,.95],[32.5,5.32],[33,p.xp]]){
+    seek(time,1)
+    assert.ok(Math.abs(game.player.xp-expected)<1e-7)
+  }
+  // Original recordings have no multiplier.
+  delete xp[1].xpBonus
+  seek(30.5,1)
+  assert.ok(Math.abs(game.player.xp-.95)<1e-7)
+})

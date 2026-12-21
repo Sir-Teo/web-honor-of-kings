@@ -1,3 +1,4 @@
+import {catchUpPercent} from './experience.js'
 import {healthRegen} from './progression.js'
 import {movementScale} from './movement.js'
 import {rankTable} from './rank-table.js'
@@ -222,6 +223,8 @@ function stats(g){
     if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
   }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
+  const catchUp=catchUpPercent(g,p)
+  if(catchUp)list.push(['Catch-up XP','+'+catchUp+'%'])
   list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
     ['Your bounty',g.firstBlood?bounty(p):300],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],

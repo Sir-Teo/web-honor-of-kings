@@ -1,3 +1,4 @@
+import {catchUpPercent,withCatchUp} from './experience.js'
 import {attributeState} from './attribute-hud.js'
 import {protectionFrame,status,threatIcon} from './health.js'
 import {shieldTotal,bloodlineBonus} from './kits.js'
@@ -71,9 +72,9 @@ export function watchBar(g,u,cache,channel){
   if(u!==g.player)return
   // Passive experience accrues every tick. One anchor per reward or
   // level change keeps the dial continuous without a 30 Hz XP track.
-  const anchor=cache.experience
-  if(!anchor||Math.abs(u.xp-anchor.xp-passiveXP(anchor.at,t))>1e-6){
-    cache.experience={at:t,xp:u.xp}
+  const anchor=cache.experience,xpBonus=catchUpPercent(g,u)
+  if(anchor?.xpBonus!==xpBonus||Math.abs(u.xp-anchor.xp-withCatchUp(passiveXP(anchor.at,t),xpBonus))>1e-6){
+    cache.experience={at:t,xp:u.xp,xpBonus}
     channel(record,'replayXP',cache.experience,t)
   }
 }

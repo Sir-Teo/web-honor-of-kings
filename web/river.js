@@ -1,3 +1,4 @@
+import {awardXP} from './experience.js'
 import {bossGold,reignDamage} from './river-rewards.js'
 import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
@@ -209,7 +210,7 @@ export function claimBoss(g,u,b){
     h.primalEarly=!b.dark
     h.primalSource=b.buff
     h.gold+=bossGold(b.buff,b.dark)
-    h.xp+=b.dark?200:110
+    awardXP(g,h,b.dark?200:110)
     if(tyrant){h.reign=g.time+90;h.boltReady=0;h.darkReign=b.dark}
   }
   if(!tyrant){

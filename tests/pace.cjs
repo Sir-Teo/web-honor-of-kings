@@ -84,6 +84,25 @@ async function run(){
         await check('01:00',143)
         assert.ok(Math.abs(await p.evaluate(()=>game.walkSpeed(game.player))-boots)<.001)
       }
+      if(name==='Arthur'){
+        // A leader can be on either side and outside vision. Show just
+        // the player's rate and verify it changes the next five seconds.
+        for(const [gap,rate] of [[0,0],[1,10],[2,40]]){
+          const gain=await p.evaluate(gap=>{
+            game.heroes[gap===1?1:9].level=1+gap
+            const xp=game.player.xp
+            for(let i=0;i<20;i++)advance(.25)
+            return game.player.xp-xp
+          },gap)
+          assert.ok(Math.abs(gain-15*(1+rate/100))<1e-6)
+          await press('#pause')
+          await press('.pauseMenu nav button:has-text("Stats")')
+          const status=p.locator('.pauseMenu dl div').filter({hasText:'Catch-up XP'})
+          if(rate)assert.equal(await status.locator('dd').innerText(),'+'+rate+'%')
+          else assert.equal(await status.count(),0)
+          await press('#resume')
+        }
+      }
       assert.deepEqual(errors,[])
       console.log(name,touch?'joystick':'keyboard',dx,'units in one second, passive gold and pause passed')
       await p.close()

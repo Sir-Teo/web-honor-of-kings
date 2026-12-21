@@ -1,3 +1,4 @@
+import {awardXP,highestLevel} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {canResumeLane,lanePlan,regroup,towerFarm} from './bot-lane.js'
@@ -876,7 +877,7 @@ export class Match{
       }
       const event=recordDefeat(this,killer,v,u,contributors,payouts)
       if(event.aceTeam===v.team)considerSurrender(this,v.team)
-      for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))h.xp+=160
+      for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))awardXP(this,h,160)
       return
     }else if(v.kind==='tower'){
       v.destroyedAt=t
@@ -889,7 +890,7 @@ export class Match{
     if(v.kind==='tower')for(const a of this.heroes)if(a.team===u.team){
       if(a===this.player)this.cue(a,'large')
       a.gold+=towerGold(v.tier,a===u)
-      a.xp+=65
+      awardXP(this,a,65)
     }
     if(v.kind==='tower'&&v.tier===1)considerSurrender(this,v.team)
   }
@@ -1704,6 +1705,7 @@ export class Match{
     const regenTicks=Math.floor(matchSecond(this.time+dt)/5)-Math.floor(matchSecond(this.time)/5)
     const income=this.practice?dt*3:passiveGold(this.time,this.time+dt)
     const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
+    const xpLeader=highestLevel(this)
     sampleControl(this,dt)
     this.tickStart=this.time
     this.time+=dt
@@ -1868,7 +1870,8 @@ export class Match{
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
-        u.gold+=income;u.xp+=experience
+        u.gold+=income
+        if(experience)awardXP(this,u,experience,xpLeader)
         if(u===this.player){
           if(u.autoPurchase&&(!u.hp||t-u.autoPurchase.start>=1))u.autoPurchase=null
           if(this.settings.autoBuy){

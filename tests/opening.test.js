@@ -62,18 +62,32 @@ test('jungle Cai Yan opens with Earworm unless the player supplied a skill order
   assert.equal(botOrder(jungle,{orders:{184:defaultOrder}})[0],0)
 })
 
-test('both junglers unlock the ultimate on their opening route around the third wave',()=>{
-  const g=new Match(heroes[0])
-  g.playerActions=dt=>g.bot(g.player,dt)
-  const junglers=g.heroes.filter(h=>h.hero.lane==='Jungle')
-  assert.equal(junglers.length,2)
-  const times=new Map()
-  while(g.time<100&&times.size<2){
-    g.tick(.05)
-    for(const j of junglers)if(!times.has(j)&&j.ranks[2]){
-      assert.ok(j.azure>g.time&&j.crimson>g.time)
-      times.set(j,g.time)
+for(const quiet of [true,false]){
+  test('both junglers reach level 4 and secure both buffs around the third wave '+(quiet?'without lane combat':'with catch-up XP'),()=>{
+    const g=new Match(heroes[0])
+    const junglers=g.heroes.filter(h=>h.hero.lane==='Jungle')
+    assert.equal(junglers.length,2)
+    if(quiet){
+      const bot=g.bot.bind(g)
+      g.wave=Infinity
+      g.bot=(u,dt)=>{if(junglers.includes(u))bot(u,dt)}
+    }else g.playerActions=dt=>g.bot(g.player,dt)
+    const times=new Map(),both=new Map()
+    while(g.time<100&&(times.size<2||both.size<2)){
+      g.tick(.05)
+      for(const j of junglers){
+        if(!both.has(j)&&j.azure>g.time&&j.crimson>g.time)both.set(j,g.time)
+        if(!times.has(j)&&j.ranks[2]){
+          assert.ok(j.azure>g.time)
+          if(quiet)assert.ok(j.crimson>g.time)
+          else if(!(j.crimson>g.time))assert.equal(j.camp?.buff,'crimson')
+          times.set(j,g.time)
+        }
+      }
     }
-  }
-  for(const j of junglers)assert.ok(times.get(j)>=65&&times.get(j)<=95,j.hero.name+' at '+times.get(j))
-})
+    for(const j of junglers){
+      assert.ok(times.get(j)>=65&&times.get(j)<=95,j.hero.name+' level 4 at '+times.get(j))
+      assert.ok(both.get(j)>=65&&both.get(j)<=95,j.hero.name+' both buffs at '+both.get(j))
+    }
+  })
+}

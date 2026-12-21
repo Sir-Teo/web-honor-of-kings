@@ -1,18 +1,14 @@
 // Compare the first three waves across lineups with the same fixed-step clock.
 // Count actual payouts separately from a hero's own finishing blows.
 import {tickRate} from '../web/match-clock.js'
-import {Match} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {matchSamples} from './match-samples.mjs'
 import {wealth} from '../web/equipment.js'
 import {covered} from '../web/structures.js'
 
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
 const exposure=lanes.map(()=>({shots:0,unsupported:0}))
-for(const offset of [0,5,11,17,3,1]){
-  const pool=heroes.slice(offset).concat(heroes.slice(0,offset))
-  const game=new Match(pool[0],{arcana:{}},null,pool)
-  game.playerActions=dt=>game.bot(game.player,dt)
+for(const {offset,game} of matchSamples()){
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
     draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0,xp:0,missXP:0
   }]))
@@ -50,7 +46,7 @@ for(const offset of [0,5,11,17,3,1]){
       if(laner===u)row.last++
       row.gold+=laner.gold-before
       const earned=laner.xp-priorXP
-      row.xp+=Math.round(earned)
+      row.xp+=earned
       // Only count fully missed minions. Never classify XP shared with
       // another laner as lost, or include later passive income.
       if(!earned)row.missXP+=v.reward.xp
@@ -65,7 +61,7 @@ for(const offset of [0,5,11,17,3,1]){
       if(i===tickRate*120)row.at120=wealth(u)
     }
   }
-  for(const [u,row] of results)rows.push({...row,deaths:u.deaths})
+  for(const [u,row] of results)rows.push({...row,xp:+row.xp.toFixed(1),deaths:u.deaths})
 }
 console.table(rows)
 for(const lane of [...lanes,'All']){
@@ -74,7 +70,7 @@ for(const lane of [...lanes,'All']){
   const fire=lane==='All'?exposure:[exposure[lanes.indexOf(lane)]]
   const count=key=>fire.reduce((n,r)=>n+r[key],0)
   console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
-    total('xp'),'XP collected',total('missXP'),'base XP missed',
+    +total('xp').toFixed(1),'XP collected',total('missXP'),'base XP missed',
     group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00',
     count('unsupported'),'of',count('shots'),'tower shots at heroes without minion cover')
 }

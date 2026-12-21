@@ -1,3 +1,4 @@
+import {awardXP} from './experience.js'
 import {wealth,roamOwner,retrieveInterval} from './equipment.js'
 import {dist,restore} from './kits.js'
 import {clearLine} from './nav.js'
@@ -197,7 +198,7 @@ export function roamTick(g,dt){
       let poorest=owner
       for(const h of g.heroes)if(h.team===team&&wealth(h)<wealth(poorest))poorest=h
       poorest.gold+=reward
-      owner.xp+=reward
+      awardXP(g,owner,reward)
       side.incomeAt+=3
       owner=roamOwner(side)
     }

@@ -1,3 +1,4 @@
+import {awardXP} from './experience.js'
 import {matchSecond} from './match-clock.js'
 import {dist} from './kits.js'
 import {dropGold,roamShare} from './roaming.js'
@@ -73,7 +74,7 @@ export function rewardMinion(g,killer,m){
     if(!gold)continue
     const earned=Math.floor(reward.gold*gold)
     hero.gold+=earned
-    hero.xp+=Math.round(reward.xp*xp)
+    awardXP(g,hero,Math.round(reward.xp*xp))
     if(hero!==g.player)continue
     g.cue(hero,'gold')
     // Only a lane last hit releases the extra 3D coins.

@@ -1,3 +1,4 @@
+import {withCatchUp} from './experience.js'
 import {floor,move} from './replay-motion.js'
 import {stormSpawn} from './river-clock.js'
 import {Match} from './game.js'
@@ -61,7 +62,7 @@ export function fieldPlayback(report,track,settings={}){
         if(key==='action')u.actionStart=n<0?0:rows[n]
       }
       move(u,a,t)
-      if(u.replayXP)u.xp=u.replayXP.xp+passiveXP(u.replayXP.at,t)
+      if(u.replayXP)u.xp=u.replayXP.xp+withCatchUp(passiveXP(u.replayXP.at,t),u.replayXP.xpBonus)
       game.units.push(u)
     }
     restorePortals(game,track,units,t)
