@@ -1,13 +1,13 @@
 import {riverSurface} from './river-surface.js'
 import {brush} from './vision.js'
-import {battleCamera} from './assets/terrain/camera.js'
+import {groundAspect} from './battle-projection.js'
 import {maskPixels,ditherPixels} from './assets/terrain/grass-mask.js'
 import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
 // Ground distances and elevated vertices use the same camera basis in
 // WebGL, Canvas, the aim inset and the offline terrain/shadow bake.
-export const groundAspect=Math.sin(battleCamera.pitch*Math.PI/180)
+export {groundAspect}
 // The Canvas height field covers the playable square and six units of
 // overhang. Rows follow the orthographic camera's projected Z coordinate.
 export const shadowGrid={density:12,span:112,zero:64,precision:32}
