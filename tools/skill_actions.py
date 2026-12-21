@@ -64,7 +64,7 @@ class Action:
         for tag, track in self.tracks:
             if tag != kind or track[0] != (11 if exclude else 0) or integer(track, 1) == 0:
                 continue
-            assert integer(track, 1) == 1 or selectors and integer(track, 1) == 0x10001
+            assert integer(track, 1) == 1 or selectors and integer(track, 1) in (0x10001, 0x1000001)
             # Some effects have separate copies for each side.
             offset = 14+5*integer(track, 10)
             if exclude:
@@ -1326,6 +1326,62 @@ def kaizer():
     return dict(brand=base, tempest=dict(**swing, cuts=cuts), follow=follow(), warrior=warrior(), sources=sources)
 
 
+def zhaojun():
+    root = 'prefab_characters/prefab_hero/152_wangzhaojun/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def cast(key, child, name):
+        a = read(key)
+        (release, _, launch), = a.events(LAUNCH)
+        (start, length, _), = a.events(WINDUP)
+        assert text(launch[3]).lower() == root+child and start == 0 and length == release
+        clips = {text(p[1]): d for t, d, p in a.events(0x9ff39e9b) if t == 0}
+        assert clips[name] == a.duration
+        timing = dict(release=release, recovery=attack_lock(a), clip=clips[name])
+        if name == 'Spell3':
+            # Buff event on the caster, separate from the child field.
+            (refresh,) = [t for t, _, p in a.events(0x353f4812, selectors=True) if 7 in p and integer(p[7], 0) == 152950]
+            assert refresh == release
+            timing['alternateClip'] = clips['Spell3_1']
+        return timing
+
+    def circle(a, slot, effects):
+        # Match by actor slot, since S1 has two concentric fields.
+        (radius,) = [integer(p[11], 0) for t, _, p in a.events(SHAPE)
+                     if t == 0 and integer(p[0], 0) == slot]
+        (delay, duration, hit), = [(t, d, p) for t, d, p in a.events(CONTACT)
+                                   if integer(p[0], 0) == slot]
+        assert tuple(integer(hit[k], 0) for k in (88, 89, 90) if k in hit) == effects
+        interval = integer(hit[6], 0)
+        assert duration % interval == 0
+        return dict(radius=radius, delay=delay, active=duration, interval=interval)
+
+    ice = cast('31bbaca6c3055101', 's1b1', 'Spell1')
+    first = read('a2ac6d2db0d86225')
+    ice.update(circle(first, 2, (152100, 152990)))
+    sight = circle(first, 3, (152110,))
+    assert sight['delay'] == ice['delay'] == 0
+    ice['outerRadius'] = sight['radius']
+
+    prison = cast('b20f2df820e6fad2', 's2b1', 'Spell2')
+    second = read('a1bcfe4153f8b853')
+    prison.update(circle(second, 2, (152990, 152290, 152200)))
+    assert list(second.events(WINDUP)) == [(0, prison['delay'], {})]
+
+    winter = cast('f783e54145567cad', 'u1b0', 'Spell3')
+    field = read('e591bef617272113')
+    winter.update(circle(field, 2, (152300, 152990)))
+    assert list(field.events(WINDUP)) == [(0, winter['delay']+winter['active'], {})]
+    burst = circle(read('e5fecc1197832fcf'), 2, (152900, 152990))
+    assert all(f['interval'] == f['active'] for f in (ice, prison, burst))
+    return dict(ice=ice, prison=prison, winter=winter, burst=burst, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1336,6 +1392,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'zhaojun-actions.js', 'zhaojunActions', zhaojun(), check)
     write_asset(ASSETS/'kaizer-actions.js', 'kaizerActions', kaizer(), check)
     write_asset(ASSETS/'arthur-actions.js', 'arthurActions', arthur(), check)
     write_asset(ASSETS/'daji-actions.js', 'dajiActions', daji(), check)
