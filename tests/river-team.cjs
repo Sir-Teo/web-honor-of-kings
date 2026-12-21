@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchBrowser()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[740,320,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -71,6 +71,8 @@ async function run(){
       await p.evaluate(()=>game.time+=2)
       await press('#score')
       await press('[data-panel="2"]')
+      assert.match(await p.textContent('[data-pit="0"] span'),/34 gold each/)
+      assert.match(await p.textContent('[data-pit="1"] span'),/71 gold each/)
       assert.equal(await p.locator('.pit-health:not(.unseen)').count(),1)
       assert.equal(await p.locator('.pit-health:not(.unseen)').textContent(),'12,500 HP')
       assert.deepEqual(await p.locator('.pit-health.unseen').allTextContents(),Array(3).fill('Out of sight'))
@@ -86,6 +88,8 @@ async function run(){
       })
       await press('#score')
       await press('[data-panel="2"]')
+      assert.match(await p.textContent('[data-pit="0"] span'),/58 gold each/)
+      assert.match(await p.textContent('[data-pit="1"] span'),/136 gold each .*move speed/)
       assert.match(await p.textContent('.river-report'),/Shadow OverlordSpawns in 00:12/)
       assert.equal(await p.textContent('[data-rally="0"]'),'Assemble')
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))

@@ -98,6 +98,8 @@ async function main(){
       await p.evaluate(()=>boss.hp=600)
       await p.waitForFunction(()=>drawn.has('Excute_nl_dragon')&&document.querySelector('#common.empowered'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/smiteboss'+width+'.jpg'})
+      await p.evaluate(()=>{game.player.primalEarly=true;boss.hp=750})
+      await p.waitForFunction(()=>document.querySelector('#common.empowered')?.textContent==='750')
       await p.evaluate(()=>game.time=261)
       await p.waitForFunction(()=>document.querySelector('#common').textContent==='1500')
       assert.deepEqual(errors,[])

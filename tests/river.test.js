@@ -4,6 +4,9 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {riverTick,bossName,stormTick} from '../web/river.js'
+import {smiteThreshold} from '../web/common.js'
+import {statusList} from '../web/status-list.js'
+import {lightning} from '../web/river.js'
 import {open} from '../web/nav.js'
 
 const match=()=>{
@@ -99,7 +102,7 @@ test('nearby boss swings, slams, kills and lightning trigger their APK events',(
     Object.assign(p,b.spawn)
     g.hurt(p,b,1);riverTick(g,b,.01)
     b.slam=g.time;riverTick(g,b,.01)
-    g.hurt(p,b,b.max)
+    g.hurt(p,b,2*b.max)
     assert.deepEqual(cues.splice(0),['attack','slam','dead'].map(k=>b.buff+'-'+k))
   }
   const m=g.add(1,'minion',p,500,0,0)
@@ -224,4 +227,71 @@ test('Storm Awakening is a separate damage source and does not trigger attack eq
   assert.equal(e.tempestCount,1)
   assert.equal(p.freezeCount,1)
   assert.ok(e.frostbiteReady>g.time&&p.imperil>g.time)
+})
+
+test('river payouts and Primal Bond follow the slain boss, Smite and its preview agree',()=>{
+  for(const [t,index,reward,damage] of [[240,0,34,750],[240,1,71,750],[600,0,58,600],[600,1,136,600]]){
+    const g=match(),p=g.player
+    g.time=t
+    for(const b of g.bosses)riverTick(g,b,0)
+    const before=g.heroes.map(h=>h.gold)
+    g.heroes[2].hp=0
+    const boss=g.bosses[index],next=g.bosses[1-index]
+    g.hurt(p,boss,1e6)
+    for(const [i,h] of g.heroes.entries()){
+      assert.equal(h.gold-before[i],h.team?0:reward)
+      assert.equal(smiteThreshold(h,next,t),h.team?1500:damage)
+    }
+    const bond=statusList(g).find(s=>s.key==='primalUntil')
+    assert.equal(bond.end,t+90)
+    assert.ok(bond.icon.endsWith(boss.buff+(t===240?'':'-dark')+'.png'))
+    assert.match(bond.detail,t===240?/50%/:/60%/)
+    Object.assign(p,next.spawn,{common:'smite'})
+    next.hp=damage
+    assert.ok(g.useCommon(p,{smiteUnit:next}))
+    assert.equal(next.hp,0)
+    assert.equal(smiteThreshold(p,next,t+90),1500)
+  }
+})
+
+test('early Primal Bond lasts through a pit change with its original rate',()=>{
+  const g=match(),p=g.player
+  g.time=560
+  g.hurt(p,g.bosses[0],1e6)
+  g.time=600
+  const target=g.bosses[1]
+  riverTick(g,target,0)
+  assert.ok(target.dark)
+  g.hurt(p,target,1000)
+  assert.equal(target.max-target.hp,500)
+  g.time=650
+  g.hurt(p,target,1000)
+  assert.equal(target.max-target.hp,1500)
+})
+
+test('Dark Tyrant scales lightning by target and level, with four units per bounce and speed outside combat',()=>{
+  const g=match(),p=g.player,b=g.bosses[1]
+  g.time=600
+  riverTick(g,b,0)
+  p.level=10
+  const base=g.walkSpeed(p)
+  g.hurt(p,b,1e6)
+  assert.ok(Math.abs(g.walkSpeed(p)/base-1.1)<1e-8)
+  const status=()=>statusList(g).find(s=>s.key==='reign')
+  assert.match(status().detail,/360 .*600 .*\+10%/)
+  const target=g.heroes[5]
+  Object.assign(target,{x:40,y:50})
+  const near=g.add(1,'minion',{x:44,y:50},2000,0,0)
+  const far=g.add(1,'minion',{x:48.1,y:50},2000,0,0)
+  const hits=[]
+  g.hurt=(u,v,n,magic)=>hits.push([v===target?'hero':v.x,n,magic])
+  lightning(g,p,target)
+  assert.deepEqual(hits,[['hero',360,true],[44,600,true]])
+  assert.equal(far.hp,2000)
+  g.time+=5
+  assert.ok(Math.abs(g.walkSpeed(p)/base-1.15)<1e-8)
+  assert.match(status().detail,/\+15%/)
+  g.time=p.reign
+  assert.equal(g.walkSpeed(p),base)
+  assert.equal(status(),undefined)
 })

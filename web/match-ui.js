@@ -1,3 +1,4 @@
+import {bossGold} from './river-rewards.js'
 import {matchSecond} from './match-clock.js'
 import {showMapReplay} from './map-replay.js'
 import {versus} from './loading.js'
@@ -281,7 +282,11 @@ export function riverReport(g){
     const storm=b===g.storm,upcoming=nextPit(g,b)
     const name=upcoming?.name??bossName(b)
     const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
-    const reward=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?'Reign · Chain lightning':(upcoming?.dark??b.dark)?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards'
+    const dark=upcoming?.dark??b.dark
+    const effect=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?
+      (dark?'Chain lightning and move speed':'Reign · Chain lightning'):
+      (dark?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards')
+    const reward=bossGold(b.buff,dark)+' gold each · '+effect
     const until=phaseOf(b).until
     const state=b.hp?(until&&until-g.time<=30?'Leaves in '+remaining(until):'Alive'):
       !storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)

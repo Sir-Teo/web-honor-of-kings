@@ -1,3 +1,4 @@
+import {bossGold,reignDamage} from './river-rewards.js'
 import {beginRiverAttack,advanceRiverAttack} from './river-attacks.js'
 import {dist} from './kits.js'
 import {riverSites} from './assets/terrain/camps.js'
@@ -101,7 +102,7 @@ function claimStorm(g,u,b){
   g.vanguards[u.team]=3
   g.tempestWaves[u.team]=true
   for(const h of g.heroes)if(h.team===u.team){
-    h.gold+=170
+    h.gold+=bossGold(b.buff)
     h.stormUntil=g.time+90
     h.stormBolt=g.time
     blessing(g,h)
@@ -204,8 +205,11 @@ export function claimBoss(g,u,b){
   if(b===g.storm)return claimStorm(g,u,b)
   const tyrant=b.buff==='tyrant'
   for(const h of g.heroes)if(h.team===u.team){
-    if(b.dark)h.primalUntil=g.time+90
-    h.gold+=b.dark?120:70;h.xp+=b.dark?200:110
+    h.primalUntil=g.time+90
+    h.primalEarly=!b.dark
+    h.primalSource=b.buff
+    h.gold+=bossGold(b.buff,b.dark)
+    h.xp+=b.dark?200:110
     if(tyrant){h.reign=g.time+90;h.boltReady=0;h.darkReign=b.dark}
   }
   if(!tyrant){
@@ -222,9 +226,9 @@ export function lightning(g,u,v){
   for(let i=0;i<3&&v;i++){
     struck.add(v)
     g.effect('bolt',source,v,'#e0b4ff',.32,.45)
-    if(v.hp)g.hurt(u,v,(20+10*u.level)*(v.hero?1:3)*(u.darkReign?1.5:1),true,false,false,'Lightning')
+    if(v.hp)g.hurt(u,v,reignDamage(u,v.hero),true,false,false,'Lightning')
     source=v
-    v=g.enemies(u,5,source).filter(e=>!struck.has(e)&&(e.hero||e.kind==='minion'||e.buff))
+    v=g.enemies(u,4,source).filter(e=>!struck.has(e)&&(e.hero||e.kind==='minion'||e.buff))
       .sort((a,b)=>dist(source,a)-dist(source,b))[0]
   }
 }

@@ -1,3 +1,4 @@
+import {reignDamage,reignSpeed} from './river-rewards.js'
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
@@ -100,9 +101,18 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(pulses)add('huntBurn','Hunt ×'+pulses,source('Jungle equipment · Hunter','items/1511',
       'You take damage every half second. Further hits refresh the burn. The count shows the remaining hits.'),end,'',true)
   }
-  timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant','Hitting an enemy triggers chain lightning once every 3s. It deals extra damage to non-heroes.'),'reign')
+  if(p.reign>t){
+    const speed=p.darkReign?' Move speed +'+Math.round(100*reignSpeed(p,t))+'% (10% in combat, 15% outside).':''
+    timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant',
+      'Every 3s a hit chains lightning to up to 3 targets. Deals '+reignDamage(p,true)+' magic damage to heroes and '+reignDamage(p,false)+' to other units.'+speed),'reign')
+  }
   timed('stormUntil','Storm',source('Tempest Dragon','notify-storm','Gain a shield that refreshes out of combat. Lightning slows nearby enemies and deals true damage.'),'stormUntil')
-  timed('primalUntil','Primal Bond',source('Dark river boss','notify-overlord-dark','Deal 60% less damage to river bosses.'),'primalUntil',true)
+  if(p.primalUntil>t){
+    const dark=!p.primalEarly
+    timed('primalUntil','Primal Bond',source(dark?'Dark river boss':'River boss',
+      'notify-'+(p.primalSource||'overlord')+(dark?'-dark':''),
+      'Deal '+(dark?60:50)+'% less damage to river bosses, including Smite.'),'primalUntil',true)
+  }
   for(const key of ['pitSunder','pitWeakness']){
     if(!(p[key]>t))continue
     const overlord=p[key+'Source']==='overlord',sunder=key==='pitSunder'
