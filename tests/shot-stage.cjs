@@ -121,7 +121,9 @@ async function run(){
             await check(1.7,1)
             await check(1.86,0)
           }
-          await check(burst?1.725:id===184&&index===3?.41:.59,0)
+          // Cai Yan's fourth projectile disappears at +380 ms. The clip
+          // returns to idle at +400 ms, when the attack index is cleared.
+          await check(burst?1.725:id===184&&index===3?.39:.59,0)
           total++
         }
       }
