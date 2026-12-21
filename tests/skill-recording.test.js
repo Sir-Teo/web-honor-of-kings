@@ -287,9 +287,9 @@ test('rewinding Afterglow restores the caster team for both the warning and the 
     Object.assign(u,{ranks:[1,1,1],mana:500})
     assert.ok(g.cast(u,1,{x:team?-1:1,y:0,distance:3}))
     captureFrame(g)
-    for(let i=0;i<31;i++)advance(g)
+    for(let i=0;i<42;i++)advance(g)
     const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
-    for(const [time,phase] of [[31,null],[30.7,'strike'],[30.2,'aim'],[30.5,'strike']]){
+    for(const [time,phase] of [[31.4,null],[30.9,'strike'],[30.2,null],[30.5,'aim'],[31,'strike']]){
       seek(time,0)
       const zones=game.fx.filter(f=>f.solar)
       assert.equal(zones.length,phase?1:0)
@@ -298,7 +298,7 @@ test('rewinding Afterglow restores the caster team for both the warning and the 
       assert.equal(fx.team,team)
       assert.equal(fx.solar,phase)
       assert.equal(fx.p.x,team?49:52)
-      assert.equal(fx.r,4)
+      assert.equal(fx.r,3)
     }
   }
 })

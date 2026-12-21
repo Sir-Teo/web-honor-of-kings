@@ -2,6 +2,7 @@ import {destination,slashReach} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport} from './projectiles.js'
+import {houYiActions} from './assets/hou-yi-actions.js'
 import {aimStyle} from './assets/aim-style.js'
 import {volleyWidth} from './garuda-motion.js'
 import {paintIndicator} from './indicator-blend.js'
@@ -13,7 +14,9 @@ const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 export const clawShape={...sector(5),cosine:.5}
-export const afterglow={...area(4),inner:2,delay:.4}
+const sunField=houYiActions.afterglow
+export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
+  release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
 const barrage=line(24,volleyWidth(24))
 export const burst={...self(barrage.reach),dread:5}
 export const burstAngle=(i,count)=>2*Math.PI*i/count

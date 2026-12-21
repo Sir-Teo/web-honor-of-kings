@@ -91,7 +91,7 @@ import {pursuit,chaseBonus,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryad
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {advanceLuban,castLuban,suppress,barrageReady,barrageShape,interruptBarrage} from './luban.js'
-import {advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
+import {advanceAfterglow,advanceSun,bowAttack,bowHit,castBow} from './hou-yi.js'
 import {advanceSweep,afterSweep} from './dash-sweep.js'
 import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
@@ -1991,6 +1991,7 @@ export class Match{
       if(u.arena?.until>t)u.arena.check()
       else u.arena=null
     }
+    for(const u of this.heroes)if(u.afterglow)advanceAfterglow(this,u,dt)
     const work=this.queue;this.queue=[]
     for(const job of work)if(!job.u||job.u.life===job.life){
       if(job.at<=t+1e-8)job.fn();else this.queue.push(job)

@@ -52,9 +52,9 @@ test('healing, preparing a volley and raising a shield preserve brush cover',()=
 test('a delayed skill breaks cover on contact and the victim can lose sight before it expires',()=>{
   const {g,p,e,step}=ambush()
   assert.ok(g.cast(p,1,{x:1,y:0,distance:6}))
-  step(11)
+  step(22)
   assert.ok(g.concealed(p,1))
-  step(2)
+  step(1)
   assert.ok(e.hp<e.max)
   assert.equal(g.target(e,10),p)
   e.x=75
@@ -68,7 +68,7 @@ test('missing or striking a neutral camp does not grant either team a target',()
   const {g,p,e,step}=ambush()
   assert.ok(g.cast(p,1,{x:1,y:0,distance:6}))
   e.y=51
-  step(14)
+  step(24)
   assert.equal(e.hp,e.max)
   assert.ok(g.concealed(p,1))
   const camp=g.add(2,'monster',{x:45,y:43},900,60,2)

@@ -147,10 +147,10 @@ export function rangedStage(body,id,assets,place){
         trail(x,y,z,.87,.28,k)
       }
     }else if(slot===1){
-      const age=t-.24
-      const warn=age<afterglow.delay
+      const age=t-afterglow.release
+      const warn=age<afterglow.warning
       drawAfterglow(place,assets.layers,0,.57,1.25,warn?'aim':'strike',
-        warn?age:age-afterglow.delay,false,reduced,true)
+        warn?age:age-afterglow.warning,false,reduced,true)
     }else{
       // Leave the last half second of Spell3 for the phoenix landing.
       const age=t-sunRelease,end=.74

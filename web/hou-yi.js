@@ -4,6 +4,7 @@ import {rangedShot} from './ranged.js'
 import {afterglow} from './aim.js'
 import {intercept,mapContact,sunRadius,sunBlast} from './projectiles.js'
 import {dist} from './kits.js'
+import {houYiActions} from './assets/hou-yi-actions.js'
 import {sunOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
@@ -11,7 +12,7 @@ export const afterglowDamage=(rank,bonus)=>480+96*rank+1.1*bonus
 export const sunDamage=(rank,bonus)=>800+400*rank+1.2*bonus
 
 export const sunSpeed=34
-export const sunRelease=sunOrigin[0]/30
+export const sunRelease=houYiActions.sunRelease/1000
 export const phoenixPoint=shot=>launchPoint(shot,sunOrigin,1.8)
 const gold='#ffb948'
 export const stacks=(u,t)=>u.chastiseUntil>t?u.chastise:0
@@ -98,26 +99,42 @@ export function castBow(g,u,i,{start,v,range,hit,shift}){
     return
   }
   if(i===1){
-    const center=shift(start,v,range)
-    const {width,inner,delay}=afterglow
-    g.scout(u,center,width,2)
-    g.warn(u,center,width,delay)
-    Object.assign(g.effect('ring',center,center,gold,delay,width),{solar:'aim',team:u.team})
-    g.later(u,delay,()=>{
-      g.cue(center,'169-afterglow')
-      Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
-      for(const e of g.enemies(u,width,center)){
-        const scale=dist(e,center)<=inner?1:.5
-        if(hit(e,0,0,0,false,(afterglowDamage(rank,bonus))*scale)){
-          slow(g,e,(.25+.05*rank)*scale,2)
-        }
-      }
-    })
+    u.afterglow=prepareShot(g,{u,center:shift(start,v,range),rank,bonus,hit},afterglow.release)
     return
   }
   const length=Math.hypot(v.x,v.y)
   const dx=length?v.x/length:u.team?-1:1,dy=length?v.y/length:0
   g.sunArrows.push(prepareShot(g,{u,...start,dx,dy,rank,hit,damage:sunDamage(rank,bonus)},sunRelease))
+}
+
+// Spell2 launches the stationary s2b1 field. Keep the chosen ground point
+// even if the caster moves. After release the field owns its damage event.
+export function advanceAfterglow(g,u,dt){
+  const shot=u.afterglow
+  const elapsed=releaseShot(g,shot,dt)
+  if(elapsed!==null&&shot.drawing)return
+  u.afterglow=null
+  if(elapsed===null)return
+  const {center,rank,bonus,hit}=shot
+  const {width,inner,warning}=afterglow
+  // Preserve the original deadline when a tick straddles field creation.
+  const remaining=shot.release+warning-g.time
+  g.scout(u,center,width,2-elapsed)
+  if(remaining>0){
+    g.warn(u,center,width,remaining)
+    Object.assign(g.effect('ring',center,center,gold,warning,width),
+      {solar:'aim',team:u.team,start:shot.release})
+  }
+  g.later(null,remaining,()=>{
+    if(u.retired)return
+    g.cue(center,'169-afterglow')
+    Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
+    for(const e of g.enemies(u,width,center)){
+      const scale=dist(e,center)<=inner?1:.5
+      if(hit(e,0,0,0,false,afterglowDamage(rank,bonus)*scale))
+        slow(g,e,(.25+.05*rank)*scale,2)
+    }
+  })
 }
 
 // Sweep the whole segment so a long frame cannot skip a nearby interceptor.

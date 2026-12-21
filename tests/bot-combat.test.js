@@ -324,6 +324,8 @@ test('Hou Yi sets up the slow first or immediately fires a primed Volley at boos
     act()
     if(!primed){
       assert.equal(u.action,'Spell2')
+      assert.equal(u.afterglow.release,g.time+.25)
+      g.tick(.25)
       assert.ok(g.fx.some(f=>f.solar==='aim'))
       continue
     }

@@ -43,7 +43,7 @@ async function run(){
           window.advance=n=>{for(let i=0;i<n;i++)tick.call(g,1/30)}
           window.parts=name=>fxScene.children.filter(m=>m.visible&&m.name===name)
           window.zones=()=>parts('yuanxuanze_van_01').filter(m=>m.material.map.image.src.endsWith('/bow-zone.png'))
-          advance(6)
+          advance(15)
         }
       })
       await press('.confirm button')
@@ -57,13 +57,13 @@ async function run(){
       assert.equal(enemy.length,3)
       assert.ok(enemy[0].green<ally[0].green*.2)
       for(const team of [enemy,ally]){
-        assert.equal(team[0].radius,4)
-        assert.ok(team.some(o=>o.radius===2))
+        assert.equal(team[0].radius,3)
+        assert.ok(team.some(o=>o.radius===1.5))
       }
       await snap('warnings')
       await p.emulateMedia({reducedMotion:'reduce'})
       await p.waitForFunction(()=>zones().length===4)
-      await p.evaluate(()=>advance(9))
+      await p.evaluate(()=>advance(11))
       await p.waitForFunction(()=>!zones().length&&parts('zhu_van_01').length===2)
       assert.equal(await p.evaluate(()=>parts('houyi_van_01').length),0)
       await p.emulateMedia({reducedMotion:'no-preference'})

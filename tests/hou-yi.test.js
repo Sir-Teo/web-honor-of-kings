@@ -65,15 +65,22 @@ test('Arrow Volley fans out only at max stacks, hits forward targets and applies
   assert.equal(p.multi,4)
 })
 
-test('Afterglow scouts immediately and applies delayed magic damage with a weaker rim',()=>{
+test('Afterglow releases after 250 ms and applies damage 500 ms later with a weaker rim',()=>{
   const {g,p,e,step,sounds}=duel()
   const edge=g.add(1,'minion',{x:27,y:53},2000,5,2)
   e.bonus={armor:600}
   g.cast(p,1,{...east,distance:7})
+  assert.equal(g.canRecall(p),false)
+  step(7)
+  assert.equal(g.scouts.length,0)
+  assert.equal(g.warnings.length,0)
+  step(1)
   assert.equal(g.scouts[0].x,27)
-  step(10)
+  assert.equal(g.warnings[0].at,.75)
+  assert.equal(g.warnings[0].radius,3)
+  step(14)
   assert.equal(e.hp,10000)
-  step(4)
+  step(1)
   assert.equal(e.hp,9520)
   assert.equal(edge.hp,1760)
   assert.equal(e.sunRate,.25)
@@ -144,12 +151,49 @@ test('Afterglow preview boundaries match full damage, half damage and misses',()
   const targets=[spec.inner,spec.inner+.001,spec.width,spec.width+.001].map(d=>
     g.add(1,'minion',{x:25,y:50+d},2000,0,1))
   g.cast(p,1,{...east,distance:5})
+  assert.equal(spec.width,3)
+  assert.equal(spec.inner,1.5)
+  assert.equal(spec.delay,.75)
+  step(8)
   const warning=g.fx.find(f=>f.solar==='aim')
   assert.deepEqual(warning.p,{x:25,y:50})
-  assert.equal(warning.duration,spec.delay)
-  step(13)
+  assert.equal(warning.start,.25)
+  assert.equal(warning.duration,.5)
+  step(15)
   assert.deepEqual(targets.map(v=>v.max-v.hp),[480,240,240,0])
   assert.deepEqual(g.fx.find(f=>f.solar==='strike').p,warning.p)
+})
+
+test('Afterglow can be interrupted during the cast but persists once detached',()=>{
+  for(const when of ['early','late']){
+    const {g,p,e,step}=duel()
+    assert.ok(g.cast(p,1,{...east,distance:7}))
+    step(when==='early'?4:8)
+    p.stun=1
+    step(1)
+    if(when==='early'){
+      assert.equal(p.shotReady,0)
+      assert.equal(p.busy,0)
+    }else{
+      p.life++
+      p.x+=10
+    }
+    step(25)
+    assert.equal(e.hp,when==='early'?10000:9520)
+    assert.equal(g.scouts.length,when==='early'?0:1)
+  }
+})
+
+test('Afterglow uses the cast timestamp across coarse and partial ticks',()=>{
+  for(const increments of [[.249,.001,.499],[.375,.374],[.749]]){
+    const {g,p,e}=duel()
+    g.cast(p,1,{...east,distance:7})
+    for(const dt of increments)g.tick(dt)
+    assert.equal(g.warnings[0].at,.75)
+    assert.equal(e.hp,10000)
+    g.tick(.001)
+    assert.equal(e.hp,9520)
+  }
 })
 
 test('the draw holds the caster, accepts buffered skills, and releases along the selected bearing',()=>{

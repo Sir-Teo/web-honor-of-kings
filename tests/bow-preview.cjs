@@ -52,6 +52,8 @@ async function run(){
       await page.waitForFunction(()=>view.slot===1&&view.zones===3&&!view.beam&&!view.flash)
       if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'aim'+width+'.jpg'})
       await page.evaluate(()=>window.sample=.72)
+      await page.waitForFunction(()=>view.t===.72&&view.zones===3&&!view.beam)
+      await page.evaluate(()=>window.sample=.83)
       await page.waitForFunction(()=>view.slot===1&&!view.zones&&view.beam&&view.flash)
       if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+'beam'+width+'.jpg'})
       await page.evaluate(()=>window.sample=4)

@@ -18,7 +18,7 @@ export function drawAfterglow(place,layers,x,z,r,phase,age,enemy,reduced,preview
     return mesh
   }
   if(phase==='aim'){
-    const frame=particleFrame(zone,age*zone.life/afterglow.delay,true)
+    const frame=particleFrame(zone,age*zone.life/afterglow.warning,true)
     if(!frame)return
     // Keep both damage boundaries stable beneath the collapsing indicator.
     draw('zones',zone,frame,r/stripe,1)
