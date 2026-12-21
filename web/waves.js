@@ -148,6 +148,13 @@ export function windup(shot){
   u.interrupted=false
 }
 
+// Distance left after releasing from the weapon. Zero means the attack
+// makes contact on the release frame.
+export function laneFlight(type,distance){
+  if(type==='warrior'||type==='super')return 0
+  return distance-Math.min(distance*.6,type==='archer'?1.2:.8)
+}
+
 // Return only the portion of the tick after the weapon released.
 // A projectile that has left its source can outlive its shooter.
 export function releaseShot(g,shot,dt){
@@ -162,12 +169,12 @@ export function releaseShot(g,shot,dt){
   if(distance)u.face={x:(v.x-u.x)/distance,y:(v.y-u.y)/distance}
   if(g.time+1e-8<shot.release)return 0
   u.windup=null
-  const melee=type==='warrior'||type==='super'
-  if(melee){shot.x=v.x;shot.y=v.y;return 0}
-  const muzzle=Math.min(distance*.6,type==='archer'?1.2:.8)
+  const flight=laneFlight(type,distance)
+  if(!flight){shot.x=v.x;shot.y=v.y;return 0}
+  const muzzle=distance-flight
   shot.x=u.x+u.face.x*muzzle
   shot.y=u.y+u.face.y*muzzle
-  shot.flightDistance=distance-muzzle
+  shot.flightDistance=flight
   return Math.max(0,Math.min(dt,g.time-shot.release))
 }
 export function laneClips(skin){

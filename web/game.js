@@ -100,7 +100,7 @@ import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,common
 import {matchBuild} from './loadouts.js'
 import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
 import {open,nearGround,dashLanding,waypoint,route,clearLine} from './nav.js'
-import {heroes,matchTeams,action,basicAttacks,criticalClips} from './heroes.js'
+import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './heroes.js'
 
 import {setupSpirits,tickSpirits,tendSpirit} from './vision-spirit.js'
 import {waveStart,marchTarget} from './lane-routes.js'
@@ -933,14 +933,10 @@ export class Match{
       provokeWave(this,u,v)
       if(this.practice)comboAction(this,u,'A')
       const sequence=basicAttacks(u.hero.id)
-      // Luban reserves the longer third track for his piercing barrage.
-      const count=u.hero.id===112?2:sequence.length
-      u.swing=u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
+      u.swing=nextSwing(u,t,sequence)
       u.attackAt=t
       if(u===this.player)u.lastStrike={target:v,life:v.life,until:t+.35,lock:this.input.lock}
       u.weaponRoll=weaponRoll(u,t)
-      // Triple icicles replace a shot without consuming the next ordinary pose.
-      if(u.hero.id===152&&u.hits)u.swing=(u.hits-Math.floor(u.hits/3))%count
       u.action=sequence[u.swing]
       if(u.hero.id===538){
         u.yingAim=Math.atan2(u.face.x,u.face.y)
@@ -1613,6 +1609,7 @@ export class Match{
     }
     if(holding&&!v)return
     if(plan&&v===plan.target){
+      if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}
       if(plan.collect){this.walkTo(u,plan.collect,dt,true);return}
     }

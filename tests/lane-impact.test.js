@@ -1,0 +1,87 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {impactDelay,laneForecast} from '../web/lane-impact.js'
+import {lanePlan} from '../web/bot-lane.js'
+import {tickRate} from '../web/match-clock.js'
+import {lastHitDamage} from '../web/strikes.js'
+import {defenseMultiplier} from '../web/mitigation.js'
+
+function setup(id=169){
+  const g=new Match(heroes.find(h=>h.id===id),{arcana:{}}),u=g.player
+  g.bot=g.defend=g.playerActions=()=>{}
+  g.sample=values=>values.at(-1)
+  Object.assign(u,{x:50,y:50})
+  const d=u.hero.range-.5
+  const minion=()=>Object.assign(g.add(1,'minion',{x:50+d,y:50},5000,1,1),{
+    lane:u.lane,baseDefense:{armor:180,resist:0}
+  })
+  const m=minion()
+  return {g,u,m,d,minion}
+}
+
+test('lane contact prediction agrees with the first actual damage tick for ordinary attacks',()=>{
+  for(const id of [166,142,169,174,106,109,152,123,112,117,193]){
+    for(const swing of [null,0,1]){
+      const {g,u,m,d}=setup(id)
+      if(swing!=null)Object.assign(u,{attackAt:-1,swing})
+      const delay=impactDelay(u,m,g.time,d)
+      const predicted=Math.ceil(delay*tickRate-1e-8)
+      assert.ok(predicted>0)
+      g.attack(u,m)
+      for(let i=1;i<=predicted;i++){
+        g.tick(1/tickRate)
+        assert.equal(m.hp<m.max,i===predicted,u.hero.name+' swing '+swing+' tick '+i)
+      }
+    }
+  }
+})
+
+test('a bot lets the tower finish a doomed minion and takes the surviving last hit',()=>{
+  const {g,u,m,minion}=setup()
+  const other=minion()
+  m.hp=30
+  const damage=lastHitDamage(g,other)
+  other.hp=damage+100
+  other.siege=true
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  for(const v of [m,other])g.shots.push({u:tower,v,life:v.life,x:55,y:50,speed:30,damage:200})
+  const plan=lanePlan(g,u,m)
+  assert.equal(plan.target,other)
+  assert.equal(plan.finish,true)
+  assert.equal(laneForecast(g,u,other,9.5,damage).hp,other.hp-130)
+  g.attack(u,other)
+  for(let i=0;i<14;i++)g.tick(1/tickRate)
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,0)
+  assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+})
+
+test('an archer in windup opens a brief wait then a finish, respecting armor and cancellation',()=>{
+  const {g,u,m,d}=setup()
+  const damage=lastHitDamage(g,m)
+  const a=g.add(0,'minion',{x:m.x-4,y:m.y},1200,90,6)
+  Object.assign(a,{skin:'archer0',earlyWave:true})
+  g.attack(a,m)
+  const incoming=90*1.2*1.1*defenseMultiplier(a,m,0,false,false)
+  m.hp=damage+incoming-1
+  const read=()=>laneForecast(g,u,m,d,damage)
+  assert.equal(lanePlan(g,u,m).wait,true)
+  a.stun=.5
+  assert.deepEqual(read(),{hp:m.hp,wait:false})
+  a.stun=0
+  for(let i=0;i<5;i++)g.tick(1/tickRate)
+  assert.equal(lanePlan(g,u,m).finish,true)
+  const expected=read().hp
+  for(let i=0;i<12;i++)g.tick(1/tickRate)
+  assert.ok(Math.abs(m.hp-expected)<1e-7)
+})
+
+test('ignore spent projectiles, old lives and future hits outside the short timing window',()=>{
+  const {g,u,m,d}=setup()
+  const shot={u:g.defenses.find(a=>a.kind==='tower'&&a.team===u.team),v:m,life:m.life,x:58,y:50,speed:30,damage:60}
+  g.shots.push({...shot,done:true},{...shot,life:-1},{...shot,speed:1})
+  m.hp=120
+  assert.deepEqual(laneForecast(g,u,m,d,90),{hp:120,wait:false})
+})

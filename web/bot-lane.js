@@ -1,3 +1,4 @@
+import {laneForecast} from './lane-impact.js'
 import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
 import {lastHitDamage} from './strikes.js'
@@ -20,15 +21,26 @@ export function lanePlan(g,u,current){
   const opening=g.time<240
   if(!ready&&!opening)return
   const limit=opening?Math.max(14,reach):reach
-  let best,finish,back
+  let best,finish,back,wait,doomed
+  let lowest=Infinity
   let cost=Infinity,backRange=laneShareRadius-.5
   for(const m of g.units){
     if(m.kind!=='minion'||m.team===u.team||m.lane!==u.lane||m.flight||
       !targetable(m,g.time)||m.invulnerable>g.time||m.immune>g.time)continue
     const d=dist(u,m)
     if(d>limit||g.concealed(m,u.team))continue
-    if(ready&&d<=reach&&m.hp<=lastHitDamage(g,m,u)){
-      if(!finish||m.hp<finish.hp)finish=m
+    if(ready&&d<=reach){
+      const damage=lastHitDamage(g,m,u)
+      const forecast=laneForecast(g,u,m,d,damage)
+      if(forecast.hp<=0){
+        if(m===current)doomed=m
+        continue
+      }
+      if(forecast.hp<=damage&&forecast.hp<lowest){
+        finish=m
+        lowest=forecast.hp
+      }
+      if(forecast.wait)wait=m
     }
     if(!opening)continue
     if(d>backRange){back=m;backRange=d}
@@ -36,7 +48,8 @@ export function lanePlan(g,u,current){
     if(priority<cost){best=m;cost=priority}
   }
   if(finish)return {target:finish,finish:true}
-  if(!best)return
+  if(wait&&!current.hero)return {target:wait,wait:true}
+  if(!best)return doomed?{target:doomed,wait:true}:undefined
   // Don't chase a laner past a wave while the first ultimate is at stake.
   // A ranged hero can step up between attacks to share both back ranks.
   if(back&&u.range>5&&u.hp>=u.max*.55&&!ready&&

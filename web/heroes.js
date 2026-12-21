@@ -110,6 +110,13 @@ export function basicAttacks(id){
 }
 // Keep special strikes out of the ordinary combo rotation.
 export const criticalClips=new Set([117,118,123,184,193])
+// Luban reserves his third clip for barrage. Zhaojun's third hit
+// replaces a shot without consuming the next ordinary pose.
+export function nextSwing(u,t,sequence=basicAttacks(u.hero.id)){
+  const id=u.hero.id,count=id===112?2:sequence.length
+  if(id===152&&u.hits)return (u.hits-Math.floor(u.hits/3))%count
+  return u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
+}
 export function attackClips(id){
   const base=basicAttacks(id)
   if(id===169)return [...base,'Atk2']
