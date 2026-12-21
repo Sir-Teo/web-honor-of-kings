@@ -152,3 +152,33 @@ test('camp readouts show the local share once, including equipment bonuses, with
     assert.deepEqual(labels.map(f=>[f.curve,f.text,f.lastHit]),amount?[[curve,'+'+amount+'g',undefined]]:[])
   }
 })
+
+test('a nearby hunter gets item bonuses on their own share and a matching pickup label',()=>{
+  for(const [tier,gold,xp] of [[1,80,96],[2,96,104],[3,96,104]]){
+    const {g,team:[p,a]}=group(2)
+    p.jungle={tier}
+    p.x+=7
+    assert.equal(monsterReward(g,a,mid,150,100),130)
+    assert.deepEqual([a.gold,a.xp],[130,80])
+    assert.deepEqual([p.gold,p.xp],[gold,xp])
+    assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>[f.curve,f.text]),[['sharedGold','+'+gold+'g']])
+    p.x+=.001
+    assert.equal(monsterReward(g,a,mid,150,100),150)
+    assert.deepEqual([p.gold,p.xp],[gold,xp])
+  }
+})
+
+test('early jungle isolation ends on the 4:00 tick even after fractional simulation steps',()=>{
+  const {g,team:[p,j],creep}=group(2)
+  j.jungle={tier:2}
+  const wave=[creep(),creep()]
+  for(const m of wave)m.reward=waveReward('warrior',1,208)
+  for(let i=1;i<240*30;i++)g.time+=1/30
+  g.hurt(p,wave[0],1e4)
+  const base=wave[0].reward.gold,solo=Math.floor(base*1.5)
+  assert.deepEqual([p.gold,j.gold],[solo,0])
+  g.time+=1/30
+  g.hurt(p,wave[1],1e4)
+  assert.deepEqual([p.gold,j.gold],[solo+Math.floor(base*1.3),Math.floor(base*.8)])
+  assert.equal(waveReward('archer',2,g.time).bonus,undefined)
+})

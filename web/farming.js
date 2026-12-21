@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {dist} from './kits.js'
 import {dropGold,roamShare} from './roaming.js'
 
@@ -10,18 +11,19 @@ const rewards={
 }
 export function waveReward(type,lane,time){
   if(type==='vanguard')return {gold:120,xp:195}
-  const early=time<240&&(type==='archer'||type==='wizard')
+  const second=matchSecond(time)
+  const early=second<240&&(type==='archer'||type==='wizard')
   const [gold,xp,bonus]=early?casters[lane]:rewards[type]
   // Nineteen growth steps from the first minute through ten minutes.
-  const steps=Math.max(0,Math.min(19,Math.floor(time/30)-1))
+  const steps=Math.max(0,Math.min(19,Math.floor(second/30)-1))
   return {gold:Math.floor(gold*(95+2*steps)/95),xp,bonus}
 }
 
 const fractions=[0,1,.8,.55,.43,.37]
 // The measured lane collection radius is about two Flash lengths.
 export const laneShareRadius=10
-const campRadius=7
-const earlyJungle=(u,t)=>u.jungle?.tier<3&&t<240
+export const campRadius=7
+const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<240
 
 // Nearby ordinary earners share the base. The last hit adds half the
 // unsplit base. Roam income and early jungle compensation are separate.

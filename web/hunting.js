@@ -1,13 +1,13 @@
 import {rewardHunt} from './equipment.js'
 
-import {recipients,showFarmGold} from './farming.js'
+import {campRadius,recipients,showFarmGold} from './farming.js'
 
 export function monsterReward(g,u,v,gold,xp){
   // Camp tables include the solo last hit. Remove that bonus before
-  // sharing, then apply the killer's equipment modifiers once.
+  // sharing. Each recipient's gear modifies only their own reward.
   let earned=0
   for(const share of recipients(g,u,v,false)){
-    const hero=share.hero,tier=hero===u?u.jungle?.tier:0
+    const {hero}=share,tier=hero.jungle?.tier
     const amount=Math.round(gold/1.5*share.gold*(tier>=2?1.2:1))
     hero.gold+=amount
     hero.xp+=Math.round(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
@@ -20,7 +20,7 @@ export function monsterReward(g,u,v,gold,xp){
 export function shareHunt(g,killer,monster){
   for(const h of g.heroes){
     if(h.team!==killer.team||!h.jungle?.limit)continue
-    if(h===killer||h.hp&&Math.hypot(h.x-monster.x,h.y-monster.y)<=7)rewardHunt(h)
+    if(h===killer||h.hp&&Math.hypot(h.x-monster.x,h.y-monster.y)<=campRadius)rewardHunt(h)
   }
 }
 
