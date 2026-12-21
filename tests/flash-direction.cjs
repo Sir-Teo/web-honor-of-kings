@@ -56,7 +56,7 @@ async function run(){
         await p.waitForFunction(([x,y])=>{
           const v=game.input.preview
           return v&&Math.abs(x-v.x)<.01&&Math.abs(y-v.y)<.01&&castMarks().some(a=>
-            a.name==='aim-sector120.png'&&Math.hypot(a.x-5*x,a.y-5*y)<.04&&
+            a.name==='aim-sector120.png'&&Math.hypot(a.x-4*x,a.y-4*y)<.04&&
             Math.hypot(Math.cos(a.angle)-x,Math.sin(a.angle)-y)<.01)
         },[x,y])
       }
@@ -95,7 +95,7 @@ async function run(){
           const {x,y,claw}=game.player
           return [x,y,claw.face.x,claw.face.y]
         })
-        const expected=[50+5*v[0],50+5*v[1],...v]
+        const expected=[50+4*v[0],50+4*v[1],...v]
         assert.ok(result.every((n,i)=>Math.abs(n-expected[i])<.04),result+' vs '+expected)
       }
       assert.deepEqual(errors,[])

@@ -78,11 +78,11 @@ test('Flash shifts the sweep without turning its bearing or changing the skill c
   const ready=p.cd[0]
   tick(13)
   assert.ok(g.useCommon(p,east))
-  assert.equal(p.x,50)
+  assert.equal(p.x,49)
   assert.deepEqual(p.face,{x:1,y:0})
   tick(4)
   const effect=g.fx.find(f=>f.halberd==='slash')
-  assert.deepEqual(effect.p,{x:50,y:50})
+  assert.deepEqual(effect.p,{x:49,y:50})
   assert.deepEqual(effect.end,facing)
   assert.equal(e.max-e.hp,1400)
   tick(8)

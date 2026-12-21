@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
 import {open} from './nav.js'
@@ -8,7 +9,7 @@ import {sanctuaryReady} from './sanctuary.js'
 const executeText=seconds=>`Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to ${seconds}s.`
 const teleportText=seconds=>`Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a ${seconds}s cooldown.`
 export const commonSkills={
-  flash:{reach:5,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to use your Flash direction setting.'},
+  flash:{reach:400/movementScale,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to use your Flash direction setting.'},
   smite:{timer:'smiteSpeed',duration:2,radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:5,description:executeText(6)},

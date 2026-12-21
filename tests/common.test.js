@@ -12,7 +12,7 @@ test('Flash moves along aim to open ground, cancels recall and respects cooldown
   const start={...p}
   p.recall=4
   assert.equal(g.useCommon(p,{x:3,y:-3}),true)
-  assert.ok(p.x>start.x&&p.y<start.y&&dist(start,p)<=5.001&&open(p.x,p.y))
+  assert.ok(p.x>start.x&&p.y<start.y&&dist(start,p)<=4.001&&open(p.x,p.y))
   assert.equal(p.recall,0)
   assert.equal(g.useCommon(p),false)
   assert.equal(p.commonReady,120)
@@ -261,7 +261,7 @@ test('Execute does not advertise a kill through fog, immunity, silence, cooldown
 })
 
 test('Flash previews clear thin walls, stop short of thick walls and reject blocked landings',()=>{
-  for(const [x,y,expected] of [[32,35,37],[41,38,44],[43.75,37,48.75],[49.5,36,null]]){
+  for(const [x,y,expected] of [[32,35,36],[41,38,44],[43.75,37,47.75],[49.5,36,null]]){
     const g=new Match(heroes[0]),p=g.player
     Object.assign(p,{x,y,face:{x:1,y:0}})
     assert.ok(open(x,y))

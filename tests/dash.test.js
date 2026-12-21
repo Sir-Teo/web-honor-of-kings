@@ -92,7 +92,7 @@ test('successful wall crossings and a visible Furious Advance vault avoid false 
 test('Flash and Lu Bu show the missed destination only when the landing snaps back',()=>{
   for(const slot of [2,3]){
     const {g,u}=scene(123)
-    Object.assign(u,{x:42,y:41,common:'flash'})
+    Object.assign(u,{x:slot===2?42:43,y:41,common:'flash'})
     const spec=shape(u.hero,slot,u.common)
     const preview={x:1,y:0,distance:5}
     assert.deepEqual(collisionPoint(u,slot,{shape:spec,preview}),{x:47,y:41})

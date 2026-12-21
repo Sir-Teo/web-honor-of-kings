@@ -34,7 +34,7 @@ for(const [id,i] of skills)test(heroes.find(h=>h.id===id).name+' skill '+(i+1)+'
     const [area]=castAreas(g)
     assert.equal(area.name,'sector120')
     assert.equal(area.angle,0)
-    assert.equal(area.point.x,55)
+    assert.equal(area.point.x,54)
     assert.deepEqual(u.claw.face,north)
   }else{
     const line=flashLine(g)
@@ -43,7 +43,7 @@ for(const [id,i] of skills)test(heroes.find(h=>h.id===id).name+' skill '+(i+1)+'
     assert.deepEqual(line.v,east)
   }
   assert.ok(g.useCommon(u))
-  assert.deepEqual([u.x,u.y,u.mana,u.cd[i],u.commonReady],[55,50,mana,cd,120])
+  assert.deepEqual([u.x,u.y,u.mana,u.cd[i],u.commonReady],[54,50,mana,cd,120])
   assert.equal(flashLine(g),undefined)
   for(let j=0;j<40;j++)g.tick(1/30)
   assert.ok(e.hp<e.max)
@@ -67,7 +67,7 @@ test('movement, facing, manual aim and a centered stick work independently of Da
   assert.deepEqual(g.flashAim(u),north)
   assert.ok(g.useCommon(u,west))
   assert.deepEqual(u.claw.face,west)
-  assert.equal(u.x,45)
+  assert.equal(u.x,46)
 })
 
 test('smart Flash honors visible locks, priority and range, ignoring stealth, dead and invulnerable heroes',()=>{
@@ -129,7 +129,7 @@ test('Angela keeps launched projectiles in flight while the remaining volley tur
   assert.deepEqual(released.map(state),original)
   for(const p of held){
     assert.deepEqual(p.axis,east)
-    assert.equal(p.x,55)
+    assert.equal(p.x,54)
     assert.ok(p.v.x>.9)
   }
 })
@@ -146,7 +146,7 @@ for(const [id,i,key] of [[114,1,'claw'],[174,0,'oak']])test('replay restores '+k
   g.time=.3
   captureFrame(g)
   const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
-  for(const [t,x,dir] of [[.3,55,east],[.15,50,north],[.2,55,east]]){
+  for(const [t,x,dir] of [[.3,54,east],[.15,50,north],[.2,54,east]]){
     seek(t,0)
     const p=game.player,s=p[key]
     assert.equal(p.x,x)
@@ -158,7 +158,7 @@ for(const [id,i,key] of [[114,1,'claw'],[174,0,'oak']])test('replay restores '+k
 
 test('Robo Smash measures the preview radius and angle from the same landing point',()=>{
   const {g,u,e}=setup(114)
-  const behind=Object.assign(g.heroes[6],{x:54,y:50})
+  const behind=Object.assign(g.heroes[6],{x:53,y:50})
   assert.ok(g.cast(u,1,north))
   Object.assign(g.input,{shape:shape(u.hero,3,'flash'),preview:east})
   const [{point}]=castAreas(g)

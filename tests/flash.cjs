@@ -17,7 +17,7 @@ async function run(){
           if(!this.time){
             window.game=this
             this.wave=Infinity;this.bot=()=>{}
-            Object.assign(this.player,{x:44.25,y:35,face:{x:1,y:0}})
+            Object.assign(this.player,{x:45.25,y:35,face:{x:1,y:0}})
           }
           const blink=this.fx.find(f=>f.kind==='flash')
           if(!blink||this.time-blink.start<window.hold)tick.call(this,dt)
@@ -46,13 +46,13 @@ async function run(){
       }
       await p.waitForFunction(()=>window.marker&&window.reach)
       const [marker,reach]=await p.evaluate(()=>[window.marker,window.reach])
-      assert.ok(Math.abs(marker-4.75)<.001&&Math.abs(reach-marker)<.001)
+      assert.ok(Math.abs(marker-3.75)<.001&&Math.abs(reach-marker)<.001)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-aim'+width+'.jpg'})
       if(hasTouch)await touch('touchEnd')
       else await p.keyboard.up('g')
       await p.waitForFunction(()=>window.lit===game.time&&game.time-game.fx.find(f=>f.kind==='flash').start>=hold)
       const anchors=await p.evaluate(()=>game.fx.filter(f=>f.kind==='flash').map(f=>f.p.x))
-      assert.deepEqual(anchors,[44.25,49])
+      assert.deepEqual(anchors,[45.25,49])
       assert.equal(await p.evaluate(()=>game.player.x),49)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/flash'+width+'.jpg'})
       await p.evaluate(()=>window.hold=Infinity)

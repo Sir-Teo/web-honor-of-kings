@@ -21,7 +21,7 @@ export function waveReward(type,lane,time){
 }
 
 const fractions=[0,1,.8,.55,.43,.37]
-// The measured lane collection radius is about two Flash lengths.
+// Collection distances are estimates independent of spell range.
 export const laneShareRadius=10
 export const campRadius=7
 const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<240

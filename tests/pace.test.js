@@ -31,6 +31,21 @@ test('every unmodified hero covers the same distance per speed point as mid mini
   })
 })
 
+test('Flash covers one second at 400 movement speed on unobstructed ground',()=>{
+  const g=new Match(heroes[0]),u=g.player
+  const start={x:48,y:50}
+  for(const direction of [{x:1,y:0},{x:.6,y:.8}]){
+    Object.assign(u,start,{speed:4,commonReady:0})
+    for(let i=0;i<tickRate;i++)g.walk(u,direction,1/tickRate)
+    const {x,y}=u
+    near(Math.hypot(x-start.x,y-start.y),4)
+    Object.assign(u,start)
+    assert.ok(g.useCommon(u,direction))
+    near(u.x,x)
+    near(u.y,y)
+  }
+})
+
 test('5v5 passive gold arrives on the match second, including during defeat',()=>{
   for(const hz of [15,30,60]){
     const g=new Match(heroes[0]),u=g.player

@@ -20,7 +20,7 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this
-            Object.assign(this.player,{x:44.25,y:35})
+            Object.assign(this.player,{x:45.25,y:35})
             Object.assign(this.heroes[1],{x:49,y:30,revealed:100})
           }
           // Leave the cast clock at mid-swing while the second input is held.
@@ -60,7 +60,7 @@ async function run(){
         await page.mouse.move(width/2+100,height/2)
         await page.keyboard.down('g')
       }
-      await page.waitForFunction(()=>window.blink?.x===4.75&&castMarks().length===1)
+      await page.waitForFunction(()=>window.blink?.x===3.75&&castMarks().length===1)
       const {arc,blink}=await page.evaluate(()=>({arc:castMarks()[0],blink}))
       assert.ok(Math.hypot(arc.x-blink.x,arc.y-blink.y)<.01)
       assert.ok(arc.name==="aim-sector180.png"&&Math.abs(arc.angle+Math.PI/2)<.01&&Math.abs(arc.r-6)<.01)
