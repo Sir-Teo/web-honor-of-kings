@@ -8,7 +8,7 @@ const display=Uint8ClampedArray.from({length:16385},(_,i)=>{
   const x=i/16384
   return 255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)
 })
-const encode=value=>display[Math.min(16384,Math.round(value*16384))]
+export const encode=value=>display[Math.max(0,Math.min(16384,Math.round(value*16384)))]
 
 function smaller(level){
   if(level.next)return level.next
@@ -53,11 +53,10 @@ function bilinear(level,u,v,out){
 }
 
 const second=new Float32Array(3)
-export function sampleSkin({level,mix:f},u,v,out){
+export function sampleLinear({level,mix:f},u,v,out){
   bilinear(level,u,v,out)
   if(f){
     bilinear(level.next,u,v,second)
     for(let n=0;n<3;n++)out[n]+=f*(second[n]-out[n])
   }
-  for(let n=0;n<3;n++)out[n]=encode(out[n])
 }

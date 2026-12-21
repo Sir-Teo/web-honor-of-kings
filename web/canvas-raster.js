@@ -1,5 +1,5 @@
 import {groundAspect} from './terrain.js'
-import {selectMip,sampleSkin} from './canvas-texture.js'
+import {selectMip,sampleLinear,encode} from './canvas-texture.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
 import {direct,key,side,sky,ground,previewOutlineLimit} from './hero-light.js'
@@ -229,6 +229,9 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const reflection=mapped&&reflectionBuffer(mesh)
   const texture=mapped&&diffuse(mapped.map.image)
   const edges=(hurt||light||reflection)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix,shell)
+  const litTint=mip&&light&&!surface&&!plates&&!reflection&&!edges&&[
+    tint.r*outline.cloud[0],tint.g*outline.cloud[1],tint.b*outline.cloud[2]
+  ]
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   // Three draws the back of Garuda's translucent fabric first. The
@@ -291,7 +294,21 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         if(repeatY)ty-=Math.floor(ty)
         const src=map&&!mip?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
         const d=dst*4
-        if(mip)sampleSkin(mip,tx,ty,filtered)
+        if(mip){
+          sampleLinear(mip,tx,ty,filtered)
+          if(litTint){
+            // Apply cloud, material tint and the interpolated lighting
+            // before the single conversion back to the display space.
+            for(let n=0;n<3;n++){
+              const irradiance=r*light[3*i+n]+u*light[3*j+n]+v*light[3*k+n]
+              pixels[d+n]=encode(filtered[n]*litTint[n]*irradiance)
+            }
+            pixels[d+3]=255
+            depth[dst]=z
+            continue
+          }
+          for(let n=0;n<3;n++)filtered[n]=encode(filtered[n])
+        }
         const color=mip?filtered:rgba
         let R=(map?color[src]:255)*red,G=(map?color[src+1]:255)*green,B=(map?color[src+2]:255)*blue
         if(plates){

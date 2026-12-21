@@ -86,11 +86,13 @@ async function main(){
       gpu.dispose()
       return results
     })
-    console.log(rows.length,'lit poses. Worst channel error',Math.max(...rows.map(r=>r.error)),
+    const mean=rows.reduce((sum,r)=>sum+r.error,0)/rows.length
+    console.log(rows.length,'lit poses. Mean RGB error',mean,'worst pose',Math.max(...rows.map(r=>r.error)),
       'minimum change from unlit',Math.min(...rows.map(r=>r.change)))
     assert.equal(rows.length,38)
     assert.deepEqual(errors,[])
     for(const row of rows)assert.ok(row.visible>800&&row.error<4&&row.change>3&&row.error<row.change*.55,JSON.stringify(row))
+    assert.ok(mean<.7,'Average lit pose error '+mean)
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

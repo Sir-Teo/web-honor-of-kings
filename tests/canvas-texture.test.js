@@ -1,14 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {selectMip,sampleSkin} from '../web/canvas-texture.js'
+import {selectMip,sampleLinear,encode} from '../web/canvas-texture.js'
 
 function sampler(map,du,dv=0,eu=0,ev=0){
   const out={}
   selectMip(map,[0,0,1,0,0,1],0,1,2,du,dv,eu,ev,out)
   return (x,y)=>{
     const rgb=new Float32Array(3)
-    sampleSkin(out,x,y,rgb)
-    return [...rgb]
+    sampleLinear(out,x,y,rgb)
+    return [...rgb].map(encode)
   }
 }
 
