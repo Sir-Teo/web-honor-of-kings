@@ -1,3 +1,4 @@
+from hero_cards import export_cards
 from golem_buffs import export_golem_buffs
 from golem_death import export_golem_deaths
 from river_parts import export_river_parts
@@ -897,6 +898,7 @@ def export_field():
     for file,key in [('danger-rim.png','716a986003ebd6c3'),('danger-hit.png','e70844dd5549eb2b')]:
         pixels=texture2ddecoder.decode_etc2a8(source(file,key),128,128)
         Image.frombytes('RGBA',(128,128),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
+    export_cards()
     # 3011000 and 3053700 card portraits, matched to their square icons.
     texture('110-card.png','7d5f0dee8f1a71c3',180,280)
     texture('537-card.png','4a3302d4584aeb4b',180,280)

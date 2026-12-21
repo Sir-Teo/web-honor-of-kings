@@ -24199,5 +24199,60 @@
   "yu-oak/eco/wake": {
     "key": "d13957c3236afe4c",
     "sha256": "1704ea3ab4f9ade0bc94b0153631e3dd512b36cafd919b388c0b37bd3932be85"
+  },
+  "hero-card/3010501": {
+    "key": "8815b4d09a8e8c51",
+    "sha256": "56ef6bf0e205a430ed520031ef2e86330edbf7b8d7d83137656ba732c3a858ad"
+  },
+  "card-3010501.png": {
+    "key": "784fd41a6aebb14c",
+    "sha256": "e4069e9518cb83f4741e55f5e46dac665f288f03df604f197097371b84a5c693",
+    "reference": "hero-card/3010501",
+    "texture": "3010501",
+    "match": "visual"
+  },
+  "hero-card/3010604": {
+    "key": "02ec480e100c415e",
+    "sha256": "ee749e71f4232280a8c667183a41d1f1e9532255ac5e2aec64aa58ee341138fc"
+  },
+  "card-3010604.png": {
+    "key": "c3056565b1ab6212",
+    "sha256": "9c87546e38e17e373e13b131b80f1b39bfe9e1b180862d620dc2a26ae044c825",
+    "reference": "hero-card/3010604",
+    "texture": "3010604",
+    "match": "visual"
+  },
+  "hero-card/3014205": {
+    "key": "683a6c48baa8e48f",
+    "sha256": "7509b835138bfc5940f2029a827fd7ab60d38cdd6d52c3f65570248aea7a31be"
+  },
+  "card-3014205.png": {
+    "key": "7f01dfedcdc69726",
+    "sha256": "9c5571d39cfcb2fb26e9ae710dd5c7ecc4b4dd52cb73672c932a8b8b82195ad1",
+    "reference": "hero-card/3014205",
+    "texture": "3014205",
+    "match": "visual"
+  },
+  "hero-card/3014208": {
+    "key": "0482d62856daace7",
+    "sha256": "aa6623e54b4c1fbd686326ccfa42471ab5aab41d7684ea9d2c8d0d4015a10cd6"
+  },
+  "card-3014208.png": {
+    "key": "1d75514fafa96b9e",
+    "sha256": "0c9ae19422a10ec3e2f979487fdb0f4797866e24b4918fe6fbf060e18d8e8106",
+    "reference": "hero-card/3014208",
+    "texture": "3014208",
+    "match": "visual"
+  },
+  "hero-card/3016903": {
+    "key": "05b9d3b737e641c9",
+    "sha256": "9f955bfcc75b2a1f849b5c174b9c2e566ad9cd08fdfa32775e7b14b4af741e9e"
+  },
+  "card-3016903.png": {
+    "key": "a84e12b1ba5a3d08",
+    "sha256": "c0291ed73cd7d71f302af4f1c31b63258e7d7cb154009fb92b3ee5d12f2aaf9f",
+    "reference": "hero-card/3016903",
+    "texture": "3016903",
+    "match": "visual"
   }
 }
