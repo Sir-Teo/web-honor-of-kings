@@ -46,6 +46,73 @@ export const meleeActions={
       "recovery": 662
     }
   },
+  "boxes": {
+    "105": {
+      "forward": 1500,
+      "width": 4500,
+      "depth": 4000
+    },
+    "punch": {
+      "forward": 2000,
+      "width": 4500,
+      "depth": 5000
+    },
+    "114": {
+      "forward": 2000,
+      "width": 3000,
+      "depth": 5000
+    },
+    "117": {
+      "forward": 1500,
+      "width": 3000,
+      "depth": 4000
+    },
+    "123": {
+      "forward": 2000,
+      "width": 4000,
+      "depth": 6000
+    },
+    "129": {
+      "forward": 2000,
+      "width": 3000,
+      "depth": 5000
+    },
+    "153": {
+      "forward": 1500,
+      "width": 3000,
+      "depth": 4000
+    },
+    "166": {
+      "forward": 1500,
+      "width": 3000,
+      "depth": 4000
+    },
+    "167": {
+      "forward": 1500,
+      "width": 3500,
+      "depth": 5000
+    },
+    "thrust": {
+      "forward": 1500,
+      "width": 3000,
+      "depth": 5000
+    },
+    "193": {
+      "forward": 1500,
+      "width": 3000,
+      "depth": 4000
+    },
+    "538": {
+      "forward": 2250,
+      "width": 3500,
+      "depth": 6000
+    },
+    "hammer": {
+      "forward": 2000,
+      "width": 6000,
+      "depth": 6000
+    }
+  },
   "sources": {
     "105": [
       {

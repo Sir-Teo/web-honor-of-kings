@@ -449,7 +449,7 @@ def melee_actions():
         538: ('42478465d079fc29', '41c5243fb3e2d4dd', '40c1b2f6126e1139'),
         'hammer': ('3f5c53f40daf7312', 'f5459d3e4740ba2c'),
     }
-    sources, timings = {}, {}
+    sources, timings, boxes = {}, {}, {}
     for group, keys in groups.items():
         hero = 117 if group == 'hammer' else group
         sources[group] = []
@@ -470,10 +470,29 @@ def melee_actions():
                 (clip,) = {text(p[1]) for _, _, p in events(0x9ff39e9b)}
                 assert (clip == 'Atk3') == (group == 'hammer')
                 assert (117030 if group == 'hammer' else 117000) in {integer(p[88], 0) for _, _, p in hits}
+            # Use the horizontal footprint of the box on the contact actor.
+            # The direction binding, when present, points at the target.
+            bindings = {33: 'targetdir'} if hero in (105, 114, 129) else None
+            origins = a.events(0xb0bf3fe9, bindings, selectors=True)
+            (x, _, forward), = {unpack_from('<iii', p[26]) for _, _, p in origins if integer(p[0], 0) == 2}
+            assert x == 0
+            sizes = set()
+            for at, _, p in events(SHAPE):
+                assert at == contact and integer(p[0], 0) == 2 and integer(p[1], 0) == 0
+                width, _, depth = unpack_from('<iii', p[3])
+                sizes.add((width, depth))
+            (width, depth), = sizes
+            variant = group
+            if group == 105 and integer(hits[0][2][88], 0) == 105020:
+                variant = 'punch'
+            if group == 167 and any(text(p[1]) == 'Atk3' for _, _, p in events(0x9ff39e9b)):
+                variant = 'thrust'
+            box = dict(forward=forward, width=width, depth=depth)
+            assert boxes.setdefault(variant, box) == box, key
             records.add((contact, recovery))
         (contact, recovery), = records
         timings[group] = dict(contact=contact, recovery=recovery)
-    return dict(timings=timings, sources=sources)
+    return dict(timings=timings, boxes=boxes, sources=sources)
 
 
 def battlefield():
