@@ -24436,5 +24436,71 @@
     ],
     "sprite": "Battle_Line_Middo_2",
     "form": "battle/team-fights"
+  },
+  "roam-aura/5422e1a9c6efe6c6": {
+    "key": "5422e1a9c6efe6c6",
+    "sha256": "7de9f290eef1a880a267250bc32032c46a63afd9feda6d03412330e5dc19c523"
+  },
+  "roam-aura/98847f6aca1d019d": {
+    "key": "98847f6aca1d019d",
+    "sha256": "1ec4729a989a7e4fb7b05880e28700f1ce20edd9423f861743eb97940373e582"
+  },
+  "roam-aura/52651611c0790782": {
+    "key": "52651611c0790782",
+    "sha256": "9e43d06fb904969ad5ce589f2ab4a9485bc04022de72f45f030d0a9c65694e42"
+  },
+  "roam-glow.png": {
+    "key": "d5b06b0d6742e5bf",
+    "sha256": "1c090f007e2452a6b0dc322cee44498e81a868e4ae2d6dac63f5daababe9a6d7",
+    "texture": "Glow_CPmj_WF_zy_019",
+    "match": "visual"
+  },
+  "roam-aura/e0522e29b2629fe8": {
+    "key": "e0522e29b2629fe8",
+    "sha256": "3db5eaf1a8751cf6f26487522e557a31bfe2687188144f6047c9feec240c7c3f"
+  },
+  "roam-aura/e8092bb23a8feb96": {
+    "key": "e8092bb23a8feb96",
+    "sha256": "67b08864a3864a15a810481c700fa35d3ff7d9a5507f5f6616f193b2803347ed"
+  },
+  "roam-aura/e5e3667e9796f49c": {
+    "key": "e5e3667e9796f49c",
+    "sha256": "a86ad9c1d391e7ee6ae58f81a9c79edc02359f339d1add0f18cf098af4d7d297"
+  },
+  "roam-aura/5bf12675a9c72240": {
+    "key": "5bf12675a9c72240",
+    "sha256": "a6a3a4a80b174029217087212379352dedb34725e5543eab85f5b0511968b898"
+  },
+  "roam-line.png": {
+    "key": "c2f10b23509c08b0",
+    "sha256": "7c8f4f3e2c22ffe9f0a4d31de7c1eff0d56d47ce6c8d8e3fa8f4f731b787914b",
+    "texture": "Line_CPmj_WF_mmy_071",
+    "match": "visual"
+  },
+  "roam-aura/2e8fdfa9bcc65fa9": {
+    "key": "2e8fdfa9bcc65fa9",
+    "sha256": "73ef05d79826ede19611f0218a6dc9450cd928d6297a391b151834e64b9bcf56"
+  },
+  "roam-smoke.png": {
+    "key": "08f0fd15da06f8f6",
+    "sha256": "d3cd169992a93c2f583bc1cb0534899db339d35c22a49438082f6be7670a547d",
+    "texture": "Smoke_CPmj_WF_mmy_071",
+    "match": "visual"
+  },
+  "roam-aura/61c7a7cd132b544f": {
+    "key": "61c7a7cd132b544f",
+    "sha256": "f986dd8df6a0307841610b316929b135fc47aa61f953a493aaba38cc83039670"
+  },
+  "roam-aura/a761c9fd95d1bcfe": {
+    "key": "a761c9fd95d1bcfe",
+    "sha256": "d982c8a1b5af164e3bb8ff38de90d45d38e128419faf55ad223ce322bf5d94e8"
+  },
+  "roam-aura/a48de38df6344ae2": {
+    "key": "a48de38df6344ae2",
+    "sha256": "3f153a3b447866927937dd0ce78d8e013846aea6cb7c98c130e0ca318f97dc04"
+  },
+  "roam-aura/126ea034803b47ed": {
+    "key": "126ea034803b47ed",
+    "sha256": "74bf94e2b25049d9f37d7218001acaf9af48d70676560588c310f4fc85a17215"
   }
 }

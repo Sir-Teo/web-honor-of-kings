@@ -70,6 +70,7 @@ from overlord import export_overlord_buff
 from tyrant import export_tyrant
 from winter import export_winter
 from frost_items import export_frost_items
+from roam_aura import export_roam_aura
 from luban import export_luban
 from recall import export_recall
 from smite import export_smite
@@ -757,6 +758,7 @@ def export_field():
     export_luban()
     export_winter()
     export_frost_items()
+    export_roam_aura()
     export_bow()
     export_bow_impacts()
     export_contacts()
