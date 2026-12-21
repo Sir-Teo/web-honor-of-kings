@@ -19781,8 +19781,8 @@
     "sha256": "933de7d6746b897e065c1dd524eb3258b57bf288025458c35961e90438676c2e"
   },
   "oak-ray.png": {
-    "key": "edfdec411f1900ef",
-    "sha256": "08b49a9c5bf28052953eca7f0fc6c0a55bc45f7880bd9aaef7fe5e0cd92702a8",
+    "key": "eef3aa333cebc924",
+    "sha256": "9feee8fd569bb9a4d188f2d94d59838e72ce340259876941fdec1b651862453e",
     "match": "visual"
   },
   "oak/trail/Material": {
@@ -24083,5 +24083,29 @@
   "yu-winds/610fde0993723a0d": {
     "key": "610fde0993723a0d",
     "sha256": "27da34fa63368ef5870df46594bf7e99f2ec6dce263e35190c104a8a1a0b0471"
+  },
+  "yu-basic/standard": {
+    "key": "eb895b07d9bc564d",
+    "sha256": "618184af285b9b346fd0aeefa4a3c2970b40c8e69a754db3c0b09f7735123836"
+  },
+  "yu-basic/ray/material": {
+    "key": "1a245175c8c24bed",
+    "sha256": "d7046e2d7f0eb578240aa269d14024f7fb14ebea148a9e393f498c59261802d2"
+  },
+  "yu-basic/ray/texture": {
+    "key": "67ad6a87d599e1d9",
+    "sha256": "933de7d6746b897e065c1dd524eb3258b57bf288025458c35961e90438676c2e"
+  },
+  "yu-basic/eco": {
+    "key": "2808cdfcba3db245",
+    "sha256": "36f71bccf3c33d053270725cfd2b71fa8e4483a5a0a45310b980bd4f8ffe52b0"
+  },
+  "yu-basic/halo/material": {
+    "key": "5eb525cd0c67aa64",
+    "sha256": "2f9f316b8cab5d6f544c9b06ce52919cb63071bc403f6a872f8d69cfc86c202e"
+  },
+  "yu-basic/halo/texture": {
+    "key": "013f77e5330e7e4d",
+    "sha256": "5e356f4431b8e6ddafe3258035b9803bb038314547de71d1467852f2dc7ec3fc"
   }
 }
