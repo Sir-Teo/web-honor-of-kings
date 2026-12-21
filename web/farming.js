@@ -79,7 +79,12 @@ export function rewardShares(g,killer,eligible,lane){
   const transfer=killer.hero&&regular.length&&!regular.includes(killer)
   return eligible.map(hero=>{
     const last=hero===killer
-    if(lane&&earlyJungle(hero,g.time))return {hero,gold:last ? .75 : 0,xp:last ? .5 : 0}
+    if(lane&&earlyJungle(hero,g.time)){
+      // Roam gear pays separately. A regular laner gets the last-hit
+      // bonus instead of also paying the jungler for a solo finish.
+      const solo=last&&!regular.length
+      return {hero,gold:solo ? .75 : 0,xp:solo ? .5 : 0}
+    }
     if(hero.roam){
       const xp=roamShare(g.time)
       return {hero,gold:xp*(!lane||last&&!transfer?1.5:1),xp}

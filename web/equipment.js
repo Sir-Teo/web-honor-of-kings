@@ -128,7 +128,7 @@ function jungleNote(gear){
   const {tier,amount,stat,limit}=gear
   const reward=limit?' · +'+amount+' '+labels[stat]+(tier===3?' and 0.2% cooldown reduction':'')+' per nearby monster kill, up to '+limit+'.':''
   return 'Requires Smite · Grants Smite Aura against heroes · −25% monster damage taken · '+(tier===1?'+20% monster XP':'+30% monster XP and +20% gold')+' on your share, including nearby allied kills · Hunter burns monsters'+(limit?' and heroes':'')+' for 2s'+reward+
-    (tier<3?' · Before 4:00, only last hits earn minion rewards at 50%.':'')+' · −25% minion damage before 10:00.'
+    (tier<3?' · Before 4:00, only solo minion last hits pay 50% gold and XP.':'')+' · −25% minion damage before 10:00.'
 }
 const labels={move:'Move speed',attack:'Attack',health:'HP',speed:'Attack speed',drain:'Lifesteal',crit:'Crit',swift:'Movement',pierce:'Armor pierce',magic:'Magic attack',mana:'Mana',vamp:'Magic lifesteal',cdr:'Cooldown reduction',armor:'Armor',resist:'Magic defense',penetration:'Magic pierce',amplify:'Magic power'}
 const flat=['move','attack','health','mana','magic','armor','resist']

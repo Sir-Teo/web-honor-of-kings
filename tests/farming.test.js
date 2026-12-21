@@ -119,7 +119,8 @@ test('roaming and early jungle gear protect lane income, including a support las
   assert.deepEqual([p.gold,r.gold,j.gold],[63,10,0])
   assert.deepEqual([p.xp,r.xp,j.xp],[65,16,0])
   g.hurt(j,creep(),1e4)
-  assert.deepEqual([p.gold,r.gold,j.gold],[126,20,31])
+  assert.deepEqual([p.gold,r.gold,j.gold],[126,20,0])
+  assert.deepEqual([p.xp,r.xp,j.xp],[130,32,0])
   assert.equal(g.roaming[0].drops.length,0)
   p.x=80
   g.hurt(g.defenses[0],creep(),1e4)
@@ -167,6 +168,35 @@ test('a nearby hunter gets item bonuses on their own share and a matching pickup
     assert.equal(monsterReward(g,a,mid,150,100),150)
     assert.deepEqual([p.gold,p.xp],[gold,xp])
   }
+})
+
+test('only a solo jungle finish earns half a minion before 4:00, including the exact share radius',()=>{
+  for(const tier of [1,2])for(const [offset,alive,solo] of [[0,true,false],[.01,true,true],[0,false,true]]){
+    const {g,team:[j,p],creep}=group(2)
+    j.jungle={tier}
+    p.x+=laneShareRadius+offset
+    if(!alive)p.hp=0
+    // Use the same 3:28 wave (46 base gold) on both sides of the cutoff.
+    const wave=[creep(),creep()]
+    for(const m of wave)m.reward=waveReward('warrior',1,208)
+    g.time=240-1/30
+    g.hurt(j,wave[0],1e4)
+    assert.deepEqual([j.gold,j.xp,p.gold,p.xp],solo?[34,33,0,0]:[0,0,69,65])
+    assert.equal(g.fx.some(f=>f.lastHit),solo)
+    if(!solo){
+      g.time+=1/30
+      g.hurt(j,wave[1],1e4)
+      assert.deepEqual([j.gold,j.xp,p.gold,p.xp],[59,52,105,117])
+    }
+  }
+})
+
+test('a roaming ally keeps separate income alongside a solo jungle last hit',()=>{
+  const {g,team:[j,r],creep}=group(2)
+  j.jungle={tier:2}
+  r.roam={tier:1}
+  g.hurt(j,creep(),1e4)
+  assert.deepEqual([j.gold,j.xp,r.gold,r.xp],[31,33,10,16])
 })
 
 test('early jungle isolation ends on the 4:00 tick even after fractional simulation steps',()=>{
