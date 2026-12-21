@@ -6,6 +6,13 @@ export const readyTime=26/30,closeTime=41/30,volleyTime=5
 const epsilon=1e-8
 export const volleyCount=90,volleyRate=volleyCount/volleyTime,volleySpeed=48
 export const volleyAngle=i=>((i*7)%15-7)*.014
+// The outermost shot travels at a fixed angle to the aim line. At a
+// given depth its perpendicular hit radius projects onto the lateral axis.
+export const volleyRadius=1.2
+const spread=Math.abs(volleyAngle(0))
+const slope=Math.tan(spread),padding=volleyRadius/Math.cos(spread)
+export const volleyWidth=depth=>depth*slope+padding
+export const screensVolley=(depth,offset)=>depth*slope+Math.abs(offset)<=padding
 // The first arrow is due as the channel opens. Keep the fractional part
 // of each release time so a slow frame doesn't merge adjacent arrows.
 export const volleyDue=age=>Math.min(volleyCount,Math.max(0,1+Math.floor(age*volleyRate+epsilon)))

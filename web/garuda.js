@@ -9,7 +9,7 @@ import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {walkGround} from './locomotion.js'
-import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed} from './garuda-motion.js'
+import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
 import {targetable} from './targeting.js'
 
 export const formationInterval=.5,formationPulses=5
@@ -127,7 +127,7 @@ function firstFeather(g,p,step,hidden){
   for(const e of g.units){
     if(e.team===u.team||structure(e)||!targetable(e,g.time)||e.buff&&e.returning)continue
     const dx=e.x-x,dy=e.y-y,along=dx*v.x+dy*v.y
-    if(along<0||along>distance||first&&along===distance||Math.abs(dx*v.y-dy*v.x)>1.2||hidden?.has(e))continue
+    if(along<0||along>distance||first&&along===distance||Math.abs(dx*v.y-dy*v.x)>volleyRadius||hidden?.has(e))continue
     first=e
     distance=along
   }

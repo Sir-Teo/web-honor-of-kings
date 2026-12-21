@@ -1,5 +1,7 @@
 import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime} from './difficulty.js'
+import {targetable} from './targeting.js'
+import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {flameRelease} from './angela.js'
 import {rocketSpeed,rocketWindup,rocketRadius,sunRadius,oakSpeed,daggerSpeed,fireSpeed,cinderSpeed,unitContact} from './projectiles.js'
 import {vaultPath} from './wukong.js'
@@ -323,9 +325,39 @@ function reacted(g,u,p,dt){
 function waveContact(p,distance){
   return soulTime(1-(p.left-distance)/p.reach)-p.age
 }
+// Wings of Judgment locks its axis but moves with Garuda. React to the
+// visible barrage once, then recalculate the escape from his current
+// position. Losing vision resets the reaction delay even during the cast.
+function barrageExit(g,u,dt){
+  const h=g.heroes.find(h=>h.team!==u.team&&h.volley?.left>0)
+  const cast=h?.volley
+  if(!cast||!h.hp||cast.left===volleyCount||g.concealed(h,u.team)||!reacted(g,u,cast,dt))return
+  const {x:dx,y:dy}=cast.direction,x=u.x-h.x,y=u.y-h.y
+  const depth=x*dx+y*dy
+  if(depth<=0||depth>shape(h.hero,2).reach)return
+  const side=y*dx-x*dy,width=volleyWidth(depth)
+  const until=cast.end+depth/volleySpeed
+  if(Math.abs(side)>width||u.invulnerable>=until||u.recall&&u.recall<g.time+depth/volleySpeed)return
+  // A frontliner or minion close to the source can screen the entire
+  // fan. Only count visible bodies that intercept the outer rays too.
+  if(g.units.some(m=>{
+    if(m===u||m.team===h.team||m.kind==='tower'||m.kind==='base'||m.buff&&m.returning||
+      !targetable(m,g.time))return false
+    const x=m.x-h.x,y=m.y-h.y,d=x*dx+y*dy
+    return d>.15&&d<depth-.15&&screensVolley(d,y*dx-x*dy)&&
+      !g.concealed(m,u.team)
+  }))return
+  const exits=[]
+  for(const sign of side<0?[-1,1]:[1,-1]){
+    const heading={x:-dy*sign,y:dx*sign},needed=width+.16-side*sign
+    if(g.walkSpeed(u,heading)*(until-g.time)>=needed)exits.push({heading,needed,sign})
+  }
+  if(exits.length)return {dx,dy,side,width,exits}
+}
+
 export function evadeProjectile(g,u,dt){
   const caster=g.heroes.find(h=>h.fan?.x!=null&&h.team!==u.team)
-  if(!caster&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
+  if(!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
   function watch(p,speed,width,round=false,remaining=p.left,interceptable=false){
@@ -387,6 +419,7 @@ export function evadeProjectile(g,u,dt){
       if(length)leg(x,y,dx/length,dy/length,length,fan.left)
     }
   }
+  if(!danger&&g.feathers.length)danger=barrageExit(g,u,dt)
   if(!danger)return hold&&!u.recall
   const {dx,dy,side,width,exits}=danger
   for(const {sign,heading,needed} of exits){
