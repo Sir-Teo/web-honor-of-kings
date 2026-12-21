@@ -6,6 +6,19 @@ export const lubanActions={
     400,
     200
   ],
+  "strafe": {
+    "releases": [
+      100,
+      600,
+      1100
+    ],
+    "recovery": 1700,
+    "width": 2000,
+    "depth": 2000,
+    "offset": 1000,
+    "travel": 8000,
+    "speed": 60000
+  },
   "grenade": {
     "release": 100,
     "flight": 500,
@@ -53,6 +66,14 @@ export const lubanActions={
     "a4": {
       "key": "b2280c54c0a027b7",
       "sha256": "8e6232d463032e0fe2d94e29db77f483e7f4568fc1516fcba8c0b0dfed7c3552"
+    },
+    "suppress": {
+      "key": "33dce97101a5eb6a",
+      "sha256": "25e32708f8907aa9582416155e9fe2647dd5519129f211a00ec5ef4f3c6c8589"
+    },
+    "shot": {
+      "key": "20e8a9ddd23d6953",
+      "sha256": "3ef15eb4fc95f3bff776226813ecd3ce7e666da9dc72fc03e9d386c2c4770973"
     },
     "throw": {
       "key": "e51d49045730470e",

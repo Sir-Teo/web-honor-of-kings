@@ -47,7 +47,7 @@ class Action:
         offset += 4
         for _ in range(args):
             offset += 4+integer(raw, offset)
-            size = {0x72f31961: 12, 0x7a7225b8: 4}[integer(raw, offset)]
+            size = {0x72f31961: 12, 0x7a7225b8: 4, 0x798c7be8: 16}[integer(raw, offset)]
             offset += 4+size
         self.duration = integer(raw, offset)
         count = integer(raw, offset+5)
@@ -60,9 +60,9 @@ class Action:
             offset += size
         assert raw[offset:] == b'\x34\x12\x00\x00'
 
-    def events(self, kind):
+    def events(self, kind, bindings=None):
         for tag, track in self.tracks:
-            if tag != kind or track[0] != 0:
+            if tag != kind or track[0] != 0 or integer(track, 1) == 0:
                 continue
             assert integer(track, 1) == 1
             # Some effects have separate copies for each side.
@@ -76,7 +76,11 @@ class Action:
                 for _ in range(fields):
                     key, size = unpack_from('<BI', track, offset)
                     offset += 5
-                    assert track[offset] == 0 and key not in values
+                    assert key not in values
+                    if bindings and key in bindings:
+                        assert track[offset] == 1 and text(track[offset+1:offset+size]) == bindings[key]
+                    else:
+                        assert track[offset] == 0
                     values[key] = track[offset+1:offset+size]
                     offset += size
                 yield at, duration, values
@@ -219,6 +223,40 @@ def blowfish_grenade(cast, field):
     return dict(release=draw, flight=flight, radius=integer(shape[21], 0))
 
 
+def suppressive_fire(cast, shot):
+    path = 'Prefab_Characters/Prefab_Hero/112_GongShuBan/skill/A5B1.xml'
+    releases = []
+    for at, _, p in cast.events(LAUNCH):
+        assert text(p[3]) == text(p[10]) == path
+        releases.append(at)
+    (recovery, span, _), = cast.events(0x0d544a85)
+    assert len(releases) == 3 and releases[-1] < recovery and span == 0
+
+    def rectangle(action, start):
+        # The first shape is the default. Subsequent conditional tracks
+        # on the parent can extend the lane for special modes.
+        at, _, spawn = next(action.events(0xb0bf3fe9))
+        t, _, shape = next(action.events(SHAPE))
+        assert at == t == start and integer(spawn[0], 0) == integer(shape[0], 0) == 2
+        assert integer(shape[1], 0) == 0
+        width, _, depth = unpack_from('<iii', shape[3])
+        return width, depth, integer(spawn[26], 8)
+
+    (start, duration, motion), = shot.events(MOTION, {4: '_BulletDir'})
+    assert start == 0 and integer(motion[0], 0) == 2 and 4 in motion
+    contacts = list(shot.events(CONTACT))
+    assert all((at, d, integer(p[0], 0)) == (0, duration, 2) for at, d, p in contacts)
+    assert [integer(p[k], 0) for _, _, p in contacts for k in (88, 89) if k in p] == [
+        112042, 112041, 112041]
+    width, depth, offset = rectangle(shot, 0)
+    travel = integer(motion[16], 0)
+    # Sweeping the child through its full path must cover the parent's lane.
+    assert depth == 2*offset
+    assert rectangle(cast, releases[0]) == (width, depth+travel, offset+travel//2)
+    return dict(releases=releases, recovery=recovery, width=width, depth=depth,
+                offset=offset, travel=travel, speed=integer(motion[22], 0))
+
+
 def luban():
     attacks = {}
     releases = set()
@@ -230,6 +268,8 @@ def luban():
         attacks[f'a{index}'] = action.source
         releases.add(time)
     attack_release, = releases
+    suppress = Action('33dce97101a5eb6a')
+    shot = Action('20e8a9ddd23d6953')
     throw = Action('e51d49045730470e')
     grenade = Action('f6f13337844eb66c')
     launcher = Action('a38221ca91525c07')
@@ -266,11 +306,13 @@ def luban():
     assert shell[0]+shell[1] == delay
     return dict(attackRelease=attack_release,
                 attackLock=[attack_lock(throw), attack_lock(launcher), attack_lock(cast)],
+                strafe=suppressive_fire(suppress, shot),
                 grenade=blowfish_grenade(throw, grenade),
                 cannon=dict(release=draw, **rocket),
                 air=dict(offset=offset, speed=speed, radius=integer(radius[11], 0),
                          duration=search[1], release=shell[0], delay=delay, blast=integer(area[11], 0)),
-                sources=dict(**attacks, throw=throw.source, grenade=grenade.source,
+                sources=dict(**attacks, suppress=suppress.source, shot=shot.source,
+                             throw=throw.source, grenade=grenade.source,
                              launcher=launcher.source, missile=missile.source,
                              alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
