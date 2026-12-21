@@ -4,6 +4,7 @@ import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
 import {stackReadout} from './passive-details.js'
 import {items} from './equipment.js'
+import {pickupRemaining} from './roaming.js'
 import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
 import {shadowRemaining,shadowInfo} from './gao.js'
@@ -77,6 +78,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   function gear(base,upgrade){
     return itemIndex.get(upgrade&&p.bag.some(i=>items[i]?.id===upgrade)?upgrade:base)
+  }
+  if(p.roam?.tier===3&&pickupRemaining(p)){
+    const end=g.roaming[p.team].retrieveAt
+    if(end>t)add('retrieveCoin','Coin '+left(end),{
+      name:'Guerrilla',icon:itemIndex.get(p.roam.id).icon,
+      detail:'Bring one unclaimed minion coin to you every 10s while alive. '+pickupRemaining(p)+' gold left to collect.'
+    },end)
   }
   const penalty=towerPenalty(g,p)
   if(penalty)add('towerPenalty','Damage dealt −'+protectionPercent(penalty),

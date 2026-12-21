@@ -256,3 +256,60 @@ test('a team can lose and repurchase its only gem without collecting missed paym
   at(63)
   assert.equal(p.xp,10)
 })
+
+test('tier three retrieves one unclaimed coin per ten seconds from upgrade, after nearby pickups',()=>{
+  const {g,p,at}=setup(1714),side=g.roaming[0]
+  const drop=(gold,x=85,until=80)=>side.drops.push({x,y:50,gold,start:g.time,until})
+  drop(21,85,15)
+  drop(17)
+  drop(24)
+  at(5)
+  assert.ok(purchase(p,indexOf(1724)))
+  assert.equal(side.retrieveAt,15)
+  at(14.999)
+  assert.ok(!p.collected)
+  drop(20,51)
+  const gold=p.gold
+  at(15-1e-12)
+  at(15)
+  assert.equal(p.gold-gold,37)
+  assert.equal(p.collected,37)
+  assert.deepEqual(side.drops.map(d=>d.gold),[24])
+  const fx=g.fx.filter(f=>f.retrieved)
+  assert.equal(fx.length,1)
+  assert.equal(fx[0].p.x,p.x)
+  assert.equal(fx[0].text,'+17g')
+  p.hp=0
+  at(25)
+  p.hp=p.max
+  at(26)
+  assert.equal(p.collected,37)
+  p.collected=590
+  drop(45)
+  at(35)
+  assert.equal(p.collected,600)
+  at(45)
+  assert.deepEqual(side.drops.map(d=>d.gold),[45])
+  assert.ok(sell(p,0))
+  assert.equal(side.retrieveAt,undefined)
+})
+
+test('retrieval stays on a single clock across holders and empty intervals never bank coins',()=>{
+  const {g,p,a,at}=setup(1724),side=g.roaming[0]
+  at(11)
+  a.gold=9000
+  assert.ok(purchase(a,indexOf(1721)))
+  assert.equal(a.roam.tier,3)
+  for(let i=0;i<3;i++)side.drops.push({x:80,y:50,gold:21,until:41,start:11})
+  at(19.99)
+  assert.equal(side.drops.length,3)
+  at(20)
+  assert.equal(a.collected,21)
+  assert.equal(side.retrieveAt,30)
+  assert.ok(sell(a,0))
+  at(20)
+  assert.ok(!p.collected)
+  at(30)
+  assert.equal(p.collected,21)
+  assert.equal(side.drops.length,1)
+})

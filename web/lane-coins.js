@@ -35,7 +35,7 @@ export async function laneCoins(scene,g){
       mesh.matrixWorldNeedsUpdate=true
     }
     if(pickupRemaining(player))for(const drop of g.roaming[player.team].drops)place(drop,drop.start,false)
-    if(!reduced)for(const fx of g.fx)if(fx.lastHit&&g.time-fx.start<.85)place(fx.p,fx.start,true)
+    if(!reduced)for(const fx of g.fx)if((fx.lastHit||fx.retrieved)&&g.time-fx.start<.85)place(fx.p,fx.start,true)
     pool.finish()
   }
 }

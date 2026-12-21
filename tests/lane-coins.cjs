@@ -43,7 +43,7 @@ async function run(){
             this.wave=Infinity
             const p=this.player
             Object.assign(p,{x:50,y:50,gold:10000})
-            window.buyRoam=()=>purchase(p,indexOf(1714))
+            window.buyRoam=(id=1714)=>purchase(p,indexOf(id))
             window.creep=(x,y,lane)=>Object.assign(this.add(1,'minion',{x,y},120,0,1),{
               skin:'wizard1',lane,reward:waveReward('wizard',lane,10),stun:0
             })
@@ -94,6 +94,24 @@ async function run(){
       })
       await p.waitForFunction(()=>clock>=hold)
       assert.ok(await p.evaluate(()=>game.roaming[0].drops.length===1&&coins().length===0))
+      assert.ok(await p.evaluate(()=>{
+        if(!buyRoam(1724))return false
+        const side=game.roaming[0]
+        if(Math.abs(side.retrieveAt-game.time-10)>1e-6)return false
+        // Run to the last second of the cooldown without waiting on rendering.
+        window.hold=side.retrieveAt-.45
+        while(game.time<hold)game.tick(1/30)
+        return true
+      }))
+      const timer='#buffs [data-effect="retrieveCoin"]'
+      await p.waitForSelector(timer)
+      assert.equal(await p.getAttribute(timer,'data-timer'),'1s')
+      await p.evaluate(()=>window.hold=game.roaming[0].retrieveAt+.32)
+      await p.waitForFunction(()=>clock>=hold&&game.player.collected===474)
+      assert.equal(await p.getAttribute(timer,'data-timer'),'10s')
+      assert.equal(await p.evaluate(()=>game.roaming[0].drops.length),0)
+      assert.equal(await p.evaluate(()=>coins().length),reduced?0:1)
+      await capture('retrieve')
       assert.deepEqual(errors,[])
       console.log(width,height,'Side lane icons, last hit, roaming coin, pickup and cleanup OK')
       await p.close()

@@ -102,6 +102,7 @@ const acts=[
   {name:'Rally',cd:90,text:'Accelerate nearby allies for 5s. Hero combat reduces the boost to 20%.'},
   {name:'Mirror Domain',cd:75,text:'Reveal and slow enemies nearby, dealing 3% of current HP four times. Recover 75% of cooldown on a miss.'}
 ]
+export const retrieveInterval=10
 function roamGear(id,recipe,active){
   const tier=active?3:id===1701?1:2
   const aura=tier===1?'':(active?recipe[0]:id)===1711?'Agility':'Guardian'
@@ -109,9 +110,11 @@ function roamGear(id,recipe,active){
   const amount=tier===3?6:5
   const note=(aura?aura+' aura · '+effect+' Half effect for nearby allies. ':'')+
     'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'
+  const coins=aura?' Collect dropped minion gold up to '+(tier===3?600:450)+'.'+
+    (tier===3?' Bring one dropped coin to you every '+retrieveInterval+'s.':''):''
   const skill=acts[active]
   const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
-  return {id,tier,aura,skill,note:note+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
+  return {id,tier,aura,skill,note:note+coins+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
 }
 
 function jungleGear(id){
@@ -217,6 +220,11 @@ function equip(u,bag){
     elect(group,u)
   }
   u.ownedRoam=held
+  if(group&&(held||group.side.retrieveAt!=null)){
+    // A swap or a change in the lowest-wealth holder keeps the team's clock.
+    if(held?.tier===3)group.side.retrieveAt??=(u.roamClock||0)+retrieveInterval
+    else if(![...group.holders].some(h=>h.ownedRoam?.tier===3))group.side.retrieveAt=undefined
+  }
   applyGear(u,bag)
 }
 

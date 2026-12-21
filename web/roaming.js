@@ -1,4 +1,4 @@
-import {wealth,roamOwner} from './equipment.js'
+import {wealth,roamOwner,retrieveInterval} from './equipment.js'
 import {dist,restore} from './kits.js'
 import {clearLine} from './nav.js'
 import {endRecall} from './wukong.js'
@@ -37,7 +37,7 @@ export function nearbyGold(g,u){
   let best,limit=6
   for(const drop of g.roaming[u.team].drops){
     const gap=dist(u,drop)
-    if(gap<=2||gap>limit||drop.until<=g.time||!clearLine(u,drop))continue
+    if(gap<=2||gap>limit||drop.until<=g.time+1e-8||!clearLine(u,drop))continue
     if(g.defenses.some(d=>d.hp&&d.team!==u.team&&dist(d,drop)<d.range+1.2))continue
     best=drop
     limit=gap
@@ -45,20 +45,27 @@ export function nearbyGold(g,u){
   return best
 }
 
+function collectCoin(g,h,drop,retrieved=false){
+  const amount=Math.min(drop.gold,pickupRemaining(h))
+  if(amount<=0)return false
+  h.gold+=amount
+  h.collected=(h.collected||0)+amount
+  if(h===g.player){
+    g.cue(h,'gold')
+    const at=retrieved?h:drop
+    const fx=g.effect('gold',at,at,'#ffdf79',1.2,1,'+'+amount+'g')
+    fx.curve='roamGold'
+    fx.retrieved=retrieved
+  }
+  return true
+}
+
 function collectGold(g,team,side){
   side.drops=side.drops.filter(drop=>{
-    if(drop.until<=g.time)return false
+    if(drop.until<=g.time+1e-8)return false
     for(const h of g.heroes){
       if(h.team!==team||!h.hp||!h.roam?.aura||dist(h,drop)>2)continue
-      const amount=Math.min(drop.gold,pickupRemaining(h))
-      if(amount<=0)continue
-      h.gold+=amount
-      h.collected=(h.collected||0)+amount
-      if(h===g.player){
-        g.cue(h,'gold')
-        g.effect('gold',drop,drop,'#ffdf79',1.2,1,'+'+amount+'g').curve='roamGold'
-      }
-      return false
+      if(collectCoin(g,h,drop))return false
     }
     return true
   })
@@ -172,6 +179,15 @@ export function roamTick(g,dt){
     if(side.drops.length){
       collectGold(g,team,side)
       owner=roamOwner(side)
+    }
+    // Resolve walking pickups and expiry first. Bring one oldest remaining
+    // drop into pickup range. Missed pulses never bank a second collection.
+    if(t+1e-8>=side.retrieveAt){
+      side.retrieveAt+=retrieveInterval*(1+Math.floor((t+1e-8-side.retrieveAt)/retrieveInterval))
+      if(owner?.hp&&owner.roam.tier===3&&side.drops.length&&collectCoin(g,owner,side.drops[0],true)){
+        side.drops.shift()
+        owner=roamOwner(side)
+      }
     }
     if(!owner)continue
     // Re-rank after each payment, including when stepping over several
