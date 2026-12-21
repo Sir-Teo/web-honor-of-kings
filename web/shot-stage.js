@@ -70,7 +70,7 @@ export function shotFraming(id,index,aspect,turn,scale,progress,base,extension=0
 
 // Match offsets include the 1.25 battlefield scale. Shorten the flight in
 // the viewer so the shot remains visible when the model is turned sideways.
-export function previewShots(id,index,t,span,place,facing,impacts,reduced,contacts,extension=0,valiant=false){
+export function previewShots(id,index,t,span,place,facing,assets,reduced,contacts,extension=0,valiant=false){
   const strike=strikes[id]?.[index]
   if(strike){
     const [frame,x,y,z]=strike
@@ -90,7 +90,7 @@ export function previewShots(id,index,t,span,place,facing,impacts,reduced,contac
     const x=-side/1.25+spread,y=height/1.25+spread*.44+(1.1-height/1.25)*p*.45
     const z=forward/1.25+p*1.95*span
     if(age>=duration){
-      if(id===169&&!offset)impacts?.preview('basic',x,y,z,age-duration,.44*span,reduced)
+      if(id===169&&!offset)assets.impacts?.preview('basic',x,y,z,age-duration,.44*span,reduced)
       if(!barrage)contacts?.draw(id,age-duration,x,y,z,index+offset+delay,reduced,.42*span)
       return
     }
@@ -102,17 +102,12 @@ export function previewShots(id,index,t,span,place,facing,impacts,reduced,contac
     }else if(id===152){
       shot('bolts',triple?1.12:.94,Math.PI/2)
     }else if(id===174){
-      const size=delay?.71:.92
-      shot('bolt',size)
-      shot('glow',size).scale.z*=1.6
+      const distance=1.95*span
+      assets.bolt(x,y,z,age,p*distance,facing,0,(1.1-height/1.25)*.45,distance,.8,k,reduced)
     }else if(id===142){
       shot('balls',1.95).rotateZ(age*11)
     }else if(id===110){
-      shot('dart',.44)
-      if(age<.23){
-        const ring=place('release',-side/1.25,height/1.25,forward/1.25,.42+age*3,1-age/.23,0)
-        ring.rotateZ(age*4)
-      }
+      assets.formation.previewDart(x,y,z,k)
     }else if(id===112){
       shot('basic',barrage?.082:.057,-Math.PI/2)
     }else if(id===106){

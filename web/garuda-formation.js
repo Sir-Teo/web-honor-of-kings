@@ -56,6 +56,7 @@ export async function formationLayers(scene,data,feathers,low,teams){
     if(frame[11]){
       const k=reduced?scale:scale*size
       const central=layer('dart',pose.dart,pose.base,x,z,k,dart,reduced?pose.dart.p[1]:height)
+      central.material.color.setRGB(1.65,3.2,1.15)
       const wings=layer('blades',pose.blades,pose.base,x,z,k,blades)
       if(!reduced){
         central.rotateZ(t*pose.dart.spin*Math.PI/180)
@@ -83,9 +84,18 @@ export async function formationLayers(scene,data,feathers,low,teams){
     sprite.material.color.copy(tint)
     sprite.material.opacity=.8
   }
+  // The menu uses the same piercing feather as battle. Share the
+  // formation's pool so switching between previews retires the old dart.
+  function previewDart(x,y,z,alpha){
+    const mesh=pools.dart.take(alpha)
+    mesh.position.set(x,y,z)
+    mesh.rotation.set(0,0,0)
+    mesh.scale.set(.44,.44,.57)
+    mesh.material.color.setRGB(1.65,2.25,1.15)
+  }
   function finish(){
     for(const pool of Object.values(pools))pool.finish()
     glow.finish()
   }
-  return {draw,burst,shield,finish}
+  return {draw,burst,shield,previewDart,finish}
 }

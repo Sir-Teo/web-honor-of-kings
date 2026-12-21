@@ -208,6 +208,28 @@ async function run(){
       assert.equal(await p.evaluate(()=>windState(battle.scene).outer),2)
       await step(7)
       assert.equal(await p.evaluate(()=>windState(battle.scene).opacity),0)
+      // Protecting Winds guarantees the extra crossbow. Advance to a
+      // moment when the left bolt is one sheet cell ahead of the right.
+      const ticks=await p.evaluate(()=>{
+        const u=game.player,v=game.heroes[5]
+        Object.assign(v,{x:u.x+7,y:u.y})
+        game.attack(u,v)
+        const shots=game.shots.filter(s=>s.u===u&&s.launch)
+        if(shots.length!==2)throw Error('Expected both bows to fire')
+        const at=Math.min(...shots.map(s=>s.launch.at))
+        return Math.ceil((at-game.time+.09)*30)
+      })
+      await step(ticks)
+      const cells=await p.evaluate(()=>{
+        const count=name=>battle.scene.children.filter(m=>m.visible&&m.name===name)
+        const rays=count('Ray_a_0022')
+        return {arrows:count('ms_jian_zhuli_001').length,halo:count('Glow_h_0000').length,
+          offsets:rays.map(m=>m.material.map.offset.x).sort()}
+      })
+      assert.deepEqual(cells,{arrows:0,halo:high?0:2,offsets:reduced?[0,0]:[0,.5]})
+      await capture('basic')
+      const clearBasic=await step(12)
+      assert.ok(!clearBasic.active&&!clearBasic.halo)
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,quality,canvas?'Canvas':'WebGL','Protecting Winds, Oak Bolt and Vaulting Shot previews, releases and trails passed')

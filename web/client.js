@@ -539,6 +539,8 @@ function draft(library=false,setup){
     const bladePhase=pick.id===153&&preview&&skillSlot===2&&!reduced.matches?
       Math.max(0,Math.min(1,followUps?.length?progress:(.94-t)*2)):0
     const blades=bladePhase*bladePhase*(3-2*bladePhase)
+    const crossbow=pick.id===174&&attacking&&!reduced.matches?
+      Math.max(0,Math.min(1,progress*8,(1-progress)*5)):0
     const winds=pick.id===174&&skillSlot===1&&t<windsDuration
     const windTilt=winds?(reduced.matches?1:Math.max(0,Math.min(1,t*5,(windsDuration-t)*3))):0
     const goldHeight=pick.id===110?garudaHeight(skillSlot,t,stageHeight,reduced.matches):undefined
@@ -554,7 +556,7 @@ function draft(library=false,setup){
     const ice=pick.id===152&&icePreview(skillSlot,t)
     const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam&&!gold&&!winds
     const portrait=expanded||sword||atRest&&!armored
-    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*oak
+    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*(oak+crossbow)
     const slot=preview||arthurField||airSupport||ice||slam||gold||winds?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame

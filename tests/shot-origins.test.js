@@ -75,9 +75,8 @@ test('the delayed bolt leaves the right hand at the playback rate of the attack'
     assert.ok(position.distanceTo(new Vector3(x,y,z))<.01,'attack duration '+duration)
     if(duration===47/30){
       const bolts=[]
-      previewShots(174,3,at+1e-9,1,(key,x,y,z)=>{
-        if(key==='bolt')bolts.push(new Vector3(-x,y,z).multiplyScalar(1.25))
-        return {scale:new Vector3()}
+      previewShots(174,3,at+1e-9,1,null,null,{
+        bolt(x,y,z){bolts.push(new Vector3(-x,y,z).multiplyScalar(1.25))}
       })
       assert.equal(bolts.length,2)
       assert.ok(position.distanceTo(bolts[1])<.01)

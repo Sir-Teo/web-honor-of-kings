@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const names={
   106:'meteor',109:'ms_CPgt_wlt_124',110:'110_jialouluo_spell01_yu4_Mid',
   112:'chongjibo_van_01',118:'ms_CPgt_zy_010',142:'yanqiu_van_01',152:'fangpian_van_03',
-  169:'jian_dr_02',174:'ms_jian_zhuli_001',184:'plane_ryan_008'
+  169:'jian_dr_02',174:'Ray_a_0022',184:'plane_ryan_008'
 }
 async function run(){
   const browser=await launchBrowser()
@@ -21,6 +21,10 @@ async function run(){
         const body=(await response.text()).replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
           .replace('renderer.render(scene,camera)',`
             renderer.render(scene,camera)
+            window.cells=()=>model.children.filter(m=>m.name==='Ray_a_0022'&&m.visible).map(m=>{
+              const {offset,repeat}=m.material.map
+              return [offset.x,offset.y,repeat.x,repeat.y]
+            })
             window.edge=name=>{
               const point=model.position.clone()
               let edge=0
@@ -94,6 +98,9 @@ async function run(){
           if(double)await check(.02,1)
           await check(.19,id===169&&index===1||id===152&&index===3?3:double||burst?2:1)
           if(process.env.CAPTURE&&index===frames.length-1)await p.screenshot({path:'.work/shot-'+width+'-'+id+'.jpg'})
+          if(double){
+            assert.deepEqual(await p.evaluate(()=>cells()),[[0,.5,.5,.25],[.5,.75,.5,.25]])
+          }
           if(burst){
             await check(.46,2)
             await check(.64,2)

@@ -366,7 +366,7 @@ export async function stageEffects(body,id,quality){
       }
       else{
         body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
-        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets.impacts,reduced?.matches,contacts,axeExtension,valiant)
+        previewShots(id,attackIndex,t,Math.min(1,aspect),place,rotation,assets,reduced?.matches,contacts,axeExtension,valiant)
       }
     }
     if(fan)fan(slot===0?t:-1,aspect,reduced?.matches)
