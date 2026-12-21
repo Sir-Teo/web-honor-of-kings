@@ -20,10 +20,10 @@ test('quick buy offers distinct components in recipe order and stops at an affor
     assert.deepEqual(offers[0]??null,recommend(p,ids))
     return offers.map(o=>[items[o.i].id,o.cost])
   }
-  assert.deepEqual(choices(249,1124),[])
-  assert.deepEqual(choices(299,1124),[[1111,250]])
-  assert.deepEqual(choices(300,1124),[[1111,250],[1218,300]])
-  assert.deepEqual(choices(300,1121),[[1111,250]])
+  assert.deepEqual(choices(274,1124),[])
+  assert.deepEqual(choices(299,1124),[[1111,275]])
+  assert.deepEqual(choices(300,1124),[[1111,275],[1218,300]])
+  assert.deepEqual(choices(300,1121),[[1111,275]])
   assert.deepEqual(choices(760,1124),[[1124,760]])
   assert.equal(preorder(p,1231),true)
   assert.deepEqual(choices(300,1124),[[1211,275],[1311,300]])
@@ -67,8 +67,8 @@ test('two swords combine at full inventory with exact credit and no double count
   for(const i of [1,1,1,2,3,4])assert.ok(purchase(p,i))
   assert.equal(purchase(p,6),false)
   const sword=indexOf(1121)
-  assert.equal(quote(p,sword).cost,350)
-  p.gold=349
+  assert.equal(quote(p,sword).cost,300)
+  p.gold=299
   assert.equal(purchase(p,sword),false)
   assert.deepEqual(p.bag,[1,1,1,2,3,4])
   p.gold++
@@ -81,6 +81,38 @@ test('two swords combine at full inventory with exact credit and no double count
   assert.equal(p.atk,p.hero.atk+20)
   assert.equal(sell(p,4),false)
 })
+test('Bloodweeper credits both branches once and costs 2,000 gold even when built in stages',()=>{
+  for(const [id,price] of [[1111,275],[1112,300],[1114,300]]){
+    const p=shopper()
+    p.gold=price-1
+    assert.equal(purchase(p,indexOf(id)),false)
+    p.gold++
+    assert.ok(purchase(p,indexOf(id)))
+    assert.equal(p.gold,0)
+  }
+  for(const staged of [true,false]){
+    const p=shopper(),blood=indexOf(1132)
+    p.gold=2000
+    assert.equal(quote(p,blood).cost,2000)
+    if(staged){
+      for(const id of [1111,1111,1114,1311])assert.ok(purchase(p,indexOf(id)))
+      assert.equal(quote(p,blood).cost,850)
+      for(const [id,price] of [[1158,225],[1122,185]]){
+        assert.equal(quote(p,indexOf(id)).cost,price)
+        assert.ok(purchase(p,indexOf(id)))
+      }
+      assert.equal(quote(p,blood).cost,440)
+    }
+    assert.ok(purchase(p,blood))
+    assert.equal(p.gold,0)
+    assert.deepEqual(p.bag,[blood])
+    assert.equal(p.atk,p.hero.atk+80)
+    assert.equal(p.drain,.25)
+    assert.ok(sell(p,0))
+    assert.equal(p.gold,1200)
+  }
+})
+
 test('boots upgrade in place and reject duplicates',()=>{
   const p=shopper()
   assert.ok(purchase(p,0))
@@ -166,7 +198,7 @@ test('invalid saved gear and duplicate boots fall back to the role build',()=>{
 test('Shadow Ripper credits both intermediate recipes and grants stats once',()=>{
   const u=shopper()
   for(const id of [11110,1112,1111,1113])assert.ok(purchase(u,indexOf(id)))
-  assert.equal(quote(u,indexOf(1136)).cost,2040-300-290-250-300)
+  assert.equal(quote(u,indexOf(1136)).cost,2040-300-300-275-300)
   assert.ok(purchase(u,indexOf(1123)))
   assert.ok(purchase(u,indexOf(1116)))
   assert.equal(quote(u,indexOf(1136)).cost,460)
@@ -179,13 +211,13 @@ test('Shadow Ripper credits both intermediate recipes and grants stats once',()=
 test('a preorder reserves Quick Buy for one item and then resumes the saved plan',()=>{
   const p=shopper(),plan=[1411]
   assert.ok(preorder(p,1121))
-  for(const [gold,id,cost] of [[300,1111,250],[250,1111,250],[350,1121,350],[250,1411,250]]){
+  for(const [gold,id,cost] of [[300,1111,275],[275,1111,275],[300,1121,300],[250,1411,250]]){
     p.gold=gold
     const offer=recommend(p,plan)
     assert.deepEqual(offer,{i:indexOf(id),cost})
     assert.ok(purchase(p,offer.i))
     if(id===1111){
-      p.gold=249
+      p.gold=274
       assert.equal(recommend(p,plan),null)
     }
   }
@@ -290,7 +322,7 @@ test('bots buy affordable components in combat and combine them while retreating
   assert.deepEqual(u.bag.map(i=>items[i].id),[1111,1411,1311])
   assert.equal(u.gold,0)
   assert.equal(u.buildStep,2)
-  u.gold=210
+  u.gold=185
   u.hp=1
   g.time+=.5
   g.bot(u,1/30)

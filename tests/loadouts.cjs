@@ -65,7 +65,7 @@ async function run(){
       await p.waitForFunction(()=>window.game)
       assert.equal(await p.evaluate(()=>game.player.common),'execute')
       assert.equal(await p.evaluate(()=>game.player.arcana[0]),10)
-      assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 250/)
+      assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)
       assert.deepEqual(errors,[])
       console.log(width,height,'Loadout changes, cancel, reload and battle OK')
       await p.close()

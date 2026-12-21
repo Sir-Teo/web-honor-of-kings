@@ -20,14 +20,14 @@ async function run(){
           window.g=this
           this.settings.autoBuy=true
           this.player.preorder=1124
-          this.player.gold=550
+          this.player.gold=575
           tick.call(this,.01)
         }
       })
       await press('.confirm button')
       await p.waitForSelector('#quickAlt.ordered')
       await p.waitForSelector('#quick[data-seconds]')
-      assert.equal(await p.getAttribute('#quick','aria-label'),'Buy Iron Sword for 250 gold')
+      assert.equal(await p.getAttribute('#quick','aria-label'),'Buy Iron Sword for 275 gold')
       assert.equal(await p.getAttribute('#quickAlt','aria-label'),'Buy Origin Crystal for 300 gold')
       assert.equal(await p.getAttribute('#quickAlt','data-seconds'),null)
       const covered=await p.evaluate(()=>{
@@ -65,7 +65,7 @@ async function run(){
       await p.waitForFunction(()=>g.player.bag.length===1)
       assert.equal(await p.evaluate(()=>g.player.autoOrder),null)
       assert.ok(!(await p.isVisible('#quickAlt')))
-      assert.equal(await p.innerText('#shop b'),'250')
+      assert.equal(await p.innerText('#shop b'),'275')
       if(!touch){
         // A new quote appears under the pointer between press and release.
         const r=await p.locator('#quick').boundingBox()
@@ -75,13 +75,13 @@ async function run(){
         await p.waitForSelector('#quick[aria-label*="Meteor"]')
         await p.mouse.up()
         assert.equal(await p.evaluate(()=>g.player.bag.length),1)
-        await p.evaluate(()=>g.player.gold=250)
+        await p.evaluate(()=>g.player.gold=275)
         await p.waitForSelector('#quick[aria-label*="Iron Sword"]')
         await p.keyboard.press('v')
       }else await press('#quick')
       await p.waitForFunction(()=>g.player.bag.length===2)
-      await p.evaluate(()=>g.player.gold=210)
-      await p.waitForSelector('#quick[aria-label="Buy Meteor for 210 gold"]')
+      await p.evaluate(()=>g.player.gold=185)
+      await p.waitForSelector('#quick[aria-label="Buy Meteor for 185 gold"]')
       assert.ok(!(await p.isVisible('#quickAlt')))
       await press('#quick')
       await p.waitForFunction(()=>!g.player.preorder&&g.player.bag.length===1)
@@ -89,7 +89,7 @@ async function run(){
         const {items}=await import('./equipment.js')
         return g.player.buildLog.map(b=>[items[b.item].id,b.gold])
       })
-      assert.deepEqual(receipt,[[1218,-300],[1111,-250],[1124,-210]])
+      assert.deepEqual(receipt,[[1218,-300],[1111,-275],[1124,-185]])
       await p.evaluate(async()=>{
         const {preorder,purchase,indexOf}=await import('./equipment.js')
         const player=g.player

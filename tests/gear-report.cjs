@@ -49,17 +49,17 @@ async function run(){
         await key('Enter')
         await key('b')
       }
-      await sent('Meteor · Need 310 gold')
+      await sent('Meteor · Need 285 gold')
       await shot('report')
       await advance()
       await press('#shop')
       await press('.equipment nav button:has-text("Physical")')
       await press('.goods article:has(img[src$="/1121.png"]) .gearLook')
-      assert.equal(await p.innerText('.gearMsg'),'Need 400 gold')
+      assert.equal(await p.innerText('.gearMsg'),'Need 375 gold')
       await shot('gear')
       if(touch)await press('.gearMsg')
       else await key('y')
-      await sent('Storm Sword · Need 400 gold')
+      await sent('Storm Sword · Need 375 gold')
       await press('#shop')
       await press('.inventory button')
       assert.equal(await p.isDisabled('.gearMsg'),true)
@@ -77,7 +77,7 @@ async function run(){
       await press('#shareSkill')
       await press('[data-radio-tab=history]')
       const history=await p.innerText('.radioHistory')
-      for(const msg of ['Meteor · Need 310 gold','Storm Sword · Need 400 gold','Iron Sword · Equipped'])assert.ok(history.includes(msg))
+      for(const msg of ['Meteor · Need 285 gold','Storm Sword · Need 375 gold','Iron Sword · Equipped'])assert.ok(history.includes(msg))
       await press('.radioClose')
       if(!touch){
         const center=async s=>{
@@ -91,7 +91,7 @@ async function run(){
         await p.evaluate(async()=>{
           const {advancePurchase}=await import('./equipment.js')
           const player=g.player
-          player.gold=510
+          player.gold=485
           const plan=[1121,1111,1212,1212,1212,1212]
           advancePurchase(player,plan,g.time)
           advancePurchase(player,plan,g.time+5)

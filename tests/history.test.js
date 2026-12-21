@@ -178,7 +178,7 @@ test('build history preserves duplicate components, actual gold changes, swaps a
   const log=restored.buildLog
   assert.deepEqual(log.map(e=>e.action),['buy','buy','upgrade','sell','buy','swap','buy','convert'])
   assert.deepEqual(log[1].bag,[1,1])
-  assert.deepEqual(log[2],{at:45,action:'upgrade',item:indexOf(1121),gold:-350,used:[1,1],bag:[indexOf(1121)]})
+  assert.deepEqual(log[2],{at:45,action:'upgrade',item:indexOf(1121),gold:-300,used:[1,1],bag:[indexOf(1121)]})
   assert.equal(log[3].gold,510)
   assert.equal(log[5].gold,0)
   assert.deepEqual(log.at(-1).bag,[indexOf(1423),indexOf(1349)])

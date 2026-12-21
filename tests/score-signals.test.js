@@ -55,7 +55,7 @@ test('team messages use live ally cooldowns, ultimate states, health, respawns a
   check('hero',/Reviving in 6s/)
   a.bag=[1];a.gold=1000
   check('item0',/Iron Sword/)
-  check('gold',/1,250 gold/)
+  check('gold',/1,275 gold/)
   assert.ok(!scoreSignal(g,a,'item1'))
 })
 

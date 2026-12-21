@@ -20,7 +20,7 @@ async function main(){
       await press('#play')
       await press('.confirm button')
       await p.waitForSelector('#quick')
-      assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 250/)
+      assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)
       if(hasTouch){
         const cdp=await p.context().newCDPSession(p)
         const center=async(selector,id)=>{

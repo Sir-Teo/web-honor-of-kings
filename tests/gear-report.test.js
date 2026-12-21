@@ -19,13 +19,13 @@ test('report the current build target after component credit, including fraction
   assert.ok(purchase(p,i))
   p.gold=200.9
   assert.equal(gearReport(g,i,true).state,'Equipped')
-  assert.equal(gearReport(g,i).state,'Need 50 gold')
+  assert.equal(gearReport(g,i).state,'Need 75 gold')
   assert.equal(gearReport(g,indexOf(1121),true),undefined)
-  assert.equal(nextGearReport(g).text,'Storm Sword · Need 400 gold')
+  assert.equal(nextGearReport(g).text,'Storm Sword · Need 375 gold')
   assert.ok(preorder(p,1124))
   assert.ok(shareSkill(g,'b'))
-  assert.deepEqual(g.teamMessages,[{at:0,sender:'You',image:items[indexOf(1124)].icon,text:'Meteor · Need 310 gold'}])
-  p.gold=510
+  assert.deepEqual(g.teamMessages,[{at:0,sender:'You',image:items[indexOf(1124)].icon,text:'Meteor · Need 285 gold'}])
+  p.gold=485
   assert.equal(nextGearReport(g).state,'Can buy now')
   assert.equal(shareSkill(g,'b'),false)
   assert.equal(shareSkill(g,'h'),false)
@@ -33,7 +33,7 @@ test('report the current build target after component credit, including fraction
   assert.ok(purchase(p,indexOf(1124)))
   assert.equal(nextGearReport(g).text,'Storm Sword · Need 850 gold')
   assert.equal(g.teamMessages.length,1)
-  assert.equal(g.teamMessages[0].text,'Meteor · Need 310 gold')
+  assert.equal(g.teamMessages[0].text,'Meteor · Need 285 gold')
   assert.ok(shareStatus(g,gearReport(g,indexOf(1124),true)))
   assert.equal(g.scoreMessage.text,'Meteor · Equipped')
 })
