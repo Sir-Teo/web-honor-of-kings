@@ -313,3 +313,35 @@ test('retrieval stays on a single clock across holders and empty intervals never
   assert.equal(p.collected,21)
   assert.equal(side.drops.length,1)
 })
+
+test('the 30 second aura limit belongs to each receiver and never delays the stats',()=>{
+  const {g,p,a,e,at}=setup(1714)
+  const other=g.heroes[2]
+  assert.equal(p.sharedAura,null)
+  assert.equal(e.sharedAura,null)
+  assert.equal(a.sharedAura,'Guardian')
+  assert.equal(a.sharedAuraAt,0)
+  Object.assign(other,{x:50,y:50})
+  at(1)
+  assert.equal(other.sharedAuraAt,1)
+  a.x=59
+  at(2)
+  assert.equal(a.sharedAura,null)
+  assert.equal(a.sharedAuraAt,null)
+  a.x=58
+  at(3)
+  assert.equal(a.auraDefense,18)
+  assert.equal(a.sharedAuraAt,null)
+  a.x=59
+  at(29.9)
+  a.x=58
+  at(30-1e-10)
+  assert.ok(Math.abs(a.sharedAuraAt-30)<1e-8)
+  at(62)
+  assert.equal(other.sharedAuraAt,1)
+  p.hp=0
+  at(63)
+  assert.equal(a.sharedAura,null)
+  assert.equal(a.auraDefense,0)
+  assert.equal(other.sharedAuraAt,null)
+})

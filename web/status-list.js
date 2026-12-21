@@ -79,6 +79,16 @@ export function statusList(g,{movement='Steer',castLock}={}){
   function gear(base,upgrade){
     return itemIndex.get(upgrade&&p.bag.some(i=>items[i]?.id===upgrade)?upgrade:base)
   }
+  if(p.hp&&p.sharedAura){
+    const guardian=p.sharedAura==='Guardian'
+    const item=itemIndex.get(guardian?1714:1711)
+    add('sharedAura',guardian?'Defense +'+Math.round(p.auraDefense):'Attack speed +'+p.auraSpeed+'%',{
+      name:item.name+' · Shared aura',icon:item.icon,
+      detail:guardian?
+        'Nearby ally grants +'+Math.round(p.auraDefense)+' physical and magic defense and restores '+Number((100*p.auraRegen).toFixed(2))+'% max HP every 5s.':
+        'Nearby ally grants +'+p.auraSpeed+'% attack speed and '+p.auraSpeed*.75+'% cooldown reduction and restores '+p.auraMana+' mana every 5s.'
+    },null)
+  }
   if(p.roam?.tier===3&&pickupRemaining(p)){
     const end=g.roaming[p.team].retrieveAt
     if(end>t)add('retrieveCoin','Coin '+left(end),{

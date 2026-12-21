@@ -322,3 +322,23 @@ test('seeking through the Fire Falcon sweep restores the warning, impact and for
   seek(32,0)
   assert.ok(!game.falcon.impact)
 })
+
+test('seeking a shared aura restores individual entry times and suppressed re-entry',async()=>{
+  const {purchase,indexOf}=await import('../web/equipment.js')
+  const {roamTick}=await import('../web/roaming.js')
+  const g=recording(),a=g.heroes[1]
+  Object.assign(a,{x:45,y:50,gold:5000})
+  assert.ok(purchase(a,indexOf(1711)))
+  for(const [t,x] of [[1,45],[2,57],[3,45],[30,57],[31,45],[33,45]]){
+    g.time=t
+    a.x=x
+    roamTick(g,0)
+    captureFrame(g)
+  }
+  const {game,seek}=replay(g)
+  for(const [t,kind,start] of [[31.6,'Agility',31],[2.5,null,null],[1.3,'Agility',1],[3.4,'Agility',null]]){
+    seek(t,0)
+    assert.equal(game.player.sharedAura,kind)
+    assert.equal(game.player.sharedAuraAt,start)
+  }
+})

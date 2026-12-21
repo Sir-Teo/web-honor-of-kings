@@ -11,6 +11,7 @@ import {areaEffects,areaSpells} from './area-effects.js'
 import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
 import {frostItemEffects} from './frost-items.js'
+import {roamAura} from './roam-aura.js'
 import {echoEffects} from './echo-effects.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
@@ -94,8 +95,15 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     }
     return Promise.all([next(),next()])
   }
-  let loadingFrost=false
+  let loadingFrost=false,loadingAura=false
   function draw(hidden,visible,models,reduced,aspect){
+    // Preload with the basic gem so the upgraded aura can play immediately.
+    // Replays carry the recipient's entry time without reconstructing gear.
+    if(!loadingAura&&game.heroes.some(u=>u.roam||u.sharedAura)){
+      loadingAura=true
+      load(['roamAura',roamAura]).catch(console.warn)
+    }
+    fx.roamAura?.(hidden,visible,displayPoint,reduced)
     // These items aren't equipped at spawn. Keep the existing field
     // fallback while their mobile tier loads or if the download fails.
     if(!loadingFrost&&game.heroes.some(u=>u.defenseItems?.has(13310)||u.defenseItems?.has(1336))){

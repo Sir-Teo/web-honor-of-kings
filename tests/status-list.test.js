@@ -254,3 +254,22 @@ test('charge labels stay on the exact percentage boundary after fractional ticks
     assert.equal(find(g,key),undefined)
   }
 })
+
+test('nearby ally auras show the actual shared stats and disappear outside the aura',()=>{
+  for(const [id,label,detail] of [
+    [1714,'Defense +18',/0.2% max HP/],[1711,'Attack speed +6%',/4.5% cooldown reduction/],
+    [1724,'Defense +33',/0.3% max HP/],[1721,'Attack speed +10%',/7.5% cooldown reduction/]
+  ]){
+    const g=new Match(hero(166)),p=g.player,a=g.heroes[1]
+    Object.assign(a,{x:p.x,y:p.y,gold:5000})
+    assert.ok(purchase(a,indexOf(id)))
+    roamTick(g,0)
+    const entry=find(g,'sharedAura')
+    check([entry])
+    assert.equal(entry.label,label)
+    assert.match(entry.detail,detail)
+    a.x+=9
+    roamTick(g,0)
+    assert.equal(find(g,'sharedAura'),undefined)
+  }
+})

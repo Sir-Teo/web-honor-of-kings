@@ -227,7 +227,19 @@ export function roamTick(g,dt){
       }
     }
   }
-  for(const h of g.heroes)if(h.hp){
+  for(const h of g.heroes){
+    // Signal entry on the receiving ally. Re-entering too soon still
+    // grants all stats, and remaining inside never retriggers the burst.
+    const aura=!h.hp||h.roam?.aura?null:h.auraDefense?'Guardian':h.auraSpeed?'Agility':null
+    if(aura!==h.sharedAura){
+      h.sharedAura=aura
+      h.sharedAuraAt=null
+      if(aura&&!(h.auraReady>t+1e-8)){
+        h.sharedAuraAt=t
+        h.auraReady=t+30
+      }
+    }
+    if(!h.hp)continue
     if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian,false)
     if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)
   }
