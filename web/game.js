@@ -2065,7 +2065,7 @@ export class Match{
           if(u.hp)u.levelAt=t
           refreshGear(u)
           if(u.hp)augurTick(this,u,0,true)
-          if(!u.points)u.autoAt=t+6
+          if(!u.points)u.autoAt=advanceTime(t,6)
           u.points++
           if(u===this.player)this.notice('Level '+u.level+' · Upgrade a skill')
 

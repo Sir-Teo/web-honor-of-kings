@@ -128,8 +128,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,aimOwner,mouseAim
   // Touch events can arrive after their timestamp's tick already ran.
   // Give them the next available tick without rewinding committed combat.
-  let castThrough=0
-  const simulationTime=()=>Math.max(last,castThrough)
+  let simulatedThrough=0
+  const simulationTime=()=>Math.max(last,simulatedThrough)
   const inputTime=e=>Math.max(e.timeStamp,clock.tickEnd(simulationTime(),0))
   const attackPointers=new Map(),held=new Set(),skills=[...root.querySelectorAll('.spell')]
   const skillImages=skills.map(b=>b.querySelector('img'))
@@ -476,6 +476,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(liveMenu)closeMenu()
     paused=true
     clock.pause()
+    simulatedThrough=0
     awake.stop()
     radio.stop()
     clear()
@@ -526,14 +527,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     button.onclick=()=>{if(!paused&&summon(g,p,i))summonPanel.hidden=true}
     button.onpointerup=secondaryTap
   })
-  const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,()=>paused)
+  const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,beforeCommand)
   function shop(){
     // Keep a route to a ground destination, but release held combat inputs
     // while focus belongs to the shop. Practice still freezes the field.
     if(g.practice)pauseMatch()
     else clear(true)
     liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
-      liveClock:!g.practice&&matchTime,onClose:()=>{refreshShop();resume()}})
+      liveClock:!g.practice&&matchTime,beforeCommand,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{
     e.preventDefault()
@@ -860,7 +861,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
   upgrades.forEach((b,i)=>{
-    b.onclick=()=>{if(!paused)g.upgrade(p,i)}
+    b.onclick=e=>{if(beforeCommand(e))g.upgrade(p,i)}
     b.onpointerup=secondaryTap
   })
   const commonButton=$("#common")
@@ -1194,7 +1195,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(settings.advanced&&(k==='z'||k==='c'))attacks.record(inputTime(e),heldAttack(),k==='z'?'minion':'tower')
     if(k===' '||settings.advanced&&(k==='z'||k==='c'))g.input.bufferedSkill=null
-    if(['1','2','3'].includes(k))g.upgrade(p,Number(k)-1)
+    if(['1','2','3'].includes(k)&&beforeCommand(e))g.upgrade(p,Number(k)-1)
     if(!summonPanel.hidden&&['4','5','6'].includes(k))laneButtons[Number(k)-4].click()
     if(k==='l'&&settings.portraits)portraits.cycle()
     if(k==='x'){
@@ -1204,7 +1205,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       precision.clear();g.stopAttacks();stopAim()
     }
     if(k==='b')shop()
-    if(k==='v')buyOffer(e.shiftKey?1:0)
+    if(k==='v')buyOffer(e.shiftKey?1:0,e)
     utilities.get(k)?.(e)
     if(k==='tab')live.press(e.shiftKey)
     if(k==='shift')live.shift(true)
@@ -1352,24 +1353,25 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(steps>=normalBatch)clock.measured(steps,performance.now()-batchStart)
   }
 
-  // Do not spend mana or test readiness against the previous draw. Let
-  // queued movement and attacks resolve first, including during a hold.
-  function beforeCast(e){
-    if(paused||g.winner!==null||!p.hp)return false
+  // Resolve queued movement, attacks and income before spending resources.
+  // Gear and skill points are available even while waiting to respawn.
+  function beforeCommand(e){
+    if(paused||g.winner!==null)return false
     const prior=simulationTime(),at=inputTime(e)
-    const steps=clock.beforeCast((at-prior)/1000)
-    castThrough=Math.max(prior,at)
+    const steps=clock.beforeCommand((at-prior)/1000)
+    simulatedThrough=Math.max(prior,at)
     if(steps){
       const life=p.life
       if(joystick==null)g.input.move=keyDirection()
       if(steering?.active)g.input.move=steerDirection()
-      simulate(steps,castThrough,heldAttack(precision.update()))
-      if(!p.hp||p.life!==life||g.winner!==null){
-        stopAim()
-        return false
-      }
+      simulate(steps,simulatedThrough,heldAttack(precision.update()))
+      if(!p.hp||p.life!==life||g.winner!==null)stopAim()
     }
-    return true
+    return g.winner===null
+  }
+  function beforeCast(e){
+    const life=p.life
+    return !!p.hp&&beforeCommand(e)&&p.life===life&&!!p.hp
   }
   function frame(now){
     raf=requestAnimationFrame(frame)

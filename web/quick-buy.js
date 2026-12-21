@@ -1,9 +1,10 @@
 import {items,indexOf,purchase,quickStatus} from './equipment.js'
+import {secondsLeft} from './match-clock.js'
 import {matchBuild} from './loadouts.js'
 
 // Both buttons use the same ordered recipe as auto-buy. Recheck the
 // displayed price on release in case a countdown just spent the gold.
-export function quickBuy(root,game,settings,paused){
+export function quickBuy(root,game,settings,beforeCommand){
   const player=game.player
   const shop=root.querySelector('#shop'),total=shop.querySelector('b')
   const label=shop.getAttribute('aria-label'),title=shop.title
@@ -26,7 +27,7 @@ export function quickBuy(root,game,settings,paused){
       shop.title=title+message
     }
     const order=player.autoOrder
-    const seconds=order&&same(order,next[0])?Math.max(1,Math.ceil(order.at-game.time))+'s':null
+    const seconds=order&&same(order,next[0])?Math.max(1,secondsLeft(order.at,game.time))+'s':null
     const first=buttons[0]
     if(seconds!==first.getAttribute('data-seconds')){
       if(seconds)first.dataset.seconds=seconds
@@ -48,10 +49,11 @@ export function quickBuy(root,game,settings,paused){
       button.innerHTML=`<span class="itemSlot"><img src="${item.icon}" alt=""><b>${offer.cost}</b></span><span class="itemName">${item.name}</span>`
     })
   }
-  function buy(i){
+  function buy(i,e){
     const offer=shown[i]
-    if(paused()||!offer)return
-    if(same(status().offers[i],offer))purchase(player,offer.i)
+    const bag=player.bag
+    if(!offer||!beforeCommand(e))return
+    if(bag===player.bag&&same(status().offers[i],offer))purchase(player,offer.i)
     refresh()
   }
   buttons.forEach((button,i)=>{
@@ -63,11 +65,11 @@ export function quickBuy(root,game,settings,paused){
       if(e.pointerType==='touch'&&!e.isPrimary&&same(pressed,shown[i])&&
         button.contains(document.elementFromPoint(e.clientX,e.clientY))){
         pressed=null
-        buy(i)
+        buy(i,e)
       }
     }
     button.onclick=e=>{
-      if(!e.detail||same(pressed,shown[i]))buy(i)
+      if(!e.detail||same(pressed,shown[i]))buy(i,e)
       pressed=null
     }
   })

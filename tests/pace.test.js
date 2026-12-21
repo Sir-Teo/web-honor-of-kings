@@ -158,3 +158,19 @@ test('delayed effects resolve on the scheduled tick without rounding away partia
     assert.deepEqual(events,[['strike',.3],['tail',.301]])
   }
 })
+
+test('automatic skill upgrade lands on the last tick of its six-second countdown',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  // Adding six directly to 905/30 rounds above the 1085/30 boundary.
+  g.time=904/tickRate
+  p.xp=xpNeeded(1)
+  g.tick(1/tickRate)
+  assert.equal(p.points,1)
+  for(let i=1;i<6*tickRate;i++)g.tick(1/tickRate)
+  assert.equal(p.points,1)
+  g.tick(1/tickRate)
+  assert.equal(g.time,1085/tickRate)
+  assert.equal(p.points,0)
+})

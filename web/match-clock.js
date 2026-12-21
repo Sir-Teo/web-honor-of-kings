@@ -38,10 +38,10 @@ export function matchClock(){
       credit=Math.min(tickRate-normalBatch,whole-steps)+fraction
       return {steps,remainder:fraction/tickRate}
     },
-    // A skill checks cooldowns immediately. Commit only whole ticks up
+    // Commands check live resources and cooldowns. Commit only whole ticks up
     // to its event time. A delayed event may land inside an existing
     // backlog, in which case leave all the later ticks for the draw.
-    beforeCast(seconds){
+    beforeCommand(seconds){
       const ticks=seconds*tickRate
       const due=Math.max(0,Math.floor(credit+ticks+1e-8))
       credit=Math.max(0,credit+Math.max(0,ticks)-due)

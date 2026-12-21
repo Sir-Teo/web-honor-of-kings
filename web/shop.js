@@ -12,7 +12,7 @@ import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} 
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
-export function equipment(dialog,settings,{player,time=0,game,liveClock,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
   function note(item){
     if(inactive(item)){
@@ -54,6 +54,16 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,hero=pla
   $('header .gold').onclick=onClose
   const clock=$('header time')
   let balance,bag,state,updatePresets,updateReport
+  // Auto-buy can consume a recipe or replace the selected slot between
+  // draws. Cancel that click if the visible inventory or terms changed.
+  if(clock&&beforeCommand)panel.addEventListener('click',e=>{
+    if(!e.target.closest('[data-buy],.takeGear,.queueGear,#buyPart,#preorder,#sell,#bindItem'))return
+    const playing=beforeCommand(e)
+    if(!playing||refresh()===false){
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  },true)
   const presets=$('#shopPresets')
   const planButton=$('#planPreview'),strip=$('#gearPlan')
   const tree=$('.shopTree'),tiers=[...panel.querySelectorAll('[data-tier]')]
@@ -291,7 +301,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,hero=pla
     if(gearChanged||state!==dealState()){
       if(gearChanged)selected=-1
       render()
-      return
+      return false
     }
     if(balance!==Math.floor(player.gold)){
       balance=Math.floor(player.gold)
