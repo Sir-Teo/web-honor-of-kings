@@ -22,13 +22,13 @@ function setup(id=169){
 }
 
 test('lane contact prediction agrees with the first actual damage tick for ordinary attacks',()=>{
-  for(const id of [166,142,169,174,106,109,152,123,112,117,193]){
+  for(const {id} of heroes){
     for(const swing of [null,0,1]){
       const {g,u,m,d}=setup(id)
       if(swing!=null)Object.assign(u,{attackAt:-1,swing})
       const delay=impactDelay(u,m,g.time,d)
       const predicted=Math.ceil(delay*tickRate-1e-8)
-      assert.ok(predicted>0)
+      assert.ok(predicted>0,u.hero.name)
       g.attack(u,m)
       for(let i=1;i<=predicted;i++){
         g.tick(1/tickRate)
@@ -105,4 +105,55 @@ test('a tower shot opens a Siege Breaker finish before the archer releases',()=>
   for(let i=0;i<impact;i++)g.tick(1/tickRate)
   assert.equal(m.hp,0)
   assert.equal(g.fx.filter(f=>f.lastHit).length,1)
+})
+
+test('Devara contacts follow both hands in each stance, at melee and at range',()=>{
+  for(const legacy of [false,true])for(const enhanced of [false,true])
+    for(const melee of [false,true])for(const alternate of [false,true]){
+      const {g,u,m,d}=setup(537)
+      if(melee)m.x=u.x+2
+      if(legacy)u.legacyUntil=10
+      if(enhanced)u.thunderHit=10
+      if(alternate)u.lastThunder=2*enhanced+Number(melee)
+      const predicted=Math.ceil(impactDelay(u,m,0,melee?2:d)*tickRate-1e-8)
+      assert.ok(predicted>0)
+      g.attack(u,m)
+      for(let i=1;i<=predicted;i++){
+        g.tick(1/tickRate)
+        assert.equal(m.hp<m.max,i===predicted)
+      }
+    }
+})
+
+test('same-tick tower shots resolve after pre-queue attacks and before ordinary attacks',()=>{
+  for(const id of [110,537,114,538,169,166]){
+    const {g,u,m,d}=setup(id)
+    if(id===114){g.time=2;u.slam=5}
+    if(id===538)Object.assign(u,{willUntil:5,stacks:3})
+    const predicted=Math.ceil(impactDelay(u,m,g.time,d)*tickRate-1e-8)
+    assert.ok(predicted>0)
+    const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+    m.hp=1
+    g.shots.push({u:tower,v:m,life:m.life,x:m.x-predicted+.5,y:m.y,speed:tickRate,damage:10})
+    const finish=id!==169&&id!==166
+    assert.equal(laneForecast(g,u,m,d).hp>0,finish)
+    g.attack(u,m)
+    for(let i=1;i<=predicted;i++){
+      g.tick(1/tickRate)
+      assert.equal(m.hp===0,i===predicted,u.hero.name)
+    }
+    assert.equal(g.fx.some(f=>f.lastHit),finish,u.hero.name)
+  }
+})
+
+test('Wildfire scales with missing health after an earlier tower shot',()=>{
+  const {g,u,m,d}=setup(538)
+  Object.assign(u,{willUntil:5,stacks:3})
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  g.shots.push({u:tower,v:m,life:m.life,x:m.x-1.5,y:m.y,speed:tickRate,damage:m.max/2})
+  const {hp,damage}=laneForecast(g,u,m,d)
+  assert.ok(Math.abs(damage-1.5*lastHitDamage(g,m))<1e-7)
+  g.attack(u,m)
+  for(let i=0;i<14;i++)g.tick(1/tickRate)
+  assert.ok(Math.abs(m.hp-(hp-damage))<1e-7)
 })

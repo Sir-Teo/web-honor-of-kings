@@ -12,6 +12,7 @@ import {walkGround} from './locomotion.js'
 import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
 import {targetable} from './targeting.js'
 
+export const featherSpeed=36
 export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
@@ -144,7 +145,7 @@ function fly(p,step){
 }
 
 export function featherFrame(g,p,elapsed,hidden){
-  const step=Math.min(p.left,elapsed*(p.flight?36:volleySpeed))
+  const step=Math.min(p.left,elapsed*(p.flight?featherSpeed:volleySpeed))
   const e=!p.flight&&firstFeather(g,p,step,hidden)
   if(p.flight)p.flight={...p.flight}
   fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
@@ -193,7 +194,7 @@ export function advanceFeathers(g,dt){
     }
     // Sweep from the body through the release point so an enemy at
     // point-blank range is still pierced. Total reach stays at eleven.
-    const step=Math.min(p.left,reach+36*Math.max(0,Math.min(dt,g.time-p.release)))
+    const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
     const {v}=p,width=1
     const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
     const targets=g.enemies(p.u,step+width,p).filter(e=>

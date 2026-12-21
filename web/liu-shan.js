@@ -91,7 +91,7 @@ export function advanceMech(g,u){
     fx.mech=true
     for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw)
   }
-  if(jump&&t>=jump.start+slamContact){
+  if(jump&&t+1e-8>=jump.start+slamContact){
     u.mechJump=null
     g.effect('hammer',jump,jump,'#ffdc8b',slamDuration,3).mech=true
     for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump)

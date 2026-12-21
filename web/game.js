@@ -985,7 +985,7 @@ export class Match{
     if(u.hero?.id===112&&suppress(this,u))return
     let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)
-    if(u.hero?.id===537)return thunderAttack(this,u,v,power,punch)
+    if(u.hero?.id===537)return thunderAttack(this,u,v,power)
     if(buildings(u)&&v.hero){
       power*=shotMultiplier(u)
       u.chain=(u.chain||0)+1

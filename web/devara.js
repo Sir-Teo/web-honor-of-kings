@@ -23,17 +23,24 @@ export const thunderShield=u=>360+72*(u.ranks[0]-1)+.055*(u.bonus?.health||0)
 export const enhancedHeal=u=>75+Math.round(75*(u.level-1)/14)+.012*(u.bonus?.health||0)
 export const enhancedDamage=u=>85+Math.round(85*(u.level-1)/14)+.45*(u.magic||0)
 
-export function thunderAttack(g,u,v,power,melee){
-  const t=g.time,enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t
+export function thunderTiming(u,v,t,length){
+  const enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t,melee=inPunchRange(u,v)
   // Alternate left and right strikes separately for each stance.
   const pair=(enhanced?2:0)+(melee?1:0)
-  g.cue(u,thunderSound(pair,legacy))
-  u.action=thunderClips[pair+(u.lastThunder===pair?4:0)]
-  u.lastThunder=u.lastThunder===pair?null:pair
-  const index=thunderClips.indexOf(u.action)
+  const index=pair+(u.lastThunder===pair?4:0)
   const hand=thunderHands[+legacy][index]
-  u.busy=t+thunderDuration(u.busy-t,legacy,index)
-  const at=t+(u.busy-t)*hand[0]/hand[1]
+  const duration=thunderDuration(length,legacy,index)
+  return {enhanced,legacy,melee,pair,index,hand,duration,delay:duration*hand[0]/hand[1]}
+}
+
+export function thunderAttack(g,u,v,power){
+  const t=g.time
+  const {enhanced,legacy,melee,pair,index,hand,duration,delay}=thunderTiming(u,v,t,u.busy-t)
+  g.cue(u,thunderSound(pair,legacy))
+  u.action=thunderClips[index]
+  u.lastThunder=u.lastThunder===pair?null:pair
+  u.busy=t+duration
+  const at=t+delay
   u.thunderWindup={v,roll:u.weaponRoll,life:v.life,melee,enhanced,legacy,power,hand,
     at,action:u.action,offset:weaponOffset(u,at,hand)}
   u.swingMotion.legacy=legacy
