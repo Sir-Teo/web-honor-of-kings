@@ -39,7 +39,7 @@ async function run(){
         const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
         window.corners={}
         ctx.drawImage=function(image,x,y,w,h){
-          if(this.canvas.id==='overlay'){
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             const src=image.src?.split('/').pop()
             if(src==='wuyan-ally.png'||src==='wuyan-enemy.png'){
               const {a,d}=this.getTransform()

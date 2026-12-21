@@ -30,7 +30,7 @@ async function run(){
           return clearRect.apply(this,args)
         }
         proto.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.dataset?.particle?.startsWith('tower-hit-'))
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.dataset?.particle?.startsWith('tower-hit-'))
             hits.push([image.dataset.particle,this.globalAlpha,image.getContext('2d')
               .getImageData(0,0,image.width,image.height).data.some((v,i)=>i%4===3&&v)])
           return drawImage.call(this,image,...args)

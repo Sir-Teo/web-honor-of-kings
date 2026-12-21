@@ -28,7 +28,7 @@ async function run(){
         }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/aim-zone.png')&&
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.src?.endsWith('/aim-zone.png')&&
              game.input.shape?.kind==='dash'&&game.player.halberdSlash){
             const [x,y,w,h]=args
             window.blink={x:x+w/2,y:y+h/2}

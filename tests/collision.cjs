@@ -20,7 +20,7 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
-          if(this.canvas.id==='overlay'&&img.src?.endsWith('/map-danger.png'))window.warned=true
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&img.src?.endsWith('/map-danger.png'))window.warned=true
           return draw.call(this,img,...args)
         }
         Match.prototype.tick=function(dt){

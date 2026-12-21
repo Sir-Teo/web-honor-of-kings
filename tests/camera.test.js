@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {battleProjection} from '../web/battle-projection.js'
 import {battleCamera} from '../web/assets/terrain/camera.js'
 import {cameraRig,cameraDrag,scrollCamera} from '../web/camera.js'
 
@@ -151,5 +152,25 @@ test('the APK free camera covers the same ground at every zoom, heading and fram
       assert.ok(Math.abs(Math.hypot(x,y)-20*amount/1.11)<1e-9)
       if(keys.length===2)assert.ok(Math.abs(x+y*aspect)<1e-9)
     }
+  }
+})
+
+test('an off-centre drag keeps the same ground point under the pointer throughout the gesture',()=>{
+  const el={classList:{add(){},remove(){}},setPointerCapture(){}}
+  for(const [width,height] of [[1280,720],[390,844]])for(const webgl of [true,false]){
+    const projection=battleProjection(width,height,32,webgl)
+    const game={input:{},settings:{panSpeed:'normal'}}
+    const drag=cameraDrag(el,game,{cameraCenter:()=>player,groundOffset:projection.offset})
+    const finger=(x,y)=>({pointerId:2,pointerType:'touch',button:0,clientX:x*width,clientY:y*height,preventDefault(){}})
+    const start=finger(.7,.25),anchor=projection.offset(start.clientX,start.clientY)
+    drag.start(start)
+    for(const move of [finger(.75,.3),finger(.55,.7),finger(.7,.65),start]){
+      drag.move(move)
+      const point=projection.offset(move.clientX,move.clientY)
+      assert.ok(Math.abs(game.input.camera.x+point.x-player.x-anchor.x)<1e-8)
+      assert.ok(Math.abs(game.input.camera.y+point.y-player.y-anchor.y)<1e-8)
+    }
+    drag.release(start)
+    assert.equal(game.input.camera,null)
   }
 })

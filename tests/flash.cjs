@@ -25,7 +25,7 @@ async function run(){
         window.hold=.1
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'){
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             if(image.src?.endsWith('/aim-zone.png'))window.marker=args[0]+args[2]/2
             if(image.src?.endsWith('/aim-arrow.png'))window.reach=args[2]
             if(image.src?.endsWith('/flash-star.png'))window.lit=game.time

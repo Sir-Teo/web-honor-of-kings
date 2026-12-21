@@ -32,7 +32,7 @@ async function run(){
           return clearRect.apply(this,args)
         }
         proto.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/burning.png')){
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.src?.endsWith('/burning.png')){
             window.mark=args[0]/64+4*args[1]/64
           }
           return drawImage.call(this,image,...args)

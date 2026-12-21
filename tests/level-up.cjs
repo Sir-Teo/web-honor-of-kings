@@ -45,7 +45,7 @@ async function main(){
             banners.push([a,d])
             window.bannerY=f
           }
-          if(this.canvas.id==='overlay'&&image.dataset?.particle)
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.dataset?.particle)
             particles.push([image.dataset.particle,this.globalAlpha,...args])
           return draw.call(this,image,...args)
         }

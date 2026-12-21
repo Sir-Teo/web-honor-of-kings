@@ -41,7 +41,7 @@ async function run(){
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(src,...args){
           if(src.src?.endsWith('/aim-line.png')&&args.length===8)window.fanStrip=this.canvas
-          if(src===window.fanStrip&&this.canvas.id==='overlay'){
+          if(src===window.fanStrip&&(this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             window.guideDraws=(window.guideDraws||0)+1
             window.guideSize=args
           }

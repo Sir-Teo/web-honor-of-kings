@@ -33,7 +33,7 @@ async function run(){
         proto.drawImage=function(image,...args){
           if(image.src?.endsWith('/aim-range.png')&&this.canvas!==document.querySelector('#overlay'))
             this.canvas.rangeGuide=true
-          if(this.canvas.id==='overlay'){
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             if(image.rangeGuide)window.guide=args
             if(image.src?.endsWith('/bars.png')&&args[0]===688&&args[1]===490&&args[7]===4){
               window.segments.push(args[6])

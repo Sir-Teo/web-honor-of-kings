@@ -34,7 +34,7 @@ async function main(){
         }
         const context=CanvasRenderingContext2D.prototype,draw=context.drawImage
         context.drawImage=function(image,...args){
-          if(this.canvas.id==='overlay'&&image.src?.endsWith('/defense-red.png'))window.fallback=true
+          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.src?.endsWith('/defense-red.png'))window.fallback=true
           return draw.call(this,image,...args)
         }
         window.nodes=()=>effects.children.filter(m=>m.name.startsWith('jianta_')&&m.visible)
