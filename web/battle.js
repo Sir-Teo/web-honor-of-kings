@@ -51,7 +51,7 @@ import {loading,scoreboard,scoreDisplay} from './match-ui.js'
 import {liveScore} from './live-score.js'
 import {healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
-import {lastHitDamage} from './strikes.js'
+import {lastHitHint} from './lane-impact.js'
 import {commonSkills,canUseCommon,smiteDamage,smitePreview,executeMarker,flashLanding,disruptHint} from './common.js'
 import {sound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
 import {quickBuy} from './quick-buy.js'
@@ -1439,6 +1439,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
       })
     }
+    // A last-hit window can be shorter than the text HUD interval.
+    if(settings.advanced){
+      const target=settings.lastHitHints&&p.hp?g.auxiliaryTarget('minion'):null
+      attackButtons.minion.classList.toggle('empowered',!!target&&lastHitHint(g,target))
+    }
     const second=matchSecond(g.time)
     if(now<nextHud&&lastSecond===second)return
     lastSecond=second
@@ -1499,10 +1504,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(aimOwner!=null&&tip.reading){
       g.input.cancel=true
       g.input.preview=g.input.castTarget=g.input.dashPath=g.input.collision=null
-    }
-    if(settings.advanced){
-      const target=settings.lastHitHints&&p.hp?g.auxiliaryTarget('minion'):null
-      attackButtons.minion.classList.toggle('empowered',!!target&&target.hp<=lastHitDamage(g,target))
     }
     if(common==='execute')commonButton.classList.toggle('empowered',g.heroes.some(v=>executeMarker(g,v)?.lethal))
     if(common==='teleport'){

@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -53,6 +53,27 @@ async function run(){
         },distance)
         await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
       }
+      // Freeze combat while checking both indicators against the same
+      // incoming shot. Neither hint may consume the tower projectile.
+      await p.evaluate(()=>{
+        window.liveTick=game.tick
+        game.tick=()=>{}
+        const tower=game.defenses.find(d=>d.kind==='tower'&&d.team===game.player.team)
+        window.bolt={u:tower,v:creep,x:creep.x-1,y:creep.y,life:creep.life,speed:30,damage:60}
+        game.shots.push(bolt)
+        creep.hp=Math.floor(limit)+30
+        window.fill=null
+      })
+      await p.waitForSelector('#lastHit.empowered')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
+      await p.evaluate(()=>{creep.hp=40;window.fill=null})
+      await p.waitForSelector('#lastHit:not(.empowered)')
+      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.evaluate(()=>{
+        if(game.shots.pop()!==bolt||creep.hp!==40)throw Error('preview changed combat')
+        creep.hp=game.player.atk
+        game.tick=liveTick
+      })
       await moveWave(10.25)
       await p.waitForFunction(()=>window.warning)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/sharing'+width+'.jpg'})

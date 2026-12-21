@@ -3,7 +3,7 @@ import {guarded,plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {recoveryRate} from './kits.js'
-import {lastHitDamage} from './strikes.js'
+import {lastHitHint} from './lane-impact.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
@@ -161,7 +161,7 @@ export async function healthBars(game,reduced){
       const small=u.kind==='minion'
       const monster=u.boss?'dragon':u.buff&&!u.wild?'bigmonster':'monster'
       const frame=small?'bl_soldier_empty':u.buff?'nl_monster_empty':'bl_organ_empty'
-      const finish=small&&game.settings.lastHitHints!==false&&u.hp<=lastHitDamage(game,u)
+      const finish=small&&game.settings.lastHitHints!==false&&lastHitHint(game,u)
       const fill=finish?'Battle_whiteHp':u.buff?'nl_'+monster:u.kind==='base'?'bl_base_'+side:
         small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
       const h=small?3:u.boss?10:u.kind==='base'?9:monster==='bigmonster'?8:6

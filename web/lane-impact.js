@@ -1,5 +1,5 @@
 import {laneFlight} from './waves.js'
-import {attackRate} from './attack-speed.js'
+import {attackRate,basicReady} from './attack-speed.js'
 import {criticalStep} from './attack-limits.js'
 import {launches} from './ranged.js'
 import {contactFraction} from './melee.js'
@@ -75,4 +75,19 @@ export function laneForecast(g,u,m,d){
   const damage=lastHitDamage(g,m,u,hp)
   const wait=later>0&&hp>damage&&hp>later&&hp-later<=lastHitDamage(g,m,u,hp-later)
   return {hp,damage,wait}
+}
+
+// Only project incoming damage when a swing can start from here. For a
+// cooldown or approach, keep the current-HP hint until timing is known.
+export function lastHitHint(g,m){
+  const u=g.player
+  if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time||m.untargetableUntil>g.time)return false
+  if(g.shots.length&&basicReady(u,g.time)&&!(u.stun>g.time)){
+    const d=dist(u,m)
+    if(d<=g.attackReach()){
+      const {hp,damage}=laneForecast(g,u,m,d)
+      return hp>0&&hp<=damage
+    }
+  }
+  return m.hp<=lastHitDamage(g,m)
 }

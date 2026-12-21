@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {impactDelay,laneForecast} from '../web/lane-impact.js'
+import {impactDelay,laneForecast,lastHitHint} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
 import {tickRate} from '../web/match-clock.js'
 import {lastHitDamage} from '../web/strikes.js'
@@ -47,6 +47,8 @@ test('a bot lets the tower finish a doomed minion and takes the surviving last h
   other.siege=true
   const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
   for(const v of [m,other])g.shots.push({u:tower,v,life:v.life,x:55,y:50,speed:30,damage:200})
+  assert.equal(lastHitHint(g,m),false)
+  assert.equal(lastHitHint(g,other),true)
   const plan=lanePlan(g,u,m)
   assert.equal(plan.target,other)
   assert.equal(plan.finish,true)
@@ -96,11 +98,13 @@ test('a tower shot opens a Siege Breaker finish before the archer releases',()=>
   const impact=Math.ceil(impactDelay(u,m,g.time,d)*tickRate-1e-8)
   g.shots.push({u:tower,v:m,life:m.life,x:m.x-impact-1.5,y:m.y,speed:tickRate,damage:normal})
   assert.equal(lanePlan(g,u,m).wait,true)
+  assert.equal(lastHitHint(g,m),false)
   for(let i=0;i<3;i++)g.tick(1/tickRate)
   const preview=laneForecast(g,u,m,d)
   assert.ok(preview.hp>normal&&preview.hp<preview.damage)
   assert.equal(lastHitDamage(g,m),normal)
   assert.equal(lanePlan(g,u,m).finish,true)
+  assert.equal(lastHitHint(g,m),true)
   g.attack(u,m)
   for(let i=0;i<impact;i++)g.tick(1/tickRate)
   assert.equal(m.hp,0)
@@ -156,4 +160,26 @@ test('Wildfire scales with missing health after an earlier tower shot',()=>{
   g.attack(u,m)
   for(let i=0;i<14;i++)g.tick(1/tickRate)
   assert.ok(Math.abs(m.hp-(hp-damage))<1e-7)
+})
+
+test('the player hint only predicts incoming damage within immediate attack range',()=>{
+  const {g,u,m,d}=setup()
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  m.hp=lastHitDamage(g,m)+30
+  const shot={u:tower,v:m,life:m.life,x:m.x-1,y:m.y,speed:30,damage:60}
+  g.shots.push(shot)
+  assert.equal(lastHitHint(g,m),true)
+  u.x-=2
+  assert.equal(lastHitHint(g,m),false)
+  u.x=m.x-d
+  u.next=2
+  assert.equal(lastHitHint(g,m),false)
+  u.next=0
+  assert.equal(lastHitHint(g,m),true)
+  shot.done=true
+  assert.equal(lastHitHint(g,m),false)
+  m.hp=10
+  assert.equal(lastHitHint(g,m),true)
+  m.immune=3
+  assert.equal(lastHitHint(g,m),false)
 })
