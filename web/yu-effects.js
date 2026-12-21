@@ -6,6 +6,7 @@ import {particleFrame} from './particle-frame.js'
 import {trailStrip} from './meteor-storm.js'
 import {oakPoint,oakCharge,oakRelease,oakTail} from './oak-bolt.js'
 import {oakSpeed} from './projectiles.js'
+import {vaultPoint} from './vault-shot.js'
 
 // Stretched particle billboards. Local Y runs from the leading edge back
 // toward the bow. Keep the ribbon facing the camera as the model turns.
@@ -101,7 +102,8 @@ export async function yuEffects(scene,game){
     }
     for(const s of flight.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue
-      bolt(s,rangedHeight(s),s.v.x-s.x,s.v.y-s.y,s.yuBolt?1.9:s.dryad?1.1:1.4,rangedRise(s))
+      const point=vaultPoint(s)
+      bolt(point,rangedHeight(s),s.v.x-point.x,s.v.y-point.y,s.yuBolt?1.9:s.dryad?1.1:1.4,rangedRise(s))
     }
     for(const f of game.fx){
       if(f.kind!=='yuHit'||contacts?.has(f.contactKey)||!seen(f.p))continue

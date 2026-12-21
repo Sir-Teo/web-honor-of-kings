@@ -88,6 +88,7 @@ import {afterglow,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
+import {vaultPoint} from './vault-shot.js'
 import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {spearBadges} from './spear-will.js'
@@ -975,7 +976,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const projectedCast=u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
           (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
-          u.hero?.id===169&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
+          (u.hero?.id===169||u.hero?.id===174)&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
           u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
           u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
@@ -1960,7 +1961,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(shot.u.hero?.id===174){
         if(fx.yu)continue
-        drawShaft(shot,shot.v.x-shot.x,shot.v.y-shot.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot))
+        const point=vaultPoint(shot)
+        drawShaft(point,shot.v.x-point.x,shot.v.y-point.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot),rangedRise(shot))
         continue
       }
       if(shot.bow){

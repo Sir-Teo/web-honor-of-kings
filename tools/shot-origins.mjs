@@ -208,6 +208,23 @@ export function sampleOak(){
     [i,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))])
 }
 
+// Both crossbows have their own 110-vertex mount. Use the lower one at
+// the first release during the flip, then alternate at the combat cadence.
+export function sampleVault(){
+  const {nodes,parts}=load(174),clip=load('174-spell3')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const bows=[1,2].map(i=>model.getObjectByName('Bip001 Prop'+i))
+  if(clip.rate!==30||clip.rows.length!==52||bows.some(b=>!b))throw Error('Unexpected Vaulting Shot rig')
+  return Array.from({length:6},(_,i)=>{
+    const frame=13.5+3*i
+    animate(model,clip,frame/clip.rate,false,true)
+    const {x,y,z}=bows[i%2].getWorldPosition(new Vector3())
+    if(y<3||y>4||i%2===0&&x>=0||i%2===1&&x<=0)throw Error('Unexpected crossbow position')
+    return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+  })
+}
+
 // MeiLin's spellbook is Prop1 in both cast clips. Preserve the existing
 // 120 ms windup and 40 ms stagger, sampling between the 30 Hz poses.
 export function sampleAngela(){
@@ -291,7 +308,7 @@ export function sampleStrikes(){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lines=['// Extracted by tools/shot-origins.mjs. Frame, last frame, forward, side, height.']
   const origins={...sampleOrigins(),muzzles:sampleMuzzles(),sunOrigin:sampleSun(),cannonOrigin:sampleCannon(),
-    dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),flameOrigins:sampleAngela(),
+    dajiOrigins:sampleDaji(),fanOrigin:sampleFan(),oakDraw:sampleOak(),vaultOrigins:sampleVault(),flameOrigins:sampleAngela(),
     timeOrigins:sampleTime(),noteOrigin:sampleNoteOrigin(),slingOrigin:sampleSling(),judgmentOrigins:sampleJudgment()}
   for(const [key,value] of Object.entries(origins)){
     lines.push('export const '+key+'='+JSON.stringify(value))

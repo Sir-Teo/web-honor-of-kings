@@ -4,12 +4,12 @@ import {oakRelease} from './oak-bolt.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
+import {vaultContact,vaultLanding,vaultSpeed,vaultRelease,vaultReturn,fireVault} from './vault-shot.js'
 
 export const oakDamage=(rank,bonus)=>740+148*rank+2.3*bonus
 export const vaultDamage=(rank,bonus)=>340+170*rank+bonus
 
 const pos=({x,y})=>({x,y})
-const vaultDuration=36/30
 const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
 export const yuTier=(u,t)=>Math.max(0,Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/.4)))
 
@@ -35,7 +35,7 @@ export function castYu(g,u,i,{target,v,hit}){
   // Spell3 reaches the target around frame 9 and lands around frame 36.
   u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+yuTier(u,t),
     damage:vaultDamage(rank,bonus),fired:0,hit,priorImmunity:u.indomitable||0}
-  u.busy=t+vaultDuration
+  u.busy=t+vaultLanding
   u.indomitable=Math.max(u.indomitable||0,u.busy)
 }
 
@@ -47,8 +47,8 @@ function advanceVault(g,u){
       Object.assign(u,a.origin)
       // The target disappeared before contact. Drop only the immunity
       // and action lock supplied by this vault.
-      if(u.indomitable===a.start+vaultDuration)u.indomitable=a.priorImmunity
-      if(u.busy===a.start+vaultDuration)u.busy=g.time
+      if(u.indomitable===a.start+vaultLanding)u.indomitable=a.priorImmunity
+      if(u.busy===a.start+vaultLanding)u.busy=g.time
       u.vault=u.castMotion=null
       return
     }
@@ -58,30 +58,30 @@ function advanceVault(g,u){
       u.face={x:dx/d,y:dy/d}
       if(u.castMotion)u.castMotion.yaw=Math.atan2(dx,dy)
     }
-    Object.assign(u,interpolate(a.origin,e,Math.min(1,elapsed/.3)))
-    if(elapsed<.3)return
+    Object.assign(u,interpolate(a.origin,e,Math.min(1,elapsed/vaultContact)))
+    if(elapsed+1e-9<vaultContact)return
     a.impact=pos(e)
+    a.yaw=Math.atan2(u.face.x,u.face.y)
     if(a.hit(e,0,.5,0,false,0)){
       if(!(e.indomitable>g.time))e.vaultSlow=g.time+2
     }else a.blocked=true
   }
-  const progress=Math.min(1,(elapsed-.3)/.9)
-  Object.assign(u,interpolate(a.impact,a.origin,progress))
-  while(a.fired<a.bolts&&elapsed>=.45+a.fired*.1){
+  Object.assign(u,interpolate(a.impact,a.origin,vaultReturn(elapsed)))
+  while(a.fired<a.bolts&&elapsed+1e-9>=vaultRelease(a.fired)){
     const n=a.fired++
     if(!valid||a.blocked)continue
     // Launch from the point on the return path at the firing instant.
-    const release=a.start+.45+n*.1
-    const origin=interpolate(a.impact,a.origin,(.15+n*.1)/.9)
-    g.shots.push({u,v:e,life:a.life,...origin,yuBolt:true,secondary:true,speed:34,
-      release,height:2.15,distance:dist(origin,e),
+    const age=vaultRelease(n),release=Math.min(g.time,a.start+age)
+    const origin=interpolate(a.impact,a.origin,vaultReturn(age))
+    g.shots.push({u,v:e,life:a.life,...origin,yuBolt:true,secondary:true,speed:vaultSpeed,
+      release,...fireVault(n,origin,a.yaw),distance:dist(origin,e),
       damage:a.damage*(n===0?1:n===1?.6:.2)})
   }
-  if(elapsed>=vaultDuration){
+  if(elapsed+1e-9>=vaultLanding){
     Object.assign(u,a.origin)
-    u.sweepLandedAt=a.start+vaultDuration
+    u.sweepLandedAt=a.start+vaultLanding
     u.vault=null
-    u.vaultSpeed=g.time+4
+    u.vaultSpeed=u.sweepLandedAt+4
   }
 }
 
