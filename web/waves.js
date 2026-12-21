@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
 import {waveStart,riverDistances} from './lane-routes.js'
 import {waveReward} from './farming.js'
@@ -19,7 +20,7 @@ const rampStart=600,rampEnd=1080
 // One map unit per 100 movement points. Side waves travel 10% faster.
 export function marchSpeed(lane,time){
   const progress=Math.max(0,Math.min(1,(time-rampStart)/(rampEnd-rampStart)))
-  return lane===1?3.5+progress:(385+110*progress)/100
+  return (lane===1?350+100*progress:385+110*progress)/movementScale
 }
 
 // Predict the leader's arrival without consulting any units under fog.

@@ -1,0 +1,68 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {wealth,purchase,indexOf} from '../web/equipment.js'
+import {passiveGold} from '../web/economy.js'
+import {passiveXP,xpNeeded} from '../web/skill-order.js'
+import {roamTick} from '../web/roaming.js'
+import {marchSpeed} from '../web/waves.js'
+import {riverDistances} from '../web/lane-routes.js'
+
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
+test('every unmodified hero covers the same distance per speed point as mid minions',()=>{
+  for(const hero of heroes){
+    const g=new Match(hero),p=g.player
+    Object.assign(p,{x:48,y:50})
+    g.input.move={x:1,y:0}
+    g.bot=g.defend=()=>{}
+    for(let i=0;i<30;i++)g.tick(1/30)
+    near(p.x-48,hero.move/350*marchSpeed(1,0))
+    near(p.y,50)
+  }
+  for(const distances of riverDistances)distances.forEach((d,lane)=>{
+    assert.ok(Math.abs(d/marchSpeed(lane,0)-(lane===1?15:20))<1)
+  })
+})
+
+test('5v5 passive gold arrives on the match second, including during defeat',()=>{
+  for(const hz of [15,30,60]){
+    const g=new Match(heroes[0]),u=g.player
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    g.time=29
+    for(let i=0;i<hz-1;i++)g.tick(1/hz)
+    assert.equal(u.gold,300)
+    g.tick(1/hz)
+    assert.equal(u.gold,303)
+    u.hp=0;u.deadUntil=60
+    for(let i=0;i<2*hz;i++)g.tick(1/hz)
+    assert.equal(u.gold,309)
+  }
+  assert.equal(passiveGold(0,60),93)
+  assert.equal(passiveGold(29.5,240),633)
+  assert.equal(passiveGold(240,600),1080)
+})
+
+test('Guerrilla checks total wealth when an ally spends their cash',()=>{
+  const g=new Match(heroes.find(h=>h.id===184)),[u,a,b]=g.heroes
+  assert.ok(purchase(u,indexOf(1701)))
+  assert.ok(purchase(a,0))
+  b.gold=250
+  assert.ok(a.gold<b.gold&&wealth(a)>wealth(b))
+  g.time=3
+  roamTick(g,0)
+  assert.equal(b.gold,255)
+  assert.equal(wealth(a),300)
+})
+
+test('XP costs keep rising after the ultimate and late rates integrate over replay seeks',()=>{
+  for(let i=2;i<15;i++)assert.ok(xpNeeded(i)>xpNeeded(i-1))
+  assert.equal(xpNeeded(4),475)
+  assert.equal(xpNeeded(14),1685)
+  const sum=57+180*(3+4.05+5.05+5.58)+120*6.625
+  near(passiveXP(0,900),sum)
+  let total=0
+  for(let i=0;i<27000;i++)total+=passiveXP(i/30,(i+1)/30)
+  near(total,sum)
+})

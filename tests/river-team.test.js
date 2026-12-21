@@ -128,7 +128,8 @@ test('both junglers escape boss slams through walkable ground and stay outside u
       const x=b.x+4*Math.cos(i*Math.PI/12),y=b.y+4*Math.sin(i*Math.PI/12)
       if(!open(x,y))continue
       tried++
-      Object.assign(u,{x,y,camp:b})
+      // A sprint can clear even the center of the six-unit storm slam.
+      Object.assign(u,{x,y,camp:b,speed:5,sprintUntil:g.time+2,nextShop:Infinity})
       Object.assign(b,{aggro:u,slam:g.time})
       riverTick(g,b,0)
       for(let k=1;k<=hz;k++){
@@ -136,7 +137,7 @@ test('both junglers escape boss slams through walkable ground and stay outside u
         const start={x:u.x,y:u.y}
         g.bot(u,1/hz)
         assert.ok(open(u.x,u.y))
-        assert.ok(Math.hypot(u.x-start.x,u.y-start.y)<=u.speed/hz+.001)
+        assert.ok(Math.hypot(u.x-start.x,u.y-start.y)<=g.walkSpeed(u)/hz+.001)
         riverTick(g,b,1/hz)
       }
       assert.ok(b.impact.hit)
@@ -162,7 +163,7 @@ test('a slow prevents a full escape and the player remains in control during the
   g.wave=Infinity
   for(let i=0;i<31;i++)g.tick(1/30)
   assert.ok(j.stun>g.time&&p.stun>g.time)
-  assert.ok(Math.hypot(j.x-p.x,j.y-p.y)>2)
+  assert.ok(Math.hypot(j.x-p.x,j.y-p.y)>1.5)
   assert.equal(p.x,b.impact.x)
   assert.equal(b.impact.y,b.y+3)
   assert.equal(p.y,b.y+1.5+1.5)

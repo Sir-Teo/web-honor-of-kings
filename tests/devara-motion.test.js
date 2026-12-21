@@ -77,7 +77,7 @@ test('rest, launch and braking use real elapsed time or ground distance as appro
   assert.equal(sample(10,'Idle').name,'Rest')
   u.moving=true
   assert.equal(sample(10.2,'Run').name,'Idle_Run')
-  u.runDistance=u.hero.move/100
+  u.runDistance=u.hero.move/200
   assert.equal(sample(11.5,'Run').elapsed,.5)
   u.runDistance*=2
   assert.equal(sample(11.8,'Run'),undefined)

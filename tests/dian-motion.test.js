@@ -123,6 +123,7 @@ test('rush blends straight into Run2 from activation and the empowered swing',()
 
 test('a rush stopped against the river wall exits into idle without replaying the cast',()=>{
   const {game,u,pose}=start(0)
+  u.y=47
   game.input.move={x:0,y:-1}
   for(let i=0;i<17;i++)game.tick(tick)
   assert.ok(u.y<45&&!u.moving)

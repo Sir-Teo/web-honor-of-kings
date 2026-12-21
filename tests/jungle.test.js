@@ -39,7 +39,7 @@ test('both 5v5 sides use reachable APK placements with separate cub and piglet t
 test('every pick has all five roles, and both bot junglers can clear all eight camps per side',()=>{
   for(const h of heroes)assert.equal(new Set(teamFor(h).map(u=>u.lane)).size,5)
   const g=new Match(heroes[0])
-  for(let i=0;i<3600;i++)g.tick(1/30)
+  for(let i=0;i<4050;i++)g.tick(1/30)
   for(const c of g.camps){
     assert.ok(open(c.spawn.x,c.spawn.y))
     assert.ok(c.life>1,c.buff+' side '+c.side)

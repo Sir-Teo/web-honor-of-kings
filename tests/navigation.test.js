@@ -44,7 +44,7 @@ test('attack orders follow visible targets, attack in range and end on lost visi
   Object.assign(p,{x:50,y:50})
   Object.assign(e,{x:56,y:50})
   g.order(e,e)
-  for(let i=0;i<25;i++)g.tick(1/30)
+  for(let i=0;i<40;i++)g.tick(1/30)
   assert.ok(p.x>50&&e.hp<e.max)
   e.hiddenUntil=10
   g.tick(1/30)

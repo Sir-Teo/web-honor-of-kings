@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {actives} from './active-items.js'
 import {bootNotes,bootScale} from './boots.js'
 import {magicItems,magicNotes,equipMagic} from './magic-items.js'
@@ -214,7 +215,7 @@ function equip(u,bag){
   u.bag=bag;u.max=max;u.maxMana=maxMana;u.bonus=total
   u.atk=base.atk+attack
   u.magic=magic*(1+amplify/100)
-  u.speed=((base.move+move)/50)*(1+swift/100)
+  u.speed=((base.move+move)/movementScale)*(1+swift/100)
   u.interval=attackInterval(1+(base.speed+speed)/100)
   u.haste=1-Math.min(40,cdr)/100
   u.drain=drain/100;u.vamp=vamp/100

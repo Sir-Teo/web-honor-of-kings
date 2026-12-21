@@ -153,7 +153,7 @@ test('bots lead projectiles and delayed area casts across a moving target',()=>{
   for(const [id,slot] of [[142,1],[152,1],[174,0],[106,0],[109,0],[169,2],[112,1]]){
     const {g,u,e,act,advance}=crossing(id,slot)
     act()
-    assert.ok(u.face.y>.2,u.hero.name)
+    assert.ok(u.face.y>(e.y-u.y)/Math.hypot(e.x-u.x,e.y-u.y)+.04,u.hero.name)
     assert.ok(u.cd[slot]>g.time)
     advance(45)
     assert.ok(e.hp<e.max,u.hero.name)
@@ -192,12 +192,12 @@ test('a blink, a stop, or a sudden change of direction discards the previous hea
 test('bots react to Frigid Prison after a delay and stay outside until it lands',()=>{
   const {g,u,e}=duel(166)
   Object.assign(e,{x:45,y:50,hero:heroes.find(h=>h.id===152),ranks:[1,1,1],mana:500})
-  Object.assign(u,{x:51,y:50,busy:90,range:10})
+  Object.assign(u,{x:51,y:52,busy:90,range:10})
   g.defend=()=>{}
   assert.ok(g.cast(e,1,{x:1,y:0,distance:6}))
   for(let i=0;i<4;i++)g.tick(1/30)
   assert.equal(u.x,51)
-  assert.equal(u.y,50)
+  assert.equal(u.y,52)
   for(let i=0;i<22;i++)g.tick(1/30)
   assert.ok(Math.hypot(u.x-51,u.y-50)>3.5)
   assert.equal(u.stun,0)

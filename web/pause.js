@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
@@ -102,7 +103,7 @@ function stats(g){
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
   const rate=attackRate(p,g.time),interval=attackInterval(rate),multiplier=attackMultiplier(p,g.time)
   const spear=p.hero.id===538&&spearCount(p,g.time)
-  list.push(['Move speed',Math.round(g.walkSpeed(p)*50)],['Attack speed bonus',display(100*(rate-1))+'%'],
+  list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
   if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
   if(multiplier<1)list.push(['Attack speed reduction',display(100*(1-multiplier))+'%'])

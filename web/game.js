@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextHeroAttack,nextBasicAt,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
@@ -63,7 +64,7 @@ import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,laneTarget,windup,releaseShot} from './waves.js'
-import {sampleEconomy} from './economy.js'
+import {sampleEconomy,passiveGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
 import {rewardMinion} from './farming.js'
@@ -1346,7 +1347,7 @@ export class Match{
       (u.chill>t?1-.15*u.chillStacks:1)*(u.slow>t?.55:1)
     const activeSpeed=guardSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?(u.sunpool?.4:.2):0)
     const movement=(sprint?(1+slow)/2:slow)*(u.slow>t?1:u.breeze>t?breezeSpeed:1)
-    return (u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/50)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
+    return (u.speed+(timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t))/movementScale)*speed*(1+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+(u.manaShieldUntil>t?.3:0))*movement*(u.rush>t?1+.2*(u.rush-t):1)*hymnSpeed(u,t)*(u.healSpeed>t?1.15:1)
   }
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
@@ -1612,6 +1613,7 @@ export class Match{
     if(this.input.lock)this.lockedTarget()
     if(this.winner!==null)return
     if(this.practice)refreshPractice(this)
+    const income=this.practice?dt*3:passiveGold(this.time,this.time+dt)
     const experience=this.practice?dt*4:passiveXP(this.time,this.time+dt)
     sampleControl(this,dt)
     this.tickStart=this.time
@@ -1775,7 +1777,7 @@ export class Match{
       if(u.buff){this.golem(u,dt);continue}
       if(u.hero){
         if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
-        u.gold+=dt*3;u.xp+=experience
+        u.gold+=income;u.xp+=experience
         if(u===this.player){
           if(u.autoPurchase&&(!u.hp||t-u.autoPurchase.start>=1))u.autoPurchase=null
           if(this.settings.autoBuy){

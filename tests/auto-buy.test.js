@@ -36,7 +36,7 @@ test('automatic purchases are opt-in, use match time and honor cancellation',()=
   assert.deepEqual(p.bag,[offer.i])
   assert.equal(p.buildLog[0].gold,-offer.cost)
   assert.equal(p.autoOrder,null)
-  assert.ok(Math.abs(p.gold-(300+g.time*3-offer.cost))<1e-6)
+  assert.equal(p.gold,300-offer.cost)
   assert.deepEqual(p.autoPurchase,{start:g.time,icon:items[offer.i].icon})
   tick(31)
   assert.equal(p.autoPurchase,null)

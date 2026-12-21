@@ -1,5 +1,10 @@
 import {wealth} from './equipment.js'
 
+// The first payout is at 0:30. Count full-second boundaries once even
+// when 30 simulation steps sum to just under a second.
+const incomeTicks=t=>Math.max(0,Math.floor(t+1e-8)-29)
+export const passiveGold=(start,end)=>3*(incomeTicks(end)-incomeTicks(start))
+
 export function teamGold(g){
   const totals=[0,0]
   for(const u of g.heroes)totals[u.team]+=wealth(u)

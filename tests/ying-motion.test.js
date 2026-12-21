@@ -218,7 +218,7 @@ test('running flourishes follow stride distance and yield to combat, stops and r
   const {u}=duel()
   const m={clips:{...clips,Run:asset('Run'),Atk_Rest:asset('Atk_Rest'),Atk_Rest01:asset('Atk_Rest01')}}
   const run=(seconds,t,reduced=false)=>{
-    u.runDistance=seconds*u.hero.move/50
+    u.runDistance=seconds*u.hero.move/100
     return travelPose(u,m,'Run',t,reduced)
   }
   assert.equal(run(0,0),undefined)

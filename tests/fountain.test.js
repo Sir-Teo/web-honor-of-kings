@@ -139,7 +139,7 @@ test('a retreating bot walks past the crystal to recover at its own fountain',()
   const g=setup(),u=g.heroes[6]
   Object.assign(u,{x:90,y:10,hp:100,retreat:true})
   g.bot=(a,dt)=>{if(a===u)Match.prototype.bot.call(g,a,dt)}
-  advance(g,180)
+  advance(g,240)
   assert.ok(insideFountain(u,1))
   assert.ok(u.hp>u.max*.3)
 })

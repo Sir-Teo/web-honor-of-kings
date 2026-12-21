@@ -25,7 +25,7 @@ test('stride follows walking speed across slows, haste and frame rates',()=>{
     u.sprintUntil=0
     const start=runSeconds(u)
     g.walk(u,east,.1)
-    near(runSeconds(u)-start,.1*u.speed*50/u.hero.move)
+    near(runSeconds(u)-start,.1*u.speed*100/u.hero.move)
   }
 })
 
@@ -114,9 +114,9 @@ test('Sun Bin completes each flight variation and carries skipped frames to the 
 })
 
 test('Lian Po keeps his stride through the running variation and drops it on combat',()=>{
-  const m=rig(105,'Run',restClips(105,'Run')),u={hero:{id:105,move:400},runDistance:4}
+  const m=rig(105,'Run',restClips(105,'Run')),u={hero:{id:105,move:400},runDistance:2}
   near(travelPose(u,m,'Run',2).elapsed,.5)
-  u.runDistance=40
+  u.runDistance=20
   assert.equal(travelPose(u,m,'Run',9).name,'Run_rest')
   near(travelPose(u,m,'Run',11).elapsed,5-125/30)
   u.lastFight=11

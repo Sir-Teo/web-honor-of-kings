@@ -95,7 +95,7 @@ async function main(){
             g.bot=g.defend=()=>{}
             for(let level=2;level<=15;level++){u.xp=xpNeeded(u.level);g.tick(1/30)}
             for(const [name,n] of Object.entries({
-              'Max HP':u.max,'Physical attack':u.atk,'Move speed':u.speed*50,
+              'Max HP':u.max,'Physical attack':u.atk,'Move speed':u.speed*100,
               'Attack speed bonus':100*(.76/u.interval-1),
               'Physical defense':u.baseDefense.armor+(u.bonus.armor||0),
               'Magic defense':u.baseDefense.resist+(u.bonus.resist||0)

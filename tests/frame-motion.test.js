@@ -34,7 +34,7 @@ test('60, 90 and 120 Hz frame samples follow a real 30 Hz walk without changing 
         close(stamp,i/30+j/rate)
         close(p.x,45+p.runDistance)
         close(camera.frame(u,g.input,{width:36,height:25},1/rate,false,null,view.point).x,p.x)
-        close(runSeconds(u,p.runDistance),p.runDistance*50/u.hero.move)
+        close(runSeconds(u,p.runDistance),p.runDistance*100/u.hero.move)
         assert.equal(view.point(u),p)
         samples.push(p.x)
         assert.deepEqual({x:u.x,y:u.y,d:u.runDistance},saved)

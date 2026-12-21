@@ -64,12 +64,12 @@ async function main(){
         Object.assign(game.player,{moving:true,runYaw:0,runDistance:0})
       })
       await p.waitForFunction(()=>actor.cycle?.action==='Run')
-      await p.evaluate(()=>game.player.runDistance=4.6*game.player.hero.move/50)
+      await p.evaluate(()=>game.player.runDistance=4.6*game.player.hero.move/100)
       await p.waitForFunction(()=>actor.last==='Atk_Rest')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ying-run'+width+'.jpg'})
       await p.evaluate(()=>Object.assign(game.player,{attackAt:game.time-.7,runDistance:0}))
       await p.waitForFunction(()=>actor.cycle?.action==='Run01')
-      await p.evaluate(()=>game.player.runDistance=1.1*game.player.hero.move/50)
+      await p.evaluate(()=>game.player.runDistance=1.1*game.player.hero.move/100)
       await p.waitForFunction(()=>actor.last==='Atk_Rest01')
       await p.evaluate(()=>{
         delete game.player.attackAt

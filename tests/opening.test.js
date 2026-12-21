@@ -10,8 +10,8 @@ test('passive XP starts at camp spawn and is invariant to simulation step size',
   assert.equal(passiveXP(29,31),1.9)
   assert.equal(passiveXP(30,60),57)
   assert.equal(passiveXP(59,61),4.9)
-  assert.equal(passiveXP(239,241),7)
-  const expected=57+3*180+4*60
+  assert.equal(passiveXP(239,241),7.05)
+  const expected=57+3*180+4.05*60
   assert.equal(passiveXP(0,300),expected)
   for(const hz of [20,30,60]){
     let total=0

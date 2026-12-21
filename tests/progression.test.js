@@ -68,7 +68,7 @@ test('all 21 prepared heroes reach level 15 with matching base and Arcana totals
       assert.equal(u.baseDefense.armor,base.armor)
       assert.equal(u.baseDefense.resist,base.resist)
       assert.ok(Math.abs(.76/u.interval-1-(base.speed+(bonus.speed||0))/100)<1e-8)
-      assert.ok(Math.abs(u.speed*50-base.move*(1+(bonus.swift||0)/100))<1e-8)
+      assert.ok(Math.abs(u.speed*100-base.move*(1+(bonus.swift||0)/100))<1e-8)
     }
   }
 })

@@ -1,3 +1,4 @@
+import {movementScale} from './movement.js'
 import {open,travel} from './nav.js'
 import {latestSignal} from './signals.js'
 import {restTiming} from './assets/hero-transitions.js'
@@ -26,7 +27,7 @@ export function groundRun(u,action,legacy){
   if(!u.hero||legacy||[110,118,184].includes(u.hero.id))return false
   return action==='Run'||action==='Run2'||action==='Run_rest'||(action==='Run01'&&u.hero.id===538)||action==='Run_Suit'||(action==='Spell1_Run'&&u.hero.id===166)
 }
-export const runSeconds=(u,distance=u.runDistance)=>(distance||0)*50/u.hero.move
+export const runSeconds=(u,distance=u.runDistance)=>(distance||0)*movementScale/u.hero.move
 
 // Garuda's folded-wing takeoff and braking clips play once. A new input
 // may interrupt either, and combat always takes priority.

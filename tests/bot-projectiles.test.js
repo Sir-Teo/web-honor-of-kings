@@ -11,6 +11,7 @@ function setup(id=112,distance=16){
   Object.assign(caster,{x:50-distance,y:50,ranks:[1,1,1],mana:500})
   Object.assign(bot,{x:50,y:50,hero:heroes[0],range:22,busy:100,commonReady:100,shield:0})
   bot.hp=bot.max
+  // Put the dodger near the edge of the shot at ordinary running speed.
   const think=g.bot.bind(g)
   g.bot=(u,t)=>{if(u===bot)think(u,t)}
   const tick=n=>{for(let i=0;i<n;i++)g.tick(dt)}
@@ -20,13 +21,14 @@ function setup(id=112,distance=16){
 
 test('an incoming rocket gives a distant bot time to sidestep after sighting it',()=>{
   const {g,bot,cast,tick}=setup()
+  bot.y=51
   cast(1)
   tick(6)
   assert.equal(g.rockets[0].travel,0)
   tick(4)
-  assert.equal(bot.y,50)
+  assert.equal(bot.y,51)
   tick(2)
-  assert.ok(bot.y>50)
+  assert.ok(bot.y>51)
   tick(10)
   assert.ok(bot.y>51.5)
   assert.equal(g.rockets.length,1)
@@ -43,9 +45,10 @@ test('a close rocket hits before a bot can escape',()=>{
 
 test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
   const {bot,cast,tick}=setup(174)
+  bot.y=51
   cast(0)
   tick(30)
-  assert.equal(bot.y,50)
+  assert.equal(bot.y,51)
   tick(17)
   assert.ok(bot.y>51.7)
 })
@@ -71,6 +74,7 @@ test('bots can dodge the slowing tip of Soul Impact but never read the windup',(
 test('bots sidestep a dagger and a vortex before direct impact',()=>{
   for(const id of [153,142]){
     const {bot,cast,tick}=setup(id,13)
+    bot.y=51.1
     cast(1)
     tick(26)
     assert.ok(bot.y>51.4)
@@ -81,6 +85,7 @@ test('bots sidestep a dagger and a vortex before direct impact',()=>{
 
 test('a teammate can spot a distant sun arrow, but losing vision resets reaction time',()=>{
   const {g,caster,bot}=setup(169,20)
+  bot.y=51
   const arrow={u:caster,x:32.5,y:50,dx:1,dy:0,travel:0}
   g.sunArrows.push(arrow)
   g.units=[bot]
@@ -93,12 +98,13 @@ test('a teammate can spot a distant sun arrow, but losing vision resets reaction
   scout()
   for(let i=0;i<5;i++)assert.equal(react(),false)
   assert.equal(react(),true)
-  assert.ok(bot.y>50)
+  assert.ok(bot.y>51)
 })
 
 test('a warning or unsupported tower blocks the preferred exit',()=>{
   for(const tower of [false,true]){
     const {g,bot,cast,tick}=setup(112,20)
+    bot.speed=5.5;bot.nextShop=Infinity
     g.scout(bot,{x:30,y:50},12,1)
     if(tower)g.defenses=[{x:50,y:62,team:0,hp:5000,range:11}]
     else g.warn(g.player,{x:50,y:52},1,1)
@@ -171,11 +177,11 @@ test('Time Lapse allows a fight inside the ring before bots leave ahead of the d
   assert.equal(bot.x,field.x)
   assert.equal(bot.y,field.y)
   assert.ok(bot.silence>g.time)
-  tick(90)
+  tick(75)
   assert.equal(bot.x,field.x)
   assert.equal(bot.y,field.y)
   const hp=bot.hp
-  tick(57)
+  tick(72)
   assert.ok(Math.hypot(bot.x-field.x,bot.y-field.y)>6)
   assert.ok(bot.hp>=hp)
   assert.equal(g.timeFields.length,0)
