@@ -12,7 +12,7 @@ for(const offset of [0,5,11,17,3,1]){
   const game=new Match(pool[0],{arcana:{}},null,pool)
   game.playerActions=dt=>game.bot(game.player,dt)
   const results=new Map(game.heroes.filter(u=>lanes.includes(u.hero.lane)).map(u=>[u,{
-    draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0
+    draft:offset,team:u.team,lane:u.hero.lane,hero:u.hero.name,paid:0,last:0,gold:0,xp:0,missXP:0
   }]))
   const opening=new Set()
   const spawn=game.spawnWave.bind(game)
@@ -26,13 +26,18 @@ for(const offset of [0,5,11,17,3,1]){
   game.hurt=(u,v,...args)=>{
     if(!opening.has(v))return hurt(u,v,...args)
     const laner=game.heroes.find(h=>h.team!==v.team&&h.hero.lane===lanes[v.lane])
-    const before=laner.gold
+    const before=laner.gold,priorXP=laner.xp
     const result=hurt(u,v,...args)
     if(v.hp===0&&opening.delete(v)){
       const row=results.get(laner)
       if(laner.gold>before)row.paid++
       if(laner===u)row.last++
       row.gold+=laner.gold-before
+      const earned=laner.xp-priorXP
+      row.xp+=Math.round(earned)
+      // Only count fully missed minions. Never classify XP shared with
+      // another laner as lost, or include later passive income.
+      if(!earned)row.missXP+=v.reward.xp
     }
     return result
   }
@@ -51,5 +56,6 @@ for(const lane of [...lanes,'All']){
   const group=rows.filter(r=>lane==='All'||r.lane===lane)
   const total=key=>group.reduce((n,r)=>n+r[key],0)
   console.log(lane,group.length,'laners',total('paid'),'paid of',group.length*9,total('last'),'last hits',
+    total('xp'),'XP collected',total('missXP'),'base XP missed',
     group.filter(r=>r.level2<55).length,'level 2 before 0:55',total('deaths'),'deaths by 3:00')
 }

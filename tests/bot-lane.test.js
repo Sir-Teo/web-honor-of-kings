@@ -98,3 +98,25 @@ test('a losing trade falls back on a live allied tower and gives way to a dive o
   g.respawn(u)
   assert.equal(u.regroupUntil,0)
 })
+
+test('a regrouping hero steps back inside XP range after Dew without pursuing a dive',()=>{
+  for(const mode of ['safe','dive','critical','expired','hidden']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    const m=creep(60.5,100)
+    Object.assign(tower,{x:51,y:50,focus:m})
+    Object.assign(u,{hp:u.max*(mode==='critical'?.24:.5),regroupUntil:83,
+      dewUntil:mode==='expired'?80:85,recoveryReady:100})
+    enemy.x=mode==='dive'?56:63
+    g.concealed=h=>h===m&&mode==='hidden'
+    assert.ok(dist(u,m)>10)
+    for(let n=0;n<18;n++)g.bot(u,1/30)
+    if(mode==='safe'){
+      assert.ok(dist(u,m)<=10)
+      assert.ok(dist(u,tower)<2)
+      const xp=u.xp
+      g.hurt(tower,m,2000)
+      assert.equal(u.xp-xp,65)
+    }else assert.ok(dist(u,m)>10,mode)
+  }
+})

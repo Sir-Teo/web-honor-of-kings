@@ -1,4 +1,4 @@
-import {lanePlan,regroup} from './bot-lane.js'
+import {lanePlan,regroup,towerFarm} from './bot-lane.js'
 import {bossMultiplier,reignSpeed} from './river-rewards.js'
 import {heroWalkSpeed,movementScale} from './movement.js'
 import {targetable} from './targeting.js'
@@ -69,7 +69,7 @@ import {firstWave,waveInterval,deployWave,marchSpeed,vanguardSpeed,provokeWave,l
 import {sampleEconomy,passiveGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
-import {rewardMinion} from './farming.js'
+import {laneShareRadius,rewardMinion} from './farming.js'
 import {roamTeam,roamTick,botRoam,nearbyGold} from './roaming.js'
 import {shareHunt,startHunt,huntTick} from './hunting.js'
 import {recordDefeat} from './announcements.js'
@@ -1561,7 +1561,10 @@ export class Match{
     const laning=u.hero&&!call&&!push&&!holding&&!invader&&!u.camp
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
-      if(dist(u,fallback)>2)this.walkTo(u,fallback,dt)
+      const minion=towerFarm(this,u,fallback)
+      if(minion){
+        if(dist(u,minion)>laneShareRadius-.25)this.walkTo(u,minion,dt)
+      }else if(dist(u,fallback)>2)this.walkTo(u,fallback,dt)
       return
     }
     const plan=laning&&lanePlan(this,u,v)

@@ -44,6 +44,17 @@ export function lanePlan(g,u,current){
   if(!current.hero||dist(u,best)<=reach||dist(u,current)>reach)return {target:best}
 }
 
+// A tower can finish a minion just beyond XP range while its laner
+// heals behind it. Stay under cover, and never step up into a dive.
+export function towerFarm(g,u,d){
+  if(u.hp<u.max*.3||!(u.dewUntil>g.time||u.sharedDewUntil>g.time))return
+  const m=d.focus
+  if(m?.kind!=='minion'||m.flight||!targetable(m,g.time)||dist(u,d)>6||
+    dist(d,m)>d.range||g.concealed(m,u.team))return
+  if(g.heroes.some(h=>h.team!==u.team&&h.hp&&dist(h,d)<=d.range&&!g.concealed(h,u.team)))return
+  return m
+}
+
 // Reset a losing early trade at the outer tower. Use only nearby visible
 // opponents, not a global count. Hold briefly for Recovery after breaking off.
 export function regroup(g,u,current){
