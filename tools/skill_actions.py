@@ -1005,6 +1005,73 @@ def sun_bin():
     return dict(bomb=bomb, fluxRadius=flux, lapse=lapse, sources=sources)
 
 
+def xiao_qiao():
+    root = 'prefab_characters/prefab_hero/106_xiaoqiao/skill/'
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launches(a, *names):
+        rows = list(a.events(LAUNCH))
+        assert [text(p[3]).lower() for _, _, p in rows] == [root+n for n in names]
+        return [t for t, _, _ in rows]
+
+    def cast(a, name, release):
+        (at, delay, _), = a.events(WINDUP)
+        (start, duration, clip), = a.events(0x9ff39e9b, exclude=(10612,))
+        assert at == start == 0 and delay == release and text(clip[1]) == name
+        return dict(release=release, recovery=attack_lock(a), clip=duration)
+
+    def circle(a):
+        (at, _, p), = a.events(SHAPE)
+        assert at == 0 and integer(p[0], 0) == integer(p[1], 0) == 2 and integer(p[24], 0) == 360
+        return integer(p[11], 0)
+
+    throw = read('0b583908f952180f')
+    release, = launches(throw, 's1b1')
+    blade = read('98663b2b6a6bb1a8')
+    (_, _, spawn), = blade.events(0xb0bf3fe9, {33: '_TargetDir'})
+    side, height, forward = unpack_from('<iii', spawn[26])
+    (_, _, box), = blade.events(SHAPE)
+    assert side == forward == integer(box[1], 0) == 0 and 2 not in box
+    width, _, depth = unpack_from('<iii', box[3])
+    # The second movement and contact tracks are triggered by completion
+    # of the outward movement. Slot zero is the moving caster.
+    (_, _, out), (_, _, back) = blade.events(MOTION)
+    assert integer(out[0], 0) == integer(back[0], 0) == integer(box[0], 0) == integer(spawn[0], 0) == 2
+    assert integer(back[1], 0) == 0 and out[22] == back[22]
+    assert [(integer(p[88], 0), integer(p[75], 0)) for _, _, p in blade.events(CONTACT)] == [(106100, 1)]*2
+    fan = dict(**cast(throw, 'Spell1', release), height=height, width=width, depth=depth,
+               distance=integer(out[16], 0), speed=integer(out[22], 0))
+
+    gust = read('080b6550fa6a4540')
+    release, warning = launches(gust, 's2b1', 's2b2')
+    field = read('1b4718ab69538477')
+    (_, delay, _), = field.events(WINDUP)
+    contacts = [(t, d, integer(p[88], 0), integer(p[75], 0)) for t, d, p in field.events(CONTACT) if 88 in p]
+    active = contacts[0][1]
+    assert contacts == [(delay, active, k, 1) for k in (106290, 106200)]
+    wind = dict(**cast(gust, 'Spell2', release), warning=warning, radius=circle(field), delay=delay, active=active)
+
+    call = read('dfba54df2d1c4b51')
+    release, = launches(call, 'u1b1')
+    (end, _, _), = call.events(0x0d544a85)
+    assert end == release
+    aura = read('deb6e2962cb28dab')
+    (start, duration, p), = aura.events(CONTACT)
+    assert start == 0 and duration == aura.duration and integer(p[88], 0) == 106300
+    strike = read('f944619acba38d8a')
+    (hit, _, target), = strike.events(0xcf985ff0)
+    assert integer(target[0], 0) == 1
+    assert (hit, 'Play_XiaoQiao_Skill_C_hit') in [(t, text(s[1])) for t, _, s in strike.events(0x6f3713b9)]
+    storm = dict(release=release, radius=circle(aura), duration=duration, interval=integer(p[4], 0),
+                 limit=integer(p[75], 0), hit=hit)
+    return dict(fan=fan, wind=wind, storm=storm, sources=sources)
+
+
 def write_asset(output, name, data, check):
     body = ('// Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.\n'
             f'export const {name}='+json.dumps(data, indent=2)+'\n')
@@ -1015,6 +1082,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'qiao-actions.js', 'qiaoActions', xiao_qiao(), check)
     write_asset(ASSETS/'angela-actions.js', 'angelaActions', angela(), check)
     write_asset(ASSETS/'sun-bin-actions.js', 'sunBinActions', sun_bin(), check)
     write_asset(ASSETS/'devara-actions.js', 'devaraActions', devara(), check)
