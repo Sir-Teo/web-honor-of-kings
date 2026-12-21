@@ -1277,7 +1277,7 @@ Skill presses and releases, active items, Recall and Recovery resolve the whole 
 
 Quick Buy, shop transactions and skill upgrades use the same event clock. Walking up to a boots purchase uses the previous speed, and the purchase log includes any income tick already reached. If Auto Buy replaces the selected item before a sale, the shop refreshes and cancels that click. Run `node tests/purchase-batch.cjs` to check desktop and touch purchases, upgrades, walking and shopping while waiting to respawn.
 
-Run `node tests/pace.cjs` to check short taps, stops, keyboard and touch movement through a 550 ms stall, pause and resume, and the displayed gold at 0:29, 0:30, 0:31 and 1:00.
+Run `node tests/pace.cjs` to check short taps, stops, keyboard and touch movement through a 550 ms stall, pause and resume, and the displayed gold at 0:29, 0:30, 0:31 and 1:00. For Xiao Qiao with the default Arcana, the check also covers 4.015 units per second before Boots of Speed, 4.345 after purchase and 5.266 during Meteor Storm. It checks both edges of the six-second bonus with no enemies in range to refresh it.
 
 With the game server running, `node tests/real-time.cjs` measures five seconds of live Chrome play each with W + D and with an emulated touch drag. The test checks elapsed match time against frame timestamps and verifies travel against the character’s speed. Run it on an idle host. The test does not establish performance on physical phones or timing parity with the Android client.
 

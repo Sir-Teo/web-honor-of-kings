@@ -5,6 +5,7 @@ async function run(){
   try{
     for(const [touch,name,expected,boots] of [
       [false,'Arthur',4.0425,4.3575],[true,'Arthur',4.0425,4.3575],
+      [false,'Xiao Qiao',4.015,4.345],[true,'Xiao Qiao',4.015,4.345],
       [false,'Angela',3.96,4.29],[true,'Angela',3.96,4.29],
       [false,'Hou Yi',4.07,4.4],[true,'Consort Yu',3.959,4.28],[true,'Luban No.7',4.07,4.4]
     ]){
@@ -103,6 +104,22 @@ async function run(){
         await p.evaluate(()=>advance(.05))
         await check('01:00',143)
         assert.ok(Math.abs(await p.evaluate(()=>game.walkSpeed(game.player))-boots)<.001)
+      }
+      if(name==='Xiao Qiao'){
+        // With Boots, 395 flat points, 10% Hunt and 25% Encouraging
+        // Thoughts give 533.25 raw points, or 526.6 after the soft cap.
+        const speeds=await p.evaluate(()=>{
+          const u=game.player
+          u.level=4
+          u.ranks=[2,1,1]
+          if(!game.cast(u,2))throw Error('Meteor Storm failed')
+          const sample=n=>{
+            while(n--)advance(1/30)
+            return +game.walkSpeed(u).toFixed(3)
+          }
+          return [sample(1),sample(1),sample(179),sample(1)]
+        })
+        assert.deepEqual(speeds,[boots,5.266,5.266,boots])
       }
       if(name==='Arthur'){
         // A leader can be on either side and outside vision. Show just
