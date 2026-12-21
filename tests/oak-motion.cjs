@@ -53,7 +53,9 @@ async function run(){
           const pos=m=>m.getWorldPosition(m.position.clone())
           const bow=model.getObjectByName('Bip001 Prop2')
           const tip=ray&&camera&&pos(ray).project(camera)
-          return {tip,gap:effect&&pos(effect).distanceTo(pos(bow)),active:!!ray,trail:!!trail,
+          const count=name=>(find('YuJi/'+name)?.geometry.drawRange.count||0)/6
+          return {tip,ring:count('ring'),stars:count('star'),wake:!!find('yuanhuan_ryan_0025'),
+            impact:!!find('baoguang'),gap:effect&&pos(effect).distanceTo(pos(bow)),active:!!ray,trail:!!trail,
             length:trail?.scale.y,halo:!!find('Glow_h_0000'),vault:!!find('ms_jian_zhuli_001')}
         }
       },{canvas,quality})
@@ -81,7 +83,11 @@ async function run(){
       const high=quality!=='eco'
       assert.equal(assets.has('yu-trail.png'),high)
       assert.equal(assets.has('yu-ray.png'),high)
-      assert.equal(assets.has('yu-smoke.png'),high)
+      assert.ok(assets.has('yu-smoke.png'))
+      assert.ok(assets.has('oak-core.png'))
+      assert.equal(assets.has('oak-ring.png'),high)
+      assert.equal(assets.has('oak-star.png'),high)
+      assert.equal(assets.has('oak-flash.png'),!high)
       assert.ok(assets.has('yu-winds.png'))
       await p.evaluate(()=>window.sample=.24)
       await press('.skills button[title="Protecting Winds"]')
@@ -136,18 +142,31 @@ async function run(){
         assert.equal(frame.halo,active)
         assert.equal(frame.vault,false)
       }
-      attached(await stage(28/30),false)
+      const charging=await stage(28/30)
+      attached(charging,false)
+      assert.equal(charging.ring,reduced?0:3)
+      assert.equal(charging.wake,false)
+      await capture('draw')
       attached(await stage(1),true)
+      const flash=await stage(1.05)
+      assert.equal(flash.stars,high&&!reduced?2:0)
+      assert.equal(flash.ring,0)
+      assert.equal(flash.wake,!reduced)
+      await capture('release')
       const preview=await stage(1.25)
       assert.equal(preview.trail,!reduced)
       assert.ok(preview.gap>.5&&preview.active&&!preview.vault)
       await capture('preview')
       assert.equal((await stage(1.39)).trail,false)
+      assert.equal((await stage(1.39)).wake,false)
       const end=await stage(1.52)
       assert.ok(Math.abs(end.tip.x)<.74&&Math.abs(end.tip.y)<.8,JSON.stringify(end.tip))
       if(!reduced)assert.ok(Math.abs(end.tip.x)>.45)
       await capture('end')
       assert.equal((await stage(1.58)).active,false)
+      assert.equal((await stage(1.72)).impact,true)
+      await capture('impact')
+      assert.equal((await stage(2.3)).impact,false)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(){
@@ -168,9 +187,14 @@ async function run(){
         return p.evaluate(()=>oakState(battle.model,battle.scene))
       }
       attached(await step(28),false)
+      await p.waitForFunction(()=>document.querySelector('#buffs')?.textContent.includes('Oak Bolt 93%'))
       await capture('charge')
       attached(await step(2),true)
-      const moving=await step(7)
+      const released=await step(1)
+      assert.equal(released.stars,high&&!reduced?2:0)
+      assert.equal(released.wake,!reduced)
+      await capture('flash')
+      const moving=await step(6)
       assert.equal(moving.trail,!reduced)
       if(!reduced)assert.ok(Math.abs(moving.length-32*7/30)<.0001)
       assert.ok(moving.active&&moving.halo&&!moving.vault)

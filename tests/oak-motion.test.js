@@ -1,3 +1,7 @@
+import {yuEffects} from '../web/yu-effects.js'
+import {Scene,Texture,TextureLoader,Quaternion} from '../web/lib/three.module.min.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -94,4 +98,68 @@ test('Oak Bolt releases on the exact combat tick and draws smooth frames without
   g.units=[u]
   u.y=20
   assert.equal(sample(.01),undefined)
+})
+
+async function particles(t,g){
+  const scene=new Scene(),camera={quaternion:new Quaternion()}
+  const loads=[]
+  t.mock.method(globalThis,'fetch',async url=>({json:()=>JSON.parse(readFileSync('web/'+url))}))
+  t.mock.method(TextureLoader.prototype,'loadAsync',async url=>{
+    loads.push(url)
+    return new Texture()
+  })
+  const render=await yuEffects(scene,g,camera)
+  assert.equal(loads.filter(k=>k==='assets/yu-smoke.png').length,1)
+  for(const key of ['luban-glow','bow-light'])assert.ok(!loads.includes('assets/'+key+'.png'))
+  return (hidden=new Set())=>{
+    render(hidden,()=>true)
+    return scene.children.filter(m=>m.visible).map(m=>m.name).sort()
+  }
+}
+
+test('a projectile in vision does not reveal a hidden enemy crossbow or its smoke',async t=>{
+  const yu=heroes.find(h=>h.id===174)
+  const pool=heroes.filter(h=>h.id!==yu.id)
+  pool.splice(5,0,yu)
+  const g=new Match(pool[0],{},null,pool),u=g.heroes[5]
+  assert.equal(u.hero.id,174)
+  Object.assign(g.player,{x:50,y:50})
+  const draw=await particles(t,g)
+  const b={u,origin:{x:45,y:50},x:46.6,y:50,v:{x:1,y:0},distance:1.6}
+  g.oakBolts.push(b)
+  const clear=draw()
+  assert.ok(clear.includes('YuJi/star')&&clear.includes('yuanhuan_ryan_0025'))
+  const hidden=draw(new Set([u]))
+  assert.ok(hidden.includes('Ray_a_0022'))
+  assert.ok(!hidden.includes('YuJi/star')&&!hidden.includes('yuanhuan_ryan_0025'))
+  assert.deepEqual(draw(),clear)
+})
+
+test('Oak Bolt draws the charge, flash and piercing impacts again after a reverse seek',async t=>{
+  const g=new Match(heroes.find(h=>h.id===174))
+  const u=Object.assign(g.player,{x:45,y:50,ranks:[1,1,1],bonus:{speed:80}})
+  for(const [i,v] of g.heroes.slice(5,7).entries())Object.assign(v,{x:51+5*i,y:50,max:9000,hp:9000})
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  beginRecording(g)
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  assert.equal(u.oak.rate,1.4)
+  const draw=await particles(t,g),frames=[]
+  for(let tick=0;tick<60;tick++){
+    g.tick(1/30)
+    captureFrame(g)
+    frames.push([g.time,draw()])
+  }
+  assert.ok(frames[17][1].includes('YuJi/ring'))
+  assert.ok(frames[22][1].includes('YuJi/star'))
+  assert.ok(frames[35][1].includes('baoguang'))
+  assert.ok(frames[35][1].filter(n=>n==='Ray_a_0002').length>=2)
+  assert.deepEqual(frames.at(-1)[1],[])
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  const replay=await particles(t,game)
+  for(const i of [59,35,22,17,22,35,59]){
+    const [time,expected]=frames[i]
+    seek(time,0)
+    assert.deepEqual(replay(),expected,'tick '+(i+1))
+  }
 })

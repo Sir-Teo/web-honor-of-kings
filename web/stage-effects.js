@@ -163,20 +163,23 @@ export async function stageEffects(body,id,quality){
     if(slot===0){
       const {forward,side,height}=oakBow(t)
       const age=t-oakRelease
+      const hand={x:-side/1.25,y:forward/1.25,height:height/1.25}
+      body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
       if(age<0){
-        const k=t/oakRelease
-        place('glow',-side/1.25,height/1.25,forward/1.25,(.6+k)/1.25,.9,0,reduced?.matches?0:t*5)
-        place('wake',-side/1.25,height/1.25,forward/1.25,(1.2-.7*k)/1.25,.8,0)
+        pools.draw.charge(t,hand,0,rotation,.64,reduced?.matches)
         return
       }
-      const p=age*oakSpeed/shape({id},0).reach
-      if(p>=1)return
+      pools.draw.release(age,hand,{x:0,y:0},0,rotation,.64,reduced?.matches)
+      const duration=shape({id},0).reach/oakSpeed,p=Math.min(1,age/duration)
       // Freeze the release point while the firing hand recoils. Fit the
       // complete sweep to the menu camera without stretching its timing.
       const room=.84*camera.right/(camera.zoom*body.scale.y)-forward/1.25
       const k=(1-p)/1.25,distance=Math.min(.8+1.86*span,Math.max(.9,room))*p
       const head={x:-side*k,y:forward/1.25+distance,height:height*k+1.24*p}
-      body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+      if(p===1){
+        pools.vault.impact(age-duration,head.x,head.y,rotation,reduced?.matches,.64)
+        return
+      }
       point.set(0,0,1).applyQuaternion(rotation)
       assets.oak(head,0,age,distance,.49,reduced?.matches,true,Math.atan2(point.x,point.y))
       return

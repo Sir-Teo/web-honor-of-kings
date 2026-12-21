@@ -115,7 +115,7 @@ export function advanceYu(g,dt){
     for(const e of targets){
       const scale=Math.max(.4,1-.15*b.seen.size)
       if(b.hit(e,1,0,0,false,b.damage*scale)&&!(e.immune>g.time))
-        g.effect('yuHit',e,e,'#aaffa0',.24,1.8)
+        g.effect('yuHit',e,e,'#aaffa0',.7,1.8)
       b.seen.add(e)
     }
     b.x=x+v.x*b.distance;b.y=y+v.y*b.distance

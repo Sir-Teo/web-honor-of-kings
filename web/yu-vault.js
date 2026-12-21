@@ -175,5 +175,5 @@ export async function vaultLayers(scene,data,low,loader){
     }
   }
   const all=Object.values(pools)
-  return {jump,contact,flying,hit,preview,finish(){for(const pool of all)pool.finish()}}
+  return {jump,contact,flying,hit,impact,preview,finish(){for(const pool of all)pool.finish()}}
 }

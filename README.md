@@ -1094,7 +1094,11 @@ The YuJi jump, contact, flight and hit prefabs provide eight LOD3 and LOD4 sourc
 
 Oak Bolt follows the bow through frame 30 of Spell1. The release cue comes from the bow dropping as the other hand snaps forward. The browser samples the APK’s Prop2 track in matches and skill previews. Flight between simulation ticks leaves damage and range on the original aim line. The 12.1.1.10 `YuJi_attack01_spell02_LOD3` prefab supplies two glow layers and a tapering trail. Its animation switches the trail off after 22 frames at 60 fps. Reduced motion omits the trail and the preview camera turn. Enemy trails stop at gaps in team vision.
 
-The detached ray, glow and line textures are visual matches. The browser adapts particle scale, placement, blending and preview distance to the camera. Eight additional YuJi meshes drive the charge, basic shots, winds, leap and impacts. Basic attacks still use the ultimate arrow. Run `node --test tests/oak-motion.test.js` to check the bow samples, timing and vision. With the server running, `node tests/oak-motion.cjs` checks the preview and battle on WebGL and Canvas.
+The two mobile quality profiles for Oak Bolt use the charge pulses from `YuJi_attack01_spell03`, the release flash from `spell01` and the expanding smoke from `spell04`. The browser assigns the flash to the bow and the smoke to the launch position. Each enemy hit receives the `YuJi_hurt02` burst. These trigger assignments, camera fit, brightness and detached texture matches are estimates. Reduced motion keeps the light at the bow and skips the extra stars, moving rings and smoke.
+
+Basic attacks and Oak Bolt share the APK’s two-column, four-row `Ray_a_0022` animation. Each bolt samples a separate cell from its travel time. Protecting Winds shows a ground glow and repeating curls for two seconds. Standard and High add an inner ring during the first second. Both skills use repeatable starting angles so rewinding restores the same arrangement.
+
+Run `node --test tests/oak-motion.test.js tests/yu-winds.test.js` to check bow samples, vision and reverse seeks. With the server running, `node tests/oak-motion.cjs` checks the preview and battle on WebGL and Canvas.
 
 [Shadow Ripper](https://hokstats.gg/items/1136/) combines [Thunderclap Brand](https://hokstats.gg/items/1116/) with [Twinblades of Destruction](https://hokstats.gg/items/1123/). The three new icons, including Plume of Enchantment, come from APK 12.1.1.10. The build uses the shop’s existing component prices for Iron Sword and Dagger.
 

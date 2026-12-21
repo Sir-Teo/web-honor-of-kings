@@ -1,3 +1,4 @@
+import {drawLayers} from './yu-oak.js'
 import {windLayers} from './yu-winds.js'
 import {windsDuration} from './traits.js'
 import * as T from './lib/three.module.min.js'
@@ -87,32 +88,30 @@ function boltLayers(scene,pools,tracks,ray,halo,trail,low){
 }
 
 export async function yuPools(scene,quality){
-  const loader=new T.TextureLoader()
+  const textures=new T.TextureLoader(),images=new Map()
+  // The smoke material appears in both skills with different UV tiling.
+  // Share the decoded image while keeping the texture matrices independent.
+  const loader={loadAsync(url){
+    if(images.has(url))return images.get(url).then(map=>map.clone())
+    const pending=textures.loadAsync(url)
+    images.set(url,pending)
+    return pending
+  }}
   const base=fetch('assets/consort-yu.json').then(r=>r.json())
-  const [data,tracks,vault,protection,light,glow,ray,halo,line]=await Promise.all([
-    base,
-    fetch('assets/oak.json').then(r=>r.json()),
-    base.then(data=>vaultLayers(scene,data,quality==='eco',loader)),
-    base.then(data=>windLayers(scene,data,quality==='eco',loader)),
-    ...['bow-light','luban-glow','oak-ray','meteor-impact','oak-trail']
-      .map(k=>loader.loadAsync('assets/'+k+'.png'))
+  const oak=fetch('assets/oak.json').then(r=>r.json())
+  const low=quality==='eco'
+  const [tracks,vault,protection,draw,ray,halo,line]=await Promise.all([
+    oak,
+    base.then(data=>vaultLayers(scene,data,low,loader)),
+    base.then(data=>windLayers(scene,data,low,loader)),
+    Promise.all([base,oak]).then(([data,tracks])=>drawLayers(scene,data,tracks,low,loader)),
+    ...['oak-ray','meteor-impact','oak-trail'].map(k=>loader.loadAsync('assets/'+k+'.png'))
   ])
-  const pools={vault,protection}
-  for(const [name,map] of Object.entries({glow,wake:light,hit:light})){
-    pools[name]=effectPool(scene,data[name],map,{color:0x93ffac,blending:T.AdditiveBlending})
-  }
-  return boltLayers(scene,pools,tracks,ray,halo,line,quality==='eco')
+  return boltLayers(scene,{vault,protection,draw},tracks,ray,halo,line,low)
 }
 
 export async function yuEffects(scene,game,camera){
   const {pools,oak,bolt}=await yuPools(scene,game.settings?.quality)
-  function place(name,p,height,yaw,size,opacity,pitch=-Math.PI/2){
-    const m=pools[name].take(opacity)
-    m.position.set(p.x,height,p.y)
-    m.rotation.set(pitch,yaw,0,'YXZ')
-    m.scale.setScalar(size)
-    return m
-  }
   return (hidden,visible,displayPoint=u=>u,flight=game,contacts,reduced)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){
@@ -124,9 +123,8 @@ export async function yuEffects(scene,game,camera){
       if(u.oak){
         const {v,start,rate}=u.oak
         const age=Math.min(oakRelease,(flight.time-start)*rate)
-        const p=oakCharge(displayPoint(u),v,age),k=age/oakRelease
-        place('glow',p,p.height,reduced?0:age*5,.6+k,.9,0)
-        place('wake',p,p.height,Math.atan2(v.x,v.y),1.2-.7*k,.8,0)
+        const p=oakCharge(displayPoint(u),v,age)
+        pools.draw.charge(age,p,Math.atan2(v.x,v.y),camera.quaternion,.82,reduced)
       }
       if(u.vault?.impact){
         const a=u.vault,age=flight.time-a.start,p=displayPoint(u)
@@ -135,9 +133,13 @@ export async function yuEffects(scene,game,camera){
       }
     }
     for(const b of flight.oakBolts){
-      if(!seen(b))continue
-      const p=oakPoint(b)
-      oak(p,Math.atan2(b.v.x,b.v.y),b.distance/oakSpeed,oakTail(game,b),.82,reduced)
+      const age=b.distance/oakSpeed,yaw=Math.atan2(b.v.x,b.v.y)
+      // A missile entering vision must not reveal a concealed muzzle.
+      if(age<.3&&b.origin&&!hidden.has(b.u)&&seen(b.origin)){
+        const p=oakCharge(b.origin,b.v,oakRelease)
+        pools.draw.release(age,p,b.origin,yaw,camera.quaternion,.82,reduced)
+      }
+      if(seen(b))oak(oakPoint(b),yaw,age,oakTail(game,b),.82,reduced)
     }
     for(const s of flight.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue
@@ -151,8 +153,7 @@ export async function yuEffects(scene,game,camera){
         pools.vault.hit(f,flight.time,camera.quaternion,reduced,seen)
         continue
       }
-      const a=(t-f.start)/f.duration
-      place('hit',f.p,1,a*3,f.r*(.55+a),1-a)
+      pools.vault.impact(flight.time-f.start,f.p.x,f.p.y,camera.quaternion,reduced)
     }
     for(const pool of Object.values(pools))pool.finish()
   }
