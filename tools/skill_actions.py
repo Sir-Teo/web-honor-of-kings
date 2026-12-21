@@ -47,7 +47,7 @@ class Action:
         offset += 4
         for _ in range(args):
             offset += 4+integer(raw, offset)
-            size = {0x72f31961: 12, 0x7a7225b8: 4, 0x798c7be8: 16}[integer(raw, offset)]
+            size = {0x72f31961: 12, 0x7a7225b8: 4, 0x798c7be8: 16, 0xedf2fc57: 4}[integer(raw, offset)]
             offset += 4+size
         self.duration = integer(raw, offset)
         count = integer(raw, offset+5)
@@ -317,6 +317,50 @@ def luban():
                              alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 
+def oak_bolt(cast):
+    (time, _, shot), = cast.events(LAUNCH)
+    assert text(shot[3]).lower() == 'prefab_characters/prefab_hero/174_yuji/skill/s1b1'
+    (start, length, _), = cast.events(WINDUP)
+    assert start == 0 and length == time
+    (lock, span, _), = cast.events(0x0d544a85)
+    # The attack point and the end of the control span are distinct.
+    (start, duration, _), = cast.events(0x6c29c8ce)
+    assert start == span == 0 and time < lock < duration
+    return dict(release=time, recovery=lock, duration=cast.duration)
+
+
+def vaulting_shot(cast, volleys):
+    path = 'prefab_characters/prefab_hero/174_yuji/skill/'
+    (start, windup, _), = cast.events(WINDUP)
+    (launch, forward, dash), (retreat, backward, flip) = cast.events(0xd7ed222f)
+    assert start == 0 and windup == launch
+    assert integer(dash[0], 0) == integer(flip[0], 0) == 0
+    assert unpack_from('<i', dash[20])[0] > 0 > unpack_from('<i', flip[20])[0]
+    landing = attack_lock(cast)
+    assert retreat+backward == landing
+    (contact, pair), = [(t, (integer(p[14], 0), integer(p[15], 0)))
+                        for t, _, p in cast.events(0x353f4812) if 14 in p]
+    assert pair == (174391, 174390) and launch+forward <= contact <= retreat
+    conditions = [integer(p[35], 0) for _, _, p in cast.events(0x75032941)]
+    assert conditions == list(range(174001, 174006))
+    children = [(t, text(p[3]).lower()) for t, _, p in cast.events(LAUNCH)]
+    assert children == [(0, path+'u1b1'+str(n)) for n in range(1, 7)]
+    # Associate the six child actions by their unique number of launches.
+    # Preserve simultaneous shots, including repeated release times.
+    releases = []
+    for n, action in enumerate(volleys, 1):
+        times = []
+        for time, _, p in action.events(LAUNCH):
+            assert text(p[3]).lower().startswith(path+'u1b')
+            assert retreat <= time <= landing
+            times.append(time)
+        assert len(times) == n
+        releases.append(sorted(times))
+    assert len(releases) == len(children)
+    return dict(takeoff=launch, arrival=launch+forward, contact=contact,
+                retreat=retreat, landing=landing, releases=releases)
+
+
 def consort_yu():
     # The 610174 summon reuses Yu's sound and animation names but has
     # different launch times. Check the hero action IDs and both paths.
@@ -340,7 +384,15 @@ def consort_yu():
         else:
             releases.add(time)
     release, = releases
-    return dict(attackRelease=release, passiveStart=passive_start, sources=sources)
+    oak = Action('e8fcbf169a46edd0')
+    vault = Action('ae43e09f5cb29603')
+    volleys = [Action(key) for key in (
+        '4c41073b9e011e59', '4fcb4af2fdacaf64', '4ec7d8a9dc3e1da5',
+        '4914b9a43bc35044', '4810475c1ad5271d', '4b9a8a137980b928')]
+    sources.update(oak=oak.source, vault=vault.source,
+                   volleys=[v.source for v in volleys])
+    return dict(attackRelease=release, passiveStart=passive_start,
+                oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
 
 
 def write_asset(output, name, data, check):
