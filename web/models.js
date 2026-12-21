@@ -4,6 +4,7 @@ import {loadDefeat,defeatMaterial} from './golem-death.js'
 import {loadStormMaps,stormMaterial} from './storm-effects.js'
 import {armorPhase,armorMask} from './armor-material.js'
 import {outline} from './assets/hero-outline.js'
+import {unitLight} from './assets/unit-light.js'
 import {heroMatcap} from './hero-reflection.js'
 
 const cache = new Map()
@@ -79,12 +80,24 @@ export async function loadBody(id,detail=false,lit=detail) {
   return (await bodyFactory(id,detail))()
 }
 
+// Pooled soldiers and individually loaded monsters share the same
+// materials. Only the linked body gets skin lighting, never an effect.
+export function lightUnit(body,quality,webgl){
+  if(quality==='eco')return
+  for(const part of body.children){
+    if(!part.material?.unitLight)continue
+    part.mobileSkin=true
+    part.canvasOutline=!webgl
+  }
+}
+
 // Large hero previews use the more detailed rigs on Standard too. Keep
 // the texture and animation identifiers independent of the selected mesh.
 export async function loadActor(id,quality,webgl,preview=false){
   if(id===167&&quality==='eco')return (await modelFactory(id,'167-low'))()
   const detail=preview?quality!=='eco':webgl&&quality==='high'
   const body=await loadBody(id,detail,quality!=='eco')
+  if(typeof id==='string')lightUnit(body,quality,webgl)
   if(quality!=='eco'&&outline.heroes.includes(id)){
     for(const part of body.children)if(part.isSkinnedMesh&&part!==body.suit){
       part.mobileSkin=true
@@ -173,6 +186,7 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false){
     const wing=wings&&part.name.includes("_Wing")
     const material=part.defeat?defeatMaterial(part):part.stormEffect?stormMaterial(group,g,part):
       new T.MeshBasicMaterial({map:part.texture||(wing?wings:armored?suit:map),side:T.DoubleSide})
+    if(unitLight[part.name])material.unitLight=unitLight[part.name]
     const mesh=new T.SkinnedMesh(g,material)
     if(wings&&part.name.includes('_Body02_')){
       // Garuda's loose fabric has its own UV island and a feathered edge.

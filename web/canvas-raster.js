@@ -11,7 +11,11 @@ const tilt=Math.sqrt(1-groundAspect**2)
 const textures=new WeakMap()
 const filtered=new Float32Array(3)
 const skinLights=new WeakMap()
-const cloud=outline.cloud.map(Math.sqrt)
+const cloudTints=new Map()
+function cloudTint(rgb){
+  if(!cloudTints.has(rgb))cloudTints.set(rgb,rgb.map(Math.sqrt))
+  return cloudTints.get(rgb)
+}
 function diffuse(image){
   if(textures.has(image))return textures.get(image)
   const canvas=document.createElement('canvas')
@@ -37,7 +41,7 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   const double=mesh.material?.doubleRim&&doubleBuffer(mesh)
   const reflection=mapped&&reflectionBuffer(mesh)
   const local=(mapped||mesh.mobileSkin)&&mesh.bindMatrixInverse.elements
-  const [slope,bias,floor]=mapped?.offset||outline.offset
+  const [slope,bias,floor]=mapped?.offset||mesh.material?.unitLight?.offset||outline.offset
   let light=mesh.mobileSkin&&skinLights.get(mesh)
   if(mesh.mobileSkin&&!light)skinLights.set(mesh,light=new Float32Array(p.length))
   for(let i=0,j=0;i<p.length;i+=3,j+=4){
@@ -237,9 +241,11 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const reflection=mapped&&reflectionBuffer(mesh)
   const texture=mapped&&diffuse(mapped.map.image)
   const edges=(hurt||light||reflection||double)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix,shell,double)
+  const tintRGB=material.unitLight?.cloud||outline.cloud
   const litTint=mip&&light&&!surface&&!plates&&!reflection&&!edges&&[
-    tint.r*outline.cloud[0],tint.g*outline.cloud[1],tint.b*outline.cloud[2]
+    tint.r*tintRGB[0],tint.g*tintRGB[1],tint.b*tintRGB[2]
   ]
+  const cloud=light&&!litTint&&cloudTint(tintRGB)
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
   // Three draws the back of Garuda's translucent fabric first. The

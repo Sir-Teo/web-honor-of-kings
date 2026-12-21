@@ -19,12 +19,15 @@ const vec=rgb=>'vec3('+rgb.map(n=>n.toFixed(8)).join(',')+')'
 // 6da128789fa09866 uses local X after skinning, even on the second mesh
 // of a multi-part hero. Compute the weight before raster interpolation.
 export function lightSkin(shader){
+  const profile=this.unitLight||outline
+  shader.uniforms.skinOffset={value:profile.offset}
+  shader.uniforms.skinCloud={value:profile.cloud}
   const varying='varying vec3 vSkinLight;\n'
-  shader.vertexShader=varying+shader.vertexShader.replace('#include <skinning_vertex>',`
+  shader.vertexShader=varying+'uniform vec3 skinOffset;\n'+shader.vertexShader.replace('#include <skinning_vertex>',`
     #include <skinning_vertex>
     vec3 skinN=mat3(modelMatrix)*objectNormal;
     skinN*=inversesqrt(max(0.000001,dot(skinN,skinN)));
-    vec3 offset=${vec(outline.offset)};
+    vec3 offset=skinOffset;
     float level=clamp(offset.y-transformed.x*offset.x,0.0,1.0);
     float weight=mix(offset.z,1.0,level*level);
     float facing=clamp(dot(skinN,${vec(direct)}),0.0,1.0);
@@ -33,9 +36,9 @@ export function lightSkin(shader){
   `)
   // Cloud shadow applies to the original albedo. Control textures are
   // blended after the cloud tint and receive the same incident light.
-  shader.fragmentShader=varying+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.fragmentShader=varying+'uniform vec3 skinCloud;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
     #include <map_fragment>
-    diffuseColor.rgb*=${vec(outline.cloud)};
+    diffuseColor.rgb*=skinCloud;
   `).replace('#include <color_fragment>',`
     #include <color_fragment>
     diffuseColor.rgb*=vSkinLight;

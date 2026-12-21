@@ -1,4 +1,5 @@
 from hero_cards import export_cards
+from unit_lighting import export_unit_lighting
 from golem_buffs import export_golem_buffs
 from golem_death import export_golem_deaths
 from river_parts import export_river_parts
@@ -876,6 +877,7 @@ def export_field():
     for name,key in [('azure','f1d11e3683b3871a'),('crimson','76b39cb424ee8bd3'),
                      ('lizard','ce346b7a1ce77d66')]:
         mesh(name+'-detail.json',key,name,detail=True)
+    export_unit_lighting()
     for name,model,diffuse in [
         # MeshFilter of Yun in the Wukong recall prefab e69917acf423b334.
         ('nimbus','6d807e5b1f7a5c42','2425b516b60c7d4d'),

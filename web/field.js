@@ -103,7 +103,7 @@ import {brushStatus,inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
-import {fadeBody,bodyFactory,loadBody,loadActor,motion,animate,wingCast,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
+import {fadeBody,lightUnit,bodyFactory,loadBody,loadActor,motion,animate,wingCast,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {battleClips,legacyClips} from './battle-clips.js'
 import {art,dajiEffects,thunderClips} from './heroes.js'
 
@@ -335,6 +335,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!body){
         body=make()
         if(id.startsWith('archer'))body.arrow=splitArrow(body)
+        lightUnit(body,quality,!!renderer)
         actorLighting(body)
         if(renderer)bindHurt(body)
       }

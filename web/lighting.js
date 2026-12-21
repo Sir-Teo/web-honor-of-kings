@@ -71,7 +71,8 @@ export function lightBody(body,quality){
     if(part===body.suit&&part.dissolve){
       if(body.renderHero&&!part.customDepthMaterial)armorMaterial(part,shade)
     }else part.material.onBeforeCompile=part.mobileSkin?lightSkin:part.material.heroLight?shadeMapped:shade
-    if(outlined&&part!==body.suit&&!part.outline)outlineSkin(part,body.preview)
+    if((outlined||part.mobileSkin&&!part.canvasOutline)&&part!==body.suit&&!part.outline)
+      outlineSkin(part,body.preview)
   })
 }
 

@@ -24633,5 +24633,119 @@
     "key": "a1c0a137d36dd7cc",
     "sha256": "a758dbadce126d6fa312774cea27247ac77f59ee64b9b1ba85a89bb7c920f037",
     "prefab": "PoisonLizard_attack_01_LOD4"
+  },
+  "unit-light/cheetah": {
+    "key": "6cd021d7fe1f5339",
+    "sha256": "58c46f9a602e4118eb4d8ec44701ad5a748f72666f0dfe473f85c736f3f43d2d",
+    "mesh": "PVPMonster_JaguarPurple_LowLow",
+    "material": "PVPMonster_JaguarNew_Low"
+  },
+  "unit-light/cub": {
+    "key": "3b56df5c09fde1b9",
+    "sha256": "ba3ae7cb0eb0fc0fd5372e8ca5b73c53cbfb2df3248be0d89e78dd44ef8cfa30",
+    "mesh": "PVPMonster_JaguarWhite_LowLow",
+    "material": "PVPMonster_JaguarWhite_Low"
+  },
+  "unit-light/lizard": {
+    "key": "101a841142e544ed",
+    "sha256": "35543bf3cc0844b96234894776db81717470e45230fa37359a8325b4a37bc773",
+    "mesh": "PVPMonster_BigLizard_02_LowLow",
+    "material": "PVPMonster_ Lizard_Red_Low"
+  },
+  "unit-light/hatchling": {
+    "key": "b7cdba50854f41bb",
+    "sha256": "6d0c73f8086bcd3873a4abf07229c9172a975f91797093fbe2ce4f20e5edc7f8",
+    "mesh": "PVPMonster_ Lizard_02_LowLow",
+    "material": "PVPMonster_ LizardSmall_Red_Low"
+  },
+  "unit-light/boar": {
+    "key": "7ed6167a2ccfb4ba",
+    "sha256": "4634e2eac7d693f30096051d182a13032c897abce77286250c0ed597c5f7e20d",
+    "mesh": "PVPMonster_YeZhu01_LowLow",
+    "material": "PVPMonster_YeZhu01_Low"
+  },
+  "unit-light/piglet": {
+    "key": "23fc833f919ba673",
+    "sha256": "825961a782c847f074b9863c03b9e430778007072bc5bee30b90c89a82011b60",
+    "mesh": "PVPMonster_YeZhu02_Lowlow",
+    "material": "PVPMonster_YeZhu02_Low"
+  },
+  "unit-light/bear": {
+    "key": "85a63fea77c45230",
+    "sha256": "75631d511f7e0865efdc51a09c326312288ac6ef00ca28a198cb99bd646c4903",
+    "mesh": "PVPMonster_BigBear_Low",
+    "material": "PVPMonster_bear_Low"
+  },
+  "unit-light/firebeak": {
+    "key": "0f5e2f04bdac18ec",
+    "sha256": "3ff808522b0872c81161d7bf1dd76177f2faa50569c0edf3d3f09e669ac6d6b0",
+    "mesh": "PVPMonster_LuXingNiao_LowLow",
+    "material": "PVPMonster_LuXingNiao_Low"
+  },
+  "unit-light/spiketail": {
+    "key": "4d989d44bfcc61f0",
+    "sha256": "7c7bf29f3d3166c7e8fbb673d51e75d2a6a0832c50912bf0464ceb263501b232",
+    "mesh": "PVPMonster_ChuanShanJia_01_LowLow",
+    "material": "PVPMonster_CHuanShanJia_Big_Low"
+  },
+  "unit-light/storm": {
+    "key": "8a1bb9c1d82563d2",
+    "sha256": "fd1a3404be4cf351900d707d0815d4ada0bcbd86894257fd5bce074e176e998c",
+    "mesh": "PVPMonster_FengBaoLongWang_Low",
+    "material": "PVPMonster_FengBaoLongWang_Snow_Low"
+  },
+  "unit-light/overlord": {
+    "key": "754b11f207d11434",
+    "sha256": "4078aa2a3d6b3734f0c3e3ae8487632339ddf663b23f24b9a6b821d1b9c90c12",
+    "mesh": "PVPMonster_OverLord_LowLow",
+    "material": "PVPMonster_OverLord_TD_Low"
+  },
+  "unit-light/archer0": {
+    "key": "7b19300849ac9be8",
+    "sha256": "0eebc94e17f7da11b5b5ff1f2c4572461d2a406eaa83d6f98dfc79296b7492d3",
+    "mesh": "Mst_Crossbow2_LowLow",
+    "material": "Mst_Crossbow2_Low"
+  },
+  "unit-light/archer1": {
+    "key": "14d752ae860cefc9",
+    "sha256": "8c80366cfaa579a29864519625259b9f04b2a0167f4a5a5550c455b17e0ae8f0",
+    "mesh": "Mst_Crossbow1_LowLow",
+    "material": "Mst_Crossbow1_Low"
+  },
+  "unit-light/ballista0": {
+    "key": "4dde3bebff6bd274",
+    "sha256": "1eb1c446cf8595a6d1efa1d98ee6dbbe11d1e9d2b61c4b03ccf9a608d4c65c42",
+    "mesh": "Mst_Thrower2_Lowlow",
+    "material": "Mst_Thrower2_Low"
+  },
+  "unit-light/ballista1": {
+    "key": "8d2e95703f07ffc1",
+    "sha256": "192da0a03b1d694062352d40a3ec3e93f12a626e6ae703e742bc00aed6103518",
+    "mesh": "Mst_Thrower1_Lowlow",
+    "material": "Mst_Thrower1_Low"
+  },
+  "unit-light/cannon0": {
+    "key": "d55d4829a7671162",
+    "sha256": "459383bac0b4ab08087aeb599ec396681c72d6429f81b4e89ab0e5121bb56c18",
+    "mesh": "Mst_Truck2_LowLow",
+    "material": "Mst_Truck2_Low"
+  },
+  "unit-light/cannon1": {
+    "key": "59e938a06b9bb402",
+    "sha256": "58c3fc0e41bc4d361acedda1b1f985eec09079842fc0cb16aa84fd77a5fbe738",
+    "mesh": "Mst_Truck1_Mid",
+    "material": "Mst_Truck1_Mid"
+  },
+  "unit-light/super0": {
+    "key": "acfc57f63e554f81",
+    "sha256": "bb0fe9ea71f858102ee61a0162e2827259eafdebd7bc81c49ff6751919874cd3",
+    "mesh": "Mst_SuperSoldier2_LowLow",
+    "material": "Mst_SuperSoldier2_Low"
+  },
+  "unit-light/super1": {
+    "key": "74fc0ad9265deda1",
+    "sha256": "eb4b25c9e919b0a176694a22ee5fb91c7bdd52d01970a33b4a34db1f9415f630",
+    "mesh": "Mst_SuperSoldier1_LowLow",
+    "material": "Mst_SuperSoldier1_Low"
   }
 }
