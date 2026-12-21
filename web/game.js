@@ -447,12 +447,8 @@ export class Match{
       // A ground order has no attack radius. Reach the requested point
       // even for small corrections, then spend spare time on the next leg.
       if(dist(u,order.goal)>1e-7){
-        const next=waypoint(u,order.goal,groundRoute)
-        const limit=dist(u,next)
-        if(limit<1e-9)break
-        dt=this.walk(u,dir(u,next),dt,limit)||0
-        if(dist(u,next)>1e-7)break
-        if(dist(u,order.goal)>1e-7)continue
+        dt=this.walkTo(u,order.goal,dt)
+        if(dist(u,order.goal)>1e-7)break
       }
       if(!order.queue?.length){this.input.order=null;return}
       const next=order.queue.shift()
@@ -1428,10 +1424,19 @@ export class Match{
     return true
   }
   walkTo(u,goal,dt,pursue=false){
-    // Stop at a bend even if haste would take us past it in one tick.
-    const next=waypoint(u,goal)
-    const heading=dir(u,next),limit=dist(u,next)
-    this.walk(u,pursue&&u.hero?pursuitHeading(this,u,heading,dt,limit):heading,dt,limit)
+    // A bend costs distance, never a full simulation tick. Preserve time
+    // across corners, rechecking directional speed and tower cover each leg.
+    while(dt>1e-8){
+      const next=waypoint(u,goal,u.hero?groundRoute:undefined)
+      const limit=dist(u,next)
+      if(limit<1e-9)return 0
+      const heading=dir(u,next)
+      const direction=pursue&&u.hero?pursuitHeading(this,u,heading,dt,limit):heading
+      dt=this.walk(u,direction,dt,limit)||0
+      if(direction!==heading||dist(u,next)>1e-7)return 0
+      if(dist(u,goal)<=1e-7)return dt
+    }
+    return 0
   }
   walkSpeed(u,v=u.face,t=this.time,homeSpeed=fountainSpeed(u,t)){
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)

@@ -70,7 +70,7 @@ export function retreatPoint(g,u,goal){
   for(const d of g.defenses){
     if(d.team===u.team||!d.hp||d.stun>g.time)continue
     const gap=dist(u,d)-d.range
-    if(gap<=0||gap>3||covered(g,d)||!crossesRing(u,waypoint(u,goal),d))continue
+    if(gap<=0||gap>3||covered(g,d)||!crossesRing(u,waypoint(u,goal,groundRoute),d))continue
     const path=groundRoute(u,goal,d)
     if(!path.length){u.repathAt=g.time+.5;break}
     u.retreatPath={tower:d,goal,path,life:u.life,last:g.time}

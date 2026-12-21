@@ -321,3 +321,27 @@ test('a fastest-speed order carries walking time across jungle corners without c
   assert.equal(dist(u,goal),0)
   assert.equal(g.input.order,null)
 })
+
+test('holding Attack and ordering a target both take the short side of the jungle bank at full walking speed',()=>{
+  for(const hz of [20,30,60])for(const chase of [false,true])for(const x of [25,75]){
+    const g=new Match(heroes[0],{chase:'long'}),u=g.player
+    Object.assign(u,{x,y:x===25?54:46,runDistance:0})
+    const camp=g.camps.find(c=>c.buff==='cheetah'&&dist(u,c)<8)
+    camp.hp=camp.max
+    if(chase){
+      g.input.attack=true
+      g.input.hover=camp
+    }else g.order(camp,camp)
+    const speed=g.walkSpeed(u)
+    for(let i=0;i<2*hz&&!u.lastStrike;i++){
+      g.time+=1/hz
+      const before=u.runDistance
+      g.playerActions(1/hz)
+      assert.ok(open(u.x,u.y))
+      if(!u.lastStrike)assert.ok(Math.abs(u.runDistance-before-speed/hz)<1e-7)
+    }
+    assert.equal(u.lastStrike?.target,camp)
+    assert.ok(dist(u,camp)<=g.attackReach())
+    assert.ok(u.runDistance<5.2)
+  }
+})
