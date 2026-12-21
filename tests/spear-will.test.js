@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {willArt} from '../web/assets/spear-will.js'
+import {spearGuide} from '../web/spear-guide.js'
+import {spearPower} from '../web/ying.js'
 import {willFrame} from '../web/spear-will.js'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -68,4 +70,18 @@ test('seeking restores each form from its original gain time until the enhanced 
     seek(t,0)
     assert.deepEqual(willFrame(game.player,t,92),state,'time '+t)
   }
+})
+
+test('Ying can inspect every Spear Will attack without a selected enemy',()=>{
+  const {player:u}=new Match(hero,{arcana:false})
+  Object.assign(u,{level:1,atk:173,stacks:1,willUntil:6})
+  const guide=spearGuide(u,1)
+  assert.match(guide,/4 × 111 damage/)
+  assert.match(guide,/111 \+ 111 \+ 221 damage/)
+  assert.match(guide,/306 damage at full HP/)
+  assert.match(guide,/Ready · 5s/)
+  const enemy={hp:500,max:1000}
+  const base=spearPower(u,enemy,3,0,1000)
+  assert.equal(spearPower(u,enemy,3,0),1.5*base)
+  assert.equal(spearPower(u,enemy,3,0,0),2*base)
 })
