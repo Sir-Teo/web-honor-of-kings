@@ -45,7 +45,7 @@ export function advanceThunderAttack(g,u){
     u.thunderWindup=null
     return
   }
-  if(g.time<at)return
+  if(g.time+1e-8<at)return
   u.thunderWindup=null
   const d=dist(u,v)
   if(melee&&d>4.2)return

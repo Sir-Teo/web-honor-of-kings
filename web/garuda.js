@@ -157,7 +157,7 @@ export function advanceFeathers(g,dt){
   g.feathers=g.feathers.filter(p=>{
     if(p.hand&&(!p.u.hp||p.u.stun>g.time||p.life!==p.u.life))return false
     if(!p.seen&&p.life!==p.u.life)return false
-    if(p.release>g.time)return true
+    if(p.release>g.time+1e-8)return true
     if(!p.seen){
       const step=Math.min(p.left,volleySpeed*Math.max(0,Math.min(dt,g.time-p.release)))
       const e=firstFeather(g,p,step)

@@ -1517,7 +1517,7 @@ export class Match{
         u.action='Idle'
       }else{
         u.face=dir(u,v)
-        if(t<at)return
+        if(t+1e-8<at)return
         u.monsterStrike=null
         if(dist(u,v)<=u.range)this.monsterHit(u,v,damage)
         return

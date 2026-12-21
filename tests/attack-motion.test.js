@@ -101,3 +101,37 @@ test('armored Kaizer uses his transformed run and turns across the shortest arc'
   assert.ok(Math.abs(pose.yaw-Math.PI)<.03)
   assert.equal(swingPose(u,'Spell2',t+.08),undefined)
 })
+
+test('a contact on the simulation boundary does not wait for another frame at ten minutes',()=>{
+  for(const hero of heroes){
+    const {g,u,v}=scene(hero)
+    g.time=600
+    g.sample=()=>false
+    g.attack(u,v)
+    const m=u.swingMotion
+    g.tick(m.contact-g.time-.0001)
+    assert.equal(m.fired??m.landed,undefined,hero.name)
+    // Simulate accumulated clock rounding without granting extra flight.
+    g.tick(m.contact-g.time-1e-12)
+    assert.equal(m.fired??m.landed,g.time,hero.name)
+    assert.equal(attackClock(u,g.time),m.contact,hero.name)
+    for(const s of g.shots.filter(s=>s.u===u)){
+      assert.equal(s.launch,null,hero.name)
+      assert.equal(s.travel,0,hero.name)
+    }
+  }
+})
+
+test('Devara connects on the third 30 Hz step while steering and starts walking on the fourth',()=>{
+  const {g,u,v}=scene(heroes.find(hero=>hero.id===537))
+  g.time=600
+  u.baseSpeed=u.bonus.speed=0
+  g.attack(u,v)
+  g.input.move={x:0,y:-1}
+  for(let i=0;i<3;i++)g.tick(1/30)
+  assert.ok(v.hp<v.max)
+  assert.equal(u.y,50)
+  assert.equal(u.swingMotion.fired,g.time)
+  g.tick(1/30)
+  assert.ok(Math.abs(u.y-(50-g.walkSpeed(u)/30))<1e-8)
+})

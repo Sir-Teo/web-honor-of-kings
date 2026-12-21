@@ -30,7 +30,7 @@ export function releaseRanged(shot,t,dt){
     shot.done=true
     return 0
   }
-  if(t<launch.at)return 0
+  if(t+1e-8<launch.at)return 0
   confirmShot(u,launch.at,t)
   const [,,forward,,height]=launch.origin
   const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))
@@ -40,7 +40,7 @@ export function releaseRanged(shot,t,dt){
   shot.travel=0
   shot.distance=Math.hypot(v.x-shot.x,v.y-shot.y)
   shot.launch=null
-  return Math.min(dt,t-launch.at)
+  return Math.max(0,Math.min(dt,t-launch.at))
 }
 
 export const rangedHeight=shot=>shot.height??1.4

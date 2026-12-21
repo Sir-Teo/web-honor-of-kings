@@ -56,7 +56,7 @@ export function meleeReady(s,t){
     s.done=true
     return false
   }
-  if(t<s.meleeAt)return false
+  if(t+1e-8<s.meleeAt)return false
   // Allow a small step at the edge of attack range while the weapon falls.
   if(Math.hypot(u.x-v.x,u.y-v.y)>s.reach+.6){
     s.done=true
