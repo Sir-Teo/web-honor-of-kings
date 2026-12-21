@@ -237,6 +237,20 @@ export function laneCover(g,u){
   return cover
 }
 
+// In a solo opening trade, two or more minions turning on one hero can
+// force a recall before the wave pays out. Count only visible attackers
+// already in range, and never use a previous life's retaliation.
+function underWaveFire(g,u){
+  let count=0
+  for(const m of g.units){
+    const r=m.retaliation
+    if(r?.attacker!==u||r.life!==u.life||r.until<=g.time||!m.hp||m.stun>g.time||
+      dist(m,u)>m.range||g.concealed(m,u.team))continue
+    if(++count===2)return true
+  }
+  return false
+}
+
 // Hold briefly for Recovery on arrival. Keep distant retreats on the
 // side lanes from sending a rotating hero back across the whole map.
 export function regroup(g,u,current){
@@ -261,7 +275,14 @@ export function regroup(g,u,current){
       if(h.team===u.team)allies++
       else if(!g.concealed(h,u.team))enemies++
     }
-    if(enemies<=allies&&(u.hp>=u.max*.55||current.hp/current.max<u.hp/u.max+.2))return
+    if(enemies<=allies){
+      if(u.hp>=u.max*.55)return
+      const health=u.hp/u.max,opponent=current.hp/current.max
+      if(opponent<health+.2){
+        // Keep a support and carry together while they have backup.
+        if(u.level!==1||allies!==1||enemies!==1||opponent<=health||!underWaveFire(g,u))return
+      }
+    }
   }
   const tower=laneCover(g,u)
   if(!tower)return

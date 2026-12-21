@@ -454,3 +454,35 @@ test('a roamer continues the Falcon fight on danger, timeout or a change of plan
     actor[key]=prior
   }
 })
+
+test('a level one laner gives ground briefly when trailing under fire from several minions',()=>{
+  for(const mode of ['wave','dead','hidden','stun','life','expired','far','winning','healthy','leveled','focus','backup','pair']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    Object.assign(tower,{x:33,y:50})
+    u.hp=u.max*(mode==='healthy'?.6:.48)
+    enemy.hp=enemy.max*(mode==='winning'?.4:.61)
+    const a=creep(50,900),b=creep(51,900)
+    for(const m of [a,b])m.retaliation={attacker:u,life:u.life,until:g.time+2}
+    g.concealed=h=>mode==='hidden'&&h===b
+    if(mode==='backup'||mode==='pair')Object.assign(g.heroes.find(h=>h.team===u.team&&h!==u),{x:48,y:50})
+    if(mode==='pair')Object.assign(g.heroes[6],{x:54,y:50})
+    if(mode==='dead')b.hp=0
+    if(mode==='stun')b.stun=g.time+2
+    if(mode==='life')b.retaliation.life--
+    if(mode==='expired')b.retaliation.until=g.time
+    if(mode==='far')b.x=53
+    if(mode==='leveled')u.level=2
+    if(mode==='focus')g.focusCall={target:enemy,life:enemy.life,until:g.time+2}
+    if(mode!=='wave'){
+      assert.equal(regroup(g,u,enemy),undefined,mode)
+      continue
+    }
+    assert.equal(regroup(g,u,enemy),tower)
+    b.retaliation=null
+    g.time+=.5
+    assert.equal(regroup(g,u,enemy),tower)
+    g.time=u.regroupUntil
+    assert.equal(regroup(g,u,enemy),undefined)
+  }
+})
