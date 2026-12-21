@@ -173,7 +173,7 @@ function rewards(e){
   if(!e.payouts)return e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''
   const heroes=[e.killer,...e.assists]
   const row=(p,i)=>`<span>${heroes[i].name}${p.support?' · Support':''}
-    <strong>+${p.gold}g</strong>${p.bonus?` <em>(${p.bonus} bonus)</em>`:''}${p.control?` <em>(${p.control}g key crowd control)</em>`:''}</span>`
+    <strong>+${p.gold}g</strong>${p.bonus?` <em>(${p.bonus} bonus)</em>`:''}${p.control?` <em>(${p.control}g ${p.controlTargets===5?'perfect':'key'} crowd control)</em>`:''}</span>`
   // Historical matches retain the payout rules in effect when played.
   const [kill]=e.payouts
   const base=kill.gold-kill.bonus-(kill.control||0)

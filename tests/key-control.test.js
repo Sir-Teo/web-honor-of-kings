@@ -82,3 +82,38 @@ test('a fresh hit cannot restore expired control credit',()=>{
   assert.equal(p.assists,1)
   assert.equal(p.gold,412)
 })
+
+test('one cast controlling all five opponents upgrades the first payout without stacking both tiers',()=>{
+  for(const first of [0,2,4]){
+    const {g,p,kill}=fight()
+    const cast={},foes=g.heroes.slice(5)
+    for(const [i,v] of foes.entries()){
+      disable(g,p,v,1,'stun',cast)
+      if(i===first||i===4)kill(v,p)
+    }
+    const [event,second]=g.combatLog
+    assert.equal(event.payouts[0].control,120)
+    assert.equal(event.payouts[0].gold,345)
+    assert.equal(second?.payouts[0].control,undefined)
+    assert.equal(p.gold,300+345+(second?150:0))
+    assert.match(g.controlHighlight.text,/Perfect crowd control.*120/)
+    g.winner=0
+    const data=JSON.parse(JSON.stringify(snapshot(g)))
+    assert.match(combatReport(restoreReport(data),String),/120g perfect crowd control.*225g base/s)
+    data.combatLog[0].payouts[0].controlTargets=4
+    assert.throws(()=>restoreReport(data))
+  }
+})
+
+test('a fifth stop from another cast or a later tick cannot upgrade a paid crowd control bonus',()=>{
+  for(const later of [false,true]){
+    const {g,p,kill}=fight()
+    const cast={}
+    for(const v of g.heroes.slice(5,9))disable(g,p,v,1,'stun',cast)
+    kill(g.heroes[5])
+    if(later)g.time=.1
+    disable(g,p,g.heroes[9],1,'stun',later?cast:{})
+    assert.equal(g.combatLog[0].payouts[1].control,60)
+    assert.equal(p.gold,472)
+  }
+})

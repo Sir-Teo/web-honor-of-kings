@@ -28,20 +28,25 @@ export function contribute(g,u,v,amount,kind='damage'){
 // Each cast has its own hit callback or action object, even when two
 // projectiles from the same hero are in flight at once.
 const controlCasts=new WeakMap()
-export const controlGold=60
+export const controlGold=60,perfectGold=120
 function claimControl(g,u,cast,payout){
-  if(cast.paid||payout.control)return
-  if(cast.targets.size<3||cast.seconds<=2+1e-8){
-    // An area hit can kill the first victim before the loop reaches the
-    // third. Let later contacts in this same tick complete that payout.
-    if(cast.pending?.at!==g.time)cast.pending={at:g.time,payout}
-    return
-  }
+  // A lethal first contact may resolve before the rest of an area cast.
+  // Keep its payout until this tick ends. If the fifth target lands last,
+  // upgrade the existing reward by the difference, even after a second kill.
+  if(cast.paid&&cast.pending?.at!==g.time)return
+  if(cast.pending?.at!==g.time)cast.pending={at:g.time,payout}
+  payout=cast.pending.payout
+  if(cast.targets.size<3||cast.seconds<=2+1e-8||payout.control&&!cast.paid)return
+  const perfect=cast.targets.size===5
+  const gold=perfect?perfectGold:controlGold
+  const extra=gold-(payout.control||0)
+  if(!extra)return
   cast.paid=true
-  payout.control=controlGold
-  payout.gold+=controlGold
-  u.gold+=controlGold
-  if(u===g.player)g.controlHighlight={until:g.time+1.7,text:'Key crowd control · +'+controlGold+' gold'}
+  payout.control=gold
+  if(perfect)payout.controlTargets=5
+  payout.gold+=extra
+  u.gold+=extra
+  if(u===g.player)g.controlHighlight={until:g.time+1.7,text:(perfect?'Perfect':'Key')+' crowd control · +'+gold+' gold'}
 }
 
 // Only credit the additional time an enemy cannot use skills. Simultaneous

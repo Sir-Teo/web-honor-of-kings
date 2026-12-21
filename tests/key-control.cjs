@@ -15,7 +15,8 @@ async function run(){
       await press('#play')
       await press('#commonPick')
       await press('[data-common=stun]')
-      await p.evaluate(async()=>{
+      const perfect=width!==740
+      await p.evaluate(async perfect=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!window.game){
@@ -23,27 +24,27 @@ async function run(){
             this.defend=this.bot=()=>{}
             this.wave=Infinity
             Object.assign(this.player,{x:50,y:50})
-            for(const h of this.heroes.slice(5,8))Object.assign(h,{x:52,y:50})
+            for(const h of this.heroes.slice(5,perfect?10:8))Object.assign(h,{x:52,y:50})
           }
           tick.call(this,dt)
           const [p,a,,,,v]=this.heroes
           if(v.stun>this.time&&v.hp)this.hurt(a,v,1e6,false,true)
         }
-      })
+      },perfect)
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.time>0)
       if(hasTouch)await press('#common')
       else await p.keyboard.press('g')
-      await p.waitForFunction(()=>document.querySelector('#status span').textContent.includes('Key crowd control'))
-      assert.equal(await p.innerText('#shop b'),'472')
+      await p.waitForFunction(text=>document.querySelector('#status span').textContent.includes(text),perfect?'Perfect crowd control':'Key crowd control')
+      assert.equal(await p.innerText('#shop b'),perfect?'532':'472')
       await press('#score')
       await press('[data-panel="3"]')
       const panel=p.locator('.combat-log .payouts')
-      assert.match(await panel.innerText(),/172g\s*\(60g key crowd control\)/)
+      assert.match(await panel.innerText(),perfect?/232g\s*\(120g perfect crowd control\)/:/172g\s*\(60g key crowd control\)/)
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/key-control-'+width+'.jpg'})
       assert.deepEqual(errors,[])
-      console.log(width,height,'Stun assist, key crowd control bonus and Combat breakdown OK')
+      console.log(width,height,perfect?'Perfect':'Key','crowd control assist, bonus and Combat breakdown OK')
       await p.close()
     }
   }finally{await browser.close()}
