@@ -81,7 +81,7 @@ import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseW
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing} from './lu-bu.js'
-import {waveTypes,laneClips,laneAction,laneStride} from './waves.js'
+import {waveTypes,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
 import {pulseVisible} from './healing-effects.js'
@@ -664,10 +664,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!incoming){warning('Enemy fountain',threats);threats++}
     }
     for(const d of game.defenses){
-      const light=defenseLight(d,t)
-      // The 3D emitter handles wind-up. Keep the brief release flash.
-      const release=t-d.attackAt<.14
-      if(light&&(release||!fx.towers||d.kind!=='tower')&&!reduced.matches&&inSight(game,d,player.team)){
+      const light=defenseLight(d,t,!!fx.towers)
+      if(light&&!reduced.matches&&inSight(game,d,player.team)){
         const glow=d.team===player.team?blueCharge:redCharge
         if(glow.naturalWidth){
           const [x,y]=screen(d,3),size=s*(1.8+2.6*light)
@@ -932,7 +930,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         }else{
           const length=(clip.rows.length-1)/clip.rate
           const swing=name.startsWith('Atk')
-          const age=swing?length*(t-u.attackAt)/(u.next-u.attackAt):
+          const age=swing?length*laneAttackFraction(u,t):
             name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
           animate(m,clip,age,false,swing||name==='Born')
           if(m.arrow)m.arrow(swing&&!!u.windup,swing?age*clip.rate:0)
@@ -1980,7 +1978,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     for(const shot of frames.flight.shots){
       if(shot.venom&&fx.contacts?.ready.has('venom'))continue
       if(shot.laneType&&fx.lane)continue
-      if(shot.towerAt!=null&&fx.towers)continue
+      if(shot.towerAt!=null&&(fx.towers||frames.flight.time+1e-8<shot.flyAt))continue
       if(!inSight(game,shot,player.team))continue
       if(shot.laneType){
         const bolt=shot.u.team===player.team?blueShot:redShot

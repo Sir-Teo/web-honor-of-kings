@@ -75,10 +75,12 @@ async function run(){
       if(canvas)assert.equal(await page.evaluate(()=>window.painted),5.18)
       assert.ok(await page.evaluate(()=>{
         window.firstBolt=meshes('jian_van_01')[0]
-        return firstBolt.position.x>49&&meshes('ChangE_duen_key_001').every(m=>m.position.y>1.8)
+        return Math.abs(firstBolt.position.x-48.14)<.02&&meshes('ChangE_duen_key_001').every((m,i)=>Math.abs(m.position.y-[1.768,1.862][i])<.01)
       }))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/laneshot'+(canvas?'canvas':'')+width+'.jpg'})
       await advance(.3)
+      assert.deepEqual(await page.evaluate(()=>counts()),[1,1,3])
+      await advance(.38)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
       assert.ok(await page.evaluate(()=>pairs.every(([,v])=>v.hp<v.max)))
       await advance(1)

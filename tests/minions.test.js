@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {clearReport} from '../web/match-ui.js'
-import {waveTypes,laneClips,laneAction,waveStats} from '../web/waves.js'
+import {waveTypes,laneClips,laneAction,waveStats,laneAttackFraction} from '../web/waves.js'
 
 test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
@@ -152,16 +152,38 @@ test('lane weapons release on the matching animation frame, scaled to the attack
   for(const [skin,frame] of [['archer1',9],['ballista0',6],['wizard1',12],['cannon1',7],['siege0',8],['vanguard',11],['tempest',11]]){
     const {g,a,b}=duel(skin)
     const clip=JSON.parse(readFileSync('web/assets/'+(skin==='tempest'?'vanguard':skin)+'-atk1.json'))
-    const release=frame/(clip.rows.length-2)
+    const release=skin==='wizard1'?.4/1.3:frame/(clip.rows.length-2)
     g.tick(release-.01)
     assert.equal(a.windup,g.shots[0],skin)
     assert.equal(a.windup.x,a.x)
     g.tick(.02)
     assert.equal(a.windup,null)
-    assert.ok(Math.abs(g.shots[0].x-a.x-(skin==='archer1'?1.2:.8)-.3)<1e-7)
+    const speed={archer1:8,wizard1:8,cannon1:15}[skin]||30
+    const origin=speed===30?.8:0
+    assert.equal(g.shots[0].speed,speed)
+    assert.ok(Math.abs(g.shots[0].x-a.x-origin-.01*speed)<1e-7)
+    const contact=(speed===30?5.2:5)/speed
+    g.tick(contact-.011)
     assert.equal(b.hp,b.max)
-    g.tick(.2)
+    g.tick(.002)
     assert.equal(b.hp,b.max-a.atk*(a.vanguard?1:a.siege?1.5:1.2))
+  }
+})
+
+test('both wizard rigs match all three cast events and release poses before repeating',()=>{
+  const g=new Match(heroes[0])
+  g.spawnWave()
+  for(const team of [0,1]){
+    const a=g.units.find(u=>u.skin==='wizard'+team)
+    const b=g.add(1-team,'minion',{x:a.x+5,y:a.y},500,80,2)
+    for(const [i,delay] of [.4,.4,.37,.4].entries()){
+      g.attack(a,b)
+      assert.ok(Math.abs(a.next-g.time-1.3)<1e-8)
+      assert.ok(Math.abs(a.windup.release-g.time-delay)<1e-8)
+      assert.ok(Math.abs(40*laneAttackFraction(a,a.windup.release)-[12,11,11,12][i])<1e-7)
+      assert.equal(laneAttackFraction(a,a.next),1)
+      g.time=a.next
+    }
   }
 })
 
@@ -182,7 +204,7 @@ test('death, stun, lost vision and leaving reach stop the draw but cannot recall
   const {g,a,b}=duel()
   g.tick(.38)
   g.hurt(g.player,a,9999)
-  g.tick(.2)
+  g.tick(.63)
   assert.equal(b.hp,b.max-96)
 })
 

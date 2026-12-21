@@ -1,3 +1,4 @@
+import {battlefieldActions} from './assets/battlefield-actions.js'
 import {unitAttackInterval} from './attack-speed.js'
 import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
@@ -209,11 +210,16 @@ export function defenseWarning(d,player,t){
   return d.focus===player?'locked':'distracted'
 }
 
-// Visual timing only. The simulation owns attack cadence, including Fortify.
-export function defenseLight(d,t){
+export const towerCharge=battlefieldActions.tower.charge/1000
+export const towerSpeed=battlefieldActions.tower.speed/1000
+
+// The 3D emitter supplies the charge when loaded. Both paths flash at release.
+export function defenseLight(d,t,emitter=false){
   if(!d.hp||d.stun>t)return 0
-  const age=t-d.attackAt
+  const tower=d.kind==='tower'
+  const age=t-(d.attackAt+(tower?towerCharge:0))
   if(age>=0&&age<.14)return 1-age/.14
+  if(tower)return !emitter&&age<0?Math.max(0,1+age/towerCharge):0
   if(!d.focus?.hp||dist(d,d.focus)>d.range)return 0
   const left=d.next-t
   return left>0&&left<.32?1-left/.32:0

@@ -1,3 +1,4 @@
+import {battlefieldActions} from './assets/battlefield-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {matchSecond} from './match-clock.js'
 import {movementScale} from './movement.js'
@@ -128,6 +129,8 @@ export function deployWave(g,team,lane){
     if(paired)m.marchFile=file
     m.earlyWave=early
     if(type==='ballista')m.interval=1/1.2
+    // Estimate the base attack period from the full three-step combo.
+    if(type==='wizard')m.interval=wizard.duration/1000
     m.baseDefense={armor:lane===1?360:180,resist:lane===0?60:0}
     Object.assign(m,{lane,squad,reward:waveReward(type,lane,g.time),speed:marchSpeed(lane,g.time),skin:type+team,
       siege:type==='ballista'||type==='cannon'||type==='siege',
@@ -143,14 +146,32 @@ const releases={
   archer:[9,7],ballista:[6],cannon:[7],wizard:[12,11,11],
   siege:[8,8],vanguard:[11,45]
 }
+const {arrow,bolt,shell,wizard}=battlefieldActions
+const missiles={archer:arrow,wizard:bolt,cannon:shell}
 const laneType=skin=>skin==='tempest'?'vanguard':skin.replace(/[01]$/,'')
+
+// Fit the caster's release pose to the combo event. Its three clips have
+// equal lengths, but the last projectile fires 30 ms earlier.
+export function laneAttackFraction(u,t){
+  const progress=(t-u.attackAt)/(u.next-u.attackAt)
+  if(!u.skin.startsWith('wizard'))return progress
+  const index=u.swing%wizard.release.length
+  const pose=releases.wizard[index]/actorFrames[u.skin]['atk'+(index+1)]
+  const release=wizard.release[index]/wizard.duration
+  return progress<=release?progress*pose/release:pose+(progress-release)*(1-pose)/(1-release)
+}
 
 export function windup(shot){
   const {u}=shot,type=laneType(u.skin),frames=releases[type]
   if(!frames)return
   const index=u.swing%frames.length
   const rig=type==='vanguard'?type:u.skin
-  const fraction=frames[index]/actorFrames[rig]['atk'+(index+1)]
+  const fraction=type==='wizard'?wizard.release[index]/wizard.duration:frames[index]/actorFrames[rig]['atk'+(index+1)]
+  const missile=missiles[type]
+  if(missile){
+    shot.speed=missile.speed/1000
+    shot.hitRadius=missile.depth/2000
+  }
   shot.laneType=type
   shot.release=u.attackAt+fraction*(u.next-u.attackAt)
   u.windup=shot
@@ -161,7 +182,10 @@ export function windup(shot){
 // makes contact on the release frame.
 export function laneFlight(type,distance){
   if(type==='warrior'||type==='super')return 0
-  return distance-Math.min(distance*.6,type==='archer'?1.2:.8)
+  // For the measured homing shots use the front of the collider. The
+  // weapon offset only affects the drawn bolt, never the time of impact.
+  if(missiles[type])return Math.max(0,distance-missiles[type].depth/2000)
+  return distance-Math.min(distance*.6,.8)
 }
 
 // Return only the portion of the tick after the weapon released.
@@ -180,7 +204,7 @@ export function releaseShot(g,shot,dt){
   u.windup=null
   const flight=laneFlight(type,distance)
   if(!flight){shot.x=v.x;shot.y=v.y;return 0}
-  const muzzle=distance-flight
+  const muzzle=shot.hitRadius?0:distance-flight
   shot.x=u.x+u.face.x*muzzle
   shot.y=u.y+u.face.y*muzzle
   shot.flightDistance=flight

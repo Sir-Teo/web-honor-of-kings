@@ -65,7 +65,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,crystalPush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {towerCharge,towerSpeed,acePush,crystalPush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
@@ -1031,6 +1031,8 @@ export class Match{
       // Keep the release tier after a retarget or the tower's destruction.
       shot.towerStage=v.hero?Math.min(2,u.chain-1):0
       shot.towerAt=t
+      shot.flyAt=t+towerCharge
+      shot.speed=towerSpeed
       shot.height=3
       shot.towerPath=[]
     }
@@ -2029,7 +2031,7 @@ export class Match{
         s.yuBolt?Math.min(dt,t-s.release):s.flyAt>t-dt?Math.max(0,t-s.flyAt):dt
       if(s.done||s.launch||s.u.windup===s||s.flyAt>t+1e-8)continue
       const remaining=dist(s,s.v)-(s.hitRadius||0)
-      if(s.meleeAt!=null||remaining<=s.speed*flight){
+      if(s.meleeAt!=null||remaining<=s.speed*flight+1e-8){
         const extra=s.arcYaw!=null&&meleeContacts(this,s)
         this.landShot(s)
         if(extra){
@@ -2045,10 +2047,10 @@ export class Match{
         // Projectiles can start outside the grid at a spring or hit a hero
         // beyond the usual two-unit terrain margin. Never clamp their flight.
         const heading=dir(s,s.v)
-        if(s.towerPath){
+        if(s.towerPath&&flight>1e-8){
           // Record the bend before each homing step, including the launch
           // point. No tower ribbon in the APK lasts longer than 800 ms.
-          s.towerPath.push({t:t-dt,x:s.x,y:s.height,z:s.y})
+          s.towerPath.push({t:t-flight,x:s.x,y:s.height,z:s.y})
           while(s.towerPath.length>1&&s.towerPath[1].t<t-.8)s.towerPath.shift()
           s.height+=(1-s.height)*s.speed*flight/remaining
         }

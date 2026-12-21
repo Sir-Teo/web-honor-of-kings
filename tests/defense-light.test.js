@@ -29,10 +29,19 @@ for(const kind of ['tower','base'])test(kind+' flashes on contact only if a shot
     g.bot=g.defend=()=>{}
     Object.assign(v,{x:d.x-3,y:d.y,invulnerable:blocked?1:0})
     g.attack(d,v)
-    assert.equal(defenseLight(d,g.time),1)
+    if(kind==='tower'){
+      assert.equal(defenseLight(d,.15),.5)
+      assert.equal(defenseLight(d,.15,true),0)
+      assert.equal(defenseLight(d,.3,true),1)
+      assert.equal(defenseLight(d,.95),0)
+    }else assert.equal(defenseLight(d,g.time),1)
     const hits=()=>g.fx.filter(f=>f.kind==='defenseImpact')
     g.tick(.05)
     assert.equal(hits().length,0)
+    if(kind==='tower'){
+      g.tick(.44)
+      assert.equal(hits().length,0)
+    }
     g.tick(.07)
     assert.equal(hits().length,blocked?0:1)
     if(!blocked){
@@ -75,6 +84,7 @@ test('a tower bolt that lands beyond team vision leaves no impact marker',()=>{
   Object.assign(v,{x:50,y:50,hiddenUntil:10})
   assert.ok(g.concealed(v,0))
   const shot=g.shots.at(-1)
+  g.tick(.31)
   Object.assign(shot,{x:v.x,y:v.y})
   g.tick(.05)
   assert.ok(v.hp<v.max)

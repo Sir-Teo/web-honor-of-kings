@@ -112,7 +112,7 @@ export function laneForecast(g,u,m,d,start=0){
       const gap=dist(a,m)
       if(!a.hp||a.stun>g.time||a.life!==s.sourceLife||gap>a.range+.5)continue
       time=s.release-g.time+laneFlight(s.laneType,gap)/s.speed
-    }else time=dist(s,m)/s.speed
+    }else time=Math.max(0,(s.flyAt??0)-g.time)+Math.max(0,dist(s,m)-(s.hitRadius||0))/s.speed
     const tick=ticks(time)+Number(contacts.early)-start
     if(tick>contacts.at.at(-1)+(start?0:waitTicks))continue
     const raw=adjustedDamage(g,a,m,s.damage)

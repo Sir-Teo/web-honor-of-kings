@@ -458,7 +458,9 @@ test('shots keep launch power across growth steps and ignore armor on impact',as
   g.tick(1/30)
   assert.equal(tower.atk,512)
   assert.equal(g.shots[0].damage,510)
-  for(let i=0;i<3;i++)g.tick(1/30)
+  for(let i=0;i<11;i++)g.tick(1/30)
+  assert.equal(p.hp,10000)
+  g.tick(1/30)
   assert.equal(p.hp,9490)
   g.time=600
   tower.chain=0

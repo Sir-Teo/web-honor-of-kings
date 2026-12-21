@@ -107,8 +107,11 @@ export function fieldPlayback(report,track,settings={}){
         // The basic shot track already holds every homing turn. Rebuild
         // just the visible tail, even on the first frame after a seek.
         shot.towerPath=[]
-        for(let k=Math.max(0,floor(p,t-.8,5));k<=j&&p[k]<t-1e-5;k+=5)
+        for(let k=Math.max(0,floor(p,t-.8,5));k<=j&&p[k]<t-1e-5;k+=5){
+          // Float32 samples near the end of a match can round below release.
+          if(p[k]<shot.flyAt-1e-4)continue
           shot.towerPath.push({t:p[k],x:p[k+1],y:p[k+3],z:p[k+2]})
+        }
       }
       game.shots.push(shot)
     }

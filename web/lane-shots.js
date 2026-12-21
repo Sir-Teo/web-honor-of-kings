@@ -29,7 +29,9 @@ export async function laneShots(scene,game){
       // Home horizontally with the simulation. Elevation returns to the
       // target even when it has moved since launch.
       const end=v.hero||v.kind==='tower'||v.kind==='base'?1.25:.72
-      const f=Math.max(0,1-d/flightDistance)
+      const front=Math.min(d,shot.hitRadius||0)
+      const x=shot.x+dx*front/d,z=shot.y+dz*front/d
+      const f=Math.max(0,1-(d-front)/flightDistance)
       const y=height+(end-height)*f+4*arc*f*(1-f)
       tangent.set(dx/d,(end-height+4*arc*(1-2*f))/flightDistance,dz/d).normalize()
       if(type==='archer'||type==='ballista'){
@@ -37,18 +39,18 @@ export async function laneShots(scene,game){
         // Draw all arrow shafts before the additive trails. Alternating
         // them would require two Canvas uploads for every flying arrow.
         bolt.renderOrder=-1
-        bolt.position.set(shot.x,y,shot.y)
+        bolt.position.set(x,y,z)
         bolt.quaternion.setFromUnitVectors(up,tangent)
         bolt.scale.set(length*2,length,length*2)
       }else if(type==='cannon'||type==='siege'){
         const shell=shells.take()
-        shell.position.set(shot.x,y,shot.y)
+        shell.position.set(x,y,z)
         shell.rotation.x=(flight.time-shot.release)*18
         shell.scale.setScalar(type==='cannon'?.22:.29)
       }
       // The cart streak extends from -20.55 to +4.67 on local X.
       const trail=trails[u.team].take()
-      trail.position.set(shot.x,y,shot.y)
+      trail.position.set(x,y,z)
       trail.quaternion.setFromUnitVectors(right,tangent)
       const width=length*(type==='archer'||type==='ballista'?.095:.22)
       trail.scale.set(length/25.22,width,width)

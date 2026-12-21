@@ -112,6 +112,8 @@ test('an archer in windup opens a brief wait then a finish, respecting armor and
   const incoming=90*1.2*1.1*defenseMultiplier(a,m,0,false,false)
   m.hp=damage+incoming-1
   const read=()=>laneForecast(g,u,m,d)
+  assert.equal(read().wait,false)
+  for(let i=0;i<8;i++)g.tick(1/tickRate)
   assert.equal(lanePlan(g,u,m).wait,true)
   a.stun=.5
   assert.deepEqual(read(),{hp:m.hp,damage,wait:false})
@@ -131,6 +133,26 @@ test('ignore spent projectiles, old lives and future hits outside the short timi
   g.shots.push({...shot,done:true},{...shot,life:-1},{...shot,speed:1})
   m.hp=120
   assert.deepEqual(laneForecast(g,u,m,d),{hp:120,damage:lastHitDamage(g,m),wait:false})
+})
+
+test('last-hit forecasts include the entire tower charge and the flight after release',()=>{
+  const {g,u,m,d}=setup()
+  const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+  Object.assign(tower,{x:m.x-6,y:m.y})
+  g.attack(tower,m)
+  const shot=g.shots.at(-1)
+  assert.equal(shot.speed,15)
+  assert.equal(shot.flyAt,.3)
+  const hp=m.hp
+  const heroTicks=laneContacts(g,u,m,d).at[0]
+  // Nine ticks of charge, twelve ticks of flight to a stationary minion.
+  for(let tick=0;tick<21;tick++){
+    assert.equal(m.hp,hp)
+    const predicted=laneForecast(g,u,m,d)
+    assert.equal(predicted.hp,hp-(tick+heroTicks>=21?shot.damage:0))
+    g.tick(1/tickRate)
+  }
+  assert.equal(m.hp,hp-shot.damage)
 })
 
 test('a tower shot opens a Siege Breaker finish before the archer releases',()=>{

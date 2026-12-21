@@ -5,11 +5,11 @@ import {trailPositions} from './song-frame.js'
 import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
 
-export function chargeFrame(tower,t,layer){
-  const left=tower.next-t,target=tower.focus
-  if(!(left>0&&left<=layer.life)||!tower.hp||tower.stun>t||!target?.hp||
-    Math.hypot(target.x-tower.x,target.y-tower.y)>tower.range)return
-  return particleFrame(layer,layer.life-left)
+// A committed attack owns its charge, even if the tower retargets.
+// The 450 ms particle overlaps the first 150 ms of the projectile.
+export function chargeFrame(shot,t,layer){
+  if(!shot.u.hp||shot.done||!shot.v.hp||shot.v.life!==shot.life)return
+  return particleFrame(layer,t-shot.towerAt)
 }
 
 // The short looping emitter has a burst at zero and two live particles.
@@ -90,10 +90,11 @@ export async function towerShots(scene,game,camera){
     const now=flight.time
     camera.getWorldDirection(facing)
     inverse.copy(camera.quaternion).invert()
-    if(!reduced)for(const d of game.defenses){
-      if(d.kind!=='tower'||!visible(d))continue
+    if(!reduced)for(const shot of flight.shots){
+      const d=shot.u
+      if(shot.towerAt==null||!visible(d))continue
       const {charge,light}=teams[Number(d.team!==game.player.team)]
-      const f=chargeFrame(d,now,charge)
+      const f=chargeFrame(shot,now,charge)
       if(!f?.width||!seen(d))continue
       const m=light.take(f.alpha*charge.tint[3])
       // Bring the glow to the front of the tower without changing its
@@ -106,10 +107,10 @@ export async function towerShots(scene,game,camera){
       m.material.color.setRGB(...c,T.SRGBColorSpace).multiplyScalar(charge.tint[0])
     }
     for(const s of flight.shots){
-      if(s.towerAt==null||!visible(s))continue
+      if(s.towerAt==null||now+1e-8<s.flyAt||!visible(s))continue
       const {layer,head,tail}=teams[Number(s.u.team!==game.player.team)].stages[s.towerStage]
       if(tail&&!reduced)tail.draw(visibleTrail(s,now,layer.trail.life,seen),now,facing)
-      const age=Math.max(0,now-s.towerAt)
+      const age=Math.max(0,now-(s.flyAt??s.towerAt))
       const frames=reduced?[particleFrame(layer,0)]:boltFrames(layer,age)
       // A turn belongs to the flight, even if the target has since
       // teleported or left sight. Use the projectile's last actual step.

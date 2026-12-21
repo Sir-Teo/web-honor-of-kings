@@ -51,11 +51,17 @@ async function main(){
           Object.assign(target,{x:tower.x+(flat?7:-7),y:tower.y+(flat?-5:5)})
           Object.assign(tower,{focus:target,focusAt:9,chain:2})
           this.attack(tower,target)
-          for(let i=0;i<7;i++)tick.call(this,1/30)
+          window.advanceTower=n=>{for(let i=0;i<n;i++)tick.call(this,1/30)}
+          advanceTower(2)
         }
       },!!flat)
       await press('.confirm button')
       await p.waitForSelector('#score b')
+      if(!missing){
+        await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,flat?'jianta_xvli_B_01':'jianta_xvli_A_01')
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'tower-charge'+width+'.jpg'})
+      }
+      await p.evaluate(()=>advanceTower(14))
       if(missing)await p.waitForFunction(()=>window.fallback)
       else{
         const name=flat?'jianta_fly_B_03':'jianta_fly_A_03'
@@ -70,10 +76,7 @@ async function main(){
         await p.emulateMedia({reducedMotion:'reduce'})
         await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,name)
         await p.emulateMedia({reducedMotion:'no-preference'})
-        await p.evaluate(()=>{game.shots=[];game.time=tower.next-.055})
-        await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,flat?'jianta_xvli_B_01':'jianta_xvli_A_01')
-        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'tower-charge'+width+'.jpg'})
-        await p.evaluate(()=>tower.stun=game.time+1)
+        await p.evaluate(()=>{game.shots=[]})
         await p.waitForFunction(()=>nodes().length===0)
       }
       assert.deepEqual(errors,[])

@@ -120,6 +120,8 @@ test('tower shots, colored shield transitions and destruction use local APK even
     g.wave=Infinity;g.bot=()=>{}
     g.defend(d)
     g.tick(.04)
+    assert.ok(cues.includes('tower-attack')&&!cues.includes('tower-hit'))
+    g.tick(.27)
     assert.ok(cues.includes('tower-attack')&&cues.includes('tower-hit'))
     g.hurt(m,d,1700)
     g.hurt(m,d,1700)
