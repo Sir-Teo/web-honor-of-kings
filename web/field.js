@@ -533,7 +533,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
   const drawEdges=edgeAlerts(ctx,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
-  const hudElements=[...root.querySelectorAll('#portraits,#allies,#score')]
+  const hudElements=[...root.querySelectorAll('#portraits,#allies,#score,#summon,#portal,#vote,#announcement')]
   let shopRight=0,shopBottom=0,strip,hudBounds=[],numberBounds=[],numberElements=[]
   function measureHud(){
     const shop=purchaseArea?.getBoundingClientRect()
@@ -544,12 +544,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
     hudBounds=hudElements.map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
+    const detail=root.querySelector('#announcement small')
+    if(detail)hudBounds.push(detail.getBoundingClientRect())
+    if(shop?.height)hudBounds.push(shop)
     // Portrait effects float below the portraits. Allow bars on either side
     // of that column, as well as above and below it.
     if(w<=h&&box?.height)hudBounds.push({left:box.left-2,right:box.right+2,top:box.top-2,bottom:box.bottom+2})
     // Reuse measured HUD rectangles. No layout reads on each damage tick.
     numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>el.getBoundingClientRect())]
-      .filter(b=>b?.width&&b.height)
+      .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
   }
   const barWidth=()=>Math.max(48,Math.min(105,s*5))
   // Both camera presets use the same projection for the scene, aim,

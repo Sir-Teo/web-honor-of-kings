@@ -11,6 +11,14 @@ async function run(){
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(12000)
+      await p.route('**/field.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('    occupied.push(...structures)',`
+          const bar=sorted.find(entry=>entry.u===player)
+          window.heroBox=bar&&occupied.find(box=>box.x===bar.x&&bar.y>=box.top&&bar.y<=box.bottom)
+          occupied.push(...structures)`)
+        await route.fulfill({response,body})
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Wang Zhaojun")')
@@ -22,6 +30,7 @@ async function run(){
             return
           }
           window.game=this
+          window.advance=n=>{while(n--)tick.call(this,1/30)}
           this.time=599.95
           this.bot=this.defend=()=>{};this.wave=Infinity
           tick.call(this,.05)
@@ -46,10 +55,25 @@ async function run(){
         const r=e.getBoundingClientRect()
         return r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1
       }),'announcement fits at '+width)
+      const overlap=await p.evaluate(()=>{
+        const bar=window.heroBox
+        if(!bar||!document.querySelector('#summon').offsetWidth)return 'missing bar or controls'
+        for(const id of ['#summon','#announcement','#announcement small','#status']){
+          const r=document.querySelector(id).getBoundingClientRect()
+          if(r.width&&bar.left<r.right&&bar.right>r.left&&bar.top<r.bottom&&bar.bottom>r.top)
+            return {id,bar,panel:r.toJSON()}
+        }
+      })
+      assert.equal(overlap,undefined,'Covered hero health at '+width+': '+JSON.stringify(overlap))
+      await press('#summon button:nth-of-type(2)')
+      await p.waitForFunction(()=>document.querySelector('#summon').hidden)
+      await p.evaluate(()=>advance(210))
+      await p.waitForFunction(()=>!document.querySelector('#announcement').children.length&&
+        Math.abs(heroBox.x-innerWidth/2)<1)
       await press('#score')
       await press('[data-panel="2"]')
-      assert.match(await p.locator('.timeline li').first().innerText(),/Steal \+60g/)
-      await p.locator('.timeline li').first().scrollIntoViewIfNeeded()
+      assert.match(await p.locator('.timeline li').filter({hasText:'Shadow Overlord'}).innerText(),/Steal \+60g/)
+      await p.locator('.timeline li').filter({hasText:'Shadow Overlord'}).scrollIntoViewIfNeeded()
       if(process.env.CAPTURE)await p.screenshot({path:'.work/pit-log'+width+'.jpg'})
       assert.ok(await p.locator('.timeline').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'timeline fits at '+width)
       await p.evaluate(async()=>{

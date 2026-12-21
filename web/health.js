@@ -458,13 +458,16 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const nearby=obstacles.filter(b=>x-left<b.right&&x+right>b.left)
     // A single hero with several stacked indicators can occupy two rows.
     // Keep the next bar above that group, or below it near the top edge.
+    // Allow the watched bar to shift by a bar width only when the HUD
+    // itself covers it. Passing heroes should not pull the bar sideways.
+    const panel=u===watched&&neighbors.some(b=>hud.includes(b)&&b.top<y+bottom&&b.bottom>y-top)
     const tall=neighbors.some(b=>b.bottom-b.top>width)
     const limit=y-width*(neighbors.length>=2||tall?2:1.2)
     const options=[below?Math.max(y,below):y]
     for(const b of nearby)options.push(b.top-bottom)
     for(const b of neighbors){
       options.push(b.top-bottom)
-      if(b.bottom+top<=y+width*(tall?.8:.35))options.push(b.bottom+top)
+      if(b.bottom+top<=y+width*(panel?1:tall?.8:.35))options.push(b.bottom+top)
     }
     const cost=(side,offset)=>{
       let score=Math.abs(offset-y)+Math.abs(side-x)
@@ -494,10 +497,11 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const leap=below&&best>width&&y<below+top+bottom
     const crowd=bodies.length&&watched!==u&&best>width*.35
     if(best>0&&(neighbors.length||nearby.length)){
-      const lines=crowd?[...options,...blockers.map(b=>b.top-bottom)]:[options[0]]
+      const wide=crowd||panel
+      const lines=wide?[...options,...blockers.map(b=>b.top-bottom)]:[options[0]]
       for(const b of [...neighbors,...nearby])for(const side of [b.left-right-2,b.right+left+2]){
         const shift=Math.abs(side-x)
-        if(shift>width*(leap?1.45:crowd?1:.28))continue
+        if(shift>width*(leap?1.45:wide?1:.28))continue
         if(shift>=best||side<left||side+right>screenWidth)continue
         for(const line of lines){
           if(line<top||line<limit||shift+Math.abs(line-y)>=best)continue

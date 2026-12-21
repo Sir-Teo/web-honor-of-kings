@@ -176,3 +176,22 @@ test('stacked leap bars keep both immunity badges clear of the landscape effect 
     assert.equal(occupied[1].x,a.x)
   }
 })
+
+test('a watched level badge clears the Vanguard selector and the objective announcement together',()=>{
+  const player={team:0,levelAt:10}
+  const hud=[
+    {left:171,right:314,top:108,bottom:172},
+    {left:8,right:312,top:182,bottom:217},
+    {left:5,right:132,top:103,bottom:148}
+  ]
+  const draw=panels=>{
+    const placed=[]
+    placeBars([{u:player,x:160,y:205,width:69,body:{left:144,right:176,top:221,bottom:258}}],
+      player,10.5,placed,'off',null,320,player,panels)
+    return placed[0]
+  }
+  const b=draw(hud)
+  assert.ok(hud.every(r=>b.left>=r.right||b.right<=r.left||b.bottom<=r.top||b.top>=r.bottom))
+  assert.ok(b.left>=0&&b.right<=320&&Math.abs(b.x-160)<=69)
+  assert.equal(draw([]).x,160)
+})
