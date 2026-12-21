@@ -73,7 +73,7 @@ async function run(){
       await p.keyboard.press('F3')
       const tip=p.locator('#effectInfo')
       await tip.waitFor({state:'visible'})
-      assert.match(await tip.innerText(),/targeting you\. Next ×1\.6/)
+      assert.match(await tip.innerText(),/targeting you\. Next ×1\.6 \(816 before reductions\)/)
       const box=await tip.boundingBox()
       assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+.1&&box.y+box.height<=height)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-tip-'+width+'.jpg'})

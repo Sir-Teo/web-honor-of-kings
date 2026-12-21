@@ -354,3 +354,50 @@ test('tower protection includes the ice bonus before shields absorb magic damage
   assert.equal(v.shield,0)
   assert.equal(v.hp,5000-(250+150)*.75+60)
 })
+
+test('tower attack grows in half-minute steps and uses the right tier on both sides',async()=>{
+  const {towerAttack}=await import('../web/structures.js')
+  const g=new Match(heroes[0])
+  for(const tower of g.defenses.filter(d=>d.kind==='tower')){
+    const high=tower.tier===1
+    const start=high?630:510,cap=high?724:539
+    assert.equal(tower.atk,start)
+    assert.equal(towerAttack(tower.tier,59.99),start)
+    for(let t=60;t<=600;t+=30){
+      g.time=t-1e-10
+      const previous=tower.atk
+      g.defend(tower)
+      assert.ok(tower.atk>previous)
+      assert.equal(tower.atk,towerAttack(tower.tier,t+29.99))
+    }
+    assert.equal(tower.atk,cap)
+    assert.equal(towerAttack(tower.tier,1500),cap)
+  }
+})
+
+test('shots keep launch power across growth steps and ignore armor on impact',async()=>{
+  const {nextShotPower}=await import('../web/structures.js')
+  const {g,p,tower,minion}=push()
+  minion.hp=0
+  g.bot=()=>{}
+  g.wave=Infinity
+  p.baseDefense={armor:10000}
+  p.hp=p.max=10000
+  g.time=59.99
+  g.defend(tower)
+  assert.equal(g.shots[0].damage,510)
+  assert.equal(nextShotPower(tower,g.time),Math.round(512*1.6))
+  g.tick(1/30)
+  assert.equal(tower.atk,512)
+  assert.equal(g.shots[0].damage,510)
+  for(let i=0;i<3;i++)g.tick(1/30)
+  assert.equal(p.hp,9490)
+  g.time=600
+  tower.chain=0
+  g.defend(tower)
+  assert.equal(g.shots.at(-1).damage,539)
+  assert.equal(nextShotPower(tower,g.time),862)
+  g.time=601
+  g.defend(tower)
+  assert.equal(Math.round(g.shots.at(-1).damage),862)
+})

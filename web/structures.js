@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
@@ -12,6 +13,14 @@ export function repairCrystal(c,t,dt){
 }
 export const unsupportedDamage=.45
 export const plateWindow=240
+
+// 19 increases at half-minute boundaries, from 1:00 through 10:00.
+// Use the global practice measurement for the outer/inner endpoint and
+// regional observations for high ground. Chain multipliers apply at launch.
+export function towerAttack(tier,time){
+  const steps=Math.max(0,Math.min(19,Math.floor(matchSecond(time)/30)-1))
+  return tier===1 ? 630+Math.round(94*steps/19) : 510+Math.round(29*steps/19)
+}
 
 // Tiers count outward from the crystal. A minion finish has no hero bonus.
 export function towerGold(tier,lastHit){
@@ -99,6 +108,7 @@ export function siege(g,u,target){
 // Chain counts shots already launched at the current hero.
 export const shotMultiplier=d=>Math.min(3,1+.6*(d.chain||0))
 export const nextShotLabel=d=>'Next ×'+shotMultiplier(d).toFixed(1)
+export const nextShotPower=(d,t)=>Math.round((d.kind==='tower'?towerAttack(d.tier,Math.max(t,d.next||0)):d.atk)*shotMultiplier(d))
 
 // The protection penalty can outlast a disable or a change of target.
 // At overlapping towers, describe the greatest immediate threat first.
@@ -112,7 +122,7 @@ export function towerGuidance(g){
     if(state==='locked'&&(!locked||shotMultiplier(d)>shotMultiplier(locked)))locked=d
     if(state==='distracted'&&d.focus.kind==='minion')cover=true
   }
-  if(locked)return 'The tower is targeting you. '+nextShotLabel(locked)+'. Leave range to reset the multiplier. Shots in flight still follow you.'
+  if(locked)return 'The tower is targeting you. '+nextShotLabel(locked)+' ('+nextShotPower(locked,g.time)+' before reductions). Leave range to reset the multiplier. Shots in flight still follow you.'
   if(disabled)return 'Tower fire is disabled. The damage penalty lasts until you leave range.'
   if(cover)return 'The green line marks a minion taking fire. Hitting a defending hero can turn the tower on you.'
   return 'Leave the tower’s range to remove the penalty. Stay behind your minions when you return.'

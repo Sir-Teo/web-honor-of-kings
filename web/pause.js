@@ -3,7 +3,7 @@ import {rankTable} from './rank-table.js'
 import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
-import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,incomingDefense} from './structures.js'
+import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,incomingDefense} from './structures.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion} from './lu-bu.js'
 import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
@@ -124,6 +124,7 @@ function stats(g){
   if(penaltyRate)list.push(['Enemy tower protection','−'+protectionPercent(penaltyRate)+' damage dealt'])
   for(const d of g.defenses)if(d.focus===p&&defenseWarning(d,p,g.time)==='locked'){
     list.push([d.kind==='base'?'Crystal targeting you':'Tower targeting you',nextShotLabel(d)])
+    list.push(['Before reductions',nextShotPower(d,g.time)])
   }
   const incoming=incomingDefense(g.shots,p)
   if(incoming)list.push(['In flight',incoming])

@@ -57,7 +57,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {acePush,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {acePush,towerAttack,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
@@ -154,7 +154,7 @@ export class Match{
       lanes.forEach((path,lane)=>{
         for(let tier=1;tier<=3;tier++){
           const site=path[team?8-tier:tier]
-          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],390,11),{lane,tier,yaw:site.yaw,shield:0,plates:0})
+          Object.assign(this.add(team,'tower',site,[0,9500,8000,6500][tier],towerAttack(tier,0),11),{lane,tier,yaw:site.yaw,shield:0,plates:0})
         }
       })
       teams[team].forEach((hero,i)=>{
@@ -308,6 +308,7 @@ export class Match{
     this.cue(d,d.team?'tower-break-red':'tower-break-blue')
   }
   defend(d){
+    if(d.kind==='tower')d.atk=towerAttack(d.tier,this.time)
     if(d.shield&&this.time>=d.decayAt){
       const ticks=1+Math.floor(this.time-d.decayAt)
       d.shield=Math.max(0,d.shield-ticks*d.max*.05)

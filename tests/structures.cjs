@@ -71,6 +71,7 @@ async function run(){
       const stats=await p.innerText('.pauseMenu dl')
       assert.match(stats,/−28.75% damage dealt/)
       assert.match(stats,/Tower targeting you\s*Next ×1\.6/)
+      assert.match(stats,/Before reductions\s*816/)
       assert.match(stats,/In flight\s*Tower shot incoming/)
       await press('#resume')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/siege'+width+'.jpg'})
