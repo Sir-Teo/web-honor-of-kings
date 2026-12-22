@@ -2,12 +2,15 @@
 // Count actual payouts separately from a hero's own finishing blows.
 import {tickRate} from '../web/match-clock.js'
 import {matchSamples} from './match-samples.mjs'
-import {wealth} from '../web/equipment.js'
+import {wealth,items} from '../web/equipment.js'
 import {covered} from '../web/structures.js'
 import {shotLabel} from '../web/recap.js'
 import {laneShareRadius} from '../web/farming.js'
 import {dist} from '../web/kits.js'
 
+// Optional milestones use inventory changes. Wealth includes unspent gold,
+// so crossing a price threshold alone cannot prove a purchase.
+const purchases=process.argv.includes('--purchases')
 const lanes=['Clash Lane','Mid Lane','Farm Lane']
 const rows=[]
 const deaths=process.argv.includes('--deaths')?[]:null
@@ -115,6 +118,17 @@ for(const {offset,game} of matchSamples(process.argv.includes('--all'))){
       if(u.level>=2)row.level2??=+game.time.toFixed(1)
       if(u.level>=4)row.level4??=+game.time.toFixed(1)
       if(i===tickRate*120)row.at120=wealth(u)
+      if(purchases){
+        if(u.returnedAt)row.firstRecall??=+u.returnedAt.toFixed(2)
+        if(row.combine==null){
+          const i=u.bag.find(i=>items[i].recipe.length)
+          if(i!=null){
+            row.combine=+game.time.toFixed(2)
+            row.item=items[i].name
+          }
+        }
+        if(u.boots&&u.boots!==1411)row.boots??=+game.time.toFixed(2)
+      }
     }
   }
   for(const [u,row] of results)rows.push({...row,xp:+row.xp.toFixed(1),deaths:u.deaths})
@@ -131,8 +145,17 @@ if(deaths){
 }
 for(const lane of [...lanes,'All']){
   const group=rows.filter(r=>lane==='All'||r.lane===lane)
-  const times=group.map(r=>r.level4).filter(Number.isFinite).sort((a,b)=>a-b)
-  const median=times.length?(times[(times.length-1)>>1]+times[times.length>>1])/2:null
+  const medianOf=key=>{
+    const times=group.map(r=>r[key]).filter(Number.isFinite).sort((a,b)=>a-b)
+    return times.length?(times[(times.length-1)>>1]+times[times.length>>1])/2:null
+  }
+  const median=medianOf('level4')
+  if(purchases){
+    for(const key of ['combine','boots','firstRecall']){
+      console.log(lane,key,group.filter(r=>r[key]!=null).length,'of',group.length,
+        'by 3:00, median seconds',medianOf(key)?.toFixed(2)??'—')
+    }
+  }
   const total=key=>group.reduce((n,r)=>n+r[key],0)
   const fire=lane==='All'?exposure:[exposure[lanes.indexOf(lane)]]
   const count=key=>fire.reduce((n,r)=>n+r[key],0)
