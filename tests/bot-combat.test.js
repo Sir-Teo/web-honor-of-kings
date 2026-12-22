@@ -449,14 +449,35 @@ test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
   assert.equal(risk(),false)
 })
 
+test('Arthur checks where the primed basic attack will land before entering a tower ring',()=>{
+  for(const mode of ['unsupported','outside','cover','disabled']){
+    const {g,u,e,act}=duel(166,6)
+    const d=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
+    Object.assign(d,{x:mode==='outside'?64:63,y:50,range:8.9})
+    Object.assign(u,{charge:82,cd:[100,100,100]})
+    if(mode==='cover')g.add(0,'minion',d,3000,0,1)
+    if(mode==='disabled')d.stun=83
+    assert.ok(Math.hypot(d.x-u.x,d.y-u.y)>d.range+1.2)
+    act()
+    if(mode==='unsupported'){
+      assert.equal(u.charge,82)
+      assert.ok(!u.chargeDash)
+    }else{
+      assert.equal(u.charge,0,mode)
+      assert.equal(u.chargeDash.shot.v,e)
+      assert.equal(u.chargeDash.to.x,54.5)
+    }
+  }
+})
+
 test('a bot retreats before the last covering minion falls and waits beyond the tower boundary',()=>{
-  for(const state of ['next','flight','expired','reinforced','siege','disabled','late','outside']){
+  for(const state of ['next','retarget','flight','expired','reinforced','siege','disabled','late','outside']){
     const {g,u,act}=duel(169)
     const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
     const outside=state==='outside'
     Object.assign(u,{x:tower.x-(outside?6.7:4),y:tower.y+(outside?6.7:4)})
     const m=g.add(0,'minion',{x:tower.x-1,y:tower.y+1},450,0,1)
-    tower.focus=m
+    tower.focus=state==='retarget'?null:m
     tower.next=g.time+.4
     if(['flight','expired','late'].includes(state))tower.next=g.time+3
     if(state==='flight'||state==='expired')g.shots.push({u:tower,v:m,life:m.life,damage:510,done:state==='expired'})
@@ -465,7 +486,7 @@ test('a bot retreats before the last covering minion falls and waits beyond the 
     if(state==='disabled')tower.stun=g.time+4
     const order=siege(g,u,tower)
     if(outside)assert.equal(order,'wait')
-    else if(state==='next'||state==='flight'){
+    else if(state==='next'||state==='retarget'||state==='flight'){
       assert.equal(order,'leave',state)
       const before=Math.hypot(u.x-tower.x,u.y-tower.y)
       act()

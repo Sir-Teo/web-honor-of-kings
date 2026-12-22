@@ -125,9 +125,16 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // Reserve a swing and the walk back out. Don't treat a minion already
 // facing lethal tower fire as cover for the next attack.
 function losingCover(g,d,u,gap){
-  const m=d.focus
-  if(d.kind!=='tower'||m?.kind!=='minion'||!m.hp||dist(m,d)>d.range)return false
-  if(g.units.some(v=>v!==m&&v.kind==='minion'&&v.team===u.team&&v.hp&&dist(v,d)<=d.range))return false
+  if(d.kind!=='tower'||d.focus?.hero&&d.focus!==u)return false
+  // A tower loses focus when its target steps out. It can still fire
+  // at the last soldier as soon as the current cooldown ends.
+  let m
+  for(const v of g.units){
+    if(v.kind!=='minion'||v.team!==u.team||!v.hp||dist(v,d)>d.range)continue
+    if(m)return false
+    m=v
+  }
+  if(!m)return false
   let hp=m.hp
   const scale=towerHitScale(m)
   for(const s of g.shots)if(!s.done&&s.u===d&&s.v===m&&s.life===m.life)hp-=s.damage*scale

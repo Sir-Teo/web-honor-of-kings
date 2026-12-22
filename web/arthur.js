@@ -82,17 +82,21 @@ export function advanceCharge(g,u){
 }
 
 export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
+export function chargeLanding(u,v){
+  const d=dist(u,v)
+  if(d<=chargeOffset)return
+  const k=chargeOffset/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
+  return open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
+}
+
 export function chargeStrike(g,shot){
   const {u,v}=shot
   // The ready buff is spent on press. Keep the chosen strike through
   // contact, including at point blank where there is no dash to record.
   if(u.swingMotion)u.swingMotion.valiant=true
   u.charge=0
-  const d=dist(u,v)
-  if(d<=chargeOffset)return
-  const k=chargeOffset/d,landing={x:v.x+(u.x-v.x)*k,y:v.y+(u.y-v.y)*k}
-  const to=open(landing.x,landing.y)?landing:{x:v.x,y:v.y}
-  beginCharge(g,u,to,shot.meleeAt,shot)
+  const to=chargeLanding(u,v)
+  if(to)beginCharge(g,u,to,shot.meleeAt,shot)
 }
 
 export function chargeImpact(g,u,v){

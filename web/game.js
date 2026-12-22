@@ -29,7 +29,7 @@ import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
 import {secureObjective,reserveSmite,stealSpeed,escapeFlash,rescueTeam,combatSpell,purifyBot} from './bot-common.js'
-import {retreatPoint,pursuitHeading,kite,kiteCamp,campApproach,helpFirstBuff,primedAttack,rotation,unsafeEngage,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
+import {retreatPoint,pursuitHeading,kite,kiteCamp,campApproach,helpFirstBuff,primedAttack,rotation,unsafeEngage,unsafeCharge,inPosition,jungleThreat,openingGank,trackGank,observeMovement,leadAim,barrageTarget,alignBarrage,evadeSpell,evadeCinders,evadeProjectile} from './bot-combat.js'
 import {coverFire,farmSpacing} from './bot-marksman.js'
 import {breakStealth,traceTick,tempestBonus,damageTaken,gearHit} from './item-effects.js'
 import {defensiveActiveTick} from './defensive-actives.js'
@@ -1821,6 +1821,7 @@ export class Match{
       return
     }
     if(laning&&!holdLine&&v&&farmSpacing(this,u,v,dt))return
+    if(u.charge>t&&v&&unsafeCharge(this,u,v))return
     if(plan&&v===plan.target&&!holdLine){
       if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}

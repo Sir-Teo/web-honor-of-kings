@@ -19,7 +19,7 @@ import {afterglow,shape,areaLanding} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding,leapBack} from './dian-wei.js'
 import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
-import {excaliburLanding} from './arthur.js'
+import {chargeLanding,chargeReach,excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
 import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
@@ -133,6 +133,15 @@ export function unsafeEngage(g,u,i,aim,opponent){
       }
     }
   }
+  return unsafeLanding(g,u,end,opponent)
+}
+
+// Valiant Charge picks its target on the basic attack, after the speed buff.
+export function unsafeCharge(g,u,v){
+  return dist(u,v)<=chargeReach&&unsafeLanding(g,u,chargeLanding(u,v),v)
+}
+
+function unsafeLanding(g,u,end,opponent){
   if(!end)return false
   let damage=0
   for(const d of g.defenses){
