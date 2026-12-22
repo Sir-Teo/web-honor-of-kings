@@ -1,8 +1,9 @@
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
 import {routeLength} from './nav.js'
+import {springDistance,springWait} from './fountain.js'
 import {recallDuration} from './recall.js'
-import {firstWave,marchSpeed,riverArrival,waveInterval} from './waves.js'
+import {firstWave,marchSpeed,riverArrival,vanguardSpeed,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
 import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
@@ -514,6 +515,34 @@ export function regroup(g,u,current){
   }
   if(!active)u.regroupUntil=g.time+Math.min(7,dist(u,tower)/speedToward(g,u,tower)+2)
   return tower
+}
+
+// A wounded laner can get stuck trading at the high-ground tower
+// while Recovery is down. Walk back between waves if a round trip
+// fits before the next visible minion reaches firing range.
+export function canHealBetweenWaves(g,u){
+  const t=g.time
+  if(g.practice||u.hero.lane!==laneRoles[u.lane]||u.roam||u.portalRotation||
+     u.hp>=u.max*.45||u.lastFight>t-3||u.dewUntil>t||u.sharedDewUntil>t||
+     u.recoverUntil>t||u.recoveryReady<=t||opponentLevel(g,u)==='Easy')return false
+  const tower=g.defenses.find(d=>d.team===u.team&&d.lane===u.lane&&d.tier===1)
+  if(!tower?.hp||tower.stun>t||tower.underAttackUntil>t||dist(u,tower)>tower.range||
+     g.bases[u.team].underAttackUntil>t)return false
+  if(g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,u)<=Math.max(8,e.range+1)&&!g.concealed(e,u.team))||
+     g.shots.some(s=>s.v===u&&s.life===u.life&&!s.done))return false
+  const speed=speedToward(g,u,u.spawn)
+  const walk=springDistance(u,speed*recallDuration)/speed
+  if(walk>recallDuration)return false
+  // Estimate the return at ordinary speed, without counting the
+  // temporary platform bonus or waiting for natural regeneration.
+  const trip=walk+springWait(u)+routeLength(u.spawn,tower)/speed
+  if(t+trip>=u.recoveryReady)return false
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team===u.team||!m.hp||m.flight||m.lane!==u.lane||g.concealed(m,u.team))continue
+    const pace=m.vanguard?vanguardSpeed:marchSpeed(m.lane,t+trip)
+    if(dist(m,u)<=laneShareRadius||dist(m,tower)<=tower.range+pace*trip)return false
+  }
+  return true
 }
 
 // The small home camp behind the Farm outer tower is Fire Beak for blue

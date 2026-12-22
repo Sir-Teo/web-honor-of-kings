@@ -5,7 +5,7 @@ import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {laneRally,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
+import {laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1763,6 +1763,12 @@ export class Match{
       this.target(u,holding?Math.max(5,u.range):14)
     const laning=u.hero&&!trip&&!call&&!push&&!holding&&!invader&&!wave&&!u.camp
     if(laning&&u.roam)v=peelTarget(this,u,v)??v
+    if(laning&&canHealBetweenWaves(this,u)){
+      u.retreat=true
+      u.regroupUntil=0
+      this.walkTo(u,u.spawn,dt,true)
+      return
+    }
     const fallback=laning&&regroup(this,u,v)
     if(fallback){
       if(holdWaveShare(this,u,fallback))return

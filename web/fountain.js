@@ -16,9 +16,14 @@ export function insideFountain(u,team){
 // before reaching the hero's individual spawn slot. Follow the same bends
 // as walkTo. A straight-line lower bound skips long route searches.
 export function fasterToRecall(u,speed,seconds){
-  const f=fountains[u.team],budget=speed*seconds
-  if(insideFountain(u,u.team))return false
-  if(Math.hypot(f.x-u.x,f.y-u.y)>fountainRadius+budget)return true
+  const budget=speed*seconds
+  return springDistance(u,budget)>budget
+}
+
+export function springDistance(u,budget=Infinity){
+  const f=fountains[u.team]
+  if(insideFountain(u,u.team))return 0
+  if(Math.hypot(f.x-u.x,f.y-u.y)>fountainRadius+budget)return Infinity
   const path=route(u,u.spawn)
   let from=u,walked=0
   for(let i=path.length-1;i>=0;i--){
@@ -29,14 +34,23 @@ export function fasterToRecall(u,speed,seconds){
     const along=(x*dx+y*dy)/length,across=(x*dy-y*dx)/length
     if(along>0&&Math.abs(across)<=fountainRadius){
       const entry=along-Math.sqrt(fountainRadius**2-across**2)
-      if(entry<=length)return walked+entry>budget
+      if(entry<=length)return walked+entry
     }
     walked+=length
-    if(walked>budget)return true
+    if(walked>budget)return Infinity
     from=to
   }
   // No walkable connection back to the spring.
-  return true
+  return Infinity
+}
+
+const springGain=.24*springInterval
+// The first pulse happens on entry. Count the extra pulses needed to
+// clear the bot's retreat thresholds, including the strict HP comparison.
+export function springWait(u){
+  const hp=Math.floor((.8-u.hp/u.max)/springGain+1e-8)+1
+  const mana=u.maxMana?Math.ceil((.75-u.mana/u.maxMana)/springGain-1e-8):0
+  return Math.max(0,hp-1,mana-1)*springInterval
 }
 
 // The APK sets the trigger period. Keep the browser's estimated 24% per
@@ -51,7 +65,7 @@ export function springRecovery(u,t,dt){
   const first=u.springPulseAt>t-dt-1e-8&&u.springPulseAt>0?u.springPulseAt:t
   const count=1+Math.floor((t-first+1e-8)/springInterval)
   u.springPulseAt=first+count*springInterval
-  const gain=.24*springInterval*count
+  const gain=springGain*count
   u.hp=Math.min(u.max,u.hp+u.max*gain)
   if(u.maxMana)u.mana=Math.min(u.maxMana,u.mana+u.maxMana*gain)
 }
