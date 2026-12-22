@@ -2,16 +2,32 @@ import {project,raster,outlineWidth,drawOutlines} from './canvas-raster.js'
 import {poseShadow} from './battle-shadow.js'
 
 export function canvasActors(quality,camera,shadows,arrivals){
-  // Reuse one depth buffer. Refresh poses at a bounded rate while drawing
-  // the cached image at the current world position on every display frame.
+  // putImageData copies a finished pose to its own canvas. Reuse the
+  // color scratch space and keep each actor's local depth for effects.
   const low=quality==='eco',size=low?144:208
-  const depth=new Float32Array(size*size)
+  let density=low?18:30
+  function setResolution(scale){
+    density=(low?18:30)*scale
+  }
+  const colors=new Uint8ClampedArray(4*size*size)
   const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
   const drawn=new Set(),painted=[]
   // Keep unfinished actors out of the combat model lookup. They still
   // share the depth, shadow and back-to-front ordering of the full cast.
   function actors(models){
     return arrivals?.size?[...models,...arrivals]:models
+  }
+  // Grow the working buffers in blocks to absorb small stride changes.
+  // Keep the destination canvas size fixed for consistent edge filtering.
+  const capacity=n=>Math.min(size,Math.ceil(n/32)*32)
+  function reserve(frame,width,height){
+    const old=frame.image
+    if(old&&width<=old.width&&height<=old.height)return
+    const w=Math.max(old?.width||0,capacity(width))
+    const h=Math.max(old?.height||0,capacity(height))
+    frame.image=new ImageData(colors.subarray(0,4*w*h),w,h)
+    frame.depth=new Float32Array(w*h)
+    if(frame.glow)frame.glow.image=frame.glow.context.createImageData(w,h)
   }
   function pose(body,frame){
     const parts=[]
@@ -46,26 +62,27 @@ export function canvasActors(quality,camera,shadows,arrivals){
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
     left-=padding;right+=padding;top-=padding;bottom+=padding
-    const scale=Math.min(low?18:30,(size-2)/Math.max(right-left,bottom-top))
+    // Preserve cached static structures. Moving poses adopt a new density
+    // on their next scheduled repaint, without invalidating the whole wave.
+    const scale=Math.min(density,(size-2)/Math.max(right-left,bottom-top))
     const width=Math.min(size,Math.ceil((right-left)*scale)+2)
     const height=Math.min(size,Math.ceil((bottom-top)*scale)+2)
     Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale,hurt:body.hurt})
-    depth.fill(-Infinity,0,size*height)
-    frame.image.data.fill(0,0,4*size*height)
-    if(frame.glow)frame.glow.image.data.fill(0,0,4*size*height)
+    reserve(frame,width,height)
+    const {depth,image}=frame,stride=image.width
+    depth.fill(-Infinity,0,stride*height)
+    image.data.fill(0,0,4*stride*height)
+    if(frame.glow)frame.glow.image.data.fill(0,0,4*stride*height)
     // Blend loose fabric over the solid body, testing against its depth.
-    for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,size,heights)
-    drawOutlines(frame,depth,size)
-    if(fabric)raster(fabric[0],fabric[1],frame,depth,size)
+    for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,stride,heights)
+    drawOutlines(frame,depth,stride)
+    if(fabric)raster(fabric[0],fabric[1],frame,depth,stride)
     if(shadows){
       if(fabric)parts.push(fabric)
       frame.shadow=poseShadow(frame,parts)
     }
     frame.context.putImageData(frame.image,0,0,0,0,width,height)
     if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,width,height)
-    // putImageData copied the colors to the pose canvas. Keep the same
-    // pixels' local depths in the scratch storage until the next pose.
-    frame.depth.set(depth.subarray(0,size*height))
     return true
   }
   function prepare(unit,body,t){
@@ -78,12 +95,11 @@ export function canvasActors(quality,camera,shadows,arrivals){
       canvas.width=canvas.height=size
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
-      f={canvas,context,image:context.createImageData(size,size),next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
-      f.depth=new Float32Array(f.image.data.buffer)
+      f={canvas,context,next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
       if(body.doubleMaterial){
         const glow=document.createElement('canvas')
         glow.width=glow.height=size
-        f.glow={canvas:glow,context:glow.getContext('2d'),image:context.createImageData(size,size)}
+        f.glow={canvas:glow,context:glow.getContext('2d')}
       }
       if(!low)f.outlines=[]
       frames.set(body,f)
@@ -180,7 +196,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       const y1=Math.min(height,Math.ceil(top+f.height/dy-.5))
       if(x0>=x1)continue
       for(let j=y0;j<y1;j++){
-        const row=Math.floor((j+.5-top)*dy)*size
+        const row=Math.floor((j+.5-top)*dy)*f.image.width
         let dest=j*width+x0
         for(let i=x0;i<x1;i++,dest++){
           const d=base+dz*f.depth[row+Math.floor((i+.5-left)*dx)]
@@ -189,5 +205,5 @@ export function canvasActors(quality,camera,shadows,arrivals){
       }
     }
   }
-  return {paint,drawn,writeDepth,shade:shadows?shade:null}
+  return {paint,drawn,writeDepth,setResolution,shade:shadows?shade:null}
 }

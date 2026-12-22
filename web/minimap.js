@@ -316,6 +316,12 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     if(call)draw(call)
     if(game.signalReport?.until>game.time)draw(game.signalReport)
   }
+  // An objective countdown can repeat for several camps on one draw.
+  // Read the CSS size with the rest of the HUD, before combat updates.
+  let timerFont
+  function measure(){
+    timerFont='bold '+Math.min(21,Math.max(13,10*size/ctx.canvas.clientWidth))+'px HoK'
+  }
   function countdown(point,seconds,color,icon){
     const expanded=ctx.canvas.width>size
     if(!seconds||!expanded&&seconds>(icon?30:15))return
@@ -327,7 +333,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     }
     ctx.textAlign='center'
     ctx.textBaseline='middle'
-    ctx.font='bold '+(expanded?(icon?11:9):Math.min(21,Math.max(13,10*size/ctx.canvas.clientWidth)))+'px HoK'
+    ctx.font=expanded?(icon?'bold 11px HoK':'bold 9px HoK'):timerFont
     ctx.lineJoin='round'
     ctx.lineWidth=3
     ctx.strokeStyle='#041129'
@@ -484,7 +490,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
-  return {draw,prepareFog,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
+  return {measure,draw,prepareFog,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
 }
 
 // The square map crops both platforms. Keep portraits and selection rings

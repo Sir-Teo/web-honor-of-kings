@@ -31,7 +31,8 @@ async function main(){
         camera.lookAt(.1,0,0)
         camera.zoom=index%3===0?1.6:1
         camera.updateProjectionMatrix()
-        cpu.setSize(160,132)
+        cpu.setSize(160,132,false)
+        if(cpu.domElement.width!==320||cpu.domElement.height!==264)throw Error('Incorrect hero preview size')
         const w=scratch.width=cpu.domElement.width,h=scratch.height=cpu.domElement.height
         gpu.setSize(w,h)
         gpu.render(scene,camera)

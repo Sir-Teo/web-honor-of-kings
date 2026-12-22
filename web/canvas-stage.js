@@ -14,10 +14,11 @@ export function canvasStage(quality,shadows=false){
   const low=quality==='eco'
   const outlines=[]
   let shadow=!low&&shadows&&canvasShadow()
-  let depth,request,heights,lightContext
-  function setSize(w,h){
+  let depth,request,heights,lightContext,clean=false
+  // Preview renderers pass Three's updateStyle flag as the third argument.
+  function setSize(w,h,_updateStyle,resolution=1){
     if(!(w>0&&h>0))return
-    const scale=Math.min(low?1:2,Math.sqrt((low?170000:480000)/(w*h)))
+    const scale=resolution*Math.min(low?1:2,Math.sqrt((low?170000:480000)/(w*h)))
     const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale))
     if(width===frame.width&&height===frame.height)return
     domElement.width=frame.width=width
@@ -38,12 +39,22 @@ export function canvasStage(quality,shadows=false){
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     const floor=!composite&&camera.matrixWorld.elements[9]>.001?shadow:null
     if(floor)floor.begin(frame)
-    frame.image.data.fill(0)
-    depth.fill(-Infinity)
-    writeDepth?.(frame,depth)
+    // Cropped effect passes clear their own pixels in flush(). A full
+    // preview or ending can leave color anywhere in the buffer.
+    if(!clean)frame.image.data.fill(0)
+    clean=false
+    let depthReady=false
     const bounds=frame.bounds=crop?{left:frame.width,top:frame.height,right:-1,bottom:-1}:null
     const overlays=[]
     function draw(mesh){
+      // Screen overlays with depth testing and writing disabled need
+      // neither the full depth clear nor a copy of every actor's depth.
+      const material=mesh.material
+      if(!depthReady&&(material.depthTest||material.depthWrite||!material.transparent)){
+        depth.fill(-Infinity)
+        writeDepth?.(frame,depth)
+        depthReady=true
+      }
       // The glow and soul orb are centered sprites. Their scale follows
       // the parent, while the artwork faces the battle camera.
       if(mesh.isSprite){
@@ -125,6 +136,7 @@ export function canvasStage(quality,shadows=false){
     }
     if(floor)floor.composite(frame.image.data)
     flush()
+    clean=crop&&!floor
   }
   function setAnimationLoop(draw){
     cancelAnimationFrame(request)

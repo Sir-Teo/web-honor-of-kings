@@ -13,6 +13,11 @@ async function run(){
       const {loadActor,loadBody,motion}=await import('./models.js')
       const {lightBody}=await import('./lighting.js')
       const {lineupStage}=await import('./lineup.js')
+      const skin=body=>body.children.find(part=>part.isSkinnedMesh)
+      const [normal,tempest]=await Promise.all(['vanguard','tempest'].map(async id=>skin(await loadBody(id))))
+      if(normal.geometry.attributes.position.array!==tempest.geometry.attributes.position.array||
+         normal.skeleton===tempest.skeleton||normal.material.map===tempest.material.map)
+        throw Error('Vanguard variants should share vertices and keep separate skins and skeletons')
       const renderer=software?null:new T.WebGLRenderer({antialias:true})
       const stage=lineupStage(renderer)
       const poses=[]
@@ -32,7 +37,12 @@ async function run(){
       for(const h of heroes){
         const body=await loadActor(h.id,'standard',!software)
         checkNormals(body,h.name)
-        if([537,538].includes(h.id))checkNormals(await loadBody(h.id,true),h.name)
+        if([537,538].includes(h.id)){
+          const detail=await loadBody(h.id,true)
+          checkNormals(detail,h.name)
+          if(skin(body.base||body).material.map!==skin(detail.base||detail).material.map)
+            throw Error('Duplicate diffuse map for '+h.name)
+        }
         if(cardArt(h))continue
         body.scale.multiplyScalar(1.25)
         body.clips={Idle:await motion(h.id,'Idle')}

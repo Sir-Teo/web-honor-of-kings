@@ -20,13 +20,22 @@ async function run(){
       const scene=new T.Scene()
       scene.add(badge)
       const rows=[]
-      for(const [w,h,s,quality] of [[740,320,17,'eco'],[390,844,25,'standard'],[1240,735,43,'high']]){
+      for(const [w,h,s,quality,resolution=1] of [
+        [740,320,17,'eco'],[390,844,25,'standard'],[1240,735,43,'high'],
+        [844,390,21,'standard',2/3]
+      ]){
         const camera=new T.OrthographicCamera(-w/(2*s),w/(2*s),h/(2*s),-h/(2*s),.1,220)
         const focus=new T.Vector3(56,0,47)
         camera.position.copy(focus).addScaledVector(axis,80)
         camera.lookAt(focus)
         const stage=canvasStage(quality),actors=canvasActors(quality,camera)
         stage.setSize(w,h)
+        if(resolution<1){
+          const full=stage.domElement.width
+          stage.setSize(w,h,false,resolution)
+          actors.setResolution(resolution)
+          if(Math.abs(stage.domElement.width-full*resolution)>1)throw Error('Incorrect scaled effect size')
+        }
         const width=stage.domElement.width,height=stage.domElement.height
         const actor=document.createElement('canvas')
         actor.width=width;actor.height=height
@@ -64,7 +73,7 @@ async function run(){
               if(hit&&cut)common++
               if(hit||cut)union++
             }
-            rows.push({quality,id,n,blocked,overlap:common/union,changed})
+            rows.push({quality,resolution,id,n,blocked,overlap:common/union,changed})
           }
           body.visible=false
           actors.paint(ctx,models,screen,s,1.4)

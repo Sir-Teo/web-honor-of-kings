@@ -19,6 +19,20 @@ async function run(){
         tick.call(this,dt)
       }
       const {Object3D}=await import('./lib/three.module.min.js')
+      const {bodyFactory}=await import('./models.js')
+      const {splitArrow}=await import('./archer.js')
+      const make=await bodyFactory('archer0')
+      const a=make(),b=make()
+      const skin=actor=>actor.children.find(m=>m.isSkinnedMesh)
+      const first=skin(a),second=skin(b)
+      if(first.skeleton===second.skeleton||first.geometry===second.geometry)
+        throw Error('Soldiers share mutable state')
+      for(const [name,attr] of Object.entries(first.geometry.attributes)){
+        if(attr.array!==second.geometry.attributes[name].array)throw Error('Duplicate vertex data for '+name)
+      }
+      splitArrow(a)(false,12)
+      if(first.geometry.drawRange.count>=second.geometry.index.count||
+        second.geometry.drawRange.count<second.geometry.index.count)throw Error('Shared arrow draw range')
       const update=Object3D.prototype.updateMatrixWorld
       window.draws=window.hiddenUpdates=window.visibleUpdates=0
       Object3D.prototype.updateMatrixWorld=function(force){

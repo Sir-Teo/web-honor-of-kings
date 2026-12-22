@@ -14,17 +14,14 @@ import {thunderDuration} from './devara-motion.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
-import {shotFraming,arcHeight} from './shot-stage.js'
 import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale,releasePreview} from './lineup.js'
 import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
-import {previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
 import {cloudSpeed} from './assets/hero-transitions.js'
 import {starElapsed,moonElapsed,yingFollowThrough} from './ying-motion.js'
 import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
-import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {slamContact,slamDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
@@ -37,7 +34,6 @@ import {dajiDuration,dajiPose} from './daji-timing.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose,vaultPreviewEnd} from './yu-timing.js'
-import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
 import {teamPicker} from './team-picker.js'
@@ -392,10 +388,11 @@ export function draft(ui,pick,library=false,setup,search=false){
     viewer.up(e)
     if(!press||press.pointerId===e.pointerId)drag=press=null
   }
-  let armorAt=Infinity,armoredIdle,followUps
+  let armorAt=Infinity,armoredIdle,followUps,effects
   renderer.setAnimationLoop(now=>{
     if(teamView?.active())return teamView.draw(now)
     if(!model)return
+    const {beamSegment,weaponDuration,arcHeight,garudaHeight,icePreview,stageFraming,shotFraming,hammerPose}=effects
     let t=(now-played)/1000
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
@@ -704,7 +701,7 @@ export function draft(ui,pick,library=false,setup,search=false){
         return
       }
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
-      const again=i===2&&skillSlot===2&&!recast&&previewRecast(h.id,(performance.now()-skillStart)/1000)
+      const again=i===2&&skillSlot===2&&!recast&&effects?.previewRecast(h.id,(performance.now()-skillStart)/1000)
       sound(again&&h.id===538?'538-3':legacy?'537-legacy-'+i:skillAudio(h.id)?h.id+'-'+i:'select')
       const sequence=again?[again.clip]:previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
@@ -724,9 +721,13 @@ export function draft(ui,pick,library=false,setup,search=false){
     if(!teamView?.active())showPortrait(h)
     try{
       const show=loadEntrance(h.id,reduced.matches||teamView?.active())
-      const [body,clip,suitIdle]=await Promise.all([loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),h.id===193||h.id===105?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null])
+      const [body,clip,suitIdle,previewEffects]=await Promise.all([
+        loadActor(h.id,settings.quality,!!renderer.isWebGLRenderer,true),motion(h.id,'Idle'),
+        h.id===193||h.id===105?motion(h.id,'Idle_Suit'):h.id===537?motion('legacy','Idle'):h.id===110?motion(110,'Spell3_2'):null,
+        import('./stage-effects.js')
+      ])
       if(revision!==token){releasePreview(body);return}
-      model=body;idle=clip;armoredIdle=suitIdle
+      model=body;idle=clip;armoredIdle=suitIdle;effects=previewEffects
       if(!reduced.matches&&restClips(h.id,'Idle').length){
         body.rest={clips:{Idle:clip},anticipate:.3}
         for(const key of restClips(h.id,'Idle'))motion(h.id,key).then(rest=>{
@@ -736,7 +737,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       model.scale.multiplyScalar(previewScale(h.id))
       lightBody(model,settings.quality)
       scene.add(model)
-      stageEffects(body,h.id,settings.quality).then(draw=>{body.showSkill=draw}).catch(console.warn)
+      effects.stageEffects(body,h.id,settings.quality).then(draw=>{body.showSkill=draw}).catch(console.warn)
       if(!teamView?.active())stage.replaceChildren(renderer.domElement)
       actions.hidden=false
       viewer.ready(true)

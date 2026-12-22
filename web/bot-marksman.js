@@ -71,9 +71,9 @@ export function farmSpacing(g,u,m,dt){
      opponentLevel(g,u)==='Easy'||dist(u,m)>u.range)return false
   let threat,nearest=u.range
   for(const h of g.heroes){
-    if(h.team===u.team||!h.hp||h.hp<h.max*.25||h.stun>g.time||g.concealed(h,u.team))continue
+    if(h.team===u.team||!h.hp||h.hp<h.max*.25||h.stun>g.time)continue
     const d=dist(u,h)
-    if(d>=nearest)continue
+    if(d>=nearest||g.concealed(h,u.team,null,u))continue
     const track=h.observed
     const closing=track?.speed&&track.life===h.life&&g.time-track.at<=.15&&
       (u.x-h.x)*track.dx+(u.y-h.y)*track.dy>d*.5

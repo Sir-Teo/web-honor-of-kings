@@ -43,13 +43,18 @@ export async function towerProtection(scene,game,tex,quality,flat){
   const camera=new T.OrthographicCamera(-3,3,3,-3,.1,40)
   camera.position.set(0,10*groundAspect,10*Math.sqrt(1-groundAspect**2))
   camera.lookAt(0,0,0)
-  let stamp
-  function paint(ctx,obj,x,y,s){
+  let stamp,auraPhase
+  function paint(ctx,obj,x,y,s,phase){
     if(!stamp){
       stamp=canvasStage(quality)
       stamp.setSize(72,72)
     }
-    stamp.render(obj,camera)
+    // Several display frames can share a simulation tick. The flare
+    // uses this same canvas, so drawing it invalidates the cached aura.
+    if(phase==null||phase!==auraPhase){
+      stamp.render(obj,camera)
+      auraPhase=phase
+    }
     ctx.drawImage(stamp.domElement,x-3*s,y-3*s,6*s,6*s)
   }
   function draw(hidden,visible,reduced,ctx,screen,s){
@@ -66,8 +71,7 @@ export async function towerProtection(scene,game,tex,quality,flat){
       if(hidden.has(u)||!visible(u)||!towerPenalty(game,u))continue
       if(flat){
         const [x,y]=screen(u)
-        if(!used)paint(ctx,aura,x,y,s)
-        else ctx.drawImage(stamp.domElement,x-3*s,y-3*s,6*s,6*s)
+        paint(ctx,aura,x,y,s,phase)
       }else{
         if(!copies[used]){
           copies[used]=aura.clone()

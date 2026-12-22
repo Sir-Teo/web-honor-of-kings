@@ -2,6 +2,7 @@
 // scheduler, bots, recording, terrain and renderer on their normal paths.
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const holdJoystick=require('./hold-joystick.cjs')
 
 async function walkMid(page,touch){
   if(!touch){
@@ -10,28 +11,8 @@ async function walkMid(page,touch){
     return
   }
   const aspect=await page.evaluate(async()=>(await import('./battle-projection.js')).groundAspect)
-  const b=await page.locator('#stick').boundingBox()
-  const x=b.x+b.width/2,y=b.y+b.height/2
-  // Project the same ground diagonal onto the tilted view. WebKit has
-  // no held touch gesture in Playwright, so drag its stick by pointer.
-  if(page.context().browser().browserType().name()==='webkit'){
-    // Keep the touch HUD active when the emulated drag starts. A
-    // genuine mouse event would switch to desktop and hide the stick.
-    await page.evaluate(()=>{
-      for(const type of ['pointermove','pointerdown']){
-        window.addEventListener(type,e=>{
-          if(e.pointerType==='mouse')Object.defineProperty(e,'pointerType',{value:'touch'})
-        },{capture:true})
-      }
-    })
-    await page.mouse.move(x,y)
-    await page.mouse.down()
-    await page.mouse.move(x+40,y-40*aspect)
-  }else{
-    const cdp=await page.context().newCDPSession(page)
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+40,y:y-40*aspect}]})
-  }
+  // Project the same ground diagonal onto the tilted view.
+  await holdJoystick(page,40,-40*aspect)
 }
 
 async function measure(page,touch){

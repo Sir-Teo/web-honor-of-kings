@@ -12,7 +12,20 @@ async function main(){
       const press=selector=>hasTouch?page.tap(selector):page.click(selector)
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      // A jump to the late fight can outrun the background downloads.
+      // Keep the dragon visible and selectable even with its rig stalled.
+      let release
+      const wait=new Promise(resolve=>release=resolve)
+      await page.route('**/assets/storm.json',async route=>{
+        await wait
+        await route.continue()
+      })
       await page.evaluate(async()=>{
+        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
+        ctx.drawImage=function(image,...args){
+          if(image.src?.endsWith('/notify-storm.png'))window.dragonMarker=true
+          return draw.call(this,image,...args)
+        }
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
@@ -27,7 +40,10 @@ async function main(){
         }
       })
       await press('.confirm button')
-      await page.waitForFunction(()=>window.game?.storm.hp>0)
+      try{
+        await page.waitForFunction(()=>window.game?.storm.hp>0&&window.dragonMarker)
+      }finally{release()}
+      await page.waitForResponse('**/assets/storm-idle.json')
       await press('#score')
       await press('[data-panel="2"]')
       const card=page.locator('.river-report article:not([data-pit=falcon])')

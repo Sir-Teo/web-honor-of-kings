@@ -18,7 +18,8 @@ async function run(){
       })
       await p.route('**/tower-protection.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('pulses.finish()',`pulses.finish()
+        const body=(await response.text()).replace('stamp.render(obj,camera)',
+          'window.stamps=(window.stamps||0)+1;stamp.render(obj,camera)').replace('pulses.finish()',`pulses.finish()
           window.check={used,flat,root,ray,t,reduced,stamp:stamp?.domElement,
             pulses:root.children.filter(m=>m.isMesh&&m.visible).length}`)
         await route.fulfill({response,body})
@@ -57,6 +58,11 @@ async function run(){
         const {width,height}=check.stamp
         return check.stamp.getContext('2d').getImageData(0,0,width,height).data.some((x,i)=>i%4===3&&x>20)
       }))
+      if(flat)assert.equal(await p.evaluate(async()=>{
+        const before=stamps
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        return stamps-before
+      }),0,'A held aura should reuse its canvas')
       await p.evaluate(()=>Object.assign(game.heroes[1],{x:tower.x+1,y:tower.y+5}))
       await p.waitForFunction(()=>check.used===2&&check.pulses===1)
       await phase(90.7)

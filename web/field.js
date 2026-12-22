@@ -91,6 +91,8 @@ import {repairRate,nextShotLabel,incomingDefense,defenseLight,defenseWarning} fr
 import {lightBody,shadowStage} from './lighting.js'
 import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius} from './lu-bu.js'
+import {actorMarker} from './actor-marker.js'
+import {mobileResolution} from './mobile-resolution.js'
 import {liveWaveSkins,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
@@ -114,7 +116,7 @@ import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {brushStatus,frameSight,inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
-import {landscape,surface,groundAspect} from './terrain.js'
+import {landscape,terrainAssets,surface,groundAspect} from './terrain.js'
 import * as T from './lib/three.module.min.js'
 import {fadeBody,lightUnit,bodyFactory,loadBody,loadActor,motion,animate,wingCast,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
 import {battleClips,legacyClips} from './battle-clips.js'
@@ -176,6 +178,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawShields
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  const adaptive=!game.replay&&matchMedia('(pointer:coarse)').matches&&
+    (!renderer||quality!=='eco'&&devicePixelRatio>1)?mobileResolution(quality):null
+  let renderScale=1
   const camera=renderer?new T.PerspectiveCamera(battleCamera.fov,1,.1,400):
     new T.OrthographicCamera(-30,30,16,-16,.1,220)
   // The ground layer shares the view's vanishing point. Keep text and
@@ -203,6 +208,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const shadows=game.settings.shadows!==false&&quality!=='eco'
   const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows,arrivals,signal))
+  // Overlap map downloads with the HUD and ground. Observe early failures
+  // here, then propagate them through the same lineup retry path below.
+  const scenery=renderer?terrainAssets(quality,signal):null
+  scenery?.catch(()=>{})
   const active=game.heroes.map(u=>u.hero)
   const surfaces={canvas:!renderer},pools={}
   // Equipment can freeze a target even without Wang Zhaojun.
@@ -301,6 +310,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     })
   signal?.throwIfAborted()
   const flat=renderer?null:map
+  const placeholder=actorMarker()
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
   lighting=shadows?shadowStage(scene,renderer,quality):null
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
@@ -494,8 +504,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     tower.castShadow=ruin.castShadow=shadows
     props[key]=new T.Group().add(tower,ruin)
   }
-  // Limit downloads on devices without WebGL. Keep each icon or lane
-  // marker until the requested meshes and clips are ready.
+  // Canvas streams on visibility. WebGL also uses this bounded queue for
+  // late-game units. Keep each icon until its meshes and clips are ready.
+  const reserves=[]
   function requestActor(u,lineup){
     const building=u.kind==='tower'||u.kind==='base'
     const key=building?u.kind+u.team:u.skin||u
@@ -523,7 +534,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
   function paintEffects(group){
     effectStage??=canvasStage(quality)
-    effectStage.setSize(w,h)
+    effectStage.setSize(w,h,false,group===endingScene?1:renderScale)
     ctx.save()
     effectStage.render(group,camera,(layer,light,left,top,width,height)=>{
       ctx.globalCompositeOperation=light?'lighter':'source-over'
@@ -553,14 +564,23 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   }
   if(renderer){
     lineup=lineupStage(renderer)
+    // A replay can jump straight to a late fight. Live games start with
+    // the early waves and can fetch the rest after leaving the lineup.
+    const waves=[],bosses=[...game.bosses]
+    for(const skin of game.replayWaveSkins??liveWaveSkins){
+      if(!game.replay&&/^(super|cannon|vanguard|tempest)/.test(skin))reserves.push({skin})
+      else waves.push(skin)
+    }
+    if(game.replay)bosses.push(game.storm)
+    else reserves.push(game.storm)
     const jobs=[
       ...controlMaps(),
-      ...(game.replayWaveSkins??liveWaveSkins).map(prepareMinions),
-      landscape(scene,map,quality,!!lighting,signal).then(update=>updateTerrain=update),
+      ...waves.map(prepareMinions),
+      landscape(scene,map,quality,!!lighting,signal,scenery).then(update=>updateTerrain=update),
       ...skills.preload(),
       shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
-      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
+      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...bosses].map(u=>prepareActor(u,lineup))
     ]
     let completed=0
     try{
@@ -592,6 +612,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
   function measureHud(){
+    radar.measure()
     const shop=purchaseArea?.getBoundingClientRect()
     shopRight=shop?.right||0
     const shopIcon=shopButton?.getBoundingClientRect()
@@ -655,16 +676,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     magnification=next
     project()
   }
+  const displayRatio=()=>Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
+  function fitWorld(){
+    if(!renderer)return
+    const ratio=displayRatio()
+    const density=Math.min(ratio,Math.max(1,ratio*renderScale))
+    renderer.setDrawingBufferSize(w,h,density)
+    fitGroundLayer(ctx,w,h,density,projection)
+  }
   function resize(){
+    adaptive?.reset()
     rig.reset()
     w=root.clientWidth;h=root.clientHeight
     if(!w||!h)return
     measureHud()
-    const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
+    const ratio=displayRatio()
     overlay.width=w*ratio;overlay.height=h*ratio;hud.setTransform(ratio,0,0,ratio,0,0)
     project()
-    if(groundLayer)fitGroundLayer(ctx,w,h,ratio,projection)
-    renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
+    fitWorld()
   }
   resize()
   // The signal buttons mount after field loading, alongside the other input handlers.
@@ -873,6 +902,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
   }
   function poseActors(t,visible){
+    // Allow the first draws and shader compilation to finish first.
+    while(reserves.length&&loading<2&&t>=2)requestActor(reserves.shift())
     for(const [u,m] of arrivals){
       m.visible=u.hp>0&&!hidden.has(u)&&visible(u)
       if(!m.visible)continue
@@ -929,7 +960,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       let m=models.get(u)
       // A kill late in a tick can leave a minion in units for one more frame.
       if(u.kind==='minion'&&!u.hp)continue
-      if((flat||u.skin)&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
+      if((flat||u.skin||u===game.storm)&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
         // The health-based visibility set excludes untargetable arrivals.
         // Stream at the spawn point, even after a kill away from camp.
         if((u.boss||u.campArrival)&&!u.hp){
@@ -1163,6 +1194,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
   }
   function render(ending){
+    if(adaptive&&ending==null){
+      const scale=adaptive.sample(performance.now())
+      if(scale!=null){
+        renderScale=scale
+        if(flat)flat.actors.setResolution(scale)
+        else fitWorld()
+      }
+    }
     bodyCount=0
     clearBars()
     const t=game.time
@@ -1216,7 +1255,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const detail=shotGuide&&aimWindow(game,hidden,longShot,onScreen,shotGuide)
     if(ending==null)radar.prepareFog(sight)
-    inset.begin(detail)
+    const aimCamera=inset.begin(detail)
     // Preserve margin for tall units and moving effects at both edges.
     const [north,east,south]=projection.bounds
     const visible=u=>(Math.abs(u.x-cx)<east.x+6&&u.y>cy+north.y-9&&u.y<cy+south.y+9)||!!detail&&inset.contains(u)
@@ -1256,13 +1295,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       else protection?.hide()
       drawShields(hidden,visible,reduced.matches)
       reticles.place(markerFrame,displayPoint(player))
-      updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches,detail||ending!=null?null:camera)
+      updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches,ending!=null?null:camera,aimCamera)
       if(shot){
         renderer.render(scene,shot)
         return
       }
-      inset.world(renderer,scene,longShot)
-      renderer.render(scene,camera)
+      if(aimCamera){
+        // Both cameras draw the same poses. The inset already updated
+        // world matrices for all visible rigs, including the main view.
+        inset.world(renderer,scene,longShot)
+        scene.matrixWorldAutoUpdate=false
+      }
+      try{
+        renderer.render(scene,camera)
+      }finally{
+        if(aimCamera)scene.matrixWorldAutoUpdate=true
+      }
     }else{
       const [x,y]=screen({x:0,y:0})
       if(ending!=null){
@@ -1604,12 +1652,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const [baseX,baseY]=projection.project(dx,dy)
       if(baseX< -100||baseX>w+100||baseY< -100||baseY>h+140)continue
       const [x,y]=projection.plane(dx,dy)
-      if(flat&&!flat.actors.drawn.has(u)){
+      const missing=flat?!flat.actors.drawn.has(u):
+        (u.skin&&!pools[u.skin])||(u===game.storm&&!models.has(u))
+      if(missing){
         if(u.hero&&portraits[u.hero.id].naturalWidth){
           const size=insideFountain(u,u.team)&&u!==player?s*.63:s
           ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
           ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.5*size,3*size,3*size);ctx.restore()
-        }else flat.placeholder(ctx,u,x,y,s,color)
+        }else placeholder(ctx,u,x,y,s,color)
       }
       if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
         drawLevel(x,y-elevation(u,t)*tilt*s,s,t-u.levelAt)

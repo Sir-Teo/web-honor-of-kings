@@ -70,6 +70,17 @@ async function run(){
           body.visible=false
           const fog=stamp(cpu)
           if(fog.some(c=>c!==255))throw Error('Actor visible through fog')
+          // Move the held pose across the same canvas, then return after
+          // another blank frame. The old footprint must disappear too.
+          if(area==='lane'){
+            body.visible=true
+            body.position.x=x+3
+            const moved=stamp(cpu)
+            if(moved.every((v,i)=>v===actual[i]))throw Error('Shadow did not move')
+            stamp(cpu,0)
+            body.position.x=x
+            if(!stamp(cpu).every((v,i)=>v===actual[i]))throw Error('Stale shadow after moving')
+          }
           let common=0,all=0,flat=0,total=0,visible=0
           for(let i=1;i<clear.length;i+=4){
             if(overlap[i]!==actual[i])throw Error('Doubled shadow')

@@ -1,3 +1,5 @@
+import {recordings} from './recording-session.js'
+export {finishRecording} from './recording-session.js'
 import {fieldRecorder} from './field-recording.js'
 import {soundRecorder} from './sound-recording.js'
 import {signalRecorder} from './signal-recording.js'
@@ -5,7 +7,6 @@ import {floor,move} from './replay-motion.js'
 
 // A recording is separate from the simulation and cannot reveal fogged units
 // to the live minimap. One packed frame per six ticks, plus event boundaries.
-const recordings=new WeakMap()
 const troopTypes=['troop','cannon','super','siege','vanguard','tempest','shadow']
 const neutralTypes=['golem','wild','overlord','tyrant','overlord-dark','tyrant-dark','storm']
 const header=4+6*10
@@ -14,7 +15,7 @@ const coord=v=>Math.min(255,Math.max(0,Math.round(v*2.55)))
 
 export function beginRecording(g){
   if(g.practice||g.heroes.length!==10||recordings.has(g))return
-  recordings.set(g,{frames:[],period:.2,next:0,events:0,field:fieldRecorder(g),
+  recordings.set(g,{finish,frames:[],period:.2,next:0,events:0,field:fieldRecorder(g),
     audio:soundRecorder(g),signals:signalRecorder(g)})
   captureFrame(g)
 }
@@ -58,9 +59,8 @@ export function captureFrame(g,force=false){
   rec.frames.push({time:g.time,bytes:Uint8Array.from(bytes)})
 }
 
-export function finishRecording(g){
+function finish(g){
   const rec=recordings.get(g)
-  if(!rec)return
   captureFrame(g,true)
   recordings.delete(g)
   const {frames}=rec

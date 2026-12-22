@@ -26,7 +26,19 @@ async function main(){
       const ctx=canvas.getContext('2d',{willReadFrequently:true})
       const scene=new T.Scene()
       const rows=[]
+      const put=CanvasRenderingContext2D.prototype.putImageData
+      let shared,capacity
+      CanvasRenderingContext2D.prototype.putImageData=function(image,...args){
+        if(this.canvas.dataset.actor==='battle'){
+          shared??=image.data.buffer
+          if(shared!==image.data.buffer)throw Error('Duplicate pose color buffer')
+          if(image.width<args[4]||image.height<args[5])throw Error('Clipped actor upload')
+          capacity=image.width*image.height
+        }
+        return put.call(this,image,...args)
+      }
       for(const [quality,s] of [['standard',26],['eco',16]]){
+        shared=null
         const side=canvas.width=canvas.height=10*s
         renderer.setSize(side,side)
         const cpu=canvasActors(quality)
@@ -59,7 +71,7 @@ async function main(){
               common++
               for(let j=i;j<i+3;j++)error+=Math.abs(ref[j]-test[j])
             }
-            rows.push({quality,id,clip:body.last,common,coverage:common/union,error:error/(common*3)})
+            rows.push({quality,id,clip:body.last,capacity,common,coverage:common/union,error:error/(common*3)})
           }
           scene.remove(body)
         }
@@ -70,6 +82,11 @@ async function main(){
     assert.equal(results.length,126)
     for(const quality of ['standard','eco']){
       const rows=results.filter(r=>r.quality===quality)
+      const buffers=new Map(rows.map(r=>[r.id,r.capacity]))
+      const allocated=[...buffers.values()].reduce((sum,n)=>sum+n,0)
+      const maximum=buffers.size*(quality==='eco'?144:208)**2
+      assert.ok(allocated>0&&allocated<maximum/2,'Actor buffers should follow pose size')
+      console.log(quality,allocated,'of',maximum,'depth samples')
       console.log(quality,rows.length,'poses',Math.min(...rows.map(r=>r.coverage)),'minimum coverage',
         Math.max(...rows.map(r=>r.error)),'max mean channel error')
       for(const row of rows)assert.ok(row.common>40&&row.coverage>.72&&row.error<40,JSON.stringify(row))

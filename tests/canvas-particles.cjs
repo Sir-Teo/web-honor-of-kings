@@ -48,8 +48,8 @@ async function main(){
           }
           return {area,passes,left,right,pixels}
         }
-        const reference=render(false),{pixels,...row}=render(true)
-        const identical=reference.pixels.every((x,i)=>x===pixels[i])
+        const reference=render(false),first=render(true),{pixels,...row}=render(true)
+        const identical=reference.pixels.every((x,i)=>x===first.pixels[i]&&x===pixels[i])
         rows.push({label,identical,...row,fraction:row.area/(w*h)})
         return pixels
       }

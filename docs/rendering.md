@@ -14,6 +14,12 @@ Canvas filters opaque hero textures in linear light on the static cards and in S
 
 ## Battlefield graphics
 
+During live matches on devices with a coarse primary pointer, the game measures real frame intervals in 750 ms windows. Two consecutive slow windows lower the battlefield resolution one step. Six steady windows raise it one step. Standard can drop to 80% and then two thirds of its original width and height. High uses 87.5% and 75%. WebGL keeps at least one pixel per CSS pixel on high-density screens and leaves Low unchanged. Canvas scales actor and effect buffers on all three settings. The HUD, touch coordinates, simulation clock and replay resolution stay unchanged.
+
+In live WebGL matches, the first wave and both teams load before play. The game starts fetching cannons, super minions, Vanguards and the Tempest Dragon two seconds into play, two models at a time. If an actor arrives before its model, a marker keeps it visible. A failed download gets a second attempt when the unit comes into view. Replays preload the recorded wave types so the viewer can jump directly to a late fight.
+
+Actors using the same model share typed vertex and index data. Each instance keeps its own skeleton, material and draw range so one archer can fire while another still holds an arrow. The animation sampler interpolates rotations before updating each bone, skipping unchanged rotations.
+
 On Low, Wukong and his Furious Advance double use the APK’s 797-triangle `1671_SunWuKong_Low` mesh in previews and matches. Standard and High keep the 2,978-triangle model. Both models use the same 33 animated bones, including the staff.
 
 High uses the 2,724-triangle Azure Golem from the APK. Two head ornaments and two tail segments follow the head and tail because the supplied battle animations lack independent tracks for them. Low and Standard use the 892-triangle model.
@@ -44,11 +50,13 @@ When WebGL is unavailable, Canvas uses a static render of the APK map with rocks
 
 ## Canvas fallback
 
-Canvas draws heroes, minions, jungle monsters, towers and crystals from the same APK meshes and animation tracks as WebGL. It prepares up to two actors or unit types at a time. The player and teammates get a head start while terrain loads. Once play begins, new requests prioritize units in view. When an actor file fails to load, the next visible request gets one retry. Units sharing a lane skin share that request. The browser uses APK portraits during loading and keeps them if the retry fails. Portraits load on demand and never block entry. Each model uses a small depth buffer. The renderer sorts the finished images from back to front, so intersecting units can overlap differently from WebGL. It refreshes moving poses at up to 30 frames per second on Standard and High or 15 on Low. Positions, aiming and hit tests follow the match clock independently. Standard and High apply hero lighting and can cast moving shadows in battle.
+Canvas draws heroes, minions, jungle monsters, towers and crystals from the same APK meshes and animation tracks as WebGL. It prepares up to two actors or unit types at a time. The player and teammates get a head start while terrain loads. Once play begins, new requests prioritize units in view. When an actor file fails to load, the next visible request gets one retry. Units sharing a lane skin share that request. The browser uses APK portraits during loading and keeps them if the retry fails. Portraits load on demand and never block entry. The renderer shares one color buffer across poses and copies each result to the actor’s own canvas. Each actor’s depth buffer grows in 32-pixel steps to accommodate larger poses. The canvas size stays fixed for consistent edge filtering. The renderer sorts the finished images from back to front, so intersecting units can overlap differently from WebGL. It refreshes moving poses at up to 30 frames per second on Standard and High or 15 on Low. Positions, aiming and hit tests follow the match clock independently. Standard and High apply hero lighting and can cast moving shadows in battle.
 
 Canvas uses the pose already drawn for each visible unit to measure which parts block the sun. It checks those depths against the APK terrain heights in the main camera and the aiming inset. Units casting onto the same patch share one shadow. Selecting Low or turning off Dynamic shadows skips the height download and the shadow pass. A missing or incomplete height file falls back to a flat receiver. The static height field has finite resolution and the tint approximates WebGL.
 
 WebGL and Canvas share the APK models for each hero’s three main skills, spawn and respawn, Recall, healing, common spells, teleport beams, Sanctuary, roaming gold and orbiting golem crystals. Canvas streams two effect groups at a time. Spawn and fountain effects load first, followed by the player’s hero and common skill. Sprites and markers cover many casts while their models load.
+
+WebGL draws both faces of additive effects in a single pass when the material leaves depth unchanged. Canvas stops scanning each triangle once a row has passed its last covered pixel. It also reuses the tower protection aura between simulation ticks.
 
 Solid and transparent effects honor the same texture offsets, scales and rotations. Daji’s solid hearts sample the pink center of the sprite. The halo uses the full image.
 
@@ -64,7 +72,7 @@ Run `node tests/canvas-actors.cjs` to compare the silhouette and color of idle, 
 
 The local server groups each terrain batch by vertex coordinate, texture coordinate and index. It stores the changes between adjacent values as low and high bytes before gzip compression. The browser restores the original 16-bit values before building the meshes. A static host can serve `scene.bin` unchanged. Both paths use the same `scene.json` layout.
 
-For large terrain meshes, WebGL tests up to 96 consecutive triangles at a time against the camera view. When a face starts more than three map units beyond the group on either ground axis, it starts a new group. This keeps distant props from stretching a single bounding box across the arena. The renderer stores bounds in a flat array and copies adjacent visible groups together. It preserves triangle order, allows for wind and grass movement, and reuses the index list for up to two map units of camera travel. Zooming or changing the projection refreshes the list immediately. Aiming through a second camera or showing the crystal sequence restores the full list. [Compare the pixels and triangle counts](testing.md#rendering-and-movement) at each quality level.
+WebGL tests groups of up to 48 consecutive terrain triangles. A gap of more than 1.5 map units along either ground axis starts a new group. Each camera gets a 1.5-unit margin so small pans can reuse the previous view. Zooming refreshes the list immediately. Moving foliage gets extra room. The main camera and the aiming inset share the groups visible to either camera and update actor world matrices once per frame. The renderer skips empty batches, preserves face order and updates the index buffer from the first changed group. The crystal sequence restores the full list. [Compare the pixels and triangle counts](testing.md#rendering-and-movement) at each quality level.
 
 The fog mask is reused while its sight circles and edge style stay the same. Moving a scout, losing a tower or changing a vision setting can update the map between simulation steps.
 
@@ -76,7 +84,7 @@ The exporter matches vertex streams against the combined bounds of each mesh’s
 
 ## Animation and combat timing
 
-The animation player looks up each clip’s bone references once per skeleton. Multiple heroes and doubles can share the same clip while keeping their poses independent.
+The animation player looks up each clip’s bone references once per skeleton. Multiple heroes and doubles can share the same clip while keeping their poses independent. The actor cache stores constant channels once and changing values as signed integers at the export’s original precision. Extra-precision JSON falls back to its original rows. Playback keeps two adjacent frames decoded per active clip and reuses their normalized rotations for interpolation.
 
 When a new hero animation omits channels animated by the previous clip, the renderer restores those channels from the APK prefab. This prevents a stun from retaining Wuyan’s spin rotation or a defeat from holding Liu Shan’s previous hand pose. Deliberate overlays keep the animated base until the next standalone pose.
 

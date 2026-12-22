@@ -180,6 +180,7 @@ export class Match{
   constructor(pick,settings={},onSound=null,pool=heroes,botSpells,level=settings.difficulty,botLoadouts,practiceOpponent){
     this.springs=[springGuard(0),springGuard(1)]
     this.laneTargets=[[],[]]
+    this.defenseTargets=[[],[]]
     this.laneCount=-1
     this.warnings=[]
     this.notes=[]
@@ -367,22 +368,31 @@ export class Match{
   // time because earlier actions in this step may have changed both.
   prepareLaneTargets(){
     const [blue,red]=this.laneTargets
-    let kept=0,b=0,r=0
+    const [blueDefense,redDefense]=this.defenseTargets
+    let kept=0,b=0,r=0,bd=0,rd=0
     for(const v of this.units){
       if(v.kind==='minion'&&!alive(v))continue
-      this.units[kept++]=v
+      if(this.units[kept]!==v)this.units[kept]=v
+      kept++
       if(v.buff)continue
       if(v.team!==0)blue[b++]=v
       if(v.team!==1)red[r++]=v
+      // A tower never attacks another structure. Build its shorter list
+      // here while the units are already in spawn order.
+      if(v.kind!=='minion'&&!v.hero)continue
+      if(v.team!==0)blueDefense[bd++]=v
+      if(v.team!==1)redDefense[rd++]=v
     }
     this.units.length=this.laneCount=kept
     blue.length=b
     red.length=r
+    blueDefense.length=bd
+    redDefense.length=rd
   }
-  laneEnemies(team){
+  laneEnemies(team,lists=this.laneTargets){
     // A summoned Vanguard can join during the step. Fall back to the
     // current roster then, and for commands outside the unit update.
-    return this.laneCount===this.units.length&&this.laneTargets[team]||this.units
+    return this.laneCount===this.units.length&&lists[team]||this.units
   }
   defend(d){
     if(d.kind==='tower')d.atk=towerAttack(d.tier,this.time)
@@ -401,8 +411,9 @@ export class Match{
     if(!d.focus){
       // A strict comparison keeps the first spawned unit on equal scores.
       let best,priority=Infinity
-      for(const v of this.laneEnemies(d.team)){
-        const distance=enemyDistance(d,v,d,d.range,this.time)
+      const {team,range}=d
+      for(const v of this.laneEnemies(team,this.defenseTargets)){
+        const distance=enemyDistance(d,v,d,range,this.time)
         if(distance<0||!v.hero&&v.kind!=='minion')continue
         const score=(v.hero?100:0)+distance
         if(score<priority){best=v;priority=score}

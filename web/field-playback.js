@@ -42,7 +42,7 @@ export function fieldPlayback(report,track,settings={}){
     // Preserve constructor defaults before the first change, even if we
     // already visited the last frame and the match then restarted.
     const channels=Object.entries(a.changes).map(([key,rows])=>({key,rows,initial:u[key]}))
-    return {a,u,channels}
+    return {a,u,channels,from:Infinity,until:-Infinity}
   })
   const seekSpells=spellPlayback(game,units,track.spells,report.time,floor)
   function seek(t,index){
@@ -51,18 +51,29 @@ export function fieldPlayback(report,track,settings={}){
     game.replayGesture=gestureAt(track.signals,t)
     game.units=[]
     game.bosses=t+1e-8>=stormSpawn?[game.storm]:pits
-    for(const {a,u,channels} of units){
+    for(const actor of units){
+      const {a,u,channels}=actor
       if(t<a.times[0]||t>=a.end){
         u.hp=0
         u.defeat=null
+        actor.from=Infinity
         continue
       }
-      for(const {key,rows,initial} of channels){
-        const n=floor(rows,t,2)
-        const value=n<0?initial:rows[n+1]
-        if(key==='dagger'&&value)u.dagger={...value,owner:game.heroes[value.owner]}
-        else u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
-        if(key==='action')u.actionStart=n<0?0:rows[n]
+      // Discrete properties hold between events, including during a reverse
+      // seek. Position, stride and experience still interpolate every draw.
+      if(t<actor.from||t>=actor.until){
+        let from=-Infinity,until=Infinity
+        for(const {key,rows,initial} of channels){
+          const n=floor(rows,t,2)
+          if(n>=0)from=Math.max(from,rows[n])
+          if(n+2<rows.length)until=Math.min(until,rows[n+2])
+          const value=n<0?initial:rows[n+1]
+          if(key==='dagger'&&value)u.dagger={...value,owner:game.heroes[value.owner]}
+          else u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
+          if(key==='action')u.actionStart=n<0?0:rows[n]
+        }
+        actor.from=from
+        actor.until=until
       }
       move(u,a,t)
       if(u.hero?.id===538)u.cloudPath=u.chargingAt!=null?recordedCharge(a,u.chargingAt,t):null

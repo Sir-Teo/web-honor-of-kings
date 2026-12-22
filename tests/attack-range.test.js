@@ -160,6 +160,9 @@ test('lane scans preserve ties, deaths and new summons inside the unit update',(
       const candidates=g.laneEnemies(team)
       assert.ok(!candidates.includes(ally)&&!candidates.some(v=>v.buff))
       assert.ok(candidates.length<g.units.length)
+      const threats=g.laneEnemies(team,g.defenseTargets)
+      assert.deepEqual(threats,candidates.filter(v=>v.hero||v.kind==='minion'))
+      assert.ok(threats.length<candidates.length)
       assert.equal(g.target(ally,2),first)
       defend(d)
       assert.equal(d.focus,first)
@@ -169,6 +172,9 @@ test('lane scans preserve ties, deaths and new summons inside the unit update',(
       assert.equal(g.target(ally,2),null)
       const summon=troop(1-team,1)
       assert.equal(g.target(ally,2),summon)
+      d.next=g.time
+      defend(d)
+      assert.equal(d.focus,summon)
     }
     g.tick(1/30)
     assert.ok(checked)

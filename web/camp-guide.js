@@ -8,7 +8,7 @@ import {campAction} from './monster-motion.js'
 import {campSeconds,golemState,campReward,golemBuffDuration} from './jungle.js'
 import {practiceCamp} from './practice.js'
 import {canTeleport} from './common.js'
-import {bounds} from './canvas-terrain.js'
+import {battlefieldBounds as bounds} from './battle-projection.js'
 
 const campName=(g,c)=>c.wild?.name??golemState(g,c).name
 const icon=c=>c.wild?'wild':'golem'

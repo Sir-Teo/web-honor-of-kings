@@ -132,13 +132,20 @@ function watchUnit(record,u,t,due,cache){
     cache.hit=hit
     channel(record,'replayHit',{...hit},t)
   }
-  const keys=properties(u.kind)
   if(cache.bomb!==u.bomb){
     cache.bomb=u.bomb
     channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color,radius:u.bomb.radius}:null,t)
   }
+  const {keys,values}=cache
   if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
-  for(const key of keys)channel(record,key,u[key],t)
+  // Most channels hold their value for hundreds of ticks. Compare against
+  // the previous sample before looking up a variable-length history.
+  for(let i=0;i<keys.length;i++){
+    const key=keys[i],value=u[key]
+    if(Object.is(values[i],value))continue
+    values[i]=value
+    channel(record,key,value,t)
+  }
   if(cache.defeat!==u.defeat){
     cache.defeat=u.defeat
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
@@ -225,7 +232,7 @@ export function fieldRecorder(match){
           record.shadow=!!u.shadowVanguard
         }else record.slot=i
         const id=actors.push(record)-1
-        cache={record,id}
+        cache={record,id,keys:properties(u.kind),values:[]}
         active.add(cache)
         units.set(u,cache)
       }

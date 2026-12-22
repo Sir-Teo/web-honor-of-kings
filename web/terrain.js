@@ -7,6 +7,7 @@ import {maskPixels,ditherPixels} from './assets/terrain/grass-mask.js'
 import * as T from './lib/three.module.min.js'
 
 const folder='./assets/terrain/'
+const windDisplacement={grass:1,tree:.5,canopy:.5}
 // Ground distances and elevated vertices use the same camera basis in
 // WebGL, Canvas, the aim inset and the offline terrain/shadow bake.
 export {groundAspect}
@@ -215,7 +216,30 @@ function receiveShadows(material){
   }
 }
 
-export async function landscape(scene,map,quality,shadows=false,signal){
+export function terrainAssets(quality,signal){
+  const layout=terrainData('scene.json',signal)
+  return Promise.all([
+    surface('sky'),
+    layout,
+    loadTerrain(folder+'scene.bin',layout,signal),
+    quality!=='eco'&&terrainData('grass.bin',signal),
+    // Normal components are linear data. Skip the sRGB conversion in surface().
+    quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp'),
+    quality==='high'&&canopyData(signal).catch(()=>null),
+    layout.then(async batches=>{
+      signal?.throwIfAborted()
+      // Choose exactly one texture per material without waiting for the mesh.
+      if(quality==='eco')for(const batch of batches)if(batch.low)batch.key=batch.low
+      const keys=new Set(batches.map(b=>b.key))
+      keys.delete('ground')
+      return Promise.all(Array.from(keys,async key=>[key,await surface(key)]))
+    })
+  ])
+}
+
+export async function landscape(scene,map,quality,shadows=false,signal,assets=terrainAssets(quality,signal)){
+  const [sky,batches,bytes,grass,waterNormal,canopy,textures]=await assets
+  signal?.throwIfAborted()
   const Surface=shadows?T.MeshLambertMaterial:T.MeshBasicMaterial
   // Center_texA has black padding beyond the playable surface. Let the
   // underlying cliffs show through it instead of covering them with a quad.
@@ -228,17 +252,6 @@ export async function landscape(scene,map,quality,shadows=false,signal){
   }
   scene.background=new T.Color(0x122c37)
   const clock={value:-1}
-  const layout=terrainData('scene.json',signal)
-  const [sky,batches,bytes,grass,waterNormal,canopy]=await Promise.all([
-    surface('sky'),
-    layout,
-    loadTerrain(folder+'scene.bin',layout,signal),
-    quality!=='eco'&&terrainData('grass.bin',signal),
-    // Normal components are linear data. Skip the sRGB conversion in surface().
-    quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp'),
-    quality==='high'&&canopyData(signal).catch(()=>null)
-  ])
-  signal?.throwIfAborted()
   const water=waterNormal&&riverSurface(ground,waterNormal)
   // Extend the backdrop under the far corners of the perspective view.
   // Keep the same 60-unit tiles and mirrored UV phase at map centre.
@@ -252,16 +265,11 @@ export async function landscape(scene,map,quality,shadows=false,signal){
   horizon.position.set(50,-depth,41.5-(depth-10)*tilt)
   horizon.name='Horizon'
   scene.add(horizon)
-  // Select one stream per material before starting downloads.
-  if(quality==='eco')for(const batch of batches)if(batch.low)batch.key=batch.low
   const materials=new Map([['ground',ground]])
-  await Promise.all([...new Set(batches.map(b=>b.key))].map(async key=>{
-    if(key==='ground')return
-    const image=await surface(key)
+  for(const [key,image] of textures){
     image.wrapS=image.wrapT=T.RepeatWrapping
     materials.set(key,new Surface({map:image,side:T.DoubleSide,alphaTest:.4}))
-  }))
-  signal?.throwIfAborted()
+  }
   const variants=new Map(),culling=terrainCulling()
   let offset=0,grassOffset=0,updateGrass
   for(const {key,count,indices,name} of batches){
@@ -302,7 +310,9 @@ export async function landscape(scene,map,quality,shadows=false,signal){
       swayCanopy(m.material,clock)
       variants.set(key,'canopy')
     }
-    culling.add(geo)
+    // Terrain is already in world coordinates. All wind motion is in the shader.
+    m.matrixAutoUpdate=false
+    culling.add(geo,windDisplacement[variants.get(key)],m)
     m.receiveShadow=shadows
     m.name=name
     scene.add(m)
@@ -315,8 +325,8 @@ export async function landscape(scene,map,quality,shadows=false,signal){
   }
   if(grass&&grassOffset!==grass.byteLength)throw Error('Invalid grass masks')
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
-  return (time,heroes,hidden,visible,reduced,camera)=>{
-    culling.update(camera)
+  return (time,heroes,hidden,visible,reduced,camera,inset)=>{
+    culling.update(camera,inset)
     if(!water)return
     clock.value=reduced?-1:time
     updateGrass?.(heroes,hidden,visible,reduced)

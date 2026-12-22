@@ -1,5 +1,5 @@
 import {doubleSkin} from './assets/wukong-double.js'
-import {groundAspect} from './terrain.js'
+import {groundAspect} from './battle-projection.js'
 
 // The double's fragment shader uses the camera-to-vertex vector, including
 // on the orthographic selection stage. The first three floats start as a

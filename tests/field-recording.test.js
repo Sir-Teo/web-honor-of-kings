@@ -28,6 +28,35 @@ function replay(g){
   return fieldPlayback(g,structuredClone(finishRecording(g).field))
 }
 
+test('held replay properties survive reverse seeks and re-entry into a troop lifetime',()=>{
+  const g=recording(),m=g.add(0,'minion',{x:45,y:50},500,10,6)
+  Object.assign(m,{skin:'archer0',lane:1})
+  at(g,1)
+  m.x=46
+  at(g,1.1)
+  m.hp=350
+  at(g,1.2)
+  m.hp=300
+  at(g,1.2)
+  g.units.splice(g.units.indexOf(m),1)
+  at(g,2)
+  const {game,seek}=replay(g)
+  const troop=t=>{
+    seek(t,0)
+    return game.units.find(u=>u.skin==='archer0')
+  }
+  const actor=troop(1.05)
+  assert.equal(actor.x,45.5)
+  assert.equal(troop(1.1).x,46)
+  assert.equal(troop(1.2).hp,300)
+  assert.equal(troop(2),undefined)
+  assert.equal(actor.hp,0)
+  assert.equal(troop(1.9).hp,300)
+  assert.equal(troop(1.19).hp,500)
+  assert.equal(troop(.99),undefined)
+  assert.equal(troop(1).hp,500)
+})
+
 test('roaming coins follow the active holder on each side, including sales, cap changes and reverse seeks',()=>{
   const g=recording(),[p,a,,,,e]=g.heroes
   const gear={tier:2,aura:'Guardian'}

@@ -1,5 +1,5 @@
 import {actorFrames} from './assets/actor-frames.js'
-import {loadMotion} from './motion-data.js'
+import {loadMotion,compactMotion} from './motion-data.js'
 import * as T from './lib/three.module.min.js'
 
 import {loadDefeat,defeatMaterial} from './golem-death.js'
@@ -10,10 +10,13 @@ import {unitLight,unitReflection} from './assets/unit-light.js'
 import {heroMatcap} from './hero-reflection.js'
 
 const cache = new Map()
+function texture(file){
+  return cached(file,()=>new T.TextureLoader().loadAsync('./assets/'+file))
+}
+
 // The projectile uses the same patch of the atlas as the adult's quills.
 export function boarSurface(){
-  const url='./assets/boar-body.png'
-  return cached(url,()=>new T.TextureLoader().loadAsync(url))
+  return texture('boar-body.png')
 }
 
 // Share successful and pending loads across previews and matches. A network
@@ -27,7 +30,7 @@ function cached(key,load){
 }
 async function reflectionMaps(file){
   const [map,cap]=await Promise.all([
-    cached(file,()=>new T.TextureLoader().loadAsync('./assets/'+file)),
+    texture(file),
     cached('hero-matcap',heroMatcap)
   ])
   map.wrapS=map.wrapT=T.RepeatWrapping
@@ -63,7 +66,7 @@ function attachLight(body,light,wings=false){
 export async function loadBody(id,detail=false,lit=detail) {
   if(id===193&&lit){
     const [make,mask]=await Promise.all([
-      bodyFactory(id),cached('193-mask',()=>new T.TextureLoader().loadAsync('./assets/193-mask.png')).catch(()=>null)
+      bodyFactory(id),texture('193-mask.png').catch(()=>null)
     ])
     const body=make()
     if(mask)armorMask(body.suit,mask)
@@ -150,35 +153,59 @@ export function bodyFactory(id,detail=false,lit=true) {
   return modelFactory(id,model,lit)
 }
 
-async function modelFactory(id,model,lit){
-  const [{nodes,parts},map,suit,wings]=await cached(model,()=>Promise.all([
-    fetch('./assets/'+(id==='tempest'?'vanguard':model)+'.json').then(r=>{
-      if(!r.ok)throw Error('Missing model '+model)
-      return r.json()
-    }).then(async data=>{
-      // Keep phase parts on the original skeleton and load their material
-      // before play so an offline match can still switch at ten minutes.
-      const loader=new T.TextureLoader()
-      await Promise.all(data.parts.map(async part=>{
-        if(part.stormEffect){
-          part.stormMaps=await loadStormMaps(loader,part.stormEffect).catch(()=>null)
-          return
-        }
-        const diffuse=part.diffuse||unitLight[part.name]?.diffuse
-        if(!diffuse)return
-        part.texture=await cached(diffuse,()=>loader.loadAsync('./assets/'+diffuse))
-        part.texture.colorSpace=T.SRGBColorSpace
-      }))
-      if(id==='azure'||id==='crimson'){
-        const layer=await loadDefeat(id,loader).catch(()=>null)
-        if(layer)data.parts.push(layer)
+// Retain the same typed vertex data used for drawing instead of the JSON
+// number arrays. Each rig still owns its geometry, draw range and skeleton.
+function preparePart({position,normal,uv,weights,joints,index,...part}){
+  const Joint=part.bones.length<=256?Uint8Array:Uint16Array
+  const Index=position.length<=3*65535?Uint16Array:Uint32Array
+  part.buffers={
+    position:new Float32Array(position),
+    normal:normal&&Int8Array.from(atob(normal),c=>c.charCodeAt(0)),
+    uv:new Float32Array(uv),
+    weights:new Float32Array(weights),
+    joints:new Joint(joints),
+    index:new Index(index)
+  }
+  return part
+}
+
+// Cache the rig separately from its skin. Both Vanguards use the same
+// vertices, and switching mesh detail can reuse the original diffuse map.
+function loadRig(id,model){
+  const url='./assets/'+model+'.json'
+  return cached(url,async()=>{
+    const response=await fetch(url)
+    if(!response.ok)throw Error('Missing model '+model)
+    const data=await response.json()
+    // Keep phase parts on the original skeleton and load their material
+    // before play so an offline match can still switch at ten minutes.
+    const loader=new T.TextureLoader()
+    await Promise.all(data.parts.map(async part=>{
+      if(part.stormEffect){
+        part.stormMaps=await loadStormMaps(loader,part.stormEffect).catch(()=>null)
+        return
       }
-      return data
-    }),
-    id==='boar'?boarSurface():new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
-    id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
-    id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
-  ]))
+      const diffuse=part.diffuse||unitLight[part.name]?.diffuse
+      if(!diffuse)return
+      part.texture=await texture(diffuse)
+      part.texture.colorSpace=T.SRGBColorSpace
+    }))
+    if(id==='azure'||id==='crimson'){
+      const layer=await loadDefeat(id,loader).catch(()=>null)
+      if(layer)data.parts.push(layer)
+    }
+    data.parts=data.parts.map(preparePart)
+    return data
+  })
+}
+
+async function modelFactory(id,model,lit){
+  const [{nodes,parts},map,suit,wings]=await Promise.all([
+    loadRig(id,id==='tempest'?'vanguard':model),
+    texture((model==='falcon-detail'?model:id)+'-body.png'),
+    id===193?texture('193-suit.png'):null,
+    id===110?texture('110-wings.png'):null
+  ])
   map.colorSpace=T.SRGBColorSpace
   if(wings)wings.colorSpace=T.SRGBColorSpace
   if(suit)suit.colorSpace=T.SRGBColorSpace
@@ -210,16 +237,14 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false,maps=null){
   for(const [key,tr] of Object.entries(nodes)) (bones[tr.parent]||group).add(bones[key])
   for(const part of parts) {
     if(part.stormEffect&&!part.stormMaps)continue
-    const g = new T.BufferGeometry()
-    g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
-    if(part.normal){
-      const normals=Int8Array.from(atob(part.normal),c=>c.charCodeAt(0))
-      g.setAttribute('normal',new T.BufferAttribute(normals,3,true))
-    }
-    g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
-    g.setAttribute('skinWeight',new T.Float32BufferAttribute(part.weights,4))
-    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(part.joints,4))
-    g.setIndex(part.index)
+    const g=new T.BufferGeometry()
+    const data=part.buffers??preparePart(part).buffers
+    g.setAttribute('position',new T.BufferAttribute(data.position,3))
+    if(data.normal)g.setAttribute('normal',new T.BufferAttribute(data.normal,3,true))
+    g.setAttribute('uv',new T.BufferAttribute(data.uv,2))
+    g.setAttribute('skinWeight',new T.BufferAttribute(data.weights,4))
+    g.setAttribute('skinIndex',new T.BufferAttribute(data.joints,4))
+    g.setIndex(new T.BufferAttribute(data.index,1))
     const armored=suit&&part.name.includes('_Suit_')
     const wing=wings&&part.name.includes("_Wing")
     const material=part.defeat?defeatMaterial(part):part.stormEffect?stormMaterial(group,g,part):
@@ -299,25 +324,46 @@ function restoreOmitted(model,from,to){
     model.bones[key][prop].fromArray(model.bindNodes[key][prop==='quaternion'?'rotation':prop])
 }
 
-// Resolve APK path IDs once per skeleton and track list. Different actors
+// Resolve APK path IDs once per skeleton and clip. Different actors
 // can play the same clip simultaneously without sharing mutable transforms.
 const rigs=new WeakMap()
-function bindTracks(bones,tracks){
+function bindTracks(bones,clip){
   let clips=rigs.get(bones)
   if(!clips)rigs.set(bones,clips=new WeakMap())
-  let binding=clips.get(tracks)
+  let binding=clips.get(clip)
   if(!binding){
-    binding={rotations:[],vectors:[]}
-    let offset=0
+    const {tracks,columns,first}=clip
+    binding={rotations:[],vectors:[],fixed:[]}
+    let offset=0,column=0
     for(const [key,prop] of tracks){
       const rotation=prop==='quaternion'
-      const list=rotation?binding.rotations:binding.vectors
-      list.push({target:bones[key][prop],offset})
+      const target=bones[key][prop]
+      if(columns)while(column<columns.length&&columns[column]<offset)column++
+      if(rotation)binding.rotations.push({target,offset})
+      else if(columns&&(column===columns.length||columns[column]>=offset+3)){
+        // Match the sign of zero after lerping identical endpoints.
+        binding.fixed.push({target,value:new T.Vector3().fromArray(first,offset).addScalar(0)})
+      }else binding.vectors.push({target,offset})
       offset+=rotation?4:3
     }
-    clips.set(tracks,binding)
+    clips.set(clip,binding)
   }
   return binding
+}
+
+// A pose usually shares one or both endpoints with the last draw. Decode
+// and normalize only on a miss. The pair belongs to the clip, never a rig.
+const endpoints=new WeakMap()
+function endpoint(clip,index,rotations){
+  let cache=endpoints.get(clip)
+  if(!cache)endpoints.set(clip,cache=[{index:-1},{index:-1}])
+  const slot=cache[index&1]
+  if(slot.index!==index){
+    const row=slot.row=clip.read(index,slot.row)
+    for(const {offset} of rotations)q.fromArray(row,offset).normalize().toArray(row,offset)
+    slot.index=index
+  }
+  return slot.row
 }
 
 export function animate(model,clip,elapsed,alternate=false,once=false,weight=1,overlay=false) {
@@ -344,26 +390,41 @@ export function animate(model,clip,elapsed,alternate=false,once=false,weight=1,o
       model.overlayClip=null
     }
   }
-  const {rows,rate,tracks}=clip
+  const {rows,rate,read}=clip
   // A newly loaded pose can have a start time ahead of the render clock.
   const frame=Math.max(0,elapsed*rate)
   const f=once||rows.length===1?Math.min(frame,rows.length-1):frame%(rows.length-1)
-  const row=rows[Math.floor(f)]
-  const next=rows[Math.floor(f)+1]||row
-  const t=f%1
-  const {rotations,vectors}=bindTracks(model.bones,tracks)
+  const index=Math.floor(f),t=f%1
+  const {rotations,vectors,fixed}=bindTracks(model.bones,clip)
+  const row=read?endpoint(clip,index,rotations):rows[index]
+  const next=t?(read?endpoint(clip,index+1,rotations):rows[index+1]):row
   for(const {target,offset} of rotations){
-    const rotation=weight===1?target:blendQ
-    rotation.fromArray(row,offset).normalize().slerp(q.fromArray(next,offset).normalize(),t)
-    if(weight!==1)target.slerp(rotation,weight)
+    // Each write to a bone quaternion also updates its Euler angles.
+    // Interpolate off the rig and publish just the finished rotation.
+    blendQ.fromArray(row,offset)
+    if(!read)blendQ.normalize()
+    if(t){
+      q.fromArray(next,offset)
+      if(!read)q.normalize()
+      blendQ.slerp(q,t)
+    }
+    if(weight!==1)target.slerp(blendQ,weight)
+    // Preserve signed zeros in the clip, including after a hit reaction.
+    else if(!Object.is(target.x,blendQ.x)||!Object.is(target.y,blendQ.y)||
+      !Object.is(target.z,blendQ.z)||!Object.is(target.w,blendQ.w))target.copy(blendQ)
+  }
+  for(const {target,value} of fixed){
+    if(weight===1)target.copy(value)
+    else target.lerp(value,weight)
   }
   for(const {target,offset} of vectors){
     const vector=weight===1?target:blendV
-    vector.fromArray(row,offset).lerp(v.fromArray(next,offset),t)
+    const x=row[offset],y=row[offset+1],z=row[offset+2]
+    vector.set(x+(next[offset]-x)*t,y+(next[offset+1]-y)*t,z+(next[offset+2]-z)*t)
     if(weight!==1)target.lerp(vector,weight)
   }
 }
-const q=new T.Quaternion(),v=new T.Vector3(),blendQ=new T.Quaternion(),blendV=new T.Vector3()
+const q=new T.Quaternion(),blendQ=new T.Quaternion(),blendV=new T.Vector3()
 
 // Ying’s partial tracks leave some hair and cloth bones unkeyed. Sample
 // Idle underneath them and blend the two long flourishes at both ends.
@@ -414,7 +475,7 @@ export function motion(id,action) {
   // exported tracks. Keep the action IDs, share one request and decoded clip.
   if(id===167&&(action==='Atk4_3'||action==='Atk4_4'))action='Atk4_2'
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
-  return cached(url,()=>loadMotion(url).then(clip=>playableClip(id,action,clip)))
+  return cached(url,()=>loadMotion(url).then(clip=>compactMotion(playableClip(id,action,clip))))
 }
 
 export function fadeBody(model,opacity){

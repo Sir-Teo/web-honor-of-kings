@@ -40,6 +40,8 @@ Run `node --test tests/server.test.js` to check that canceling a map download st
 
 To measure combat and bot decisions without drawing frames, run `time node tests/bot-matches.mjs`. The suite plays seven drafts through crystal destruction. Compare the duration, score and winner of each match before comparing CPU time. Use the same Node version and machine for both runs.
 
+Run `node tools/benchmark.mjs` to time simulation, replay capture, playback and animation separately. It warms up with one full 5v5 match, then reports the median and range of three runs. Each run repeats the draft, seeks through 8,000 replay frames and samples 5,000 running poses for each of the ten heroes. Tick count, score and winner must match the warm-up. Use the [live tests](#live-performance) to measure browser frame rates and input timing.
+
 Use `node --test tests/attack-range.test.js tests/vision.test.js` to check how bots, towers and minions select enemies. The two teams reuse lists of opponents in spawn order. A bot checks the full roster when it can target an assigned camp or a live side objective. The tests cover those transitions, ties, movement, deaths and mid-tick summons. Bots share a snapshot of living observers when measuring movement at the end of a tick. Attacks still check live visibility, including brush and stealth.
 
 Run `node --test tests/dialog.test.js tests/settings.test.js tests/loadouts.test.js tests/touch-layout.test.js` to check rapid panel changes, profile isolation, saved loadouts and recovery from incomplete skill swaps.
@@ -163,9 +165,11 @@ The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs`
 | --- | --- |
 | Keyboard, mouse and touch in one match | `node tests/desktop.cjs` |
 | Movement and animation between simulation ticks | `node tests/frame-motion.cjs` |
+| Battlefield resolution under sustained load, recovery, rotation and held touch input | `node --test tests/mobile-resolution.test.js` and `node tests/mobile-resolution.cjs` |
 | Visible terrain pixels, triangle counts, zoom and secondary views on all three quality settings | `node tests/terrain-culling.cjs` |
 | Hero visibility and shadows | `node tests/lighting.cjs` |
 | Canvas combat, model retry, portraits and fog | `node tests/canvas-match.cjs` |
+| WebGL projectile trail pixels and draw calls | `node tests/effect-passes.cjs` |
 | Canvas particle colors, texture crops and visible bounds | `node tests/canvas-particles.cjs` |
 | Five seconds of movement on each input layout | `node tests/real-time.cjs` |
 
@@ -192,6 +196,10 @@ Run `node tools/pace.mjs` to compare both teams in a repeatable bot match throug
 
 ## Match loading
 
+Run `node tools/benchmark-loading.cjs` with the [browser prerequisites](#browser-checks) and the local server running. Chrome counts the scripts requested from Play until the roster appears. The benchmark starts and leaves five seeded matches and measures the time from confirmation to the score display. After each exit it collects garbage and checks for retained matches using weak references. Heap and backing storage are separate Chrome measurements. Neither includes all browser or GPU memory.
+
+Use `MOBILE=1 node tools/benchmark-loading.cjs` to emulate an 844 × 390 touch screen with 40 Mbps downloads and 4 ms latency. The first HUD time adds the wait for the hero preview to the wait after confirmation. Request and encoded body totals include the lobby. Pass a local URL as the first argument to compare two builds.
+
 Run `node --test tests/motion-data.test.js tests/terrain-data.test.js tests/server.test.js` to compare every sample in the 604 actor clips and three effect clips, verify all terrain bytes and exercise HTTP caching, compression, cancellation and static hosting.
 
 The WebGL client requests `scene.bin` in a [lossless transfer format](rendering.md#geometry-and-terrain). The local server reuses up to 16 MiB of compressed responses and checks file versions before reuse. Restart the server for a cold measurement. For a repeat visit, keep the server running and open a fresh browser profile to separate the server cache from the browser cache.
@@ -203,6 +211,10 @@ With the local server running, use `node tests/motion-transfer.cjs` in Chrome on
 To measure startup, use a fresh browser profile and record requests up to the appearance of `#play`. `main.js` starts the lobby. Hero selection, history, equipment and settings load on first use. The touch editor and its effects wait until you open **Customize touch layout**, even when starting a match with a saved layout. Measure the first visit to each screen separately. When testing shortcuts or counting elements, wait for the destination, such as `.roster`, after choosing a mode. `tests/lobby-loading.cjs` delays the actual modules and checks that an abandoned load cannot replace another screen.
 
 Run timing checks on an otherwise idle device. Emulated touch viewports measure the host browser. Check an actual phone separately for mobile performance. The live test compares the match clock with wall time and compares distance traveled with movement speed inside and outside the fountain. A frame count is specific to that browser, device and refresh rate.
+
+With the [browser prerequisites](#browser-checks), run `node tools/benchmark-fight.cjs` to measure two seeded fights on both WebGL and Canvas. The script brings ten heroes and a minion wave together, raises their health and lets bots play all ten positions. After 50 warm-up frames it times 240 game callbacks with a fixed 60 Hz clock. Compare the hero IDs, minion count, simulated time and player HP before comparing timings. The report measures JavaScript callback time and WebGL draw calls. GPU completion and display refresh are outside that measurement.
+
+Use `MOBILE=1 node tools/benchmark-fight.cjs` for an 844 × 390 touch viewport with a 3× device pixel ratio. Chrome applies a 4× CPU slowdown once the match HUD appears. The game still receives fixed 60 Hz timestamps. The report counts actual browser frame intervals over 25 ms separately and records WebGL drawing buffer pixels at the end. These results describe the host browser under load. Measuring phone GPU performance, heat and battery use requires a physical device.
 
 Run `node tests/live-pace.cjs` for an eight-second walk up Mid after leaving the fountain boost. With default Arcana, Luban No.7 should travel 32.56 units at 407 movement speed. The test allows two ticks of error in elapsed time and distance. It keeps bots and replay recording active. Chromium uses a held touch on the stick. With `WEBKIT=1` the script simulates touch with a mouse drag. Comparing to the Android client requires matching builds, routes and timestamps.
 

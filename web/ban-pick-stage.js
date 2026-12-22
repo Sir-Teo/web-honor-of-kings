@@ -3,8 +3,6 @@ import {animate,loadActor,motion} from './models.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {portraitYaw,previewScale,idleBounds,releasePreview} from './lineup.js'
 import {art,cardArt,attackClips} from './heroes.js'
-import {stageEffects,stageFraming} from './stage-effects.js'
-import {shotFraming,arcHeight} from './shot-stage.js'
 import {sound,voiced} from './audio.js'
 import {thunderSound} from './impact-audio.js'
 import {canvasStage} from './canvas-stage.js'
@@ -43,6 +41,7 @@ export function banPickStage(stage,settings){
   function frameCamera(t,progress){
     let height=restHeight,x=center.x,y=center.y,tilt=.85
     if(attack&&progress!=null){
+      const {stageFraming,shotFraming,arcHeight}=attack.stage
       const base=stageFraming(active,null,t,aspect,0,0,true)
       const target=shotFraming(active,attack.index,aspect,turn,body.scale.y,progress,base)
       const mix=reduced.matches?0:Math.min(1,progress*8,(1-progress)*5)
@@ -118,11 +117,16 @@ export function banPickStage(stage,settings){
     const token=++request,clips=attackClips(active),index=combo++%clips.length
     // Keep the ready screen lightweight until the first tap. A hero trade
     // or another tap can supersede the request while this clip downloads.
-    effects??=stageEffects(body,active,quality).catch(console.warn)
+    const actor=body,id=active
+    effects??=import('./stage-effects.js').then(async stage=>{
+      if(actor!==body)return
+      const draw=await stage.stageEffects(actor,id,quality).catch(console.warn)
+      return {stage,draw}
+    })
     try{
-      const [clip,draw]=await Promise.all([motion(active,clips[index]),effects])
-      if(token!==request)return
-      attack={clip,index,draw,start:performance.now(),duration:(clip.rows.length-1)/clip.rate}
+      const [clip,preview]=await Promise.all([motion(active,clips[index]),effects])
+      if(token!==request||!preview)return
+      attack={clip,index,...preview,start:performance.now(),duration:(clip.rows.length-1)/clip.rate}
       if(voiced.has(active))sound(active===537?thunderSound(index,false):active+'-attack')
     }catch(error){console.warn(error)}
   }

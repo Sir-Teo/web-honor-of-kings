@@ -1,5 +1,5 @@
 import {validOrder} from './skill-order.js'
-import {finishRecording} from './map-recording.js'
+import {finishRecording} from './recording-session.js'
 import {saveReplay} from './replay-store.js'
 import {earned} from './proficiency.js'
 import {difficulty} from './difficulty.js'

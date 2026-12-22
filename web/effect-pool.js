@@ -26,6 +26,9 @@ export function effectPool(scene,data,map,options,capacity=0){
   if(map)map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshBasicMaterial({
     map,side:T.DoubleSide,transparent:true,depthWrite:false,vertexColors:!!(data.rgba||data.colors),
+    // Additive light sums both faces without changing the depth buffer.
+    // Drawing the two sides separately only repeats setup and vertex work.
+    forceSinglePass:options?.blending===T.AdditiveBlending&&!options.depthWrite,
     ...options
   })
   const meshes=[]

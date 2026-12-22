@@ -3,12 +3,34 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Texture} from '../web/lib/three.module.min.js'
 import {instantiate,animate,layeredPose} from '../web/models.js'
+import {compactMotion} from '../web/motion-data.js'
 import {heroes} from '../web/heroes.js'
 import {battleClips,legacyClips} from '../web/battle-clips.js'
 
 const load=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
 const actor=({nodes,parts})=>instantiate(nodes,parts,new Texture(),null,null,true)
 const motion=(id,name)=>load(id+'-'+name.toLowerCase())
+
+test('compact poses match raw bones exactly on reverse seeks, loops and blended overlays',()=>{
+  for(const {id} of [...heroes,{id:'legacy'}]){
+    const data=load(id),raw=actor(data),cached=actor(data)
+    const clips=id==='legacy'?legacyClips:battleClips(heroes.find(h=>h.id===id))
+    for(const name of clips){
+      const clip=motion(id,name),packed=compactMotion(clip)
+      for(const [frame,weight] of [[0,1],[9.4,1],[2.25,.4],[2.75,1],[clip.rows.length-1,1],[1,1]]){
+        const apply=(body,c)=>animate(body,c,frame/c.rate,false,frame!==9.4,weight,weight<1)
+        apply(raw,clip)
+        apply(cached,packed)
+        for(const [key,prop] of clip.tracks){
+          const expected=raw.bones[key][prop],actual=cached.bones[key][prop]
+          if(!Object.is(actual.x,expected.x)||!Object.is(actual.y,expected.y)||
+             !Object.is(actual.z,expected.z)||!Object.is(actual.w,expected.w))
+            assert.fail([id,name,frame,key,prop].join(' '))
+        }
+      }
+    }
+  }
+})
 
 test('every battle clip starts on the same skeleton after any other battle clip',()=>{
   for(const hero of [...heroes,{id:'legacy'}]){

@@ -43,3 +43,51 @@ export async function loadMotion(url){
   if(response.headers.get('content-type')!==motionType)return response.json()
   return unpackMotion(new Uint8Array(await response.arrayBuffer()))
 }
+
+// The actor cache survives match changes. Store constant channels just once
+// and retain changing ones at export precision, including the sign of zero.
+export function compactMotion(clip){
+  const {rows}=clip,count=rows.length
+  if(count<4)return clip
+  const first=Float64Array.from(rows[0]),moving=[]
+  for(let i=0;i<first.length;i++){
+    for(let frame=1;frame<count;frame++){
+      if(!Object.is(first[i],rows[frame][i])){
+        moving.push(i)
+        break
+      }
+    }
+  }
+  const columns=Uint32Array.from(moving)
+  const values=new Int32Array((count-1)*columns.length)
+  let p=0
+  for(let frame=1;frame<count;frame++){
+    if(rows[frame].length!==first.length)return clip
+    for(let j=0;j<columns.length;j++){
+      const value=rows[frame][columns[j]],n=Math.round(value*sampleScale)
+      // Static hosts may serve higher-precision JSON. Never quantize it.
+      if(n/sampleScale!==value||Math.abs(n)>=2147483648)return clip
+      values[p++]=Object.is(value,-0)?-2147483648:n
+    }
+  }
+  return {...clip,...motionFrames(first,columns,values,count)}
+}
+
+function motionFrames(first,columns,values,count){
+  function read(index,out=new Float64Array(first.length)){
+    out.set(first)
+    if(index){
+      let p=(index-1)*columns.length
+      for(let j=0;j<columns.length;j++){
+        const n=values[p++]
+        out[columns[j]]=n===-2147483648?-0:n/sampleScale
+      }
+    }
+    return out
+  }
+  const rows=new Array(count)
+  for(let i=0;i<count;i++)Object.defineProperty(rows,i,{
+    enumerable:true,get:()=>read(i)
+  })
+  return {rows,read,first,columns}
+}

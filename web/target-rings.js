@@ -94,8 +94,9 @@ function prepareStyles(styles){
 const groundHeight=.14
 
 function worldRings(scene,mesh,maps){
-  const normal=effectPool(scene,mesh,maps.normal)
-  const precise=effectPool(scene,mesh,maps.precise)
+  // Both triangles in the flat marker face the same way.
+  const normal=effectPool(scene,mesh,maps.normal,{forceSinglePass:true})
+  const precise=effectPool(scene,mesh,maps.precise,{forceSinglePass:true})
   function add({scale,mode,color,opacity},name,position){
     const ring=(mode==='normal'?normal:precise).take(opacity)
     ring.name=name

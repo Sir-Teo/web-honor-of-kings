@@ -5,6 +5,10 @@ export const groundAspect=Math.sin(pitch)
 const tilt=Math.cos(pitch)
 const lens=2*Math.tan(battleCamera.fov*Math.PI/360)
 
+// Match the camera's maximum overhang plus the soft edge of the vision mask.
+// The build tool and Canvas both use these bounds in battlefield units.
+export const battlefieldBounds={left:-25,top:-32,width:150,height:164}
+
 // The look-at point is the origin. The scene's positive Z points down
 // the display. Scale is pixels per map unit at the centre of the view.
 export function battleProjection(w,h,scale,perspective=true){

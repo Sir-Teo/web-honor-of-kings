@@ -1,4 +1,4 @@
-import {groundAspect} from './terrain.js'
+import {groundAspect} from './battle-projection.js'
 import {selectMip,sampleLinear,encode} from './canvas-texture.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
@@ -221,6 +221,9 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
   const fx=preview&&material.transparent||mesh.fabric
+  const {depthTest,depthWrite,alphaTest}=material
+  const opacity=preview?material.opacity:1
+  const greenMask=map&&material.alphaMap===map
   const double=material.doubleRim&&doubleBuffer(mesh)
   const mip=frame.filterSkins&&(!fx||double)&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&
     !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY?{}:null
@@ -298,14 +301,18 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
       let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
       for(let x=x0;x<=x1;x++,u+=du,v+=dv){
+        // Once outside an edge and moving away from it, the rest of the
+        // row is empty. Long diagonal trails have very wide bounding boxes.
+        if(u<0){if(du<=0)break;continue}
+        if(v<0){if(dv<=0)break;continue}
         const r=1-u-v
-        if(u<0||v<0||r<0)continue
+        if(r<0){if(du+dv>1e-12)break;continue}
         // Canvas has a painted floor with no terrain depth buffer. Clip the
         // submerged part of a triangle even when it straddles the ground.
         if(heights&&r*heights[i]+u*heights[j]+v*heights[k]<0)continue
         const dst=y*stride+x
         const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
-        if(material.depthTest&&z<=depth[dst])continue
+        if(depthTest&&z<=depth[dst])continue
         if(hull){
           // Transparent back faces test the completed opaque depth buffer
           // without writing depth, including across overlapping skins.
@@ -327,6 +334,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         if(repeatX)tx-=Math.floor(tx)
         if(repeatY)ty-=Math.floor(ty)
         const src=map&&!mip?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
+        // Transparent parts of a sprite never contribute color or depth.
+        if(fx&&map&&!double&&!rgba[src+3])continue
         const d=dst*4
         if(mip){
           sampleLinear(mip,tx,ty,filtered)
@@ -394,8 +403,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         if(fx){
           if(sampleCutoff&&rgba[src+3]<sampleCutoff*255)continue
-          let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
-          if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
+          let alpha=opacity*(map?rgba[src+3]/255:1)
+          if(greenMask)alpha*=rgba[src+1]/255
           else if(mask){
             // The rim and spawn shaders shift both mask coordinates by the red channel.
             const shift=distortion?distortion*rgba[src]/255:0
@@ -435,8 +444,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
             B=Math.min(255,B*gain[0])
             alpha=Math.min(1,alpha*gain[2])
           }
-          if(alpha<=0||alpha<material.alphaTest)continue
-          if(material.depthWrite)depth[dst]=z
+          if(alpha<=0||alpha<alphaTest)continue
+          if(depthWrite)depth[dst]=z
           const below=pixels[d+3]/255*(additive?1:1-alpha)
           const out=Math.min(1,alpha+below)
           pixels[d]=(R*alpha+pixels[d]*below)/out

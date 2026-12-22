@@ -103,7 +103,7 @@ function laneTarget(g,m){
   if(m.retaliation){
     const {attacker,life,until}=m.retaliation
     if(g.time<until&&targetable(attacker,g.time,life)&&
-      Math.hypot(m.x-attacker.x,m.y-attacker.y)<=laneRadius&&!g.concealed(attacker,m.team))return attacker
+      Math.hypot(m.x-attacker.x,m.y-attacker.y)<=laneRadius&&!g.concealed(attacker,m.team,null,m))return attacker
     m.retaliation=null
   }
   return g.target(m,laneRadius)
@@ -238,7 +238,7 @@ export function releaseShot(g,shot,dt){
   if(u.windup!==shot)return dt
   const distance=Math.hypot(v.x-u.x,v.y-u.y)
   if(!u.hp||u.life!==shot.sourceLife||u.stun>g.time||!v.hp||v.life!==shot.life||
-      distance>u.range+.5||g.concealed(v,u.team)){
+      distance>u.range+.5||g.concealed(v,u.team,null,u)){
     u.windup=null;u.interrupted=true;shot.done=true
     return 0
   }

@@ -47,6 +47,10 @@ export function aimInset(canvas,game,radar,bar,aspect,perspective){
   function begin(next){
     if(!!view!==!!next)canvas.hidden=!next
     view=next
+    if(!view||!perspective)return
+    camera.position.set(view.x,lens.distance*aspect,view.y+lens.distance*tilt)
+    camera.lookAt(view.x,0,view.y)
+    return camera
   }
   function contains(p){
     return Math.abs(p.x-view.x)<12&&Math.abs(p.y-view.y)<12
@@ -62,8 +66,6 @@ export function aimInset(canvas,game,radar,bar,aspect,perspective){
     guide(paint,hit)
     layer.material.map.needsUpdate=true
     layer.position.set(view.x,0,view.y+(north.y+south.y)/2)
-    camera.position.set(view.x,lens.distance*aspect,view.y+lens.distance*tilt)
-    camera.lookAt(view.x,0,view.y)
     // Render only the small rectangle and copy it before the main clear.
     // Three takes logical pixels, drawImage takes drawing-buffer pixels.
     const source=renderer.domElement,ratio=renderer.getPixelRatio()

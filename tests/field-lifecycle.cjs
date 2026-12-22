@@ -24,8 +24,14 @@ async function run(){
       })
       await page.click('#play')
       if(asset==='terrain/scene.bin'){
+        // The layout is enough to select material textures. A stalled
+        // mesh transfer must not hold up all of those requests.
+        const material=page.waitForRequest(/\/terrain\/[a-f0-9]{16}\.webp$/)
         await checkTerrainCancel(page,'scene.bin',
-          ()=>page.click('.confirm button'),()=>page.click('.loading header button'))
+          ()=>page.click('.confirm button'),async()=>{
+            await material
+            await page.click('.loading header button')
+          })
         await page.waitForSelector('.confirm button')
         assert.equal(await page.evaluate(()=>releases),1)
         await page.click('.confirm button')

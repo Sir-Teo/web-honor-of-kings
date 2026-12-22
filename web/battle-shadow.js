@@ -80,7 +80,7 @@ export function battleShadow(heights){
   // The main camera and aiming inset have different dimensions. Retain
   // one surface per camera so switching doesn't resize either buffer.
   const layers=new WeakMap()
-  let layer,x0,y0,w,h,active
+  let layer,x0,y0,w,h,active,xMin,xMax,yMin,yMax
   function begin(ctx,screen,scale,width,height){
     const [x,y]=screen({x:0,y:0},0)
     x0=Math.max(0,Math.floor((margin-x/scale)*density)-1)
@@ -89,6 +89,7 @@ export function battleShadow(heights){
     h=Math.min(edge-y0,Math.ceil(height/(scale*aspect)*density)+3)
     active=false
     if(w<=0||h<=0)return
+    xMin=w;yMin=h;xMax=yMax=0
     layer=layers.get(ctx)
     if(!layer||layer.canvas.width!==w||layer.canvas.height!==h){
       const canvas=layer?.canvas??document.createElement('canvas')
@@ -96,10 +97,10 @@ export function battleShadow(heights){
       canvas.width=w;canvas.height=h
       const context=canvas.getContext('2d')
       const image=context.createImageData(w,h)
-      layer={canvas,context,image,words:new Uint32Array(image.data.buffer)}
+      const words=new Uint32Array(image.data.buffer).fill(clearPixel)
+      layer={canvas,context,image,words,left:w,right:0,top:h,bottom:0}
       layers.set(ctx,layer)
     }
-    layer.words.fill(clearPixel)
   }
   function add(body,map){
     if(!map||w<=0||h<=0)return
@@ -114,6 +115,9 @@ export function battleShadow(heights){
     const upper=Math.min((255-zero)/precision,y+high)*density,lower=-zero/precision*density
     const startX=Math.max(0,Math.floor(left+sx*upper)),endX=Math.min(w,Math.ceil(left+width+sx*lower))
     const startY=Math.max(0,Math.floor(top-across*upper)),endY=Math.min(h,Math.ceil(top+height-across*lower))
+    if(startX>=endX||startY>=endY)return
+    xMin=Math.min(xMin,startX);xMax=Math.max(xMax,endX)
+    yMin=Math.min(yMin,startY);yMax=Math.max(yMax,endY)
     for(let row=startY;row<endY;row++){
       const index=(y0+row)*edge+x0
       for(let col=startX;col<endX;col++){
@@ -138,8 +142,14 @@ export function battleShadow(heights){
   }
   function draw(ctx,screen,scale){
     if(!active)return
-    const {context,canvas,image}=layer
-    context.putImageData(image,0,0)
+    // Erase the old footprint in the same upload, even after an empty
+    // frame or a camera jump. Keep the full canvas for edge filtering.
+    const {context,canvas,image,words}=layer
+    const left=Math.min(layer.left,xMin),top=Math.min(layer.top,yMin)
+    const right=Math.max(layer.right,xMax),bottom=Math.max(layer.bottom,yMax)
+    context.putImageData(image,0,0,left,top,right-left,bottom-top)
+    layer.left=xMin;layer.right=xMax;layer.top=yMin;layer.bottom=yMax
+    words.fill(clearPixel,yMin*w,yMax*w)
     const [x,y]=screen({x:x0/density-margin,y:y0/density-margin},0)
     ctx.save()
     ctx.globalCompositeOperation='multiply'

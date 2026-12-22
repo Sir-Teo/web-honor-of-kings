@@ -26,7 +26,7 @@ async function run(){
           renderer.setSize(w,h)
           camera.aspect=w/h
           camera.updateProjectionMatrix()
-          const points=[[10,90,1],[50,50,1],[51.99,50,1],[50,50,1.6],[96,96,1],[36,43,1],[67,18,1]]
+          const points=[[10,90,1],[50,50,1],[51.49,50,1],[50,50,1.6],[96,96,1],[36,43,1],[67,18,1]]
           function draw([x,y,zoom],clip){
             const scale=(w<h?Math.max(w/23,h/46):Math.max(w/45,h/27))*zoom
             const {distance}=battleProjection(w,h,scale)
@@ -46,17 +46,34 @@ async function run(){
             before+=ref.triangles
             after+=actual.triangles
           }
+          // A distant long-range target can sit entirely outside the
+          // main view. Both passes share the same index buffer.
+          const target=points[0],origin=points[4]
+          draw(target,false)
+          const inset=camera.clone()
+          draw(origin,false)
+          update(74.3,[],new Set(),()=>true,false,camera,inset)
+          let aimed=0,unculled=0
+          for(const [lens,ref] of [[inset,full[0]],[camera,full[4]]]){
+            renderer.render(scene,lens)
+            const pixels=new Uint8Array(w*h*4)
+            gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+            if(!pixels.every((v,j)=>v===ref.pixels[j]))throw Error('Aiming changed terrain pixels')
+            aimed+=renderer.info.render.triangles
+            unculled+=ref.triangles
+          }
           const restored=draw(points[0],false)
           if(!restored.pixels.every((v,j)=>v===full[0].pixels[j]))throw Error('Secondary camera lost geometry')
-          stats.push({w,h,before,after})
+          stats.push({w,h,before,after,aimed,unculled})
         }
         renderer.dispose()
         return stats
       },quality)
       assert.deepEqual(errors,[])
-      for(const {w,h,before,after} of result){
+      for(const {w,h,before,after,aimed,unculled} of result){
         assert.ok(after>0&&after<before)
-        console.log(quality,w,h,before,after,'triangles, equal pixels')
+        assert.ok(aimed>0&&aimed<unculled)
+        console.log(quality,w,h,before,after,'aiming',unculled,aimed,'triangles, equal pixels')
       }
       await page.close()
     }

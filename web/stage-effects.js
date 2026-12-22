@@ -41,6 +41,11 @@ import {yuPools} from './yu-effects.js'
 import {oakDuration,oakPath,oakRelease,vaultLanding,vaultPreviewEnd} from './yu-timing.js'
 import {oakBow} from './oak-bolt.js'
 
+// The draft can show its roster while this preview code loads with the rig.
+export {shotFraming,arcHeight} from './shot-stage.js'
+export {previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
+export {beamSegment,icePreview} from './ranged-stage.js'
+
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
 const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:(body,quality)=>qiaoPools(body,true,quality),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
