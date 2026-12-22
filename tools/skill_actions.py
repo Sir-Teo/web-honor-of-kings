@@ -1470,6 +1470,76 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def wuyan():
+    sources = []
+    root = 'prefab_characters/prefab_hero/117_zhongwuyan/skill/'
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launch(key, name):
+        a = read(key)
+        (at, _, event), = a.events(LAUNCH)
+        assert text(event[3]).lower() == root+name
+        return a, at
+
+    # The two 550 ms launchers grant the same replacement basic attack.
+    # Match the unnamed travel actions by Spell1 length, inactive control
+    # spans and the two pairs of identical displacements.
+    def dash(key, name, takes):
+        a, at = launch(key, name)
+        (start, _, swap), = a.events(0xb693893c)
+        assert (start, at, integer(swap[4], 0), integer(swap[19], 0)) == (0, 0, 11703, 11700)
+        (lock,) = [d for t, d, _ in a.events(0x6c29c8ce) if not t]
+        variants = set()
+        for take in takes:
+            b = read(take)
+            (t, clip, animation), = b.events(0x9ff39e9b)
+            assert t == 0 and clip == a.duration and text(animation[1]) == 'Spell1'
+            (t, travel, step), = b.events(0xd7ed222f)
+            assert t == 0 and integer(step[0], 0) == 0
+            assert not list(b.events(0x6c29c8ce))
+            variants.add((travel, integer(step[9], 0)))
+        (travel, distance), = variants
+        return dict(distance=distance, travel=travel, lock=lock, empower=integer(swap[3], 0))
+
+    normal = dash('a2dc9244d08fc401', 's1e0', ('ddfb07bcafa0888a', '97b6bb2d6535ad9c'))
+    spinning = dash('735f7d09415f488f', 's11e0', ('8c5dc89d7ed38a26', '06e0dc8414e5b2a2'))
+    assert normal['distance'] == spinning['distance'] and normal['empower'] == spinning['empower']
+    assert normal['lock'] < spinning['lock'] and normal['travel'] < spinning['travel']
+
+    cast, release = launch('218812f393916e61', 's2b1')
+    assert list(cast.events(WINDUP)) == [(0, release, {})]
+    (recovery, _, _), = cast.events(0x0d544a85)
+    assert [(t, d) for t, d, _ in cast.events(0x6c29c8ce)] == [(0, recovery)]
+    # Only the double-zone action carries the center bonus, 117210.
+    quake = read('b26da6d340ecc7cd')
+    offsets = {integer(p[0], 0): unpack_from('<iii', p[26])
+               for _, _, p in quake.events(0xb0bf3fe9, {33: '_TargetDir'})}
+    assert offsets[2] == offsets[3] and offsets[2][:2] == (0, 0)
+    radii = {integer(p[0], 0): integer(p[11], 0) for _, _, p in quake.events(SHAPE)}
+    (start, delay, _), = quake.events(WINDUP)
+    assert start == 0 and release+delay < recovery and radii[2] > radii[3]
+    hits = [(integer(p[0], 0), integer(p[88], 0)) for t, d, p in quake.events(CONTACT)
+            if t == delay and d <= integer(p[6], 0) and integer(p[75], 0) == 1]
+    assert (2, 117200) in hits and (3, 117210) in hits
+    slam = dict(release=release, impact=delay, recovery=recovery,
+                forward=offsets[2][2], radius=radii[2], center=radii[3])
+
+    spin = read('f7cdde53451aac59')
+    (_, duration, pulse), = [(t, d, p) for t, d, p in spin.events(CONTACT)
+                             if 88 in p and integer(p[88], 0) == 117300]
+    (start, span, stacks), = [(t, d, p) for t, d, p in spin.events(CONTACT) if 82 in p]
+    interval = integer(pulse[4], 0)
+    count = integer(stacks[75], 0)
+    assert start == 0 and interval == integer(stacks[4], 0) and span == interval*count
+    assert duration % interval == 0 and (0, duration) in [(t, d) for t, d, _ in spin.events(ATTACH)]
+    return dict(dash=normal, spinDash=spinning, slam=slam,
+                spin=dict(duration=duration, interval=interval, stacks=count), sources=sources)
+
+
 def wukong():
     sources = []
     def read(key):
@@ -1800,6 +1870,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'wuyan-actions.js', 'wuyanActions', wuyan(), check)
     write_asset(ASSETS/'wukong-actions.js', 'wukongActions', wukong(), check)
     write_asset(ASSETS/'camp-actions.js', 'campActions', camp_actions(), check)
     write_asset(ASSETS/'gao-actions.js', 'gaoActions', gao_changgong(), check)
