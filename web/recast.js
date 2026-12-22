@@ -1,3 +1,4 @@
+import {volleyRecovery} from './garuda-motion.js'
 import {beamRemaining} from './beam.js'
 import {starburn} from './starburn.js'
 
@@ -12,7 +13,12 @@ export function recastFraction(u,t){
       return t<s.returnAt?remaining(s.start+starburn.recast,s.returnAt):remaining(s.returnAt,s.until)
     }
     case 142:return beamRemaining(u,t)
-    case 110:return u.volley?remaining(u.volley.start+.35,u.volley.end):0
+    case 110:{
+      if(!u.volley||u.volley.left===0)return 0
+      const start=u.volley.start+volleyRecovery
+      if(t+1e-8<start||t>=u.volley.end)return 0
+      return Math.min(1,(u.volley.end-t)/(u.volley.end-start))
+    }
     default:return 0
   }
 }

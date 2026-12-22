@@ -531,7 +531,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!lian&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!lian&&pick.id!==110)t=progress*length
         break
       }
       preview=followUps?.shift()||null

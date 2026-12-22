@@ -72,7 +72,7 @@ async function main(){
       for(const [name,id,frames] of [
         ['Lian Po',105,[[.18,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
         ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
-        ['Garuda',110,[[.82,'110_jialouluo_spell01_yu4_Mid'],[.22,'anguang'],[.67,'guangjian_01']]],
+        ['Garuda',110,[[.82,'110_jialouluo_spell01_yu4_Mid'],[.22,'anguang'],[1.28,'guangjian_01']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
@@ -263,7 +263,7 @@ async function main(){
         if(id===538||id===110){
           await p.evaluate(id=>{
             window.recastAge=id===538?.5:1
-            window.sample=window.effectAge=.28
+            window.sample=window.effectAge=id===110?.7:.28
           },id)
           if(hasTouch)await press('.skills button:nth-child(3)')
           else await p.keyboard.press('r')
@@ -272,7 +272,7 @@ async function main(){
           if(id===110)assert.ok(names.includes(scatter.name)&&!names.includes(pinwheel.name))
           if(id===110){
             assert.equal(names.filter(n=>n==='guangjian_01').length,1)
-            assert.equal(await p.evaluate(()=>window.burstArrows),71)
+            assert.equal(await p.evaluate(()=>window.burstArrows),86)
           }
           else assert.ok(names.includes('Knife_van_01'),names.join())
           if(process.env.CAPTURE)await p.screenshot({path:'.work/recast-'+width+'-'+id+'.jpg'})

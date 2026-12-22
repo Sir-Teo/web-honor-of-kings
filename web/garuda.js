@@ -11,7 +11,8 @@ import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {walkGround} from './locomotion.js'
 import {formationWarning,formationStart,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
-  volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
+  volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,
+  scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
 import {targetable} from './targeting.js'
 
 const {feathers}=rangedActions
@@ -53,8 +54,27 @@ export function scatter(g,u){
   cancelBasicWindup(g,u)
   const count=volley.left
   u.volley=null
+  u.action='Spell3_4';u.busy=g.time+scatterRecovery
+  const start=g.time+scatterStart
+  // Use the remaining ammo once. The APK sends three groups down the
+  // twelve bearings, starting at the caster's position on each release.
+  let j=0
+  for(let wave=0;wave<scatterWaves;wave++){
+    const delay=wave*scatterInterval
+    g.later(u,scatterStart+delay,()=>{
+      if(!u.hp)return
+      if(!wave)dread(g,u,volley)
+      while(j<count&&scatterWave(j,count)===wave){
+        const angle=burstAngle(j++,count)
+        volley.fire({x:Math.cos(angle),y:Math.sin(angle)},Math.min(g.time,start+delay),true)
+      }
+    })
+  }
+  return true
+}
+
+function dread(g,u,volley){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
-  u.action='Spell3_4';u.busy=g.time+.6
   for(const foe of g.enemies(u,burst.dread)){
     if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
     foe.dread=g.time+2
@@ -64,11 +84,6 @@ export function scatter(g,u){
     foe.fearUntil=g.time+.5*controlDuration(foe,g.time)
     disable(g,u,foe,foe.fearUntil,'stun',volley)
   }
-  for(let j=0;j<count;j++){
-    const angle=burstAngle(j,count)
-    volley.fire({x:Math.cos(angle),y:Math.sin(angle)},g.time,true)
-  }
-  return true
 }
 
 export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
@@ -111,12 +126,15 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
     return
   }
+  u.busy=t+volleyRecovery
   u.wingFinish=null
   const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,life:u.life}
   const strike=e=>hit(e,1,0,0,false,damage)
   volley.fire=(direction,release,scatter=false)=>{
     volley.left--
-    g.feathers.push({x:u.x,y:u.y,u,life:u.life,v:direction,left:spec.reach,release,strike,scatter})
+    const {distance,forward}=scatter?radialArrow:forwardArrow
+    g.feathers.push({x:u.x+forward*direction.x,y:u.y+forward*direction.y,u,life:u.life,
+      v:direction,left:distance,release,strike,scatter})
   }
 }
 
@@ -128,7 +146,7 @@ function fireVolley(u,t){
     const angle=volleyAngle(j),c=Math.cos(angle),s=Math.sin(angle)
     // Clamp sub-nanosecond rounding at tick boundaries. A shot emitted
     // now must also be visible to the recorder on the same tick.
-    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},Math.min(t,volley.start+j/volleyRate))
+    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},Math.min(t,volley.start+volleyRelease(j)))
   }
   if(t+1e-9>=volley.end){
     u.wingFinish=volley.end
@@ -139,12 +157,16 @@ function fireVolley(u,t){
 // A radial recast can launch over eighty arrows together. Select the
 // first interceptor in one pass without allocating or sorting per arrow.
 function firstFeather(g,p,step,hidden){
-  const {x,y,v,u}=p
-  let first,distance=step+1e-7
+  const {x,y,v,u}=p,box=p.scatter?radialArrow:forwardArrow
+  const traveled=box.distance-p.left
+  const begin=Math.max(0,box.open-traveled),end=Math.min(step,box.close-traveled)
+  if(begin>end+1e-8)return
+  let first,distance=end+box.depth+1e-8
   for(const e of g.units){
     if(e.team===u.team||structure(e)||!targetable(e,g.time)||e.buff&&e.returning)continue
     const dx=e.x-x,dy=e.y-y,along=dx*v.x+dy*v.y
-    if(along<0||along>distance||first&&along===distance||Math.abs(dx*v.y-dy*v.x)>volleyRadius||hidden?.has(e))continue
+    if(along<begin-box.depth-1e-8||along>distance||first&&along===distance||
+      Math.abs(dx*v.y-dy*v.x)>box.width+1e-8||hidden?.has(e))continue
     first=e
     distance=along
   }
@@ -161,7 +183,7 @@ function fly(p,step){
 }
 
 export function featherFrame(g,p,elapsed,hidden){
-  const step=Math.min(p.left,elapsed*(p.flight?featherSpeed:volleySpeed))
+  const step=Math.min(p.left,elapsed*(p.flight?featherSpeed:p.scatter?radialArrow.speed:forwardArrow.speed))
   const e=!p.flight&&firstFeather(g,p,step,hidden)
   if(p.flight)p.flight={...p.flight}
   fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
@@ -176,7 +198,8 @@ export function advanceFeathers(g,dt){
     if(!p.seen&&p.life!==p.u.life)return false
     if(p.release>g.time+1e-8)return true
     if(!p.seen){
-      const step=Math.min(p.left,volleySpeed*Math.max(0,Math.min(dt,g.time-p.release)))
+      const arrow=p.scatter?radialArrow:forwardArrow
+      const step=Math.min(p.left,arrow.speed*Math.max(0,Math.min(dt,g.time-p.release)))
       const e=firstFeather(g,p,step)
       fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
       if(!e&&p.left>1e-7)return true
@@ -185,7 +208,7 @@ export function advanceFeathers(g,dt){
       const flash=e&&p.strike(e)&&!(flashUntil.get(e)>g.time)
       if(flash)flashUntil.set(e,g.time+.15)
       if(flash||!p.scatter){
-        const length=burst.reach-p.left
+        const length=arrow.distance-p.left
         const origin={x:p.x-p.v.x*length,y:p.y-p.v.y*length}
         const end=g.effect('barrageEnd',p,origin,'#ffda83',p.scatter?.15:.3)
         end.contact=!!flash

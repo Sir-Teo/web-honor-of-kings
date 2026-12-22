@@ -3,7 +3,7 @@ import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
 import {formationLayers} from './garuda-formation.js'
 import {barrageLayers} from './garuda-flight.js'
-import {burst} from './aim.js'
+import {readyTime,volleyTime,forwardArrow} from './garuda-motion.js'
 
 function geometry(data){
   const mesh=new T.BufferGeometry()
@@ -32,11 +32,11 @@ export async function judgmentPools(scene,data,quality,map,teams=new Set(['ally'
 // The feather spiral faces along the volley. The release expands on the ground.
 export function judgment(place,t,scatter,radius,reduced=false){
   if(scatter){
-    if(t>=.6)return
+    if(t<0||t>=.6)return
     const a=t/.6,spread=reduced?1:1-(1-a)**3
     place('scatter',.15,radius*(.18+.82*spread)/.335,1-a,-Math.PI/2,0)
-  }else if(t<5){
-    const k=Math.min(1,t*4,(5-t)*5)
+  }else if(t>=readyTime&&t<volleyTime){
+    const k=Math.min(1,(t-readyTime)*4,(volleyTime-t)*5)
     const wheel=place('pinwheel',1.75,radius*(reduced?1:.7+.3*k),.78*k,0,0)
     if(!reduced)wheel.rotateZ(-t*2.8)
   }
@@ -103,7 +103,7 @@ export async function garudaEffects(scene,game,camera){
       else{
         const {x,y,v}=p
         layers.barrage.head(x,1.5,y,v.x,v.y,flight.time-p.release,p.scatter)
-        if(!p.scatter&&!reduced)layers.barrage.tail(x,1.5,y,v.x,v.y,burst.reach-p.left,0,1,sight)
+        if(!p.scatter&&!reduced)layers.barrage.tail(x,1.5,y,v.x,v.y,forwardArrow.distance-p.left,0,1,sight)
       }
     }
     for(const f of game.fx){

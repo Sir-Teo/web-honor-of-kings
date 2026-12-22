@@ -27,7 +27,9 @@ test('Garuda arrows pierce nearby targets and the full volley is exactly 90 shot
   const volley=p.volley
   assert.equal(g.canRecast(p,2),false)
   g.tick(.5)
-  assert.ok(volley.left>0&&volley.left<90)
+  assert.equal(volley.left,90)
+  g.tick(.5)
+  assert.equal(volley.left,86)
   assert.ok(g.cast(p,1))
   assert.ok(g.canRecast(p,2))
   g.tick(4.6)
@@ -40,14 +42,18 @@ test('Garuda disperses remaining arrows without paying twice or restarting coold
   const {g,p,e}=duel(110)
   p.mana=100
   g.cast(p,2)
-  g.tick(.5)
+  g.tick(1)
   const volley=p.volley
   const left=volley.left,mana=p.mana
   const before=new Set(g.feathers)
   assert.ok(g.cast(p,2))
-  assert.equal(g.feathers.filter(f=>!before.has(f)).length,left)
+  assert.ok(g.feathers.every(f=>before.has(f)))
   assert.equal(p.mana,mana)
   assert.equal(p.cd[2],35)
+  g.tick(.499)
+  assert.ok(!e.dread&&!g.feathers.some(f=>f.scatter))
+  g.tick(.001)
+  assert.equal(g.feathers.filter(f=>f.scatter).length,Math.ceil(left/3))
   assert.equal(e.dread,g.time+2)
   g.tick(.5)
   assert.equal(g.feathers.length,0)
@@ -260,7 +266,7 @@ test('Feathers can miss and only the front target absorbs a barrage',()=>{
   e.y=50
   const rear=g.add(1,'minion',{x:57,y:50},2000,0,0)
   assert.ok(g.cast(p,2))
-  g.tick(.4)
+  g.tick(1.12)
   assert.ok(e.hp<e.max)
   assert.equal(rear.hp,rear.max)
 })
@@ -300,8 +306,9 @@ for(const cleanse of [true,false])test('Dread respects Arcana and purchases unti
   assert.ok(purchase(e,1))
   assert.equal(e.atk,base+20)
   g.cast(p,2,{x:-1,y:0})
-  g.tick(.4)
+  g.tick(1)
   assert.ok(g.cast(p,2))
+  g.tick(.5)
   assert.equal(e.atk,base)
   assert.ok(purchase(e,1))
   assert.equal(e.bonus.attack,12)
@@ -320,14 +327,19 @@ test('Burst uses the preview directions, remaining ammo and Dread radius',()=>{
   e.x=p.x+burst.dread
   const outside=g.add(1,'minion',{x:e.x+.01,y:50},4000,0,0)
   g.cast(p,2,{x:0,y:-1})
-  g.tick(.7)
+  g.tick(1)
   const count=p.volley.left
-  const old=new Set(g.feathers)
   assert.ok(g.cast(p,2,{x:1,y:0}))
-  const released=g.feathers.filter(f=>!old.has(f))
+  const released=[]
+  for(const delay of [.5,.066,.066]){
+    g.tick(delay)
+    for(const f of g.feathers)if(f.scatter&&Math.abs(f.release-g.time)<1e-8)released.push({...f})
+  }
+  assert.equal(burst.reach,11.4)
+  assert.equal(new Set(released.map(f=>Math.atan2(f.v.y,f.v.x))).size,12)
   assert.equal(released.length,count)
   for(const [i,shot] of released.entries()){
-    assert.equal(shot.left,burst.reach)
+    assert.equal(shot.left,10)
     const a=burstAngle(i,count)
     assert.deepEqual(shot.v,{x:Math.cos(a),y:Math.sin(a)})
   }
@@ -464,9 +476,10 @@ test('Wings of Judgment uses two APK meshes and a stationary Dread ring only on 
   }
   const {g,p}=duel(110)
   g.cast(p,2)
-  g.tick(.5)
+  g.tick(1)
   assert.ok(!g.fx.some(f=>f.scatter))
   assert.ok(g.cast(p,2))
+  g.tick(.5)
   const ring=g.fx.find(f=>f.scatter)
   assert.equal(ring.r,5)
   const x=p.x

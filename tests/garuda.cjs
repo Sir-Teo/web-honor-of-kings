@@ -54,20 +54,20 @@ async function run(){
       await p.evaluate(()=>{window.sample=100})
       await press('.skills button[title="Wings of Judgment"]')
       for(const [sample,remaining,open] of [[100,2,false],[700,2,true],[3500,1,true],
-        [4950,1,true],[5200,0,true],[5800,0,false],[6500,-1,false]]){
+        [4950,1,true],[5200,1,true],[5800,0,true],[6500,0,false],[6900,-1,false]]){
         await p.evaluate(ms=>{window.sample=ms},sample)
         await p.waitForFunction(ms=>window.wingPreview?.sample===ms,sample)
         const state=await p.evaluate(()=>wingPreview)
         assert.deepEqual([state.remaining,state.open],[remaining,open])
-        assert.equal(state.count,({100:2,700:9,3500:9,4950:9,5200:5,5800:0,6500:0})[sample])
-        assert.equal(state.trail,!low&&sample<5800)
-        if(sample===700&&!low){
+        assert.equal(state.count,({100:0,700:0,3500:14,4950:14,5200:14,5800:4,6500:0,6900:0})[sample])
+        assert.equal(state.trail,!low&&sample>=3500&&sample<=5800)
+        if(sample===3500&&!low){
           await p.emulateMedia({reducedMotion:'reduce'})
-          await p.waitForFunction(()=>!wingPreview.trail&&wingPreview.count===9)
+          await p.waitForFunction(()=>!wingPreview.trail&&wingPreview.count===14)
           await p.emulateMedia({reducedMotion:'no-preference'})
           await p.waitForFunction(()=>wingPreview.trail)
         }
-        if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-25/30))<1e-6)
+        if(remaining===1)assert.ok(Math.abs(state.t-(sample/1000-.85))<1e-6)
       }
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -79,7 +79,7 @@ async function run(){
           }
           if(window.pauseSim)return
           tick.call(this,dt*.55)
-          if(window.waitBurst&&!this.player.volley&&this.feathers.length>15&&this.time>=window.waitBurst+.11)window.pauseSim=true
+          if(window.waitBurst&&!this.player.volley&&this.fx.some(f=>f.scatter&&this.time-f.start>=.14))window.pauseSim=true
         }
       })
       await press('.confirm button')
@@ -140,8 +140,8 @@ async function run(){
           return (.5-edge/w)*guideSize[2]
         })
       })
-      assert.ok(Math.abs(widths[0]-1.49)<.15&&Math.abs(widths[1]-2.39)<.15&&
-        Math.abs(widths[2]-3.21)<.15,'volley rails '+widths)
+      assert.ok(Math.abs(widths[0]-1.24)<.15&&Math.abs(widths[1]-1.99)<.15&&
+        Math.abs(widths[2]-2.68)<.15,'volley rails '+widths)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gAim'+width+'.jpg'})
       if(session)await touch('touchEnd',ult)
       else await p.keyboard.up('r')
@@ -167,7 +167,9 @@ async function run(){
       await p.waitForFunction(()=>game.input.preview&&game.input.shape.dread===5)
       assert.ok(await timer()<first)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gBurst'+width+'.jpg'})
-      await p.evaluate(()=>{window.waitBurst=game.time})
+      // Keep the lane clear so frame timing cannot turn this rendering
+      // check into a point-blank interception.
+      await p.evaluate(()=>{game.heroes[5].y=46;window.waitBurst=game.time})
       if(session)await touch('touchEnd',button)
       else await p.keyboard.up('r')
       await p.waitForFunction(()=>window.pauseSim&&actor.last==='Spell3_4_Run'&&!game.player.volley)

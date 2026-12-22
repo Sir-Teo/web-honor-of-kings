@@ -1,10 +1,11 @@
 import * as T from './lib/three.module.min.js'
 import {particleBatch} from './particle-batch.js'
 import {particleFrame} from './particle-frame.js'
-import {volleyRate,volleySpeed,volleyDue,volleyAngle} from './garuda-motion.js'
-import {burst,burstAngle} from './aim.js'
+import {volleyRelease,volleySpeed,volleyDue,volleyAngle,burstAngle,scatterRelease,
+  forwardArrow,radialArrow} from './garuda-motion.js'
 
-export const arrowLife=burst.reach/volleySpeed
+export const arrowLife=forwardArrow.distance/volleySpeed
+const radialLife=radialArrow.distance/radialArrow.speed
 
 // The two stripped controllers retain several trail alpha channels.
 // Use the longest fade on the arrow and the emitter gradient on the strip.
@@ -31,7 +32,8 @@ export async function barrageLayers(parent,data,low){
   const white=g=>[255*g,255*g,255*g]
   const colors={flight:white(data.flight.gain),burst:white(data.burst.gain)}
   function head(x,y,z,dx,dz,age,scatter,scale=1){
-    const key=scatter?'burst':'flight',track=data[key],alpha=arrowAlpha(track,age)
+    const key=scatter?'burst':'flight',track=data[key]
+    const alpha=arrowAlpha(track,age*(track.frames.length-1)/track.rate/(scatter?radialLife:arrowLife))
     if(!alpha)return
     // The art points along U. Place its luminous tip at the leading
     // edge of the trajectory rather than drawing through an interceptor.
@@ -79,18 +81,19 @@ export async function barrageLayers(parent,data,low){
   }
   function preview(t,recast,reduced){
     if(recast){
-      if(t>=arrowLife)return
-      const r=.44+t*3.8
       for(let i=0;i<recast.arrows;i++){
+        const age=t-scatterRelease(i,recast.arrows)
+        if(age<0||age>=radialLife)continue
+        const r=.44+age/radialLife*1.9
         const a=burstAngle(i,recast.arrows),dx=Math.cos(a),dz=Math.sin(a)
-        head(r*dx,1.46,r*dz,dx,dz,t,true,.29)
+        head(r*dx,1.46,r*dz,dx,dz,age,true,.29)
       }
       return
     }
-    const scale=2.7/burst.reach
+    const scale=2.7/forwardArrow.distance
     const first=volleyDue(t-arrowLife-(trail&&!reduced?layer.life:0))
     for(let j=first,last=volleyDue(t);j<last;j++){
-      const age=t-j/volleyRate,angle=volleyAngle(j),dx=-Math.sin(angle),dz=Math.cos(angle)
+      const age=Math.max(0,t-volleyRelease(j)),angle=volleyAngle(j),dx=-Math.sin(angle),dz=Math.cos(angle)
       const length=Math.min(age,arrowLife)*volleySpeed*scale
       const x=dx*length,y=1.42-length*.15,z=.43+dz*length
       if(!reduced)tail(x,y,z,dx,dz,length,Math.max(0,age-arrowLife),scale)

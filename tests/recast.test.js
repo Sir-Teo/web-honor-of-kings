@@ -21,11 +21,13 @@ test('Starburn replaces the Spin countdown with Sweep exactly on return',()=>{
 })
 
 test('Burst and Stop count down only while the second cast is available',()=>{
-  const u={hero:{id:110},volley:{start:10,end:15}}
-  check(u,10.34,0)
-  check(u,10.35,1)
-  check(u,12.675,.5)
-  check(u,15,0)
+  const u={hero:{id:110},volley:{start:10,end:15.35}}
+  check(u,10.99,0)
+  check(u,11,1)
+  check(u,13.175,.5)
+  check(u,15.35,0)
+  u.volley.left=0
+  check(u,15.3,0)
   u.volley=null
   check(u,12,0)
   const mage={hero:{id:142},beam:13.3}

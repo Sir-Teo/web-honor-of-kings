@@ -5,7 +5,7 @@ import {judgmentCast} from './devara-motion.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
-import {formationWarning,formationFade,garudaDurations,readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
+import {volleyRecovery,scatterStart,formationWarning,formationFade,garudaDurations,readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
 import {hammerDuration,shockAndAwe,spinAngle,spinDuration} from './wuyan.js'
@@ -24,7 +24,7 @@ export function previewRecast(id,age){
     const spin=age<starburn.duration
     return {clip:spin?'Spell3_3':'Spell3_2',spin}
   }
-  if(id===110&&age>=.35&&age<volleyTime)return {clip:'Spell3_4',arrows:volleyCount-volleyDue(age)}
+  if(id===110&&age>=volleyRecovery&&volleyDue(age)<volleyCount)return {clip:'Spell3_4',arrows:volleyCount-volleyDue(age)}
 }
 
 const hammerSwing=meleeTiming.hammer.recovery/1000
@@ -279,7 +279,7 @@ function lightning(place,slot,t,leftClips,recast,legacy){
 function feathers(place,slot,t,remaining,recast,legacy,reduced){
   if(slot===2){
     judgment((key,y,size,opacity,pitch)=>place(key,0,recast?.12:1.45,recast?0:-.26,size,opacity,pitch),
-      t,!!recast,recast?1.7:1.1,reduced)
+      recast?t-scatterStart:t,!!recast,recast?1.7:1.1,reduced)
   }
 }
 

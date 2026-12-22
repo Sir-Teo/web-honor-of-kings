@@ -28,30 +28,71 @@ test('one firing schedule emits all 90 arrows while moving at 20, 30, 60 and 120
     assert.ok(g.cast(u,2,east))
     assert.equal(g.queue.filter(q=>q.u===u).length,0)
     const fired=new Set()
-    for(let i=1;i<=5*hz;i++){
+    for(let i=1;i<=Math.ceil(5.35*hz);i++){
       u.y=48+i/hz
       g.tick(1/hz)
       for(const shot of g.feathers){
         if(fired.has(shot.release))continue
-        close(shot.release,fired.size/18)
+        close(shot.release,.85+fired.size/20)
         close(shot.v.x,Math.cos(volleyAngle(fired.size)))
-        close(shot.y-(24-shot.left)*shot.v.y,48+i/hz)
+        close(shot.y-(19-shot.left)*shot.v.y,48+i/hz)
         fired.add(shot.release)
       }
       assert.equal(fired.size,volleyDue(i/hz))
-      if(i/hz>=.35&&i/hz<5)assert.equal(u.volley.left,previewRecast(110,i/hz).arrows)
+      if(i/hz>=1&&u.volley?.left>0)assert.equal(u.volley.left,previewRecast(110,i/hz).arrows)
     }
     assert.equal(u.volley,null)
     assert.equal(fired.size,90)
   }
 })
 
+test('forward arrows sweep a two-unit box only from 50 to 700 ms after release',()=>{
+  for(const [distance,side,hit] of [[1.9,1,true],[1.9,1.01,false],[20.1,0,true],[20.11,0,false]]){
+    const {g,u,e}=duel()
+    g.cast(u,2,east)
+    g.tick(.85)
+    const {v}=g.feathers[0]
+    // Isolate the first arrow, including its one-unit offset behind the caster.
+    u.volley=null
+    e.x=u.x+v.x*distance-v.y*side
+    e.y=u.y+v.y*distance+v.x*side
+    g.tick(.049)
+    assert.equal(e.hp,e.max)
+    g.tick(.001)
+    assert.equal(e.hp<e.max,hit&&distance===1.9)
+    g.tick(.649)
+    if(distance>20)assert.equal(e.hp,e.max)
+    g.tick(.03)
+    assert.equal(e.hp<e.max,hit)
+    assert.equal(g.feathers.length,0)
+  }
+})
+
+test('Burst checks Dread at release and stops at the radial contact boundary',()=>{
+  for(const distance of [11.4,11.41]){
+    const {g,u,e}=duel()
+    g.cast(u,2,{x:0,y:-1})
+    for(let i=0;i<30;i++)g.tick(1/30)
+    Object.assign(e,{x:u.x+4,y:u.y})
+    assert.ok(g.cast(u,2))
+    g.tick(.49)
+    e.x=u.x+distance
+    g.tick(.01)
+    assert.ok(!e.dread)
+    g.tick(.329)
+    assert.equal(e.hp,e.max)
+    g.tick(.01)
+    assert.equal(e.hp<e.max,distance===11.4)
+  }
+})
+
 test('partial frames stop at the first visible contact and keep the simulation untouched',()=>{
   const {g,u,e}=duel(),hidden=new Set(),view=frameMotion(g,hidden)
   g.cast(u,2,east)
+  g.tick(.85)
   view.capture();g.tick(1/30)
   const shot=g.feathers[0]
-  Object.assign(e,{x:42.5,y:48})
+  Object.assign(e,{x:42.15,y:48})
   const minion=g.add(1,'minion',{x:42,y:48},2000,0,0)
   const probe=()=>{
     view.prepare(.03)
@@ -61,11 +102,11 @@ test('partial frames stop at the first visible contact and keep the simulation u
   const first=probe()
   assert.ok(first>41.9&&first<42.1)
   hidden.add(minion)
-  assert.ok(probe()>42.4&&probe()<42.6)
+  assert.ok(probe()>42.1&&probe()<42.2)
   hidden.add(e)
-  assert.ok(probe()>43)
+  close(probe(),40+(-1+28*(1/30+.03))*shot.v.x)
   assert.equal(minion.hp,2000)
-  close(shot.x,40+1.6*shot.v.x)
+  close(shot.x,40+(-1+28/30)*shot.v.x)
   g.tick(1/30)
   const impact=g.fx.find(f=>f.kind==='barrageEnd')
   close(impact.p.x,first)
@@ -75,15 +116,20 @@ test('partial frames stop at the first visible contact and keep the simulation u
 test('point-blank Burst delivers every hit with one flash and no scheduled shots left',()=>{
   const {g,u}=duel()
   g.cast(u,2,east)
-  g.tick(.35)
+  g.tick(1)
   const count=u.volley.left
-  assert.equal(count,83)
+  assert.equal(count,86)
+  assert.ok(g.cast(u,2))
+  g.tick(.48)
   const e=g.add(1,'minion',{x:u.x,y:u.y},30000,0,0)
   const hurt=g.hurt.bind(g)
   let hits=0
   g.hurt=(owner,v,...args)=>{if(v===e)hits++;return hurt(owner,v,...args)}
-  g.cast(u,2)
-  g.tick(1/30)
+  g.tick(.02)
+  assert.equal(hits,29)
+  g.tick(.066)
+  assert.equal(hits,58)
+  g.tick(.066)
   assert.equal(hits,count)
   assert.equal(g.fx.filter(f=>f.kind==='barrageEnd'&&f.contact).length,1)
   g.tick(.55)
@@ -95,15 +141,14 @@ test('point-blank Burst delivers every hit with one flash and no scheduled shots
 test('rewinding across Burst restores regular arrows, radial arrows and detached impact trails',()=>{
   const {g,u,e}=duel()
   beginRecording(g)
-  e.y=48
   g.cast(u,2,east)
   const samples=[]
   function snapshot(game){
     return [game.feathers.filter(p=>p.scatter).length,game.feathers.filter(p=>!p.scatter).length,
       game.fx.filter(f=>f.kind==='barrageEnd').map(f=>[f.p.x,f.p.y,f.end.x,f.end.y,f.contact,f.scatterShot])]
   }
-  for(let i=0;i<45;i++){
-    if(i===15)g.cast(u,2)
+  for(let i=0;i<80;i++){
+    if(i===45)assert.ok(g.cast(u,2))
     g.tick(1/30)
     captureFrame(g)
     samples.push([g.time,snapshot(g)])
@@ -133,17 +178,17 @@ test('both tiers bind the dedicated projectile and hit layers, with optional tra
     const fx=await barrageLayers(scene,barrage,low)
     assert.equal(urls.includes('assets/garuda-trail.png'),!low)
     const count=name=>scene.getObjectByName(name)?.geometry.drawRange.count/6||0
-    fx.preview(.28,previewRecast(110,1),false)
+    fx.preview(.7,previewRecast(110,1),false)
     fx.finish()
-    assert.equal(count('guangjian_01'),71)
+    assert.equal(count('guangjian_01'),86)
     assert.equal(count('tuowei_03_02'),0)
-    fx.preview(.67,null,false)
+    fx.preview(1.28,null,false)
     fx.impact({x:40,y:48},.06,{quaternion:new Quaternion()})
     fx.finish()
     assert.equal(count('guangjian_01'),9)
     assert.equal(count('BaoDian01'),1)
     assert.equal(count('tuowei_03_02')>0,!low)
-    fx.preview(.67,null,true)
+    fx.preview(1.28,null,true)
     fx.finish()
     assert.equal(count('guangjian_01'),9)
     assert.equal(count('tuowei_03_02'),0)

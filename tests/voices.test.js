@@ -100,7 +100,7 @@ test('Garuda speaks on a successful burst, death and return',()=>{
   const {g,p,heard}=match(110)
   assert.ok(g.cast(p,2))
   assert.ok(!g.cast(p,2))
-  g.time=.5
+  g.time=1
   assert.ok(g.cast(p,2))
   g.hurt(g.heroes[5],p,1e6,false,true)
   g.time=p.deadUntil

@@ -16,22 +16,23 @@ test('Wings of Judgment opens once, sustains the 36-interval loop and closes onc
     const c=load('-'+name.toLowerCase())
     return (c.rows.length-2)/c.rate
   })
-  assert.deepEqual(durations,[readyTime,36/30,closeTime])
+  assert.deepEqual(durations,[25/30,36/30,closeTime])
+  assert.equal(readyTime,.85)
   const u={hp:1,volley:{start:1,end:1+volleyTime}}
-  for(let n=0;n<150;n++){
+  for(let n=0;n<161;n++){
     const pose=volleyPose(u,'Idle',1+n/30)
-    assert.equal(pose.name,n<25?'Spell3_1':'Spell3_2')
-    assert.equal(openWings(pose.name,pose.elapsed),n>=12)
+    assert.equal(pose.name,n<26?'Spell3_1':'Spell3_2')
+    assert.equal(openWings(pose.name,pose.elapsed),n>=18)
   }
-  u.wingFinish=u.volley.end
+  const end=u.wingFinish=u.volley.end
   u.volley=null
-  assert.equal(volleyPose(u,'Idle',6).name,'Spell3_3')
+  assert.equal(volleyPose(u,'Idle',end).name,'Spell3_3')
   u.moving=true
-  assert.deepEqual(volleyPose(u,'Run',6.5),{name:'Spell3_3_Run',elapsed:.5,once:true})
-  assert.equal(volleyPose(u,'Run',6+closeTime),undefined)
-  u.busy=6.3
-  assert.equal(volleyPose(u,'Run',6.5),undefined)
-  assert.equal(volleyPose(u,'Spell3_4',6).name,'Spell3_4_Run')
+  assert.deepEqual(volleyPose(u,'Run',end+.5),{name:'Spell3_3_Run',elapsed:.5,once:true})
+  assert.equal(volleyPose(u,'Run',end+closeTime),undefined)
+  u.busy=end+.3
+  assert.equal(volleyPose(u,'Run',end+.5),undefined)
+  assert.equal(volleyPose(u,'Spell3_4',end).name,'Spell3_4_Run')
 })
 
 test('additional casts preserve the unkeyed open wings without overriding authored poses',()=>{

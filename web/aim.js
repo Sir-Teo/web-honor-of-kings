@@ -19,7 +19,7 @@ import {houYiActions} from './assets/hou-yi-actions.js'
 import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {aimStyle} from './assets/aim-style.js'
-import {formationRadius,blessingRadius,volleyWidth} from './garuda-motion.js'
+import {formationRadius,blessingRadius,volleyWidth,volleyReach,scatterDread,scatterReach,scatterRays,burstAngle} from './garuda-motion.js'
 import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -31,9 +31,9 @@ const dash=reach=>({kind:'dash',reach})
 const sunField=houYiActions.afterglow
 export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
   release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
-const barrage=line(24,volleyWidth(24))
-export const burst={...self(barrage.reach),dread:5}
-export const burstAngle=(i,count)=>2*Math.PI*i/count
+const barrage=line(volleyReach,volleyWidth(volleyReach))
+export const burst={...self(scatterReach),dread:scatterDread}
+export {burstAngle}
 const kits={
   110:[area(formationRadius),self(blessingRadius),barrage],
   537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
@@ -144,7 +144,7 @@ export function indicators(sprites){
       if(!groundRing)image('range',-d,-d,2*d,2*d)
       if(spec===burst){
         image('range',-spec.dread,-spec.dread,2*spec.dread,2*spec.dread)
-        const count=player.volley?.left||0
+        const count=Math.min(scatterRays,player.volley?.left||0)
         const width=Math.min(1.1,22/Math.max(count,1))
         for(let i=0;i<count;i++){
           ctx.save()

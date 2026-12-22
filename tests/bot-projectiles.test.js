@@ -269,15 +269,20 @@ test('the second fan hit has a separate escape window that depends on sight of t
   }
 })
 
-test('a bot takes the first hits before stepping out of a visible Garuda barrage',()=>{
+test('a bot can start dodging a visible Garuda barrage before impact',()=>{
   const {g,bot,cast,tick}=setup(110,8)
   g.bot=(u,t)=>{if(u===bot)evadeProjectile(g,u,t)}
   cast(2)
-  tick(5)
+  tick(30)
   assert.equal(bot.y,50)
+  assert.equal(bot.hp,bot.max)
+  tick(4)
+  assert.ok(bot.y>50)
+  assert.equal(bot.hp,bot.max)
+  tick(2)
   assert.ok(bot.hp<bot.max)
-  tick(25)
-  assert.ok(bot.y>52&&bot.y<52.2)
+  tick(23)
+  assert.ok(bot.y>51.78&&bot.y<52,bot.y)
   const {hp,y,lastFight}=bot
   tick(60)
   assert.equal(bot.lastFight,lastFight)
@@ -289,7 +294,7 @@ test('the barrage reaction restarts after fog and ends when Garuda scatters',()=
   const {g,caster,bot,cast,tick}=setup(110,8)
   g.bot=(u,t)=>{if(u===bot)evadeProjectile(g,u,t)}
   cast(2)
-  tick(4)
+  tick(29)
   caster.hiddenUntil=g.time+dt*4
   tick(6)
   assert.equal(bot.y,50)
@@ -307,7 +312,7 @@ test('an allied blocker screens the full fan until it moves aside',()=>{
   const ally=g.add(bot.team,'minion',{x:45,y:50},5000,1,1)
   g.bot=(u,t)=>{if(u===bot)evadeProjectile(g,u,t)}
   cast(2)
-  tick(15)
+  tick(40)
   assert.equal(bot.y,50)
   assert.equal(bot.hp,bot.max)
   assert.ok(ally.hp<ally.max)
