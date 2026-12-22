@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {animate,instantiate,playableClip} from '../web/models.js'
+import {caiYanActions} from '../web/assets/cai-yan-actions.js'
 import {dajiActions} from '../web/assets/daji-actions.js'
 import {angelaActions} from '../web/assets/angela-actions.js'
 import {sunBinActions} from '../web/assets/sun-bin-actions.js'
@@ -209,7 +210,16 @@ export function sampleTime(){
     return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
   })
 }
-export const sampleNoteOrigin=()=>peakHand(184,2,'both','z',7,45)
+export function sampleNoteOrigin(){
+  const {nodes,parts}=load(184),model=instantiate(nodes,parts,null,null,null,true)
+  model.scale.multiplyScalar(1.25)
+  const clip=motion(184,'Spell2'),release=caiYanActions.note.release/1000
+  if(clip.rate!==30||clip.rows.length!==45)throw Error('Unexpected Earworm timeline')
+  animate(model,clip,release,false,true)
+  model.updateMatrixWorld(true)
+  const {x,y,z}=point(model,'both')
+  return [release*clip.rate,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]
+}
 export const sampleSling=()=>peakHand(153,2,'both','z',7,31)
 
 export function sampleJudgment(){

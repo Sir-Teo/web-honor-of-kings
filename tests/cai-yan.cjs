@@ -29,7 +29,7 @@ async function main(){
           if(!this.time){
             window.game=this;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
-            Object.assign(this.heroes[1],{x:44,y:55,hp:300,max:4000})
+            Object.assign(this.heroes[1],{x:42,y:53,hp:300,max:4000})
             // Exercise a shielded second bounce even when the shuffled draft lacks Wang Zhaojun.
             Object.assign(this.heroes[6],{x:49,y:54,hp:20000,max:20000,shield:500,shieldUntil:30})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})

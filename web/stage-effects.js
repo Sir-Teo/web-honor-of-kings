@@ -23,7 +23,7 @@ import {dianPools} from './dian-effects.js'
 import {wukongPools} from './wukong-effects.js'
 import {songPools,songImpact,songTint,songTrail} from './song-effects.js'
 import {songFrame,songRings} from './song-frame.js'
-import {bounceTime,hymnDuration,tuneDuration} from './cai-yan.js'
+import {noteRelease,noteSpeed,noteBox,bounceSpeed,hymnDuration,tuneDuration} from './song-timing.js'
 import {timePools,spellClock} from './time-effects.js'
 import {bombDigit,fluxHand} from './sun-clock.js'
 import {previewFan,qiaoPools} from './qiao-effects.js'
@@ -32,7 +32,6 @@ import * as T from './lib/three.module.min.js'
 import {dajiPools,soulWave,heartTurn} from './daji-effects.js'
 import {soulProgress,dajiRelease,charmReach,heartRadius,heartSpeed,heartFront} from './daji-timing.js'
 import {dajiOrigins,timeOrigins,noteOrigin} from './assets/shot-origins.js'
-import {noteRelease} from './note-trail.js'
 import {timeBomb,timeLapse} from './projectiles.js'
 import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
@@ -265,7 +264,8 @@ export async function stageEffects(body,id,quality){
   function song(slot,t,span){
     const steady=reduced?.matches
     if(slot===1){
-      const age=t-noteRelease,first=.32,last=first+5*bounceTime
+      // Preview a seven-unit shot followed by short hops through a cluster.
+      const age=t-noteRelease,first=(7-noteBox.front)/noteSpeed,bounceTime=1.5/bounceSpeed,last=first+5*bounceTime
       if(age<0||age>=last+.88)return
       const [,,forward,side,height]=noteOrigin
       const hand={x:-side/1.25,y:height/1.25,z:forward/1.25}

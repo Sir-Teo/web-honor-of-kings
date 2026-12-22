@@ -20,7 +20,7 @@ test('Earworm can miss and a late interceptor starts a six-hit chain with two hi
   g.bot=()=>{}
   const m=enemy(50)
   g.cast(p,1,east)
-  g.tick(7/30)
+  g.tick(.2)
   m.y+=4
   g.tick(.6)
   assert.equal(m.hp,3000)
@@ -28,15 +28,15 @@ test('Earworm can miss and a late interceptor starts a six-hit chain with two hi
   m.y=50
   p.cd[1]=0;p.ranks[1]=6
   g.cast(p,1,east)
-  g.tick(7/30)
+  g.tick(.2)
   g.tick(.1)
   assert.equal(m.hp,3000)
   const front=enemy(47),back=enemy(52),extra=enemy(56)
-  g.tick(.12)
+  g.tick(.24)
   assert.equal(front.hp,2460)
   assert.equal(front.stun,g.time+.75)
   assert.equal(g.notes[0].target,m)
-  for(let i=0;i<5;i++)g.tick(.25)
+  for(let i=0;i<9;i++)g.tick(.25)
   assert.equal(g.notes.length,0)
   for(const e of [m,back])assert.equal(e.hp,2325)
   for(const e of [front,extra])assert.equal(e.hp,2460)
@@ -48,15 +48,15 @@ test('Earworm ends on a blocked impact and cannot follow a target into another l
   const m=enemy(47),next=enemy(52)
   m.shroud=1;m.ranks=[1,1,1]
   g.cast(p,1,east)
-  g.tick(7/30)
-  g.tick(.3)
+  g.tick(.2)
+  g.tick(.34)
   assert.equal(m.hp,3000)
   assert.equal(g.notes.length,0)
   g.tick(.4)
   p.cd[1]=0
   g.cast(p,1,east)
-  g.tick(7/30)
-  g.tick(.3)
+  g.tick(.2)
+  g.tick(.34)
   assert.equal(g.notes[0].target,next)
   next.life++
   g.tick(.25)
@@ -135,13 +135,13 @@ test('Tune selects by health percentage and restarts the note at every pulse',()
 test('Earworm aiming omits concealed heroes without removing them from flight collision',()=>{
   const {g,p,enemy}=setup()
   g.bot=()=>{}
-  const e=g.heroes[5],m=enemy(53)
+  const e=g.heroes[5],m=enemy(51)
   g.heroes[1].x=44
   Object.assign(e,{x:50,y:50,hiddenUntil:5})
   assert.equal(earwormTarget(g,p,east),m)
   g.cast(p,1,east)
-  g.tick(7/30)
-  g.tick(.32)
+  g.tick(.2)
+  g.tick(.5)
   assert.ok(e.stun>g.time)
   assert.equal(g.notes[0].target,m)
 })
@@ -152,11 +152,13 @@ test('Earworm carries partial ticks across each bounce',()=>{
     g.bot=()=>{}
     enemy(47);enemy(51);enemy(56)
     g.cast(p,1,east)
-    g.tick(7/30)
-    for(let i=0;i<steps;i++)g.tick((25/30)/steps)
+    g.tick(.2)
+    for(let i=0;i<steps;i++)g.tick(2/steps)
     const n=g.notes[0]
     assert.equal(n.contacts,3)
-    assert.ok(Math.abs(n.remaining-(5.4/28+.75-25/30))<1e-7)
+    const impacts=g.fx.filter(f=>f.kind==='earworm')
+    assert.ok(Math.abs(impacts.at(-1).start-(.2+6/18+2*4/6))<1e-7)
+    assert.ok(Math.abs(n.remaining-(6/18+3*4/6-2))<1e-7)
   }
 })
 
@@ -187,4 +189,60 @@ test('Cai Yan saves Hymn for a teammate inside its own healing radius',()=>{
   a.x=43
   g.bot(p,.01)
   assert.ok(p.cd[0]>0)
+})
+
+test('Earworm sweeps the leading corners at eleven units and stops beyond the box',()=>{
+  for(const [x,y,hit] of [[51,51.25,true],[51,48.75,true],[51.01,50,false],[50,51.26,false]]){
+    const {g,p,enemy}=setup()
+    g.bot=()=>{}
+    const target=enemy(x)
+    target.y=y
+    assert.equal(earwormTarget(g,p,east),hit?target:undefined)
+    g.cast(p,1,east)
+    assert.equal(p.busy,.8)
+    g.tick(.2+10/18-.001)
+    assert.equal(target.hp,3000)
+    g.tick(.001)
+    assert.equal(target.hp<3000,hit)
+    assert.equal(g.notes.length,0)
+  }
+})
+
+test('Earworm chooses a target within six, then follows at six units per second',()=>{
+  const {g,p,enemy}=setup()
+  g.bot=()=>{}
+  const first=enemy(47),next=enemy(53)
+  g.cast(p,1,east)
+  g.tick(.2+6/18)
+  const n=g.notes[0]
+  assert.equal(n.target,next)
+  assert.equal(n.legTime,1)
+  g.tick(.5)
+  assert.equal(n.x,50)
+  next.x=56
+  g.tick(.5)
+  assert.equal(n.x,53)
+  assert.equal(next.hp,3000)
+  g.tick(.5)
+  assert.equal(next.hp,2730)
+  assert.equal(first.hp,2730)
+  assert.equal(g.notes.length,0)
+})
+
+test('Earworm respects the acquisition radius and expires on a long chase',()=>{
+  for(const gap of [6,6.01]){
+    const {g,p,enemy}=setup()
+    g.bot=()=>{}
+    enemy(47)
+    const next=enemy(47+gap)
+    g.cast(p,1,east)
+    g.tick(.2+6/18+.05)
+    assert.equal(g.notes.length,gap===6?1:0)
+    next.x=80
+    g.tick(4.89)
+    assert.equal(g.notes.length,gap===6?1:0)
+    g.tick(.02)
+    assert.equal(g.notes.length,0)
+    assert.equal(next.hp,3000)
+  }
 })

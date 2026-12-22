@@ -1,10 +1,12 @@
 import {inField} from './nav.js'
 import {targetable} from './targeting.js'
-import {shape} from './aim.js'
+import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius,
+  noteSpeed,noteRelease,noteRecovery,noteDistance,noteBox,bounceSpeed,bounceRadius,
+  repeatLimit,bounceLimit,chainLifetime} from './song-timing.js'
 import {dist,restore} from './kits.js'
 import {unitContact} from './projectiles.js'
 import {inSight} from './vision.js'
-import {bounceTime,noteTrailLife,sampleNote,noteRelease,launchNote,sampleTrail} from './note-trail.js'
+import {noteTrailLife,sampleNote,launchNote,sampleTrail} from './note-trail.js'
 import {prepareShot,releaseShot} from './global-shot.js'
 
 export const songHeal=(rank,magic)=>60+rank*12+.2*magic
@@ -12,9 +14,6 @@ export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
 export const tuneHeal=(rank,magic)=>90+rank*45+.45*magic
 export const tuneDefense=(rank,magic)=>200+rank*100+.3*magic
 export const repeatRate=.25
-export const noteSpeed=28
-export {bounceTime}
-import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius} from './song-timing.js'
 export {hymnDuration,tuneDuration}
 
 const inRange=(u,a,r)=>a.hp&&a.team===u.team&&dist(u,a)<=r+1e-8
@@ -64,15 +63,16 @@ export function triggerHymn(g,u){
 
 function notePath(u,start,v){
   const length=Math.hypot(v.x,v.y)
-  const {reach,width}=shape(u.hero,1)
-  return {...start,u,dx:length?v.x/length:1,dy:length?v.y/length:0,left:reach,width}
+  return {...start,u,dx:length?v.x/length:1,dy:length?v.y/length:0,
+    left:noteDistance,width:noteBox.radius,front:noteBox.front}
 }
 
 function followNote(n,e,elapsed){
-  const step=Math.min(n.remaining,elapsed),fraction=step/n.remaining
+  const duration=dist(n,e)/bounceSpeed,step=Math.min(duration,elapsed)
+  const fraction=duration?step/duration:1
   n.x+=(e.x-n.x)*fraction
   n.y+=(e.y-n.y)*fraction
-  n.remaining-=step
+  n.remaining=duration-step
   return step
 }
 
@@ -105,6 +105,7 @@ function traceNote(g,n){
 export function castSong(g,u,i,{start,v,hit}){
   const rank=u.ranks[i]-1,magic=u.magic||0
   if(i===1){
+    u.busy=g.time+noteRecovery
     g.notes.push(prepareShot(g,{...notePath(u,start,v),hit,trail:[],
       visits:new Map(),contacts:0,damage:earwormDamage(rank,magic)},noteRelease))
     return
@@ -142,14 +143,17 @@ function bounce(g,n,e,elapsed){
   const rate=count?repeatRate:1
   if(!n.hit(e,0,.75*rate,0,false,n.damage*rate))return false
   // Flash at contact, then an 800 ms ring after the 80 ms burst delay.
-  g.effect('earworm',e,e,null,.88,count?1.35:2).bounce=n.contacts
+  const impact=g.effect('earworm',e,e,null,.88,count?1.35:2)
+  impact.start=g.time-elapsed
+  impact.bounce=n.contacts
   n.x=e.x;n.y=e.y
   n.visits.set(e,count+1)
-  if(++n.contacts===6)return false
-  const next=candidates(g,n,7).filter(a=>a!==e&&!(a.invulnerable>g.time)&&(n.visits.get(a)||0)<2)
+  if(!n.contacts)n.chainEnd=impact.start+chainLifetime
+  if(++n.contacts>=bounceLimit)return false
+  const next=candidates(g,n,bounceRadius).filter(a=>a!==e&&!(a.invulnerable>g.time)&&(n.visits.get(a)||0)<repeatLimit)
     .sort((a,b)=>dist(a,n)-dist(b,n))[0]
   if(!next)return false
-  n.target=next;n.life=next.life;n.remaining=bounceTime
+  n.target=next;n.life=next.life;n.legTime=n.remaining=dist(n,next)/bounceSpeed
   // Preserve the change of direction between two fixed simulation ticks.
   if(elapsed>1e-6&&visibleNote(g,n)){
     n.corner={t:g.time-elapsed,x:e.x,y:1.4,z:e.y}
@@ -196,10 +200,12 @@ function advanceNote(g,n,elapsed){
   while(elapsed>1e-8){
     const e=n.target
     if(!targetable(e,g.time,n.life)||e.returning)return false
-    elapsed-=followNote(n,e,elapsed)
+    const available=n.chainEnd-(g.time-elapsed)
+    if(available<=1e-8)return false
+    elapsed-=followNote(n,e,Math.min(elapsed,available))
     if(n.remaining<=1e-8&&!bounce(g,n,e,elapsed))return false
   }
-  return true
+  return g.time<n.chainEnd-1e-8
 }
 
 export function supportTeam(g,u){

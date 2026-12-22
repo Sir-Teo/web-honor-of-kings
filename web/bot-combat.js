@@ -27,8 +27,7 @@ import {slashContact,souleaterBox,landing} from './lu-bu.js'
 import {iceContact} from './zhaojun-timing.js'
 import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
-import {noteSpeed} from './cai-yan.js'
-import {noteRelease} from './note-trail.js'
+import {noteSpeed,noteRelease,noteBox} from './song-timing.js'
 import {slingRelease} from './gao.js'
 import {dajiRelease,soulSpeed,soulDistance,soulWidth,soulFront} from './daji-timing.js'
 import {oakRelease} from './yu-timing.js'
@@ -283,7 +282,7 @@ const timing={
   153:[null,[slingRelease,daggerSpeed,slingBox.front]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
   174:[[oakRelease,oakSpeed]],
-  184:[null,[noteRelease,noteSpeed]],
+  184:[null,[noteRelease,noteSpeed,noteBox.front]],
   193:[[brandRelease,brandSpeed]],
   537:[null,[0,judgmentBlastTime]]
 }
@@ -495,7 +494,7 @@ export function evadeProjectile(g,u,dt){
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,fieldDiagonal-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox,true)
-  for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
+  for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
   for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,{radius:p.width,front:p.front},true)
   for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,soulSpeed,soulBox,true)

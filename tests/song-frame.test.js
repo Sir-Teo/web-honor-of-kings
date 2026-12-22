@@ -112,9 +112,9 @@ test('Display projection advances the flight and visible bounce without mutating
   const {g,p}=setup(),hidden=new Set()
   const view=frameMotion(g,hidden)
   const a=g.add(1,'minion',{x:46,y:50},3000,0,0)
-  const b=g.add(1,'minion',{x:46,y:55},3000,0,0)
+  const b=g.add(1,'minion',{x:42,y:55},3000,0,0)
   g.cast(p,1,{x:1,y:0})
-  g.tick(7/30)
+  g.tick(.2)
   function sample(){
     view.prepare(1/60)
     view.project(()=>true)
@@ -123,11 +123,11 @@ test('Display projection advances the flight and visible bounce without mutating
   view.capture()
   g.tick(1/30)
   const n=g.notes[0]
-  near(sample().x,n.x+28/60)
-  a.x=n.x+n.width+.15
+  near(sample().x,n.x+18/60)
+  a.x=n.x+n.front+.15
   near(sample().x,n.x+.15)
   hidden.add(a)
-  near(sample().x,n.x+28/60)
+  near(sample().x,n.x+18/60)
   hidden.clear()
   view.capture()
   g.tick(1/30)

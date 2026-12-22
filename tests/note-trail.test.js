@@ -32,9 +32,9 @@ function strip(g){
   return Array.from(array)
 }
 
-test('Earworm releases from both hands on frame 7 then converges on the collision path',()=>{
+test('Earworm releases from both hands on frame 6 then converges on the collision path',()=>{
   assert.deepEqual(sampleNoteOrigin(),noteOrigin)
-  assert.equal(noteRelease,7/30)
+  assert.equal(noteRelease,.2)
   const g=match(),p=g.player,view=frameMotion(g,new Set())
   assert.ok(requestSkill(g,1,{x:1,y:0}))
   assert.ok(requestSkill(g,0))
@@ -49,14 +49,14 @@ test('Earworm releases from both hands on frame 7 then converges on the collisio
   const n=g.notes[0],point=notePoint(n)
   assert.ok(p.song&&g.input.bufferedSkill===null)
   assert.deepEqual(n.origin,{x:41,y:50})
-  assert.ok(Math.abs(point.height-2.59266)<1e-6)
-  assert.ok(Math.abs(point.x-42.39841)<1e-6&&Math.abs(point.y-49.88101)<1e-6)
+  assert.ok(Math.abs(point.height-2.25508)<1e-6)
+  assert.ok(Math.abs(point.x-42.33529)<1e-6&&Math.abs(point.y-49.99273)<1e-6)
   p.stun=2
-  for(let i=0;i<5;i++)g.tick(.03)
+  for(let i=0;i<8;i++)g.tick(.03)
   assert.deepEqual(notePoint(n),{x:n.x,y:n.y,height:1.4})
-  g.tick(.02)
+  g.tick(.04)
   assert.equal(n.contacts,1)
-  assert.ok(n.trail.some(p=>p.x===47&&p.z===50&&p.y===1.4&&Math.abs(p.t-noteRelease-4.4/28)<1e-6))
+  assert.ok(n.trail.some(p=>p.x===47&&p.z===50&&p.y===1.4&&Math.abs(p.t-noteRelease-5/18)<1e-6))
 })
 
 test('interrupting the throw leaves no live or recorded projectile, trail or hit',()=>{
@@ -78,9 +78,10 @@ test('interrupting the throw leaves no live or recorded projectile, trail or hit
 test('the first frame after a seek recovers all six legs and the 400 ms fading tail',()=>{
   assert.equal(tracks.trail.life,noteTrailLife)
   const g=match(),frames=[]
+  g.heroes[5].x=47.1
   beginRecording(g)
   assert.ok(g.cast(g.player,1,{x:1,y:0}))
-  for(let i=0;i<65;i++){
+  for(let i=0;i<135;i++){
     g.tick(1/30)
     captureFrame(g)
     frames.push([g.time,strip(g)])
@@ -104,7 +105,7 @@ test('the first frame after a seek recovers all six legs and the 400 ms fading t
   seek(.618,0)
   const mid=strip(game)
   assert.ok(mid.length)
-  seek(1.85,6)
+  seek(segments.at(-1).until+.1,6)
   assert.ok(!game.notes.length&&strip(game).length)
   seek(.618,0)
   assert.deepEqual(strip(game),mid)
@@ -134,14 +135,14 @@ test('previous recordings without endpoints can reconstruct an active chain',()=
   const g=match()
   beginRecording(g)
   g.cast(g.player,1,{x:1,y:0})
-  for(let i=0;i<60;i++){g.tick(1/30);captureFrame(g)}
+  for(let i=0;i<135;i++){g.tick(1/30);captureFrame(g)}
   const data=finishRecording(g).field
   for(const p of data.spells){delete p.props.origin;delete p.tip}
   const {game,seek}=fieldPlayback(g,data)
   seek(.62,0)
   assert.ok(game.notes[0].trail.length>=12)
   assert.ok(strip(game).every(Number.isFinite))
-  seek(2.3,0)
+  seek(4.4,0)
   assert.deepEqual(strip(game),[])
 })
 
@@ -149,7 +150,7 @@ test('live vision gaps clear the history and a projected enemy note cannot leave
   const g=match(),u=g.heroes[5]
   u.hero=cai
   g.units=[g.player,u]
-  g.player.x=27.5
+  g.player.x=27.25
   const tick=()=>{
     g.time+=1/30
     advanceNotes(g,1/30)
@@ -157,7 +158,7 @@ test('live vision gaps clear the history and a projected enemy note cannot leave
   const view=frameMotion(g,new Set())
   u.x=39
   castSong(g,u,1,{start:{x:39,y:50},v:{x:1,y:0}})
-  for(let i=0;i<7;i++)tick()
+  for(let i=0;i<6;i++)tick()
   view.capture()
   tick()
   const n=g.notes[0]

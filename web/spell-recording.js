@@ -46,6 +46,7 @@ export function spellRecorder(units){
       if(key==='feathers'&&s.scatter)path.props.scatter=true
       if(key==='notes'){
         if(active.has(s))delete path.props.origin
+        if(s.legTime!=null)path.props.legTime=s.legTime
         if(s.corner)path.corner=s.corner
         seenNotes.add(s.trail)
       }
@@ -196,7 +197,7 @@ export function spellPlayback(game,units,paths=[],end,floor){
     for(let i=Math.max(0,first);i<=last;i++){
       const path=paths[i]
       let ribbon
-      if(path.key==='notes'&&(path.until==null||t<path.until+noteTrailLife)){
+      if(path.key==='notes'&&(path.until==null||t-path.until<noteTrailLife)){
         const key=path.from+'/'+path.props.start
         ribbon=trails.get(key)
         if(!ribbon){

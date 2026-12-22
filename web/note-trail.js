@@ -4,12 +4,12 @@ import {launchPoint} from './global-shot.js'
 // Earworm's LOD3 TrailRenderer. Store match ticks, never render frames.
 // Height belongs to each bounce leg and resets at the next impact.
 export const noteTrailLife=.4
-export const bounceTime=.25
-export const noteHeight=remaining=>1.4+(remaining?Math.sin(Math.PI*remaining/bounceTime):0)
-export const noteRelease=noteOrigin[0]/30
+// Older match recordings use a fixed quarter-second hop.
+export const noteHeight=(remaining,duration=.25)=>1.4+(remaining&&duration?Math.sin(Math.PI*Math.min(1,remaining/duration)):0)
+export {noteRelease} from './song-timing.js'
 
 export function notePoint(n){
-  if(n.release==null||n.target||n.contacts||!n.origin)return {x:n.x,y:n.y,height:noteHeight(n.remaining)}
+  if(n.release==null||n.target||n.contacts||!n.origin)return {x:n.x,y:n.y,height:noteHeight(n.remaining,n.legTime)}
   const travel=(n.x-n.origin.x)*n.dx+(n.y-n.origin.y)*n.dy
   return launchPoint(n,noteOrigin,1.4,travel)
 }
@@ -47,8 +47,8 @@ export function replayTrail(points,path,now){
   for(let i=0;i<p.length;i+=4){
     const time=at+p[i]
     if(time>now+1e-6)break
-    const n={x:p[i+1],y:p[i+2],remaining:p[i+3]}
+    const n={x:p[i+1],y:p[i+2],remaining:p[i+3],legTime:props.legTime}
     sampleNote(points,Math.min(now,time),props.origin&&path.target==null&&!path.instant?{...props,...n}:n)
   }
-  if(tip&&now>=until)sampleNote(points,until,tip)
+  if(tip&&now>=until)sampleNote(points,until,{...tip,legTime:props.legTime})
 }

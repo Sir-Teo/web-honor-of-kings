@@ -39,7 +39,7 @@ async function run(){
           Object.assign(g.heroes[i],{x,y,hp:10000,max:10000,ranks:[1,1,1],spawnedAt:0})
         beginRecording(g)
         if(!g.cast(g.player,1,{x:1,y:0}))throw Error('cast failed')
-        for(let i=0;i<70;i++){g.tick(1/30);captureFrame(g)}
+        for(let i=0;i<135;i++){g.tick(1/30);captureFrame(g)}
         const root=document.createElement('div')
         root.className='trackField'
         root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'
@@ -61,10 +61,10 @@ async function run(){
       const a=await sample(.62)
       assert.ok(a.head&&a.points.length===102&&a.points.every(Number.isFinite))
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'earworm-'+(flat?'canvas':'webgl')+'.jpg'})
-      const b=await sample(1.79)
+      const b=await sample(3.6)
       assert.ok(!b.head&&b.points.length===102)
-      assert.deepEqual(await sample(2.25),{head:false,points:[]})
-      assert.deepEqual(await sample(1.79),b)
+      assert.deepEqual(await sample(4.25),{head:false,points:[]})
+      assert.deepEqual(await sample(3.6),b)
       assert.deepEqual(await sample(.62),a)
       await sample(.1)
       await sample(.47)

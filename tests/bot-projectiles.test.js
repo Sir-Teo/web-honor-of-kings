@@ -134,20 +134,20 @@ test('friendly, spent, out-of-range and unreleased shots do not interrupt a bot'
 
 for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
   test(name+' can be avoided at maximum range but a close shot connects',()=>{
-    const far=id===118?11:14
-    for(const distance of [far,id===118?5:7]){
+    const far=11
+    for(const distance of [far,5]){
       const {g,bot,cast,tick}=setup(id,distance)
       // Pin movement speed to keep the outcome independent of draft stats.
       bot.nextShop=Infinity
       bot.speed=8 // 672.5 effective points after the curve
       bot.y=50.45
       cast(slot)
-      tick(id===118?8:7)
-      tick(id===118?3:5)
+      tick(id===118?8:6)
+      tick(3)
       assert.equal(bot.y,50.45)
       tick(13)
       if(distance===far){
-        assert.ok(bot.y>=(id===118?51:51.6))
+        assert.ok(bot.y>=(id===118?51:51.25))
         assert.equal(bot.hp,bot.max)
       }else{
         assert.equal(bot.y,50.45)
@@ -158,7 +158,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
   })
 
   test(name+' hits the visible minion first and a homing bounce does not prompt a sidestep',()=>{
-    const {g,bot,cast,tick}=setup(id,id===118?11:14)
+    const {g,bot,cast,tick}=setup(id,11)
     const m=g.add(1,'minion',{x:48,y:50},5000,0,0)
     cast(slot)
     tick(id===118?9:7)
@@ -167,7 +167,7 @@ for(const [id,slot,name] of [[184,1,'Earworm'],[118,0,'Time Bomb']]){
     assert.equal(bot.y,50)
     if(id===184){
       assert.equal(g.notes[0].target,bot)
-      tick(8)
+      tick(14)
       assert.equal(bot.y,50)
       assert.ok(bot.stun>g.time)
     }else assert.ok(m.bomb)
