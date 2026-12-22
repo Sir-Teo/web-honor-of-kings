@@ -37,7 +37,7 @@ async function run(){
         if(touch)await press((viewer?'.viewSkills':'.skills')+' button:first-child')
         else await page.keyboard.press('q')
         for(const frame of [6,0,13,14,18,28,39]){
-          const flying=frame===6,ms=flying?200:300+(frame<=14?462*frame/14:462+200*(frame-14)/26)
+          const flying=frame===6,ms=flying?200:264+(frame<=14?462*frame/14:462+200*(frame-14)/26)
           await page.evaluate(ms=>window.ms=ms,ms)
           await page.waitForFunction(({ms,viewer,flying})=>window.shown?.viewer===viewer&&
             Math.abs(shown.ms-ms)<.001&&(!flying||shown.clip.rows.length===18),{ms,viewer,flying})

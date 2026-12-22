@@ -61,7 +61,8 @@ test('Wuyan hits harder in the center and cannot immediately petrify twice',()=>
   const {g,u,e,advance}=scene(117)
   const m=g.add(1,'minion',{x:55.8,y:50},2000,0,0)
   g.sample=a=>a[0]
-  g.cast(u,1);advance(21)
+  g.cast(u,1);advance(22)
+  assert.ok(m.hp<m.max)
   assert.ok(Math.abs(e.max-e.hp-1.5*(m.max-m.hp))<.01)
   const end=e.stun
   assert.ok(end>g.time)

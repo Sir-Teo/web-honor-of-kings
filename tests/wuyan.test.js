@@ -56,15 +56,16 @@ test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the pa
   assert.equal(outer.max-outer.hp,8400)
 })
 
-test('Shock and Awe resolves at the hammer contact frame and can be dodged',()=>{
+test('Shock and Awe resolves after the launch and follow-up windup and can be dodged',()=>{
   const {g,u,e,frames}=scene()
   const edge=g.add(1,'minion',{x:56,y:50},5000,0,2)
   const escape=g.add(1,'minion',{x:54,y:50},5000,0,2)
-  e.x=54
+  e.x=52.5
   assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
-  assert.equal(g.warnings[0].at,21/30)
+  assert.equal(g.warnings[0].at,.726)
+  assert.equal(u.busy,.924)
   assert.deepEqual(skillDetails(u,1,0),['1600 damage','2400 at center'])
-  frames(20)
+  frames(21)
   assert.equal(e.hp,e.max)
   escape.y=56
   frames(1)
@@ -81,11 +82,13 @@ test('short drags and cursor casts show both damage zones at the committed landi
     assert.ok(g.cast(u,1,aim))
     const [{x,y,radius,inner}]=g.warnings
     assert.deepEqual({x,y},point)
+    assert.deepEqual(point,{x:52.5,y:50})
+    assert.deepEqual([radius,inner],[4,1.5])
     assert.deepEqual([radius,inner],[spec.width,spec.inner])
     const targets=[inner-.001,inner+.001,radius-.001,radius+.001].map(d=>
       g.add(1,'minion',{x:x+d,y},5000,0,2))
     u.x-=3
-    frames(21)
+    frames(22)
     assert.deepEqual(targets.map(t=>t.max-t.hp),[2400,1600,1600,0])
   }
 })
@@ -97,7 +100,7 @@ test('a death during windup removes only that hammer warning',()=>{
   assert.equal(g.warnings.length,2)
   g.hurt(e,u,1e6,false,true)
   assert.deepEqual(g.warnings,[other])
-  frames(21)
+  frames(22)
   assert.equal(e.hp,e.max)
 })
 
@@ -106,10 +109,13 @@ test('Storm and Stress advances over time and empowers one area hit with a clean
   e.x=56
   const neighbor=g.add(1,'minion',{x:57,y:50},4000,0,1)
   g.cast(u,0,{x:1,y:0})
-  frames(6)
-  assert.ok(u.x>52&&u.x<54)
-  frames(4)
-  assert.ok(Math.abs(u.x-55)<.001)
+  assert.equal(u.hammerDash.end,.264)
+  assert.equal(u.hammer,4)
+  frames(7)
+  assert.ok(Math.abs(u.x-(50+3.5*7/30/.264))<1e-6)
+  frames(1)
+  assert.ok(Math.abs(u.x-53.5)<1e-6)
+  assert.equal(u.hammerDash,null)
   g.attack(u,e)
   assert.equal(u.action,'Atk3')
   const ticks=Math.ceil((g.shots[0].meleeAt-g.time)*30)
@@ -134,9 +140,10 @@ test('Wuyan can dash during Hurricane Hammer without replacing the spin or attac
   assert.equal(g.toggleRecall(u),false)
   assert.equal(g.cast(u,1),false)
   assert.ok(g.cast(u,0,{x:1,y:0}))
-  frames(9)
-  assert.ok(u.x<54)
-  frames(4)
+  frames(11)
+  assert.ok(u.x<53.5)
+  frames(1)
+  assert.ok(Math.abs(u.x-53.5)<1e-6)
   assert.equal(u.hurricane,spin)
   g.attack(u,e)
   assert.equal(u.attackAt,undefined)
@@ -149,13 +156,13 @@ test('Wuyan can dash during Hurricane Hammer without replacing the spin or attac
 test('the dash marker, 120 Hz display and actual wall slide agree with and without Hurricane Hammer',()=>{
   for(const spinning of [false,true]){
     const {g,u}=scene(),view=frameMotion(g)
-    Object.assign(u,{x:42,y:41})
+    Object.assign(u,{x:44,y:41})
     if(spinning)assert.ok(g.cast(u,2))
     const aim={x:1,y:0}
     const {end}=dashGuide(g,u,0,aim,true)
-    assert.ok(Math.abs(end.x-47)>.1)
+    assert.ok(Math.abs(end.x-47.5)>.1)
     assert.ok(g.cast(u,0,aim))
-    for(let i=0;i<(spinning?12:9);i++){
+    for(let i=0;i<(spinning?12:8);i++){
       view.capture()
       g.tick(1/30)
       const saved={x:u.x,y:u.y}
@@ -206,10 +213,23 @@ test('spinning bots make space, hold the outer band and dash to catch a fleeing 
   g.bot(u,.04)
   assert.equal(u.x,x)
   assert.equal(u.hammerDash,undefined)
-  e.x=x+9
+  e.x=x+7.5
   g.bot(u,.04)
   assert.equal(u.hammerDash.duration,.4)
   assert.ok(u.hurricane)
+})
+
+test('a spinning bot skips an otherwise valid dash when the landing is under an uncovered tower',()=>{
+  const {g,u,e}=scene()
+  delete g.bot
+  const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  Object.assign(tower,{x:61,y:50,hp:tower.max})
+  g.time=80
+  e.x=57.5
+  assert.ok(g.cast(u,2))
+  g.bot(u,1/30)
+  assert.ok(!u.hammerDash)
+  assert.equal(u.cd[0],0)
 })
 
 test('Wuyan has eight drawable meshes with complete APK references',()=>{

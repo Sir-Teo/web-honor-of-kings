@@ -43,7 +43,7 @@ async function run(){
         return label.width<=b.width&&b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight
       }))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/queued-'+width+'.jpg'})
-      await p.evaluate(()=>advance(8))
+      await p.evaluate(()=>advance(7))
       assert.equal(await p.evaluate(()=>g.player.cd[1]),0)
       await p.evaluate(()=>advance(1))
       assert.ok(await p.evaluate(()=>!!g.player.quake&&g.player.cd[1]>g.time))

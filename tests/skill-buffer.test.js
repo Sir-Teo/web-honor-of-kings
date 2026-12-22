@@ -27,17 +27,17 @@ test('Storm and Stress into Shock and Awe uses the landing position and original
   assert.ok(requestSkill(g,1,aim))
   aim.y=-1;aim.distance=1
   assert.equal(input.bufferedSkill.i,1)
-  step(8)
+  step(7)
   // Ordinary mana regeneration continues while dashing.
   assert.ok(u.mana>=mana)
-  const regeneration=(u.mana-mana)/8
+  const regeneration=(u.mana-mana)/7
   assert.equal(u.cd[1],0)
   step(1)
   assert.equal(u.hammerDash,null)
   assert.equal(u.quake.start,g.time)
   assert.equal(u.quake.center.x,u.x)
-  assert.equal(u.quake.center.y,u.y+2)
-  assert.ok(Math.abs(u.mana-(mana+9*regeneration-u.hero.cost[1]))<1e-6)
+  assert.equal(u.quake.center.y,u.y+2.5)
+  assert.ok(Math.abs(u.mana-(mana+8*regeneration-u.hero.cost[1]))<1e-6)
   assert.equal(input.bufferedSkill,null)
   const next=u.cd[1]
   step(12)

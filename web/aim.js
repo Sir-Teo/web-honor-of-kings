@@ -71,7 +71,7 @@ export function unaimedSkill(hero,i,common){
 }
 
 export function reach(spec,aim){
-  if(spec.kind!=='area')return spec.reach
+  if(spec.kind!=='area'||spec.fixed)return spec.reach
   return Math.min(spec.reach,aim.distance??(aim.fraction??1)*spec.reach)
 }
 

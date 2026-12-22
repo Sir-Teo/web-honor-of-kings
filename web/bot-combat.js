@@ -202,7 +202,11 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
   if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
   if(id===114&&i&&d>5)return false
-  if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
+  if(id===117){
+    if(i===1)return d<=shockAndAwe.reach+shockAndAwe.width
+    if(i===2)return !!v.hero&&d<=shape(u.hero,i).reach
+    if(d<4)return false
+  }
   if(id===193&&i<2){
     const form=Number(u.armorUntil>t)
     return d<=(i?tempestZones[form].reach:brandDistance+brandBoxes[form].front)

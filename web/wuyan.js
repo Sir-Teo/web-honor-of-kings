@@ -1,4 +1,5 @@
 import {meleeArea} from './melee-area.js'
+import {wuyanActions} from './assets/wuyan-actions.js'
 import {travel} from './nav.js'
 
 const health=u=>u.bonus?.health||0
@@ -7,16 +8,19 @@ export const earthShield=u=>Math.round(300+300*(u.level-1)/14)+.08*health(u)
 export const spinShield=u=>80+40*(u.ranks[2]-1)+.03*health(u)
 export const hammerSlow=u=>.25+.05*(u.ranks[0]-1)
 export const spinSpeed=u=>u.hurricane?.speed||0
-// The hammer reaches the ground on frame 21 of the 30 fps Spell2 clip.
-export const shockAndAwe={kind:'area',reach:4,width:3.5,inner:1.8,delay:21/30}
+const {dash,spinDash,slam,spin}=wuyanActions
+// Both damage circles spawn at the same forward offset. The release
+// starts a second action whose windup ends at the actual damage event.
+export const shockAndAwe={kind:'area',fixed:true,reach:slam.forward/1000,
+  width:slam.radius/1000,inner:slam.center/1000,delay:(slam.release+slam.impact)/1000}
 export const hurricaneHammer={kind:'self',reach:5,inner:3}
 export const hammerBonus=1.5
-const spinPulses=8
-export const spinInterval=.4
-export const spinDuration=spinPulses*spinInterval
+const spinPulses=spin.duration/spin.interval
+export const spinInterval=spin.interval/1000
+export const spinDuration=spin.duration/1000
 export const spinAngle=age=>age*(2*Math.PI/spinInterval)
-export const hammerReach=5
-export const hammerDuration=spinning=>spinning?spinInterval:.3
+export const hammerReach=dash.distance/1000
+export const hammerDuration=spinning=>(spinning?spinDash:dash).travel/1000
 
 // Storm and Stress slides along walls. Use the same short terrain steps
 // for the guide and combat, including when a long tick crosses a corner.
@@ -48,22 +52,22 @@ export function hammerDamage(u,i){
   return [250+50*rank+.5*attack,700+140*rank+2*attack,300+150*rank+attack][i]
 }
 
-export function castHammer(g,u,i,{start,v,range,shift,area,hit}){
+export function castHammer(g,u,i,{start,v,shift,area,hit}){
   const t=g.time,power=hammerDamage(u,i)
   if(!i){
     const duration=hammerDuration(u.hurricane)
     u.hammerDash={dir:{x:v.x,y:v.y},end:t+duration,duration,life:u.life}
-    u.hammer=t+4
+    u.hammer=t+dash.empower/1000
     u.busy=t+duration
     return
   }
   if(i===1){
     const {reach,width,inner,delay}=shockAndAwe
-    const center=shift(start,v,Math.min(reach,range))
+    const center=shift(start,v,reach)
     const warning=g.warn(u,center,width,delay)
     warning.inner=inner
     u.quake={center,start:t,end:t+delay,area,hit,power,warning}
-    u.busy=t+.95
+    u.busy=t+slam.recovery/1000
     return
   }
   u.hurricane={start:t,face:u.face,count:0,area,hit,power,speed:.1+.05*(u.ranks[2]-1)}
@@ -105,7 +109,7 @@ export function advanceHammer(g,u,dt){
   // Spell3 turns once every twelve frames at 30 fps.
   while(spin&&spin.count<spinPulses&&t+1e-8>=spin.start+(spin.count+1)*spinInterval){
     spin.count++
-    if(spin.count<=4){
+    if(spin.count<=wuyanActions.spin.stacks){
       const shield=spinShield(u)
       spin.speed+=.05
       u.spinBarrier=(u.spinBarrier||0)+shield

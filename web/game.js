@@ -62,7 +62,7 @@ import {castKaizer,beginTempest,advanceTempest,advanceBlade,armorBlock,kaizerFla
 import {leaveSweep} from './kaizer-motion.js'
 import {castGao,advanceGao,shadowCooldown,shadowRadius,shadowRemaining} from './gao.js'
 import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
-import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake} from './wuyan.js'
+import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake,hammerReach,hurricaneHammer} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
 import {towerCharge,towerSpeed,acePush,crystalPush,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
@@ -1288,7 +1288,7 @@ export class Match{
     }
     const v=aim||(target?dir(u,target):u.face)
     const limit=spec.kind==='area'?spec.reach:9
-    const range=aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(u,target)):limit
+    const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(u,target)):limit
     return {aim,target,v,range}
   }
   cast(u,i,aim=null,portrait=null){
@@ -1844,9 +1844,13 @@ export class Match{
       if(u.hurricane&&!buildings(v)){
         // Keep the target inside the high-damage annulus. A full dash at
         // point-blank range would leave the target behind the next rotation.
-        if(v.hero&&d>=8.3&&d<=9.5&&this.cast(u,0,dir(u,v)))return
-        if(d>4.5)this.walkTo(u,v,dt,true)
-        else if(d<3.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
+        const {inner,reach}=hurricaneHammer
+        if(v.hero&&d>=hammerReach+inner+.3&&d<=hammerReach+reach-.5&&u.cd[0]<=t){
+          const aim=dir(u,v)
+          if(!unsafeEngage(this,u,0,aim,v)&&this.cast(u,0,aim))return
+        }
+        if(d>reach-.5)this.walkTo(u,v,dt,true)
+        else if(d<inner+.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
         return
       }
       if(u.hero?.id===153&&v.hero){

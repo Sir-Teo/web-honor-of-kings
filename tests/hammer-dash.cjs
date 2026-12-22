@@ -31,16 +31,16 @@ replay({row:14,clip:'Spell3_1',effect:'hammer'},async(p,touch,width)=>{
     return frames
   },{count,reset,dash:dash.name,sweep:sweep.name})
   for(const spinning of [false,true]){
-    const count=spinning?48:36
+    const span=120*(spinning?.4:.264),count=Math.ceil(span)
     const frames=await sample(count,spinning)
     for(const [i,f] of frames.entries()){
-      const x=50+5*i/count
-      near(f.x,50+5*Math.floor(i/4)*4/count)
+      const x=50+3.5*Math.min(1,i/span)
+      near(f.x,50+3.5*Math.min(1,Math.floor(i/4)*4/span))
       near(f.actor,x)
       near(f.cam,x)
       if(i<count){
         near(f.trail,x)
-        near(f.alpha,46/255*(1-i/count))
+        near(f.alpha,46/255*(1-i/span))
         near(f.size,33)
         if(i===0)near(f.blue,227/255)
         if(i/count>.53)near(f.blue,31/255)

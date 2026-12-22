@@ -61,7 +61,7 @@ test('landing markers match casts across all eight directional moves',()=>{
 
 test('collision markers compare all eight directional endpoints with the actual wall landing',()=>{
   const preview={x:1,y:0}
-  for(const [id,i,x,distance] of [[166,0,44,4.05],[105,0,40,8],[117,0,42,5],[537,0,43.48,3.52],
+  for(const [id,i,x,distance] of [[166,0,44,4.05],[105,0,40,8],[117,0,44,3.5],[537,0,43.48,3.52],
       [153,2,43,5],[167,1,43,4],[538,1,40,7],[538,2,38,10]]){
     const {g,u,v}=scene(id)
     Object.assign(u,{x,y:41})

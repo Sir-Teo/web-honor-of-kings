@@ -219,8 +219,9 @@ test('a Wuyan bot leads a crossing target with the hammer and commits to that po
   u.ranks=[0,1,0]
   e.observed={x:e.x,y:e.y,dx:0,dy:1,speed:3,life:e.life,at:g.time}
   act()
-  assert.equal(u.quake.center.x,e.x)
-  assert.ok(Math.abs(u.quake.center.y-e.y-3*.7)<1e-8)
+  const heading=Math.atan2(3*.726,e.x-u.x)
+  assert.ok(Math.abs(u.quake.center.x-u.x-2.5*Math.cos(heading))<1e-8)
+  assert.ok(Math.abs(u.quake.center.y-u.y-2.5*Math.sin(heading))<1e-8)
   e.y-=1
   assert.equal(g.warnings[0].y,u.quake.center.y)
 })
@@ -237,6 +238,8 @@ test('late bots can dodge the high damage center even when they cannot leave the
     assert.equal(evadeSpell(g,u,.05),i>=3)
     g.tick(.05)
   }
+  assert.equal(u.hp,u.max)
+  g.tick(.026)
   const d=Math.hypot(u.x-zone.x,u.y-zone.y)
   assert.ok(d>zone.inner&&d<zone.radius)
   assert.equal(u.max-u.hp,700)
