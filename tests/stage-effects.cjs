@@ -19,8 +19,8 @@ async function main(){
         const body=(await response.text()).replace('let t=(now-played)/1000',`
           let t=window.sample??(now-played)/1000
           // Keep the absolute sample in Gao's second clip after the first frame
-          // consumes the 16-frame charge and shifts the follow-up queue.
-          if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=16/30)t-=16/30
+          // consumes the 450 ms charge and shifts the follow-up queue.
+          if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=.45)t-=.45
           if(pick.id===123&&skillSlot===2&&followUps?.length===0)t-=(played-skillStart)/1000
           if((pick.id===167||pick.id===537)&&skillSlot===1)t-=(played-skillStart)/1000
           if((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0&&followUps?.length){
@@ -77,7 +77,7 @@ async function main(){
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_01'],[.69,'yuanxuanze_van_01']]],
-        ['Gao Changgong',153,[[.28,'daoguang_wjf_lanlingwang_02'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
+        ['Gao Changgong',153,[[.41,'daoguang_wjf_lanlingwang_01'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.52,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'MeiLin vortex core'],[.69,'anqila_van_02']]],
@@ -290,9 +290,9 @@ async function main(){
           if(hasTouch)await press('.skills button[title="Shadow"]')
           else await p.keyboard.press('t')
           await p.waitForFunction(()=>stageState.fade===.36&&!stageState.visible.length&&!stageState.split)
-          await p.evaluate(()=>window.sample=.16)
+          await p.evaluate(()=>window.sample=.41)
           await press('.skills button:first-child')
-          await p.waitForFunction(()=>stageState.fade===1&&stageState.split&&stageState.t===.16)
+          await p.waitForFunction(()=>stageState.fade===1&&stageState.split&&stageState.t===.41)
           const {tracks,rows}=require('../web/assets/153-atk5.json')
           assert.ok(await p.evaluate(({tracks,row})=>{
             let i=0

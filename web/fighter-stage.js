@@ -1,3 +1,4 @@
+import {splitSelect,slingDistance,strikeLaunch,strikeReach,strikeRetreat,strikeTravel} from './gao-motion.js'
 import {excaliburContact,whirl} from './arthur-timing.js'
 import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
@@ -5,6 +6,7 @@ import {kaizerPools} from './kaizer-effects.js'
 import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
 import {gaoPools,slingPose,slingBurst} from './gao-effects.js'
 import {slingOrigin} from './assets/shot-origins.js'
+import {daggerSpeed} from './projectiles.js'
 import {slingRelease} from './gao.js'
 import {vortexBlade} from './fan.js'
 import {motion,animate,fadeBody} from './models.js'
@@ -88,16 +90,17 @@ export async function fighterStage(body,id,place,pools){
   double.traverse(m=>{if(m.isMesh)m.material.color.set(0x78caff)})
   body.add(double)
   return (slot,t,remaining,aspect,reduced)=>{
-    double.visible=slot===0&&t>=0&&t<doubleDuration
+    if(slot===0&&t>=0&&t<.35)place('split',0,1,0,1.8,fade(t,.35),-Math.PI/2,t*5)
+    const shadowAge=t-splitSelect
+    double.visible=slot===0&&shadowAge>=0&&shadowAge<doubleDuration
     if(double.visible){
-      animate(double,attack,splitElapsed(attack,t),false,true)
-      fadeBody(double,.55*fade(t,doubleDuration))
-      place('split',0,1,0,1.8,fade(t,.48),-Math.PI/2,t*5)
-      const opacity=splitSlash(t)
+      animate(double,attack,splitElapsed(attack,shadowAge),false,true)
+      fadeBody(double,.55*fade(shadowAge,doubleDuration))
+      const opacity=splitSlash(shadowAge)
       if(opacity)place('double',-.49,1,-.34,2.28,opacity,-Math.PI/2,t*7)
     }
     if(slot===1&&t>=slingRelease){
-      const age=t-slingRelease,hit=.49,progress=Math.min(1,age/hit)
+      const age=t-slingRelease,hit=slingDistance/daggerSpeed,progress=Math.min(1,age/hit)
       const [,,forward,side,height]=slingOrigin
       const x=-side*(1-progress)/1.25,y=height*(1-progress)/1.25+progress
       const z=forward/1.25+progress*1.12
@@ -114,12 +117,13 @@ export async function fighterStage(body,id,place,pools){
         place(key,x,y,z+2.7*data.flight.tip,size*.56,opacity,0))
     }
     if(slot!==2)return
-    if(remaining)place('charge',0,.18,0,2.7,fade(t,.53),-Math.PI/2,t*5)
-    else if(t<.56){
-      if(!reduced)pools.blades.draw(t,0,.65,0,9,Math.min(.42,aspect*.4))
-      const k=fade(t,.56)
-      place('dash',0,1,-1.42,1.35,k,-Math.PI/2,-Math.PI/2)
-      place('strike',0,.78,.7,.75,k,-Math.PI/2,t*9)
+    if(remaining)place('charge',0,.18,0,2.7,fade(t,strikeLaunch),-Math.PI/2,t*5)
+    else if(t<strikeTravel+.5){
+      const age=t-strikeTravel
+      place('dash',0,1,-1.42,1.35,fade(t,strikeTravel+.5),-Math.PI/2,-Math.PI/2)
+      if(age<0)return
+      if(!reduced)pools.blades.draw(age,0,.65,0,strikeReach+strikeRetreat,Math.min(.42,aspect*.4))
+      place('strike',0,.78,.7,.75,fade(age,.5),-Math.PI/2,age*9)
     }
   }
 }

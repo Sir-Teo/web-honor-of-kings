@@ -1,3 +1,4 @@
+import {splitRadius,slingBox,slingDistance,strikeWidth,strikeReach,strikeFront} from './gao-motion.js'
 import {stompRadius,leapWidth} from './dian-motion.js'
 import {iceRadius} from './zhaojun-timing.js'
 import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
@@ -48,7 +49,8 @@ const kits={
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
   152:iceRadius.map(radius=>area(radius)),
-  153:[self(4.5),line(14,1.4),line(9,2)],
+  153:[self(splitRadius),{...line(slingDistance,slingBox.radius),front:slingBox.front},
+    {...line(strikeReach,strikeWidth),front:strikeFront}],
   166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
   167:[self(3.2),dash(6),self(5)],
   169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
@@ -116,7 +118,12 @@ export function indicators(sprites){
     const zone=(x,y,r)=>paintFootprint(ctx,sprites,'zone',x,y,r)
     const r=reach(spec,aim),w=spec.width
     if(spec.landing)zone(spec.landing.x-player.x,spec.landing.y-player.y,1.2)
-    if(spec.kind==='impact')zone(0,0,r)
+    if(spec.sweep){
+      const {origin,left,v}=spec.sweep
+      ctx.translate(origin.x-player.x,origin.y-player.y)
+      ctx.rotate(Math.atan2(v.y,v.x)-Math.PI/2)
+      image('line',-1.5*w,0,3*w,left+spec.front)
+    }else if(spec.kind==='impact')zone(0,0,r)
     else if(spec===common.flash){
       const dest=flashLanding(player,aim)
       if(dest){
@@ -173,7 +180,7 @@ export function indicators(sprites){
           ctx.drawImage(guide,-1.5*w,0,3*w,r)
         }else{
           const start=spec.offset??0
-          image('line',-1.5*w,start,3*w,Math.min(r,24)-start)
+          image('line',-1.5*w,start,3*w,Math.min(r+(spec===kits[153][1]?slingBox.front:0),24)-start)
         }
       }else image('arrow',0,-.75,r,1.5)
     }

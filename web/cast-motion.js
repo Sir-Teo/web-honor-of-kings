@@ -1,3 +1,4 @@
+import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {leapDuration,leapSequence,leapPose,halberdDuration,slashPose} from './lu-bu.js'
 import {groundRun,runSeconds} from './locomotion.js'
@@ -41,7 +42,7 @@ export function beginCastMotion(u,i,t,face){
     id===174&&i===2?vaultDuration:
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===123?halberdDuration[i]:
-    id===129?dianDuration[i]:id===152?iceDuration[i]:0
+    id===153?gaoDuration[i]:id===129?dianDuration[i]:id===152?iceDuration[i]:0
   const pair=movingCasts[id]?.[u.action]
   u.castMotion={start:t,slot:i,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
   if(id===193)u.castMotion.armored=i<2&&u.armorUntil>t
@@ -99,6 +100,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
     const release=(cast.slot===0?grenadeOrigin:cannonOrigin)[0]/clip.rate
     elapsed=age<windup?release*age/windup:release+age-windup
   }
+  else if(u.hero.id===153)elapsed=gaoCastElapsed(cast.slot,age,clip)
   else if(u.hero.id===129)elapsed=dianCastElapsed(cast.slot,age,clip)
   else if(u.hero.id===105){
     // Run through the last foot plant, brace by the end of the lock,

@@ -59,16 +59,16 @@ async function run(){
         await p.waitForFunction(t=>menu.skillSlot===1&&menu.t===t,t)
         return p.evaluate(()=>menu)
       }
-      await p.evaluate(()=>window.at=.2)
+      await p.evaluate(()=>window.at=.05)
       await press('.skills button:nth-child(2)')
-      assert.equal((await preview(.2)).blade,false)
-      const release=await preview(7/30)
+      assert.equal((await preview(.05)).blade,false)
+      const release=await preview(.1)
       assert.ok(release.blade&&release.gap<.001,JSON.stringify(release))
-      const flight=await preview(10/30)
+      const flight=await preview(.2)
       assert.equal(flight.trail,!low)
       assert.ok(flight.roll>1)
       await capture('preview')
-      const burst=await preview(.87)
+      const burst=await preview(.68)
       assert.ok(!burst.blade&&burst.flash&&burst.ring===!low,JSON.stringify(burst))
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -81,7 +81,7 @@ async function run(){
           Object.assign(g.heroes[5],{x:51.5,y:50,hp:9000,max:9000})
           g.cast(g.player,1,{x:1,y:0})
           window.step=count=>{for(let i=0;i<count;i++)tick.call(g,1/30)}
-          step(6)
+          step(2)
         }
       })
       await press('.confirm button')
@@ -102,7 +102,7 @@ async function run(){
       await p.waitForFunction(()=>live.roll===0&&!live.trail&&live.blade)
       await p.emulateMedia({reducedMotion:'no-preference'})
       await p.waitForFunction(()=>live.roll>1)
-      assert.ok(!(await step(7)).blade)
+      assert.ok(!(await step(11)).blade)
       const impact=await step(4)
       assert.ok(!impact.trail&&impact.flash&&impact.ring===!low,JSON.stringify(impact))
       await capture('impact')

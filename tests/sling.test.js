@@ -45,7 +45,7 @@ test('Sling texture sizes match the prefab metadata and disclose detached stream
 
 test('the blade leaves both palms at frame seven, with roll and trail sampled at 60 Hz',()=>{
   assert.deepEqual(slingOrigin,sampleSling())
-  assert.equal(slingRelease,7/30)
+  assert.equal(slingRelease,.1)
   assert.equal(sling.flight.rate,60)
   assert.equal(sling.flight.frames.length,62)
   close(sling.flight.tip,-Math.min(...dagger.position.filter((_,i)=>i%3===2)))
@@ -84,7 +84,7 @@ test('leaving Shadow reveals the caster immediately and exposes the dagger only 
   assert.ok(requestSkill(g,1,east))
   assert.equal(u.hiddenUntil,0)
   assert.ok(requestSkill(g,0))
-  tick(6)
+  tick(2)
   assert.ok(!render(dt*.9))
   assert.ok(g.input.bufferedSkill)
   u.x=41
@@ -98,25 +98,25 @@ test('leaving Shadow reveals the caster immediately and exposes the dagger only 
   close(grip.y,50-slingOrigin[3])
   close(grip.height,1.68257)
   u.stun=g.time+2
-  tick(4)
+  tick(7)
   const next=slingPoint(render(),tip)
-  close(next.x+tip,45)
+  close(next.x+tip,46.7)
   close(next.height,1.15)
 })
 
 test('a partial tick cannot see a hidden interceptor, change hit order or advance damage',()=>{
   const {g,u,e,tick,render,hidden}=duel()
-  const minion=g.add(1,'minion',{x:41.1,y:50},1000,0,0)
+  const minion=g.add(1,'minion',{x:42.2,y:50},1000,0,0)
   assert.ok(g.cast(u,1,east))
-  tick(8)
+  tick(4)
   const p=g.daggers[0]
-  close(p.x,41)
-  close(render(dt*.5).x,41.5)
-  e.x=41.2
-  close(render(dt*.5).x,41.2)
+  close(p.x,40.6)
+  close(render(dt*.5).x,40.9)
+  e.x=42.3
+  close(render(dt*.5).x,40.8)
   hidden.add(e)
-  close(render(dt*.5).x,41.5)
-  close(p.x,41)
+  close(render(dt*.5).x,40.9)
+  close(p.x,40.6)
   assert.ok(!e.dagger&&!minion.dagger)
   tick(1)
   assert.ok(e.dagger&&minion.dagger&&!render())
@@ -127,7 +127,7 @@ test('an interrupted Sling leaves no recorded flight or mark',()=>{
     const {g,u,e,tick,render}=duel()
     beginRecording(g)
     g.cast(u,1,east)
-    tick(5)
+    tick(2)
     captureFrame(g)
     if(reason==='life')u.life++
     else u[reason]=reason==='hp'?0:1

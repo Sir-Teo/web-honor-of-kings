@@ -21,7 +21,7 @@ function canFinish(u,i,t,until){
   const lock=controlLock(u,t,'skill')
   if(lock==='Moonguard')return false
   if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
-  return ![u.chargeDash?.end,u.sweepDash?.end,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
+  return ![u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
     u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]

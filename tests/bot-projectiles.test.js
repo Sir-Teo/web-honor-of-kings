@@ -77,7 +77,7 @@ test('bots can dodge the leading edge of Soul Impact but never read the windup',
 
 test('bots sidestep a dagger and a vortex before direct impact',()=>{
   for(const id of [153,142]){
-    const {bot,cast,tick}=setup(id,id===142?9:13)
+    const {bot,cast,tick}=setup(id,id===142?9:9.5)
     bot.y=id===142?50.45:51.1
     cast(1)
     tick(26)

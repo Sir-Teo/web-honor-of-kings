@@ -1,3 +1,4 @@
+import {gaoActions} from './assets/gao-actions.js'
 import {secondsLeft} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
@@ -52,7 +53,11 @@ export function skillDetails(p,i,t){
         value(bowPower(power,true,true),'per extra target')]
     }
     case 174:return [!i?value(oakDamage(r,a),'first hit'):i===1?percent(windSpeed(r+1))+' passive attack speed':value(vaultDamage(r,a),'first bolt')]
-    case 153:return [value(shadowDamage(r,a,i),'per hit')]
+    case 153:{
+      const {split,sling,strike}=gaoActions
+      const timing=[split.contact+' ms to hit',sling.release+' ms to throw',strike.dash+' ms to dash']
+      return [value(shadowDamage(r,a,i),i?'damage':'per hit'),timing[i]]
+    }
     case 152:{
       const damage=frostDamage(r,m,i)
       return i===2?[value(damage,'per pulse'),Math.ceil(iceCapacity(p))+' shield']:[value(damage)]

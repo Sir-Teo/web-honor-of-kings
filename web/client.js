@@ -1,3 +1,4 @@
+import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {cardPicker} from './card-picker.js'
 import {hasCards} from './card-art.js'
 import {windsDuration} from './traits.js'
@@ -490,6 +491,8 @@ function draft(library=false,setup){
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
+    const gao=pick.id===153&&skillSlot!=null&&skillSlot<3
+    const gaoSlot=()=>skillSlot===2&&!followUps?.length?3:skillSlot
     const dian=pick.id===129&&skillSlot>0&&skillSlot<3
     const halberd=pick.id===123&&skillSlot!=null&&skillSlot<3
     const wang=pick.id===152&&skillSlot!=null&&skillSlot<3
@@ -505,6 +508,7 @@ function draft(library=false,setup){
         excalibur?excaliburDuration:
         daji?dajiDuration[skillSlot]:
         halberd?(skillSlot===2?(followUps?.length?leapDuration:length):halberdDuration[skillSlot]):
+        gao?gaoDuration[gaoSlot()]:
         dian?dianDuration[skillSlot]:
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
@@ -520,7 +524,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -618,6 +622,7 @@ function draft(library=false,setup){
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
     if(halberd&&skillSlot===0&&preview)sampleTime=slashPose(t)
     if(halberd&&skillSlot===2&&preview&&followUps?.length)sampleTime=leapPose(t)
+    if(gao&&preview)sampleTime=gaoCastElapsed(gaoSlot(),t,clip)
     if(wang&&preview)sampleTime=icePose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)

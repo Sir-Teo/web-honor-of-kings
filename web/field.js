@@ -1,3 +1,4 @@
+import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
 import {beamOpening,beamEnding,beamPose} from './beam.js'
 import {battleSkills} from './battle-skills.js'
@@ -1023,7 +1024,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         let elapsed=t-(defeat?defeat.at:m.since)
         if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
         if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
-        if(u.hero?.id===153&&a.startsWith('Spell3_'))elapsed*=a==='Spell3_1'?3:2.7
+        if(u.hero?.id===153&&a.startsWith('Spell3_')&&clip){
+          const age=frames.flight.time-u.busy+gaoRecovery[2]
+          elapsed=a==='Spell3_1'?gaoCastElapsed(2,age,clip):gaoCastElapsed(3,age-strikeLaunch,clip)
+        }
         if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
         if(u.claw&&a==='Spell2')elapsed=castTime-u.claw.start
         if(u.mechSpin&&a==='Spell3')elapsed=(castTime-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/spinDuration
@@ -2165,7 +2169,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(path){
         const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
-        spec={...spec,landing:path.end}
+        spec={...spec,landing:path.end,sweep:path.sweep}
         if(spec.kind==='dash'||path.v){
           spec.reach=length
           if(length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}

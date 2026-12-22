@@ -14,7 +14,7 @@ const motion={
   bombs:[],timeFields:[],cinders:[]
 }
 const lists=Object.keys(motion).filter(k=>!['fan','blade','melee'].includes(k))
-const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width','radius',
+const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width','radius','front',
   'reach','slot','lane','i','order','life','launched','ultimate','armored','meleeAt']
 function initial(s){
   const props={}

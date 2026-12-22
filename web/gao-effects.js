@@ -1,3 +1,4 @@
+import {strikeLaunch} from './gao-motion.js'
 import {splitSlash} from './double-motion.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
@@ -91,7 +92,7 @@ export async function gaoEffects(scene,game){
         if(opacity)place('double',d,1,-Math.atan2(d.v.y,d.v.x)+(age-.08)*2/.31-1,4,opacity)
       }
       if(!p||hidden.has(u)||!visible(u))continue
-      if(t<p.launch)place('charge',displayPoint(u),.22,t*5,4,1-(p.launch-t)/.18)
+      if(t<p.launch)place('charge',displayPoint(u),.22,t*5,4,1-(p.launch-t)/strikeLaunch)
       else path(p.origin,displayPoint(u),p.width,1)
     }
     for(const f of game.fx){

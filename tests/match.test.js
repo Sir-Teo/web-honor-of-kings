@@ -16,7 +16,7 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
     if(p.shotReady){
-      const ticks=({109:[11,8],112:[3,6],118:[8,,8],152:[9,9,6],153:[,7],169:[,8,9],184:[,7],537:[,15]})[hero.id]?.[i]??9
+      const ticks=({109:[11,8],112:[3,6],118:[8,,8],152:[9,9,6],153:[,3],169:[,8,9],184:[,7],537:[,15]})[hero.id]?.[i]??9
       g.bot=()=>{};g.wave=Infinity
       for(let j=0;j<ticks-1;j++)g.tick(1/30)
       assert.ok(p.shotReady>g.time)

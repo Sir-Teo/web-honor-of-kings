@@ -19,8 +19,8 @@ export function strikeBlades(scene,data,texture,low){
   })
   function draw(age,x,z,yaw,length,scale=1){
     if(age<0||age>=.5)return
-    // The tail extends 8.52 units behind the caster on a full 9-unit
-    // dash. Shorten only its forward axis when the route hits terrain.
+    // The unscaled mesh extends 8.52 units behind the caster. The
+    // original nine-unit reference length controls only the visual scale.
     const travel=Math.min(1,length/9)
     for(const {pool,cut} of layers){
       if(cut.trail&&!travel)continue

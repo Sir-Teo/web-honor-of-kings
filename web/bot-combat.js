@@ -1,3 +1,4 @@
+import {splitRadius,slingBox} from './gao-motion.js'
 import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted} from './difficulty.js'
 import {targetable} from './targeting.js'
@@ -190,7 +191,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   }
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
-  if(id===153&&(!i&&d>4.5||i===2&&(!v.hero||d<4)))return false
+  if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
   if(id===114&&i&&d>5)return false
   if(id===117&&(i===2&&(!v.hero||d>5)||!i&&d<4))return false
   if(id===193&&i<2){
@@ -263,7 +264,7 @@ const timing={
   142:[[flameRelease(0),fireContact,firePath.front+firePath.forward],[flameRelease(1),cinderPath.speed,cinderPath.front]],
   123:[[slashContact],null,[landing]],
   152:iceContact.map(time=>[time]),
-  153:[null,[slingRelease,daggerSpeed]],
+  153:[null,[slingRelease,daggerSpeed,slingBox.front]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
   174:[[oakRelease,oakSpeed]],
   184:[null,[noteRelease,noteSpeed]],
@@ -477,7 +478,7 @@ export function evadeProjectile(g,u,dt){
   }
   for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,fieldDiagonal-p.travel)
   for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
-  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,p.width)
+  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox,true)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,p.width,true,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
   for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,{radius:p.width,front:p.front},true)

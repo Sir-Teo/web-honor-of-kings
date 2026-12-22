@@ -47,11 +47,11 @@ async function run(){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
-            Object.assign(this.heroes[5],{x:54,y:50,hp:10000,max:10000})
+            Object.assign(this.heroes[5],{x:53.4,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
           if(!window.hold&&this.player.detected&&this.time-this.player.detected>=1.5)window.freeze=true
-          if(window.hold==='dagger'&&this.daggers[0]?.x>52.5)window.freeze=true
+          if(window.hold==='dagger'&&this.daggers[0]?.x>51)window.freeze=true
           if(window.hold==='impact'&&this.time+3-this.heroes[5].dagger?.until>.14)window.freeze=true
           if(window.hold==='split'&&this.player.double&&this.time-this.player.double.start>.1)window.freeze=true
           if(window.hold==='strike'&&this.player.strike&&this.player.x>53)window.freeze=true
@@ -99,9 +99,9 @@ async function run(){
       await p.waitForFunction(()=>shown('cjb_wjf_01')&&!shown('bishou_lanlingwang_wjf_01')&&!shown('trail_wjf_003'))
       await resume('split')
       await cast(0)
-      await p.waitForFunction(()=>window.freeze&&actor.double.visible&&shown('daoguang_wjf_lanlingwang_02'))
+      await p.waitForFunction(()=>window.freeze&&actor.double.visible&&shown('daoguang_wjf_lanlingwang_01'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'.jpg'})
-      await p.evaluate(()=>game.player.x=48)
+      await p.evaluate(()=>game.player.x=52)
       await resume('strike')
       if(hasTouch){
         const client=await p.context().newCDPSession(p)
@@ -110,11 +110,11 @@ async function run(){
         for(const [type,dx] of [['touchStart',0],['touchMove',42]]){
           await client.send('Input.dispatchTouchEvent',{type,touchPoints:[{x:x+dx,y}]})
         }
-        await p.waitForFunction(()=>window.previewReach===7.875)
+        await p.waitForFunction(()=>window.previewReach===3.875)
         await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       }else{
         await p.keyboard.down('r')
-        await p.waitForFunction(()=>window.previewReach===7.875)
+        await p.waitForFunction(()=>window.previewReach===3.875)
         await p.keyboard.up('r')
       }
       await p.waitForFunction(()=>window.freeze&&shown('ms_CPgt_wlt_104'))

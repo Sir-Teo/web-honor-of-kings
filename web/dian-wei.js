@@ -1,3 +1,4 @@
+import {contactField} from './contact-field.js'
 import {dianWeiActions} from './assets/dian-wei-actions.js'
 import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
@@ -67,24 +68,6 @@ export function inLeapArea({center,dir},p){
   const x=p.x-center.x,y=p.y-center.y
   return Math.abs(x*dir.x+y*dir.y)<=leapDepth+1e-8&&
     Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
-}
-
-// Sample a fixed attack volume once per tick, including its first
-// contact even if a coarse simulation step crosses the whole window.
-function contactField(g,u,center,radius,until,accept,apply){
-  const touched=new Set()
-  function scan(){
-    for(const e of g.enemies(u,radius+1e-8,center)){
-      if(touched.has(e)||!accept(e))continue
-      touched.add(e)
-      apply(e)
-    }
-    if(g.time<until)g.later(u,0,rescan)
-  }
-  function rescan(){
-    if(g.time+1e-8<until)scan()
-  }
-  scan()
 }
 
 export function castDian(g,u,i,{start,target,hit,color}){

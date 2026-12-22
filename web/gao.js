@@ -1,3 +1,7 @@
+import {gaoActions} from './assets/gao-actions.js'
+import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
+  strikePoint,strikeRetreat,strikeReach} from './gao-motion.js'
+import {contactField} from './contact-field.js'
 import {castPoint} from './nav.js'
 import {targetable} from './targeting.js'
 import {splitContact} from './double-motion.js'
@@ -7,7 +11,7 @@ import {shape} from './aim.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {slingOrigin} from './assets/shot-origins.js'
 
-export const slingRelease=slingOrigin[0]/30
+export {slingRelease}
 
 // Place the grip between the palms at release. Once clear of the caster,
 // the leading tip follows the collision line. Old replays start on that line.
@@ -15,7 +19,7 @@ export function slingPoint(p,tip){
   const {x,y,v,origin}=p
   const distance=origin?(x-origin.x)*v.x+(y-origin.y)*v.y:4
   const grip=launchPoint({x,y,dx:v.x,dy:v.y},slingOrigin,1.15,distance)
-  const offset=tip*Math.min(1,distance/4)
+  const offset=(tip-(p.front??0))*Math.min(1,distance/4)
   return {x:grip.x-v.x*offset,y:grip.y-v.y*offset,height:grip.height}
 }
 
@@ -37,34 +41,57 @@ export function strikePath(start,v,reach){
   return {end,left,v:left?{x:dx/left,y:dy/left}:v,origin:{x:start.x,y:start.y}}
 }
 
+// Keep the landing marker on the final position while the damage guide
+// starts at the actual retreat point. Either endpoint may hit terrain.
+export function strikeRoute(start,v){
+  const landing=strikePath(start,v,strikeReach)
+  const origin=destination(start,castPoint(start,v,-strikeRetreat))
+  const dx=landing.end.x-origin.x,dy=landing.end.y-origin.y,left=Math.hypot(dx,dy)
+  const sweep={origin,end:landing.end,left,v:left?{x:dx/left,y:dy/left}:v}
+  return {...landing,distance:strikeReach,sweep}
+}
+
 export function castGao(g,u,i,{start,v,shift,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
   const damage=shadowDamage(rank,attack,i)
   const strike=e=>!(e.immune>g.time)&&hit(e,1,0,0,false,damage)
+  const t=g.time
+  u.busy=t+gaoRecovery[i]
   if(!i){
-    const list=g.enemies(u,4.5).filter(e=>e.kind!=='tower'&&e.kind!=='base')
-    const target=list.filter(e=>e.hero).sort((a,b)=>a.hp-b.hp)[0]||g.sample(list)
-    g.effect('ring',u,u,'#84bcff',.35,4.5).gao='split'
-    for(const e of list)strike(e)
-    if(target?.hp){
-      const dx=u.x-target.x,dy=u.y-target.y,d=Math.hypot(dx,dy)||1
+    const unit=e=>e.kind!=='tower'&&e.kind!=='base'
+    g.effect('ring',u,u,'#84bcff',.35,splitRadius).gao='split'
+    const until=t+splitStart+gaoActions.split.active/1000
+    const selectionEnd=t+splitSelect+gaoActions.split.window/1000
+    g.later(u,splitStart,()=>contactField(g,u,start,splitRadius,until,unit,strike))
+    function select(at){
+      const list=g.enemies(u,splitRadius,start).filter(unit)
+      const target=list.filter(e=>e.hero).sort((a,b)=>a.hp-b.hp)[0]||g.sample(list)
+      if(!target){
+        if(g.time<selectionEnd)g.later(u,0,()=>{if(g.time+1e-8<selectionEnd)select(g.time)})
+        return
+      }
+      const dx=start.x-target.x,dy=start.y-target.y,d=Math.hypot(dx,dy)||1
       const face={x:dx/d,y:dy/d}
-      u.double={...shift(target,face,-1.5),start:g.time,v:face}
+      u.double={...shift(target,face,-1.5),start:at,v:face}
       const life=target.life
-      g.later(u,splitContact,()=>{if(targetable(target,g.time,life))strike(target)})
+      const follow=()=>{if(targetable(target,g.time,life))strike(target)}
+      const delay=at+splitContact-g.time
+      if(delay>1e-8)g.later(u,delay,follow)
+      else follow()
     }
+    g.later(u,splitSelect,()=>select(t+splitSelect))
     return
   }
-  const {reach,width}=shape(u.hero,i)
-  const path={...start,u,v,width,seen:new Set(),strike,left:reach}
+  const {reach,width,front}=shape(u.hero,i)
+  const path={...start,u,v,width,front,seen:new Set(),strike,left:reach}
   if(i===1){
     const mark={owner:u,life:u.life,heal:350+70*rank+.1*(u.bonus?.health||0),
       base:140+28*rank,rate:.12+.01*Math.floor(attack/50)}
     g.daggers.push(prepareShot(g,{...path,mark},slingRelease))
     return
   }
-  const route=strikePath(start,v,reach),launch=g.time+.18
-  u.strike={...path,...route,launch,finish:launch+route.left/strikeSpeed}
+  const {sweep}=strikeRoute(start,v),launch=t+strikeLaunch
+  u.strike={...path,...sweep,...sweep.origin,start,life:u.life,launch,finish:launch+strikeTravel}
   u.action='Spell3_1'
 }
 
@@ -78,7 +105,7 @@ export function slingFrame(g,p,elapsed,hidden){
   let step=Math.min(p.left,elapsed*daggerSpeed)
   for(const e of g.heroes){
     if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time))continue
-    step=Math.min(step,contact(p,e))
+    step=Math.min(step,Math.max(0,contact(p,e)-(p.front||0)))
   }
   p.x+=p.v.x*step
   p.y+=p.v.y*step
@@ -89,8 +116,8 @@ export function slingFrame(g,p,elapsed,hidden){
 function sweep(g,p,length){
   const {v,width,u}=p
   const along=e=>contact(p,e)
-  const targets=g.enemies(u,length+width,p).filter(e=>!p.seen.has(e)&&
-    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length)
+  const targets=g.enemies(u,Math.hypot(length+p.front,width)+1e-8,p).filter(e=>!p.seen.has(e)&&
+    e.kind!=='tower'&&e.kind!=='base'&&along(e)<=length+p.front+1e-8)
   for(const e of targets.sort((a,b)=>along(a)-along(b))){
     p.seen.add(e)
     if(p.strike(e)&&e.hp&&p.mark){
@@ -103,7 +130,6 @@ function sweep(g,p,length){
   return p.left>1e-7
 }
 
-const strikeSpeed=40
 export function advanceGao(g,dt){
   for(const e of g.units){
     const mark=e.dagger
@@ -123,15 +149,24 @@ export function advanceGao(g,dt){
   })
   for(const u of g.heroes){
     const p=u.strike
-    if(!p||g.time<p.launch)continue
+    if(!p)continue
+    const point=strikePoint(p,g.time)
+    u.x=point.x;u.y=point.y
+    if(g.time+1e-8<p.launch)continue
     u.action='Spell3_2'
-    if(!sweep(g,p,Math.min(p.left,strikeSpeed*Math.min(dt,g.time-p.launch)))){
-      p.x=p.end.x;p.y=p.end.y
-      g.effect('strike',p.origin,p,'#84bcff',.5,p.width).gao='strike'
-      u.sweepLandedAt=p.finish
-      u.strike=null
+    sweep(g,p,Math.min(p.left,Math.hypot(u.x-p.x,u.y-p.y)))
+    if(g.time+1e-8<p.finish)continue
+    p.x=u.x=p.end.x;p.y=u.y=p.end.y
+    g.effect('strike',p.origin,p,'#84bcff',.5,p.width).gao='strike'
+    u.sweepLandedAt=p.finish
+    u.strike=null
+    const until=p.launch+gaoActions.strike.active/1000
+    function tail(){
+      if(g.time+1e-8>=until)return
+      sweep(g,p,0)
+      g.later(u,0,tail)
     }
-    u.x=p.x;u.y=p.y
+    if(g.time<until)g.later(u,0,tail)
   }
 }
 

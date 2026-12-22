@@ -1,3 +1,4 @@
+import {strikePoint} from './gao-motion.js'
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
 import {intercept,rocketBox,rocketStep,sunBox,unitContact} from './projectiles.js'
@@ -55,7 +56,7 @@ export function frameMotion(game,hidden){
   }
   function point(u){
     if(fraction===1||!u.hp)return u
-    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.hammerDash||
+    const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.strike||u.hammerDash||
       (u.star?.preview&&u.star)
     if(!u.moving&&!dash&&!u.vault)return u
     const s=samples.get(u)
@@ -79,7 +80,7 @@ export function frameMotion(game,hidden){
         // Unlike free walking, this stroke has a known landing and fixed
         // clock. Keep pose, camera and the leading effect on one sample.
         const sample=u.leap?leapPoint:u.staffDash?staffPoint:u.tempestDash?tempestPoint:
-          u.dianMotion?dianPoint:dash.preview||sweepPoint
+          u.dianMotion?dianPoint:u.strike?strikePoint:dash.preview||sweepPoint
         const delta=(game.time-start)*fraction
         const p=u.hammerDash?hammerPoint(u,game.time,delta):sample(dash,game.time+delta)
         s.x=p.x;s.y=p.y

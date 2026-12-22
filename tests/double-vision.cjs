@@ -35,6 +35,7 @@ async function run(){
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const {advanceSweep}=await import('./dash-sweep.js')
+        const tick=Match.prototype.tick
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
@@ -46,6 +47,11 @@ async function run(){
             if(u.team!==1)throw Error('Expected enemy '+id)
             Object.assign(u,{x:47,y:50,ranks:[1,1,1]})
             if(!this.cast(u,slot,{x:1,y:0}))throw Error('Failed cast '+id)
+            if(id===153){
+              this.bot=this.defend=()=>{}
+              this.wave=Infinity
+              tick.call(this,.25)
+            }
             if(id===167){
               this.time+=.1
               advanceSweep(this,u)
@@ -64,7 +70,7 @@ async function run(){
         casters.every(h=>bodyFor(h)?.visible===caster&&bodyFor(h).double.visible===double)&&slash()===double,
         [caster,double])
       await check(false,true)
-      await p.evaluate(()=>game.time=1.16)
+      await p.evaluate(()=>game.time=1.41)
       await p.waitForFunction(()=>{
         const model=bodyFor(casters.find(h=>h.hero.id===153))
         const {tracks,rows}=model.clips.Atk5

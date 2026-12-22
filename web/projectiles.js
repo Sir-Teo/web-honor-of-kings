@@ -1,3 +1,4 @@
+import {gaoActions} from './assets/gao-actions.js'
 import {sunBinActions} from './assets/sun-bin-actions.js'
 import {lubanActions} from './assets/luban-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
@@ -62,7 +63,7 @@ export function cannonPush(g,start,dx,dy,e){
   return along>=0&&along<=pushBox.front&&Math.abs(x*dy-y*dx)<=pushBox.radius&&
     !(e.indomitable>g.time||e.invulnerable>g.time)
 }
-export const oakSpeed=32,daggerSpeed=30
+export const oakSpeed=32,daggerSpeed=gaoActions.sling.speed/1000
 
 // Show the end of the allied projectile's path, even in fog. Never give
 // the map the intercepted hero's identity, center or subsequent motion.
