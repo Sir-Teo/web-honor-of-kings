@@ -44,7 +44,7 @@ import {defenseHit,defenseTick,resetDefense,refreshVeil,veilBeforeHit,fearless,a
 import {walkGround} from './locomotion.js'
 import {advanceRangedFlight,rangedShot,releaseRanged,rangedTiming,icicles} from './ranged.js'
 import {prepareMelee,meleeReady,meleeContacts} from './melee.js'
-import {monsterContact,lizardShot} from './monster-motion.js'
+import {campAction,monsterStrike,campShot,inSwipe} from './monster-motion.js'
 import {skillCooldown,azureActive,azureMana} from './skill-cooldown.js'
 import {basePower,strike,adjustedDamage} from './strikes.js'
 import {advanceVote,considerSurrender} from './surrender.js'
@@ -954,6 +954,13 @@ export class Match{
     const punch=u.hero?.id===537&&inPunchRange(u,v,t)
     const barrage=u.hero?.id===112&&barrageReady(u)
     if(u.skin)beginLaneSwing(u,t)
+    if(u.buff||u.skin){
+      if(!u.skin){
+        u.swing=u.attackAt!=null&&(t-u.attackAt<3||t<=u.next+1/30)?u.swing+1:0
+        if(u.kind==='golem'||u.kind==='wild')u.interval=campAction(u.buff,u.swing).duration/1000
+      }
+      u.attackAt=t
+    }
     const interval=barrage?strafeDuration(rate):u.hero?attackInterval(u.hero.id,rate):unitAttackInterval(u,t)
     u.next=nextAttackAt(this,u,v,punch?punchInterval(interval):interval)
     u.action='Atk1'
@@ -968,10 +975,6 @@ export class Match{
       u.swing=-1
       u.lastStrike=null
       return beginTempest(u)
-    }
-    if(u.buff||u.skin){
-      if(!u.skin)u.swing=u.attackAt!=null&&t-u.attackAt<3?u.swing+1:0
-      u.attackAt=t
     }
     if(u.hero){
       provokeWave(this,u,v)
@@ -1029,7 +1032,7 @@ export class Match{
       if(u.hero.id===167)staffMark=staffAttack(u,v,t)
     }
     if(u.boss||u.kind==='golem'||u.kind==='wild'){
-      u.monsterStrike={v,life:v.life,damage:power,at:monsterContact(u)}
+      u.monsterStrike=monsterStrike(u,v,power)
       return
     }
     const shot={u,v,life:v.life,roll:u.weaponRoll,hammer,staffMark,ramHits,swingPower,valiant,empowered,critical,sourceLife:u.life,...pos(u),damage:power,speed:u.range>4?30:55}
@@ -1543,20 +1546,32 @@ export class Match{
       u.aggro=null;u.returning=true;u.burn=null
     }
     if(u.monsterStrike){
-      const {v,life,damage,at}=u.monsterStrike
+      const s=u.monsterStrike,{v,life,damage,at}=s
       // Commit to the original target even if another hero draws aggro.
       if(u.returning||t<u.stun||!targetable(v,t,life)){
         u.monsterStrike=null
         u.action='Idle'
       }else{
-        u.face=dir(u,v)
+        // Wild swipes commit their facing when the box is placed. A
+        // strafe can dodge the first sample and still cross the active area.
+        if(!s.locked){
+          const facing=dir(u,v)
+          u.face=facing.x||facing.y?facing:u.homeFace
+          if(s.aim!=null&&t+1e-8>=s.aim)s.locked=true
+        }
         if(t+1e-8<at)return
         u.monsterStrike=null
-        if(dist(u,v)<=u.range){
-          const shot=u.buff==='lizard'&&lizardShot(u,v,damage,at,t)
-          if(shot)this.shots.push(shot)
-          else this.monsterHit(u,v,damage)
-        }
+        if(s.until!=null){
+          if(s.checked&&t+1e-8>=s.until)return
+          if(!inSwipe(u,v)){
+            s.checked=true
+            if(t+1e-8<s.until)u.monsterStrike=s
+            return
+          }
+        }else if(dist(u,v)>u.range)return
+        const shot=campShot(u,v,damage,at,t)
+        if(shot)this.shots.push(shot)
+        else this.monsterHit(u,v,damage)
         return
       }
     }
@@ -1900,7 +1915,7 @@ export class Match{
   }
   landShot(s){
     if(s.thunder)return landThunder(this,s)
-    if(s.venom)return this.monsterHit(s.u,s.v,s.damage)
+    if(s.venom||s.quill)return this.monsterHit(s.u,s.v,s.damage)
     const t=this.time
     const v=s.v
     const before=v.hp
@@ -2050,6 +2065,7 @@ export class Match{
     for(const s of this.shots){
       // An aimed strike needs team vision until contact or release. Each
       // bolt has its own release time, including Consort Yu's second hand.
+      if(s.expires!=null&&t>s.expires+1e-8){s.done=true;continue}
       if(!targetable(s.v,t,s.life)||(s.meleeAt!=null||s.launch)&&this.concealed(s.v,s.u.team)){
         if(s.u.windup===s){s.u.windup=null;s.u.interrupted=true}
         s.done=true

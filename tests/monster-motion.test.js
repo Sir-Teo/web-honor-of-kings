@@ -13,7 +13,7 @@ function clips(u){
   return Object.fromEntries(monsterClips(u).map(k=>[k,playableClip(u.buff,k,asset(u.buff+'-'+k.toLowerCase()))]))
 }
 
-test('Mountain Bear alternates swipes and deals damage at peak paw extension',()=>{
+test('Mountain Bear alternates swipes and stretches both contact times with its attack interval',()=>{
   const u={buff:'bear',hp:1,action:'Atk1',attackAt:32,next:33.35}
   const motions=clips(u)
   for(const swing of [0,1,2,3]){
@@ -21,7 +21,7 @@ test('Mountain Bear alternates swipes and deals damage at peak paw extension',()
     const [name,age,once]=monsterPose(u,monsterContact(u),motions,false)
     assert.equal(name,swing%2?'Atk2':'Atk1')
     assert.ok(once)
-    assert.equal(Math.round(age*motions[name].rate),swing%2?9:8)
+    assert.ok(Math.abs(age-(swing%2?.368:.256))<1e-8)
   }
 })
 
@@ -140,7 +140,12 @@ test('river transitions suppress obsolete arrivals and use the chosen Tempest pi
   assert.equal(storm.defeat,null)
 })
 
-test('all camp swings deal one melee hit at their animated contact frame',()=>{
+test('every camp attack deals one point blank hit on its own action clock',()=>{
+  // [action duration, contact or launch time, animation span] in ms.
+  const golem=[[1500,300],[1500,300],[2310,660]],cat=[[1500,256],[1700,429]]
+  const boar=[[1600,460,1500]]
+  const clocks={azure:golem,crimson:golem,cheetah:cat,cub:cat,bear:[[1500,256],[1500,368]],
+    boar,piglet:boar,firebeak:[[1500,256]],spiketail:[[1500,256,1000]],lizard:[[1500,300]]}
   const g=new Match(heroes[0]),p=g.player
   let count=0
   for(const c of new Map(g.camps.map(u=>[u.buff,u])).values()){
@@ -155,8 +160,10 @@ test('all camp swings deal one melee hit at their animated contact frame',()=>{
       const [action,elapsed]=monsterPose(c,at,motions,false)
       assert.equal(action,name)
       const frame=elapsed*motions[name].rate
-      const expected=c.buff==='spiketail'?11:name==='Atk3'&&['azure','crimson'].includes(c.buff)?16:
-        name==='Atk1'&&['boar','piglet','bear'].includes(c.buff)?8:9
+      const [period,contact,span=period]=clocks[c.buff][c.swing]
+      assert.ok(Math.abs((c.next-g.time)*1000-period)<1e-6,c.buff)
+      assert.ok(Math.abs((at-g.time)*1000-contact)<1e-6,c.buff)
+      const expected=contact/span*(motions[name].rows.length-1)
       assert.ok(Math.abs(frame-expected)<1e-6,c.buff+' '+name+' '+frame)
       assert.equal(g.shots.length,0)
       g.time=at-.001;g.golem(c,0)

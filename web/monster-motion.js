@@ -1,3 +1,4 @@
+import {campActions} from './assets/camp-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {lizardOrigin} from './assets/shot-origins.js'
 import {fieldLift} from './attack-motion.js'
@@ -11,35 +12,60 @@ const swings={
   overlord:['Atk1','Atk3'],tyrant:['Atk1','Atk2'],storm:['Atk1','Atk2']
 }
 
-// Estimated contact frames from forward extension in the exported clips.
-// Scale with the same attack interval as playback, including attack slows.
-const contact={
-  overlord:[10,15],tyrant:[9,9],storm:[12,13],
-  azure:[9,9,16],crimson:[9,9,16],
-  cheetah:[9,9],cub:[9,9],lizard:[lizardOrigin[0]],hatchling:[9],
-  spiketail:[11],boar:[8],piglet:[8],firebeak:[9],bear:[8,9]
-}
-export function monsterContact(u){
-  const frames=contact[u.buff]
-  const index=u.swing%frames.length
-  const action=swings[u.buff]?.[index]||'Atk1'
-  return u.attackAt+(u.next-u.attackAt)*(frames[index]/actorFrames[u.buff][action.toLowerCase()])
+// A cub shares the adult's two attack clips. Azure's Spell1 and Crimson's
+// Atk3 use the same slam timing and both rigs bind the motion as Atk3.
+export function campAction(buff,swing=0){
+  const table=campActions[buff==='azure'||buff==='crimson'?'golem':buff==='cub'?'cheetah':buff]
+  return table?.[swing%table.length]
 }
 
-// At bite range the snout itself makes contact. Outside it, launch
-// from the sampled jaw and consume only the time since release. Camp
-// windups resolve after the ordinary projectile pass for this tick.
-export function lizardShot(u,v,damage,at,t){
-  const [,,forward,side,height]=lizardOrigin,{x,y}=u.face
-  const distance=Math.hypot(v.x-u.x,v.y-u.y)
-  if(distance<=forward)return
+// Bosses use estimated extension frames. Camp actions carry their own
+// event clocks. Keep pose, aim lock and hit together under attack slows.
+const contact={overlord:[10,15],tyrant:[9,9],storm:[12,13]}
+export function monsterContact(u){
+  const row=campAction(u.buff,u.swing)
+  const span=u.next-u.attackAt
+  if(row)return u.attackAt+span*row.hit/row.duration
+  const index=u.swing%contact[u.buff].length
+  const action=swings[u.buff][index]
+  return u.attackAt+span*contact[u.buff][index]/actorFrames[u.buff][action.toLowerCase()]
+}
+
+export function monsterStrike(u,v,damage){
+  const strike={v,life:v.life,damage,at:monsterContact(u)}
+  const row=campAction(u.buff,u.swing)
+  if(row?.active){
+    const scale=(u.next-u.attackAt)/row.duration
+    strike.aim=u.attackAt+scale*row.aim
+    strike.until=strike.at+scale*row.active
+  }
+  return strike
+}
+
+export function inSwipe(u,point){
+  const row=campAction(u.buff,u.swing),v=u.face
+  const x=point.x-u.x,y=point.y-u.y
+  return Math.abs(x*v.x+y*v.y-row.forward/1000)<=row.depth/2000+1e-8&&
+    Math.abs(x*v.y-y*v.x)<=row.width/2000+1e-8
+}
+
+// At point blank the launcher already overlaps the target. Otherwise
+// consume the fraction of the release tick after the launch event.
+export function campShot(u,v,damage,at,t){
+  const row=campAction(u.buff,u.swing)
+  if(!row?.speed)return
+  const venom=u.buff==='lizard',{x,y}=u.face
+  const forward=venom?lizardOrigin[2]:row.forward/1000
+  const side=venom?lizardOrigin[3]:0
+  const height=(venom?lizardOrigin[4]:row.height/1000)+fieldLift
+  if(Math.hypot(v.x-u.x,v.y-u.y)<=forward+1e-8)return
   const px=u.x+x*forward+y*side,py=u.y+y*forward-x*side
   const dx=v.x-px,dy=v.y-py,d=Math.hypot(dx,dy)
-  const speed=30,travel=Math.max(0,t-at)*speed
+  const speed=row.speed/1000,travel=Math.max(0,t-at)*speed
   if(travel>=d)return
   const f=travel/d
-  return {u,v,life:v.life,venom:true,release:at,damage,speed,distance:d,travel,
-    x:px+dx*f,y:py+dy*f,height:height+fieldLift+(1.25-height-fieldLift)*f}
+  return {u,v,life:v.life,venom,quill:!venom,release:at,expires:at+row.lifetime/1000,
+    damage,speed,distance:d,travel,x:px+dx*f,y:py+dy*f,height:height+(1.25-height)*f}
 }
 
 export function monsterClips(u){
@@ -134,7 +160,10 @@ export function monsterPose(u,t,clips,born){
   if(u.attackAt!=null&&u.action?.startsWith('Atk')&&t<u.next){
     const sequence=swings[u.buff]
     const name=sequence?sequence[u.swing%sequence.length]:u.action
-    return [name,(t-u.attackAt)*duration(clips[name])/(u.next-u.attackAt),true]
+    const row=campAction(u.buff,u.swing)
+    const fraction=(t-u.attackAt)/(u.next-u.attackAt)
+    const progress=row?.clip?Math.min(1,fraction*row.duration/row.clip):fraction
+    return [name,progress*duration(clips[name]),true]
   }
   return ['Idle',t,false]
 }
