@@ -127,3 +127,31 @@ test('a healthy support can join a covered push with the marksman nearby',()=>{
   Object.assign(h,p(-20))
   assert.equal(escortCarry(g,u,tower),h)
 })
+
+test('Cai Yan closes the gap for healing between waves and resumes the escort when healthy',()=>{
+  for(const team of [0,1]){
+    const {g,u,h,p}=lane(team)
+    Object.assign(u,{hero:heroes.find(h=>h.id===184),ranks:[1,1,1],mana:500})
+    Object.assign(h,p(-6.5),{hp:h.max*.6})
+    assert.equal(escortCarry(g,u),h)
+    u.mana=0
+    assert.equal(escortCarry(g,u),u)
+    u.mana=500
+    for(let i=0;i<40;i++){
+      g.bot(u,1/30)
+      g.time+=1/30
+    }
+    assert.ok(u.songEnd>g.time)
+    assert.ok(dist(u,h)<=4)
+    Object.assign(u,p(0))
+    Object.assign(h,p(-4.5),{hp:h.max*.85})
+    assert.equal(escortCarry(g,u),h)
+    u.songEnd=0
+    h.hp=h.max*.4
+    assert.equal(escortCarry(g,u),h)
+    Object.assign(h,p(-3.5))
+    assert.equal(escortCarry(g,u),u)
+    h.hp=h.max
+    assert.equal(escortCarry(g,u),undefined)
+  }
+})

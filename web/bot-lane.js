@@ -1,5 +1,6 @@
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
+import {hymnRadius,tuneRadius} from './song-timing.js'
 import {routeLength} from './nav.js'
 import {springDistance,springWait} from './fountain.js'
 import {recallDuration} from './recall.js'
@@ -108,6 +109,17 @@ export function peelTarget(g,u,v){
   return target
 }
 
+// A wounded partner can be inside the equipment aura but outside
+// both songs. Stay in pulse range while the heal is usable or active.
+function escortRange(u,h,t){
+  if(u.hero.id===184&&h.hp<h.max){
+    const ready=i=>u.ranks[i]&&u.cd[i]<=t&&u.mana>=u.hero.cost[i]
+    if(u.songEnd>t||h.hp<h.max*.8&&ready(0))return hymnRadius
+    if(u.tuneEnd>t||h.hp<h.max*.5&&ready(2))return tuneRadius
+  }
+  return roamRange
+}
+
 // Between pushes, stay a few steps ahead of the returning marksman.
 // Walking alone to the next tower can clear a wave before its main
 // earner arrives and leave both heroes without cover for the next fight.
@@ -115,10 +127,10 @@ export function escortCarry(g,u,v){
   if(u.hp<u.max*.45||u.heroCombat>g.time-3||v?.sideObjective||v?.boss)return
   const h=farmPartner(g,u)
   if(!h||h.recall||h.retreat||dist(h,h.spawn)<12)return
-  const gap=dist(u,h)
-  if(gap>36||gap<roamRange-2)return
+  const gap=dist(u,h),range=escortRange(u,h,g.time)
+  if(gap>36||gap<range-2)return
   const ahead=progress(u.team,u)>progress(u.team,h)
-  if(!ahead&&gap<=roamRange)return
+  if(!ahead&&gap<=range)return
   if(v){
     if(dist(v,h)<=laneShareRadius)return
     if(v.hero&&(dist(u,v)<=g.attackReach(u)||focusBonus(g,u,v)||v.hp<v.max*.25))return
@@ -131,7 +143,7 @@ export function escortCarry(g,u,v){
   // Keep helping a nearby ally, especially a jungler contesting the river.
   if(g.heroes.some(a=>a!==u&&a!==h&&a.team===u.team&&a.hp&&!a.retreat&&!a.recall&&dist(u,a)<=roamRange))return
   // Leave a unit of slack inside the aura for turns and attack stops.
-  return gap>roamRange-1?h:u
+  return gap>range-1?h:u
 }
 
 // When the marksman is just about to arrive, wait to clear a safe wave.
