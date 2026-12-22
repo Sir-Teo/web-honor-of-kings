@@ -13,10 +13,10 @@ async function run(){
       p.setDefaultTimeout(12000)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('    occupied.push(...structures)',`
+        const body=(await response.text()).replace('    placeUnitBars(otherBars,sorted,occupied,barControls,w,h)',`
           const bar=sorted.find(entry=>entry.u===player)
           window.heroBox=bar&&occupied.find(box=>box.x===bar.x&&bar.y>=box.top&&bar.y<=box.bottom)
-          occupied.push(...structures)`)
+          $&`)
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

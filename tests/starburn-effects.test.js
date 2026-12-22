@@ -37,6 +37,7 @@ test('opposing Starburn casts animate their own maps, follow the spear and recyc
   const [,b]=blades()
   assert.notEqual(a.material.map,b.material.map)
   assert.notEqual(a.material.map.offset.x,b.material.map.offset.x)
+  assert.equal(a.material.map.wrapS,T.RepeatWrapping)
   near(a.material.map.offset.x,offset)
   near(a.position.x+b.position.x,40)
   near(a.position.z+b.position.z,60)
@@ -50,9 +51,9 @@ test('opposing Starburn casts animate their own maps, follow the spear and recyc
 })
 
 test('Roaring Sun uses the same lock and recast limits in the preview',()=>{
-  assert.equal(previewRecast(538,.149),undefined)
-  assert.equal(previewRecast(538,.15).spin,true)
-  assert.equal(previewRecast(538,.85).spin,false)
-  assert.equal(weaponDuration(538,2,0),.45)
-  assert.equal(weaponDuration(538,2,undefined),.45)
+  assert.equal(previewRecast(538,.499),undefined)
+  assert.equal(previewRecast(538,.5).spin,true)
+  assert.equal(previewRecast(538,1.3).spin,false)
+  assert.equal(weaponDuration(538,2,0),.55)
+  assert.equal(weaponDuration(538,2,undefined,{spin:true}),.4)
 })

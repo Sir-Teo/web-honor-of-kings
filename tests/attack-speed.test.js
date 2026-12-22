@@ -69,14 +69,14 @@ test('Spear Will converts half the attack rate change and snapshots all four con
   const rate=1+(.05+.2+.2-.4)/2
   g.attack(u,e)
   near(u.next,1/rate)
-  near(u.busy,.68/rate)
+  near(u.busy,1/rate)
   clearSlows(u)
   u.stormStrike=0
   u.auraSpeed=0
   assert.equal(u.stacks,0)
   assert.equal(g.queue.length,4)
-  g.queue.forEach((job,j)=>near(job.at,.17*j/rate))
-  g.tick(.17/rate-.001)
+  g.queue.forEach((job,j)=>near(job.at,.25*j/rate))
+  g.tick(.25/rate-.001)
   const first=e.max-e.hp
   assert.ok(first>0)
   g.tick(.002)

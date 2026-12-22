@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -69,6 +69,7 @@ async function main(){
         return {shield,left:(soulUntil-game.time).toFixed(1),wait:(soulNext-game.time).toFixed(1)}
       })
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const details=await p.locator('.skillRows article small').allTextContents()
       const guide=await p.locator('.skillRows article p').allTextContents()
       assert.match(guide[1],/200° arc after 0\.67s/)

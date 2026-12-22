@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true})
     const errors=[]

@@ -8,7 +8,6 @@ def export_controls():
         ('attack','commonAttack','6f7096a4dd595d62','6dd1e4929f61dc1f'),
         ('stick','rockingBar','e25965b2b0a3df3f','644f71b0f66c7039'),
         ('stick-base','rockingBarBg_Half','4b73aa93b939e704','73f14f4e41fc1b8f'),
-        ('skill-frame','skillFrameBg_new','c8caec845a099237','e7f46f9c55557dae'),
         ('skill-rank-3','SkillLevel3','9a0a0254c8fd48cf','577ce2752529482f'),
         ('skill-rank-4','SkillLevel4','63ccda9451a37dbd','d4c0e64b069c4951'),
         ('skill-rank-6','SkillLevel6','0d3ec0ea3f20b687','47bddd3a35ddb855')

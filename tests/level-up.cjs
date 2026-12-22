@@ -54,6 +54,7 @@ async function main(){
           window.game=this
           this.bot=this.defend=()=>{}
           this.wave=Infinity
+          this.settings.skillLabels=true
           this.time=10
           window.step=()=>tick.call(this,1/30)
           Object.assign(this.player,{x:50,y:50,xp:140})
@@ -114,6 +115,7 @@ async function main(){
       else await p.keyboard.press(String(i+1))
       const button='.spell.s'+i
       await p.waitForSelector(button+' i[data-rank="1"]',{state:'attached'})
+      const label=await p.locator(button+' .skillLabel').elementHandle()
       await p.evaluate(()=>game.time+=.65)
       const arrow=p.locator(button+' .skillUpgrade')
       await arrow.waitFor()
@@ -124,8 +126,15 @@ async function main(){
           b.lastElementChild.matches('i')&&data.some((v,i)=>i%4===3&&v>200)
       }))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/upgrade-'+width+'.jpg'})
-      await p.evaluate(()=>game.time+=.7)
+      // Refresh the HUD while the arrow sits between the cooldown and rank layers.
+      await p.evaluate(()=>new Promise(resolve=>{
+        game.time+=.4
+        requestAnimationFrame(()=>resolve())
+      }))
+      await p.evaluate(()=>game.time+=.3)
       await arrow.waitFor({state:'detached'})
+      assert.ok(await label.evaluate(el=>el.isConnected))
+      assert.equal(await p.locator(button+' .skillLabel').count(),1)
       await p.evaluate(()=>{
         game.settings.auto=true
         game.player.xp=250

@@ -60,6 +60,7 @@ async function main(){
       await p.reload()
       assert.equal(await p.locator('#difficulty [aria-pressed=true]').innerText(),'Hard')
       await press('#heroes')
+      await p.waitForSelector('.roster')
       assert.equal(await p.locator('.roster .proficiency').count(),1)
       await press('#heroStats')
       assert.equal(await p.getAttribute('.proficiencyTrack progress','value'),'20')
@@ -67,6 +68,7 @@ async function main(){
       await press('.back')
       await press('#difficulty [value=Easy]')
       await press('#history')
+      await p.waitForSelector('.historyList')
       assert.equal(await p.locator('.matchRow').count(),1)
       await press('.matchRow')
       assert.equal(await p.locator('.boards').innerText(),overview)
@@ -128,6 +130,7 @@ async function main(){
         }
       })
       await press('#history')
+      await p.waitForSelector('.historyList')
       await p.evaluate(()=>Promise.all([...document.querySelectorAll('.history img')].map(img=>img.decode())))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/history'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.history,.matchRow,.historySummary,.lobby nav')].every(el=>el.scrollWidth<=el.clientWidth+1)))

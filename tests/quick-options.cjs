@@ -30,8 +30,13 @@ async function run(){
       assert.equal(await p.getAttribute('#quick','aria-label'),'Buy Iron Sword for 275 gold')
       assert.equal(await p.getAttribute('#quickAlt','aria-label'),'Buy Origin Crystal for 300 gold')
       assert.equal(await p.getAttribute('#quickAlt','data-seconds'),null)
-      const covered=await p.evaluate(()=>{
-        const buttons=[...document.querySelectorAll('#quick,#quickAlt,#shop,#stick,#mini')].filter(el=>el.offsetWidth)
+      // The desktop joystick retains geometry for the first finger drag
+      // on a hybrid device. Only the touch layout may receive hits on it.
+      assert.equal(await p.isVisible('#stick'),touch)
+      if(!touch)assert.equal(await p.locator('#stick').evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+      const covered=await p.evaluate(touch=>{
+        const buttons=['quick','quickAlt','shop','mini'].map(id=>document.getElementById(id))
+        if(touch)buttons.push(document.getElementById('stick'))
         const status=document.querySelector('#status')
         return buttons.filter(el=>{
           const {x,y,width:w,height:h}=el.getBoundingClientRect()
@@ -42,8 +47,8 @@ async function run(){
             return r.left<x+w&&r.right>x&&r.top<y+h&&r.bottom>y
           })
         }).map(el=>el.id)
-      })
-      assert.deepEqual(covered,[])
+      },touch)
+      assert.deepEqual(covered,[],width+' × '+height)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/quick-options'+width+'.jpg'})
       if(touch&&browser.browserType().name()==='chromium'){
         const cdp=await p.context().newCDPSession(p)
@@ -104,7 +109,7 @@ async function run(){
       await press('#quick')
       assert.deepEqual(await p.evaluate(()=>[g.player.boots,g.player.gold,g.player.buildLog.at(-1).action]),[1423,0,'swap'])
       await p.evaluate(async()=>{
-        const {purchase,indexOf}=await import('./equipment.js'),{settings}=await import('./lobby.js')
+        const {purchase,indexOf}=await import('./equipment.js'),{settings}=await import('./settings.js')
         const player=g.player
         settings.builds[player.hero.id]=[1423,1124,1221,1212,1212,1212]
         player.gold=5000

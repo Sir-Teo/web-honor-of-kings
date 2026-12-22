@@ -1,9 +1,9 @@
 // Hold the terrain request to inspect real loading progress, then end a match
 // through the simulation's structure damage path in both directions.
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,winningTeam] of [[844,390,0],[320,568,1],[1280,720,1],[390,844,0]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})

@@ -1,9 +1,9 @@
 // Run against a local static server with Playwright and Chrome installed.
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [n,width,height] of [[0,1280,720],[1,390,844],[2,844,390],[3,320,568],[4,768,1024],[5,1024,768],[6,375,812],[7,915,412],[8,360,780],[9,375,812],[10,900,420],[11,720,360],[12,768,1024],[13,360,780],[14,390,844],[15,844,390],[16,375,812],[17,915,412],[18,390,844],[19,900,420],[20,390,844]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
@@ -14,7 +14,7 @@ async function main(){
       await p.goto(url)
       await p.tap('#settings')
       await p.selectOption('[name=quality]',n%2?'eco':'high')
-      await p.selectOption('[name=target]','weak')
+      await p.locator('[name=target][value=weak]').check()
       await p.tap('[name=auto]')
       await p.tap('.settings .gold')
       await p.tap('#equipment')
@@ -25,7 +25,7 @@ async function main(){
       await p.tap('dialog .gold')
       await p.reload()
       await p.tap('#settings')
-      assert.equal(await p.inputValue('[name=target]'),'weak')
+      assert.equal(await p.inputValue('[name=target]:checked'),'weak')
       assert.equal(await p.isChecked('[name=auto]'),false)
       await p.tap('.settings > [type=button]')
       await p.tap('#guide')

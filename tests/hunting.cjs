@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -10,6 +10,7 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       p.setDefaultTimeout(8000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
+      await p.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({targetInfo:true})))
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
@@ -63,7 +64,12 @@ async function main(){
       assert.ok(await p.evaluate(()=>document.querySelector('.equipment nav').scrollWidth<=document.querySelector('.equipment').clientWidth))
       await press('#resume')
       await p.waitForFunction(()=>document.querySelector('#common').textContent==='2100')
-      assert.equal(await p.locator('#common').evaluate(b=>getComputedStyle(b).color),'rgb(255, 255, 255)')
+      // Engines can serialize an opaque color as rgb or rgba.
+      assert.equal(await p.locator('#common').evaluate(b=>{
+        const ctx=document.createElement('canvas').getContext('2d')
+        ctx.fillStyle=getComputedStyle(b).color
+        return ctx.fillStyle
+      }),'#ffffff')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/smite'+width+'.jpg'})
       if(hasTouch)await press('#common')
       else await p.keyboard.press('g')
@@ -97,15 +103,20 @@ async function main(){
         release=()=>p.keyboard.up('g')
       }
       await p.waitForFunction(()=>document.querySelector('#common').textContent==='275')
+      await p.waitForFunction(()=>!document.querySelector('#targetInfo').hidden&&
+        document.querySelector('.info-portrait img')?.alt===game.heroes[5].hero.name)
       await p.waitForFunction(()=>window.marker==='Excute_bl_killunable')
+      assert.equal(await p.locator('#common.empowered').count(),0)
       await p.evaluate(()=>{game.heroes[5].hp=250})
       await p.waitForFunction(()=>window.marker==='Excute_bl_killable')
+      assert.equal(await p.locator('#common.empowered').count(),1)
       await p.evaluate(()=>{
         const enemy=game.heroes[5]
         enemy.shield=100
         enemy.shieldUntil=game.time+10
       })
       await p.waitForFunction(()=>window.marker==='Excute_bl_killunable')
+      assert.equal(await p.locator('#common.empowered').count(),0)
       await release()
       await p.waitForFunction(()=>game.heroes[5].smiteSlow>game.time&&game.player.smiteSpeed>game.time)
       assert.equal(await p.evaluate(()=>game.camps[1].hp),3000)

@@ -1,9 +1,9 @@
 const groundPoint=require('./ground-point.cjs')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,index] of [[1350,720,10],[1024,640,5],[740,320,10],[320,568,10]]){
       const hasTouch=width<1000
@@ -71,6 +71,7 @@ async function run(){
         await p.keyboard.up('Shift')
         assert.deepEqual(await p.evaluate(()=>casts),[])
         await p.keyboard.down('q')
+        await p.waitForFunction(()=>game.scouts.length===1)
         const target=await p.evaluate(()=>game.scouts[0])
         assert.ok(Math.hypot(target.x-53,target.y-48)<.05)
         await p.keyboard.down('q')
@@ -84,6 +85,8 @@ async function run(){
         })
         await p.hover('#portraits button:nth-child(2)')
         await p.keyboard.press('q')
+        // Wang Zhaojun reveals the area on spell release, after the windup.
+        await p.waitForFunction(()=>game.scouts.length===2)
         assert.ok(await p.evaluate(()=>game.scouts.at(-1).y===55&&!game.lockedHero()))
         await p.keyboard.down('g')
         assert.ok(await p.evaluate(()=>game.player.sprintUntil>game.time))

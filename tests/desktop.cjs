@@ -14,6 +14,7 @@ async function main(){
     p.setDefaultTimeout(7000)
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.click('#play')
+    await p.waitForSelector('.roster')
     await p.keyboard.press('ArrowRight')
     assert.equal(await p.textContent('.bio h1'),'Angela')
     await p.keyboard.press('p')

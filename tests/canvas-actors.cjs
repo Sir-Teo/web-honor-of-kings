@@ -1,10 +1,10 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 // Compare uncovered pixels and color against the actual textured, skinned
 // models with the battle camera, without lights or overlay effects.
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     const p=await browser.newPage()
     const errors=[]

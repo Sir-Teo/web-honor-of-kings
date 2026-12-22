@@ -194,6 +194,17 @@ export function shadowCutout(mesh){
   }
 }
 
+// Solid effects also use cropped sprites. Skip the per-pixel matrix
+// multiply on ordinary skins and effects with unmodified UVs.
+function textureTransform(map){
+  if(!map)return
+  if(map.matrixAutoUpdate){
+    if(!map.rotation&&!map.offset.x&&!map.offset.y&&map.repeat.x===1&&map.repeat.y===1)return
+    map.updateMatrix()
+  }
+  return map.matrix.elements
+}
+
 function maskPixel(value,size,wrap){
   if(wrap===RepeatWrapping)return Math.floor((value-Math.floor(value))*size)
   return Math.min(size-1,Math.max(0,Math.floor(value*size)))
@@ -219,12 +230,12 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
   const particles=vertex&&mesh.userData.particleBatch&&vertex.array
   const mask=fx&&material.alphaMap&&material.alphaMap!==map&&diffuse(material.alphaMap.image)
-  if(fx&&map?.matrixAutoUpdate)map.updateMatrix()
-  const mat=fx&&map?.matrix.elements
+  const mat=textureTransform(map)
   const wind=mask&&mesh.userData.wind
   const crystal=mask&&mesh.userData.crystalFade
   const rotor=mask&&mesh.userData.rotor
-  const colorMask=mask&&mesh.userData.mechColorMask
+  const colorMask=mask&&mesh.userData.colorMask
+  const gain=colorMask&&mesh.userData.maskGain
   const distortion=colorMask&&mesh.userData.maskDistortion
   const dissolve=mask&&mesh.userData.dissolve
   const sampleCutoff=fx&&mesh.userData.sampleCutoff
@@ -386,7 +397,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           let alpha=(preview?material.opacity:1)*(map?rgba[src+3]/255:1)
           if(map&&material.alphaMap===map)alpha*=rgba[src+1]/255
           else if(mask){
-            // Liu Shan's rim shifts both mask coordinates by the red channel.
+            // The rim and spawn shaders shift both mask coordinates by the red channel.
             const shift=distortion?distortion*rgba[src]/255:0
             const s=cutout[0]*maskX+cutout[3]*(1-maskY)+cutout[6]+shift
             const t=1-(cutout[1]*maskX+cutout[4]*(1-maskY)+cutout[7]+shift)
@@ -417,6 +428,12 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
             G*=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
             B*=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
             if(l===4)alpha*=r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3]
+          }
+          if(gain){
+            R=Math.min(255,R*gain[0])
+            G=Math.min(255,G*gain[0])
+            B=Math.min(255,B*gain[0])
+            alpha=Math.min(1,alpha*gain[2])
           }
           if(alpha<=0||alpha<material.alphaTest)continue
           if(material.depthWrite)depth[dst]=z

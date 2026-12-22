@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const {rim,charge}=require('../web/assets/wuyan.json')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,flat] of [[1280,720,false],[740,320,false],[390,844,true]]){
       const touch=width<1000

@@ -59,6 +59,11 @@ test('the blade leaves both palms at frame seven, with roll and trail sampled at
 })
 
 test('the impact follows the short emitter windows, with only the glow on Low',()=>{
+  // The first dense tint sample starts alongside the ring at 100 ms.
+  assert.equal(sling.tint.frames.length,28)
+  assert.equal(sling.ring.delay*sling.tint.rate,6)
+  assert.equal(sling.tint.frames[7][3],1)
+  assert.equal(sling.tint.frames[8][3],.86277)
   const draw=(age,low=false,reduced=false)=>{
     const parts=[]
     slingBurst({dagger:{motion:sling},mark:!low,flash:true},age,reduced,(name,size,alpha)=>{

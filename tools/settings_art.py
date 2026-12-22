@@ -1,80 +1,79 @@
 """Export the APK's attack layout examples and shared settings UI."""
-from struct import pack, unpack_from
-from export import Image, UnityPy, json, out, source, sources, texture2ddecoder
+from struct import pack
+from apk_fields import components
+from export import Image, UnityPy, out, source, sources, texture2ddecoder
 
 
-def wheel_controls():
-    locations={'OnBtnLoc':'fixed','OnFingerLoc':'finger'}
-    for label,key in [('newbie','90747cc742af3eb5'),('controls','a84cdd43faa16a84')]:
-        objects=list(UnityPy.load(source('settings/'+label,key)).objects)
-        nodes={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
-        names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
-        def name(node):return names[node.m_GameObject.path_id]
-        def children(node):return [name(nodes[c.path_id]) for c in node.m_Children]
-        toggle,=[n for n in nodes.values() if name(n)=='RightJoyStickToggle']
-        assert children(toggle)==['Text',*locations,'TopIcon']
-        if label=='newbie':continue
-        def control_group(title,buttons,layout,size):
-            parent,=[n for n in nodes.values() if name(n)==title]
-            assert name(nodes[parent.m_Father.path_id])=='OpSettingSkillOpWidget'
-            assert children(parent)==layout
-            # Each serialized Toggle points to the same group on its parent.
-            toggles={unpack_from('<q',o.get_raw_data(),4)[0]:unpack_from('<q',o.get_raw_data(),332)[0]
-                     for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==size}
-            group,={toggles[n.m_GameObject.path_id] for n in nodes.values() if name(n) in buttons}
-            owner,=[unpack_from('<q',o.get_raw_data(),4)[0] for o in objects if o.path_id==group]
-            assert owner==parent.m_GameObject.path_id
-            return [buttons[k] for k in children(parent) if k in buttons]
-        choices={'FlashDirFollowJoystick':'move','FlashDirFollowFace':'face','FlashDirAuto':'smart'}
-        directions=control_group('FlashDir',choices,['TopIcon','Text',*choices],348)
-        # The two activation modes are described in the S38 release notes.
-        # Toggle names are numbered, so their English labels are inferred.
-        touch={'SkillNoTargetUseToggle1':'release','SkillNoTargetUseToggle2':'press'}
-        activation=control_group('SkillNoTargetUse',touch,['Title',*touch,'TopIcon'],404)
-        slider,=[n for n in nodes.values() if name(n)=='SkillCancleTimeSlider']
-        assert name(nodes[slider.m_Father.path_id])=='SkillCancleTime'
-        assert children(slider)==['Background','Fill Area','Handle Slide Area']
-        record,=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==420
-                 and unpack_from('<q',o.get_raw_data(),4)[0]==slider.m_GameObject.path_id]
-        # Unity Slider stores seconds and a continuous value after the direction field.
-        lower,upper,integer,value=unpack_from('<ffIf',record,340)
-        assert not integer and lower<=value<=upper
-        limits=[round(s*1000) for s in (lower,upper,value)]
-        assert limits==[0,200,99]
-    config=dict(origins=list(locations.values()),flashDirections=directions,touchCast=activation,minimum=limits[0],maximum=limits[1],preset=limits[2])
-    (out/'wheel-controls.js').write_text('export const wheelControls='+json.dumps(config,separators=(',',':'))+'\n')
+NEWBIE = '90747cc742af3eb5'
+SKILLS = 'a84cdd43faa16a84'
 
 
-def attack_controls():
-    objects=list(UnityPy.load(source('settings/attack','826c407710054efa')).objects)
-    nodes={o.path_id:o.read() for o in objects if o.type.name=='RectTransform'}
-    names={o.path_id:o.read().m_Name for o in objects if o.type.name=='GameObject'}
-    def name(node):return names[node.m_GameObject.path_id]
-    def children(node):return {name(nodes[c.path_id]):nodes[c.path_id] for c in node.m_Children}
-    def component(node,size):
-        record,=[o.get_raw_data() for o in objects if o.type.name=='MonoBehaviour' and o.byte_size==size
-                 and unpack_from('<q',o.get_raw_data(),4)[0]==node.m_GameObject.path_id]
-        return record
-    root,=[n for n in nodes.values() if name(n)=='OpSettingBasicOpWidget']
-    layout=children(root)
-    chase=children(layout['SettingLayerOutElement1'])['ChaseWhenMove']
-    toggle=children(chase)['ChaseWhenMoveToggle']
-    assert 'Checkmark' in children(children(toggle)['Background'])
-    enabled=unpack_from('<I',component(toggle,348),344)[0]
-    distance=children(layout['SettingLayerOutElement2'])['AutoChaseDistance']
-    slider=children(distance)['Slider']
-    lower,upper,integer,value=unpack_from('<ffIf',component(slider,360),340)
-    assert (lower,upper,integer)==(0,1,1) and value in (0,1) and enabled in (0,1)
-    # The short/standard labels and their ordering are inferred. The prefab
-    # supplies two discrete positions and a separate movement checkbox.
-    config=dict(distances=['close','long'],position=int(value),chaseWhenMove=bool(enabled))
-    (out/'attack-controls.js').write_text('export const attackControls='+json.dumps(config,separators=(',',':'))+'\n')
+def wheel_controls(records, schemas, english):
+    """Resolve toggle owners by path, independent of serialized object sizes."""
+    locations = {'OnBtnLoc': 'fixed', 'OnFingerLoc': 'finger'}
+
+    def panel(key):
+        entries = list(components(UnityPy.load(records[key]).objects, schemas))
+        paths = {obj.path_id: name for name, obj, _ in entries}
+
+        def children(path):
+            layout, = (d for p, obj, d in entries if p == path and obj.type.name == 'RectTransform')
+            return [paths[ref['m_PathID']].split('/')[-1] for ref in layout['m_Children']]
+
+        toggle, = (p for p, obj, _ in entries if p.endswith('/RightJoyStickToggle') and obj.type.name == 'GameObject')
+        assert children(toggle) == ['Text', *locations, 'TopIcon']
+        return entries, paths, children
+
+    panel(NEWBIE)
+    entries, paths, children = panel(SKILLS)
+    base = 'OpSettingSkillOpWidget/'
+
+    def control_group(title, labels, layout):
+        path = base+title
+        assert children(path) == layout
+        buttons = {path+'/'+label for label in labels}
+        groups = {p: d['m_Group']['m_PathID'] for p, _, d in entries if 'm_Group' in d and p in buttons}
+        assert groups.keys() == buttons
+        group, = set(groups.values())
+        assert paths[group] == path
+        return [labels[k] for k in layout if k in labels]
+
+    choices = {'FlashDirFollowJoystick': 'move', 'FlashDirFollowFace': 'face', 'FlashDirAuto': 'smart'}
+    directions = control_group('FlashDir', choices, ['TopIcon', 'Text', *choices])
+    # Numbered toggles belong to three different groups. Check the label
+    # on each child before mapping the saved value to its position.
+    def choices_for(title, layout, mapping):
+        for toggle, (_, label) in mapping.items():
+            path = base+title+'/'+toggle+'/Label'
+            text, = (d['m_Text'] for p, _, d in entries if p == path and 'm_Text' in d)
+            assert text == label, (path, text)
+        values = {key: value for key, (value, _) in mapping.items()}
+        return control_group(title, values, [*layout[0], *values, *layout[1]])
+
+    activation = choices_for('SkillSendCmdMode', (['TopIcon', 'Text'], []),
+                             {'Toggle0': ('press', '按下释放'), 'Toggle1': ('release', '抬起释放')})
+    no_target = choices_for('SkillNoTargetUse', (['Title'], ['TopIcon']),
+                            {'SkillNoTargetUseToggle1': ('cancel', '取消释放'),
+                             'SkillNoTargetUseToggle2': ('move', '移动方向最远端')})
+    dash = choices_for('SkillIndicatorSelectMode', (['Title', 'TopIcon'], []),
+                       {'SkillIndicatorSelectModeToggle1': ('target', '敌方目标单位'),
+                        'SkillIndicatorSelectModeToggle2': ('move', '自身移动方向')})
+    for label in ('Movement Skills: No Available Targets', 'Cancel Cast',
+                  'Farthest Point in Direction of Movement', 'Skill Buffer Zone', 'Default Shift Direction'):
+        assert label.encode()+b'\0' in english, label
+    assert b'When using skills, lifting your finger inside the buffer zone triggers a light tap' in english
+    assert b'Tapping the skill will cast it in the direction the hero is facing' in english
+    path = base+'SkillCanlceTypeToggle/SkillCanlceTypePanel3/SkillCancleTime/SkillCancleTimeSlider'
+    assert children(path) == ['Background', 'Fill Area', 'Handle Slide Area']
+    slider, = (d for p, _, d in entries if p == path and 'm_MinValue' in d)
+    limits = [round(slider['m_'+field]*1000) for field in ('MinValue', 'MaxValue', 'Value')]
+    assert not slider['m_WholeNumbers'] and limits == [0, 200, 99]
+    return dict(origins=list(locations.values()), flashDirections=directions, touchCast=activation,
+                noTarget=no_target, dashDirections=dash, minimum=limits[0], maximum=limits[1], preset=limits[2])
 
 
 def export_settings():
-    wheel_controls()
-    attack_controls()
-    prefab = source('settings/newbie', '90747cc742af3eb5')
+    prefab = source('settings/newbie', NEWBIE)
     for key, record, stream, name, size in [
         ('basic', '7331571a4113bf4e', '3aca37bbe802ec08', 'Newbie_Setting_Attack_Mode_1', (476,296)),
         ('advanced', '65e3c89a976b3f83', '71a4f7b00370d69b', 'Newbie_Setting_Attack_Mode_2', (476,296)),

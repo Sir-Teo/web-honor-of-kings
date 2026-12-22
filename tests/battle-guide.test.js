@@ -67,6 +67,8 @@ test('roles, lane assignments, fog, available upgrades and the attack layout sel
   g.settings.auto=true
   p.autoAt=g.time+.4
   assert.equal(check('ultimate'),undefined)
+  g.settings.autoByHero={[p.hero.id]:false}
+  assert.equal(check('ultimate').target,'.upgrade.s2')
   g.time=20
   assert.equal(check('map').target,'#mini')
   g.time=80

@@ -25,6 +25,7 @@ async function run(){
         }
       })
       await press('#heroes')
+      await p.waitForSelector('.heroTools .heart')
       if(touch)await press('.heroTools .heart')
       else await p.keyboard.press('f')
       assert.equal(await p.getAttribute('.heroTools .heart','aria-pressed'),'true')
@@ -85,7 +86,7 @@ async function run(){
       if(touch)await press('.browse')
       else{
         await p.keyboard.press('/')
-        assert.ok(await p.evaluate(()=>document.activeElement.type==='search'))
+        await p.waitForSelector('.gallery input[type=search]:focus')
       }
       await press('.gallery .filters button')
       assert.equal(await count(),2)

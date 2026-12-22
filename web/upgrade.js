@@ -1,4 +1,55 @@
-import {particleFrame} from './particle-frame.js'
+import {linearValue,particleFrame} from './particle-frame.js'
+import {skillLearn} from './assets/skill-controls.js'
+import {secondsLeft} from './match-clock.js'
+import {autoSkillDelay} from './skill-order.js'
+
+// Fit the final key to the icon. The two size keys have zero tangents.
+const {pulse}=skillLearn
+export function recommendationFrame(age){
+  const t=age%pulse.life/pulse.life
+  const f=t*t*(3-2*t),[start,end]=pulse.width
+  return {scale:1+(1-f)*(start/end-1),angle:t*pulse.life*pulse.spin,alpha:linearValue(pulse.opacity,t)}
+}
+
+export function skillRecommendation(reduced){
+  let current,start,seconds
+  return (button,time,acc,deadline)=>{
+    if(button!==current){
+      if(current){
+        current.classList.remove('suggested')
+        current.removeAttribute('data-seconds')
+        current.removeAttribute('aria-description')
+      }
+      current=button
+      seconds=undefined
+      start=time
+      button?.classList.add('suggested')
+    }
+    if(!button)return
+    const left=deadline==null?null:secondsLeft(deadline,time)
+    if(left!==seconds){
+      seconds=left
+      if(left==null){
+        button.removeAttribute('data-seconds')
+        button.setAttribute('aria-description','Recommended')
+      }else{
+        button.dataset.seconds=left+'s'
+        button.setAttribute('aria-description',`Recommended · Auto-upgrade in ${left} second${left===1?'':'s'}`)
+      }
+    }
+    if(!reduced.matches){
+      const {scale,angle,alpha}=recommendationFrame(time-start+acc)
+      const style=button.firstElementChild.style
+      style.opacity=alpha.toFixed(3)
+      style.transform=`rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+    }
+    if(left!=null){
+      const remaining=reduced.matches?left:deadline-time-acc
+      const turn=Math.max(0,Math.min(1,remaining/autoSkillDelay))
+      button.lastElementChild.style.setProperty('--remaining',turn.toFixed(4)+'turn')
+    }
+  }
+}
 
 // Emission is per unit traveled. Recover the birth time inside each
 // animation step so a skipped render doesn't leave gaps in the trail.
@@ -70,10 +121,10 @@ export function drawDial(ctx,{dial,images},age,x,y,k){
 
 // Keep the button's hit area, key binding and cooldown ring independent
 // of the animation. Each slot has its own clock for quick multi-rank buys.
-export async function skillUpgrades(buttons){
+export async function skillUpgrades(buttons,reduced){
   const {images,skill,births}=await upgradeAssets()
   const duration=Math.max(births.at(-1).time+skill.layers[1].life,skill.layers[0].start/skill.rate+skill.layers[0].life)
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const colors=[]
   const slots=buttons.map(()=>({}))
   const masks=images.map(image=>{
     const canvas=document.createElement('canvas')
@@ -82,8 +133,11 @@ export async function skillUpgrades(buttons){
     return canvas.getContext('2d')
   })
   function tint(i,rgb){
-    if(rgb.every(c=>c===255))return images[i]
+    const key=rgb[0]<<16|rgb[1]<<8|rgb[2]
+    if(key===0xffffff)return images[i]
     const ctx=masks[i],canvas=ctx.canvas
+    if(colors[i]===key)return canvas
+    colors[i]=key
     ctx.globalCompositeOperation='copy'
     ctx.fillStyle='rgb('+rgb.join(',')+')'
     ctx.fillRect(0,0,canvas.width,canvas.height)
@@ -93,14 +147,15 @@ export async function skillUpgrades(buttons){
     ctx.drawImage(images[i],0,0)
     return canvas
   }
-  return (index,rank,time)=>{
+  return (index,rank,time,remainder)=>{
     const slot=slots[index]
-    if(rank>slot.rank&&!reduced.matches)slot.start=time
-    if(rank<slot.rank||reduced.matches)slot.start=undefined
-    slot.rank=rank
+    if(rank!==slot.rank){
+      slot.start=rank>slot.rank&&!reduced.matches?time:undefined
+      slot.rank=rank
+    }
     if(slot.start===undefined&&!slot.ctx)return
-    const age=time-slot.start
-    if(!(age>=0&&age<duration)){
+    const age=time-slot.start+remainder
+    if(reduced.matches||!(age>=0&&age<duration)){
       if(slot.ctx){
         slot.ctx.canvas.remove()
         slot.ctx=null
@@ -117,7 +172,9 @@ export async function skillUpgrades(buttons){
       canvas.className='skillUpgrade'
       canvas.setAttribute('aria-hidden','true')
       const button=buttons[index]
-      button.insertBefore(canvas,button.lastElementChild)
+      // The label, when enabled, must stay immediately before the rank
+      // ring. The HUD reuses it while this temporary layer is present.
+      button.insertBefore(canvas,button.querySelector('.skillLabel')||button.lastElementChild)
       slot.ctx=canvas.getContext('2d')
       slot.ctx.scale(2,2)
     }

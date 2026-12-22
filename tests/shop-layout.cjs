@@ -113,7 +113,7 @@ async function run(){
     await p.tap('#shopLayouts [data-layout=classic]')
     assert.ok(await p.isVisible('.goods [data-buy]'))
     await p.reload()
-    assert.equal(await p.evaluate(async()=>(await import('./lobby.js')).settings.shopLayout),'classic')
+    assert.equal(await p.evaluate(async()=>(await import('./settings.js')).settings.shopLayout),'classic')
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

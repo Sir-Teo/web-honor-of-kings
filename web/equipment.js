@@ -1,7 +1,7 @@
 import {matchSecond} from './match-clock.js'
 import {firstBuild} from './popular-loadouts.js'
 import {movementScale} from './movement.js'
-import {actives} from './active-items.js'
+import {actives} from './item-skills.js'
 import {bootNotes,bootScale} from './boots.js'
 import {magicItems,magicNotes,equipMagic} from './magic-items.js'
 import {weapons,weaponNotes,equipWeapons} from './weapons.js'
@@ -149,7 +149,9 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
 })
 // A saved report keeps the original value across balance updates.
 export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
-export const indexOf=id=>items.findIndex(item=>item.id===id)
+// Recipes and saved builds use IDs. Bags and quotes use catalog indices.
+const itemIndex=new Map(items.map((item,i)=>[item.id,i]))
+export const indexOf=id=>itemIndex.get(id)??-1
 
 export function quote(u,i){
   const item=items[i]
@@ -447,9 +449,15 @@ export function autoBuy(u){
 }
 
 export function validBuild(ids){
-  return Array.isArray(ids)&&ids.length===6&&Array.from(ids).every(id=>indexOf(id)>=0)
-    &&ids.filter(id=>items[indexOf(id)].stats.move).length<=1
-    &&ids.filter(id=>items[indexOf(id)].jungle||items[indexOf(id)].roam).length<=1
+  if(!Array.isArray(ids)||ids.length!==6)return false
+  let boots=0,roles=0
+  for(const id of ids){
+    const item=items[indexOf(id)]
+    if(!item)return false
+    if(item.stats.move&&++boots>1)return false
+    if((item.jungle||item.roam)&&++roles>1)return false
+  }
+  return true
 }
 
 export function buildFor(hero,builds,common){
@@ -512,8 +520,8 @@ export function advancePurchase(u,ids,time){
   const offer=recommend(u,ids)
   if(!offer){u.autoOrder=null;return}
   const pending=u.autoOrder
-  if(pending?.i!==offer.i||pending.cost!==offer.cost||ids.some((id,i)=>id!==pending.ids[i])){
-    u.autoOrder={...offer,ids,at:time+5}
+  if(pending?.i!==offer.i||pending.cost!==offer.cost||ids.length!==pending.ids.length||ids.some((id,i)=>id!==pending.ids[i])){
+    u.autoOrder={...offer,ids:ids.slice(),at:time+5}
     return
   }
   if(time+1e-8>=pending.at&&purchase(u,offer.i))return items[offer.i]

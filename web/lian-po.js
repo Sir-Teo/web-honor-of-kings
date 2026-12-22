@@ -5,7 +5,8 @@ import {markLaunch} from './control.js'
 import {dist} from './kits.js'
 import {destination} from './lu-bu.js'
 import {open,travel} from './nav.js'
-import {beginSweep,afterSweep} from './dash-sweep.js'
+import {walkTime} from './movement.js'
+import {beginSweep} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
 
 export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
@@ -159,7 +160,7 @@ export function advanceLianPo(g,u,dt){
   // Burst Ram owns the horizontal movement. The queued fist impacts
   // continue to use Tremor Smash's original start and current position.
   if(!state||u.sweepDash)return
-  dt=afterSweep(u,g.time,dt)
+  dt=walkTime(u,g.time,dt)
   if(dt<1e-8)return
   const elapsed=g.time-state.start
   if(!state.landed){

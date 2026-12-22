@@ -1,10 +1,26 @@
 import {wheelControls} from '../web/assets/wheel-controls.js'
+import {skillPress,skillRecast,utilityControl,skillCursor,skillLearn,skillControlSources} from '../web/assets/skill-controls.js'
 import {heroes} from '../web/heroes.js'
 import {commonSkills} from '../web/common.js'
 import {unaimedSkill} from '../web/aim.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
+import {restoreSettings} from '../web/settings.js'
+import {minimapWheel,wheelDrag,wheelRadius,wheelPercent,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelDelay} from '../web/skill-wheel.js'
+
+test('battle skill presentation and cursor correspond to the 12.1.1.10 panels',()=>{
+  assert.deepEqual(skillPress,{holdMs:1000,pressed:.85,frames:5,rate:60})
+  assert.deepEqual(utilityControl,{face:76,frame:88,sweep:78})
+  assert.deepEqual(skillRecast,{face:78,diameter:111})
+  assert.deepEqual(skillCursor,{height:640,size:210,thumb:71,cancel:114,right:105,top:138,
+    edge:[168,70],normal:[43,194,255],active:[255,43,43]})
+  assert.deepEqual(wheelControls.autoAdd,{title:'Auto-Add Skill Points',regular:false,beginner:true})
+  assert.deepEqual(skillLearn,{size:76,face:60,offset:[-.3,2.2],radii:[25.793,42.429],
+    pulse:{life:2,spin:-90,width:[15.111123,9.894181],
+      opacity:[[0,0],[.414282,.568627],[.580957,.670588],[1,0]]}})
+  assert.equal(Object.keys(skillControlSources).length,16)
+  for(const digest of Object.values(skillControlSources))assert.match(digest,/^[0-9a-f]{64}$/)
+})
 
 test('cancel protection measures uninterrupted time inside the zone',()=>{
   const guard=cancelGuard(99)
@@ -79,7 +95,9 @@ test('bad local storage never produces an invalid skill radius',()=>{
 })
 
 test('touch press skips aimed, targeted and charged skills on every hero',()=>{
-  assert.deepEqual(wheelControls.touchCast,['release','press'])
+  assert.deepEqual(wheelControls.touchCast,['press','release'])
+  assert.deepEqual(wheelControls.noTarget,['cancel','move'])
+  assert.deepEqual(wheelControls.dashDirections,['target','move'])
   const slots={105:[1],106:[2],109:[2],110:[1],114:[0,2],117:[2],118:[1],129:[0,1],
     153:[0],166:[1],167:[0,2],169:[0],174:[1],184:[0,2],193:[2],537:[2]}
   for(const hero of heroes){
@@ -88,4 +106,53 @@ test('touch press skips aimed, targeted and charged skills on every hero',()=>{
       assert.equal(unaimedSkill(hero,3,key),!['smite','flash','teleport'].includes(key),hero.name+' '+key)
     }
   }
+})
+
+test('minimap sensitivity follows the recommended APK skills and restores valid choices',()=>{
+  assert.deepEqual(wheelControls.minimapAim.skills,{112:[2],137:['ultimate'],169:['ultimate'],179:[3,'ultimate']})
+  assert.deepEqual(wheelControls.minimapAim.labels,{stable:'New Version',direct:'Old Version'})
+  assert.equal(restoreSettings({minimapAim:'outdated'}).minimapAim,'stable')
+  assert.equal(restoreSettings({minimapAim:'direct'}).minimapAim,'direct')
+  const enabled=[]
+  for(const hero of heroes)for(let i=0;i<hero.skills.length;i++){
+    if(minimapWheel(hero,i,'stable'))enabled.push([hero.id,i])
+    assert.equal(minimapWheel(hero,i,'direct'),undefined)
+  }
+  assert.deepEqual(enabled.sort(),[[112,1],[169,2]])
+})
+
+test('fine corrections keep the radius, do not drift and work in either contact order',()=>{
+  const hero=heroes.find(h=>h.id===169)
+  for(const first of [true,false])for(const sign of [-1,1]){
+    const move=minimapWheel(hero,2,'stable')
+    const start=wheelDrag(-55,0,60,true)
+    assert.deepEqual(move(start,first),start)
+    const finger=wheelDrag(-60,2*sign,60,true)
+    const adjusted=move(finger,true)
+    assert.ok(adjusted.y*sign>.6&&adjusted.y*sign<.7)
+    assert.equal(adjusted.fraction,1)
+    assert.ok(Math.abs(Math.hypot(adjusted.x,adjusted.y)-60)<1e-9)
+    for(let i=0;i<90;i++)assert.deepEqual(move(finger,true),adjusted)
+    assert.deepEqual(move(finger,false),adjusted)
+    const reverse=wheelDrag(60,0,60,true)
+    assert.equal(move(reverse,false),reverse)
+    assert.equal(move(wheelDrag(0,0,60,true),false).fraction,0)
+    assert.equal(move(finger,false),finger)
+  }
+})
+
+test('a single thumb retains direct steering, and entering Cancel resets the adjustment',()=>{
+  const move=minimapWheel(heroes.find(h=>h.id===112),1,'stable')
+  for(let i=0;i<20;i++){
+    const input=wheelDrag(45,i,60,true)
+    assert.equal(move(input,false),input)
+  }
+  const edge=wheelDrag(100,0,60,true)
+  assert.ok(move(edge,true).cancel)
+  const raw=wheelDrag(50,-1,60,true)
+  assert.deepEqual(move(raw,true),raw)
+  assert.ok(move(wheelDrag(50,0,60,true),true).y<0)
+  const over=wheelDrag(50,1,60,false,5,45)
+  assert.equal(move(over,true),over)
+  assert.deepEqual(move(raw,true),raw)
 })

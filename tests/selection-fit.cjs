@@ -33,6 +33,7 @@ async function run(){
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await p.waitForSelector('.roster')
       const names=await p.locator('.roster button span').allTextContents()
       assert.equal(names.length,21)
       const covered=()=>p.evaluate(()=>[...document.querySelectorAll('.selectionTools button:not([hidden])')].filter(button=>{

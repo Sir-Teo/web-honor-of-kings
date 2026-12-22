@@ -1,6 +1,8 @@
 // Extracted by tools/skill_actions.py from 12.1.1.10. Milliseconds and thousandths of a map unit.
 export const lubanActions={
   "attackRelease": 200,
+  "chainWindow": 2000,
+  "barrageWindow": 5000,
   "attackLock": [
     300,
     400,

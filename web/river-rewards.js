@@ -17,7 +17,7 @@ export function reignSpeed(u,t){
   return inCombat(u,t)?.1:.15
 }
 
-export const stealGold=60
+const stealGold=60
 
 // Record actual HP removed, before the lethal hit changes the boss's life.
 // Decay both teams' credit proportionally when the pit heals between hits.

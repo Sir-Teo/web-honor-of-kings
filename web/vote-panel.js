@@ -84,7 +84,7 @@ export function bindVote(node,g,reduced,signal){
   }
   function update(){
     const v=g.vote
-    node.hidden=!v
+    node.toggleAttribute('hidden',!v)
     if(!v){shown=null;asking=false;return}
     const fresh=v!==shown
     if(fresh){

@@ -105,9 +105,40 @@ async function run(){
       const back=await step(1)
       assert.equal(back.indices,2712)
       assert.ok(!back.visible&&!back.count)
+      // A normal shot shares the wake mask, but not its timing or glow.
+      await p.evaluate(()=>{
+        const target=game.heroes[5]
+        Object.assign(target,{x:50,y:50,stun:100,hp:5000,max:5000})
+        game.attack(game.player,target)
+        let n=0
+        while(!game.shots.some(s=>s.u===game.player&&s.travel>=2)){
+          if(++n>30)throw Error('Xiao Qiao did not release her attack')
+          advance(1)
+        }
+      })
+      await p.waitForFunction(()=>battle.t===game.time)
+      const bullet=()=>p.evaluate(async()=>{
+        const {rangedPoint}=await import('./ranged.js')
+        const projectile=game.shots.find(s=>s.u===game.player)
+        const shots=name=>battle.scene.children.filter(m=>m.name===name&&m.visible)
+        const wake=shots('zhongxin01')
+        return {count:wake.length,glow:shots('zhongxin02').length,
+          x:wake.map(m=>m.position.x),core:shots('zhongxin02')[0]?.position.x,
+          tip:projectile&&rangedPoint(projectile).x}
+      })
+      const shot=await bullet()
+      assert.ok(reduced?shot.count===1:shot.count>=2&&shot.count<=3,JSON.stringify(shot))
+      assert.equal(!!shot.glow,trail)
+      if(trail)assert.equal(shot.core,shot.tip)
+      assert.ok(shot.x[0]<=shot.tip&&shot.tip-shot.x[0]<.6)
+      assert.ok(shot.x.every((x,i)=>!i||x<shot.x[i-1]))
+      await capture('basic')
+      await step(10)
+      const end=await bullet()
+      assert.deepEqual([end.count,end.glow],[0,0])
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,quality,canvas?'Canvas':'WebGL','preview and battle launch, spin, trail and catch passed')
+      console.log(width,quality,canvas?'Canvas':'WebGL','preview, fan launch, spin, catch and basic shot passed')
     }
   }finally{await browser.close()}
 }

@@ -54,6 +54,13 @@ test('Lu Bu angles integrate the signed velocity through every tangent and hold 
   }
 })
 
+test('Lu Bu’s heavy attack holds the initial UVs until the delayed samples move',()=>{
+  const [edge,trail]=attacks[4].layers
+  const firstShift=map=>map.motion.frames.findIndex(row=>row[2]!==map.motion.frames[0][2])
+  assert.deepEqual(edge.maps.map(firstShift),[4])
+  assert.deepEqual(trail.maps.map(firstShift),[7,7])
+})
+
 test('Lu Bu thrust particles keep their signed velocity limit when frames are skipped',()=>{
   for(const layer of attacks[3].layers){
     let v=layer.speed,distance=0

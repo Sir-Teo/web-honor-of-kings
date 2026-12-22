@@ -14,6 +14,25 @@ function setup(){
   g.input.hover=enemy
   return {g,p,tower,enemy,small,large}
 }
+test('drawing reuses one visibility set while input checks the current state',()=>{
+  const {g,p,enemy}=setup()
+  Object.assign(enemy,{x:p.x+1,y:p.y,revealed:0})
+  let checks=0
+  const concealed=g.concealed.bind(g)
+  g.concealed=(e,team)=>{checks++;return concealed(e,team)}
+  assert.ok(g.lockHero(enemy))
+  const visible=new Set()
+  checks=0
+  assert.ok(g.portraitVisible(enemy,visible))
+  assert.equal(g.lockedTarget(visible),enemy)
+  assert.equal(g.lockedTarget(new Set([enemy])),null)
+  assert.equal(checks,0)
+  enemy.hiddenUntil=g.time+5
+  assert.equal(g.tapPortrait(enemy),false)
+  assert.equal(g.lockedHero(),null)
+  assert.equal(checks,1)
+})
+
 test('dedicated attacks restrict hover and never fall back to heroes',()=>{
   const {g,p,tower,enemy,small,large}=setup()
   assert.equal(g.attackTarget(),enemy)
@@ -113,6 +132,21 @@ test('portrait lock takes priority over hover without changing tower and minion 
   assert.equal(g.attackTarget(),null)
   g.lockHero(null)
   assert.equal(g.attackTarget(),enemy)
+})
+test('a portrait lock checks vision once and rejects non-heroes without clearing the lock',()=>{
+  const {g,enemy,small}=setup()
+  const concealed=g.concealed.bind(g)
+  let checks=0
+  g.concealed=(...args)=>{checks++;return concealed(...args)}
+  assert.ok(g.lockHero(enemy))
+  assert.equal(checks,1)
+  assert.equal(g.lockHero(small),false)
+  assert.equal(g.lockedHero(),enemy)
+  g.settings.portraits=false
+  assert.equal(g.lockHero(enemy),false)
+  assert.equal(g.lockedHero(),null)
+  assert.ok(g.lockTarget(small))
+  assert.equal(g.lockedTarget(),small)
 })
 test('locks expire on lost vision, range, life change or player death',()=>{
   const g=new Match(heroes[0]),u=g.player,e=g.heroes[5]

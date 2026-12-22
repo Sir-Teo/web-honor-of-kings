@@ -51,11 +51,11 @@ export function tripleShot(u,target,swingPower){
 
 // Aim the forward half-circle at the selected target even before the
 // archer turns. Range buffs apply to the entire attack at windup.
-export function volleyTargets(g,u,target){
+export function volleyTargets(g,u,target,hidden){
   if(!(u.multi>g.time)||stacks(u,g.time)!==3)return []
   const x=target.x-u.x,y=target.y-u.y
   const face=x||y?{x,y}:u.face
-  return g.enemies(u,g.attackReach(u)).filter(e=>e!==target&&!g.concealed(e,u.team)&&
+  return g.enemies(u,g.attackReach(u)).filter(e=>e!==target&&!(hidden?hidden.has(e):g.concealed(e,u.team))&&
     (e.x-u.x)*face.x+(e.y-u.y)*face.y>0&&
     (!(e.kind==='base'||e.kind==='tower')||!g.locked(e)))
     .sort((a,b)=>dist(a,u)-dist(b,u)).slice(0,2)

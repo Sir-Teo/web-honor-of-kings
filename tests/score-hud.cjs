@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[568,320,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -29,7 +29,7 @@ async function run(){
       assert.deepEqual(await p.locator('#score b').allTextContents(),['25','21'])
       assert.deepEqual(await p.locator('.personalScore span').allTextContents(),['10','11','12'])
       assert.match(await p.getAttribute('#score','aria-description'),/10 kills, 11 deaths, 12 assists/)
-      const bounds=await p.locator('#score').evaluate(el=>{
+      const bounds=()=>p.locator('#score').evaluate(el=>{
         const a=el.getBoundingClientRect()
         const fits=sel=>[...document.querySelectorAll(sel)].every(child=>{
           const b=child.getBoundingClientRect()
@@ -39,10 +39,24 @@ async function run(){
           const b=document.querySelector(sel)?.getBoundingClientRect()
           return !b?.width||b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom
         })
-        return clear&&fits('#score b,#score time,.personalScore span')
+        return clear&&fits('#score b,#score time,.personalScore span')&&
+          [...el.querySelectorAll('.teamScore,.personalScore')].every(n=>n.scrollWidth<=n.clientWidth+1)
       })
-      assert.ok(bounds,width+' score layout')
+      assert.ok(await bounds(),width+' score layout')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/scorehud'+width+'.jpg'})
+      // Even a long practice session should leave the gear unobstructed.
+      await p.evaluate(()=>{
+        game.score=[100,100]
+        Object.assign(game.player,{kills:100,deaths:100,assists:100})
+      })
+      await p.waitForFunction(()=>document.querySelector('.personalScore span').textContent==='100')
+      assert.ok(await bounds(),width+' three-digit scores')
+      await p.evaluate(()=>{
+        game.score=[25,21]
+        Object.assign(game.player,{kills:10,deaths:11,assists:12})
+      })
+      await p.waitForFunction(()=>document.querySelector('.personalScore span').textContent==='10')
+      assert.equal(await p.locator('#score .threeDigits').count(),0)
       await p.evaluate(()=>{
         const [player,ally,dead,,,enemy,marked]=game.heroes
         player.ranks[2]=1

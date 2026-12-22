@@ -31,7 +31,14 @@ export const consortYuActions={
   "oak": {
     "release": 660,
     "recovery": 750,
-    "duration": 1600
+    "duration": 1600,
+    "delay": 66,
+    "height": 1200,
+    "forward": 1000,
+    "width": 2000,
+    "depth": 3000,
+    "distance": 13500,
+    "speed": 33000
   },
   "vault": {
     "takeoff": 50,
@@ -39,41 +46,176 @@ export const consortYuActions={
     "contact": 300,
     "retreat": 400,
     "landing": 800,
-    "releases": [
+    "volleys": [
       [
-        594
+        {
+          "at": 594,
+          "bolt": "u1b2"
+        }
       ],
       [
-        594,
-        726
+        {
+          "at": 594,
+          "bolt": "u1b3"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b30"
+        }
       ],
       [
-        594,
-        660,
-        726
+        {
+          "at": 594,
+          "bolt": "u1b2"
+        },
+        {
+          "at": 660,
+          "bolt": "u1b30"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b31"
+        }
       ],
       [
-        594,
-        594,
-        660,
-        726
+        {
+          "at": 594,
+          "bolt": "u1b3"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b30"
+        },
+        {
+          "at": 660,
+          "bolt": "u1b33"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b32"
+        }
       ],
       [
-        528,
-        594,
-        594,
-        660,
-        726
+        {
+          "at": 528,
+          "bolt": "u1b2"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b30"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b31"
+        },
+        {
+          "at": 660,
+          "bolt": "u1b32"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b33"
+        }
       ],
       [
-        528,
-        594,
-        594,
-        594,
-        726,
-        726
+        {
+          "at": 528,
+          "bolt": "u1b2"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b30"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b31"
+        },
+        {
+          "at": 594,
+          "bolt": "u1b35"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b33"
+        },
+        {
+          "at": 726,
+          "bolt": "u1b32"
+        }
       ]
-    ]
+    ],
+    "bolts": {
+      "u1b2": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 19000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": 0,
+        "rise": 0
+      },
+      "u1b3": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 18000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": -1500,
+        "rise": 1000
+      },
+      "u1b30": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 18000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": 1000,
+        "rise": 1000
+      },
+      "u1b31": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 18000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": -1500,
+        "rise": 1000
+      },
+      "u1b33": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 18000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": -2000,
+        "rise": 1750
+      },
+      "u1b32": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 18000,
+        "side": 0,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": 2000,
+        "rise": 1750
+      },
+      "u1b35": {
+        "delay": 66,
+        "active": 3000,
+        "speed": 19500,
+        "side": -250,
+        "forward": 1000,
+        "depth": 2000,
+        "bend": 0,
+        "rise": 0
+      }
+    }
   },
   "sources": {
     "a1": {
@@ -104,6 +246,10 @@ export const consortYuActions={
       "key": "e8fcbf169a46edd0",
       "sha256": "1f16d2ecc0a0a04b0cd191db1b95a12fa831f2dd5a7f4ca29c827eacc89a0a3c"
     },
+    "oakFlight": {
+      "key": "fb46ccdd49e4fe04",
+      "sha256": "d5a2f506abddef020d1948bf9d61eba5867ba9f9993daad2f90988ba1a15a902"
+    },
     "vault": {
       "key": "ae43e09f5cb29603",
       "sha256": "c2ff63f8473da00f419c7401d8343a773578fa00f8ac269b7e6100430fcd74da"
@@ -133,6 +279,36 @@ export const consortYuActions={
         "key": "4b9a8a137980b928",
         "sha256": "4e779070bef1c4c206ddb1c7a7a533bab0771e86e16e0b01f38b2f693a860c56"
       }
-    ]
+    ],
+    "flights": {
+      "u1b2": {
+        "key": "3e0aa3c84cf209ca",
+        "sha256": "dc97abf7b366c4e0dd8d858e23122ccbbf7ed51740c3f7be470b29d1b3107d4b"
+      },
+      "u1b3": {
+        "key": "bfbd80e60d3be4bf",
+        "sha256": "a0547203d8e9cd3d52a68fb073e7b03147526ed4bd4213bc33e5b777fa9f5d6e"
+      },
+      "u1b30": {
+        "key": "8fbbf7aa3da8acb6",
+        "sha256": "4530e99eb25a1e8d9454b4d96b9a847db8a97af9a34e60594e8bbf6dfadcd224"
+      },
+      "u1b31": {
+        "key": "8e7681621c1dad3a",
+        "sha256": "739503886f46435566d662c5ae195ca9ccd10e013bfff08b6f35173b010db35d"
+      },
+      "u1b32": {
+        "key": "8db3993b7f539f22",
+        "sha256": "e021572e58703e4616d662d674949ecce75d90d6db2aa3421b7a2901aa0233ec"
+      },
+      "u1b33": {
+        "key": "8c6e23f35e48360e",
+        "sha256": "c670893fa2588f3e89a4a594a86e571c1f9568e7d17790f943e8f8e6ca4a39df"
+      },
+      "u1b35": {
+        "key": "8a45c18398f0b6fe",
+        "sha256": "1068b1af69440e9db83bf9dc57b563ca1a2fdbe3631954b68c129f93f10e1081"
+      }
+    }
   }
 }

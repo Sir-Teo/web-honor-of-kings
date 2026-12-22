@@ -1,11 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {drawDial,skillFrame,trailSchedule} from '../web/upgrade.js'
+import {recommendationFrame,drawDial,skillFrame,trailSchedule} from '../web/upgrade.js'
 
 const assets=JSON.parse(readFileSync(new URL('../web/assets/upgrade.json',import.meta.url)))
 const {skill,dial}=assets
 const births=trailSchedule(skill)
+
+test('the recommendation ring follows the two-second size, angular speed and alpha tracks',()=>{
+  const start=recommendationFrame(0)
+  assert.equal(start.alpha,0)
+  assert.ok(start.scale>1.5)
+  const halfway=recommendationFrame(1)
+  assert.ok(Math.abs(halfway.scale-(start.scale+1)/2)<1e-8)
+  assert.equal(halfway.angle,-90)
+  assert.equal(recommendationFrame(2*.580957).alpha,.670588)
+  assert.deepEqual(recommendationFrame(2),start)
+  assert.deepEqual(recommendationFrame(7),halfway)
+})
 
 test('a level-up plays the head followed by both chevrons, then hides all three',()=>{
   assert.equal(dial.rate,60)

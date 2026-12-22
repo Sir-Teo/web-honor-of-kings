@@ -161,6 +161,10 @@ export function siege(g,u,target){
   let push=null
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team)continue
+    // Even when chasing a hero, a tower five units beyond its range
+    // cannot affect the decision. Avoid measuring every distant tower.
+    const reach=d.range+5
+    if(Math.abs(d.x-u.x)>reach||Math.abs(d.y-u.y)>reach)continue
     const gap=dist(d,u)-d.range
     // Don't hold still under a defender's spells while waiting for
     // cover. Keep moving past the ring until outside casting distance.

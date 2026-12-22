@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     const p=await browser.newPage({viewport:{width:1152,height:648}})
     p.setDefaultTimeout(8000)
@@ -17,6 +17,7 @@ async function run(){
     assert.match(await p.textContent('dialog[open]'),/Move with ZQSD.*W targets.*Hold A, E, R or G/)
     await p.click('dialog[open] .gold')
     await p.click('#play')
+    await p.waitForSelector('.roster')
     await p.keyboard.press('ArrowRight')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick

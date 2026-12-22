@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height] of [[1280,720],[320,568],[740,320]]){
       const touch=width<1000

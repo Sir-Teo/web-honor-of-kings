@@ -3,7 +3,7 @@ import {shape} from './aim.js'
 import {fanOrigin} from './assets/shot-origins.js'
 import {launchPoint} from './global-shot.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windHit,windActive,qiaoRecovery,
+import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windRelease,windHit,windActive,windEnd,qiaoRecovery,
   stormRelease,stormDuration,stormInterval,stormLimit,meteorHit} from './qiao-timing.js'
 
 export {fanRelease,fanSpeed}
@@ -32,19 +32,32 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
   }
   if(i===1){
     const center=shift(u,v,range)
-    const seen=new Set(),start=g.time
-    let wind
+    const seen=new Set(),start=g.time,life=u.life
+    let wind,warning
     g.later(u,windWarning,()=>{
       wind=g.effect('whirlwind',center,center,'#ffadeb',windHit-windWarning,spec.width)
       wind.start=start+windWarning
-      g.warn(u,center,spec.width,start+windHit-g.time)
+      wind.team=u.team
+      warning=g.warn(u,center,spec.width,start+windHit-g.time)
+    })
+    // S2B2 is the advance warning. Once S2B1 launches, its ground
+    // field and all contact checks are independent of the caster.
+    g.later(null,windRelease,()=>{
+      if(wind&&u.life!==life){
+        wind.duration=0
+        warning.at=g.time
+        wind=null
+      }
     })
     // Check new arrivals through the active interval, once per target.
-    for(let n=0;n/tickRate<windActive;n++)g.later(u,windHit+n/tickRate,()=>{
+    for(let n=0;n/tickRate<windActive;n++)g.later(null,windHit+n/tickRate,()=>{
+      if(!wind||u.retired)return
       if(!n){
         wind.active=true
-        wind.start=g.time
-        wind.duration=1.5
+        // The flower's lifetime starts before contact, independently of
+        // the knock-up and the brief window for hitting new arrivals.
+        wind.start=start+windHit
+        wind.duration=windEnd-windHit
       }
       for(const e of g.enemies(u,spec.width,center)){
         if(seen.has(e))continue

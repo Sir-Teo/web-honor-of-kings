@@ -1,10 +1,26 @@
 import {skillIcon} from './heroes.js'
 import {commonSkills} from './common.js'
+import {attackButton,buttonWidth} from './attack-buttons.js'
+import {skillLearn,utilityControl} from './assets/skill-controls.js'
 import {skillAnchors} from './assets/skill-anchors.js'
+import {movementWheel} from './assets/joystick.js'
+export {stickMarkup} from './joystick.js'
 
 // Retain the responsive margins around Attack. Place the three skill
 // centers relative to it in units of the APK's 95 point skill socket.
 const {diameter,attack,skills}=skillAnchors
+const {size,face,offset,radii}=skillLearn
+export const learnRadius=size/(2*diameter)
+const learnStyle=[
+  '--learn-ratio:'+learnRadius,
+  '--learn-face:'+100*face/size+'%',
+  '--learn-x-pos:'+(50+100*offset[0]/(size-face))+'%',
+  '--learn-y-pos:'+(50-100*offset[1]/(size-face))+'%',
+  '--pulse-x:'+100*offset[0]/size+'%',
+  '--pulse-y:'+-100*offset[1]/size+'%',
+  '--count-size:'+200*radii[1]/size+'%',
+  '--count-inner:'+100*radii[0]/radii[1]+'%'
+].join(';')
 const anchors=skills.map(({center,learn})=>
   `--skill-x:${(attack[0]-center[0])/diameter};--skill-y:${(center[1]-attack[1])/diameter};`+
   `--learn-x:${-learn[0]/diameter};--learn-y:${learn[1]/diameter}`)
@@ -17,28 +33,52 @@ export function secondaryTap(e){
   if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
 }
 
-// Editor and battle share the actual DOM, art and CSS hit areas.
-export const stickMarkup=`<div id="stick"><img src="assets/stick.png" alt=""><div aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>`
+// The utility slots share the same masks and clips as ranked skills.
+const utilityStyle=[
+  '--frame-inset:'+50*(1-utilityControl.frame/utilityControl.face)+'%',
+  '--sweep-inset:'+50*(1-utilityControl.sweep/utilityControl.frame)+'%'
+].join(';')
+export const utilityFace=(label='')=>`<span>${label}</span><i aria-hidden="true" style="${utilityStyle}"></i>`
 
 export function combatMarkup(pick,common,advanced){
   const spell=commonSkills[common]
   const face=(i,key='')=>`<span></span>${skillIcon(pick,i)}<small>${key}</small><i aria-hidden="true"></i>`
-  return `<div id="combat" class="${advanced?'advanced':''}">
-      <button class="aux" id="lastHit" data-attack="minion" aria-label="Last hit"></button>
-      <button class="aux" id="attackTower" data-attack="tower" aria-label="Attack structures"></button>
-      <button id="attack" aria-label="Attack"></button>
+  return `<div id="combat" style="${learnStyle}" class="${advanced?'advanced':''}">
+      ${attackButton('minion','lastHit','Last hit')}
+      ${attackButton('tower','attackTower','Attack structures')}
+      ${attackButton('basic','attack','Attack')}
     ${pick.id===153?`<button id="shadow" class="rankedSkill" aria-label="Shadow" aria-keyshortcuts="T">${face(3,'T')}</button>`:''}
     ${pick.skills.map(([name],i)=>`<div class="slot" style="${anchors[i]}"><button class="spell s${i} rankedSkill" aria-label="${name}">${face(i)}</button>
-      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"></button></div>`).join('')}</div>
-    <button id="common" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${spell.name}</button><button id="recovery" aria-label="Recovery"></button><button id="recall" aria-label="Recall"></button>`
+      <button hidden class="upgrade s${i}" aria-label="Upgrade ${name}"><span class="learnPulse" aria-hidden="true"></span><span class="learnCountdown" aria-hidden="true"></span></button></div>`).join('')}</div>
+    <button id="common" class="utility" style="--icon:url(assets/skills/common-${common}.png)" aria-label="${spell.name}">${utilityFace(spell.name)}</button>
+    <button id="recovery" class="utility" aria-label="Recovery">${utilityFace()}</button>
+    <button id="recall" class="utility" aria-label="Recall">${utilityFace()}</button>`
 }
 
-// Widths in units of the default skill diameter, matching the native layout.
+// Scale the wheel relative to Axis and other buttons relative to a skill socket.
 const controls={
-  stick:2.25,attack:1.5,lastHit:.82,attackTower:.82,
+  stick:1,attack:buttonWidth('basic'),lastHit:buttonWidth('minion'),attackTower:buttonWidth('tower'),
   skill0:1,skill1:1,skill2:1,shadow:1,common:1,recovery:1,recall:1
 }
-export const touchKeys=Object.keys(controls)
+// A swap exchanges the sockets, not the functions bound to the buttons.
+// Keep these positions relative to the same safe area and --b as the HUD
+// so a shorter or wider phone doesn't stretch the cluster.
+const sockets={
+  common:['var(--common-x)','var(--utility-y)'],
+  recall:['var(--recall-x)','var(--utility-y)'],
+  recovery:['var(--recovery-x)','var(--utility-y)'],
+  // #shadow is 45% from the right and 72% up in a 4.5 × 4.1 combat area.
+  shadow:['calc(.97 * var(--safe-width) - 2.525 * var(--b))',
+          'calc(.95 * var(--safe-height) - 3.452 * var(--b))']
+}
+for(const [i,{center:[x,y]}] of skills.entries()){
+  sockets['skill'+i]=[
+    `calc(.97 * var(--safe-width) - ${.75+(attack[0]-x)/diameter} * var(--b))`,
+    `calc(.95 * var(--safe-height) - ${.75+(y-attack[1])/diameter} * var(--b))`
+  ]
+}
+export const skillButton=key=>Object.hasOwn(sockets,key)
+const touchKeys=Object.keys(controls)
 export const orientation=()=>matchMedia('(orientation: portrait)').matches?'portrait':'landscape'
 export function controlNodes(root){
   const nodes={}
@@ -50,10 +90,14 @@ export function controlNodes(root){
 }
 
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
-export function placement(data){
-  if(!Number.isFinite(data?.x)||!Number.isFinite(data.y))return null
+export function placement(data,key){
+  if(!data)return null
   const size=Number.isFinite(data.size)?clamp(data.size,75,150):100
   const opacity=Number.isFinite(data.opacity)?clamp(data.opacity,40,100):100
+  if(typeof data.slot==='string'&&(skillButton(data.slot)||data.slot===key&&size===100)){
+    return {slot:data.slot,size,opacity}
+  }
+  if(!Number.isFinite(data.x)||!Number.isFinite(data.y))return null
   return {x:clamp(data.x,0,1),y:clamp(data.y,.2,1),size,opacity}
 }
 
@@ -62,25 +106,80 @@ export function layoutFor(layouts,profile,id){
   const layout=group?.[id]??group?.all
   const result={}
   for(const key of touchKeys){
-    const item=placement(layout?.[key])
-    if(item)result[key]=item
+    const item=placement(layout?.[key],key)
+    if(item?.slot&&item.slot!==key&&(!skillButton(key)||item.slot==='shadow'&&Number(id)!==153))continue
+    if(item&&(item.slot!==key||item.size!==100||item.opacity!==100))result[key]=item
   }
+  // A partial save can leave two buttons sharing a socket. Restore the
+  // displaced button to its own slot, following any chain of broken swaps.
+  // Free positions and complete permutations remain valid.
+  let repaired
+  do{
+    repaired=false
+    const taken=new Set()
+    for(const [key,item] of Object.entries(result)){
+      if(!item.slot||item.slot===key)continue
+      const owner=result[item.slot]
+      if(owner&&owner.slot!==item.slot&&!taken.has(item.slot)){
+        taken.add(item.slot)
+        continue
+      }
+      if(item.size===100&&item.opacity===100)delete result[key]
+      else item.slot=key
+      repaired=true
+    }
+  }while(repaired)
   return result
 }
 
+// Swapping twice restores implicit defaults. Size and opacity always
+// belong to the button, including when it moves to a free position.
+export function swapSkills(layout,a,b){
+  if(a===b||!skillButton(a)||!skillButton(b))return layout
+  const next={...layout}
+  for(const [key,other] of [[a,b],[b,a]]){
+    const {size=100,opacity=100}=layout[key]||{}
+    const {slot,x,y}=layout[other]||{slot:other}
+    if(slot===key&&size===100&&opacity===100)delete next[key]
+    else next[key]=slot?{slot,size,opacity}:{x,y,size,opacity}
+  }
+  return next
+}
+
+// The portrait arc has room for the stock ability and upgrade circles.
+// A permutation inside either row leaves these clearances unchanged.
+export function keepsPortraitArc(layout){
+  return Object.entries(layout).every(([key,item])=>item.slot&&item.size===100&&
+    key.startsWith('skill')===item.slot.startsWith('skill'))
+}
+
+// Dimming a stock button must keep its original size and hit region,
+// including the floating joystick's larger default activation zone.
+const inPlace=(key,item)=>item?.slot===key&&item.size===100
+
 export function applyTouchLayout(nodes,layout){
   for(const [key,button] of Object.entries(nodes)){
-    const item=layout[key]
+    const item=layout[key],positioned=!!item&&!inPlace(key,item)
     const upgrade=key.startsWith('skill')?button.nextElementSibling:null
     for(const el of [button,upgrade]){
       if(!el)continue
-      el.classList.toggle('positioned',!!item)
-      if(!item)continue
-      if(el===upgrade)el.style.setProperty('--learn-offset',item.x<.19?.61:-.61)
-      el.style.setProperty('--touch-x',item.x)
-      el.style.setProperty('--touch-y',item.y)
+      el.classList.toggle('positioned',positioned)
+      el.classList.toggle('customOpacity',!!item&&item.opacity<100)
+      if(item)el.style.setProperty('--touch-opacity',item.opacity/100)
+      if(!positioned){
+        if(el===upgrade)el.classList.remove('socketUpgrade')
+        continue
+      }
+      if(el===upgrade){
+        const learn=item.slot?.startsWith('skill')&&skills[item.slot[5]].learn
+        el.classList.toggle('socketUpgrade',!!learn)
+        el.style.setProperty('--learn-offset',learn?learn[0]/diameter:item.x<.19?.61:-.61)
+        el.style.setProperty('--learn-rise',learn?learn[1]/diameter:.44)
+      }
+      const socket=sockets[item.slot]
+      el.style.setProperty('--touch-x',socket?socket[0]:`calc(var(--safe-width) * ${item.x})`)
+      el.style.setProperty('--touch-y',socket?socket[1]:`calc(var(--safe-height) * ${item.y})`)
       el.style.setProperty('--touch-size',item.size/100*controls[key])
-      el.style.setProperty('--touch-opacity',item.opacity/100)
     }
   }
 }
@@ -88,10 +187,11 @@ export function applyTouchLayout(nodes,layout){
 // Round hit targets can share bounding-box corners. Warn only if at least
 // one edited circle overlaps another circle by more than a tenth of its width.
 export function conflictingButtons(rects,layout){
+  const edited=key=>layout[key]&&!inPlace(key,layout[key])
   const pairs=Object.entries(rects)
   for(const [i,[a,r]] of pairs.entries()){
     for(const [b,s] of pairs.slice(i+1)){
-      if(!layout[a]&&!layout[b])continue
+      if(!edited(a)&&!edited(b))continue
       const distance=Math.hypot(r.x+r.width/2-s.x-s.width/2,r.y+r.height/2-s.y-s.height/2)
       if(distance<(r.width+s.width)/2-.1*Math.min(r.width,s.width))return [a,b]
     }
@@ -99,10 +199,13 @@ export function conflictingButtons(rects,layout){
   return []
 }
 
-// Moving the stick also moves the area where Follow can start on open ground.
+// Moving the stick also moves the area where a floating gesture can start.
 // At the edges, keep the full area on screen instead of clipping it in half.
 export function followZone(box,stick){
-  const width=box.width*.4,height=box.height*.45
+  const {extent,reference,delta}=movementWheel
+  const scale=box.width/reference[0]
+  const width=box.width*extent[0]+delta[0]*scale
+  const height=box.height*extent[1]+delta[1]*scale
   const x=stick?stick.left+stick.width/2:box.left
   const y=stick?stick.top+stick.height/2:box.top+box.height
   const left=clamp(x-width/2,box.left,box.left+box.width-width)

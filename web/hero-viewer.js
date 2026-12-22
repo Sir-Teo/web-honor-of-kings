@@ -143,7 +143,7 @@ export function heroViewer(root,stage,actions,cycle,reduced,changeForm){
     form.title=label?'Keep '+label+' on display (3)':''
     panel.querySelector('strong').textContent=hero.name
     icons.replaceChildren()
-    for(const [i,button] of [...buttons].entries()){
+    for(const button of buttons){
       if(button.classList.contains('passive'))continue
       const item=button.cloneNode(true)
       item.onclick=()=>button.click()

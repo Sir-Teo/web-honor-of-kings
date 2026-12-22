@@ -1,7 +1,7 @@
 import {dianCastElapsed,dianDuration,cleaveElapsed,previewSwing,previewRush} from '../web/dian-motion.js'
 import {leapPose,leapDuration} from '../web/lu-bu.js'
 import {oakPose,vaultPose,oakDuration,vaultDuration} from '../web/yu-timing.js'
-import {previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
+import {weaponFraming,previewRecast,weaponDuration,garudaHeight} from '../web/weapon-stage.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -12,9 +12,7 @@ import {heroes,previewClips} from '../web/heroes.js'
 import {groundTempest} from '../web/kaizer.js'
 
 test('draft camera contains the animated hero throughout all sixty-three skill previews',async t=>{
-  t.mock.method(globalThis,'fetch',async url=>({
-    ok:true,json:()=>JSON.parse(readFileSync(new URL('../web/'+url,import.meta.url)))
-  }))
+  t.mock.method(globalThis,'fetch',async url=>new Response(readFileSync(new URL('../web/'+url,import.meta.url))))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const point=new T.Vector3()
   for(const {id} of heroes){
@@ -106,9 +104,10 @@ test('each skill preview has playable motion tracks for every clip and alternate
 })
 
 test('Starburn and Wings of Judgment preview windows follow battle timing',()=>{
-  const dash=weaponDuration(538,2,1)
-  assert.equal(dash,.85)
-  assert.deepEqual(previewRecast(538,dash-.01),{clip:'Spell3_3',spin:true})
+  const dash=weaponDuration(538,2,2)+weaponDuration(538,2,1)
+  assert.equal(dash,1.3)
+  assert.deepEqual(previewRecast(538,dash-.01),{clip:'Spell3_2',spin:false})
+  assert.deepEqual(previewRecast(538,1.099),{clip:'Spell3_3',spin:true})
   assert.deepEqual(previewRecast(538,dash),{clip:'Spell3_2',spin:false})
   assert.equal(previewRecast(538,4),undefined)
   const total=weaponDuration(110,2,2)+weaponDuration(110,2,1)
@@ -117,4 +116,19 @@ test('Starburn and Wings of Judgment preview windows follow battle timing',()=>{
   assert.equal(previewRecast(110,1).arrows,86)
   assert.equal(previewRecast(110,5.25).arrows,1)
   assert.equal(previewRecast(110,total),undefined)
+})
+
+test('Ying stays on the podium and the camera stays continuous across both Starburn transitions',()=>{
+  for(const aspect of [.5,.78,.95,1.6,2.2]){
+    const frame=(t,n)=>weaponFraming(538,2,t,aspect,n)
+    assert.deepEqual(frame(.5,2),frame(0,1))
+    const back=frame(.8,1),sweep=frame(0,0)
+    assert.ok(Math.abs(back.zoom-sweep.zoom)<1e-8)
+    assert.ok(Math.abs(back.rise-sweep.rise)<1e-8)
+    for(const {zoom,rise} of [frame(.3,2),frame(.62,1),sweep,
+      weaponFraming(538,0,.3,aspect,0),weaponFraming(538,1,.5,aspect,0)]){
+      const floor=(1.35+rise)*zoom/1.65
+      assert.ok(floor>.67&&floor<.81)
+    }
+  }
 })

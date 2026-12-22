@@ -77,7 +77,9 @@ async function run(){
         assert.ok(Math.abs(cross.alpha-(width===390?1:.5))<.01)
         assert.ok(Math.abs(cross.w-(width===390?20:25.4804))<.01)
         assert.ok(Math.abs(cross.h-(width===390?16:20.06304))<.01)
-        assert.deepEqual(points('struck'),[[70.5,58],[70,58]],'only allied impacts at the projectile contact point')
+        // The target is at x=72. The cannon box reaches 2.5 units
+        // ahead of its origin, and the phoenix reaches 1.75.
+        assert.deepEqual(points('struck'),[[72-2.5,58],[72-1.75,58]],'only allied impacts at the projectile contact point')
         assert.deepEqual(points('ring-red'),[],'a hit does not grant vision')
         assert.equal(points('shield-blue').length,1)
         assert.equal(points('tower-blue').length,8)

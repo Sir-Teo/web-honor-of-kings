@@ -52,7 +52,7 @@ async function run(){
         if(n===3)await press('#heroView')
         for(let i=1;i<=n;i++)await cast(i,n===3)
         await snap('ready'+n)
-        await p.evaluate(n=>window.sample=[0,.11,.385,.39][n],n)
+        await p.evaluate(n=>window.sample=[0,.11,.44,1.06][n],n)
         if(!touch)await p.keyboard.press('Space')
         else{
           const {x,y,width:w,height:h}=await p.locator('.staffPrompt img').boundingBox()
@@ -62,10 +62,10 @@ async function run(){
         await p.waitForFunction(clip=>state.clip===clip&&state.n===0,clip)
         assert.deepEqual(await p.evaluate(()=>state.meshes),[n===1?'Knife_van_01':'Knife_van_01b'])
         await snap(n)
-        await p.evaluate(()=>window.sample=.61)
-        await p.waitForFunction(()=>state.at>.60)
+        await p.evaluate(n=>window.sample=n===3?1.42:1.05,n)
+        await p.waitForFunction(n=>state.at>(n===3?1.41:1.04),n)
         if(n>1)assert.deepEqual(await p.evaluate(()=>state.meshes),[])
-        await p.evaluate(()=>window.sample=1)
+        await p.evaluate(()=>window.sample=1.6)
         await p.waitForFunction(()=>!state.clip)
       }
       await p.keyboard.press('Escape')

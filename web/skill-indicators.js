@@ -1,4 +1,4 @@
-import {shape,burst} from './aim.js'
+import {shape,burst,indicatorSlot} from './aim.js'
 import {bake,rangeLayer,paintLayer} from './range-layer.js'
 import {particleFrame} from './particle-frame.js'
 
@@ -17,7 +17,7 @@ export function skillRing(g){
   if(i.castError)return {kind:'error',radius:spec.reach}
   if(personal)return {kind:'filled',radius:personalRadius,age:g.time-i.previewAt}
   const targeted=common?u.common==='disrupt'||u.common==='smite':
-    id===109&&spec===shape(u.hero,1)||id===174&&spec===shape(u.hero,2)
+    indicatorSlot(id)!=null&&spec===shape(u.hero,indicatorSlot(id))
   return {kind:targeted||spec.kind==='area'?'range':'filled',radius:spec.reach}
 }
 

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gestureFrame} from '../web/gesture-guide.js'
-import {wheelDrag} from '../web/skill-wheel.js'
+import {pointerDrag,wheelDrag} from '../web/skill-wheel.js'
 
 const clips=JSON.parse(readFileSync('web/assets/gesture.json'))
 const sources=JSON.parse(readFileSync('web/assets/sources.json'))
@@ -25,6 +25,22 @@ test('all three gesture lessons use the APK frame counts, anchor offsets and sou
   assert.equal(second.x,42.44)
   assert.equal(second.y,-80.05)
   assert.deepEqual(clips.second.frames[0].slice(5,7),[89,-73])
+})
+
+test('only a visible cancel target needs a layout read and the hit test retains fractional pixels',()=>{
+  let reads=0
+  const target={getBoundingClientRect(){
+    reads++
+    return {left:10,top:20,width:40.4,height:40.4}
+  }}
+  const e={clientX:56.4,clientY:40.2}
+  assert.equal(pointerDrag(e,136,0,100,true,target).cancel,true)
+  assert.equal(pointerDrag(e,0,0,100,false,null).cancel,false)
+  assert.equal(reads,0)
+  assert.equal(pointerDrag(e,102,0,100,false,target).cancel,true)
+  assert.equal(reads,1)
+  e.clientX+=.1
+  assert.equal(pointerDrag(e,102,0,100,false,target).cancel,false)
 })
 
 test('the cancel demo reaches the actual cancel region for both touch modes across wheel sizes',()=>{

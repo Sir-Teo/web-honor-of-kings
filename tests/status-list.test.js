@@ -249,7 +249,14 @@ test('charge labels stay on the exact percentage boundary after fractional ticks
     else p.chargingAt=start
     const ticks=id===174?15:18
     for(let i=0;i<ticks;i++)g.time+=1/30
-    assert.equal(find(g,key).label,id===174?'Oak Bolt 90%':'Charge 40%')
+    assert.deepEqual(find(g,key).label,id===174?'Oak Bolt 90%':['Charge 40%','Auto in 2.4s'])
+    if(id===538){
+      assert.equal(find(g,key).timer,'40%')
+      g.time=start+1.5
+      assert.equal(find(g,key).timer,'1.5s')
+      g.time=start+2.999
+      assert.equal(find(g,key).timer,'0.1s')
+    }
     p.oak=p.chargingAt=null
     assert.equal(find(g,key),undefined)
   }

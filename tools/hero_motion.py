@@ -104,13 +104,13 @@ def record(key, data):
     return dict(key=key, sha256=hashlib.sha256(data).hexdigest())
 
 
-def movement_pairs(anim, clips):
-    """Read the stationary and moving leaves of simple one-shot MoveState trees."""
+def movement_pairs(anim, clips, include_loops=False):
+    """Read the stationary and moving leaves of simple MoveState trees."""
     names = dict(anim.m_TOS)
     for machine in anim.m_Controller.m_StateMachineArray:
         for ref in machine.data.m_StateConstantArray:
             state = ref.data
-            if state.m_Loop or state.m_Speed != 1:
+            if not include_loops and (state.m_Loop or state.m_Speed != 1):
                 continue
             for tree in state.m_BlendTreeConstantArray:
                 nodes = [n.data for n in tree.data.m_NodeArray]
@@ -149,6 +149,26 @@ def spear_directions(anim, clips):
     return directions
 
 
+def cloud_stride(anim, clips, entries):
+    pairs = dict(movement_pairs(anim, clips, include_loops=True))
+    assert pairs['Spell2_Run01'] == ['Idle01', 'Spell2_Run01']
+    assert pairs['Blend Tree'] == ['Idle01', 'Spell2']
+    assert pairs['Spell2_1'] == ['Idle01', 'Spell2_1']
+    def moving(state):
+        leaf, = [entry for pid, entry in entries
+                 if entry['state'] == state and clips[pid]['name'] == pairs[state][1]]
+        return leaf
+    intro, loop, finish = map(moving, ('Spell2_Run01', 'Blend Tree', 'Spell2_1'))
+    assert not intro['loop'] and loop['loop'] and not finish['loop']
+    assert intro['speed'] == finish['speed'] == 1
+    exit_to_loop, = [t for t in intro['exits'] if t['to'] == 'Blend Tree' and not t['conditions']]
+    assert exit_to_loop['offset'] == exit_to_loop['blend'] == 0
+    blend, = {round(t['blend'], 6) for _, state in entries if state['state'] in ('Run', 'Run01')
+              for t in state['exits'] if t['to'] == 'Spell2_Run01' and t['seconds']}
+    return dict(idle=pairs['Blend Tree'][0], intro=pairs['Spell2_Run01'][1], loop=pairs['Blend Tree'][1],
+                finish=pairs['Spell2_1'][1], exit=exit_to_loop['exitTime'], blend=blend, rate=round(loop['speed'], 6))
+
+
 def controller_timing(source, clips, controllers):
     """Read locomotion exits and the two-clip movement branches used during casts."""
     values, pairs, thunder = {}, {}, []
@@ -165,6 +185,7 @@ def controller_timing(source, clips, controllers):
         entries = list(states(anim))
         if hero == 538:
             directions = spear_directions(anim, clips)
+            stride = cloud_stride(anim, clips, entries)
             release, = [entry for pid,entry in entries
                         if entry['state']=='Spell2_2' and pid==4415555739285236243]
             assert not release['loop'] and release['speed']>0
@@ -184,7 +205,7 @@ def controller_timing(source, clips, controllers):
             thunder.append(rates)
             if hero == 'legacy':
                 continue
-        # Ying uses directional blends and a dedicated charge preview.
+        # Ying uses directional blends and a timed charge loop.
         branches = {} if hero == 538 else dict(movement_pairs(anim, clips))
         if branches:
             pairs[hero] = branches
@@ -196,7 +217,7 @@ def controller_timing(source, clips, controllers):
             values[f'{hero}-{origin}'] = dict(cycles=link['exitTime'], blend=link['blend'])
     return ''.join(f'export const {key}=' + json.dumps(value, separators=(',', ':'))+'\n'
                    for key, value in [('restTiming', values), ('movingCasts', pairs), ('spearDirections', directions), ('spearRunRates', runs),
-                                      ('cloudSpeed',cloud_speed), ('thunderRates', thunder)])
+                                      ('cloudSpeed',cloud_speed), ('cloudStride',stride), ('thunderRates', thunder)])
 
 
 def actor_frames():

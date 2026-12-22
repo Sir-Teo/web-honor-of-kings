@@ -23,6 +23,31 @@ function setup(id,hero=109){
   return {g,p,a,b}
 }
 
+// At these match times, adding 75 as a float lands just past tick 15365.
+test('active items accept a press on the tick the timer clears',()=>{
+  for(const id of [1239,11311,1141,1328,1341,1327,1161]){
+    const {g,p}=setup(id)
+    g.time=13115/30
+    assert.ok(useActive(g,p))
+    g.time=15364/30
+    assert.equal(useActive(g,p),false)
+    g.time=15365/30
+    assert.ok(useActive(g,p),'item '+id)
+  }
+})
+
+test('Moonguard releases Recall and Recovery after exactly 45 ticks',()=>{
+  const {g,p}=setup(1239)
+  g.time=15320/30
+  assert.ok(useActive(g,p))
+  g.time=15364/30
+  assert.equal(g.canRecover(p),false)
+  assert.equal(g.canRecall(p),false)
+  g.time=15365/30
+  assert.ok(g.canRecover(p))
+  assert.ok(g.toggleRecall(p))
+})
+
 test('Pearl upgrades credit both parts and keep the original ability cooldown',()=>{
   for(const [base,upgrade,price] of [[11311,1157,340],[1141,1156,420],[1328,1350,370],[1341,1351,360]]){
     const {g,p}=setup(base)

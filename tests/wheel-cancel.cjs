@@ -15,6 +15,16 @@ async function run(){
       const body=(await response.text()).replaceAll('now=performance.now()','now=window.dwell')
       await route.fulfill({response,body})
     })
+    // Pointer events carry the sample time. A delayed release can arrive
+    // after the frame that lit the red cancel target.
+    await p.addInitScript(()=>{
+      for(const type of ['pointermove','pointerup']){
+        window.addEventListener(type,e=>{
+          const value=type==='pointerup'&&window.releaseAt!=null?window.releaseAt:window.dwell
+          if(value!=null)Object.defineProperty(e,'timeStamp',{value})
+        },true)
+      }
+    })
     const time=t=>p.evaluate(t=>window.dwell=t,t)
     const center=async selector=>{
       const b=await p.locator(selector).boundingBox()
@@ -35,6 +45,7 @@ async function run(){
       await p.mouse.down()
       await p.mouse.move(b.x,b.y)
       await p.waitForSelector('.gestureTarget.waiting')
+      await p.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.querySelector('.gestureSkill img')).scale)-.85)<.001)
       assert.equal(await p.innerText('.gestureHint'),'Hold to cancel')
     }
     await drag()
@@ -50,7 +61,7 @@ async function run(){
     assert.equal((await saved()).cancelDelay,99)
     await p.reload()
     await p.tap('#play')
-    await p.tap('.roster button:nth-child(10)')
+    await p.tap('.roster button:has-text("Wang Zhaojun")')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
       Match.prototype.tick=function(dt){
@@ -92,9 +103,13 @@ async function run(){
       await p.waitForSelector('#skillWheel:not(.active):not(.waiting)')
       await touch('touchMove',140)
       await p.waitForSelector('#skillWheel.waiting')
-      await time(599)
+      await p.evaluate(()=>window.releaseAt=599)
+      await time(605)
+      await p.waitForSelector('#skillWheel.active')
       await touch('touchEnd')
       await p.waitForSelector('.spell.s0.cool')
+      // The cooldown starts on input. Scouting begins at the release event.
+      await p.waitForFunction(()=>!game.player.iceCast&&game.scouts.length>0)
       assert.equal(await p.evaluate(()=>game.scouts.length),1)
     }
     assert.deepEqual(errors,[])

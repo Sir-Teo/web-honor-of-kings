@@ -36,8 +36,10 @@ test('The two waves surface at the same speed in combat and the shorter hero pre
   }
   for(const duration of [5,1.3]){
     assert.equal(above(0,duration),0)
-    const partial=above(2/30,duration),full=above(.4,duration)
-    assert.ok(partial>0&&partial<full)
+    const first=above(1/30,duration),partial=above(2/30,duration),full=above(.6,duration)
+    assert.ok(first>0&&first<partial&&partial<full)
+    assert.equal(arenaFrame(0,duration),1)
+    assert.equal(arenaFrame(.6,duration),19)
     mesh.computeBoundingBox()
     assert.ok(Math.abs(mesh.boundingBox.max.z-6)<.2)
     assert.ok(above(duration-.1,duration)<full)

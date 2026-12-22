@@ -125,3 +125,113 @@ test('attack-move preview preserves a distant lock, tracks reach and excludes fo
   assert.equal(g.input.focus,first)
   assert.equal(p.lastStrike.target,first)
 })
+
+function tracking(id,mode='basic'){
+  const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false,target:'near'})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  const {player:p,input}=g,hero=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(hero,{x:52,y:50})
+  const target=x=>g.add(1,'minion',{x,y:50},5000,1,2)
+  const a=target(51),b=target(51.5)
+  Object.assign(input,{attack:true,attackMode:mode,hover:a})
+  return {g,p,input,a,b,hero,tick:()=>g.tick(1/30),marker:()=>targetMarker(g,g.lockedTarget())}
+}
+
+for(const {id} of heroes)test('held '+id+' follows the strike through contact, then previews the next hover',()=>{
+  const {g,p,input,a,b,tick,marker}=tracking(id)
+  g.sample=()=>false
+  tick()
+  const m=p.swingMotion
+  assert.equal(p.lastStrike.target,a)
+  input.hover=b
+  for(let i=0;i<30;i++){
+    tick()
+    assert.equal(input.focus,b)
+    assert.equal(marker().target,a)
+    if(m.fired!=null||m.landed!=null)break
+  }
+  assert.ok(m.fired!=null||m.landed!=null)
+  tick()
+  assert.equal(marker().target,b)
+})
+
+test('a slowed tap outlives the short marker timeout through the actual contact sample',()=>{
+  const {g,p,input,a,b,tick,marker}=tracking(114)
+  p.baseSpeed=-60
+  tick()
+  const {contact}=p.swingMotion
+  assert.ok(contact>p.lastStrike.until)
+  Object.assign(input,{attack:false,attackMode:null,hover:b})
+  while(g.time<contact-1e-8){
+    tick()
+    assert.equal(marker().target,a)
+  }
+  assert.equal(p.swingMotion.landed,g.time)
+  tick()
+  assert.equal(marker().target,b)
+})
+
+test('a held last hit pins its own ring under a hero lock and honors changed intent and vision',()=>{
+  const {g,p,input,a,b,hero,tick,marker}=tracking(166,'minion')
+  g.lockHero(hero)
+  tick()
+  input.hover=b
+  tick()
+  assert.equal(marker().target,hero)
+  assert.equal(marker().engagement.target,a)
+  assert.equal(input.focus,b)
+  input.precision={target:b}
+  assert.equal(marker().target,b)
+  input.precision=null
+  a.x=95
+  assert.equal(marker().engagement.target,b)
+  tick()
+  assert.equal(p.lastStrike,null)
+  a.x=51
+  assert.equal(marker().engagement.target,b)
+  g.stopAttacks()
+  assert.equal(marker().engagement,undefined)
+})
+
+test('switching filters drops incompatible hover, focus and strike markers immediately',()=>{
+  const {g,input,a,hero,tick,marker}=tracking(166)
+  tick()
+  assert.equal(marker().target,a)
+  input.attackMode='hero'
+  assert.equal(marker(),undefined)
+  input.hover=hero
+  assert.equal(marker().target,hero)
+  input.attackMode='tower'
+  assert.equal(marker(),undefined)
+  const tower=g.defenses.find(d=>d.team&&d.tier===1)
+  input.hover=tower
+  assert.equal(marker().target,tower)
+  input.attackMode='minion'
+  input.focus=null
+  g.player.lastStrike=null
+  assert.equal(marker(),undefined)
+  input.hover=Object.assign(g.camps[0],{hp:g.camps[0].max})
+  assert.equal(marker().target,g.camps[0])
+})
+
+for(const id of [174,152])test('held '+id+' keeps one ring through every hand release',()=>{
+  const {p,input,a,b,tick,marker}=tracking(id)
+  if(id===174)p.nextBolt=1
+  else p.hits=2
+  tick()
+  const m=p.swingMotion
+  assert.ok(m.first<m.contact)
+  input.hover=b
+  const releases=new Set()
+  for(let i=0;i<30;i++){
+    assert.equal(marker().target,a)
+    if(m.released!=null)releases.add(m.released)
+    if(m.released===m.contact)break
+    tick()
+  }
+  assert.deepEqual([...releases],id===174?[m.first,m.contact]:[m.first,m.middle,m.contact])
+  tick()
+  assert.equal(marker().target,b)
+})

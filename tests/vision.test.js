@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {brush,brushEdge,visibleDouble} from '../web/vision.js'
+import {brush,brushEdge,frameSight,inSight,radius,visibleDouble} from '../web/vision.js'
+import {fountains,fountainRadius} from '../web/assets/terrain/fountain.js'
 
 function duel(id=109){
   const g=new Match(heroes.find(h=>h.id===id)),[p,ally,,,,e]=g.heroes
@@ -293,4 +294,95 @@ test('the outer edge of tower vision neither reveals stealth nor attracts fire',
   assert.ok(t.focus===e)
   t.hp=0
   assert.equal(g.concealed(e,0),true)
+})
+
+test('frame sight draws the same circles it queries and expires dead observers and scouts on refresh',()=>{
+  const {g,p,e}=duel(),sight=frameSight(g)
+  const m=g.add(0,'minion',{x:50,y:20},1000,0,2)
+  Object.assign(p,{x:70,y:70})
+  g.scout(p,{x:54,y:54},2,1)
+  g.scout(e,{x:36,y:36},4,3)
+  g.units=[p,m,e]
+  const circles=()=>{
+    const rows=[]
+    sight.each((...args)=>rows.push(args))
+    return rows
+  }
+  const source=(u,r)=>[u.x,u.y,r]
+  const edge={x:m.x+radius(m),y:m.y}
+  sight.refresh(0)
+  assert.deepEqual(circles(),[source(fountains[0],fountainRadius),source(p,radius(p)),source(m,radius(m)),[54,54,2]])
+  assert.ok(sight.sees(edge))
+  assert.ok(!sight.sees({x:edge.x+1e-8,y:edge.y}))
+  assert.ok(sight.sees({x:56,y:54}))
+  m.hp=0
+  p.x=24
+  g.time=1
+  assert.ok(!inSight(g,edge,0))
+  sight.refresh(0)
+  assert.deepEqual(circles(),[source(fountains[0],fountainRadius),source(p,radius(p))])
+  assert.ok(!sight.sees(edge))
+  assert.ok(!sight.sees({x:56,y:54}))
+  sight.refresh(1)
+  assert.deepEqual(circles(),[source(fountains[1],fountainRadius),source(e,radius(e)),[36,36,4]])
+})
+
+test('field and live targeting agree on fog, brush, stealth and exposure for both teams',()=>{
+  const {g,e,p,ally}=duel(),sight=frameSight(g)
+  g.spawnWave()
+  const compare=()=>{
+    for(const team of [0,1]){
+      sight.refresh(team)
+      for(const u of g.units){
+        assert.equal(sight.sees(u),inSight(g,u,team))
+        assert.equal(g.concealed(u,team,sight),g.concealed(u,team))
+      }
+    }
+  }
+  compare()
+  e.exposed=1
+  compare()
+  p.x=75
+  compare()
+  g.scout(p,e,3,2)
+  compare()
+  e.hiddenUntil=2
+  compare()
+  e.revealed=1
+  compare()
+  g.time=2
+  Object.assign(ally,{x:41,y:45})
+  compare()
+  ally.hp=0
+  compare()
+})
+
+test('fog revisions track exact circle changes between draws, including within a paused tick',()=>{
+  const {g,p}=duel(),sight=frameSight(g)
+  const revision=()=>{sight.refresh(0);return sight.revision}
+  g.units=[p]
+  const first=revision()
+  assert.equal(revision(),first)
+  p.x+=1e-7
+  assert.equal(revision(),first+1)
+  assert.equal(revision(),first+1)
+  g.scout(p,{x:85,y:66},2,1)
+  assert.equal(revision(),first+2)
+  g.time=1
+  assert.equal(revision(),first+3)
+  p.hp=0
+  assert.equal(revision(),first+4)
+})
+
+test('attackers supply ordinary sight without bypassing brush, stealth or a dead observer',()=>{
+  const {g,p,e}=duel()
+  g.units=[p,e]
+  assert.ok(g.concealed(e,p.team,null,p))
+  Object.assign(e,{x:p.x+1,y:p.y})
+  assert.ok(!g.concealed(e,p.team,null,p))
+  e.hiddenUntil=2
+  assert.ok(g.concealed(e,p.team,null,p))
+  e.hiddenUntil=0
+  p.hp=0
+  assert.ok(g.concealed(e,p.team,null,p))
 })

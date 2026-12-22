@@ -1,7 +1,81 @@
+import {attackControls} from './assets/attack-controls.js'
 import {wheelControls} from './assets/wheel-controls.js'
+import {skillPress,skillRecast,skillCursor as cursor} from './assets/skill-controls.js'
+import {skillAnchors} from './assets/skill-anchors.js'
+
+// Keep the height-matched native position inside the safe area. Bound the
+// size by the skill sockets on portrait phones and wide desktop layouts.
+export const castStyle=[
+  '--recast-inset:'+50*(1-skillRecast.diameter/skillRecast.face)+'%',
+  '--cancel-size:clamp(44px,calc(var(--safe-height) * '+cursor.cancel/cursor.height+'),calc(var(--b) * '+cursor.cancel/skillAnchors.diameter+'))',
+  '--cancel-center:calc(var(--safe-height) * '+cursor.right/cursor.height+')',
+  '--cancel-y:'+100*cursor.top/cursor.height+'%',
+  '--thumb:'+100*cursor.thumb/cursor.size+'%',
+  '--edge-width:'+100*cursor.edge[0]/cursor.size+'%',
+  '--edge-height:'+100*cursor.edge[1]/cursor.size+'%'
+].join(';')
+
+// Multiply the sprite channels by Unity's Image.color without losing the
+// dark bevel or the translucent ridges in the source texture.
+function tint(name,[r,g,b]){
+  return `<filter id="cast-${name}" color-interpolation-filters="sRGB"><feColorMatrix values="
+    ${r/255} 0 0 0 0
+    0 ${g/255} 0 0 0
+    0 0 ${b/255} 0 0
+    0 0 0 1 0"/></filter>`
+}
+export const castFilters=`<svg width="0" height="0" aria-hidden="true"><defs>
+  ${tint('normal',cursor.normal)}${tint('active',cursor.active)}
+</defs></svg>`
+
+// Animate Present independently of the pointer region, skill upgrade and
+// keyboard label. A short tap still plays the full release clip.
+export function skillPresentation(button){
+  const {pressed,frames,rate}=skillPress
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let animation
+  return down=>{
+    animation?.cancel()
+    animation=null
+    if(down==null||reduced.matches)return
+    const scales=down?[1,pressed]:[pressed,1]
+    animation=button.animate(scales.map(scale=>({'--skill-scale':String(scale)})),
+      {duration:1000*frames/rate,fill:down?'forwards':'none'})
+  }
+}
+
+export function skillFeedback(signal){
+  const owners=new Map(),animations=new Map()
+  function play(button,down){
+    if(!animations.has(button))animations.set(button,skillPresentation(button))
+    animations.get(button)(down)
+  }
+  function press(button,id){
+    owners.set(id,button)
+    play(button,true)
+  }
+  function release(id){
+    const button=owners.get(id)
+    if(!button)return
+    owners.delete(id)
+    tap(button)
+  }
+  function clear(){
+    owners.clear()
+    for(const reset of animations.values())reset()
+    animations.clear()
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    window.addEventListener(event,e=>release(e.pointerId),{capture:true,signal})
+  signal.addEventListener('abort',clear,{once:true})
+  function tap(button){
+    if(![...owners.values()].includes(button))play(button,false)
+  }
+  return {press,release,tap,clear}
+}
 
 const presets={quick:78,normal:110,precise:155}
-export const wheelModes=[...Object.keys(presets),'custom']
+const wheelModes=[...Object.keys(presets),'custom']
 export const validMode=mode=>wheelModes.includes(mode)
 export const radiusPercent=value=>Number.isInteger(value)&&value>=65&&value<=175?value:presets.normal
 
@@ -24,21 +98,56 @@ export function wheelOrigin(settings,id){
   return validOrigin(settings.wheelOrigin)?settings.wheelOrigin:'finger'
 }
 
-// The tap threshold always starts at contact, even when a player presses
-// the edge of a fixed button. Only aiming and edge cancellation use its center.
+// Preserve both the initial contact and the center of a fixed wheel.
 export function wheelStart(e,rect,origin){
   return {startX:e.clientX,startY:e.clientY,
     x:origin==='fixed'?rect.left+rect.width/2:e.clientX,
     y:origin==='fixed'?rect.top+rect.height/2:e.clientY}
 }
-export function movedFromPress(e,start){
-  return Math.hypot(e.clientX-start.startX,e.clientY-start.startY)>dragThreshold
+// A release back inside the buffer is a smart tap, even after a long
+// swipe. A stationary press on the rim must also remain a tap.
+export function movedFromPress(e,start,buffer=attackControls.buffer.preset){
+  const radius=dragThreshold*buffer/attackControls.buffer.preset
+  return Math.hypot(e.clientX-start.startX,e.clientY-start.startY)>radius&&
+    (start.x===start.startX&&start.y===start.startY||Math.hypot(e.clientX-start.x,e.clientY-start.y)>radius)
 }
 
 // The APK stores one lower-left quarter of each circular control.
 export const wheelSkin=name=>`<span class="wheelSkin ${name}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`
-export const dragThreshold=10
+const dragThreshold=10
 export const edgeRatio=1.35
+
+// The APK names both modes and the skills that benefit. The response
+// curve is a browser calibration. Use angular displacement from the
+// starting heading, so repeated pointer events never accumulate drift.
+const fineLimit=1-Math.cos(Math.PI/12)
+export function minimapWheel(hero,slot,mode){
+  const skills=wheelControls.minimapAim.skills[hero.id]
+  if(mode==='direct'||!skills?.includes(slot===hero.skills.length-1?'ultimate':slot+1))return
+  let previous,anchor
+  return (drag,holdingMap)=>{
+    if(!drag.fraction||drag.cancel){
+      previous=anchor=null
+      return drag
+    }
+    // Either finger can arrive first. Keep the chosen heading if the map
+    // finger lifts before the cast finger. Returning to the buffer resets it.
+    if(!anchor&&holdingMap)anchor=previous||drag
+    if(!anchor)return previous=drag
+    const length=Math.hypot(drag.x,drag.y)
+    const scale=length/Math.hypot(anchor.x,anchor.y)
+    const x=anchor.x*scale,y=anchor.y*scale
+    const turn=1-(drag.x*x+drag.y*y)/(length*length)
+    if(turn>=fineLimit)return anchor=drag
+    // A small correction travels one third as far. Blend back to direct
+    // steering by 15 degrees and preserve the physical thumb radius.
+    const t=Math.max(0,turn/fineLimit)
+    const gain=(1+2*t*t*(3-2*t))/3
+    const dx=x+(drag.x-x)*gain,dy=y+(drag.y-y)*gain
+    const k=length/Math.hypot(dx,dy)
+    return {...drag,x:dx*k,y:dy*k}
+  }
+}
 
 export function cancelDelay(ms){
   return Number.isInteger(ms)&&ms>=wheelControls.minimum&&ms<=wheelControls.maximum?ms:0
@@ -58,6 +167,15 @@ export function cancelGuard(ms){
       return deadline==null?'':now<deadline?'waiting':'active'
     }
   }
+}
+
+// Use the displayed, fractional CSS size in both the guide and battle.
+// Dragging past the wheel never needs to measure the hidden Cancel button.
+export function pointerDrag(e,x,y,radius,edge,target){
+  if(edge||!target)return wheelDrag(x,y,radius,edge,Infinity,0)
+  const {left,top,width,height}=target.getBoundingClientRect()
+  const distance=Math.hypot(e.clientX-left-width/2,e.clientY-top-height/2)
+  return wheelDrag(x,y,radius,edge,distance,width)
 }
 
 export function wheelDrag(x,y,radius,edge,cancelDistance,cancelWidth){

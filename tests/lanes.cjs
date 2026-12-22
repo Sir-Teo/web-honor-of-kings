@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -12,6 +12,7 @@ async function main(){
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await p.waitForSelector('.roster')
       const choose=()=>hasTouch?press('#lanePick'):p.keyboard.press('l')
       await choose()
       await press('[data-position="mid"]')

@@ -1,4 +1,5 @@
 import {secondsLeft} from './match-clock.js'
+import {skillForm,reportTitle} from './skill-form.js'
 import {art,skillImage} from './heroes.js'
 import {items,wealth} from './equipment.js'
 import {respawnSeconds} from './respawn.js'
@@ -9,7 +10,7 @@ import {time} from './match-ui.js'
 import {reportUnit} from './skill-preview.js'
 import {basePower} from './strikes.js'
 import {defense} from './mitigation.js'
-import {actives} from './active-items.js'
+import {actives} from './item-skills.js'
 import {roamCooldown} from './roaming.js'
 
 // HeroValueInfo uses this order on both sides. Rebuild public stats from
@@ -32,9 +33,11 @@ export function itemTimer(g,u,item){
 
 function field(root,selector){
   const node=root.querySelector(selector)
+  let last
   return value=>{
-    const text=String(value)
-    if(node.textContent!==text)node.textContent=text
+    if(value===last)return
+    last=value
+    node.textContent=value
   }
 }
 
@@ -59,10 +62,11 @@ function row(panel,g,u){
   const level=field(hero,'.livePortrait b'),revive=field(hero,'.livePortrait em')
   const counters=[1,2,3,4].map(n=>field(hero,`.liveStats span:nth-of-type(${n}) b`))
   const common=field(hero,'.liveSlots span:first-child b'),ult=field(hero,'.liveSlots span:nth-child(2) b')
+  const ultIcon=hero.querySelector('.liveSlots span:nth-child(2) img')
   const slots=[...hero.querySelectorAll('i img')],bag=[]
   const cooldowns=slots.map((_,i)=>field(hero,`.liveSlots i:nth-of-type(${i+1}) b`))
   const values=labels.map((_,i)=>field(hero,`.liveValues span:nth-child(${i+1}) b`))
-  let build
+  let build,shownForm
   return stats=>{
     level(u.level)
     revive(u.hp?'':Math.max(1,respawnSeconds(u.deadUntil,g.time)))
@@ -71,6 +75,13 @@ function row(panel,g,u){
     if(u.team===g.player.team){
       common(secondsLeft(u.commonReady,g.time)||'')
       const {state,seconds}=allyState(g,u)
+      const form=state==='active'?skillForm(u,2,g.time):undefined
+      if(form!==shownForm){
+        if(form?.icon!==shownForm?.icon)ultIcon.setAttribute('src',skillImage(u.hero,2,form))
+        ultIcon.setAttribute('alt',form?reportTitle(u.hero,2,form)+' · Active':'Ultimate')
+        ultIcon.parentElement.classList.toggle('recast',!!form)
+        shownForm=form
+      }
       ult(state==='cooldown'?seconds:state==='locked'?'–':state==='mana'?'MP':'')
     }else{
       // Enemy timers are only the estimates explicitly marked in Signals.
@@ -111,91 +122,54 @@ function team(panel,g,t){
     <em></em>
   </header>`
   const rows=g.heroes.filter(u=>u.team===t).map(u=>row(panel,g,u))
+  let lastGold
   const score=field(panel,'header em'),gold=field(panel,'header span:last-of-type b')
   const bosses=field(panel,'header span:first-of-type b'),towers=field(panel,'header span:nth-of-type(2) b')
   return stats=>{
     score(g.score[t])
-    bosses(g.objectives.filter(o=>o.team===t&&riverObjective(o.name)).length)
-    towers(g.defenses.filter(d=>d.kind==='tower'&&d.team!==t&&!d.hp).length)
-    gold(rows.reduce((sum,update)=>sum+update(stats),0).toLocaleString('en-US'))
+    let taken=0,fallen=0,total=0
+    for(const o of g.objectives)if(o.team===t&&riverObjective(o.name))taken++
+    for(const d of g.defenses)if(d.kind==='tower'&&d.team!==t&&!d.hp)fallen++
+    bosses(taken)
+    towers(fallen)
+    for(const update of rows)total+=update(stats)
+    if(lastGold!==total){
+      lastGold=total
+      gold(total.toLocaleString('en-US'))
+    }
   }
 }
 
 // Build once on demand. The read-only layer never takes focus or the
 // movement pointer. A second finger can switch views while walking.
-export function liveScore(button,g,signal,openReport){
+export function liveScore(button,g){
   const layer=document.createElement('aside')
   layer.id='liveScore'
   layer.hidden=true
   layer.setAttribute('aria-label','Live scoreboard')
   button.after(layer)
-  let owner=null,timer,refresh,suppressClick=false,stats=false,origin
-  function switchView(showStats){
-    if(owner===null||stats===showStats)return
-    stats=showStats
-    if(!layer.hidden)refresh()
-  }
-  function show(){
+  let refresh,keyboard,stats
+  function show(byKey,values){
+    keyboard=byKey
+    stats=values
     if(!refresh){
       layer.innerHTML='<div><section></section><section></section><footer><time></time> · <span></span></footer></div>'
       const teams=[...layer.querySelectorAll('section')].map((panel,i)=>team(panel,g,i))
       const clock=field(layer,'time'),hint=field(layer,'footer span')
       refresh=()=>{
         clock(time(g.time))
-        hint(owner==='Tab'?(stats?'Release Shift for equipment':'Hold Shift for stats'):
+        hint(keyboard?(stats?'Release Shift for equipment':'Hold Shift for stats'):
           (stats?'Slide up for equipment':'Slide down for stats'))
         if(layer.classList.contains('showValues')!==stats)layer.classList.toggle('showValues',stats)
         for(const update of teams)update(stats)
       }
     }
-    if(owner!=='Tab')suppressClick=true
     refresh()
     layer.hidden=false
   }
-  function start(id){
-    if(owner!==null)return
-    owner=id
-    timer=setTimeout(show,200)
-  }
-  function close(){
-    clearTimeout(timer)
-    owner=null
-    stats=false
-    layer.hidden=true
-  }
-  button.onclick=e=>{if(owner===null&&(!suppressClick||!e.detail))openReport()}
-  button.onpointerdown=e=>{
-    if(e.button!==0||owner!==null)return
-    suppressClick=false
-    origin=e.clientY
-    button.setPointerCapture(e.pointerId)
-    start(e.pointerId)
-  }
-  button.onpointermove=e=>{
-    if(e.pointerId!==owner)return
-    if(e.clientY-origin>34)switchView(true)
-    if(e.clientY-origin<15)switchView(false)
-  }
-  for(const type of ['pointerup','pointercancel','lostpointercapture']){
-    button.addEventListener(type,e=>{
-      if(owner!==e.pointerId)return
-      // A non-primary touch won't generate the compatibility click.
-      const tap=type==='pointerup'&&layer.hidden&&!e.isPrimary&&e.pointerType==='touch'
-      close()
-      if(tap)openReport()
-    },{signal})
-  }
-  signal.addEventListener('abort',close,{once:true})
   return {
-    press(shift){start('Tab');if(owner==='Tab')switchView(shift)},
-    shift(down){if(owner==='Tab')switchView(down)},
-    release(){
-      if(owner!=='Tab')return
-      const quick=layer.hidden
-      close()
-      if(quick)openReport()
-    },
-    close,
+    show,
+    close(){layer.hidden=true},
     update(){if(!layer.hidden)refresh()}
   }
 }

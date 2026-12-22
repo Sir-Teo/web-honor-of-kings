@@ -17,7 +17,9 @@ export const qiaoActions={
     "warning": 66,
     "radius": 2400,
     "delay": 300,
-    "active": 200
+    "active": 200,
+    "bloom": 100,
+    "lifetime": 2000
   },
   "storm": {
     "release": 66,
@@ -44,6 +46,10 @@ export const qiaoActions={
     {
       "key": "1b4718ab69538477",
       "sha256": "c32344a938cdc4474c98232f698c683121870b3b1cbdcb5c290d298d9e0f0652"
+    },
+    {
+      "key": "18fa43f3ea265fc7",
+      "sha256": "b66d072f26a600c8415210207e93c4ac07330bfa48eb90bdfda3426c82cdb671"
     },
     {
       "key": "dfba54df2d1c4b51",

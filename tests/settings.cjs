@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
     for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
       const hasTouch=width<1000
@@ -44,11 +44,19 @@ async function main(){
       await p.fill('[name=voiceVolume]','14')
       await p.fill('[name=announcerVolume]','33')
       await press('form.settings > [type=button]')
+      await p.waitForSelector('form.settings',{state:'detached'})
       assert.deepEqual(await saved(),before)
       await press('#settings')
+      await p.waitForSelector('dialog[open] form.settings')
       assert.equal(await p.inputValue('[name=voiceVolume]'),'100')
       assert.equal(await p.inputValue('[name=announcerVolume]'),'100')
       await press(link('Skills'))
+      const minimap=p.locator('[name=minimapAim]')
+      assert.equal(await minimap.getAttribute('aria-valuetext'),'New Version')
+      await minimap.press('End')
+      assert.equal(await minimap.getAttribute('aria-valuetext'),'Old Version')
+      assert.ok(await minimap.evaluate(el=>[...el.nextElementSibling.children].every(l=>l.scrollWidth<=l.clientWidth+1)))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/minimap-setting-'+width+'.jpg'})
       assert.equal(await p.isChecked('[name=aimInset]'),true)
       await press('[name=aimInset]')
       await press(link('Audio'))
@@ -61,6 +69,7 @@ async function main(){
       await p.reload()
       await press('#settings')
       assert.equal(await p.isChecked('[name=aimInset]'),false)
+      assert.equal(await minimap.getAttribute('aria-valuetext'),'Old Version')
       const gains=await p.evaluate(async()=>{
         const {sound,stopSounds}=await import('./audio.js')
         stopSounds()
@@ -86,6 +95,9 @@ async function main(){
       assert.equal(await p.isChecked('[name=aimInset]'),false)
       await press('[name=aimInset]')
       assert.equal((await saved()).aimInset,true)
+      assert.equal(await minimap.getAttribute('aria-valuetext'),'Old Version')
+      await minimap.press('Home')
+      assert.equal((await saved()).minimapAim,'stable')
       await press(link('Attack'))
       await verify('Attack')
       await press('[data-mode=basic]')

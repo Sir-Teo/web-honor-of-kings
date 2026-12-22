@@ -94,6 +94,34 @@ async function run(){
       assert.match(await p.textContent(swap),/Free switch/)
       await press(swap)
       assert.equal(await p.evaluate(()=>game.player.boots),1421)
+
+      // Cross the same threshold in each direction without replacing
+      // the card. Other disabled buttons must not receive redundant writes.
+      await p.evaluate(()=>{game.settings.autoBuy=false})
+      await press('.equipment nav button:has-text("Physical")')
+      for(const mode of ['classic','compact','detailed']){
+        if(mode!=='classic'){
+          await press('#shopLayout')
+          await press('#shopLayouts [data-layout='+mode+']')
+        }
+        const card='.goods [data-'+(mode==='classic'?'buy':'look')+']:has(img[src$="/1111.png"])'
+        const saving=()=>p.locator(card).evaluate(b=>b.disabled||b.classList.contains('saving'))
+        const setGold=gold=>p.evaluate(value=>{game.player.gold=value;advance()},gold)
+        await setGold(260)
+        assert.ok(await saving())
+        await p.locator(card).evaluate(b=>{
+          window.card=b
+          window.writes=0
+          new MutationObserver(rows=>writes+=rows.length).observe(b,{attributeFilter:['disabled','class']})
+        })
+        await setGold(265)
+        assert.equal(await p.evaluate(()=>writes),0)
+        await setGold(275)
+        assert.ok(!await saving())
+        await setGold(240)
+        assert.ok(await saving())
+        assert.ok(await p.locator(card).evaluate(b=>b===window.card))
+      }
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,height,'5v5 live movement, recipe income, purchase, presets, suspend and resume OK')

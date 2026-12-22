@@ -471,3 +471,21 @@ test('shots keep launch power across growth steps and ignore armor on impact',as
   g.defend(tower)
   assert.equal(Math.round(g.shots.at(-1).damage),862)
 })
+
+test('new tower focus prefers troops, keeps spawn order on ties and skips invalid targets',()=>{
+  for(const skip of ['none','first','both']){
+    const {g,p,tower,minion}=push()
+    const {x,y}=tower
+    Object.assign(p,{x,y})
+    Object.assign(minion,{x:x+3,y:y+4})
+    const second=g.add(0,'minion',{x:x-3,y:y-4},2000,0,2)
+    g.add(0,'minion',{x:x+4,y:y+4},2000,0,2)
+    if(skip!=='none')minion.untargetableUntil=1
+    if(skip==='both')second.hp=0
+    tower.range=5
+    g.defend(tower)
+    const target=skip==='none'?minion:skip==='first'?second:p
+    assert.equal(tower.focus,target)
+    assert.equal(g.shots[0].v,target)
+  }
+})

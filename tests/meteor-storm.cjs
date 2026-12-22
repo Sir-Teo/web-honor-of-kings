@@ -63,10 +63,20 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.readyStorm&&window.game)
-      await p.evaluate(()=>{game.cast(game.player,2);step(7)})
+      await p.evaluate(()=>{
+        window.orbitPetals=0
+        const draw=CanvasRenderingContext2D.prototype.drawImage
+        CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+          if(image.src?.endsWith('/assets/petals.png')&&args[2]===32)window.orbitPetals++
+          return draw.call(this,image,...args)
+        }
+        game.cast(game.player,2)
+        step(7)
+      })
       await p.waitForFunction(()=>drawn===game.time)
       if(!reduced){
         await p.waitForFunction(()=>!!star('tuowei_piaodai (1)'))
+        await p.waitForFunction(()=>orbitPetals>=16)
         await capture('flight')
         const result=await p.evaluate(()=>{
           const m=star('tuowei_piaodai (1)')
@@ -87,6 +97,8 @@ async function run(){
         await capture('impact')
       }else{
         assert.ok(await p.evaluate(()=>!star('tuowei_piaodai (1)')&&!star('liuxing_guang')))
+        assert.equal(await p.evaluate(()=>orbitPetals),0)
+        assert.equal(await p.evaluate(()=>star('huazhen_xjj_02_1').rotation.y),0)
         await p.evaluate(()=>step(7))
         await p.waitForFunction(()=>!!star('dishang_guang'))
         assert.ok(await p.evaluate(()=>!star('dimian_baozhaguang_dimian02')))
@@ -94,8 +106,27 @@ async function run(){
       await p.evaluate(()=>step(210))
       await p.waitForFunction(()=>drawn===game.time)
       assert.ok(await p.evaluate(()=>['tuowei_piaodai (1)','liuxing_guang','dishang_guang','dimian_baozhaguang_dimian02'].every(k=>!star(k))))
+      // The flower opens before the hit. A hostile telegraph has a red
+      // border which survives the first contact, even in reduced motion.
+      assert.ok(await p.evaluate(()=>game.cast(game.player,1,{x:1,y:0,distance:4})))
+      const state=async n=>{
+        await p.evaluate(n=>step(n),n)
+        await p.waitForFunction(()=>drawn===game.time)
+        return p.evaluate(()=>['yuanhuan_a_0009_1','xuanzeyuanhuan_van_004_01','dishang_fazhen',
+          'other_bo_33','dishang_huaban'].map(key=>!!star(key)))
+      }
+      assert.deepEqual(await state(10),[true,false,false,false,!reduced])
+      await capture('wind')
+      // Use the same world point to compare opposing team colors.
+      await p.evaluate(()=>game.fx.find(f=>f.kind==='whirlwind').team=1-game.player.team)
+      assert.deepEqual(await state(5),[true,true,true,false,!reduced])
+      await capture('warning')
+      assert.deepEqual(await state(8),[false,true,true,true,!reduced])
+      await capture('lift')
+      assert.deepEqual(await state(30),[false,false,true,false,false])
+      assert.deepEqual(await state(20),[false,false,false,false,false])
       assert.deepEqual(errors,[])
-      console.log(width,height,canvas?'Canvas':'WebGL',reduced?'reduced':'normal','Meteor Storm passed')
+      console.log(width,height,canvas?'Canvas':'WebGL',reduced?'reduced':'normal','Meteor Storm and Honeysweet Breeze passed')
       await p.close()
     }
   }finally{await browser.close()}

@@ -1,6 +1,6 @@
 import {skillOrder} from './skill-order.js'
 import {selectedSpell} from './common.js'
-import {buildFor,items,indexOf} from './equipment.js'
+import {buildFor,items,indexOf,validBuild} from './equipment.js'
 import {pageFor} from './arcana.js'
 
 export const loadoutCount=3
@@ -38,7 +38,7 @@ export function applyLoadout(hero,settings,pages,active){
     else settings[key][id]=Array.isArray(value)?value.slice():value
   }
   settings.loadouts??={}
-  settings.loadouts[id]={active,slots:pages.map((page,i)=>i===active?null:page)}
+  settings.loadouts[id]={active,slots:pages.map((page,i)=>i===active?null:structuredClone(page))}
   return true
 }
 
@@ -51,8 +51,9 @@ export function copiedBuild(hero,bag,page){
     const item=items[indexOf(id)]
     return item.stats.move?'boots':item.jungle||item.roam?'role':null
   }
-  const spell=bag.some(i=>items[i].jungle)?'smite':spellFor(hero,page)
-  const old=buildFor(hero,page.builds,spellFor(hero,page))
+  const selected=spellFor(hero,page)
+  const spell=bag.some(i=>items[i].jungle)?'smite':selected
+  const old=buildFor(hero,page.builds,selected)
   const remaining=old.slice()
   for(const id of ids){
     const i=remaining.indexOf(id)
@@ -60,10 +61,11 @@ export function copiedBuild(hero,bag,page){
   }
   for(const id of remaining){
     if(ids.length===6)break
-    if(group(id)&&ids.some(k=>group(k)===group(id)))continue
+    const kind=group(id)
+    if(kind&&ids.some(k=>group(k)===kind))continue
     ids.push(id)
   }
-  if(ids.length!==6||['boots','role'].some(kind=>ids.filter(id=>group(id)===kind).length>1))return null
+  if(!validBuild(ids))return null
   return {ids,old,spell}
 }
 

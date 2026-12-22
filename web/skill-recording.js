@@ -33,7 +33,7 @@ const skills={
     thunderCast:s=>({at:s.at,follow:s.follow,action:s.action,yaw:s.yaw,legacy:s.legacy,length:s.length,
       origin:s.origin&&point(s.origin)})
   },
-  538:{star:s=>s.preview?{...start(s),dir:point(s.dir),preview:true}:null}
+  538:{star:s=>s.preview?{...start(s),flurryAt:s.flurryAt,dir:point(s.dir),preview:true}:null}
 }
 const tracks=Object.fromEntries(Object.entries(skills).map(([id,rows])=>[id,Object.entries(rows)]))
 

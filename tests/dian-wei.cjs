@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:[process.env.CANVAS?'--disable-webgl':'--enable-unsafe-swiftshader']})
+  const browser=await launchChrome({canvas:process.env.CANVAS})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -115,6 +115,7 @@ async function run(){
       await resume(null)
       await p.waitForFunction(()=>!mesh('ms_CPmj_pxy_142_s3').visible)
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const details=await p.innerText('.abilityList')
       assert.match(details,/lifesteal/)
       assert.match(details,/264 ms to hit/)

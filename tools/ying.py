@@ -150,8 +150,66 @@ def starburn():
 
 
 
+def charge_trail_asset(read_source=source, schemas=None, hold=None):
+    from apk_fields import components, fields
+    from skill_actions import Action, ATTACH, text
+
+    key = 'd9705e402b1462bb'
+    if hold is None:
+        hold = Action('a431d97bf674a7e4')
+    (at, duration, attachment), = hold.events(ATTACH)
+    assert at == 0 and duration == hold.duration and text(attachment[8]).endswith('YunYing_attack_spell02_buff02.prefab')
+    prefix = 'ying/charge/'
+    def read(name, key, kind):
+        return next(o for o in UnityPy.load(read_source(prefix+name, key)).objects if o.type.name == kind)
+
+    # The 30 Hz controller animates only a separate mesh material. The two
+    # trail sockets are fixed to the caster's coordinate system.
+    prefab = read_source(prefix+'prefab', key)
+    base = 'YunYing_attack_spell02_buff02_LOD3/ani'
+    parts = {(path, obj.type.name): data for path, obj, data in components(UnityPy.load(prefab).objects, schemas)}
+    ctrl = read('controller', '6761bc7cd53d7f90', 'AnimatorController')
+    anim = read('clip', '40021e9e52542ac8', 'AnimationClip')
+    assert parts[base, 'Animator']['m_Controller']['m_PathID'] == ctrl.path_id
+    assert [p.path_id for p in ctrl.read(check_read=False).m_AnimationClips if p.path_id] == [anim.path_id]
+    tracks = fields(anim, schemas)['m_ClipBindingConstant']['genericBindings']
+    assert len(tracks) == 4 and all(p['path'] == crc32(b'wzt_tuowei02_RM') and p['typeID'] == 23 for p in tracks)
+    for path in (base, base+'/1'):
+        tr = parts[path, 'Transform']
+        assert all(x == 0 for x in tr['m_LocalPosition'].values())
+        assert all(x == 1 for x in tr['m_LocalScale'].values()) and tr['m_LocalRotation']['w'] == 1
+
+    layers = []
+    for name, material, texture in [('tuowei', 'caf81b87587fa4f5', '3bad7e38897fc3bf'),
+                                    ('trail_03', '33755e8781a963b2', 'b2fc175ce0101b8c')]:
+        path = base+'/1/'+name
+        pos = parts[path, 'Transform']['m_LocalPosition']
+        renderer = parts[path, 'TrailRenderer']
+        mat = read(name+'/material', material, 'Material')
+        tex = read(name+'/texture', texture, 'Texture2D')
+        assert renderer['m_Materials'][0]['m_PathID'] == mat.path_id
+        props = mat.read().m_SavedProperties
+        assert dict(props.m_TexEnvs)['_MainTex'].m_Texture.path_id == tex.path_id
+        tint = dict(props.m_Colors)['_TintColor']
+        p = renderer['m_Parameters']
+        grad = p['colorGradient']
+        assert p['textureMode'] == p['alignment'] == grad['m_Mode'] == 0
+        width = []
+        for row in p['widthCurve']['m_Curve']:
+            assert not row['weightedMode']
+            width.append([row['time'], *[row[k]*p['widthMultiplier'] for k in ('value','inSlope','outSlope')]])
+        rgb = [[grad[f'ctime{i}']/65535, *[grad[f'key{i}'][k] for k in 'rgb']] for i in range(grad['m_NumColorKeys'])]
+        alpha = [[grad[f'atime{i}']/65535, grad[f'key{i}']['a']] for i in range(grad['m_NumAlphaKeys'])]
+        layers.append(dict(name=name, offset=[round(pos[k], 5) for k in 'xyz'],
+                           step=round(renderer['m_MinVertexDistance'], 5), texture=tex.read().m_Name,
+                           tint=[round(getattr(tint, k), 6) for k in 'rgba'],
+                           trail=dict(life=round(renderer['m_Time'], 5), width=width, color=rgb, opacity=alpha)))
+    return 'export const chargeTrails='+json.dumps(layers, separators=(',', ':'), allow_nan=False)+'\n'
+
+
 def export_spears():
     export_will()
+    (out/'charge-trails.js').write_text(charge_trail_asset())
     # Spell2_2 reaches the forward hip extreme at 5. The spear follows at 6.
     path=hip_travel(538,'Spell2_2',6)
     assert path[:2]==[0,0] and path[4]<path[5]==path[6]==1

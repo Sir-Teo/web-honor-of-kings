@@ -406,9 +406,31 @@ test('Whirlwind switches from warning to vortex on launch and cancels on death d
     if(interrupted)assert.equal(e.launchedUntil,undefined)
     else{
       assert.ok(wind.active)
-      assert.equal(wind.start,g.time)
-      assert.equal(wind.start+wind.duration,e.launchedUntil)
+      assert.ok(Math.abs(wind.start-g.time)<1e-9)
+      assert.equal(e.launchedUntil,g.time+1.5)
+      assert.equal(wind.start+wind.duration,2.366)
     }
+  }
+})
+
+test('Honeysweet Breeze detaches at release but a canceled windup clears the tell for bots and players',()=>{
+  for(const delay of [.065,.265,.266,.565,.6]){
+    const {g,p,e}=duel(106)
+    g.bot=g.defend=()=>{}
+    e.level=15
+    g.cast(p,1,{x:1,y:0,distance:6})
+    g.tick(delay)
+    g.hurt(e,p,1e6,false,true)
+    if(delay<.266){
+      g.tick(.266-delay)
+      assert.equal(g.warnings.length,0)
+      assert.ok(!g.fx.some(f=>f.kind==='whirlwind'))
+    }
+    const late=g.add(1,'minion',{x:56,y:50},1000,0,2)
+    g.tick(.73-g.time)
+    assert.equal(!!e.launchedUntil,delay>=.266)
+    assert.equal(late.hp,delay>=.266?700:1000)
+    assert.ok(!p.breeze)
   }
 })
 

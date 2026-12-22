@@ -30,11 +30,15 @@ def clip_layout(d):
     return legacy,start,end,streams,frames,cols,hz,zero,stride,offset,groups,constants,i
 
 
+def clip_times(d,legacy,settings):
+    pad = struct.unpack_from('<I',d,settings+8)[0] if legacy else 0
+    assert pad in (0,4)
+    return struct.unpack_from('<ff',d,settings+36+pad)
+
+
 def actor_stop_frame(d):
     legacy,_,_,_,frames,_,hz,zero,_,_,_,_,i = clip_layout(d)
-    pad = struct.unpack_from('<I',d,i+8)[0] if legacy else 0
-    assert pad in (0,4)
-    begin,stop = struct.unpack_from('<ff',d,i+36+pad)
+    begin,stop = clip_times(d,legacy,i)
     last = round(stop*hz)
     assert begin == zero == 0 and hz == 30 and abs(stop*hz-last)<.001
     assert last+2 == frames, (stop,hz,frames)
@@ -44,7 +48,7 @@ def actor_stop_frame(d):
 def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
     def read(fmt,i):return struct.unpack_from('<'+fmt,d,i)
     def u(i):return read('I',i)[0]
-    legacy,start,end,streams,frames,cols,hz,zero,stride,offset,groups,constants,settings=clip_layout(d)
+    legacy,start,end,streams,frames,cols,hz,dense_start,stride,offset,groups,constants,settings=clip_layout(d)
     i=start+4
     curves=[[] for _ in range(u(end))]
     while i<end:
@@ -189,9 +193,23 @@ def decode(d,nodes,*,ui=False,materials=None,audit=None,ui_root=False):
         elif key or (ui and ui_root and key==''):tracks.append((key,props[p],j,n))
         j+=n
     assert tracks
+    # Streamed keys use clip time. Dense samples have their own origin.
+    # A trimmed clip can begin above zero, or its first dense sample can
+    # follow the start. Hold that first value until the sample is due.
+    begin=0
+    delay=0
+    count=frames
+    if dense_start:
+        begin,stop=clip_times(d,legacy,settings)
+        delay=round((dense_start-begin)*hz)
+        assert delay>=0 and abs((dense_start-begin)*hz-delay)<.001
+        if delay:
+            count=round((stop-begin)*hz)+1
+            assert frames-2<=count-1-delay<frames
     rows=[]
-    for frame in range(frames):
-        values=[stream(c,frame/hz) for c in curves]+dense(frame)+list(constants)
+    for frame in range(count):
+        sample=max(0,frame-delay)
+        values=[stream(c,begin+frame/hz) for c in curves]+dense(sample)+list(constants)
         for key,col in scalars:materials.setdefault(key,[]).append(round(values[col],5))
         rows.append([round(v,5) for _,_,j,n in tracks for v in values[j:j+n]])
     return dict(rate=hz,tracks=[[k,p] for k,p,_,_ in tracks],rows=rows)

@@ -134,7 +134,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.arthur?.(hidden,visible,displayPoint,flight.time,reduced)
     fx.slam?.(hidden,visible,displayPoint,flight.time,models,reduced)
     fx.kaizer?.(hidden,visible,displayPoint,flight.time,reduced)
-    fx.spear?.(displayPoint,flight.time,hidden,visible)
+    fx.spear?.(displayPoint,flight.time,hidden,visible,reduced,flight.travelTime)
     fx.fire?.(hidden,visible,flight,reduced)
     fx.lane?.(visible,flight)
     fx.towers?.(visible,flight,reduced)
@@ -147,7 +147,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.portal?.(hidden,visible,reduced)
     fx.coins?.(visible,reduced)
     fx.sanctuary?.(visible,reduced)
-    fx.spawn?.(hidden,visible,reduced)
+    fx.spawn?.(hidden,visible,reduced,flight.time)
     fx.recall?.(hidden,visible,reduced)
   }
   return {preload,stream,draw,fx}

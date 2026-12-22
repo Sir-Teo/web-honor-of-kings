@@ -1,9 +1,9 @@
 const {groundAspect}=require('../web/terrain.js')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height] of [[360,780],[740,320],[1024,768]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
@@ -13,8 +13,8 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const mode='[name=stickMode]'
       await p.tap('#settings')
-      assert.equal(await p.inputValue(mode),'fixed')
-      await p.selectOption(mode,'follow')
+      assert.equal(await p.getAttribute(mode,'aria-valuetext'),'Fully Fixed')
+      await p.locator(mode).press('Home')
       await p.tap('form.settings .gold')
       await p.reload()
       await p.tap('#play')
@@ -103,8 +103,8 @@ async function run(){
       await dir(0)
       await p.tap('#pause')
       await p.tap('.pauseMenu nav button:nth-child(3)')
-      assert.equal(await p.inputValue(mode),'follow')
-      await p.selectOption(mode,'fixed')
+      assert.equal(await p.getAttribute(mode,'aria-valuetext'),'Not Fixed')
+      await p.locator(mode).press('End')
       await p.tap('#resume')
       await send('touchStart',{...home,id:1})
       await dir(0)

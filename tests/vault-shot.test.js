@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sampleVault} from '../tools/shot-origins.mjs'
 import {vaultOrigins} from '../web/assets/shot-origins.js'
-import {vaultPoint,fireVault,vaultRelease,vaultReturn} from '../web/vault-shot.js'
+import {vaultPoint,fireVault} from '../web/vault-shot.js'
+import {vaultFlights,vaultReturn} from '../web/yu-timing.js'
 import {advanceRangedFlight} from '../web/ranged.js'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
@@ -41,31 +42,37 @@ test('six alternating poses follow the Spell3 crossbows in any direction and con
   for(const yaw of [0,.6,Math.PI/2,Math.PI,-1.85]){
     for(const [i,[frame,last,forward,side,height]] of vaultOrigins.at(-1).entries()){
       assert.equal(last,50)
-      const at=[.528,.594,.594,.594,.726,.726][i]
-      near(vaultRelease(i,6),at)
+      const at=[.594,.66,.66,.66,.792,.792][i]
+      const flight=vaultFlights.at(-1)[i]
+      near(flight.release,at)
       near(vaultReturn(at),(at-.4)/.4)
       near(frame,9+27*(at-.3)/.5)
-      assert.equal(Math.sign(side),i%2?1:-1)
-      const shot={x:50,y:48,distance:8,v:{kind:'hero'},...fireVault(i,{x:50,y:48},yaw,6)}
+      const target={kind:'hero',x:50+9*Math.sin(yaw),y:48+9*Math.cos(yaw)}
+      const shot={v:target,...fireVault(i,{x:50,y:48},yaw,6,target)}
+      near(shot.speed,[19,18,18,19.5,18,18][i])
+      near((shot.x-50)*Math.sin(yaw)+(shot.y-48)*Math.cos(yaw),1)
+      near((shot.x-50)*Math.cos(yaw)-(shot.y-48)*Math.sin(yaw),i===3?-.25:0)
       const start=vaultPoint(shot)
       near(start.height,height+.08)
       near((start.x-50)*Math.sin(yaw)+(start.y-48)*Math.cos(yaw),forward)
       near((start.x-50)*Math.cos(yaw)-(start.y-48)*Math.sin(yaw),side)
       advanceRangedFlight(shot,4,8)
       const mid=vaultPoint(shot)
-      near(mid.x,(start.x+50)/2)
-      near(mid.y,(start.y+48)/2)
+      near(mid.x,(start.x+shot.x+Math.cos(yaw)*flight.bend)/2)
+      near(mid.y,(start.y+shot.y-Math.sin(yaw)*flight.bend)/2)
+      near(mid.height,(start.height+1.25+flight.rise)/2)
       advanceRangedFlight(shot,7,7)
       const end=vaultPoint(shot)
-      near(end.x,50);near(end.y,48);near(end.height,1.25)
+      near(end.x,shot.x);near(end.y,shot.y);near(end.height,1.25)
       assert.equal(shot.travel,11)
     }
   }
 })
 
-test('all six flights survive a backwards seek with finite travel and frozen release positions',()=>{
+for(const start of [0,1200])test(`all six flights and their fading trails survive a reverse seek at ${start}s`,()=>{
   const g=new Match(heroes.find(h=>h.id===174)),u=g.player,v=g.heroes[5]
   g.wave=Infinity;g.bot=g.defend=()=>{}
+  g.time=start
   Object.assign(u,{x:40,y:48,ranks:[1,1,1],bonus:{speed:200}})
   Object.assign(v,{x:51,y:48,max:20000,hp:20000})
   beginRecording(g)
@@ -75,7 +82,7 @@ test('all six flights survive a backwards seek with finite travel and frozen rel
     return [...game.shots.filter(s=>s.yuBolt),...game.fx.filter(f=>f.bowHeight!=null)].map(s=>{
       const now=s.start??game.time
       const points=(s.vaultTrail||[]).filter(p=>p.time<now-1e-5&&p.time>s.release+1e-5)
-      return [s.release,s.start??0,...points.flatMap(p=>[p.time,p.x,p.height,p.z])]
+      return [s.release,s.start??0,...points.flatMap(p=>[Math.fround(p.time),p.x,p.height,p.z])]
     }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3])
   }
   function sample(game){
@@ -92,11 +99,11 @@ test('all six flights survive a backwards seek with finite travel and frozen rel
     for(const [release] of shots)releases.add(release)
     frames.push([g.time,shots,tails(g)])
   }
-  assert.deepEqual([...releases],[.528,.594,.726])
+  assert.deepEqual([...releases],[.594,.66,.792].map(t=>start+t))
   const field=structuredClone(finishRecording(g).field)
   const paths=field.shots.filter(s=>s.props.yuBolt)
   assert.equal(paths.length,6)
-  assert.deepEqual(paths.map(s=>s.props.release).sort(),[.528,.594,.594,.594,.726,.726])
+  assert.deepEqual(paths.map(s=>s.props.release).sort(),[.594,.66,.66,.66,.792,.792].map(t=>start+t))
   for(const path of paths)assert.ok(path.points.every(Number.isFinite))
   const {game,seek}=fieldPlayback(g,field)
   assert.ok(frames.some(([,shots,paths])=>!shots.length&&paths.some(row=>row.length>14)))

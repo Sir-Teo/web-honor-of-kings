@@ -108,6 +108,25 @@ async function run(){
         return [casts.at(-1),game.time,game.player.gold]
       })
       assert.deepEqual(stalled,[[33,312,true],33,312])
+      // A movement key and a tap at the same instant must change the
+      // direction of the skill without advancing the player's position.
+      if(!touch){
+        const origin=await page.evaluate(()=>{
+          window.at=0
+          const p=game.player
+          p.cd[0]=0
+          game.settings.dashAim='move'
+          return [p.x,p.y,game.time]
+        })
+        await page.keyboard.down('a')
+        await page.keyboard.press('q')
+        const state=await page.evaluate(()=>{
+          const p=game.player
+          return [p.x,p.y,game.time,p.face.x,p.face.y]
+        })
+        assert.deepEqual(state,[...origin,-1,0])
+        await page.keyboard.up('a')
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,'cooldowns, casts and gold agree between draws')
       await page.close()

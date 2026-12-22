@@ -12,7 +12,7 @@ async function run(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       const press=s=>touch?p.tap(s):p.click(s)
       const capture=async label=>{
-        if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+label+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/skill-combos-')+label+width+'.jpg'})
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const overflow=await p.evaluate(async()=>{

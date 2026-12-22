@@ -91,3 +91,104 @@ test('a marksman can attack an outer tower from safety only with extra reach',()
   g.defend(tower)
   assert.equal(tower.focus,null)
 })
+
+test('area and direct attack scans keep the inclusive circle, unit order and jungle rules',()=>{
+  const g=setup(152),p=g.player
+  const at={x:50,y:50}
+  const troop=(x,y)=>Object.assign(g.add(1,'minion',{x,y},300,1,2),{revealed:30})
+  const first=troop(53,54),other=troop(46,47),outside=troop(53,54.000001)
+  const inside=troop(50,50)
+  const camp=Object.assign(g.add(2,'monster',at,400,5,2),{buff:true,revealed:30})
+  const candidates=[first,other,outside,inside,camp]
+  const nearby=u=>g.enemies(u,5,at).filter(v=>candidates.includes(v))
+  assert.deepEqual(nearby(p),[first,other,inside,camp])
+  assert.deepEqual(nearby(g.bases[0]),[first,other,inside])
+  camp.returning=true
+  other.untargetableUntil=g.time+.01
+  assert.deepEqual(nearby(p),[first,inside])
+  Object.assign(p,at)
+  assert.equal(g.target(p,0),inside)
+  inside.hp=0
+  assert.equal(g.target(p,0),null)
+  g.time=other.untargetableUntil
+  assert.deepEqual(nearby(p),[first,other])
+})
+
+test('lane bots switch between opponents, live side objectives and assigned camps during the same tick',()=>{
+  for(const team of [0,1]){
+    const g=setup(169),bot=g.heroes.find(h=>h.team===team&&h!==g.player)
+    const player=g.player
+    Object.assign(bot,{x:50,y:50,lane:1})
+    Object.assign(player,{x:40,y:40})
+    const troop=Object.assign(g.add(1-team,'minion',{x:52,y:50},500,10,2),{revealed:30})
+    const camp=Object.assign(g.camps[0],{x:51,y:50,hp:1000,revealed:30})
+    g.prepareLaneTargets()
+    assert.equal(g.target(bot,3),troop)
+    bot.camp=camp
+    assert.equal(g.target(bot,3),camp)
+    bot.camp=null
+    assert.equal(g.target(bot,3),troop)
+    for(const [objective,lane] of [[g.falcon,2],[g.sprite,0]]){
+      bot.lane=lane
+      assert.equal(g.target(bot,3),troop)
+      Object.assign(objective,{x:51,y:50,hp:500,revealed:30})
+      assert.equal(g.target(bot,3),objective)
+      assert.equal(g.target(bot,3,false,true),null)
+      bot.lane=1
+      assert.equal(g.target(bot,3),troop)
+      objective.hp=0
+    }
+    Object.assign(camp,{x:40,y:41})
+    assert.equal(g.target(player,2),camp)
+  }
+})
+
+test('lane scans preserve ties, deaths and new summons inside the unit update',()=>{
+  for(const team of [0,1]){
+    const g=setup(169),tower=g.defenses.find(d=>d.team===team&&d.tier===3&&d.lane===1)
+    g.wave=Infinity
+    g.bot=g.playerActions=()=>{}
+    const troop=(side,dx)=>Object.assign(g.add(side,'minion',{x:tower.x+dx,y:tower.y},500,10,2),{revealed:30})
+    const ally=troop(team,0),dead=troop(1-team,0),first=troop(1-team,2),second=troop(1-team,-2)
+    dead.hp=0
+    const defend=g.defend.bind(g)
+    let checked=false
+    g.defend=d=>{
+      if(d!==tower)return
+      checked=true
+      assert.ok(!g.units.includes(dead))
+      const candidates=g.laneEnemies(team)
+      assert.ok(!candidates.includes(ally)&&!candidates.some(v=>v.buff))
+      assert.ok(candidates.length<g.units.length)
+      assert.equal(g.target(ally,2),first)
+      defend(d)
+      assert.equal(d.focus,first)
+      first.hp=0
+      assert.equal(g.target(ally,2),second)
+      second.x+=6
+      assert.equal(g.target(ally,2),null)
+      const summon=troop(1-team,1)
+      assert.equal(g.target(ally,2),summon)
+    }
+    g.tick(1/30)
+    assert.ok(checked)
+    assert.equal(g.laneEnemies(team),g.units)
+  }
+})
+
+test('lane targeting skips redundant vision scans but still checks closer hidden units and siege targets',()=>{
+  const g=setup(169)
+  const unit=(kind,x)=>g.add(1,kind,{x,y:50},500,10,2)
+  const attacker=g.add(0,'minion',{x:50,y:50},500,10,5)
+  const first=unit('minion',52),tie=unit('minion',48),hidden=unit('minion',51),tower=unit('tower',54)
+  g.laneEnemies=()=>[first,tie,hidden,tower]
+  g.locked=()=>false
+  const scanned=[]
+  g.concealed=v=>{scanned.push(v);return v===hidden}
+  assert.equal(g.target(attacker,5),first)
+  assert.deepEqual(scanned,[first,hidden])
+  attacker.siege=true
+  scanned.length=0
+  assert.equal(g.target(attacker,5),tower)
+  assert.deepEqual(scanned,[first,hidden,tower])
+})

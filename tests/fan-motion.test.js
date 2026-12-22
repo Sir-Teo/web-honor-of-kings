@@ -6,6 +6,7 @@ import {heroes} from '../web/heroes.js'
 import {advanceFan,fanFrame,fanRelease,fanSpeed} from '../web/xiao-qiao.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {fanTrail} from '../web/fan-trail.js'
+import {shotParticles} from '../web/qiao-shot.js'
 import {sampleFan} from '../tools/shot-origins.mjs'
 import {fanOrigin} from '../web/assets/shot-origins.js'
 import {fanMotion} from '../web/assets/fan-motion.js'
@@ -145,4 +146,32 @@ test('tap aiming can pick a visible target touching the leading edge beyond the 
   assert.equal(g.resolveCast(u,0).target,e)
   e.x+=.01
   assert.equal(g.resolveCast(u,0).target,null)
+})
+
+test('basic attack trails retain their tier colors, particle limits and release phase across seeks',()=>{
+  const {attack:{trail,trailLow,glow}}=JSON.parse(readFileSync('web/assets/xiao-qiao.json'))
+  const samples=(layer,t,still=false)=>{
+    const out=[]
+    shotParticles(layer,t,still,(elapsed,frame,angle)=>out.push({elapsed,frame,angle}))
+    return out
+  }
+  assert.deepEqual([glow.rate,glow.life,glow.count],[6,.2,2])
+  close(glow.spin,Math.PI)
+  assert.equal(samples(glow,.16).length,1)
+  assert.equal(samples(glow,.19).length,2)
+  assert.equal(samples(glow,.2).length,1)
+  for(const layer of [trail,trailLow]){
+    assert.deepEqual([layer.rate,layer.life,layer.count],[25,.2,3])
+    close(layer.spin,-1000*Math.PI/180)
+    assert.equal(samples(layer,.039).length,1)
+    assert.equal(samples(layer,.04).length,2)
+    const initial=samples(layer,.08)
+    assert.equal(initial.length,3)
+    close(initial[0].elapsed,0)
+    close(initial[2].elapsed,.08)
+    for(let i=0;i<120;i++)assert.ok(samples(layer,i/60).length<=3)
+    assert.deepEqual(samples(layer,.08),initial)
+    assert.deepEqual(samples(layer,.19,true),samples(layer,0))
+  }
+  assert.notDeepEqual(samples(trail,0)[0].frame.rgb,samples(trailLow,0)[0].frame.rgb)
 })

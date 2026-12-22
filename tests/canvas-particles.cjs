@@ -14,6 +14,7 @@ async function main(){
       const {groundAspect}=await import('./terrain.js')
       const {canvasStage}=await import('./canvas-stage.js')
       const {garudaEffects}=await import('./garuda-effects.js')
+      const {dajiPools}=await import('./daji-effects.js')
       const {echoEffects}=await import('./echo-effects.js')
       const {halberdEffects}=await import('./halberd-effects.js')
       const {laneShots}=await import('./lane-shots.js')
@@ -50,6 +51,7 @@ async function main(){
         const reference=render(false),{pixels,...row}=render(true)
         const identical=reference.pixels.every((x,i)=>x===pixels[i])
         rows.push({label,identical,...row,fraction:row.area/(w*h)})
+        return pixels
       }
       const draw=await garudaEffects(scene,g,camera)
       const garuda=()=>draw(new Set(),seen,false,undefined,g)
@@ -111,12 +113,31 @@ async function main(){
       }
       lanes(()=>false)
       check('offscreen')
+      // Isolate the solid meshes from the additive halo. Both use a
+      // crop inside the pink center of a sprite with transparent edges.
+      const pools=await dajiPools(scene,'standard')
+      for(const name of ['heart','charm']){
+        const mesh=pools[name].take()
+        mesh.position.set(50,2,50)
+        mesh.quaternion.copy(camera.quaternion)
+        mesh.rotateX(-Math.PI/2)
+        mesh.scale.setScalar(5)
+        const pixels=check(name)
+        let solid=0,pink=0
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]===255){
+          solid++
+          if(pixels[i]>200&&pixels[i+1]>65&&pixels[i+2]>130)pink++
+        }
+        rows.at(-1).pink=pink/solid
+        mesh.visible=false
+      }
       stage.dispose()
       return rows
     })
     console.table(rows)
     for(const r of rows){
       assert.ok(r.identical,r.label)
+      if('pink' in r)assert.ok(r.pink>.98,JSON.stringify(r))
       if(['reduced','hidden','offscreen'].includes(r.label))assert.equal(r.passes,0)
       else{
         assert.ok(r.left>5&&r.right>5,r.label)

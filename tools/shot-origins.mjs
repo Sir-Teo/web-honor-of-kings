@@ -7,8 +7,7 @@ import {dajiActions} from '../web/assets/daji-actions.js'
 import {angelaActions} from '../web/assets/angela-actions.js'
 import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
-import {consortYuActions} from '../web/assets/consort-yu-actions.js'
-import {vaultPose} from '../web/yu-timing.js'
+import {vaultFlights,vaultPose} from '../web/yu-timing.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
 import {attackClips} from '../web/heroes.js'
 import {judgmentCast,judgmentRelease} from '../web/devara-motion.js'
@@ -282,8 +281,8 @@ export function sampleVault(){
   model.scale.multiplyScalar(1.25)
   const bows=[1,2].map(i=>model.getObjectByName('Bip001 Prop'+i))
   if(clip.rate!==30||clip.rows.length!==51||bows.some(b=>!b))throw Error('Unexpected Vaulting Shot rig')
-  return consortYuActions.vault.releases.map(times=>times.map((ms,i)=>{
-    const frame=vaultPose(ms/1000)*clip.rate
+  return vaultFlights.map(tier=>tier.map(({release},i)=>{
+    const frame=vaultPose(release)*clip.rate
     animate(model,clip,frame/clip.rate,false,true)
     const {x,y,z}=bows[i%2].getWorldPosition(new Vector3())
     if(![x,y,z].every(Number.isFinite)||y<1)throw Error('Unexpected crossbow position')

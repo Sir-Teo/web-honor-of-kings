@@ -1,4 +1,14 @@
+import {advanceTime} from './match-clock.js'
+
 export const maxLevel=15
+export const autoSkillDelay=6
+export const skillDeadline=now=>advanceTime(now,autoSkillDelay)
+
+export function autoSkills(settings,id){
+  const local=settings.autoByHero?.[id]
+  return typeof local==='boolean'?local:settings.auto!==false
+}
+
 // Preserve the three-wave opening. Scale the remaining measured level
 // costs by the same 400/448 ratio as the first ultimate, to the nearest 5.
 const costs=[0,140,170,400,...[531,621,673,772,901,1027,1179,1325,1504,1683,1885]

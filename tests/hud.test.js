@@ -1,6 +1,22 @@
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {portraitAnchors,portraitSources} from '../web/assets/portrait-anchors.js'
+
+test('the 5v5 target display keeps the APK button order and untrimmed ring sprites',()=>{
+  assert.equal(portraitAnchors.size,48)
+  assert.deepEqual(portraitAnchors.link,{width:.28,direction:6.17})
+  assert.deepEqual(portraitAnchors.centers,[[-200,357],[-254,318],[-305,276],[-348,223],[-384,163]])
+  for(const key of ['c9794fc67bdc8d91','29fa469b5bbe89bd','3472378f2620d15a','83b04b8c7160ae2a',
+    'd3c3a61c213611aa','ddba97042f5ea4f7','f6da4c4ca4378ed6'])
+    assert.match(portraitSources[key],/^[0-9a-f]{64}$/)
+  const line=readFileSync('web/assets/portrait-link.png')
+  assert.deepEqual([line.readUInt32BE(16),line.readUInt32BE(20)],[2,12])
+  for(const [name,side] of [['back',118],['hp',118],['lock',156]]){
+    const png=readFileSync('web/assets/portrait-'+name+'.png')
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[side,side])
+  }
+})
 
 test('shop HUD uses the equipment panel sprites and their slice borders',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
@@ -44,7 +60,7 @@ test('team commands use the battle form sprites and the correct atlas dimensions
 test('combat HUD rectangles fit their APK textures and all required bars and states exist',()=>{
   for(const [name,required] of [
     ['bars',['Battle_greenHp_deduction','Battle_blueHp_sham','Battle_redHp_deduction','Battle_redHp_deductionHigh',
-      'Battle_bgHp_Select','Battle_bgHp_Select2','Battle_Soldier_Select','Battle_bgHp_Value2','Battle_bgHp','Battle_Hpline','Battle_BuleMp','Battle_BGYellowHp','Battle_whiteHp','bl_soldier_empty','nl_monster_empty','bl_organ_empty','nl_dragon','nl_monster','bl_organ_shield',
+      'Battle_bgHp_Select','Battle_bgHp_Select2','Battle_Soldier_Select','Battle_bgHp_Value2','Battle_bgHp','Battle_Hpline','Battle_BuleMp','Battle_BGYellowHp','Battle_whiteHp','bl_soldier_empty','nl_monster_empty','bl_organ_empty','Battle_whiteHp2','bl_soldier_self','nl_dragon','nl_monster','bl_organ_shield',
       ...['green','red','blue'].map(c=>'Battle_'+c+'Hp_v44'),
       ...['base','anyingxianfeng','surpersoldier','organ'].flatMap(k=>['enemy','self'].map(s=>'bl_'+k+'_'+s))]],
     ['status',['Battle_MianYiDanCi_Tag','freeze','stun','silence','Battle_Wudi_Tag','Battle_WuliMianYi_Tag','controlled_immunity']]

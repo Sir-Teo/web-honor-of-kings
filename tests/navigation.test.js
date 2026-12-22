@@ -15,6 +15,18 @@ test('jungle wall blocks normal movement while a bot can walk around it',()=>{
   }
   assert.ok(dist(u,goal)<.5)
 })
+test('repeated lookups distinguish the two sides of a wall in one spatial bucket',()=>{
+  const from={x:6,y:40},edge=50-44350/1110
+  const point={x:edge,y:40}
+  for(const offset of [0,1e-6,-1e-6,1e-6,0]){
+    point.x=edge+offset
+    for(let i=0;i<2;i++){
+      assert.equal(open(point.x,point.y),offset<=0)
+      assert.equal(clearLine(from,point),offset<=0)
+    }
+  }
+})
+
 test('tower pads, spawns and lanes are reachable',()=>{
   for(const p of lanes.flat())assert.ok(open(p.x,p.y))
   const m=new Match(heroes[0])

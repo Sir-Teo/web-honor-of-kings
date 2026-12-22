@@ -16,6 +16,25 @@ function setup(id){
   return {g,p,a,e,at}
 }
 
+test('shared buttons unlock and Starburst restores its charge on the displayed tick',()=>{
+  for(const [id,start] of [[1724,13565],[1753,12665],[1747,13865]]){
+    const {g,p,at}=setup(id)
+    at(start/30)
+    assert.ok(activateRoam(g,p))
+    if(id===1747){
+      at((start+150)/30)
+      assert.ok(activateRoam(g,p))
+      assert.equal(p.stars,0)
+    }
+    at(15364/30)
+    assert.equal(activateRoam(g,p),false)
+    at(15365/30)
+    assert.equal(roamCooldown(g,p),0)
+    if(id===1747)assert.equal(p.stars,1)
+    assert.ok(activateRoam(g,p))
+  }
+})
+
 test('Guardian shares half defenses and stops on separation or sale',()=>{
   const {p,a,at}=setup(1714)
   assert.equal(p.auraDefense,36)

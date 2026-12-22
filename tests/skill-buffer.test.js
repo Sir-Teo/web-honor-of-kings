@@ -174,3 +174,68 @@ test('Lu Bu queues the next skill against sweep contact, preserving the post-lan
   assert.deepEqual(g.fx.filter(f=>f.halberd).map(f=>[f.halberd,f.p.x]),[['sweep',54],['soul',54]])
   assert.equal(u.arena.center.x,50)
 })
+
+test('Roaring Sun queues a free sweep on the return and starts at the landing once',()=>{
+  const {g,u,input,step}=setup(538)
+  u.y=48
+  assert.ok(requestSkill(g,2,forward))
+  const cooldown=u.cd[2]
+  u.mana=0
+  step(33)
+  const aim={x:0,y:1}
+  assert.ok(u.star.returning)
+  assert.ok(requestSkill(g,2,aim))
+  aim.y=-1
+  assert.ok(input.bufferedSkill.follow)
+  step(5)
+  assert.equal(u.action,'Spell3_1')
+  assert.equal(u.stacks,1)
+  step(1)
+  assert.equal(input.bufferedSkill,null)
+  assert.equal(u.action,'Spell3_2')
+  assert.equal(u.cd[2],cooldown)
+  assert.equal(u.stacks,2)
+  assert.equal(u.star,null)
+  step(6)
+  const fires=g.fx.filter(f=>f.style==='burn')
+  assert.equal(fires.length,1)
+  assert.deepEqual(fires[0].p,{x:50,y:48})
+  assert.deepEqual(fires[0].end,{x:50,y:53.5})
+})
+
+test('Burst queues through a brief silence at zero MP and spends only the remaining arrows',()=>{
+  const {g,u,input,step}=setup(110)
+  assert.ok(requestSkill(g,2,forward))
+  const end=u.cd[2]
+  step(36)
+  u.mana=0
+  u.silence=g.time+.09
+  assert.ok(requestSkill(g,2,forward))
+  assert.equal(input.bufferedSkill.follow,'burst')
+  const volley=u.volley
+  step(2)
+  assert.ok(u.volley)
+  step(1)
+  assert.equal(u.volley,null)
+  assert.equal(input.bufferedSkill,null)
+  assert.equal(u.action,'Spell3_4')
+  assert.equal(u.cd[2],end)
+  step(22)
+  assert.equal(volley.left,0)
+  assert.ok(u.mana>=0&&u.mana<u.hero.cost[2])
+})
+
+test('a buffered Spin cannot turn into a directional Sweep when the return starts',()=>{
+  const {g,u,input,step}=setup(538)
+  assert.ok(requestSkill(g,2,forward))
+  step(31)
+  u.silence=g.time+.12
+  assert.ok(requestSkill(g,2,forward))
+  assert.equal(input.bufferedSkill.follow,'circle')
+  step(2)
+  assert.equal(input.bufferedSkill,null)
+  step(7)
+  assert.ok(g.canRecast(u,2))
+  assert.equal(u.stacks,1)
+  assert.ok(!g.fx.some(f=>f.style==='burn'))
+})

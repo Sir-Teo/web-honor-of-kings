@@ -1,9 +1,9 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const batches=require('../web/assets/terrain/scene.json')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [quality,width,height] of [['eco',740,320],['standard',390,844],['high',1280,720]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:quality!=='high'})

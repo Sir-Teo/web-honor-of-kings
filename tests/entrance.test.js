@@ -186,7 +186,7 @@ test('special melee actions clear the portrait team rails through the full weapo
 test('Spear Will keeps the weapon in frame at both viewer angles and when rotated',async()=>{
   const {instantiate}=await import('../web/models.js')
   const {Texture}=await import('../web/lib/three.module.min.js')
-  const {spearForms,spearDuration}=await import('../web/ying.js')
+  const {spearForms}=await import('../web/ying.js')
   const {previewScale,portraitYaw}=await import('../web/lineup.js')
   const {nodes,parts}=asset(538),idle=asset('538-idle')
   const model=instantiate(nodes,parts,new Texture()),point=new Vector3()
@@ -198,7 +198,7 @@ test('Spear Will keeps the weapon in frame at both viewer angles and when rotate
     for(const [yaw,aspect,expanded] of [[-.3,1.12,false],[portraitYaw[538],.5,true],[1.7,1.9,true],[-2.3,1.5,false]]){
       model.rotation.y=yaw
       for(let i=0;i<=42;i++){
-        const t=i*spearDuration/42
+        const t=i*form.duration/42
         const frame=action.frame(t*1000,aspect,yaw,expanded)
         assert.equal(frame.spear.stacks,n)
         model.updateMatrixWorld(true)

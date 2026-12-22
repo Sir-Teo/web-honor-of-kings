@@ -88,7 +88,7 @@ export function unitAttackInterval(u,t){
 // Heroes, minions, monsters and defenses check attacks at 30 Hz. Preserve only the fraction
 // lost waiting for the first eligible tick, never time spent idle or locked.
 const cadence=new WeakMap()
-export function attackDeadline(g,u,v,interval){
+function attackDeadline(g,u,v,interval){
   const previous=cadence.get(u)
   const repeating=v&&previous?.target===v&&previous.life===u.life&&previous.targetLife===v.life&&
     u.next===previous.due&&u.busy<=u.next&&u.next>g.tickStart+1e-8&&g.time-u.next<=1/30+1e-8

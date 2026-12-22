@@ -137,7 +137,12 @@ async function checkTooltips(touch){
     const tip=skillTip(g,$('#dock'),casts,upgrades,$('#shadow'),$('#attack'))
     const slots=['passive',0,1,2,...(h.id===153?['shadow']:[]),3]
     for(const slot of slots){
-      if(touch)tip.hold(slot)
+      if(touch){
+        const start=performance.now()
+        tip.hold(slot,start)
+        if(tip.held(start+999)||!tip.held(start+1000)||!$('#skillTip').hidden)
+          failures.push([h.name,slot,'one-second hold between frames'])
+      }
       else tip.key(slot==='passive'?'f4':'arrowright')
       tip.update(performance.now()+1300,true)
       const el=$('#skillTip'),r=el.getBoundingClientRect()

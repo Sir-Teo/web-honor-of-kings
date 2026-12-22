@@ -228,7 +228,7 @@ test('Wildfire scales with missing health after an earlier tower shot',()=>{
   const {hp,damage}=laneForecast(g,u,m,d)
   assert.ok(Math.abs(damage-1.5*lastHitDamage(g,m))<1e-7)
   g.attack(u,m)
-  for(let i=0;i<14;i++)g.tick(1/tickRate)
+  for(let i=0;i<30;i++)g.tick(1/tickRate)
   assert.ok(Math.abs(m.hp-(hp-damage))<1e-7)
 })
 
@@ -491,5 +491,23 @@ test('Dian Wei last-hit timing follows the axe while a charge is still moving',(
       assert.equal(m.hp<before,i===3)
     }
     assert.equal(!!u.dianMotion,distance>u.range)
+  }
+})
+
+test('Wildfire forecasts include attack speed up to launch, then a fixed wave speed',()=>{
+  for(const speed of [0,100,200])for(const d of [3,5,5.01,10,12]){
+    const {g,u,m}=setup(538)
+    m.x=u.x+d
+    Object.assign(u,{baseSpeed:speed,stacks:3,willUntil:5})
+    const expected=1/(1+speed/200)+Math.max(0,d-5)/24
+    const [at]=laneContacts(g,u,m,d).at
+    assert.equal(at,Math.ceil(expected*tickRate-1e-8))
+    assert.equal(impactDelay(u,m,g.time,d),expected)
+    g.attack(u,m)
+    u.baseSpeed=50
+    for(let tick=1;tick<=at;tick++){
+      g.tick(1/tickRate)
+      assert.equal(m.hp<m.max,tick===at,'speed '+speed+' distance '+d+' tick '+tick)
+    }
   }
 })

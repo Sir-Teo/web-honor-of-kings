@@ -1,6 +1,7 @@
 import {dist} from './kits.js'
 import {insideFountain} from './fountain.js'
 import {covered,defenseWarning} from './structures.js'
+import {autoSkills} from './skill-order.js'
 import {matchKeys} from './match-keys.js'
 
 // Select one applicable lesson from the current, player-visible state.
@@ -33,7 +34,7 @@ export function lesson(g,desktop,offer,available=()=>true){
   if(low)return
   if(p.points){
     const i=g.suggestedSkill(p),id=i===2?'ultimate':'learn'
-    if(available(id)&&g.canUpgrade(p,i)&&(!g.settings.auto||p.autoAt>t+1)){
+    if(available(id)&&g.canUpgrade(p,i)&&(!autoSkills(g.settings,p.hero.id)||p.autoAt>t+1)){
       const label=i===2?'Upgrade ultimate':'Upgrade skill '+(i+1)
       return hint(id,(desktop?(i+1)+' · ':'Tap + · ')+label,'.upgrade.s'+i)
     }

@@ -98,7 +98,7 @@ export function advanceHammer(g,u,dt){
     const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
     slide(u,dash.dir,dash.duration,elapsed)
     if(t+1e-8>=dash.end){
-      u.sweepLandedAt=dash.end
+      u.walkFrom=dash.end
       u.hammerDash=null
     }
   }

@@ -2,12 +2,32 @@ import {consortYuActions} from './assets/consort-yu-actions.js'
 
 const {oak,vault}=consortYuActions
 export const oakRelease=oak.release/1000,oakLock=oak.recovery/1000,oakDuration=oak.duration/1000
+// Travel is measured at the center of the box. The aim guide instead
+// spans the rear edge on spawn through the front edge at maximum travel.
+const spawn=oak.forward/1000,front=oak.depth/2000,distance=oak.distance/1000
+export const oakPath={spawn,front,distance,reach:spawn+distance+front,radius:oak.width/2000,
+  delay:oak.delay/1000,speed:oak.speed/1000,height:oak.height/1000}
 export const vaultContact=vault.contact/1000,vaultLanding=vault.landing/1000
 const takeoff=vault.takeoff/1000,arrival=vault.arrival/1000,retreat=vault.retreat/1000
 const phase=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
 export const vaultApproach=t=>phase(t,takeoff,arrival)
 export const vaultReturn=t=>phase(t,retreat,vaultLanding)
-export const vaultRelease=(i,count)=>vault.releases[count-1][i]/1000
+// A tier starts child actions during the flip. Each child creates its
+// projectile and starts moving after its own delay, even in a shared tick.
+export const vaultFlights=vault.volleys.map(tier=>tier.map(({at,bolt})=>{
+  const b=vault.bolts[bolt]
+  return {release:(at+b.delay)/1000,speed:b.speed/1000,lifetime:b.active/1000,
+    forward:b.forward/1000,side:b.side/1000,front:b.depth/2000,bend:b.bend/1000,rise:b.rise/1000}
+}))
+
+// Show a full-range six-bolt cast in the hero viewer. The second ray
+// burst is 0.2 s after impact and fades over the next 0.5 s.
+export const vaultReach=12
+export const vaultPreview=vaultFlights.at(-1).map(b=>{
+  const distance=Math.hypot(vaultReach*vaultReturn(b.release)-b.forward,b.side)
+  return {...b,duration:(distance-b.front)/b.speed}
+})
+export const vaultPreviewEnd=Math.max(...vaultPreview.map(b=>b.release+b.duration))+.7
 
 // Animation time in seconds. Preserve the bow drop at frame 30, the
 // ultimate's contact at frame 9 and the landing at frame 36. Fit the

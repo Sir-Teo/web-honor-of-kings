@@ -26,9 +26,9 @@ export function thunderSound(index,legacy){
 }
 
 // Wwise events matched to individual parts of the same cast.
-export function skillContact(id,slot,repeat,age,stun){
+export function skillContact(id,slot,repeat,stun){
   if(id===538){
-    if(slot===0)return age<.28?'538-cut':'538-return'
+    if(slot===0)return stun?'538-cut':'538-return'
     if(slot===1)return '538-rush'
     return repeat?'538-sweep':'538-star'
   }

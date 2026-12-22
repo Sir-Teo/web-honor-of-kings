@@ -1,13 +1,12 @@
+import {infoControls} from './assets/battle-info.js'
 import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
 import {visibleCoins} from './roaming.js'
-import {flightRange} from './nav.js'
-import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {nextPit,rallyWindow} from './river.js'
 import {campSeconds} from './jungle.js'
 import {primarySignal,raisedSignal} from './signal-recording.js'
 import {openingAvailable,followOpening} from './lanes.js'
 import {commands,signalIcon,specialSignals} from './signals.js'
-import {radius,inSight} from './vision.js'
+import {inSight} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
 import {portalProgress} from './portal.js'
@@ -227,9 +226,10 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     return disc
   }
   const soft=sightDisc(34),sharp=sightDisc(46)
-  let halo=soft
-  function clear(u,r){
-    mask.drawImage(halo,(u.x-r)*scale,(u.y-r)*scale,2*r*scale,2*r*scale)
+  let halo,revision
+  fog.addEventListener('contextrestored',()=>{revision=undefined})
+  function clear(x,y,r){
+    mask.drawImage(halo,(x-r)*scale,(y-r)*scale,2*r*scale,2*r*scale)
   }
   const {player}=game
   const badge=new Image()
@@ -336,25 +336,32 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.fillText(label,x,y)
     ctx.restore()
   }
+  // Keep the minimap slightly darker than the field. Neither setting
+  // changes the visibility test used for targeting or bots.
+  const strength=infoControls.visionStrength
+  const intensity=()=>(game.settings.visionStrength??strength.preset)/strength.max
   function shade(field,x,y,w,h){
-    field.globalAlpha=game.settings.visionRange?.59:.45
+    field.globalAlpha=game.settings.visionRange?.59*intensity():.45
     field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
     field.globalAlpha=1
   }
-  function prepareFog(){
-    halo=game.settings.visionRange?sharp:soft
+  function prepareFog(sight){
+    // Multiple draws can share a tick. Keep the mask while the circles
+    // and edge style are unchanged, including while the camera pans.
+    const disc=game.settings.visionRange?sharp:soft
+    if(revision===sight.revision&&halo===disc)return
+    revision=sight.revision
+    halo=disc
     mask.globalCompositeOperation='source-over'
     mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
     mask.globalCompositeOperation='destination-out'
-    clear(fountains[player.team],fountainRadius)
-    for(const u of game.units)if(u.hp&&u.team===player.team)clear(u,radius(u))
-    for(const zone of game.scouts)if(zone.team===player.team&&zone.until>game.time)clear(zone,zone.range)
+    sight.each(clear)
   }
   function draw(field,x,y,w,h){
     const strongEdge=game.settings.visionRange
     shade(field,x,y,w,h)
     ctx.drawImage(ground,0,0,size,size)
-    ctx.globalAlpha=strongEdge?.72:.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
+    ctx.globalAlpha=strongEdge?.72*intensity():.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
     if(game.input.order?.goal)walkRoute(game.input.order)
     else opening()
     if(game.portal.open)entrance(game.sprite.spawn,game.portal.ready)
@@ -406,22 +413,22 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     if(!ring.naturalWidth)return
     ctx.drawImage(ring,9,9,66,66,target.x*scale-18,target.y*scale-18,36,36)
   }
-  function shotGuide(impact){
-    const {preview,shape,cancel}=game.input
-    if(!preview||cancel||game.input.castError||shape?.kind!=='line'||shape.reach<100&&shape!==airSupport)return
+  function shotGuide(ray){
+    if(ray){
+      stripGuide(player.x,player.y,ray.dx,ray.dy,ray.distance,ray.shape.width,!!ray.hit)
+      if(ray.hit)highlight(ray.hit.target)
+      return
+    }
+    const {preview,shape,cancel,castError}=game.input
+    if(!preview||cancel||castError||shape!==airSupport)return
     const length=Math.hypot(preview.x,preview.y)
     if(!length)return
     const dx=preview.x/length,dy=preview.y/length
-    if(shape===airSupport){
-      const {offset,reach,width}=airSupport
-      const x=player.x+dx*offset,y=player.y+dy*offset
-      circle(x,y,width)
-      circle(player.x+dx*reach,player.y+dy*reach,width)
-      stripGuide(x,y,dx,dy,reach-offset,width,false)
-      return
-    }
-    const distance=flightRange(player,dx,dy,impact?.distance??shape.reach)
-    stripGuide(player.x,player.y,dx,dy,distance,shape.width,!!impact)
+    const {offset,reach,width}=airSupport
+    const x=player.x+dx*offset,y=player.y+dy*offset
+    circle(x,y,width)
+    circle(player.x+dx*reach,player.y+dy*reach,width)
+    stripGuide(x,y,dx,dy,reach-offset,width,false)
   }
   function blast(impact){
     if(impact)circle(impact.center.x,impact.center.y,impact.radius)
@@ -440,7 +447,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.drawImage(img,d.x*scale-w/2,d.y*scale-h/2,w,h)
     ctx.restore()
   }
-  function frame(cx,cy,w,h,impact,bounds){
+  function frame(cx,cy,w,h,ray,bounds){
     // Place the opening badge above the tower or camp it points to.
     if(orders.available()&&badge.naturalWidth){
       ctx.save()
@@ -459,9 +466,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     for(const u of game.heroes)if(u.teleport)exit(u.teleport)
     for(const ship of game.airships)support(ship)
     for(const u of game.heroes)if(!u.hp)fallen(u)
-    shotGuide(impact)
-    // The yellow atlas disk sits behind the portrait and its health gauge.
-    if(impact)highlight(impact.target)
+    shotGuide(ray)
     for(const a of flight.sunArrows)projectile(a,false)
     for(const a of flight.rockets)projectile(a,true)
     ctx.strokeStyle='#ffffffac';ctx.lineWidth=1.5

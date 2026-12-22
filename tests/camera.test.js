@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {battleProjection} from '../web/battle-projection.js'
 import {battleCamera} from '../web/assets/terrain/camera.js'
-import {cameraRig,cameraDrag,scrollCamera} from '../web/camera.js'
+import {cameraRig,cameraDrag,scrollCamera,panScale} from '../web/camera.js'
 
 const landscape={width:45,height:35,portrait:false}
 const portrait={width:20,height:60,portrait:true}
@@ -50,10 +50,23 @@ test('short placements stay centered and the unshifted mouse controls direction'
   assert.ok(rig.frame({x:84,y:50},shot,landscape,1,true,{x:20,y:0}).x<=77.5)
 })
 
+test('a visible short cast preserves camera shift through aim, release and cancellation',()=>{
+  const rig=cameraRig(),cameraOffset={x:.4,y:-.45}
+  const frame=input=>rig.frame(player,{cameraOffset,...input},landscape,1,true)
+  const shifted=frame({})
+  assert.ok(shifted.x>50&&shifted.y<50)
+  const near=frame({shape:{kind:'area',reach:9},preview:{x:1,y:0,fraction:.3}})
+  const atOffset=actual=>assert.ok(Math.hypot(actual.x-shifted.x,actual.y-shifted.y)<.001)
+  atOffset(near)
+  atOffset(frame({}))
+  assert.ok(frame(shot).x>shifted.x)
+  atOffset(frame({...shot,cancel:true}))
+})
+
 test('drag threshold, speed, ownership and release preserve another camera source',()=>{
-  const game={input:{},settings:{panSpeed:'slow'}}
+  const game={input:{},settings:{panSpeed:0}}
   const el={classList:{add(){},remove(){}},setPointerCapture(){}}
-  const drag=cameraDrag(el,game,{cameraCenter:()=>player,groundDelta:(x,y)=>({x:x/10,y:y/5})})
+  const drag=cameraDrag(el,game,{cameraSpan:landscape,cameraCenter:()=>player,groundOffset:(x,y)=>({x:x/10,y:y/5})})
   const e={pointerId:1,pointerType:'touch',button:0,clientX:50,clientY:80,preventDefault(){}}
   assert.equal(drag.start(e),true)
   drag.move({...e,clientX:48})
@@ -76,6 +89,13 @@ test('diagonal desktop shots keep their heading while the camera eases forward',
     assert.ok(center.x>50)
     assert.ok(Math.abs((center.x-50)*4+(center.y-50)*9)<.001)
   }
+})
+
+test('desktop follow uses the first cursor position before the first target pick',()=>{
+  const rig=cameraRig(),input={shape:shot.shape,preview:null}
+  const center=rig.frame(player,input,landscape,1/60,true,{x:15,y:0})
+  assert.ok(center.x>50)
+  assert.equal(center.y,50)
 })
 
 test('leftward touch aim keeps the hero clear of the landscape cancel button',()=>{
@@ -114,9 +134,9 @@ test('free camera holds its ground through movement, skill follow and an ally pe
 
 test('edge scroll respects drag settings, frame time, zoom and immediate reversal at map bounds',()=>{
   const input={freeCamera:{x:77,y:50}},held=new Set()
-  const view={groundDelta:(x,y)=>({x:x/20,y:y/10})}
-  const scroll=(pos,speed='normal')=>scrollCamera(input,held,pos,view,1000,600,.1,speed)
-  scroll([1000,300],'off')
+  const view={width:1000,height:600,groundDelta:(x,y)=>({x:x/20,y:y/10})}
+  const scroll=(pos,speed=.5)=>scrollCamera(input,held,pos,view,.1,speed)
+  scroll([1000,300],null)
   scroll([500,300])
   assert.equal(input.freeCamera.x,77)
   scroll([1000,300])
@@ -132,7 +152,7 @@ test('edge scroll respects drag settings, frame time, zoom and immediate reversa
   assert.equal(input.freeCamera.x,77.5-step)
   held.clear()
   input.camera=null
-  scroll([500,600],'fast')
+  scroll([500,600],1)
   assert.equal(input.freeCamera.y,50+step*1.65)
 })
 
@@ -141,13 +161,13 @@ test('the APK free camera covers the same ground at every zoom, heading and fram
   assert.equal(battleCamera.edgeHoverOffset,10)
   const aspect=Math.sin(42*Math.PI/180)
   for(const pixels of [17,28,45])for(const fps of [15,30,60,120]){
-    const view={groundDelta:(x,y)=>({x:x/pixels,y:y/pixels/aspect})}
+    const view={width:1000,height:600,groundDelta:(x,y)=>({x:x/pixels,y:y/pixels/aspect})}
     for(const [keys,pointer,amount] of [
       [['arrowup'],null,1],[['arrowright'],null,1],[['arrowup','arrowright'],null,1],
       [[],[999,599],1],[[],[995,300],.5],[[],[500,10],0],[[],[500,1],.9]
     ]){
       const input={freeCamera:{x:0,y:0}},held=new Set(keys)
-      for(let i=0;i<fps;i++)scrollCamera(input,held,pointer,view,1000,600,1/fps,'normal')
+      for(let i=0;i<fps;i++)scrollCamera(input,held,pointer,view,1/fps,.5)
       const {x,y}=input.freeCamera
       assert.ok(Math.abs(Math.hypot(x,y)-20*amount/1.11)<1e-9)
       if(keys.length===2)assert.ok(Math.abs(x+y*aspect)<1e-9)
@@ -159,8 +179,8 @@ test('an off-centre drag keeps the same ground point under the pointer throughou
   const el={classList:{add(){},remove(){}},setPointerCapture(){}}
   for(const [width,height] of [[1280,720],[390,844]])for(const webgl of [true,false]){
     const projection=battleProjection(width,height,32,webgl)
-    const game={input:{},settings:{panSpeed:'normal'}}
-    const drag=cameraDrag(el,game,{cameraCenter:()=>player,groundOffset:projection.offset})
+    const game={input:{},settings:{panSpeed:.5}}
+    const drag=cameraDrag(el,game,{cameraSpan:projection,cameraCenter:()=>player,groundOffset:projection.offset})
     const finger=(x,y)=>({pointerId:2,pointerType:'touch',button:0,clientX:x*width,clientY:y*height,preventDefault(){}})
     const start=finger(.7,.25),anchor=projection.offset(start.clientX,start.clientY)
     drag.start(start)
@@ -172,5 +192,173 @@ test('an off-centre drag keeps the same ground point under the pointer throughou
     }
     drag.release(start)
     assert.equal(game.input.camera,null)
+  }
+})
+
+function touchPan(settings={},touch){
+  const input={camera:null},game={input,settings:{panSpeed:.5,...settings}}
+  const el={classList:{add(){},remove(){}},setPointerCapture(){}}
+  const groundDelta=(x,y)=>({x:x/10,y:y/5})
+  const view={width:1000,cameraSpan:landscape,cameraCenter:()=>player,groundOffset:groundDelta,groundDelta}
+  const drag=cameraDrag(el,game,view,touch)
+  const event=(x,y=0,timeStamp=0)=>({clientX:x,clientY:y,timeStamp,pointerId:1,pointerType:'touch',button:0,preventDefault(){}})
+  drag.start(event(500))
+  return {input,drag,event}
+}
+
+test('swipe reverses immediately after the map clamps a long pan on both axes',()=>{
+  const {input,drag,event}=touchPan()
+  const rig=cameraRig()
+  drag.move(event(0,400))
+  assert.deepEqual(rig.frame(player,input,landscape,.01),{x:77.5,y:17.5})
+  drag.move(event(2,399))
+  const {x,y}=rig.frame(player,input,landscape,.01)
+  assert.ok(Math.hypot(x-77.3,y-17.7)<1e-10)
+  const ally={x:52,y:48}
+  input.camera=ally
+  drag.update(.01)
+  assert.equal(drag.move(event(6)),false)
+  assert.equal(input.camera,ally)
+})
+
+test('a quick reversal at the map edge needs no intervening draw',()=>{
+  const {input,drag,event}=touchPan()
+  drag.move(event(0,400,5))
+  drag.move(event(2,399,9))
+  assert.ok(Math.hypot(input.camera.x-77.3,input.camera.y-17.7)<1e-10)
+})
+
+test('free camera samples the final mouse position only on release',()=>{
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    const input={freeCamera:{...player}},game={input,settings:{panSpeed:.5}}
+    const el={classList:{add(){},remove(){}},setPointerCapture(){}}
+    const view={cameraSpan:landscape,cameraCenter:()=>({...player}),groundOffset:(x,y)=>({x:x/10,y:y/10})}
+    const drag=cameraDrag(el,game,view)
+    const start={pointerId:5,pointerType:'mouse',button:1,clientX:300,clientY:20,preventDefault(){}}
+    drag.start(start)
+    drag.move({...start,clientX:280})
+    drag.release({...start,type,clientX:270})
+    assert.equal(input.camera,null)
+    assert.equal(input.freeCamera.x,type==='pointerup'?53:52)
+  }
+})
+
+test('dynamic sensitivity depends on finger speed and preserves uniform motion across sample rates',()=>{
+  function swipe(count,duration,dynamicSensitivity){
+    const {input,drag,event}=touchPan({dynamicSensitivity})
+    for(let i=1;i<=count;i++)drag.move(event(500-i*100/count,0,i*duration/count))
+    return input.camera.x
+  }
+  assert.equal(swipe(1,50,false),60)
+  assert.equal(swipe(10,500,false),60)
+  assert.ok(swipe(1,50,true)>swipe(1,500,true))
+  assert.ok(Math.abs(swipe(1,120,true)-swipe(10,120,true))<1e-8)
+})
+
+test('camera shift follows movement, yields to the map and aim, and returns within bounds',()=>{
+  const rig=cameraRig(),hero={...player,hp:100},input={cameraOffset:{x:-1,y:0}}
+  const at=()=>rig.frame(hero,input,landscape,1,true).x
+  const x=at()
+  assert.ok(x>35&&x<40)
+  hero.x+=1
+  assert.ok(Math.abs(at()-x-1)<1e-5)
+  Object.assign(input,shot)
+  assert.ok(at()>51)
+  input.preview=null
+  input.camera={x:62,y:30}
+  assert.equal(at(),62)
+  input.camera=null
+  assert.ok(Math.abs(at()-x-1)<1e-5)
+  hero.x=6
+  const edge=at()
+  input.cameraOffset=null
+  assert.equal(at(),edge)
+})
+
+test('only the camera controller owns its mutable position, even for a target with an origin',()=>{
+  const rig=cameraRig()
+  const camera=Object.freeze({x:-12,y:126,origin:{x:40,y:35}})
+  assert.deepEqual(rig.frame(player,{camera},landscape,.05),{x:22.5,y:82.5})
+  assert.equal(camera.x,-12)
+})
+
+test('Follow skill aim follows the manual cursor, not a snapped target, and recenters on cancellation',()=>{
+  const rig=cameraRig()
+  const input={preview:{x:0,y:1},shape:{kind:'self',reach:8},
+    skillIndicator:{x:-1,y:0,range:16,distance:4,fan:false}}
+  assert.deepEqual(rig.frame(player,input,portrait,1,true),{x:50,y:53})
+  input.skillIndicator.distance=15
+  assert.deepEqual(rig.frame(player,input,portrait,1,false),{x:50,y:53})
+  const full=rig.frame(player,input,portrait,1,true)
+  assert.ok(full.x<46&&full.x>45)
+  assert.equal(full.y,53)
+  input.cancel=true
+  assert.deepEqual(rig.frame(player,input,portrait,1,true),{x:50,y:53})
+})
+
+test('the 12.1.1.10 sensitivity track scales camera motion continuously through the old presets',async()=>{
+  const {cameraSensitivity:slider}=await import('../web/assets/joystick.js')
+  assert.deepEqual(slider,{min:0,max:1,preset:1,dynamic:false,width:361.4,height:16,thumb:60,fillHeight:4,fillInset:5})
+  assert.deepEqual([panScale(0),panScale(.5),panScale(1)],[.65,1,1.65])
+  for(let i=1;i<=100;i++){
+    const speed=i/100
+    assert.ok(panScale(speed)>panScale(speed-.01))
+    const {input,drag,event}=touchPan({panSpeed:speed})
+    drag.move(event(400,0,200))
+    assert.ok(Math.abs(input.camera.x-50-10*panScale(speed))<1e-8)
+  }
+  const {input,drag,event}=touchPan({cameraMovement:'off'})
+  assert.equal(drag.move(event(400,0,200)),false)
+  assert.equal(input.camera,null)
+})
+
+test('a second finger may rest on the field while the hero walks before a pan',()=>{
+  for(const wheel of [false,true]){
+    const game={settings:{panSpeed:.5,cameraMovement:wheel?'wheel':'swipe'},input:{}}
+    const el={classList:{add(){},remove(){}},setPointerCapture(){}}
+    const target={x:50,y:50}
+    const view={cameraSpan:landscape,cameraCenter:()=>({...target}),groundOffset:(x,y)=>({x:x/10,y:y/10})}
+    const touch={start:()=>true,turn:x=>x<-45?{x:-1,y:0}:null,hide(){}}
+    const drag=cameraDrag(el,game,view,touch)
+    const e=(x,t)=>({clientX:x,clientY:200,timeStamp:t,pointerId:1,pointerType:'touch',button:0,preventDefault(){}})
+    drag.start(e(500,0))
+    drag.move(e(499,60))
+    target.x+=4
+    drag.update(200)
+    assert.equal(game.input.camera,undefined)
+    drag.move(e(wheel?450:490,220))
+    assert.equal(game.input.camera.x,wheel?54:55)
+    assert.deepEqual(game.input.camera.origin,{x:54,y:50})
+    assert.deepEqual(target,{x:54,y:50})
+  }
+})
+
+test('camera wheel integrates dead zones, reversals and late frames at input time',()=>{
+  for(const fps of [10,30,60,120]){
+    const {drag,input,event}=touchPan({cameraMovement:'wheel'},{
+      start:()=>true,turn:x=>Math.abs(x)>47?{x:Math.sign(x),y:0}:null,hide(){}
+    })
+    let frame=0
+    const until=t=>{
+      while((frame+1)*1000/fps<=t)drag.update(++frame*1000/fps)
+    }
+    until(190)
+    drag.move(event(560,0,190))
+    until(200)
+    assert.ok(Math.abs(input.camera.x-50-.01*20/1.11)<1e-8)
+    until(291)
+    drag.move(event(440,0,291))
+    until(300)
+    assert.ok(Math.abs(input.camera.x-50-.092*20/1.11)<1e-8)
+    until(331)
+    drag.move(event(510,0,331))
+    until(1000)
+    assert.ok(Math.abs(input.camera.x-50-.061*20/1.11)<1e-8)
+    drag.move(event(560,0,1020))
+    const x=input.camera.x
+    drag.update(1018)
+    assert.equal(x,input.camera.x)
+    drag.update(1030)
+    assert.ok(Math.abs(input.camera.x-x-.01*20/1.11)<1e-8)
   }
 })

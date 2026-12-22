@@ -1,7 +1,7 @@
 import {strikeLaunch} from './gao-motion.js'
 import {splitSlash} from './double-motion.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool,sample} from './effect-pool.js'
+import {groundEffects,effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {slingPoint} from './gao.js'
 import {inSight,visibleDouble} from './vision.js'
@@ -50,13 +50,7 @@ export function slingBurst(pools,age,reduced,draw){
 
 export async function gaoEffects(scene,game){
   const pools=await gaoPools(scene,game.settings?.quality)
-  function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take(opacity)
-    mesh.position.set(p.x,y,p.y)
-    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    mesh.scale.setScalar(size)
-    return mesh
-  }
+  const place=groundEffects(pools)
   function path(start,end,width,opacity){
     const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy)
     if(length<.01||!inSight(game,start,game.player.team))return

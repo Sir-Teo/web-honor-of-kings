@@ -57,7 +57,7 @@ export function chooseOpponent(dialog,pick,spell,launch,change){
     if(next==null)return
     e.preventDefault()
     if(!roster[next])return
-    select(roster[next])
+    options[next].click()
     options[next].focus({preventScroll:true})
     options[next].scrollIntoView({block:'nearest'})
   }

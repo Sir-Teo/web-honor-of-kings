@@ -1,7 +1,22 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {items,indexOf,quote} from '../web/equipment.js'
-import {layoutFor,tier,componentTree,shopRows} from '../web/shop-layout.js'
+import {layoutFor} from '../web/shop-modes.js'
+import {tier,componentTree,shopRows,catalogOrder,upgradesByPart} from '../web/shop-layout.js'
+
+test('shop indexes preserve IDs, category order and unique upgrades for repeated parts',()=>{
+  const all=[...items.keys()]
+  assert.equal(indexOf('1411'),-1)
+  assert.equal(indexOf(-1),-1)
+  for(const [i,item] of items.entries()){
+    assert.equal(indexOf(item.id),i)
+    assert.deepEqual(upgradesByPart[i],all.filter(j=>items[j].recipe.includes(item.id)))
+    const group=all.filter(j=>items[j].category===item.category)
+    assert.deepEqual(catalogOrder(item.category,i),[i,...group.filter(j=>j!==i)])
+    assert.deepEqual(catalogOrder(item.category),group)
+  }
+  assert.deepEqual(catalogOrder('All'),all)
+})
 
 test('all three shop layouts share the catalog, locked recipes and component credit',()=>{
   assert.equal(layoutFor({shopLayout:'removed'}),'classic')

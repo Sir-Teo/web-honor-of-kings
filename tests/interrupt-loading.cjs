@@ -18,6 +18,12 @@ async function run(){
       await page.route('**/warrior0.json',async route=>{await wait;await route.continue()})
       await page.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        const cue=Match.prototype.cue
+        window.entries=[]
+        Match.prototype.cue=function(u,key){
+          if(key==='born')entries.push([u===this.player,this.time])
+          return cue.call(this,u,key)
+        }
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
       await press('.confirm button')
@@ -35,10 +41,12 @@ async function run(){
       await page.waitForSelector('#resume')
       assert.equal(await page.textContent('.pauseMenu header strong'),'Paused · 00:00')
       assert.equal(await page.evaluate(()=>!!window.game),false)
+      assert.deepEqual(await page.evaluate(()=>entries),[])
       await press('#resume')
       await page.waitForFunction(()=>window.game?.time>.1)
       const count=()=>page.evaluate(()=>game.teamMessages?.filter(m=>m.image==='assets/cheer-punch.png').length??0)
       assert.equal(await count(),Number(cheering))
+      assert.deepEqual(await page.evaluate(()=>entries),[[true,0]])
       if(cheering){
         assert.match(await page.textContent('#scoreMessage'),/All five cheered/)
         await page.waitForFunction(()=>game.time>1.15)
@@ -59,6 +67,7 @@ async function run(){
       await press('#resume')
       await page.waitForFunction(t=>game.time>t+.1,time)
       assert.equal(await count(),Number(cheering))
+      assert.deepEqual(await page.evaluate(()=>entries),[[true,0]])
       if(cheering){
         await page.evaluate(async()=>{
           const {shareStatus}=await import('./team-messages.js')

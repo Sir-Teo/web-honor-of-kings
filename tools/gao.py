@@ -64,7 +64,8 @@ def sling_tracks(parts):
     hit,high,low=clip('impact','13c1a2e7a140a08c','93a58179a18cc73b',
                       ['5c44e7f28e68ee40','3f3cb27f8d7651fb'])
     assert 'cjb' in high and 'cjb' not in low
-    assert len(hit['rows'])==23 and hit['tracks']==[
+    # Six leading frames precede the first sampled shock-ring tint.
+    assert len(hit['rows'])==28 and hit['tracks']==[
         [(crc32(b'cjb'),0x0686c589+(i<<28)),'scalar'] for i in (3,0,1,2)]
     def layer(p):
         burst,=p.EmissionModule.m_Bursts

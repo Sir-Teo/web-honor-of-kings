@@ -1,3 +1,4 @@
+import {finishDraw} from './movement.js'
 import {advanceTime} from './match-clock.js'
 import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
   winterDelay,winterDuration,winterInterval,winterPulses} from './zhaojun-timing.js'
@@ -8,6 +9,7 @@ export const frostDamage=(rank,ap,i)=>[350+70*rank+.5*ap,250+50*rank+.5*ap,200+1
 
 // Interpolate the published level 1 and level 15 values.
 const progress=u=>(u.level-1)/14
+export const iciclesReady=u=>(u.hits||0)%3===2
 export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
 export const iceCapacity=u=>iceDamage(u,450,.58)
 export const iceBurstPower=u=>iceDamage(u,400,.75)
@@ -62,9 +64,7 @@ export function advanceIce(g,u){
     u.castMotion=null
     return
   }
-  if(g.time+1e-8<u.shotReady)return
-  u.sweepLandedAt=u.shotReady
-  u.shotReady=0
+  if(!finishDraw(u,g.time))return
   u.iceCast=null
   cast.release()
 }

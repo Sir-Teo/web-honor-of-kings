@@ -1,9 +1,148 @@
+import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
-import {flashHelp} from './flash-combo.js'
+import {joystickModes,joystickSlider,cameraSensitivity} from './assets/joystick.js'
+import {skillImage} from './heroes.js'
+import {flashHelp} from './flash-windup.js'
+import {autoSkillDelay} from './skill-order.js'
 import {wheelControls} from './assets/wheel-controls.js'
 import {displayControls} from './display.js'
 
 const flashLabels={move:'Movement',face:'Hero facing',smart:'Smart targeting'}
+
+const sliders={
+  monsterHealth:{...infoControls.monsterHealth,help:{
+    display:'Show current HP above monsters. The Smite marker shows the finishing threshold.',
+    hide:'Hide monster HP numbers. Health bars, reset warnings and Smite markers stay visible.'
+  }},
+  stickMode:{title:'Movement joystick',labels:joystickModes,help:{
+    follow:'Touch near the wheel to place it under your thumb. Drag farther to move the wheel with you.',
+    visual:'Touch near the wheel to steer from that point. The wheel stays in place.',
+    fixed:'Drag from the wheel itself. Its center stays fixed.'
+  }},
+  preciseAttack:{title:'Precise Basic Attack',labels:attackControls.modes,help:{
+    off:'Tap Attack to strike immediately. Hold to repeat.',
+    precise:'Drag Attack to place the crosshair on an enemy. Release on gold to lock or red to unlock.',
+    fan:'Drag Attack to aim the fan. Release to lock the enemy closest to its center line.'
+  }},
+  minimapAim:{...wheelControls.minimapAim,slider:wheelControls.indicator.slider,help:{
+    stable:'Hold the minimap with one finger and drag the skill wheel with another. Small movements fine-tune Burning Sun Arrow and Shark Cannon.',
+    direct:'Hold the minimap and drag the skill wheel. Burning Sun Arrow and Shark Cannon follow every movement directly.'
+  }},
+  skillIndicator:{title:'Precise Skill Indicator',labels:wheelControls.indicator.modes,slider:wheelControls.indicator.slider,help:{
+    fan:'Drag Daji’s second skill or Consort Yu’s ultimate to pick the enemy closest to the center line of a 90° fan.',
+    precise:'Drag Daji’s second skill or Consort Yu’s ultimate to aim the crosshair. Release on a distant target to approach and cast.'
+  }},
+  precisionCast:{title:'Casting Method',labels:attackControls.casting,help:{
+    lift:'Release to attack. You can aim first without striking the default target.',
+    tap:'Attack immediately, then drag to change your target for the next strike.',
+    adaptive:'A quick drag aims first. Holding Attack starts repeating after a short delay that adapts to your swipes.'
+  }}
+}
+
+function modeSlider(name){
+  const {title,labels,slider=joystickSlider}=sliders[name]
+  const {width,height,thumb,trackHeight}=slider
+  return `<label class="modeRow">${title}
+    <span class="modeOptions" style="--stops:${Object.keys(labels).length};--track-width:${width}px;--track-height:${trackHeight}px;--thumb:${100*thumb/width}%;--height:${height}px">
+      <input type="range" min="0" max="${Object.keys(labels).length-1}" step="1" name="${name}" aria-describedby="${name}Help">
+      <span aria-hidden="true">${Object.values(labels).map(label=>`<span>${label}</span>`).join('')}</span>
+    </span>
+  </label><small class="chaseHelp" id="${name}Help"></small>`
+}
+
+function bindModeSlider(el,value){
+  const {labels,help}=sliders[el.name],modes=Object.keys(labels)
+  const update=()=>{
+    const mode=modes[el.valueAsNumber]
+    el.setAttribute('aria-valuetext',labels[mode])
+    const {start,travel,width}=sliders[el.name].slider??joystickSlider
+    const left=start+travel*el.valueAsNumber/(modes.length-1)
+    el.parentElement.style.setProperty('--handle-left',100*left/width+'%')
+    Array.from(el.nextElementSibling.children).forEach((label,i)=>label.classList.toggle('selected',i===el.valueAsNumber))
+    el.closest('label').nextElementSibling.textContent=help[mode]
+    if(el.name==='preciseAttack')el.closest('section').querySelector('.precisionOptions').hidden=mode==='off'
+  }
+  el.value=modes.indexOf(value)
+  el.addEventListener('input',update)
+  update()
+}
+
+function bufferSlider(hero){
+  const {min,max,point,tint}=attackControls.buffer
+  const id=hero?'skillBuffer':'attackBuffer',name=hero?id:'precisionBuffer'
+  const title=(hero?'Skill':'Basic Attack')+' Buffer Zone'
+  const icon=hero?skillImage(hero,0):'assets/attack.png'
+  const face=hero?attackControls.buffer.skillFace:attackControls.buffer.face
+  return `<label class="bufferRow">
+    <span class="bufferPreview" aria-hidden="true" style="--icon:url(${icon});--point:${100*point/face}%;--tint:${tint/255}"></span>
+    ${title}
+    <output for="${id}"></output>
+    <input id="${id}" type="range" name="${name}" aria-label="${title}" aria-describedby="${id}Help" min="${min}" max="${max}" step=".1">
+  </label>
+  <small class="chaseHelp" id="${id}Help">Release inside the blue circle for smart targeting. Release outside to aim manually.</small>`
+}
+
+function bindBuffer(el){
+  const {ring,preset}=attackControls.buffer
+  const face=el.name==='skillBuffer'?attackControls.buffer.skillFace:attackControls.buffer.face
+  const row=el.closest('label'),out=row.querySelector('output')
+  const update=()=>{
+    out.textContent=el.valueAsNumber.toFixed(1)
+    row.style.setProperty('--zone',100*ring/face*el.valueAsNumber/preset+'%')
+    el.style.setProperty('--level',100*(el.valueAsNumber-el.min)/(el.max-el.min)+'%')
+  }
+  el.addEventListener('input',update)
+  update()
+}
+
+function radioGroup(name,{title,labels},help){
+  return `<div class="battleChoices ${name==='target'?'targetPriority':name}">
+    <details>
+      <summary><span id="${name}Title">${title}</span><img src="assets/target-help.png" alt="Help"></summary>
+      ${help}
+    </details>
+    <div role="radiogroup" aria-labelledby="${name}Title">
+      ${Object.entries(labels).map(([key,label])=>`<label><input type="radio" name="${name}" value="${key}"><span>${label}</span></label>`).join('')}
+    </div>
+  </div>`
+}
+
+function cameraSlider(){
+  const {width,height,thumb,fillHeight,fillInset,min,max}=cameraSensitivity
+  return `<label class="cameraSpeed" for="panSpeed">
+    <span>Camera sensitivity <output for="panSpeed"></output></span>
+    <span class="cameraRange" style="--track-width:${width}px;--thumb:${thumb}px;--bar:${height}px;--fill:${fillHeight}px;--inset:${fillInset}px">
+      <span class="cameraTrack" aria-hidden="true"></span>
+      <input id="panSpeed" type="range" name="panSpeed" min="${min}" max="${max}" step=".01" aria-label="Camera sensitivity">
+      <span class="cameraLimits" aria-hidden="true"><span>Slow</span><span>Fast</span></span>
+    </span>
+  </label>`
+}
+
+function infoToggle(name,example=''){
+  return `<label class="infoToggle"><span>${infoControls[name].title}</span>${example}
+    <input type="checkbox" name="${name}"></label>`
+}
+
+function battleInfoFields(){
+  const {min,max}=infoControls.visionStrength
+  return `<h3 class="infoTitle">Battle information</h3>
+    ${infoToggle('targetInfo','<img alt="" src="assets/info-sample-target.png">')}
+    <small class="chaseHelp">See the selected enemy’s health, physical attack, physical defense, magic attack and magic defense.</small>
+    ${infoToggle('showFps','<img alt="" src="assets/info-sample-fps.png">')}
+    ${infoToggle('avatarGold')}
+    <small class="chaseHelp">Show total gold value on teammate and visible enemy portraits. Timers take priority.</small>
+    ${infoToggle('skillLabels','<span class="exampleSkill" aria-hidden="true">Damage</span>')}
+    ${infoToggle('skillDecimals','<span class="exampleCD" aria-hidden="true">4.3</span>')}
+    <small class="chaseHelp">Show tenths in the last 5 seconds of a skill cooldown.</small>
+    ${modeSlider('monsterHealth')}
+    <label>Highlight vision range<input type="checkbox" name="visionRange"></label>
+    <label class="volumeRow visionStrength">Fog intensity
+      <input type="range" name="visionStrength" aria-label="Fog intensity" min="${min}" max="${max}" step="1">
+      <output></output>
+    </label>
+    <small class="chaseHelp">Adjust the darkness outside allied sight on the field and map. Brush and stealth can still hide enemies inside it.</small>`
+}
 
 function volume(name,title){
   return `<label class="volumeRow">${title}
@@ -27,6 +166,10 @@ export function matchFields(extra,hero){
       <label>MVP animation<select name="mvpPlayback">
         <option value="full">Full</option><option value="brief">Brief</option><option value="off">Off</option>
       </select></label>
+      ${radioGroup('scoreGesture',infoControls.scoreGesture,`
+        <p>Choose one gesture for all heroes. Use it on the score for the report or on the gear to pause and open Settings.</p>
+        <p>Double-tap allows ${infoControls.scoreGesture.doubleMs} ms between taps. Tap and Hold opens the panel after ${infoControls.scoreGesture.holdMs} ms.</p>
+        <p>With Single Tap, hold the score for a live preview. Tab and Esc keep their shortcuts.</p>`)}
       <label>Auto-decline surrender votes<input name="autoReject" type="checkbox"></label>
       <label><span>Fullscreen<small class="fullStatus" role="status">Applies immediately to this tab</small></span><input class="fullToggle" aria-label="Fullscreen" type="checkbox"></label>
       <label>Keep screen awake in battle<input name="keepAwake" type="checkbox"></label>
@@ -37,22 +180,25 @@ export function matchFields(extra,hero){
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Low HP warning<input type="checkbox" name="healthWarning"></label>
       <small class="chaseHelp">The screen edges turn red below 20% HP. The pulse speeds up below 10%. Reduced motion keeps the color steady.</small>
-      <label>Enemy portraits<input type="checkbox" name="portraits"></label>
+      <label>${attackControls.portraits.title}<input type="checkbox" name="portraits" aria-describedby="portraitHelp"></label>
+      <small class="chaseHelp" id="portraitHelp">Tap a portrait to lock and attack in range. Tap again to unlock. Drag a skill to a portrait to aim one cast.</small>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
-      <label>Highlight vision range<input type="checkbox" name="visionRange"></label>
-      <small class="chaseHelp">Sharpen the edge of allied sight on the battlefield and minimap. Brush and stealth can still hide enemies inside it.</small>`],
+      ${battleInfoFields()}`],
     ['Attack','Basic attacks',`
       <div class="attackModes" role="group" aria-label="Attack layout">
         <button type="button" data-mode="basic"><img width="476" height="296" alt="" src="assets/settings-basic.png"><span>Basic</span></button>
         <button type="button" data-mode="advanced"><img width="476" height="296" alt="" src="assets/settings-advanced.png"><span>Advanced</span></button>
       </div>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
-      <label>Last-hit and sharing hints<input type="checkbox" name="lastHitHints"></label>
-      <label>Target priority<select name="target">
-        <option value="default">Prefer heroes</option><option value="near">Nearest</option><option value="weak">Lowest HP %</option><option value="absolute">Lowest HP</option>
-      </select></label>
-      <label>Precise basic attack<input type="checkbox" name="preciseAttack"></label>
-      <small class="chaseHelp">Drag Attack toward a target to lock it. Release over empty ground to unlock.</small>
+      <label>Last-hit, tower and sharing hints<input type="checkbox" name="lastHitHints"></label>
+      ${radioGroup('target',attackControls.priority,`
+        <p>Health options favor heroes. At 500 of 5,000 HP (10%) versus 300 of 1,000 HP (30%), percentage picks the first hero. Absolute health picks the second.</p>
+        <p>Nearest Unit can pick a closer minion, monster or exposed structure. Lock an enemy to override your priority.</p>`)}
+      ${modeSlider('preciseAttack')}
+      <div class="precisionOptions" hidden>
+        ${modeSlider('precisionCast')}
+        ${bufferSlider()}
+      </div>
       <label>Auto basic attack<input type="checkbox" name="autoAttack"></label>
       <label>Chase distance<select name="chase">
         <option value="off">Off</option>
@@ -63,29 +209,41 @@ export function matchFields(extra,hero){
     ['Layout','Movement and camera',`
       <div class="layoutEntry">
         <button class="editLayout" type="button" aria-haspopup="dialog"><img src="assets/layout-edit.png" alt="">Customize touch layout</button>
-        <small>Move, swap or resize buttons. Portrait and landscape keep separate layouts.</small>
+        <small>Tap two skills to swap them, or drag any button. Portrait and landscape keep separate layouts.</small>
       </div>
-      <label>Movement joystick<select name="stickMode">
-        <option value="fixed">Fixed</option><option value="follow">Follow</option>
+      ${modeSlider('stickMode')}
+      <label>Camera movement<select name="cameraMovement" aria-describedby="cameraHelp">
+        <option value="off">Off</option><option value="swipe">Swipe</option><option value="wheel">Wheel</option>
       </select></label>
-      <small class="chaseHelp">Follow starts under your thumb near the joystick. Drag beyond the circle to move it.</small>
-      <label>Camera drag<select name="panSpeed">
-        <option value="off">Off</option><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
-      </select></label>`],
+      <small class="chaseHelp" id="cameraHelp"></small>
+      <div class="cameraGestures">
+        ${cameraSlider()}
+        <label>Dynamic sensitivity<input type="checkbox" name="dynamicSensitivity"></label>
+        <small class="chaseHelp">Swipe faster to cover more ground. Swipe slowly for small adjustments.</small>
+      </div>
+      <label><span><img src="assets/camera-eye.png" alt="">Camera shift button</span><input type="checkbox" name="cameraShift"></label>
+      <small class="chaseHelp">Drag the camera icon to keep the view ahead of your hero. Tap it to center again.</small>`],
     ['Skills','Skill controls',`
-      <label>Auto-upgrade skills<input type="checkbox" name="auto"></label>
+      <label>${wheelControls.autoAdd.title}<input type="checkbox" name="auto"></label>
+      <small class="chaseHelp">Use recommended upgrades after ${autoSkillDelay} seconds. <span class="autoScope"></span></small>
       <label>Unaimed touch skills<select name="touchCast">
         ${wheelControls.touchCast.map(key=>`<option value="${key}">${key==='press'?'On press':'On release'}</option>`).join('')}
       </select></label>
       <small class="chaseHelp">On press casts instantly when no aim is needed. Choose On release to preview, cancel or hold for details.</small>
       <label>Hold to show skill details<input type="checkbox" name="holdSkillInfo"></label>
-      <small class="chaseHelp">For skills cast on release, hold still for 1.2s to read it. Lift to close. Drag to aim before details appear. Charged skills and recasts keep their normal controls.</small>
+      <small class="chaseHelp">For skills cast on release, hold still for 1 second to read it. Lift to close. Drag to aim before details appear. Charged skills and recasts keep their normal controls.</small>
+      ${modeSlider('skillIndicator')}
+      ${bufferSlider(hero)}
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
       <label>Dash direction<select name="dashAim">
         <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>
       <small class="chaseHelp">Movement follows the joystick or movement keys on tap. Aim manually to override.</small>
+      <label>No target on tap<select name="noTarget">
+        <option value="cancel">Cancel cast</option><option value="move">Farthest point</option>
+      </select></label>
+      <small class="chaseHelp">When Lu Bu or Lian Po has no target for his ultimate, cancel the tap or jump the full distance along the movement direction. Standing still uses the hero’s facing.</small>
       <label>Flash direction<select name="flashAim">
         ${wheelControls.flashDirections.map(key=>`<option value="${key}">${flashLabels[key]}</option>`).join('')}
       </select></label>
@@ -93,6 +251,7 @@ export function matchFields(extra,hero){
       <label>Movement collision warning<input type="checkbox" name="collisionWarning"></label>
       <small class="chaseHelp">A red warning marks a destination you can’t reach. The blue circle shows where you’ll land.</small>
       <label>Follow skill aim<input type="checkbox" name="followSkills"></label>
+      ${modeSlider('minimapAim')}
       <label>Long-range aim view<input type="checkbox" name="aimInset"></label>
       <small class="chaseHelp">See distant enemies near your shot as you aim Burning Sun Arrow or Shark Cannon. Your team needs vision of them.</small>`],
     ['Keys','Mouse and keyboard',`
@@ -181,20 +340,86 @@ function attackLayout(panel){
 function volumeMeter(el){
   const update=()=>{
     el.nextElementSibling.textContent=el.value+'%'
-    el.style.setProperty('--level',el.value+'%')
+    el.style.setProperty('--level',100*(el.valueAsNumber-el.min)/(el.max-el.min)+'%')
   }
   el.oninput=update
   update()
+}
+
+// Wheel and the two swipe modifiers are mutually exclusive. Keep a
+// change pending until confirmed, including in the live pause settings.
+function cameraOptions(panel){
+  const movement=panel.querySelector('[name=cameraMovement]')
+  const modifiers=['cameraShift','dynamicSensitivity'].map(name=>panel.querySelector('[name='+name+']'))
+  const help=panel.querySelector('#cameraHelp')
+  const speed=panel.querySelector('[name=panSpeed]')
+  const slider=speed.closest('.cameraGestures'),percent=slider.querySelector('output')
+  const level=()=>{
+    const value=Math.round(speed.valueAsNumber*100)+'%'
+    percent.textContent=value
+    speed.setAttribute('aria-valuetext',value)
+    slider.style.setProperty('--level',value)
+  }
+  speed.addEventListener('input',level)
+  level()
+  let current
+  function describe(){
+    current=movement.value
+    slider.hidden=current==='off'
+    help.textContent=current==='off'?'Field dragging and edge scrolling are off. Use the minimap to look around.':
+      current==='wheel'?'Drag the upper right of the field to pan continuously. Release to follow your hero.':
+      'Swipe the field to look around. Release to return to your hero.'
+  }
+  function change(e){
+    const field=e.currentTarget
+    const selected=modifiers.filter(el=>el.checked)
+    if(movement.value!=='wheel'||!selected.length){describe();return}
+    e.stopImmediatePropagation()
+    const wheel=field===movement
+    if(wheel)movement.value=current
+    else field.checked=false
+    const prompt=document.createElement('dialog')
+    prompt.className='cameraPrompt'
+    prompt.setAttribute('aria-labelledby','cameraQuestion')
+    const names=selected.map(el=>el.closest('label').textContent.toLowerCase()).join(' and ')
+    const message=wheel?'Switching to Wheel turns off '+names+'.':'Enabling '+names+' switches camera movement to Swipe.'
+    prompt.innerHTML='<h2 id="cameraQuestion">Switch camera movement?</h2><p>'+message+
+      '</p><button type="button">Cancel</button> <button type="button" class="gold">Switch</button>'
+    document.body.append(prompt)
+    prompt.onclose=()=>prompt.remove()
+    prompt.querySelector('button').onclick=()=>prompt.close()
+    prompt.lastElementChild.onclick=()=>{
+      prompt.close()
+      if(!panel.isConnected)return
+      movement.value=wheel?'wheel':'swipe'
+      for(const el of selected)el.checked=!wheel
+      for(const el of [movement,...selected])el.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    prompt.showModal()
+  }
+  for(const el of [movement,...modifiers])el.addEventListener('change',change)
+  describe()
 }
 
 export function fillPreferences(panel,settings){
   displayControls(panel)
   navigation(panel)
   const fields=panel.querySelectorAll(':is(input,select)[name]:not(.wheelSettings *)')
-  for(const el of fields)el[el.type==='checkbox'?'checked':'value']=settings[el.name]
-  attackLayout(panel)
   for(const el of fields){
-    if(el.type==='range')volumeMeter(el)
+    if(el.type==='radio')el.checked=el.value===settings[el.name]
+    else if(sliders[el.name])bindModeSlider(el,settings[el.name])
+    else el[el.type==='checkbox'?'checked':'value']=settings[el.name]
+  }
+  attackLayout(panel)
+  cameraOptions(panel)
+  const vision=panel.querySelector('[name=visionRange]')
+  const strength=panel.querySelector('.visionStrength')
+  const sync=()=>{strength.hidden=!vision.checked}
+  vision.addEventListener('change',sync)
+  sync()
+  for(const el of fields){
+    if(el.closest('.bufferRow'))bindBuffer(el)
+    else if(el.closest('.volumeRow'))volumeMeter(el)
     const other=castAlternative(el.name)
     if(other)el.addEventListener('change',()=>{
       if(el.checked)panel.querySelector('[name='+other+']').checked=false
@@ -209,7 +434,45 @@ function castAlternative(name){
 }
 
 export function readPreference(el,settings){
+  if(el.type==='radio'&&!el.checked)return
   const other=castAlternative(el.name)
   if(other&&el.checked)settings[other]=false
+  if(sliders[el.name]){
+    settings[el.name]=Object.keys(sliders[el.name].labels)[el.valueAsNumber]
+    return
+  }
   settings[el.name]=el.type==='checkbox'?el.checked:el.type==='range'?el.valueAsNumber:el.value
+}
+
+// Keep the shadow preview and its effects off both match and settings
+// startup. Lobby edits wait for Save. Pause edits apply immediately.
+export function layoutSettings(panel,settings,pick,changed,common){
+  let layouts=settings.touchLayouts
+  const open=panel.querySelector('.editLayout')
+  const commit=()=>{settings.touchLayouts=layouts}
+  open.onclick=async()=>{
+    const parent=panel.closest('dialog')
+    const status=open.nextElementSibling,help=status.textContent
+    if(open.hasAttribute('aria-busy'))return
+    open.setAttribute('aria-busy','true')
+    const timer=setTimeout(()=>{status.textContent='Loading touch layout…'},150)
+    try{
+      const {editLayout}=await import('./layout-editor.js')
+      status.textContent=help
+      // The match may have resumed or the lobby replaced the dialog.
+      if(!parent.open||!open.isConnected||!open.getClientRects().length)return
+      const advanced=panel.querySelector('[name=advanced]').checked
+      editLayout(parent,layouts,pick,advanced,common,settings,next=>{
+        layouts=next
+        if(changed){commit();changed('touchLayouts')}
+      })
+    }catch(error){
+      console.warn(error)
+      status.textContent='Touch layout unavailable. Reload the game when you return to the lobby.'
+    }finally{
+      clearTimeout(timer)
+      open.removeAttribute('aria-busy')
+    }
+  }
+  return commit
 }

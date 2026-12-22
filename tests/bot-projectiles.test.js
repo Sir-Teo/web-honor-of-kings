@@ -47,13 +47,15 @@ test('a close rocket hits before a bot can escape',()=>{
 test('Oak Bolt windup is private, then the released bolt can be evaded',()=>{
   const {g,bot,cast,tick}=setup(174)
   g.scout(bot,{x:35,y:50},5,2)
-  bot.y=51
+  bot.y=50.75
   cast(0)
   tick(19)
   assert.ok(g.player.oak)
-  assert.equal(bot.y,51)
-  tick(17)
-  assert.ok(bot.y>51.7)
+  tick(2)
+  assert.equal(bot.y,50.75)
+  tick(15)
+  assert.ok(bot.y>51)
+  assert.equal(bot.hp,bot.max)
 })
 
 test('bots can dodge the leading edge of Soul Impact but never read the windup',()=>{

@@ -91,6 +91,7 @@ async function main(){
       assert.ok(!part(still,wave)&&!part(still,blast))
       assert.ok(!part(await at(1.1,false),floor))
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const panel=p.locator('.pauseMenu .abilityList')
       assert.match(await panel.innerText(),/empowered damage · \d+ critical/)
       assert.match(await panel.innerText(),/per mark/)

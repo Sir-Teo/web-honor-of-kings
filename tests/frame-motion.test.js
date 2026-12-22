@@ -139,3 +139,26 @@ test('Tremor Smash samples the airborne movement between ticks without advancing
     close(u.x,50)
   }
 })
+
+test('high-refresh frames hold position and stride until the post-cast part of the tick',()=>{
+  const g=new Match(heroes.find(h=>h.id===169)),u=g.player
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.time=60
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1],runDistance:3})
+  const view=frameMotion(g),north={x:0,y:-1}
+  assert.ok(g.cast(u,1,{x:1,y:0,distance:6}))
+  g.input.move=north
+  for(let i=0;i<7;i++)g.tick(tick)
+  view.capture()
+  g.tick(tick)
+  const end=u.y,speed=g.walkSpeed(u,north)
+  close(end,50-speed/60)
+  for(const offset of [0,1/120,1/90,1/60,1/45,1/40,tick]){
+    const at=view.prepare(offset),p=view.point(u)
+    const walked=Math.max(0,at-60.25)*speed
+    close(p.y,50-walked)
+    close(p.runDistance,3+walked)
+    assert.equal(u.y,end)
+  }
+})

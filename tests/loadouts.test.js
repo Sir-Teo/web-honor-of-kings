@@ -127,3 +127,11 @@ test('preset preview counts duplicate items and keeps a live preorder first',asy
   assert.equal(nextBuildItem(u,ids).i,indexOf(1131))
   assert.equal(nextBuildItem(u,[1111,1111]),null)
 })
+
+test('edits after applying a loadout leave the saved inactive slots intact',()=>{
+  const settings=legacy(),pages=loadoutPages(arthur,settings)
+  assert.ok(applyLoadout(arthur,settings,pages,1))
+  pages[0].builds[166].fill(1311)
+  pages[0].spells[166]='sprint'
+  assert.deepEqual(loadoutPages(arthur,settings)[0],legacy())
+})

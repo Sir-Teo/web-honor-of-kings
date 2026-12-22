@@ -68,6 +68,17 @@ from weapon_swings import export_swings
 from garuda import export_feathers
 from hou_yi import export_bow
 from skill_actions import export_actions
+from charge_timers import export_timers
+from unit_bars import export_units
+from attack_buttons import export_attack_buttons
+from enemy_portraits import export_enemy_portraits
+from skill_controls import export_skill_controls
+from precision_art import export_precision
+from skill_ready import export_ready
+from joystick import export_joystick
+from layout_controls import export_layout_controls
+from battle_info import export_info
+from battle_atlas import BARS, STATUS, decode_atlas
 from bow_impacts import export_bow_impacts
 from contact_effects import export_contacts
 from overlord import export_overlord_buff
@@ -407,8 +418,6 @@ def export_battle_hud():
             ('report-disrupt','AutoMsg_NoSkill_ganrao',42,42),
             ('report-cleanse','AutoMsg_NoSkill_jinghua',42,42),
             ('report-ultimate','AutoMsg_EnemyNoUniqueSkill',42,42),
-            ('score-bg','Img_scorebroadBg',146,56),
-            ('score-time','KDAScore_Icon_time',16,16),
             ('score-kill','KDAScore_Icon_kill',19,19),
             ('score-death','KDAScore_Icon_dead',19,19),
             ('score-assist','KDAScore_Icon_help',19,19)]),
@@ -426,23 +435,12 @@ def export_battle_hud():
         ('347f5996a6f33b75',[('notify-cannon-red','KillNotify_Red_Paoche',65,65)]),
         ('d6d26d06c4ab1b91',[('notify-cannon-blue','KillNotify_Blue_Paoche',65,65)]),
         ('9e6cf8aacca71a3b',[('auto-camera','DeathInteraction_AutoCamera',45,45)]),
-        ('6ff76328dde205ee',[
-            ('ultimate-bg','HeadSkillTag_1',20,16),
-            ('ultimate-ready','HeadSkillTag_2',20,16),
-            ('ultimate-mana','HeadSkillTag_ShanDian',7,9),
-            ('ally-low','HeadSkillTag_XueLiangDi',21,21)]),
         (ultimate,[('skill-track-3','SkillLevelBg3',54,107)]),
         (fourth,[('skill-track-4','SkillLevelBg4',54,107)]),
         (skills,[
             ('skill-panel','Global_Frame_QiPao1',20,20),
             ('skill-tag','Frame_SkillTagBg',8,8),
             ('skill-track-6','SkillLevelBg6',54,107),
-            ('skill-cooldown','SkillCd_2',72,72),
-            ('skill-pointer','SkillCd',51,51),
-            ('skill-mana','NoBlue',51,51),
-            ('skill-disabled','NoAction',88,88),
-            ('skill-learn','add_Icon',58,58),
-            ('skill-suggest','Btn_AddBtnYellow',58,58),
             ('skill-locked','skillFrameBg_lock',63,63)])
     ]:
         prefab=(root/key).read_bytes()
@@ -669,8 +667,7 @@ def verify_battle_controls(data):
             assert references(children['dragHigh'],'Battle_AttackOrgan_light')
 
 def export_bar_icons(atlas,rects):
-    for name,sprite in [('ally-health','Battle_blueHp_v44'),
-                        ('guard-blue','bl_icon_organ_self'),('guard-red','bl_icon_organ_enemy'),
+    for name,sprite in [('guard-blue','bl_icon_organ_self'),('guard-red','bl_icon_organ_enemy'),
                         ('vital-health','Battle_greenHp_v44'),('vital-heal','Battle_Hp_recovery'),
                         ('vital-shield','bl_base_shield_1'),('vital-veil','bl_base_shield_2')]:
         x,y,w,h=rects[sprite]
@@ -680,39 +677,17 @@ def export_bar_icons(atlas,rects):
 
 
 def export_bar_atlases():
-    # UI3D/Battle_Atlas and Battle_Buff_Atlas. The prefab stores four UV pairs per sprite.
-    import struct
-    for name,key,meta,size,offset in [
-        ('bars','cdc096307fd7251e','8d5855887ff33c31',1024,320),
-        ('status','32853e9fe0c8159f','66e7f63ab438091e',512,332),
-    ]:
+    for name,(key,meta,size,offset) in [('bars',BARS),('status',STATUS)]:
         file=name+'.png'
-        pixels=texture2ddecoder.decode_etc2a8(source(file,key),size,size)
-        Image.frombytes('RGBA',(size,size),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
-        data=source(name+'.json',meta)
-        count=struct.unpack_from('<I',data,offset)[0]
-        offset+=4
-        rects={}
-        for _ in range(count):
-            x,y,_,_,_,_,right,bottom,_,n=struct.unpack_from('<8fII',data,offset)
-            offset+=40
-            sprite=data[offset:offset+n].decode()
-            offset+=((n+3)//4)*4+16
-            # The red minus tag is packed with reversed horizontal UVs.
-            # Its artwork is symmetric. Keep a positive crop for Canvas.
-            if sprite=='bl_base_timer_bar_Tag':
-                assert right<x
-                x,right=right,x
-            if right>x:
-                rects[sprite]=[round(z*size) for z in (x,1-y,right-x,y-bottom)]
+        atlas,rects=decode_atlas(source(file,key),source(name+'.json',meta),size,offset)
+        atlas.save(out/file)
         (out/(name+'.json')).write_text(json.dumps(rects,indent=2)+'\n')
         if name=='bars':
             for item in ('ChiRe','Fuhuojia','Mingdao'):
                 assert rects['Battle_SoulFore_'+item][2:]==[80,80]
             for shield in ('bl_base_shield_1','bl_base_shield_2'):
                 assert rects[shield][2:]==[186,16]
-            with Image.open(out/file) as atlas:
-                export_bar_icons(atlas,rects)
+            export_bar_icons(atlas,rects)
 
 
 def export_field():
@@ -1001,10 +976,13 @@ def export_field():
         atlas.crop(rect).save(out/file)
         sources[file]=dict(atlas='MiniMap_Atlas',rect=rect)
     export_map_units(atlas)
+    export_enemy_portraits(atlas=atlas)
     export_map_motion()
     export_lane_guides()
     export_map_indicators()
     export_bar_atlases()
+    export_units(False, None)
+    export_timers()
     # Reuse APK effects for skills, impacts and defensive fire.
     for file,key,size in [('heal-badge.png','8e7969f11ce883c7',128),
                           ('heal-pulse.png','0aa44e2e180a7e9a',128),
@@ -1058,13 +1036,20 @@ def export_field():
     export_awards()
     export_badges()
     export_controls()
+    export_attack_buttons()
+    export_skill_controls()
+    export_precision()
+    export_ready()
+    export_joystick()
+    export_layout_controls()
+    export_info(None, False, sources)
     export_health_warning()
     export_gestures()
     export_edge_alert()
     b=source('Battle_Atlas','64e7ea83760ecd5e')
     pixels=texture2ddecoder.decode_etc2a8(b,2048,2048)
     atlas=Image.frombytes('RGBA',(2048,2048),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for name,rect in [('pause',(40,1197,110,1276)),('hourglass',(1663,380,1733,450)),('bounty',(1001,0,1070,77))]:
+    for name,rect in [('hourglass',(1663,380,1733,450)),('bounty',(1001,0,1070,77))]:
         atlas.crop(rect).save(out/(name+'.png'))
         sources[name+'.png']=dict(atlas='Battle_Atlas',rect=rect)
 

@@ -1,4 +1,6 @@
 import {lubanActions} from './assets/luban-actions.js'
+import {barrageReady,resetBarrage,skillBarrage} from './luban-chain.js'
+export {barrageReady}
 import {fieldLift,swingRelease} from './attack-motion.js'
 import {muzzles,cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
@@ -39,7 +41,6 @@ export function strafeFrame(u,t,now){
   if(end<=start)return to
   return from+(to-from)*Math.max(0,Math.min(1,(now-start)/(end-start)))
 }
-export const barrageReady=u=>u.barrage||u.hits>=4
 export const barrageBase=u=>70+5*(u.level-1)
 export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
 
@@ -59,10 +60,7 @@ export function interruptBarrage(g,u){
 }
 
 export function suppress(g,u,rate){
-  if(!barrageReady(u)){
-    u.hits=(u.hits||0)+1
-    return false
-  }
+  if(!barrageReady(u,g.time))return false
   u.action='Atk3'
   const windup=strafeDelay(rate,0)
   const last=strafeDelay(rate,2)
@@ -72,7 +70,7 @@ export function suppress(g,u,rate){
   motion.poseEnd=u.busy
   motion.pulse=-1
   motion.startedMoving=!!u.moving
-  u.barrage=false;u.hits=0
+  resetBarrage(u)
   const start={x:u.x,y:u.y},v=u.face
   const {reach,width}=barrageShape
   const end={x:u.x+reach*v.x,y:u.y+reach*v.y}
@@ -164,7 +162,7 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
   const len=Math.hypot(v.x,v.y)
   const dx=len?v.x/len:1,dy=len?v.y/len:0
   const shot={u,rank,hit,color,dx,dy}
-  u.barrage=true
+  skillBarrage(u,g.time)
   u.busy=g.time+lubanActions.attackLock[i]/1000
   if(!i){
     u.grenadeCast=prepareShot(g,{...shot,kind:'grenade',damage:grenadeDamage(rank,bonus),

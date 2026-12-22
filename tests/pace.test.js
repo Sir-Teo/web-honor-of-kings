@@ -193,3 +193,31 @@ test('movement, passive income and cooldowns reach the command time after consec
   assert.ok(g.cast(p,0,{x:1,y:0}))
   assert.equal(clock.advance(0).steps,0)
 })
+
+test('lane units keep overlapping movement penalties through their exact expiry ticks',()=>{
+  const g=new Match(heroes[0])
+  const m=g.add(0,'minion',{x:50,y:50},500,60,2)
+  Object.assign(m,{speed:4,slow:4,freezeSlow:3,freezeRate:.25,siegeSlow:2,siegeSpeed:.4})
+  for(const [time,speed] of [[1,4*.75*.4*.55],[2,4*.75*.55],[3,4*.55],[4,4]]){
+    g.time=time
+    near(g.walkSpeed(m),speed)
+  }
+})
+
+test('effect and warning expiry preserve list and spawn order for live consumers',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  g.wave=Infinity
+  g.bot=g.playerActions=g.defend=()=>{}
+  const {fx,warnings,scouts}=g
+  for(const until of [1,3,1,2,1]){
+    fx.push({start:0,duration:until})
+    warnings.push({at:until})
+    g.scout(p,p,3,until)
+  }
+  g.time=1-1/tickRate
+  g.tick(1/tickRate)
+  assert.equal(fx,g.fx)
+  assert.deepEqual(fx.map(f=>f.duration),[3,2])
+  assert.deepEqual(warnings.map(w=>w.at),[3,2])
+  assert.deepEqual(scouts.map(s=>s.until),[3,2])
+})

@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -82,8 +82,11 @@ async function main(){
       const stats=await p.innerText('.pauseMenu dl')
       for(const name of ['Impact','Blood Fury','Ice Armor'])assert.ok(stats.includes(name))
       assert.deepEqual(errors,[])
+      // Lian Po's magma effect shares this texture with Wang Zhaojun.
+      const expected=['winter-ice.png','winter-shard.json']
+      if(await p.evaluate(()=>game.heroes.some(u=>u.hero.id===105)))expected.unshift('winter-cracks.png')
+      assert.deepEqual([...winter].sort(),expected)
       console.log(width,height,'Impact freeze without Wang Zhaojun, Blood Fury and cooldowns OK')
-      assert.deepEqual([...winter].sort(),['winter-ice.png','winter-shard.json'])
       await p.close()
     }
   }finally{await browser.close()}

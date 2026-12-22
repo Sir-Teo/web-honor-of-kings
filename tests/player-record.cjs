@@ -86,6 +86,7 @@ async function run(){
       await press('.draft .back')
       await press('#heroes')
       await open()
+      await p.waitForSelector('dialog[open] .playerRecord')
       assert.equal(await p.locator('.recordLane button').count(),0)
       await close()
       assert.deepEqual(errors,[])

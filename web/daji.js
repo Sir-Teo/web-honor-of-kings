@@ -39,9 +39,8 @@ export function heartTargets(g,u,i){
     e.kind!=='base'&&e.kind!=='tower'&&!(e.invulnerable>g.time)&&!g.concealed(e,u.team))
 }
 
-export function charmTarget(g,u,aim,locked){
+export function charmTarget(g,u,aim){
   const candidates=heartTargets(g,u,1)
-  if(locked)return candidates.includes(locked)?locked:null
   const reach=shape(u.hero,1).reach
   const distance=aim?Math.min(reach,aim.distance??(aim.fraction??1)*reach):0
   const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance

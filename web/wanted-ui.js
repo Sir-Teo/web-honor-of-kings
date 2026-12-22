@@ -1,5 +1,6 @@
+import {onPanelClose} from './dialog.js'
 import {heroes,art} from './heroes.js'
-import {positions,laneSymbol} from './lanes.js'
+import {positions,laneSymbol} from './lane-info.js'
 import {emblem} from './proficiency.js'
 import {replaceWanted} from './wanted.js'
 
@@ -187,12 +188,8 @@ export function editPreferences(dialog,{saved,frequent,totals,ban=false,autoBan=
   }
   draw()
   filter('')
-  const events=new AbortController()
-  dialog.addEventListener('keydown',shortcut,{signal:events.signal})
-  dialog.addEventListener('close',()=>{
-    // An earlier close event can arrive after the picker has reopened.
-    if(!dialog.open||!panel.isConnected)events.abort()
-  },{signal:events.signal})
+  dialog.addEventListener('keydown',shortcut)
+  onPanelClose(dialog,panel,()=>dialog.removeEventListener('keydown',shortcut))
   dialog.showModal()
   save.focus({preventScroll:true})
 }

@@ -1,3 +1,59 @@
+import {wheelControls} from './assets/wheel-controls.js'
+
+export const lockRange=16
+
+export function skillIndicator(mode,aim,reach){
+  const length=Math.hypot(aim.x,aim.y)||1,fan=mode==='fan'
+  const range=fan?reach:lockRange
+  const distance=Math.max(0,Math.min(range,aim.distance??(aim.fraction??1)*range))
+  return {fan,x:aim.x/length,y:aim.y/length,range,distance,halfWidth:wheelControls.indicator.halfWidth}
+}
+
+// Compare perpendicular distances to the center ray inside the 90° fan.
+// A point behind the player or beyond either edge is never a candidate.
+// For precise skills the cursor can extend past cast range. Compare
+// distances to that point inside the strip, without sorting the units.
+export function directionTarget(game,aim,skill=false,selected=null){
+  const {player}=game
+  let best=null,offset=Infinity,depth=Infinity
+  for(const unit of game.units){
+    if(selected&&unit!==selected)continue
+    if(unit.team===player.team||!unit.hp)continue
+    const x=unit.x-player.x,y=unit.y-player.y
+    const forward=x*aim.x+y*aim.y,side=Math.abs(x*aim.y-y*aim.x)
+    if(forward<=0||side>(aim.fan?forward:aim.halfWidth))continue
+    const score=aim.fan?side:side*side+(forward-aim.distance)**2
+    if(score>offset||score===offset&&forward>=depth)continue
+    if(skill&&(unit.kind==='tower'||unit.kind==='base'||unit.invulnerable>game.time||
+       player.hero.id===174&&!unit.hero||x*x+y*y>aim.range*aim.range))continue
+    if(!game.lockable(unit))continue
+    best=unit;offset=score;depth=forward
+  }
+  return best
+}
+
 // Staying visible, blocking damage and losing a target lock are distinct.
 // A tracking effect can also outlive the particular life it was aimed at.
 export const targetable=(u,t,life=u.life)=>u.hp>0&&u.life===life&&!(u.untargetableUntil>t)
+
+// The field marker and the input command use the same target classes.
+// A saved portrait or precision lock is separate from the current command.
+export function matchesAttackMode(v,mode){
+  if(!v)return false
+  if(mode==='hero')return !!v.hero
+  if(mode==='minion')return v.kind==='minion'||!!v.buff
+  if(mode==='tower')return v.kind==='tower'||v.kind==='base'
+  return true
+}
+
+// Reject distant candidates on either axis before checking status and
+// measuring a radius. Keep the same inclusive circle and distance for
+// tie-breaking, including enemies exactly on top of the attacker.
+export function enemyDistance(u,v,p,r,t){
+  const x=v.x-p.x
+  if(Math.abs(x)>r)return -1
+  const y=v.y-p.y
+  if(Math.abs(y)>r||v.team===u.team||v.buff&&(!u.hero||v.returning)||!targetable(v,t))return -1
+  const distance=Math.hypot(x,y)
+  return distance<=r?distance:-1
+}

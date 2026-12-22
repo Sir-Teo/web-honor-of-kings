@@ -1,4 +1,4 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 // Render the same pose with and without enemy shadows, then substitute
@@ -56,7 +56,7 @@ function measure(renderer,scene,camera,actor){
   resolve({rock,visible:actor.visible,shading,darker,enabled:renderer.shadowMap.enabled,size:light?.shadow.map?.width||0})
 }
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [quality,width,height] of [['eco',740,320],['standard',844,390],['high',1000,600]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:quality!=='high'})

@@ -24,15 +24,23 @@ test('Every basic attack track resolves against its selected APK skeleton',()=>{
 })
 
 test('Repeated attacks chain, reset after a break and leave special shots available',()=>{
-  for(const [id,expected] of [[142,[1,2,3,1]],[166,[1,2,1,2]],[112,[1,2,1,2,3]],[169,[1,1,1,1]]]){
+  for(const [id,expected] of [[142,[1,2,3,1]],[166,[1,2,1,2]],[112,[1,2,1,2,3]],[169,[1,1,1,2]]]){
     const g=new Match(heroes.find(h=>h.id===id)),u=g.player
-    for(const [i,n] of expected.entries()){
-      g.time=i
-      g.attack(u,g.heroes[5])
-      assert.equal(u.action,'Atk'+n)
+    // Play the release events too. Advancing the clock by assignment
+    // skips Luban's shot counter and leaves the previous shot in hand.
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(u,{x:50,y:50})
+    const enemy=Object.assign(g.heroes[5],{x:52,y:50,hp:30000,max:30000})
+    const advance=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+    for(const n of expected){
+      g.attack(u,enemy)
+      assert.equal(u.action,'Atk'+n,u.hero.name)
+      advance(30)
     }
-    g.time+=3
-    g.attack(u,g.heroes[5])
+    // Hou Yi's stacks last three seconds from impact, including travel.
+    advance(90)
+    g.attack(u,enemy)
     assert.equal(u.action,'Atk1')
   }
 })

@@ -8,13 +8,14 @@ function check(u,t,expected){
   assert.equal(Match.prototype.canRecast.call({time:t},u,2),expected>0)
 }
 
-test('Starburn replaces the Spin countdown with Sweep exactly on return',()=>{
-  const u={hero:{id:538},star:{start:10,returnAt:10.85,until:14}}
-  check(u,10.14,0)
-  check(u,10.15,1)
-  check(u,10.5,.5)
-  check(u,10.85,1)
-  check(u,12.425,.5)
+test('Starburn opens the Sweep countdown on the first tick of the return',()=>{
+  const u={hero:{id:538},star:{start:10,returnAt:11.3,until:14}}
+  check(u,10.499,0)
+  check(u,10.5,1)
+  check(u,10.8,.5)
+  check(u,11.1,1)
+  check(u,11.3,2.7/2.9)
+  check(u,12.55,.5)
   check(u,14,0)
   u.star=null
   check(u,12,0)

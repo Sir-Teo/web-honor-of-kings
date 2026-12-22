@@ -1,8 +1,21 @@
 """Check the APK prefab references before exporting an effect mesh."""
 from struct import pack
+import numpy as np
+from scipy.spatial.transform import Rotation
 from export import source,UnityPy,MeshHandler,rig,decode
 
 def flatten(rows):return [round(x,6) for row in rows for x in row]
+
+def effect_pose(nodes,node):
+    """Compose the emitter transform through the prefab root."""
+    xyz=np.zeros(3)
+    rot=Rotation.identity()
+    while True:
+        r=Rotation.from_quat(node['rotation'])
+        xyz=r.apply(xyz*node['scale'])+node['position']
+        rot=r*rot
+        if node['parent']=='0':return xyz,rot
+        node=nodes[node['parent']]
 
 def effect_geometry(model,*,vertex_alpha=False):
     h=MeshHandler(model,version=(2022,3,5,1))

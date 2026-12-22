@@ -12,6 +12,7 @@ async function run(){
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await p.waitForSelector('.roster')
       const teams=()=>p.locator('.teamPairs button img').evaluateAll(list=>list.map(img=>img.src))
       const allies=()=>p.locator('.ally img').evaluateAll(list=>list.map(img=>img.src))
       const original=await allies()

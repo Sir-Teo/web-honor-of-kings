@@ -87,7 +87,7 @@ async function main(){
           hero:frame.model(538).position.toArray()
         }
       },{t,rush:rush.name})
-      const strike=await sample(30.1)
+      const strike=await sample(30.625)
       assert.ok(strike.rush.length&&strike.rush.flat().every(Number.isFinite))
       assert.ok(strike.hero[0]>50&&strike.hero[0]<52)
       const jump=await sample(air)
@@ -104,7 +104,7 @@ async function main(){
       assert.deepEqual(start.vault,[])
       assert.equal(start.double,false)
       assert.equal(start.blade,null)
-      assert.deepEqual(await sample(30.1),strike)
+      assert.deepEqual(await sample(30.625),strike)
       if(process.env.BOW_CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'strike'+Number(flat)+'.jpg'})
       assert.deepEqual(await sample(air),jump)
       assert.deepEqual(await sample(air+.075),impact)

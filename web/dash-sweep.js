@@ -11,8 +11,9 @@ export function beginSweep(u,wave,dir,distance,duration,impact,path){
     life:u.life,action:u.action,seen:new Set(),impact}
 }
 
-export function sweepPoint({wave:{p,start},to,duration,travel=duration,path,intercept,dir,distance},t){
+export function sweepPoint({wave:{p,start},to,duration,travel=duration,path,progress,intercept,dir,distance},t){
   let f=Math.max(0,Math.min(1,(t-start)/travel))
+  if(progress)f=progress(f)
   if(path){
     const frame=f*(path.length-1),i=Math.floor(frame)
     f=path[i]+((path[i+1]??path[i])-path[i])*(frame-i)
@@ -29,12 +30,6 @@ export function sweepPoint({wave:{p,start},to,duration,travel=duration,path,inte
 export function sweepEnd(f,displayPoint){
   const u=f.dasher
   return displayPoint&&(u?.sweepDash?.wave===f||u?.star?.wave===f)?displayPoint(u):f.end
-}
-
-// Landing and steering can share a tick. Don't spend the dash's time
-// again on walking, including movement between Tremor Smash strikes.
-export function afterSweep(u,t,dt){
-  return u.sweepLandedAt==null?dt:Math.max(0,Math.min(dt,t-u.sweepLandedAt))
 }
 
 export function advanceSweep(g,u){
@@ -69,7 +64,7 @@ export function advanceSweep(g,u){
   else if(depth)sweep(next,dir,0)
   if(t+1e-8>=end&&u.hp&&u.life===life){
     u.sweepDash=null
-    u.sweepLandedAt=end
+    u.walkFrom=end
     if(!depth)sweep(next,dir,1)
   }
 }

@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {particleBatch} from './particle-batch.js'
 import {curveValue,particleFrame} from './particle-frame.js'
-import {oakRelease} from './oak-bolt.js'
+import {oakRelease} from './yu-timing.js'
 
 // The core loops a burst every 100 ms, faster than its particles expire.
 // Resolve the cap once per profile, including rate emissions on burst ticks.

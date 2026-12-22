@@ -67,9 +67,13 @@ async function run(){
         if(count(pixels()))throw Error('Stale effect after '+Object.keys(rows).at(-1))
       }
       check('empty')
-      p.spawnedAt=44.7
+      g.time=.44
       check('birth')
       check('reduced birth',true)
+      g.time=45
+      p.spawnedAt=44.7
+      check('fountain revival')
+      check('reduced fountain revival',true)
       p.spawnedAt=0
       clear()
       p.recall=51

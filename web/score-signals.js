@@ -15,8 +15,14 @@ export const reportIcon=key=>key==='teleport'?'assets/map-portal.png':'assets/re
 const amount=u=>wealth(u).toLocaleString('en-US')
 
 export function ultimate(g,u){
-  const {state,seconds}=allyState(g,u)
-  return {dead:'Revive '+seconds+'s',locked:'Locked',active:'Active',cooldown:seconds+'s',mana:'Low MP',ready:'Ready'}[state]
+  return ultimateStatus(allyState(g,u))
+}
+
+function ultimateStatus({state,seconds}){
+  if(state==='reviving')return 'Revives here in '+seconds+'s'
+  if(state==='dead')return 'Revive '+seconds+'s'
+  if(state==='cooldown')return seconds+'s'
+  return {locked:'Locked',active:'Active',mana:'Low MP',ready:'Ready'}[state]
 }
 
 // Enemy cooldowns come only from the player's observation. Never read the
@@ -87,7 +93,10 @@ export function signalBoard(g){
     const rows=g.heroes.map((u,i)=>{
       if(u.team!==team)return ''
       const name=u.hero.name,spell=equippedSpell(u),status=spellStatus(g,u)
-      const portrait=!u.hp?'Revive '+respawnSeconds(u.deadUntil,g.time)+'s':ally?allyState(g,u).health+'% HP':'Focus'
+      const info=ally?allyState(g,u):null
+      const gold=amount(u),ult=ally?ultimateStatus(info):''
+      const portrait=!u.hp?'Revive '+(info?.seconds??respawnSeconds(u.deadUntil,g.time))+'s':ally?info.health+'% HP':'Focus'
+      const shortUlt=info?.state==='reviving'?portrait:ult
       const send=(key,label,body)=>`<button data-ping="${key}" title="${label}" aria-label="${label}">${body}</button>`
       const icon=(src)=>`<img src="${src}" alt="">`
       const spellIcon=!ally&&estimate(g,u)?reportIcon(u.common):'assets/skills/common-'+u.common+'.png'
@@ -101,8 +110,8 @@ export function signalBoard(g){
       return `<div data-sender="${i}">
         ${send('hero',name+' · '+portrait,icon(art(u.hero))+'<span>'+name+'<small>'+portrait+'</small></span>')}
         ${send('spell',spellLabel,icon(spellIcon)+'<small>'+status+'</small>')}
-        ${ally?send('ult',name+' · Ultimate · '+ultimate(g,u),'Ult<small>'+ultimate(g,u)+'</small>'):enemyUlt}
-        ${send('gold',name+' · '+amount(u)+' gold',amount(u)+'<small>Gold</small>')}
+        ${ally?send('ult',name+' · Ultimate · '+ult,'Ult<small>'+shortUlt+'</small>'):enemyUlt}
+        ${send('gold',name+' · '+gold+' gold',gold+'<small>Gold</small>')}
         <div class="pingGear">${gear||'—'}</div>
       </div>`
     }).join('')

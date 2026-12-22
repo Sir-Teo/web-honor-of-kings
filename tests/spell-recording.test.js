@@ -104,8 +104,10 @@ test('vortex starts on the hit tick and reverts to the preview on rewind',()=>{
     return game.fx.filter(f=>f.kind==='whirlwind')
   }
   assert.equal(wind(1)[0].active,true)
+  assert.equal(wind(1)[0].team,g.player.team)
   assert.equal(wind(1).length,1)
   assert.ok(!wind(.15)[0].active)
+  assert.equal(wind(.15)[0].team,g.player.team)
   assert.equal(wind(0).length,0)
 })
 

@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch,key] of [[1280,720,false,'sprint'],[320,568,true,'frenzy'],[740,320,true,'disrupt']]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -32,6 +32,18 @@ async function main(){
       await p.reload()
       await press('#play')
       assert.equal(await choice(),path)
+      // Disrupt requires a live structure in range. The spawn point
+      // is outside the allied crystal's cast radius.
+      if(key==='disrupt')await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(dt){
+          if(!window.tower){
+            window.tower=this.defenses.find(d=>d.team===this.player.team&&d.tier===3&&d.lane===1)
+            Object.assign(this.player,{x:tower.x+3,y:tower.y+3})
+          }
+          tick.call(this,dt)
+        }
+      })
       await press('.confirm button')
       await p.waitForSelector('#score b')
       let cdp
@@ -52,6 +64,7 @@ async function main(){
       }else await p.keyboard.press('g')
       await p.waitForSelector('#common.cool')
       if(key!=='disrupt')assert.match(await p.innerText('#buffs'),new RegExp(key,'i'))
+      else assert.ok(await p.evaluate(()=>tower.disruptUntil>0))
       assert.deepEqual(errors,[])
       console.log(width,height,key,'selection, persistence and activation OK')
       await p.close()

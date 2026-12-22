@@ -1,57 +1,27 @@
-import {items,quote} from './equipment.js'
-import {actives} from './active-items.js'
+import {items,indexOf,quote} from './equipment.js'
+import {actives} from './item-skills.js'
 
-const layouts=['classic','compact','detailed']
-export const layoutFor=settings=>layouts.includes(settings.shopLayout)?settings.shopLayout:'classic'
+// Both recipe views use the same reverse links. A recipe with two
+// identical components is one upgrade, but still charges for both parts.
+const groups={All:[]}
+export const upgradesByPart=items.map(()=>[])
+for(const [i,item] of items.entries()){
+  groups.All.push(i)
+  const group=groups[item.category]??=[]
+  group.push(i)
+  for(const id of new Set(item.recipe))upgradesByPart[indexOf(id)].push(i)
+}
+
+export function catalogOrder(category,first){
+  const order=groups[category]??[]
+  const at=first>=0?order.indexOf(first):-1
+  if(at<=0)return order
+  return [first,...order.slice(0,at),...order.slice(at+1)]
+}
+
 // The three price bands group starter, intermediate and finished equipment.
 // Use full catalogue prices so credit and free exchanges never move an item.
 export const tier=item=>item.price<700?'low':item.price<2000?'mid':'high'
-
-export function layoutPicker(panel,settings,change){
-  const box=panel.querySelector('.shopMode')
-  const trigger=box.querySelector('button'),choices=box.querySelector('div')
-  choices.innerHTML=layouts.map(name=>`<button data-layout="${name}">${name[0].toUpperCase()+name.slice(1)}</button>`).join('')
-  const buttons=[...choices.children]
-  function mark(){
-    const active=layoutFor(settings)
-    trigger.dataset.layout=active
-    trigger.setAttribute('aria-label','Shop layout · '+active)
-    for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.layout===active)
-  }
-  function open(show){
-    choices.hidden=!show
-    trigger.setAttribute('aria-expanded',show)
-    if(show)buttons[layouts.indexOf(layoutFor(settings))].focus()
-  }
-  mark()
-  trigger.onclick=()=>open(choices.hidden)
-  for(const b of buttons)b.onclick=()=>{
-    open(false)
-    settings.shopLayout=b.dataset.layout
-    mark()
-    change()
-    trigger.focus({preventScroll:true})
-  }
-  panel.addEventListener('pointerdown',e=>{
-    if(!choices.hidden&&!box.contains(e.target))open(false)
-  })
-  // WebKit can focus the dialog between touch-down and click on a button.
-  box.onfocusout=e=>{
-    if(e.relatedTarget&&panel.contains(e.relatedTarget)&&!box.contains(e.relatedTarget))open(false)
-  }
-  box.onkeydown=e=>{
-    if(choices.hidden||e.metaKey||e.ctrlKey||e.altKey)return
-    const i=buttons.indexOf(e.target)
-    if(e.key==='Escape'){
-      open(false)
-      trigger.focus()
-    }else if(/^[123]$/.test(e.key))buttons[+e.key-1].click()
-    else if(['ArrowUp','ArrowDown'].includes(e.key))buttons[(i+(e.key==='ArrowUp'?2:1))%3].focus()
-    else return
-    e.preventDefault()
-    e.stopPropagation()
-  }
-}
 
 export function browseRows(e,list){
   if(!e.target.matches('[data-look]')||e.altKey||e.ctrlKey||e.metaKey)return
@@ -64,9 +34,9 @@ export function browseRows(e,list){
   cells[Math.max(0,Math.min(cells.length-1,to[e.key]))].focus()
 }
 
-export function shopRows(player,order,mode){
+export function shopRows(player,order,mode,offer=i=>quote(player,i)){
   return order.map(i=>{
-    const item=items[i],deal=quote(player,i)
+    const item=items[i],deal=offer(i)
     const flags=[player.bag.includes(i)&&'held',player.preorder===item.id&&'ordered',
       actives[item.id]&&'activeGear',!deal.affordable&&'saving'].filter(Boolean).join(' ')
     const price=deal.swap?'Switch':deal.cost
@@ -95,10 +65,8 @@ export function componentTree(player,root,occurrence=0){
     return `<div class="gearBranch">${node(index,items[index].price-credit,owned)}
       ${parts.length?'<div>'+parts.map(branch).join('')+'</div>':''}</div>`
   }
-  const head=node(root,deal.cost),parts=deal.parts.map(branch).join(''),upgrades=[]
-  items.forEach((other,i)=>{
-    if(other.recipe.includes(item.id))upgrades.push(node(i,quote(player,i).cost))
-  })
+  const head=node(root,deal.cost),parts=deal.parts.map(branch).join('')
+  const upgrades=upgradesByPart[root].map(i=>node(i,quote(player,i).cost))
   return `<div class="gearRoot"><strong>${item.name}</strong>${head}</div>
     ${parts?'<div class="gearRoots">'+parts+'</div>':''}
     ${upgrades.length?'<h3>Builds into</h3><div class="gearUpgrades">'+upgrades.join('')+'</div>':''}

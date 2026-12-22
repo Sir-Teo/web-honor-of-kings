@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -91,7 +91,9 @@ async function main(){
       await p.waitForSelector('.s2.extra img[src$="-'+mode+'.png"]')
       assert.ok(await p.locator('.spell.s2').evaluate(b=>{
         const left=parseFloat(b.style.getPropertyValue('--recast'))
-        return left>0&&left<=100&&getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')
+        const ring=getComputedStyle(b,'::before')
+        return left>0&&left<=100&&ring.backgroundImage.includes('skill-recast.png')&&
+          ring.maskImage.includes('conic-gradient')&&ring.pointerEvents==='none'
       }))
       await checkAttack(1,'Peacemaker')
       await ult()
@@ -108,7 +110,7 @@ async function main(){
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]})
       }else await p.keyboard.down('e')
       await p.waitForFunction(()=>document.querySelector('#buffs').innerText.includes('100%'))
-      await p.waitForFunction(()=>actor.last==='Spell2_1')
+      await p.waitForFunction(()=>game.player.chargingAt!=null&&actor.last==='Idle01')
       if(hasTouch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else await p.keyboard.up('e')
       await p.waitForFunction(()=>game.player.stacks===3&&game.player.chargingAt==null)

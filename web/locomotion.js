@@ -133,8 +133,11 @@ function spearRun(u,m,t,distance){
 export function travelPose(u,m,action,t,reduced,distance){
   const id=u.hero?.id
   if(!variations[id]&&id!==129)return
-  if(id===538&&action==='Run'&&!reduced&&!u.recall)return spearRun(u,m,t,distance)
-  if(id===538&&(action!=='Idle'||spearAge(u,t)<4||m.last==='Idle01_Up')){m.cycle=null;return}
+  if(id===538){
+    if(action==='Run'&&!reduced&&!u.recall)return spearRun(u,m,t,distance)
+    const finishing=m.last===u.action&&(u.action==='Spell1'||u.action==='Spell2_2')
+    if(action!=='Idle'||finishing||spearAge(u,t)<4||m.last==='Idle01_Up'){m.cycle=null;return}
+  }
   if(reduced||u.recall||u.lastFight>t-3||action!=='Run'&&action!=='Idle'){
     m.cycle=null
   }else{

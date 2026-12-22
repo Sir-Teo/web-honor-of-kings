@@ -33,11 +33,13 @@ async function run(){
       await p.evaluate(async()=>{
         const {lastHitDamage}=await import('./strikes.js')
         const atlas=await fetch('assets/bars.json').then(r=>r.json())
+        const {unitParts}=await import('./assets/unit-bars.js')
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(img,...args){
-          if(img.src?.endsWith('/bars.png')&&args[7]===3)
-            for(const key of ['Battle_whiteHp','bl_surpersoldier_enemy'])
-              if(atlas[key].every((n,i)=>args[i]===n))window.bar=key
+          if(img.src?.endsWith('/bars.png')&&atlas.Battle_whiteHp2.every((n,i)=>args[i]===n))
+            window.bar='Battle_whiteHp2'
+          if(img.src?.endsWith('/unit-bars.png')&&unitParts.bl_soldier_enemy.every((n,i)=>args[i]===n))
+            window.bar='bl_soldier_enemy'
           return draw.call(this,img,...args)
         }
         const p=game.player,tower=game.defenses.find(d=>d.kind==='tower'&&d.team===p.team)
@@ -56,7 +58,7 @@ async function run(){
       const shot=(...args)=>p.evaluate(args=>placeShot(...args),args)
       // Buffered on tick one and ready on six. The tower wins ties with
       // a newly queued staff hit, but Strafe resolves before the shot list.
-      const white=[true,'Battle_whiteHp'],red=[false,'bl_surpersoldier_enemy']
+      const white=[true,'Battle_whiteHp2'],red=[false,'bl_soldier_enemy']
       if(hero==='Wukong'){
         assert.deepEqual(await shot(15,.1,.5),red)
         assert.deepEqual(await shot(16,.1,.5),white)

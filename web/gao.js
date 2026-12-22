@@ -158,7 +158,7 @@ export function advanceGao(g,dt){
     if(g.time+1e-8<p.finish)continue
     p.x=u.x=p.end.x;p.y=u.y=p.end.y
     g.effect('strike',p.origin,p,'#84bcff',.5,p.width).gao='strike'
-    u.sweepLandedAt=p.finish
+    u.walkFrom=p.finish
     u.strike=null
     const until=p.launch+gaoActions.strike.active/1000
     function tail(){

@@ -1,0 +1,14 @@
+// Extracted by tools/enemy_portraits.py from 12.1.1.10. Bottom-right prefab units.
+export const portraitAnchors={"size":48,"centers":[[-200.0,357.0],[-254.0,318.0],[-305.0,276.0],[-348.0,223.0],[-384.0,163.0]],"link":{"width":0.28,"direction":6.17}}
+export const portraitSources={
+  "29fa469b5bbe89bd": "c1b124158b453b5c403d9393eaa599680cd0dc756214c60f6172807e53e56f6f",
+  "2d09853fdf3a5c0d": "b9a87d23f3be05a1597a05406b9bc97ab41e56948c6785e65a8898cb1ee09880",
+  "3472378f2620d15a": "6f3e5ed5a52903af94969b15dd2c3ec5c7d44cf85b3afe97970506d51d92e1e6",
+  "7e9a5d098c1ae3fa": "6b53764b7bfb439336d4db6716194b1d9bb54ac5eb8056ee3631edcbc61921b3",
+  "83b04b8c7160ae2a": "5d34167874e0cdc0a217b39fc54c84f9c7a5bb26b9fe3bb32637f5f874978fff",
+  "c9794fc67bdc8d91": "ef0dc7da3baa3abaef567bca8f9c827c85f5463a07b9b1d596e27b6c6bdb3e18",
+  "d3c3a61c213611aa": "c7dda0fadaef8fa1d170196a0d387e8d18dce13407584d207c60b0d6e7b7aea7",
+  "ddba97042f5ea4f7": "94e35b5266fa8c56a8e70ef0cf261eeb874b3efea0dc5e3b6489da2cea3bc325",
+  "ec56f46b7e2ed32b": "99690e4439099b8c8e463b87cee8e69bcfb49d2148fb08175d790de9328945cc",
+  "f6da4c4ca4378ed6": "bd9094f25d96ab216b750551b6674bb20a1753b7dffcd7f48a006b3e1c808c87"
+}

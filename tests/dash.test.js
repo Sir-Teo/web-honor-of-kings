@@ -54,7 +54,7 @@ test('landing markers match casts across all eight directional moves',()=>{
     assert.ok(path.end.x<50,id)
     assert.equal(g.cast(u,i),true,id)
     g.input.move={x:0,y:0}
-    for(let n=0;n<17;n++)g.tick(1/30)
+    for(let n=0;n<(id===538&&i===2?20:17);n++)g.tick(1/30)
     assert.ok(Math.hypot(u.x-path.end.x,u.y-path.end.y)<1e-6,id+' '+i)
   }
 })
@@ -62,7 +62,7 @@ test('landing markers match casts across all eight directional moves',()=>{
 test('collision markers compare all eight directional endpoints with the actual wall landing',()=>{
   const preview={x:1,y:0}
   for(const [id,i,x,distance] of [[166,0,44,4.05],[105,0,43,5],[117,0,44,3.5],[537,0,43.48,3.52],
-      [153,2,43,5],[167,1,43,4],[538,1,40,7],[538,2,38,10]]){
+      [153,2,43,5],[167,1,43,4],[538,1,42,5],[538,2,41,7]]){
     const {g,u,v}=scene(id)
     Object.assign(u,{x,y:41})
     Object.assign(v,{x:80,y:80})
@@ -72,7 +72,7 @@ test('collision markers compare all eight directional endpoints with the actual 
     assert.deepEqual(point,{x:x+distance,y:41},id+' '+i)
     assert.ok(g.cast(u,i,preview),id)
     g.input.move={x:0,y:0}
-    for(let n=0;n<17;n++)g.tick(1/30)
+    for(let n=0;n<(id===538&&i===2?20:17);n++)g.tick(1/30)
     assert.ok(Math.hypot(u.x-dashPath.end.x,u.y-dashPath.end.y)<1e-6,id+' '+i)
   }
 })

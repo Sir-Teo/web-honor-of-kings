@@ -94,6 +94,19 @@ async function run(){
         await move(.5,'d')
         await send('touchCancel')
         await check(4,'....')
+        // A touch may move and lift before the browser dispatches a move.
+        // Preserve exactly one tick for that flick and none for a rounded tap.
+        await p.evaluate(()=>{
+          window.addEventListener('pointermove',e=>e.stopImmediatePropagation(),{capture:true,once:true})
+          window.at=.25
+        })
+        await send('touchStart',center)
+        await send('touchMove',{x:center.x+32,y:center.y})
+        await send('touchEnd')
+        await check(2,'R.')
+        await send('touchStart',{x:Math.round(center.x),y:Math.round(center.y)})
+        await send('touchEnd')
+        await check(2,'..')
       }else{
         await p.evaluate(()=>window.at=.5)
         await p.mouse.move(740,360)

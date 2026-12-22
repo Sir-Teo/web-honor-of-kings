@@ -16,7 +16,7 @@ async function run(){
           const proto=HTMLCanvasElement.prototype,get=proto.getContext
           proto.getContext=function(t,...args){return t.startsWith('webgl')?null:get.call(this,t,...args)}
         }
-        window.elapsed=4.25
+        window.elapsed=6.75
       },{quality,flat})
       await p.route('**/client.js',async route=>{
         const response=await route.fetch()
@@ -75,7 +75,7 @@ async function run(){
       }
       await p.keyboard.press('Escape')
       await cast(1)
-      await p.evaluate(()=>window.elapsed=5)
+      await p.evaluate(()=>window.elapsed=7)
       await p.waitForFunction(()=>!state.primed&&!state.count)
       assert.equal(await p.getAttribute('.stage','aria-label'),'Preview basic attack')
       await press('.stage canvas')

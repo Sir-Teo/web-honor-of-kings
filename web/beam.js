@@ -41,6 +41,7 @@ export function expireBeam(u,t){
   if(u.beam===end){
     u.beam=0
     u.beamEnd=end
+    u.walkFrom=end
     if(u.busy===end)u.busy=t
   }
   if(u.shieldUntil===end){

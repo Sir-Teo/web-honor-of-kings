@@ -2,7 +2,7 @@ const ribbons=require('../web/assets/lightning.json').map(m=>m.name)
 const launchBrowser=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const names={
-  106:'meteor',109:'ms_CPgt_wlt_124',110:'110_jialouluo_spell01_yu4_Mid',
+  106:'zhongxin01',109:'ms_CPgt_wlt_124',110:'110_jialouluo_spell01_yu4_Mid',
   112:'chongjibo_van_01',118:'ms_CPgt_zy_010',142:'yanqiu_van_01',152:'fangpian_van_03',
   169:'jian_dr_02',174:'Ray_a_0022',184:'plane_ryan_008'
 }
@@ -86,6 +86,11 @@ async function run(){
             if(id===112&&index===2){
               assert.equal(visible.includes('ms_CPmj_lzq_006'),age<1.72)
               assert.equal(visible.includes('ms_CPmj_lzq_007'),[0,.6,37/30].some(t=>age>=t&&age<t+.12))
+            }
+            if(id===106&&count){
+              assert.equal(visible.filter(n=>n==='zhongxin02').length,age===.19||age===.35?2:1)
+              assert.ok(!visible.includes('meteor'))
+              count=Math.min(3,1+Math.floor(age*25))
             }
             assert.ok(bound<=1,JSON.stringify({hero,index,age,width,bound}))
             assert.equal(visible.filter(n=>n===mesh).length,count,JSON.stringify({hero,index,age,visible}))

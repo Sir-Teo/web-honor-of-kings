@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -35,6 +35,8 @@ async function run(){
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const {advanceSweep}=await import('./dash-sweep.js')
+        const {splitSelect}=await import('./gao-motion.js')
+        const {splitContact}=await import('./double-motion.js')
         const tick=Match.prototype.tick
         Match.prototype.tick=function(){
           if(window.game)return
@@ -50,17 +52,17 @@ async function run(){
             if(id===153){
               this.bot=this.defend=()=>{}
               this.wave=Infinity
-              tick.call(this,.25)
+              tick.call(this,splitSelect)
             }
             if(id===167){
-              this.time+=.1
+              // At Gao's contact frame, Wukong has crossed the gap
+              // after his approach delay. Stop with both doubles visible.
+              this.time+=splitContact
               advanceSweep(this,u)
-              this.time-=.1
             }
             if(!u.double)throw Error('Missing double '+id)
             u.x=70
           }
-          this.time+=.13
           window.casters=this.heroes.filter(h=>h.double)
         }
       })
@@ -70,7 +72,6 @@ async function run(){
         casters.every(h=>bodyFor(h)?.visible===caster&&bodyFor(h).double.visible===double)&&slash()===double,
         [caster,double])
       await check(false,true)
-      await p.evaluate(()=>game.time=1.41)
       await p.waitForFunction(()=>{
         const model=bodyFor(casters.find(h=>h.hero.id===153))
         const {tracks,rows}=model.clips.Atk5

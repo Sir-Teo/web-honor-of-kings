@@ -1,5 +1,5 @@
 import {animate,motion} from './models.js'
-import {spearDuration,spearForms} from './ying.js'
+import {spearForms} from './ying.js'
 import {yingPose} from './ying-motion.js'
 
 // Room for the full weapon sweep, measured on the scaled selection models.
@@ -66,7 +66,7 @@ export function entrancePose(model,id,clip,start,action='Show',idle,rate=1,exit)
   const stacks=id===538?spearForms.findIndex(form=>form?.clip===action):-1
   const form=spearForms[stacks]
   // A stationary attack uses the same contact and recovery samples as battle.
-  const actor=form&&{attackAt:0,busy:spearDuration}
+  const actor=form&&{attackAt:0,busy:form.duration}
   const rig=form&&{clips:{[action]:clip,[form.exit]:exit}}
   for(const [key,prop] of exit?tracks.concat(exit.tracks):tracks){
     const value=(model.base||model).bones[key][prop]
@@ -75,7 +75,7 @@ export function entrancePose(model,id,clip,start,action='Show',idle,rate=1,exit)
   function reset(){
     for(const [target,value] of saved)target.copy(value)
   }
-  const duration=run?3:form?spearDuration:(clip.rows.length-1)/clip.rate
+  const duration=run?3:form?form.duration:(clip.rows.length-1)/clip.rate
   return {
     action,
     reset,

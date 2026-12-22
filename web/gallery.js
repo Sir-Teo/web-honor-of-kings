@@ -1,7 +1,8 @@
+import {onPanelClose} from './dialog.js'
 import {heroes,art,cardArt} from './heroes.js'
 import {recent,sessionOnly,heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
-import {positions,laneSymbol} from './lanes.js'
+import {positions,laneSymbol} from './lane-info.js'
 import {lineupStage} from './lineup.js'
 import {loadActor,motion} from './models.js'
 
@@ -241,6 +242,6 @@ export function gallery(dialog,pick,saved,toggle,choose,search,lane='',totals=he
   $('header button').onclick=()=>dialog.close()
   update()
   dialog.showModal()
-  dialog.addEventListener('close',poseCards(grid,cards),{once:true})
+  onPanelClose(dialog,grid,poseCards(grid,cards))
   if(search)field.focus()
 }

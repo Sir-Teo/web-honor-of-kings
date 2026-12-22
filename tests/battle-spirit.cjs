@@ -42,7 +42,13 @@ async function main(){
           window.hero=Object.assign(this.player,{x:50,y:50,ranks:[1,1,1],spirit:0})
           window.enemy=Object.assign(this.heroes[5],{x:52,y:50,max:10000,hp:10000})
           window.step=dt=>tick.call(this,dt)
-          window.attack=()=>{this.attack(hero,enemy);step(.24);step(.58)}
+          // Let each punch reach its actual recovery deadline. Spirit
+          // changes attack speed, so a fixed delay can drop the next input.
+          window.attack=()=>{
+            this.attack(hero,enemy)
+            const until=hero.next
+            while(this.time+1e-8<until)step(1/30)
+          }
         }
       })
       await press('.confirm button')
@@ -75,7 +81,7 @@ async function main(){
       await p.evaluate(()=>{
         g.attack(hero,enemy)
         if(hero.action!=='Atk1_Suit'&&hero.action!=='Atk_Suit')throw Error('Expected heavy punch')
-        step(.24)
+        step(hero.busy-g.time)
       })
       await p.waitForSelector('#attack:not(.empowered)')
       await p.waitForSelector(heavy,{state:'detached'})

@@ -1,18 +1,26 @@
+import {sweepShape,sweepOrigin} from './ying-timing.js'
 import {aimStyle} from './assets/aim-style.js'
 import {clawShape,ahead} from './mech-timing.js'
-import {areaLanding,indicators,paintFootprint,shape} from './aim.js'
+import {areaLanding,indicators,paintFootprint,shape,indicatorSlot} from './aim.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {leapArea} from './dian-wei.js'
 import {leapDepth,leapWidth} from './dian-motion.js'
 import {paintIndicator} from './indicator-blend.js'
 import {iceBurstRadius} from './zhaojun.js'
+import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
+import {precisionArt,paintGuide} from './precision-art.js'
 
 export function castAreas(g,displayPoint=u=>u){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
-  if(!u.hp||g.winner!=null||!v||!spec||i.cancel||i.castError||i.dashPath)return
+  if(!u.hp||g.winner!=null||i.cancel)return
+  if(i.precision?.fan&&!i.precision.pending)
+    return sector(displayPoint(u),i.precision,{texture:'sector90',reach:lockRange})
+  if(!v||!spec||i.dashPath)return
+  if(i.skillIndicator?.fan)return sector(displayPoint(u),i.skillIndicator,{texture:'sector90',reach:spec.reach})
+  if(i.castError)return
   function sector(point,dir,skill,opacity=1){
-    return [{name:'sector200',point,radius:skill.reach,
+    return [{name:skill.texture||'sector200',point,radius:skill.reach,
       angle:Math.atan2(dir.y,dir.x),opacity}]
   }
   function smash(origin,face,opacity=1){
@@ -20,7 +28,10 @@ export function castAreas(g,displayPoint=u=>u){
       radius:clawShape.width,depth:clawShape.depth,angle:Math.atan2(face.y,face.x)-Math.PI/2,opacity}]
   }
   if(spec===clawShape)return smash(displayPoint(u),v)
-  if(spec.kind==='sector')return sector(displayPoint(u),v,spec)
+  if(spec.kind==='sector'){
+    const landing=spec===sweepShape&&sweepOrigin(u,2)
+    return sector(landing||displayPoint(u),v,spec)
+  }
   // Robo Smash turns with Flash. Lu Bu retains his original swing.
   if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
     const point=flashLanding(u,v)
@@ -64,13 +75,16 @@ function quad(name,image){
     uv:[0,0,1,0,1,1,0,1],index:[0,1,2,0,2,3]}
 }
 
-export async function groundAim(scene,tex,active,player){
-  const sprites={},meshes={}
+export async function groundAim(scene,tex,active,game,disposed){
+  const {player}=game
+  const sprites={},meshes={},layers=[]
   const names=['zone']
   if(player.hero.id===129||player.hero.id===114)names.push('line')
+  if(player.hero.id===538)names.push('sector120')
   if(active.some(h=>h.id===123))names.push('sector200')
-  await Promise.all(names.map(async name=>{
+  async function load(name){
     const map=await tex('aim-'+name)
+    if(disposed()){map.dispose();return}
     const image=sprites[name]=map.image
     if(!scene)return
     if(name==='sector200'&&player.hero.id!==123)return
@@ -80,12 +94,30 @@ export async function groundAim(scene,tex,active,player){
       const key=name+n
       const {mesh}=rangeLayer(scene,'Cast area '+key,geometry,map,[1,1,1],aimStyle.mix,true)
       meshes[key]=mesh
+      layers.push(mesh)
     }
-  }))
-  const layers=Object.values(meshes)
+  }
+  // Skill and basic attack controls can share both the fan and the
+  // precision art. A failed download leaves the plain guides usable.
+  let fan,sheet,drawPrecision
+  async function loadPrecision(){
+    const map=await tex('aim-precision.webp')
+    if(disposed()){map.dispose();return}
+    drawPrecision=precisionArt(scene,map)
+  }
+  function prepareIndicators(){
+    const {preciseAttack,skillIndicator}=game.settings
+    const skill=indicatorSlot(player.hero.id)!=null
+    if(preciseAttack==='fan'||skill&&skillIndicator==='fan')
+      fan??=load('sector90').catch(error=>{fan=null;console.warn(error)})
+    if(preciseAttack==='precise'||skill&&skillIndicator==='precise')
+      sheet??=loadPrecision().catch(error=>{sheet=null;console.warn(error)})
+    return Promise.all([fan,sheet])
+  }
+  await Promise.all([...names.map(load),prepareIndicators()])
   function place(areas,ctx,screen,s,aspect){
     for(const mesh of layers)mesh.visible=false
-    if(!areas)return
+    if(!areas||areas[0]?.name==='sector90'&&!sprites.sector90)return
     for(const [index,{point,name,radius,depth,opacity,angle}] of areas.entries()){
       if(scene){
         const mesh=meshes[name+index]
@@ -108,5 +140,13 @@ export async function groundAim(scene,tex,active,player){
       }
     }
   }
-  return {drawAim:indicators(sprites),place}
+  function precision(pose,ctx,screen,s,aspect){
+    drawPrecision?.(pose,ctx,screen,s,aspect)
+  }
+  function guides(pose,ctx,screen,s,aspect){
+    if(!pose)return
+    if(pose.fan||!drawPrecision)paintGuide(pose,ctx,screen,s,aspect,!!sprites.sector90)
+    else if(!scene)drawPrecision(pose,ctx,screen,s,aspect,true)
+  }
+  return {drawAim:indicators(sprites),place,prepareIndicators,precision,guides}
 }

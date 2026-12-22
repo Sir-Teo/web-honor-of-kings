@@ -112,10 +112,13 @@ test('both starting junglers clear the boars on the crossing and reach level fou
   }
   for(const u of junglers){
     const time=times.get(u)
-    // The route reference gives whole seconds. Keep a tighter guard on
-    // Wukong's default clear with the APK dash and staff contact clocks.
-    if(u.hero.id===167)assert.ok(Math.abs(time-75)<.25,u.hero.name+' '+time)
-    else assert.ok(time>=75&&time<=90,u.hero.name)
+    if(u.hero.id===167){
+      // An early Fire Falcon pays the last 20 gold for the jungle upgrade
+      // before the boars. Without it Wukong buys after the first piglet.
+      const earlyGold=g.objectives.some(o=>o.name==='Fire Falcon'&&o.team===u.team&&o.time<63)
+      const expectedTick=earlyGold?2231:2239
+      assert.ok(Math.abs(time-expectedTick/30)<.25,u.hero.name+' '+time)
+    }else assert.ok(time>=75&&time<=90,u.hero.name)
   }
 })
 
@@ -141,6 +144,25 @@ test('Ying holds Cloud Chaser on approach, releases in range and cancels on retr
     assert.equal(u.mana,mana-(retreat?0:u.hero.cost[1]))
     if(!retreat)assert.ok(dist(u,camp)<=7&&dist(u,camp)>4)
   }
+})
+
+test('a slowed camp approach releases Cloudchaser at the same three-second limit as a player',()=>{
+  const {g,jungler:u}=setup(538)
+  const camp=g.camps.find(c=>c.side===u.team&&c.buff==='bear')
+  g.time=40
+  g.golem(camp,0)
+  Object.assign(u,{x:camp.x+12,y:camp.y,level:4,ranks:[2,1,1],camp})
+  assert.ok(g.chargeCamp(u,1/30))
+  const start=u.chargingAt
+  g.time=start+3-1/30
+  assert.ok(g.chargeCamp(u,1/30,start))
+  assert.equal(u.chargingAt,start)
+  assert.ok(!u.sweepDash)
+  g.time=start+3
+  assert.ok(g.chargeCamp(u,1/30,start))
+  assert.equal(u.chargingAt,null)
+  assert.ok(u.sweepDash)
+  assert.equal(u.yingCast.start,g.time)
 })
 
 test('a short circuit avoids doubling back from Fire Beak through mid',()=>{

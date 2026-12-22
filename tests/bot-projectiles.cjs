@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [hero,skill,slot,shots] of [
       ['Luban No.7','Shark Cannon',1,'rockets'],['Cai Yan','Earworm',1,'notes'],['Sun Bin','Time Bomb',0,'timeShots']

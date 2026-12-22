@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {openingGank,trackGank} from '../web/bot-combat.js'
+import {openingGank,trackGank,jungleThreat} from '../web/bot-combat.js'
 import {sendSignal,gankPing} from '../web/signals.js'
 
 function situation(team=0){
@@ -32,6 +32,31 @@ test('junglers on both sides can join the side lane, only allies signal, and com
     g.bot(j,.05)
     assert.equal(j.gank,null)
     assert.equal(openingGank(g,j),undefined)
+  }
+})
+
+test('after a gank expires both junglers can defend the return trip without chasing the laner again',()=>{
+  for(const side of [0,1]){
+    const {g,jungler:j,enemy:e}=situation(side)
+    assert.equal(openingGank(g,j),e)
+    g.time+=9
+    trackGank(g,j)
+    assert.equal(j.gank,null)
+    Object.assign(j,{x:50,y:50})
+    Object.assign(e,{x:55,y:50,revealed:g.time+1})
+    const camp=j.camp=Object.assign(g.camps[0],{x:36,y:50,hp:1000,max:1000,aggro:null})
+    assert.equal(jungleThreat(g,j),undefined)
+    e.x=51
+    assert.equal(jungleThreat(g,j),e)
+    e.x=55
+    camp.x=60
+    assert.equal(jungleThreat(g,j),e)
+    camp.x=36
+    assert.equal(jungleThreat(g,j),undefined)
+    camp.aggro=j
+    assert.equal(jungleThreat(g,j),e)
+    camp.aggro=null
+    assert.equal(jungleThreat(g,j),e)
   }
 })
 

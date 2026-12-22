@@ -77,7 +77,8 @@ async function run(){
       await p.waitForFunction(()=>poses().length===1&&Math.abs(poses()[0].size-6.464)<.01)
       await cancel(0)
       await hold(1)
-      await p.waitForFunction(()=>poses().length===1&&Math.abs(poses()[0].size-10.1)<.01)
+      // Whirling Strike has a 3.5-unit radius with the APK filled-ring scale.
+      await p.waitForFunction(()=>poses().length===1&&Math.abs(poses()[0].size-7.07)<.01)
       await capture('whirl')
       await cancel(1)
       await hold(2)

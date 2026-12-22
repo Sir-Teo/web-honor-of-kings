@@ -1,11 +1,11 @@
 import * as T from './lib/three.module.min.js'
 import {animate,instantiate} from './models.js'
 
-// Frames 0–6 are underground. Preserve the two waves of rising weapons and
-// the withdrawal at 30 fps. Stretch only the standing interval to fit the cast.
+// Clip frames 5–6 are underground. Start on the last hidden sample.
+// Keep both waves and the withdrawal at 30 fps. Stretch only the hold.
 export function arenaFrame(age,duration,reduced=false){
   if(reduced)return 30
-  const start=6,raised=18,lower=134,end=140
+  const start=1,raised=19,lower=130,end=140
   const rise=(raised-start)/30,fall=(end-lower)/30
   if(age<rise)return start+30*Math.max(0,age)
   if(age>duration-fall)return end-30*Math.max(0,duration-age)

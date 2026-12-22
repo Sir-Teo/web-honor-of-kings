@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {groundEffects,effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {trailStrip} from './meteor-storm.js'
 import {hymnDuration,tuneDuration,hymnRadius,tuneRadius,tuneInterval} from './song-timing.js'
@@ -72,13 +72,7 @@ export async function songEffects(scene,game,camera){
   const assets=await songPools(scene,game.settings?.quality)
   const {pools,tracks,low}=assets
   const facing=new T.Vector3()
-  function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take(opacity)
-    mesh.position.set(p.x,y,p.y)
-    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    mesh.scale.setScalar(size)
-    return mesh
-  }
+  const place=groundEffects(pools)
   function note(key,p,y,size,rotation,alpha){
     const mesh=place(key,p,y,0,size/1.38,alpha)
     // The APK sound plane is in XZ. Face the camera for each billboard.

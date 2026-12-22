@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {applyLoadout,loadoutPages} from '../web/loadouts.js'
-import {completeOrder,defaultOrder,maxRank,nextSkill,skillOrder,xpNeeded} from '../web/skill-order.js'
+import {autoSkillDelay,autoSkills,skillDeadline,completeOrder,defaultOrder,maxRank,nextSkill,skillOrder,xpNeeded} from '../web/skill-order.js'
 
 test('the opening skill, upgrades and manual corrections stay within rank limits',()=>{
   for(const priority of [0,1]){
@@ -38,6 +38,53 @@ test('orders are isolated per hero and per loadout, with invalid saves ignored',
   assert.deepEqual(reopened[1].orders[hero.id],order)
   restored.orders[hero.id]=[2,...order.slice(1)]
   assert.deepEqual(skillOrder(hero,restored),completeOrder([],1))
+})
+
+test('restarting automatic upgrades spends on the intended tick even after a pause',()=>{
+  const g=new Match(heroes[1],{auto:true}),p=g.player
+  g.time=26/30
+  p.points=1
+  p.level=2
+  p.autoAt=skillDeadline(g.time)
+  assert.equal(p.autoAt,206/30)
+  g.time=204/30
+  g.tick(1/30)
+  assert.equal(p.points,1)
+  g.tick(1/30)
+  assert.equal(p.points,0)
+})
+
+test('hero preferences override automatic spending without changing how bots level',()=>{
+  const h=heroes[1]
+  for(const auto of [false,true]){
+    const settings={auto,autoByHero:{[h.id]:!auto}}
+    const g=new Match(h,settings),p=g.player,bot=g.heroes[1]
+    assert.equal(autoSkills(settings,heroes[0].id),auto)
+    assert.equal(autoSkills(settings,h.id),!auto)
+    p.xp=bot.xp=xpNeeded(1)
+    g.tick(.01)
+    assert.equal(bot.points,0)
+    assert.equal(bot.level,2)
+    assert.equal(p.points,1)
+    g.time=p.autoAt
+    g.tick(.01)
+    assert.equal(p.points,Number(auto))
+  }
+})
+
+test('spending one of several points gives time to choose the next rank',()=>{
+  const g=new Match(heroes[0],{auto:true}),p=g.player
+  p.xp=xpNeeded(1)+xpNeeded(2)+xpNeeded(3)
+  g.tick(.01)
+  g.time=p.autoAt-.01
+  assert.ok(g.upgrade(p,2))
+  g.tick(.02)
+  assert.equal(p.points,2)
+  assert.ok(Math.abs(p.autoAt-g.time+0.02-autoSkillDelay)<1e-6)
+  g.time=p.autoAt
+  g.tick(.01)
+  assert.equal(p.points,0)
+  assert.equal(p.ranks[2],1)
 })
 
 test('a large XP award resolves immediately and a delayed ultimate follows the plan',()=>{

@@ -1,18 +1,44 @@
-import {spearDirections,cloudSpeed,restTiming} from './assets/hero-transitions.js'
+import {spearDirections,cloudSpeed,cloudStride,restTiming} from './assets/hero-transitions.js'
 import {runSeconds,spearAge} from './locomotion.js'
-import {starburn} from './starburn.js'
+import {moonslash,chase,chargeWeight,spin,sweep,starburn,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 import {attackClock,attackFraction} from './attack-motion.js'
 import {contactFraction} from './melee.js'
 
-// Spell3_1 turns back at frame 20 and finishes the return near frame 26.
-// Roaring Sun fits a separate forward or circular clip to its action lock.
-export function starElapsed(first,age,clip){
-  const end=clip.rows.length-1
-  return first?Math.min(age,26/clip.rate):Math.min(1,age/starburn.sweep)*end/clip.rate
+// Spell3 holds the opening pose, then Spell3_1 starts from frame zero.
+// Fit the follow-up contacts to the middle of their respective clips.
+export function starElapsed(remaining,age,clip,circle=false){
+  if(remaining===2)return Math.min(starburn.windup,age)
+  if(remaining)return Math.min(age,26/clip.rate)
+  const cast=circle?spin:sweep
+  const f=age<cast.hit?age/cast.hit:1+(age-cast.hit)/(cast.recovery-cast.hit)
+  return Math.min(1,f/2)*(clip.rows.length-1)/clip.rate
+}
+export function moonElapsed(age){
+  const [first,second]=moonslash.hits
+  const frame=age<first?3*age/first:age<second?3+9*(age-first)/(second-first):12+30*(age-second)
+  return frame/30
+}
+
+// The control lock ends before the animation. At rest, continue the
+// original clip without delaying movement, attacks or the next cast.
+export function yingFollowThrough(slot,length){
+  if(slot===0)return moonslash.hits[1]+length-12/30
+  if(slot===1)return length/cloudSpeed
+}
+
+// Only project to the next contact. Playback and the menu already supply
+// an exact sample time, while a live frame can be ahead of the combat tick.
+function spearFraction(u,a,t,now){
+  const duration=u.busy-u.attackAt
+  const current=(t-u.attackAt)/duration
+  if(now<=t)return current
+  const form=a==='Spell4_Run'?peaceTiming:a==='Spell5'?thrustTiming:fireTiming
+  const next=form.hits.find(hit=>hit>current*form.duration+1e-8)
+  return Math.min((now-u.attackAt)/duration,next==null?1:next/form.duration)
 }
 
 export const yingClips=[
-  ...Object.values(spearDirections),'Spell5','Spell6','Spell2_Run01','Spell2_2','Spell3_1','Spell3_2','Spell3_3',
+  ...Object.values(spearDirections),'Spell3','Spell5','Spell6',cloudStride.intro,cloudStride.loop,'Spell2_2','Spell3_1','Spell3_2','Spell3_3',
   'Atk1_Run','Atk2_Run','Atk3_Run','Run01','Run_Idle','Idle01','Idle01_Up','Run_Rest',
   'Spell2_1','Spell4_Idle','Spell5_Idle01','Spell6_1'
 ]
@@ -33,26 +59,44 @@ function transition(u,m,t,name,from,next,distance){
     baseTime:running?runSeconds(u,distance,next):age,yaw:running?u.runYaw:undefined}
 }
 
-export function yingPose(u,m,a,t,now=t,distance){
-  // While stationary Cloudchaser winds up once. Frame 20 meets the
-  // opening stance of Spell2_2, so hold it until release or movement.
-  if(a==='Spell2_Run01'&&u.chargingAt!=null&&!u.moving)
-    return {name:'Spell2_1',elapsed:Math.min(20/30,t-u.chargingAt)}
-  // The controller plays this non-looping clip at 1.4x. At rest its
-  // recovery can finish after the lock without delaying another input.
-  if(u.yingCast&&(a==='Spell2_2'||a==='Idle'&&m.last==='Spell2_2'&&u.action==='Spell2_2'&&!u.recall)){
-    const clip=m.clips.Spell2_2,elapsed=Math.max(0,t-u.yingCast.start)*cloudSpeed
-    if(elapsed*clip.rate<clip.rows.length-1)
-      return {name:'Spell2_2',elapsed,yaw:u.yingCast.yaw,once:true}
+// All three MoveState trees use Idle01 when stopped. The running
+// introduction exits at 75% of its playable frames. The action (not the
+// last movement change) starts the final 700 ms of the hold.
+function chargingPose(u,m,t,distance){
+  const {idle,intro,loop,finish,exit,rate,blend}=cloudStride
+  const age=Math.max(0,t-u.chargingAt)
+  const weight=chargeWeight(u,t)
+  const idleTime=age*rate
+  if(weight<=0)return {name:idle,elapsed:idleTime,once:false}
+  const clip=m.clips[intro]
+  const opening=u.cloudStep?.intro?exit*(clip.rows.length-1)/clip.rate:0
+  const closing=age+1e-8>=chase.closing
+  const name=closing?finish:age+1e-8<opening?intro:loop
+  const elapsed=closing?Math.max(0,age-chase.closing):name===intro?age:Math.max(0,age-opening)*rate
+  const pose={name,elapsed,once:name!==loop,yaw:u.moving?u.runYaw:undefined}
+  if(weight<1)return {...pose,base:idle,baseTime:idleTime,weight}
+  if(name===intro&&age<blend){
+    const base=spearAge(u,u.chargingAt)<3?'Run01':'Run'
+    return {...pose,base,baseTime:runSeconds(u,distance,base),weight:age/blend}
   }
-  if(u.yingCast&&['Spell1','Spell3_1','Spell3_2','Spell3_3'].includes(a)){
-    const {start,yaw}=u.yingCast
-    const age=Math.max(0,t-start)
-    if(a!=='Spell1')return {name:a,elapsed:starElapsed(a==='Spell3_1',age,m.clips[a]),yaw}
-    const end=m.clips[a].rows.length-1
-    // Moonslash returns to the low strike at frame 12.
-    const index=age<.28?12*age/.28:12+(end-12)*(age-.28)/.37
-    return {name:a,elapsed:Math.min(index,end)/30,yaw}
+  return pose
+}
+
+export function yingPose(u,m,a,t,now=t,distance){
+  if(a===cloudStride.intro&&u.chargingAt!=null)
+    return chargingPose(u,m,Math.max(t,now),distance)
+  const name=a==='Idle'&&m.last===u.action&&!u.recall?u.action:a
+  if(u.yingCast&&(name==='Spell1'||name==='Spell2_2')){
+    const clip=m.clips[name],age=Math.max(0,t-u.yingCast.start)
+    const elapsed=name==='Spell1'?moonElapsed(age):age*cloudSpeed
+    if(elapsed*clip.rate<clip.rows.length-1)
+      return {name,elapsed,yaw:u.yingCast.yaw,once:true}
+  }
+  if(u.yingCast&&['Spell3','Spell3_1','Spell3_2','Spell3_3'].includes(a)){
+    const {start,yaw,dashAt}=u.yingCast
+    const left=a==='Spell3'?2:a==='Spell3_1'?1:0
+    const local=Math.max(0,t-(left===1?dashAt??start:start))
+    return {name:a,elapsed:starElapsed(left,local,m.clips[a],a==='Spell3_3'),yaw,once:true}
   }
   if(a==='Idle'||a==='Run'){
     const age=spearAge(u,t)
@@ -62,10 +106,9 @@ export function yingPose(u,m,a,t,now=t,distance){
     return transition(u,m,t,'Idle01_Up','Idle01','Idle')
   }
   if(u.attackAt==null)return
-  const age=t-u.attackAt
   if(!/^Atk[123]$/.test(a)&&!['Spell4_Run','Spell5','Spell6'].includes(a))return
   const ordinary=a.startsWith('Atk')
-  const f=Math.min(.99999,ordinary?attackFraction(u,attackClock(u,t,now)):age/(u.busy-u.attackAt))
+  const f=Math.min(.99999,ordinary?attackFraction(u,attackClock(u,t,now)):spearFraction(u,a,t,now))
   const yaw=u.yingAim
   const frame=(name,index)=>({name,elapsed:index/m.clips[name].rate,yaw})
   if(ordinary){
@@ -104,19 +147,21 @@ export function yingPose(u,m,a,t,now=t,distance){
       weight:Math.abs(x)/(Math.abs(x)+Math.abs(y))}
   }
   if(a==='Spell5'){
-    // The two thrusts and aerial strike occur at 0, .17 and .34 seconds
-    // before attack-speed scaling. Both recoveries share frame 36.
-    if(f<.25)return frame(a,2+24*f)
-    if(f<.5)return frame(a,8+56*(f-.25))
-    if(f<.8)return frame(a,22+14*(f-.5)/.3)
-    const end=(f-.8)/.2
-    return u.moving?frame(a,36+17*end):frame('Spell5_Idle01',7*end)
+    const [first,second,last]=thrustTiming.hits
+    const time=f*thrustTiming.duration
+    if(time<first)return frame(a,2*time/first)
+    if(time<second)return frame(a,2+6*(time-first)/(second-first))
+    if(time<last)return frame(a,8+14*(time-second)/(last-second))
+    const progress=(time-last)/(thrustTiming.duration-last)
+    if(progress<.65)return frame(a,22+14*progress/.65)
+    const end=(progress-.65)/.35
+    return u.moving?frame(a,36+16*end):frame('Spell5_Idle01',7*end)
   }
-  // Wildfire hits the ground at frame 30. Its recovery starts at frame 42.
-  const hit=.35/.68
+  const hit=fireTiming.hits[0]/fireTiming.duration
   if(f<hit)return frame(a,30*f/hit)
-  if(f<.65)return frame(a,30+12*(f-hit)/(.65-hit))
-  return frame('Spell6_1',21*(f-.65)/.35)
+  const progress=(f-hit)/(1-hit)
+  if(progress<.6)return frame(a,30+12*progress/.6)
+  return frame('Spell6_1',20*(progress-.6)/.4)
 }
 
 // The thrown spear peaks near frame 150 of Idle_Rest. Keep the floor

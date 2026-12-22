@@ -28,7 +28,7 @@ module.exports=async function watchCastAreas(page){
           angle:Math.atan2(t.b/sy,t.a/sx),r:w/2,halfLength:h/2})
       }
       if(this.canvas.id==='overlay'&&this.globalCompositeOperation==='source-over'&&
-        window.castScreen&&/aim-(zone|sector120|sector200)\.png$/.test(img.src)){
+        window.castScreen&&/aim-(zone|sector90|sector120|sector200)\.png$/.test(img.src)){
         const sector=!img.src.endsWith('zone.png')
         const [px,py]=castScreen(castOrigin,.12)
         const t=this.getTransform()

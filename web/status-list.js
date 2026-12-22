@@ -1,9 +1,11 @@
+import {secondsLeft} from './match-clock.js'
 import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {campPenalty} from './traits.js'
 import {crimsonDamage,crimsonSlow} from './crimson.js'
 import {invading,junglePenalty,guardEnd} from './jungle-guard.js'
 import {reignDamage,reignSpeed} from './river-rewards.js'
+import {chargeRemaining,chase} from './ying-timing.js'
 import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
@@ -70,7 +72,7 @@ const percentCharged=fraction=>Math.floor(100*fraction+1e-7)
 // position or read another player's bag to identify an ambiguous source.
 export function statusList(g,{movement='Steer',castLock}={}){
   const p=g.player,t=g.time,id=p.hero.id,list=[]
-  const left=end=>Math.ceil(end-t)+'s'
+  const left=end=>secondsLeft(end,t)+'s'
   function stacked(id,key){
     const passive=skill(id)
     return {...passive,detail:stackReadout(p,t,key)+'. '+passive.detail}
@@ -84,6 +86,14 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   function gear(base,upgrade){
     return itemIndex.get(upgrade&&p.bag.some(i=>items[i]?.id===upgrade)?upgrade:base)
+  }
+  const pending=g.input?.order?.skill,approach=g.input?.skillIndicator?.approach
+  const slot=pending??approach
+  if(slot!=null&&!castLock&&!g.input.cancel&&p.hp&&p.cd[slot]<=t&&p.mana>=p.hero.cost[slot]){
+    const target=pending!=null?g.input.order.target:g.input.castTarget
+    const label=pending!=null?'Approaching':'Move to cast'
+    add('approach',label,{...skill(id,slot),
+      detail:'Approach '+(target?.hero?.name??'the selected enemy')+' and cast when in range. Steer to cancel.'},null)
   }
   if(p.hp&&p.sharedAura){
     const guardian=p.sharedAura==='Guardian'
@@ -278,8 +288,14 @@ export function statusList(g,{movement='Steer',castLock}={}){
   }
   if(id===112){
     const firing=p.swingMotion?.strafe!=null&&p.action==='Atk3'
-    const progress=firing?'Firing '+(p.swingMotion.pulse+1)+'/3':'Barrage '+(p.hits||0)+'/4'
-    add('barrage',barrageReady(p)?'Suppressive Fire':progress,skill(id))
+    // A continuation can start on the last tick and release after the old
+    // timer expires. Preserve its count only while the shot is still pending.
+    const pending=!p.hits&&p.swingMotion?.first>t&&g.shots.find(s=>s.u===p&&s.launch)
+    const count=pending?pending.launch.stage-1:p.hits||0
+    const progress=firing?'Firing '+(p.swingMotion.pulse+1)+'/3':'Barrage '+count+'/4'
+    const label=barrageReady(p,t)?'Suppressive Fire':progress
+    const end=p.barrageUntil
+    add('barrage',end>t?label+' · '+left(end):label,skill(id),end||undefined)
     const ship=g.airships.findLast(a=>a.u===p&&a.until>t)
     if(ship)add('airSupport','Air Support '+left(ship.until),skill(id,2),ship.until)
   }
@@ -297,7 +313,11 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(p.starGuard>t)add('starGuard','Damage −'+Math.round(starReduction(p.ranks[2])*100)+'% · '+left(p.starGuard),skill(id,2),p.starGuard)
     const count=spearCount(p,t),form=spearForms[count]
     if(form)add('will',count+' · '+form.name+' '+left(p.willUntil),skill(id),p.willUntil,'spear',false,'status-53809')
-    if(p.chargingAt!=null)add('chargeLevel','Charge '+percentCharged(chargeLevel(p,t))+'%',skill(id,1))
+    if(p.chargingAt!=null){
+      const value=percentCharged(chargeLevel(p,t))+'%',timer=chargeRemaining(p,t)
+      list.push({...skill(id,1),key:'chargeLevel',end:p.chargingAt+chase.hold,
+        label:['Charge '+value,'Auto in '+timer],timer:value==='100%'?timer:value})
+    }
   }
   const phase=leapPhase(p,t)
   if(phase){

@@ -1,3 +1,5 @@
+import {actorIcon} from './objective-banners.js'
+import {attacker} from './recap.js'
 import {canvasActors} from './canvas-actors.js'
 import {battleShadow,shadowHeights} from './battle-shadow.js'
 import {platforms} from './assets/terrain/platforms.js'
@@ -59,18 +61,42 @@ export async function background(quality){
   }}
 }
 
-// Reuse the supplied tower and crystal portraits when WebGL is unavailable.
-export async function canvasTerrain(quality,camera,shadows=false,arrivals){
+// Optional portraits must not prevent entry when a file fails. Request
+// only the missing actors' icons, and share each result across the wave.
+export async function canvasTerrain(quality,camera,shadows=false,arrivals,signal){
   const enabled=shadows&&quality!=='eco'
-  const [ground,crystals,towers,heights]=await Promise.all([
-    background(quality),
-    Promise.all(['blue','red'].map(side=>image('notify-crystal-'+side+'.png'))),
-    Promise.all(['blue','red'].map(side=>image('notify-tower-'+side+'.png'))),
-    enabled&&shadowHeights().catch(()=>null)
-  ])
-  function structure(ctx,u,x,y,s){
-    const base=u.kind==='base',r=(base?2.8:2)*s
-    ctx.drawImage((base?crystals:towers)[u.team],x-r,y-r*1.3,r*2,r*2)
+  const [ground,heights]=await Promise.all([background(quality),enabled&&shadowHeights(signal).catch(()=>null)])
+  signal?.throwIfAborted()
+  const icons=new Map()
+  function placeholder(ctx,u,x,y,s,color){
+    const key=actorIcon(attacker(u),u.team)
+    let img=icons.get(key)
+    if(key&&!img){
+      img=new Image()
+      img.src='assets/'+key+'.png'
+      icons.set(key,img)
+    }
+    const building=u.kind==='base'||u.kind==='tower'
+    const r=s*(building?(u.kind==='base'?2.8:2):u.boss?1.6:u.vanguard?1.25:u.siege||u.buff?1:.75)
+    if(building&&img?.naturalWidth){
+      ctx.drawImage(img,x-r,y-r*1.3,r*2,r*2)
+      return
+    }
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(x,y-r*.55,r,0,Math.PI*2)
+    ctx.fillStyle='#07182c'
+    ctx.fill()
+    if(img?.naturalWidth){
+      ctx.save()
+      ctx.clip()
+      ctx.drawImage(img,x-r,y-1.55*r,2*r,2*r)
+      ctx.restore()
+    }
+    ctx.strokeStyle=color
+    ctx.lineWidth=Math.max(1,r*.12)
+    ctx.stroke()
+    ctx.restore()
   }
-  return {...ground,structure,actors:canvasActors(quality,camera,enabled&&battleShadow(heights),arrivals)}
+  return {...ground,placeholder,actors:canvasActors(quality,camera,enabled&&battleShadow(heights),arrivals)}
 }

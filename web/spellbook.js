@@ -1,3 +1,4 @@
+import {onPanelClose} from './dialog.js'
 import {commonSkills} from './common.js'
 import {spellMotion} from './assets/spell-motion.js'
 
@@ -157,12 +158,12 @@ export function chooseSpell(dialog,current,choose){
     await Promise.allSettled(animations.map(a=>a.finished))
     if(dialog.open&&dialog.contains(book))dialog.close()
   }
-  dialog.addEventListener('close',()=>{
+  onPanelClose(dialog,book,()=>{
     release()
     cancelHover()
     stopMotion()
     image.removeAttribute('src')
-  },{once:true})
+  })
   dialog.showModal()
   const equipped=list.querySelector('[aria-pressed=true]')
   inspect(equipped)

@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -23,8 +23,8 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const {models}=await (await fetch('./assets/sanctuary.json')).json()
         window.layer=key=>fieldScene.children.find(m=>m.visible&&m.name===models[key].mesh.name)
-        const {pillar}=await (await fetch('./assets/spawn.json')).json()
-        window.fountain=()=>fieldScene.children.some(m=>m.visible&&m.name===pillar.name)
+        const {pillar,revival}=await (await fetch('./assets/spawn.json')).json()
+        window.fountain=()=>fieldScene.children.some(m=>m.visible&&[pillar.name,revival.floor.name,revival.fall.name].includes(m.name))
         window.arrival=()=>fieldScene.children.some(m=>m.visible&&m.name==='Recall arrival')
         const {resurrection}=await (await fetch('./assets/status.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage

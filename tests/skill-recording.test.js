@@ -86,7 +86,7 @@ for(const [id,slot,key] of casts)test(`seek ${id} ${slot} in reverse with ${key}
 test('late game Starburn stays smooth in both views, including the detached spear trail',()=>{
   const g=recording(538,2410),u=g.player,samples=[]
   assert.ok(g.cast(u,2,aim))
-  for(let i=0;i<36;i++){
+  for(let i=0;i<48;i++){
     advance(g)
     samples.push({t:g.time,x:u.x})
   }
@@ -100,7 +100,7 @@ test('late game Starburn stays smooth in both views, including the detached spea
     const trail=game.fx.find(f=>f.follows)
     if(trail)near(trail.end.x,x)
   }
-  assert.ok(samples.some(s=>s.x>57))
+  near(Math.max(...samples.map(s=>s.x)),56)
   assert.equal(game.player.x,49)
   assert.equal(track.field.events.filter(e=>e.follows).length,2)
 })
@@ -183,6 +183,10 @@ test('dash interpolation starts at takeoff even between regular position samples
     advance(g)
     const x=g.player.x
     assert.ok(g.cast(g.player,slot,aim))
+    if(id===538){
+      for(let i=0;i<15;i++)advance(g)
+      near(g.player.x,x)
+    }
     if(id===167){
       advance(g)
       assert.equal(g.player.x,x)
@@ -342,5 +346,26 @@ test('seeking through Tremble, Mortals separates the landing from a displaced sw
       near(spin.yaw,Math.PI/2)
       assert.deepEqual(spin.p,{x:54,y:50})
     }else assert.equal(spin,undefined)
+  }
+})
+
+test('Wildfire keeps its release position, speed and front across repeated seeks',()=>{
+  const g=recording(538),u=g.player
+  Object.assign(u,{stacks:3,willUntil:g.time+5,baseSpeed:0})
+  g.attack(u,g.heroes[5])
+  for(let i=0;i<45;i++)advance(g)
+  const track=structuredClone(finishRecording(g))
+  const {game,seek}=fieldPlayback(g,track.field)
+  for(const t of [31.25,31.41,31.03,30.99,31.15]){
+    seek(t,0)
+    const f=game.fx.find(f=>f.style==='wildfire')
+    if(t<31||t>=31.4)assert.equal(f,undefined)
+    else{
+      assert.equal(f.start,31)
+      assert.equal(f.p.x,49)
+      assert.equal(f.end.x,61)
+      assert.equal(f.front,5)
+      assert.equal(f.speed,24)
+    }
   }
 })

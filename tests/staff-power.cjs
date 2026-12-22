@@ -30,6 +30,11 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!window.game){
             window.game=this
+            window.inspectStaff=()=>{
+              window.freeze=true
+              const end=this.player.monkeyCast+5.5
+              while(this.time<end)tick.call(this,1/30)
+            }
             this.defend=()=>{}
             this.bot=()=>{}
             Object.assign(this.player,{x:48,y:50,ranks:[1,1,1],level:4})
@@ -57,7 +62,11 @@ async function run(){
         assert.ok(ends.every(([x,y,z])=>Math.hypot(x,y)<.01&&Math.abs(Math.abs(z)-1.504)<.001))
         assert.ok(ends[0][2]*ends[1][2]<0)
       }
+      // Inspect the live charge after the old five-second cutoff.
+      await p.evaluate(()=>inspectStaff())
       await p.waitForFunction(()=>game.player.shroud<=game.time&&lights().length===2)
+      assert.ok(await p.evaluate(()=>game.player.empowered-game.time>1.4&&game.player.empowered-game.time<=1.500001))
+      assert.equal(await p.evaluate(()=>game.player.busy),await p.evaluate(()=>game.player.monkeyCast))
       await p.waitForSelector('#attack.empowered[aria-label="Attack · The Great Sage"]')
       await p.waitForFunction(()=>window.radius===7&&window.destination?.x===51.5&&destination.y===50)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-battle'+width+'.jpg'})
@@ -65,6 +74,7 @@ async function run(){
       await press('.pauseMenu nav button:nth-child(2)')
       assert.equal(await p.innerText('.pauseMenu dt:text-is("Attack range") + dd'),'700')
       await press('#resume')
+      await p.evaluate(()=>window.freeze=false)
       await p.waitForFunction(()=>game.player.busy<=game.time)
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')

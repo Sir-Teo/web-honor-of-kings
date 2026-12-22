@@ -197,7 +197,9 @@ async function run(){
       // empowered attack's forward edge. It must share the sword hit.
       await p.evaluate(()=>{
         if(!game.lockTarget(game.heroes[5]))throw Error('Primary target unavailable')
-        Object.assign(game.heroes[6],{x:58.25,y:51,hp:30000,max:30000,shield:0})
+        // The random lineup can put Wang Zhaojun here. Keep the dummy in
+        // combat so her passive cannot restore a shield before the strike.
+        Object.assign(game.heroes[6],{x:58.25,y:51,hp:30000,max:30000,shield:0,combatUntil:game.time+5})
       })
       await stage(null)
       await p.waitForSelector('#attack.empowered')

@@ -32,7 +32,7 @@ async function run(){
               !el.matches('.wantGrid,.wantGrid button')&&(el.scrollHeight>el.clientHeight+1||r.bottom>innerHeight+.5)
           }).map(el=>[el.id||el.className,el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight])
         })
-        if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+name+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/ban-presets-')+name+width+'.jpg'})
         assert.deepEqual(overflow,[],JSON.stringify({width,name,overflow}))
       }
       const firstBan=()=>p.getAttribute('[data-side="0"] .bpBans span','title')

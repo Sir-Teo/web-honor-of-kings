@@ -67,9 +67,19 @@ async function run(){
           }
           return add.apply(this,objects)
         }
-        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,fill=proto.fillText
+        proto.fillText=function(text,x,y,...more){
+          if(this.canvas.id==='overlay'&&/^Azure Golem/.test(text)){
+            const m=this.getTransform()
+            window.campLabel=m.f+(y-12)*m.d
+          }
+          return fill.call(this,text,x,y,...more)
+        }
         proto.drawImage=function(image,...args){
-          if(image.src?.endsWith('/time-digits.png'))window.lastDigit=[args[0],args[1],this.getTransform().e]
+          if(image.src?.endsWith('/time-digits.png')){
+            const m=this.getTransform()
+            window.lastDigit=[args[0],args[1],m.e,m.f+(args[5]+args[7])*m.d]
+          }
           if(image.src?.endsWith('/time-needle.png'))window.lastWatch=g.time
           return draw.call(this,image,...args)
         }
@@ -147,6 +157,15 @@ async function run(){
         const warning=scene.getObjectByName('xuanzeyuanhuan_van_01')
         return warning?.visible&&warning.material.color.r>warning.material.color.b
       }))
+      // A camp can carry a bomb at the same time as its name and HP.
+      await p.evaluate(()=>{
+        const camp=g.camps.find(u=>u.buff==='azure')
+        g.golem(camp,0)
+        Object.assign(camp,{x:me.x-3,y:me.y,bomb:{until:g.time+2.55}})
+        window.lastDigit=window.campLabel=null
+      })
+      await p.waitForFunction(()=>window.campLabel&&window.lastDigit)
+      assert.ok(await p.evaluate(()=>lastDigit[3]<=campLabel),'Time Bomb covers the camp label')
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,quality,canvas?'Canvas':'WebGL','preview, moving bomb, cleanse, rewind and fixed clock passed')

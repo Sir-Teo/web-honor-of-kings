@@ -108,7 +108,7 @@ function watchUnit(record,u,t,due,cache){
   if(u.skin==='archer0'||u.skin==='archer1')channel(record,'drawingArrow',!!u.windup,t)
   const changed=cache.interrupted!==u.interrupted||cache.alive!==!!u.hp||cache.moving!==u.moving||cache.life!==u.life||
     cache.action!==u.action||cache.attackAt!==u.attackAt||cache.busy!==u.busy
-  if(changed||due){
+  if(changed||due||u.chargingAt!=null){
     motion(record,u,t)
     cache.interrupted=u.interrupted
     cache.alive=!!u.hp
@@ -173,6 +173,10 @@ function watchUnit(record,u,t,due,cache){
       cache.master=u.master
       channel(record,'master',u.master?snapshot(u.master):null,t)
     }
+    if(cache.cloudStep!==u.cloudStep){
+      cache.cloudStep=u.cloudStep
+      channel(record,'cloudStep',u.cloudStep?{...u.cloudStep}:null,t)
+    }
     if(cache.yingCast!==u.yingCast){
       cache.yingCast=u.yingCast
       channel(record,'yingCast',u.yingCast?snapshot(u.yingCast):null,t)
@@ -196,20 +200,22 @@ function watchUnit(record,u,t,due,cache){
 }
 
 export function fieldRecorder(match){
-  const actors=[],units=new WeakMap(),events=[],seen=new Map(),shots=[],flying=new Map()
+  const actors=[],units=new WeakMap(),events=[],order=new WeakMap(),seen=new Map(),shots=[],flying=new Map()
   const spells=spellRecorder(units)
   const pickups=coinRecorder()
   const portals=portalRecorder(match,units)
   const warnings=match.heroes.some(u=>u.hero.id===153&&u.team!==match.player.team)
     ?match.heroes.filter(u=>u.team===match.player.team):[]
-  let next=0
+  const active=new Set(),effectsPresent=new Set()
+  let next=0,frame=0
   function capture(g,force){
     const t=g.time,due=force||t+1e-7>=next
     if(due)next=t+(t<2400?.1:.2)
-    present.clear()
+    // A forced final sample can share a timestamp with the last tick.
+    // Stamp existing records instead of rebuilding a set of every unit.
+    frame++
     for(let i=0;i<g.units.length;i++){
       const u=g.units[i]
-      present.add(u)
       let cache=units.get(u)
       if(!cache){
         const record={kind:u.kind,team:u.team,changes:{},times:[],points:[]}
@@ -219,10 +225,11 @@ export function fieldRecorder(match){
           record.shadow=!!u.shadowVanguard
         }else record.slot=i
         const id=actors.push(record)-1
-        active.add(u)
         cache={record,id}
+        active.add(cache)
         units.set(u,cache)
       }
+      if(u.kind!=='minion'||u.hp)cache.frame=frame
       watchUnit(cache.record,u,t,due,cache)
       watchBar(g,u,cache,channel)
     }
@@ -242,15 +249,14 @@ export function fieldRecorder(match){
     pickups.capture(g)
     portals.capture()
     // Minions can die and leave the unit list within one tick.
-    for(const u of active){
-      if(!present.has(u)||u.kind==='minion'&&!u.hp){
-        units.get(u).record.end=t
-        active.delete(u)
-      }
+    for(const cache of active)if(cache.frame!==frame){
+      cache.record.end=t
+      active.delete(cache)
     }
+    effectsPresent.clear()
     for(const f of g.fx){
       if(!effects.has(f.kind))continue
-      present.add(f)
+      effectsPresent.add(f)
       const last=seen.get(f)
       // A moving wave follows its source only until first contact,
       // interruption or landing. Freeze the detached tail at that point.
@@ -263,6 +269,10 @@ export function fieldRecorder(match){
       if(last)last.until=t
       const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
         at:t,until:f.start+f.duration}
+      // Preserve the original drawing order when a moving trail detaches
+      // after a second effect has already appeared on top of it.
+      if(last)event.order=order.get(f)
+      else order.set(f,events.length)
       if(f.strafe)event.strafe=snapshot(f.strafe)
       if(f.vaultTrail)event.vaultTrail=f.vaultTrail.map(snapshot)
       if(f.mapHit)event.mapHit=snapshot(f.mapHit)
@@ -288,7 +298,7 @@ export function fieldRecorder(match){
       if(event.portalArrival)portals.arrivals.push(event)
       seen.set(f,event)
     }
-    for(const [f,event] of seen)if(!present.has(f)){
+    for(const [f,event] of seen)if(!effectsPresent.has(f)){
       event.until=Math.min(event.until,t)
       seen.delete(f)
     }
@@ -313,7 +323,6 @@ export function fieldRecorder(match){
       flying.delete(s)
     }
   }
-  const active=new Set(),present=new Set()
   function finish(){
     for(const a of actors){
       a.times=Float64Array.from(a.times)

@@ -202,11 +202,16 @@ export function skillReports(root,g,view,signal,allowed){
   const size=new ResizeObserver(fit)
   size.observe(button)
   signal.addEventListener('abort',()=>size.disconnect(),{once:true})
+  function refreshSkill(slot){
+    if(layer.hidden)return
+    const key='qer'[slot],report=skillReport(g,key)
+    if(report)targets.get(key).mark.setAttribute('aria-label','Share '+report.name)
+  }
   function update(){
     button.classList.toggle('cooling',g.shareReady>g.time)
     if(layer.hidden)return
     if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()
     else{preview();chat.update()}
   }
-  return {close,key,update,fit,get open(){return !layer.hidden}}
+  return {close,key,update,fit,refreshSkill,get open(){return !layer.hidden}}
 }

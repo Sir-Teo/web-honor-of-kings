@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
-import {globalImpact,aimWindow} from '../web/global-aim.js'
+import {globalImpact,globalGuide,aimWindow} from '../web/global-aim.js'
 
 function setup(id){
   const g=new Match(heroes.find(h=>h.id===id)),p=g.player
@@ -120,4 +120,27 @@ test('phoenix preview and flight share the square front and the splash boundary'
   assert.equal(near.hp,4200)
   assert.equal(edge.hp,1200)
   assert.equal(miss.hp,2000)
+})
+
+test('the field and minimap share a full path to a visible interception or terrain edge',()=>{
+  for(const id of [169,112]){
+    const {g,p,near,far}=setup(id)
+    const hidden=new Set([near,...g.heroes.slice(7)])
+    p.x=20
+    const hit=globalGuide(g,hidden)
+    assert.equal(hit.hit.target,far)
+    assert.equal(hit.distance,id===169?58.25:57.5)
+    assert.equal(hit.distance,hit.hit.distance)
+    hidden.add(far)
+    const miss=globalGuide(g,hidden)
+    assert.equal(miss.hit,undefined)
+    assert.equal(miss.distance,80)
+    g.input.preview={x:-9,y:0}
+    assert.equal(globalGuide(g,hidden).distance,20)
+    g.input.preview={x:3,y:-4}
+    const ray=globalGuide(g,hidden)
+    assert.deepEqual([ray.dx,ray.dy,ray.distance],[.6,-.8,62.5])
+    g.input.cancel=true
+    assert.equal(globalGuide(g,hidden),undefined)
+  }
 })

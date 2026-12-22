@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,touch] of [[320,568,true],[740,320,true],[1280,720,false]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
@@ -38,6 +38,7 @@ async function run(){
       assert.match(await p.textContent('dialog'),/Move with QASD.*C targets.*Z targets.*Hold W, E, R or F.*G recalls/)
       await press('dialog .gold')
       await press('#play')
+      await p.waitForSelector('.roster')
       if(!touch)await p.keyboard.press('ArrowRight')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick

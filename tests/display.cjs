@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -48,6 +48,11 @@ async function run(){
       await press('#resume')
       await p.waitForFunction(()=>locks.length===2)
       await press('#score')
+      await p.waitForSelector('dialog[open] .boards')
+      assert.ok(await p.evaluate(()=>locks.length===2&&!locks[1].released),'The 5v5 report keeps play live')
+      await press('#resume')
+      assert.ok(await p.evaluate(()=>locks.length===2&&!locks[1].released),'Closing the report preserves the current lock')
+      await press('#pause')
       await p.waitForFunction(()=>locks[1].released)
       await press('#resume')
       await p.waitForFunction(()=>locks.length===3)
@@ -70,6 +75,7 @@ async function run(){
         document.documentElement.requestFullscreen=async()=>{throw Error('declined')}
       })
       await press('#settings')
+      await p.waitForSelector('form.settings')
       assert.equal(await p.locator(awake).count(),0)
       await press(full)
       await p.waitForFunction(()=>document.querySelector('.fullStatus').textContent.includes('declined'))
@@ -81,6 +87,7 @@ async function run(){
         Object.defineProperty(navigator,'wakeLock',{value:{request(){}}})
       })
       await press('#settings')
+      await p.waitForSelector('form.settings')
       assert.equal(await p.locator(full).count(),0)
       assert.ok(await p.isChecked(awake),'Keep the saved setting across unsupported sessions')
       assert.deepEqual(errors,[])

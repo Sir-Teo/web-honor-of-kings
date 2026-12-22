@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {oakTargets} from '../web/consort-yu.js'
+import {shape} from '../web/aim.js'
 import {yuSpeed} from '../web/traits.js'
 
 function setup(){
@@ -30,6 +32,45 @@ test('Oak Bolt travels in distance order and stops scaling down at 40%',()=>{
   assert.equal(v.hp,v.max)
   assert.equal(g.oakBolts.length,0)
 })
+test('the Oak Bolt guide and swept box agree at every corner, including on a long step',()=>{
+  const {g,u,v}=setup()
+  v.y=55
+  const add=(x,y)=>g.add(1,'minion',{x,y},2000,0,1)
+  const far=add(66,51),near=add(49.5,49),front=add(52.5,51)
+  const outside=[add(66.001,50),add(49.499,50),add(57,51.001),add(57,48.999)]
+  const {offset,reach,width}=shape(u.hero,0)
+  assert.deepEqual([offset,reach,width],[-.5,16,1])
+  assert.deepEqual(oakTargets(g,u,aim),[near,front,far])
+  assert.ok(g.cast(u,0,aim))
+  g.tick(.66)
+  const bolt=g.oakBolts[0]
+  assert.deepEqual([bolt.x,bolt.y,bolt.distance],[51,50,0])
+  u.y+=6
+  g.tick(.065)
+  assert.equal(bolt.seen.size,0)
+  g.tick(.001)
+  assert.deepEqual([...bolt.seen],[near,front])
+  const late=add(50,50)
+  g.tick(.41)
+  assert.deepEqual([near,front,late,far].map(e=>e.max-e.hp),[740,629,518,407])
+  assert.ok(outside.every(e=>e.hp===e.max))
+  assert.equal(g.oakBolts.length,0)
+})
+
+test('attack speed shortens the windup while the child delay and flight speed stay fixed',()=>{
+  for(let tier=0;tier<=5;tier++){
+    const {g,u}=setup()
+    u.bonus={speed:40*tier}
+    assert.ok(g.cast(u,0,aim))
+    const release=.66/(1+.2*tier)
+    g.tick(release)
+    const bolt=g.oakBolts[0]
+    assert.ok(Math.abs(bolt.flyAt-release-.066)<1e-8)
+    g.tick(.166)
+    assert.ok(Math.abs(bolt.distance-3.3)<1e-8)
+  }
+})
+
 test('stunning a charging archer cancels release without refunding cooldown',()=>{
   const {g,u,v,advance}=setup()
   g.cast(u,0,aim)
@@ -145,15 +186,56 @@ test('vault bolt travels only after its release instant and credits Vaulting Sho
     return hurt(...args)
   }
   g.cast(u,2,aim)
-  advance(17)
+  advance(19)
   assert.ok(!g.shots.some(s=>s.yuBolt))
   advance(1)
   const bolt=g.shots.find(s=>s.yuBolt)
-  assert.equal(bolt.release,.594)
-  assert.ok(Math.abs(bolt.x-(61-11*(.594-.4)/.4+34*(.6-.594)))<1e-6)
-  advance(5)
+  assert.equal(bolt.release,.66)
+  assert.equal(bolt.hitRadius,1)
+  assert.equal(bolt.speed,19)
+  assert.ok(Math.abs(bolt.x-(61-11*(.66-.4)/.4+1+19*(20/30-.66)))<1e-6)
+  advance(7)
+  assert.deepEqual(causes,[])
+  advance(1)
   assert.deepEqual(causes,[u.hero.skills[2][0]])
   assert.ok(g.fx.some(f=>f.kind==='yuHit'))
+})
+
+test('the six-bolt volley resolves by arrival time and preserves each projectile’s damage',()=>{
+  const {g,u,v}=setup()
+  v.x=61
+  u.bonus.speed=200
+  const hits=[]
+  const land=g.landShot.bind(g)
+  g.landShot=s=>{
+    if(s.yuBolt)hits.push([Math.round(g.time*30),s.speed,s.damage])
+    return land(s)
+  }
+  assert.ok(g.cast(u,2,aim))
+  for(let tick=0;tick<48;tick++)g.tick(1/30)
+  assert.deepEqual(hits,[[24,19,340],[28,19.5,68],[29,18,204],[29,18,68],[39,18,68],[39,18,68]])
+  assert.equal(v.max-v.hp,816)
+})
+
+test('the last pair keeps its release point through a long tick and expires after three seconds',()=>{
+  const {g,u,v,advance}=setup()
+  u.bonus.speed=200
+  v.x=61
+  g.cast(u,2,aim)
+  g.tick(.83)
+  assert.equal(u.vault,null)
+  const pair=g.shots.filter(s=>s.yuBolt&&s.release===.792)
+  assert.equal(pair.length,2)
+  for(const s of pair){
+    assert.ok(Math.abs(s.travel-18*(.83-.792))<1e-8)
+    assert.ok(Math.abs(s.expires-s.release-3)<1e-8)
+  }
+  // A very distant blink leaves the bolts short of their target.
+  Object.assign(v,{x:1,y:1})
+  const hp=v.hp
+  advance(96)
+  assert.ok(!g.shots.some(s=>s.yuBolt))
+  assert.equal(v.hp,hp)
 })
 
 test('Vaulting Shot locks in each APK volley at takeoff and releases simultaneous bolts together',()=>{
@@ -170,7 +252,7 @@ test('Vaulting Shot locks in each APK volley at takeoff and releases simultaneou
     for(let tick=1;tick<=24;tick++){
       advance(1)
       const ms=tick*1000/30
-      assert.equal(cast.fired,times.filter(t=>t<=ms).length)
+      assert.equal(cast.fired,times.filter(t=>t+66<=ms).length)
       assert.equal(!!cast.impact,ms>=300)
       if(ms<50||ms===800)assert.equal(u.x,50)
       if(ms>=264&&ms<=400)assert.equal(u.x,v.x)

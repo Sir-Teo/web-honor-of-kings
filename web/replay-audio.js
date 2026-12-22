@@ -6,6 +6,8 @@ const center={volume:1,pan:0}
 
 function mix(cue,follow,listener,settings){
   const local=cue.hero===follow.hero.id
+  // Match entry plays once for the current viewpoint, even across teams.
+  if(cue.key==='born')return {gain:.35,pan:0}
   if(cue.kind==='voice')return local&&settings.voices&&{gain:.48,pan:0}
   if(cue.kind==='team'){
     // Recorded commands and warnings describe the original player's team.

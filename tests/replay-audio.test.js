@@ -108,6 +108,32 @@ test('pausing and changing speed cancel late audio and resume the same recorded 
   assert.equal(played.length,4)
 })
 
+test('recorded upgrades wait for the first line and cannot outlive an interruption',()=>{
+  for(const event of ['upgrade','death','warning','q']){
+    const {g,p,finish}=record()
+    g.time=1
+    heroVoice(g,p,'buy-1411')
+    g.time=1.2
+    heroVoice(g,p,'buy-1311')
+    heroVoice(g,p,'buy-1423')
+    g.time=2
+    if(event==='warning')g.recordSound(null,'announcer-tower','team')
+    else if(event!=='upgrade')heroVoice(g,p,event)
+    captureFrame(g)
+    g.time=5.25
+    captureFrame(g)
+    g.time=6
+    captureFrame(g)
+    const {sounds}=finish()
+    const buys=sounds.filter(c=>c.key.startsWith('voice-538-buy-'))
+    assert.equal(buys.length,event==='upgrade'?2:1,event)
+    if(event==='upgrade'){
+      assert.equal(buys[1].key,'voice-538-buy-1423')
+      assert.ok(buys[0].until<=buys[1].at)
+    }else assert.equal(buys[0].until,2)
+  }
+})
+
 test('voice priorities, team announcements and canceled recalls survive a seek',()=>{
   const {g,p,e,finish}=record()
   const live=[]
@@ -150,4 +176,22 @@ test('voice priorities, team announcements and canceled recalls survive a seek',
   g.settings.sound=false
   play(5.1)
   assert.equal(played.length,4)
+})
+
+test('match entry is centered for either viewpoint and a later revival stays personal',()=>{
+  const {g,p,e,finish}=record()
+  g.cue(p,'born')
+  g.time=10
+  g.cue(p,'revive')
+  const {play,played}=finish()
+  play(.25,1,e)
+  play(.3,1,e)
+  assert.deepEqual(played.map(s=>[s.key,s.gain,s.pan,s.offset]),[['born',.35,0,.25]])
+  play(10.1,1,e)
+  assert.equal(played.length,1)
+  play(10.1,1,p)
+  assert.equal(played.at(-1).key,'revive')
+  play(.5,1,p)
+  assert.equal(played.at(-1).key,'born')
+  assert.equal(played.at(-1).offset,.5)
 })

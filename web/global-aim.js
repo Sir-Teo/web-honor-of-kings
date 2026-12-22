@@ -1,5 +1,5 @@
 import {intercept,sunBox,rocketBox,rocketCenter,sunBlast,rocketBlast,cannonPush,recoilRange} from './projectiles.js'
-import {travel} from './nav.js'
+import {travel,flightRange} from './nav.js'
 
 function globalRay(game){
   const {player:u,input}=game
@@ -9,14 +9,24 @@ function globalRay(game){
   if(!rocket&&u.hero.id!==169)return
   const length=Math.hypot(v.x,v.y)
   if(!length)return
-  return {dx:v.x/length,dy:v.y/length,rocket,shape}
+  const dx=v.x/length,dy=v.y/length
+  return {dx,dy,rocket,shape,range:flightRange(u,dx,dy,shape.reach)}
+}
+
+// Compute one ray for the minimap, world guide and inset. The visible
+// path ends at the first known contact or at the edge of playable terrain.
+export function globalGuide(game,hidden){
+  const ray=globalRay(game)
+  if(!ray)return
+  ray.hit=globalImpact(game,hidden,ray)
+  ray.distance=ray.hit?.distance??ray.range
+  return ray
 }
 
 // Predict from visible positions only. Flight still tests every hero each tick.
-export function globalImpact(game,hidden){
-  const ray=globalRay(game)
+export function globalImpact(game,hidden,ray=globalRay(game)){
   if(!ray)return
-  const {dx,dy,rocket,shape}=ray,u=game.player
+  const {dx,dy,rocket,range}=ray,u=game.player
   const candidates=[]
   for(const e of game.heroes){
     if(e.team===u.team||!e.hp||hidden.has(e))continue
@@ -29,7 +39,7 @@ export function globalImpact(game,hidden){
       candidates.push(point)
     }else candidates.push(e)
   }
-  const hit=intercept(game,{u,x:u.x,y:u.y,dx,dy},shape.reach,rocket?rocketBox:sunBox,candidates)
+  const hit=intercept(game,{u,x:u.x,y:u.y,dx,dy},range,rocket?rocketBox:sunBox,candidates)
   if(!hit)return
   const {first,distance}=hit
   const center=rocket?rocketCenter(u,dx,dy,distance):{x:first.x,y:first.y}
@@ -38,11 +48,9 @@ export function globalImpact(game,hidden){
 
 // Keep the camera on the shot line so a sidestep is visible. While leading
 // a moving target, allow a short miss on either side of that line.
-export function aimWindow(game,hidden,hit,onScreen){
-  if(game.settings.aimInset===false||game.winner!=null)return
-  const ray=globalRay(game)
-  if(!ray)return
-  const {dx,dy,shape}=ray,u=game.player
+export function aimWindow(game,hidden,hit,onScreen,ray=globalRay(game)){
+  if(!ray||game.settings.aimInset===false||game.winner!=null)return
+  const {dx,dy,range}=ray,u=game.player
   const along=e=>(e.x-u.x)*dx+(e.y-u.y)*dy
   let target=hit?.target
   if(target){
@@ -52,7 +60,7 @@ export function aimWindow(game,hidden,hit,onScreen){
     for(const e of game.heroes){
       if(e.team===u.team||!e.hp||hidden.has(e)||e.invulnerable>game.time||onScreen(e))continue
       const d=along(e)
-      if(d<=0||d>shape.reach)continue
+      if(d<=0||d>range)continue
       const miss=Math.abs((e.x-u.x)*dy-(e.y-u.y)*dx)
       if(miss<best){target=e;best=miss}
     }

@@ -459,3 +459,17 @@ test('replay loads only recorded troop rigs, including older ranged super waves'
   const ranged=game.units.find(u=>u.skin==='siege1')
   assert.ok(ranged.super&&ranged.siege)
 })
+
+test('a final sample at the same timestamp closes only the actors that disappeared',()=>{
+  const g=recording()
+  g.spawnWave()
+  const minions=g.units.filter(u=>u.kind==='minion')
+  assert.ok(minions.length>2)
+  at(g,1)
+  g.units.splice(g.units.indexOf(minions[0]),1)
+  minions[1].hp=0
+  const actors=finishRecording(g).field.actors.filter(a=>a.kind==='minion')
+  assert.equal(actors[0].end,1)
+  assert.equal(actors[1].end,1)
+  assert.ok(actors.slice(2).every(a=>a.end==null))
+})

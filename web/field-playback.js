@@ -1,5 +1,6 @@
 import {withCatchUp} from './experience.js'
 import {recordedCoins} from './coin-recording.js'
+import {recordedCharge} from './charge-path.js'
 import {floor,move} from './replay-motion.js'
 import {stormSpawn} from './river-clock.js'
 import {Match} from './game.js'
@@ -64,15 +65,18 @@ export function fieldPlayback(report,track,settings={}){
         if(key==='action')u.actionStart=n<0?0:rows[n]
       }
       move(u,a,t)
+      if(u.hero?.id===538)u.cloudPath=u.chargingAt!=null?recordedCharge(a,u.chargingAt,t):null
       if(u.replayXP)u.xp=u.replayXP.xp+withCatchUp(passiveXP(u.replayXP.at,t),u.replayXP.xpBonus)
       game.units.push(u)
     }
     restorePortals(game,track,units,t)
     game.fx=[]
+    let reordered=false
     for(let i=floor(eventTimes,t);i>=0&&events[i].at>=t-eventSpan;i--){
       const e=events[i]
       if(e.until<=t)continue
-      const f={...e}
+      const f={...e,order:e.order??i}
+      if(e.order!=null)reordered=true
       if(e.targetId!=null)f.target=units[e.targetId].u
       if(e.kind==='healing')f.until=e.channelUntil
       if(e.casterId!=null){
@@ -86,20 +90,24 @@ export function fieldPlayback(report,track,settings={}){
       }
       game.fx.push(f)
     }
-    game.fx.reverse()
+    if(reordered)game.fx.sort((a,b)=>a.order-b.order)
+    else game.fx.reverse()
     game.shots=[]
     seekSpells(t)
+    // Packed shot times use float32. Round the query on the same grid
+    // so an exact tick cannot fall on the wrong side of the trail cutoff.
+    const sampleTime=Math.fround(t)
     for(let i=floor(shotTimes,t);i>=0&&shots[i].at>=t-shotSpan;i--){
       const path=shots[i]
       if(t>=path.until)continue
-      const p=path.points,j=Math.max(0,floor(p,t,5)),span=p[j+5]-p[j]
-      const f=span>0?Math.max(0,(t-p[j])/span):0
+      const p=path.points,j=Math.max(0,floor(p,sampleTime,5)),span=p[j+5]-p[j]
+      const f=span>0&&sampleTime!==p[j]?(t-p[j])/span:0
       const at=k=>f?p[j+k]+(p[j+k+5]-p[j+k])*f:p[j+k]
       const shot={...path.props,u:units[path.from].u,v:units[path.to].u,
         x:at(1),y:at(2),height:at(3),travel:at(4)}
       if(shot.bowHeight!=null){
         const history={...shot}
-        for(let k=Math.max(0,floor(p,t-.4,5));k<=j&&p[k]<t-1e-5;k+=5){
+        for(let k=Math.max(0,floor(p,Math.fround(t-.4),5));k<=j&&p[k]<sampleTime;k+=5){
           history.x=p[k+1];history.y=p[k+2];history.height=p[k+3]
           rememberVault(history,p[k])
         }

@@ -9,7 +9,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {oakDraw} from '../web/assets/shot-origins.js'
 import {sampleOak} from '../tools/shot-origins.mjs'
-import {oakBow,oakCharge,oakFrame,oakPoint,oakRelease,oakTail} from '../web/oak-bolt.js'
+import {oakBow,oakCharge,oakFrame,oakPoint,oakTail} from '../web/oak-bolt.js'
+import {oakPath,oakRelease} from '../web/yu-timing.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {fieldLift} from '../web/attack-motion.js'
 import {trailStrip} from '../web/meteor-storm.js'
@@ -24,14 +25,18 @@ test('the Oak Bolt emitter follows the APK Prop2 bone up to its vertical snap',(
   close(oakBow(.66*29.5/30).height,(oakDraw[29][4]+oakDraw[30][4])/2)
   const u={x:10,y:45}
   for(const v of [{x:1,y:0},{x:0,y:-1},{x:-.6,y:.8}]){
-    const p=oakCharge(u,v,1),b={...u,v,distance:0,reach:18}
-    assert.deepEqual(p,oakPoint(b))
+    const p=oakCharge(u,v,1)
+    const b={x:u.x+v.x,y:u.y+v.y,v,distance:0,reach:oakPath.distance,flyAt:.726}
+    const head=oakPoint(b)
+    close(p.x,head.x)
+    close(p.y,head.y)
+    close(p.height,head.height)
     close(p.height,fieldLift+oakDraw.at(-1)[4])
     close((p.x-u.x)*v.x+(p.y-u.y)*v.y,oakDraw.at(-1)[2])
     close((p.x-u.x)*v.y-(p.y-u.y)*v.x,oakDraw.at(-1)[3])
-    const shot=oakFrame(b,4/32)
-    assert.deepEqual(oakPoint(shot),{x:shot.x,y:shot.y,height:1.55})
-    close(oakFrame(shot,1).distance,18)
+    const shot=oakFrame(b,4/33,.726)
+    assert.deepEqual(oakPoint(shot),{x:shot.x,y:shot.y,height:1.2})
+    close(oakFrame(shot,1,1).distance,13.5)
   }
 })
 
@@ -69,7 +74,7 @@ test('Oak Bolt releases on the exact combat tick and draws smooth frames without
   g.bot=g.defend=()=>{}
   g.wave=Infinity
   const view=frameMotion(g,new Set())
-  const target=g.add(1,'minion',{x:45.6,y:50},2000,0,1)
+  const target=g.add(1,'minion',{x:48.5,y:50},2000,0,1)
   assert.ok(g.cast(u,0,{x:1,y:0}))
   const step=()=>{view.capture();g.tick(1/30)}
   function sample(remainder){
@@ -81,16 +86,23 @@ test('Oak Bolt releases on the exact combat tick and draws smooth frames without
   assert.equal(sample(.032),undefined)
   step()
   const b=g.oakBolts[0]
-  const residual=32*(20/30-.66)
+  close(b.release,.66)
+  close(b.flyAt,.726)
+  assert.equal(sample(.032).distance,0)
+  step()
+  close(sample(.028).distance,33*.002)
+  assert.equal(b.distance,0)
+  step()
+  const residual=33*(22/30-.726)
   close(b.distance,residual)
   for(const hz of [60,90,120]){
     const f=sample(1/hz)
-    close(f.distance,residual+32/hz)
-    close(f.x,45+residual+32/hz)
+    close(f.distance,residual+33/hz)
+    close(f.x,46+residual+33/hz)
     close(b.distance,residual)
     assert.equal(target.hp,2000)
   }
-  close(sample(.03).distance,residual+.96)
+  close(sample(.03).distance,residual+.99)
   assert.equal(target.hp,2000)
   step()
   assert.equal(target.hp,1260)
@@ -155,12 +167,26 @@ test('Oak Bolt draws the charge, flash and piercing impacts again after a revers
   }
   assert.ok(frames[10][1].includes('YuJi/ring'))
   assert.ok(frames[15][1].includes('YuJi/star'))
+  assert.ok(!frames[15][1].includes('Ray_a_0022'))
+  assert.ok(frames[16][1].includes('Ray_a_0022'))
   assert.ok(frames[28][1].includes('baoguang'))
   assert.ok(frames[28][1].filter(n=>n==='Ray_a_0002').length>=2)
   assert.deepEqual(frames.at(-1)[1],[])
-  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  const track=structuredClone(finishRecording(g).field)
+  const path=track.spells.find(p=>p.key==='oakBolts')
+  assert.equal(path.points.length,3*4)
+  const start=.66/1.4+.066
+  close(path.props.flyAt,start)
+  const {game,seek}=fieldPlayback(g,track)
   const replay=await particles(t,game)
-  for(const i of [59,28,15,10,15,28,59]){
+  for(const offset of [.01,-.001,0,.001]){
+    seek(start+offset,0)
+    const [b]=game.oakBolts
+    close(b.distance,Math.max(0,33*offset))
+    close(b.x,46+b.distance)
+    assert.equal(replay().includes('Ray_a_0022'),offset>=0)
+  }
+  for(const i of [59,28,16,15,10,15,16,28,59]){
     const [time,expected]=frames[i]
     seek(time,0)
     assert.deepEqual(replay(),expected,'tick '+(i+1))

@@ -1,6 +1,5 @@
 /* Form_BattleStateView_Normal has two 606-wide lists of five 99-high
    rows. Use each list as the reference width, even when stacked. */
-#score{-webkit-touch-callout:none}
 #liveScore{
   position:absolute;inset:0;pointer-events:none;z-index:32;background:#0008;
   color:#b8cee8;text-shadow:0 1px 2px #03101e;align-items:center;justify-items:center
@@ -68,6 +67,7 @@
 .liveSlots i.roamInactive:after{inset:52% 0 0 52%;background-image:url(assets/shop-blocked.png);opacity:1}
 .liveSlots span:after{background-image:url(assets/live-skill.png);opacity:1}
 .liveSlots span:nth-child(2){margin-right:3cqw}
+.liveSlots span.recast{box-shadow:0 0 0 1px #ffdc85,0 0 .45em #ffbd49}
 .liveSlots img{position:absolute;inset:0;width:100%;height:100%}
 .liveSlots b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#031123bf;font-size:2.9cqw}
 .liveValues,#liveScore.showValues .liveSlots{display:none}

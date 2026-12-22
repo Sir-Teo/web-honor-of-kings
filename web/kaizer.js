@@ -167,7 +167,7 @@ export function tempestPath(from,v){
   return {from,mid,to}
 }
 
-export function tempestLanding(u,target,direction,armored=false){
+function tempestLanding(u,target,direction,armored=false){
   if(!target)return dashLanding(u,direction,freeDistance)
   const d=distance(u,target),offset=stopShort[Number(armored)]
   if(d<=offset)return {x:u.x,y:u.y}
@@ -255,7 +255,7 @@ export function advanceTempest(g,u){
   Object.assign(u,tempestPoint(u.tempestDash,g.time))
   if(g.time+1e-8<end)return
   u.tempestDash=null
-  u.sweepLandedAt=end
+  u.walkFrom=end
   if(dash.cast)return
   if(!shot){
     // Swing without inventing a target, impact flash or on-hit reward.

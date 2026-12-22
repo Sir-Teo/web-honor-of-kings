@@ -15,13 +15,14 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools,ramLayers} from './lian-po-effects.js'
 import {spearPools,fireCell,firePattern} from './spear-effects.js'
+import {moonslash,spin,sweep,chase} from './ying-timing.js'
 import {starburn,starProgress} from './starburn.js'
 import {spearContact,spearForms,spearHits} from './ying.js'
 
 // The viewer uses the same recast windows as the battle simulation.
 export function previewRecast(id,age){
-  if(id===538&&age>=starburn.recast&&age<starburn.window){
-    const spin=age<starburn.duration
+  if(id===538&&age>=starburn.windup&&age<starburn.window){
+    const spin=age<starburn.back
     return {clip:spin?'Spell3_3':'Spell3_2',spin}
   }
   if(id===110&&age>=volleyRecovery&&volleyDue(age)<volleyCount)return {clip:'Spell3_4',arrows:volleyCount-volleyDue(age)}
@@ -30,11 +31,12 @@ export function previewRecast(id,age){
 const hammerSwing=meleeTiming.hammer.recovery/1000
 const hammerHit=meleeTiming.hammer.contact/1000
 export const hammerPose=progress=>contactPose(progress,hammerHit/hammerSwing,contactFraction(117,2))
-export function weaponDuration(id,slot,remaining){
+export function weaponDuration(id,slot,remaining,recast){
   if(id===110&&slot!=null&&slot<2)return garudaDurations[slot]
   if(id===537&&slot===1&&remaining)return judgmentCast
   if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
-  if(id===538&&slot===2)return remaining?starburn.duration:starburn.sweep
+  if(id===538&&slot===2)return remaining===2?starburn.windup:remaining?starburn.duration-starburn.windup:
+    recast?.spin?spin.recovery:sweep.recovery
   if(slot!==2||!remaining)return
   if(id===110)return remaining===2?readyTime:volleyTime-readyTime
 }
@@ -114,7 +116,17 @@ export function weaponFraming(id,slot,t,aspect,remaining){
     const span=1.36+first*.94+last*1.59
     return {zoom:1/Math.max(span,1.12/aspect),rise:1.55*first+2.48*last}
   }
-  if(id===538)return fit(slot===0?1.4:slot===1?1.54:remaining?1.28:2,slot===1?.74:.58,.49)
+  if(id===538){
+    // Keep the projected floor fixed across phases. The spear can sweep
+    // below the feet, so reserve the lowest vertex in each clip.
+    // Widen during the return so the automatic sweep starts in place.
+    const returning=remaining===2?0:remaining?ramp((t+starburn.windup-starburn.back)/(starburn.duration-starburn.back)):1
+    const width=slot===0?1.66:slot===1?1.63:1.72+.38*returning
+    const below=slot===0?.81:slot===1?.51:.43*(1+returning)
+    const zoom=Math.min(aspect/width,slot===1?.74:.58)
+    const floor=Math.min(1.31,1.61-below*zoom)
+    return {zoom,rise:floor/zoom-1.35}
+  }
   if(id===110&&slot===0){
     const {zoom,rise}=fit(1.63,.68,1.3)
     return {zoom,rise:rise-.38}
@@ -148,34 +160,43 @@ function spear(place,slot,t,remaining,recast){
     const n=recast.stacks
     const radius=spearForms[n].reach*.32
     for(let j=0;j<spearHits[n];j++){
-      const age=(t-spearContact(n,j))/(n===1?.18:.2)
+      const age=(t-spearContact(n,j))/(n===1?.18:n===3?.4:.2)
       if(age<0||age>=1)continue
       const opacity=Math.min(1,3*(1-age))
       if(n===1)place('spin',0,.94,0,radius/3.88,opacity,-1.42,age*2*Math.PI)
-      else place('cut',0,1,radius*.5,1,opacity,-1.41,-Math.PI/2+age*.65-.32).scale.set(radius/6.27,.23,.96)
+      else{
+        const form=spearForms[n]
+        const reach=n===3?Math.min(radius,(form.hi+form.speed*age*.4)*.32):radius
+        place('cut',0,1,reach*.5,1,opacity,-1.41,-Math.PI/2+age*.65-.32).scale.set(reach/6.27,.23,.96)
+      }
     }
     return
   }
   if(slot===0){
-    const a=t<.4?t:t-.4
-    if(a<.44)place('cut',0,.94,.67,1,fade(a,.44),-1.41,-Math.PI/2+a-.22).scale.set(.44,.34,1.3)
+    for(const at of moonslash.hits){
+      const age=t-at
+      if(age>=0&&age<.24)place('cut',0,.94,.67,1,fade(age,.24),-1.41,-Math.PI/2+age-.12).scale.set(.44,.34,1.3)
+    }
   }else if(slot===1){
-    const k=remaining?fade(t,.7):fade(t,.49)
+    const k=remaining?fade(t,.7):fade(t,chase.active)
     if(k)place('rush',0,.22,remaining?0:t*2,.32,k,-1.45,-Math.PI/2).scale.z=.55
-  }else if(recast?.spin){
-    if(t<.48)place('spin',0,1,0,.45,fade(t,.48),-1.42,t*13)
-    if(t<3)place('burn',0,.12,0,2.46,fade(t,3),-1.36,t*3)
-  }else if(remaining){
-    const back=t>=starburn.back,age=back?t-starburn.back:t
-    if(age<starburn.trail)place('rush',0,.31,starProgress(t),.37,ramp(3*(1-age/starburn.trail)),-1.3,back?Math.PI/2:-Math.PI/2)
-  }else{
-    if(t<.58)place('cut',0,1,.6,1,fade(t,.58),-1.41,-Math.PI/2).scale.set(.57,.37,1.4)
-  }
-  if(slot===2&&!remaining&&t<3){
-    const circle=recast?.spin,scale=circle?.29:.22
-    firePattern(circle?0:11,circle?5:3,(i,along,side,size)=>{
-      place('flame'+fireCell(t,i),side*scale,.18,along*scale,size*scale*2,.78*fade(t,3),-.55)
-    })
+    if(!remaining&&t>=chase.finish)place('cut',0,.94,1.2,.48,fade(t-chase.finish,.25),-1.41,-Math.PI/2)
+  }else if(remaining===1){
+    const elapsed=t+starburn.windup,back=elapsed>=starburn.back,age=back?elapsed-starburn.back:t
+    if(age<starburn.trail)place('rush',0,.31,starProgress(elapsed),.37,ramp(3*(1-age/starburn.trail)),-1.3,back?Math.PI/2:-Math.PI/2)
+  }else if(!remaining&&slot===2){
+    const circle=recast?.spin,cast=circle?spin:sweep
+    const age=t-cast.hit,fire=t-cast.launch
+    if(age>=0&&age<.3){
+      if(circle)place('spin',0,1,0,.45,fade(age,.3),-1.42,age*13)
+      else place('cut',0,1,.6,1,fade(age,.3),-1.41,-Math.PI/2).scale.set(.57,.37,1.4)
+    }
+    if(fire<0||fire>=cast.duration)return
+    if(circle)place('burn',0,.12,0,2.46,fade(fire,cast.duration),-1.36,fire*3)
+    const scale=circle?.42:.36
+    firePattern(circle?0:cast.radius,cast.radius,(i,along,side,size)=>{
+      place('flame'+fireCell(fire,i),side*scale,.18,along*scale,size*scale*2,.78*fade(fire,cast.duration),-.55)
+    },!circle)
   }
 }
 

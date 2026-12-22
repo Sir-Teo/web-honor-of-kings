@@ -4,9 +4,37 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {items,indexOf} from '../web/equipment.js'
+import {scoreDisplay} from '../web/match-ui.js'
 import {buildStats,itemTimer} from '../web/live-score.js'
 import {reportAttributes} from '../web/report-attributes.js'
 import {riverObjective} from '../web/objective-banners.js'
+
+test('the score updates only changed fields including sub-second combat events',()=>{
+  const writes=[],fps={hidden:true}
+  const fields=Array.from({length:6},(_,i)=>({
+    get textContent(){assert.fail('reading back score text')},
+    set textContent(value){writes.push([i,String(value)])}
+  }))
+  let description
+  const button={querySelector:()=>fps,querySelectorAll:()=>fields,
+    setAttribute(name,label){assert.equal(name,'aria-description');description=label}}
+  const g={time:9,score:[1,2],player:{kills:0,deaths:0,assists:0},settings:{showFps:false}}
+  const update=scoreDisplay(button,g)
+  update()
+  assert.deepEqual(writes.splice(0),[[0,'00:09'],[1,'1'],[2,'2'],[3,'0'],[4,'0'],[5,'0']])
+  for(let i=0;i<9;i++){g.time+=.1;update()}
+  assert.deepEqual(writes,[])
+  g.settings.showFps=true
+  g.score[0]++
+  g.player.assists++
+  update()
+  assert.equal(fps.hidden,false)
+  assert.deepEqual(writes.splice(0),[[1,'2'],[5,'1']])
+  assert.equal(description,'Blue 2, Red 2 at 00:09. 0 kills, 0 deaths, 1 assist.')
+  g.time=10-1e-12
+  update()
+  assert.deepEqual(writes,[[0,'00:10']])
+})
 
 test('live panel uses the scoreboard prefab and its atlas rectangles',()=>{
   const read=name=>readFileSync(new URL('../web/assets/'+name,import.meta.url))

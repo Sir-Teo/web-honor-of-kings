@@ -77,7 +77,15 @@ async function run(){
       const keys=pass.map(([k])=>k)
       for(const key of ['track-red','track-blue','arrow','rocket-red','aim-circle'])assert.ok(keys.includes(key),key)
       await shot('map-shots')
-      assert.equal((await seek(1.85)).filter(([k])=>k==='struck').length,2)
+      // At 50 units apart the rocket hits on tick 46 and the arrow on
+      // tick 92. The first contact marker has expired before the second.
+      const rocketAt=46/30,arrowAt=92/30
+      const markers=async t=>(await seek(t)).filter(([k])=>k==='struck').length
+      for(const t of [rocketAt,arrowAt]){
+        assert.equal(await markers(t-.05),0)
+        assert.equal(await markers(t+.05),1)
+        assert.equal(await markers(t+.6),0)
+      }
       assert.deepEqual(await seek(.1),[])
       assert.deepEqual(await seek(1),pass)
       await jump.selectOption({index:2})
@@ -96,9 +104,9 @@ async function run(){
       assert.ok(await p.isHidden('.trackFocus'))
       await p.waitForFunction(()=>document.querySelector('.trackReturn img').naturalWidth>0)
       await shot('follow-shot')
-      await seek(1.85)
-      await check(68)
-      await seek(4)
+      await seek(arrowAt+.05)
+      await check(68.25)
+      await seek(arrowAt+1.6)
       await check(20)
       assert.ok(await p.isHidden('.trackReturn'))
       if(flat)assert.ok(await p.isVisible('.trackFocus'))
@@ -108,8 +116,8 @@ async function run(){
       await check(70)
       await seek(1)
       await check(mapX('rocket-red'))
-      await seek(1.85)
-      await check(21.5)
+      await seek(rocketAt+.05)
+      await check(22.5)
       assert.equal(await p.innerText('.trackReturn'),'Back to Luban No.7')
       await press('.trackReturn')
       await check(70)

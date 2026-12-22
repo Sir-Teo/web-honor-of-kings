@@ -18,8 +18,10 @@ import {airSupport,timeBomb,timeLapse,timeFluxRadius,sunBox,rocketBox,blowfish} 
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
+import {oakPath,vaultReach} from './yu-timing.js'
 import {aimStyle} from './assets/aim-style.js'
 import {formationRadius,blessingRadius,volleyWidth,volleyReach,scatterDread,scatterReach,scatterRays,burstAngle} from './garuda-motion.js'
+import {moonslash,chase,starShape,cloudShape} from './ying-timing.js'
 import {hymnRadius,tuneRadius,noteDistance,noteBox} from './song-timing.js'
 import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
@@ -58,19 +60,23 @@ const kits={
   166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
   167:[self(3.2),dash(wukongActions.advance.distance/1000),self(wukongActions.slam.radius/1000)],
   169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
-  174:[line(18,1.7),self(2),self(12)],
-  538:[line(6,2.2),line(8,2),line(11,3)]
+  174:[{...line(oakPath.reach,oakPath.radius),offset:oakPath.spawn-oakPath.front},self(2),self(vaultReach)],
+  538:[line(moonslash.hi,moonslash.width),cloudShape(chase.distance),starShape]
 }
 const common={flash:dash(commonSkills.flash.reach),heal:self(commonSkills.heal.radius),smite:self(commonSkills.smite.radius),cleanse:self(2)}
 // Keep one shape per common skill so equal radii never share targeting rules.
 for(const [key,skill] of Object.entries(commonSkills))common[key]??=self(skill.radius)
 export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
+// These two targeted skills share the switchable indicator in the
+// current roster. A tap still uses the normal smart-target preference.
+export const indicatorSlot=id=>id===109?1:id===174?2:undefined
+
 // Some circular indicators still accept an explicit target or a drag.
 // Keep those gestures available even with instant touch casting enabled.
 export function unaimedSkill(hero,i,common){
   if(shape(hero,i,common).kind!=='self')return false
   if(i===3)return common!=='smite'&&common!=='teleport'
-  return !(hero.id===109&&i===1||hero.id===174&&i===2)
+  return indicatorSlot(hero.id)!==i
 }
 
 export function reach(spec,aim){
@@ -160,7 +166,7 @@ export function indicators(sprites){
         ctx.rotate(-Math.PI/2)
         image('line',-1.5*w,spec.offset-spec.depth,3*w,spec.depth*2)
       }else if(spec.kind==='sector'){
-        paintFootprint(ctx,sprites,'sector200',0,0,r)
+        paintFootprint(ctx,sprites,spec.texture||'sector200',0,0,r)
       }else if(spec===kits[142][0]){
         const focus=fireFocus(aim)
         image('range',focus-w,-w,2*w,2*w)
@@ -182,12 +188,16 @@ export function indicators(sprites){
         image('line',-1.5*w,start,3*w,r-start)
       }else if(spec.kind==='line'){
         ctx.rotate(-Math.PI/2)
-        if(spec===barrage&&sprites.line.naturalWidth){
+        if(spec.trail){
+          const {trail,split}=spec
+          image('line',-1.5*trail.width,trail.lo,3*trail.width,split-trail.lo)
+          image('line',-1.5*w,split,3*w,r-split)
+        }else if(spec===barrage&&sprites.line.naturalWidth){
           guide??=volleyGuide(sprites.line)
           ctx.drawImage(guide,-1.5*w,0,3*w,r)
         }else{
           const start=spec.offset??0
-          image('line',-1.5*w,start,3*w,Math.min(r+(spec===kits[153][1]?slingBox.front:spec.overhang??0),24)-start)
+          image('line',-1.5*w,start,3*w,r+(spec===kits[153][1]?slingBox.front:spec.overhang??0)-start)
         }
       }else image('arrow',0,-.75,r,1.5)
     }

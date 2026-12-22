@@ -1,3 +1,4 @@
+import {ultimateShape} from './ying-timing.js'
 import {splitRadius,slingBox} from './gao-motion.js'
 import {speedToward} from './movement.js'
 import {opponentLevel,reactionTime,reacted} from './difficulty.js'
@@ -5,10 +6,10 @@ import {targetable} from './targeting.js'
 import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
 import {firePath,cinderPath,fireContact,cinderPoint} from './angela-path.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
-import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,unitContact} from './projectiles.js'
+import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,daggerSpeed,unitContact} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {escapeHeading} from './river-team.js'
-import {inSight} from './vision.js'
+import {frameSight,inSight} from './vision.js'
 import {rememberMessage} from './team-messages.js'
 import {covered,shotMultiplier,towerAttack} from './structures.js'
 import {meleeActions} from './assets/melee-actions.js'
@@ -30,7 +31,7 @@ import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
 import {noteSpeed,noteRelease,noteBox} from './song-timing.js'
 import {slingRelease} from './gao.js'
 import {dajiRelease,soulSpeed,soulDistance,soulWidth,soulFront} from './daji-timing.js'
-import {oakRelease} from './yu-timing.js'
+import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
 import {ramDistance,ramDepth} from './lian-po-timing.js'
 import {judgmentPush} from './devara.js'
@@ -41,7 +42,7 @@ import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
 // when it is ready, especially between Wukong's three staff strikes.
 export function primedAttack(u,t){
   return u.charge>t||u.empowered>t||u.hammer>t||u.nextBolt>t||
-    u.hero.id===112&&barrageReady(u)||u.hero.id===169&&u.multi>t
+    u.hero.id===112&&barrageReady(u,t)||u.hero.id===169&&u.multi>t
 }
 
 const rotations={
@@ -200,6 +201,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   }
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
+  if(id===538&&i!==1)return d<=(i===2?ultimateShape(u,t):shape(u.hero,0)).reach
   if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
   if(id===105&&!i)return d<=ramDistance+ramDepth
   if(id===114&&i&&d>shape(u.hero,i).reach)return false
@@ -234,12 +236,18 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
 // Break off from travel or a healthy camp for a nearby visible invader.
 // Keep the camp assignment so losing sight resumes the original route.
 export function jungleThreat(g,u){
-  if(u.camp&&(u.camp.boss||u.camp.hp<=u.camp.max*.25))return
+  // On the way back from a gank, defend the camp and answer close
+  // attacks without restarting pursuit of a laner.
+  const c=u.camp
+  if(u.returningToCamp&&(!c||c.aggro===u||Math.hypot(c.x-u.x,c.y-u.y)<=u.range))
+    u.returningToCamp=false
+  if(c&&(c.boss||c.hp<=c.max*.25))return
   let nearest,range=6.9
   for(const e of g.heroes){
     if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
     const d=Math.hypot(e.x-u.x,e.y-u.y)
     if(d>range||g.concealed(e,u.team)||unsupported(g,u,e.x,e.y))continue
+    if(u.returningToCamp&&d>u.range&&Math.hypot(c.x-e.x,c.y-e.y)>6.9)continue
     range=d
     nearest=e
   }
@@ -250,9 +258,14 @@ export function jungleThreat(g,u){
 // moves so initiative order doesn't change the measured speed. Discard
 // turns, blinks and broken sight before extrapolating a fresh stride.
 export function observeMovement(g,dt){
+  // Nothing moves during this pass. Share two packed lists of living
+  // observers, then rebuild them after movement on the next tick.
+  const views=g.botSight??=[frameSight(g),frameSight(g)]
+  views[0].refresh(0)
+  views[1].refresh(1)
   for(const u of g.heroes){
     const old=u.observed
-    if(!u.hp||g.concealed(u,1-u.team)||dt<=0||dt>.15){
+    if(!u.hp||g.concealed(u,1-u.team,views[1-u.team])||dt<=0||dt>.15){
       u.observed=null
       continue
     }
@@ -281,7 +294,7 @@ const timing={
   152:iceContact.map(time=>[time]),
   153:[null,[slingRelease,daggerSpeed,slingBox.front]],
   169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
-  174:[[oakRelease,oakSpeed]],
+  174:[[oakRelease,oakPath.speed,oakPath.spawn+oakPath.front]],
   184:[null,[noteRelease,noteSpeed,noteBox.front]],
   193:[[brandRelease,brandSpeed]],
   537:[null,[0,judgmentBlastTime]]
@@ -295,7 +308,7 @@ export function leadAim(g,u,v,i,d,maxLead=9){
   const dx=v.x-track.x,dy=v.y-track.y,moved=Math.hypot(dx,dy)
   if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
-  const delay=id===174?shot[0]/oakRate(u,g.time):shot[0]
+  const delay=id===174?shot[0]/oakRate(u,g.time)+oakPath.delay:shot[0]
   const speed=shot[1],front=id===193?brandBoxes[Number(u.armorUntil>g.time)].front:shot[2]??0
   // Refine the travel time once for enemies running across or away.
   let distance=d,point
@@ -458,16 +471,15 @@ export function evadeProjectile(g,u,dt){
   if(!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false
-  function watch(p,speed,shape,round=false,remaining=p.left,interceptable=false){
-    const width=shape.radius??shape
+  function watch(p,speed,shape,remaining=p.left,interceptable=false){
+    const width=shape.radius??shape.width
     if(p.u.team===u.team||p.release>g.time||p.seen?.has(u))return
     const dx=p.v?.x??p.dx,dy=p.v?.y??p.dy
     const x=u.x-p.x,y=u.y-p.y,along=x*dx+y*dy,side=y*dx-x*dy
     if(along<=0||along>24||Math.abs(side)>width+4||!inSight(g,p,u.team))return
     if(!reacted(g,u,p,dt)||Math.abs(side)>width+.45)return
-    // A circular projectile can touch the near edge even when the
-    // center of a target is just past maximum range.
-    const distance=along-(round?leadingEdge(width,side,shape.front):0)
+    // The leading edge may reach us even when the center stops short.
+    const distance=along-leadingEdge(width,side,shape.front)
     if(distance>remaining+1e-8)return
     const contact=typeof speed==='function'?speed(p,distance):distance/speed
     consider(dx,dy,side,width,contact,interceptable?p:null,along)
@@ -491,16 +503,15 @@ export function evadeProjectile(g,u,dt){
     }
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
-  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,true,fieldDiagonal-p.travel)
-  for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,true,Infinity)
-  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox,true)
-  for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,true,p.left,true)
-  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,true,p.left,true)
-  for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,{radius:p.width,front:p.front},true)
-  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,soulSpeed,soulBox,true)
+  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,fieldDiagonal-p.travel)
+  for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,Infinity)
+  for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox)
+  for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,p.left,true)
+  for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,p.left,true)
+  for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,p)
+  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,soulSpeed,soulBox)
   for(const p of g.oakBolts){
-    const {reach,width}=shape(p.u.hero,0)
-    watch(p,oakSpeed,width,false,reach-p.distance)
+    if(!(p.flyAt>g.time))watch(p,oakPath.speed,oakPath,p.reach-p.distance)
   }
   const fan=caster?.fan
   if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
@@ -694,6 +705,7 @@ export function trackGank(g,u){
     !e.hp||e.life!==call.life||g.concealed(e,u.team)||
     Math.hypot(e.x-u.x,e.y-u.y)>40||unsupported(g,u,e.x,e.y)){
     u.gank=null
+    u.returningToCamp=!!u.hp
     return
   }
   call.x=e.x;call.y=e.y

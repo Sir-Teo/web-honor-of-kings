@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {barrageReady,bombFlight,strafeFrame} from '../web/luban.js'
+import {laneContacts,lastHitHint} from '../web/lane-impact.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {passiveDetails} from '../web/passive-details.js'
 import {muzzles} from '../web/assets/shot-origins.js'
@@ -277,13 +278,136 @@ test('Suppressive Fire scales each non-hero hit in the skill panel, forecast and
   }
 })
 
+test('Luban starts a fresh attack sequence on the two-second boundary regardless of speed',()=>{
+  for(const speed of [0,200]){
+    const {g,u,e,advance}=setup()
+    const badge=()=>statusList(g).find(s=>s.key==='barrage').label
+    u.bonus.speed=speed
+    e.x=46
+    g.attack(u,e)
+    assert.equal(u.action,'Atk1')
+    assert.equal(u.hits||0,0)
+    advance(7)
+    assert.equal(u.hits,1)
+    assert.equal(u.barrageUntil,2)
+    advance(52)
+    assert.equal(badge(),'Barrage 1/4 · 1s')
+    advance(1)
+    assert.equal(badge(),'Barrage 0/4')
+    g.attack(u,e)
+    assert.equal(u.action,'Atk1')
+  }
+})
+
+test('A fourth windup just inside the chain can release past expiry and grants five seconds from windup',()=>{
+  const {g,u,e,advance}=setup()
+  e.x=46
+  for(let i=0;i<3;i++){
+    g.attack(u,e)
+    assert.equal(u.action,i===1?'Atk2':'Atk1')
+    advance(30)
+    assert.equal(u.hits,i+1)
+    assert.equal(u.barrageUntil,i+2)
+  }
+  advance(29)
+  g.attack(u,e)
+  assert.equal(u.action,'Atk2')
+  advance(1)
+  assert.ok(!barrageReady(u))
+  assert.equal(statusList(g).find(s=>s.key==='barrage').label,'Barrage 3/4')
+  advance(6)
+  assert.equal(u.hits,4)
+  assert.equal(u.barrageUntil,269/30)
+  advance(142)
+  assert.ok(barrageReady(u))
+  advance(1)
+  assert.ok(!barrageReady(u))
+  assert.equal(u.hits,0)
+})
+
+test('An interrupted continuation keeps the original chain deadline and retries the same pose',()=>{
+  const {g,u,e,advance}=setup()
+  u.bonus.speed=200
+  e.x=46
+  g.attack(u,e)
+  advance(20)
+  g.attack(u,e)
+  assert.equal(u.action,'Atk2')
+  u.stun=g.time+.2
+  advance(20)
+  assert.equal(u.hits,1)
+  assert.equal(u.barrageUntil,2)
+  g.attack(u,e)
+  assert.equal(u.action,'Atk2')
+  u.stun=g.time+.2
+  advance(20)
+  assert.equal(u.hits,0)
+  assert.equal(u.barrageUntil,0)
+})
+
+test('Losing sight after a last-tick continuation clears the count without extending it',()=>{
+  const {g,u,e,advance}=setup()
+  e.x=46
+  g.attack(u,e)
+  advance(59)
+  g.attack(u,e)
+  advance(1)
+  const badge=()=>statusList(g).find(s=>s.key==='barrage').label
+  assert.equal(badge(),'Barrage 1/4')
+  e.hiddenUntil=3
+  advance(1)
+  assert.equal(badge(),'Barrage 0/4')
+  advance(6)
+  assert.equal(u.hits,0)
+})
+
+test('Every Luban skill grants or refreshes five seconds of barrage reach',()=>{
+  for(const i of [0,1,2]){
+    const {g,u,advance}=setup()
+    assert.ok(g.cast(u,i,east))
+    assert.equal(u.barrageUntil,5)
+    advance(149)
+    assert.ok(barrageReady(u))
+    assert.equal(g.attackReach(),10)
+    assert.equal(g.attackReach(u,5),u.range)
+    advance(1)
+    assert.ok(!barrageReady(u))
+    assert.equal(g.attackReach(),u.range)
+  }
+  const {g,u,advance}=setup()
+  assert.ok(g.cast(u,0,east))
+  advance(120)
+  assert.ok(g.cast(u,2,east))
+  assert.equal(u.barrageUntil,9)
+  advance(30)
+  assert.ok(barrageReady(u))
+})
+
+test('The minion hint drops the last barrage tick if a tap would launch a regular shot',()=>{
+  const {g,u,advance}=setup()
+  assert.ok(g.cast(u,0,{x:-1,y:0}))
+  advance(148)
+  const m=g.add(1,'minion',{x:46,y:50},300,0,0)
+  m.stun=10
+  assert.ok(lastHitHint(g,m))
+  advance(1)
+  assert.equal(laneContacts(g,u,m,6).at.length,3)
+  assert.ok(lastHitDamage(g,m)>=m.hp)
+  assert.ok(!lastHitHint(g,m))
+  advance(1)
+  assert.equal(laneContacts(g,u,m,6).at.length,1)
+  assert.ok(lastHitDamage(g,m)<m.hp)
+})
+
 test('Fourth shot readies a piercing barrage scaling with level and attack equipment',()=>{
   const {g,u,e,advance}=setup()
   u.level=15
   u.bonus={attack:100}
-  for(let i=0;i<4;i++){g.attack(u,e);g.time++}
+  e.x=46
+  for(let i=0;i<4;i++){g.attack(u,e);advance(30)}
   assert.ok(barrageReady(u))
-  g.shots=[]
+  assert.equal(g.shots.length,0)
+  e.hp=4000
   g.time=5 // keep the full attack between regeneration ticks
   e.x=50
   g.attack(u,e)
@@ -544,12 +668,15 @@ test('a grenade can be interrupted before release but survives the death of its 
   for(const early of [true,false]){
     const {g,u,e,advance}=setup()
     e.x=46
+    e.level=15 // Kill XP must not change the victim's HP during flight.
     g.cast(u,0,{...east,distance:6})
     advance(early?2:3)
     assert.equal(g.bombs.length,early?0:1)
-    u.hp=0
-    u.life++
-    u.deadUntil=10
+    assert.ok(barrageReady(u))
+    g.hurt(e,u,u.max*2,false,true)
+    assert.equal(u.hp,0)
+    assert.ok(!barrageReady(u))
+    assert.equal(u.barrageUntil,0)
     const before=e.hp
     advance(16)
     assert.equal(g.bombs.length,0)

@@ -1,8 +1,37 @@
-const {chromium}=require('playwright')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+
+async function checkCards(browser){
+  const p=await browser.newPage({hasTouch:true,isMobile:true})
+  await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  for(const [width,height] of [[320,568],[360,640],[390,844],[541,320],[568,320],[640,320],[740,320],[844,390],[1280,720]]){
+    await p.setViewportSize({width,height})
+    const clipped=await p.evaluate(async()=>{
+      const {editLoadouts}=await import('./loadout-ui.js')
+      const {heroes}=await import('./heroes.js')
+      const {settings}=await import('./settings.js')
+      const dialog=document.querySelector('dialog')
+      const issues=[]
+      for(const hero of heroes){
+        editLoadouts(dialog,hero,settings,()=>{})
+        await document.fonts.ready
+        const body=dialog.querySelector('.setupBody')
+        const controls=dialog.querySelectorAll('.loadouts,header,footer,.setupBody,button,.kitItems,nav,.kitItems>*,strong,small')
+        if([dialog,body].some(el=>el.scrollHeight>el.clientHeight+1)||
+           [...controls].some(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+1))issues.push(hero.name)
+        dialog.close()
+      }
+      return issues
+    })
+    assert.deepEqual(clipped,[],`Loadout overflow at ${width}×${height}`)
+  }
+  await p.close()
+}
+
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launch()
   try{
+    await checkCards(browser)
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(8000)
@@ -19,6 +48,7 @@ async function run(){
       await open()
       if(hasTouch)await slot(2)
       else{
+        await p.waitForSelector('.loadouts')
         await p.keyboard.press('3')
         await p.keyboard.press('ArrowLeft')
         assert.equal(await p.getAttribute('.loadouts nav button:nth-child(2)','aria-pressed'),'true')

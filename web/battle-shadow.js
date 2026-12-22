@@ -10,8 +10,8 @@ const across=tilt/aspect-sz
 const tint=shadowTint.map(value=>Math.round(255*value**(1/2.2)))
 const clearPixel=new Uint32Array(Uint8Array.of(...tint,0).buffer)[0]
 
-export async function shadowHeights(){
-  const response=await fetch('./assets/terrain/heights.bin')
+export async function shadowHeights(signal){
+  const response=await fetch('./assets/terrain/heights.bin',{signal})
   if(!response.ok)throw Error('Missing terrain heights')
   const heights=new Uint8Array(await response.arrayBuffer())
   if(heights.length!==edge*edge)throw Error('Unexpected terrain height grid')

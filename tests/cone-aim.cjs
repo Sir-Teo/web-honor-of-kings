@@ -73,7 +73,7 @@ async function run(){
               assert.ok(Math.abs(m.halfLength-2.5)<.001)
             }
             assert.equal(m.depth,canvas?undefined:true)
-            if(process.env.CAPTURE&&dy)await p.screenshot({path:process.env.BOW_CAPTURE+(degrees||'claw')+'-'+slot+'-'+width+'.jpg'})
+            if(process.env.CAPTURE&&dy)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+(degrees||'claw')+'-'+slot+'-'+width+'.jpg'})
           }
           if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
           else{await p.keyboard.press('Escape');await p.keyboard.up(key)}

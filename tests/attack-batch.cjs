@@ -66,10 +66,10 @@ async function run(){
       assert.deepEqual(lateModes,[...Array(5).fill(null),'minion',null,null])
       assert.equal(lateHit,true)
       assert.equal(target,'minion')
-      // Allow the windup and impact to resolve. A solo warrior last hit
-      // pays 42 base + 21 bonus and 65 XP before passive income begins.
+      // A Mid Lane warrior pays floor(31 × 1.5) gold and 65 XP
+      // on a solo last hit before passive income begins.
       for(let i=0;i<3;i++)await advance(8)
-      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp]),[363,65])
+      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp]),[346,65])
       await p.evaluate(()=>window.at=0)
       // A valid buffer should still fire once, even with no button held.
       await ready(.15)

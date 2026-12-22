@@ -1,12 +1,11 @@
 """Battle particles linked by LianPo's attack and skill prefabs in 12.1.1.10."""
-from effect_mesh import effect_mesh
+from effect_mesh import effect_pose,effect_mesh
 from magma import magma_layers
 from tremor import tremor_layers
 from struct import pack, unpack_from
 from export import out,json,source,UnityPy,rig,decode
 from level_up import gradient_keys,particle_layer,size_keys
 from zlib import crc32
-from scipy.spatial.transform import Rotation
 from scipy.interpolate import CubicHermiteSpline
 import numpy as np
 
@@ -70,14 +69,7 @@ def punch_motion():
             shared(layers,'spin',rounded(angles))
             # Shape-only scaling affects the transforms but not the emitted size.
             node=next(n for n in nodes.values() if n['name']==name)
-            xyz=np.zeros(3)
-            rot=Rotation.identity()
-            while True:
-                r=Rotation.from_quat(node['rotation'])
-                xyz=r.apply(xyz*node['scale'])+node['position']
-                rot=r*rot
-                if node['parent']=='0':break
-                node=nodes[node['parent']]
+            xyz,rot=effect_pose(nodes,node)
             pose[role]=rounded(rot.as_quat())
             shared(pose,'position',rounded(xyz))
             shared(pose,'delay',round(p.startDelay.scalar,5))

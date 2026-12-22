@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -75,6 +75,7 @@ async function run(){
       await p.evaluate(()=>window.wave=window.freeze=false)
       await p.waitForFunction(hp=>game.heroes[5].hp<hp,before)
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const menu=p.locator('.pauseMenu')
       assert.match(await menu.innerText(),/−44 magic defense per stack/)
       assert.match(await menu.innerText(),/0\.35s windup/)

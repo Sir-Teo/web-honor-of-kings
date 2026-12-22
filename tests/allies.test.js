@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {beamDuration,beamCancel} from '../web/beam.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {allyState,lowHealth,spectator} from '../web/allies.js'
+import {allyPanel} from '../web/assets/battle-info.js'
+import {allyState,lowHealth,spectator,ultimateRows} from '../web/allies.js'
 import {readFileSync} from 'node:fs'
 
 test('Ally portraits distinguish locked, cooling, low mana and available ultimates',()=>{
@@ -22,6 +24,27 @@ test('Ally portraits distinguish locked, cooling, low mana and available ultimat
   assert.equal(allyState(g,a).state,'active')
   a.hp=0;a.deadUntil=g.time+3.5
   assert.deepEqual(allyState(g,a),{health:0,state:'dead',seconds:4})
+  a.sanctuary={x:55,y:55}
+  a.deadUntil=g.time+2
+  assert.deepEqual(allyState(g,a),{health:0,state:'reviving',seconds:2})
+})
+
+test('the 16-row ultimate tag fills only to the last available row before the ready tick',()=>{
+  const u={cd:[0,0,25],cdDuration:[0,0,20]}
+  const rows=t=>ultimateRows(u,t,'cooldown')
+  assert.deepEqual([2,5,6.25,15,24.99,25].map(rows),[0,0,1,8,15,15])
+  u.cdDuration[2]=0
+  assert.equal(rows(18),0)
+  for(const state of ['locked','mana','dead','reviving','ready'])assert.equal(ultimateRows(u,17,state),0)
+})
+
+test('follow-up fill drains with the cancel window, independently of the ultimate cooldown',()=>{
+  const window=beamDuration-beamCancel
+  const u={hero:{id:142},beam:300+window}
+  assert.equal(allyPanel.rows,16)
+  for(let spent=0;spent<=16;spent++){
+    assert.equal(ultimateRows(u,300+window*spent/16,'active'),16-spent)
+  }
 })
 
 test('Both warning prefabs share the yellow minimap icon and trigger strictly below one fifth HP',()=>{
@@ -36,10 +59,15 @@ test('Both warning prefabs share the yellow minimap icon and trigger strictly be
 
 test('Roster health strip and skill states use the supplied APK sprite rectangles',()=>{
   const asset=file=>JSON.parse(readFileSync('web/assets/'+file+'.json'))
-  const sources=asset('sources'),bars=asset('bars')
-  const [x,y,w,h]=bars.Battle_blueHp_v44
-  assert.deepEqual(sources['ally-health.png'],{atlas:'bars.png',rect:[x,y,x+w,y+h]})
+  const sources=asset('sources')
+  assert.deepEqual(allyPanel.slot,[40,46])
+  assert.deepEqual(allyPanel.health,[4,43,32,4])
+  assert.deepEqual(allyPanel.border,[3,42,34,6])
+  assert.equal(allyPanel.blue,'#417cc2')
+  assert.deepEqual(allyPanel.tab,[12,3.5,16,13])
+  assert.equal(allyPanel.cooldown.color,'#21d35a')
   for(const [name,rect] of Object.entries({
+    'ally-ring':[589,819,636,866],'ally-watch':[1300,819,1349,868],
     'ultimate-bg':[1748,146,1768,162],'ultimate-ready':[2019,153,2039,169],
     'ultimate-mana':[1841,164,1848,173],'ally-low':[1748,164,1769,185]
   })){

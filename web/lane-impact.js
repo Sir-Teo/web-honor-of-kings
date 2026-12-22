@@ -9,7 +9,9 @@ import {meleeTiming} from './melee.js'
 import {featherImpact} from './garuda.js'
 import {thunderImpact} from './devara.js'
 import {slamContact} from './liu-shan.js'
+import {fireDelay} from './ying-timing.js'
 import {spearCount,spearContact,spearHits} from './ying.js'
+import {iciclesReady} from './zhaojun.js'
 import {barrageReady,strafeImpact} from './luban.js'
 import {adjustedDamage,lastHitDamage,forecastDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -24,12 +26,12 @@ export function impactDelay(u,m,t,d){
   if(id===193&&u.empowered>t)return followContact
   if(id===166&&u.charge>t)return chargeContact
   if(id===167&&u.empowered>t)return staffWindup
-  if(u.empowered>t||id===112&&barrageReady(u)||
-    id===152&&(u.hits||0)%3===2||id===174&&u.nextBolt>t)return
+  if(u.empowered>t||id===112&&barrageReady(u,t)||
+    id===152&&iciclesReady(u)||id===174&&u.nextBolt>t)return
   if(id===114&&u.slam>t)return slamContact
   const rate=attackRate(u,t)
   if(id===537)return thunderImpact(u,m,t,rate,d).delay
-  if(id===538&&spearCount(u,t))return spearCount(u,t)===3?spearContact(3,0)/rate:undefined
+  if(id===538&&spearCount(u,t))return spearCount(u,t)===3?fireDelay(rate,d):undefined
   if(u.hero.range<=4)return (u.hammer>t?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
   if(id===174)return yuImpact('basic',rangedTiming[174].recovery/(1000*rate),d)
   if(id===110)return featherImpact(rate,d)
@@ -48,13 +50,14 @@ export function laneContacts(g,u,m,d){
   }
   if(id===538&&spearCount(u,t)){
     const n=spearCount(u,t),rate=attackRate(u,t)
+    if(n===3)return {early:true,at:[ticks(fireDelay(rate,d))]}
     return {early:true,at:Array.from({length:spearHits[n]},(_,i)=>ticks(spearContact(n,i)/rate))}
   }
-  if(id===112&&barrageReady(u)){
+  if(id===112&&barrageReady(u,t)){
     const rate=attackRate(u,t)
     return {early:true,at:[0,1,2].map(i=>ticks(strafeImpact(rate,i,d)))}
   }
-  if(id===152&&(u.hits||0)%3===2){
+  if(id===152&&iciclesReady(u)){
     const rate=attackRate(u,t)
     return {early:false,at:icicles.map(at=>ticks(rangedImpact(id,rate,d,at)))}
   }
@@ -157,19 +160,30 @@ function tapForecast(g,m,lead){
   return laneForecast(g,u,m,d,start)
 }
 
-export function lastHitHint(g,m){
+// Both the health bar and the auxiliary button ask about a tap on the
+// next tick. Reuse the answer only within a single draw. Actual attacks
+// and bots run against the live shot list without a presentation cache.
+function forecast(g,m,lead,previews){
+  if(!previews)return tapForecast(g,m,lead)
+  if(previews.has(m))return previews.get(m)
+  const hit=tapForecast(g,m,lead)
+  previews.set(m,hit)
+  return hit
+}
+
+export function lastHitHint(g,m,previews){
   const u=g.player
   if(!u.hp||m.kind!=='minion'||m.team===u.team||!m.hp||m.immune>g.time||m.untargetableUntil>g.time)return false
-  const hit=tapForecast(g,m,1)
+  const hit=forecast(g,m,1,previews)
   return hit?hit.hp>0&&hit.hp<=hit.damage:m.hp<=lastHitDamage(g,m)
 }
 
 // Only reconsider the usual lowest-HP choice when allied fire will
 // take that minion first. Never chase a substitute or change a manual aim.
-export function survivingLastHit(g,chosen,r,lead){
+export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   if(!g.shots.some(s=>s.v===chosen&&s.u.team===u.team&&!s.done))return chosen
-  const hit=tapForecast(g,chosen,lead)
+  const hit=forecast(g,chosen,lead,previews)
   if(!hit||hit.hp>0)return chosen
   let best,distance=Infinity
   for(const m of g.units){
@@ -177,7 +191,7 @@ export function survivingLastHit(g,chosen,r,lead){
     if(best&&m.hp>best.hp)continue
     const d=dist(u,m)
     if(d>r||m.hp===best?.hp&&d>=distance||!g.canFocus(m))continue
-    const next=tapForecast(g,m,lead)
+    const next=forecast(g,m,lead,previews)
     if(next&&next.hp>0&&next.hp<=next.damage){
       best=m
       distance=d

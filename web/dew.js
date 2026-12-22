@@ -1,6 +1,7 @@
 import {dist,restore} from './kits.js'
 
-export const firstDew=60,dewRegrowth=75,dewRadius=1.45,dewDuration=5
+export const firstDew=60,dewRegrowth=75,dewRadius=1.45
+const dewDuration=5
 const needsDew=h=>h.hp>0&&(h.hp<h.max||h.mana<h.maxMana)
 
 function partner(g,u){

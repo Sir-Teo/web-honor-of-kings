@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool,sample} from './effect-pool.js'
+import {colorMask,effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {spinDuration,spinRadius} from './mech-timing.js'
 
@@ -100,17 +100,6 @@ export async function loadRotor(scene,data,quality,loader){
   return {draw,finish(){for(const {pool} of layers)pool.finish()}}
 }
 
-export function colorMask(mesh,distort=0){
-  mesh.userData.mechColorMask=true
-  mesh.userData.maskDistortion=distort
-  mesh.material.customProgramCacheKey=()=>'mech-mask-'+distort
-  mesh.material.onBeforeCompile=shader=>{
-    const shift=distort?` + vec2(sampledDiffuseColor.r * ${distort})`:''
-    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
-      `diffuseColor *= texture2D(alphaMap, vAlphaMapUv${shift});`)
-  }
-}
-
 export async function loadPulse(scene,data,quality,loader){
   const [map,alphaMap,light]=await Promise.all(['mech-pulse','mech-ripple',quality!=='eco'&&'level-glow_shan']
     .map(key=>key?loader.loadAsync('assets/'+key+'.png'):null))
@@ -129,7 +118,7 @@ export async function loadPulse(scene,data,quality,loader){
     m.quaternion.fromArray(data.rotation)
     m.scale.setScalar(size*scale)
     const mat=m.material
-    if(!m.userData.mechColorMask){
+    if(!m.userData.colorMask){
       mat.map=map.clone()
       mat.alphaMap=alphaMap.clone()
       colorMask(m)

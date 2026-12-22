@@ -1,5 +1,8 @@
 """Export APK textures and compressed meshes into the web client."""
+from argparse import ArgumentParser
 from base64 import b64encode
+from zipfile import ZipFile
+from unpack import unpack
 from motion import decode,paths
 from zlib import crc32
 from rig import rig,prefabs
@@ -19,6 +22,27 @@ root = Path('.work/raw/0')
 out = Path('web/assets')
 out.mkdir(exist_ok=True, parents=True)
 sources = {}
+
+
+def export_args(description):
+    parser = ArgumentParser(description=description)
+    parser.add_argument('--apk', help='read the supplied APK instead of the unpacked records')
+    parser.add_argument('--check', action='store_true', help='verify the checked-in assets without rewriting them')
+    return parser.parse_args()
+
+
+def package_records(packages, apk):
+    """Read selected record keys from the cache or the corresponding APK packages."""
+    if not apk:
+        return {key: (root.parent/group/key).read_bytes()
+                for group, keys in packages.items() for key in keys}
+    records = {}
+    with ZipFile(apk) as archive:
+        for group, keys in packages.items():
+            path = f'assets/bin/Data/Package/builtin/{group}/{group}'
+            records.update({key: bytes(data) for key, data in unpack(archive, path) if key in keys})
+    return records
+
 
 # Stream keys identified from decoded ETC contact sheets. The large portraits
 # were matched against the inline 30xxx00 Texture2D icons in the same release.

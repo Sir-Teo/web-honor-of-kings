@@ -19,14 +19,15 @@ async function run(){
         const {lastHitDamage}=await import('./strikes.js')
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         const atlas=await (await fetch('./assets/bars.json')).json()
+        const {unitParts}=await import('./assets/unit-bars.js')
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
         proto.drawImage=function(img,...args){
           if(img.src?.endsWith('/bars.png')&&atlas.bl_base_timer_bar_Tag.every((n,i)=>n===args[i]))
             window.warning=true
-          if(img.src?.endsWith('/bars.png')&&args[7]===3){
-            for(const key of ['Battle_whiteHp','bl_surpersoldier_enemy'])
-              if(atlas[key].every((n,i)=>n===args[i]))window.fill=key
-          }
+          if(img.src?.endsWith('/bars.png')&&atlas.Battle_whiteHp2.every((n,i)=>args[i]===n))
+            window.fill='Battle_whiteHp2'
+          if(img.src?.endsWith('/unit-bars.png')&&unitParts.bl_soldier_enemy.every((n,i)=>args[i]===n))
+            window.fill='bl_soldier_enemy'
           return draw.call(this,img,...args)
         }
         Match.prototype.tick=function(dt){
@@ -42,7 +43,7 @@ async function run(){
         }
       })
       await press('.confirm button')
-      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       assert.ok(await p.evaluate(()=>limit<creep.hp&&creep.baseDefense.armor===180))
       const moveWave=async distance=>{
         await p.evaluate(d=>{
@@ -51,7 +52,7 @@ async function run(){
           window.warning=false
           window.fill=null
         },distance)
-        await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+        await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       }
       // Freeze combat while checking both indicators against the same
       // incoming shot. Neither hint may consume the tower projectile.
@@ -65,10 +66,10 @@ async function run(){
         window.fill=null
       })
       await p.waitForSelector('#lastHit.empowered')
-      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp2')
       await p.evaluate(()=>{creep.hp=40;window.fill=null})
       await p.waitForSelector('#lastHit:not(.empowered)')
-      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       await p.evaluate(()=>{
         if(game.shots.pop()!==bolt||creep.hp!==40)throw Error('preview changed combat')
         creep.hp=game.player.atk
@@ -81,7 +82,7 @@ async function run(){
       assert.equal(await p.evaluate(()=>warning),false)
       await p.evaluate(()=>Object.assign(creep,{x:52.8,y:50,hp:Math.floor(limit)}))
       await p.waitForSelector('#lastHit.empowered')
-      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp2')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/lasthit'+width+'.jpg'})
       const toggle=async()=>{
         await pause()
@@ -90,7 +91,7 @@ async function run(){
         await press('#resume')
       }
       await toggle()
-      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       await p.waitForSelector('#lastHit:not(.empowered)')
       await moveWave(10.25)
       assert.equal(await p.evaluate(()=>warning),false)
@@ -109,10 +110,10 @@ async function run(){
         window.fill=null
       })
       await p.waitForSelector('#lastHit:not(.empowered)')
-      await p.waitForFunction(()=>window.fill==='bl_surpersoldier_enemy')
+      await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       await p.evaluate(()=>{game.player.frostbiteReady=game.time})
       await p.waitForSelector('#lastHit.empowered')
-      await p.waitForFunction(()=>window.fill==='Battle_whiteHp')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp2')
       if(hasTouch)await press('#lastHit')
       else await p.keyboard.press('z')
       await p.waitForFunction(()=>!creep.hp&&game.fx.some(f=>f.text==='+73g'&&f.lastHit))

@@ -1,3 +1,4 @@
+import {secondsLeft} from './match-clock.js'
 import {statusList} from './status-list.js'
 
 // Form_Battle_Part_BuffSkill has eleven positions. When the row fills up,
@@ -14,14 +15,20 @@ export function statusStrip(root,g,signal){
   let current=[],snapshot,mode,owner,index=0,page=0,compact=false
   const pinned=()=>snapshot||current
   let capacity=slots
-  const perPage=()=>pinned().length>capacity?capacity-1:capacity
+  // Keep the pursuit instruction readable when other effects collapse
+  // to icons. Reserve two icon slots for the wording on compact screens.
+  function perPage(){
+    const rows=pinned()
+    const room=capacity>2&&rows[0]?.key==='approach'?capacity-1:capacity
+    return rows.length>room?room-1:room
+  }
   const pages=()=>Math.max(1,Math.ceil(pinned().length/perPage()))
   function describe(selected,live){
     if(panel.hidden)panel.hidden=false
     if(icon.hidden!==!selected)icon.hidden=!selected
     if(selected)attr(icon,'src',selected.icon)
     text(name,selected?.name||'Active effects')
-    const time=live?.end>g.time&&!/\d(s|\.\ds)\b/.test(title(live))?' · '+Math.ceil(live.end-g.time)+'s':''
+    const time=live?.end>g.time&&!/\d(s|\.\ds)\b/.test(title(live))?' · '+secondsLeft(live.end,g.time)+'s':''
     text(label,selected?(live?title(live)+time:'Ended'):'No active effects')
     text(detail,selected?.detail||'Power-ups, shields and penalties will appear here during the match.')
     text(hint,mode==='keys'?'← → Browse · Esc Close':mode==='touch'?'Slide to inspect · Lift to close':'F3 · Browse with the keyboard')
@@ -61,7 +68,7 @@ export function statusStrip(root,g,signal){
         const b=el.children[j+1]||el.appendChild(document.createElement('b'))
         text(b,line)
       }
-      const left=e.timer??(e.end>g.time?Math.ceil(e.end-g.time)+'s':'')
+      const left=e.timer??(e.end>g.time?secondsLeft(e.end,g.time)+'s':'')
       attr(el,'data-timer',live?left:'–')
       attr(el,'aria-label',e.name+' · '+(live?title(e):'Ended'))
       if(selected)selection={e,live}
@@ -138,7 +145,9 @@ export function statusStrip(root,g,signal){
     return false
   }
   function update(context){
+    const previous=current[0]?.key
     current=statusList(g,context)
+    if(!snapshot&&current[0]?.key==='approach'&&previous!=='approach')page=0
     // If F3 was opened on an empty row, pin the first effects as they arrive.
     if(snapshot?.length===0&&current.length)snapshot=current
     if(!snapshot&&!current.length&&!bar.childElementCount)return

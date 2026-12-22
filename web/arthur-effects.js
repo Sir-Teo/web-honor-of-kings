@@ -111,7 +111,7 @@ async function excaliburPool(scene,quality,preview){
   }
 }
 
-export async function arthurPools(scene,quality,preview=false){
+async function arthurPools(scene,quality,preview=false){
   const base=parts()
   const [data,whirl,shield,trail,seal,swings,valiant]=await Promise.all([
     base,quality!=='eco'&&fetch('assets/arthur-whirl.json').then(r=>r.json()),

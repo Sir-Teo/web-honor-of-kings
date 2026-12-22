@@ -13,24 +13,29 @@ def layouts():
 
 
 @lru_cache(None)
-def tree(key,version):
-    reader=EndianBinaryReader(layouts()[key],endian='<')
+def parse_tree(blob,version):
+    reader=EndianBinaryReader(blob,endian='<')
     return TypeTreeNode.parse_blob(reader,version)
 
 
-def fields(obj):
+def tree(key,version):
+    return parse_tree(layouts()[key],version)
+
+
+def fields(obj,schemas=None):
     """Read the whole record with size checking, even for custom components."""
-    schema=tree(obj.serialized_type.old_type_hash,obj.assets_file.header.version)
+    blob=(layouts() if schemas is None else schemas)[obj.serialized_type.old_type_hash]
+    schema=parse_tree(blob,obj.assets_file.header.version)
     return obj.read_typetree(nodes=schema,check_read=True)
 
 
-def components(objects):
+def components(objects,schemas=None):
     """Index component types, owners and hierarchy paths once per prefab."""
     names={}
     transforms={}
     records=[]
     for obj in objects:
-        data=fields(obj)
+        data=fields(obj,schemas)
         kind=obj.type.name
         if kind=='GameObject':
             names[obj.path_id]=data['m_Name']

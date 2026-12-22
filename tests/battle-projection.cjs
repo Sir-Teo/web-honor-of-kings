@@ -13,6 +13,20 @@ async function run(){
       const body=(await response.text()).replace('renderer.render(scene,camera)',`
         renderer.render(scene,camera)
         window.lens={camera,ctx,groundLayer,hudPoint,screen,groundPoint,cx,cy,s,w,h,zoomBy}
+      `).replace('drawEdges(edges,w,h,t)',`
+        $&
+        // Cover the ground and paint nine landmarks at the points under
+        // the cursor. CSS may report the right matrix but paint it flat.
+        ctx.save()
+        ctx.resetTransform()
+        ctx.fillStyle='#0000ff'
+        ctx.fillRect(0,0,groundLayer.width,groundLayer.height)
+        ctx.restore()
+        ctx.fillStyle='#ff0000'
+        for(const u of [.08,.5,.92])for(const v of [.08,.5,.92]){
+          const [x,y]=screen(groundPoint(w*u,h*v))
+          ctx.fillRect(x-4,y-4,8,8)
+        }
       `)
       await route.fulfill({response,body})
     })
@@ -29,6 +43,7 @@ async function run(){
     })
     await p.click('.confirm button')
     await p.waitForFunction(()=>window.lens&&window.game&&lens.cx===50)
+    await p.addStyleTag({content:'#battleControls,#overlay,#healthWarning{visibility:hidden!important}'})
     for(const [width,height] of [[1280,720],[390,844],[844,390],[320,568]]){
       await p.setViewportSize({width,height})
       await p.waitForFunction(()=>lens.w===innerWidth&&lens.h===innerHeight)
@@ -67,6 +82,28 @@ async function run(){
         assert.equal(measured.angle,30)
         assert.equal(measured.events,'none')
         assert.ok(measured.error<.15&&measured.miss<1e-6,JSON.stringify(measured))
+        const pixels=await p.screenshot({scale:'css'})
+        const painted=await p.evaluate(async data=>{
+          const image=new Image()
+          image.src='data:image/png;base64,'+data
+          await image.decode()
+          const c=document.createElement('canvas')
+          c.width=image.width;c.height=image.height
+          const ctx=c.getContext('2d')
+          ctx.drawImage(image,0,0)
+          const rgba=ctx.getImageData(0,0,c.width,c.height).data
+          let missing=0,marks=0
+          for(let y=2;y<c.height-2;y+=5)for(let x=2;x<c.width-2;x+=5){
+            const i=(y*c.width+x)*4
+            if(rgba[i]+rgba[i+2]<220)missing++
+          }
+          for(const u of [.08,.5,.92])for(const v of [.08,.5,.92]){
+            const i=(Math.floor(c.height*v)*c.width+Math.floor(c.width*u))*4
+            if(rgba[i]>210&&rgba[i+2]<45)marks++
+          }
+          return {missing,marks}
+        },pixels.toString('base64'))
+        assert.deepEqual(painted,{missing:0,marks:9},width+'px ground coverage and pointer alignment')
         console.log(width,height,zoom?'zoomed':'standard','max error',measured.error.toFixed(4),'px')
       }
     }

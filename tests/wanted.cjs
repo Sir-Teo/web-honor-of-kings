@@ -35,7 +35,7 @@ async function run(){
         assert.deepEqual(overflow,[],JSON.stringify(overflow))
       }
       const shot=async n=>{
-        if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+n+width+'.jpg'})
+        if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/wanted-')+n+width+'.jpg'})
       }
       const start=async()=>{
         await p.evaluate(async()=>{
@@ -44,6 +44,7 @@ async function run(){
           BanPick.prototype.resetPositions=function(){this.pools=[heroes,heroes];reset.call(this)}
         })
         await press('#banPick')
+        await p.waitForSelector('#bpEditWanted')
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await p.evaluate(async()=>{

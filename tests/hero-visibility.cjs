@@ -30,8 +30,9 @@ async function run(){
             }).filter(Boolean)
             const bars=sorted.map(b=>{
               const k=Math.max(.32,b.width/186),x=Math.round(b.x-93*k)
-              return {id:game.heroes.indexOf(b.u),left:x-56*k,right:x+190*k,
-                top:Math.round(b.y)-17*k,bottom:Math.round(b.y)+43*k}
+              return {id:game.heroes.indexOf(b.u),left:x-56*k,right:x+(b.casting?197:190)*k,
+                top:Math.round(b.y)-17*k,bottom:Math.round(b.y)+(b.casting?b.casting.top+24*k:43*k),
+                timer:b.casting?.track.mode}
             })
             window.layout={bones,bars,s,canvas:!!flat,step:window.step,
               ready:sorted.every(b=>models.get(b.u)?.visible&&(!flat||flat.actors.drawn.has(b.u)))}
@@ -96,6 +97,7 @@ async function run(){
       })
       await check(3,'crowd')
       await p.evaluate(()=>{
+        game.player.shroud=game.time+1
         window.saved=game.heroes.map(({x,y})=>({x,y}))
         const spots=[[0,0],[-3,-1.9],[-5,-3],[3,-1.9],[6,-3],[-6,3],[-3,1.9],[0,2.5],[3,1.9],[6,3]]
         spots.forEach(([x,y],i)=>Object.assign(game.heroes[i],{x:50+x,y:50+y}))
@@ -103,6 +105,7 @@ async function run(){
       })
       const group=await check(4,'team')
       assert.equal(group.length,10)
+      assert.equal(group.find(b=>b.id===0).timer,2)
       await p.evaluate(()=>{
         game.heroes.forEach((u,i)=>Object.assign(u,saved[i]))
         const u=game.heroes[1]

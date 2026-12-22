@@ -1,14 +1,14 @@
 import {fieldPlayback} from './field-playback.js'
 import {field} from './field.js'
-import {settings} from './lobby.js'
+import {settings} from './settings.js'
 import {replayAudio} from './replay-audio.js'
 
-export async function replayStage(root,report,track,progress,unavailable){
+export async function replayStage(root,report,track,progress,unavailable,signal){
   const {game,seek}=fieldPlayback(report,track,settings)
   root.innerHTML=`<canvas data-layer="world"></canvas><canvas data-layer="overlay"></canvas>
     <canvas hidden data-layer="mini" width="240" height="240"></canvas>
     <canvas hidden data-layer="aimInset" width="350" height="210"></canvas>`
-  const view=await field(root,game,progress)
+  const view=await field(root,game,progress,undefined,signal)
   let width,height,pending,time=0,selected=0,muted=false,rate=1,playing=false
   const audio=track.sounds?.length?replayAudio(track.sounds,settings):null
   const button=audio&&document.createElement('button')

@@ -1,17 +1,29 @@
+import {onPanelClose} from './dialog.js'
 import {matchSecond} from './match-clock.js'
 import {plannedGear,shopPresets} from './shop-presets.js'
-import {layoutFor,layoutPicker,browseRows,shopRows,componentTree,tier} from './shop-layout.js'
+import {layoutFor,layoutPicker} from './shop-modes.js'
+import {browseRows,shopRows,componentTree,tier,catalogOrder,upgradesByPart} from './shop-layout.js'
 import {gearReport} from './gear-report.js'
 import {shareStatus} from './team-messages.js'
 import {keyEquipment,keyRows} from './key-equipment.js'
 import {shopSlot,matchBuild,editMatchBuild} from './loadouts.js'
-import {actives,selectActive} from './active-items.js'
+import {actives,selectActive} from './item-skills.js'
 import {heroes,art} from "./heroes.js"
 import {sanctuaryStatus} from './sanctuary.js'
 import {buildFor,items,indexOf,quote,resale,sell,purchase,preorder,quickStatus} from './equipment.js'
 
 const categories=['All','Physical','Magic','Defense','Boots','Roam','Jungle']
 const icon=item=>`<img src="${item.icon}" alt="">`
+// Keep the catalog usable through brief connection drops. Let the browser
+// cache each image without delaying the field on a slow or missing icon.
+export function warmShop(){
+  for(const item of items){
+    const image=new Image()
+    image.fetchPriority='low'
+    image.src=item.icon
+  }
+}
+
 export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
   const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
   function note(item){
@@ -54,6 +66,14 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   $('header .gold').onclick=onClose
   const clock=$('header time')
   let balance,bag,state,updatePresets,updateReport
+  // Catalog prices change with gear and exchange deadlines. Between
+  // those changes income only matters at an affordable price crossing.
+  const costs=[],prices=[]
+  function offer(i){
+    const deal=quote(player,i)
+    costs[i]=deal.allowed?deal.cost:Infinity
+    return deal
+  }
   // Auto-buy can consume a recipe or replace the selected slot between
   // draws. Cancel that click if the visible inventory or terms changed.
   if(clock&&beforeCommand)panel.addEventListener('click',e=>{
@@ -126,7 +146,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       width=entry.contentRect.width
     })
     resize.observe(list)
-    dialog.addEventListener('close',()=>resize.disconnect(),{once:true})
+    onPanelClose(dialog,list,()=>resize.disconnect())
     presets.title='P · Quick Buy presets'
     presets.setAttribute('aria-keyshortcuts','P')
     presets.onclick=()=>{
@@ -266,11 +286,11 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         <span>${part.name}<small>${owned?'Owned':(part.price-credit)+' gold'}</small></span></button>
         ${parts.length?`<div class="parts">${parts.map(branch).join('')}</div>`:''}</div>`
     }
-    const upgrades=items.filter(other=>other.recipe.includes(item.id))
+    const upgrades=upgradesByPart[focus]
     list.innerHTML=`<section class="recipeInfo">${description(item,deal)}</section>
       <section class="recipeTree">
         ${deal.parts.length?`<h3>${deal.swap?'Free switch':'Build from'}</h3><div class="parts">${deal.parts.map(branch).join('')}</div>`:''}
-        ${upgrades.length?`<h3>Builds into</h3><div class="upgrades">${upgrades.map(other=>`<button data-part="${indexOf(other.id)}">${icon(other)}${other.name}</button>`).join('')}</div>`:''}
+        ${upgrades.length?`<h3>Builds into</h3><div class="upgrades">${upgrades.map(i=>`<button data-part="${i}">${icon(items[i])}${items[i].name}</button>`).join('')}</div>`:''}
         ${!deal.parts.length&&!upgrades.length?'<p>Standalone item</p>':''}
       </section>`
     attachReport(list.querySelector('.recipeInfo'),focus)
@@ -304,15 +324,17 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       return false
     }
     if(balance!==Math.floor(player.gold)){
+      const previousGold=balance
       balance=Math.floor(player.gold)
       $('header strong').textContent=balance+' gold'
       if(!editing){
         if(focus>=0)$('#buyPart').disabled=!quote(player,focus).affordable
         else{
-          for(const b of list.querySelectorAll('[data-buy]'))b.disabled=!quote(player,+b.dataset.buy).affordable
-          if(['compact','detailed'].includes(panel.dataset.mode)){
-            for(const b of list.querySelectorAll('[data-look]'))
-              b.classList.toggle('saving',!quote(player,+b.dataset.look).affordable)
+          for(const {button,cost,buy} of prices){
+            const saving=balance<cost
+            if(saving===(previousGold<cost))continue
+            if(buy)button.disabled=saving
+            else button.classList.toggle('saving',saving)
           }
           const take=$('.takeGear')
           if(take)take.disabled=!quote(player,preview).affordable
@@ -335,6 +357,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     }
   }
   function render(){
+    prices.length=0
     updateReport=null
     if(clock){
       time=game.time
@@ -368,12 +391,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     tabs.forEach(b=>b.setAttribute('aria-pressed',b.textContent===category))
     list.classList.toggle('recipe',focus>=0)
     if(focus>=0)return recipe()
-    let order=advice?advice.map(row=>row.i):items.map((item,i)=>i).filter(i=>category==='All'||items[i].category===category)
-    const blocked=buying&&player.bag.length===6?quickStatus(player,plan).blocked:null
-    const first=blocked??settings.order
-    if(buying&&!advice&&order.includes(first)){
-      order.splice(order.indexOf(first),1);order.unshift(first)
-    }
+    const blocked=buying&&!advice&&player.bag.length===6?quickStatus(player,plan).blocked:null
+    let order=advice?advice.map(row=>row.i):catalogOrder(category,buying?blocked??settings.order:-1)
     if(mode==='detailed'){
       for(const button of tiers){
         button.disabled=!order.some(i=>tier(items[i])===button.dataset.tier)
@@ -381,8 +400,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       }
       if(grade)order=order.filter(i=>tier(items[i])===grade)
     }
-    list.innerHTML=advice?keyRows(player,advice):mode!=='classic'?shopRows(player,order,mode):order.map(i=>{
-      const item=items[i],deal=buying?quote(player,i):null
+    list.innerHTML=advice?keyRows(player,advice):mode!=='classic'?shopRows(player,order,mode,offer):order.map(i=>{
+      const item=items[i],deal=buying?offer(i):null
       const price=buying?deal.cost:item.price
       const unavailable=(prepare||player&&editing)&&item.jungle&&common!=='smite'
       const recipe=item.recipe.map(id=>items[indexOf(id)].name).join(' + ')
@@ -400,6 +419,13 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         ${card}<button class="gearLook" data-look="${i}" aria-pressed="false" aria-label="Inspect · ${item.name}">${item.name}</button>
         <button data-recipe="${i}" aria-label="Recipe · ${item.name}" class="${queued?'ordered':''}"><span>${queued?'Preordered':'Recipe'}</span></button></article>`
     }).join('')
+    if(clock&&buying&&!advice){
+      const buy=mode==='classic',field=buy?'buy':'look'
+      for(const button of list.querySelectorAll('[data-'+field+']')){
+        const cost=costs[button.dataset[field]]
+        if(cost>0&&Number.isFinite(cost))prices.push({button,cost,buy})
+      }
+    }
     if(buying){
       const current=player.bag[selected]??(order.includes(preview)?preview:order[0])
       if(mode==='detailed'){

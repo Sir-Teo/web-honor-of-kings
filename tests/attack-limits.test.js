@@ -85,7 +85,7 @@ for(const n of [1,2,3])test('Spear Will '+n+' counts critical contacts and prese
   assert.equal(u.critCharge,35)
   assert.equal(lastHitDamage(g,v),predicted)
   g.attack(u,v)
-  for(let i=0;i<20;i++)g.tick(1/30)
+  for(let i=0;i<=[0,23,24,30][n];i++)g.tick(1/30)
   near(v.max-v.hp,predicted)
   near(u.critCharge,[0,15,70,35][n])
   assert.ok(u.stormStrike>g.time)

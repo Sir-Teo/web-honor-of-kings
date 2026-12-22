@@ -1,6 +1,7 @@
 """Read combat event timelines from unpacked 12.1.1.10 AGE actions.
 
-Run python3 tools/skill_actions.py --check after unpacking the APK.
+Run python3 tools/skill_actions.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+or omit --apk to read the cache from tools/unpack.py.
 Only read event layouts used below. Alternate skin and conditional tracks
 can contain additional selectors before the event list.
 """
@@ -30,9 +31,22 @@ def text(data):
     return data[4:].decode('utf-8')
 
 
+def apk_actions(path, include=()):
+    # Keep only AGE records and any explicitly requested assets. Reading the package directly
+    # also verifies that a previous unpack didn't leave stale files behind.
+    from zipfile import ZipFile
+    from unpack import unpack
+    with ZipFile(path) as archive:
+        return {key: raw for key, raw in unpack(archive, 'assets/bin/Data/Package/builtin/0/0')
+                if key in include or len(raw) >= 20 and unpack_from('<II', raw) == (1001, len(raw))}
+
+
 class Action:
-    def __init__(self, key):
-        raw = (ROOT/key).read_bytes()
+    archive = None
+
+    def __init__(self, key, raw=None):
+        if raw is None:
+            raw = (ROOT/key).read_bytes() if self.archive is None else self.archive[key]
         assert unpack_from('<II', raw) == (1001, len(raw))
         self.source = dict(key=key, sha256=hashlib.sha256(raw).hexdigest())
         self.slots = []
@@ -47,7 +61,8 @@ class Action:
         offset += 4
         for _ in range(args):
             offset += 4+integer(raw, offset)
-            size = {0x72f31961: 12, 0x7a7225b8: 4, 0x798c7be8: 16, 0xedf2fc57: 4}[integer(raw, offset)]
+            size = {0x72f31961: 12, 0x7a7225b8: 4, 0x798c7be8: 16, 0xedf2fc57: 4,
+                    0xd58a0ae8: 4}[integer(raw, offset)]
             offset += 4+size
         self.duration = integer(raw, offset)
         count = integer(raw, offset+5)
@@ -60,16 +75,19 @@ class Action:
             offset += size
         assert raw[offset:] == b'\x34\x12\x00\x00'
 
-    def events(self, kind, bindings=None, *, selectors=False, exclude=None):
+    def events(self, kind, bindings=None, *, selectors=False, exclude=None, include=None):
+        assert not (include and exclude)
+        mode = 11 if exclude else 9 if include else 0
+        skins = include or exclude
         for tag, track in self.tracks:
-            if tag != kind or track[0] != (11 if exclude else 0) or integer(track, 1) == 0:
+            if tag != kind or track[0] != mode or integer(track, 1) == 0:
                 continue
             assert integer(track, 1) == 1 or selectors and integer(track, 1) in (0x10001, 0x1000001)
             # Some effects have separate copies for each side.
             offset = 14+5*integer(track, 10)
-            if exclude:
+            if skins:
                 n = integer(track, offset)
-                if n != len(exclude) or unpack_from(f'<{n}I', track, offset+4) != exclude:
+                if n != len(skins) or unpack_from(f'<{n}I', track, offset+4) != skins:
                     continue
                 offset += 4+n*4
             count = integer(track, offset)
@@ -263,14 +281,24 @@ def suppressive_fire(cast, shot):
 
 
 def luban():
+    def replacement(action, following):
+        (at, duration, swap), = action.events(0xb693893c)
+        assert at == duration == 0
+        assert integer(swap[19], 0) == 11200 and integer(swap[4], 0) == following
+        return integer(swap[3], 0)
+
     attacks = {}
     releases = set()
+    windows = []
     for index, key in enumerate(('370daa500536d9a7', 'b4d3fac346e6857c',
                                  '35054ce1878bd2b8', 'b2280c54c0a027b7'), 1):
         action = Action(key)
         (time, _, shot), = action.events(LAUNCH)
         assert text(shot[3]).lower() == f'prefab_characters/prefab_hero/112_gongshuban/skill/a{index}b1'
         attacks[f'a{index}'] = action.source
+        (at, _, pose), = action.events(0x9ff39e9b)
+        assert at == 0 and text(pose[1]) == ('Atk1' if index % 2 else 'Atk2')
+        windows.append(replacement(action, 11200+index))
         releases.add(time)
     attack_release, = releases
     suppress = Action('33dce97101a5eb6a')
@@ -287,6 +315,9 @@ def luban():
     rocket = shark_cannon(missile)
     assert shark_cannon(alternate) == rocket
     cast = Action('6631c5551462775b')
+    assert windows[0] == windows[1] == windows[2] < windows[3]
+    assert all(replacement(skill, 11204) == windows[3] for skill in (throw, launcher, cast))
+    assert replacement(suppress, 11200) < attack_release
     ship = Action('f542c94bc71c861f')
     bomb = Action('7656459d04eac0ed')
     (at, _, launch), = cast.events(LAUNCH)
@@ -309,7 +340,7 @@ def luban():
     assert integer(hit[88], 0) == 112200 and integer(hit[0], 0) == integer(area[0], 0) == 2
     _, shell = bomb.events(0xb0bf3fe9)
     assert shell[0]+shell[1] == delay
-    return dict(attackRelease=attack_release,
+    return dict(attackRelease=attack_release, chainWindow=windows[0], barrageWindow=windows[3],
                 attackLock=[attack_lock(throw), attack_lock(launcher), attack_lock(cast)],
                 strafe=suppressive_fire(suppress, shot),
                 grenade=blowfish_grenade(throw, grenade),
@@ -322,7 +353,7 @@ def luban():
                              alternate=alternate.source, cast=cast.source, ship=ship.source, bomb=bomb.source))
 
 
-def oak_bolt(cast):
+def oak_bolt(cast, flight):
     (time, _, shot), = cast.events(LAUNCH)
     assert text(shot[3]).lower() == 'prefab_characters/prefab_hero/174_yuji/skill/s1b1'
     (start, length, _), = cast.events(WINDUP)
@@ -331,10 +362,57 @@ def oak_bolt(cast):
     # The attack point and the end of the control span are distinct.
     (start, duration, _), = cast.events(0x6c29c8ce)
     assert start == span == 0 and time < lock < duration
-    return dict(release=time, recovery=lock, duration=cast.duration)
+    # The S1B1 child starts the box, movement and the visible shaft
+    # together, after the caster has released the bow. The similarly
+    # named summon uses a different skill ID.
+    (delay, span, spawn), = flight.events(0xb0bf3fe9)
+    (box_at, _, box), = flight.events(SHAPE)
+    (launch, active, path), = flight.events(0x65e132b6)
+    (visible, _, effect), = flight.events(ATTACH, {19: 'EulerAngle_0'}, exclude=(17408,))
+    assert text(effect[8]).endswith('/174_yuji/yuji_attack01_spell02')
+    assert integer(effect[5], 0) == 2 and visible == launch
+    assert integer(path[24], 0) == 174100
+    assert integer(spawn[0], 0) == integer(box[0], 0) == integer(path[0], 0) == 2
+    assert integer(box[1], 0) == 0 and 2 not in box
+    assert box_at == launch == delay and 0 < active <= span
+    side, height, forward = unpack_from('<iii', spawn[26])
+    width, _, depth = unpack_from('<iii', box[3])
+    distance, speed = integer(path[36], 0), integer(path[41], 0)
+    assert side == 0 and distance*1000 <= speed*active
+    return dict(release=time, recovery=lock, duration=cast.duration, delay=delay,
+                height=height, forward=forward, width=width, depth=depth, distance=distance, speed=speed)
 
 
-def vaulting_shot(cast, volleys):
+def vault_bolt(action, damage):
+    # Each contact references the index of its own movement track. The
+    # projectile can use straight pursuit or the alternate curved path.
+    (trigger,) = [data for tag, data in action.tracks if tag == 0x353f4812]
+    assert integer(trigger, 10) == 1 and trigger[18] == 1
+    kind, _ = action.tracks[integer(trigger, 14)]
+    assert kind in (MOTION, 0xe28751be)
+    (_, _, hit), = action.events(0x353f4812)
+    assert integer(hit[14], 0) == damage
+    (delay, active, move), = action.events(kind)
+    (created, span, spawn), = action.events(0xb0bf3fe9)
+    (ready, _, shape), = action.events(SHAPE)
+    assert created == ready == delay and span == active
+    assert integer(spawn[0], 0) == integer(move[0], 0) == integer(shape[0], 0) == 2
+    assert integer(shape[1], 0) == 0 and 2 not in shape
+    width, _, depth = unpack_from('<iii', shape[3])
+    side, _, forward = unpack_from('<iii', spawn[26])
+    assert width == depth and forward > 0
+    if kind == MOTION:
+        assert integer(move[1], 0) == 1
+        speed, bend, rise = integer(move[22], 0), 0, 0
+    else:
+        assert integer(move[11], 0) == 1
+        speed = integer(move[18], 0)
+        bend, rise = (unpack_from('<i', move[k])[0] for k in (23, 26))
+    return dict(delay=delay, active=active, speed=speed, side=side, forward=forward,
+                depth=depth, bend=bend, rise=rise)
+
+
+def vaulting_shot(cast, volleys, flights):
     path = 'prefab_characters/prefab_hero/174_yuji/skill/'
     (start, windup, _), = cast.events(WINDUP)
     (launch, forward, dash), (retreat, backward, flip) = cast.events(0xd7ed222f)
@@ -350,20 +428,23 @@ def vaulting_shot(cast, volleys):
     assert conditions == list(range(174001, 174006))
     children = [(t, text(p[3]).lower()) for t, _, p in cast.events(LAUNCH)]
     assert children == [(0, path+'u1b1'+str(n)) for n in range(1, 7)]
-    # Associate the six child actions by their unique number of launches.
-    # Preserve simultaneous shots, including repeated release times.
-    releases = []
+    # The named children fix the launch order, including simultaneous
+    # bolts with different motions. All three hits have distinct IDs.
+    bolts, tiers = {}, []
     for n, action in enumerate(volleys, 1):
-        times = []
+        tier = []
         for time, _, p in action.events(LAUNCH):
-            assert text(p[3]).lower().startswith(path+'u1b')
-            assert retreat <= time <= landing
-            times.append(time)
-        assert len(times) == n
-        releases.append(sorted(times))
-    assert len(releases) == len(children)
+            name = text(p[3]).lower().removeprefix(path)
+            assert name in flights and retreat <= time <= landing
+            damage = 174300 if not tier else 174310 if len(tier) == 1 else 174311
+            bolts[name] = vault_bolt(flights[name], damage)
+            assert time + bolts[name]['delay'] <= landing
+            tier.append(dict(at=time, bolt=name))
+        assert len(tier) == n and tier == sorted(tier, key=lambda s: s['at'])
+        tiers.append(tier)
+    assert len(tiers) == len(children) and set(bolts) == set(flights)
     return dict(takeoff=launch, arrival=launch+forward, contact=contact,
-                retreat=retreat, landing=landing, releases=releases)
+                retreat=retreat, landing=landing, volleys=tiers, bolts=bolts)
 
 
 def yu_arrows(single, double):
@@ -426,14 +507,26 @@ def consort_yu():
     single = Action('295cf5c41bd33170')
     double = Action('ac8e4ed15eae3bdf')
     oak = Action('e8fcbf169a46edd0')
+    flight = Action('fb46ccdd49e4fe04')
     vault = Action('ae43e09f5cb29603')
     volleys = [Action(key) for key in (
         '4c41073b9e011e59', '4fcb4af2fdacaf64', '4ec7d8a9dc3e1da5',
         '4914b9a43bc35044', '4810475c1ad5271d', '4b9a8a137980b928')]
-    sources.update(single=single.source, double=double.source, oak=oak.source, vault=vault.source,
-                   volleys=[v.source for v in volleys])
+    # Package records have opaque keys. Match the two primary paths by
+    # the tier conditions on u1b2 and the follow-ups by their sibling keys
+    # and damage tracks. The volley actions never request u1b34.
+    flights = {name: Action(key) for name, key in {
+        'u1b2': '3e0aa3c84cf209ca', 'u1b3': 'bfbd80e60d3be4bf',
+        'u1b30': '8fbbf7aa3da8acb6', 'u1b31': '8e7681621c1dad3a',
+        'u1b32': '8db3993b7f539f22', 'u1b33': '8c6e23f35e48360e',
+        'u1b35': '8a45c18398f0b6fe'}.items()}
+    # The two selected condition tracks bind tiers three and five.
+    conditions = flights['u1b2'].events(0x75032941, include=(17410,))
+    assert [integer(p[35], 0) for _, _, p in conditions] == [174002, 174004]
+    sources.update(single=single.source, double=double.source, oak=oak.source, oakFlight=flight.source, vault=vault.source,
+                   volleys=[v.source for v in volleys], flights={k: a.source for k, a in flights.items()})
     return dict(attackRelease=release, passiveStart=passive_start,
-                arrows=yu_arrows(single, double), oak=oak_bolt(oak), vault=vaulting_shot(vault, volleys), sources=sources)
+                arrows=yu_arrows(single, double), oak=oak_bolt(oak, flight), vault=vaulting_shot(vault, volleys, flights), sources=sources)
 
 
 def devara():
@@ -867,14 +960,26 @@ def battlefield():
     return dict(**result, sources=sources)
 
 
+def action_reader(sources):
+    """Record source keys in the same order as the actions in this export."""
+    def read(key):
+        action = Action(key)
+        sources.append(action.source)
+        return action
+    return read
+
+
+def launch_time(root, action, name):
+    (at, _, params), = action.events(LAUNCH)
+    assert text(params[3]).lower() == root+name
+    return at
+
+
 def angela():
     sources = []
     root = 'prefab_characters/prefab_hero/142_caiwenji/skill/'
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def lock(a):
         (end, _, _), = a.events(0x0d544a85)
@@ -966,10 +1071,7 @@ def sun_bin():
     root = 'prefab_characters/prefab_hero/118_sunbin/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def cast(key, child):
         a = read(key)
@@ -1024,10 +1126,7 @@ def xiao_qiao():
     root = 'prefab_characters/prefab_hero/106_xiaoqiao/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def launches(a, *names):
         rows = list(a.events(LAUNCH))
@@ -1069,7 +1168,16 @@ def xiao_qiao():
     contacts = [(t, d, integer(p[88], 0), integer(p[75], 0)) for t, d, p in field.events(CONTACT) if 88 in p]
     active = contacts[0][1]
     assert contacts == [(delay, active, k, 1) for k in (106290, 106200)]
-    wind = dict(**cast(gust, 'Spell2', release), warning=warning, radius=circle(field), delay=delay, active=active)
+    # S2B2 has separate friendly and hostile tell prefabs. S2B1 puts the
+    # flower on the ground before the funnel itself reaches the target.
+    tell = read('18fa43f3ea265fc7')
+    path = 'prefab_skill_effects/hero_skill_effects/106_xiaoqiao/xiaoqiao_skill02_bullet'
+    cues = [(at, span, text(p[8])) for at, span, p in tell.events(ATTACH, exclude=(10609,), selectors=True)]
+    (bloom, lifetime, attach), = field.events(ATTACH, exclude=(10609,), selectors=True)
+    assert text(attach[8]) == path and 0 < bloom < delay
+    assert cues == [(0, lifetime, path+suffix) for suffix in ('02', '02_E')]
+    wind = dict(**cast(gust, 'Spell2', release), warning=warning, radius=circle(field), delay=delay, active=active,
+                bloom=bloom, lifetime=lifetime)
 
     call = read('dfba54df2d1c4b51')
     release, = launches(call, 'u1b1')
@@ -1094,18 +1202,10 @@ def daji():
     root = 'prefab_characters/prefab_hero/109_daji/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
-
-    def launch(a, name):
-        (at, _, p), = a.events(LAUNCH)
-        assert text(p[3]).lower() == root+name
-        return at
+    read = action_reader(sources)
 
     def cast(a, slot):
-        release = launch(a, f's{slot}b1')
+        release = launch_time(root, a, f's{slot}b1')
         (at, duration, p), = a.events(0x9ff39e9b, exclude=(10909, 10912) if slot == 1 else (10912, 10909))
         assert at == 0 and text(p[1]) == f'Spell{slot}'
         # Spell1 launches before the end of the windup track.
@@ -1135,7 +1235,7 @@ def daji():
     assert [integer(contact[k], 0) for k in (88, 89, 75)] == [109900, 109100, 1]
 
     charm = dict(**cast(read('8802b87cfa4caa0b'), 2), **projectile(read('9b1e073869251d7a'), True))
-    assert launch(read('cda9af6e3fe1f72c'), 'u1b0') == 0
+    assert launch_time(root, read('cda9af6e3fe1f72c'), 'u1b0') == 0
     volley = read('5f92436c2d706232')
     (start, clip, anim), = volley.events(0x9ff39e9b, exclude=(10912,))
     assert start == 0 and text(anim[1]) == 'Spell3'
@@ -1156,15 +1256,7 @@ def arthur():
     root = 'prefab_characters/prefab_hero/166_yasewang/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
-
-    def launch(a, name):
-        (at, _, p), = a.events(LAUNCH)
-        assert text(p[3]).lower() == root+name
-        return at
+    read = action_reader(sources)
 
     def timing(a, spell):
         (start, duration, clip), = a.events(0x9ff39e9b)
@@ -1203,12 +1295,12 @@ def arthur():
                   dash=duration, distance=integer(free[9], 0), offset=target_offset(aimed), contact=hit)
 
     shields = read('d6c50950a43e303e')
-    assert launch(shields, 's2b0') == 0
+    assert launch_time(root, shields, 's2b0') == 0
     for trigger in (prime, shields):
         assert not list(trigger.events(0x83c28ced))
     whirl = dict(**field(read('263627f8d4de5a1d'), 2, 166200), trigger=shields.duration)
     leap = read('93e986ef6115390c')
-    contact = launch(leap, 'u1b1')
+    contact = launch_time(root, leap, 'u1b1')
     (delay, duration, motion), = leap.events(0xd7ed222f)
     assert delay+duration == contact and motion[8] == bytes([1])
     excalibur = dict(**timing(leap, 'Spell3'), start=delay, dash=duration,
@@ -1233,10 +1325,7 @@ def arthur():
 def kaizer():
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def launch(a, name):
         (at, _, p), = a.events(LAUNCH, selectors=True)
@@ -1330,10 +1419,7 @@ def zhaojun():
     root = 'prefab_characters/prefab_hero/152_wangzhaojun/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def cast(key, child, name):
         a = read(key)
@@ -1385,10 +1471,7 @@ def zhaojun():
 def camp_actions():
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def animation(a, name):
         (t, duration, p), = a.events(0x9ff39e9b)
@@ -1470,13 +1553,119 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def ying():
+    moon, hold, cloud, star, sweep, spin, fan, ring, peace, thrust, wildfire, wave = records = [
+        Action(k) for k in (
+            '1009d45042967e61', 'a431d97bf674a7e4', 'a1b50f4e9385e033', 'd6d10cecc40b1797',
+            'c78516e835c848a9', 'c4fbd230b6242b53', 'd443f14d2631e7b3', '5742120fa5d4040a',
+            '54da689a061bfe87', '55dae7f9a78fc12c', 'd452398d866371ab', 'd6d80afcc426e978')]
+    for a, names in zip((moon, hold, cloud, star, sweep, spin, peace, thrust, wildfire), (
+            ['Spell1'], ['Spell2', 'Spell2_1'], ['Spell2_2'], ['Spell3', 'Spell3_1'],
+            ['Spell3_2'], ['Spell3_3'], ['Spell4'], ['Spell5'], ['Spell6', 'Spell6_1'])):
+        assert [text(p[1]) for _, _, p in a.events(0x9ff39e9b)] == names
+
+    def contacts(a, *ids):
+        return [(t, d, p) for t, d, p in a.events(CONTACT) if 88 in p and integer(p[88], 0) in ids]
+
+    def shape(a, slot, at=0):
+        (p,) = [p for t, _, p in a.events(SHAPE) if t == at and integer(p[0], 0) == slot]
+        return p
+
+    def box(a, slot, at=0):
+        p = shape(a, slot, at)
+        assert integer(p[1], 0) == 0
+        width, height, length = unpack_from('<iii', p[3])
+        assert height == 10000
+        # Fixed boxes can be offset on the emitter or on its collision shape.
+        offset = unpack_from('<iii', p[2])[2] if 2 in p else 0
+        for t, _, emitter in a.events(0xb0bf3fe9):
+            if t == at and integer(emitter[0], 0) == slot and 26 in emitter:
+                offset += unpack_from('<iii', emitter[26])[2]
+        return dict(width=width, length=length, offset=offset)
+
+    def recovery(a):
+        at = max(t for t, _, _ in a.events(0x0d544a85))
+        assert at == max(t+d for t, d, _ in a.events(0x6c29c8ce))
+        return at
+
+    hits = contacts(moon, 538100, 538101)
+    assert len(hits) == 2 and all(integer(p[0], 0) == 2 for _, _, p in hits)
+    moonslash = dict(box=box(moon, 2, hits[0][0]), hits=[t for t, _, _ in hits],
+                     active=[d for _, d, _ in hits], recovery=attack_lock(moon))
+    (start, duration, full), (at, travel, tap) = cloud.events(0xd7ed222f)
+    assert start == at == 0 and duration == travel and full[20] == tap[20] and full[22] == tap[22]
+    assert integer(tap[9], 0)+integer(tap[11], 0) == integer(full[9], 0)
+    (at, active, p), = contacts(cloud, 538200)
+    assert at == 0 and integer(p[0], 0) == 2
+    (finish,) = [t for t, _, p in cloud.events(SHAPE) if t and integer(p[0], 0) == 2]
+    (at, opening, _), (closing, length, _) = hold.events(0x9ff39e9b)
+    assert at == 0 and opening == closing and closing+length == hold.duration
+    chase = dict(hold=hold.duration, closing=closing, travel=travel, distance=integer(tap[9], 0), full=integer(full[9], 0),
+                 speed=integer(tap[20], 0), acceleration=unpack_from('<i', tap[22])[0],
+                 trail=box(cloud, 2), finish=finish, slash=box(cloud, 2, finish),
+                 active=active, recovery=attack_lock(cloud))
+
+    (out, dash, first), (back, returning, last) = star.events(0xd7ed222f)
+    assert first[9] == last[9] and integer(last[28], 0) == 180
+    assert [(t, d) for t, d, _ in star.events(WINDUP)] == [(0, out)]
+    assert [t for t, _, _ in star.events(0x9ff39e9b)] == [0, out]
+    passes = contacts(star, 538300)
+    assert [t for t, _, _ in passes] == [out, back] and passes[0][1] == passes[1][1]
+    assert box(star, 2, out) == box(star, 4, back)
+    (at, active, hit), = contacts(star, 538301)
+    assert at+active == back and integer(hit[0], 0) == 3
+    (effect,) = [t for t, _, p in star.events(ATTACH) if 'spell03D' in text(p[8])]
+    assert [(t, integer(p[4], 0)) for t, _, p in star.events(0xb693893c)] == [(0, 53832), (back, 53831)]
+    starburn = dict(windup=out, travel=dash, distance=integer(first[9], 0), back=back, returning=returning,
+                    passBox=box(star, 2, out), active=passes[0][1], flurry=effect, stab=at,
+                    stabBox=box(star, 3, at), interval=integer(hit[4], 0), hits=integer(hit[75], 0),
+                    recovery=recovery(star))
+
+    def recast(a, field, slot, skill, suffix):
+        (at, active, p), = contacts(a, skill)
+        assert integer(p[0], 0) == slot
+        (launch,) = [t for t, _, p in a.events(LAUNCH) if text(p[3]).endswith('/'+suffix+'.xml')]
+        (delay, duration, burn), = contacts(field, 538303)
+        assert delay+duration == field.duration and integer(burn[0], 0) == slot
+        result = dict(hit=at, active=active, recovery=recovery(a), launch=launch,
+                      duration=field.duration, delay=delay, interval=integer(burn[4], 0))
+        direct, ground = shape(a, slot, at if a is sweep else 0), shape(field, slot)
+        if a is sweep:
+            assert all(direct[k] == ground[k] for k in [1, 21, 24]) and integer(direct[1], 0) == 2
+            result.update(radius=integer(direct[21], 0), angle=integer(direct[24], 0))
+        else:
+            assert direct[11] == ground[11]
+            result.update(radius=integer(direct[11], 0))
+        return result
+
+    def finish(a, skill):
+        (at,) = [t for t, _, p in a.events(0x5695275a, selectors=True)
+                 if t and text(p[0]) == 'CallActorUseSkillFinish' and integer(p[2], 0) == skill]
+        assert at == max(t+d for t, d, _ in a.events(0x6c29c8ce))
+        return at
+
+    spins = contacts(peace, 538010)
+    cuts = contacts(thrust, 538027, 538020)
+    assert len(spins) == 4 and len(cuts) == 3
+    assert all(integer(p[75], 0) == 1 for _, _, p in spins+cuts)
+    assert box(thrust, 2) == box(thrust, 3, cuts[-1][0])
+    (launch,) = [t for t, _, p in wildfire.events(LAUNCH, selectors=True) if text(p[3]).endswith('/A6B1.xml')]
+    (start, _, motion), = wave.events(MOTION)
+    assert start == 0 and integer(motion[0], 0) == 2 and len(contacts(wave, 538030)) == 1
+    return dict(moon=moonslash, cloud=chase, star=starburn,
+                sweep=recast(sweep, fan, 3, 538302, 'U11B1'), spin=recast(spin, ring, 2, 538304, 'U12B1'),
+                peace=dict(hits=[t for t, _, _ in spins], active=[d for _, d, _ in spins],
+                           box=box(peace, 2), recovery=finish(peace, 53803)),
+                thrust=dict(hits=[t for t, _, _ in cuts], active=[d for _, d, _ in cuts],
+                            box=box(thrust, 2), recovery=finish(thrust, 53804)),
+                wildfire=dict(launch=launch, box=box(wave, 2), speed=integer(motion[22], 0),
+                              recovery=finish(wildfire, 53805)), sources=[a.source for a in records])
+
+
 def cai_yan():
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def song(key, name, effects):
         a = read(key)
@@ -1526,10 +1715,7 @@ def garuda():
     sources = []
     path = 'prefab_characters/prefab_hero/110_yingzheng/skill/'
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def launches(key, child):
         a = read(key)
@@ -1631,10 +1817,7 @@ def garuda():
 def lian_po():
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def recovery(a):
         (start, lock, _), (tail, length, _) = a.events(0x83c28ced)
@@ -1703,10 +1886,7 @@ def lian_po():
 def liu_shan():
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def clip(a, name):
         (start, length, animation), = a.events(0x9ff39e9b, exclude=(11403,))
@@ -1768,10 +1948,7 @@ def wuyan():
     sources = []
     root = 'prefab_characters/prefab_hero/117_zhongwuyan/skill/'
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def launch(key, name):
         a = read(key)
@@ -1836,10 +2013,7 @@ def wuyan():
 
 def wukong():
     sources = []
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def footprint(a, slot, binding=None):
         (at, _, spawn), = a.events(0xb0bf3fe9, binding)
@@ -1892,7 +2066,37 @@ def wukong():
     assert all(t == delay and d == hits[0][1] and integer(p[75], 0) == 1 for t, d, p in hits)
     slam = dict(release=release, delay=delay, active=hits[0][1], interval=integer(hits[0][2][6], 0),
                 radius=integer(circle[11], 0), recovery=attack_lock(cast))
-    return dict(staff=takes[0], advance=advance, slam=slam, sources=sources)
+
+    # The three casts install the same empowered basic choices. The 5000 ms
+    # replacement on the *strikes* switches back to 16700, not to 16703–05.
+    guard = read('ea032fe5986b36ea')
+    windows = set()
+    for action in (guard, dash, cast):
+        (at, span, swap), = action.events(0xb693893c)
+        assert at == span == 0 and integer(swap[19], 0) == 16700
+        assert [integer(swap[i], 0) for i in (4, 5, 6)] == [16703, 16704, 16705]
+        windows.add(integer(swap[3], 0))
+    (window,) = windows
+    ready = read('beb6f7c54cbf2388')
+    assert window == ready.duration and any(b'Wukong_attack_04' in raw for _, raw in ready.tracks)
+    # Shroud applies the buff immediately. Its short sound action has no
+    # windup, basic attack lock or recovery event, unlike the dash and slam.
+    (at, span, buffs), = [(t, d, p) for t, d, p in guard.events(0x353f4812) if 8 in p]
+    assert at == span == 0 and [integer(buffs[i], 0) for i in (7, 8, 9)] == [167150, 167140, 167920]
+    assert not any(tag in (WINDUP, 0x83c28ced, 0x6c29c8ce, 0x0d544a85) for tag, _ in guard.tracks)
+
+    def effect_span(key, prefab, mode):
+        effect = read(key)
+        assert any(prefab in raw.lower() for _, raw in effect.tracks)
+        (start, duration, state), = effect.events(0xf671a164)
+        assert start == 0 and integer(state[0], 0) == mode and 0 < duration <= effect.duration
+        return duration
+
+    shroud = dict(block=effect_span('58a33bd42aa3d656', b'wukong_buff01_spell01', 27),
+                  haste=effect_span('59a7ad1c2bdc2977', b'wukong_buff_self_05', 6),
+                  shield=effect_span('573cb727a556a0c6', b'wukong_buff05_spell01', 27))
+    return dict(staff=dict(**takes[0], window=window), shroud=shroud,
+                advance=advance, slam=slam, sources=sources)
 
 
 def gao_changgong():
@@ -2037,10 +2241,7 @@ def lu_bu():
     root = 'prefab_characters/prefab_hero/123_lvbu/skill/'
     sources = []
 
-    def read(key):
-        a = Action(key)
-        sources.append(a.source)
-        return a
+    read = action_reader(sources)
 
     def launch(key, child):
         a = read(key)
@@ -2164,6 +2365,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'ying-actions.js', 'yingActions', ying(), check)
     write_asset(ASSETS/'cai-yan-actions.js', 'caiYanActions', cai_yan(), check)
     write_asset(ASSETS/'garuda-actions.js', 'garudaActions', garuda(), check)
     write_asset(ASSETS/'lian-po-actions.js', 'lianPoActions', lian_po(), check)
@@ -2193,4 +2395,8 @@ def export_actions(check=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
-    export_actions(parser.parse_args().check)
+    parser.add_argument('--apk', type=Path, help='read directly from the supplied Android package')
+    args = parser.parse_args()
+    if args.apk:
+        Action.archive = apk_actions(args.apk)
+    export_actions(args.check)

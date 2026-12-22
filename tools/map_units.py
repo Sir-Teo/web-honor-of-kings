@@ -90,17 +90,23 @@ def export_map_units(atlas):
         names['ring-'+side] = 'Img_Map_'+side.title()+'Loop'
         names['hp-'+side] = 'Img_Map_'+side.title()+'Loop_Hp'
     for key, sprite in names.items():
-        pos = meta.index(struct.pack('<I', len(sprite))+sprite.encode())
-        uv = struct.unpack_from('<8f', meta, pos-36)
-        x, y = uv[::2], uv[1::2]
-        rect = tuple(round(v*atlas.width) for v in (min(x), 1-max(y), max(x), 1-min(y)))
         file = 'map-'+key+'.png'
-        image = atlas.crop(rect)
-        sources[file] = dict(atlas='MiniMap_Atlas', sprite=sprite, rect=rect)
-        if x[0] > x[2]:
-            assert y[0] > y[1] and x[0] == x[1]
-            image = image.transpose(Image.Transpose.ROTATE_90)
-            sources[file]['rotation'] = 90
+        image, sources[file] = map_sprite(meta, atlas, sprite)
         if key.startswith('fallen-'):
             sources[file]['form'] = 'UI_VFX_XDT_siwang_'+key.split('-')[1]
         image.save(out/file)
+
+
+def map_sprite(meta, atlas, sprite):
+    """Decode packed UI3D UVs, including sprites stored on their side."""
+    pos = meta.index(struct.pack('<I', len(sprite))+sprite.encode())
+    uv = struct.unpack_from('<8f', meta, pos-36)
+    x, y = uv[::2], uv[1::2]
+    rect = tuple(round(v*atlas.width) for v in (min(x), 1-max(y), max(x), 1-min(y)))
+    image = atlas.crop(rect)
+    source = dict(atlas='MiniMap_Atlas', sprite=sprite, rect=rect)
+    if x[0] > x[2]:
+        assert y[0] > y[1] and x[0] == x[1]
+        image = image.transpose(Image.Transpose.ROTATE_90)
+        source['rotation'] = 90
+    return image, source

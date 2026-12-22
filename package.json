@@ -1,1 +1,11 @@
-{"private":true,"type":"module","scripts":{"test":"node --test tests/*.test.js","start":"node server.js"}}
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node tools/dev.mjs",
+    "test": "node --test tests/*.test.js",
+    "test:fast": "node tools/test.mjs",
+    "test:watch": "node tools/test.mjs --watch"
+  }
+}

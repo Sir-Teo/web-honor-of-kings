@@ -1,5 +1,5 @@
 """MoKai Blade Tempest and Invincible Warrior particle prefabs."""
-from effect_mesh import effect_mesh,effect_geometry
+from effect_mesh import effect_pose,effect_mesh,effect_geometry
 from export import root,rig,out,json,texture,hero_material,hero_program,source,sources,Image,UnityPy,texture2ddecoder
 
 from struct import pack,unpack_from
@@ -82,14 +82,7 @@ def sword_motion():
             life=round(a.startLifetime.scalar,5)
             width=size_keys(p.SizeModule.curve,a.startSize.scalar) if p.SizeModule.enabled else [[0,a.startSize.scalar]]
             node=nodes[str(transforms[owner].path_id)]
-            xyz=np.zeros(3)
-            rot=Rotation.identity()
-            while True:
-                r=Rotation.from_quat(node['rotation'])
-                xyz=r.apply(xyz*node['scale'])+node['position']
-                rot=r*rot
-                if node['parent']=='0':break
-                node=nodes[node['parent']]
+            xyz,rot=effect_pose(nodes,node)
             layers.append(dict(role=role,position=xyz.round(6).tolist(),rotation=rot.as_quat().round(6).tolist(),
                 delay=round(p.startDelay.scalar,5),speed=round(a.startSpeed.scalar,5),life=life,
                 width=width,spin=sweep_spin(p,life),tint=tint,**gradient_keys(p)))

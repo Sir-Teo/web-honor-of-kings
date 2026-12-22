@@ -6,6 +6,14 @@ async function run(){
   try{
     for(const [width,height,touch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      await p.addInitScript(([x,y,w,h])=>{
+        const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+        proto.drawImage=function(image,...args){
+          if(image.src?.endsWith('/bars.png')&&args[0]===x&&args[1]===y&&args[3]===h)
+            window.channel={width:args[2]/w,t:window.g?.time}
+          return draw.call(this,image,...args)
+        }
+      },require('../web/assets/bars.json').Battle_Img_Continuous_CastingBar)
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(12000)
@@ -42,6 +50,10 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.motion?.pulse===0)
+      await p.waitForFunction(()=>window.channel?.t===g.time)
+      const progress=await p.evaluate(()=>({actual:channel.width,
+        expected:1-(g.time-motion.start)*1.1/(1.6*(motion.contact-motion.start))}))
+      assert.ok(Math.abs(progress.actual-progress.expected)<1e-6,JSON.stringify(progress))
       const hp=await p.evaluate(()=>g.heroes[5].hp)
       assert.ok(hp<12000)
       let release
@@ -78,6 +90,10 @@ async function run(){
         await release()
       }
       await p.waitForFunction(()=>g.input.move.y===0)
+      assert.ok(await p.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        return channel.t<g.time
+      }))
       assert.deepEqual(await p.evaluate(()=>{
         advance(45)
         return [g.heroes[5].hp,motion.pulse,g.player.y<50,g.fx.some(f=>f.kind==='strafeLane')]

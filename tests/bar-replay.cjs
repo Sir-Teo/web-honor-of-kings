@@ -33,6 +33,9 @@ async function run(){
               const matches=name=>atlas[name].every((v,i)=>v===args[i])
               if(args[7]===2&&matches('Battle_whiteHp'))calls.push('white')
               if(args[7]===2&&matches('Battle_YellowShieldHp'))calls.push('gold')
+              const [x,y,w,h]=atlas.Battle_Img_DurationTimeBar
+              if(args[0]===x&&args[1]===y&&args[3]===h&&args[6]>30)
+                calls.push('duration'+Math.round(100*args[2]/w))
               if(matches('Battle_Hp_recovery'))calls.push('heal')
               if(matches('Battle_SoulFore_ChiRe'))calls.push('shield')
               if(matches('Battle_EnemyInGrass'))calls.push('edge')
@@ -58,11 +61,12 @@ async function run(){
           if(i===30){
             v.dagger={owner:p,until:4}
             ally.mark={owner:v,until:5,left:3}
+            ally.rising=2.5
             ally.resolve=4
             ally.flux={until:3,damage:1200}
             ally.magicItems=new Set([1227])
           }
-          if(i===60){v.dagger.triggered=true;ally.mark.left--;ally.resolve=6}
+          if(i===60){ally.rising=0;v.dagger.triggered=true;ally.mark.left--;ally.resolve=6}
           if(i===90){ally.flux=null;ally.mark.left--;ally.manaShieldReady=93}
           if(i===120){v.dagger=null;ally.mark.left--}
           if(i===135){
@@ -90,7 +94,7 @@ async function run(){
       await p.tap('.trackView')
       await p.waitForSelector('.trackView[aria-pressed=true]')
       await p.waitForFunction(()=>calls.includes('stack')&&calls.includes('gold'))
-      for(const [time,names] of [[2.5,'white stack stack heal shield'],[3.2,'white stack'],[4.1,''],[1.5,'gold stack stack stack heal shield'],[0,'']]){
+      for(const [time,names] of [[2.5,'white stack stack heal shield'],[3.2,'white stack'],[4.1,''],[1.5,'gold stack stack stack heal shield duration67'],[0,'']]){
         assert.deepEqual(await seek(time),names?names.split(' ').sort():[],'time '+time)
         if(time===1.5&&process.env.BOW_CAPTURE)
           await p.screenshot({path:process.env.BOW_CAPTURE+'bar-replay'+Number(flat)+'.jpg'})

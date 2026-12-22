@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,touch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
@@ -98,6 +98,7 @@ async function run(){
         await press('#heroLane')
         await press('#saveLanes')
         await press('#play')
+        await p.waitForSelector('.roster')
         assert.equal(await p.locator('.laneMatch').count(),0)
       }
       assert.deepEqual(errors,[])

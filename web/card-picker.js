@@ -1,3 +1,4 @@
+import {onPanelClose} from './dialog.js'
 import {heroes,art,cardPreview} from './heroes.js'
 import {heroBust,poseCards} from './gallery.js'
 import {alternateCards,chosenCard,hasCards,setCard} from './card-art.js'
@@ -69,7 +70,7 @@ export function cardPicker(dialog,initial,changed){
     e.preventDefault()
   }
   show(roster.find(h=>h.id===initial.id)||roster[0])
-  dialog.addEventListener('close',()=>dispose?.(),{once:true})
+  onPanelClose(dialog,panel,()=>dispose?.())
   dialog.showModal()
   buttons[index].focus({preventScroll:true})
 }

@@ -1,5 +1,5 @@
 import {heroes,art} from './heroes.js'
-import {positions,laneSymbol} from './lanes.js'
+import {positions,laneSymbol} from './lane-info.js'
 import {lanePreferences,toggleLane,firstPick} from './prepick.js'
 
 const short=name=>name.replace(' Lane','')
@@ -16,7 +16,7 @@ export function pickLanes(dialog,current,settings,apply){
     <header><h2 id="prepickTitle">Lane Pre-pick</h2>
       <button class="dismiss" aria-label="Cancel lane preferences">×</button></header>
     <div class="prepBody">
-      <div class="laneMap" aria-hidden="true">${positions.map(([lane,key,x,y],i)=>
+      <div class="laneMap" aria-hidden="true">${positions.map(([lane,,x,y],i)=>
         `<button tabindex="-1" data-map="${i}" style="left:${x}%;top:${y}%"><img alt=""><span>${lane}</span></button>`).join('')}
       </div>
       <div class="prepChoices">

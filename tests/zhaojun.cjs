@@ -149,6 +149,7 @@ async function main(){
       await p.waitForFunction(()=>document.querySelector('.frozenHeart')?.innerText.includes('· 5s'))
       assert.match(await badge.innerText(),new RegExp('Shield '+(capacity-100)))
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       assert.match(await p.innerText('.abilityList article:first-child'),new RegExp(capacity+' shield · [0-9]+ burst damage'))
       await press('.pauseMenu nav button:nth-child(2)')
       assert.match(await p.innerText('.pauseMenu dl'),new RegExp((capacity-100)+' shield · 5s to refresh'))

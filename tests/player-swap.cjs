@@ -36,6 +36,7 @@ async function run(){
       }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await p.waitForSelector('.ally[aria-label$="Jungle"]')
       const original=await seats()
       const index=lane=>original.findIndex(h=>h[1]===lane)
       const j=index('Jungle'),m=index('Mid Lane')

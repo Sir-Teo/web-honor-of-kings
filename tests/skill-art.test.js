@@ -8,6 +8,15 @@ const json=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)))
 const sources=json('web/assets/sources.json')
 const originals=json('tools/skills.json'),supplements=json('tools/skill-art.json')
 
+test('Xiao Qiao reserves the 10600 fan sprite for her passive and uses the flight texture for her throw',()=>{
+  const qiao=heroes.find(h=>h.id===106)
+  assert.match(passiveIcon(qiao),/assets\/skills\/106-passive\.png/)
+  assert.equal(originals['106-passive'],'8b659b3479c9c6bf')
+  assert.match(skillIcon(qiao,0),/assets\/blossoming-fan\.png/)
+  assert.equal(sources['blossoming-fan.png'].key,'72a9da36a082837c')
+  assert.ok(!sources['skills/106-0.png'])
+})
+
 test('all skill slots have distinct APK images and declared source streams',()=>{
   const consumed=new Set()
   for(const hero of heroes){

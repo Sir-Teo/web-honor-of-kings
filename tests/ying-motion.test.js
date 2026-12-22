@@ -1,10 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {beginCharge} from '../web/ying.js'
+import {trackCharge} from '../web/ying-timing.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {travelPose,runSeconds} from '../web/locomotion.js'
-import {yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
+import {yingFollowThrough,yingFraming,yingPose,yingClips} from '../web/ying-motion.js'
 import {animate,instantiate,layeredPose,playableClip} from '../web/models.js'
 import {Vector3,Texture} from '../web/lib/three.module.min.js'
 
@@ -123,10 +127,10 @@ test('Devastation and Wildfire sample contact and recovery frames at both attack
     Object.assign(u,{stacks,willUntil:5,baseSpeed:speed})
     g.attack(u,v)
     const pose=at=>yingPose(u,{clips},u.action,at/(1+speed/200))
-    const hits=stacks===2?[[0,2],[.17,8],[.34,22]]:[[.35,30]]
+    const hits=stacks===2?[[.1,2],[.4,8],[.8,22]]:[[1,30]]
     for(const [at,frame] of hits)near(pose(at).elapsed*30,frame)
     u.moving=false
-    assert.equal(pose(.6).name,stacks===2?'Spell5_Idle01':'Spell6_1')
+    assert.equal(pose(stacks===2?.96:1.22).name,stacks===2?'Spell5_Idle01':'Spell6_1')
     assert.equal(spearInterrupted(u),true)
   }
 })
@@ -149,14 +153,67 @@ test('combat stance can stop, resume and return to relaxed movement',()=>{
   assert.equal(name('Idle',4.3),'Idle')
 })
 
-test('stationary Cloudchaser holds its final charge and releases to a full sweep',()=>{
+test('Cloudchaser follows the controller exit and action clock across movement changes and seeks',()=>{
+  const {g,u}=duel()
+  u.ranks=[1,1,1]
+  beginRecording(g)
+  beginCharge(g,u)
+  const pose=(u,t)=>yingPose(u,{clips},'Spell2_Run01',t)
+  const samples=[]
+  for(const [t,moving] of [[0,true],[.075,true],[.84,true],[.85,true],[1.1,true],
+      [1.3,false],[1.375,true],[1.45,true],[1.6,false],[1.8,false],[2,true],[2.25,true],[2.3,true],[2.99,true]]){
+    g.time=t
+    u.moving=moving
+    trackCharge(u,t)
+    captureFrame(g)
+    samples.push([t,pose(u,t)])
+  }
+  const sample=t=>samples.find(([at])=>at===t)[1]
+  near(sample(.075).weight,.5)
+  assert.equal(sample(.84).name,'Spell2_Run01')
+  assert.equal(sample(.85).name,'Spell2')
+  near(sample(.85).elapsed,0)
+  near(sample(1.1).elapsed,.2)
+  assert.equal(sample(1.375).base,'Idle01')
+  near(sample(1.375).weight,.5)
+  near(sample(1.45).weight,.75)
+  assert.equal(sample(1.8).name,'Idle01')
+  assert.equal(sample(2.25).name,'Spell2')
+  near(sample(2.25).elapsed,1.12)
+  assert.equal(sample(2.3).name,'Spell2_1')
+  near(sample(2.3).elapsed,0)
+  near(sample(2.99).elapsed,.69)
+  assert.ok(sample(2.99).once)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,expected] of samples.reverse()){
+    seek(t,0)
+    const actual=pose(game.player,t)
+    assert.equal(actual.name,expected.name)
+    near(actual.elapsed,expected.elapsed)
+    near(actual.weight??1,expected.weight??1)
+  }
+})
+
+test('stationary Cloudchaser keeps both feet grounded and releases to a full sweep',()=>{
   const {g,u}=duel()
   Object.assign(u,{chargingAt:0,moving:false,ranks:[1,1,1]})
   const charge=t=>yingPose(u,{clips},'Spell2_Run01',t)
-  near(charge(.25).elapsed,.25)
-  near(charge(1.5).elapsed,20/30)
-  u.moving=true
-  assert.equal(charge(1.5),undefined)
+  for(const id of ['538','538-detail']){
+    const {nodes,parts}=JSON.parse(readFileSync('web/assets/'+id+'.json'))
+    const model=instantiate(nodes,parts,new Texture(),null,null,true)
+    for(const t of [0,.25,1.5,2.3,2.99]){
+      const pose=charge(t)
+      assert.equal(pose.name,'Idle01')
+      near(pose.elapsed,t*.8)
+      animate(model,clips[pose.name],pose.elapsed)
+      model.updateMatrixWorld(true)
+      for(const side of ['L','R']){
+        const foot=model.getObjectByName('Bip001 '+side+' Foot')
+        const height=foot.matrixWorld.elements[13]
+        assert.ok(height>.09&&height<.19,id+' foot height '+height)
+      }
+    }
+  }
   g.time=1.5
   assert.ok(g.cast(u,1,{x:1,y:0}))
   for(let frame=0;frame<=6;frame++){
@@ -178,7 +235,7 @@ test('stationary Peacemaker samples the same four sweeps at every attack speed',
     Object.assign(u,{stacks:1,willUntil:5,baseSpeed:speed,moving:false})
     g.attack(u,v)
     for(const i of [0,1,2,3]){
-      const pose=yingPose(u,{clips},u.action,i*.17/(1+speed/200))
+      const pose=yingPose(u,{clips},u.action,i*.25/(1+speed/200))
       assert.equal(pose.name,'Spell4_Idle')
       near(pose.elapsed*30,i*8)
     }
@@ -190,8 +247,15 @@ test('Moonslash and Starburn track cast time even before the first basic attack'
     const {g,u}=duel()
     u.ranks=[1,1,1]
     assert.ok(g.cast(u,i,{x:0,y:1}))
-    const pose=yingPose(u,{clips},u.action,i===0?.28:.85)
-    near(pose.elapsed*30,i===0?12:25.5)
+    if(i===2){
+      const windup=yingPose(u,{clips},u.action,.4)
+      assert.equal(windup.name,'Spell3')
+      near(windup.elapsed*30,12)
+      for(let j=0;j<15;j++)g.tick(1/30)
+      assert.equal(u.action,'Spell3_1')
+    }
+    const pose=yingPose(u,{clips},u.action,i===0?.35:1.3)
+    near(pose.elapsed*30,i===0?12:24)
     assert.equal(yingPose(u,{clips},'Stun',.2),undefined)
   }
 })
@@ -275,5 +339,36 @@ test('the three automatic spear transitions blend on the source exit and preserv
     const late=pose(at+blend+.07)
     assert.equal(late.name,next)
     near(late.since,start+at)
+  }
+})
+
+test('the final Moon and Cloud poses carry into idle and end at the same frame in the viewer',()=>{
+  for(const [slot,name] of ['Spell1','Spell2_2'].entries()){
+    const {g,u}=duel()
+    Object.assign(u,{moving:false,ranks:[1,1,1]})
+    g.cast(u,slot,{x:0,y:1})
+    const m={clips,last:name}
+    const length=(clips[name].rows.length-1)/clips[name].rate
+    const end=yingFollowThrough(slot,length)
+    assert.ok(end>u.busy)
+    assert.equal(travelPose(u,m,'Idle',u.busy,false),undefined)
+    near(samplePose(u.busy).elapsed,samplePose(u.busy,name).elapsed)
+    function samplePose(t,a='Idle'){return yingPose(u,m,a,t)}
+    near(samplePose(end-1e-8).elapsed,length)
+    assert.equal(samplePose(end+.001),undefined)
+    m.last='Run'
+    assert.equal(samplePose(u.busy),undefined)
+  }
+})
+
+test('interpolating spear attacks between ticks never skips the next contact pose',()=>{
+  for(const [stacks,at,index] of [[1,.25,8],[2,.4,8],[3,1,30]]){
+    const {g,u,v}=duel()
+    Object.assign(u,{stacks,willUntil:5,baseSpeed:50,moving:false})
+    g.attack(u,v)
+    const hit=at/1.25
+    const sample=dt=>yingPose(u,{clips},u.action,hit-.02,hit-.02+dt).elapsed*30
+    assert.ok(sample(.01)>sample(0))
+    near(sample(.03),index)
   }
 })

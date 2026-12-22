@@ -1,3 +1,4 @@
+import {enemyDistance} from './targeting.js'
 import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
@@ -73,18 +74,18 @@ export function smiteTarget(g,u,aim){
   const distance=Math.min(range,aim?.distance??(aim?.fraction||0)*range)
   const x=u.x+(aim?.x||0)*distance,y=u.y+(aim?.y||0)*distance
   let best=null,score=Infinity
-  for(const v of g.enemies(u,range)){
-    if(v.invulnerable>g.time)continue
-    if(v.hero){
-      if(!u.jungle||g.concealed(v,u.team))continue
-    }else if(!v.buff&&v.kind!=='minion')continue
-    if(aim?.smiteUnit){
-      if(v===aim.smiteUnit&&!g.concealed(v,u.team))return v
-      continue
-    }
+  // A live Smite button checks every draw. Filter in place and reuse
+  // the range check's distance when choosing the nearest tap target.
+  for(const v of g.units){
+    if(aim?.smiteUnit&&aim.smiteUnit!==v)continue
+    if(v.hero?!u.jungle:!v.buff&&v.kind!=='minion')continue
+    const gap=enemyDistance(u,v,u,range,g.time)
+    if(gap<0||v.invulnerable>g.time)continue
+    if((v.hero||aim?.smiteUnit)&&g.concealed(v,u.team))continue
+    if(aim?.smiteUnit)return v
     // Keep a tap safe for securing monsters even when a hero dives the pit.
     const priority=v.buff?0:v.hero?(distance?0:20):40
-    const cost=priority+Math.hypot(v.x-x,v.y-y)
+    const cost=priority+(distance?Math.hypot(v.x-x,v.y-y):gap)
     if(cost<score){best=v;score=cost}
   }
   return best

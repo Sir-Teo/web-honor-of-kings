@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const hasTouch of [false,true]){
       const p=await browser.newPage({viewport:hasTouch?{width:740,height:320}:{width:1280,height:720},hasTouch})

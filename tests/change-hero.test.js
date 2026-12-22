@@ -10,6 +10,16 @@ import {iceCapacity} from '../web/zhaojun.js'
 const pick=id=>heroes.find(h=>h.id===id)
 const setup=(h,enemy,settings={})=>new Match(h,settings,null,heroes,null,'Standard',null,enemy)
 
+test('practice replacement spends points according to the incoming hero preference',()=>{
+  for(const auto of [false,true]){
+    const g=setup(pick(166),pick(152),{auto,autoByHero:{538:!auto}})
+    assert.ok(changePracticeHero(g,pick(538),'sprint'))
+    assert.equal(g.player.points,auto?3:0)
+    assert.ok(changePracticeHero(g,pick(166),'sprint'))
+    assert.equal(g.player.points,auto?0:3)
+  }
+})
+
 test('all 21 picks can replace each other, including switching into a mirror',()=>{
   for(const from of heroes)for(const to of heroes){
     if(from===to)continue

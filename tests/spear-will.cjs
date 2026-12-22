@@ -93,12 +93,13 @@ async function run(){
       await p.evaluate(()=>{step(18);cast(1);step(10)})
       await check([2])
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       const active=p.locator('.skillRows .spearGuide [aria-current]')
       await active.scrollIntoViewIfNeeded()
       await inspect('.skillRows')
       assert.match(await active.innerText(),/Devastation.*Ready[\s\S]*HP per hit/)
       await press('#resume')
-      await p.evaluate(()=>{step(15);cast(2);step(29)})
+      await p.evaluate(()=>{step(15);cast(2);step(43)})
       await check([3])
       await p.evaluate(()=>{
         const [u,e]=game.heroes
@@ -118,6 +119,7 @@ async function run(){
       })
       await check([])
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       await p.locator('.skillRows .spearGuide').waitFor()
       assert.equal(await active.count(),0)
       await press('#resume')

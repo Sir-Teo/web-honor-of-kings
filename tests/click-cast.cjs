@@ -1,9 +1,9 @@
 const groundPoint=require('./ground-point.cjs')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,index] of [[1350,720,10],[1024,640,5],[740,320,10],[320,568,10]]){
       const hasTouch=width<1000
@@ -144,10 +144,26 @@ async function run(){
           Object.assign(game.heroes[5],{x:52,y:50,revealed:100})
           Object.assign(game.heroes[6],{x:50,y:55,revealed:100})
         })
-        await p.waitForSelector('#portraits button:nth-child(2)')
+        const portrait='#portraits button:nth-child(2)'
+        await p.waitForSelector(portrait)
         await p.keyboard.press('q')
-        await p.click('#portraits button:nth-child(2)')
+        await p.hover(portrait)
+        await p.waitForSelector(portrait+'.chosen')
+        await p.evaluate(()=>{game.heroes[6].y=80})
+        await p.waitForSelector(portrait,{state:'hidden'})
+        // The same cursor is now over the field. A click must not turn
+        // an invalid portrait cast into an area spell on the ground.
+        await p.mouse.down()
         await canceled()
+        await p.mouse.up()
+        assert.deepEqual(await p.evaluate(()=>casts),['cast'])
+        await p.evaluate(()=>{game.heroes[6].y=55})
+        await p.waitForSelector(portrait)
+        await p.keyboard.press('q')
+        await p.click(portrait)
+        await canceled()
+        // Wang Zhaojun reveals the area on spell release, after the windup.
+        await p.waitForFunction(()=>game.scouts.length===2)
         assert.ok(await p.evaluate(()=>game.scouts.at(-1).y===55&&!game.lockedHero()))
         await p.keyboard.press('g')
         assert.ok(await p.evaluate(()=>!game.player.sprintUntil))
@@ -171,6 +187,7 @@ async function run(){
         assert.ok(await p.evaluate(()=>game.settings.quickCast&&!game.settings.clickCast))
         await press('#resume')
         await canceled()
+        await p.waitForFunction(()=>!game.player.shotReady)
         await p.keyboard.down('r')
         assert.equal(await p.evaluate(()=>casts.length),5)
         await p.keyboard.up('r')

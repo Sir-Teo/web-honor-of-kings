@@ -174,3 +174,14 @@ test('Ying keeps lane income separate until 4:00 while building defenses and pie
   assert.equal(wealth(p),6990)
   assert.equal(p.jungle.tier,3)
 })
+
+test('editing a later build slot in place gives the current offer a new countdown',()=>{
+  const {player,ids}=pair(heroes[0],'Jungle')
+  player.gold=300
+  advancePurchase(player,ids,0)
+  assert.equal(player.autoOrder.at,5)
+  ids[5]=ids[5]===1111?1311:1111
+  advancePurchase(player,ids,5)
+  assert.deepEqual(player.bag,[])
+  assert.equal(player.autoOrder.at,10)
+})

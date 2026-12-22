@@ -3,4 +3,5 @@ export const movingCasts={"110":{"Spell1":["Spell1","Spell1_Run"],"Spell2":["Spe
 export const spearDirections={"y+":"Spell4_Run","y-":"Spell4_Back","x-":"Spell4_Left","x+":"Spell4_Right"}
 export const spearRunRates={"Run":1.05,"Run01":1.0}
 export const cloudSpeed=1.4
+export const cloudStride={"idle":"Idle01","intro":"Spell2_Run01","loop":"Spell2","finish":"Spell2_1","exit":0.75,"blend":0.15,"rate":0.8}
 export const thunderRates=[[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],[1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.0]]

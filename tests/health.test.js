@@ -177,6 +177,33 @@ test('stacked leap bars keep both immunity badges clear of the landscape effect 
   }
 })
 
+test('a ten-hero fight keeps all level badges clickable beside the portrait controls',()=>{
+  // Projected head and body positions in a 320 × 568 match, after the
+  // minion wave has shifted the label anchors.
+  const rect=([left,top,right,bottom])=>({left,top,right,bottom})
+  const labels=[
+    [160,185,151,227,168,249],[74,239,66,251,83,275],[117,229,110,243,128,266],
+    [160,235,149,253,169,275],[203,229,194,243,212,265],[246,239,236,251,254,274],
+    [119,195,113,210,130,232],[92,187,84,205,101,225],[201,188,192,213,209,233],[241,187,232,211,250,231]
+  ].map(([x,y,...body],i)=>({u:{team:+(i>0&&i<=5)},x,y,width:320/23*5,body:rect(body)}))
+  const hud=[
+    [100,51,232,86],[146,100,278,135],[3,103,47,147],[0,0,95,95],[52,103,92,141],
+    [282,54,314,162],[282,168,314,200],[281,209,314,242],[281,248,314,280],[281,286,314,318],
+    [118,371,163,416],[64,371,109,416],[10,371,54,416]
+  ].map(rect)
+  const occupied=[],centers=labels.map(({x,y})=>[x,y])
+  const bars=placeBars(labels,labels[0].u,90,occupied,'all',null,320,labels[0].u,hud).reverse()
+  assert.equal(occupied.length,10)
+  for(const [i,b] of occupied.entries()){
+    const [x,y]=centers[i]
+    assert.ok(b.left>=0&&b.right<=320&&Math.hypot(b.x-x,bars[i].y-y)<100)
+    for(const a of hud.concat(occupied.slice(0,i))){
+      assert.ok(Math.min(a.right,b.right)-Math.max(a.left,b.left)<=1||
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=2)
+    }
+  }
+})
+
 test('a watched level badge clears the Vanguard selector and the objective announcement together',()=>{
   const player={team:0,levelAt:10}
   const hud=[

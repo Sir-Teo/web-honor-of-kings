@@ -1,11 +1,11 @@
 const dash=require('../web/assets/thunderblaze.json')
 const echo=require('../web/assets/echo.json')
 const {pinwheel,scatter,blades,formation}=require('../web/assets/feathers.json')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
   const cpu=process.env.CANVAS==='1'
-  const browser=await chromium.launch({channel:'chrome',args:[cpu?'--disable-webgl':'--enable-unsafe-swiftshader']})
+  const browser=await launchChrome({canvas:cpu})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
@@ -21,7 +21,7 @@ async function main(){
           // Keep the absolute sample in Gao's second clip after the first frame
           // consumes the 450 ms charge and shifts the follow-up queue.
           if(pick.id===153&&skillSlot===2&&followUps?.length===0&&t>=.45)t-=.45
-          if(pick.id===123&&skillSlot===2&&followUps?.length===0)t-=(played-skillStart)/1000
+          if(pick.id===538&&skillSlot===2||pick.id===123&&skillSlot===2&&followUps?.length===0)t-=(played-skillStart)/1000
           if((pick.id===167||pick.id===537)&&skillSlot===1)t-=(played-skillStart)/1000
           if((pick.id===114||pick.id===129||pick.id===169)&&skillSlot===0&&followUps?.length){
             preview=followUps.at(-1);followUps=[]
@@ -71,7 +71,7 @@ async function main(){
       await press('#play')
       for(const [name,id,frames] of [
         ['Lian Po',105,[[.18,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
-        ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
+        ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.62,'ZhangFei_sea_15']]],
         ['Garuda',110,[[.82,'110_jialouluo_spell01_yu4_Mid'],[.22,'anguang'],[1.28,'guangjian_01']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
@@ -180,11 +180,11 @@ async function main(){
           }
           if(id===106&&i===1){
             await p.evaluate(()=>window.sample=.565)
-            await p.waitForFunction(()=>stageState.t===.565&&stageState.visible.includes('xuanzeyuanhuan_van_004_01'))
+            await p.waitForFunction(()=>stageState.t===.565&&stageState.visible.includes('yuanhuan_a_0009_1'))
             assert.ok(!await p.evaluate(()=>stageState.visible.includes('other_bo_33')))
             await p.evaluate(()=>window.sample=.6)
             await p.waitForFunction(()=>stageState.t===.6&&stageState.visible.includes('other_bo_33'))
-            assert.ok(!await p.evaluate(()=>stageState.visible.includes('xuanzeyuanhuan_van_004_01')))
+            assert.ok(!await p.evaluate(()=>stageState.visible.includes('yuanhuan_a_0009_1')))
           }
           if((id===152||id===142)&&i===1){
             await p.evaluate(()=>window.sample=2.2)

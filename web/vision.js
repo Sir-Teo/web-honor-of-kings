@@ -1,5 +1,6 @@
 import {movementScale} from './movement.js'
 import {insideFountain} from './fountain.js'
+import {fountains,fountainRadius} from './assets/terrain/fountain.js'
 import {doubleDuration} from './double-motion.js'
 import {width,origin,step,spans,edges} from './assets/terrain/brush.js'
 
@@ -40,7 +41,45 @@ function within(p,q,r){
   return x*x+y*y<=r*r
 }
 
-export function inSight(g,p,team){
+// Fog, actors and particles use one immutable set of circles per draw.
+// Keep full precision so points on a sight boundary stay visible.
+// Combat and input still query living observers at the instant of the action.
+export function frameSight(g){
+  const circles=[]
+  let end=0,revision=0,changed
+  function add(p,r){
+    if(!changed&&(circles[end]!==p.x||circles[end+1]!==p.y||circles[end+2]!==r))changed=true
+    circles[end++]=p.x
+    circles[end++]=p.y
+    circles[end++]=r
+  }
+  function refresh(team){
+    const previous=end
+    changed=false
+    end=0
+    add(fountains[team],fountainRadius)
+    for(const u of g.units)if(u.team===team&&u.hp)add(u,radius(u))
+    for(const s of g.scouts)if(s.team===team&&s.until>g.time)add(s,s.range)
+    if(changed||end!==previous)revision++
+  }
+  function sees(p){
+    const x=p.x,y=p.y
+    for(let i=0;i<end;i+=3){
+      const dx=x-circles[i],dy=y-circles[i+1],r=circles[i+2]
+      if(dx*dx+dy*dy<=r*r)return true
+    }
+    return false
+  }
+  function each(draw){
+    for(let i=0;i<end;i+=3)draw(circles[i],circles[i+1],circles[i+2])
+  }
+  return {refresh,sees,each,get revision(){return revision}}
+}
+
+export function inSight(g,p,team,observer){
+  // The attacker is often close enough on its own. This only establishes
+  // ordinary vision. Stealth and brush still go through concealed().
+  if(observer?.hp&&observer.team===team&&within(p,observer,radius(observer)))return true
   if(team<2&&insideFountain(p,team))return true
   for(const u of g.units){
     if(u.team===team&&u.hp&&within(p,u,radius(u)))return true
@@ -55,7 +94,7 @@ export function exposeAttack(g,u,target,life=u.life){
     u.exposed=g.time+1
 }
 
-export function concealed(g,u,team){
+export function concealed(g,u,team,view,observer){
   if(team===u.team||team===2||u.kind==='base'||u.kind==='tower')return false
   if(u.revealed>g.time)return false
   if(u.hero){
@@ -65,12 +104,12 @@ export function concealed(g,u,team){
       if(g.defenses.some(d=>d.team===team&&d.hp&&within(d,u,d.range)))return false
       if(team<2&&insideFountain(u,team))return false
       if(stealth)return true
-      if(u.exposed>g.time&&inSight(g,u,team))return false
+      if(u.exposed>g.time&&(view?view.sees(u):inSight(g,u,team,observer)))return false
       if(g.scouts.some(s=>s.team===team&&s.until>g.time&&within(u,s,s.range)))return false
       return !g.heroes.some(h=>h.team===team&&h.hp&&brush(h)===patch)
     }
   }
-  return !inSight(g,u,team)
+  return !(view?view.sees(u):inSight(g,u,team,observer))
 }
 
 // Record the edge warning with the visibility state. Interpolating positions

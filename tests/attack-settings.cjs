@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -15,6 +15,7 @@ async function run(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#settings')
       await press('[name=advanced]')
+      assert.equal(await p.getByLabel('Target Lock Display').count(),1)
       await press('[name=portraits]')
       await press('.settings .gold')
       await press('#play')
@@ -36,10 +37,11 @@ async function run(){
       await pause()
       await press(tab)
       const time=await p.evaluate(()=>game.time)
-      await p.selectOption('[name=target]','near')
+      await p.locator('[name=target][value=near]').check()
       await press('[name=autoAttack]')
       await p.selectOption('[name=chase]','close')
       await press('[name=advanced]')
+      assert.equal(await p.getByLabel('Target Lock Display').count(),1)
       await press('[name=portraits]')
       assert.ok(await p.locator('.liveSettings').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/attack-settings'+width+'.jpg'})
@@ -82,7 +84,7 @@ async function run(){
       assert.equal(await p.locator('#portraits button:visible').count(),0)
       await p.reload()
       await press('#settings')
-      assert.equal(await p.inputValue('[name=target]'),'near')
+      assert.equal(await p.inputValue('[name=target]:checked'),'near')
       assert.equal(await p.inputValue('[name=chase]'),'close')
       assert.ok(await p.isChecked('[name=autoAttack]'))
       for(const name of ['auto','sound','advanced','portraits'])assert.equal(await p.isChecked('[name='+name+']'),false)

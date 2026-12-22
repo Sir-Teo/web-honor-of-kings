@@ -1,7 +1,7 @@
 """12.1.1.10 gesture lessons and the two mirrored skill control sprites."""
 from struct import pack
 from ban_pick import atlas_sheet
-from export import UnityPy,decode,source,sources,out,json
+from export import UnityPy,decode,source,out,json
 
 
 def export_gestures():

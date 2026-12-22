@@ -12,6 +12,72 @@ function duel(settings={}){
   return {g,p,e}
 }
 
+test('a portrait tap orders one basic attack, while a lock alone only selects',()=>{
+  const {g,p,e}=duel({target:'near',autoAttack:false})
+  const closer=g.add(1,'minion',{x:50.1,y:50},5000,5,2)
+  g.input.hover=closer
+  assert.ok(g.lockHero(e))
+  g.tick(1/30)
+  assert.equal(p.attackAt,undefined)
+  assert.equal(g.tapPortrait(e),false)
+  assert.equal(g.lockedHero(),null)
+  assert.ok(g.tapPortrait(e))
+  g.tick(1/30)
+  assert.equal(p.lastStrike.target,e)
+  assert.equal(p.lastStrike.mode,'basic')
+  assert.equal(g.lockedHero(),e)
+  const at=p.attackAt
+  for(let i=0;i<75;i++)g.tick(1/30)
+  assert.equal(p.attackAt,at)
+})
+
+test('a queued portrait strike follows its original lock and life or expires',()=>{
+  for(const event of ['switch','deselect','life','death','hide','away','stun','auto','press','stop','disable']){
+    const {g,p,e}=duel({target:'near',autoAttack:false})
+    const other=Object.assign(g.heroes[6],{x:51,y:50})
+    p.next=.14
+    assert.ok(g.tapPortrait(e))
+    g.tick(1/30)
+    assert.equal(g.input.bufferedAttack?.target,e)
+    if(event==='switch')assert.ok(g.tapPortrait(other))
+    if(event==='deselect')g.tapPortrait(e)
+    if(event==='life')e.life++
+    if(event==='death')e.hp=0
+    if(event==='hide')e.hiddenUntil=10
+    if(event==='away')e.x=56
+    if(event==='stun')p.stun=.2
+    if(event==='auto')g.settings.autoAttack=true
+    if(event==='press')g.input.attack=g.input.attackPressed=true
+    if(event==='stop')g.stopAttacks()
+    if(event==='disable')g.settings.portraits=false
+    for(let i=0;i<8;i++)g.tick(1/30)
+    assert.equal(g.input.bufferedAttack,null,event)
+    if(event==='switch')assert.equal(p.lastStrike.target,other)
+    else if(event==='auto'||event==='press')assert.equal(p.lastStrike.target,e)
+    else assert.equal(p.attackAt,undefined,event)
+  }
+})
+
+test('an out-of-reach or unready portrait locks without a delayed attack or chase',()=>{
+  for(const state of ['away','recovery','recall','precision','skill']){
+    const {g,p,e}=duel({chase:'long'})
+    if(state==='away')e.x=56
+    if(state==='recovery')p.next=.3
+    if(state==='recall')p.recall=5
+    if(state==='precision')g.input.precision={}
+    if(state==='skill')g.input.preview={x:1,y:0}
+    assert.equal(g.tapPortrait(e),false,state)
+    assert.equal(g.lockedHero(),e)
+    assert.ok(!g.input.bufferedAttack)
+    assert.ok(!g.input.order)
+    Object.assign(g.input,{preview:null,precision:null})
+    e.x=52
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(p.attackAt,undefined,state)
+    assert.equal(p.x,50)
+  }
+})
+
 test('idle attacks are optional, pause on Stop, and resume with an attack command',()=>{
   const {g,p,e}=duel()
   g.tick(.05)
@@ -155,4 +221,44 @@ test('moving chase keeps portrait locks and uses the minion button independently
   assert.equal(g.input.focus,m)
   assert.ok(p.y>50)
   assert.equal(g.lockedHero(),e)
+})
+
+test('automatic follow-up stays on the tapped enemy across windups until a new command',()=>{
+  const {g,p,e}=duel({autoAttack:true,target:'absolute'})
+  Object.assign(e,{revealed:100,hp:2000})
+  const next=Object.assign(g.heroes[6],{x:51,y:50,hp:500,revealed:100})
+  Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true,hover:e})
+  g.tick(.05)
+  assert.ok(p.lastStrike?.target===e)
+  Object.assign(g.input,{attack:false,attackMode:null,hover:next})
+  g.time+=2;g.tick(.05)
+  assert.ok(g.input.focus===e)
+  assert.ok(p.lastStrike.target===e)
+  g.input.move.y=1;g.tick(.05)
+  assert.equal(g.input.autoTarget,null)
+  g.input.move.y=0;g.time+=2;g.tick(.05)
+  assert.ok(g.input.focus===next)
+  assert.equal(g.input.autoTarget,null)
+})
+
+test('automatic follow-up drops stale targets and never adopts an auxiliary attack',()=>{
+  for(const change of ['lock','stop','range','life','hidden','off','aim','minion','death']){
+    const {g,p,e}=duel({autoAttack:true})
+    if(change==='minion')g.add(1,'minion',{x:51,y:50},1200,1,1)
+    Object.assign(g.input,{attack:true,attackMode:change==='minion'?'minion':'basic',attackPressed:true})
+    g.tick(.05)
+    assert.ok(p.lastStrike)
+    if(change!=='minion')assert.ok(g.input.autoTarget?.target===e)
+    g.input.attack=false
+    if(change==='stop')g.stopAttacks()
+    if(change==='lock')g.lockHero(e)
+    if(change==='range')e.x=79
+    if(change==='life')e.life++
+    if(change==='hidden')e.hiddenUntil=1
+    if(change==='off')g.settings.autoAttack=false
+    if(change==='aim')g.input.aiming=true
+    if(change==='death')p.hp=0
+    g.tick(.05)
+    assert.ok(!g.input.autoTarget,change)
+  }
 })

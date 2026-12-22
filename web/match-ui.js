@@ -35,6 +35,7 @@ import {bossName,nextPit,rallyWindow} from './river.js'
 import {phaseOf,shadowSpawn,stormSpawn} from './river-clock.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
 import {items,wealth} from './equipment.js'
+import {skillForm,reportTitle} from './skill-form.js'
 import {art,cardArt,skillIcon} from './heroes.js'
 import {commonSkills,equippedSpell} from './common.js'
 
@@ -67,22 +68,36 @@ export function time(t){
   return [Math.floor(seconds/60),seconds%60].map(x=>String(x).padStart(2,'0')).join(':')
 }
 export function scoreDisplay(button,g){
-  let fields
+  button.innerHTML=`<time></time><span id="frameRate" aria-live="off" hidden></span>
+    <span class="teamScore"><b></b>VS<b></b></span>
+    <span class="personalScore"><span title="Kills"></span><span title="Deaths"></span><span title="Assists"></span></span>`
+  const fps=button.querySelector('#frameRate')
+  const fields=button.querySelectorAll('time,b,.personalScore span')
+  // Only this renderer owns these labels. Compare counters before
+  // formatting them or touching the score's accessible description.
+  const last=[]
+  let clock,changed
+  const count=(n,label)=>n+' '+label+(n===1?'':'s')
+  function set(i,value){
+    if(last[i]===value)return
+    if(i&&(last[i]>=100)!==(value>=100))fields[i].classList.toggle('threeDigits',value>=100)
+    last[i]=value
+    if(i===0)clock=time(value)
+    fields[i].textContent=i===0?clock:value
+    changed=true
+  }
   return ()=>{
-    if(!fields){
-      button.innerHTML=`<span class="teamScore"><b></b><time></time><b></b></span>
-        <span class="personalScore"><span title="Kills"></span><span title="Deaths"></span><span title="Assists"></span></span>`
-      fields=button.querySelectorAll('b,time,.personalScore span')
-    }
+    if(fps.hidden===g.settings.showFps)fps.hidden=!g.settings.showFps
     const {kills,deaths,assists}=g.player
-    const values=[g.score[0],time(g.time),g.score[1],kills,deaths,assists]
-    let changed=false
-    fields.forEach((el,i)=>{
-      const value=String(values[i])
-      if(el.textContent!==value){el.textContent=value;changed=true}
-    })
+    changed=false
+    set(0,matchSecond(g.time))
+    set(1,g.score[0])
+    set(2,g.score[1])
+    set(3,kills)
+    set(4,deaths)
+    set(5,assists)
     if(changed)button.setAttribute('aria-description',
-      `Blue ${g.score[0]}, Red ${g.score[1]} at ${values[1]}. ${kills} kills, ${deaths} deaths, ${assists} assists.`)
+      `Blue ${g.score[0]}, Red ${g.score[1]} at ${clock}. ${count(kills,'kill')}, ${count(deaths,'death')}, ${count(assists,'assist')}.`)
   }
 }
 
@@ -105,7 +120,8 @@ function readiness(g,u){
   const tag=(name,icon,status)=>`<span title="${name===status?name:name+' · '+status}" class="${status==='Ready'?'ready':''}">${icon}${status}</span>`
   const common=tag(spell.name,`<img alt="${spell.name}" src="assets/skills/common-${u.common}.png">`,label)
   const left=ultimateEstimate(g,u)
-  const ult=(ally?u.hp:left)?tag('Ultimate · '+u.hero.skills[2][0],skillIcon(u.hero,2),ally?ultimate(g,u):'~'+left+'s'):''
+  const form=ally&&u.hp?skillForm(u,2,g.time):undefined
+  const ult=(ally?u.hp:left)?tag('Ultimate · '+reportTitle(u.hero,2,form),skillIcon(u.hero,2,form),ally?ultimate(g,u):'~'+left+'s'):''
   return `<span class="boardSkills">${common}${ult}</span>`
 }
 
@@ -243,7 +259,7 @@ export function waveReport(g){
     <tbody>${laneNames.map((name,i)=>`<tr><th>${name}</th>${cell(team,i)}${cell(1-team,i)}</tr>`).join('')}</tbody></table>`
 }
 
-export function buffReport(g){
+function buffReport(g){
   if(g.winner!==null)return ''
   const wait=signalCooling(g)
   function cell(camp){
@@ -269,7 +285,7 @@ export function buffReport(g){
     <tbody>${row('azure')}${row('crimson')}</tbody></table>`
 }
 
-export function riverReport(g){
+function riverReport(g){
   if(g.winner!==null)return ''
   const remaining=end=>time(secondsLeft(end,g.time))
   const {sprite,falcon,portal}=g

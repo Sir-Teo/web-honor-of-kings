@@ -40,7 +40,7 @@ def particle_image(record,raw):
     if fmt == 50:
         image = astc(raw,w,h,(6,6))
     else:
-        decode = {45:texture2ddecoder.decode_etc2,47:texture2ddecoder.decode_etc2a8}[fmt]
+        decode = {34:texture2ddecoder.decode_etc1,45:texture2ddecoder.decode_etc2,47:texture2ddecoder.decode_etc2a8}[fmt]
         image = Image.frombytes('RGBA',(w,h),decode(raw,w,h),'raw','BGRA')
     return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 

@@ -58,7 +58,7 @@ test('seeking restores each form from its original gain time until the enhanced 
   const frames=[]
   for(let i=0;i<105;i++){
     if(i%24===0&&i<=48)assert.ok(g.cast(p,i/24,aim))
-    if(i===87)g.attack(p,e)
+    if(i===90)g.attack(p,e)
     g.tick(1/30)
     captureFrame(g)
     frames.push([g.time,willFrame(p,g.time,92)])

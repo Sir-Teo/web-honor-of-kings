@@ -2,7 +2,7 @@ const replay=require('./dash-replay.cjs')
 const assert=require('node:assert/strict')
 const {rush}=require('../web/assets/spears.json')
 const near=(a,b,i)=>assert.ok(Math.abs(a-b)<1e-4,`sample ${i} · ${a} vs ${b}`)
-const point=t=>50+10*Math.max(0,Math.min(1,t/.16,(.85-t)/.2))
+const point=t=>50+7*Math.max(0,Math.min(1,(t-.5)/.15,(1.3-t)/.2))
 
 replay({row:5,clip:'Spell3_1',effect:'spear'},async(p,touch,width)=>{
   await p.evaluate(()=>{game.heroes[5].x=55})
@@ -30,7 +30,7 @@ replay({row:5,clip:'Spell3_1',effect:'spear'},async(p,touch,width)=>{
     return frames
   },{n,name:rush.name})
   const frames=[]
-  for(const end of [12,42,90,109]){
+  for(const end of [43,73,108,145,172]){
     frames.push(...await sample(end-frames.length))
     if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'star-'+width+'-'+end+'.jpg'})
   }
@@ -40,20 +40,21 @@ replay({row:5,clip:'Spell3_1',effect:'spear'},async(p,touch,width)=>{
     near(f.x,point(f.t),i)
     near(f.actor,point(age),i)
     near(f.cam,point(age),i)
-    if(age<.16||age>=.67&&age<.85)near(f.trail,point(age),i)
-    if(f.t<.85){
-      assert.equal(f.clip,'Spell3_1')
-      assert.equal(f.stabs,[.16,.31,.46,.61].filter(t=>t<=f.t+1e-8).length)
+    if(age>.5&&age<.65||age>=1.1&&age<1.3)near(f.trail,point(age),i)
+    if(i<156){
+      assert.equal(f.clip,i<60?'Spell3':'Spell3_1')
+      assert.equal(f.stabs,[.7,.767,.834,.901].filter(t=>t<=f.t+1e-8).length)
     }
-    assert.equal(f.guard,f.t<.85)
-    if(i===9)assert.equal(f.blades,1)
-    if(i===24||i===48)assert.equal(f.blades,3)
-    if(i===24||i===78)assert.ok(f.flash)
-    if(i===48||i===108)assert.ok(!f.flash)
-    if(i===108)assert.equal(f.blades,0)
-    assert.equal(f.hit,f.t>=.08)
-    if(i===16||i===96)assert.ok(f.launched)
-    if(i===68)assert.ok(!f.launched)
+    assert.equal(f.guard,i<156)
+    if(i<84)assert.equal(f.blades,0)
+    if(i===93)assert.equal(f.blades,1)
+    if(i===108||i===126)assert.equal(f.blades,3)
+    if(i===108)assert.ok(f.flash)
+    if(i===131)assert.ok(!f.flash)
+    if(i===156)assert.equal(f.blades,0)
+    assert.equal(f.hit,i>=60)
+    if(i===64||i===144)assert.ok(f.launched)
+    if(i===120)assert.ok(!f.launched)
   }
   await cast()
   await p.evaluate(()=>drawAt(.001))

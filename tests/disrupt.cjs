@@ -21,11 +21,11 @@ async function run(){
       })
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('let row=barY-5','window.labels=[];$&')
-          .replace('bounds.top=row-12',`$&
+        const body=(await response.text())
+          .replace('ctx.strokeText(text,x,row);ctx.fillText(text,x,row)',`$&
             const half=ctx.measureText(text).width/2+2
-            labels.push({text,top:row-12,bottom:row+2,left:x-half,right:x+half})`)
-          .replace('occupied.push(...structures)','window.heroBoxes=occupied.filter(b=>b.x!=null);$&')
+            window.labels.push({text,top:row-12,bottom:row+2,left:x-half,right:x+half})`)
+          .replace('placeUnitBars(otherBars,sorted,occupied,barControls,w,h)','window.labels=[];window.heroBoxes=occupied.filter(b=>b.x!=null);$&')
           .replace('drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)',
           '$&;window.world=skillScene;window.clock=game.time;window.flat=!renderer')
         await route.fulfill({response,body})

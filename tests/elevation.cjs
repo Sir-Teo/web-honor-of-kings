@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true],[390,844,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -38,7 +38,8 @@ async function main(){
             window.game=this
             this.bot=this.defend=()=>{}
             this.wave=Infinity
-            Object.assign(this.player,{x:50,y:50})
+            // Arthur opens with Whirling Strike. Unlock his aimed Q for the zoom check.
+            Object.assign(this.player,{x:50,y:50,level:2,ranks:[1,1,0]})
             Object.assign(this.heroes[5],{x:55,y:50})
             Object.assign(this.heroes[6],{x:53,y:47,hiddenUntil:600})
             this.notice('Fight in Mid Lane')

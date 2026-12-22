@@ -9,9 +9,7 @@ import {selectionFit,restFit} from '../web/hero-viewer.js'
 import {restClips,variedPose} from '../web/locomotion.js'
 
 test('the draft camera keeps all idle loops and four weapon flourishes in frame',async t=>{
-  t.mock.method(globalThis,'fetch',async url=>({
-    ok:true,json:()=>JSON.parse(readFileSync(new URL('../web/'+url,import.meta.url)))
-  }))
+  t.mock.method(globalThis,'fetch',async url=>new Response(readFileSync(new URL('../web/'+url,import.meta.url))))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const point=new T.Vector3()
   const failures=[]

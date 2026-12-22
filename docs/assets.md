@@ -1,0 +1,184 @@
+# APK extraction and verification
+
+[Play](../README.md) · [Guides](README.md) · [Testing](testing.md)
+
+[Setup](#install-the-export-tools) · [APK checks](#check-against-the-apk) · [Touch layout](#touch-layout-editor) · [Resources](#resource-preparation) · [Terrain and motion](#terrain-motion-and-roster-checks) · [Audio](#sound-effects-and-hero-voices)
+
+## Source package
+
+The supplied file is `HonorOfKings-12.1.1.10-EN.apk`. Its SHA-256 is `a72ebfe064f77393bdabe2ed1bece0b9dc65e97ca8ea0ac542d3783d3ca6b1e4`. Keep the APK and unpacked data outside `web/`. Run commands from the repository root.
+
+## Install the export tools
+
+Use Python 3.12 or newer in a local virtual environment. Skip this step to play with the prepared assets.
+
+```sh
+python3 -m venv .work/env
+.work/env/bin/python -m pip install -r tools/requirements.txt
+```
+
+## Check against the APK
+
+To compare the checked-in controls, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
+
+```sh
+for tool in skill_actions charge_timers unit_bars attack_buttons attack_hints enemy_portraits spawn skill_controls skill_ready joystick layout_controls precision_art aim_shapes battle_info
+do
+  .work/env/bin/python "tools/$tool.py" --check --apk HonorOfKings-12.1.1.10-EN.apk || exit 1
+done
+```
+
+### Combat action timings
+
+To verify skill and attack timings on their own, [install the export tools](#install-the-export-tools) and run this check from the repository root.
+
+```sh
+.work/env/bin/python tools/skill_actions.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+The check compares the exported records with the action files in the supplied APK. A successful run exits silently. If you already unpacked the same version into `.work/raw/0`, omit `--apk HonorOfKings-12.1.1.10-EN.apk` to use that cache. Matching these records verifies the source timings. Movement, targeting and damage still need [simulation and browser tests](testing.md).
+
+### Health bars
+
+`tools/unit_bars.py` reads the Soldier, SuperSoldier, AnYingXianFeng, Organ and Base prefabs in the supplied APK. It restores rotated sprites from the atlas UVs and mirrors the sliced frames once at export. The browser loads the resulting `unit-bars.png` alongside `bars.png`. Run the check above to compare the generated pixels, sizes, icon offsets and source hashes.
+
+### Skill upgrades
+
+`tools/joystick.py` checks **Auto-Add Skill Points** in the regular and beginner settings forms. The regular toggle is off and the beginner toggle is on. The English help confirms per-hero selection. The browser retains its beginner default and six-second delay. The settings forms do not establish the live delay.
+
+`tools/skill_controls.py` reads the four `LearnBtn` controls in `Form_Battle_Part_SkillBtn`. Each has a 76-unit hit target and a 60-unit icon offset 0.3 units left and 2.2 up. The default touch layout preserves those proportions. Desktop and custom layouts retain their own target sizes.
+
+The rotating ring uses the two-second burst, size, opacity and angular speed from `UI_skill_yujiadian_low`. The detached RGB stream for `UI_yujiadian_yuanhuan01` is a visual match. The browser fits the last size key to the icon. The countdown uses the measured inner and outer radii of `AutoLearnSkillEffect`. The gradient, text and sweep are browser approximations of the shader.
+
+When a skill gains a rank, `UX_SkillBtn1_skill_fadein` raises a gold arrow from that button. Each button has its own timer. The browser samples the low-detail prefab’s two emitters on every graphics setting and places the trail by distance traveled. Allied level dials use `UX_SkillBtn2_blood_fadein` with independent visibility, rise and opacity tracks. The browser chooses when to show these cues and scales them for the HUD. Both detached textures are visual matches. Reduced motion skips the arrows.
+
+The attack controls and gold skill ranks use standalone sprites from the 12.1.1.10 APK. `tools/battle_controls.py` checks sprite references, format and size. Detached pixel streams were matched visually, including the angular gaps in each rank ring.
+
+### Skill buttons and hold timing
+
+All twelve numbered skill slots in `Form_Battle_Part_SkillBtn` point to the same four presentation clips. A press scales the icon and rank ring to 85% over five frames at 60 fps. Release reverses the scale. The hold event fires after 1,000 ms. The browser compares the input timestamps to that deadline before releasing a cast or spending an upgrade point.
+
+Both layouts use the `Panel_SkillTip` prefab’s `Global_Frame_QiPao1` background, `Battle_Frame_SkillTagBg` frames and text colors. The English effect labels describe the browser skills. The prefab provides three placeholder slots. Active skills and common spells share their labels with the pause menu. Narrow screens use a compact header.
+
+The live wheel uses `Form_Battle_Part_SkillCursor` and its GroupCommon LOD3 atlas. The 71-unit thumb tracks the finger inside a 210-unit wheel. The 114-unit Cancel target is centered 105 units from the right and 138 from the top on a 640-unit reference height. Browser sizing accounts for cutouts, the skill sockets, target portraits, status icons and quick signals. The red wheel tint comes from the cancel lesson. The detached atlas stream is a visual match. The dashed boundary, the 65% button-width cancel radius and the protection highlight are browser choices.
+
+The three main skill buttons use the battle atlas for the half-ring behind each rank, the cooldown shade and pointer, and the low-mana and disabled overlays. The layout editor shares the same frames. The three-segment ultimate track comes from the separate `Battle_SkillLevelBg3` resource. The battle prefab defaults to the six-segment track for all three buttons. The browser mirrors the half-ring and scales the 96-unit frame and 82-unit disable marker against the 78-unit skill image. Timer text and desktop shortcuts stay above the overlays.
+
+The eight smaller slots use a 76-unit face, a 78-unit cooldown shade and pointer, and an 88-unit frame and disable marker. `tools/skill_controls.py` verifies the prefab references across all twelve slots and crops the frame and overlays from the GroupCommon LOD3 atlas. Its detached texture stream is a visual match. The browser applies these proportions to the common spell, Recall, Recovery and active items. Recall keeps its channel ring.
+
+The gold flash on a new cooldown uses the two particle emitters under `CD_Star/UI_anjian_01`. The APK clip switches them off at frame 31 of 60 fps. The ring lasts 0.43 seconds and the glow fades until the clip cuts it off. The browser samples their size and opacity against match time, fits the ring to the icon at peak brightness and uses screen blending. Both light textures are visual matches from the APK. Reduced motion skips this flash.
+
+The cyan follow-up ring is `Battle_ComboCD`. The four main slots define a clockwise radial fill starting at twelve o’clock. `tools/skill_controls.py` checks those fields and exports the 71-pixel sprite. The live control scales the 111-unit ring around the 78-unit face.
+
+`tools/skill_ready.py` follows the `CD_End` clip on all twelve skill slots. Each socket names `UI_anjian_02` and skips loading it on low-end devices. The exporter reads the inline instance in `Form_Battle_Part_VirtualHeroChangeSkill` and verifies each emitter’s material and texture references. The four detached streams are visual matches. The glow and rotating ring last half a second. The rim lasts 0.7 seconds. The spark emitter starts 0.1 seconds in and caps the burst at twelve particles. The clip shuts the effect off at frame 62 at 60 fps.
+
+The browser samples the curves against match time and shares the poses between buttons. It uses fixed directions for the sparks, approximates velocity damping and fits the rim to the skill face. The low-device setting maps to **Low** graphics. The browser observes utility cooldowns at draw time. A slot that appears with time left shows that time without replaying the initial flash.
+
+### Targeting and movement
+
+`tools/enemy_portraits.py` reads the first five 48-unit touch buttons and their input events from `Form_Battle_Part_EnemyHeroAtk`. Both `EnemyHeroAttack_LOD3` and `EnemyHeroAttack_LOD4` use `Battle_Bg_BloodBg`, `Battle_HP_Blue_Ring` and `Img_light_bar5` from `MiniMap_Atlas`. The web HUD keeps their clockwise fill and the relative button offsets. It scales the arc with the skill sockets, keeps a 28-pixel minimum and shifts it just enough to clear the upgrade buttons. The ring scale and slot assignment are browser choices. The browser keeps portraits visible by default even though the serialized `ShowEnemyHero` toggle is off.
+
+Both enemy portrait prefabs use `EnemyHeroAttackLinker`. The exporter follows the material reference to `Battle_YellowLine`, verifies the 2 × 12 yellow RGBA strip and checks the constant line width of 0.28 and direction offset of 6.17. The browser scales the line to the gold arrow, applies a minimum visible width and projects the endpoint near the hero’s chest. These placement and opacity choices are approximations.
+
+`tools/joystick.py` verifies two English tutorial prompts in the APK. One calls for tapping an enemy avatar to attack, the other for dragging a skill onto an avatar. The browser uses its usual basic attack buffer and keeps the attack lock separate from one-time skill targeting.
+
+`tools/attack_hints.py` checks the shared `lightImage` sprite on both auxiliary buttons. It resolves the four image layers under `AttackOrganBtn/Light` and samples `ApplyAttactOrgan` from frame 1 through frame 73 at 60 Hz. The atlas and clip establish the visuals. The browser chooses when to show them from the current attack target.
+
+`tools/motion.py` reads the clip start and the first dense sample separately. For example, Lu Bu’s arena starts on frame 5, while Gao Changgong’s impact clip starts on frame 0 and its tint track begins on frame 6. Until a track begins, the exporter holds its first value. The arena, heavy attack, armor and Sling tests check these boundaries.
+
+`tools/joystick.py` checks the movement, camera, attack and skill settings together. It reads named Unity fields for toggle groups and slider limits. It checks the English casting descriptions, the two-stop skill indicator and three-stop attack and movement sliders, and the buffer previews for Attack and all three skills. It resolves the direction strip and cursor in `aimCenter_new` by mesh path ID and measures their scaled bounds. The visual dimensions guide browser targeting. They do not establish the engine’s hit tests. Its outputs include `joystick.js`, `attack-controls.js` and `wheel-controls.js` under `web/assets`. The input record hashes are in `joystickSources`.
+
+`tools/precision_art.py` follows the mesh, material and texture references in `aimCenter_new` and `aimCenter_new_red`. It projects the directional strip, two lines, three reticles and three range arcs onto a shared lossless WebP sheet. It also checks the shader reference, blend settings, vertex opacity and three stencil mask sizes. The nine detached texture streams are visual matches. The arc endpoints, center marks and strip edges line up with the mesh UVs.
+
+The browser uses the directional artwork for a precise skill and the narrow line for a precise basic attack. It uses the red cursor when the gesture has no eligible target. It scales the guides to the browser’s target range and raises the directional cursor opacity to match the normal cursor for readability on water. These choices approximate runtime behavior. WebGL checks the cursor mask in ground coordinates and respects each layer’s depth test. Canvas clips the same gap in 2D. It draws the blue line and cursor above units and keeps depth-tested layers on the ground.
+
+For **Minimap Aiming**, the exporter reads the mode names and recommended skills from the English help. It keeps numbered skills separate from ultimates. The current roster includes two of the four recommended heroes. The browser uses the existing two-position skill slider and [a calibrated response curve](controls.md#long-range-shots).
+
+For **Basic Attack Target Priority**, the exporter compares `PickToggle` in `OpSettingBasicOpWidget` with `Form_NewbieSettings`. It checks the toggle group, left-to-right order, selected value and English labels. The box, checkmark and help icon come from the UI references in the regular panel. These records establish the choices and prefab selection. They do not establish the live combat code’s tie-breaking behavior.
+
+The same tool exports the camera sensitivity track, fill and thumb from `OpSettingBasicOpWidget`. It checks the slider direction, 0–1 range, sprite borders and Slow/Fast labels. The prefab stores a value of 1. This alone cannot establish the live client’s default or its speed curve. The browser starts at 0.5 for one-to-one dragging and saves changes in 0.01 steps.
+
+`tools/aim_shapes.py --check` rebuilds the ground circle and the 90°, 120°, 180° and 200° sectors in a temporary directory. It compares decoded pixels, placement settings and source references. The 200° sweep uses Lu Bu’s action data to widen the APK’s 180° mesh. The detached atlas was matched visually.
+
+`tools/battle_info.py` reads the Battle Info switches, fog limits, Monster Health slider and preview images. It follows the battle prefab’s sprite references and checks the target panel geometry and stat order. The installed game may apply different preferences when a match starts.
+
+The same exporter checks `KDASettingOpenType` in `OpSettingConvenienceWidget` and the English Scoreboard/Settings help. Both `ScoreBoard/btnViewBattleInfo` and `PanelBtn/MenuBtn` specify a 200 ms hold and a 500 ms double-tap window. None of the three toggles is preselected in this prefab, so the browser defaults to Single Tap. The gear comes from the active menu button. The separate pause button is inactive. The browser adapts the top shade, spacing and text size to the available width.
+
+### Teammate portraits
+
+`tools/battle_info.py` verifies the four adjacent 40 × 46 slots in `Form_Battle` and follows the widget references in `HeroInfoElement`. It converts the portrait, health strip, selection ring, ultimate indicators and timer anchors to boxes measured from the top left of a slot. The 34 × 6 health border extends two units below the slot. Keep that clearance when positioning announcements.
+
+The prefab specifies horizontal health fill, vertical ultimate fill, green cooldown text and two revival text colors. Using the white timer for Sage’s Sanctuary, showing the green timer during cooldown and draining the fill during a follow-up are browser choices. The prefab alone does not establish those conditions.
+
+### Touch layout editor
+
+`tools/layout_controls.py` checks the click events on ten skill slots, the separate Attack slot, the reset and copy actions, and the English instructions in 12.1.1.10. It follows the `Form_SkillButtonCustom` references into the Settings and Common atlases for the gold selection ring, cyan highlight and exchange arrow. The tenth slot has a blank image in place of the arrow.
+
+The first slot’s `swapSuc` effect supplies the scale, material references, size curves, color tracks and burst limits. The browser samples the two glows, ring and eleven stars once for both buttons. The detached textures are visual matches. The browser approximates the cone projection, damping and additive blending. Reduced motion and Low graphics skip the burst.
+
+## Resource preparation
+
+The commands below build the local catalogue and regenerate terrain, navigation, action and attack records. They write to the working tree.
+
+```sh
+.work/env/bin/python tools/unpack.py HonorOfKings-12.1.1.10-EN.apk
+.work/env/bin/python tools/catalog.py
+.work/env/bin/python tools/terrain.py
+.work/env/bin/python tools/navigation.py
+.work/env/bin/python tools/skill_actions.py
+node tools/shot-origins.mjs
+```
+
+## Terrain, motion and roster checks
+
+After terrain export, run `node tools/bake-terrain.cjs` with Playwright and Chrome installed. It renders the static APK scene at the battle camera angle into two WebP files using local assets and SwiftShader. A separate pass writes the visible surface height to `terrain/heights.bin` at 12 samples per world unit. Each byte stores the height multiplied by 32 plus 64. The pass preserves the shader cutouts and skips antialiasing so a cliff edge keeps its actual depth. Run with `--check` to compare bytes on the same Chrome version.
+
+The local server sends a compact representation of a motion when the client requests it. `server-motion.js` stores each channel as differences between successive frames. It keeps negative zero and falls back to the exported JSON when a value cannot be represented exactly. JSON remains the source for export checks and works on a static host. [Compare the two loading paths](testing.md#match-loading) after changing the encoder or loader.
+
+After cataloging, run `.work/env/bin/python tools/hero_motion.py` to compare all 365 exported hero clips to the APK. The check reads the Animation and Animator components for 21 heroes and Devara’s Legacy form, follows controller references by object ID and re-decodes 18,958 samples. It also checks the source hashes, skeletons and exported transition times. An unassigned clip or a mismatched export fails the check.
+
+The full audit also checks the stop times for all 604 actor clips in `tools/clips.json`. Each compressed track has a sample beyond its recorded end. The raw JSON keeps that sample for comparison. The browser and weapon sampling tool use the inclusive last frame in `web/assets/actor-frames.js`. For instance, Hou Yi runs through frames 0 to 22 in 22 intervals at 30 fps. After changing motion data, run `.work/env/bin/python tools/hero_motion.py --sync` and then `node tools/shot-origins.mjs`.
+
+For one hero, use `.work/env/bin/python tools/hero_motion.py --hero 537`. Review the report in `.work/hero-motion-537.json`. It shows controller speeds, conditional transitions, automatic exits, channels without matching rig objects and skin bones without explicit tracks. The full report is `.work/hero-motion.json`. Export parity only covers the tracks that bind to the selected model. The audit records 3,193 unmatched transform channels across 365 clips. Bones without keys inherit motion from parents or use their base pose. A controller condition alone does not tell us when the game sends that event.
+
+Run `node --test tests/battle-clips.test.js` to check usage in the client. The battle and hero selection screens share the same skill sequences. All 365 exported motions have a loading path. There are 320 required battle clips across all heroes and forms. Only the heroes in the current match need those files. Extra gestures and optional idle variations can load later.
+
+After confirming assignments in `tools/clips.json`, add `--sync` to refresh the changed clips and source records. The four controller records for Garuda, Arthur, Devara and Ying are checked together. A normal audit leaves browser assets untouched. To update an older index, rerun `.work/env/bin/python tools/catalog.py` once so it includes AnimatorController objects.
+
+Run `.work/env/bin/python tools/roster.py` after export to check hero skeletons against mesh bind poses and compare the exported idle, run, first two attacks, stun and defeat clips against fresh decodes. For 12.1.1.10 the catalog contains 2,534 meshes, including 207 with bind poses. All 21 playable heroes pass. The report flags six more mesh names with numeric prefixes outside the playable roster. Those names alone do not establish an additional playable hero. No complete additional rig and animation set was identified.
+
+The audit also searches for the `Bip` bone names present in all 21 playable skeletons, independently of mesh filenames. Of 70 matching prefabs, 37 have rig assignments in the exporter. The remaining 33 include 21 field units, nine variants of existing heroes and three with no linked mesh. The latter are `Dummy_red_hero`, `Dummy_blue_hero` and a snow variant of Overlord.
+
+A separate pass follows the 343 skinned renderers in 219 prefabs without filtering by name. Seventeen references are null. The others point to 202 distinct meshes. The report lists the 121 meshes found only outside the Bip prefabs, including weapons, map pieces and unit models. It also lists nine meshes with bind poses and no direct renderer link, including Ying’s alternate body and two A Gu Duo effect parts. These checks cover the assets in the supplied package. They cannot identify heroes that require a separate resource download.
+
+With `HonorOfKings-12.1.1.10-EN.apk` in the project root, the audit also reads the Unity files stored directly under `assets/bin/Data`. The four skinned renderers in `level4` have empty mesh references. For example, Zhaoyun has 37 bones but all five animation slots are empty. The 13 meshes outside the package databases are Unity defaults. There are no animation clips in those files.
+
+For audio, build [ww2ogg](https://github.com/hcs64/ww2ogg) and run `.work/env/bin/python tools/audio.py /path/to/ww2ogg-directory`. The directory must contain the executable and packed_codebooks_aoTuV_603.bin. The exporter checks each named Wwise event against the sound bank and records media IDs, original clip hashes and sample counts in web/assets/audio/sources.json.
+
+The unpacker walks the APK's paired package databases and decompresses segmented LZ4 payloads. The catalog records Unity object types, names, source files, path IDs and byte ranges in `.work/index`. Exported assets retain their source keys and SHA-256 hashes in `web/assets/sources.json`. Streamed textures are associated visually, so texture bindings are provisional. The APK and raw extraction cache stay outside the web server.
+
+For named field inspection run `.work/env/bin/python tools/apk_fields.py`. The APK stores 950 Unity type trees in a separate database, including 870 MonoBehaviour layouts. The reader matches the serialized type of each component, caches its layout and requires the entire record to decode. Run `.work/env/bin/python tools/apk_fields.py 510487f86361368d --fields m_Text` to locate menu labels by hierarchy path, or `.work/env/bin/python tools/apk_fields.py a79818fd1558dd54 --fields m_RenderMode m_LengthScale` to inspect the strike emitters. These layouts describe serialized fields. They do not identify detached pixel streams.
+
+## Sound effects and hero voices
+
+Web Audio starts on user interaction and loads individual clips on demand. The 234 effect recordings include tower shots, impacts, shields, destruction and healing, river bosses, nine common skills, UI feedback, gold, match entry, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po, Ying, Garuda and Devara. Angela uses events labeled MeiLin in the package. This association is provisional. No replacement sounds are synthesized for missing events. For 56 effect events the browser rotates through multiple recordings from the same APK sound container. The order is deterministic and independent of combat rolls. At most eight sounds play concurrently.
+
+The player hears the APK’s `Play_ingame_gold_hero_bonus` recording on First Blood, a bounty above the normal reward for the victim’s level or a kill with a contribution bonus. Standard kills and assists retain their own cues. The APK names both hero reward events. The payout thresholds used to choose between them are browser estimates. When the first touch starts audio, a decoded cue can wait up to half a second for playback to become available. Leaving the screen or muting cancels it.
+
+The English bank `1faa845aede6da1c` supplies eleven spoken announcements and seven companion effects. The exporter follows Wwise play actions to both embedded media and separate streams in the APK package table. The Defeat hit and the local Assemble command use streams. The result banner plays two effects for either outcome. The Defeat voice starts 300 ms after its effects. Mix levels are browser choices. Skip and reduced motion play the result once. **Settings → Audio → Battle announcer** controls the spoken lines independently of hero voices and battle effects.
+
+5v5 matches use two more English recordings from the APK’s training bank for the first minion wave and enemy tower destruction. The timing is inferred. Commands and urgent warnings take priority. Attack, Retreat and Assemble each have separate lines for a marker and for a call at your feet. Caution uses the warning sound. Allied defenses under fire share a ten-second warning interval, with immediate escalation to high ground or crystal. The English spoken warnings for these two targets follow the recordings, since the bank labels appear reversed. The browser gives the crystal priority over commands and pauses hero chatter during spoken calls. Run `node tests/live-calls.cjs` to check desktop and touch playback.
+
+Open **How to play → Battle guide** in the lobby or hero picker to turn on 5v5 coaching. The same switch is in **Settings → Battle** and the pause menu. It starts off. Six expandable sections cover controls, the map, jungle objectives, heroes, draft and practice. Controls reflect your saved key layout.
+
+During a 5v5 match, the guide can highlight a purchase, movement control, skill upgrade, Recovery or Recall. Watch the caption above your hero. The tower warning changes when the tower locks onto you. The guide checks for allied minions before recommending a siege. Each lesson appears at most once per match. A normal match notice takes precedence and the guide stays off in Practice. Set Battle announcer volume to zero to keep visual hints without speech.
+
+The 19 English lessons use streams from `b9f049458b505a05`, `fb2f059d498df071` and `dad891bfe88ab8df` in APK 12.1.1.10. The triggers, short captions and menu layout are specific to the browser build. Run `node tests/battle-guide.cjs` with the server running to check the menu, speech, desktop and touch controls and removal of completed hints.
+
+The browser uses 103 English hero voice clips from the supplied APK for Lian Po, Hou Yi, Angela, Ying, Garuda and Devara. The hero picker rotates three lines each for Lian Po, Hou Yi and Angela. These three unnamed events from bank `7ac6c92ce83e7cb8` each share recordings with the corresponding individual hero bank. Their use as selection lines is inferred. Another 20 combat events rotate through two to five takes verified against Wwise random containers. In battle, only the player’s hero speaks. Available lines vary by hero. Ying has first movement and multi-kill lines, Garuda can speak on both stages of his ultimate, and Devara switches skill lines when transformed. The browser prioritizes kill and death lines over routine casts. The mapping of TP to a completed portal trip is provisional. **Hero voices** in Settings mutes these lines independently. **Game audio** mutes both voices and effects. Run `node tests/voices.cjs` to check playback and saved preferences.
+
+Ying has purchase dialogue for Boots of Speed, Resistance Boots, Calm Boots, Ruby, Sapphire, Spell Tome, Swiftstrike Lance, Axe of Torment, Destiny, Overlord’s Might, Blazing Cape and Frostscar’s Embrace. The item matches use the Wwise event names and spoken lines. Spell Tome rotates four takes. Only completed purchases while alive can play these lines. If Ying buys several items while speaking about a purchase, the latest distinct item with dialogue gets one follow-up line. Combat lines and announcements take priority and clear the pending line. Run `node tests/ying-shop.cjs` for Quick Buy, Equipment and Auto-buy.
+
+Ying, Angela, Lian Po and Devara use separate impact sounds on selected attacks and skills. Azure and Crimson Golems, Tyrant and Overlord have contact cues. A hit that consumes a shield can still be heard. Misses and hidden targets skip the new contact sounds. The browser groups simultaneous impacts and spaces out repeated beam sounds. Devara’s attacks and previews distinguish melee, ranged, enhanced and Legacy stances. The timing and assignments of J, D and S events to these states are inferred. Crystal destruction starts `Play_JiDi_Dead` at the same offset as the model animation. Skipping the sequence stops the clip. Run `node tests/destruction.cjs` and `node tests/audio.cjs` for playback checks.
+
+See [browser checks](testing.md#browser-checks) for input, audio, graphics and match tests.

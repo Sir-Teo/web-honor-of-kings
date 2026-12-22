@@ -273,6 +273,9 @@ test('movement resumes after release while the basic attack still waits for reco
     assert.equal(u.hits??0,0)
     step(Math.ceil(recovery*30)-ticks-1)
     g.attack(u,e)
+    assert.ok(g.shots[0].launch)
+    assert.equal(u.hits,0)
+    step(6)
     assert.equal(u.hits,1)
   }
 })

@@ -1,16 +1,17 @@
 import {volleyRecovery} from './garuda-motion.js'
 import {beamRemaining} from './beam.js'
-import {starburn} from './starburn.js'
+import {starburn,starMode} from './ying-timing.js'
 
 // Fraction of the current follow-up that remains, measured in match time.
 export function recastFraction(u,t){
-  const remaining=(start,end)=>t>=start&&t<end?(end-t)/(end-start):0
   switch(u.hero.id){
     case 538:{
-      const s=u.star
-      if(!s)return 0
-      // Returning to the origin replaces Spin with a fresh Sweep window.
-      return t<s.returnAt?remaining(s.start+starburn.recast,s.returnAt):remaining(s.returnAt,s.until)
+      const s=u.star,mode=starMode(s,t)
+      if(!mode)return 0
+      const swap=s.start+starburn.back
+      const begin=mode==='circle'?s.start+starburn.windup:swap
+      const end=mode==='circle'?swap:s.until
+      return Math.min(1,(end-t)/(end-begin))
     }
     case 142:return beamRemaining(u,t)
     case 110:{
@@ -21,4 +22,15 @@ export function recastFraction(u,t){
     }
     default:return 0
   }
+}
+
+// The input buffer must remember which action was released. Spin and
+// Sweep are both free, but have different origins and targeting rules.
+export function recastMode(u,i,t){
+  const id=u.hero.id
+  if(id===537&&i<2&&u.ranks[i]&&u.cd[i]>t&&u.resolve===6&&!u.lightningDash&&!(u.rising>t))return 'free'
+  if(i!==2)return
+  if(id===538)return starMode(u.star,t)
+  if(id===142&&beamRemaining(u,t)>0)return 'stop'
+  if(id===110&&recastFraction(u,t)>0)return 'burst'
 }

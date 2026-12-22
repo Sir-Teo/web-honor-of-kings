@@ -1,3 +1,4 @@
+import {tickRate} from './match-clock.js'
 import {groundRun,runSeconds} from './locomotion.js'
 
 // APK hand positions are relative to the model, not the terrain plane.
@@ -24,6 +25,15 @@ export function aimShot(u,at){
     m.first=Math.min(m.first??at,at)
   }
   return yaw
+}
+
+// A held button re-evaluates candidates every tick. The strike already in
+// progress keeps its own recipient through the final release sample. A
+// directional barrage has no locked victim once the lane has been chosen.
+export function striking(u,t){
+  const m=u.swingMotion
+  return !!m&&m.strafe==null&&m.start===u.attackAt&&m.action===u.action&&
+    !(u.stun>t)&&(t<m.contact||t-m.contact<1/tickRate&&(m.landed===t||m.fired===t))
 }
 
 export function confirmShot(u,at,t){
@@ -65,7 +75,6 @@ export function cancelBasicWindup(g,u){
     })
   }
   if(!cancelled)return
-  if(u.hero.id===152||u.hero.id===112)u.hits--
   if(m.released==null)u.lastStrike=null
   u.swingMotion=null
 }

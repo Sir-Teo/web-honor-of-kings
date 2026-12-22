@@ -91,7 +91,7 @@ export function advanceHalberd(u,t){
   u.y=from.y+(to.y-from.y)*progress
   if(t+1e-8>=start+landing){
     Object.assign(u,to)
-    u.sweepLandedAt=start+leapDuration
+    u.walkFrom=start+leapDuration
     u.halberd=null
     land()
   }

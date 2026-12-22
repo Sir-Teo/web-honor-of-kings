@@ -96,6 +96,41 @@ test('only a completed purchase plays an item line, and combat takes priority',a
     assert.equal(lineFor(105,event),undefined)
   }
 })
+test('rapid upgrades keep only the latest purchase until interruption, mute or exit',async()=>{
+  const settings={sound:true,voices:true},heard=[]
+  const say=speaker(538,settings,(key,level,signal)=>{
+    const node=new EventTarget()
+    heard.push({key,node,signal})
+    return node
+  })
+  const end=voice=>voice.node.dispatchEvent(new Event('ended'))
+  await say('buy-1411')
+  await say('buy-1311')
+  await say('buy-1423')
+  assert.equal(heard.length,1)
+  end(heard[0])
+  await Promise.resolve()
+  assert.equal(heard[1].key,'voice-538-buy-1423')
+  await say('buy-1411')
+  await say('q')
+  assert.ok(heard[1].signal.aborted)
+  end(heard[1])
+  end(heard[2])
+  assert.equal(heard.length,3)
+  for(const action of ['mute','exit','death']){
+    settings.voices=true
+    await say('buy-1411')
+    await say('buy-1423')
+    const count=heard.length
+    if(action==='mute')settings.voices=false
+    if(action==='exit')say.stop()
+    if(action==='death')await say('death')
+    end(heard.at(-1))
+    assert.equal(heard.length,count)
+    assert.equal(say.busy(),false)
+  }
+})
+
 test('Garuda speaks on a successful burst, death and return',()=>{
   const {g,p,heard}=match(110)
   assert.ok(g.cast(p,2))

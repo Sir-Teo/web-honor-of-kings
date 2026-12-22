@@ -1,5 +1,6 @@
 import {restore,dist} from './kits.js'
 
+export const activeCooldown=75
 const scale=u=>1+(u.level-1)/14
 export const tempestStacks=(u,t)=>u.tempestUntil>t?u.tempestCount:0
 export const gainTempest=count=>Math.min(5,count+1)

@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [name,slot,key,radius] of [['Devara',1,'e',2],['Hou Yi',2,'r',3.5],['Luban No.7',1,'e',2.5]]){
       for(const [width,height,hasTouch] of [[1280,720,false],[740,320,true],[320,568,true]]){
@@ -12,6 +12,7 @@ async function run(){
         p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
         p.setDefaultTimeout(8000)
         const press=s=>hasTouch?p.tap(s):p.click(s)
+        await p.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({targetInfo:true,target:'absolute'})))
         await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
         await press('#play')
         await press('.roster button:has-text("'+name+'")')
@@ -26,6 +27,8 @@ async function run(){
             window.distant=this.heroes[6]
             Object.assign(nearby,{x:this.player.hero.id===537?46:48,y:50,revealed:90})
             Object.assign(distant,{x:76,y:50,revealed:90})
+            // An easier kill off the shot line must never own its target panel.
+            Object.assign(this.heroes[7],{x:40,y:44,hp:1,revealed:90})
           }
           const proto=CanvasRenderingContext2D.prototype
           const {drawImage,clearRect}=proto
@@ -62,23 +65,33 @@ async function run(){
           await p.keyboard.down(key)
         }
         const local=name==='Devara'
+        const panel=async key=>{
+          await p.waitForFunction(key=>{
+            const panel=document.querySelector('#targetInfo')
+            return key?!panel.hidden&&panel.querySelector('.info-portrait img')?.alt===window[key].hero.name:panel.hidden
+          },key)
+        }
         // Enter the two-unit circle four units from the hero, then slow until 500 ms.
         const blastDistance=4+(.5-3.5/16)*2.5
         const check=()=>p.waitForFunction(([r,local,d])=>Math.abs(window.blast-r)<.001&&
           (local?window.mark===null&&Math.abs(window.pathLength-d)<.01&&!window.guide:
             window.mark===48&&window.guide?.red&&arc.length===4&&arc.every(n=>Math.abs(n-r*2.4)<.01)),[radius,local,blastDistance])
         await check()
+        await panel('nearby')
         if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
         if(local)await p.waitForFunction(()=>window.mark===null&&Math.abs(window.pathLength-6.9)<.01&&window.blast===2)
         else{
           await p.waitForFunction(()=>window.mark===76&&window.guide?.red&&guide.end>80&&guide.end<84)
+          await panel('distant')
           await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
           await p.waitForFunction(()=>window.mark===null&&window.blast===null&&window.guide?.red===false&&
             Math.abs(guide.end-144)<.01&&!arc.length)
         }
+        await panel(null)
         await p.evaluate(()=>nearby.revealed=90)
         await check()
+        await panel('nearby')
         if(hasTouch)await touch('touchCancel')
         else await p.keyboard.press('Escape')
         await p.waitForFunction(()=>!game.input.preview&&window.blast===null&&!window.guide&&!arc.length)

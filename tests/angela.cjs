@@ -1,7 +1,7 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -114,7 +114,9 @@ async function run(){
       await p.waitForFunction(()=>window.freeze&&!stage.getObjectByName('anqila_qiu01_RM').visible)
       assert.ok(await p.locator('.spell.s2').evaluate(b=>{
         const left=parseFloat(b.style.getPropertyValue('--recast'))
-        return left>0&&left<=100&&getComputedStyle(b,'::before').backgroundImage.includes('conic-gradient')
+        const ring=getComputedStyle(b,'::before')
+        return left>0&&left<=100&&ring.backgroundImage.includes('skill-recast.png')&&
+          ring.maskImage.includes('conic-gradient')&&ring.pointerEvents==='none'
       }))
       assert.ok(await p.evaluate(()=>{
         const u=game.player
@@ -168,6 +170,7 @@ async function run(){
       await p.evaluate(()=>{for(let n=0;n<76;n++)advance(1/30)})
       await p.waitForFunction(()=>!game.player.shield&&!stage.getObjectByName('anqila_qiu01_RM').visible)
       await press('#pause')
+      await press('.pauseMenu nav button:has-text("Skills")')
       assert.match(await p.innerText('.abilityList'),/per pulse/)
       await press('#resume')
       await p.evaluate(()=>{

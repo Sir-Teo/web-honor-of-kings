@@ -1,8 +1,8 @@
 const parts=require('../web/assets/luban-projectiles.json')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})

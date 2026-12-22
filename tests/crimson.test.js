@@ -55,12 +55,14 @@ for(const [id,buffs,stacks,distance] of [
     const {g,u,v,step}=fight(id,buffs,distance)
     const speed=g.walkSpeed(v)
     g.attack(u,v)
-    step(28)
+    const wildfire=id===538&&buffs.stacks===3
+    step(wildfire?30:28)
     assert.equal(v.burn?.owner===u,true)
     assert.equal(v.chillStacks,stacks)
     assert.ok(Math.abs(g.walkSpeed(v)-speed*(1-stacks*.15))<1e-6)
     assert.equal(v.burn.left,2)
-    assert.ok(v.burn.next>=1&&v.burn.next<1.9)
+    if(wildfire)assert.equal(v.burn.next,2)
+    else assert.ok(v.burn.next>=1&&v.burn.next<1.9)
   })
 }
 

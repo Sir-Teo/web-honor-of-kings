@@ -1,7 +1,7 @@
 """Lu Bu's basic attacks in the two mobile 12.1.1.10 quality tiers."""
 from struct import pack
 from zlib import crc32
-from export import Image, decode, json, out, source, sources, texture2ddecoder, UnityPy
+from export import Image, decode, out, source, sources, texture2ddecoder, UnityPy
 from effect_mesh import effect_geometry
 from level_up import particle_layer, size_keys
 

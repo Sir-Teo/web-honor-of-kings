@@ -1,0 +1,138 @@
+// A real attack press, with a deterministic render clock. Sample each side
+// of the release and recovery boundaries, including between 100 ms HUD draws.
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,hero,speed] of [
+      [1280,720,'Wang Zhaojun',0],[1280,720,'Luban No.7',0],[844,390,'Luban No.7',200],[390,844,'Luban No.7',0],[320,568,'Wang Zhaojun',200]
+    ]){
+      const touch=width<1000
+      const page=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const errors=[]
+      page.setDefaultTimeout(12000)
+      page.on('pageerror',e=>errors.push(e.message))
+      page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      if(width===320)await page.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
+      await page.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.advance){
+            ${require('./virtual-input.cjs')}
+            window.game=g
+            g.bot=g.defend=()=>{}
+            g.wave=Infinity
+            g.settings.autoAttack=false
+            Object.assign(g.player,{x:50,y:50,hits:g.player.hero.id===112?3:1})
+            g.player.bonus.speed=${speed}
+            window.foe=Object.assign(g.heroes[5],{x:56,y:50,revealed:100})
+            g.lockHero(foe)
+            window.advance=n=>frame(last+n*1000/30)
+          }`)
+        await route.fulfill({response,body})
+      })
+      const press=s=>touch?page.tap(s):page.click(s)
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("'+hero+'")')
+      await press('.confirm button')
+      await page.waitForSelector('#score time')
+      const attack=()=>touch?press('#attack'):page.keyboard.press('Space')
+      const step=n=>page.evaluate(n=>{
+        advance(n)
+        const b=document.querySelector('#attack'),u=game.player
+        const recharging=u.next>game.time+1e-8
+        if(b.classList.contains('recharging')!==recharging)throw Error('Stale attack ring at '+game.time)
+        const progress=b.style.getPropertyValue('--progress')
+        const expected=100*(game.time-u.attackAt)/(u.next-u.attackAt)
+        if(recharging?!(Math.abs(parseFloat(progress)-expected)<.01):!!progress)
+          throw Error('Incorrect attack ring at '+game.time+' '+progress+' / '+expected)
+        return {hot:b.classList.contains('empowered'),name:b.getAttribute('aria-label'),
+          effects:document.querySelector('#buffs').textContent,
+          left:Math.ceil((u.next-game.time-1e-8)*30),hits:u.hits,
+          released:game.shots.some(s=>s.u===u&&!s.launch)}
+      },n)
+      const waitForNext=async state=>{
+        while(state.left>1)state=await step(Math.min(6,state.left-1))
+        assert.equal(state.left,1)
+        await step(1)
+      }
+      const luban=hero==='Luban No.7',before=luban?3:1
+      const ready=luban?'Suppressive Fire':'Icicles ready'
+      await step(2)
+      await attack()
+      const start=await step(1)
+      assert.equal(start.hits,before)
+      assert.equal(start.hot,false)
+      await page.evaluate(()=>{foe.revealed=0;foe.hiddenUntil=game.time+.3})
+      const interrupted=await step(1)
+      assert.equal(interrupted.hits,before)
+      assert.equal(interrupted.hot,false)
+      assert.ok(!interrupted.effects.includes(ready))
+      await waitForNext(interrupted)
+      await page.evaluate(()=>{foe.revealed=100;game.lockHero(foe)})
+      await attack()
+      let state=await step(1)
+      for(let i=0;i<8&&!state.released;i++){
+        assert.equal(state.hits,before)
+        assert.equal(state.hot,false)
+        assert.ok(!state.effects.includes(ready))
+        state=await step(1)
+      }
+      assert.equal(state.released,true)
+      assert.equal(state.hits,before+1)
+      assert.equal(state.hot,true)
+      assert.equal(state.name,'Attack · '+(luban?ready:'Three icicles'))
+      assert.ok(state.effects.includes(ready),state.effects)
+      assert.equal(await page.evaluate(()=>{
+        const observer=new MutationObserver(()=>{})
+        observer.observe(document.querySelector('#attack'),{attributes:true,childList:true,subtree:true})
+        advance(0)
+        const count=observer.takeRecords().length
+        observer.disconnect()
+        return count
+      }),0)
+      await waitForNext(state)
+      await attack()
+      const used=await step(1)
+      assert.equal(used.hot,false)
+      assert.equal(used.name,'Attack')
+      assert.equal(used.hits,luban?0:3)
+      if(luban){
+        const timer=()=>page.getAttribute('[data-effect="barrage"]','data-timer')
+        assert.equal(await timer(),'')
+        await waitForNext(used)
+        assert.ok(await page.evaluate(()=>{
+          game.player.ranks[0]=1
+          return game.cast(game.player,0,{x:-1,y:0})
+        }))
+        assert.ok((await step(1)).hot)
+        assert.equal(await timer(),'5s')
+        // Four seconds after the cast, the charge still has exactly 1s.
+        for(let i=0;i<19;i++)await step(6)
+        const final=await step(5)
+        assert.equal(await timer(),'1s')
+        assert.ok(final.effects.includes('Suppressive Fire · 1s'))
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/luban-timer-'+width+'-'+(process.env.WEBKIT||0)+'.jpg'})
+        for(let i=0;i<4;i++)await step(6)
+        assert.ok((await step(5)).hot)
+        const expired=await step(1)
+        assert.equal(expired.hot,false)
+        assert.equal(expired.name,'Attack')
+        assert.ok(expired.effects.includes('Barrage 0/4'))
+        assert.equal(await timer(),'')
+      }
+      assert.deepEqual(errors,[])
+      console.log(width,height,hero,'interrupted attack, release, empowerment, stable HUD and recovery passed')
+      await page.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(err=>{console.error(err);process.exitCode=1})

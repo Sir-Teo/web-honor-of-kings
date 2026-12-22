@@ -2,6 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {statusList} from '../web/status-list.js'
+import {attackRate} from '../web/attack-speed.js'
+import {rangedTiming} from '../web/ranged.js'
+import {laneContacts} from '../web/lane-impact.js'
 
 const away={x:-1,y:0,distance:6}
 function setup(id){
@@ -58,7 +62,8 @@ test('cancelled ordinary shots do not advance the next barrage or triple icicle'
   for(const id of [112,152]){
     const {g,u,v}=setup(id)
     g.attack(u,v)
-    assert.equal(u.hits,1)
+    assert.ok(g.shots[0].launch)
+    assert.equal(u.hits,0)
     assert.ok(g.cast(u,0,away))
     assert.equal(u.hits,0)
     assert.equal(g.shots.length,0)
@@ -90,3 +95,72 @@ test('charged icicles still fire when a spell takes over the pose',()=>{
   assert.ok(v.hp<v.max)
   assert.equal(g.shots.length,0)
 })
+
+function readyLabel(g){
+  const luban=g.player.hero.id===112
+  const entry=statusList(g).find(x=>x.key===(luban?'barrage':'heart'))
+  return luban?/^Suppressive Fire · [1-5]s$/.test(entry.label):entry.label.includes('Icicles ready')
+}
+
+for(const [id,hits] of [[112,3],[152,1]]){
+  const name=heroes.find(h=>h.id===id).name
+  test(name+' only advances the basic counter when a projectile actually leaves',()=>{
+    for(const speed of [0,200])for(const stop of ['stun','conceal','untargetable','lost life','attacker replaced']){
+      const {g,u,v}=setup(id)
+      u.bonus={speed}
+      u.hits=hits
+      v.revealed=2
+      const delay=rangedTiming[id].release/(1000*attackRate(u,g.time))
+      const lane=g.add(1,'minion',{x:55,y:51},2500,0,0)
+      lane.stun=4
+      g.attack(u,v)
+      const deadline=u.next
+      assert.equal(g.shots.length,1)
+      assert.ok(Math.abs(g.shots[0].launch.at-delay)<1e-8)
+      g.tick(delay-.001)
+      assert.equal(u.hits,hits)
+      assert.equal(readyLabel(g),false)
+      if(stop==='stun')u.stun=g.time+.5
+      if(stop==='conceal')Object.assign(v,{revealed:0,hiddenUntil:1})
+      if(stop==='untargetable')v.untargetableUntil=g.time+.4
+      if(stop==='lost life')v.life++
+      if(stop==='attacker replaced')u.life++
+      g.tick(.002)
+      assert.equal(g.shots.length,0,stop)
+      assert.equal(u.next,deadline)
+      assert.equal(u.hits,hits)
+      assert.equal(readyLabel(g),false)
+      assert.equal(laneContacts(g,u,lane,5).at.length,1)
+    }
+  })
+
+  test(name+' release commits once at every speed and the next attack has three contacts',()=>{
+    for(const speed of [0,50,200]){
+      const {g,u,v}=setup(id)
+      u.bonus={speed}
+      u.hits=hits
+      v.revealed=10
+      g.attack(u,v)
+      const at=g.shots[0].launch.at
+      g.tick(at)
+      assert.equal(g.shots[0].launch,null)
+      assert.equal(u.hits,hits+1)
+      assert.equal(readyLabel(g),true)
+      const lane=g.add(1,'minion',{x:56,y:50},2500,0,0)
+      lane.stun=4
+      assert.equal(laneContacts(g,u,lane,6).at.length,3)
+      // Neither losing a released projectile nor an intervening stun
+      // can undo the basic attack. The third icicle must not count twice.
+      u.stun=at+.05
+      v.life++
+      while(g.time+1e-8<u.next)g.tick(1/30)
+      assert.equal(u.hits,hits+1)
+      g.attack(u,v)
+      assert.equal(u.action,'Atk3')
+      assert.equal(u.hits,id===112?0:3)
+      for(let i=0;i<10;i++)g.tick(1/30)
+      assert.equal(u.hits,id===112?0:3)
+      assert.equal(readyLabel(g),false)
+    }
+  })
+}

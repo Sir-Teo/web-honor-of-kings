@@ -88,7 +88,7 @@ async function main(){
     for(const [width,height] of [[1280,720],[740,320],[320,568],[390,844],[844,390],[1024,768],[568,320],[768,1024],[1366,768],[940,580]]){
       await p.setViewportSize({width,height})
       await p.waitForTimeout(140)
-      if(process.env.CAPTURE)await p.screenshot({path:process.env.BOW_CAPTURE+'replay'+width+'.jpg'})
+      if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/map-')+'replay'+width+'.jpg'})
       const overflow=await p.evaluate(()=>[...document.querySelectorAll('.results,.results nav,.report,.trackTools,.mapReplay')].filter(el=>el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2).map(el=>[el.className,el.scrollWidth,el.clientWidth,el.scrollHeight,el.clientHeight]))
       assert.deepEqual(overflow,[],width+' '+JSON.stringify(overflow))
     }

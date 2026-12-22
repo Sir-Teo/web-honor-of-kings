@@ -506,7 +506,7 @@ test('Wukong finishes idle skill poses without extending the next command lock',
     assert.ok(g.cast(u,slot,east))
     const m={clips,last:name}
     assert.equal(u.action,name)
-    assert.equal(u.busy,2+[.28,.264,.528][slot])
+    assert.equal(u.busy,2+[0,.264,.528][slot])
     assert.equal(monkeyPose(u,m,'Idle',2.4).name,name)
     assert.equal(monkeyPose(u,m,'Run',2.4),undefined)
     assert.equal(monkeyPose(u,m,'Idle',2+(clips[name].rows.length-1)/30+.001),undefined)
@@ -602,4 +602,68 @@ test('the empowered swing hits the long edge of its own box and releases walking
   g.time=.41
   g.walk(u,east,.11)
   assert.ok(Math.abs(u.x-50-.014*g.walkSpeed(u,east))<1e-7)
+})
+
+test('all three casts grant seven seconds of staff reach, including the last playable tick',()=>{
+  for(let i=0;i<3;i++){
+    const {g,u,v}=setup()
+    v.x=68
+    g.time=1/30
+    assert.ok(g.cast(u,i,east))
+    assert.equal(u.empowered,211/30)
+    for(let j=0;j<209;j++)g.tick(1/30)
+    v.x=u.x+6
+    assert.equal(g.attackReach(),7)
+    assert.equal(staffGuide(g).target,v)
+    g.tick(1/30)
+    assert.equal(g.time,211/30)
+    assert.equal(g.attackReach(),u.hero.range)
+    assert.equal(staffGuide(g),undefined)
+  }
+})
+
+test('Shroud immediately resets an ordinary windup and held Attack spends one charge on the next tick',()=>{
+  const {g,u,v}=setup()
+  v.x=52
+  g.attack(u,v)
+  assert.equal(g.shots.length,1)
+  g.tick(1/30)
+  assert.ok(g.cast(u,0))
+  assert.equal(g.shots.length,0)
+  assert.equal(u.busy,g.time)
+  assert.equal(u.next,g.time)
+  assert.equal(monkeyPose(u,{clips,last:'Idle',since:0},'Idle',g.time).name,'Spell1')
+  assert.equal(monkeyPose(u,{clips,last:'Run',since:.1},'Idle',.3),undefined)
+  g.input.attack=true
+  g.input.attackMode='basic'
+  g.tick(1/30)
+  assert.equal(u.attackAt,2/30)
+  assert.equal(u.action,'Atk4_2')
+  assert.equal(u.empowered,0)
+  assert.ok(u.shroud>g.time)
+  assert.equal(g.shots.length,1)
+  g.input.attack=false
+  for(let i=0;i<8;i++)g.tick(1/30)
+  assert.equal(v.hp,9000)
+  g.tick(1/30)
+  assert.ok(v.hp<9000)
+  assert.equal(u.staffCombo,1)
+})
+
+test('a second cast renews the staff without extending Shroud or stacking extra strikes',()=>{
+  const {g,u,v}=setup()
+  g.cast(u,0)
+  assert.equal(u.shroud,1.5)
+  assert.equal(u.shroudSpeed,1)
+  g.tick(6)
+  assert.ok(g.cast(u,2))
+  assert.equal(u.empowered,13)
+  assert.ok(u.shroud<=g.time)
+  g.tick(.5)
+  g.attack(u,v)
+  assert.equal(u.empowered,13)
+  g.tick(.05)
+  g.attack(u,v)
+  assert.equal(u.action,'Atk4_2')
+  assert.equal(u.empowered,0)
 })

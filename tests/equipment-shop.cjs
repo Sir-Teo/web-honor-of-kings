@@ -8,7 +8,12 @@ async function check(){
       const viewport={width,height}
       const page=await browser.newPage({viewport,hasTouch})
       page.setDefaultTimeout(12000)
-      const errors=[]
+      const errors=[],icons=new Set()
+      let beforeTerrain
+      page.on('request',r=>{
+        if(r.url().includes('/assets/items/'))icons.add(r.url())
+        if(r.url().endsWith('/terrain/scene.bin'))beforeTerrain??=icons.size
+      })
       page.on('pageerror',e=>errors.push(e.message))
       page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       const press=s=>hasTouch?page.tap(s):page.click(s)
@@ -37,7 +42,7 @@ async function check(){
         if(!portrait)assert.ok(bounds.available>90,JSON.stringify(bounds))
       }
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      async function open(){
+      async function open(first=false){
         await press('#play')
         await page.evaluate(async()=>{
           const {Match}=await import('./game.js'),tick=Match.prototype.tick
@@ -53,12 +58,22 @@ async function check(){
         })
         await press('.confirm button')
         await page.waitForSelector('#score b')
+        if(first){
+          await page.waitForSelector('#quick img')
+          assert.ok(beforeTerrain<=12,'Equipment queued ahead of the map '+beforeTerrain)
+        }
         if(hasTouch)await press('#shop')
         else await page.keyboard.press('b')
         await page.waitForSelector('.battleShop')
         await page.evaluate(()=>document.fonts.ready)
       }
-      await open()
+      await open(true)
+      const count=await page.evaluate(async()=>{
+        const {items}=await import('./equipment.js')
+        await Promise.all([...document.querySelectorAll('.goods img')].map(img=>img.decode()))
+        return items.length
+      })
+      assert.equal(icons.size,count,'opening All must load every catalog icon')
       await checkBounds(false)
       await press('.equipment nav button:has-text("Defense")')
       await inspect(1323)

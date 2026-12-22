@@ -619,6 +619,27 @@ test('a returning tower makes a Tremor bot pull back even after its target disap
   assert.ok(u.x<x)
 })
 
+test('ranged bots shoot visible defenders from outside the ring without following them in',()=>{
+  for(const kind of ['base','tower'])for(const id of [109,112]){
+    const {g,u,e,act}=duel(id,5)
+    const d=g.defenses.find(d=>d.team===1&&d.kind===kind&&(kind==='base'||d.tier===3))
+    for(const other of g.defenses)if(other!==d&&other.team===1)other.hp=0
+    Object.assign(d,{x:u.x+d.range+.6,y:u.y})
+    u.next=0
+    const start=u.x
+    assert.equal(siege(g,u,e),'wait')
+    act()
+    assert.ok(g.shots.some(s=>s.u===u&&s.v===e),kind+' '+u.hero.name)
+    for(let i=0;i<24;i++)g.tick(1/30)
+    assert.ok(e.hp<e.max)
+    assert.equal(d.focus??null,null)
+    assert.equal(u.x,start)
+    e.x=u.x+u.range+1
+    act()
+    assert.ok(u.x<=start)
+  }
+})
+
 test('a lane mage backs away from an active tower defender and resumes with cover',()=>{
   const {g,u,e,act}=duel(106,9)
   const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)

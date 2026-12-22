@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height] of [[844,390],[320,568],[740,320],[390,844],[1280,720]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width!==1280})
@@ -51,10 +51,21 @@ async function run(){
       await tap('#settings')
       await launch()
       await near(skill,origin)
-      await tap('[data-button=attack]')
+      // Changing only opacity must preserve responsive anchoring, the
+      // joystick activation zone and the smaller auxiliary hit circles.
+      for(const key of ['lastHit','attackTower','stick','attack']){
+        const button=p.locator('[data-button='+key+']')
+        const bounds=await button.boundingBox()
+        await button.tap()
+        await p.locator('[aria-label="Button opacity"]').press('Home')
+        assert.deepEqual(await button.boundingBox(),bounds,key+' moved on opacity change')
+        assert.equal(await button.evaluate(el=>el.classList.contains('positioned')),false,key)
+        assert.equal(await button.evaluate(el=>getComputedStyle(el).opacity),'0.4')
+      }
       await p.locator('[aria-label="Button size"]').press('End')
       assert.ok(await p.isVisible('.layoutTools .warning'))
       await tap('.restoreLayout')
+      await tap('.layoutConfirm .gold')
       if(width===844){
         await drag('[data-button=stick]',{x:width*.37,y:height*.6})
         await p.locator('[aria-label="Button size"]').press('Home')
@@ -80,7 +91,7 @@ async function run(){
       await capture('editor')
       assert.equal(await p.locator('.layoutTools').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
       await tap(apply)
-      if(width===844)await p.selectOption('[name=stickMode]','follow')
+      if(width===844)await p.locator('[name=stickMode]').press('Home')
       await tap('form.settings .gold')
       await p.reload()
       await tap('#play')
@@ -100,6 +111,9 @@ async function run(){
       })
       await tap('.confirm button')
       await p.waitForSelector('#score b')
+      const editorFiles=await p.evaluate(()=>performance.getEntriesByType('resource')
+        .map(r=>new URL(r.name).pathname).filter(path=>/\/layout-(editor|feedback|art|burst)\./.test(path)))
+      assert.deepEqual(editorFiles,[],'battle loaded the touch editor')
       await near('#common',before)
       await near('.spell.s0',aim)
       assert.equal(await p.locator('.spell.s0').evaluate(el=>getComputedStyle(el).opacity),'0.4')
@@ -148,6 +162,7 @@ async function run(){
       await tap('.pauseMenu nav button:nth-child(3)')
       await launch()
       await tap('.restoreLayout')
+      await tap('.layoutConfirm .gold')
       await tap(apply)
       await tap('#resume')
       await near('.spell.s0',origin)

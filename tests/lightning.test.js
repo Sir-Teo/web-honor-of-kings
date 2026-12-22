@@ -53,7 +53,7 @@ test('both Devara forms attach preview bolts to the striking hand and skip melee
   const {loadBody,animate,motion}=await import('../web/models.js')
   const {stageEffects}=await import('../web/stage-effects.js')
   const {thunderHands}=await import('../web/devara.js')
-  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:()=>JSON.parse(readFileSync('web/'+url))}))
+  t.mock.method(globalThis,'fetch',async url=>new Response(readFileSync('web/'+url)))
   t.mock.method(T.TextureLoader.prototype,'loadAsync',async()=>new T.Texture())
   const body=await loadBody(537)
   const draw=await stageEffects(body,537)

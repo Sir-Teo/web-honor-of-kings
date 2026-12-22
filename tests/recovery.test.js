@@ -15,6 +15,17 @@ function arena(id=142){
   return {g,p,e,cues,step}
 }
 
+test('Recall returns to the fountain on the last channel tick across a clock boundary',()=>{
+  const {g,p,step}=arena()
+  g.time=15155/30
+  assert.ok(g.toggleRecall(p))
+  step(209)
+  assert.equal(p.x,50)
+  step(1)
+  assert.equal(p.returnedAt,15365/30)
+  assert.equal(dist(p,p.spawn),0)
+})
+
 test('Recall clears movement orders, channels for seven seconds and returns to a healing fountain',()=>{
   const {g,p,step}=arena()
   g.order({x:60,y:50})

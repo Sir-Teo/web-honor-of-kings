@@ -1,6 +1,6 @@
 const groundPoint=require('./ground-point.cjs')
 const {groundAspect}=require('../web/terrain.js')
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function checkRing(p,width){
   await p.waitForSelector('.spell.s0.recharging')
@@ -26,7 +26,7 @@ async function checkRing(p,width){
   assert.ok(await p.isHidden('.spell.s0.recharging'))
 }
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+  const browser=await launchChrome()
   try{
     for(const [width,height] of [[844,390],[390,844],[320,568],[1350,720]]){
       const hasTouch=width<1000
@@ -52,6 +52,7 @@ async function main(){
         await p.mouse.move(...groundPoint(width,height,3,-2))
         await p.keyboard.press('q')
         await p.waitForSelector('.spell.s0.cool')
+        await p.waitForFunction(()=>game.scouts.length===1)
         const target=await p.evaluate(()=>game.scouts[0])
         assert.ok(Math.hypot(target.x-53,target.y-48)<.05)
         await checkRing(p,width)
@@ -73,6 +74,15 @@ async function main(){
         game.tick=()=>{}
         Object.assign(game.heroes[5],{x:54,y:50,revealed:100})
       })
+      // The preview is frozen between samples. Advance through Zhaojun's
+      // windup and recovery before checking the field or attempting a recast.
+      const settle=async()=>{
+        await p.evaluate(()=>{
+          for(let i=0;i<30&&game.player.busy>game.time;i++)
+            Object.getPrototypeOf(game).tick.call(game,1/30)
+        })
+        assert.ok(await p.evaluate(()=>game.scouts.length===1&&!game.input.preview))
+      }
       // The wheel is round in screen pixels. The same length should
       // set the same range on every heading, even on a tilted map.
       const diagonal={...a,x:a.x-19,y:a.y-19}
@@ -85,7 +95,7 @@ async function main(){
       assert.ok(Math.abs(Math.hypot(x,y)-1)<.001)
       assert.ok(Math.abs(amount-Math.hypot(19,19)/radiusAtStart)<.01)
       await touch('touchEnd')
-      await p.waitForFunction(()=>game.scouts.length===1&&!game.input.preview)
+      await settle()
       const landing=await p.evaluate(()=>game.scouts[0])
       assert.ok(Math.abs((landing.y-50)*groundAspect/(landing.x-50)-1)<.01)
       assert.ok(Math.abs(Math.hypot(landing.x-50,landing.y-50)-9*amount)<.01)
@@ -99,7 +109,7 @@ async function main(){
       await p.waitForFunction(()=>game.input.preview?.distance===5&&game.input.preview.y===-1)
       assert.ok(await p.isHidden('#skillWheel'))
       await touch('touchEnd')
-      await p.waitForFunction(()=>game.scouts.length===1&&!game.input.preview)
+      await settle()
       assert.deepEqual(await p.evaluate(()=>[game.scouts[0].x,game.scouts[0].y]),[50,45])
       await p.evaluate(()=>{
         const u=game.player
@@ -160,6 +170,7 @@ async function main(){
       assert.ok(fraction>0&&fraction<normal)
       await touch('touchEnd')
       await p.waitForSelector('.spell.s0.cool')
+      await p.waitForFunction(()=>game.scouts.length===1)
       assert.ok(await p.evaluate(f=>Math.abs(game.scouts[0].y-(50-f*9))<.01,fraction))
       assert.deepEqual(errors,[])
       await checkRing(p,width)

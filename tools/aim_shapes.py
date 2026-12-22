@@ -9,7 +9,7 @@ from level_up import gradient_keys
 from target_rings import indicator_material
 
 
-def project(mesh, atlas, size, center, scale, sector, degrees=180):
+def project(mesh, atlas, size, center, scale, sector, degrees=180, *, clamp=False):
     # Supersample the edges. The cone's +Y faces right in aim.js.
     w, h = size
     positions = np.array(mesh['position']).reshape(-1, 3)
@@ -21,7 +21,8 @@ def project(mesh, atlas, size, center, scale, sector, degrees=180):
         angle = np.arctan2(xy[:, 1], xy[:, 0])*degrees/180
         xy = r[:, None]*np.stack([np.cos(angle), np.sin(angle)], axis=1)
     coords = (xy*scale + center)*2
-    uv = np.array(mesh['uv']).reshape(-1, 2)*[256, -256] + [-.5, 255.5]
+    tw, th = atlas.size
+    uv = np.array(mesh['uv']).reshape(-1, 2)*[tw, -th] + [-.5, th-.5]
     alpha = np.array(mesh['rgba'])[3::4] if sector else np.ones(len(coords))
     tex = np.asarray(atlas)/255.
     pixels = np.zeros((h*2, w*2, 4))
@@ -46,7 +47,10 @@ def project(mesh, atlas, size, center, scale, sector, degrees=180):
         ds, dt = (s-i)[:, None], (t-j)[:, None]
 
         def line(row):
-            return tex[row%256, i%256]*(1-ds) + tex[row%256, (i+1)%256]*ds
+            if clamp:
+                r = np.clip(row, 0, th-1)
+                return tex[r, np.clip(i, 0, tw-1)]*(1-ds) + tex[r, np.clip(i+1, 0, tw-1)]*ds
+            return tex[row%th, i%tw]*(1-ds) + tex[row%th, (i+1)%tw]*ds
 
         color = line(j)*(1-dt) + line(j+1)*dt
         opacity = color[:, 3:] * ((alpha[tri] @ weights)[:, None])
@@ -57,7 +61,7 @@ def project(mesh, atlas, size, center, scale, sector, degrees=180):
     return Image.fromarray(np.rint(pixels*255).astype('uint8'))
 
 
-def export_aim_shapes():
+def export_aim_shapes(out=out, source=source, sources=sources):
     def read(name, key):
         return list(UnityPy.load(source('aim-shapes/'+name, key)).objects)
 
@@ -72,7 +76,7 @@ def export_aim_shapes():
     assert t.m_Name == 'YH_B2_02' and (t.m_Width, t.m_Height, t.m_TextureFormat) == (256, 256, 50)
     assert material.read().m_Name == 'yuan_van_02'
     # Visual match. This sheet aligns the rim, corner, center and pointer
-    # islands on all three meshes, including both Circle mobile tiers.
+    # islands on all four meshes, including both Circle mobile tiers.
     raw = source('aim-shapes/atlas', 'ccb1491e9eda777b')
     assert len(raw) == t.m_StreamData.size == 29584
     sheet = astc(raw, 256, 256, (6, 6)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
@@ -81,6 +85,7 @@ def export_aim_shapes():
     for shape, model, mesh_key, prefabs in [
         ('zone', 'YH_B2_01', '2f80a9d71dcef760', [('Circle_01A_LOD3', '2a77426b38c9d274'),
                                                 ('Circle_01A_LOD4', '99c250c6abbb5418')]),
+        ('sector90', 'JD_B2_90B', '986ed22fcaba768e', [('Sector_90A', '3cf92932ae3603fe')]),
         ('sector120', 'JD_B2_120', 'e153793193a64d32', [('Sector_120A', 'b9f598764b843da5')]),
         ('sector180', 'JD_B2_180', '027765b950bc7921', [('Sector_180', 'ad68d565df6bb775')]),
     ]:
@@ -121,3 +126,48 @@ def export_aim_shapes():
             shapes['sector200'] = dict(origin=pivot, radius=round(10*density))
     (out/'aim-style.js').write_text('export const aimStyle='+json.dumps(dict(mix=mix, shapes=shapes),
                                                                          separators=(',', ':'))+'\n')
+
+
+def check_aim_shapes(apk):
+    """Rebuild just the targeting sprites and compare decoded pixels and source links."""
+    from hashlib import sha256
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from skill_actions import Action, apk_actions
+
+    manifest = json.loads((out/'sources.json').read_text())
+    inputs = {k: v for k, v in manifest.items() if k.startswith('aim-shapes/')}
+    checked = {}
+
+    def read(name, key):
+        data = bytes(Action.archive[key])
+        checked[name] = dict(key=key, sha256=sha256(data).hexdigest())
+        return data
+
+    previous = Action.archive
+    try:
+        Action.archive = apk_actions(apk, {v['key'] for v in inputs.values()})
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            export_aim_shapes(folder, read, checked)
+            assert inputs.keys() <= checked.keys()
+            for key, value in checked.items():
+                assert manifest[key] == value, f'Stale source record for {key}'
+            for path in folder.iterdir():
+                expected = out/path.name
+                if path.suffix == '.png':
+                    with Image.open(path) as a, Image.open(expected) as b:
+                        assert a.size == b.size and a.mode == b.mode and a.tobytes() == b.tobytes(), expected
+                else:
+                    assert path.read_bytes() == expected.read_bytes(), expected
+    finally:
+        Action.archive = previous
+
+
+if __name__ == '__main__':
+    from argparse import ArgumentParser
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--apk', required=True)
+    parser.add_argument('--check', action='store_true', required=True)
+    check_aim_shapes(parser.parse_args().apk)
+    print('Verified the targeting circle, four sectors and their projection settings')

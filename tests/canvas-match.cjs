@@ -11,7 +11,15 @@ async function main(){
       p.setDefaultTimeout(15000)
       const press=selector=>touch?p.tap(selector):p.click(selector)
       const errors=[]
-      let requests=0
+      let requests=0,attempts=0,release
+      if(width===740){
+        const pending=new Promise(resolve=>release=resolve)
+        await p.route('**/assets/warrior1-run.json',async route=>{
+          if(++attempts===1)return route.abort()
+          await pending
+          return route.continue()
+        })
+      }
       p.on('request',r=>{if(r.url().endsWith('/terrain/heights.bin'))requests++})
       if(mode==='truncated')await p.route('**/terrain/heights.bin',r=>r.fulfill({body:Buffer.alloc(13)}))
       p.on('pageerror',e=>errors.push(e.message))
@@ -21,6 +29,7 @@ async function main(){
         const draw=CanvasRenderingContext2D.prototype.drawImage
         window.shadowDraws=0
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+          if(this.canvas.id==='overlay'&&image?.src?.endsWith('/notify-soldier-red.png'))window.redSoldier=true
           if(image?.dataset?.actor==='shadows'&&this.globalCompositeOperation==='multiply')window.shadowDraws++
           return draw.call(this,image,...args)
         }
@@ -63,7 +72,13 @@ async function main(){
         }
       })
       await press('.confirm button')
+      if(release){
+        try{
+          await p.waitForFunction(()=>window.redSoldier&&!painted.has(wave[2]))
+        }finally{release()}
+      }
       await p.waitForFunction(()=>window.game&&window.painted?.has(game.player)&&painted.has(enemy)&&painted.has(camp)&&wave.every(m=>painted.has(m)))
+      if(release)assert.equal(attempts,2,'one visible retry after the failed lane clip')
       const enabled=quality!=='eco'&&mode!=='off'
       assert.equal(requests,enabled?1:0)
       assert.equal(await p.evaluate(()=>shadowDraws>0),enabled)

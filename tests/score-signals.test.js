@@ -53,6 +53,14 @@ test('team messages use live ally cooldowns, ultimate states, health, respawns a
   check('hero',/40% HP/)
   a.hp=0;a.deadUntil=23.8
   check('hero',/Reviving in 6s/)
+  check('ult',/Ultimate · Revive 6s/)
+  a.sanctuary={x:a.x,y:a.y}
+  a.deadUntil=g.time+2
+  assert.match(signalBoard(g),/Ultimate · Revives here in 2s/)
+  assert.doesNotMatch(signalBoard(g),/undefined/)
+  check('ult',/Ultimate · Revives here in 2s/)
+  g.time+=1
+  check('ult',/Ultimate · Revives here in 1s/)
   a.bag=[1];a.gold=1000
   check('item0',/Iron Sword/)
   check('gold',/1,275 gold/)

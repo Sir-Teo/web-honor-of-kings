@@ -59,6 +59,8 @@ async function main(){
     await page.tap('.confirm button')
     await page.waitForSelector('#score b')
     await page.waitForFunction(()=>window.game?.audioView)
+    await page.waitForFunction(()=>played.some(d=>Math.abs(d-44095/24000)<.001))
+    assert.equal(await page.evaluate(()=>played.filter(d=>Math.abs(d-44095/24000)<.001).length),1)
     await page.evaluate(()=>{
       const ally=game.heroes[1]
       game.input.camera={x:50,y:50}
@@ -74,7 +76,7 @@ async function main(){
     await page.waitForFunction(()=>panners.some(node=>node.pan.value>.25))
     await page.evaluate(()=>game.input.camera=null)
     await page.tap('.spell.s0')
-    await page.waitForFunction(()=>played.some(d=>Math.abs(d-1.85)<.02))
+    await page.waitForFunction(()=>played.some(d=>Math.abs(d-44513/24000)<.001))
     const bonus=page.waitForResponse(r=>r.url().endsWith('/audio/kill-bonus.wav'))
     await page.evaluate(()=>{
       played.length=0

@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  const browser=await launchChrome({swiftshader:true})
   try{
     const p=await browser.newPage()
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

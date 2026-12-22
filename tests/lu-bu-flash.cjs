@@ -1,8 +1,8 @@
-const {chromium}=require('playwright')
+const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await chromium.launch({channel:'chrome',args:[process.env.CANVAS==='1'?'--disable-webgl':'--enable-unsafe-swiftshader']})
+  const browser=await launchChrome({canvas:process.env.CANVAS==='1'})
   try{
     for(const [width,height,touch] of [[1280,720,false],[844,390,true],[390,844,true]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:touch})

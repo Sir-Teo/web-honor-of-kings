@@ -17,6 +17,10 @@ test('Invincible Warrior uses the two Mokai controllers and original vertex tran
   }
   assert.deepEqual(coil.frames[0].slice(3,11),[.23529,.31379,.5,0,3,.3,0,8.74558])
   assert.ok(rise.frames[30][0]>5&&rise.frames[43][0]>7)
+  // The render switch uses clip time. The dense color track begins a
+  // frame later. Its first enabled sample is still fully transparent.
+  assert.equal(aura.frames[2][6],0)
+  assert.equal(aura.frames[3][6],.00758)
   assert.deepEqual(aura.frames.at(-1).slice(3,7),[.11029,.26369,1,.45014])
   assert.deepEqual(aura.scroll,[0,-7,3,-10])
   for(const part of [parts.coil,parts.rise,parts.pulse,parts.wind]){

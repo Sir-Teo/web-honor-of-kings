@@ -1,3 +1,4 @@
+const checkTerrainCancel=require('./check-terrain-cancel.cjs')
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
@@ -45,6 +46,11 @@ async function main(){
       await p.reload()
       await p.click('#history')
       await p.tap('.matchRow')
+      await p.tap('[data-panel="5"]')
+      // Switch tabs with a terrain response still outstanding. Closing the
+      // report must release the old field before the user opens a fresh one.
+      await checkTerrainCancel(p,flat?'heights.bin':'scene.bin',
+        ()=>p.tap('.trackView'),()=>p.tap('[data-panel="0"]'))
       await p.tap('[data-panel="5"]')
       const slider=p.locator('.trackTools input')
       const seek=t=>slider.evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},t)

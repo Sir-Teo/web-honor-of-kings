@@ -20,7 +20,7 @@ import {criticalStep,criticalMultiplier} from './attack-limits.js'
 export {criticalRate,criticalMultiplier} from './attack-limits.js'
 import {hammerDamage} from './wuyan.js'
 import {spearCount,spearHits,spearPower} from './ying.js'
-import {iceDamage} from './zhaojun.js'
+import {iceDamage,iciclesReady} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -101,7 +101,7 @@ export function forecastDamage(g,v,u,hp,between){
   }
   // Strafe rolls its weapon once. Devara's enhanced ranged strike
   // bypasses both primary hooks and the on-hit weapon roll.
-  const primary=!(id===112&&barrageReady(u)||id===537&&u.thunderHit>t&&!inPunchRange(u,v,t))
+  const primary=!(id===112&&barrageReady(u,t)||id===537&&u.thunderHit>t&&!inPunchRange(u,v,t))
   let contact=0
   const hit=(power,magic=false,secondary=false,arrows)=>{
     if(between){
@@ -151,7 +151,7 @@ function prediction(g,v,u,t,id,hit,apply,hp){
     }
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
-  if(id===112&&barrageReady(u)||id===152&&(u.hits||0)%3===2){
+  if(id===112&&barrageReady(u,t)||id===152&&iciclesReady(u)){
     const power=id===112?barragePower(u):iceDamage(u,60,.12)
     for(let i=0;i<3;i++)hit(power,id===152)
     return

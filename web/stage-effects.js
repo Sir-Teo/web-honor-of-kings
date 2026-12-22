@@ -1,6 +1,6 @@
 import {formationWarning} from './garuda-motion.js'
 import {spinStart,spinTicks} from './mech-timing.js'
-import {stormRelease,stormInterval,stormDuration,meteorHit,windWarning,windHit} from './qiao-timing.js'
+import {stormRelease,stormInterval,stormDuration,meteorHit,windHit} from './qiao-timing.js'
 import {windsDuration} from './traits.js'
 import {arc,lightningPools} from './lightning.js'
 import {thunderHands} from './devara.js'
@@ -13,6 +13,7 @@ import {swordFrame} from './kaizer-motion.js'
 import {punchPose} from './lian-po-effects.js'
 import {contactFrame,tempestPreviewDuration} from './kaizer.js'
 import {vaultPreviewDuration} from './wukong.js'
+import {starburn} from './ying-timing.js'
 import {weaponFraming,weaponPools,weaponStages} from './weapon-stage.js'
 import {fighterPools,fighterFraming,fighterStage} from './fighter-stage.js'
 import {rangedPools,rangedStage,rangedFraming} from './ranged-stage.js'
@@ -37,10 +38,8 @@ import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
 import {slamContact,spinInterval} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
-import {oakDuration,vaultDuration} from './yu-timing.js'
-import {oakBow,oakRelease} from './oak-bolt.js'
-import {oakSpeed} from './projectiles.js'
-import {shape} from './aim.js'
+import {oakDuration,oakPath,oakRelease,vaultLanding,vaultPreviewEnd} from './yu-timing.js'
+import {oakBow} from './oak-bolt.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
 const loaders={...weaponPools,...fighterPools,...melee,...rangedPools,106:(body,quality)=>qiaoPools(body,true,quality),118:timePools,184:songPools,109:dajiPools,114:mechPools,174:yuPools}
@@ -94,7 +93,9 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
   const base=Math.min(1,aspect*1.14)
   if(slot==null)return {zoom:base,rise:0}
   if(slot===2){
-    const amount=ramp(t*8)*ramp((vaultDuration-t)*3)
+    // Ease back in as she lands while leaving space for the last pair.
+    const settle=ramp((t-vaultLanding)*2.5)
+    const amount=ramp(t*8)*ramp((vaultPreviewEnd-t)*3)*(1-.42*settle*settle*(3-2*settle))
     return {zoom:base-(base-.53)*amount,rise:1.12*amount}
   }
   const amount=fade(t,slot===0?oakDuration:windsDuration)
@@ -175,18 +176,20 @@ export async function stageEffects(body,id,quality){
         return
       }
       pools.draw.release(age,hand,{x:0,y:0},0,rotation,.64,reduced?.matches)
-      const duration=shape({id},0).reach/oakSpeed,p=Math.min(1,age/duration)
+      if(age+1e-8<oakPath.delay)return
+      const travel=Math.max(0,age-oakPath.delay)
+      const duration=oakPath.distance/oakPath.speed,p=Math.min(1,travel/duration)
       // Freeze the release point while the firing hand recoils. Fit the
       // complete sweep to the menu camera without stretching its timing.
       const room=.84*camera.right/(camera.zoom*body.scale.y)-forward/1.25
       const k=(1-p)/1.25,distance=Math.min(.8+1.86*span,Math.max(.9,room))*p
       const head={x:-side*k,y:forward/1.25+distance,height:height*k+1.24*p}
       if(p===1){
-        pools.vault.impact(age-duration,head.x,head.y,rotation,reduced?.matches,.64)
+        pools.vault.impact(travel-duration,head.x,head.y,rotation,reduced?.matches,.64)
         return
       }
       point.set(0,0,1).applyQuaternion(rotation)
-      assets.oak(head,0,age,distance,.49,reduced?.matches,true,Math.atan2(point.x,point.y))
+      assets.oak(head,0,travel,distance,.49,reduced?.matches,true,Math.atan2(point.x,point.y))
       return
     }
     if(slot===1){
@@ -315,20 +318,10 @@ export async function stageEffects(body,id,quality){
     if(!steady)place('sound',span*Math.cos(4*t),.9+2*beat,.7,.62,Math.sin(2*Math.PI*beat),1.35,t)
   }
   function storm(slot,t,span,camera){
-    if(slot===1&&t<windWarning)return
-    if(slot===1&&t<windHit+1.5){
-      if(t<windHit){
-        place('warning',0,.13,.65,2*span*(windHit-t)/(windHit-windWarning),.9,-1.25,(t-windWarning)*4)
-      }else{
-        const age=t-windHit,k=fade(age,1.5)
-        const funnel=place('spiral',0,.1,.65,.15*span,.65*k,0,-age*6)
-        funnel.scale.y=.19*Math.sin(Math.PI*age/1.5)
-        place('wind',0,.19,.65,.44*span,k,0,age*6)
-      }
-    }
+    if(slot===1)return pools.wind.draw(t,0,.65,.41*span,false,reduced?.matches)
     t-=stormRelease
     if(slot!==2||t<0||t>=stormDuration)return
-    place('flower',0,.17,0,2.65*span,.7*fade(t,stormDuration),-1.3).rotateZ(t*.4)
+    place('flower',0,.17,0,2.65*span,.7*fade(t,stormDuration),-1.3).rotateZ(reduced?.matches?0:t*.4)
     const n=Math.floor(t/stormInterval),p=(t-n*stormInterval)/meteorHit,x=span*Math.cos(n*2.4)
     if(pools.meteor.strike){
       body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
@@ -404,7 +397,7 @@ export async function stageEffects(body,id,quality){
     }
     if(id===167&&powered)pools.power.attach(bone('Prop1'),reduced?.matches?0:elapsed)
     if(slot!=null&&t>=0){
-      if(id===538&&slot===2&&leftClips)pools.flurry.draw(t,0,0,0,.65)
+      if(id===538&&slot===2&&leftClips===1)pools.flurry.draw(t+starburn.windup-starburn.flurry,0,0,0,.65)
       if(id===117&&slot===0&&leftClips)pools.dash.draw(progress,0,.7,.15,0,.34)
       if(id===117&&slot===1)pools.hammerCharge.attach(bone('Prop1'),t,reduced?.matches)
       if(id===105&&slot===1)pools.magma.draw(t,null,reduced?.matches)
