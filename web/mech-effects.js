@@ -1,3 +1,4 @@
+import {spinStart} from './mech-timing.js'
 import * as T from './lib/three.module.min.js'
 import {loadImpact} from './mech-impact.js'
 import {inSight} from './vision.js'
@@ -31,7 +32,7 @@ export async function mechEffects(scene,game,camera){
       if(u.mechJump)pools.skills.warning(now-u.mechJump.start,u.mechJump,reduced)
       if(u.mechSpin){
         const {start,face}=u.mechSpin
-        pools.rotor.draw(now-start,displayPoint(u),Math.atan2(face.x,face.y),reduced)
+        pools.rotor.draw(now-start-spinStart,displayPoint(u),Math.atan2(face.x,face.y),reduced)
       }
     }
     for(const f of game.fx){

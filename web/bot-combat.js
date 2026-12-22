@@ -201,7 +201,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
   if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
-  if(id===114&&i&&d>5)return false
+  if(id===114&&i&&d>shape(u.hero,i).reach)return false
   if(id===117){
     if(i===1)return d<=shockAndAwe.reach+shockAndAwe.width
     if(i===2)return !!v.hero&&d<=shape(u.hero,i).reach

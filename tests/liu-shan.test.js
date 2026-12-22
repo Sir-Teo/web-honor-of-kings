@@ -16,11 +16,13 @@ function scene(){
   return {g,u,e,frames}
 }
 
-test('Overcharge speed falls over three seconds and the slam impacts on the 20th frame',()=>{
+test('Overcharge speed falls over three seconds and the slam hits on tick fifteen',()=>{
   const {g,u,e,frames}=scene()
   assert.equal(g.cooldown(u,0),7)
   g.cast(u,0)
   assert.equal(u.shield,1340)
+  assert.equal(u.slam,5.5)
+  assert.equal(u.busy,0)
   assert.equal(mechSpeed(u,0),1)
   assert.equal(mechSpeed(u,1.5),.5)
   assert.equal(mechSpeed(u,3),0)
@@ -28,7 +30,7 @@ test('Overcharge speed falls over three seconds and the slam impacts on the 20th
   g.attack(u,e)
   assert.equal(u.action,'Spell1_atk')
   assert.equal(u.slam,0)
-  frames(19)
+  frames(14)
   assert.equal(e.hp,e.max)
   frames(1)
   assert.ok(Math.abs(e.max-e.hp-(600+1.22*u.atk))<.001)
@@ -45,14 +47,16 @@ test('Overcharge speed falls over three seconds and the slam impacts on the 20th
   assert.equal(layers.dome.frames.at(-1)[4],0)
 })
 
-test('Robo Smash is a forward cone, checks positions on impact and respects spell blocks',()=>{
+test('Robo Smash uses a forward box, checks positions on impact and respects spell blocks',()=>{
   const {g,u,e,frames}=scene()
   const side=g.add(1,'minion',{x:51,y:54},2000,10,2)
-  const inside=g.add(1,'minion',{x:53,y:53},2000,10,2)
+  const inside=g.add(1,'minion',{x:53,y:51.4},2000,10,2)
   const rear=g.add(1,'minion',{x:49,y:50},2000,10,2)
   e.shroud=1
   g.cast(u,1,{x:1,y:0})
-  frames(14)
+  frames(8)
+  assert.equal(e.shroud,1)
+  frames(1)
   assert.equal(e.shroud,0)
   assert.equal(e.stun,0)
   assert.equal(inside.max-inside.hp,1180)
@@ -61,57 +65,78 @@ test('Robo Smash is a forward cone, checks positions on impact and respects spel
   assert.equal(side.hp,side.max)
 })
 
-test('Robo Smash selects units inside either edge of the 120 degree preview',()=>{
+test('Robo Smash rotates its 3 by 5 box around the cast point two units ahead',()=>{
   const {g,u,e}=scene()
-  for(const side of [-1,1])for(const [angle,radius,hit] of [[59,4.99,true],[61,4,false],[0,5.01,false]]){
-    const a=side*angle*Math.PI/180
-    e.x=u.x+Math.cos(a)*radius
-    e.y=u.y+Math.sin(a)*radius
-    assert.equal(mechTargets(g,u,1,{x:1,y:0}).includes(e),hit)
+  for(const face of [{x:1,y:0},{x:0,y:-1},{x:.6,y:.8}])for(const sign of [-1,1]){
+    for(const [forward,side,hit] of [[4.5,1.5,true],[4.49,1.49,true],[4.51,0,false],[3,1.51,false],[-.49,0,true],[-.51,0,false]]){
+      e.x=u.x+face.x*forward-face.y*sign*side
+      e.y=u.y+face.y*forward+face.x*sign*side
+      assert.equal(mechTargets(g,u,1,face).includes(e),hit)
+    }
   }
+})
+
+test('Overcharge outlasts the speed boost and slams 1.5 units ahead, independent of target motion',()=>{
+  const {g,u,e,frames}=scene()
+  g.cast(u,0)
+  frames(150)
+  assert.equal(mechSpeed(u,g.time),0)
+  g.attack(u,e)
+  assert.equal(u.mechJump.x,51.5)
+  const edge=g.add(1,'minion',{x:54.49,y:50},3000,0,1)
+  e.x=54.51
+  frames(15)
+  assert.ok(edge.hp<edge.max)
+  assert.equal(e.hp,e.max)
 })
 
 test('spin hits six times and slows once per second while Overcharge remains usable',()=>{
   const {g,u,e,frames}=scene()
   g.cast(u,2)
-  frames(15)
+  const outside=g.add(1,'minion',{x:54.01,y:50},9000,0,1)
+  frames(17)
+  assert.equal(e.hp,e.max)
+  frames(1)
   assert.equal(e.max-e.hp,870)
-  assert.ok(!e.mechSlow)
-  assert.ok(g.cast(u,0))
-  frames(15)
   assert.equal(e.mechRate,.3)
   assert.equal(e.mechSlow,g.time+.5)
+  assert.ok(g.cast(u,0))
+  frames(15)
   assert.equal(u.mechSpin.count,2)
-  frames(16)
-  assert.ok(e.mechSlow<g.time)
-  frames(44)
-  assert.equal(u.mechSpin,null)
-  assert.equal(e.max-e.hp,6*870)
+  assert.ok(e.mechSlow<=g.time)
+  frames(15)
   assert.ok(e.mechSlow>g.time)
   e.common='cleanse'
   assert.ok(g.useCommon(e))
   assert.equal(e.mechSlow,0)
+  frames(45)
+  assert.equal(e.max-e.hp,6*870)
+  assert.equal(outside.hp,outside.max)
+  assert.equal(u.mechSpin.count,6)
+  frames(15)
+  assert.equal(u.mechSpin,null)
+  assert.equal(e.max-e.hp,6*870)
 })
 
 test('Robo Smash keeps both sweeps through contact and lets the wind finish after the hit',()=>{
   const {g,u,frames}=scene()
   const {rate,layers}=skills.claw
   g.cast(u,1,{x:1,y:0})
-  frames(13)
+  frames(8)
   assert.ok(u.claw)
   frames(1)
   const hit=g.fx.find(f=>f.mech&&f.kind==='sector')
   assert.ok(Math.abs(hit.start-clawContact)<1e-6)
   const elapsed=clawContact-clawStart
-  const contact=Math.round(elapsed*rate)
+  const contact=Math.floor(elapsed*rate)
   for(const layer of Object.values(layers)){
     assert.ok(layer.frames[contact][7]>0)
     assert.equal(layer.frames.at(-1)[7],0)
   }
-  assert.equal(contact+Math.round(hit.duration*rate),layers.wind.frames.length-1)
+  assert.equal(Math.round((elapsed+hit.duration)*rate),layers.wind.frames.length-1)
 })
 
-test('each spinning hit starts one full APK pulse, including the sixth at the end of the cast',()=>{
+test('each spinning hit starts one full APK pulse, with no seventh hit during recovery',()=>{
   const {g,u,frames}=scene()
   const {rotor:{pulse}}=skills
   assert.equal(spinPulseDuration,(pulse.frames.length-1)/pulse.rate)
@@ -119,15 +144,15 @@ test('each spinning hit starts one full APK pulse, including the sixth at the en
   const rings=()=>g.fx.filter(f=>f.kind==='ring'&&f.mech)
   g.cast(u,2)
   for(let i=1;i<=6;i++){
-    frames(14)
+    frames(i===1?17:14)
     assert.equal(rings().length,0)
     frames(1)
     assert.equal(rings().length,1)
-    assert.ok(Math.abs(rings()[0].start-i*.5)<1e-6)
+    assert.ok(Math.abs(rings()[0].start-(.6+(i-1)*.5))<1e-6)
     assert.equal(rings()[0].duration,spinPulseDuration)
   }
+  frames(15)
   assert.equal(u.mechSpin,null)
-  frames(14)
   assert.equal(rings().length,0)
 })
 
@@ -152,7 +177,7 @@ test('death clears pending mech attacks, movement bonuses and spin',()=>{
   assert.ok(!u.overcharge&&!u.slam&&!u.claw&&!u.mechSpin)
 })
 
-test('mech aiming excludes protected towers and rechecks the cone at contact',()=>{
+test('mech aiming excludes protected towers and rechecks the box at contact',()=>{
   const {g,u,e,frames}=scene(),face={x:1,y:0}
   const outer=g.defenses.find(v=>v.team&&v.tier===3)
   const inner=g.defenses.find(v=>v.team&&v.lane===outer.lane&&v.tier===2)

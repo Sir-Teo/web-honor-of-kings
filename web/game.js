@@ -995,7 +995,7 @@ export class Match{
     if(u.kind==='tower')this.cue(u,'tower-attack')
     if((u.hero&&u.hero.id!==537)||u.buff&&!u.wild)this.cue(u,(u.buff||u.hero.id)+'-attack')
     if(u.hero?.id===174)dryadAttack(this,u,v)
-    if(u.hero?.id===114&&u.slam>t)return slamMech(this,u,v)
+    if(u.hero?.id===114&&u.slam>t)return slamMech(this,u)
     if(u.hero?.id===112&&suppress(this,u,rate))return
     let power=basePower(u,t)
     if(u.hero?.id===110)return keenFeathers(this,u,power)

@@ -1,3 +1,4 @@
+import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {campPenalty} from './traits.js'
 import {crimsonDamage,crimsonSlow} from './crimson.js'
@@ -269,7 +270,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(id===114){
     timed('slam','Slam',skill(id,0))
     if(p.overcharge>t)add('overcharge','Speed +'+Math.ceil(100*mechSpeed(p,t))+'%',skill(id,0),p.overcharge)
-    if(p.mechSpin)add('mechSpin','Spin '+(p.mechSpin.start+3-t).toFixed(1)+'s',skill(id,2),p.mechSpin.start+3)
+    if(p.mechSpin)add('mechSpin','Spin '+(p.mechSpin.start+spinEnd-t).toFixed(1)+'s',skill(id,2),p.mechSpin.start+spinEnd)
   }
   if(id===117){
     if(p.hurricane)add('hurricane','Speed +'+Math.round(100*spinSpeed(p))+'% · Shield '+Math.ceil(p.spinBarrier||0),skill(id,2))

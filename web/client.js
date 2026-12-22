@@ -1,3 +1,4 @@
+import {mechPose,mechDurations} from './mech-timing.js'
 import {slamPose} from './wuyan.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {cardPicker} from './card-picker.js'
@@ -25,7 +26,7 @@ import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
-import {slamContact,slamDuration,spinDuration,spinPulseDuration} from './liu-shan.js'
+import {slamContact,slamDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
 import {kaizerCastTime,followTime} from './kaizer-motion.js'
 import {previewRush,previewSwing,cleaveElapsed,dianCastElapsed,dianDuration} from './dian-motion.js'
@@ -481,7 +482,8 @@ function draft(library=false,setup){
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
     const hammerCombo=pick.id===117&&skillSlot===0
-    const spinning=pick.id===114&&skillSlot===2
+    const mech=pick.id===114&&skillSlot!=null
+    const mechStrike=()=>mech&&(skillSlot===1?'Spell2':!skillSlot&&!followUps?.length?'Spell1_atk':null)
     const starCombo=pick.id===538&&skillSlot===2
     const yu=pick.id===174&&(skillSlot===0||skillSlot===2)
     const song=pick.id===184&&(skillSlot===0||skillSlot===2)
@@ -514,7 +516,8 @@ function draft(library=false,setup){
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
-        spinning?spinDuration:
+        mechStrike()?mechDurations[mechStrike()]:
+        mech&&skillSlot===2?mechDurations.Spell3:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?previewRush:previewSwing):
@@ -525,7 +528,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!spinning&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -533,8 +536,8 @@ function draft(library=false,setup){
       if(starCombo&&preview&&t<.15&&!document.hidden)sound('538-3')
     }
     // Frame the full axe or mech at the peak of each jump.
-    const jump=pick.id===114&&preview&&followUps?.length===0
-    const windup=pick.id===114&&preview&&followUps?.length===1
+    const jump=mech&&skillSlot===0&&preview&&followUps?.length===0
+    const windup=mech&&skillSlot===0&&preview&&followUps?.length===1
     const pull=jump?Math.min(1,Math.max(0,(1.2-t)*2)):windup?Math.min(1,Math.max(0,t*2-1.6)):0
     const aspect=camera.right/1.65
     const expanded=viewer.active()
@@ -617,7 +620,8 @@ function draft(library=false,setup){
     const clip=showing?preview:armored?armoredIdle:idle
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
-    let sampleTime=(song||spinning)&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    let sampleTime=song&&preview?progress*(clip.rows.length-1)/clip.rate:t
+    if(preview&&mechStrike())sampleTime=mechPose(mechStrike(),t,clip)
     if(valiant&&preview)sampleTime=chargePose(t,clip)
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
@@ -655,7 +659,6 @@ function draft(library=false,setup){
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
     const lingering=winds||starCombo||ice||slam||[166,118,106,109,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
-      spinning&&t<spinDuration+spinPulseDuration||
       pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)
     // Let the effect carry over to basic attack previews. Switching away

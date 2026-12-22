@@ -33,7 +33,7 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
-    const recovery=id===153?.3:id===129?[null,.39,.8][i]:id===123?[.966,.3][i]:id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    const recovery=id===114?(i?.4:0):id===153?.3:id===129?[null,.39,.8][i]:id===123?[.966,.3][i]:id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
     assert.equal(u.busy,recovery??(id===117?(i?.924:.264):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
@@ -41,6 +41,9 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     if(id===105){
       assert.equal(pose(.3).elapsed,27/30)
       assert.equal(pose(.5).elapsed,40/30)
+    }else if(id===114&&i===1){
+      assert.equal(duration,.8)
+      assert.equal(pose(.3).elapsed*clip.rate,14)
     }else if(id===117&&i===1){
       assert.equal(clip.rows.length,51)
       assert.equal(pose(.726).elapsed*clip.rate,21)
@@ -197,10 +200,10 @@ test('a step blends out Protecting Winds without ending the buff or restarting t
 test('Liu Shan keeps one charged cycle across turns and yields to the spin after casting',()=>{
   const {g,u,pose}=cast(114,0)
   g.input.move={x:-1,y:0}
-  for(let i=0;i<17;i++)g.tick(1/30)
+  for(let i=0;i<3;i++)g.tick(1/30)
   assert.equal(pose(g.time).base,'Spell1_run')
   assert.equal(pose(g.time,true).name,'Spell1_run')
-  for(let i=0;i<21;i++)g.tick(1/30)
+  for(let i=0;i<35;i++)g.tick(1/30)
   assert.equal(pose(g.time).name,'Spell1_run')
   assert.ok(Math.abs(pose(g.time).elapsed-12/30)<1e-7)
   g.input.move={x:0,y:0}
@@ -225,10 +228,12 @@ test('a slam can release into walking after contact and a new cast replaces its 
   const clip=playableClip(114,'Spell1_atk',JSON.parse(readFileSync(new URL('../web/assets/114-spell1_atk.json',import.meta.url))))
   const pose=()=>castPose(u,{clips:{Spell1_atk:clip}},u.action,g.time)
   g.input.move={x:0,y:1}
-  for(let i=0;i<19;i++)g.tick(1/30)
+  for(let i=0;i<14;i++)g.tick(1/30)
   assert.equal(u.moving,false)
   assert.equal(pose().yaw,Math.PI/2)
-  for(let i=0;i<6;i++)g.tick(1/30)
+  g.tick(1/30)
+  assert.ok(Math.abs(pose().elapsed*30-20)<1e-7)
+  for(let i=0;i<2;i++)g.tick(1/30)
   assert.equal(u.moving,true)
   assert.equal(pose().base,'Run')
   assert.ok(target.launchedUntil>g.time)

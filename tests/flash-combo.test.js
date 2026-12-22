@@ -32,9 +32,11 @@ for(const [id,i] of skills)test(heroes.find(h=>h.id===id).name+' skill '+(i+1)+'
   assert.deepEqual(g.input.preview,east)
   if(u.claw){
     const [area]=castAreas(g)
-    assert.equal(area.name,'sector120')
-    assert.equal(area.angle,0)
-    assert.equal(area.point.x,54)
+    assert.equal(area.name,'line')
+    assert.equal(area.angle,-Math.PI/2)
+    assert.equal(area.origin.x,54)
+    assert.deepEqual(area.point,{x:56,y:50})
+    assert.deepEqual([area.radius,area.depth],[1.5,2.5])
     assert.deepEqual(u.claw.face,north)
   }else{
     const line=flashLine(g)
@@ -159,13 +161,13 @@ for(const [id,i,key] of [[114,1,'claw'],[174,0,'oak']])test('replay restores '+k
   }
 })
 
-test('Robo Smash measures the preview radius and angle from the same landing point',()=>{
+test('Robo Smash measures the preview box and heading from the same landing point',()=>{
   const {g,u,e}=setup(114)
   const behind=Object.assign(g.heroes[6],{x:53,y:50})
   assert.ok(g.cast(u,1,north))
   Object.assign(g.input,{shape:shape(u.hero,3,'flash'),preview:east})
-  const [{point}]=castAreas(g)
-  const hits=mechTargets(g,u,1,point.face,point)
+  const [{origin}]=castAreas(g)
+  const hits=mechTargets(g,u,1,origin.face,origin)
   assert.ok(hits.includes(e)&&!hits.includes(behind))
   assert.ok(g.useCommon(u,east))
   for(let i=0;i<14;i++)g.tick(1/30)

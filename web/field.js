@@ -1,3 +1,4 @@
+import {mechPose,spinStart,spinRadius,slamRadius} from './mech-timing.js'
 import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
 import {beamOpening,beamEnding,beamPose} from './beam.js'
@@ -37,7 +38,7 @@ import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,doubleRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
-import {mechTargets,spinDuration} from './liu-shan.js'
+import {mechTargets} from './liu-shan.js'
 import {stormTargets} from './xiao-qiao.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
@@ -1029,9 +1030,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const age=frames.flight.time-u.busy+gaoRecovery[2]
           elapsed=a==='Spell3_1'?gaoCastElapsed(2,age,clip):gaoCastElapsed(3,age-strikeLaunch,clip)
         }
-        if(u.mechJump&&a==='Spell1_atk')elapsed=t-u.mechJump.start
-        if(u.claw&&a==='Spell2')elapsed=castTime-u.claw.start
-        if(u.mechSpin&&a==='Spell3')elapsed=(castTime-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/spinDuration
+        if(u.mechJump&&a==='Spell1_atk'&&clip)elapsed=mechPose(a,castTime-u.mechJump.start,clip)
+        if(u.claw&&a==='Spell2'&&clip)elapsed=mechPose(a,castTime-u.claw.start,clip)
+        if(u.mechSpin&&a==='Spell3')elapsed=castTime-u.mechSpin.start
         if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
         if(u.quake&&a==='Spell2'&&clip)elapsed=slamPose(castTime-u.quake.start,clip)
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*(clip.rows.length-1)/clip.rate/beamOpening
@@ -1553,8 +1554,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       }
       if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
-      if(u.mechSpin)ring(x,y,5*s,'#7af5ffae',1.5)
-      if(u.mechJump)ring(...screen(u.mechJump),3*s,'#ffda84aa',1.5)
+      if(u.mechSpin&&t>=u.mechSpin.start+spinStart)ring(x,y,spinRadius*s,'#7af5ffae',1.5)
+      if(u.mechJump)ring(...screen(u.mechJump),slamRadius*s,'#ffda84aa',1.5)
       if(!fx.arthur&&u.whirlUntil>t)ring(x,y,shape(u.hero,1).reach*s,'#ffdb8399',1.5)
       if((!fx.crystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if((!fx.crystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
@@ -2178,7 +2179,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),'#ffda72',3)
       }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
       if(player.hero.id===114){
-        const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.point
+        const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.origin
         const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
         if(slot)for(const e of mechTargets(game,player,slot,landing?.face||aim,landing||player)){
           if(!hidden.has(e))ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
@@ -2215,7 +2216,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const e=game.input.castTarget
         if(e)ring(...screen(e),2*s,'#ffda72',3)
       }
-      if(!indicator&&spec.kind!=='sector'&&spec.kind!=='area')
+      if(!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
         drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)
       if(game.input.collision&&collisionIcon.naturalWidth){
         const [x,y]=screen(game.input.collision)

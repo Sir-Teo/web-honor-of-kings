@@ -51,7 +51,7 @@ test('Robo Smash disables exposed towers, heals Liu Shan and respects tower orde
   for(const v of towers)Object.assign(v,{x:53,y:50})
   u.hp-=600
   g.cast(u,1,{x:1,y:0})
-  advance(13)
+  advance(8)
   assert.equal(u.hp,u.max-600)
   advance(1)
   assert.equal(u.hp,u.max-320)

@@ -21,12 +21,17 @@ test('area previews preserve placement, damage radii and inner bonuses across ev
         assert.equal(mark.name,'zone')
         assert.deepEqual(mark.point,areaLanding(g.player,s,v))
       }
+    }else if(s.kind==='box'){
+      assert.equal(marks.length,1)
+      const [{point,name,angle,radius,depth}]=marks
+      assert.deepEqual(point,{x:51.2,y:48.4})
+      assert.deepEqual([name,angle,radius,depth],['line',Math.atan2(v.y,v.x)-Math.PI/2,1.5,2.5])
     }else if(s.kind==='sector'){
       assert.equal(marks.length,1)
       assert.equal(marks[0].radius,s.reach)
       assert.equal(marks[0].point,g.player)
       assert.equal(marks[0].angle,Math.atan2(v.y,v.x))
-      assert.equal(marks[0].name,hero.id===114?'sector120':'sector200')
+      assert.equal(marks[0].name,'sector200')
     }else if(s.kind==='self'&&s.inner){
       assert.equal(marks[0].radius,s.inner)
       assert.equal(marks[0].point,g.player)

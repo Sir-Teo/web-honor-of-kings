@@ -1,3 +1,4 @@
+import {mechPose,mechDurations,empowerDuration} from './mech-timing.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {leapDuration,leapSequence,leapPose,halberdDuration,slashPose} from './lu-bu.js'
@@ -33,6 +34,7 @@ export function beginCastMotion(u,i,t,face){
   // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
+    id===114?mechDurations[u.action]||0:
     id===166&&i===2?excaliburDuration:
     id===109?dajiDuration[i]:
     id===106?qiaoDuration[i]:
@@ -68,7 +70,7 @@ function chargedPose(u,t,moving=u.moving){
     if(!moving&&u.charge>t)return {name:'Spell1_Idle'}
   }
   if(u.hero?.id===114&&u.slam>t)
-    return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+4-actorFrames[114].spell1_start/30)}
+    return {name:moving?'Spell1_run':'Spell1_idle',elapsed:Math.max(0,t-u.slam+empowerDuration-actorFrames[114].spell1_start/30)}
 }
 
 function recoveryPose(u,m,action,t,reduced,distance){
@@ -88,6 +90,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
   else if(u.hero.id===166&&cast.slot===2)elapsed=excaliburPose(age,clip)
   else if(u.hero.id===109)elapsed=dajiPose(cast.slot,age,clip)
+  else if(u.hero.id===114&&cast.duration)elapsed=mechPose(name,age,clip)
   else if(u.hero.id===117&&cast.slot===1)elapsed=slamPose(age,clip)
   else if(u.hero.id===123&&!cast.slot)elapsed=slashPose(age)
   else if(u.hero.id===152)elapsed=icePose(cast.slot,age,clip)

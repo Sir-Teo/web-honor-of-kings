@@ -1,5 +1,6 @@
 import {aimStyle} from './assets/aim-style.js'
-import {areaLanding,clawShape,indicators,paintFootprint,shape} from './aim.js'
+import {clawShape,ahead} from './mech-timing.js'
+import {areaLanding,indicators,paintFootprint,shape} from './aim.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {leapArea} from './dian-wei.js'
 import {leapDepth,leapWidth} from './dian-motion.js'
@@ -11,14 +12,19 @@ export function castAreas(g,displayPoint=u=>u){
   const {player:u,input:i}=g,{shape:spec,preview:v,castTarget:target}=i
   if(!u.hp||g.winner!=null||!v||!spec||i.cancel||i.castError||i.dashPath)return
   function sector(point,dir,skill,opacity=1){
-    return [{name:skill===clawShape?'sector120':'sector200',point,radius:skill.reach,
+    return [{name:'sector200',point,radius:skill.reach,
       angle:Math.atan2(dir.y,dir.x),opacity}]
   }
+  function smash(origin,face,opacity=1){
+    return [{name:'line',origin,point:ahead(origin,face,clawShape.offset),
+      radius:clawShape.width,depth:clawShape.depth,angle:Math.atan2(face.y,face.x)-Math.PI/2,opacity}]
+  }
+  if(spec===clawShape)return smash(displayPoint(u),v)
   if(spec.kind==='sector')return sector(displayPoint(u),v,spec)
   // Robo Smash turns with Flash. Lu Bu retains his original swing.
   if((u.halberdSlash||u.claw)&&spec===shape(u.hero,3,'flash')&&canUseCommon(g,u)){
     const point=flashLanding(u,v)
-    if(point&&u.claw)return sector(point,point.face,clawShape,.65)
+    if(point&&u.claw)return smash(point,point.face,.65)
     if(point&&u.halberdSlash.sweep)
       return [{name:'zone',point,radius:shape(u.hero,2).width,opacity:.65,angle:0}]
     if(point)return sector(point,u.halberdSlash.dir,shape(u.hero,0),.65)
@@ -59,14 +65,13 @@ function quad(name,image){
 export async function groundAim(scene,tex,active,player){
   const sprites={},meshes={}
   const names=['zone']
-  if(player.hero.id===129)names.push('line')
-  if(active.some(h=>h.id===114))names.push('sector120')
+  if(player.hero.id===129||player.hero.id===114)names.push('line')
   if(active.some(h=>h.id===123))names.push('sector200')
   await Promise.all(names.map(async name=>{
     const map=await tex('aim-'+name)
     const image=sprites[name]=map.image
     if(!scene)return
-    if(name==='sector120'&&player.hero.id!==114||name==='sector200'&&player.hero.id!==123)return
+    if(name==='sector200'&&player.hero.id!==123)return
     const geometry=quad(name,image)
     const count=name==='zone'?2:1
     for(let n=0;n<count;n++){

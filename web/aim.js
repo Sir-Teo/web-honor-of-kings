@@ -1,3 +1,4 @@
+import {clawShape,slamRadius,spinRadius} from './mech-timing.js'
 import {wukongActions} from './assets/wukong-actions.js'
 import {splitRadius,slingBox,slingDistance,strikeWidth,strikeReach,strikeFront} from './gao-motion.js'
 import {stompRadius,leapWidth} from './dian-motion.js'
@@ -26,7 +27,6 @@ const area=(width,reach=9)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
-export const clawShape={...sector(5),cosine:.5}
 const sunField=houYiActions.afterglow
 export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
   release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
@@ -44,7 +44,7 @@ const kits={
   106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
   109:[{...line(soulDistance,soulWidth),front:soulFront},self(charmReach),self(heartRadius)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
-  114:[self(3),clawShape,self(5)],
+  114:[self(slamRadius),clawShape,self(spinRadius)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
   123:[sector(slashReach),souleaterBox,{...area(arenaRadius),snap:destination}],
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
@@ -153,8 +153,11 @@ export function indicators(sprites){
       }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
-      if(spec.kind==='sector'){
-        paintFootprint(ctx,sprites,spec===clawShape?'sector120':'sector200',0,0,r)
+      if(spec.kind==='box'){
+        ctx.rotate(-Math.PI/2)
+        image('line',-1.5*w,spec.offset-spec.depth,3*w,spec.depth*2)
+      }else if(spec.kind==='sector'){
+        paintFootprint(ctx,sprites,'sector200',0,0,r)
       }else if(spec===kits[142][0]){
         const focus=fireFocus(aim)
         image('range',focus-w,-w,2*w,2*w)

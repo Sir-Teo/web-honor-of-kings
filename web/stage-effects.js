@@ -1,3 +1,4 @@
+import {spinStart,spinTicks} from './mech-timing.js'
 import {stormRelease,stormInterval,stormDuration,meteorHit,windWarning,windHit} from './qiao-timing.js'
 import {windsDuration} from './traits.js'
 import {arc,lightningPools} from './lightning.js'
@@ -34,7 +35,7 @@ import {noteRelease} from './note-trail.js'
 import {timeBomb,timeLapse} from './projectiles.js'
 import {timeRelease} from './sun-bin.js'
 import {mechPools} from './mech-effects.js'
-import {slamContact,spinDuration,spinInterval} from './liu-shan.js'
+import {slamContact,spinInterval} from './liu-shan.js'
 import {yuPools} from './yu-effects.js'
 import {oakDuration,vaultDuration} from './yu-timing.js'
 import {oakBow,oakRelease} from './oak-bolt.js'
@@ -203,9 +204,11 @@ export async function stageEffects(body,id,quality){
     }else if(slot===1){
       pools.skills.smash(t,null,null,reduced?.matches)
     }else{
-      pools.rotor.draw(t,null,0,reduced?.matches)
-      const tick=Math.min(spinDuration,Math.floor(t/spinInterval)*spinInterval)
-      if(tick)pools.pulse.draw(t-tick,null,camera,reduced?.matches)
+      const age=t-spinStart
+      if(age<0)return
+      pools.rotor.draw(age,null,0,reduced?.matches)
+      const tick=Math.floor((age+1e-8)/spinInterval)
+      if(tick<spinTicks)pools.pulse.draw(age-tick*spinInterval,null,camera,reduced?.matches)
     }
   }
   function clock(slot,t,span,camera){

@@ -1,7 +1,10 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {spinDuration} from './liu-shan.js'
+import {spinDuration,spinRadius} from './mech-timing.js'
+
+// At native scale the bright rim spans four map units from the mech.
+const battleScale=spinRadius/4
 
 export function transform(node){
   const m=new T.Object3D()
@@ -65,7 +68,7 @@ export async function loadRotor(scene,data,quality,loader){
     const motion=reduced?0:t
     if(point){
       base.position.set(point.x,0,point.y)
-      base.scale.set(-1.25,1.25,1.25)
+      base.scale.set(-battleScale,battleScale,battleScale)
     }else{
       base.position.set(0,0,0)
       base.scale.setScalar(.64)
@@ -119,7 +122,7 @@ export async function loadPulse(scene,data,quality,loader){
   const glow=light&&effectPool(scene,quad,light,{blending:T.AdditiveBlending,depthTest:false})
   function draw(age,p,camera,reduced){
     if(reduced||age<0||age*data.rate>=data.frames.length-1)return
-    const scale=p?1.25:.64
+    const scale=p?battleScale:.64
     const [size,v,opacity,gain,offset]=sample(data,age)
     const m=wave.take(Math.min(1,opacity*gain))
     m.position.set(p?.x??0,data.height*scale,p?.y??0)

@@ -92,7 +92,7 @@ test('Liu Shan claw and a hostile common spell expose the caster on contact only
   const {g,p,e,step}=ambush(114)
   e.x=46
   assert.ok(g.cast(p,1,{x:1,y:0}))
-  step(13)
+  step(8)
   assert.ok(g.concealed(p,1))
   step(1)
   assert.ok(e.stun>g.time)
