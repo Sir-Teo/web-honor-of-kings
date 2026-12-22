@@ -1985,7 +1985,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       ctx.restore()
     }
     for(const shot of frames.flight.shots){
-      if(shot.venom&&fx.contacts?.ready.has('venom'))continue
+      if(shot.venom&&fx.contacts?.ready.has('venom')||shot.quill&&fx.contacts?.ready.has('quill'))continue
       if(shot.laneType&&fx.lane)continue
       if(shot.towerAt!=null&&(fx.towers||frames.flight.time+1e-8<shot.flyAt))continue
       if(!inSight(game,shot,player.team))continue

@@ -122,7 +122,8 @@ async function run(){
           await check(at+.33,'Atk1','bear-swipe')
           await p.evaluate(()=>{game.time=monster.next;game.attack(monster,game.player)})
           await check(at+1.7,'Atk2')
-          await check(at+3,'Idle')
+          await check(at+3,'Atk2')
+          await check(at+3.1,'Idle')
         }
         if(id==='azure'){
           await p.evaluate(()=>game.attack(monster,game.player))
@@ -132,6 +133,9 @@ async function run(){
           await check(32.3,'Atk2','azure-atk2')
           await p.evaluate(()=>monster.stun=34)
           await check(33,'Stun')
+          await p.evaluate(()=>{game.time=34;game.attack(monster,game.player)})
+          await check(34.66,'Atk3','azure-slam')
+          assert.ok(Math.abs(await p.evaluate(()=>monster.monsterStrike.at)-34.66)<1e-8)
         }
         if(id==='overlord'||id==='tyrant'){
           await p.evaluate(async()=>{

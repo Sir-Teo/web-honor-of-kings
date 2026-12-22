@@ -6687,6 +6687,42 @@
     "key": "d147e166636fe88c",
     "sha256": "1a0387986fd1b2fe6ad58ed595175c237bd840647e187877ead9f89302fb7d2c"
   },
+  "boar-quill/mesh": {
+    "key": "fda7432b8ff491ed",
+    "sha256": "9d84ec8b7332b27c20c7bb6ac557d2fc6013d1752784bc7ad5bd7b904f72380f"
+  },
+  "boar-quill/texture": {
+    "key": "05b73de3b7a76aaf",
+    "sha256": "c20609f49e6367dc3439a423a26f7019f6272517bb37faf6de8b1783d0b35430"
+  },
+  "boar-quill/Big/material": {
+    "key": "b20c7e476087ed6e",
+    "sha256": "2738ead41ecb21b933efe9a81bc859e7f6704a264a490b408a783deb0208eddb"
+  },
+  "boar-quill/Big/LOD3": {
+    "key": "b547d4ccc7604d41",
+    "sha256": "c97e3beb9e8632416536c199b97680f6b1cbe2cfe7aee8562d9ce7f73839db5f"
+  },
+  "boar-quill/Big/LOD4": {
+    "key": "b517f6d9c7716319",
+    "sha256": "f58def1194faf3bfcd3092074d35ac29a11460ae1919cf24fc2186baf788b0f5"
+  },
+  "boar-quill/Small/material": {
+    "key": "1a8ba9634888722d",
+    "sha256": "fcee0a0fb2945795010575d713e0fa5cd5ff343c3f252e38ca5f59ef320ee7e1"
+  },
+  "boar-quill/Small/LOD3": {
+    "key": "235dc3211130019d",
+    "sha256": "3ccf7c38699b3f13df43d5c0c36e307af8d8626f76a0532fc17ee2006ee3be02"
+  },
+  "boar-quill/Small/LOD4": {
+    "key": "4b322f71b9482510",
+    "sha256": "cf12138be9b5b8998c5c44507e15c9d0a1251d01229708d54a47550fee178533"
+  },
+  "boar-quill/body": {
+    "key": "cc6fbb3d5e2fdab8",
+    "sha256": "247d0f266e5c06be0841e069b3d73605d7e86bebd60e0f92e1cdf9047567c181"
+  },
   "ranged/heart/Mesh": {
     "key": "297821ba5b64f6c1",
     "sha256": "2b8f733f1d3e789c58ec2bde780be381c785bcc8c87c256737b60ffef99930aa"

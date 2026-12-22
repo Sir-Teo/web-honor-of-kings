@@ -8,6 +8,7 @@ async function run(){
       [844,390,'standard','Arthur','lizard',.04,2,false],
       [740,320,'eco','Arthur','lizard',.04,2,true],
       [740,320,'eco','Arthur','boar',.04,1,true],
+      [1280,720,'high','Arthur','piglet',.04,1,false],
       [844,390,'standard','Arthur','sword',.04,1,false],
       [568,320,'eco','Arthur','valiant',.12,1,true],
       [1280,720,'high','Lian Po','punch',.14,1,false],
@@ -72,11 +73,12 @@ async function run(){
           if(keys.includes(174)&&this.settings.quality==='eco'&&!needed.includes('contact-punch.png'))needed.push('contact-punch.png')
           if(keys.includes(142)&&!needed.includes('contact-bolt.png'))needed.push('contact-bolt.png')
           if(key==='valiant')u.charge=10
-          if(key==='lizard'||key==='boar'){
+          const rangedCamp=['lizard','boar','piglet'].includes(key)
+          if(rangedCamp){
             const camp=this.camps.find(c=>c.buff===key)
             this.time=30
             this.golem(camp,0)
-            Object.assign(u,{x:camp.x+(key==='lizard'?5:2),y:camp.y})
+            Object.assign(u,{x:camp.x+(key==='lizard'?5:key==='piglet'?-4:4),y:camp.y})
             camp.aggro=u
             this.golem(camp,0)
             this.time=camp.monsterStrike.at
@@ -86,11 +88,26 @@ async function run(){
             for(let i=0;i<60&&!this.fx.some(f=>f.kind==='contact');i++)tick.call(this,1/60)
             window.hit=game.fx.find(f=>f.kind==='contact')
           }
-          window.bursts=(name=key)=>stage.children.filter(s=>s.name==='hit-contact-'+name&&s.visible)
-          if(key!=='lizard')advanceHit()
+          window.bursts=(name=key==='piglet'?'boar':key)=>stage.children.filter(s=>s.name==='hit-contact-'+name&&s.visible)
+          if(key==='boar'||key==='piglet')for(let i=0;i<3;i++)tick.call(this,1/30)
+          if(!rangedCamp)advanceHit()
         }
       },key)
       await press('.confirm button')
+      if(key==='boar'||key==='piglet'){
+        await page.waitForFunction(()=>window.stage&&stage.getObjectByName('ms_CPmj_WF_dxl_46')?.visible)
+        const model=await page.evaluate(()=>{
+          const mesh=stage.getObjectByName('ms_CPmj_WF_dxl_46')
+          return {scale:mesh.scale.toArray(),source:mesh.material.map.image.src,hits:bursts().length}
+        })
+        assert.deepEqual(model.scale,key==='boar'?[2.16,2.16,2.7]:[1.62,1.62,1.76])
+        assert.match(model.source,/boar-body.png$/)
+        assert.equal(model.hits,0)
+        assert.ok(await page.evaluate(()=>game.shots.some(s=>s.quill&&s.travel>1)))
+        if(process.env.BOW_CAPTURE)await page.screenshot({path:process.env.BOW_CAPTURE+key+'-flight.jpg'})
+        await page.evaluate(()=>advanceHit())
+        await page.waitForFunction(()=>!stage.getObjectByName('ms_CPmj_WF_dxl_46').visible)
+      }
       if(key==='lizard'){
         await page.waitForFunction(()=>window.stage&&window.bursts&&bursts('venom').length===1)
         assert.ok(await page.evaluate(()=>!bursts().length&&bursts('venom')[0].position.y>0))
@@ -118,7 +135,7 @@ async function run(){
       await page.emulateMedia({reducedMotion:'no-preference'})
       await seek(.5,0)
       await seek(age,count)
-      assert.equal(await page.evaluate(key=>stage.children.filter(s=>s.name==='hit-contact-'+key).length,key),count)
+      assert.equal(await page.evaluate(key=>stage.children.filter(s=>s.name==='hit-contact-'+key).length,key==='piglet'?'boar':key),count)
       await page.evaluate(()=>hit.p={x:96,y:4})
       await seek(age+.001,0)
       if(hero==='Lian Po'){

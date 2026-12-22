@@ -9,6 +9,12 @@ import {unitLight,unitReflection} from './assets/unit-light.js'
 import {heroMatcap} from './hero-reflection.js'
 
 const cache = new Map()
+// The projectile uses the same patch of the atlas as the adult's quills.
+export function boarSurface(){
+  const url='./assets/boar-body.png'
+  return cached(url,()=>new T.TextureLoader().loadAsync(url))
+}
+
 // Share successful and pending loads across previews and matches. A network
 // failure must leave the key available for the next attempt.
 function cached(key,load){
@@ -168,7 +174,7 @@ async function modelFactory(id,model,lit){
       }
       return data
     }),
-    new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
+    id==='boar'?boarSurface():new T.TextureLoader().loadAsync('./assets/'+(model==='falcon-detail'?model:id)+'-body.png'),
     id===193?new T.TextureLoader().loadAsync('./assets/193-suit.png'):null,
     id===110?new T.TextureLoader().loadAsync('./assets/110-wings.png'):null
   ]))

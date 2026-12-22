@@ -46,6 +46,7 @@ from ranged import export_ranged
 from death_recap import export_death_recap
 from lane_banners import export_lane_banners
 from lane_shots import export_lane_shots
+from boar_quills import export_quills
 from angela import export_flames
 from ying import export_spears
 from kaizer import export_kaizer
@@ -794,6 +795,7 @@ def export_field():
     export_xiao_qiao()
     structure_texture("halberds.png","ec575c597e898792")
     export_lane_shots()
+    export_quills()
     export_ranged()
     export_divine()
     export_overlord_buff()
