@@ -1,3 +1,4 @@
+import {formationWarning} from './garuda-motion.js'
 import {spinStart,spinTicks} from './mech-timing.js'
 import {stormRelease,stormInterval,stormDuration,meteorHit,windWarning,windHit} from './qiao-timing.js'
 import {windsDuration} from './traits.js'
@@ -414,7 +415,7 @@ export async function stageEffects(body,id,quality){
       }else weaponStages[id]?.(place,slot,id===110?elapsed:t,leftClips,recast,body.transformed?.visible,reduced?.matches)
       const span=Math.min(1,aspect)
       if(id===110){
-        if(slot===0)pools.formation.draw(0,.73,elapsed,1.62,false,reduced?.matches)
+        if(slot===0)pools.formation.draw(0,.73,elapsed-formationWarning,1.62,false,reduced?.matches)
         if(slot===1){
           pools.formation.burst(0,0,elapsed,1.9)
           pools.formation.shield(0,0,elapsed)

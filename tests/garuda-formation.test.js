@@ -111,7 +111,8 @@ test('rewind preserves the cast team, ground origin, moving shield and post-dama
   }
   assert.equal(frames[35][1].length,2)
   assert.equal(frames[90][1][0][1],u.team)
-  assert.equal(frames[110][1].length,0)
+  assert.equal(frames[110][1].length,1)
+  assert.equal(frames[115][1].length,0)
   const {seek,game}=fieldPlayback(g,structuredClone(finishRecording(g).field))
   for(const [time,fx,shield,speed] of frames.reverse()){
     seek(time,0)
@@ -119,4 +120,36 @@ test('rewind preserves the cast team, ground origin, moving shield and post-dama
     assert.equal(game.player.shield,shield)
     assert.equal(game.player.wingSpeed,speed)
   }
+})
+
+test('formation waits for the visible warning, then rechecks the three-unit field for every hit',()=>{
+  const g=new Match(heroes.find(h=>h.id===110)),u=g.player,e=g.heroes[5]
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  Object.assign(u,{x:40,y:48,ranks:[1,1,1]})
+  Object.assign(e,{x:45,y:48})
+  const hits=[]
+  assert.ok(g.cast(u,0,{x:1,y:0,distance:5}))
+  for(let i=1;i<=102;i++){
+    if(i===23)e.x=48.01
+    if(i===30)e.x=48
+    const hp=e.hp
+    g.tick(1/30)
+    if(e.hp<hp)hits.push(i)
+    if(i===24)assert.ok(!(e.featherSlow>g.time))
+  }
+  assert.deepEqual(hits,[39,54,69,84])
+  assert.equal(e.max-e.hp,600)
+})
+
+test('Golden Winged Blessing strikes once at the four-unit boundary',()=>{
+  const g=new Match(heroes.find(h=>h.id===110)),u=g.player
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  Object.assign(u,{x:40,y:48,ranks:[1,1,1]})
+  const inRange=g.add(1,'minion',{x:44,y:48},1000,0,0)
+  const outside=g.add(1,'minion',{x:44.01,y:48},1000,0,0)
+  g.cast(u,1)
+  assert.equal(inRange.hp,800)
+  assert.equal(outside.hp,1000)
+  g.tick(.5)
+  assert.equal(inRange.hp,800)
 })

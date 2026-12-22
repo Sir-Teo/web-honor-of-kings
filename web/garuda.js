@@ -10,7 +10,8 @@ import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
 import {walkGround} from './locomotion.js'
-import {volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
+import {formationWarning,formationStart,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
+  volleyTime,volleyCount,volleyRate,volleyDue,volleyAngle,volleySpeed,volleyRadius} from './garuda-motion.js'
 import {targetable} from './targeting.js'
 
 const {feathers}=rangedActions
@@ -20,7 +21,6 @@ export const featherSpeed=feathers[0].speed/1000
 const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
-export const formationInterval=.5,formationPulses=5
 const structure=e=>e.kind==='tower'||e.kind==='base'
 export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
 export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
@@ -88,9 +88,14 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   const t=g.time,spec=shape(u.hero,i),damage=garudaDamage(u,i)
   if(!i){
     const at=shift(start,v,range),slow=featherSlow(u)
-    // The 106-frame clip leaves a fading imprint after the final pulse.
-    g.effect('formation',at,at,color,3.5,spec.width).team=u.team
-    for(let j=0;j<formationPulses;j++)g.later(u,j*formationInterval,()=>{
+    u.busy=t+goldRecovery
+    // The ground animation starts half a second before the first damage pulse.
+    g.later(u,formationWarning,()=>{
+      const field=g.effect('formation',at,at,color,formationFade,spec.width)
+      field.start=t+formationWarning
+      field.team=u.team
+    })
+    for(let j=0;j<formationPulses;j++)g.later(u,formationStart+j*formationInterval,()=>{
       for(const e of g.enemies(u,spec.width,at)){
         if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
         e.featherSlow=g.time+1;e.featherRate=slow
@@ -99,6 +104,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     return
   }
   if(i===1){
+    u.busy=t+blessingRecovery
     shield(wingShield(u),3)
     u.wingSpeed=t+3
     g.effect('ring',u,u,color,.54,spec.reach).blessing=true

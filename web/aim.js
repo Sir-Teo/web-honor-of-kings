@@ -19,7 +19,7 @@ import {houYiActions} from './assets/hou-yi-actions.js'
 import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {aimStyle} from './assets/aim-style.js'
-import {volleyWidth} from './garuda-motion.js'
+import {formationRadius,blessingRadius,volleyWidth} from './garuda-motion.js'
 import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -35,7 +35,7 @@ const barrage=line(24,volleyWidth(24))
 export const burst={...self(barrage.reach),dread:5}
 export const burstAngle=(i,count)=>2*Math.PI*i/count
 const kits={
-  110:[area(4),self(5),barrage],
+  110:[area(formationRadius),self(blessingRadius),barrage],
   537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(stompRadius),area(leapWidth,8)],
   184:[self(8),line(14,1.6),self(8)],

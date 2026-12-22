@@ -5,7 +5,7 @@ import {judgmentCast} from './devara-motion.js'
 import {cannonPools,cannonFlight,cannonImpact} from './shark-cannon.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {judgment,judgmentPools} from './garuda-effects.js'
-import {readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
+import {formationWarning,formationFade,garudaDurations,readyTime,volleyTime,volleyCount,volleyDue} from './garuda-motion.js'
 import {wuyanPools,spinLayers} from './wuyan-effects.js'
 import {warningLayers} from './wuyan-warning.js'
 import {hammerDuration,shockAndAwe,spinAngle,spinDuration} from './wuyan.js'
@@ -31,6 +31,7 @@ const hammerSwing=meleeTiming.hammer.recovery/1000
 const hammerHit=meleeTiming.hammer.contact/1000
 export const hammerPose=progress=>contactPose(progress,hammerHit/hammerSwing,contactFraction(117,2))
 export function weaponDuration(id,slot,remaining){
+  if(id===110&&slot!=null&&slot<2)return garudaDurations[slot]
   if(id===537&&slot===1&&remaining)return judgmentCast
   if(id===117&&slot===0)return remaining?hammerDuration(false):hammerSwing
   if(id===538&&slot===2)return remaining?starburn.duration:starburn.sweep
@@ -45,7 +46,7 @@ const add={blending:T.AdditiveBlending}
 // The cast animation ends before the feathers and shield fade. On Low
 // the default horizontal camera would hide both ground effects.
 export function garudaHeight(slot,t,base,reduced){
-  const end=slot===0?3.5:slot===1?3:0
+  const end=slot===0?formationWarning+formationFade:slot===1?3:0
   if(!end||t>=end)return
   const tilt=reduced?1:ramp(Math.min(t*5,(end-t)*2.5))
   return base+((slot===0?4.15:2.45)-base)*tilt

@@ -4,7 +4,6 @@ import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
 import {beamOpening,beamEnding,beamPose} from './beam.js'
 import {battleSkills} from './battle-skills.js'
-import {formationInterval,formationPulses} from './garuda.js'
 import {laneGuide} from './lane-guide.js'
 import {openingGuide} from './lanes.js'
 import {phoenixPoint} from './hou-yi.js'
@@ -66,7 +65,7 @@ import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
 import {combatText} from './combat-text.js'
-import {volleyPose,openWings,readyTime} from './garuda-motion.js'
+import {formationInterval,formationWarning,formationEnd,volleyPose,openWings,readyTime} from './garuda-motion.js'
 import {thunderEffects} from './thunder-effects.js'
 import {arthurSprites} from './arthur-effects.js'
 import {slamSprites} from './lian-po-effects.js'
@@ -1652,7 +1651,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
-      if(f.kind==='formation'&&t-f.start<formationInterval*formationPulses&&inSight(game,f.p,player.team)){
+      if(f.kind==='formation'&&t-f.start<formationEnd-formationWarning-1e-8&&inSight(game,f.p,player.team)){
         const pulse=(t-f.start)/formationInterval
         ring(...screen(f.p),s*f.r,f.color)
         if(fx.garuda)continue

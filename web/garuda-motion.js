@@ -1,5 +1,14 @@
+import {garudaActions} from './assets/garuda-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {movingCasts} from './assets/hero-transitions.js'
+
+const {gold,blessing}=garudaActions
+export const formationRadius=gold.radius/1000,blessingRadius=blessing.radius/1000
+export const formationWarning=gold.warning/1000,formationStart=gold.contact/1000
+export const formationInterval=.5,formationPulses=gold.duration/1000/formationInterval
+export const formationEnd=formationStart+gold.duration/1000,formationFade=3.5
+export const goldRecovery=gold.recovery/1000,blessingRecovery=blessing.active/1000
+export const garudaDurations=[gold.clip/1000,blessing.clip/1000]
 
 // 12.1.1.10 Animator states Spell3_ready, Spell3_loop and Spell3_end.
 // Only the middle pose repeats. Burst follows the separate Spell3_4_1 exit.

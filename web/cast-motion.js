@@ -1,3 +1,4 @@
+import {garudaDurations} from './garuda-motion.js'
 import {mechPose,mechDurations,empowerDuration} from './mech-timing.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {actorFrames} from './assets/actor-frames.js'
@@ -33,6 +34,7 @@ export function beginCastMotion(u,i,t,face){
   // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?lianDurations[0]:
+    id===110?garudaDurations[i]:
     id===114?mechDurations[u.action]||0:
     id===166&&i===2?excaliburDuration:
     id===109?dajiDuration[i]:
