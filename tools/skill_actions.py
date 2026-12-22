@@ -1470,6 +1470,73 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def lian_po():
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def recovery(a):
+        (start, lock, _), (tail, length, _) = a.events(0x83c28ced)
+        assert start == 0 and tail+length == lock
+        assert any(t == 0 and d == lock for t, d, _ in a.events(0x6c29c8ce))
+        assert any(t == lock for t, _, _ in a.events(0x0d544a85, selectors=True))
+        return lock
+
+    def ram(key):
+        a = read(key)
+        (at, duration, motion), = a.events(0xd7ed222f)
+        (t, _, box), = a.events(SHAPE)
+        (hit, active, contact), *_ = a.events(CONTACT)
+        assert at == t == hit == 0 and active == duration
+        assert integer(contact[88], 0) == 105100 and box[0] == contact[0]
+        assert integer(box[1], 0) == 0
+        width, _, depth = unpack_from('<iii', box[3])
+        return dict(duration=duration, distance=integer(motion[9], 0), speed=integer(motion[20], 0),
+                    width=width, depth=depth, recovery=recovery(a))
+
+    burst = ram('94704c70e60194de')
+    assert burst == ram('e7be0d1155b77157')
+
+    cast = read('97bd2028e59e54dd')
+    (launch, _, field), = cast.events(LAUNCH)
+    assert launch == 0 and text(field[3]).lower().endswith('/105_lianpo/skill/s2b0')
+    field = read('058a82b97748a383')
+    zones = {integer(p[0], 0): integer(p[11], 0) for t, _, p in field.events(SHAPE) if t == 0}
+    hits = {integer(p[88], 0): (t, d, integer(p[0], 0)) for t, d, p in field.events(CONTACT)}
+    damage = [hits[i] for i in (105200, 105201, 105202)]
+    (contact, duration, slot), *_ = damage
+    assert all((t, d) == (contact, duration) for t, d, _ in damage)
+    pull, span, target = hits[105280]
+    assert pull+span == contact and target == slot
+    magma = dict(contact=contact, pull=pull, recovery=recovery(cast),
+                 radii=[zones[s] for _, _, s in damage])
+
+    # The three additional center hits distinguish this version from the
+    # older action with only 105300-105302 and no center bonus.
+    a = read('4053e84e327b08ef')
+    (start, travel, leap), = a.events(0xd7ed222f, {25: '_TargetPos'})
+    assert [(t, d) for t, d, _ in a.events(WINDUP)] == [(0, start)]
+    shapes = {integer(p[0], 0): (t, integer(p[11], 0)) for t, _, p in a.events(SHAPE)}
+    hits = {integer(p[88], 0): (t, integer(p[0], 0)) for t, _, p in a.events(CONTACT)}
+    contacts = []
+    for i in range(3):
+        t, outer = hits[105300+i]
+        at, inner = hits[105310+i]
+        assert t == at == shapes[outer][0] == shapes[inner][0]
+        assert (shapes[outer][1], shapes[inner][1]) == (shapes[2][1], shapes[5][1])
+        contacts.append(t)
+    assert hits[105306] == hits[105302]
+    spans = [(t, t+d, 1 in p) for t, d, p in a.events(0x6c29c8ce, selectors=True) if 7 in p and 40 in p]
+    assert spans[0][0] == 0 and all(x[1] == y[0] for x, y in zip(spans, spans[1:]))
+    tremor = dict(start=start, travel=travel, speed=integer(leap[20], 0), contacts=contacts,
+                  radius=shapes[2][1], center=shapes[5][1], clip=a.duration,
+                  steer=[[t, end] for t, end, locked in spans if not locked], recovery=spans[-1][1])
+    return dict(ram=burst, magma=magma, tremor=tremor, sources=sources)
+
+
 def liu_shan():
     sources = []
 
@@ -1934,6 +2001,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'lian-po-actions.js', 'lianPoActions', lian_po(), check)
     write_asset(ASSETS/'liu-shan-actions.js', 'liuShanActions', liu_shan(), check)
     write_asset(ASSETS/'wuyan-actions.js', 'wuyanActions', wuyan(), check)
     write_asset(ASSETS/'wukong-actions.js', 'wukongActions', wukong(), check)
