@@ -5,7 +5,7 @@ import {hammerLanding,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {areaLanding,reach,shape as skillShape} from './aim.js'
 import {strikePath,strikeRoute} from './gao.js'
-import {vaultPath} from './wukong.js'
+import {vaultPath,vaultReach} from './wukong.js'
 import {cloudReach} from './ying.js'
 import {starburn} from './starburn.js'
 import {chargeInRange} from './arthur.js'
@@ -28,7 +28,7 @@ export function dashGuide(g,u,i,v,manual){
     case 167:{
       const path=vaultPath(g,u,v)
       // Hitting a visible unit starts a second jump, not a wall collision.
-      if(!path.victim)path.distance=6
+      if(!path.victim)path.distance=vaultReach
       return path
     }
     case 153:return strikeRoute(u,v)

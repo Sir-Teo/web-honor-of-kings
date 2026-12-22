@@ -1,6 +1,6 @@
 import {doubleDuration} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
-import {staffRate} from './wukong.js'
+import {doubleRate,slamRelease} from './wukong.js'
 import * as T from './lib/three.module.min.js'
 import {animate,motion} from './models.js'
 import {landing,slashContact,leapDuration,leapSequence} from './lu-bu.js'
@@ -116,13 +116,13 @@ export async function meleeStage(body,id,place,cudgel,vault){
   function monkey(slot,t,remaining,reduced,camera){
     double.visible=slot===1&&remaining===0&&t>=0&&t<doubleDuration
     if(double.visible){
-      animate(double,attack,t*staffRate,false,true)
+      animate(double,attack,t*doubleRate,false,true)
       shadeDouble(double,t)
     }
     if(!slot){
       place('guard',0,.12,0,2.3,fade(t,.7),-Math.PI/2,t*4)
     }else if(slot===1)vault.preview(t,remaining,double,camera,reduced)
-    else cudgel(t,0,.85,.4,0,reduced)
+    else if(t>=slamRelease)cudgel(t-slamRelease,0,.85,.4,0,reduced)
   }
   const cast=id===129?dian:id===123?halberd:monkey
   return (slot,t,remaining,reduced,camera)=>{

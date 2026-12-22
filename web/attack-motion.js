@@ -77,8 +77,9 @@ export function cancelBasicWindup(g,u){
 export function swingWalkTime(u,t,dt){
   const m=u.swingMotion
   if(!m||u.hero.id===538||m.strafe!=null||m.start!==u.attackAt||m.action!==u.action||
-     !m.melee&&m.first==null||m.contact<=t-dt)return dt
-  return Math.max(0,t-m.contact)
+     !m.melee&&m.first==null)return dt
+  const resume=m.walkAt??m.contact
+  return resume<=t-dt?dt:Math.max(0,t-resume)
 }
 
 // Record the first step after impact on the simulation clock. Releasing the

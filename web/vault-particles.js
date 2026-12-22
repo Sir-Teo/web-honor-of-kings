@@ -3,7 +3,7 @@ import {curveValue,particleAngle,particleFrame} from './particle-frame.js'
 import {particleBatch} from './particle-batch.js'
 import {doubleDuration} from './double-motion.js'
 import {doubleSkin} from './assets/wukong-double.js'
-import {approachDuration,vaultReach,vaultPreviewDuration} from './wukong.js'
+import {approachDelay,approachDuration,vaultReach,vaultPreviewDuration} from './wukong.js'
 
 const mix=([a,b],t)=>a+(b-a)*t
 const up=new T.Vector3(0,1,0)
@@ -102,11 +102,11 @@ export async function vaultParticles(parent,data,loader){
     }
   }
   const duration=vaultPreviewDuration(1)
-  const from={x:0,y:-duration/approachDuration*vaultReach}
+  const from={x:0,y:-vaultReach}
   return {smokeTrail,impact,
     preview(t,remaining,body,camera,reduced){
-      const time=remaining?t:duration+t
-      smokeTrail(time,from,{x:0,y:from.y+Math.min(time,duration)/approachDuration*vaultReach},camera,reduced)
+      const time=(remaining?t:duration+t)-approachDelay
+      if(time>=0)smokeTrail(time,from,{x:0,y:from.y+Math.min(time,approachDuration)/approachDuration*vaultReach},camera,reduced)
       if(!remaining&&body.visible){
         const {x,y,z}=body.position
         impact(t,x,y,z,0,body.scale.x,camera,reduced)

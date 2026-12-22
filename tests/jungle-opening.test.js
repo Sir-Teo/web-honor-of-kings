@@ -110,7 +110,13 @@ test('both starting junglers clear the boars on the crossing and reach level fou
       times.set(u,g.time)
     }
   }
-  for(const u of junglers)assert.ok(times.get(u)>=75&&times.get(u)<=90,u.hero.name)
+  for(const u of junglers){
+    const time=times.get(u)
+    // The route reference gives whole seconds. Keep a tighter guard on
+    // Wukong's default clear with the APK dash and staff contact clocks.
+    if(u.hero.id===167)assert.ok(Math.abs(time-75)<.25,u.hero.name+' '+time)
+    else assert.ok(time>=75&&time<=90,u.hero.name)
+  }
 })
 
 test('Ying holds Cloud Chaser on approach, releases in range and cancels on retreat',()=>{

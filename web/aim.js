@@ -1,3 +1,4 @@
+import {wukongActions} from './assets/wukong-actions.js'
 import {splitRadius,slingBox,slingDistance,strikeWidth,strikeReach,strikeFront} from './gao-motion.js'
 import {stompRadius,leapWidth} from './dian-motion.js'
 import {iceRadius} from './zhaojun-timing.js'
@@ -52,7 +53,7 @@ const kits={
   153:[self(splitRadius),{...line(slingDistance,slingBox.radius),front:slingBox.front},
     {...line(strikeReach,strikeWidth),front:strikeFront}],
   166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
-  167:[self(3.2),dash(6),self(5)],
+  167:[self(3.2),dash(wukongActions.advance.distance/1000),self(wukongActions.slam.radius/1000)],
   169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
   174:[line(18,1.7),self(2),self(12)],
   538:[line(6,2.2),line(8,2),line(11,3)]

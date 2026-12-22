@@ -34,7 +34,7 @@ import {rangeAssets} from './range-layer.js'
 import {skillRing,skillIndicators} from './skill-indicators.js'
 import {levelEffects} from './level-up.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
-import {staffRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
+import {staffRate,doubleRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets,spinDuration} from './liu-shan.js'
@@ -823,7 +823,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           const clip=m.clips.Atk5||(d.execute?m.clips.DoubleExecute:m.clips.DoubleStrike)
           const age=(m.clips.Atk5?t:frames.flight.time)-d.start
           const elapsed=m.clips.Atk5?splitElapsed(clip,age):
-            d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*staffRate
+            d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*doubleRate
           animate(clone,clip,elapsed,false,true)
           if(clone.doubleMaterial)shadeDouble(clone,age,d.execute)
         }

@@ -181,8 +181,13 @@ test('dash interpolation starts at takeoff even between regular position samples
     const g=recording(id)
     advance(g)
     advance(g)
-    const start=g.time,x=g.player.x
+    const x=g.player.x
     assert.ok(g.cast(g.player,slot,aim))
+    if(id===167){
+      advance(g)
+      assert.equal(g.player.x,x)
+    }
+    const start=g.time
     advance(g)
     const landed=g.player.x
     assert.ok(landed>x)

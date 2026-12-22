@@ -60,18 +60,19 @@ test('Golden Cudgel marks and minion threat survive mutation and out-of-order se
   Object.assign(m,{skin:'archer1',lane:1,focusedLife:p.life})
   at(g,.1)
   assert.ok(g.cast(p,2))
-  at(g,.11)
+  g.tick(.17)
+  at(g,.27)
   assert.equal(v.mark.left,3)
   assert.equal(m.mark.left,3)
-  for(const t of [.12,.13,.14]){
+  for(const t of [.28,.29,.30]){
     m.mark.left--
     v.mark.left--
     at(g,t)
   }
   m.focusedLife=null
-  at(g,.15)
+  at(g,.31)
   const {game,seek}=replay(g)
-  for(const [time,n] of [[.14,0],[.12,2],[.11,3],[.13,1],[.1,0],[.15,0]]){
+  for(const [time,n] of [[.30,0],[.28,2],[.27,3],[.29,1],[.1,0],[.31,0]]){
     seek(time,1)
     const troop=game.units.find(u=>u.skin==='archer1')
     assert.equal(threatIcon(troop,game.player,time),time===.1?'Battle_MinionHatred':undefined)

@@ -13,9 +13,9 @@ function sample(time,distance=vaultReach,reduced=false){
 
 test('vault smoke stops emitting at interception and keeps the same ages while fading',()=>{
   assert.deepEqual(sample(0),[])
-  assert.equal(sample(approachDuration/2).length,3)
+  assert.equal(sample(approachDuration/2).length,2)
   const full=sample(approachDuration)
-  assert.deepEqual(full.map(p=>p.x),[1,2,3,4,5,6])
+  assert.deepEqual(full.map(p=>p.x),[1,2,3,4])
   assert.deepEqual(sample(approachDuration,2.65),full.slice(0,2))
   assert.deepEqual(sample(approachDuration,6,true),full.filter((_,i)=>i%2===0))
   assert.deepEqual(sample(approachDuration+.41),[])

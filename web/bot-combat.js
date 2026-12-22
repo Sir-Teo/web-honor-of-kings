@@ -6,7 +6,7 @@ import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion
 import {firePath,cinderPath,fireContact,cinderPoint} from './angela-path.js'
 import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,oakSpeed,daggerSpeed,unitContact} from './projectiles.js'
-import {vaultPath} from './wukong.js'
+import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {escapeHeading} from './river-team.js'
 import {inSight} from './vision.js'
 import {rememberMessage} from './team-messages.js'
@@ -171,7 +171,7 @@ export function rotation(g,u,v,d){
     // Prefer a Shroud into staff strike if the vault would draw tower fire.
     const {contact,end}=vaultPath(g,u,{x:(v.x-u.x)/d,y:(v.y-u.y)/d})
     if(unsupported(g,u,contact.x,contact.y)||unsupported(g,u,end.x,end.y))return withoutVault
-    if(d>5)return secondFirst
+    if(d>slamRadius)return secondFirst
   }
   return rotations[id]||standard
 }
@@ -209,6 +209,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   if(id===142||id===118&&i!==1)return d<=shape(u.hero,i).reach
   if(id===169&&!i)return d<=reach
   if(id===123&&i===1)return d>=souleaterBox.offset&&d<=souleaterBox.reach
+  if(id===167&&i===1)return d<=vaultContactReach
   if(id===167&&i===2||id===129&&i===1||id===105&&i===1||
      id===166&&i===1||id===123&&!i){
     return d<=shape(u.hero,i).reach

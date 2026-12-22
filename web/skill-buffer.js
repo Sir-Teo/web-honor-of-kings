@@ -3,11 +3,18 @@ import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
 import {spinDuration} from './wuyan.js'
 
-// Shared with Match.cast. Movement and attack recovery are independent of
-// spell locks. Wuyan and Lian Po can dash during their ultimates.
+// Deadlines shared by point-blank staff strikes and travelling ones.
+// Queue the next skill through impact even after the staff dash has ended.
+function monkeyLock(u){
+  if(u.hero.id!==167)return
+  if(u.action==='Spell3')return u.busy
+  if(u.swingMotion?.action.startsWith('Atk4_'))return u.swingMotion.contact
+}
+
+// Shared with Match.cast. Wuyan and Lian Po can dash during their ultimates.
 export function motionBlocksSkill(u,i,t){
   return !!(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||
-    u.staffDash||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0||
+    u.staffDash||monkeyLock(u)>t+epsilon||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0||
     u.rising>t||u.fan&&i===0||u.halberd||u.halberdSlash||u.oak||u.vault||u.shotReady>t||
     u.tremor&&i!==0||u.hero.id===538&&u.star?.returnAt>t&&i!==2)
 }
@@ -21,7 +28,7 @@ function canFinish(u,i,t,until){
   const lock=controlLock(u,t,'skill')
   if(lock==='Moonguard')return false
   if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
-  return ![u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
+  return ![monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
     u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
     u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
     i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]

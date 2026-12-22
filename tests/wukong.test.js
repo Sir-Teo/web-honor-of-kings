@@ -1,8 +1,10 @@
+import {playableClip} from '../web/models.js'
 import {readFileSync} from 'node:fs'
-import {monkeyPose,vaultDuration,approachDuration,staffWindup,staffGuide} from '../web/wukong.js'
+import {monkeyPose,vaultDuration,approachDelay,approachDuration,staffTravel,staffGuide} from '../web/wukong.js'
 import {frameMotion} from '../web/frame-motion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {requestSkill} from '../web/skill-buffer.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open} from '../web/nav.js'
@@ -24,9 +26,11 @@ test('Body double strikes the nearest enemy once without lifesteal and leaves a 
   g.cast(u,1,east)
   assert.equal(first.hp,2000)
   assert.equal(u.x,50)
-  const contact=approachDuration*1.3/6
+  g.tick(approachDelay)
+  assert.equal(u.x,50)
+  const contact=approachDuration*.1/4
   g.tick(contact/2)
-  assert.ok(Math.abs(u.x-50.65)<1e-6&&!u.double)
+  assert.ok(Math.abs(u.x-50.05)<1e-6&&!u.double)
   assert.equal(first.hp,2000)
   g.tick(contact/2)
   assert.equal(first.hp,1635)
@@ -46,7 +50,7 @@ test('Furious Advance executes a low health minion but only boosts damage agains
     const target=boss?g.bosses[0]:g.add(1,'minion',{x:52,y:50},10000,0,1)
     Object.assign(target,{x:52,y:50,max:10000,hp:1400})
     g.cast(u,1,east)
-    g.tick(.06)
+    g.tick(.072)
     assert.equal(target.hp,boss?1000:0)
     assert.equal(u.double.execute,!boss)
   }
@@ -55,15 +59,15 @@ test('A staff attack or a skill interrupts a vault, an unavailable skill does no
   for(const attack of [false,true]){
     const {g,u,v}=setup()
     g.cast(u,1,east)
-    g.tick(.15)
+    g.tick(.18)
     assert.equal(g.cast(u,1,east),false)
     assert.ok(u.leap)
     if(attack)g.attack(u,v)
     else g.cast(u,0)
     const x=u.x
     assert.equal(u.leap,null)
-    g.tick(.25)
-    assert.equal(u.x,x)
+    g.tick(.3)
+    assert.equal(u.x,attack?52.5:x)
   }
 })
 test('Critical rate stacks with equipment while Cudgel marks stay outside critical damage',()=>{
@@ -71,14 +75,15 @@ test('Critical rate stacks with equipment while Cudgel marks stay outside critic
   u.bonus={attack:50,crit:20}
   u.atk+=50
   g.cast(u,2)
+  g.tick(.166)
   assert.equal(v.hp,8710)
-  assert.equal(v.launchedUntil,1)
-  assert.equal(v.mark.until,6)
+  assert.equal(v.launchedUntil,g.time+1)
+  assert.equal(v.mark.until,g.time+6)
   for(let i=1;i<=4;i++){
     g.time=i
     g.attack(u,v)
     const shot=g.shots.at(-1)
-    g.tick(.2)
+    g.tick(.31)
     assert.equal(shot.critical,i===3)
     assert.equal(shot.damage,(u.atk+(i===1?475:0))*(i===3?1.5:1)+(i<=3?272.5:0))
   }
@@ -107,6 +112,7 @@ test('Golden Cudgel details and the mark match at each rank with equipment',()=>
     u.bonus={attack:100}
     assert.deepEqual(skillDetails(u,2,0),[damage+' damage',bonus+' per mark'])
     g.cast(u,2)
+    g.tick(.166)
     assert.equal(v.max-v.hp,damage)
     assert.equal(v.mark.damage,bonus)
     assert.equal(v.mark.left,3)
@@ -186,9 +192,10 @@ test('Nimbus cancels on another press, attack, movement, stun, cast or a success
 test('Cudgel marks survive immunity and are spent on shield damage',()=>{
   const {g,u,v}=setup()
   g.cast(u,2)
+  g.tick(.53)
   v.immune=1
   g.attack(u,v)
-  g.tick(.16)
+  g.tick(.3)
   assert.equal(v.mark.left,3)
   assert.ok(!g.fx.some(f=>f.monkey==='swing'))
   g.time=1.5
@@ -201,7 +208,7 @@ test('Cudgel marks survive immunity and are spent on shield damage',()=>{
   assert.ok(v.shield<3000)
   assert.equal(v.mark.left,2)
   assert.ok(g.fx.some(f=>f.monkey==='swing'))
-  g.time=6.1
+  g.time=v.mark.until+.01
   g.attack(u,v)
   assert.ok(!g.shots.at(-1).staffMark)
 })
@@ -221,7 +228,7 @@ test('vault previews identify the first visible contact and match landings again
     assert.ok(!u.double&&u.sweepDash)
     for(let i=0;i<steps;i++)g.tick(.67/steps)
     assert.equal(u.double.x,path.contact.x)
-    assert.ok(Math.abs(u.double.start-approachDuration*2.3/6)<1e-8)
+    assert.ok(Math.abs(u.double.start-(.066+.2*1.1/4))<1e-8)
     assert.equal(u.x,path.end.x)
     assert.equal(u.y,path.end.y)
   }
@@ -235,9 +242,9 @@ test('hidden enemies do not leak into vault previews but can intercept the relea
   assert.ok(g.concealed(v,u.team))
   const path=vaultPath(g,u,east)
   assert.equal(path.victim,undefined)
-  assert.deepEqual(path.end,{x:56,y:49})
+  assert.deepEqual(path.end,{x:54,y:49})
   g.cast(u,1,east)
-  g.tick(.15)
+  g.tick(.18)
   assert.ok(u.leap&&u.x<54&&v.hp<9000)
 })
 
@@ -246,7 +253,7 @@ test('Furious Advance tracks entries and exits without hitting units already beh
   const late=g.add(1,'minion',{x:55,y:54},2000,0,1)
   const behind=g.add(1,'minion',{x:51,y:54},2000,0,1)
   g.cast(u,1,east)
-  g.tick(.1)
+  g.tick(.1665)
   assert.ok(u.x>52&&!u.double)
   v.y=54
   late.y=behind.y=50
@@ -254,9 +261,9 @@ test('Furious Advance tracks entries and exits without hitting units already beh
   assert.equal(v.hp,9000)
   assert.equal(behind.hp,2000)
   assert.equal(late.hp,1680)
-  assert.equal(u.double.x,54.3)
+  assert.equal(u.double.x,53.1)
   assert.ok(u.leap&&u.x>u.double.x)
-  assert.equal(g.fx.find(f=>f.monkey==='vault').end.x,54.3)
+  assert.equal(g.fx.find(f=>f.monkey==='vault').end.x,53.1)
   g.tick(.1)
   assert.equal(late.hp,1680)
 })
@@ -268,14 +275,14 @@ test('intermediate frames stop on visible contact and never disclose an unseen i
     if(hidden)v.hiddenUntil=5
     const view=frameMotion(g)
     g.cast(u,1,east)
-    for(let i=0;i<4;i++){view.capture();g.tick(1/30)}
+    for(let i=0;i<5;i++){view.capture();g.tick(1/30)}
     const x=u.x
     assert.equal(g.concealed(v,u.team),hidden)
     for(const offset of [1/120,1/90,1/60,1/40]){
       view.prepare(offset)
       const point=view.point(u)
-      const limit=hidden?56:53.3
-      assert.ok(Math.abs(point.x-Math.min(limit,50+(g.time+offset)*6/approachDuration))<1e-7)
+      const limit=hidden?54:52.1
+      assert.ok(Math.abs(point.x-Math.min(limit,50+(g.time+offset-.066)*4/.2))<1e-7)
       assert.equal(u.x,x)
       assert.ok(!u.double&&v.hp===9000)
     }
@@ -289,7 +296,7 @@ test('intermediate frames stop on visible contact and never disclose an unseen i
     const progress=(view.flight.time-u.leap.start)/vaultDuration
     assert.ok(Math.abs(point.x-u.double.x-progress*5)<1e-7)
     const pose=monkeyPose(u,{clips},'Spell2_2',view.flight.time)
-    assert.ok(Math.abs(pose.elapsed*30-17*progress)<1e-7)
+    assert.ok(Math.abs(pose.elapsed*30-16*progress)<1e-7)
     assert.equal(u.x,saved)
     assert.equal(v.hp,hp)
   }
@@ -305,14 +312,14 @@ test('the staff stops at frame 11 until the real hit tick, even when the target 
   const x=u.x
   for(const offset of [1/120,1/60,1/40]){
     view.prepare(offset)
-    const f=Math.min(1,(g.time+offset)/staffWindup)
+    const f=Math.min(1,(g.time+offset)/staffTravel)
     assert.ok(Math.abs(view.point(u).x-50-2.5*f*f*(3-2*f))<1e-7)
     assert.equal(u.x,x)
     assert.equal(v.hp,9000)
   }
   view.prepare(1/60,false)
   assert.equal(view.point(u),u)
-  g.tick(1/30)
+  for(let i=0;i<5;i++)g.tick(1/30)
   assert.equal(u.x,52.5)
   assert.ok(v.hp<9000)
 })
@@ -346,7 +353,7 @@ test('the execute threshold is sampled on contact, and missed dashes finish with
     else minion.hp=outcome==='execute'?1400:1600
     g.tick(.19)
     assert.equal(minion.hp,{execute:0,recover:1280,dodge:1600}[outcome])
-    if(outcome==='dodge')assert.ok(!u.leap&&!u.double&&!u.sweepDash&&u.x>55)
+    if(outcome==='dodge')assert.ok(!u.leap&&!u.double&&!u.sweepDash&&u.x===54)
     else assert.equal(u.double.execute,outcome==='execute')
   }
 })
@@ -425,7 +432,7 @@ test('a close target or an obstructed staff landing keeps the player in place',(
   }
 })
 
-test('empowered staff travels to its landing on contact for all three swings',()=>{
+test('empowered staff lands before contact for all three swings',()=>{
   for(let combo=0;combo<3;combo++){
     const {g,u,v}=setup()
     Object.assign(u,{empowered:5,staffCombo:combo})
@@ -436,13 +443,16 @@ test('empowered staff travels to its landing on contact for all three swings',()
     const shot=g.shots[0]
     assert.equal(u.action,'Atk4_'+(combo+2))
     assert.equal(u.x,50)
-    g.tick(shot.meleeAt/2)
+    assert.equal(shot.meleeAt,.3)
+    g.tick(.132)
     assert.ok(Math.abs(u.x-52.25)<1e-6)
     assert.equal(v.hp,9000)
     assert.equal(g.cast(u,0),false)
-    g.tick(shot.meleeAt/2)
+    g.tick(.132)
     assert.equal(u.x,54.5)
     assert.equal(u.staffDash,null)
+    assert.equal(v.hp,9000)
+    g.tick(.036)
     assert.ok(v.hp<9000)
     assert.equal(g.shots.length,0)
   }
@@ -458,7 +468,7 @@ test('interrupting an empowered staff dash stops it, and a sidestep can evade it
     if(change==='stun')u.stun=1
     if(change==='death')v.life++
     if(change==='sidestep')v.y+=6
-    g.tick(.12)
+    g.tick(.25)
     assert.equal(u.staffDash,null)
     assert.equal(u.x,change==='sidestep'?52.5:x)
     assert.equal(v.hp,9000)
@@ -466,7 +476,7 @@ test('interrupting an empowered staff dash stops it, and a sidestep can evade it
 })
 
 const clips=Object.fromEntries(['Spell1','Spell2_1','Spell2_2','Spell3'].map(name=>
-  [name,JSON.parse(readFileSync('web/assets/167-'+name.toLowerCase()+'.json'))]))
+  [name,playableClip(167,name,JSON.parse(readFileSync('web/assets/167-'+name.toLowerCase()+'.json')))]))
 
 test('Wukong samples the vault by travel time, including a late first render',()=>{
   const {g,u}=setup()
@@ -476,10 +486,10 @@ test('Wukong samples the vault by travel time, including a late first render',()
   g.tick(.12)
   assert.equal(u.action,'Spell2_1')
   assert.ok(Math.abs(monkeyPose(u,m,u.action,g.time).elapsed-.12)<1e-8)
-  g.tick(.04)
+  g.tick(.06)
   assert.equal(u.action,'Spell2_2')
-  for(const frame of [4,8,16,17]){
-    const t=u.leap.start+vaultDuration*frame/17
+  for(const frame of [4,8,15,16]){
+    const t=u.leap.start+vaultDuration*frame/16
     const pose=monkeyPose(u,m,'Spell2_2',t)
     assert.ok(Math.abs(pose.elapsed*30-frame)<1e-8)
     assert.equal(pose.once,true)
@@ -496,15 +506,100 @@ test('Wukong finishes idle skill poses without extending the next command lock',
     assert.ok(g.cast(u,slot,east))
     const m={clips,last:name}
     assert.equal(u.action,name)
-    assert.ok(u.busy<2.3)
+    assert.equal(u.busy,2+[.28,.264,.528][slot])
     assert.equal(monkeyPose(u,m,'Idle',2.4).name,name)
     assert.equal(monkeyPose(u,m,'Run',2.4),undefined)
     assert.equal(monkeyPose(u,m,'Idle',2+(clips[name].rows.length-1)/30+.001),undefined)
     assert.equal(monkeyPose(u,{clips,last:'Run'},'Idle',2.45),undefined)
-    g.tick(.31)
+    g.tick(Math.max(.266,u.busy-g.time))
     v.x=52
     g.attack(u,v)
     assert.equal(u.action,'Atk4_2')
     assert.equal(monkeyPose(u,m,u.action,g.time),undefined)
   }
+})
+
+test('Furious Advance distinguishes free distance from the leading edge of the collision box',()=>{
+  for(const [x,y,hit] of [[55.9,51.25,true],[55.901,50,false],[53,51.251,false]]){
+    const {g,u,v}=setup()
+    Object.assign(v,{x,y})
+    g.cast(u,1,east)
+    g.tick(.065)
+    assert.equal(u.x,50)
+    assert.equal(v.hp,9000)
+    g.tick(.201)
+    assert.equal(!!u.double,hit)
+    assert.equal(v.hp,hit?8680:9000)
+    assert.equal(u.x,54)
+  }
+})
+
+test('Golden Cudgel scans its four-unit circle for late arrivals and spends each hit once',()=>{
+  const {g,u,v}=setup()
+  const late=g.add(1,'minion',{x:54.01,y:50},3000,0,1)
+  const outside=g.add(1,'minion',{x:54.01,y:50},3000,0,1)
+  g.cast(u,2)
+  g.tick(.165)
+  assert.equal(v.hp,9000)
+  g.tick(.001)
+  assert.equal(v.hp,8750)
+  assert.equal(late.hp,3000)
+  const mark=v.mark
+  late.x=53
+  g.tick(.05)
+  assert.equal(late.hp,2750)
+  assert.equal(late.mark.left,3)
+  g.tick(.05)
+  assert.equal(v.hp,8750)
+  assert.equal(v.mark,mark)
+  outside.x=53
+  g.tick(.05)
+  assert.equal(outside.hp,3000)
+  assert.equal(late.hp,2750)
+})
+
+test('stopping Golden Cudgel before release prevents damage and marks',()=>{
+  const {g,u,v}=setup()
+  g.cast(u,2)
+  u.stun=1
+  g.tick(.066)
+  g.tick(.3)
+  assert.equal(v.hp,9000)
+  assert.ok(!v.mark&&!g.fx.some(f=>f.monkey==='slam'))
+})
+
+test('a follow-up stays queued through staff contact at close and long range',()=>{
+  for(const x of [51,56]){
+    const {g,u,v}=setup()
+    u.empowered=5
+    v.x=x
+    g.attack(u,v)
+    g.tick(.27)
+    assert.ok(!u.staffDash)
+    assert.ok(requestSkill(g,0))
+    assert.ok(!u.shroud)
+    assert.equal(v.hp,9000)
+    g.tick(.03)
+    assert.ok(u.shroud>g.time)
+    assert.ok(v.hp<9000)
+    assert.ok(!g.input.bufferedSkill)
+  }
+})
+
+test('the empowered swing hits the long edge of its own box and releases walking at 396 ms',()=>{
+  const {g,u,v}=setup()
+  v.x=51
+  const edge=g.add(1,'minion',{x:54.6,y:51.5},3000,0,1)
+  const side=g.add(1,'minion',{x:51,y:51.51},3000,0,1)
+  u.empowered=5
+  g.attack(u,v)
+  assert.equal(u.busy,.46)
+  g.tick(.3)
+  assert.ok(edge.hp<3000)
+  assert.equal(side.hp,3000)
+  g.walk(u,east,.1)
+  assert.equal(u.x,50)
+  g.time=.41
+  g.walk(u,east,.11)
+  assert.ok(Math.abs(u.x-50-.014*g.walkSpeed(u,east))<1e-7)
 })

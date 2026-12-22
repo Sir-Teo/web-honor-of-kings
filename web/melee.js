@@ -1,4 +1,5 @@
-import {structure,besideTarget} from './melee-area.js'
+import {wukongActions} from './assets/wukong-actions.js'
+import {structure,besideTarget,meleeBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
@@ -40,7 +41,8 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   const yaw=swingRelease(u,s.meleeAt)
   if(yaw!=null){
     u.swingMotion.melee=true
-    if(!staff)u.swingMotion.releasePose=pose
+    if(staff)u.swingMotion.walkAt=u.attackAt+wukongActions.staff.move/1000
+    else u.swingMotion.releasePose=pose
     if(s.hammer)s.hammer.yaw=yaw
     if(s.v&&!s.valiant&&!s.hammer&&!structure(s.v)){
       s.arcYaw=yaw
@@ -84,7 +86,8 @@ export function meleeReady(s,t){
 // rolls once, but the attack, weapon charges and animation are shared.
 export function meleeContacts(g,s){
   const {u,v}=s
-  const others=u.hero.id===193&&s.empowered?tempestNeighbors(g,u,v,s.arcYaw):
+  const others=u.hero.id===167&&s.empowered?meleeBox(g,u,wukongActions.staff.box,s.arcYaw,u).filter(e=>e!==v):
+    u.hero.id===193&&s.empowered?tempestNeighbors(g,u,v,s.arcYaw):
     besideTarget(g,u,v,s.reach,s.arcYaw)
   const multiplier=s.critMultiplier
   if(u.hero.id===193)s.damage=s.swingPower*(s.critical?multiplier:1)*(others.length?1:isolatedMultiplier)

@@ -1,3 +1,4 @@
+import {wukongActions} from './assets/wukong-actions.js'
 import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
@@ -32,10 +33,14 @@ export function staffDamage(u,target,t,power,critical){
   if(critical)power*=staffCritical(u)
   return power+(staffMark(u,target,t)?.damage||0)
 }
-// All three empowered takes reach the ground on frame 11 at 2.4x playback.
-export const staffWindow=5,staffReach=7,staffRate=2.4,staffWindup=11/30/staffRate
+// Frame 11 is the staff's ground pose. Its contact and the end of the
+// approach are separate events in all three enhanced basic attacks.
+const {staff,advance,slam}=wukongActions
+export const staffWindow=5,staffReach=7,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
+export const staffRate=11/30/staffWindup,doubleRate=2.4
+export const slamRadius=slam.radius/1000,slamRelease=slam.release/1000
 export function staffPoint({from,to,start},t){
-  const f=t>=start+staffWindup?1:Math.max(0,(t-start)/staffWindup)
+  const f=t>=start+staffTravel?1:Math.max(0,(t-start)/staffTravel)
   // Commit to the initial contact point. A target can still evade the swing.
   const p=f*f*(3-2*f)
   return destination(from,{x:from.x+(to.x-from.x)*p,y:from.y+(to.y-from.y)*p})
@@ -47,8 +52,8 @@ export function advanceStaff(u,t){
     return
   }
   Object.assign(u,staffPoint(u.staffDash,t))
-  if(t>=start+staffWindup){
-    u.sweepLandedAt=start+staffWindup
+  if(t+1e-8>=start+staffTravel){
+    u.sweepLandedAt=start+staffTravel
     u.staffDash=null
   }
 }
@@ -77,6 +82,7 @@ export function staffAttack(u,target,t){
   if(u.empowered>t){
     const to=staffLanding(u,target)
     if(to)u.staffDash={from:{x:u.x,y:u.y},to,start:t,target,targetLife:target.life,life:u.life}
+    u.busy=t+staff.recovery/1000
     u.action='Atk4_'+(2+(u.staffCombo||0))
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
@@ -90,15 +96,18 @@ function vaultPoint(start,v,fraction){
 
 // Spell2_1 is an in-place crouch. The smoke can linger for another
 // 400 ms after the final puff, independently of the approach clock.
-export const approachDuration=.26
-export const vaultReach=6
-const reach=vaultReach,lead=.7
+export const approachDelay=advance.start/1000,approachDuration=advance.travel/1000
+export const vaultReach=advance.distance/1000
+const reach=vaultReach,lead=(advance.box.forward+advance.box.depth/2)/1000
+const side=advance.box.width/2000
+export const vaultContactReach=reach+lead
+const scan=Math.hypot(vaultContactReach,side)+1e-8
 function firstContact(g,u,origin,v,from,until,visibleOnly){
   let victim,nearest=Infinity
-  for(const e of g.enemies(u,7,origin)){
+  for(const e of g.enemies(u,scan,origin)){
     if(e.kind==='tower'||e.kind==='base'||visibleOnly&&g.concealed(e,u.team))continue
     const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
-    if(d<from-1e-8||d>until+1e-8||d>=nearest||Math.abs(x*v.y-y*v.x)>1.8)continue
+    if(d<from-1e-8||d>until+1e-8||d>=nearest||Math.abs(x*v.y-y*v.x)>side+1e-8)continue
     nearest=d;victim=e
   }
   if(victim)return {victim,distance:Math.max(from,nearest-lead)}
@@ -106,16 +115,15 @@ function firstContact(g,u,origin,v,from,until,visibleOnly){
 
 // A concealed unit can intercept the cast, but cannot change its preview.
 export function vaultPath(g,u,v,visibleOnly=true){
-  const {victim,distance=reach}=firstContact(g,u,u,v,0,reach,visibleOnly)||{}
+  const {victim,distance=reach}=firstContact(g,u,u,v,0,vaultContactReach,visibleOnly)||{}
   const contact=dashLanding(u,v,distance)
   return {victim,contact,end:victim?vaultPoint(contact,v,1):contact}
 }
 
 // Keep a legal position at every interruption point, even over a wall.
-export const vaultDuration=.55
-// A full-range target meets the front edge before the free dash ends.
-export const vaultPreviewDuration=remaining=>remaining?approachDuration*(reach-lead)/reach:vaultDuration
-const castLock=.28
+export const vaultDuration=advance.vault/1000
+export const vaultPreviewDuration=remaining=>remaining?approachDelay+approachDuration:vaultDuration
+const castLocks=[.28,advance.recovery/1000,slam.recovery/1000]
 
 // Spell2_2 already contains the entire airborne trajectory. Scale the
 // authored frames to travel time even if the first visible frame is late.
@@ -153,41 +161,61 @@ export function castWukong(g,u,i,v,hit){
   const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
   u.leap=null
   u.monkeyCast=t
-  u.empowered=t+staffWindow;u.next=t;u.busy=t+castLock
+  u.empowered=t+staffWindow;u.next=t;u.busy=t+castLocks[i]
   if(i===0){
     u.shroud=t+1.5;u.shroudSpeed=t+1
     return
   }
   if(i===2){
-    const tip={x:u.x+u.face.x,y:u.y+u.face.y}
-    // The impact emitter starts after 100ms. Its ground layer lives for 2s.
-    g.effect('ring',u,tip,'#ffd263',2.1,5).monkey='slam'
-    for(const e of g.enemies(u,5)){
-      if(!hit(e,1,1,0,false,staffSlam(rank,extra))||!e.hp)continue
-      markLaunch(e,t,1)
-      e.mark={owner:u,until:t+6,left:3,damage:markDamage(rank,extra)}
+    // The cast releases a field. Sample the circle on its own clock,
+    // remembering each body so it cannot take multiple hits or refresh marks.
+    const damage=staffSlam(rank,extra),bonus=markDamage(rank,extra)
+    const face={...u.face},seen=new Set()
+    let center
+    g.later(u,slamRelease,()=>{
+      if(!u.hp||u.stun>g.time)return
+      center={x:u.x,y:u.y}
+      const tip={x:center.x+face.x,y:center.y+face.y}
+      const fx=g.effect('ring',center,tip,'#ffd263',2.1,slamRadius)
+      fx.start=t+slamRelease
+      fx.monkey='slam'
+    })
+    for(let ms=0;ms<slam.active;ms+=slam.interval){
+      g.later(u,(slam.release+slam.delay+ms)/1000,()=>{
+        if(!center)return
+        for(const e of g.enemies(u,slamRadius,center)){
+          if(seen.has(e))continue
+          seen.add(e)
+          if(!hit(e,1,1,0,false,damage)||!e.hp)continue
+          markLaunch(e,g.time,1)
+          e.mark={owner:u,until:g.time+6,left:3,damage:bonus}
+        }
+      })
     }
     return
   }
-  const wave=g.effect('vault',u,u,'#ffdc88',approachDuration+.4,1.8)
+  const wave=g.effect('vault',u,u,'#ffdc88',approachDuration+.4,side)
+  wave.start=t+approachDelay
   wave.monkey='vault'
   beginSweep(u,wave,v,reach,approachDuration)
   let covered=0
   // A rendered subframe can reach an enemy before the simulation step.
   // Stop at visible contact without applying a hit or giving away a hidden unit.
   u.sweepDash.preview=(dash,time)=>{
-    const until=Math.min(reach,(time-t)*reach/approachDuration)
-    const next=firstContact(g,u,wave.p,dash.dir,covered,Math.min(reach,until+lead),true)
+    if(time<wave.start)return wave.p
+    const until=Math.min(reach,(time-wave.start)*reach/approachDuration)
+    const next=firstContact(g,u,wave.p,dash.dir,covered,until+lead,true)
     return dashLanding(wave.p,dash.dir,next?.distance??until)
   }
   u.sweepDash.intercept=(game,hero,dash)=>{
-    const until=Math.min(reach,(game.time-t)*reach/approachDuration)
-    const collision=firstContact(game,hero,wave.p,dash.dir,covered,Math.min(reach,until+lead),false)
+    if(game.time<wave.start)return false
+    const until=Math.min(reach,(game.time-wave.start)*reach/approachDuration)
+    const collision=firstContact(game,hero,wave.p,dash.dir,covered,until+lead,false)
     covered=until
     if(!collision)return false
     const {victim,distance}=collision
     const contact=dashLanding(wave.p,dash.dir,distance)
-    const start=t+approachDuration*distance/reach
+    const start=wave.start+approachDuration*distance/reach
     Object.assign(hero,contact)
     Object.assign(wave.end,contact)
     hero.sweepDash=null

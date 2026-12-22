@@ -1496,6 +1496,10 @@ export class Match{
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.leap)return
+    if(u.hero?.id===167&&u.action==='Spell3'&&u.busy>this.time-dt){
+      dt=Math.max(0,this.time-u.busy)
+      if(!dt)return
+    }
     if(u.sweepLandedAt!=null){
       dt=afterSweep(u,this.time,dt)
       if(dt<1e-8)return
