@@ -38,7 +38,7 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Wukong")')
-      await p.evaluate(()=>window.sample=.19)
+      await p.evaluate(()=>window.sample=.256)
       if(touch)await press('.skills button:nth-child(3)')
       else await p.keyboard.press('r')
       await p.waitForFunction(name=>window.stage?.getObjectByName(name)?.visible,staff)
@@ -46,6 +46,7 @@ async function main(){
       await capture('preview')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const tick=Match.prototype.tick
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
@@ -53,14 +54,17 @@ async function main(){
           Object.assign(this.player,{x:50,y:50,level:4,ranks:[2,1,1]})
           Object.assign(this.heroes[5],{x:54,y:50,hp:20000,max:20000,exposed:30})
           this.cast(this.player,2,{x:1,y:0})
+          this.defend=this.bot=()=>{}
+          tick.call(this,.166)
+          this.time=10
         }
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.effects&&window.clock===10)
       assert.equal(await p.evaluate(()=>window.flat),flat)
       const at=async(age,requireStaff=true)=>{
-        await p.evaluate(age=>game.time=10+age,age)
-        await p.waitForFunction(([age,name])=>clock===10+age&&(!name||effects.getObjectByName(name)?.visible),[age,requireStaff?staff:null])
+        await p.evaluate(age=>game.time=10.066+age,age)
+        await p.waitForFunction(([age,name])=>clock===10.066+age&&(!name||effects.getObjectByName(name)?.visible),[age,requireStaff?staff:null])
         return p.evaluate(()=>effects.children.filter(m=>m.visible).map(m=>({name:m.name,y:m.position.y,size:m.scale.x,alpha:m.material?.opacity})))
       }
       const part=(meshes,name)=>meshes.find(m=>m.name===name)
@@ -75,7 +79,7 @@ async function main(){
       assert.equal(impact.filter(m=>m.name===blast).length,5)
       assert.ok(part(impact,floor))
       assert.equal(await p.evaluate(()=>game.heroes[5].mark.left),3)
-      if(flat)assert.equal(await p.evaluate(()=>window.painted),10.19)
+      if(flat)assert.equal(await p.evaluate(()=>window.painted),10.066+.19)
       await capture('hit')
       const fade=await at(.52)
       assert.ok(part(fade,staff).size<planted.size)

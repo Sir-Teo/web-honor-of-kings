@@ -60,7 +60,7 @@ async function run(){
           camera.lookAt(0,execute?3.5:1.5,0)
           for(const age of [.015,.23,.425,.5]){
             shadeDouble(copy,age,execute)
-            animate(copy,clip,execute?age*31/15:age*2.4,false,true)
+            animate(copy,clip,age*(clip.rows.length-1)/clip.rate/.5,false,true)
             const gpu=read(gl),cpu=read(stage)
             let common=0,error=0,visible=0
             for(let i=0;i<gpu.length;i+=4){

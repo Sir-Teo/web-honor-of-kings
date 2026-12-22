@@ -49,7 +49,7 @@ async function run(){
             v.x=u.x+distance
             window.before=v.hp
             this.attack(u,v)
-            for(let i=0;i<4;i++)advance.call(this,1/30)
+            for(let i=0;i<8;i++)advance.call(this,1/30)
           }
           window.step=()=>advance.call(this,1/30)
           window.check=()=>{

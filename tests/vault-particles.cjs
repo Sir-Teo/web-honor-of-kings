@@ -71,7 +71,7 @@ async function run(){
     })
     console.table(rows)
     for(const [key,calls,triangles] of [
-      ['dash',1,12],['two',1,24],['intercept',1,4],['reduced',1,6],
+      ['dash',1,8],['two',1,16],['intercept',1,4],['reduced',1,4],
       ['expired',0,0],['impact',3,14],['light',1,2],['end',0,0]
     ]){
       const r=rows[key]

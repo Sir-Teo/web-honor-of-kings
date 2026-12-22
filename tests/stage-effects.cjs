@@ -82,7 +82,7 @@ async function main(){
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'MeiLin vortex core'],[.69,'anqila_van_02']]],
         ['Wang Zhaojun',152,[[.48,'Ice_bo_02'],[1.42,'Bingzhui_CPxs_kx_001'],[1.87,'Snow']]],
-        ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.49,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
+        ['Wukong',167,[[.35,'yuanzhu_xjj_02'],[.556,'Furious Advance arc'],[.34,'jingubang_van_01_High']]],
         ['Dian Wei',129,[[.42,'ms_CPmj_pxy_142_s3'],[.47,'ms_CPmj_QX_pmq_082'],[.66,'ms_CPmj_QX_pmq_079']]],
         ['Lu Bu',123,[[.69,'ms_CPmj_ljy_008'],[.58,'ms_CPmj_lzq_101'],[1.76,'1231_LvBu_Mid004']]],
         ['Sun Bin',118,[[.4,'ms_CPgt_yzw_019'],[.45,'helix_ryan_012'],[.72,'other_bo_50_1']]],
@@ -248,8 +248,8 @@ async function main(){
             await p.waitForFunction(()=>stageState.visible.includes('yuanhuan_a_0004')&&!stageState.visible.includes('liu_van_01'))
           }
           if(id===167&&i===1){
-            await p.evaluate(()=>window.sample=.75)
-            await p.waitForFunction(()=>stageState.slot===1&&stageState.t>.5&&!stageState.double)
+            await p.evaluate(()=>window.sample=.78)
+            await p.waitForFunction(()=>stageState.slot==null&&!stageState.double)
           }
         }
         if(id===538||id===110){

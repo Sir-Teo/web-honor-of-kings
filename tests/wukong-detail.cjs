@@ -49,7 +49,7 @@ async function run(){
       },stage)
       assert.deepEqual(await meshes(true),[expected,expected,true,true])
       if(process.env.CAPTURE)await p.locator('.stage').screenshot({path:'.work/wu-detail-menu'+width+'.jpg'})
-      await p.evaluate(()=>window.age=120)
+      await p.evaluate(()=>window.age=185)
       if(touch)await press('.skills button[title="Furious Advance"]')
       else await p.keyboard.press('e')
       await p.waitForFunction(()=>preview.getObjectByName('Furious Advance smoke')?.visible)
@@ -62,7 +62,7 @@ async function run(){
       await p.waitForFunction(()=>preview.getObjectByName('Furious Advance double').visible)
       assert.ok(await p.evaluate(()=>preview.getObjectByName('Furious Advance smoke').visible))
       await capture('vault')
-      await p.evaluate(()=>window.age=520)
+      await p.evaluate(()=>window.age=556)
       await p.waitForFunction(()=>preview.getObjectByName('Furious Advance flash')?.visible)
       const counts=await p.evaluate(()=>['arc','dust','flash'].map(key=>{
         const m=preview.getObjectByName('Furious Advance '+key)
@@ -70,7 +70,7 @@ async function run(){
       }))
       assert.deepEqual(counts,reduced?[0,0,1]:[1,5,1])
       await capture('impact')
-      await p.evaluate(()=>window.age=750)
+      await p.evaluate(()=>window.age=780)
       await p.waitForFunction(()=>!preview.getObjectByName('Furious Advance double').visible&&
         !preview.getObjectByName('Furious Advance smoke').visible&&!preview.getObjectByName('Furious Advance flash').visible)
       await p.evaluate(()=>window.age=null)

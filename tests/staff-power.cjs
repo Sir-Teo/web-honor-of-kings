@@ -87,13 +87,13 @@ async function run(){
         Object.assign(camp,{x:52,y:50,hp:10,deadUntil:0})
         if(!game.cast(game.player,1,{x:1,y:0})||!camp.hp)throw Error('Expected approach before execute')
         window.freeze=false
-        game.tick(.15)
+        game.tick(.18)
         window.freeze=true
         if(camp.hp)throw Error('Vault missed camp')
-        game.time=game.player.double.start+.5*15/31
+        game.time=game.player.double.start+.5*15/(actor.clips.DoubleExecute.rows.length-1)
       })
       await p.waitForFunction(()=>actor.double.visible&&game.player.double.execute)
-      // The double is halfway through the execute clip at frame 15.
+      // Check frame 15 of the loaded clip, including builds that trim the final hold.
       assert.ok(await p.evaluate(()=>{
         const {tracks,rows}=actor.clips.DoubleExecute
         let i=0
@@ -108,7 +108,7 @@ async function run(){
       }))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/staff-finish'+width+'.jpg'})
       // Sample the moving hero separately from the stationary double.
-      await p.evaluate(()=>game.time=game.player.leap.start+.55*8/17)
+      await p.evaluate(()=>game.time=game.player.leap.start+.5*8/(actor.clips.Spell2_2.rows.length-1))
       await p.waitForFunction(()=>{
         if(actor.last!=='Spell2_2'||Math.abs(actor.position.y-.08)>.001)return false
         const {tracks,rows}=actor.clips.Spell2_2

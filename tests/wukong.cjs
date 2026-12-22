@@ -38,7 +38,7 @@ async function main(){
           if(this.player.leap&&this.time-this.player.leap.start>.22&&!this.input.attack)return
           if(window.freeze)return
           tick.call(this,dt)
-          if(this.player.sweepDash&&this.time-this.player.monkeyCast>=.065&&window.checkApproach)window.freeze=true
+          if(this.player.sweepDash&&this.time-this.player.monkeyCast>=.095&&window.checkApproach)window.freeze=true
           if(this.fx.some(f=>f.monkey==='slam'&&this.time-f.start>.12)&&window.holdSlam)window.freeze=true
           if(this.player.nimbus){
             const n=this.player.nimbus,j=n.jumps[window.checkJump]
@@ -66,10 +66,10 @@ async function main(){
         stick.x-=25
         await touch('touchMove',stick)
         await touch('touchStart',stick,skill)
-        // A westward vault stops on the sloped river bank before x=44.
+        // A westward free dash now ends four units from the caster.
         await p.waitForFunction(()=>{
           const end=game.input.dashPath?.end
-          return end&&Math.hypot(end.x-44.126,end.y-49.990)<.01
+          return end&&Math.hypot(end.x-46,end.y-50)<.01
         })
         await touch('touchMove',stick,{...skill,x:skill.x+33})
         release=()=>touch('touchEnd')

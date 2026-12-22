@@ -69,7 +69,7 @@ async function run(){
           await p.touchscreen.tap(x+w/2,y+h/2)
         }else await press('.stage canvas')
         await p.waitForFunction(()=>state.clip==='Atk4_2'&&!state.primed&&!state.count)
-        assert.equal(await p.evaluate(()=>playRate),2.4)
+        assert.equal(await p.evaluate(()=>playRate),11/30/.3)
         assert.equal(await p.locator('.staffPrompt').count(),0)
         await p.waitForFunction(()=>!state.clip)
       }
