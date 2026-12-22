@@ -457,7 +457,7 @@ test('at seven units a ballista hits on tick 18 and the last-hit hint leads the 
   }
 })
 
-for(const [id,buff] of [[166,'charge'],[193,'empowered']])
+for(const [id,buff] of [[166,'charge'],[167,'empowered'],[193,'empowered']])
 test(heroes.find(h=>h.id===id).name+' includes tower shots between dash landing and the ninth tick hit',()=>{
   const {g,u,m}=setup(id)
   Object.assign(u,{[buff]:3,ranks:[1,1,1]})

@@ -1,3 +1,4 @@
+import {staffWindup} from './wukong.js'
 import {cleaveTime} from './dian-motion.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
@@ -22,6 +23,7 @@ export function impactDelay(u,m,t,d){
   if(id===129&&u.empowered>t)return cleaveTime
   if(id===193&&u.empowered>t)return followContact
   if(id===166&&u.charge>t)return chargeContact
+  if(id===167&&u.empowered>t)return staffWindup
   if(u.empowered>t||id===112&&barrageReady(u)||
     id===152&&(u.hits||0)%3===2||id===174&&u.nextBolt>t)return
   if(id===114&&u.slam>t)return slamContact
