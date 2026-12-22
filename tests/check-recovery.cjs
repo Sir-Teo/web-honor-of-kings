@@ -20,8 +20,12 @@ module.exports=async function checkRecovery(hero,check,setup){
       if(setup)await setup(p)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('    poseActors(t,visible)\n',
-          '    poseActors(t,visible);window.actor=models.get(player);window.frameTime=t;window.webgl=!!renderer\n')
+        // steps() advances whole ticks. Sample the bones at that exact time,
+        // independent of the display's fractional frame after a single tick.
+        const body=(await response.text())
+          .replace('frames.prepare(remainder,smoothWalk())','frames.prepare(null,smoothWalk())')
+          .replace('    poseActors(t,visible)\n',
+            '    poseActors(t,visible);window.actor=models.get(player);window.frameTime=t;window.webgl=!!renderer\n')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

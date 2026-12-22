@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [hero,degrees,skills] of [['Liu Shan',120,[[1,5]]],['Lu Bu',200,[[0,5.25]]]]){
+    for(const [hero,degrees,skills] of [['Liu Shan',null,[[1,1.5]]],['Lu Bu',200,[[0,5.25]]]]){
       for(const canvas of [false,true]){
         const mobile=canvas===(degrees===200)
         const touch=mobile&&browser.browserType().name()==='chromium'
@@ -55,16 +55,25 @@ async function run(){
             else await p.mouse.move(width/2+dx*120,height/2+dy*120)
             await p.waitForFunction(([x,y])=>{
               const [m]=castMarks()
-              return m&&Math.hypot(Math.cos(m.angle)-x,Math.sin(m.angle)-y)<.025
+              if(!m)return false
+              const angle=m.angle+(m.name==='aim-line.png'?Math.PI/2:0)
+              return Math.hypot(Math.cos(angle)-x,Math.sin(angle)-y)<.025
             },[dx,dy])
             const marks=await p.evaluate(()=>castMarks())
             assert.equal(marks.length,1)
             const m=marks[0]
-            assert.equal(m.name,'aim-sector'+degrees+'.png')
-            assert.ok(Math.hypot(m.x,m.y)<.001)
-            assert.ok(Math.abs(m.r-radius)<.001)
+            if(degrees){
+              assert.equal(m.name,'aim-sector'+degrees+'.png')
+              assert.ok(Math.hypot(m.x,m.y)<.001)
+              assert.ok(Math.abs(m.r-radius)<.001)
+            }else{
+              assert.equal(m.name,'aim-line.png')
+              assert.ok(Math.hypot(m.x-2*dx,m.y-2*dy)<.05)
+              assert.ok(Math.abs(m.r/1.5-radius)<.001)
+              assert.ok(Math.abs(m.halfLength-2.5)<.001)
+            }
             assert.equal(m.depth,canvas?undefined:true)
-            if(process.env.CAPTURE&&dy)await p.screenshot({path:process.env.BOW_CAPTURE+degrees+'-'+slot+'-'+width+'.jpg'})
+            if(process.env.CAPTURE&&dy)await p.screenshot({path:process.env.BOW_CAPTURE+(degrees||'claw')+'-'+slot+'-'+width+'.jpg'})
           }
           if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
           else{await p.keyboard.press('Escape');await p.keyboard.up(key)}

@@ -19,7 +19,7 @@ module.exports=async function watchCastAreas(page){
     const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
     proto.drawImage=function(img,x,y,w,h){
       if(this.canvas.id==='overlay'&&this.globalCompositeOperation==='source-over'&&
-        window.castScreen&&castOrigin.hero.id===129&&img.src?.endsWith('/aim-line.png')){
+        window.castScreen&&[114,129].includes(castOrigin.hero.id)&&img.src?.endsWith('/aim-line.png')){
         const [px,py]=castScreen(castOrigin,.12)
         const t=this.getTransform(),p=t.transformPoint({x:x+w/2,y:y+h/2})
         const sx=Math.hypot(t.a,t.c),sy=Math.hypot(t.b,t.d)

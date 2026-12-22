@@ -25,7 +25,7 @@ async function run(){
       await press('.roster button:has-text("Liu Shan")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
-        // Freeze at one point in Robo Smash's 14-frame windup. Input
+        // Freeze at one point in Robo Smash's nine-tick windup. Input
         // events and both preview renderers still run at browser speed.
         Match.prototype.tick=function(){
           if(window.game)return
@@ -56,8 +56,9 @@ async function run(){
         await p.waitForFunction(([x,y])=>{
           const v=game.input.preview
           return v&&Math.abs(x-v.x)<.01&&Math.abs(y-v.y)<.01&&castMarks().some(a=>
-            a.name==='aim-sector120.png'&&Math.hypot(a.x-4*x,a.y-4*y)<.04&&
-            Math.hypot(Math.cos(a.angle)-x,Math.sin(a.angle)-y)<.01)
+            a.name==='aim-line.png'&&Math.hypot(a.x-6*x,a.y-6*y)<.04&&
+            Math.abs(a.r-2.25)<.001&&Math.abs(a.halfLength-2.5)<.001&&
+            Math.hypot(-Math.sin(a.angle)-x,Math.cos(a.angle)-y)<.01)
         },[x,y])
       }
       for(const [mode,v] of [['move',[-1,0]],['face',[0,-1]],['smart',[1,0]],['manual',[0,1]]]){
