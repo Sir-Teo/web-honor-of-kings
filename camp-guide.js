@@ -15,7 +15,7 @@ const icon=c=>c.wild?'wild':'golem'
 
 // Each member rolls its own payout. Quote the full pack at the current
 // clock and level, independent of live HP or who is standing in the fog.
-export function soloCamp(g,c){
+function soloCamp(g,c){
   return soloRewards(g,(c.wild?.pack??[c]).map(m=>campReward(m,g.time)))
 }
 
@@ -167,7 +167,7 @@ export function bindCampGuide(button,g,resume,onView){
       }else if(delta===-2&&i<2&&choices.includes(e.target)){
         e.preventDefault()
         sides.find(b=>Number(b.dataset.side)===selected.side).focus()
-      }else if(delta===2&&i>=allied.length-2&&choices.includes(e.target)&&!blocked){
+      }else if(delta===2&&i>=allied.length-2&&choices.includes(e.target)&&!start.disabled){
         e.preventDefault()
         start.focus()
       }else if(delta&&e.target===start){

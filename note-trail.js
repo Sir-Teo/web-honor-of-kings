@@ -5,7 +5,7 @@ import {launchPoint} from './global-shot.js'
 // Height belongs to each bounce leg and resets at the next impact.
 export const noteTrailLife=.4
 // Older match recordings use a fixed quarter-second hop.
-export const noteHeight=(remaining,duration=.25)=>1.4+(remaining&&duration?Math.sin(Math.PI*Math.min(1,remaining/duration)):0)
+const noteHeight=(remaining,duration=.25)=>1.4+(remaining&&duration?Math.sin(Math.PI*Math.min(1,remaining/duration)):0)
 export {noteRelease} from './song-timing.js'
 
 export function notePoint(n){

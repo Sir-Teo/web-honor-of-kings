@@ -10,7 +10,7 @@ export const attackInterval=(id,rate)=>baseInterval(id)/cappedRate(rate)
 
 export const innateCrit=id=>id===167?20:0
 export const baseCritDamage=id=>id===167?150:200
-export const maxCritDamage=250
+const maxCritDamage=250
 export const criticalRate=u=>Math.min(100,(u.bonus?.crit||0)+innateCrit(u.hero.id))
 export const criticalMultiplier=u=>Math.min(maxCritDamage,baseCritDamage(u.hero.id)+(u.bonus?.critDamage||0))/100
 

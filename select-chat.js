@@ -1,6 +1,7 @@
+import {onPanelClose} from './dialog.js'
 import {art} from './heroes.js'
 import {commonSkills} from './common.js'
-import {laneSymbol} from './lanes.js'
+import {laneSymbol} from './lane-info.js'
 import {recent} from './history.js'
 import {playerRecord} from './player-record.js'
 
@@ -27,10 +28,10 @@ function fitKeyboard(dialog,panel){
   resize()
   viewport.addEventListener('resize',resize)
   viewport.addEventListener('scroll',resize)
-  dialog.addEventListener('close',()=>{
+  onPanelClose(dialog,panel,()=>{
     viewport.removeEventListener('resize',resize)
     viewport.removeEventListener('scroll',resize)
-  },{once:true})
+  })
 }
 
 // Each menu owns its own conversation. Entries capture the lineup as it

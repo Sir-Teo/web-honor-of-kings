@@ -21,7 +21,7 @@ export function battleProjection(w,h,scale,perspective=true){
   }
 
   // Project an elevated sprite onto the ground along the camera ray.
-  // CSS then applies the same perspective divide to it and the ground.
+  // The compositor applies the same perspective divide to it and the ground.
   function plane(dx,dy,z=0){
     const pixels=scale/Math.max(.001,1-z/(distance*groundAspect))
     return [w/2+dx*pixels,h/2+(dy*groundAspect-z*tilt)*pixels]

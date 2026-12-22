@@ -10,7 +10,13 @@ export const wukongActions={
       "forward": 1850,
       "width": 3000,
       "depth": 5500
-    }
+    },
+    "window": 7000
+  },
+  "shroud": {
+    "block": 1500,
+    "haste": 1000,
+    "shield": 4000
   },
   "advance": {
     "start": 66,
@@ -56,6 +62,26 @@ export const wukongActions={
     {
       "key": "3ec2f860cc32219a",
       "sha256": "fb2dd20dffc818bd04952bc1d95202b27a054b3da47516ccfb31225e854bfea2"
+    },
+    {
+      "key": "ea032fe5986b36ea",
+      "sha256": "1a0f7e5eb5827ad2d7273ba6db4071245fb0a2692ac03d189c943846a7348611"
+    },
+    {
+      "key": "beb6f7c54cbf2388",
+      "sha256": "2f22200c87520c2120c9999062efc21b392d0e897f079df7a061aebc4d551c85"
+    },
+    {
+      "key": "58a33bd42aa3d656",
+      "sha256": "37ab19eb89751df8070ec1cf2b3bd87c042b5b62ece1c22c7bdd7d99f6649e49"
+    },
+    {
+      "key": "59a7ad1c2bdc2977",
+      "sha256": "f5501822cdc2804c2e86d7f65d35bc309860d294caba57b0fef119f1c02e6e29"
+    },
+    {
+      "key": "573cb727a556a0c6",
+      "sha256": "3fdc034f74e85a102c8fde96c87c6bb740fe8441d67c15c4c48a16a1beed2e88"
     }
   ]
 }

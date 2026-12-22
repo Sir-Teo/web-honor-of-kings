@@ -15,6 +15,7 @@ function sample(keys,t,channel=1,cubic=false){
   return keys.at(-1)[channel]
 }
 
+export const linearValue=(keys,t,channel=1)=>sample(keys,t,channel)
 export const curveValue=(keys,t)=>sample(keys,t,1,true)
 
 export function particleFrame(layer,age,includeTransparent=false){

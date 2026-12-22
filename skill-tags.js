@@ -37,7 +37,7 @@ export function skillTags(p,i){
   return heroTags[p.hero.id][i==='shadow'?3:i]
 }
 
-export function tagMarkup(p,i){
-  const tags=skillTags(p,i)
+export function tagMarkup(p,i,form){
+  const tags=form?.tags??skillTags(p,i)
   return tags.length?'<div class="skillTags">'+tags.map(t=>'<em>'+t+'</em>').join('')+'</div>':''
 }

@@ -3,6 +3,7 @@ import {thunderHands,judgmentOrigins} from './assets/shot-origins.js'
 import {dashDuration,echoRise,echoRadius} from './devara-motion.js'
 import {judgmentGuide,judgmentStep,judgmentRelease,judgmentRadius,judgmentRecovery} from './judgment.js'
 export {judgmentSpeed,judgmentDelay,judgmentStep,judgmentRadius} from './judgment.js'
+import {finishDraw} from './movement.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 export {thunderHands,judgmentRelease}
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
@@ -30,7 +31,7 @@ export const inPunchRange=(u,v,t)=>dist(u,v)<=attacks[u.thunderHit>t&&unit(v)?3:
 
 // A1, A2 and A3 advance one shared chain. Each action selects its punch
 // or lightning clip by range. The empowered action returns to A1.
-export function thunderTiming(u,v,t,rate){
+function thunderTiming(u,v,t,rate){
   const enhanced=u.thunderHit>t&&unit(v),legacy=u.legacyUntil>t,melee=inPunchRange(u,v,t)
   const step=enhanced?3:u.thunderUntil>t?u.thunderStep:0
   const action=attacks[step],index=melee?step:step+4
@@ -196,10 +197,9 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
       u.lightningDash={start,end,length,at:t,hit,power,seen:new Set(),dir:v}
       shield(thunderShield(u),2.5)
     }else{
-      u.busy=t+judgmentRecovery
       g.judgments.push(prepareShot(g,{...start,v,u,start:t,legacy:u.thunderCast.legacy,
-        contact:null,detonate:null,center:null,power,hit},judgmentRelease))
-      u.shotReady=u.busy
+        contact:null,detonate:null,center:null,power,hit},judgmentRelease,judgmentRecovery))
+      u.busy=u.shotReady
     }
     return
   }
@@ -240,7 +240,7 @@ export function advanceThunder(g,u){
   const [back,front,width]=edges(dash.box)
   sweep(g,u,start,dir,from+back,travel+front,width,seen,e=>hit(e,1,0,0,false,power))
   if(age+1e-8>=dashDuration){
-    u.sweepLandedAt=at+dashDuration
+    u.walkFrom=at+dashDuration
     u.lightningDash=null
   }
 }
@@ -289,7 +289,6 @@ export function advanceJudgment(g,dt){
       if(elapsed===null)return false
       if(p.drawing)return true
       p.origin={x:p.x,y:p.y}
-      p.u.shotReady=p.start+judgmentRecovery
     }
     judgmentStep(g,p,elapsed)
     if(!p.detonate)return true
@@ -312,9 +311,5 @@ export function advanceJudgment(g,dt){
   })
   // Projectile release and landing can precede the end of the cast.
   // Unlock before resolving a queued command, even on a fractional tick.
-  for(const u of g.heroes)if(u.hero.id===537&&u.shotReady&&u.shotReady<=g.time+1e-8){
-    u.sweepLandedAt=u.shotReady
-    if(u.busy===u.shotReady&&u.busy>g.time)u.busy=g.time
-    u.shotReady=0
-  }
+  for(const u of g.heroes)if(u.hero.id===537&&u.shotReady)finishDraw(u,g.time)
 }

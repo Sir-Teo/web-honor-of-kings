@@ -1,3 +1,4 @@
+import {skillForm,skillTitle} from './skill-form.js'
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
 import {skillSummary,upgradeSummary,commonSummary,shadowSummary} from './skill-details.js'
@@ -6,13 +7,14 @@ import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
 import {tagMarkup} from './skill-tags.js'
 import {secondaryTap} from './touch-layout.js'
+import {skillPress} from './assets/skill-controls.js'
 
-function instructions(g,i,key){
+function instructions(g,i,key,form){
   const id=g.player.hero.id
   if(i==='passive')return 'Hold left click or Space to attack · Shift + Space for heroes only'
   if(i==='shadow')return 'Press '+key+' to hide'
   if(i===3&&g.player.common==='teleport')return 'Press '+key+(g.player.teleport?' to cancel':' to select a destination')
-  return castInstructions(g.settings,id,i,key)
+  return castInstructions(g.settings,id,i,key,form?.action)
 }
 
 function tipDetails(g,i,button){
@@ -29,8 +31,9 @@ function tipDetails(g,i,button){
   }
   const icon=button.querySelector('img').getAttribute('src')
   if(i==='shadow')return {name:'Shadow',description:shadowInfo,summary:shadowSummary(g),icon,learned:true}
-  const [name,,description]=p.hero.skills[i]
-  return {name,description,summary:skillSummary(g,i),icon,learned:p.ranks[i],next:upgradeSummary(g,i)}
+  const form=skillForm(p,i,g.time)
+  return {name:skillTitle(p.hero,i,form),description:form?.description??p.hero.skills[i][2],
+    summary:skillSummary(g,i),icon,form,learned:p.ranks[i],next:upgradeSummary(g,i)}
 }
 
 // The battle input controller keeps pointer capture. A touch can only become
@@ -52,12 +55,17 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
     touch=false
     panel.hidden=true
   }
-  function hold(i){
+  function hold(i,at=performance.now()){
     hide()
     touch=true
     owner=control(i)
     index=i
-    showAt=performance.now()+1200
+    showAt=at+skillPress.holdMs
+  }
+  // Check the real input timestamp as well as the drawn panel. A delayed
+  // frame must not turn a completed hold into a cast or a skill upgrade.
+  function held(at){
+    return touch&&(!panel.hidden||at>=showAt)
   }
   // Teleport and Shadow are click actions. A completed hold consumes the
   // compatibility click, while a short tap keeps the normal click handler.
@@ -72,7 +80,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
       if(!inspect)return
       x=e.clientX
       y=e.clientY
-      hold(i)
+      hold(i,e.timeStamp)
     })
     button.addEventListener('pointermove',e=>{
       if(e.pointerId===pointer&&inspect&&owner===button&&panel.hidden&&Math.hypot(e.clientX-x,e.clientY-y)>10){
@@ -83,7 +91,7 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
     const finish=e=>{
       if(e.pointerId!==pointer)return
       pointer=null
-      consumed=e.type!=='pointerup'||inspect&&(owner!==button||!panel.hidden)
+      consumed=e.type!=='pointerup'||inspect&&(owner!==button||held(e.timeStamp)||Math.hypot(e.clientX-x,e.clientY-y)>10)
       if(inspect&&owner===button)hide()
       if(!consumed)secondaryTap(e)
     }
@@ -128,19 +136,18 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
     button.addEventListener('pointerleave',()=>{if(!touch&&!keyboard&&owner===button)hide()})
     button.addEventListener('pointerdown',()=>{if(!touch)hide()})
   }
-  function update(now,allowed){
-    if(!owner)return
+  function update(now,allowed,refresh=true){
+    if(!owner||now<showAt||!refresh&&!panel.hidden)return
     if(owner.hidden||!touch&&(!allowed||!keyboard&&!owner.matches(':hover')))return hide()
-    if(now<showAt)return
     const i=index,button=control(i)
     const key=button.getAttribute('aria-keyshortcuts')
-    const {name,description,summary,icon,next,learned}=tipDetails(g,i,button)
+    const {name,description,summary,icon,next,learned,form}=tipDetails(g,i,button)
     const content=`<div class="tipTitle"><img alt="" src="${icon}">
-      <div><b>${name}</b>${tagMarkup(g.player,i)}</div></div>
+      <div><b>${name}</b>${tagMarkup(g.player,i,form)}</div></div>
       <small>${summary}</small>
       <p>${description}</p>
       ${next?`<strong>${touch?'Upgrade ·':'Upgrade ['+(i+1)+']'} &nbsp; ${next}</strong>`:''}
-      ${touch?'<span>Lift to close without casting</span>':learned?`<span>${instructions(g,i,key)}</span>`:''}
+      ${touch?'<span>Lift to close without casting</span>':learned?`<span>${instructions(g,i,key,form)}</span>`:''}
       ${keyboard?'<span>← → Browse skills · Esc Close</span>':i==='passive'?'<span>F4 · Browse skills</span>':''}`
     if(last!==content)panel.innerHTML=last=content
     if(panel.hidden){
@@ -148,5 +155,5 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
       panel.hidden=false
     }
   }
-  return {hide,hold,update,key,get browsing(){return keyboard},get reading(){return touch&&!panel.hidden}}
+  return {hide,hold,held,update,key,get browsing(){return keyboard}}
 }

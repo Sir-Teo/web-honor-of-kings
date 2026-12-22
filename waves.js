@@ -3,7 +3,7 @@ import {actorFrames} from './assets/actor-frames.js'
 import {matchSecond} from './match-clock.js'
 import {movementScale} from './movement.js'
 import {targetable} from './targeting.js'
-import {waveStart,riverDistances} from './lane-routes.js'
+import {waveStart,riverDistances,marchTarget} from './lane-routes.js'
 import {waveReward} from './farming.js'
 
 // HP and attack growth per minute, before 15:00, from 15:00 and from 20:00.
@@ -99,7 +99,7 @@ export function provokeWave(g,attacker,victim){
   }
 }
 
-export function laneTarget(g,m){
+function laneTarget(g,m){
   if(m.retaliation){
     const {attacker,life,until}=m.retaliation
     if(g.time<until&&targetable(attacker,g.time,life)&&
@@ -107,6 +107,16 @@ export function laneTarget(g,m){
     m.retaliation=null
   }
   return g.target(m,laneRadius)
+}
+
+// A lane unit either marches, pursues or attacks. Retaliation and the
+// player's threat marker must follow the same decision even on cooldown.
+export function moveMinion(g,m,dt){
+  const target=laneTarget(g,m)
+  m.focusedLife=target===g.player?target.life:null
+  if(!target)g.walkTo(m,marchTarget(m),dt)
+  else if(Math.hypot(target.x-m.x,target.y-m.y)<=m.range)g.attack(m,target)
+  else g.walkTo(m,target,dt,true)
 }
 
 export function formation(g,team,lane,at=g.time){

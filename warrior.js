@@ -4,7 +4,7 @@ import {particleAngle,particleFrame} from './particle-frame.js'
 
 // Animator A switches its renderers off at frame 44. B holds its final
 // sample as the armor moves, independently of later attacks and casts.
-export function ringSample(track,time,rate){
+function ringSample(track,time,rate){
   const index=Math.min(time*rate+1e-7,track.frames.length-1)
   const i=Math.floor(index),row=track.frames[i]
   if(!row)return

@@ -2,7 +2,7 @@ import {profit} from './assets/profit.js'
 import {earned,proficiency,emblem} from './proficiency.js'
 import {wealth} from './equipment.js'
 import {art} from './heroes.js'
-import {laneSymbol} from './lanes.js'
+import {laneSymbol} from './lane-info.js'
 
 const number=value=>value.toLocaleString('en-US',{maximumFractionDigits:2})
 const fraction=(level,total)=>level.next?(total-level.start)/(level.next-level.start):1

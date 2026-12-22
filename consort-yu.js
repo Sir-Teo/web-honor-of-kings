@@ -1,10 +1,9 @@
 import {targetable} from './targeting.js'
-import {oakSpeed} from './projectiles.js'
-import {oakRelease,oakLock,vaultApproach} from './yu-timing.js'
+import {oakRelease,oakLock,oakPath,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn} from './yu-timing.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
-import {vaultContact,vaultLanding,vaultSpeed,vaultRelease,vaultReturn,fireVault} from './vault-shot.js'
+import {fireVault} from './vault-shot.js'
 
 export const oakDamage=(rank,bonus)=>740+148*rank+2.3*bonus
 export const vaultDamage=(rank,bonus)=>340+170*rank+bonus
@@ -16,12 +15,10 @@ export const yuTier=(u,t)=>Math.max(0,Math.min(5,Math.floor((yuSpeed(u,t)+1e-8)/
 export const oakRate=(u,t)=>1+.2*yuTier(u,t)
 
 export function vaultTarget(g,u,aim){
-  const lock=u===g.player&&g.lockedHero()
   const r=shape(u.hero,2).reach
   const d=Math.min(r,aim?.distance??r*(aim?.fraction??1))
   const point=aim?{x:u.x+aim.x*d,y:u.y+aim.y*d}:u
   const enemies=g.enemies(u,r).filter(e=>e.hero&&!g.concealed(e,u.team)&&!(e.invulnerable>g.time))
-  if(lock)return enemies.includes(lock)?lock:null
   return enemies.sort((a,b)=>dist(a,point)-dist(b,point))[0]
 }
 
@@ -69,35 +66,38 @@ function advanceVault(g,u){
     }else a.blocked=true
   }
   Object.assign(u,interpolate(a.impact,a.origin,vaultReturn(elapsed)))
-  while(a.fired<a.bolts&&elapsed+1e-9>=vaultRelease(a.fired,a.bolts)){
+  const flights=vaultFlights[a.bolts-1]
+  while(a.fired<a.bolts&&elapsed+1e-9>=flights[a.fired].release){
     const n=a.fired++
     if(!valid||a.blocked)continue
     // Launch from the point on the return path at the firing instant.
-    const age=vaultRelease(n,a.bolts),release=Math.min(g.time,a.start+age)
+    const {release:age,lifetime}=flights[n],release=Math.min(g.time,a.start+age)
     const origin=interpolate(a.impact,a.origin,vaultReturn(age))
-    g.shots.push({u,v:e,life:a.life,...origin,yuBolt:true,secondary:true,speed:vaultSpeed,
-      release,...fireVault(n,origin,a.yaw,a.bolts),distance:dist(origin,e),
+    g.shots.push({u,v:e,life:a.life,yuBolt:true,secondary:true,release,expires:release+lifetime,
+      ...fireVault(n,origin,a.yaw,a.bolts,e),
       damage:a.damage*(n===0?1:n===1?.6:.2)})
   }
   if(elapsed+1e-9>=vaultLanding){
     Object.assign(u,a.origin)
-    u.sweepLandedAt=a.start+vaultLanding
+    u.walkFrom=a.start+vaultLanding
     u.vault=null
-    u.vaultSpeed=u.sweepLandedAt+4
+    u.vaultSpeed=u.walkFrom+4
   }
 }
 
-export function oakTargets(g,u,v,origin=u,from=0,to=shape(u.hero,0).reach,seen){
-  const {reach,width}=shape(u.hero,0),{x,y}=origin
+export function oakTargets(g,u,v,origin=u,from=oakPath.spawn-oakPath.front,to=oakPath.reach,seen){
+  const {x,y}=origin,width=oakPath.radius
   const along=e=>(e.x-x)*v.x+(e.y-y)*v.y
-  return g.enemies(u,reach+width,origin).filter(e=>{
-    if(seen?.has(e)||e.kind==='tower'||e.kind==='base')return false
+  const hits=[]
+  for(const e of g.enemies(u,Math.hypot(to,width)+1e-8,origin)){
+    if(seen?.has(e)||e.kind==='tower'||e.kind==='base')continue
     const d=along(e)
-    return d>=from&&d<=to&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width
-  }).sort((a,b)=>along(a)-along(b))
+    if(d>=from-1e-8&&d<=to+1e-8&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width+1e-8)hits.push(e)
+  }
+  return hits.length<2?hits:hits.sort((a,b)=>along(a)-along(b))
 }
 
-export function advanceYu(g,dt){
+export function advanceYu(g){
   for(const u of g.heroes){
     if(u.vault)advanceVault(g,u)
     const a=u.oak
@@ -105,23 +105,29 @@ export function advanceYu(g,dt){
     if(u.stun>g.time||u.silence>g.time){u.oak=u.castMotion=null;u.busy=0;continue}
     if(g.time+1e-8<a.release)continue
     u.oak=null
-    u.sweepLandedAt=a.release
-    g.oakBolts.push({u,...pos(u),origin:pos(u),v:a.v,hit:a.hit,damage:a.damage,
-      seen:new Set(),distance:0,reach:shape(u.hero,0).reach,release:a.release})
+    u.walkFrom=a.release
+    // Freeze the muzzle at release. The child projectile appears later,
+    // even if the archer has since moved, Flashed or died.
+    const {v}=a
+    g.oakBolts.push({u,x:u.x+v.x*oakPath.spawn,y:u.y+v.y*oakPath.spawn,origin:pos(u),v,
+      hit:a.hit,damage:a.damage,seen:new Set(),distance:0,reach:oakPath.distance,
+      release:a.release,flyAt:a.release+oakPath.delay})
   }
   for(const b of g.oakBolts){
-    const {reach}=b
+    if(g.time+1e-8<b.flyAt)continue
+    const {reach,v}=b,{spawn,front,speed}=oakPath
     const before=b.distance
-    b.distance=Math.min(reach,before+oakSpeed*Math.max(0,Math.min(dt,g.time-b.release)))
-    const {x,y}=b.origin,v=b.v
-    const targets=oakTargets(g,b.u,v,b.origin,before,b.distance,b.seen)
+    const travel=speed*Math.max(0,g.time-b.flyAt)
+    b.distance=travel+1e-8>=reach?reach:travel
+    const {x,y}=b.origin
+    const targets=oakTargets(g,b.u,v,b.origin,spawn+before-front,spawn+b.distance+front,b.seen)
     for(const e of targets){
       const scale=Math.max(.4,1-.15*b.seen.size)
       if(b.hit(e,1,0,0,false,b.damage*scale)&&!(e.immune>g.time))
         g.effect('yuHit',e,e,'#aaffa0',.7,1.8)
       b.seen.add(e)
     }
-    b.x=x+v.x*b.distance;b.y=y+v.y*b.distance
+    b.x=x+v.x*(spawn+b.distance);b.y=y+v.y*(spawn+b.distance)
     b.done=b.distance>=reach
   }
   if(g.oakBolts.length)g.oakBolts=g.oakBolts.filter(b=>!b.done)

@@ -137,7 +137,9 @@ export async function showMapReplay(report,g,clock){
   let selected=g.heroes.indexOf(g.player),time=0,playing=false,last,request,frame
   const dialog=report.closest('dialog')
   const toggle=root.querySelector('.trackView'),stage=root.querySelector('.trackField')
-  let field,returnButton,focusLabel,closed=false
+  const controller=new AbortController()
+  const {signal}=controller
+  let field,returnButton,focusLabel
   function stopFollowing(){
     if(!followShot)return
     followShot=null
@@ -146,7 +148,7 @@ export async function showMapReplay(report,g,clock){
   const observer=new MutationObserver(()=>{
     if(!root.isConnected||!dialog.open){
       observer.disconnect()
-      closed=true
+      controller.abort()
       setPlaying(false)
       field?.dispose()
     }
@@ -173,9 +175,9 @@ export async function showMapReplay(report,g,clock){
       toggle.textContent='…'
       try{
         const {replayStage}=await import('./replay-stage.js')
-        if(closed)return
-        field=await replayStage(stage,g,track.field,n=>toggle.textContent=n+'%',unavailable)
-        if(closed)return field.dispose()
+        if(signal.aborted)return
+        field=await replayStage(stage,g,track.field,n=>toggle.textContent=n+'%',unavailable,signal)
+        if(signal.aborted)return field.dispose()
         focusLabel=document.createElement('div')
         focusLabel.className='trackFocus'
         stage.append(focusLabel)
@@ -191,7 +193,7 @@ export async function showMapReplay(report,g,clock){
           stage.append(returnButton)
         }
       }catch(error){
-        unavailable(error)
+        if(!signal.aborted)unavailable(error)
         return
       }
       toggle.disabled=false

@@ -1,17 +1,21 @@
+import {avatarGold,labelText} from './hud-text.js'
 import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
 import {art} from './heroes.js'
 import {watchMotion} from './assets/watch-motion.js'
+import {allyPanel} from './assets/battle-info.js'
+import {recastFraction} from './recast.js'
 
+const fillRows=allyPanel.rows
 export const allyKeys='7890'
 
 // Use raw HP so the warning can appear before a rounded 20% becomes 19%.
 export const lowHealth=u=>u.hp>0&&u.hp<u.max/5
 
 export function allyState(g,u){
-  if(!u.hp)return {health:0,state:'dead',seconds:Math.max(1,respawnSeconds(u.deadUntil,g.time))}
+  if(!u.hp)return {health:0,state:u.sanctuary?'reviving':'dead',seconds:Math.max(1,respawnSeconds(u.deadUntil,g.time))}
   const health=Math.ceil(100*u.hp/u.max)
   if(!u.ranks[2])return {health,state:'locked'}
   if(g.canRecast(u,2))return {health,state:'active'}
@@ -22,10 +26,44 @@ export function allyState(g,u){
 }
 
 function describe(u,{health,state,seconds}){
+  if(state==='reviving')return u.hero.name+' · Revives here in '+seconds+'s'
   if(state==='dead')return u.hero.name+' · Respawn in '+seconds+'s'
   const ult={locked:'locked',active:'active',cooldown:seconds+'s',mana:'low mana',ready:'ready'}
   return u.hero.name+' · '+health+'% HP · Ult '+ult[state]
 }
+
+// The ready image fills vertically from the bottom. Limit writes to
+// the image's 16 rows, keeping the final row for the actual ready tick.
+export function ultimateRows(u,t,state){
+  if(state==='active')return Math.max(0,Math.ceil(recastFraction(u,t)*fillRows-1e-8))
+  if(state!=='cooldown')return 0
+  const duration=u.cdDuration?.[2]
+  if(!(duration>0))return 0
+  const progress=1-(u.cd[2]-t)/duration
+  return Math.max(0,Math.min(fillRows-1,Math.floor(fillRows*progress+1e-8)))
+}
+
+// Compute the prefab's layer boxes once. Percentages keep their positions
+// in the 40 × 46 slot when a phone rotates, without a layout read.
+function portraitStyle(){
+  const {slot:[w,h],border,health,blue,black,cooldown,death,revive}=allyPanel
+  const styles=[`--slot-height:${h/w}`,`--hp-blue:${blue}`,`--hp-black:${black}`]
+  function inset([x,y,width,height],base=[0,0,w,h]){
+    const [l,t,bw,bh]=base
+    return [100*(y-t)/bh,100*(1-(x+width-l)/bw),100*(1-(y+height-t)/bh),100*(x-l)/bw]
+      .map(n=>+n.toFixed(4)+'%').join(' ')
+  }
+  for(const key of ['face','ring','low','border','watch','tab'])styles.push('--ally-'+key+':'+inset(allyPanel[key]))
+  styles.push('--ally-health:'+inset(health,border),`--face-width:${100*allyPanel.face[2]/w}%`)
+  const [,,tw,th]=allyPanel.tab,[,,mw,mh]=allyPanel.mana
+  styles.push(`--mana-size:${100*mw/tw}% ${100*mh/th}%`)
+  for(const [key,{box:[x,y,width,height],size,color}] of Object.entries({cooldown,death,revive})){
+    styles.push(`--${key}-x:${100*(x+width/2)/w}%`,`--${key}-y:${100*(y+height/2)/h}%`,
+      `--${key}-size:calc(var(--ally-slot) * ${size/w})`,`--${key}-color:${color}`)
+  }
+  return styles.join(';')
+}
+const geometry=portraitStyle()
 
 // Manual map pans temporarily override the chosen teammate. The selection
 // survives release and menu changes, but never carries into the next life.
@@ -152,10 +190,14 @@ export function allyPortraits(panel,g,toggle){
     watch.button.classList.add('watching')
     return true
   }
+  const rows=[]
+  if(allies.length)panel.style.cssText=geometry
   const buttons=allies.map((u,i)=>{
     const button=document.createElement('button')
     button.setAttribute('aria-keyshortcuts',allyKeys[i])
-    button.innerHTML=`<img src="${art(u.hero)}" alt=""><i></i><b></b><kbd>${allyKeys[i]}</kbd><span></span>`
+    button.className='teammate'
+    button.innerHTML=`<img src="${art(u.hero)}" alt=""><div class="allyRing"></div><i></i><b></b>`+
+      `<div class="allyFill"></div><small aria-hidden="true"></small><kbd>${allyKeys[i]}</kbd><span></span>`
     button.onpointerdown=e=>{
       if(e.button===0&&follow(i,e.pointerId))button.setPointerCapture(e.pointerId)
     }
@@ -167,7 +209,7 @@ export function allyPortraits(panel,g,toggle){
     const dead=!g.player.hp&&!g.player.sanctuary
     if(watch&&(!watch.u.hp||dead))release()
     const pinned=g.input.spectator
-    toggle.hidden=!dead||!allies.some(u=>u.hp)
+    toggle.toggleAttribute('hidden',!dead||!allies.some(u=>u.hp))
     showCamera(!toggle.hidden)
     const text=spectate.automatic?'Stop auto':pinned?'Stop watching':'Auto view'
     const mode=spectate.automatic?'auto':pinned?'manual':'off'
@@ -175,17 +217,24 @@ export function allyPortraits(panel,g,toggle){
     if(toggle.textContent!==text)toggle.textContent=text
     const summary=pinned?describe(pinned,allyState(g,pinned)):''
     if(infoLine.textContent!==summary)infoLine.textContent=summary
-    toggle.setAttribute('aria-pressed',String(!!pinned))
+    const pressed=String(!!pinned)
+    if(toggle.getAttribute('aria-pressed')!==pressed)toggle.setAttribute('aria-pressed',pressed)
     const attack=gankPing(g)
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
+      const fill=ultimateRows(u,g.time,info.state)
+      if(rows[i]!==fill){
+        rows[i]=fill
+        button.style.setProperty('--empty-rows',(fillRows-fill)*100/fillRows+'%')
+      }
       const leading=attack&&attack===u.gank
       // Mark only allies who actually held fire on this simulation tick.
       const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
       const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u)||waiting)
       const command=call&&signalChoices.find(([type])=>type===call.type)
       const warning=lowHealth(u)
-      const label=describe(u,info)+(warning?' · Low HP':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
+      const gold=avatarGold(button,u,g.settings.avatarGold&&!!u.hp)
+      const label=describe(u,info)+(gold?' · '+gold:'')+(warning?' · Low HP':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
         ' · Assigned to '+(call.label||command[1]))
       const icon=command&&signalIcon(call)
       if(command&&button.dataset.icon!==icon){
@@ -208,8 +257,9 @@ export function allyPortraits(panel,g,toggle){
       button.classList.toggle('low-health',warning)
       button.dataset.state=info.state
       button.style.setProperty('--health',info.health+'%')
-      button.querySelector('b').textContent=info.state==='dead'?info.seconds:''
-      button.querySelector('span').textContent=label
+      labelText(button.querySelector('b'),!u.hp?info.seconds:'')
+      labelText(button.querySelector('small'),info.state==='cooldown'?info.seconds:'')
+      labelText(button.lastElementChild,label)
     }
   }
   update()

@@ -42,7 +42,7 @@ export function combatNumber(game,target,amount,type,critical=false){
 
 // Intersect the ray from screen center with an inset viewport. Clamping
 // each coordinate separately would send most distant awards to a corner.
-export function payoutAnchor(x,y,w,h){
+function payoutAnchor(x,y,w,h){
   const dx=x-w/2,dy=y-h/2
   const k=Math.max(1,Math.abs(dx)/(.44*w),Math.abs(dy)/(.42*h))
   return [w/2+dx/k,h/2+dy/k]

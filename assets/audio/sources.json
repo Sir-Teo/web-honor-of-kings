@@ -27,6 +27,13 @@
     "sha256": "18d7af9af6f426232ffbfe29bfda771af4dd1ae3f1254cc202a578d128f1fb63",
     "samples": 70844
   },
+  "born": {
+    "bank": "e3dba42ed1cd7c75",
+    "event": "Play_Born",
+    "media": 352623175,
+    "sha256": "6948e95deefd021a9b3d2433aed138e59a81367ef5bdd40c9cc8a4f80f581c7d",
+    "samples": 44095
+  },
   "revive": {
     "bank": "e3dba42ed1cd7c75",
     "event": "Play_Revive",

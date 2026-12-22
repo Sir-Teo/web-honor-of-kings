@@ -10,19 +10,18 @@ import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
 import {chargeWindow,chargeDuration,chargePose,excaliburContact,excaliburDuration,excaliburPose,whirl,seal} from './arthur-timing.js'
 import {banPick} from './ban-pick-ui.js'
-import {syncFullscreen} from './display.js'
 import {thunderDuration} from './devara-motion.js'
 import {thunderSound} from './impact-audio.js'
 import {heroTotals} from './history.js'
 import {emblem} from './proficiency.js'
 import {shotFraming,arcHeight} from './shot-stage.js'
-import {matchKeys} from './match-keys.js'
 import {heroViewer} from './hero-viewer.js'
 import {portraitYaw,previewScale,releasePreview} from './lineup.js'
 import {chooseAction,previewsPassive} from './hero-actions.js'
 import {speaker} from './voices.js'
 import {previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
-import {starElapsed} from './ying-motion.js'
+import {cloudSpeed} from './assets/hero-transitions.js'
+import {starElapsed,moonElapsed,yingFollowThrough} from './ying-motion.js'
 import {spearCount,spearForms,gainWill} from './ying.js'
 import {openWings} from './garuda-motion.js'
 import {beamSegment,icePreview} from './ranged-stage.js'
@@ -37,7 +36,7 @@ import {canvasStage} from './canvas-stage.js'
 import {dajiDuration,dajiPose} from './daji-timing.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
-import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose} from './yu-timing.js'
+import {oakDuration,oakPose,vaultDuration as yuDuration,vaultPose as yuPose,vaultPreviewEnd} from './yu-timing.js'
 import {stageEffects,stageFraming} from './stage-effects.js'
 import {restClips,variedPose} from './locomotion.js'
 import {loadEntrance,entrancePose} from './entrance.js'
@@ -56,104 +55,22 @@ import {commonSkills,selectedSpell} from './common.js'
 import {chatButton,selectionChat} from './select-chat.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
-import {sound,unlock,stopSounds,skillAudio,voiced} from './audio.js'
-import {lobby,settings,save} from './lobby.js'
+import {sound,stopSounds,skillAudio,voiced} from './audio.js'
+import {settings,save} from './settings.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
 import {layeredPose,fadeBody,loadActor,motion,animate,wingCast,setArmor} from './models.js'
 import * as T from './lib/three.module.min.js'
 
-const root=document.querySelector('main'),dialog=document.querySelector('dialog')
-// Recaps appear in both the live dialog and saved combat reports.
-dialog.addEventListener('toggle',({target})=>{
-  if(target.open&&target.matches('.recap .sources details')){
-    target.scrollIntoView({block:'nearest'})
-  }
-},true)
-
-let pick=heroes[0]
-for(const event of ['pointerdown','pointerup','keydown'])document.addEventListener(event,unlock,true)
-document.addEventListener('fullscreenchange',syncFullscreen)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds()})
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button')
-  if(!b||b.closest('#combat,.roster,.skills,.viewSkills,.viewActions,.confirm'))return
-  if(b.id==='play')sound('start')
-  else sound('button')
-},true)
-function help(){
-  const keys=matchKeys(settings),spells=keys.skills.split('').join(', ')+' or '+keys.common
-  const cast=settings.quickCast?`Press ${spells} to cast at the cursor. Hold Shift first to preview.`:
-    settings.clickCast?`Select a skill with ${spells}, then left-click to cast. Right-click to cancel.`:
-    `Hold ${spells} to aim with the mouse. Release to cast or right-click to cancel.`
-  dialog.innerHTML=`<section class="howTo">
-    <header><h2>5v5 · How to play</h2><button class="gold">Close</button></header>
-    <div class="topics">
-      <label><img src="assets/settings-voice.png" alt=""><span>Battle guide<small>Get spoken tips and control hints in 5v5.</small></span>
-        <input type="checkbox" name="battleGuide" aria-label="5v5 battle guide"></label>
-      <details name="howTo"><summary><img src="assets/lobby-battle.png" alt="">Movement and combat</summary>
-        <p>Drag the left joystick to move. Hold Attack and drag a skill to aim. Release to cast. Drag farther to place area skills at greater range, or release over Cancel to stop. Tap + or press 1, 2, 3 to upgrade a skill. Auto-upgrade spends unused points after six seconds.</p>
-        <p>Keyboard and mouse<br>Move with ${keys.move} or right-click the ground. Right-click an enemy to chase and attack. Press L to cycle enemy portraits. X stops pursuit and clears your lock. Hold left click or Space to attack in range. Hold Shift + Space to target only heroes. With minion and tower buttons enabled, ${keys.minion} targets minions and monsters. ${keys.tower} targets exposed structures.<br>${cast} In Settings, choose a hero to customize casting for each skill. Charged skills always cast on release. Tap a suggested item to buy it, or press V for the first and Shift + V for the second. B opens the shop, ${keys.recall} recalls, ${keys.recovery} uses Recovery, Esc pauses and Tab opens the scoreboard. Hold Tab or the score for a live view while moving. In the scoreboard use 1–5 to switch panels, arrows to move, Enter to inspect and S for team signals.</p>
-        <p>Tap an enemy portrait in battle to lock attacks. Tap again to release or drag a skill to a portrait to aim it once. Follow allied minions down a lane. Break the towers in order and destroy the red crystal.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/ping-chat.png" alt="">Team chat</summary>
-        <p>During 5v5 hero selection, tap the chat icon or press J to share lanes and spells with allies. In Draft, open History to review pick and ban requests. Confirm on the board to help an ally.</p>
-        <p>In battle, tap chat or press Enter. Tap an order or press its number. Nearby bots can protect you, retreat or attack. Defend a threatened tower, clear a visible wave or gather at a river objective when those choices appear.</p>
-        <p>Drag the chat icon onto a skill to share its status. Drag it onto the score to report team gold or onto the gold bag to share the next item in your build. On desktop press Enter, then a skill key, Tab or B. To report a specific item, select it in Equipment and press Y or tap the send icon. Press → while chat is open to read recent calls, ← for orders and Esc to close.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/map-recall.png" alt="">Map, healing and recall</summary>
-        <p>Drag the minimap or swipe the battlefield to look around. On desktop, drag with the middle button or hold Alt and drag. Release to return. Adjust camera speed and skill tracking in Settings. Allies share vision. Brush hides you until you attack, are scouted or an enemy enters the same patch.</p>
-        <p>Use Recovery to restore health and mana over 5 seconds. Taking a hit interrupts it. Recall for 7 seconds to return to your fountain. Stay still and avoid combat. At 1:00, Healing Dew blooms behind each friendly outer tower. Walk over the flower for five pulses of health and mana. Enemy heroes and towers can interrupt the healing. Dew grows back in 75s. Check Objectives for each lane’s timer.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/select-jungle.png" alt="">Jungle and river objectives</summary>
-        <p>Jungle camps spawn at 0:30. Clear entire packs for gold and experience. Ordinary camps return 70 seconds after the last kill. Golems return after 90 seconds. Azure restores mana and reduces cooldowns. Crimson adds a slow and burn to attacks. Defeat a hero carrying a buff to steal it.</p>
-        <p>Defeat the Fire Falcon in Farm Lane for 20 gold per ally. Step outside the red circle before its wings push you back. From 1:00 to 10:00, defeat the Teleportation Sprite in Clash Lane and enter its circle. Tap Teleport or press P, then choose a friendly tower or minion. Stand still for three seconds.</p>
-        <p>At 4:00, defeat Tyrant in the lower river for chain lightning or Overlord in the upper river for two waves of Vanguards. When a Vanguard defeats a minion far from allies, your team shares the gold. At 10:00, the Shadow Overlord grants its slayer a Vanguard summon. Tap Clash, Mid or Farm, or press 4, 5 or 6 within 60 seconds. Follow the path for damage reduction and stronger attacks on structures. At 20:00 the Tempest Dragon replaces both bosses in one river pit. Defeat it for shields, lightning and Vanguard waves that disable towers.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/lobby-heroes.png" alt="">Hero selection and loadouts</summary>
-        <p>Tap the heading or press / to find a hero. Tap the hero name or press I for your record. Switch tabs with the arrow keys. In landscape, scroll the grid or use the arrow keys. Open the full gallery with the tab beside the grid.</p>
-        <p>Tap Team view or press Y to see your five heroes. Tap your hero or press 1 to choose your lane. Tap an ally or press 2–5 to edit the team. Return with Hero view, Y or Escape.</p>
-        <p>Tap the hero model or press Space to preview attacks. Drag or hold Shift and press the left or right arrow to rotate. Press 0 to face forward. Open View with C for a larger model. Press 1 for full body and 2 for close-up, or pinch or scroll to zoom. Press Escape to return. Choose the passive icon or press P. Tap its name or press D to compare levels 1, 8 and 15 with and without Arcana. Use the same controls on active skills to compare ranks.</p>
-        <p>Tap your lane or press L and choose a position. Confirm lane updates the team. Use Swap with or press S to trade lanes and keep all ten heroes. Keep lane lets you try other heroes in that position. Lane badges mark recommended heroes. Open Loadouts with B to prepare equipment, Arcana and a common skill together.</p>
-        <p>Tap the heart or press F to save a favorite. Tap a teammate or press H during hero selection to choose bots for both teams. Select a bot and choose its common skill. Use Swap lanes to trade positions with another bot on that team. Choose Gear to preview its equipment. A star marks the lane default. Tap Matchup or press S to compare attributes with the opposing laner. Choose Skills to compare abilities at the selected level.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/bp-vs.png" alt="">Draft and lane choices</summary>
-        <p>For a ready check before Start Battle or Draft, enable 5v5 match confirmation under Settings → Battle. Confirm within 30 seconds or press Escape to return to the lobby.</p>
-        <p>Tap Draft or press D to play 5v5 with bans and alternating picks. Open Want to play (P) before bans to save three heroes. Tap their portraits or press Q, W or E to select one. Choose an allied slot, then select Show pick. On desktop, use the arrow keys for heroes, 1–5 for your slot, F to switch first pick and Enter to confirm.</p>
-        <p>In the lobby, press L or tap Lane Pre-pick to choose two lanes in order. Tap a portrait to set your starting hero. Fill takes the remaining lane. Hero lane lets your pick decide.</p>
-      </details>
-      <details name="howTo"><summary><img src="assets/practice-light.png" alt="">Practice controls</summary>
-        <p>Tap Practice or press X in the lobby to choose a hero and opponent. You can also start Practice from Heroes. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI.</p>
-      </details>
-    </div></section>`
-  const guide=dialog.querySelector('[name=battleGuide]')
-  guide.checked=settings.battleGuide
-  guide.onchange=()=>{
-    settings.battleGuide=guide.checked
-    save()
-  }
-  dialog.querySelector('button').onclick=()=>dialog.close()
-  dialog.showModal()
-}
-window.addEventListener('keydown',e=>{
-  if(!root.classList.contains('lobby')||dialog.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
-  const key=e.key.toLowerCase()
-  if(key==='l')root.querySelector('#prepick').click()
-  if(key==='d')root.querySelector('#banPick').click()
-  if(key==='x')root.querySelector('#solo').click()
-  if(key==='enter'&&e.target===document.body){
-    e.preventDefault()
-    root.querySelector('#play').click()
-  }
-})
-function home(){lobby(root,dialog,pick,draft,help)}
-function draft(library=false,setup){
+export function draft(ui,pick,library=false,setup,search=false){
+  const {root,dialog,help}=ui
+  const home=()=>ui.home(pick)
   if(setup)pick=setup.pick
   if(setup?.competitive)return banPick(root,dialog,setup,settings,save,home,async (lineup,dispose)=>{
     const {start}=await import('./battle.js')
     dispose()
     pick=heroes.find(h=>h.id===lineup.pick.id)
     sound('start')
-    start(root,dialog,lineup.pick,()=>draft(false,{pick,competitive:true}),spellFor(lineup.pick,settings),
+    start(root,dialog,lineup.pick,()=>draft(ui,pick,false,{pick,competitive:true}),spellFor(lineup.pick,settings),
       lineup.pool,home,{},settings.difficulty,{})
   })
   const practice=!!setup?.practice
@@ -508,6 +425,7 @@ function draft(library=false,setup){
       const rush=pick.id===129&&skillSlot===0
       const duration=pick.id===537&&skillSlot==null&&attackIndex!=null?
         thunderDuration(length,legacyPreview,attackIndex):
+        pick.id===538&&(skillSlot===0||skillSlot===1&&!followUps.length)?yingFollowThrough(skillSlot,length):
         song?(skillSlot===0?hymnDuration:tuneDuration):
         valiant?chargeDuration:
         excalibur?excaliburDuration:
@@ -524,19 +442,19 @@ function draft(library=false,setup){
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
         pick.id===193&&skillSlot===1?tempestPreviewDuration(followUps.length):
         rush?(followUps.length?previewRush:previewSwing):
-        beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length)??length
+        beamSegment(pick.id,skillSlot,followUps?.length)?.duration??weaponDuration(pick.id,skillSlot,followUps?.length,recast)??length
       if(t<duration+settle){
         progress=t/(duration+settle)
         // Wukong's approach and Garuda's sustained barrage sample their
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!lian&&pick.id!==110)t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&pick.id!==538&&!song&&!mech&&!lian&&pick.id!==110)t=progress*length
         break
       }
       preview=followUps?.shift()||null
       if(preview){played+=duration*1000;t-=duration}
-      if(starCombo&&preview&&t<.15&&!document.hidden)sound('538-3')
+      if(starCombo&&preview&&!followUps.length&&t<.15&&!document.hidden)sound('538-3')
     }
     // Frame the full axe or mech at the peak of each jump.
     const jump=mech&&skillSlot===0&&preview&&followUps?.length===0
@@ -601,10 +519,16 @@ function draft(library=false,setup){
       camera.lookAt(camera.position.x,0,0)
     }
     const ice=pick.id===152&&icePreview(skillSlot,t)
-    const atRest=!opening&&!preview&&!arthurField&&!airSupport&&!ice&&!slam&&!gold&&!winds
+    const vaultTail=yu&&skillSlot===2&&t<vaultPreviewEnd
+    // See the fan of arrows beside the archer through the last impact.
+    const vaultTurn=vaultTail&&!reduced.matches?Math.max(0,Math.min(1,t*3,(vaultPreviewEnd-t)*2)):0
+    const active=preview||arthurField||airSupport||ice||slam||gold||winds||vaultTail
+    const atRest=!opening&&!active
     const portrait=expanded||sword||atRest&&!armored
-    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*(oak+crossbow)
-    const slot=preview||arthurField||airSupport||ice||slam||gold||winds?skillSlot:null
+    // The team portraits occupy the left edge of the phone layout.
+    const volleyYaw=vertical.matches&&!expanded?1.04:-.57
+    model.rotation.y=turn+(portrait?portraitYaw[pick.id]??-.3:-.3)-.57*(oak+crossbow)+volleyYaw*vaultTurn
+    const slot=active?skillSlot:null
     const baseFrame=opening||stageFraming(pick.id,slot,t,aspect,pull,followUps?.length,attacking,vertical.matches)
     const framing=attacking?shotFraming(pick.id,attackIndex,aspect,model.rotation.y,model.scale.y,progress,baseFrame,axeExtension):baseFrame
     const zoom=framing?framing.zoom:1-.48*pull
@@ -635,7 +559,9 @@ function draft(library=false,setup){
     if(wang&&preview)sampleTime=icePose(skillSlot,t,clip)
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
-    if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
+    if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip,recast?.spin)
+    if(pick.id===538&&preview&&skillSlot===0)sampleTime=moonElapsed(t)
+    if(pick.id===538&&preview&&skillSlot===1&&!followUps.length)sampleTime=t*cloudSpeed
     if(pick.id===117&&skillSlot===1&&preview)sampleTime=slamPose(t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
@@ -662,7 +588,7 @@ function draft(library=false,setup){
     if(pick.id===153)fadeBody(model,1-.64*Math.max(0,Math.min(1,(now-shadowAt)/1500,(4300+shadowAt-now)/500)))
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
-    const lingering=winds||starCombo||ice||slam||[166,118,106,109,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
+    const lingering=vaultTail||winds||starCombo||ice||slam||[166,118,106,109,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
       pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)
     // Let the effect carry over to basic attack previews. Switching away
@@ -831,24 +757,48 @@ function draft(library=false,setup){
   }
   if(fixedLane)markLane()
   select(pick)
+  if(search)browse(true)
   if(!practice)root.querySelector('.confirm button').onclick=e=>{
-    if(library){stopSounds();sound('select');dispose();draft();return}
+    if(library){stopSounds();sound('select');dispose();draft(ui,pick);return}
     launch(e.currentTarget)
   }
   if(library)root.querySelector('#practice').onclick=()=>chooseOpponent(dialog,pick,current(),launch)
   async function launch(b,opponent,spell=current(),drill){
     stopSounds();sound('select')
+    // Keep the draft editable during a slow first import. A new choice
+    // revokes this confirmation immediately, even if the user returns to
+    // the same hero before the pending import resolves.
+    const waiting=new AbortController(),{signal}=waiting
+    const owner=opponent?dialog:root
+    const label=[...b.childNodes]
+    function cancel(){
+      waiting.abort()
+      b.disabled=false
+      b.replaceChildren(...label)
+    }
+    owner.addEventListener('click',e=>{
+      const choice=e.target.closest('button')
+      if(choice&&choice!==b)cancel()
+    },{capture:true,signal})
+    owner.addEventListener('change',cancel,{signal})
     b.disabled=true;b.textContent='Loading…'
-    try{
-      const {start}=await import('./battle.js')
-      if(!b.isConnected||opponent&&!dialog.open)return
-      dialog.close()
-      dispose()
-      start(root,dialog,assignment,last=>{
-        if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
-        draft(!!opponent,practice?{pick,practice}:undefined)
-      },spell,pool,home,botSpells,level,botLoadouts,opponent,null,drill)
-    }catch(err){console.error(err);b.textContent='Retry';b.disabled=false}
+    let battle
+    try{battle=await import('./battle.js')}
+    catch(err){
+      if(signal.aborted)return
+      cancel()
+      console.error(err)
+      b.textContent='Retry'
+      return
+    }
+    if(signal.aborted)return
+    if(!b.isConnected||dialog.open!==!!opponent){cancel();return}
+    waiting.abort()
+    dialog.close()
+    dispose()
+    battle.start(root,dialog,assignment,last=>{
+      if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
+      draft(ui,pick,!!opponent,practice?{pick,practice}:undefined)
+    },spell,pool,home,botSpells,level,botLoadouts,opponent,null,drill)
   }
 }
-home()

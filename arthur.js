@@ -76,7 +76,7 @@ export function advanceCharge(g,u){
   wave.end.x=u.x
   wave.end.y=u.y
   if(t+1e-8>=end){
-    u.sweepLandedAt=end
+    u.walkFrom=end
     u.chargeDash=null
   }
 }
@@ -135,7 +135,7 @@ export function advanceExcalibur(g,u){
   }
   Object.assign(u,excaliburLanding(from,center,f*f*(3-2*f)))
   if(f===1){
-    u.sweepLandedAt=start+excaliburContact
+    u.walkFrom=start+excaliburContact
     u.excalibur=null
     land(!leap.lost,advanceTime(start,excaliburContact))
   }

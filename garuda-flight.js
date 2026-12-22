@@ -4,7 +4,7 @@ import {particleFrame} from './particle-frame.js'
 import {volleyRelease,volleySpeed,volleyDue,volleyAngle,burstAngle,scatterRelease,
   forwardArrow,radialArrow} from './garuda-motion.js'
 
-export const arrowLife=forwardArrow.distance/volleySpeed
+const arrowLife=forwardArrow.distance/volleySpeed
 const radialLife=radialArrow.distance/radialArrow.speed
 
 // The two stripped controllers retain several trail alpha channels.

@@ -3,6 +3,7 @@ export const samples={
   "select": 24869,
   "start": 92021,
   "clear": 70844,
+  "born": 44095,
   "revive": 55240,
   "gold": 11773,
   "kill": 65271,

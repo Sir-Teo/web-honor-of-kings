@@ -1,6 +1,6 @@
 import {hitSweep,windupSweep} from './swing-effects.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {groundEffects,effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {warriorEffects} from './warrior.js'
 
@@ -24,13 +24,7 @@ export async function kaizerPools(scene,quality){
 
 export async function kaizerEffects(scene,game){
   const pools=await kaizerPools(scene,game.settings?.quality)
-  function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take(opacity)
-    mesh.position.set(p.x,y,p.y)
-    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    mesh.scale.setScalar(size)
-    return mesh
-  }
+  const place=groundEffects(pools)
   return (hidden,visible,displayPoint=u=>u,now=game.time,reduced=false)=>{
     const t=game.time
     for(const u of game.heroes){

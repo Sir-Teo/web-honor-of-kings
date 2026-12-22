@@ -111,11 +111,8 @@ export function previewShots(id,index,t,span,place,facing,assets,reduced,contact
     }else if(id===112){
       shot('basic',barrage?.082:.057,-Math.PI/2)
     }else if(id===106){
-      for(const [key,size] of [['meteor',.91],['flower',.56]]){
-        const m=shot(key,size)
-        m.quaternion.copy(facing)
-        m.rotateZ(age*9)
-      }
+      assets.shotWake.draw(age,x,y,z,0,(1.1-height/1.25)*.45/duration,1.95*span/duration,
+        .46*span,k,reduced,facing)
     }else{
       const m=shot('basic',id===109?1.64:.68)
       m.quaternion.copy(facing)

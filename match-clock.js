@@ -15,6 +15,12 @@ export function advanceTime(start,dt){
 export const matchSecond=t=>Math.floor(t+1e-8)
 // At equal tick phases a subtraction can yield 3.0000000000000004.
 export const secondsLeft=(end=0,t=0)=>Math.max(0,-matchSecond(t-end))
+// Round up so a skill with time left never reads 0.0 before it is ready.
+const finalSeconds=Array.from({length:51},(_,i)=>(i/10).toFixed(1))
+export function tenthsLeft(end,t){
+  const n=Math.max(0,Math.ceil((end-t-1e-8)*10))
+  return finalSeconds[n]??(n/10).toFixed(1)
+}
 // Movement bonuses share the five-second window since the last hit.
 // Heroes with no combat history are already rested.
 export const inCombat=(u,t)=>u.lastFight+5>t+1e-8

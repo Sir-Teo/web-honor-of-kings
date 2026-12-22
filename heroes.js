@@ -21,11 +21,11 @@ export const heroes=[
   {id:105,cdStep:[0.4, 0.4, 5],mana:0,cost:[0, 0, 0],name:'Lian Po',role:'Tank',lane:'Roaming',hp:3675,regen:78,atk:198,move:375,range:3.2,
    skills:[['Burst Ram',10,'Dash forward and launch foes in your path for 0.5s. Every third basic attack deals extra damage.'],['Magma Slam',10,'Gain a shield for 5s. Slow foes and pull in minions. Slam after 1s for up to double damage at the center. Nearby enemies immediately reset Burst Ram.'],['Tremor Smash',50,'Steer between blows. Hit the center for extra damage. The first two slow enemies and the last launches them. Burst Ram can reposition you mid-combo.']]},
   {id:538,cdStep:[0.4, 0.4, 4],mana:580,cost:[40, 40, 80],name:'Ying',role:'Fighter',lane:'Jungle',hp:3394,regen:49,atk:173,move:380,range:4,
-   skills:[['Moonslash',10,'Launch enemies in front of you for 0.5s and strike twice. Aim along a line to catch multiple enemies.'],['Cloudchaser',10,'Hold to build speed, then release to dash and slow enemies. A full charge doubles damage.'],['Starburn',40,'Launch foes on both passes and stab 4 times at the tip. Recast mid-dash to spin or after returning to sweep. Both leave fire for 3s.']]},
+   skills:[['Moonslash',10,'Strike twice in a line. The first hit launches enemies for 0.5s.'],['Cloudchaser',10,'Hold to build speed and double damage. Release to dash and slow foes. Dash automatically at 3s.'],['Starburn',40,'After 0.5s, launch foes on both passes and stab 4 times. Recast early to spin or on return to sweep a 120° fan. Both leave fire for 3s.']]},
   {id:174,cdStep:[0.3, 0.5, 2.5],mana:600,cost:[40, 80, 100],name:'Consort Yu',role:'Marksman',lane:'Farm Lane',hp:3234,regen:36,atk:167,move:370,range:marksmanRange,
    skills:[['Oak Bolt',6.5,'Charge and fire a piercing bolt. Each enemy hit reduces damage by 15%, down to 40%. Attack speed shortens the charge.'],['Protecting Winds',12.5,'Clear slows, gain attack and movement speed and block physical damage for 2s. Your next attack within 5s fires an extra bolt.'],['Vaulting Shot',25,'Leap to a hero and stun them for 0.5s. Fire 1–6 bolts based on attack speed as you flip back. Landing grants 20% attack speed for 4s.']]},
   {id:167,cdStep:[0.4, 0.2, 5],mana:560,cost:[65, 45, 100],name:'Wukong',role:'Assassin',lane:'Jungle',hp:3334,regen:50,atk:173,move:385,range:3.2,
-   skills:[['Protective Shroud',12,'Gain 40% movement speed for 1s. Block a skill within 1.5s to gain 0.2s immunity and a 4s shield.'],['Furious Advance',6,`Dash up to ${wukongActions.advance.distance*movementScale/1000} units. On contact, leave a double and vault for ${wukongActions.advance.vault/1000}s. Attack or cast to land early. Executes minions and non-boss monsters below 15% HP.`],['Golden Cudgel',40,`After ${((wukongActions.slam.release+wukongActions.slam.delay)/1000).toFixed(2)}s, launch enemies within ${wukongActions.slam.radius*movementScale/1000} units for 1s. Your next three attacks against each marked enemy deal bonus damage for 6s.`]]},
+   skills:[['Protective Shroud',12,`Gain 40% movement speed for ${wukongActions.shroud.haste/1000}s and empower your attack immediately. Block a skill within ${wukongActions.shroud.block/1000}s to gain 0.2s immunity and a ${wukongActions.shroud.shield/1000}s shield.`],['Furious Advance',6,`Dash up to ${wukongActions.advance.distance*movementScale/1000} units. On contact, leave a double and vault for ${wukongActions.advance.vault/1000}s. Attack or cast to land early. Executes minions and non-boss monsters below 15% HP.`],['Golden Cudgel',40,`After ${((wukongActions.slam.release+wukongActions.slam.delay)/1000).toFixed(2)}s, launch enemies within ${wukongActions.slam.radius*movementScale/1000} units for 1s. Your next three attacks against each marked enemy deal bonus damage for 6s.`]]},
   {id:106,cdStep:[.2,.4,3.5],mana:640,cost:[30,70,120],name:'Xiao Qiao',role:'Mage',lane:'Mid Lane',hp:3200,regen:44,atk:163,move:365,range:casterRange,
    skills:[['Blossoming Fan',5,'Throw a returning fan for 585–835 damage (+80% magic attack). Each further hit loses 20% of base power, down to 50%. Move to redirect it.'],['Honeysweet Breeze',10,'Launch enemies in a whirlwind for 1.5s and deal 300–500 damage (+50% magic attack).'],['Meteor Storm',35,'Gain 25% speed for 6s. Meteors favor heroes and deal 400–600 damage (+100% magic attack). Up to 4 hits per enemy, half damage after the first.']]},
   {id:109,cdStep:[.2,.4,1.5],mana:640,cost:[40,70,120],name:'Daji',role:'Mage',lane:'Mid Lane',hp:3295,regen:46,atk:172,move:360,range:casterRange,
@@ -111,7 +111,7 @@ export function cardPreview(h,card){
 }
 // Atk2 has a separate combat meaning for Hou Yi and Devara. Lian Po
 // switches to a separate heavy clip on every third landed strike.
-export const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
+const mechClips=['Spell1_idle','Spell1_run','Spell1_atk']
 export const thunderClips=Array.from({length:8},(_,i)=>'Atk'+(i+1))
 export function basicAttacks(id){
   if(id===537)return thunderClips
@@ -126,7 +126,8 @@ export const criticalClips=new Set([117,118,123,184,193])
 // Luban reserves his third clip for barrage. Zhaojun's third hit
 // replaces a shot without consuming the next ordinary pose.
 export function nextSwing(u,t,sequence=basicAttacks(u.hero.id)){
-  const id=u.hero.id,count=id===112?2:sequence.length
+  const id=u.hero.id,count=sequence.length
+  if(id===112)return (u.hits||0)%2
   if(id===152&&u.hits)return (u.hits-Math.floor(u.hits/3))%count
   return u.attackAt!=null&&t-u.attackAt<2?(u.swing+1)%count:0
 }
@@ -155,7 +156,8 @@ export function previewClips(hero,slot,suit=false){
   if(hero.id===129&&slot===0)return ['Run2','Spell1']
   if(hero.id===193&&slot===1)return suit?['Spell2_Suit','Spell2_1_Suit']:['Spell2','Spell2_1']
   if(hero.id===153&&slot===2)return ['Spell3_1','Spell3_2']
-  if(hero.id===538&&slot>0)return ['Spell'+(slot+1)+'_1','Spell'+(slot+1)+'_2']
+  if(hero.id===538&&slot===1)return ['Spell2_1','Spell2_2']
+  if(hero.id===538&&slot===2)return ['Spell3','Spell3_1','Spell3_2']
   const name=action(hero,slot)
   const standing=movingCasts[hero.id]?.[name]?.[0]??name
   return [standing+(suit?'_Suit':''),...(followUps[hero.id]?.[slot]||[])]
@@ -163,15 +165,17 @@ export function previewClips(hero,slot,suit=false){
 
 
 // Reuse APK effects where dedicated skill icons are unavailable.
-const arthurIcons=['arthur-charge','slam-vortex','arthur-seal']
+const arthurIcons=['arthur-charge','skills/166-1','arthur-seal']
 const kaizerIcons=['blade','arc','burst']
 export const dajiEffects=['soul-blast','charm','heart']
-export function skillImage(h,i){
+export function skillImage(h,i,form){
+  if(form?.icon)return form.icon
+  if(h.id===106&&i===0)return 'assets/blossoming-fan.png'
   if(h.id===166)return 'assets/'+arthurIcons[i]+'.png'
   if(h.id===193)return 'assets/kaizer-'+kaizerIcons[i]+'.png'
   if(h.id===109)return 'assets/'+dajiEffects[i]+'.png'
   return 'assets/skills/'+h.id+'-'+i+'.png'
 }
-export function skillIcon(h,i){
-  return `<img src="${skillImage(h,i)}" alt="">`
+export function skillIcon(h,i,form){
+  return `<img src="${skillImage(h,i,form)}" alt="">`
 }

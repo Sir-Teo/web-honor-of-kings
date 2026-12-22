@@ -2,7 +2,7 @@ import {attackMaps,halberdAttacks,swingFrame} from './halberd-attacks.js'
 import {arenaPool} from './halberd-arena.js'
 import {motion} from './models.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {groundEffects,effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {soulMaps,soulShield} from './soul-shield.js'
 import {halberdTrails} from './halberd-trails.js'
@@ -67,13 +67,7 @@ export async function halberdPools(scene,quality){
 
 export async function halberdEffects(scene,game){
   const pools=await halberdPools(scene,game.settings?.quality)
-  function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take(opacity)
-    mesh.position.set(p.x,y,p.y)
-    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    mesh.scale.setScalar(size)
-    return mesh
-  }
+  const place=groundEffects(pools)
   return (hidden,visible,models,reduced,displayPoint=u=>u,now=game.time)=>{
     const t=game.time,seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const u of game.heroes){

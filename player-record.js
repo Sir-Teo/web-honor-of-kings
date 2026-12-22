@@ -2,7 +2,7 @@ import {recent,limit,heroTotals,sessionOnly} from './history.js'
 import {art} from './heroes.js'
 import {mvp} from './awards.js'
 import {emblem} from './proficiency.js'
-import {positions,laneSymbol} from './lanes.js'
+import {positions,laneSymbol} from './lane-info.js'
 import {recordMotion} from './assets/record-motion.js'
 
 // Reports are newest first. The recent column is a window over all games,

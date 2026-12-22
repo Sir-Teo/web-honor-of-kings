@@ -49,12 +49,10 @@ export function frameMotion(game,hidden){
   function prepare(remainder,enabled=true){
     frame++
     const dt=game.time-start
-    if(!enabled||!(dt>0&&dt<=1/30+1e-8)||remainder==null){
-      fraction=1
-      return game.time
-    }
-    fraction=Math.min(1,Math.max(0,remainder/dt))
-    return start+dt*fraction
+    const smooth=enabled&&dt>0&&dt<=1/30+1e-8&&remainder!=null
+    fraction=smooth?Math.min(1,Math.max(0,remainder/dt)):1
+    flight.travelTime=fraction<1?start+dt*fraction:game.time
+    return flight.travelTime
   }
   function point(u){
     if(fraction===1||!u.hp)return u
@@ -101,9 +99,14 @@ export function frameMotion(game,hidden){
       // Only blend a displacement accounted for entirely by the stride.
       const moved=u.runDistance-s.distance
       if(!(moved>0)||Math.abs(Math.hypot(u.x-s.x0,u.y-s.y0)-moved)>1e-6)return u
-      s.x=s.x0+(u.x-s.x0)*fraction
-      s.y=s.y0+(u.y-s.y0)*fraction
-      s.runDistance=s.distance+moved*fraction
+      // A late release can leave less than a millisecond for a stride.
+      // At high refresh rates the earlier frames must still be planted.
+      const from=u.strideStart
+      const progress=from>start&&from<game.time?
+        Math.max(0,(flight.travelTime-from)/(game.time-from)):fraction
+      s.x=s.x0+(u.x-s.x0)*progress
+      s.y=s.y0+(u.y-s.y0)*progress
+      s.runDistance=s.distance+moved*progress
       s.frame=frame
     }
     return s
@@ -161,7 +164,7 @@ export function frameMotion(game,hidden){
     flight.oakBolts.length=0
     for(const b of game.oakBolts||[]){
       if(!visible(b)||!inSight(game,b,game.player.team))continue
-      const point=progress?oakFrame(b,dt*progress):b
+      const point=progress?oakFrame(b,dt*progress,game.time):b
       if(point===b||inSight(game,point,game.player.team))flight.oakBolts.push(point)
     }
     flight.feathers.length=0

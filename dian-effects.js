@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {groundEffects,effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {dianWave,dianFade,stompFracture,stompShock} from './dian-motion.js'
 import {loadSwings} from './weapon-swings.js'
@@ -20,13 +20,7 @@ export async function dianPools(scene,quality){
 
 export async function dianEffects(scene,game){
   const pools=await dianPools(scene,game.settings?.quality)
-  function place(name,p,y,yaw,size,opacity){
-    const mesh=pools[name].take(opacity)
-    mesh.position.set(p.x,y,p.y)
-    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
-    mesh.scale.setScalar(size)
-    return mesh
-  }
+  const place=groundEffects(pools)
   return (hidden,visible,models,displayPoint=u=>u,reduced=false,now=game.time)=>{
     const t=game.time
     for(const u of game.heroes){

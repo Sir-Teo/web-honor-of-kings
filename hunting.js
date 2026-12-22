@@ -6,7 +6,7 @@ import {campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farmin
 
 // Camp tables include the solo last hit. Remove that bonus before
 // sharing. Round per monster, after applying each recipient's own gear.
-export function monsterPayout(share,gold,xp){
+function monsterPayout(share,gold,xp){
   const tier=share.hero.jungle?.tier
   return {
     gold:roundReward(gold/1.5*share.gold*(tier>=2?1.2:1)),

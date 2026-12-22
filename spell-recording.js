@@ -1,3 +1,4 @@
+import {oakPath} from './yu-timing.js'
 import {cinderPoint} from './angela-path.js'
 import {noteTrailLife,replayTrail} from './note-trail.js'
 import {floor as frameIndex} from './replay-motion.js'
@@ -14,7 +15,7 @@ const motion={
   bombs:[],timeFields:[],cinders:[]
 }
 const lists=Object.keys(motion).filter(k=>!['fan','blade','melee'].includes(k))
-const fields=['x','y','dx','dy','team','color','kind','start','release','at','until','range','width','radius','front',
+const fields=['x','y','dx','dy','team','color','kind','start','release','flyAt','at','until','range','width','radius','front',
   'reach','slot','lane','i','order','life','launched','ultimate','armored','meleeAt']
 function initial(s){
   const props={}
@@ -61,6 +62,17 @@ export function spellRecorder(units){
       path.stopped=t
       path.detonate=s.detonate
       if(key==='judgments'&&s.center)path.blast={...s.center}
+    }
+    if(key==='oakBolts'&&s.flyAt!=null){
+      // Preserve the still muzzle and the exact turn from rest to flight
+      // between ticks. A straight shot needs no further position samples.
+      if(!path.points.length){
+        const {x,y,distance:d,reach,v,flyAt}=s
+        path.points.push(0,x,y,d)
+        if(flyAt>t)path.points.push(flyAt-t,x,y,0)
+        path.points.push(flyAt-t+reach/oakPath.speed,x+v.x*(reach-d),y+v.y*(reach-d),reach)
+      }
+      return
     }
     const keys=motion[key]
     if(!keys.length)return

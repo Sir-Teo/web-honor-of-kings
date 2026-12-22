@@ -1,3 +1,4 @@
+import {releaseLubanShot} from './luban-chain.js'
 import {fieldLift,weaponOffset,confirmShot} from './attack-motion.js'
 import {launches,rightHand,icicleHand} from './assets/shot-origins.js'
 import {rangedActions} from './assets/ranged-actions.js'
@@ -61,6 +62,10 @@ export function rangedShot(shot){
   shot.speed=arrow.speed/1000
   const at=u.attackAt+delay
   shot.launch={origin,at,offset:weaponOffset(u,at,origin),arrow,yaw:u.swingMotion.yaw}
+  if(id===112){
+    shot.launch.stage=(u.hits||0)+1
+    shot.launch.start=u.attackAt
+  }
   u.swingMotion.releasePose=origin[0]/origin[1]
   if(shot.ice&&!shot.offset)u.swingMotion.middle=at
   if(!delay){
@@ -79,6 +84,12 @@ export function releaseRanged(shot,t,dt){
     return 0
   }
   if(t+1e-8<launch.at)return 0
+  // Progress belongs to a released attack, even if it misses later.
+  // The first icicle leaves immediately. The two delayed hands belong
+  // to the same attack and must never advance the counter again.
+  const id=u.hero.id
+  if(id===112)releaseLubanShot(u,launch,t)
+  else if(id===152&&(!shot.ice||shot.offset===-1))u.hits=(u.hits||0)+1
   confirmShot(u,launch.at,t)
   const [,,forward,,height]=launch.origin
   const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))

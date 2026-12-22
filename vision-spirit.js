@@ -3,7 +3,8 @@ import {brush,inSight} from './vision.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 
-export const watchDuration=60,spiritInterval=120,dispelDuration=1.5
+const watchDuration=60,spiritInterval=120
+export const dispelDuration=1.5
 // PVP_16 trigger radius (1,000 units) projected onto the 111 m battlefield.
 export const touchRadius=1/1.11
 const travelTime=151/30,watchRadius=16

@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {awardXP} from './experience.js'
 import {wealth,roamOwner,retrieveInterval,teamPickups,roamCap} from './equipment.js'
 import {dist,restore} from './kits.js'
@@ -25,10 +26,14 @@ export function roamDuration(g,u){
   return u.roam?.skill?.name==='Starburst'&&u.stars===0&&u.nextStar>team.ready?recharge:team.duration
 }
 
-export function roamCooldown(g,u){
+export function roamReadyAt(g,u){
   const team=g.roaming[u.team]
   const charge=u.roam?.skill?.name==='Starburst'&&u.stars===0?u.nextStar:0
-  return Math.max(0,team.ready-g.time,charge-g.time)
+  return Math.max(team.ready,charge)
+}
+
+export function roamCooldown(g,u){
+  return Math.max(0,roamReadyAt(g,u)-g.time)
 }
 
 export function dropGold(g,killer,v,baseGold){
@@ -107,7 +112,7 @@ function pulse(g,u){
     g.hurt(u,e,e.hp*.03,true,false,true,'Roaming')
   }
   g.effect('ring',u,u,'#9eeaff',.5,12)
-  wave.next+=.5
+  wave.next=advanceTime(wave.next,.5)
 }
 
 export function activateRoam(g,u){
@@ -120,7 +125,7 @@ export function activateRoam(g,u){
         h.rescuer=u
         h.rescueItem=u.roam.id
         h.rescue=240*scale(u)+.1*u.max
-        h.rescueUntil=t+4
+        h.rescueUntil=advanceTime(t,4)
         g.effect('ring',h,h,'#ffe985',.5,2)
       }
       break
@@ -131,24 +136,24 @@ export function activateRoam(g,u){
         return false
       }
       u.stars=(u.stars??2)-1
-      u.nextStar??=t+recharge
-      u.link={ally,life:ally.life,next:t+.5,left:10,item:u.roam.id}
+      u.nextStar??=advanceTime(t,recharge)
+      u.link={ally,life:ally.life,next:advanceTime(t,.5),left:10,item:u.roam.id}
       break
     }
     case 'Rally':
       u.rallyStart=t
-      u.rallyEnd=t+5
+      u.rallyEnd=advanceTime(t,5)
       u.rallyItem=u.roam.id
       g.effect('ring',u,u,'#dcaaff',.5,8)
       break
     case 'Mirror Domain':
-      u.mirror={next:t,end:t+2,hit:false,item:u.roam.id}
+      u.mirror={next:t,end:advanceTime(t,2),hit:false,item:u.roam.id}
       pulse(g,u)
       break
   }
   endRecall(u)
   g.roaming[u.team].duration=skill.cd
-  g.roaming[u.team].ready=t+skill.cd
+  g.roaming[u.team].ready=advanceTime(t,skill.cd)
   return true
 }
 
@@ -156,7 +161,7 @@ function ongoing(g,u){
   const t=g.time
   if(u.nextStar!=null&&t>=u.nextStar){
     u.stars++
-    u.nextStar=u.stars<2?u.nextStar+recharge:null
+    u.nextStar=u.stars<2?advanceTime(u.nextStar,recharge):null
   }
   const link=u.link
   if(link){
@@ -168,7 +173,7 @@ function ongoing(g,u){
         restore(g,h,(500+40*(u.level-1)+.2*u.max)*factor/10,u)
         h.mana=Math.min(h.maxMana,h.mana+.025*h.maxMana*factor)
       }
-      link.next+=.5
+      link.next=advanceTime(link.next,.5)
       if(!--link.left)u.link=null
     }
   }

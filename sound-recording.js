@@ -1,6 +1,6 @@
 import {samples} from './assets/audio/samples.js'
 import {variants} from './assets/audio/variants.js'
-import {lineFor,lineRank} from './voices.js'
+import {deferVoice,lineFor,lineRank} from './voices.js'
 
 // The live mixer only hears one viewpoint. Save sources before its sight,
 // distance and voice limits, then mix them for the chosen hero after play.
@@ -27,6 +27,7 @@ export function soundRecorder(g){
       for(const u of g.heroes)if(u.team===g.player.team){
         const last=speakers.get(u.hero.id)
         if(last)last.item.until=Math.min(last.item.until,g.time)
+        speakers.delete(u.hero.id)
       }
     }
     sounds.push(item)
@@ -36,22 +37,27 @@ export function soundRecorder(g){
     if(u.team===g.player.team&&announcement?.until>g.time)return
     const id=u.hero.id,line=lineFor(id,event),last=speakers.get(id)
     if(!line){
-      if(last&&event==='death')last.item.until=Math.min(g.time,last.item.until)
+      if(last&&event==='death'){
+        last.item.until=Math.min(g.time,last.item.until)
+        speakers.delete(id)
+      }
       return
     }
     const rank=lineRank(line)
     if(last&&last.item.until>g.time){
-      if(last.rank>=rank)return
+      if(deferVoice(last,line,rank))return
       last.item.until=g.time
     }
     const item=cue(u,'voice-'+id+'-'+line,'voice')
-    if(item)speakers.set(id,{item,rank})
+    if(item)speakers.set(id,{item,rank,line})
   }
   g.recordSound=cue
   g.recordVoice=voice
   for(const u of g.heroes)voice(u,'start')
   function capture(){
     for(const u of g.heroes){
+      const last=speakers.get(u.hero.id)
+      if(last?.next&&last.item.until<=g.time)voice(u,last.next)
       if(u.moving&&!moved.has(u)){
         moved.add(u)
         voice(u,'firstmove')

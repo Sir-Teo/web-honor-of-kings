@@ -1,4 +1,5 @@
 import {actorFrames} from './assets/actor-frames.js'
+import {loadMotion} from './motion-data.js'
 import * as T from './lib/three.module.min.js'
 
 import {loadDefeat,defeatMaterial} from './golem-death.js'
@@ -413,10 +414,7 @@ export function motion(id,action) {
   // exported tracks. Keep the action IDs, share one request and decoded clip.
   if(id===167&&(action==='Atk4_3'||action==='Atk4_4'))action='Atk4_2'
   const url='./assets/'+id+'-'+action.toLowerCase()+'.json'
-  return cached(url,()=>fetch(url).then(r=>{
-    if (!r.ok) throw Error('Missing animation '+url)
-    return r.json()
-  }).then(clip=>playableClip(id,action,clip)))
+  return cached(url,()=>loadMotion(url).then(clip=>playableClip(id,action,clip)))
 }
 
 export function fadeBody(model,opacity){

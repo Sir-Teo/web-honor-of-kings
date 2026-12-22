@@ -1,8 +1,10 @@
 import {effectPool} from './effect-pool.js'
 import {volleyTargets} from './hou-yi.js'
+import {matchesAttackMode} from './targeting.js'
+import {striking} from './attack-motion.js'
 import * as T from './lib/three.module.min.js'
 
-export function targetStyle(u){
+function targetStyle(u){
   if(u.hero)return 'Character'
   if(u.kind==='tower')return 'Tower'
   if(u.kind==='base')return 'ShuiJing'
@@ -12,8 +14,8 @@ export function targetStyle(u){
 
 // A tap can start and release between two rendered frames. Keep the attack
 // target marked through windup unless a new order or lock replaces it.
-function primaryMarker(game,lock,impact){
-  const {player,input,time}=game
+function primaryMarker(game,lock,impact,recent,committed,hidden){
+  const {player,input}=game
   if(!player.hp||game.winner!=null)return
   if(input.movePreview){
     const {target}=input.movePreview
@@ -22,38 +24,42 @@ function primaryMarker(game,lock,impact){
   }
   const aiming=input.precision&&!input.precision.pending
   const strike=player.lastStrike
-  const recent=strike&&strike.until>time&&strike.life===strike.target.life?strike.target:null
-  const hover=input.attackMode==='hero'&&!input.hover?.hero?null:input.hover
+  const focus=committed||(matchesAttackMode(input.focus,input.attackMode)?input.focus:null)
+  const hover=matchesAttackMode(input.hover,input.attackMode)?input.hover:null
   const target=aiming?input.precision.target:
-    impact||lock||input.order?.target||input.focus||recent||hover
+    impact||lock||input.order?.target||focus||recent||input.autoTarget?.target||hover
   if(!target?.hp||target.returning||target.team===player.team)return
   const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
   // Auxiliary attacks and attack-move can engage a different unit while
   // retaining the player's lock. A new lock supersedes a previous tap.
   if(lock&&!aiming&&!impact){
-    const focus=input.focus||(recent&&strike.lock===input.lock?recent:null)
-    if(focus&&focus!==lock&&game.canFocus(focus))
-      marker.engagement={target:focus,mode:'normal',style:targetStyle(focus)}
+    const engaged=focus||(recent&&strike.lock===input.lock?recent:null)
+    if(engaged&&engaged!==lock&&game.canFocus(engaged,hidden))
+      marker.engagement={target:engaged,mode:'normal',style:targetStyle(engaged)}
   }
   return marker
 }
 
-export function targetMarker(game,lock,impact){
-  const marker=primaryMarker(game,lock,impact)
+export function targetMarker(game,lock,impact,hidden){
   const {player:u,input,time}=game
+  const strike=u.lastStrike
+  const active=strike&&striking(u,time)
+  const recent=strike&&(active||strike.until>time)&&strike.life===strike.target.life&&
+    matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
+  const committed=active&&strike.lock===input.lock&&(!input.attack||strike.mode===input.attackMode)&&recent
+  const marker=primaryMarker(game,lock,impact,recent,committed,hidden)
   if(!marker||u.hero.id!==169||impact||input.aiming||input.preview||input.cancel||game.replay)return marker
   const target=marker.engagement?.target??marker.target
-  if(!game.canFocus(target))return marker
-  const strike=u.lastStrike
+  if(!game.canFocus(target,hidden))return marker
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.
-  const fired=strike?.target===target&&strike.life===target.life&&strike.until>time&&
+  const fired=recent===target&&
     !input.movePreview&&(!input.precision||input.precision.pending)
   let extra
   if(fired&&strike.volley){
-    extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v)).map(({v})=>v)
+    extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v,hidden)).map(({v})=>v)
   }else if(Math.hypot(target.x-u.x,target.y-u.y)<=game.attackReach()){
-    extra=volleyTargets(game,u,target)
+    extra=volleyTargets(game,u,target,hidden)
   }
   if(extra?.length)marker.volley=extra.filter(e=>e!==marker.target)
   return marker

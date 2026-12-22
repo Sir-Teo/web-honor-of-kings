@@ -1,5 +1,7 @@
+import {recastMode} from './recast.js'
+import {starburn} from './ying-timing.js'
 import {gaoActions} from './assets/gao-actions.js'
-import {secondsLeft} from './match-clock.js'
+import {secondsLeft,tenthsLeft} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
 import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './hou-yi.js'
@@ -85,7 +87,8 @@ export function skillDetails(p,i,t){
     case 167:return i===2?[value(staffSlam(r,a)),value(markDamage(r,a),'per mark')]:
       [i===1?value(vaultStrike(r,a),'vault damage'):value(staffShield(p),'shield')]
     case 538:{
-      if(i!==2)return [value(spearDamage(r,a),i?'uncharged':'per hit')]
+      if(!i)return [value(spearDamage(r,a),'per hit')]
+      if(i===1)return [value(spearDamage(r,a),'uncharged'),value(spearDamage(r,a)*2,'fully charged'),percent(.15+.03*r)+' slow']
       const main=starDamage(r,a)
       return [value(main,'per dash'),value(main/2,'per stab'),percent(starReduction(r+1))+' damage reduction',
         value(main*2/3,'spin damage'),value(burnDamage(r,a),'per burn tick')]
@@ -155,14 +158,28 @@ export function shadowSummary(g){
   return 'Rank '+shadowRank(p)+' · '+cooldown+(changed?'s next cooldown · ':'s cooldown · ')+readyState(p.shadowReady,g.time)
 }
 
+// The next press consumes a follow-up, not a second full cooldown.
+// Burst uses the damage stored when Garuda opened his wings.
+function followDetails(p,i,t,mode){
+  const rank=p.ranks[i]-1
+  const left=end=>tenthsLeft(end,t)+'s left'
+  if(mode==='stop')return [left(p.beam)]
+  if(mode==='burst')return [left(p.volley.end),p.volley.left+' arrows left',value(p.volley.damage??garudaDamage(p,i),'per arrow')]
+  if(mode==='free')return ['6 Resolve',...skillDetails(p,i,t),'Original cooldown · '+readyState(p.cd[i],t)]
+  const bonus=p.bonus?.attack||0,main=starDamage(rank,bonus),spin=mode==='circle'
+  return [left(spin?p.star.start+starburn.back:p.star.until),value(spin?main*2/3:main),value(burnDamage(rank,bonus),'per burn tick')]
+}
+
 // Both the pause menu and the desktop action bar use the current loadout.
 export function skillSummary(g,i){
   const p=g.player,rank=p.ranks[i]
+  const mode=rank&&recastMode(p,i,g.time)
+  if(mode)return ['Rank '+rank,mode==='free'?'Free cast':'Recast · 0 MP',...followDetails(p,i,g.time,mode)].join(' · ')
   const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
   if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
   detail.push(...skillDetails(p,i,g.time))
   if(p.maxMana)detail.push(p.hero.cost[i]+' MP')
-  if(rank)detail.push(g.canRecast(p,i)?'Recast':readyState(p.cd[i],g.time))
+  if(rank)detail.push(readyState(p.cd[i],g.time))
   return detail.join(' · ')
 }
 

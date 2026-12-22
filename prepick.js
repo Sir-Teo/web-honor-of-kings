@@ -1,5 +1,5 @@
 import {heroes,draftPool} from './heroes.js'
-import {positions} from './lanes.js'
+import {positions} from './lane-info.js'
 
 const lanes=positions.map(([lane])=>lane)
 

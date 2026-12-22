@@ -1,11 +1,12 @@
-import {outsideLaneShare,outsideCampShare} from './farming.js'
-import {guarded,plateThresholds} from './structures.js'
+import {unitParts} from './assets/unit-bars.js'
+import {plateThresholds} from './structures.js'
 import {portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {fluxHealing} from './sun-bin.js'
 import {recoveryRate} from './kits.js'
 import {lastHitHint} from './lane-impact.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
+import {timerPainter,timerHeight,timerHalfWidth} from './charge-timer.js'
 import {recallProgress} from './recall.js'
 import {smiteThreshold,commonSkills,canUseCommon,executeMarker,shieldTotal} from './common.js'
 import {shadowDelay,shadowRemaining} from './gao.js'
@@ -44,7 +45,7 @@ async function sheet(name){
   if(name==='bars')for(const [kind,height] of [['monster',8],['bigmonster',10],['dragon',14]]){
     rects['nl_'+kind][3]=rects['Excute_nl_'+kind][3]=height
   }
-  return (ctx,key,x,y,w,h,icon=false)=>{
+  const draw=(ctx,key,x,y,w,h,icon=false)=>{
     if(w<=0)return
     if(icon){
       const [sx,sy,,size]=rects[key]
@@ -52,6 +53,8 @@ async function sheet(name){
       ctx.drawImage(image,sx+19,sy,size,size,x,y,w,h)
     }else ctx.drawImage(image,...rects[key],x,y,w,h)
   }
+  if(name==='bars')draw.castTimer=timerPainter(image,rects)
+  return draw
 }
 
 export function status(u,t){
@@ -99,14 +102,15 @@ export async function healthBars(game,reduced){
   const threatPose=threatPoses()
   // Store the painted bounds in CSS pixels. Jumping heroes and stacked
   // bars can be a long way from the ground position of their models.
-  const targets=[]
+  const targets=[],lanePreviews=new Map()
   function clearBars(){
+    lanePreviews.clear()
     targets.length=0
   }
   function pickBar(x,y){
     for(let i=targets.length-1;i>=0;i--){
-      const {u,left,top,right,bottom}=targets[i]
-      if(x>=left&&x<=right&&y>=top&&y<=bottom)return game.canFocus(u)?u:null
+      const {u,life,left,top,right,bottom}=targets[i]
+      if(x>=left&&x<=right&&y>=top&&y<=bottom)return u.life===life&&game.canFocus(u)?u:null
     }
     return null
   }
@@ -122,8 +126,10 @@ export async function healthBars(game,reduced){
       ctx.drawImage(flame,27,19,58,89,x+size*(j-count/2),y,size,size*1.5)
     }
   }
+  const pieces=new Image()
+  pieces.src='assets/unit-bars.png'
   const [bar,badge,clips,arrows]=await Promise.all([
-    sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json()),upgradeAssets()
+    sheet('bars'),sheet('status'),fetch('assets/status-motion.json').then(r=>r.json()),upgradeAssets(),pieces.decode()
   ])
   const attributes=attributeRenderer(clips.attribute,bar,reduced)
   const shown=new WeakMap()
@@ -153,21 +159,27 @@ export async function healthBars(game,reduced){
     ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
     ctx.fillText(label,x+12,y-13)
   }
-  function drawHealth(ctx,u,x,y,width,selection,smiteAim,hideName,cover){
+  function drawHealth(ctx,b,smiteAim){
+    const {u,x,y,width,selection,hideName,cover,casting}=b
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
     if(!u.hero){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
-      const monster=u.boss?'dragon':u.buff&&!u.wild?'bigmonster':'monster'
-      const frame=small?'bl_soldier_empty':u.buff?'nl_monster_empty':'bl_organ_empty'
-      const finish=small&&game.settings.lastHitHints!==false&&lastHitHint(game,u)
-      const fill=finish?'Battle_whiteHp':u.buff?'nl_'+monster:u.kind==='base'?'bl_base_'+side:
-        small?(u.vanguard?'bl_anyingxianfeng_':'bl_surpersoldier_')+side:'bl_organ_'+side
-      const h=small?3:u.boss?10:u.kind==='base'?9:monster==='bigmonster'?8:6
-      targets.push({u,left:x-width/2-1,right:x+width/2+1,top:y-2,bottom:y+h+2})
-      if(u.buff&&monster!=='monster'){
+      const {style,monster,h,scale,highlight,threat,missed,guard,bonus}=b
+      const finish=small&&game.settings.lastHitHints!==false&&lastHitHint(game,u,lanePreviews)
+      const fill=finish?'Battle_whiteHp2':style?style.fill+side:'nl_'+monster
+      targets.push({u,life:u.life,left:x-width/2-1,right:x+width/2+1,top:y-2,bottom:y+h+2})
+      if(highlight){
+        const w=highlight[2]*scale,height=highlight[3]*scale
+        ctx.drawImage(pieces,...highlight,x-w/2,y+(h-height)/2,w,height)
+      }
+      if(style){
+        const w=style.frame[0]*scale,height=style.frame[1]*scale,top=y-style.top*scale
+        if(small)bar(ctx,'bl_soldier_empty',x-w/2,top,w,height)
+        else ctx.drawImage(pieces,...unitParts[fill+'_empty'],x-w/2,top,w,height)
+      }else if(u.buff&&monster!=='monster'){
         // Both ornate frames are stored as a left half in Battle_Atlas.
         ctx.save()
         ctx.translate(x,y)
@@ -176,8 +188,10 @@ export async function healthBars(game,reduced){
           ctx.scale(-1,1)
         }
         ctx.restore()
-      }else bar(ctx,frame,x-width/2-1,y-1,width+2,h+2)
-      bar(ctx,fill,x-width/2,y,width*u.hp/u.max,h)
+      }else bar(ctx,'nl_monster_empty',x-width/2-1,y-1,width+2,h+2)
+      const filled=width*Math.min(1,u.hp/u.max)
+      if(fill==='bl_soldier_enemy')ctx.drawImage(pieces,...unitParts[fill],x-width/2,y,filled,h)
+      else bar(ctx,fill,x-width/2,y,filled,h)
       if(u.buff&&player.common==='smite'&&!u.returning&&!(u.invulnerable>t)&&canUseCommon(game,player)){
         const limit=smiteThreshold(player,u,t)
         const lethal=u.hp<=limit&&Math.hypot(player.x-u.x,player.y-u.y)<=commonSkills.smite.radius
@@ -195,11 +209,9 @@ export async function healthBars(game,reduced){
           bar(ctx,'Battle_Img_DurationTimeBar',cx-11,cy-3,22*remaining,2)
         }
       }else shown.delete(u)
-      if(selection)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
-      const threat=threatIcon(u,player,t)
-      const missed=!threat&&(small?outsideLaneShare(game,u):outsideCampShare(game,u))
-      if(small&&u.team!==player.team&&!missed&&game.settings.lastHitHints!==false){
-        const icon=bonuses[u.reward?.bonus]
+      if(selection&&!highlight)bar(ctx,'Battle_Soldier_Select',x-width/2-4,y-4,width+8,h+8)
+      if(bonus){
+        const icon=bonuses[bonus]
         if(icon?.naturalWidth){
           // Use the central symbol without the long streaks of the rank badge.
           const size=Math.max(13,Math.min(19,width*.58))
@@ -219,9 +231,9 @@ export async function healthBars(game,reduced){
       if(marked)timer(x-width/2,y+h+1,width)
       if(u.mark)marks(ctx,u,x,y+h+2,9)
       if(u.kind==='tower'||u.kind==='base'){
-        if(guarded(game,u)){
-          const size=Math.max(18,Math.min(26,width*.34))
-          bar(ctx,'bl_icon_organ_'+side,x-width/2-size-2,y+(h-size)/2,size,size)
+        if(guard){
+          const [dx,dy,d]=guard,size=d*scale
+          bar(ctx,'bl_icon_organ_'+side,x+dx*scale-size/2,y+dy*scale-size/2,size,size)
         }
         const ticks=plateThresholds(u,t)
         for(let i=1;i<=ticks;i++){
@@ -234,7 +246,7 @@ export async function healthBars(game,reduced){
     }
     const k=Math.max(.32,width/186),left=Math.round(x-93*k)
     // Include the level badge and resource strip, excluding floating labels.
-    targets.push({u,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
+    targets.push({u,life:u.life,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
     const {general,current,total,preview}=healthSegments(u,t,u.team===player.team)
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'
@@ -276,13 +288,14 @@ export async function healthBars(game,reduced){
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
-    if(u.mark)marks(ctx,u,151*k,31*k,Math.max(11,24*k))
     let below=(marked?40:32)*k
     if(u.recall>t){
       bar(ctx,'Battle_bgMp',0,below,186*k,5)
       bar(ctx,'Battle_Img_Continuous_CastingBar',0,below,186*k*recallProgress(u,t),5)
       below+=7
     }
+    if(casting)bar.castTimer(ctx,casting,k)
+    if(u.mark)marks(ctx,u,151*k,casting?casting.top+timerHeight*k:31*k,Math.max(11,24*k))
     if(u===player&&u.hiddenUntil>t){
       const left=shadowRemaining(u,t)
       const step=(u.mark?.until>t?124:186)*k/shadowDelay
@@ -361,7 +374,7 @@ export async function healthBars(game,reduced){
     }
     ctx.restore()
   }
-  return {drawHealth,bar,drawBadge,clearBars,pickBar,attributes}
+  return {drawHealth,bar,drawBadge,clearBars,pickBar,attributes,lanePreviews}
 }
 
 function showName(u,player,mode){
@@ -449,13 +462,16 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
     const belowMana=(marked?40:32)*k
     const gauge=u===player&&u.hiddenUntil>t?belowMana+(u.recall>t?7:0)+4:0
-    const marks=u.mark?.until>t&&u.mark.left?31*k+1.5*Math.max(11,24*k):0
-    const casting=u.recall>t?belowMana+5:0
-    const bottom=Math.ceil(Math.max(gauge,marks,casting,a?.bottom||0,43*k))+2
-    const left=Math.max(149*k,a?-a.left:0),right=Math.max(97*k,a?.right||0,badge?43:0)
+    const {casting}=bar
+    const recall=u.recall>t?belowMana+5:0
+    if(casting)casting.top=recall?recall+2:belowMana
+    const timerBottom=casting?casting.top+timerHeight*k:0
+    const marks=u.mark?.until>t&&u.mark.left?(timerBottom||31*k)+1.5*Math.max(11,24*k):0
+    const bottom=Math.ceil(Math.max(gauge,marks,recall,timerBottom,a?.bottom||0,43*k))+2
+    const left=Math.max(149*k,a?-a.left:0),right=Math.max((casting?timerHalfWidth:97)*k,a?.right||0,badge?43:0)
     // Keep visible control labels and stack digits on screen as one group.
     // Off-camera heroes are handled by the separate edge warning.
-    if((badge||a||bar.timer||bar.will)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
+    if((badge||a||bar.timer||bar.will||casting)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
       bar.x=Math.min(screenWidth-right-2,Math.max(left+2,bar.x))
     const x=bar.x
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
@@ -470,33 +486,50 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // itself covers it. Passing heroes should not pull the bar sideways.
     const panel=u===watched&&neighbors.some(b=>hud.includes(b)&&b.top<y+bottom&&b.bottom>y-top)
     const tall=neighbors.some(b=>b.bottom-b.top>width)
-    const limit=y-width*(neighbors.length>=2||tall?2:1.2)
+    // In a cluster, try open rows below the models as well as above.
+    // A distant HUD edge must not pull a bar across the battlefield.
+    const packed=u!==watched&&bar.density>=4
+    const minY=y-width*(neighbors.length>=2||tall?2:1.2)
+    const maxY=packed?y+width*1.5:Infinity
+    const lowerEdge=packed?maxY:y+width*(panel?1:tall?.8:.35)
     const options=[below?Math.max(y,below):y]
-    for(const b of nearby)options.push(b.top-bottom)
+    for(const b of nearby){
+      options.push(b.top-bottom)
+      if(packed&&b.bottom+top<=y+width)options.push(b.bottom+top)
+    }
     for(const b of neighbors){
       options.push(b.top-bottom)
-      if(b.bottom+top<=y+width*(panel?1:tall?.8:.35))options.push(b.bottom+top)
+      if(b.bottom+top<=lowerEdge)options.push(b.bottom+top)
     }
+    let best=Infinity
+    // Every hit adds to the cost. Stop once this placement cannot win.
     const cost=(side,offset)=>{
       let score=Math.abs(offset-y)+Math.abs(side-x)
       if(offset<top)score+=(top-offset)*8
+      if(score>=best)return score
       for(const b of side===x?nearby:obstacles){
         if(side-left>=b.right||side+right<=b.left)continue
         const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
         if(overlap>0)score+=overlap*(b===focus?32:b===bar.body?9:5)
+        if(score>=best)return score
       }
       for(const b of side===x?neighbors:blockers){
         const overlap=Math.min(offset+bottom,b.bottom)-Math.max(offset-top,b.top)
         if(overlap>0){
           const cover=Math.min(side+right,b.right)-Math.max(side-left,b.left)
-          if(cover>0)score+=overlap*Math.max(.4,cover/(246*k))*32
+          if(cover>0){
+            score+=overlap*Math.max(.4,cover/(246*k))*32
+            // Penalize collisions beyond the padding of the level badge.
+            if(packed&&overlap>2&&cover>1)score+=2*width
+          }
+          if(score>=best)return score
         }
       }
       return score
     }
-    let best=Infinity
     for(const offset of options){
-      if(offset<limit||below&&offset<below)continue
+      if(!best)break
+      if(offset<minY||offset>maxY||below&&offset<below)continue
       const score=cost(x,offset)
       if(score<best){bar.y=offset;best=score}
     }
@@ -506,13 +539,17 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const crowd=bodies.length&&watched!==u&&best>width*.35
     if(best>0&&(neighbors.length||nearby.length)){
       const wide=crowd||panel
-      const lines=wide?[...options,...blockers.map(b=>b.top-bottom)]:[options[0]]
+      const lines=wide?new Set(options):[options[0]]
+      if(wide)for(const b of blockers){
+        if(b.top-bottom>=minY&&b.top-bottom<=maxY)lines.add(b.top-bottom)
+        if(packed&&b.bottom+top>=minY&&b.bottom+top<=maxY)lines.add(b.bottom+top)
+      }
       for(const b of [...neighbors,...nearby])for(const side of [b.left-right-2,b.right+left+2]){
         const shift=Math.abs(side-x)
         if(shift>width*(leap?1.45:wide?1:.28))continue
         if(shift>=best||side<left||side+right>screenWidth)continue
         for(const line of lines){
-          if(line<top||line<limit||shift+Math.abs(line-y)>=best)continue
+          if(line<top||line<minY||line>maxY||shift+Math.abs(line-y)>=best)continue
           if(strip&&side+right>strip.left&&side-left<strip.right&&line-top<strip.bottom)continue
           const score=cost(side,line)
           if(score<best){bar.x=side;bar.y=line;best=score}

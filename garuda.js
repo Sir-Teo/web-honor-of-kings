@@ -18,7 +18,7 @@ import {targetable} from './targeting.js'
 const {feathers}=rangedActions
 // Match the three box centers to the lateral order of the hands on Atk1–3.
 const featherBoxes=[feathers[1],feathers[2],feathers[0]]
-export const featherSpeed=feathers[0].speed/1000
+const featherSpeed=feathers[0].speed/1000
 const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
@@ -128,7 +128,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   }
   u.busy=t+volleyRecovery
   u.wingFinish=null
-  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,life:u.life}
+  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,damage,life:u.life}
   const strike=e=>hit(e,1,0,0,false,damage)
   volley.fire=(direction,release,scatter=false)=>{
     volley.left--

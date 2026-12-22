@@ -64,7 +64,7 @@ export function leapBack(start,dir){
   return destination(start,{x:start.x-dir.x*leapRetreat,y:start.y-dir.y*leapRetreat})
 }
 
-export function inLeapArea({center,dir},p){
+function inLeapArea({center,dir},p){
   const x=p.x-center.x,y=p.y-center.y
   return Math.abs(x*dir.x+y*dir.y)<=leapDepth+1e-8&&
     Math.abs(x*dir.y-y*dir.x)<=leapWidth+1e-8
@@ -160,7 +160,7 @@ export function advanceDian(g,u){
   const p=dianPoint(motion,g.time)
   u.x=p.x;u.y=p.y
   if(g.time+1e-8>=until){
-    u.sweepLandedAt=until
+    u.walkFrom=until
     u.dianMotion=null
   }
 }

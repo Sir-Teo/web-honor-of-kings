@@ -1,3 +1,4 @@
+import {onPanelClose} from './dialog.js'
 import {editOrder} from './skill-order-ui.js'
 import {activeLoadout} from './loadouts.js'
 import {art} from './heroes.js'
@@ -89,7 +90,7 @@ export function showSkillPreview(dialog,h,selected,settings,save,begin){
   }
   // WebKit gives the dialog itself focus after a mouse click on a tab or label.
   dialog.addEventListener('keydown',shortcut)
-  dialog.addEventListener('close',()=>dialog.removeEventListener('keydown',shortcut),{once:true})
+  onPanelClose(dialog,section,()=>dialog.removeEventListener('keydown',shortcut))
   draw()
   dialog.showModal()
   buttons[selected].focus()

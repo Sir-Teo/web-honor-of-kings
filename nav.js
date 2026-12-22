@@ -23,7 +23,7 @@ function clip(poly,distance){
 
 // Spatial buckets accelerate local steering without quantizing positions.
 const side=25,scale=side/100
-const bins=Array.from({length:side*side},()=>({faces:[],walls:[]}))
+const bins=Array.from({length:side*side},()=>({faces:[],walls:[],x:NaN,y:NaN,face:undefined}))
 const faces=[],walls=[]
 const cell=x=>Math.max(0,Math.min(side-1,Math.floor(x*scale)))
 function store(points,key,item){
@@ -43,11 +43,15 @@ function build(){
     if(poly.length<3)continue
     const center={x:0,y:0}
     for(const p of poly){center.x+=p.x/poly.length;center.y+=p.y/poly.length}
-    const face={id:faces.length,center,poly,links:[]}
+    // Store each directed edge as x, y, dx, dy once. Keeping the origin
+    // separate preserves the original cross product at the walkable rim.
+    const bounds=[]
+    const face={id:faces.length,center,bounds,links:[]}
     faces.push(face)
     store(poly,'faces',face)
     let a=poly.at(-1)
     for(const b of poly){
+      bounds.push(a.x,a.y,b.x-a.x,b.y-a.y)
       const from=key(a),to=key(b)
       const opposite=to+'/'+from,neighbor=edges.get(opposite)
       if(neighbor){
@@ -59,9 +63,10 @@ function build(){
       a=b
     }
   }
-  for(const edge of edges.values()){
-    walls.push(edge)
-    store([edge.a,edge.b],'walls',edge)
+  for(const {a,b} of edges.values()){
+    const wall={a,b,dx:b.x-a.x,dy:b.y-a.y}
+    walls.push(wall)
+    store([a,b],'walls',wall)
   }
 }
 build()
@@ -75,42 +80,48 @@ export function boundaryEdges(){
 function locate(x,y){
   if(!Number.isFinite(x+y))return
   const bin=bins[cell(y)*side+cell(x)]
+  // Steering checks several segments from the same start. Keep one
+  // exact lookup per bucket, including misses on the far side of a wall.
+  if(bin.x===x&&bin.y===y)return bin.face
+  bin.x=x
+  bin.y=y
   outer:for(const face of bin.faces){
-    const {poly}=face
-    let a=poly.at(-1)
-    for(const b of poly){
-      if((b.x-a.x)*(y-a.y)-(b.y-a.y)*(x-a.x)<-eps)continue outer
-      a=b
+    const edge=face.bounds
+    for(let i=0;i<edge.length;i+=4){
+      if(edge[i+2]*(y-edge[i+1])-edge[i+3]*(x-edge[i]) < -eps)continue outer
     }
+    bin.face=face
     return face
   }
+  bin.face=undefined
 }
 export function open(x,y){return !!locate(x,y)}
 
 // Return the first outward crossing of the segment, even if the far end
 // would already be back on walkable ground. Shared triangle edges are free.
 function crossing(p,q,any=false){
-  const left=cell(Math.min(p.x,q.x)),right=cell(Math.max(p.x,q.x))
-  const top=cell(Math.min(p.y,q.y)),bottom=cell(Math.max(p.y,q.y))
+  const px=p.x,py=p.y,qx=q.x,qy=q.y
+  const left=cell(Math.min(px,qx)),right=cell(Math.max(px,qx))
+  const top=cell(Math.min(py,qy)),bottom=cell(Math.max(py,qy))
   let hit,first=1
   for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
     for(const wall of bins[row*side+col].walls){
-      const {a,b}=wall
-      const end=cross(a,b,q)
+      const {a,dx,dy}=wall
+      const end=dx*(qy-a.y)-dy*(qx-a.x)
       if(end>=-eps)continue
-      const start=cross(a,b,p)
+      const start=dx*(py-a.y)-dy*(px-a.x)
       if(start < -eps||end>=start)continue
       const t=Math.max(0,start/(start-end))
       if(t>=first)continue
-      const x=p.x+t*(q.x-p.x)-a.x,y=p.y+t*(q.y-p.y)-a.y
-      const dx=b.x-a.x,dy=b.y-a.y,s=x*dx+y*dy
+      const x=px+t*(qx-px)-a.x,y=py+t*(qy-py)-a.y
+      const s=x*dx+y*dy
       if(s< -eps||s>dx*dx+dy*dy+eps)continue
       if(any)return wall
       first=t
       hit=wall
     }
   }
-  return hit&&{...hit,t:first}
+  return hit&&{a:hit.a,b:hit.b,t:first}
 }
 
 // Global skills must span the spring platforms, including any launch

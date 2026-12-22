@@ -54,7 +54,7 @@ export function issueOrder(g,choice){
 
 // Find a clear rectangle next to the command strip. Prefer the right on
 // large screens and leave the stick and actual share targets usable.
-export function chatBounds(box,blocks,rows=7){
+function chatBounds(box,blocks,rows=7){
   const gap=5
   const top=box.top+gap,left=box.left+gap,bottom=box.bottom-gap,right=box.right-gap
   const preferred=Math.min(304,Math.max(216,box.width*.27))

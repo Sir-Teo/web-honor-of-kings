@@ -50,6 +50,7 @@ export function starburnEffects(scene,data,parts,streak,light){
       if(material.map===streak){
         material.map=streak.clone()
         material.map.rotation=Math.PI/2
+        material.map.wrapS=T.RepeatWrapping
         material.map.needsUpdate=true
         if(material.alphaMap)material.alphaMap=material.map
       }

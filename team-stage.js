@@ -3,7 +3,7 @@ import {loadActor,motion,animate} from './models.js'
 import {lightBody} from './lighting.js'
 import {idleBounds,portraitYaw,releasePreview} from './lineup.js'
 import {art} from './heroes.js'
-import {laneSymbol} from './lanes.js'
+import {laneSymbol} from './lane-info.js'
 import {commonSkills} from './common.js'
 import {teamMotion} from './assets/team-motion.js'
 

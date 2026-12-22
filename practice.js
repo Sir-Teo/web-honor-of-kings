@@ -1,7 +1,7 @@
 import {refreshGear,items} from './equipment.js'
 import {heroes} from './heroes.js'
 import {iceShield} from './zhaojun.js'
-import {maxLevel} from './skill-order.js'
+import {maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {canTeleport,commonSkills} from './common.js'
 import {nearGround} from './nav.js'
 import {teleportTo,cancelPortal,cancelTeleport} from './portal.js'
@@ -64,7 +64,7 @@ export function changePracticeHero(g,hero,common){
   p.spawnedAt=g.time
   p.gold=old.gold+old.bag.reduce((sum,i)=>sum+items[i].price,0)
   p.points=p.level-1
-  p.autoAt=g.time+6
+  p.autoAt=skillDeadline(g.time)
   refreshGear(p)
   p.hp=p.max
   if(hero.id===152)iceShield(p)
@@ -84,7 +84,7 @@ export function changePracticeHero(g,hero,common){
   mode.drill=null
   g.input={move:{x:0,y:0},attack:false,aim:null}
   g.lastRecap=null
-  if(g.settings.auto!==false)g.autoUpgrade(p)
+  if(autoSkills(g.settings,p.hero.id))g.autoUpgrade(p)
   g.notice(hero.name+' · Level '+p.level)
   return true
 }

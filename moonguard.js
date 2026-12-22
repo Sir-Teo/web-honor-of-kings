@@ -1,8 +1,9 @@
+import {advanceTime} from './match-clock.js'
 import {endRecall} from './wukong.js'
 import {restore} from './kits.js'
+import {activeCooldown} from './item-effects.js'
 
-export const moonCooldown=75
-export const moonItem=u=>u.magicItems?.has(1242)?1242:u.magicItems?.has(1239)?1239:null
+const moonItem=u=>u.magicItems?.has(1242)?1242:u.magicItems?.has(1239)?1239:null
 export const moonSpeed=(u,t)=>u.moonRise>t&&t>=u.moonUntil?.3*(u.moonRise-t):0
 
 export function moonguard(g,u){
@@ -12,8 +13,8 @@ export function moonguard(g,u){
     u.windup||u.flight||u.leap||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||
     u.mechJump||u.quake||u.hammerDash||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma)return false
   endRecall(u)
-  u.moonReady=t+moonCooldown
-  u.moonUntil=t+1.5
+  u.moonReady=advanceTime(t,activeCooldown)
+  u.moonUntil=advanceTime(t,1.5)
   u.invulnerable=Math.max(u.invulnerable||0,u.moonUntil)
   u.indomitable=Math.max(u.indomitable||0,u.moonUntil)
   u.busy=Math.max(u.busy||0,u.moonUntil)
@@ -21,7 +22,7 @@ export function moonguard(g,u){
   u.action='Idle'
   if(u===g.player)g.input.order=null
   if(id===1242){
-    u.moonRise=u.moonUntil+2
+    u.moonRise=advanceTime(u.moonUntil,2)
     u.moonHeal=(1000+u.magic)/2
   }
   return true

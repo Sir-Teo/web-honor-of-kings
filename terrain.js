@@ -1,4 +1,6 @@
 import {riverSurface} from './river-surface.js'
+import {terrainCulling} from './terrain-culling.js'
+import {loadTerrain} from './terrain-data.js'
 import {brush} from './vision.js'
 import {groundAspect} from './battle-projection.js'
 import {maskPixels,ditherPixels} from './assets/terrain/grass-mask.js'
@@ -17,6 +19,12 @@ export async function surface(name){
   map.colorSpace=T.SRGBColorSpace
   return map
 }
+async function terrainData(name,signal){
+  const response=await fetch(folder+name,{signal})
+  if(!response.ok)throw Error('Missing terrain '+name)
+  return name.endsWith('.json')?response.json():response.arrayBuffer()
+}
+
 // A broad gust travels from the river toward the trees. The material
 // variants share one simulation clock, including pause and reduced motion.
 const windShader=`
@@ -43,10 +51,10 @@ function swayCanopy(material,clock){
 
 // Eleven materials share the same leaf texture. Expand their settings once
 // at load time so they still render in the two original terrain batches.
-async function canopyData(){
+async function canopyData(signal){
   const [{profiles,sections},weights]=await Promise.all([
-    fetch(folder+'canopy.json').then(r=>r.json()),
-    fetch(folder+'canopy.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b))
+    terrainData('canopy.json',signal),
+    terrainData('canopy.bin',signal).then(b=>new Uint8Array(b))
   ])
   const wind=new Float32Array(weights.length*4),leaf=new Uint8Array(weights.length*3)
   let offset=0
@@ -207,7 +215,7 @@ function receiveShadows(material){
   }
 }
 
-export async function landscape(scene,map,quality,shadows=false){
+export async function landscape(scene,map,quality,shadows=false,signal){
   const Surface=shadows?T.MeshLambertMaterial:T.MeshBasicMaterial
   // Center_texA has black padding beyond the playable surface. Let the
   // underlying cliffs show through it instead of covering them with a quad.
@@ -220,15 +228,17 @@ export async function landscape(scene,map,quality,shadows=false){
   }
   scene.background=new T.Color(0x122c37)
   const clock={value:-1}
+  const layout=terrainData('scene.json',signal)
   const [sky,batches,bytes,grass,waterNormal,canopy]=await Promise.all([
     surface('sky'),
-    fetch(folder+'scene.json').then(r=>r.json()),
-    fetch(folder+'scene.bin').then(r=>r.arrayBuffer()),
-    quality!=='eco'&&fetch(folder+'grass.bin').then(r=>r.arrayBuffer()),
+    layout,
+    loadTerrain(folder+'scene.bin',layout,signal),
+    quality!=='eco'&&terrainData('grass.bin',signal),
     // Normal components are linear data. Skip the sRGB conversion in surface().
     quality!=='eco'&&new T.TextureLoader().loadAsync(folder+'water-normal.webp'),
-    quality==='high'&&canopyData().catch(()=>null)
+    quality==='high'&&canopyData(signal).catch(()=>null)
   ])
+  signal?.throwIfAborted()
   const water=waterNormal&&riverSurface(ground,waterNormal)
   // Extend the backdrop under the far corners of the perspective view.
   // Keep the same 60-unit tiles and mirrored UV phase at map centre.
@@ -251,7 +261,8 @@ export async function landscape(scene,map,quality,shadows=false){
     image.wrapS=image.wrapT=T.RepeatWrapping
     materials.set(key,new Surface({map:image,side:T.DoubleSide,alphaTest:.4}))
   }))
-  const variants=new Map()
+  signal?.throwIfAborted()
+  const variants=new Map(),culling=terrainCulling()
   let offset=0,grassOffset=0,updateGrass
   for(const {key,count,indices,name} of batches){
     // Center_texA uses the original 16 tile meshes, with higher UV precision
@@ -270,7 +281,9 @@ export async function landscape(scene,map,quality,shadows=false){
     const geo=new T.BufferGeometry()
     geo.setAttribute('position',new T.BufferAttribute(pos,3))
     geo.setAttribute('uv',new T.BufferAttribute(uv,2))
-    geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,indices),1))
+    // Retain the indices without pinning the complete source buffer
+    // after the interleaved positions and UVs have been expanded.
+    geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,indices).slice(),1))
     offset+=indices*2
     const m=new T.Mesh(geo,materials.get(key))
     if(grass&&name.includes('InteractiveGrass')){
@@ -289,6 +302,7 @@ export async function landscape(scene,map,quality,shadows=false){
       swayCanopy(m.material,clock)
       variants.set(key,'canopy')
     }
+    culling.add(geo)
     m.receiveShadow=shadows
     m.name=name
     scene.add(m)
@@ -301,7 +315,9 @@ export async function landscape(scene,map,quality,shadows=false){
   }
   if(grass&&grassOffset!==grass.byteLength)throw Error('Invalid grass masks')
   if(offset!==bytes.byteLength)throw Error('Invalid terrain buffers')
-  if(water)return (time,heroes,hidden,visible,reduced)=>{
+  return (time,heroes,hidden,visible,reduced,camera)=>{
+    culling.update(camera)
+    if(!water)return
     clock.value=reduced?-1:time
     updateGrass?.(heroes,hidden,visible,reduced)
     water(time,heroes,hidden,visible,reduced)

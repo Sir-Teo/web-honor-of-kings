@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool,sample} from './effect-pool.js'
+import {colorMask,effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {colorMask,transform} from './mech-spin.js'
+import {transform} from './mech-spin.js'
 import {fieldLift} from './attack-motion.js'
 import {clawContact,clawStart,shieldDuration,slamContact} from './liu-shan.js'
 

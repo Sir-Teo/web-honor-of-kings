@@ -11,15 +11,20 @@ export function wheelSettings(panel,settings,current,changed){
     wheelOrigin:wheelOrigin(settings),
     cancelDelay:cancelDelay(settings.cancelDelay),
     skillRadius:radiusPercent(settings.skillRadius),
+    autoByHero:{...settings.autoByHero},
     aimByHero:{...settings.aimByHero},
     castByHero:{...settings.castByHero}
   }
   const box=panel.querySelector('.wheelSettings')
   const roster=[current,...heroes.filter(h=>h.id!==current.id).sort((a,b)=>a.name.localeCompare(b.name))]
   box.innerHTML=`
-    <label>Aim settings for<select name="wheelHero">
+    <label>Skill settings for<select name="wheelHero">
       <option value="">Global default</option>
       ${roster.map(h=>`<option value="${h.id}">${h.name}</option>`).join('')}
+    </select></label>
+    <label hidden>${wheelControls.autoAdd.title}<select name="heroAuto">
+      <option value="inherit">Use global</option>
+      <option value="on">On</option><option value="off">Off</option>
     </select></label>
     <label>Skill wheel position<select name="wheelOrigin">
       <option value="inherit">Use global</option>
@@ -63,9 +68,26 @@ export function wheelSettings(panel,settings,current,changed){
   const sample=box.querySelector('.aimSample'),slider=sample.querySelector('input')
   const output=sample.querySelector('output'),disc=box.querySelector('.aimDisc')
   const commit=()=>Object.assign(settings,draft)
+  const globalAuto=panel.querySelector('[name=auto]'),auto=box.querySelector('[name=heroAuto]')
+  function showDefault(){
+    auto.options[0].textContent='Use global ('+(globalAuto.checked?'On':'Off')+')'
+    const selected=draft.autoByHero[current.id]
+    panel.querySelector('.autoScope').textContent=selected==null?
+      'Choose a hero below to override this default.':
+      `${current.name} has a separate setting (${selected?'On':'Off'}). Change it under Skill settings for.`
+  }
+  globalAuto.addEventListener('change',showDefault)
+  showDefault()
+  auto.onchange=()=>{
+    if(!scope.value)return
+    if(auto.value==='inherit')delete draft.autoByHero[scope.value]
+    else draft.autoByHero[scope.value]=auto.value==='on'
+    showDefault()
+    if(changed){commit();changed('autoByHero')}
+  }
   const guide=gestureGuide(box,panel.querySelector('[name=edgeCancel]'),()=>({
     hero:roster.find(h=>h.id===Number(scope.value))||current,percent:Number(slider.value),
-    origin:wheelOrigin(draft,scope.value),delay:draft.cancelDelay
+    origin:wheelOrigin(draft,scope.value),delay:draft.cancelDelay,buffer:panel.querySelector('[name=skillBuffer]').valueAsNumber
   }))
   const delay=box.querySelector('[name=cancelDelay]')
   function showDelay(){
@@ -101,7 +123,10 @@ export function wheelSettings(panel,settings,current,changed){
   function show(){
     const id=scope.value
     const hero=roster.find(h=>h.id===Number(id))
-    casting.hidden=!hero
+    casting.hidden=auto.parentElement.hidden=!hero
+    if(hero)auto.setAttribute('aria-label',hero.name+' · '+wheelControls.autoAdd.title)
+    const enabled=draft.autoByHero[id]
+    auto.value=enabled==null?'inherit':enabled?'on':'off'
     if(hero)slots.forEach((select,i)=>{
       select.previousElementSibling.textContent=i===3?'Common skill':hero.skills[i][0]
       select.disabled=chargedSkill(hero.id,i)
@@ -145,7 +170,7 @@ export function wheelSettings(panel,settings,current,changed){
   slider.oninput=preview
   slider.onchange=update
   const local=draft.aimByHero[current.id]
-  if(validMode(local?.mode)||validOrigin(local?.origin)||draft.castByHero[current.id])scope.value=current.id
+  if(validMode(local?.mode)||validOrigin(local?.origin)||draft.castByHero[current.id]||current.id in draft.autoByHero)scope.value=current.id
   show()
   return commit
 }

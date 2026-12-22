@@ -6,7 +6,6 @@ import {windSpeed} from './boots.js'
 import {movementScale,rangePoints,bladeSpeed,bladeRested,sprintSpeed} from './movement.js'
 import {reignSpeed} from './river-rewards.js'
 import {rankTable} from './rank-table.js'
-import {layoutSettings} from './layout-editor.js'
 import {keyEditor} from './key-editor.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,incomingDefense} from './structures.js'
@@ -27,8 +26,9 @@ import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowRank,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
-import {earthShield,spinShield,spinSpeed} from './wuyan.js'
-import {matchFields,fillPreferences,readPreference} from './preferences.js'
+import {earthShield,spinSpeed} from './wuyan.js'
+import {matchFields,fillPreferences,readPreference,layoutSettings} from './preferences.js'
+import {attackControls} from './assets/attack-controls.js'
 import {killGold} from './rewards.js'
 import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
@@ -38,10 +38,11 @@ import {roamCooldown,pickupLimit,roamShare,roamRecipient} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
 import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
-import {spearCount} from './ying.js'
+import {spearCount,spearForms} from './ying.js'
 import {spearGuide} from './spear-guide.js'
 import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
 import {recoveryRate} from './kits.js'
+import {skillForm,skillTitle} from './skill-form.js'
 import {art,skillIcon} from './heroes.js'
 import {passives,passiveIcon} from './passives.js'
 import {tagMarkup} from './skill-tags.js'
@@ -58,25 +59,27 @@ function vanguardStatus(p,t){
 function skillList(g,desktop){
   const p=g.player,h=p.hero,spell=equippedSpell(p)
   const [name,description]=passives[h.id]
-  const row=(icon,key,title,detail,text,i,slot=i===3?'shadow':i)=>`<article>
+  const row=(icon,key,title,detail,text,{i=null,form=null,slot=i===3?'shadow':i}={})=>`<article>
     <div>${icon||key}</div><div>
-    ${i==null?'':`<button class="rankToggle" data-slot="${i}" aria-label="${title} ranks" ${desktop?`aria-keyshortcuts="${key}"`:''}>${desktop?`<kbd>${key}</kbd> `:''}Ranks ›</button>`}
-    <b>${title}</b>${slot==null?'':tagMarkup(p,slot)}<small>${detail}</small><p>${text}</p>
+    ${i==null?'':`<button class="rankToggle" data-slot="${i}" aria-label="${h.skills[i]?.[0]??title} ranks" ${desktop?`aria-keyshortcuts="${key}"`:''}>${desktop?`<kbd>${key}</kbd> `:''}Ranks ›</button>`}
+    <b>${title}</b>${slot==null?'':tagMarkup(p,slot,form)}<small>${detail}</small><p>${text}</p>
     ${i==null&&key==='P'&&h.id===538?spearGuide(p,g.time):''}</div>
   </article>`
   const image=key=>`<img src="assets/skills/${key}.png" alt="">`
   const state=end=>readyState(end,g.time)
-  const skills=h.skills.map(([title,,text],i)=>{
-    return row(skillIcon(h,i),desktop?matchKeys(g.settings).skills[i]:['I','II','III'][i],title,skillSummary(g,i),text,i)
+  const keys=desktop?matchKeys(g.settings).skills:['I','II','III']
+  const skills=h.skills.map((skill,i)=>{
+    const form=skillForm(p,i,g.time)
+    return row(skillIcon(h,i,form),keys[i],skillTitle(h,i,form),skillSummary(g,i),form?.description??skill[2],{i,form})
   })
   const passive=h.id===538?'Passive · Damage before defenses':'Passive · '+(h.id===166&&p.hp?vanguardStatus(p,g.time):passiveDetails(p,g.time))
   return [
     row(passiveIcon(h),'P',name,passive,description),
     ...skills,
-    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowSummary(g),shadowInfo,3)]:[]),
+    ...(h.id===153?[row(skillIcon(h,3),desktop?'T':'IV','Shadow',shadowSummary(g),shadowInfo,{i:3})]:[]),
     ...(p.roam?.skill?[row(`<img src="assets/items/${p.roam.id}.png" alt="">`, '',p.roam.skill.name,
       (desktop?'Y · ':'')+state(g.time+roamCooldown(g,p))+' · Team cooldown',p.roam.skill.text)]:[]),
-    row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description,null,3),
+    row(image('common-'+p.common),'',spell.name,commonSummary(g),spell.description,{slot:3}),
     row(image('recall'),'','Recall',recallDuration+'s channel',h.id===167?'Use Recall again to ride the Nimbus Cloud home. Movement, damage or another press interrupts flight.':'Stand still to return to base. Movement, combat or tapping again cancels.'),
     row(image('recovery'),'','Recovery',recoveryCooldown+'s cooldown · '+state(p.recoveryReady),'Restore health and mana over 5s. Incoming hits interrupt healing.')
   ].join('')
@@ -109,8 +112,8 @@ function stats(g){
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
-  const rate=attackRate(p,g.time),interval=attackInterval(p.hero.id,rate),penalty=attackPenalty(p,g.time)
   const spear=p.hero.id===538&&spearCount(p,g.time)
+  const rate=attackRate(p,g.time),interval=spear?spearForms[spear].duration/rate:attackInterval(p.hero.id,rate),penalty=attackPenalty(p,g.time)
   list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack range',rangePoints(g.attackReach())],
     ['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
@@ -267,14 +270,15 @@ function guide(g,desktop){
     ['Left click / Space','Attack in range'],[keys.skills.split('').join(' / '),custom?[0,1,2].map(i=>keys.skills[i]+' on '+mode(i)).join(' · ') + '. Hold Shift first to preview.':g.settings.clickCast?'Select then click the field or an enemy portrait. Hold Shift first to cast on release. Charged skills always use release.':g.settings.quickCast?'Cast on press. Hold Shift first to aim and release to cast.':'Hold to aim and release to cast'],['Right-click / Esc','Cancel aim'],
     ['1 / 2 / 3','Upgrade skills'],[keys.common,g.player.common==='teleport'?'Select a destination on the map. Press again or Esc to cancel.':custom?'Common skill on '+mode(3):g.settings.clickCast?'Select common skill and click the field to cast.':g.settings.quickCast?'Cast common skill on press. Shift + '+keys.common+' to preview.':'Common skill'],[keys.recall+' / '+keys.recovery,'Recall / Recovery'],
     ['B / V','Shop / Quick buy'],['Tab','Tap for the report. Hold for live scores and add Shift to compare builds.'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
-  ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':'Drag the left joystick'],['Attack','Hold the large attack button'],['Skills',g.settings.cancelDelay?'Hold '+(g.settings.edgeCancel?'outside the ring':'over Cancel')+' for '+g.settings.cancelDelay+' ms. Release on red to cancel.':g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
+  ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':
+    g.settings.stickMode==='visual'?'Drag near the joystick to steer from your first touch. The wheel stays in place.':'Drag the left joystick'],['Attack',g.settings.preciseAttack!=='off'&&g.settings.precisionCast==='lift'?'Release Attack to strike':'Hold the large attack button'],['Skills',g.settings.cancelDelay?'Hold '+(g.settings.edgeCancel?'outside the ring':'over Cancel')+' for '+g.settings.cancelDelay+' ms. Release on red to cancel.':g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
   if(g.player.hero.range<=4)lines.push(['Melee attack','Line up enemies in front of you to hit several with one swing. Clipping a defender under their tower can draw its fire.'])
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Attack to cancel or aim a different skill.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
     ['Active effects','Hold an effect icon, slide to another to read it and lift to close.'])
   if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
-  if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1.2s to read it. Lift to close without casting. Charged skills and recasts stay active.'])
+  if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1 second to read it. Lift to close without casting. Charged skills and recasts stay active.'])
   if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, gold, cooldowns, waves and enemy AI.'])
   else lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])
   if(!g.practice)lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
@@ -284,7 +288,12 @@ function guide(g,desktop){
   if(!g.practice&&g.player.hero.lane.endsWith(' Lane'))lines.push([desktop?'Wait for me · Shift + I':'Wait for me','Pan to your lane when an ally is near the wave. Ask them to wait until you can share the rewards.'])
   if(!g.practice)lines.push(desktop?['Shift + Y / N / P','When an ally proposes surrender, vote yes, vote no or encourage the team.']:
     ['Surrender vote','Tap the fist to encourage your team. Tap the arrow to decline votes for the rest of this match.'])
-  if(!desktop)lines.push(['Scoreboard','Tap the score for the report. Hold it for live scores and slide down to compare builds.'])
+  if(!desktop){
+    const gesture=g.settings.scoreGesture
+    const action=gesture==='hold'?'Hold':gesture==='double'?'Double-tap':'Tap'
+    lines.push(['Scoreboard/Settings',action+' the score for the report or the gear to pause.'+
+      (gesture==='single'?' Hold the score for live scores and slide down to compare builds.':'')])
+  }
   lines.push([desktop?'Tab then S':'Scoreboard → Signals','Share status or equipment. Mark an enemy spell as used to estimate its cooldown. Select again to clear.'])
   if(!g.practice)lines.push([desktop?'B then K':'Equipment → Key','Inspect gear suggestions against the opposing team. Preorder an item to prioritize it in Quick Buy.'])
   if(!g.practice)lines.push(desktop?['Enter then skill, B or Tab','Share skill status, gold needed for your next item or the team gold difference. In Equipment, Y shares the selected item. Esc cancels.']:
@@ -293,13 +302,26 @@ function guide(g,desktop){
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   lines.push(['Skills → Ranks','Compare ranks with your current gear and buffs.'+(desktop?' Press a skill key on the Skills tab to inspect it. Backspace returns to the list.':'')])
-  if(!desktop&&g.settings.preciseAttack)lines.push(['Precise basic attack','Drag Attack toward an enemy. Release on gold to lock and attack. Release on red to clear.'])
+  if(!desktop&&g.settings.preciseAttack!=='off'){
+    const gesture=g.settings.preciseAttack==='fan'?'Aim along the center of the fan.':'Drag the crosshair onto an enemy.'
+    const first=g.settings.precisionCast==='tap'?' The first strike uses your default target.':''
+    lines.push(['Precise basic attack',gesture+' Release on gold to lock or red to clear. Return to center for smart targeting.'+first])
+  }
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
-  if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Enemy portraits','Tap to lock or unlock. Drag a skill to aim it once.'+(desktop?' L cycles targets.':'')])
-  if(desktop)lines.push(['Backquote / Home','Toggle free camera with backquote. Pan with arrows or the screen edges. Home follows your hero.'])
-  if(g.settings.panSpeed!=='off')lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to resume your camera mode.'])
+  if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
+  const panning=g.settings.cameraMovement!=='off'
+  if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])
+  if(panning){
+    if(!desktop&&g.settings.cameraMovement==='wheel')lines.push(['Camera wheel','Drag the upper right of the field to pan. Release to follow your hero.'])
+    else lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to resume your camera mode.'])
+  }
+  if(!desktop&&g.settings.cameraShift)lines.push(['Camera shift','Drag the camera icon to shift the view. Tap it to center on your hero.'])
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
-  if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Moving, aiming, recalling or hiding in brush prevents automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
+  const priority=attackControls.priority.labels[g.settings.target]
+  if(priority)lines.push([priority,g.settings.target==='near'?
+    'Attack the closest eligible enemy, including minions and exposed structures. Lock an enemy to override this choice.':
+    'Favor enemy heroes. If two have the same '+(g.settings.target==='weak'?'percentage of HP':'amount of HP')+', attack the closer one.'])
+  if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Tap Attack to keep striking that enemy. Moving, aiming, recalling or hiding in brush pauses automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',g.settings.chaseWhenMove?
     'Hold Attack to approach even while steering. Release to follow your movement direction.':
     'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
@@ -379,12 +401,17 @@ export function pauseMenu(dialog,g,desktop,{page='Skills',resume,again,leave,cha
   }
   function updatePreference(name){
     changed(name)
+    if(name==='panSpeed'||name==='precisionBuffer'||name==='skillBuffer'||name==='visionStrength')return
     if(name==='keyboard')rows.innerHTML=skillList(g,desktop)
     dialog.querySelector('.keyList').innerHTML=guide(g,desktop)
   }
-  for(const field of fillPreferences(panel,g.settings))field.onchange=()=>{
-    readPreference(field,g.settings)
-    updatePreference(field.name)
+  for(const field of fillPreferences(panel,g.settings)){
+    // WebKit can defer change on a tapped range until focus leaves it.
+    // Save each wheel stop as soon as its visible label changes.
+    field.addEventListener(field.closest('.modeOptions,.bufferRow,.visionStrength,.cameraSpeed')?'input':'change',()=>{
+      readPreference(field,g.settings)
+      updatePreference(field.name)
+    })
   }
   keyEditor(panel,g.settings,updatePreference)
   layoutSettings(panel,g.settings,p.hero,changed,p.common)

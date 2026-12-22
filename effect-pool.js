@@ -1,6 +1,22 @@
+import {curveValue} from './particle-frame.js'
 import * as T from './lib/three.module.min.js'
 
-export function effectPool(scene,data,map,options){
+// Projectiles can occupy different cells at once. Texture clones share
+// the image and keep just the per-instance UV transform.
+export function spriteTile(mesh,map,layer,age,reduced,masked){
+  const material=mesh.material
+  if(material.map===map){
+    material.map=map.clone()
+    material.map.repeat.set(1/layer.columns,1/layer.rows)
+    material.map.needsUpdate=true
+    if(masked)material.alphaMap=material.map
+  }
+  const total=layer.columns*layer.rows
+  const i=reduced?0:Math.min(total-1,Math.floor(total*curveValue(layer.frames,age/layer.life)))
+  material.map.offset.set(i%layer.columns/layer.columns,1-(1+Math.floor(i/layer.columns))/layer.rows)
+}
+
+export function effectPool(scene,data,map,options,capacity=0){
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(data.position,3))
   if(data.uv)geometry.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
@@ -17,7 +33,11 @@ export function effectPool(scene,data,map,options){
   return {
     take(opacity){
       if(used===meshes.length){
-        const mesh=new T.Mesh(geometry,material)
+        const mesh=capacity?new T.InstancedMesh(geometry,material,capacity):new T.Mesh(geometry,material)
+        if(capacity){
+          mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+          mesh.frustumCulled=false
+        }
         mesh.name=data.name
         scene.add(mesh)
         meshes.push(mesh)
@@ -33,6 +53,34 @@ export function effectPool(scene,data,map,options){
       for(let i=used;i<meshes.length;i++)meshes[i].visible=false
       used=0
     }
+  }
+}
+
+// Game coordinates use X/Y on the ground. The scene uses X/Z.
+export function groundEffects(pools){
+  return function place(name,p,y,yaw,size,opacity){
+    const mesh=pools[name].take(opacity)
+    mesh.position.set(p.x,y,p.y)
+    mesh.rotation.set(-Math.PI/2,yaw,0,'YXZ')
+    mesh.scale.setScalar(size)
+    return mesh
+  }
+}
+
+// The second texture multiplies both color and alpha. Its UV can be
+// displaced along both axes by the first texture's red channel.
+export function colorMask(mesh,distort=0,gain=null){
+  mesh.userData.colorMask=true
+  mesh.userData.maskDistortion=distort
+  mesh.userData.maskGain=gain
+  mesh.material.customProgramCacheKey=()=>'color-mask-'+distort+'-'+gain
+  mesh.material.onBeforeCompile=shader=>{
+    const shift=distort?` + vec2(sampledDiffuseColor.r * ${distort.toFixed(6)})`:''
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',
+      `diffuseColor *= texture2D(alphaMap, vAlphaMapUv${shift});`)
+    if(gain)shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
+      `#include <colorspace_fragment>
+       gl_FragColor=clamp(gl_FragColor*vec4(vec3(${gain[0].toFixed(6)}),${gain[2].toFixed(6)}),0.0,1.0);`)
   }
 }
 

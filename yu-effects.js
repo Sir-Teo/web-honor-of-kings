@@ -2,14 +2,13 @@ import {drawLayers} from './yu-oak.js'
 import {windLayers} from './yu-winds.js'
 import {windsDuration} from './traits.js'
 import * as T from './lib/three.module.min.js'
-import {effectPool} from './effect-pool.js'
+import {effectPool,spriteTile} from './effect-pool.js'
 import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {inSight} from './vision.js'
-import {curveValue,particleFrame} from './particle-frame.js'
+import {particleFrame} from './particle-frame.js'
 import {trailStrip} from './meteor-storm.js'
-import {oakPoint,oakCharge,oakRelease,oakTail} from './oak-bolt.js'
-import {oakSpeed} from './projectiles.js'
-import {vaultContact} from './vault-shot.js'
+import {oakPoint,oakCharge,oakTail} from './oak-bolt.js'
+import {vaultContact,oakPath,oakRelease} from './yu-timing.js'
 import {vaultLayers} from './yu-vault.js'
 
 // Stretched particle billboards. Local Y runs from the leading edge back
@@ -20,20 +19,6 @@ function boltLayers(scene,pools,tracks,ray,halo,trail,low){
   pools.ray=effectPool(scene,{...plane,name:'Ray_a_0022'},ray,blend)
   pools.halo=effectPool(scene,{...plane,name:'Glow_h_0000'},halo,blend)
   pools.trail=effectPool(scene,{...trailStrip(tracks.trail),name:'tuowei00'},trail,blend)
-  // Frame selection belongs to the individual projectile. Texture clones
-  // share the same image, but the two crossbows can occupy different cells.
-  function tile(mesh,layer,age,reduced){
-    const material=mesh.material
-    if(material.map===ray){
-      material.map=ray.clone()
-      material.map.repeat.set(1/layer.columns,1/layer.rows)
-      material.map.needsUpdate=true
-    }
-    const total=layer.columns*layer.rows
-    const i=reduced?0:Math.min(total-1,Math.floor(total*curveValue(layer.frames,age/layer.life)))
-    material.map.offset.set(i%layer.columns/layer.columns,1-(1+Math.floor(i/layer.columns))/layer.rows)
-    if(!scene.isScene)material.alphaMap=material.map
-  }
   const basic=Object.entries(low?tracks.basic.eco:tracks.basic.standard)
   const tail=new T.Vector3(),right=new T.Vector3(),normal=new T.Vector3(),basis=new T.Matrix4()
   function bolt(x,y,z,age,distance,camera,dx,dy,dz,size,opacity,reduced){
@@ -56,7 +41,7 @@ function boltLayers(scene,pools,tracks,ray,halo,trail,low){
       mesh.quaternion.setFromRotationMatrix(basis)
       mesh.scale.set(width,length,1)
       mesh.material.color.setRGB(...frame.rgb.map((v,j)=>v*layer.tint[j]*layer.gain/255),T.SRGBColorSpace)
-      if(key==='ray')tile(mesh,layer,t,reduced)
+      if(key==='ray')spriteTile(mesh,ray,layer,t,reduced,!scene.isScene)
       else if(!scene.isScene)mesh.material.alphaMap=halo
     }
   }
@@ -72,7 +57,7 @@ function boltLayers(scene,pools,tracks,ray,halo,trail,low){
       return m
     }
     if(!reduced&&age<tracks.trail.end&&distance>0){
-      place('trail',size,Math.min(distance,oakSpeed*tracks.trail.life),1)
+      place('trail',size,Math.min(distance,oakPath.speed*tracks.trail.life),1)
     }
     for(const key of ['halo','ray']){
       const layer=tracks[key],frame=particleFrame(layer,age)
@@ -80,7 +65,7 @@ function boltLayers(scene,pools,tracks,ray,halo,trail,low){
       const width=frame.width*size
       const length=Math.min(width*Math.abs(layer.stretch),Math.max(distance,.55*size))
       const mesh=place(key,width,length,frame.alpha)
-      if(key==='ray')tile(mesh,layer,age,reduced)
+      if(key==='ray')spriteTile(mesh,ray,layer,age,reduced,!scene.isScene)
       mesh.material.color.setRGB(...frame.rgb.map(v=>v/255),T.SRGBColorSpace)
     }
   }
@@ -133,13 +118,14 @@ export async function yuEffects(scene,game,camera){
       }
     }
     for(const b of flight.oakBolts){
-      const age=b.distance/oakSpeed,yaw=Math.atan2(b.v.x,b.v.y)
+      const age=b.distance/oakPath.speed,yaw=Math.atan2(b.v.x,b.v.y)
+      const flash=b.release==null?age:flight.time-b.release
       // A missile entering vision must not reveal a concealed muzzle.
-      if(age<.3&&b.origin&&!hidden.has(b.u)&&seen(b.origin)){
+      if(flash<.3&&b.origin&&!hidden.has(b.u)&&seen(b.origin)){
         const p=oakCharge(b.origin,b.v,oakRelease)
-        pools.draw.release(age,p,b.origin,yaw,camera.quaternion,.82,reduced)
+        pools.draw.release(flash,p,b.origin,yaw,camera.quaternion,.82,reduced)
       }
-      if(seen(b))oak(oakPoint(b),yaw,age,oakTail(game,b),.82,reduced)
+      if(!(b.flyAt>flight.time)&&seen(b))oak(oakPoint(b),yaw,age,oakTail(game,b),.82,reduced)
     }
     for(const s of flight.shots){
       if(s.u.hero?.id!==174||s.launch||!seen(s))continue

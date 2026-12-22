@@ -1,19 +1,18 @@
-import {oakRelease,oakPose} from './yu-timing.js'
-export {oakRelease}
+import {oakPose,oakPath} from './yu-timing.js'
 import {oakDraw} from './assets/shot-origins.js'
 import {launchPoint} from './global-shot.js'
-import {oakSpeed} from './projectiles.js'
 import {inSight} from './vision.js'
 
 const release=oakDraw.at(-1)
-export const oakLast=release[1]
+const muzzle=release.slice()
+muzzle[2]-=oakPath.spawn
 
 // The charge stays on Prop2 as the crossbows swing into alignment.
 function bowSample(seconds){
   const f=Math.max(0,Math.min(release[0],oakPose(seconds)*30)),i=Math.floor(f)
   const a=oakDraw[i],b=oakDraw[i+1]||a
   const at=k=>a[k]+(b[k]-a[k])*(f-i)
-  return [f,oakLast,at(2),at(3),at(4)]
+  return [f,release[1],at(2),at(3),at(4)]
 }
 
 export function oakBow(seconds){
@@ -26,13 +25,17 @@ export function oakCharge(u,v,seconds){
 }
 
 export function oakPoint(b){
-  return launchPoint({x:b.x,y:b.y,dx:b.v.x,dy:b.v.y},release,1.55,b.distance)
+  // Older recordings stored the launch line at the caster's feet.
+  const live=b.flyAt!=null
+  return launchPoint({x:b.x,y:b.y,dx:b.v.x,dy:b.v.y},live?muzzle:release,
+    live?oakPath.height:1.55,b.distance)
 }
 
 // Keep the reveal on the simulation tick. Only a released bolt gets a
 // subframe position, and its piercing hit checks still use the match path.
-export function oakFrame(b,delta){
-  const d=Math.min(b.reach-b.distance,oakSpeed*delta)
+export function oakFrame(b,delta,now){
+  if(b.flyAt>now)delta=Math.max(0,now+delta-b.flyAt)
+  const d=Math.min(b.reach-b.distance,oakPath.speed*delta)
   return {...b,x:b.x+b.v.x*d,y:b.y+b.v.y*d,distance:b.distance+d}
 }
 

@@ -6,6 +6,28 @@ import {windBonus} from './boots.js'
 export const movementScale=100
 export const rangePoints=distance=>Math.round(distance*movementScale)
 
+// A projectile can leave before its caster can move. Keep the exact
+// deadline for steering even when a queued skill consumes the unlock.
+export function finishDraw(u,t){
+  const end=u.shotReady
+  if(!end||t+1e-8<end)return false
+  u.walkFrom=end
+  if(u.busy===end&&end>t)u.busy=t
+  u.shotReady=0
+  return true
+}
+
+// Landing, releasing a shot and regaining control can share a tick.
+// Only the time after the last lock ends is available for steering.
+export function walkTime(u,t,dt){
+  let start=u.walkFrom||0
+  if(u.stun>start)start=u.stun
+  if(u.moonUntil>start)start=u.moonUntil
+  if(u.busy>start&&(u.hero.id===167&&u.action==='Spell3'||
+    u.hero.id===105&&!u.tremor&&(u.action==='Spell2_Suit'||u.action==='Spell3_Suit')))start=u.busy
+  return !start||start<=t-dt?dt:Math.max(0,t-start)
+}
+
 // Apply the speed brackets once, after boosts and slows. Input and output
 // are movement points, so rounding the stats panel cannot change travel.
 export function movementPoints(raw){

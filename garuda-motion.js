@@ -19,7 +19,8 @@ export const volleyRecovery=volley.recovery/1000
 const epsilon=1e-8
 // The skill table gives the ammo total. Distribute it over the active
 // portion of the action, excluding the initial wing opening.
-export const volleyCount=90,volleyRate=volleyCount/volleyDuration
+export const volleyCount=90
+const volleyRate=volleyCount/volleyDuration
 export const volleyRelease=i=>readyTime+i/volleyRate
 export const volleyDue=age=>Math.min(volleyCount,Math.max(0,1+Math.floor((age-readyTime)*volleyRate+epsilon)))
 export const volleyAngle=i=>((i*7)%15-7)*.014

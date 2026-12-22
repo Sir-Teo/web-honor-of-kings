@@ -1,3 +1,4 @@
+import {settings,save} from './settings.js'
 import {art} from './heroes.js'
 import {items,indexOf} from './equipment.js'
 import {commonSkills} from './common.js'
@@ -10,7 +11,7 @@ function gear(ids,count=0){
   }).join('')}</div>`
 }
 
-export function copyBuild(hero,bag,settings,save,done){
+export function copyGear(hero,bag,done){
   const dialog=document.createElement('dialog')
   const pages=loadoutPages(hero,settings),active=activeLoadout(hero,settings)
   let slot=pages.findIndex((_,i)=>i!==active)

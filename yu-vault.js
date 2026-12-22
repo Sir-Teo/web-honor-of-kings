@@ -2,7 +2,8 @@ import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleBatch} from './particle-batch.js'
 import {particleFrame,curveValue} from './particle-frame.js'
-import {vaultContact,vaultReturn,vaultRelease,vaultSpeed,vaultPoint} from './vault-shot.js'
+import {vaultContact,vaultPreview} from './yu-timing.js'
+import {vaultPoint} from './vault-shot.js'
 import {vaultOrigins} from './assets/shot-origins.js'
 
 // All phases are sampled from cast or release time, including detached
@@ -94,7 +95,7 @@ export async function vaultLayers(scene,data,low,loader){
     return {r,g,b,alpha:frame.alpha*trail.tint[3],half:frame.width/2}
   })
   const normal=new T.Vector3(),axis=new T.Vector3(),probe={},points=[{},{}]
-  function ribbon(start,end,elapsed,age,q,scale,seen){
+  function ribbon(start,end,elapsed,age,q,scale,seen,arc){
     if(low||age>=trail.life||elapsed<=0||start.height==null)return
     axis.set(start.x-end.x,start.height-end.height,start.z-end.z)
     normal.set(0,0,1).applyQuaternion(q).cross(axis)
@@ -106,6 +107,13 @@ export async function vaultLayers(scene,data,low,loader){
       const i=Math.min(15,Math.floor(u*16)),a=stops[i],b=stops[i+1],f=u*16-i
       const k=(u-from)*trail.life/elapsed,p=points[index++%2]
       p.x=end.x+axis.x*k;p.y=end.height+axis.y*k;p.z=end.z+axis.z*k
+      // The menu can seek to any time. Recover the same quadratic path
+      // along the visible part of a shot, including the detached tail.
+      if(arc){
+        const lift=2*k*(1-k)*(elapsed/arc.duration)**2/1.25
+        p.x-=lift*arc.bend
+        p.y+=lift*arc.rise
+      }
       if(seen){
         probe.x=p.x;probe.y=p.z
         if(!seen(probe))return false
@@ -159,19 +167,20 @@ export async function vaultLayers(scene,data,low,loader){
     if(t>=vaultContact)contact(t,0,target.z,reduced,.5)
     const volley=vaultOrigins.at(-1)
     for(let i=0;i<volley.length;i++){
-      const at=vaultRelease(i,volley.length),elapsed=t-at
+      const b=vaultPreview[i],elapsed=t-b.release
       if(elapsed<0)break
-      const duration=12*vaultReturn(at)/vaultSpeed,age=elapsed-duration
+      const {duration}=b,age=elapsed-duration
       const [,,forward,side,height]=volley[i]
       const start={x:-side/1.25,height:height/1.25,z:forward/1.25}
       if(age>=0){
-        if(!reduced)ribbon(start,target,duration,age,q,.58)
+        if(!reduced)ribbon(start,target,duration,age,q,.58,null,b)
         impact(age,0,target.z,q,reduced,.45)
       }else{
-        const k=elapsed/duration
-        const end={x:start.x*(1-k),z:start.z*(1-k)+target.z*k,height:start.height*(1-k)+target.height*k}
+        const k=elapsed/duration,curve=2*k*(1-k)/1.25
+        const end={x:start.x*(1-k)-curve*b.bend,z:start.z*(1-k)+target.z*k,
+          height:start.height*(1-k)+target.height*k+curve*b.rise}
         arrow(end,target,elapsed,reduced,.8)
-        if(!reduced)ribbon(start,end,elapsed,0,q,.58)
+        if(!reduced)ribbon(start,end,elapsed,0,q,.58,null,b)
       }
     }
   }

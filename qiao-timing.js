@@ -4,7 +4,9 @@ import {fanOrigin} from './assets/shot-origins.js'
 const {fan,wind,storm}=qiaoActions
 export const fanRelease=fan.release/1000,fanSpeed=fan.speed/1000,fanHeight=fan.height/1000
 export const fanDistance=fan.distance/1000,fanWidth=fan.width/2000,fanFront=fan.depth/2000
-export const windWarning=wind.warning/1000,windHit=(wind.release+wind.delay)/1000
+export const windWarning=wind.warning/1000,windRelease=wind.release/1000
+export const windHit=(wind.release+wind.delay)/1000
+export const windBloom=(wind.release+wind.bloom)/1000,windEnd=windBloom+wind.lifetime/1000
 export const windActive=wind.active/1000,windRadius=wind.radius/1000
 export const stormRelease=storm.release/1000,stormRadius=storm.radius/1000,stormDuration=storm.duration/1000
 export const stormInterval=storm.interval/1000,stormLimit=storm.limit,meteorHit=storm.hit/1000

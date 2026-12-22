@@ -26,10 +26,23 @@ export function lineFor(id,event){
   if((event==='first'||event.startsWith('kill'))&&available.includes('kill'))return 'kill'
 }
 
+// Rapid upgrades can complete during a four-second purchase line.
+// Hold only the latest distinct purchase on that speaker. Replacing the
+// speaker for combat, death or an announcement discards its pending line.
+export function deferVoice(active,line,rank){
+  if(!active||rank>active.rank)return false
+  if(rank===0&&active.rank===0)active.next=line===active.line?null:line
+  return true
+}
+
 // One speaker per screen, including while the audio is being fetched.
 export function speaker(id,settings,play=sound){
   let active
-  function stop(){active?.controller.abort();active=null}
+  function stop(){
+    const prior=active
+    active=null
+    prior?.controller.abort()
+  }
   async function say(event){
     if(!settings.sound||!settings.voices)return
     const line=lineFor(id,event)
@@ -38,10 +51,14 @@ export function speaker(id,settings,play=sound){
       return
     }
     const rank=lineRank(line)
-    if(active&&rank<=active.rank)return
-    active?.controller.abort()
-    const voice=active={rank,controller:new AbortController()}
-    const release=()=>{if(active===voice)active=null}
+    if(deferVoice(active,line,rank))return
+    stop()
+    const voice=active={line,rank,controller:new AbortController()}
+    const release=()=>{
+      if(active!==voice)return
+      active=null
+      if(voice.next)say(voice.next)
+    }
     const node=await play('voice-'+id+'-'+line,.48,voice.controller.signal)
     if(!node)release()
     else node.addEventListener('ended',release,{once:true})

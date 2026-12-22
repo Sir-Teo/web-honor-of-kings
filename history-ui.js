@@ -1,5 +1,6 @@
 import {recent,sessionOnly,limit,draftFromReport} from './history.js'
 import {mvp,scoreboard,time} from './match-ui.js'
+import {copyGear} from './copy-build.js'
 import {art} from './heroes.js'
 import {items} from './equipment.js'
 
@@ -19,7 +20,7 @@ function row(g,i){
   </button>`
 }
 
-export function showHistory(dialog,reuse,copyGear,settings){
+export function showHistory(dialog,reuse,settings){
   const matches=recent()
   const played=[...new Map(matches.map(g=>[g.player.hero.id,g.player.hero])).values()]
   let filter='',scroll=0

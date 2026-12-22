@@ -49,9 +49,13 @@ export function castMode(settings,id,slot){
   return settings.quickCast?'press':settings.clickCast?'click':'release'
 }
 
-export function castInstructions(settings,id,slot,key){
+export function castInstructions(settings,id,slot,key,action){
   if(chargedSkill(id,slot))return 'Hold '+key+' to charge · Release to dash'
   const mode=castMode(settings,id,slot)
+  if(action){
+    const press=mode==='click'?'Press '+key+' · Left-click':(mode==='press'?'Press ':'Release ')+key
+    return press+' to '+action
+  }
   const aim=mapSkill(id,slot)?' to aim on field or minimap':' to aim'
   if(mode==='press')return 'Press '+key+' to cast · Shift + '+key+aim
   if(mode==='click')return 'Press '+key+aim+' · Left-click to cast'

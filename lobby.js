@@ -1,48 +1,78 @@
-import {attackControls} from './assets/attack-controls.js'
-import {wheelControls} from './assets/wheel-controls.js'
+import {settings,save} from './settings.js'
 import {laneSummary,pickLanes} from './prepick-ui.js'
 import {prepareDraft} from './prepick.js'
 import {confirmMatch} from './match-confirm.js'
-import {layoutSettings} from './layout-editor.js'
-import {keyEditor} from './key-editor.js'
-import {difficulty,levels} from './difficulty.js'
-import {wheelSettings} from './wheel-settings.js'
-import {matchFields,fillPreferences,readPreference} from './preferences.js'
-import {copyBuild} from './copy-build.js'
-import {showHistory} from './history-ui.js'
-import {configureAudio,unlock} from './audio.js'
-import {equipment} from './shop.js'
+import {levels} from './difficulty.js'
 import {art} from './heroes.js'
 import {lobbyEffects} from './lobby-effects.js'
 
-const key='hok.preferences'
-export const settings={difficulty:'Standard',matchConfirm:false,autoReject:false,prepick:{},favorites:[],wanted:[],banPresets:[],autoBan:false,quality:'standard',cameraElevation:'standard',heroNames:'off',mvpPlayback:'full',keepAwake:false,battleGuide:false,shadows:true,target:'default',chase:attackControls.distances[attackControls.position],chaseWhenMove:attackControls.chaseWhenMove,stickMode:'fixed',shopTabsRight:false,shopLayout:'classic',keyboard:'qwerty',keyLayouts:{},touchLayouts:{},panSpeed:'normal',skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',flashAim:'face',collisionWarning:false,skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,touchCast:'release',holdSkillInfo:true,followSkills:false,aimInset:true,autoBuy:false,autoAttack:false,preciseAttack:false,advanced:true,lastHitHints:true,portraits:true,edgeAlerts:true,healthWarning:true,visionRange:false,sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,auto:true,order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}}
-try{
-  const saved=JSON.parse(localStorage.getItem(key))
-  // Earlier browser builds always aimed relative to the initial press.
-  if(saved&&!saved.wheelOrigin)settings.wheelOrigin='finger'
-  for(const k of Object.keys(settings)){
-    if(typeof saved?.[k]===typeof settings[k])settings[k]=saved[k]
+// A slow first visit should not start a second draft on a repeat tap.
+// Keep the current lobby until the destination is available. Show feedback
+// only if the import takes long enough to see it.
+async function openScreen({root,dialog},load,show,panels=[]){
+  if(root.inert||dialog.open)return
+  const origin=document.activeElement
+  root.inert=true
+  // Keep the shared dialog free for the destination. A queued close
+  // event from the loading prompt must not tear down the new screen.
+  let prompt
+  const timer=setTimeout(()=>{
+    prompt=document.createElement('dialog')
+    prompt.innerHTML='<p role="status">Loading…</p><button autofocus>Cancel</button>'
+    prompt.querySelector('button').onclick=cancel
+    prompt.oncancel=cancel
+    document.body.append(prompt)
+    prompt.showModal()
+  },160)
+  // Keep at most one request to open a panel on the destination.
+  // Never carry confirmations or edits across a screen transition.
+  let panel
+  function loadingKey(e){
+    if(e.key==='Escape'){
+      e.preventDefault()
+      cancel()
+      return
+    }
+    if(e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+    const key=e.key.toUpperCase()
+    if(panels.includes(key)){
+      e.preventDefault()
+      panel=key
+    }
   }
-}catch{}
-settings.difficulty=difficulty(settings.difficulty)
-if(!attackControls.distances.includes(settings.chase))settings.chase='off'
-if(!wheelControls.touchCast.includes(settings.touchCast))settings.touchCast='release'
-if(!wheelControls.flashDirections.includes(settings.flashAim))settings.flashAim='face'
-if(settings.keyboard!=='azerty')settings.keyboard='qwerty'
-if(settings.quickCast)settings.clickCast=false
-for(const field of ['touchLayouts','keyLayouts','builds','spells','arcana','loadouts','orders','aimByHero','castByHero'])if(!settings[field]||Array.isArray(settings[field]))settings[field]={}
-settings.favorites=Array.isArray(settings.favorites)?[...new Set(settings.favorites.filter(Number.isInteger))]:[]
-configureAudio(settings)
-export function save(){
-  try{localStorage.setItem(key,JSON.stringify(settings));return true}catch{return false}
+  function clear(){
+    window.removeEventListener('keydown',loadingKey)
+    clearTimeout(timer)
+    prompt?.remove()
+    root.inert=false
+    origin?.focus({preventScroll:true})
+  }
+  let cancelled=false
+  function cancel(){
+    cancelled=true
+    clear()
+  }
+  window.addEventListener('keydown',loadingKey)
+  let screen
+  try{
+    screen=await load()
+  }catch(error){
+    if(cancelled)return
+    clear()
+    console.error(error)
+    dialog.innerHTML='<p role="alert">Could not load this screen. Check the connection and reload the game.</p><button class="gold">Reload</button> <button autofocus>Back</button>'
+    dialog.querySelector('.gold').onclick=()=>location.reload()
+    dialog.lastElementChild.onclick=()=>dialog.close()
+    dialog.showModal()
+    return
+  }
+  if(cancelled)return
+  clear()
+  show(screen,panel)
 }
 
-export function copyGear(hero,bag,done){
-  copyBuild(hero,bag,settings,save,done)
-}
-
-export function lobby(root,dialog,pick,enter,help){
+export function lobby(ui,pick){
+  const {root,dialog,help}=ui
   root.className='lobby'
   root.innerHTML=`
     <header>
@@ -73,9 +103,12 @@ export function lobby(root,dialog,pick,enter,help){
     </nav>`
   const $=s=>root.querySelector(s)
   const effects=lobbyEffects(root,settings)
-  function draft(...args){
-    effects.dispose()
-    enter(...args)
+  function draft(library,setup){
+    openScreen(ui,()=>import('./client.js'),(client,panel)=>{
+      effects.dispose()
+      client.draft(ui,pick,library,setup,panel==='/')
+      if(panel&&panel!=='/')root.querySelector(`[aria-keyshortcuts="${panel}"]`)?.click()
+    },setup?.competitive?['P','S']:['B','A','G','S','I','/'])
   }
   const choices=root.querySelectorAll('#difficulty button')
   for(const choice of choices)choice.onclick=()=>{
@@ -107,45 +140,11 @@ export function lobby(root,dialog,pick,enter,help){
   $('#banPick').onclick=()=>start($('#banPick'),true)
   $('#solo').onclick=()=>draft(true,{pick,practice:true})
   $('#heroes').onclick=$('.profile').onclick=()=>draft(true)
-  $('#history').onclick=()=>showHistory(dialog,setup=>draft(false,setup),copyGear,settings)
+  $('#history').onclick=()=>openScreen(ui,()=>import('./history-ui.js'),
+    ({showHistory})=>showHistory(dialog,setup=>draft(false,setup),settings))
   $('#guide').onclick=$('.help').onclick=help
-  $('#settings').onclick=()=>{
-    dialog.innerHTML=`<form method="dialog" class="settings">
-      <h2>Settings</h2>
-      ${matchFields(`
-      <label>Graphics<select name="quality">
-        <option value="eco">Low</option><option value="standard">Standard</option><option value="high">High</option>
-      </select></label>
-      <label>Dynamic shadows<input type="checkbox" name="shadows"></label>
-      <label>5v5 match confirmation<input type="checkbox" name="matchConfirm"></label>
-      <small class="chaseHelp">Confirm within 30 seconds before Hero Selection or Draft.</small>
-      `)}
-      <button class="gold">Save</button> <button type="button">Cancel</button>
-    </form>`
-    const form=dialog.querySelector('form')
-    const fields=fillPreferences(form,settings)
-    const saveLayout=layoutSettings(form,settings,pick)
-    const saveKeys=keyEditor(form,settings)
-    const saveWheel=wheelSettings(form,settings,pick)
-    const {quality,shadows}=form.elements
-    let preferred=shadows.checked
-    shadows.onchange=()=>{preferred=shadows.checked}
-    quality.onchange=()=>{
-      shadows.disabled=quality.value==='eco'
-      shadows.checked=!shadows.disabled&&preferred
-    }
-    quality.onchange()
-    form.onsubmit=()=>{
-      for(const el of fields)readPreference(el,settings)
-      saveWheel()
-      saveLayout()
-      saveKeys()
-      settings.shadows=preferred
-      effects.sync()
-      configureAudio(settings);unlock();save()
-    }
-    form.querySelector(':scope > [type=button]').onclick=()=>dialog.close()
-    dialog.showModal()
-  }
-  $('#equipment').onclick=()=>equipment(dialog,settings,{hero:pick,onSave:save,onClose:()=>dialog.close()})
+  $('#settings').onclick=()=>openScreen(ui,()=>import('./lobby-settings.js'),
+    ({lobbySettings})=>lobbySettings(dialog,pick,effects))
+  $('#equipment').onclick=()=>openScreen(ui,()=>import('./shop.js'),
+    ({equipment})=>equipment(dialog,settings,{hero:pick,onSave:save,onClose:()=>dialog.close()}))
 }

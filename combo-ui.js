@@ -77,7 +77,7 @@ export function showCombos(h,settings,desktop,{practice,begin,stop}={}){
 export function comboHud(button,g,controls,open){
   button.onclick=open
   let last,highlight
-  return (desktop,bindings,spear)=>{
+  return (desktop,bindings,attackIcon)=>{
     const d=g.practice.drill
     const step=d?.steps[d.index],next=controls[step]
     if(next!==highlight){
@@ -94,7 +94,7 @@ export function comboHud(button,g,controls,open){
     const keys=desktop&&bindings.skills
     // Mirror the battle controls after they update for recasts, charged
     // spear strikes and Millennium Echo's alternate skill icons.
-    const image=step==='A'?spear:next?.querySelector('img')
+    const image=step==='A'?attackIcon:next?.querySelector('img')
     const label=next?.getAttribute('aria-label')
     const cache=d.tier+'-'+d.index+'-'+keys+'-'+image?.src+'-'+label
     if(last!==cache){

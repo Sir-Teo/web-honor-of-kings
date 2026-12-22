@@ -1,4 +1,5 @@
 import {secondsLeft} from './match-clock.js'
+import {skillForm,reportTitle} from './skill-form.js'
 import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {teamGold} from './economy.js'
@@ -21,11 +22,12 @@ export function skillReport(g,key){
   let name,image,end,state
   const slot='qer'.indexOf(key)
   if(slot>=0){
-    name=u.hero.skills[slot][0]
-    image=skillImage(u.hero,slot)
+    const form=skillForm(u,slot,t)
+    name=reportTitle(u.hero,slot,form)
+    image=skillImage(u.hero,slot,form)
     end=u.cd[slot]
     if(!u.ranks[slot])state='Locked'
-    else if(g.canRecast(u,slot))state='Active'
+    else if(form?.mode)state=form.mode==='free'?'Free cast':'Active'
     else if(!(end>t)&&u.mana<u.hero.cost[slot])state='Low MP'
   }else if(key==='g'){
     const spell=equippedSpell(u)

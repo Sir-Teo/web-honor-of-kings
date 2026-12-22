@@ -1,4 +1,5 @@
 import {wukongActions} from './assets/wukong-actions.js'
+import {advanceTime} from './match-clock.js'
 import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
@@ -19,7 +20,7 @@ export function blockSkill(g,u){
   u.shroud=0
   u.invulnerable=g.time+.2
   u.shield=staffShield(u)
-  u.shieldUntil=g.time+4
+  u.shieldUntil=advanceTime(g.time,shroud.shield/1000)
   g.effect('ring',u,u,'#ffdc88',.35,3).monkey='block'
   return true
 }
@@ -35,8 +36,8 @@ export function staffDamage(u,target,t,power,critical){
 }
 // Frame 11 is the staff's ground pose. Its contact and the end of the
 // approach are separate events in all three enhanced basic attacks.
-const {staff,advance,slam}=wukongActions
-export const staffWindow=5,staffReach=7,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
+const {staff,advance,slam,shroud}=wukongActions
+export const staffWindow=staff.window/1000,staffReach=7,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
 export const staffRate=11/30/staffWindup,doubleRate=2.4
 export const slamRadius=slam.radius/1000,slamRelease=slam.release/1000
 export function staffPoint({from,to,start},t){
@@ -53,7 +54,7 @@ export function advanceStaff(u,t){
   }
   Object.assign(u,staffPoint(u.staffDash,t))
   if(t+1e-8>=start+staffTravel){
-    u.sweepLandedAt=start+staffTravel
+    u.walkFrom=start+staffTravel
     u.staffDash=null
   }
 }
@@ -123,7 +124,8 @@ export function vaultPath(g,u,v,visibleOnly=true){
 // Keep a legal position at every interruption point, even over a wall.
 export const vaultDuration=advance.vault/1000
 export const vaultPreviewDuration=remaining=>remaining?approachDelay+approachDuration:vaultDuration
-const castLocks=[.28,advance.recovery/1000,slam.recovery/1000]
+// Shroud grants the strike on the cast event and has no attack lock.
+const castLocks=[0,advance.recovery/1000,slam.recovery/1000]
 
 // Spell2_2 already contains the entire airborne trajectory. Scale the
 // authored frames to travel time even if the first visible frame is late.
@@ -135,9 +137,10 @@ export function monkeyPose(u,m,action,t){
   }
   const name=u.action
   if(!['Spell1','Spell2_1','Spell3'].includes(name)||u.recall)return
-  // The player can move or attack before the clip ends. Continue recovery
-  // only if the same cast was still visible when the lock expired.
-  if(action!==name&&(action!=='Idle'||m.last!==name))return
+  // Shroud can already be idle on its first draw. A later walk or hit
+  // changes the model's action clock and must not restart this pose.
+  const opening=name==='Spell1'&&(t===u.monkeyCast||m.since<=u.monkeyCast)
+  if(action!==name&&(action!=='Idle'||m.last!==name&&!opening))return
   const elapsed=t-u.monkeyCast,clip=m.clips[name]
   if(elapsed>=0&&elapsed*clip.rate<clip.rows.length-1)
     return {name,elapsed,once:true}
@@ -152,7 +155,7 @@ export function advanceLeap(u,t){
   if(u.stun>t||u.recall||u.life!==leap.life){u.leap=null;return}
   Object.assign(u,leapPoint(leap,t))
   if(t>=leap.start+vaultDuration){
-    u.sweepLandedAt=leap.start+vaultDuration
+    u.walkFrom=leap.start+vaultDuration
     u.leap=null
   }
 }
@@ -161,9 +164,10 @@ export function castWukong(g,u,i,v,hit){
   const t=g.time,rank=u.ranks[i]-1,extra=u.bonus?.attack||0
   u.leap=null
   u.monkeyCast=t
-  u.empowered=t+staffWindow;u.next=t;u.busy=t+castLocks[i]
+  u.empowered=advanceTime(t,staffWindow);u.next=t;u.busy=t+castLocks[i]
   if(i===0){
-    u.shroud=t+1.5;u.shroudSpeed=t+1
+    u.shroud=advanceTime(t,shroud.block/1000)
+    u.shroudSpeed=advanceTime(t,shroud.haste/1000)
     return
   }
   if(i===2){
@@ -219,7 +223,7 @@ export function castWukong(g,u,i,v,hit){
     Object.assign(hero,contact)
     Object.assign(wave.end,contact)
     hero.sweepDash=null
-    hero.sweepLandedAt=start
+    hero.walkFrom=start
     hero.double={...contact,v:dash.dir,start}
     hero.leap={...hero.double,life:hero.life}
     hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
@@ -243,7 +247,7 @@ export function rideNimbus(u,t){
   u.nimbus.jumps=cloudJumps(u.nimbus,u.spawn)
   u.face={x:dx/d,y:dy/d}
   u.leap=null
-  u.recall=t+duration
+  u.recall=advanceTime(t,duration)
   return true
 }
 

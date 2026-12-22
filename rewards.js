@@ -33,7 +33,7 @@ export function contribute(g,u,v,amount,kind='damage'){
 // Each cast has its own hit callback or action object, even when two
 // projectiles from the same hero are in flight at once.
 const controlCasts=new WeakMap()
-export {controlGold,perfectGold}
+export {perfectGold}
 function claimControl(g,u,cast,payout,victim){
   // A lethal first contact may resolve before the rest of an area cast.
   // Keep its payout until this tick ends. If the fifth target lands last,
