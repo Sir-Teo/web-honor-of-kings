@@ -42,6 +42,7 @@ import {mechTargets} from './liu-shan.js'
 import {stormTargets} from './xiao-qiao.js'
 import {heartTargets,dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
+import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
 import {earwormTarget,tuneTarget} from './cai-yan.js'
 import {notePoint} from './note-trail.js'
 import {slingPoint} from './gao.js'
@@ -730,22 +731,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
     const [x,y]=screen(u)
     const ally=u.team===player.team
     const edge=ally?'#7effce':'#ff887b'
-    const r=8*s
     ctx.save()
-    ctx.globalAlpha=.7
-    ring(x,y,r,edge,1.6)
-    if(!fx.song&&pulse.naturalWidth){
-      const phase=((Math.max(u.songEnd||0,u.tuneEnd||0)-t)*2)%1
-      const d=r*(1-.32*phase)*128/90
-      ctx.globalAlpha=.55+.35*phase
-      ctx.drawImage(pulse,x-d,y-d*aspect,2*d,2*d*aspect)
+    function zone(end,radius,interval){
+      if(!(end>t))return
+      const r=radius*s
+      ctx.globalAlpha=.7
+      ring(x,y,r,edge,1.6)
+      if(!fx.song&&pulse.naturalWidth){
+        const phase=((end-t)/interval)%1
+        const d=r*(1-.32*phase)*128/90
+        ctx.globalAlpha=.55+.35*phase
+        ctx.drawImage(pulse,x-d,y-d*aspect,2*d,2*d*aspect)
+      }
     }
+    zone(u.songEnd,hymnRadius,hymnInterval)
+    zone(u.tuneEnd,tuneRadius,tuneInterval)
     const target=u.recipient
     if(u.tuneEnd>t&&target?.wardEnd>t&&!hidden.has(target)){
       const [tx,ty]=screen(target)
       ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
       if(!fx.song&&target!==u&&note.naturalWidth){
-        const progress=Math.min(1,(t-u.tunePulse)*2)
+        const progress=Math.min(1,(t-u.tunePulse)/tuneInterval)
         const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
         ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
       }

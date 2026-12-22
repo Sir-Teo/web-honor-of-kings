@@ -20,6 +20,7 @@ import {judgmentReach,judgmentRadius} from './judgment.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {aimStyle} from './assets/aim-style.js'
 import {formationRadius,blessingRadius,volleyWidth,volleyReach,scatterDread,scatterReach,scatterRays,burstAngle} from './garuda-motion.js'
+import {hymnRadius,tuneRadius} from './song-timing.js'
 import {paintIndicator} from './indicator-blend.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
@@ -38,7 +39,7 @@ const kits={
   110:[area(formationRadius),self(blessingRadius),barrage],
   537:[dash(devaraActions.dash.distance/1000),line(judgmentReach,judgmentRadius),self(devaraActions.echo.search/1000)],
   129:[self(5.3),self(stompRadius),area(leapWidth,8)],
-  184:[self(8),line(14,1.6),self(8)],
+  184:[self(hymnRadius),line(14,1.6),self(tuneRadius)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
   105:[{...line(ramDistance,ramWidth),offset:-ramDepth,overhang:ramDepth},{...self(magmaRadius),inner:magmaCenter,middle:magmaMiddle},

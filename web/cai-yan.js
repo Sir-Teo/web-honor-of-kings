@@ -14,13 +14,13 @@ export const tuneDefense=(rank,magic)=>200+rank*100+.3*magic
 export const repeatRate=.25
 export const noteSpeed=28
 export {bounceTime}
-export const hymnDuration=3
-export const tuneDuration=5
+import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius} from './song-timing.js'
+export {hymnDuration,tuneDuration}
 
-const inRange=(u,a)=>a.hp&&a.team===u.team&&dist(u,a)<=8
-export function tuneTarget(g,u){
+const inRange=(u,a,r)=>a.hp&&a.team===u.team&&dist(u,a)<=r+1e-8
+export function tuneTarget(g,u,radius=tuneRadius){
   let best
-  for(const a of g.heroes)if(inRange(u,a)&&(!best||a.hp/a.max<best.hp/best.max))best=a
+  for(const a of g.heroes)if(inRange(u,a,radius)&&(!best||a.hp/a.max<best.hp/best.max))best=a
   return best
 }
 
@@ -111,25 +111,25 @@ export function castSong(g,u,i,{start,v,hit}){
   }
   if(!i){
     u.songEnd=g.time+hymnDuration
-    const pulse=u.song={left:hymnDuration*2,amount:songHeal(rank,magic)}
-    for(let j=0;j<hymnDuration*2;j++)g.later(u,j*.5,()=>{
+    const pulse=u.song={left:hymnDuration/hymnInterval,amount:songHeal(rank,magic)}
+    for(let j=0;j<hymnDuration/hymnInterval;j++)g.later(u,j*hymnInterval,()=>{
       if(u.song!==pulse)return
       pulse.left--
-      for(const a of g.units)if((a.hero||a.kind==='minion')&&inRange(u,a))
+      for(const a of g.units)if((a.hero||a.kind==='minion')&&inRange(u,a,hymnRadius))
         heal(g,u,a,pulse.amount*(a.hero?1:.5),true)
     })
   }else{
     u.tuneEnd=g.time+tuneDuration
     u.recipient=null
-    const pulse=u.tune={left:tuneDuration*2,amount:tuneHeal(rank,magic)}
-    for(let j=0;j<tuneDuration*2;j++)g.later(u,j*.5,()=>{
+    const pulse=u.tune={left:tuneDuration/tuneInterval,amount:tuneHeal(rank,magic)}
+    for(let j=0;j<tuneDuration/tuneInterval;j++)g.later(u,j*tuneInterval,()=>{
       if(u.tune!==pulse)return
       pulse.left--
       const a=tuneTarget(g,u)
       if(!a)return
       heal(g,u,a,pulse.amount)
       a.ward=tuneDefense(rank,magic)
-      a.wardEnd=g.time+.5
+      a.wardEnd=g.time+tuneInterval
       u.tunePulse=g.time
       u.recipient=a
     })
@@ -206,5 +206,6 @@ export function supportTeam(g,u){
   const a=tuneTarget(g,u)
   if(!a)return false
   if(a.hp<a.max*.5&&g.cast(u,2))return true
-  return a.hp<a.max*.8&&g.cast(u,0)
+  const nearby=tuneTarget(g,u,hymnRadius)
+  return !!nearby&&nearby.hp<nearby.max*.8&&g.cast(u,0)
 }

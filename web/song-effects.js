@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {trailStrip} from './meteor-storm.js'
-import {hymnDuration,tuneDuration} from './cai-yan.js'
+import {hymnDuration,tuneDuration,hymnRadius,tuneRadius,tuneInterval} from './song-timing.js'
 import {notePoint,sampleNote} from './note-trail.js'
 import {songFrame,songRings,trailPositions} from './song-frame.js'
 
@@ -95,12 +95,12 @@ export async function songEffects(scene,game,camera){
         const center=displayPoint(u)
         const ring=(key,size,y,angle,alpha,rgb)=>
           songTint(place(key,center,y,-angle,size,alpha),rgb)
-        if(u.songEnd>t)songRings(assets,0,t+hymnDuration-u.songEnd,0,8,reduced,ring)
-        if(u.tuneEnd>t)songRings(assets,2,t+tuneDuration-u.tuneEnd,t-u.tunePulse,8,reduced,ring)
+        if(u.songEnd>t)songRings(assets,0,t+hymnDuration-u.songEnd,0,hymnRadius,reduced,ring)
+        if(u.tuneEnd>t)songRings(assets,2,t+tuneDuration-u.tuneEnd,t-u.tunePulse,tuneRadius,reduced,ring)
       }
       const a=u.recipient
       if(!(u.tuneEnd>t&&a?.wardEnd>t)||hidden.has(a))continue
-      const elapsed=t-u.tunePulse,progress=Math.min(1,elapsed*2)
+      const elapsed=t-u.tunePulse,progress=Math.min(1,elapsed/tuneInterval)
       const ward=songFrame(assets,'ward',elapsed,reduced)
       const from=displayPoint(u),to=displayPoint(a)
       if(ward&&visible(a)){

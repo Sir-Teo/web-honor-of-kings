@@ -159,3 +159,32 @@ test('Earworm carries partial ticks across each bounce',()=>{
     assert.ok(Math.abs(n.remaining-(5.4/28+.75-25/30))<1e-7)
   }
 })
+
+test('Hymn reaches four units and Tune reaches five, including their exact boundaries',()=>{
+  const {g,p,a,b}=setup()
+  g.bot=()=>{}
+  Object.assign(a,{hp:500,x:44})
+  Object.assign(b,{hp:100,x:45})
+  const m=g.add(0,'minion',{x:44,y:50},1000,0,0)
+  m.hp=500
+  g.cast(p,0)
+  g.tick(.01)
+  assert.deepEqual([a.hp,b.hp,m.hp],[560,100,530])
+  a.x+=.01;m.x+=.01
+  g.tick(.5)
+  assert.deepEqual([a.hp,b.hp,m.hp],[560,100,530])
+  assert.equal(tuneTarget(g,p),b)
+  b.x+=.01
+  assert.equal(tuneTarget(g,p),a)
+})
+
+test('Cai Yan saves Hymn for a teammate inside its own healing radius',()=>{
+  const {g,p,a}=setup()
+  g.time=10
+  Object.assign(a,{hp:a.max*.6,x:44.5})
+  g.bot(p,.01)
+  assert.equal(p.cd[0],0)
+  a.x=43
+  g.bot(p,.01)
+  assert.ok(p.cd[0]>0)
+})
