@@ -1,0 +1,111 @@
+.results>header .proficiencyGain{
+  display:grid;grid-template-columns:auto auto;justify-content:center;
+  gap:0 .3em;padding:.2em .55em;background:linear-gradient(#173954cc,#0c243e);
+  min-height:min(44px,90%);border-color:#c7aa67a6;color:var(--gold)
+}
+.proficiencyGain span{grid-column:1/-1;font-size:.82em}
+.proficiencyGain:hover,.proficiencyGain:focus-visible{border-color:var(--gold);filter:brightness(1.18)}
+@media(pointer:coarse),(max-height:490px),(max-width:620px){
+  .results>header .proficiencyGain{padding:.1em .25em;gap:0;font-size:max(10px,.9em)}
+  .proficiencyGain span{display:none}
+}
+@media(orientation:portrait) and (max-width:620px){
+  .results>header .proficiencyGain{grid-template-columns:auto;min-width:12vw}
+}
+dialog.profitReport{
+  padding:0;width:min(94vw,55em);max-height:min(94dvh,var(--safe-height));
+  font-size:clamp(12px,min(1.82vw,3.7dvh),18px);
+  background:linear-gradient(105deg,#0c2543dd,#0b2540e8 40%,#061932de),url(assets/settlement.png) center/cover;
+  border:1px solid #8cb5d28c;box-shadow:0 1.6em 6em #030e21dc,inset 0 0 0 3px #153656bd;
+  overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y
+}
+.profitReport::backdrop{background:#020c1cba}
+.profitReport button{margin:0}
+.profitReport header{
+  display:flex;align-items:center;justify-content:center;gap:1.1em;
+  height:4.25em;border-bottom:1px solid #98bbdb40;background:#03173077
+}
+.profitReport header img{width:9em;height:auto;object-fit:contain}
+.profitReport h2{margin:0;font-size:1.25em;color:#e5f3ff;font-weight:normal}
+.profitReport header button{position:absolute;right:.22em;top:.15em;width:1.9em;height:1.9em;font-size:1.9em;line-height:1;padding:0;border:0;background:none}
+.profitBody{display:grid;grid-template-columns:21fr 34fr 45fr;align-items:center;gap:1em;padding:.95em 1.5em 1.4em}
+.profitHero,.earnedPoints,.evaluation{text-align:center;min-width:0}
+.profitHero{
+  background:url(assets/profit-stand.png) center 2em/100% calc(100% - 2em) no-repeat;
+  padding:0 .55em 3.85em;display:grid;justify-items:center;align-content:start;gap:.34em
+}
+.profitHero>div{width:7em;position:relative;aspect-ratio:152/140}
+.profitHero>div:after{content:'';position:absolute;inset:0;background:url(assets/profit-frame.png) center/100% 100%}
+.profitHero>div img{display:block;width:85%;margin:3% auto;border-radius:50%;aspect-ratio:1}
+.profitHero h3{color:#fff4cc;font-size:1.14em;line-height:1.06}
+.profitHero small{display:flex;align-items:center;gap:.25em}
+.profitHero small img{height:1.6em;object-fit:contain}
+.profitHero b{letter-spacing:.04em}
+.earnedPoints h3{
+  font-size:1.33em;line-height:1.9;color:var(--gold);font-weight:normal;
+  background:url(assets/profit-line.png) bottom center/100% 90% no-repeat
+}
+.tierGain{display:flex;gap:.45em;text-align:left;align-items:center;margin:.9em .2em .5em}
+.tierGain .proficiency{width:3.6em}
+.tierGain strong,.tierGain small{display:block}
+.tierGain strong{font-size:1.15em}
+.tierGain b{margin-left:auto;font:1.65em Display,HoK,sans-serif;color:#81f0ff}
+.profitMeter{position:relative;border-image:url(assets/profit-track.png) 3 2 5 fill / 2px}
+.profitMeter i{position:absolute;inset:17% 1%;transform-origin:left;border-image:url(assets/profit-gain.png) 4 3 3 fill / 2px}
+.profitMeter i+i{border-image-source:url(assets/profit-base.png)}
+.toTier{color:#cce5ff;text-align:right;font-size:.82em;margin:.3em 0 1em}
+.earnedPoints ol{list-style:none;padding:0;margin:.7em 0;display:flex;justify-content:space-between}
+.earnedPoints li{width:18%;padding:.25em 0;color:#cce0ff}
+.earnedPoints li img{display:block;width:94%;aspect-ratio:76/68;object-fit:contain;margin:auto}
+.earnedPoints li span{font-size:.8em}
+.earnedPoints .locked{opacity:.44}
+.earnedPoints .reached{color:var(--gold);background:linear-gradient(transparent,#bf983644);box-shadow:inset 0 -2px #d5b060}
+.evaluation{padding-left:.8em;border-left:1px solid #9abfda33}
+.abilityGraph{position:relative;width:100%;aspect-ratio:1.4;max-width:23em;margin:auto}
+.abilityGraph svg{width:85%;height:100%;overflow:visible}
+.abilityGraph image{opacity:.92}
+.abilityGraph polygon{fill:#38d6fa75;stroke:#68edff;stroke-width:1.6;stroke-linejoin:round}
+.abilityGraph circle{fill:#d8faff;stroke:#358799}
+.abilityGraph .chosen{fill:#ffe1a0;stroke:#ffb849;r:4px}
+.abilityGraph button{
+  position:absolute;font-size:.83em;line-height:1.18;padding:.3em .12em;
+  width:26%;white-space:nowrap;background:#102a46de;border-color:transparent;color:#c9e2ff;
+  display:grid;justify-items:center;align-content:center;min-height:3em
+}
+.abilityGraph b{font-size:1.15em;color:white}
+.abilityGraph [aria-pressed=true],.abilityGraph button:hover,.abilityGraph button:focus-visible{
+  background:linear-gradient(#524e41,#25374b);border-color:#e8c689a6;color:var(--gold)
+}
+.abilityGraph [data-axis="0"]{top:0;left:37%}
+.abilityGraph [data-axis="1"]{top:31%;left:0}
+.abilityGraph [data-axis="2"]{bottom:0;left:8%}
+.abilityGraph [data-axis="3"]{bottom:0;right:8%}
+.abilityGraph [data-axis="4"]{top:31%;right:0}
+.comparison{padding:.72em .35em 0;font-size:.9em;min-height:4.6em;color:#bdd5ed}
+.comparison b{color:var(--gold)}
+.comparison strong{color:white}
+.comparison small{font-size:.89em;display:block;margin:.2em auto 0;line-height:1.17}
+@media(max-height:430px) and (min-aspect-ratio:6/5){
+  dialog.profitReport{font-size:clamp(10px,min(1.83vw,3.65dvh),15px)}
+  .profitBody{padding:.5em 1em;gap:.6em}
+  .profitReport header{height:3.3em}
+  .profitReport header button{font-size:1.55em}
+  .abilityGraph{max-width:21em}
+}
+@media(max-width:560px) and (min-height:431px),(max-aspect-ratio:1/1){
+  dialog.profitReport{font-size:clamp(12px,min(3.75vw,2.14dvh),17px);width:min(95vw,28em)}
+  .profitReport header{height:3.65em;gap:.7em;justify-content:flex-start;padding-left:1.15em}
+  .profitReport header img{width:6em}
+  .profitReport h2{font-size:1.14em}
+  .profitReport header button{font-size:1.65em;right:0}
+  .profitBody{grid-template-columns:34fr 66fr;padding:.8em;gap:.85em}
+  .profitHero{font-size:.88em;padding:0 .25em 3.1em}
+  .profitHero>div{width:6em}
+  .earnedPoints h3{font-size:1.14em}
+  .tierGain{margin:.45em 0;gap:.28em}
+  .tierGain .proficiency{width:2.85em}
+  .tierGain b{font-size:1.38em}
+  .toTier,.earnedPoints ol{margin:.3em 0}
+  .evaluation{border-left:0;border-top:1px solid #9abfda33;padding:.7em 0 0;grid-column:1/-1}
+  .comparison{min-height:3.8em}
+}

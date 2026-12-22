@@ -1,0 +1,82 @@
+/* Form_BattleStateView_Normal has two 606-wide lists of five 99-high
+   rows. Use each list as the reference width, even when stacked. */
+#score{-webkit-touch-callout:none}
+#liveScore{
+  position:absolute;inset:0;pointer-events:none;z-index:32;background:#0008;
+  color:#b8cee8;text-shadow:0 1px 2px #03101e;align-items:center;justify-items:center
+}
+#liveScore:not([hidden]){display:grid}
+#liveScore>div{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  width:min(96%,calc(var(--safe-height) * 1.96),1520px);background:#15263bc9
+}
+#liveScore section{
+  container-type:inline-size;min-width:0;--tint:#e3fbff;--mine:#2d92e880;
+  --portrait:url(assets/live-head-blue.png);--title:url(assets/fight-blue.png)
+}
+#liveScore section+section{
+  --tint:#ffe4e6;--mine:#cf323280;
+  --portrait:url(assets/live-head-red.png);--title:url(assets/fight-red.png)
+}
+#liveScore footer{
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#07182ae8;
+  color:white;padding:.1em .8em;font-size:clamp(10px,2.2dvh,19px);white-space:nowrap
+}
+#liveScore time{color:var(--gold)}
+#liveScore header{
+  height:9cqw;display:flex;align-items:center;gap:5cqw;padding:0 3.2cqw;
+  color:var(--tint);background:var(--title) center/100% 100%;font-size:3.6cqw
+}
+#liveScore section+section header{flex-direction:row-reverse}
+#liveScore header strong{flex:1}
+#liveScore section+section header strong{text-align:right}
+#liveScore header em{font:6cqw Display,HoK;min-width:1.1em;text-align:center}
+#liveScore header span,.liveStats span{display:flex;align-items:center;gap:.28em}
+#liveScore header img,.liveStats img{width:1.05em;object-fit:contain}
+.liveHero{
+  display:grid;position:relative;align-items:center;height:16.3cqw;
+  grid-template-columns:12.2cqw minmax(0,1fr);grid-template-rows:47% 53%;
+  padding:0 3.2cqw;column-gap:3cqw;background:#0a1b3380;border-top:1px solid #a2cfff1a
+}
+.liveYou:before{
+  content:'';position:absolute;inset:0;background:var(--mine);
+  mask:url(assets/live-mine.png) center/100% 100%;transform:scaleX(-1)
+}
+.liveHero>div{position:relative}
+.livePortrait{grid-row:1/3;aspect-ratio:1}
+.livePortrait img{position:absolute;inset:4%;width:92%;height:92%;background:#091629}
+.livePortrait:before,.livePortrait:after{
+  content:'';position:absolute;inset:0 auto 0 0;width:8.11%;background:var(--portrait) center/100% 100%;z-index:1
+}
+.livePortrait:after{left:auto;right:0;transform:scaleX(-1)}
+.livePortrait b,.livePortrait em{
+  position:absolute;display:grid;place-items:center;color:white;z-index:2;
+  background:#081525e8;font-size:3cqw;bottom:0;left:0;min-width:4.4cqw;height:4.4cqw
+}
+.livePortrait em:empty,.liveSlots b:empty{display:none}
+.livePortrait em{inset:4%;height:auto;background:#09101fc2;font:5cqw Display,HoK}
+.liveStats{display:grid;align-items:center;font-size:3.45cqw;grid-template-columns:40% repeat(3,12%) 24%}
+.liveStats strong{color:white;white-space:nowrap}
+.liveYou strong,.liveStats span:last-child{color:var(--gold)}
+.liveStats span:last-child{justify-content:flex-end}
+.liveStats b{font-weight:normal}
+.liveSlots{display:flex;align-items:center;justify-content:space-between;align-self:start}
+.liveSlots i,.liveSlots span{display:block;width:7.3cqw;aspect-ratio:1;position:relative;background:#071629;font-style:normal}
+.liveSlots i,.liveSlots span,.liveSlots b,.liveSlots img{border-radius:50%}
+.liveSlots i:after,.liveSlots span:after{content:'';position:absolute;inset:-4%;background:url(assets/gear-slot.png) center/100% 100%;opacity:.4}
+.liveSlots i.roamInactive img{filter:grayscale(1);opacity:.55}
+.liveSlots i.roamInactive:after{inset:52% 0 0 52%;background-image:url(assets/shop-blocked.png);opacity:1}
+.liveSlots span:after{background-image:url(assets/live-skill.png);opacity:1}
+.liveSlots span:nth-child(2){margin-right:3cqw}
+.liveSlots img{position:absolute;inset:0;width:100%;height:100%}
+.liveSlots b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#031123bf;font-size:2.9cqw}
+.liveValues,#liveScore.showValues .liveSlots{display:none}
+#liveScore.showValues .liveValues{display:grid;grid-template-columns:repeat(5,1fr);align-self:start}
+.liveValues span{display:grid;justify-items:center;color:white;font-size:3.5cqw;line-height:1.06}
+.liveValues span+span{border-left:1px solid #b5dfff38}
+.liveValues small{color:var(--pale);font-size:2.9cqw}
+@media(max-aspect-ratio:11/10){
+  #liveScore>div{grid-template-columns:1fr;width:min(96%,calc(var(--safe-height) * .51),730px)}
+  #liveScore section+section header{flex-direction:row}
+  #liveScore section+section header strong{text-align:left}
+}

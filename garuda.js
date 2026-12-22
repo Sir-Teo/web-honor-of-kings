@@ -1,0 +1,249 @@
+import {wingPassive} from './movement.js'
+import {recastFraction} from './recast.js'
+import {launches,rangedRelease} from './ranged.js'
+import {rangedActions} from './assets/ranged-actions.js'
+import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.js'
+import {controlDuration} from './boots.js'
+import {basicHit} from './weapons.js'
+import {blockSkill} from './wukong.js'
+import {shape,burst,burstAngle} from './aim.js'
+import {refreshGear} from './equipment.js'
+import {disable} from './rewards.js'
+import {walkGround} from './locomotion.js'
+import {formationWarning,formationStart,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
+  volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,
+  scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
+import {targetable} from './targeting.js'
+
+const {feathers}=rangedActions
+// Match the three box centers to the lateral order of the hands on Atk1–3.
+const featherBoxes=[feathers[1],feathers[2],feathers[0]]
+export const featherSpeed=feathers[0].speed/1000
+const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
+export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
+  Math.max(0,d-featherReach)/featherSpeed
+const structure=e=>e.kind==='tower'||e.kind==='base'
+export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
+export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
+export function wingSpeed(u,t){
+  if(u.hero?.id!==110||!u.ranks[1])return 0
+  const rank=u.ranks[1]
+  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/3:0)
+}
+export function garudaDamage(u,i){
+  const rank=u.ranks[i]-1,magic=u.magic||0
+  return [150+30*rank+.3*magic,200+40*rank+.4*magic,54+27*rank+.1*magic][i]
+}
+
+export function clearDread(u){
+  if(!u.dread)return
+  u.dread=u.fearUntil=0
+  if(u.hero)refreshGear(u)
+}
+
+export function flee(g,u,dt){
+  const t=g.time
+  if(!(u.fearUntil>t)||u.indomitable>t||u.launchedUntil>t||u.frozen>t||u.petrifiedUntil>t)return
+  u.face=u.fleeDir
+  walkGround(u,u.face,g.walkSpeed(u)*dt)
+}
+
+export function scatter(g,u){
+  const volley=u.volley
+  if(!recastFraction(u,g.time))return false
+  cancelBasicWindup(g,u)
+  const count=volley.left
+  u.volley=null
+  u.action='Spell3_4';u.busy=g.time+scatterRecovery
+  const start=g.time+scatterStart
+  // Use the remaining ammo once. The APK sends three groups down the
+  // twelve bearings, starting at the caster's position on each release.
+  let j=0
+  for(let wave=0;wave<scatterWaves;wave++){
+    const delay=wave*scatterInterval
+    g.later(u,scatterStart+delay,()=>{
+      if(!u.hp)return
+      if(!wave)dread(g,u,volley)
+      while(j<count&&scatterWave(j,count)===wave){
+        const angle=burstAngle(j++,count)
+        volley.fire({x:Math.cos(angle),y:Math.sin(angle)},Math.min(g.time,start+delay),true)
+      }
+    })
+  }
+  return true
+}
+
+function dread(g,u,volley){
+  g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
+  for(const foe of g.enemies(u,burst.dread)){
+    if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
+    foe.dread=g.time+2
+    if(foe.hero)refreshGear(foe)
+    const x=foe.x-u.x,y=foe.y-u.y,d=Math.hypot(x,y)
+    foe.fleeDir=d?{x:x/d,y:y/d}:volley.direction
+    foe.fearUntil=g.time+.5*controlDuration(foe,g.time)
+    disable(g,u,foe,foe.fearUntil,'stun',volley)
+  }
+}
+
+export const featherPower=(u,power)=>120+Math.round(120*(u.level-1)/14)+power+.35*(u.magic||0)
+export function keenFeathers(g,u,power){
+  const damage=featherPower(u,power),roll=u.weaponRoll
+  const hand=launches[110][u.swing]
+  const release=g.time+rangedRelease(110,u.busy-g.time)
+  aimShot(u,release)
+  u.swingMotion.releasePose=hand[0]/hand[1]
+  const box=featherBoxes[u.swing]
+  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:featherReach+box.distance/1000,
+    side:box.side/1000,width:box.width/2000,release,hand,seen:new Set(),
+    strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
+}
+
+export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
+  const t=g.time,spec=shape(u.hero,i),damage=garudaDamage(u,i)
+  if(!i){
+    const at=shift(start,v,range),slow=featherSlow(u)
+    u.busy=t+goldRecovery
+    // The ground animation starts half a second before the first damage pulse.
+    g.later(u,formationWarning,()=>{
+      const field=g.effect('formation',at,at,color,formationFade,spec.width)
+      field.start=t+formationWarning
+      field.team=u.team
+    })
+    for(let j=0;j<formationPulses;j++)g.later(u,formationStart+j*formationInterval,()=>{
+      for(const e of g.enemies(u,spec.width,at)){
+        if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
+        e.featherSlow=g.time+1;e.featherRate=slow
+      }
+    })
+    return
+  }
+  if(i===1){
+    u.busy=t+blessingRecovery
+    shield(wingShield(u),3)
+    u.wingSpeed=t+3
+    g.effect('ring',u,u,color,.54,spec.reach).blessing=true
+    for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
+    return
+  }
+  u.busy=t+volleyRecovery
+  u.wingFinish=null
+  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,life:u.life}
+  const strike=e=>hit(e,1,0,0,false,damage)
+  volley.fire=(direction,release,scatter=false)=>{
+    volley.left--
+    const {distance,forward}=scatter?radialArrow:forwardArrow
+    g.feathers.push({x:u.x+forward*direction.x,y:u.y+forward*direction.y,u,life:u.life,
+      v:direction,left:distance,release,strike,scatter})
+  }
+}
+
+function fireVolley(u,t){
+  const volley=u.volley,v=volley.direction
+  if(!u.hp||u.life!==volley.life){u.volley=null;return}
+  const due=volleyDue(t-volley.start)
+  for(let j=volleyCount-volley.left;j<due;j++){
+    const angle=volleyAngle(j),c=Math.cos(angle),s=Math.sin(angle)
+    // Clamp sub-nanosecond rounding at tick boundaries. A shot emitted
+    // now must also be visible to the recorder on the same tick.
+    volley.fire({x:v.x*c-v.y*s,y:v.y*c+v.x*s},Math.min(t,volley.start+volleyRelease(j)))
+  }
+  if(t+1e-9>=volley.end){
+    u.wingFinish=volley.end
+    u.volley=null
+  }
+}
+
+// A radial recast can launch over eighty arrows together. Select the
+// first interceptor in one pass without allocating or sorting per arrow.
+function firstFeather(g,p,step,hidden){
+  const {x,y,v,u}=p,box=p.scatter?radialArrow:forwardArrow
+  const traveled=box.distance-p.left
+  const begin=Math.max(0,box.open-traveled),end=Math.min(step,box.close-traveled)
+  if(begin>end+1e-8)return
+  let first,distance=end+box.depth+1e-8
+  for(const e of g.units){
+    if(e.team===u.team||structure(e)||!targetable(e,g.time)||e.buff&&e.returning)continue
+    const dx=e.x-x,dy=e.y-y,along=dx*v.x+dy*v.y
+    if(along<begin-box.depth-1e-8||along>distance||first&&along===distance||
+      Math.abs(dx*v.y-dy*v.x)>box.width+1e-8||hidden?.has(e))continue
+    first=e
+    distance=along
+  }
+  return first
+}
+
+function fly(p,step){
+  p.x+=p.v.x*step;p.y+=p.v.y*step;p.left-=step
+  if(p.flight){
+    const f=p.flight,side=f.lateral*p.left,back=f.back*p.left
+    f.x=p.x+p.v.y*side-p.v.x*back;f.y=p.y-p.v.x*side-p.v.y*back
+    f.height=1.2+f.drop*p.left
+  }
+}
+
+export function featherFrame(g,p,elapsed,hidden){
+  const step=Math.min(p.left,elapsed*(p.flight?featherSpeed:p.scatter?radialArrow.speed:forwardArrow.speed))
+  const e=!p.flight&&firstFeather(g,p,step,hidden)
+  if(p.flight)p.flight={...p.flight}
+  fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+}
+
+const flashUntil=new WeakMap()
+export function advanceFeathers(g,dt){
+  for(const u of g.heroes)if(u.volley)fireVolley(u,g.time)
+  if(!g.feathers.length)return
+  g.feathers=g.feathers.filter(p=>{
+    if(p.hand&&(!p.u.hp||p.u.stun>g.time||p.life!==p.u.life))return false
+    if(!p.seen&&p.life!==p.u.life)return false
+    if(p.release>g.time+1e-8)return true
+    if(!p.seen){
+      const arrow=p.scatter?radialArrow:forwardArrow
+      const step=Math.min(p.left,arrow.speed*Math.max(0,Math.min(dt,g.time-p.release)))
+      const e=firstFeather(g,p,step)
+      fly(p,e?(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y:step)
+      if(!e&&p.left>1e-7)return true
+      // Darts can converge at point-blank range. Resolve every hit but
+      // keep only one active flash per target to prevent whiteout.
+      const flash=e&&p.strike(e)&&!(flashUntil.get(e)>g.time)
+      if(flash)flashUntil.set(e,g.time+.15)
+      if(flash||!p.scatter){
+        const length=arrow.distance-p.left
+        const origin={x:p.x-p.v.x*length,y:p.y-p.v.y*length}
+        const end=g.effect('barrageEnd',p,origin,'#ffda83',p.scatter?.15:.3)
+        end.contact=!!flash
+        end.scatterShot=p.scatter
+      }
+      return false
+    }
+    let reach=0
+    if(p.hand){
+      confirmShot(p.u,p.release,g.time)
+      const [,,forward,side,height]=p.hand
+      p.hand=null
+      p.x=p.u.x;p.y=p.u.y
+      // Sweep with the leading edge of the box. The visible dart starts
+      // at the hand and catches up with the edge over the rest of the path.
+      reach=featherReach
+      const span=p.left-reach
+      p.flight={lateral:side/span,back:(reach-forward)/span,drop:(height+fieldLift-1.2)/span}
+      const hand={x:p.x+forward*p.v.x+side*p.v.y,y:p.y+forward*p.v.y-side*p.v.x}
+      const ring=g.effect('featherRelease',hand,hand,'#ffde90',.23)
+      ring.height=height+fieldLift;ring.yaw=Math.atan2(p.v.x,p.v.y)
+    }
+    // Sweep from the body through the release point so an enemy at
+    // point-blank range is still pierced.
+    const step=Math.min(p.left,reach+featherSpeed*Math.max(0,Math.min(dt,g.time-p.release)))
+    const {v,width,side}=p
+    const along=e=>(e.x-p.x)*v.x+(e.y-p.y)*v.y
+    const targets=g.enemies(p.u,step+width+Math.abs(side),p).filter(e=>
+      !p.seen.has(e)&&along(e)>=0&&along(e)<=step+1e-7&&
+      Math.abs((e.x-p.x)*v.y-(e.y-p.y)*v.x-side)<=width)
+    for(const e of targets.sort((a,b)=>along(a)-along(b))){
+      p.strike(e)
+      p.seen.add(e)
+    }
+    fly(p,step)
+    return p.left>1e-7
+  })
+}

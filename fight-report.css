@@ -1,0 +1,110 @@
+/* The normal BattleStateView uses mirrored team strips and five rows
+   per side. Keep its time filters in reach while the lists scroll. */
+.combatTabs,.fightPanel{--tab-height:clamp(32px,5.7dvh,58px)}
+.combatTabs{display:flex;align-items:center;position:sticky;top:0;height:var(--tab-height);z-index:2;background:#091c34}
+.results .combatTabs>button{height:100%;background:none;border:none;color:#bcd8f4;padding:.15em 1.15em}
+.results .combatTabs>button[aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,#f7c86228)}
+.results .combat-log [data-fight]{padding:0;min-height:3em;scroll-margin-top:clamp(32px,5.7dvh,58px);
+  border:none;background:none;color:#9cd9ff;text-decoration:underline;text-underline-offset:.3em}
+.results .combat-log [data-fight]:is(:hover,:focus-visible){color:var(--gold)}
+@media(pointer:coarse){
+  .results:has(.combatTabs) #scoreHint{display:none}
+}
+.fightTools:not([hidden]){display:flex;align-items:center;gap:.5em;height:100%;margin-left:auto}
+.fightTools select{font:inherit;color:#d6eaff;background:#102c4b;border:1px solid #94bad94d;max-width:18em;height:83%;padding:0 .4em}
+.results .fightTools button{display:grid;place-items:center;height:100%;aspect-ratio:1;padding:0;background:none;border:none}
+.fightTools button img{height:1.45em;width:1.45em}
+.fightTools [aria-expanded=false] img{transform:rotate(180deg)}
+.fightPanel:not([hidden]){display:flex;flex-direction:column;min-height:calc(100% - var(--tab-height));color:#e4f1ff}
+.fightChart{display:flex;flex-direction:column;flex:1}
+.fightTotals{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;
+  background:url(assets/fight-blue.png) left/50% 100% no-repeat,url(assets/fight-red.png) right/50% 100% no-repeat;
+  text-shadow:0 1px 3px #07101b;padding:.35em 0}
+.fightTotals b{color:#fff7db;font-size:1.05em;line-height:1.1}
+.fightTotals small{display:block;font-size:.8em;color:#edf6ff;font-weight:normal;margin-top:.2em}
+.fightTotals strong{display:flex;align-items:center;justify-content:center;gap:.6em;font:1.6em Display,HoK,sans-serif}
+.fightTotals strong span{font:normal .6em HoK,sans-serif}
+.fightSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:.55em}
+.fightSides section{--fill-start:#2c7ad1;--fill-end:#50bfff;--wash:#20568277;
+  display:grid;grid-auto-rows:minmax(3.5em,1fr);background:linear-gradient(90deg,var(--wash),#0001)}
+.fightSides section+section{--fill-start:#943638;--fill-end:#ef4959;--wash:#87233966;
+  background:linear-gradient(-90deg,var(--wash),#0001)}
+.fightRow{display:flex;align-items:center;gap:1.1em;padding:.2em 7%;border-bottom:1px solid #d4e4f529}
+.fightSides section+section .fightRow{flex-direction:row-reverse}
+.fightRow.own{color:var(--gold);background:#ffc9621c;box-shadow:inset 3px 0 var(--gold)}
+.fightRow i{display:block;width:3em;height:3em;flex:none;padding:2px;border:3px solid;
+  border-image:url(assets/fight-head.png) 6 fill / 5px}
+.fightRow img{display:block;width:100%;height:100%;object-position:50% 20%}
+.fightRow>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;flex:1;gap:.22em .8em;min-width:0}
+.fightRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fightRow b,.fightRow small{text-align:right;font-variant-numeric:tabular-nums}
+.fightRow small{color:#cfdfef;font-size:.86em;min-width:3.5em}
+.fightTrack{height:1em;border:2px solid;border-image:url(assets/fight-track.png) 4 fill / 3px}
+.fightTrack div{height:100%;background:linear-gradient(90deg,var(--fill-start),var(--fill-end));
+  mask:url(assets/fight-bar.png) center/100% 100%}
+.fightPanel form:not([hidden]){display:flex;align-items:center;justify-content:space-evenly;gap:.4em;flex-wrap:wrap;
+  position:sticky;bottom:0;padding:.55em .3em;background:#0c233e;border-top:1px solid #6790b259}
+.fightRange,.fightClock,.fightMetrics,.fightMetrics label{display:flex;align-items:center}
+.fightRange,.fightMetrics{gap:1.1em}
+.fightClock,.fightMetrics label{gap:.35em;color:#cedff2}
+.fightClock span{display:flex;align-items:center;gap:.1em;border:3px solid;
+  border-image:url(assets/fight-box.png) 4 fill / 4px}
+.fightClock input{font:inherit;border:0;background:none;color:white;width:2.1em;min-height:1.8em;padding:0;text-align:center}
+.fightClock input[aria-invalid]{outline:1px solid #ff8877}
+.fightMetrics label{cursor:pointer;min-height:2.25em}
+.fightMetrics label:has(:checked){color:var(--gold)}
+.fightMetrics input{cursor:pointer;appearance:none;font:inherit;margin:0;width:1.5em;height:1.5em;
+  background:url(assets/fight-box.png) center/contain no-repeat}
+.fightMetrics input:checked{background-image:url(assets/fight-check.png),url(assets/fight-box.png)}
+.results .fightPanel button{border:none;background:url(assets/gear-blue.png) center/100% 100% no-repeat;padding:.65em 1.5em}
+.fightPanel [role=alert]{color:#ffbdab;text-align:center;width:100%}
+.fightPanel :focus-visible,.combatTabs :focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:960px){
+  .fightRow{padding-inline:4%;gap:.6em}
+  .fightRow>div{column-gap:.4em}
+  .fightMetrics,.fightRange{gap:.6em}
+  .fightPanel form{font-size:max(11px,.88em)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .fightSides section{grid-auto-rows:minmax(3em,1fr)}
+  .fightRow{padding-block:.1em}
+  .fightRow i{width:2.55em;height:2.55em}
+  .fightRow>div{row-gap:.05em}
+  .fightPanel form:not([hidden]){padding:.2em 0}
+  .fightTrack{height:.85em}
+  .fightTotals{padding:.15em 0}
+}
+@media(max-width:600px) and (orientation:portrait){
+  .fightSides{display:flex;flex-direction:column;gap:.35em}
+  .fightSides section{flex:1;grid-auto-rows:minmax(3em,1fr)}
+  .fightRow{padding:.15em 4%}
+  .fightRow i{width:2.6em;height:2.6em}
+  .fightRow>div{gap:.05em .7em}
+  .fightSides section+section .fightRow{flex-direction:row}
+  .fightTotals{position:sticky;top:var(--tab-height);z-index:1;background-color:#0b203a}
+  .fightTotals strong{font-size:1.3em;gap:.25em}
+  .fightTotals strong span{display:none}
+  .fightTrack{height:.8em}
+  .results .combatTabs>button{padding-inline:.5em}
+  .fightTools select{max-width:32vw}
+  .fightPanel form:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:.25em;padding:.25em}
+  .fightClock{gap:.25em}
+  .fightRange,.fightMetrics{justify-content:space-around}
+  .fightMetrics,.fightPanel [role=alert]{grid-column:1/-1}
+  .fightPanel button{grid-column:2;grid-row:1}
+  .results .fightPanel button{padding:.65em .9em}
+}
+@media(orientation:landscape) and (max-height:520px),(orientation:portrait) and (max-width:600px) and (max-height:800px){
+  .fightSides section{grid-auto-rows:minmax(1.95em,1fr)}
+  .fightRow{padding:0 2%;gap:.45em}
+  .fightRow i{width:1.9em;height:1.9em;padding:0;border-width:1px;border-image-width:2px}
+  .fightRow>div{grid-template-columns:7.6em minmax(1em,1fr) auto auto;gap:.4em}
+  .fightRow .fightTrack{grid-column:2;grid-row:1}
+  .fightRow b{min-width:3.3em}
+}
+@media(orientation:landscape) and (max-width:700px){
+  .fightPanel form:not([hidden]){font-size:10px;justify-content:space-between}
+  .fightRange,.fightMetrics{gap:.4em}
+  .fightMetrics label,.fightClock{gap:.15em}
+  .results .fightPanel button{padding:.65em 1em}
+}

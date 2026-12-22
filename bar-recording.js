@@ -1,0 +1,80 @@
+import {catchUpPercent,withCatchUp} from './experience.js'
+import {attributeState} from './attribute-hud.js'
+import {protectionFrame,status,threatIcon} from './health.js'
+import {shieldTotal,bloodlineBonus} from './kits.js'
+import {passiveXP} from './skill-order.js'
+import {brushStatus} from './vision.js'
+
+// Save status changes at the combat tick even when a stationary unit
+// needs no position sample. Several skills mutate an existing mark in place.
+export function watchBar(g,u,cache,channel){
+  const {record}=cache,t=g.time
+  const {dagger,mark,flux}=u
+  if(cache.dagger!==dagger||cache.triggered!==dagger?.triggered){
+    cache.dagger=dagger
+    cache.triggered=dagger?.triggered
+    channel(record,'dagger',dagger?{owner:g.heroes.indexOf(dagger.owner),
+      until:dagger.until,triggered:!!dagger.triggered}:null,t)
+  }
+  if(cache.mark!==mark||cache.marks!==mark?.left){
+    cache.mark=mark
+    cache.marks=mark?.left
+    channel(record,'mark',mark?.left?{until:mark.until,left:mark.left}:null,t)
+  }
+  if(cache.flux!==flux||cache.fluxDamage!==flux?.damage){
+    cache.flux=flux
+    cache.fluxDamage=flux?.damage
+    channel(record,'flux',flux?{until:flux.until,damage:flux.damage??0,rate:flux.rate}:null,t)
+  }
+  if(!u.hero&&(u.buff||u.kind==='minion')){
+    const threat=threatIcon(u,g.player,t)
+    if(cache.threat!==threat){
+      cache.threat=threat
+      channel(record,'replayThreat',threat?{icon:threat,start:t}:null,t)
+    }
+  }
+  if(!u.hero&&!u.boss)return
+  // Capture the original player's visible stat badge, not a complete
+  // inventory or links to spell owners. Reuse its clock after a seek.
+  const state=attributeState(u,g.player,t)
+  if(cache.attribute?.icon!==state?.icon||cache.attribute?.count!==state?.count||
+     state&&cache.attributeLife!==u.life){
+    cache.attribute=state
+    cache.attributeLife=u.life
+    channel(record,'replayAttribute',state?{...state,start:t}:null,t)
+  }
+  if(!u.hero)return
+  const cover=brushStatus(g,u)
+  if(cache.cover!==cover){
+    cache.cover=cover
+    channel(record,'replayCover',cover,t)
+  }
+  // The live bonus changes on fractional HP boundaries. Replay HP is
+  // rounded up, so it cannot safely determine the original tier.
+  const bonus=bloodlineBonus(u)
+  if(bonus!==(cache.bloodline??0)){
+    cache.bloodline=bonus
+    channel(record,'replayBloodline',bonus,t)
+  }
+  const active=!!(shieldTotal(u,t)||u.veil)
+  if(active!==cache.shielded){
+    cache.shielded=active
+    channel(record,'replayShieldAt',active?t:null,t)
+  }
+  // Record the absence of a frame too. An owned item may already be
+  // on cooldown when its inventory is first observed.
+  channel(record,'replayProtection',protectionFrame(u,t)??false,t)
+  const badge=u.hp&&(g.portal.channel?.u===u||u.teleport?'transmitting':status(u,t)?.[0])
+  if(cache.badge!==badge){
+    cache.badge=badge
+    channel(record,'replayBadgeAt',badge?t:null,t)
+  }
+  if(u!==g.player)return
+  // Passive experience accrues every tick. One anchor per reward or
+  // level change keeps the dial continuous without a 30 Hz XP track.
+  const anchor=cache.experience,xpBonus=catchUpPercent(g,u)
+  if(anchor?.xpBonus!==xpBonus||Math.abs(u.xp-anchor.xp-withCatchUp(passiveXP(anchor.at,t),xpBonus))>1e-6){
+    cache.experience={at:t,xp:u.xp,xpBonus}
+    channel(record,'replayXP',cache.experience,t)
+  }
+}

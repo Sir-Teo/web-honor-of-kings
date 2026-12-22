@@ -1,0 +1,212 @@
+import {skillReport,shareSkill} from './skill-report.js'
+import {mapSignal,sendSignal,signalCooling} from './signals.js'
+import {battleChat} from './battle-chat.js'
+
+// Button_Chat in the battle form. Keep pointer capture on the reporting
+// control, including when a second finger is already moving the stick.
+export function skillReports(root,g,view,signal,allowed){
+  if(g.practice)return
+  const controls=root.querySelector('#battleControls')
+  controls.insertAdjacentHTML('beforeend',`
+    <button id="shareSkill" aria-label="Team chat and skill status" aria-keyshortcuts="Enter" aria-pressed="false"
+      title="Tap for team chat or drag to a skill, shop, score or target · Enter then skill, B, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
+    <div id="shareLayer" hidden>
+      <div class="shareHint" role="status"></div>
+      <div class="shareLine" hidden></div>
+    </div>`)
+  const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
+  const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
+  const targets=new Map()
+  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',tab:'#score',b:'#shop'})){
+    const source=controls.querySelector(selector)
+    if(!source)continue
+    const mark=document.createElement('button')
+    mark.dataset.share=key
+    layer.append(mark)
+    targets.set(key,{source,mark})
+    mark.onpointerdown=e=>start(e,key)
+    mark.onclick=e=>{if(!e.detail)send(key)}
+  }
+  let press,aim,until,reportedControl
+  const chat=battleChat(layer,g,close,()=>{until=g.time+5})
+  function showChat(){
+    const blocks=[...targets.values()].filter(t=>!t.mark.hidden).map(t=>t.rect)
+    for(const el of root.querySelectorAll('#shareSkill,#stick,#mini,#pause,.positioned:not(.upgrade),.desktop #portraits button')){
+      const rect=el.getBoundingClientRect()
+      if(rect.width)blocks.push(rect)
+    }
+    chat.show(blocks)
+  }
+  function close(){
+    chat.hide()
+    press=null
+    aim=null
+    layer.hidden=line.hidden=true
+    button.setAttribute('aria-pressed','false')
+  }
+  function available(){
+    return g.player.hp>0&&g.winner===null&&!(g.shareReady>g.time)&&allowed()
+  }
+  function send(key){
+    if(available()&&(key!=='b'||!press||press.gear===skillReport(g,key)?.image))shareSkill(g,key)
+    close()
+  }
+  function preview(){
+    const report=aim&&skillReport(g,aim)
+    if(press?.moved&&!aim)press.location=location(press.lastX,press.lastY)
+    const changed=press&&aim==='b'&&press.gear!==report?.image
+    const text=changed?'Build changed · Release to cancel':report?report.name+' · '+report.state:press?.location?.label||
+      (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key · B for gear · Tab for team gold':'Choose a skill, shop or score')
+    if(hint.textContent!==text)hint.textContent=text
+  }
+  function open(drag=false){
+    if(!available())return
+    until=g.time+5
+    layer.hidden=false
+    button.setAttribute('aria-pressed','true')
+    // Align transparent hit targets with the actual ability controls, even
+    // on custom layouts. A tap here cannot reach a cast or upgrade handler.
+    for(const [key,target] of targets){
+      const {source,mark}=target,r=source.getBoundingClientRect()
+      const report=skillReport(g,key)
+      target.x=r.left+r.width/2
+      target.y=r.top+r.height/2
+      target.rect=r
+      mark.hidden=!r.width||!report
+      mark.classList.remove('selected')
+      if(mark.hidden)continue
+      mark.setAttribute('aria-label','Share '+report.name)
+      Object.assign(mark.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+    }
+    preview()
+    if(!drag)showChat()
+  }
+  function location(x,y){
+    const el=document.elementFromPoint(x,y)
+    const field=el?.id==='overlay'
+    if(!field&&el?.id!=='mini')return
+    let point
+    if(field){
+      const enemy=view.pickEnemy(x,y)
+      point=enemy||view.groundPoint(x,y)
+    }else{
+      const r=el.getBoundingClientRect()
+      point={x:100*(x-r.left)/r.width,y:100*(y-r.top)/r.height}
+    }
+    if(point.x<0||point.x>100||point.y<0||point.y>100)return
+    const call=mapSignal(g,point,field)
+    if(field&&call.type==='caution'&&!call.brushWarning)return
+    return {point,type:field?'field':'auto',label:signalCooling(g)?'Signal cooling down':call.label}
+  }
+  function start(e,key){
+    if(e.button!==0||press||!available())return
+    e.preventDefault()
+    const armed=!layer.hidden
+    if(!armed)open(true)
+    else chat.hide()
+    const r=button.getBoundingClientRect()
+    press={id:e.pointerId,armed,key,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2}
+    e.currentTarget.setPointerCapture(e.pointerId)
+    track(e)
+  }
+  function track(e){
+    if(press?.id!==e.pointerId)return
+    const x=e.clientX,y=e.clientY
+    if(Math.hypot(x-press.x,y-press.y)>8)press.moved=true
+    let next=press.key
+    if(press.moved){
+      let best=Infinity
+      next=null
+      for(const [key,target] of targets){
+        if(target.mark.hidden)continue
+        const d=Math.hypot(x-target.x,y-target.y),r=target.rect
+        const hit=key==='tab'||key==='b'?x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom:d<=r.width/2+4
+        if(hit&&d<best){best=d;next=key}
+      }
+      press.lastX=x
+      press.lastY=y
+      const dx=x-press.cx,dy=y-press.cy
+      line.hidden=false
+      Object.assign(line.style,{left:press.cx+'px',top:press.cy+'px',width:Math.hypot(dx,dy)+'px',
+        transform:'rotate('+Math.atan2(dy,dx)+'rad)'})
+    }
+    if(aim!==next){
+      targets.get(aim)?.mark.classList.remove('selected')
+      aim=next
+      if(aim==='b')press.gear=skillReport(g,'b')?.image
+      targets.get(aim)?.mark.classList.add('selected')
+    }
+    preview()
+  }
+  button.onpointerdown=e=>start(e)
+  button.onclick=e=>{if(!e.detail)layer.hidden?open():close()}
+  for(const el of [button,layer]){
+    el.onpointermove=track
+    el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}
+  }
+  // A switch from mouse to touch moves the dock. WebKit can then
+  // deliver the release over a different control despite pointer capture.
+  root.addEventListener('pointerup',e=>{
+    if(press?.id!==e.pointerId)return
+    if(!button.contains(e.target)&&!layer.contains(e.target))e.stopPropagation()
+    track(e)
+    reportedControl=targets.get(aim)?.source
+    if(aim)send(aim)
+    else if(press.location){
+      const {type,point}=press.location
+      if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
+      close()
+    }else if(press.armed||press.moved)close()
+    else{
+      press=null
+      showChat()
+    }
+  },{signal,capture:true})
+  // Chromium can hit-test the touch click after pointerup has hidden the
+  // marker, exposing the cast button. Discard only that compatibility click.
+  root.addEventListener('click',e=>{
+    if(!e.detail||!reportedControl?.contains(e.target))return
+    reportedControl=null
+    e.preventDefault()
+    e.stopImmediatePropagation()
+  },{signal,capture:true})
+  root.addEventListener('pointerdown',e=>{
+    reportedControl=null
+    if(layer.hidden||layer.contains(e.target)||button.contains(e.target)||e.target.closest('#stick'))return
+    close()
+  },{signal,capture:true})
+  function key(k,repeat){
+    if(k==='enter'){
+      if(layer.hidden&&!available())return false
+      if(!repeat)layer.hidden?open():close()
+      return true
+    }
+    if(layer.hidden)return false
+    if(k==='escape'){close();return true}
+    if(!press&&chat.key(k,repeat))return true
+    if(!targets.has(k))return false
+    if(!repeat&&!press)send(k)
+    return true
+  }
+  // Do not steal taps from a custom skill, stick or attack target. The
+  // keyboard shortcut stays available if the player occupies this slot.
+  function fit(){
+    const r=button.getBoundingClientRect()
+    const covered=!root.classList.contains('desktop')&&r.width&&
+      [...controls.querySelectorAll('.positioned:not(.upgrade)')].some(el=>{
+        const b=el.getBoundingClientRect()
+        return b.width&&Math.hypot(b.left+b.width/2-r.left-r.width/2,b.top+b.height/2-r.top-r.height/2)<(b.width+r.width)/2
+      })
+    button.style.visibility=covered?'hidden':''
+  }
+  const size=new ResizeObserver(fit)
+  size.observe(button)
+  signal.addEventListener('abort',()=>size.disconnect(),{once:true})
+  function update(){
+    button.classList.toggle('cooling',g.shareReady>g.time)
+    if(layer.hidden)return
+    if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()
+    else{preview();chat.update()}
+  }
+  return {close,key,update,fit,get open(){return !layer.hidden}}
+}

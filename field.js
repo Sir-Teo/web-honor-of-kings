@@ -1,0 +1,2302 @@
+import {magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
+import {mechPose,spinStart,spinRadius,slamRadius} from './mech-timing.js'
+import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
+import {flashLine} from './flash-combo.js'
+import {beamOpening,beamEnding,beamPose} from './beam.js'
+import {battleSkills} from './battle-skills.js'
+import {laneGuide} from './lane-guide.js'
+import {openingGuide} from './lanes.js'
+import {phoenixPoint} from './hou-yi.js'
+import {frameMotion} from './frame-motion.js'
+import {brandDistance,brandBoxes,tempestZones,tempestDistance} from './kaizer-motion.js'
+import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
+import {spiritMarkers,spiritModels} from './spirit-visuals.js'
+import {insideFountain} from './fountain.js'
+import {crystalBreak,crystalCamera,crystalStart} from './crystal-break.js'
+import {dewVisuals} from './dew-visuals.js'
+import {dewRadius} from './dew.js'
+import {poseTower} from './tower-armor.js'
+import {towerProtection} from './tower-protection.js'
+import {towerHits} from './tower-hit.js'
+import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
+import {canvasStage} from './canvas-stage.js'
+import {fountains,fountainRadius} from './assets/terrain/fountain.js'
+import {visibleCoins} from './roaming.js'
+import {doubleDuration,splitElapsed} from './double-motion.js'
+import {prepareDouble,shadeDouble} from './wukong-double.js'
+import {launchPhase} from './control.js'
+import {updateDefeat} from './golem-death.js'
+import {globalImpact,aimWindow} from './global-aim.js'
+import {aimInset} from './aim-inset.js'
+import {airSupport} from './projectiles.js'
+import {targetMarker,targetRings} from './target-rings.js'
+import {attackIndicator,rangePose} from './attack-range.js'
+import {rangeAssets} from './range-layer.js'
+import {skillRing,skillIndicators} from './skill-indicators.js'
+import {levelEffects} from './level-up.js'
+import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
+import {staffRate,doubleRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
+import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
+import {lineupStage} from './lineup.js'
+import {mechTargets} from './liu-shan.js'
+import {stormTargets} from './xiao-qiao.js'
+import {heartTargets,dajiPoint} from './daji.js'
+import {overheadTimer} from './sun-clock.js'
+import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
+import {earwormTarget,tuneTarget} from './cai-yan.js'
+import {notePoint} from './note-trail.js'
+import {slingPoint} from './gao.js'
+import {timePoint,timePreview} from './sun-bin.js'
+import {glowSheet} from './glow-sheet.js'
+import {shieldTotal} from './kits.js'
+import {castPose} from './cast-motion.js'
+import {portalProgress} from './portal.js'
+import {reviveDelay} from './sanctuary.js'
+import {cloudPose} from './nimbus.js'
+import {devaraPose} from './devara-motion.js'
+import {judgmentPreview,thunderFist} from './devara.js'
+import {fieldLift,swingPose,attackClock,attackFraction} from './attack-motion.js'
+import {yingPose} from './ying-motion.js'
+import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
+import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
+import {overlordEffect} from './overlord-effect.js'
+import {dangerSources} from './river-attacks.js'
+import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
+import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
+import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
+import {shieldEffects,canvasShields} from './shield-effects.js'
+import {combatText} from './combat-text.js'
+import {formationInterval,formationWarning,formationEnd,volleyPose,openWings,readyTime} from './garuda-motion.js'
+import {thunderEffects} from './thunder-effects.js'
+import {arthurSprites} from './arthur-effects.js'
+import {slamSprites} from './lian-po-effects.js'
+import {spearEffects} from './spear-effects.js'
+import {flameEffects} from './flame-effects.js'
+import {chargeRange as dianReach} from './dian-wei.js'
+import {cleaveElapsed} from './dian-motion.js'
+import {slamPose} from './wuyan.js'
+import {hammerEffects} from './hammer-effects.js'
+import {cameraRig} from './camera.js'
+import {battleProjection,fitGroundLayer} from './battle-projection.js'
+import {battleCamera} from './assets/terrain/camera.js'
+import {splitFan,vortexBlade} from './fan.js'
+import {splitArrow} from './archer.js'
+import {repairRate,repairing,nextShotLabel,incomingDefense,defenseLight,defenseWarning} from './structures.js'
+import {lightBody,shadowStage} from './lighting.js'
+import {bindHurt,updateHurt} from './hurt.js'
+import {landing,arenaRadius} from './lu-bu.js'
+import {liveWaveSkins,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
+import {flashEffects} from './flash-effects.js'
+import {disruptEffects} from './disrupt-effects.js'
+import {pulseVisible} from './healing-effects.js'
+import {healTargets,smitePreview,areaTargets,disruptTarget,executeMarker} from './common.js'
+import {spearCount,spearForms} from './ying.js'
+import {oakTargets} from './consort-yu.js'
+import {chargeReach} from './arthur.js'
+import {castAreas,groundAim as loadGroundAim} from './ground-aim.js'
+import {afterglow,shape,burst} from './aim.js'
+import {minimap} from './minimap.js'
+import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
+import {oakPoint} from './oak-bolt.js'
+import {vaultPoint} from './vault-shot.js'
+import {controlParticles} from './control-particles.js'
+import {shadowWarnings,shadowCircle} from './shadow-warning.js'
+import {spearBadges} from './spear-will.js'
+import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
+import {autoPurchase} from './auto-purchase.js'
+import {brushStatus,inSight,visibleDouble} from './vision.js'
+import {bossName} from './river.js'
+import {landscape,surface,groundAspect} from './terrain.js'
+import * as T from './lib/three.module.min.js'
+import {fadeBody,lightUnit,bodyFactory,loadBody,loadActor,motion,animate,wingCast,hitReaction,layeredPose,registerVariation,setArmor} from './models.js'
+import {battleClips,legacyClips} from './battle-clips.js'
+import {art,dajiEffects,thunderClips} from './heroes.js'
+
+const colors=['#5ad5ff','#ff5c60']
+const tex=async key=>{
+  const map=await new T.TextureLoader().loadAsync('./assets/'+key+'.png')
+  map.colorSpace=T.SRGBColorSpace
+  return map
+}
+async function prop(key,skin=key){
+  const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(skin)])
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
+  g.setIndex(part.index)
+  g.computeVertexNormals()
+  return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+}
+
+export {crystalStart}
+
+export async function field(root,game,report=()=>{},heroProgress=()=>{}){
+  let hudObserver
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const layer=name=>root.querySelector(game.replay?'[data-layer="'+name+'"]':'#'+name)
+  const canvas=layer('world'),overlay=layer('overlay')
+  const hud=overlay.getContext('2d'),mini=layer('mini').getContext('2d')
+  const scene=new T.Scene(),models=new Map(),props={},portraits={}
+  const arrivals=new Map(),loadingPoses=new Map(),armor=[]
+  const quality=game.settings.quality
+  const hidden=new Set()
+  const frames=frameMotion(game,hidden),displayPoint=frames.point
+  const smoothWalk=()=>!reduced.matches&&quality!=='eco'&&game.winner==null
+  function captureStep(){
+    if(smoothWalk())frames.capture()
+  }
+  let travelTime=game.time
+  const stealth=shadowWarnings(game,reduced)
+  const will=spearBadges(game,reduced)
+  const drawShadow=game.player.hero.id===153&&shadowCircle(game)
+  const winter=game.heroes.some(u=>u.hero.id===152)
+  let renderer,drawShields
+  try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
+  const camera=renderer?new T.PerspectiveCamera(battleCamera.fov,1,.1,400):
+    new T.OrthographicCamera(-30,30,16,-16,.1,220)
+  // The ground layer shares the view's vanishing point. Keep text and
+  // pointer targets on the untransformed HUD, including in 3D replays.
+  const groundLayer=renderer&&document.createElement('canvas')
+  const ctx=groundLayer?groundLayer.getContext('2d'):hud
+  if(groundLayer){
+    groundLayer.dataset.layer='ground'
+    overlay.before(groundLayer)
+  }
+  let disposed=false,drawBreak,loading=0
+  const requested=new Set(),retried=new Set()
+  const skillScene=renderer?scene:new T.Scene()
+  if(!renderer)scene.add(skillScene)
+  let drawDisrupt
+  if(game.heroes.some(u=>u.common==='disrupt'))
+    disruptEffects(skillScene,game,tex).then(draw=>drawDisrupt=draw).catch(console.warn)
+  let protection,flowers,drawSpirits,drawTowerHit,drawPurchase
+  autoPurchase(hud,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
+  towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
+  spiritModels(game,scene,models).then(draw=>drawSpirits=draw).catch(console.warn)
+  dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
+  towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
+  const shadows=game.settings.shadows!==false&&quality!=='eco'
+  const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
+    import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows,arrivals))
+  const active=game.heroes.map(u=>u.hero)
+  const surfaces={canvas:!renderer},pools={}
+  // Equipment can freeze a target even without Wang Zhaojun.
+  function controlMaps(){
+    return ['ice',...(active.some(h=>h.id===117)?['stone']:[])].map(async key=>{
+      surfaces[key]=await controlTexture(key)
+    })
+  }
+  const rangeArt=rangeAssets(tex)
+  const guide=openingGuide(game)
+  const core=[
+    terrain,healthBars(game,reduced),glowSheet('volley'),glowSheet('lightning'),tex('frost'),
+    winter&&glowSheet('snow'),combatText(),controlParticles(),levelEffects(ctx,quality),groundReticles(renderer&&scene,tex),
+    game.heroes.some(u=>u.common==='flash')&&flashEffects(ctx),
+    active.some(h=>h.id===105)&&slamSprites(ctx,game,!!renderer),
+    !renderer&&active.some(h=>h.id===166)&&arthurSprites(ctx,game),
+    !renderer&&active.some(h=>h.id===193)&&Promise.all(['arc','burst'].map(key=>glowSheet('kaizer-'+key))),
+    targetRings(renderer&&scene,displayPoint),attackIndicator(renderer&&scene,tex,rangeArt),
+    skillIndicators(renderer&&scene,tex,rangeArt),loadGroundAim(renderer&&scene,tex,active,game.player),
+    !game.practice&&!game.replay&&laneGuide(scene,game,guide,tex).catch(console.warn)
+  ]
+  // A slow combat clip should not keep a ready rig out of the fountain.
+  // Stage movement first and promote the same bones when the full set arrives.
+  function openingActor(u){
+    if(loadingPoses.has(u))return loadingPoses.get(u)
+    const id=u.hero.id
+    const job=Promise.all([loadActor(id,quality,false),motion(id,'Idle'),motion(id,'Run')])
+      .then(([body,Idle,Run])=>{
+        body.clips={Idle,Run}
+        body.scale.multiplyScalar(1.25)
+        actorLighting(body)
+        if(!disposed){
+          arrivals.set(u,body)
+          scene.add(body)
+        }
+        return body
+      }).catch(error=>{
+        loadingPoses.delete(u)
+        throw error
+      })
+    loadingPoses.set(u,job)
+    return job
+  }
+  async function canvasEntry(){
+    core.push(...controlMaps().map(job=>job.catch(console.warn)))
+    const lineup=lineupStage(null)
+    // Reserve the first two slots for the opening scene, including the
+    // shared home structures. Finish this short queue even on a fast map
+    // load. Once play starts let visibility schedule the full combat sets.
+    const queue=[game.player,...game.heroes.filter(u=>u!==game.player)]
+    const team=game.player.team
+    const start=queue.filter(u=>u.team===team)
+    start.splice(1,0,game.bases[team],game.defenses.find(u=>u.team===team&&u.kind==='tower'))
+    async function next(){
+      while(start.length&&!disposed&&canvas.isConnected){
+        const unit=start.shift()
+        if(!unit)continue
+        if(!unit.hero){
+          await requestActor(unit,lineup)
+          continue
+        }
+        loading++
+        try{await openingActor(unit)}
+        catch(error){console.warn(error)}
+        finally{
+          loading--
+          // A paused replay can have both slots occupied by opening
+          // models on its first draw. Give combat rigs a turn on release.
+          if(!disposed)game.onReplayAsset?.()
+        }
+      }
+      while(queue.length&&!lineup.closed&&canvas.isConnected)await requestActor(queue.shift(),lineup)
+    }
+    next();next()
+    let done=0
+    const total=core.filter(Boolean).length
+    try{
+      return await Promise.all(core.map(async job=>{
+        const value=await job
+        if(job&&!lineup.closed)report(Math.floor(++done*100/total))
+        return value
+      }))
+    }finally{lineup.dispose()}
+  }
+  const [map,{drawHealth,bar,drawBadge,clearBars,pickBar,attributes},arrow,lightning,frost,snow,
+    drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing,
+    {drawAim,place:placeAreas},opening]=
+    await (renderer?Promise.all(core):canvasEntry())
+  const flat=renderer?null:map
+  if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
+  const lighting=shadows?shadowStage(scene,renderer,quality):null
+  const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null
+  const spear=active.some(h=>h.id===538)?spearEffects(ctx):null
+  const fire=active.some(h=>h.id===142)?flameEffects(ctx,elevation):null
+  for(const hero of active){
+    const img=new Image();img.src=art(hero);portraits[hero.id]=img
+  }
+  const meleeHit=new Image(),meleeCrit=new Image()
+  meleeHit.src='assets/melee-hit.png'
+  meleeCrit.src='assets/melee-crit.png'
+  const collisionIcon=new Image()
+  collisionIcon.src='assets/map-danger.png'
+  const [dangerZone,dangerRim,dangerHit]=['zone','rim','hit'].map(name=>{
+    const image=new Image()
+    image.src='assets/danger-'+name+'.png'
+    return image
+  })
+  const pulse=new Image(),note=new Image(),healBadge=new Image()
+  if(active.some(h=>h.id===184)){
+    pulse.src='assets/heal-pulse.png'
+    note.src='assets/earworm.png'
+    healBadge.src='assets/heal-badge.png'
+  }
+  const [blueShot,redShot,blueCharge,redCharge,blueImpact,redImpact]=[
+    'blue','red','charge-blue','charge-red','impact-blue','impact-red'
+  ].map(name=>{
+    const img=new Image()
+    img.src='assets/defense-'+name+'.png'
+    return img
+  })
+  const dagger=new Image()
+  if(active.some(h=>h.id===153))dagger.src='assets/shadow-dagger.png'
+  const hearts=active.some(h=>h.id===109)?dajiEffects.map(key=>{
+    const img=new Image()
+    img.src='assets/'+key+'.png'
+    return img
+  }):[]
+  const hammer=active.some(h=>h.id===117||h.id===114)&&hammerEffects(ctx)
+  const petals=new Image(),meteor=new Image(),fanIcon=new Image()
+  if(active.some(h=>h.id===106)){
+    petals.src='assets/petals.png'
+    meteor.src='assets/meteor.png'
+    if(!renderer)fanIcon.src='assets/skills/106-0.png'
+  }
+  const hourglass=new Image()
+  if(active.some(h=>h.id===118))hourglass.src='assets/hourglass.png'
+  const reviveIcon=new Image()
+  reviveIcon.src='assets/items/1337.png'
+  const recallRing=new Image()
+  if(!renderer)recallRing.src='assets/map-recall.png'
+  const dew=new Image()
+  dew.src='assets/skills/dew.png'
+  const radar=minimap(mini,map.image,game,portraits,frames.flight,reduced,guide)
+  let updateTerrain
+  const drawOverlord=overlordEffect(skillScene,game,displayPoint)
+  function actorLighting(body){
+    if(renderer)lightBody(body,quality)
+    else if(shadows)body.traverse(part=>{
+      if(part.isMesh&&!part.stormEffect&&!part.defeatLayer)part.castShadow=true
+    })
+  }
+  async function prepareMinions(id){
+    const rig=id==='tempest'?'vanguard':id
+    const [make,...entries]=await Promise.all([bodyFactory(id,false,quality!=='eco'),
+      ...laneClips(id).map(async k=>[k,await motion(rig,k)])])
+    const clips=Object.fromEntries(entries)
+    pools[id]={free:[],acquire(){
+      let body=this.free.pop()
+      if(!body){
+        body=make()
+        if(id.startsWith('archer'))body.arrow=splitArrow(body)
+        lightUnit(body,quality,!!renderer)
+        actorLighting(body)
+        if(renderer)bindHurt(body)
+      }
+      // Run includes the cannon carriage position absent from Idle.
+      // Clear every defeat channel before recycling a pooled skeleton.
+      else animate(body,clips.Run,0)
+      body.arrow?.()
+      body.clips=clips;body.last=null
+      return body
+    }}
+  }
+  async function prepareActor(u,lineup){
+    const id=u.buff||u.hero.id
+    const staged=!renderer&&u.hero&&u.team===game.player.team
+    const body=staged?await openingActor(u):await loadActor(id,quality,!!renderer)
+    body.clips??={}
+    if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
+    if(id===123)body.polearm=body.getObjectByName('Bip001 Prop1')
+    if(id===123||id===129||id===166)body.leapRoot=body.getObjectByName('Bip001')
+    if(id===114)body.mechHead=Object.values(body.bones).find(b=>b.name==='Bip001 Head')
+    const legacy=id===537?legacyClips:[]
+    const actions=u.buff?monsterClips(u):battleClips(u.hero)
+    // Count the loaded model, each required track and final scene setup.
+    // Optional idle variations and the card background never gate entry.
+    const total=2+actions.length+legacy.length
+    let done=0
+    const advance=()=>{if(lineup&&!lineup.closed&&u.hero)heroProgress(u,Math.floor(++done*100/total))}
+    advance()
+    if(legacy.length)body.legacyClips={}
+    await Promise.all([
+      ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
+      ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
+    ])
+    if(u.kind==='golem'){
+      // Float keys extra channels that running and stun clips leave untouched.
+      const {Stun,Run,Float}=body.clips
+      const run=new Set(Run.tracks.map(track=>track.join()))
+      registerVariation(body,{tracks:Stun.tracks.filter(track=>run.has(track.join()))},Float)
+    }
+    if(id==='bear'){
+      // The swipes and fall key 32 channels absent from the resting pose.
+      const {Idle,Atk1,Atk2,Dead}=body.clips
+      for(const clip of [Atk1,Atk2,Dead])registerVariation(body,Idle,clip)
+    }
+    if(!staged)body.scale.multiplyScalar(u===game.sprite?2:u.boss?(id==='storm'?.92:id==='overlord'?.86:1.4):u.wild?1.2:u.buff?1.5:1.25)
+    if(id===193){
+      body.blades=[body.normal,body.suit].map(vortexBlade)
+      skillScene.add(...body.blades)
+    }
+    if(id===106)body.releaseFan=splitFan(body)
+    if(id===167){
+      // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
+      const mount=new T.Group(),cloud=await prop('nimbus')
+      cloud.material.transparent=true
+      mount.position.set(.472,-.4,.022)
+      mount.rotation.y=Math.PI/4
+      mount.scale.set(.45,.5,.45)
+      cloud.position.set(-.75,.188,-.226)
+      cloud.quaternion.set(-.511239,-.511239,-.488502,.488502)
+      cloud.scale.set(2.791,3.258,3.143)
+      mount.add(cloud)
+      mount.visible=false
+      Object.values(body.bones).find(b=>b.name==='Pt_Cloud').add(mount)
+      body.staff=body.getObjectByName('Bip001 Prop1')
+      body.nimbus=mount
+      body.rider=body.getObjectByName('Bip001 Pelvis')
+    }
+    if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
+    if(id===167||id===153){
+      body.double=body.makeDouble()
+      body.double.scale.copy(body.scale)
+      body.double.visible=false
+      if(id===167)prepareDouble(body.double)
+      else{
+        actorLighting(body.double)
+        fadeBody(body.double,.48)
+        body.double.traverse(part=>{
+          if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
+        })
+      }
+      scene.add(body.double)
+    }
+    if(!staged)actorLighting(body)
+    if(renderer)bindHurt(body)
+    if(disposed)return
+    arrivals.delete(u)
+    loadingPoses.delete(u)
+    models.set(u,body);scene.add(body)
+    if(lineup&&!lineup.closed&&u.hero)lineup.show(heroProgress(u,100),body,id)
+    if(u===game.player&&hasFollowMe(id)&&!reduced.matches){
+      for(const name of ['FollowMe',greeting(id)])motion(id,name).then(clip=>{
+        if(disposed)return
+        body.clips[name]=clip
+        game.onReplayAsset?.()
+      }).catch(console.warn)
+    }
+    // Optional variations never hold up entry to a match.
+    if(u.hero&&!reduced.matches)for(const base of ['Idle','Run']){
+      for(const key of restClips(id,base))motion(id,key).then(clip=>{
+        body.clips[key]=clip
+      }).catch(console.warn)
+    }
+  }
+  async function prepareStructure(key,team){
+    if(key==='base'+team){
+      props[key]=await prop(key)
+      return
+    }
+    fetch('assets/tower-armor'+team+'.json').then(r=>r.json()).then(data=>{
+      armor[team]=data
+      if(!disposed)game.onReplayAsset?.()
+    }).catch(console.warn)
+    const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
+    tower.name=key
+    ruin.name='ruin'+team
+    tower.castShadow=ruin.castShadow=shadows
+    props[key]=new T.Group().add(tower,ruin)
+  }
+  // Limit downloads on devices without WebGL. Keep each icon or lane
+  // marker until the requested meshes and clips are ready.
+  function requestActor(u,lineup){
+    const building=u.kind==='tower'||u.kind==='base'
+    const key=building?u.kind+u.team:u.skin||u
+    if(loading>=2||requested.has(key))return
+    requested.add(key)
+    loading++
+    const job=building?prepareStructure(key,u.team):u.skin?prepareMinions(u.skin):prepareActor(u,lineup)
+    return job.catch(error=>{
+      // A staged hero's first combat request may begin on either side
+      // of match entry. Keep its walking rig and allow one visible retry.
+      if((lineup||arrivals.has(u))&&!retried.has(key)){
+        requested.delete(key)
+        retried.add(key)
+      }
+      console.warn(error)
+    }).finally(()=>{
+      loading--
+      if(!disposed)game.onReplayAsset?.()
+    })
+  }
+  const endingScene=new T.Group()
+  const endShot=renderer&&crystalCamera()
+  scene.add(endingScene)
+  const skills=battleSkills(skillScene,game,camera,!renderer,frames),fx=skills.fx
+  const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
+  let effectStage
+  function paintEffects(group){
+    effectStage??=canvasStage(quality)
+    effectStage.setSize(w,h)
+    ctx.save()
+    effectStage.render(group,camera,(layer,light,left,top,width,height)=>{
+      ctx.globalCompositeOperation=light?'lighter':'source-over'
+      if(group===endingScene)ctx.drawImage(layer,0,0,w,h)
+      else{
+        const sx=w/layer.width,sy=h/layer.height
+        ctx.drawImage(layer,left,top,width,height,left*sx,top*sy,width*sx,height*sy)
+      }
+    },group!==endingScene,undefined,group===skillScene?flat.actors.writeDepth:null)
+    ctx.restore()
+  }
+  async function prepareCrystal(team){
+    const id='crystal'+team
+    const [crystal,dead]=await Promise.all([loadBody(id),motion(id,'Dead')])
+    if(disposed)return
+    crystal.name=id
+    crystal.visible=false
+    crystal.scale.x=1
+    crystal.dead=dead
+    crystal.traverse(m=>{
+      if(!m.isMesh)return
+      m.material.map.wrapS=m.material.map.wrapT=T.RepeatWrapping
+      m.castShadow=!!lighting
+    })
+    props[id]=crystal
+    endingScene.add(crystal)
+  }
+  if(renderer){
+    const lineup=lineupStage(renderer)
+    const jobs=[
+      ...controlMaps(),
+      ...(game.replayWaveSkins??liveWaveSkins).map(prepareMinions),
+      landscape(scene,map,quality,!!lighting).then(update=>updateTerrain=update),
+      ...skills.preload(),
+      shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
+      ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
+      ...[...game.heroes,...game.camps,game.sprite,game.falcon,...game.bosses,game.storm].map(u=>prepareActor(u,lineup))
+    ]
+    let completed=0
+    try{
+      await Promise.all(jobs.map(async job=>{
+        await job
+        report(Math.floor(++completed*100/jobs.length))
+      }))
+    }catch(error){
+      dispose()
+      throw error
+    }finally{lineup.dispose()}
+  }
+  if(!renderer)skills.stream(()=>disposed).then(()=>{
+    if(!disposed)game.onReplayAsset?.()
+  })
+  // A slow or missing end sequence must never block play or the results.
+  if(!reduced.matches&&!game.replay){
+    for(const team of [0,1])prepareCrystal(team).catch(console.warn)
+    crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
+  }
+  const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
+  const inset=aimInset(layer('aimInset'),game,radar,bar,aspect,!!renderer)
+  const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
+  const rig=cameraRig()
+  const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
+  const hudElements=[...root.querySelectorAll('#portraits,#allies,#score,#summon,#portal,#vote,#announcement')]
+  let shopRight=0,shopBottom=0,strip,hudBounds=[],numberBounds=[],numberElements=[]
+  function measureHud(){
+    const shop=purchaseArea?.getBoundingClientRect()
+    shopRight=shop?.right||0
+    const shopIcon=shopButton?.getBoundingClientRect()
+    shopBottom=Math.max(shop?.bottom||0,shopIcon?.bottom||0)+5
+    // In landscape the effect row fills the gap between portraits and score.
+    const box=buffs?.getBoundingClientRect()
+    strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
+    hudBounds=hudElements.map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height)
+    const detail=root.querySelector('#announcement small')
+    if(detail)hudBounds.push(detail.getBoundingClientRect())
+    if(shop?.height)hudBounds.push(shop)
+    // Portrait effects float below the portraits. Allow bars on either side
+    // of that column, as well as above and below it.
+    if(w<=h&&box?.height)hudBounds.push({left:box.left-2,right:box.right+2,top:box.top-2,bottom:box.bottom+2})
+    // Reuse measured HUD rectangles. No layout reads on each damage tick.
+    numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>el.getBoundingClientRect())]
+      .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
+  }
+  const barWidth=()=>Math.max(48,Math.min(105,s*5))
+  // Both camera presets use the same projection for the scene, aim,
+  // screen picks, minimap bounds and overlay. Wheel zoom is temporary.
+  const defaultZoom=()=>game.settings.cameraElevation==='close'?battleCamera.zoom.default/battleCamera.zoom.min:1
+  let w,h,s,cx,cy,projection,magnification=defaultZoom()
+  function project(){
+    clearBars()
+    const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
+    s=scale*magnification
+    projection=battleProjection(w,h,s,!!renderer)
+    if(renderer)camera.aspect=w/h
+    else{
+      camera.right=w/2/s;camera.left=-camera.right;camera.top=h/2/s;camera.bottom=-camera.top
+    }
+    camera.updateProjectionMatrix()
+  }
+  function zoomBy(delta){
+    const next=delta===0?defaultZoom():Math.min(1.6,Math.max(1,magnification*Math.exp(-delta*.0015)))
+    if(next===magnification)return
+    magnification=next
+    project()
+  }
+  function resize(){
+    rig.reset()
+    w=root.clientWidth;h=root.clientHeight
+    if(!w||!h)return
+    measureHud()
+    const ratio=Math.min(devicePixelRatio,quality==='eco'?1:quality==='high'?2.5:1.75)
+    overlay.width=w*ratio;overlay.height=h*ratio;hud.setTransform(ratio,0,0,ratio,0,0)
+    project()
+    if(groundLayer)fitGroundLayer(ctx,w,h,ratio,projection)
+    renderer?.setPixelRatio(ratio);renderer?.setSize(w,h,false)
+  }
+  resize()
+  // The signal buttons mount after field loading, alongside the other input handlers.
+  function observeHud(){
+    numberElements=[...root.querySelectorAll('#mini,#directSignals,#shareSkill,#expandMap,#pause,#quick,#quickAlt,#dock')]
+    hudObserver=new ResizeObserver(measureHud)
+    for(const el of [purchaseArea,shopButton,purchaseArea?.parentElement,buffs,...hudElements,...numberElements])if(el)hudObserver.observe(el)
+    measureHud()
+  }
+  const player=game.player
+  const screen=(object,z=0)=>{
+    const p=displayPoint(object)
+    return projection.plane(p.x-cx,p.y-cy,z)
+  }
+  const hudPoint=(object,z=0)=>{
+    const p=displayPoint(object)
+    return projection.project(p.x-cx,p.y-cy,z)
+  }
+  function ring(x,y,r,color,thick=1.5){
+    ctx.beginPath();ctx.ellipse(x,y,r,r*aspect,0,0,Math.PI*2)
+    ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+  }
+  const spirits=spiritMarkers(game,hud,hudPoint,ring,radar.icons,tex,screen)
+  const pickSpirit=(x,y)=>spirits.pick(x,y,s)
+  const incomingPose=threatPoses()
+  const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
+  function drawDefenses(t){
+    const incoming=incomingDefense(game.shots,player)
+    const pose=incomingPose(player,incoming,t,reduced.matches)
+    const [px,py]=hudPoint(player)
+    let threats=0
+    const labels=[]
+    function warning(...args){labels.push(args)}
+    function drawLabel(label,row,urgent=false){
+      const ctx=hud
+      if(px<0||px>w||py<0||py>h)return
+      const size=Math.min(16,Math.max(12,s*.65))
+      ctx.save()
+      ctx.font='bold '+size+'px HoK';ctx.textAlign='center'
+      const icon=urgent?size+6:0
+      const margin=(ctx.measureText(label).width+icon)/2+8
+      const right=w>h&&py>h*.36?w-Math.min(176,w*.24):w
+      const x=Math.max(margin,Math.min(right-margin,px))
+      const y=py+2*s*aspect+size+row*(size+4)
+      if(y<=h-8||!row){
+        const bottom=Math.min(h-8,y)
+        if(urgent){
+          const side=icon*pose.scale,pad=(icon-side)/2
+          bar(ctx,'Battle_Hatred',x-margin+7+pad+pose.dx,bottom-size-1+pad+pose.dy,side,side)
+        }
+        ctx.lineWidth=3;ctx.strokeStyle='#230b10';ctx.fillStyle=urgent?'#ffdf82':'#ffb399'
+        ctx.strokeText(label,x+icon/2,bottom)
+        ctx.fillText(label,x+icon/2,bottom)
+      }
+      ctx.restore()
+    }
+    const spring=fountains[1-player.team]
+    if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=fountainRadius+5){
+      const [x,y]=screen(spring)
+      ring(x,y,fountainRadius*s,rangeColors.locked,2)
+      if(!incoming){warning('Enemy fountain',threats);threats++}
+    }
+    for(const d of game.defenses){
+      const light=defenseLight(d,t,!!fx.towers)
+      if(light&&!reduced.matches&&inSight(game,d,player.team)){
+        const glow=d.team===player.team?blueCharge:redCharge
+        if(glow.naturalWidth){
+          const [x,y]=screen(d,3),size=s*(1.8+2.6*light)
+          ctx.save()
+          ctx.globalAlpha=light
+          ctx.drawImage(glow,x-size/2,y-size/2,size,size)
+          ctx.restore()
+        }
+      }
+      const state=defenseWarning(d,player,t)
+      if(!state)continue
+      const [x,y]=screen(d)
+      const locked=state==='locked'
+      ctx.save()
+      ctx.globalAlpha*=rangeOpacity(d,player)
+      ring(x,y,d.range*s,rangeColors[state],locked?3:1.5)
+      ctx.restore()
+      if(!locked&&state!=='distracted')continue
+      const [px,py]=screen(d.focus)
+      ctx.save()
+      ctx.beginPath();ctx.moveTo(...screen(d,3));ctx.lineTo(px,py)
+      ctx.strokeStyle=locked?'#ff4e42bb':'#70eea788'
+      ctx.lineWidth=locked?2:1.5
+      ctx.stroke()
+      if(!locked){
+        ring(px,py,s*(d.focus.hero?1.9:1.1),rangeColors[state],2)
+        ctx.restore()
+        continue
+      }
+      const label=(d.kind==='base'?'Crystal':'Tower')+' · '+nextShotLabel(d)
+      warning(label,threats+(incoming?1:0))
+      ctx.restore()
+      threats++
+    }
+    if(incoming)warning(incoming,0,true)
+    return ()=>{for(const args of labels)drawLabel(...args)}
+  }
+  function petal(x,y,k,size,angle){
+    if(!petals.naturalWidth)return
+    ctx.save()
+    ctx.translate(x,y);ctx.rotate(angle)
+    ctx.drawImage(petals,(k%4)*32,(k>>2)*32,32,32,-size/2,-size/2,size,size)
+    ctx.restore()
+  }
+  function drawShaft(p,dx,dy,scale,triple=false,height=1.4,rise=rangedRise(p)){
+    const frame=6+Math.floor(game.time*24)%5
+    ctx.save()
+    ctx.translate(...screen(p,height))
+    ctx.rotate(Math.atan2(dy*aspect-rise*tilt,dx))
+    ctx.globalCompositeOperation='lighter'
+    const spread=triple?Math.min(.53*scale,Math.hypot(dx,dy)*.24*s,p.travel*.42*s):0
+    for(let i=triple?-1:0;i<=(triple?1:0);i++){
+      ctx.drawImage(arrow,64*(frame%4),64*Math.floor(frame/4),64,64,
+        -scale*1.45,i*spread-.45*scale,scale*2,scale*.9)
+    }
+    ctx.restore()
+  }
+  function healingZone(u,t){
+    const [x,y]=screen(u)
+    const ally=u.team===player.team
+    const edge=ally?'#7effce':'#ff887b'
+    ctx.save()
+    function zone(end,radius,interval){
+      if(!(end>t))return
+      const r=radius*s
+      ctx.globalAlpha=.7
+      ring(x,y,r,edge,1.6)
+      if(!fx.song&&pulse.naturalWidth){
+        const phase=((end-t)/interval)%1
+        const d=r*(1-.32*phase)*128/90
+        ctx.globalAlpha=.55+.35*phase
+        ctx.drawImage(pulse,x-d,y-d*aspect,2*d,2*d*aspect)
+      }
+    }
+    zone(u.songEnd,hymnRadius,hymnInterval)
+    zone(u.tuneEnd,tuneRadius,tuneInterval)
+    const target=u.recipient
+    if(u.tuneEnd>t&&target?.wardEnd>t&&!hidden.has(target)){
+      const [tx,ty]=screen(target)
+      ring(tx,ty,2.2*s,ally?'#ffe09c':edge,3)
+      if(!fx.song&&target!==u&&note.naturalWidth){
+        const progress=Math.min(1,(t-u.tunePulse)/tuneInterval)
+        const x1=x+(tx-x)*progress,y1=y+(ty-y)*progress-s*1.3
+        ctx.drawImage(note,x1-s,y1-s,2*s,2*s)
+      }
+    }
+    ctx.restore()
+  }
+  function timeZone(center,radius,color,until,duration){
+    const point=screen(center),[x,y]=point
+    const remaining=Math.max(0,until-game.time)
+    const size=Math.max(18,Math.min(32,s*1.7))
+    ctx.save()
+    ctx.globalAlpha=.38
+    drawAim(ctx,point,s,aspect,{kind:'self',reach:radius},null,center)
+    ctx.globalAlpha=.85
+    ring(x,y,s*radius,color,2)
+    if(!fx.time)ring(x,y,s*radius*remaining/duration,color,3)
+    ctx.globalAlpha=1
+    if(x<0||x>w||y<0||y>h)return ctx.restore()
+    const bottom=Math.min(h-size/2,y+s*radius*aspect+size*.3)
+    const labelX=Math.max(size+3,Math.min(w-size*1.4,x))
+    if(hourglass.naturalWidth)ctx.drawImage(hourglass,labelX-size-3,bottom-size/2,size,size)
+    ctx.fillStyle='white';ctx.textAlign='left'
+    ctx.font='bold '+Math.max(12,size*.55)+'px HoK'
+    ctx.shadowColor='#081327';ctx.shadowBlur=4
+    const label=remaining.toFixed(1)+'s'
+    ctx.strokeStyle='#081327';ctx.lineWidth=3
+    ctx.strokeText(label,labelX,bottom+5)
+    ctx.fillText(label,labelX,bottom+5)
+    ctx.restore()
+  }
+  function elevation(u,t){
+    if(u.nimbus)return 2*Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
+    if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/vaultDuration)
+    if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*launchPhase(u,t))
+    return 0
+  }
+  const groundDelta=(x,y)=>({x:x/s,y:y/(s*aspect)})
+  const cameraCenter=()=>({x:cx,y:cy})
+  function positionCamera(dt,mouse,assist,remainder){
+    travelTime=frames.prepare(remainder,smoothWalk())
+    const viewport={width:w/s,height:h/(s*aspect),portrait:w<h}
+    // Match the left extent of Battle_bgHp, including its minimum scale.
+    // Measure the slot, so buying an item never moves the aim origin.
+    if(!viewport.portrait&&shopRight)
+      viewport.leftClearance=(shopRight+149*Math.max(.32,barWidth()/186)+6)/s
+    const pointer=mouse&&projection.offset(...mouse)
+    const center=rig.frame(player,game.input,viewport,dt,assist,pointer,displayPoint)
+    cx=center.x;cy=center.y
+    game.audioView={x:cx,y:cy,halfWidth:viewport.width/2}
+  }
+  function poseActors(t,visible){
+    for(const [u,m] of arrivals){
+      m.visible=u.hp>0&&!hidden.has(u)&&visible(u)
+      if(!m.visible)continue
+      const p=displayPoint(u),action=u.moving?'Run':'Idle'
+      m.position.set(p.x,fieldLift+elevation(u,t),p.y)
+      m.rotation.y=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
+      if(m.last!==action){m.last=action;m.since=t}
+      const elapsed=groundRun(u,action)?runSeconds(u,p.runDistance):t-(u.replayStrideAt??m.since)
+      animate(m,m.clips[action],elapsed)
+    }
+    for(const [u,m] of models){
+      if(m.blades){
+        const b=u.blade,show=b?.x!=null&&visible(b)&&inSight(game,b,player.team)
+        m.blades[0].updateFlight(b,t,show&&!b.armored)
+        m.blades[1].updateFlight(b,t,show&&b.armored)
+      }
+      m.releaseFan?.(u.fan?.x!=null)
+      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+      m.wasTracing=u.traceUntil>t
+      if(m.double){
+        const d=u.double,clone=m.double
+        clone.visible=visibleDouble(game,u,player.team)&&visible(d)
+        if(clone.visible){
+          clone.position.set(d.x,.08,d.y)
+          clone.rotation.y=Math.atan2(d.v.x,d.v.y)
+          const clip=m.clips.Atk5||(d.execute?m.clips.DoubleExecute:m.clips.DoubleStrike)
+          const age=(m.clips.Atk5?t:frames.flight.time)-d.start
+          const elapsed=m.clips.Atk5?splitElapsed(clip,age):
+            d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*doubleRate
+          animate(clone,clip,elapsed,false,true)
+          if(clone.doubleMaterial)shadeDouble(clone,age,d.execute)
+        }
+      }
+      if(u.boss&&!u.hp)m.visible=false
+      if(u.kind!=='minion'||u.hp&&visible(u))continue
+      releaseSurface(m)
+      updateHurt(m,u,t,true)
+      // Only retain an already visible body. The simulation removes the
+      // defeated unit immediately, independently of the renderer pool.
+      if(!u.hp&&m.visible&&u.defeat?.visible&&visible(u)){
+        const age=t-u.defeat.at,clip=m.clips.Dead
+        if(age<=(clip.rows.length-1)/clip.rate){
+          m.last='Dead'
+          m.position.set(u.x,.08,u.y)
+          animate(m,clip,age,false,true)
+          m.arrow?.()
+          continue
+        }
+      }
+      m.visible=false;models.delete(u)
+      pools[u.skin].free.push(m)
+    }
+    for(const u of game.units){
+      let m=models.get(u)
+      // A kill late in a tick can leave a minion in units for one more frame.
+      if(u.kind==='minion'&&!u.hp)continue
+      if((flat||u.skin)&&!m&&!pools[u.skin]&&!props[u.kind+u.team]){
+        // The health-based visibility set excludes untargetable arrivals.
+        // Stream at the spawn point, even after a kill away from camp.
+        if((u.boss||u.campArrival)&&!u.hp){
+          const site=u.campArrival?(campEntering(u,t)?u.spawn:null):
+            riverEntrance(u,t)?arrivingSite(u):
+            u.departedAt!=null&&!reduced.matches&&t-u.departedAt<=61/30?u:null
+          if(site&&visible(site)&&inSight(game,site,player.team))requestActor(u)
+        }else if(visible(u)&&(!hidden.has(u)||u.kind==='tower'))requestActor(u)
+        continue
+      }
+      if(u.buff){
+        const sprite=u===game.sprite
+        const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
+        const leaving=!reduced.matches&&departing(u,t,m.clips)
+        const site=born&&u.boss?arrivingSite(u):null
+        const point=site||(born?u.spawn:u)
+        m.visible=visible(point)&&(born||leaving?inSight(game,point,player.team):
+          u.hp?!hidden.has(u):!!u.defeat?.visible)
+        if(!m.visible)continue
+        updateHurt(m,u,t,reduced.matches)
+        if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark||born&&u.deadUntil===shadowSpawn
+        const pose=monsterPose(u,t,m.clips,born)
+        if(!pose){m.visible=false;continue}
+        const [name,age,once]=pose
+        // Rise_idle carries a -0.29829 vertical offset on a double-size rig.
+        m.position.set(point.x,sprite&&name!=='Dead' ? .08+2*.29829 : .08,point.y)
+        if(u.hp)m.position.y+=elevation(u,t)
+        if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
+        if(holdSurface(m,u,t,surfaces))continue
+        const facing=site?.face||born&&u.homeFace||u.face
+        m.rotation.y=Math.atan2(facing.x,facing.y)
+        m.last=name
+        if(m.scrollSmoke)m.scrollSmoke(reduced.matches?0:t*.1)
+        animate(m,m.clips[name],age,false,once)
+        hitReaction(m,u,t,reduced.matches)
+        continue
+      }
+      const defeat=!u.hp&&u.defeat
+      if(u.hero&&m&&(!m.visible||u.moonUntil>t||u.frozen>t||u.petrifiedUntil>t))m.stride=null
+      if(hidden.has(u)&&!defeat?.visible&&u.kind!=='tower'){if(m)m.visible=false;continue}
+      if(!m){
+        if(!visible(u))continue
+        m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
+        if(renderer&&!u.skin)bindHurt(m,true)
+        if(!u.skin)m.castShadow=shadows
+        if(u.vanguard){
+          const scale=u.shadowVanguard?1.4:1
+          m.scale.set(-scale,scale,scale)
+        }
+        models.set(u,m)
+        if(!m.parent)scene.add(m)
+      }
+      m.visible=visible(u)
+      if(!m.visible)continue
+      updateHurt(m,u,t,reduced.matches||(!u.skin&&!u.hero&&!inSight(game,u,player.team)))
+      const ground=displayPoint(u)
+      m.position.set(ground.x,u.flight?1.2:fieldLift,ground.y)
+      if(!u.nimbus&&!u.leap)m.position.y+=elevation(u,t)
+      if(u.skin&&holdSurface(m,u,t,surfaces))continue
+      const facing=u.claw?.face||u.mechSpin?.face||u.hurricane?.face||(u.volley?.end>t?u.volley.direction:u.face)
+      if(!u.hero)m.rotation.y=Math.atan2(facing.x,facing.y)
+      if(u.kind==='tower'){
+        // PVP_16 points the front of each static tower along local +X.
+        // Converting Unity Z to the screen's south axis reverses yaw.
+        m.rotation.y=-u.yaw
+        poseTower(m,u,t,armor[u.team],reduced.matches)
+      }
+      if(u.skin){
+        const name=laneAction(u,t,m.clips),clip=m.clips[name]
+        if(m.last!==name){m.last=name;m.since=t}
+        if(u.squad&&(name==='Run'||name==='Run2')){
+          const {seconds,weight,fastSeconds}=laneStride(u,m.clips,ground.runDistance)
+          m.arrow?.()
+          m.rotation.y=u.runYaw??m.rotation.y
+          if(weight<1)animate(m,m.clips.Run,seconds)
+          if(weight>0)animate(m,m.clips.Run2,fastSeconds,false,false,weight)
+        }else{
+          const length=(clip.rows.length-1)/clip.rate
+          const swing=name.startsWith('Atk')
+          const age=swing?length*laneAttackFraction(u,t):
+            name==='Born'?length*(t-u.spawnedAt)/1.2:t-m.since
+          animate(m,clip,age,false,swing||name==='Born')
+          if(m.arrow)m.arrow(swing&&(u.drawingArrow??!!u.windup),swing?age*clip.rate:0)
+        }
+        hitReaction(m,u,t,reduced.matches)
+        continue
+      }
+      if(u.hero&&u.moonUntil>t){
+        // Hold the current APK pose. Clone materials so other models keep their own tint.
+        if(!m.moonMaterials){
+          m.moonMaterials=new Map()
+          m.traverse(part=>{
+            if(!part.isMesh||part.isOutline||!part.material.color)return
+            m.moonMaterials.set(part,part.material)
+            part.material=part.material.clone()
+            part.material.color.setRGB(2.5,1.55,.36)
+            part.material.emissive?.setRGB(.6,.26,.015)
+          })
+        }
+        continue
+      }
+      if(m.moonMaterials){
+        for(const [part,original] of m.moonMaterials){
+          part.material.dispose()
+          part.material=original
+        }
+        m.moonMaterials=null
+      }
+      if(u.hero){
+        if(holdSurface(m,u,t,surfaces))continue
+        m.rotation.y=Math.atan2(facing.x,facing.y)
+      }
+      if(m.clips){
+        const stunned=m.clips.Stun&&u.stun>t
+        const attacking=t<u.busy||t<u.swingMotion?.poseEnd&&u.action===u.swingMotion.action
+        let a=defeat?'Dead':stunned?'Stun':attacking?u.action:u.moving?'Run':'Idle'
+        if(u.hero?.id===142&&!defeat&&!stunned){
+          if(u.beam>t)a=t-u.beamStart<beamOpening?'Spell3_1':'Spell3_2'
+          else if(a==='Idle'&&t-(u.beam||u.beamEnd)<beamEnding)a='Spell3_3'
+        }
+        if(m.mechHead&&!defeat&&!stunned){
+          if(u.mechJump)a='Spell1_atk'
+          else if(u.claw)a='Spell2'
+          else if(u.mechSpin&&!(u.busy>t&&a!=='Spell3'))a='Spell3'
+        }
+        if(u.hurricane&&!defeat&&!stunned)a='Spell3'
+        if(u.leap&&!defeat&&!stunned)a='Spell2_2'
+        if(!defeat&&!stunned&&u.chargingAt!=null)a='Spell2_Run01'
+        if(u.hero?.id===105&&!defeat&&!stunned){
+          if(u.tremor)a='Spell3_Suit'
+          else if(u.ramHits===2&&(a==='Run'||a==='Idle'))a+='_Suit'
+        }
+        if(u.hero?.id===193){
+          const armored=defeat?defeat.armored:u.armorUntil>t
+          setArmor(m,armored,defeat||reduced.matches?undefined:8-(u.armorUntil-t))
+          // A form change swaps the plates immediately. Keep the original
+          // weapon track through contact, then blend into the current stance.
+          const suitMotion=u.swingMotion&&a===u.swingMotion.action?u.swingMotion.swordArmor:armored
+          if(suitMotion&&m.clips[a+'_Suit'])a+='_Suit'
+        }
+        // Devara's two forms have different hand bindings and clip lengths.
+        // Use the one that queued the attack through the release frame.
+        const strike=m.legacyClips&&u.swingMotion
+        const releasing=strike?.legacy!=null&&strike.action===a&&(t<strike.contact||t===strike.fired)
+        const judgment=a==='Spell2'&&u.thunderCast?.action===a
+        const legacy=defeat?defeat.legacy:releasing?strike.legacy:judgment?u.thunderCast.legacy:u.legacyUntil>t
+        const volley=u.hero?.id===110&&volleyPose(u,a,t)
+        const wings=volley?openWings(volley.name,volley.elapsed):!defeat&&!stunned&&u.volley?.end>t
+        if(u.hero?.id===110)a=glideAction(m,a,t)
+        const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
+        const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
+        const projectedCast=u.hero?.id===193&&u.action!=='Spell3'||u.hero?.id===166&&u.action==='Spell3'||u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
+          u.hero?.id===105||u.hero?.id===174&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
+          (u.hero?.id===169||u.hero?.id===174)&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
+          u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
+        const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
+          u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
+        const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
+        const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
+          m.legacyClips?devaraPose(u,m,a,a==='Spell2'?frames.flight.time:t,legacy,ground.runDistance):
+          u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time,ground.runDistance):
+          castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
+        if(m.nimbus)m.nimbus.visible=!!pose?.visible
+        if(pose){
+          a=pose.name
+          m.rotation.y=pose.yaw??m.rotation.y
+        }
+        if(m.last!==a||legacy!==m.activeForm){m.last=a;m.since=pose?.since??t;m.activeForm=legacy}
+        const clip=(legacy?m.legacyClips:m.clips)[a]
+        let elapsed=t-(defeat?defeat.at:m.since)
+        if(game.replay&&attacking&&!stunned&&!defeat&&u.actionStart!=null)elapsed=t-u.actionStart
+        if(neutral&&!pose)elapsed=Math.max(0,travelTime-(u.replayStrideAt??m.since))
+        if(u.hero?.id===153&&a.startsWith('Spell3_')&&clip){
+          const age=frames.flight.time-u.busy+gaoRecovery[2]
+          elapsed=a==='Spell3_1'?gaoCastElapsed(2,age,clip):gaoCastElapsed(3,age-strikeLaunch,clip)
+        }
+        if(u.mechJump&&a==='Spell1_atk'&&clip)elapsed=mechPose(a,castTime-u.mechJump.start,clip)
+        if(u.claw&&a==='Spell2'&&clip)elapsed=mechPose(a,castTime-u.claw.start,clip)
+        if(u.mechSpin&&a==='Spell3')elapsed=castTime-u.mechSpin.start
+        if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
+        if(u.quake&&a==='Spell2'&&clip)elapsed=slamPose(castTime-u.quake.start,clip)
+        if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*(clip.rows.length-1)/clip.rate/beamOpening
+        if(u.hero?.id===142&&a==='Spell3_2')elapsed=beamPose(t-u.beamStart,(clip.rows.length-1)/clip.rate)
+        if(u.hero?.id===142&&a==='Spell3_3')elapsed=(t-(u.beam||u.beamEnd))*(clip.rows.length-1)/clip.rate/beamEnding
+        if(u.hero?.id===129&&a==='Spell3')elapsed=t-u.dianStart
+        if(u.hero?.id===129&&u.swingMotion?.action===a&&(a==='Spell1'||a==='Spell4'))
+          elapsed=cleaveElapsed(castTime-u.attackAt,u.busy-u.attackAt,clip,a==='Spell4')
+        if(groundRun(u,a,legacy)){
+          elapsed=runSeconds(u,ground.runDistance,a)
+          m.rotation.y=u.runYaw??m.rotation.y
+        }
+        if(a==='Atk3'&&u.swingMotion?.strafe!=null){
+          elapsed=strafeFrame(u,t,frames.flight.time)/clip.rate
+        }else if(u.hero&&u.attackAt!=null&&(m.legacyClips&&thunderClips.includes(a)||/^Atk(?:[1234](_Suit)?|_Suit)$/.test(a)||m.blades&&a.startsWith('Spell2_1'))){
+          const clock=u.tempestDash?Math.min(frames.flight.time,u.tempestDash.end):attackClock(u,t,frames.flight.time)
+          const fraction=attackFraction(u,clock)
+          elapsed=Math.min(.999,fraction)*(clip.rows.length-1)/clip.rate
+        }
+        if(a.startsWith('Atk4_')&&u.hero?.id===167){
+          // The dash can finish between ticks. Hold frame 11 for the
+          // impact, including point-blank strikes with no dash at all.
+          elapsed=(attackClock(u,t,frames.flight.time)-u.attackAt)*staffRate
+        }
+        if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
+        if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
+        const weight=u.hero?strideWeight(m,a,clip,travelTime,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
+          !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
+        if(wings&&!volley)wingCast(m,m.clips.Spell3_2,t-u.volley.start-readyTime,clip,pose?.elapsed??elapsed)
+        else if(pose?.weight!=null)layeredPose(m,m.clips[pose.base||'Idle'],clip,pose)
+        else animate(m,clip,pose?.elapsed??elapsed,legacy||wings,!!defeat||!!pose?.once||
+          !!(m.legacyClips&&pose)||a==='Atk3'&&u.swingMotion?.strafe!=null,weight)
+        if(m.dashRoot&&a.startsWith('Spell2_1'))groundTempest(m.dashRoot.position,elapsed*clip.rate,a.endsWith('_Suit'))
+        if(u.swingMotion&&!pose&&!defeat&&!stunned){
+          const swing=swingPose(u,a,t,legacy,ground.runDistance)
+          if(swing){
+            m.rotation.y=swing.yaw
+            if(swing.weight){
+              const base=(legacy?m.legacyClips:m.clips)[swing.base]
+              animate(m,base,swing.elapsed,legacy||wings,false,swing.weight,true)
+              // Carry the hover cycle across the end of the attack lock.
+              if(swing.weight===1){m.last=swing.base;m.since=u.swingMotion.step}
+            }
+          }
+        }
+        // Compress only the excess height so the apex clears the HUD.
+        if(m.leapRoot&&(a==='Spell3_1'||a==='Spell3')){
+          const root=m.leapRoot.position
+          if(root.y>1)root.y=1+(root.y-1)*.55
+        }
+      }
+    }
+  }
+  function render(ending){
+    clearBars()
+    const t=game.time
+    if(ending!=null){
+      const base=game.bases[1-game.winner]
+      if(renderer){
+        cx=base.x
+        cy=base.y
+      }else{
+        const zoom=1-Math.pow(1-Math.min(1,ending/1.15),3)
+        const close=Math.min(w,h)/s/12
+        const wide=Math.min(close,Math.max(1,w/s/24,h/s/aspect/28))
+        camera.zoom=wide+zoom*(close-wide)
+        // Keep the terrain edge outside the shot in both orientations.
+        const halfX=w/(2*s*camera.zoom),halfY=h/(2*s*aspect*camera.zoom)
+        cx=Math.max(halfX,Math.min(100-halfX,base.x))
+        cy=Math.max(halfY,Math.min(100-halfY,base.y-1.3))
+        camera.updateProjectionMatrix()
+      }
+      const crystal=props['crystal'+base.team]
+      crystal.visible=true
+      crystal.position.set(base.x,.08,base.y)
+      crystal.rotation.y=Math.atan2(base.face.x,base.face.y)
+      // The break occurs at frame 150. Enter during the last second of wind-up.
+      animate(crystal,crystal.dead,crystalStart+ending,false,true)
+    }
+    const lock=game.lockedTarget()
+    hidden.clear()
+    for(const u of game.units)if(!u.hp||game.concealed(u,player.team))hidden.add(u)
+    const longShot=globalImpact(game,hidden)
+    const impact=longShot||judgmentPreview(game,hidden)
+    const marker=targetMarker(game,lock,impact?.target)
+    hud.clearRect(0,0,w,h)
+    if(groundLayer){
+      ctx.save()
+      ctx.resetTransform()
+      ctx.clearRect(0,0,groundLayer.width,groundLayer.height)
+      ctx.restore()
+    }
+    camera.position.set(cx,projection.distance*aspect,cy+projection.distance*tilt)
+    camera.lookAt(cx,0,cy)
+    const shot=ending!=null&&endShot&&endShot(game.bases[1-game.winner],w,h,ending)
+    if(ending!=null)drawBreak?.(game.bases[1-game.winner],shot||camera,ending)
+    lighting?.follow(cx,cy)
+    const onScreen=u=>{
+      const [x,y]=hudPoint(u)
+      return x>=0&&x<w&&y>=0&&y<h
+    }
+    const detail=aimWindow(game,hidden,longShot,onScreen)
+    if(ending==null)radar.prepareFog()
+    inset.begin(detail)
+    // Preserve margin for tall units and moving effects at both edges.
+    const [north,east,south]=projection.bounds
+    const visible=u=>(Math.abs(u.x-cx)<east.x+6&&u.y>cy+north.y-9&&u.y<cy+south.y+9)||!!detail&&inset.contains(u)
+    frames.project(visible)
+    poseActors(t,visible)
+    for(const [u,fan] of frames.flight.fans){
+      const body=models.get(u)
+      if(!fan.catch||hidden.has(u)||!body?.visible)continue
+      const handle=body.getObjectByName('Bip001 Prop1')
+      const hand=handle.getWorldPosition(new T.Vector3())
+      fan.x+=(hand.x-fan.x)*fan.catch
+      fan.y+=(hand.z-fan.y)*fan.catch
+      fan.height+=(hand.y-fan.height)*fan.catch
+    }
+    targets.place(marker,hidden,visible,ending==null&&player,shieldTotal(player,t)>0||player.veil>0,
+      ending==null&&game.input.spectator)
+    const range=rangePose(game)
+    const indicator=!impact&&skillRing(game)
+    const areas=!impact&&castAreas(game,displayPoint)
+    if(renderer)placeAreas(areas)
+    if(renderer)drawSkillRing(indicator,displayPoint(player),reduced.matches)
+    if(renderer)drawAttackRange(range,displayPoint(player))
+    const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
+    const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
+    flowers?.update(visible,reduced.matches,ending)
+    if(opening)opening.update(reduced.matches,ending)
+    drawSpirits?.(visible,reduced.matches,ending)
+    if(renderer||ending==null)skills.draw(hidden,visible,models,reduced.matches,aspect)
+    if(renderer||ending==null)drawOverlord(hidden,visible,reduced.matches)
+    drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)
+    if(renderer){
+      if(ending==null)protection?.draw(hidden,visible,reduced.matches)
+      else protection?.hide()
+      drawShields(hidden,visible,reduced.matches)
+      reticles.place(markerFrame,displayPoint(player))
+      updateTerrain?.(t,game.heroes,hidden,visible,reduced.matches)
+      if(shot){
+        renderer.render(scene,shot)
+        return
+      }
+      inset.world(renderer,scene,longShot)
+      renderer.render(scene,camera)
+    }else{
+      const [x,y]=screen({x:0,y:0})
+      if(ending!=null){
+        ctx.save()
+        ctx.translate(w/2,h/2)
+        ctx.scale(camera.zoom,camera.zoom)
+        ctx.translate(-w/2,-h/2)
+      }
+      inset.terrain(flat,models,targets.paint)
+      flat.draw(ctx,x,y,s,aspect)
+      flat.actors.shade?.(ctx,models,screen,s,t,w,h)
+      if(opening&&opening.group.visible)paintEffects(opening.group)
+      flowers?.paint(ctx,screen,s)
+      drawAttackRange(range,displayPoint(player),ctx,screen,s,aspect)
+      drawSkillRing(indicator,displayPoint(player),reduced.matches,ctx,screen,s,aspect)
+      placeAreas(areas,ctx,screen,s,aspect)
+      targets.paint(ctx,screen,s,aspect)
+      if(markerFrame)reticles.paint(markerFrame,ctx,screen(player),s,aspect)
+      flat.actors.paint(ctx,models,screen,s,t)
+      if(ending==null&&skillScene.children.some(visiblePart))paintEffects(skillScene)
+      if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
+      if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
+      if(ending!=null){
+        ctx.restore()
+        paintEffects(endingScene)
+        return
+      }
+    }
+    const [left,top]=screen({x:0,y:0})
+    radar.draw(ctx,left,top,100*s,100*s*aspect)
+    inset.finish(hidden,longShot)
+    for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
+    for(const u of game.heroes){
+      const fan=frames.flight.fans.get(u)
+      if(fan&&!fx.qiao&&fanIcon.naturalWidth){
+        const [x,y]=screen(fan,fan.height)
+        ctx.drawImage(fanIcon,x-s,y-s,s*2,s*2)
+      }
+      if(u.meteorUntil>t&&!hidden.has(u)){
+        const [x,y]=screen(u),r=shape(u.hero,2).reach*s
+        ring(x,y,r,'#ff94da88',1.5)
+        for(let k=0;k<16;k++){
+          const angle=t*.85+k*Math.PI/8
+          petal(x+Math.cos(angle)*r,y+Math.sin(angle)*r*aspect,k,.6*s,angle*4)
+        }
+      }
+    }
+    for(const boss of dangerSources(game)){
+      const zone=boss.impact
+      if(!boss.hp||!zone||t>=zone.at+.3||!inSight(game,zone,player.team))continue
+      const [x,y]=screen(zone),r=zone.radius*s
+      const start=zone.last&&!zone.hit?zone.last:boss.spellAt
+      const progress=Math.max(0,Math.min(1,(t-start)/(zone.at-start)))
+      ctx.save()
+      if(zone.kind==='sweep'){
+        // Clip in ground coordinates before the camera foreshortens Y.
+        ctx.translate(x,y)
+        ctx.scale(1,aspect)
+        const angle=Math.atan2(zone.face.y,zone.face.x)
+        ctx.beginPath()
+        ctx.arc(0,0,r*1.36,angle-Math.PI/2,angle+Math.PI/2)
+        ctx.closePath()
+        ctx.clip()
+        ctx.scale(1,1/aspect)
+        ctx.translate(-x,-y)
+      }
+      if(!dangerZone.naturalWidth||!dangerRim.naturalWidth||!dangerHit.naturalWidth){
+        ring(x,y,r,'#ff4848',3)
+        ring(x,y,r*progress,'#ff9999',2)
+      }else{
+        ctx.translate(x,y)
+        ctx.scale(1,aspect)
+        // The fixed rim marks the whole hitbox even on the first frame.
+        const bolts=boss.buff==='tyrant'&&fx.tyrant&&!reduced.matches
+        const fade=zone.hit?1-(t-zone.at)/.3:1
+        ctx.globalAlpha=bolts?fade*.45:fade
+        ctx.drawImage(dangerZone,-r,-r,2*r,2*r)
+        ctx.globalAlpha=fade
+        ctx.drawImage(dangerRim,-r,-r,2*r,2*r)
+        const pulse=r*progress
+        if(!zone.hit&&pulse>0&&!reduced.matches){
+          if(!bolts)ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
+          ctx.drawImage(dangerRim,-pulse,-pulse,2*pulse,2*pulse)
+        }
+        if(zone.last!=null&&t-zone.last<.3){
+          ctx.globalAlpha=(1-(t-zone.last)/.3)*(reduced.matches||bolts?.45:1)
+          ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
+        }
+      }
+      ctx.restore()
+    }
+    for(const f of game.timeFields){
+      if(f.shot.u.team===player.team||inSight(game,f,player.team))
+        timeZone(f,f.radius??6,f.shot.color,f.until,5)
+    }
+    for(const u of game.heroes){
+      if(!u.halberd&&!u.arena)continue
+      const center=u.halberd?.to||u.arena.center
+      if(!inSight(game,center,player.team))continue
+      const point=screen(center),color=colors[u.team]
+      ctx.save()
+      ctx.globalAlpha=u.halberd?.85:Math.min(.9,u.arena.until-t)
+      ring(...point,arenaRadius*s,color,3)
+      if(u.halberd){
+        const progress=(t-u.halberd.start)/landing
+        ring(...point,arenaRadius*s*(1-progress),color,2)
+      }else{
+        ctx.globalAlpha*=.24
+        ring(...point,arenaRadius*s,color,.25*s)
+      }
+      ctx.restore()
+    }
+    if(holy&&!fx.arthur)holy(screen,s,aspect,hidden,reduced.matches)
+    if(slam)slam(screen,s,aspect,!!fx.slam,displayPoint,frames.flight.time)
+    spear?.(game,screen,s,aspect,displayPoint,frames.flight.time,!!fx.spear)
+    if(hammer){
+      for(const u of game.heroes){
+        if(u.quake&&inSight(game,u.quake.center,player.team))
+          hammer.warning(u.quake,u.team!==player.team,t,screen,s,aspect,ring,!!fx.hammer)
+        if(u.hurricane&&!hidden.has(u))hammer.hero(u,frames.flight.time,screen,s,aspect,ring,!!fx.hammer,reduced.matches)
+      }
+      for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&fx.mech)&&inSight(game,f.p,player.team))hammer.smash(f,t,screen,s,aspect)
+    }
+    for(const f of game.fx){
+      if(!['winter','prison','frost'].includes(f.kind)||!inSight(game,f.p,player.team))continue
+      if(fx.winter&&(f.iceBurst||f.prisonHit))continue
+      if(f.frostItem&&fx.frostItems)continue
+      const [x,y]=screen(f.p),a=(t-f.start)/f.duration
+      const storm=f.kind==='winter',warning=f.kind==='prison'
+      const enemy=(storm?f.caster.team:f.team??player.team)!==player.team
+      const r=f.r*s*(storm||warning?1:.6+.4*Math.min(1,a*3))
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.scale(1,aspect)
+      ctx.beginPath()
+      ctx.arc(0,0,r,0,2*Math.PI)
+      ctx.clip()
+      const fade=warning?1:Math.min(1,(1-a)*(storm?10:1))
+      ctx.globalAlpha=fade*(warning?.12+.18*a:storm?.19:.46)
+      // WebGL places Wang's ice under the units. Keep the canvas fill for
+      // item procs, prison warnings and the fallback renderer.
+      if(!fx.winter||!storm)ctx.drawImage(frost.image,-r,-r,2*r,2*r)
+      if(storm){
+        ctx.globalCompositeOperation='lighter'
+        ctx.globalAlpha=.85*fade
+        const offset=reduced.matches?0:(frames.flight.time-f.start)*.62%1
+        for(const y of [offset-1,offset])ctx.drawImage(snow,-r,(2*y-1)*r,2*r,2*r)
+      }
+      ctx.restore()
+      if(fx.winter&&(storm||warning&&enemy))continue
+      ctx.save()
+      ctx.globalAlpha=.9*fade
+      const color=enemy?'#ff4848':f.color
+      ring(x,y,r,color,2)
+      if(warning)ring(x,y,r*(1-a),color,3)
+      ctx.restore()
+    }
+    for(const path of game.paths)if(path){
+      ctx.save()
+      ctx.translate(w/2,h/2)
+      ctx.scale(s,s*aspect)
+      ctx.beginPath()
+      for(const point of path.points)ctx.lineTo(point.x-cx,point.y-cy)
+      ctx.lineJoin=ctx.lineCap='round'
+      const color=path.team===player.team?'#ab68ff':'#ff577b'
+      ctx.lineWidth=8;ctx.strokeStyle=color+'30';ctx.stroke()
+      ctx.setLineDash([1.6,1.2]);ctx.lineDashOffset=-t*3
+      ctx.lineWidth=.13;ctx.strokeStyle=color+'aa';ctx.stroke()
+      ctx.restore()
+    }
+    const drops=!fx.coins&&visibleCoins(game)
+    if(drops?.length){
+      ctx.save()
+      ctx.fillStyle='#ffe38d';ctx.font='bold 13px HoK';ctx.textAlign='center'
+      ctx.shadowColor='#231401';ctx.shadowBlur=3
+      for(const drop of drops)if(inSight(game,drop,player.team))ctx.fillText('Gold',...screen(drop,.4))
+      ctx.restore()
+    }
+    for(const u of game.heroes)if(u.link&&u.team===player.team){
+      ctx.save()
+      ctx.beginPath();ctx.moveTo(...screen(u,1));ctx.lineTo(...screen(u.link.ally,1))
+      ctx.strokeStyle='#94ffde';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.lineDashOffset=-t*18;ctx.stroke()
+      ctx.restore()
+    }
+    if(ending==null)spirits.draw(s,reduced.matches)
+    for(const drop of game.dew){
+      if(!drop.tower.hp||!inSight(game,drop,player.team))continue
+      const ctx=hud
+      const [x,y]=hudPoint(drop)
+      if(x<0||x>w||y<0||y>h)continue
+      if(drop.ready>t){
+        if(drop.tower.team===player.team&&drop.ready-t<=10){
+          ctx.save()
+          ctx.font='bold 12px HoK';ctx.fillStyle='#baffba';ctx.textAlign='center'
+          ctx.shadowColor='#001423';ctx.shadowBlur=3
+          ctx.fillText('Dew · '+Math.ceil(drop.ready-t)+'s',x,y-(flowers?1.65*s:0))
+          ctx.restore()
+        }
+        continue
+      }
+      if(!flowers)ring(...screen(drop),dewRadius*s,'#9dff9e',1.5)
+      if(flowers&&drop.tower.team!==player.team)continue
+      const {top,size}=dewIcon(y)
+      if(dew.naturalWidth)ctx.drawImage(dew,x-size/2,top,size,size)
+      if(game.input.dewHover===drop){
+        ctx.save()
+        ctx.font='bold 13px HoK';ctx.fillStyle='#caffbd';ctx.textAlign='center'
+        ctx.shadowColor='#001423';ctx.shadowBlur=4
+        const label=player.hp<player.max||player.mana<player.maxMana?'Right-click to collect':'Health and mana full'
+        const pad=ctx.measureText(label).width/2+5
+        ctx.fillText(label,Math.max(pad,Math.min(w-pad,x)),Math.max(16,top-6))
+        ctx.restore()
+      }
+    }
+    if(game.portal.open){
+      const {ready,channel}=game.portal
+      const [x,y]=screen(game.sprite.spawn)
+      ring(x,y,3*s,ready>t?'#96a0b1':'#87ebff',2.5)
+      if(ready>t){
+        ctx.fillStyle='white';ctx.font='bold 14px HoK';ctx.textAlign='center'
+        ctx.fillText(Math.ceil(ready-t)+'s',x,y)
+      }
+      if(channel&&!hidden.has(channel.u))
+        ring(x,y,3*s*(1-portalProgress(channel,t)),'#fff1ae',3)
+      if(channel&&!fx.portal&&!hidden.has(channel.v)&&inSight(game,channel.v,player.team))
+        ring(...screen(channel.v),2*s,'#87ebff',3)
+    }
+    if(!fx.portal)for(const u of game.heroes)if(u.teleport){
+      if(!hidden.has(u))ring(...screen(u),2*s*(1-portalProgress(u.teleport,t)),'#fff1ae',3)
+      const {v}=u.teleport
+      if(u.team===player.team||inSight(game,v,player.team))ring(...screen(v),2*s,'#87ebff',3)
+    }
+    if(!fx.recall&&recallRing.naturalWidth)for(const u of game.heroes){
+      if(!(u.recall>t)||u.nimbus||hidden.has(u))continue
+      const [x,y]=screen(u)
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.scale(s,s*aspect)
+      if(!reduced.matches)ctx.rotate(t*2.4)
+      ctx.drawImage(recallRing,-2.6,-2.6,5.2,5.2)
+      ctx.restore()
+    }
+    for(const u of game.heroes){
+      if(!u.sanctuary||game.concealed(u,player.team))continue
+      const [x,y]=screen(u.sanctuary)
+      const left=Math.max(0,u.deadUntil-t)/reviveDelay
+      const r=Math.max(12,Math.min(21,s))
+      const color=u.team===player.team?'#ffe29e':'#ff9393'
+      ring(x,y,2*s,color,2)
+      ctx.save()
+      ctx.translate(x,y-2.4*s)
+      drawBadge(ctx,'resurrection','Reviving',0,4*s+29)
+      ctx.beginPath();ctx.arc(0,0,r+3,0,2*Math.PI)
+      ctx.fillStyle='#071528';ctx.fill()
+      if(reviveIcon.naturalWidth)ctx.drawImage(reviveIcon,-r,-r,2*r,2*r)
+      ctx.beginPath();ctx.arc(0,0,r+2,-Math.PI/2,2*Math.PI*left-Math.PI/2)
+      ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()
+      ctx.restore()
+    }
+    // Keep the long path and target highlights below the health bars.
+    const aim=game.input.preview
+    const spec=game.input.shape
+    const groundAim=aim&&!impact&&!game.input.cancel&&!game.input.castError&&
+      (spec?.kind==='area'||spec===airSupport)&&!game.input.dashPath&&!game.input.collision
+    if(groundAim&&spec===airSupport){
+      ctx.save()
+      ctx.globalAlpha=.8
+      drawAim(ctx,screen(player),s,aspect,spec,aim,player)
+      ctx.restore()
+    }
+    if(groundAim&&game.input.castTarget&&(player.hero.id===166||player.hero.id===129)&&spec===shape(player.hero,2))
+      ring(...screen(game.input.castTarget),2*s,'#ffda72',3)
+    if(drawShadow&&player.hp&&player.hiddenUntil>t&&!aim)
+      drawShadow(ctx,screen(player),s,aspect,player.detected)
+    const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
+      game.input.shape===shape(player.hero,3,'smite')?smitePreview(game,player,game.input.autoAim?null:aim):null
+    if(aim&&!game.input.cancel&&game.input.shape===burst){
+      ctx.save()
+      ctx.globalAlpha=.65
+      drawAim(ctx,screen(player),s,aspect,burst,aim,player)
+      ctx.restore()
+    }
+    if(impact){
+      drawAim(ctx,screen(impact.center),s,aspect,{kind:'impact',reach:impact.radius},null,player)
+      drawAim(ctx,screen(player),s,aspect,{...game.input.shape,reach:impact.distance},aim,player)
+    }
+    const bars=[],structures=[],occupied=[]
+    const precise=game.input.precision
+    const order=game.input.order
+    const engagement=order?.attackMove&&game.input.focus
+    const preview=game.input.movePreview
+    const selected=preview?preview.target:precise&&!precise.pending?precise.target:engagement||lock||order?.target
+    const selection=preview||precise&&!precise.pending?'Battle_bgHp_Select':'Battle_bgHp_Select2'
+    if(precise&&!precise.pending){
+      const origin=displayPoint(player)
+      const [x,y]=screen(origin),[tx,ty]=screen({x:origin.x+precise.x,y:origin.y+precise.y})
+      ctx.save()
+      ring(x,y,16*s,'#94eaff88',1.5)
+      ctx.strokeStyle=precise.target?'#ffe598':'#f59898'
+      ctx.lineWidth=2
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke()
+      if(!precise.target)ring(tx,ty,1.1*s,ctx.strokeStyle,2)
+      ctx.restore()
+    }
+    if(order?.goal){
+      const [gx,gy]=screen(order.goal)
+      ring(gx,gy,s*(.65+.12*Math.sin(t*9)),order.attackMove?'#ffb44f':'#8fffea',2)
+      ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
+    }
+    // A tower can be outside the viewport while its attack radius crosses it.
+    const drawWarnings=drawDefenses(t)
+    // Only outline the most urgent camp boundary in a multi-monster pull.
+    let warning=null,margin=1
+    for(const c of game.camps){
+      if(!c.hp||c.aggro!==player||hidden.has(c))continue
+      const remaining=leashRemaining(c)
+      if(remaining<margin){warning=c;margin=remaining}
+    }
+    if(warning){
+      if(targetMargin(warning)<=margin)ring(...screen(warning.spawn),huntRadius*s,'#ffb451cb',2)
+      else{
+        const sector=warning.sector,[x,y]=screen(sector)
+        const angle=Math.atan2(sector.dy,sector.dx),half=Math.acos(sector.cos),r=sector.radius*s
+        ctx.beginPath();ctx.moveTo(x,y)
+        ctx.ellipse(x,y,r,r*aspect,0,angle-half,angle+half)
+        ctx.closePath();ctx.strokeStyle='#ffb451cb';ctx.lineWidth=2;ctx.stroke()
+      }
+    }
+    const monsterLabels=[]
+    function monsterLabel(text,x,y,color='white'){
+      monsterLabels.push({text,x,y,color})
+    }
+    for(const u of game.units){
+      if(hidden.has(u))continue
+      const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
+      if(!u.hero)radar.marker(u,color)
+      const [x,y]=screen(u)
+      const [baseX,baseY]=hudPoint(u)
+      if(baseX< -100||baseX>w+100||baseY< -100||baseY>h+140)continue
+      if(flat&&!flat.actors.drawn.has(u)){
+        if(u.hero&&portraits[u.hero.id].naturalWidth){
+          const size=insideFountain(u,u.team)&&u!==player?s*.63:s
+          ctx.save();ctx.beginPath();ctx.arc(x,y,1.5*size,0,7);ctx.clip()
+          ctx.drawImage(portraits[u.hero.id],x-1.5*size,y-1.5*size,3*size,3*size);ctx.restore()
+        }else if(u.kind==='base'||u.kind==='tower')flat.structure(ctx,u,x,y,s)
+        else{ctx.fillStyle=color;ctx.fillRect(x-s*.5,y-s*.5,s,s)}
+      }
+      if(u.hero&&t-u.levelAt<1.5&&!reduced.matches){
+        drawLevel(x,y-elevation(u,t)*tilt*s,s,t-u.levelAt)
+      }
+      if(u.healPulse>t&&healBadge.naturalWidth){
+        const life=(u.healPulse-t)/.46
+        const hymn=fx.song&&!reduced.matches&&Math.abs(u.healPulse-.46-u.hymnPulse)<1e-6
+        const frame=hymn&&fx.song.heal(frames.flight.time-u.hymnPulse)
+        const size=Math.min(44,Math.max(25,1.8*s))*(frame?frame.width/3:1)
+        ctx.save()
+        ctx.globalAlpha=hymn?frame?.alpha??0:Math.min(1,2*life)
+        ctx.drawImage(healBadge,x+.75*s,y-size-(1-life)*s,size,size)
+        ctx.restore()
+      }
+      if(u.bomb)timeZone(u,u.bomb.radius??4,u.bomb.color,u.bomb.until,3)
+      if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
+      if(u.magma){
+        const [mx,my]=screen(u.magma)
+        ring(mx,my,magmaRadius*s,'#ffc35a',2)
+        ring(mx,my,magmaMiddle*s,'#ffdf9466',1)
+        ring(mx,my,magmaCenter*s,'#ffdf94aa',1)
+        ring(mx,my,magmaRadius*s*(u.magma.end-t),'#ffe395',2)
+      }
+      if(u.tremor){
+        const ally=u.team===player.team
+        ring(x,y,tremorRadius*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
+        ring(x,y,tremorCenter*s,ally?'#ffdf94':'#ff9684',1)
+      }
+      if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
+      if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
+      if(u.mechSpin&&t>=u.mechSpin.start+spinStart)ring(x,y,spinRadius*s,'#7af5ffae',1.5)
+      if(u.mechJump)ring(...screen(u.mechJump),slamRadius*s,'#ffda84aa',1.5)
+      if(!fx.arthur&&u.whirlUntil>t)ring(x,y,shape(u.hero,1).reach*s,'#ffdb8399',1.5)
+      if((!fx.crystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
+      if((!fx.crystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
+      if(u.tempest||u.stormUntil>t)ring(x,y,(u.tempest?2.5:2.15)*s,'#95e8ff',2)
+      const shielded=shieldTotal(u,t)>0||u.veil>0
+      if(u!==player&&shielded&&(!drawShields||!u.hero&&u.kind!=='tower'))ring(x,y,1.65*s,'#9bfaff',2)
+      // Full-health allies crowd the player's badge as the formation arrives.
+      // Restore their bars as they leave, take damage or become selected.
+      if(u.hero&&u!==player&&u.team===player.team&&u.hp===u.max&&u!==selected&&
+        u!==game.input.spectator&&insideFountain(u,u.team)&&insideFountain(player,u.team))continue
+      if(u.wild?.small&&u.hp===u.max&&!u.aggro&&!u.returning)continue
+      const width=u.boss?Math.max(94,Math.min(160,s*8)):u.wild?(u.wild.small?1.45:2.45)*s:small?1.7*s:barWidth()
+      // Clear the Dark Tyrant's crest at the top of the slam windup.
+      const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
+      // Float tips the golem's crest above its resting silhouette.
+      const lift=renderer&&!u.hero&&u.launchedUntil>t?elevation(u,t)*(1+(u.kind==='golem'?.64/tilt:0)):0
+      const labelHeight=(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u===game.sprite?2:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)/tilt
+      const [anchorX,anchorY]=hudPoint(u,labelHeight+lift)
+      const barY=anchorY-8
+      if(u.hero){
+        // Keep the ground marker in place while the health bar follows the leap.
+        const root=(u.halberd||u.excalibur||u.dianMotion&&u.action==='Spell3')&&models.get(u)?.leapRoot
+        const head=u.mechJump&&models.get(u)?.mechHead
+        const rider=(u.nimbus||u.leap||models.get(u)?.last==='Home_Stop')&&models.get(u)?.rider
+        const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
+        const [x,headY]=height?hudPoint(u,labelHeight+height):[anchorX,anchorY]
+        drawControlParticle(hud,u,t,x,headY-8,s,reduced.matches)
+        const body=flat&&!flat.actors.drawn.has(u)?
+          {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u),hudPoint,s)
+        const timer=fx.time&&overheadTimer(u,frames.flight.time,width)
+        const cover=u===(game.replay?game.input.spectator:player)?brushStatus(game,u):null
+        bars.push({u,x,body,timer,cover,channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
+        continue
+      }
+      {
+        const x=anchorX,ctx=hud
+        if(small||u.wild)drawControlParticle(ctx,u,t,x,barY,s,reduced.matches)
+        drawHealth(ctx,u,x,barY,width,u===selected&&selection)
+        if(fx.time&&u.bomb){
+          const timer=overheadTimer(u,frames.flight.time,width)
+          if(timer){
+            const top=barY-timer.height-(u.stun>t?23:4)
+            fx.time.timer(ctx,timer,x,top,reduced.matches)
+            occupied.push({left:x-timer.size,right:x+timer.size,top,bottom:barY})
+          }
+        }
+        if(u.boss){
+          const b={u,x,y:barY,width}
+          const a=attributes.prepare(b,player,t,w,threatIcon(u,player,t))
+          if(a){
+            b.attribute=a
+            attributes.draw(ctx,b)
+            occupied.push({left:x+a.left,right:x+a.right,top:barY+a.top,bottom:barY+a.bottom})
+          }
+        }
+        if(u.kind==='tower'||u.kind==='base'){
+          // Reserve the siege protection badge and shield strip beside the HP bar.
+          const bounds={left:x-width/2-28,right:x+width/2+3,top:barY-16,bottom:barY+18}
+          if((u.stun>t||u.fortifiedUntil>t)&&inSight(game,u,player.team)){
+            ctx.save()
+            ctx.font='bold 12px HoK';ctx.textAlign='center'
+            ctx.lineWidth=3;ctx.strokeStyle='#071328';ctx.lineJoin='round'
+            let row=barY-5
+            const timer=(label,until,color)=>{
+              const text=label+' · '+Math.ceil(until-t)+'s'
+              ctx.fillStyle=color
+              ctx.strokeText(text,x,row);ctx.fillText(text,x,row)
+              bounds.right=Math.max(bounds.right,x+ctx.measureText(text).width/2+3)
+              bounds.top=row-12
+              row-=14
+            }
+            if(u.stun>t)timer('Disabled',u.stun,'#ffd1b3')
+            if(u.fortifiedUntil>t)timer('Fortified',u.fortifiedUntil,'#ffdf91')
+            ctx.restore()
+            // A spell timer must participate in hero placement before combat numbers.
+            occupied.push(bounds)
+          }else structures.push(bounds)
+        }
+        if(repairing(u,t)&&!(u.stun>t||u.fortifiedUntil>t)){
+          ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle='#91ffb3'
+          ctx.fillText('+'+repairRate+' HP/s',x,barY-5)
+        }
+        if(u.buff&&(u.returning||u===warning)){
+          bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
+          monsterLabel(u.returning?'Resetting':'Near reset · '+Math.ceil(u.hp),x,barY-5,'#ffdb8b')
+        }else if(u.buff&&!u.wild?.small){
+          monsterLabel((u.boss?bossName(u):u.wild?u.wild.name:(u.buff==='azure'?'Azure':'Crimson')+' Golem')+' · '+Math.ceil(u.hp),x,barY-5)
+        }
+      }
+    }
+    thunder?.(game,screen,s,aspect,hidden,!!fx.echo,frames.flight)
+    fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
+    // Keep airborne and health labels above the falling stars and petals.
+    for(const f of game.fx){
+      if(f.kind==='formation'&&t-f.start<formationEnd-formationWarning-1e-8&&inSight(game,f.p,player.team)){
+        const pulse=(t-f.start)/formationInterval
+        ring(...screen(f.p),s*f.r,f.color)
+        if(fx.garuda)continue
+        for(let k=0;k<10;k++){
+          const phase=pulse+k*.037,angle=k*2.4+Math.floor(phase)
+          const r=f.r*Math.sqrt(k/10),height=5*(1-phase%1)
+          drawShaft({x:f.p.x+r*Math.cos(angle),y:f.p.y+r*Math.sin(angle)},.12,1,s*1.35,false,height)
+        }
+      }
+      if(f.kind!=='whirlwind'&&f.kind!=='meteor')continue
+      if(!inSight(game,f.p,player.team))continue
+      const a=(t-f.start)/f.duration
+      ctx.save()
+      if(f.kind==='whirlwind'){
+        ctx.globalAlpha=Math.min(1,(1-a)*5)
+        ring(...screen(f.p),s*f.r,f.color,1.5)
+        if(f.active)for(let k=0;k<32;k++){
+          const height=((t-f.start)*2+k/32)%1
+          const angle=k*2.4+t*9,r=(.25+height*.75)*f.r*s
+          const [px,py]=screen(f.p,height*4)
+          petal(px+Math.cos(angle)*r,py+Math.sin(angle)*r*aspect,k%16,.65*s,angle)
+        }
+      }
+      if(f.kind==='meteor'&&!fx.qiao?.meteor&&!reduced.matches&&meteor.naturalWidth&&!hidden.has(f.target)&&f.target.life===f.life){
+        const [tx,ty]=screen(f.target,1)
+        ctx.save()
+        ctx.globalCompositeOperation='lighter'
+        for(let j=7;j>=0;j--){
+          const remaining=1-a+j*.035,r=s*(1.45-j*.14)
+          ctx.globalAlpha=1-j*.12
+          ctx.drawImage(meteor,tx-r,ty-remaining*9*s-r,r*2,r*2)
+        }
+        ctx.restore()
+      }
+      ctx.restore()
+    }
+    const edges=ending==null?edgeEnemies(game,hidden,hudPoint,w,h):[]
+    // A hero just below the camera can still project a detached HP bar over the HUD.
+    if(stealth)for(const b of bars)stealth.prepare(b)
+    if(will)for(const b of bars)will.prepare(b)
+    const watched=game.replay?game.input.spectator:player.hp?player:game.input.spectator
+    const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,hudBounds,attributes)
+    occupied.push(...structures)
+    if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
+      drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
+    // Hero bars move when heroes crowd a camp. Fit labels after that layout.
+    if(monsterLabels.length){
+      const ctx=hud
+      ctx.save()
+      ctx.font='bold 12px HoK';ctx.textAlign='center'
+      for(let {text,x,y,color} of monsterLabels){
+        const half=ctx.measureText(text).width/2+3
+        if(x>=0&&x<=w)x=Math.max(half,Math.min(w-half,x))
+        const free=pos=>!occupied.some(b=>pos+half>b.left&&pos-half<b.right&&y+3>b.top&&y-12<b.bottom)
+        while(!free(x)){
+          const side=[x-half*.75,x+half*.75].find(pos=>pos>=half&&pos<=w-half&&free(pos))
+          if(side!=null){x=side;break}
+          if(y<28){text=text.split(' · ').pop();break}
+          y-=15
+        }
+        occupied.push({left:x-half,right:x+half,top:y-12,bottom:y+3})
+        ctx.fillStyle=color
+        ctx.fillText(text,x,y)
+      }
+      ctx.restore()
+    }
+    const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
+    root.classList.toggle('crowded',crowded)
+    // The compact status banner normally sits just above the bars. Move it
+    // below the fight when it would cover a name or level-up banner.
+    const names=game.settings.heroNames
+    // On portrait phones the notice also clears the quick-buy row.
+    const levelLimit=h*.29+38+(w<h?20:0)
+    root.classList.toggle('namesCrowded',sorted.some(b=>
+      (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
+      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
+    if(stealth||will)root.classList.toggle('shadowCrowded',sorted.some(b=>(b.warning||b.will)&&
+      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
+      b.y-(b.willTop??b.warningTop)+(b.will?.size??b.warningSize)>h*.1))
+    root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
+    for(const b of sorted){
+      const ctx=hud
+      drawHealth(ctx,b.u,b.x,b.y,b.width,b.selection,smiteAim,b.hideName,b.cover)
+      if(b.timer)fx.time.timer(ctx,b.timer,b.x,b.y-b.timerTop,reduced.matches)
+      attributes.draw(ctx,b)
+      will?.draw(ctx,b)
+      stealth?.draw(ctx,b)
+    }
+    radar.frame(cx,cy,w/s,h/s/aspect,longShot,renderer&&projection.bounds)
+    for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
+    if(game.input.spectator)radar.marker(game.input.spectator,"#ffe398")
+    if(player.hp)radar.marker(player,'#b2ff65')
+    radar.blast(longShot)
+    radar.signal(hud,hudPoint,sorted,occupied,w,h)
+    for(const f of game.fx){
+      if(f.mapHit)radar.struck(f)
+      if(f.portalArrival)radar.arrival(f)
+      if(f.kind==='defenseImpact'){
+        const image=f.team===player.team?blueImpact:redImpact
+        if(!reduced.matches&&inSight(game,f.p,player.team)){
+          if(f.tower&&drawTowerHit){
+            drawTowerHit(...screen(f.p,1),s*f.r/2.5,t-f.start,f.start*2*Math.PI)
+            continue
+          }
+          if(!image.naturalWidth)continue
+          const age=(t-f.start)/f.duration
+          const [x,y]=screen(f.p,1),size=s*f.r*(.65+.65*age)
+          ctx.save()
+          ctx.globalAlpha=1-age
+          ctx.drawImage(image,x-size/2,y-size/2,size,size)
+          ctx.restore()
+        }
+        continue
+      }
+      if(f.monkey==='slam'&&(fx.wukong||t-f.start>=.5))continue
+      if(f.portalArrival&&(fx.portal||!inSight(game,f.p,player.team)))continue
+      if(f.kind==='bolt'&&fx.lightning)continue
+      if(f.buffSpell&&fx.buffs)continue
+      if(f.areaSpell&&fx.area)continue
+      if(f.kind==='healing'){
+        if(!fx.healing&&pulseVisible(f,hidden)){
+          const age=(t-f.start)/f.duration
+          ring(...screen(f.target),s*f.r*(.6+.4*age),f.color,2)
+        }
+        continue
+      }
+      if(f.kind==='flash'){
+        if(drawFlash&&inSight(game,f.p,player.team))drawFlash(f,t-f.start,screen,s,reduced.matches)
+        continue
+      }
+      if(f.kind==='smite'){
+        const age=(t-f.start)/.28
+        if(!fx.smite&&age<1&&inSight(game,f.p,player.team)){
+          ctx.save()
+          ctx.globalAlpha=1-age
+          ring(...screen(f.p,1),f.r*s*(.45+age*.55),f.color,4)
+          ctx.restore()
+        }
+        continue
+      }
+      if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.kind==='soulFade'||f.flower&&fx.qiao)continue
+      if(f.kind==='yuHit'){
+        if(!fx.yu&&t-f.start<.18&&!fx.contacts?.ready.has(f.contactKey)&&inSight(game,f.p,player.team))ring(...screen(f.p),s*f.r,f.color,2)
+        continue
+      }
+      if(f.kind==='earworm'){
+        if(!fx.song&&inSight(game,f.p,player.team)){
+          const age=(t-f.start)/f.duration
+          ring(...screen(f.p),s*f.r*(.5+age),'#7effce',2)
+        }
+        continue
+      }
+      if((f.cannon||f.ordnance&&f.kind==='ring')&&fx.luban)continue
+      if(f.kind==='barrageEnd'||(f.scatter||f.blessing)&&fx.garuda)continue
+      if(f.timeSpell&&fx.time)continue
+      if(f.gao&&fx.gao)continue
+      if(f.dian&&fx.dian)continue
+      if(f.halberd&&fx.halberd)continue
+      if(f.arthur||f.slam||f.kaizer&&fx.kaizer)continue
+      if(f.kind==='spear'||f.kind==='formation'||f.kind==='whirlwind'||f.kind==='meteor')continue
+      if(f.kind==='gold'||f.kind==='number')continue
+      if(!inSight(game,f.p,player.team)&&(f.kind==='sector'||!inSight(game,f.end,player.team)))continue
+      const a=(t-f.start)/f.duration
+      if(f.solar==='aim'||f.solar==='strike'){
+        // Keep both hit boundaries readable while Canvas streams the meshes.
+        if(!fx.bow){
+          const [x,y]=screen(f.p,0)
+          const tint=f.team!=null&&f.team!==player.team?'#ff5040':'#ffb948'
+          ctx.globalAlpha=f.solar==='aim'?.9:1-a
+          ring(x,y,f.r*s,tint,2)
+          if(f.solar==='aim')ring(x,y,afterglow.inner*s,tint,1.5)
+        }
+        continue
+      }
+      const [x,y]=screen(f.p,f.height??1)
+      ctx.globalAlpha=1-a
+      if(f.kind==='bladeSweep'){
+        if(!fx.kaizer&&kaizerSprites){
+          ctx.save()
+          ctx.translate(...screen(f.end,1))
+          ctx.scale(s,s*aspect)
+          ctx.rotate(Math.atan2(f.p.y-f.end.y,f.p.x-f.end.x))
+          ctx.drawImage(kaizerSprites[0],-2,-2,4,4)
+          ctx.restore()
+        }
+        continue
+      }
+      if(f.kaizer&&kaizerSprites){
+        const swing=f.kind==='line'
+        const r=swing?Math.hypot(f.end.x-f.p.x,f.end.y-f.p.y):1.75*f.r*(.55+.45*Math.sin(a*Math.PI/2))
+        ctx.save()
+        ctx.translate(...screen(f.p,swing?1:0))
+        ctx.scale(s,s*aspect)
+        if(swing)ctx.rotate(Math.atan2(f.end.y-f.p.y,f.end.x-f.p.x))
+        ctx.drawImage(kaizerSprites[swing?0:1],-r,-r,2*r,2*r)
+        ctx.restore()
+        continue
+      }
+      if(!fx.divine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
+      if(!fx.divine&&f.kind==='fist'){
+        const point=thunderFist(f,frames.flight.time)
+        if(point)ring(...screen(point,1),s*f.r*(.45+.35*a),f.color,3)
+      }
+      if(f.kind==='melee'&&(f.critical||!fx.contacts?.ready.has(f.contactKey))){
+        const image=f.critical?meleeCrit:meleeHit
+        if(image.naturalWidth){
+          const size=s*f.r*(.5+.6*Math.min(1,a*4))
+          const [sx,sy]=screen(f.end,1)
+          ctx.save()
+          ctx.translate(x,y)
+          ctx.rotate(Math.atan2(sy-y,sx-x))
+          ctx.globalCompositeOperation='lighter'
+          ctx.drawImage(image,.42*s-size,-size,2*size,2*size)
+          ctx.restore()
+        }
+      }
+      if(f.kind==='sector'){
+        ctx.save()
+        drawAim(ctx,screen(f.p),s,aspect,f.shape||{kind:'sector',reach:f.r},f.end,player)
+        ctx.restore()
+      }
+      if(f.kind==='seal'){
+        const [cx,cy]=screen(f.p)
+        ctx.globalAlpha=Math.min(1,(1-a)*6)
+        ring(cx,cy,f.r*s,f.color,2)
+        if(f.ordnance&&fx.luban)continue // Keep the team-colored perimeter.
+        ctx.globalAlpha*=.55
+        ring(cx,cy,f.r*s*(1-(a*5)%1),f.color,3)
+      }
+      if(f.kind==='ring'&&!(fx.bow&&f.solar))ring(x,y,f.r*s*(.45+a*.55),f.color,4)
+      if(f.kind==='arrow'&&!(f.strafe&&fx.ranged)){
+        const a=(t-f.start)/(f.strafe?.flight??f.duration)
+        if(a<0||a>=1)continue
+        const [tx,ty]=screen(f.end,1)
+        const step=Math.min(7,Math.floor(a*8))+3
+        ctx.save()
+        ctx.translate(x+(tx-x)*a,y+(ty-y)*a)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.globalAlpha=.95
+        ctx.drawImage(arrow,64*(step%4),64*Math.floor(step/4),64,64,-s,-.55*s,2*s,1.1*s)
+        ctx.restore()
+      }
+      if(f.kind==='bolt'){
+        const [tx,ty]=screen(f.end,1)
+        const row=Math.min(2,Math.floor(a*3))
+        const [sx,sy,sw]=[[62,34,130],[38,94,177],[76,154,128]][row]
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.drawImage(lightning,sx,sy,sw,60,0,-1.25*s,Math.hypot(tx-x,ty-y),2.5*s)
+        ctx.restore()
+      }
+      if(f.kind==='line'){
+        ctx.strokeStyle=f.color;ctx.lineWidth=f.r*s*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...screen(f.end,1));ctx.stroke()
+      }
+    }
+    ctx.globalAlpha=1
+    if(!fx.song&&note.naturalWidth)for(const n of frames.flight.notes){
+      const point=notePoint(n)
+      const [x,y]=screen(point,point.height)
+      const size=s*1.55
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.rotate(t*7)
+      ctx.drawImage(note,-size,-size,size*2,size*2)
+      ctx.restore()
+    }
+    if(!fx.time)for(const shot of frames.flight.timeShots){
+      const point=timePoint(shot)
+      drawShaft(point,shot.dx,shot.dy,shot.ultimate?3*s:2*s,false,point.height,0)
+      const [x,y]=screen(point,point.height),r=shot.ultimate?s:s*.68
+      if(hourglass.naturalWidth)ctx.drawImage(hourglass,x-r,y-r,2*r,2*r)
+    }
+    if(!fx.garuda)for(const p of frames.flight.feathers){
+      const f=p.flight,{x,y}=p.v
+      if(f)drawShaft(f,x-y*f.lateral,y+x*f.lateral,s*2.3,false,f.height,-f.drop)
+      else drawShaft(p,x,y,s*1.6,false,1.5)
+    }
+    if(!fx.yu)for(const bolt of frames.flight.oakBolts){
+      const p=oakPoint(bolt)
+      drawShaft(p,bolt.v.x,bolt.v.y,2.3*s,false,p.height,0)
+    }
+    if(!fx.luban)for(const rocket of frames.flight.rockets){
+      if(rocket.u.team===player.team||inSight(game,rocket,player.team)){
+        const point=rocketPoint(rocket)
+        drawShaft(point,rocket.dx,rocket.dy,2.2*s,false,point.height,0)
+      }
+    }
+    for(const ship of game.airships){
+      if(ship.team!==player.team&&!inSight(game,ship,player.team))continue
+      ctx.save()
+      ctx.globalAlpha=.65
+      const center=screen(ship)
+      if(ship.team===player.team&&!fx.luban){
+        drawAim(ctx,center,s,aspect,{kind:'self',reach:ship.range},null,ship)
+        drawAim(ctx,center,s,aspect,{kind:'dash',reach:2.5},{x:ship.dx,y:ship.dy},ship)
+      }else ring(...center,ship.range*s,ship.color,2)
+      ctx.restore()
+    }
+    if(!fx.bow)for(const sun of frames.flight.sunArrows){
+      if(sun.u.team===player.team||inSight(game,sun,player.team)){
+        const point=phoenixPoint(sun)
+        drawShaft(point,sun.dx,sun.dy,3*s,false,point.height,0)
+      }
+    }
+    if(!fx.gao&&dagger.naturalWidth)for(const shot of frames.flight.daggers){
+      const grip=slingPoint(shot,1.8)
+      ctx.save()
+      ctx.translate(...screen(grip,grip.height))
+      ctx.rotate(Math.atan2(shot.v.y*aspect,shot.v.x))
+      ctx.globalCompositeOperation='lighter'
+      ctx.drawImage(dagger,24,105,230,48,-2.2*s,-.42*s,4*s,.84*s)
+      ctx.restore()
+    }
+    if(!fx.daji)for(const shot of frames.flight.dajiShots){
+      const img=hearts[shot.i]
+      if(!img?.naturalWidth||!inSight(game,shot,player.team))continue
+      const point=dajiPoint(shot,frames.flight.time,1.35)
+      const [x,y]=screen(point,point.height)
+      ctx.save()
+      ctx.translate(x,y)
+      if(!shot.i){
+        ctx.scale(1,aspect)
+        ctx.rotate(Math.atan2(shot.dy,shot.dx))
+        const r=shot.width*s*1.4
+        ctx.drawImage(img,-1.5*r,-r,2*r,2*r)
+      }else{
+        const size=Math.max(30,s*(shot.i===1?3.6:3))
+        ctx.drawImage(img,-size/2,-size/2,size,size)
+      }
+      ctx.restore()
+    }
+    for(const shot of frames.flight.shots){
+      if(shot.venom&&fx.contacts?.ready.has('venom')||shot.quill&&fx.contacts?.ready.has('quill'))continue
+      if(shot.laneType&&fx.lane)continue
+      if(shot.towerAt!=null&&(fx.towers||frames.flight.time+1e-8<shot.flyAt))continue
+      if(!inSight(game,shot,player.team))continue
+      if(shot.laneType){
+        const bolt=shot.u.team===player.team?blueShot:redShot
+        if(bolt.naturalWidth){
+          const size=2*s
+          ctx.save()
+          ctx.translate(...screen(shot,.9))
+          ctx.rotate(Math.atan2((shot.y-shot.v.y)*aspect,shot.x-shot.v.x))
+          ctx.drawImage(bolt,-size*.25,-size*.5,size,size)
+          ctx.restore()
+          continue
+        }
+      }
+      if(shot.u.kind==='tower'||shot.u.kind==='base'||shot.u.kind==='fountain'){
+        const bolt=shot.u.team===player.team?blueShot:redShot
+        if(bolt.naturalWidth){
+          const {u,v}=shot
+          const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
+          const traveled=Math.hypot(u.x-shot.x,u.y-shot.y)
+          const z=1+2*remaining/Math.max(.01,remaining+traveled)
+          const [x,y]=screen(shot,z),[tx,ty]=screen(v,1)
+          const size=Math.max(30,3.4*s)
+          ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-ty,x-tx))
+          ctx.drawImage(bolt,-size*.25,-size*.5,size,size)
+          ctx.restore()
+          continue
+        }
+      }
+      if(fx.winter&&shot.u.hero?.id===152)continue
+      const projectile=rangedPoint(shot)
+      if(shot.thunder){
+        if(fx.lightning||!lightning.naturalWidth)continue
+        const [x,y]=screen({x:shot.boltX,y:shot.boltY},shot.boltHeight)
+        const [tx,ty]=screen(projectile,shot.height)
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(ty-y,tx-x))
+        ctx.globalCompositeOperation='lighter'
+        ctx.drawImage(lightning,62,34,130,60,0,-1.25*s,Math.hypot(tx-x,ty-y),2.5*s)
+        ctx.restore()
+        continue
+      }
+      if(shot.ice&&snow){
+        const [x,y]=screen(projectile,rangedHeight(shot))
+        const dx=shot.v.x-projectile.x,dy=(shot.v.y-projectile.y)*aspect-rangedRise(shot)*tilt
+        const size=Math.max(11,s*.84)
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.rotate(Math.atan2(dy,dx))
+        ctx.translate(0,shot.offset*Math.min(.66,Math.hypot(dx,dy)*.27,shot.travel*.42)*s)
+        ctx.rotate(t*6)
+        ctx.drawImage(snow,170,10,27,28,-size/2,-size/2,size,size)
+        ctx.restore()
+        continue
+      }
+      if(shot.u.hero?.id===174){
+        if(fx.yu)continue
+        const point=shot.yuBolt?vaultPoint(shot):projectile
+        drawShaft(point,shot.v.x-point.x,shot.v.y-point.y,s*(shot.yuBolt?1.2:shot.dryad?.65:.9),false,rangedHeight(shot),rangedRise(shot))
+        continue
+      }
+      if(shot.bow){
+        if(fx.bow)continue
+        drawShaft(projectile,shot.v.x-projectile.x,shot.v.y-projectile.y,s*(shot.secondary?.65:.95),shot.enhanced,rangedHeight(shot))
+        continue
+      }
+      const id=shot.u.hero?.id
+      if(fx.ranged&&[109,184,118,112].includes(id)||fx.fire&&id===142)continue
+      const point=screen(projectile,rangedHeight(shot))
+      if(id===106){
+        if(meteor.naturalWidth)ctx.drawImage(meteor,point[0]-s,point[1]-s,s*2,s*2)
+        petal(...point,shot.u.swing,.85*s,t*9)
+        continue
+      }
+      if(id===109||id===184){
+        const image=id===109?hearts[2]:note
+        if(image?.naturalWidth)ctx.drawImage(image,point[0]-s,point[1]-s,2*s,2*s)
+        continue
+      }
+      if(id===112||id===118||id===142||id===152){
+        drawShaft(projectile,shot.v.x-projectile.x,shot.v.y-projectile.y,s,false,rangedHeight(shot))
+        continue
+      }
+      ctx.beginPath();ctx.arc(...point,4,0,7);ctx.fillStyle=colors[shot.u.team]||"#ffd982";ctx.fill()
+    }
+    if(game.fx.some(f=>f.kind==='number'||f.kind==='gold')){
+      occupied.push(...numberBounds)
+      drawNumbers(hud,game,hudPoint,occupied,w,h,s)
+    }
+    // Keep incoming fire warnings above the Canvas structure portraits.
+    drawWarnings()
+    const blink=flashLine(game)
+    if(player.hero.id===174){
+      const direction=blink?.v||player.oak?.v||(!game.input.cancel&&game.input.shape===shape(player.hero,0)&&aim)
+      if(direction){
+        const targets=oakTargets(game,player,direction,blink?.origin).filter(e=>!hidden.has(e))
+        targets.forEach((e,i)=>ring(...screen(e),s*(i?1.2:1.6),i?'#a3ffb7':'#ffda72',i?1.5:3))
+      }
+    }
+    if(blink||player.oak){
+      ctx.globalAlpha=.5
+      drawAim(ctx,screen(blink?.origin||player),s,aspect,blink?.spec||shape(player.hero,0),blink?.v||player.oak.v,player)
+      ctx.globalAlpha=1
+    }
+    if(!aim&&player.hp&&player.hero.id===112&&barrageReady(player)){
+      const from=screen(player)
+      const target=engagement||order?.target||game.attackTarget()
+      ctx.save()
+      ctx.globalAlpha=.34
+      if(!range)drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
+      if(target&&!hidden.has(target)&&game.canFocus(target)){
+        const x=target.x-player.x,y=target.y-player.y
+        if(Math.hypot(x,y)<=barrageShape.reach){
+          ctx.globalAlpha=.55
+          drawAim(ctx,from,s,aspect,barrageShape,{x,y},player)
+        }
+      }
+      ctx.restore()
+    }
+    if(!aim&&!range&&player.hp&&player.hero.id===538){
+      const form=spearForms[spearCount(player,game.time)]
+      if(form){
+        ctx.save()
+        ctx.globalAlpha=.38
+        drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:form.reach},player.face,player)
+        ctx.restore()
+      }
+    }
+    if((player.hero.id===193||player.hero.id===167)&&player.hp&&player.empowered>t&&!aim&&!preview&&!precise){
+      const staff=player.hero.id===167
+      const guide=staff?staffGuide(game):tempestGuide(game),origin=screen(player)
+      ctx.save()
+      ctx.globalAlpha=.32
+      if(!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
+      if(guide&&!hidden.has(guide.target)){
+        const {target,landing}=guide
+        const v={x:landing.x-player.x,y:landing.y-player.y}
+        const reach=Math.hypot(v.x,v.y)
+        ctx.globalAlpha=.6
+        if(reach>.25)drawAim(ctx,origin,s,aspect,{kind:'dash',reach,landing},v,player)
+        if(target)ring(...screen(target),s*1.25,'#ffda72',2)
+      }
+      ctx.restore()
+    }
+    if(player.hero.id===129&&player.hp&&player.empowered>t&&!aim&&!range){
+      ctx.save()
+      ctx.globalAlpha=.38
+      drawAim(ctx,screen(player),s,aspect,{kind:'self',reach:dianReach(player)},player.face,player)
+      ctx.restore()
+    }
+    if(aim&&!groundAim&&!impact&&!game.input.cancel&&game.input.shape!==burst){
+      let spec=game.input.shape,direction=aim
+      if(game.input.castError)spec={kind:'self',reach:spec.reach}
+      if(spec===shape(player.hero,3,player.common)){
+        if(player.common==='disrupt'){
+          const tower=disruptTarget(game,player)
+          if(tower)ring(...screen(tower),3*s,tower.team===player.team?'#63e4ff':'#ff8970',3)
+        }else if(['execute','stun','intimidate'].includes(player.common)){
+          for(const target of areaTargets(game,player,true)){
+            const lethal=player.common==='execute'&&executeMarker(game,target)?.lethal
+            ring(...screen(target),(target.hero?1.55:1.1)*s,lethal?'#ff6344':'#ffdb83',lethal?4:2)
+          }
+        }
+      }
+      if(player.common==='heal'&&spec===shape(player.hero,3,'heal')){
+        for(const ally of healTargets(game,player))ring(...screen(ally),1.6*s,'#8effac',2)
+      }
+      if(smiteAim)ring(...screen(smiteAim.target),1.85*s,smiteAim.lethal?'#ff6344':'#ffda72',3)
+      const path=game.input.dashPath
+      if(player.hero.id===193){
+        const form=Number(player.armorUntil>t)
+        if(spec===shape(player.hero,0)){
+          const box=brandBoxes[form]
+          spec={...spec,reach:brandDistance+box.front,width:box.radius}
+        }else if(spec===shape(player.hero,1)&&path){
+          const {reach,width}=tempestZones[form]
+          spec={...spec,reach:reach-tempestDistance+Math.hypot(path.end.x-player.x,path.end.y-player.y),width}
+        }
+      }
+      if(path){
+        const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
+        spec={...spec,landing:path.end,sweep:path.sweep}
+        if(spec.kind==='dash'||path.v||player.hero.id===105){
+          spec.reach=length
+          if(length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
+        }
+        if(path.victim)ring(...screen(path.victim),s*(path.victim.hero?1.65:1.25),'#ffda72',3)
+      }else if(player.hero.id===166&&spec===shape(player.hero,0))spec={kind:'self',reach:chargeReach}
+      if(player.hero.id===114){
+        const landing=player.claw&&spec===shape(player.hero,3,'flash')&&areas?.[0]?.origin
+        const slot=landing||spec===shape(player.hero,1)?1:spec===shape(player.hero,2)?2:0
+        if(slot)for(const e of mechTargets(game,player,slot,landing?.face||aim,landing||player)){
+          if(!hidden.has(e))ring(...screen(e),1.5*s,e.kind==='tower'||e.kind==='base'?'#ffda72':'#76ecff',2)
+        }
+      }
+      if(player.hero.id===106&&spec===shape(player.hero,2)){
+        for(const e of stormTargets(game,player))ring(...screen(e),1.5*s,'#ff98d0',2)
+      }
+      if(player.hero.id===109){
+        if(spec===shape(player.hero,1)){
+          const target=game.input.castTarget
+          if(target)ring(...screen(target),1.8*s,'#ffda72',3)
+        }else if(spec===shape(player.hero,2)){
+          for(const e of heartTargets(game,player,2))ring(...screen(e),1.5*s,'#ff98d0',2)
+        }
+      }
+      if(player.hero.id===184){
+        if(spec===shape(player.hero,1)){
+          const first=earwormTarget(game,player,aim)
+          if(first)ring(...screen(first),1.65*s,'#ffda72',3)
+        }else if(spec===shape(player.hero,2)){
+          const recipient=tuneTarget(game,player)
+          if(recipient)ring(...screen(recipient),2.2*s,'#ffe09c',3)
+        }
+      }
+      if(player.hero.id===118&&(spec===shape(player.hero,0)||spec===shape(player.hero,2))){
+        const impact=timePreview(game,player,aim,spec)
+        if(impact){
+          drawAim(ctx,screen(impact.center),s,aspect,{kind:'self',reach:impact.radius},null,impact.center)
+          if(impact.target)ring(...screen(impact.target),1.65*s,'#ffda72',3)
+        }
+      }
+      if(player.hero.id===174&&spec===shape(player.hero,2)){
+        const e=game.input.castTarget
+        if(e)ring(...screen(e),2*s,'#ffda72',3)
+      }
+      if(!indicator&&spec.kind!=='sector'&&spec.kind!=='area'&&spec.kind!=='box')
+        drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)
+      if(game.input.collision&&collisionIcon.naturalWidth){
+        const [x,y]=screen(game.input.collision)
+        const height=Math.max(24,Math.min(40,s*1.65))
+        const width=height*collisionIcon.naturalWidth/collisionIcon.naturalHeight
+        ctx.drawImage(collisionIcon,x-width/2,y-height,width,height)
+      }
+    }
+    drawEdges(edges,w,h,t)
+  }
+  function dewIcon(y){
+    const size=flowers?Math.max(15,s):Math.max(21,s*1.85)
+    const lift=flowers?s*1.1+size:size*.86
+    return {top:y-lift+(reduced.matches?0:Math.sin(game.time*3)*2),size}
+  }
+  function pickDew(x,y){
+    for(const d of game.dew){
+      if(!d.tower.hp||d.tower.team!==player.team||d.ready>game.time)continue
+      const [px,py]=hudPoint(d)
+      if(px<0||px>w||py<0||py>h)continue
+      const {top,size}=dewIcon(py)
+      if(Math.hypot(px-x,top+size/2-y)<=size/2+2&&inSight(game,d,player.team))return d
+    }
+    return null
+  }
+  function pickEnemy(x,y){
+    const bar=pickBar(x,y)
+    if(bar)return bar
+    let best=null,distance=Infinity
+    for(const u of game.units){
+      if(u.team===player.team||hidden.has(u))continue
+      const small=u.kind==='minion',structure=u.kind==='tower'||u.kind==='base'
+      const [px,py]=hudPoint(u,small?.6:structure?2:1)
+      const r=Math.max(11,s*(small?.9:structure||u.boss?2.2:1.35))
+      const d=Math.hypot(px-x,py-y)
+      if(d<=r&&d<distance&&game.canFocus(u)){best=u;distance=d}
+    }
+    return best
+  }
+  function dispose(){
+    disposed=true
+    hudObserver?.disconnect()
+    groundLayer?.remove()
+    inset.dispose()
+    surfaces.ice?.dispose()
+    surfaces.stone?.dispose()
+    lighting?.dispose()
+    protection?.dispose()
+    flowers?.dispose()
+    drawShields?.dispose?.()
+    effectStage?.dispose()
+    scene.traverse(m=>{
+      if(!m.isMesh&&!m.isSprite)return
+      if(m.isInstancedMesh)m.dispose()
+      if(m.isMesh)m.geometry.dispose()
+      m.material.map?.dispose()
+      if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
+      m.material.dispose()
+      m.skeleton?.dispose()
+    })
+    renderer?.dispose()
+  }
+  // Mouse events and the viewport use CSS pixels. Undo the ground projection
+  // before measuring a skill radius or passing a destination to pathfinding.
+  function groundPoint(x,y){
+    const delta=projection.offset(x,y)
+    return {x:cx+delta.x,y:cy+delta.y}
+  }
+  function aim(x,y){
+    const target=groundPoint(x,y),origin=displayPoint(player)
+    return {x:target.x-origin.x,y:target.y-origin.y}
+  }
+  const contextLost=()=>!!renderer?.getContext().isContextLost()
+  const canFinish=()=>!!props['crystal'+(1-game.winner)]
+  return {render,canFinish,contextLost,resize,observeHud,zoomBy,dispose,pickEnemy,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,groundOffset:(x,y)=>projection.offset(x,y),cameraCenter,captureStep,mapOrders:radar.orders}
+}

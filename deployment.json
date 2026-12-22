@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "62bb780dcdce51e641c2d883dbb2708df0aaf3b7",
-  "tests": 2368,
-  "localVerification": "npm ci; npm test; npm run build:pages; node scripts/verify-pages-build.mjs"
+  "sourceCommit": "51bdf3890ae05aaa6d3a2a2b75793189b0af8c26",
+  "tests": 2364,
+  "localVerification": "node --test tests/*.test.js and node tests/cai-yan.cjs"
 }

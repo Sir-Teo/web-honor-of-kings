@@ -1,0 +1,182 @@
+import {ramDistance,ramDuration,ramTravel,ramWidth,ramDepth,ramRecovery,
+  magmaRadius,magmaMiddle,magmaCenter,magmaRecovery,magmaPull,magmaContact,
+  tremorRadius,tremorCenter,tremorStart,tremorTravel,tremorSpeed,tremorRecovery,contacts,steeringTime} from './lian-po-timing.js'
+import {markLaunch} from './control.js'
+import {dist} from './kits.js'
+import {destination} from './lu-bu.js'
+import {open,travel} from './nav.js'
+import {beginSweep,afterSweep} from './dash-sweep.js'
+import {ramMotion} from './assets/ram-motion.js'
+
+export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
+export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
+export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
+export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
+export const spiritReduction=u=>u.spirit*.002
+export const spiritSpeed=u=>u.spirit===100?.3:0
+export function gainSpirit(u,amount,t){
+  if(u.spirit===100)return
+  u.spirit=Math.min(100,u.spirit+amount)
+  if(u.spirit===100)u.fullSpiritAt=t
+}
+
+const ground=e=>e.kind!=='tower'&&e.kind!=='base'
+const bonus=u=>u.bonus?.attack||0
+const collision=(u,e)=>e.hero?e.max:u.max
+const color='#ffad54'
+const near=(g,u,p,radius)=>g.enemies(u,radius,p).filter(ground)
+const point=u=>({x:u.x,y:u.y})
+const direction=(a,b)=>{
+  const d=dist(a,b)||1
+  return {x:(b.x-a.x)/d,y:(b.y-a.y)/d}
+}
+
+export const heavyReady=u=>u.ranks[0]>0&&u.ramHits===2
+export const heavyDamage=u=>heavyReady(u)?250+50*(u.ranks[0]-1)+bonus(u):0
+export function heavyStrike(u,v,critical){
+  if(!u.ranks[0]||!ground(v))return
+  const next=((u.ramHits||0)+1)%3
+  if(!next)u.action=critical?'Atk_Suit':'Atk1_Suit'
+  return next
+}
+export function heavyImpact(g,u,v,next){
+  u.ramHits=next
+  if(next===2)u.heavyAt=g.time
+  if(!next)g.effect('ring',v,v,color,.25,2).slam='heavy'
+}
+
+function slow(g,e,rate,end){
+  if(e.indomitable>g.time||e.invulnerable>g.time)return
+  if(e.slamSlow>g.time&&e.slamRate>rate)return
+  e.slamSlow=end;e.slamRate=rate
+}
+
+
+export {ramDuration,ramRecovery,contacts}
+const ramLifetime=Math.max(...[ramMotion.shield,ramMotion.glow,ramMotion.trail].map(p=>p.delay+p.life))
+
+function ram(g,u,{start,v,hit},rank){
+  if(u.tremor){
+    u.tremor.landed=true
+    u.action='Spell3_Suit'
+  }
+  const wave=g.effect('line',start,start,color,ramLifetime,ramWidth)
+  wave.slam='ram'
+  const base=ramDamage(rank,u)
+  beginSweep(u,wave,v,ramDistance,ramDuration,e=>{
+    if(hit(e,1,.5,0,false,base+.05*collision(u,e)))markLaunch(e,g.time,.5)
+  })
+  // The box stays active briefly after the five-unit dash reaches its limit.
+  u.sweepDash.travel=ramTravel
+  u.sweepDash.depth=ramDepth
+}
+
+function charge(g,u,hit,rank){
+  const p=point(u),end=g.time+magmaContact
+  u.shield=magmaShield(rank,u)
+  u.shieldUntil=g.time+5
+  u.magma={...p,end,rank}
+  if(near(g,u,p,magmaRadius).length)u.cd[0]=0
+  g.later(u,magmaContact,()=>{
+    u.magma=null
+    // Spell02D's two-second light starts 150 ms into the one-second charge.
+    g.effect('ring',p,p,color,1.15,magmaRadius).slam='magma'
+    for(const e of near(g,u,p,magmaRadius)){
+      // Three nested hits. Split the documented +100% equally between bonus zones.
+      const d=dist(e,p),scale=d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1.5:1
+      hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
+    }
+  })
+}
+
+export const tremorTail=1.5
+export const tremorEnd=contacts[2]+tremorTail
+function tremor(g,u,{v,range,hit,shift},rank){
+  const start=g.time
+  const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),landed:false,stage:0}
+  for(const [i,at] of contacts.entries())g.later(u,at,()=>{
+    state.stage=i+1
+    if(i)g.cue(u,'105-'+(i+2))
+    g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
+    for(const e of near(g,u,u,tremorRadius)){
+      const center=dist(e,u)<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
+      const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
+      if(!hit(e,1,i===2?1:0,0,false,damage))continue
+      if(i===2)markLaunch(e,g.time,1)
+      else slow(g,e,(i+1)*(.15+.075*rank),g.time+1)
+    }
+    if(i===2)u.tremor=null
+  })
+}
+
+export function castLianPo(g,u,i,ctx){
+  const rank=u.ranks[i]-1
+  const until=g.time+[ramRecovery,magmaRecovery,tremorRecovery][i]
+  u.indomitable=Math.max(u.indomitable||0,until)
+  u.busy=Math.max(until,u.tremor?u.tremor.start+tremorRecovery:0)
+  if(i===0)ram(g,u,ctx,rank)
+  if(i===1)charge(g,u,ctx.hit,rank)
+  if(i===2)tremor(g,u,ctx,rank)
+}
+
+// During Tremor Smash the ordinary bot loop is suspended. The slams
+// cannot hurt towers, so keep the defender in reach from outside the
+// firing ring. Re-evaluate every step in case Disrupt ends mid-combo.
+function tremorMove(g,u,dt){
+  const foe=g.target(u,10,false,true)||g.target(u,10)
+  const aim=foe&&ground(foe)&&dist(u,foe)>.5?direction(u,foe):null
+  const next=point(u)
+  if(aim)travel(next,aim,dt*g.walkSpeed(u,aim)*.55)
+  for(const d of g.defenses){
+    if(!d.hp||d.team===u.team||d.stun>g.time)continue
+    const gap=dist(u,d)
+    if(gap<=d.range)return gap?direction(d,u):direction(u,u.spawn)
+    if(dist(next,d)<=d.range)return null
+  }
+  return aim
+}
+
+export function tremorPoint({origin,goal,start},t){
+  const duration=Math.min(tremorTravel,dist(origin,goal)/tremorSpeed),elapsed=t-start
+  if(elapsed<tremorStart)return origin
+  if(elapsed>=tremorStart+duration)return goal
+  const k=(elapsed-tremorStart)/duration
+  return {x:origin.x+(goal.x-origin.x)*k,y:origin.y+(goal.y-origin.y)*k}
+}
+
+export function advanceLianPo(g,u,dt){
+  const m=u.magma
+  const from=g.time-dt
+  const charging=m&&from<m.end
+  const pull=charging?Math.min(m.end,g.time)-Math.max(from,m.end-magmaContact+magmaPull):0
+  if(charging)for(const e of near(g,u,m,magmaRadius)){
+    if(e.invulnerable>g.time||e.indomitable>g.time)continue
+    slow(g,e,.15+.03*m.rank,m.end)
+    if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
+      travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
+  }
+  const state=u.tremor
+  // Burst Ram owns the horizontal movement. The queued fist impacts
+  // continue to use Tremor Smash's original start and current position.
+  if(!state||u.sweepDash)return
+  dt=afterSweep(u,g.time,dt)
+  if(dt<1e-8)return
+  const elapsed=g.time-state.start
+  if(!state.landed){
+    const p=tremorPoint(state,g.time)
+    if(open(p.x,p.y))Object.assign(u,p)
+    if(p!==state.goal)return
+    state.landed=true
+  }
+  dt=steeringTime(elapsed,dt)
+  if(dt<1e-8)return
+  const order=g.input.order
+  const move=u===g.player?g.input.move:null
+  const target=move&&(order?.target&&g.canFocus(order.target)?order.target:order?.goal)
+  const aim=!move?tremorMove(g,u,dt):move.x||move.y?move:target&&dist(u,target)>.5?direction(u,target):null
+  if(aim){
+    if(move&&(move.x||move.y))g.input.order=null
+    u.face=aim
+    travel(u,aim,dt*g.walkSpeed(u,aim)*.55)
+  }
+}
