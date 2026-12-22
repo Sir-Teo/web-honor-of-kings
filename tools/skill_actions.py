@@ -1470,6 +1470,58 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def cai_yan():
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def song(key, name, effects):
+        a = read(key)
+        (start, duration, pose), = a.events(0x9ff39e9b)
+        assert start == 0 and text(pose[1]) == name
+        hits = [(t, d, integer(p[0], 0), integer(p[4], 0), integer(p[88], 0))
+                for t, d, p in a.events(CONTACT) if 88 in p]
+        _, _, slot, interval, _ = hits[0]
+        assert hits == [(0, duration, slot, interval, effect) for effect in effects]
+        (radius,) = [integer(p[11], 0) for _, _, p in a.events(SHAPE) if integer(p[0], 0) == slot]
+        assert duration % interval == 0
+        return dict(duration=duration, interval=interval, radius=radius)
+
+    hymn = song('88ec2d007ac9557f', 'Spell1', [184111, 184116])
+    tune = song('cafc37ecb80481d3', 'Spell3', [184008, 184310, 184300])
+    cast = read('3ffefbad0d504b28')
+    path = 'prefab_characters/prefab_hero/184_caiwenji/skill/'
+    (release, _, spawn), = cast.events(LAUNCH)
+    assert text(spawn[3]).lower() == path+'s2b1'
+    assert [(t, d) for t, d, _ in cast.events(WINDUP)] == [(0, release)]
+    assert {text(p[1]) for _, _, p in cast.events(0x9ff39e9b)} == {'Spell2'}
+
+    flight = read('2c9b74915e114759')
+    (start, duration, motion), = flight.events(MOTION)
+    (at, span, hit), = flight.events(CONTACT)
+    (_, _, origin), = flight.events(0xb0bf3fe9)
+    (_, _, box), = flight.events(SHAPE)
+    assert start == at == 0 and duration == span
+    assert motion[0] == hit[0] == box[0] == origin[0] and integer(box[1], 0) == 0
+    width, _, depth = unpack_from('<iii', box[3])
+    forward = unpack_from('<iii', origin[26])[2]+unpack_from('<iii', box[2])[2]
+    speed, distance = integer(motion[22], 0), integer(motion[16], 0)
+    assert [(t, d) for t, d, _ in flight.events(WINDUP)] == [(0, distance*1000//speed)]
+    (_, _, next_cast), = flight.events(LAUNCH)
+    assert text(next_cast[3]).lower() == path+'s2b2'
+    bounce = read('afd4231e1d90e6b0')
+    (start, lifetime, chain), = bounce.events(0x1ecc5944)
+    assert start == 0 and text(chain[5]) == 'zidan' and integer(chain[25], 0) == 184205
+    note = dict(release=release, recovery=attack_lock(cast), speed=speed,
+                distance=distance, width=width, front=forward+depth//2,
+                bounceSpeed=integer(chain[7], 0), repeatLimit=integer(chain[10], 0),
+                hits=integer(chain[11], 0), radius=integer(chain[12], 0), lifetime=lifetime)
+    return dict(hymn=hymn, tune=tune, note=note, sources=sources)
+
+
 def garuda():
     sources = []
     path = 'prefab_characters/prefab_hero/110_yingzheng/skill/'
@@ -2112,6 +2164,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'cai-yan-actions.js', 'caiYanActions', cai_yan(), check)
     write_asset(ASSETS/'garuda-actions.js', 'garudaActions', garuda(), check)
     write_asset(ASSETS/'lian-po-actions.js', 'lianPoActions', lian_po(), check)
     write_asset(ASSETS/'liu-shan-actions.js', 'liuShanActions', liu_shan(), check)
