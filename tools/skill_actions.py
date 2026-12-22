@@ -1382,6 +1382,94 @@ def zhaojun():
     return dict(ice=ice, prison=prison, winter=winter, burst=burst, sources=sources)
 
 
+def camp_actions():
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def animation(a, name):
+        (t, duration, p), = a.events(0x9ff39e9b)
+        assert text(p[1]).lower() == name.lower() and t == 0 and 0 < duration <= a.duration
+        return duration
+
+    def golem(color, keys, damage):
+        attacks = []
+        for i, key in enumerate(keys):
+            a = read(key)
+            length = animation(a, 'Spell1' if color == 'blue' and i == 2 else f'Atk{i+1}')
+            assert length == a.duration
+            (hit, _, damage_event), = a.events(0x353f4812)
+            assert integer(damage_event[14], 0) == (20730 if i == 2 else damage)
+            fx = [(t, text(p[6]).split('/')[-1]) for t, _, p in a.events(EFFECT)]
+            prefix = f'5v5_xiagu_Buff_{color}_atk'
+            assert (0, prefix+'01') in fx
+            if i == 2:
+                assert (hit, prefix+'03') in fx
+                assert hit in [t for t, _, p in a.events(0xc10a035c) if text(p[1]).endswith('_Hit')]
+            attacks.append(dict(duration=a.duration, hit=hit))
+        return attacks
+
+    def swipe(key, name, damage):
+        a = read(key)
+        length = animation(a, name)
+        (spawn, lifetime, place), = a.events(0xb0bf3fe9, {33: 'targetdir'})
+        (start, _, shape), = a.events(SHAPE)
+        (hit, active, contact), = a.events(CONTACT)
+        assert start == spawn < hit and hit+active == spawn+lifetime
+        assert all(integer(p[0], 0) == 2 for p in (place, shape, contact))
+        assert [integer(contact[k], 0) for k in (75, 88)] == [1, damage]
+        assert integer(shape[1], 0) == 0
+        width, _, depth = unpack_from('<iii', shape[3])
+        offset = 0
+        for p, i in ((place, 26), (shape, 2)):
+            if i in p:
+                x, y, z = unpack_from('<iii', p[i])
+                assert x == y == 0
+                offset += z
+        return dict(duration=a.duration, clip=length, aim=spawn, hit=hit, active=active,
+                    width=width, depth=depth, forward=offset)
+
+    def shot(cast_key, shot_key, path, prefab, damage):
+        a, b = read(cast_key), read(shot_key)
+        length = animation(a, 'Atk1')
+        (hit, _, launch), = a.events(LAUNCH)
+        assert text(launch[3]).endswith(path)
+        (t, life, place), = b.events(0xb0bf3fe9)
+        (move, duration, flight), = b.events(MOTION)
+        (attach, _, effect), = b.events(ATTACH)
+        assert text(effect[8]).endswith('/'+prefab)
+        assert move == t == attach == 0 and duration == life
+        assert integer(flight[0], 0) == 2 and integer(flight[1], 0) == 1
+        (at, _, impact), = b.events(0x353f4812)
+        assert at == 0 and integer(impact[14], 0) == damage
+        x, y, z = unpack_from('<iii', place[26])
+        assert x == 0
+        return [dict(duration=a.duration, clip=length, hit=hit, speed=integer(flight[22], 0),
+                     lifetime=life, height=y, forward=z)]
+
+    azure = golem('blue', ('63a902d3d1bebe33', 'e02e4f46920c06e4', '316b52be03436a42'), 20660)
+    crimson = golem('red', ('4e65239b5c628950', '4de3c374bf802ab4', '1c2773864eaead47'), 20662)
+    assert azure == crimson
+    bear = [swipe('19d9379a6bfc8d03', 'Atk1', 20610), swipe('ea1faf3a98522bbb', 'Atk2', 20610)]
+    cheetah = [swipe('2bddeaa219408bf8', 'Atk1', 20630), swipe('3367d39c013cc9f4', 'Atk3', 20630)]
+    spiketail = [swipe('690c33e9db2d9e1d', 'Atk1', 20610)]
+    firebeak = [swipe('f59c3bf2c74f5d96', 'Atk1', 20632)]
+    lizard = shot('55370bf027b3a0f2', '1dafa39fef9cbbc9', 'lizard/skill/monster_atk_bullet',
+                  'poisonlizard_attack_01', 20600)
+    # Both ShanHao casts have the same release. The large one retains
+    # the bluebird path. Identify the projectiles by their boar FX and
+    # damage records, excluding the separate 533 hero summons.
+    boar = shot('cb85d4d179f20f18', '03c57f2731c7a0da', 'bluebird/skill/monster_atk_bullet_4.0.xml',
+                'PVPMonster_VFX_Boar_Big_Actack_01', 20621)
+    piglet = shot('3362582f81617110', 'fbecbb08c96058fc', 'YeZhu_Small/skill/monster_atk_bullet_4.0.xml',
+                  'PVPMonster_VFX_Boar_Small_Actack_01', 20622)
+    return dict(golem=azure, bear=bear, cheetah=cheetah, spiketail=spiketail,
+                firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
+
+
 def gao_changgong():
     split = Action('12cc1f6e80f5a2f8')
     sling = Action('1109384763dcd391')
@@ -1651,6 +1739,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'camp-actions.js', 'campActions', camp_actions(), check)
     write_asset(ASSETS/'gao-actions.js', 'gaoActions', gao_changgong(), check)
     write_asset(ASSETS/'dian-wei-actions.js', 'dianWeiActions', dian_wei(), check)
     write_asset(ASSETS/'lu-bu-actions.js', 'luBuActions', lu_bu(), check)
