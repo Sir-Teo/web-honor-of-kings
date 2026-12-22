@@ -1,6 +1,9 @@
 import {dist} from './kits.js'
 import {opponentLevel} from './difficulty.js'
 import {speedToward} from './movement.js'
+import {attackEdge} from './ground-route.js'
+import {targetable} from './targeting.js'
+import {laneShareRadius} from './farming.js'
 import {routeLength} from './nav.js'
 import {recallDuration} from './recall.js'
 import {activeCall,liveCall,objectiveName} from './signals.js'
@@ -120,6 +123,37 @@ export function defenseOrder(g,u){
   const post=g.defenders?.get(u)
   if(!post||post.life!==u.life||!post.order.objective.hp||activeCall(g,u))return
   return post.order
+}
+
+// A responder can see a stalled wave before it is close enough to
+// threaten the tower. A ranged defender can reach the last hit from
+// inside cover. Leave the usual defense target in charge during dives.
+export function guardWave(g,u,d,dt){
+  if(d.kind!=='tower'||d.stun>g.time||u.hp<u.max*.55||u.range<=5||
+     u.heroCombat>g.time-3||dist(u,d)>d.range)return false
+  const reach=Math.min(g.attackReach(u),laneShareRadius-.15)
+  let target,nearest=Infinity
+  for(const m of g.units){
+    if(m.team!==1-u.team||m.flight||!m.hp)continue
+    if(m.hero){
+      if(dist(m,d)<=d.range+10&&!g.concealed(m,u.team))return false
+      continue
+    }
+    if(m.kind!=='minion'||m.lane!==d.lane||!targetable(m,g.time)||m.invulnerable>g.time||
+       m.immune>g.time||dist(d,m)>d.range+reach||g.concealed(m,u.team))continue
+    const gap=dist(u,m)
+    if(gap>=nearest)continue
+    // Both endpoints must be in cover and the segment must be walkable.
+    // Never take a route around a wall to reach this optional attack.
+    const edge=attackEdge(u,m,reach,gap)
+    if(!edge||dist(edge,d)>d.range)continue
+    target=m
+    nearest=gap
+  }
+  if(!target)return false
+  if(nearest>reach)g.walkTo(u,target,dt,true,reach)
+  else g.attack(u,target)
+  return true
 }
 
 export function recallToDefend(g,u){

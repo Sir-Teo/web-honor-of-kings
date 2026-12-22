@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
 import {sendSignal,activeCall,signalTarget} from '../web/signals.js'
-import {defenseOrder,organizeDefense} from '../web/base-defense.js'
+import {defenseOrder,organizeDefense,guardWave} from '../web/base-defense.js'
 import {recallDuration} from '../web/recall.js'
 
 function setup(team=0){
@@ -232,5 +232,62 @@ test('one bot covers an unescorted wave until the crystal needs reinforcements',
     high.destroyedAt=g.time
     advance()
     assert.equal(count(),team?5:4)
+  }
+})
+
+function stalledWave(team){
+  const g=new Match(heroes[0])
+  g.time=390
+  g.wave=Infinity
+  const u=g.heroes.find(h=>h.team===team&&h.hero.lane==='Farm Lane')
+  const [high,inner,outer]=g.defenses.filter(d=>d.team===team&&d.lane===2)
+  inner.hp=outer.hp=0
+  Object.assign(u,{x:high.x,y:high.y,nextShop:Infinity,heroCombat:380})
+  const at={x:high.x+(team?0:12),y:high.y+(team?12:0)}
+  const m=Object.assign(g.add(1-team,'minion',at,100,80,2),{lane:2,reward:{gold:42,xp:65}})
+  const ally=g.heroes.find(h=>h!==u&&h.team===team&&h.hero.lane==='Roaming')
+  Object.assign(ally,{...at,roam:{tier:1}})
+  const enemy=g.heroes.find(h=>h.team!==team)
+  organizeDefense(g)
+  return {g,u,high,m,ally,enemy}
+}
+
+test('an assigned marksman can collect a support finish without leaving tower cover',()=>{
+  for(const team of [0,1]){
+    const {g,u,high,m,ally}=stalledWave(team)
+    const defense=defenseOrder(g,u)
+    assert.equal(defense?.objective,high)
+    assert.equal(signalTarget(g,u,defense),null)
+    const gold=u.gold,xp=u.xp
+    assert.ok(dist(u,m)>10)
+    for(let i=0;i<55;i++){
+      g.bot(u,1/30)
+      g.time+=1/30
+      assert.ok(dist(u,high)<=high.range)
+      if(dist(u,m)<=g.attackReach(u))break
+    }
+    assert.ok(dist(u,m)<=g.attackReach(u))
+    g.bot(u,1/30)
+    assert.ok(g.shots.some(s=>s.u===u&&s.v===m))
+    g.hurt(ally,m,500)
+    assert.equal(u.gold-gold,63)
+    assert.equal(u.xp-xp,65)
+  }
+})
+
+test('defenders respect cover, vision and urgent threats while intercepting a stalled wave',()=>{
+  for(const mode of ['healthy','hidden','escort','out of reach','low health','combat','stunned tower','immune','other lane','flying','dead']){
+    const {g,u,high,m,enemy}=stalledWave(0)
+    if(mode==='hidden')g.concealed=v=>v===m
+    if(mode==='escort')Object.assign(enemy,{x:high.x+9,y:high.y})
+    if(mode==='out of reach')m.x=high.x+high.range+g.attackReach(u)+.1
+    if(mode==='low health')u.hp=u.max*.5
+    if(mode==='combat')u.heroCombat=g.time-2
+    if(mode==='stunned tower')high.stun=g.time+1
+    if(mode==='immune')m.immune=g.time+1
+    if(mode==='other lane')m.lane=0
+    if(mode==='flying')m.flight={}
+    if(mode==='dead')m.hp=0
+    assert.equal(guardWave(g,u,high,1/30),mode==='healthy',mode)
   }
 })

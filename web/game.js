@@ -71,7 +71,7 @@ import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {castSong,triggerHymn,hymnSpeed,advanceNotes,supportTeam} from './cai-yan.js'
 import {castTime,advanceTimeShots,timeSpeed} from './sun-bin.js'
 import {activeCall,signalTarget,trackCall,waitingForFarm} from './signals.js'
-import {organizeDefense,defenseOrder,recallToDefend} from './base-defense.js'
+import {organizeDefense,defenseOrder,guardWave,recallToDefend} from './base-defense.js'
 import {attacker,incoming,sampleControl,shotLabel} from './recap.js'
 import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
@@ -1825,6 +1825,7 @@ export class Match{
     if(u.swingMotion?.strafe!=null&&t<u.swingMotion.contact)return
     if(trip&&!v){this.walkTo(u,trip.goal,dt,true);return}
     if(call&&!v){
+      if(defense&&guardWave(this,u,defense.objective,dt))return
       if(dist(u,call)>2.5)this.walkTo(u,call,dt)
       return
     }
