@@ -147,3 +147,19 @@ test('solo map quotes match actual per-monster payouts through gear, scaling and
     assert.equal(seen.size,8)
   }
 })
+
+test('resetting a pack removes its flying shots and preserves unrelated combat',()=>{
+  for(const kind of ['lizard','boar']){
+    const g=setup(),p=g.player,m=g.camps.find(c=>c.buff===kind)
+    assert.ok(practiceCamp(g,m))
+    m.aggro=p
+    g.golem(m,0)
+    g.time=m.monsterStrike.at
+    g.golem(m,0)
+    assert.ok(g.shots.some(s=>s.u===m&&(s.quill||s.venom)))
+    const outside={u:g.heroes[1],v:p}
+    g.shots.push(outside)
+    assert.ok(practiceCamp(g,m))
+    assert.deepEqual(g.shots,[outside])
+  }
+})

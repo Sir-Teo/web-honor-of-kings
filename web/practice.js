@@ -168,7 +168,11 @@ export function practiceCamp(g,c){
   if(!g.practice?.camps.has(c)||c.wild?.small)return false
   const {spawn,homeFace}=c
   if(!practiceTeleport(g,spawn.x+3.9*homeFace.x,spawn.y+3.9*homeFace.y))return false
-  for(const member of c.wild?.pack??[c]){
+  const members=c.wild?.pack??[c]
+  // The hero keeps the same life on teleport. Remove projectiles that
+  // would otherwise track the player from the previous attempt.
+  g.shots=g.shots.filter(s=>!members.includes(s.u)&&!members.includes(s.v))
+  for(const member of members){
     const initial=g.practice.camps.get(member),life=member.life+1
     for(const key of Object.keys(member))if(!Object.hasOwn(initial,key))delete member[key]
     Object.assign(member,initial,{life,deadUntil:g.time})

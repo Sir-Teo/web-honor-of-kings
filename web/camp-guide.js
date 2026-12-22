@@ -4,6 +4,7 @@ import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
+import {campAction} from './monster-motion.js'
 import {campSeconds,golemState,campReward,golemBuffDuration} from './jungle.js'
 import {practiceCamp} from './practice.js'
 import {canTeleport} from './common.js'
@@ -28,6 +29,16 @@ export function campDetails(g,c){
   const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
     visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
   return {name:campName(g,c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
+}
+
+// Keep the public guide independent of monster state in fog. The times
+// shown here are the unmodified actions, before attack-speed penalties.
+function campAttack(buff){
+  const first=campAction(buff),second=campAction(buff,1)
+  if(buff==='boar')return 'Quills at '+first.hit+' ms · Big boar slows'
+  if(buff==='lizard')return 'Venom at '+first.hit+' ms · 5–15% slow'
+  const timing=first===second?first.hit:first.hit+' / '+second.hit
+  return 'Swipe at '+timing+' ms · Dodge sideways'
 }
 
 export function bindCampGuide(button,g,resume,onView){
@@ -89,11 +100,12 @@ export function bindCampGuide(button,g,resume,onView){
         if(label.textContent!==price)label.textContent=price
       })
       const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
-      const effect=buff==='azure'?`${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
-        buff==='crimson'?`15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`:''
+      const effect=selected.wild?campAttack(buff):golemBuffDuration+'s · '+(buff==='azure'?
+        `${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
+        `15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`)
       const html=`<strong>${name}</strong><span>${state}</span>
-        <small>${count>1?count+' monsters':'1 monster'} · <b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
-        ${effect?`<small>${golemBuffDuration}s · ${effect}</small>`:''}`
+        <small>${count>1?count+' monsters · ':''}<b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
+        <small>${effect}</small>`
       if(html!==description)info.innerHTML=description=html
     }
     function choose(side,buff,focus=false){
