@@ -41,6 +41,10 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     if(id===105){
       assert.equal(pose(.3).elapsed,27/30)
       assert.equal(pose(.5).elapsed,40/30)
+    }else if(id===117&&i===1){
+      assert.equal(clip.rows.length,51)
+      assert.equal(pose(.726).elapsed*clip.rate,21)
+      assert.ok(pose(.7).elapsed*clip.rate<21)
     }else if(id===153&&i===1){
       assert.equal(duration,.7)
       assert.ok(Math.abs(pose(.1).elapsed*clip.rate-7)<1e-6)

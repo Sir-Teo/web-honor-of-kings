@@ -8,7 +8,7 @@ import {ramMotion} from './assets/ram-motion.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed,dianDuration} from './dian-motion.js'
-import {spinInterval} from './wuyan.js'
+import {spinInterval,slamPose} from './wuyan.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {rocketWindup,blowfish} from './projectiles.js'
 import {excaliburDuration,excaliburPose} from './arthur-timing.js'
@@ -88,6 +88,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
   else if(u.hero.id===166&&cast.slot===2)elapsed=excaliburPose(age,clip)
   else if(u.hero.id===109)elapsed=dajiPose(cast.slot,age,clip)
+  else if(u.hero.id===117&&cast.slot===1)elapsed=slamPose(age,clip)
   else if(u.hero.id===123&&!cast.slot)elapsed=slashPose(age)
   else if(u.hero.id===152)elapsed=icePose(cast.slot,age,clip)
   else if(u.hero.id===106)elapsed=qiaoPose(cast.slot,age,clip)

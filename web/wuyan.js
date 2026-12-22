@@ -13,6 +13,13 @@ const {dash,spinDash,slam,spin}=wuyanActions
 // starts a second action whose windup ends at the actual damage event.
 export const shockAndAwe={kind:'area',fixed:true,reach:slam.forward/1000,
   width:slam.radius/1000,inner:slam.center/1000,delay:(slam.release+slam.impact)/1000}
+// The hammer touches the ground at frame 21. Place that pose on the
+// damage event without losing any frames at the end of recovery.
+export function slamPose(age,clip){
+  const hit=shockAndAwe.delay,contact=21/clip.rate,length=(clip.rows.length-1)/clip.rate
+  return age<hit?contact*age/hit:contact+(age-hit)*(length-contact)/(length-hit)
+}
+
 export const hurricaneHammer={kind:'self',reach:5,inner:3}
 export const hammerBonus=1.5
 const spinPulses=spin.duration/spin.interval
@@ -52,7 +59,7 @@ export function hammerDamage(u,i){
   return [250+50*rank+.5*attack,700+140*rank+2*attack,300+150*rank+attack][i]
 }
 
-export function castHammer(g,u,i,{start,v,shift,area,hit}){
+export function castHammer(g,u,i,{center,v,area,hit}){
   const t=g.time,power=hammerDamage(u,i)
   if(!i){
     const duration=hammerDuration(u.hurricane)
@@ -62,8 +69,7 @@ export function castHammer(g,u,i,{start,v,shift,area,hit}){
     return
   }
   if(i===1){
-    const {reach,width,inner,delay}=shockAndAwe
-    const center=shift(start,v,reach)
+    const {width,inner,delay}=shockAndAwe
     const warning=g.warn(u,center,width,delay)
     warning.inner=inner
     u.quake={center,start:t,end:t+delay,area,hit,power,warning}

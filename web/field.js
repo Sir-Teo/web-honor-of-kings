@@ -72,6 +72,7 @@ import {spearEffects} from './spear-effects.js'
 import {flameEffects} from './flame-effects.js'
 import {chargeRange as dianReach} from './dian-wei.js'
 import {cleaveElapsed} from './dian-motion.js'
+import {slamPose} from './wuyan.js'
 import {hammerEffects} from './hammer-effects.js'
 import {cameraRig} from './camera.js'
 import {battleProjection,fitGroundLayer} from './battle-projection.js'
@@ -1032,7 +1033,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         if(u.claw&&a==='Spell2')elapsed=castTime-u.claw.start
         if(u.mechSpin&&a==='Spell3')elapsed=(castTime-u.mechSpin.start)*(m.clips.Spell3.rows.length-1)/m.clips.Spell3.rate/spinDuration
         if(u.hurricane&&a==='Spell3')elapsed=castTime-u.hurricane.start
-        if(u.quake&&a==='Spell2')elapsed=t-u.quake.start
+        if(u.quake&&a==='Spell2'&&clip)elapsed=slamPose(castTime-u.quake.start,clip)
         if(u.hero?.id===142&&a==='Spell3_1')elapsed=(t-u.beamStart)*(clip.rows.length-1)/clip.rate/beamOpening
         if(u.hero?.id===142&&a==='Spell3_2')elapsed=beamPose(t-u.beamStart,(clip.rows.length-1)/clip.rate)
         if(u.hero?.id===142&&a==='Spell3_3')elapsed=(t-(u.beam||u.beamEnd))*(clip.rows.length-1)/clip.rate/beamEnding

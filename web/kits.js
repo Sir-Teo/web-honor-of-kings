@@ -55,7 +55,7 @@ export function castKit(g,u,i,{start,v,range,shift,hit,shield,color}){
       castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color})
       break
     case 117:
-      castHammer(g,u,i,{start,v,shift,area,hit})
+      castHammer(g,u,i,{center:at,v,area,hit})
       break
   }
 }

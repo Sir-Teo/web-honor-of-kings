@@ -1,3 +1,4 @@
+import {slamPose} from './wuyan.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {cardPicker} from './card-picker.js'
 import {hasCards} from './card-art.js'
@@ -627,6 +628,7 @@ function draft(library=false,setup){
     if(qiao&&preview)sampleTime=qiaoPose(skillSlot,t,clip)
     if(yu&&preview)sampleTime=skillSlot===0?oakPose(t):yuPose(t)
     if(starCombo&&preview)sampleTime=starElapsed(followUps?.length,t,clip)
+    if(pick.id===117&&skillSlot===1&&preview)sampleTime=slamPose(t,clip)
     // Attacking on landing interrupts Spell1. Only the empowered swing
     // fits the whole clip to the attack window.
     if(hammerCombo&&preview&&!followUps.length)sampleTime=hammerPose(progress)*(clip.rows.length-1)/clip.rate

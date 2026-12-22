@@ -189,10 +189,10 @@ test('the hammer follows the cast clock through recovery and yields to a subsequ
   assert.equal(dash.name,'Spell1')
   assert.ok(Math.abs(dash.elapsed*30-10)<1e-6)
   assert.ok(g.cast(u,1,aim))
-  frames(21)
+  frames(22)
   const slam=castPose(u,{clips},'Spell2',g.time)
-  assert.ok(Math.abs(slam.elapsed*30-21)<1e-6)
-  frames(9)
+  assert.ok(slam.elapsed*30>21&&slam.elapsed*30<22)
+  frames(8)
   assert.equal(castPose(u,{clips},'Idle',g.time).name,'Spell2')
   g.input.move={x:-1,y:0}
   frames(2)
