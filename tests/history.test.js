@@ -86,6 +86,23 @@ test('XP lead tracks cumulative progress, including fractional rewards, through 
   assert.deepEqual(g.trend.at(-1).slice(3),[141,cap])
 })
 
+test('XP lead rounds away passive clock drift only after summing both teams separately',()=>{
+  const g=new Match(heroes[0])
+  g.wave=Infinity
+  g.bot=g.playerActions=g.defend=()=>{}
+  g.time=30
+  for(let i=0;i<180;i++)g.tick(1/30)
+  // Five heroes each earned 11.4 XP. A combat event at 0:36 saves
+  // this sample even though it is between the ten-second checkpoints.
+  g.objectives.push({time:g.time,team:0,name:'Fire Falcon',by:g.player.hero.name})
+  sampleEconomy(g)
+  assert.deepEqual(g.trend.at(-1).slice(3),[57,57])
+  g.player.xp-=.00001
+  g.time=40
+  sampleEconomy(g)
+  assert.deepEqual(g.trend.at(-1).slice(3),[56,57])
+})
+
 test('gold lead samples capture purchases, payouts and a lead change without recording every frame',()=>{
   const g=new Match(heroes[0])
   g.wave=Infinity

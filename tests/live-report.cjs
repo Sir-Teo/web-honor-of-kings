@@ -116,6 +116,9 @@ async function run(){
       assert.match(await text('.leadSummary b'),/00:41/)
       await second()
       assert.match(await text('.leadSummary b'),/00:42/)
+      // Five seconds of ordinary income, then seven seconds with the
+      // level-four opponent above. The other nine heroes get catch-up XP.
+      assert.deepEqual(await p.locator('.leadSummary span').allTextContents(),['Blue · 140','Red · 845'])
       assert.equal(await p.getAttribute('.leadPlot','aria-label'),'XP lead over time')
       await tab(3)
       assert.equal(await p.locator('.combat-log li').count(),0)

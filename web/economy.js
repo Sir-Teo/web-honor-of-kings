@@ -33,7 +33,9 @@ for(let i=1;i<maxLevel;i++)floors.push(floors[i]+xpNeeded(i))
 function point(g){
   const xp=[0,0]
   for(const u of g.heroes)xp[u.team]+=Math.min(floors[maxLevel],floors[u.level]+u.xp)
-  return [g.time,...teamGold(g),...xp.map(Math.floor)]
+  // Five partial XP bars can add up to a whole point even when no
+  // individual award was close enough to an integer to snap to it.
+  return [g.time,...teamGold(g),...xp.map(floorReward)]
 }
 
 // Sample after combat payouts so an event and its impact can be inspected together.
