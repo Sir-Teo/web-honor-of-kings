@@ -1470,6 +1470,112 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def garuda():
+    sources = []
+    path = 'prefab_characters/prefab_hero/110_yingzheng/skill/'
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def launches(key, child):
+        a = read(key)
+        (t, _, p), = a.events(LAUNCH)
+        assert t == 0 and text(p[3]).lower() == path+child
+        return a
+
+    def radius(a, slot):
+        (size,) = [integer(p[11], 0) for _, _, p in a.events(SHAPE) if integer(p[0], 0) == slot]
+        return size
+
+    def pose(a, name):
+        (start, duration, p), = a.events(0x9ff39e9b)
+        assert text(p[1]) == name
+        return start, duration
+
+    cast = launches('50a7599c82fb4946', 's1b1')
+    launches('42389fded0663d1e', 's1b0')
+    (recovery, _, _), = cast.events(0x0d544a85)
+    assert pose(cast, 'Spell1') == (0, cast.duration)
+    field = read('51abcbe423ad9d97')
+    (begin, contact, _), = field.events(WINDUP)
+    assert begin == 0
+    hits = [(t, d, integer(p[0], 0), integer(p[88], 0)) for t, d, p in field.events(CONTACT)]
+    _, duration, slot, _ = hits[0]
+    assert hits == [(contact, duration, slot, i) for i in (110100, 110101)]
+    attached = [(t, text(p[8]).split('/')[-1]) for t, _, p in field.events(ATTACH, selectors=True)]
+    warning = attached[0][0]
+    assert attached == [(warning, 'jialouluo_skill02_bullet'+s) for s in ('', '_e')]
+    assert (warning, 'Play_Garuda_Skill_A_Area') in [
+        (t, text(p[1])) for t, _, p in field.events(0x6f3713b9)]
+    gold = dict(warning=warning, contact=contact, duration=duration, radius=radius(field, slot),
+                recovery=recovery, clip=cast.duration)
+
+    cast = launches('41b63fb8b39a72e5', 's2b0')
+    (begin, _, fx), = cast.events(EFFECT)
+    assert begin == 0 and text(fx[6]).lower().endswith('jialouluo_skill01_buff02.prefab')
+    shield = read('d3ad602fe13768a0')
+    (begin, duration, hit), = shield.events(CONTACT)
+    assert begin == 0 and integer(hit[89], 0) == 110201
+    assert pose(shield, 'Spell2') == (0, shield.duration)
+    blessing = dict(radius=radius(shield, integer(hit[0], 0)), active=duration, clip=shield.duration)
+
+    ready = launches('8410aa06560119d9', 'u1b0')
+    (at, _, replacement), = ready.events(0xb693893c)
+    assert at == 0 and integer(replacement[4], 0) == 11031 and integer(replacement[19], 0) == 11030
+    (recovery, _, _), = ready.events(0x0d544a85)
+    assert pose(ready, 'Spell3_ready') == (0, recovery)
+    loop = read('9634e4f50417b3a7')
+    start, duration = pose(loop, 'Spell3_loop')
+    assert start+duration == integer(replacement[3], 0)
+    (end, _, close), = loop.events(LAUNCH)
+    assert end == start+duration and text(close[3]).lower() == path+'u1b6'
+    lanes = list(loop.events(0x58e2f3cb))
+    for t, d, p in lanes:
+        assert (t, d) == (start, duration) and text(p[4]).lower() == path+'u1b1'
+    (spread,) = [t for t, _, p in loop.events(0x3a014a9c) if text(p[2]) == 'Wing01' and t < start]
+    volley = dict(start=start, duration=duration, recovery=recovery, spread=spread,
+                  intervals=[integer(p[14], 0) for _, _, p in lanes])
+
+    def arrow(a, effect):
+        (t, life, motion), = a.events(MOTION)
+        (at, span, hit), = a.events(CONTACT)
+        (_, _, box), = a.events(SHAPE)
+        assert t == 0 and integer(hit[88], 0) == effect
+        assert motion[0] == hit[0] == box[0] and integer(box[1], 0) == 0
+        width, _, depth = unpack_from('<iii', box[3])
+        return dict(speed=integer(motion[22], 0), distance=integer(motion[16], 0), life=life,
+                    start=at, active=span, width=width, depth=depth)
+
+    shot = read('97795a3ea5cac7de')
+    (_, _, origin), = shot.events(0xb0bf3fe9)
+    forward = unpack_from('<iii', origin[26])[2]
+    volley['arrow'] = dict(**arrow(shot, 110300), forward=forward)
+    launches('5571ff05a71dd2d1', 'u1b4')
+    radial = read('92032417806bd1fb')
+    # The animation track is disabled. Read the action length and live cast events.
+    assert not list(radial.events(0x9ff39e9b))
+    casts = list(radial.events(0x58e2f3cb))
+    onset, active, first = casts[0]
+    for i, (t, d, p) in enumerate(casts):
+        assert (t, d) == (onset, active) and p[14] == first[14]
+        assert text(p[4]).lower() == path+'u1b'+str(40+i)
+    assert [(t, integer(p[89], 0)) for t, _, p in radial.events(CONTACT)] == [(onset, 110202)]*2
+    scatter = dict(start=onset, active=active, interval=integer(first[14], 0),
+                   dread=radius(radial, 3), clip=radial.duration)
+    darts = []
+    for key in ('00746c2cf2f2ca12', '03c140e4710ce68b', '04a52c0bf60edb3a', '06ad8a7a74eddcbb',
+                '0a9e52de7809239f', '23009ef211069d59', '07f200c37528f6b3', 'a24cc0d4d094a609',
+                '027cca9b70d1cc93', '05eaa253f7475aff', '0be3c82679443c97', '01b9e274f32b4ad7'):
+        a = read(key)
+        (_, _, p), = a.events(MOTION)
+        darts.append((unpack_from('<iii', p[4])[1] if 4 in p else 0, arrow(a, 110301)))
+    assert len(darts) == len(casts) and all(v == darts[0][1] for _, v in darts)
+    scatter.update(arrow=darts[0][1], angles=sorted(yaw for yaw, _ in darts))
+    return dict(gold=gold, blessing=blessing, volley=volley, scatter=scatter, sources=sources)
+
+
 def lian_po():
     sources = []
 
@@ -2006,6 +2112,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'garuda-actions.js', 'garudaActions', garuda(), check)
     write_asset(ASSETS/'lian-po-actions.js', 'lianPoActions', lian_po(), check)
     write_asset(ASSETS/'liu-shan-actions.js', 'liuShanActions', liu_shan(), check)
     write_asset(ASSETS/'wuyan-actions.js', 'wuyanActions', wuyan(), check)
