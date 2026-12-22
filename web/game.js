@@ -5,7 +5,7 @@ import {advanceTime,matchSecond} from './match-clock.js'
 import {healthRegen} from './progression.js'
 import {survivingLastHit} from './lane-impact.js'
 import {midOrder,midSpacing} from './bot-mid.js'
-import {laneRally,escortCarry,peelTarget,canResumeLane,laneDew,lanePlan,regroup,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
+import {laneRally,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {targetable} from './targeting.js'
@@ -1644,12 +1644,12 @@ export class Match{
       if(!['smite','heal','flash','cleanse','teleport'].includes(u.common)&&combatSpell(this,u))return
       if(evadeSlam(this,u,dt)||evadeSpell(this,u,dt)||evadeCinders(this,u,dt)||evadeProjectile(this,u,dt))return
       if(u.retreat){
-        const resume=canResumeLane(this,u)
+        const resume=resumeLaneTime(this,u)
         const dew=!resume&&laneDew(this,u)
         if(resume||dew&&u.dewUntil>t&&u.hp>=u.max*.55){
           endRecall(u)
           u.retreat=false
-          u.regroupUntil=t+3
+          u.regroupUntil=t+(resume||3)
         }else if(dew){
           endRecall(u)
           if(dist(u,dew)>.5)this.walkTo(u,dew,dt)
@@ -1766,7 +1766,11 @@ export class Match{
       const minion=towerFarm(this,u,fallback)
       if(minion){
         if(dist(u,minion)>laneShareRadius-.25)this.walkTo(u,minion,dt)
-      }else if(dist(u,fallback)>2)this.walkTo(u,retreatPoint(this,u,fallback),dt,true)
+      }else{
+        const cover=regroupShelter(this,u,fallback)
+        const goal=cover||fallback
+        if(dist(u,goal)>(cover?.5:2))this.walkTo(u,retreatPoint(this,u,goal),dt,true)
+      }
       return
     }
     const sideCamp=laning&&!v&&farmCamp(this,u)

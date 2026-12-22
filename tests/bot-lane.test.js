@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {lanePlan,regroup,laneDew,holdWaveShare} from '../web/bot-lane.js'
+import {lanePlan,regroup,laneDew,holdWaveShare,regroupShelter} from '../web/bot-lane.js'
 import {lastHitDamage} from '../web/strikes.js'
+import {marchSpeed} from '../web/waves.js'
 import {dist} from '../web/kits.js'
 
 function lane(){
@@ -177,6 +178,55 @@ test('a recovering laner interrupts its own Recall only for a safe wave beneath 
     }else{
       assert.equal(u.recall,before,mode)
       assert.ok(u.retreat)
+    }
+  }
+})
+
+test('a laner healing during Recall can remember a visible wave but cannot track it through fog',()=>{
+  for(const mode of ['near','far','unseen','distant','danger','life','disabled','injured','overdue','new heal']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    Object.assign(tower,{x:51,y:50})
+    const m=creep(51+tower.range+(mode==='distant'?8:5)*marchSpeed(u.lane,g.time),500)
+    Object.assign(u,{hp:u.max*.4,mana:u.maxMana,retreat:true,recall:87,recoveryReady:100,dewUntil:86})
+    enemy.x=80
+    g.concealed=h=>h===m&&(mode==='unseen'||g.time>80)
+    g.bot(u,1/30)
+    assert.equal(u.recall,87,mode)
+    g.time=mode==='overdue'?85.5:81
+    m.x=mode==='far'?95:55
+    u.hp=u.max*(mode==='injured'?.54:.57)
+    if(mode==='life')u.life++
+    if(mode==='disabled')tower.stun=86
+    if(mode==='danger')enemy.x=58
+    if(mode==='new heal')u.dewUntil=87
+    g.bot(u,1/30)
+    if(mode==='near'||mode==='far'){
+      assert.equal(u.recall,0,mode)
+      assert.equal(u.regroupUntil,86,mode)
+      assert.equal(u.retreat,false)
+    }else assert.equal(u.recall,87,mode)
+  }
+})
+
+test('regroup behind the outer tower against ranged poke without leaving a visible wave payout',()=>{
+  for(const mode of ['poke','hidden','flank','melee','healthy','late','payout','safe payout']){
+    const {g,u,enemy,creep}=lane()
+    const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane)
+    const drop=g.dew.find(d=>d.tower===tower)
+    Object.assign(tower,{x:49,y:50})
+    Object.assign(drop,{x:46,y:50,ready:95})
+    Object.assign(u,{hp:u.max*(mode==='healthy'?.55:.4),x:50,regroupUntil:90})
+    Object.assign(enemy,{x:mode==='flank'?38:60,range:mode==='melee'?3:8})
+    if(mode==='late')g.time=240
+    if(mode==='payout')creep(59,100)
+    if(mode==='safe payout')creep(55,100)
+    g.concealed=h=>h===enemy&&mode==='hidden'
+    const expected=mode==='poke'||mode==='safe payout'?drop:undefined
+    assert.equal(regroupShelter(g,u,tower),expected,mode)
+    if(mode==='poke'){
+      g.bot(u,1/30)
+      assert.ok(u.x<50)
     }
   }
 })

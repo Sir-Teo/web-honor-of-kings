@@ -38,11 +38,25 @@ test('both 5v5 sides use reachable APK placements with separate cub and piglet t
 
 test('every pick has all five roles, and both bot junglers can clear all eight camps per side',()=>{
   for(const h of heroes)assert.equal(new Set(teamFor(h).map(u=>u.lane)).size,5)
-  const g=new Match(heroes[0])
-  for(let i=0;i<4200;i++)g.tick(1/30)
-  for(const c of g.camps){
-    assert.ok(open(c.spawn.x,c.spawn.y))
-    assert.ok(c.life>1,c.buff+' side '+c.side)
+  for(const ganks of [false,true]){
+    const g=new Match(heroes[0])
+    const junglers=g.heroes.filter(h=>h.hero.lane==='Jungle')
+    if(!ganks)for(const h of junglers)h.ganked=true
+    // Allow at most the time actually spent ganking on that side. Both
+    // junglers must still clear within 140 seconds of farming and travel.
+    const remaining=[4200,4200]
+    for(let i=0;i<4500&&remaining.some(t=>t>0);i++){
+      g.tick(1/30)
+      for(const h of junglers){
+        if(h.gank||!remaining[h.team])continue
+        if(--remaining[h.team])continue
+        for(const c of g.camps.filter(c=>c.side===h.team)){
+          assert.ok(open(c.spawn.x,c.spawn.y))
+          assert.ok(c.life>1,c.buff+' side '+c.side+' ganks '+ganks)
+        }
+      }
+    }
+    assert.deepEqual(remaining,[0,0])
   }
 })
 test('camp spawn, rewards, cooldowns, transfer and respawn',()=>{

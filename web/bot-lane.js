@@ -1,7 +1,8 @@
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
 import {routeLength} from './nav.js'
-import {firstWave,riverArrival,waveInterval} from './waves.js'
+import {recallDuration} from './recall.js'
+import {firstWave,marchSpeed,riverArrival,waveInterval} from './waves.js'
 import {laneForecast} from './lane-impact.js'
 import {speedToward} from './movement.js'
 import {opponentLevel} from './difficulty.js'
@@ -314,7 +315,7 @@ export function laneDew(g,u){
   const d=dist(u,drop)
   if(d>18||d>dist(u,drop.tower))return
   // Leave an ongoing Recall alone once the pickup has been spent.
-  // canResumeLane handles an urgent defense during a healing pulse.
+  // resumeLaneTime handles an urgent defense during a healing pulse.
   if(u.dewUntil>g.time&&d<=2){
     if(u.recall)return
   }else{
@@ -358,18 +359,39 @@ export function holdTowerShare(g,u){
     (dist(h,d)<=d.range||dist(h,u)<=Math.max(12,h.range+3))&&!g.concealed(h,u.team))
 }
 
-// A retreat can start before Healing Dew has paid all five pulses. Recheck
-// the real HP and the visible wave while the bot is channeling Recall.
-export function canResumeLane(g,u){
-  if(g.practice||g.time>=240||u.nimbus||u.hero.lane==='Jungle'||u.hero.lane==='Roaming'||
-    u.roam||opponentLevel(g,u)==='Easy'||u.hp<u.max*.45||u.mana<u.maxMana*.25)return false
-  if(!(u.dewUntil>g.time||u.sharedDewUntil>g.time||u.recoverUntil>g.time))return false
+// While healing at the outer tower, the last friendly soldier can die and
+// take team vision with it. Remember only an arrival estimate for that
+// healing window. Never follow a minion's coordinates under fog.
+const incoming=new WeakMap()
+export function resumeLaneTime(g,u){
+  if(g.practice||g.time>=240||u.nimbus||u.hero.lane!==laneRoles[u.lane]||
+    u.roam||opponentLevel(g,u)==='Easy')return 0
+  const healing=Math.max(u.dewUntil||0,u.sharedDewUntil||0,u.recoverUntil||0)
+  if(healing<=g.time)return 0
   const tower=g.defenses.find(d=>d.team===u.team&&d.tier===3&&d.lane===u.lane&&d.hp)
-  if(!tower||dist(u,tower)>6)return false
+  if(!tower||tower.stun>g.time||dist(u,tower)>6)return 0
+  let nearest=Infinity
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team===u.team||m.lane!==u.lane||m.flight||
+      !targetable(m,g.time)||g.concealed(m,u.team))continue
+    nearest=Math.min(nearest,dist(tower,m))
+  }
+  const close=nearest<=tower.range+2
+  if(Number.isFinite(nearest)){
+    const travel=(nearest-tower.range)/marchSpeed(u.lane,g.time)
+    if(!close&&travel<=recallDuration){
+      incoming.set(u,{life:u.life,tower,healing,arrival:g.time+travel})
+    }else incoming.delete(u)
+  }
+  // Stay back only for a wave that could arrive during a normal Recall.
+  // Require more health when the tower isn't already about to fire.
+  if(u.hp<u.max*(close?.45:.55)||u.mana<u.maxMana*.25)return 0
   if(g.heroes.some(h=>h.team!==u.team&&h.hp&&(dist(h,tower)<=tower.range||
-    dist(h,u)<=Math.max(8,h.range+1))&&!g.concealed(h,u.team)))return false
-  return g.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.lane===u.lane&&!m.flight&&
-    targetable(m,g.time)&&dist(tower,m)<=tower.range+2&&!g.concealed(m,u.team))
+    dist(h,u)<=Math.max(8,h.range+1))&&!g.concealed(h,u.team)))return 0
+  if(close)return 3
+  const last=incoming.get(u)
+  if(!last||last.life!==u.life||last.tower!==tower||last.healing!==healing||last.arrival<g.time)return 0
+  return Math.max(3,last.arrival-g.time+1)
 }
 
 // Two laners backing off at once can leave the opening wave fighting
@@ -383,6 +405,23 @@ export function holdWaveShare(g,u,d){
     dist(m,d)>d.range&&!g.concealed(m,u.team)))return false
   if(g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life))return false
   return !g.heroes.some(h=>h.hp&&h.team!==u.team&&dist(u,h)<=Math.max(12,h.range+3)&&!g.concealed(h,u.team))
+}
+
+// A ranged opponent can poke a recovering hero who stops two units in
+// front of a tower without ever entering its ring. Use the APK healing
+// flower behind it for cover between waves, even before the flower opens.
+export function regroupShelter(g,u,tower){
+  if(g.time>=240||u.hp>=u.max*.55||tower.tier!==3||dist(u,tower)>tower.range||
+    u.hero.lane!==laneRoles[u.lane])return
+  const drop=g.dew.find(d=>d.tower===tower)
+  if(!drop||dist(tower,drop)>tower.range||!g.heroes.some(h=>h.hp&&h.team!==u.team&&h.range>5&&
+    dist(h,tower)<=tower.range+h.range&&!g.concealed(h,u.team)&&dist(h,drop)>dist(h,tower)))return
+  // Stay in collection range if backing off would sacrifice a visible
+  // minion. Stop moving toward the opponent once behind the tower.
+  if(g.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.lane===u.lane&&!m.flight&&
+    targetable(m,g.time)&&dist(u,m)<=laneShareRadius&&dist(drop,m)>laneShareRadius&&
+    !g.concealed(m,u.team)))return
+  return drop
 }
 
 // A tower can finish a minion just beyond XP range while its laner
