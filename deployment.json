@@ -1,5 +1,7 @@
 {
   "sourceCommit": "51bdf3890ae05aaa6d3a2a2b75793189b0af8c26",
   "tests": 2364,
-  "localVerification": "node --test tests/*.test.js and node tests/cai-yan.cjs"
+  "localVerification": "node --test tests/*.test.js and node tests/cai-yan.cjs",
+  "build": "esbuild 0.28.2 client.js --bundle --format=esm --target=es2022 --outdir=dist --entry-names=app-[hash]",
+  "entry": "app-3HKNZSV3.js"
 }
