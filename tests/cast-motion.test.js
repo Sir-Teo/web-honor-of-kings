@@ -36,12 +36,12 @@ test('Wuyan recovery uses the time of the final pulse and yields to stun, attack
   assert.equal(castPose(u,m,'Idle',3.4),undefined)
 })
 test('Magma Slam stays grounded and the rise yields to Burst Ram or Tremor Smash',()=>{
-  const u={hero:{id:105},magma:{end:5},busy:5}
+  const u={hero:{id:105},magma:{end:5},busy:5.2}
   const a=action(u.hero,1),m=model(105,a,a)
   assert.equal(a,'Spell2_Suit')
   assert.equal(castPose(u,m,a,4.5).elapsed,.5)
   u.magma=null
-  assert.equal(castPose(u,m,'Idle_Suit',5.25).elapsed,1.25)
+  assert.ok(Math.abs(castPose(u,m,'Idle_Suit',5.25).elapsed-1.25)<1e-8)
   assert.equal(castPose(u,m,'Idle',5.75),undefined)
   for(const i of [0,2])assert.equal(castPose(u,m,action(u.hero,i),5.1),undefined)
 })
@@ -78,4 +78,17 @@ test('a moving Hurricane Hammer follows the pulse clock across dashes and recove
   assert.equal(castPose(u,m,'Stun',6),undefined)
   u.hurricane=null;u.spinEnd=7.2
   assert.equal(castPose(u,model(117,'Spell3_1','Spell3_2'),'Idle',7.2).name,'Spell3_2')
+})
+
+test('Tremor Smash meets all three damage events and settles at rest after recovery',()=>{
+  const name='Spell3_Suit',m=model(105,name,name)
+  const u={hero:{id:105},action:name,busy:3,tremor:{start:0}}
+  for(const [age,frame] of [[.75,24],[1.2,36],[2.55,78]]){
+    assert.equal(castPose(u,m,name,age).elapsed*30,frame)
+  }
+  u.tremor=null
+  const recovery=castPose(u,m,'Idle_Suit',3.1)
+  assert.ok(recovery.once&&recovery.elapsed>78/30)
+  assert.equal(castPose(u,m,'Run',3.1),undefined)
+  assert.equal(castPose(u,m,'Idle',3.21),undefined)
 })

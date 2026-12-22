@@ -33,7 +33,9 @@ test('Burst Ram launches only units along the dash and uses the correct max heal
   assert.equal(m.hp,1000-55-.05*u.max)
   assert.equal(m.launchedUntil,.7)
   g.tick(.1)
-  assert.equal(u.x,58)
+  assert.equal(u.x,54.2)
+  g.tick(.1)
+  assert.equal(u.x,55)
   assert.equal(outside.hp,1000)
 })
 test('Magma Slam checks range on cast, pulls minions and stays behind after another dash',()=>{
@@ -44,21 +46,23 @@ test('Magma Slam checks range on cast, pulls minions and stays behind after anot
   assert.equal(u.cd[0],0)
   assert.equal(u.shield,360)
   assert.equal(u.shieldUntil,5)
-  g.tick(.25)
-  assert.ok(m.x<55)
+  g.tick(.2)
+  assert.equal(m.x,55)
+  g.tick(.05)
+  assert.ok(Math.abs(m.x-54.55)<1e-7)
   assert.equal(e.x,52)
   assert.equal(e.slamRate,.15)
   assert.ok(g.cast(u,0,{x:-1,y:0}))
-  g.tick(.3)
-  assert.ok(u.x<45)
+  g.tick(.4)
+  assert.equal(u.x,45)
   const dash=g.fx.find(f=>f.slam==='ram')
   assert.deepEqual(dash.p,{x:50,y:50})
   assert.deepEqual(dash.end,{x:u.x,y:u.y})
-  g.tick(.46)
-  assert.equal(Math.round(e.hp),4458)
+  g.tick(.36)
+  assert.equal(e.hp,4512.5)
   const blast=g.fx.find(f=>f.slam==='magma')
   assert.deepEqual(blast.p,{x:50,y:50})
-  assert.equal(blast.r,6)
+  assert.equal(blast.r,5)
   assert.ok(m.max-m.hp>e.max-e.hp)
   assert.ok(u.cd[0]>g.time)
 })
@@ -93,7 +97,7 @@ test('Tremor Smash strikes at the recorded wrist contacts, allows steering, and 
   assert.equal(e.slamRate,.15)
   const before=u.y
   g.input.move={x:0,y:1}
-  g.tick(.4)
+  g.tick(contacts[1]-g.time+.001)
   assert.ok(u.y>before)
   assert.equal(e.hp,4400)
   assert.ok(g.fx.some(f=>f.slam==='second'))
@@ -107,13 +111,15 @@ test('Tremor Smash strikes at the recorded wrist contacts, allows steering, and 
 })
 test('mid-combo Burst Ram redirects the remaining blows and death cancels queued attacks',()=>{
   const {g,u,e}=setup()
+  u.y=e.y=48
   g.cast(u,2,{...east,distance:2})
   g.tick(.81)
   assert.ok(g.cast(u,0,east))
   assert.equal(u.action,'Spell3_Suit')
   assert.equal(u.x,52)
-  g.tick(.3)
-  assert.ok(u.x>58)
+  g.tick(.38)
+  assert.equal(u.x,57)
+  e.x=51.9
   const hp=e.hp
   g.tick(.15)
   assert.equal(e.hp,hp)
@@ -144,20 +150,20 @@ test('Magma Slam queues at the landing and resets a second ram without relocatin
   assert.equal(g.input.bufferedSkill.i,1)
   g.tick(.2)
   assert.ok(!u.magma)
-  g.tick(.1)
-  assert.equal(u.x,58)
-  assert.equal(u.magma.x,58)
+  g.tick(.2)
+  assert.equal(u.x,55)
+  assert.equal(u.magma.x,55)
   assert.equal(u.cd[0],0)
   const first=g.fx.find(f=>f.slam==='ram')
   assert.ok(g.cast(u,0,{x:-1,y:0}))
-  g.tick(.15)
-  assert.equal(u.x,54)
-  assert.equal(u.magma.x,58)
-  assert.equal(first.end.x,58)
-  g.tick(.15)
+  g.tick(.2)
+  assert.equal(u.x,52.2)
+  assert.equal(u.magma.x,55)
+  assert.equal(first.end.x,55)
+  g.tick(.2)
   assert.equal(u.x,50)
   g.tick(.71)
-  assert.equal(g.fx.find(f=>f.slam==='magma').p.x,58)
+  assert.equal(g.fx.find(f=>f.slam==='magma').p.x,55)
 })
 
 test('an ultimate impact midway through a ram uses the current location and keeps its strike clock',()=>{
@@ -170,26 +176,26 @@ test('an ultimate impact midway through a ram uses the current location and keep
   g.input.move={x:0,y:1}
   g.tick(.151)
   const second=g.fx.find(f=>f.slam==='second')
-  assert.ok(Math.abs(second.p.x-(52+8*.151/.3))<1e-6)
+  assert.ok(Math.abs(second.p.x-(52+14*.151))<1e-6)
   assert.equal(second.p.y,48)
   assert.equal(u.tremor.stage,2)
   assert.equal(u.action,'Spell3_Suit')
   g.input.move={x:0,y:0}
-  g.tick(.15)
-  assert.equal(u.x,60)
+  g.tick(.25)
+  assert.equal(u.x,57)
   g.tick(contacts[2]-g.time+.0001)
   assert.equal(u.tremor,null)
-  assert.equal(g.fx.find(f=>f.slam==='finish').p.x,60)
+  assert.equal(g.fx.find(f=>f.slam==='finish').p.x,57)
 })
 
 test('wall crossings and slides stay on open ground without launching a unit twice',()=>{
-  for(const x of [40,44]){
+  for(const x of [43,46]){
     const {g,u,e}=setup()
     Object.assign(u,{x,y:41})
     Object.assign(e,{x:x+.25,y:41})
     const goal=dashGuide(g,u,0,east,true).end
     assert.ok(g.cast(u,0,east))
-    for(let i=0;i<9;i++){
+    for(let i=0;i<12;i++){
       g.tick(1/30)
       assert.ok(open(u.x,u.y))
       if(i===1)e.x=x+3
@@ -197,5 +203,77 @@ test('wall crossings and slides stay on open ground without launching a unit twi
     assert.equal(u.sweepDash,null)
     assert.deepEqual({x:u.x,y:u.y},goal)
     assert.equal(e.hp,e.max-305)
+  }
+})
+
+test('Burst Ram sweeps the entire moving box, including both end caps, exactly once',()=>{
+  const {g,u}=setup()
+  u.y=48
+  const targets=[[-1.5,1.75,true],[-1.51,0,false],[2,1.76,false],[6.5,1.75,true],[6.51,0,false]]
+    .map(([x,y,hit])=>[g.add(1,'minion',{x:50+x,y:48+y},1000,0,1),hit])
+  g.cast(u,0,east)
+  g.tick(.35)
+  assert.equal(u.x,54.9)
+  assert.equal(targets[3][0].hp,1000)
+  g.tick(.02)
+  assert.equal(u.x,55)
+  assert.ok(u.sweepDash)
+  g.tick(.03)
+  assert.equal(u.sweepDash,null)
+  assert.equal(u.busy,.6)
+  for(const [m,hit] of targets)assert.equal(m.hp,hit?1000-55-.05*u.max:1000)
+})
+
+test('Magma Slam uses three nested damage zones and only refreshes Ram inside five units',()=>{
+  for(const [d,scale] of [[1.6,2],[1.61,1.5],[3.3,1.5],[3.31,1],[5,1],[5.01,0]]){
+    const {g,u,e}=setup()
+    e.x=u.x+d
+    u.cd[0]=8
+    g.cast(u,1)
+    assert.equal(u.cd[0],scale?0:8)
+    assert.equal(u.busy,1.2)
+    g.tick(.999)
+    assert.equal(e.hp,5000)
+    g.tick(.001)
+    assert.equal(e.hp,5000-325*scale)
+  }
+})
+
+test('Tremor Smash alternates planted strikes and steering without spending a partial tick twice',()=>{
+  const {g,u,e}=setup()
+  u.y=e.y=48
+  g.cast(u,2,{...east,distance:5})
+  g.input.move={x:0,y:1}
+  const speed=g.walkSpeed(u,g.input.move)*.55
+  const check=(at,x,y)=>{
+    g.tick(at-g.time)
+    assert.ok(Math.abs(u.x-x)<1e-7&&Math.abs(u.y-y)<1e-7,at+'s at '+u.x+','+u.y)
+  }
+  check(.2,50,48)
+  check(.3,53.0303,48)
+  check(.4,55,48)
+  check(.9,55,48)
+  check(1.25,55,48+speed*.3)
+  check(1.78,55,48+speed*.3)
+  check(2.35,55,48+speed*.8)
+  check(2.56,55,48+speed*.8)
+  assert.equal(u.busy,3)
+})
+
+test('Tremor Smash outer hits and bonus hits use the APK radii and contact ticks',()=>{
+  for(const [distance,first] of [[3.5,310],[3.51,250],[5,250],[5.01,0]]){
+    const {g,u,e}=setup()
+    u.bonus={attack:100}
+    e.x=u.x+distance
+    g.cast(u,2,{...east,distance:0})
+    const ticks=[]
+    let last=e.hp
+    for(let i=1;i<=78;i++){
+      g.tick(1/30)
+      if(i===23)assert.equal(e.max-e.hp,first)
+      if(e.hp!==last)ticks.push(i)
+      last=e.hp
+    }
+    assert.deepEqual(ticks,first?[23,36,77]:[])
   }
 })

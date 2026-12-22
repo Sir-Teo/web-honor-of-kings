@@ -61,7 +61,7 @@ test('landing markers match casts across all eight directional moves',()=>{
 
 test('collision markers compare all eight directional endpoints with the actual wall landing',()=>{
   const preview={x:1,y:0}
-  for(const [id,i,x,distance] of [[166,0,44,4.05],[105,0,40,8],[117,0,44,3.5],[537,0,43.48,3.52],
+  for(const [id,i,x,distance] of [[166,0,44,4.05],[105,0,43,5],[117,0,44,3.5],[537,0,43.48,3.52],
       [153,2,43,5],[167,1,43,4],[538,1,40,7],[538,2,38,10]]){
     const {g,u,v}=scene(id)
     Object.assign(u,{x,y:41})
@@ -81,9 +81,9 @@ test('successful wall crossings and a visible Furious Advance vault avoid false 
   const preview={x:1,y:0}
   for(const id of [105,167]){
     const {g,u}=scene(id)
-    if(id===105)Object.assign(u,{x:44,y:41})
+    if(id===105)Object.assign(u,{x:46,y:41})
     const slot=id===105?0:1,dashPath=dashGuide(g,u,slot,preview,true)
-    if(id===105)assert.equal(dashPath.end.x,52)
+    if(id===105)assert.equal(dashPath.end.x,51)
     else assert.ok(dashPath.victim)
     assert.equal(collisionPoint(u,slot,{preview,dashPath,shape:{}}),undefined)
   }

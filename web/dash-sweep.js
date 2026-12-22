@@ -11,8 +11,8 @@ export function beginSweep(u,wave,dir,distance,duration,impact,path){
     life:u.life,action:u.action,seen:new Set(),impact}
 }
 
-export function sweepPoint({wave:{p,start},to,duration,path,intercept,dir,distance},t){
-  let f=Math.max(0,Math.min(1,(t-start)/duration))
+export function sweepPoint({wave:{p,start},to,duration,travel=duration,path,intercept,dir,distance},t){
+  let f=Math.max(0,Math.min(1,(t-start)/travel))
   if(path){
     const frame=f*(path.length-1),i=Math.floor(frame)
     f=path[i]+((path[i+1]??path[i])-path[i])*(frame-i)
@@ -38,7 +38,7 @@ export function afterSweep(u,t,dt){
 }
 
 export function advanceSweep(g,u){
-  const {wave,dir,seen,impact,life,action,end}=u.sweepDash
+  const {wave,dir,seen,impact,life,action,end,depth=0}=u.sweepDash
   const t=g.time
   if(!u.hp||u.life!==life||u.stun>t||u.action!==action){
     u.sweepDash=null
@@ -55,10 +55,10 @@ export function advanceSweep(g,u){
   // Test the swept strip, including targets crossed between two ticks.
   function sweep(origin,v,reach){
     if(!impact)return
-    for(const e of g.enemies(u,Math.hypot(reach,wave.r),origin)){
+    for(const e of g.enemies(u,Math.hypot(reach+depth,wave.r)+1e-8,origin)){
       if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
       const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
-      if(d<0||d>reach+1e-8||Math.abs(x*v.y-y*v.x)>wave.r)continue
+      if(d< -depth-1e-8||d>reach+depth+1e-8||Math.abs(x*v.y-y*v.x)>wave.r+1e-8)continue
       seen.add(e)
       impact(e)
       if(!u.hp||u.life!==life)break
@@ -66,9 +66,10 @@ export function advanceSweep(g,u){
   }
   const dx=next.x-from.x,dy=next.y-from.y,length=Math.hypot(dx,dy)
   if(length>1e-8)sweep(from,{x:dx/length,y:dy/length},length)
+  else if(depth)sweep(next,dir,0)
   if(t+1e-8>=end&&u.hp&&u.life===life){
     u.sweepDash=null
     u.sweepLandedAt=end
-    sweep(next,dir,1)
+    if(!depth)sweep(next,dir,1)
   }
 }

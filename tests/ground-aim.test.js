@@ -75,3 +75,16 @@ test('Dian Wei aims along his previous facing when a target overlaps his center'
   assert.equal(box.angle,-Math.PI)
   assert.deepEqual(box.point,{x:50,y:48.6})
 })
+
+test('Lian Po previews the three damage bands and a reachable Tremor landing',()=>{
+  const g=preview(105,1)
+  assert.equal(g.input.shape.reach,5)
+  assert.deepEqual(castAreas(g).map(m=>m.radius),[1.6,3.3])
+  const leap=preview(105,2)
+  Object.assign(leap.player,{x:43,y:41})
+  leap.input.preview={x:1,y:0,distance:5}
+  const marks=castAreas(leap)
+  assert.deepEqual(marks.map(m=>m.radius),[5,3.5])
+  assert.ok(marks[0].point.x<48)
+  assert.deepEqual(marks[0].point,marks[1].point)
+})

@@ -422,7 +422,7 @@ test('bot landing checks distinguish area casts and leaps from projectiles and s
 test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
   const {g,u,e}=duel(105,4.5)
   const tower=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
-  Object.assign(tower,{x:54+tower.range,y:50,next:g.time})
+  Object.assign(tower,{x:51+tower.range,y:50,next:g.time})
   const wave=g.add(0,'minion',tower,3000,20,2)
   tower.focus=wave
   const risk=()=>unsafeEngage(g,u,0,{x:1,y:0,distance:4.5},e)
@@ -445,7 +445,7 @@ test('a wave cannot tank a dive once Ram damages the defending hero',()=>{
   tower.focus=g.heroes[1]
   assert.equal(risk(),false)
   tower.focus=wave
-  e.x=53
+  e.x=50.5
   assert.equal(risk(),false)
   e.x=54.5
   u.shield=1000
@@ -662,4 +662,22 @@ test('melee bots follow a visible retreat between swings and respect contact, vi
     kite(g,u,e,2.8,1/30)
     assert.equal(u.x>50,mode==='follow',mode)
   }
+})
+
+test('Lian Po only rams into reach and chains Magma Slam when movement ends',()=>{
+  const {g,u,e,act}=duel(105,6.6)
+  for(const d of g.defenses)if(d.kind==='tower'&&d.team===1)d.hp=0
+  u.y=e.y=48
+  u.cd[2]=100
+  act()
+  assert.ok(!u.sweepDash)
+  u.x=50;u.y=48;e.x=56.5
+  act()
+  assert.ok(u.sweepDash)
+  for(let i=0;i<11;i++)g.tick(1/30)
+  assert.ok(!u.magma)
+  g.tick(1/30)
+  assert.equal(u.sweepDash,null)
+  assert.equal(u.magma.x,55)
+  assert.equal(u.cd[0],0)
 })

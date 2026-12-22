@@ -1,3 +1,4 @@
+import {ramDistance,ramWidth,ramDepth,magmaRadius,magmaMiddle,magmaCenter,tremorReach,tremorRadius,tremorCenter} from './lian-po-timing.js'
 import {clawShape,slamRadius,spinRadius} from './mech-timing.js'
 import {wukongActions} from './assets/wukong-actions.js'
 import {splitRadius,slingBox,slingDistance,strikeWidth,strikeReach,strikeFront} from './gao-motion.js'
@@ -40,7 +41,8 @@ const kits={
   184:[self(8),line(14,1.6),self(8)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
-  105:[line(8,2.7),self(6),area(6)],
+  105:[{...line(ramDistance,ramWidth),offset:-ramDepth,overhang:ramDepth},{...self(magmaRadius),inner:magmaCenter,middle:magmaMiddle},
+    {...area(tremorRadius,tremorReach),inner:tremorCenter,snap:destination}],
   106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
   109:[{...line(soulDistance,soulWidth),front:soulFront},self(charmReach),self(heartRadius)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
@@ -184,7 +186,7 @@ export function indicators(sprites){
           ctx.drawImage(guide,-1.5*w,0,3*w,r)
         }else{
           const start=spec.offset??0
-          image('line',-1.5*w,start,3*w,Math.min(r+(spec===kits[153][1]?slingBox.front:0),24)-start)
+          image('line',-1.5*w,start,3*w,Math.min(r+(spec===kits[153][1]?slingBox.front:spec.overhang??0),24)-start)
         }
       }else image('arrow',0,-.75,r,1.5)
     }

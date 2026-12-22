@@ -1496,7 +1496,10 @@ export class Match{
   walk(u,v,dt,limit=Infinity){
     if(u.moonUntil>this.time||!v||(!v.x&&!v.y))return
     if(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.leap)return
-    if(u.hero?.id===167&&u.action==='Spell3'&&u.busy>this.time-dt){
+    // A planted blow can finish inside this step. Never apply the whole
+    // step again as walking after its contact has cleared the skill state.
+    if(u.busy>this.time-dt&&(u.hero?.id===167&&u.action==='Spell3'||
+      u.hero?.id===105&&(u.action==='Spell2_Suit'||u.action==='Spell3_Suit'))){
       dt=Math.max(0,this.time-u.busy)
       if(!dt)return
     }
@@ -1875,7 +1878,9 @@ export class Match{
       }
       const swing=u.swingMotion
       const released=weave&&swing?.released!=null&&swing.released>=swing.contact&&u.action===swing.action
-      if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&(t>u.busy||released)&&d<(u.range>5?12:7)){
+      // The dash releases the next skill at 400 ms, before basic attacks recover.
+      const ramCombo=u.hero?.id===105&&u.action==='Spell1'&&u.sweepLandedAt!=null&&!u.sweepDash
+      if(u.hero&&(!buildings(v)||u.hero.id===114||u.hero.id===169)&&(t>u.busy||released||ramCombo)&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
           else this.walkTo(u,v,dt,true)

@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
+import {tremorRadius} from './lian-po-timing.js'
 import {contacts,tremorTail} from './lian-po.js'
 
 // Each instance needs independent UV offsets when two impacts overlap.
@@ -42,10 +43,10 @@ export function tremorPool(scene,parts,low,images){
     layer('lava','pull','band','tide')
   }
 
-  // The stage uses the same six-unit circle at miniature scale.
+  // Preserve the stage framing. Fit the full-size prefab to the action radius.
   function place(key,point,w,h,alpha,r,g,b,lift){
     const pool=pools[key],mesh=pool.take(alpha)
-    const scale=point?1:.31
+    const scale=point?tremorRadius/6:.31
     mesh.userData.tremor=key
     mesh.position.set(point?.x??0,.045+scale*lift,point?.y??0)
     mesh.scale.set(w*scale,h*scale,scale)
@@ -86,7 +87,7 @@ export function tremorPool(scene,parts,low,images){
     const age=elapsed<contacts[0]?elapsed:elapsed-contacts[2]+data[key].life
     if(age<0||age>=data[key].life)return
     // On xuan_van_03_2 the center of the strip (v=.5) is at radius
-    // .40, inside the transparent outer edge. Mark the six-unit hit.
+    // .40, inside the transparent edge. place() scales the six-unit prefab.
     const fit=6/(.40*data[key].size*data[key].width[0][1])
     const mesh=emit(key,reduced?.2:age,point,fit,.1,.83)
     if(!mesh||low)return

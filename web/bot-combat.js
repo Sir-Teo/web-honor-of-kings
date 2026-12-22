@@ -33,6 +33,7 @@ import {slingRelease} from './gao.js'
 import {dajiRelease,soulSpeed,soulDistance,soulWidth,soulFront} from './daji-timing.js'
 import {oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
+import {ramDistance,ramDepth} from './lian-po-timing.js'
 import {judgmentPush} from './devara.js'
 import {judgmentRadius,judgmentBlastTime} from './judgment.js'
 import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
@@ -201,6 +202,7 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
   if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
+  if(id===105&&!i)return d<=ramDistance+ramDepth
   if(id===114&&i&&d>shape(u.hero,i).reach)return false
   if(id===117){
     if(i===1)return d<=shockAndAwe.reach+shockAndAwe.width

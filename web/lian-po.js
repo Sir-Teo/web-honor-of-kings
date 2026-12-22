@@ -1,5 +1,9 @@
+import {ramDistance,ramDuration,ramTravel,ramWidth,ramDepth,ramRecovery,
+  magmaRadius,magmaMiddle,magmaCenter,magmaRecovery,magmaPull,magmaContact,
+  tremorRadius,tremorCenter,tremorStart,tremorTravel,tremorSpeed,tremorRecovery,contacts,steeringTime} from './lian-po-timing.js'
 import {markLaunch} from './control.js'
 import {dist} from './kits.js'
+import {destination} from './lu-bu.js'
 import {open,travel} from './nav.js'
 import {beginSweep,afterSweep} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
@@ -20,7 +24,7 @@ const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
 const collision=(u,e)=>e.hero?e.max:u.max
 const color='#ffad54'
-const near=(g,u,p)=>g.enemies(u,6,p).filter(ground)
+const near=(g,u,p,radius)=>g.enemies(u,radius,p).filter(ground)
 const point=u=>({x:u.x,y:u.y})
 const direction=(a,b)=>{
   const d=dist(a,b)||1
@@ -48,8 +52,7 @@ function slow(g,e,rate,end){
 }
 
 
-export const ramDuration=ramMotion.shield.life
-export const ramRecovery=.5
+export {ramDuration,ramRecovery,contacts}
 const ramLifetime=Math.max(...[ramMotion.shield,ramMotion.glow,ramMotion.trail].map(p=>p.delay+p.life))
 
 function ram(g,u,{start,v,hit},rank){
@@ -57,44 +60,46 @@ function ram(g,u,{start,v,hit},rank){
     u.tremor.landed=true
     u.action='Spell3_Suit'
   }
-  const wave=g.effect('line',start,start,color,ramLifetime,2.7)
+  const wave=g.effect('line',start,start,color,ramLifetime,ramWidth)
   wave.slam='ram'
   const base=ramDamage(rank,u)
-  beginSweep(u,wave,v,8,ramDuration,e=>{
+  beginSweep(u,wave,v,ramDistance,ramDuration,e=>{
     if(hit(e,1,.5,0,false,base+.05*collision(u,e)))markLaunch(e,g.time,.5)
   })
+  // The box stays active briefly after the five-unit dash reaches its limit.
+  u.sweepDash.travel=ramTravel
+  u.sweepDash.depth=ramDepth
 }
 
 function charge(g,u,hit,rank){
-  const p=point(u),end=g.time+1
+  const p=point(u),end=g.time+magmaContact
   u.shield=magmaShield(rank,u)
   u.shieldUntil=g.time+5
   u.magma={...p,end,rank}
-  if(near(g,u,p).length)u.cd[0]=0
-  g.later(u,1,()=>{
+  if(near(g,u,p,magmaRadius).length)u.cd[0]=0
+  g.later(u,magmaContact,()=>{
     u.magma=null
     // Spell02D's two-second light starts 150 ms into the one-second charge.
-    g.effect('ring',p,p,color,1.15,6).slam='magma'
-    for(const e of near(g,u,p)){
-      const scale=2-dist(e,p)/6
+    g.effect('ring',p,p,color,1.15,magmaRadius).slam='magma'
+    for(const e of near(g,u,p,magmaRadius)){
+      // Three nested hits. Split the documented +100% equally between bonus zones.
+      const d=dist(e,p),scale=d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1.5:1
       hit(e,1,0,0,false,(325+65*rank+.85*bonus(u))*scale)
     }
   })
 }
 
-// Wrist contacts in the APK Spell3_Suit clip at 30 frames per second.
-export const contacts=[24/30,36/30,78/30]
 export const tremorTail=1.5
 export const tremorEnd=contacts[2]+tremorTail
 function tremor(g,u,{v,range,hit,shift},rank){
   const start=g.time
-  const state=u.tremor={start,origin:point(u),goal:shift(u,v,range),landed:false,stage:0}
+  const state=u.tremor={start,origin:point(u),goal:destination(u,shift(u,v,range)),landed:false,stage:0}
   for(const [i,at] of contacts.entries())g.later(u,at,()=>{
     state.stage=i+1
     if(i)g.cue(u,'105-'+(i+2))
-    g.effect('ring',u,u,color,tremorTail,6).slam=['first','second','finish'][i]
-    for(const e of near(g,u,u)){
-      const center=dist(e,u)<=3?[.6,.9,1.5][i]*bonus(u):0
+    g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
+    for(const e of near(g,u,u,tremorRadius)){
+      const center=dist(e,u)<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
       const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
       if(i===2)markLaunch(e,g.time,1)
@@ -106,9 +111,9 @@ function tremor(g,u,{v,range,hit,shift},rank){
 
 export function castLianPo(g,u,i,ctx){
   const rank=u.ranks[i]-1
-  const until=g.time+[ramRecovery,1,contacts[2]+.12][i]
+  const until=g.time+[ramRecovery,magmaRecovery,tremorRecovery][i]
   u.indomitable=Math.max(u.indomitable||0,until)
-  u.busy=Math.max(until,u.tremor?u.tremor.start+contacts[2]+.12:0)
+  u.busy=Math.max(until,u.tremor?u.tremor.start+tremorRecovery:0)
   if(i===0)ram(g,u,ctx,rank)
   if(i===1)charge(g,u,ctx.hit,rank)
   if(i===2)tremor(g,u,ctx,rank)
@@ -131,14 +136,24 @@ function tremorMove(g,u,dt){
   return aim
 }
 
+export function tremorPoint({origin,goal,start},t){
+  const duration=Math.min(tremorTravel,dist(origin,goal)/tremorSpeed),elapsed=t-start
+  if(elapsed<tremorStart)return origin
+  if(elapsed>=tremorStart+duration)return goal
+  const k=(elapsed-tremorStart)/duration
+  return {x:origin.x+(goal.x-origin.x)*k,y:origin.y+(goal.y-origin.y)*k}
+}
+
 export function advanceLianPo(g,u,dt){
   const m=u.magma
-  const charging=m&&Math.min(dt,m.end-g.time+dt)
-  if(charging>0)for(const e of near(g,u,m)){
+  const from=g.time-dt
+  const charging=m&&from<m.end
+  const pull=charging?Math.min(m.end,g.time)-Math.max(from,m.end-magmaContact+magmaPull):0
+  if(charging)for(const e of near(g,u,m,magmaRadius)){
     if(e.invulnerable>g.time||e.indomitable>g.time)continue
     slow(g,e,.15+.03*m.rank,m.end)
-    if(!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
-      travel(e,direction(e,m),Math.min(9*charging,Math.max(0,dist(e,m)-.8)))
+    if(pull>0&&!e.hero&&!e.boss&&!e.flight&&!e.sideObjective)
+      travel(e,direction(e,m),Math.min(9*pull,Math.max(0,dist(e,m)-.8)))
   }
   const state=u.tremor
   // Burst Ram owns the horizontal movement. The queued fist impacts
@@ -148,14 +163,13 @@ export function advanceLianPo(g,u,dt){
   if(dt<1e-8)return
   const elapsed=g.time-state.start
   if(!state.landed){
-    const {origin,goal}=state
-    const k=Math.max(0,Math.min(1,(elapsed-.2)/.55))
-    const x=origin.x+(goal.x-origin.x)*k,y=origin.y+(goal.y-origin.y)*k
-    if(open(x,y))Object.assign(u,{x,y})
-    if(k<1)return
+    const p=tremorPoint(state,g.time)
+    if(open(p.x,p.y))Object.assign(u,p)
+    if(p!==state.goal)return
     state.landed=true
-    return
   }
+  dt=steeringTime(elapsed,dt)
+  if(dt<1e-8)return
   const order=g.input.order
   const move=u===g.player?g.input.move:null
   const target=move&&(order?.target&&g.canFocus(order.target)?order.target:order?.goal)

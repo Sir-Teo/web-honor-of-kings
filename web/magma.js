@@ -1,3 +1,4 @@
+import {magmaRadius} from './lian-po-timing.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool,impactSprites,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
@@ -41,7 +42,7 @@ export function magmaPool(scene,parts,low,{tide,cloud,vortex,glow,halo,crater,cr
     if(age<0)return
     const preview=!point
     // Scale the outer rim to the six-unit area of effect in the arena.
-    const scale=preview?.32:6/(data.rim.size*.498)
+    const scale=preview?.32:magmaRadius/(data.rim.size*.498)
     const x=point?.x??0,z=point?.y??0
     const place=(mesh,layer,width,opacity,r,g,b)=>{
       mesh.position.set(x,.035+scale*(low?layer.lowLift??layer.lift:layer.lift),z)

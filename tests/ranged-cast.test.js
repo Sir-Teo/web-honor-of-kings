@@ -34,13 +34,13 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     const length=(clip.rows.length-1)/clip.rate
     const duration=u.castMotion.duration||length
     const recovery=id===114?(i?.4:0):id===153?.3:id===129?[null,.39,.8][i]:id===123?[.966,.3][i]:id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
-    assert.equal(u.busy,recovery??(id===117?(i?.924:.264):id===105?.5:id===174&&i===0?.75:id===174&&i===2?.8:.65))
+    assert.equal(u.busy,recovery??(id===117?(i?.924:.264):id===105?.6:id===174&&i===0?.75:id===174&&i===2?.8:.65))
     assert.ok(duration>u.busy)
     assert.ok(u.castMotion.duration||length<=62/30)
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
     if(id===105){
-      assert.equal(pose(.3).elapsed,27/30)
-      assert.equal(pose(.5).elapsed,40/30)
+      assert.equal(pose(.4).elapsed,27/30)
+      assert.equal(pose(.6).elapsed,40/30)
     }else if(id===114&&i===1){
       assert.equal(duration,.8)
       assert.equal(pose(.3).elapsed*clip.rate,14)
@@ -282,7 +282,7 @@ test('Burst Ram arrives before steering and blends to the primed heavy run witho
   const goal=u.sweepDash.to
   u.ramHits=2
   g.input.move={x:0,y:1}
-  for(let i=0;i<9;i++)g.tick(1/30)
+  for(let i=0;i<12;i++)g.tick(1/30)
   assert.equal(u.sweepDash,null)
   assert.deepEqual({x:u.x,y:u.y},goal)
   assert.equal(pose(g.time).yaw,Math.PI/2)

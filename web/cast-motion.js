@@ -6,6 +6,7 @@ import {groundRun,runSeconds} from './locomotion.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {movingCasts} from './assets/hero-transitions.js'
 import {ramMotion} from './assets/ram-motion.js'
+import {magmaRecovery,tremorRecovery,tremorClip,tremorPose} from './lian-po-timing.js'
 import {ramDuration,ramRecovery} from './lian-po.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed,dianDuration} from './dian-motion.js'
@@ -138,6 +139,11 @@ export function castPose(u,m,action,t,reduced=false,distance){
   if(recovery)return recovery
   const id=u.hero?.id
   if((id===114||id===166)&&(action==='Idle'||action==='Run'))return chargedPose(u,t,action==='Run')
+  if(id===105&&u.action==='Spell3_Suit'&&(action==='Spell3_Suit'||m.last==='Spell3_Suit'&&
+    (action==='Idle'||action==='Idle_Suit')&&!u.recall)){
+    const age=t-(u.tremor?.start??u.busy-tremorRecovery)
+    if(age>=0&&age<tremorClip)return {name:'Spell3_Suit',elapsed:tremorPose(age),once:true}
+  }
   if(id===105&&action==='Spell2_Suit'&&u.magma)
     return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
   if(id===123&&action==='Spell3_1'){
@@ -162,7 +168,7 @@ export function castPose(u,m,action,t,reduced=false,distance){
     from=m.last==='Spell3_1'?'Spell3_1':'Spell3';name='Spell3_2';elapsed=t-u.spinEnd
   }else if(id===105){
     // The ground hold lasts through frame 30. Play the remaining rise only at rest.
-    from=name='Spell2_Suit';elapsed=t-u.busy+1
+    from=name='Spell2_Suit';elapsed=t-u.busy+magmaRecovery
   }else return
   if(m.last!==from&&m.last!==name)return
   const clip=m.clips[name]

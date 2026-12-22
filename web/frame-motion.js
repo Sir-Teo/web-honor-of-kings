@@ -1,3 +1,5 @@
+import {tremorPoint} from './lian-po.js'
+import {open} from './nav.js'
 import {strikePoint} from './gao-motion.js'
 import {advanceRangedFlight} from './ranged.js'
 import {inSight} from './vision.js'
@@ -58,10 +60,17 @@ export function frameMotion(game,hidden){
     if(fraction===1||!u.hp)return u
     const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.strike||u.hammerDash||
       (u.star?.preview&&u.star)
-    if(!u.moving&&!dash&&!u.vault)return u
+    const leap=u.tremor?.origin&&!u.tremor.landed
+    if(!u.moving&&!dash&&!u.vault&&!leap)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u
     if(s.frame!==frame){
+      if(leap&&!dash){
+        const p=tremorPoint(u.tremor,game.time+(game.time-start)*fraction)
+        if(!open(p.x,p.y))return u
+        s.x=p.x;s.y=p.y;s.runDistance=u.runDistance;s.frame=frame
+        return s
+      }
       if(u.vault){
         const {origin,impact,target,life}=u.vault
         if(!origin||hidden?.has(u))return u

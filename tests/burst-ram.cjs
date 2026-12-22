@@ -25,16 +25,16 @@ replay({row:4,clip:'Spell1',effect:'slam'},async(p,touch,width)=>{
   },{ram:ram.name,trail:trail.name,start,end})
   const frames=await sample(0,16)
   if(process.env.CAPTURE)await p.screenshot({path:'.work/burst-ram-'+width+'.jpg'})
-  frames.push(...await sample(17,36))
+  frames.push(...await sample(17,48))
   for(const [i,f] of frames.entries()){
-    const tick=Math.floor(i/4),x=50+8*i/36
-    near(f.x,50+8*tick/9)
+    const tick=Math.floor(i/4),x=50+Math.min(5,14*i/120)
+    near(f.x,50+Math.min(5,14*tick/30))
     near(f.actor,x)
     near(f.cam,x)
-    const frame=.75*i,n=Math.floor(frame),s=frame-n
+    const frame=27*i/48,n=Math.floor(frame),s=frame-n
     near(f.hip,clip.rows[n][139]*(1-s)+clip.rows[n+1][139]*s)
-    assert.equal(f.hit,tick>=3)
-    assert.equal(f.active,tick<9)
+    assert.equal(f.hit,tick>=2)
+    assert.equal(f.active,tick<12)
     if(i>0&&i<33)near(f.shield,x)
     if(i>=8)near(f.trail,(50+x)/2)
     if(i>0)near(f.glow,x)
@@ -47,7 +47,7 @@ replay({row:4,clip:'Spell1',effect:'slam'},async(p,touch,width)=>{
     drawAt(.14);drawAt(.14)
     return {x,after,done:liveEffects()}
   })
-  near(tail.x,58)
+  near(tail.x,55)
   assert.ok(!tail.after.includes(ram.name)&&tail.after.includes(trail.name)&&tail.after.includes('glow (1)'))
   assert.ok(!tail.done.includes(trail.name)&&!tail.done.includes('glow (1)'))
 }).catch(e=>{console.error(e);process.exitCode=1})

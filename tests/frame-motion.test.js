@@ -122,3 +122,20 @@ test('walking through a target during Whirling Strike produces identical hits wi
   const reference=run(0)
   for(const samples of [1,2,3,4])assert.deepEqual(run(samples),reference)
 })
+
+test('Tremor Smash samples the airborne movement between ticks without advancing the match',()=>{
+  const g=new Match(heroes.find(h=>h.id===105)),u=g.player
+  Object.assign(u,{x:50,y:48,ranks:[1,1,1]})
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  const view=frameMotion(g)
+  g.cast(u,2,{x:1,y:0,distance:5})
+  for(let i=0;i<6;i++){
+    view.capture()
+    g.tick(tick)
+  }
+  for(const fraction of [0,.25,.5,.75]){
+    view.prepare(tick*fraction)
+    close(view.point(u).x,50+tick*fraction*30.303)
+    close(u.x,50)
+  }
+})

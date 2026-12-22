@@ -29,8 +29,10 @@ export function castAreas(g,displayPoint=u=>u){
       return [{name:'zone',point,radius:shape(u.hero,2).width,opacity:.65,angle:0}]
     if(point)return sector(point,u.halberdSlash.dir,shape(u.hero,0),.65)
   }
-  if(spec.kind==='self'&&spec.inner)
-    return [{name:'zone',point:displayPoint(u),radius:spec.inner,angle:0,opacity:.8}]
+  if(spec.kind==='self'&&spec.inner){
+    const point=displayPoint(u)
+    return [spec.inner,spec.middle].filter(Boolean).map(radius=>({name:'zone',point,radius,angle:0,opacity:.8}))
+  }
   if(spec.kind!=='area')return
   const zones=[]
   const add=(point,radius,opacity=.8)=>zones.push({name:'zone',point,radius,angle:0,opacity})

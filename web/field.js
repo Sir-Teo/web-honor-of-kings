@@ -1,3 +1,4 @@
+import {magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
 import {mechPose,spinStart,spinRadius,slamRadius} from './mech-timing.js'
 import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
@@ -1006,7 +1007,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
         const neutral=a==='Idle'||a==='Run'||a==='Idle_Suit'||a==='Run_Suit'
         const travel=travelPose(u,m,a,neutral?travelTime:t,reduced.matches,ground.runDistance)
         const projectedCast=u.hero?.id===193&&u.action!=='Spell3'||u.hero?.id===166&&u.action==='Spell3'||u.hero?.id===117||u.hero?.id===109||u.hero?.id===114||u.hero?.id===106&&u.action==='Spell1'||
-          (u.hero?.id===105||u.hero?.id===174)&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
+          u.hero?.id===105||u.hero?.id===174&&u.action==='Spell1'||u.hero?.id===142&&(u.action==='Spell1'||u.action==='Spell2')||
           (u.hero?.id===169||u.hero?.id===174)&&u.action==='Spell3'||(u.hero?.id===112||u.hero?.id===153||u.hero?.id===184)&&u.action==='Spell2'||
           u.hero?.id===118&&(u.action==='Spell1'||u.action==='Spell3')
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
@@ -1058,7 +1059,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
           elapsed=(attackClock(u,t,frames.flight.time)-u.attackAt)*staffRate
         }
         if(a==='Spell1'&&u.chargeDash)elapsed=t-u.chargeDash.wave.start
-        if(!defeat&&u.tremor)elapsed=t-u.tremor.start
         if(defeat&&elapsed>(clip.rows.length-1)/clip.rate+.35){m.visible=false;continue}
         const weight=u.hero?strideWeight(m,a,clip,travelTime,!reduced.matches&&!m.transformed&&u.hero.id!==110&&
           !wings&&!u.recall&&!defeat&&!stunned&&pose?.weight==null):1
@@ -1544,13 +1544,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(!fx.time&&u.flux?.until>t)ring(x,y,s*(2+.4*(u.flux.until-t)),'#6bf3ff',2)
       if(u.magma){
         const [mx,my]=screen(u.magma)
-        ring(mx,my,6*s,'#ffc35a',2)
-        ring(mx,my,6*s*(u.magma.end-t),'#ffe395',2)
+        ring(mx,my,magmaRadius*s,'#ffc35a',2)
+        ring(mx,my,magmaMiddle*s,'#ffdf9466',1)
+        ring(mx,my,magmaCenter*s,'#ffdf94aa',1)
+        ring(mx,my,magmaRadius*s*(u.magma.end-t),'#ffe395',2)
       }
       if(u.tremor){
         const ally=u.team===player.team
-        ring(x,y,6*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
-        ring(x,y,3*s,ally?'#ffdf94':'#ff9684',1)
+        ring(x,y,tremorRadius*s,ally?'#ffb64d':'#ff5252',fx.slam?1:2)
+        ring(x,y,tremorCenter*s,ally?'#ffdf94':'#ff9684',1)
       }
       if(!fx.arthur&&u.holyMark?.until>t)ring(x,y,2.35*s,'#ffd572',2.5)
       if(u===player&&u.charge>t&&!range)ring(x,y,chargeReach*s,'#ffdb8366',1.5)
@@ -2172,7 +2174,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{}){
       if(path){
         const length=Math.hypot(path.end.x-player.x,path.end.y-player.y)
         spec={...spec,landing:path.end,sweep:path.sweep}
-        if(spec.kind==='dash'||path.v){
+        if(spec.kind==='dash'||path.v||player.hero.id===105){
           spec.reach=length
           if(length)direction={x:(path.end.x-player.x)/length,y:(path.end.y-player.y)/length}
         }
