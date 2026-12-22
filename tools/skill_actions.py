@@ -1485,6 +1485,11 @@ def lian_po():
         assert any(t == lock for t, _, _ in a.events(0x0d544a85, selectors=True))
         return lock
 
+    def clip(a, name):
+        (at, span, pose), = a.events(0x9ff39e9b)
+        assert at == 0 and span == a.duration and text(pose[1]) == name
+        return span
+
     def ram(key):
         a = read(key)
         (at, duration, motion), = a.events(0xd7ed222f)
@@ -1495,7 +1500,7 @@ def lian_po():
         assert integer(box[1], 0) == 0
         width, _, depth = unpack_from('<iii', box[3])
         return dict(duration=duration, distance=integer(motion[9], 0), speed=integer(motion[20], 0),
-                    width=width, depth=depth, recovery=recovery(a))
+                    width=width, depth=depth, recovery=recovery(a), clip=clip(a, 'Spell1'))
 
     burst = ram('94704c70e60194de')
     assert burst == ram('e7be0d1155b77157')
@@ -1511,7 +1516,7 @@ def lian_po():
     assert all((t, d) == (contact, duration) for t, d, _ in damage)
     pull, span, target = hits[105280]
     assert pull+span == contact and target == slot
-    magma = dict(contact=contact, pull=pull, recovery=recovery(cast),
+    magma = dict(contact=contact, pull=pull, recovery=recovery(cast), clip=clip(cast, 'Spell2_Suit'),
                  radii=[zones[s] for _, _, s in damage])
 
     # The three additional center hits distinguish this version from the
@@ -1532,7 +1537,7 @@ def lian_po():
     spans = [(t, t+d, 1 in p) for t, d, p in a.events(0x6c29c8ce, selectors=True) if 7 in p and 40 in p]
     assert spans[0][0] == 0 and all(x[1] == y[0] for x, y in zip(spans, spans[1:]))
     tremor = dict(start=start, travel=travel, speed=integer(leap[20], 0), contacts=contacts,
-                  radius=shapes[2][1], center=shapes[5][1], clip=a.duration,
+                  radius=shapes[2][1], center=shapes[5][1], clip=clip(a, 'Spell3_Suit'),
                   steer=[[t, end] for t, end, locked in spans if not locked], recovery=spans[-1][1])
     return dict(ram=burst, magma=magma, tremor=tremor, sources=sources)
 

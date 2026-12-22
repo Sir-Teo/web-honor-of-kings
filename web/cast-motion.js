@@ -5,9 +5,7 @@ import {leapDuration,leapSequence,leapPose,halberdDuration,slashPose} from './lu
 import {groundRun,runSeconds} from './locomotion.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {movingCasts} from './assets/hero-transitions.js'
-import {ramMotion} from './assets/ram-motion.js'
-import {magmaRecovery,tremorRecovery,tremorClip,tremorPose} from './lian-po-timing.js'
-import {ramDuration,ramRecovery} from './lian-po.js'
+import {magmaRecovery,tremorRecovery,lianDurations,lianPose} from './lian-po-timing.js'
 import {kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed,dianDuration} from './dian-motion.js'
 import {spinInterval,slamPose} from './wuyan.js'
@@ -34,7 +32,7 @@ export function beginCastMotion(u,i,t,face){
   const song=id===184&&i!==1
   // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
-  const duration=id===105?ramRecovery+ramMotion.tail/ramMotion.rate:
+  const duration=id===105?lianDurations[0]:
     id===114?mechDurations[u.action]||0:
     id===166&&i===2?excaliburDuration:
     id===109?dajiDuration[i]:
@@ -107,15 +105,7 @@ function recoveryPose(u,m,action,t,reduced,distance){
   }
   else if(u.hero.id===153)elapsed=gaoCastElapsed(cast.slot,age,clip)
   else if(u.hero.id===129)elapsed=dianCastElapsed(cast.slot,age,clip)
-  else if(u.hero.id===105){
-    // Run through the last foot plant, brace by the end of the lock,
-    // then play the remaining recovery at its authored speed.
-    const {plant,brace,rate}=ramMotion
-    const frame=age<ramDuration?age/ramDuration*plant:
-      age<ramRecovery?plant+(brace-plant)*(age-ramDuration)/(ramRecovery-ramDuration):
-      brace+(age-ramRecovery)*rate
-    elapsed=frame/rate
-  }
+  else if(u.hero.id===105)elapsed=lianPose(0,age)
   // Cai Yan's songs and MoveState casts travel with the player. Other
   // casters keep the launch bearing even when the simulation turns.
   const turn=u.moving&&u.runYaw!=null?u.runYaw:Math.atan2(u.face.x,u.face.y)
@@ -142,10 +132,10 @@ export function castPose(u,m,action,t,reduced=false,distance){
   if(id===105&&u.action==='Spell3_Suit'&&(action==='Spell3_Suit'||m.last==='Spell3_Suit'&&
     (action==='Idle'||action==='Idle_Suit')&&!u.recall)){
     const age=t-(u.tremor?.start??u.busy-tremorRecovery)
-    if(age>=0&&age<tremorClip)return {name:'Spell3_Suit',elapsed:tremorPose(age),once:true}
+    if(age>=0&&age<lianDurations[2])return {name:'Spell3_Suit',elapsed:lianPose(2,age),once:true}
   }
-  if(id===105&&action==='Spell2_Suit'&&u.magma)
-    return {name:action,elapsed:Math.max(0,t-u.magma.end+1)}
+  if(id===105&&action==='Spell2_Suit')
+    return {name:action,elapsed:lianPose(1,t-u.busy+magmaRecovery),once:true}
   if(id===123&&action==='Spell3_1'){
     const age=Math.max(0,t-u.halberdStart)
     return age+1e-8<leapDuration?{name:action,elapsed:leapPose(age)}:
@@ -168,7 +158,7 @@ export function castPose(u,m,action,t,reduced=false,distance){
     from=m.last==='Spell3_1'?'Spell3_1':'Spell3';name='Spell3_2';elapsed=t-u.spinEnd
   }else if(id===105){
     // The ground hold lasts through frame 30. Play the remaining rise only at rest.
-    from=name='Spell2_Suit';elapsed=t-u.busy+magmaRecovery
+    from=name='Spell2_Suit';elapsed=lianPose(1,t-u.busy+magmaRecovery)
   }else return
   if(m.last!==from&&m.last!==name)return
   const clip=m.clips[name]

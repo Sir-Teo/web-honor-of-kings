@@ -39,10 +39,10 @@ test('Magma Slam stays grounded and the rise yields to Burst Ram or Tremor Smash
   const u={hero:{id:105},magma:{end:5},busy:5.2}
   const a=action(u.hero,1),m=model(105,a,a)
   assert.equal(a,'Spell2_Suit')
-  assert.equal(castPose(u,m,a,4.5).elapsed,.5)
+  assert.ok(Math.abs(castPose(u,m,a,4.5).elapsed-.5)<1e-8)
   u.magma=null
-  assert.ok(Math.abs(castPose(u,m,'Idle_Suit',5.25).elapsed-1.25)<1e-8)
-  assert.equal(castPose(u,m,'Idle',5.75),undefined)
+  assert.ok(Math.abs(castPose(u,m,'Idle_Suit',5.25).elapsed-1.21875)<1e-8)
+  assert.equal(castPose(u,m,'Idle',5.81),undefined)
   for(const i of [0,2])assert.equal(castPose(u,m,action(u.hero,i),5.1),undefined)
 })
 test('Arthur only holds the charged idle until the strike is spent',()=>{

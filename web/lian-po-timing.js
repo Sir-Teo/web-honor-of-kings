@@ -1,3 +1,4 @@
+import {ramMotion} from './assets/ram-motion.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {lianPoActions} from './assets/lian-po-actions.js'
 
@@ -22,14 +23,24 @@ export function steeringTime(age,dt){
   return seconds
 }
 
-// Fit the recorded wrist contacts to the three damage events.
-export const tremorClip=tremor.clip/1000
-const poses=[0,24/30,36/30,78/30,actorFrames[105].spell3_suit/30]
-const times=[0,...contacts,tremorClip]
-export function tremorPose(age){
-  for(let i=1;i<times.length;i++)if(age<=times[i]){
-    const t=(age-times[i-1])/(times[i]-times[i-1])
-    return poses[i-1]+t*(poses[i]-poses[i-1])
+// The actions and the playable rig have different lengths. Align each
+// contact first, then fit the recovery up to the final playable sample.
+export const lianDurations=[ram.clip,magma.clip,tremor.clip].map(t=>t/1000)
+const times=[
+  [0,ramDuration,ramRecovery,lianDurations[0]],
+  [0,magmaContact,lianDurations[1]],
+  [0,...contacts,lianDurations[2]]
+]
+const poses=[
+  [0,ramMotion.plant,ramMotion.brace,actorFrames[105].spell1],
+  [0,30,actorFrames[105].spell2_suit],
+  [0,24,36,78,actorFrames[105].spell3_suit]
+]
+export function lianPose(slot,age){
+  const clock=times[slot],frames=poses[slot]
+  for(let i=1;i<clock.length;i++)if(age<=clock[i]){
+    const f=(Math.max(0,age)-clock[i-1])/(clock[i]-clock[i-1])
+    return (frames[i-1]+f*(frames[i]-frames[i-1]))/30
   }
-  return poses[poses.length-1]
+  return frames[frames.length-1]/30
 }

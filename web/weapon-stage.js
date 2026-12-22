@@ -14,11 +14,9 @@ import {meleeTiming,contactFraction} from './melee.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {slamPools,ramLayers} from './lian-po-effects.js'
-import {ramMotion} from './assets/ram-motion.js'
 import {spearPools,fireCell,firePattern} from './spear-effects.js'
 import {starburn,starProgress} from './starburn.js'
 import {spearContact,spearForms,spearHits} from './ying.js'
-import {ramDuration,ramRecovery} from './lian-po.js'
 
 // The viewer uses the same recast windows as the battle simulation.
 export function previewRecast(id,age){
@@ -129,13 +127,7 @@ export function weaponFraming(id,slot,t,aspect,remaining){
 
 function slam(place,slot,t){
   if(slot===0){
-    // The viewer plays the uncompressed clip. Keep the particle phase
-    // aligned with the same foot plant and brace as the battle.
-    const {plant,brace,rate}=ramMotion,frame=t*rate
-    const age=frame<plant?frame/plant*ramDuration:frame<brace?
-      ramDuration+(frame-plant)/(brace-plant)*(ramRecovery-ramDuration):
-      ramRecovery+(frame-brace)/rate
-    ramLayers(age,(key,size,opacity)=>{
+    ramLayers(t,(key,size,opacity)=>{
       if(key==='glow')return place(key,0,.94,.1,size*.47,opacity,0)
       if(key==='ram'){
         const mesh=place(key,0,.93,.85,1,opacity,0)

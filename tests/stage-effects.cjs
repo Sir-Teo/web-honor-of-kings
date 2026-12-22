@@ -46,7 +46,7 @@ async function main(){
             window.splitModel=model.getObjectByName('Split double')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
-            window.stageState={recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t:pick.id===537&&skillSlot===1?window.effectAge:t,double,height:camera.position.y,
+            window.stageState={sampleTime,recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t:pick.id===537&&skillSlot===1?window.effectAge:t,double,height:camera.position.y,
               armored:model.suit?.visible,suitBlade:!!blade&&blade.material.map===model.suit.material.map,
               fade:model.fadeOpacity,split:model.getObjectByName('Split double')?.visible}
             window.bounds=()=>{
@@ -70,7 +70,7 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       for(const [name,id,frames] of [
-        ['Lian Po',105,[[.42,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
+        ['Lian Po',105,[[.18,'nengliangzhao_van_02'],[.49,'zeze_van_Plane001b'],[2.34,'xuan_van_03_2']]],
         ['Ying',538,[[.26,'Knife_van_01b'],[.39,'ZhangFei_sea_15'],[.22,'ZhangFei_sea_15']]],
         ['Garuda',110,[[.52,'110_jialouluo_spell01_yu4_Mid'],[.22,'anguang'],[.67,'guangjian_01']]],
         ['Devara',537,[[.27,'thunder-flash'],[.45,'tuan'],[.86,'thunder-flash']]],
@@ -106,6 +106,14 @@ async function main(){
             assert.ok(!await p.evaluate(()=>stageState.visible.includes('sunbin_biao_wjf_001')))
             await p.evaluate(()=>window.sample=1.2)
             await p.waitForFunction(()=>stageState.t===1.2&&stageState.visible.includes('sunbin_biao_wjf_001'))
+          }
+          if(id===105){
+            const samples=[[[.4,27],[.6,40]],[[1,30]],[[.75,24],[1.2,36],[2.55,78]]]
+            for(const [at,frame] of samples[i]){
+              await p.evaluate(at=>window.sample=at,at)
+              await p.waitForFunction(at=>stageState.t===at,at)
+              assert.equal(await p.evaluate(()=>stageState.sampleTime*30),frame)
+            }
           }
           if(id===105&&i===2){
             await p.evaluate(()=>window.sample=2.8)

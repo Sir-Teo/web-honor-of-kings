@@ -4,7 +4,7 @@ import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {cardPicker} from './card-picker.js'
 import {hasCards} from './card-art.js'
 import {windsDuration} from './traits.js'
-import {tremorPose,tremorClip} from './lian-po-timing.js'
+import {lianPose,lianDurations} from './lian-po-timing.js'
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
@@ -482,7 +482,7 @@ function draft(library=false,setup){
     let t=(now-played)/1000
     // Carry the fractional frame into the next clip on slower devices.
     let progress=0
-    const tremor=pick.id===105&&skillSlot===2
+    const lian=pick.id===105&&skillSlot!=null&&skillSlot<3
     const hammerCombo=pick.id===117&&skillSlot===0
     const mech=pick.id===114&&skillSlot!=null
     const mechStrike=()=>mech&&(skillSlot===1?'Spell2':!skillSlot&&!followUps?.length?'Spell1_atk':null)
@@ -518,7 +518,7 @@ function draft(library=false,setup){
         wang?iceDuration[skillSlot]:
         qiao?qiaoDuration[skillSlot]:
         yu?(skillSlot===0?oakDuration:yuDuration):
-        tremor?tremorClip:
+        lian?lianDurations[skillSlot]:
         mechStrike()?mechDurations[mechStrike()]:
         mech&&skillSlot===2?mechDurations.Spell3:
         pick.id===167&&skillSlot===1?vaultPreviewDuration(followUps.length):
@@ -531,7 +531,7 @@ function draft(library=false,setup){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!tremor&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&!starCombo&&!song&&!mech&&!lian&&!(pick.id===110&&skillSlot===2&&followUps?.length===1))t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -624,7 +624,7 @@ function draft(library=false,setup){
     // Keep the effects on match time while fitting the casting poses.
     const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
     let sampleTime=song&&preview?progress*(clip.rows.length-1)/clip.rate:t
-    if(preview&&tremor)sampleTime=tremorPose(t)
+    if(preview&&lian)sampleTime=lianPose(skillSlot,t)
     if(preview&&mechStrike())sampleTime=mechPose(mechStrike(),t,clip)
     if(valiant&&preview)sampleTime=chargePose(t,clip)
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)

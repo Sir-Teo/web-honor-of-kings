@@ -6,12 +6,14 @@ export const lianPoActions={
     "speed": 14000,
     "width": 3500,
     "depth": 3000,
-    "recovery": 600
+    "recovery": 600,
+    "clip": 1100
   },
   "magma": {
     "contact": 1000,
     "pull": 200,
     "recovery": 1200,
+    "clip": 1800,
     "radii": [
       5000,
       3300,
