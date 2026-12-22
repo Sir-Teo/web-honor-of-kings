@@ -1470,6 +1470,67 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def wukong():
+    sources = []
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def footprint(a, slot, binding=None):
+        (at, _, spawn), = a.events(0xb0bf3fe9, binding)
+        (t, _, shape), = a.events(SHAPE)
+        assert at == t and integer(spawn[0], 0) == integer(shape[0], 0) == slot
+        x, y, forward = unpack_from('<iii', spawn[26])
+        width, _, depth = unpack_from('<iii', shape[3])
+        assert x == y == 0 and width > 0 and depth > 0
+        return dict(forward=forward, width=width, depth=depth)
+
+    def staff_take(key):
+        a = read(key)
+        (start, travel, step), = a.events(0xd7ed222f)
+        (at, active, strike), = a.events(CONTACT)
+        assert [integer(strike[i], 0) for i in (0, 75, 88)] == [2, 1, 167030]
+        (move, _, _), (ready, _, _) = a.events(0x0d544a85)
+        assert [(t, t+d) for t, d, _ in a.events(0x6c29c8ce)] == [(0, move), (move, ready)]
+        assert start == 0 and travel <= at < move < ready
+        assert unpack_from('<i', step[9]) == unpack_from('<i', step[10]) == (-600,)
+        return dict(travel=travel, contact=at, active=active, move=move, recovery=ready,
+                    box=footprint(a, 2, {33: 'targetdir'}))
+
+    takes = [staff_take(k) for k in ('3f71f23b0da0f2df', '3d6994cc0fa6ed61', 'bc3743afce3950e7')]
+    assert takes[0] == takes[1] == takes[2]
+    dash = read('69f0b2935b5399d7')
+    (start, travel, step), = dash.events(0xd7ed222f)
+    (at, span, check), = [(t, d, p) for t, d, p in dash.events(CONTACT) if 109 in p]
+    assert at == start and span == travel and text(check[109]).endswith('/167_WuKong/skill/S2BCheck.xml')
+    assert [(t, d) for t, d, _ in dash.events(WINDUP)] == [(0, start)]
+    (idle, _, _), = dash.events(0x0d544a85)
+    # Conditional tracks 31 and 33 play the vault after a successful contact.
+    def branch(index, kind):
+        tag, data = dash.tracks[index]
+        assert tag == kind and unpack_from('<II', data, 10) == (1, 13)
+        assert unpack_from('<BIII', data, 18)[:3] == (1, 1, 0)
+        return integer(data, 27)
+    jump = branch(33, 0x9ff39e9b)
+    assert b'Spell2_2' in dash.tracks[33][1] and branch(31, 0x286aa54f) == jump
+    advance = dict(start=start, travel=travel, distance=integer(step[9], 0), recovery=idle,
+                   box=footprint(dash, 3), vault=jump)
+
+    cast = read('2c1d3e0d5e2b1d02')
+    (release, _, child), = cast.events(LAUNCH)
+    assert text(child[3]).lower().endswith('/167_wukong/skill/u1b0')
+    field = read('3ec2f860cc32219a')
+    (delay, _, circle), = field.events(SHAPE)
+    assert integer(circle[11], 0) == integer(circle[21], 0) and integer(circle[24], 0) == 360
+    hits = list(field.events(CONTACT))
+    assert [integer(p[88], 0) for _, _, p in hits] == [167390, 167301, 167302]
+    assert all(t == delay and d == hits[0][1] and integer(p[75], 0) == 1 for t, d, p in hits)
+    slam = dict(release=release, delay=delay, active=hits[0][1], interval=integer(hits[0][2][6], 0),
+                radius=integer(circle[11], 0), recovery=attack_lock(cast))
+    return dict(staff=takes[0], advance=advance, slam=slam, sources=sources)
+
+
 def gao_changgong():
     split = Action('12cc1f6e80f5a2f8')
     sling = Action('1109384763dcd391')
@@ -1739,6 +1800,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'wukong-actions.js', 'wukongActions', wukong(), check)
     write_asset(ASSETS/'camp-actions.js', 'campActions', camp_actions(), check)
     write_asset(ASSETS/'gao-actions.js', 'gaoActions', gao_changgong(), check)
     write_asset(ASSETS/'dian-wei-actions.js', 'dianWeiActions', dian_wei(), check)
