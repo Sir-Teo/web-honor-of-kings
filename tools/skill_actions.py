@@ -1470,6 +1470,70 @@ def camp_actions():
                 firebeak=firebeak, lizard=lizard, boar=boar, piglet=piglet, sources=sources)
 
 
+def liu_shan():
+    sources = []
+
+    def read(key):
+        a = Action(key)
+        sources.append(a.source)
+        return a
+
+    def clip(a, name):
+        (start, length, animation), = a.events(0x9ff39e9b, exclude=(11403,))
+        assert start == 0 and text(animation[1]) == name
+        return length
+
+    charge = read('d5cf6986a7632487')
+    (start, _, swap), = charge.events(0xb693893c)
+    assert (start, integer(swap[4], 0), integer(swap[19], 0)) == (0, 11403, 11400)
+    assert [(t, d) for t, d, _ in charge.events(0x0d544a85)] == [(0, 0)]
+
+    def impact(a, code, binding=None):
+        (at, _, shape), = a.events(SHAPE)
+        (slot, forward), = [(integer(p[0], 0), unpack_from('<iii', p[26]))
+                            for t, _, p in a.events(0xb0bf3fe9, binding) if t == at]
+        assert integer(shape[0], 0) == slot and forward[:2] == (0, 0)
+        # Both the normal and structure tracks deal damage at the same time.
+        hits = [(t, d) for t, d, p in a.events(CONTACT)
+                if 88 in p and integer(p[88], 0) == code and integer(p[75], 0) == 1]
+        assert len(hits) == 2 and hits[0] == hits[1] and hits[0][0] == at
+        (until, _, _), = a.events(0x0d544a85)
+        assert {(t, d) for t, d, _ in a.events(0x6c29c8ce)} == {(0, until)}
+        return dict(contact=at, recovery=until, forward=forward[2]), shape
+
+    jump = read('0216cb61906c244e')
+    slam, circle = impact(jump, 114030)
+    slam.update(clip=clip(jump, 'Spell1_atk'), radius=integer(circle[11], 0))
+    assert {t for t, _, p in jump.events(EFFECT) if text(p[6]).endswith('liuchan_attack01_spell02')} == {slam['contact']}
+
+    smash = read('d651c9acc42243b1')
+    claw, box = impact(smash, 114200, {33: 'targetdir'})
+    assert integer(box[1], 0) == 0 and list(smash.events(WINDUP)) == [(0, claw['contact'], {})]
+    width, _, depth = unpack_from('<iii', box[3])
+    (trail, _, fx), = smash.events(EFFECT)
+    assert text(fx[6]).endswith('liuchan_attack02_spell01')
+    claw.update(clip=clip(smash, 'Spell2'), width=width, depth=depth, trail=trail)
+
+    # The four-second Spell3 variant contains the once-per-second slow
+    # on the same area as both six-hit damage tracks. The shorter variants
+    # have no slow track and use a different animation start.
+    rotor = read('c45f5e8e96ce6906')
+    (start, duration, attach), = rotor.events(ATTACH)
+    assert text(attach[8]).endswith('liuchan_attack03_spell01')
+    (at, _, field), = rotor.events(SHAPE)
+    assert start == at and (start, duration) in [(t, d) for t, d, _ in rotor.events(0x6c29c8ce)]
+    pulses = [(integer(p[88], 0), integer(p[4], 0), integer(p[75], 0))
+              for t, d, p in rotor.events(CONTACT)
+              if (t, d) == (start, duration) and integer(p[0], 0) == integer(field[0], 0)]
+    assert len(pulses) == 3 and pulses[0] == pulses[2]
+    damage, interval, count = pulses[0]
+    slow, period, _ = pulses[1]
+    assert damage == 114300 and slow == 114050 and duration == count*interval and period % interval == 0
+    spin = dict(clip=clip(rotor, 'Spell3'), start=start, duration=duration, interval=interval,
+                hits=count, slowInterval=period, radius=integer(field[11], 0))
+    return dict(empower=integer(swap[3], 0), slam=slam, claw=claw, spin=spin, sources=sources)
+
+
 def wuyan():
     sources = []
     root = 'prefab_characters/prefab_hero/117_zhongwuyan/skill/'
@@ -1870,6 +1934,7 @@ def write_asset(output, name, data, check):
 
 
 def export_actions(check=False):
+    write_asset(ASSETS/'liu-shan-actions.js', 'liuShanActions', liu_shan(), check)
     write_asset(ASSETS/'wuyan-actions.js', 'wuyanActions', wuyan(), check)
     write_asset(ASSETS/'wukong-actions.js', 'wukongActions', wukong(), check)
     write_asset(ASSETS/'camp-actions.js', 'campActions', camp_actions(), check)
