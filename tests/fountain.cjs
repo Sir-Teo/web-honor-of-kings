@@ -21,7 +21,7 @@ async function main(){
         await route.fulfill({response,body})
       })
       if(!quality){
-        for(const file of ['terrain/battlefield.webp','166-stun.json','base0.json','base1.json'])
+        for(const file of ['terrain/battlefield.webp','166-stun.json','base0.bin','base1.bin'])
           await p.route('**/assets/'+file,r=>r.abort())
       }
       const downloaded=[]
@@ -67,7 +67,7 @@ async function main(){
           window.step=n=>{for(let i=0;i<n;i++)tick.call(game,1/60)}
         }
       })
-      const failures=quality?[]:['166-stun.json','base0.json'].map(file=>
+      const failures=quality?[]:['166-stun.json','base0.bin'].map(file=>
         p.waitForEvent('requestfailed',r=>r.url().endsWith('/'+file)))
       await Promise.all([press('.confirm button'),...failures])
       if(!quality)await p.evaluate(()=>visibleArt.clear())

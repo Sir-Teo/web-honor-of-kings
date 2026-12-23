@@ -33,6 +33,46 @@ export function secondaryTap(e){
   if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
 }
 
+// These controls normally rely on native clicks, which touch browsers
+// omit while the first finger is still down. Keep the original element
+// through release, even if a live price update replaces a shop row.
+const tapControls=[
+  '#shop','#portal','#portalMap button','#portalMap canvas',
+  '#signalMap header button','#signalMap canvas','#vote button',
+  '#training','#comboHud','#deathRecap','#spectate','#watchNext',
+  'dialog[open] .equipment button','dialog.shopPresets[open] button','dialog[open] #resume'
+].join(',')
+export function bindBattleTaps(signal){
+  const presses=new Map(),options={capture:true,signal}
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||e.isPrimary||e.button)return
+    const el=e.target.closest('button,canvas')
+    if(el?.matches(tapControls)&&!el.disabled)
+      presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY})
+  },options)
+  function track(e){
+    const press=presses.get(e.pointerId)
+    if(!press)return
+    const {el,x,y}=press
+    if(Math.hypot(e.clientX-x,e.clientY-y)>10){
+      presses.delete(e.pointerId)
+      return
+    }
+    if(e.type!=='pointerup')return
+    presses.delete(e.pointerId)
+    if(!el.isConnected||el.disabled||!el.matches(tapControls)||
+       !el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+    // Canvas taps need the actual release coordinates for map selection.
+    if(el.tagName==='CANVAS')el.onclick(e)
+    else el.click()
+  }
+  document.addEventListener('pointermove',track,options)
+  document.addEventListener('pointerup',track,options)
+  for(const type of ['pointercancel','lostpointercapture'])
+    document.addEventListener(type,e=>presses.delete(e.pointerId),options)
+  window.addEventListener('blur',()=>presses.clear(),{signal})
+}
+
 // The utility slots share the same masks and clips as ranked skills.
 const utilityStyle=[
   '--frame-inset:'+50*(1-utilityControl.frame/utilityControl.face)+'%',

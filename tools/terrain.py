@@ -7,7 +7,9 @@ from collections import defaultdict
 from functools import lru_cache
 from struct import unpack_from
 from pathlib import Path
+import lz4.block
 import numpy as np
+from scipy.ndimage import maximum_filter
 from scipy.spatial.transform import Rotation
 import texture2ddecoder
 from UnityPy.export.Texture2DConverter import astc
@@ -80,32 +82,68 @@ def material(key):
         if ptr in assets and assets[ptr][2]==28:
             return assets[ptr][0]
 
-def canopy_weight(colors,count):
-    if colors is None:return np.full(count,255,'u1')
-    c=np.asarray(colors)
-    assert c.shape==(count,4)
-    # Some crowns have a grayscale channel and opaque alpha. Others have
-    # painted alpha, including the two base groups with red and green masks.
-    if (c[:,3]==255).all() and (c[:,:3]==c[:,:1]).all():
-        return c[:,0].astype('u1')
-    return c[:,3].astype('u1')
+def canopy_light(xyz):
+    # The prefab references no lightmap. Estimate exposure once, in Unity
+    # coordinates, from the tree canopy above and toward the battle sun.
+    x,y,z=xyz.T
+    def exposure(dx,dz):
+        uv=np.stack((x-y*dx,z-y*dz),axis=1)
+        cell=np.rint((uv-uv.min(0))*3).astype(int)
+        height=np.full(cell.max(0)+1,-np.inf)
+        loc=tuple(cell.T)
+        np.maximum.at(height,loc,y)
+        cover=maximum_filter(height,size=5)[loc]-y
+        return np.exp(-cover*.8)
+    # The camera looks down -Z after converting Unity to browser space.
+    light=.35*exposure(0,0)+.65*exposure(-24/60,-14/60)
+    return np.rint(light*15).astype('u1')
+
 
 def export_canopy(dest,sections):
+    shader=source('terrain/foliage-shader','4aa0b50cd831e118')
+    obj,=UnityPy.load(shader).objects
+    # PBRFoliageLite's first compressed GLES program in this revision.
+    length,_,size,_=unpack_from('<4I',shader,5208)
+    program=lz4.block.decompress(shader[5224:5224+length],uncompressed_size=size)
+    assert b'in_COLOR0.x * _WindPhase2' in program and b'0.375, 0.0500000007' in program
+    assert b'u_xlat16_0.w + -0.230000004' in program
     profiles={}
-    for key,_ in sections:
-        if key in profiles:continue
-        mat=asset(key).read()
-        settings=mat.m_SavedProperties
-        values=dict(settings.m_Floats)
-        wind=dict(settings.m_Colors)['_WindParam']
-        assert wind.g==0 and values['_BranchBendingFactor']==0
-        profiles[key]=dict(name=mat.m_Name,wind=[wind.r,wind.b,round(wind.a,5)],
-            frequency=values['_WindFrequency'],phase=values['_WindPhase2'],
-            edge=values['_EdgeBendingFactor'],flutter=round(values['_EdgeFrequencyFactor'],5))
-    # Keep the original material boundaries inside the shared tree atlas.
-    data=dict(profiles=profiles,sections=[[str(k),len(w)] for k,w in sections])
+    layout=[]
+    masks=[]
+    for key,colors,xyz,tr in sections:
+        if key not in profiles:
+            mat=asset(key).read()
+            assert mat.m_Shader.path_id==obj.path_id
+            settings=mat.m_SavedProperties
+            values=dict(settings.m_Floats)
+            wind=dict(settings.m_Colors)['_WindParam']
+            assert wind.g==0 and values['_BranchBendingFactor']==0 and values['_AlphaTest']==1
+            assert not dict(settings.m_TexEnvs)['_Lightmap'].m_Texture.path_id
+            profiles[key]=dict(name=mat.m_Name,wind=[wind.r,wind.b,round(wind.a,5)],
+                frequency=values['_WindFrequency'],phase=values['_WindPhase2'])
+        # Preserve red as phase and alpha as the displacement weight. Most
+        # sections have constant alpha or no colors at all (white).
+        channels=0
+        if colors is not None:
+            c=np.asarray(colors,dtype='u1')
+            assert c.shape==(len(xyz),4)
+            masks.append(c[:,0].tobytes())
+            channels=1
+            if not (c[:,3]==255).all():
+                masks.append(c[:,3].tobytes())
+                channels=2
+        x,z,strength=profiles[key]['wind']
+        delta=tr[:3,:3]@[x,0,z]*strength/1.11
+        delta[2]*=-1
+        assert np.linalg.norm(delta)<.5
+        layout.append([str(key),len(xyz),channels,round(float(tr[:3,3].sum()),6),
+                       *[round(float(v),7) for v in delta]])
+    light=canopy_light(np.concatenate([xyz for _,_,xyz,_ in sections]))
+    assert len(light)%2==0
+    masks.append((light[::2] | (light[1::2]<<4)).tobytes())
+    data=dict(profiles=profiles,sections=layout)
     (dest/'canopy.json').write_text(json.dumps(data,indent=2)+'\n')
-    (dest/'canopy.bin').write_bytes(b''.join(w.tobytes() for _,w in sections))
+    (dest/'canopy.bin').write_bytes(b''.join(masks))
 
 def groups():
     grass=[]
@@ -137,7 +175,12 @@ def groups():
             if not name or not indices:continue
             grouped[name].append((xyz,np.asarray(h.m_UV0)[:,:2],np.asarray(indices)))
             if 'MYHDTree_' in name:
-                canopy.append((key,canopy_weight(h.m_Colors,len(xyz))))
+                assert not h.m_Normals
+                canopy.append((key,h.m_Colors,xyz,tr))
+            if 'MYHDFoliage' in name:
+                leaf=asset(key).read()
+                assert leaf.m_Shader.path_id==-7202594480069842405
+                assert dict(leaf.m_SavedProperties.m_Floats)['_AlphaTest']==1
             if 'InteractiveGrass' in name:
                 colors=np.asarray(h.m_Colors)
                 assert colors.shape==(len(xyz),4) and not colors[:,1:3].any()

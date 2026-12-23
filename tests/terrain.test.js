@@ -89,23 +89,37 @@ test('tree material sections align with both packed batches and their original A
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
   const batches=JSON.parse(readFileSync('web/assets/terrain/scene.json'))
   const mask=readFileSync('web/assets/terrain/canopy.bin')
-  let offset=0
+  assert.equal(sources['terrain/foliage-shader'].key,'4aa0b50cd831e118')
+  let offset=0,bytes=0,phase=0,bend=0,original=0
   const boundaries=new Set()
   assert.equal(Object.keys(profiles).length,11)
-  for(const [id,count] of sections){
+  for(const [id,count,channels,origin,x,y,z] of sections){
     assert.ok(sources['object:'+id].sha256)
     assert.ok(profiles[id].frequency>0&&profiles[id].wind[2]>.1)
+    assert.ok([0,1,2].includes(channels))
+    assert.ok(Math.hypot(x,y,z)<.5&&Math.abs(origin)+3.14*profiles[id].phase<256)
+    for(let i=0;i<count;i++){
+      const red=channels?mask[bytes+i]:255
+      const alpha=channels===2?mask[bytes+count+i]:255
+      phase+=red
+      bend+=alpha
+      original+=channels===2?alpha:red
+    }
+    bytes+=channels*count
     offset+=count
     boundaries.add(offset)
   }
-  assert.equal(mask.length,offset)
-  assert.equal(mask.reduce((sum,x)=>sum+x,0),15995423)
+  assert.equal(original,15995423)
+  assert.deepEqual([phase,bend],[18691619,17812298])
+  assert.equal(mask.length,bytes+offset/2)
+  assert.ok(mask.subarray(bytes).includes(255)&&mask.subarray(bytes).includes(0))
+  const vertices=offset
   offset=0
   for(const b of batches.filter(b=>b.name.includes('MYHDTree_'))){
     offset+=b.count
     assert.ok(boundaries.has(offset))
   }
-  assert.equal(offset,mask.length)
+  assert.equal(offset,vertices)
 })
 
 test('terrain streams use the dimensions and block formats from the APK Texture2D objects',()=>{

@@ -1,3 +1,6 @@
+import {contact} from './impact-audio.js'
+import {shieldTotal} from './kits.js'
+import {veilBeforeHit} from './defense-items.js'
 import {bladeSpeed,bladeRested} from './movement.js'
 import {targetable} from './targeting.js'
 import {exposeAttack} from './vision.js'
@@ -91,8 +94,11 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
       const radius=style==='transform'?blastRadius:burnRadius
       g.effect('ring',u,u,color,.4,radius).kaizer=style
       for(const e of g.enemies(u,radius))if(unit(e)){
-        if(style==='transform'&&!(e.invulnerable>g.time))exposeAttack(g,u,e)
+        const blast=style==='transform'
+        if(blast&&!(e.invulnerable>g.time))exposeAttack(g,u,e)
+        const hp=e.hp,shield=blast&&shieldTotal(e,g.time),veil=blast&&veilBeforeHit(e,g.time)
         g.hurt(u,e,damage,true,false,false,u.hero.skills[2][0])
+        if(blast&&(hp>e.hp||shield>shieldTotal(e,g.time)||veil>e.veil))contact(g,e,'193-impact')
       }
     }
     pulse(250+rank*125+.25*bonus,'transform')

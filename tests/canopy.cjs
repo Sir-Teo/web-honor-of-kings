@@ -35,13 +35,23 @@ async function main(){
         }
         const diff=(a,b)=>a.reduce((n,v,i)=>n+(v!==b[i]),0)
         const meshes=scene.children.filter(m=>m.isMesh)
+        for(const m of meshes)if(/MYHD(Tree_|Foliage)/.test(m.name)&&m.material.alphaTest!==.23)
+          throw Error('Unexpected leaf cutoff for '+m.name)
         for(const m of meshes)m.visible=m.name.includes('MYHDTree_')
+        let pinned=0,lightRange=0
         const weighted=meshes.filter(m=>m.visible).reduce((n,m)=>{
           const {position,branchWind,leafMotion}=m.geometry.attributes
           if(!branchWind)return n
           if(branchWind.count!==position.count||leafMotion.count!==position.count)throw Error('Missing tree vertices')
+          if(!(branchWind.array instanceof Int16Array)||branchWind.itemSize!==4||
+             !(leafMotion.array instanceof Uint8Array)||leafMotion.itemSize!==2)throw Error('Expected ten bytes per tree vertex')
+          for(let i=0;i<position.count;i++){
+            if(!branchWind.getX(i)&&!branchWind.getY(i)&&!branchWind.getZ(i))pinned++
+            lightRange|=1<<leafMotion.getY(i)
+          }
           return n+branchWind.count
         },0)
+        if(weighted&&(!pinned||pinned>=weighted||lightRange!==65535))throw Error('Missing bend weights or canopy exposure')
         const moving=diff(frame(1),frame(2))
         const still=diff(frame(1,true),frame(2,true))
         for(const m of meshes)m.visible=m.name.includes('TreeTrunk')

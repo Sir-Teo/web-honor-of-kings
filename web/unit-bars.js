@@ -95,15 +95,23 @@ function fit(b,blocks,near,w,h,extra=false){
   const start=Math.max(low,Math.min(high,y))
   near.length=0
   let clear=true
+  const {tryX,tryY}=b
+  let reuse=tryX>=left&&tryX<=w-right&&Math.abs(tryX-x)<=slide&&tryY>=low&&tryY<=high
   for(const r of blocks){
     if(r.left>=x+right+slide||r.right<=x-left-slide||r.bottom<=low-above||r.top>=high+below)continue
     if(home+right>r.left&&home-left<r.right&&start+below>r.top&&start-above<r.bottom)clear=false
+    if(reuse&&tryX+right>r.left&&tryX-left<r.right&&tryY+below>r.top&&tryY-above<r.bottom)reuse=false
     near.push(r)
   }
-  if(clear){
-    b.x=home
-    b.y=start
+  if(clear||reuse){
+    b.x=clear?home:tryX
+    b.y=clear?start:tryY
     return true
+  }
+  if(b.layout){
+    b.layout.originX=x
+    b.layout.originY=y
+    b.layout.solved=b.layout.time
   }
   let best=Infinity
   function column(cx){
@@ -140,10 +148,12 @@ export function placeUnitBars(units,heroes,occupied,hud,w,h){
   const blocks=occupied.concat(hud),near=[]
   const bodies=[]
   for(const hero of heroes)if(hero.body)bodies.push(hero.body)
+  for(const b of units)if(b.core)bodies.push(b.core)
   const all=bodies.length?blocks.concat(bodies):blocks
   units.sort((a,b)=>a.priority-b.priority)
   for(const b of units){
     b.bounds=null
+    if(b.layout)b.layout.x=null
     // Keep bars that leave the camera from being pulled back over the HUD.
     if(b.x+b.right<0||b.x-b.left>w||b.y+b.below<0||b.y-b.above>h)continue
     if(!fit(b,all,near,w,h)&&(all===blocks||!fit(b,blocks,near,w,h))){
@@ -152,6 +162,10 @@ export function placeUnitBars(units,heroes,occupied,hud,w,h){
       if(!(b.priority<=1||b.labels||b.timer||b.u.hp<b.u.max)||!fit(b,blocks,near,w,h,true))continue
     }
     b.bounds={left:b.x-b.left,right:b.x+b.right,top:b.y-b.above,bottom:b.y+b.below}
+    if(b.layout){
+      b.layout.x=b.x
+      b.layout.y=b.y
+    }
     occupied.push(b.bounds)
     blocks.push(b.bounds)
     if(all!==blocks)all.push(b.bounds)

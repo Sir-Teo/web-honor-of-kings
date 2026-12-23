@@ -309,7 +309,11 @@ Diagonal joystick and skill drags follow the direction on screen. The controls a
 
 All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement.
 
-Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. These taps work with skill descriptions on or off.
+If the browser toolbar changes the play area’s height, you can keep steering, aiming and holding Attack. The joystick stays at its original size and position until you lift your thumb. Rotation resets held controls and switches to the saved layout for that orientation.
+
+You can start a basic attack while another finger aims a skill. The skill keeps its aim until release. If Precise Basic Attack is enabled, finish the skill first to free the aiming wheel. The separate minion and tower buttons stay available during skill aim.
+
+Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. The Teleport map waits for you to stop steering and release Attack before starting a channel. Tap the destination again when ready. These taps work with skill descriptions on or off.
 
 ## Camera
 

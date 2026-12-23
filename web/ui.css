@@ -765,7 +765,7 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
   .battle #cancelCast:not([hidden])~#status:not(.rewardNotice){padding:.25em 1em;font-size:clamp(12px,3.35vw,16px)}
 }
 @media(orientation:landscape) and (max-height:520px){
-  .battle #cancelCast:not([hidden])~#announcement:empty~#status:not(.rewardNotice){
+  .desktop #cancelCast:not([hidden])~#announcement:empty~#status:not(.rewardNotice){
     top:calc(2% + 37px);padding:.25em 1em;font-size:clamp(12px,3.4dvh,16px)
   }
 }
@@ -1194,8 +1194,9 @@ dialog:has(.gallery){
 @media(max-width:1000px){.desktop #keys{display:none}}
 @media(max-width:700px){.desktop #vitals{display:none}.desktop #dock{--key:min(7.8vw,50px)}}
 @media(orientation:landscape){
-  .battle.crowded #status{top:calc(2% + 29px);padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
-  @media(max-width:650px){.battle.crowded #buffs{top:2%;left:46%}}
+  .desktop.crowded #status{top:calc(2% + 29px);padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
+  @media(min-width:740px){.desktop.crowded #status:where(:has(+ #buffs:empty)){top:max(2%,env(safe-area-inset-top))}}
+  @media(max-width:650px){.desktop.crowded #buffs{top:2%;left:46%}}
 }
 
 #portraits{
@@ -1600,9 +1601,9 @@ dialog:has(.history){width:min(970px,96vw);max-width:none;max-height:94dvh;paddi
 :is(.buff-report,.wave-report,.structure-report,.clear-report) th:first-child{width:22%}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(2){color:#96e8ff}
 :is(.buff-report,.wave-report,.structure-report,.clear-report) tr>:nth-child(3){color:#ffa8a0}
-.battle.namesCrowded:not(.respawning) #announcement~#status,
-.battle.shadowCrowded:not(.respawning) #announcement~#status,
-.battle.leaping #announcement~#status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
+.desktop.namesCrowded:not(.respawning) #announcement~#status,
+.desktop.shadowCrowded:not(.respawning) #announcement~#status,
+.desktop.leaping #announcement~#status{top:61%;padding:.26em 1.8em;font-size:clamp(12px,3.2dvh,16px)}
 
 #arcanaPick{display:flex;align-items:center;gap:.5em;color:var(--gold);border-color:#edd09099}
 #arcanaPick img{width:1.7em}
@@ -2087,7 +2088,8 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   .battle #allies:has(#watchNext)~#buffs{left:calc(var(--ally-start) + 5.22 * var(--ally-size) + 22px)}
 }
 /* Keep the live numbers in the HUD, with a compact icon row for stacked effects. */
-#buffs{--effect-size:clamp(28px,min(4.2vw,8dvh),38px);font-size:var(--effect-size);align-items:center}
+#battleControls{--effect-size:clamp(28px,min(4.2vw,8dvh),38px)}
+#buffs{font-size:var(--effect-size);align-items:center}
 #buffs [data-effect]{
   position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
   background:#071627e6;border-radius:3px;line-height:1.15;cursor:help;pointer-events:auto;touch-action:none;
@@ -4383,8 +4385,41 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 .info-stat b{flex:1;min-width:0;transform:scaleX(.92)}
 .info-stat b.long{font-size:12em}
 #targetInfo[hidden],#frameRate[hidden],.settings .visionStrength[hidden]{display:none}
+/* On short displays keep tower warnings clear of a crossing hero's bar. */
+@media(orientation:landscape) and (min-width:540px) and (max-height:360px){
+  .battle:not(.desktop,.respawning) #announcement:is(:empty,:has(.teamAlert)){
+    min-width:18em;min-height:38px;display:grid;justify-items:center
+  }
+}
+@media(orientation:portrait) and (max-height:650px){
+  .battle:not(.desktop,.respawning) #summon[hidden]~#announcement:has(.teamAlert){
+    top:auto;bottom:calc(36% + 29px);left:calc(50% - var(--enemy-size)/2)
+  }
+}
+/* Reserve the same message slot throughout a touch fight, including
+   when the last timed effect expires or a tower enters the camera. */
+@media(orientation:landscape){
+  .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson),
+  .battle:not(.desktop,.respawning) #announcement:not(:empty)~#status.lesson{
+    top:61%;font-size:clamp(12px,3.2dvh,16px);padding:.25em 1em
+  }
+  .battle:not(.desktop,.respawning) #announcement:empty~#status.lesson{
+    top:calc(1% + var(--effect-size) + 5px);
+    padding:.25em 1em;font-size:clamp(12px,3.2dvh,16px)
+  }
+  @media(max-width:539px){
+    .battle:not(.desktop,.respawning) #announcement:empty~#status.lesson{top:84px}
+  }
+}
+@media(orientation:portrait){
+  .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson,.rewardNotice){
+    top:auto;bottom:36%;padding:.25em 1em;font-size:clamp(12px,3.35vw,16px);
+    left:calc(50% - var(--enemy-size)/2);width:max-content;max-width:calc(96% - var(--enemy-size));
+    white-space:normal;text-wrap:balance
+  }
+}
 @media(orientation:portrait) and (max-width:480px){
-  .battle.namesCrowded:not(.respawning) #targetInfo:not([hidden])~#status:not(.rewardNotice){
+  .desktop.namesCrowded:not(.respawning) #targetInfo:not([hidden])~#status:not(.rewardNotice){
     left:calc(50% - var(--enemy-size)/2);font-size:clamp(12px,3.6vw,15px);
     width:max-content;max-width:calc(96% - var(--enemy-size));padding:.26em .75em;white-space:normal;text-wrap:balance
   }

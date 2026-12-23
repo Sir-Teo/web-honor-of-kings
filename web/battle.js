@@ -57,7 +57,8 @@ import {healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
 import {commonSkills,canUseCommon,flashLanding,disruptHint} from './common.js'
-import {sound,primeSound,configureAudio,unlock,stopSounds,voiced,skillAudio} from './audio.js'
+import {sound,primeSound,configureAudio,unlock,stopSounds} from './audio.js'
+import {samples,clips} from './sound-clips.js'
 import {quickBuy} from './quick-buy.js'
 import {settings,save} from './settings.js'
 import {copyGear} from './copy-build.js'
@@ -75,15 +76,15 @@ import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
 import {stickDrag,floatingStick} from './joystick.js'
-import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,secondaryTap} from './touch-layout.js'
+import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,secondaryTap,bindBattleTaps} from './touch-layout.js'
 
 import {cooldownRing,skillReadout,utilityHud} from './combat-hud.js'
 import {labelText,frameCounter,cooldownText,showSkillLabel} from './hud-text.js'
 
 export async function start(root,dialog,pick,leave,common,pool,home,botSpells,level,botLoadouts,opponent,session,drill){
   const g=session??new Match(pick,settings,(key,volume,pan)=>{
-    if(/^\d/.test(key)&&!(key.endsWith('-attack')?voiced.has(Number(key.split('-')[0])):skillAudio(Number(key.split('-')[0]))))return
-    sound(key,volume*.35,undefined,0,key==='born'||key==='revive',pan)
+    if(!Object.hasOwn(samples,key))return
+    sound(key,volume*.35,undefined,0,key==='born'||key==='revive'||!!clips[key],pan)
   },pool,botSpells,level,botLoadouts,opponent),p=g.player
   p.common=common
   beginRecording(g)
@@ -165,7 +166,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stopSounds()
     events.abort();cancelAnimationFrame(raf);dialog.close();next()
   }
-  if(!session)primeSound('born')
+  if(!session){
+    primeSound('born')
+    const attack=p.hero.id+'-attack'
+    if(clips[attack])primeSound(attack)
+  }
   const {dispose:disposeLoading,cheers}=loadingScreen($('.loading'),g,settings,signal)
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
   $('.loading header button').onclick=()=>quit()
@@ -401,7 +406,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     wheel.hidden=true
     cancel.hidden=true;cancel.classList.remove('active','waiting')
   }
-  function clear(keepRoute=false){
+  function clear({keepRoute=false,keepStick=false}={}){
     live.close()
     statuses.close()
     endSteering()
@@ -415,12 +420,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#portalMap').hidden=true
     if(!keepRoute||!g.input.order?.goal)g.input.order=null
     g.input.hover=g.input.dewHover=g.input.spiritHover=g.input.movePreview=null
-    movement.clear();attacks.clear();held.clear();attackPointers.clear();feedback.clear();presses.clear()
+    attacks.clear();held.clear();attackPointers.clear();feedback.clear();presses.clear()
     g.input.camera=mapOwner=mapMouse=mouseAim=null
     g.input.bufferedSkill=g.input.bufferedAttack=null
     setAttackMode(null)
-    g.input.move={x:0,y:0}
-    resetStick()
+    if(!keepStick||joystick==null){
+      movement.clear()
+      resetStick()
+    }
   }
   function layout(useMouse){
     if(desktop()===useMouse)return
@@ -508,10 +515,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // Some browsers snap a touch on bare ground to a nearby control.
     // Resolve the actual finger position before a snapped skill, attack
     // or camera gesture can claim the pointer. Capture only on press.
-    if(e.pointerType!=='touch'||!p.hp||aimOwner!=null||returning&&!fieldTouch)return
+    if(e.pointerType!=='touch'||!p.hp||typeof aimOwner==='string'||returning&&!fieldTouch)return
     if(document.elementFromPoint(e.clientX,e.clientY)!==overlay)return
     const nearby=regionAt(e.clientX,e.clientY)
-    if(!nearby||nearby===button)return
+    if(!nearby||nearby===button||aimOwner!=null&&nearby.classList.contains('spell'))return
     e.stopPropagation()
     if(nearby.classList.contains('spell'))nearby.onpointerdown(e)
     else combatPress(e,nearby)
@@ -582,7 +589,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function showScores(reveal=false){
     const running=!g.practice&&g.winner===null
-    if(running)clear(true)
+    if(running)clear({keepRoute:true})
     else if(!paused)pauseMatch()
     liveMenu=scoreboard(dialog,g,{running,reveal,copyGear,resume,again,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
@@ -650,7 +657,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // Keep a route to a ground destination, but release held combat inputs
     // while focus belongs to the shop. Practice still freezes the field.
     if(g.practice)pauseMatch()
-    else clear(true)
+    else clear({keepRoute:true})
     liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
       liveClock:!g.practice&&matchTime,beforeCommand,onClose:()=>{refreshShop();resume()}})
   }
@@ -691,7 +698,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function walkMap(point,e){
     if(beforeAction(e))view.mapOrders.walk(point,e)
   }
-  const calls=signalPanel(root,g,view,()=>clear(true),signal,walkMap)
+  // The command map is an overlay. The other thumb still steers.
+  const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap)
+  bindBattleTaps(signal)
   const portal=$('#portal'),picker=$('#portalMap'),map=picker.querySelector('canvas')
   const reports=skillReports(root,g,view,signal,()=>!paused&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   view.observeHud(portraits)
@@ -702,7 +711,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(!picker.hidden&&spellMap===spell){picker.hidden=true;return}
     if(aimOwner!=null)stopAim()
     spellMap=spell
-    picker.querySelector('b').textContent=spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'
     picker.hidden=false
     updatePortal()
     drawPortalMap()
@@ -718,10 +726,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   picker.querySelector('button').onclick=()=>picker.hidden=true
   picker.oncontextmenu=e=>{e.preventDefault();picker.hidden=true}
+  const destinationHint=picker.querySelector('b')
+  function channelHint(){
+    // A held steering or attack input would interrupt the channel on the
+    // very next tick and spend Teleport's cancellation cooldown.
+    if(joystick!=null&&(g.input.move.x||g.input.move.y))return 'Release the joystick to teleport'
+    if(attackPointers.size||precision.held)return 'Release Attack to teleport'
+    return ''
+  }
   function updatePortal(){
     const c=g.portal.channel
     portal.toggleAttribute('hidden',g.portal.owner!==p||!!p.teleport)
     if(!picker.hidden&&(spellMap?(!p.hp||p.commonReady>g.time):(portal.hidden||c)))picker.hidden=true
+    if(!picker.hidden)labelText(destinationHint,channelHint()||
+      (spellMap?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
     if(!portal.hidden)labelText(portal,c?'Cancel · '+(c.end-g.time).toFixed(1)+'s':'Teleport')
   }
   function drawPortalMap(){
@@ -735,7 +753,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
   }
   map.onclick=e=>{
-    if(picker.hidden||paused)return
+    if(picker.hidden||paused||channelHint()||!beforeAction(e))return
     const box=map.getBoundingClientRect()
     const x=(e.clientX-box.x)*100/box.width,y=(e.clientY-box.y)*100/box.height
     let target,best=6
@@ -803,12 +821,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const {x,y}=view.groundDelta(dx,dy)
     return unit(x,y)
   }
-  let dragStick,statsTap
+  let dragStick,stickHome,statsTap
   const withinTap=e=>statsTap&&Math.hypot(e.clientX-statsTap.x,e.clientY-statsTap.y)<6
   function resetStick(){
     if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
     joystick=null
-    dragStick=statsTap=null
+    dragStick=stickHome=statsTap=null
+    if(stick.style.position)for(const name of ['position','left','top','bottom','width','height','translate'])
+      stick.style.removeProperty(name)
     stick.classList.remove('steering','engaged')
     stick.lastChild.style.transform=''
     g.input.move={x:0,y:0}
@@ -829,7 +849,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function startStick(e,overStats=false){
     if(joystick!=null||paused||!p.hp)return
     if(overStats)statsTap={x:e.clientX,y:e.clientY}
-    dragStick=stickDrag(stick.getBoundingClientRect(),e,settings.stickMode)
+    stickHome=stick.getBoundingClientRect()
+    dragStick=stickDrag(stickHome,e,settings.stickMode)
     stick.classList.add('engaged')
     joystick=e.pointerId
     stick.setPointerCapture(joystick)
@@ -919,7 +940,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       return
     }
-    if(e.button!==0||aimOwner!=null)return
+    if(e.button!==0)return
+    // A second finger can start a normal attack while the first aims,
+    // just as it can keep holding an earlier attack. Never steal the
+    // wheel from a skill for a precision drag or a field tap.
+    if(aimOwner!=null&&(typeof aimOwner!=='number'||e.pointerType!=='touch'||aimOwner===e.pointerId||
+       el===overlay||el.id==='attack'&&settings.preciseAttack!=='off'))return
     if(el===overlay&&e.shiftKey){
       const target=view.pickEnemy(e.clientX,e.clientY),life=target?.life
       if(!beforeAction(e)||target?.life!==life)return
@@ -1500,7 +1526,26 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     resource.style.setProperty('--fill',(p.maxMana?100*p.mana/p.maxMana:pick.id===537?(p.resolve||0)*100/6:p.spirit)+'%')
     labelText(resource.firstChild,p.maxMana?Math.floor(p.mana)+' / '+p.maxMana:pick.id===537?'Resolve '+(p.resolve||0)+' / 6':'Spirit '+Math.floor(p.spirit))
   }
-  window.addEventListener('resize',()=>{clear();syncTouch();view.resize()},{signal})
+  let viewportWidth=innerWidth,viewportHeight=innerHeight
+  window.addEventListener('resize',()=>{
+    // Mobile browser bars can change the viewport height in the middle
+    // of a drag. Keep captured fingers and their original wheel geometry
+    // until release. Rotation still switches layouts and clears all holds.
+    const heightChange=viewportWidth===innerWidth&&viewportHeight!==innerHeight&&
+      (viewportHeight>=viewportWidth)===(innerHeight>=innerWidth)
+    viewportWidth=innerWidth
+    viewportHeight=innerHeight
+    if(heightChange&&!desktop()&&(stickHome||typeof aimOwner==='number'||attackPointers.size||precision.active)){
+      live.close()
+      if(stickHome&&!stick.style.position){
+        const {left,top,width,height}=stickHome
+        Object.assign(stick.style,{position:'fixed',left:left+'px',top:top+'px',bottom:'auto',
+          width:width+'px',height:height+'px',translate:'none'})
+      }
+    }else clear()
+    syncTouch()
+    view.resize()
+  },{signal})
   const axis=(a,b)=>Number(held.has(a))-Number(held.has(b))
   const moveKeys=['w','a','s','d']
   const keyDirection=()=>unit(axis('d','a'),axis('s','w'))

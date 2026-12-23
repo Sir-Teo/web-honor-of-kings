@@ -74,7 +74,7 @@ To run compatible scripts in WebKit, install the Playwright browser with `npx pl
 | Settings, cancel, key bindings, volume and saved changes | `node tests/settings.cjs`, `node tests/key-editor.cjs` |
 | Swapping lanes in Hero Selection and Draft | `node tests/player-swap.cjs`, `node tests/draft-trades.cjs` |
 | Loadout layout for every hero, keyboard editing and saved builds | `node tests/loadouts.cjs` |
-| Sound playback, pause and saved mute | `node tests/audio.cjs` |
+| Sound playback, shared combat clips, replay seeks, pause and saved mute | `node tests/audio.cjs`, `node tests/combat-audio.cjs`, `node tests/replay-audio.cjs` |
 | Lobby, preferences, all 21 heroes, purchases, replay and exit | `node tests/browser.cjs` |
 
 ### Loading and recovery
@@ -99,7 +99,8 @@ To run compatible scripts in WebKit, install the Playwright browser with `npx pl
 | Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
 | Teammate portraits, camera selection, elimination and revival | `node tests/allies.cjs`, `node tests/watch-camera.cjs`, `node tests/sanctuary.cjs` |
 | Target stats, teammate timers, shields, monster HP, labels, FPS and saved options | `node tests/battle-info.cjs` |
-| Crowded health bars, hero visibility and mouse targeting | `node tests/unit-bars.cjs`, `node tests/hero-visibility.cjs`, `node tests/bar-targeting.cjs` |
+| Mobile messages, crowded health bars, hero visibility and mouse targeting | `node tests/mobile-bars.cjs`, `node tests/unit-bars.cjs`, `node tests/hero-visibility.cjs`, `node tests/bar-targeting.cjs` |
+| Tower and crystal geometry, visible power changes and targeting | `node --test tests/structure-light.test.js`, `node tests/structure-light.cjs` |
 | Tower warnings, simultaneous Disrupt timers and camp reset labels | `node tests/tower-aim.cjs`, `node tests/disrupt.cjs`, `node tests/jungle-hud.cjs` |
 | Death recaps and Tempest Dragon objectives | `node tests/recap.cjs`, `node tests/storm.cjs` |
 
@@ -128,6 +129,7 @@ The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs`
 | Per-hero upgrade settings, countdown, pause, held inputs and cancellations | `node tests/skill-learning.cjs` |
 | Touch layout, simultaneous steering and casting, safe areas and rotation | `node tests/touch-layout.cjs` |
 | All 21 button pairs, keyboard swaps, copy, reset and live skill positions | `node tests/touch-swap.cjs` |
+| Steering through map commands, second-finger taps, skill aim, changing browser height and rotation | `node tests/battle-multitouch.cjs`, `node tests/viewport-gestures.cjs` |
 | One-second holds, dragging, joystick multitouch and tooltip layout for every hero | `node tests/hold-skill.cjs`, `node tests/joystick-taps.cjs`, `node tests/inspect-skills.cjs` |
 | Manual and automatic rank changes, cooldowns and reduced motion | `node tests/skill-order.cjs`, `node tests/level-up.cjs`, `node tests/rank-rings.cjs` |
 | Attack, skill, upgrade and portrait spacing across seven viewport sizes | `node tests/skill-anchors.cjs` |
@@ -215,6 +217,8 @@ Run timing checks on an otherwise idle device. Emulated touch viewports measure 
 With the [browser prerequisites](#browser-checks), run `node tools/benchmark-fight.cjs` to measure two seeded fights on both WebGL and Canvas. The script brings ten heroes and a minion wave together, raises their health and lets bots play all ten positions. After 50 warm-up frames it times 240 game callbacks with a fixed 60 Hz clock. Compare the hero IDs, minion count, simulated time and player HP before comparing timings. The report measures JavaScript callback time and WebGL draw calls. GPU completion and display refresh are outside that measurement.
 
 Use `MOBILE=1 node tools/benchmark-fight.cjs` for an 844 × 390 touch viewport with a 3× device pixel ratio. Chrome applies a 4× CPU slowdown once the match HUD appears. The game still receives fixed 60 Hz timestamps. The report counts actual browser frame intervals over 25 ms separately and records WebGL drawing buffer pixels at the end. These results describe the host browser under load. Measuring phone GPU performance, heat and battery use requires a physical device.
+
+Run `node tests/canvas-cadence.cjs` to check Canvas pose timing with a 60 Hz display and a 30 Hz match clock. It counts pose builds across the main view, shadow pass and aiming inset, including a simulated slowdown, attack contacts and recovery.
 
 Run `node tests/live-pace.cjs` for an eight-second walk up Mid after leaving the fountain boost. With default Arcana, Luban No.7 should travel 32.56 units at 407 movement speed. The test allows two ticks of error in elapsed time and distance. It keeps bots and replay recording active. Chromium uses a held touch on the stick. With `WEBKIT=1` the script simulates touch with a mouse drag. Comparing to the Android client requires matching builds, routes and timestamps.
 

@@ -57,28 +57,32 @@ async function canopyData(signal){
     terrainData('canopy.json',signal),
     terrainData('canopy.bin',signal).then(b=>new Uint8Array(b))
   ])
-  const wind=new Float32Array(weights.length*4),leaf=new Uint8Array(weights.length*3)
-  let offset=0
-  for(const [id,count] of sections){
-    const {wind:[x,z,strength],frequency,phase,edge,flutter}=profiles[id]
-    const end=offset+count
-    for(;offset<end;offset++){
-      // As for terrain positions, reverse Unity Z and scale world units.
-      wind[offset*4]=x*strength/1.11
-      wind[offset*4+1]=-z*strength/1.11
-      wind[offset*4+2]=frequency
-      wind[offset*4+3]=phase
-      leaf[offset*3]=weights[offset]
-      leaf[offset*3+1]=edge
-      leaf[offset*3+2]=Math.round(flutter*100)
+  const count=sections.reduce((sum,s)=>sum+s[1],0)
+  const lightOffset=sections.reduce((sum,s)=>sum+s[1]*s[2],0)
+  if(lightOffset+count/2!==weights.length)throw Error('Invalid tree weights')
+  // One signed short per axis and phase, plus two bytes for frequency
+  // and exposure. Object transforms are already folded into each section.
+  const wind=new Int16Array(count*4),leaf=new Uint8Array(count*2)
+  let offset=0,start=0
+  for(const [id,n,channels,origin,x,y,z] of sections){
+    const {frequency,phase}=profiles[id]
+    for(let j=0;j<n;j++,offset++){
+      const red=channels?weights[start+j]/255:1
+      const alpha=channels===2?weights[start+n+j]/255:1
+      wind[4*offset]=Math.round(x*alpha*32767)
+      wind[4*offset+1]=Math.round(y*alpha*32767)
+      wind[4*offset+2]=Math.round(z*alpha*32767)
+      wind[4*offset+3]=Math.round((origin+red*phase*3.14)*128)
+      leaf[2*offset]=frequency*100
+      leaf[2*offset+1]=(weights[lightOffset+(offset>>1)]>>((offset&1)*4))&15
     }
+    start+=channels*n
   }
-  if(offset!==weights.length)throw Error('Invalid tree weights')
   offset=0
-  return (geo,count)=>{
-    const end=offset+count
+  return (geo,n)=>{
+    const end=offset+n
     geo.setAttribute('branchWind',new T.BufferAttribute(wind.subarray(offset*4,end*4),4))
-    geo.setAttribute('leafMotion',new T.BufferAttribute(leaf.subarray(offset*3,end*3),3))
+    geo.setAttribute('leafMotion',new T.BufferAttribute(leaf.subarray(offset*2,end*2),2))
     offset=end
   }
 }
@@ -89,19 +93,24 @@ function treeWind(material,clock){
     shader.vertexShader=`
       uniform float windTime;
       attribute vec4 branchWind;
-      attribute vec3 leafMotion;
+      attribute vec2 leafMotion;
+      varying vec3 treeLight;
     `+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
+      // The APK uses red for phase, not bend strength. These meshes
+      // lack the normals for edge flutter and disable branch bending.
       if(windTime>=0.0){
-        float t=windTime*branchWind.z;
-        float wave=dot(position.xz,vec2(.39,.16))-t;
-        float swell=.5+.5*sin(wave*.47+branchWind.w);
-        float edge=sin(dot(position,vec3(1.1,.65,.72))+t*leafMotion.z*.1);
-        float weight=leafMotion.x/255.;
-        vec2 bend=branchWind.xy*weight*(swell*sin(wave)+edge*leafMotion.y*.025);
-        transformed.xz+=bend;
-        transformed.y-=dot(bend,bend)*.5;
+        float t=windTime*(leafMotion.x*.01)+branchWind.w/128.;
+        vec3 waves=cos(t*vec3(1.,.375,.05));
+        transformed+=branchWind.xyz*(dot(waves,vec3(.333))/32767.);
       }
+      float light=leafMotion.y/15.;
+      treeLight=mix(vec3(.55,.68,.79),vec3(1.65,2.08,1.38),light);
+    `)
+    shader.fragmentShader='varying vec3 treeLight;\n'+shader.fragmentShader.replace(
+      '#include <map_fragment>',`
+      #include <map_fragment>
+      diffuseColor.rgb*=treeLight;
     `)
   }
 }
@@ -294,6 +303,8 @@ export async function landscape(scene,map,quality,shadows=false,signal,assets=te
     geo.setIndex(new T.BufferAttribute(new Uint16Array(bytes,offset,indices).slice(),1))
     offset+=indices*2
     const m=new T.Mesh(geo,materials.get(key))
+    // PBRFoliageLite clips leaf cards at .23. Trunks are opaque.
+    if(/MYHD(Tree_|Foliage)/.test(name))m.material.alphaTest=.23
     if(grass&&name.includes('InteractiveGrass')){
       geo.setAttribute('grassMask',new T.BufferAttribute(new Uint8Array(grass,grassOffset,count*2),2,true))
       grassOffset+=count*2

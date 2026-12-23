@@ -5,9 +5,15 @@ export function canvasActors(quality,camera,shadows,arrivals){
   // putImageData copies a finished pose to its own canvas. Reuse the
   // color scratch space and keep each actor's local depth for effects.
   const low=quality==='eco',size=low?144:208
-  let density=low?18:30
+  let density=low?18:30,player,slot,period=0,phase=0
   function setResolution(scale){
     density=(low?18:30)*scale
+    // Under load, remote heroes refresh at 20 Hz, then 15 Hz.
+    period=scale===1?0:low||scale<=.75?4:3
+  }
+  function beginFrame(time,local){
+    player=local
+    slot=Math.floor(time*60+1e-6)
   }
   const colors=new Uint8ClampedArray(4*size*size)
   const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
@@ -85,7 +91,20 @@ export function canvasActors(quality,camera,shadows,arrivals){
     if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,width,height)
     return true
   }
+  // Spread remote poses across display frames when mobile rendering
+  // falls behind. Keep a fixed phase across hits and action changes.
+  // Both cameras and the shadow pass use the same display clock.
+  function due(f,unit,t){
+    // The match clock rounds each tick to n/30. A deadline computed
+    // by adding 1/30 can otherwise miss the very next tick.
+    if(!period||slot==null||unit===player||!(unit?.hero||unit?.skin))return t+1e-8>=f.next
+    if(f.slot==null)return true
+    if(t===f.sampled||f.next===Infinity)return false
+    const stride=unit.hero?period:4
+    return Math.floor((slot+f.phase)/stride)!==Math.floor((f.slot+f.phase)/stride)
+  }
   function prepare(unit,body,t){
+    const core=body.coreLight?.value
     const structure=unit?.kind==='base'?'base':unit?.kind==='tower'?
       unit.hp?(body.armor?.visible?null:'tower'):body.children[0].visible?null:'ruin':null
     const motion=unit?.swingMotion,contact=motion?.fired??motion?.landed
@@ -95,7 +114,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       canvas.width=canvas.height=size
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
-      f={canvas,context,next:-1,viewMatrix:camera?.matrixWorldInverse.elements}
+      f={canvas,context,next:-1,phase:phase++,filterStructures:!low,viewMatrix:camera?.matrixWorldInverse.elements}
       if(body.doubleMaterial){
         const glow=document.createElement('canvas')
         glow.width=glow.height=size
@@ -108,21 +127,26 @@ export function canvasActors(quality,camera,shadows,arrivals){
     const amount=body.control?.amount.value||0
     const surface=amount?body.control.surface.value.image:null
     const armor=body.suit?.visible?body.suit.dissolve?.armorProgress.value??1:null
-    // Low can hold a pose for two combat ticks. Paint the contact frame
-    // immediately even when the previous frame was already this swing.
+    const drawing=unit?.skin&&(unit.drawingArrow??!!unit.windup)
+    // Paint contact immediately even if the previous pose was already
+    // this swing. Release the attached arrow when its projectile leaves.
     // A replay seek can move behind the cached pose, even for the same
     // animation. Its pixels, joints and shadow must all rewind together.
-    if(t<f.sampled||t>=f.next||t===contact&&f.contact!==contact||!!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+    if(t<f.sampled||due(f,unit,t)||t===contact&&f.contact!==contact||drawing!==f.drawing||
+       !!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
        f.glow&&f.opacity!==body.doubleMaterial.opacity||
-       f.structure!==structure||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
+       f.structure!==structure||f.core!==core||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
+      f.core=core
       f.faded=body.fadeOpacity<1
       if(f.glow)f.opacity=body.doubleMaterial.opacity
       f.armor=armor
       f.contact=contact
+      f.drawing=drawing
       f.surface=surface
       f.amount=amount
       f.ready=pose(body,f)
       f.sampled=t
+      f.slot=slot
       f.structure=structure
       // Keep drawing the held pose at its current position. A material
       // change, hit flash or cleanse immediately invalidates the pixels.
@@ -205,5 +229,5 @@ export function canvasActors(quality,camera,shadows,arrivals){
       }
     }
   }
-  return {paint,drawn,writeDepth,setResolution,shade:shadows?shade:null}
+  return {paint,drawn,writeDepth,setResolution,beginFrame,shade:shadows?shade:null}
 }

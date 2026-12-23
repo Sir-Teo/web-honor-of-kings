@@ -1,5 +1,5 @@
 import {playClip} from './audio.js'
-import {samples} from './assets/audio/samples.js'
+import {samples} from './sound-clips.js'
 import {relativeMix} from './impact-audio.js'
 
 const center={volume:1,pan:0}

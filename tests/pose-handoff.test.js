@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Texture} from '../web/lib/three.module.min.js'
+import {Skeleton,Texture} from '../web/lib/three.module.min.js'
 import {instantiate,animate,layeredPose} from '../web/models.js'
 import {compactMotion} from '../web/motion-data.js'
 import {heroes} from '../web/heroes.js'
@@ -10,6 +10,24 @@ import {battleClips,legacyClips} from '../web/battle-clips.js'
 const load=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
 const actor=({nodes,parts})=>instantiate(nodes,parts,new Texture(),null,null,true)
 const motion=(id,name)=>load(id+'-'+name.toLowerCase())
+
+test('only changed bone matrices trigger a new WebGL upload, including on reverse seeks',()=>{
+  const body=actor(load(166)),idle=motion(166,'Idle')
+  const skin=body.children.find(c=>c.isSkinnedMesh).skeleton
+  const reference=new Skeleton(skin.bones,skin.boneInverses)
+  skin.computeBoneTexture()
+  for(const [time,x,changed] of [[0,0,true],[0,0,false],[.1,0,true],[.1,3,true],[.1,3,false],[0,0,true]]){
+    const version=skin.boneTexture.version
+    body.position.x=x
+    animate(body,idle,time)
+    body.updateMatrixWorld(true)
+    reference.update()
+    skin.update()
+    assert.deepEqual(skin.boneMatrices.subarray(0,reference.boneMatrices.length),reference.boneMatrices)
+    assert.equal(skin.boneTexture.version,version+Number(changed))
+  }
+  skin.dispose()
+})
 
 test('compact poses match raw bones exactly on reverse seeks, loops and blended overlays',()=>{
   for(const {id} of [...heroes,{id:'legacy'}]){

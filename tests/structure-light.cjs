@@ -1,0 +1,67 @@
+// Read the composited core at a known world location in a frozen match.
+// With Low graphics there is no idle flare that could hide a stale mesh.
+const {launchChrome}=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(canvas){
+  const browser=await launchChrome({canvas})
+  try{
+    const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.setDefaultTimeout(15000)
+    await page.addInitScript(()=>localStorage.setItem('hok.preferences',JSON.stringify({quality:'eco'})))
+    await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await page.click('#play')
+    await page.evaluate(async()=>{
+      const {Match}=await import('./game.js')
+      Match.prototype.tick=function(){
+        if(window.game)return
+        window.game=this
+        this.time=50
+        window.tower=this.defenses.find(u=>u.team===1&&u.lane===1&&u.tier===3)
+        Object.assign(this.player,{x:tower.x-3,y:tower.y+2})
+      }
+    })
+    await page.click('.confirm button')
+    await page.waitForSelector('#score b')
+    const point=await page.evaluate(async canvas=>{
+      const {battleProjection}=await import('./battle-projection.js')
+      const {project}=battleProjection(1280,720,1280/45,!canvas)
+      const [x,y]=project(3-.30*Math.cos(tower.yaw),-2-.30*Math.sin(tower.yaw),4.48)
+      return {x:Math.round(x),y:Math.round(y)}
+    },canvas)
+    const {x,y}=point
+    const sample=async()=>{
+      const bytes=await page.screenshot({clip:{x:x-9,y:y-9,width:18,height:18}})
+      return page.evaluate(async png=>{
+        const image=await createImageBitmap(await (await fetch('data:image/png;base64,'+png)).blob())
+        const ctx=document.createElement('canvas').getContext('2d')
+        ctx.drawImage(image,0,0)
+        const rgba=ctx.getImageData(0,0,18,18).data
+        let red=0
+        for(let i=0;i<rgba.length;i+=4)if(rgba[i]-rgba[i+1]>75&&rgba[i]>170)red++
+        return red
+      },bytes.toString('base64'))
+    }
+    // The Canvas fallback queues structures separately from the first HUD.
+    let lit=0
+    for(let i=0;i<35&&lit<30;i++)lit=await sample()
+    assert.ok(lit>=30,'Expected a glowing red core, got '+lit+' pixels')
+    await page.evaluate(()=>tower.stun=52)
+    const dark=await sample()
+    assert.ok(dark<lit/3,'Disrupt did not extinguish the core '+[dark,lit])
+    await page.evaluate(()=>game.time=52)
+    assert.ok(await sample()>=lit*.95,'Stale disabled pose')
+    // Pick the top edge of the floating orb, outside the old trunk circle.
+    await page.mouse.click(x,y-8,{button:'right'})
+    await page.waitForFunction(()=>game.input.order?.target===tower)
+    await page.keyboard.press('x')
+    await page.evaluate(()=>{tower.hp=0;tower.destroyedAt=51})
+    await page.mouse.click(x,y-8,{button:'right'})
+    assert.ok(await page.evaluate(()=>!game.input.order?.target))
+    assert.deepEqual(errors,[])
+    console.log(canvas?'Canvas':'WebGL','powered / disabled core pixels',lit,dark,'and tower targeting passed')
+  }finally{await browser.close()}
+}
+run(false).then(()=>run(true)).catch(e=>{console.error(e);process.exitCode=1})

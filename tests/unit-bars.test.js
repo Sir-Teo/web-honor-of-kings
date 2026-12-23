@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
 import {unitBar,placeUnitBars,clearWave} from '../web/unit-bars.js'
+import {barHistory} from '../web/health.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -74,6 +75,39 @@ test('six lane units fit by their models and give the selected unit its anchor',
   assert.equal(boxes.length,7)
   check(boxes.concat(hud,torso),540,320)
   for(const b of wave)assert.ok(Math.abs(b.y-200)<=44)
+})
+
+test('a recent minion offset yields to new obstacles and clears after a missed draw',()=>{
+  const view=barHistory(),unit=measure(160,145).u
+  const hud=[{left:145,right:175,top:140,bottom:155}]
+  function draw(t,blocks){
+    const b=measure(160,145)
+    b.u=unit
+    view.begin([],[b],game.player,t)
+    const occupied=[]
+    placeUnitBars([b],[],occupied,blocks,320,300)
+    return b
+  }
+  const first=draw(1,hud)
+  assert.notEqual(first.y,145)
+  const second=draw(1.03,[...hud,first.bounds])
+  assert.equal(second.tryY,first.y)
+  check([...hud,first.bounds,second.bounds],320,300)
+  assert.equal(draw(1.06,[{left:0,right:320,top:0,bottom:300}]).bounds,null)
+  const free=draw(1.09,[])
+  assert.equal(free.previous,undefined)
+  assert.deepEqual([free.x,free.y],[160,145])
+})
+
+test('the scoreboard displaces a tower bar without covering the core or a passing wave',()=>{
+  const tower=measure(610,31,{kind:'tower',hp:1200})
+  const wave=measure(606,49)
+  const hud=[{left:535,right:844,top:0,bottom:41}]
+  tower.core={left:597,right:621,top:44,bottom:65}
+  const boxes=[]
+  placeUnitBars([tower,wave],[],boxes,hud,844,390)
+  assert.equal(boxes.length,2)
+  check(boxes.concat(hud,tower.core),844,390)
 })
 
 test('a full-health tower can move clear of a dense fight before the first hit',()=>{

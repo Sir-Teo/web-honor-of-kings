@@ -51,7 +51,7 @@ import {commonSkills,selectedSpell} from './common.js'
 import {chatButton,selectionChat} from './select-chat.js'
 import {spellFor} from './loadouts.js'
 import {chooseSpell,editLoadouts,loadoutLabel} from './loadout-ui.js'
-import {sound,stopSounds,skillAudio,voiced} from './audio.js'
+import {sound,stopSounds} from './audio.js'
 import {settings,save} from './settings.js'
 import {heroes,previewClips,draftPool,teamFor,matchTeams,art,cardArt,skillIcon,attackClips} from './heroes.js'
 import {layeredPose,fadeBody,loadActor,motion,animate,wingCast,setArmor} from './models.js'
@@ -366,7 +366,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     attackIndex=index;suitPreview=suit;skillSlot=null;preview=clip;played=performance.now()
     if(previewsPassive(pick.id,sequence[index],!!action))showPassive()
     axeExtension=pick.id===129&&action?maxRageReach:0
-    if(voiced.has(pick.id))sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
+    sound(pick.id===537?thunderSound(index,legacy):pick.id+'-attack')
   }
   stage.onpointerdown=e=>{
     if(viewer.down(e)){drag=press=null;return}
@@ -697,12 +697,12 @@ export function draft(ui,pick,library=false,setup,search=false){
       if(i>=3){
         if(h.id===123&&model)model.enchantAt=performance.now()
         skillSlot=null;preview=followUps=null;armorAt=Infinity
-        sound('button')
+        sound(h.id===153&&i===3?'153-3':'button')
         return
       }
       const suit=i<2&&formActive(193),legacy=i<2&&formActive(537)
       const again=i===2&&skillSlot===2&&!recast&&effects?.previewRecast(h.id,(performance.now()-skillStart)/1000)
-      sound(again&&h.id===538?'538-3':legacy?'537-legacy-'+i:skillAudio(h.id)?h.id+'-'+i:'select')
+      sound(again&&h.id===538?'538-3':legacy?'537-legacy-'+i:h.id+'-'+i)
       const sequence=again?[again.clip]:previewClips(h,i,suit)
       const [clip,...follow]=await Promise.all(sequence.map(a=>motion(legacy?'legacy':h.id,a)))
       if(job===request&&token===revision&&b.getAttribute('aria-pressed')==='true'){

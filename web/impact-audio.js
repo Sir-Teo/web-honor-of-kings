@@ -1,3 +1,4 @@
+import {clips} from './assets/audio/combat/clips.js'
 import {inSight} from './vision.js'
 
 // Visibility belongs to the team even when the camera is following an ally.
@@ -25,6 +26,11 @@ export function thunderSound(index,legacy){
   return (legacy?'537-legacy-':'537-')+stance
 }
 
+export function basicSound(id){
+  const key=id+'-hit'
+  if(id===142||id===538||clips[key])return key
+}
+
 // Wwise events matched to individual parts of the same cast.
 export function skillContact(id,slot,repeat,stun){
   if(id===538){
@@ -39,13 +45,17 @@ export function skillContact(id,slot,repeat,stun){
   }
   if(id===105)return slot===0?'105-ram':slot===1?'105-magma':null
   if(id===537)return slot===0?'537-dash':slot===1?'537-judgment':'537-echo'
+  if(clips[id+'-impact'])return id+'-impact'
 }
 
 export function contact(g,target,key){
   if(!key)return
   // Collapse a group strike into one contact. Throttle sustained beams
   // separately from the browser's general voice limit.
-  const delay=key==='142-beam'?.45:key==='142-flame'||key==='538-star'?.35:.14
+  let delay=.14
+  if(key==='142-beam')delay=.45
+  else if(key==='142-flame'||key==='538-star')delay=.35
+  else if(clips[key]&&key.endsWith('-impact'))delay=.25
   g.recordSound?.(target,key,'hit',delay)
   if(!g.onSound)return
   const recent=g.lastContact??=new Map()

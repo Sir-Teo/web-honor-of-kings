@@ -1,4 +1,4 @@
-import {variants} from './assets/audio/variants.js'
+import {clips,variants} from './sound-clips.js'
 
 const turns=new Map(),showcaseTurns=new Map()
 // Rotate after throttling so skipped cues never consume a take.
@@ -16,9 +16,7 @@ function sample(key){
 // A context is opened only from a user gesture. Delayed fetches from a
 // previous screen are invalidated when that screen is closed.
 let context,resuming,enabled=true,epoch=0
-const buffers=new Map(),playing=new Set(),last=new Map()
-export const voiced=new Set([105,142,169,538,537])
-export const skillAudio=id=>voiced.has(id)||id===110
+const buffers=new Map(),playing=new Map(),last=new Map()
 export function unlock(){
   if(!enabled)return
   try{
@@ -32,7 +30,7 @@ export function unlock(){
 }
 export function stopSounds(){
   epoch++
-  for(const node of playing)node.stop()
+  for(const node of playing.keys())node.stop()
   playing.clear()
   last.clear();turns.clear()
 }
@@ -52,17 +50,36 @@ export function configureAudio(settings){
   }
   if(!enabled)stopSounds()
 }
+// A hero's actions share a decode. Bound retained PCM using the actual
+// device sample rate and channel count. Active nodes keep their own buffer.
+const sizes=new Map(),budget=24*1024*1024
+let bytes=0
 function decoded(key){
-  if(!buffers.has(key)){
-    buffers.set(key,fetch('./assets/audio/'+key+'.wav').then(r=>{
+  const path=clips[key]?'combat/'+clips[key][0]:key
+  if(sizes.has(path)){
+    const size=sizes.get(path)
+    sizes.delete(path);sizes.set(path,size)
+  }
+  if(!buffers.has(path)){
+    buffers.set(path,fetch('./assets/audio/'+path+'.wav').then(r=>{
       if(!r.ok)throw Error('Missing sound '+key)
       return r.arrayBuffer()
-    }).then(data=>context.decodeAudioData(data)).catch(error=>{
-      buffers.delete(key)
+    }).then(data=>context.decodeAudioData(data)).then(buffer=>{
+      const size=buffer.length*buffer.numberOfChannels*4
+      sizes.set(path,size)
+      bytes+=size
+      while(bytes>budget){
+        const first=sizes.keys().next().value
+        bytes-=sizes.get(first)
+        sizes.delete(first);buffers.delete(first)
+      }
+      return buffer
+    }).catch(error=>{
+      buffers.delete(path)
       throw error
     }))
   }
-  return buffers.get(key)
+  return buffers.get(path)
 }
 export function primeSound(key){
   if(enabled&&context&&levels[channel(key)]&&!document.hidden)decoded(key).catch(()=>{})
@@ -94,7 +111,16 @@ export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
     if(!levels[group]||signal?.aborted||token!==epoch||document.hidden||context.state!=='running')return
     // A late download should still match the camera's frame.
     if(sync)offset+=rate*(performance.now()-now)/1000
-    if(offset>=buffer.duration)return
+    const clip=clips[key],duration=clip?clip[2]/24000:buffer.duration
+    if(offset>=duration)return
+    // Evict the oldest sound in the least important audible group first.
+    const priority=group==='announcerVolume'?4:group==='voiceVolume'?3:group==='interfaceVolume'?2:volume>=.3?1:0
+    if(playing.size>=8){
+      let victim,lowest=priority+1
+      for(const [node,rank] of playing)if(rank<lowest){victim=node;lowest=rank}
+      if(!victim)return
+      victim.stop();playing.delete(victim)
+    }
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume*levels[group]
     node.buffer=buffer
@@ -105,11 +131,7 @@ export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
       stereo.pan.value=pan
       gain.connect(stereo).connect(context.destination)
     }else gain.connect(context.destination)
-    if(playing.size>=8){
-      const oldest=playing.values().next().value
-      oldest.stop();playing.delete(oldest)
-    }
-    playing.add(node)
+    playing.set(node,priority)
     const stop=()=>node.stop()
     signal?.addEventListener('abort',stop,{once:true})
     node.onended=()=>{
@@ -117,7 +139,9 @@ export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
       playing.delete(node);node.disconnect();gain.disconnect();stereo?.disconnect()
     }
     // A negative offset is an event delay on the audio clock.
-    node.start(offset<0?context.currentTime-offset:0,Math.max(0,offset))
+    const when=offset<0?context.currentTime-offset:0,from=Math.max(0,offset)
+    if(clip)node.start(when,clip[1]/24000+from,duration-from)
+    else node.start(when,from)
     return node
   }catch{
     return

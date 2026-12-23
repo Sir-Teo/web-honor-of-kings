@@ -1,6 +1,6 @@
 // Match the WebGL hero viewer's sRGB sampler. The source maps are opaque
 // and clamp to the edge. Keep mip levels in bytes and decode before mixing.
-const linear=Float32Array.from({length:256},(_,i)=>{
+export const linear=Float32Array.from({length:256},(_,i)=>{
   const x=i/255
   return x<=.04045?x/12.92:((x+.055)/1.055)**2.4
 })

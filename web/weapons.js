@@ -2,6 +2,7 @@ import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
 import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
+import {basicSound,contact} from './impact-audio.js'
 import {strikeContact} from './contact.js'
 import {innateCrit} from './attack-limits.js'
 
@@ -192,6 +193,7 @@ export function basicHit(g,u,v,roll,damage,magic,pure,secondary,cause,critical){
   // An enhanced attack can have its own label in the death recap.
   const dealt=g.hurt(u,v,damage,magic,pure,secondary,cause,critical,undefined,true)
   if(hp>v.hp||shield>shieldTotal(v,g.time)||magic&&veil>v.veil){
+    if(u.hero)contact(g,v,basicSound(u.hero.id))
     if(u.hero?.id===110)strikeContact(g,v,u.hero.id)
     basicContact(g,u,v,roll)
   }

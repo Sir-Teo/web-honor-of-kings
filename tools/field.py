@@ -1,3 +1,4 @@
+from structure_mesh import export_structures
 from hero_cards import export_cards
 from unit_lighting import export_unit_lighting
 from golem_buffs import export_golem_buffs
@@ -860,15 +861,8 @@ def export_field():
     for name,model,diffuse in [
         # MeshFilter of Yun in the Wukong recall prefab e69917acf423b334.
         ('nimbus','6d807e5b1f7a5c42','2425b516b60c7d4d'),
-        # Both PVP_M_Tower*_01_LOD4 prefabs use dedicated baked maps.
-        # Materials 9ad3fa4008731966 / c8e280ecdaeda3fb reference
-        # eb79533ad92c96df / 542e1cb346558194. Pixel streams matched by UVs.
-        ('tower0','ac30aeadfe9188db','3f6da6aa0d9d9984'),
-        ('tower1','aa86e6c37850b3a2','a012d0f8328d721e'),
         ('ruin0','a8c5ca40bad7b7b2','0ec5718d9c096b32'),
         ('ruin1','62bebe7ef0a7fa21','0ec5718d9c096b32'),
-        ('base0','1dcdce602fcf3dd9','a12d303bd36a8974'),
-        ('base1','e4364746764e1af3','e8e976f6fa2baa8f'),
     ]:
         obj=next(o for o in UnityPy.load(source(name+'.json',model)).objects if o.type.name=='Mesh')
         m=obj.read()
@@ -880,10 +874,11 @@ def export_field():
         if name=='nimbus':
             pixels=texture2ddecoder.decode_etc2a8(source('nimbus.png',diffuse),512,512)
             Image.frombytes('RGBA',(512,512),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'nimbus.png')
-        elif name=='base1':
-            structure_texture(name+'.png',diffuse)
-        elif not name.startswith('ruin'):
-            texture(name+'.png',diffuse,256,256)
+    export_structures()
+    texture('tower0.png','3f6da6aa0d9d9984',256,256)
+    texture('tower1.png','a012d0f8328d721e',256,256)
+    texture('base0.png','a12d303bd36a8974',256,256)
+    structure_texture('base1.png','e8e976f6fa2baa8f')
     # Both tower DM prefabs use the same atlas. Station DM prefabs have
     # distinct baked textures and animated fracture rigs for each team.
     texture('ruin.png','0ec5718d9c096b32',256,256)

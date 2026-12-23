@@ -40,18 +40,19 @@ test('off-camera combat is captured independently of live sight and remixed for 
   g.time=1
   g.cue(e,'tower-attack')
   contact(g,e,'538-cut')
-  g.cue(e,'166-attack') // no linked APK clip
+  g.cue(e,'166-attack')
+  g.cue(e,'999-attack') // no clip in either library
   assert.deepEqual(heard,[])
   g.cue(p,'538-return')
   assert.deepEqual(heard,['538-return'])
   const {play,played,sounds}=finish()
   assert.equal(g.recordSound,undefined)
-  assert.ok(!sounds.some(s=>s.key==='166-attack'))
+  assert.ok(!sounds.some(s=>s.key==='999-attack'))
   play(1.1)
   assert.deepEqual(played.map(s=>s.key),['538-return'])
   play(1.1,1,e,{x:90,y:10,halfWidth:11})
   assert.equal(played[0].signal.aborted,true)
-  assert.deepEqual(played.slice(1).map(s=>s.key),['tower-attack','538-cut'])
+  assert.deepEqual(played.slice(1).map(s=>s.key),['tower-attack','538-cut','166-attack'])
   assert.equal(played[1].pan,0)
   assert.equal(played[1].gain,.35)
   assert.equal(played[2].gain,.35*.62)

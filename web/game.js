@@ -24,7 +24,7 @@ import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-mo
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
 import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
-import {acoustics,contact,skillContact} from './impact-audio.js'
+import {acoustics,contact,basicSound,skillContact} from './impact-audio.js'
 import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
 import {recordHurt} from './hurt.js'
@@ -294,6 +294,7 @@ export class Match{
   shadow(u){
     const t=this.time
     if(u.moonUntil>t||u.hero.id!==153||!alive(u)||u.shadowReady>t||u.stun>t||u.silence>t)return false
+    this.cue(u,'153-3')
     u.shadowDuration=shadowCooldown(u)
     u.shadowReady=advanceTime(t,u.shadowDuration);u.fade=t+1.5;endRecall(u)
     if(u===this.player)this.onCooldown?.(3)
@@ -1568,9 +1569,10 @@ export class Match{
       // Apply chill after spell blocking and before damage can trigger Mana Shield.
       if(id===152)chill(u,e,this.time)
       if(damage>0){
-        const hp=e.hp,shield=shieldTotal(e,this.time)
-        this.hurt(u,e,damage,magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1),pure,secondary,u.hero.skills[i][0])
-        if((this.onSound||this.recordSound)&&(e.hp<hp||shieldTotal(e,this.time)<shield))
+        const spell=magic||u.hero.role==='Mage'||u.hero.role==='Support'||id===537||(id===169&&i===1)
+        const hp=e.hp,shield=shieldTotal(e,this.time),veil=spell&&!pure&&veilBeforeHit(e,this.time)
+        this.hurt(u,e,damage,spell,pure,secondary,u.hero.skills[i][0])
+        if((this.onSound||this.recordSound)&&(e.hp<hp||shieldTotal(e,this.time)<shield||veil>e.veil))
           contact(this,e,skillContact(id,i,bonusCast,stun))
       }
       if(id===106&&u.hp&&u.life===castLife)u.breeze=Math.max(u.breeze||0,advanceTime(this.time,2))
@@ -2156,7 +2158,7 @@ export class Match{
     const landed=before>v.hp||shield>shieldTotal(v,t)||s.ice&&veil>v.veil
     const contactKey=s.valiant?'valiant':s.u.hero?.id??(s.laneType==='archer'?'lane2':s.laneType==='wizard'?'lane3':null)
     const impact=landed&&contactKey&&!s.yuBolt&&strikeContact(this,v,contactKey)
-    if(landed&&(s.u.hero?.id===142||s.u.hero?.id===538))contact(this,v,s.u.hero.id+'-hit')
+    if(landed&&s.u.hero)contact(this,v,s.yuBolt?'174-impact':basicSound(s.u.hero.id))
     if(landed&&s.staffMark&&v.mark===s.staffMark&&s.staffMark.left)s.staffMark.left--
     if(landed&&!s.secondary&&s.u.hero)basicContact(this,s.u,v,s.roll)
     if((s.meleeAt!=null||s.arcHit)&&landed&&!this.concealed(v,this.player.team)){

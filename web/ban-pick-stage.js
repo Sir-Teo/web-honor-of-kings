@@ -3,7 +3,7 @@ import {animate,loadActor,motion} from './models.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {portraitYaw,previewScale,idleBounds,releasePreview} from './lineup.js'
 import {art,cardArt,attackClips} from './heroes.js'
-import {sound,voiced} from './audio.js'
+import {sound} from './audio.js'
 import {thunderSound} from './impact-audio.js'
 import {canvasStage} from './canvas-stage.js'
 
@@ -127,7 +127,7 @@ export function banPickStage(stage,settings){
       const [clip,preview]=await Promise.all([motion(active,clips[index]),effects])
       if(token!==request||!preview)return
       attack={clip,index,...preview,start:performance.now(),duration:(clip.rows.length-1)/clip.rate}
-      if(voiced.has(active))sound(active===537?thunderSound(index,false):active+'-attack')
+      sound(active===537?thunderSound(index,false):active+'-attack')
     }catch(error){console.warn(error)}
   }
   function frame(now){

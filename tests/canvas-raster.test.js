@@ -26,3 +26,33 @@ test('thin trails keep every covered pixel across all edge directions and padded
     assert.deepEqual(data,expected)
   }
 })
+
+test('skipping empty spans preserves pixel-center ties and depth on shared edges',()=>{
+  const width=103,height=47,stride=112
+  const frame={width,height,left:0,top:0,scale:1,image:{data:new Uint8ClampedArray(4*stride*height)}}
+  const depth=new Float32Array(height*stride),expected=new Float32Array(depth.length)
+  const mesh=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide}))
+  mesh.geometry.setIndex([0,1,2])
+  let seed=83
+  const random=n=>Math.floor(n*((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296))
+  for(let i=0;i<160;i++){
+    const ax=random(160)-30,ay=random(80)-15,bx=random(160)-30,by=random(80)-15
+    const cx=random(160)-30,cy=random(80)-15,det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+    if(!det)continue
+    const du=(cy-ay)/det,dv=(ay-by)/det
+    const x0=Math.max(0,Math.min(ax,bx,cx))
+    depth.fill(-Infinity)
+    expected.fill(-Infinity)
+    // Deliberately walk every column, including the full empty prefix.
+    for(let y=0;y<height;y++){
+      let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
+      let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
+      for(let x=x0;x<width;x++,u+=du,v+=dv){
+        const r=1-u-v
+        if(u>=0&&v>=0&&r>=0)expected[y*stride+x]=r+u*2+v*3
+      }
+    }
+    raster(mesh,[ax,ay,1,bx,by,2,cx,cy,3],frame,depth,stride)
+    assert.deepEqual(depth,expected)
+  }
+})

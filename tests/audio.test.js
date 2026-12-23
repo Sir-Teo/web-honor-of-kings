@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {voiced} from '../web/audio.js'
+import {samples,clips,variants} from '../web/sound-clips.js'
 
 const manifest=JSON.parse(readFileSync('web/assets/audio/sources.json'))
-test('every sound is a nonempty PCM clip linked to an APK event',()=>{
+test('every APK sound is a nonempty PCM clip linked to an APK event',()=>{
   const events=JSON.parse(readFileSync('tools/events.json'))
   assert.deepEqual(Object.keys(manifest),Object.keys(events))
   for(const [name,info] of Object.entries(manifest)){
@@ -82,7 +82,7 @@ test('hero reward sounds distinguish local bonus kills, ordinary kills and assis
 })
 
 test('skill cues fire only on a successful cast and stay local',()=>{
-  for(const id of voiced){
+  for(const {id} of heroes){
     const cues=[]
     const g=new Match(heroes.find(h=>h.id===id),{},(key,volume)=>cues.push([key,volume]))
     const p=g.player
@@ -92,7 +92,7 @@ test('skill cues fire only on a successful cast and stay local',()=>{
     assert.ok(g.cast(p,0))
     assert.equal(g.cast(p,0),false)
     assert.deepEqual(cues,[[id+'-0',1]])
-    for(const suffix of ['attack',0,1,2])assert.ok(manifest[id+'-'+suffix])
+    for(const suffix of ['attack',0,1,2])assert.ok(samples[id+'-'+suffix])
   }
 })
 
@@ -142,7 +142,7 @@ function encounter(id,d=3){
   g.wave=Infinity;g.bot=g.defend=()=>{}
   function advance(frames){
     for(let i=0;i<frames;i++)g.tick(1/30)
-    for(const key of cues)assert.ok(manifest[key],key)
+    for(const key of cues)assert.ok(samples[key],key)
   }
   return {g,u,e,cues,advance}
 }
@@ -204,7 +204,7 @@ test('pit and buff impacts require contact and respect vision',()=>{
       assert.equal(cues.at(-1),monster.buff+'-smash')
     }
   }
-  for(const key of cues)assert.ok(manifest[key],key)
+  for(const key of cues)assert.ok(samples[key],key)
 })
 
 test('a shielded contact plays an impact even when no HP is lost',()=>{
@@ -294,4 +294,109 @@ test('Devara’s delayed blast retains the form used to launch it',()=>{
     advance(32)
     if(slot===1)assert.ok(cues.includes('537-legacy-blast'))
   }
+})
+
+test('original combat banks have separate, padded, audible takes and cover the full roster',()=>{
+  const banks=new Map(),ends=new Map(),takes=new Set()
+  for(const [key,[id,start,count]] of Object.entries(clips)){
+    assert.ok(!manifest[key]&&key.startsWith(id+'-'),key)
+    if(!banks.has(id)){
+      const wav=readFileSync('web/assets/audio/combat/'+id+'.wav')
+      assert.equal(wav.toString('ascii',8,12),'WAVE')
+      assert.equal(wav.readUInt16LE(20),1)
+      assert.equal(wav.readUInt16LE(22),1)
+      assert.equal(wav.readUInt32LE(24),24000)
+      assert.equal(wav.readUInt16LE(34),16)
+      banks.set(id,wav.subarray(44))
+    }
+    const data=banks.get(id)
+    assert.equal(start,ends.get(id)||0,key)
+    assert.equal(samples[key],count)
+    const end=(start+count)*2,pcm=data.subarray(start*2,end)
+    assert.equal(pcm.length,count*2)
+    assert.ok(data.subarray(end,end+480).every(x=>x===0))
+    ends.set(id,start+count+240)
+    let peak=0
+    for(let i=0;i<pcm.length;i+=2)peak=Math.max(peak,Math.abs(pcm.readInt16LE(i)))
+    assert.ok(peak>3000&&peak<32767,key)
+    takes.add(pcm.toString('base64'))
+  }
+  assert.equal(takes.size,Object.keys(clips).length)
+  for(const [id,data] of banks){
+    assert.equal(ends.get(id)*2,data.length)
+    for(const kind of ['attack','hit']){
+      assert.equal(variants[id+'-'+kind],2)
+      assert.ok(clips[id+'-'+kind+'-alt2'])
+    }
+    assert.ok(clips[id+'-impact'])
+  }
+  for(const {id} of heroes)for(const slot of ['attack',0,1,2])assert.ok(samples[id+'-'+slot],id+'-'+slot)
+})
+
+test('Arthur connects with a shield, misses an immune target and groups Whirl impacts',()=>{
+  for(const immune of [false,true]){
+    const {u,g,e,cues,advance}=encounter(166,2)
+    Object.assign(e,{shield:9000,shieldUntil:10,invulnerable:immune?10:0})
+    g.attack(u,e)
+    assert.deepEqual(cues,['166-attack'])
+    advance(22)
+    assert.deepEqual(cues,immune?['166-attack']:['166-attack','166-hit'])
+    assert.equal(e.hp,e.max)
+    assert.equal(e.shield<9000,!immune)
+  }
+  const {g,u,cues,advance}=encounter(166,2)
+  g.add(1,'minion',{x:52,y:50},5000,0,1)
+  g.cast(u,1,{x:1,y:0})
+  advance(12)
+  assert.deepEqual(cues,['166-1','166-impact'])
+})
+
+test('Shadow has a distinct fourth cue and cooldown taps remain silent',()=>{
+  const {g,u,cues}=encounter(153)
+  assert.equal(g.shadow(u),true)
+  assert.equal(g.shadow(u),false)
+  assert.deepEqual(cues,['153-3'])
+  assert.ok(samples['153-3'])
+})
+
+test('shared decodes retry after failure, retain recently used banks and protect voice calls',async t=>{
+  const nativeFetch=globalThis.fetch,requests=[]
+  globalThis.document={hidden:false}
+  globalThis.fetch=async path=>{
+    requests.push(path)
+    return {ok:requests.length>1,arrayBuffer:async()=>new ArrayBuffer(0)}
+  }
+  globalThis.AudioContext=class{
+    state='running'
+    async decodeAudioData(){return {length:2**21,numberOfChannels:1,duration:40}}
+    createBufferSource(){return {connect(){},start(){},stop(){this.stopped=true}}}
+    createGain(){return {gain:{},connect(){}}}
+  }
+  t.after(()=>{
+    delete globalThis.document
+    delete globalThis.AudioContext
+    globalThis.fetch=nativeFetch
+  })
+  const audio=await import('../web/audio.js?banks')
+  audio.unlock()
+  const play=(key,volume=.18)=>audio.playClip(key,volume,undefined,0,false,0)
+  assert.equal(await play('166-attack'),undefined)
+  const [a,b]=await Promise.all([play('166-attack'),play('166-hit')])
+  assert.equal(a.buffer,b.buffer)
+  assert.equal(requests.length,2)
+  await play('152-attack')
+  await play('153-attack')
+  await play('166-1')
+  await play('193-attack')
+  assert.equal((await play('166-attack')).buffer,a.buffer)
+  await play('152-attack')
+  assert.equal(requests.filter(p=>p.endsWith('combat/152.wav')).length,2)
+  audio.stopSounds()
+  const call=await play('announcer-first'),voice=await play('voice-105-q'),own=await play('166-1',.35)
+  const first=await play('166-hit')
+  for(let i=0;i<5;i++)await play('166-hit')
+  assert.ok(first.stopped)
+  assert.ok(!call.stopped&&!voice.stopped&&!own.stopped)
+  audio.stopSounds()
+  assert.ok(call.stopped&&voice.stopped&&own.stopped)
 })

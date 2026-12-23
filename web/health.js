@@ -407,9 +407,75 @@ export function heroBounds(u,body,screen,scale){
   return {u,left,right,top,bottom}
 }
 
+// Keep label offsets local to one live view. Positions are hints for the
+// collision search, never interpolated after the hit targets are recorded.
+export function barHistory(){
+  const history=new WeakMap()
+  let frame=0
+  function remember(b,t){
+    const {u,x,y}=b
+    let prev=history.get(u)
+    if(!prev)history.set(u,prev={})
+    if(prev.frame===frame-1&&prev.x!=null&&prev.life===u.life&&t>=prev.time&&t-prev.time<.2&&
+        Math.abs(prev.anchorX-x)<b.width*.4&&Math.abs(prev.anchorY-y)<b.width*.4){
+      b.previous=prev
+      b.slide=Math.max(3,(t-prev.time)*330)
+      // Try a recent offset only for small motions. Refit periodically
+      // so a retreating wave cannot leave an empty space in the stack.
+      if(t-prev.solved<.15&&Math.abs(x-prev.originX)+Math.abs(y-prev.originY)<4){
+        b.tryX=prev.x+(x-prev.anchorX)
+        b.tryY=prev.y+(y-prev.anchorY)
+      }
+    }else prev.solved=-Infinity
+    b.layout=prev
+    prev.anchorX=x
+    prev.anchorY=y
+    prev.life=u.life
+    prev.time=t
+    prev.frame=frame
+  }
+  return {
+    begin(heroes,units,watched,t){
+      frame++
+      for(const b of heroes)if(b.u!==watched)remember(b,t)
+      for(const b of units)remember(b,t)
+    },
+    reset(){frame++}
+  }
+}
+
+function clearOf(rects,left,right,top,bottom,skip){
+  for(const b of rects)if(b!==skip&&left<b.right&&right>b.left&&top<b.bottom&&bottom>b.top)return false
+  return true
+}
+
+// When a crossing hero clears the watched badge, get around its edge
+// before switching rows. The intermediate box must still fit the HUD.
+function slideBar(bar,watch,open,left,right,top,bottom,w){
+  const {previous:p,slide:step}=bar
+  const dx=bar.x-p.x,dy=bar.y-p.y
+  const distance=Math.hypot(dx,dy)
+  if(distance<=step)return
+  const move=(x,y)=>{
+    if(x<left||x+right>w||!open(x,y,bar.body))return false
+    bar.x=x
+    bar.y=y
+    return true
+  }
+  const x=p.x+dx*step/distance,y=p.y+dy*step/distance
+  if(move(x,y))return
+  if(Math.abs(dy)<=step&&move(x,bar.y))return
+  if(!watch||x+right<=watch.left||x-left>=watch.right)return
+  const edge=p.x<watch.x?watch.left-right-1:watch.right+left+1
+  if(Math.abs(edge-p.x)<=step&&move(edge,y))return
+  const side=p.x+Math.max(-step,Math.min(step,edge-p.x))
+  const row=dy>0?watch.top-bottom:watch.bottom+top
+  if(Math.abs(row-p.y)<=step)move(side,row)
+}
+
 // Reserve the player's position first. Keep crowded bars close to their unit,
 // even when several allies share the fountain or a landing point.
-export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes,units){
   const priority=u=>u===player||u===watched?0:u.team!==player.team?1:2
   entries.sort((a,b)=>priority(a.u)-priority(b.u))
   const focus=entries.find(b=>b.u===watched)?.body
@@ -427,7 +493,11 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     }
     bar.density=density
   }
+  // Keep other heroes' labels clear of visible emitters. A tower must
+  // never count as an extra hero or move the watched player's badge.
+  if(units)for(const b of units)if(b.core)bodies.push(b.core)
   const blockers=[...placed,...hud]
+  let watch
   for(const bar of entries){
     bar.hideName=false
     if(bar.u!==watched&&bar.density>2){
@@ -474,10 +544,59 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     if((badge||a||bar.timer||bar.will||casting)&&bar.x>=0&&bar.x<=screenWidth&&left+right+4<=screenWidth)
       bar.x=Math.min(screenWidth-right-2,Math.max(left+2,bar.x))
     const x=bar.x
+    const prev=bar.previous
     const below=strip&&x+right>strip.left&&x-left<strip.right&&y>=0?strip.bottom+top:0
     // Keep the watched bar anchored when a different character runs
     // underneath it. Other bars can make room for the entire group.
     const obstacles=u===watched?(focus?[focus]:[]):bodies
+    // Most frames need no search. Recheck the whole footprint, including
+    // newly gained badges and moving bodies, before accepting an offset.
+    const open=(cx,cy,skip)=>cy>=top&&
+      !(strip&&cx+right>strip.left&&cx-left<strip.right&&cy-top<strip.bottom)&&
+      clearOf(blockers,cx-left,cx+right,cy-top,cy+bottom)&&
+      clearOf(obstacles,cx-left,cx+right,cy-top,cy+bottom,skip)
+    const save=()=>{
+      if(prev)slideBar(bar,watch,open,left,right,top,bottom,screenWidth)
+      const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
+      if(u===watched)watch=box
+      placed.push(box)
+      blockers.push(box)
+      if(defer)deferred.push({bar,box})
+      if(bar.layout){
+        bar.layout.x=bar.x
+        bar.layout.y=bar.y
+      }
+    }
+    if(open(x,y)){
+      save()
+      continue
+    }
+    // In a duel with little headroom, fit the second bar beside the
+    // watched hero so it can follow a crossing without switching rows.
+    if(watch&&bar.layout&&entries.length===2&&watch.top<width*1.75&&x-left<watch.right&&x+right>watch.left){
+      const rightSide=Math.abs(x-watch.x)<width*.15&&prev?prev.x>watch.x:x>=watch.x
+      const row=Math.max(y,below)
+      const side=rightSide?watch.right+left+1:watch.left-right-1
+      if(side>=left&&side+right<=screenWidth&&Math.abs(side-x)<width*1.4&&
+        y>=watch.top-bottom-width*.35&&y<=watch.bottom+top+width*.38&&open(side,row)){
+        bar.x=side
+        bar.y=row
+        save()
+        continue
+      }
+    }
+    const {tryX,tryY}=bar
+    if(tryX>=left&&tryX+right<=screenWidth&&open(tryX,tryY)){
+      bar.x=tryX
+      bar.y=tryY
+      save()
+      continue
+    }
+    if(bar.layout){
+      bar.layout.originX=bar.layout.anchorX
+      bar.layout.originY=y
+      bar.layout.solved=t
+    }
     const neighbors=blockers.filter(b=>x-left<b.right&&x+right>b.left)
     const nearby=obstacles.filter(b=>x-left<b.right&&x+right>b.left)
     // A single hero with several stacked indicators can occupy two rows.
@@ -505,6 +624,12 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     // Every hit adds to the cost. Stop once this placement cannot win.
     const cost=(side,offset)=>{
       let score=Math.abs(offset-y)+Math.abs(side-x)
+      if(prev){
+        // Breaking a tie by distance alone sends a badge from above a
+        // duel to below it each time an animated shoulder moves.
+        const delta=Math.abs(side-prev.x)+Math.abs(offset-prev.y)
+        score+=.85*delta+Math.min(20,delta*.5)
+      }
       if(offset<top)score+=(top-offset)*8
       if(score>=best)return score
       for(const b of side===x?nearby:obstacles){
@@ -556,10 +681,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
         }
       }
     }
-    const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
-    placed.push(box)
-    blockers.push(box)
-    if(defer)deferred.push({bar,box})
+    save()
   }
   for(const {bar,box} of deferred){
     const top=box.top-18

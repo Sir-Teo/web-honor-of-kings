@@ -17,6 +17,8 @@ import {crystalBreak,crystalCamera,crystalStart} from './crystal-break.js'
 import {dewVisuals} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
 import {poseTower} from './tower-armor.js'
+import {structureGeometry,bindStructure} from './structure-light.js'
+import {defenseCore,defenseBolt} from './defense-origin.js'
 import {towerProtection} from './tower-protection.js'
 import {towerHits} from './tower-hit.js'
 import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
@@ -112,7 +114,7 @@ import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {spearBadges} from './spear-will.js'
 import {castTimer} from './charge-timer.js'
 import {unitBar,placeUnitBars,clearWave} from './unit-bars.js'
-import {healthBars,placeBars,heroBounds,threatIcon} from './health.js'
+import {healthBars,placeBars,heroBounds,threatIcon,barHistory} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {brushStatus,frameSight,inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
@@ -129,14 +131,22 @@ const tex=async key=>{
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-async function prop(key,skin=key){
-  const [part,map]=await Promise.all([fetch('./assets/'+key+'.json').then(r=>r.json()),tex(skin)])
-  map.wrapS=map.wrapT=T.RepeatWrapping
+async function propGeometry(key){
+  const packed=key.startsWith('tower')||key.startsWith('base')
+  const response=await fetch('./assets/'+key+(packed?'.bin':'.json'))
+  if(!response.ok)throw Error('Missing model '+key)
+  if(packed)return structureGeometry(await response.arrayBuffer())
+  const part=await response.json()
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(part.position,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
   g.setIndex(part.index)
   g.computeVertexNormals()
+  return g
+}
+async function prop(key,skin=key){
+  const [g,map]=await Promise.all([propGeometry(key),tex(skin)])
+  map.wrapS=map.wrapT=T.RepeatWrapping
   return new T.Mesh(g,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
 }
 
@@ -534,7 +544,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const visiblePart=m=>m.visible&&(m.isMesh||m.isSprite||m.children.some(visiblePart))
   function paintEffects(group){
     effectStage??=canvasStage(quality)
-    effectStage.setSize(w,h,false,group===endingScene?1:renderScale)
+    // Translucent effects can cover the whole team. Reduce their pixel
+    // count faster than the actors' while leaving targeting on the HUD.
+    effectStage.setSize(w,h,false,group===endingScene?1:renderScale**1.5)
     ctx.save()
     effectStage.render(group,camera,(layer,light,left,top,width,height)=>{
       ctx.globalCompositeOperation=light?'lighter':'source-over'
@@ -607,6 +619,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
+  const caption=root.querySelector('#status')
   const info=infoOverlay(root,game)
   const hudElements=[...root.querySelectorAll('#allies,#score,#summon,#portal,#vote,#announcement')]
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
@@ -642,7 +655,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
     info?.layout(numberBounds,shop,scoreBounds)
     barControls=numberBounds.filter(b=>b!==shop)
-    if(!root.classList.contains('desktop'))for(const button of touchButtons){
+    const touch=!root.classList.contains('desktop')
+    // On touch the caption has a dedicated slot. Fit labels around the
+    // text, ignoring the transparent sides of its gradient.
+    if(touch&&caption){
+      const text=caption.firstElementChild
+      const rect=(text.textContent?text:caption).getBoundingClientRect()
+      if(rect.width&&rect.height){
+        barControls.push(rect)
+        // A nameplate above the message would jump a full row as soon
+        // as an effect appeared. Keep the slot reserved while it is empty.
+        if(w>h&&rect.top<h*.2)strip={
+          left:Math.min(strip?.left??rect.left,rect.left),
+          right:Math.max(strip?.right??rect.right,rect.right),
+          bottom:Math.max(strip?.bottom??0,rect.bottom+1),width:w
+        }
+      }
+    }
+    if(touch)for(const button of touchButtons){
       if(button.hidden)continue
       const r=button.getBoundingClientRect()
       if(r.width&&r.height)barControls.push(r)
@@ -657,8 +687,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const defaultZoom=()=>game.settings.cameraElevation==='close'?battleCamera.zoom.default/battleCamera.zoom.min:1
   let w,h,s,cx,cy,projection,magnification=defaultZoom()
   const bodies=[]
+  const barPositions=barHistory()
   let bodyCount=0
   function project(){
+    barPositions.reset()
     bodyCount=0
     clearBars()
     const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
@@ -709,7 +741,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     measureInfo()
   }
   function measureInfo(){
-    info?.observe(hudObserver)
+    if(caption&&!root.classList.contains('desktop'))hudObserver?.observe(caption)
+    else info?.observe(hudObserver)
     measureHud()
   }
   const player=game.player
@@ -768,12 +801,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     for(const d of game.defenses){
       const light=defenseLight(d,t,!!fx.towers)
-      if(light&&!reduced.matches&&sight.sees(d)){
+      const powered=quality!=='eco'&&d.hp&&!(d.stun>t)&&models.get(d)?.visible
+      if((light&&!reduced.matches||powered)&&sight.sees(d)){
         const glow=d.team===player.team?blueCharge:redCharge
         if(glow.naturalWidth){
-          const [x,y]=screen(d,3),size=s*(1.8+2.6*light)
+          const core=defenseCore(d)
+          const [x,y]=screen(core,core.height)
+          const pulse=reduced.matches?0:Math.sin(t*2.8+d.x)
+          const flash=reduced.matches?0:light
+          const size=s*((d.kind==='base'?5:2.8)+2.3*flash)
           ctx.save()
-          ctx.globalAlpha=light
+          ctx.globalCompositeOperation='lighter'
+          ctx.globalAlpha=Math.max(flash,powered ? .34+.06*pulse : 0)
           ctx.drawImage(glow,x-size/2,y-size/2,size,size)
           ctx.restore()
         }
@@ -789,7 +828,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!locked&&state!=='distracted')continue
       const [px,py]=screen(d.focus)
       ctx.save()
-      ctx.beginPath();ctx.moveTo(...screen(d,3));ctx.lineTo(px,py)
+      const core=defenseCore(d)
+      ctx.beginPath();ctx.moveTo(...screen(core,core.height));ctx.lineTo(px,py)
       ctx.strokeStyle=locked?'#ff4e42bb':'#70eea788'
       ctx.lineWidth=locked?2:1.5
       ctx.stroke()
@@ -1005,7 +1045,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(!visible(u))continue
         m=u.skin?pools[u.skin].acquire():props[u.kind+u.team].clone()
         if(renderer&&!u.skin)bindHurt(m,true)
-        if(!u.skin)m.castShadow=shadows
+        if(!u.skin){
+          m.castShadow=shadows
+          bindStructure(m,u.team,!!renderer)
+        }
         if(u.vanguard){
           const scale=u.shadowVanguard?1.4:1
           m.scale.set(-scale,scale,scale)
@@ -1015,6 +1058,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       m.visible=visible(u)
       if(!m.visible)continue
+      if(m.coreLight){
+        // An unseen Disrupt must not give away the attacker on a distant lane.
+        const disabled=!u.hp||u.stun>t&&sight.sees(u)
+        m.coreLight.value=disabled?m.coreLight.dark:m.coreLight.lit
+      }
       updateHurt(m,u,t,reduced.matches||(!u.skin&&!u.hero&&!sight.sees(u)))
       const ground=displayPoint(u)
       m.position.set(ground.x,u.flight?1.2:fieldLift,ground.y)
@@ -1319,6 +1367,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.scale(camera.zoom,camera.zoom)
         ctx.translate(-w/2,-h/2)
       }
+      flat.actors.beginFrame(travelTime,player)
       inset.terrain(flat,models,targets.paint)
       flat.draw(ctx,x,y,s,aspect)
       flat.actors.shade?.(ctx,models,screen,s,t,w,h)
@@ -1333,7 +1382,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       flat.actors.paint(ctx,models,screen,s,t)
       if(ending==null&&skillScene.children.some(visiblePart))paintEffects(skillScene)
       if(ending==null)drawShields?.(hidden,visible,reduced.matches,ctx,screen,s)
-      if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s)
+      if(ending==null)protection?.draw(hidden,visible,reduced.matches,ctx,screen,s,renderScale)
       if(ending!=null){
         ctx.restore()
         paintEffects(endingScene)
@@ -1718,8 +1767,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const height=rider?Math.max(0,rider.matrixWorld.elements[13]-1):head?Math.max(0,head.matrixWorld.elements[13]-.75):root?Math.max(0,root.position.y-1)*1.25:elevation(u,t)
         const [x,headY]=height?projection.project(dx,dy,labelHeight+height):[anchorX,anchorY]
         drawControlParticle(hud,u,t,x,headY-8,s,reduced.matches)
-        const body=flat&&!flat.actors.drawn.has(u)?
-          {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u),hudPoint,s)
+        // The idle rig is already visible while its combat clips load.
+        // Keep using its bones through promotion to the full moveset.
+        const body=missing?
+          {u,left:x-s,right:x+s,top:y-s,bottom:y+s}:heroBounds(u,models.get(u)??arrivals.get(u),hudPoint,s)
         const timer=fx.time&&overheadTimer(u,frames.flight.time,width)
         const cover=u===(game.replay?game.input.spectator:player)?brushStatus(game,u):null
         const casting=castTimer(u,t,reduced.matches?t:frames.flight.time)
@@ -1728,6 +1779,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       const b=unitBar(game,u,anchorX,anchorY-8,Math.max(.32,width/186),width,
         u===selected&&selection,threatIcon(u,player,t))
+      if(b.style?.guard&&models.get(u)?.visible){
+        // A fixed HUD obstruction can push a bar back down over the
+        // emitter, especially below the scoreboard on landscape phones.
+        const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
+        const radius=s*(u.kind==='base'?1.18:.61)
+        b.core={left:px-radius,right:px+radius,top:py-radius,bottom:py+radius}
+      }
       if(small||u.wild)drawControlParticle(hud,u,t,anchorX,anchorY-8,s,reduced.matches)
       if(u.boss){
         b.attribute=attributes.prepare(b,player,t,w,b.threat)
@@ -1831,12 +1889,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(will)for(const b of bars)will.prepare(b)
     const watched=game.replay?game.input.spectator:player.hp?player:game.input.spectator
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
-    // Check unshifted head positions. Basing the notice on final bar
-    // placement can make it alternate with the target panel every frame.
-    const packed=w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
+    const desktop=root.classList.contains('desktop')
+    const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
-    clearWave(visibleBars,otherBars)
-    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
+    // Give the wave space around the fixed player badge on touch.
+    if(desktop||game.replay){
+      barPositions.reset()
+      clearWave(visibleBars,otherBars)
+    }else barPositions.begin(visibleBars,otherBars,watched,t)
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes,otherBars)
     placeUnitBars(otherBars,sorted,occupied,barControls,w,h)
     for(const b of otherBars){
       if(!b.bounds)continue
@@ -1870,19 +1931,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(player.autoPurchase&&player.hp&&sorted.at(-1)?.u===player)
       drawPurchase?.(player.autoPurchase,t,sorted.at(-1),occupied,w,h,shopRight,shopBottom)
-    const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)
-    root.classList.toggle('crowded',crowded)
-    // The compact status banner normally sits just above the bars. Move it
-    // below the fight when it would cover a name or level-up banner.
-    const names=game.settings.heroNames
-    // On portrait phones the notice also clears the quick-buy row.
-    const levelLimit=h*.29+38+(w<h?20:0)
-    root.classList.toggle('namesCrowded',!!packed||sorted.some(b=>
-      (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
-      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
-    if(stealth||will)root.classList.toggle('shadowCrowded',sorted.some(b=>(b.warning||b.will)&&
-      Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
-      b.y-(b.willTop??b.warningTop)+(b.will?.size??b.warningSize)>h*.1))
+    if(desktop){
+      const crowded=sorted.some(b=>b.u.team!==player.team&&Math.abs(b.x-w/2)<w*.17&&b.y>h*.12&&b.y<h*.32)||
+        w>h&&otherBars.some(b=>b.core&&Math.abs(b.x-w/2)<180&&(
+          b.core.bottom>h*.2&&b.core.top<h*.2+34||
+          b.bounds&&b.bounds.bottom>h*.2&&b.bounds.top<h*.2+34))
+      root.classList.toggle('crowded',crowded)
+      // The compact status banner normally sits just above the bars. Move it
+      // below the fight when it would cover a name or level-up banner.
+      const names=game.settings.heroNames
+      // On portrait phones the notice also clears the quick-buy row.
+      const levelLimit=h*.29+38+(w<h?20:0)
+      root.classList.toggle('namesCrowded',!!packed||sorted.some(b=>
+        (b.levelBanner||!b.hideName&&(names==='all'||names==='enemy'&&b.u.team!==player.team))&&
+        Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y>h*.11&&b.y<(b.levelBanner?levelLimit:h*.29+28)))
+      if(stealth||will)root.classList.toggle('shadowCrowded',sorted.some(b=>(b.warning||b.will)&&
+        Math.abs(b.x-w/2)<Math.min(190,w*.48)&&b.y-(b.warningTop??b.willTop)<h*.3&&
+        b.y-(b.willTop??b.warningTop)+(b.will?.size??b.warningSize)>h*.1))
+    }
     root.classList.toggle('leaping',!!player.leap||!!player.halberd||!!player.excalibur||!!player.dianMotion&&player.action==='Spell3'||player.beam>t&&h<420)
     for(const b of sorted){
       const ctx=hud
@@ -2163,7 +2229,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
           const traveled=Math.hypot(u.x-shot.x,u.y-shot.y)
           const z=1+2*remaining/Math.max(.01,remaining+traveled)
-          const [x,y]=screen(shot,z),[tx,ty]=screen(v,1)
+          // Only towers record a homing height. Ignore the generic
+          // projectile height in base and fountain recordings.
+          const point=u.kind==='fountain'?null:defenseBolt(defenseCore(u),shot.x,shot.y,shot.towerAt!=null?shot.height:z)
+          const [x,y]=point?screen(point,point.height):screen(shot,z)
+          const [tx,ty]=screen(v,1)
           const size=Math.max(30,3.4*s)
           ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-ty,x-tx))
           ctx.drawImage(bolt,-size*.25,-size*.5,size,size)
@@ -2406,6 +2476,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const structure=u.kind==='tower'||u.kind==='base'
     const r=Math.max(11,s*(small?.9:structure||u.boss?2.2:1.35))
     const [x,y]=projection.project(dx,dy,small?.6:structure?2:1)
+    rememberHit(u,x,y,r)
+    // The floating emitter can sit outside the trunk's hit circle, in
+    // particular for side-lane towers seen near the top of the viewport.
+    if(u.kind==='tower'&&models.get(u)?.visible){
+      const core=defenseCore(u)
+      const [px,py]=projection.project(dx+core.dx,dy+core.dy,core.height)
+      rememberHit(u,px,py,Math.max(8,s*.7))
+    }
+  }
+  function rememberHit(u,x,y,r){
     if(x< -r||x>w+r||y< -r||y>h+r)return
     const hit=bodies[bodyCount++]??={}
     hit.u=u;hit.life=u.life;hit.x=x;hit.y=y;hit.r2=r*r

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {disable} from '../web/rewards.js'
 import {clearControl} from '../web/kits.js'
-import {status,placeBars,controlProgress} from '../web/health.js'
+import {status,placeBars,controlProgress,barHistory} from '../web/health.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
@@ -22,6 +22,29 @@ test('unrelated units keep their own bar positions',()=>{
   const player={team:0}
   const bars=placeBars([{u:player,x:60,y:142,width:90},{u:{team:1},x:300,y:142,width:90}],player,1)
   assert.ok(bars.every(b=>b.y===142))
+})
+
+test('touch layout forgets hidden, respawned and distant heroes and resets on a new view',()=>{
+  const view=barHistory(),player={team:0},enemy={team:1,life:3}
+  function render(t,x=150){
+    const bars=[player,enemy].map(u=>({u,x,y:200,width:80}))
+    view.begin(bars,[],player,t)
+    assert.equal(bars[0].previous,undefined)
+    const [other]=placeBars(bars,player,t)
+    assert.ok(other.y<200)
+    return other
+  }
+  assert.equal(render(1).previous,undefined)
+  assert.ok(render(1.03,151).tryY<200)
+  view.begin([],[],player,1.06)
+  assert.equal(render(1.09).previous,undefined)
+  enemy.life++
+  assert.equal(render(1.12).previous,undefined)
+  assert.equal(render(1.15,240).previous,undefined)
+  assert.equal(render(1,240).previous,undefined)
+  view.reset()
+  assert.equal(render(1.03,240).previous,undefined)
+  assert.equal(render(2,240).previous,undefined)
 })
 
 test('a neighboring level badge slides clear of the player during a spin stun',()=>{

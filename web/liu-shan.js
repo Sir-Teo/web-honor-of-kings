@@ -1,9 +1,10 @@
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
+import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {clawShape,clawStart,clawContact,clawRecovery,slamContact,slamRadius,slamForward,slamRecovery,
   spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,slowEvery,empowerDuration,ahead} from './mech-timing.js'
-import {restore} from './kits.js'
+import {restore,shieldTotal} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
 import {exposeAttack} from './vision.js'
@@ -50,12 +51,11 @@ function impact(g,u,e,i,cast,slow=false){
       e.mechRate=mechSlow(u)
     }
   }
-  const hp=e.hp,shield=e.shield
+  const hp=e.hp,shield=e.shield,barrier=shieldTotal(e,t)
   if(i===0)basicHit(g,u,e,roll,damage,false,false,false,u.hero.skills[i][0])
   else g.hurt(u,e,damage,false,false,false,u.hero.skills[i][0])
-  if(structure&&(e.hp<hp||e.shield<shield)){
-    restore(g,u,repairAmount(u))
-  }
+  if(i!==0&&(e.hp<hp||shieldTotal(e,t)<barrier))contact(g,e,'114-impact')
+  if(structure&&(e.hp<hp||e.shield<shield))restore(g,u,repairAmount(u))
 }
 
 export function castMech(g,u,i,v){

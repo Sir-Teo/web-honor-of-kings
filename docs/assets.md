@@ -19,14 +19,24 @@ python3 -m venv .work/env
 
 ## Check against the APK
 
-To compare the checked-in controls, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
+To compare the checked-in controls, structures, particles and timing records directly with that file, run the following checks. These commands leave the exported files untouched.
 
 ```sh
-for tool in skill_actions charge_timers unit_bars attack_buttons attack_hints enemy_portraits spawn skill_controls skill_ready joystick layout_controls precision_art aim_shapes battle_info
+for tool in structure_mesh skill_actions charge_timers unit_bars attack_buttons attack_hints enemy_portraits spawn skill_controls skill_ready joystick layout_controls precision_art aim_shapes battle_info
 do
   .work/env/bin/python "tools/$tool.py" --check --apk HonorOfKings-12.1.1.10-EN.apk || exit 1
 done
 ```
+
+### Tower and crystal meshes
+
+`tools/structure_mesh.py` checks the four intact models against their renderer prefabs, mesh records, materials, texture references and shared GLES program. It compares the rebuilt files and source hashes byte for byte. To regenerate just these meshes, run the command below without `--check`. The standalone export preserves the rest of the manifest.
+
+```sh
+.work/env/bin/python tools/structure_mesh.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+The HKS1 files retain the APK’s integer position, UV and color codes and store triangle indices as unsigned 16-bit differences. Normals use three signed bytes per vertex. The red Station lacks normals, so the exporter computes them from the incident faces. The fourth color byte identifies the floating pieces by connected geometry after welding UV seams. The core selection and team light are browser additions. The detached albedo images are still visual matches.
 
 ### Combat action timings
 
@@ -131,6 +141,8 @@ node tools/shot-origins.mjs
 
 ## Terrain, motion and roster checks
 
+`tools/terrain.py` reads the tree sections in scene order and checks the foliage program, material settings and absence of tree lightmaps. It saves the red and alpha masks, omitting constant white channels where possible. A separate four-bit value estimates each vertex’s exposure to the sky and directional light. Rebuild the Canvas maps whenever the leaf cutoff changes.
+
 After terrain export, run `node tools/bake-terrain.cjs` with Playwright and Chrome installed. It renders the static APK scene at the battle camera angle into two WebP files using local assets and SwiftShader. A separate pass writes the visible surface height to `terrain/heights.bin` at 12 samples per world unit. Each byte stores the height multiplied by 32 plus 64. The pass preserves the shader cutouts and skips antialiasing so a cliff edge keeps its actual depth. Run with `--check` to compare bytes on the same Chrome version.
 
 The local server sends a compact representation of a motion when the client requests it. `server-motion.js` stores each channel as differences between successive frames. It keeps negative zero and falls back to the exported JSON when a value cannot be represented exactly. JSON remains the source for export checks and works on a static host. [Compare the two loading paths](testing.md#match-loading) after changing the encoder or loader.
@@ -161,7 +173,11 @@ For named field inspection run `.work/env/bin/python tools/apk_fields.py`. The A
 
 ## Sound effects and hero voices
 
-Web Audio starts on user interaction and loads individual clips on demand. The 234 effect recordings include tower shots, impacts, shields, destruction and healing, river bosses, nine common skills, UI feedback, gold, match entry, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po, Ying, Garuda and Devara. Angela uses events labeled MeiLin in the package. This association is provisional. No replacement sounds are synthesized for missing events. For 56 effect events the browser rotates through multiple recordings from the same APK sound container. The order is deterministic and independent of combat rolls. At most eight sounds play concurrently.
+Web Audio starts on user interaction and loads individual clips on demand. The 234 effect recordings include tower shots, impacts, shields, destruction and healing, river bosses, nine common skills, UI feedback, gold, match entry, respawn, golems and combat sounds for Angela, Hou Yi, Lian Po, Ying, Garuda and Devara. Angela uses events labeled MeiLin in the package. This association is provisional. For 56 effect events the browser rotates through multiple recordings from the same APK sound container. The order is deterministic and independent of combat rolls. At most eight sounds play concurrently. Announcer calls and hero voices take priority over combat effects.
+
+All 21 heroes have basic attack and skill sounds. A separate set of 126 original effects fills the gaps in the extracted recordings. These include two swings and two hit sounds per weapon for 16 heroes, cast cues for 15 heroes, Gao Changgong’s Shadow and skill impacts. Garuda retains the recorded casts. The effects use the battle effects volume control. They add no dialogue.
+
+Run `python3 tools/combat_sounds.py` with NumPy and SciPy to regenerate `web/assets/audio/combat/`. Each hero’s effects share a mono WAV. The index stores the starting frame and duration at 24 kHz. The live mixer and replay player use the same boundaries, including when seeking and changing speed. The client primes the selected hero’s bank for a match and fetches the others as needed. It retains up to 24 MiB of decoded audio in the cache. Active sounds can keep evicted buffers alive until playback ends.
 
 The player hears the APK’s `Play_ingame_gold_hero_bonus` recording on First Blood, a bounty above the normal reward for the victim’s level or a kill with a contribution bonus. Standard kills and assists retain their own cues. The APK names both hero reward events. The payout thresholds used to choose between them are browser estimates. When the first touch starts audio, a decoded cue can wait up to half a second for playback to become available. Leaving the screen or muting cancels it.
 

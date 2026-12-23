@@ -258,7 +258,9 @@ def hip_travel(hero,action,last):
 
 def hero_program(name,key):
     """Read the GLES program block in these 12.1.1.10 YARP shaders."""
-    data=source(name,key)
+    return shader_program(source(name,key))
+
+def shader_program(data):
     shader,=UnityPy.load(data).objects
     assert shader.type.name=='Shader'
     start=data.index(b'Hidden/YARPErrorShader')+24

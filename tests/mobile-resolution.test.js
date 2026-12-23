@@ -37,3 +37,18 @@ test('sustained slow frames reduce resolution in bounded steps and restore it gr
     assert.deepEqual(run(500,16),[])
   }
 })
+
+test('severe sustained misses step down early without counting stalls across recovery or suspension',()=>{
+  const run=display('standard')
+  for(const gap of [16,8000]){
+    assert.deepEqual(run(7,50),[])
+    assert.deepEqual(run(1,gap),[])
+  }
+  assert.deepEqual(run(7,50),[])
+  assert.deepEqual(run(1,50),[.8])
+  // The first frame after resizing establishes a new baseline.
+  assert.deepEqual(run(8,50),[])
+  assert.deepEqual(run(1,50),[2/3])
+  assert.deepEqual(run(200,50),[])
+  assert.deepEqual(run(600,16),[.8,1])
+})

@@ -77,6 +77,20 @@ export function poseShadow(frame,parts){
 // Sample the visible terrain at fixed world coordinates, independent of
 // screen DPI and zoom. A single layer prevents shadows stacking in a wave.
 export function battleShadow(heights){
+  // Most of a lane is level. Keep the receiver height range for each
+  // 16 × 16 patch so a small shadow doesn't scan a cliff-sized area.
+  const columns=Math.ceil(edge/16)
+  const low=new Uint8Array(columns*columns).fill(255),highs=new Uint8Array(low.length)
+  if(heights)for(let y=0;y<edge;y++){
+    const row=(y>>4)*columns
+    for(let x=0;x<edge;x++){
+      const value=heights[y*edge+x]
+      if(!value||value===255)continue
+      const i=row+(x>>4)
+      low[i]=Math.min(low[i],value)
+      highs[i]=Math.max(highs[i],value)
+    }
+  }
   // The main camera and aiming inset have different dimensions. Retain
   // one surface per camera so switching doesn't resize either buffer.
   const layers=new WeakMap()
@@ -113,8 +127,25 @@ export function battleShadow(heights){
     // Taller surfaces can receive a shadow nearer the light. Reject
     // anything above the blocker or outside this pose's projected bounds.
     const upper=Math.min((255-zero)/precision,y+high)*density,lower=-zero/precision*density
-    const startX=Math.max(0,Math.floor(left+sx*upper)),endX=Math.min(w,Math.ceil(left+width+sx*lower))
-    const startY=Math.max(0,Math.floor(top-across*upper)),endY=Math.min(h,Math.ceil(top+height-across*lower))
+    let startX=Math.max(0,Math.floor(left+sx*upper)),endX=Math.min(w,Math.ceil(left+width+sx*lower))
+    let startY=Math.max(0,Math.floor(top-across*upper)),endY=Math.min(h,Math.ceil(top+height-across*lower))
+    if(startX>=endX||startY>=endY)return
+    let min=255,max=0
+    if(heights){
+      const first=(x0+startX)>>4,last=(x0+endX-1)>>4
+      for(let row=(y0+startY)>>4;row<=((y0+endY-1)>>4);row++){
+        for(let i=row*columns+first;i<=row*columns+last;i++){
+          min=Math.min(min,low[i])
+          max=Math.max(max,highs[i])
+        }
+      }
+      if(!max)return
+    }else min=max=zero-1
+    const floor=(min-zero)/precision*density,ceiling=(max-zero)/precision*density
+    startX=Math.max(startX,Math.floor(left+sx*ceiling))
+    endX=Math.min(endX,Math.ceil(left+width+sx*floor))
+    startY=Math.max(startY,Math.floor(top-across*ceiling))
+    endY=Math.min(endY,Math.ceil(top+height-across*floor))
     if(startX>=endX||startY>=endY)return
     xMin=Math.min(xMin,startX);xMax=Math.max(xMax,endX)
     yMin=Math.min(yMin,startY);yMax=Math.max(yMax,endY)

@@ -1,5 +1,4 @@
-import {samples} from './assets/audio/samples.js'
-import {variants} from './assets/audio/variants.js'
+import {samples,variants} from './sound-clips.js'
 import {deferVoice,lineFor,lineRank} from './voices.js'
 
 // The live mixer only hears one viewpoint. Save sources before its sight,
@@ -10,7 +9,7 @@ export function soundRecorder(g){
   function cue(source,key,kind='effect',gap=.12){
     if(!Object.hasOwn(samples,key))return
     // Rotate takes on the match timeline so scrubbing returns to the same
-    // Wwise media even if other menus have played that event in between.
+    // sound even if other menus have played that event in between.
     const take=turns.get(key)||0
     if(variants[key])turns.set(key,(take+1)%variants[key])
     const clip=take?key+'-alt'+(take+1):key

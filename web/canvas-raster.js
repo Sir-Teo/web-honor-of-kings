@@ -1,5 +1,5 @@
 import {groundAspect} from './battle-projection.js'
-import {selectMip,sampleLinear,encode} from './canvas-texture.js'
+import {selectMip,sampleLinear,encode,linear} from './canvas-texture.js'
 import {controlStyle} from './assets/control-style.js'
 import {outline} from './assets/hero-outline.js'
 import {direct,key,side,sky,ground,previewOutlineLimit} from './hero-light.js'
@@ -225,8 +225,11 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const opacity=preview?material.opacity:1
   const greenMask=map&&material.alphaMap===map
   const double=material.doubleRim&&doubleBuffer(mesh)
-  const mip=frame.filterSkins&&(!fx||double)&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&
-    !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY?{}:null
+  const core=mesh.coreLight?.value
+  const baked=core&&geometry.attributes.structureLight.array
+  const filterSkin=frame.filterSkins&&(!fx||double)&&!hull&&mesh.isSkinnedMesh&&uv&&map?.colorSpace===SRGBColorSpace&&
+    !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY
+  const mip=filterSkin||core&&frame.filterStructures?{}:null
   const additive=fx&&material.blending===AdditiveBlending
   const tint=preview&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
@@ -300,11 +303,24 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
     for(let y=y0;y<=y1;y++){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
       let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
-      for(let x=x0;x<=x1;x++,u+=du,v+=dv){
-        // Once outside an edge and moving away from it, the rest of the
-        // row is empty. Long diagonal trails have very wide bounding boxes.
-        if(u<0){if(du<=0)break;continue}
-        if(v<0){if(dv<=0)break;continue}
+      // Enter the triangle one half-plane at a time. Long diagonal
+      // trails can have hundreds of empty pixels at the start of a row.
+      // Increment rather than multiply to keep shared-edge rounding.
+      let x=x0
+      if(u<0){
+        if(du<=0)continue
+        do{x++;u+=du;v+=dv}while(u<0&&x<=x1)
+      }
+      if(v<0){
+        if(dv<=0)continue
+        do{x++;u+=du;v+=dv}while(v<0&&x<=x1)
+      }
+      if(1-u-v<0){
+        if(du+dv>1e-12)continue
+        do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)
+      }
+      for(;x<=x1;x++,u+=du,v+=dv){
+        if(u<0||v<0)break
         const r=1-u-v
         if(r<0){if(du+dv>1e-12)break;continue}
         // Canvas has a painted floor with no terrain depth buffer. Clip the
@@ -337,8 +353,20 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         // Transparent parts of a sprite never contribute color or depth.
         if(fx&&map&&!double&&!rgba[src+3])continue
         const d=dst*4
+        if(mip)sampleLinear(mip,tx,ty,filtered)
+        if(baked){
+          const power=r*baked[4*i+3]+u*baked[4*j+3]+v*baked[4*k+3]
+          for(let n=0;n<3;n++){
+            const offset=r*baked[4*i+n]+u*baked[4*j+n]+v*baked[4*k+n]
+            const albedo=mip?filtered[n]:linear[rgba[src+n]]
+            pixels[d+n]=encode(Math.max(0,albedo+(offset+power*core[n])/32767)+
+              (edges?(r*edges[i]+u*edges[j]+v*edges[k])*hurt[n]**2:0))
+          }
+          pixels[d+3]=255
+          depth[dst]=z
+          continue
+        }
         if(mip){
-          sampleLinear(mip,tx,ty,filtered)
           if(litTint){
             // Apply cloud, material tint and the interpolated lighting
             // before the single conversion back to the display space.

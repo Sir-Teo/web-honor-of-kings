@@ -32,7 +32,7 @@ The links open the test files. Run **Simulation** entries with `node tools/test.
 | [Aiming and targeting](controls.md#aiming-and-targeting) | [attack-range](../tests/attack-range.test.js) | [attack-range](../tests/attack-range.cjs) · [health-loss](../tests/health-loss.cjs) · [shields](../tests/shields.cjs) |
 | [Precise basic attacks](controls.md#precise-basic-attacks) | [target-rings](../tests/target-rings.test.js) | [ground-rings](../tests/ground-rings.cjs) · [target-rings](../tests/target-rings.cjs) |
 | [Common skills and movement](controls.md#common-skills-and-movement) | [control](../tests/control.test.js) · [flash-combo](../tests/flash-combo.test.js) · [skill-buffer](../tests/skill-buffer.test.js) | [area-spells](../tests/area-spells.cjs) · [buff-spells](../tests/buff-spells.cjs) · [control](../tests/control.cjs) · [flash-direction](../tests/flash-direction.cjs) · [flash](../tests/flash.cjs) · [skill-buffer](../tests/skill-buffer.cjs) |
-| [Movement joystick](controls.md#movement-joystick) | [joystick](../tests/joystick.test.js) | [follow-stick](../tests/follow-stick.cjs) · [joystick](../tests/joystick.cjs) |
+| [Movement joystick](controls.md#movement-joystick) | [joystick](../tests/joystick.test.js) | [battle-multitouch](../tests/battle-multitouch.cjs) · [follow-stick](../tests/follow-stick.cjs) · [joystick](../tests/joystick.cjs) · [viewport-gestures](../tests/viewport-gestures.cjs) |
 | [Skill aim](controls.md#skill-aim) | [aim](../tests/aim.test.js) · [skill-indicators](../tests/skill-indicators.test.js) | [aim](../tests/aim.cjs) · [cone-aim](../tests/cone-aim.cjs) · [skill-indicators](../tests/skill-indicators.cjs) |
 | [Skill direction and touch controls](controls.md#skill-direction-and-touch-controls) | [dash](../tests/dash.test.js) · [skill-wheel](../tests/skill-wheel.test.js) | [skill-wheel](../tests/skill-wheel.cjs) |
 
@@ -41,6 +41,7 @@ The links open the test files. Run **Simulation** entries with `node tools/test.
 | Topic | Simulation | Browser |
 | --- | --- | --- |
 | [Hero viewer and skill previews](heroes.md#hero-viewer-and-skill-previews) | [entrance](../tests/entrance.test.js) · [skill-preview](../tests/skill-preview.test.js) · [stage-effects](../tests/stage-effects.test.js) | [entrance](../tests/entrance.cjs) · [hero-actions](../tests/hero-actions.cjs) · [hero-viewer](../tests/hero-viewer.cjs) · [skill-preview](../tests/skill-preview.cjs) · [stage-effects](../tests/stage-effects.cjs) |
+| [Sound effects and hero voices](assets.md#sound-effects-and-hero-voices) | [audio](../tests/audio.test.js) | [audio](../tests/audio.cjs) · [combat-audio](../tests/combat-audio.cjs) · [voices](../tests/voices.cjs) · [live-calls](../tests/live-calls.cjs) |
 | [Attack previews and controls](heroes.md#attack-previews-and-controls) | [contact](../tests/contact.test.js) | [attack-preview](../tests/attack-preview.cjs) · [contact-preview](../tests/contact-preview.cjs) · [contact](../tests/contact.cjs) · [shot-stage](../tests/shot-stage.cjs) |
 | [Stats and attack timing](heroes.md#stats-and-attack-timing) | — | [attack-limits](../tests/attack-limits.cjs) |
 | [Status effects](heroes.md#status-effects) | — | [frozen-reflection](../tests/frozen-reflection.cjs) |
@@ -71,6 +72,7 @@ The links open the test files. Run **Simulation** entries with `node tools/test.
 | Topic | Simulation | Browser |
 | --- | --- | --- |
 | [Match settings and health warnings](battle.md#match-settings-and-health-warnings) | [charge-path](../tests/charge-path.test.js) · [charge-timer](../tests/charge-timer.test.js) · [health-warning](../tests/health-warning.test.js) · [protection-frames](../tests/protection-frames.test.js) | [elevation](../tests/elevation.cjs) · [health-warning](../tests/health-warning.cjs) · [protection-frames](../tests/protection-frames.cjs) |
+| [Mobile messages and health bars](rendering.md#combat-text-stun-and-defeat) | [health](../tests/health.test.js) · [unit-bars](../tests/unit-bars.test.js) | [mobile-bars](../tests/mobile-bars.cjs) · [unit-bars](../tests/unit-bars.cjs) · [bar-targeting](../tests/bar-targeting.cjs) |
 | [Effect details](battle.md#effect-details) | [status-list](../tests/status-list.test.js) | [status-ui](../tests/status-ui.cjs) |
 | [Healing Dew](battle.md#healing-dew) | — | [dew-visuals](../tests/dew-visuals.cjs) |
 | [Spawn and recall](battle.md#spawn-and-recall) | [fountain](../tests/fountain.test.js) · [healing](../tests/healing.test.js) · [platforms](../tests/platforms.test.js) · [recovery](../tests/recovery.test.js) · [spawn](../tests/spawn.test.js) | [healing](../tests/healing.cjs) · [recovery](../tests/recovery.cjs) · [spawn](../tests/spawn.cjs) |
@@ -95,7 +97,7 @@ The links open the test files. Run **Simulation** entries with `node tools/test.
 | --- | --- | --- |
 | [Jungle camps](map.md#jungle-camps) | [azure](../tests/azure.test.js) · [jungle-guard](../tests/jungle-guard.test.js) | [golem-buffs](../tests/golem-buffs.cjs) · [monster-motion](../tests/monster-motion.cjs) |
 | [Golems and growth](map.md#golems-and-growth) | [camp-guide](../tests/camp-guide.test.js) · [camp-strike](../tests/camp-strike.test.js) · [crimson](../tests/crimson.test.js) · [monster-motion](../tests/monster-motion.test.js) | [camp-guide](../tests/camp-guide.cjs) · [crimson-travel](../tests/crimson-travel.cjs) |
-| [Tower behavior](map.md#tower-behavior) | — | [base-defense](../tests/base-defense.cjs) · [structures](../tests/structures.cjs) · [tower-armor](../tests/tower-armor.cjs) |
+| [Tower behavior](map.md#tower-behavior) | [structure-light](../tests/structure-light.test.js) | [base-defense](../tests/base-defense.cjs) · [structure-light](../tests/structure-light.cjs) · [structures](../tests/structures.cjs) · [tower-armor](../tests/tower-armor.cjs) |
 | [Tower attacks and warnings](map.md#tower-attacks-and-warnings) | [tower-shots](../tests/tower-shots.test.js) | [tower-hit](../tests/tower-hit.cjs) · [tower-protection](../tests/tower-protection.cjs) · [tower-shots](../tests/tower-shots.cjs) |
 | [River objectives and portal](map.md#river-objectives-and-portal) | [falcon](../tests/falcon.test.js) · [field-recording](../tests/field-recording.test.js) · [portal](../tests/portal.test.js) · [teleport](../tests/teleport.test.js) | [portal](../tests/portal.cjs) · [river-steal](../tests/river-steal.cjs) |
 | [Overlord, Tyrant and Tempest Dragon](map.md#overlord-tyrant-and-tempest-dragon) | [river-attacks](../tests/river-attacks.test.js) · [shadow](../tests/shadow.test.js) | [river-attacks](../tests/river-attacks.cjs) · [shadow](../tests/shadow.cjs) |
@@ -128,7 +130,7 @@ The links open the test files. Run **Simulation** entries with `node tools/test.
 | Topic | Simulation | Browser |
 | --- | --- | --- |
 | [Battlefield graphics](rendering.md#battlefield-graphics) | — | [canopy](../tests/canopy.cjs) · [canvas-outline](../tests/canvas-outline.cjs) · [canvas-terrain](../tests/canvas-terrain.cjs) · [fountain](../tests/fountain.cjs) · [graphics](../tests/graphics.cjs) · [grass](../tests/grass.cjs) · [river-surface](../tests/river-surface.cjs) · [unit-light](../tests/unit-light.cjs) |
-| [Canvas fallback](rendering.md#canvas-fallback) | — | [battle-shadow](../tests/battle-shadow.cjs) · [canvas-common](../tests/canvas-common.cjs) · [canvas-depth](../tests/canvas-depth.cjs) · [canvas-spells](../tests/canvas-spells.cjs) |
+| [Canvas fallback](rendering.md#canvas-fallback) | — | [battle-shadow](../tests/battle-shadow.cjs) · [canvas-cadence](../tests/canvas-cadence.cjs) · [canvas-common](../tests/canvas-common.cjs) · [canvas-depth](../tests/canvas-depth.cjs) · [canvas-spells](../tests/canvas-spells.cjs) |
 | [Geometry and terrain](rendering.md#geometry-and-terrain) | [terrain-culling](../tests/terrain-culling.test.js) · [terrain-data](../tests/terrain-data.test.js) · [terrain](../tests/terrain.test.js) | [terrain-culling](../tests/terrain-culling.cjs) · [terrain](../tests/terrain.cjs) |
 | [Animation and combat timing](rendering.md#animation-and-combat-timing) | [pose-handoff](../tests/pose-handoff.test.js) · [pose-sampling](../tests/pose-sampling.test.js) | [pose-handoff](../tests/pose-handoff.cjs) |
 | [Walking and skills](rendering.md#walking-and-skills) | [attack-motion](../tests/attack-motion.test.js) · [flight-motion](../tests/flight-motion.test.js) · [melee](../tests/melee.test.js) · [ranged-cast](../tests/ranged-cast.test.js) | [attack-motion](../tests/attack-motion.cjs) · [attack-variants](../tests/attack-variants.cjs) · [ranged-cast](../tests/ranged-cast.cjs) · [stride](../tests/stride.cjs) |

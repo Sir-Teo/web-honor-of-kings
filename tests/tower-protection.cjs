@@ -27,7 +27,7 @@ async function run(){
       if(flat)await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
-          '$&;window.drawn=flat.actors.drawn')
+          '$&;window.drawn=flat.actors.drawn;renderScale=window.testScale??1')
         await route.fulfill({response,body})
       })
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
@@ -63,6 +63,14 @@ async function run(){
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
         return stamps-before
       }),0,'A held aura should reuse its canvas')
+      if(flat){
+        const full=await p.evaluate(()=>check.stamp.width)
+        for(const scale of [2/3,1]){
+          const before=await p.evaluate(scale=>{window.testScale=scale;return stamps},scale)
+          await p.waitForFunction(width=>check.stamp.width===width,Math.round(full*scale))
+          assert.equal((await p.evaluate(()=>stamps))-before,1,'Resize must repaint a held aura once')
+        }
+      }
       await p.evaluate(()=>Object.assign(game.heroes[1],{x:tower.x+1,y:tower.y+5}))
       await p.waitForFunction(()=>check.used===2&&check.pulses===1)
       await phase(90.7)

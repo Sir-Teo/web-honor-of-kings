@@ -223,6 +223,32 @@ async function modelFactory(id,model,lit){
   }
 }
 
+// A 30 Hz pose may be drawn more than once. Compare the final float32
+// palette so movement, blends, attachments and hit reactions all count,
+// even when the clip time hasn't changed. Canvas uses the normal CPU path.
+const jointMatrix=new T.Matrix4()
+class ActorSkeleton extends T.Skeleton{
+  update(){
+    const {bones,boneInverses,boneMatrices,boneTexture}=this
+    if(!boneTexture)return super.update()
+    let changed=false
+    for(let i=0;i<bones.length;i++){
+      jointMatrix.multiplyMatrices(bones[i].matrixWorld,boneInverses[i])
+      const offset=i*16
+      if(!changed){
+        for(let j=0;j<16;j++){
+          if(!Object.is(Math.fround(jointMatrix.elements[j]),boneMatrices[offset+j])){
+            changed=true
+            break
+          }
+        }
+      }
+      if(changed)jointMatrix.toArray(boneMatrices,offset)
+    }
+    if(changed)boneTexture.needsUpdate=true
+  }
+}
+
 export function instantiate(nodes,parts,map,suit,wings,hero=false,maps=null){
   const group = new T.Group()
   if(hero)group.bindNodes=nodes
@@ -278,7 +304,7 @@ export function instantiate(nodes,parts,map,suit,wings,hero=false,maps=null){
     }
     if(wing){group[part.name.includes("Wing01")?"openWing":"foldedWing"]=mesh;mesh.visible=mesh===group.foldedWing}
     if(suit){group[armored?"suit":"normal"]=mesh;mesh.visible=!armored}
-    mesh.bind(new T.Skeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())
+    mesh.bind(new ActorSkeleton(part.bones.map(k=>bones[k]),part.bind.map(v=>new T.Matrix4().set(...v))),new T.Matrix4())
     mesh.frustumCulled=false
     group.add(mesh)
   }

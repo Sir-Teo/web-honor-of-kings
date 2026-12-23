@@ -8625,17 +8625,9 @@
     "key": "2425b516b60c7d4d",
     "sha256": "0d4b1fa360b2fd5a9a2fc4586541115981f0fdfce88d876e61c5f8a8e3f74df3"
   },
-  "tower0.json": {
-    "key": "ac30aeadfe9188db",
-    "sha256": "407f9d4bf3c4ed770bb4d59f6596cfc4fa0539cb1ebfac6223943a5585138796"
-  },
   "tower0.png": {
     "key": "3f6da6aa0d9d9984",
     "sha256": "15a031299673905da184875a4c1507f230bab5c9f5f920fbdc831d040bf386d7"
-  },
-  "tower1.json": {
-    "key": "aa86e6c37850b3a2",
-    "sha256": "58a02a257cf6623c78f21f78615cb2219b036d47ea4632ffdd1e0d0bce3e0d36"
   },
   "tower1.png": {
     "key": "a012d0f8328d721e",
@@ -8649,17 +8641,9 @@
     "key": "62bebe7ef0a7fa21",
     "sha256": "25337d63536a944af6f9f9416c75b40da0245b208ca5e2e9b0fc78e973346cba"
   },
-  "base0.json": {
-    "key": "1dcdce602fcf3dd9",
-    "sha256": "dc264af3333f6fefb4e349afb8da2560e4504d1e5ee0b21e73651ffff1a76e78"
-  },
   "base0.png": {
     "key": "a12d303bd36a8974",
     "sha256": "10bca780862de88fc3834ee6fcd23d6fc9ab6bc0271ad6c1a7a63402724db78a"
-  },
-  "base1.json": {
-    "key": "e4364746764e1af3",
-    "sha256": "574b7c9c6b02fb61f8412de77c3da0c2810a988d1d2dec11d5a06840694df575"
   },
   "base1.png": {
     "key": "e8e976f6fa2baa8f",
@@ -25163,5 +25147,77 @@
       1349,
       868
     ]
+  },
+  "structures/shader": {
+    "key": "5e7ee60c4cc0bc0d",
+    "sha256": "bd621801b9bbb9a9c42de1b01189975d9e100d06a697c3bd5ca79504227f6728"
+  },
+  "structures/tower0/prefab": {
+    "key": "ae8a0f23fcb80ece",
+    "sha256": "41508dd7cdf58b6a56483a2cf8fed4f17ca88953b2797df73cfaac01275ee539"
+  },
+  "tower0.bin": {
+    "key": "ac30aeadfe9188db",
+    "sha256": "407f9d4bf3c4ed770bb4d59f6596cfc4fa0539cb1ebfac6223943a5585138796"
+  },
+  "structures/tower0/material": {
+    "key": "9ad3fa4008731966",
+    "sha256": "5666e7333c87144cbec0aff94309ecea22498804b12907317f8d1e141de63b7f"
+  },
+  "structures/tower0/albedo": {
+    "key": "eb79533ad92c96df",
+    "sha256": "a301b352439fe0f4fc3a117c54270974a15b0b6ed315e21aa07f94652d814d9c"
+  },
+  "structures/tower1/prefab": {
+    "key": "c7e4622b75d5e60e",
+    "sha256": "654a5493fffca547546d61b8bf0e1c56d408a554cdafd4f6cf6856096b869d0c"
+  },
+  "tower1.bin": {
+    "key": "aa86e6c37850b3a2",
+    "sha256": "58a02a257cf6623c78f21f78615cb2219b036d47ea4632ffdd1e0d0bce3e0d36"
+  },
+  "structures/tower1/material": {
+    "key": "c8e280ecdaeda3fb",
+    "sha256": "c5f3cf6662c8615b179259d6d510e8e35527b8039ae0052d8d9aa9e13360e356"
+  },
+  "structures/tower1/albedo": {
+    "key": "542e1cb346558194",
+    "sha256": "a64ba5bb2743612f0ca31b90f9cbec97b5015a8416d98409a27e92c799def996"
+  },
+  "structures/base0/prefab": {
+    "key": "452c7f8b3726a123",
+    "sha256": "088dc8415880baa17d003511e391c88128087b8cbfa2d0dda6e861957bb09db7"
+  },
+  "base0.bin": {
+    "key": "1dcdce602fcf3dd9",
+    "sha256": "dc264af3333f6fefb4e349afb8da2560e4504d1e5ee0b21e73651ffff1a76e78"
+  },
+  "structures/base0/material": {
+    "key": "678778e9d50fe043",
+    "sha256": "39d5ad633dfcfa9c93c66a8a361bbb4ae56f53d80000bde29477c5bfb11fe0cc"
+  },
+  "structures/base0/albedo": {
+    "key": "1b52d68fe90a5391",
+    "sha256": "25a78df1304463b899f96ca086a391292eafb8ffe4fedc12ea65b156e21fe9bb"
+  },
+  "structures/base1/prefab": {
+    "key": "5b55636fe94a4d42",
+    "sha256": "c5fc66eae4b534d28ae56cf37fc2ac439a995ae5987a848e5658c72b16eef9ef"
+  },
+  "base1.bin": {
+    "key": "e4364746764e1af3",
+    "sha256": "574b7c9c6b02fb61f8412de77c3da0c2810a988d1d2dec11d5a06840694df575"
+  },
+  "structures/base1/material": {
+    "key": "a9523551dbfa2667",
+    "sha256": "cb8c09e8f807ad0a6b87c39117293c100229aa6d6818ad06a2dbac399184677d"
+  },
+  "structures/base1/albedo": {
+    "key": "f902b66c0b1bbae1",
+    "sha256": "62e6e64e0ab98bd799158290e7685b8c45353f1343c9e68103b594093aed93bf"
+  },
+  "terrain/foliage-shader": {
+    "key": "4aa0b50cd831e118",
+    "sha256": "d9969e08f8e423fb6b4bb283aeeb198045d3ff89261228e9a981f8de3ecf3711"
   }
 }
