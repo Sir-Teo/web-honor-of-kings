@@ -290,7 +290,7 @@ test('an early tap stores the direction once, while Stop cancels it',()=>{
 })
 
 test('steering does not double-count the landing tick and a wall keeps the dash on walkable ground',()=>{
-  const {g,u,advance}=freeDash()
+  const {u,advance}=freeDash()
   Object.assign(u,{x:39,y:49})
   assert.ok(!open(42.6,49))
   const goal=dashLanding(u,east,3.6)

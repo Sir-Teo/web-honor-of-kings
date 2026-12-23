@@ -2,4 +2,5 @@
 *.apk
 .DS_Store
 /.work/
+node_modules/
 __pycache__/

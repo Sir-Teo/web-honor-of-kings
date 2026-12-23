@@ -24,8 +24,7 @@ async function main(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.time>30)
-      await p.evaluate(async()=>{
-        const {purchase,indexOf}=await import('./equipment.js')
+      await p.evaluate(()=>{
         game.player.gold=30000
         Object.assign(game.player,{x:50,y:50})
         Object.assign(game.heroes[5],{x:52,y:50,exposed:500})

@@ -6,7 +6,7 @@
 
 ## Development preview
 
-From the project root, run `node tools/dev.mjs` with Node.js 22 or newer. It listens on this computer only. Use `DEV_PORT` to change the port. The default preview has its own settings and history because its port differs from the [ordinary server](../README.md).
+From the project root, run `node tools/dev.mjs` with Node.js 22 or newer. It listens on this computer only. Use `DEV_PORT` to change the port. The default preview has its own settings and history because its port differs from the [game server](../README.md#run-locally).
 
 | Start here | What opens |
 | --- | --- |
@@ -30,7 +30,7 @@ Run commands from the project root. The Node suite checks simulations, assets, g
 | Check several related areas by filename | `node tools/test.mjs terrain camera` |
 | Run one exact file | `node tools/test.mjs tests/vision.test.js` |
 | Run the whole suite in batches | `node tools/test.mjs` |
-| Verify every file in a fresh process | `node --test tests/*.test.js` |
+| Run each test file in a fresh process | `node tools/test.mjs --isolated` |
 
 The fast runner shares imports across groups of files and separates long matches and tests with known global fixtures. Files in a group can share module state. Use `--isolated` with any selection to investigate a failure and run the fully isolated suite before shipping. A filter matches part of a filename unless it ends in `.test.js`. Each filter must match at least one file. Overlaps run once.
 
@@ -56,11 +56,18 @@ For a CPU profile, run `mkdir -p .work` and then `node --cpu-prof --cpu-prof-dir
 
 ## Browser checks
 
-For the browser suites, install Chrome and make the Playwright package available to Node. If necessary, install it locally with `npm install --no-save --package-lock=false playwright`. Start `node server.js` in another terminal. The following checks use the default port 4180.
+Browser checks need Chrome and the Playwright package. If Playwright is missing, install it locally with `npm install --no-save --package-lock=false playwright`. The game and Node tests run without it.
 
-Run `CAPTURE=1 node tests/skill-forms.cjs` to save screenshots of the follow-up skills under `.work/`. With Playwright’s WebKit browser installed, prepend `WEBKIT=1` to check the same transitions in WebKit.
+1. Start the [game server](../README.md#run-locally) with `node server.js` and leave it running on port 4180.
+2. In a second terminal, run `node tests/browser.cjs` from the repository root.
+3. Choose a [feature check](checks.md) or use the scenarios below. For mobile controls, start with `node tests/combat-capture.cjs` and `node tests/scouting-capture.cjs`.
 
-To run compatible scripts in WebKit, install the Playwright browser with `npx playwright install webkit`. The default launcher in [launch-browser.cjs](../tests/launch-browser.cjs) honors `WEBKIT=1`. Checks that call `launchChrome` directly always use Chrome. Try `WEBKIT=1 node tests/settings.cjs`, `WEBKIT=1 node tests/score-signals.cjs` or `WEBKIT=1 node tests/hero-report.cjs`. Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed launcher. Scripts using Chrome’s DevTools protocol for multitouch require Chrome.
+To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node tests/skill-forms.cjs`.
+
+**WebKit** is optional. Install it with `npx playwright install webkit`. Run `WEBKIT=1 node tests/scouting-capture.cjs` to check camera gestures, or `WEBKIT=1 node tests/combat-capture.cjs` to check attacks. Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed launcher.
+
+- The [default launcher](../tests/launch-browser.cjs) honors `WEBKIT=1`. Scripts that call `launchChrome` directly, including `tests/touch-layout.cjs`, always use Chrome.
+- The [touch helper](../tests/send-touch.cjs) uses Chrome’s DevTools protocol in Chrome and simulates pointer events in WebKit. On a phone, check that [held controls](controls.md#multitouch-and-rotation) stay under your fingers when browser toolbars move and release cleanly on rotation.
 
 [Lobby and draft](#lobby-and-draft) · [Loading and recovery](#loading-and-recovery) · [HUD and equipment](#hud-and-equipment) · [Attacks and targeting](#attacks-and-targeting) · [Skills and touch controls](#skills-and-touch-controls) · [Map and camera](#map-and-camera) · [Rendering and movement](#rendering-and-movement)
 
@@ -179,6 +186,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Touch aim preview, nine hero health bars, effect expiry, incoming votes, safe areas and dragging to Cancel | `node tests/aim-hud.cjs` |
 | Jungle map, camp navigation, practice reset and walking orders | `node tests/camp-guide.cjs` |
 | Long-shot camera follow, impact markers and replay seeking | `node tests/map-flights.cjs` |
+| Scouting and signaling while steering, teammate view, and camera shift after a safe area change | `node tests/scouting-capture.cjs` |
 | Touch camera shift and wheel position during toolbar changes, confirmation and multitouch | `node tests/camera-controls.cjs` |
 | Camera slider, saved speeds and keyboard adjustment | `node tests/camera-sensitivity.cjs` |
 | Mouse, touch, desktop free camera and edge scrolling | `node tests/camera.cjs`, `node tests/free-camera.cjs` |

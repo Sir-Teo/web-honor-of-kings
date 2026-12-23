@@ -5,7 +5,7 @@ export const cappedRate=rate=>Math.min(1+maxSpeedBonus/100,rate)
 // Basic-attack periods in seconds before growth, gear and combat buffs.
 // The one-second fighter/tank standard is also the fallback for heroes
 // without a confirmed interval. Devara applies her melee modifier later.
-export const baseInterval=id=>id===169?.95:id===152?.8:1
+const baseInterval=id=>id===169?.95:id===152?.8:1
 export const attackInterval=(id,rate)=>baseInterval(id)/cappedRate(rate)
 
 export const innateCrit=id=>id===167?20:0

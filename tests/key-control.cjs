@@ -27,7 +27,7 @@ async function run(){
             for(const h of this.heroes.slice(5,perfect?10:8))Object.assign(h,{x:52,y:50})
           }
           tick.call(this,dt)
-          const [p,a,,,,v]=this.heroes
+          const [,a,,,,v]=this.heroes
           if(v.stun>this.time&&v.hp)this.hurt(a,v,1e6,false,true)
         }
       },perfect)

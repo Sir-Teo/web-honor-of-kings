@@ -14,7 +14,8 @@ export const garudaDurations=[gold,blessing].map(({clip})=>Math.round(clip*30/10
 // 12.1.1.10 Animator states Spell3_ready, Spell3_loop and Spell3_end.
 // Only the middle pose repeats. Burst follows the separate Spell3_4_1 exit.
 export const readyTime=volley.start/1000,closeTime=actorFrames[110].spell3_3/30
-export const volleyDuration=volley.duration/1000,volleyTime=(volley.start+volley.duration)/1000
+const volleyDuration=volley.duration/1000
+export const volleyTime=(volley.start+volley.duration)/1000
 export const volleyRecovery=volley.recovery/1000
 const epsilon=1e-8
 // The skill table gives the ammo total. Distribute it over the active

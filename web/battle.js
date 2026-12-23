@@ -866,7 +866,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   mini.onpointerenter=trackMapMouse
   mini.onpointerleave=e=>{if(e.pointerType==='mouse')mapMouse=null}
   function pan(e){
-    if(mapOwner!==e.pointerId)return
     g.input.camera=mapPoint(e,mapLayout.box)
     if(g.input.freeCamera)g.input.freeCamera=g.input.camera
   }

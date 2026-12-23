@@ -30,7 +30,7 @@ async function run(){
         const now=await center(selector)
         assert.ok(Math.hypot(now.x-point.x,now.y-point.y)<2,JSON.stringify({selector,now,point}))
       }
-      const edit='.editLayout',apply='.touchEditor .gold',skill='[data-button=skill0]',attack='[data-button=attack]'
+      const edit='.editLayout',apply='.touchEditor .gold',skill='[data-button=skill0]'
       const scope='.touchEditor [aria-label="Layout for"]'
       const aim={x:width*.55,y:height*.52}
       const launch=async()=>{

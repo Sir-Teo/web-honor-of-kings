@@ -8,7 +8,7 @@ const files=['README.md',...readdirSync('docs').filter(name=>name.endsWith('.md'
 const guides=new Map(files.map(path=>[resolve(path),readFileSync(path,'utf8')]))
 const slug=title=>title.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu,'').replaceAll(' ','-')
 
-test('guide links and the scripts in test and export commands resolve locally',()=>{
+test('guide links and referenced project files resolve locally',()=>{
   const headings=new Map()
   for(const [file,body] of guides){
     const sections=new Set()
@@ -29,7 +29,7 @@ test('guide links and the scripts in test and export commands resolve locally',(
         assert.ok(headings.get(target)?.has(decodeURIComponent(section)),file+' → '+link)
       }
     }
-    for(const [script] of body.matchAll(/\b(?:tests|tools)\/[\w.-]+\.(?:[cm]?js|py)\b/g)){
+    for(const [script] of body.matchAll(/\b(?:tests|tools|web)\/[\w./-]+\.(?:[cm]?js|py|css|json)\b/g)){
       assert.ok(existsSync(script),file+' → '+script)
     }
   }
@@ -47,7 +47,11 @@ test('the guide index reaches every topic and the test index lists each script o
     assert.ok(!listed.has(path),'Duplicate test listing for '+path)
     listed.add(path)
   }
-  assert.ok(listed.size>0)
+  const scripts=readdirSync('tests',{withFileTypes:true})
+    .filter(entry=>entry.isFile()&&/\.(?:[cm]?js|py)$/.test(entry.name))
+    .map(entry=>entry.name)
+  for(const script of scripts)assert.ok(listed.has(script),'Missing test listing for '+script)
+  assert.equal(listed.size,scripts.length)
 })
 
 test('each playable hero has a direct link to their own section',()=>{

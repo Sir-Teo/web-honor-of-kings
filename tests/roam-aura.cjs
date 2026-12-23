@@ -5,7 +5,7 @@ async function main(){
   const browser=await launch()
   try{
     for(const [width,height,quality,flat] of [[1280,720,'high',false],[740,320,'eco',false],[390,844,'standard',true]]){
-      const touch=width<1000,eco=quality==='eco'
+      const touch=width<1000
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:'no-preference'})
       const press=s=>touch?p.tap(s):p.click(s)
       const errors=[],downloads=[]

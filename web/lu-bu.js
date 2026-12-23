@@ -30,7 +30,8 @@ function withinSoulBox(origin,v,e){
 }
 export const enchantDuration=8
 
-export const lift=leap.windup/1000,landing=leap.landing/1000
+const lift=leap.windup/1000
+export const landing=leap.landing/1000
 export const leapDuration=leap.follow/1000,leapSequence=(leap.follow+spin.clip)/1000
 export const sweepContact=(leap.follow+spin.contact)/1000
 export const sweepEcho=spin.echo/1000

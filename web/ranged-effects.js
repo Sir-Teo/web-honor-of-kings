@@ -8,7 +8,7 @@ const parts={
   109:['heart','soul-blast'],184:['note','earworm'],
   118:['time','lane-blue'],112:['bullet','lane-red']
 }
-export async function rangedPools(scene,ids){
+async function rangedPools(scene,ids){
   if(!ids.length)return {}
   const loader=new T.TextureLoader(),pools={}
   const data=await fetch('assets/ranged.json').then(r=>r.json())

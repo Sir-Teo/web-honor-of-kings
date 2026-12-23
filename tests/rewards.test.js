@@ -129,7 +129,7 @@ test('Repeated defeats reach the floor, a kill clears the penalty and a shutdown
 })
 
 test('Assists remove two penalty steps each and cannot create a positive bounty',()=>{
-  const {g,p,a,v,w,hit}=setup()
+  const {p,a,v,w,hit}=setup()
   p.bountyStep=-3
   p.level=4
   assert.equal(bounty(p),105)

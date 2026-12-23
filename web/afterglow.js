@@ -4,7 +4,7 @@ import {SRGBColorSpace} from './lib/three.module.min.js'
 
 // The mobile mask is one mirrored quadrant. Its outer stripe is centered
 // at pixel 113, while zhu_van_01 has a radius of .816 in the XY plane.
-export const stripe=113/128
+const stripe=113/128
 export function drawAfterglow(place,layers,x,z,r,phase,age,enemy,reduced,preview=false){
   const {zone,ring}=enemy?layers.enemy:layers.ally
   const pitch=preview?-1.39:-Math.PI/2

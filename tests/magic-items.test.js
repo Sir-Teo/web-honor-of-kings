@@ -77,7 +77,7 @@ test('Venomous Staff cuts recovery for 2.5 seconds',()=>{
   near(restore(g,e,100),35)
 })
 test('Purge pierces on subsequent hits, caps at six and clears on sale',()=>{
-  const {g,p,e,skill}=duel(1727)
+  const {p,e,skill}=duel(1727)
   e.bonus.resist=120
   near(skill(),100*600/720)
   near(skill(),100*600/700)

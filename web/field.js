@@ -642,7 +642,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // In landscape the effect row fills the gap between portraits and score.
     const box=buffs?.getBoundingClientRect()
     strip=w>h&&box?.height?{left:box.left,right:box.right,bottom:box.bottom+3,width:w}:null
-    const fitPeek=peek&&!peek.hidden&&vote&&!vote.hidden&&!root.classList.contains('desktop')
+    const touch=!root.classList.contains('desktop')
+    const fitPeek=touch&&peek&&!peek.hidden&&vote&&!vote.hidden
     hudBounds=hudElements.map(el=>{
       if(fitPeek&&el===peek)return null
       const rect=el.getBoundingClientRect()
@@ -669,7 +670,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Reuse measured HUD rectangles. No layout reads on each damage tick.
     numberBounds=[...hudBounds,shopIcon,strip&&box,...numberElements.map(el=>el.getBoundingClientRect())]
       .filter(b=>b&&b.right>b.left&&b.bottom>b.top)
-    const touch=!root.classList.contains('desktop')
     // Share the visible message bounds between health bars and floating
     // numbers. The transparent ends of the gradient can still be used.
     if(touch&&caption){

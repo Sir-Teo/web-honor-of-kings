@@ -1,6 +1,6 @@
 # Game guides
 
-[Start the game](../README.md) · [Troubleshooting](#troubleshooting) · [Development](#development)
+[Play online](https://teozeng.dev/web-honor-of-kings/) · [Run locally](../README.md#run-locally) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 ## Play
 
@@ -15,8 +15,9 @@
 
 ## Troubleshooting
 
-- **Playing on a phone** — Start the game on your computer, then open its LAN address on port `4180` from the same trusted network. Set `PORT` to change the game server port. The development preview runs on the host computer only.
+- **Playing on a phone** — Open the [online game](https://teozeng.dev/web-honor-of-kings/) directly, or follow the [local network instructions](../README.md#run-locally). If a phone cannot reach the preview on port `4181`, use the game server on port `4180`.
 - **Missing settings or history** — Return to the same browser, address and port. Localhost, a LAN address and the preview each have separate storage.
+- **Touch controls** — Adjust the [joystick and button layout](controls.md#touch-layout-and-joystick), [targeting](controls.md#aiming-and-targeting) or [camera](controls.md#camera). If you [rotate your phone](controls.md#multitouch-and-rotation) during a drag, lift your fingers and touch again.
 - **Slow play** — Enable hardware acceleration for WebGL and try **Settings → Graphics → Low** to disable dynamic shadows. [Canvas](rendering.md#canvas-fallback) is available when WebGL is unavailable.
 - **Interrupted loading** — Choose **Retry** to keep the lineup. Confirm again if you changed the hero, spell or opponent while loading.
 - **Paused after switching apps** — Wait for **Restoring…** to finish, then select **Resume**. See [graphics recovery](rendering.md#graphics-recovery-and-retry).

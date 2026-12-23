@@ -19,7 +19,7 @@ async function run(){
         Match.prototype.tick=function(dt){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
-            const [player,first,second,third,fourth]=this.heroes
+            const [player,first,second,,fourth]=this.heroes
             Object.assign(first,{x:50,y:50,hp:first.max/2,ranks:[1,1,1]})
             second.ranks[2]=1;second.cd[2]=90
             fourth.hp=0;fourth.deadUntil=65

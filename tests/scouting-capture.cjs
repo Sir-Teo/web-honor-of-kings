@@ -43,9 +43,10 @@ async function check(browser,width,height){
     s.setProperty('--safe-height',enabled?'calc(100dvh - 18px)':'')
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
   },enabled)
-  const eyeClear=()=>{
+  const eyeClear=(firstDraw=false)=>{
     const eye=document.querySelector('#cameraShift').getBoundingClientRect()
-    return obstacles().some(b=>['left','right','top','bottom'].every(k=>Math.abs(b[k]-eye[k])<.1))
+    const bounds=firstDraw?window.firstRects:obstacles()
+    return bounds.some(b=>['left','right','top','bottom'].every(k=>Math.abs(b[k]-eye[k])<.1))
   }
   const stick=await point('#stick',1),right={...stick,x:stick.x+32}
   const move=async(...points)=>{
@@ -105,10 +106,7 @@ async function check(browser,width,height){
   await send('touchEnd',drag)
   await p.waitForFunction(()=>!!window.firstRects)
   assert.notDeepEqual(await point('#cameraShift'),eye)
-  assert.ok(await p.evaluate(()=>{
-    const eye=document.querySelector('#cameraShift').getBoundingClientRect()
-    return firstRects.some(b=>['left','right','top','bottom'].every(k=>Math.abs(b[k]-eye[k])<.1))
-  }),'health bar exclusion must follow the released button')
+  assert.ok(await p.evaluate(eyeClear,true),'health bar exclusion must follow the released button')
   const offset=await p.evaluate(()=>g.input.cameraOffset)
   const reset=await point('#cameraShift')
   await send('touchStart',right,reset)

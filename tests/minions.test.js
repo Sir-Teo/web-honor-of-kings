@@ -255,7 +255,7 @@ test('death, stun, lost vision and leaving reach stop the draw but cannot recall
 
 test('melee minions strike at contact and never launch a traveling shot',()=>{
   for(const [skin,at] of [['warrior1',15/30],['super0',9/40]]){
-    const {g,a,b}=duel(skin,2)
+    const {g,b}=duel(skin,2)
     g.tick(at-.01)
     assert.equal(b.hp,b.max)
     g.tick(.01)

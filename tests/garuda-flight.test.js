@@ -139,7 +139,7 @@ test('point-blank Burst delivers every hit with one flash and no scheduled shots
 })
 
 test('rewinding across Burst restores regular arrows, radial arrows and detached impact trails',()=>{
-  const {g,u,e}=duel()
+  const {g,u}=duel()
   beginRecording(g)
   g.cast(u,2,east)
   const samples=[]

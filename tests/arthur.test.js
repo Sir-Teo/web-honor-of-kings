@@ -83,7 +83,7 @@ test('both swings and the aimed dash follow the forward excursion of the APK hip
     }
     const {wave,end,to}=u.chargeDash
     assert.equal(u.action,action)
-    const {tracks,rows,rate}=asset('-'+action.toLowerCase())
+    const {tracks,rows}=asset('-'+action.toLowerCase())
     const frames=action==='Spell1'?6:10
     assert.equal(end,action==='Spell1'?.2:.3)
     let col=0

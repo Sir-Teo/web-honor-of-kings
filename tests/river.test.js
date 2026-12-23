@@ -281,7 +281,7 @@ test('Dark Tyrant scales lightning by target and level, with four units per boun
   assert.match(status().detail,/360 .*600 .*\+10%/)
   const target=g.heroes[5]
   Object.assign(target,{x:40,y:50})
-  const near=g.add(1,'minion',{x:44,y:50},2000,0,0)
+  g.add(1,'minion',{x:44,y:50},2000,0,0)
   const far=g.add(1,'minion',{x:48.1,y:50},2000,0,0)
   const hits=[]
   g.hurt=(u,v,n,magic)=>hits.push([v===target?'hero':v.x,n,magic])

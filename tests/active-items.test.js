@@ -190,7 +190,7 @@ test('Blood Fury converts a snapshot of HP at the same rate across frame sizes',
   }
 })
 test('Phantom pulses four times, caps monster damage and cannot pay lethal HP',()=>{
-  const {g,p,a,b}=setup(1350)
+  const {g,p,b}=setup(1350)
   p.max=8000;p.hp=4000
   const hits=[]
   b.buff='azure'

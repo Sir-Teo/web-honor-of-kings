@@ -166,7 +166,7 @@ test('a speed buff affects only the new swing while preserving the previous sche
 
 test('a one-second repeat is ready on tick 30 for held, tapped and automatic attacks',()=>{
   for(const input of ['hold','tap','automatic']){
-    const {g,u,v}=arena(166)
+    const {g,u}=arena(166)
     g.settings.autoAttack=input==='automatic'
     for(let i=1;i<=91;i++){
       g.input.attack=input==='hold'||input==='tap'&&i%30===1

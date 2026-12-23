@@ -2,7 +2,7 @@
 
 [Play](../README.md) · [Guides](README.md) · [Tests](checks.md#controls)
 
-[Defaults](#default-controls) · [Keyboard](#keyboard-and-mouse) · [Casting](#desktop-casting-modes) · [Routes](#walking-and-queued-routes) · [Skill upgrades](#skill-upgrades) · [Targeting](#aiming-and-targeting) · [Touch layout](#touch-layout-and-joystick) · [Joystick](#movement-joystick) · [Camera](#camera) · [Skill aim](#skill-aim) · [Cooldowns](#skill-buttons-and-cooldowns)
+[Defaults](#default-controls) · [Keyboard](#keyboard-and-mouse) · [Casting](#desktop-casting-modes) · [Routes](#walking-and-queued-routes) · [Skill upgrades](#skill-upgrades) · [Targeting](#aiming-and-targeting) · [Touch layout](#touch-layout-and-joystick) · [Joystick](#movement-joystick) · [Multitouch](#multitouch-and-rotation) · [Camera](#camera) · [Skill aim](#skill-aim) · [Cooldowns](#skill-buttons-and-cooldowns)
 
 ## Default controls
 
@@ -350,11 +350,24 @@ Diagonal joystick and skill drags follow the direction on screen. The controls a
 
 All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement.
 
-If the browser toolbar changes the play area’s height or the phone’s safe area changes, you can keep steering, aiming and holding Attack. The joystick, Cancel circle and camera controls stay under the fingers holding them. Recovery, Recall, equipment skills, Shadow, Teleport and skill upgrades also stay in place through a tap. Quick Buy keeps both offers in the same layout until the last finger lifts. If a purchase or upgrade has already gone through automatically, lifting your finger won’t spend gold or a skill point a second time. While scouting or dragging a team signal, the map stays in place until the last finger using it lifts. The next gesture uses the new layout. Rotation cancels held touches and loads the saved layout for that orientation. Lifting an old finger won’t buy an item or activate a button, and a fresh touch works immediately.
+### Multitouch and rotation
 
 You can steer, aim a skill and attack with three fingers. The skill keeps its aim until release, including when [Precise Basic Attack](#precise-basic-attacks) is enabled. The separate minion and tower buttons stay available during skill aim.
 
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. The Teleport map waits for you to stop steering and release Attack before starting a channel. Tap the destination again when ready. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
+
+When the browser toolbar moves or the phone’s safe area changes, finish your gesture normally. The next gesture uses the new layout.
+
+| While you’re holding… | What stays in place |
+| --- | --- |
+| Movement, aim or Attack | The joystick, Cancel circle and camera controls stay under your fingers. You can keep steering, aiming and attacking. |
+| Recovery, Recall, equipment skills, Shadow, Teleport or a skill upgrade | The button stays in place until you release it. |
+| Quick Buy | Both offers stay in place until the last finger lifts. |
+| The minimap or a team signal | The map stays in place until the last finger using it lifts. |
+
+If the game buys an item or upgrades a skill automatically during a tap, releasing the button won’t spend gold or a skill point twice.
+
+**Rotating your phone cancels held touches.** The game loads the saved layout for the new orientation. Lift your fingers and touch again to resume. Releasing an old touch won’t buy an item or activate a button.
 
 ## Camera
 
