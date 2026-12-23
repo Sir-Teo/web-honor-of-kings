@@ -129,16 +129,14 @@ test('all nine clocks survive out-of-order seeks, including the rise to Legacy h
   assert.deepEqual(seen,new Set(Object.values(tracks)))
 })
 
-test('crowded bars reserve the tip, dagger, recall, skill row and marks above the watched body',()=>{
+test('a bar reserves the tip, dagger, recall, skill row and marks',()=>{
   const {u}=duel(184)
   Object.assign(u,{songEnd:3,mark:{until:4,left:3},dagger:{until:3},recall:4})
   for(const width of [59.52,80,116]){
     const k=width/186,boxes=[]
-    const body={u,left:135,right:185,top:180,bottom:234}
     const casting=castTimer(u,1)
-    const [b]=placeBars([{u,width,x:160,y:176,body,casting}],u,1,boxes,null,null,320)
+    const [b]=placeBars([{u,width,x:160,y:176,casting}],u,1,boxes,null,null,320)
     const [box]=boxes
-    assert.ok(box.bottom<=body.top)
     assert.ok(box.right>=b.x+timerHalfWidth*k)
     near(casting.top,40*k+7)
     assert.ok(box.bottom>=b.y+casting.top+timerHeight*k+1.5*Math.max(11,24*k))

@@ -75,6 +75,9 @@ header img{width:calc(13 * var(--u))}
 .confirm small{display:block;margin:.5em 0 0}
 dialog{padding:24px;width:min(560px,92%);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#18385b,#091b31);color:white;border:1px solid #91b9dc8a;box-shadow:0 15px 80px #000a;touch-action:pan-y}
 dialog::backdrop{background:#020811bb}
+/* Browsers make modal text selectable again, so a drag would highlight labels. */
+dialog:modal{user-select:none;-webkit-user-select:none}
+dialog :is(input,textarea){user-select:text;-webkit-user-select:text}
 dialog h2{color:var(--gold);margin-bottom:16px}
 dialog p{line-height:1.55;color:#d2e1ee;margin:10px 0}
 dialog button{margin-top:10px}
@@ -1919,6 +1922,11 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
     }
   }
   .battle:not(.desktop) #summon:not([hidden])~#announcement{top:max(var(--notice-home),var(--below-summon))}
+  @media(max-height:640px){
+    /* On a short phone the row below the lane buttons is the player's
+       own health bar. Show the banner below their hero instead. */
+    .battle:not(.desktop) #summon:not([hidden])~#announcement{top:52%}
+  }
   @media(min-width:601px){
     /* Keep the lane buttons above the first portrait on tall tablets. */
     .battle:not(.desktop) #battleControls:has(#shareSkill){

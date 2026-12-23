@@ -23,7 +23,12 @@ async function run(){
       async function drag(selector,to,cancel=false){
         const at=await center(selector)
         await dispatch('touchStart',at)
-        await dispatch('touchMove',to)
+        // Chrome drops the tap after an instant jump. Move like a finger.
+        for(let i=1;i<=6;i++){
+          await dispatch('touchMove',{x:at.x+(to.x-at.x)*i/6,y:at.y+(to.y-at.y)*i/6})
+          await p.waitForTimeout(16)
+        }
+        await p.waitForTimeout(120)
         await dispatch(cancel?'touchCancel':'touchEnd')
       }
       const near=async(selector,point)=>{

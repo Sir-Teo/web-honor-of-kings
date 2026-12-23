@@ -13,9 +13,10 @@ async function run(){
       p.setDefaultTimeout(12000)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('    placeUnitBars(otherBars,sorted,occupied,barControls,w,h)',`
+        const body=(await response.text()).replace('    placeUnitBars(otherBars,occupied,w,h)',`
           const bar=sorted.find(entry=>entry.u===player)
-          window.heroBox=bar&&occupied.find(box=>box.x===bar.x&&bar.y>=box.top&&bar.y<=box.bottom)
+          const k=bar?.heroScale // HP and level badge, without the brief level-up flash
+          window.heroBox=bar&&{x:bar.x,left:bar.x-149*k,right:bar.x+97*k,top:bar.y-17*k,bottom:bar.y+43*k}
           $&`)
         await route.fulfill({response,body})
       })
@@ -60,7 +61,7 @@ async function run(){
         if(!bar||!document.querySelector('#summon').offsetWidth)return 'missing bar or controls'
         for(const id of ['#summon','#announcement','#announcement small','#status']){
           const r=document.querySelector(id).getBoundingClientRect()
-          if(r.width&&bar.left<r.right&&bar.right>r.left&&bar.top<r.bottom&&bar.bottom>r.top)
+          if(r.width&&bar.left<r.right-1&&bar.right>r.left+1&&bar.top<r.bottom-1&&bar.bottom>r.top+1)
             return {id,bar,panel:r.toJSON()}
         }
       })

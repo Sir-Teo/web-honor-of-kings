@@ -17,12 +17,6 @@ async function run(){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
       })
-      await page.route('**/field.js',async route=>{
-        const response=await route.fetch()
-        const body=(await response.text()).replace('placeUnitBars(otherBars,sorted,occupied,barControls,w,h)',
-          '$&;window.structureBars=otherBars.filter(b=>b.style?.guard&&b.bounds).map(b=>b.bounds)')
-        await route.fulfill({response,body})
-      })
       await page.route('**/battle.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
@@ -90,11 +84,6 @@ async function run(){
         }
         const elements='#cancelCast,#aimInset,#score,#allies button,#pause,#quick,#shop,#common,#recall,#recovery,.spell,#directSignals button'
         const overlaps=[...document.querySelectorAll(elements)].filter(hits).map(el=>el.id||el.className)
-        const cancel=document.querySelector('#cancelCast').getBoundingClientRect()
-        for(const b of window.structureBars){
-          if(b.right>cancel.left&&cancel.right>b.left&&b.top<cancel.bottom&&cancel.top<b.bottom)
-            overlaps.push({bar:b,cancel:cancel.toJSON()})
-        }
         return overlaps
       })
       assert.deepEqual(conflicts,[],width+' aim overlays')

@@ -25,8 +25,8 @@ async function run(){
           .replace('ctx.strokeText(text,x,row);ctx.fillText(text,x,row)',`$&
             const half=ctx.measureText(text).width/2+2
             window.labels.push({text,top:row-12,bottom:row+2,left:x-half,right:x+half})`)
-          .replace('placeUnitBars(otherBars,sorted,occupied,barControls,w,h)',
-            'window.labels=[];window.blockers=occupied.concat(barControls);$&;window.towerBar=otherBars.find(b=>b.u===window.d)?.bounds')
+          .replace('placeUnitBars(otherBars,occupied,w,h)',
+            'window.labels=[];$&;window.towerBar=otherBars.find(b=>b.u===window.d)?.bounds')
           .replace('drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)',
           '$&;window.world=skillScene;window.clock=game.time;window.flat=!renderer')
         await route.fulfill({response,body})
@@ -87,8 +87,6 @@ async function run(){
       assert.deepEqual(await p.evaluate(()=>labels.map(l=>l.text)),['Disabled · 1s','Fortified · 4s'])
       assert.ok(await p.evaluate(()=>towerBar&&labels.every(l=>
         l.left>=towerBar.left&&l.right<=towerBar.right&&l.top>=towerBar.top&&l.bottom<=towerBar.bottom)))
-      assert.ok(await p.evaluate(()=>!blockers.some(b=>b.top<towerBar.bottom&&b.bottom>towerBar.top&&
-        b.right>towerBar.left&&b.left<towerBar.right)))
       await step(2.61)
       assert.equal(await p.evaluate(()=>count('Disrupt · Disabled')),0)
       await step(4.35)

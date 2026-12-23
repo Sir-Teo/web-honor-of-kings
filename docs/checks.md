@@ -200,5 +200,5 @@ Browser scenarios import these modules. Run the scenario that uses a helper to e
 | --- | --- |
 | Browser launch | [launch-browser](../tests/launch-browser.cjs) |
 | Touch input | [hold-joystick](../tests/hold-joystick.cjs) · [recorded-touch](../tests/recorded-touch.cjs) · [send-touch](../tests/send-touch.cjs) · [virtual-input](../tests/virtual-input.cjs) |
-| Position and cast tracking | [ground-point](../tests/ground-point.cjs) · [watch-actor](../tests/watch-actor.cjs) · [watch-cast-areas](../tests/watch-cast-areas.cjs) |
+| Position and cast tracking | [bar-anchors](../tests/bar-anchors.cjs) · [ground-point](../tests/ground-point.cjs) · [watch-actor](../tests/watch-actor.cjs) · [watch-cast-areas](../tests/watch-cast-areas.cjs) |
 | Shared scenarios | [check-recovery](../tests/check-recovery.cjs) · [check-terrain-cancel](../tests/check-terrain-cancel.cjs) · [dash-replay](../tests/dash-replay.cjs) · [shop-check](../tests/shop-check.cjs) |

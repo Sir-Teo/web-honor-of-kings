@@ -53,7 +53,7 @@ for(const low of [false,true]){
   })
 }
 
-test('A bomb reserves a stable space above HP and takes precedence over Time Flux',()=>{
+test('A bomb keeps a stable place above HP and takes precedence over Time Flux',()=>{
   const u={kind:'hero',hero:{id:118},hp:600,bomb:{until:6},flux:{until:7}}
   const bar=t=>{
     const b={x:160,y:15,width:90,u,timer:overheadTimer(u,t,90)}
@@ -61,7 +61,7 @@ test('A bomb reserves a stable space above HP and takes precedence over Time Flu
     return b
   }
   const early=bar(5),late=bar(5.8)
-  assert.ok(early.timer.bomb&&early.y-early.timerTop>=35)
+  assert.ok(early.timer.bomb&&early.timerTop>early.timer.height)
   assert.equal(early.y,late.y)
   assert.equal(bar(6).timer.bomb,false)
   assert.equal(bar(7).timer,undefined)

@@ -22,7 +22,6 @@ async function inspect(){
   }
   const heroes=bars.filter(b=>b.u.hero)
   if(heroes.length!==9)issues.push(heroes.length+' hero bars')
-  for(const b of heroes)if(covers(b))issues.push(b.u.hero.name+' HP')
   const v=document.querySelector('#vote').getBoundingClientRect()
   const c=document.querySelector('#cancelCast').getBoundingClientRect()
   if(v.width){

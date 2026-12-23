@@ -114,8 +114,8 @@ import {controlParticles} from './control-particles.js'
 import {shadowWarnings,shadowCircle} from './shadow-warning.js'
 import {spearBadges} from './spear-will.js'
 import {castTimer} from './charge-timer.js'
-import {unitBar,placeUnitBars,clearWave,towerLabelHeight} from './unit-bars.js'
-import {healthBars,placeBars,heroBounds,threatIcon,barHistory} from './health.js'
+import {unitBar,placeUnitBars,towerLabelHeight} from './unit-bars.js'
+import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
 import {groundTexture} from './terrain-data.js'
 import {brushStatus,frameSight,inSight,visibleDouble} from './vision.js'
@@ -634,7 +634,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const hudElements=[...root.querySelectorAll('#allies,#allyPeek,#score,#summon,#portal,#vote,#announcement')]
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
-  let hudMoved=false,portraitBottom
+  let hudMoved=false
   function measureHud(){
     hudMoved=false
     radar.measure()
@@ -653,12 +653,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(el.id==='score')scoreBounds=rect
       return rect
     }).filter(b=>b?.width&&b.height)
-    const firstPortrait=hudBounds.length
     enemyHud?.measure(hudBounds)
-    // On very short screens the row grows over the player's head as
-    // enemies arrive. Reuse its measured edge from the first portrait.
-    portraitBottom=h<300&&root.querySelector('#battleControls.stackEffects')
-      ?hudBounds[firstPortrait]?.bottom??0:null
     // A skill drag reveals Cancel and sometimes a distant aim preview.
     // Measure them on visibility/size changes, never on every draw.
     aimBounds=aimElements.filter(el=>!el.hidden).map(el=>el.getBoundingClientRect())
@@ -730,10 +725,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const defaultZoom=()=>game.settings.cameraElevation==='close'?battleCamera.zoom.default/battleCamera.zoom.min:1
   let w,h,s,cx,cy,projection,magnification=defaultZoom()
   const bodies=[]
-  const barPositions=barHistory()
   let bodyCount=0
   function project(){
-    barPositions.reset()
     bodyCount=0
     clearBars()
     saveBarFrame(null)
@@ -1831,7 +1824,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const bossHeight=u===game.storm?7.1:u.buff==='tyrant'&&u.dark?7.5:6.4
       // Float tips the golem's crest above its resting silhouette.
       const lift=renderer&&!u.hero&&u.launchedUntil>t?elevation(u,t)*(1+(u.kind==='golem'?.64/tilt:0)):0
-      const labelHeight=(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u===game.sprite?2:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?2.55:4.15)/tilt
+      const labelHeight=(u.boss?bossHeight:u.shadowVanguard?(u.flight?5.7:4.6):u.vanguard?3.3:u===game.sprite?2:u.sideObjective?3.25:u.wild?(u.wild.small?1.25:2.25):small?(u.siege||u.super?2.1:1.4):u.buff?3.2:u.hero?barHeight(u.hero.id):4.15)/tilt
       const [anchorX,anchorY]=projection.project(dx,dy,labelHeight+lift)
       if(u.hero){
         // Keep the ground marker in place while the health bar follows the leap.
@@ -1859,15 +1852,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const cover=u===(game.replay?game.input.spectator:player)?brushStatus(game,u):null
         const casting=castTimer(u,t,reduced.matches?t:frames.flight.time)
         const screenBottom=!desktop&&baseX>=0&&baseX<=w&&baseY>=0&&baseY<=h?h:Infinity
-        bars.push({u,x,body,timer,cover,casting,screenBottom,portraitBottom,airborne:height>0,
+        bars.push({u,x,body,timer,cover,casting,screenBottom,
           channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
         continue
       }
       const b=unitBar(game,u,anchorX,anchorY-8,Math.max(.32,width/186),width,
         u===selected&&selection,threatIcon(u,player,t))
       if(b.style?.guard&&models.get(u)?.visible){
-        // A fixed HUD obstruction can push a bar back down over the
-        // emitter, especially below the scoreboard on landscape phones.
+        // The objective banner makes room for a visible emitter.
         const core=defenseCore(u),[px,py]=hudPoint(core,core.height)
         const radius=s*(u.kind==='base'?1.18:.61)
         b.core={left:px-radius,right:px+radius,top:py-radius,bottom:py+radius}
@@ -1884,7 +1876,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       if(b.style?.guard&&(u.stun>t||u.fortifiedUntil>t)&&sight.sees(u)){
-        // Size the text before packing so both Disrupt timers move with the frame.
+        // Size the text first so the reserved space covers both Disrupt timers.
         b.labels=[]
         hud.font='bold 12px HoK'
         const timer=(label,until,color)=>{
@@ -1900,8 +1892,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         b.above+=towerLabelHeight*b.labels.length+3
       }
       if(u.buff){
-        // Pack the camp label with its HP. Keeping a separate list let
-        // nearby heroes push the name onto a different monster.
         if(u.returning||u===warning){
           b.reset=true
           b.left=Math.max(b.left,b.width/2+22)
@@ -1977,13 +1967,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
-    // Give the wave space around the fixed player badge on touch.
-    if(desktop||game.replay){
-      barPositions.reset()
-      clearWave(visibleBars,otherBars)
-    }else barPositions.begin(visibleBars,otherBars,watched,t)
-    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes,otherBars)
-    placeUnitBars(otherBars,sorted,occupied,barControls,w,h)
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
+    placeUnitBars(otherBars,occupied,w,h)
     for(const b of otherBars){
       if(!b.bounds)continue
       const {x,y:barY,width,timer,labels}=b,ctx=hud

@@ -26,7 +26,8 @@ test('a queued tap uses the last completed frame at contact, including empty gro
   assert.equal(target(20,10,34,90),a)
   assert.equal(target(80,28,35,90),b)
   assert.equal(target(100,12,35,90),a)
-  assert.equal(target(40,12,60,90),null)
+  // The player's own bar never blocks the enemy underneath.
+  assert.equal(target(40,12,60,90),b)
   assert.equal(target(100,12,60,90),null)
   view.reset()
   view.save([box(b)],null,95)

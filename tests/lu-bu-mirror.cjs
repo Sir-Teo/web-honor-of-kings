@@ -1,5 +1,6 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const anchors=require('./bar-anchors.cjs')
 
 async function run(){
   const browser=await launch()
@@ -12,6 +13,10 @@ async function run(){
       page.setDefaultTimeout(10000)
       const press=selector=>hasTouch?page.tap(selector):page.click(selector)
       await require('./watch-actor.cjs')(page)
+      await page.route('**/health.js',async route=>{
+        const response=await route.fetch()
+        await route.fulfill({response,body:anchors(await response.text())})
+      })
       await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#heroes')
       await press('.roster button:has-text("Lu Bu")')
@@ -90,8 +95,7 @@ async function run(){
       await page.waitForFunction(()=>document.querySelector('#buffs [data-effect=leap]')?.textContent==='Takeoff in 0.2s')
       await page.evaluate(()=>advance(8))
       assert.ok(await page.evaluate(()=>game.lockedHero()===game.heroes[1]))
-      // Step through both takeoffs so the layout sees the previous
-      // ground positions and the staggered arrival of the two heads.
+      // Step through both staggered takeoffs.
       const flight=async count=>page.evaluate(async count=>{
         const positions=[]
         for(let i=0;i<count;i++){
@@ -106,11 +110,6 @@ async function run(){
       await page.waitForSelector('#buffs [data-effect=leap][data-timer="0.5s"]')
       assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
         !game.concealed(game.heroes[1],0)&&!game.lockedHero()))
-      if(width===844)await page.waitForFunction(()=>{
-        const bottom=document.querySelector('#buffs').getBoundingClientRect().bottom
-        return bottom>0&&bars.length===2&&bars.every(b=>b.top>bottom)&&
-          (bars[0].right<=bars[1].left||bars[1].right<=bars[0].left)
-      })
       if(process.env.CAPTURE)await page.screenshot({path:'.work/lu-air-'+width+'.jpg'})
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
@@ -118,13 +117,9 @@ async function run(){
       await press('#resume')
       if(width===844){
         const apex=ascent.slice(-6).concat(await flight(10))
-        const [enemy,player]=apex[0]
-        for(const pair of apex){
-          assert.equal(pair.length,2)
-          const [a,b]=pair
-          assert.ok(a[1]<b[0]&&a[1]<width/2&&b[0]>width/2,JSON.stringify(pair))
-          assert.ok(Math.abs(a[0]-enemy[0])<8&&Math.abs(b[0]-player[0])<8,JSON.stringify(pair))
-        }
+        // Both bars ride along with the leap, even where they cross.
+        for(const pair of apex)assert.equal(pair.length,2)
+        assert.deepEqual(await page.evaluate(()=>[...(window.strayed??[])]),[])
         await page.evaluate(()=>advance(8))
       }else await page.evaluate(()=>advance(18))
       await page.waitForSelector(portrait+'[aria-pressed=false]')

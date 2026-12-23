@@ -32,7 +32,7 @@ async function main(){
           if(window.freeze)return
           tick.call(this,dt)
           if(window.stage==='pull'&&this.player.magma?.end-this.time<.55||
-             this.fx.some(f=>f.slam&&f.slam===window.stage&&this.time-f.start>(f.slam==='finish'?.18:.09)))window.freeze=true
+             this.fx.some(f=>f.slam&&f.slam===window.stage&&this.time-f.start>(f.slam==='finish'?.18:f.slam==='magma'?.12:.09)))window.freeze=true
         }
       })
       await press('.confirm button')

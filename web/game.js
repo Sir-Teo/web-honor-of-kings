@@ -1102,7 +1102,10 @@ export class Match{
     if(u.kind==='base')engageCrystal(u,t)
     if(u.hero)exposeAttack(this,u,v)
     u.leap=null
-    u.face=emptyDash||dir(u,v);endRecall(u)
+    // Two units on the same spot have no direction between them.
+    const facing=emptyDash||dir(u,v)
+    if(facing.x||facing.y)u.face=facing
+    endRecall(u)
     if(u.hero?.id===153)this.reveal(u)
     const rate=u.hero?attackRate(u,t):null
     const punch=u.hero?.id===537&&inPunchRange(u,v,t)
@@ -1547,7 +1550,8 @@ export class Match{
     endRecall(u)
     const rush=id===129&&i===0
     if(!rush){
-      u.face=facing;u.action=action(u.hero,i)
+      if(facing.x||facing.y)u.face=facing
+      u.action=action(u.hero,i)
       if(id!==166)u.busy=t+.65
     }
     if(bonusCast){if(id===537)u.resolve=0}

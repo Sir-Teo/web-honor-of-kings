@@ -75,19 +75,18 @@ async function check(browser,width,height){
     // At the southeast edge the end of the painted bar is outside the
     // second skill button but within its expanded touch radius.
     const initial=await point()
-    await p.evaluate(()=>{
-      Object.assign(g.player,{x:89,y:89})
-      Object.assign(first,{x:98,y:92})
-    })
-    await p.waitForFunction(()=>bars.get(first).x>650)
-    const {x,y,w}=await point()
-    const edge=Math.round(x+w*.4),row=Math.round(y+9)
-    const hit=await p.evaluate(async([x,y])=>{
+    const [edge,row]=await p.evaluate(async()=>{
       const {combatRegions}=await import('./attack-buttons.js')
-      const skill=document.querySelector('.spell.s2')
-      return [document.elementFromPoint(x,y)?.id,combatRegions({},[skill])(x,y)===skill]
-    },[edge,row])
-    assert.deepEqual(hit,['overlay',true])
+      const skill=document.querySelector('.spell.s2'),region=combatRegions({},[skill])
+      Object.assign(g.player,{x:89,y:89})
+      for(let y=90;y<98;y+=.5)for(let x=94;x<100;x+=.5){
+        Object.assign(first,{x,y})
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        const b=bars.get(first),spot=[Math.round(b.x+b.w*.4),Math.round(b.y+9)]
+        if(document.elementFromPoint(...spot)?.id==='overlay'&&region(...spot)===skill)return spot
+      }
+      throw Error('No bar beside the second skill')
+    })
     await p.touchscreen.tap(edge,row)
     assert.equal(await p.evaluate(()=>lock()),5)
     await p.evaluate(()=>g.lockTarget(null))

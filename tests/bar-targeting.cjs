@@ -28,7 +28,7 @@ async function run(){
         window.game=this
         this.time=100
         Object.assign(this.player,{x:50,y:50})
-        for(const h of this.heroes.slice(5,7))Object.assign(h,{x:54,y:50})
+        this.heroes.slice(5,7).forEach((h,i)=>Object.assign(h,{x:57,y:50+2*i}))
         window.creep=Object.assign(this.add(1,'minion',{x:46,y:50},500,10,2),{skin:'warrior1'})
       }
     })

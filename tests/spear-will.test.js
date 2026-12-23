@@ -36,16 +36,14 @@ test('Spear Will uses three tiles verified against both sets of APK emitters',()
   }
 })
 
-test('will indicators clear overlapping bars, timers, control and stealth warnings',()=>{
+test('will indicators clear timers, control and stealth warnings',()=>{
   const u={hero,hp:1,stacks:2,willUntil:5,stun:3}
   const will=willFrame(u,2,100)
   const p={u,x:240,y:210,width:100,will,warningSize:45,timer:{height:24}}
-  const boxes=[]
-  placeBars([p,{u:{hero,hp:1},x:240,y:210,width:100}],u,2,boxes,'all')
+  placeBars([p],u,2,[],'all')
   assert.ok(p.timerTop>=54)
   assert.ok(p.willTop>=p.timerTop+will.size)
   assert.equal(p.warningTop,p.willTop+p.warningSize)
-  assert.ok(boxes[0].bottom<=boxes[1].top||boxes[1].bottom<=boxes[0].top)
 })
 
 test('seeking restores each form from its original gain time until the enhanced strike consumes it',()=>{

@@ -79,7 +79,6 @@ async function run(){
             if(!b)throw Error('Missing teammate bar')
             count++
             if(b.left<0||b.right>w||b.top<0||b.bottom>h)issues.push('off screen')
-            if(overlap(b,camera)||overlap(b,panel))issues.push('bar behind controls')
             for(const {x,y,width,height} of labels){
               hits++
               const box={left:x-width/2,right:x+width/2,top:y-height/2,bottom:y+height/2}
