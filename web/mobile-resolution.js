@@ -8,7 +8,7 @@ export function mobileResolution(quality,canvas=false){
   // A fight can start near the end of one and spill into the next.
   const recent=new Float64Array(canvas?16:8),limit=canvas?25:32
   let cursor=0,span=0,misses=0,overrun=0,delayed=-Infinity,blocked=-Infinity
-  let drag=-Infinity,finished=-Infinity,busy=false
+  let drag=-Infinity,finished=-Infinity,busy=false,crawl=0
   function painted(now=performance.now()){
     finished=now
   }
@@ -31,16 +31,25 @@ export function mobileResolution(quality,canvas=false){
     cursor=span=misses=overrun=0
     delayed=blocked=drag=finished=-Infinity
     busy=false
+    crawl=0
     last=now
     elapsed=frames=late=slow=steady=severe=0
   }
   function sample(now){
     const dt=now-last
     if(!(dt>0&&dt<250)){
-      // Resuming, rotating or restoring a tab begins a fresh window.
+      // Resuming, rotating or restoring a tab begins a fresh window. Three
+      // such gaps in a row are a device that cannot reach 4 fps, not a pause.
+      const gaps=dt>=250&&dt<1000?crawl+1:0
       reset(now)
+      if(gaps>=3&&level<scales.length-1){
+        level=scales.length-1
+        return scales[level]
+      }
+      crawl=gaps
       return
     }
+    crawl=0
     const expensive=busyDraw(now)
     last=now
     elapsed+=dt

@@ -37,6 +37,7 @@ Open [the local game](http://127.0.0.1:4180/). To play on a phone on the same tr
 | Run the fast test suite | `node tools/test.mjs` |
 | Watch the camera tests | `node tools/test.mjs --watch camera` |
 | Run every Node test in isolation | `node tools/test.mjs --isolated` |
+| Build the GitHub Pages site in `dist/` | `node tools/build.mjs` |
 
 The preview runs on this computer only. Open the [lobby](http://127.0.0.1:4181/) or jump straight into [Angela vs Arthur](http://127.0.0.1:4181/?hero=Angela&opponent=Arthur). Its default port gives it separate settings and history.
 

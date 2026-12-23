@@ -117,6 +117,7 @@ import {castTimer} from './charge-timer.js'
 import {unitBar,placeUnitBars,clearWave,towerLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,heroBounds,threatIcon,barHistory} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
+import {groundTexture} from './terrain-data.js'
 import {brushStatus,frameSight,inSight,visibleDouble} from './vision.js'
 import {bossName} from './river.js'
 import {landscape,terrainAssets,surface,groundAspect} from './terrain.js'
@@ -189,7 +190,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const winter=game.heroes.some(u=>u.hero.id===152)
   let renderer,drawShields
   try{renderer=new T.WebGLRenderer({canvas,antialias:quality!=='eco'})}catch{}
-  const adaptive=!game.replay&&matchMedia('(pointer:coarse)').matches&&
+  // Laptops with integrated graphics and dense screens miss frames for the
+  // same reason phones do, so the pointer type does not matter here.
+  const adaptive=!game.replay&&
     (!renderer||quality!=='eco'&&devicePixelRatio>1)?mobileResolution(quality,!renderer):null
   let renderScale=1
   const camera=renderer?new T.PerspectiveCamera(battleCamera.fov,1,.1,400):
@@ -217,7 +220,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>flowers=fx).catch(console.warn)
   towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
   const shadows=game.settings.shadows!==false&&quality!=='eco'
-  const terrain=renderer?surface(quality==='high'?'ground-hd':'ground'):
+  const terrain=renderer?surface(groundTexture(quality)):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows,arrivals,signal))
   // Overlap map downloads with the HUD and ground. Observe early failures
   // here, then propagate them through the same lineup retry path below.

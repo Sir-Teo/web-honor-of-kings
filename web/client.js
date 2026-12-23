@@ -8,6 +8,7 @@ import {lianPose,lianDurations} from './lian-po-timing.js'
 import {tremorEnd} from './lian-po.js'
 import {showPlayerRecord} from './player-record.js'
 import {chooseOpponent} from './practice-ui.js'
+import {warmMatch} from './warm-match.js'
 import {chargeWindow,chargeDuration,chargePose,excaliburContact,excaliburDuration,excaliburPose,whirl,seal} from './arthur-timing.js'
 import {banPick} from './ban-pick-ui.js'
 import {thunderDuration} from './devara-motion.js'
@@ -240,7 +241,8 @@ export function draft(ui,pick,library=false,setup,search=false){
     revision++;observer.disconnect();rosterObserver.disconnect();renderer?.setAnimationLoop(null)
     teamView?.dispose();releaseHero();lighting?.dispose();renderer?.dispose()
   }
-  root.querySelector('.back').onclick=()=>{stopSounds();dispose();home()}
+  let warming
+  root.querySelector('.back').onclick=()=>{warming?.abort();stopSounds();dispose();home()}
   const stage=root.querySelector('.stage'),bio=root.querySelector('.bio')
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-2,2,3,-.3,.1,50)
   camera.position.z=9
@@ -746,6 +748,8 @@ export function draft(ui,pick,library=false,setup,search=false){
         if(entry&&revision===token&&request===selection&&!reduced.matches)
           entrance=entrancePose(body,h.id,entry,performance.now())
       })
+      // Confirm keeps these downloads and joins them in progress.
+      if(!library||practice)warming??=warmMatch(settings.quality,!!renderer.isWebGLRenderer)
       return
     }catch(e){console.error(e)}
     if(revision===token)stage.setAttribute('aria-busy','false')

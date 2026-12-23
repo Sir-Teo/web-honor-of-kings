@@ -1,3 +1,4 @@
+import {warmMatch} from './warm-match.js'
 import * as T from './lib/three.module.min.js'
 import {animate,loadActor,motion} from './models.js'
 import {lightBody,shadowStage} from './lighting.js'
@@ -21,6 +22,7 @@ export function banPickStage(stage,settings){
     renderer=canvasStage(quality,settings.shadows)
   }
   const shadow=renderer.isWebGLRenderer&&settings.shadows?shadowStage(scene,renderer,quality,true):null
+  warmMatch(quality,!!renderer.isWebGLRenderer)
   const canvas=renderer.domElement
   const portrait=new Image()
   portrait.alt=''

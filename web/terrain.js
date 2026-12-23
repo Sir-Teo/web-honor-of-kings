@@ -1,12 +1,11 @@
 import {riverSurface} from './river-surface.js'
 import {terrainCulling} from './terrain-culling.js'
-import {loadTerrain} from './terrain-data.js'
+import {loadTerrain,materialKeys,terrainFolder as folder} from './terrain-data.js'
 import {brush} from './vision.js'
 import {groundAspect} from './battle-projection.js'
 import {maskPixels,ditherPixels} from './assets/terrain/grass-mask.js'
 import * as T from './lib/three.module.min.js'
 
-const folder='./assets/terrain/'
 const windDisplacement={grass:1,tree:.5,canopy:.5}
 // Ground distances and elevated vertices use the same camera basis in
 // WebGL, Canvas, the aim inset and the offline terrain/shadow bake.
@@ -237,11 +236,8 @@ export function terrainAssets(quality,signal){
     quality==='high'&&canopyData(signal).catch(()=>null),
     layout.then(async batches=>{
       signal?.throwIfAborted()
-      // Choose exactly one texture per material without waiting for the mesh.
-      if(quality==='eco')for(const batch of batches)if(batch.low)batch.key=batch.low
-      const keys=new Set(batches.map(b=>b.key))
-      keys.delete('ground')
-      return Promise.all(Array.from(keys,async key=>[key,await surface(key)]))
+      // Start on the textures without waiting for the mesh.
+      return Promise.all(Array.from(materialKeys(batches,quality),async key=>[key,await surface(key)]))
     })
   ])
 }

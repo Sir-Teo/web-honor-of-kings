@@ -18,6 +18,8 @@ async function measure(browser,packed,format){
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(({packed,format,plain})=>{
       performance.setResourceTimingBufferSize(6000)
+      // Data Saver keeps map downloads out of hero selection.
+      Object.defineProperty(navigator,'connection',{value:{saveData:true}})
       let seed=63
       Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
       const original=window.fetch.bind(window)

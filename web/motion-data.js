@@ -40,8 +40,12 @@ export function unpackMotion(bytes){
 export async function loadMotion(url){
   const response=await fetch(url,{headers:{Accept:motionType+', application/json;q=0.9'}})
   if(!response.ok)throw Error('Missing animation '+url)
-  if(response.headers.get('content-type')!==motionType)return response.json()
-  return unpackMotion(new Uint8Array(await response.arrayBuffer()))
+  const bytes=new Uint8Array(await response.arrayBuffer())
+  // The Pages build stores packed clips under the original JSON names. A
+  // static host cannot label them, but their header opens with an array
+  // and an exported clip is always an object.
+  if(response.headers.get('content-type')===motionType||bytes[0]===91)return unpackMotion(bytes)
+  return JSON.parse(new TextDecoder().decode(bytes))
 }
 
 // The actor cache survives match changes. Store constant channels just once

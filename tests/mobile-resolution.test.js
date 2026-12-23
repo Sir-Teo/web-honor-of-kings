@@ -344,3 +344,16 @@ test('WebGL keeps detail for one hitch, steady 30 fps, expired lag and a fresh v
   assert.equal(trial(Array(8).fill(1000/30),60),undefined)
   assert.equal(trial([60,60,60,60,60,60,60,300],60),undefined)
 })
+
+test('a device below 4 fps drops to the lowest detail while separate suspensions never do',()=>{
+  for(const canvas of [false,true]){
+    assert.deepEqual(display('standard',canvas)(8,400),[2/3])
+    assert.deepEqual(display('high',canvas)(3,250),[.75])
+    const paused=display('standard',canvas)
+    for(let i=0;i<6;i++){
+      assert.deepEqual(paused(2,400),[])
+      assert.deepEqual(paused(1,16),[])
+    }
+    assert.deepEqual(display('standard',canvas)(8,5000),[])
+  }
+})

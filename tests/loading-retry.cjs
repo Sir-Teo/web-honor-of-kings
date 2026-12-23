@@ -8,6 +8,8 @@ async function run(){
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(12000)
+      // Data Saver leaves the first map request to the match itself.
+      await p.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       if(practice){

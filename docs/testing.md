@@ -244,6 +244,14 @@ The WebGL client requests `scene.bin` in a [lossless transfer format](rendering.
 
 With the local server running, use `node tests/motion-transfer.cjs` in Chrome on an idle machine. It starts six fresh sessions with the same draft at 844 × 390, 40 Mbps down and 4 ms latency. It measures the time from confirming a hero to the first match clock. The default run measures animation bytes. Use `TERRAIN=1 node tests/motion-transfer.cjs` to compare the original and packed terrain instead. Each run requires identical resource paths and a smaller transfer. Compare the median load times on the same device.
 
+The map and match code start downloading while the player picks a hero, in 5v5, Practice and Draft. Browsers with Data Saver enabled wait for Confirm.
+
+### Static build
+
+Run `node tools/build.mjs` to write the GitHub Pages site to `dist/`, or pass another folder. It downloads esbuild with `npx` on first use. Set `ESBUILD` to use an installed binary. The tool replaces the output of an earlier build, keeps a `.git` folder and refuses any other folder that already has files.
+
+The build splits the scripts so the lobby loads on its own, combines the stylesheets and stores the map and animations in the packed formats that `server.js` negotiates. A service worker keeps assets between visits. It checks each file against the hash in `manifest.json` before storing it and drops files that a new deployment replaced. Serve the folder over HTTPS or from localhost to include the worker. Run `node --test tests/pages-build.test.js` to check the packing and the cache.
+
 ## Live performance
 
 To measure startup, use a fresh browser profile and record requests up to the appearance of `#play`. `main.js` starts the lobby. Hero selection, history, equipment and settings load on first use. The touch editor and its effects wait until you open **Customize touch layout**, even when starting a match with a saved layout. Measure the first visit to each screen separately. When testing shortcuts or counting elements, wait for the destination, such as `.roster`, after choosing a mode. `tests/lobby-loading.cjs` delays the actual modules and checks that an abandoned load cannot replace another screen.

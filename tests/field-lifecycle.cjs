@@ -8,6 +8,8 @@ async function run(){
     for(const asset of ['terrain/ground.webp','warrior0.json','terrain/scene.bin']){
       const page=await browser.newPage({viewport:{width:980,height:580}})
       page.setDefaultTimeout(15000)
+      // Count only the match's own map requests, not hero selection's.
+      await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true}}))
       const errors=[]
       page.on('pageerror',err=>errors.push(err.message))
       page.on('console',msg=>{if(msg.type()==='error'&&/ReferenceError|TypeError/.test(msg.text()))errors.push(msg.text())})
