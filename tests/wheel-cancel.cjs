@@ -57,6 +57,26 @@ async function run(){
     await p.waitForSelector('.gestureTarget.active')
     await p.mouse.up()
     assert.match(await p.innerText('.gestureHint'),/Canceled/)
+    // The practice wheel must agree with combat at the edge of Cancel.
+    // End half a pixel outside the last reported touch after the dwell.
+    await p.evaluate(async()=>{
+      const {cancelRadius}=await import('./skill-wheel.js')
+      const r=document.querySelector('.gestureTarget').getBoundingClientRect()
+      const x=r.left+r.width/2-cancelRadius(r.width),y=r.top+r.height/2
+      const skill=document.querySelector('.gestureSkill')
+      skill.addEventListener('pointerdown',()=>{
+        for(const [type,offset] of [['pointermove',.25],['pointerup',-.25]]){
+          skill.addEventListener(type,e=>Object.defineProperties(e,{
+            pointerType:{value:'touch'},clientX:{value:x+offset},clientY:{value:y}
+          }),{capture:true,once:true})
+        }
+      },{once:true})
+    })
+    await drag()
+    await time(296)
+    await p.waitForSelector('.gestureTarget.active')
+    await p.mouse.up()
+    assert.match(await p.innerText('.gestureHint'),/Canceled/)
     await p.tap('form.settings .gold')
     assert.equal((await saved()).cancelDelay,99)
     await p.reload()

@@ -3,10 +3,12 @@ const assert=require('node:assert/strict')
 async function main(){
   const browser=await launch()
   const layouts=[[1280,720,false]]
-  if(browser.browserType().name()==='chromium')layouts.push([740,320,true],[320,568,true])
+  if(browser.browserType().name()==='chromium')
+    layouts.push([740,320,true],[540,390,true],[390,320,true],[320,568,true],[390,844,true],
+      [390,540,true],[600,640,true],[1024,1366,true])
   try{
     for(const [width,height,hasTouch] of layouts){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch,isMobile:hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -15,6 +17,12 @@ async function main(){
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Daji")')
+      if(height===540||height===640||height===1366)await p.evaluate(()=>{
+        const s=document.documentElement.style
+        s.setProperty('--safe-insets','8px 16px 16px 16px')
+        s.setProperty('--safe-width','calc(100vw - 32px)')
+        s.setProperty('--safe-height','calc(100dvh - 24px)')
+      })
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -133,6 +141,53 @@ async function main(){
         await p.waitForSelector(selector+'.chosen')
       }
       const release=()=>hasTouch?touch('touchEnd'):p.keyboard.up('q')
+      if(hasTouch){
+        // An objective can replace the signals while a skill is held.
+        // A slight adjustment must keep aiming at the original enemy.
+        await p.evaluate(()=>{
+          g.heroes[6].x=53
+          Object.assign(g.player,{azure:g.time+30,crimson:g.time+30})
+          g.notice('Defend Mid Lane high ground tower')
+        })
+        await p.waitForSelector('#buffs .azure')
+        await p.waitForSelector(arrive)
+        await begin()
+        await aim(arrive)
+        const socket=await center(arrive)
+        const anchors=()=>p.evaluate(()=>[...document.querySelectorAll(
+          '#portraits button,#cancelCast,#buffs .azure img,#status>span'
+        )].map(el=>{
+          const {x,y,width,height}=el.getBoundingClientRect()
+          return [x,y,width,height]
+        }))
+        const home=await anchors()
+        for(const [panel,offset] of [['portal',2],['summon',-2],['none',1]]){
+          await p.evaluate(panel=>{
+            g.portal.owner=panel==='portal'?g.player:null
+            g.player.summonUntil=panel==='summon'?g.time+30:0
+          },panel)
+          await p.waitForSelector(panel==='none'?'#directSignals button':'#'+panel)
+          assert.deepEqual(await anchors(),home,width+' moving controls during '+panel)
+          await touch('touchMove',{x:socket.x+offset,y:socket.y+1})
+          await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+          assert.ok(await p.evaluate(()=>g.input.castTarget===g.heroes[6]))
+          assert.ok(await p.evaluate(()=>[...document.querySelectorAll(
+            '#portraits button,#buffs [data-effect],#summon button,#portal,#allies button'
+          )].every(b=>{
+            const r=b.getBoundingClientRect()
+            if(!r.width)return true
+            if(!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return false
+            if(!b.matches('#portraits button'))return true
+            return [...document.querySelectorAll('#summon button,#portal')].every(o=>{
+              const s=o.getBoundingClientRect()
+              return !s.width||s.left>=r.right||s.right<=r.left||s.top>=r.bottom||s.bottom<=r.top
+            })
+          })),width+' covered target or effect during '+panel)
+        }
+        await touch('touchCancel')
+        await p.evaluate(()=>{g.heroes[6].x=85})
+        await p.waitForSelector(arrive,{state:'hidden'})
+      }
       const rejected=async()=>{
         await p.waitForFunction(()=>g.input.castError==='Target unavailable'&&!g.input.castTarget)
         await release()
@@ -184,6 +239,12 @@ async function main(){
         await p.evaluate(()=>{g.heroes[5].x=52})
         await p.waitForSelector(first)
         assert.deepEqual(await center(first),pos)
+        // Some devices round the lift independently of the last move.
+        if(width<height)await p.evaluate(()=>{
+          window.addEventListener('pointerup',e=>{
+            Object.defineProperty(e,'clientX',{value:e.clientX+.5})
+          },{capture:true,once:true})
+        })
         await release()
         assert.ok(await p.evaluate(()=>!!g.input.bufferedSkill?.aim&&!g.input.bufferedSkill.portrait))
       }

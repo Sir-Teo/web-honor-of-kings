@@ -1,7 +1,7 @@
-module.exports=async function holdJoystick(page,dx,dy){
-  const b=await page.locator('#stick').boundingBox()
+module.exports=async function holdControl(page,dx,dy,selector='#stick'){
+  const b=await page.locator(selector).boundingBox()
   const x=b.x+b.width/2,y=b.y+b.height/2
-  // WebKit has no held touch gesture in Playwright. Drag its stick by pointer.
+  // WebKit has no held touch gesture in Playwright. Drag the control by pointer.
   if(page.context().browser().browserType().name()==='webkit'){
     // Keep the touch HUD active when the emulated drag starts. A
     // genuine mouse event would switch to desktop and hide the stick.

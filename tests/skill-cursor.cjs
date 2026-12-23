@@ -39,6 +39,9 @@ async function run(){
       const box=await skill.boundingBox()
       const center=b=>({x:b.x+b.width/2,y:b.y+b.height/2,id:1})
       const start=center(box)
+      if(touch)await skill.evaluate(button=>{
+        button.addEventListener('pointerdown',e=>window.castId=e.pointerId,{once:true})
+      })
       const down=async()=>{
         if(touch)await finger('touchStart',start)
         else{await page.mouse.move(start.x,start.y);await page.mouse.down()}
@@ -66,11 +69,20 @@ async function run(){
             overlaps.push(el.outerHTML.slice(0,100))
         }
         const overlaps=[]
+        const targets=[...document.querySelectorAll('#portraits button')]
+        const slots=targets.map(b=>b.getBoundingClientRect())
         for(const el of document.querySelectorAll('#directSignals button,#score,#pause,#portraits button,#buffs [data-effect]'))check(a,el)
         for(const panel of document.querySelectorAll('#summon,#portal')){
           panel.hidden=false
           const c=document.querySelector('#cancelCast').getBoundingClientRect()
           check(c,panel)
+          if(!document.querySelector('.desktop')){
+            if(a.x!==c.x||a.y!==c.y)overlaps.push('Cancel moved for '+panel.id)
+            targets.forEach((b,i)=>{
+              const r=b.getBoundingClientRect()
+              if(r.x!==slots[i].x||r.y!==slots[i].y||r.width!==slots[i].width)overlaps.push('Target moved for '+panel.id)
+            })
+          }
           for(const button of document.querySelectorAll('#portraits button')){
             const r=button.getBoundingClientRect()
             check(r,panel)
@@ -83,6 +95,32 @@ async function run(){
       })
       assert.deepEqual(collisions,[])
       if(touch){
+        // A burst of moves should reuse the circle already on screen.
+        // Free aiming stays outside all five measured portrait circles.
+        const reads=await skill.evaluate(button=>{
+          const cancel=document.querySelector('#cancelCast'),summon=document.querySelector('#summon')
+          const measure=cancel.getBoundingClientRect.bind(cancel)
+          let count=0,hits=0
+          const hit=document.elementFromPoint.bind(document)
+          document.elementFromPoint=(x,y)=>{hits++;return hit(x,y)}
+          cancel.getBoundingClientRect=()=>{count++;return measure()}
+          const drag=x=>button.dispatchEvent(new PointerEvent('pointermove',{
+            pointerId:castId,pointerType:'touch',clientX:x,clientY:innerHeight*.6
+          }))
+          const samples=[]
+          for(let i=0;i<30;i++)drag(innerWidth*.45+i)
+          samples.push(count)
+          for(const hidden of [false,true]){
+            summon.hidden=hidden
+            drag(innerWidth*.4)
+            drag(innerWidth*.42)
+            samples.push(count)
+          }
+          delete cancel.getBoundingClientRect
+          delete document.elementFromPoint
+          return {samples,hits}
+        })
+        assert.deepEqual(reads,{samples:[0,0,0],hits:0})
         const wheel=await page.locator('#skillWheel').boundingBox()
         const thumb=await page.locator('#skillWheel img').boundingBox()
         assert.ok(Math.abs(thumb.width-wheel.width*71/210)<.1)

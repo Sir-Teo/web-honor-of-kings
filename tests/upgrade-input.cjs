@@ -1,0 +1,140 @@
+// Keep the real touch dispatcher and combat clock, with control over how
+// many simulation ticks elapse between a lift and its compatibility click.
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+async function main(){
+  const browser=await launchChrome()
+  try{
+    for(const [width,height] of [[740,320],[390,844],[320,568]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
+      const errors=[]
+      p.setDefaultTimeout(10000)
+      p.on('pageerror',e=>errors.push(e.message))
+      const client=await p.context().newCDPSession(p)
+      const send=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const center=async(selector,id)=>{
+        const {x,y,width,height}=await p.locator(selector).boundingBox()
+        return {x:x+width/2,y:y+height/2,id}
+      }
+      await p.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.draw){
+            ${require('./virtual-input.cjs')}
+            window.g=g
+            window.u=p
+            g.wave=Infinity
+            g.bot=g.defend=()=>{}
+            g.settings.autoBuy=g.settings.autoAttack=false
+            window.draw=n=>{frame(last+n*1000/tickRate);window.at=0}
+            window.reset=()=>{
+              draw(8)
+              Object.assign(p,{x:50,y:50,level:3,ranks:[1,1,0],points:1,autoAt:g.time+1})
+              draw(1)
+            }
+          }`)
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.tap('#play')
+      await p.tap('.roster button:has-text("Arthur")')
+      await p.tap('.confirm button')
+      await p.waitForFunction(()=>!!window.reset)
+      await p.evaluate(()=>reset())
+      await p.waitForSelector('.upgrade.s0')
+      const stick=await center('#stick',1),right={...stick,x:stick.x+32},plus=await center('.upgrade.s0',2)
+      const state=()=>p.evaluate(()=>[u.ranks,u.points,g.input.move.x,u.cd])
+      await send('touchStart',stick)
+      await send('touchMove',right)
+      await send('touchStart',right,plus)
+      await send('touchMove',right,{...plus,x:plus.x-40})
+      await send('touchMove',right,plus)
+      await send('touchEnd',plus)
+      assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
+
+      // The same swipe can arrive as one move ending back on the plus.
+      await send('touchStart',right,plus)
+      const back={...plus,x:plus.x+2}
+      await p.evaluate(([plus,back])=>{
+        window.moveHistory={upgrade:[[.2,{...plus,x:plus.x-40}],[.6,back]]}
+        window.at=.6
+      },[plus,back])
+      await send('touchMove',right,back)
+      await p.waitForFunction(()=>!moveHistory.upgrade)
+      await send('touchEnd',back)
+      assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
+
+      // Arthur prefers his second skill. A manual choice before tick three
+      // wins even when the click arrives at tick five. Ties go to the timer.
+      for(const at of [2,3,4]){
+        await p.evaluate(()=>reset())
+        await send('touchStart',right,plus)
+        await p.evaluate(at=>{
+          u.autoAt=(Math.round(g.time*30)+3)/30
+          window.at=at
+          window.addEventListener('pointerup',()=>{window.at=5},{capture:true,once:true})
+        },at)
+        await send('touchEnd',plus)
+        assert.deepEqual(await state(),[at<3?[2,1,0]:[1,2,0],0,1,[0,0,0]])
+      }
+
+      // Another upgrade and level-up can leave a plus in the same slot.
+      // The original finger must not spend a second point on a new rank.
+      await p.evaluate(()=>reset())
+      await send('touchStart',right,plus)
+      await p.evaluate(()=>{g.upgrade(u,0);Object.assign(u,{points:1,level:5});draw(1)})
+      await send('touchEnd',plus)
+      assert.deepEqual(await state(),[[2,1,0],1,1,[0,0,0]])
+      await send('touchEnd')
+
+      // A primary touch has a compatibility click. Two available ranks
+      // make a duplicate visible immediately, even before the next draw.
+      await p.evaluate(()=>{reset();Object.assign(u,{level:5,points:3});draw(1)})
+      await p.tap('.upgrade.s0')
+      assert.deepEqual(await state(),[[2,1,0],2,0,[0,0,0]])
+      await p.tap('.upgrade.s0')
+      assert.deepEqual(await state(),[[3,1,0],1,0,[0,0,0]])
+      // Gain a real level with two contacts down. A third finger can spend
+      // the point without committing the cast or taking the stick.
+      await p.evaluate(()=>{
+        reset()
+        Object.assign(u,{level:2,points:0,xp:0})
+        draw(1)
+      })
+      await p.waitForSelector('.upgrade.s0',{state:'hidden'})
+      const skill=await center('.spell.s1',2),aim={...skill,x:skill.x-26}
+      await send('touchStart',stick)
+      await send('touchMove',right)
+      await send('touchStart',right,skill)
+      await send('touchMove',right,aim)
+      await p.waitForSelector('#skillWheel')
+      await p.evaluate(()=>draw(1))
+      assert.ok(await p.evaluate(()=>g.input.aiming))
+      await p.evaluate(()=>{u.xp=170;draw(1)})
+      await p.waitForSelector('.upgrade.s0')
+      // A compatibility click landing on the newly visible plus has no
+      // matching press. Only an intentional new contact can use it.
+      await p.locator('.upgrade.s0').dispatchEvent('click',{detail:1})
+      assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
+      const learn=await center('.upgrade.s0',3)
+      await send('touchStart',right,aim,learn)
+      // The toolbar can move the plus while two other fingers steer
+      // and aim. The rank still belongs to the button pressed.
+      await p.setViewportSize({width,height:height+64})
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+      const held=await center('.upgrade.s0',3)
+      assert.ok(Math.hypot(held.x-learn.x,held.y-learn.y)<.1,'upgrade moved under the finger')
+      await send('touchEnd',learn)
+      assert.deepEqual(await state(),[[2,1,0],0,1,[0,0,0]])
+      assert.ok(await p.locator('.upgrade.s0').evaluate(el=>!el.style.position))
+      assert.ok(await p.evaluate(()=>g.input.aiming&&!document.querySelector('#skillWheel').hidden))
+      await send('touchEnd',aim)
+      assert.ok(await p.evaluate(()=>u.whirlUntil>g.time&&!g.input.aiming&&g.input.move.x>.9))
+      await send('touchEnd')
+      assert.deepEqual(errors,[])
+      console.log(width,height,'upgrade deadline, drag cancellation, rank changes and upgrades while aiming passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

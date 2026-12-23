@@ -48,6 +48,16 @@ test('Vortex Brand bounces once per enemy and rewards only a completed return',(
   assert.equal(u.brandRate,.3)
   assert.equal(hits.length,2)
 })
+test('a returned Vortex Brand is usable exactly 4.9 seconds after a rank-six cast',()=>{
+  const {g,u,advance}=arena()
+  g.time=.4
+  assert.ok(g.cast(u,0,east))
+  advance(292)
+  assert.equal(g.cast(u,0,east),false)
+  advance(2)
+  assert.equal(g.time,5.3)
+  assert.ok(g.cast(u,0,east))
+})
 test('A missed Vortex Brand grants no refund, heal or speed',()=>{
   const {g,u,advance}=arena()
   u.hp-=1000

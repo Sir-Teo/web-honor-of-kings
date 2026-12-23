@@ -20,6 +20,7 @@ export function splitArrow(body){
   const held=[],other=[]
   for(const j of indices)(arrow.has(j)?held:other).push(j)
   geometry.setIndex(other.concat(held))
+  body.weaponRange=geometry.drawRange
 
   // Atk2 sends the modeled arrow a fixed distance. Once the weapon fires,
   // the game's projectile follows the actual target instead. The next arrow

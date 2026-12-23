@@ -3,6 +3,8 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('../tests/launch-browser.cjs')
 const mobile=process.env.MOBILE==='1'
+const rate=mobile?Number(process.env.CPU_RATE??4):1
+assert.ok(Number.isFinite(rate)&&rate>=1,'CPU_RATE must be at least 1')
 
 async function measure(browser,canvas,seed){
   const page=await browser.newPage(mobile?
@@ -21,7 +23,7 @@ async function measure(browser,canvas,seed){
     await page.evaluate(async canvas=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
       let game,now,lineup,draws=0,frame=0
-      const samples=[],intervals=[]
+      const samples=[],intervals=[],steps=[],between=[]
       let previous
       Match.prototype.tick=function(dt){
         game=this
@@ -55,16 +57,19 @@ async function measure(browser,canvas,seed){
           game.playerActions=dt=>game.bot(game.player,dt)
         }
         if(frame===50)draws=0
-        const start=performance.now()
+        const before=game.time,start=performance.now()
         callback(now+=1000/60)
         if(frame++>=50){
-          samples.push(performance.now()-start)
+          const ms=performance.now()-start
+          samples.push(ms)
+          if(game.time===before)between.push(ms)
+          else steps.push(ms)
           intervals.push(t-previous)
         }
         previous=t
         if(samples.length===240){
           const world=document.querySelector('#world')
-          window.fightResult={...lineup,draws,samples:samples.slice(),intervals:intervals.slice(),
+          window.fightResult={...lineup,draws,steps:steps.slice(),between:between.slice(),samples:samples.slice(),intervals:intervals.slice(),
             time:game.time,hp:game.player.hp,pixels:world.width*world.height}
         }
       })
@@ -73,19 +78,21 @@ async function measure(browser,canvas,seed){
       await page.tap('.confirm button')
       await page.locator('#score b').first().waitFor()
       const session=await page.context().newCDPSession(page)
-      await session.send('Emulation.setCPUThrottlingRate',{rate:4})
+      await session.send('Emulation.setCPUThrottlingRate',{rate})
     }else await page.click('.confirm button')
     await page.waitForFunction(()=>window.fightResult,undefined,{timeout:90000})
-    const {samples,intervals,draws,ids,minions,time,hp,pixels}=await page.evaluate(()=>window.fightResult)
+    const {samples,intervals,steps,between,draws,ids,minions,time,hp,pixels}=await page.evaluate(()=>window.fightResult)
     assert.deepEqual(errors,[])
     assert.ok(ids.length===10&&minions>0)
     assert.equal(draws>0,!canvas,'Unexpected renderer')
     samples.sort((a,b)=>a-b)
     const round=n=>Number(n.toFixed(2)),mid=samples.length/2
+    const mean=values=>values.length?round(values.reduce((a,b)=>a+b,0)/values.length):null
     return {renderer:canvas?'Canvas':'WebGL',seed,minions,heroes:ids.join(' '),time,hp:round(hp),
-      ...(mobile?{'world pixels':canvas?null:pixels,'intervals over 25ms':intervals.filter(v=>v>25).length}:{}),
+      ...(mobile?{'CPU slowdown':rate,'world pixels':canvas?null:pixels,'intervals over 25ms':intervals.filter(v=>v>25).length}:{}),
       'draws/frame':canvas?null:round(draws/samples.length),
-      'mean ms':round(samples.reduce((a,b)=>a+b,0)/samples.length),
+      'step frames':steps.length,'step mean ms':mean(steps),'between steps mean ms':mean(between),
+      'mean ms':mean(samples),
       'median ms':round((samples[mid-1]+samples[mid])/2),'p95 ms':round(samples[Math.ceil(samples.length*.95)-1])}
   }finally{await page.close()}
 }

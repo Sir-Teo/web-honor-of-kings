@@ -1,15 +1,16 @@
+import {holdControl,releaseControl} from './touch-layout.js'
+import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,signalChoices,reports} from './signals.js'
 
 const commandArt=type=>'assets/'+(type==='caution'||reports.some(c=>c[0]===type)?'signal-':'ping-')+type+'.png'
 const pages=[commands.slice(0,3),[...reports,commands[3]]]
 
-function locationOn(el,x,y){
-  const b=el.getBoundingClientRect()
+function locationOn(el,x,y,b=el.getBoundingClientRect()){
   if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)
     return {x:100*(x-b.left)/b.width,y:100*(y-b.top)/b.height}
 }
 
-export function signalPanel(root,g,view,clear,signal,walkMap){
+export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
   const mini=root.querySelector('#mini')
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
@@ -125,20 +126,35 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
     if(!press)return
     press.button.classList.remove('aimingCall','dragCall')
     press=null
+    releaseControl(target)
     target.hidden=true
     swapHint.hidden=true
   }
+  function pin(){
+    if(press?.box&&!target.style.position)holdControl(target,press.box)
+    if(finger?.box&&!quick.style.position){
+      holdControl(quick,finger.box)
+      quick.style.height='auto' // The preview caption can wrap.
+    }
+  }
+  // A drag onto the map cannot turn back into a tap or page swipe.
+  // Include every sample, but only draw the final preview.
+  function directMotion(e){
+    const dx=Math.abs(e.clientX-press.x)
+    if(dx>=18)press.map=true
+    if(Math.hypot(dx,e.clientY-press.y)>=10)press.moved=true
+  }
   function trackDirect(e){
     if(!press||e.pointerId!==press.id)return
-    const {x,y,button}=press
+    const {y,button}=press
     if(target.hidden){
-      const dx=Math.abs(x-e.clientX),dy=Math.abs(y-e.clientY)
-      if(!press.moved&&Math.hypot(dx,dy)<10)return g.player
-      press.moved=true
+      earlierMoves(e,directMotion)
+      directMotion(e)
+      if(!press.moved)return g.player
       // A vertical swipe stays on the button strip. Once the player has
       // reached out for the map, returning to the strip only cancels.
-      if(dx<18){
-        press.swap=dy>=24
+      if(!press.map){
+        press.swap=Math.abs(y-e.clientY)>=24
         swapHint.textContent=press.swap?(page?'Attack · Retreat · Assemble':'Enemy missing · On my way · Caution'):'Release to cancel'
         swapHint.hidden=false
         return
@@ -149,8 +165,9 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
       button.classList.add('dragCall')
       marker.style.backgroundImage='url('+button.firstElementChild.src+')'
       syncMap()
+      press.box=board.getBoundingClientRect()
     }
-    const point=locationOn(board,e.clientX,e.clientY)
+    const point=locationOn(board,e.clientX,e.clientY,press.box)
     marker.hidden=!point
     if(point){
       marker.style.left=point.x+'%'
@@ -166,17 +183,6 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
       press={id:e.pointerId,x:e.clientX,y:e.clientY,button,name:pages[page][i][1]}
       button.setPointerCapture(e.pointerId)
       button.classList.add('aimingCall')
-    }
-    button.onpointermove=trackDirect
-    button.onpointerup=e=>{
-      if(press?.id!==e.pointerId)return
-      const point=trackDirect(e)
-      if(press.swap)setPage(1-page)
-      resetDirect()
-      if(point)send(button.dataset.ping,point)
-    }
-    button.onpointercancel=button.onlostpointercapture=e=>{
-      if(press?.id===e.pointerId)resetDirect()
     }
     button.onclick=e=>{if(!e.detail&&!press)send(button.dataset.ping,g.player)}
   })
@@ -200,26 +206,33 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
   const size=new ResizeObserver(fit)
   size.observe(direct)
   signal.addEventListener('abort',()=>size.disconnect(),{once:true})
-  // Capture only the finger that started on +. Opening the full map clears
-  // movement, so quick signals must go straight to the same command handler.
+  // A finger dragging from + can share the minimap with a scouting finger.
   const expand=root.querySelector('#expandMap'),quick=root.querySelector('#quickSignals')
   const options=quick.querySelectorAll('span'),caption=quick.querySelector('small')
   let finger,timer,touchPress
   function resetQuick(){
     clearTimeout(timer)
+    if(finger)mapLayout.release(finger.id)
+    releaseControl(quick)
     finger=null
     quick.hidden=true
   }
   function trackQuick(e){
     const x=e.clientX,y=e.clientY
-    if(Math.hypot(x-finger.x,y-finger.y)>9)finger.dragged=true
-    if(!finger.dragged&&quick.hidden)return
+    if(!finger.dragged&&firstOutside(e,finger.x,finger.y,9))finger.dragged=true
+    if(!finger.dragged&&quick.hidden&&e.timeStamp<finger.holdAt)return
     clearTimeout(timer)
     quick.hidden=false
-    const point=locationOn(mini,x,y)
+    // Read all four targets together when the row opens. Highlight changes
+    // and preview text should never force layout on the next pointer move.
+    if(!finger.box){
+      finger.box=quick.getBoundingClientRect()
+      finger.targets=Array.from(options,option=>option.getBoundingClientRect())
+    }
+    const point=locationOn(mini,x,y,mapLayout.box)
     let command
-    for(const option of options){
-      const over=!!locationOn(option,x,y)
+    for(const [i,option] of options.entries()){
+      const over=!!locationOn(option,x,y,finger.targets[i])
       option.classList.toggle('over',over)
       if(over)command=option.dataset.quick
     }
@@ -231,23 +244,32 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
   expand.onpointerdown=e=>{
     touchPress=e.pointerType==='touch'
     if(!touchPress||finger||press||!panel.hidden)return
-    finger={id:e.pointerId,x:e.clientX,y:e.clientY}
+    finger={id:e.pointerId,x:e.clientX,y:e.clientY,holdAt:e.timeStamp+180}
+    mapLayout.hold(e.pointerId)
     expand.setPointerCapture(e.pointerId)
-    timer=setTimeout(()=>{quick.hidden=false;trackQuick(e)},180)
+    timer=setTimeout(()=>{quick.hidden=false;trackQuick(e)},Math.max(0,finger.holdAt-performance.now()))
   }
-  expand.onpointermove=e=>{
-    if(finger?.id===e.pointerId)trackQuick(e)
-  }
-  expand.onpointerup=e=>{
+  // A toolbar can move the original button away from the captured
+  // pointer. Keep tracking the same finger across the whole field.
+  function finishSignal(e){
+    if(press?.id===e.pointerId){
+      if(e.type!=='pointerup')return resetDirect()
+      const {button}=press
+      const point=trackDirect(e)
+      if(press.swap)setPage(1-page)
+      resetDirect()
+      if(point)send(button.dataset.ping,point)
+      return
+    }
     if(finger?.id!==e.pointerId)return
-    const target=trackQuick(e),tap=!finger.dragged&&quick.hidden
+    if(e.type!=='pointerup')return resetQuick()
+    const target=trackQuick(e),tap=!finger.dragged&&e.timeStamp<finger.holdAt
     resetQuick()
     if(target)send(...target)
     else if(tap)toggle()
   }
-  expand.onlostpointercapture=expand.onpointercancel=e=>{
-    if(finger?.id===e.pointerId)resetQuick()
-  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])
+    root.addEventListener(type,finishSignal,{capture:true,signal})
   expand.onclick=e=>{
     if(!touchPress||!e.detail)toggle()
   }
@@ -286,7 +308,9 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
   }
   root.addEventListener('pointermove',e=>{
     if(e.pointerType==='mouse')pointer=[e.clientX,e.clientY]
-  },{signal})
+    else if(finger?.id===e.pointerId)trackQuick(e)
+    else if(press?.id===e.pointerId)trackDirect(e)
+  },{capture:true,signal})
   root.addEventListener('pointerleave',()=>pointer=null,{signal})
   function key(k,shift=false){
     if(k==='escape'&&press){resetDirect();return true}
@@ -310,5 +334,5 @@ export function signalPanel(root,g,view,clear,signal,walkMap){
     send(command[0],point||g.player)
     return true
   }
-  return {draw,syncMap,close,key,fit,get open(){return !panel.hidden||!target.hidden}}
+  return {draw,syncMap,close,key,fit,pin,get open(){return !panel.hidden||!target.hidden}}
 }

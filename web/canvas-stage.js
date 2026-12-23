@@ -4,7 +4,7 @@ import {canvasShadow} from './canvas-shadow.js'
 
 // Hero Selection and Heroes use the same orthographic camera, posed scene
 // and preview clock on both rendering paths.
-export function canvasStage(quality,shadows=false){
+export function canvasStage(quality,shadows=false,staticLayers){
   const domElement=document.createElement('canvas')
   const context=domElement.getContext('2d')
   const matrix=new Matrix4(),vertices=new WeakMap()
@@ -14,7 +14,7 @@ export function canvasStage(quality,shadows=false){
   const low=quality==='eco'
   const outlines=[]
   let shadow=!low&&shadows&&canvasShadow()
-  let depth,request,heights,lightContext,clean=false
+  let depth,request,heights,lightContext,cachedPixels,clean=false
   // Preview renderers pass Three's updateStyle flag as the third argument.
   function setSize(w,h,_updateStyle,resolution=1){
     if(!(w>0&&h>0))return
@@ -24,6 +24,7 @@ export function canvasStage(quality,shadows=false){
     domElement.width=frame.width=width
     domElement.height=frame.height=height
     frame.image=context.createImageData(width,height)
+    cachedPixels=null
     depth=new Float32Array(width*height)
   }
   function render(scene,camera,composite,crop=false,output=context,writeDepth){
@@ -113,7 +114,10 @@ export function canvasStage(quality,shadows=false){
         const target=additive?lightContext:context
         if(target.canvas.width!==frame.width)target.canvas.width=frame.width
         if(target.canvas.height!==frame.height)target.canvas.height=frame.height
-        target.putImageData(frame.image,0,0,left,top,w,h)
+        // Scaling can blend a neighboring texel into a cropped effect.
+        // Include one transparent pixel from the cleared buffer on every
+        // side to keep the previous spell out of the new edge.
+        target.putImageData(frame.image,0,0,left-1,top-1,w+2,h+2)
         composite(target.canvas,additive,left,top,w,h)
         // Clear only the previous layer. Preserve depth for the next one.
         const pixels=frame.image.data,stride=frame.width*4
@@ -125,7 +129,18 @@ export function canvasStage(quality,shadows=false){
       output.putImageData(frame.image,0,0)
       composite?.(domElement,additive)
     }
-    for(const mesh of overlays){
+    // A fixed-camera stamp can reuse its first transparent layers. Keep
+    // the original RGBA bytes so later light adds with identical rounding.
+    // These layers never write depth. Other scenes can share the canvas.
+    const fixed=staticLayers&&!composite&&!floor&&!depthReady&&
+      staticLayers.every((mesh,i)=>mesh===overlays[i]&&!mesh.material.depthWrite)?staticLayers.length:0
+    if(fixed&&cachedPixels)frame.image.data.set(cachedPixels)
+    else if(fixed){
+      for(let i=0;i<fixed;i++)draw(overlays[i])
+      cachedPixels=frame.image.data.slice()
+    }
+    for(let i=fixed;i<overlays.length;i++){
+      const mesh=overlays[i]
       const light=mesh.material.blending===AdditiveBlending
       if(composite&&light!==additive){
         flush()
@@ -155,7 +170,7 @@ export function canvasStage(quality,shadows=false){
     setAnimationLoop(null)
     billboard.geometry.dispose()
     billboard.material=null
-    shadow=heights=depth=frame.image=null
+    shadow=heights=depth=frame.image=cachedPixels=null
     if(lightContext)lightContext.canvas.width=lightContext.canvas.height=0
     lightContext=null
     domElement.width=domElement.height=0

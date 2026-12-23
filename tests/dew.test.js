@@ -37,6 +37,26 @@ test('Dew snapshots level and bonus health, but healing reduction applies per pu
   assert.equal(d.ready,210)
 })
 
+test('Dew regrowth and both healing effects end on the exact pickup tick phase',()=>{
+  for(let tick=1800;tick<1830;tick++){
+    const {g,p,a,d}=lane()
+    gem(p)
+    g.time=tick/30
+    g.collectDew()
+    const regrow=tick+75*30
+    assert.equal(d.ready,regrow/30)
+    assert.equal(p.dewUntil,(tick+5*30)/30)
+    assert.equal(a.sharedDewUntil,p.dewUntil)
+    const healed=p.hp
+    g.time=(regrow-1)/30
+    g.collectDew()
+    assert.equal(p.hp,healed)
+    g.time=regrow/30
+    g.collectDew()
+    assert.ok(p.hp>healed)
+  }
+})
+
 test('roaming collector gives one nearby injured teammate an independent 60% recovery',()=>{
   const {g,p,a,enemy,finish}=lane()
   gem(p)

@@ -4,7 +4,7 @@ const launch=require('./launch-browser.cjs')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,touch] of [[1280,720,false],[568,320,true],[320,568,true],[844,390,true],[390,844,true]]){
+    for(const [width,height,touch] of [[1280,720,false],[568,320,true],[320,568,true],[844,390,true],[390,844,true],[320,260,true],[390,420,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       p.setDefaultTimeout(12000)
       const errors=[]
@@ -23,7 +23,8 @@ async function run(){
         const {indexOf}=await import('./equipment.js')
         const [me,,dead,,,enemy,marked]=g.heroes
         g.score=[25,21]
-        Object.assign(me,{level:15,kills:10,deaths:11,assists:12,bag:[0,1,2,3,4,indexOf(1239)],gold:11700,moonReady:g.time+60})
+        Object.assign(me,{level:15,kills:10,deaths:11,assists:12,bag:[0,1,2,3,4,indexOf(1239)],gold:101000,moonReady:g.time+60})
+        Object.assign(enemy,{kills:108,deaths:118,assists:128})
         enemy.bag=[indexOf(1239)]
         enemy.moonReady=g.time+40
         me.ranks[2]=1;me.cd[2]=g.time+17;me.commonReady=g.time+55
@@ -73,11 +74,23 @@ async function run(){
       await p.waitForFunction(t=>g.time>t+.35,initial[0])
       if(cdp||!touch)assert.ok(await p.evaluate(x=>g.input.move.x>.9&&g.player.x>x,initial[1]))
       if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/live-')+width+'.jpg'})
-      const fits=async()=>assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#liveScore header,#liveScore footer,.liveHero,.liveStats strong,.liveStats span,.liveSlots b,.liveValues span')].filter(el=>{
-        const b=el.getBoundingClientRect()
-        return b.left<0||b.top<0||b.right>innerWidth+.5||b.bottom>innerHeight+.5||el.scrollWidth>el.clientWidth+1
-      }).map(el=>[el.className,el.textContent,el.scrollWidth,el.clientWidth])),[])
-      await fits()
+      const fits=async()=>assert.deepEqual(await p.evaluate(()=>{
+        const layer=document.querySelector('#liveScore'),safe=layer.getBoundingClientRect()
+        return [...layer.querySelectorAll('header,footer,.liveHero,.liveStats strong,.liveStats span,.liveSlots b,.liveValues span')].filter(el=>{
+          const b=el.getBoundingClientRect()
+          if(!b.width)return false
+          const row=el.closest('.liveHero')?.getBoundingClientRect()||safe
+          return b.left<safe.left-.5||b.top<row.top-.5||b.right>safe.right+.5||b.bottom>row.bottom+.5||
+            b.top<safe.top-.5||b.bottom>safe.bottom+.5||el.scrollWidth>el.clientWidth+1
+        }).map(el=>[el.className,el.textContent,el.scrollWidth,el.clientWidth])
+      }),[])
+      async function compact(){
+        const size=await p.locator('.liveYou strong').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+        assert.ok(size>=(width===320?9.5:12),'Hero name too small at '+width+' × '+height)
+        await fits()
+      }
+      if(height===260||height===420)await compact()
+      else await fits()
       const compare=async show=>{
         const y=score.y+(show?56:0)
         if(cdp)await send('touchMove',right,{...score,y})
@@ -88,6 +101,20 @@ async function run(){
       }
       await compare(true)
       await fits()
+      // The screen is still landscape, but side cutouts leave a nearly
+      // square safe area. The held preview must reflow without a new tap.
+      if(width===568){
+        const inset=px=>p.evaluate(px=>{
+          document.documentElement.style.setProperty('--safe-insets','0 '+px+'px')
+        },px)
+        await inset(54)
+        await compact()
+        await compare(false)
+        await fits()
+        await compare(true)
+        await inset(0)
+        await fits()
+      }
       const report=()=>p.evaluate(async()=>{
         const {reportAttributes}=await import('./report-attributes.js')
         const names=['Max HP','Physical attack','Magic attack','Physical defense','Magic defense']

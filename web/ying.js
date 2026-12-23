@@ -1,4 +1,5 @@
 import {sampleCharge} from './charge-path.js'
+import {advanceTime} from './match-clock.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
@@ -54,7 +55,7 @@ export function spearPower(u,e,n,j,hp){
 export function spearAttack(g,u,target,speed){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
-  for(const i of [0,1])u.cd[i]=Math.max(t,u.cd[i]-1.5)
+  for(const i of [0,1])u.cd[i]=Math.max(t,advanceTime(u.cd[i],-1.5))
   const form=spearForms[n]
   u.busy=t+form.duration/speed
   u.action=form.action

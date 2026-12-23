@@ -1,5 +1,5 @@
 import {recastMode} from './recast.js'
-import {indicatorSlot,shape} from './aim.js'
+import {indicatorSlot,shape,targetedLeap} from './aim.js'
 import {controlLock} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
@@ -46,25 +46,28 @@ function eligible(g,u,i,until,follow){
 
 // Only a deliberate player release may queue. An unlearned, unaffordable
 // or cooling skill must not fire just because it becomes ready later.
-export function requestSkill(g,i,aim=null,portrait=null,selection=null){
+export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.input.move){
   const u=g.player,t=g.time,input=g.input
   input.bufferedSkill=input.bufferedAttack=null
   if(input.order?.skill!=null)input.order=null
   const blocked=motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')
-  if(!blocked||u.hero.id===142&&g.canRecast(u,i))return g.cast(u,i,aim,portrait,selection)
+  if(!blocked||u.hero.id===142&&g.canRecast(u,i))return g.cast(u,i,aim,portrait,selection,move)
   const until=t+skillWindow,follow=recastMode(u,i,t)
   if(!eligible(g,u,i,until,follow)||portrait&&!g.portraitVisible(portrait))return false
   // A canceled tap must not come back to life when a new target walks
   // into range during a brief stun.
   if(!aim&&!portrait&&g.settings.noTarget==='cancel'&&shape(u.hero,i).snap&&g.resolveCast(u,i).error)return false
-  if(aim&&!portrait&&indicatorSlot(u.hero.id)===i){
+  const leap=targetedLeap(u.hero.id,i)
+  if(aim&&!portrait&&(indicatorSlot(u.hero.id)===i||leap)){
     // A fast swipe may arrive before the first preview. Resolve it now
-    // so a different enemy cannot enter the strip during a short stun.
+    // so a different enemy cannot inherit the cast during a short stun.
     const result=g.resolveCast(u,i,aim,null,selection)
     if(result.error)return false
-    if(result.indicator)selection={skill:i,target:result.target,life:result.target.life}
+    if(result.indicator||leap)selection={skill:i,target:result.target,life:result.target.life}
   }
-  input.bufferedSkill={i,until,life:u.life,aim:aim&&{...aim},selection,portrait,portraitLife:portrait?.life,
+  // Preserve the released heading independently of explicit aim. A ground
+  // jump still looks for targets before using its movement fallback.
+  input.bufferedSkill={i,until,life:u.life,aim:aim&&{...aim},move:{...move},selection,portrait,portraitLife:portrait?.life,
     lock:input.lock,follow}
   return true
 }
@@ -84,5 +87,5 @@ export function advanceSkill(g){
   // Consume before resolving. Match.cast rechecks range, visibility and
   // the original gesture from the landing position exactly once.
   input.bufferedSkill=null
-  g.cast(u,i,q.aim,portrait,q.selection)
+  g.cast(u,i,q.aim,portrait,q.selection,q.move)
 }

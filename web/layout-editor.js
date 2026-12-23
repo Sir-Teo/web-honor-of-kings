@@ -3,7 +3,7 @@ import {heroes} from './heroes.js'
 import {swapFeedback} from './layout-feedback.js'
 import {layoutArt} from './assets/layout-art.js'
 import {spellFor} from './loadouts.js'
-import {applyTouchLayout,clamp,combatMarkup,conflictingButtons,controlNodes,layoutFor,orientation,skillButton,stickMarkup,swapSkills} from './touch-layout.js'
+import {applyTouchLayout,clamp,combatMarkup,conflictingButtons,controlNodes,fitTouchWidth,layoutFor,orientation,skillButton,stickMarkup,swapSkills} from './touch-layout.js'
 
 const labels={
   stick:'Joystick',attack:'Attack',lastHit:'Minions',attackTower:'Towers',
@@ -259,7 +259,10 @@ export function editLayout(parent,saved,pick,advanced,common,settings,accept){
     select(nodes[previous]?previous:'attack')
   }
   // Recheck once the shadow stylesheet and device safe insets are in use.
-  const observer=new ResizeObserver(()=>describe())
+  const observer=new ResizeObserver(([entry])=>{
+    fitTouchWidth(surface,entry.contentRect.width)
+    describe()
+  })
   observer.observe(surface)
   size.oninput=opacity.oninput=resize
   scope.onchange=render

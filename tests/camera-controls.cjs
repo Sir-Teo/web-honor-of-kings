@@ -59,13 +59,30 @@ async function run(){
       const chromium=browser.browserType().name()==='chromium'
       const client=chromium&&await page.context().newCDPSession(page)
       const touch=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const resize=async h=>{
+        await page.setViewportSize({width,height:h})
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+      }
+      const checkHeld=async selectors=>{
+        const bounds=()=>page.evaluate(selectors=>selectors.map(selector=>{
+          const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect()
+          return [x,y,width,height]
+        }),selectors)
+        const before=await bounds()
+        await resize(height+64)
+        const after=await bounds()
+        for(const [i,rect] of after.entries())for(const [j,n] of rect.entries())
+          assert.ok(Math.abs(n-before[i][j])<.1,selectors[i]+' moved during a camera drag '+before[i]+' to '+rect)
+      }
       if(chromium){
         await touch('touchStart',first)
         await touch('touchMove',{...first,x:first.x+80,y:first.y-30})
         await page.waitForFunction(()=>game.audioView.x>53&&game.audioView.y<49)
         await capture('shift')
+        await checkHeld(['#cameraShift','.cameraBase','#cameraShift img'])
         await touch('touchEnd')
         await page.waitForFunction(()=>!document.querySelector('#cameraShift.engaged'))
+        await resize(height)
         const old=await page.evaluate(()=>game.input.cameraOffset)
         assert.ok(old.x>.8&&old.y<-.2)
         await touch('touchStart',first)
@@ -100,6 +117,7 @@ async function run(){
         await touch('touchMove',move,step(60))
         await page.waitForFunction(()=>game.audioView.x>52)
         await capture('wheel')
+        await checkHeld(['#cameraWheel','#cameraWheel img','#stick'])
         await touch('touchMove',move,step(4))
         await page.waitForSelector('#cameraWheel:not(.steering)')
         const x=await page.evaluate(()=>game.audioView.x)
@@ -108,6 +126,8 @@ async function run(){
         await touch('touchCancel')
         await page.waitForFunction(()=>game.audioView.x===50&&!game.input.move.x)
         assert.ok(await page.isHidden('#cameraWheel'))
+        await resize(height)
+        assert.deepEqual(await center('#cameraArea',2),axis)
         assert.ok(await page.evaluate(()=>!game.input.attack&&!game.input.order))
       }
       await tap('#pause')

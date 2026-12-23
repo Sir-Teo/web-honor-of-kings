@@ -1,5 +1,7 @@
 import {infoControls} from './assets/battle-info.js'
 import {liveScore} from './live-score.js'
+import {earlierMoves} from './pointer-samples.js'
+import {holdControl,releaseControl} from './touch-layout.js'
 
 const {holdMs,doubleMs}=infoControls.scoreGesture
 
@@ -20,7 +22,16 @@ export function scoreInput(score,menu,g,signal,report,pause){
     clearTimeout(holdTimer)
     press.button.classList.remove('holdPanel')
     if(press.preview)preview.close()
+    if(press.partnerBounds){
+      releaseControl(score)
+      releaseControl(menu)
+    }
     press=null
+  }
+  function pin(){
+    if(!press?.partnerBounds||press.button.style.position)return
+    holdControl(press.button,press.bounds)
+    holdControl(press.button===score?menu:score,press.partnerBounds)
   }
   function configure(){
     close()
@@ -52,6 +63,7 @@ export function scoreInput(score,menu,g,signal,report,pause){
     const button=e.currentTarget,mode=g.settings.scoreGesture
     button.setPointerCapture(e.pointerId)
     press={button,mode,id:e.pointerId,time:e.timeStamp,y:e.clientY,bounds:button.getBoundingClientRect(),stats:false}
+    if(e.pointerType!=='mouse')press.partnerBounds=(button===score?menu:score).getBoundingClientRect()
     if(mode==='hold'||mode==='single'&&button===score)startHold()
   }
   function inside(e){
@@ -61,21 +73,31 @@ export function scoreInput(score,menu,g,signal,report,pause){
   }
   function move(e){
     if(e.pointerId!==press?.id)return
-    if(!press.preview){
-      if(!inside(e))close()
-      return
+    // A busy frame can bundle an entire swipe into one move. Remember
+    // the first exit, or the last preview threshold crossed after a hold.
+    let canceled=false,stats=press.stats
+    function sample(point){
+      if(!press.preview){
+        if(!inside(point))canceled=true
+        return
+      }
+      const drag=point.clientY-press.y
+      if(drag>34)stats=true
+      if(drag<15)stats=false
     }
-    const drag=e.clientY-press.y
-    if(drag>34)switchView(true)
-    if(drag<15)switchView(false)
+    earlierMoves(e,sample)
+    sample(e)
+    if(canceled)close()
+    else switchView(stats)
   }
   function up(e){
     if(e.pointerId!==press?.id)return
     if(press.preview||!inside(e))return close()
     const {button,mode}=press
-    if(mode==='single')return open(button)
     // A busy frame can deliver the release before the timer callback.
-    if(mode==='hold')return e.timeStamp-press.time>=holdMs?open(button):close()
+    const held=e.timeStamp-press.time>=holdMs
+    if(mode==='single')return button===score&&held?close():open(button)
+    if(mode==='hold')return held?open(button):close()
     const second=first&&first.button===button&&first.type===e.pointerType&&e.timeStamp-first.time<=doubleMs
     close()
     if(second)return open(button)
@@ -99,17 +121,18 @@ export function scoreInput(score,menu,g,signal,report,pause){
   signal.addEventListener('abort',close,{once:true})
   configure()
   return {
-    configure,close,update:preview.update,
-    press(shift){
+    configure,close,pin,update:preview.update,
+    cancelPanelHold(){if(press?.mode==='hold')close()},
+    press(shift,time){
       if(press)return
       forgetTap()
-      press={button:score,id:'Tab',stats:shift}
+      press={button:score,id:'Tab',time,stats:shift}
       startHold()
     },
     shift(down){if(press?.id==='Tab')switchView(down)},
-    release(){
+    release(time){
       if(press?.id!=='Tab')return
-      if(press.preview)close()
+      if(press.preview||time-press.time>=holdMs)close()
       else open(score)
     }
   }

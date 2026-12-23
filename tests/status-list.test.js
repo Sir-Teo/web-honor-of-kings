@@ -22,6 +22,19 @@ function check(entries){
   }
 }
 
+test('Smite Aura speed and slow count down in tenths through their last tick',()=>{
+  const g=new Match(heroes[0])
+  for(const [key,amount] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
+    g.player[key]=62
+    for(let ticks=60;ticks>=1;ticks--){
+      g.time=(62*30-ticks)/30
+      assert.equal(find(g,key).label,amount+' speed · '+Math.ceil(ticks/3)/10+'s')
+    }
+    g.time=62
+    assert.equal(find(g,key),undefined)
+  }
+})
+
 test('each hero has a source image for every skill and valid starting effects',()=>{
   for(const h of heroes){
     for(const i of [0,1,2])assert.ok(existsSync('web/'+skillImage(h,i)))
@@ -84,6 +97,40 @@ test('equipment uses the owned upgrade and enemy debuffs never inspect a hidden 
   g.time=2
   assert.equal(find(g,'daybreakUntil'),undefined)
   assert.equal(find(g,'maimSlow').negative,true)
+})
+
+test('equipment tooltips isolate the active effect while shop notes retain both abilities',()=>{
+  const g=new Match(hero(169)),p=g.player
+  p.iceBarrier=100
+  for(const [key,id,power,other] of [
+    ['bloodUntil',1328,'40% max HP','Apoplexy'],
+    ['bloodUntil',1350,'50% max HP','Apoplexy'],
+    ['skyUntil',11311,'30%','Maim'],
+    ['skyUntil',1157,'35%','Maim'],
+    ['daybreakUntil',1141,'20% movement speed','Precision'],
+    ['daybreakUntil',1156,'hit a second enemy','Precision'],
+    ['iceUntil',1341,'10% max HP shield','Impact'],
+    ['iceUntil',1351,'10% max HP shield','Impact']
+  ]){
+    p.bag=[indexOf(id)]
+    p[key]=5
+    const item=items[p.bag[0]],effect=find(g,key)
+    assert.equal(effect.icon,item.icon)
+    assert.ok(effect.detail.includes(power))
+    assert.ok(!effect.detail.includes(other))
+    assert.ok(item.note.includes(other)&&item.note.includes(effect.detail))
+  }
+})
+
+test('attack bonuses show the current buff without purchase stats or passive hit damage',()=>{
+  const g=new Match(hero(112))
+  Object.assign(g.player,{stormStrike:3,excaliburUntil:5,excaliburStacks:2})
+  const storm=find(g,'stormStrike'),blade=find(g,'excalibur')
+  assert.match(storm.detail,/20% attack speed/)
+  assert.doesNotMatch(storm.detail,/Attack \+/)
+  assert.match(blade.detail,/30% magic attack/)
+  assert.doesNotMatch(blade.detail,/Precision/)
+  assert.match(items[indexOf(1728)].note,/Precision/)
 })
 
 test('stacked effects keep distinct keys and retain their own clocks',()=>{

@@ -89,16 +89,23 @@ async function run(){
       await p.waitForSelector('#spectate[data-mode=auto]')
       await press('#watchNext')
       await p.waitForSelector('#spectate[data-mode=manual]')
+      const targets=()=>p.locator('#allies button[data-state],#score,#pause').evaluateAll(list=>list.map(el=>{
+        const {x,y,width,height}=el.getBoundingClientRect()
+        return [x,y,width,height]
+      }))
+      const positions=await targets()
       await p.evaluate(()=>{
         for(const u of game.heroes.slice(1,5))Object.assign(u,{hp:0,deadUntil:game.time+60})
       })
       await next.waitFor({state:'detached'})
+      assert.deepEqual(await targets(),positions,width+' shifted on team wipe')
       await p.evaluate(()=>game.heroes[3].deadUntil=game.time)
       await next.waitFor()
       await press('#watchNext')
       await watching(3)
       await p.evaluate(()=>game.player.deadUntil=game.time)
       await next.waitFor({state:'detached'})
+      assert.deepEqual(await targets(),positions,width+' shifted on respawn')
       assert.ok(await p.evaluate(()=>game.player.hp>0&&!game.input.spectator))
       assert.deepEqual(errors,[])
       console.log(width,height,'camera, cycling, automatic view, wipe, revival and rotation passed')

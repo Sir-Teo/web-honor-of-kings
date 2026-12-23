@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Skeleton,Texture} from '../web/lib/three.module.min.js'
+import {Bone,Skeleton,Texture} from '../web/lib/three.module.min.js'
 import {instantiate,animate,layeredPose} from '../web/models.js'
 import {compactMotion} from '../web/motion-data.js'
 import {heroes} from '../web/heroes.js'
@@ -27,6 +27,28 @@ test('only changed bone matrices trigger a new WebGL upload, including on revers
     assert.equal(skin.boneTexture.version,version+Number(changed))
   }
   skin.dispose()
+})
+
+test('shared decoded rotations preserve signed zeros and recover from zero-length samples',()=>{
+  const clip={rate:1,tracks:[['joint','position'],['joint','quaternion']],rows:[
+    [1,2,3, -0,0,-0,0],
+    [2,3,4, -0,3,0,4],
+    [3,4,5, 2,-1,3,-2],
+    [4,5,6, -1,-0,0,0]
+  ]}
+  const packed=compactMotion(clip)
+  assert.ok(packed.read)
+  const rig=()=>({bones:{joint:new Bone()}})
+  const actors=[[rig(),rig()],[rig(),rig()]]
+  for(const [i,time] of [[0,0],[1,1],[0,1.5],[1,3],[0,2.5],[1,0],[0,1]]){
+    const [raw,cached]=actors[i]
+    animate(raw,clip,time,false,true)
+    animate(cached,packed,time,false,true)
+    for(const prop of ['position','quaternion']){
+      assert.deepEqual(cached.bones.joint[prop].toArray(),raw.bones.joint[prop].toArray())
+    }
+  }
+  assert.deepEqual(packed.rows.map(row=>Array.from(row)),clip.rows)
 })
 
 test('compact poses match raw bones exactly on reverse seeks, loops and blended overlays',()=>{

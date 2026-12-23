@@ -1,6 +1,128 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 
+// An opaque white alpha mask sends the same sprite through the general
+// material path. Compare the actual RGBA and depth before compositing.
+async function compareSprites(){
+  const T=await import('./lib/three.module.min.js')
+  const {raster}=await import('./canvas-raster.js')
+  const image=document.createElement('canvas')
+  image.width=7
+  image.height=5
+  const ctx=image.getContext('2d')
+  for(let y=0;y<5;y++)for(let x=0;x<7;x++){
+    ctx.fillStyle='rgba('+[x*40,y*60,142,((x+3*y)%5)/4].join(',')+')'
+    ctx.fillRect(x,y,1,1)
+  }
+  const white=document.createElement('canvas')
+  white.width=white.height=1
+  white.getContext('2d').fillStyle='white'
+  white.getContext('2d').fillRect(0,0,1,1)
+  const mask=new T.CanvasTexture(white)
+  const material=new T.MeshBasicMaterial({map:new T.CanvasTexture(image),color:0xf38563,
+    transparent:true,opacity:.69,alphaTest:.18,depthWrite:false,blending:T.AdditiveBlending})
+  const geometry=new T.PlaneGeometry()
+  geometry.setAttribute('uv',new T.Float32BufferAttribute([-.2,1.2,1,1,0,0,1.25,-.15],2))
+  const mesh=new T.Mesh(geometry,material)
+  const width=57,height=36,stride=64
+  const points=new Float32Array([-6,2,.2,50,-2,.9,3,38,.7,67,33,.4])
+  const depth=Float32Array.from({length:stride*height},(_,i)=>i%3===1?.6:-Infinity)
+  const initial=depth.slice()
+  const draw=alphaMap=>{
+    material.alphaMap=alphaMap
+    const data=new Uint8ClampedArray(4*stride*height)
+    const frame={width,height,left:0,top:0,scale:1,matrix:true,image:{data}}
+    for(const clip of [null,new Float32Array([-1,1,.5,-.3])])
+      raster(mesh,points,frame,depth,stride,clip)
+    if(!initial.every((z,i)=>z===depth[i]))throw Error('Sprite changed depth')
+    return data
+  }
+  function compare(label,green=false){
+    const counts=[]
+    for(const test of [true,false]){
+      material.depthTest=test
+      // A separate texture with the same green channel forces a second
+      // mask lookup even when the source image is shared.
+      const sprite=draw(green?material.map:null),masked=draw(green?material.map.clone():mask)
+      if(!sprite.every((v,i)=>v===masked[i]))throw Error(label+' differs from masked material')
+      counts.push(sprite.reduce((n,c,i)=>n+Number(i%4===3&&c>0),0))
+    }
+    if(!counts[0]||counts[0]>=counts[1])throw Error(label+' missing depth coverage')
+  }
+  compare('Glow')
+  compare('Green mask',true)
+  material.blending=T.NormalBlending
+  compare('Normal blend')
+  material.map.wrapS=T.RepeatWrapping
+  compare('Horizontal repeat')
+  material.map.wrapT=T.RepeatWrapping
+  material.map.repeat.set(1.4,.9)
+  material.map.offset.set(-.25,.18)
+  material.map.rotation=.3
+  mesh.userData.sampleCutoff=.35
+  compare('Scrolling texture with cutoff')
+  mesh.userData.particleBatch=material.vertexColors=true
+  geometry.setAttribute('color',new T.Float32BufferAttribute(Array(4).fill([.3,.7,.4,1.7]).flat(),4))
+  compare('Bright particles')
+  material.blending=T.AdditiveBlending
+  compare('Additive particles')
+}
+
+async function compareTrails(){
+  const T=await import('./lib/three.module.min.js')
+  const {raster,project}=await import('./canvas-raster.js')
+  const {particleBatch}=await import('./particle-batch.js')
+  const white=document.createElement('canvas')
+  white.width=white.height=1
+  const ctx=white.getContext('2d')
+  ctx.fillStyle='white'
+  ctx.fillRect(0,0,1,1)
+  const width=32,height=32,stride=40
+  const view={width,height,matrix:new T.Matrix4().elements}
+  const data=new Uint8ClampedArray(4*stride*height)
+  const frame={...view,left:0,top:0,scale:1,image:{data}}
+  const depth=new Float32Array(stride*height).fill(-Infinity)
+  const start={x:-1,y:0,z:0,half:1,u:0,r:1,g:.25,b:0,alpha:1}
+  const end={...start,x:1,u:1,r:0,b:1,alpha:0}
+  for(const additive of [false,true]){
+    const batch=particleBatch(new T.Scene(),'trail',new T.CanvasTexture(white),{additive,capacity:1})
+    const {mesh}=batch
+    // Grow the pool, then draw only one quad from that allocation.
+    batch.strip(start,end,0,0,1)
+    batch.strip(end,start,0,0,1)
+    batch.finish()
+    const points=new Float32Array(24).fill(NaN)
+    for(const masked of [false,true]){
+      mesh.material.alphaMap=masked?new T.CanvasTexture(white):null
+      batch.strip(start,end,0,0,1)
+      batch.finish()
+      project(mesh,null,points,view)
+      data.fill(0)
+      raster(mesh,points,frame,depth,stride)
+      // Both triangles must follow the same continuous linear gradient.
+      // The shared diagonal crosses 32 pixel centers. Blend each once.
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        const t=(x+.5)/width,offset=4*(y*stride+x)
+        const expected=Uint8ClampedArray.of(255*Math.sqrt(1-t),127.5,255*Math.sqrt(t),255*(1-t))
+        if(expected.some((v,i)=>data[offset+i]!==v))
+          throw Error('Trail at '+[x,y,additive,masked]+' got '+data.slice(offset,offset+4)+' expected '+expected)
+      }
+      if(!points.subarray(12).every(Number.isNaN))throw Error('Transformed unused particle capacity')
+      if(depth.some(z=>z!==-Infinity))throw Error('Trail changed depth')
+      // Plain sprites take a separate row shader. Their diagonal must
+      // also stay invisible, including under additive blending.
+      batch.add(new T.Vector3(),new T.Quaternion(),2,2,0,[255,255,255],.5)
+      batch.finish()
+      project(mesh,null,points,view)
+      data.fill(0)
+      raster(mesh,points,frame,depth,stride)
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        if(data[4*(y*stride+x)+3]!==128)throw Error('Sprite seam at '+[x,y,additive,masked])
+      }
+    }
+  }
+}
+
 async function main(){
   const browser=await launch()
   try{
@@ -9,6 +131,8 @@ async function main(){
     page.on('pageerror',e=>errors.push(e.message))
     page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await page.evaluate(compareSprites)
+    await page.evaluate(compareTrails)
     const rows=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
       const {groundAspect}=await import('./terrain.js')
@@ -132,6 +256,43 @@ async function main(){
         mesh.visible=false
       }
       stage.dispose()
+
+      // The battle layer scales each crop back to the real viewport.
+      // A larger red spell must leave no color in a smaller green one.
+      const view=new T.OrthographicCamera(-8,8,5,-5,.1,100)
+      view.position.z=8
+      const geometry=new T.PlaneGeometry()
+      geometry.deleteAttribute('uv')
+      const material=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false})
+      const spell=new T.Mesh(geometry,material)
+      const width=surface.width=355,height=surface.height=222
+      for(const blending of [T.NormalBlending,T.AdditiveBlending]){
+        material.blending=blending
+        for(const resolution of [.38,.63,1]){
+          const buffer=canvasStage('standard')
+          buffer.setSize(160,100,false,resolution)
+          const render=(size,color)=>{
+            ctx.clearRect(0,0,width,height)
+            spell.scale.set(size,size,1)
+            material.color.setHex(color)
+            buffer.render(spell,view,(layer,light,x,y,w,h)=>{
+              ctx.globalCompositeOperation=light?'lighter':'source-over'
+              const sx=width/layer.width,sy=height/layer.height
+              ctx.drawImage(layer,x,y,w,h,x*sx,y*sy,w*sx,h*sy)
+            },true)
+            return ctx.getImageData(0,0,width,height).data
+          }
+          const fresh=render(2,0x00ff00)
+          const large=render(4,0xff0000)
+          const reused=render(2,0x00ff00)
+          const center=4*(Math.floor(height/2)*width+Math.floor(width/2))
+          if(!fresh[center+1]||!large[center]||!fresh.every((v,i)=>v===reused[i]))
+            throw Error('Stale effect pixels at scale '+resolution+' with blending '+blending)
+          buffer.dispose()
+        }
+      }
+      geometry.dispose()
+      material.dispose()
       return rows
     })
     console.table(rows)

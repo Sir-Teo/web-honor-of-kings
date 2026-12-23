@@ -54,46 +54,51 @@ export function placeNumber(box,occupied,w,h){
   const x=Math.max(width/2+2,Math.min(w-width/2-2,box.x))
   const y=Math.max(height/2+2,Math.min(h-height/2-2,box.y))
   const side=(box.side||1)*(width+4)
-  // Fit beside the actual obstruction before moving a whole line or more.
-  const offsets=[[0,0]]
-  const line=height+3
-  // Keep simultaneous incoming hits below the player's feet. Large hits
-  // should climb over a health bar before sliding onto a different hero.
-  if(box.below)offsets.push([0,line],[0,2*line],[side,0],[-side,0])
-  if(box.overhead)offsets.push([0,-line],[0,-2*line])
-  for(const b of occupied){
-    const gapX=(b.width+width)/2+3,gapY=(b.height+height)/2+3
-    if(Math.abs(b.x-x)>=gapX||Math.abs(b.y-y)>=gapY)continue
-    const dx=b.x-x+Math.sign(side)*gapX,dy=b.y-y-gapY
-    if(Math.abs(dx)<Math.abs(dy))offsets.push([dx,0],[0,dy])
-    else offsets.push([0,dy],[dx,0])
-    offsets.push([b.x-x-Math.sign(side)*gapX,0],[0,b.y-y+gapY])
-  }
-  offsets.push([0,-line],[side,0],[0,line],[0,-2*line],[side*2,0],[0,2*line],[side,-2*line],
-    [-side,-2*line],[0,-3*line],[0,3*line],[0,-4*line],[0,4*line])
   function free(cx,cy){
     return !occupied.some(b=>Math.abs(b.x-cx)<(b.width+width)/2+2&&Math.abs(b.y-cy)<(b.height+height)/2+2)
   }
-  for(const [dx,dy] of offsets){
-    const cx=x+dx
-    if(cx<width/2||cx>w-width/2)continue
-    const cy=y+dy
-    if(cy<height/2||cy>h-height/2)continue
-    if(!free(cx,cy))continue
+  function place(cx,cy){
     const placed={x:cx,y:cy,width,height}
     occupied.push(placed)
     return placed
   }
+  // Clear hits need no fallback list. Keep candidate x/y pairs flat to
+  // avoid allocating a separate array per offset on crowded frames.
+  if(x<=w-width/2&&y<=h-height/2&&free(x,y))return place(x,y)
+  const offsets=[]
+  const line=height+3
+  // Keep simultaneous incoming hits below the player's feet. Large hits
+  // should climb over a health bar before sliding onto a different hero.
+  if(box.below)offsets.push(0,line, 0,2*line, side,0, -side,0)
+  if(box.overhead)offsets.push(0,-line, 0,-2*line)
+  for(const b of occupied){
+    const gapX=(b.width+width)/2+3,gapY=(b.height+height)/2+3
+    if(Math.abs(b.x-x)>=gapX||Math.abs(b.y-y)>=gapY)continue
+    const dx=b.x-x+Math.sign(side)*gapX,dy=b.y-y-gapY
+    if(Math.abs(dx)<Math.abs(dy))offsets.push(dx,0, 0,dy)
+    else offsets.push(0,dy, dx,0)
+    offsets.push(b.x-x-Math.sign(side)*gapX,0, 0,b.y-y+gapY)
+  }
+  offsets.push(0,-line, side,0, 0,line, 0,-2*line, side*2,0, 0,2*line, side,-2*line,
+    -side,-2*line, 0,-3*line, 0,3*line, 0,-4*line, 0,4*line)
+  for(let i=0;i<offsets.length;i+=2){
+    const cx=x+offsets[i]
+    if(cx<width/2||cx>w-width/2)continue
+    const cy=y+offsets[i+1]
+    if(cy<height/2||cy>h-height/2)continue
+    if(free(cx,cy))return place(cx,cy)
+  }
   // On compact screens a tower, buff row and another label can surround
   // a gap that none of the fixed offsets hit. Slide along nearby edges,
   // staying within the same two-column, four-line neighborhood.
+  const columns=[x,x+side,x-side,x+side*2,x-side*2]
   let best,score=Infinity
   for(const b of occupied){
     const gap=(b.height+height)/2+2.01
-    if(Math.abs(b.x-x)>(b.width+width)/2+2*Math.abs(side))continue
+    if(Math.abs(b.x-x)>(b.width+width)/2+2*Math.abs(side)||Math.abs(b.y-y)>gap+4*line)continue
     for(const cy of [b.y-gap,b.y+gap]){
       if(cy<height/2+2||cy>h-height/2-2||Math.abs(cy-y)>4*line)continue
-      for(const cx of [x,x+side,x-side,x+side*2,x-side*2]){
+      for(const cx of columns){
         const d=(cx-x)**2+(cy-y)**2
         if(d>=score||cx<width/2+2||cx>w-width/2-2)continue
         if(!free(cx,cy))continue

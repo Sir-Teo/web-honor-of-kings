@@ -1,24 +1,30 @@
-import {items,indexOf,purchase,quickStatus} from './equipment.js'
+import {items,indexOf,purchase,quickStatus,liveQuickStatus} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
 import {matchBuild} from './loadouts.js'
 
+export function openingOfferIcons(player,settings){
+  return quickStatus(player,matchBuild(player,settings)).offers.map(({i})=>items[i].icon)
+}
+
 // Both buttons use the same ordered recipe as auto-buy. Recheck the
 // displayed price on release in case a countdown just spent the gold.
-export function quickBuy(root,game,settings,beforeCommand){
+export function quickBuy(root,game,settings,beforeCommand,bindCommand){
   const player=game.player
   const shop=root.querySelector('#shop'),total=shop.querySelector('b')
   const label=shop.getAttribute('aria-label'),title=shop.title
   const buttons=[...root.querySelectorAll('#purchaseArea button')]
-  const status=()=>quickStatus(player,matchBuild(player,settings))
   const same=(a,b)=>a?.i===b?.i&&a?.cost===b?.cost
-  let shown=[],preorder,gold,blocked=null
-  function refresh(){
+  let shown=[],inventory,preorder,gold,blocked=null
+  function refresh(full=true){
     const balance=Math.floor(player.gold)
+    // A payout or automatic purchase can unlock another tap between
+    // normal HUD updates. Leave unchanged frames free of recipe work.
+    if(!full&&balance===gold&&player.bag===inventory&&player.preorder===preorder)return
     if(balance!==gold){
       total.textContent=balance
       gold=balance
     }
-    const {offers:next,blocked:missing}=status()
+    const {offers:next,blocked:missing}=liveQuickStatus(player,matchBuild(player,settings))
     if(blocked!==missing){
       blocked=missing
       const message=blocked==null?'':' · Inventory full · '+items[blocked].name
@@ -33,11 +39,16 @@ export function quickBuy(root,game,settings,beforeCommand){
       if(seconds)first.dataset.seconds=seconds
       else delete first.dataset.seconds
     }
-    if(player.preorder===preorder&&buttons.every((_,i)=>same(shown[i],next[i])))return
+    // Each purchase replaces the bag, even when the next copy has the
+    // same icon and price. Give it a fresh identity for held presses.
+    const newBag=player.bag!==inventory,ordered=player.preorder!==preorder
+    inventory=player.bag
     preorder=player.preorder
-    shown=next
     buttons.forEach((button,i)=>{
-      const offer=shown[i]
+      const offer=next[i],changed=!same(shown[i],offer)
+      if(newBag||ordered||changed)shown[i]=offer
+      // Don't detach the touch target when only the other slot changes.
+      if(!changed&&!ordered)return
       button.hidden=!offer
       if(!offer)return
       const item=items[offer.i]
@@ -51,27 +62,14 @@ export function quickBuy(root,game,settings,beforeCommand){
   }
   function buy(i,e){
     const offer=shown[i]
-    const bag=player.bag
     if(!offer||!beforeCommand(e))return
-    if(bag===player.bag&&same(status().offers[i],offer))purchase(player,offer.i)
+    if(inventory===player.bag&&same(quickStatus(player,matchBuild(player,settings)).offers[i],offer))purchase(player,offer.i)
     refresh()
   }
   buttons.forEach((button,i)=>{
-    let pressed
-    button.onpointerdown=()=>{pressed=shown[i]}
-    button.onpointercancel=()=>{pressed=null}
-    button.onpointerup=e=>{
-      // A second finger tapping during joystick movement gets no click.
-      if(e.pointerType==='touch'&&!e.isPrimary&&same(pressed,shown[i])&&
-        button.contains(document.elementFromPoint(e.clientX,e.clientY))){
-        pressed=null
-        buy(i,e)
-      }
-    }
-    button.onclick=e=>{
-      if(!e.detail||same(pressed,shown[i]))buy(i,e)
-      pressed=null
-    }
+    bindCommand(button,(e,pressed)=>{
+      if(pressed===shown[i])buy(i,e)
+    },()=>shown[i])
   })
   return {refresh,buy}
 }

@@ -2,6 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../web/lib/three.module.min.js'
 import {raster} from '../web/canvas-raster.js'
+import {reflectPixel} from '../web/canvas-reflection.js'
+import {unitReflection} from '../web/assets/unit-light.js'
+
+test('fixed soldier reflections match a white mask between draws with other materials',()=>{
+  const image={data:Uint8Array.from(unitReflection),width:2}
+  const light={gloss:1,metalness:1,glow:new T.Color(0),cap:{image,mipmaps:Array(8).fill(image)}}
+  const white={w:1,rgba:Uint8Array.of(255,255,255,255)}
+  const dark={w:1,rgba:Uint8Array.of(45,23,20,255)}
+  const data=Float32Array.of(.2,.15,.3,.5,.9,-.2, .9,.4,.1,1,.3,.6, .4,.87,.7,.8,.2,.1)
+  for(const u of [0,.35,.75]){
+    const color=mask=>reflectPixel(light,mask,data,0,1,2,.75-u,u,.25,.3,.4,83,173,221).slice()
+    const expected=color(white)
+    const tinted=color(dark)
+    assert.notDeepEqual(tinted,expected)
+    assert.deepEqual(color(null),expected)
+    assert.deepEqual(color(dark),tinted)
+  }
+})
 
 test('thin trails keep every covered pixel across all edge directions and padded rows',()=>{
   const width=119,height=43,stride=128

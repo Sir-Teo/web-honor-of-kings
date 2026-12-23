@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {attackInput} from '../web/attack-input.js'
+import {attackInput,cancelAttack} from '../web/attack-input.js'
 import {matchClock} from '../web/match-clock.js'
 
 test('attack taps and releases keep their ticks through a multi-frame backlog',()=>{
@@ -23,6 +23,86 @@ test('attack taps and releases keep their ticks through a multi-frame backlog',(
   }
   assert.deepEqual(modes,[...Array(9).fill('basic'),'minion','basic',null,'tower',null,null])
   assert.deepEqual(presses,[1,10,13])
+})
+
+test('overlapping presses keep the selected filter, target and finger through a late draw',()=>{
+  const attack=attackInput(),input={},aux={mode:'minion',slide:true},basic={mode:'basic'},target={life:7}
+  attack.pointers.set(1,aux)
+  attack.record(5,null,'minion',[4,8],target,1)
+  attack.pointers.set(2,basic)
+  attack.record(14,null,'basic',[1,0],{life:2},2)
+  attack.pointers.delete(1)
+  attack.record(44,null)
+  const tap=attack.sample(33,attack.current(null),input)
+  assert.equal(input.attackMode,'minion')
+  assert.equal(input.attackPressed,true)
+  assert.equal(tap.owner,aux)
+  assert.equal(tap.target,target)
+  assert.equal(tap.life,7)
+  assert.deepEqual(tap.aim,[4,8])
+  tap.owner.buffer=input.bufferedAttack={target}
+  attack.sample(66,attack.current(null),input)
+  assert.equal(input.attackMode,'basic')
+  assert.equal(input.attackPressed,false)
+  cancelAttack(basic,input)
+  assert.equal(input.bufferedAttack.target,target)
+  cancelAttack(aux,input)
+  assert.equal(input.bufferedAttack,null)
+})
+
+test('Basic cannot repeat an older filtered press and wins after the filter is released',()=>{
+  const attack=attackInput(),input={}
+  attack.record(2,'hero','hero')
+  attack.record(8,'hero','basic')
+  attack.sample(33,'hero',input)
+  assert.equal(input.attackMode,'hero')
+  assert.equal(input.attackPressed,true)
+  attack.record(45,'hero','basic')
+  attack.sample(66,'hero',input)
+  assert.equal(input.attackMode,'hero')
+  assert.equal(input.attackPressed,false)
+  attack.record(70,'tower','tower')
+  attack.record(76,null)
+  attack.record(80,'basic','basic')
+  attack.sample(99,'basic',input)
+  assert.equal(input.attackMode,'basic')
+  assert.equal(input.attackPressed,true)
+})
+
+test('sliding keeps each filter on its own tick through a delayed frame',()=>{
+  const attack=attackInput(),input={},thumb={mode:'basic',slide:true}
+  attack.pointers.set(5,thumb)
+  attack.record(5,null,'basic',null,null,5)
+  thumb.mode='minion'
+  attack.record(75,null,'minion',null,null,5)
+  thumb.mode='tower'
+  attack.record(150,null,'tower',null,null,5)
+  attack.pointers.delete(5)
+  attack.record(207,null)
+  for(const [i,mode] of ['basic','basic','minion','minion','tower','tower',null].entries()){
+    const action=attack.sample((i+1)*1000/30,null,input)
+    assert.equal(input.attackMode,mode)
+    assert.equal(input.attackPressed,[0,2,4].includes(i))
+    if(input.attackPressed)assert.equal(action.owner,thumb)
+  }
+})
+
+test('canceling a slide drops its queued changes without clearing a second finger',()=>{
+  const attack=attackInput(),thumb={mode:'tower',slide:true},input={}
+  attack.pointers.set(1,{mode:'basic'})
+  attack.record(1,null,'basic',null,null,1)
+  attack.pointers.set(2,thumb)
+  attack.record(40,null,'tower',null,null,2)
+  thumb.mode='minion'
+  attack.record(80,null,'minion',null,null,2)
+  cancelAttack(thumb,input)
+  attack.pointers.delete(2)
+  attack.record(120,null)
+  for(const tick of [1,2,3,4]){
+    attack.sample(tick*1000/30,attack.current(null),input)
+    assert.equal(input.attackMode,'basic')
+    assert.equal(input.attackPressed,tick===1)
+  }
 })
 
 test('high-frequency cursor moves keep the press, the last point per tick and the release',()=>{
@@ -52,4 +132,52 @@ test('stop and suspension discard past attacks without queuing another swing',()
     attack.sample(stop?33:2500,null,input)
     assert.deepEqual(input,{attackMode:null,attack:false,attackPressed:false})
   }
+})
+
+test('canceling one finger preserves the other hold during delayed frames',()=>{
+  const attack=attackInput(),input={}
+  attack.pointers.set(1,{mode:'basic'})
+  attack.record(2,null,'basic',null,null,1)
+  const minion={mode:'minion'}
+  attack.pointers.set(2,minion)
+  attack.record(36,null,'minion',null,null,2)
+  assert.equal(attack.current(null),'minion')
+  cancelAttack(minion,input)
+  attack.pointers.delete(2)
+  attack.record(80,null)
+  const current=attack.current(null)
+  assert.equal(current,'basic')
+  for(const deadline of [33,66,99]){
+    attack.sample(deadline,current,input)
+    assert.equal(input.attackMode,'basic')
+    assert.equal(input.attackPressed,deadline===33)
+  }
+})
+
+test('reusing a canceled pointer ID keeps the completed tap and keyboard hold',()=>{
+  const attack=attackInput(),input={}
+  attack.pointers.set(1,{mode:'minion'})
+  attack.record(2,'hero','minion',null,null,1)
+  attack.pointers.delete(1)
+  attack.record(4,'hero')
+  const tower={mode:'tower'}
+  attack.pointers.set(1,tower)
+  attack.record(6,'hero','tower',null,null,1)
+  cancelAttack(tower,input)
+  attack.pointers.delete(1)
+  attack.record(80,'hero')
+  attack.sample(33,'hero',input)
+  assert.equal(input.attackMode,'minion')
+  assert.equal(input.attackPressed,true)
+  attack.sample(66,'hero',input)
+  assert.equal(input.attackMode,'hero')
+  assert.equal(input.attackPressed,false)
+})
+
+test('interrupted presses can only cancel their own reserved attack',()=>{
+  const buffer={mode:'basic'},input={bufferedAttack:buffer}
+  cancelAttack({buffer:{...buffer}},input)
+  assert.equal(input.bufferedAttack,buffer)
+  cancelAttack({buffer},input)
+  assert.equal(input.bufferedAttack,null)
 })

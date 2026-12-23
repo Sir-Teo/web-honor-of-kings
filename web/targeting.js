@@ -36,6 +36,8 @@ export function directionTarget(game,aim,skill=false,selected=null){
 // A tracking effect can also outlive the particular life it was aimed at.
 export const targetable=(u,t,life=u.life)=>u.hp>0&&u.life===life&&!(u.untargetableUntil>t)
 
+export const auxiliaryMode=mode=>mode==='minion'||mode==='tower'
+
 // The field marker and the input command use the same target classes.
 // A saved portrait or precision lock is separate from the current command.
 export function matchesAttackMode(v,mode){
@@ -44,6 +46,12 @@ export function matchesAttackMode(v,mode){
   if(mode==='minion')return v.kind==='minion'||!!v.buff
   if(mode==='tower')return v.kind==='tower'||v.kind==='base'
   return true
+}
+
+// Lifting an auxiliary button can uncover a still-held Attack button.
+// Basic accepts every target class, so that hold leaves this swing intact.
+export function allowsSwing(input,mode){
+  return !input.attack||input.attackMode==='basic'||input.attackMode===mode
 }
 
 // Reject distant candidates on either axis before checking status and

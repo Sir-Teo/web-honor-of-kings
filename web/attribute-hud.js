@@ -25,7 +25,7 @@ export function attributeState(u,player,t){
 // Offsets relative to the center of the bar at its final, crowd-adjusted
 // width. At the right screen edge, clear the level badge on the other side.
 export function attributeLayout(b,anchor,screenWidth,threat=false){
-  const boss=b.u.boss,k=Math.max(.32,b.width/186)
+  const boss=b.u.boss,k=b.heroScale??Math.max(.32,b.width/186)
   const half=boss?b.width/2:93*k
   const unit=Math.max(4.4,2*half/anchor.span)
   const size=Math.round(4.8*unit),font=Math.round(2.75*unit)

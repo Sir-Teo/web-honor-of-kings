@@ -14,7 +14,22 @@ async function main(){
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       if(canvas){
         await p.emulateMedia({reducedMotion:'reduce'})
+        await p.route('**/canvas-stage.js',async route=>{
+          const response=await route.fetch()
+          const body=(await response.text()).replace('if(!depth)return',`$&
+            if(scene.name==='ms_buxuehua_lxy_001'){
+              window.ringBuilds=(window.ringBuilds||0)+1
+              window.ringLayer=domElement
+            }`)
+          await route.fulfill({response,body})
+        })
         await p.addInitScript(()=>{
+          const draw=CanvasRenderingContext2D.prototype.drawImage
+          window.ringDraws=0
+          CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+            if(image===window.ringLayer)ringDraws++
+            return draw.call(this,image,...args)
+          }
           const get=HTMLCanvasElement.prototype.getContext
           HTMLCanvasElement.prototype.getContext=function(type,...args){
             return type.startsWith('webgl')?null:get.call(this,type,...args)
@@ -35,6 +50,11 @@ async function main(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const proto=CanvasRenderingContext2D.prototype,fillText=proto.fillText
+        proto.fillText=function(text,...args){
+          if(String(text).startsWith('Dew · '))window.dewLabel=text
+          return fillText.call(this,text,...args)
+        }
         Match.prototype.tick=function(){
           if(window.game)return
           window.game=this
@@ -57,6 +77,18 @@ async function main(){
       })
       assert.equal(seed[1],58*24)
       await shot('seed')
+      if(canvas){
+        const counts=await p.evaluate(async()=>{
+          const before=ringDraws
+          for(let i=1;i<=6;i++){
+            game.time=55+i/30
+            await new Promise(requestAnimationFrame)
+          }
+          return {builds:ringBuilds,draws:ringDraws-before}
+        })
+        assert.equal(counts.builds,1)
+        assert.ok(counts.draws>=5)
+      }
       await p.evaluate(()=>game.time=59)
       await p.waitForFunction(()=>window.clock===59)
       const opening=await p.evaluate(()=>span())
@@ -66,6 +98,7 @@ async function main(){
       await p.waitForFunction(()=>clock===61&&drawn)
       assert.ok(await p.evaluate(()=>span())>seed[0]*1.75)
       assert.equal(await p.evaluate(()=>halo.geometry.drawRange.count),64*24)
+      if(canvas)assert.equal(await p.evaluate(()=>ringBuilds),3)
       await shot('open')
       await p.evaluate(()=>{
         const d=game.dew[1]
@@ -75,6 +108,14 @@ async function main(){
       })
       await p.waitForFunction(()=>clock===62)
       assert.ok(await p.evaluate(()=>halo.geometry.drawRange.count===0&&flower.scale.y<1))
+      // This pair of exact tick times subtracts to 10.000000000000014.
+      await p.evaluate(()=>{
+        window.dewLabel=null
+        game.dew[1].ready=4058/30
+        game.time=3758/30
+      })
+      await p.waitForFunction(()=>clock===3758/30)
+      assert.equal(await p.evaluate(()=>window.dewLabel),'Dew · 10s')
       await p.evaluate(()=>{game.dew[1].tower.hp=0;game.time=63})
       await p.waitForFunction(()=>clock===63)
       assert.ok(await p.evaluate(()=>!drawn&&!halo.visible))

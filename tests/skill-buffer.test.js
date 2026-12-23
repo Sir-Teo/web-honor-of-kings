@@ -16,6 +16,36 @@ function setup(id=117){
 }
 const forward={x:1,y:0}
 
+test('a queued movement dash keeps the stick heading at release through a stop or reversal',()=>{
+  for(const next of [0,1]){
+    const {g,u,input,e,step}=setup()
+    g.settings.dashAim='move'
+    Object.assign(e,{x:54,y:50})
+    u.stun=.1
+    input.move={x:-1,y:0}
+    assert.ok(requestSkill(g,0))
+    input.move.x=next
+    step(4)
+    assert.equal(u.hammerDash?.dir.x,-1)
+    assert.equal(input.move.x,next)
+    assert.equal(input.bufferedSkill,null)
+  }
+})
+
+test('queued ground jumps use the released heading if no target is available when they fire',()=>{
+  for(const enters of [false,true]){
+    const {g,u,input,e,step}=setup(105)
+    u.silence=.1
+    input.move={x:-1,y:0}
+    assert.ok(requestSkill(g,2))
+    input.move={x:0,y:-1}
+    if(enters)Object.assign(e,{x:54,y:50,revealed:1})
+    step(4)
+    assert.equal(Math.sign(u.tremor.goal.x-50),enters?1:-1)
+    assert.equal(input.bufferedSkill,null)
+  }
+})
+
 test('Storm and Stress into Shock and Awe uses the landing position and original aim exactly once',()=>{
   const {g,u,input,step}=setup()
   const aim={x:0,y:1,distance:2}
@@ -118,6 +148,52 @@ test('Unlearned and cooling skills cannot be reserved during a lock',()=>{
   assert.ok(!requestSkill(g,0)&&!requestSkill(g,1))
   u.mana=0
   assert.ok(!requestSkill(g,2)&&!input.bufferedSkill)
+})
+
+test('a quick Arthur drag through a stun keeps the chosen enemy even over a different portrait lock',()=>{
+  for(const change of ['cross','life','death','range','hidden','immune','empty']){
+    const {g,u,input,e,step}=setup(166)
+    const other=g.heroes[6]
+    Object.assign(e,{x:54,y:50})
+    Object.assign(other,{x:48,y:50})
+    if(change==='empty')e.x=other.x=75
+    else assert.ok(g.lockHero(other))
+    u.stun=.1
+    assert.equal(requestSkill(g,2,{...forward,distance:4}),change!=='empty')
+    if(change!=='empty')assert.equal(input.bufferedSkill.selection.target,e)
+    if(change==='cross')e.x=47
+    if(change==='life')e.life++
+    if(change==='death')e.hp=0
+    if(change==='range')e.x=62
+    if(change==='hidden')e.hiddenUntil=1
+    if(change==='immune')e.invulnerable=1
+    other.x=54
+    step(4)
+    assert.equal(u.cd[2]>0,change==='cross',change)
+    if(change==='cross')assert.equal(u.excalibur.target,e)
+    assert.ok(!input.bufferedSkill)
+  }
+})
+
+test('Dian Wei keeps the marked minion when cleansing control and loses it on respawn',()=>{
+  for(const expired of [false,true]){
+    const {g,u,e,input}=setup(129)
+    const m=g.add(1,'minion',{x:54,y:50},500,10,2)
+    const aim={...forward,distance:4}
+    const target=g.resolveCast(u,2,aim).target
+    assert.equal(target,m)
+    const selection={skill:2,target,life:m.life}
+    Object.assign(e,{x:54,y:50})
+    m.x=47
+    if(expired)m.life++
+    const mana=u.mana
+    u.stun=2
+    assert.equal(requestSkill(g,2,aim,null,selection),!expired)
+    assert.ok(!input.bufferedSkill)
+    assert.equal(u.mana,mana-(expired?0:u.hero.cost[2]))
+    if(expired)assert.ok(u.stun>0&&!u.dianMotion&&!u.cd[2])
+    else assert.ok(!u.stun&&u.dianMotion.end.x<50)
+  }
 })
 
 test('A portrait release follows the chosen hero, never redirects to a replacement',()=>{

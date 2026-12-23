@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[568,320,true],[740,320,true]]){
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,260,true],[360,300,true],[390,320,true],[320,568,true],[390,844,true],[568,320,true],[640,360,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -51,6 +51,18 @@ async function run(){
       })
       await p.waitForFunction(()=>document.querySelector('.personalScore span').textContent==='100')
       assert.ok(await bounds(),width+' three-digit scores')
+      if(width===320&&height===568){
+        const inset=n=>p.evaluate(n=>{
+          const style=document.documentElement.style
+          style.setProperty('--safe-insets','0px '+n+'px')
+          style.setProperty('--safe-width','calc(100vw - '+2*n+'px)')
+          return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))
+        },n)
+        for(const n of [16,32,0]){
+          await inset(n)
+          assert.ok(await bounds(),n+'px cutouts obscured the clock or score')
+        }
+      }
       await p.evaluate(()=>{
         game.score=[25,21]
         Object.assign(game.player,{kills:10,deaths:11,assists:12})
@@ -70,6 +82,19 @@ async function run(){
         game.ultimateReports=new Map([[marked,game.time+37]])
         game.spellReports=new Map([[marked,game.time+53]])
       })
+      if(hasTouch){
+        // A key or trackpad can restore the desktop controls. The first
+        // tap must still hit the score the player saw at touch-down.
+        const controls=()=>p.locator('#score,#pause').evaluateAll(els=>els.map(el=>{
+          const {x,y,width,height}=el.getBoundingClientRect()
+          return [x,y,width,height]
+        }))
+        const original=await controls()
+        await p.keyboard.press('d')
+        assert.ok(await p.isVisible('main.desktop'))
+        assert.ok(await bounds(),width+' desktop score overlaps another control')
+        assert.deepEqual(await controls(),original,width+' score moved on keyboard handoff')
+      }
       await press('#score')
       await p.waitForSelector('.board .you')
       assert.match(await p.textContent('.board .you .kda'),/10 \/ 11 \/ 12/)
@@ -82,6 +107,14 @@ async function run(){
       assert.equal((await skills(5)).length,1)
       assert.doesNotMatch((await skills(5))[0],/77|88|Ready/)
       assert.ok(await p.locator('.boardSkills').evaluateAll(rows=>rows.every(el=>el.scrollWidth<=el.clientWidth+1)))
+      assert.ok(await p.locator('.boards').evaluate(el=>{
+        const [blue,red]=el.querySelectorAll('.board')
+        const a=blue.getBoundingClientRect(),b=red.getBoundingClientRect()
+        const report=el.closest('.report')
+        return (a.right<=b.left||a.bottom<=b.top)&&report.scrollWidth<=report.clientWidth+1&&
+          [...el.querySelectorAll('.board,header,[data-player],.identity,.boardLoadout,.gear,.kda')].every(n=>
+            n.scrollWidth<=n.clientWidth+1)
+      }),width+' team reports overflow')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/scoreboard'+width+'.jpg'})
       assert.deepEqual(errors,[])
       await p.close()

@@ -1,4 +1,5 @@
 import {avatarGold,labelText} from './hud-text.js'
+import {wealth} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
@@ -25,11 +26,15 @@ export function allyState(g,u){
   return {health,state:'ready'}
 }
 
-function describe(u,{health,state,seconds}){
+function ultimateLabel({state,seconds}){
+  return 'Ult '+({locked:'locked',active:'active',cooldown:seconds+'s',mana:'low mana',ready:'ready'})[state]
+}
+
+function describe(u,info){
+  const {health,state,seconds}=info
   if(state==='reviving')return u.hero.name+' · Revives here in '+seconds+'s'
   if(state==='dead')return u.hero.name+' · Respawn in '+seconds+'s'
-  const ult={locked:'locked',active:'active',cooldown:seconds+'s',mana:'low mana',ready:'ready'}
-  return u.hero.name+' · '+health+'% HP · Ult '+ult[state]
+  return u.hero.name+' · '+health+'% HP · '+ultimateLabel(info)
 }
 
 // The ready image fills vertically from the bottom. Limit writes to
@@ -163,6 +168,16 @@ export function allyPortraits(panel,g,toggle){
   const spectate=spectator(g,allies)
   const showCamera=spectatorCamera(panel,spectate)
   const infoLine=toggle.closest('#status').querySelector('#watchInfo')
+  const peek=panel.parentElement.querySelector('#allyPeek')
+  const [name,hp,ultimate,amount]=peek.children
+  function showPeek(u,info){
+    labelText(name,u.hero.name)
+    labelText(hp,info.health+'% HP')
+    labelText(ultimate,ultimateLabel(info))
+    labelText(amount,g.settings.avatarGold?wealth(u):'')
+    peek.classList.toggle('low-health',lowHealth(u))
+    if(peek.hidden)peek.hidden=false
+  }
   toggle.onclick=()=>{
     if(g.input.spectator||spectate.automatic)spectate.stop()
     else spectate.auto()
@@ -173,7 +188,15 @@ export function allyPortraits(panel,g,toggle){
     if(!watch||owner!=null&&owner!==watch.owner)return
     if(g.input.camera===watch.u)g.input.camera=null
     watch.button.classList.remove('watching')
+    peek.hidden=true
     watch=null
+  }
+  function sync(){
+    // Stop a peek before projecting the next frame, including when a
+    // delayed frame spans a defeat and revival between portrait updates.
+    if(watch&&(!g.player.hp||!watch.u.hp||g.player.life!==watch.playerLife||
+       watch.u.life!==watch.life||g.input.camera!==watch.u))release()
+    spectate.sync()
   }
   function follow(i,owner){
     const u=allies[i]
@@ -185,9 +208,10 @@ export function allyPortraits(panel,g,toggle){
     }
     if(!u?.hp||g.input.camera&&!watch)return false
     release()
-    watch={u,owner,button:buttons[i]}
+    watch={u,owner,button:buttons[i],life:u.life,playerLife:g.player.life}
     g.input.camera=u
     watch.button.classList.add('watching')
+    showPeek(u,allyState(g,u))
     return true
   }
   const rows=[]
@@ -201,13 +225,11 @@ export function allyPortraits(panel,g,toggle){
     button.onpointerdown=e=>{
       if(e.button===0&&follow(i,e.pointerId))button.setPointerCapture(e.pointerId)
     }
-    button.onlostpointercapture=button.onpointercancel=button.onpointerup=e=>release(e.pointerId)
     panel.append(button)
     return button
   })
   function update(){
     const dead=!g.player.hp&&!g.player.sanctuary
-    if(watch&&(!watch.u.hp||dead))release()
     const pinned=g.input.spectator
     toggle.toggleAttribute('hidden',!dead||!allies.some(u=>u.hp))
     showCamera(!toggle.hidden)
@@ -215,13 +237,14 @@ export function allyPortraits(panel,g,toggle){
     const mode=spectate.automatic?'auto':pinned?'manual':'off'
     if(toggle.dataset.mode!==mode)toggle.dataset.mode=mode
     if(toggle.textContent!==text)toggle.textContent=text
-    const summary=pinned?describe(pinned,allyState(g,pinned)):''
+    const summary=pinned?describe(pinned,allyState(g,pinned)):toggle.hidden?'':'Choose a teammate to watch'
     if(infoLine.textContent!==summary)infoLine.textContent=summary
     const pressed=String(!!pinned)
     if(toggle.getAttribute('aria-pressed')!==pressed)toggle.setAttribute('aria-pressed',pressed)
     const attack=gankPing(g)
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
+      if(watch?.u===u)showPeek(u,info)
       const fill=ultimateRows(u,g.time,info.state)
       if(rows[i]!==fill){
         rows[i]=fill
@@ -263,5 +286,5 @@ export function allyPortraits(panel,g,toggle){
     }
   }
   update()
-  return {update,follow,release,cycle:spectate.cycle,sync:spectate.sync,stop:spectate.stop}
+  return {update,follow,release,cycle:spectate.cycle,sync,stop:spectate.stop}
 }

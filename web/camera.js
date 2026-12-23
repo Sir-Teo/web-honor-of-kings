@@ -1,3 +1,4 @@
+import {earlierMoves} from './pointer-samples.js'
 import {reach} from './aim.js'
 import {battleCamera} from './assets/terrain/camera.js'
 
@@ -19,8 +20,10 @@ export function cameraRig(){
   let dx=0,dy=0
   function reset(){dx=dy=0}
   function frame(hero,input,{width,height,portrait,leftClearance=0},dt,assist,mouse,point=u=>u){
-    const spectator=input.spectator
-    const target=input.camera||(hero.hp?input.freeCamera:spectator?.hp?point(spectator):null)
+    const {camera,spectator}=input
+    // A held portrait follows the displayed model between simulation ticks.
+    // Minimap and field drags already supply exact map coordinates.
+    const target=camera?.hero?point(camera):camera||(hero.hp?input.freeCamera:spectator?.hp?point(spectator):null)
     if(target){
       reset()
       const center=bounded(target,width,height)
@@ -121,17 +124,20 @@ function scroll(point,x,y,dt,speed,view){
   point.y+=delta.y*scale
 }
 
+export const fieldTapRadius=8
 export function cameraDrag(el,game,view,touch){
   let drag
   const {input,settings}=game
-  function start(e){
+  const threshold=fieldTapRadius
+  function start(e,tap){
     const mouse=e.pointerType==='mouse'
     if(mouse?e.button!==1&&!(e.button===0&&e.altKey):e.button!==0)return false
-    if(drag||input.camera||settings.cameraMovement==='off')return true
-    const wheel=!mouse&&settings.cameraMovement==='wheel'
-    if(wheel&&!touch?.start(e.clientX,e.clientY))return true
+    if(drag||input.camera)return true
+    const wheel=!mouse&&settings.cameraMovement==='wheel'&&touch?.start(e.clientX,e.clientY)
+    const tapOnly=settings.cameraMovement==='off'||!mouse&&settings.cameraMovement==='wheel'&&!wheel
+    if(tapOnly&&!tap)return true
     e.preventDefault()
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse,wheel,time:e.timeStamp}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse,wheel,time:e.timeStamp,tap,tapOnly}
     el.setPointerCapture(e.pointerId)
     return true
   }
@@ -172,6 +178,13 @@ export function cameraDrag(el,game,view,touch){
   function move(e){
     if(drag?.id!==e.pointerId)return false
     if(lostCamera())return true
+    earlierMoves(e,moveSample)
+    moveSample(e)
+    return true
+  }
+  function moveSample(e){
+    if(drag.tap&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=threshold)drag.tap=null
+    if(drag.tapOnly)return
     if(drag.wheel){
       // Settle the previous heading up to the input event. A reversal
       // between draws must not claim the entire interval since the draw.
@@ -179,12 +192,11 @@ export function cameraDrag(el,game,view,touch){
       drag.heading=touch.turn(e.clientX-drag.x,e.clientY-drag.y)
       if(drag.heading&&!drag.point)acquire()
     }else panTo(e)
-    return true
   }
   function panTo(e){
     const dx=drag.x-e.clientX,dy=drag.y-e.clientY
     const distance=Math.hypot(dx,dy)
-    if(!distance||!drag.point&&distance<(drag.mouse?3:8))return
+    if(!distance||!drag.point&&distance<(drag.mouse?3:threshold))return
     let scale=panScale(settings.panSpeed)
     // The acceleration curve is a browser estimate. Use screen widths
     // per second so a higher touch sampling rate does not speed up a pan.
@@ -204,6 +216,7 @@ export function cameraDrag(el,game,view,touch){
   }
   function update(now){
     if(!drag||lostCamera())return
+    if(drag.tap&&!drag.tap.valid())drag.tap=null
     if(drag.wheel)advanceWheel(now)
   }
   function release(e){
@@ -212,10 +225,15 @@ export function cameraDrag(el,game,view,touch){
     // Only free mode retains the released position. A browser may
     // coalesce the last move into pointerup or cancel at bogus (0,0).
     if(e?.type==='pointerup'&&drag.mouse&&input.freeCamera&&ownsCamera())panTo(e)
+    // A pan that returns to its origin is still a pan. Check the last
+    // sample too, since a fast swipe may only deliver down and up.
+    const tap=drag.tap&&!drag.point&&e?.type==='pointerup'&&ownsCamera()&&
+      Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<threshold?drag.tap:null
     if(drag.point&&input.camera===drag.point)input.camera=null
     if(drag.wheel)touch.hide()
     el.classList.remove('panning')
     drag=null
+    if(tap?.valid())tap.activate(e)
   }
-  return {start,move,update,release}
+  return {start,move,update,release,cancelTap(){if(drag)drag.tap=null}}
 }

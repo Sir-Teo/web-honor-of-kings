@@ -83,7 +83,8 @@ To run compatible scripts in WebKit, install the Playwright browser with `npx pl
 | --- | --- |
 | Cancel an active terrain download, retry a failed asset and preserve the draft | `node tests/field-lifecycle.cjs`, `node tests/loading-retry.cjs` |
 | Change a hero, practice opponent or spell during loading and retry an interrupted battle download | `node tests/draft-entry.cjs` |
-| Switch apps during loading | `node tests/interrupt-loading.cjs` |
+| Hold a camp download, fail a boss texture and verify targeting and recovery during play | `node tests/monster-loading.cjs` |
+| Switch apps while loading or playing, resume with fingers still down | `node tests/interrupt-loading.cjs`, `node tests/interrupted-touch.cjs` (Chrome) |
 | Cancel a 3D replay load, reopen, seek, resize and switch views | `node tests/field-replay.cjs` |
 | Recover WebGL and browse the shop offline | `node tests/graphics-recovery.cjs` |
 | Pause and resume, hidden models and HUD text | `node tests/frame-budget.cjs` |
@@ -93,13 +94,23 @@ To run compatible scripts in WebKit, install the Playwright browser with `npx pl
 
 | Check | Command |
 | --- | --- |
-| Score and gear gestures, second-finger releases, cancellation and saved options | `node tests/score-input.cjs` |
-| Score layout, live preview, equipment, movement and detailed reports | `node tests/score-hud.cjs`, `node tests/live-score.cjs`, `node tests/live-report.cjs` |
+| Score and gear gestures, delayed releases at the 200 ms threshold, second-finger taps and saved options | `node tests/score-input.cjs` |
+| Score and gear positions during keyboard and touch changes, three-digit counts, live preview with side cutouts, equipment, movement and team report layout | `node tests/score-hud.cjs`, `node tests/live-score.cjs`, `node tests/live-report.cjs` |
 | Team messages and revival timers | `node --test tests/score-signals.test.js`, `node tests/score-signals.cjs` |
+| Quick-buy icon loading, saved builds, buying while steering and aiming, two fingers on separate offers during a tablet toolbar change, and taps spanning auto-buy | `node tests/quick-buy.cjs`, `node tests/quick-input.cjs`, `node tests/quick-options.cjs` |
 | Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
-| Teammate portraits, camera selection, elimination and revival | `node tests/allies.cjs`, `node tests/watch-camera.cjs`, `node tests/sanctuary.cjs` |
+| Tower protection, changing attacker counts, the full penalty percentage in narrow landscape views and pixel comparisons of cached tower effects across resolution changes | `node tests/tower-protection.cjs` |
+| Spectator camera and respawn controls during a duel and a crowded fight, with painted health bars and damage labels | `node tests/watch-bars.cjs` |
+| Touch controls during defeat, automatic and manual spectating and team reports across rotations and screen cutouts | `node tests/respawn-hud.cjs` |
+| Teammate portraits while steering, camera selection, elimination and revival | `node tests/allies.cjs`, `node tests/watch-camera.cjs`, `node tests/sanctuary.cjs`, `node tests/revival-input.cjs` |
+| Held movement and attacks, purchases during defeat and first-frame joystick recovery | `node tests/revival-input.cjs` |
 | Target stats, teammate timers, shields, monster HP, labels, FPS and saved options | `node tests/battle-info.cjs` |
-| Mobile messages, crowded health bars, hero visibility and mouse targeting | `node tests/mobile-bars.cjs`, `node tests/unit-bars.cjs`, `node tests/hero-visibility.cjs`, `node tests/bar-targeting.cjs` |
+| Delay a health bar tap across a target swap, a death beside a skill button or a break in vision. Check the level badge, both floating joysticks, panning and the enemy that takes damage | `node tests/touch-bars.cjs` and `node --test tests/attack-settings.test.js tests/camera.test.js` |
+| Live effects appearing and expiring, drags between adjacent icons while steering, camera pans on unused space, keyboard selection in display order, compact votes beside Teleport and the spectator camera | `node --test tests/effect-slots.test.js`, `node tests/status-ui.cjs`, `node tests/mobile-messages.cjs` |
+| Effect paging during pursuit, toolbar changes between taps, two-slot strips, simultaneous steering and aiming, interrupted holds, tooltip fit, screen cutouts and keyboard inspection | `node tests/effect-pages.cjs` |
+| Surrender votes and tower warnings beside five enemy targets, both item offers and team reports, including short landscape screens with cutouts | `node tests/vote-hud.cjs` and `node tests/ally-vote.cjs` |
+| Mobile messages, reward text and gold amounts clear of skills and target portraits with browser toolbars and screen cutouts, horizontal and vertical health bar crossings, jumps over 30 pixels across both teams during camera pans, player bar stability and target selection in moving ten-hero fights down to 320 × 260, locking and unlocking at the same point on each enemy’s level badge and HP strip beside quick-buy and portrait buttons during a stun and a level gain, staggered jumps and hero visibility | `node tests/mobile-bars.cjs`, `node tests/lu-bu-mirror.cjs`, `node tests/mobile-messages.cjs`, `node tests/unit-bars.cjs`, `node tests/hero-visibility.cjs`, `node tests/bar-targeting.cjs` |
+| Tapping and canceling Defend and Wait for me, replacing a held prompt and starting a skill during a warning | `node tests/live-calls.cjs`, `node tests/hold-wave.cjs` |
 | Tower and crystal geometry, visible power changes and targeting | `node --test tests/structure-light.test.js`, `node tests/structure-light.cjs` |
 | Tower warnings, simultaneous Disrupt timers and camp reset labels | `node tests/tower-aim.cjs`, `node tests/disrupt.cjs`, `node tests/jungle-hud.cjs` |
 | Death recaps and Tempest Dragon objectives | `node tests/recap.cjs`, `node tests/storm.cjs` |
@@ -109,41 +120,53 @@ To run compatible scripts in WebKit, install the Playwright browser with `npx pl
 | Check | Command |
 | --- | --- |
 | Cursor changes, locks and respawns between draws | `node tests/attack-targets.cjs` |
-| Buffered attacks, last hits and releases during delayed frames | `node tests/attack-buffer.cjs`, `node tests/attack-batch.cjs` |
+| Attack slides, precision taps and skill drags delivered to the field, including loss of capture on one finger while steering and aiming | `node tests/combat-capture.cjs` |
+| Buffered attacks, two-thumb target switching, last hits, rapid taps, delayed releases and canceled touches (Chrome) | `node tests/attack-buffer.cjs`, `node tests/attack-batch.cjs`, `node tests/attack-override.cjs`, `node --test tests/attack-input.test.js` |
 | Interrupted attacks, Luban’s charge countdown and recovery | `node tests/attack-release.cjs` |
 | Attack button regions, reduced motion, tower eligibility and animation | `node tests/attack-buttons.cjs`, `node tests/attack-hints.cjs` |
 | Last-hit forecasts, queued attacks and gold | `node tests/last-hit.cjs`, `node tests/burst-farm.cjs` |
-| Portrait attacks, line placement, target changes and visibility checks per draw | `node tests/portrait-attack.cjs` |
-| Portrait locks, disappearing targets, mid-drag arrivals and retargeting | `node tests/portraits.cjs`, `node tests/click-cast.cjs` |
+| Portrait taps during steering, canceled drags, visibility changes, interrupted attacks, target lines and retargeting during toolbar changes | `node tests/portrait-attack.cjs` |
+| Hold Cancel through a toolbar resize while steering. Check that both message lines clear the circle, a canceled skill costs no mana, and dragging back onto an enemy portrait still casts. Includes delayed cancellation. | `node tests/cancel-target.cjs` |
+| Rounded skill releases near Cancel, the dashed ring and the smart tap buffer, including deliberate final flicks | `node tests/cast-lift.cjs` |
+| Portrait locks, disappearing targets, retargeting and aiming through Teleport and Vanguard prompts | `node tests/portraits.cjs`, `node tests/portrait-attack.cjs`, `node tests/click-cast.cjs` |
 | Target priority, ties, settings migration and live changes | `node --test tests/priority.test.js`, `node tests/priority.cjs` |
-| Precise attacks, two-finger movement and cancellation | `node tests/precision.cjs` |
-| First-hit order, skill handoff, canceled drags, fan rendering, asset reuse and saved controls | `node tests/precision-modes.cjs` |
+| Precise attacks, cancellation and three-finger steering while aiming Afterglow away from the attack target | `node tests/precision.cjs` |
+| Skill and attack presses in both orders, tap and lift timing, adaptive holds, canceled drags, fan rendering and saved controls | `node tests/precision-modes.cjs` |
 | Cursor and line pixels, mask gaps, depth, zoom, draw calls and cleanup | `node tests/precision-art.cjs` |
 
-The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs` starts with a 1 HP Mid Lane warrior and 220 ms of recovery. A tap on tick one misses the buffer. A tap on tick six secures the solo last hit for 46 gold and 65 XP. The cursor test uses two heroes and checks the selected target against the bars drawn on screen.
+The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs` starts with a 1 HP Mid Lane warrior and 220 ms of recovery. A tap on tick one misses the buffer. A tap on tick six secures the solo last hit for 46 gold and 65 XP. `tests/attack-override.cjs` checks that a player steering and holding Attack can tap Last Hit or Tower during recovery and damage only the requested target. It checks three simultaneous contacts in portrait and landscape using Chrome touch injection and simulated pointer events in WebKit. Both engines also run the keyboard cases. Last Hit fits between ticks and Tower stays down for a step. The touch cases cover all three precision casting methods and check both target rings, the saved lock and damage. The cursor test uses two heroes and checks the selected target against the bars drawn on screen.
+
+The same attack test slides from Attack to Last Hit while steering. It repeats the slide with unchanged resize notifications and with the viewport shrinking a pixel per step. Both swings must hit the minion and keep the hero locked. When the toolbar moves Last Hit under a resting thumb, a 3 px nudge must keep the hero attack. Continuing to 9 px must switch to the minion.
 
 ### Skills and touch controls
 
 | Check | Command |
 | --- | --- |
-| Per-hero upgrade settings, countdown, pause, held inputs and cancellations | `node tests/skill-learning.cjs` |
-| Touch layout, simultaneous steering and casting, safe areas and rotation | `node tests/touch-layout.cjs` |
+| Per-hero upgrade settings, countdown, pause, drag cancellation, releases at the deadline and upgrading through a toolbar change while steering and aiming | `node tests/skill-learning.cjs`, `node tests/upgrade-input.cjs` |
+| Score and effects layout on the first frame after resize, safe area shifts, health bar placement during separate lifts, idle layout measurements and taps released before the browser reports a shift | `node tests/safe-area-shift.cjs` |
+| Touch layout, matching preview and battle controls after swapping buttons at 320 × 260, simultaneous steering and casting, safe areas and rotation | `node tests/touch-layout.cjs` |
+| Steering from the top edge of the joystick as a tower warning clears and returns, signal and combat button hit tests with cutouts and the home indicator | `node tests/mobile-messages.cjs` |
 | All 21 button pairs, keyboard swaps, copy, reset and live skill positions | `node tests/touch-swap.cjs` |
-| Steering through map commands, second-finger taps, skill aim, changing browser height and rotation | `node tests/battle-multitouch.cjs`, `node tests/viewport-gestures.cjs` |
-| One-second holds, dragging, joystick multitouch and tooltip layout for every hero | `node tests/hold-skill.cjs`, `node tests/joystick-taps.cjs`, `node tests/inspect-skills.cjs` |
+| Steering while comparing scores, scouting, signaling and summoning the Vanguard, safe area changes, second-finger taps, aiming through kills with four assists and Vanguard lane choices, Canvas resolution changes, repeated toolbar events and lifts across rotation | `node tests/battle-multitouch.cjs`, `node tests/viewport-gestures.cjs` |
+| One-second holds, dragging, primary and secondary taps through toolbar changes, joystick multitouch and tooltip layout for every hero | `node tests/hold-skill.cjs`, `node tests/joystick-taps.cjs`, `node tests/inspect-skills.cjs` |
 | Manual and automatic rank changes, cooldowns and reduced motion | `node tests/skill-order.cjs`, `node tests/level-up.cjs`, `node tests/rank-rings.cjs` |
+| Health bar position while steering through a stun, a level gain and silence on short screens, plus camera movement and overlapping leaps | `node --test tests/health.test.js`, `node tests/mobile-bars.cjs`, `node tests/lu-bu-mirror.cjs` |
 | Attack, skill, upgrade and portrait spacing across seven viewport sizes | `node tests/skill-anchors.cjs` |
 | Target changes between frames, short stuns, visibility and respawn | `node --test tests/skill-modes.test.js` and `node tests/skill-modes.cjs` |
+| Quick taps, simultaneous stick and skill releases, last-moment turns and keyboard direction | `node tests/movement-cast.cjs` and `CANVAS=1 node tests/movement-cast.cjs` |
+| Smite during boss fights, including crossing targets, final swipes, lost vision, expired targets and Teleport protection | `node tests/smite-release.cjs` and `node --test tests/common.test.js` |
+| Arthur and Dian Wei aim through crossings, lost targets, empty previews, final swipes and tap releases in Chrome | `node tests/leap-release.cjs` and `node --test tests/skill-buffer.test.js` |
 | Queued skills, release timing and cancellation | `node tests/skill-buffer.cjs`, `node tests/skill-modes.cjs` |
 | Practice combos, step icons and completion | `node tests/skill-combos.cjs` |
 | Cooldown completion, delayed sparks, rapid reuse, overlap and reduced motion | `node --test tests/skill-ready.test.js` and `node tests/skill-ready.cjs` |
 | Follow-up icons, cyan timers, costs, damage and team reports | `node tests/skill-forms.cjs`, `node tests/skill-sweep.cjs` |
-| Press timing, final release and cancellation delay | `node tests/touch-cast.cjs`, `node tests/skill-cursor.cjs`, `node tests/wheel-cancel.cjs` |
+| Press timing, Cancel placement, final release and cancellation delay | `node tests/touch-cast.cjs`, `node tests/skill-cursor.cjs`, `node tests/wheel-cancel.cjs` |
 | Touch aiming lessons and the practice Cancel target | `node tests/gesture-guide.cjs` |
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
+| Cloudchaser aim changes and cancellation around the automatic dash, including grouped moves and interrupted Cancel holds | `node tests/charge-input.cjs` |
 
 ### Map and camera
 
@@ -153,9 +176,10 @@ The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs`
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
 | Desktop map casting, distant view, fog and interception | `node tests/map-shot.cjs`, `node tests/aim-inset.cjs`, `node tests/global-aim.cjs` |
+| Touch aim preview, nine hero health bars, effect expiry, incoming votes, safe areas and dragging to Cancel | `node tests/aim-hud.cjs` |
 | Jungle map, camp navigation, practice reset and walking orders | `node tests/camp-guide.cjs` |
 | Long-shot camera follow, impact markers and replay seeking | `node tests/map-flights.cjs` |
-| Touch camera shift, wheel, confirmation and multitouch | `node tests/camera-controls.cjs` |
+| Touch camera shift and wheel position during toolbar changes, confirmation and multitouch | `node tests/camera-controls.cjs` |
 | Camera slider, saved speeds and keyboard adjustment | `node tests/camera-sensitivity.cjs` |
 | Mouse, touch, desktop free camera and edge scrolling | `node tests/camera.cjs`, `node tests/free-camera.cjs` |
 | First-frame skill follow, two-finger reversals and cancellation in Chrome | `node tests/camera-aim.cjs` |
@@ -167,12 +191,14 @@ The [attack timing](controls.md#attack-timing) check in `tests/attack-batch.cjs`
 | --- | --- |
 | Keyboard, mouse and touch in one match | `node tests/desktop.cjs` |
 | Movement and animation between simulation ticks | `node tests/frame-motion.cjs` |
-| Battlefield resolution under sustained load, recovery, rotation and held touch input | `node --test tests/mobile-resolution.test.js` and `node tests/mobile-resolution.cjs` |
+| Battlefield resolution under sustained load, consecutive slow Canvas draws, delayed touches, grouped precision swipes, recovery, rotation and HUD stability | `node --test tests/mobile-resolution.test.js tests/pointer-samples.test.js` and `node tests/mobile-resolution.cjs` |
 | Visible terrain pixels, triangle counts, zoom and secondary views on all three quality settings | `node tests/terrain-culling.cjs` |
-| Hero visibility and shadows | `node tests/lighting.cjs` |
+| Hero visibility and shadows on lanes, jumps and cliffs | `node tests/lighting.cjs`, `node tests/battle-shadow.cjs` |
+| Compare reused Canvas shadows with fresh depth tests during motion, clipping, fading and camera changes | `node --test tests/battle-shadow.test.js` |
 | Canvas combat, model retry, portraits and fog | `node tests/canvas-match.cjs` |
 | WebGL projectile trail pixels and draw calls | `node tests/effect-passes.cjs` |
-| Canvas particle colors, texture crops and visible bounds | `node tests/canvas-particles.cjs` |
+| Canvas sprite blending, texture wrapping, particle colors, clipping, scaled crops and shrinking effects | `node tests/canvas-particles.cjs` |
+| Compare fixed soldier reflections with a white mask, check color and depth across mirrored poses, hits and padded rows, and count reflection lookups and lit hit-flash pixels | `node --test tests/canvas-raster.test.js`, `node tests/canvas-reflection.cjs` |
 | Five seconds of movement on each input layout | `node tests/real-time.cjs` |
 
 ## Clock and movement checks
@@ -188,6 +214,8 @@ Compare the [movement rules](battle.md#clock-and-movement) at fixed timestamps b
 | Common spell, Recovery, item swaps, Starburst charges, cooldown cues and fixed touch targets | `node tests/utility-effects.cjs` |
 | Combat timers, mana warnings, queues, hold deadlines and unchanged controls across six idle draws | `node tests/combat-hud.cjs` |
 | Last blocked tick and first available tick for Recall, item cooldowns and Starburst charges | `node --test tests/recovery.test.js tests/active-items.test.js tests/roaming.test.js` |
+| Common skill expiry, Teleport protection, Smite Aura countdown and cooldown refunds for Ying and Kaizer | `node --test tests/common.test.js tests/teleport.test.js tests/status-list.test.js tests/ying.test.js tests/kaizer.test.js` |
+| Simultaneous tower timers in a crowd and a full-strength Disrupt on the first ready tick | `node tests/disrupt.cjs` |
 | Delayed casts, cooldowns, Recovery and the 0:30 income tick | `node tests/cast-batch.cjs` |
 | Buying boots while walking, upgrades and purchases during respawn | `node tests/purchase-batch.cjs` |
 | Short taps, a 550 ms stall, pause and resume, passive income and Xiao Qiao’s speed | `node tests/pace.cjs` |
@@ -214,11 +242,21 @@ To measure startup, use a fresh browser profile and record requests up to the ap
 
 Run timing checks on an otherwise idle device. Emulated touch viewports measure the host browser. Check an actual phone separately for mobile performance. The live test compares the match clock with wall time and compares distance traveled with movement speed inside and outside the fountain. A frame count is specific to that browser, device and refresh rate.
 
-With the [browser prerequisites](#browser-checks), run `node tools/benchmark-fight.cjs` to measure two seeded fights on both WebGL and Canvas. The script brings ten heroes and a minion wave together, raises their health and lets bots play all ten positions. After 50 warm-up frames it times 240 game callbacks with a fixed 60 Hz clock. Compare the hero IDs, minion count, simulated time and player HP before comparing timings. The report measures JavaScript callback time and WebGL draw calls. GPU completion and display refresh are outside that measurement.
+With the [browser prerequisites](#browser-checks), run `node tools/benchmark-fight.cjs` to measure two seeded fights on both WebGL and Canvas. The script brings ten heroes and a minion wave together, raises their health and lets bots play all ten positions. After 50 warm-up frames it times 240 game callbacks with a fixed 60 Hz clock. Compare the hero IDs, minion count, simulated time and player HP before comparing timings. The report measures JavaScript callback time and WebGL draw calls. It also separates frames that advance the simulation from those between steps so alternating heavy and light frames are visible even when the mean stays flat. GPU completion and display refresh are outside that measurement.
 
-Use `MOBILE=1 node tools/benchmark-fight.cjs` for an 844 × 390 touch viewport with a 3× device pixel ratio. Chrome applies a 4× CPU slowdown once the match HUD appears. The game still receives fixed 60 Hz timestamps. The report counts actual browser frame intervals over 25 ms separately and records WebGL drawing buffer pixels at the end. These results describe the host browser under load. Measuring phone GPU performance, heat and battery use requires a physical device.
+Use `MOBILE=1 node tools/benchmark-fight.cjs` for an 844 × 390 touch viewport with a 3× device pixel ratio. Chrome applies a 4× CPU slowdown once the match HUD appears. Use `MOBILE=1 CPU_RATE=1 node tools/benchmark-fight.cjs` to run the same viewport at normal CPU speed. The game still receives fixed 60 Hz timestamps. The report counts actual browser frame intervals over 25 ms separately and records WebGL drawing buffer pixels at the end. These results describe the host browser under load. Measuring phone GPU performance, heat and battery use requires a physical device.
 
-Run `node tests/canvas-cadence.cjs` to check Canvas pose timing with a 60 Hz display and a 30 Hz match clock. It counts pose builds across the main view, shadow pass and aiming inset, including a simulated slowdown, attack contacts and recovery.
+Run `node tests/grouped-touch.cjs` to compare separate touch moves with the same path delivered in a single browser event. The test injects movement histories into Chrome touch events in both orientations and checks each tick for turns, attack switches and canceled touches. It also checks both floating joystick modes, Adaptive Cast and swipes that cross the one-second skill inspection deadline. While steering, a swipe off the score or gear and back must cancel the tap. A slide in the live preview must use the last switching threshold crossed in the batch. In `node tests/upgrade-input.cjs` and `node tests/quick-input.cjs`, a second or third finger swipes off a control and back in one browser event. The hero must keep steering without spending a skill point or gold.
+
+Run `node tests/direct-signals.cjs` to check a drag from a signal button to the targeting map and back. Chrome delivers that path in one move while a second finger steers. Releasing must leave the last signal unchanged. The same gesture on **+** must keep the expanded map closed. In `node tests/effect-pages.cjs`, two short visits to the page number must leave the page unchanged. A single continuous hold must turn one page without changing joystick direction or skill aim. Both tests use recorded positions and timestamps for the grouped moves.
+
+Run `node tests/steering-load.cjs` for a live joystick check during a fight with ten heroes and twenty minions. Chrome alternates the stick direction 40 times, then releases it. Each direction must reach the visible control and a simulation tick before the next reversal. A three-finger check then holds Attack through 12 simultaneous changes of steering and skill aim. Releasing Attack and the skill in sequence must leave steering active until the last finger lifts. A second check starts a skill first, swipes the precision Attack button and releases the joystick. The skill wheel keeps its direction until release, then Attack continues alone. The test repeats on WebGL and Canvas at normal speed and under 4× CPU slowdown. It reports the 95th percentile time from the touch handler to the next animation callback. Display and GPU latency are outside this measurement.
+
+Use `PACED=1 node tests/steering-load.cjs` to measure the start of a Canvas slowdown. The test applies 4× CPU throttling with the joystick already held, then requests 20 reversals at 125 ms intervals and checks their delivery and release. For a milder slowdown on the same host, try `PACED=1 CPU_RATE=3.5 node tests/steering-load.cjs`. The first eight reversals cover one second. The log gives the time of each Canvas detail change relative to the first turn. Negative values indicate the scale had already changed during warm-up. The test times the wait from each browser event until the joystick updates, the simulation uses the direction, the next animation callback runs and the game finishes drawing the frame that processed the turn. It reports the mean for each of these four intervals over the first eight reversals. It also reports the mean and 95th percentile from the event to the completed game frame across all 20 turns, with the final lift timed separately. An animation callback can run before the next simulation tick. Each reversal and the final release must reach a tick and a completed game frame. Compare several runs on the same host. These measurements exclude physical display latency.
+
+Run `node tests/canvas-cadence.cjs` to check Canvas pose timing with a 60 Hz display and a 30 Hz match clock. It counts pose builds across the main view, shadow pass and aiming inset at full and reduced resolution. It compares peak remote pose counts on simulation frames and the frames between them, checks that contacts and arrow releases draw immediately, and verifies the same pose rates at 30 Hz after the transition settles. At both 15 and 20 remote poses per second, the test checks the gaps between updates. A hit or arrow release in the first half of a tick must serve the scheduled update in the second half. A dropped frame must still allow the next update to catch up. A second scenario switches from 60 Hz to 30 Hz with a 50 ms gap and a simultaneous melee hit, hit flash and arrow change. The test checks that at most 11 of 16 remote actors repaint on any one draw, all 16 refresh across each pair of draws and the player refreshes on every tick. Run `node tests/canvas-weapons.cjs` to compare pixels and shadow depths before and after moving a hidden arrow or fan, then check that the weapon returns immediately.
+
+The crowded-frame case in `tests/canvas-cadence.cjs` advances two simulation ticks between draws. At each detail level, eight of 16 remote poses refresh per busy draw. A simultaneous melee contact, hit flash and arrow change raise that count to 11 for one draw. It must return to eight on the next draw, and every remote actor must refresh at least once per pair. The test also checks recovery after an idle interval and a long gap.
 
 Run `node tests/live-pace.cjs` for an eight-second walk up Mid after leaving the fountain boost. With default Arcana, Luban No.7 should travel 32.56 units at 407 movement speed. The test allows two ticks of error in elapsed time and distance. It keeps bots and replay recording active. Chromium uses a held touch on the stick. With `WEBKIT=1` the script simulates touch with a mouse drag. Comparing to the Android client requires matching builds, routes and timestamps.
 

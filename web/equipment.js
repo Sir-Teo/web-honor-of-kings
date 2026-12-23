@@ -3,9 +3,9 @@ import {firstBuild} from './popular-loadouts.js'
 import {movementScale} from './movement.js'
 import {actives} from './item-skills.js'
 import {bootNotes,bootScale} from './boots.js'
-import {magicItems,magicNotes,equipMagic} from './magic-items.js'
-import {weapons,weaponNotes,equipWeapons} from './weapons.js'
-import {defenseItems,defenseNotes,equipDefense} from './defense-items.js'
+import {magicItems,magicNotes,magicEffects,equipMagic} from './magic-items.js'
+import {weapons,weaponNotes,weaponEffects,equipWeapons} from './weapons.js'
+import {defenseItems,defenseNotes,defenseEffects,equipDefense} from './defense-items.js'
 import {attributes} from './progression.js'
 import {attackInterval} from './attack-limits.js'
 // Slots store catalogue indices. The first six keep existing saved preferences valid.
@@ -139,19 +139,30 @@ const flat=['move','attack','health','mana','magic','armor','resist']
 // assigned a different prefix from the tab where they are sold.
 const tabs={11:'Physical',12:'Magic',13:'Defense',14:'Boots',15:'Jungle',17:'Roam'}
 const specialTabs={1534:'Defense',1727:'Magic',1728:'Magic'}
+// Match tooltips omit purchase stats and show only the relevant ability
+// when an item has both an active and a passive.
+export const itemEffectNotes={
+  ...bootNotes,...magicNotes,...weaponNotes,...defenseNotes,
+  ...magicEffects,...weaponEffects,...defenseEffects
+}
 export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const note=Object.entries(stats).map(([key,value])=>labels[key]+' +'+value+(flat.includes(key)?'':'%')).join(' · ')
-  const passive=id===1136?' · Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.':''
   const category=specialTabs[id]||tabs[String(id).slice(0,2)]
   const jungle=category==='Jungle'?jungleGear(id):null
   const roam=category==='Roam'?roamGear(id,recipe,active):null
-  return {name,price,jungle,roam,note:[note+passive,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
+  return {name,price,jungle,roam,note:[note,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
 // A saved report keeps the original value across balance updates.
 export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
 // Recipes and saved builds use IDs. Bags and quotes use catalog indices.
 const itemIndex=new Map(items.map((item,i)=>[item.id,i]))
 export const indexOf=id=>itemIndex.get(id)??-1
+
+function waitForSwap(ready,time){
+  const remaining=Math.max(0,(ready||0)-(time||0))
+  const whole=Math.round(remaining)
+  return Math.abs(remaining-whole)<1e-8?whole:remaining
+}
 
 export function quote(u,i){
   const item=items[i]
@@ -174,9 +185,7 @@ export function quote(u,i){
   const ready=switchBoots?u.bootReady:u.swapReady
   const exchange=switchBoots?u.boots:sameBranch?owned.id:null
   // Gear reports, inventory and the shop all ceil this same countdown.
-  const remaining=exchange?Math.max(0,(ready||0)-(u.roamClock||0)):0
-  const whole=Math.round(remaining)
-  const swapWait=Math.abs(remaining-whole)<1e-8?whole:remaining
+  const swapWait=exchange?waitForSwap(ready,u.roamClock):0
   const swap=!!exchange&&!swapWait
   const parts=(swap?[exchange]:item.recipe).map(consume)
   const needsPearl=item.id===1349||item.recipe.includes(1349)&&!used.includes(indexOf(1349))
@@ -514,13 +523,34 @@ export function recommend(u,ids){
   return quickOffers(u,ids,1)[0]??null
 }
 
+// The battle HUD and auto-buy use the same two offers across many ticks.
+// Only the availability of an exchange or a Pearl depends on match time.
+const liveOffers=new WeakMap()
+function sameItems(a,b){
+  if(a.length!==b.length)return false
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false
+  return true
+}
+export function liveQuickStatus(u,ids){
+  const prev=liveOffers.get(u),gold=Math.floor(u.gold),time=u.roamClock||0
+  const pearl=matchSecond(time)>=1200
+  const bootsReady=!waitForSwap(u.bootReady,time),roamReady=!waitForSwap(u.swapReady,time)
+  if(prev&&prev.gold===gold&&prev.preorder===u.preorder&&prev.common===u.common&&prev.hero===u.hero&&
+    prev.pearl===pearl&&prev.bootsReady===bootsReady&&prev.roamReady===roamReady&&
+    sameItems(prev.bag,u.bag)&&sameItems(prev.ids,ids))return prev.status
+  const status=quickStatus(u,ids)
+  liveOffers.set(u,{gold,preorder:u.preorder,common:u.common,hero:u.hero,pearl,bootsReady,roamReady,
+    bag:u.bag.slice(),ids:ids.slice(),status})
+  return status
+}
+
 // A countdown belongs to the particular offer the player saw. Check the
 // live recipe and price again before spending, including repeated items.
 export function advancePurchase(u,ids,time){
-  const offer=recommend(u,ids)
+  const offer=liveQuickStatus(u,ids).offers[0]
   if(!offer){u.autoOrder=null;return}
   const pending=u.autoOrder
-  if(pending?.i!==offer.i||pending.cost!==offer.cost||ids.length!==pending.ids.length||ids.some((id,i)=>id!==pending.ids[i])){
+  if(pending?.i!==offer.i||pending.cost!==offer.cost||!sameItems(ids,pending.ids)){
     u.autoOrder={...offer,ids:ids.slice(),at:time+5}
     return
   }

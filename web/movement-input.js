@@ -19,24 +19,40 @@ export function movementInput(game){
     life=game.player.life
     order=game.input.order
   }
-  function record(at,direction,release=false){
+  function record(at,direction,release=false,origin){
     sync()
     const last=queue.at(-1)
     // Preserve dispatch order even if two devices report overlapping times.
     if(last)at=Math.max(last.at,at)
+    // High-rate thumb samples can fill the queue during a slow draw.
+    // The floating base has already followed the entire path. Only the
+    // final heading in each tick matters, and releases stay separate.
+    let end
+    if(origin!=null&&!release){
+      if(last?.end!=null&&at<=last.end+1e-6){
+        last.at=at
+        last.direction=direction
+        return
+      }
+      const step=Math.max(1,Math.ceil((at-origin-1e-6)*tickRate/1000))
+      end=origin+step*1000/tickRate
+    }
     if(queue.length>=256)current=queue.shift().direction
-    queue.push({at,direction,release})
+    queue.push({at,direction,release,end})
   }
   function sample(deadline,physical){
     sync()
-    const started=moving(current)
+    let continuing=moving(current)
     let tap=null
     while(queue.length&&queue[0].at<=deadline+1e-6){
       const {at,direction,release}=queue.shift()
       // A press and release between ticks should still move once. Ignore
       // jitter at the end of a hold and expired taps after a suspension.
-      if(release&&!started&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
+      if(release&&!continuing&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
       else tap=null
+      // A full lift ends the old hold. A separate flick can still land
+      // before this tick, even if both gestures arrive in one frame.
+      if(release&&!moving(direction))continuing=false
       current=direction
     }
     // A held pointer can change direction as the camera moves.

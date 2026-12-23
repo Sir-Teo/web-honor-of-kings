@@ -1,5 +1,7 @@
+import {firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
 import {attackButtons} from './assets/attack-buttons.js'
+import {cancelAttack} from './attack-input.js'
 import {tickRate} from './match-clock.js'
 import {lockRange} from './targeting.js'
 
@@ -29,18 +31,24 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     opening=null
     end()
   }
-  function start(e){
+  function start(e,skillOwnsWheel=false){
     if(press||!beforeAction(e))return
+    // A fresh Attack press replaces a swing reserved before this gesture.
+    input.bufferedAttack=null
     const width=button.clientWidth,{precisionCast,precisionBuffer,preciseAttack}=g.settings
     const tap=precisionCast==='tap'
     press={id:e.pointerId,x:e.clientX,y:e.clientY,radius:width*travel,
       zone:width*(precisionBuffer??buffer.preset)/buffer.button,
-      life:player.life,start:e.timeStamp,cast:precisionCast,held:tap,
+      life:player.life,start:e.timeStamp,cast:precisionCast,held:tap,yielded:skillOwnsWheel,
       deadline:precisionCast==='lift'?Infinity:e.timeStamp+delay,
       aim:{fan:preciseAttack==='fan',pending:true}}
-    if(tap)opening={life:player.life}
-    else input.precision=press.aim
-    button.classList.add('selecting')
+    if(tap)opening={life:player.life,owner:press}
+    // Keep the selected casting method even when a skill is already
+    // being aimed. This contact never takes the wheel mid-gesture.
+    if(!skillOwnsWheel){
+      if(!tap)input.precision=press.aim
+      button.classList.add('selecting')
+    }
     button.setPointerCapture(e.pointerId)
   }
   function refresh(){
@@ -53,13 +61,18 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     wheel.classList.toggle('active',!aim.target)
   }
   function position(e,final){
+    if(press.yielded)return
     const dx=e.clientX-press.x,dy=e.clientY-press.y,r=press.radius
     const d=Math.hypot(dx,dy),inside=d<=press.zone
     if(!press.dragging){
-      if(inside)return
-      if(!final&&(!beforeAction(e)||!press)){clear();return}
+      // A move delivered after the adaptive hold deadline may contain
+      // a much earlier swipe. Settle only the ticks before the first
+      // crossing, then draw the wheel at the latest finger position.
+      const crossing=firstOutside(e,press.x,press.y,press.zone)
+      if(!crossing)return
+      if(!final&&(!beforeAction(crossing)||!press)){clear();return}
       press.dragging=true
-      press.swipe=e.timeStamp-press.start
+      press.swipe=crossing.timeStamp-press.start
       input.precision=press.aim
       if(!final){
         wheel.className=''
@@ -90,7 +103,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     aim.x=v.x*length;aim.y=v.y*length
     refresh()
   }
-  button.onpointermove=e=>{
+  function move(e){
     if(e.pointerId===press?.id)position(e,false)
   }
   function commit({target,life}){
@@ -124,6 +137,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
       input.attack=true
       input.attackMode='basic'
       input.attackPressed=!!opening
+      return opening?.owner
     }
   }
   function afterStep(){
@@ -134,13 +148,29 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     }
     opening=null
   }
-  // Never convert a lifted-only command or an unfinished aim to a hold.
   function yieldToSkill(){
-    const id=press&&!press.dragging&&press.cast!=='lift'&&alive(press)?press.id:null
-    clear()
+    // A Tap to Cast flick can finish before the first attack tick. It
+    // already gave up the wheel, so keep its strike and follow-up lock.
+    if(!press)return null
+    if(press.dragging||press.cast==='lift'||!alive(press)){clear();return null}
+    // Tap attacks on the next tick. Adaptive waits for release or its
+    // hold deadline. Keep that timing while the skill owns the wheel.
+    if(opening||!press.held){
+      press.yielded=true
+      input.precision=null
+      button.classList.remove('selecting')
+      return null
+    }
+    const id=press.id
+    end()
     return id
   }
-  function lost(e){if(e.pointerId===press?.id)clear()}
-  return {start,refresh,sample,afterStep,release,lost,clear,yieldToSkill,
+  function lost(e){
+    if(!press||e.pointerId!==press.id)return
+    cancelAttack(press,input)
+    clear()
+  }
+  return {start,move,refresh,sample,afterStep,release,lost,clear,yieldToSkill,
+    get pointerId(){return press?.id},
     get active(){return !!(press||opening)},get held(){return press?.held&&!press.dragging}}
 }

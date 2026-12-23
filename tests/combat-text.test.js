@@ -114,6 +114,21 @@ test('a real critical projectile uses the critical curve, shields hide zeros and
   assert.equal(g.fx.filter(f=>f.kind==='number').length,1)
 })
 
+test('clear hits reserve their anchor and simultaneous hits retain their placement priority',()=>{
+  const hit={x:160,y:130,width:36,height:16}
+  const occupied=[]
+  const place=flags=>placeNumber({...hit,...flags},occupied,320,280)
+  assert.deepEqual(place(),hit)
+  assert.deepEqual(place({below:true}),{...hit,y:149})
+  assert.deepEqual(place({overhead:true}),{...hit,y:111})
+  // A team report blocks the next row. Use the side of the hit instead.
+  occupied.push({x:160,y:168,width:160,height:16})
+  assert.deepEqual(place({below:true,side:-1}),{...hit,x:120})
+  assert.equal(occupied.length,5)
+  assert.equal(place({width:330}),undefined)
+  assert.equal(occupied.length,5)
+})
+
 test('labels stay on screen and clear the health bar and other labels',()=>{
   const occupied=[{x:140,y:65,width:130,height:58}]
   for(let i=0;i<6;i++){

@@ -55,7 +55,7 @@ export async function dewVisuals(game,scene,models,tex,flat){
       ring.material.opacity=ready?1:.73
     }
   }
-  let stage,camera
+  let stage,camera,paintedCount,paintedOpacity
   function paint(ctx,screen,s){
     for(const {drop,ring} of entries){
       if(!ring.visible||!ring.geometry.drawRange.count)continue
@@ -66,7 +66,14 @@ export async function dewVisuals(game,scene,models,tex,flat){
         camera.position.set(0,10*groundAspect,10*Math.sqrt(1-groundAspect**2))
         camera.lookAt(0,0,0)
       }
-      stage.render(ring,camera)
+      // All drops share the same local projection and artwork. Only a
+      // sector boundary or the ready state changes the ring's pixels.
+      const {count}=ring.geometry.drawRange,{opacity}=ring.material
+      if(count!==paintedCount||opacity!==paintedOpacity){
+        stage.render(ring,camera)
+        paintedCount=count
+        paintedOpacity=opacity
+      }
       const [x,y]=screen(drop)
       ctx.save()
       ctx.globalCompositeOperation='lighter'

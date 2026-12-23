@@ -11,15 +11,21 @@ export const defenseItems=[
   [1347,'Longnight Guardian',2020,{armor:90,resist:180,health:900,swift:7.5},[1323,13211,1312]],
   [1337,"Sage's Sanctuary",2280,{cdr:5,armor:150,resist:150,health:900}]
 ]
-const iceNote='Ice Armor · Gain 10% resistance. Hard control grants a 10% max HP shield for 5s. Cooldown 15s. '
-const bloodNote='Blood Fury · Trade 30% of current HP over 4s for a shield worth '
+const iceArmor='Gain 10% resistance. Hard control grants a 10% max HP shield for 5s. Cooldown 15s.'
+const iceNote='Ice Armor · '+iceArmor+' '
+const bloodNote='Trade 30% of current HP over 4s for a shield worth '
+export const defenseEffects={
+  1328:bloodNote+'40% max HP. Cooldown 75s.',
+  1350:bloodNote+'50% max HP. Deal 4% max HP as magic damage nearby each second, capped at 200 against monsters. Cooldown 75s.',
+  1341:iceArmor,1351:iceArmor
+}
 export const defenseNotes={
   1327:'Countersiege · For 3s reflect 35% of damage taken as true damage. Reflection falls to half at long range. Cooldown 75s.',
   13310:'Savagery · After a skill, your next basic hit within 5s deals 210–420 extra physical damage in an area and slows by 15–30% for 0.5s, halved for ranged heroes. Cooldown 1.2s.',
   1353:'Firstlight · Hitting a hero shields you and the nearby ally with the lowest HP for 250–500 plus 4% max HP for 3s. Gain 50% more alone. Cooldown 10s melee or 12.5s ranged.',
   1534:'Devastating Blow · Hits deal 7% max HP to minions and monsters, restoring half the damage dealt. Divine Power deals 3.5% max HP to heroes and towers. Ranged damage halved. Separate 2s cooldowns.',
-  1328:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 25–50% below half HP. '+bloodNote+'40% max HP. Cooldown 75s.',
-  1350:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 37.5–75% below half HP. '+bloodNote+'50% max HP. Deal 4% max HP as magic damage nearby each second, capped at 200 against monsters. Cooldown 75s.',
+  1328:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 25–50% below half HP. Blood Fury · '+defenseEffects[1328],
+  1350:'Apoplexy · Basic attacks add 1.5% max HP as physical damage, increased by 37.5–75% below half HP. Blood Fury · '+defenseEffects[1350],
   1341:iceNote+'Impact · Slow enemies within 450 by 30–60%. After 0.75s, deal 100–200 magic damage and freeze for 0.75s. Cooldown 75s.',
   1351:iceNote+'Impact · Slow enemies within 600 by 90%. After 0.75s, deal 100–200 magic damage and freeze for 0.75s. Cooldown 75s.',
   1349:'Upgrade component · Available at 20:00 or from the second revival of Sage’s Sanctuary.',

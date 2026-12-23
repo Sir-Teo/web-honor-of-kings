@@ -85,6 +85,45 @@ async function run(){
         await touch('touchCancel')
         await p.waitForFunction(()=>!game.input.aiming&&!game.input.attack)
         assert.equal(await p.isVisible('#skillWheel'),false)
+        // Reverse the order. Aim a skill while steering, then press
+        // Attack with a third finger and move it across the drag zone.
+        const home={...stick,y:stick.y+15},east={...home,x:home.x+23}
+        const aim={...finger,x:finger.x-28}
+        await p.evaluate(()=>{
+          const u=game.player
+          Object.assign(foe,{x:u.x+4,y:u.y,hp:10000,max:10000,revealed:100})
+          game.lockTarget(foe)
+          const cast=game.cast.bind(game)
+          window.placements=[]
+          game.cast=(actor,i,...args)=>{
+            const used=cast(actor,i,...args)
+            if(used&&actor===u&&i===1)placements.push(u.afterglow.center.x-u.x)
+            return used
+          }
+        })
+        await touch('touchStart',home)
+        await touch('touchMove',east)
+        await touch('touchStart',east,finger)
+        await touch('touchMove',east,aim)
+        await p.waitForFunction(()=>game.input.aiming&&game.input.move.x>.9&&game.input.preview?.x<0)
+        const cursor=()=>p.locator('#skillWheel img').evaluate(b=>b.style.transform)
+        const before=await cursor()
+        const attackAt=await p.evaluate(()=>game.player.attackAt)
+        await touch('touchStart',east,aim,start)
+        await touch('touchMove',east,aim,move)
+        await p.waitForFunction(t=>game.input.attack&&game.player.attackAt>t&&game.player.lastStrike?.target===foe,attackAt)
+        assert.ok(await p.evaluate(()=>game.input.aiming&&!game.input.precision&&game.input.move.x>.9&&game.lockedTarget()===foe))
+        await touch('touchEnd',move)
+        await p.waitForFunction(()=>game.input.aiming&&!game.input.attack)
+        assert.equal(await cursor(),before)
+        assert.ok(await p.isVisible('#skillWheel'))
+        await touch('touchEnd',aim)
+        await p.waitForFunction(()=>!game.input.aiming&&game.player.cd[1]>game.time&&game.input.move.x>.9)
+        await touch('touchEnd')
+        await p.waitForFunction(()=>!game.input.move.x&&!game.input.move.y)
+        const placements=await p.evaluate(()=>window.placements)
+        assert.equal(placements.length,1)
+        assert.ok(placements[0]<0,'Afterglow should land on the left, opposite the attack target')
       }else{
         await p.keyboard.press('x')
         await p.waitForFunction(()=>!game.input.lock)

@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {dist,restore} from './kits.js'
 
 export const firstDew=60,dewRegrowth=75,dewRadius=1.45
@@ -14,7 +15,7 @@ function partner(g,u){
 
 function applyDew(g,collector,u){
   const shared=collector!==u,key=shared?'sharedDewUntil':'dewUntil'
-  const until=g.time+dewDuration,scale=shared?.6:1
+  const until=advanceTime(g.time,dewDuration),scale=shared?.6:1
   const health=(210+15*collector.level+.025*(collector.bonus?.health||0))*scale
   const mana=(12+4*collector.level)*scale
   u[key]=until
@@ -35,7 +36,7 @@ export function collectDew(g){
     const u=g.heroes.filter(h=>h.team===drop.tower.team&&needsDew(h)&&dist(h,drop)<=dewRadius)
       .sort((a,b)=>dist(a,drop)-dist(b,drop))[0]
     if(!u)continue
-    drop.ready=g.time+dewRegrowth
+    drop.ready=advanceTime(g.time,dewRegrowth)
     g.cue(u,'tower-heal')
     const ally=partner(g,u)
     applyDew(g,u,u)

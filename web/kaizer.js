@@ -159,7 +159,7 @@ export function advanceBlade(g,u,dt){
       if(target!==u)bounce(g,b,target)
       else{
         b.restore(g,u,b.heal)
-        u.cd[0]=Math.max(g.time,u.cd[0]-b.refund)
+        u.cd[0]=Math.max(g.time,advanceTime(u.cd[0],-b.refund))
         u.brand=g.time+3;u.brandRate=b.rate
         u.blade=null
       }

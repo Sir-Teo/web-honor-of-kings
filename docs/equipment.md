@@ -36,9 +36,9 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 
 ## Automatic purchases
 
-In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. Pausing stops the countdown. Editing any slot in the plan, changing the offer or buying or selling an item restarts the five-second countdown. The option defaults to off.
+In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. You can buy while steering and aiming. If auto-buy finishes while you hold the offer, lift and tap again to buy another copy. Pausing stops the countdown. Editing any slot in the plan, changing the offer or buying or selling an item restarts the five-second countdown. The option defaults to off.
 
-When auto-buy completes, the item icon rises beside your health bar for one second using the APK’s `AutoBuyEquip` motion and fade. Reduced motion holds it still. The browser scales the prefab’s attachment point to the health bar and uses the opposite side if another bar or the shop is in the way. If neither side fits, the usual purchase message still works. Compact layouts reserve both offer slots so buying an item keeps the camera steady.
+When auto-buy completes, the item icon rises beside your health bar for one second using the APK’s `AutoBuyEquip` motion and fade. Reduced motion holds it still. The icon stays beside your own health bar even while you follow a nearby teammate. It starts on whichever side clears heroes, bars and controls. If something crosses that spot, the icon disappears while the spot is occupied. If neither side fits, the usual purchase message still works. Compact layouts reserve both offer slots so buying an item keeps the camera steady.
 
 The [auto-purchase guide](https://revolutionarena.com/english/honor-of-kings-basic-game-guide-with-the-main-information-about-the-mobile-moba/) describes following a preset. APK 12.1.1.10 includes `AutoBuyEquipModeToggle` and `AutoBuyEquipCounting`. The five-second delay is a browser tuning choice.
 
@@ -120,7 +120,9 @@ A yellow mark beside a minion’s health bar shows it is pursuing or attacking y
 
 When a camp is chasing you, an amber boundary and **Near reset** appear within one map unit of losing aggression. The fan shows the monster’s pursuit area from PVP_16. Each camp has its own origin, angle, direction and reach. A circle appears if you approach the browser’s separate 12-unit limit from the spawn point. The nearest boundary takes priority across all monsters chasing you. **Resetting** means the monster is returning home and cannot take damage. The warning distance and reset timing are browser adaptations.
 
-The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses.
+The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. A final swipe changes your aim, and sliding back to the center restores tap targeting. If the marked unit dies, disappears from sight, becomes protected or moves out of range, Smite stays ready. Smite skips minions protected by Teleport.
+
+Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses.
 
 Smite plays the APK’s Chengjie sword mesh, descent and fade at the hit location. Damage still applies immediately. The ETC2 sword texture was matched visually to the mesh. The browser adapts the scale and camera angle and reuses the APK bow flare and hammer impact textures on the Chengjie light plane. Reduced motion skips the drop and streak.
 

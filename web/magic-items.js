@@ -12,10 +12,13 @@ export const magicItems=[
   [1244,'Breakthrough Robe',2120,{magic:130,health:900},[1221,1325]],
   [1727,'Twilight Stream',2040,{magic:160,cdr:10,health:500},[1214,1221,1311]]
 ]
+export const magicEffects={
+  1728:'Gain 10% attack speed per hit for 5s, up to twice. At two stacks add 30% magic attack as magic damage every 0.2s.'
+}
 export const magicNotes={
   1227:'Mana Shield · Below 30% HP, break control and gain a shield worth 500–1,000 plus magic attack and 7.5% bonus HP. Gain 30% movement speed for 4s. Cooldown 90s.',
   1236:'Savagery · After a skill, your next basic hit within 5s deals 180–360 plus 40% magic attack as magic damage. Shares Savagery with Master Sword. Cooldown 2.5s.',
-  1728:'Precision · Basic hits deal 60 extra physical damage. Excalibur · Gain 10% attack speed per hit for 5s, up to twice. At two stacks add 30% magic attack as magic damage every 0.2s.',
+  1728:'Precision · Basic hits deal 60 extra physical damage. Excalibur · '+magicEffects[1728],
   1239:'Moonguard · Become immune for 1.5s. You cannot move, attack or cast during this time. Cooldown 75s.',
   1242:'Moonguard · Become immune and unable to act for 1.5s. Then gain 60% fading movement speed and recover 1,000 HP plus magic attack over 2s. Cooldown 75s.',
   1226:'Mana Spring · Restore 1.5% mana and 0.5% HP per second. At full mana, restore 1% HP instead.',

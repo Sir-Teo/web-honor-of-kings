@@ -125,6 +125,7 @@ async function main(){
         const body=(await response.text()).replace('    poseActors(t,visible)\n',`
           poseActors(t,visible)
           window.actor=models.get(player)
+          window.teammate=models.get(game.heroes[1])
           window.bowModel=models.get(game.heroes.find(u=>u.hero.id===169))
           window.launcher=models.get(game.heroes.find(u=>u.hero.id===112))
           window.battleScene=scene
@@ -225,6 +226,25 @@ async function main(){
       }
       assert.ok(shots.hp.every(n=>n<5000)&&shots.removed)
       await globalFlight(p)
+      await p.keyboard.down('7')
+      const peek=await p.evaluate(async()=>{
+        const {walkGround}=await import('./locomotion.js')
+        const ally=game.heroes[1],bot=game.bot
+        game.bot=u=>{if(u===ally)walkGround(u,{x:1,y:0},.12)}
+        drawAt(1/30)
+        const samples=Array.from({length:5},(_,i)=>{
+          drawAt(i?1/120:0)
+          return {model:teammate.position.x,camera:fieldView.cameraCenter().x,audio:game.audioView.x}
+        })
+        game.bot=bot
+        return samples
+      })
+      for(const [i,f] of peek.entries()){
+        close(f.model,peek[0].model+i*.03)
+        close(f.camera,f.model)
+        close(f.audio,f.model)
+      }
+      await p.keyboard.up('7')
       await p.keyboard.down('d')
       await p.evaluate(()=>drawAt(1/30))
       await p.emulateMedia({reducedMotion:'reduce'})

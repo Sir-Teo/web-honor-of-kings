@@ -45,7 +45,8 @@ export async function towerProtection(scene,game,tex,quality,flat){
   camera.lookAt(0,0,0)
   let stamp,auraPhase,resolution=1
   function paint(ctx,obj,x,y,s,phase){
-    stamp??=canvasStage(quality)
+    // The ground and halo stay fixed. Only the final ray layer scrolls.
+    stamp??=canvasStage(quality,false,aura.children.slice(0,2))
     stamp.setSize(72,72,false,resolution)
     // Several display frames can share a simulation tick. The flare
     // uses this same canvas, so drawing it invalidates the cached aura.

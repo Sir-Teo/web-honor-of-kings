@@ -3,6 +3,56 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+// Several enemies enter, circle the player and retreat beyond the
+// minimap while a stun gives way to a level-up and a team message.
+async function reinforcements(names){
+  const me=g.player,enemies=g.heroes.slice(5)
+  const tower=g.defenses.find(d=>!d.team&&d.tier===3)
+  const frame=()=>new Promise(requestAnimationFrame)
+  const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&
+    Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1
+  g.settings.heroNames=names
+  Object.assign(me,{hp:me.max,azure:90,crimson:90,levelAt:0})
+  let last,jump=0,picks=0,icons=0
+  for(let i=0;i<54;i++){
+    const t=g.time+=1/30
+    tower.underAttackUntil=i>=8&&i<48?t+1:0
+    if(i===10)g.scoreMessage={text:'Keep fighting! We can turn this around.',image:'assets/cheer-punch.png',until:t+1}
+    if(i===18)Object.assign(me,{stunStart:t,stun:t+.25,hp:.2*me.max})
+    if(i===25)me.levelAt=t
+    if(i===36)me.levelAt=0
+    let expected=1
+    for(const [j,u] of enemies.entries()){
+      const present=j===0||i>=j*3&&i<48-j*2
+      if(present)expected++
+      const angle=i*Math.PI/18+j
+      Object.assign(u,{revealed:100,x:present?50+Math.sin(angle)*4:10,y:present?50+Math.cos(angle)*4:10})
+    }
+    const deadline=performance.now()+1500
+    do{await frame()}while(paintTime!==t&&performance.now()<deadline)
+    if(paintTime!==t)throw Error('Missing health frame')
+    const heroes=boxes.filter(b=>b.u.hero)
+    if(heroes.length!==expected)throw Error('Frame '+i+': expected '+expected+' bars, saw '+heroes.length)
+    const self=heroes.find(b=>b.u===me)
+    // Include the first draws after resize, when stale control positions
+    // could send the bar across the screen before it settled.
+    if(last)jump=Math.max(jump,Math.hypot(self.left-last.left,self.top-last.top))
+    last=self
+    if(playerBar.sideIcon)icons++
+    if(i<4)continue
+    for(const b of heroes){
+      if(hudRects.some(r=>overlaps(b,r)))throw Error('HUD covered '+b.u.hero.name+' on frame '+i)
+      if(heroes.some(r=>b!==r&&overlaps(b,r)))throw Error('Bars overlap on frame '+i)
+      if(!g.canFocus(b.u))continue
+      for(const x of [b.left+3,b.right-3])for(const y of [b.top+3,b.bottom-3]){
+        if(pickBar(x,y)!==b.u)throw Error('Wrong target on frame '+i)
+        picks++
+      }
+    }
+  }
+  return {jump,picks,icons}
+}
+
 async function run(canvas){
   const browser=await launch()
   try{
@@ -22,8 +72,10 @@ async function run(canvas){
     await p.route('**/health.js',async route=>{
       const response=await route.fetch()
       const body=(await response.text())
-        .replace('function clearBars(){','$& window.boxes=targets')
-        .replace('function drawHealth(ctx,b,smiteAim){','$& if(b.u===game.heroes[5])window.tracked=b')
+        .replace('function clearBars(){','$& window.boxes=targets;window.pickBar=pickBar')
+        .replace('return entries.reverse()', 'window.hudRects=hud;window.paintTime=t;$&')
+        .replace('function drawHealth(ctx,b,smiteAim){',
+          '$& if(b.u===game.heroes[5])window.tracked=b;if(b.u===game.player)window.playerBar=b')
       await route.fulfill({response,body})
     })
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -46,10 +98,10 @@ async function run(canvas){
     await p.tap('.confirm button')
     await p.waitForFunction(()=>window.g&&window.boxes?.some(b=>b.u===g.heroes[5])&&
       document.querySelector('#status span')?.textContent===g.message)
-    for(const [width,height] of [[844,390],[740,320],[390,844],[320,568]]){
+    for(const [width,height,axis='y'] of [[844,390],[740,320],[390,844],[320,568],[844,390,'x'],[740,320,'x']]){
       await p.setViewportSize({width,height})
       await p.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,width)
-      const stats=await p.evaluate(async()=>{
+      const stats=await p.evaluate(async axis=>{
         const me=g.player,enemy=g.heroes[5],notice=document.querySelector('#status'),effects=document.querySelector('#buffs')
         const tower=g.defenses.find(d=>!d.team&&d.tier===3)
         const alert=()=>document.querySelector('#announcement .teamAlert')
@@ -62,11 +114,12 @@ async function run(canvas){
           return [(b.left+b.right)/2,b.top]
         }
         const jump=([x,y],[a,b])=>Math.hypot(x-a,y-b)
+        enemy.x=axis==='x'?50:51
         enemy.y=50
         await frame()
         await frame()
         for(let i=0;i<100;i++){
-          enemy.y=50-Math.sin(i*Math.PI/25)*(i<50?5:7)
+          enemy[axis]=50-Math.sin(i*Math.PI/25)*(i<50?5:7)
           const warn=i>=18&&i<68
           tower.underAttackUntil=warn?g.time+3:0
           me.azure=i>=10&&i<80?88:0
@@ -100,14 +153,66 @@ async function run(canvas){
           last=next
         }
         return {tops:[...tops],rows:[...rows],counts:[...counts],playerJump,enemyJump,offset}
-      })
-      console.log(width,height,canvas?'Canvas':'WebGL',stats)
+      },axis)
+      console.log(width,height,canvas?'Canvas':'WebGL',axis,stats)
       assert.equal(stats.tops.length,1)
       assert.equal(stats.rows.length,1)
       assert.ok(stats.counts.length>=3)
       assert.ok(stats.playerJump<=2)
       assert.ok(stats.enemyJump<=16)
-      assert.ok(stats.offset<=1.5)
+      assert.ok(stats.offset<=(axis==='x'?1:1.5))
+      assert.deepEqual(errors,[])
+    }
+    // A level gain while stunned used to push HP sideways by the
+    // width of a hero when the effects row was just above their head.
+    if(browser.browserType().name()==='chromium'){
+      const cdp=await p.context().newCDPSession(p)
+      const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+      for(const width of [568,640]){
+        await p.setViewportSize({width,height:320})
+        await p.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,width)
+        const r=await p.locator('#stick').boundingBox()
+        const stick={x:r.x+r.width/2,y:r.y+r.height/2,id:1}
+        await touch('touchStart',stick)
+        await touch('touchMove',{...stick,x:stick.x+34})
+        await p.waitForFunction(()=>g.input.move.x>.9)
+        await p.evaluate(()=>{
+          Object.assign(g.player,{hp:g.player.max,levelAt:0,azure:g.time+5,crimson:g.time+5})
+        })
+        await p.waitForFunction(()=>document.querySelector('#buffs').childElementCount>=2)
+        const result=await p.evaluate(async()=>{
+          const frame=()=>new Promise(requestAnimationFrame)
+          const me=g.player
+          const hit=()=>boxes.find(b=>b.u===me)
+          const {left,top}=hit()
+          let drift=0,small=false
+          for(let i=0;i<40;i++){
+            if(i===3)Object.assign(me,{hp:.12*me.max,stunStart:g.time,stun:g.time+.3})
+            if(i===8)me.levelAt=g.time
+            if(i===24)Object.assign(me,{silenceStart:g.time,silence:g.time+.2})
+            if(i===35)me.levelAt=0
+            g.time+=1/30
+            await frame()
+            small||=playerBar.levelHeight===30
+            drift=Math.max(drift,Math.hypot(hit().left-left,hit().top-top))
+          }
+          return {drift,small,steering:g.input.move.x>.9}
+        })
+        await touch('touchEnd')
+        console.log(width,canvas?'Canvas':'WebGL','steering through stun and level gain',result)
+        assert.ok(result.drift<=2&&result.small&&result.steering)
+        assert.deepEqual(errors,[])
+      }
+    }
+    for(const [width,height] of [[568,270],[480,300],[320,260]]){
+      await p.setViewportSize({width,height})
+      await p.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,width)
+      for(const names of ['off','all']){
+        const result=await p.evaluate(reinforcements,names)
+        console.log(width,height,canvas?'Canvas':'WebGL',names,'reinforcements',result)
+        assert.ok(result.jump<=2)
+        assert.ok(result.picks>500&&result.icons>0)
+      }
       assert.deepEqual(errors,[])
     }
   }finally{await browser.close()}

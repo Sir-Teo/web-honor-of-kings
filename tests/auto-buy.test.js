@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {advancePurchase,indexOf,purchase,sell,preorder,recommend,items} from '../web/equipment.js'
+import {advancePurchase,indexOf,purchase,sell,preorder,recommend,items,quickStatus,liveQuickStatus} from '../web/equipment.js'
 import {matchBuild} from '../web/loadouts.js'
 import {purchaseFrame} from '../web/auto-purchase.js'
 
@@ -64,6 +64,12 @@ test('the APK auto-buy icon follows the health strip and samples subframes',()=>
   assert.ok(right.left>bar.x+97/2)
   assert.deepEqual(frame(.5,false,[],still.right),right)
   assert.equal(frame(.5,false,[still,right]),undefined)
+  const across=options=>purchaseFrame(clip,.5,bar,[],800,400,false,0,0,options)
+  assert.deepEqual(across({controls:[still]}),right)
+  assert.deepEqual(across({heroes:[{body:still}]}),right)
+  assert.deepEqual(across({side:right.rightSide}),right)
+  assert.equal(across({controls:[right],side:right.rightSide}),undefined)
+  assert.equal(across({heroes:[{body:still}],side:still.rightSide}),undefined)
   bar.x=77
   assert.ok(frame(.5).left>bar.x)
 })
@@ -104,6 +110,60 @@ test('manual purchases, sales and changes to the plan restart even identical off
   assert.deepEqual(p.bag,[])
   advancePurchase(p,[1111,1111],17)
   assert.deepEqual(p.bag,[indexOf(1111)])
+})
+
+test('live offers survive unchanged ticks and follow income, saved edits, preorders and sales',()=>{
+  const p=match().player,plan=[1124]
+  const check=()=>{
+    const status=liveQuickStatus(p,plan)
+    assert.deepEqual(status,quickStatus(p,plan))
+    return status
+  }
+  p.gold=299
+  const first=check()
+  assert.deepEqual(first.offers,[{i:indexOf(1111),cost:275}])
+  p.gold=299.99
+  p.roamClock=32
+  assert.equal(liveQuickStatus(p,plan.slice()),first)
+  p.gold=300
+  assert.equal(check().offers.length,2)
+  plan[0]=1218
+  assert.equal(check().target,indexOf(1218))
+  assert.ok(preorder(p,1124))
+  assert.equal(check().target,indexOf(1124))
+  assert.ok(purchase(p,indexOf(1111)))
+  p.gold=300
+  assert.deepEqual(check().offers,[{i:indexOf(1218),cost:300}])
+  assert.ok(sell(p,0))
+  p.gold=300
+  assert.equal(check().offers.length,2)
+  assert.ok(preorder(p,null))
+  assert.equal(check().target,indexOf(1218))
+})
+
+test('live offers unlock free exchanges and the Pearl on the same tick as the shop',()=>{
+  for(const [held,requested] of [[1426,1423],[1724,1753]]){
+    const p=match().player
+    p.gold=5000
+    assert.ok(purchase(p,indexOf(held)))
+    p.preorder=requested
+    p.gold=0
+    if(held===1724)p.swapReady=300
+    p.roamClock=300-1/30
+    assert.deepEqual(liveQuickStatus(p,[]).offers,[])
+    p.roamClock=300-1e-10
+    assert.deepEqual(liveQuickStatus(p,[]).offers,[{i:indexOf(requested),cost:0}])
+  }
+  const p=match().player
+  p.gold=800
+  p.roamClock=1200-1/30
+  advancePurchase(p,[1349],p.roamClock)
+  assert.ok(!p.autoOrder)
+  p.roamClock=1200
+  advancePurchase(p,[1349],p.roamClock)
+  assert.equal(p.autoOrder.at,1205)
+  advancePurchase(p,[1349],1205)
+  assert.deepEqual(p.bag,[indexOf(1349)])
 })
 
 test('every hero can finish their quick-buy plan without extra purchases',()=>{

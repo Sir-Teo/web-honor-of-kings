@@ -1,19 +1,50 @@
 import {project,raster,outlineWidth,drawOutlines} from './canvas-raster.js'
 import {poseShadow} from './battle-shadow.js'
 
+// Archers and Xiao Qiao hide a weapon by shortening the indexed draw.
+// Its bones can travel far past the body after release. Include only
+// vertices still referenced by a triangle in both pose and shadow bounds.
+const ranges=new WeakMap()
+function visibleOffsets({index,drawRange:{start,count}}){
+  if(!start&&count>=index.count)return
+  const last=ranges.get(index)
+  if(last&&last.start===start&&last.count===count&&last.version===index.version)return last.offsets
+  const indices=index.array.subarray(start,start+count)
+  const offsets=Uint32Array.from(new Set(indices),i=>i*3)
+  ranges.set(index,{start,count,version:index.version,offsets})
+  return offsets
+}
+
 export function canvasActors(quality,camera,shadows,arrivals){
   // putImageData copies a finished pose to its own canvas. Reuse the
   // color scratch space and keep each actor's local depth for effects.
   const low=quality==='eco',size=low?144:208
-  let density=low?18:30,player,slot,period=0,phase=0
+  let previousSlot,settleUntil=-Infinity,holdPhase=-1
+  let density=low?18:30,player,slot,split,period=0,phase=0
   function setResolution(scale){
+    // The first frame back at full resolution must refresh all due
+    // poses before deciding whether the display can split them again.
+    if(period&&scale===1)slot=undefined
     density=(low?18:30)*scale
     // Under load, remote heroes refresh at 20 Hz, then 15 Hz.
+    const previous=period
     period=scale===1?0:low||scale<=.75?4:3
+    // When the display was splitting work across two draws per tick,
+    // carry recent poses through the first three 15 Hz intervals.
+    settleUntil=split&&previous!==4&&period===4?slot+3*period:-Infinity
   }
-  function beginFrame(time,local){
+  function beginFrame(time,local,busyDraw=false){
     player=local
-    slot=Math.floor(time*60+1e-6)
+    const next=Math.floor(time*60+1e-6)
+    // A slow draw can make an entire wave due together. Alternate the
+    // group we can hold so simultaneous hits can't synchronize later
+    // draws. Resume the normal schedule after recovery or a long pause.
+    const gap=next-slot
+    holdPhase=busyDraw&&gap>=2&&gap<=5?(holdPhase+1)%2:-1
+    split=!low&&slot!=null&&next>=slot&&next-slot<2
+    previousSlot=slot
+    if(next<slot)settleUntil=-Infinity
+    slot=next
   }
   const colors=new Uint8ClampedArray(4*size*size)
   const frames=new WeakMap(),vertices=new WeakMap(),elevations=new WeakMap()
@@ -43,6 +74,8 @@ export function canvasActors(quality,camera,shadows,arrivals){
     body.traverseVisible(mesh=>{
       if(!mesh.isMesh||!mesh.material.map?.image||!mesh.geometry.index||!mesh.geometry.attributes.uv)return
       if(mesh.defeatLayer||mesh.stormEffect)return
+      const offsets=visibleOffsets(mesh.geometry)
+      if(offsets?.length===0)return
       let points=vertices.get(mesh)
       if(!points){
         points=new Float32Array(mesh.geometry.attributes.position.array.length)
@@ -59,12 +92,15 @@ export function canvasActors(quality,camera,shadows,arrivals){
       }
       project(mesh,body.position,points,null,heights)
       if(mesh.canvasOutline)padding=Math.max(padding,outlineWidth(mesh))
-      for(let i=0;i<points.length;i+=3){
+      const count=offsets?offsets.length:points.length/3
+      for(let n=0;n<count;n++){
+        const i=offsets?offsets[n]:3*n
         left=Math.min(left,points[i]);right=Math.max(right,points[i])
         top=Math.min(top,points[i+1]);bottom=Math.max(bottom,points[i+1])
       }
-      if(mesh.fabric)fabric=[mesh,points]
-      else parts.push([mesh,points,heights])
+      const part=[mesh,points,heights,offsets]
+      if(mesh.fabric)fabric=part
+      else parts.push(part)
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
     left-=padding;right+=padding;top-=padding;bottom+=padding
@@ -73,12 +109,15 @@ export function canvasActors(quality,camera,shadows,arrivals){
     const scale=Math.min(density,(size-2)/Math.max(right-left,bottom-top))
     const width=Math.min(size,Math.ceil((right-left)*scale)+2)
     const height=Math.min(size,Math.ceil((bottom-top)*scale)+2)
+    // A scaled drawImage can filter pixels just outside the source rect.
+    // Erase the previous footprint in the same upload when a pose shrinks.
+    const uploadWidth=Math.max(width,frame.width||0),uploadHeight=Math.max(height,frame.height||0)
     Object.assign(frame,{width,height,left:left-1/scale,top:top-1/scale,scale,hurt:body.hurt})
     reserve(frame,width,height)
     const {depth,image}=frame,stride=image.width
     depth.fill(-Infinity,0,stride*height)
-    image.data.fill(0,0,4*stride*height)
-    if(frame.glow)frame.glow.image.data.fill(0,0,4*stride*height)
+    image.data.fill(0,0,4*stride*uploadHeight)
+    if(frame.glow)frame.glow.image.data.fill(0,0,4*stride*uploadHeight)
     // Blend loose fabric over the solid body, testing against its depth.
     for(const [mesh,points,heights] of parts)raster(mesh,points,frame,depth,stride,heights)
     drawOutlines(frame,depth,stride)
@@ -87,21 +126,55 @@ export function canvasActors(quality,camera,shadows,arrivals){
       if(fabric)parts.push(fabric)
       frame.shadow=poseShadow(frame,parts)
     }
-    frame.context.putImageData(frame.image,0,0,0,0,width,height)
-    if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,width,height)
+    frame.context.putImageData(frame.image,0,0,0,0,uploadWidth,uploadHeight)
+    if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,uploadWidth,uploadHeight)
     return true
   }
-  // Spread remote poses across display frames when mobile rendering
-  // falls behind. Keep a fixed phase across hits and action changes.
+  // Spread remote poses across display frames. Keep the phase stable
+  // across hits and action changes.
   // Both cameras and the shadow pass use the same display clock.
   function due(f,unit,t){
     // The match clock rounds each tick to n/30. A deadline computed
     // by adding 1/30 can otherwise miss the very next tick.
-    if(!period||slot==null||unit===player||!(unit?.hero||unit?.skin))return t+1e-8>=f.next
+    const remote=unit!==player&&(unit?.hero||unit?.skin)
+    // Only routine animation can wait, and only if painted last frame.
+    // prepare() still handles contact, weapon and material changes now.
+    if(remote&&holdPhase===f.phase%2&&f.slot===previousSlot&&t-f.sampled<=2/30+1e-8)return false
+    if(!period||slot==null||!remote){
+      if(t+1e-8<f.next)return false
+      // At full quality the interpolated display clock starts one tick
+      // behind simulation. Reserve more of the first half for the local
+      // player, simulation and hits. Only defer a pose due this tick.
+      if(split&&remote&&f.phase%3!==0&&slot===Math.round(t*60)-2&&t<=f.next+1e-8)return false
+      return true
+    }
     if(f.slot==null)return true
-    if(t===f.sampled||f.next===Infinity)return false
+    if(f.next===Infinity)return false
     const stride=unit.hero?period:4
-    return Math.floor((slot+f.phase)/stride)!==Math.floor((f.slot+f.phase)/stride)
+    if(t===f.sampled){
+      // A hit or weapon change can paint the scheduled pose a half tick
+      // early at either reduced rate. Count the second half only when
+      // it actually arrives, so a 30 Hz display loses no updates.
+      if(slot===f.slot+1&&slot%2===1)f.slot=slot
+      return false
+    }
+    // On a late frame, avoid repainting a remote pose drawn last frame
+    // just one tick ago. Never defer a two-tick gap or a visible change
+    // such as contact, a hit flash or weapon release (checked in prepare).
+    if(!split&&slot<=settleUntil&&f.slot===previousSlot&&t-f.sampled<2/30-1e-8)return false
+    // At 20 Hz each group of three heroes has one scheduled per slot.
+    // Leave every third group on its original phase. On a simulation
+    // frame defer the other groups by one display slot, unless already
+    // late. Contact, weapon and material changes still bypass due().
+    if(stride===3&&split&&slot===Math.round(t*60)-2&&
+       (slot+f.phase)%3===0&&Math.floor(f.phase/3)%3!==0&&slot-f.slot<=3)return false
+    // At 15 Hz an even phase always competes with the simulation tick.
+    // Move two out of three such poses one display slot later. Compare
+    // both slots with the same offset so a skipped refresh catches up.
+    // Low has no interpolation.
+    const early=stride===4&&!low&&f.phase%2===0
+    const offset=early&&f.phase%3!==0?f.phase-1:f.phase
+    return Math.floor((slot+offset)/stride)!==Math.floor((f.slot+offset)/stride)
   }
   function prepare(unit,body,t){
     const core=body.coreLight?.value
@@ -128,11 +201,14 @@ export function canvasActors(quality,camera,shadows,arrivals){
     const surface=amount?body.control.surface.value.image:null
     const armor=body.suit?.visible?body.suit.dissolve?.armorProgress.value??1:null
     const drawing=unit?.skin&&(unit.drawingArrow??!!unit.windup)
+    // A returning fan or arrow can change the visible geometry without
+    // changing the animation. Never wait for the next scheduled pose.
+    const weaponCount=body.weaponRange?.count
     // Paint contact immediately even if the previous pose was already
     // this swing. Release the attached arrow when its projectile leaves.
     // A replay seek can move behind the cached pose, even for the same
     // animation. Its pixels, joints and shadow must all rewind together.
-    if(t<f.sampled||due(f,unit,t)||t===contact&&f.contact!==contact||drawing!==f.drawing||
+    if(t<f.sampled||due(f,unit,t)||weaponCount!==f.weaponCount||t===contact&&f.contact!==contact||drawing!==f.drawing||
        !!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
        f.glow&&f.opacity!==body.doubleMaterial.opacity||
        f.structure!==structure||f.core!==core||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
@@ -142,6 +218,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       f.armor=armor
       f.contact=contact
       f.drawing=drawing
+      f.weaponCount=weaponCount
       f.surface=surface
       f.amount=amount
       f.ready=pose(body,f)
@@ -206,9 +283,11 @@ export function canvasActors(quality,camera,shadows,arrivals){
   // Actor images and the effects layer use the same orthographic view,
   // but different pixel densities. Sample at effect pixel centers and
   // convert each pose's local depth to the camera's reversed clip depth.
+  let columns=new Int32Array(0)
   function writeDepth({width,height,matrix:m},buffer){
     const sx=m[0]*width/2,sy=Math.hypot(m[5],m[9])*height/2
     const dz=Math.hypot(m[6],m[10])
+    if(columns.length<width)columns=new Int32Array(width)
     for(const body of painted){
       const f=frames.get(body),{x,y,z}=body.position
       const left=(1+m[0]*x+m[12])*width/2+f.left*sx
@@ -218,12 +297,16 @@ export function canvasActors(quality,camera,shadows,arrivals){
       const x0=Math.max(0,Math.ceil(left-.5)),y0=Math.max(0,Math.ceil(top-.5))
       const x1=Math.min(width,Math.ceil(left+f.width/dx-.5))
       const y1=Math.min(height,Math.ceil(top+f.height/dy-.5))
-      if(x0>=x1)continue
+      if(x0>=x1||y0>=y1)continue
+      // A projected column samples the same local X in every row. Keep
+      // the pixel-center rounding exact across camera and quality changes.
+      for(let i=x0;i<x1;i++)columns[i]=Math.floor((i+.5-left)*dx)
+      const source=f.depth
       for(let j=y0;j<y1;j++){
         const row=Math.floor((j+.5-top)*dy)*f.image.width
         let dest=j*width+x0
         for(let i=x0;i<x1;i++,dest++){
-          const d=base+dz*f.depth[row+Math.floor((i+.5-left)*dx)]
+          const d=base+dz*source[row+columns[i]]
           if(d>buffer[dest])buffer[dest]=d
         }
       }

@@ -1,4 +1,4 @@
-import {secondsLeft} from './match-clock.js'
+import {secondsLeft,tenthsLeft} from './match-clock.js'
 import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
 import {campPenalty} from './traits.js'
@@ -10,7 +10,7 @@ import {starReduction} from './starburn.js'
 import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
 import {stackReadout} from './passive-details.js'
-import {items} from './equipment.js'
+import {items,itemEffectNotes} from './equipment.js'
 import {pickupRemaining} from './roaming.js'
 import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
@@ -36,7 +36,7 @@ import {songStats} from './cai-yan.js'
 import {recoveryRate} from './kits.js'
 
 const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
-const itemIndex=new Map(items.map(i=>[i.id,i]))
+const itemIndex=new Map(items.map(({id,name,icon,roam,note})=>[id,{name,icon,roam,detail:itemEffectNotes[id]??note}]))
 const itemEffects=[
   ['traceUntil','Traceless',1161],['counterUntil','Countersiege',1327],
   ['scarSlow','Frostscar',13310,true],['bloodUntil','Blood Fury',1328,false,1350],
@@ -178,7 +178,7 @@ export function statusList(g,{movement='Steer',castLock}={}){
   timed('hiddenUntil','Stealth',shadow,'hiddenUntil')
   timed('fade','Fade',shadow,'fade')
   for(const [key,label] of [['smiteSpeed','+30%'],['smiteSlow','−30%']]){
-    if(p[key]>t)add(key,label+' speed · '+Math.ceil((p[key]-t)*10)/10+'s',
+    if(p[key]>t+1e-8)add(key,label+' speed · '+Number(tenthsLeft(p[key],t))+'s',
       {...common('smite'),name:'Smite Aura'},p[key],'bow '+key,key==='smiteSlow')
   }
   const boost=p.baseGuardUntil>t?fountainSpeed(p,t):0

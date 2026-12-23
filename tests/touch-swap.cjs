@@ -28,7 +28,7 @@ async function checkSockets(browser){
   await p.tap('.editLayout')
   await p.selectOption('.layoutScope select:first-child','153')
   await p.waitForFunction(()=>document.querySelector('.layoutPreview').shadowRoot.querySelector('#attack').clientWidth>50)
-  for(const [width,height] of [[320,568],[390,844],[568,320],[740,320],[844,390],[1136,640],[1280,720]]){
+  for(const [width,height] of [[320,568],[390,844],[320,260],[480,260],[740,260],[568,320],[740,320],[844,390],[1136,640],[1280,720]]){
     await p.setViewportSize({width,height})
     const issues=await p.evaluate(async()=>{
       const {applyTouchLayout,controlNodes,swapSkills,skillButton}=await import('./touch-layout.js')
@@ -37,16 +37,21 @@ async function checkSockets(browser){
       const buttons=controlNodes(root),keys=Object.keys(buttons).filter(skillButton)
       const issues=[]
       let samples=0
-      const measure=key=>{
-        const r=buttons[key].getBoundingClientRect()
+      const measure=(key,upgrade=false)=>{
+        const r=(upgrade?buttons[key].nextElementSibling:buttons[key]).getBoundingClientRect()
         return [r.x+r.width/2,r.y+r.height/2,r.width]
       }
       const base=Object.fromEntries(keys.map(k=>[k,measure(k)]))
+      const plus=Object.fromEntries(keys.filter(k=>k.startsWith('skill')).map(k=>[k,measure(k,true)]))
       for(const [i,a] of keys.entries())for(const b of keys.slice(i+1)){
         applyTouchLayout(buttons,swapSkills({},a,b))
         for(const [key,slot] of [[a,b],[b,a]]){
           const live=measure(key)
           if(live.some((v,j)=>Math.abs(v-base[slot][j])>1))issues.push({key,slot,live,target:base[slot]})
+          if(plus[key]&&plus[slot]){
+            const badge=measure(key,true)
+            if(badge.some((v,j)=>Math.abs(v-plus[slot][j])>1))issues.push({key,slot,badge,target:plus[slot]})
+          }
         }
         samples++
       }

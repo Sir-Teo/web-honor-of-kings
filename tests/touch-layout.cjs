@@ -38,6 +38,25 @@ async function run(){
         await p.waitForSelector(skill)
         await p.waitForFunction(()=>document.querySelector('.layoutPreview').shadowRoot.querySelector('#attack').clientWidth>50)
       }
+      async function compactControls(editor){
+        async function resize(w,h){
+          await p.setViewportSize({width:w,height:h})
+          await p.waitForFunction(({editor,w})=>{
+            const root=editor?document.querySelector('.layoutPreview').shadowRoot:document
+            const hud=root.querySelector('#battleControls')
+            return hud.clientWidth===w&&hud.classList.contains('compactScore')===(w===320)
+          },{editor,w})
+        }
+        await resize(320,260)
+        const keys=['stick','recall','recovery','common','attack','skill0']
+        const boxes=[]
+        for(const key of keys){
+          const selector=editor?'[data-button='+key+']':key==='skill0'?'.spell.s0':'#'+key
+          boxes.push(await p.locator(selector).boundingBox())
+        }
+        await resize(width,height)
+        return boxes
+      }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await tap('#settings')
       await launch()
@@ -77,6 +96,8 @@ async function run(){
       await drag('[data-button=recovery]',other)
       await near('[data-button=common]',before)
       await near('[data-button=recovery]',other)
+      // Resetting the hero in battle restores this shared layout.
+      const compact=width===740&&await compactControls(true)
       await p.selectOption(scope,'142')
       await drag(skill,aim)
       await near(skill,aim)
@@ -165,6 +186,7 @@ async function run(){
       await tap('.layoutConfirm .gold')
       await tap(apply)
       await tap('#resume')
+      if(compact)assert.deepEqual(await compactControls(false),compact,'Compact controls differ from editor')
       await near('.spell.s0',origin)
       await near('#common',before)
       assert.deepEqual(errors,[])

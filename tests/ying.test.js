@@ -34,6 +34,19 @@ test('Moonslash hits twice and the first enhanced attack shields, spins and refu
   assert.equal(sounds.filter(k=>k==='538-spear1').length,1)
   assert.ok(Math.abs(e.hp-(9640-4*(50+.35*p.atk)))<.01)
 })
+test('an enhanced attack lets Moonslash recast on the exact refunded tick',()=>{
+  const {g,p,e,step}=duel()
+  const start=181
+  g.time=start/30
+  assert.ok(g.cast(p,0,v))
+  step(24)
+  g.attack(p,e)
+  step(230)
+  assert.equal(g.cast(p,0,v),false)
+  step(1)
+  assert.equal(g.time,(start+255)/30)
+  assert.ok(g.cast(p,0,v))
+})
 test('Cloudchaser charge doubles damage and two marks yield a three-hit heal',()=>{
   const {g,p,e,step,sounds}=duel()
   beginCharge(g,p)

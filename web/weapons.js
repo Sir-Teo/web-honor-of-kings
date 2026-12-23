@@ -20,15 +20,23 @@ export const weapons=[
 ]
 const maimNote='Maim · The first hero hit by a skill slows by 10–20% and deals 20% less damage to you for 3s. Cooldown 8s. '
 const precisionNote='Precision · Basic hits deal 25 extra damage, doubled for ranged heroes. '
+export const weaponEffects={
+  1161:'Enter stealth for 2.5s (1.25s melee), gain 30% movement speed and heal 130–260 plus 6% of HP lost in the preceding 3s every second. Attacking or casting breaks stealth after 0.5s. Cooldown 75s.',
+  11311:'Reduce damage taken by 30% for 3s. Cooldown 75s.',
+  1157:'Cleanse control, reduce damage by 35%, gain 30% movement speed and cross terrain for 3s. Hero kills refresh the duration. Cooldown 75s.',
+  1141:'Gain 20% movement speed and 125 ranged attack reach for 5s. Cooldown 75s.',
+  1156:'Gain 40% movement speed for 5s. Ranged attacks gain 125 reach and hit a second enemy for 30% damage. Cooldown 75s.'
+}
 export const weaponNotes={
+  1136:'Storm Strike grants 20% attack speed and 5% movement speed for 3.5s on a critical hit.',
   1132:'Recuperation · Gain 25% physical skill lifesteal. This passive does not stack.',
   1128:'Deepfrost · Hits slow by 5–10% for 1.5s, stacking twice. Frostbite deals 135–270 plus 45% extra physical attack every 3s.',
   1159:'Tempest · Basic attack and skill hits grant 2% attack speed, movement speed and damage for 2.5s. Stacks five times.',
-  1161:'Traceless · Enter stealth for 2.5s (1.25s melee), gain 30% movement speed and heal 130–260 plus 6% of HP lost in the preceding 3s every second. Attacking or casting breaks stealth after 0.5s. Cooldown 75s.',
-  11311:maimNote+'Dispel · Reduce damage taken by 30% for 3s. Cooldown 75s.',
-  1157:maimNote+'Dispel · Cleanse control, reduce damage by 35%, gain 30% movement speed and cross terrain for 3s. Hero kills refresh the duration. Cooldown 75s.',
-  1141:precisionNote+'Daybreak · Gain 20% movement speed and 125 ranged attack reach for 5s. Cooldown 75s.',
-  1156:precisionNote+'Daybreak · Gain 40% movement speed for 5s. Ranged attacks gain 125 reach and hit a second enemy for 30% damage. Cooldown 75s.',
+  1161:'Traceless · '+weaponEffects[1161],
+  11311:maimNote+'Dispel · '+weaponEffects[11311],
+  1157:maimNote+'Dispel · '+weaponEffects[1157],
+  1141:precisionNote+'Daybreak · '+weaponEffects[1141],
+  1156:precisionNote+'Daybreak · '+weaponEffects[1156],
   1125:'Anti-Mage · Gain magic defense equal to half your physical attack, up to 250.',
   1126:'Destruction · Basic attacks add 80–160 physical damage plus 7% of the target’s extra HP.',
   1127:'Dark Curtain · Survive lethal damage at 1 HP. Gain immunity and 15% movement and attack speed for 1s (0.75s ranged), plus 0.01s per 5s equipped, up to 0.5s extra. Cooldown 120s.',

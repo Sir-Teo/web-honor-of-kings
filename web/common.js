@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
@@ -51,7 +52,7 @@ export const smiteDamage=(u,target)=>target?.hero?smiteHeroDamage(u):
 const scaledSeconds=(u,seconds)=>seconds*(u.boots===1423?1-.1*bootScale(u):1)
 export function commonCooldown(u,t,reduced=false){
   const skill=commonSkills[u.common]
-  const short=reduced||u.common==='teleport'&&u.portalUsedAt>t-30
+  const short=reduced||u.common==='teleport'&&u.portalUsedAt!=null&&advanceTime(u.portalUsedAt,30)>t
   return scaledSeconds(u,short?skill.reducedCd:skill.cd)
 }
 
@@ -80,7 +81,7 @@ export function smiteTarget(g,u,aim){
     if(aim?.smiteUnit&&aim.smiteUnit!==v)continue
     if(v.hero?!u.jungle:!v.buff&&v.kind!=='minion')continue
     const gap=enemyDistance(u,v,u,range,g.time)
-    if(gap<0||v.invulnerable>g.time)continue
+    if(gap<0||g.damageBlocked(v,false))continue
     if((v.hero||aim?.smiteUnit)&&g.concealed(v,u.team))continue
     if(aim?.smiteUnit)return v
     // Keep a tap safe for securing monsters even when a hero dives the pit.

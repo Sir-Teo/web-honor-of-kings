@@ -59,6 +59,16 @@ test('a second press replaces the previous target',()=>{
   assert.deepEqual(attacks,[m])
 })
 
+test('pressing Attack again overrides a reserved last hit',()=>{
+  const {input,v,m,attacks,advance}=setup(.16,'minion')
+  assert.equal(input.bufferedAttack.target,m)
+  Object.assign(input,{attack:true,attackMode:'basic',attackPressed:true})
+  advance(1)
+  input.attack=false
+  advance()
+  assert.deepEqual(attacks,[v])
+})
+
 for(const [reason,interrupt] of Object.entries({
   stop:({g})=>g.stopAttacks(),death:({v})=>v.hp=0,respawn:({v})=>v.life++,
   distance:({v})=>v.x+=20,stun:({u})=>u.stun=.08,aim:({input})=>input.aiming=true,

@@ -17,7 +17,7 @@ async function run(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'window.models=models;window.frameAt=game.time;renderer.render(scene,camera)')
+          'window.models=new Map(models);window.frameAt=game.time;renderer.render(scene,camera)')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -39,7 +39,8 @@ async function run(){
       await p.waitForFunction(()=>window.models&&window.game)
       const check=async(time,expected,label)=>{
         await p.evaluate(time=>game.time=time,time)
-        await p.waitForFunction(time=>frameAt===time,time)
+        // Jumping the clock skips the usual lead time for streaming.
+        await p.waitForFunction(time=>frameAt===time&&models.has(monster),time)
         assert.equal(await p.evaluate(()=>models.get(monster).visible?models.get(monster).last:null),expected)
         if(label&&process.env.CAPTURE)await p.screenshot({path:'.work/monster-'+label+width+'.jpg'})
       }

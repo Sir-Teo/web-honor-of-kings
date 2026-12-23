@@ -18,9 +18,26 @@ async function main(){
       assert.match(await p.locator('.slots button').first().getAttribute('aria-label'),/Arcane Boots/)
       await p.reload()
       await press('#play')
+      // Record warmups even when the build editor already cached the image.
+      await p.evaluate(()=>{
+        window.openingIcons=[]
+        const proto=HTMLImageElement.prototype
+        const src=Object.getOwnPropertyDescriptor(proto,'src')
+        Object.defineProperty(proto,'src',{...src,set(value){
+          // The battlefield also uses an item icon for the revive marker.
+          if(this.fetchPriority==='low'&&value.startsWith('assets/items/')&&!document.querySelector('#score b')){
+            openingIcons.push(value)
+          }
+          src.set.call(this,value)
+        }})
+      })
       await press('.confirm button')
       await p.waitForSelector('#quick')
       assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)
+      const offers=await p.locator('#purchaseArea button:not([hidden]) img').evaluateAll(images=>
+        images.map(img=>img.getAttribute('src')))
+      assert.ok(offers.length>0)
+      assert.deepEqual(await p.evaluate(()=>openingIcons),offers)
       if(hasTouch){
         const cdp=await p.context().newCDPSession(p)
         const center=async(selector,id)=>{
@@ -33,10 +50,23 @@ async function main(){
         stick.y-=28
         await touch('touchMove',[stick])
         await touch('touchStart',[stick,buy])
+        await touch('touchMove',[stick,{...buy,x:buy.x+30}])
+        await touch('touchMove',[stick,buy])
+        await touch('touchEnd',[buy])
+        assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)
+        assert.ok(await p.isVisible('#quick'))
+        await touch('touchStart',[stick,buy])
+        const area=p.locator('#purchaseArea'),before=await area.boundingBox()
+        await p.setViewportSize({width,height:height+96})
+        await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+        assert.deepEqual(await area.boundingBox(),before)
+        assert.deepEqual(await center('#quick',2),buy)
         await touch('touchEnd',[buy])
         await p.waitForSelector('#quick',{state:'hidden'})
+        assert.ok(await area.evaluate(el=>!el.style.position))
         assert.match(await p.locator('#stick img').evaluate(el=>el.style.transform),/translate/)
         await touch('touchEnd',[])
+        await p.setViewportSize({width,height})
         await press('#shop')
       }else{
         await p.keyboard.down('w')

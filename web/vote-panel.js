@@ -4,7 +4,7 @@ import {pending,rally,respond,voteDuration} from './surrender.js'
 const colors=Object.entries(clip.colors).map(([name,c])=>'--vote-'+name+':'+c).join(';')
 export const votePanel=`<section id="vote" hidden style="${colors}" aria-label="Surrender vote">
   <div class="voteFrame"></div>
-  <span role="status"><b></b><small></small></span>
+  <span role="status"><b></b><small class="proposer"></small><small></small></span>
   <div class="ballots" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
   <progress max="${voteDuration}" aria-label="Time to vote"></progress>
   <div class="voteChoices" hidden>
@@ -23,7 +23,7 @@ export function bindVote(node,g,reduced,signal){
   const slots=node.querySelectorAll('.ballots i')
   const choices=node.querySelector('.voteChoices')
   const bar=node.querySelector('progress')
-  const title=node.querySelector('b'),label=node.querySelector('small')
+  const title=node.querySelector('b'),proposer=node.querySelector('.proposer'),label=node.querySelector('small:last-child')
   const buttons=Object.fromEntries([...choices.querySelectorAll('button')].map(b=>[b.dataset.vote,b]))
   const {yes,no,auto,more,rally:cheer}=buttons
   let shown,expanded=false,asking=false
@@ -99,7 +99,9 @@ export function bindVote(node,g,reduced,signal){
     const row=before&&choices.getBoundingClientRect()
     const approvals=v.ballots.filter(Boolean).length
     const text=failed?'Vote failed':question?'Surrender?':v.declined?'Declined':'Surrender'
-    const count=failed?'':(question?' '+v.initiator+' · ':' · ')+approvals+'/4'
+    const name=question?' '+v.initiator:''
+    const count=failed?'':' · '+approvals+'/4'
+    if(proposer.textContent!==name)proposer.textContent=name
     if(title.textContent!==text)title.textContent=text
     if(label.textContent!==count)label.textContent=count
     if(question!==asking||fresh){

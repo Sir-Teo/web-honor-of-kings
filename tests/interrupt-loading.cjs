@@ -79,6 +79,28 @@ async function run(){
           el.querySelector('img').src.endsWith('signal-gather.png')))
       }
       assert.ok(await page.evaluate(()=>game===currentMatch&&!game.input.move.x&&!game.input.move.y))
+      if(touch){
+        // Older engines send the compatibility click as a plain MouseEvent.
+        const contact={pointerType:'touch',isPrimary:true,pointerId:75,bubbles:true}
+        for(const interrupt of ['blur','rotate']){
+          await page.dispatchEvent('#shop','pointerdown',contact)
+          if(interrupt==='blur'){
+            await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
+            await page.locator('#resume').press('Enter')
+            await page.waitForSelector('dialog[open]',{state:'hidden'})
+          }else{
+            await page.setViewportSize({width,height})
+            await page.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,width)
+          }
+          await page.dispatchEvent('#shop','pointerup',contact)
+          await page.locator('#shop').evaluate(el=>el.dispatchEvent(new MouseEvent('click',{
+            bubbles:true,cancelable:true,detail:1
+          })))
+          assert.equal(await page.locator('dialog[open]').count(),0,interrupt)
+        }
+        await press('#shop')
+        await page.waitForSelector('dialog[open] .equipment')
+      }
       assert.deepEqual(errors,[])
       await page.close()
       console.log(width,height,'Loading interruption, page hide and explicit resume OK')

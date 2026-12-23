@@ -12,6 +12,10 @@ const textures=new WeakMap()
 const filtered=new Float32Array(3)
 const mineralSample=new Float32Array(3)
 const skinLights=new WeakMap()
+// Reuse one visibility buffer across opaque battle meshes. A zero face
+// means the pixel has not been touched by the current mesh. Keep the two
+// barycentric weights at JS precision, including on UV texel boundaries.
+let faces=new Uint32Array(0),covered=new Uint32Array(0),weights=new Float64Array(0)
 const cloudTints=new Map()
 function cloudTint(rgb){
   if(!cloudTints.has(rgb))cloudTints.set(rgb,rgb.map(Math.sqrt))
@@ -21,7 +25,9 @@ function diffuse(image){
   if(textures.has(image))return textures.get(image)
   const canvas=document.createElement('canvas')
   const w=canvas.width=image.width,h=canvas.height=image.height
-  const ctx=canvas.getContext('2d')
+  // This temporary surface only feeds CPU texture samples. Avoid a
+  // round trip to the GPU on the first frame of a new spell or actor.
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
   ctx.drawImage(image,0,0)
   const pixels=ctx.getImageData(0,0,w,h)
   const texture={w,h,rgba:pixels.data}
@@ -45,7 +51,11 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   const [slope,bias,floor]=mapped?.offset||mesh.material?.unitLight?.offset||outline.offset
   let light=mesh.mobileSkin&&skinLights.get(mesh)
   if(mesh.mobileSkin&&!light)skinLights.set(mesh,light=new Float32Array(p.length))
-  for(let i=0,j=0;i<p.length;i+=3,j+=4){
+  // Particle pools grow to fit the largest volley. Each six-index quad
+  // references four consecutive XYZ positions in the active prefix.
+  const end=mesh.userData?.particleBatch?
+    Math.min(p.length,2*(mesh.geometry.drawRange.start+mesh.geometry.drawRange.count)):p.length
+  for(let i=0,j=0;i<end;i+=3,j+=4){
     const x=p[i],y=p[i+1],z=p[i+2]
     let a=0,b=0,c=0
     for(let k=0;k<(weights?4:1);k++){
@@ -155,7 +165,7 @@ export function hurtWeights(mesh,power,light,reflection,viewMatrix,shell,double)
     }
     if(edges){
       const facing=(groundAspect*b+tilt*c)*inv
-      edges[i]=(1-Math.min(1,Math.max(0,facing)))**(2*(power+.001))
+      edges[i]=facing<=0?1:(1-Math.min(1,facing))**(2*(power+.001))
     }
   }
   return edges
@@ -208,6 +218,76 @@ function textureTransform(map){
 function maskPixel(value,size,wrap){
   if(wrap===RepeatWrapping)return Math.floor((value-Math.floor(value))*size)
   return Math.min(size-1,Math.max(0,Math.floor(value*size)))
+}
+
+function texel(x,y,w,h){
+  return 4*(Math.min(h-1,Math.max(0,Math.floor(y*h)))*w+Math.min(w-1,Math.max(0,Math.floor(x*w))))
+}
+
+// Canvas stores display RGB. Approximate linear addition with gamma 2.
+function flash(channel,energy,tint){
+  return Math.sqrt(channel*channel+energy*tint*tint)
+}
+
+function blendPixel(pixels,d,R,G,B,alpha,additive){
+  const below=pixels[d+3]/255*(additive?1:1-alpha)
+  const out=Math.min(1,alpha+below)
+  pixels[d]=(R*alpha+pixels[d]*below)/out
+  pixels[d+1]=(G*alpha+pixels[d+1]*below)/out
+  pixels[d+2]=(B*alpha+pixels[d+2]*below)/out
+  pixels[d+3]=255*out
+}
+
+// Resolve UVs and depth once per span for sprites with a uniform tint.
+function spriteRow(state,i,j,k,row,x,end,u,v,du,dv,red,green,blue,alphaScale,minV,minR){
+  const {rgba,w,h,uv,pixels,alphaTest,opacity,depth,points,clip,
+    additive,repeatX,repeatY,greenMask,particles,mat,sampleCutoff}=state
+  const ax=uv[2*i],bx=uv[2*j],cx=uv[2*k]
+  const ay=uv[2*i+1],by=uv[2*j+1],cy=uv[2*k+1]
+  const az=points[3*i+2],bz=points[3*j+2],cz=points[3*k+2]
+  const cutsGround=clip&&(clip[i]<0||clip[j]<0||clip[k]<0)
+  // Glows cover the most pixels. Keep their inner loop free of the
+  // extra texture and blend decisions needed for other sprites.
+  if(state.glow){
+    for(;x<=end;x++,u+=du,v+=dv){
+      if(u<0||v<0)break
+      const r=1-u-v
+      if(r<0){if(du+dv>1e-12)break;continue}
+      if(cutsGround&&r*clip[i]+u*clip[j]+v*clip[k]<0)continue
+      const dst=row+x
+      if(depth&&r*az+u*bz+v*cz<=depth[dst])continue
+      const tx=Math.min(w-1,Math.max(0,Math.floor((r*ax+u*bx+v*cx)*w)))
+      const ty=Math.min(h-1,Math.max(0,Math.floor((1-(r*ay+u*by+v*cy))*h)))
+      const src=(ty*w+tx)*4
+      const alpha=opacity*(rgba[src+3]/255)
+      if(alpha<=0||alpha<alphaTest)continue
+      blendPixel(pixels,4*dst,rgba[src]*red,rgba[src+1]*green,rgba[src+2]*blue,alpha,true)
+    }
+    return
+  }
+  for(;x<=end;x++,u+=du,v+=dv){
+    if(u<0||v<minV)break
+    const r=1-u-v
+    if(r<minR){if(du+dv>1e-12)break;continue}
+    if(cutsGround&&r*clip[i]+u*clip[j]+v*clip[k]<0)continue
+    const dst=row+x
+    if(depth&&r*az+u*bz+v*cz<=depth[dst])continue
+    let tx=r*ax+u*bx+v*cx,ty=1-(r*ay+u*by+v*cy)
+    if(mat){
+      const s=mat[0]*tx+mat[3]*(1-ty)+mat[6]
+      ty=1-(mat[1]*tx+mat[4]*(1-ty)+mat[7])
+      tx=s
+    }
+    if(repeatX)tx-=Math.floor(tx)
+    if(repeatY)ty-=Math.floor(ty)
+    const src=texel(tx,ty,w,h)
+    if(sampleCutoff&&rgba[src+3]<sampleCutoff*255)continue
+    let alpha=opacity*(rgba[src+3]/255)
+    if(greenMask)alpha*=rgba[src+1]/255
+    if(particles)alpha=Math.min(1,alpha*alphaScale)
+    if(alpha<=0||alpha<alphaTest)continue
+    blendPixel(pixels,4*dst,rgba[src]*red,rgba[src+1]*green,rgba[src+2]*blue,alpha,additive)
+  }
 }
 
 // Orthographic projection keeps UVs and depth linear across each triangle.
@@ -265,8 +345,24 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
     tint.r*tintRGB[0],tint.g*tintRGB[1],tint.b*tintRGB[2]
   ]
   const cloud=light&&!litTint&&cloudTint(tintRGB)
+  const spritePass=fx&&map&&uv&&!depthWrite&&!mask&&(!vertex||particles)&&
+    !mip&&!baked&&!double&&!light&&!surface&&!plates&&!reflection&&!edges&&!hull?
+    {rgba,w,h,uv,pixels,alphaTest,opacity,depth:depthTest&&depth,points,clip:heights,
+      additive,repeatX,repeatY,greenMask,particles,mat,sampleCutoff,
+      glow:additive&&!mat&&!repeatX&&!repeatY&&!greenMask&&!particles&&!sampleCutoff}:null
   const {scale,left,top,width,height}=frame
   const first=geometry.drawRange.start,end=Math.min(first+geometry.drawRange.count,indices.length)
+  // Resolve depth before paying for a reflection or a lit hit flash.
+  // Plain diffuse pixels are cheaper to shade in place. Masks, fabric
+  // and preview filters also need the immediate pass.
+  const deferred=(reflection?!light:light&&edges)&&!preview&&!fx&&depthTest&&map&&uv&&
+    !mat&&!repeatX&&!repeatY&&!mip&&!plates&&!double&&!baked&&!surface
+  let used=0
+  if(deferred&&depth.length>faces.length){
+    faces=new Uint32Array(depth.length)
+    covered=new Uint32Array(depth.length)
+    weights=new Float64Array(2*depth.length)
+  }
   // Three draws the back of Garuda's translucent fabric first. The
   // mirrored actor reverses winding, as does the downward canvas Y axis.
   const front=mesh.fabric?(mesh.matrixWorld.determinant()<0?1:-1):0
@@ -293,12 +389,22 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
       bounds.right=Math.max(bounds.right,x1);bounds.bottom=Math.max(bounds.bottom,y1)
     }
     const du=(cy-ay)/det,dv=(ay-by)/det
-    // Each quad carries a single linear tint. Convert once per triangle
-    // like material.color and avoid interpolating four constant channels.
-    const cr=particles?Math.sqrt(particles[i*4]):red
-    const cg=particles?Math.sqrt(particles[i*4+1]):green
-    const cb=particles?Math.sqrt(particles[i*4+2]):blue
-    const ca=particles?particles[i*4+3]:1
+    // Particle quads use (0,1,2) and (2,1,3). Assign their shared
+    // diagonal to the first face, allowing for scanline roundoff.
+    // Both normal and additive blends would otherwise draw it twice.
+    const minR=particles&&n%6===0?-1e-10:0
+    const minV=particles&&n%6===3?1e-10:0
+    let cr=red,cg=green,cb=blue,ca=1,gradient=false
+    if(particles){
+      // Both triangles begin with an index from each end of the strip.
+      const a=i*4,b=j*4
+      gradient=particles[a]!==particles[b]||particles[a+1]!==particles[b+1]||
+        particles[a+2]!==particles[b+2]||particles[a+3]!==particles[b+3]
+      if(!gradient){
+        cr=Math.sqrt(particles[a]);cg=Math.sqrt(particles[a+1]);cb=Math.sqrt(particles[a+2])
+        ca=particles[a+3]
+      }
+    }
     if(mip)selectMip(base,uv,i,j,k,du,dv,(ax-cx)/det,(bx-ax)/det,mip)
     for(let y=y0;y<=y1;y++){
       let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
@@ -311,24 +417,35 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         if(du<=0)continue
         do{x++;u+=du;v+=dv}while(u<0&&x<=x1)
       }
-      if(v<0){
+      if(v<minV){
         if(dv<=0)continue
-        do{x++;u+=du;v+=dv}while(v<0&&x<=x1)
+        do{x++;u+=du;v+=dv}while(v<minV&&x<=x1)
       }
-      if(1-u-v<0){
+      if(1-u-v<minR){
         if(du+dv>1e-12)continue
-        do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)
+        do{x++;u+=du;v+=dv}while(1-u-v<minR&&x<=x1)
+      }
+      if(spritePass&&!gradient){
+        if(x<=x1)spriteRow(spritePass,i,j,k,y*stride,x,x1,u,v,du,dv,cr,cg,cb,ca,minV,minR)
+        continue
       }
       for(;x<=x1;x++,u+=du,v+=dv){
-        if(u<0||v<0)break
+        if(u<0||v<minV)break
         const r=1-u-v
-        if(r<0){if(du+dv>1e-12)break;continue}
+        if(r<minR){if(du+dv>1e-12)break;continue}
         // Canvas has a painted floor with no terrain depth buffer. Clip the
         // submerged part of a triangle even when it straddles the ground.
         if(heights&&r*heights[i]+u*heights[j]+v*heights[k]<0)continue
         const dst=y*stride+x
         const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
         if(depthTest&&z<=depth[dst])continue
+        if(deferred){
+          if(!faces[dst])covered[used++]=dst
+          faces[dst]=n+1
+          weights[2*dst]=u;weights[2*dst+1]=v
+          depth[dst]=z
+          continue
+        }
         if(hull){
           // Transparent back faces test the completed opaque depth buffer
           // without writing depth, including across overlapping skins.
@@ -349,7 +466,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         if(repeatX)tx-=Math.floor(tx)
         if(repeatY)ty-=Math.floor(ty)
-        const src=map&&!mip?4*(Math.min(h-1,Math.max(0,Math.floor(ty*h)))*w+Math.min(w-1,Math.max(0,Math.floor(tx*w)))):0
+        const src=map&&!mip?texel(tx,ty,w,h):0
         // Transparent parts of a sprite never contribute color or depth.
         if(fx&&map&&!double&&!rgba[src+3])continue
         const d=dst*4
@@ -424,10 +541,9 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         }
         if(edges){
           const e=(r*edges[i]+u*edges[j]+v*edges[k])*255*255
-          // Canvas stores display RGB. Approximate linear addition with gamma 2.
-          R=Math.sqrt(R*R+e*hurt[0]*hurt[0])
-          G=Math.sqrt(G*G+e*hurt[1]*hurt[1])
-          B=Math.sqrt(B*B+e*hurt[2]*hurt[2])
+          R=flash(R,e,hurt[0])
+          G=flash(G,e,hurt[1])
+          B=flash(B,e,hurt[2])
         }
         if(fx){
           if(sampleCutoff&&rgba[src+3]<sampleCutoff*255)continue
@@ -458,13 +574,20 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
               alpha*=f*f*(3-2*f)
             }else alpha*=wind ? .38+.62*mask.rgba[index+3]/255 : mask.rgba[index+1]/255
           }
-          if(particles)alpha=Math.min(1,alpha*ca)
+          if(particles&&!gradient)alpha=Math.min(1,alpha*ca)
           else if(vertex){
             const vtx=vertex.array,l=vertex.itemSize
-            R*=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]
-            G*=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
-            B*=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
+            const vr=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]
+            const vg=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
+            const vb=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
             if(l===4)alpha*=r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3]
+            // Strip colors are linear. Interpolate before converting to display RGB.
+            if(gradient){
+              R*=Math.sqrt(vr);G*=Math.sqrt(vg);B*=Math.sqrt(vb)
+              alpha=Math.min(1,alpha)
+            }else{
+              R*=vr;G*=vg;B*=vb
+            }
           }
           if(gain){
             R=Math.min(255,R*gain[0])
@@ -474,17 +597,37 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           }
           if(alpha<=0||alpha<alphaTest)continue
           if(depthWrite)depth[dst]=z
-          const below=pixels[d+3]/255*(additive?1:1-alpha)
-          const out=Math.min(1,alpha+below)
-          pixels[d]=(R*alpha+pixels[d]*below)/out
-          pixels[d+1]=(G*alpha+pixels[d+1]*below)/out
-          pixels[d+2]=(B*alpha+pixels[d+2]*below)/out
-          pixels[d+3]=255*out
+          blendPixel(pixels,d,R,G,B,alpha,additive)
         }else{
           depth[dst]=z
           pixels[d]=R;pixels[d+1]=G;pixels[d+2]=B;pixels[d+3]=255
         }
       }
     }
+  }
+  for(let a=0;a<used;a++){
+    const dst=covered[a],n=faces[dst]-1
+    faces[dst]=0
+    const i=indices[n],j=indices[n+1],k=indices[n+2]
+    const u=weights[2*dst],v=weights[2*dst+1],r=1-u-v
+    const tx=r*uv[i*2]+u*uv[j*2]+v*uv[k*2]
+    const ty=1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1])
+    const src=texel(tx,ty,w,h)
+    const d=dst*4
+    const e=edges?(r*edges[i]+u*edges[j]+v*edges[k])*255*255:0
+    if(light){
+      for(let c=0;c<3;c++){
+        const irradiance=r*light[3*i+c]+u*light[3*j+c]+v*light[3*k+c]
+        pixels[d+c]=flash(rgba[src+c]*cloud[c]*Math.sqrt(irradiance),e,hurt[c])
+      }
+    }else{
+      const rgb=reflectPixel(mapped,texture,reflection,i,j,k,r,u,v,tx,ty,rgba[src],rgba[src+1],rgba[src+2])
+      if(edges){
+        for(let c=0;c<3;c++)pixels[d+c]=flash(rgb[c],e,hurt[c])
+      }else{
+        pixels[d]=rgb[0];pixels[d+1]=rgb[1];pixels[d+2]=rgb[2]
+      }
+    }
+    pixels[d+3]=255
   }
 }

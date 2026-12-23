@@ -80,6 +80,27 @@ test('Recovery has five pulses, separate cooldown and respects reduced healing',
   assert.ok(g.recover(p))
 })
 
+test('Recovery restores HP and mana on all five pulses at every tick phase across a clock boundary',()=>{
+  for(let phase=0;phase<30;phase++){
+    const {g,p,step}=arena()
+    const tick=60*30+phase
+    g.time=tick/30
+    const pulses=[]
+    const pulse=g.healingPulse.bind(g)
+    g.healingPulse=(u,source,...args)=>{
+      if(u===p&&source==='recovery')pulses.push(g.time)
+      pulse(u,source,...args)
+    }
+    assert.ok(g.recover(p))
+    assert.equal(p.recoveryReady,(tick+1800)/30)
+    assert.equal(p.recoverUntil,(tick+150)/30)
+    step(120)
+    assert.deepEqual(pulses,[1,30,60,90,120].map(dt=>(tick+dt)/30))
+    assert.ok(Math.abs(p.hp-1500-p.max*.15)<.01)
+    assert.ok(Math.abs(p.mana-p.maxMana*(.15+.005*4))<.01)
+  }
+})
+
 test('an incoming hit interrupts Recovery even through a shield without refunding it',()=>{
   const {g,p,e,step}=arena()
   p.shield=400;p.shieldUntil=10

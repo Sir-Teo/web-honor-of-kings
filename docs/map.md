@@ -64,6 +64,8 @@ A red or blue shield beside a tower or crystal’s health bar means the structur
 
 When a friendly tower or crystal comes under fire, tap **Defend** or press **Shift+I** to rally nearby teammates. The browser shows the structure’s current HP and shares the minimap cooldown. Kill and objective banners take precedence. The shortcut never sends a fallback signal when the warning has expired. Defenders try to clear minions in the firing ring before chasing enemy heroes. Removing the last covering minion restores the structure’s damage reduction.
 
+While steering or scouting, use a second finger to tap **Defend** or **Wait for me**. Sliding that finger away cancels the command, even if you move back over the prompt before lifting. If a new lane, tower or crystal takes its place, lift and tap the new prompt to send that call. Starting to aim a skill clears the prompt immediately.
+
 A teammate calling for high ground or crystal defense places the APK’s gather marker on the field and minimap for up to three seconds. The marker follows the defense into replay. Teammate portraits mark the responders while they are available, and team chat keeps the speaker and objective. Compact screens show the objective alone in the banner. This alert leaves your signal cooldown available.
 
 In **Scoreboard → Objectives → Defenses**, tap a lane’s Attack or Defend button, or focus it and press Enter. The call targets the first surviving tower in the lane. After a team loses all three towers in any lane, a button appears for its crystal. These calls share the minimap signal cooldown. The shield icon indicates the same protection shown on the battlefield.

@@ -63,6 +63,13 @@ async function run(){
       await page.waitForSelector(second)
       const c=hasTouch&&process.env.WEBKIT!=='1'&&await page.context().newCDPSession(page)
       const touch=(type,...touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const toolbar=async expanded=>{
+        await page.setViewportSize({width,height:height+(expanded?52:0)})
+        await page.evaluate(async expanded=>{
+          document.documentElement.style.setProperty('--safe-insets',expanded?'8px 16px 12px 0':'')
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        },expanded)
+      }
       if(c||!hasTouch){
         const pos=await center(first)
         if(c){
@@ -77,7 +84,51 @@ async function run(){
         }
         assert.ok(await page.evaluate(()=>!g.input.lock&&!g.input.bufferedAttack))
       }
+      if(c){
+        const start={...await center('#stick'),id:1}
+        const right={...start,x:start.x+42}
+        const target={...await center(first),id:2}
+        await touch('touchStart',start)
+        await touch('touchMove',right)
+        await touch('touchStart',right,target)
+        await touch('touchMove',right,{...target,x:target.x-52})
+        await touch('touchMove',right,target)
+        await touch('touchEnd',target)
+        assert.ok(await page.evaluate(()=>g.input.move.x>.9&&!g.input.lock&&!g.input.bufferedAttack),
+          'dragging off a portrait and back must not order an attack')
+        await touch('touchStart',right,target)
+        await page.evaluate(()=>{foe.x=85})
+        await page.waitForSelector(first,{state:'hidden'})
+        await page.evaluate(()=>{foe.x=52})
+        await page.waitForSelector(first)
+        await touch('touchEnd',target)
+        assert.ok(await page.evaluate(()=>g.input.move.x>.9&&!g.input.lock&&!g.input.bufferedAttack),
+          'a returning portrait needs a fresh tap')
+        await touch('touchStart',right,target)
+        await page.evaluate(()=>{foe.life++})
+        await touch('touchEnd',target)
+        assert.ok(await page.evaluate(()=>g.input.move.x>.9&&!g.input.lock&&!g.input.bufferedAttack),
+          'a tap cannot follow an enemy into a new life')
+        await touch('touchStart',right,target)
+        await toolbar(true)
+        await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
+        await page.waitForSelector('.pauseMenu')
+        assert.equal(await page.locator('#portraits').evaluate(el=>el.style.translate),'')
+        await toolbar(false)
+        const resume={...await center('#resume'),id:3}
+        await touch('touchStart',right,target,resume)
+        await touch('touchEnd',resume)
+        await page.waitForSelector('dialog[open]',{state:'hidden'})
+        await touch('touchEnd')
+        assert.ok(await page.evaluate(()=>!g.input.move.x&&!g.input.lock&&!g.input.bufferedAttack))
+        // A primary touch has a later compatibility click. Commit on the
+        // lift so a slow browser cannot move the 150 ms attack window.
+        await page.evaluate(()=>window.addEventListener('pointerup',()=>{
+          window.onLift=g.input.lock?.target===foe&&g.input.bufferedAttack?.target===foe
+        },{once:true}))
+      }
       await tap(first)
+      if(c)assert.equal(await page.evaluate(()=>window.onLift),true)
       await linked(first)
       assert.ok(await page.evaluate(()=>{
         advance(3)
@@ -106,6 +157,15 @@ async function run(){
         if(c){
           await touch('touchStart',spell)
           await touch('touchMove',to)
+          await linked(second)
+          await toolbar(true)
+          assert.deepEqual(await center(second),to,'the portrait chosen for a cast moved')
+          // Crossing open ground between two portraits must not make
+          // the entire group jump back to its new position.
+          await touch('touchMove',{x:width/2,y:height/2})
+          await page.waitForSelector(second+'.chosen',{state:'hidden'})
+          assert.deepEqual(await center(second),to,'the row moved during retargeting')
+          await touch('touchMove',{x:to.x-2,y:to.y})
         }else{
           await page.mouse.move(spell.x,spell.y)
           await page.keyboard.down('e')
@@ -114,7 +174,11 @@ async function run(){
         await linked(second)
         assert.ok(await page.evaluate(()=>g.lockedHero()===foe&&g.input.castTarget===other))
         if(process.env.CAPTURE)await page.screenshot({path:'.work/portrait-drag-'+width+'.jpg'})
-        if(c)await touch('touchCancel')
+        if(c){
+          await touch('touchCancel')
+          assert.equal(await page.locator('#portraits').evaluate(el=>el.style.translate),'')
+          await toolbar(false)
+        }
         else{
           await page.keyboard.press('Escape')
           await page.keyboard.up('e')
@@ -127,9 +191,21 @@ async function run(){
       await page.evaluate(()=>advance(60))
       if(c){
         const stick={...await center('#stick'),id:1}
+        const right={...stick,x:stick.x+42}
+        const point=await center(second),target={...point,id:2}
         await touch('touchStart',stick)
-        await touch('touchStart',stick,{...await center(second),id:2})
+        await touch('touchMove',right)
+        await touch('touchStart',right,target)
+        await toolbar(true)
+        assert.deepEqual(await center(second),point,'a portrait moved under the attacking finger')
+        const slight={...target,x:target.x+3}
+        await touch('touchMove',right,slight)
+        await touch('touchEnd',slight)
+        assert.ok(await page.evaluate(()=>g.input.move.x>.9&&g.lockedHero()===other))
+        assert.notDeepEqual(await center(second),point)
+        await linked(second)
         await touch('touchEnd')
+        await toolbar(false)
       }else await tap(second)
       await linked(second)
       assert.ok(await page.evaluate(x=>line.tx<x,stopX))

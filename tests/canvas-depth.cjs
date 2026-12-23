@@ -49,6 +49,28 @@ async function run(){
           stage.render(scene,camera,null,false,undefined,actors.writeDepth)
           return effect.getImageData(0,0,width,height).data
         }
+        // Cropping the camera must sample exactly the same pose columns.
+        // Start narrow, grow the scratch buffer, then reuse it on both edges.
+        function checkClipping(){
+          const m=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements
+          const sample=(left,w)=>{
+            const matrix=m.slice()
+            matrix[0]*=width/w
+            matrix[12]=(1+m[12])*width/w-1-2*left/w
+            const data=new Float32Array(w*height).fill(-Infinity)
+            actors.writeDepth({width:w,height,matrix},data)
+            return data
+          }
+          const split=Math.floor(width/2)
+          const right=sample(split,width-split),full=sample(0,width),left=sample(0,split)
+          let visible=0
+          for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+            const d=x<split?left[y*split+x]:right[y*(width-split)+x-split]
+            if(d!==full[y*width+x])throw Error('Clipped depth changed at '+[x,y])
+            if(Number.isFinite(d))visible++
+          }
+          if(!visible)throw Error('Missing actor depth')
+        }
         for(const id of [166,174,184]){
           const body=await loadBody(id),models=new Map([[{hero:{id}},body]])
           const clips=await Promise.all(['Idle','Run'].map(key=>motion(id,key)))
@@ -62,6 +84,7 @@ async function run(){
             }
             ctx.clearRect(0,0,w,h)
             actors.paint(ctx,models,screen,s,time)
+            if(n===0||n===1)checkClipping()
             const pose=ctx.getImageData(0,0,width,height).data
             const behind=render(-12),front=render(12),always=render(-12,false)
             let blocked=0,common=0,union=0,changed=0

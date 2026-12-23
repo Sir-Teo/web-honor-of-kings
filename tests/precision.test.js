@@ -21,7 +21,7 @@ function setup(cast='lift',extra={}){
   const control=precisionControl(g,{groundDelta:(x,y)=>({x,y})},button,wheel,()=>true)
   const event=(timeStamp,clientX=0,clientY=0,pointerId=1)=>({pointerId,clientX,clientY,timeStamp})
   const down=(t=0)=>control.start(event(t))
-  const move=(x,t=40)=>button.onpointermove(event(t,x))
+  const move=(x,t=40)=>control.move(event(t,x))
   const up=(x,t=50)=>control.release(event(t,x))
   function sample(t){
     const i=g.input
@@ -56,6 +56,15 @@ test('Lift waits indefinitely and uses the last flick even without a move event'
   assert.equal(up(-39,1001),true)
   assert.equal(g.lockedTarget(),minion)
   assert.ok(!control.active&&wheel.hidden&&!g.input.precision)
+})
+
+test('a fresh precision press supersedes an earlier auxiliary reservation',()=>{
+  for(const cast of ['lift','adaptive','tap']){
+    const {g,minion,down}=setup(cast)
+    g.reserveAttack(minion,'minion',1/30)
+    down()
+    assert.equal(g.input.bufferedAttack,null)
+  }
 })
 
 test('returning inside the buffer uses smart targeting, preserves the lock and hides the preview',()=>{
@@ -125,6 +134,101 @@ test('Tap executes once even if aiming starts before its first tick, then resume
   assert.equal(sample(166),minion)
   assert.ok(!g.input.attackPressed)
   assert.equal(up(0,175),false)
+})
+
+test('a completed precision flick keeps its opening attack and new lock when a skill takes the wheel',()=>{
+  const {down,up,g,hero,minion,control,sample}=setup('tap')
+  down()
+  assert.equal(up(-39,12),false)
+  assert.equal(control.yieldToSkill(),null)
+  assert.equal(sample(33),hero)
+  assert.equal(g.lockedTarget(),minion)
+  assert.equal(sample(66),null)
+})
+
+test('a skill takes the wheel without losing or repeating a pending Tap attack',()=>{
+  const {down,move,up,g,control,wheel,sample,hero}=setup('tap')
+  down()
+  assert.equal(control.yieldToSkill(),null)
+  move(-39,10)
+  assert.ok(wheel.hidden&&!g.input.precision)
+  assert.equal(up(-39,15),false)
+  assert.equal(sample(33),hero)
+  assert.equal(g.lockedTarget(),null)
+  assert.equal(sample(66),null)
+  down(70)
+  assert.equal(sample(100),hero)
+  assert.equal(control.yieldToSkill(),1)
+  assert.equal(control.active,false)
+})
+
+test('a touch that starts during skill aim keeps its timing and never takes the wheel on release',()=>{
+  for(const cast of ['lift','tap','adaptive']){
+    const {control,g,wheel,event,move,up,sample,hero,minion}=setup(cast)
+    g.lockTarget(hero)
+    wheel.hidden=false
+    control.start(event(0),true)
+    move(-39,10)
+    assert.equal(sample(33),cast==='tap'?hero:null)
+    assert.equal(wheel.hidden,false)
+    assert.ok(!g.input.precision)
+    // The skill ends first. The held thumb is still an ordinary attack.
+    wheel.hidden=true
+    move(-50,70)
+    assert.ok(!g.input.precision&&wheel.hidden)
+    assert.equal(sample(140),cast==='lift'?null:hero)
+    assert.equal(up(-50,170),cast==='lift')
+    assert.equal(g.lockedTarget(),hero)
+    assert.equal(sample(200),null)
+    // A fresh gesture can use the crosshair again.
+    control.start(event(230))
+    move(-39,240)
+    sample(260)
+    assert.ok(!wheel.hidden&&g.input.precision.target===minion)
+  }
+})
+
+test('canceling the attack finger leaves skill aim alone and discards even a pending Tap',()=>{
+  for(const cast of ['lift','tap','adaptive']){
+    const {control,g,wheel,event,move,up,sample,hero}=setup(cast)
+    g.lockTarget(hero)
+    wheel.hidden=false
+    control.start(event(0),true)
+    move(-39,10)
+    control.lost(event(15))
+    assert.equal(up(-39,20),false)
+    assert.equal(sample(33),null)
+    assert.equal(sample(300),null)
+    assert.ok(!wheel.hidden&&!control.active&&!g.input.precision)
+    assert.equal(g.lockedTarget(),hero)
+  }
+})
+
+test('an Adaptive press keeps its tap or original hold deadline after yielding the wheel',()=>{
+  const {down,move,up,g,control,wheel,sample,hero,event}=setup('adaptive')
+  down()
+  assert.equal(control.yieldToSkill(),null)
+  move(-39,12)
+  assert.equal(sample(33),null)
+  assert.equal(up(-39,48),true)
+  assert.ok(wheel.hidden&&!g.input.precision&&!g.lockedTarget())
+  down(100)
+  control.yieldToSkill()
+  assert.equal(sample(239),null)
+  assert.equal(sample(240),hero)
+  assert.equal(up(0,250),false)
+  down(300)
+  control.yieldToSkill()
+  control.lost(event(320))
+  assert.equal(sample(500),null)
+})
+
+test('taking the wheel during a precision drag never starts a repeating attack',()=>{
+  const {down,move,control,wheel}=setup('tap')
+  down()
+  move(-39,12)
+  assert.equal(control.yieldToSkill(),null)
+  assert.ok(wheel.hidden&&!control.active)
 })
 
 test('Adaptive starts only on a due tick and learns from completed swipes within this match',()=>{

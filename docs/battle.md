@@ -30,13 +30,21 @@ Run `.work/env/bin/python tools/charge_timers.py --check --apk HonorOfKings-12.1
 
 Hero bars follow the animated head and torso in WebGL and Canvas, including during a vault or transformation. Minions, Vanguards, towers and crystals use their own [APK frames and proportions](assets.md#health-bars). Tower timers and camp reset warnings move with the bar they describe. With a mouse, right-click the displayed bar to attack the enemy.
 
-The browser gives the watched hero and controls priority. In a crowd, other hero bars can narrow by up to 25% and names may disappear. Some models can still be partly covered. If space runs out, a unit bar may disappear until it fits again. See [browser tests](testing.md) for crowded fights, targeting and spectator view.
+The browser gives the watched hero and controls priority. On touchscreens, extra frames between match updates keep a stationary hero’s bar in place unless it needs to clear an obstacle. During a crowded fight, a bar that needs to move tries to leave nearby heroes in their previous rows. Other hero bars can narrow by up to 25% and names may disappear. Some models can still be partly covered. If space runs out, a unit bar may disappear until it fits again. See [browser tests](testing.md) for crowded fights, targeting and spectator view.
+
+In landscape on a phone, battle messages leave space for all five enemy portraits, even when only one enemy is visible. A teammate’s report appears below the message. On narrow screens the reward banner drops its portraits first, keeping the reward name and gold amount visible. You can still tap the tower warning to call for help.
 
 [Quick Buy and auto-buy](equipment.md#automatic-purchases) follow your active equipment plan. Pick a [loadout](setup.md#loadouts) before the match to set the initial build, Arcana, common skill and skill order.
 
 ## Effect details
 
-Inspect active effects at the top of the battlefield without pausing. Hold an icon and slide across the row, or hover with the mouse. Press **F3** to browse with **←** and **→**, then **Esc** to close. The panel shows the source, effect and time or stacks when applicable. If an effect ends while you’re reading, its icon stays in place until you close the panel. Tap the page number to see more effects on a crowded screen.
+Inspect active effects at the top of the battlefield without pausing. Hold an icon and slide across the row, or hover with the mouse. Press **F3** to browse with **←** and **→**, then **Esc** to close. The panel shows the source, effect and time or stacks when applicable. If an effect ends while you’re reading, its icon stays in place until you close the panel. Lift to see the updated row.
+
+On mobile, a press between neighboring icons opens the closer effect. You can still pan the camera from unused space along the row. The icons and page button stay in place as the browser toolbar moves. On wider screens with room for two captions, new icons can take the space used by the first caption. Its timer stays visible. Icons keep their positions while their slots still fit on the current page. If the row shrinks, the last icon can fill an empty slot.
+
+Tap the page number to see more effects on a crowded screen. A new pursuit opens the first page in priority order. The pursuit message normally takes two slots on the first page. If only two slots fit, the skill icon appears beside the page button. Hold the icon to read the pursuit instruction.
+
+To keep reading across pages, slide from an icon onto the page number and hold for 350 ms. Leaving early resets the hold. The first effect on the next page opens. Slide back to an icon before turning another page. For equipment like Sky Dome, the panel describes the effect in use. Open the shop for item stats and other abilities.
 
 **Imperil** shows which item last applied it and how much healing you receive. Blazing Cape, Venomous Staff and Mortal Punisher refresh the same timer. Wounded takes priority when both effects are active. New replays also preserve the missing-health bonus from Eye of the Phoenix so Sun Bin’s Time Flux preview accounts for it when you rewind. Older recordings lack that bonus data.
 

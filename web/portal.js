@@ -79,7 +79,7 @@ export function beginPortal(g,u,v){
     !g.units.includes(v)||!destination(u,v))return false
   if(u===g.player)g.input.order=null
   endRecall(u)
-  p.channel={u,v,end:g.time+channelDuration,x:u.x,y:u.y}
+  p.channel={u,v,end:advanceTime(g.time,channelDuration),x:u.x,y:u.y}
   return true
 }
 export function cancelPortal(g,u){
@@ -100,7 +100,7 @@ export function beginTeleport(g,u,v,cancelDuration){
   u.route=null
   u.moving=false
   const duration=2
-  u.teleport={u,v,start:g.time,end:g.time+duration,duration,cancelDuration,x:u.x,y:u.y}
+  u.teleport={u,v,start:g.time,end:advanceTime(g.time,duration),duration,cancelDuration,x:u.x,y:u.y}
   v.teleportGuards=(v.teleportGuards||0)+1
   return true
 }
@@ -156,7 +156,7 @@ export function portalTick(g){
   if(t<c.end)return
   p.channel=null
   if(!open(v.x,v.y))return
-  p.owner=null;p.ready=t+30
+  p.owner=null;p.ready=advanceTime(t,30)
   u.portalUsedAt=t
   arrive(g,u,v,v)
 }

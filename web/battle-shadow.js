@@ -52,9 +52,12 @@ function cast(depth,width,height,points,mesh,left,top){
 // Reuse the screen-space vertex arrays after the last color pass.
 export function poseShadow(frame,parts){
   let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity,high=-Infinity
-  for(const [mesh,points] of parts){
+  for(const [mesh,points,,offsets] of parts){
     if(!mesh.castShadow)continue
-    for(let i=0;i<points.length;i+=3){
+    // Project each shared vertex only once. This overwrites its position.
+    const count=offsets?offsets.length:points.length/3
+    for(let n=0;n<count;n++){
+      const i=offsets?offsets[n]:3*n
       const h=points[i+2]*aspect-points[i+1]*tilt
       const z=points[i+1]*aspect+points[i+2]*tilt
       const u=(points[i]-sx*h)*density,v=(z-sz*h)*density
@@ -112,7 +115,8 @@ export function battleShadow(heights){
       const context=canvas.getContext('2d')
       const image=context.createImageData(w,h)
       const words=new Uint32Array(image.data.buffer).fill(clearPixel)
-      layer={canvas,context,image,words,left:w,right:0,top:h,bottom:0}
+      // Each view owns its row stride and clipped footprints.
+      layer={canvas,context,image,words,samples:new WeakMap(),left:w,right:0,top:h,bottom:0}
       layers.set(ctx,layer)
     }
   }
@@ -122,6 +126,27 @@ export function battleShadow(heights){
     const {depth,width,height,high}=map
     const {x,y,z}=body.position
     const opacity=255*(body.fadeOpacity??1)
+    // A new pose can reuse the same depth array. Check the map returned
+    // by poseShadow itself, plus the translation and fade applied here.
+    let cached=layer.samples.get(body)
+    if(cached&&cached.map===map&&cached.x===x&&cached.y===y&&cached.z===z&&cached.opacity===opacity){
+      const {startX,endX,startY,endY,data,count}=cached
+      const dx=cached.x0-x0,dy=cached.y0-y0
+      // A camera pan changes the index by whole terrain cells. Reuse
+      // only a complete footprint or an identical clipped view.
+      if(!dx&&!dy||cached.whole&&startX+dx>=0&&startY+dy>=0&&endX+dx<=w&&endY+dy<=h){
+        if(!count)return
+        xMin=Math.min(xMin,startX+dx);xMax=Math.max(xMax,endX+dx)
+        yMin=Math.min(yMin,startY+dy);yMax=Math.max(yMax,endY+dy)
+        const offset=4*(dy*w+dx)+3
+        for(let j=0;j<count;j++){
+          const value=data[j],pixel=(value>>>8)*4+offset
+          pixels[pixel]=Math.max(pixels[pixel],value&255)
+        }
+        active=true
+        return
+      }
+    }
     const left=(x-sx*y+margin)*density+map.left-x0-.5
     const top=(z-sz*y+margin)*density+map.top-y0-.5
     // Taller surfaces can receive a shadow nearer the light. Reject
@@ -130,6 +155,8 @@ export function battleShadow(heights){
     let startX=Math.max(0,Math.floor(left+sx*upper)),endX=Math.min(w,Math.ceil(left+width+sx*lower))
     let startY=Math.max(0,Math.floor(top-across*upper)),endY=Math.min(h,Math.ceil(top+height-across*lower))
     if(startX>=endX||startY>=endY)return
+    // Check clipping before the terrain range narrows the search.
+    const whole=startX>0&&startY>0&&endX<w&&endY<h
     let min=255,max=0
     if(heights){
       const first=(x0+startX)>>4,last=(x0+endX-1)>>4
@@ -149,6 +176,16 @@ export function battleShadow(heights){
     if(startX>=endX||startY>=endY)return
     xMin=Math.min(xMin,startX);xMax=Math.max(xMax,endX)
     yMin=Math.min(yMin,startY);yMax=Math.max(yMax,endY)
+    const size=(endX-startX)*(endY-startY)
+    // Store the nonzero samples only. Keep a reusable upper bound on
+    // capacity so a changing pose doesn't allocate on every draw.
+    if(!cached)layer.samples.set(body,cached={})
+    let data=cached.data
+    if(!data||data.length<size)cached.data=data=new Uint32Array(Math.ceil(size/512)*512)
+    cached.x=x;cached.y=y;cached.z=z;cached.opacity=opacity;cached.map=map
+    cached.x0=x0;cached.y0=y0;cached.whole=whole
+    cached.startX=startX;cached.startY=startY;cached.endX=endX;cached.endY=endY
+    let count=0
     for(let row=startY;row<endY;row++){
       const index=(y0+row)*edge+x0
       for(let col=startX;col<endX;col++){
@@ -165,11 +202,16 @@ export function battleShadow(heights){
         const far=(depth[i+width]>below?1-du:0)+(depth[i+width+1]>below?du:0)
         const amount=Math.round(opacity*(near+(far-near)*dv))
         if(!amount)continue
-        const pixel=(row*w+col)*4+3
+        const dst=row*w+col
+        // The 1344 × 1344 terrain fits in 21 bits, leaving a byte
+        // for this actor's opacity before merging overlapping shadows.
+        data[count++]=(dst<<8)|amount
+        const pixel=dst*4+3
         pixels[pixel]=Math.max(pixels[pixel],amount)
         active=true
       }
     }
+    cached.count=count
   }
   function draw(ctx,screen,scale){
     if(!active)return

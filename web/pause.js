@@ -276,7 +276,7 @@ function guide(g,desktop){
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Attack to cancel or aim a different skill.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
-    ['Active effects','Hold an effect icon, slide to another to read it and lift to close.'])
+    ['Active effects','Hold an icon and slide to inspect. Hold › for the next page. Lift to close.'])
   if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
   if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1 second to read it. Lift to close without casting. Charged skills and recasts stay active.'])
   if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, gold, cooldowns, waves and enemy AI.'])
@@ -309,6 +309,7 @@ function guide(g,desktop){
   }
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
+  if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a nearby hero’s bar or level badge to lock and attack once in range. Tap again to unlock.'])
   const panning=g.settings.cameraMovement!=='off'
   if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])
   if(panning){
@@ -326,6 +327,8 @@ function guide(g,desktop){
     'Hold Attack to approach even while steering. Release to follow your movement direction.':
     'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])
   if(g.settings.advanced)lines.push([desktop?keys.minion+' / '+keys.tower:'Helmet / Tower','Target minions and monsters or exposed structures. Land the last hit on a minion for 50% more gold.'])
+  if(!desktop&&g.settings.advanced&&g.settings.slideAttack&&g.settings.preciseAttack==='off')
+    lines.push(['Slide to switch','Hold any attack button and slide onto another to switch targets. Slide back to Attack to use your lock.'])
   lines.push(['Objective','Stay behind your minions. Break the towers in one lane and destroy the enemy crystal.'])
   return lines.map(([key,text])=>`<div><b>${key}</b><span>${text}</span></div>`).join('')
 }

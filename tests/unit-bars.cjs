@@ -1,6 +1,105 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+// Move both teams through the gap between the portrait arc and skills.
+// Inspect the painted targets, including the level circles on the left.
+async function crowd(pan=false){
+  const controls=[...document.querySelectorAll('#stick,#combat button,#portraits button,#common,#recall,#recovery,#buffs,#pause,#allies,#score,#mini,#expandMap,#shop,#quick,#quickAlt,#directSignals button')]
+  const last=new Map()
+  let checked=0,covered=0,jumps=0,picks=0,playerJump=0,edgeMiss=0,overlaps=0
+  for(let i=-6;i<(pan?180:100);i++){
+    g.time+=1/30
+    if(pan){
+      // A slow figure eight takes the watched bar around both lower
+      // corners of the effects strip, then back to its natural anchor.
+      const theta=Math.PI*Math.max(0,i)/90
+      g.input.camera={x:50+5*Math.sin(theta),y:50+6*Math.sin(2*theta),manualPan:true}
+    }else for(const [j,u] of g.heroes.entries()){
+      if(!j)continue
+      const angle=j*2*Math.PI/9+i*.043,dist=6+3.9*Math.sin(i*.112)
+      Object.assign(u,{x:50+dist*Math.cos(angle),y:50+dist*Math.sin(angle),revealed:150})
+    }
+    await new Promise(requestAnimationFrame)
+    if(i<0)continue
+    const buttons=controls.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height)
+    const heroes=[]
+    for(const b of boxes){
+      if(!b.u.hero)continue
+      checked++
+      const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2
+      const previous=last.get(b.u)
+      if(previous){
+        const distance=Math.hypot(x-previous.x,y-previous.y)
+        if(distance>30)jumps++
+        if(b.u===g.player)playerJump=Math.max(playerJump,distance)
+      }
+      last.set(b.u,{x,y})
+      if(g.canFocus(b.u)){
+        if(pickBar(x,y)===b.u)picks++
+        // A centered check can pass with the level badge completely
+        // obscured. Sample both ends of the strip near both edges.
+        for(const px of [b.left+3,b.right-3])for(const py of [b.top+3,b.bottom-3])
+          if(pickBar(px,py)!==b.u)edgeMiss++
+      }
+      for(const r of heroes){
+        const w=Math.min(r.right,b.right)-Math.max(r.left,b.left)
+        const h=Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)
+        if(w>1&&h>1)overlaps++
+      }
+      heroes.push(b)
+      for(const r of buttons){
+        const w=Math.min(r.right,b.right)-Math.max(r.left,b.left)
+        const h=Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)
+        if(w<3||h<3)continue
+        covered++
+      }
+    }
+  }
+  if(pan)g.input.camera=null
+  return {checked,picks,covered,jumps,playerJump,edgeMiss,overlaps}
+}
+
+async function crossing(){
+  const {tower,ally,enemy,player}=group
+  const wave=Array.from({length:6},(_,i)=>group['m'+i])
+  const start=g.time,original=wave.map(u=>u.y)
+  tower.fortifiedUntil=start+4
+  tower.stun=start+2
+  let last=new Map(),towerJump=0,waveJumps=0,picks=0
+  for(let i=-10;i<130;i++){
+    const theta=Math.max(0,i)*Math.PI/60
+    g.time+=1/30
+    player.x=50+Math.sin(theta)*1.4
+    player.y=50+Math.cos(theta)*1.4
+    ally.x=47.2+Math.sin(theta)*1.3
+    enemy.y=50+Math.sin(theta)*1.7
+    for(const u of wave)u.y=48.4+Math.cos(theta)*1.1
+    await new Promise(requestAnimationFrame)
+    if(i<0)continue
+    const current=new Map()
+    for(const [name,u] of Object.entries(group)){
+      const b=boxes.find(b=>b.u===u)
+      if(!b)throw Error('Missing '+name+' at frame '+i)
+      const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2
+      if(g.canFocus(u)){
+        if(pickBar(x,y)!==u)throw Error('Wrong target for '+name+' at frame '+i)
+        picks++
+      }
+      if(last.has(u)){
+        const prev=last.get(u),jump=Math.hypot(x-prev.x,y-prev.y)
+        if(u===tower)towerJump=Math.max(towerJump,jump)
+        if(wave.includes(u)&&jump>30)waveJumps++
+      }
+      current.set(u,{x,y})
+    }
+    last=current
+  }
+  g.time=start
+  tower.stun=tower.fortifiedUntil=0
+  wave.forEach((u,i)=>u.y=original[i])
+  return {towerJump,waveJumps,picks}
+}
+
 async function run(){
   const browser=await launch()
   try{
@@ -9,6 +108,10 @@ async function run(){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       p.setDefaultTimeout(14000)
       const errors=[]
+      await p.addInitScript(()=>{
+        let seed=83
+        Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+      })
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
       if(flat)await p.addInitScript(()=>{
@@ -19,7 +122,7 @@ async function run(){
       })
       await p.route('**/health.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('function clearBars(){','$& window.boxes=targets')
+        const body=(await response.text()).replace('function clearBars(){','$& window.boxes=targets;window.pickBar=pickBar')
         await route.fulfill({response,body})
       })
       const press=s=>hasTouch?p.tap(s):p.click(s)
@@ -68,7 +171,13 @@ async function run(){
       const check=await inspect()
       if(process.env.CAPTURE)await p.screenshot({path:'.work/unit-bars-'+width+'.jpg',quality:94})
       assert.deepEqual(check.issues,[],width+'px')
-      if(!hasTouch){
+      if(hasTouch){
+        const stats=await p.evaluate(crossing)
+        console.log(width,'moving wave',stats)
+        assert.ok(stats.picks>=130)
+        assert.ok(stats.towerJump<30)
+        assert.ok(stats.waveJumps<40)
+      }else{
         await p.mouse.move(check.x,check.y)
         await p.waitForFunction(()=>g.input.hover===group.m4)
         await p.mouse.click(check.x,check.y,{button:'right'})
@@ -81,7 +190,7 @@ async function run(){
         g.settings.heroNames='all'
         for(const [i,[x,y]] of positions.entries()){
           const u=g.heroes[i]
-          Object.assign(u,{x:50+x,y:50+y,revealed:100})
+          Object.assign(u,{x:50+x,y:50+y,revealed:160})
           if(!Object.values(group).includes(u))group['hero'+i]=u
         }
       })
@@ -90,6 +199,66 @@ async function run(){
       const team=await inspect()
       if(process.env.CAPTURE)await p.screenshot({path:'.work/team-bars-'+width+'.jpg',quality:94})
       assert.deepEqual(team.issues,[],width+'px full team fight')
+      if(hasTouch&&width>height)for(const [w,h] of [[740,320],[390,844],[480,320],[390,320],[320,260]]){
+        await p.setViewportSize({width:w,height:h})
+        await p.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,w)
+        const stats=await p.evaluate(crowd,true)
+        console.log(w,h,flat?'Canvas':'WebGL','camera sweep',stats)
+        assert.equal(stats.checked,1800)
+        assert.equal(stats.picks,900)
+        assert.equal(stats.covered,0)
+        assert.equal(stats.edgeMiss,0)
+        assert.equal(stats.overlaps,0)
+        assert.ok(stats.playerJump<30)
+        // Hold slow camera pans to the same four-percent jump budget
+        // as moving teams, even in the shortest split view.
+        assert.ok(stats.jumps<stats.checked*.04,
+          w+'px camera sweep had '+stats.jumps+' jumps over 30px')
+      }
+      if(hasTouch&&width>height)for(const [w,h] of [[480,320],[390,320],[360,300],[320,260]]){
+        await p.setViewportSize({width:w,height:h})
+        await p.waitForFunction(w=>document.querySelector('#overlay').clientWidth===w,w)
+        const stats=await p.evaluate(crowd)
+        console.log(w,h,flat?'Canvas':'WebGL','moving teams',stats)
+        assert.equal(stats.checked,1000)
+        assert.equal(stats.picks,500)
+        assert.equal(stats.covered,0)
+        assert.equal(stats.edgeMiss,0)
+        assert.equal(stats.overlaps,0)
+        // Passing heroes should never move the stationary player's
+        // target across the fight, even when effects take their own row.
+        assert.ok(stats.playerJump<5)
+        // Keep large changes under four percent in the normal layout.
+        // The shortest split view has fewer clear rows between controls.
+        assert.ok(stats.jumps<stats.checked*(h<300 ? .08 : .04))
+      }
+      // Chrome can send taps near the edge of a button to the button
+      // itself. Exercise the browser's hit testing with real touch events
+      // at both ends of every enemy bar, including a stunned hero.
+      if(hasTouch&&width>height){
+        await p.evaluate(()=>{
+          g.settings.tapHealthBars=true
+          g.heroes[7].stun=g.time+5
+          g.heroes[7].stunStart=g.time
+          g.heroes[3].levelAt=g.time
+        })
+        for(const i of [5,6,7,8,9])for(const badge of [true,false]){
+          const point=await p.evaluate(async({i,badge})=>{
+            await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+            const b=boxes.find(b=>b.u===g.heroes[i])
+            const x=badge?b.left+7:b.right-5,y=(b.top+b.bottom)/2
+            return [x,y]
+          },{i,badge})
+          await p.touchscreen.tap(...point)
+          const lock=await p.evaluate(()=>[g.heroes.indexOf(g.lockedTarget()),g.input.lock?.source])
+          assert.deepEqual(lock,[i,'bar'],JSON.stringify({i,badge,point}))
+          // The HP numbers and lock highlight should leave the same
+          // point tappable for a second tap to release the target.
+          await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+          await p.touchscreen.tap(...point)
+          assert.equal(await p.evaluate(()=>g.lockedTarget()===null),true)
+        }
+      }
       assert.deepEqual(errors,[])
       console.log(width,height,flat?'Canvas':'WebGL','skirmish and team fight with a wave and tower clear')
       await p.close()

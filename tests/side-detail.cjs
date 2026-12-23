@@ -43,18 +43,23 @@ async function main(){
         }
       })
       await press('.confirm button')
-      await p.waitForFunction(()=>window.game&&window.models?.get(game.falcon)?.visible,{},{timeout:12000})
+      await p.waitForFunction(()=>window.game&&[game.falcon,game.sprite].every(u=>window.models?.get(u)?.last),{},{timeout:12000})
       const counts=await p.evaluate(()=>[game.falcon,game.sprite].map(unit=>{
-        let triangles=0
-        models.get(unit).traverseVisible(m=>{if(m.isSkinnedMesh)triangles+=m.geometry.index.count/3})
-        return triangles
+        let body=0,outline=0
+        models.get(unit).traverseVisible(m=>{
+          if(!m.isSkinnedMesh)return
+          if(m.isOutline)outline+=m.geometry.index.count/3
+          else body+=m.geometry.index.count/3
+        })
+        return {body,outline}
       }))
       const suffix=quality==='high'?'-detail':''
       console.log(quality,counts,images,errors)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/objectives-'+quality+'.jpg'})
       const [a,b]=await p.evaluate(()=>Object.values(labels))
       assert.ok(Math.abs(a.x-b.x)>=(a.width+b.width)/2||Math.abs(a.y-b.y)>=15)
-      assert.deepEqual(counts,suffix?[1051,802]:[800,480])
+      assert.deepEqual(counts.map(c=>c.body),suffix?[1051,802]:[800,480])
+      assert.deepEqual(counts.map(c=>c.outline),quality==='eco'?[0,0]:[suffix?1051:800,0])
       assert.deepEqual(images.sort(),['falcon'+suffix+'.json','sprite'+suffix+'.json',
         'falcon'+suffix+'-body.png','sprite-body.png'].sort())
       assert.deepEqual(errors,[])

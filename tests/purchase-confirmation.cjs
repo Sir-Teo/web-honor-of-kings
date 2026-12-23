@@ -76,6 +76,23 @@ async function run(){
       await p.waitForSelector('#quick',{state:'hidden'})
       await p.waitForTimeout(120)
       assert.deepEqual(await view(),original)
+      // A nearby teammate can own the camera and the topmost badge.
+      // The receipt still belongs to the player's on-screen bar.
+      await p.evaluate(()=>{
+        const portrait=innerWidth<innerHeight
+        Object.assign(g.player,{x:portrait?54:57,y:portrait?56:50,gold:300})
+        Object.assign(g.heroes[1],{x:50,y:50})
+        steps(2)
+      })
+      await p.keyboard.down('7')
+      await p.waitForFunction(()=>g.input.camera===g.heroes[1])
+      await p.evaluate(()=>{g.player.autoOrder.at=g.time+1/30;steps(12)})
+      assert.equal(await p.evaluate(()=>g.player.autoPurchase.icon),'assets/items/1218.png')
+      await p.waitForFunction(()=>window.receipt?.time===g.time,null,{timeout:3000})
+      const held=await p.evaluate(()=>receipt)
+      assert.equal(held.src,'assets/items/1218.png')
+      assert.ok(width<height?held.y+held.h/2>height/2:held.x+held.w/2>width/2)
+      await p.keyboard.up('7')
       assert.deepEqual(errors,[])
       console.log(width,height,'Auto-buy confirmation, motion preference and camera stability passed')
       await p.close()

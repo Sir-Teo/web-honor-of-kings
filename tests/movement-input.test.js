@@ -66,3 +66,50 @@ test('a final drag adjustment before release does not add a step',()=>{
   motion.record(45,stop,true)
   assert.equal(motion.sample(66,stop),stop)
 })
+
+test('a full lift lets a second flick land once during the same tick',()=>{
+  const motion=movementInput(match())
+  motion.record(1,right,false,0)
+  motion.record(40,stop,true)
+  motion.record(44,up,false,0)
+  motion.record(49,stop,true)
+  assert.deepEqual([33,66,99].map(t=>motion.sample(t,stop)),[right,up,stop])
+})
+
+test('releasing only one direction during a hold cannot add a step',()=>{
+  const motion=movementInput(match())
+  const diagonal={x:1,y:-1}
+  motion.record(1,diagonal)
+  motion.sample(33,diagonal)
+  motion.record(40,up,true)
+  motion.record(49,stop,true)
+  assert.equal(motion.sample(66,stop),stop)
+})
+
+test('high-rate joystick samples keep one heading per tick without dropping a short release',()=>{
+  const motion=movementInput(match())
+  const origin=345.5
+  // A long dispatch can exceed the queue capacity before its first draw.
+  for(let n=1;n<=900;n++){
+    const ms=n/10
+    motion.record(origin+ms,ms<34?right:ms<67?up:right,false,origin)
+  }
+  motion.record(origin+105,stop,true)
+  const step=n=>motion.sample(origin+n*1000/30,stop)
+  assert.deepEqual([step(1),step(2),step(3),step(4)],[right,up,right,stop])
+  motion.record(origin+135,up,false,origin)
+  motion.record(origin+137,right,false,origin)
+  motion.record(origin+140,stop,true)
+  assert.equal(step(5),right)
+  assert.equal(step(6),stop)
+})
+
+test('a turn just after a tick cannot replace a sample on the tick boundary',()=>{
+  const motion=movementInput(match())
+  const ms=1000/30
+  motion.record(1,right,false,0)
+  motion.record(ms,up,false,0)
+  motion.record(ms+.001,right,false,0)
+  assert.equal(motion.sample(ms,right),up)
+  assert.equal(motion.sample(2*ms,right),right)
+})

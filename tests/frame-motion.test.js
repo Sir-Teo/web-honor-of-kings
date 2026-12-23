@@ -48,6 +48,30 @@ test('60, 90 and 120 Hz frame samples follow a real 30 Hz walk without changing 
   for(const state of states)assert.deepEqual(state,states[0])
 })
 
+test('a held teammate view follows each displayed stride and leaves manual camera points alone',()=>{
+  for(const rate of [60,90,120]){
+    const {g,u,view}=scene(),ally=g.heroes[1],rig=cameraRig()
+    const viewport={width:36,height:25}
+    Object.assign(ally,{x:50,y:55})
+    const frame=camera=>rig.frame(u,{camera},viewport,1/rate,false,null,view.point)
+    for(let i=0;i<5;i++){
+      view.capture()
+      g.time+=tick
+      walkGround(ally,{x:1,y:0},.12)
+      for(let j=0;j<rate/30;j++){
+        view.prepare(j/rate)
+        const point=frame(ally)
+        close(point.x,50+.12*(i+j*30/rate))
+        close(point.x,view.point(ally).x)
+        close(ally.x,50+.12*(i+1))
+        assert.deepEqual(frame({x:40,y:55}),{x:40,y:55})
+      }
+    }
+    view.prepare(0,false)
+    close(frame(ally).x,ally.x)
+  }
+})
+
 test('lane units and spectator follow use the last step while manual camera coordinates stay fixed',()=>{
   const {g,u,view}=scene()
   const minion=g.add(0,'minion',{x:50,y:50},100,1,2)

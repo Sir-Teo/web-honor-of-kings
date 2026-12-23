@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {attackSlow} from './defense-items.js'
 import {frostPenalty} from './zhaojun.js'
 import {tempestBonus} from './item-effects.js'
@@ -73,9 +74,9 @@ export function fortifyStructure(d,t,duration){
   if(d.next>t){
     const delay=d.next-t
     const work=delay+Math.min(left,delay)
-    d.next=t+fortifiedDelay(work,left+duration)
+    d.next=advanceTime(t,fortifiedDelay(work,left+duration))
   }
-  d.fortifiedUntil=t+left+duration
+  d.fortifiedUntil=advanceTime(left?d.fortifiedUntil:t,duration)
   d.invulnerable=Math.max(d.invulnerable||0,d.fortifiedUntil)
 }
 export function unitAttackInterval(u,t){

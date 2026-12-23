@@ -386,7 +386,22 @@ function endpoint(clip,index,rotations){
   const slot=cache[index&1]
   if(slot.index!==index){
     const row=slot.row=clip.read(index,slot.row)
-    for(const {offset} of rotations)q.fromArray(row,offset).normalize().toArray(row,offset)
+    // Normalize in the decoded Float64 row before any rig interpolates it.
+    // Match Quaternion.normalize, including its identity for a zero rotation.
+    for(const {offset} of rotations){
+      const x=row[offset],y=row[offset+1],z=row[offset+2],w=row[offset+3]
+      const length=Math.sqrt(x*x+y*y+z*z+w*w)
+      if(length===0){
+        row[offset]=row[offset+1]=row[offset+2]=0
+        row[offset+3]=1
+        continue
+      }
+      const scale=1/length
+      row[offset]=x*scale
+      row[offset+1]=y*scale
+      row[offset+2]=z*scale
+      row[offset+3]=w*scale
+    }
     slot.index=index
   }
   return slot.row

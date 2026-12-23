@@ -169,18 +169,20 @@ export function cancelGuard(ms){
   }
 }
 
-// Use the displayed, fractional CSS size in both the guide and battle.
+// Use the live element or its saved, fractional touch bounds.
 // Dragging past the wheel never needs to measure the hidden Cancel button.
 export function pointerDrag(e,x,y,radius,edge,target){
   if(edge||!target)return wheelDrag(x,y,radius,edge,Infinity,0)
-  const {left,top,width,height}=target.getBoundingClientRect()
+  const {left,top,width,height}=target.getBoundingClientRect?.()??target
   const distance=Math.hypot(e.clientX-left-width/2,e.clientY-top-height/2)
   return wheelDrag(x,y,radius,edge,distance,width)
 }
+
+export const cancelRadius=width=>width*.65
 
 export function wheelDrag(x,y,radius,edge,cancelDistance,cancelWidth){
   const d=Math.hypot(x,y)
   const scale=radius/Math.max(d,radius)
   return {x:x*scale,y:y*scale,fraction:Math.min(1,d/radius),
-    cancel:edge?d>radius*edgeRatio:cancelDistance<=cancelWidth*.65}
+    cancel:edge?d>radius*edgeRatio:cancelDistance<=cancelRadius(cancelWidth)}
 }

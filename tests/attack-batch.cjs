@@ -79,6 +79,79 @@ async function run(){
       assert.equal(hit,true)
       assert.equal(kind,'hero')
       assert.deepEqual(buffered,[touch?'basic':'hero',...Array(7).fill(null)])
+      if(touch&&browser.browserType().name()==='chromium'){
+        const cdp=await p.context().newCDPSession(p)
+        const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const {x,y,width:w,height:h}=await p.locator('#attack').boundingBox()
+        const attack={id:1,x:x+w/2,y:y+h/2}
+        const box=await p.locator('.spell.s1').boundingBox()
+        const skill={id:2,x:box.x+box.width/2,y:box.y+box.height/2}
+        const aim={...skill,x:skill.x-28}
+        await p.evaluate(()=>{
+          Object.assign(game.heroes[5],{hp:20000,max:20000})
+          game.player.ranks[1]=1
+        })
+        for(const preciseAttack of ['off','precise','fan']){
+          await advance(8)
+          await p.evaluate(mode=>Object.assign(game.settings,{preciseAttack:mode,precisionCast:'tap'}),preciseAttack)
+          await ready(0)
+          await send('touchStart',attack)
+          await send('touchCancel')
+          assert.deepEqual((await advance(3)).slice(0,2),[[null,null,null],false])
+          for(const lostCapture of [false,true]){
+            await ready(.15)
+            if(lostCapture)await p.evaluate(()=>{
+              const button=document.querySelector('#attack')
+              button.addEventListener('gotpointercapture',e=>button.releasePointerCapture(e.pointerId),{once:true})
+            })
+            await send('touchStart',attack)
+            assert.deepEqual((await advance(1)).slice(0,2),[['basic'],false])
+            assert.ok(await p.evaluate(()=>!!game.input.bufferedAttack))
+            if(lostCapture){
+              // The browser delivers capture changes on the next pointer event.
+              await send('touchMove',{...attack,x:attack.x-12})
+              await send('touchMove',{...attack,x:attack.x-18})
+            }else await send('touchCancel')
+            assert.equal(await p.evaluate(()=>game.input.bufferedAttack),null)
+            assert.deepEqual((await advance(8)).slice(0,2),[Array(8).fill(null),false])
+            if(lostCapture)await send('touchEnd')
+          }
+          // Interrupting a hold cannot undo a swing already in progress.
+          await ready(0)
+          await send('touchStart',attack)
+          assert.deepEqual(await advance(1),[['basic'],true,'hero'])
+          const hp=await p.evaluate(()=>game.heroes[5].hp)
+          await send('touchCancel')
+          for(let i=0;i<2;i++)assert.deepEqual((await advance(8))[0],Array(8).fill(null))
+          assert.ok(await p.evaluate(()=>game.heroes[5].hp)<hp)
+          // Let go either side of the second thumb taking the wheel,
+          // before the first attack tick. A canceled press must stay gone.
+          for(const lift of ['before','after','cancel']){
+            await ready(0)
+            await p.evaluate(()=>window.at=.1)
+            await send('touchStart',attack)
+            if(lift==='before')await send('touchEnd')
+            await p.evaluate(()=>window.at=.5)
+            if(lift==='before')await send('touchStart',skill)
+            else await send('touchStart',attack,skill)
+            await p.evaluate(()=>window.at=.8)
+            if(lift==='cancel'){
+              await send('touchCancel')
+              assert.deepEqual((await advance(3)).slice(0,2),[[null,null,null],false])
+            }else{
+              if(lift==='after')await send('touchEnd',attack)
+              await send('touchMove',aim)
+              await p.waitForSelector('#skillWheel')
+              assert.deepEqual(await advance(3),[['basic',null,null],true,'hero'],preciseAttack+' '+lift)
+              assert.ok(await p.evaluate(()=>game.input.aiming&&game.input.preview?.x<-.99))
+              await send('touchCancel')
+            }
+            await p.evaluate(()=>window.at=0)
+            await advance(8)
+            await advance(8)
+          }
+        }
+      }
       if(!touch){
         // A specialized tap temporarily overrides a held basic attack.
         await ready(.22)

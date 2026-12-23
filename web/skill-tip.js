@@ -1,3 +1,4 @@
+import {firstOutside} from './pointer-samples.js'
 import {skillForm,skillTitle} from './skill-form.js'
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
@@ -6,7 +7,6 @@ import {castInstructions} from './match-keys.js'
 import {passives} from './passives.js'
 import {passiveDetails} from './passive-details.js'
 import {tagMarkup} from './skill-tags.js'
-import {secondaryTap} from './touch-layout.js'
 import {skillPress} from './assets/skill-controls.js'
 
 function instructions(g,i,key,form){
@@ -38,7 +38,7 @@ function tipDetails(g,i,button){
 
 // The battle input controller keeps pointer capture. A touch can only become
 // a read after a stationary hold and stays a read until that finger lifts.
-export function skillTip(g,dock,casts,upgrades,shadow,basic){
+export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
   const panel=document.createElement('div')
   panel.id='skillTip'
   panel.setAttribute('role','tooltip')
@@ -76,24 +76,25 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic){
       consumed=false
       if(e.pointerType==='mouse'||e.button!==0||touch||g.input.aiming)return
       pointer=e.pointerId
+      taps.holdTap(e)
       inspect=g.settings.holdSkillInfo&&!(i===3&&g.player.teleport)
-      if(!inspect)return
       x=e.clientX
       y=e.clientY
-      hold(i,e.timeStamp)
+      if(inspect)hold(i,e.timeStamp)
     })
     button.addEventListener('pointermove',e=>{
-      if(e.pointerId===pointer&&inspect&&owner===button&&panel.hidden&&Math.hypot(e.clientX-x,e.clientY-y)>10){
+      if(e.pointerId===pointer&&!consumed&&firstOutside(e,x,y,10)){
         consumed=true
-        hide()
+        if(inspect&&owner===button&&panel.hidden)hide()
       }
     })
     const finish=e=>{
       if(e.pointerId!==pointer)return
       pointer=null
-      consumed=e.type!=='pointerup'||inspect&&(owner!==button||held(e.timeStamp)||Math.hypot(e.clientX-x,e.clientY-y)>10)
+      consumed||=e.type!=='pointerup'||Math.hypot(e.clientX-x,e.clientY-y)>10||
+        inspect&&(owner!==button||held(e.timeStamp))
       if(inspect&&owner===button)hide()
-      if(!consumed)secondaryTap(e)
+      taps.finishTap(e,consumed)
     }
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,finish)
     button.addEventListener('click',e=>{

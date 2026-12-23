@@ -1,3 +1,4 @@
+import {earlierMoves,roundedLift} from './pointer-samples.js'
 import {skillImage} from './heroes.js'
 import {pointerDrag,wheelSkin,wheelStart,movedFromPress,edgeRatio,cancelGuard,skillPresentation} from './skill-wheel.js'
 
@@ -130,15 +131,23 @@ export function gestureGuide(box,edgeSetting,read){
     if(hint.textContent!==text)hint.textContent=text
     if(waiting)raf=requestAnimationFrame(showDrag)
   }
-  skill.onpointermove=e=>{
-    if(e.pointerId!==drag?.id)return
+  function aimSample(e){
     const manual=movedFromPress(e,drag,drag.buffer)
     if(drag.range==null&&!manual)return
+    if(manual&&e.pointerType!=='mouse'&&drag.range!=null&&roundedLift(e,drag.lastX,drag.lastY))return
+    drag.lastX=e.clientX
+    drag.lastY=e.clientY
     const x=manual?e.clientX-drag.x:0,y=manual?e.clientY-drag.y:0
     const aim=pointerDrag(e,x,y,radius,edge,manual?target:null)
     drag.guard.move(manual&&aim.cancel,e.timeStamp)
     drag.aim=aim
     drag.range=Math.round(aim.fraction*100)
+  }
+  skill.onpointermove=e=>{
+    if(e.pointerId!==drag?.id)return
+    earlierMoves(e,aimSample)
+    aimSample(e)
+    if(drag.range==null)return
     cancelAnimationFrame(raf)
     showDrag()
   }

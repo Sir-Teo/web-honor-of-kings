@@ -24,11 +24,13 @@ async function main(){
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&img.width===512&&args.length===8){
             window.drawn++
-            window.glyphs?.push(args.slice(4))
-            window.bounds?.push(args.slice(4))
+            if(window.sampling){
+              window.glyphs.push(args.slice(4))
+              window.bounds.push(args.slice(4))
+            }
           }else if(this.canvas.id==='overlay'&&img instanceof HTMLCanvasElement&&args.length===4){
             const type=symbols.get(img.width+'x'+img.height)
-            if(type&&window.icons){
+            if(type&&window.sampling){
               window.icons.push(type)
               window.bounds.push(args)
             }
@@ -56,19 +58,23 @@ async function main(){
         const frame=()=>new Promise(r=>requestAnimationFrame(r))
         await frame()
         window.drawn=0
-        window.icons=[];window.bounds=[]
+        // Record exactly one paint. Another animation frame can run
+        // between returning the count and checking the captured glyphs.
+        window.icons=[];window.bounds=[];window.glyphs=[]
+        window.sampling=true
         await frame()
+        window.sampling=false
         return window.drawn
       })
       const all=await count()
       assert.ok(all>=17,all)
-      const verify=async expected=>{
-        const [icons,overlap]=await p.evaluate(()=>{
-          const hud=[...document.querySelectorAll('#mini,#score,#portraits,#allies,#directSignals,#shareSkill,#pause')]
+      const verify=async(expected,extra='')=>{
+        const [icons,overlap]=await p.evaluate(extra=>{
+          const hud=[...document.querySelectorAll('#mini,#score,#portraits,#allies,#directSignals,#shareSkill,#pause'+extra)]
             .map(b=>b.getBoundingClientRect()).filter(b=>b.width&&b.height)
           return [window.icons,window.bounds.filter(([x,y,w,h])=>hud.some(b=>
             x+w>b.left&&x<b.right&&y+h>b.top&&y<b.bottom))]
-        })
+        },extra)
         assert.deepEqual(icons,expected)
         assert.deepEqual(overlap,[])
       }
@@ -100,10 +106,9 @@ async function main(){
         game.hurt(v,p,234,true)
         game.hurt(p,v,1234,false,true)
         game.time+=.21
-        window.glyphs=[]
       })
       assert.equal(await count(),10)
-      const glyphs=await p.evaluate(()=>window.glyphs.slice(-10))
+      const glyphs=await p.evaluate(()=>window.glyphs)
       // Newest first. Four large digits above the opponent, followed by
       // the two three-digit hits below our own hero.
       const foot=await p.evaluate(async()=>{
@@ -115,6 +120,26 @@ async function main(){
       assert.ok(glyphs.slice(4).every(([,y,,h])=>y>foot&&h>=10))
       assert.ok(glyphs[7][1]>glyphs[4][1]+glyphs[4][3])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/incoming'+width+'.jpg'})
+      // Two incoming hits compete for the same space as the live notice.
+      // A team report can remain wider while the first line changes.
+      if(hasTouch){
+        // Test centered hits and hits left behind as the player moves.
+        const long='Defend Mid Lane high ground tower'
+        for(const [message,offset] of [[long,0],['Push Mid',3.5],[long,3.5],['',3.5]]){
+          await p.evaluate(([message,offset])=>{
+            for(const f of game.fx)if(f.curve?.startsWith('incoming'))f.p.x=game.player.x+offset
+            game.message=message
+            game.until=message?90:0
+            game.scoreMessage={text:'Keep fighting! We can turn this around.',image:'assets/signal-gather.png',until:100}
+          },[message,offset])
+          await p.waitForFunction(message=>document.querySelector('#status>span').textContent===message&&
+            !document.querySelector('#scoreMessage').hidden,message)
+          assert.equal(await count(),10,'both incoming hits and the outgoing hit remain visible')
+          await verify([],',#status>span,#scoreMessage')
+        }
+        await p.evaluate(()=>game.scoreMessage=null)
+        await p.waitForSelector('#scoreMessage',{state:'hidden'})
+      }
       for(const [curve,icon] of [['sharedGold',''],['roamGold',';'],['roamLastHit',';'],['kill','*'],['assist','{']]){
         await p.evaluate(curve=>{
           game.fx=[]

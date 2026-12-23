@@ -14,10 +14,9 @@ const labels={attack:'Physical attack',armor:'Physical defense',magic:'Magic att
 // Find a free horizontal interval at the top of the screen. A candidate
 // row starts at the safe inset or immediately below an existing control.
 // Run only when HUD measurements change, never on combat ticks.
-export function topSlot(safe,obstacles,width,height,preferred,inset=3){
-  const gap=3
+export function topSlot(safe,obstacles,width,height,preferred,inset=3,{gap=3,depth=.32}={}){
   const rows=[safe.top+inset]
-  const limit=safe.top+(safe.bottom-safe.top)*.32
+  const limit=safe.top+(safe.bottom-safe.top)*depth
   for(const box of obstacles)if(box.bottom>safe.top&&box.bottom+gap<=limit)rows.push(box.bottom+gap)
   rows.sort((a,b)=>a-b)
   const leftEdge=safe.left+gap,rightEdge=safe.right-width-gap

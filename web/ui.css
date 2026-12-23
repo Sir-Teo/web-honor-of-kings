@@ -90,10 +90,18 @@ dialog button{margin-top:10px}
  .confirm{width:95%}.confirm button{padding:.5em}.confirm small{display:none}.confirm button span{display:inline}
 }
 @media(orientation:landscape) and (max-height:500px){.draft{font-size:clamp(9px,2.8dvh,14px)}.team{top:14%}.bio{top:17%}.ally{height:9.5dvh}.bio .role{margin-bottom:.7em}}
-.battle{--button-font:clamp(11px,1.8vw,18px);--score-width:clamp(116px,14vw,154px);--b:clamp(44px,min(8vw,14dvh),92px);background:#142840}
+.battle{--button-font:clamp(11px,1.8vw,18px);--score-width:clamp(116px,14vw,154px);--landscape-button:clamp(44px,min(8vw,14dvh),92px);--b:var(--landscape-button);background:#142840}
+/* Swapping opposite insets can move the HUD without resizing it. Extending
+   this box to the far edges makes the new origin observable as a size. */
+#hudOrigin{position:absolute;inset:var(--safe-insets);right:0;bottom:0;visibility:hidden;pointer-events:none}
 /* Leave the camera and pointer coordinates at full viewport size. Only
    the interactive HUD moves inward around cutouts and system gestures. */
 #battleControls{
+  --combat-right:calc(.03 * var(--safe-width));--combat-end:calc(var(--safe-width) - var(--combat-right));
+  --map-limit:clamp(95px,18vw,220px);
+  --map-span:max(95px,min(var(--map-limit),30dvh));
+  --map-right:var(--map-span);--map-bottom:var(--map-span);
+  --ally-start:calc(var(--map-right) + clamp(31px,4vw,42px) + 5px);
   position:absolute;inset:var(--safe-insets);pointer-events:none
 }
 #combat,#portraits{
@@ -127,15 +135,51 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 }
 @media(orientation:landscape){
   .battle:not(.desktop) #aimInset{
-    --map-span:clamp(95px,min(18vw,30dvh),220px);
-    left:calc(var(--map-span) + 6px);top:calc(var(--ally-size) + 14px);
+    left:calc(var(--map-right) + 6px);top:calc(var(--ally-size) + 14px);
     width:min(22vw,270px,calc((var(--map-span) - var(--ally-size) - 12px)*5/3))
+  }
+  /* When the effects move below the allies, reserve their full row
+     even with no active timers. Start just beyond both Quick Buy slots. */
+  .battle:not(.desktop) .narrowHud #aimInset{
+    left:var(--vote-left);top:calc(54px + var(--effect-size));
+    width:clamp(74px,.3 * var(--safe-height),96px)
+  }
+  /* The warning clears while dragging. Use its space below the shop,
+     leaving the movement wheel and the middle of the fight visible. */
+  .battle:not(.desktop) .compactScore #aimInset{
+    left:var(--alert-x);top:calc(var(--alert-y) + 1px);
+    width:clamp(60px,(.8 * var(--safe-height) - var(--alert-y) - 54px) * 5 / 3,90px)
+  }
+  /* Keep the incoming vote tappable. Its compact result uses the same
+     reserved width so answering does not move the view a second time. */
+  .battle:not(.desktop) #battleControls.narrowHud:not(.compactScore):has(#vote:not([hidden])) #aimInset{
+    left:calc(var(--vote-left) + var(--vote-width) + 5px);
+    top:var(--vote-top);width:clamp(60px,var(--safe-width) - var(--vote-width) - 264px,78px)
+  }
+  @media(min-aspect-ratio:3/2){
+    .battle:not(.desktop) #battleControls:not(.narrowHud):has(#vote:not([hidden])) #aimInset{
+      /* The fifth opponent is off screen in the preview. Leave room
+         for the four nearby opponents, their gaps and the signal column. */
+      --shot-left:calc(var(--vote-left) + var(--vote-width) + 5px);
+      left:var(--shot-left);
+      max-width:max(60px,98% - var(--shot-left) - 4 * var(--enemy-size) - max(54px,var(--ping-size) + 6px) - 23px)
+    }
   }
 }
 @media(orientation:portrait) and (max-width:600px){
   #aimInset{left:2%;width:min(38vw,17dvh);top:calc(clamp(95px,18vw,220px) + 64px)}
+  .battle:not(.desktop) #battleControls:has(#vote.question:not([hidden])) #aimInset{
+    top:calc(var(--notice-top) + 50px + clamp(36px,5.4dvh,50px));width:min(29%,15dvh)
+  }
 }
-#mini{cursor:crosshair;touch-action:none;position:absolute;left:0;top:0;width:clamp(95px,min(18vw,30dvh),220px);border:1px solid #779ca8;border-radius:0 0 14px 0}
+@media(aspect-ratio < 3/2){
+  /* On tablets, move below the shop to clear the signal column in
+     portrait and leave room for both teams' portraits during a vote. */
+  .battle:not(.desktop) #battleControls:not(.narrowHud) #aimInset{
+    left:2%;width:min(32vw,17dvh,270px);top:calc(var(--map-bottom) + 4 * var(--button-font) + 16px)
+  }
+}
+#mini{cursor:crosshair;touch-action:none;position:absolute;left:0;top:0;width:var(--map-span);border:1px solid #779ca8;border-radius:0 0 14px 0}
 .battle button{font-size:var(--button-font);text-shadow:0 1px 3px #000;padding:0;touch-action:none}
 #shop,#recall{position:absolute;background-color:#061426d4;border-color:#bbd7f45c}
 /* PVPTopRightPanel shares its top shade with PanelHeroInfo. Keep the
@@ -208,7 +252,7 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 :is(#stick,#cameraWheel) i:nth-child(1){transform:scaleY(-1)}
 :is(#stick,#cameraWheel) i:nth-child(2){transform:scale(-1)}
 :is(#stick,#cameraWheel) i:nth-child(4){transform:scaleX(-1)}
-#combat{position:absolute;bottom:5%;right:3%;width:calc(var(--b)*4.5);height:calc(var(--b)*4.1);pointer-events:none}
+#combat{position:absolute;bottom:var(--combat-bottom,5%);right:var(--combat-right);width:calc(var(--b)*4.5);height:calc(var(--b)*4.1);pointer-events:none}
 #combat button,#recall,#recovery{border-radius:50%;aspect-ratio:1;width:var(--b)}
 #combat button{position:absolute;pointer-events:auto}
 #combat :is(#attack,.aux){padding:0;border:none;background:transparent center/0 0 no-repeat}
@@ -227,6 +271,12 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
   filter:brightness(var(--normal));transition:filter var(--fade) linear
 }
 #combat :is(#attack,.aux):is(.held,.selecting,:active)>b{filter:brightness(var(--pressed))}
+/* Pointer capture can leave :active on the original button throughout
+   a slide. Mark only the current attack, including with reduced motion. */
+.battle:not(.desktop) #combat.slideAttack :is(#attack,.aux):active:not(.held)>b{filter:brightness(var(--normal))}
+.battle:not(.desktop) #combat.slideAttack :is(#attack,.aux).held{
+  box-shadow:0 0 0 1px #3a260e,0 0 0 3px #fff1b0,0 0 0 4px #885417
+}
 #combat :is(#attack,.aux)>em{opacity:0;display:none}
 @supports(mask-mode:luminance){
   #combat :is(#attack,.aux)>em{
@@ -255,6 +305,9 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
   background-size:calc(100% * var(--skill-scale)) calc(100% * var(--skill-scale));
   background-position:center;background-repeat:no-repeat;transition-property:border-color
 }
+/* A fixed height and aspect ratio can make a long spell name widen a
+   pinned button. Keep the touch circle independent of its caption. */
+.battle:not(.desktop) #battleControls .utility{min-width:0}
 .rankedSkill .skillUpgrade{position:absolute;left:-25%;bottom:-25%;width:150%;height:200%;z-index:2;pointer-events:none}
 .rankedSkill img{z-index:-1}
 .rankedSkill span{font-size:1.5em}
@@ -748,7 +801,9 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 @media(orientation:landscape) and (max-height:520px){
  .results{font-size:clamp(10px,2.65dvh,13px);grid-template-rows:16% 10% 1fr 13%}
  .results>header{--unit:16dvh}
- .boards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ /* Keep each team's gear, spell timers and KDA in its own column.
+    Split screens may have less space than a phone in portrait. */
+ .boards{grid-template-columns:repeat(auto-fit,minmax(min(100%,26.5em),1fr))}
  .board>div{padding:.15em .45em;gap:.35em}
  .board{grid-template-rows:auto repeat(5,minmax(3.25em,1fr))}
  .board header{padding:.35em .5em}
@@ -758,11 +813,11 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
 /* Leave room for the fixed Cancel target and distant aim preview.
    Keep captions above the row of common skills on short phones. */
 @media(orientation:portrait){
-  .battle:not(.respawning) #cancelCast:not([hidden])~#announcement~#status{
-    top:auto;bottom:36%;margin-top:0;width:max-content;max-width:calc(96% - var(--enemy-size));
+  .battle:not(.respawning) #cancelCast:where(:not([hidden]))~#announcement~#status:not(.rewardNotice){
+    top:auto;bottom:var(--caption-bottom,36%);margin-top:0;width:max-content;max-width:calc(96% - var(--enemy-size));
     left:calc(50% - var(--enemy-size)/2);white-space:normal;text-wrap:balance
   }
-  .battle #cancelCast:not([hidden])~#status:not(.rewardNotice){padding:.25em 1em;font-size:clamp(12px,3.35vw,16px)}
+  .desktop #cancelCast:not([hidden])~#status:not(.rewardNotice){padding:.25em 1em;font-size:clamp(12px,3.35vw,16px)}
 }
 @media(orientation:landscape) and (max-height:520px){
   .desktop #cancelCast:not([hidden])~#announcement:empty~#status:not(.rewardNotice){
@@ -1035,7 +1090,7 @@ dialog:has(.gallery){
 .results .river-clock{text-align:center;color:var(--gold);margin:.55em auto 1em}
 
 /* The 76-unit shop plate and 60-unit item slots come from Panel_Equip. */
-#shop,#purchaseArea{top:calc(clamp(95px,min(18vw,30dvh),220px) + 8px)}
+#shop,#purchaseArea{top:calc(var(--map-bottom) + 8px)}
 #shop{
   left:1%;width:4em;height:4em;background:#06142682;border:4px solid transparent;
   border-image:url(assets/shop-entrance.png) 5 fill;color:#ffe6ae;
@@ -1049,11 +1104,12 @@ dialog:has(.gallery){
 }
 #purchaseArea{
   position:absolute;left:calc(1% + 4.4em);width:13em;pointer-events:none;
-  display:flex;flex-direction:column;align-items:flex-start;gap:.6em;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));place-items:start;
+  gap:.6em .45em;container-type:inline-size;
   font-size:var(--button-font)
 }
 #purchaseArea button:not([hidden]){
-  pointer-events:auto;position:relative;isolation:isolate;max-width:100%;min-height:3.3em;min-width:40px;
+  grid-column:1/-1;pointer-events:auto;position:relative;isolation:isolate;max-width:100%;min-height:3.3em;min-width:40px;
   display:flex;align-items:center;gap:.4em;padding:0 .45em 0 0;text-align:left;
   background:none;border:0;color:#f8faff
 }
@@ -1082,8 +1138,12 @@ dialog:has(.gallery){
 }
 @media(orientation:portrait),(max-height:510px),(max-width:1100px){
   /* Reserve the two slots so purchases cannot shift the follow camera. */
-  #purchaseArea{width:calc(2 * max(40px,3.2em) + .45em);flex-direction:row;gap:.45em}
-  #purchaseArea button:not([hidden]){padding:0}
+  #purchaseArea{width:calc(2 * max(40px,3.2em) + .45em)}
+}
+/* Follow the held panel's width through a toolbar change. The second
+   offer must stay beside the first or below it until the last lift. */
+@container (width < 10em){
+  #purchaseArea button:not([hidden]){grid-column:auto;padding:0}
   #purchaseArea .itemName:before,#purchaseArea .itemName{display:none}
   .desktop #purchaseArea button::after{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 3px)}
 }
@@ -1163,7 +1223,7 @@ dialog:has(.gallery){
 }
 @media(orientation:landscape) and (max-height:450px){
   #battleControls{--summon-y:calc(2% + 38px)}
-  #summon:not([hidden])~#status{max-width:38%;padding:.35em;font-size:12px}
+  .desktop #summon:not([hidden])~#status{max-width:38%;padding:.35em;font-size:12px}
 }
 .battle #portal{
   position:absolute;top:calc(3% + 54px);right:3%;padding:.68em 1em;
@@ -1224,24 +1284,31 @@ dialog:has(.gallery){
   content:'';inset:-36%;background-image:url(assets/portrait-lock.png);filter:drop-shadow(0 1px 2px #090f18)
 }
 #portraits button.chosen{outline:2px solid #8afbff;box-shadow:0 0 10px #39d5ff}
-@media(min-aspect-ratio:3/2) and (min-height:310px){
-  .battle:not(.desktop) #battleControls.portraitArc #portraits{
+@media(min-aspect-ratio:3/2) and (min-height:310px) and (min-width:540px){
+  .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)){
+    --arc-size:max(28px,calc(var(--arc-scale) * var(--b)));
+    --arc-shift:max(0px,calc(var(--arc-size) / 2 + var(--arc-offset) * var(--b)))
+  }
+  .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)) #portraits{
     /* Move the whole arc just far enough to clear the upgrade circles.
        Learning a skill must never shift a portrait under a held finger. */
-    --portrait:max(28px,calc(var(--enemy-scale) * var(--b)));
+    --portrait:var(--arc-size);
     --clearance:calc(var(--portrait) / 2 + var(--learn-radius));
     top:auto;width:0;height:0;
-    right:calc(3% + max(0px,var(--clearance) - var(--gap-x) * var(--b)));
+    right:calc(var(--combat-right) + var(--arc-shift));
     bottom:calc(5% + max(0px,var(--clearance) - var(--gap-y) * var(--b)))
   }
-  .battle:not(.desktop) .portraitArc #portraits button{
+  .battle:not(.desktop) .portraitArc:where(:not(.portraitRow)) #portraits button{
     position:absolute;right:calc(var(--enemy-x) * var(--b) - var(--portrait) / 2);
     bottom:calc(var(--enemy-y) * var(--b) - var(--portrait) / 2)
   }
-  .battle:not(.desktop) .portraitArc #cancelCast{--clear-hud:calc(2% + var(--enemy-top) + 6px)}
-  /* Summon hides the signal stack. Use its space to keep Cancel between
-     the first portrait and the ultimate on short landscape displays. */
-  .battle:not(.desktop) .portraitArc #summon:not([hidden])~#cancelCast{right:calc(3% + .55 * var(--b))}
+  .battle:not(.desktop) .portraitArc:where(:not(.portraitRow)) #cancelCast{--clear-hud:calc(2% + var(--enemy-top) + 6px)}
+}
+@media(max-height:519px) and (orientation:portrait){
+  .battle:not(.desktop) #portraits{
+    top:calc(var(--effects-top) + var(--effect-size) + 5px);
+    --portrait:clamp(28px,calc((var(--safe-width) - 156px) / 5),35px);gap:3px
+  }
 }
 @media(min-height:520px) and (orientation:portrait){
   #portraits{flex-direction:column;right:2%;top:calc(2% + 46px + var(--ping-height,0px))}
@@ -1259,13 +1326,13 @@ dialog:has(.gallery){
   /* Leave space for two rows of status icons under the allied portraits. */
   #cancelCast{--clear-hud:calc(clamp(95px,18vw,220px) + 84px)}
 }
-#portal:not([hidden])~#cancelCast{--clear-objective:calc(3% + 60px + 2.6 * var(--button-font))}
-#summon:not([hidden])~#cancelCast{--clear-objective:var(--below-summon)}
-#portal:not([hidden])~#portraits{top:calc(3% + 104px)}
-#summon:not([hidden])~#portraits{top:max(calc(2% + 145px),var(--below-summon))}
+.desktop #portal:not([hidden])~#cancelCast{--clear-objective:calc(3% + 60px + 2.6 * var(--button-font))}
+.desktop #summon:not([hidden])~#cancelCast{--clear-objective:var(--below-summon)}
+.desktop #portal:not([hidden])~#portraits{top:calc(3% + 104px)}
+.desktop #summon:not([hidden])~#portraits{top:max(calc(2% + 145px),var(--below-summon))}
 @media(max-height:519px),(orientation:landscape) and (pointer:coarse){
-  #summon:not([hidden])~#portraits,#portal:not([hidden])~#portraits{right:calc(2% + max(182px,12.5 * var(--summon-font)));top:calc(2% + 45px)}
-  #portal:not([hidden])~#portraits{right:calc(3% + 7.6 * var(--button-font))}
+  .desktop #summon:not([hidden])~#portraits,.desktop #portal:not([hidden])~#portraits{right:calc(2% + max(182px,12.5 * var(--summon-font)));top:calc(2% + 45px)}
+  .desktop #portal:not([hidden])~#portraits{right:calc(3% + 7.6 * var(--button-font))}
 }
 
 .bio{bottom:20%;display:flex;flex-direction:column}
@@ -1442,16 +1509,18 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 }
 .battle #announcement:not(:empty)~#status{top:max(89px,23%)}
 @media(orientation:portrait){
-  .battle{--notice-top:calc(clamp(95px,18vw,220px) + 16px + clamp(44px,7.2vw,72px))}
+  .battle{
+    --notice-home:calc(clamp(95px,18vw,220px) + 16px + clamp(44px,7.2vw,72px));
+    --notice-top:var(--notice-home);--notice-font:clamp(11px,3.4vw,18px)
+  }
   .battle.desktop{--notice-top:calc(clamp(95px,18vw,220px) + 32px + clamp(44px,7.2vw,72px))}
   #status{top:max(24%,var(--notice-top))}
-  #announcement{top:var(--notice-top);font-size:clamp(11px,3.4vw,18px)}
+  #announcement{top:var(--notice-top);font-size:var(--notice-font)}
   .battle #announcement:not(:empty)~#status{top:calc(var(--notice-top) + clamp(51px,16vw,84px))}
   .battle:has(#summon:not([hidden])){--notice-top:calc(18% + 70px)}
 }
 @media(orientation:landscape) and (max-width:650px){
   #announcement{top:calc(2% + 33px);font-size:10px}
-  .battle #announcement:not(:empty)~#buffs{top:2%;left:45%}
 }
 @media(orientation:portrait) and (max-height:650px){
   #announcement .objective{
@@ -1693,24 +1762,57 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 .battle.respawning:not(.desktop) #stick,
 .battle.respawning:not(.desktop) #allies .watching span{display:none}
 .battle.respawning:not(.desktop) #announcement~#status{
-  top:auto;bottom:max(5%,env(safe-area-inset-bottom));left:max(2%,env(safe-area-inset-left));transform:none;
-  width:min(255px,calc(90vw - 6.9 * var(--b)));max-width:none;padding:7px;
-  font-size:clamp(12px,2.1vw,15px);white-space:normal;background:#061b31ed;
+  top:auto;bottom:5%;left:2%;transform:none;
+  width:min(255px,calc(90% - 6.9 * var(--b)));max-width:none;padding:7px;
+  font-size:clamp(12px,.021 * var(--safe-width),15px);white-space:normal;background:#061b31ed;
   border:1px solid #9acaec66;border-top-color:#e6c584;border-radius:6px
 }
-.respawning:not(.desktop) #watchInfo:not(:empty){display:block;color:#d7edff;font-size:.93em;margin-top:3px}
+.respawning:not(.desktop) #watchInfo:not(:empty){
+  display:grid;align-content:center;min-height:2lh;line-height:1.15;line-height:round(up,1.15em,1px);text-wrap:balance;
+  color:#d7edff;font-size:.93em;margin-top:3px
+}
 .respawning:not(.desktop) #status button{flex:1;padding:.35em .15em;min-height:35px}
-@media(orientation:portrait),(max-width:530px){
-  .battle.respawning:not(.desktop) #announcement~#status{width:36vw;max-width:190px;padding:5px;bottom:max(1%,env(safe-area-inset-bottom))}
+/* Reports have their own space above the utility row. Receiving one
+   while watching must not push the countdown over another control. */
+.battle.respawning:not(.desktop) #scoreMessage:not(.openingCheer){
+  position:fixed;inset:var(--safe-insets);width:max-content;height:max-content;
+  margin:auto auto calc(.07 * var(--safe-height) + 3.5 * var(--b) + 6px);
+  max-width:min(340px,.8 * var(--safe-width));padding:3px 5px;
+  background:#061b31ed;border-radius:4px;font-size:clamp(11px,1.6vw,14px);
+  line-height:1.15;text-wrap:balance
+}
+.battle.respawning:not(.desktop) #scoreMessage img{width:1.35em;height:1.35em}
+@media(orientation:portrait){
+  .battle.respawning:not(.desktop) #announcement~#status{width:min(36%,190px);padding:5px;bottom:1%}
   .respawning:not(.desktop) #status>div{flex-direction:column;gap:0}
+  /* The prompt and the watched hero's details can wrap differently. */
+  .respawning:not(.desktop) .stackEffects #watchInfo:not(:empty){min-height:3lh}
 }
-/* Leave room for the countdown without moving any live controls. */
-@media(orientation:landscape) and (max-width:530px){
-  .battle.respawning:not(.desktop) #dock{--b:8vw}
+/* The panel and Recall share the safe area. Keep their sizes relative
+   to that same box, including in landscape with a camera cutout. */
+@media(orientation:landscape){
+  .battle.respawning:not(.desktop) .narrowHud{--watch-button:min(.08 * var(--safe-width),44px)}
+  .battle.respawning:not(.desktop) .narrowHud #dock{--b:var(--watch-button)}
+  .battle.respawning:not(.desktop) #scoreMessage:not(.openingCheer){
+    margin:auto auto calc(.05 * var(--safe-height) + var(--watch-button,var(--b)) + 10px) min(.39 * var(--safe-width),300px);
+    max-width:min(300px,.34 * var(--safe-width))
+  }
 }
-@media(orientation:portrait) and (max-height:550px){
-  .battle.respawning:not(.desktop) #dock :is(#recall,#recovery,#common):not(.positioned){
-    bottom:max(158px,calc(7% + 2.5 * var(--b)))
+/* Leave a row between the utility buttons and the opaque card for
+   health bars near the lower edge of compact portrait screens. */
+@media(orientation:landscape),(max-height:650px),(max-width:359px){
+  .battle.respawning:not(.desktop) .narrowHud #announcement~#status{
+    width:36%;padding:4px;bottom:1%;font-size:12px
+  }
+  .respawning:not(.desktop) .narrowHud #status>div{flex-direction:row;gap:3px}
+  .respawning:not(.desktop) .narrowHud #status button{
+    min-width:0;min-height:36px;font-size:11px;line-height:1.1;padding:2px
+  }
+  .respawning:not(.desktop) .narrowHud #spectate:before{display:none}
+}
+@media(orientation:portrait) and (max-height:519px){
+  .battle.respawning:not(.desktop) #scoreMessage:not(.openingCheer){
+    margin:auto auto calc(1dvh + 99px) calc(.02 * var(--safe-width));max-width:calc(.48 * var(--safe-width))
   }
 }
 .desktop #deathRecap:after{content:"   [K]";color:var(--pale)}
@@ -1787,16 +1889,103 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 @media(max-width:480px){.recap{padding:.7em .35em}.recapHit{grid-template-columns:4em 1fr 1.2fr 3em}}
 
 .battle #expandMap{
-  position:absolute;left:clamp(95px,min(18vw,30dvh),220px);top:0;
+  position:absolute;left:var(--map-right);top:0;
   width:clamp(31px,4vw,42px);aspect-ratio:1;font:23px HoK;color:#d3edff;
   background:#0a2742df;border-radius:0 0 10px 0
 }
 /* The top-right column shares its space with temporary objective controls. */
 .battle:not(.desktop) #expandMap{background:url(assets/ping-map.png) center/contain no-repeat;border:0;font-size:0}
-.battle{--ping-size:clamp(30px,min(10vw,9.4dvh),49px);--ping-gap:calc(.1875 * var(--ping-size))}
+.battle{--ping-limit:clamp(30px,min(10vw,9.4dvh),49px);--ping-size:var(--ping-limit);--ping-gap:calc(.1875 * var(--ping-size))}
 #directSignals{display:var(--ping-display,none);position:absolute;top:calc(2% + 43px);right:2%;gap:var(--ping-gap);pointer-events:none}
 .battle:not(.desktop) #battleControls:has(#directSignals:not([hidden])):not(:has(#summon:not([hidden]),#portal:not([hidden]),#vote:not([hidden],.question))){
-  --ping-display:grid;--ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(4 * (var(--ping-size) + var(--ping-gap)))
+  --ping-display:grid
+}
+/* Keep the same target sockets through a portal or Vanguard handoff.
+   An incoming objective must never move an aimed-at enemy or Cancel. */
+.battle:not(.desktop) #battleControls:has(#shareSkill){
+  --ping-width:calc(var(--ping-size) + 6px);--ping-height:calc(4 * (var(--ping-size) + var(--ping-gap)))
+}
+@media(orientation:portrait){
+  /* The kill plate and assist row use 4.64em. Reserve both before
+     aiming starts, even if the lane choices appear during the drag. */
+  .battle:not(.desktop) #battleControls #cancelCast{
+    --clear-objective:calc(max(var(--notice-home),var(--below-summon)) + 4.8 * var(--notice-font))
+  }
+  @media(max-width:600px){
+    /* Reserve the full vote height before a drag starts. The target
+       must stay at the same coordinates if a vote arrives mid-cast. */
+    .battle:not(.desktop) #battleControls #cancelCast{
+      --clear-hud:calc(var(--notice-home) + 50px + clamp(36px,5.4dvh,50px))
+    }
+  }
+  .battle:not(.desktop) #summon:not([hidden])~#announcement{top:max(var(--notice-home),var(--below-summon))}
+  @media(min-width:601px){
+    /* Keep the lane buttons above the first portrait on tall tablets. */
+    .battle:not(.desktop) #battleControls:has(#shareSkill){
+      --summon-y:min(18%,calc(2% + 40px + var(--ping-height) - 5.4 * var(--summon-font)))
+    }
+  }
+}
+@media(orientation:landscape){
+  .battle:not(.desktop) #battleControls{
+    --objective-width:max(46px,var(--ping-size));
+    --objective-right:max(3px,calc(2% + (var(--ping-size) - var(--objective-width)) / 2))
+  }
+  .battle:not(.desktop) #battleControls{
+    --cancel-right:max(calc(var(--cancel-center) - var(--cancel-size) / 2),calc(2% + var(--ping-size) + 10px),calc(var(--objective-right) + var(--objective-width) + 3px))
+  }
+  .battle:not(.desktop) #battleControls #cancelCast{right:var(--cancel-right)}
+  /* Below the portrait arc breakpoint, the top skill can sit inside
+     Cancel. Center Cancel over skill two, between the two rank buttons.
+     Leave room below the portrait row for the full touch radius. */
+  @media(max-height:309px){
+    .battle:not(.desktop) #battleControls{
+      --cancel-right:calc(var(--combat-right) + (var(--second-reach) - .5) * var(--b) - var(--cancel-size) / 2 + 2px);
+      --portrait-bottom:calc(.02 * var(--safe-height) + var(--enemy-top) + var(--enemy-size));
+      /* The upper plus reaches 3.88 diameters above the combat baseline.
+         Use the bottom margin first, keeping the original button sizes. */
+      --combat-bottom:clamp(0px,var(--safe-height) - var(--portrait-bottom) - 3.88 * var(--b) - 5px,.05 * var(--safe-height));
+      --shadow-right:calc(2.91 * var(--b));--shadow-rise:calc(2.65 * var(--b));
+      --second-plus-x:.87;--second-plus-y:.28;
+      --third-plus-x:.09;--third-plus-y:.91
+    }
+    .battle:not(.desktop) #battleControls.stackEffects{--portrait-bottom:96px;--ping-size:24px}
+    .battle:not(.desktop) #battleControls #cancelCast{
+      --clear-hud:calc(var(--portrait-bottom) + .15 * var(--cancel-size) + 1px);
+      /* If the toolbar opens mid-drag the pinned circle stays under the
+         thumb. Draw its rim above any skill that moved up behind it. */
+      z-index:2;background-color:#08223dc9
+    }
+    .battle:not(.desktop) #battleControls.compactScore{
+      --utility-y:calc(var(--safe-height) - var(--combat-bottom) - .5 * var(--b))
+    }
+    .battle:not(.desktop) #battleControls.compactScore :is(#common,#recovery,#recall):not(.positioned){
+      bottom:var(--combat-bottom)
+    }
+    .battle:not(.desktop) #combat #shadow:not(.positioned){
+      right:var(--shadow-right);bottom:var(--shadow-rise)
+    }
+    .battle:not(.desktop) #combat .slot .upgrade.s1:not(.positioned){--learn-x:var(--second-plus-x);--learn-y:var(--second-plus-y)}
+    .battle:not(.desktop) #combat .slot .upgrade.s2:not(.positioned){--learn-x:var(--third-plus-x);--learn-y:var(--third-plus-y)}
+  }
+  .battle:not(.desktop) #battleControls:where(:has(#shareSkill)) #portraits{
+    right:max(calc(2% + var(--ping-width)),calc(var(--objective-right) + var(--objective-width) + 4px))
+  }
+  .battle:not(.desktop) #battleControls :is(#summon,#portal):not([hidden]){
+    top:calc(2% + 43px);right:var(--objective-right);width:var(--objective-width)
+  }
+  .battle:not(.desktop) #summon:not([hidden]){
+    display:grid;grid-template-rows:20px repeat(3,1fr);gap:2px;
+    height:min(calc(26px + 3 * var(--ping-size)),calc(93% - 46px - 3.091 * var(--b)));
+    font-size:clamp(11px,1.4vw,13px);padding:0;border:0;background:none
+  }
+  .battle:not(.desktop) #summon div{
+    display:flex;justify-content:center;gap:1px;font-size:0;padding:0;background:#141632ec;border-radius:6px
+  }
+  .battle:not(.desktop) #summon img{width:19px}
+  .battle:not(.desktop) #summon b{font-size:11px;margin:0;font-variant-numeric:tabular-nums}
+  .battle:not(.desktop) #summon button{padding:0;min-width:0;border:1px solid #c9a3ff99;border-radius:6px}
+  .battle:not(.desktop) #portal{font-size:11px;min-height:max(42px,var(--ping-size));padding:0;line-height:1.2}
 }
 #directSignals button{
   width:var(--ping-size);height:var(--ping-size);border-radius:50%;display:grid;place-items:center;pointer-events:auto;
@@ -1823,10 +2012,31 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   --chat-x:2%
 }
 @media(orientation:landscape){
-  .battle:not(.desktop) :is(#shareSkill,#shareLayer){--chat-x:max(1px,2% - 9px)}
+  /* Four signals sit above the ultimate. Close their gaps first, then
+     fit the column into the strip beside the skill on short screens. */
+  .battle:not(.desktop) #battleControls{
+    /* Below 260px the last signal and ultimate can sit side by side. */
+    --combat-right:max(.03 * var(--safe-width),min(17px,2.5 * (260px - var(--safe-height))));
+    /* The lowest signal needs 144px above the tower attack target. */
+    --b:min(var(--landscape-button),max(36px,(.93 * var(--safe-height) - 144px) / 2.1));
+    --signal-room:calc(.93 * var(--safe-height) - 46px - 3.091 * var(--b));
+    --ping-size:clamp(24px,(var(--signal-room) - 3px) / 4,var(--ping-limit));
+    --ping-gap:clamp(1px,(var(--signal-room) - 4 * var(--ping-size)) / 3,.1875 * var(--ping-size))
+  }
+  .battle:not(.desktop) #directSignals{right:clamp(1px,var(--signal-room) - 98px,2%)}
+  .battle:not(.desktop) :is(#shareSkill,#shareLayer){--chat-x:clamp(1px,var(--signal-room) - 98px,max(1px,2% - 9px))}
 }
 @media(orientation:portrait) and (min-height:520px){
-  /* Keep the fifth target clear of the ultimate in the default layout. */
+  /* Leave room for five 28px targets between chat and the ultimate.
+     The signal group uses four buttons with a 3/16 gap after each. */
+  .battle:not(.desktop):has(#shareSkill){
+    --b:clamp(44px,min(14vw,calc((.93 * var(--safe-height) - 358.5px) / 3.091)),76px);
+    --ping-size:clamp(30px,min(10vw,calc((.93 * var(--safe-height) - 216px - 3.091 * var(--b)) / 4.75)),49px)
+  }
+  @media(max-height:555px){
+    .battle:not(.desktop):has(#shareSkill){--ping-size:27px;--ping-gap:2px}
+    .battle:not(.desktop) #battleControls:has(#shareSkill) #portraits{gap:2px}
+  }
   .battle:not(.desktop) #battleControls:has(#shareSkill) #portraits{
     --space-below:calc(.93 * var(--safe-height) - 76px - var(--ping-height,0px) - 3.091 * var(--b));
     --portrait:min(clamp(35px,min(7vw,10dvh),56px),max(28px,var(--space-below) / 5))
@@ -1884,7 +2094,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 }
 #quickSignals:not([hidden]){
   position:absolute;z-index:6;pointer-events:none;
-  left:clamp(95px,min(18vw,30dvh),220px);top:clamp(31px,4vw,42px);
+  left:var(--map-right);top:clamp(31px,4vw,42px);
   display:grid;grid-template-columns:repeat(4,1fr);width:min(66vw,276px);
   background:#06182bf5;border:1px solid #779ca8;border-radius:6px;
   font:clamp(11px,2.4vw,14px) HoK;text-align:center
@@ -1899,7 +2109,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #quickSignals small{grid-column:1/-1;padding:5px;color:var(--gold);font-size:inherit}
 #cameraMode{display:none}
 .desktop:not(.respawning) #cameraMode{
-  display:block;position:absolute;left:clamp(95px,min(18vw,30dvh),220px);
+  display:block;position:absolute;left:var(--map-right);
   top:calc(clamp(31px,4vw,42px) + 3px);width:clamp(36px,4vw,42px);height:30px;
   background:#0a2742df;color:#d3edff;font:clamp(10px,1vw,12px) HoK;
   border:1px solid #779ca8;border-radius:0 6px 6px 0
@@ -1969,7 +2179,6 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 
 /* Keep the four team slots fixed as heroes die and respawn. */
 .battle{
-  --ally-start:calc(clamp(95px,min(18vw,30dvh),220px) + clamp(31px,4vw,42px) + 5px);
   --ally-size:clamp(27px,min(3.2vw,calc(7dvh - 14px)),48px)
 }
 #allies{
@@ -2049,24 +2258,130 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 }
 #watchNext em{width:64%;aspect-ratio:28/19;background:url(assets/watch-camera.png) center/contain no-repeat}
 #watchNext:is(:hover,:focus-visible) em{filter:brightness(1.4)}
-#allies .watching span{
+/* A filter on the pressed button makes it the containing block of
+   its fixed caption. Brighten just the face on desktop. */
+#allies .teammate:active{filter:none}
+#allies .teammate.watching:active img{filter:brightness(1.25)}
+.desktop #allies .watching span{
   display:block;position:fixed;left:50%;bottom:25%;transform:translateX(-50%);
   padding:.46em .95em;border-bottom:1px solid #98d5ff;background:#061c36e6;white-space:nowrap;
   font-size:clamp(12px,1.3vw,17px);color:#daefff;pointer-events:none
 }
+/* Keep the live teammate readout below the shop and outside the
+   pressed portrait, so a second thumb can still steer and see alerts. */
+#allyPeek{display:none}
+.battle:not(.desktop) #allyPeek:not([hidden]){
+  position:absolute;left:1%;top:calc(var(--map-bottom) + 11px + 4 * var(--button-font));
+  width:14em;padding:2px 6px;display:grid;grid-template-columns:1fr auto;
+  gap:1px 4px;pointer-events:none;line-height:1.1;font-size:clamp(12px,3dvh,14px);
+  background:linear-gradient(100deg,#06172bf5,#06172bcf);border-left:2px solid #77d1ff;border-radius:0 5px 5px 0;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #001321
+}
+#allyPeek span{color:#a2e8ff;text-align:right}
+#allyPeek.low-health{border-color:#ff8476}
+#allyPeek.low-health span{color:#ff9d93}
+#allyPeek small{font-size:inherit;color:#c9def4}
+#allyPeek em{color:var(--gold);font-style:normal;text-align:right}
+#allyPeek em:not(:empty):before{content:'';display:inline-block;width:1em;height:1em;vertical-align:-.12em;background:url(assets/bounty.png) center/contain no-repeat}
+@media(orientation:portrait) and (min-height:651px){
+  .battle:not(.desktop) #allyPeek:not([hidden]){top:max(29%,calc(var(--map-bottom) + 126px))}
+}
+@media(orientation:landscape) and (min-width:660px) and (min-height:361px) and (max-height:510px){
+  .battle:not(.desktop) #allyPeek:not([hidden]){
+    width:auto;grid-template-columns:auto 4.25em 6.5em auto;column-gap:.8em
+  }
+  #allyPeek em:empty{display:none}
+}
+@media(min-aspect-ratio:12/5) and (min-height:361px) and (max-height:510px){
+  .battle:not(.desktop) #allyPeek:not([hidden]){
+    top:calc(var(--map-bottom) + 10px);left:calc(1% + 12 * var(--button-font));
+    width:14em;grid-template-columns:1fr auto
+  }
+}
+/* Wide touch layouts stack the two quick-buy options beside the shop. */
+@media(orientation:landscape) and (min-width:1101px) and (min-height:511px){
+  .battle:not(.desktop) #allyPeek:not([hidden]){
+    top:calc(var(--map-bottom) + 10px);left:calc(1% + 18 * var(--button-font))
+  }
+}
+/* On short screens the tower warning or joystick fills the space below
+   the shop. Keep the teammate details beside both Quick Buy slots. */
+@media(orientation:landscape){
+  .battle:not(.desktop) #battleControls{
+    --after-offers:calc(1% + 4.85 * var(--button-font) + 2 * max(40px,3.2 * var(--button-font)) + 5px)
+  }
+  .battle:not(.desktop) #battleControls.narrowHud #allyPeek:not([hidden]){
+    left:var(--after-offers);top:var(--vote-top);
+    width:min(14em,var(--vote-width),calc(100% - var(--after-offers) - 40px));
+    font-size:clamp(10px,3.2vw,11.5px);line-height:1.1;row-gap:0;padding:1px 4px;
+    grid-template-columns:minmax(0,1fr) auto
+  }
+  .battle:not(.desktop) .narrowHud #allyPeek :is(b,small){
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  @media(max-height:360px){
+    .battle:not(.desktop) #battleControls:not(.narrowHud) #allyPeek:not([hidden]){
+      top:var(--target-row-bottom);left:var(--after-offers);
+      width:min(14em,calc(var(--alert-x) - var(--after-offers) - 4px));
+      font-size:11.5px;line-height:11px;row-gap:0;padding:1px 5px
+    }
+  }
+}
+/* A live vote can take the normal card's row. The HUD places this
+   compact line in a free interval when it measures the controls. */
+.battle:not(.desktop) #battleControls #vote:not([hidden])~#allyPeek:not([hidden]){
+  left:var(--peek-x,0px);top:var(--peek-y,0px);width:220px;
+  grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;
+  font-size:10.5px;line-height:12px;height:14px;padding:1px 3px;white-space:nowrap;
+  & b{overflow:hidden;text-overflow:ellipsis}
+  @media(orientation:landscape) and (max-height:289px){
+    width:194px;height:12px;padding-block:0;gap:2px;font-size:10px
+  }
+}
 @media(orientation:portrait) and (max-width:600px){
   #allies{left:calc(clamp(95px,18vw,220px) + 5px);top:calc(2% + 40px);--portrait:clamp(30px,8vw,39px)}
+  /* Side insets can leave less than a phone's full width. Keep the
+     match clock clear of Expand and four ally slots clear of signals. */
+  .battle .stackEffects #score{
+    width:min(var(--score-width),calc(98% - var(--map-right) - 80px));
+    grid-template-rows:auto auto
+  }
+  .battle:not(.desktop) #battleControls{
+    --team-portrait:clamp(30px,8vw,39px);
+    /* Four portrait gaps, the map margin and three pixels of clearance. */
+    --team-room:calc(.98 * var(--safe-width) - var(--map-limit) - 20px - 4 * var(--team-portrait))
+  }
+  .battle:not(.desktop) #battleControls.stackEffects{
+    /* Reserve four portraits and the 1.22-wide spectator button even
+       while alive, with space for the largest signal on the right. */
+    --team-portrait:min(clamp(30px,8vw,39px),calc((.98 * var(--safe-width) - var(--map-limit) - 20px - clamp(30px,10vw,49px)) / 5.22))
+  }
+  .battle:not(.desktop) #allies{--portrait:var(--team-portrait)}
   .desktop #allies{top:calc(2% + 46px)}
-  .battle #buffs{top:calc(clamp(95px,18vw,220px) + 7px);left:70%;flex-direction:column;align-items:center;max-width:26%}
+  .battle{--effects-top:calc(clamp(95px,18vw,220px) + 7px)}
+  .battle #buffs{top:var(--effects-top);left:70%;flex-direction:column;align-items:center;max-width:26%}
   .battle #buffs span{font-size:11px;padding:3px 4px}
-  .battle #announcement:not(:empty)~#buffs{
+  .desktop #announcement:not(:empty)~#buffs{
     left:max(164px,48%);right:12%;transform:none;max-width:none;
     flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px
   }
-  .battle #announcement:not(:empty)~#buffs span{font-size:10px;padding:2px 3px}
+  .desktop #announcement:not(:empty)~#buffs span{font-size:10px;padding:2px 3px}
   .battle #portal{top:calc(clamp(95px,18vw,220px) + 8px)}
-  #portal:not([hidden])~#portraits{top:calc(clamp(95px,18vw,220px) + 54px)}
-  .battle:has(#portal:not([hidden])) #buffs{top:32%;left:50%}
+  .desktop #portal:not([hidden])~#portraits{top:calc(clamp(95px,18vw,220px) + 54px)}
+  /* Teleport replaces the signal buttons. Use the vacant end of the
+     teammate row for both Teleport and its longer Cancel countdown. */
+  .battle:not(.desktop):not(:has(#vote:not([hidden],.question),#comboHud:not([hidden]))) #portal{
+    top:calc(2% + 40px);right:2%;width:min(96px,var(--team-room));min-height:38px;padding:.3em .2em
+  }
+  /* If the teammate row is occupied, use the hidden signals' column.
+     The status icons and pager keep the same space beside it. */
+  .battle:not(.desktop):has(#vote:not([hidden],.question),#comboHud:not([hidden])) #portal{
+    top:max(var(--effects-top),calc(2% + 80px));right:2px;width:clamp(40px,10vw,49px);
+    height:40px;font-size:11px;line-height:1.2;letter-spacing:-.35px;padding:0
+  }
+  .battle.desktop:has(#portal:not([hidden])) #buffs{
+    top:32%;left:50%
+  }
   .battle #summon:not([hidden])~#status{
     top:54%;width:94%;padding:.4em;white-space:normal
   }
@@ -2079,16 +2394,24 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 @media(min-width:601px){.battle.desktop{--tab-hint:36px}}
 /* Reserve the four teammate slots and score controls when several buffs stack. */
 @media(orientation:landscape) and (min-width:540px),(orientation:portrait) and (min-width:601px){
-  .battle #buffs,.battle #announcement:not(:empty)~#buffs{
+  .battle #buffs{
     top:1%;left:calc(var(--ally-start) + 4 * var(--ally-size) + 18px);
     right:calc(2% + var(--score-width) + 49px + var(--tab-hint,0px));transform:none;
     justify-content:center;flex-wrap:wrap
   }
   .battle #buffs span{font-size:clamp(11px,1.35vw,13px);padding:3px clamp(4px,.65vw,8px)}
-  .battle #allies:has(#watchNext)~#buffs{left:calc(var(--ally-start) + 5.22 * var(--ally-size) + 22px)}
+  .battle.desktop #allies:has(#watchNext)~#buffs{left:calc(var(--ally-start) + 5.22 * var(--ally-size) + 22px)}
+  /* The map and teammates can grow as browser chrome retracts. Reserve
+     their widest positions so the effects keep the same slots and page. */
+  .battle:not(.desktop) #battleControls #buffs{
+    --team-start:calc(max(var(--map-limit),var(--map-right)) + clamp(31px,4vw,42px) + 5px);
+    left:calc(var(--team-start) + 5.22 * clamp(27px,3.2vw,48px) + 22px);
+    top:4px
+  }
 }
 /* Keep the live numbers in the HUD, with a compact icon row for stacked effects. */
 #battleControls{--effect-size:clamp(28px,min(4.2vw,8dvh),38px)}
+.battle:not(.desktop) #battleControls{--effect-size:clamp(28px,3.8vw,36px)}
 #buffs{font-size:var(--effect-size);align-items:center}
 #buffs [data-effect]{
   position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
@@ -2113,53 +2436,234 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #buffs .reading{outline:2px solid var(--gold);outline-offset:1px}
 #buffs .ended{filter:grayscale(1);opacity:.75}
 #buffs.compact{flex-flow:row wrap;align-content:flex-start;justify-content:center;gap:4px}
-#buffs.compact [data-effect]{
+#buffs.compact [data-effect]:where(:not(.caption)){
   --size:var(--effect-size);width:var(--size);height:var(--size);padding:0
 }
-#buffs.compact [data-effect] b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#buffs.compact [data-effect=approach]{
+#buffs.compact [data-effect]:where(:not(.caption)) b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#buffs.compact:not(.singleSlot) [data-effect=approach]{
   width:calc(2 * var(--effect-size) + 4px);display:flex;justify-content:center;
   color:var(--gold);background:#10233bf0;border:1px solid #ccae6c;font-size:10px
 }
-#buffs.compact [data-effect=approach] img,#buffs.compact [data-effect=approach]:not([data-effect=more])::before{display:none}
-#buffs.compact [data-effect=approach] b{
+#buffs.compact:not(.singleSlot) [data-effect=approach] img,
+#buffs.compact:not(.singleSlot) [data-effect=approach]::before{display:none}
+#buffs.compact:not(.singleSlot) [data-effect=approach] b{
   position:static;clip-path:none;overflow:visible;width:auto;height:auto;margin:0
 }
-#buffs.compact [data-timer]:not([data-timer=""])::after{
+#buffs.compact [data-timer]:not([data-timer=""],.caption)::after{
   content:attr(data-timer);position:absolute;bottom:-1px;right:0;padding:0 2px;
   color:white;font:bold 11px/1.1 HoK;background:#020d1ecf;border-radius:2px;z-index:2
 }
-#buffs [data-effect=more]{cursor:pointer;display:grid;place-content:center;grid-template-columns:auto;color:var(--gold);font-size:12px}
+#buffs.paging [data-effect=more]{color:white;background:#234868}
+#buffs.paging [data-effect=more]::after{
+  content:'';position:absolute;inset:auto 3px 1px;height:2px;background:var(--gold);transform-origin:left
+}
+@media(prefers-reduced-motion:no-preference){
+  #buffs.paging [data-effect=more]::after{animation:panelPress var(--page-hold) linear both}
+}
+#buffs [data-effect=more]{cursor:pointer;display:grid;place-content:center;grid-template-columns:auto;text-align:center;color:var(--gold);font-size:12px}
 @media(orientation:portrait) and (max-width:600px){
   .battle #buffs:not(.compact) [data-effect]:not(.song,.frozenHeart) b{white-space:normal}
   /* Reserve the same right column as enemy portraits for touch signals. */
-  .battle #buffs:not(.compact),.battle #announcement:not(:empty)~#buffs:not(.compact){
+  .desktop #buffs:not(.compact),.desktop #announcement:not(:empty)~#buffs:not(.compact){
     max-width:40%;left:auto;right:calc(2% + var(--ping-width,0px));transform:none
   }
-  .battle #buffs.compact,.battle #announcement:not(:empty)~#buffs.compact{
+  .desktop #buffs.compact,.desktop #announcement:not(:empty)~#buffs.compact,.battle:not(.desktop) #buffs{
     left:max(172px,53%);right:calc(2% + var(--ping-width,0px));max-width:none;justify-content:flex-end;transform:none;gap:4px;flex-direction:row
   }
-  /* Give the lane buttons the right side and the effects strip one
-     full row below both quick purchases, above the objective banner. */
-  .battle:has(#summon:not([hidden])){
+  /* Hiding the signals temporarily must not change pages under a finger. */
+  .battle:not(.desktop) #battleControls #buffs{
+    --signal-space:calc(clamp(30px,10vw,49px) + 6px);
+    left:clamp(142px,calc(98% - var(--signal-space) - 92px),max(172px,53%));
+    right:calc(2% + var(--signal-space))
+  }
+  /* Place the lane choices below the effects instead of moving a
+     live row to the other side of the screen for the summon timer. */
+  .battle:not(.desktop){--summon-top:calc(var(--effects-top) + 31px)}
+  /* Reserve the full 42px row through toolbar changes. A held Cancel
+     stays at its original coordinates when the short buttons expand. */
+  .battle:not(.desktop) #battleControls{--below-summon:calc(var(--summon-y) + 44px)}
+  .battle:not(.desktop) #summon:not([hidden]){
+    display:flex;gap:2px;height:42px;padding:0 2px;width:min(250px,calc(98% - 141px))
+  }
+  .battle:not(.desktop) #summon button{flex:1;min-width:0;padding:0}
+  .battle:not(.desktop) #summon div{
+    display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;
+    gap:0 3px;padding:0 3px;font-size:11px
+  }
+  .battle:not(.desktop) #summon img{grid-row:1/3;width:21px}
+  .battle:not(.desktop) #summon b{margin:0;text-align:center;font-variant-numeric:tabular-nums}
+  @media(max-height:555px){
+    .battle:not(.desktop) #summon:not([hidden]){height:36px}
+  }
+  @media(max-width:369px){
+    .battle:not(.desktop) #summon div{display:flex;flex-direction:column;gap:0;font-size:0;width:29px}
+    .battle:not(.desktop) #summon b{font-size:11px}
+  }
+  .battle.desktop:has(#summon:not([hidden])){
     --summon-top:max(18%,108px);
     --notice-top:calc(var(--summon-top) + 74px)
   }
-  #battleControls #summon:not([hidden])~#buffs{
-    top:calc(var(--summon-top) + 41px);left:1%;right:max(52%,156px);
+  .desktop #battleControls #summon:not([hidden])~#buffs{
+    top:calc(var(--summon-top) + 41px);left:1%;right:max(52%,210px);
     transform:none;max-width:none;align-items:start;justify-content:flex-start;flex-direction:row
   }
-  .desktop #battleControls #summon:not([hidden])~#buffs{right:max(52%,210px)}
+}
+@media(orientation:portrait) and (min-width:601px){
+  /* Side insets on a small tablet can leave less than two targets
+     between the teammates and score. Use the row below the map. */
+  .battle:not(.desktop) #battleControls.narrowHud #buffs{
+    top:calc(var(--map-limit) + 7px);left:53%;right:calc(2% + 55px)
+  }
 }
 @media(orientation:landscape) and (max-width:539px){
   .battle #buffs,.battle #announcement:not(:empty)~#buffs{top:50px;left:31%;right:15%;transform:none;justify-content:center}
   .battle:has(#buffs:not(:empty)) #announcement{top:84px}
 }
+@media(orientation:landscape){
+  /* Give the effects and five enemy targets separate touch areas. */
+  .battle:not(.desktop) #battleControls.narrowHud{
+    --compact-target:clamp(28px,calc((var(--safe-width) - 272px) / 5),35px);
+    --effect-size:28px;
+    --portrait-gap:clamp(1px,calc((var(--safe-width) - 386px) / 4),4px)
+  }
+  /* The radial layout sets its own diameter from the spacing of the arc. */
+  .battle:not(.desktop) .narrowHud #portraits{
+    --portrait:var(--compact-target);gap:var(--portrait-gap)
+  }
+  .battle:not(.desktop) #battleControls.narrowHud #buffs{
+    top:50px;transform:none;left:calc(max(var(--map-limit),var(--map-right)) + 4px);
+    --signal-space:calc(2% + 49px);
+    right:calc(var(--signal-space) + 6px + 4 * var(--portrait-gap) + 5 * var(--compact-target))
+  }
+  .battle:not(.desktop) #battleControls.compactScore #buffs{
+    /* A 35px signal centered over the 46px objective buttons. */
+    --signal-space:calc(max(3px,2% - 5.5px) + 46px)
+  }
+  /* Near-square windows can grow the signal column into the last
+     effect slot. Keep its buttons within the width of the pause key. */
+  .battle:not(.desktop):has(#battleControls.compactScore){--ping-limit:clamp(30px,9.4dvh,35px)}
+  /* Keep the score and gear under the same finger when a trackpad or
+     keyboard hands off to touch. Reserve room for the four allies in
+     both layouts, except for the separate desktop spectator strip. */
+  .battle:not(.desktop) .compactScore #allies,
+  .desktop .compactScore #allies:not(:has(#watchNext)){
+    left:calc(var(--map-right) + 33px);
+    --ally-slot:clamp(21px,calc((.98 * var(--safe-width) - 266px) / 4),30px)
+  }
+  .battle .compactScore #score{
+    right:calc(2% + 37px);width:clamp(61px,calc(.98 * var(--safe-width) - 252px),98px);
+    grid-template-rows:auto auto;height:40px
+  }
+  .battle .compactScore #pause{width:36px}
+  /* While defeated, the camera can use the vacant enemy target row.
+     Keep the four teammates in their live slots even during a wipe. */
+  .battle:not(.desktop) .compactScore #allies #watchNext{
+    position:absolute;top:44px;left:calc(var(--safe-width) - var(--map-right) - 148px);
+    width:38px;height:34px;background:#0c304ce6;border-radius:12px;border:1px solid #84caef88
+  }
+  /* Keep the camera in the vacant target row below the effects. */
+  .battle:not(.desktop) .stackEffects #allies #watchNext{left:-32px;top:67px;width:32px;height:32px}
+  .battle.respawning:not(.desktop) .compactScore #announcement{top:84px}
+}
 @media(orientation:landscape) and (max-width:465px){
-  #allies:has(#watchNext){left:100px;top:calc(2% + 40px)}
-  #allies:has(#watchNext)~#announcement{top:calc(2% + 77px)}
-  #allies:has(#watchNext)~#buffs{top:calc(2% + 77px)}
-  .battle:has(#watchNext):has(#buffs:not(:empty)) #announcement{top:calc(2% + 111px)}
+  .desktop #allies:has(#watchNext){left:100px;top:calc(2% + 40px)}
+  .desktop #allies:has(#watchNext)~#announcement,.desktop #allies:has(#watchNext)~#buffs{top:calc(2% + 77px)}
+  .desktop:has(#watchNext):has(#buffs:not(:empty)) #announcement{top:calc(2% + 111px)}
+}
+/* Five portraits, the approach instruction and its pager cannot
+   share a row in the narrowest landscape windows. */
+@media(orientation:landscape){
+  .battle:not(.desktop) #battleControls.stackEffects{--portrait-gap:4px}
+  /* Leave the center free for health bars when five targets and
+     effects need two rows. Hold both rows in place as effects expire. */
+  .battle:not(.desktop) #battleControls.stackEffects #buffs{
+    top:36px;right:auto;width:calc(3 * var(--effect-size) + 8px)
+  }
+  /* Keep one stable row while a tower penalty gains decimal places
+     or a single caption gives way to a row of icons. */
+  .battle:not(.desktop) .narrowHud #buffs:not(.compact) [data-effect]{
+    height:var(--effect-size);grid-template-rows:repeat(2,minmax(0,1fr));
+    padding-block:2px;line-height:1.08;padding-inline-end:2px
+  }
+  .battle:not(.desktop) .narrowHud #buffs:not(.compact) b{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+  }
+  .battle:not(.desktop) .narrowHud #buffs:not(.compact) b:not(:only-of-type){-webkit-line-clamp:1}
+  .battle:not(.desktop) .narrowHud #buffs:not(.compact) :is(.towerPenalty,.junglePenalty) b{
+    margin-left:2px;font-size:10px;white-space:normal;text-wrap:balance
+  }
+  .battle:not(.desktop) .stackEffects #portraits{top:68px}
+  .battle:not(.desktop) .stackEffects #cancelCast{--clear-hud:102px}
+  .battle .stackEffects #score{top:1px;height:34px}
+  .battle:not(.desktop) #battleControls.narrowHud:has(#buffs:not(:empty)) #announcement{top:84px}
+  .battle:not(.desktop) #battleControls.stackEffects:has(#buffs:not(:empty)) #announcement{top:116px}
+}
+@media(orientation:landscape),(orientation:portrait) and (max-width:600px){
+  /* Fit three two-digit counts and their icons before the pause button. */
+  @container (98px <= width < 112px){
+    .personalScore{font-size:9.5cqw}
+  }
+  /* Let personal stats take the third row only when all four ally
+     portraits would otherwise overlap the score. */
+  @container (width < 98px){
+    #score time{justify-self:start}
+    #frameRate{justify-self:end;padding-left:0;font-size:9px}
+    .teamScore,.personalScore{grid-column:1/-1;font-size:9px}
+    .teamScore b,.teamScore b.threeDigits,.personalScore .threeDigits{font-size:10px}
+    .personalScore{grid-row:3}
+    .personalScore:has(.threeDigits) span::before{display:none}
+    .personalScore:has(.threeDigits) span+span::before{display:block;content:'/';width:auto;height:auto;background:none}
+  }
+}
+/* Grow from a fixed first icon as effects appear. Keep its center in
+   the same slot when a single label gives way to the compact row. */
+.battle:not(.desktop) #battleControls #buffs{justify-content:flex-start}
+/* The observer pages the icons to fit. Letting them wrap first changes
+   the measured height a second time during the same resize. */
+.battle:not(.desktop) #battleControls #buffs.compact{flex-wrap:nowrap}
+.battle:not(.desktop) #buffs.compact [data-effect]{flex:none}
+/* The four-pixel seam belongs to the two adjacent effects. Keep
+   empty space before the separately anchored pager open for panning. */
+#buffs [data-effect]>i{display:none}
+.battle:not(.desktop) #buffs [data-effect]+[data-effect]>i{
+  display:block;position:absolute;inset:0 100% 0 -4px
+}
+.battle:not(.desktop) #buffs:has(.reading) .caption b{overflow:hidden;max-height:100%}
+/* On tablets, let both full captions update without pushing the next
+   target sideways when a timer or stack count changes width. */
+.battle:not(.desktop) #buffs [data-effect].caption:not(:only-child){
+  width:min(172px,calc(50% - 2px));min-width:0;height:var(--effect-size);
+  grid-template-rows:repeat(2,minmax(0,1fr))
+}
+.battle:not(.desktop) #buffs [data-effect].caption:not(:only-child) b{
+  text-align:center;white-space:normal;text-wrap:balance;
+  font-size:clamp(11px,calc(.39 * var(--effect-size)),13px);line-height:1.1
+}
+/* A label spans the same width as whole icons and their gaps. When
+   two or three slots remain, show a short timer beside the icon. */
+#buffs[data-lead="4"]{--label-slots:4}
+#buffs[data-lead="3"]{--label-slots:3}
+#buffs[data-lead="2"]{--label-slots:2}
+.battle:not(.desktop) #buffs[data-lead]:not([data-lead="1"]) [data-effect].caption:not(:only-child){
+  width:calc(var(--label-slots) * (var(--effect-size) + 4px) - 4px)
+}
+#buffs:is([data-lead="2"],[data-lead="3"]) .caption b{
+  overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+#buffs:is([data-lead="2"],[data-lead="3"]) .caption:not([data-timer=""]) b{display:none}
+#buffs:is([data-lead="2"],[data-lead="3"]) .caption:not([data-timer=""])::after{
+  content:attr(data-timer);grid-area:1 / 2 / 3 / 3;text-align:center;color:white;font:bold 12px HoK
+}
+/* The last page may contain just one effect. Leave the pager under
+   the same fingertip so another tap returns to the first page. */
+.battle:not(.desktop) #buffs [data-effect=more]{margin-inline-start:auto}
+.battle:not(.desktop) #buffs [data-effect].caption{
+  max-width:100%;padding-inline-start:3px
+}
+.battle:not(.desktop) #buffs [data-effect].caption img,
+.battle:not(.desktop) #buffs [data-effect].caption::before{align-self:start}
+@media(max-width:600px){
+  .battle:not(.desktop) #buffs [data-effect].caption b{white-space:normal}
 }
 #effectInfo{
   pointer-events:none;position:absolute;z-index:7;left:50%;transform:translateX(-50%);width:min(340px,93vw);
@@ -2173,8 +2677,21 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #effectInfo b{color:#aff2ff}
 #effectInfo p{clear:both;margin:.6em 0}
 #effectInfo small{color:#aac7e2;display:block}
-@media(max-height:405px){#effectInfo{width:min(390px,78vw);padding:.45em .8em;font-size:12px}#effectInfo p{margin:.4em 0}}
+/* Keep the same line breaks when a landscape phone's toolbar retracts. */
+@media(max-height:405px),(orientation:landscape) and (pointer:coarse) and (max-width:1024px){
+  #effectInfo{width:min(390px,78vw);padding:.45em .8em;font-size:12px}
+  #effectInfo p{margin:.4em 0}
+}
 
+/* Below the enemy portraits a short landscape window has only a
+   few lines left. Keep the source, live timer and gesture hint together. */
+@media(orientation:landscape){
+  .stackEffects #effectInfo{
+    width:calc(var(--safe-width) - 12px);line-height:1.16;padding:.35em .6em
+  }
+  .stackEffects #effectInfo img{width:2.35em;height:2.35em;margin:0 .55em .15em 0}
+  .stackEffects #effectInfo p{margin:.3em 0}
+}
 .selectionTools{display:contents}
 /* Keep the three preparation controls together above the hero roster. */
 .draftSetup{position:absolute;bottom:22.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.65em}
@@ -2616,6 +3133,16 @@ dialog.heroReport{width:min(840px,96vw);max-width:none;padding:0;overflow:hidden
 .voteChoices.expanded [data-vote=more]::before{transform:rotate(180deg)}
 @media(orientation:portrait) and (max-width:600px){
   #vote:not(.question){top:calc(2% + 40px);width:clamp(74px,calc(68vw - 139px),118px);padding:3px;font-size:11px}
+  .battle:not(.desktop) #vote:not(.question){
+    width:min(118px,var(--team-room));container-type:inline-size
+  }
+  @container (max-width:86px){
+    #vote:not(.question) [role=status] small{position:absolute;left:0;clip-path:inset(50%)}
+  }
+  /* The camera button takes the end of the teammate row during defeat. */
+  .battle.respawning:not(.desktop) .compactScore #vote:not(.question){
+    top:calc(var(--effects-top) + 34px)
+  }
   #vote .ballots{gap:2px;margin:2px 0}
   #vote.question,#vote.question:has(~ #portal:not([hidden])){top:var(--notice-top);right:calc(2% + var(--ping-width,0px))}
   #vote.question:has(~ #summon:not([hidden])){right:2%;top:calc(var(--notice-top) + 42px)}
@@ -4305,8 +4832,8 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 
 /* Form_Battle_Part_NewPerfectMomentNotify, element 365 × 56.
    The 50px portraits sit inside 58px frames. */
+.battle #status{--bandWidth:min(74vw,clamp(228px,46dvh,340px))}
 .battle #announcement~#status.rewardNotice:not(:empty){
-  --bandWidth:min(74vw,clamp(228px,46dvh,340px));
   width:var(--bandWidth);max-width:85vw;padding:0;background:none
 }
 #status.rewardNotice>span{
@@ -4385,6 +4912,153 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 .info-stat b{flex:1;min-width:0;transform:scaleX(.92)}
 .info-stat b.long{font-size:12em}
 #targetInfo[hidden],#frameRate[hidden],.settings .visionStrength[hidden]{display:none}
+@media(orientation:landscape){
+  .battle:not(.desktop) #battleControls{
+    /* A vote sits between the teammate row and Quick Buy. */
+    --target-row-bottom:calc(2% + var(--enemy-top) + var(--enemy-size) + 4px);
+    --vote-left:calc(var(--map-right) + 5px);
+    --vote-width:clamp(198px,20vw,308px);
+    --vote-top:max(calc(1.2 * var(--ally-size) + 9px),7%);
+    /* Keep a warning in the same slot as targets appear or a vote ends. */
+    --alert-x:max(calc(var(--vote-left) + var(--vote-width) + 5px),calc(50% - 90px));
+    --alert-y:var(--target-row-bottom)
+  }
+  .battle:not(.desktop) #battleControls.narrowHud{
+    /* Narrow phones put effects below allies. Start past the shop,
+       the gap and both Quick Buy buttons. */
+    --vote-left:var(--after-offers);
+    --vote-width:clamp(164px,calc(100% - 330px),182px);
+    --vote-top:var(--target-row-bottom);--alert-y:var(--vote-top)
+  }
+  /* With a horizontal target row, leave the last skill and pings clear. */
+  .battle:not(.desktop) #battleControls.narrowHud:not(.compactScore){
+    --vote-width:clamp(150px,calc(100% - 318px),182px);
+    --alert-x:calc(var(--vote-left) + var(--vote-width) + 4px)
+  }
+  @media(max-height:309px){
+    /* Leave 5px after the vote, at least 60px for a distant shot and
+       a gap before the expanded Cancel target. */
+    .battle:not(.desktop) #battleControls.narrowHud:not(.compactScore){
+      --vote-room:calc(100% - var(--vote-left) - 8px - var(--cancel-right) - 1.15 * var(--cancel-size));
+      --vote-width:min(182px,var(--vote-room) - 60px)
+    }
+    .battle:not(.desktop) #battleControls.narrowHud:not(.compactScore):has(#vote:not([hidden])) #aimInset{
+      max-width:calc(var(--vote-room) - var(--vote-width))
+    }
+    .battle:not(.desktop) #battleControls.narrowHud:not(.compactScore) #vote.question .voteChoices:not(.expanded){
+      grid-template-columns:minmax(64px,1fr) repeat(2,minmax(0,36px))
+    }
+  }
+  @media(max-height:289px){
+    .battle:not(.desktop) #battleControls.narrowHud:not(.stackEffects){
+      --vote-top:calc(var(--target-row-bottom) - 2px)
+    }
+    .battle:not(.desktop) #battleControls.narrowHud #vote.question{
+      padding:0 2px;font-size:11px
+    }
+    .battle:not(.desktop) #battleControls.narrowHud #vote.question .voteChoices{
+      height:34px;margin:0
+    }
+    .battle:not(.desktop) #battleControls.narrowHud #vote.question progress{
+      position:absolute;bottom:0;height:2px
+    }
+  }
+  .battle:not(.desktop) #battleControls.stackEffects{--vote-top:98px}
+  @media(min-aspect-ratio:3/2) and (min-height:310px) and (min-width:540px){
+    .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)){--target-row-bottom:84px;--alert-y:var(--vote-top)}
+    /* The arc leaves the end of the effects row free. Keep the warning
+       there, above the first target and clear of the signal column. */
+    .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)).narrowHud:not(.compactScore){
+      --alert-x:calc(100% - var(--objective-right) - var(--objective-width) - 132px);
+      --alert-y:50px;--vote-top:92px;--vote-width:clamp(150px,calc(100% - 330px),182px)
+    }
+  }
+  .battle:not(.desktop) #battleControls #vote{
+    top:var(--vote-top);left:var(--vote-left);right:auto
+  }
+  /* A held skill needs the space at the right of the vote. Below
+     390px keep the decision buttons and restore extras on release. */
+  .battle:not(.desktop) #battleControls.compactScore:has(#cancelCast:not([hidden])) #vote{
+    max-width:calc(100% - var(--vote-left) - var(--cancel-right) - var(--cancel-size) - 3px);
+    &.question .voteChoices{grid-template-columns:1fr 24% 24%}
+    &.question .voteChoices.expanded{grid-template-columns:24% 1fr 24%}
+  }
+  .battle:not(.desktop) #battleControls.stackEffects:has(#cancelCast:not([hidden])) #vote{
+    font-size:11px;grid-template-columns:1fr;padding-inline:2px;
+    &.question .voteChoices{grid-template-columns:1fr}
+    &.question [role=status]{padding:0}
+    &.question :is(.proposer,.ballots,[data-vote=more],[data-vote=rally]){display:none}
+  }
+}
+@media(orientation:landscape),(orientation:portrait) and (max-height:540px){
+  .battle:not(.desktop) #vote.question:not([hidden]){
+    width:var(--vote-width,198px);padding:2px 3px;display:grid;grid-template-columns:minmax(0,1fr) 50px;align-items:center
+  }
+  .battle:not(.desktop) #vote.question [role=status]{
+    display:flex;justify-content:center;gap:3px;line-height:1.2;padding-right:3px
+  }
+  .battle:not(.desktop) #vote.question [role=status] .proposer{
+    overflow:hidden;text-overflow:ellipsis
+  }
+  .battle:not(.desktop) #vote.question .ballots{margin:0;gap:2px}
+  .battle:not(.desktop) #vote.question :is(.voteChoices,progress){grid-column:1/-1;margin-top:1px}
+  .battle:not(.desktop) #vote.question .voteChoices:not(.expanded){grid-template-columns:1fr 36px 36px}
+  .battle:not(.desktop) #vote.question .voteChoices.expanded{grid-template-columns:36px 1fr 36px}
+}
+@media(orientation:landscape){
+  /* Leave a clear lane from the shop through the warning to the
+     joystick. Fit the three utility buttons just left of skill one. */
+  .battle:not(.desktop) #battleControls.compactScore{
+    --map-span:clamp(74px,var(--safe-height) - 165px,max(95px,min(var(--map-limit),30dvh)));
+    --alert-x:1%;--alert-y:calc(var(--map-bottom) + 7px + 4 * var(--button-font));
+    --row-size:calc((var(--combat-end) - 98px) / (var(--first-reach) + 3));
+    --b:clamp(36px,min(var(--row-size),(.95 * var(--safe-height) - 154px) / 2.6),44px);
+    /* The spectator dock shrinks its buttons to clear the countdown.
+       Compute their centers using the same diameter as the dock. */
+    --utility-size:var(--watch-button,var(--b));
+    --common-x:calc(var(--combat-end) - (var(--first-reach) + .5) * var(--utility-size) - 3px);
+    --recovery-x:calc(var(--common-x) - var(--utility-size) - 3px);
+    --recall-x:calc(var(--recovery-x) - var(--utility-size) - 3px);
+    --stick-limit:calc(var(--recall-x) - .5 * var(--b) - 3px)
+  }
+  .battle:not(.desktop) .compactScore :is(#shop,#purchaseArea){top:calc(var(--map-bottom) + 4px)}
+  .battle:not(.desktop) .compactScore #stick{
+    --stick-size:max(70px,min(92px,var(--stick-limit) - 3px,var(--safe-height) - 190px))
+  }
+  .battle:not(.desktop) .compactScore #stick:not(.positioned){
+    left:clamp(3px,var(--stick-x),var(--stick-limit) - var(--stick-size));
+    bottom:clamp(3px,var(--stick-y),100% - var(--alert-y) - 41px - var(--stick-size))
+  }
+  .battle:not(.desktop) .compactScore #recall:not(.positioned){right:auto;left:calc(var(--recall-x) - .5 * var(--b))}
+  .battle:not(.desktop) .compactScore #recovery:not(.positioned){right:auto;left:calc(var(--recovery-x) - .5 * var(--b))}
+  .battle:not(.desktop) .compactScore #common:not(.positioned){right:auto;left:calc(var(--common-x) - .5 * var(--b))}
+  @media(min-width:680px) and (max-height:360px){
+    .battle:not(.desktop) #battleControls:not(.narrowHud){
+      --alert-x:min(71%,calc(100% - var(--objective-right) - var(--objective-width) - 133px))
+    }
+  }
+  /* A drag hides the warning before showing Cancel. Keep its empty
+     space reserved so health bars stay still through the drag. */
+  .battle:not(.desktop,.respawning) #battleControls #announcement:empty,
+  .battle:not(.desktop,.respawning) #battleControls #cancelCast[hidden]~#announcement:has(.teamAlert){
+    left:var(--alert-x);right:auto;top:var(--alert-y);
+    transform:none;min-width:0;width:auto;
+    @media(max-width:899px),(max-height:360px){width:var(--warning-width,126px)}
+  }
+}
+@media(orientation:landscape) and (max-width:899px),(orientation:landscape) and (max-height:360px){
+  .battle:not(.desktop,.respawning) #announcement .teamAlert{
+    padding-inline:3px;gap:3px;font-size:11px
+  }
+  .battle:not(.desktop,.respawning) #announcement .teamAlert>span{font-size:1em}
+  .battle:not(.desktop,.respawning) #announcement .teamAlert img:first-child{display:none}
+  .battle:not(.desktop,.respawning) #announcement .teamAlert img:last-of-type{width:19px;height:19px}
+}
+@media(orientation:portrait) and (max-width:600px){
+  .battle:not(.desktop) #vote:is(.question,:has(.votePrevious)):not([hidden])~#announcement{
+    margin-top:calc(53px + clamp(36px,5.4dvh,50px))
+  }
+}
 /* On short displays keep tower warnings clear of a crossing hero's bar. */
 @media(orientation:landscape) and (min-width:540px) and (max-height:360px){
   .battle:not(.desktop,.respawning) #announcement:is(:empty,:has(.teamAlert)){
@@ -4392,16 +5066,49 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   }
 }
 @media(orientation:portrait) and (max-height:650px){
+  /* Leave room for a reward and a two-line team report. Keep the
+     warning below the narrow passage above the player's health bar. */
   .battle:not(.desktop,.respawning) #summon[hidden]~#announcement:has(.teamAlert){
-    top:auto;bottom:calc(36% + 29px);left:calc(50% - var(--enemy-size)/2)
+    top:auto;bottom:calc(var(--caption-bottom) + clamp(66px,17vw,80px));left:calc(50% - var(--enemy-size)/2)
+  }
+  .battle:not(.desktop,.respawning) #status{
+    --bandWidth:min(74vw,238px)
+  }
+}
+@media(orientation:portrait) and (max-height:650px),(orientation:landscape) and (max-width:539px),(orientation:landscape) and (max-height:319px){
+  .battle:not(.desktop,.respawning) #scoreMessage:not(.openingCheer){
+    font-size:11.5px;line-height:1.15
+  }
+  .battle:not(.desktop,.respawning) #scoreMessage:not(.openingCheer) img{
+    width:1.35em;height:1.35em
   }
 }
 /* Reserve the same message slot throughout a touch fight, including
    when the last timed effect expires or a tower enters the camera. */
+.battle:not(.desktop,.respawning) #status:has(#scoreMessage:not([hidden])){
+  display:flex;flex-direction:column;align-items:center
+}
+.battle:not(.desktop,.respawning) #status.rewardNotice>span{min-height:0}
+/* Team reports outlive level notices and rewards. Reserve the taller
+   of two lines or the 365×56 reward ribbon while a report is visible.
+   Keep the actual text bounds tight for health bar placement. */
+.battle:not(.desktop,.respawning) #status:has(#scoreMessage:not([hidden],.openingCheer)){
+  --primary-slot:minmax(max(2.4em,28px,calc(var(--ribbon-width,var(--bandWidth)) * 56 / 365)),auto);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--primary-slot) auto;
+  justify-items:center;align-items:start;background:none
+}
+.battle:not(.desktop,.respawning) #status:not(.rewardNotice):has(#scoreMessage:not([hidden],.openingCheer))>span,
+.battle:not(.desktop,.respawning) #status #scoreMessage:not(.openingCheer){
+  background:linear-gradient(90deg,transparent,#021631cc 20% 80%,transparent);
+  text-shadow:0 1px 3px #00152d,0 0 5px #00152d
+}
+.battle:not(.desktop,.respawning) #status.rewardNotice #scoreMessage{
+  width:max-content;max-width:45vw
+}
 @media(orientation:landscape){
   .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson),
   .battle:not(.desktop,.respawning) #announcement:not(:empty)~#status.lesson{
-    top:61%;font-size:clamp(12px,3.2dvh,16px);padding:.25em 1em
+    top:61%;font-size:clamp(12px,3.2dvh,16px);padding:0 1em
   }
   .battle:not(.desktop,.respawning) #announcement:empty~#status.lesson{
     top:calc(1% + var(--effect-size) + 5px);
@@ -4410,12 +5117,150 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   @media(max-width:539px){
     .battle:not(.desktop,.respawning) #announcement:empty~#status.lesson{top:84px}
   }
+  /* Leave room for Recall and a second line of team chat even if the
+     browser toolbar leaves less than 280px above the home indicator. */
+  @media(max-height:319px) and (min-width:540px){
+    .battle:not(.desktop,.respawning) #announcement~#status.rewardNotice{
+      top:min(61%,calc(95% - var(--b) - 54px));max-width:40%
+    }
+    .battle:not(.desktop,.respawning) #status #scoreMessage:not(.openingCheer){
+      width:max-content;max-width:42vw
+    }
+  }
+  /* The portrait arc scales with the skill sockets. Fit both lines
+     beside its outer edge, with room for the resting joystick on the left. */
+  @media(min-aspect-ratio:3/2) and (min-height:310px) and (min-width:540px){
+    .battle:not(.desktop,.respawning) #battleControls.portraitArc:where(:not(.portraitRow)) #announcement~#status:not(.lesson){
+      top:min(61%,calc(95% - var(--b) - 68px));
+      --caption-end:calc(var(--combat-end) - var(--arc-shift) - var(--arc-last) * var(--b) - var(--arc-size) / 2 - 5px);
+      --caption-width:min(23em,calc(var(--caption-end) - .24 * var(--safe-width) - 4px));
+      left:min(50%,calc(var(--caption-end) - var(--caption-width) / 2));
+      max-width:var(--caption-width);white-space:normal;text-wrap:balance;padding-inline:.3em;
+      @media(max-width:739px){
+        top:58%;line-height:1.15;
+        @media(max-width:659px) and (max-height:360px){
+          top:max(58%,calc(var(--map-bottom) + 4 * var(--button-font) + 36px))
+        }
+      }
+    }
+    .battle:not(.desktop,.respawning) #battleControls.portraitArc:where(:not(.portraitRow)) #announcement~#status.rewardNotice{
+      width:min(var(--caption-width),calc(var(--bandWidth) - 2em));padding:0
+    }
+    .battle:not(.desktop,.respawning) #battleControls.portraitArc:where(:not(.portraitRow)) #status #scoreMessage:not(.openingCheer){
+      max-width:calc(var(--caption-width) - .6em)
+    }
+  }
+  @media(min-width:540px) and (max-height:309px){
+    .battle:not(.desktop,.respawning) #battleControls #announcement~#status:not(.lesson){
+      top:min(58%,calc(95% - var(--b) - 66px));left:45%;max-width:39%;padding:0 .3em;
+      white-space:normal;line-height:1.1
+    }
+  }
+  @media(min-width:540px) and (max-width:739px) and (max-aspect-ratio:3/2){
+    .battle:not(.desktop,.respawning) #status.rewardNotice #scoreMessage:not(.openingCheer){max-width:calc(.4 * var(--safe-width))}
+    .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson){max-width:48%;white-space:normal}
+  }
+  @media(max-height:309px),(max-width:539px){
+    .battle:not(.desktop,.respawning) #battleControls:is(.stackEffects,:not(.compactScore)){
+      --warning-width:94px;
+      #announcement .teamAlert{font-size:10px;padding-inline:2px}
+      #announcement .teamAlert img{display:none}
+    }
+  }
+  /* With portraits in a row, use the second skill's left edge. Keep
+     the warning and both Quick Buy targets clear on the opposite side. */
+  .battle:not(.desktop,.respawning) #battleControls.portraitRow{
+    &.stackEffects{
+      --warning-width:91px;--caption-left:calc(.01 * var(--safe-width) + var(--warning-width) + 4px);--caption-top:146px
+    }
+    &:not(.compactScore){--caption-top:137px}
+    & #scoreMessage:not(.openingCheer){font-size:11.5px;line-height:1.15}
+    & #scoreMessage:not(.openingCheer) img{width:1.35em;height:1.35em}
+    & #announcement~#status:not(.lesson){
+      --caption-end:calc(var(--combat-end) - var(--second-reach) * var(--b) - 3px);
+      --caption-start:var(--caption-left,calc(.01 * var(--safe-width) + 138px));
+      --caption-width:min(.45 * var(--safe-width),calc(var(--caption-end) - var(--caption-start)));
+      --ribbon-width:min(var(--caption-width),var(--bandWidth));
+      max-width:var(--caption-width);width:var(--caption-width);padding:0;
+      left:clamp(calc(var(--caption-start) + var(--caption-width) / 2),50%,calc(var(--caption-end) - var(--caption-width) / 2));
+      white-space:normal;text-wrap:balance;line-height:1.1;
+      top:max(var(--caption-top,0px),min(58%,calc(95% - 1.1 * var(--b) - 62px)))
+    }
+    & #status.rewardNotice>span{max-width:var(--bandWidth);margin-inline:auto}
+    & #status #scoreMessage:not(.openingCheer){
+      max-width:100%
+    }
+  }
+  .battle:not(.desktop,.respawning) #battleControls.compactScore{
+    & #announcement~#status:not(.lesson){
+      font-size:11px
+    }
+    & #status #scoreMessage:not(.openingCheer){
+      font-size:11px;line-height:1.1
+    }
+  }
+  @media(max-width:349px),(max-height:279px){
+    .battle:not(.desktop,.respawning) #battleControls.portraitRow #announcement~#status:not(.lesson),
+    .battle:not(.desktop,.respawning) #battleControls.portraitRow #status #scoreMessage:not(.openingCheer){
+      font-size:10px;line-height:1.02
+    }
+  }
+  /* Cutouts can leave much less space than the viewport width suggests.
+     Keep the title and payout on separate lines as the banner shrinks. */
+  .battle:not(.desktop,.respawning) #status.rewardNotice{container-type:inline-size}
+  @container (width < 190px){
+    .battle:not(.desktop,.respawning) #status.rewardNotice>span{
+      grid-template-columns:15% 1fr 15%;grid-template-rows:auto auto;font-size:11px;aspect-ratio:auto;
+      background:linear-gradient(90deg,transparent,#051a34cc 18% 82%,transparent);padding:2px
+    }
+  }
+  @container (width < 116px){
+    .battle:not(.desktop,.respawning) #battleControls #status.rewardNotice>span{
+      font-size:10px;padding:1px 0;line-height:1
+    }
+  }
+  @container (width < 165px){
+    .battle:not(.desktop,.respawning) #status.rewardNotice>span{grid-template-columns:auto}
+    .battle:not(.desktop,.respawning) #status.rewardNotice>span small{grid-column:1}
+    .battle:not(.desktop,.respawning) #status.rewardNotice>span i{display:none}
+  }
 }
 @media(orientation:portrait){
+  /* The utility row starts 3.5 button widths above the lower 7% inset. */
+  .battle:not(.desktop){--caption-bottom:max(36%,calc(7% + 3.5 * var(--b) + 6px))}
+  .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson){
+    font-size:clamp(12px,3.35vw,16px);top:auto;bottom:var(--caption-bottom);left:calc(50% - var(--enemy-size)/2);max-width:calc(96% - var(--enemy-size))
+  }
   .battle:not(.desktop,.respawning) #announcement~#status:not(.lesson,.rewardNotice){
-    top:auto;bottom:36%;padding:.25em 1em;font-size:clamp(12px,3.35vw,16px);
-    left:calc(50% - var(--enemy-size)/2);width:max-content;max-width:calc(96% - var(--enemy-size));
-    white-space:normal;text-wrap:balance
+    padding:0 1em;width:max-content;white-space:normal;text-wrap:balance
+  }
+  /* The primary message stays next to the controls. Grow the stack up
+     when a teammate shares a report, including during a gold reward. */
+  .battle:not(.desktop,.respawning) #status:has(#scoreMessage.openingCheer){flex-direction:column-reverse}
+  .battle:not(.desktop,.respawning) #status:has(#scoreMessage:not([hidden],.openingCheer)){
+    grid-template-rows:auto var(--primary-slot);align-items:end
+  }
+  .battle:not(.desktop,.respawning) #status #scoreMessage:not(.openingCheer){
+    order:-1;width:max-content;font-size:clamp(11.5px,3.18vw,15.2px);text-wrap:balance;
+    max-width:calc(.96 * var(--safe-width) - var(--enemy-size))
+  }
+}
+/* Keep a column free for Cancel before a drag starts. If the toolbar
+   exposes an earlier, wider layout, respect the held circle as well. */
+@media(orientation:portrait) and (max-height:650px),(orientation:portrait) and (max-width:600px) and (min-aspect-ratio:3/4){
+  .battle:not(.desktop,.respawning) #battleControls #announcement~#status:not(.lesson){
+    --column:min(.56 * var(--safe-width),
+      .98 * var(--safe-width) - var(--cancel-center) - .65 * var(--cancel-size) - 4px,
+      var(--aim-room,100vw) - .02 * var(--safe-width));
+    left:calc(2% + var(--column)/2);width:var(--column);max-width:var(--column);padding-inline:0;
+    --primary-slot:minmax(max(32px,2.2em),auto);line-height:1.1;
+    & #scoreMessage:not(.openingCheer){max-width:100%}
+    &.rewardNotice>span{
+      font-size:11px;aspect-ratio:auto;grid-template-columns:auto;grid-template-rows:auto auto;
+      padding:2px;background:linear-gradient(90deg,transparent,#051a34cc 18% 82%,transparent)
+    }
+    &.rewardNotice>span small{grid-column:1}
+    &.rewardNotice>span i{display:none}
   }
 }
 @media(orientation:portrait) and (max-width:480px){

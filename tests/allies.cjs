@@ -4,8 +4,9 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launchChrome()
   try{
-    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[568,320,true],[740,320,true],[844,390,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+    for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[480,320,true],
+      [568,320,true],[690,320,true],[740,320,true],[766,320,true],[844,390,true],[1194,834,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch,isMobile:hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -70,17 +71,65 @@ async function run(){
       await p.evaluate(()=>{game.heroes[1].x=70})
       assert.equal(await p.evaluate(()=>game.input.camera.x),70)
       assert.match(await p.textContent('#allies .watching span'),/Ult ready/)
+      assert.equal(await p.isVisible('#allyPeek'),hasTouch)
+      assert.equal(await p.isVisible('#allies .watching span'),!hasTouch)
       if(hasTouch)await touch('touchEnd',[])
       else await p.keyboard.up('7')
       await p.waitForFunction(()=>!game.input.camera)
       if(hasTouch){
+        await p.evaluate(()=>{
+          game.settings.avatarGold=true
+          game.settings.autoBuy=false
+          Object.assign(game.player,{gold:575,preorder:1124})
+          game.scoreMessage={text:'Keep fighting! We can turn this around.',until:game.time+20}
+          game.notice('Shadow Overlord and Dark Tyrant have arrived')
+          game.defenses.find(d=>!d.team&&d.tier===3).underAttackUntil=game.time+20
+        })
+        await p.waitForSelector('#defendAlert')
+        await p.waitForSelector('#scoreMessage')
+        await p.waitForSelector('#quickAlt.ordered')
+        const checkPeek=()=>p.locator('#allyPeek').evaluate(peek=>{
+          const a=peek.getBoundingClientRect()
+          const selectors='#allies,#score,#pause,#mini,#quick,#quickAlt,#shop,#stick,#combat button,#buffs span,#defendAlert,#status>span,#scoreMessage'
+          const issues=[...document.querySelectorAll(selectors)].filter(el=>{
+            const r=el.getBoundingClientRect()
+            return r.width&&r.height&&a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom
+          }).map(el=>el.id||el.className||el.parentNode.id)
+          if(!a.width||a.left<0||a.right>innerWidth||a.top<0||a.bottom>innerHeight||peek.scrollWidth>peek.clientWidth+1)
+            issues.push('bounds')
+          return issues
+        })
         const stick=await center(p.locator('#stick'))
         const direction={...stick,x:stick.x+17,id:1}
         await touch('touchStart',[direction])
         await touch('touchStart',[direction,{...at,id:2}])
         await p.waitForFunction(()=>game.input.camera===game.heroes[1]&&game.input.move.x>.9)
+        assert.deepEqual(await checkPeek(),[],width+' teammate details')
+        const home=await p.locator('#allyPeek').boundingBox()
+        await p.evaluate(()=>{
+          const u=game.heroes[1]
+          u.hp=u.max*.1
+          u.cd[2]=game.time+45
+        })
+        await p.waitForSelector('#allyPeek.low-health')
+        assert.match(await p.textContent('#allyPeek small'),/Ult \d+s/)
+        assert.deepEqual(await p.locator('#allyPeek').boundingBox(),home)
+        await p.evaluate(()=>{
+          const s=document.documentElement.style
+          s.setProperty('--safe-insets','8px 16px 16px 16px')
+          s.setProperty('--safe-height','calc(100dvh - 24px)')
+          s.setProperty('--safe-width','calc(100vw - 32px)')
+        })
+        assert.deepEqual(await checkPeek(),[],width+' inset teammate details')
         await touch('touchCancel',[])
         await p.waitForFunction(()=>!game.input.camera&&!game.input.move.x)
+        assert.ok(await p.isHidden('#allyPeek'))
+        await p.evaluate(()=>{
+          for(const prop of ['--safe-insets','--safe-height','--safe-width'])document.documentElement.style.removeProperty(prop)
+          game.heroes[1].cd[2]=0
+          game.defenses.find(d=>!d.team&&d.tier===3).underAttackUntil=0
+          game.scoreMessage=null
+        })
       }else{
         await p.keyboard.down('8')
         await p.keyboard.down('9')

@@ -8,7 +8,7 @@ import {midOrder,midSpacing} from './bot-mid.js'
 import {laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
-import {directionTarget,skillIndicator,lockRange,matchesAttackMode,targetable,enemyDistance} from './targeting.js'
+import {directionTarget,skillIndicator,lockRange,matchesAttackMode,auxiliaryMode,allowsSwing,targetable,enemyDistance} from './targeting.js'
 import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,attackBuffer,basicReady,fortifyStructure} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {firstDew,collectDew} from './dew.js'
@@ -101,7 +101,7 @@ import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
-import {reach,shape,indicatorSlot} from './aim.js'
+import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
 import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {brush,concealed,exposeAttack} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
@@ -345,10 +345,13 @@ export class Match{
     }
     endRecall(u)
     u.recoveryReady=advanceTime(t,recoveryCooldown)
-    u.recoverUntil=advanceTime(t,5)
+    // Compare against the same tick-aligned deadline after each delay.
+    // Adding five seconds again can differ by one floating-point step.
+    const until=advanceTime(t,5)
+    u.recoverUntil=until
     this.cue(u,'recovery')
     for(let i=0;i<5;i++)this.later(u,i,()=>{
-      if(!u.recoverUntil||u.recoverUntil!==t+5)return
+      if(u.recoverUntil!==until)return
       restore(this,u,u.max*.03)
       u.mana=Math.min(u.maxMana,u.mana+u.maxMana*.03)
       this.healingPulse(u,'recovery',1.6)
@@ -483,16 +486,17 @@ export class Match{
     }
     return best
   }
-  lockHero(e){return this.lockTarget(e,false)}
+  lockHero(e){return this.lockTarget(e,'portrait')}
   // The avatar tutorial distinguishes a tap (one basic attack) from a
   // skill drag. A cycle or a precision lock alone is not a new attack.
-  tapPortrait(target){
-    if(!target)return false
+  tapPortrait(target){return this.tapHero(target,'portrait')}
+  tapHero(target,source){
+    if(!target?.hero||source==='bar'&&!this.settings.tapHealthBars)return false
     if(this.lockedHero()===target){
       this.lockHero(null)
       return false
     }
-    if(!this.lockHero(target))return false
+    if(!this.lockTarget(target,source))return false
     const {player:u,input,time:t}=this
     if(input.preview||input.precision||input.bufferedSkill||u.recall||u.teleport||
        dist(u,target)>this.attackReach()||basicDeadline(u)>t+attackBuffer)return false
@@ -506,11 +510,16 @@ export class Match{
     const input=this.input
     input.bufferedAttack={target,life:target.life,lock:input.lock,mode,until:this.time+attackBuffer+dt}
   }
-  lockTarget(e,precise=true){
-    if(e&&!(precise?this.lockable(e):this.portraitVisible(e)))return false
+  canLock(e,source,hidden){
+    if(source==='portrait')return this.portraitVisible(e,hidden)
+    if(source==='bar'&&(!this.settings.tapHealthBars||!e?.hero))return false
+    return this.lockable(e,hidden)
+  }
+  lockTarget(e,source='precise'){
+    if(e&&!this.canLock(e,source))return false
     this.input.autoTarget=null
     if(e||this.input.lock)this.input.bufferedAttack=null
-    this.input.lock=e?{target:e,life:e.life,precise}:null
+    this.input.lock=e?{target:e,life:e.life,source}:null
     if(e&&this.input.order?.target)this.input.order=null
     return true
   }
@@ -518,7 +527,7 @@ export class Match{
     const lock=this.input.lock
     if(!lock)return null
     const {target}=lock
-    if(lock.life===target.life&&(lock.precise?this.lockable(target,hidden):this.portraitVisible(target,hidden)))return target
+    if(lock.life===target.life&&this.canLock(target,lock.source,hidden))return target
     this.input.lock=null
     return null
   }
@@ -598,14 +607,16 @@ export class Match{
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
     if(input.autoTarget&&(pressed||moving||input.attack&&input.attackMode!=='basic'))input.autoTarget=null
-    if(input.precision){
+    // Let a second finger use Last Hit or Tower while aiming. Keep its
+    // reservation after release without enabling chase or idle attacks.
+    if(input.precision&&!auxiliaryMode(input.attack?input.attackMode:buffer?.mode)){
       if(moving){input.order=null;this.walk(u,input.move,dt)}
       return
     }
     if(moving||input.attack)input.order=null
     if(input.order)return this.followOrder(dt)
     const range=attackRange(u,t)
-    const gap=this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
+    const gap=input.precision?0:this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
     const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
       !input.lock&&!input.aiming&&!input.preview&&!u.recall
     // Resolve the stick and Attack before moving. Walking twice in a tick
@@ -630,7 +641,7 @@ export class Match{
     if(moving)this.walk(u,input.move,dt)
     // Only a new press can reserve a swing. A held button continues to
     // use normal targeting, and releasing it never schedules another hit.
-    if(buffer&&!pressed&&(!input.attack||input.attackMode===buffer.mode)&&
+    if(buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
        !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&
        buffer.until>=t&&(buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&
        dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
@@ -671,7 +682,7 @@ export class Match{
       if(input.focus)this.walkTo(u,input.focus,dt,false,range)
       return
     }
-    if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||u.recall||
+    if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||input.precision||u.recall||
        u.traceUntil>t||u.hiddenUntil>t||u.fade>t||brush(u)||!basicReady(u,t))return
     input.focus=this.attackTarget(range,true)
     if(input.focus)this.attack(u,input.focus)
@@ -693,7 +704,7 @@ export class Match{
   }
   attackTarget(r=attackRange(this.player,this.time),automatic=false){
     const u=this.player,{hover,attackMode}=this.input
-    if(!automatic&&(attackMode==='tower'||attackMode==='minion'))return this.auxiliaryTarget(attackMode,r,0)
+    if(!automatic&&auxiliaryMode(attackMode))return this.auxiliaryTarget(attackMode,r,0)
     const heroesOnly=!automatic&&attackMode==='hero'
     const locked=heroesOnly?this.lockedHero():this.lockedTarget()
     if(locked){
@@ -1271,22 +1282,22 @@ export class Match{
       case 'smite':{
         const target=smiteTarget(this,u,aim)
         if(!target){
-          if(u===this.player)this.notice(u.jungle?'No target in range':'No monster or minion in range')
+          if(u===this.player)this.notice(aim?.smiteUnit?'Target unavailable':u.jungle?'No target in range':'No monster or minion in range')
           return false
         }
         this.effect('smite',target,target,'#fff199',51/60,2)
         exposeAttack(this,u,target)
         this.hurt(u,target,smiteDamage(u,target),false,true,false,u.jungle?'Smite Aura':'Smite')
         if(target.hero){
-          u.smiteSpeed=t+skill.duration
-          if(alive(target)&&!(target.indomitable>t))target.smiteSlow=t+skill.duration*controlDuration(target,t)
-        }else if(alive(target)&&!target.boss)disable(this,u,target,t+1)
+          u.smiteSpeed=advanceTime(t,skill.duration)
+          if(alive(target)&&!(target.indomitable>t))target.smiteSlow=advanceTime(t,skill.duration*controlDuration(target,t))
+        }else if(alive(target)&&!target.boss)disable(this,u,target,advanceTime(t,1))
         break
       }
       case 'heal':
         for(const v of healTargets(this,u)){
           restore(this,v,.15*v.max,u)
-          v.healSpeed=t+2
+          v.healSpeed=advanceTime(t,2)
           this.healingPulse(v,'heal',2)
         }
         break
@@ -1307,7 +1318,7 @@ export class Match{
       }
       case 'sprint':
         clearSlows(u)
-        u.sprintUntil=t+skill.duration
+        u.sprintUntil=advanceTime(t,skill.duration)
         this.effect('ring',u,u,'#ffbf68',.35,2).buffSpell=key
         break
       case 'stun':{
@@ -1315,8 +1326,8 @@ export class Match{
         for(const v of cast){
           exposeAttack(this,u,v)
           const duration=controlDuration(v,t)
-          disable(this,u,v,t+.75*duration,'stun',cast)
-          v.slow=Math.max(v.slow,t+duration)
+          disable(this,u,v,advanceTime(t,.75*duration),'stun',cast)
+          v.slow=Math.max(v.slow,advanceTime(t,duration))
           endRecall(v)
           cancelPortal(this,v)
         }
@@ -1324,16 +1335,16 @@ export class Match{
         break
       }
       case 'frenzy':
-        u.rageUntil=t+skill.duration
+        u.rageUntil=advanceTime(t,skill.duration)
         this.effect('ring',u,u,'#ff7653',.35,2).buffSpell=key
         break
       case 'intimidate':
-        u.guardUntil=t+4
+        u.guardUntil=advanceTime(t,4)
         for(const v of areaTargets(this,u)){
           exposeAttack(this,u,v)
           v.weakness=v.intimidatedUntil>t?.125:.25
-          v.intimidatedUntil=t+5
-          v.weakenedUntil=t+4
+          v.intimidatedUntil=advanceTime(t,5)
+          v.weakenedUntil=advanceTime(t,4)
         }
         this.effect('ring',u,u,'#acaaff',26/30,skill.radius).areaSpell=key
         break
@@ -1344,25 +1355,27 @@ export class Match{
           return false
         }
         const duration=disruptDuration(this,u,d)
-        d.disruptUntil=t+90
+        d.disruptUntil=advanceTime(t,90)
         if(d.team===u.team){
           fortifyStructure(d,t,duration)
         }else{
           exposeAttack(this,u,d)
-          d.stun=Math.max(d.stun,t)+duration
+          d.stun=advanceTime(Math.max(d.stun,t),duration)
           d.disabledBySpellUntil=d.stun
         }
         break
       }
-      case 'cleanse':
+      case 'cleanse':{
+        const until=advanceTime(t,skill.duration)
         clearDread(u)
         u.bomb?.explode()
         clearSlows(u)
         clearControl(u)
         Object.assign(u,{weakenedUntil:0,pitWeakness:0,pitSunder:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
-          purifyUntil:t+skill.duration,indomitable:Math.max(u.indomitable||0,t+skill.duration)})
+          purifyUntil:until,indomitable:Math.max(u.indomitable||0,until)})
         this.effect('ring',u,u,'#abedff',.5,3).buffSpell=key
         break
+      }
       default:return false
     }
     endRecall(u)
@@ -1403,17 +1416,16 @@ export class Match{
   }
   // Resolve from the original gesture. A stationary hold has no explicit
   // aim, even while its indicator follows a moving enemy.
-  resolveCast(u,i,aim=null,portrait=null,selection=null){
+  resolveCast(u,i,aim=null,portrait=null,selection=null,move=this.input.move){
     const t=this.time,id=u.hero.id
     if(portrait&&(u!==this.player||!this.portraitVisible(portrait)))return {error:'Target unavailable'}
     if(u===this.player&&!aim&&!portrait&&this.settings.dashAim==='move'&&directionalDash(u,i,t)){
-      const move=this.input.move
       if(move.x||move.y)aim=unit(move.x,move.y)
     }
     const chosen=u===this.player?(portrait||this.lockedHero()):null
     const switchable=indicatorSlot(id)===i
-    const direct=switchable||(id===129||id===166)&&i===2
-    const useLock=chosen&&direct&&(portrait||!aim||id!==166&&id!==129)
+    const leap=targetedLeap(id,i),direct=switchable||leap
+    const useLock=chosen&&direct&&(portrait||!aim||!leap)
     if(useLock&&(dist(u,chosen)>shape(u.hero,i).reach||chosen.invulnerable>t)){
       return {error:'Target unavailable'}
     }
@@ -1428,11 +1440,14 @@ export class Match{
     const spec=id===538&&i===2?ultimateShape(u,t):shape(u.hero,i)
     // A highlighted drag, its queued cast and the subsequent approach
     // refer to one enemy life. A new occupant cannot inherit the cast.
-    if(selection&&(!switchable||u!==this.player||i!==selection.skill||chosen||
+    if(selection&&(!direct||u!==this.player||i!==selection.skill||useLock||
         !selection.target||selection.life!==selection.target.life))return {error:'Target unavailable'}
-    if(selection&&!aim){
+    // A leap follows its marked victim within reach. Only the original
+    // pick or a fresh gesture should rank enemies by distance to the cursor.
+    if(selection&&(!aim||leap)){
       target=selection.target
-      if(!this.canFocus(target)||target.invulnerable>t||dist(u,target)>spec.reach)return {error:'Target unavailable'}
+      if(!this.canFocus(target)||target.invulnerable>t||dist(u,target)>spec.reach||
+         buildings(target)||(id===166||id===174)&&!target.hero)return {error:'Target unavailable'}
       aim=dir(u,target)
     }
     else if(lockedAim&&!hearts)target=chosen
@@ -1470,7 +1485,7 @@ export class Match{
     }
     if(u===this.player&&spec.snap&&!aim&&!target){
       if(this.settings.noTarget==='cancel')return {error:'No enemy in range'}
-      const {x,y}=this.input.move
+      const {x,y}=move
       if(x||y)aim=unit(x,y)
     }
     const v=aim||(target?dir(origin,target):u.face)
@@ -1478,7 +1493,7 @@ export class Match{
     const range=spec.fixed?spec.reach:aim&&spec.kind==='area'?reach(spec,aim):!aim&&target?Math.min(limit,dist(origin,target)):limit
     return {aim,target,v,range,indicator}
   }
-  cast(u,i,aim=null,portrait=null,selection=null){
+  cast(u,i,aim=null,portrait=null,selection=null,move=this.input.move){
     const t=this.time
     const id=u.hero.id
     if(u.teleport||u.moonUntil>t)return false
@@ -1496,7 +1511,7 @@ export class Match{
     }
     const bonusCast=this.canRecast(u,i)
     if(u.cd[i]>t&&!bonusCast)return false
-    const result=this.resolveCast(u,i,aim,portrait,selection)
+    const result=this.resolveCast(u,i,aim,portrait,selection,move)
     if(result.error){
       if(u===this.player)this.notice(result.error)
       return false

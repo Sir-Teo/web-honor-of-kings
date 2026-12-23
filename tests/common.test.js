@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match,dist} from '../web/game.js'
 import {commonSummary} from '../web/skill-details.js'
-import {equippedSpell,executeMarker,flashLanding,disruptHint,areaTargets} from '../web/common.js'
+import {beginTeleport,cancelTeleport} from '../web/portal.js'
+import {smitePreview,equippedSpell,executeMarker,flashLanding,disruptHint,areaTargets} from '../web/common.js'
 import {open} from '../web/nav.js'
 
 test('Flash moves along aim to open ground, cancels recall and respects cooldown',()=>{
@@ -34,6 +35,29 @@ test('Smite ignores heroes, prefers monsters, and costs nothing without targets'
   c.returning=true
   assert.ok(g.useCommon(p))
   assert.equal(m.hp,0)
+})
+test('Smite skips a protected minion until the last Teleport ends',()=>{
+  const g=new Match(heroes[4]),p=g.player
+  Object.assign(p,{x:50,y:50,common:'smite'})
+  const m=g.add(1,'minion',{x:51,y:50},500,10,3)
+  const [one,two]=g.heroes.slice(5)
+  for(const u of [one,two])assert.ok(beginTeleport(g,u,m,50))
+  assert.equal(m.teleportGuards,2)
+  assert.equal(smitePreview(g,p),null)
+  assert.equal(g.useCommon(p),false)
+  assert.ok(!m.stun)
+  cancelTeleport(one)
+  assert.equal(smitePreview(g,p),null)
+  const other=g.add(1,'minion',{x:53,y:50},500,10,3)
+  assert.equal(smitePreview(g,p).target,other)
+  assert.equal(g.useCommon(p,{smiteUnit:m}),false)
+  assert.equal(p.commonReady,0)
+  cancelTeleport(two)
+  m.immune=5 // Physical immunity still allows true damage.
+  assert.equal(smitePreview(g,p).target,m)
+  assert.ok(g.useCommon(p))
+  assert.equal(m.hp,0)
+  assert.equal(other.hp,500)
 })
 test('Heal restores health and grants movement to nearby living allies only',()=>{
   const g=new Match(heroes[3]),[p,a,b,c,,enemy]=g.heroes
@@ -201,6 +225,46 @@ test('Disrupt scales with match time, repeated casts add one second and allies f
   assert.ok(d.hp<d.max)
 })
 
+test('Disrupt regains full strength on its first ready tick for either team',()=>{
+  for(const team of [0,1]){
+    const {g,p}=arena('disrupt')
+    const d=g.defenses.find(v=>v.team===team&&v.tier===3)
+    Object.assign(p,{x:d.x,y:d.y})
+    for(let phase=0;phase<30;phase++){
+      const start=124*30+phase,ready=start+90*30
+      p.commonReady=d.disruptUntil=d.stun=d.fortifiedUntil=0
+      g.time=start/30
+      assert.ok(g.useCommon(p))
+      g.time=(ready-1)/30
+      assert.equal(g.useCommon(p),false)
+      assert.match(disruptHint(g,p),/1s$/)
+      g.time=ready/30
+      assert.equal(disruptHint(g,p),team?'Disable enemy tower · 2s':'Fortify allied tower · 4s')
+      assert.ok(g.useCommon(p))
+      assert.equal(team?d.stun:d.fortifiedUntil,(ready+(team?60:120))/30)
+    }
+  }
+})
+
+test('common effects end on the advertised tick across clock boundaries',()=>{
+  for(const [common,key,seconds] of [['heal','healSpeed',2],['cleanse','purifyUntil',1.5],
+    ['sprint','sprintUntil',10],['frenzy','rageUntil',7],['intimidate','guardUntil',4]]){
+    const {g,p,e}=arena(common)
+    for(let phase=0;phase<30;phase++){
+      const start=127*30+phase
+      g.time=start/30
+      p.commonReady=0
+      assert.ok(g.useCommon(p))
+      assert.equal(p[key],(start+seconds*30)/30,key)
+      if(common==='cleanse')assert.equal(p.indomitable,p[key])
+      if(common==='intimidate'){
+        assert.equal(e.weakenedUntil,p[key])
+        assert.equal(e.intimidatedUntil,(start+150)/30)
+      }
+    }
+  }
+})
+
 test('Fortify speeds up only the portion of a pending shot covered by the buff',()=>{
   for(const kind of ['base','tower']){
     const {g,p,e}=arena('disrupt')
@@ -294,8 +358,7 @@ test('area previews respect vision without giving invisible enemies immunity',()
   }
 })
 
-test('Smite preview follows aim, boss penalties, cooldown and visibility',async()=>{
-  const {smitePreview}=await import('../web/common.js')
+test('Smite preview follows aim, boss penalties, cooldown and visibility',()=>{
   const g=new Match(heroes[0]),p=g.player,b=g.bosses[0],c=g.camps[0]
   Object.assign(p,{x:50,y:50,common:'smite',level:1,primalUntil:20})
   Object.assign(b,{x:55,y:50,hp:601,invulnerable:0})
@@ -310,4 +373,10 @@ test('Smite preview follows aim, boss penalties, cooldown and visibility',async(
   p.commonReady=0
   g.concealed=()=>true
   assert.equal(smitePreview(g,p,aim),null)
+  assert.equal(g.useCommon(p,{smiteUnit:b}),false)
+  assert.equal(p.commonReady,0)
+  // Blind directional casts can still connect without revealing a target.
+  assert.ok(g.useCommon(p,aim))
+  assert.equal(b.hp,0)
+  assert.equal(c.hp,1200)
 })

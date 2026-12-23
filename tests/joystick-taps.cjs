@@ -40,18 +40,36 @@ async function run(){
       await p.tap('.confirm button')
       await p.waitForFunction(()=>window.game)
       const stick=await center('#stick',1),move={...stick,x:stick.x+32}
+      const toolbar=async expanded=>{
+        await p.setViewportSize({width,height:height+(expanded?64:0)})
+        await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+      }
+      const heldBox=async(selector,box)=>{
+        const now=await p.locator(selector).boundingBox()
+        for(const key of ['x','y','width','height'])assert.ok(Math.abs(now[key]-box[key])<.1,
+          selector+' changed '+key+' under the finger')
+      }
       await touch('touchStart',stick)
       await touch('touchMove',move)
       const tap=async selector=>{
+        const box=await p.locator(selector).boundingBox()
         const point=await center(selector)
+        point.x+=box.width*.4
         await touch('touchStart',move,point)
+        await toolbar(true)
+        await heldBox(selector,box)
         await touch('touchEnd',point)
+        assert.ok(await p.locator(selector).evaluate(el=>!el.style.position))
+        await toolbar(false)
       }
-      for(const selector of ['#recovery','#shadow','#recall','#common']){
+      for(const back of [false,true])for(const selector of ['#recovery','#shadow','#recall','#common']){
         const point=await center(selector),away={id:2,x:width/2,y:height/2}
         await touch('touchStart',move,point)
+        if(back)await toolbar(true)
         await touch('touchMove',move,away)
-        await touch('touchEnd',away)
+        if(back)await touch('touchMove',move,point)
+        await touch('touchEnd',back?point:away)
+        if(back)await toolbar(false)
       }
       assert.deepEqual(await p.evaluate(()=>actions),[])
       await p.evaluate(()=>game.settings.holdSkillInfo=true)
@@ -59,8 +77,10 @@ async function run(){
         const point=await center(selector)
         await touch('touchStart',move,point)
         await p.waitForSelector('#skillTip')
+        await toolbar(true)
         await touch('touchEnd',point)
         await p.waitForSelector('#skillTip',{state:'hidden'})
+        await toolbar(false)
       }
       assert.deepEqual(await p.evaluate(()=>actions),[])
       await p.evaluate(enabled=>game.settings.holdSkillInfo=enabled,width===360)
@@ -73,6 +93,18 @@ async function run(){
         game.player.shadowReady>game.time&&game.player.recall>game.time))
       assert.ok(await p.isVisible('#portalMap'))
       await touch('touchEnd')
+      await p.tap('#portalMap button')
+      // A primary lift may get a native click after the buttons move.
+      // Verify a single activation even when another control moves underneath.
+      await p.evaluate(()=>{actions.length=0;game.settings.holdSkillInfo=false})
+      for(const selector of ['#shadow','#recovery','#common']){
+        const point=await center(selector,1)
+        await touch('touchStart',point)
+        await toolbar(true)
+        await touch('touchEnd')
+        await toolbar(false)
+      }
+      assert.deepEqual(await p.evaluate(()=>actions),['shadow','recovery','common'])
       assert.deepEqual(errors,[])
       await p.close()
     }

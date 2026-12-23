@@ -1,3 +1,4 @@
+import {firstOutside} from './pointer-samples.js'
 import {skillIcon} from './heroes.js'
 import {commonSkills} from './common.js'
 import {attackButton,buttonWidth} from './attack-buttons.js'
@@ -6,9 +7,58 @@ import {skillAnchors} from './assets/skill-anchors.js'
 import {movementWheel} from './assets/joystick.js'
 export {stickMarkup} from './joystick.js'
 
+export function holdControl(el,{left,top,width,height}){
+  Object.assign(el.style,{position:'fixed',left:left+'px',top:top+'px',right:'auto',bottom:'auto',
+    width:width+'px',height:height+'px',translate:'none'})
+}
+export function releaseControl(el){
+  if(!el.style.position)return
+  for(const key of ['position','left','top','right','bottom','width','height','translate'])
+    el.style.removeProperty(key)
+  el.dispatchEvent(new Event('hudrelease',{bubbles:true}))
+}
+
+// Scouting and dragging a quick signal can use the same map at once.
+// Keep its coordinate system until the last of those fingers lifts.
+export function minimapLayout(mini){
+  const hud=mini.parentElement,owners=new Set()
+  let box
+  function hold(id){
+    owners.add(id)
+    box??=mini.getBoundingClientRect()
+  }
+  function pin(){
+    if(!box)return
+    const {left,top}=hud.getBoundingClientRect()
+    if(!mini.style.position)holdControl(mini,box)
+    // Keep the signal button and shop alongside the pinned map.
+    hud.style.setProperty('--map-right',box.right-left+'px')
+    hud.style.setProperty('--map-bottom',box.bottom-top+'px')
+  }
+  function release(id){
+    if(!owners.delete(id)||owners.size)return
+    box=null
+    releaseControl(mini)
+    hud.style.removeProperty('--map-right')
+    hud.style.removeProperty('--map-bottom')
+  }
+  return {hold,pin,release,get box(){return box}}
+}
+
 // Retain the responsive margins around Attack. Place the three skill
 // centers relative to it in units of the APK's 95 point skill socket.
 const {diameter,attack,skills}=skillAnchors
+// Use the actual space between the cutouts for both the editor and
+// the match. The utility row ends at the left edge of the first skill.
+const firstReach=1.25+(attack[0]-skills[0].center[0])/diameter
+export function fitTouchWidth(hud,width){
+  hud.style.setProperty('--first-reach',firstReach)
+  hud.classList.toggle('narrowHud',width<580)
+  hud.classList.toggle('portraitRow',width<540)
+  hud.classList.toggle('compactScore',width<466)
+  hud.classList.toggle('stackEffects',width<390)
+}
+
 const {size,face,offset,radii}=skillLearn
 export const learnRadius=size/(2*diameter)
 const learnStyle=[
@@ -25,43 +75,161 @@ const anchors=skills.map(({center,learn})=>
   `--skill-x:${(attack[0]-center[0])/diameter};--skill-y:${(center[1]-attack[1])/diameter};`+
   `--learn-x:${-learn[0]/diameter};--learn-y:${learn[1]/diameter}`)
 
-// While another finger steers, only the first contact gets a native click.
-// Touch capture can deliver a release even after sliding off the control.
-export function secondaryTap(e){
-  if(e.type!=='pointerup'||e.pointerType!=='touch'||e.isPrimary)return
-  const button=e.currentTarget
-  if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
-}
-
 // These controls normally rely on native clicks, which touch browsers
 // omit while the first finger is still down. Keep the original element
 // through release, even if a live price update replaces a shop row.
 const tapControls=[
-  '#shop','#portal','#portalMap button','#portalMap canvas',
+  '#shop','#summon button','#portal','#portalMap button','#portalMap canvas',
   '#signalMap header button','#signalMap canvas','#vote button',
   '#training','#comboHud','#deathRecap','#spectate','#watchNext',
   'dialog[open] .equipment button','dialog.shopPresets[open] button','dialog[open] #resume'
 ].join(',')
-export function bindBattleTaps(signal){
+export function bindBattleTaps(signal,root,dialog){
   const presses=new Map(),options={capture:true,signal}
+  // App switches need not send pointercancel. Reset captured controls
+  // immediately, even when the browser never delivers the final lift.
+  const contacts=new Map(),interrupted=new Map()
+  let pendingClick=null,nativePress=null
+  // The toolbar can move a button by more than its diameter between
+  // touch-down and lift. Only write fixed coordinates if the layout changes.
+  // Quick Buy shares one panel, even when both offers are held.
+  const anchors=new Map()
+  function holdTap(e){
+    if(e.pointerType==='mouse'||root.classList.contains('desktop'))return
+    const button=e.currentTarget
+    const el=button.parentElement?.id==='purchaseArea'?button.parentElement:button
+    let anchor=anchors.get(el)
+    if(!anchor){
+      anchor={box:el.getBoundingClientRect(),owners:new Set()}
+      anchors.set(el,anchor)
+    }
+    anchor.owners.add(e.pointerId)
+  }
+  function pinTaps(){
+    for(const [el,{box}] of anchors)if(!el.style.position){
+      holdControl(el,box)
+      // Another upgrade can reflow directly over the original plus.
+      el.style.zIndex='2'
+    }
+  }
+  function tracksTap(id){
+    if(presses.has(id))return true
+    for(const {owners} of anchors.values())if(owners.has(id))return true
+    return false
+  }
+  function unpin(el){
+    if(el.style.position){
+      releaseControl(el)
+      el.style.removeProperty('z-index')
+    }
+    anchors.delete(el)
+  }
+  function releaseTap(e){
+    for(const [el,{owners}] of anchors){
+      if(owners.delete(e.pointerId)&&!owners.size)unpin(el)
+    }
+  }
+  // Shadow and Teleport decide between inspection and activation at
+  // the button. A native click can hit a different target after unpinning.
+  function finishTap(e,consumed){
+    const el=e.currentTarget
+    const pinned=anchors.has(el)&&!!el.style.position
+    if(pinned&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
+    const activate=!consumed&&(pinned||!e.isPrimary&&e.pointerType==='touch')&&
+      el.contains(document.elementFromPoint(e.clientX,e.clientY))
+    releaseTap(e)
+    if(activate)el.click()
+  }
+  function interruptTouches(){
+    presses.clear()
+    for(const el of anchors.keys())unpin(el)
+    for(const [id,down] of contacts){
+      down.target.dispatchEvent(new PointerEvent('pointercancel',{
+        bubbles:true,pointerId:id,pointerType:down.pointerType,isPrimary:down.isPrimary
+      }))
+      interrupted.set(id,down.pointerType)
+    }
+    contacts.clear()
+  }
+  window.addEventListener('pointercancel',e=>{
+    if(nativePress?.id===e.pointerId)nativePress=null
+    contacts.delete(e.pointerId)
+    interrupted.delete(e.pointerId)
+  },options)
+  window.addEventListener('pointerup',e=>{
+    contacts.delete(e.pointerId)
+    if(!interrupted.delete(e.pointerId))return
+    if(e.isPrimary)pendingClick=e.pointerId
+    e.stopImmediatePropagation()
+    e.preventDefault()
+  },options)
+  // Some browsers follow a primary lift with a compatibility MouseEvent
+  // without a pointer ID. Keyboard and scripted activations have detail 0.
+  window.addEventListener('click',e=>{
+    if(pendingClick===null||!e.detail||e.pointerId>0&&e.pointerId!==pendingClick)return
+    pendingClick=null
+    e.stopImmediatePropagation()
+    e.preventDefault()
+  },options)
   document.addEventListener('pointerdown',e=>{
+    if(e.isPrimary)pendingClick=nativePress=null
+    if(e.pointerType==='mouse')return
+    // A fresh primary starts a sequence after any missing releases.
+    if(e.isPrimary)for(const [id,type] of interrupted){
+      if(type===e.pointerType)interrupted.delete(id)
+    }
+    interrupted.delete(e.pointerId)
+    if(root.contains(e.target)||dialog.contains(e.target))contacts.set(e.pointerId,e)
     if(e.pointerType!=='touch'||e.isPrimary||e.button)return
     const el=e.target.closest('button,canvas')
     if(el?.matches(tapControls)&&!el.disabled)
       presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY})
   },options)
+  // Run time-sensitive commands on the physical lift. A compatibility
+  // click may arrive after the simulation has crossed a deadline, and
+  // secondary touches during movement have no native click at all.
+  function bindCommand(el,command,read){
+    let release
+    // Keep the normal click for button feedback, but give the simulation
+    // the original lift and the offer or rank seen at first contact.
+    function activate(event,value){
+      release={event,value}
+      try{el.click()}finally{release=null}
+    }
+    el.onclick=e=>{
+      if(release)return command(release.event,release.value)
+      if(!e.detail)return command(e,read?.())
+      // A compatibility click can land on a different button after a
+      // layout change. Only the control pressed can consume a native tap.
+      const press=nativePress
+      nativePress=null
+      if(press?.el===el)command(e,press.value)
+    }
+    el.addEventListener('pointerdown',e=>{
+      if(e.button)return
+      const value=read?.(e)
+      // Keep the first tap on a desktop dock in place for the layout handoff.
+      if(e.pointerType==='mouse'||root.classList.contains('desktop'))nativePress={el,id:e.pointerId,value}
+      else{
+        if(el.matches('.utility,.upgrade,#purchaseArea button'))holdTap(e)
+        presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY,activate,value})
+      }
+    },{signal})
+  }
   function track(e){
     const press=presses.get(e.pointerId)
     if(!press)return
-    const {el,x,y}=press
-    if(Math.hypot(e.clientX-x,e.clientY-y)>10){
-      presses.delete(e.pointerId)
-      return
-    }
+    const {el,x,y,activate,value}=press
+    if(!press.dragged&&firstOutside(e,x,y,10))press.dragged=true
     if(e.type!=='pointerup')return
     presses.delete(e.pointerId)
-    if(!el.isConnected||el.disabled||!el.matches(tapControls)||
-       !el.contains(document.elementFromPoint(e.clientX,e.clientY)))return
+    if(activate&&e.isPrimary)pendingClick=e.pointerId
+    const valid=!press.dragged&&el.isConnected&&!el.disabled&&!el.hidden&&
+      el.contains(document.elementFromPoint(e.clientX,e.clientY))
+    releaseTap(e)
+    if(!valid)return
+    if(activate)return activate(e,value)
+    if(!el.matches(tapControls))return
     // Canvas taps need the actual release coordinates for map selection.
     if(el.tagName==='CANVAS')el.onclick(e)
     else el.click()
@@ -69,8 +237,11 @@ export function bindBattleTaps(signal){
   document.addEventListener('pointermove',track,options)
   document.addEventListener('pointerup',track,options)
   for(const type of ['pointercancel','lostpointercapture'])
-    document.addEventListener(type,e=>presses.delete(e.pointerId),options)
-  window.addEventListener('blur',()=>presses.clear(),{signal})
+    document.addEventListener(type,e=>{
+      presses.delete(e.pointerId)
+      releaseTap(e)
+    },options)
+  return {contacts,interruptTouches,bindCommand,pinTaps,holdTap,finishTap,tracksTap}
 }
 
 // The utility slots share the same masks and clips as ranked skills.
@@ -108,13 +279,13 @@ const sockets={
   recall:['var(--recall-x)','var(--utility-y)'],
   recovery:['var(--recovery-x)','var(--utility-y)'],
   // #shadow is 45% from the right and 72% up in a 4.5 × 4.1 combat area.
-  shadow:['calc(.97 * var(--safe-width) - 2.525 * var(--b))',
-          'calc(.95 * var(--safe-height) - 3.452 * var(--b))']
+  shadow:['calc(var(--combat-end) - var(--shadow-right,2.025 * var(--b)) - .5 * var(--b))',
+          'calc(var(--safe-height) - var(--combat-bottom,.05 * var(--safe-height)) - var(--shadow-rise,2.952 * var(--b)) - .5 * var(--b))']
 }
 for(const [i,{center:[x,y]}] of skills.entries()){
   sockets['skill'+i]=[
-    `calc(.97 * var(--safe-width) - ${.75+(attack[0]-x)/diameter} * var(--b))`,
-    `calc(.95 * var(--safe-height) - ${.75+(y-attack[1])/diameter} * var(--b))`
+    `calc(var(--combat-end) - ${.75+(attack[0]-x)/diameter} * var(--b))`,
+    `calc(var(--safe-height) - var(--combat-bottom,.05 * var(--safe-height)) - ${.75+(y-attack[1])/diameter} * var(--b))`
   ]
 }
 export const skillButton=key=>Object.hasOwn(sockets,key)
@@ -213,8 +384,10 @@ export function applyTouchLayout(nodes,layout){
       if(el===upgrade){
         const learn=item.slot?.startsWith('skill')&&skills[item.slot[5]].learn
         el.classList.toggle('socketUpgrade',!!learn)
-        el.style.setProperty('--learn-offset',learn?learn[0]/diameter:item.x<.19?.61:-.61)
-        el.style.setProperty('--learn-rise',learn?learn[1]/diameter:.44)
+        const plus=item.slot==='skill1'?'second':item.slot==='skill2'?'third':null
+        const x=learn?learn[0]/diameter:item.x<.19?.61:-.61,y=learn?learn[1]/diameter:.44
+        el.style.setProperty('--learn-offset',plus?`calc(-1 * var(--${plus}-plus-x,${-x}))`:x)
+        el.style.setProperty('--learn-rise',plus?`var(--${plus}-plus-y,${y})`:y)
       }
       const socket=sockets[item.slot]
       el.style.setProperty('--touch-x',socket?socket[0]:`calc(var(--safe-width) * ${item.x})`)

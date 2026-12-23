@@ -58,7 +58,7 @@ function actor(g,event){
   return portrait(event.killer||g.heroes.find(u=>u.team===event.team&&u.hero.name===event.by)?.hero)
 }
 
-function defenseAlert(g,d){
+function defenseAlert(g,d,bind){
   const base=d.kind==='base'
   const title=base?'Defend crystal':'Defend '+laneNames[d.lane]+' Lane'
   const tier=base?'':['','High ground','Inner tower','Outer tower'][d.tier]+' · '
@@ -66,10 +66,10 @@ function defenseAlert(g,d){
   button.innerHTML=`<img src="assets/${actorIcon(base?'Crystal':'Tower',d.team)}.png" alt="">
     <span>${title}<span>${tier}<b></b> HP</span></span>
     <img src="assets/signal-gather.png" alt="Assemble"><kbd>Shift I</kbd>`
-  button.onclick=()=>{
+  bind(button,()=>{
     // The target can change while a finger is down or between HUD updates.
-    if(button.isConnected&&threatenedStructure(g)===d&&!button.disabled&&sendSignal(g,'auto',d))button.remove()
-  }
+    if(button.isConnected&&threatenedStructure(g)===d&&!button.disabled&&sendSignal(g,'objective',d))button.remove()
+  })
   return button
 }
 
@@ -78,22 +78,18 @@ function alertButton(id){
   button.id=id
   button.className='teamAlert'
   button.setAttribute('aria-keyshortcuts','Shift+I')
-  // With a thumb on the joystick a second contact gets no compatibility click.
-  button.onpointerup=e=>{
-    if(e.pointerType==='touch'&&!e.isPrimary&&button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click()
-  }
   return button
 }
 
-function farmAlert(g,m){
+function farmAlert(g,m,bind){
   const button=alertButton('farmAlert')
   const lane=laneNames[m.lane]
   button.innerHTML=`<img src="${waveIcon(m)}" alt="">
     <span>Wait for me<span>${lane} Lane wave</span></span>
     <img src="assets/signal-coming.png" alt=""><kbd>Shift I</kbd>`
-  button.onclick=()=>{
+  bind(button,()=>{
     if(button.isConnected&&!button.disabled&&sendSignal(g,'holdWave',m))button.remove()
-  }
+  })
   return button
 }
 
@@ -130,7 +126,7 @@ function playNotice(node,event,g,reduced){
   }
 }
 
-export function announcement(el,g){
+export function announcement(el,g,bind=(button,activate)=>{button.onclick=activate}){
   const next=bannerFeed(g)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let shown,countdown,advance,wave,until
@@ -148,7 +144,7 @@ export function announcement(el,g){
       if(shown!==wave||!el.firstChild){
         shown=wave
         advance=null
-        el.replaceChildren(farmAlert(g,wave))
+        el.replaceChildren(farmAlert(g,wave,bind))
       }
       el.firstChild.disabled=signalCooling(g)
       return
@@ -157,7 +153,7 @@ export function announcement(el,g){
       if(shown!==target||!el.firstChild){
         shown=target
         advance=null
-        el.replaceChildren(defenseAlert(g,target))
+        el.replaceChildren(defenseAlert(g,target,bind))
       }
       const button=el.firstChild
       button.disabled=signalCooling(g)

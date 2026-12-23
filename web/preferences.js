@@ -190,7 +190,11 @@ export function matchFields(extra,hero){
         <button type="button" data-mode="advanced"><img width="476" height="296" alt="" src="assets/settings-advanced.png"><span>Advanced</span></button>
       </div>
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
+      <label>Slide between attack buttons<input type="checkbox" name="slideAttack" aria-describedby="slideAttackHelp"></label>
+      <small class="chaseHelp" id="slideAttackHelp"></small>
       <label>Last-hit, tower and sharing hints<input type="checkbox" name="lastHitHints"></label>
+      <label>Tap enemy health bars<input type="checkbox" name="tapHealthBars" aria-describedby="barTapHelp"></label>
+      <small class="chaseHelp" id="barTapHelp">Tap a hero’s bar or level badge to lock on and attack once if in range. Tap again to unlock. Drags still steer or pan.</small>
       ${radioGroup('target',attackControls.priority,`
         <p>Health options favor heroes. At 500 of 5,000 HP (10%) versus 300 of 1,000 HP (30%), percentage picks the first hero. Absolute health picks the second.</p>
         <p>Nearest Unit can pick a closer minion, monster or exposed structure. Lock an enemy to override your priority.</p>`)}
@@ -328,6 +332,18 @@ function attackLayout(panel){
   moving.addEventListener('change',chaseHelp)
   chaseHelp()
   const advanced=panel.querySelector('[name=advanced]')
+  const precise=panel.querySelector('[name=preciseAttack]'),slide=panel.querySelector('[name=slideAttack]')
+  const slideHelp=()=>{
+    const aiming=Object.keys(attackControls.modes)[precise.valueAsNumber]!=='off'
+    slide.disabled=!advanced.checked||aiming
+    panel.querySelector('#slideAttackHelp').textContent=!advanced.checked?
+      'Enable Minion and tower buttons to slide between attacks.':aiming?
+      'Set Precise Basic Attack to Off to free up the drag gesture.':
+      'Hold Attack, the helmet or the tower. Slide onto another button to switch targets while steering.'
+  }
+  advanced.addEventListener('change',slideHelp)
+  precise.addEventListener('input',slideHelp)
+  slideHelp()
   for(const button of panel.querySelectorAll('.attackModes button')){
     const extra=button.dataset.mode==='advanced'
     const refresh=()=>button.setAttribute('aria-pressed',advanced.checked===extra)

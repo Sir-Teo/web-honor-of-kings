@@ -195,6 +195,73 @@ test('a held last hit pins its own ring under a hero lock and honors changed int
   assert.equal(marker().engagement,undefined)
 })
 
+for(const mode of ['minion','tower'])for(const delay of [0,.14]){
+  test(`a ${mode} tap during a precision drag marks its own swing at ${delay}s recovery`,()=>{
+    const {g,p,input,a,b,hero,tick,marker}=tracking(169,mode)
+    const tower=g.defenses.find(d=>d.team&&d.tier===3)
+    Object.assign(tower,{x:51,y:51})
+    a.stun=b.stun=2
+    const target=mode==='minion'?a:tower
+    assert.ok(g.lockHero(hero))
+    const aim={target:b,pending:false}
+    Object.assign(input,{precision:aim,attackPressed:true})
+    p.next=delay
+    tick()
+    Object.assign(input,{attack:false,attackMode:null})
+    if(delay)assert.equal(input.bufferedAttack?.target,target)
+    for(let i=0;i<25;i++){
+      assert.equal(marker().target,b)
+      assert.equal(marker().engagement?.target,target)
+      if(p.swingMotion?.fired!=null)break
+      tick()
+    }
+    assert.equal(p.swingMotion.fired,g.time)
+    assert.equal(p.lastStrike.target,target)
+    assert.equal(g.lockedTarget(),hero)
+    assert.equal(input.precision,aim)
+    // A released tap leaves its brief confirmation after projectile launch.
+    const until=p.lastStrike.until
+    tick()
+    while(g.time<until)tick()
+    assert.equal(marker().engagement,undefined)
+  })
+}
+
+for(const mode of ['minion','tower','hero'])for(const delay of [0,.14]){
+  test(`a ${mode} tap over held Attack keeps its target through release at ${delay}s recovery`,()=>{
+    const {g,p,input,a,hero,tick,marker}=tracking(169,mode)
+    const tower=g.defenses.find(d=>d.team&&d.tier===3)
+    Object.assign(tower,{x:51,y:51})
+    a.stun=2
+    const lock=mode==='hero'?a:hero
+    const target=mode==='hero'?hero:mode==='minion'?a:tower
+    const hp=target.hp
+    g.lockTarget(lock)
+    p.next=delay
+    input.attackPressed=true
+    tick()
+    // The tapping finger lifted. The original Attack finger never did.
+    input.attackMode='basic'
+    input.hover=lock
+    if(delay)assert.equal(input.bufferedAttack?.target,target)
+    for(let i=0;i<25;i++){
+      assert.equal(marker().target,lock)
+      assert.equal(marker().engagement?.target,target)
+      if(p.swingMotion?.fired!=null)break
+      tick()
+    }
+    assert.equal(p.swingMotion.fired,g.time)
+    assert.equal(p.lastStrike.mode,mode)
+    assert.equal(p.lastStrike.target,target)
+    tick()
+    assert.equal(marker().engagement,undefined)
+    for(let i=0;i<60&&p.lastStrike?.mode!=='basic';i++)tick()
+    assert.ok(target.hp<hp)
+    assert.equal(p.lastStrike?.target,lock)
+    assert.equal(p.lastStrike.mode,'basic')
+  })
+}
+
 test('switching filters drops incompatible hover, focus and strike markers immediately',()=>{
   const {g,input,a,hero,tick,marker}=tracking(166)
   tick()

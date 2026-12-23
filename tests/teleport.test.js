@@ -18,6 +18,23 @@ function setup(){
   return {g,p,tower,enemy:g.heroes[5],ally:g.heroes[1]}
 }
 
+test('Teleport releases its target after 60 ticks and the portal discount lasts exactly 900 ticks',()=>{
+  for(const [start,elapsed] of [[3785,899],[2702,900]]){
+    const {g,p,tower}=setup()
+    p.portalUsedAt=(start-elapsed)/30
+    g.time=start/30
+    assert.ok(g.useCommon(p,{destination:tower}))
+    assert.equal(p.commonDuration,elapsed===899?50:75)
+    g.time=(start+59)/30
+    portalTick(g)
+    assert.equal(tower.teleportGuards,1)
+    g.time=(start+60)/30
+    portalTick(g)
+    assert.equal(tower.teleportGuards,0)
+    assert.ok(dist(p,tower)<1.1)
+  }
+})
+
 test('Teleport checks the destination and action locks before consuming a cast',()=>{
   const {g,p,tower,enemy,ally}=setup()
   for(const destination of [null,enemy,ally,g.sprite,g.bases[1],{...tower}]){

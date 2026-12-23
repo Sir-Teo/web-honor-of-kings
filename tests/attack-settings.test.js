@@ -206,6 +206,33 @@ test('moving chase yields to skill aim, target restrictions, concealment and att
   }
 })
 
+test('Last Hit during precision aim keeps steering and never chases or substitutes a hero',()=>{
+  for(const moving of [false,true])for(const reason of ['death','range','untargetable']){
+    const {g,p,e}=duel({chase:'long',chaseWhenMove:true,autoAttack:true})
+    const m=g.add(1,'minion',{x:50+g.attackReach()+1,y:50},2000,10,1)
+    m.stun=10
+    Object.assign(g.input,{precision:{target:e},attack:true,attackMode:'minion',attackPressed:true})
+    if(moving)g.input.move.x=-1
+    g.tick(1/30)
+    assert.ok(moving?p.x<50:p.x===50)
+    assert.equal(p.attackAt,undefined)
+    assert.equal(g.input.focus,null)
+    Object.assign(m,{x:p.x+1,y:p.y})
+    g.input.attackPressed=true
+    p.next=g.time+.12
+    g.tick(1/30)
+    assert.equal(g.input.bufferedAttack?.target,m)
+    if(reason==='death')m.hp=0
+    if(reason==='range')m.x+=g.attackReach()
+    if(reason==='untargetable')m.untargetableUntil=1
+    Object.assign(g.input,{attack:false,attackMode:null})
+    p.next=0
+    g.tick(1/30)
+    assert.ok(!g.input.bufferedAttack)
+    assert.equal(p.attackAt,undefined)
+  }
+})
+
 test('moving chase keeps portrait locks and uses the minion button independently',()=>{
   const {g,p,e}=duel({chase:'long',chaseWhenMove:true})
   e.x=56
@@ -260,5 +287,50 @@ test('automatic follow-up drops stale targets and never adopts an auxiliary atta
     if(change==='death')p.hp=0
     g.tick(.05)
     assert.ok(!g.input.autoTarget,change)
+  }
+})
+
+test('health bar taps select the touched hero for one strike while steering, independently of portraits',()=>{
+  const {g,p,e}=duel({portraits:false,autoAttack:false,target:'near'})
+  const closer=g.add(1,'minion',{x:50.1,y:50},5000,5,2)
+  assert.equal(g.tapHero(e,'bar'),false)
+  assert.equal(g.lockedTarget(),null)
+  g.settings.tapHealthBars=true
+  for(const invalid of [closer,g.heroes[1],p])assert.equal(g.tapHero(invalid,'bar'),false)
+  assert.equal(g.lockedTarget(),null)
+  g.input.move={x:0,y:-1}
+  assert.ok(g.tapHero(e,'bar'))
+  g.tick(1/30)
+  assert.equal(p.lastStrike.target,e)
+  assert.ok(p.y<50)
+  const at=p.attackAt
+  g.input.move={x:0,y:0}
+  for(let i=0;i<75;i++)g.tick(1/30)
+  assert.equal(p.attackAt,at)
+  assert.equal(g.lockedTarget(),e)
+  assert.equal(g.tapHero(e,'bar'),false)
+  assert.equal(g.lockedTarget(),null)
+})
+
+test('health bar locks stay in range and cannot redirect a lost or disabled target to another unit',()=>{
+  for(const lost of ['disabled','dead','range','hidden','respawn']){
+    const {g,p,e}=duel({tapHealthBars:true,autoAttack:false,chase:'long'})
+    Object.assign(g.heroes[6],{x:51,y:50})
+    e.x=60
+    assert.equal(g.tapHero(e,'bar'),false)
+    assert.equal(g.lockedHero(),e)
+    assert.ok(!g.input.bufferedAttack&&!g.input.order)
+    g.lockTarget(null)
+    e.x=52
+    assert.ok(g.tapHero(e,'bar'))
+    if(lost==='disabled')g.settings.tapHealthBars=false
+    if(lost==='dead')e.hp=0
+    if(lost==='range')e.x=68
+    if(lost==='hidden')e.hiddenUntil=10
+    if(lost==='respawn')e.life++
+    g.tick(1/30)
+    assert.equal(g.lockedTarget(),null,lost)
+    assert.equal(p.lastStrike,undefined,lost)
+    assert.equal(p.x,50,lost)
   }
 })

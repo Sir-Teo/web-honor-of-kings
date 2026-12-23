@@ -1,5 +1,6 @@
 import {cameraWheel as wheel,cameraShift as shift} from './assets/joystick.js'
 import {axisMarkup} from './joystick.js'
+import {holdControl,releaseControl} from './touch-layout.js'
 import {wheelSkin} from './skill-wheel.js'
 
 // Scale with the safe battle surface. Keep the control usable on small
@@ -31,7 +32,19 @@ export function touchCamera(root,game,enabled){
   const area=root.querySelector('#cameraArea'),axis=area.firstElementChild
   const eye=root.querySelector('#cameraShift')
   const {input,settings}=game
-  let size,press
+  let size,home,press
+  function pin(){
+    // The dead zone and travel use the scale from the first touch.
+    // Match the artwork to it while the safe area changes.
+    if(home&&!area.style.position){
+      holdControl(area,home)
+      area.style.setProperty('--camera-unit',size/wheel.diameter+'px')
+    }
+    if(press&&!eye.style.position){
+      holdControl(eye,press.box)
+      eye.style.setProperty('--camera-unit',2*press.radius/shift.diameter+'px')
+    }
+  }
   function sync(){
     eye.hidden=!settings.cameraShift||settings.cameraMovement==='wheel'||!game.player.hp
     if(eye.hidden||root.classList.contains('desktop')){
@@ -43,6 +56,7 @@ export function touchCamera(root,game,enabled){
     if(press)return false
     const box=area.getBoundingClientRect()
     if(x<box.left||x>=box.right||y<box.top||y>=box.bottom)return false
+    home=box
     size=axis.getBoundingClientRect().width
     const scale=size/wheel.diameter
     const limit=(v,i)=>Math.min(wheel.offsetMax[i]*scale,Math.max(wheel.offsetMin[i]*scale,v))
@@ -61,13 +75,15 @@ export function touchCamera(root,game,enabled){
     return heading
   }
   function hide(){
+    home=null
+    if(area.style.position)area.style.cssText=fieldStyle
     axis.classList.remove('engaged','steering')
     axis.firstChild.style.transform=''
   }
   eye.onpointerdown=e=>{
     if(e.button!==0||e.pointerType==='mouse'||!enabled()||press||input.camera||!game.player.hp)return
     const radius=eye.firstElementChild.getBoundingClientRect().width/2
-    press={id:e.pointerId,x:e.clientX,y:e.clientY,radius,previous:input.cameraOffset}
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,radius,box:eye.getBoundingClientRect(),previous:input.cameraOffset}
     eye.setPointerCapture(press.id)
     eye.classList.add('engaged')
   }
@@ -88,11 +104,13 @@ export function touchCamera(root,game,enabled){
       if(!press.moved)input.cameraOffset=null
     }else input.cameraOffset=press.previous
     press=null
+    if(eye.style.position){
+      eye.style.setProperty('--camera-unit',unit)
+      releaseControl(eye)
+    }
     eye.classList.remove('engaged')
     eye.lastElementChild.style.transform=''
   }
-  eye.onpointermove=shiftView
-  eye.onpointerup=eye.onpointercancel=eye.onlostpointercapture=endShift
   sync()
-  return {sync,start,turn,hide,endShift}
+  return {sync,start,turn,hide,shiftView,endShift,pin,get pointerId(){return press?.id}}
 }

@@ -70,6 +70,8 @@ export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
 // These two targeted skills share the switchable indicator in the
 // current roster. A tap still uses the normal smart-target preference.
 export const indicatorSlot=id=>id===109?1:id===174?2:undefined
+// Arthur and Dian Wei mark a victim with a ring instead of a strip or fan.
+export const targetedLeap=(id,i)=>i===2&&(id===166||id===129)
 
 // Some circular indicators still accept an explicit target or a drag.
 // Keep those gestures available even with instant touch casting enabled.

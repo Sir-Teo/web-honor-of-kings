@@ -362,3 +362,31 @@ test('camera wheel integrates dead zones, reversals and late frames at input tim
     assert.ok(Math.abs(input.camera.x-x-.01*20/1.11)<1e-8)
   }
 })
+
+test('field taps share the camera threshold and cancel on lost ownership, motion or interrupted contact',()=>{
+  for(const cameraMovement of ['swipe','wheel','off']){
+    const {input,drag,event}=touchPan({cameraMovement},{start:()=>true,turn:()=>null,hide(){},endShift(){}})
+    drag.release()
+    let count=0,visible=true
+    const tap={valid:()=>visible,activate:()=>count++}
+    const start=()=>drag.start(event(500),tap)
+    const lift=(x=500,type='pointerup')=>drag.release({...event(x),type})
+    start();lift(507)
+    assert.equal(count,1)
+    start();lift(508)
+    start();drag.move(event(510));drag.move(event(500));lift()
+    // A swipe that returns before the browser dispatches its first
+    // move must not activate the enemy bar under the finger.
+    start()
+    drag.move({...event(500,0,35),type:'pointermove',
+      getCoalescedEvents:()=>[event(510,0,10),event(500,0,35)]})
+    lift()
+    start();lift(500,'pointercancel')
+    start();lift(500,'lostpointercapture')
+    start();drag.cancelTap();lift()
+    start();visible=false;drag.update(80);visible=true;lift()
+    start();input.camera=player;lift()
+    assert.equal(input.camera,player)
+    assert.equal(count,1,cameraMovement)
+  }
+})

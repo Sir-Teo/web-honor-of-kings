@@ -54,6 +54,36 @@ async function check(browser,width,height){
   await send('touchStart',stick)
   await send('touchMove',thumb)
   await p.waitForFunction(()=>g.input.move.x>.9)
+  // A summon is a single-use command. Sliding off and back must not
+  // consume it, and revealing the lane choices must not move effect slots.
+  await p.evaluate(()=>{
+    const end=g.time+60
+    Object.assign(g.player,{azure:end,crimson:end,dewUntil:end,sharedDewUntil:end,guardUntil:end})
+  })
+  await p.waitForSelector('#buffs .azure')
+  const effects=()=>p.locator('#buffs [data-effect]').evaluateAll(all=>all.map(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect()
+    return [el.dataset.effect,x,y,width,height]
+  }))
+  const row=await effects()
+  await p.evaluate(()=>g.player.summonUntil=g.time+60)
+  await p.waitForSelector('#summon')
+  assert.deepEqual(await effects(),row)
+  if(width<height)assert.ok(await p.evaluate(()=>{
+    const r=document.querySelector('#summon').getBoundingClientRect()
+    return r.top>document.querySelector('#buffs').getBoundingClientRect().bottom&&
+      r.left>=document.querySelector('#purchaseArea').getBoundingClientRect().right&&
+      [...document.querySelectorAll('#summon button')].every(b=>{
+        const box=b.getBoundingClientRect()
+        return box.width>=40&&box.height>=40&&b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))
+      })
+  }))
+  await dragAway('#summon [data-lane="0"]')
+  assert.ok(await p.evaluate(()=>g.player.summonUntil>g.time&&!g.paths[0]))
+  await tap('#summon [data-lane="2"]')
+  await p.waitForFunction(()=>g.paths[0]?.lane===2&&g.input.move.x>.9)
+  await p.waitForSelector('#summon',{state:'hidden'})
+  assert.deepEqual(await effects(),row)
   await tap('#expandMap')
   await p.waitForSelector('#signalMap canvas')
   assert.ok(await p.evaluate(()=>g.input.move.x>.9))
@@ -146,7 +176,7 @@ async function check(browser,width,height){
   await send('touchEnd')
   assert.ok(await p.isHidden('dialog[open]'))
   assert.deepEqual(errors,[])
-  console.log(width,height,'steering, signals, teleport, vote, simultaneous aim and attack, shop and drag cancellation OK')
+  console.log(width,height,'steering, Vanguard, signals, teleport, vote, simultaneous aim and attack, shop and drag cancellation OK')
   await p.close()
 }
 

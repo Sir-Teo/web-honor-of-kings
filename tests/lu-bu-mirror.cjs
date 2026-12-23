@@ -90,7 +90,18 @@ async function run(){
       await page.waitForFunction(()=>document.querySelector('#buffs [data-effect=leap]')?.textContent==='Takeoff in 0.2s')
       await page.evaluate(()=>advance(8))
       assert.ok(await page.evaluate(()=>game.lockedHero()===game.heroes[1]))
-      await page.evaluate(()=>advance(12))
+      // Step through both takeoffs so the layout sees the previous
+      // ground positions and the staggered arrival of the two heads.
+      const flight=async count=>page.evaluate(async count=>{
+        const positions=[]
+        for(let i=0;i<count;i++){
+          advance(1)
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+          positions.push(bars.map(b=>[b.left,b.right,b.top]))
+        }
+        return positions
+      },count)
+      const ascent=width===844?await flight(12):await page.evaluate(()=>advance(12))
       await page.waitForSelector(portrait,{state:'hidden'})
       await page.waitForSelector('#buffs [data-effect=leap][data-timer="0.5s"]')
       assert.ok(await page.evaluate(()=>game.heroes.every(h=>h.invulnerable>game.time)&&
@@ -105,7 +116,17 @@ async function run(){
       await press('.pauseMenu nav button:nth-child(2)')
       assert.match(await page.innerText('.pauseMenu dl'),/Untargetable · Landing in 0.5s/)
       await press('#resume')
-      await page.evaluate(()=>advance(18))
+      if(width===844){
+        const apex=ascent.slice(-6).concat(await flight(10))
+        const [enemy,player]=apex[0]
+        for(const pair of apex){
+          assert.equal(pair.length,2)
+          const [a,b]=pair
+          assert.ok(a[1]<b[0]&&a[1]<width/2&&b[0]>width/2,JSON.stringify(pair))
+          assert.ok(Math.abs(a[0]-enemy[0])<8&&Math.abs(b[0]-player[0])<8,JSON.stringify(pair))
+        }
+        await page.evaluate(()=>advance(8))
+      }else await page.evaluate(()=>advance(18))
       await page.waitForSelector(portrait+'[aria-pressed=false]')
       await page.waitForSelector('#buffs [data-effect=arena]')
       assert.equal(await page.locator('#buffs [data-effect=leap]').count(),0)

@@ -1,5 +1,6 @@
 import {attackButtons as art,skillRegion,attackFlash as flash} from './assets/attack-buttons.js'
 import {skillAnchors} from './assets/skill-anchors.js'
+import {roundedLift} from './pointer-samples.js'
 
 const {diameter,attack}=skillAnchors
 export const buttonWidth=mode=>art[mode].size*art[mode].scale/diameter
@@ -40,6 +41,60 @@ export function combatRegions(buttons,skills){
       gap=d-origin*unit
     }
     return nearest
+  }
+}
+
+// A slide must enter the visible face. Expanded press regions would
+// otherwise switch filters in the gaps between buttons.
+const slideDistance=8
+function insideFace({cx,cy,r},x,y,margin=0){
+  return r>0&&(x-cx)**2+(y-cy)**2<=(r+margin)**2
+}
+
+// A toolbar can move another button directly under the thumb, or
+// close enough for a slight nudge to reach it. Compare both layouts
+// at the last touch position to separate that shift from finger travel.
+function movedUnderThumb(face,previous,x,y){
+  const margin=insideFace(face,x,y)?0:slideDistance
+  return insideFace(face,x,y,margin)&&(!previous||!insideFace(previous,x,y,margin))
+}
+
+export function attackSlide(buttons,e){
+  let x=e.clientX,y=e.clientY,lastX=x,lastY=y,regions,resizeX,resizeY
+  const moved=()=> (lastX-x)**2+(lastY-y)**2>=slideDistance**2
+  return {
+    // The browser may report every frame of a toolbar animation, even
+    // with unchanged bounds. Keep the distance traveled by a slow thumb.
+    resize(){resizeX=lastX;resizeY=lastY},
+    at(event,current){
+      if(roundedLift(event,lastX,lastY))return
+      lastX=event.clientX
+      lastY=event.clientY
+      if(!moved())return
+      if(!regions||resizeX!=null){
+        const previous=regions
+        regions=Object.entries(buttons).map(([mode,button])=>{
+          const {left,top,width,height}=button.getBoundingClientRect()
+          return {mode,button,cx:left+width/2,cy:top+height/2,r:Math.min(width,height)*.42}
+        })
+        if(resizeX!=null){
+          if(regions.some((face,i)=>face.mode!==current&&movedUnderThumb(face,previous?.[i],resizeX,resizeY))){
+            x=resizeX
+            y=resizeY
+          }
+          resizeX=resizeY=null
+          if(!moved())return
+        }
+      }
+      for(const face of regions){
+        const {mode,button}=face
+        if(mode===current||!insideFace(face,lastX,lastY))continue
+        if(!button.contains(document.elementFromPoint(lastX,lastY)))continue
+        x=lastX
+        y=lastY
+        return mode
+      }
+    }
   }
 }
 

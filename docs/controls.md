@@ -31,7 +31,7 @@ Open **Customize match keys** under Match keyboard to swap the twelve letters as
 
 ## Skill upgrades
 
-Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recommended skill and blue marks other choices. You can also tap an unlearned skill to learn it. If a skill unlocks during a press, release and press again to cast. A lock means the skill cannot be learned yet.
+Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recommended skill and blue marks other choices. You can tap a plus while steering or aiming. Slide off the plus to cancel. If the rank changes before you lift, the tap won’t spend another point. You can also tap an unlearned skill to learn it. If a skill unlocks during a press, release and press again to cast. A lock means the skill cannot be learned yet.
 
 Under **Settings → Skills**, change **Auto-Add Skill Points** for all heroes. For a single hero, choose their name under **Skill settings for**, then select **On**, **Off** or **Use global**. Save lobby edits before leaving. Changes in the pause menu take effect immediately.
 
@@ -83,7 +83,9 @@ Choose the default in lobby or pause settings. Quick cast and click to cast are 
 | Keyboard quick cast | Press the key to cast immediately. Hover a visible enemy portrait before pressing a hero skill to aim at that enemy without changing your lock. |
 | Desktop click to cast | Press a skill key or click its button, then left-click the field. For a hero skill you can click a visible enemy portrait. Select a different skill to switch or the same skill to cancel. |
 
-Hold **Shift** before a skill key to use release-to-cast once. Ying’s Cloudchaser charges until release or the three-second limit. Mouse drags and touch gestures still cast on release.
+Hold **Shift** before a skill key to use release-to-cast once. Mouse drags and touch gestures still cast on release.
+
+Ying’s Cloudchaser charges until release or the three-second limit. At the limit, the dash uses the last direction you aimed before time ran out. To cancel, finish the Cancel hold before the timer expires. If a single browser event includes several moves, the last direction before the deadline wins. Leaving Cancel and returning restarts the hold timer.
 
 For a custom setup, open **Settings → Skills → Skill settings for** and pick a hero. Choose **On keypress**, **On release**, **On click** or **Use global** separately for each ability and common skill. Save changes in the lobby. Pause menu changes apply immediately.
 
@@ -134,8 +136,19 @@ The blue ring on Attack tracks the shared interval for basic, minion and tower a
 - **Tap** for one attempt. The browser remembers which target was under the cursor when you pressed. A later cursor move or lock change cannot redirect an earlier swing that was already due.
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.
+- While holding **Attack**, tap **Last Hit** or **Tower** to direct one ready or reserved swing. If both buttons go down together, **Last Hit** or **Tower** takes priority. Release that button and keep holding **Attack** to resume your usual target on the next swing. Pressing **Attack** again after release replaces a reservation.
+- Lifting your finger keeps a reserved swing. If the phone interrupts the touch, the game drops that finger’s pending attack. A swing already underway continues.
+- Defeat clears held movement, attacks and skill aiming, including when Sage’s Sanctuary revives you. Press again after revival to give a new command. Auto Attack still follows your settings.
 
-The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one.
+The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one. A quick joystick flick between ticks moves you one step, even just after you lift from a longer drag.
+
+### Slide between attack buttons
+
+To steer and switch targets with two thumbs, enable **Settings → Attack → Slide between attack buttons**. Keep **Minion and tower buttons** on and **Precise Basic Attack** off. The slide option starts off and stays saved if you switch to precision aiming.
+
+Hold **Attack** with one thumb while steering with the other. Slide onto the helmet for a minion or monster, or onto the tower for an exposed structure. A gold rim follows the selected button. Moving through empty space keeps that selection. Slide back to **Attack** to use your hero lock or usual target priority. You can start on any of the three buttons.
+
+Each switch works like a new press. It can redirect a reserved swing during the final 150 ms of recovery. A swing already underway finishes on its original target. A final flick can still switch buttons as you lift your thumb. The game ignores subpixel rounding on release so a stationary lift at the edge keeps the highlighted button.
 
 ### Basic Attack Target Priority
 
@@ -153,6 +166,18 @@ A lock overrides the priority. A precise hero lock still guides skill taps with 
 
 The regular and beginner settings panels in APK 12.1.1.10 both select **Lowest Health Percentage**. The browser uses it for new profiles and the former **Prefer heroes** default. It keeps existing percentage, absolute and nearest choices. The tie-breaker and fallback rules are browser decisions.
 
+### Tap enemy health bars
+
+Turn on **Settings → Attack → Tap enemy health bars** to target a nearby hero directly on a touchscreen. This option starts off and works even when enemy portraits are hidden.
+
+Tap an enemy hero’s health bar or level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
+
+If two bars cross, the game follows the hero you first touched. When the browser delays the press, the game checks the last frame it finished drawing before contact. Dragging, holding longer than 350 ms, losing sight of the target or moving out of lock range cancels the tap.
+
+A bar just outside a skill or attack button takes priority over the button’s extra touch area. If the target dies before the tap arrives, the tap won’t fire that skill. Tapping the button itself still uses it.
+
+With **Not Fixed** or **Fix Visual Only**, a bar over open ground in the joystick area accepts a tap. Drag eight pixels from that same spot to steer. The visible joystick keeps priority. Outside the movement area, a swipe still moves the camera when swipe controls are enabled.
+
 ### Target Lock Display
 
 **Settings → Battle → Target Lock Display** shows portraits of visible enemy heroes within 16 map units. This browser setting starts on. The blue ring shows remaining health.
@@ -164,6 +189,12 @@ The regular and beginner settings panels in APK 12.1.1.10 both select **Lowest H
 | Clear the lock | Tap the gold portrait again | Click it again or press **X** to stop pursuit too |
 
 A tap orders one basic attack if the enemy is in reach and your swing is ready or within its 150 ms buffer. **Auto basic attack** allows follow-up hits. If the enemy is too far away, the tap only locks them. Hold **Attack** to approach within your chase setting. On desktop, **L** cycles locks without ordering a swing.
+
+On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
+
+Enemy portraits and **Cancel** stay in place when the portal opens or you earn a Shadow Vanguard summon. In portrait, the Cancel circle sits below kill announcements and assists so you can see where to release a skill. In landscape, the Teleport button or the three lane choices temporarily replace the signal buttons along the right edge.
+
+In landscape views under 310 CSS pixels high, **Cancel** sits above the second skill slot. The upgrade buttons sit to either side so a short swipe from the ultimate can aim into the fight. Swapping skills keeps the upgrade buttons with their new slots.
 
 The gold ring marks the saved lock. A yellow line connects the portrait to its hero on screen. During a skill drag the line follows the cyan portrait instead. Release or cancel to return to the original lock.
 
@@ -181,7 +212,9 @@ The score opens the [match report](reports.md#scoreboard-and-statistics). The ge
 | Double-tap | Tap the same button twice within 500 ms. A gold line marks the second tap window. |
 | Tap and Hold | Keep your finger on the button for 200 ms. The panel stays open after you lift. |
 
-You can use a second finger while steering. Slide off the button before it opens to cancel. With the live preview open, slide down to compare stats or back up for equipment. The preview keeps your movement active. Opening either full panel releases held controls.
+You can use a second finger while steering. Slide off the button before it opens to cancel. Even a fast swipe off and back cancels the tap. The score and gear stay in place when you switch from keyboard or mouse to touch. With the live preview open, slide down to compare stats or back up for equipment. The preview keeps your movement active. Opening either full panel releases held controls.
+
+The live preview stays open when the browser toolbar slides in or out. The score and gear stay in place until you lift your finger. Rotating the phone or switching apps closes the preview. If you use **Tap and Hold**, a browser resize cancels a pending hold so it can’t pause the match unexpectedly.
 
 On a keyboard, tap **Tab** for the report or hold it for the live preview. **Esc** opens the pause menu on **Skills** during ordinary play. These shortcuts work with every gesture setting.
 
@@ -213,6 +246,12 @@ Open **Settings → Attack → Precise Basic Attack** in the lobby or while paus
 | Tap to Cast | Press to attack the default target. A drag changes the lock for the next strike. |
 | Adaptive Cast | A quick drag aims first. Hold still to start repeating attacks. The delay adapts to completed swipes during this match. |
 
+While aiming **Attack**, you can tap **Last Hit** or **Tower** with another finger. The swing uses the usual 150 ms recovery buffer. Your crosshair stays on its target and a second ring marks the unit receiving the swing. Keep steering normally. While the precision wheel is active, the hero won’t chase an out-of-range target.
+
+If you aim a skill first, you can still press Attack with another finger. The skill keeps the wheel. Attack follows your casting method and uses your current lock or normal targeting. To change targets with a drag, release both fingers and start a fresh Attack gesture.
+
+If you press Attack first and then aim a skill with another finger, the skill takes the wheel. **Tap to Cast** keeps the first attack, even if you lift before the next frame. A completed flick still sets the target for your next strike. **Adaptive Cast** keeps the original hold delay and treats a quick release as a tap. An unfinished precision drag or a **Lift to Cast** press ends when the skill takes over.
+
 **Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely. If a highlighted enemy disappears or respawns, releasing at the same point won’t redirect the hit to a different enemy.
 
 The supplied APK contains the three targeting stops, casting descriptions and a continuous 3–8 buffer slider with a preset of 5. The browser scales that value to the Attack button. The preview is illustrative. Older profiles with precise attacks enabled use Precise and Adaptive Cast. The adaptive delay starts at 140 ms. Each completed swipe in the first 300 ms moves the delay a quarter of the way toward the swipe time plus two simulation ticks, bounded to 70–220 ms. The timing, conversion to pixels and default casting method are browser choices.
@@ -221,7 +260,7 @@ Both renderers use the APK’s `Sector_90A` prefab, `JD_B2_90B` mesh and `YH_B2_
 
 On desktop, **Shift-click** to toggle a lock or press **X** to stop attacking and clear it. Both layouts can lock a visible hero, monster, minion or exposed structure within 16 map units. Losing vision, death or leaving that radius clears the lock. Only a hero lock can guide a hero-targeted skill.
 
-WebGL and Canvas mark the current target under its feet. Precision drags and locks take priority over ordinary attacks. A separate ring can show the minion or structure you attack while retaining a hero lock. While you hold Attack, the ring stays on the current victim through melee contact or the final hand release. Moving the cursor changes the next candidate. Changing the attack filter, aiming a precision drag or losing vision can replace the marker immediately. A quick tap keeps its marker for 350 ms or through a longer windup. The 350 ms minimum and the conversion to battlefield scale are browser choices. The 14 APK presets cover heroes, minions, ordinary monsters, buff monsters, bosses, towers and crystals in both modes. The two texture masks were matched visually from the APK. The player, shield and spectator rings reuse the normal mask with browser-specific tints.
+WebGL and Canvas mark the current target under its feet. Precision drags and locks take priority over ordinary attacks. A separate ring can show the minion or structure you attack while retaining a hero lock. While you hold Attack, the ring stays on the current victim through melee contact or the final hand release. Moving the cursor changes the next candidate. Choosing a filter that excludes the target, aiming a precision drag or losing vision can replace the marker immediately. A quick tap keeps its marker for 350 ms or through a longer windup. The 350 ms minimum and the conversion to battlefield scale are browser choices. The 14 APK presets cover heroes, minions, ordinary monsters, buff monsters, bosses, towers and crystals in both modes. The two texture masks were matched visually from the APK. The player, shield and spectator rings reuse the normal mask with browser-specific tints.
 
 ## Common skills and movement
 
@@ -271,7 +310,7 @@ Open **Settings → Layout → Customize touch layout** in the lobby or pause me
 | Use a keyboard | Tab to a control. Use Enter or Space to select a pair. Arrow keys move the focused button. Hold Shift for larger steps. |
 | Save | Choose **Apply**, then **Save** in the lobby. In a paused match, **Apply** saves immediately. |
 
-Swapping two skills keeps their positions relative to the other controls when the screen changes size. Free drags use a fraction of the usable screen after cutouts. A dashed outline warns about overlapping controls. Temporary buttons and enemy portraits are outside this check. If a saved swap is incomplete and two skills would share a slot, the game moves the conflicting control back to its own slot. Other swaps and freely dragged positions are preserved.
+The layout preview and the match use the same spacing on narrow screens. Swapping two skills keeps their positions relative to the other controls when the screen changes size. Free drags use a fraction of the usable screen after cutouts. A dashed outline warns about overlapping controls. Temporary buttons and enemy portraits are outside this check. If a saved swap is incomplete and two skills would share a slot, the game moves the conflicting control back to its own slot. Other swaps and freely dragged positions are preserved.
 
 **Copy to all** replaces individual three-skill layouts with the selected hero’s layout for the current orientation. Confirm the copy, then apply the edit. Gao Changgong has a fourth control for Shadow and keeps a separate layout. **Reset** on an individual hero restores the shared layout. Resetting **All heroes** restores default positions and keeps individual overrides.
 
@@ -281,7 +320,7 @@ The [official layout demo](https://www.youtube.com/watch?v=KBU5EdMkBXM) and [con
 
 The default attack, skill and upgrade positions come from `Form_Battle_Part_SkillBtn`. The editor and live touch HUD share its 95-unit skill sockets, the 132-unit Attack face scaled to 95%, its 4.3-unit artwork offset and the 66-unit minion and tower buttons. Saved layouts retain their own centers and scale. The desktop keyboard dock keeps its own spacing.
 
-The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for each auxiliary button, and 50 and 75 for each of the three skills. A direct touch belongs to the visible control. If a finger lands on bare ground inside multiple active circles, the browser chooses the nearest inner edge at press time. This tie-breaking rule is an estimate. Dragging stays with the chosen button. Attack darkens on press while the two smaller buttons brighten. The tint changes over 100 ms and the blue ring expands over 300 ms. Reduced motion skips the transition and burst. The two detached ring textures are visual matches and the browser approximates the additive material with screen blending.
+The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for each auxiliary button, and 50 and 75 for each of the three skills. A direct touch belongs to the visible control. If a finger lands on bare ground inside multiple active circles, the browser chooses the nearest inner edge at press time. This tie-breaking rule is an estimate. Dragging stays with the chosen button unless you enable [sliding between attacks](#slide-between-attack-buttons). Attack darkens on press while the two smaller buttons brighten. The tint changes over 100 ms and the blue ring expands over 300 ms. Reduced motion skips the transition and burst. The two detached ring textures are visual matches and the browser approximates the additive material with screen blending.
 
 The helmet and tower buttons share a cyan highlight. The helmet indicates a predicted last hit. The tower button lights up when an unlocked enemy tower or crystal in range can take damage. You can still be waiting for the next swing. Check the blue ring on Attack for timing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower and sharing hints**.
 
@@ -305,15 +344,17 @@ Run `.work/env/bin/python tools/joystick.py --check --apk HonorOfKings-12.1.1.10
 
 Touch matches start with the joystick on the left and attacks and skills on the right. Hold a skill still to preview automatic targeting. The indicator tracks moving targets until release. Drag to aim manually, or release over Cancel to stop casting. Hold Attack for repeated basic attacks. On hybrid devices, using the other input layout clears pending movement and aim.
 
+When the browser sends several finger movements together, the game uses their timestamps to follow quick turns and slides between attack buttons. A swipe off a health bar, skill upgrade or Quick Buy button and back still cancels the tap.
+
 Diagonal joystick and skill drags follow the direction on screen. The controls account for the camera tilt while keeping movement speed and cast distance in map units. WASD follows the map axes, so W + D follows mid lane.
 
 All three joystick modes use the [Season 15 movement adjustment](https://www.memuplay.com/blog/honor-of-kings-s15-the-grand-venture-everything-you-need-to-know.html). A centered touch starts neutral. Once dragging, even a one-pixel turn selects a direction, and releasing the stick stops movement.
 
-If the browser toolbar changes the play area’s height, you can keep steering, aiming and holding Attack. The joystick stays at its original size and position until you lift your thumb. Rotation resets held controls and switches to the saved layout for that orientation.
+If the browser toolbar changes the play area’s height or the phone’s safe area changes, you can keep steering, aiming and holding Attack. The joystick, Cancel circle and camera controls stay under the fingers holding them. Recovery, Recall, equipment skills, Shadow, Teleport and skill upgrades also stay in place through a tap. Quick Buy keeps both offers in the same layout until the last finger lifts. If a purchase or upgrade has already gone through automatically, lifting your finger won’t spend gold or a skill point a second time. While scouting or dragging a team signal, the map stays in place until the last finger using it lifts. The next gesture uses the new layout. Rotation cancels held touches and loads the saved layout for that orientation. Lifting an old finger won’t buy an item or activate a button, and a fresh touch works immediately.
 
-You can start a basic attack while another finger aims a skill. The skill keeps its aim until release. If Precise Basic Attack is enabled, finish the skill first to free the aiming wheel. The separate minion and tower buttons stay available during skill aim.
+You can steer, aim a skill and attack with three fingers. The skill keeps its aim until release, including when [Precise Basic Attack](#precise-basic-attacks) is enabled. The separate minion and tower buttons stay available during skill aim.
 
-Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. The Teleport map waits for you to stop steering and release Attack before starting a channel. Tap the destination again when ready. These taps work with skill descriptions on or off.
+Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. The Teleport map waits for you to stop steering and release Attack before starting a channel. Tap the destination again when ready. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
 
 ## Camera
 
@@ -358,6 +399,8 @@ The 12.1.1.10 settings list ten heroes for this option. Two are in the browser r
 
 Hold **Q** or **E** with Lu Bu, or drag the corresponding skill on touch. The browser widens the supplied JD_B2_180 mesh to match the 200° sweep and uses the APK line guide for Souleater. Both turn with the aim direction. During an Impaling Thrust windup, aim Flash to see the same swing at the predicted landing, including any adjustment for walls. Liu Shan’s Robo Smash uses the APK line guide to show its rectangular damage area. The artwork assignment is an estimate. The action record supplies the dimensions and offset for the preview, target highlights and strike.
 
+When you drag Arthur’s or Dian Wei’s ultimate, the gold ring marks the enemy selected for the jump. Release without moving to keep the last marked enemy, even if another unit crosses the landing point before the next frame. A final swipe can pick a different enemy. Return to the center of the wheel for normal tap targeting. If the marked enemy dies, disappears or leaves reach before launch, the cast cancels without spending mana or starting the cooldown.
+
 Circular spells and cones appear beneath the characters. Arthur’s ultimate follows the targeted enemy, while Dian Wei’s marks the point where his leap stops. Wang Zhaojun’s shield burst stays centered on her when she moves the storm. For Wuyan and Hou Yi the inner circle follows the outer one.
 
 The [APK checks](assets.md#check-against-the-apk) cover the `Circle_01A` LOD3 and LOD4 prefabs, `Sector_90A`, `Sector_120A` and `Sector_180` in 12.1.1.10. The exporter projects their UVs, vertex alpha and original emitter sizes once. The detached ASTC sheet is a visual match to `YH_B2_02`. Both renderers scale the outer rim to the hit radius. WebGL uses depth-tested planes and Canvas draws the same projections before the characters. The browser sets the ground height and relative opacity.
@@ -377,7 +420,7 @@ With a mouse, hold **R** for Hou Yi or **E** for Luban. Point at the field or mi
 
 The field and minimap show the same path to the map boundary or first visible interception. The minimap line turns red on a predicted hit. A yellow ring highlights the target portrait. A white circle on the minimap and a blue circle on the field show the blast radius. The preview accounts for Shark Cannon’s close knockback. Moving targets can dodge and hidden heroes can intercept the shot.
 
-**Long-range aim view** opens a second live view when a visible enemy is near the shot line outside your main view. Pan to bring the enemy on screen and the inset closes. It also closes when you lose sight, aim more than five units off target or stop aiming. The browser estimates the five-unit margin and 16-unit viewing window. The inset uses the same fog, actors and camera lens as the field. Toggle it in **Settings → Skills**. See the [regional inset update](https://www.taptap.cn/moment/719665013786150083) and [browser checks](testing.md).
+**Long-range aim view** opens a second live view when a visible enemy is near the shot line outside your main view. On touch screens, the view leaves space for effect timers even as they expire. It can move to make room for a team vote while **Cancel** stays in place. Pan to bring the enemy on screen and the inset closes. It also closes when you lose sight, aim more than five units off target or stop aiming. The browser estimates the five-unit margin and 16-unit viewing window. The inset uses the same fog, actors and camera lens as the field. Toggle it in **Settings → Skills**. See the [regional inset update](https://www.taptap.cn/moment/719665013786150083) and [browser checks](testing.md).
 
 For Luban’s [Air Support](https://hub-game.com/hok/en/heroes/luban-no-7), aim **R** on the field or minimap, or drag the third skill on touch. The field and map show the first and final scouting areas. The five-unit vision circle moves from 1.5 to 22.5 units ahead over 14 seconds. The allied minimap shows the remaining route and Luban’s status strip counts down the time.
 
@@ -387,7 +430,9 @@ Press **F4** and use the arrow keys, or open **Pause → Skills**, to see what t
 
 **Settings → Skills → Dash direction** controls the default heading of directional moves. **Enemy target** assists toward a visible enemy. **Movement** follows the stick or movement keys when you tap. With no movement input, normal targeting applies. Manual aim and portrait selection take priority.
 
-**No target on tap** controls Lu Bu’s and Lian Po’s placement ultimates when no enemy is available. **Cancel cast** preserves mana and cooldown. **Farthest point** jumps along the movement direction or, at rest, the hero’s facing. A manual placement overrides this setting. The APK describes this rule under `SkillNoTargetUse`. Applying it to these two ground-targeted jumps and defaulting to **Farthest point** are browser choices.
+When you lift both thumbs together, a held dash or Flash set to **Movement** keeps the last stick direction. This also works with movement keys. If you let go of the stick and wait for the preview to change, the new preview applies. A fresh tap after releasing the stick uses normal targeting. A queued dash keeps your heading at release even if you turn while stunned.
+
+**No target on tap** controls Lu Bu’s and Lian Po’s placement ultimates when no enemy is available. **Cancel cast** preserves mana and cooldown. **Farthest point** jumps along the movement direction or, at rest, the hero’s facing. A manual placement overrides this setting. The APK describes this rule under `SkillNoTargetUse`. Applying it to these two ground-targeted jumps and defaulting to **Farthest point** are browser choices. A queued jump checks for targets again when it fires. If the field is still empty, it uses the direction you held at release.
 
 The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
@@ -402,7 +447,7 @@ In lobby or pause Settings, use **Skill settings for** to choose the global defa
 
 Enable **Drag past wheel to cancel** to replace the Cancel target with a dashed outer ring. The space between the two rings casts at full range. Dragging to a visible enemy portrait still takes priority. The outer ring at 135% of the aiming radius is a browser choice. Mouse and keyboard aim are independent of these settings.
 
-**Cancel protection** applies to all heroes. With protection off, release over Cancel or beyond the dashed ring to cancel immediately. With protection on, hold in that zone [until the control turns red](https://www.doyo.cn/news/181967.html), then release to cancel. Release during the gold highlight to cast. Leaving the zone resets the timer. The [game update](https://www.taptap.cn/moment/227582337129382773) describes adjusting the delay. The 0–200 ms range and the 99 ms shortcut come from the APK’s `SkillCancleTimeSlider`. Its serialized position may differ from the live game's default. Browser profiles start with protection off.
+**Cancel protection** applies to all heroes. With protection off, release over Cancel or beyond the dashed ring to cancel immediately. If your phone rounds your finger position on release, the game keeps your last aim or Cancel choice for a shift under 0.75 CSS pixels. Returning to the tap buffer still restores smart targeting. With protection on, hold in that zone [until the control turns red](https://www.doyo.cn/news/181967.html), then release to cancel. Release during the gold highlight to cast. Leaving the zone resets the timer. The [game update](https://www.taptap.cn/moment/227582337129382773) describes adjusting the delay. The 0–200 ms range and the 99 ms shortcut come from the APK’s `SkillCancleTimeSlider`. Its serialized position may differ from the live game's default. Browser profiles start with protection off.
 
 Drag out from a skill button to preview its direction or area using the APK indicator textures. Drag distance sets placement for area skills. Keyboard casts use the cursor's world position. Release over Cancel or press Escape while dragging to discard the cast. Line and dash indicators approximate the path, especially when blocked by terrain or for very long range attacks.
 

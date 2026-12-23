@@ -1,45 +1,79 @@
 import {tickRate} from './match-clock.js'
 
+// A pointer ID can be reused before the next simulation tick. Keep a
+// separate contact for each press and cancel only its own reservation.
+export function cancelAttack(contact,input){
+  contact.canceled=true
+  if(contact.buffer&&contact.buffer===input.bufferedAttack)input.bufferedAttack=null
+}
+
 // Keep press edges separate from holds. Only an actual press may reserve
 // a swing during recovery, even if several steps run before the next draw.
 export function attackInput(){
-  const queue=[]
+  const queue=[],pointers=new Map()
+  // Keyboard holds stay live under a pointer. A specialized button
+  // takes priority over Basic until it is released or interrupted.
+  function mode(keys,contacts){
+    if(!contacts)return keys
+    let result=keys
+    for(const c of contacts)if(!(c.source??c).canceled&&(!result||c.mode!=='basic'))result=c.mode
+    return result||null
+  }
+  function current(keys){
+    return pointers.size?mode(keys,pointers.values()):keys
+  }
   let held=null
   function clear(){
     queue.length=0
     held=null
   }
-  function record(at,mode,press=null,aim=null,target=null){
+  function record(at,keys,press=null,aim=null,target=null,id){
     if(queue.length)at=Math.max(at,queue.at(-1).at)
     if(queue.length>=256)held=queue.shift()
-    queue.push({at,mode,press,aim,target,life:target?.life})
+    // Snapshot only on input changes. Later cancellation also applies
+    // to intermediate steps in a backlog, even when other fingers stay.
+    // A sliding thumb can change filters several times between frames.
+    // Keep its filter for this tick but share cancellation and buffer ownership.
+    const contacts=pointers.size?Array.from(pointers.values(),c=>c.slide?{mode:c.mode,source:c}:c):null
+    queue.push({at,keys,contacts,press,owner:pointers.get(id),aim,target,life:target?.life})
   }
   // Only the last cursor position per simulation step matters for a hold.
   // Keep every button edge, including a tap that ends inside that step.
   function move(at,aim,origin){
-    const last=queue.at(-1),mode=(last||held)?.mode
-    if(!mode)return
+    const last=queue.at(-1),state=last||held
+    if(!state||!mode(state.keys,state.contacts))return
     if(last?.moveEnd!=null&&at<=last.moveEnd+1e-6){
       last.aim=aim
       return
     }
     const step=Math.max(1,Math.ceil((at-origin-1e-6)*tickRate/1000))
-    record(Math.max(at,origin),mode,null,aim)
+    record(Math.max(at,origin),state.keys,null,aim)
     queue.at(-1).moveEnd=origin+step*1000/tickRate
   }
   function sample(deadline,physical,input){
-    let tap=null
-    while(queue.length&&queue[0].at<=deadline+1e-6){
-      held=queue.shift()
-      if(held.press&&held.at>=deadline-1000/tickRate-1e-6)tap=held
+    let due=0
+    while(due<queue.length&&queue[due].at<=deadline+1e-6)due++
+    if(due)held=queue[due-1]
+    const down=due<queue.length?(held&&mode(held.keys,held.contacts)):physical
+    let tap=null,matching=null
+    for(let i=0;i<due;i++){
+      const edge=queue[i]
+      if(!edge.press||edge.owner?.canceled||edge.at<deadline-1000/tickRate-1e-6)continue
+      tap=edge
+      if(edge.press===down)matching=edge
     }
-    const down=queue.length?held?.mode:physical
-    // A last-hit, hero or tower tap overrides a held basic for one tick.
-    const mode=tap&&tap.press!=='basic'?tap.press:down||tap?.press||null
-    input.attackPressed=!!tap&&tap.press===mode
-    input.attackMode=mode
-    input.attack=!!mode
+    if(due){
+      if(due===queue.length)queue.length=0
+      else queue.splice(0,due)
+    }
+    // If Basic lands second while a filter is down, keep that filter's
+    // own press and target. A hold from a previous tick cannot reserve.
+    if(tap?.press==='basic'&&down&&down!=='basic')tap=matching
+    const choice=tap?.press||down||null
+    input.attackPressed=!!tap
+    input.attackMode=choice
+    input.attack=!!choice
     return input.attackPressed?tap:held
   }
-  return {clear,record,move,sample}
+  return {clear,record,move,sample,pointers,current}
 }

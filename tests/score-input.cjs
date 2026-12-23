@@ -92,6 +92,8 @@ async function run(){
       await empty()
       await tap(score)
       await empty()
+      await p.evaluate(()=>window.dispatchEvent(new Event('resize')))
+      assert.ok(await p.isVisible('#score.tapAgain'))
       await tap(score)
       await p.waitForSelector(board)
       await close()
@@ -147,6 +149,8 @@ async function run(){
       await close()
       await p.keyboard.down('Tab')
       await p.waitForSelector('#liveScore')
+      await p.evaluate(()=>window.dispatchEvent(new Event('resize')))
+      assert.ok(await p.isVisible('#liveScore'))
       await p.keyboard.up('Tab')
       await empty()
       await p.keyboard.press('Escape')
@@ -155,6 +159,33 @@ async function run(){
       await options()
       await choose('single')
       await close()
+      // Deliver both events in one task, before the preview timer can run.
+      // A delayed release at the hold threshold must not pause the match.
+      const stalled=ms=>p.evaluate(ms=>{
+        const button=document.querySelector('#score')
+        const {left,top}=button.getBoundingClientRect()
+        button.setPointerCapture=()=>{}
+        try{
+          for(const type of ['pointerdown','pointerup']){
+            const e=new PointerEvent(type,{pointerId:42,pointerType:'touch',clientX:left+4,clientY:top+4})
+            Object.defineProperty(e,'timeStamp',{value:type==='pointerdown'?0:ms})
+            button.dispatchEvent(e)
+          }
+        }finally{delete button.setPointerCapture}
+      },ms)
+      await stalled(200)
+      await empty()
+      await stalled(199)
+      await p.waitForSelector(board)
+      await close()
+      await p.evaluate(()=>{
+        for(const type of ['keydown','keyup']){
+          const e=new KeyboardEvent(type,{key:'Tab',code:'Tab'})
+          Object.defineProperty(e,'timeStamp',{value:type==='keydown'?0:200})
+          window.dispatchEvent(e)
+        }
+      })
+      await empty()
       const pt=await center(score)
       await down(pt)
       await move({...pt,x:pt.x-105})

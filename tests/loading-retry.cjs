@@ -3,16 +3,23 @@ const assert=require('node:assert/strict')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,file] of [[1280,720,'terrain/scene.bin'],[1280,720,'warrior0.json'],[320,568,'166-dead.json'],[740,320,'ballista1-body.png'],[844,390,'tyrant-toubu.png']]){
+    for(const [width,height,file,practice] of [[1280,720,'terrain/scene.bin'],[1280,720,'warrior0.json'],[320,568,'166-dead.json'],[740,320,'ballista1-body.png'],[844,390,'base0.bin'],[844,390,'tyrant-toubu.png',true]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(12000)
       const press=s=>touch?p.tap(s):p.click(s)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      await press('#play')
-      await press('#commonPick')
-      await press('[data-common=sprint]')
+      if(practice){
+        await press('#solo')
+        await press('#practice')
+        await p.selectOption('.practiceOptions select','sprint')
+        await press('.opponents [value="142"]')
+      }else{
+        await press('#play')
+        await press('#commonPick')
+        await press('[data-common=sprint]')
+      }
       let requests=0
       await p.route('**/'+file,route=>++requests===1?route.fulfill({status:503,body:'Unavailable'}):route.continue())
       await p.evaluate(async()=>{
@@ -25,11 +32,11 @@ async function run(){
         }
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
-      await press('.confirm button')
+      await press(practice?'.practicePicker .gold':'.confirm button')
       const retry='.loading footer button'
       await p.waitForSelector(retry)
       const roster=await p.locator('.lineup article').evaluateAll(cards=>cards.map(c=>Number(c.dataset.hero)))
-      assert.equal(roster.length,10)
+      assert.equal(roster.length,practice?2:10)
       await p.waitForTimeout(350)
       assert.match(await p.textContent('.loading p'),/could not load/)
       assert.ok(await p.locator(retry).evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))

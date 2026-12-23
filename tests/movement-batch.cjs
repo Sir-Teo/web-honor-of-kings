@@ -2,13 +2,13 @@
 // travelled and turn timing with the same 30 Hz match on a smooth display.
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
 
 async function run(){
   const browser=await launch()
   try{
     for(const [width,height,touch] of [[1280,720,false],[844,390,true],[390,844,true]]){
-      if(touch&&browser.browserType().name()!=='chromium')continue
-      const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(18000)
@@ -44,18 +44,17 @@ async function run(){
       await press('.roster button:has-text("Angela")')
       await press('.confirm button')
       await p.waitForFunction(()=>window.advance!=null)
-      const session=touch&&await p.context().newCDPSession(p)
-      const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const send=touch&&await sendTouch(p)
       let held,center
       async function move(at,key){
         await p.evaluate(t=>window.at=t,at)
         if(touch){
           if(!held){
             const b=await p.locator('#stick').boundingBox()
-            center={x:b.x+b.width/2,y:b.y+b.height/2}
+            center={id:1,x:b.x+b.width/2,y:b.y+b.height/2}
             await send('touchStart',center)
           }
-          if(key)await send('touchMove',{x:center.x+(key==='d'?32:0),y:center.y-(key==='w'?32:0)})
+          if(key)await send('touchMove',{id:1,x:center.x+(key==='d'?32:0),y:center.y-(key==='w'?32:0)})
           else await send('touchEnd')
           await p.waitForFunction(k=>k==='d'?game.input.move.x>.9:k==='w'?game.input.move.y<-.9:
             !game.input.move.x&&!game.input.move.y,key||'')
@@ -86,6 +85,13 @@ async function run(){
       await move(.2)
       await check(1,'R')
       await check(1,'.')
+      // End a hold, then flick in a new direction within the same tick.
+      await move(.1,'d')
+      await check(1,'R')
+      await move(.2)
+      await move(.4,'w')
+      await move(.8)
+      await check(2,'U.')
       await move(6.5,'d')
       await move(10.5)
       await check(12,'......RR')
@@ -101,10 +107,10 @@ async function run(){
           window.at=.25
         })
         await send('touchStart',center)
-        await send('touchMove',{x:center.x+32,y:center.y})
+        await send('touchMove',{...center,x:center.x+32})
         await send('touchEnd')
         await check(2,'R.')
-        await send('touchStart',{x:Math.round(center.x),y:Math.round(center.y)})
+        await send('touchStart',{id:1,x:Math.round(center.x),y:Math.round(center.y)})
         await send('touchEnd')
         await check(2,'..')
       }else{

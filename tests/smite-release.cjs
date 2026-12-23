@@ -1,0 +1,116 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function check(browser,width,height){
+  const touch=width<1000
+  const page=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:2})
+  await page.addInitScript(()=>{
+    let seed=83
+    Math.random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  })
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(12000)
+  await page.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.draw){
+        ${require('./virtual-input.cjs')}
+        window.game=g
+        window.draw=()=>frame(last)
+        g.settings.holdSkillInfo=false
+        g.time=180
+        window.hero=g.heroes[5]
+        window.boss=g.bosses[0]
+        window.reset=()=>{
+          Object.assign(p,{x:50,y:50,commonReady:0,smiteSpeed:0,primalUntil:200})
+          Object.assign(boss,{x:45,y:50,hp:5000,invulnerable:0,returning:false})
+          Object.assign(hero,{x:54,y:50,hp:3000,shield:0,hiddenUntil:0,revealed:300,smiteSlow:0,invulnerable:0})
+          draw()
+        }
+      }`)
+    await route.fulfill({response,body})
+  })
+  await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  const press=selector=>touch?page.tap(selector):page.click(selector)
+  await press('#play')
+  await press('.roster button:has-text("Wukong")')
+  await press('.confirm button')
+  await page.waitForFunction(()=>!!window.draw)
+  await page.evaluate(async()=>{
+    const {purchase,indexOf}=await import('./equipment.js')
+    if(!purchase(game.player,indexOf(1511)))throw Error('Hunting Knife unavailable')
+    reset()
+  })
+  const session=touch&&await page.context().newCDPSession(page)
+  const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+  // Hold the simulation clock between the last painted target and the input event.
+  const cases=['cross','loss','life','range','immune','refresh','turn','hero','hidden']
+  if(touch)cases.push('center','flick','cancel')
+  cases.push('sold')
+  for(const change of cases){
+    await page.evaluate(()=>reset())
+    const b=await page.locator('#common').boundingBox()
+    const down={x:b.x+b.width/2,y:b.y+b.height/2,id:1}
+    const left={...down,x:down.x-44},right={...down,x:down.x+44}
+    const aimedHero=['hero','center','hidden','sold'].includes(change)
+    const point=toHero=>page.mouse.move(width/2+(toHero?160:-160),height/2)
+    if(touch){
+      await send('touchStart',down)
+      await send('touchMove',aimedHero?right:left)
+    }else{
+      await point(aimedHero)
+      await page.keyboard.down('g')
+    }
+    const preview=await page.evaluate(change=>{
+      if(change!=='flick')draw()
+      const detail=()=>document.querySelector('#common').dataset.damage
+      const first=detail()
+      if(change==='cross'||change==='refresh'||change==='hero'){
+        boss.x=54
+        hero.x=45
+        if(change==='refresh')draw()
+      }
+      if(change==='loss')boss.hp=0
+      if(change==='life')boss.life++
+      if(change==='range')boss.x=40
+      if(change==='immune')boss.invulnerable=200
+      if(change==='hidden')Object.assign(hero,{revealed:0,hiddenUntil:200})
+      return [first,detail()]
+    },change)
+    const heroDamage=/^200 damage · /,bossDamage=/^640 damage$/
+    assert.match(preview[0],aimedHero?heroDamage:bossDamage,change)
+    assert.match(preview[1],aimedHero||change==='refresh'?heroDamage:bossDamage,change)
+    if(change==='sold')await page.evaluate(async()=>{
+      const {sell}=await import('./equipment.js')
+      if(!sell(game.player,0)||game.player.jungle)throw Error('Expected to lose Smite Aura')
+    })
+    if(touch){
+      if(change==='turn'||change==='center')await send('touchMove',change==='turn'?right:down)
+      await send(change==='cancel'?'touchCancel':'touchEnd')
+    }else{
+      if(change==='turn')await point(true)
+      await page.keyboard.up('g')
+    }
+    const actual=await page.evaluate(()=>[boss.hp,hero.hp,game.player.commonReady,game.player.smiteSpeed])
+    const canceled=['loss','life','range','immune','hidden','sold','cancel'].includes(change)
+    const hitHero=['turn','refresh','hero'].includes(change)
+    assert.deepEqual(actual,[change==='loss'?0:canceled||hitHero?5000:4360,
+      hitHero?2800:3000,canceled?0:210,hitHero?182:0],width+' '+change)
+  }
+  assert.deepEqual(errors,[])
+  console.log(width+'x'+height,cases.length,'Smite releases passed')
+  await page.close()
+}
+async function run(){
+  const browser=await launch()
+  try{
+    await check(browser,1280,720)
+    // Native multi-event touch injection below requires Chrome's CDP.
+    if(browser.browserType().name()==='webkit')return
+    await check(browser,844,390)
+  }finally{await browser.close()}
+  const fallback=await launch.launchChrome({canvas:true})
+  try{await check(fallback,390,844)}finally{await fallback.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

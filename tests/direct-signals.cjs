@@ -1,4 +1,5 @@
 const launch=require('./launch-browser.cjs')
+const record=require('./recorded-touch.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
@@ -175,11 +176,17 @@ async function run(){
             assert.ok(await p.locator(command('retreat')).evaluate(b=>
               getComputedStyle(b).backgroundImage.includes('ping-drag.png')))
             if(process.env.CAPTURE)await p.screenshot({path:'.work/ping-aim-'+width+'.jpg'})
+            // Changing browser chrome must not move the marker under a
+            // stationary finger or send a call to a different location.
+            await p.setViewportSize({width,height:height+48})
+            await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+            assert.deepEqual(await p.locator('#pingTarget canvas').boundingBox(),board)
             await gesture('touchEnd',aim)
             await p.waitForSelector('#pingTarget',{state:'hidden'})
             assert.ok(await p.evaluate(()=>g.call.type==='retreat'&&!g.call.local&&Math.abs(g.call.x-28)<1&&
               Math.abs(g.call.y-72)<1&&g.input.move.x>.9))
             await gesture('touchEnd')
+            await p.setViewportSize({width,height})
             await ready()
             const before=await p.evaluate(()=>g.call.at)
             await start()
@@ -190,6 +197,28 @@ async function run(){
             await gesture('touchEnd')
             assert.equal(await p.evaluate(()=>g.call.at),before)
             assert.ok(!await p.isVisible('#pingTarget'))
+            // Ignore a drag out to the map and back even if the browser
+            // only dispatches the final move. Keep steering throughout.
+            await gesture('touchStart',stick)
+            for(const origin of [call,await center('#expandMap',2)]){
+              const back={...origin,x:origin.x+3}
+              await record(p,70,[[35,aim]])
+              await gesture('touchStart',stick,origin)
+              await gesture('touchMove',stick,back)
+              await gesture('touchEnd',back)
+              assert.equal(await p.evaluate(()=>g.call.at),before,'a canceled drag sent a signal')
+              assert.ok(!await p.isVisible('#signalMap'),'a canceled drag opened the map')
+              assert.ok(await p.evaluate(()=>g.input.move.x>.9))
+            }
+            // A delayed hold and lift on + must not become a short tap.
+            const plus=await center('#expandMap',2)
+            await record(p,220)
+            await gesture('touchStart',stick,plus)
+            await gesture('touchEnd',plus)
+            assert.ok(!await p.isVisible('#signalMap'))
+            assert.ok(!await p.isVisible('#quickSignals'))
+            assert.ok(await p.evaluate(()=>g.input.move.x>.9))
+            await gesture('touchEnd')
             const swipe=async dy=>{
               await gesture('touchStart',call)
               await gesture('touchMove',{...call,y:call.y+dy})

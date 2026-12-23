@@ -8,6 +8,7 @@ export function splitFan(body){
   const g=mesh.geometry,held=[],other=[]
   for(const j of g.index.array)(g.attributes.skinIndex.getX(j)===bone?held:other).push(j)
   g.setIndex(other.concat(held))
+  body.weaponRange=g.drawRange
   return released=>g.setDrawRange(0,released?other.length:g.index.count)
 }
 

@@ -63,7 +63,7 @@ async function run(){
       // Compare every animated channel against the unretimed APK frame.
       async function contact(slot,ms,frame){
         await p.evaluate(ms=>window.comboTime=ms,ms)
-        await p.waitForFunction(([slot,ms])=>sampled.preview&&sampled.skillSlot===slot&&
+        await p.waitForFunction(([slot,ms])=>window.sampled?.preview&&sampled.skillSlot===slot&&
           Math.abs(sampled.ms-ms)<.001,[slot,ms])
         assert.ok(await p.evaluate(frame=>{
           const {model,preview}=sampled

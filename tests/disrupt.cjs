@@ -25,7 +25,8 @@ async function run(){
           .replace('ctx.strokeText(text,x,row);ctx.fillText(text,x,row)',`$&
             const half=ctx.measureText(text).width/2+2
             window.labels.push({text,top:row-12,bottom:row+2,left:x-half,right:x+half})`)
-          .replace('placeUnitBars(otherBars,sorted,occupied,barControls,w,h)','window.labels=[];window.heroBoxes=occupied.filter(b=>b.x!=null);$&')
+          .replace('placeUnitBars(otherBars,sorted,occupied,barControls,w,h)',
+            'window.labels=[];window.blockers=occupied.concat(barControls);$&;window.towerBar=otherBars.find(b=>b.u===window.d)?.bounds')
           .replace('drawDisrupt?.(hidden,visible,reduced.matches,ending!=null)',
           '$&;window.world=skillScene;window.clock=game.time;window.flat=!renderer')
         await route.fulfill({response,body})
@@ -45,7 +46,7 @@ async function run(){
         Match.prototype.tick=function(){
           if(window.g)return
           window.g=this
-          this.time=120
+          this.time=15
           window.d=this.defenses.find(u=>!u.team&&u.tier===3&&u.lane===1)
           Object.assign(this.player,{x:d.x+3,y:d.y+3})
           if(!this.useCommon(this.player))throw Error('No allied tower')
@@ -53,7 +54,7 @@ async function run(){
       })
       await press('.confirm button')
       const step=async t=>{
-        await p.evaluate(t=>g.time=120+t,t)
+        await p.evaluate(t=>g.time=15+t,t)
         await p.waitForFunction(()=>clock===g.time)
       }
       await p.waitForFunction(()=>window.world&&window.g&&count('lizi_zhezhao'))
@@ -67,9 +68,9 @@ async function run(){
         [1,1,1,1,reduced?0:4,reduced?0:5])
       await capture('shell')
       const phase=()=>p.evaluate(()=>parts('lizi_baohu01')[0].material.map.offset.x)
-      const start=await phase()
+      const textureStart=await phase()
       await step(1.6)
-      assert.equal(await phase()===start,reduced)
+      assert.equal(await phase()===textureStart,reduced)
       assert.equal(await p.evaluate(()=>count('lizi_bao')+count('lizi_02')),0)
       await p.evaluate(()=>{
         const ally=g.heroes[1],enemy=g.heroes[5]
@@ -84,8 +85,10 @@ async function run(){
       await capture('both')
       // Check the two actual labels, excluding padding for tower shields.
       assert.deepEqual(await p.evaluate(()=>labels.map(l=>l.text)),['Disabled · 1s','Fortified · 4s'])
-      assert.deepEqual(await p.evaluate(()=>labels.filter(l=>heroBoxes.some(b=>
-        b.top<l.bottom&&b.bottom>l.top&&b.right>l.left&&b.left<l.right))),[])
+      assert.ok(await p.evaluate(()=>towerBar&&labels.every(l=>
+        l.left>=towerBar.left&&l.right<=towerBar.right&&l.top>=towerBar.top&&l.bottom<=towerBar.bottom)))
+      assert.ok(await p.evaluate(()=>!blockers.some(b=>b.top<towerBar.bottom&&b.bottom>towerBar.top&&
+        b.right>towerBar.left&&b.left<towerBar.right)))
       await step(2.61)
       assert.equal(await p.evaluate(()=>count('Disrupt · Disabled')),0)
       await step(4.35)
@@ -93,14 +96,29 @@ async function run(){
       await step(5.01)
       const active=()=>p.evaluate(()=>world.children.filter(m=>m.visible&&/^(lizi_|Disrupt ·)/.test(m.name)).map(m=>m.name))
       assert.deepEqual(await active(),[])
-      await p.evaluate(()=>{
-        Object.assign(g.player,{commonReady:0})
-        g.useCommon(g.player)
-      })
-      await step(5.55)
+      const atTick=async tick=>{
+        await p.evaluate(tick=>g.time=tick/30,tick)
+        await p.waitForFunction(()=>clock===g.time)
+      }
+      // Cast after the previous repeats wear off, at a phase where
+      // adding 90 seconds rounds past the first ready tick.
+      const start=3725,tick=start+90*30
+      await atTick(start)
+      await press('#common')
+      await p.waitForFunction(()=>d.fortifiedUntil>g.time)
+      await atTick(start+120)
+      assert.deepEqual(await active(),[])
+      await atTick(tick-1)
+      assert.ok(await p.isVisible('#common.cool'))
+      await atTick(tick)
+      assert.ok(!await p.isVisible('#common.cool'))
+      await press('#common')
+      await p.waitForFunction(()=>labels.some(l=>l.text==='Fortified · 4s'))
+      assert.equal(await p.evaluate(()=>d.fortifiedUntil),(tick+120)/30)
+      await atTick(tick+17)
       assert.equal(await p.evaluate(()=>count('lizi_baohu01')),1)
       await p.evaluate(()=>d.hp=0)
-      await step(5.6)
+      await atTick(tick+18)
       assert.deepEqual(await active(),[])
       assert.deepEqual(errors,[])
       assert.equal(downloads,1)

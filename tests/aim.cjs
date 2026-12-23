@@ -132,7 +132,14 @@ async function main(){
       assert.ok(await p.evaluate(()=>game.player.mana===game.player.maxMana&&!game.player.cd[0]&&!game.scouts.length))
       await begin()
       await p.waitForSelector('#skillWheel')
-      const normal=await p.evaluate(()=>game.input.preview.fraction)
+      // The wheel moves on pointer input. Wait for the next rendered
+      // preview before comparing the three settings on the same drag.
+      const previewFraction=async()=>{
+        await p.waitForFunction(()=>!game.input.autoAim&&game.input.preview?.fraction>0&&
+          game.input.preview.fraction<1,null,{timeout:2500})
+        return p.evaluate(()=>game.input.preview.fraction)
+      }
+      const normal=await previewFraction()
       await touch('touchCancel')
       await p.waitForSelector('#skillWheel',{state:'hidden'})
       const adjust=async(mode,edge)=>{
@@ -150,7 +157,7 @@ async function main(){
       await touch('touchMove',{...a,y:a.y-25})
       await p.waitForSelector('#skillWheel.edge')
       assert.ok(await p.isHidden('#cancelCast'))
-      assert.ok(await p.evaluate(n=>game.input.preview.fraction>n,normal))
+      assert.ok(await previewFraction()>normal)
       const radius=(await p.locator('#skillWheel').boundingBox()).width/2
       await touch('touchMove',{...a,y:a.y-radius*1.15})
       await p.waitForFunction(()=>!game.input.cancel&&game.input.preview?.fraction===1,null,{timeout:2500})
@@ -166,7 +173,7 @@ async function main(){
       await touch('touchMove',{...a,y:a.y-25})
       await p.waitForSelector('#skillWheel:not(.active)')
       if(process.env.CAPTURE)await p.screenshot({path:'.work/wheel'+width+'.jpg'})
-      const fraction=await p.evaluate(()=>game.input.preview.fraction)
+      const fraction=await previewFraction()
       assert.ok(fraction>0&&fraction<normal)
       await touch('touchEnd')
       await p.waitForSelector('.spell.s0.cool')

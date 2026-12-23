@@ -47,14 +47,17 @@ const display=Uint8Array.from({length:4097},(_,i)=>{
   const x=i/4096
   return Math.round(255*(x<.0031308?12.92*x:1.055*x**(1/2.4)-.055))
 })
-const mask=new Float32Array(4),low=new Float32Array(4),high=new Float32Array(4)
+const white=new Float32Array([1,1,1,1]),surface=new Float32Array(4)
+const low=new Float32Array(4),next=new Float32Array(4)
 const vary=new Float32Array(6),rgb=new Float32Array(3)
 
 export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B,mineral,amount){
   i*=6;j*=6;k*=6
   for(let n=0;n<6;n++)vary[n]=r*data[i+n]+u*data[j+n]+v*data[k+n]
+  // Soldiers with a fixed reflection use a white mask and one mip.
+  // Read both levels from that sample without copying it per pixel.
+  const mask=texture?surface:white,high=texture?next:low
   if(texture)sample(mask,texture.rgba,texture.w,tx,ty)
-  else mask.fill(1)
   const weight=vary[3],rough=1+weight*(mask[0]*light.gloss-1)
   const metal=mask[1]*light.metalness
   const base=(1-metal)*.04+vary[2]*Math.max(0,.532-rough)
@@ -66,7 +69,6 @@ export function reflectPixel(light,texture,data,i,j,k,r,u,v,tx,ty,R,G,B,mineral,
     sample(high,mips[level+1].data,mips[level+1].width,vary[0],vary[1])
   }else{
     sample(low,light.cap.image.data,2,vary[0],vary[1])
-    high.set(low)
   }
   const spec=50*weight*(low[0]+(high[0]-low[0])*blend)**2
   const vertical=vary[5]>0?sky:ground

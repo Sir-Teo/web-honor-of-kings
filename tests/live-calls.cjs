@@ -75,6 +75,39 @@ async function run(){
           return {id,x:r.x+r.width/2,y:r.y+r.height/2}
         }
         const stick=await point(p.locator('#stick'),1),defend=await point(alert,2)
+        if(width===740){
+          // The native click is hit-tested again after lift. A replacement
+          // in the same spot must not inherit the first finger's command.
+          await input('touchStart',defend)
+          await p.evaluate(()=>{
+            window.other=game.defenses.find(d=>!d.team&&d.lane===0&&d.tier===3)
+            other.underAttackUntil=game.time+5
+          })
+          await p.waitForFunction(()=>document.querySelector('#defendAlert')?.textContent.includes('Clash Lane'))
+          await input('touchEnd')
+          assert.equal(await p.evaluate(()=>game.call.type),'attack')
+          await p.evaluate(()=>{
+            other.underAttackUntil=0
+            game.player.ranks=[1,1,1]
+          })
+          await p.waitForFunction(()=>document.querySelector('#defendAlert')?.textContent.includes('Mid Lane'))
+          // Observe the actual press, before another HUD refresh can
+          // conceal a warning that briefly moved underneath the drag.
+          const skill=await point(p.locator('.spell.s1'),1)
+          const slot=await p.locator('#announcement').boundingBox()
+          await p.evaluate(()=>document.addEventListener('pointerdown',()=>{
+            window.warningOnPress=!!document.querySelector('#defendAlert')
+          },{once:true}))
+          await input('touchStart',skill)
+          assert.equal(await p.evaluate(()=>window.warningOnPress),false)
+          await input('touchMove',{...skill,x:skill.x-38})
+          await p.waitForSelector('#cancelCast')
+          assert.equal(await alert.count(),0)
+          assert.deepEqual(await p.locator('#announcement').boundingBox(),slot)
+          await input('touchCancel')
+          await alert.waitFor()
+          assert.deepEqual(await point(alert,2),defend)
+        }
         stick.x+=19
         await input('touchStart',stick)
         await p.waitForFunction(()=>game.input.move.x>.9)
@@ -82,6 +115,12 @@ async function run(){
         await input('touchStart',stick,defend)
         await input('touchMove',stick,outside)
         await input('touchEnd',outside)
+        assert.ok(await p.evaluate(()=>game.input.move.x>.9&&game.call.type==='attack'))
+        // Crossing the alert again on the way back is still a drag.
+        await input('touchStart',stick,defend)
+        await input('touchMove',stick,outside)
+        await input('touchMove',stick,defend)
+        await input('touchEnd',defend)
         assert.ok(await p.evaluate(()=>game.input.move.x>.9&&game.call.type==='attack'))
         await input('touchStart',stick,defend)
         await input('touchEnd',defend)

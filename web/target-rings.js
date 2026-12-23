@@ -1,6 +1,6 @@
 import {effectPool} from './effect-pool.js'
 import {volleyTargets} from './hou-yi.js'
-import {matchesAttackMode} from './targeting.js'
+import {matchesAttackMode,auxiliaryMode,allowsSwing} from './targeting.js'
 import {striking} from './attack-motion.js'
 import * as T from './lib/three.module.min.js'
 
@@ -32,9 +32,12 @@ function primaryMarker(game,lock,impact,recent,committed,hidden){
   const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
   // Auxiliary attacks and attack-move can engage a different unit while
   // retaining the player's lock. A new lock supersedes a previous tap.
-  if(lock&&!aiming&&!impact){
+  // During a drag the crosshair stays primary. Only an explicit Last Hit
+  // or Tower command can paint a second ring beside it.
+  if(!impact&&(aiming||lock)){
     const engaged=focus||(recent&&strike.lock===input.lock?recent:null)
-    if(engaged&&engaged!==lock&&game.canFocus(engaged,hidden))
+    const mode=recent&&engaged===recent?strike.mode:input.bufferedAttack?.mode??input.attackMode
+    if(engaged&&engaged!==target&&(!aiming||auxiliaryMode(mode))&&game.canFocus(engaged,hidden))
       marker.engagement={target:engaged,mode:'normal',style:targetStyle(engaged)}
   }
   return marker
@@ -46,7 +49,7 @@ export function targetMarker(game,lock,impact,hidden){
   const active=strike&&striking(u,time)
   const recent=strike&&(active||strike.until>time)&&strike.life===strike.target.life&&
     matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
-  const committed=active&&strike.lock===input.lock&&(!input.attack||strike.mode===input.attackMode)&&recent
+  const committed=active&&strike.lock===input.lock&&allowsSwing(input,strike.mode)&&recent
   const marker=primaryMarker(game,lock,impact,recent,committed,hidden)
   if(!marker||u.hero.id!==169||impact||input.aiming||input.preview||input.cancel||game.replay)return marker
   const target=marker.engagement?.target??marker.target
@@ -54,7 +57,7 @@ export function targetMarker(game,lock,impact,hidden){
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.
   const fired=recent===target&&
-    !input.movePreview&&(!input.precision||input.precision.pending)
+    !input.movePreview&&(!input.precision||input.precision.pending||marker.engagement)
   let extra
   if(fired&&strike.volley){
     extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v,hidden)).map(({v})=>v)

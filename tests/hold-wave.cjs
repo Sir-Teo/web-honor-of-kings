@@ -59,8 +59,23 @@ async function run(){
         const dispatch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
         if(width===844){
           const r=await prompt.boundingBox()
-          await dispatch('touchStart',[{x:mx,y:my,id:1},{x:r.x+r.width/2,y:r.y+r.height/2,id:2}])
-          await dispatch('touchEnd',[{x:r.x+r.width/2,y:r.y+r.height/2,id:2}])
+          const scout={x:mx,y:my,id:1},order={x:r.x+r.width/2,y:r.y+r.height/2,id:2}
+          await dispatch('touchStart',[scout,order])
+          await dispatch('touchMove',[scout,{...order,y:order.y+64}])
+          await dispatch('touchMove',[scout,order])
+          await dispatch('touchEnd',[order])
+          assert.ok(await p.evaluate(()=>g.input.camera&&!g.call?.holdWave))
+          // A defense warning can take over the same slot while the
+          // second finger is still down. Neither offer owns that lift.
+          await dispatch('touchStart',[scout,order])
+          await p.evaluate(()=>{g.bases[0].underAttackUntil=g.time+2})
+          await p.waitForSelector('#defendAlert')
+          await dispatch('touchEnd',[order])
+          assert.ok(await p.evaluate(()=>g.input.camera&&!g.call))
+          await p.evaluate(()=>{g.bases[0].underAttackUntil=0})
+          await prompt.waitFor()
+          await dispatch('touchStart',[scout,order])
+          await dispatch('touchEnd',[order])
           await p.waitForFunction(()=>g.call?.holdWave)
           assert.ok(await p.evaluate(()=>!!g.input.camera))
         }

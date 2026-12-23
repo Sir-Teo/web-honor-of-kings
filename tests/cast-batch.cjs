@@ -59,16 +59,36 @@ async function run(){
         return [casts.at(-1),game.time]
       })
       assert.deepEqual(late,[[918/30,303,true],919/30])
-      // Arthur's speed boost must not apply retroactively to movement
-      // that took place between the last draw and the skill press.
-      if(!touch){
+      // Arthur's speed boost must apply only to movement after the
+      // press, even with two fingers down between delayed draws.
+      const cdp=touch&&browser.browserType().name()==='chromium'&&await page.context().newCDPSession(page)
+      const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+      const center=async(selector,id)=>{
+        const b=await page.locator(selector).boundingBox()
+        return {x:b.x+b.width/2,y:b.y+b.height/2,id}
+      }
+      const start=cdp&&await center('#stick',1),skill=cdp&&await center('.spell.s0',2)
+      let thumb
+      const steer=async key=>{
+        if(!touch)return page.keyboard.down(key)
+        thumb={...start,x:start.x+(key==='d'?36:-36)}
+        await send('touchStart',start)
+        await send('touchMove',thumb)
+      }
+      const boost=async()=>{
+        if(!touch)return page.keyboard.press('q')
+        await send('touchStart',thumb,skill)
+        await send('touchEnd',skill)
+      }
+      const release=key=>touch?send('touchEnd'):page.keyboard.up(key)
+      if(!touch||cdp){
         const [x,speed]=await page.evaluate(()=>{
           window.at=.5
           return [game.player.x,game.walkSpeed(game.player)]
         })
-        await page.keyboard.down('d')
+        await steer('d')
         await page.evaluate(()=>window.at=4.5)
-        await page.keyboard.press('q')
+        await boost()
         const [after,boosted,finish]=await page.evaluate(()=>{
           const p=game.player
           const first=p.x,boosted=game.walkSpeed(p)
@@ -78,7 +98,7 @@ async function run(){
         assert.ok(boosted>speed)
         assert.ok(Math.abs(after-x-4*speed/30)<1e-6)
         assert.ok(Math.abs(finish-after-4*boosted/30)<1e-6)
-        await page.keyboard.up('d')
+        await release('d')
       }
       await page.evaluate(()=>{
         window.at=5.5
@@ -108,9 +128,9 @@ async function run(){
         return [casts.at(-1),game.time,game.player.gold]
       })
       assert.deepEqual(stalled,[[33,312,true],33,312])
-      // A movement key and a tap at the same instant must change the
+      // Steering and a tap at the same instant must change the
       // direction of the skill without advancing the player's position.
-      if(!touch){
+      if(!touch||cdp){
         const origin=await page.evaluate(()=>{
           window.at=0
           const p=game.player
@@ -118,14 +138,14 @@ async function run(){
           game.settings.dashAim='move'
           return [p.x,p.y,game.time]
         })
-        await page.keyboard.down('a')
-        await page.keyboard.press('q')
+        await steer('a')
+        await boost()
         const state=await page.evaluate(()=>{
           const p=game.player
           return [p.x,p.y,game.time,p.face.x,p.face.y]
         })
         assert.deepEqual(state,[...origin,-1,0])
-        await page.keyboard.up('a')
+        await release('a')
       }
       assert.deepEqual(errors,[])
       console.log(width,height,'cooldowns, casts and gold agree between draws')
