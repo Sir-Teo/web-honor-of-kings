@@ -1,7 +1,5 @@
 {
-  "sourceCommit": "bc13e33e5264630eed4cb9c86be029baec7c755e",
-  "tests": 2623,
-  "localVerification": "node --test tests/*.test.js and Chrome and WebKit smoke checks for 5v5, shop and touch practice under /web-honor-of-kings/",
-  "build": "esbuild 0.28.2 main.js --bundle --format=esm --target=es2022 --outdir=dist --entry-names=app-[hash]",
-  "entry": "app-XQIMV2NC.js"
+  "sourceCommit": "6cf1a472a9044145775fb066c241e9984005e97a",
+  "build": "node tools/build.mjs",
+  "entry": "app-EBX524FJ.js"
 }

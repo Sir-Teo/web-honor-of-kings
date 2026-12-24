@@ -1,1 +1,0 @@
-export const skillAnchors={"diameter":95,"attack":[-83.5,94.0],"skills":[{"center":[-272.0,79.0],"learn":[-60.0,66.0]},{"center":[-203.0,198.0],"learn":[-60.0,63.0]},{"center":[-84.0,267.0],"learn":[-60.0,63.0]}]}
