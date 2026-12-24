@@ -1,19 +1,39 @@
-import {ultimateShape} from './ying-timing.js'
+import {daybreakBonus} from './daybreak.js'
+import {piercingDanger} from './piercing-danger.js'
+import {fanPath,assistedFan} from './fan-contacts.js'
+import {evadeBarrage} from './barrage-danger.js'
+import {assistedBarrage} from './barrage-contacts.js'
+import {assistedCinders} from './cinder-contacts.js'
+import {ultimateShape,sweepShape,sweep,moonslash} from './ying-timing.js'
+import {clawContact} from './mech-timing.js'
 import {splitRadius,slingBox} from './gao-motion.js'
-import {speedToward} from './movement.js'
-import {opponentLevel,reactionTime,reacted} from './difficulty.js'
+import {movementScale,speedToward} from './movement.js'
+import {opponentLevel,reactionTime,reacted,dodgeClearance} from './difficulty.js'
 import {targetable} from './targeting.js'
-import {volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
-import {firePath,cinderPath,fireContact,cinderPoint} from './angela-path.js'
-import {flameRelease,cinderPulses,cinderInterval} from './angela.js'
+import {groundSpell,groupAim} from './area-aim.js'
+import {sampleStride,trackedStride,stridePoint} from './stride.js'
+import {strikeArea,strikeAim,strikeFacing} from './strike-aim.js'
+import {piercingAim,piercingSkill} from './piercing-aim.js'
+import {formationStart,formationWarning,volleyCount,volleyWidth,volleySpeed,screensVolley} from './garuda-motion.js'
+import {firePath,cinderPath,fireContact} from './angela-path.js'
+import {flameRelease} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,daggerSpeed,unitContact} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
-import {escapeHeading} from './river-team.js'
-import {frameSight,inSight} from './vision.js'
+import {imminent,groundExit} from './ground-danger.js'
+import {dodgeFlash} from './bot-common.js'
+import {linked,linkRange} from './starburst.js'
+import {frameSight,inSight,visibleWarning} from './vision.js'
 import {rememberMessage} from './team-messages.js'
 import {covered,shotMultiplier,towerAttack} from './structures.js'
 import {meleeActions} from './assets/melee-actions.js'
-import {attackRate,unitAttackInterval} from './attack-speed.js'
+import {moonDuration} from './moonguard.js'
+import {yuImpact} from './ranged.js'
+import {basicBlocked,magicSkill,windsBlocksBasic} from './strikes.js'
+import {laneContacts} from './lane-impact.js'
+import {tickRate,impactTime} from './match-clock.js'
+import {shotContact,exposedToShot} from './shot-danger.js'
+import {shotArrival} from './shot-forecast.js'
+import {attackRate,unitAttackInterval,basicReady} from './attack-speed.js'
 import {dist,shieldTotal} from './kits.js'
 import {barrageReady} from './luban.js'
 import {afterglow,shape,areaLanding} from './aim.js'
@@ -22,15 +42,17 @@ import {leapLanding,leapBack} from './dian-wei.js'
 import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
 import {chargeLanding,chargeReach,excaliburLanding} from './arthur.js'
 import {shockAndAwe} from './wuyan.js'
-import {travel,clearLine,waypoint,fieldDiagonal} from './nav.js'
+import {travel,clearLine,waypoint} from './nav.js'
+import {retreatRoute} from './tower-escape.js'
 import {crossesRing,groundRoute,approachLength} from './ground-route.js'
 import {slashContact,souleaterBox,landing} from './lu-bu.js'
-import {iceContact} from './zhaojun-timing.js'
-import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,stormRadius} from './qiao-timing.js'
+import {iceContact,prisonWarning} from './zhaojun-timing.js'
+import {fanRelease,fanSpeed,fanFront,fanDistance,windHit,windWarning,stormRadius} from './qiao-timing.js'
 import {sunRelease,sunSpeed,stacks as bowStacks} from './hou-yi.js'
-import {noteSpeed,noteRelease,noteBox} from './song-timing.js'
+import {earwormAim} from './cai-yan.js'
+import {noteSpeed,noteRelease,noteBox,noteDistance} from './song-timing.js'
 import {slingRelease} from './gao.js'
-import {dajiRelease,soulSpeed,soulDistance,soulWidth,soulFront} from './daji-timing.js'
+import {dajiRelease,soulSpeed,soulDistance,soulFront} from './daji-timing.js'
 import {oakPath,oakRelease} from './yu-timing.js'
 import {oakRate} from './consort-yu.js'
 import {ramDistance,ramDepth} from './lian-po-timing.js'
@@ -46,7 +68,7 @@ export function primedAttack(u,t){
 }
 
 const rotations={
-  142:[1,0,2],153:[1,2,0],114:[0,1,2],184:[1],109:[1,2,0],106:[1,0,2],
+  142:[1,0,2],153:[1,2,0],114:[0,1,2],184:[1],118:[2,0],109:[1,2,0],106:[1,0,2],
   152:[0,1,2],166:[0,1,2],129:[2,1,0],169:[2,1,0]
 }
 const standard=[2,0,1]
@@ -80,8 +102,8 @@ export function retreatPoint(g,u,goal){
     if(d.team===u.team||!d.hp||d.stun>g.time)continue
     const gap=dist(u,d)-d.range
     if(gap<=0||gap>3||covered(g,d)||!crossesRing(u,waypoint(u,goal,groundRoute),d))continue
-    const path=groundRoute(u,goal,d)
-    if(!path.length){u.repathAt=g.time+.5;break}
+    const path=retreatRoute(g,u,goal)
+    if(!path?.length){u.repathAt=g.time+.5;break}
     u.retreatPath={tower:d,goal,path,life:u.life,last:g.time}
     return path.at(-1)
   }
@@ -98,10 +120,14 @@ export function pursuitHeading(g,u,heading,dt,limit){
     if(x*x+y*y>r*r||covered(g,d))continue
     const radius=Math.hypot(x,y)
     if(radius<=d.range)continue // siege() is already handling the exit
-    const safe=v=>{
+    const safe=(v,turning=false)=>{
       const p={x:u.x,y:u.y}
       travel(p,v,Math.min(limit,dt*g.walkSpeed(u,v)))
-      return dist(p,d)>d.range
+      if(dist(p,d)<=d.range)return false
+      // An escape can end in the narrow space between two firing
+      // circles. A tangent to one must not step back into the other.
+      return !turning||!g.defenses.some(other=>other!==d&&other.hp&&other.team!==u.team&&
+        !(other.stun>g.time)&&dist(p,other)<=other.range&&dist(u,other)>other.range&&!covered(g,other))
     }
     if(safe(heading))continue
     const cross=x*heading.y-y*heading.x
@@ -113,7 +139,7 @@ export function pursuitHeading(g,u,heading,dt,limit){
     u.skirt={tower:d,side,at:g.time}
     const sign=side/radius
     const tangent={x:-y*sign,y:x*sign}
-    return safe(tangent)?tangent:null
+    return safe(tangent,true)?tangent:null
   }
   return heading
 }
@@ -149,6 +175,12 @@ export function unsafeCharge(g,u,v){
 
 function unsafeLanding(g,u,end,opponent){
   if(!end)return false
+  // An optional gap closer can undo a rescue in a single step. The
+  // movement checks for dodging and running home remain independent.
+  if(u.link&&linked(u)&&opponentLevel(g,u)!=='Easy'){
+    const h=u.link.ally
+    if(h.hp<h.max*.5&&!h.recall&&!h.teleport&&dist(end,h)>linkRange+1e-8)return true
+  }
   let damage=0
   for(const d of g.defenses){
     if(!d.hp||d.team===u.team||d.stun>g.time)continue
@@ -193,6 +225,8 @@ export function rotation(g,u,v,d){
 
 export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   const id=u.hero.id
+  const spec=shape(u.hero,i)
+  if(groundSpell(u.hero,spec)&&d>spec.reach+spec.width)return false
   if(id===537&&i===1&&d>shape(u.hero,i).reach+judgmentRadius)return false
   if(id===537&&i===1&&v.sector){
     // Divine Judgment can knock an entire pack out of its pursuit
@@ -211,9 +245,8 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   if(id===105&&!i)return d<=ramDistance+ramDepth
   if(id===114&&i&&d>shape(u.hero,i).reach)return false
   if(id===117){
-    if(i===1)return d<=shockAndAwe.reach+shockAndAwe.width
     if(i===2)return !!v.hero&&d<=shape(u.hero,i).reach
-    if(d<4)return false
+    if(!i&&d<4)return false
   }
   if(id===193&&i<2){
     const form=Number(u.armorUntil>t)
@@ -221,10 +254,6 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   }
   if(id===109)return d<=(i?shape(u.hero,i).reach:soulDistance+soulFront)
   if(id===106&&!i)return d<=fanDistance+fanFront
-  if(id===106&&i===1){
-    const field=shape(u.hero,i)
-    return d<=field.reach+field.width
-  }
   if(id===106&&i===2)return !!v.hero&&d<=stormRadius
   if(i===2&&([110,142,169].includes(id)&&!v.hero||u.volley&&d>3))return false
   if(id===142||id===118&&i!==1)return d<=shape(u.hero,i).reach
@@ -247,16 +276,22 @@ export function jungleThreat(g,u){
   if(u.returningToCamp&&(!c||c.aggro===u||Math.hypot(c.x-u.x,c.y-u.y)<=u.range))
     u.returningToCamp=false
   if(c&&(c.boss||c.hp<=c.max*.25))return
-  let nearest,range=6.9
+  let nearest,waiting,range=6.9
   for(const e of g.heroes){
-    if(!e.hp||e.team===u.team||e.invulnerable>g.time)continue
+    if(!e.hp||e.team===u.team)continue
     const d=Math.hypot(e.x-u.x,e.y-u.y)
     if(d>range||g.concealed(e,u.team)||unsupported(g,u,e.x,e.y))continue
     if(u.returningToCamp&&d>u.range&&Math.hypot(c.x-e.x,c.y-e.y)>6.9)continue
+    // Stay for nearby immunity to end between camps. A live fight with a
+    // monster or another invader takes precedence.
+    if(!g.canPressure(u,e)){
+      if((e.moonUntil>g.time||e.immune>g.time)&&c?.aggro!==u&&d<=g.attackReach(u))waiting=e
+      continue
+    }
     range=d
     nearest=e
   }
-  return nearest
+  return nearest??waiting
 }
 
 // One track per hero, shared by the opposing team. Sample after everyone
@@ -271,132 +306,241 @@ export function observeMovement(g,dt){
   for(const u of g.heroes){
     const old=u.observed
     if(!u.hp||g.concealed(u,1-u.team,views[1-u.team])||dt<=0||dt>.15){
+      // Keep the last public position briefly for area reveals. Never
+      // extend this timestamp with samples taken after sight is lost.
+      const last=old??u.lostSight
+      u.lostSight=last&&u.hp&&last.life===u.life&&g.time-last.at<=.9&&dt>0&&dt<=.15?last:null
       u.observed=null
+      if(u.moonSeenAt!=null)u.moonSeenAt=null
+      if(u.skySeenAt!=null)u.skySeenAt=null
+      if(u.counterSeenAt!=null)u.counterSeenAt=null
       continue
     }
-    const since=old?.life===u.life&&old.at>=g.time-dt-1e-8?old.since:g.time
-    const sample={x:u.x,y:u.y,life:u.life,at:g.time,since}
-    u.observed=sample
-    if(!old||old.life!==u.life||!u.moving)continue
-    const dx=u.x-old.x,dy=u.y-old.y,d=Math.hypot(dx,dy)
-    if(d<.001||d>dt*16)continue
-    sample.dx=dx/d
-    sample.dy=dy/d
-    if(old.dx!=null&&old.dx*sample.dx+old.dy*sample.dy>.94)sample.speed=d/dt
+    u.lostSight=null
+    u.observed=sampleStride(g,u,dt,old)
+  }
+  // Allied healing must never depend on whether an opponent has sight
+  // of a teammate. Keep separate samples for friendly song coverage.
+  if(g.settings?.leadAim&&g.heroes.some(u=>u.hero.id===184||u.link||u.roam?.skill?.name==='Starburst')){
+    const tracks=g.healingTracks??=new WeakMap()
+    for(const h of g.heroes){
+      if(!h.hp||dt<=0||dt>.15)tracks.delete(h)
+      else tracks.set(h,sampleStride(g,h,dt,tracks.get(h)))
+    }
+  }else g.healingTracks=null
+  // A visible lane unit can intercept a projectile before the selected
+  // hero. Keep these samples private to the player's team.
+  const p=g.player
+  if(!g.settings?.leadAim||!p||g.botPlayer||p.hero.id!==142&&p.hero.id!==106&&p.hero.id!==118&&p.hero.id!==184&&!piercingSkill(p,0)){
+    if(g.projectileTracks)g.projectileTracks=null
+    return
+  }
+  const tracks=g.projectileTracks??=new WeakMap()
+  for(const e of g.units){
+    if(e.hero||e.team===p.team||e.kind==='base'||e.kind==='tower')continue
+    if(!e.hp||dt<=0||dt>.15||g.concealed(e,p.team,views[p.team]))tracks.delete(e)
+    else tracks.set(e,sampleStride(g,e,dt,tracks.get(e)))
   }
 }
 
 // Release delay in seconds, ground speed and optional leading edge.
 // Homing spells, lunges and instant casts use the current target position.
 const timing={
+  110:[[formationStart]],
   106:[[fanRelease,fanSpeed,fanFront],[windHit]],
   109:[[dajiRelease(0),soulSpeed,soulFront]],
-  112:[[blowfish.delay],[rocketWindup,rocketContact]],
+  112:[[blowfish.delay],[rocketWindup,rocketContact,rocketBox.front]],
+  114:[null,[clawContact]],
   117:[null,[shockAndAwe.delay]],
   118:[[timeBomb.release,timeBomb.speed,timeBomb.front],null,[timeLapse.release,timeLapse.speed,timeLapse.front]],
   142:[[flameRelease(0),fireContact,firePath.front+firePath.forward],[flameRelease(1),cinderPath.speed,cinderPath.front]],
   123:[[slashContact],null,[landing]],
   152:iceContact.map(time=>[time]),
   153:[null,[slingRelease,daggerSpeed,slingBox.front]],
-  169:[null,[afterglow.delay],[sunRelease,sunSpeed]],
+  169:[null,[afterglow.delay],[sunRelease,sunSpeed,sunBox.front]],
   174:[[oakRelease,oakPath.speed,oakPath.spawn+oakPath.front]],
   184:[null,[noteRelease,noteSpeed,noteBox.front]],
   193:[[brandRelease,brandSpeed]],
-  537:[null,[0,judgmentBlastTime]]
+  537:[null,[0,judgmentBlastTime]],
+  538:[[moonslash.hits[0]],null,[sweep.hit]]
 }
+// Also allow the magic and true damage components applied by individual
+// kits. A halberd sweep enchants itself on contact with a hero. Shark
+// Cannon needs missing health for its magic follow-up.
+export function throughWinds(u,v,i,t){
+  const id=u.hero.id
+  if(magicSkill(u.hero,i))return true
+  if(id===123)return i!==1||u.enchant>t
+  if(id===112)return i===1&&v.hp<v.max
+  return i===2&&(id===166||id===129||id===193)
+}
+
+// A short immunity window is a chance to hit a different opponent
+// already in reach. Never start a new pursuit or redirect a player's ping.
+export function openRival(g,u){
+  const reach=g.attackReach(u)
+  let choice,nearest=Infinity
+  for(const e of g.heroes){
+    if(e.team===u.team||!targetable(e,g.time))continue
+    const d=dist(u,e)
+    if(d>=nearest||d>reach||g.concealed(e,u.team)||basicBlocked(u,e,g.time))continue
+    choice=e
+    nearest=d
+  }
+  return choice
+}
+
+// A visible Moonguard fixes the opponent's position. Only anticipate the
+// exit after seeing the activation and keeping vision of that same pose.
+// Other immunities allow movement, so wait for the visible tag to vanish.
+export function timeMoonExit(g,u,v,d,reach){
+  const t=g.time,start=v.moonSeenAt
+  if(start==null||opponentLevel(g,u)==='Easy'||t-start<reactionTime(g,u)||
+    !(v.moonUntil>t)||g.concealed(v,u.team))return false
+  const remaining=start+moonDuration-t
+  // A shot can resolve on the same simulation step as its release. Allow
+  // one extra step for that ordering and for sub-frame contact rounding.
+  const margin=1/tickRate
+  const id=u.hero.id
+  if(t>u.busy&&warningTime[id]){
+    for(const i of rotation(g,u,v,d)){
+      const delay=Math.ceil(timing[id]?.[i]?.[0]*tickRate-1e-8)/tickRate
+      if(!delay||delay<remaining+margin-1e-8||delay>remaining+3*margin||
+        !u.ranks[i]||u.cd[i]>t)continue
+      const spec=shape(u.hero,i)
+      if(!groundSpell(u.hero,spec)||v.immune>t&&!throughWinds(u,v,i,t))continue
+      const aim={x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
+      if(dist(areaLanding(u,spec,aim),v)>spec.width-.15)continue
+      if(g.cast(u,i,aim))return true
+    }
+  }
+  // Winds can outlast a simultaneous Moonguard. The end of the gold
+  // pose alone is no guarantee that a physical shot will land.
+  if(d<=reach&&basicReady(u,t)&&!windsBlocksBasic(u,v,t)){
+    let first=laneContacts(g,u,v,d)?.at[0]/tickRate
+    // A random twin shot can lead Yu's regular shot. Plan for the
+    // earlier bolt without drawing or inspecting the next random roll.
+    if(id===174)first=Math.min(first,yuImpact('left',0,d))
+    if(first>=remaining+margin-1e-8){
+      g.attack(u,v)
+      return true
+    }
+  }
+  return false
+}
+
 export function leadAim(g,u,v,i,d,maxLead=9){
   if(opponentLevel(g,u)==='Easy')return
-  const track=v.observed,id=u.hero.id,shot=timing[id]?.[i]
-  if(!shot||!track?.speed||track.life!==v.life||g.time-track.at>.15||
-    v.stun>g.time||g.concealed(v,u.team)||!d)return
-  // A dash or a sharp turn may already have occurred this frame.
-  const dx=v.x-track.x,dy=v.y-track.y,moved=Math.hypot(dx,dy)
-  if(moved>16*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
+  const id=u.hero.id,shot=timing[id]?.[i]
+  if(id===538&&i===2&&ultimateShape(u,g.time)!==sweepShape)return
+  if(!shot||!d)return
+  const track=trackedStride(g,u,v)
+  if(!track)return
   if(id===112&&i===1&&d<=4)return // point-blank knockback
   const delay=id===174?shot[0]/oakRate(u,g.time)+oakPath.delay:shot[0]
   const speed=shot[1],front=id===193?brandBoxes[Number(u.armorUntil>g.time)].front:shot[2]??0
-  // Refine the travel time once for enemies running across or away.
-  let distance=d,point
-  for(let step=0;step<(speed?2:1);step++){
-    const flight=speed===judgmentBlastTime?judgmentBlastTime(distance):
-      speed===fireContact?fireContact(null,distance-shot[2]):
-      speed===rocketContact?rocketContact(null,distance-rocketBox.front):
-      speed?Math.max(0,distance-front)/speed:0
-    const seconds=delay+flight
-    point={x:v.x,y:v.y}
-    travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
+  // A cross-map shot needs more refinement than a short cast. Stop
+  // once the predicted contact tick stabilizes, including acceleration.
+  const global=id===169&&i===2||id===112&&i===1
+  let distance=d,point,last
+  for(let step=0;step<(global?5:speed?2:1);step++){
+    const gap=Math.max(0,distance-front)
+    const seconds=global?shotArrival(g.time,id===112,gap)-g.time:
+      delay+(speed===judgmentBlastTime?judgmentBlastTime(distance):
+        speed===fireContact?fireContact(null,gap):speed?gap/speed:0)
+    if(seconds===last)break
+    last=seconds
+    point=stridePoint(v,track,seconds,maxLead)
     distance=Math.hypot(point.x-u.x,point.y-u.y)
   }
   if(distance<.01)return
   return {x:(point.x-u.x)/distance,y:(point.y-u.y)/distance,distance}
 }
 
-// Time Lapse is harmless between hits. Keep fighting until there is
-// enough time for a center-to-edge crossing plus a small turning margin.
-function imminent(g,u,w){
-  if(w.kind!=='timeLapse')return true
-  // The opening 90% slow wears off well before the delayed blast.
-  const start=u.lapseSlow>g.time?u.lapseSlow:g.time
-  return w.at-start<=.4+w.radius/speedToward(g,u,w,true,start)
+// Time between the visible field and the first hit. Allow a normal
+// reaction and a sidestep, even for a hero standing still at cast time.
+// A long warning can let a free opponent escape any placement.
+const warningTime={
+  106:[0,windHit-windWarning],110:[formationStart-formationWarning],
+  112:[blowfish.flight],117:[0,shockAndAwe.delay],
+  152:[0,prisonWarning,0],169:[0,afterglow.warning]
 }
-
-// The fireball stops on the first body. Its ground pulses remain
-// dangerous after stun, even when Angela is out of sight or defeated.
-export function evadeCinders(g,u,dt){
-  for(const c of g.cinders){
-    if(c.u.team===u.team||c.ticks>=cinderPulses)continue
-    const last=c.start+(cinderPulses-1)*cinderInterval
-    if(u.invulnerable>last||u.recall&&u.recall<c.start+c.ticks*cinderInterval)continue
-    const point=cinderPoint(c,c.start+c.ticks*cinderInterval)
-    const gap=dist(point,u)-c.radius
-    if(gap>.4||!inSight(g,c,u.team))continue
-    if(!(c.first===u&&g.time-c.start>=reactionTime(g,u))&&!reacted(g,u,c,dt))continue
-    if(gap>.1)return !u.recall&&!u.retreat
-    if(u.cinderExit?.zone!==c||u.cinderExit.check<=g.time){
-      const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
-        w.team!==u.team&&imminent(g,u,w)&&dist(p,w)<=w.radius&&inSight(g,w,u.team))
-      const heading=escapeHeading(u,null,{x:point.x,y:point.y,radius:c.radius},unsafe)
-      u.cinderExit={zone:c,heading,check:g.time+.2}
+// Predict all visible heroes at the same impact time. Keep the original
+// aim when a second hit would cost the selected opponent or center damage.
+export function combatAim(g,u,v,i,d){
+  const lead=leadAim(g,u,v,i,d)
+  const aim=lead||{x:(v.x-u.x)/(d||1),y:(v.y-u.y)/(d||1),distance:d}
+  const spec=u.hero.id===538&&i===2?ultimateShape(u,g.time):shape(u.hero,i)
+  if(v.hero&&opponentLevel(g,u)!=='Easy'){
+    if(piercingSkill(u,i)){
+      const facing=strikeFacing(u,aim)
+      return piercingAim(g,u,v,facing,predict)||facing
     }
-    const v=u.cinderExit.heading
-    if(!v||gap+(last-g.time)*g.walkSpeed(u,v)<=0)continue
-    g.walk(u,v,dt)
-    return true
+    const area=strikeArea(u,spec)
+    if(area){
+      const facing=strikeFacing(u,aim)
+      return strikeAim(g,u,area,v,facing,spec===souleaterBox?null:predict)||facing
+    }
   }
-  u.cinderExit=null
-  return false
+  if(u.hero.id===106&&!i&&v.hero&&!lead&&opponentLevel(g,u)!=='Easy')
+    return assistedFan(g,u,v,aim)
+  if(u.hero.id===142&&i<2&&v.hero&&!lead&&opponentLevel(g,u)!=='Easy'){
+    const assist=i?assistedCinders:assistedBarrage
+    return assist(g,u,v,aim)
+  }
+  if(u.hero.id===184&&i===1){
+    const direct=aim.distance<=noteDistance+noteBox.front
+    // Preserve a moving lead inside the launch box. Outside it, only
+    // spend the cooldown when a visible unit can carry the note onward.
+    if(lead&&direct)return aim
+    if(v.hero&&opponentLevel(g,u)!=='Easy'&&(!lead||d>spec.reach)){
+      const original=lead?{x:(v.x-u.x)/d,y:(v.y-u.y)/d,distance:d}:aim
+      const route=earwormAim(g,u,v,original)
+      if(route)return route
+    }
+    return direct?aim:null
+  }
+  if(!v.hero||!groundSpell(u.hero,spec)||opponentLevel(g,u)==='Easy')return aim
+  const delay=timing[u.hero.id][i][0],warning=warningTime[u.hero.id][i]
+  const free=Math.min(warning-.15,delay-Math.max(0,(v.stun||0)-g.time))
+  // Include permanent movement bonuses such as boots. Do not assume
+  // the victim keeps the same heading through an advance warning.
+  const drift=Math.max(0,free)*(v.speed||v.hero.move/movementScale)
+  return groupAim(g,u,spec,v,aim,predict,{drift})||aim
+
+  function predict(enemy){
+    const a=enemy===v?lead:leadAim(g,u,enemy,i,dist(u,enemy))
+    return a?{x:u.x+a.x*a.distance,y:u.y+a.y*a.distance}:enemy
+  }
 }
 
 // Only react to an opposing warning visible on the ground. Measure the
 // reaction delay from first sight, including for late arrivals at the fight.
 export function evadeSpell(g,u,dt){
-  if(!g.warnings.length){u.evading=null;return false}
-  let danger
+  if(!g.warnings.length||g.practice?.guard.has(u)||u.teleportGuards)return false
+  let first=Infinity,exit,hold=false
   for(const w of g.warnings){
-    if(w.team===u.team||u.invulnerable>w.at||u.recall&&u.recall<w.at)continue
-    const distance=Math.hypot(w.x-u.x,w.y-u.y)
-    if(distance>w.radius+3||!inSight(g,w,u.team)){w.seen.delete(u);continue}
+    if(w.team===u.team||w.struck?.has(u)||!(w.at>g.time+1e-8))continue
+    const distance=dist(w,u)
+    if(distance>w.radius+3||!visibleWarning(g,w,u)){w.seen.delete(u);continue}
     if(!w.seen.has(u))w.seen.set(u,g.time)
     if(g.time-w.seen.get(u)+1e-8<reactionTime(g,u)||distance>w.radius+.5||!imminent(g,u,w))continue
-    // A late escape from the center can still avoid bonus damage even
-    // when the bot has too little time to leave the whole impact circle.
-    if(distance+(w.at-g.time)*speedToward(g,u,w,true)<(w.inner||w.radius))continue
-    if(!danger||w.at<danger.at)danger=w
+    const at=impactTime(g.time,w.at-g.time)
+    if(at>=first||u.invulnerable>at||u.untargetableUntil>at||u.recall&&u.recall<at-1e-8)continue
+    // Never let a near miss prevent escape from a second, direct hit.
+    if(distance>w.radius){hold=true;continue}
+    const heading=groundExit(g,u,w,at,dt)
+    if((!heading||heading.partial)&&dodgeFlash(g,u,w,at,dt))return true
+    if(!heading){
+      if(distance>w.inner)hold=true
+      continue
+    }
+    first=at
+    exit=heading
   }
-  if(!danger){u.evading=null;return false}
-  if(Math.hypot(danger.x-u.x,danger.y-u.y)>danger.radius+.12)return true
-  if(u.evading?.zone!==danger||u.evading.check<=g.time){
-    const unsafe=p=>unsupported(g,u,p.x,p.y)||g.warnings.some(w=>
-      w!==danger&&w.team!==u.team&&w.seen.has(u)&&imminent(g,u,w)&&Math.hypot(p.x-w.x,p.y-w.y)<=w.radius)
-    const heading=escapeHeading(u,null,danger,unsafe)
-    u.evading={zone:danger,heading,check:g.time+.2}
-  }
-  if(!u.evading.heading)return false
-  g.walk(u,u.evading.heading,dt)
-  return true
+  if(exit)g.walk(u,exit,dt,exit.d)
+  return !!exit||hold
 }
-
-const soulBox={radius:soulWidth,front:soulFront}
 
 // Beyond normal acquisition range, only follow visible targets already
 // in the firing lane or within one short sidestep of its edge.
@@ -436,7 +580,7 @@ export function alignBarrage(g,u,v,dt){
   travel(probe,heading,.8)
   if((probe.x-u.x)*heading.x+(probe.y-u.y)*heading.y<.2||
     g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>t)&&dist(d,probe)<=d.range)||
-    g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&dist(w,probe)<=w.radius&&inSight(g,w,u.team)))return false
+    g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&dist(w,probe)<=w.radius&&visibleWarning(g,w,u)))return false
   g.walk(u,heading,dt,lateral?Math.abs(offset):Infinity)
   return true
 }
@@ -465,10 +609,31 @@ function barrageExit(g,u,dt){
   }))return
   const exits=[]
   for(const sign of side<0?[-1,1]:[1,-1]){
-    const heading={x:-dy*sign,y:dx*sign},needed=width+.16-side*sign
+    const heading={x:-dy*sign,y:dx*sign},needed=width+dodgeClearance-side*sign
     if(g.walkSpeed(u,heading)*(until-g.time)>=needed)exits.push({heading,needed,sign})
   }
   if(exits.length)return {dx,dy,side,width,exits}
+}
+
+// Try the shortest radial exit, then paths around walls. The same
+// tower, terrain and active spell checks below apply to every route.
+function splashExit(g,u,hit,gap){
+  const {center,radius,wait}=hit
+  const escapes=[],angle=Math.atan2(u.y-center.y,u.x-center.x)
+  for(const offset of [0,1,-1,2,-2]){
+    const a=angle+offset*Math.PI/4
+    const heading={x:Math.cos(a),y:Math.sin(a)}
+    const along=gap*Math.cos(offset*Math.PI/4)
+    const needed=Math.sqrt(along*along+(radius+dodgeClearance)**2-gap*gap)-along
+    if(needed<=g.walkSpeed(u,heading)*wait)escapes.push({heading,needed})
+  }
+  if(escapes.length)return {contact:wait,exits:escapes,splash:hit}
+}
+
+function entersShot(p,{shot,shape,first}){
+  const {dx,dy}=shot
+  const across=(p.x-shot.x)*dy-(p.y-shot.y)*dx
+  return Math.abs(across)<=shape.radius&&(p.x-first.x)*dx+(p.y-first.y)*dy<0
 }
 
 export function evadeProjectile(g,u,dt){
@@ -502,53 +667,80 @@ export function evadeProjectile(g,u,dt){
     if(danger&&contact>=danger.contact)return
     const exits=[]
     for(const sign of side<0?[-1,1]:[1,-1]){
-      const needed=width+.16-side*sign
+      const needed=width+dodgeClearance-side*sign
       const heading={x:-dy*sign,y:dx*sign}
       if(g.walkSpeed(u,heading)*contact>=needed)exits.push({sign,heading,needed})
     }
     if(exits.length)danger={dx,dy,side,width,contact,exits}
   }
-  for(const p of g.sunArrows)if(!p.drawing)watch(p,sunSpeed,sunBox,fieldDiagonal-p.travel)
-  for(const p of g.rockets)if(!p.drawing)watch(p,rocketContact,rocketBox,Infinity)
+  function watchGlobal(p,rocket){
+    if(p.drawing||p.u.retired||p.u.team===u.team)return
+    const {dx,dy}=p,x=u.x-p.x,y=u.y-p.y
+    const along=x*dx+y*dy,side=y*dx-x*dy
+    if(along<0||along>24||Math.abs(side)>6||!inSight(g,p,u.team)||!reacted(g,u,p,dt))return
+    const hit=shotContact(g,p,rocket)
+    const width=(rocket?rocketBox:sunBox).radius
+    if(hit&&hit.first!==u){
+      // An earlier interception ends the line. A nearby blast can still
+      // reach someone outside it, including a hero behind the blocker.
+      if(hit.wait>.48||danger&&danger.contact<=hit.wait)return
+      const gap=dist(u,hit.center)
+      if(gap>hit.radius){
+        if(gap<hit.radius+.25)hold=true
+        return
+      }
+      if(!exposedToShot(u,hit))return
+      const splash=splashExit(g,u,hit,gap)
+      if(splash)danger=splash
+      return
+    }
+    if(hit){
+      if(exposedToShot(u,hit))consider(dx,dy,side,width,hit.wait)
+    }else if(Math.abs(side)<=width+.45){
+      // Once clear, don't immediately walk back across a passing shot.
+      const distance=along-(rocket?rocketBox:sunBox).front
+      if(distance>0)consider(dx,dy,side,width,rocket?rocketContact(p,distance):distance/sunSpeed)
+    }
+  }
+  for(const p of g.sunArrows)watchGlobal(p,false)
+  for(const p of g.rockets)watchGlobal(p,true)
   for(const p of g.daggers)if(!p.drawing)watch(p,daggerSpeed,slingBox)
   for(const p of g.notes)if(!p.drawing&&!p.target)watch(p,noteSpeed,noteBox,p.left,true)
   for(const p of g.timeShots)if(!p.drawing&&!p.ultimate)watch(p,p.speed,timeBomb,p.left,true)
-  for(const p of g.fireballs)if(p.launched)watch(p,p.slot?cinderPath.speed:fireContact,p)
-  for(const p of g.dajiShots)if(!p.i&&!p.drawing)watch(p,soulSpeed,soulBox)
-  for(const p of g.oakBolts){
-    if(!(p.flyAt>g.time))watch(p,oakPath.speed,oakPath,p.reach-p.distance)
-  }
   const fan=caster?.fan
   if(fan&&inSight(g,fan,u.team)&&reacted(g,u,fan,dt)){
-    function leg(x,y,dx,dy,length,delay){
+    const catcher=g.concealed(caster,u.team)?null:caster
+    for(const leg of fanPath(g.time,caster,fan,catcher)){
+      if(leg.seen?.has(u))continue
+      const {x,y,dx,dy,length,wait,width}=leg
       const along=(u.x-x)*dx+(u.y-y)*dy,side=(u.y-y)*dx-(u.x-x)*dy
-      if(along>=-fanFront&&along<=length+fanFront&&Math.abs(side)<=fan.width+.45)
-        consider(dx,dy,side,fan.width,(delay+Math.max(0,along-fanFront))/fanSpeed)
-    }
-    if(fan.left>0&&!fan.seen.has(u))leg(fan.x,fan.y,fan.dx,fan.dy,fan.left,0)
-    // The turn clears the per-leg hit set. Recompute the return line
-    // from the visible caster each step, including after a Flash.
-    if((fan.left>0||!fan.seen.has(u))&&!g.concealed(caster,u.team)){
-      const x=fan.x+fan.left*fan.dx,y=fan.y+fan.left*fan.dy
-      const dx=caster.x-x,dy=caster.y-y,length=Math.hypot(dx,dy)
-      if(length)leg(x,y,dx/length,dy/length,length,fan.left)
+      if(along>=-fanFront&&along<=length+fanFront&&Math.abs(side)<=width+.45)
+        consider(dx,dy,side,width,wait+Math.max(0,along-fanFront)/fanSpeed)
     }
   }
+  const pierce=piercingDanger(g,u,dt)
+  if(pierce?.exit&&(!danger||pierce.hits[0].at-g.time<danger.contact)){
+    g.walk(u,pierce.exit,dt,pierce.exit.d)
+    return true
+  }
+  if(pierce?.hold)hold=true
+  if(!danger&&g.fireballs.length&&evadeBarrage(g,u,dt))return true
   if(!danger&&g.feathers.length)danger=barrageExit(g,u,dt)
   if(!danger)return hold&&!u.recall
-  const {dx,dy,side,width,exits}=danger
+  const {dx,dy,side,width,exits,splash}=danger
   for(const {sign,heading,needed} of exits){
     const probe={x:u.x,y:u.y}
     let safe=true
     for(let moved=0;moved<needed;moved+=.3){
       travel(probe,heading,Math.min(.3,needed-moved))
-      if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&inSight(g,w,u.team))){
+      if(splash&&entersShot(probe,splash)||unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
+        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius&&visibleWarning(g,w,u))){
         safe=false
         break
       }
     }
-    if(!safe||sign*((probe.y-u.y)*dx-(probe.x-u.x)*dy+side)<width+.15)continue
+    if(!safe)continue
+    if(splash?dist(probe,splash.center)<splash.radius+.15:sign*((probe.y-u.y)*dx-(probe.x-u.x)*dy+side)<width+.15)continue
     g.walk(u,heading,dt,needed)
     return true
   }
@@ -558,9 +750,12 @@ export function evadeProjectile(g,u,dt){
 // Step out of melee reach during a ranged attack's recovery. swingMotion
 // records the LAST release, including both hands and all three strafe pulses.
 export function kite(g,u,v,d,dt,wave){
-  if(u.hero.id===537||!u.action?.startsWith('Atk'))return
   const t=g.time,level=opponentLevel(g,u)
-  if(level==='Easy'||t>=Math.max(u.next,u.busy))return
+  if(level==='Easy')return
+  // While physical attacks are blocked, marksmen can make space for
+  // their next shot. Never interrupt a windup or move into a warning.
+  const waiting=!wave&&v.immune>t&&u.hero.range>4&&t>=u.busy&&basicBlocked(u,v,t)
+  if(!waiting&&(u.hero.id===537||!u.action?.startsWith('Atk')||t>=Math.max(u.next,u.busy)))return
   const motion=u.swingMotion
   if(t<u.busy&&(!motion||motion.action!==u.action||motion.start!==u.attackAt||t<motion.contact))return
   if(u.hero.range<=4){
@@ -577,17 +772,29 @@ export function kite(g,u,v,d,dt,wave){
     const step=Math.min(distance,g.walkSpeed(u,dir)*dt)
     const x=u.x+dir.x*step,y=u.y+dir.y*step
     if(unsupported(g,u,x,y)||g.warnings.some(w=>w.team!==u.team&&imminent(g,u,w)&&
-      Math.hypot(x-w.x,y-w.y)<=w.radius+.15&&inSight(g,w,u.team)))return
+      Math.hypot(x-w.x,y-w.y)<=w.radius+.15&&visibleWarning(g,w,u)))return
     g.walk(u,dir,dt,distance)
     return
   }
-  const gap=(wave?u.range-.5:u.range*(level==='Hard'?.72:.62))-d
+  const reach=u.range+daybreakBonus(u,t)
+  const gap=(wave||waiting?reach-.5:reach*(level==='Hard'?.72:.62))-d
+  makeSpace(g,u,v,d,dt,gap,wave)
+}
+
+// Spikemail can make the next ready swing lethal. Keep the target in
+// reach while opening the gap, even if there is no prior attack animation.
+export function waitOutCounter(g,u,v,d,dt){
+  if(opponentLevel(g,u)==='Easy')return
+  makeSpace(g,u,v,d,dt,u.range+daybreakBonus(u,g.time)-.5-d)
+}
+
+function makeSpace(g,u,v,d,dt,gap,wave){
   if(gap<=0)return
   const others=g.heroes.filter(e=>e!==v&&e.hp&&e.team!==u.team&&
     Math.hypot(e.x-u.x,e.y-u.y)<e.range+3&&!g.concealed(e,u.team))
   const away=Math.atan2(u.y-v.y,u.x-v.x)
   let best=.05,heading
-  const length=wave?Math.min(1.2,gap,u.range-dist(u,wave)):Math.min(1.2,gap)
+  const length=wave?Math.min(1.2,gap,u.range+daybreakBonus(u,g.time)-dist(u,wave)):Math.min(1.2,gap)
   if(length<=0)return
   for(const turn of [0,1,-1,2,-2]){
     const angle=away+turn*Math.PI/6
@@ -597,7 +804,7 @@ export function kite(g,u,v,d,dt,wave){
     for(let i=0;i<3;i++){
       travel(probe,dir,length/3)
       if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
-        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&inSight(g,w,u.team))){
+        imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&visibleWarning(g,w,u))){
         safe=false
         break
       }

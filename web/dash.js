@@ -24,7 +24,10 @@ export function dashGuide(g,u,i,v,manual){
   const straight=distance=>({end:dashLanding(u,v,distance),distance})
   const strike=distance=>({...strikePath(u,v,distance),distance})
   switch(u.hero.id){
-    case 193:return {end:tempestPath(u,v).to,distance:tempestDistance}
+    case 193:{
+      const {mid,to}=tempestPath(u,v)
+      return {mid,end:to,distance:tempestDistance}
+    }
     case 167:{
       const path=vaultPath(g,u,v)
       // Hitting a visible unit starts a second jump, not a wall collision.
@@ -38,7 +41,10 @@ export function dashGuide(g,u,i,v,manual){
       return straight(skillShape(u.hero,i).reach)
     case 105:return straight(skillShape(u.hero,i).reach)
     case 538:return straight(i===1?cloudReach(u,g.time):starburn.reach)
-    case 117:return {end:hammerLanding(u,v),distance:hammerReach}
+    case 117:{
+      const steps=u===g.player?[]:undefined
+      return {end:hammerLanding(u,v,Infinity,steps),distance:hammerReach,steps}
+    }
   }
 }
 

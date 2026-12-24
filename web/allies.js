@@ -4,10 +4,13 @@ import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
 import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
+import {smiteResponse} from './objective-smite.js'
 import {art} from './heroes.js'
 import {watchMotion} from './assets/watch-motion.js'
 import {allyPanel} from './assets/battle-info.js'
 import {recastFraction} from './recast.js'
+import {healthSegments} from './health.js'
+import {teamHealing} from './recovery.js'
 
 const fillRows=allyPanel.rows
 export const allyKeys='7890'
@@ -24,6 +27,17 @@ export function allyState(g,u){
   if(seconds)return {health,state:'cooldown',seconds}
   if(u.mana<u.hero.cost[2])return {health,state:'mana'}
   return {health,state:'ready'}
+}
+
+// The tiny portrait and the field use the same denominator. Describe
+// the uncropped heal even when the shields already fill the entire strip.
+export function allyVitals(u,t,forecast){
+  const {general,veil,total,preview,pending}=healthSegments(u,t,true,forecast)
+  const width=value=>Math.round(value*10000/total)/100+'%'
+  const gain=Math.round(pending)
+  const detail=(general?' · '+Math.ceil(general)+' shield':'')+
+    (veil?' · '+Math.ceil(veil)+' magic shield':'')+(gain?' · '+gain+' HP expected':'')
+  return {health:width(u.hp),shield:width(general),veil:width(veil),heal:width(preview),gain,detail}
 }
 
 function ultimateLabel({state,seconds}){
@@ -170,9 +184,11 @@ export function allyPortraits(panel,g,toggle){
   const infoLine=toggle.closest('#status').querySelector('#watchInfo')
   const peek=panel.parentElement.querySelector('#allyPeek')
   const [name,hp,ultimate,amount]=peek.children
-  function showPeek(u,info){
+  function showPeek(u,info,vitals){
     labelText(name,u.hero.name)
-    labelText(hp,info.health+'% HP')
+    labelText(hp,info.health+(vitals.gain?'%':'% HP'))
+    const gain=vitals.gain?'+'+vitals.gain:''
+    if(hp.dataset.gain!==gain)hp.dataset.gain=gain
     labelText(ultimate,ultimateLabel(info))
     labelText(amount,g.settings.avatarGold?wealth(u):'')
     peek.classList.toggle('low-health',lowHealth(u))
@@ -211,16 +227,18 @@ export function allyPortraits(panel,g,toggle){
     watch={u,owner,button:buttons[i],life:u.life,playerLife:g.player.life}
     g.input.camera=u
     watch.button.classList.add('watching')
-    showPeek(u,allyState(g,u))
+    showPeek(u,allyState(g,u),allyVitals(u,g.time,teamHealing(g,u.team)?.get(u)))
     return true
   }
-  const rows=[]
+  const rows=[],aidIcons=[],meters=[],previews=[]
   if(allies.length)panel.style.cssText=geometry
   const buttons=allies.map((u,i)=>{
     const button=document.createElement('button')
     button.setAttribute('aria-keyshortcuts',allyKeys[i])
     button.className='teammate'
-    button.innerHTML=`<img src="${art(u.hero)}" alt=""><div class="allyRing"></div><i></i><b></b>`+
+    button.innerHTML=`<img src="${art(u.hero)}" alt=""><div class="allyRing"></div>`+
+      '<div class="allyTrack"><div><i></i><i></i><i></i><i></i></div></div><b></b>'+
+      '<div class="allyGain" aria-hidden="true"></div>'+
       `<div class="allyFill"></div><small aria-hidden="true"></small><kbd>${allyKeys[i]}</kbd><span></span>`
     button.onpointerdown=e=>{
       if(e.button===0&&follow(i,e.pointerId))button.setPointerCapture(e.pointerId)
@@ -228,7 +246,35 @@ export function allyPortraits(panel,g,toggle){
     panel.append(button)
     return button
   })
-  function update(){
+  // Selection changes must reach the portraits on the same frame as
+  // the field rings, including cancellation between normal HUD ticks.
+  let aiming=false
+  function preview(aim){
+    if(!aim&&!aiming)return
+    aiming=!!aim
+    for(const [i,u] of allies.entries()){
+      const hit=aim?.targets.find(row=>row.target===u)
+      const previous=previews[i]
+      if(!hit&&!previous||hit&&previous?.name===aim.name&&previous.amount===hit.amount&&previous.detail===hit.detail)continue
+      const button=buttons[i]
+      if(hit){
+        previews[i]={name:aim.name,amount:hit.amount,detail:hit.detail}
+        button.dataset.coverage=aim.name
+        if(hit.color)button.style.setProperty('--cast-color',hit.color)
+        else button.style.removeProperty('--cast-color')
+        const when=aim.name==='Time Flux'?' in 2s':aim.name==='Heal'?'':' on first pulse'
+        const detail=hit.detail||(hit.amount?'+'+hit.amount+' HP'+when:'')
+        button.setAttribute('aria-description',aim.name+' in range'+(detail?' · '+detail:''))
+      }else{
+        previews[i]=null
+        delete button.dataset.coverage
+        button.style.removeProperty('--cast-color')
+        button.removeAttribute('aria-description')
+      }
+      labelText(button.querySelector('.allyGain'),hit?.gain??(hit?.amount?'+'+hit.amount:''))
+    }
+  }
+  function update(aid,healing=teamHealing(g,g.player.team),tether){
     const dead=!g.player.hp&&!g.player.sanctuary
     const pinned=g.input.spectator
     toggle.toggleAttribute('hidden',!dead||!allies.some(u=>u.hp))
@@ -244,7 +290,12 @@ export function allyPortraits(panel,g,toggle){
     const attack=gankPing(g)
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
-      if(watch?.u===u)showPeek(u,info)
+      const vitals=allyVitals(u,g.time,healing?.get(u))
+      if(watch?.u===u)showPeek(u,info,vitals)
+      for(const key of ['health','shield','veil','heal']){
+        if(meters[i]?.[key]!==vitals[key])button.style.setProperty(key==='health'?'--health':'--ally-'+key+'-fill',vitals[key])
+      }
+      meters[i]=vitals
       const fill=ultimateRows(u,g.time,info.state)
       if(rows[i]!==fill){
         rows[i]=fill
@@ -255,15 +306,40 @@ export function allyPortraits(panel,g,toggle){
       const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
       const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u)||waiting)
       const command=call&&signalChoices.find(([type])=>type===call.type)
+      const skill=aid?.target===u?aid.skill:undefined
+      const item=skill==='Rescue'?g.player.roam.id:skill&&aid.item
+      const iconId=item??skill
+      if(iconId!==aidIcons[i]){
+        if(skill){
+          button.dataset.aid=skill
+          const src=item?'items/'+iconId:skill==='Time Flux'?'skills/118-1':'skills/common-heal'
+          button.style.setProperty('--aid-icon','url(assets/'+src+'.png)')
+        }else{
+          delete button.dataset.aid
+          button.style.removeProperty('--aid-icon')
+        }
+        aidIcons[i]=iconId
+      }
+      const state=u===tether?.partner?(tether.warning?'stretch':'linked'):undefined
+      if(button.dataset.tether!==state){
+        if(state)button.dataset.tether=state
+        else delete button.dataset.tether
+      }
+      const linkText=state?' · Starburst ×'+tether.link.left+(tether.warning?' · Move closer':''):''
       const warning=lowHealth(u)
       const gold=avatarGold(button,u,g.settings.avatarGold&&!!u.hp)
-      const label=describe(u,info)+(gold?' · '+gold:'')+(warning?' · Low HP':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
-        ' · Assigned to '+(call.label||command[1]))
-      const icon=command&&signalIcon(call)
-      if(command&&button.dataset.icon!==icon){
+      const smite=call?.smite===u&&smiteResponse(g,u)
+      const guard=call?.guard===u
+      const role=smite?' · '+smite.text:guard?' · Guarding the objective':''
+      const label=describe(u,info)+vitals.detail+linkText+(gold?' · '+gold:'')+(warning?' · Low HP':'')+
+        (skill?' · '+skill+' in range':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
+        ' · Assigned to '+(call.label||command[1])+role)
+      const icon=smite?smite.icon:guard?'guard':command&&signalIcon(call)
+      if(command&&(button.dataset.icon!==icon||button.dataset.signal!==call.type)){
         button.dataset.signal=call.type
         button.dataset.icon=icon
-        button.style.setProperty('--signal','url(assets/signal-'+icon+'.png)')
+        const src=smite?smite.image:guard?'assets/guard-blue.png':'assets/signal-'+icon+'.png'
+        button.style.setProperty('--signal','url('+src+')')
       }else if(!command&&button.dataset.signal){
         delete button.dataset.signal
         delete button.dataset.icon
@@ -279,12 +355,11 @@ export function allyPortraits(panel,g,toggle){
       button.classList.toggle('watching',selected||watch?.u===u)
       button.classList.toggle('low-health',warning)
       button.dataset.state=info.state
-      button.style.setProperty('--health',info.health+'%')
       labelText(button.querySelector('b'),!u.hp?info.seconds:'')
       labelText(button.querySelector('small'),info.state==='cooldown'?info.seconds:'')
       labelText(button.lastElementChild,label)
     }
   }
   update()
-  return {update,follow,release,cycle:spectate.cycle,sync,stop:spectate.stop}
+  return {update,preview,follow,release,cycle:spectate.cycle,sync,stop:spectate.stop}
 }

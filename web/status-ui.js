@@ -159,6 +159,7 @@ export function statusStrip(root,g,signal){
       while(bar.children.length>count)bar.lastElementChild.remove()
       cells=Array.from(bar.children)
     }
+    g.input.inspectStorm=selection?.live?.key==='stormUntil'
     if(mode)describe(selection?.e,selection?.live)
     else if(!panel.hidden)panel.hidden=true
   }

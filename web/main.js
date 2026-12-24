@@ -23,6 +23,8 @@ function help(){
       <details name="howTo"><summary><img src="assets/ping-chat.png" alt="">Team chat</summary>
         <p>During 5v5 hero selection, tap the chat icon or press J to share lanes and spells with allies. In Draft, open History to review pick and ban requests. Confirm on the board to help an ally.</p>
         <p>In battle, tap chat or press Enter. Tap an order or press its number. Nearby bots can protect you, retreat or attack. Defend a threatened tower, clear a visible wave or gather at a river objective when those choices appear.</p>
+        <p>When a nearby enemy uses a common spell or ultimate in view, tap Ping beside their portrait or press Shift + Enter within four seconds. Your team gets the report and you’ll see an estimated cooldown. Use Scoreboard → Signals to clear a timer.</p>
+        <p>Use the same button to warn teammates when an enemy disappears from a lane or brush, or enters your jungle. The ping marks the last visible spot and keeps your squad’s orders in place.</p>
         <p>Drag the chat icon onto a skill to share its status. Drag it onto the score to report team gold or onto the gold bag to share the next item in your build. On desktop press Enter, then a skill key, Tab or B. To report a specific item, select it in Equipment and press Y or tap the send icon. Press → while chat is open to read recent calls, ← for orders and Esc to close.</p>
       </details>
       <details name="howTo"><summary><img src="assets/map-recall.png" alt="">Map, healing and recall</summary>
@@ -48,6 +50,7 @@ function help(){
       </details>
       <details name="howTo"><summary><img src="assets/practice-light.png" alt="">Practice controls</summary>
         <p>Tap Practice or press X in the lobby to choose a hero and opponent. You can also start Practice from Heroes. Open Practice in battle with 7 to adjust levels, cooldowns, gold and enemy AI.</p>
+        <p>Open Enemy cast with 8 to practice a dodge or block. Choose a skill with 1–3, Frigid Charge with 4 or Winter with 5. Press Enter to start. The enemy casts after one game second. Select Then attack to add one basic attack. Choose Repeat to try again every six seconds.</p>
       </details>
     </div></section>`
   const guide=dialog.querySelector('[name=battleGuide]')

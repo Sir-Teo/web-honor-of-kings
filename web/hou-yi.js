@@ -128,11 +128,15 @@ export function advanceAfterglow(g,u,dt){
   if(elapsed===null)return
   const {center,rank,bonus,hit}=shot
   const {width,inner,warning}=afterglow
+  const scale=e=>dist(e,center)<=inner?1:.5
+  const power=e=>afterglowDamage(rank,bonus)*scale(e)
   // Preserve the original deadline when a tick straddles field creation.
   const remaining=shot.release+warning-g.time
   g.scout(u,center,width,2-elapsed)
   if(remaining>0){
-    g.warn(u,center,width,remaining)
+    const zone=g.warn(u,center,width,remaining,'afterglow')
+    zone.inner=inner
+    zone.strike={u,slot:1,power}
     Object.assign(g.effect('ring',center,center,gold,warning,width),
       {solar:'aim',team:u.team,start:shot.release})
   }
@@ -141,9 +145,7 @@ export function advanceAfterglow(g,u,dt){
     g.cue(center,'169-afterglow')
     Object.assign(g.effect('ring',center,center,gold,.5,width),{solar:'strike',team:u.team})
     for(const e of g.enemies(u,width,center)){
-      const scale=dist(e,center)<=inner?1:.5
-      if(hit(e,0,0,0,false,afterglowDamage(rank,bonus)*scale))
-        slow(g,e,(.25+.05*rank)*scale,2)
+      if(hit(e,0,0,0,false,power(e)))slow(g,e,(.25+.05*rank)*scale(e),2)
     }
   })
 }

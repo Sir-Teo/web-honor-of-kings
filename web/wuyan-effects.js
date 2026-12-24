@@ -5,7 +5,7 @@ import {warningClips} from './assets/wuyan-warning.js'
 import {warningLayers} from './wuyan-warning.js'
 import {particleFrame} from './particle-frame.js'
 import {loadSwings} from './weapon-swings.js'
-import {shockAndAwe,spinAngle} from './wuyan.js'
+import {shockAndAwe,hurricaneHammer,spinAngle} from './wuyan.js'
 
 function tint(material,frame,layer){
   const [r,g,b]=frame.rgb,[x,y,z,a]=layer.tint
@@ -143,7 +143,8 @@ export async function wuyanEffects(scene,game,camera,canvas=false){
       }
       if(spin){
         const phase=Math.atan2(spin.face.x,spin.face.y)+(reduced?0:spinAngle(clock-spin.start))
-        spinLayers(place.bind(null,displayPoint(u)),phase,1)
+        const center=displayPoint(u)
+        spinLayers((key,y,size,alpha,yaw)=>place(center,key,y,size*hurricaneHammer.reach/5,alpha,yaw),phase,1)
       }
     }
     for(const f of game.fx){

@@ -11,9 +11,9 @@ def size_keys(curve, base):
     return [[f.time, f.value*scale, f.inSlope*scale, f.outSlope*scale] for f in frames]
 
 
-def gradient_keys(p, gradient=None):
+def gradient_keys(p, gradient=None, *, separate_start=False):
     init = p.InitialModule
-    assert not init.startColor.minMaxState
+    assert separate_start or not init.startColor.minMaxState
     assert p.ColorModule.enabled
     if gradient is None:
         assert p.ColorModule.gradient.minMaxState == 1
@@ -25,7 +25,10 @@ def gradient_keys(p, gradient=None):
             time = getattr(gradient, channel+'time'+str(i))/65535
             color = getattr(gradient, 'key'+str(i))
             start = init.startColor.maxColor
-            rows.append([time, *(getattr(start,c)*getattr(color,c) for c in channels)])
+            values = [getattr(color,c) for c in channels]
+            if not separate_start:
+                values = [getattr(start,c)*value for c,value in zip(channels, values)]
+            rows.append([time, *values])
         return rows
     return dict(color=keys('c',gradient.m_NumColorKeys,'rgb'),
                 opacity=keys('a',gradient.m_NumAlphaKeys,'a'))

@@ -6,12 +6,18 @@ import {golemBuffs} from './golem-buffs.js'
 import {laneCoins} from './lane-coins.js'
 import {portalEffects} from './portal-effects.js'
 import {smiteEffects} from './smite-effects.js'
+import {purifyEffects} from './purify-effects.js'
 import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
 import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
+import {skyEffects} from './sky-effects.js'
 import {frostItemEffects} from './frost-items.js'
 import {roamAura} from './roam-aura.js'
+import {mirrorEffects} from './mirror-effects.js'
+import {rallyEffects} from './rally-effects.js'
+import {starburstEffects} from './starburst-effects.js'
+import {needsRescue,rescueEffects} from './rescue-effects.js'
 import {echoEffects} from './echo-effects.js'
 import {divineEffects} from './divine-effects.js'
 import {rangedEffects} from './ranged-effects.js'
@@ -57,16 +63,19 @@ const groups=[
 
 // Effects consume projected shots and the same actor positions as the field.
 // The simulation alone has no display-only objects such as the flying fan.
-export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight}){
+export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight},elevation=()=>0){
   const fx={},ids=game.heroes.map(u=>u.hero.id)
   const queue=groups.filter(([key,,...owners])=>key==='winter'||!owners.length||owners.some(id=>ids.includes(id)))
   // Spawn and fountain trails are visible immediately. Load them first
   // on Canvas, then the local hero's effects and equipped common skill.
-  const opening=[['spawn',spawnEffects],['buffs',()=>buffEffects(scene,game,camera,displayPoint)]]
+  let buffData
+  const buffs=()=>buffData??=fetch('assets/buff-spells.json').then(r=>r.json())
+  const opening=[['spawn',spawnEffects],['buffs',()=>buffEffects(scene,game,camera,displayPoint,buffs())]]
   const shared=[['healing',()=>healingEffects(scene,game,camera,displayPoint)],
     ['recall',recallEffects],['portal',portalEffects],['coins',laneCoins],
     ['crystals',()=>golemBuffs(scene,game,displayPoint)],['sanctuary',sanctuaryEffects]]
   const spells=new Set(game.heroes.map(u=>u.common))
+  if(spells.has('cleanse'))shared.push(['cleanse',()=>purifyEffects(scene,game,camera,buffs())])
   if(spells.has('smite'))shared.push(['smite',smiteEffects])
   if(areaSpells.some(key=>spells.has(key)))shared.push(['area',areaEffects])
   queue.unshift(...opening)
@@ -77,7 +86,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
   // The WebGL loading screen accounts for all of these jobs. Canvas can
   // start play immediately with the sprite fallback and load two at a time.
   function preload(){
-    return queue.map(group=>['lightning','tyrant','crystals','towers'].includes(group[0])?load(group).catch(console.warn):load(group))
+    return queue.map(group=>['lightning','tyrant','crystals','towers','cleanse'].includes(group[0])?load(group).catch(console.warn):load(group))
   }
   function stream(disposed){
     const {common,hero}=game.player
@@ -95,7 +104,8 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     }
     return Promise.all([next(),next()])
   }
-  let loadingFrost=false,loadingAura=false
+  let loadingStarburst=false
+  let loadingFrost=false,loadingAura=false,loadingMirror=false,loadingRally=false,loadingRescue=false,loadingSky=false
   function draw(hidden,visible,models,reduced,aspect){
     // Preload with the basic gem so the upgraded aura can play immediately.
     // Replays carry the recipient's entry time without reconstructing gear.
@@ -104,15 +114,40 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
       load(['roamAura',roamAura]).catch(console.warn)
     }
     fx.roamAura?.(hidden,visible,displayPoint,reduced)
+    if(!loadingMirror&&game.heroes.some(u=>u.roam?.skill?.name==='Mirror Domain'||u.mirrorRevealedUntil>game.time)){
+      loadingMirror=true
+      load(['mirror',mirrorEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
+    }
+    fx.mirror?.(hidden,visible,displayPoint,reduced,flight.time)
+    if(!loadingRally&&game.heroes.some(u=>u.roam?.skill?.name==='Rally'||u.rallyUntil>game.time)){
+      loadingRally=true
+      load(['rally',rallyEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
+    }
+    fx.rally?.(hidden,visible,displayPoint,reduced,flight.time)
+    if(!loadingRescue&&needsRescue(game)){
+      loadingRescue=true
+      load(['rescue',rescueEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
+    }
+    fx.rescue?.(hidden,visible,displayPoint,reduced,elevation)
+    if(!loadingStarburst&&game.heroes.some(u=>u.roam?.skill?.name==='Starburst'||u.link||u.starPulse)){
+      loadingStarburst=true
+      load(['starburst',starburstEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
+    }
+    fx.starburst?.(hidden,visible,displayPoint,reduced,elevation)
     // These items aren't equipped at spawn. Keep the existing field
     // fallback while their mobile tier loads or if the download fails.
     if(!loadingFrost&&game.heroes.some(u=>u.defenseItems?.has(13310)||u.defenseItems?.has(1336))){
       loadingFrost=true
       load(['frostItems',frostItemEffects]).catch(console.warn)
     }
+    if(!loadingSky&&!reduced&&game.heroes.some(u=>u.weapons?.has(11311)||u.weapons?.has(1157)||u.skyUntil>game.time)){
+      loadingSky=true
+      load(['sky',skyEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
+    }
+    fx.sky?.(hidden,visible,displayPoint,reduced,flight.time)
     fx.frostItems?.(hidden,visible,models,reduced,flight.time)
     fx.luban?.(visible,flight,reduced)
-    fx.winter?.(hidden,visible,reduced,flight)
+    fx.winter?.(hidden,visible,reduced,flight,displayPoint)
     fx.bow?.(visible,flight,reduced)
     fx.ranged?.(visible,aspect,flight)
     fx.echo?.(hidden,visible,reduced,flight)
@@ -142,7 +177,8 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.smite?.(visible,reduced)
     fx.crystals?.(hidden,visible,reduced)
     fx.buffs?.(hidden,visible,reduced)
-    fx.area?.(visible,reduced)
+    fx.cleanse?.(hidden,visible,displayPoint,reduced,elevation)
+    fx.area?.(visible,reduced,hidden,displayPoint,elevation)
     fx.healing?.(hidden,visible,reduced)
     fx.portal?.(hidden,visible,reduced)
     fx.coins?.(visible,reduced)

@@ -3,6 +3,7 @@ import {canGesture,hasFollowMe} from './locomotion.js'
 import {riverPing} from './river-team.js'
 import {defensePing} from './base-defense.js'
 import {floor} from './replay-motion.js'
+import {rallyRecorder} from './rally-recording.js'
 
 export function primarySignal(g){
   return liveCall(g)?g.call:defensePing(g)||riverPing(g)||gankPing(g)
@@ -18,26 +19,30 @@ const icons=new Set([...names.keys(),...specialSignals])
 export function signalRecorder(g){
   const orders=[],reports=[],events=[],gestures=[]
   const gesturesEnabled=hasFollowMe(g.player.hero.id)
-  const announced=new WeakMap()
+  const announced=new WeakMap(),objectives=rallyRecorder(g)
   function sample(rows,c){
     const last=rows.at(-1)
     if(!c){
       if(last)rows.push(g.time,null)
       return
     }
-    const icon=signalIcon(c),raised=raisedSignal(c)
+    const icon=signalIcon(c),raised=raisedSignal(c),rally=objectives.sample(c)
     const hero=c.heroTarget?g.heroes.indexOf(c.heroTarget):-1
     if(announced.get(c)!==c.at){
       announced.set(c,c.at)
-      events.push({at:g.time,name:c.label||names.get(c.type)+'!'})
+      const event={at:g.time,name:c.label||names.get(c.type)+'!'}
+      if(rally!=null)event.rally=rally
+      events.push(event)
     }
     if(last&&last.at===c.at&&last.until===c.until&&last.type===c.type&&
-      last.icon===icon&&last.hero===hero&&last.raised===raised){
+      last.icon===icon&&last.hero===hero&&last.raised===raised&&last.rally===rally){
       const p=last.points
       if(p.at(-2)!==c.x||p.at(-1)!==c.y)p.push(g.time,c.x,c.y)
       return
     }
-    rows.push(g.time,{at:c.at,until:c.until,type:c.type,icon,hero,raised,points:[g.time,c.x,c.y]})
+    const row={at:c.at,until:c.until,type:c.type,icon,hero,raised,points:[g.time,c.x,c.y]}
+    if(rally!=null)row.rally=rally
+    rows.push(g.time,row)
   }
   // Only the local hero gestures. The marker can outlive an interrupted
   // clip, and a teammate's subsequent ping must never trigger it again.
@@ -67,7 +72,7 @@ export function signalRecorder(g){
   g.recordSignal=capture
   return {capture,finish(){
     delete g.recordSignal
-    return {orders,reports,events,gestures}
+    return {orders,reports,events,gestures,rallies:objectives.finish()}
   }}
 }
 

@@ -1,6 +1,7 @@
+import {piercingTargets} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {targetable} from './targeting.js'
-import {oakRelease,oakLock,oakPath,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn} from './yu-timing.js'
+import {oakRelease,oakLock,oakPath,oakScale,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn} from './yu-timing.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
@@ -89,15 +90,7 @@ function advanceVault(g,u){
 }
 
 export function oakTargets(g,u,v,origin=u,from=oakPath.spawn-oakPath.front,to=oakPath.reach,seen){
-  const {x,y}=origin,width=oakPath.radius
-  const along=e=>(e.x-x)*v.x+(e.y-y)*v.y
-  const hits=[]
-  for(const e of g.enemies(u,Math.hypot(to,width)+1e-8,origin)){
-    if(seen?.has(e)||e.kind==='tower'||e.kind==='base')continue
-    const d=along(e)
-    if(d>=from-1e-8&&d<=to+1e-8&&Math.abs((e.x-x)*v.y-(e.y-y)*v.x)<=width+1e-8)hits.push(e)
-  }
-  return hits.length<2?hits:hits.sort((a,b)=>along(a)-along(b))
+  return piercingTargets(g,u,origin,v,{lo:from,hi:to,width:oakPath.radius},seen,true)
 }
 
 export function advanceYu(g){
@@ -125,7 +118,7 @@ export function advanceYu(g){
     const {x,y}=b.origin
     const targets=oakTargets(g,b.u,v,b.origin,spawn+before-front,spawn+b.distance+front,b.seen)
     for(const e of targets){
-      const scale=Math.max(.4,1-.15*b.seen.size)
+      const scale=oakScale(b.seen.size)
       if(b.hit(e,1,0,0,false,b.damage*scale)&&!(e.immune>g.time))
         g.effect('yuHit',e,e,'#aaffa0',.7,1.8)
       b.seen.add(e)

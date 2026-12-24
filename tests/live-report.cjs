@@ -207,6 +207,9 @@ async function run(){
         for(const d of game.defenses.filter(d=>d.team===1&&d.lane===1).reverse())
           game.hurt(game.player,d,1e6)
         game.hurt(game.player,game.bases[1],1e6)
+        // Blur can arrive after the winning hit and before the next draw.
+        window.dispatchEvent(new Event('blur'))
+        if(document.querySelector('.pauseMenu'))throw Error('Paused a decided match')
         advance()
       })
       await p.waitForSelector('.results #lobby')

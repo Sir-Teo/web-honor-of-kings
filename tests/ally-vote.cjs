@@ -32,7 +32,7 @@ async function run(){
       })
       await press('.confirm button')
       await page.waitForSelector('#vote.question')
-      const sizes=touch?[[844,390],[466,260],[568,320],[740,320],[320,568],[390,844],[768,1024]]:[[1280,720],[960,540]]
+      const sizes=touch?[[844,390],[466,260],[466,300],[466,320],[568,320],[740,320],[320,568],[390,844],[768,1024]]:[[1280,720],[960,540]]
       for(const [width,height] of sizes){
         await page.setViewportSize({width,height})
         await page.waitForTimeout(130)

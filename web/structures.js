@@ -1,11 +1,11 @@
+import {daybreakBonus} from './daybreak.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
 import {unitAttackInterval} from './attack-speed.js'
 import {matchSecond} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {firstRespawn} from './ace.js'
 import {dist} from './kits.js'
-import {besideTarget} from './melee-area.js'
-import {spearCount} from './ying.js'
+import {canSweep,swingPlan,swingTargets} from './swing-preview.js'
 
 export const repairRate=55
 export function engageCrystal(c,t){c.repairAt=t+5}
@@ -82,7 +82,9 @@ export function crystalPush(g,u){
      g.bases[u.team].underAttackUntil>g.time||base.focus===u)return
   const distance=dist(u,base)
   if(distance>32||g.locked(base)||distance>base.range+5*speedToward(g,u,base))return
-  const cover=base.focus?.kind==='minion'&&base.focus.team===u.team&&base.focus.hp&&dist(base.focus,base)<=base.range
+  // A wave can already be attacking while the crystal finishes its
+  // previous shot or targets a different hero. Count that cover too.
+  const cover=g.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.hp&&!m.flight&&dist(m,base)<=base.range)
   if(!cover&&!g.units.some(m=>m.kind==='minion'&&m.team===u.team&&m.hp&&!m.flight&&
      m.moving&&dist(m,base)<=base.range+3*m.speed&&
      (base.x-m.x)*m.face.x+(base.y-m.y)*m.face.y>0))return
@@ -147,13 +149,23 @@ function losingCover(g,d,u,gap){
   return false
 }
 
+// Use the same risk window when choosing a siege target and when
+// leaving range during a retreat, rotation or objective call.
+export function exposedToDefense(g,d,u,gap){
+  if(d.stun>g.time){
+    // Disrupt can expire while the last covering minion is already gone.
+    const window=Math.max(d.stun,d.next||0)-g.time
+    return !covered(g,d)&&window<=.5+Math.max(0,.5-gap)/speedToward(g,u,d,true)
+  }
+  return gap<=0&&d.focus===u||!covered(g,d)||losingCover(g,d,u,gap)
+}
+
 // A defender beside the selected minion can draw tower fire just as a
-// direct attack would. Skip special strikes with their own impact shapes.
+// direct attack would. Check the next weapon and projected landing.
 function clipsDefender(g,u,m,d){
-  const t=g.time
-  if(m?.kind!=='minion'||u.hero.range>4||dist(u,m)>u.range||u.charge>t||
-    u.hammer>t||u.slam>t||u.empowered>t||u.hero.id===538&&spearCount(u,t))return false
-  return besideTarget(g,u,m).some(h=>h.hero&&dist(h,d)<=d.range)
+  if(m?.kind!=='minion'||!canSweep(u)||dist(u,m)>g.attackReach(u))return false
+  const plan=swingPlan(u,m,g.time)
+  return plan&&swingTargets(g,u,m,plan).some(h=>h.hero&&dist(h,d)<=d.range)
 }
 
 // Avoid walking into unsupported fire, but keep farming targets outside the ring.
@@ -169,21 +181,14 @@ export function siege(g,u,target){
     // Don't hold still under a defender's spells while waiting for
     // cover. Keep moving past the ring until outside casting distance.
     if(target?.hero&&u.heroCombat>g.time-3&&gap>0&&gap<5&&d.kind==='tower'&&
-      !(d.stun>g.time)&&dist(d,target)<=d.range&&dist(u,target)>u.range&&!covered(g,d)){
+      !(d.stun>g.time)&&dist(d,target)<=d.range&&dist(u,target)>u.range+daybreakBonus(u,g.time)&&!covered(g,d)){
       return gap<4&&dist(u,target)<12?'leave':'wait'
     }
     if(gap>1.2)continue
-    if(d.stun>g.time){
-      // Disrupt can expire while the last covering minion is already gone.
-      // Leave enough time to walk clear before the next possible shot.
-      const window=Math.max(d.stun,d.next||0)-g.time
-      if(covered(g,d)||window>.5+Math.max(0,.5-gap)/speedToward(g,u,d,true))continue
-    }
-    if(gap<=0&&d.focus===u)return 'leave'
-    if(!covered(g,d)||losingCover(g,d,u,gap)){
+    if(exposedToDefense(g,d,u,gap)){
       if(gap<=0)return 'leave'
       if(!target||dist(d,target)<=d.range)return 'wait'
-    }else if(d.focus?.kind==='minion'&&!g.locked(d)){
+    }else if(!(d.stun>g.time)&&d.focus?.kind==='minion'&&!g.locked(d)){
       if(target?.hero&&dist(d,target)<=d.range||gap<=0&&clipsDefender(g,u,target,d))push=d
     }
   }

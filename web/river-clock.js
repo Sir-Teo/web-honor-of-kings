@@ -8,13 +8,14 @@ export const phaseOf=b=>b.buff==='storm'?tempest:b.dark?shadow:opening
 // A previous kill can place the next ordinary respawn beyond its phase.
 // During the gap the next occupants have a new model stage and life.
 export function fixedArrival(b){
+  if(b.training)return b.deadUntil
   if(b.dark)return b.deadUntil<shadow.until?b.deadUntil:null
   return b.deadUntil>=opening.until?shadowSpawn:b.deadUntil
 }
 
 export function arrivingSite(b){
   if(b.buff==='storm')return riverSites.storm[b.pitIndex]
-  return riverSites[b.buff][b.dark||b.deadUntil>=opening.until?1:0]
+  return riverSites[b.buff][b.dark||!b.training&&b.deadUntil>=opening.until?1:0]
 }
 
 export function riverEntrance(b,t){

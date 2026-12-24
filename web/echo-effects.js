@@ -3,7 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {judgmentLayers} from './judgment-effects.js'
 import {dashDuration,echoRadius,echoRise} from './devara-motion.js'
 import {judgmentPoint} from './devara.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 
 export async function echoPools(scene,data){
   const loader=new T.TextureLoader()
@@ -81,7 +81,7 @@ export async function echoEffects(scene,game,camera){
     for(const hero of casters)if(hero.hp&&!hidden.has(hero)&&visible(hero)){
       const cast=hero.thunderCast
       if(!reduced&&cast?.origin&&t-cast.at<.46&&
-        (hero.team===game.player.team||inSight(game,cast.origin,game.player.team)))
+        teamEffectVisible(game,hero.team,cast.origin))
         dashTraces(at(cast.origin),t-cast.at,cast.legacy,cast.yaw,cast.length)
       if(hero.rising>t)ascent(at(hero),Math.max(0,echoRise+t-hero.rising),Math.atan2(hero.face.x,hero.face.y),reduced)
       if(hero.legacyUntil>t)at(hero)('aura',0,.13,0,1.25,.6*Math.min(1,(hero.legacyUntil-t)*4),-Math.PI/2,reduced?0:t*1.6)

@@ -1,3 +1,4 @@
+import {coversStrike,strikeRange} from './strike-shapes.js'
 import {luBuActions} from './assets/lu-bu-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {markLaunch} from './control.js'
@@ -10,7 +11,7 @@ export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
 
 const {slash,soul,leap,sweep:spin}=luBuActions
 export const slashContact=slash.contact/1000,slashReach=slash.radius/1000
-const slashCosine=Math.cos(slash.degrees*Math.PI/360)
+export const slashArea={radius:slashReach,cos:Math.cos(slash.degrees*Math.PI/360)}
 export const halberdDuration=[slash.clip/1000,soul.clip/1000]
 // The tip of Bip001 Prop1 crosses the forward plane on frame 17.
 // Align that pose and its trails with the damage event on the action clock.
@@ -23,11 +24,8 @@ export function slashPose(age){
 const near=(soul.forward-soul.depth/2)/1000,far=(soul.forward+soul.depth/2)/1000
 const halfWidth=soul.width/2000
 export const souleaterBox={kind:'line',offset:near,reach:far,width:halfWidth}
-const soulRange=Math.hypot(far,halfWidth)
-function withinSoulBox(origin,v,e){
-  const x=e.x-origin.x,y=e.y-origin.y,forward=x*v.x+y*v.y
-  return forward>=near-1e-8&&forward<=far+1e-8&&Math.abs(x*v.y-y*v.x)<=halfWidth+1e-8
-}
+export const soulArea={lo:near,hi:far,width:halfWidth}
+const soulRange=strikeRange(soulArea)
 export const enchantDuration=8
 
 const lift=leap.windup/1000
@@ -105,6 +103,7 @@ export const sweepHealing=(u,rank,leap=false)=>130+(leap?65:26)*rank+.025*extraH
 export const ringDefense=rank=>150+75*rank
 export const soulSlow=rank=>.15+.03*rank
 export const shieldPerSoul=(u,rank)=>350+70*rank+.07*extraHealth(u)
+export const soulShield=(u,souls)=>Math.min(3,souls)*shieldPerSoul(u,u.ranks[1]-1)
 export const soulDuration=5
 export const soulActive=(u,t)=>u.shield>0&&u.shieldUntil===u.soulUntil&&u.soulUntil>t
 export const soulConversion=u=>{
@@ -114,17 +113,13 @@ export const soulConversion=u=>{
 
 export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,color}){
   const t=g.time,rank=u.ranks[i]-1
-  const inSlash=e=>{
-    const dx=e.x-u.x,dy=e.y-u.y
-    return dx*v.x+dy*v.y>=slashCosine*Math.hypot(dx,dy)-1e-8
-  }
   const slow=(e,duration,rate)=>{
     if(e.indomitable>g.time||!e.hp)return
     e.halberdSlow=g.time+duration*controlDuration(e,g.time)
     e.halberdRate=rate
   }
   const sweep=leap=>{
-    const targets=area(u,leap?arenaRadius+1e-8:slashReach).filter(e=>leap||inSlash(e))
+    const targets=area(u,leap?arenaRadius+1e-8:slashReach).filter(e=>leap||coversStrike(slashArea,u,v,e))
     if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+enchantDuration
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
@@ -150,12 +145,12 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     fx.halberd='soul'
     fx.shape=souleaterBox
     let souls=0
-    for(const e of area(start,soulRange+1e-8))if(withinSoulBox(start,v,e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
+    for(const e of area(start,soulRange+1e-8))if(coversStrike(soulArea,start,v,e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
       slow(e,3,soulSlow(rank))
       souls++
     }
     if(!souls)return
-    shield(Math.min(3,souls)*shieldPerSoul(u,rank),soulDuration)
+    shield(soulShield(u,souls),soulDuration)
     u.soulSize=u.shield
     const expiry=u.shieldUntil
     u.soulUntil=expiry
@@ -172,7 +167,8 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   const center=destination(start,at)
   u.indomitable=Math.max(u.indomitable||0,t+landing)
   u.busy=t+sweepContact
-  g.warn(u,center,arenaRadius,landing)
+  // The launch can consume a spell shield. The later sweep can move.
+  g.warn(u,center,arenaRadius,landing,'landing').strike={u,life:u.life,slot:i,power:()=>0,stun:true}
   u.halberdStart=t
   u.halberd={start:t,from:start,to:center,land(){
     // Only the launch and ring bind to _TargetPos. Flash or a step

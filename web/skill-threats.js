@@ -1,0 +1,204 @@
+// Trace only visible projectiles and ground attacks. Reuse the collision sweeps used
+// by the match and renderer, never their hit callbacks or random choices.
+import {threateningPulses,pulseAt,beamHits} from './beam.js'
+import {dist} from './kits.js'
+import {visibleField,fieldContact,nextScan} from './pulse-fields.js'
+import {inSight} from './vision.js'
+import {spinThreats} from './spin-contacts.js'
+import {mechContacts,clawContact,slamContact} from './liu-shan.js'
+import {slingContact} from './gao.js'
+import {strafeContact,strafePower} from './luban.js'
+import {shotContact,exposedToShot} from './shot-danger.js'
+import {impactTime} from './match-clock.js'
+import {magicSkill} from './strikes.js'
+import {fanTrace} from './fan-contacts.js'
+import {meteorContact} from './meteor-contacts.js'
+import {judgmentStep,judgmentRadius} from './judgment.js'
+import {featherSpeed,firstFeather} from './garuda.js'
+import {forwardArrow,radialArrow} from './garuda-motion.js'
+import {fireLaneHit} from './barrage-contacts.js'
+import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
+import {dajiContact} from './daji-contacts.js'
+import {noteSpeed,bounceSpeed} from './song-timing.js'
+import {repeatRate} from './cai-yan.js'
+import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
+import {oakTargets} from './consort-yu.js'
+import {oakPath,oakScale} from './yu-timing.js'
+import {unitContact,daggerSpeed,airBomb,blowfish,timeLapse} from './projectiles.js'
+
+export const horizon=.9
+const along=(p,e)=>(e.x-p.x)*p.v.x+(e.y-p.y)*p.v.y
+const beside=(p,e)=>(e.x-p.x)*p.v.y-(e.y-p.y)*p.v.x
+
+export function skillThreats(g,h,add){
+  const t=g.time
+  const hidden={has:e=>g.concealed(e,h.team)}
+  function visible(p,u=p.u){
+    return u.team!==h.team&&!u.retired&&!p.drawing&&inSight(g,p,h.team,h)&&!hidden.has(u)
+  }
+  function hit(p,wait,power,slot,{magic=magicSkill(p.u.hero,slot),stun=false,silence=false,source=p}={}){
+    if(wait<=horizon+1e-8&&(power>0||stun))
+      add({at:impactTime(t,wait),u:p.u,power,magic,spell:slot!=null,slot,shot:p,source,stun,silence})
+  }
+  // Match.tick resolves claw and slam, then the mech spin. Wuyan's
+  // hammer follows the mech impacts even if her hero is listed first.
+  let hammer
+  for(const u of g.heroes){
+    if(u.hurricane&&u.hp&&visible(u,u))hammer=u
+    if(!(u.mechJump||u.claw||u.mechSpin)||!u.hp||!visible(u,u))continue
+    // Liu Shan's empowered attack checks physical immunity before
+    // spell blocking and launching the target, just like Robo Smash.
+    if(u.mechJump||u.claw){
+      for(const cast of [u.claw,u.mechJump]){
+        if(!cast)continue
+        const slot=cast===u.claw?1:0
+        const at=impactTime(t,cast.start+(slot?clawContact:slamContact)-t)
+        if(h.immune>at||!mechContacts(g,u,slot,cast.face,slot?u:cast).includes(h))continue
+        add({at,u,power:cast.damage,slot,spell:true,source:cast,stun:true,requiresContact:true})
+      }
+    }
+    if(u.mechSpin)spinThreats(g,u,h,horizon,add)
+  }
+  if(hammer)spinThreats(g,hammer,h,horizon,add)
+  // Angela's queued pulses precede projectile flight. Project the
+  // current facing only, with a fresh check after every turn or Stop.
+  for(const u of g.heroes){
+    if(u.meteorUntil>t&&u.team!==h.team)for(const f of g.fx){
+      if(f.owner!==u)continue
+      const strike=meteorContact(g,h,f)
+      if(strike)add(strike)
+    }
+    const shot=u.beamShot
+    if(!shot||shot.start!==u.beamStart||shot.life!==u.life||!(u.beam>t)||!visible(u,u))continue
+    for(let i=beamHits-threateningPulses(u,h,t);i<beamHits;i++){
+      const at=pulseAt(u,t,i)
+      if(at>t+horizon+1e-8)break
+      add({at,u,power:shot.power,magic:true,spell:true,slot:2,shot,source:shot})
+    }
+  }
+  for(const f of g.pulseFields){
+    if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u)||fieldContact(h,f)==null)continue
+    for(let i=nextScan(h,f);i<f.times.length;i+=f.stride){
+      const wait=f.times[i]-t
+      if(wait>horizon+1e-8)break
+      hit(f,wait,f.power,f.slot)
+    }
+  }
+  // Ground attacks resolve before projectile flight. A warning linked to
+  // a projectile (e.g. Divine Judgment) has no separate strike here.
+  for(const w of g.warnings){
+    const s=w.strike
+    if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius||!visible(w,s.u))continue
+    hit(s,w.at-t,s.power(h),s.slot,{stun:s.stun})
+  }
+  for(const p of g.daggers){
+    if(!visible(p)||p.seen.has(h))continue
+    const contact=slingContact(g,p)
+    if(contact?.first===h)hit(p,contact.distance/daggerSpeed,p.damage,1)
+  }
+  for(const u of g.heroes){
+    const f=u.fan
+    if(f?.x==null||!visible(f,u))continue
+    const path=fanTrace(g,u,f,hidden.has,u,horizon)
+    const entry=path.contacts.get(h)
+    if(entry)for(const hit of entry.hits)add(hit)
+  }
+  for(const p of g.judgments){
+    if(!visible(p)||p.sourceLife!==p.u.life)continue
+    const copy={...p}
+    judgmentStep(g,copy,horizon,hidden)
+    if(copy.center&&dist(copy.center,h)<=judgmentRadius)hit(p,copy.detonate-t,p.power,1,{stun:true})
+  }
+  for(const p of g.feathers){
+    if(p.hand||p.release>t||p.seen?.has(h))continue
+    const d=along(p,h)
+    if(p.seen){
+      if(d>=0&&d<=p.left+1e-7&&Math.abs(beside(p,h)-p.side)<=p.width&&visible(p))
+        hit(p,d/featherSpeed,p.damage,null,{magic:true})
+    }else{
+      const box=p.scatter?radialArrow:forwardArrow
+      if(p.life!==p.u.life||Math.abs(beside(p,h))>box.width+1e-8||!visible(p))continue
+      if(firstFeather(g,p,p.left,hidden)===h)
+        hit(p,Math.max(0,box.open-box.distance+p.left,d-box.depth)/box.speed,p.damage,2)
+    }
+  }
+  // The vortex drifts after impact. Its pulses follow the field, even
+  // when the original interceptor is a minion or has since moved away.
+  function pulses(c,source=c){
+    for(const f of cinderFrames(g,c,horizon)){
+      if(inCinders(f,h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
+    }
+  }
+  for(const p of g.fireballs){
+    if(!p.launched||!visible(p))continue
+    if(p.slot)pulses(cinderContact(g,p,hidden.has),p)
+    else{
+      const contact=fireLaneHit(g,p,hidden.has)
+      if(contact?.target===h)hit(p,contact.at-t,p.power,0)
+    }
+  }
+  for(const c of g.cinders)if(visible(c))pulses(c)
+  for(const p of g.dajiShots){
+    if(!visible(p))continue
+    const wait=dajiContact(t,p,h)
+    if(wait!=null)hit(p,wait,p.power,p.i,{stun:p.i===1})
+  }
+  for(const p of g.notes){
+    if(!visible(p))continue
+    if(p.target){
+      const wait=dist(p,h)/bounceSpeed
+      if(p.target===h&&p.life===h.life&&t+wait<=p.chainEnd+1e-8)
+        hit(p,wait,p.damage*(p.visits.has(h)?repeatRate:1),1,{stun:true})
+    }else{
+      const contact=unitContact(g,p,p.left,hidden.has)
+      if(contact?.first===h)hit(p,contact.distance/noteSpeed,p.damage,1,{stun:true})
+    }
+  }
+  for(const f of g.timeFields)if(dist(f,h)<=f.radius&&visible(f,f.shot.u))
+    hit(f.shot,f.until-t,fieldBlast(f.shot),2)
+  for(const e of g.units){
+    const b=e.bomb
+    if(b&&b.until<=t+horizon+1e-8&&dist(e,h)<=b.radius&&!hidden.has(e)&&visible(e,b.owner))
+      hit({u:b.owner},b.until-t,b.damage,0,{source:b})
+  }
+  for(const p of g.timeShots){
+    if(!visible(p))continue
+    const contact=unitContact(g,p,p.left,hidden.has)
+    if(p.ultimate){
+      const center=contact?.first??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}
+      if(dist(h,center)<=timeLapse.blast)hit(p,(contact?.distance??p.left)/p.speed,fieldDamage(p),2,{silence:true})
+    }else if(contact?.first===h)hit(p,contact.distance/p.speed,bombHit(p.rank,p.magic),0)
+  }
+  function globalHit(p,rocket){
+    if(!visible(p))return
+    const contact=shotContact(g,p,rocket)
+    if(contact&&exposedToShot(h,contact))
+      hit(p,contact.wait,p.damage,rocket?1:2,{stun:!rocket&&contact.first===h})
+  }
+  for(const p of g.strafes){
+    const at=strafeContact(p,h)
+    if(at==null)continue
+    const point={x:p.start.x+p.v.x*p.distance,y:p.start.y+p.v.y*p.distance}
+    if(visible(point,p.u))hit(p,at-t,strafePower(p,h),null)
+  }
+  for(const p of g.rockets)globalHit(p,true)
+  for(const p of g.bombs){
+    const grenade=p.kind==='grenade'
+    if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,h)<=(grenade?blowfish.width:airBomb.radius))
+      hit(p,p.at-t,p.damage,grenade?0:2)
+  }
+  for(const p of g.oakBolts){
+    if(p.flyAt>t||p.seen.has(h)||!visible(p))continue
+    const {spawn,front,speed}=oakPath
+    let count=p.seen.size
+    for(const e of oakTargets(g,p.u,p.v,p.origin,spawn+p.distance-front,spawn+p.reach+front,p.seen)){
+      if(hidden.has(e))continue
+      if(e===h){
+        hit(p,Math.max(0,along(p,h)-front)/speed,p.damage*oakScale(count),0)
+        break
+      }
+      count++
+    }
+  }
+  for(const p of g.sunArrows)globalHit(p,false)
+}

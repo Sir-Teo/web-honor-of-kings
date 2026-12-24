@@ -1,0 +1,315 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {incomingFire,incomingHits,teamAid} from '../web/team-aid.js'
+import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
+import {startEnemyCast} from '../web/practice-cast.js'
+import {purchase,indexOf} from '../web/equipment.js'
+import {tickRate} from '../web/match-clock.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
+const dt=1/tickRate
+function scene(id,d=2,defender=174){
+  const g=new Match(hero(defender),{auto:false},null,heroes,null,'Standard',null,hero(id))
+  const [h,u]=g.heroes
+  g.defend=g.bot=()=>{}
+  g.sample=a=>a.at(-1)
+  Object.assign(u,{x:50-d,y:50,revealed:30})
+  Object.assign(h,{x:50,y:50,revealed:30})
+  const step=(n=1)=>{for(let i=0;i<n;i++)g.tick(dt)}
+  const body=(x,y)=>Object.assign(g.add(0,'minion',{x,y},2000,0,1),{stun:5,lane:0})
+  return {g,u,h,step,body}
+}
+
+for(const pick of heroes.filter(h=>h.range<=4))test(pick.name+' melee cue follows attack speed and the live contact tick',()=>{
+  for(const speed of [0,50,200]){
+    const {g,u,h,step}=scene(pick.id)
+    u.bonus={speed,crit:100}
+    h.bonus={armor:160}
+    h.shield=12;h.shieldUntil=10
+    g.attack(u,h)
+    const fire=incomingFire(g,h),shot=g.shots[0]
+    assert.ok(fire.damage>0)
+    assert.equal(windsThreat(g,h).hit.source,shot)
+    assert.equal(windsThreat(g,h).saved,Math.round(fire.hpLoss))
+    assert.equal(h.shield,12)
+    assert.ok(!u.swingMotion.landed)
+    step(Math.round(fire.last*tickRate)-1)
+    assert.equal(h.hp,h.max)
+    assert.equal(incomingFire(g,h).last,fire.last)
+    step()
+    close(h.max-h.hp,fire.hpLoss)
+    assert.equal(g.time,fire.last)
+    assert.equal(incomingFire(g,h).damage,0)
+  }
+})
+
+test('locked swings withdraw on loss of sight, escape, interruption and a new life',()=>{
+  for(const change of ['stun','death','life','victim','hidden','brush','untargetable','cancel','range']){
+    const {g,u,h,step}=scene(166)
+    g.attack(u,h)
+    assert.ok(incomingFire(g,h).damage)
+    if(change==='stun')u.stun=2
+    if(change==='death'){u.hp=0;u.deadUntil=8}
+    if(change==='life')u.life++
+    if(change==='victim')h.life++
+    if(change==='hidden'){u.revealed=0;u.hiddenUntil=4}
+    if(change==='brush'){h.revealed=0;h.hiddenUntil=4}
+    if(change==='untargetable')h.untargetableUntil=.05
+    if(change==='cancel')assert.ok(g.cast(u,1))
+    if(change==='range')h.x=u.x+u.range+.61
+    assert.equal(incomingFire(g,h).damage,0,change)
+    assert.equal(windsThreat(g,h),undefined,change)
+    step(9)
+    if(!['hidden','cancel'].includes(change))assert.equal(h.hp,h.max,change)
+  }
+})
+
+test('staff, Valiant Charge and Tempest predict contact from the landing and update when the target escapes',()=>{
+  for(const id of [167,166,193]){
+    const {g,u,h,step}=scene(id,6)
+    u[id===166?'charge':'empowered']=5
+    h.mark={owner:u,damage:120,until:4,left:2}
+    g.attack(u,h)
+    const plan=windsThreat(g,h)
+    assert.ok(plan?.saved>0,id)
+    h.x+=4
+    assert.equal(windsThreat(g,h),undefined)
+    h.x-=4
+    for(let i=0;i<8;i++){
+      assert.equal(windsThreat(g,h).hit.source,plan.hit.source)
+      assert.equal(h.mark.left,2)
+      step()
+    }
+    step()
+    close(h.max-h.hp,plan.saved)
+    assert.equal(h.mark.left,id===167?1:2)
+    assert.equal(incomingFire(g,h).damage,0)
+  }
+})
+
+test('Winds blocks the physical contact and prevents Valiant Charge silence and Holy Mark damage',()=>{
+  for(const defend of [false,true]){
+    const {g,u,h,step}=scene(166,6)
+    u.charge=1
+    h.holyMark={owner:u,until:4}
+    g.attack(u,h)
+    const fire=incomingFire(g,h)
+    assert.equal(windsThreat(g,h).control,false)
+    step(2)
+    assert.equal(windsThreat(g,h).control,true)
+    if(defend)assert.ok(g.cast(h,1))
+    step(7)
+    close(h.max-h.hp,defend?0:fire.hpLoss)
+    assert.equal(h.silence>g.time,!defend)
+  }
+})
+
+test('a blow falling beside a minion uses its locked direction and local crit meter',()=>{
+  for(const id of [105,123,167,193,117]){
+    const {g,u,h,step,body}=scene(id)
+    const v=body(50,50)
+    h.y=51
+    u.bonus={crit:id===167?30:50}
+    if(id===117)u.hammer=1
+    g.attack(u,v)
+    const shot=g.shots[0],charge=u.critCharge,seed=g.seed
+    u.face={x:-1,y:0}
+    const f=incomingFire(g,h)
+    assert.ok(f.damage>0,id)
+    assert.deepEqual(incomingFire(g,h),f)
+    assert.equal(charge,u.critCharge)
+    assert.equal(g.seed,seed)
+    assert.ok(!shot.drainGroup)
+    v.life++
+    assert.equal(incomingFire(g,h).damage,0)
+    v.life--
+    h.y=55
+    assert.equal(incomingFire(g,h).damage,0)
+    h.y=51
+    step(Math.round(f.last*tickRate))
+    close(h.max-h.hp,f.hpLoss)
+  }
+})
+
+test('Kaizer isolation follows visible neighbors at contact without changing the committed power',()=>{
+  for(const empowered of [true,false]){
+    const {g,u,h,step,body}=scene(193,empowered?6:2)
+    if(empowered)u.empowered=3
+    g.attack(u,h)
+    const shot=u.tempestDash?.shot??g.shots[0]
+    const power=shot.damage,alone=incomingFire(g,h)
+    const other=body(50,51)
+    const group=incomingFire(g,h)
+    close(group.damage*1.5,alone.damage)
+    assert.equal(shot.damage,power)
+    const hide=g.concealed.bind(g)
+    g.concealed=(e,...a)=>e===other||hide(e,...a)
+    close(incomingFire(g,h).damage,alone.damage)
+    g.concealed=hide
+    step(10)
+    close(h.max-h.hp,group.hpLoss)
+  }
+})
+
+test('enchanted Lu Bu bypasses armor, mitigation and Winds while spending a real shield',()=>{
+  for(const expires of [false,true]){
+    const {g,u,h,step}=scene(123)
+    Object.assign(h,{bonus:{armor:290},guardUntil:2,shield:42,shieldUntil:1})
+    u.enchant=expires?.2:2
+    g.attack(u,h)
+    assert.equal(!!windsThreat(g,h),expires)
+    assert.ok(g.cast(h,1))
+    const f=incomingFire(g,h)
+    close(f.hpLoss,expires?0:g.shots[0].damage-42)
+    step(6)
+    close(h.max-h.hp,f.hpLoss)
+    assert.equal(h.shield,expires?42:0)
+  }
+})
+
+test('cleave includes Fury only when the physical hit connects',()=>{
+  const {g,u,h,step}=scene(129,5)
+  u.empowered=u.fury=1
+  g.attack(u,h)
+  const f=incomingFire(g,h)
+  close(f.damage,u.dianMotion.cleave.shot.damage+.02*h.max)
+  h.y+=5
+  assert.equal(incomingFire(g,h).damage,0)
+  h.y-=5
+  step(5)
+  close(h.max-h.hp,f.hpLoss)
+  assert.equal(incomingFire(g,h).damage,0)
+})
+
+test('enhanced Devara punch separates early magic damage from blockable physical damage',()=>{
+  const {g,u,h,step}=scene(537)
+  u.thunderHit=2
+  g.attack(u,h)
+  const plan=windsThreat(g,h)
+  assert.equal(plan.saved,u.atk)
+  assert.ok(plan.loss>0)
+  assert.ok(g.cast(h,1))
+  step(10)
+  close(h.max-h.hp,plan.loss)
+})
+
+test('Ying flurries only count remaining contacts, including late entrants, without spending crit charge',()=>{
+  for(const stacks of [1,2]){
+    const {g,u,h,step}=scene(538)
+    Object.assign(u,{willUntil:3,stacks,bonus:{crit:50}})
+    g.attack(u,h)
+    const f=incomingFire(g,h)
+    assert.equal(incomingHits(g,h).length,stacks===1?4:3)
+    assert.equal(u.critCharge||0,0)
+    step(5)
+    close(incomingFire(g,h).hpLoss,f.hpLoss-(h.max-h.hp))
+    h.y+=4
+    assert.equal(incomingFire(g,h).damage,0)
+    step(10)
+    h.y-=4
+    const rest=incomingFire(g,h),hp=h.hp
+    assert.ok(rest.damage>0)
+    step(28)
+    close(hp-h.hp,rest.hpLoss)
+    assert.equal(incomingFire(g,h).damage,0)
+  }
+})
+
+test('Shroud can catch Overcharge and Robo Smash, while a basic swing passes through',()=>{
+  for(const type of ['slam','claw','basic']){
+    const {g,u,h,step}=scene(114,2,167)
+    if(type==='slam')u.slam=1
+    if(type==='claw')assert.ok(g.cast(u,1,{x:1,y:0}))
+    else g.attack(u,h)
+    const spell=type!=='basic'
+    assert.equal(!!shroudThreat(g,h),spell)
+    h.y+=8
+    assert.ok(!shroudThreat(g,h))
+    h.y-=8
+    assert.ok(g.cast(h,0))
+    const fire=incomingFire(g,h)
+    step(17)
+    close(h.max-h.hp,fire.hpLoss)
+    assert.equal(h.hp===h.max,spell)
+    assert.equal(h.shield>0,spell)
+  }
+})
+
+test('support bots can shield, heal or rewind an incoming staff strike before it lands',()=>{
+  for(const skill of ['Rescue','Heal','Time Flux']){
+    const g=new Match(hero(167))
+    const u=g.player
+    const [h,a]=g.heroes.filter(e=>e.team===1)
+    Object.assign(u,{x:44,y:50,empowered:2,ranks:[1,1,1]})
+    Object.assign(h,{x:50,y:50,hp:1800,max:4000})
+    Object.assign(a,{hero:hero(skill==='Time Flux'?118:184),x:50,y:54,common:skill==='Heal'?'heal':'flash',
+      gold:3000,nextShop:200,ranks:[1,1,1],mana:800,maxMana:800})
+    if(skill==='Rescue')assert.ok(purchase(a,indexOf(1724)))
+    assert.equal(teamAid(g,a),undefined)
+    g.attack(u,h)
+    const plan=teamAid(g,a)
+    assert.equal(plan?.skill,skill)
+    assert.equal(plan.target,h)
+    g.bot(a,dt)
+    if(skill==='Rescue')assert.equal(h.rescuer,a)
+    if(skill==='Heal')assert.ok(h.hp>1800)
+    if(skill==='Time Flux')assert.ok(h.flux)
+  }
+})
+
+test('Practice attempts exactly one follow-up after recovery, keeps the repeat beat and skips invalid targets',()=>{
+  for(const result of ['hit','hidden','stun','range']){
+    const {g,u,h,step}=scene(166,6)
+    assert.ok(startEnemyCast(g,0,true,false,true))
+    step(30)
+    assert.ok(g.practice.enemyCast.follow)
+    assert.equal(u.attackAt,undefined)
+    if(result==='hidden'){h.revealed=0;h.hiddenUntil=3}
+    if(result==='range')h.x+=5
+    if(result==='stun')u.stun=3
+    step(7)
+    assert.equal(g.practice.enemyCast.follow,false)
+    assert.equal(g.practice.enemyCast.at,7)
+    assert.equal(u.attackAt!=null,result==='hit')
+    step(165)
+    assert.equal(g.practice.recentHits.length,result==='hit'?1:0)
+    step(8)
+    assert.ok(g.practice.enemyCast.follow)
+  }
+})
+
+test('Devara’s enhanced fist catches a second body even if the primary target is a minion',()=>{
+  const {g,u,h,step,body}=scene(537)
+  const v=body(50,50)
+  h.y+=.5
+  u.thunderHit=1
+  g.attack(u,v)
+  const f=incomingFire(g,h)
+  assert.ok(f.hpLoss>u.atk)
+  h.y+=5
+  assert.equal(incomingFire(g,h).damage,0)
+  h.y-=5
+  step(12)
+  close(h.max-h.hp,f.hpLoss)
+})
+
+test('a retreating bot needs time to recognize a lethal staff strike before committing Winds',()=>{
+  for(const [difficulty,cast] of [['Easy',null],['Standard',6],['Hard',4]]){
+    const g=new Match(hero(167),{auto:false},null,heroes,null,difficulty,null,hero(174))
+    const [u,h]=g.heroes
+    g.practice.ai=true
+    g.defend=()=>{}
+    g.time=20
+    Object.assign(u,{x:44,y:50,empowered:22,revealed:30})
+    Object.assign(h,{x:50,y:50,hp:500,nextShop:30,commonReady:40,retreat:true,lastFight:20})
+    g.attack(u,h)
+    for(let n=1;n<=9;n++){
+      g.tick(dt)
+      assert.equal(h.winds>g.time,!!cast&&n>=cast)
+    }
+    assert.equal(h.hp,cast?500:0)
+  }
+})

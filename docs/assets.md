@@ -28,6 +28,141 @@ do
 done
 ```
 
+### Daybreak range and glow
+
+`tools/daybreak.py` checks both mobile tiers of `zb_zhurizhigong_01` and `zhuangbei_zhuri_01`. It exports the 96-triangle ring with its tint and blend settings, plus the size, color and fade curves of the five-second glow. The renderer scales the ring to the current attack reach. The original texture streams are detached, so the browser uses the forward attack strip with reversed V coordinates and paints a soft halo at the wearer’s feet. The Sunpool marker reuses the normal target ring at 80% size.
+
+```sh
+.work/env/bin/python tools/daybreak.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Stealth indicators
+
+`tools/stealth.py` checks the two mobile tiers of both `Yinshen_ui_tongyong` effects. Each uses one stationary particle with a 128 × 128 ETC2 RGBA texture. The package lacks a direct link from the texture metadata to the detached pixel streams. The two eye images are visual matches. The browser assigns the plain eye to Hidden and the bracketed eye to Visible. The timer and its colors are browser additions.
+
+```sh
+.work/env/bin/python tools/stealth.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Spikemail reflection
+
+`tools/countersiege.py` reads the two mobile tiers of `FuChouFanJia_02` and `FuChouFanJia_01` from the supplied APK. The browser uses the longer effect for the wearer and the shorter burst for a reflected hit. It adapts the active envelope to the three-second gameplay window. Canvas paths approximate the meshes, glow and masks in both renderers. The hit uses nine spikes, or five on Eco. Reduced motion keeps a static ring and skips the burst.
+
+```sh
+.work/env/bin/python tools/countersiege.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Smite
+
+`tools/smite.py` follows both mobile `Chengjie_down_01` prefabs through the blade mesh, material, texture and animation controller to `chengjiedao_anim_01_CPgt_mj_01`. The 60 Hz clip controls the sword’s height and opacity. The browser tilts the mesh toward the camera, scales it for the battlefield and approximates the material with a single tinted pass.
+
+Both `Chengjie_hurt_01` tiers share a short flare. LOD3 adds a radial burst and up to five rising flames from a 4 × 4 sprite sheet. The browser samples size, color and opacity over each lifetime and seeds the flames independently of combat. It brings the light forward so a large monster cannot hide it. The last flame can outlive the sword. The detached pixel streams are visual matches with keys and hashes in `assets/sources.json`. The radial burst shares the `baolie_RM_02` mask with Pure Sky.
+
+```sh
+.work/env/bin/python tools/smite.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Execute
+
+`tools/execute.py` checks the two mobile tiers of `Zhansha_buff_01` in APK 12.1.1.10 against the meshes and animation tracks in `area-spells.json`. The higher tier draws both blades and the sweep. Eco draws the second blade and the sweep. Each cast uses separate UV offsets and integrates angular speed over the particle lifetime. Reduced motion holds the pose while the color and opacity change.
+
+The detached ETC2 pixel streams are visual matches for the two texture headers. Their keys and hashes are in `assets/sources.json`. The browser tapers the open ends of the sweep, lifts it above the lane and adjusts the blade texture scale to fit the animated UVs. If the extra maps fail to load, the cast uses a simple ring.
+
+```sh
+.work/env/bin/python tools/execute.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Intimidate
+
+`tools/intimidate.py` verifies the LOD3 and LOD4 versions of `ruohua_buff_01` in APK 12.1.1.10. It checks the spiral mesh against the existing area spell export and recovers its vertex opacity, two UV scales, scroll speeds and material tint. The cast also uses the red and green curves from `ruohua_attack_01_RMb`. The two detached pixel streams are visual matches for the linked texture headers. Their record keys and hashes are in `assets/sources.json`.
+
+The browser widens the guard spiral to clear the selection ring. Two additive layers approximate the material with slower scrolling. Sparks use a seeded sequence and the recorded movement path. Eco uses one layer without sparks. Reduced motion keeps the spiral still. New replays record guard and penalty timers, including the five-second repeat window.
+
+```sh
+.work/env/bin/python tools/intimidate.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Purify
+
+`tools/purify.py` compares the LOD3 and LOD4 versions of `jinghua_01A` and `jinghua_02A` in APK 12.1.1.10. It checks the mesh, particle settings, material links and texture headers. The four detached pixel streams are visual matches at the required dimensions and formats. Their keys and hashes are in `assets/sources.json`.
+
+The browser samples the glow, delayed flash, rotating arcs and sparks against the immunity clock. Seeded births and a smooth approximation of particle noise keep the burst consistent across replay seeks. The browser dims the overlapping lights to keep the hero visible and adds two stationary arcs for the rest of the immunity window. Eco skips the spark sheet. Reduced motion shows only the stationary arcs. New field recordings include the timers for Purify, Sprint, Frenzy and Smite Aura.
+
+```sh
+.work/env/bin/python tools/purify.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Starburst
+
+`tools/starburst.py` checks the green and amber equipment links and the recovery pulse in both mobile tiers of `zhuangbei_lianjie_02`, `03` and `04` in APK 12.1.1.10. The exporter reads the gradients, width, scroll settings, particle curves, material references and 24-vertex mesh. The three detached texture streams are visual matches at the recorded format and dimensions. Their keys and hashes are in `assets/sources.json`.
+
+The browser switches to amber at ten units. It adds sparks that meet the heroes at the next pulse and uses blue for mana alone. Eco keeps the mesh and skips the light and sparks. Reduced motion keeps a stationary texture on the link. New replays store pulse amounts and times so the last pulse can play after the line disappears.
+
+```sh
+.work/env/bin/python tools/starburst.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Rescue
+
+`tools/rescue.py` reads the Redemption activation and shield prefabs (`Jiuyuan_kaiqi` and `Jiuyuan_hudun`) from APK 12.1.1.10. It verifies both mobile tiers, material references, the shared 348-vertex mesh and the exported PNG pixels. Detached texture streams are visual matches. The browser approximates the scrolling mask and blending. It keeps the activation flash at its original speed and stretches the sustained three-second tracks to the four-second shield deadline.
+
+Eco uses the two activation lights and the shell. Higher settings add the expanding halo, rim and inner light. Reduced motion removes the flash and holds the remaining layers still. New field recordings preserve the item and shield capacity alongside the remaining shield and deadline.
+
+```sh
+.work/env/bin/python tools/rescue.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Rally
+
+`tools/rally.py` reads the team acceleration prefabs `zhuangbei_tuanduijiasu_LOD3` and `LOD4`. Both use the level-up glow texture. The higher tier also uses the 62-vertex `ms_CPgt_zw_0205` mesh and a 4 × 4 smoke animation. The detached smoke sheet is a visual match. The browser approximates the launch damping and blending, and scales the glow with movement bonus. Eco skips the mesh and smoke sheet. Reduced motion holds one glow per recipient.
+
+```sh
+.work/env/bin/python tools/rally.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Mirror Domain
+
+`tools/mirror_domain.py` follows the three emitters in `zhuangbei_jinweixingzhao_xianyin_001_LOD3` to their materials and texture records. It exports the 297-vertex orbit mesh with vertex alpha, emitter transforms, material parameters and lifetime curves. The field fits the three-second fade to each hero’s remaining reveal time and scales the spiral and rays to the browser rig. The exact detached pixel streams are unconfirmed. The renderer uses the APK’s existing roaming glow, line and smoke textures and Cudgel rays as substitutes. Both renderers rebuild the glow particles from their emission indices when seeking.
+
+```sh
+.work/env/bin/python tools/mirror_domain.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Blood Fury hits
+
+`tools/song_buff.py` checks the three lights in both mobile tiers of `caiwenji_buff_01`. It follows each renderer to the `other_bo_08` material and texture, combines the parent and emitter transforms and exports the local velocity, size, color and opacity curves. Each light lasts half a second. The browser pairs this effect with Cai Yan’s passive and fits it to the hero’s mount. The original texture stream is detached, so the lights reuse the tier’s Earworm flash mask. Reduced motion holds the lights steady.
+
+```sh
+.work/env/bin/python tools/song_buff.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+`tools/phantom.py` checks both mobile tiers of `zhuangbei_xuemozhinu_hurt`, including the animator, material and texture references. It exports the 350 ms glow, three 300 ms streaks and the ten samples of the 30 fps dissolve track. All three particle slots are occupied when the second burst is scheduled. The browser draws the glow and streaks with gradients and curved paths, approximates the dissolve with a fade, and skips the flash under reduced motion. The four diamonds and ring are browser cues for Phantom’s damage area.
+
+```sh
+.work/env/bin/python tools/phantom.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Pure Sky and Sky Dome
+
+Both mobile tiers of `zhuangbei_cangqiong` start a one-second burst after 50 ms. Only LOD3 includes the 1.2-second glow. The exporter checks the particle, material and texture references and reads each position, size curve, tint and opacity track. The detached ASTC stream for `baolie_RM_02` is a visual match. The browser uses the same camera-facing burst for both items, approximates blending and skips the animation under reduced motion. Sky Dome kills extend the timer without restarting the burst.
+
+```sh
+.work/env/bin/python tools/sky.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
+### Slow trail assets
+
+`tools/slow_trail.py` checks both mobile tiers of `JianSu_tongyong_01` and its snow variant. It follows the ground emitter’s material to `wenli_CPxs_zxs_006` and exports the timing, particle limits, size curve, rotation range, colors and opacity. The detached 128 × 128 ETC2 alpha mask is a visual match. The browser approximates additive brightness and rotation and assigns the snow variant to ice slows.
+
+`tools/impact.py --check --apk HonorOfKings-12.1.1.10-EN.apk` verifies both mobile tiers of the allied and enemy `ZhuangBei_Chongjikaijia_05` equipment prefabs. Both point to the 44-frame `ZhuangBei_ChongJiKaiJia_xt_5` clip. The browser samples rotation, team colors and opacity at 30 fps. Each side uses its own snow opacity curve from `eff_dimian`. The browser fits six markers and the existing frost texture to the live hit area. The ring geometry, brightness, choice of prefab for both items and gameplay values are browser approximations.
+
+`tools/winter_particles.py` checks the separate `Lizi02` snow emitter and both mobile tiers of `wangzhaojun_hurt_spell02` and `wangzhaojun_hurt_spell03`. It verifies the renderer, material and texture references for six sprites, including the 2 × 2 snowflake atlas. The two `dimian` emitters share a size curve and a height of 0.25 map units after composing the parent transforms. Only LOD3 has the separate `guang` flash. The detached image streams are visual matches. The exporter also checks the burst mesh shared with Frigid Prison and reads each impact’s size, tint and opacity tracks.
+
+```sh
+.work/env/bin/python tools/slow_trail.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+.work/env/bin/python tools/winter_particles.py --check --apk HonorOfKings-12.1.1.10-EN.apk
+```
+
 ### Tower and crystal meshes
 
 `tools/structure_mesh.py` checks the four intact models against their renderer prefabs, mesh records, materials, texture references and shared GLES program. It compares the rebuilt files and source hashes byte for byte. To regenerate just these meshes, run the command below without `--check`. The standalone export preserves the rest of the manifest.
@@ -39,6 +174,10 @@ done
 The HKS1 files retain the APK’s integer position, UV and color codes and store triangle indices as unsigned 16-bit differences. Normals use three signed bytes per vertex. The red Station lacks normals, so the exporter computes them from the incident faces. The fourth color byte identifies the floating pieces by connected geometry after welding UV seams. The core selection and team light are browser additions. The detached albedo images are still visual matches.
 
 ### Combat action timings
+
+For **Hurricane Hammer**, action `f7cdde53451aac59` links damage event `117300` to circle 2. Field 11 gives a radius of 3,500 thousandths of a map unit. The browser uses 3.5 units for contact and estimates that the bonus starts beyond 3 units. The action gives a 400 ms interval over 3.2 seconds. The browser counts the first hit at 400 ms. For **Take It for a Spin**, action `c45f5e8e96ce6906` gives a 4-unit radius, a 600 ms windup and six contacts spaced 500 ms apart.
+
+The exporter reads the scan and repeat values from contact event fields 4 and 6. The browser interprets them as it does for Arthur’s area attacks. For **Arrows of Gold**, both contact tracks in `51abcbe423ad9d97` give a 250 ms scan and a 400 ms repeat delay. A second hit on the same target is eligible on the second scan after contact. For **Winter Is Here**, `e591bef617272113` gives a 100 ms scan and a 500 ms repeat delay. The 30 Hz simulation rounds each scan up from its original offset. The browser’s per-target interpretation is an estimate.
 
 To verify skill and attack timings on their own, [install the export tools](#install-the-export-tools) and run this check from the repository root.
 
@@ -113,6 +252,16 @@ The same tool exports the camera sensitivity track, fill and thumb from `OpSetti
 `tools/battle_info.py` reads the Battle Info switches, fog limits, Monster Health slider and preview images. It follows the battle prefab’s sprite references and checks the target panel geometry and stat order. The installed game may apply different preferences when a match starts.
 
 The same exporter checks `KDASettingOpenType` in `OpSettingConvenienceWidget` and the English Scoreboard/Settings help. Both `ScoreBoard/btnViewBattleInfo` and `PanelBtn/MenuBtn` specify a 200 ms hold and a 500 ms double-tap window. None of the three toggles is preselected in this prefab, so the browser defaults to Single Tap. The gear comes from the active menu button. The separate pause button is inactive. The browser adapts the top shade, spacing and text size to the available width.
+
+### Quick reports and Smite signals
+
+With `--check`, `tools/battle_info.py` checks the 48 × 48 `Button_AutoMsg` control and click event 80451. It compares ten common spell badges and the ultimate badge against the pixels referenced by `Type_NoSkill_*` and `Type_NoUniqueSkill`. Teleport uses the portal sprite. The portrait, key hint and four-second window are browser adaptations.
+
+The same check verifies the 38 × 38 defensive item controls. Both `Type_NoSkill_huiyue` and `Type_NoSkill_yueshen` reference the `mingdao` badge, while `Type_NoSkill_mingdao` references `chengji`. The browser uses the shop icons for Splendor, Moon Goddess and Destiny to distinguish the three reports.
+
+The same check follows the 38 × 38 `Type_Disappear`, `Type_EnemyHide` and `Type_EnterArea` controls under `Button_AutoMsg/IconNode`. Two reuse the missing and brush markers. The invasion badge comes from `Battle_AutoMsg_EnemyEnterArea.png` in the GroupCommon LOD3 atlas. The [scouting suggestions](teamplay.md#signals-and-chat) use the browser’s team vision and the PVP_16 jungle boundaries.
+
+`tools/battle_info.py` resolves `Type_PunishSkillCoolDown` under the battle form’s `Button_AutoMsg/IconNode` and checks the 32 × 32 cooldown sprite against the GroupCommon LOD3 atlas. The source image is `Battle_AutoMsg_PunishmentCooldown.png`. The browser uses it for a responding ally’s unavailable spell. The reply timing, team selection and cyan allied marker are browser adaptations.
 
 ### Teammate portraits
 

@@ -1,0 +1,269 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {flashLanding} from '../web/common.js'
+import {fortifyStructure} from '../web/attack-speed.js'
+import {incomingDefense} from '../web/structures.js'
+import {towerDanger} from '../web/tower-danger.js'
+import {dist} from '../web/kits.js'
+import {clearLine,open} from '../web/nav.js'
+import {fountains} from '../web/assets/terrain/fountain.js'
+
+const dt=1/30
+function setup(){
+  const g=new Match(heroes.find(h=>h.id===166),{auto:false},null,heroes,null,'Standard',null,heroes[1])
+  const u=g.player,d=g.defenses.find(d=>d.team&&d.tier===3&&d.lane===1)
+  g.bot=()=>{}
+  Object.assign(u,{x:d.x-6,y:d.y+6})
+  const step=n=>{while(n-->0)g.tick(dt)}
+  const cover=(hp=470,gap=6)=>g.add(0,'minion',{x:d.x-gap,y:d.y},hp,20,10)
+  return {g,d,u,step,cover,warn:landing=>towerDanger(g,landing)}
+}
+
+test('the shot clock counts down to commitment, separate from the bolt already following the player',()=>{
+  const {g,d,u,warn,step}=setup()
+  assert.equal(warn().at,dt)
+  step(1)
+  const {at,exit}=warn()
+  assert.equal(at,31/30)
+  assert.equal(d.focus,u)
+  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  assert.ok(exit&&exit.x<0&&exit.y>0)
+  g.input.move=exit
+  step(5)
+  assert.equal(warn(),undefined)
+  assert.equal(d.focus,null)
+  assert.equal(d.chain,0)
+  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  step(29)
+  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  step(2)
+  assert.ok(u.hp<u.max)
+  assert.equal(d.attackAt,dt)
+})
+
+test('fractional cooldowns and Fortify use the same firing tick and chain as combat',()=>{
+  for(const duration of [.37,.8,0]){
+    const {g,d,u,step,warn}=setup()
+    g.time=7674/30
+    step(1)
+    if(duration)fortifyStructure(d,g.time,duration)
+    const ticks=duration===0?30:duration===.37?19:15
+    const at=(7675+ticks)/30
+    assert.equal(warn().at,at)
+    step(ticks-1)
+    assert.equal(warn().at,at)
+    assert.equal(d.chain,1)
+    step(1)
+    assert.equal(d.attackAt,at)
+    assert.equal(d.chain,2)
+    assert.equal(g.shots.at(-1).v,u)
+    assert.equal(g.shots.at(-1).damage,d.atk*1.6)
+  }
+})
+
+test('a final short step can clear the perimeter before acquisition, only in the correct update order',()=>{
+  for(const early of [true,false]){
+    const {g,d,u,step,warn}=setup()
+    if(!early)g.units.push(...g.units.splice(g.units.indexOf(u),1))
+    const gap=(d.range-.04)/Math.SQRT2
+    Object.assign(u,{x:d.x-gap,y:d.y+gap})
+    assert.equal(!!warn().exit,early)
+    g.input.move={x:-Math.SQRT1_2,y:Math.SQRT1_2}
+    step(1)
+    assert.equal(d.focus===u,!early)
+    assert.ok(dist(u,d)>d.range)
+  }
+})
+
+test('Disrupt, unfinished recovery, control and recall are checked against the firing tick',()=>{
+  const {g,d,u,step,warn}=setup()
+  d.stun=2
+  assert.equal(warn(),undefined)
+  step(30)
+  assert.equal(warn().at,2)
+  assert.ok(warn().exit)
+  u.stun=1.99
+  assert.equal(warn().exit,undefined)
+  u.recall=2
+  assert.equal(warn(),undefined)
+  u.recall=0
+  d.busy=2.01
+  step(1)
+  assert.equal(warn().at,61/30)
+  step(29)
+  assert.equal(d.focus,u)
+  assert.equal(d.attackAt,undefined)
+  assert.equal(warn().at,61/30)
+  step(1)
+  assert.equal(d.attackAt,61/30)
+})
+
+test('last minion warning survives the gap between its defeat and the tower switching to a hero',()=>{
+  const {g,d,u,step,warn,cover}=setup()
+  const m=cover()
+  step(1)
+  assert.equal(d.focus,m)
+  const first=warn()
+  assert.ok(first.cover&&first.exit)
+  assert.equal(first.at,31/30)
+  step(20)
+  assert.ok(warn().cover&&m.hp)
+  step(1)
+  assert.equal(m.hp,0)
+  assert.equal(warn().cover,false)
+  assert.equal(warn().at,first.at)
+  step(9)
+  assert.equal(d.attackAt,first.at)
+  assert.equal(d.focus,u)
+  assert.equal(d.chain,1)
+})
+
+test('only lethal bolts arriving by the next acquisition count, including a same-tick kill',()=>{
+  for(const distance of [3,3.1]){
+    const {g,d,u,step,warn,cover}=setup()
+    const m=cover(330,distance)
+    m.siege=true
+    fortifyStructure(d,0,2)
+    step(1)
+    assert.equal(!!warn()?.cover,distance===3)
+    step(15)
+    assert.equal(d.focus,distance===3?u:m)
+    assert.equal(m.hp===0,distance===3)
+  }
+})
+
+test('Vanguards, fresh lives, immune minions and extra cover suppress a premature warning',()=>{
+  const {g,d,step,warn,cover}=setup()
+  const m=cover(300)
+  step(1)
+  m.siege=m.vanguard=true
+  assert.equal(warn(),undefined)
+  m.vanguard=false
+  assert.ok(warn().cover)
+  m.life++
+  assert.equal(warn(),undefined)
+  m.life--
+  m.immune=2
+  assert.equal(warn(),undefined)
+  m.immune=0
+  const spare=cover(400,8)
+  assert.equal(warn(),undefined)
+  step(30)
+  assert.equal(d.focus,spare)
+  assert.equal(g.shots.at(-1).v,spare)
+})
+
+test('a nearer ally takes priority, but provoking a defender changes focus immediately',()=>{
+  const {g,d,u,step,warn,cover}=setup()
+  const m=cover()
+  const ally=g.add(0,'hero',{x:d.x-3,y:d.y},5000,10,8)
+  ally.hero=u.hero
+  g.units.pop()
+  step(1)
+  g.units.push(ally)
+  assert.equal(d.focus,m)
+  assert.equal(warn(),undefined)
+  const defender=g.heroes[1]
+  Object.assign(defender,{x:d.x-2,y:d.y})
+  g.hurt(u,defender,100)
+  assert.equal(d.focus,u)
+  assert.ok(warn().locked)
+  assert.equal(warn().at,d.next)
+})
+
+test('the suggested route avoids visible hazards and uses reachable ground',()=>{
+  const {g,d,u,step,warn}=setup()
+  step(1)
+  const initial=warn().exit
+  const hazard={team:1,x:u.x+initial.x*.45,y:u.y+initial.y*.45,radius:.27,at:1}
+  g.warnings.push(hazard)
+  const exit=warn().exit
+  assert.ok(exit)
+  assert.ok(exit.x*initial.x+exit.y*initial.y<.86)
+  const end={x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d}
+  assert.ok(clearLine(u,end)&&open(end.x,end.y))
+  assert.ok(dist(end,d)>d.range&&dist(end,hazard)>hazard.radius)
+  g.input.move=exit
+  step(10)
+  assert.equal(d.focus,null)
+})
+
+test('Flash checks the real endpoint and warns when entering a new tower from outside',()=>{
+  const {g,d,u,warn,step}=setup()
+  step(1)
+  const right=flashLanding(u,{x:1,y:0}),left=flashLanding(u,{x:-1,y:0})
+  assert.equal(warn(right).flash.label,'In tower range')
+  assert.equal(warn(left).flash.label,'Leaves tower range')
+  assert.equal(warn(left).exit,undefined)
+  Object.assign(u,left)
+  const enters=warn(flashLanding(u,{x:1,y:0}))
+  assert.equal(enters.flash.clear,false)
+  assert.equal(enters.d,undefined)
+  d.hp=0
+  assert.equal(warn(right),undefined)
+  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+})
+
+test('overlapping tower and crystal ranges prioritize the earliest shot and check both Flash endpoints',()=>{
+  const {g,u,warn}=setup()
+  const base=g.bases[1],high=g.defenses.find(d=>d.team&&d.tier===1&&d.lane===1)
+  Object.assign(u,{x:85,y:15})
+  base.focus=high.focus=u
+  base.next=.5
+  high.next=.7
+  assert.equal(warn().d,base)
+  high.next=.4
+  assert.equal(warn().d,high)
+  assert.equal(warn(base).flash.label,'In crystal range')
+  assert.equal(warn(high).flash.label,'In tower range')
+  Object.assign(u,{x:base.x,y:base.y})
+  assert.deepEqual(warn(fountains[1]).flash,{clear:false,label:'Enemy fountain'})
+})
+
+test('a crystal fires at the predicted tick and its bolt still lands after escape',()=>{
+  const {g,u,warn,step}=setup()
+  const base=g.bases[1]
+  Object.assign(u,{x:base.x-10.5,y:base.y})
+  for(const d of g.defenses)if(d.team&&d.kind==='tower')d.hp=0
+  step(1)
+  assert.equal(warn().d,base)
+  assert.equal(warn().at,31/30)
+  g.input.move=warn().exit
+  step(6)
+  assert.equal(warn(),undefined)
+  assert.equal(incomingDefense(g.shots,u),'Crystal shot incoming')
+  step(10)
+  assert.ok(u.hp<u.max)
+})
+
+test('no live guidance for disabled warnings, replays, dead heroes or finished matches',()=>{
+  const {g,u,warn,step}=setup()
+  step(1)
+  for(const [obj,key,value] of [[g.settings,'shotWarnings',false],[g,'replay',true],[u,'hp',0],[g,'winner',0]]){
+    const original=obj[key]
+    obj[key]=value
+    assert.equal(warn(u),undefined)
+    obj[key]=original
+  }
+})
+
+test('holding the suggested heading keeps every full step clear of the adjacent high ground tower',()=>{
+  const {g,u,warn,step}=setup()
+  const inner=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===2)
+  const high=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===1)
+  Object.assign(u,{x:74.23848723989957,y:26.862276916856054})
+  Object.assign(inner,{focus:u,next:1})
+  const {d,exit}=warn()
+  assert.equal(d,inner)
+  assert.ok(exit)
+  g.input.move=exit
+  for(let i=0;i<30;i++){
+    step(1)
+    assert.ok(dist(u,high)>high.range)
+    assert.equal(high.attackAt,undefined)
+  }
+  assert.ok(dist(u,d)>d.range)
+  assert.equal(d.attackAt,undefined)
+})

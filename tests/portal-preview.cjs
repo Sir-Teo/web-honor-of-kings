@@ -1,0 +1,109 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height,spell){
+  const touch=width<1000,canvas=width<600
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  p.setDefaultTimeout(13000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  if(canvas)await p.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext=function(name,...args){
+      return name.startsWith('webgl')?null:get.call(this,name,...args)
+    }
+  })
+  const press=s=>touch?p.tap(s):p.click(s)
+  const map=p.locator('#portalMap canvas')
+  const expect=async(lane,name)=>{
+    await p.waitForFunction(([lane,name])=>document.querySelector('.travelLane').textContent===lane&&
+      document.querySelector('.travelTarget strong').textContent===name,[lane,name])
+  }
+  await p.goto(url)
+  await press('#play')
+  await press('.roster button:has-text("Arthur")')
+  await press('#commonPick')
+  await press('[data-common=teleport]')
+  // Stage the same mid wave outside tower range in both render paths.
+  // Advance full simulation ticks between input events to inspect the
+  // moving estimate, including the final frame before arrival.
+  await p.evaluate(async spell=>{
+    const {Match}=await import('./game.js')
+    const {deployWave}=await import('./waves.js')
+    const tick=Match.prototype.tick
+    const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
+    window.arrivals=[]
+    c.fillText=function(label,...args){
+      if(label.startsWith?.('Arrival · '))arrivals.push(label)
+      return fillText.call(this,label,...args)
+    }
+    c.drawImage=function(image,...args){
+      if(image.src?.endsWith('map-exit-lit.png')){
+        if(this.canvas.closest('#portalMap'))window.pin=args
+        if(this.canvas.id==='mini'&&args[2]<20)window.trail=true
+      }
+      return drawImage.call(this,image,...args)
+    }
+    Match.prototype.tick=function(){
+      if(window.game)return
+      window.game=this
+      window.step=n=>{while(n-->0)tick.call(this,1/30)}
+      this.time=300
+      this.wave=Infinity
+      this.defend=()=>{}
+      this.bot=(u,dt)=>{if(!u.hero)Match.prototype.bot.call(this,u,dt)}
+      deployWave(this,0,1)
+      window.troop=this.units.find(m=>m.kind==='minion')
+      step(400)
+      if(!spell){
+        Object.assign(this.player,{x:12,y:12})
+        this.sprite.hp=0
+        this.sprite.deadUntil=this.time+50
+        this.portal.open=true
+        this.portal.owner=this.player
+      }
+    }
+  },spell)
+  await press('.confirm button')
+  await p.waitForSelector('#score time')
+  await press(spell?'#common':'#portal')
+  await map.waitFor()
+  await press('.travelNav [data-dir="1"]')
+  await expect('Mid Lane','High ground tower')
+  for(let n=0;n<3;n++)await press('.travelNav [data-dir="1"]')
+  await expect('Mid Lane','Melee minion')
+  const capture=async state=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/portal-'+state+'-'+width+'.jpg'})
+  }
+  await p.waitForFunction(()=>window.pin)
+  await capture('march')
+  if(spell)assert.doesNotMatch(await p.innerText('.travelRisk'),/Tower range/)
+  await p.evaluate(()=>{window.pin=null;step(50)})
+  await p.waitForFunction(()=>window.pin&&document.querySelector('.travelRisk').textContent.includes('Tower range'))
+  await capture('tower')
+  assert.ok(await p.evaluate(()=>game.defenses.every(d=>!d.team||Math.hypot(d.x-troop.x,d.y-troop.y)>d.range)))
+  const [x,y,w,h]=await p.evaluate(()=>window.pin)
+  const panel=await p.locator('.travelPanel').boundingBox()
+  assert.ok(panel.y>=-1&&panel.y+panel.height<=height+1)
+  await press('.travelGo')
+  await map.waitFor({state:'hidden'})
+  await p.evaluate(()=>step(6))
+  await p.waitForFunction(()=>window.trail&&arrivals.includes('Arrival · Tower range'))
+  await capture('channel')
+  await p.evaluate(spell=>step(spell?54:84),spell)
+  const position=await p.evaluate(()=>[game.player.x,game.player.y,game.player.teleportedAt])
+  assert.ok(position[2]>0)
+  assert.ok(Math.hypot(position[0]-(x+w/2)/4.8,position[1]-(y+h/2)/4.8)<1e-6,JSON.stringify({position,x,y}))
+  assert.deepEqual(errors,[])
+  console.log(width,height,canvas?'Canvas':'3D',spell?'Teleport':'Lane portal','projected march, tower risk, channel and landing passed')
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const args of [[1280,720,true],[390,844,false],[740,320,false],[320,568,true]])await check(browser,...args)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

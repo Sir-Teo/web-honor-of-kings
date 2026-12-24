@@ -1,5 +1,6 @@
 // Blazing Brilliance's channel and shield start together. Cancelling the
 // channel releases movement, but never refreshes or removes the shield.
+import {impactTime} from './match-clock.js'
 import {angelaActions} from './assets/angela-actions.js'
 
 const {beam}=angelaActions
@@ -9,6 +10,17 @@ export const beamCancel=beam.cancel/1000,beamOpening=beam.clips[0]/1000
 export const beamReach=(beam.offset+beam.depth/2)/1000,beamWidth=beam.width/2000
 export const beamBehind=(beam.depth/2-beam.offset)/1000
 export const beamActive=(u,t)=>u.beam>t&&t+1e-8>=u.beamStart+beamDelay
+
+// Each contact uses its own offset from the cast. At 30 Hz the 250 ms
+// interval alternates eight and seven ticks. Rounding the interval once
+// would move the end of the damaging strip several frames too late.
+export const pulseDelay=i=>beamDelay+i*beamInterval
+export const pulseAt=(u,t,i)=>impactTime(t,u.beamStart+pulseDelay(i)-t)
+export function pulsesLeft(u,t){
+  if(!(u.beam>t)||u.beamStart==null||!u.hp||u.retired)return 0
+  const done=Math.floor((t-u.beamStart-beamDelay+1e-8)/beamInterval)+1
+  return Math.max(0,beamHits-Math.max(0,done))
+}
 
 // Spell3_1, six Spell3_2 segments and Spell3_3. The last loop is longer.
 export const beamClips=beam.clips.map((ms,i)=>({
@@ -52,8 +64,24 @@ export function expireBeam(u,t){
 }
 
 // Signed clearance from the damage strip, including its two ends.
-export function beamGap(u,p,reach,width){
+export function beamGap(u,p,reach=beamReach,width=beamWidth){
   const dx=p.x-u.x,dy=p.y-u.y,{x,y}=u.face
   const along=dx*x+dy*y
   return Math.max(-beamBehind-along,along-reach,Math.abs(dx*y-dy*x)-width)
+}
+
+// If Recall completes before the first exposed pulse the strip will
+// miss. Otherwise that pulse can interrupt Recall and the rest follow.
+export function threateningPulses(a,u,t){
+  const count=pulsesLeft(a,t)
+  if(!count||beamGap(a,u)>0)return 0
+  let shroud=u.shroud
+  for(let i=beamHits-count;i<beamHits;i++){
+    const at=pulseAt(a,t,i)
+    if(u.recall&&u.recall<at-1e-8)return 0
+    if(u.invulnerable>at||u.untargetableUntil>at)continue
+    if(u.recall&&shroud>at){shroud=0;continue}
+    return count
+  }
+  return 0
 }

@@ -1,3 +1,5 @@
+export const heroDefeatXP=160
+
 // The leader can be an ally, an enemy or waiting to respawn. Snapshot
 // before paying a tick so a level-up cannot favor the later roster slots.
 export function highestLevel(g){

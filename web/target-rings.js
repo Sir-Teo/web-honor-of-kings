@@ -1,3 +1,6 @@
+import {canSweep,swingPreview} from './swing-preview.js'
+import {sunpoolActive} from './daybreak.js'
+import {sunpoolPreview} from './sunpool-preview.js'
 import {effectPool} from './effect-pool.js'
 import {volleyTargets} from './hou-yi.js'
 import {matchesAttackMode,auxiliaryMode,allowsSwing} from './targeting.js'
@@ -51,13 +54,23 @@ export function targetMarker(game,lock,impact,hidden){
     matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
   const committed=active&&strike.lock===input.lock&&allowsSwing(input,strike.mode)&&recent
   const marker=primaryMarker(game,lock,impact,recent,committed,hidden)
-  if(!marker||u.hero.id!==169||impact||input.aiming||input.preview||input.cancel||game.replay)return marker
+  if(!marker||impact||input.aiming||input.preview||input.cancel||game.replay||game.botPlayer)return marker
+  if(!canSweep(u)&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   const target=marker.engagement?.target??marker.target
   if(!game.canFocus(target,hidden))return marker
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.
   const fired=recent===target&&
     !input.movePreview&&(!input.precision||input.precision.pending||marker.engagement)
+  if(canSweep(u)){
+    const sweep=swingPreview(game,u,target,fired?strike:null,hidden)
+    if(sweep)marker.sweep=sweep
+  }
+  if(sunpoolActive(u,time)){
+    const second=sunpoolPreview(game,u,target,fired?strike:null,hidden)
+    if(second&&second!==target&&second!==marker.target)marker.sunpool=second
+  }
+  if(u.hero.id!==169)return marker
   let extra
   if(fired&&strike.volley){
     extra=strike.volley.filter(({v,life})=>v.life===life&&game.canFocus(v,hidden)).map(({v})=>v)
@@ -84,6 +97,8 @@ function prepareStyles(styles){
       result[name][mode]={scale,color,mode,opacity:Math.min(1,tint[3]*multiplier)}
     }
     const style=result[name].normal
+    result[name].sweep={...style,scale:style.scale.map(n=>n*.82),color:new T.Color(0x74eaff),opacity:.85}
+    result[name].sunpool={...style,scale:style.scale.map(n=>n*.8),color:new T.Color(0xffbb39),opacity:.95}
     result[name].volley={...style,opacity:style.opacity*.65}
   }
   result.personal={
@@ -186,6 +201,13 @@ export async function targetRings(scene,point=u=>u){
     for(const target of marker?.volley??[]){
       if(!hidden.has(target)&&visible(target))rings.add(art[targetStyle(target)].volley,'Volley target',point(target))
     }
+    for(const target of marker?.sweep?.targets??[]){
+      if(target!==marker.target&&target!==marker.sunpool&&!hidden.has(target)&&visible(target))
+        rings.add(art[targetStyle(target)].sweep,'Melee target',point(target))
+    }
+    const second=marker?.sunpool
+    if(second&&!hidden.has(second)&&visible(second))
+      rings.add(art[targetStyle(second)].sunpool,'Sunpool target',point(second))
     rings.finish?.()
   }
   return {place,paint:rings.paint}

@@ -1,0 +1,165 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match,dist} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {activeCall,objectiveReply,sendSignal,signalTarget,trackCall} from '../web/signals.js'
+import {approachLength} from '../web/ground-route.js'
+
+function setup(){
+  const g=new Match(heroes[0]),b=g.bosses[0]
+  const [,a,c,d,j,e]=g.heroes
+  g.time=260
+  b.hp=b.max
+  for(const [i,u] of [j,a,c,d,e].entries())Object.assign(u,{x:b.x-i,y:b.y+1+i})
+  return {g,b,a,c,d,j,e}
+}
+
+test('Objective calls skip unavailable teammates and protect an existing high ground defense',()=>{
+  for(const mode of ['teleport','channel','recall','retreat','hp','mana','stun','moon','defense','fighting']){
+    const {g,b,j,a,c,d}=setup()
+    switch(mode){
+      case 'teleport':j.teleport={v:g.bases[0]};break
+      case 'channel':g.portal.channel={u:j};break
+      case 'recall':j.recall=g.time+5;break
+      case 'retreat':j.retreat=true;break
+      case 'hp':j.hp=j.max*.1;break
+      case 'mana':j.mana=0;break
+      case 'stun':j.stun=g.time+7;break
+      case 'moon':j.moonUntil=g.time+7;break
+      case 'defense':g.defenders=new Map([[j,{life:j.life,order:{objective:g.bases[0]}}]]);break
+      case 'fighting':Object.assign(j,{x:19,y:32,heroCombat:g.time});break
+    }
+    d.retreat=true
+    assert.ok(sendSignal(g,'objective',b))
+    assert.deepEqual([...g.call.responders.keys()].map(u=>u.hero.name),[a.hero.name,c.hero.name],mode)
+    assert.equal(objectiveReply(g).text,'Assigned · '+a.hero.name+' + '+c.hero.name)
+    assert.equal(g.teamMessages.length,1)
+  }
+})
+
+test('A remote Smite responder can cross the river before spawn, with the lock and route charged to the deadline',()=>{
+  for(const delay of [0,4]){
+    const {g,b,j,a,c,d,e}=setup()
+    g.time=225
+    b.hp=0
+    for(const h of [a,c,d,e])Object.assign(h,h.spawn)
+    Object.assign(j,{x:47,y:68,stun:g.time+delay})
+    assert.ok(dist(j,b)>34)
+    assert.ok(approachLength(j,b,2.5)>dist(j,b)+4)
+    assert.ok(sendSignal(g,'objective',b))
+    if(delay){
+      assert.equal(activeCall(g,j),null)
+      assert.equal(objectiveReply(g).text,'No allies available')
+      continue
+    }
+    assert.equal(activeCall(g,j),g.call)
+    for(let i=0;i<445;i++){
+      g.time+=1/30
+      g.bot(j,1/30)
+    }
+    assert.ok(g.time<g.call.spawnAt&&dist(j,b)<=2.5)
+    assert.equal(g.call.smite,j)
+  }
+})
+
+test('The speed platform and short boosts cannot pay for a full rotation across the map',()=>{
+  const {g,b,j,a,c,d}=setup()
+  b.hp=0
+  g.time=225
+  for(const u of [a,c,d,j])Object.assign(u,u.spawn)
+  j.sprintUntil=g.time+.4
+  assert.ok(approachLength(j,b,2.5)<g.walkSpeed(j)*15)
+  assert.ok(sendSignal(g,'objective',b))
+  assert.equal(g.call.responders.size,0)
+  assert.equal(objectiveReply(g).text,'No allies available')
+  g.time+=3
+  assert.equal(objectiveReply(g),undefined)
+})
+
+test('Objective helpers compare reachable attack positions around the bank and a short remaining lock',()=>{
+  const {g,b,j,a,c,d}=setup()
+  j.commonReady=g.time+30
+  Object.assign(j,{x:48,y:29})
+  Object.assign(d,{x:18,y:32})
+  c.stun=g.time+5
+  assert.ok(dist(j,b)<dist(d,b))
+  assert.ok(sendSignal(g,'objective',b))
+  assert.ok(g.call.responders.has(a)&&g.call.responders.has(d))
+  assert.equal(g.call.smite,undefined)
+})
+
+test('The guard intercepts only a visible, vulnerable enemy near the objective and rejoins for the finish',()=>{
+  for(const name of ['boss','sprite','falcon','golem']){
+    const {g,b,j,a,c,d,e}=setup()
+    const unit=name==='boss'?b:name==='golem'?g.camps[0]:g[name]
+    c.recall=d.recall=g.time+2
+    unit.hp=unit.max
+    for(const [i,h] of [j,a,e].entries())Object.assign(h,{x:unit.x+i,y:unit.y})
+    assert.ok(sendSignal(g,'objective',unit))
+    const order=g.call
+    assert.equal(order.guard,a)
+    assert.equal(signalTarget(g,j,order),unit)
+    assert.equal(signalTarget(g,a,order),e)
+    e.hiddenUntil=g.time+1
+    assert.equal(signalTarget(g,a,order),unit)
+    e.hiddenUntil=0
+    e.untargetableUntil=g.time+1
+    assert.equal(signalTarget(g,a,order),unit)
+    e.untargetableUntil=0
+    e.x=unit.x+10
+    assert.equal(signalTarget(g,a,order),unit)
+    e.x=unit.x+1
+    if(unit.sideObjective){
+      unit.hp=1250
+      assert.ok(unit.hp>unit.max*.2)
+      assert.equal(signalTarget(g,a,order),unit)
+      j.commonReady=g.time+3
+      assert.equal(signalTarget(g,a,order),e)
+    }
+    unit.hp=unit.max*.19
+    assert.equal(signalTarget(g,a,order),unit)
+  }
+})
+
+test('A guard contests an advertised spawn without reading monster health through fog',()=>{
+  const {g,b,a,j,e}=setup()
+  g.time=230
+  b.hp=0
+  assert.ok(sendSignal(g,'objective',b))
+  assert.equal(g.call.guard,a)
+  assert.equal(signalTarget(g,a,g.call),e)
+  assert.equal(signalTarget(g,j,g.call),null)
+  e.hiddenUntil=234
+  assert.equal(signalTarget(g,a,g.call),null)
+})
+
+test('Losing helpers fills only vacant slots, preserves chat and never reassigns a revived hero',()=>{
+  const {g,b,a,j,c,d}=setup()
+  assert.ok(sendSignal(g,'objective',b))
+  const call=g.call,last=g.teamMessages.at(-1),until=call.until
+  assert.equal(call.guard,a)
+  j.life++
+  trackCall(g)
+  assert.equal(call.smite,undefined)
+  assert.ok(call.responders.has(a)&&call.responders.has(c))
+  assert.equal(call.guard,c)
+  assert.match(objectiveReply(g).text,/Assigned/)
+  a.retreat=true
+  trackCall(g)
+  assert.ok(call.responders.has(c)&&call.responders.has(d))
+  assert.equal(activeCall(g,j),null)
+  assert.equal(call.guard,d)
+  d.recall=g.time+4
+  trackCall(g)
+  assert.equal(call.guard,undefined)
+  assert.equal(call.responders.size,1)
+  assert.equal(call.until,until)
+  assert.equal(g.teamMessages.at(-1),last)
+  assert.equal(g.teamMessages.length,2)
+  assert.equal(sendSignal(g,'retreat',b),false)
+  b.life++
+  c.retreat=true
+  trackCall(g)
+  assert.equal(objectiveReply(g),undefined)
+  assert.equal(activeCall(g,c),null)
+})

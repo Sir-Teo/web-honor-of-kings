@@ -59,7 +59,10 @@ export function marchSpeed(lane,time){
 // Split the journey at each change of acceleration, including waves
 // that depart just before 10:00 or 18:00.
 export function riverArrival(team,lane,start,vanguard=false){
-  let left=riverDistances[team][lane]
+  return marchArrival(lane,start,riverDistances[team][lane],vanguard)
+}
+
+export function marchArrival(lane,start,left,vanguard=false){
   if(vanguard)return start+left/vanguardSpeed
   for(const end of [rampStart,rampEnd]){
     if(start>=end)continue
@@ -88,7 +91,7 @@ export function laneStride(u,clips,distance=u.runDistance){
 }
 
 // Reuse the ordinary lane acquisition distance. Refresh on each basic attack.
-const laneRadius=8
+export const laneRadius=8
 export function provokeWave(g,attacker,victim){
   if(!victim.hero||attacker.team===victim.team)return
   for(const m of g.units){

@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {groundEffects,effectPool} from './effect-pool.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 import {clockParts,drawTimer,fluxHand} from './sun-clock.js'
 import {timePoint} from './sun-bin.js'
 
@@ -72,7 +72,7 @@ export async function timeEffects(scene,game){
       core.rotation.x=-Math.PI/3
     }
     for(const f of game.timeFields){
-      if(visible(f)&&(f.shot.u.team===team||inSight(game,f,team)))clock(f,f.radius??6,now+5-f.until,true,reduced)
+      if(visible(f)&&teamEffectVisible(game,f.shot.u.team,f))clock(f,f.radius??6,now+5-f.until,true,reduced)
     }
     for(const u of game.units){
       if(!(u.bomb||u.flux)||hidden.has(u)||!visible(u))continue

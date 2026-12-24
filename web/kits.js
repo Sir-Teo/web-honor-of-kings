@@ -7,6 +7,7 @@ import {castIce} from './zhaojun.js'
 // Remove the physical control state and its animation together. The per-target
 // petrification cooldown is separate and survives cleansing.
 export function clearControl(u){
+  if(u.prisonUntil)u.prisonUntil=0
   u.charmEnd=u.fearUntil=u.stun=u.silence=u.frozen=u.launchedUntil=u.petrifiedUntil=0
 }
 export const shieldTotal=(v,t)=>(v.shield||0)+(v.lightUntil>t?v.lightShield:0)+(v.bloodUntil>t?v.furyShield:0)+(v.iceUntil>t?v.iceBarrier:0)+(v.manaShieldUntil>t?v.manaShield:0)+(v.rescueUntil>t?v.rescue:0)+(v.stormUntil>t?v.stormShield:0)
@@ -19,13 +20,17 @@ export function applyImperil(u,t,item){
   u.imperilItem=item
 }
 
-export function bloodlineBonus(u){
-  return u.defenseItems?.has(1334)?.05*Math.floor((1-u.hp/u.max)*10+1e-8):0
+export function bloodlineBonus(u,hp=u.hp){
+  return u.defenseItems?.has(1334)?.05*Math.floor((1-hp/u.max)*10+1e-8):0
 }
 
-export function recoveryRate(u,t){
-  const bonus=u.replayBloodline??bloodlineBonus(u)
+export function recoveryRate(u,t,hp=u.hp){
+  const bonus=u.replayBloodline??bloodlineBonus(u,hp)
   return (1+bonus)*(u.wounded>t?.5:u.imperil>t?.65:1)
+}
+
+export function restorePreview(u,amount,t){
+  return Math.round(Math.min(u.max-u.hp,amount*recoveryRate(u,t)))
 }
 
 export function restore(g,u,n,source,active=true){

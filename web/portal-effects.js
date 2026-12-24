@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {portalProgress} from './portal.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 
 export async function portalEffects(scene,game){
   const loader=new T.TextureLoader()
@@ -38,7 +38,7 @@ export async function portalEffects(scene,game){
   }
   function exit(channel,t,hidden,visible,reduced){
     const {v,u}=channel
-    if(!visible(v)||v.hp&&hidden.has(v)||u.team!==game.player.team&&!inSight(game,v,game.player.team))return
+    if(!visible(v)||v.hp&&hidden.has(v)||!teamEffectVisible(game,u.team,v))return
     floor(exits,v,2.9,reduced?0:-t,.85)
     beam(v,portalProgress(channel,t),reduced)
   }

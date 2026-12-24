@@ -88,10 +88,34 @@ async function main(){
       }
       await select(95,5)
       assert.ok(await p.isVisible(map))
-      if(hasTouch)await press('#portalMap button')
+      if(hasTouch)await press('#portalMap .travelCancel')
       else await p.keyboard.press('Escape')
       assert.equal(await p.evaluate(()=>game.player.commonReady),0)
       await spell()
+      if(!hasTouch){
+        // Hold one member of a packed wave. Its replacement under the
+        // pointer must never inherit the channel after the original dies.
+        await p.evaluate(async()=>{
+          const {deployWave}=await import('./waves.js')
+          deployWave(game,0,1)
+          const wave=game.units.filter(m=>m.kind==='minion'&&!m.team)
+          for(const m of wave)Object.assign(m,{x:48,y:52})
+          window.movingTarget=wave[0]
+          movingTarget.hp=500
+        })
+        await p.mouse.move(box.x+.48*box.width,box.y+.52*box.height)
+        await p.mouse.down()
+        await p.waitForFunction(()=>document.querySelector('.travelHp').textContent.startsWith('500 /'))
+        await p.evaluate(()=>Object.assign(movingTarget,{x:57,y:47,hp:350}))
+        await p.waitForFunction(()=>document.querySelector('.travelHp').textContent.startsWith('350 /'))
+        await p.evaluate(()=>movingTarget.hp=0)
+        await p.waitForFunction(()=>document.querySelector('.travelTarget strong').textContent==='Target lost')
+        await p.mouse.up()
+        await p.keyboard.press('Enter')
+        assert.ok(await p.isVisible(map))
+        assert.ok(await p.isDisabled('.travelGo'))
+        assert.equal(await p.evaluate(()=>game.player.commonReady),0)
+      }
       await p.evaluate(()=>window.hold=true)
       const [x,y]=await p.evaluate(()=>[ruin.x,ruin.y])
       await select(x,y)

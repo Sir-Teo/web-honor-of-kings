@@ -1,3 +1,5 @@
+import {canUseCommon} from './common.js'
+import {manualHero} from './difficulty.js'
 import {advanceTime} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
@@ -69,7 +71,7 @@ export function sideTick(g,u,dt){
 export function destination(u,v){
   return v.hp>0&&v.team===u.team&&(v.kind==='tower'||v.kind==='minion')
 }
-const channelDuration=3
+export const channelDuration=3,teleportDuration=2
 export const portalProgress=(channel,t)=>Math.max(0,Math.min(1,1-(channel.end-t)/(channel.duration??channelDuration)))
 
 export function beginPortal(g,u,v){
@@ -99,7 +101,7 @@ export function beginTeleport(g,u,v,cancelDuration){
   }
   u.route=null
   u.moving=false
-  const duration=2
+  const duration=teleportDuration
   u.teleport={u,v,start:g.time,end:advanceTime(g.time,duration),duration,cancelDuration,x:u.x,y:u.y}
   v.teleportGuards=(v.teleportGuards||0)+1
   return true
@@ -115,7 +117,7 @@ export function cancelTeleport(u){
   u.commonDuration=cancelDuration
   u.commonReady=advanceTime(start,cancelDuration)
 }
-function landing(u,v){
+export function teleportLanding(u,v){
   // Prefer the side facing the caster. Search around obstructions at a ruin.
   const angle=Math.atan2(u.y-v.y,u.x-v.x)
   for(let i=0;i<12;i++){
@@ -128,12 +130,12 @@ function landing(u,v){
 function teleportTick(g,u){
   const c=u.teleport,t=g.time,{v}=c
   if(!u.hp||u.stun>t||u.silence>t||u.busy>t||dist(u,c)>.1||!teleportTarget(u,v)||
-     !g.units.includes(v)||u===g.player&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
+     !g.units.includes(v)||u===manualHero(g)&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
     cancelTeleport(u)
     return
   }
   if(t<c.end)return
-  const point=landing(u,v)
+  const point=teleportLanding(u,v)
   if(!point)return cancelTeleport(u)
   releaseTeleport(u)
   arrive(g,u,v,point)
@@ -150,7 +152,7 @@ export function portalTick(g){
   if(!c)return
   const {u,v}=c
   if(p.owner!==u||!destination(u,v)||!g.units.includes(v)||u.stun>t||u.busy>t||u.recall||
-    dist(u,c)>.1||u===g.player&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
+    dist(u,c)>.1||u===manualHero(g)&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
     p.channel=null;return
   }
   if(t<c.end)return
@@ -171,7 +173,7 @@ export function teleportTo(g,u,point){
 }
 function arrive(g,u,v,point){
   teleportTo(g,u,point)
-  if(u!==g.player&&v.kind!=='base'){
+  if(u!==manualHero(g)&&v.kind!=='base'){
     u.portalRotation={lane:u.lane,until:g.time+12}
     u.camp=null
     u.lane=v.lane;u.leg=null
@@ -181,15 +183,41 @@ function arrive(g,u,v,point){
 
 const threatened=(g,u,r)=>g.enemies(u,r).some(v=>v.hero&&!g.concealed(v,u.team))
 
+// Only react to public damage or pressure the defending team can see.
+// A routine wave at a healthy outer tower does not justify the spell.
+export function teleportPressure(g,d){
+  if(!d.hp||d.kind!=='tower'&&d.kind!=='base'||d.kind==='base'&&g.locked(d))return false
+  if(threatened(g,d,d.range+2))return true
+  if(d.kind==='tower'&&d.tier!==1&&!(d.hp<d.max*.4&&d.underAttackUntil>g.time))return false
+  return d.underAttackUntil>g.time||g.units.some(m=>m.kind==='minion'&&m.team===1-d.team&&
+    m.hp&&!m.flight&&dist(m,d)<=d.range&&!g.concealed(m,d.team))
+}
+
+export function safeOrigin(g,u){
+  return u.common==='teleport'&&!u.portalRotation&&!u.recall&&!u.retreat&&u.hp>=u.max*.5&&
+    !(u.lastFight>g.time-3)&&canUseCommon(g,u)&&!threatened(g,u,12)&&
+    !g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life)
+}
+
+export function teleportResponder(g,u,d){
+  return u.team===d.team&&dist(u,d)>30&&safeOrigin(g,u)&&teleportPressure(g,d)
+}
+
 export function botTeleport(g,u,call){
-  if(u.commonReady>g.time||u.teleportCheck>g.time||u.portalRotation||u.recall||u.retreat||
-     u.hp<u.max*.5||u.lastFight>g.time-3||call&&!(call.type==='gather'&&call.objective?.kind==='tower'))return false
+  const target=call?.objective
+  if(u.commonReady>g.time||!target&&u.teleportCheck>g.time||
+    call&&(call.type!=='gather'||!target||target.team!==u.team))return false
   u.teleportCheck=g.time+.5
-  if(threatened(g,u,12))return false
-  const towers=g.defenses.filter(v=>v.kind==='tower'&&destination(u,v)&&dist(u,v)>30&&(!call||call.objective===v))
-  const target=towers.filter(v=>threatened(g,v,v.range+2))
-    .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)[0]
-  return !!target&&g.useCommon(u,{destination:target})
+  if(!safeOrigin(g,u))return false
+  // Prioritize the crystal, then high ground. Do not send another bot
+  // down the same channel. The player can still request a reinforcement.
+  let best
+  for(const d of g.defenses){
+    if(d.team!==u.team||target&&target!==d||dist(u,d)<=30||!teleportPressure(g,d))continue
+    if(d.teleportGuards&&g.heroes.some(h=>h!==manualHero(g)&&h.teleport?.v===d))continue
+    if(!best||(d.tier??0)<(best.tier??0)||d.tier===best.tier&&d.hp/d.max<best.hp/best.max)best=d
+  }
+  return !!best&&g.useCommon(u,{destination:best})
 }
 
 export function portalReach(g,u){

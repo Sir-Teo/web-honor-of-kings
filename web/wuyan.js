@@ -21,25 +21,31 @@ export function slamPose(age,clip){
   return age<hit?contact*age/hit:contact+(age-hit)*(length-contact)/(length-hit)
 }
 
-export const hurricaneHammer={kind:'self',reach:5,inner:3}
+// The AGE action gives one circle. The boundary of its bonus band
+// remains an estimate shared by combat, aiming and the bot.
+export const hurricaneHammer={kind:'self',reach:spin.radius/1000,inner:3}
 export const hammerBonus=1.5
-const spinPulses=spin.duration/spin.interval
+export const spinPulses=spin.duration/spin.interval
 export const spinInterval=spin.interval/1000
 export const spinDuration=spin.duration/1000
+export const hammerPulseAt=(cast,index)=>cast.start+(index+1)*spinInterval
+export const hammerPowerAt=(cast,d)=>cast.power*(d>hurricaneHammer.inner?hammerBonus:1)
 export const spinAngle=age=>age*(2*Math.PI/spinInterval)
 export const hammerReach=dash.distance/1000
 export const hammerDuration=spinning=>(spinning?spinDash:dash).travel/1000
 
 // Storm and Stress slides along walls. Use the same short terrain steps
 // for the guide and combat, including when a long tick crosses a corner.
-function slide(p,dir,duration,elapsed){
-  for(let left=elapsed;left>1e-10;left-=1/30)
+function slide(p,dir,duration,elapsed,steps){
+  for(let left=elapsed;left>1e-10;left-=1/30){
     travel(p,dir,hammerReach*Math.min(left,1/30)/duration)
+    if(steps&&left>1/30+1e-10)steps.push({x:p.x,y:p.y})
+  }
 }
 
-export function hammerLanding(u,dir){
+export function hammerLanding(u,dir,elapsed=Infinity,steps){
   const end={x:u.x,y:u.y},duration=hammerDuration(u.hurricane)
-  slide(end,dir,duration,duration)
+  slide(end,dir,duration,Math.min(duration,elapsed),steps)
   return end
 }
 
@@ -71,9 +77,11 @@ export function castHammer(g,u,i,{center,v,area,hit}){
   }
   if(i===1){
     const {width,inner,delay}=shockAndAwe
-    const warning=g.warn(u,center,width,delay)
+    const warning=g.warn(u,center,width,delay,'slam')
     warning.inner=inner
-    u.quake={center,start:t,end:t+delay,area,hit,power,warning}
+    const damage=e=>power*(Math.hypot(center.x-e.x,center.y-e.y)<=inner?hammerBonus:1)
+    warning.strike={u,slot:i,power:damage}
+    u.quake={center,start:t,end:t+delay,area,hit,damage,warning}
     u.busy=t+slam.recovery/1000
     return
   }
@@ -104,17 +112,14 @@ export function advanceHammer(g,u,dt){
     }
   }
   if(quake&&t+1e-8>=quake.end){
-    const {center,power,area,hit}=quake
+    const {center,damage,area,hit}=quake
     clearQuake(g,u)
-    const {width,inner}=shockAndAwe
+    const {width}=shockAndAwe
     g.effect('hammer',center,center,'#ffdc8b',.48,width)
-    for(const e of area(center,width)){
-      const central=Math.hypot(center.x-e.x,center.y-e.y)<=inner
-      hit(e,1,0,0,false,power*(central?hammerBonus:1))
-    }
+    for(const e of area(center,width))hit(e,1,0,0,false,damage(e))
   }
   // Spell3 turns once every twelve frames at 30 fps.
-  while(spin&&spin.count<spinPulses&&t+1e-8>=spin.start+(spin.count+1)*spinInterval){
+  while(spin&&spin.count<spinPulses&&t+1e-8>=hammerPulseAt(spin,spin.count)){
     spin.count++
     if(spin.count<=wuyanActions.spin.stacks){
       const shield=spinShield(u)
@@ -123,8 +128,7 @@ export function advanceHammer(g,u,dt){
       u.shield+=shield
     }
     for(const e of spin.area(u,hurricaneHammer.reach)){
-      const edge=Math.hypot(u.x-e.x,u.y-e.y)>hurricaneHammer.inner
-      spin.hit(e,1,0,0,false,spin.power*(edge?hammerBonus:1))
+      spin.hit(e,1,0,0,false,hammerPowerAt(spin,Math.hypot(u.x-e.x,u.y-e.y)))
     }
     if(spin.count===spinPulses){
       u.spinEnd=spin.start+spinDuration

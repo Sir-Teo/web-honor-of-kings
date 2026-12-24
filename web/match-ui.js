@@ -1,9 +1,11 @@
+import {awakened,awakeningStatus} from './awakening.js'
 import {displayTable} from './report-update.js'
 import {sideRewards} from './portal.js'
 import {soloRewards,allyClear} from './hunting.js'
+import {objectiveSmite} from './objective-smite.js'
 import {bossGold} from './river-rewards.js'
-import {matchSecond,secondsLeft} from './match-clock.js'
-import {showMapReplay} from './map-replay.js'
+import {matchSecond,secondsLeft,tenthsLeft} from './match-clock.js'
+import {showMapReplay,reviewControls} from './map-replay.js'
 import {versus} from './loading.js'
 import {respawnSeconds} from './respawn.js'
 import {combatPanel} from './fight-report.js'
@@ -18,10 +20,10 @@ import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
 import {showProgress} from './progress-report.js'
-import {scoreSignal,signalBoard,estimate,ultimateEstimate,spellStatus,ultimate} from './score-signals.js'
-import {dist} from './kits.js'
-import {laneNames} from './shadow.js'
-import {sendSignal,visibleTroop,signalCooling} from './signals.js'
+import {scoreSignal,signalBoard,estimate,ultimateEstimate,itemEstimate,spellStatus,ultimate} from './score-signals.js'
+import {lanePressure,alliedAdvances,defenseName,troopBadge} from './lane-pressure.js'
+import {laneNames,vanguardPlan} from './shadow.js'
+import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective} from './signals.js'
 import {inSight} from './vision.js'
 import {heroReport} from './hero-report.js'
 import {laneBadge} from './lanes.js'
@@ -31,10 +33,10 @@ import {soloWave} from './farming.js'
 import {formation,riverArrival} from './waves.js'
 import {spiritIcon} from './vision-spirit.js'
 import {economyChart} from './economy.js'
-import {bossName,nextPit,rallyWindow} from './river.js'
+import {bossName,nextPit} from './river.js'
 import {phaseOf,shadowSpawn,stormSpawn} from './river-clock.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
-import {items,wealth} from './equipment.js'
+import {items,wealth,indexOf} from './equipment.js'
 import {skillForm,reportTitle} from './skill-form.js'
 import {art,cardArt,skillIcon} from './heroes.js'
 import {commonSkills,equippedSpell} from './common.js'
@@ -122,7 +124,15 @@ function readiness(g,u){
   const left=ultimateEstimate(g,u)
   const form=ally&&u.hp?skillForm(u,2,g.time):undefined
   const ult=(ally?u.hp:left)?tag('Ultimate · '+reportTitle(u.hero,2,form),skillIcon(u.hero,2,form),ally?ultimate(g,u):'~'+left+'s'):''
-  return `<span class="boardSkills">${common}${ult}</span>`
+  let gear=''
+  if(!ally&&(g.moonReports||g.curtainReports)){
+    for(const i of new Set(u.bag)){
+      const item=items[i],seconds=itemEstimate(g,u,item.id)
+      if(item.id===1239&&u.bag.includes(indexOf(1242)))continue
+      if(seconds)gear+=`<span class="gearTimer" title="${item.name} · ~${seconds}s"><img alt="${item.name}" src="${item.icon}">~${seconds}s</span>`
+    }
+  }
+  return `<span class="boardSkills">${common}${ult}${gear}</span>`
 }
 
 function boards(g,metric,awards){
@@ -175,6 +185,7 @@ export function structureReport(g){
   const sides=[g.player.team,1-g.player.team]
   const lanes=['Clash','Mid','Farm']
   const wait=signalCooling(g)
+  const advances=alliedAdvances(g)
   const reduction=Math.round(100*(1-unsupportedDamage))+'%'
   const solo=protectionRate(g.time,1),extra=protectionRate(g.time,2)-solo
   function signal(d){
@@ -186,7 +197,10 @@ export function structureReport(g){
     const guard=guarded(g,d)
     const icon=guard?'guard-'+(ally?'blue':'red'):'signal-'+(ally?'gather':'attack')
     const info=label+(guard?' · '+reduction+' damage reduction':'')+(wait?' · Signal cooling down':'')
-    return `<button data-rally="structure-${g.defenses.indexOf(d)}" title="${info}" aria-label="${info}" ${wait?'disabled':''}>
+    const run=advances.get(d)
+    const cover=run?.blocker?'<small class="contested">Wave contested</small>':
+      run&&Number.isFinite(run.seconds)?'<small class="waveCover">'+(run.seconds?'Wave ~'+Math.ceil(run.seconds)+'s':'Minions in range')+'</small>':''
+    return `${cover}<button data-rally="structure-${g.defenses.indexOf(d)}" title="${info}" aria-label="${info}" ${wait?'disabled':''}>
       <img src="assets/${icon}.png" alt="">${wait?'Wait':attack+' '+name}</button>`
   }
   function spirit(team,i){
@@ -206,11 +220,13 @@ export function structureReport(g){
     const dive=count?`<small class="divers">${count} in range · −${protectionPercent(protectionRate(g.time,count))} damage</small>`:''
     const flower=team===g.player.team&&front?.tier===3&&g.dew.find(d=>d.tower===front)
     const dew=flower?`<small class="dew"><img src="assets/skills/dew.png" alt="">Dew ${flower.ready<=g.time+1e-8?'ready':secondsLeft(flower.ready,g.time)+'s'}</small>`:''
-    return row.map(percent).join(' / ')+dew+spirit(team,i)+dive+signal(front)
+    const disabled=front?.stun>g.time+1e-8?`<small class="disruption">Disabled · ${tenthsLeft(front.stun,g.time)}s</small>`:''
+    return row.map(percent).join(' / ')+disabled+dew+spirit(team,i)+dive+signal(front)
   }
   const crystal=c=>percent(c)+' · '+(repairing(c,g.time)?'+'+repairRate+' HP/s':g.locked(c)?'Locked':'Exposed')+signal(c)
   return `<table class="structure-report"><caption>Defenses · Outer / Inner / High ground
     <small>Shield · ${reduction} less damage without attacking minions</small>
+    ${advances.size?'<small>Contested waves may stop to fight before entering range.</small>':''}
     <small>Heroes under enemy towers deal ${protectionPercent(solo)} less damage${extra?', plus '+protectionPercent(extra)+' per extra hero':''}.</small></caption>
     <thead><tr><th>Lane</th><th>Allies</th><th>Enemies</th></tr></thead>
     <tbody>${lanes.map((name,i)=>`<tr><th>${name}</th>${sides.map(team=>`<td>${lane(team,i)}</td>`).join('')}</tr>`).join('')}
@@ -219,17 +235,20 @@ export function structureReport(g){
 
 export function clearReport(g){
   if(g.winner!==null)return ''
-  const base=g.bases[g.player.team],targets=[]
-  for(const [index,m] of g.units.entries()){
-    if(!visibleTroop(g,m))continue
-    const nearest=targets[m.lane]
-    if(!nearest||dist(m,base)<dist(nearest.m,base))targets[m.lane]={m,index}
-  }
+  const targets=lanePressure(g)
   if(!targets.length)return ''
-  const rows=targets.map(({index},lane)=>`<tr><th>${laneNames[lane]}</th>
-    <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${signalCooling(g)?'disabled':''}>
-    <img src="assets/signal-attack.png" alt="">Clear wave</button></td></tr>`).join('')
-  return `<table class="clear-report"><caption>Visible enemy waves</caption><tbody>${rows}</tbody></table>`
+  const rows=targets.map(({index,d,squad,seconds,blocker},lane)=>{
+    const [icon,name]=troopBadge(squad)
+    const eta=blocker?'Contested':!Number.isFinite(seconds)?'Off route':seconds?'~'+Math.ceil(seconds)+'s':'In range'
+    return `<tr><th scope="row">${laneNames[lane]}</th>
+      <td><img src="assets/map-${icon}.png" alt=""> ${squad.length} seen<small>${name}</small></td>
+      <td>${defenseName(d)}<small class="${seconds<=6?'urgent':''}">${eta}</small></td>
+      <td><button data-rally="wave-${index}" aria-label="Clear ${laneNames[lane]} Lane wave" ${signalCooling(g)?'disabled':''}>
+      <img src="assets/signal-attack.png" alt="">Clear wave</button></td></tr>`
+  }).join('')
+  return `<table class="clear-report"><caption>Visible enemy waves
+    <small>Estimated time to allied firing range</small></caption>
+    <thead><tr><th>Lane</th><th>Wave</th><th>Defense</th><th>Signal</th></tr></thead><tbody>${rows}</tbody></table>`
 }
 
 export function waveReport(g){
@@ -259,6 +278,14 @@ export function waveReport(g){
     <tbody>${laneNames.map((name,i)=>`<tr><th>${name}</th>${cell(team,i)}${cell(1-team,i)}</tr>`).join('')}</tbody></table>`
 }
 
+function smiteRow(g,unit){
+  const smite=objectiveSmite(g,unit)
+  return smite?`<div class="pit-smite${smite.damage?' available':''}${smite.lethal?' lethal':''}">
+    <img src="assets/skills/common-smite.png" alt="">
+    <div>${smite.u===g.player?'You':smite.u.hero.name} · <em>Smite${smite.damage?' '+smite.damage.toLocaleString('en-US'):''}</em></div>
+    <b>${smite.status}</b></div>`:''
+}
+
 function buffReport(g){
   if(g.winner!==null)return ''
   const wait=signalCooling(g)
@@ -267,13 +294,13 @@ function buffReport(g){
     const ready=seen&&!camp.returning
     const state=pit?'Spawns in '+time(pit.seconds):!seen?'Out of sight':
       camp.returning?'Returning':Math.ceil(camp.hp).toLocaleString('en-US')+' HP'
-    if(!ready&&!(pit&&pit.seconds<=rallyWindow))return `<td>${state}</td>`
+    if(!objectiveOrder(g,camp))return `<td>${state}</td>`
     const side=camp.side===g.player.team?'allied':'enemy'
     const action=ready?'Attack':'Assemble'
     return `<td><button data-rally="camp-${g.camps.indexOf(camp)}" ${wait?'disabled':''}
       aria-label="${action} · ${side} ${name} · ${state}">
       <img alt="" src="assets/signal-${ready?'attack':'gather'}.png">
-      <span>${state}<small>${wait?'Signal cooling down':action}</small></span></button></td>`
+      <span>${state}<small>${wait?'Signal cooling down':action}</small></span></button>${ready?smiteRow(g,camp):''}</td>`
   }
   const row=buff=>{
     const pair=g.camps.filter(c=>c.buff===buff)
@@ -285,32 +312,57 @@ function buffReport(g){
     <tbody>${row('azure')}${row('crimson')}</tbody></table>`
 }
 
+function vanguardReport(g){
+  if(g.winner!==null||!g.player.hp||!(g.player.summonUntil>g.time))return ''
+  const {best,options}=vanguardPlan(g,g.player)
+  if(!best)return ''
+  return `<table class="vanguard-report"><caption>Shadow Vanguard · ${best.name} recommended
+    <small>${best.reason} · ${secondsLeft(g.player.summonUntil,g.time)}s to summon</small></caption>
+    <thead><tr><th>Lane</th><th>First defense</th><th>Visible minions on path</th></tr></thead>
+    <tbody>${options.map(o=>`<tr class="${o===best?'recommended':''}"><th>${o.name}</th>
+      <td>${o.label} · ${o.health}%<small>~${o.seconds.toFixed(1)}s to reach</small></td><td>${o.wave}</td></tr>`).join('')}</tbody></table>`
+}
+
+function awakeningReport(g){
+  const {player:p,time:t}=g
+  if(!awakened(p,t))return ''
+  const waves=g.tempestWaves[p.team]?g.vanguards[p.team]:0
+  const allies=g.heroes.filter(u=>u.team===p.team&&awakened(u,t))
+  const rows=allies.map(u=>{
+    const status=awakeningStatus(u,t)
+    return `<tr><th><img src="${art(u.hero)}" alt="">${u===p?'You':u.hero.name}</th>
+      <td>${u.hp?status.shield:'Defeated'}</td><td>${u.hp?status.bolt:'—'}</td></tr>`
+  }).join('')
+  return `<table class="awakening-report"><caption class="river-clock">Storm Awakening · ${time(secondsLeft(p.stormUntil,t))}
+    ${waves?`<small>${waves} Tempest Vanguard ${waves===1?'wave':'waves'} left · First hit disables each tower for 5s</small>`:''}</caption>
+    <thead><tr><th>Ally</th><th>Shield</th><th>Lightning</th></tr></thead><tbody>${rows}</tbody></table>`
+}
 function riverReport(g){
   if(g.winner!==null)return ''
   const remaining=end=>time(secondsLeft(end,g.time))
   const {sprite,falcon,portal}=g
   function card(unit,key,location,name,state,reward,icon){
-    const upcoming=nextPit(g,unit)
-    const soon=upcoming&&upcoming.seconds<=rallyWindow
+    const order=objectiveOrder(g,unit)
+    const soon=order?.pit
     const seen=unit.hp&&(unit.sideObjective?!g.concealed(unit,g.player.team):inSight(g,unit,g.player.team))
     const health=seen?`<div class="pit-health"><meter min="0" max="${unit.max}" value="${unit.hp}" aria-label="${name} health"></meter>${Math.ceil(unit.hp).toLocaleString('en-US')} HP</div>`:unit.hp?'<div class="pit-health unseen">Out of sight</div>':''
     const wait=signalCooling(g)
     const action=soon?'Assemble':'Call attack'
-    const rally=soon||unit.hp&&(!unit.sideObjective||seen)?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
+    const rally=order?`<button data-rally="${key}" aria-label="${action} on ${name}" ${wait?'disabled':''}><img src="assets/signal-${soon?'gather':'attack'}.png" alt="">${wait?'Signal cooling down':action}</button>`:''
     const image=`<img src="assets/${icon}.png" alt="">`
     const controls=unit.boss?`<div class="pit-actions"><button data-boss-guide="${key}" aria-label="${name} attacks" aria-expanded="false" aria-controls="pit-guide-${key}">Attacks</button>${rally}</div>`:rally
-    return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}<span>${reward}</span>${controls}</article>`
+    return `<article data-pit="${key}"><small>${image}${location}</small><strong>${name}</strong><b>${state}</b>${health}${seen?smiteRow(g,unit):''}<span>${reward}</span>${controls}</article>`
   }
   const cards=g.bosses.map((b,index)=>{
     const storm=b===g.storm,upcoming=nextPit(g,b)
     const name=upcoming?.name??bossName(b)
-    const pit=storm&&!b.hp?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
+    const pit=storm&&!b.hp&&!b.training?'Either pit':(b.spawn.x<50?'Upper river':'Lower river')
     const dark=upcoming?.dark??b.dark
     const effect=storm?'Team shields, lightning and tower disruption':b.buff==='tyrant'?
       (dark?'Chain lightning and move speed':'Reign · Chain lightning'):
       (dark?'Two waves + Shadow Vanguard summon':'Two waves of Vanguards')
     const reward=bossGold(b.buff,dark)+' gold each · '+effect
-    const until=phaseOf(b).until
+    const until=!b.training&&phaseOf(b).until
     const state=b.hp?(until&&until-g.time<=30?'Leaves in '+remaining(until):'Alive'):
       !storm&&!upcoming?'Unavailable':'Spawns in '+remaining(upcoming?.at??b.deadUntil)
     const icon=upcoming?.icon??(b.buff+(b.dark?'-dark':''))
@@ -333,11 +385,11 @@ function riverReport(g){
     portal.open?(sprite.deadUntil<600?'Sprite returns in '+remaining(sprite.deadUntil):'Portal closes in '+remaining(600)):payout(sprite)+'Defeat it to open the portal','map-portal'):''
   const farm=falcon.deadUntil===Infinity?'':card(falcon,'falcon','Farm Lane',falcon.wild.name,
     falcon.hp?'Alive':'Spawns in '+remaining(falcon.deadUntil),payout(falcon)+'Dodge the wing gust','branch-farm')
-  const next=g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
+  const next=g.practice?.river?'':g.time<shadowSpawn?'Dark bosses in '+remaining(shadowSpawn):
     g.time<stormSpawn?'Tempest Dragon in '+remaining(stormSpawn):''
-  const active=g.player.stormUntil>g.time?'Storm Awakening · '+remaining(g.player.stormUntil):''
+  const active=g.practice?.river?'Practice · River stage fixed':''
   const guides=g.bosses.map((b,i)=>pitGuide(g,b,i)).join('')
-  return `<section class="river-report">${cards}${guides}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
+  return `${awakeningReport(g)}<section class="river-report">${cards}${guides}${clash}${farm}</section>${next||active?`<p class="river-clock">${next||active}</p>`:''}`
 }
 function objectiveArt(o){
   const icon=o.name==='Crystal'?actorIcon('Crystal',1-o.team):objectiveBanner(o)?.icon
@@ -418,10 +470,32 @@ export function scoreboard(dialog,g,actions){
       }
     }
   }
-  function select(i){
+  let review
+  function reviewHit(hit,button){
+    // Keep the actual combat panel. Rebuilding it would lose the open
+    // recap, expanded attackers, damage filter and keyboard focus.
+    const tools=reviewControls(hit,time,()=>select(3))
+    review={at:hit.at,tools,button,scroll:report.scrollTop,nodes:[...report.children]}
+    dialog.querySelector('.results footer').append(tools)
+    tabs[5].focus({preventScroll:true})
+    select(5,review)
+  }
+  function select(i,entry){
     refresh=refreshCamp=null
     tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     report.scrollTop=0
+    if(review&&!entry){
+      const {tools,button,nodes,scroll}=review
+      review=null
+      tools.remove()
+      if(i===3){
+        report.replaceChildren(...nodes)
+        report.scrollTop=scroll
+        button.focus({preventScroll:true})
+        button.scrollIntoView({block:'nearest'})
+        return
+      }
+    }
     if(signals){
       signals.setAttribute('aria-pressed',i==='signals')
       dialog.querySelector('#jumpTeam').hidden=i!=='signals'
@@ -429,7 +503,7 @@ export function scoreboard(dialog,g,actions){
       dialog.querySelector('#scoreHint').textContent=i==='signals'?'Choose a team message':i===4?'Select a column to sort':i===2?(g.practice?'Choose Attacks to practice':'Choose Attacks for dodge tips'):'Kills / Deaths / Assists'
     }
     if(i===5){
-      showMapReplay(report,g,time)
+      showMapReplay(report,g,time,entry)
       return
     }
     if(i===4){
@@ -460,12 +534,13 @@ export function scoreboard(dialog,g,actions){
       return
     }
     if(i===3){
-      refresh=combatPanel(report,g,time)
+      refresh=combatPanel(report,g,time,tabs[5]?reviewHit:null)
       if(signals&&report.querySelector('.combatTabs'))dialog.querySelector('#scoreHint').textContent='T · Switch view'
       return
     }
     if(i===2){
-      const objectives=()=>riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      const objectives=()=>vanguardReport(g)+riverReport(g)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
+      let pressed
       refresh=displayTable(report,objectives,()=>{
         bindPitGuides(report,g,actions.drill)
         bindCampGuide(report.querySelector('[data-jungle]'),g,actions.drill,update=>refreshCamp=update)
@@ -474,14 +549,22 @@ export function scoreboard(dialog,g,actions){
           // The units array is compacted after a death. Hold the target
           // itself so the same index cannot send a call to another lane.
           const wave=key.startsWith('wave-')&&g.units[Number(key.slice(5))]
-          button.onclick=()=>{
+          const structure=key.startsWith('structure-')&&g.defenses[Number(key.slice(10))]
+          const target=wave||structure||(key.startsWith('camp-')?g.camps[Number(key.slice(5))]:
+            key==='sprite'||key==='falcon'?g[key]:g.bosses[key])
+          const order=!wave&&!structure&&objectiveOrder(g,target)
+          button.onpointerdown=()=>{pressed={button,target,order}}
+          button.onpointercancel=()=>{pressed=null}
+          button.onclick=e=>{
+            const start=e.detail&&pressed
+            pressed=null
+            if(!report.contains(button)||button.disabled)return
+            if(start&&(button!==start.button||target!==start.target||start.order&&!currentObjective(g,start.order)))return
             if(key.startsWith('wave-')){
-              if(wave&&visibleTroop(g,wave)&&sendSignal(g,'wave',wave))actions.resume()
+              if(wave&&!wave.flight&&visibleTroop(g,wave)&&sendSignal(g,'wave',wave))actions.resume()
               return
             }
-            const target=key.startsWith('structure-')?g.defenses[Number(key.slice(10))]:
-              key.startsWith('camp-')?g.camps[Number(key.slice(5))]:key==='sprite'||key==='falcon'?g[key]:g.bosses[key]
-            if(target&&sendSignal(g,'auto',target.hp?target:target.spawn))actions.resume()
+            if((structure||currentObjective(g,order))&&sendSignal(g,'objective',target))actions.resume()
           }
         }
       })

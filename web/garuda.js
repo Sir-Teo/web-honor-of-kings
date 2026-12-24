@@ -1,3 +1,4 @@
+import {scheduleField} from './pulse-fields.js'
 import {wingPassive} from './movement.js'
 import {recastFraction} from './recast.js'
 import {launches,rangedRelease} from './ranged.js'
@@ -9,8 +10,8 @@ import {blockSkill} from './wukong.js'
 import {shape,burst,burstAngle} from './aim.js'
 import {refreshGear} from './equipment.js'
 import {disable} from './rewards.js'
-import {walkGround} from './locomotion.js'
-import {formationWarning,formationStart,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
+export {flee} from './ground-motion.js'
+import {formationWarning,formationStart,formationScan,formationInterval,formationPulses,formationFade,goldRecovery,blessingRecovery,
   volleyTime,volleyCount,volleyRelease,volleyDue,volleyAngle,volleyRecovery,forwardArrow,radialArrow,
   scatterRecovery,scatterWaves,scatterInterval,scatterStart,scatterWave} from './garuda-motion.js'
 import {targetable} from './targeting.js'
@@ -18,8 +19,12 @@ import {targetable} from './targeting.js'
 const {feathers}=rangedActions
 // Match the three box centers to the lateral order of the hands on Atk1–3.
 const featherBoxes=[feathers[1],feathers[2],feathers[0]]
-const featherSpeed=feathers[0].speed/1000
+export const featherSpeed=feathers[0].speed/1000
 const featherReach=(feathers[0].forward+feathers[0].depth/2)/1000
+export function featherBox(swing){
+  const box=featherBoxes[swing]
+  return {side:box.side/1000,width:box.width/2000,reach:featherReach+box.distance/1000}
+}
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
 const structure=e=>e.kind==='tower'||e.kind==='base'
@@ -39,13 +44,6 @@ export function clearDread(u){
   if(!u.dread)return
   u.dread=u.fearUntil=0
   if(u.hero)refreshGear(u)
-}
-
-export function flee(g,u,dt){
-  const t=g.time
-  if(!(u.fearUntil>t)||u.indomitable>t||u.launchedUntil>t||u.frozen>t||u.petrifiedUntil>t)return
-  u.face=u.fleeDir
-  walkGround(u,u.face,g.walkSpeed(u)*dt)
 }
 
 export function scatter(g,u){
@@ -93,9 +91,9 @@ export function keenFeathers(g,u,power){
   const release=g.time+rangedRelease(110,u.busy-g.time)
   aimShot(u,release)
   u.swingMotion.releasePose=hand[0]/hand[1]
-  const box=featherBoxes[u.swing]
-  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:featherReach+box.distance/1000,
-    side:box.side/1000,width:box.width/2000,release,hand,seen:new Set(),
+  const {reach,side,width}=featherBox(u.swing)
+  g.feathers.push({x:u.x,y:u.y,v:u.face,u,life:u.life,left:reach,
+    side,width,release,hand,damage,seen:new Set(),
     strike:e=>basicHit(g,u,e,roll,damage*(structure(e)?.5:1),true)})
 }
 
@@ -111,11 +109,10 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
       field.team=u.team
       field.owner=u
     })
-    for(let j=0;j<formationPulses;j++)g.later(u,formationStart+j*formationInterval,()=>{
-      for(const e of g.enemies(u,spec.width,at)){
-        if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
-        e.featherSlow=g.time+controlDuration(e,g.time);e.featherRate=slow
-      }
+    scheduleField(g,u,at,{slot:i,power:damage,radius:spec.width,warning:formationWarning,
+      first:formationStart,scan:formationScan,interval:formationInterval,count:formationPulses},e=>{
+      if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)return
+      e.featherSlow=g.time+controlDuration(e,g.time);e.featherRate=slow
     })
     return
   }
@@ -135,7 +132,7 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
     volley.left--
     const {distance,forward}=scatter?radialArrow:forwardArrow
     g.feathers.push({x:u.x+forward*direction.x,y:u.y+forward*direction.y,u,life:u.life,
-      v:direction,left:distance,release,strike,scatter})
+      v:direction,left:distance,release,strike,damage,scatter})
   }
 }
 
@@ -157,7 +154,7 @@ function fireVolley(u,t){
 
 // A radial recast can launch over eighty arrows together. Select the
 // first interceptor in one pass without allocating or sorting per arrow.
-function firstFeather(g,p,step,hidden){
+export function firstFeather(g,p,step,hidden){
   const {x,y,v,u}=p,box=p.scatter?radialArrow:forwardArrow
   const traveled=box.distance-p.left
   const begin=Math.max(0,box.open-traveled),end=Math.min(step,box.close-traveled)

@@ -20,7 +20,10 @@ async function run(){
       const g=new Match(heroes[0],{},null,heroes)
       const p=g.player
       p.common='smite'
+      // The field streams only the effects equipped by this draft.
       g.heroes[1].common='execute'
+      g.heroes[2].common='cleanse'
+      g.heroes[3].common='intimidate'
       g.time=45
       Object.assign(p,{x:50,y:50,spawn:{x:50,y:50},face:{x:1,y:0}})
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,200)
@@ -132,6 +135,14 @@ async function run(){
         p[timer]=0
         clear()
       }
+      p.common='intimidate'
+      p.moving=false
+      p.guardUntil=48
+      check('guard')
+      check('steady guard',true)
+      check('hidden guard',false,[p])
+      p.guardUntil=0
+      clear()
       for(const spell of ['execute','stun','intimidate','smite','healing']){
         const effect=g.effect(['smite','healing'].includes(spell)?spell:'ring',p,p,'#ff8877',.46,4)
         effect.start=g.time-.16
@@ -146,7 +157,7 @@ async function run(){
     })
     console.log(result)
     for(const [label,n] of Object.entries(result)){
-      if(['empty','concealed'].includes(label))assert.equal(n,0,label)
+      if(['empty','concealed','hidden guard'].includes(label))assert.equal(n,0,label)
       else assert.ok(n>8,label+' painted '+n+' pixels')
     }
     assert.deepEqual(errors,[])

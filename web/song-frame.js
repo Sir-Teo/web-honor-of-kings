@@ -1,5 +1,6 @@
 import {particleAngle,particleFrame} from './particle-frame.js'
-import {hymnDuration,tuneDuration} from './cai-yan.js'
+import {songBuff} from './assets/song-buff.js'
+import {hymnDuration,tuneDuration,hymnPassiveDuration} from './cai-yan.js'
 
 // The rings use different mesh radii at LOD3 and LOD4. Match their outer
 // edges to the spell radius without changing the time axis of the curves.
@@ -52,5 +53,24 @@ export function trailPositions(points,now,life,width,array,facing){
     const at=6*i
     array[at]=x-sx*k;array[at+1]=y-sy*k;array[at+2]=z-sz*k
     array[at+3]=x+sx*k;array[at+4]=y+sy*k;array[at+5]=z+sz*k
+  }
+}
+
+// The mobile tiers share three lights in local space. The burst at
+// 500 ms coincides with the first continuous emission at each socket.
+// They travel together, so combine their additive intensity in one quad.
+export function passiveLights(age,reduced,draw){
+  if(!(age>=0&&age<hymnPassiveDuration))return
+  const {period,bursts,layer,lights}=songBuff
+  const cycle=Math.floor((age+1e-7)/period)
+  const phase=reduced?.1:Math.max(0,age-cycle*period)
+  const f=particleFrame(layer,phase)
+  if(!f)return
+  const burst=bursts.find(([at])=>at===cycle*period)
+  const count=reduced?1:Number(cycle>0)+(burst?.[1]||0)
+  for(const {position:p,velocity:v} of lights){
+    const travel=reduced?0:phase
+    draw(p[0]+v[0]*travel,1.35+p[1]+v[1]*travel,p[2]+v[2]*travel,
+      f.width*2.4,Math.min(1,f.alpha*count),f.rgb)
   }
 }

@@ -19,20 +19,32 @@
 #shareLayer .radioTabs button{flex:1;min-height:0;max-height:77px}
 #shareLayer .radioTabs button[aria-pressed=true]{background:url(assets/radio-selected.png) center/100% 100%}
 #shareLayer .radioTabs img{width:60%;object-fit:contain}
+#shareLayer [data-radio-tab=objectives] img{width:78%;filter:brightness(1.7)}
 #shareLayer .radioTabs .radioClose{margin-top:auto;max-height:var(--radio);background:url(assets/radio-tabs.png) center/100% 100%}
 #shareLayer .radioClose img{width:90%}
-.battleChat :is(.radioList,.radioHistory){overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6290ac transparent}
-#shareLayer .radioList button{display:grid;grid-template-columns:auto 1fr auto;gap:.45em;
+.battleChat :is(.radioList,.radioObjectives,.radioHistory){overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#6290ac transparent}
+#shareLayer :is(.radioList,.radioObjectives) button{display:grid;grid-template-columns:auto 1fr auto;gap:.45em;
   padding:.38em .55em;text-align:left;min-height:max(40px,2.9em);background:url(assets/radio-divider.png) center bottom/96% 1px no-repeat}
-.battleChat :is(.radioList,.radioHistory) img{width:1.85em;height:1.85em;object-fit:contain}
+.battleChat :is(.radioList,.radioObjectives,.radioHistory) img{width:1.85em;height:1.85em;object-fit:contain}
 .battleChat kbd{font:.88em HoK;color:#a2dafa;background:#050c20;border:1px solid #9fcbff54;border-radius:3px;padding:.1em .35em}
 .battle:not(.desktop) .battleChat kbd{display:none}
+.radioObjectives p{padding:0 .75em;color:#b7d6ed;text-align:center}
+.radioObjectives span{overflow-wrap:anywhere}
+.radioObjectives small{display:block;text-wrap:balance;margin-top:.15em;color:#b7d6ed;font-size:max(.83em,11px);font-variant-numeric:tabular-nums}
+.radioObjectives small.lethal{color:#ffda82}
+.radioObjectives [data-buff=azure] img{filter:hue-rotate(165deg) drop-shadow(0 0 3px #279bff)}
+.radioObjectives [data-buff=crimson] img{filter:hue-rotate(-35deg) drop-shadow(0 0 3px #fa431a)}
+#shareLayer .battleChat .radioObjectives button{font-size:min(1em,16px);padding-block:.28em}
+@media (max-height:420px){
+  #shareLayer .battleChat .radioObjectives button{min-height:38px}
+}
+.radioObjectives button:disabled{opacity:.55}
 .radioHistory{padding:.2em .55em}
 .radioHistory div{display:grid;grid-template-columns:auto 1fr;gap:.2em .5em;overflow-wrap:anywhere;
   padding:.55em 0;background:url(assets/radio-divider.png) center bottom/100% 1px no-repeat}
 .radioHistory img{grid-row:1/3;align-self:center}
 .radioHistory small{color:#8cc9f6;font-size:.9em;font-variant-numeric:tabular-nums}
 @container (max-width:210px){
-  #shareLayer .radioList button{gap:.3em;padding:.35em}
-  .battleChat :is(.radioList,.radioHistory) img{width:1.5em;height:1.5em}
+  #shareLayer :is(.radioList,.radioObjectives) button{gap:.3em;padding:.35em}
+  .battleChat :is(.radioList,.radioObjectives,.radioHistory) img{width:1.5em;height:1.5em}
 }

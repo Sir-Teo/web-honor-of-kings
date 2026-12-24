@@ -3,7 +3,7 @@ import {airSupport} from './projectiles.js'
 import {cannonPools,cannonFlight,cannonImpact,strafeLane,strafeFlash} from './shark-cannon.js'
 import * as T from './lib/three.module.min.js'
 import {bombFlight,rocketPoint} from './luban.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 
 export async function lubanEffects(scene,game,camera){
   const loader=new T.TextureLoader()
@@ -58,13 +58,13 @@ export async function lubanEffects(scene,game,camera){
     for(const pool of Object.values(pools))pool.used=0
     const team=game.player.team
     for(const r of flight.rockets){
-      if(!visible(r)||r.u.team!==team&&!inSight(game,r,team))continue
+      if(!visible(r)||!teamEffectVisible(game,r.u.team,r))continue
       const scale=Math.min(1,.25+(flight.time-r.release)*10)
       const {x,y,height}=rocketPoint(r)
       cannonFlight(place,x,height,y,Math.atan2(r.dx,r.dy),scale,1)
     }
     for(const ship of game.airships){
-      if(!visible(ship)||ship.team!==team&&!inSight(game,ship,team))continue
+      if(!visible(ship)||!teamEffectVisible(game,ship.team,ship))continue
       const left=ship.until-game.time
       supportScan(place,ship.x,ship.y,Math.atan2(ship.dx,ship.dy),ship.range,airSupport.duration-left,Math.min(1,left*4),ship.team!==team,reduced)
     }
@@ -89,14 +89,14 @@ export async function lubanEffects(scene,game,camera){
     for(const b of game.bombs){
       if(game.time<b.release)continue
       const p=bombFlight(b,game.time)
-      if(!visible(p)||b.u.team!==game.player.team&&!inSight(game,p,game.player.team))continue
+      if(!visible(p)||!teamEffectVisible(game,b.u.team,p))continue
       const pool=pools[b.kind],mesh=pool.meshes[pool.used++]||pool.add()
       mesh.visible=true
       mesh.position.set(p.x,p.z,p.y)
       // Sample the same arc at fixed time offsets, independent of frame rate.
       mesh.trail.forEach((light,i)=>{
         const t=game.time-(i+1)*.013,q=bombFlight(b,t)
-        light.visible=t>=b.release&&(b.u.team===game.player.team||inSight(game,q,game.player.team))
+        light.visible=t>=b.release&&teamEffectVisible(game,b.u.team,q)
         light.position.set(q.x,q.z,q.y)
         light.quaternion.copy(camera.quaternion)
         light.scale.setScalar(2.2-i*.2)

@@ -1,0 +1,268 @@
+import {crossesRing} from './ground-route.js'
+import {mapStop,enemyRanges} from './tower-route.js'
+import {travelClock} from './travel-time.js'
+
+const tools=[
+  ['walk','Walk','M5 18L19 4M8 4H19V15M3 13V21H11'],
+  ['attack','Attack-move','M8 16L4 20M4 12L12 20M7 15L17 5L21 3L19 8L10 17'],
+  ['queue','Queue','M4 5H14M4 11H14M4 17H10M17 13V21M13 17H21'],
+  ['undo','Undo','M9 5L3 11L9 17M4 11H14Q21 11 21 19'],
+  ['stop','Stop','M5 5H19V19H5Z'],
+  ['done','Done','M3 12L9 18L21 5']
+]
+
+export function planStops(g,points,append,attackMove,avoid=false){
+  if(!points.length)return
+  const current=append&&g.input.order?.goal?g.input.order:null
+  const from=current?.queue.at(-1)?.goal||current?.goal||g.player
+  let start=from
+  const stops=[]
+  for(const point of points){
+    const stop=mapStop(g,start,point,attackMove,avoid)
+    if(!stop)return
+    stops.push(stop)
+    start=stop.goal
+  }
+  return {from:{x:from.x,y:from.y},stops}
+}
+
+// A long segment can cross a firing circle without either end inside.
+// Only inspect fixed public structures. Dots under fog and the tower's
+// current target should never change the planned line.
+export function routeDefenses(g,plan){
+  return enemyRanges(g).filter(d=>{
+    let p=plan.from
+    for(const {path,goal} of plan.stops){
+      for(let i=path.length-1;i>=-1;i--){
+        const next=i<0?goal:path[i]
+        if(crossesRing(p,next,d))return true
+        p=next
+      }
+    }
+    return false
+  })
+}
+
+// The active path and queued paths are stacks. Reading them backwards
+// gives a travel estimate without popping any bends from the real order.
+export function travelSeconds(g,plan,append){
+  const u=g.player
+  let seconds=Math.max(0,(u.stun||0)-g.time,(u.walkFrom||0)-g.time)
+  const advance=travelClock(g,u,seconds)
+  function leg(goal,path){
+    for(let i=(path?.length||0)-1;i>=0;i--)advance(path[i])
+    seconds=advance(goal)
+  }
+  const order=g.input.order
+  if(append&&order?.goal){
+    leg(order.goal,g.player.route)
+    for(const stop of order.queue)leg(stop.goal,stop.path)
+  }
+  if(plan)for(const stop of plan.stops)leg(stop.goal,stop.path)
+  return seconds
+}
+
+function paint(ctx,plan,attack,defenses,invalid){
+  const scale=ctx.canvas.width/100
+  const color=attack?'#ffbf6d':'#89fff1'
+  ctx.save()
+  ctx.fillStyle='#ff543d30'
+  ctx.strokeStyle='#ff9583'
+  ctx.lineWidth=2.5
+  ctx.setLineDash([7,5])
+  for(const d of defenses){
+    ctx.beginPath()
+    ctx.arc(d.x*scale,d.y*scale,d.range*scale,0,2*Math.PI)
+    ctx.fill();ctx.stroke()
+  }
+  ctx.setLineDash([])
+  ctx.lineCap=ctx.lineJoin='round'
+  if(!plan){
+    if(invalid){
+      ctx.translate(invalid.x*scale,invalid.y*scale)
+      ctx.beginPath()
+      ctx.moveTo(-9,-9);ctx.lineTo(9,9)
+      ctx.moveTo(-9,9);ctx.lineTo(9,-9)
+      ctx.strokeStyle='#360c16';ctx.lineWidth=9;ctx.stroke()
+      ctx.strokeStyle='#ff9981';ctx.lineWidth=5;ctx.stroke()
+    }
+    ctx.restore()
+    return
+  }
+  ctx.beginPath()
+  ctx.moveTo(plan.from.x*scale,plan.from.y*scale)
+  for(const {goal,path} of plan.stops){
+    for(let i=path.length-1;i>=0;i--)ctx.lineTo(path[i].x*scale,path[i].y*scale)
+    ctx.lineTo(goal.x*scale,goal.y*scale)
+  }
+  ctx.strokeStyle='#06172c';ctx.lineWidth=9;ctx.stroke()
+  ctx.strokeStyle=color;ctx.lineWidth=4;ctx.stroke()
+  const {x,y}=plan.stops.at(-1).goal
+  ctx.translate(x*scale,y*scale)
+  ctx.beginPath()
+  ctx.arc(0,0,13,0,Math.PI*2)
+  ctx.fillStyle='#06172c';ctx.fill();ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(0,0,5,0,Math.PI*2)
+  ctx.fillStyle=color;ctx.fill()
+  ctx.restore()
+}
+
+export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
+  const map=panel.querySelector('canvas'),hint=panel.querySelector('small')
+  const signals=panel.querySelector('div')
+  const bar=document.createElement('div')
+  bar.className='routeTools'
+  bar.innerHTML=tools.map(([key,label,path])=>`<button data-route="${key}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</button>`).join('')
+  const buttons=Object.fromEntries([...bar.children].map(b=>[b.dataset.route,b]))
+  const toggle=buttons.avoid=document.createElement('button')
+  toggle.dataset.route='avoid'
+  toggle.textContent='Avoid towers'
+  const tabs=panel.querySelectorAll('[data-map-tab]')
+  let active=false,attack=false,queue=false,avoid=false,contact,warning,until,owned=false
+  function mode(on){
+    if(on===active)return
+    active=on
+    contact=warning=null
+    hint.classList.remove('crossing')
+    attack=queue=avoid=false
+    panel.classList.toggle('routing',on)
+    for(const tab of tabs)tab.setAttribute('aria-pressed',String((tab.dataset.mapTab==='route')===on))
+    if(on){
+      panel.querySelector('nav').append(toggle)
+      signals.replaceWith(bar)
+      delete hint.dataset.preview
+      hint.style.removeProperty('--preview')
+    }else{
+      toggle.remove()
+      bar.replaceWith(signals)
+    }
+    map.setAttribute('aria-label',on?'Choose a destination':'Choose signal location')
+    update()
+  }
+  function fail(text){
+    warning=text
+    until=g.time+1.6
+    update()
+  }
+  let estimate
+  function update(){
+    if(!active)return
+    const order=g.input.order,walking=!!order?.goal,count=order?.queue?.length||0
+    if(buttons.stop.disabled===walking)buttons.stop.disabled=!walking
+    if(buttons.undo.disabled===!!count)buttons.undo.disabled=!count
+    for(const [key,pressed] of [['walk',!attack],['attack',attack],['queue',queue],['avoid',avoid]]){
+      if(buttons[key].getAttribute('aria-pressed')!==String(pressed))
+        buttons[key].setAttribute('aria-pressed',String(pressed))
+    }
+    const append=!contact||queue
+    if(contact?.point){
+      const from=append&&walking?order.queue.at(-1)?.goal||order.goal:g.player
+      const live=avoid?g.defenses.filter(d=>d.hp).length:0
+      if(contact.dirty||live!==contact.live||Math.hypot(contact.x-from.x,contact.y-from.y)>.5){
+        contact.plan=planStops(g,contact.destination.points,queue,attack,avoid)
+        contact.dirty=false
+        contact.x=from.x
+        contact.y=from.y
+        contact.live=live
+      }
+    }
+    let text
+    if(!g.player.hp)text='Wait for respawn'
+    else if(warning&&g.time<until)text=warning
+    else if(contact&&!contact.point)text='Release to cancel'
+    else if(contact&&!contact.plan)text=noRoute()
+    else if(contact||walking){
+      if(!estimate||estimate.plan!==contact?.plan||estimate.goal!==order?.goal||estimate.count!==count||
+        estimate.append!==append||g.time>=estimate.at+.2)
+        estimate={at:g.time,plan:contact?.plan,goal:order?.goal,count,append,time:travelSeconds(g,contact?.plan,append)}
+      const time=estimate.time
+      const kind=contact?.destination?.label||((contact?attack:order.attackMove)?'Attack-move':'Walk')
+      if(contact)contact.defenses=routeDefenses(g,contact.plan)
+      const extra=contact?.defenses.length?' · Enemy range':count&&append?' · '+count+' queued':''
+      text=kind+' · ~'+Math.ceil(time)+'s'+extra
+    }else text=queue?'Tap stops in order · Done to close':'Tap to move · Hold to preview'
+    hint.classList.toggle('crossing',!!(contact?.point&&(!contact.plan||contact.defenses?.length)||warning&&g.time<until))
+    if(hint.textContent!==text)hint.textContent=text
+  }
+  for(const [key,button] of Object.entries(buttons))bind(button,e=>{
+    if(!active||contact)return
+    warning=null
+    if(key==='done')return close()
+    if(key==='avoid')avoid=!avoid
+    else if(key==='queue')queue=!queue
+    else if(key==='walk'||key==='attack')attack=key==='attack'
+    else if(beforeRoute(e,false)&&active){
+      if(key==='undo')g.input.order?.queue?.pop()
+      if(key==='stop'&&g.input.order?.goal)g.stopAttacks()
+    }
+    update()
+  })
+  function track(e){
+    if(!contact||e.pointerId!==contact.id)return
+    const point=locationOn(map,e.clientX,e.clientY,contact.box)
+    contact.point=point
+    if(!point){
+      contact.plan=null
+      contact.at=null
+      return
+    }
+    // Keep the chosen pickup or badge through a stationary release.
+    // A newly visible marker must never take over a held destination.
+    if(!contact.at||Math.hypot(e.clientX-contact.at.x,e.clientY-contact.at.y)>1){
+      contact.at={x:e.clientX,y:e.clientY}
+      contact.destination=orders.destination(point,queue,attack)
+      contact.dirty=true
+    }
+  }
+  map.addEventListener('pointerdown',e=>{
+    if(e.button!==0||contact)return
+    owned=active
+    if(!active)return
+    warning=null
+    if(!g.player.hp)return
+    contact={id:e.pointerId,life:g.player.life,box:map.getBoundingClientRect()}
+    map.setPointerCapture(e.pointerId)
+    track(e)
+    update()
+  })
+  map.addEventListener('pointermove',track)
+  function release(e){
+    if(!contact||contact.id!==e.pointerId)return
+    if(e.type==='pointerup')track(e)
+    const {life,point,destination}=contact
+    contact=null
+    if(e.type!=='pointerup'||!point||!active)return update()
+    commit(e,point,queue,attack,life,destination)
+  }
+  function noRoute(){
+    return avoid?'No route outside enemy range':'No route here'
+  }
+  function commit(e,point,append,attackMove,life,destination){
+    const reason=beforeRoute(e,true)
+    if(!active||life!==g.player.life)return
+    if(reason!==true)return fail(reason||'Cannot move yet')
+    const current=orders.destination(point,append,attackMove)
+    if(destination&&(current.key!==destination.key||current.version!==destination.version))return fail('Destination changed')
+    const plan=planStops(g,current.points,append,attackMove,avoid)
+    if(!plan)return fail(noRoute())
+    warning=null
+    g.orderStops(plan.stops,append)
+    if(!append)close()
+    else update()
+  }
+  function rightClick(e,point){
+    if(!contact&&g.player.hp)commit(e,point,queue||e.shiftKey,attack||e.ctrlKey,g.player.life)
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(name,release)
+  // Synchronize the label and path in one paint. A fast drag can cross
+  // several walls between updates of the slower scoreboard clock.
+  function render(ctx){
+    if(!active)return
+    update()
+    if(g.player.hp&&(avoid||contact?.point))
+      paint(ctx,contact?.plan,attack,avoid?enemyRanges(g):contact?.defenses||[],contact?.point)
+  }
+  return {mode,render,rightClick,get active(){return active},get ownsClick(){return owned}}
+}

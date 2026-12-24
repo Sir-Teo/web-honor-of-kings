@@ -1,0 +1,122 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height,id,own=false){
+  const touch=width<1000,canvas=width<600,hammer=id===117
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  p.setDefaultTimeout(10000)
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const press=s=>touch?p.tap(s):p.click(s)
+  async function capture(name){
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/spin-'+name+width+'.jpg'})
+  }
+  await p.addInitScript(canvas=>{
+    if(canvas){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(key,...args){
+        return key.startsWith('webgl')?null:get.call(this,key,...args)
+      }
+    }
+    const c=CanvasRenderingContext2D.prototype,{fillText,drawImage,stroke}=c
+    window.guides=[]
+    c.fillText=function(label,...args){
+      if(/pulses? left$/.test(label))guides.push(label)
+      return fillText.call(this,label,...args)
+    }
+    c.stroke=function(...args){
+      if(this.strokeStyle==='#a2ffed')guides.push('projection')
+      return stroke.apply(this,args)
+    }
+    c.drawImage=function(img,...args){
+      if(img.src?.endsWith('/lane-arrow.png'))guides.push('exit')
+      return drawImage.call(this,img,...args)
+    }
+  },canvas)
+  await p.goto(url)
+  await press('#solo')
+  const pick=own?'Wuyan':hammer?'Consort Yu':'Wukong'
+  await press('.roster button:has-text("'+pick+'")')
+  await press('#practice')
+  await press('.opponents [value="'+(own?167:id)+'"]')
+  await press('.practicePicker .gold')
+  await p.waitForSelector('#score time')
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  const step=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    await new Promise(requestAnimationFrame)
+    guides.length=0
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return [...guides]
+  },n)
+  if(own){
+    await press('#resume')
+    await press('.spell.s2')
+    assert.ok((await step(4)).includes('8 pulses left'))
+    if(touch){
+      const send=await sendTouch(p),b=await p.locator('.spell.s0').boundingBox()
+      await send('touchStart',{x:b.x+b.width/2,y:b.y+b.height/2,id:1})
+      const aim=await step(0)
+      assert.ok(aim.includes('projection'),aim.join(', '))
+      await send('touchEnd')
+    }else{
+      await p.mouse.move(750,286)
+      await p.keyboard.down('q')
+      const aim=await step(0)
+      assert.ok(aim.includes('projection'),aim.join(', '))
+      await p.keyboard.up('q')
+    }
+    const dash=await step(1)
+    await capture('dash')
+    assert.ok(dash.includes('projection'),dash.join(', '))
+    assert.ok(dash.includes('Edge ×1.5 · 8 pulses left'),dash.join(', '))
+    const hit=await step(7)
+    assert.ok(hit.includes('7 pulses left'))
+    assert.deepEqual(await step(84),[])
+  }else{
+    await press('#enemyCast')
+    await press('.castSlots [value="2"]')
+    await press('.castMenu .gold')
+    await p.waitForSelector('#training.casting')
+    if(touch){
+      const send=await sendTouch(p),b=await p.locator('#stick').boundingBox()
+      const x=b.x+b.width/2,y=b.y+b.height/2
+      await send('touchStart',{x,y,id:1})
+      await send('touchMove',{x:x+34,y:y-34,id:1})
+      await step(20)
+      await send('touchEnd')
+    }else{
+      await p.keyboard.down('w')
+      await p.keyboard.down('d')
+      await step(20)
+      await p.keyboard.up('w')
+      await p.keyboard.up('d')
+    }
+    const start=await step(10)
+    await capture('start')
+    assert.ok(start.includes(hammer?'Hammer edge · 8 pulses left':'Mech spin · 6 pulses left'),start.join(', '))
+    assert.ok(start.includes('exit'))
+    const button=hammer?'.spell.s1':'.spell.s0'
+    await p.waitForSelector(button+'[data-block]')
+    assert.match(await p.getAttribute(button,'aria-description'),hammer?/Guard physical hit/:/Block Take It for a Spin/)
+    await press(button)
+    const hit=await step(hammer?12:18)
+    await capture('hit')
+    assert.ok(hit.includes(hammer?'Hammer edge · 7 pulses left':'Mech spin · 5 pulses left'),hit.join(', '))
+    assert.deepEqual(await step(hammer?84:75),[])
+  }
+  assert.deepEqual(errors,[])
+  console.log(width,height,pick,canvas?'Canvas':'3D')
+  await p.close()
+}
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const size of [[1280,720,117],[568,320,114],[390,844,117],[844,390,117,true],[1280,720,117,true]])await check(browser,...size)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

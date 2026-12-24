@@ -1,11 +1,18 @@
+import {daybreakBonus} from './daybreak.js'
+import {daybreakLayer} from './daybreak-art.js'
 import {bake,rangeLayer,paintLayer} from './range-layer.js'
 
 // The forward half points along local +Y in the APK mesh. Rotate it on
 // the ground before the camera foreshortens the circle.
 export function rangePose(game){
-  const {player:u,input:i}=game
-  if(!u.hp||game.winner!=null||i.preview||i.aiming||u.moonUntil>game.time)return
-  if(!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending))return
+  const {player,input:i,time:t}=game
+  const u=game.replay||game.botPlayer?i.spectator??player:player
+  if(!u.hp||game.winner!=null||i.preview||i.aiming||u.moonUntil>t)return
+  if(u!==player||!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending)){
+    if(daybreakBonus(u,t)&&!(u.recall>t))
+      return {radius:game.attackReach(u),angle:0,daybreak:true,owner:u}
+    return
+  }
   const radius=i.movePreview?.range??game.attackReach()
   return {radius,angle:Math.atan2(u.face.x,-u.face.y)}
 }
@@ -20,12 +27,17 @@ export async function attackIndicator(scene,tex,assets){
     layer.scale=data.size/10
     return layer
   })
-  if(!scene)await bake(layers)
+  const gold=daybreakLayer(scene,front)
+  if(!scene){
+    await bake(layers)
+    await bake([gold],384)
+  }
+  layers.push(gold)
   return (pose,point,ctx,screen,s,aspect)=>{
     if(scene){
-      for(const {mesh,scale} of layers){
-        mesh.visible=!!pose
-        if(!pose)continue
+      for(const {mesh,scale,daybreak} of layers){
+        mesh.visible=!!pose&&daybreak===pose.daybreak
+        if(!mesh.visible)continue
         mesh.position.set(point.x,.05,point.y)
         mesh.rotation.set(-Math.PI/2,0,-pose.angle)
         mesh.scale.setScalar(pose.radius*scale)
@@ -35,7 +47,7 @@ export async function attackIndicator(scene,tex,assets){
       ctx.translate(...screen(point,.05))
       ctx.scale(s,s*aspect)
       ctx.rotate(pose.angle)
-      for(const layer of layers)paintLayer(ctx,layer,pose.radius*layer.scale)
+      for(const layer of layers)if(layer.daybreak===pose.daybreak)paintLayer(ctx,layer,pose.radius*layer.scale)
       ctx.restore()
     }
   }

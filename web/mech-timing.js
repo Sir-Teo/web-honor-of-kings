@@ -8,8 +8,11 @@ export const clawStart=claw.trail/1000,clawContact=claw.contact/1000,clawRecover
 export const clawShape={kind:'box',reach:(claw.forward+claw.depth/2)/1000,
   offset:claw.forward/1000,width:claw.width/2000,depth:claw.depth/2000}
 
+export const clawArea={lo:clawShape.offset-clawShape.depth,hi:clawShape.reach,width:clawShape.width}
+
 export const spinStart=spin.start/1000,spinDuration=spin.duration/1000,spinEnd=spinStart+spinDuration
 export const spinInterval=spin.interval/1000,spinRadius=spin.radius/1000,spinTicks=spin.hits
+export const mechPulseAt=(cast,index)=>cast.start+spinStart+spinInterval*index
 export const slowEvery=spin.slowInterval/spin.interval
 export const mechDurations={Spell1_atk:slam.clip/1000,Spell2:claw.clip/1000,Spell3:spin.clip/1000}
 export const ahead=(p,v,offset)=>({x:p.x+v.x*offset,y:p.y+v.y*offset})

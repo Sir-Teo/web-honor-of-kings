@@ -23,6 +23,32 @@ export function shotLabel(shot){
   if(shot.dryad||shot.ice||shot.bow&&shot.enhanced||shot.empowered&&hero.id===167)return passives[hero.id][0]
 }
 
+export const shieldNames={
+  veil:'Mist Veil',storm:'Tempest Dragon',rescue:'Rescue',light:'Firstlight',
+  fury:'Blood Fury',ice:'Ice Armor',mana:'Mana Shield',spin:'Hurricane Hammer',shield:'Hero shield'
+}
+export const immunityNames={
+  moon:'Moonguard',winds:'Protecting Winds',curtain:'Dark Curtain',shroud:'Shroud',immune:'Immunity'
+}
+
+export function protectionReason(u,t){
+  if(u.moonUntil>t)return 'moon'
+  if(u.curtainUntil>t)return 'curtain'
+  if(u.invulnerable>t)return u.hero.id===167?'shroud':'immune'
+  return u.winds>t?'winds':'immune'
+}
+
+// Count contacts stopped before mitigation, never their raw damage.
+// Shield debits are exact, after mitigation and before the lethal save.
+// A partial hit has one entry here and still contributes only HP lost to
+// the main timeline. Nothing in the log keeps a live unit reference.
+export function protectedHit(g,u,cause,result=protectionReason(g.player,g.time),layers,lost=0){
+  const log=g.protectionLog??=[]
+  while(log.length&&log[0].at<g.time-windowSeconds)log.shift()
+  log.push({at:g.time,source:attacker(u),id:u.hero?.id,cause,result,
+    ...(layers?{layers}:{}),...(lost?{lost}:{})})
+}
+
 export function incoming(g,u,amount,type,cause,critical){
   const hits=g.incoming??=[]
   while(hits.length&&hits[0].at<g.time-windowSeconds)hits.shift()
@@ -42,11 +68,14 @@ export function sampleControl(g,dt){
   else spans.push({start:t,end})
 }
 
+export const firstContact=(hits,protection)=>Math.min(hits[0].at,protection?.[0]?.at??Infinity)
+
 export function finishRecap(g){
   const hits=g.incoming,spans=g.controlSpans||[]
-  g.incoming=[];g.controlSpans=[]
+  const protection=g.protectionLog?.filter(h=>h.at>=g.time-windowSeconds)
+  g.incoming=[];g.controlSpans=[];g.protectionLog=[]
   if(!hits?.length)return
-  const first=hits[0].at
+  const first=firstContact(hits,protection)
   const controlled=spans.reduce((s,r)=>s+Math.max(0,r.end-Math.max(first,r.start)),0)
-  return {hits,controlled}
+  return {hits,controlled,...(protection?.length?{protection}:{})}
 }

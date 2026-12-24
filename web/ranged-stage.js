@@ -9,24 +9,19 @@ import {sunOrigin,flameOrigins} from './assets/shot-origins.js'
 import {flameRelease} from './angela.js'
 import {firePath,cinderPath,fireDistance,maxFocus} from './angela-path.js'
 import {flamePools} from './flame-models.js'
-import {winterPools,fallPhase,dropShard,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
+import {winterPools,freezeCage,fallPhase,dropShard,shieldBreak,winterBoundary,prisonSpiral} from './winter-effects.js'
 import {freezeDuration,frostDuration} from './zhaojun.js'
-import {iceRelease,iceContact,prisonWarning,winterDelay,winterDuration} from './zhaojun-timing.js'
+import {iceRelease,iceContact,prisonWarning,winterDelay,winterDuration,winterInterval} from './zhaojun-timing.js'
 import {afterglow} from './aim.js'
 
 const ramp=x=>Math.max(0,Math.min(1,x))
 const fade=(age,end)=>ramp(age*12)*ramp((end-age)*6)
 
 async function frostPools(body,low){
-  const loader=new T.TextureLoader()
-  const [{pools,fall,frost,shatter,warning,layers},snow]=await Promise.all([
-    winterPools(body,true,low),loader.loadAsync('assets/snow.png')
-  ])
-  // Use the same circular crop as the in-match overlay.
+  const {pools,fall,frost,shatter,warning,layers}=await winterPools(body,true,low)
   const circle=new T.CircleGeometry(1,48)
   const disc={position:circle.attributes.position.array,uv:circle.attributes.uv.array,index:Array.from(circle.index.array)}
   pools.frost=effectPool(body,{...disc,name:'Frost'},frost)
-  pools.snow=effectPool(body,{...disc,name:'Snow'},snow,{blending:T.AdditiveBlending})
   return {pools,fall,shatter,warning,layers}
 }
 export const rangedPools={142:flamePools,152:frostPools,169:bowPools}
@@ -45,17 +40,20 @@ export function rangedFraming(id,slot,aspect,vertical){
   return {zoom,rise:(1/zoom-1)*(id===142?.91:1.37)-lift}
 }
 
-function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
+function ice(place,slot,t,{fall,shatter,warning,layers},reduced,facing){
   t-=iceRelease[slot]
   if(t<0)return
   if(slot===2){
     if(t>=winterDuration)return
-    const k=fade(t,winterDuration)
     if(!reduced)shieldBreak(place,shatter,0,0,1,t,-1.29)
-    layers.storm(place,0,0,1.5,t-winterDelay,reduced,-1.29)
+    layers.storm(place,0,0,1.5,t-winterDelay,reduced,-1.29,facing)
     winterBoundary(place,warning,0,0,1.5,t,true,false,-1.29)
-    place('snow',0,1,0,1.51,.87*k,-.3).rotateZ(reduced?0:t*.62)
-    const phase=fallPhase(t-winterDelay,fall)
+    const active=t-winterDelay
+    if(active>=0&&!reduced){
+      const pulse=Math.floor(active/winterInterval),angle=pulse*2.4
+      layers.landing(place,Math.cos(angle),.61+Math.sin(angle)*.38,.35,active-pulse*winterInterval,-1.29)
+    }
+    const phase=fallPhase(active,fall)
     if(!phase)return
     const angle=phase.pulse*2.4
     dropShard(place('ice',0,0,0,1,.93),fall,phase,Math.cos(angle),.61+Math.sin(angle)*.38,.41,.23)
@@ -69,13 +67,9 @@ function ice(place,slot,t,{fall,shatter,warning,layers},reduced){
       place('frost',0,.15,.42,1.22,(.21+.42*ramp(t/prisonWarning))*k,-1.3)
       return prisonSpiral(place,warning,0,.42,1.22,t,-1.3)
     }
-    const height=.56*ramp((t-prisonWarning)*7)*k
+    const growth=layers.freeze(place,0,.32,.58,t-prisonWarning,end-t,reduced,-1.3,facing)
     layers.prison(place,0,.42,1.22,t-prisonWarning,reduced,-1.3)
-    for(let i=0;i<5;i++){
-      const angle=i*2*Math.PI/5
-      const shard=place('ice',.64*Math.sin(angle),height,.5+.64*Math.cos(angle),height,.76,.27,angle)
-      if(i%2)shard.scale.y*=1.34
-    }
+    freezeCage(place,0,.32,.58,reduced?growth:growth*k,true)
     return
   }
   layers.impact(place,0,.5,1.32,t,reduced,-1.28)
@@ -179,6 +173,9 @@ export function rangedStage(body,id,assets,place){
       body.getWorldQuaternion(facing).invert().multiply(camera.quaternion)
       flame(place,slot,t,remaining,progress,assets,Math.min(1,aspect),facing,reduced)
     }
-    if(id===152)ice(place,slot,t,assets,reduced)
+    if(id===152){
+      if(slot===1||slot===2)body.getWorldQuaternion(facing).invert().multiply(camera.quaternion)
+      ice(place,slot,t,assets,reduced,facing)
+    }
   }
 }

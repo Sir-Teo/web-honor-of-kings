@@ -125,25 +125,36 @@ export function castDian(g,u,i,{start,target,hit,color}){
   })
 }
 
-export function beginCleave(g,u,v,shot){
-  const t=g.time,action=dianWeiActions.cleave
-  const start={x:u.x,y:u.y},d=dist(u,v),dir=leapFacing(start,v)
+export function cleaveMotion(u,v,t){
+  const action=dianWeiActions.cleave
+  const start={x:u.x,y:u.y},d=dist(u,v)
   const charge=d>u.range
   const f=charge?1-action.offset/1000/d:0
   const end=destination(start,{x:start.x+(v.x-u.x)*f,y:start.y+(v.y-u.y)*f})
+  return {start,end,from:t,until:t+(charge?action.travel/1000:cleaveTime),charge,life:u.life,cleaveTarget:v}
+}
+
+export function cleaveCenter(motion,v){
+  const dir=leapFacing(motion.start,v)
+  const p=dianPoint(motion,motion.from+cleaveTime)
+  return {x:p.x+dir.x*cleaveForward,y:p.y+dir.y*cleaveForward}
+}
+
+export function beginCleave(g,u,v,shot){
+  const t=g.time,action=dianWeiActions.cleave
+  const motion=u.dianMotion=cleaveMotion(u,v,t)
   u.castMotion=null
   u.action='Spell1'
-  u.busy=t+(charge?action.chargeRecovery:action.recovery)/1000
+  u.busy=t+(motion.charge?action.chargeRecovery:action.recovery)/1000
   const at=t+cleaveTime
   swingRelease(u,at)
   // A point-blank strike holds its footing through contact. During a
   // charge the axe lands while the hero is still travelling.
-  const motion=u.dianMotion={start,end,from:t,until:charge?t+action.travel/1000:at,
-    life:u.life,cleaveTarget:v}
+  const center=cleaveCenter(motion,v)
+  motion.cleave={at,center,shot}
   g.later(u,cleaveTime,()=>{
+    motion.cleave=null
     if(motion.lostTarget||v.life!==shot.life||!v.hp||g.concealed(v,u.team))return
-    const p=dianPoint(motion,at)
-    const center={x:p.x+dir.x*cleaveForward,y:p.y+dir.y*cleaveForward}
     const fx=g.effect('ring',center,center,'#ffc071',action.active/1000,cleaveRadius)
     fx.start=at
     fx.dian='cleave'

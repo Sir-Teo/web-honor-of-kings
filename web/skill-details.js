@@ -1,7 +1,7 @@
 import {recastMode} from './recast.js'
 import {starburn} from './ying-timing.js'
 import {gaoActions} from './assets/gao-actions.js'
-import {secondsLeft,tenthsLeft} from './match-clock.js'
+import {secondsLeft,tenthsLeft,pulseLabel} from './match-clock.js'
 import {chargeDamage,whirlDamage,sealRate} from './arthur.js'
 import {songHeal,earwormDamage,tuneHeal,tuneDefense,repeatRate} from './cai-yan.js'
 import {afterglowDamage,sunDamage,bowPower,volleyDuration,volleyPower} from './hou-yi.js'
@@ -24,6 +24,7 @@ import {spearDamage,starDamage} from './ying.js'
 import {starReduction,burnDamage} from './starburn.js'
 import {legacyDamage,thunderDamage,thunderShield} from './devara.js'
 import {garudaDamage,wingShield,featherSlow} from './garuda.js'
+import {pulsesLeft} from './beam.js'
 import {beamShield,cinderSlow,flameDamage} from './angela.js'
 import {cleaveTime,stompTime,leapHit} from './dian-motion.js'
 import {dianDamage} from './dian-wei.js'
@@ -147,6 +148,7 @@ export function readyState(end,t){
 export function commonSummary(g,damage){
   const p=g.player
   const detail=[+commonCooldown(p,g.time).toFixed(2)+'s cooldown']
+  if(damage&&['execute','cleanse','stun','intimidate'].includes(p.common))detail.push(damage)
   if(p.common==='smite')detail.push(damage||smiteDamage(p)+' vs monsters')
   detail.push(p.teleport?'Channeling':readyState(p.commonReady,g.time))
   return detail.join(' · ')
@@ -163,7 +165,7 @@ export function shadowSummary(g){
 function followDetails(p,i,t,mode){
   const rank=p.ranks[i]-1
   const left=end=>tenthsLeft(end,t)+'s left'
-  if(mode==='stop')return [left(p.beam)]
+  if(mode==='stop')return [left(p.beam),pulseLabel(pulsesLeft(p,t))]
   if(mode==='burst')return [left(p.volley.end),p.volley.left+' arrows left',value(p.volley.damage??garudaDamage(p,i),'per arrow')]
   if(mode==='free')return ['6 Resolve',...skillDetails(p,i,t),'Original cooldown · '+readyState(p.cd[i],t)]
   const bonus=p.bonus?.attack||0,main=starDamage(rank,bonus),spin=mode==='circle'

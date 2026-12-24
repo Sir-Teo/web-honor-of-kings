@@ -1,9 +1,10 @@
+import {coversStrike} from './strike-shapes.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
-import {clawShape,clawStart,clawContact,clawRecovery,slamContact,slamRadius,slamForward,slamRecovery,
-  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,slowEvery,empowerDuration,ahead} from './mech-timing.js'
+import {clawShape,clawArea,clawStart,clawContact,clawRecovery,slamContact,slamRadius,slamForward,slamRecovery,
+  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,mechPulseAt,slowEvery,empowerDuration,ahead} from './mech-timing.js'
 import {restore,shieldTotal} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
@@ -22,24 +23,31 @@ export function mechDamage(u,i){
   return [350+50*rank+1.22*u.atk,400+80*rank+u.atk,380+190*rank+1.1*(u.bonus?.attack||0)][i]
 }
 
-// Aiming can inspect this list without consuming a spell shield.
-export function mechTargets(g,u,i,face,center=u){
+// Keep immune heroes out of the aim preview. At impact we need to know
+// which protected heroes were actually inside the hitbox.
+export function mechTargets(g,u,i,face,center){
+  return mechContacts(g,u,i,face,center).filter(e=>!(e.invulnerable>g.time||e.immune>g.time))
+}
+export function mechContacts(g,u,i,face,center=u){
   const {width,depth,offset}=clawShape
   const point=i===1?ahead(center,face,offset):center
   const radius=i===1?Math.hypot(width,depth)+1e-8:i===2?spinRadius:slamRadius
   return g.enemies(u,radius,point).filter(e=>{
-    if(e.returning||e.invulnerable>g.time||e.immune>g.time)return false
+    if(e.returning)return false
     if((e.kind==='tower'||e.kind==='base')&&g.locked(e))return false
-    if(i!==1)return true
-    const x=e.x-point.x,y=e.y-point.y
-    return Math.abs(x*face.x+y*face.y)<=depth+1e-8&&Math.abs(y*face.x-x*face.y)<=width+1e-8
+    return i!==1||coversStrike(clawArea,center,face,e)
   })
 }
 
 function impact(g,u,e,i,cast,slow=false){
   const {damage,roll}=cast
   const structure=e.kind==='tower'||e.kind==='base',t=g.time
-  if(!e.hp||e.returning||e.invulnerable>t||e.immune>t||structure&&g.locked(e)||blockSkill(g,e))return
+  if(!e.hp||e.returning||structure&&g.locked(e))return
+  const immune=e.invulnerable>t||e.immune>t
+  if(immune||blockSkill(g,e)){
+    g.blockedHit(u,e,damage,u.hero.skills[i][0],immune?undefined:'shroud')
+    return
+  }
   exposeAttack(g,u,e)
   if(!(e.indomitable>t)){
     if(i<2){
@@ -91,18 +99,18 @@ export function advanceMech(g,u){
     const fx=g.effect('sector',u,v,'#76ecff',24/30-(clawContact-clawStart),clawShape.reach)
     fx.shape=clawShape
     fx.mech=true
-    for(const e of mechTargets(g,u,1,v))impact(g,u,e,1,claw)
+    for(const e of mechContacts(g,u,1,v))impact(g,u,e,1,claw)
   }
   if(jump&&t>=jump.start+slamContact){
     u.mechJump=null
     g.effect('hammer',jump,jump,'#ffdc8b',slamDuration,slamRadius).mech=true
-    for(const e of mechTargets(g,u,0,null,jump))impact(g,u,e,0,jump)
+    for(const e of mechContacts(g,u,0,null,jump))impact(g,u,e,0,jump)
   }
-  while(spin&&spin.count<spinTicks&&t>=spin.start+spinStart+spinInterval*spin.count){
+  while(spin&&spin.count<spinTicks&&t>=mechPulseAt(spin,spin.count)){
     const slow=spin.count%slowEvery===0
     spin.count++
     g.effect('ring',u,u,'#8ffaff',spinPulseDuration,spinRadius).mech=true
-    for(const e of mechTargets(g,u,2))impact(g,u,e,2,spin,slow)
+    for(const e of mechContacts(g,u,2))impact(g,u,e,2,spin,slow)
   }
   if(spin&&t>=spin.start+spinEnd)u.mechSpin=null
 }

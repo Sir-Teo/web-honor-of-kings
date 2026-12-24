@@ -2,7 +2,7 @@ import {tremorPoint} from './lian-po.js'
 import {open} from './nav.js'
 import {strikePoint} from './gao-motion.js'
 import {advanceRangedFlight} from './ranged.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 import {intercept,rocketBox,rocketStep,sunBox,unitContact} from './projectiles.js'
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
@@ -125,7 +125,7 @@ export function frameMotion(game,hidden){
     out.length=0
     for(const shot of list){
       if(shot.drawing)continue
-      if(shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
+      if(!teamEffectVisible(game,shot.u.team,shot))continue
       if(!progress){out.push(shot);continue}
       const rocket=shape===rocketBox
       const step=rocket?rocketStep(shot,dt):dt*sunSpeed
@@ -192,15 +192,15 @@ export function frameMotion(game,hidden){
     }
     flight.notes.length=0
     for(const n of game.notes||[]){
-      if(n.drawing||!visible(n)||n.u.team!==game.player.team&&!inSight(game,n,game.player.team))continue
+      if(n.drawing||!visible(n)||!teamEffectVisible(game,n.u.team,n))continue
       if(!progress){flight.notes.push(n);continue}
       const p=copy(n)
       noteFrame(game,p,dt*progress,hidden)
-      if(n.u.team===game.player.team||inSight(game,p,game.player.team))flight.notes.push(p)
+      if(teamEffectVisible(game,n.u.team,p))flight.notes.push(p)
     }
     flight.timeShots.length=0
     for(const shot of game.timeShots||[]){
-      if(shot.drawing||!visible(shot)||shot.u.team!==game.player.team&&!inSight(game,shot,game.player.team))continue
+      if(shot.drawing||!visible(shot)||!teamEffectVisible(game,shot.u.team,shot))continue
       if(!progress){flight.timeShots.push(shot);continue}
       // Avoid telegraphing an interception by a hidden unit. The actual
       // impact is resolved against all targets at the next match tick.

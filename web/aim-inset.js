@@ -1,3 +1,4 @@
+import {drawStride} from './stride-guide.js'
 import {battleProjection} from './battle-projection.js'
 import {battleCamera} from './assets/terrain/camera.js'
 import * as T from './lib/three.module.min.js'
@@ -111,6 +112,7 @@ export function aimInset(canvas,game,radar,bar,aspect,perspective){
       guide(ctx,hit)
       ctx.restore()
     }
+    if(view.trails)for(const {target,p,inside} of view.trails)drawStride(ctx,screen,s,target,p,inside)
     for(const u of game.heroes){
       if(!u.hp||hidden.has(u)||!contains(u))continue
       const [x,y]=screen(u,3.7)
@@ -119,6 +121,11 @@ export function aimInset(canvas,game,radar,bar,aspect,perspective){
       const width=3.35*s,height=.34*s
       bar(ctx,'bl_organ_empty',x-width/2-2,top-2,width+4,height+4)
       bar(ctx,u.team===game.player.team?'bl_organ_self':'bl_organ_enemy',x-width/2,top,width*u.hp/u.max,height)
+      const forecast=hit?.target===u?hit.forecast:hit?.splash?.get(u)
+      if(forecast?.remaining<u.hp){
+        const left=width*forecast.remaining/u.max
+        bar(ctx,'Battle_redHp_deductionHigh',x-width/2+left,top,width*u.hp/u.max-left,height)
+      }
     }
   }
   return {begin,contains,world,terrain,finish,dispose}

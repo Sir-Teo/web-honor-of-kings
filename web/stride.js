@@ -1,0 +1,113 @@
+import {tickRate,advanceTime} from './match-clock.js'
+import {travel} from './nav.js'
+
+export const maxStrideSpeed=16
+
+// Two consecutive steps in the same direction establish a speed. Do
+// not bridge a gap in sampling, a change of life or a teleport.
+export function sampleStride(g,u,dt,old){
+  const continuous=old&&old.life===u.life&&old.at>=g.time-dt-1e-8
+  const sample={x:u.x,y:u.y,life:u.life,at:g.time,since:continuous?old.since:g.time}
+  if(!continuous||!u.moving||u.teleportedAt>old.at)return sample
+  const dx=u.x-old.x,dy=u.y-old.y,d=Math.hypot(dx,dy)
+  if(d<.001||d>dt*maxStrideSpeed)return sample
+  sample.dx=dx/d
+  sample.dy=dy/d
+  if(old.dx!=null&&old.dx*sample.dx+old.dy*sample.dy>.94)sample.speed=d/dt
+  // A runner sliding along a bank can resume their old heading at its
+  // end. Retain that visible approach only while terrain alone explains
+  // every step. An actual turn, speed change or lost sample clears it.
+  if(!g.settings?.leadAim)return sample
+  if(!sample.speed)sample.pace=d/dt
+  const approach=old.slide??old,speed=approach.speed??approach.pace
+  if(speed&&Math.abs(old.at+dt-g.time)<1e-8){
+    const length=speed*dt
+    if(Math.abs(dx-approach.dx*length)>1e-6||Math.abs(dy-approach.dy*length)>1e-6){
+      const p={x:old.x,y:old.y}
+      travel(p,{x:approach.dx,y:approach.dy},length)
+      if(Math.hypot(p.x-u.x,p.y-u.y)<1e-7)
+        sample.slide=old.slide??{dx:approach.dx,dy:approach.dy,speed}
+    }else if(old.slide&&!sample.speed){
+      // An exact return to the observed approach confirms the pace on
+      // the first free step, even after a sharp change at the bank.
+      sample.slide=old.slide
+    }
+  }
+  return sample
+}
+
+// Read only the last visible steps, never movement orders or patrol goals.
+// A turn or dash may already have happened earlier in this simulation tick.
+export function trackedStride(g,u,v,track=v.observed,velocity=track){
+  if(!velocity?.speed||!v.hp||track.life!==v.life||g.time-track.at>.15||v.stun>g.time||
+    g.concealed(v,u.team))return
+  const dx=v.x-track.x,dy=v.y-track.y,moved=Math.hypot(dx,dy)
+  if(moved>maxStrideSpeed*(g.time-track.at)+.001||dx*track.dx+dy*track.dy<moved*.94)return
+  return velocity
+}
+
+// The first step along a bank can turn more sharply than the threshold
+// for a new walking speed. A verified slide still has the original pace.
+export function projectileStride(g,u,e){
+  const sample=e.hero?e.observed:g.projectileTracks?.get(e)
+  return trackedStride(g,u,e,sample,sample?.slide??sample)
+}
+
+export function stridePoint(v,track,seconds,maxLead=9){
+  const point={x:v.x,y:v.y}
+  travel(point,{x:track.dx,y:track.dy},Math.min(maxLead,track.speed*seconds))
+  return point
+}
+
+// Advance the leading edge and retain the previous rear edge. A runner
+// may join the shot after its nose passes or just as the wave expires.
+export function sweepFrames(t,shot){
+  const {area,speed,front,release,duration}=shot
+  const first=Math.max(1,Math.ceil((release-t)*tickRate-1e-8))
+  const last=Math.max(first,Math.ceil((release+duration-t)*tickRate-1e-8))
+  const steps=[]
+  let before=0
+  for(let n=first;n<=last;n++){
+    const at=advanceTime(t,n/tickRate)
+    const d=Math.min(area.hi-front,Math.max(0,at-release)*speed)
+    steps.push({at,n,lo:area.lo+before,hi:front+d,width:area.width})
+    before=d
+  }
+  return steps
+}
+
+export function strideSamples(e,track,steps){
+  const p={x:e.x,y:e.y},dir={x:track.dx,y:track.dy}
+  const points=[]
+  // Projectiles resolve before walking in Match.tick. Each sample
+  // therefore uses the position at the end of the preceding tick.
+  let ticks=0
+  for(const step of steps){
+    while(ticks<step.n-1){
+      travel(p,dir,track.speed/tickRate)
+      ticks++
+    }
+    points.push({x:p.x,y:p.y})
+  }
+  return points
+}
+
+// Sample once per visible body and reuse its path for every candidate
+// heading, including all five lanes of a single barrage.
+export function stridePaths(g,u,origin,steps,range,hidden){
+  const paths=[]
+  const horizon=(steps.at(-1).n-1)/tickRate
+  let moving=false
+  for(const e of g.enemies(u,range+maxStrideSpeed*horizon,origin)){
+    if(e.kind==='tower'||e.kind==='base'||hidden(e))continue
+    const track=projectileStride(g,u,e)
+    if(Math.hypot(e.x-origin.x,e.y-origin.y)>range+(track?.speed||0)*horizon)continue
+    const path={e,track}
+    if(track){
+      moving=true
+      path.points=strideSamples(e,track,steps)
+    }
+    paths.push(path)
+  }
+  if(moving)return paths
+}

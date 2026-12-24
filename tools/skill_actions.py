@@ -1462,6 +1462,9 @@ def zhaojun():
     winter = cast('f783e54145567cad', 'u1b0', 'Spell3')
     field = read('e591bef617272113')
     winter.update(circle(field, 2, (152300, 152990)))
+    (scan,) = {integer(p[4], 0) for _, _, p in field.events(CONTACT) if integer(p[0], 0) == 2}
+    assert scan > 0 and winter['interval'] % scan == 0
+    winter.update(scan=scan)
     assert list(field.events(WINDUP)) == [(0, winter['delay']+winter['active'], {})]
     burst = circle(read('e5fecc1197832fcf'), 2, (152900, 152990))
     assert all(f['interval'] == f['active'] for f in (ice, prison, burst))
@@ -1747,7 +1750,10 @@ def garuda():
     assert attached == [(warning, 'jialouluo_skill02_bullet'+s) for s in ('', '_e')]
     assert (warning, 'Play_Garuda_Skill_A_Area') in [
         (t, text(p[1])) for t, _, p in field.events(0x6f3713b9)]
-    gold = dict(warning=warning, contact=contact, duration=duration, radius=radius(field, slot),
+    # Both contact tracks use the same sampling period and per-target delay.
+    ((scan, repeat),) = {(integer(p[4], 0), integer(p[6], 0)) for _, _, p in field.events(CONTACT)}
+    assert scan > 0 and repeat > 0 and duration % scan == 0
+    gold = dict(warning=warning, contact=contact, duration=duration, scan=scan, repeat=repeat, radius=radius(field, slot),
                 recovery=recovery, clip=cast.duration)
 
     cast = launches('41b63fb8b39a72e5', 's2b0')
@@ -2000,15 +2006,20 @@ def wuyan():
                 forward=offsets[2][2], radius=radii[2], center=radii[3])
 
     spin = read('f7cdde53451aac59')
-    (_, duration, pulse), = [(t, d, p) for t, d, p in spin.events(CONTACT)
-                             if 88 in p and integer(p[88], 0) == 117300]
+    (begin, duration, pulse), = [(t, d, p) for t, d, p in spin.events(CONTACT)
+                                 if 88 in p and integer(p[88], 0) == 117300]
+    (at, _, circle), = spin.events(SHAPE)
+    (spawn, life, anchor), = spin.events(0xb0bf3fe9)
+    assert at == begin == spawn == 0 and life == duration
+    assert integer(circle[0], 0) == integer(pulse[0], 0) == integer(anchor[0], 0)
+    assert integer(circle[11], 0) > 0
     (start, span, stacks), = [(t, d, p) for t, d, p in spin.events(CONTACT) if 82 in p]
     interval = integer(pulse[4], 0)
     count = integer(stacks[75], 0)
     assert start == 0 and interval == integer(stacks[4], 0) and span == interval*count
     assert duration % interval == 0 and (0, duration) in [(t, d) for t, d, _ in spin.events(ATTACH)]
     return dict(dash=normal, spinDash=spinning, slam=slam,
-                spin=dict(duration=duration, interval=interval, stacks=count), sources=sources)
+                spin=dict(duration=duration, interval=interval, stacks=count, radius=integer(circle[11], 0)), sources=sources)
 
 
 def wukong():

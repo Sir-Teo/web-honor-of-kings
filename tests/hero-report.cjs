@@ -122,11 +122,23 @@ async function run(){
       await press('.board .you .identity')
       await close()
       assert.equal(await p.getAttribute('[data-panel="1"]','aria-pressed'),'true')
-      await press('#resume')
+      // End the match between closing the live score and delivery of its
+      // queued close event. Result recovery must not bypass the match save.
+      await p.emulateMedia({reducedMotion:'reduce'})
       await p.evaluate(()=>{
-        for(const d of game.defenses.filter(d=>d.team&&d.lane===1).reverse())game.hurt(game.player,d,1e6)
-        game.hurt(game.player,game.bases[1],1e6)
+        const score=document.querySelector('#resume').closest('dialog')
+        score.addEventListener('close',()=>{
+          for(const d of game.defenses.filter(d=>d.team&&d.lane===1).reverse())game.hurt(game.player,d,1e6)
+          game.hurt(game.player,game.bases[1],1e6)
+        },{capture:true,once:true})
       })
+      await press('#resume')
+      await p.waitForSelector('#lobby')
+      const records=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hok.history.v1')||'[]').length)
+      assert.equal(await records(),1,'save the match before showing the results')
+      await p.evaluate(()=>document.querySelector('#lobby').closest('dialog').close())
+      await p.waitForSelector('#lobby')
+      assert.equal(await records(),1,'reopening the results must not duplicate a match')
       await press('#lobby')
       await p.reload()
       await press('#history')

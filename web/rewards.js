@@ -1,3 +1,4 @@
+import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
 import {fightContact,rewardNotice,keyGold as controlGold,perfectGold} from './teamfight.js'
 
 // Keep individual timestamps so a fresh hit doesn't renew old damage.
@@ -58,10 +59,11 @@ function claimControl(g,u,cast,payout,victim){
 // knock-ups, stuns and silences must not earn the same duration twice.
 export function disable(g,u,v,end,key='stun',action){
   if(!v.hp)return
-  if(v.iceArmor&&key==='stun'&&end>g.time&&!(v.iceReady>g.time)){
-    v.iceBarrier=.1*v.max
-    v.iceUntil=g.time+5
-    v.iceReady=g.time+15
+  const barrier=key==='stun'&&end>g.time&&iceArmorGrant(v,g.time)
+  if(barrier){
+    v.iceBarrier=barrier
+    v.iceUntil=g.time+iceArmorDuration
+    v.iceReady=g.time+iceArmorCooldown
   }
   const before=Math.max(g.time,v.stun||0,v.silence||0)
   const event=contribute(g,u,v,100*(end-before),'control')

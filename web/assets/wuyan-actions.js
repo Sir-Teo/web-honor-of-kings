@@ -23,7 +23,8 @@ export const wuyanActions={
   "spin": {
     "duration": 3200,
     "interval": 400,
-    "stacks": 4
+    "stacks": 4,
+    "radius": 3500
   },
   "sources": [
     {

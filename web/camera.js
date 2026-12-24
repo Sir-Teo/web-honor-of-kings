@@ -235,5 +235,5 @@ export function cameraDrag(el,game,view,touch){
     drag=null
     if(tap?.valid())tap.activate(e)
   }
-  return {start,move,update,release,cancelTap(){if(drag)drag.tap=null}}
+  return {start,move,update,release,get pendingTap(){return drag?.tap},cancelTap(){if(drag)drag.tap=null}}
 }

@@ -23,7 +23,7 @@ async function run(){
         window.calls=[]
         const fill=proto.fillText
         proto.fillText=function(label,...args){
-          if(this.canvas.dataset.layer==='overlay'&&['Hidden','Visible'].includes(label))calls.push(label)
+          if(this.canvas.dataset.layer==='overlay'&&['Hidden','Visible','Ally Smite · 1500','Ally Smite · 600'].includes(label))calls.push(label)
           return fill.call(this,label,...args)
         }
         proto.drawImage=function(image,...args){
@@ -52,11 +52,11 @@ async function run(){
         const order=[153,167,537,118]
         const pool=order.map(id=>heroes.find(h=>h.id===id)).concat(heroes.filter(h=>!order.includes(h.id)))
         const g=new Match(pool[0],{},null,pool),p=g.player,v=g.heroes[6],ally=g.heroes[1]
-        Object.assign(p,{x:50,y:50})
+        Object.assign(p,{x:50,y:50,common:'flash'})
         Object.assign(v,{x:54,y:50})
-        Object.assign(ally,{x:46,y:50,hp:2000})
+        Object.assign(ally,{x:46,y:50,hp:2000,common:'smite'})
         beginRecording(g)
-        for(let i=1;i<=180;i++){
+        for(let i=1;i<=270;i++){
           g.time=i/30
           if(i===30){
             v.dagger={owner:p,until:4}
@@ -74,6 +74,14 @@ async function run(){
             Object.assign(p,{x:46,y:43})
           }
           if(i===150)g.attack(v,p)
+          if(i===180){
+            const b=g.bosses[0]
+            b.hp=3500
+            Object.assign(p,{x:b.x-5,y:b.y})
+            Object.assign(ally,{x:b.x-3,y:b.y+1})
+          }
+          if(i===210)ally.primalUntil=97
+          if(i===240)ally.commonReady=38
           captureFrame(g)
         }
         g.winner=0
@@ -106,6 +114,13 @@ async function run(){
       if(process.env.BOW_CAPTURE)
         await p.screenshot({path:process.env.BOW_CAPTURE+'cover-replay'+Number(flat)+'.jpg'})
       assert.deepEqual(await seek(4.3),[])
+      await p.tap('[data-track="0"]')
+      for(const [time,expected] of [[6.5,1500],[8.4,0],[7.5,600],[5.8,0],[6.9,1500]]){
+        const ally=(await seek(time)).filter(label=>label.startsWith('Ally Smite'))
+        assert.deepEqual(ally,expected?['Ally Smite · '+expected]:[],'Smite at '+time)
+      }
+      if(process.env.BOW_CAPTURE)
+        await p.screenshot({path:process.env.BOW_CAPTURE+'smite-replay'+Number(flat)+'.jpg'})
       assert.deepEqual(errors,[])
       await p.close()
     }

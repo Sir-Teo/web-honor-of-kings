@@ -3,7 +3,7 @@ import {drawAfterglow} from './afterglow.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {animate,bodyFactory,motion} from './models.js'
-import {inSight} from './vision.js'
+import {inSight,teamEffectVisible} from './vision.js'
 import {sunSpeed,phoenixPoint} from './hou-yi.js'
 import {bowImpacts} from './bow-impacts.js'
 
@@ -79,7 +79,7 @@ export async function bowEffects(scene,game){
     // Practice can refresh the skill while an earlier arrow is still flying.
     let used=0
     for(const sun of flight.sunArrows){
-      if(!visible(sun)||sun.u.team!==team&&!inSight(game,sun,team))continue
+      if(!visible(sun)||!teamEffectVisible(game,sun.u.team,sun))continue
       if(used===birds.length)birds.push(spawn())
       const {bird,tips}=birds[used++]
       const yaw=Math.atan2(sun.dx,sun.dy)

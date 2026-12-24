@@ -79,7 +79,7 @@ const anchors=skills.map(({center,learn})=>
 // omit while the first finger is still down. Keep the original element
 // through release, even if a live price update replaces a shop row.
 const tapControls=[
-  '#shop','#summon button','#portal','#portalMap button','#portalMap canvas',
+  '#shop','#summon button','#portal','#portalMap button',
   '#signalMap header button','#signalMap canvas','#vote button',
   '#training','#comboHud','#deathRecap','#spectate','#watchNext',
   'dialog[open] .equipment button','dialog.shopPresets[open] button','dialog[open] #resume'
@@ -241,7 +241,11 @@ export function bindBattleTaps(signal,root,dialog){
       presses.delete(e.pointerId)
       releaseTap(e)
     },options)
-  return {contacts,interruptTouches,bindCommand,pinTaps,holdTap,finishTap,tracksTap}
+  function holding(el){
+    for(const press of presses.values())if(press.el===el&&!press.dragged)return true
+    return false
+  }
+  return {contacts,interruptTouches,bindCommand,pinTaps,holdTap,finishTap,tracksTap,holding}
 }
 
 // The utility slots share the same masks and clips as ranked skills.

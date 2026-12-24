@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,placeUnitBars} from '../web/unit-bars.js'
+import {unitBar,placeUnitBars,fitBossBar} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -49,4 +49,21 @@ test('minion and tower bars stay over their own unit and reserve their full foot
   // Towers paint over the wave, and a locked minion over both.
   assert.equal(units.at(-1),locked)
   assert.equal(units.at(-2),tower)
+})
+
+test('boss bars clear top controls on short screens without detaching or moving ordinary anchors',()=>{
+  const controls=[{left:110,right:220,bottom:42},{left:390,right:600,bottom:48},{left:120,right:320,bottom:275}]
+  const boss=(x,y,feet)=>{
+    const bar=measure(x,y,{kind:'boss',boss:true,buff:'tyrant'})
+    bar.above+=16
+    fitBossBar(bar,feet,740,320,controls)
+    placeUnitBars([bar],[],740,320)
+    return bar
+  }
+  assert.equal(boss(235,5,160).bounds.top,45)
+  assert.equal(boss(325,-30,160).bounds.top,3)
+  assert.equal(boss(520,18,160).bounds.top,51)
+  assert.equal(boss(235,100,235).y,100)
+  assert.ok(!boss(235,-110,-10).bounds)
+  assert.ok(!boss(235,-90,30).bounds)
 })

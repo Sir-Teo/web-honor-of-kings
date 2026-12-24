@@ -167,18 +167,22 @@ export function openingAvailable(g,guide){
   return openingActive(g,guide)&&!g.input.order
 }
 
-export function followOpening(g,guide,attackMove=false){
-  if(!openingAvailable(g,guide))return false
+export function openingStops(g,guide){
   const u=g.player
   let nearest=0,best=Infinity
   for(const [i,p] of guide.points.entries()){
     const d=Math.hypot(p.x-u.x,p.y-u.y)
     if(d<best){best=d;nearest=i}
   }
+  return guide.stops.filter(i=>i>nearest).map(i=>guide.points[i])
+}
+
+export function followOpening(g,guide,attackMove=false){
+  if(!openingAvailable(g,guide))return false
   // Rejoin ahead of the hero when the player already walked partway.
   // Use normal orders so manual steering, Stop and queue editing work.
-  for(const i of guide.stops)if(i>nearest){
-    g.order(guide.points[i],null,!!g.input.order,attackMove)
+  for(const point of openingStops(g,guide)){
+    g.order(point,null,!!g.input.order,attackMove)
   }
   return !!g.input.order
 }

@@ -1,3 +1,4 @@
+const watchOak=require('./watch-oak.cjs')
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
 
@@ -12,15 +13,10 @@ async function run(){
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       const press=s=>touch?p.tap(s):p.click(s)
-      await p.route('**/field.js',async route=>{
-        const response=await route.fetch()
-        const body=(await response.text()).replace('targets.forEach((e,i)=>ring',
-          'window.ordered=targets;targets.forEach((e,i)=>ring')
-        await route.fulfill({response,body})
-      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Consort Yu")')
+      await watchOak(p)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

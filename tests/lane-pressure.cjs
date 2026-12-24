@@ -1,0 +1,133 @@
+const launch=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,touch] of [[1280,720,false],[740,320,true],[320,568,true]]){
+      const p=await browser.newPage({viewport:{width,height},hasTouch:touch})
+      p.setDefaultTimeout(12000)
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>touch?p.tap(s):p.click(s)
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.roster button:has-text("Arthur")')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js')
+        const {nextDefense}=await import('./lane-pressure.js')
+        Match.prototype.tick=function(){
+          if(window.g)return
+          window.g=this
+          g.time=640
+          g.wave=658
+          g.spawnWave()
+          Object.assign(g.heroes[1],{x:64,y:51})
+          window.mid=g.units.filter(m=>m.kind==='minion'&&m.team===1&&m.lane===1)
+          for(const m of mid)Object.assign(m,{x:55,y:45,step:4})
+          for(const lane of [0,2]){
+            if(lane===2)for(const t of g.defenses)if(t.team===0&&t.lane===lane&&t.tier>1)t.hp=0
+            const d=nextDefense(g,lane)
+            const m=g.units.find(m=>m.kind==='minion'&&m.team===1&&m.lane===lane)
+            Object.assign(m,{x:d.x+2,y:d.y,step:lane?1:3})
+          }
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.g)
+      const prompt=p.locator('#clearAlert')
+      assert.equal(await prompt.count(),0)
+      const finger=touch&&await sendTouch(p)
+      const box=await p.locator('#mini').boundingBox()
+      const scout={id:1,x:box.x+box.width*.55,y:box.y+box.height*.45}
+      if(touch)await finger('touchStart',scout)
+      else{
+        await p.mouse.move(scout.x,scout.y)
+        await p.mouse.down()
+      }
+      await prompt.waitFor()
+      assert.match(await prompt.textContent(),/Clear Mid wave.*Outer · ~[1-6]s/)
+      assert.ok(await p.evaluate(()=>g.input.pressure.points.length>1))
+      await p.evaluate(()=>Object.assign(g.heroes[1],{x:56,y:45}))
+      await p.waitForFunction(()=>document.querySelector('#clearAlert')?.textContent.includes('Outer · Contested'))
+      const rect=await prompt.boundingBox()
+      assert.ok(rect.x>=0&&rect.x+rect.width<=width)
+      const order={id:2,x:rect.x+rect.width/2,y:rect.y+rect.height/2}
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/pressure-'+width+'.jpg'})
+      if(touch){
+        await finger('touchStart',scout,order)
+        await finger('touchMove',scout,{...order,y:order.y+68})
+        await finger('touchMove',scout,order)
+        await finger('touchEnd',order)
+        assert.ok(await p.evaluate(()=>!g.call&&!!g.input.camera))
+        await finger('touchStart',scout,order)
+        await p.evaluate(()=>{Object.assign(g.heroes[1],{x:5,y:95})})
+        await prompt.waitFor({state:'detached'})
+        await finger('touchEnd',order)
+        assert.ok(await p.evaluate(()=>!g.call&&!g.input.pressure))
+        await p.evaluate(()=>{Object.assign(g.heroes[1],{x:56,y:45})})
+        await prompt.waitFor()
+        await finger('touchStart',scout,order)
+        await p.evaluate(()=>{g.bases[0].underAttackUntil=g.time+3})
+        await p.waitForSelector('#defendAlert')
+        await finger('touchEnd',order)
+        assert.ok(await p.evaluate(()=>!g.input.pressure&&!g.call&&!!g.input.camera))
+        await p.evaluate(()=>{g.bases[0].underAttackUntil=0})
+        await prompt.waitFor()
+        await finger('touchStart',scout,order)
+        await finger('touchEnd',order)
+        await p.waitForFunction(()=>g.call?.waveTarget&&g.input.camera)
+        await finger('touchEnd')
+      }else{
+        await p.mouse.up()
+        await p.waitForFunction(()=>!g.input.camera)
+        await p.evaluate(()=>{g.time+=1.5})
+        await prompt.waitFor({state:'detached'})
+        await p.keyboard.press('Shift+i')
+        assert.ok(await p.evaluate(()=>!g.call))
+        await p.mouse.down()
+        await prompt.waitFor()
+        await p.mouse.up()
+        await p.keyboard.press('Shift+i')
+      }
+      await p.waitForFunction(()=>g.call?.waveTarget===mid[0]&&!g.input.pressure)
+      assert.equal(await p.evaluate(()=>g.teamMessages.length),1)
+      const reply=p.locator('#scoreMessage')
+      await reply.waitFor()
+      assert.equal(await reply.textContent(),await p.evaluate(()=>'Assigned · '+g.heroes[1].hero.name))
+      await reply.locator('img').evaluate(i=>i.decode())
+      const caption=await reply.boundingBox()
+      assert.ok(caption.x>=0&&caption.x+caption.width<=width)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/response-'+width+'.jpg'})
+      await p.evaluate(()=>{g.heroes[1].retreat=true})
+      await p.waitForFunction(()=>document.querySelector('#scoreMessage')?.textContent==='No allies available')
+      await p.evaluate(()=>{g.heroes[1].retreat=false})
+      await press('#score')
+      await press('[data-panel="2"]')
+      const table=p.locator('.clear-report')
+      await table.scrollIntoViewIfNeeded()
+      const button=table.getByRole('button',{name:'Clear Mid Lane wave'})
+      assert.ok(await button.isDisabled())
+      await p.evaluate(()=>{g.time+=8})
+      await p.waitForSelector('.clear-report button:enabled')
+      assert.match(await table.innerText(),/Cannon/)
+      assert.match(await table.innerText(),/High ground/)
+      assert.equal(await table.locator('tbody tr').count(),3)
+      await table.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())))
+      assert.ok(await table.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/pressure-report-'+width+'.jpg'})
+      await button.click()
+      await table.waitFor({state:'hidden'})
+      assert.ok(await p.evaluate(()=>g.call.at===g.time&&g.call.waveTarget===mid[0]))
+      await reply.waitFor()
+      await p.evaluate(()=>{g.time+=3})
+      await reply.waitFor({state:'hidden'})
+      assert.deepEqual(errors,[])
+      console.log(width,height,'scout, clear and lane forecast passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

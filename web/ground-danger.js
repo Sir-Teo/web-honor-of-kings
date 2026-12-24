@@ -1,0 +1,163 @@
+import {fountains,fountainRadius} from './assets/terrain/fountain.js'
+import {dist} from './kits.js'
+import {clearLine} from './nav.js'
+import {crossesRing,distanceOut} from './ground-route.js'
+import {covered} from './structures.js'
+import {inSight,visibleWarning} from './vision.js'
+import {visibleField,fieldContact} from './pulse-fields.js'
+import {dangerGap,dangerSources} from './river-attacks.js'
+import {speedToward,walkTime} from './movement.js'
+import {swingWalkTime} from './attack-motion.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+
+const names={impact:'Impact',prison:'Prison',breeze:'Breeze',landing:'Lu Bu',judgment:'Judgment',
+  slam:'Slam',afterglow:'Afterglow',grenade:'Grenade',air:'Air Support',timeLapse:'Time Lapse'}
+
+// Time Lapse is harmless between hits. Keep fighting until there is
+// time for one center-to-edge crossing plus a small turning margin.
+export function imminent(g,u,w){
+  if(w.kind!=='timeLapse')return true
+  const start=u.lapseSlow>g.time?u.lapseSlow:g.time
+  return w.at-start<=.4+w.radius/speedToward(g,u,w,true,start)
+}
+
+// A scripted displacement changes the origin. Wait for its landing.
+export function walkLocked(g,u){
+  const t=g.time
+  return u.teleport||u.beam>t||u.windup||u.moonUntil>t||u.lightningDash||u.dianMotion||u.excalibur||
+    u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.leap||u.mechJump||u.quake||
+    u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||g.portal.channel?.u===u
+}
+
+export function walkStep(g,u,v,t,dt){
+  if(u.shotReady>t||u.fearUntil>t)return 0
+  // A release partway through this tick leaves only the remainder to walk.
+  const step=walkTime(u,t,u.shotReady?Math.min(dt,t-u.shotReady):dt)
+  return swingWalkTime(u,t,step)*g.walkSpeed(u,v,t)
+}
+
+// Damage resolves before walking. A bot can use the current step. A
+// player responding to the rendered frame first moves on the next one.
+export function walkBudget(g,u,v,at,dt){
+  let distance=0
+  const ticks=Math.round((at-g.time)*tickRate)
+  for(let i=dt?0:1;i<ticks;i++){
+    const t=advanceTime(g.time,i/tickRate)
+    distance+=walkStep(g,u,v,t,i?1/tickRate:dt)
+  }
+  return distance
+}
+
+// Reject chords through a second hazard even if the endpoint is safe.
+// If already inside both, allow a path that moves away from both centers.
+function enters(u,end,v,circle,range){
+  const x=u.x-circle.x,y=u.y-circle.y
+  if(x*x+y*y<=range*range)return x*v.x+y*v.y<0
+  return crossesRing(u,end,{x:circle.x,y:circle.y,range})
+}
+
+export function unsafeWalk(g,u,w,v,end,bot,escaping){
+  return enters(u,end,v,fountains[1-u.team],fountainRadius)||
+    g.defenses.some(d=>d!==w&&d.team!==u.team&&d.hp&&!(d.stun>g.time)&&
+      enters(u,end,v,d,d.range)&&!escaping?.includes(d)&&(!bot||!covered(g,d)))||
+    g.warnings.some(z=>z!==w&&z.team!==u.team&&visibleWarning(g,z,u)&&enters(u,end,v,z,z.radius))||
+    g.pulseFields.some(f=>visibleField(g,u,f)&&enters(u,end,v,f,f.radius))||
+    dangerSources(g).some(b=>b.hp&&b.impact&&b.impact!==w&&!b.impact.hit&&b.impact.at>=g.time&&
+      dangerGap(end,b.impact)<=.3&&inSight(g,b.impact,u.team,u))
+}
+
+export function groundExit(g,u,w,at,dt){
+  const t=g.time
+  if(walkLocked(g,u))return
+  const gap=dist(u,w),center=gap<=w.inner,radius=w.radius??w.range
+  const away=gap<.01?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):Math.atan2(u.y-w.y,u.x-w.x)
+  // Only Gao's pursuit bonus changes with the direction of the step.
+  const reach=u.hero.id===153?null:walkBudget(g,u,u.face,at,dt)
+  if(reach!=null&&reach<=Math.max(0,(center?w.inner:radius)-gap)+1e-8)return
+  let best=Infinity,exit
+  for(let i=0;i<24;i++){
+    const angle=away+i*Math.PI/12
+    const v={x:Math.cos(angle),y:Math.sin(angle)}
+    const budget=reach??walkBudget(g,u,v,at,dt)
+    // Prefer a complete dodge. Leaving the bonus circle can still
+    // help when the outer edge is too far away or behind a wall.
+    for(const partial of center?[false,true]:[false]){
+      const distance=distanceOut(u,v,w,partial?w.inner:radius)
+      if(distance+1e-8>=budget)continue
+      v.d=Math.min(distance+.28,budget)
+      // A tower can acquire on any step. Probe the full held direction
+      // through its firing tick, including overshoot into an adjacent ring.
+      const probe=w.kind==='tower'||w.kind==='base'?budget:v.d
+      const end={x:u.x+v.x*probe,y:u.y+v.y*probe}
+      const cost=(partial?10:0)+distance/budget+.003*dist(end,u.spawn)
+      if(cost>=best||!clearLine(u,end)||unsafeWalk(g,u,w,v,end,!!dt))continue
+      best=cost
+      exit={...v,partial}
+      break
+    }
+  }
+  return exit
+}
+
+function groundContact(g,u,w){
+  const t=g.time
+  if(w.team===u.team||w.struck?.has(u)||!(w.at>t+1e-8)||!visibleWarning(g,w,u)||
+    w.strike?.life!=null&&w.strike.u.life!==w.strike.life)return
+  const at=impactTime(t,w.at-t)
+  if(!(u.untargetableUntil>at||u.invulnerable>at))return at
+}
+
+export function groundWarning(g,flashing=false){
+  const u=g.player
+  if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||!g.warnings.length||
+    g.practice?.guard.has(u)||u.teleportGuards)return
+  let first
+  for(const w of g.warnings){
+    if(dist(u,w)>w.radius)continue
+    const at=groundContact(g,u,w)
+    if(at==null||u.recall&&u.recall<at-1e-8||first&&first.at<=at)continue
+    first={zone:w,at,name:names[w.kind]||'Impact'}
+  }
+  if(!first)return
+  if(!flashing&&imminent(g,u,first.zone))first.exit=groundExit(g,u,first.zone,first.at)
+  return first
+}
+
+export const fieldName=f=>f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
+
+// Flash cancels Recall. Query the real hero's visit history even when
+// the landing is outside the circle where the last pulse hit.
+export function flashZones(g,u){
+  const zones=[]
+  if(g.practice?.guard.has(u)||u.teleportGuards)return zones
+  for(const zone of g.warnings){
+    const at=groundContact(g,u,zone)
+    if(at!=null)zones.push({zone,at,name:zone.kind==='landing'?'Lu Bu’s landing':names[zone.kind]||'Impact'})
+  }
+  for(const zone of g.pulseFields){
+    if(!visibleField(g,u,zone))continue
+    const at=fieldContact(u,zone,0)
+    if(at!=null)zones.push({zone,at,name:fieldName(zone)})
+  }
+  return zones
+}
+
+export function spellLanding(g,point){
+  const u=g.player
+  if(!point||g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false||
+    !g.warnings.length&&!g.pulseFields.length)return
+  let hit,escape,count=0
+  for(const entry of flashZones(g,u)){
+    const {zone,at}=entry
+    if(dist(point,zone)<=zone.radius){
+      count++
+      if(!hit||at<hit.at)hit=entry
+    }else if(dist(u,zone)<=zone.radius&&(!escape||at<escape.at))escape=entry
+  }
+  if(!hit)return escape&&{clear:true,label:'Clears '+escape.name}
+  const {name,zone}=hit
+  if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
+  if(dist(point,zone)<=zone.inner)return {clear:false,label:name+' · Center'}
+  if(dist(u,zone)<=zone.inner)return {clear:false,partial:true,label:name+' · Outer hit'}
+  return {clear:false,label:'In '+name}
+}

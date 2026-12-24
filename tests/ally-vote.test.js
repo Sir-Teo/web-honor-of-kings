@@ -124,3 +124,18 @@ test('match-only and persistent auto-rejection stay independent and never block 
   assert.equal(propose(practice),false)
   assert.equal(considerSurrender(practice,0),false)
 })
+
+test('a crystal kill settles the match even with a deciding surrender vote pending',()=>{
+  const g=behind()
+  assert.ok(considerSurrender(g,0))
+  g.time+=4
+  advanceVote(g)
+  assert.deepEqual(g.vote.ballots,[true,true,true])
+  for(const d of g.defenses.filter(d=>d.team&&d.lane===1).reverse())g.hurt(g.player,d,1e6)
+  g.hurt(g.player,g.bases[1],1e6)
+  assert.equal(g.winner,0)
+  assert.equal(g.vote,null)
+  assert.equal(respond(g,true),false)
+  assert.equal(g.objectives.at(-1).name,'Crystal')
+  assert.ok(!g.objectives.some(e=>e.name==='Surrender'))
+})

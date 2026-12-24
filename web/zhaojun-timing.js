@@ -10,6 +10,7 @@ export const iceDuration=spells.map(s=>s.clip/1000)
 export const iceSight=ice.outerRadius/1000,iceBurstRadius=burst.radius/1000
 export const prisonWarning=prison.delay/1000
 export const winterDelay=winter.delay/1000,winterDuration=(winter.delay+winter.active)/1000
+export const winterScan=winter.scan/1000
 export const winterInterval=winter.interval/1000,winterPulses=winter.active/winter.interval
 
 // Spell3 is a long channel clip. Its ordinary action plays only the

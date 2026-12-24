@@ -1,0 +1,69 @@
+import {areaLanding,shape as skillShape} from './aim.js'
+import {excaliburLanding} from './arthur.js'
+import {leapArea,leapBack} from './dian-wei.js'
+import {sweepPoint} from './dash-sweep.js'
+import {tremorPoint} from './lian-po.js'
+import {ramTravel,tremorStart,tremorTravel} from './lian-po-timing.js'
+import {tickRate} from './match-clock.js'
+import {dashLanding,open} from './nav.js'
+import {approachDelay,approachDuration,vaultReach,leapPoint,vaultDuration} from './wukong.js'
+import {chase,cloudProgress} from './ying-timing.js'
+
+// During a wall crossing the simulation can jump from one bank to the
+// other. A defense only sees the positions occupied on simulation ticks.
+function sample(duration,point){
+  const steps=[]
+  for(let i=1;i/tickRate<duration-1e-8;i++)steps.push(point(i/tickRate))
+  return steps
+}
+
+function vaultSteps(u,v,path){
+  const start=approachDelay+approachDuration*path.approach/vaultReach
+  const leap={...path.contact,v,start}
+  return sample(start+(path.victim?vaultDuration:0),t=>{
+    if(t<=approachDelay)return u
+    if(t>=start)return leapPoint(leap,t)
+    return dashLanding(u,v,(t-approachDelay)*vaultReach/approachDuration)
+  })
+}
+
+// Read the same aim snapshot the player sees. Never search for a
+// new target here, especially on a vault that can intercept a hidden unit.
+export function skillPath(g){
+  const {player:u,input}=g
+  const {shape,preview,castTarget:target,dashPath:path}=input
+  if(!preview||!shape||input.cancel||input.castError||input.skillIndicator?.approach!=null)return
+  const id=u.hero.id
+  const ultimate=shape===skillShape(u.hero,2)
+  if(!path&&!shape.snap&&!(ultimate&&target&&(id===166||id===129||id===174)))return
+  // Cloudchaser rebuilds its shape as the charge grows.
+  const slot=ultimate?2:shape===skillShape(u.hero,0)?0:1
+  if(!u.ranks[slot]||!g.canRecast(u,slot)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
+  if(path){
+    const {end}=path
+    if(id===167)return {end,steps:vaultSteps(u,preview,path)}
+    if(id===105||id===538&&slot===1){
+      const duration=id===105?ramTravel:chase.travel
+      const sweep={wave:{p:u,start:0},to:end,duration,progress:id===538?cloudProgress:null}
+      return {end,steps:sample(duration,t=>sweepPoint(sweep,t))}
+    }
+    if(path.steps)return {end,steps:path.steps}
+    const turn=path.sweep?.origin||path.mid
+    return {via:turn?[turn]:[],end,returns:id===538&&slot===2}
+  }
+  // Tremor Smash can be steered after the first landing. Lu Bu is
+  // untargetable in flight, so only his destination is exposed.
+  if(shape.snap){
+    const end=areaLanding(u,shape,preview)
+    if(id===123)return {end,airborne:true}
+    const leap={origin:u,goal:end,start:0}
+    return {end,steps:sample(tremorStart+tremorTravel,t=>tremorPoint(leap,t)).filter(p=>open(p.x,p.y))}
+  }
+  if(!g.canFocus(target))return
+  if(id===166)return {end:excaliburLanding(u,target)}
+  if(id===129){
+    const {dir,end}=leapArea(u,target)
+    return {via:[leapBack(u,dir)],end}
+  }
+  if(id===174)return {end:{x:target.x,y:target.y},returns:true}
+}

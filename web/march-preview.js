@@ -1,0 +1,70 @@
+import {dist} from './kits.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {laneRadius,vanguardSpeed,marchSpeed,moveMinion,releaseShot} from './waves.js'
+import {flightSpeed,projectFlight} from './shadow.js'
+import {flee} from './ground-motion.js'
+import {brush} from './vision.js'
+import {insideFountain} from './fountain.js'
+
+const dt=1/tickRate
+
+// Freeze vision at the start of the forecast. Even for an incoming
+// enemy wave, only use actors known to the viewer. Never query enemy
+// vision sources to decide whether a hidden ally will draw the wave.
+function hiddenAlly(g,h,team){
+  if(h.team!==team||!h.hero||h.revealed>g.time)return false
+  if(!(h.hiddenUntil>g.time||h.traceUntil>g.time||brush(h)&&!(h.exposed>g.time)))return false
+  return !insideFountain(h,1-team)&&!g.defenses.some(d=>d.team!==team&&d.hp&&dist(d,h)<=d.range)
+}
+
+// Advance a group together in spawn order so every troop in a wave
+// encounters the same moving opposition. No attacks, rolls or hit
+// callbacks run. Only the copies can pop waypoints or release a windup.
+export function marchPreview(g,subjects,team,ticks){
+  const copies=new Map(),originals=new Map(),targets=[[],[]]
+  const seconds=ticks*dt
+  let opposition=false
+  for(const actor of g.units){
+    if(!actor.hp||actor.buff||actor.team>1)continue
+    const troop=actor.kind==='minion'
+    const reach=laneRadius+(troop?(actor.flight?flightSpeed:vanguardSpeed)*seconds:0)
+    if(!subjects.some(m=>dist(m,actor)<=reach+(m.flight?flightSpeed:vanguardSpeed)*seconds))continue
+    if(actor.team!==team&&g.concealed(actor,team))continue
+    if(!troop&&!actor.hero&&g.locked(actor))continue
+    if(hiddenAlly(g,actor,team))continue
+    const body=troop?{...actor,route:actor.route?.slice()}:actor
+    copies.set(actor,body)
+    originals.set(body,actor)
+    targets[1-actor.team].push(body)
+    if(troop&&actor.team!==subjects[0].team)opposition=true
+  }
+  const moving=[]
+  for(const [actor,m] of copies){
+    if(m.kind!=='minion'||!opposition&&!subjects.includes(actor))continue
+    if(m.retaliation&&!copies.has(m.retaliation.attacker))m.retaliation=null
+    if(m.windup){
+      const target=copies.get(m.windup.v)
+      m.windup=target?{...m.windup,u:m,v:target}:null
+    }
+    moving.push(m)
+  }
+  const scene={walk:g.walk,walkTo:g.walkTo,walkSpeed:g.walkSpeed,target:g.target,
+    laneEnemies:team=>targets[team],locked:()=>false,concealed:()=>false,
+    pulseFields:[],attack:(m,v)=>{m.opponent=originals.get(v)}}
+  function step(i){
+    scene.time=advanceTime(g.time,i*dt)
+    for(const m of moving){
+      m.opponent=null
+      if(m.windup){
+        releaseShot(scene,m.windup,dt)
+        if(m.windup){m.opponent=originals.get(m.windup.v);continue}
+      }
+      if(m.flight){projectFlight(m,g.defenses,dt);continue}
+      if(m.squad)m.speed=marchSpeed(m.lane,scene.time)
+      if(m.fearUntil>scene.time)flee(scene,m,dt)
+      if(m.stun>scene.time)continue
+      moveMinion(scene,m,dt)
+    }
+  }
+  return {copies,step}
+}

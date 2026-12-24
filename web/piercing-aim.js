@@ -1,0 +1,194 @@
+import {motionPlan,motionHits,interceptAim} from './piercing-motion.js'
+import {shape} from './aim.js'
+import {flashLanding,flashTurn} from './common.js'
+import {dist} from './kits.js'
+import {drawing} from './flash-windup.js'
+import {turn,facing,windows,contains,margin} from './aim-windows.js'
+import {coversStrike,piercingTargets,strikeRange} from './strike-shapes.js'
+import {impactTime} from './match-clock.js'
+import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
+import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
+import {oakRate,oakDamage} from './consort-yu.js'
+import {dajiDamage} from './daji.js'
+
+export const piercingSkill=(u,i)=>i===0&&(u.hero.id===109||u.hero.id===174)
+
+function timing(g,u,draw){
+  if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
+    release:(draw?.release??g.time+oakRelease/oakRate(u,g.time))+oakPath.delay}
+  return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??g.time+dajiRelease(0)}
+}
+
+const along=(origin,v,e)=>(e.x-origin.x)*v.x+(e.y-origin.y)*v.y
+const arrival=(t,shot,d)=>impactTime(t,shot.release-t+Math.max(0,d-shot.front)/shot.speed)
+const recalled=(e,t,at)=>e.recall>t&&e.recall<at-1e-8
+
+// The child bolt and the wave can touch a unit immediately at spawn.
+// A blocked Oak Bolt contact still reduces the next hit. An enemy that
+// has already recalled will no longer be there to weaken the bolt.
+export function piercingTrace(g,u,origin,v,hidden,draw,trails){
+  const shot=timing(g,u,draw),oak=shot.area===oakLane
+  const damage=draw?.damage??draw?.power??(oak?oakDamage(u.ranks[0]-1,u.bonus?.attack||0):dajiDamage(u,0))
+  const result=[]
+  let count=0
+  const plan=g.settings.leadAim&&u===g.player&&motionPlan(g,u,origin,shot,hidden)
+  const hits=plan?motionHits(plan,v,trails):piercingTargets(g,u,origin,v,shot.area,null,oak)
+  for(const hit of hits){
+    const e=plan?hit.target:hit
+    if(!plan&&hidden(e))continue
+    const at=plan?hit.at:arrival(g.time,shot,along(origin,v,e))
+    const scale=oak?oakScale(count):1
+    const recalling=recalled(e,g.time,at)
+    result.push({target:e,at,scale,recalling,power:damage*scale,magic:!oak})
+    if(!recalling)count++
+  }
+  if(!oak&&!plan)result.sort((a,b)=>a.at-b.at)
+  return result
+}
+
+function pendingShot(g,u){
+  return u.hero.id===174?u.oak:g.dajiShots.find(p=>drawing(p,u))
+}
+
+// Flash and the shot share an axis. Offset both ends of every sweep
+// by the blink distance, so comparing angles from the original position
+// also moves the muzzle. Keep the actual release and child bolt delay.
+export function piercingFlash(g,u,target,direct,locked){
+  const draw=pendingShot(g,u)
+  if(!draw)return direct
+  const landing=flashLanding(u,direct)
+  if(!landing)return direct
+  const d=dist(u,landing),shot=timing(g,u,draw)
+  const {lo,hi,width}=shot.area
+  shot.area={lo:lo+d,hi:hi+d,width}
+  shot.front+=d
+  const group=g.settings.groupAim&&!locked
+  const plan=motionPlan(g,u,u,shot,e=>!shot.oak&&!e.hero||g.concealed(e,u.team))
+  if(!plan)return direct
+  return interceptAim(plan,target,direct,group,v=>flashTurn(u,landing,v))
+}
+
+export function piercingPreview(g,blink,hidden){
+  const u=g.player,i=g.input
+  if(!piercingSkill(u,0)||!u.hp||g.replay||g.winner!=null)return
+  const oak=u.hero.id===174
+  const draw=pendingShot(g,u)
+  const origin=blink?.origin||u
+  const v=blink?.v||(draw?(oak?draw.v:{x:draw.dx,y:draw.dy}):
+    !i.cancel&&!i.castError&&i.shape===shape(u.hero,0)&&i.preview)
+  if(!v)return
+  const trails=[]
+  return {origin,v,draw,contacts:piercingTrace(g,u,origin,v,hidden,draw,trails),trails}
+}
+
+// The projected order can change without either unit leaving the strip.
+// Split at a tie only if both are in the box. A soldier passing another
+// soldier has no effect on the power delivered to a hero.
+function orderCuts(cuts,origin,a,b){
+  const x=b.x-a.x,y=b.y-a.y
+  if(!x&&!y)return
+  const angle=Math.atan2(x,-y)
+  for(const theta of [angle,angle+Math.PI]){
+    const v=facing(theta)
+    if(!coversStrike(oakLane,origin,v,a)||!coversStrike(oakLane,origin,v,b))continue
+    cuts.push((theta+turn-margin)%turn,(theta+turn+margin)%turn)
+  }
+}
+
+// Do not rely on a rounding error in a projected tie to preserve
+// power. Count any later unit that could move ahead within the margin.
+// Exactly coincident units always retain their simulation order.
+const tieBand=Math.sin(margin)
+function blockers(line,n){
+  const {c,d}=line[n]
+  let count=n
+  for(let j=n+1;j<line.length&&count<4;j++){
+    const later=line[j],p=later.c.p
+    const gap=Math.hypot(p.x-c.p.x,p.y-c.p.y)
+    if(gap&&later.d-d<=gap*tieBand+1e-8)count++
+  }
+  return count
+}
+
+function better(a,b){
+  return a.heroes-b.heroes||a.focus-b.focus||a.total-b.total
+}
+
+export function tapPiercing(g,u,target,original,locked){
+  const group=g.settings.groupAim&&!locked
+  if(g.settings.leadAim){
+    const plan=motionPlan(g,u,u,timing(g,u),e=>g.concealed(e,u.team),group?null:target)
+    if(plan)return interceptAim(plan,target,original,group)
+  }
+  return group?piercingAim(g,u,target,original):undefined
+}
+
+export function piercingAim(g,u,target,original,predict){
+  const shot=timing(g,u),area=shot.area,oak=area===oakLane,t=g.time
+  const radius=strikeRange(area)+1e-8
+  const contacts=[],cuts=[]
+  let primary
+  for(const e of g.enemies(u,radius+(predict?9:0))){
+    if(e.kind==='tower'||e.kind==='base'||!oak&&!e.hero||g.concealed(e,u.team))continue
+    const p=predict&&e.hero?predict(e):e
+    if(Math.hypot(p.x-u.x,p.y-u.y)>radius)continue
+    const c={e,p}
+    if(e===target)primary=c
+    contacts.push(c)
+  }
+  if(!primary||contacts.length<2||!coversStrike(area,u,original,primary.p))return
+
+  // Compare centered shots against generous blocker bounds and inset
+  // hero bounds. Avoid a turn that relies on grazing a minion's edge.
+  for(const [i,c] of contacts.entries()){
+    if(c.e.hero)c.hit=windows(cuts,area,u,c.p)
+    if(!oak)continue
+    c.block=windows(cuts,area,u,c.p,-margin)
+    for(let j=0;j<i;j++){
+      const other=contacts[j]
+      if(c.e.hero||other.e.hero)orderCuts(cuts,u,c.p,other.p)
+    }
+  }
+  const stopped=predict&&coversStrike(area,u,original,target)&&windows(cuts,area,u,target)
+  function score(v,angle){
+    const line=[]
+    for(const c of contacts){
+      if(angle==null?!coversStrike(area,u,v,c.p):!contains(oak?c.block:c.hit,angle))continue
+      const d=along(u,v,c.p),at=arrival(t,shot,d)
+      if(!recalled(c.e,t,at))line.push({c,d,at})
+    }
+    if(oak)line.sort((a,b)=>a.d-b.d)
+    let focus=0,heroes=0,total=0
+    for(const [n,{c,at}] of line.entries()){
+      const e=c.e
+      if(!e.hero||angle!=null&&!contains(c.hit,angle)||e.shroud>at||e.invulnerable>at||oak&&e.immune>at)continue
+      const value=oak?Math.round(100*oakScale(angle==null?n:blockers(line,n))):100
+      if(c===primary)focus=value
+      heroes++
+      total+=value
+    }
+    return {focus,heroes,total}
+  }
+  let best=score(original),result,room=0,alignment=-Infinity
+  // Keep the original power on the selected hero as a floor. Among
+  // legal shots, never trade away a second hero for a clearer first hit.
+  const minimum=best.focus
+  if(!minimum)return
+  cuts.sort((a,b)=>a-b)
+  for(let i=0;i<cuts.length;i++){
+    const width=(cuts[i+1]??cuts[0]+turn)-cuts[i]
+    if(width<1e-8)continue
+    const angle=(cuts[i]+width/2)%turn
+    if(!contains(primary.hit,angle)||stopped&&!contains(stopped,angle))continue
+    const v=facing(angle),rank=score(v,angle),gain=better(rank,best)
+    if(rank.focus<minimum)continue
+    const dot=v.x*original.x+v.y*original.y
+    if(gain>0||result&&!gain&&(width>room+1e-8||Math.abs(width-room)<1e-8&&dot>alignment)){
+      best=rank
+      result=v
+      room=width
+      alignment=dot
+    }
+  }
+  return result
+}

@@ -19,10 +19,16 @@ function contains(points,x,y){
   return inside
 }
 
+// Both camps keep their PVP_16 boundaries after the opening protection ends.
+export function jungleArea(team,p){
+  const zones=jungleZones[team]
+  if(contains(zones[0],p.x,p.y))return 'Azure'
+  if(contains(zones[1],p.x,p.y))return 'Crimson'
+}
+
 // The penalty belongs to the attacking hero, independent of Smite or
 // equipment. Read the position at impact, even for delayed damage.
 export function invading(u,t){
   if(!u.hero||!jungleProtected(t))return false
-  const zones=jungleZones[1-u.team]
-  return contains(zones[0],u.x,u.y)||contains(zones[1],u.x,u.y)
+  return !!jungleArea(1-u.team,u)
 }

@@ -6,6 +6,7 @@ import {healthSegments,status,controlProgress,protectionFrame,threatIcon} from '
 import {attributeState} from '../web/attribute-hud.js'
 import {passiveXP} from '../web/skill-order.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {monsterSmite} from '../web/objective-smite.js'
 import {fieldPlayback} from '../web/field-playback.js'
 
 function recording(id){
@@ -213,4 +214,45 @@ test('XP replay stores a new rate when the leader changes and seeks in both dire
   delete xp[1].xpBonus
   seek(30.5,1)
   assert.ok(Math.abs(game.player.xp-.95)<1e-7)
+})
+
+test('ally Smite replays keep the live threshold through a penalty, control, cooldown and rewind',()=>{
+  const g=recording(166),b=g.bosses[0],j=g.heroes.find(u=>!u.team&&u.common==='smite')
+  Object.assign(b,{hp:1601})
+  Object.assign(j,{x:b.x-5,y:b.y,level:1,jungle:true})
+  at(g,241)
+  b.hp=1600
+  at(g,241.1)
+  at(g,241.2)
+  j.primalUntil=331
+  at(g,242)
+  j.stun=243
+  at(g,242.5)
+  at(g,243)
+  j.commonReady=273
+  at(g,244)
+  const {game,seek,track}=replay(g)
+  const rows=track.actors.find(a=>a.slot===g.units.indexOf(b)).changes.replaySmite
+  assert.deepEqual(rows.filter((_,i)=>!(i%2)),[241,241.1,242,242.5,243,244])
+  for(const [t,damage,lethal] of [[244],[241.1,1600,true],[241,1600,false],[242.5],[243,640,false],[242,640,false],[0]]){
+    seek(t,5)
+    assert.deepEqual(monsterSmite(game,game.bosses[0]),damage?{ally:true,damage,lethal}:null)
+  }
+})
+
+test('personal Smite never invents a replay marker outside the original team sight or while on cooldown',()=>{
+  const g=recording(538),p=g.player,c=g.camps[0]
+  Object.assign(c,{hp:1300,max:6000})
+  at(g,32)
+  Object.assign(p,{x:c.x+10,y:c.y})
+  at(g,33)
+  p.x=c.x+4
+  at(g,34)
+  p.commonReady=65
+  at(g,35)
+  const {game,seek}=replay(g)
+  for(const [t,lethal] of [[34,true],[33,false],[32],[35],[34,true]]){
+    seek(t,1)
+    assert.deepEqual(monsterSmite(game,game.camps[0]),lethal==null?null:{ally:false,damage:1500,lethal})
+  }
 })

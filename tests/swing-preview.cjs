@@ -1,0 +1,119 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+
+async function check(browser,width,height){
+  const touch=width<1000,canvas=width===568
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch})
+  const errors=[]
+  p.setDefaultTimeout(12000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const press=s=>touch?p.tap(s):p.click(s)
+  const capture=name=>process.env.CAPTURE?p.screenshot({path:'.work/sweep-'+name+width+'.jpg'}):null
+  if(!canvas)await require('./watch-actor.cjs')(p)
+  await p.addInitScript(canvas=>{
+    if(canvas){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type.startsWith('webgl')?null:get.call(this,type,...args)
+      }
+    }
+    const ctx=CanvasRenderingContext2D.prototype,{fillText,drawImage,clearRect}=ctx
+    ctx.clearRect=function(...args){
+      if(this.canvas===window.labels)window.warning=null
+      if(this.canvas===window.floorLayer)window.strip=null
+      return clearRect.apply(this,args)
+    }
+    ctx.fillText=function(text,...args){
+      if(/^Reflect · /.test(text)){window.warning=text;window.labels=this.canvas}
+      return fillText.call(this,text,...args)
+    }
+    ctx.drawImage=function(image,...args){
+      if(image.src?.endsWith('/aim-line.png')){
+        window.strip=args
+        window.floorLayer=this.canvas
+      }
+      return drawImage.call(this,image,...args)
+    }
+  },canvas)
+  try{
+    await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await press('#play')
+    await press('.roster button:has-text("Wukong")')
+    await p.evaluate(async()=>{
+      const {Match}=await import('./game.js')
+      const {startCountersiege}=await import('./countersiege.js')
+      const tick=Match.prototype.tick
+      Match.prototype.tick=function(){
+        if(window.game)return
+        window.game=this
+        this.bot=this.defend=()=>{}
+        this.wave=Infinity
+        window.step=()=>tick.call(this,1/30)
+        this.time=120
+        const [v,other]=this.heroes.slice(5).filter(e=>![117,152,105].includes(e.hero.id))
+        window.u=Object.assign(this.player,{x:50,y:50,empowered:125,critCharge:0})
+        window.foe=Object.assign(v,{x:56,y:50,revealed:130})
+        window.wearer=Object.assign(other,{x:56,y:51.45,revealed:130})
+        this.lockHero(v)
+        startCountersiege(this,other)
+        window.rings=()=>world.children.filter(m=>m.visible&&m.name==='Melee target')
+        window.area=()=>world.children.find(m=>m.visible&&m.name==='Cast area line0')
+      }
+    })
+    await press('.confirm button')
+    await p.waitForFunction(()=>window.game&&window.warning?.endsWith('HP · Swing'))
+    const amount=await p.evaluate(()=>parseInt(warning.split('~')[1]))
+    const cdp=touch&&!process.env.WEBKIT&&await p.context().newCDPSession(p)
+    if(touch){
+      const box=await p.locator('#attack').boundingBox()
+      const x=box.x+box.width/2,y=box.y+box.height/2
+      if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]})
+      else{
+        await p.mouse.move(x,y)
+        await p.mouse.down()
+      }
+      await p.waitForFunction(()=>game.input.attack)
+    }else{
+      await p.keyboard.down('Control')
+      await p.waitForFunction(()=>game.input.movePreview?.target===foe)
+    }
+    if(canvas)await p.waitForFunction(()=>window.strip?.length)
+    else await p.waitForFunction(()=>area()&&rings().length===1&&rings()[0].position.z===wearer.y)
+    await capture('aim')
+    await p.evaluate(()=>wearer.y=55)
+    await p.waitForFunction(()=>!window.warning)
+    if(!canvas)await p.waitForFunction(()=>!rings().length)
+    await p.evaluate(()=>wearer.y=51.45)
+    if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    else if(touch)await p.mouse.up()
+    else await p.keyboard.up('Control')
+    await p.waitForFunction(()=>!game.input.movePreview&&window.warning?.endsWith('HP · Swing'))
+    if(canvas)await p.waitForFunction(()=>!window.strip)
+    else await p.waitForFunction(()=>!area())
+    await p.evaluate(()=>{wearer.revealed=0;wearer.hiddenUntil=130})
+    await p.waitForFunction(()=>!window.warning)
+    if(!canvas)await p.waitForFunction(()=>!rings().length)
+    await p.evaluate(()=>{wearer.revealed=130;wearer.hiddenUntil=0})
+    await p.waitForFunction(()=>window.warning?.endsWith('HP · Swing'))
+    const loss=await p.evaluate(()=>{
+      const before=u.hp
+      game.attack(u,foe)
+      for(let n=0;n<18;n++)step()
+      return Math.round(before-u.hp)
+    })
+    assert.equal(loss,amount)
+    assert.deepEqual(errors,[])
+    console.log(width,height,canvas?'Canvas':'WebGL','staff landing, extra target, stealth and reflection OK')
+  }catch(error){
+    await capture('error')
+    throw error
+  }finally{await p.close()}
+}
+
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const size of [[1280,720],[568,320],[320,568],[844,390]])await check(browser,...size)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

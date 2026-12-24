@@ -122,7 +122,7 @@ test('rewind preserves the cast team, ground origin, moving shield and post-dama
   }
 })
 
-test('formation waits for the visible warning, then rechecks the three-unit field for every hit',()=>{
+test('formation catches a late entrant at the next 250 ms scan and respects the 400 ms repeat delay',()=>{
   const g=new Match(heroes.find(h=>h.id===110)),u=g.player,e=g.heroes[5]
   g.wave=Infinity;g.bot=g.defend=()=>{}
   Object.assign(u,{x:40,y:48,ranks:[1,1,1]})
@@ -137,8 +137,10 @@ test('formation waits for the visible warning, then rechecks the three-unit fiel
     if(e.hp<hp)hits.push(i)
     if(i===24)assert.ok(!(e.featherSlow>g.time))
   }
-  assert.deepEqual(hits,[39,54,69,84])
-  assert.equal(e.max-e.hp,600)
+  // The first check missed. The second is at 1.05 seconds, rounded
+  // up to tick 32. Each later check of this victim skips one scan.
+  assert.deepEqual(hits,[32,47,62,77,92])
+  assert.equal(e.max-e.hp,750)
 })
 
 test('Golden Winged Blessing strikes once at the four-unit boundary',()=>{

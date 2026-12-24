@@ -259,3 +259,70 @@ test('Practice pays for Boots on the exact step and preserves income after large
     assert.equal(p.gold,20003)
   }
 })
+
+test('action totals count empowered swings, criticals and mixed damage after shields and overkill',()=>{
+  const {g,p,e}=setup(heroes[0],heroes[1])
+  e.shield=120
+  const shot={u:p,valiant:true}
+  g.hurt(p,e,100,false,true,false,undefined,true,shot)
+  assert.equal(g.practice.combo,null)
+  g.hurt(p,e,200,false,true,false,undefined,true,shot)
+  g.hurt(p,e,120,true,false,true,p.hero.skills[0][0])
+  const swing=g.practice.combo.actions.get(p.hero.skills[0][0])
+  assert.equal(swing.hits,2)
+  assert.equal(swing.crits,1)
+  assert.ok(swing.split[1]>0)
+  assert.equal(swing.split[2],180)
+  const hp=e.hp
+  g.hurt(p,e,1e6,false,true,false,'Execute')
+  const c=g.practice.combo
+  assert.equal(c.actions.size,2)
+  assert.equal(c.actions.get('Execute').total,hp)
+  assert.equal(swing.total+hp,c.total)
+  assert.equal(c.total,e.max)
+})
+
+test('practice keeps shield-only hits, partial hits and invincibility separate from combo damage',()=>{
+  const {g,p,e}=setup()
+  e.shield=250
+  g.hurt(p,e,200,false,true,false,'Execute')
+  assert.equal(g.practice.combo,null)
+  const log=g.practice.recentHits
+  assert.equal(log.length,1)
+  assert.deepEqual(log[0].layers,{shield:200})
+  assert.equal(log[0].hp,0)
+  assert.ok(log[0].dealt)
+  g.hurt(p,e,150,false,true)
+  assert.equal(log[1].hp,100)
+  assert.deepEqual(log[1].layers,{shield:50})
+  assert.equal(g.practice.combo.hits,1)
+  practiceCommand(g,p,'guard')
+  g.hurt(e,p,100,false,true)
+  assert.equal(log[2].result,'guard')
+  assert.equal(log[2].dealt,false)
+  assert.equal(log[2].from,e.hero.id)
+  assert.equal(log[2].to,p.hero.id)
+  assert.ok(!g.protectionLog?.length)
+  assert.equal(p.damage,100)
+  practiceCommand(g,p,'resetDamage')
+  assert.equal(g.practice.recentHits.length,0)
+  assert.equal(p.damage,100)
+})
+
+test('practice keeps only the last 30 visible hero contacts, independently of the float text setting',()=>{
+  const {g,p,e}=setup()
+  g.settings.numbers=false
+  e.shield=600
+  for(let i=1;i<=31;i++)g.hurt(p,e,i,false,true)
+  const log=g.practice.recentHits
+  assert.equal(log.length,30)
+  assert.equal(log[0].layers.shield,2)
+  assert.equal(log.at(-1).layers.shield,31)
+  e.hiddenUntil=10
+  assert.ok(g.concealed(e,p.team))
+  g.hurt(p,e,32,false,true)
+  g.hurt(e,p,40,false,true)
+  g.hurt(p,g.add(1,'minion',p,500,10,1),45,false,true)
+  assert.equal(log.at(-1).layers.shield,31)
+  assert.equal(g.practice.combo,null)
+})

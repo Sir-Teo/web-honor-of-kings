@@ -1,13 +1,15 @@
+import {healingForecast} from './recovery.js'
 import {catchUpPercent,withCatchUp} from './experience.js'
 import {attributeState} from './attribute-hud.js'
 import {protectionFrame,status,threatIcon} from './health.js'
 import {shieldTotal,bloodlineBonus} from './kits.js'
 import {passiveXP} from './skill-order.js'
-import {brushStatus} from './vision.js'
+import {monsterSmite} from './objective-smite.js'
+import {coverStatus} from './vision.js'
 
 // Save status changes at the combat tick even when a stationary unit
 // needs no position sample. Several skills mutate an existing mark in place.
-export function watchBar(g,u,cache,channel){
+export function watchBar(g,u,cache,channel,sight,healing){
   const {record}=cache,t=g.time
   const {dagger,mark,flux}=u
   if(cache.dagger!==dagger||cache.triggered!==dagger?.triggered){
@@ -25,6 +27,13 @@ export function watchBar(g,u,cache,channel){
     cache.flux=flux
     cache.fluxDamage=flux?.damage
     channel(record,'flux',flux?{until:flux.until,damage:flux.damage??0,rate:flux.rate}:null,t)
+  }
+  if(u.buff){
+    const marker=monsterSmite(g,u,sight),last=cache.smite
+    if(marker?.damage!==last?.damage||marker?.lethal!==last?.lethal||marker?.ally!==last?.ally){
+      cache.smite=marker
+      channel(record,'replaySmite',marker,t)
+    }
   }
   if(!u.hero&&(u.buff||u.kind==='minion')){
     const threat=threatIcon(u,g.player,t)
@@ -44,7 +53,7 @@ export function watchBar(g,u,cache,channel){
     channel(record,'replayAttribute',state?{...state,start:t}:null,t)
   }
   if(!u.hero)return
-  const cover=brushStatus(g,u)
+  const cover=coverStatus(g,u)
   if(cache.cover!==cover){
     cache.cover=cover
     channel(record,'replayCover',cover,t)
@@ -55,6 +64,15 @@ export function watchBar(g,u,cache,channel){
   if(bonus!==(cache.bloodline??0)){
     cache.bloodline=bonus
     channel(record,'replayBloodline',bonus,t)
+  }
+  // Preserve the forecast at the live fractional HP and gear tier.
+  // Never serialize a queued function or its collector into the replay.
+  if(healing||u.healPlans?.length||u.traceUntil>t||u.flux?.until>t||cache.pending!=null){
+    const pending=healing?.hp??healingForecast(u,t)?.hp??null
+    if(pending!==cache.pending){
+      channel(record,'replayPending',pending,t)
+      cache.pending=pending
+    }
   }
   const active=!!(shieldTotal(u,t)||u.veil)
   if(active!==cache.shielded){

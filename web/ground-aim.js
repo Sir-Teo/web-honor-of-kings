@@ -1,3 +1,4 @@
+import {canSweep} from './swing-preview.js'
 import {sweepShape,sweepOrigin} from './ying-timing.js'
 import {aimStyle} from './assets/aim-style.js'
 import {clawShape,ahead} from './mech-timing.js'
@@ -6,7 +7,7 @@ import {canUseCommon,flashLanding} from './common.js'
 import {leapArea} from './dian-wei.js'
 import {leapDepth,leapWidth} from './dian-motion.js'
 import {paintIndicator} from './indicator-blend.js'
-import {iceBurstRadius} from './zhaojun.js'
+import {iceBurstRadius,willBurst} from './zhaojun.js'
 import {lockRange} from './targeting.js'
 import {rangeLayer} from './range-layer.js'
 import {precisionArt,paintGuide} from './precision-art.js'
@@ -47,7 +48,7 @@ export function castAreas(g,displayPoint=u=>u){
   if(spec.kind!=='area')return
   const zones=[]
   const add=(point,radius,opacity=.8)=>zones.push({name:'zone',point,radius,angle:0,opacity})
-  if(u.hero.id===152&&spec===shape(u.hero,2)&&u.shield>0)add(displayPoint(u),iceBurstRadius,.48)
+  if(u.hero.id===152&&spec===shape(u.hero,2)&&willBurst(u,g.time))add(displayPoint(u),iceBurstRadius,.48)
   // Orient the strike from the chosen target even on a short drag.
   let point
   if(target&&spec===shape(u.hero,2)){
@@ -79,7 +80,7 @@ export async function groundAim(scene,tex,active,game,disposed){
   const {player}=game
   const sprites={},meshes={},layers=[]
   const names=['zone']
-  if(player.hero.id===129||player.hero.id===114)names.push('line')
+  if(canSweep(player))names.push('line')
   if(player.hero.id===538)names.push('sector120')
   if(active.some(h=>h.id===123))names.push('sector200')
   async function load(name){

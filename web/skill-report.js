@@ -4,6 +4,9 @@ import {skillImage} from './heroes.js'
 import {equippedSpell} from './common.js'
 import {teamGold} from './economy.js'
 import {shareStatus} from './team-messages.js'
+import {actives} from './item-skills.js'
+import {items,indexOf} from './equipment.js'
+import {roamReadyAt} from './roaming.js'
 import {nextGearReport} from './gear-report.js'
 
 // Use the same clock as the live buttons. A recast remains available
@@ -36,6 +39,15 @@ export function skillReport(g,key){
     image='assets/skills/common-'+u.common+'.png'
     end=u.commonReady
     if(u.teleport)state='Channeling'
+  }else if(key==='n'||key==='y'){
+    const roam=key==='y'
+    const id=roam?u.roam?.id:u.activeItem
+    const skill=roam?u.roam?.skill:actives[id]
+    if(!skill)return
+    name=skill.name
+    image=items[indexOf(id)].icon
+    end=roam?roamReadyAt(g,u):u[skill.ready]
+    if(roam&&name==='Starburst'&&!secondsLeft(end,t))state='Ready ×'+(u.stars??2)
   }else if(key==='h'){
     name='Recovery'
     image='assets/skills/recovery.png'

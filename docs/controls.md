@@ -105,9 +105,9 @@ Both renderers use the full and forward meshes from `Auto_attack_01A_LOD3` and `
 
 WebGL samples across each pixel four times to smooth thin edges on small screens. Canvas projects the meshes onto reusable surfaces and approximates the shader’s blend using source-over and additive passes.
 
-**Ctrl + right-click** on the field or either map orders an attack-move. The hero pauses to attack visible enemies and exposed structures in basic attack range, then resumes the route when the way is clear. A locked target in range takes priority. The hero leaves neutral monsters alone unless they are already attacking you. Hold **Ctrl + Shift** while right-clicking to queue an attack-move after your current stop. Amber marks attack-move segments and cyan marks ordinary walks.
+**Ctrl + right-click** on the field or either map orders an attack-move. The hero pauses to attack visible enemies and exposed structures in basic attack range, then resumes the route when the way is clear. A locked target in range takes priority if your next basic attack can hurt it. The hero leaves neutral monsters alone unless they are already attacking you. Hold **Ctrl + Shift** while right-clicking to queue an attack-move after your current stop. Amber marks attack-move segments and cyan marks ordinary walks.
 
-Right-click the floating Healing Dew icon to walk directly to the flower. Shift + right-click queues the pickup location. Enemy targeting takes priority where icons overlap. Ctrl + right-click still aims at the terrain.
+Tap the floating Healing Dew icon to walk to the flower. Hold for more than 350 ms to check recovery and sharing, then lift without moving. A drag cancels the tap. On desktop, hover to inspect, then right-click the field or minimap icon to walk directly to the flower. Shift + right-click queues the pickup location. Enemy targeting takes priority where icons overlap. Ctrl + right-click still aims at the terrain.
 
 The APK’s two PVP_16 navigation files share the same ground mesh with 980 vertices and 1,131 triangles. The browser maps 111 metres onto 100 units. It clips the mesh at the map bounds and the upper-left Clash Lane bank to keep heroes on visible ground. This is a static projection. Dynamic obstacle cuts and alternate navigation layers are omitted.
 
@@ -115,7 +115,13 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 Right-click either map to walk. **M** opens the large map. **Shift + right-click** on a map or the field adds a stop. The large map shows the remaining count and marks the next stop with the largest circle. **Backspace** removes the last queued stop without interrupting the current walk or attack-move. **Esc** closes the map and keeps you moving. **X** stops the route. WASD takes over immediately.
 
-On touch, the minimap controls the camera and the large map sends team signals. Joystick, keyboard and mouse steering all slide along the same walls.
+Tap **+** or press **M**, then choose **Route**. Select **Walk** or **Attack-move**. Hold the map to preview the path, slide to adjust the destination and lift to start moving. Slide outside the map before lifting to cancel. You can also tap the opening lane badge, a visible Healing Dew flower or a friendly Vision Spirit. The small minimap still controls the camera.
+
+Turn on **Queue** to add several stops. Your hero starts moving as soon as you place the first stop. You can switch between Walk and Attack-move for each leg. **Undo** removes the last waiting stop. **Stop** cancels the route. **Done** closes the map and keeps the route. Reopening the map always starts on **Team signals**.
+
+Turn on **Avoid towers** to route new stops around enemy towers, the crystal and the spring. Red rings show their firing ranges. If a stop is inside a ring or no detour is available, the map shows a red cross and keeps your existing route. If you start inside a ring, your hero can move outward. The setting applies to each new leg, including right-clicks on the Route tab. Leaving the tab resets the switch and keeps the orders you already placed.
+
+With **Avoid towers** off, holding a destination highlights only the ranges the new path crosses. Travel time includes turns, the spring speed boundary and temporary movement bonuses. It assumes uninterrupted movement. Fighting, new items and other speed changes can alter arrival. Manual steering takes over immediately.
 
 The dashed route follows walkable terrain. A point within half a map unit of a walkable edge snaps to it. Deeper inside a wall, the game looks back toward the hero or previous stop. Heroes reach the marked point even for small corrections. Time left at a bend or ordinary queued stop carries into the next leg. A queued attack-move checks for enemies before stepping.
 
@@ -162,6 +168,8 @@ Open **Settings → Attack** in the lobby or pause menu. Select the question mar
 
 The two health choices break ties by distance and pick the nearest eligible unit when no enemy hero qualifies. Basic attacks can hit exposed structures. Only Liu Shan’s siege skills include them in automatic skill targeting. Skills skip invulnerable enemies. Direct skills favor heroes and keep their own target restrictions. A ground spell can aim at an enemy just inside the outer edge of its damage circle.
 
+**Auto basic attack** and attack-move skip enemies that are immune to your next strike. Garuda’s feathers still hurt Consort Yu during Protecting Winds, as do Wang Zhaojun’s icicles, Devara’s enhanced strike and Lu Bu’s enchanted basic attacks. With a locked or tapped target, idle follow-ups wait for immunity to end. Attack-move can engage a different enemy and keeps your lock. Tap or hold **Attack** yourself to start a swing early.
+
 A lock overrides the priority. A precise hero lock still guides skill taps with enemy portraits hidden. Drag a ground spell to choose a different spot. The dedicated minion and tower buttons keep their own filters. **Shift + Space** limits basic attacks to heroes.
 
 The regular and beginner settings panels in APK 12.1.1.10 both select **Lowest Health Percentage**. The browser uses it for new profiles and the former **Prefer heroes** default. It keeps existing percentage, absolute and nearest choices. The tie-breaker and fallback rules are browser decisions.
@@ -191,6 +199,8 @@ With **Not Fixed** or **Fix Visual Only**, a bar over open ground in the joystic
 A tap orders one basic attack if the enemy is in reach and your swing is ready or within its 150 ms buffer. **Auto basic attack** allows follow-up hits. If the enemy is too far away, the tap only locks them. Hold **Attack** to approach within your chase setting. On desktop, **L** cycles locks without ordering a swing.
 
 On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
+
+After securing a Shadow Vanguard, look for the gold outline and dashed minimap route. Hover over a lane or hold its button to preview the flight. Move off the button before releasing to cancel. Tap **Clash**, **Mid** or **Farm** or press **4**, **5** or **6** to launch. The small time under each lane estimates the flight to the first surviving defense. The larger timer counts down the time left to choose.
 
 Enemy portraits and **Cancel** stay in place when the portal opens or you earn a Shadow Vanguard summon. In portrait, the Cancel circle sits below kill announcements and assists so you can see where to release a skill. In landscape, the Teleport button or the three lane choices temporarily replace the signal buttons along the right edge.
 
@@ -262,13 +272,27 @@ On desktop, **Shift-click** to toggle a lock or press **X** to stop attacking an
 
 WebGL and Canvas mark the current target under its feet. Precision drags and locks take priority over ordinary attacks. A separate ring can show the minion or structure you attack while retaining a hero lock. While you hold Attack, the ring stays on the current victim through melee contact or the final hand release. Moving the cursor changes the next candidate. Choosing a filter that excludes the target, aiming a precision drag or losing vision can replace the marker immediately. A quick tap keeps its marker for 350 ms or through a longer windup. The 350 ms minimum and the conversion to battlefield scale are browser choices. The 14 APK presets cover heroes, minions, ordinary monsters, buff monsters, bosses, towers and crystals in both modes. The two texture masks were matched visually from the APK. The player, shield and spectator rings reuse the normal mask with browser-specific tints.
 
+Hold **Attack**, drag to aim a precise attack or hold **Ctrl** over the field to see where the next melee strike can hit. The range circle shows which primary targets you can reach. The strip or disk shows where the strike will land. Wukong’s enhanced staff and Kaizer’s lunge use the projected landing point. Once you start swinging, the guide keeps that facing while enemies can move in or out of the area.
+
+Smaller cyan rings mark visible secondary targets, including enemies in the path of Devara’s wave or a Legacy bounce. These are predictions, so moving targets may escape. The melee contact areas use the APK action data. The guide opacity, cyan tint and smaller ring size are browser choices.
+
 ## Common skills and movement
 
 Press **G** or tap the equipped spell to activate **Sprint**, **Frenzy** or **Purify**. The icon above the battlefield counts down the active effect while the button shows its cooldown. Sprint leaves a trail while walking. Hold its status icon or open Stats to see the current bonus. After five seconds without a hit, Sprint rises from 30% to 50%, Dark Tyrant rises from 10% to 15% and Divine Wind activates on the same tick. These bonuses apply before the movement speed curve. Reduced motion keeps the glow steady and stops Purify’s arcs from spinning.
 
+A blue countdown on **Purify** shows how long control would last without a cast. Hold the spell to see the current control effect. When you can move and cast freely, the preview lists up to two penalties you can clear and counts any others. After casting, inspect the Purify status icon to see what you cleared. Two pale arcs stay around your hero during the 1.5 seconds of control immunity. You can still take damage.
+
+A coral **!** warns that casting will detonate Sun Bin’s **Time Bomb** immediately. Hold to preview the estimated HP loss and see **Blast** over exposed teammates. The preview updates as they move. A hidden Sun Bin makes the damage estimate unavailable. The blast happens before immunity begins, so a fatal hit can still kill you. These warnings are browser aids.
+
 The browser uses the APK’s Chongci trail and Jinghua arc meshes, Sprint tint animation and Kuangbao material motion. It adapts the latter to move a flare on an APK particle plane. Scale, placement, fades and the choice of existing APK light textures are approximations.
 
-Hold **Execute**, **Stun** or **Intimidate** to see eligible visible targets. Execute marks lethal hits in red. Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
+Hold **Execute**, **Stun** or **Intimidate** to see nearby targets. Hidden enemies can still be hit. Execute marks lethal hits in red and shows [surviving HP or protection](equipment.md#execute-timing) on other targets.
+
+**Stun** shows the duration after resistance. A plus sign shows how much time you would add to an existing stun. Wait until it’s nearly over to chain the two. The button lights up green and reads **Stop** when you can interrupt Recall, Teleport, the lane portal, Angela’s unshielded beam or Luban’s barrage. Green labels identify the action. Shots already fired continue to travel. Blue labels show immunity.
+
+**Intimidate** gives you 20% damage reduction for four seconds. An amber spiral follows you while it lasts. Gold labels show enemies who would deal 25% less damage. A repeat hit within five seconds applies only 12.5%, even after Purify. A coral **25→12.5%** warns that casting now would replace a stronger penalty. If all visible targets would take the smaller penalty, the countdown shows when all of them will be eligible for full strength again.
+
+Hold **Disrupt** to see which nearby tower or crystal will be fortified or disabled and for how long. Repeating Disrupt on the same structure within 90 seconds adds one second.
 
 WebGL and Canvas use five meshes and two animation clips from the APK’s ZhanSha, Xuanyun and Ruohua resources. The browser adapts the size, rotation, opacity and material offsets, using APK light textures from other effects.
 
@@ -281,6 +305,14 @@ Flash travels up to four map units on open ground, the distance walked in one se
 **Settings → Skills → Flash direction** has three choices in the order stored in the 12.1.1.10 APK’s `FlashDir` control group. **Movement** follows the joystick or movement keys. **Hero facing** keeps the browser’s default. **Smart targeting** follows a visible locked hero or your targeting preference during a supported windup. It uses Hero facing otherwise. Explicit mouse aim or dragging overrides all three. On desktop, move the cursor off the field for a direction based on the setting and press **G**. On touch, tap Flash while steering.
 
 Try [Consort Yu’s Oak Bolt into Flash](https://news.17173.com/content/11252025/214605438.shtml). Aim across a lane, then drag Flash in a different direction while the bow is charging. The second preview shows the [redirected shot](https://m.hupu.com/bbs/34872536.html) from the reachable landing point. Releasing Flash preserves the charge time. Liu Shan’s Robo Smash previews its rectangle and targets from the landing point. Lu Bu’s Impaling Thrust shifts with Flash and keeps its original heading.
+
+With Angela, hold Flash during the first 0.2 seconds of **Scorching Barrage** or **Chaos Cinders** to see where the spell will go. The five fireballs keep their original focus distance. Flash changes the launch point and direction without restarting the windup. Drag Flash to choose the direction yourself.
+
+With **Lead moving targets** on, the preview stays visible until launch. Try **Step** in Practice and press Flash within five steps of casting.
+
+With **Lead moving targets** on, **Smart targeting** can turn Flash ahead of a running hero. This works during the windup of Angela’s two spells, Xiao Qiao’s **Blossoming Fan**, Daji’s **Soul Impact**, Consort Yu’s **Oak Bolt**, Hou Yi’s **Burning Sun Arrow** and Luban No.7’s **Shark Cannon**. The correction keeps the same Flash distance and stays on the original side of a wall. A manual drag still sets the angle.
+
+For Blossoming Fan, Soul Impact and Oak Bolt, turn on **Group aim on tap** to try to hit more heroes after Flash. Oak Bolt can also avoid a crossing soldier to keep more damage on the selected hero. A hero lock keeps the turn focused on one opponent. Try **Triangle** with **Strafe** in [Practice](setup.md#mid-lane-targets).
 
 The [S38 notes](https://bbs.4399.cn/thread-view-tid-47445439) list seven smart Flash heroes available here. The browser pairs them with Oak Bolt, Robo Smash, Xiao Qiao’s Blossoming Fan, Daji’s Soul Impact, Luban No.7’s Shark Cannon, Hou Yi’s Burning Sun Arrow and Angela’s Scorching Barrage and Chaos Cinders. Only unreleased shots turn. The individual skill assignments, redirection behavior, timing up to release or contact, and 16-unit search limit are reconstructions. The APK settings prefab verifies the menu choices, but does not give these combat rules.
 
@@ -354,6 +386,8 @@ All three joystick modes use the [Season 15 movement adjustment](https://www.mem
 
 You can steer, aim a skill and attack with three fingers. The skill keeps its aim until release, including when [Precise Basic Attack](#precise-basic-attacks) is enabled. The separate minion and tower buttons stay available during skill aim.
 
+On the [Teleport destination map](map.md#river-objectives-and-portal), hold and drag to inspect a target, then release to go. To pick one minion out of a group, use the previous and next buttons and tap **Go**. **↑** and **↓** change lanes, **←** and **→** cycle through targets and **Enter** confirms.
+
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. The Teleport map waits for you to stop steering and release Attack before starting a channel. Tap the destination again when ready. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
 
 When the browser toolbar moves or the phone’s safe area changes, finish your gesture normally. The next gesture uses the new layout.
@@ -397,6 +431,42 @@ The main camera stores a movement rate of 20 and an edge hover offset of 10. The
 
 The APK’s English help describes the release rule. Its buffer demonstration uses the same point and circle on the Attack button and three skills. The browser uses separate preferences for skills and attacks. Both use the panel’s 3–8 scale and start at 5. A skill value of 5 corresponds to 10 CSS pixels here. The APK does not establish a separate numeric scale for skills.
 
+**Settings → Skills → Lead moving targets** is off by default. Turn it on to aim a tap ahead of a running hero, including a hero you have locked. Dragging still places the spell where you aim. A direct portrait selection uses that hero’s current position.
+
+Hold a supported spell to see a dotted path from a visible hero to their estimated position at first impact. A cyan diamond means your aim covers that position. A coral diamond means they could escape. The estimate uses recent visible steps and follows walls. It resets when you lose sight of the hero. A sudden turn, stop or change in speed can still make a shot miss.
+
+Lead works with Wang Zhaojun’s three spells, **Honeysweet Breeze**, **Arrows of Gold**, **Blowfish Grenade**, **Shark Cannon**, **Earworm**, **Time Bomb**, **Time Lapse**, **Shock and Awe**, **Afterglow**, **Burning Sun Arrow**, **Blossoming Fan**, **Soul Impact**, **Oak Bolt**, **Scorching Barrage** and **Chaos Cinders**. When possible, the browser tries to cover both a stop and a continued run. Wuyan can only rotate her hammer’s landing point. With Group aim also on, an unlocked tap can favor several projected hits. Try [moving targets in Practice](setup.md#mid-lane-targets).
+
+Turn on **Settings → Skills → Group aim on tap** to try to catch several visible enemy heroes with one skill. Hold the skill still to check coverage, then release. Drag to choose a different spot. A portrait selection, target lock or mouse aim keeps its usual placement. The setting starts off.
+
+For [Sun Bin](heroes.md#sun-bin), Lead checks whether a hero, soldier or monster will catch the projectile. Time Bomb can aim past a blocker. With Group aim on, Time Lapse looks for a field that hits several heroes while keeping the selected hero inside. If nobody is in the normal search range, either setting lets a tap reach a visible hero with the outer edge of the field. Flash during the throw moves the launch point and preserves the direction.
+
+For [Xiao Qiao’s Blossoming Fan](heroes.md#xiao-qiao), Lead checks the outward and return passes separately. With Group aim on, a tap tries to keep both hits on your target while catching other heroes. Soldiers crossing the path can reduce later hits. After launch, walk or Flash to change where the fan returns.
+
+For [Angela’s Scorching Barrage](heroes.md#angela), Group aim tries a different focus distance or a small turn when another hero blocks part of the volley. It prioritizes the number of fireballs that reach the selected hero. With Lead on, each fireball stops at the first hero expected to cross its path. The badge shows how many fireballs should land and how much HP the hero could lose. To set the focus yourself, drag toward the point where the five paths should meet.
+
+For [Angela’s Chaos Cinders](heroes.md#angela), Group aim checks both sides of a blocker for a clear stun. When two angles give the same result on your target, it favors the one that catches more hits on other visible heroes. With Lead on, the preview accounts for a minion walking into the shot. It estimates hits and HP loss as runners slow down or stop under the stun. A runner who turns back into the vortex can take extra hits. A drag or portrait selection keeps the direction you choose.
+
+With Lead on, [Cai Yan’s healing circles](heroes.md#cai-yan) use recent movement to estimate who will be in range at each pulse. With Lead off, the green HP preview assumes everyone stays in place.
+
+For [Cai Yan’s Earworm](heroes.md#cai-yan), Group aim keeps a clear shot at your chosen hero. If an enemy blocks the line, it tries either edge of the shot and other visible units that could carry the note to that hero. When you prioritize low health and no hero is in the usual search range, it can also find a hero up to 16 units away through a bounce. Aiming manually still shows the predicted sequence. With Lead on, a tap accounts for soldiers crossing the line during the throw. The numbers update as the note travels. Gold marks the next expected hit.
+
+Try **Practice → Targets → Pair** with [Daji](heroes.md#daji). Hold Soul Impact to see how soon the wave will reach each hero and how much HP they stand to lose. Group aim turns the wave to catch both when possible. With [Consort Yu](heroes.md#consort-yu), try **Line**. Oak Bolt looks for extra hits while keeping at least the same power on your chosen hero. When two paths hit the same number of heroes, it favors the clearer shot. Each label shows the percentage of the bolt’s power left at that target and the estimated HP loss.
+
+Both guides work with Group aim off. They follow your drag and update during the windup, including when you aim Flash. With Lead off, the guides assume visible targets stay in place. With Lead on, they check each visible unit’s projected position as the shot passes. A soldier crossing in front can reduce Oak Bolt’s power. A soldier stepping into the back of the bolt after it hits your target cannot weaken that earlier hit. Hidden enemies and sudden turns can change the result.
+
+Try **Practice → Targets → Strafe → Triangle** with both Lead and Group aim on. In Step mode, advance six steps, then hold the first skill. The dotted lines show where the heroes are expected to meet the shot. Drag away to take over and return to the center for tap aim. Release and advance 39 steps, then check **Damage → By target**.
+
+Try **Frigid Prison** with two enemies close together. The gold ring marks the first target chosen under your targeting preference. Green rings show other heroes inside the circle. For **Afterglow** and **Shock and Awe**, gold instead marks everyone in the stronger center. If the first target already takes center damage, group aim keeps that bonus. Rings stay under each hero. Their colors reflect projected hits when Lead is on.
+
+Hold any of [Wang Zhaojun’s skills](heroes.md#wang-zhaojun) to see estimated HP loss on visible enemy heroes, even with Group aim off. **Freeze 1.9s** is how long the target would stay frozen after impact. **Resist** means the target can ignore the freeze. **Cleanse** means Mana Shield would clear it. Try **Practice → Targets → Line** and drag **Winter Is Here** away from the nearest hero. The label changes from **Burst + 1st** to **Burst** if the hero stays inside your shield burst but leaves the storm.
+
+The assist also works with **Shattered Ice**, **Winter Is Here**, **Honeysweet Breeze**, **Blowfish Grenade** and **Arrows of Gold**. Wuyan’s hammer keeps its fixed distance. Leaps and dashes keep their normal controls. This browser option uses the [spell shapes and timings](assets.md#combat-action-timings) from the supplied APK.
+
+For close combat, Group aim can turn **Impaling Thrust**, **Souleater**, **Robo Smash**, **Moonslash** and **Roaring Sun · Sweep**. Gold marks your priority hero and green marks other heroes in the attack. A moving opponent can still leave the highlighted area before contact. Ying’s Sweep uses the landing point during her return. The assist leaves her dash and early spin unchanged.
+
+Hold **Souleater** to see the shield from up to three visible enemies, including soldiers and jungle monsters. This works with Group aim on or off. A target inside the half-unit gap in front of Lu Bu gives no shield. A hidden opponent can still be caught on release. Try it in [Practice → Targets → Arc](setup.md#mid-lane-targets).
+
 **Precise Skill Indicator** changes Daji’s second skill and Consort Yu’s ultimate. A tap still follows your targeting preference. A portrait selection takes priority over a drag.
 
 | Indicator | What a drag does |
@@ -433,7 +503,51 @@ With a mouse, hold **R** for Hou Yi or **E** for Luban. Point at the field or mi
 
 The field and minimap show the same path to the map boundary or first visible interception. The minimap line turns red on a predicted hit. A yellow ring highlights the target portrait. A white circle on the minimap and a blue circle on the field show the blast radius. The preview accounts for Shark Cannon’s close knockback. Moving targets can dodge and hidden heroes can intercept the shot.
 
+When the line meets a visible hero, **Hit in** shows the estimated time from casting to contact. Read the HP value as health left after the hit. **KO** means the projected hit would defeat the hero. A protection such as Shroud can replace that result. Hou Yi also sees the expected stun duration against a surviving target. The shaded part of the health bar shows projected HP loss in the field and the inset. **Recall before impact** warns that an uninterrupted Recall will finish before the shot arrives. By default the estimate assumes the target stays in place. Aiming off the target or losing sight removes it.
+
+With **Lead moving targets** on, the field, minimap and inset use the first visible hero expected to cross the shot. A dotted line marks the estimated position at impact. The preview stays up during the draw and updates if you aim Flash. The health bars of other visible heroes caught in the blast also show expected damage. Only the first hero hit by the arrow can be stunned.
+
+A tap tries to hit the selected hero directly. If another hero intercepts the shot, the blast can still reach your target. Turn on **Group aim on tap** as well to look for extra heroes in the blast. Drag on the field or minimap to choose the direction yourself. A turn, a stop after knockback or a hidden interceptor can change the result.
+
 **Long-range aim view** opens a second live view when a visible enemy is near the shot line outside your main view. On touch screens, the view leaves space for effect timers even as they expire. It can move to make room for a team vote while **Cancel** stays in place. Pan to bring the enemy on screen and the inset closes. It also closes when you lose sight, aim more than five units off target or stop aiming. The browser estimates the five-unit margin and 16-unit viewing window. The inset uses the same fog, actors and camera lens as the field. Toggle it in **Settings → Skills**. See the [regional inset update](https://www.taptap.cn/moment/719665013786150083) and [browser checks](testing.md).
+
+**Incoming shot warnings** are on by default under **Settings → Battle**. When your team sees an enemy Burning Sun Arrow or Shark Cannon that could hit you within 0.9 seconds, a red path and countdown show which shot will land first. Sidestep the path for **Arrow** or **Cannon**. If a teammate will intercept the shot close enough to hurt you, the label adds **splash**. Move outside the red circle. The forecast uses current positions and updates as heroes move. It works even when the shooter is hidden.
+
+The setting also shows [tower and crystal shot timers](map.md#tower-attacks-and-warnings). In **Practice**, walk northeast from Mid Lane with Arthur. Once the tower targets you, follow the teal chevrons back toward the river or drag Flash to check the landing. Watch for **Tower shot incoming** even after you leave the ring.
+
+The same setting warns you when you stand in a visible enemy Angela’s beam. The red strip shows its current direction and **Beam** counts the pulses left in the channel. Follow the white chevrons to walk out through a side or an end. They disappear if you cannot walk clear in time. Watch for Angela turning the beam.
+
+For **Soul Impact** and **Oak Bolt**, the red outline shows everywhere the visible shot can still hit. The pale line marks its leading edge. The timer assumes you stand still. If you see teal chevrons, walk in that direction to clear the side or the far end. Amber chevrons mean you can avoid one of two crossing shots. A timer without chevrons means the guide found no walking escape.
+
+The warning starts when your team sees the projectile. An enemy winding up a shot can still turn it with Flash. At point-blank range the first visible frame may already be the hit. Practice against Daji or Consort Yu using **Practice → Enemy cast → Skill 1**. Turn on **Fix aim here** to practice moving toward the edge during the windup.
+
+**Fan ×2** warns that Xiao Qiao’s Blossoming Fan can hit you on both passes. The timer counts down to the next hit. **Fan out** and **Fan return** identify a single incoming pass. The return path updates as Xiao Qiao moves and disappears if you lose sight of her. Follow the chevrons to avoid one or both hits.
+
+**Meteor 1/4** means Xiao Qiao’s first meteor is falling toward you. The red ring and timer count down to the hit. Leaving the circle can stop future selections, but the falling meteor follows you. To practice blocking it, play Wukong against Xiao Qiao, open **Practice → Enemy cast** and select **Meteor Storm**. Tap **Protective Shroud** when it reads **Block**. A successful block keeps the next meteor at **1/4**.
+
+**Fireballs ×5** means five visible shots from Scorching Barrage would reach you. Each red line leads to a predicted contact. The timer counts down to the first one. The count can drop between hits because the outer fireballs travel farther. Follow the chevrons for a route that avoids at least one hit, even if you cannot dodge all five.
+
+**Cinders stun** counts down to a direct stun. A minion can intercept the orb and take the stun, but the vortex still drifts forward. **Vortex** shows how many more hits would reach you if you stayed put. The solid red circle marks the next pulse and the dashed circle marks the last one. The chevrons account for where the orb will land if you step aside. A brief stun can prevent movement until a later pulse.
+
+**Hammer** and **Mech spin** count the pulses left in Wuyan’s and Liu Shan’s spins. **Hammer edge** warns that the next contact would deal 50% extra damage. The rings move with the caster. During Wuyan’s dash, a red circle shows where the next threatening pulse will land. Follow the chevrons to reduce the damage. The guide updates as heroes move and assumes they hold their positions after a dash.
+
+**Winter** and **Arrows of Gold** also show the number of pulses left while you stand in their circles. Follow the chevrons even if you cannot avoid the first hit. Leaving early can spare you several more. The guide uses your current speed and the visible terrain. A new slow or stun can change the suggested route. The last hit clears the guide even while snow or feathers are still fading.
+
+**Impact** moves with the enemy using Frigid Charge or Winter, even through Flash. The red ring marks the freeze radius. Use the exit arrow if you can walk clear in time. Aim Flash to check whether the landing clears the ring. The slow can linger after you cross the edge, but the freeze only hits enemies inside at detonation. The pale frost left behind is safe. [Try the equipment drill in Practice.](setup.md#enemy-cast)
+
+A bright arc around a ground attack counts down to impact. While you stand inside, the label shows the next hit. **Prison**, **Breeze**, **Lu Bu** and **Judgment** warn of a freeze, launch or knockback. Lu Bu’s countdown ends when he lands. His sweep follows later. **Grenade** and **Air Support** mark Luban’s shells. **Time Lapse** counts down to Sun Bin’s delayed blast. Its escape guide appears near the end of the countdown.
+
+For **Afterglow** and **Slam** (Shock and Awe), the dashed inner circle marks the stronger hit. Teal chevrons point out of the attack. Amber chevrons and **Leave center** mean you can still reach the weaker outer band. The timer stays visible when you have too little time to walk clear. A stun, slow or attack can change the time available for walking.
+
+Hold **Flash** to check the destination against those nine attacks, **Winter** and **Arrows of Gold**. The walking arrows for those attacks disappear while you aim. Red marks an exposed landing. **In Prison +1** means Prison would hit first and one more spell covers the same spot. Amber **Outer hit** means you leave the stronger center but would still take a hit. Teal **Clears Prison** means Flash would put you outside Prison.
+
+The preview uses the landing you can actually reach across terrain. It assumes you stay there and accounts for Flash canceling Recall. It checks visible ground effects even if their caster is hidden. Moving attacks, new casts and shots already following you can still hit. If a visible spell, river attack or tower covers the landing, its warning takes priority over a clear label.
+
+During [river fights](map.md#overlord-tyrant-and-tempest-dragon), the bright arc counts down to the next threatening hit. **Sweep** covers only the front half of Overlord’s circle. **Roar ×5** means five Tyrant pulses can still hit you. Teal chevrons point to a walking exit. Amber chevrons mean you can dodge some of the remaining pulses. **Gust** warns of the Fire Falcon’s push near Farm Lane. A new slow, stun or change of direction can affect the route.
+
+Aim Flash across a warning to check the landing. **In dragon slam** means you would still be inside. Walk toward the edge before using Flash and check for a bank that can shorten the blink. **Clears dragon slam** applies to that attack alone. You choose the direction.
+
+The browser uses the APK’s aiming strips, lane arrow and danger circle. The countdown, warning distance and suggested exit are browser estimates.
 
 For Luban’s [Air Support](https://hub-game.com/hok/en/heroes/luban-no-7), aim **R** on the field or minimap, or drag the third skill on touch. The field and map show the first and final scouting areas. The five-unit vision circle moves from 1.5 to 22.5 units ahead over 14 seconds. The allied minimap shows the remaining route and Luban’s status strip counts down the time.
 
@@ -447,9 +561,13 @@ When you lift both thumbs together, a held dash or Flash set to **Movement** kee
 
 **No target on tap** controls Lu Bu’s and Lian Po’s placement ultimates when no enemy is available. **Cancel cast** preserves mana and cooldown. **Farthest point** jumps along the movement direction or, at rest, the hero’s facing. A manual placement overrides this setting. The APK describes this rule under `SkillNoTargetUse`. Applying it to these two ground-targeted jumps and defaulting to **Farthest point** are browser choices. A queued jump checks for targets again when it fires. If the field is still empty, it uses the direction you held at release.
 
-The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
+The APK’s blue aim circle marks the expected endpoint for Arthur’s directed rush, Lian Po’s ram, Wuyan’s dash, Devara’s lightning dash, Gao’s strike, Wukong’s vault, Kaizer’s two-step dash and both of Ying’s directional rushes. For Ying’s ultimate it marks the outward tip before her return. For Wukong a gold ring marks the first visible unit in his path. Hidden units can still intercept him after release. The marker assumes an uninterrupted cast and current enemy positions.
 
-Enable [Movement collision warning](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) in **Settings → Skills** to see the APK’s red danger marker at a blocked destination. The blue indicator stays at the predicted landing. The option starts off. The browser compares the two endpoints within 0.1 map units, so a successful wall crossing leaves the warning clear. The check covers the eight directional moves above, Flash and Lu Bu’s ultimate. Visible enemies that trigger Wukong’s vault take priority. The marker and tolerance are browser choices. Run `node --test tests/dash.test.js` and `node tests/collision.cjs` to compare previews and casts.
+With **Incoming shot warnings** on, a red ring marks a dash or leap into enemy tower, crystal or spring range. Amber marks a crossing when the move starts and ends outside the firing circle. Teal means the landing is outside the ranges you’re leaving. These colors describe the path. Cover, target priority and the defense’s cooldown determine whether it fires.
+
+The warning checks the landing after a wall shortens or redirects the move. It includes Gao’s and Dian Wei’s backward steps and Wukong’s visible vault contact. For Ying and Consort Yu, check the return point too. Lu Bu is untargetable in flight, so his warning checks the landing. Lian Po can steer after his first slam. A target moving after release or a hidden interception can change the result.
+
+Enable [Movement collision warning](https://crypto-monsters.jp/otom-lingbao/en/guide/controls-settings/) in **Settings → Skills** to see the APK’s red danger marker at a blocked destination. The blue indicator stays at the predicted landing. The option starts off. The browser compares the two endpoints within 0.1 map units, so a successful wall crossing leaves the warning clear. The check covers the nine directional moves above, Flash, Lu Bu’s ultimate and Lian Po’s first slam. Visible enemies that trigger Wukong’s vault take priority. The marker and tolerance are browser choices. Run `node --test tests/dash.test.js` and `node tests/collision.cjs` to compare previews and casts.
 
 **Settings → Skills → Touch skill aim** adjusts the wheel for skills and common spells. Quick reaches full distance with a shorter swipe. Normal retains the initial drag distance. Precise uses a larger wheel for fine placement, as described in the [aim sensitivity guide](https://min.news/en/game/26a9e10c3cbc56cb9a28912343415fad.html). The browser uses 0.78, 1.1 and 1.55 button widths respectively. The wheel and cancel target mirror the quarter sprites from the APK guide atlas.
 **Skill wheel position** uses the [two positions](https://jingyan.baidu.com/article/922554469f2359c41648f4f1.html) in both APK settings forms. New profiles start [fixed on the button](https://game.xiaomi.com/viewpoint/1214894602_1687859452384_134). Earlier browser profiles keep **Finger position**, which centers the wheel where you first touch. A hero can inherit the global position while using a custom radius, or vice versa. A large wheel can extend beyond the screen.
@@ -476,6 +594,8 @@ A press briefly shrinks the icon and rank ring. The touch target, upgrade button
 | Cyan outer ring | Time left to scatter Garuda’s arrows, stop Angela’s beam or recast Ying’s Starburn. The ring resets when Spin changes to Sweep. |
 | Blue cooldown ring | Progress since the original cast. A refund advances it immediately. A free recast hides it until the follow-up ends. |
 | Lock and level | Gain the indicated level to unlock the skill, then spend a point. |
+
+To check [roaming item range and recipients](equipment.md#roaming-and-support), hover over the ready item or hold it on touch. Slide away to cancel a touch, or release on the button to cast.
 
 The common spell, Recovery and active items use the same moving pointer and cooldown effects. The common spell follows **Skill Cooldown Decimals**. Recovery and items show whole seconds. For Starburst, the counter shows the charges left. If both charges are spent, the timer waits for both the next charge and the shared team cooldown. Switching or selling an item clears its effects.
 

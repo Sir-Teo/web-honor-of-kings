@@ -4,7 +4,7 @@ import {beamDuration,beamCancel} from '../web/beam.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {allyPanel} from '../web/assets/battle-info.js'
-import {allyState,lowHealth,spectator,ultimateRows} from '../web/allies.js'
+import {allyState,allyVitals,lowHealth,spectator,ultimateRows} from '../web/allies.js'
 import {readFileSync} from 'node:fs'
 
 test('Ally portraits distinguish locked, cooling, low mana and available ultimates',()=>{
@@ -169,4 +169,22 @@ test('automatic view immediately replaces a fallen ally and stops on wipe, cance
   view.sync()
   assert.equal(view.automatic,false)
   assert.equal(g.input.spectator,null)
+})
+
+test('teammate HP, both shield types and committed heals share the field scale without clearing low HP',()=>{
+  const u={hp:190,max:1000,veil:100,shield:250}
+  assert.deepEqual(allyVitals(u,0,{hp:650}),{
+    health:'19%',shield:'25%',veil:'10%',heal:'46%',gain:650,
+    detail:' · 250 shield · 100 magic shield · 650 HP expected'
+  })
+  assert.ok(lowHealth(u))
+  u.shield=1610
+  const full=allyVitals(u,0,{hp:650})
+  assert.equal(full.health,'10%')
+  assert.equal(full.heal,'0%')
+  assert.equal(full.gain,650)
+  u.hp=0
+  assert.deepEqual(allyVitals(u,0,{hp:650}),{
+    health:'0%',shield:'0%',veil:'0%',heal:'0%',gain:0,detail:''
+  })
 })

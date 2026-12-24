@@ -1,3 +1,4 @@
+import {reflectedDamage} from './countersiege.js'
 import {restore,dist} from './kits.js'
 
 export const activeCooldown=75
@@ -6,24 +7,6 @@ export const tempestStacks=(u,t)=>u.tempestUntil>t?u.tempestCount:0
 export const gainTempest=count=>Math.min(5,count+1)
 export const tempestBonus=(u,t,count=tempestStacks(u,t))=>.02*count
 
-export function traceless(u,t){
-  const lost=(u.recentLoss||[]).reduce((n,hit)=>hit.at>t-3?n+hit.amount:n,0)
-  u.traceUntil=t+(u.hero.range>4?2.5:1.25)
-  u.traceRegen=130*scale(u)+.06*lost
-  u.traceBreak=0
-}
-
-export function breakStealth(u,t){
-  if(u.traceUntil>t&&!u.traceBreak)u.traceBreak=t+.5
-}
-
-export function traceTick(g,u,dt){
-  const end=Math.min(u.traceUntil,u.traceBreak||Infinity)
-  const step=Math.min(end,g.time)-(g.time-dt)
-  if(step>0)restore(g,u,step*u.traceRegen,null,false)
-  if(g.time>=end)u.traceUntil=0
-}
-
 export function damageTaken(g,v,u,amount,cause){
   const t=g.time
   if(v.weapons?.has(1161)){
@@ -31,17 +14,19 @@ export function damageTaken(g,v,u,amount,cause){
     v.recentLoss.push({at:t,amount})
   }
   if(v.counterUntil>t&&cause!=='Countersiege'&&u.hp&&u.kind!=='tower'&&u.kind!=='base'){
-    const reflected=.35*amount*Math.max(.5,1-dist(u,v)/20)
+    const reflected=reflectedDamage(amount,dist(u,v))
     // Finish the original hit and defeat bookkeeping before reflecting it.
     g.later(u,0,()=>{if(u.hp)g.hurt(v,u,reflected,false,true,true,'Countersiege')})
   }
 }
 
+export const firstlightShield=(u,shared)=>(250*scale(u)+.04*u.max)*(shared?1:1.5)
+
 function firstlight(g,u){
   const t=g.time
   const ally=g.heroes.filter(a=>a!==u&&a.hp&&a.team===u.team&&dist(a,u)<=8)
     .sort((a,b)=>a.hp/a.max-b.hp/b.max||dist(a,u)-dist(b,u))[0]
-  const shield=(250*scale(u)+.04*u.max)*(ally?1:1.5)
+  const shield=firstlightShield(u,ally)
   for(const a of ally?[u,ally]:[u]){
     if(a.lightUntil>t&&a.lightShield>shield)continue
     a.lightShield=shield;a.lightUntil=t+3;a.lightSource=u

@@ -14,19 +14,28 @@ export function launchPhase(u,t){
   return Math.max(0,Math.min(1,1-(u.launchedUntil-t)/(u.launchDuration||.5)))
 }
 
-function breaksControl(u,action){
+export function controlStatus(u,t){
+  if(u.launchedUntil>t)return ['knock_up','Airborne']
+  if(u.petrifiedUntil>t)return ['petrify','Petrified']
+  if(u.frozen>t)return ['freeze','Frozen']
+  if(u.fearUntil>t)return ['fear','Dread']
+  if(u.stun>t)return ['stun','Stunned']
+  if(u.silence>t)return ['silence','Silenced']
+}
+
+function breaksControl(u,action,item=u.activeItem){
   return action==='common'&&u.common==='cleanse'||action==='skill'&&u.hero.id===129||
-    action==='item'&&(u.activeItem===11311||u.activeItem===1157)
+    action==='item'&&(item===11311||item===1157)
 }
 
 // A blocked button can still be held to aim. Recheck on release, so a
 // cast prepared during a stun can fire as soon as the control ends.
-export function controlLock(u,t,action){
+export function controlLock(u,t,action,item){
   // Fifteen 30 Hz steps can stop a fraction below an exact half second.
   // Expire on that frame, as with the dash and knock-up timelines.
   const now=t+1e-8
   if(u.moonUntil>now)return 'Moonguard'
-  if(breaksControl(u,action))return ''
+  if(breaksControl(u,action,item))return ''
   if(u.stun>now)return 'Stunned'
   if(action!=='attack'&&u.silence>now)return 'Silenced'
   return ''

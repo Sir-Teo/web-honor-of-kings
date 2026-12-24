@@ -8,7 +8,8 @@ export {pendingFlashSkill} from './flash-windup.js'
 export function flashSearchRange(u,slot){
   // Stay within the normal target-selection horizon. Long-range arrows
   // do not pick an enemy on the opposite side of the map.
-  return Math.min(16,commonSkills.flash.reach+shape(u.hero,slot).reach)
+  const spec=shape(u.hero,slot)
+  return Math.min(16,commonSkills.flash.reach+spec.reach+(spec.overhang??0))
 }
 
 export function turnFlashSkill(g,u,slot){

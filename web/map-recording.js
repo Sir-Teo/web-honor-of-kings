@@ -94,14 +94,15 @@ export function matchesReport(track,g){
 // Reuse the combat samples during a dash and in the two map intervals
 // containing its start and landing. A short out-and-back may otherwise
 // disappear entirely between map frames. Older map tracks stand alone.
-const heroTracks=new WeakMap()
-function skillMarkers(field){
+const markerTracks=new WeakMap()
+function actorMarkers(field){
   if(field?.version!==1||!Array.isArray(field.actors))return
-  if(!heroTracks.has(field)){
+  if(!markerTracks.has(field)){
     const actors=field.actors.filter(a=>a?.kind==='hero')
-    heroTracks.set(field,actors.length===10?actors:null)
+    const shadows=field.shadowPaths&&field.actors.filter(a=>a?.shadow&&a.times?.length&&a.points?.length===4*a.times.length)
+    markerTracks.set(field,{heroes:actors.length===10?actors:null,shadows})
   }
-  return heroTracks.get(field)
+  return markerTracks.get(field)
 }
 
 function moveMarker(actor,hero,time,from,to){
@@ -113,6 +114,16 @@ function moveMarker(actor,hero,time,from,to){
   if(dash||actor.blinks?.some(t=>t>from&&t<=to)){
     move(hero,actor,time,!!(travel&&travel[floor(travel,time,2)+1]))
   }
+}
+
+// The compact map can lag a partial hit by up to six ticks. When a
+// field track is present, read its health and max HP at the playhead.
+// Map-only recordings keep their original byte samples.
+function recordedFraction(actor,time,fallback){
+  const hp=actor?.changes?.hp,max=actor?.changes?.max
+  if(!hp||!max)return fallback/255
+  const value=hp[floor(hp,time,2)+1],limit=max[floor(max,time,2)+1]
+  return value>=0&&limit>0?Math.min(1,value/limit):fallback/255
 }
 
 export function frameAt({times,offsets,data,sites,field},time){
@@ -127,12 +138,15 @@ export function frameAt({times,offsets,data,sites,field},time){
   // Hero positions are signed hundredths. The score remains unsigned.
   // In-range coordinates in existing recordings use the same bytes.
   const position=i=>(word(i)<<16>>16)/100
-  const score=[word(p),word(p+2)],heroes=[],markers=[],actors=skillMarkers(field)
+  const score=[word(p),word(p+2)],heroes=[],markers=[],tracks=actorMarkers(field),actors=tracks?.heroes
   p+=4
   const span=times[hi]-times[lo],fraction=span>0?Math.max(0,(time-times[lo])/span):0
   for(let i=0;i<10;i++,p+=6){
     let x=position(p),y=position(p+2)
-    const hp=data[p+4],q=offsets[hi]+4+i*6
+    // Keep the byte value for map consumers, but calculate the displayed
+    // percentage from the original ratio to avoid rounding up twice.
+    const hpFraction=recordedFraction(actors?.[i],time,data[p+4])
+    const hp=Math.ceil(255*hpFraction),q=offsets[hi]+4+i*6
     if(fraction&&hp&&data[q+4]){
       const dx=position(q)-x,dy=position(q+2)-y
       // Never glide through a recall, respawn, portal or blink.
@@ -141,7 +155,7 @@ export function frameAt({times,offsets,data,sites,field},time){
         y+=dy*fraction
       }
     }
-    const hero={x,y,hp,level:data[p+5]&127,recall:!!(data[p+5]&128)}
+    const hero={x,y,hp,hpFraction,level:data[p+5]&127,recall:!!(data[p+5]&128)}
     if(actors&&hp){
       const actor=actors[i],recall=actor.changes?.recall
       if(recall)hero.recall=recall[floor(recall,time,2)+1]>time
@@ -152,7 +166,16 @@ export function frameAt({times,offsets,data,sites,field},time){
   const defenses=sites.map(site=>({...site,hp:data[p++]}))
   for(;p<offsets[hi];p+=3){
     const code=data[p],kind=code>=16?neutralTypes[code-16]:troopTypes[code&7]
+    if(kind==='shadow'&&tracks?.shadows?.length)continue
     if(kind)markers.push({kind,team:code>>3,x:data[p+1]/2.55,y:data[p+2]/2.55})
+  }
+  // At full speed a Vanguard can be 3.6 units ahead of the last map
+  // sample. Keep its icon at the path head, even on a paused replay.
+  if(tracks?.shadows)for(const a of tracks.shadows){
+    if(time<a.times[0]||time>=a.end)continue
+    const point={hp:1}
+    move(point,a,time)
+    markers.push({kind:'shadow',team:a.team,x:point.x,y:point.y})
   }
   return {score,heroes,defenses,markers}
 }

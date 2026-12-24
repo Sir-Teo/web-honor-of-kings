@@ -97,7 +97,7 @@ async function run(){
         window.warning=null
         window.track=true
       })
-      await p.waitForFunction(()=>window.edgeRing&&window.warning==='Tower · Next ×3.0')
+      await p.waitForFunction(()=>window.edgeRing&&window.warning?.startsWith('Tower · Next ×3.0 · '))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/edgeSiege'+width+'.jpg'})
       await p.evaluate(()=>{
         d.stun=game.time+2

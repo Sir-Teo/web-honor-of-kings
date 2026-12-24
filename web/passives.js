@@ -20,7 +20,7 @@ export const passives={
   117:['Petrifying Strike','Hits have a 50% chance to petrify a foe for 0.75s. Each foe can be petrified once every 8s. Every 3s, gain a shield for 300–600 plus 8% bonus health.'],
   153:['Secret Skill – Rush','Move 15–30% faster toward nearby visible enemy heroes. The bonus grows with your level.'],
   129:['Mounting Rage','All skills cleanse control. Gain 2 Rage per hard control and 1 per slow. Each stack adds 15–29 attack and 0.35 range for 6s, up to 6 stacks.'],
-  184:["Can't Touch This",'Taking damage grants a burst of movement speed and heals you over 2s. This can trigger once every 10s.'],
+  184:["Can't Touch This",'Losing HP to a hit grants a fading speed boost for 2s. Heal after 1s and again after 2s. Triggers once every 10s.'],
   118:['Hourglass of Time','Casting a skill grants 65–130 movement speed for 2s, based on your level.'],
   193:['Demon Soul','Basic attacks and the two slashes of Blade Tempest deal 50% more damage against isolated enemies.'],
   110:['Keen Feathers','Basic attacks pierce enemies in a line and deal magic damage. They deal half damage to structures.'],

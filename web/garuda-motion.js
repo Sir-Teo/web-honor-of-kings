@@ -5,7 +5,9 @@ import {movingCasts} from './assets/hero-transitions.js'
 const {gold,blessing,volley,scatter}=garudaActions
 export const formationRadius=gold.radius/1000,blessingRadius=blessing.radius/1000
 export const formationWarning=gold.warning/1000,formationStart=gold.contact/1000
-export const formationInterval=.5,formationPulses=gold.duration/1000/formationInterval
+export const formationScan=gold.scan/1000
+export const formationInterval=formationScan*Math.ceil(gold.repeat/gold.scan)
+export const formationPulses=gold.duration/1000/formationInterval
 export const formationEnd=formationStart+gold.duration/1000,formationFade=3.5
 export const goldRecovery=gold.recovery/1000,blessingRecovery=blessing.active/1000
 // Recover whole 30 fps pose intervals from millisecond clip lengths.

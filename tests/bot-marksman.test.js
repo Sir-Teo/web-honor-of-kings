@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {coverFire,farmSpacing} from '../web/bot-marksman.js'
+import {protectingWinds} from '../web/traits.js'
 import {sendSignal} from '../web/signals.js'
 
 function field(id=169){
@@ -63,6 +64,26 @@ test('Luban saves the cannon for a finishing shot and accounts for missing healt
   assert.equal(g.rockets.length,1)
   assert.ok(u.barrage)
   step(55)
+  assert.equal(v.hp,0)
+  assert.equal(u.kills,1)
+})
+
+test('Shark Cannon can finish through Winds only with its missing-health magic damage',()=>{
+  const {g,u,v,step,fire}=field(112)
+  u.x=34
+  step(10)
+  protectingWinds(g,v)
+  v.hp=400
+  assert.equal(fire(),false)
+  step(6)
+  v.hp=80
+  v.veil=500
+  assert.equal(fire(),false)
+  v.veil=0
+  step(6)
+  assert.ok(fire())
+  step(42)
+  assert.ok(g.time<v.immune)
   assert.equal(v.hp,0)
   assert.equal(u.kills,1)
 })
@@ -211,5 +232,50 @@ test('only a visible approach or a recent exchange displaces a marksman from a w
     if(mode==='ready')u.busy=u.next=0
     assert.equal(farmSpacing(g,u,front,1/30),mode==='closing',mode)
     assert.equal(u.x<48,mode==='closing',mode)
+  }
+})
+
+test('a distant marksman checks the defenses that will still be up on arrival',()=>{
+  for(const id of [112,169]){
+    const {g,v,step,fire}=field(id)
+    step(12)
+    v.hp=id===169?650:620
+    v.guardUntil=g.time+4
+    assert.equal(fire(),false)
+    step(6)
+    v.guardUntil=g.time+.4
+    v.shroud=v.shieldUntil=g.time+.35
+    v.shield=900
+    assert.ok(fire())
+    step(85)
+    assert.equal(v.hp,0)
+  }
+})
+
+test('a visible Holy Vanguard heal can prevent a wasted finishing arrow',()=>{
+  const {g,v,step,fire}=field()
+  step(12)
+  v.hp=730
+  v.vanguardAt=g.time+1.5
+  assert.equal(fire(),false)
+  step(6)
+  v.hp=650
+  assert.ok(fire())
+  step(85)
+  assert.equal(v.hp,0)
+})
+
+test('both marksmen save a long shot when the target will recall before impact',()=>{
+  for(const id of [112,169]){
+    const {g,v,step,fire}=field(id)
+    step(10)
+    v.hp=40
+    v.recall=g.time+.5
+    assert.equal(fire(),false)
+    step(6)
+    v.recall=g.time+4
+    assert.ok(fire())
+    step(85)
+    assert.equal(v.hp,0)
   }
 })

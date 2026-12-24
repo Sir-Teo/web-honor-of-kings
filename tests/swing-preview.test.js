@@ -1,0 +1,229 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {purchase,indexOf} from '../web/equipment.js'
+import {targetMarker} from '../web/target-rings.js'
+import {swingGuide} from '../web/swing-preview.js'
+import {counterRisk,counterWarning} from '../web/counter-risk.js'
+import {startCountersiege} from '../web/countersiege.js'
+import {siege} from '../web/structures.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const enhanced={
+  105:{ramHits:2},114:{slam:5},117:{hammer:5},123:{enchant:5},129:{empowered:5},
+  166:{charge:4},167:{empowered:5},193:{empowered:5},537:{thunderHit:5},538:{willUntil:4,stacks:2}
+}
+
+function setup(id){
+  const g=new Match(hero(id),{autoAttack:false}),u=g.player,[v,a,b]=g.heroes.slice(5)
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  g.sample=()=>false
+  Object.assign(u,{x:50,y:50,gold:50000,roamClock:1200,ranks:[1,1,1]})
+  for(const [i,e] of [v,a,b].entries())
+    Object.assign(e,{hero:hero(109),x:52,y:50+i,hp:6000,max:6000,revealed:10,shield:0})
+  g.input.hover=v
+  return {g,u,v,a,b}
+}
+
+// Count only actual HP returned by the item. Level-ups, regeneration,
+// life steal and passive shields all run in the live match.
+function fire(g,u,v){
+  const hurt=g.hurt.bind(g)
+  let returned=0
+  g.hurt=(actor,target,...args)=>{
+    const before=target.hp
+    const result=hurt(actor,target,...args)
+    if(args[4]==='Countersiege'&&target===u)returned+=before-u.hp
+    return result
+  }
+  g.attack(u,v)
+  for(let i=0;i<45;i++)g.tick(1/30)
+  return returned
+}
+
+const marked=(g,e,hidden)=>!!targetMarker(g,null,null,hidden)?.sweep?.targets.includes(e)
+const guide=g=>swingGuide(g,targetMarker(g),v=>v)?.[0]
+
+for(const {id,name} of heroes.filter(h=>h.range<=4||h.id===537)){
+  test(name+' sweep predicts live returns across critical steps, item hits and charged attacks',()=>{
+    for(let i=0;i<48;i++){
+      const {g,u,v,a,b}=setup(id)
+      if(i>=24){
+        Object.assign(u,enhanced[id])
+        if(id===538)u.stacks=1+i%3
+      }
+      const item=[null,1159,1135,1155,1353,13310][i%6]
+      if(item)assert.ok(purchase(u,indexOf(item)))
+      if(item===1135)u.sparks=2
+      if(item===13310)u.master={scar:true,until:3}
+      u.critCharge=i%3*35
+      u.bonus.crit=40
+      const d=Math.min(id===537?2.5:6,g.attackReach(u)-.4)
+      v.x=50+d
+      Object.assign(a,{x:v.x-.1,y:50.8})
+      Object.assign(b,{x:v.x+.05,y:49.2})
+      if(i%2===0)startCountersiege(g,v)
+      if(i%4===0)startCountersiege(g,b)
+      if(i%3===0)Object.assign(a,{shield:30,shieldUntil:3})
+      if(i%4===0)Object.assign(u,{shield:50,shieldUntil:3})
+      if(i%7===0)a.hp=25
+      if(i%5===0)b.baseDefense={armor:150}
+      startCountersiege(g,a)
+      const state=()=>[u.hp,u.shield,u.critCharge,u.sparks,u.hits,u.master,u.ramHits,u.empowered,u.stacks,
+        g.seed,g.time,v.hp,a.hp,b.hp,g.shots.length,g.fx.length]
+      const before=state()
+      const predicted=counterRisk(g,u,v)?.loss||0
+      const side=[a,b].map(e=>marked(g,e))
+      assert.deepEqual(state(),before)
+      const health=[a.hp,b.hp]
+      const actual=fire(g,u,v)
+      assert.ok(Math.abs(predicted-actual)<1e-6,'trial '+i+' predicted '+predicted+' got '+actual)
+      if(!item||item===1155)assert.deepEqual(side,[a,b].map((e,n)=>e.hp<health[n]),'trial '+i)
+    }
+  })
+}
+
+test('the visible next fist and staff thrust follow the next action and retain their original facing',()=>{
+  for(const [id,x,y,first] of [[105,54,50,false],[167,52,51.6,true]]){
+    const {g,u,v,a}=setup(id)
+    Object.assign(a,{x,y})
+    assert.equal(marked(g,a),first)
+    if(id===105)u.ramHits=2
+    else Object.assign(u,{swing:1,attackAt:-1})
+    assert.equal(marked(g,a),!first)
+    g.attack(u,v)
+    u.face={x:0,y:-1}
+    v.y+=.5
+    assert.equal(marked(g,a),!first)
+    a.y=51
+    assert.ok(marked(g,a))
+    assert.ok(!marked(g,a,new Set([a])))
+    a.y=55
+    assert.ok(!marked(g,a))
+    a.y=51
+    u.stun=1
+    assert.ok(!marked(g,a))
+  }
+})
+
+test('rings yield to skills, cancellation, recall, replay, fog and a lost primary',()=>{
+  const {g,u,v,a}=setup(166)
+  assert.ok(marked(g,a))
+  assert.equal(guide(g),undefined)
+  g.input.attack=true
+  const area=guide(g)
+  assert.equal(area.name,'line')
+  assert.equal(area.radius,1.5)
+  assert.equal(area.depth,2)
+  for(const field of ['preview','cancel','aiming']){
+    g.input[field]=true
+    assert.ok(!marked(g,a))
+    g.input[field]=false
+  }
+  g.replay=true
+  assert.ok(!marked(g,a))
+  g.replay=false
+  u.recall=1
+  assert.ok(!marked(g,a))
+  u.recall=0
+  g.attack(u,v)
+  v.x=55
+  assert.ok(!marked(g,a))
+  v.x=52
+  assert.ok(marked(g,a))
+  g.tick(.2)
+  assert.ok(!marked(g,a))
+})
+
+test('the guide follows a projected leap, boosted axe length and circular Overcharge',()=>{
+  for(const id of [167,193,129,114]){
+    const {g,u,v,a}=setup(id)
+    if(id===129)u.range+=1
+    else Object.assign(u,enhanced[id])
+    const dash=id===167||id===193
+    if(dash)v.x=56
+    a.x=v.x
+    g.input.movePreview={target:v}
+    const area=guide(g)
+    assert.ok(marked(g,a))
+    assert.equal(area.name,id===114?'zone':'line')
+    if(id===129)assert.equal(area.depth,3)
+    if(dash){
+      assert.ok(area.point.x>54)
+      a.x=52
+      assert.ok(!marked(g,a))
+    }
+  }
+})
+
+test('a lethal shared swing respects the weakest lifesteal target and a direct player command',()=>{
+  const {g,u,v,a,b}=setup(114)
+  b.hp=0
+  Object.assign(u,{hp:15,drain:.5})
+  v.baseDefense={armor:18000}
+  startCountersiege(g,a)
+  g.lockHero(v)
+  assert.equal(counterWarning(g,v),'Reflect · Self KO · Swing')
+  assert.equal(g.canAutoAttack(u,v),false)
+  assert.ok(g.attackTarget()===v)
+  fire(g,u,v)
+  assert.equal(u.hp,0)
+})
+
+test('a last hit can level the attacker before reflected damage lands',()=>{
+  for(const kind of ['hero','minion','revive']){
+    const {g,u,v,a,b}=setup(114)
+    b.hp=0
+    Object.assign(u,{hp:15,drain:.5})
+    v.hp=5
+    let target=v
+    if(kind==='minion'){
+      v.hp=0
+      target=g.add(1,'minion',{x:52,y:50},5,1,1)
+      u.xp=130
+    }
+    if(kind==='revive')v.defenseItems=new Set([1337])
+    startCountersiege(g,a)
+    const before=[u.level,u.max,u.xp,u.hp]
+    const risk=counterRisk(g,u,target)
+    assert.equal(risk.lethal,kind==='revive',kind)
+    assert.equal(g.canAutoAttack(u,target),!risk.lethal,kind)
+    assert.deepEqual([u.level,u.max,u.xp,u.hp],before)
+    const returned=fire(g,u,target)
+    assert.ok(Math.abs(returned-risk.loss)<1e-6,kind)
+    assert.equal(u.level,kind==='revive'?1:2,kind)
+    assert.equal(!u.hp,risk.lethal,kind)
+  }
+})
+
+test('Devara can hit the same enemy with both the wave and a later Legacy bounce',()=>{
+  for(const legacy of [false,true]){
+    const {g,u,v,a,b}=setup(537)
+    u.thunderHit=4
+    if(legacy)u.legacyUntil=4
+    v.x=56
+    Object.assign(a,{x:55,y:51})
+    Object.assign(b,{x:58,y:53})
+    startCountersiege(g,a)
+    startCountersiege(g,b)
+    assert.ok(marked(g,a))
+    assert.equal(marked(g,b),legacy)
+    const predicted=counterRisk(g,u,v).loss
+    assert.ok(Math.abs(fire(g,u,v)-predicted)<1e-6)
+  }
+})
+
+test('a bot under friendly cover aims at the tower if an empowered slam would provoke it',()=>{
+  const {g,u,v,a,b}=setup(114)
+  a.hp=b.hp=0
+  const tower=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
+  Object.assign(tower,{x:55,y:50})
+  const minion=g.add(1,'minion',{x:52,y:50},1000,1,1)
+  tower.focus=g.add(0,'minion',{x:51,y:50},10000,1,1)
+  u.slam=2
+  assert.ok(siege(g,u,minion)===tower)
+  v.y=56
+  assert.equal(siege(g,u,minion),null)
+})

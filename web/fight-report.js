@@ -137,7 +137,7 @@ function teamFights(panel,g,time){
   }
 }
 
-export function combatPanel(report,g,time){
+export function combatPanel(report,g,time,review){
   const available=g.heroes.every(u=>u.fights)
   report.innerHTML=(available?`<div class="combatTabs">
       <button type="button" aria-pressed="true">Defeats</button>
@@ -145,7 +145,16 @@ export function combatPanel(report,g,time){
       <div class="fightTools" hidden></div></div>`:'')+
     '<div class="defeats"></div>'
   const events=report.querySelector('.defeats')
-  const logView=displayTable(events,()=>combatReport(g,time,available),()=>bindRecaps(events))
+  const logView=displayTable(events,()=>combatReport(g,time,available,!!review),()=>bindRecaps(events))
+  // A single tick can contain several hits from different sources. Keep
+  // the index in the original log even when the timeline is filtered.
+  if(review)events.onclick=e=>{
+    const button=e.target.closest('[data-review]')
+    if(!button)return
+    const event=g.combatLog[button.closest('[data-defeat]').dataset.defeat]
+    const list=button.closest('.protectionHit')?event.recap.protection:event.recap.hits
+    review(list[button.dataset.review],button)
+  }
   if(!available)return
   const tabs=report.querySelector('.combatTabs')
   const [log,compare]=tabs.querySelectorAll('button')

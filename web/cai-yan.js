@@ -1,9 +1,15 @@
+import {lowestHealth} from './song-flow.js'
+import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
+import {advanceTime,healingOrder} from './match-clock.js'
 import {inField} from './nav.js'
+import {adjustedDamage} from './strikes.js'
+import {defenseMultiplier} from './mitigation.js'
+import {bossMultiplier} from './river-rewards.js'
 import {targetable} from './targeting.js'
 import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius,
   noteSpeed,noteRelease,noteRecovery,noteDistance,noteBox,bounceSpeed,bounceRadius,
   repeatLimit,bounceLimit,chainLifetime} from './song-timing.js'
-import {dist,restore} from './kits.js'
+import {dist,restore,restorePreview} from './kits.js'
 import {unitContact} from './projectiles.js'
 import {inSight} from './vision.js'
 import {noteTrailLife,sampleNote,launchNote,sampleTrail} from './note-trail.js'
@@ -18,9 +24,32 @@ export {hymnDuration,tuneDuration}
 
 const inRange=(u,a,r)=>a.hp&&a.team===u.team&&dist(u,a)<=r+1e-8
 export function tuneTarget(g,u,radius=tuneRadius){
-  let best
-  for(const a of g.heroes)if(inRange(u,a,radius)&&(!best||a.hp/a.max<best.hp/best.max))best=a
-  return best
+  return lowestHealth(g.heroes.filter(a=>inRange(u,a,radius)))
+}
+
+// Preview one pulse at current health. Tune can switch recipients and
+// both songs can lose targets between pulses, even during the same cast.
+export function songPreview(g,u,slot){
+  if(!u.ranks[slot])return []
+  const rank=u.ranks[slot]-1,magic=u.magic||0
+  const targets=slot===2?[tuneTarget(g,u)]:g.heroes.filter(a=>inRange(u,a,hymnRadius))
+  const amount=slot===2?tuneHeal(rank,magic):songHeal(rank,magic)
+  return targets.filter(Boolean).map(target=>({target,amount:restorePreview(target,amount,g.time)}))
+}
+
+// Only show remaining opportunities to receive healing. The ward and
+// speed effects last half a second longer than the final pulse.
+export function alliedSong(g,p){
+  if(!p.hp||p.hp>=p.max||p.hero.id===184)return
+  const plan=healingForecast(p,g.time,g)
+  if(!plan)return
+  const rows=[]
+  for(const key of ['song','tune']){
+    const r=plan.rows.find(row=>row.key===key)
+    if(r)rows.push({label:key==='song'?'Hymn':'Tune',left:r.left,amount:Math.round(r.first),
+      total:Math.round(r.hp),next:r.next,end:r.end})
+  }
+  if(rows.length)return rows
 }
 
 function heal(g,u,a,amount,song=false){
@@ -31,8 +60,9 @@ function heal(g,u,a,amount,song=false){
   }
 }
 
+export const hymnCooldown=10,hymnPassiveDuration=2
 export const hymnBoost=u=>.35+.025*(u.level-1)
-export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
+export {hymnHeal}
 export function songStats(u,t){
   const rows=[]
   function count(name,pulse){
@@ -49,19 +79,31 @@ export function songStats(u,t){
   return rows
 }
 
+export const hymnHaste=(u,t)=>u.hymn>t?hymnBoost(u)*(u.hymn-t)/hymnPassiveDuration:0
 export function hymnSpeed(u,t){
-  const passive=u.hymn>t?hymnBoost(u)*(u.hymn-t)/2:0
-  return 1+passive+(u.songEnd>t?.4:0)
+  return 1+hymnHaste(u,t)+(u.songEnd>t?.4:0)
+}
+
+// The passive and the active Healing Hymn run on independent clocks.
+// The first pulse is due one second after losing HP, the second at expiry.
+export function pendingHymn(u,t){
+  if(u.hymn>t&&u.hp)return u.healPlans?.find(p=>p.key==='hymn'&&p.life===u.life&&p.until===u.hymn&&p.left)
 }
 
 export function triggerHymn(g,u){
   if(u.hymnReady>g.time)return
-  u.hymnReady=g.time+10
-  u.hymn=g.time+2
-  for(const delay of [1,2])g.later(u,delay,()=>heal(g,u,u,hymnHeal(u)))
+  u.hymnReady=advanceTime(g.time,hymnCooldown)
+  u.hymn=advanceTime(g.time,hymnPassiveDuration)
+  const plan=planRecovery(g,u,'hymn',{next:advanceTime(g.time,1),left:2,mana:0})
+  for(const delay of [1,2])g.later(u,delay,()=>{
+    if(plan.until!==u.hymn)return
+    plan.left--
+    plan.next=u.hymn
+    heal(g,u,u,hymnHeal(u))
+  })
 }
 
-function notePath(u,start,v){
+export function notePath(u,start,v){
   const length=Math.hypot(v.x,v.y)
   return {...start,u,dx:length?v.x/length:1,dy:length?v.y/length:0,
     left:noteDistance,width:noteBox.radius,front:noteBox.front}
@@ -76,9 +118,100 @@ function followNote(n,e,elapsed){
   return step
 }
 
-export function earwormTarget(g,u,v){
+function noteContact(g,u,v,hidden){
   const n=notePath(u,{x:u.x,y:u.y},v)
-  return unitContact(g,n,n.left,e=>g.concealed(e,u.team))?.first
+  return unitContact(g,n,n.left,hidden)
+}
+
+export function earwormTarget(g,u,v){
+  return noteContact(g,u,v,e=>g.concealed(e,u.team))?.first
+}
+
+// Flight and prediction break equal-distance ties in match order. The
+// real projectile can discover a unit in fog. The aim guide cannot.
+function nextNote(g,n,from,hidden){
+  let next,gap=Infinity
+  for(const a of g.enemies(n.u,bounceRadius,from)){
+    if(a===from||a.kind==='tower'||a.kind==='base'||a.invulnerable>g.time||
+      (n.visits.get(a)||0)>=repeatLimit||hidden?.(a))continue
+    const d=dist(a,from)
+    if(d<gap){next=a;gap=d}
+  }
+  return next
+}
+
+// Estimate a fresh cast at current visible positions. Never advance an
+// effect, spend a spell block or touch the visits on a released note.
+export function earwormChain(g,u,v,hidden=e=>g.concealed(e,u.team)){
+  const contact=noteContact(g,u,v,hidden)
+  const path=[]
+  if(!contact)return path
+  const n={u,visits:new Map()},firstAt=noteRelease+contact.distance/noteSpeed
+  let e=contact.first,at=firstAt
+  while(e&&at<=firstAt+chainLifetime+1e-8){
+    const blocked=e.shroud>g.time+at
+    path.push({target:e,at,blocked})
+    if(blocked||path.length===bounceLimit)break
+    let visits=(n.visits.get(e)||0)+1
+    if(!e.hero&&visits===1){
+      // The note can leave a defeated soldier or monster, but can't
+      // return to it. Include only this spell's direct magic damage.
+      const power=earwormDamage(Math.max(0,u.ranks[1]-1),u.magic||0)*bossMultiplier(u,e,g.time)
+      const damage=adjustedDamage(g,u,e,power)*defenseMultiplier(u,e,g.time,true)
+      if(damage>=e.hp)visits=repeatLimit
+    }
+    n.visits.set(e,visits)
+    const next=nextNote(g,n,e,hidden)
+    if(!next)break
+    at+=dist(e,next)/bounceSpeed
+    e=next
+  }
+  return path
+}
+
+// Keep a clear direct shot. When screened, try the two sides of the
+// priority hero's hitbox and nearby visible units as starting points.
+// Every candidate must pass the same first-contact sweep as a manual cast.
+export function earwormAim(g,u,primary,original){
+  if(!primary?.hero||g.concealed(primary,u.team))return
+  const sight=new Map()
+  const hidden=e=>{
+    if(!sight.has(e))sight.set(e,g.concealed(e,u.team))
+    return sight.get(e)
+  }
+  const trace=v=>earwormChain(g,u,v,hidden)
+  const path=trace(original)
+  if(path[0]?.target===primary)return path[0].blocked?undefined:original
+  function score(chain){
+    const hit=chain.find(c=>c.target===primary&&!c.blocked)
+    if(!hit)return
+    const heroes=new Set(chain.filter(c=>c.target.hero&&!c.blocked).map(c=>c.target))
+    return {at:hit.at,heroes:heroes.size}
+  }
+  let best=score(path),choice
+  function consider(aim){
+    const rank=score(trace(aim))
+    if(!rank||rank.at>2||best&&(rank.at>best.at+1e-8||
+      rank.heroes<best.heroes||rank.heroes===best.heroes&&rank.at>=best.at-.05))return
+    best=rank
+    choice=aim
+  }
+  const d=dist(u,primary)
+  if(d>noteBox.radius&&d<=noteDistance+noteBox.front){
+    const sin=(noteBox.radius-.2)/d,cos=Math.sqrt(1-sin*sin)
+    for(const side of [-sin,sin])consider({x:original.x*cos-original.y*side,
+      y:original.y*cos+original.x*side,distance:d})
+  }
+  for(const e of g.enemies(u,noteDistance+noteBox.front)){
+    if(e===primary||e.kind==='tower'||e.kind==='base'||e.invulnerable>g.time||hidden(e))continue
+    const length=dist(u,e)
+    if(!length)continue
+    const x=(e.x-u.x)/length,y=(e.y-u.y)/length
+    if(x*original.x+y*original.y>=.5)consider({x,y,distance:length})
+  }
+  // An unchanged direction can itself reach a distant hero by bouncing.
+  // Beyond the direct range, wait if the first plausible hit is too late.
+  return choice??(best?.at<=2?original:undefined)
 }
 
 // Extrapolate one partial step on a display copy. Only contacts already
@@ -111,8 +244,8 @@ export function castSong(g,u,i,{start,v,hit}){
     return
   }
   if(!i){
-    u.songEnd=g.time+hymnDuration
-    const pulse=u.song={left:hymnDuration/hymnInterval,amount:songHeal(rank,magic)}
+    u.songEnd=advanceTime(g.time,hymnDuration)
+    const pulse=u.song={order:healingOrder(g),left:hymnDuration/hymnInterval,amount:songHeal(rank,magic)}
     for(let j=0;j<hymnDuration/hymnInterval;j++)g.later(u,j*hymnInterval,()=>{
       if(u.song!==pulse)return
       pulse.left--
@@ -120,42 +253,46 @@ export function castSong(g,u,i,{start,v,hit}){
         heal(g,u,a,pulse.amount*(a.hero?1:.5),true)
     })
   }else{
-    u.tuneEnd=g.time+tuneDuration
+    u.tuneEnd=advanceTime(g.time,tuneDuration)
     u.recipient=null
-    const pulse=u.tune={left:tuneDuration/tuneInterval,amount:tuneHeal(rank,magic)}
+    const pulse=u.tune={order:healingOrder(g),left:tuneDuration/tuneInterval,amount:tuneHeal(rank,magic),
+      defense:tuneDefense(rank,magic)}
     for(let j=0;j<tuneDuration/tuneInterval;j++)g.later(u,j*tuneInterval,()=>{
       if(u.tune!==pulse)return
       pulse.left--
       const a=tuneTarget(g,u)
       if(!a)return
       heal(g,u,a,pulse.amount)
-      a.ward=tuneDefense(rank,magic)
-      a.wardEnd=g.time+tuneInterval
+      a.ward=pulse.defense
+      a.wardEnd=advanceTime(g.time,tuneInterval)
       u.tunePulse=g.time
       u.recipient=a
     })
   }
 }
 
-const candidates=(g,n,r)=>g.enemies(n.u,r,n).filter(e=>e.kind!=='tower'&&e.kind!=='base')
-function bounce(g,n,e,elapsed){
-  const count=n.visits.get(e)||0
+function landNote(g,n,e,elapsed,count){
   const rate=count?repeatRate:1
   if(!n.hit(e,0,.75*rate,0,false,n.damage*rate))return false
   // Flash at contact, then an 800 ms ring after the 80 ms burst delay.
   const impact=g.effect('earworm',e,e,null,.88,count?1.35:2)
   impact.start=g.time-elapsed
   impact.bounce=n.contacts
+  return true
+}
+
+function bounce(g,n,e,elapsed,land){
+  const count=n.visits.get(e)||0
+  if(!land(g,n,e,elapsed,count))return false
   n.x=e.x;n.y=e.y
   n.visits.set(e,count+1)
-  if(!n.contacts)n.chainEnd=impact.start+chainLifetime
+  if(!n.contacts)n.chainEnd=g.time-elapsed+chainLifetime
   if(++n.contacts>=bounceLimit)return false
-  const next=candidates(g,n,bounceRadius).filter(a=>a!==e&&!(a.invulnerable>g.time)&&(n.visits.get(a)||0)<repeatLimit)
-    .sort((a,b)=>dist(a,n)-dist(b,n))[0]
+  const next=nextNote(g,n,e)
   if(!next)return false
   n.target=next;n.life=next.life;n.legTime=n.remaining=dist(n,next)/bounceSpeed
   // Preserve the change of direction between two fixed simulation ticks.
-  if(elapsed>1e-6&&visibleNote(g,n)){
+  if(n.trail&&elapsed>1e-6&&visibleNote(g,n)){
     n.corner={t:g.time-elapsed,x:e.x,y:1.4,z:e.y}
     sampleTrail(n.trail,n.corner.t,n.corner)
   }else n.corner=null
@@ -185,7 +322,7 @@ export function advanceNotes(g,dt){
   })
 }
 
-function advanceNote(g,n,elapsed){
+export function advanceNote(g,n,elapsed,land=landNote){
   if(!n.target){
     const step=Math.min(n.left,elapsed*noteSpeed)
     const contact=unitContact(g,n,step)
@@ -194,7 +331,7 @@ function advanceNote(g,n,elapsed){
       return n.left>1e-8&&inField(n)
     }
     elapsed-=contact.distance/noteSpeed
-    if(!bounce(g,n,contact.first,elapsed))return false
+    if(!bounce(g,n,contact.first,elapsed,land))return false
   }
   // Carry unused time into each leg so six hits take the same time at any tick rate.
   while(elapsed>1e-8){
@@ -203,7 +340,7 @@ function advanceNote(g,n,elapsed){
     const available=n.chainEnd-(g.time-elapsed)
     if(available<=1e-8)return false
     elapsed-=followNote(n,e,Math.min(elapsed,available))
-    if(n.remaining<=1e-8&&!bounce(g,n,e,elapsed))return false
+    if(n.remaining<=1e-8&&!bounce(g,n,e,elapsed,land))return false
   }
   return g.time<n.chainEnd-1e-8
 }

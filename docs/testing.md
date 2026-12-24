@@ -38,13 +38,19 @@ Watch mode reruns affected files or batches. Restart it after adding tests or ed
 
 Run `node --test tests/server.test.js` to check that canceling a map download stops the file read. The test uses a temporary local port and exercises compressed and uncompressed responses.
 
-To measure combat and bot decisions without drawing frames, run `time node tests/bot-matches.mjs`. The suite plays seven drafts through crystal destruction. Compare the duration, score and winner of each match before comparing CPU time. Use the same Node version and machine for both runs.
+To measure combat and bot decisions without drawing frames, run `time node tests/bot-matches.mjs`. The suite plays seven drafts through crystal destruction. The player slot receives bot movement and attack decisions while retaining the usual player upgrade delay and input rules. Compare the duration, score and winner of each match before comparing CPU time. Use the same Node version and machine for both runs.
+
+Run `node tools/balance.mjs --pairs=12 --seed=12345` to compare map sides across 24 Standard matches. Each pair uses the lobby shuffle, then swaps the same two lineups between blue and red. Both sides use the same role order at spawn. All ten heroes use bot targeting, skill upgrades, active items and team orders. Both games start from the same combat seed. Add `--no-arcana` to remove Arcana from both sides. The defaults are six pairs and a starting seed of 12345.
+
+The first lineup starts on blue, then red. A pair of blue wins or a pair of red wins counts toward **sameSideWinsBoth**. A blue win followed by a red win, or the reverse, counts toward **sameLineupWinsBoth**. Games still live at 25 minutes have no winner and their pair stays out of both counts. **blueGoldLeadAt4** averages blue wealth minus red wealth, including purchases, across games that reached 4:00. The number of those games appears under **openings**. The sample helps investigate balance. A small win difference alone cannot establish an advantage. Run `node --test tests/balance.test.js` to verify the swap, bot control and counting rules.
 
 Run `node tools/benchmark.mjs` to time simulation, replay capture, playback and animation separately. It warms up with one full 5v5 match, then reports the median and range of three runs. Each run repeats the draft, seeks through 8,000 replay frames and samples 5,000 running poses for each of the ten heroes. Tick count, score and winner must match the warm-up. Use the [live tests](#live-performance) to measure browser frame rates and input timing.
 
 Use `node --test tests/attack-range.test.js tests/vision.test.js` to check how bots, towers and minions select enemies. The two teams reuse lists of opponents in spawn order. A bot checks the full roster when it can target an assigned camp or a live side objective. The tests cover those transitions, ties, movement, deaths and mid-tick summons. Bots share a snapshot of living observers when measuring movement at the end of a tick. Attacks still check live visibility, including brush and stealth.
 
 Run `node --test tests/dialog.test.js tests/settings.test.js tests/loadouts.test.js tests/touch-layout.test.js` to check rapid panel changes, profile isolation, saved loadouts and recovery from incomplete skill swaps.
+
+Run `node --test tests/map-route.test.js` for travel estimates and opening badges across the roster. Run `node tests/map-route.cjs` for touch and mouse route editing, tower avoidance, drag cancellation, undo, stop and signals. Run `node tests/arena-routes.mjs --avoid` to check each step between landmarks outside enemy range on both teams at 20, 30 and 60 Hz. It also compares arrival times against the map preview.
 
 Run `node --test tests/navigation.test.js tests/navmesh.test.js` to check routes and movement against the supplied map. Each spatial bucket remembers its last exact coordinates and the triangle found there, including a miss. A boundary test alternates points a millionth of a map unit to either side of a jungle wall.
 
@@ -77,6 +83,8 @@ To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node test
 | --- | --- |
 | Deferred lobby screens, early panel shortcuts, cancellation and recovery | `node tests/lobby-loading.cjs` |
 | Hero gallery, favorites, search and preferred heroes | `node tests/gallery.cjs`, `node tests/wanted.cjs` |
+| Switch team vision, check brush, stealth and scouting, then revisit the last sighting | `node tests/watch-vision.cjs` |
+| Watch 5v5, focus and pan, pause and step, speed, scoreboard, rotation and draft restoration | `node tests/watch-match.cjs` |
 | Lobby and menu animation | `node tests/lobby.cjs`, `node tests/lobby-motion.cjs` |
 | Settings, cancel, key bindings, volume and saved changes | `node tests/settings.cjs`, `node tests/key-editor.cjs` |
 | Swapping lanes in Hero Selection and Draft | `node tests/player-swap.cjs`, `node tests/draft-trades.cjs` |
@@ -92,6 +100,9 @@ To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node test
 | Change a hero, practice opponent or spell during loading and retry an interrupted battle download | `node tests/draft-entry.cjs` |
 | Hold a camp download, fail a boss texture and verify targeting and recovery during play | `node tests/monster-loading.cjs` |
 | Switch apps while loading or playing, resume with fingers still down | `node tests/interrupt-loading.cjs`, `node tests/interrupted-touch.cjs` (Chrome) |
+| Switch replay vision, rewind across a brief reveal and follow a last sighting in Map and 3D | `node --test tests/vision-recording.test.js` and `node tests/replay-vision.cjs` |
+| Watch crystal and surrender endings, pause, rewind and check missing clips and reduced motion | `node tests/replay-ending.cjs` |
+| Follow an objective call, check guard and Smite changes, rewind and inspect the last hit | `node --test tests/rally-recording.test.js tests/signal-recording.test.js`, `node tests/rally-replay.cjs` |
 | Cancel a 3D replay load, reopen, seek, resize and switch views | `node tests/field-replay.cjs` |
 | Recover WebGL and browse the shop offline | `node tests/graphics-recovery.cjs` |
 | Pause and resume, hidden models and HUD text | `node tests/frame-budget.cjs` |
@@ -103,13 +114,19 @@ To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node test
 | --- | --- |
 | Score and gear gestures, delayed releases at the 200 ms threshold, second-finger taps and saved options | `node tests/score-input.cjs` |
 | Score and gear positions during keyboard and touch changes, three-digit counts, live preview with side cutouts, equipment, movement and team report layout | `node tests/score-hud.cjs`, `node tests/live-score.cjs`, `node tests/live-report.cjs` |
-| Team messages and revival timers | `node --test tests/score-signals.test.js`, `node tests/score-signals.cjs` |
+| Starspring bot positioning, safe approaches, retreating allies, dashes, visible pursuers and the recipient’s view | `node --test tests/bot-starburst.test.js` and `node tests/bot-starburst.cjs` |
+| Roaming suggestions, Shadow warnings, lost sight, link value, shared calls and reaction delays | `node --test tests/roam-aid.test.js`, `node tests/roam-aid.cjs` and `node tools/roam-impact.mjs --details` |
+| Heal and Rescue suggestions, incoming tower and ranged attacks, skill interception and splash, shield expiry, ally portraits and bot decisions | `node --test tests/team-aid.test.js tests/skill-threats.test.js tests/bot-common.test.js` and `node tests/team-aid.cjs` |
+| Immunity countdowns, replay seeks, physical immunity, automatic follow-ups and bot timing | `node --test tests/immunity.test.js` and `node tests/immunity.cjs` |
+| Defensive item estimates, equipment signals, roaming charges and shared cooldowns | `node --test tests/item-reports.test.js` and `node tests/item-reports.cjs` |
+| Lane, brush and jungle warnings | `node --test tests/scout-reports.test.js`, `node tests/scout-reports.cjs` |
+| Team messages, visible cast reports and revival timers | `node --test tests/score-signals.test.js`, `node tests/score-signals.cjs`, `node tests/cast-report.cjs` |
 | Quick-buy icon loading, saved builds, buying while steering and aiming, two fingers on separate offers during a tablet toolbar change, and taps spanning auto-buy | `node tests/quick-buy.cjs`, `node tests/quick-input.cjs`, `node tests/quick-options.cjs` |
 | Equipment load order, item details and purchases | `node tests/equipment-shop.cjs`, `node tests/purchase-confirmation.cjs` |
 | Tower protection, changing attacker counts, the full penalty percentage in narrow landscape views and pixel comparisons of cached tower effects across resolution changes | `node tests/tower-protection.cjs` |
 | Spectator camera and respawn controls during a duel and a crowded fight, with painted health bars and damage labels | `node tests/watch-bars.cjs` |
 | Touch controls during defeat, automatic and manual spectating and team reports across rotations and screen cutouts | `node tests/respawn-hud.cjs` |
-| Teammate portraits while steering, camera selection, elimination and revival | `node tests/allies.cjs`, `node tests/watch-camera.cjs`, `node tests/sanctuary.cjs`, `node tests/revival-input.cjs` |
+| Teammate health strips, healing targets, camera selection while steering, elimination and revival | `node --test tests/allies.test.js tests/healing.test.js`, `node tests/ally-coverage.cjs`, `node tests/healing.cjs`, `node tests/allies.cjs`, `node tests/watch-camera.cjs`, `node tests/sanctuary.cjs`, `node tests/revival-input.cjs` |
 | Held movement and attacks, purchases during defeat and first-frame joystick recovery | `node tests/revival-input.cjs` |
 | Target stats, teammate timers, shields, monster HP, labels, FPS and saved options | `node tests/battle-info.cjs` |
 | Delay a health bar tap across a target swap, a death beside a skill button or a break in vision. Check the level badge, both floating joysticks, panning and the enemy that takes damage | `node tests/touch-bars.cjs` and `node --test tests/attack-settings.test.js tests/camera.test.js` |
@@ -117,10 +134,14 @@ To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node test
 | Effect paging during pursuit, toolbar changes between taps, two-slot strips, simultaneous steering and aiming, interrupted holds, tooltip fit, screen cutouts and keyboard inspection | `node tests/effect-pages.cjs` |
 | Surrender votes and tower warnings beside five enemy targets, both item offers and team reports, including short landscape screens with cutouts | `node tests/vote-hud.cjs` and `node tests/ally-vote.cjs` |
 | Mobile messages, reward text and gold amounts clear of skills and target portraits with browser toolbars and screen cutouts, health bars fixed above their own heroes through crossings, camera pans and moving ten-hero fights, target selection where bars overlap down to 320 × 260, locking and unlocking at the same point on each enemy’s level badge and HP strip beside quick-buy and portrait buttons during a stun and a level gain, staggered jumps and hero visibility | `node tests/mobile-bars.cjs`, `node tests/lu-bu-mirror.cjs`, `node tests/mobile-messages.cjs`, `node tests/unit-bars.cjs`, `node tests/hero-visibility.cjs`, `node tests/bar-targeting.cjs` |
+| Scouting allied and enemy waves, slows, fear, hidden blockers and switching between Attack and Clear | `node --test tests/lane-pressure.test.js tests/march-preview.test.js`, `node tests/lane-pressure.cjs`, `node tests/siege-scout.cjs` |
 | Tapping and canceling Defend and Wait for me, replacing a held prompt and starting a skill during a warning | `node tests/live-calls.cjs`, `node tests/hold-wave.cjs` |
 | Tower and crystal geometry, visible power changes and targeting | `node --test tests/structure-light.test.js`, `node tests/structure-light.cjs` |
+| Bot escapes around walls, between overlapping firing circles and behind the crystal | `node --test tests/tower-escape.test.js` |
+| Movement skills entering or crossing enemy range, terrain collisions, returns and vaults | `node --test tests/movement-danger.test.js` and `node tests/tower-danger.cjs` |
+| Tower and crystal deadlines, last-minion cover, overlapping firing circles and Flash landings | `node --test tests/tower-danger.test.js` and `node tests/tower-danger.cjs` |
 | Tower warnings, simultaneous Disrupt timers and camp reset labels | `node tests/tower-aim.cjs`, `node tests/disrupt.cjs`, `node tests/jungle-hud.cjs` |
-| Death recaps and Tempest Dragon objectives | `node tests/recap.cjs`, `node tests/storm.cjs` |
+| Death recaps, shield absorption, immunity and Tempest Dragon objectives | `node --test tests/recap.test.js`, `node tests/recap.cjs`, `node tests/recap-replay.cjs`, `node tests/storm.cjs` |
 
 ### Attacks and targeting
 
@@ -156,20 +177,77 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | All 21 button pairs, keyboard swaps, copy, reset and live skill positions | `node tests/touch-swap.cjs` |
 | Steering while comparing scores, scouting, signaling and summoning the Vanguard, safe area changes, second-finger taps, aiming through kills with four assists and Vanguard lane choices, Canvas resolution changes, repeated toolbar events and lifts across rotation | `node tests/battle-multitouch.cjs`, `node tests/viewport-gestures.cjs` |
 | One-second holds, dragging, primary and secondary taps through toolbar changes, joystick multitouch and tooltip layout for every hero | `node tests/hold-skill.cjs`, `node tests/joystick-taps.cjs`, `node tests/inspect-skills.cjs` |
+| Wang Zhaojun’s aim labels, freeze timing, shield and storm overlap, practice damage and touch drags | `node --test tests/ice-forecast.test.js` and `node tests/ice-forecast.cjs` |
+| Wang Zhaojun’s freeze effects and cleansing, crystal placement, snowfall, individual icicle impacts, overlapping pulses, blocked hits and replay seeks | `node --test tests/winter-layers.test.js tests/skill-recording.test.js tests/zhaojun.test.js`, `node tests/winter-motion.cjs` and `node tests/zhaojun.cjs` |
+| Slow trails during overlapping hits, concealment, cleansing, reduced motion and replay seeks | `node --test tests/slow-trail.test.js`, `node tests/slow-trail.cjs` and `CANVAS=1 node tests/slow-trail.cjs` |
 | Manual and automatic rank changes, cooldowns and reduced motion | `node tests/skill-order.cjs`, `node tests/level-up.cjs`, `node tests/rank-rings.cjs` |
 | Health bar position while steering through a stun, a level gain and silence on short screens, plus camera movement and overlapping leaps | `node --test tests/health.test.js`, `node tests/mobile-bars.cjs`, `node tests/lu-bu-mirror.cjs` |
 | Attack, skill, upgrade and portrait spacing across seven viewport sizes | `node tests/skill-anchors.cjs` |
+| Cai Yan’s passive, healing forecasts, cooldown, replay and hero preview | `node --test tests/song-passive.test.js` and `node tests/song-passive.cjs` and `node tests/song-frame.cjs` |
+| Cai Yan’s movement between pulses, shared healing, defense and Tune target changes | `node --test tests/song-flow.test.js tests/song-position.test.js` and `node tests/song-position.cjs` |
+| Earworm against moving targets, bounce order, remaining damage and Flash during the throw | `node --test tests/note-lead.test.js` and `node tests/note-lead.cjs` |
+| Earworm prediction, blocks, minion interception, fog and group aim | `node --test tests/earworm-guide.test.js` and `node tests/earworm-guide.cjs` |
+| Melee group aim, Souleater shield, queued Sweep and the Arc drill | `node --test tests/strike-aim.test.js` and `node tests/strike-aim.cjs` |
+| Daji’s charm, Heartbreaker odds, isolation steps and combo damage | `node --test tests/heart-aim.test.js` and `node tests/heart-aim.cjs` |
+| Angela’s five fireballs, moving blockers, vortex damage and Smart Flash | `node --test tests/flame-lead.test.js tests/flame-flash.test.js` and `node tests/flame-lead.cjs` |
+| Soul Impact and Oak Bolt against moving heroes and crossing minions, including Smart Flash | `node --test tests/piercing-lead.test.js`, `node tests/piercing-lead.cjs` and `node tests/piercing-flash.cjs` |
+| Soul Impact and Oak Bolt group aim, damage estimates, Flash and Shroud | `node --test tests/piercing-aim.test.js` and `node tests/piercing-aim.cjs` |
+| Group aim, visibility, bonus damage zones, manual override and bot predictions | `node --test tests/area-aim.test.js` and `node tests/area-aim.cjs` |
 | Target changes between frames, short stuns, visibility and respawn | `node --test tests/skill-modes.test.js` and `node tests/skill-modes.cjs` |
 | Quick taps, simultaneous stick and skill releases, last-moment turns and keyboard direction | `node tests/movement-cast.cjs` and `CANVAS=1 node tests/movement-cast.cjs` |
+| Storm Awakening, allied shields, lightning range, cooldowns, Practice and replay seeks | `node --test tests/awakening.test.js`, `node tests/awakening.cjs` and `node tests/storm.cjs` |
+| Tempest Dragon skinned glow, scrolling smoke, reduced motion and spell depth | `node tests/storm-surface.cjs` and `node tests/monster-motion.cjs` |
+| Shadow Vanguard flight, bot lane choice, practice and controls | `node --test tests/shadow.test.js tests/river-practice.test.js`, `node tests/shadow.cjs` and `node tests/vanguard-guide.cjs` |
+| Recovery forecasts, Healing Dew on touchscreens, pickup sharing and replay regrowth | `node --test tests/healing-forecast.test.js tests/dew.test.js tests/recovery.test.js`, `node tests/dew-mouse.cjs`, `node tests/dew-touch.cjs` and `node tests/dew-replay.cjs` |
+| Vision Spirit touch controls, observer sight, held contact and replay camera | `node --test tests/vision-spirit.test.js tests/spirit-recording.test.js`, `node tests/vision-spirit.cjs`, `node tests/spirit-practice.cjs` and `node tests/spirit-replay.cjs` |
+| Shadow Path recording and replay in both renderers | `node --test tests/vanguard-recording.test.js` and `node tests/vanguard-replay.cjs` |
+| Quick chat, objective calls, sight changes and held scoreboard buttons | `node --test tests/battle-chat.test.js tests/objective-orders.test.js tests/objective-response.test.js`, `node tests/objective-orders.cjs` |
+| Allied Smite calls, bot positioning, visibility and replay markers | `node --test tests/river-team.test.js tests/objective-response.test.js tests/bar-recording.test.js`, `node tests/river-team.cjs` and `node tests/bar-replay.cjs` |
+| Execute and Smite Aura previews, Ice Armor, Spikemail returns, Destiny, Sanctuary, vision and cooldown refunds | `node --test tests/finish-preview.test.js` and `node tests/finish-preview.cjs` |
+| Held Smite timing, allied Hunter pulses, Primal Bond expiry, safe camp finishes and impact tiers | `node --test tests/hunt-forecast.test.js` and `node tests/hunt-forecast.cjs` |
 | Smite during boss fights, including crossing targets, final swipes, lost vision, expired targets and Teleport protection | `node tests/smite-release.cjs` and `node --test tests/common.test.js` |
 | Arthur and Dian Wei aim through crossings, lost targets, empty previews, final swipes and tap releases in Chrome | `node tests/leap-release.cjs` and `node --test tests/skill-buffer.test.js` |
 | Queued skills, release timing and cancellation | `node tests/skill-buffer.cjs`, `node tests/skill-modes.cjs` |
-| Practice combos, step icons and completion | `node tests/skill-combos.cjs` |
+| Enemy cast timing, aim, repeat, interruptions and a Shroud block in Recent hits | `node --test tests/practice-cast.test.js`, `node tests/practice-cast.cjs` |
+| Practice speed, single ticks, quick taps between draws, two-finger input and projectile release | `node --test tests/match-clock.test.js`, `node tests/practice-speed.cjs` |
+| Recent practice hits, shields, immunity and damage filters | `node --test tests/practice.test.js tests/combat-text.test.js`, `node tests/practice-hits.cjs`, `node tests/combat-text.cjs` |
+| Lead moving targets, patrols, coverage and predicted freeze damage | `node --test tests/lead-aim.test.js` and `node tests/lead-aim.cjs` |
+| Practice target formations, group hits, placement restrictions and damage by target | `node --test tests/practice-targets.test.js` and `node tests/practice-targets.cjs` |
+| Practice swaps, mirror spells, action damage, scoreboard totals and restarts | `node tests/change-hero.cjs`, `node tests/change-enemy.cjs`, `CANVAS=1 node tests/change-enemy.cjs` |
+| Practice combos, step icons, completion, freeze countdown and hit timing review | `node tests/skill-combos.cjs` |
 | Cooldown completion, delayed sparks, rapid reuse, overlap and reduced motion | `node --test tests/skill-ready.test.js` and `node tests/skill-ready.cjs` |
 | Follow-up icons, cyan timers, costs, damage and team reports | `node tests/skill-forms.cjs`, `node tests/skill-sweep.cjs` |
 | Press timing, Cancel placement, final release and cancellation delay | `node tests/touch-cast.cjs`, `node tests/skill-cursor.cjs`, `node tests/wheel-cancel.cjs` |
 | Touch aiming lessons and the practice Cancel target | `node tests/gesture-guide.cjs` |
 | Xiao Qiao’s combo, returning fan, hostile whirlwind, reduced motion and meteor impacts | `node tests/xiao-qiao.cjs`, `node tests/fan-motion.cjs`, `node tests/meteor-storm.cjs` |
+| First meteor damage, four-hit counter, incoming warning and Shroud timing | `node tests/meteor-guard.cjs` |
+| Soul Impact and Oak Bolt warnings, crossing shots, Shroud and walking exits | `node --test tests/piercing-danger.test.js`, `node tests/piercing-danger.cjs` |
+| Blossoming Fan against moving heroes and soldiers, return timing and Smart Flash | `node --test tests/fan-lead.test.js` and `node tests/fan-lead.cjs` |
+| Blossoming Fan, walking guides, bot steering, Flash, split hits and dodges | `node --test tests/fan-danger.test.js`, `node tests/fan-danger.cjs` |
+| Scorching Barrage, split hits, shields, group targeting and sidesteps | `node --test tests/barrage-danger.test.js`, `node tests/barrage-danger.cjs` |
+| Chaos Cinders, moving pulses, assisted aim, stun warnings and escape routes | `node --test tests/cinder-danger.test.js`, `node tests/cinder-danger.cjs` |
+| Hurricane Hammer and Take It for a Spin, dash previews, escape routes and defensive casts | `node --test tests/spin-danger.test.js`, `node tests/spin-danger.cjs` |
+| Flash landings against 11 spells, overlapping warnings, repeat hits and bot escapes | `node --test tests/flash-danger.test.js` and `node tests/flash-danger.cjs` |
+| Nine ground attack countdowns, full and partial dodges, walls, reaction times and interrupted casts | `node --test tests/ground-danger.test.js`, `node tests/ground-danger.cjs` |
+| Winter Is Here and Arrows of Gold, overlapping fields, defensive skills and bot routes | `node --test tests/pulse-fields.test.js`, `node tests/pulse-fields.cjs` |
+| Angela’s beam, pulse damage, safe exits, Shroud and fixed Practice aim | `node --test tests/beam-danger.test.js tests/bot-beam.test.js`, `node tests/beam-danger.cjs` |
+| Melee area previews, reflection and hidden targets | `node --test tests/swing-preview.test.js`, `node tests/swing-preview.cjs` (development server) |
+| Melee windups, collateral hits, mixed damage, bot reactions and Practice follow-ups | `node --test tests/melee-threats.test.js`, `node tests/melee-threats.cjs` |
+| Impact rings, Flash escapes, enemy equipment drills and replay seeking | `node --test tests/impact.test.js tests/practice-cast.test.js`, `node tests/impact.cjs`, `node tests/practice-cast.cjs` |
+| Daybreak reach, Sunpool secondary targets, bot openings and replay seeking | `node --test tests/daybreak.test.js`, `node tests/daybreak.cjs`, `node tests/attack-move.cjs` |
+| Traceless healing, visibility under Shattered Ice, early expiry and replay seeking | `node --test tests/traceless.test.js`, `node tests/traceless.cjs` |
+| Multi-target reflection, weapon contacts, automatic holds and visible warnings in 5v5 | `node --test tests/counter-spread.test.js`, `node tests/counter-spread.cjs` (development server) |
+| Spikemail return damage, lethal attack holds, vision, replay and Practice drill | `node --test tests/countersiege.test.js`, `node tests/countersiege.cjs` |
+| Phantom pulse timing, shield payments, bot escapes, replay seeking and the Practice hit log | `node --test tests/phantom.test.js`, `node tests/phantom.cjs`, `node tests/defensive-actives.cjs` |
+| Pure Sky and Sky Dome activation, visibility, item swaps, kill refresh and replay seeking | `node --test tests/sky.test.js`, `node tests/sky.cjs`, `node tests/moon-guard.cjs` |
+| Dispel timing, Sky Dome control removal, Blood Fury shield payments and bot reactions | `node --test tests/dispel.test.js`, `node tests/active-items.cjs`, `node tests/moon-guard.cjs` |
+| Moonguard timing before lethal damage, earlier control and bot reactions | `node --test tests/moon-guard.test.js`, `node tests/moon-guard.cjs` |
+| Protecting Winds, incoming physical and magic damage, control immunity, tower retreat and touch captions | `node --test tests/winds.test.js tests/skill-threats.test.js`, `node tests/winds.cjs` |
+| Wukong’s Shroud countdown, bot reactions, ground warnings and Ice Armor | `node --test tests/shroud.test.js tests/skill-threats.test.js`, `node tests/shroud.cjs` |
+| Purify control breaks, bot reactions and early detonation warnings | `node --test tests/purify.test.js`, `node tests/purify.cjs` |
+| Time Bomb and Time Lapse against moving targets, interception, queued casts and damage estimates | `node --test tests/time-lead.test.js` and `node tests/time-lead.cjs` |
+| Time Bomb warnings, bot movement and replay perspective | `node --test tests/bomb-safety.test.js tests/spell-recording.test.js`, `node tests/bomb-safety.cjs` |
+| Sun Bin’s Time Flux timing, shield refreshes, escape speed and healing preview | `node --test tests/flux-aid.test.js` and `node tests/flux-aid.cjs` |
 | Sun Bin’s countdown on heroes and camps, Time Flux and Time Lapse | `node tests/sun-clock.cjs`, `node tests/sun-bin.cjs` |
 | Wukong’s seven-second staff preview and combat glow | `node tests/staff-preview.cjs`, `node tests/staff-power.cjs` |
 | Ying’s Spin and Sweep transitions and landing aim | `node tests/ying-aim.cjs` |
@@ -182,13 +260,20 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Fog intensity, minimap, brush and detection | `node tests/vision-range.cjs` |
 | Ground coverage, camera picking and nine painted landmarks at two zoom levels | `node tests/battle-projection.cjs` |
 | Two-finger minimap aiming, release order and projectile contact in Chrome | `node tests/minimap-aim.cjs` |
-| Desktop map casting, distant view, fog and interception | `node tests/map-shot.cjs`, `node tests/aim-inset.cjs`, `node tests/global-aim.cjs` |
+| Incoming shot warnings, fog, splash damage, teammate interceptions and bot dodges | `node --test tests/shot-danger.test.js tests/bot-projectiles.test.js`, `node tests/shot-danger.cjs` |
+| Burning Sun Arrow and Shark Cannon against moving targets, splash, Smart Flash and windup | `node --test tests/global-lead.test.js` and `node tests/global-lead.cjs` |
+| Long-range impact forecasts, desktop map casting, distant view, fog and interception | `node --test tests/shot-forecast.test.js tests/bot-marksman.test.js`, `node tests/map-shot.cjs`, `node tests/aim-inset.cjs`, `node tests/global-aim.cjs` |
 | Touch aim preview, nine hero health bars, effect expiry, incoming votes, safe areas and dragging to Cancel | `node tests/aim-hud.cjs` |
+| Boss countdowns, Falcon gust, roar beats, Flash landing, escape timing and drill results | `node --test tests/river-danger.test.js` and `node tests/river-danger.cjs` |
+| Practice river stages, pit selection, attack drills, clock restoration and full jungle refresh | `node tests/river-practice.cjs` |
 | Jungle map, camp navigation, practice reset and walking orders | `node tests/camp-guide.cjs` |
 | Long-shot camera follow, impact markers and replay seeking | `node tests/map-flights.cjs` |
 | Scouting and signaling while steering, teammate view, and camera shift after a safe area change | `node tests/scouting-capture.cjs` |
 | Touch camera shift and wheel position during toolbar changes, confirmation and multitouch | `node tests/camera-controls.cjs` |
 | Repeated Escape on the results, a draft that is loading its match and replays on a full disk | `node tests/menu-recovery.cjs` |
+| Attack calls, moving siege waves, late interruptions, visible defenders and high ground defense | `node --test tests/siege-teleport.test.js` and `node tests/siege-teleport.cjs` |
+| Moving landings, fog, changing tower risk, Shadow Vanguard flight and portal closure | `node --test tests/portal-preview.test.js` and `node tests/portal-preview.cjs` |
+| Teleport and portal selection, moving targets, keyboard navigation, secondary touches and defense calls | `node --test tests/portal-picker.test.js`, `node tests/portal-picker.cjs`, `node tests/teleport.cjs` and `node tests/battle-multitouch.cjs` |
 | A still cursor after closing a menu, held keys whose character changes, Teleport with a held key and Enter on a focused button | `node tests/desktop-keys.cjs` |
 | Camera slider, saved speeds and keyboard adjustment | `node tests/camera-sensitivity.cjs` |
 | Mouse, touch, desktop free camera and edge scrolling | `node tests/camera.cjs`, `node tests/free-camera.cjs` |
@@ -221,6 +306,13 @@ Compare the [movement rules](battle.md#clock-and-movement) at fixed timestamps b
 | Held movement on release, interrupted draws, dashes and high-refresh frames | `node --test tests/landing-step.test.js tests/frame-motion.test.js` |
 | Hou Yi and Daji using a keyboard or stick across three layouts | `node tests/release-step.cjs` |
 | Input paths, right-click routes and Stop during stalls | `node --test tests/movement-input.test.js` and `node tests/movement-batch.cjs` |
+| Starburst resource caps, distance warnings, charge recovery, replay seeking and touch controls | `node --test tests/starburst.test.js` and `node tests/starburst.cjs` |
+| Rescue forecasts, shield order, hit tracking, replay seeking, mobile effects and touch inspection | `node --test tests/rescue.test.js` and `node tests/rescue.cjs` |
+| Stun timing, interruptions, Intimidate penalties, bot decisions and guard effects | `node --test tests/area-control.test.js` and `node tests/area-control.cjs` |
+| Purify preview, immunity, replay seeking, Eco and reduced motion | `node --test tests/purify-effects.test.js` and `node tests/purify-effects.cjs` |
+| Rally pickup, movement, combat, both particle tiers, replay seeking and touch inspection | `node --test tests/rally.test.js` and `node tests/rally.cjs` |
+| Mirror Domain reveal and slow timers, late entry, cleanse, death, replay seeking and reduced motion | `node --test tests/mirror-domain.test.js` and `node tests/mirror-domain.cjs` |
+| Roaming item previews, shield values, Starburst pulse forecasts, range breaks, combat and replay seeking | `node --test tests/roam-guide.test.js`, `node tests/roam-guide.cjs` and `node tests/roaming.cjs` |
 | Common spell, Recovery, item swaps, Starburst charges, cooldown cues and fixed touch targets | `node tests/utility-effects.cjs` |
 | Combat timers, mana warnings, queues, hold deadlines and unchanged controls across six idle draws | `node tests/combat-hud.cjs` |
 | Last blocked tick and first available tick for Recall, item cooldowns and Starburst charges | `node --test tests/recovery.test.js tests/active-items.test.js tests/roaming.test.js` |

@@ -4,7 +4,8 @@ import {inSight} from './vision.js'
 import {trailStrip} from './meteor-storm.js'
 import {hymnDuration,tuneDuration,hymnRadius,tuneRadius,tuneInterval} from './song-timing.js'
 import {notePoint,sampleNote} from './note-trail.js'
-import {songFrame,songRings,trailPositions} from './song-frame.js'
+import {hymnPassiveDuration} from './cai-yan.js'
+import {songFrame,songRings,trailPositions,passiveLights} from './song-frame.js'
 
 export async function songPools(scene,quality){
   const loader=new T.TextureLoader(),low=quality==='eco'
@@ -17,9 +18,10 @@ export async function songPools(scene,quality){
   const pools={},blend={blending:T.AdditiveBlending}
   const ward=low?data.wardLow:data.ward
   const parts={...data,ward,beat:{...ward,name:'caiwenji_attack01_spell03'},
+    passive:{...data.sound,name:'caiwenji_buff_01'},
     flash:{...data.sound,name:'caiwenji_hurt01_spell02'},head:{...data.sound,name:'caiwenji_attack01_spell02'}}
   for(const [key,map] of Object.entries({hymn:line,pulse:low?null:line,edge:line,tune:line,
-    ward:pulse,beat:pulse,impact:low?null:line,sound:note,flash,head})){
+    ward:pulse,beat:pulse,impact:low?null:line,sound:note,flash,head,passive:flash})){
     if(map)pools[key]=effectPool(scene,parts[key],map,blend)
   }
   if(trail){
@@ -87,6 +89,12 @@ export async function songEffects(scene,game,camera){
       if(u.hero.id!==184||hidden.has(u))continue
       if(visible(u)){
         const center=displayPoint(u)
+        if(u.hp&&u.hymn>t)passiveLights(t+hymnPassiveDuration-u.hymn,reduced,(x,y,z,size,alpha,color)=>{
+          const dir=u.face
+          // Match the field actor's 1.25 scale, including its mount height.
+          const p={x:center.x+1.25*(dir.y*x+dir.x*z),y:center.y+1.25*(dir.y*z-dir.x*x)}
+          songTint(note('passive',p,y*1.25,size*1.25,0,alpha),color)
+        })
         const ring=(key,size,y,angle,alpha,rgb)=>
           songTint(place(key,center,y,-angle,size,alpha),rgb)
         if(u.songEnd>t)songRings(assets,0,t+hymnDuration-u.songEnd,0,hymnRadius,reduced,ring)

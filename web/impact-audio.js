@@ -1,14 +1,18 @@
 import {clips} from './assets/audio/combat/clips.js'
 import {inSight} from './vision.js'
 
+// Check the event source at emission, before its owner moves or a hit
+// reveals the brush. Replays retain this decision independently of distance.
+export function audibleTo(g,source,team){
+  return source.team===team||(source.hero?!g.concealed(source,team):inSight(g,source,team))
+}
+
 // Visibility belongs to the team even when the camera is following an ally.
 // Keep the player's own feedback centered during a map drag.
 export function acoustics(g,source){
   const player=g.player
   if(source===player)return {volume:1,pan:0}
-  if(source.team!==player.team){
-    if(source.hero?g.concealed(source,player.team):!inSight(g,source,player.team))return
-  }
+  if(!audibleTo(g,source,player.team))return
   return relativeMix(g.audioView||player,source)
 }
 

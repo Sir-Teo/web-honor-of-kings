@@ -182,6 +182,8 @@ export function matchFields(extra,hero){
       <small class="chaseHelp">The screen edges turn red below 20% HP. The pulse speeds up below 10%. Reduced motion keeps the color steady.</small>
       <label>${attackControls.portraits.title}<input type="checkbox" name="portraits" aria-describedby="portraitHelp"></label>
       <small class="chaseHelp" id="portraitHelp">Tap a portrait to lock and attack in range. Tap again to unlock. Drag a skill to a portrait to aim one cast.</small>
+      <label>Incoming shot warnings<input type="checkbox" name="shotWarnings" aria-describedby="shotHelp"></label>
+      <small class="chaseHelp" id="shotHelp">Show the path, blast and impact time for Burning Sun Arrow and Shark Cannon. See Soul Impact, Oak Bolt, both passes of Blossoming Fan, fireballs and the Chaos Cinders stun. Follow arrows to escape shots, beams, spins, ground attacks and boss strikes. Amber arrows help you avoid part of the damage. See when a tower can fire again and check Flash landings against its range. Guard helps time Moonguard and Dispel. Clear marks control Sky Dome can remove. Reflect warns about Spikemail damage from attacks, Execute and Smite Aura.</small>
       <label>Offscreen enemy alerts<input type="checkbox" name="edgeAlerts"></label>
       ${battleInfoFields()}`],
     ['Attack','Basic attacks',`
@@ -240,6 +242,10 @@ export function matchFields(extra,hero){
       ${bufferSlider(hero)}
       <div class="wheelSettings"></div>
       <label>Drag past wheel to cancel<input type="checkbox" name="edgeCancel"></label>
+      <label>Lead moving targets<input type="checkbox" name="leadAim"></label>
+      <small class="chaseHelp">Tap a delayed ground spell, Earworm, Time Bomb, Time Lapse, Burning Sun Arrow, Shark Cannon, Blossoming Fan, Soul Impact, Oak Bolt, Scorching Barrage or Chaos Cinders to aim ahead of a moving hero. The dotted line estimates their position at first impact. Drag to place the spell yourself.</small>
+      <label>Group aim on tap<input type="checkbox" name="groupAim"></label>
+      <small class="chaseHelp">Catch nearby heroes while keeping your target in the attack. Gold marks the main target or stronger hits. Green marks other hits. Xiao Qiao looks for extra fan hits. Sun Bin can aim around a soldier or catch several heroes in Time Lapse. Angela, Cai Yan and Consort Yu look for paths past blockers. Drag to aim manually.</small>
       <label>Dash direction<select name="dashAim">
         <option value="target">Enemy target</option><option value="move">Movement</option>
       </select></label>

@@ -27,7 +27,8 @@ export const zhaojunActions={
     "radius": 5000,
     "delay": 500,
     "active": 5000,
-    "interval": 500
+    "interval": 500,
+    "scan": 100
   },
   "burst": {
     "radius": 5000,

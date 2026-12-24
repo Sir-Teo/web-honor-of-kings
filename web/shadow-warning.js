@@ -3,6 +3,7 @@ import {shadowRadius} from './gao.js'
 
 // Keep the warning independent of the three-second proximity reveal. Return
 // only a distance band, never a target, bearing or position for aim assist.
+export const warningReach=[0,10,6,3]
 export function shadowThreat(g,hero){
   if(!hero.hp)return 0
   if(g.replay)return hero.replayShadowWarning?.level??0
@@ -10,7 +11,7 @@ export function shadowThreat(g,hero){
   for(const enemy of g.heroes){
     if(enemy.team===hero.team||enemy.hero.id!==153||!enemy.hp||!(enemy.hiddenUntil>g.time))continue
     const d=Math.hypot(enemy.x-hero.x,enemy.y-hero.y)
-    if(d<=10&&g.concealed(enemy,hero.team))level=Math.max(level,d<=3?3:d<=6?2:1)
+    if(d<=warningReach[1]&&g.concealed(enemy,hero.team))level=Math.max(level,d<=warningReach[3]?3:d<=warningReach[2]?2:1)
   }
   return level
 }

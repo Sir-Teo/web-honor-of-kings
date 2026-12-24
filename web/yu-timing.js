@@ -7,6 +7,8 @@ export const oakRelease=oak.release/1000,oakLock=oak.recovery/1000,oakDuration=o
 const spawn=oak.forward/1000,front=oak.depth/2000,distance=oak.distance/1000
 export const oakPath={spawn,front,distance,reach:spawn+distance+front,radius:oak.width/2000,
   delay:oak.delay/1000,speed:oak.speed/1000,height:oak.height/1000}
+export const oakLane={lo:spawn-front,hi:oakPath.reach,width:oakPath.radius}
+export const oakScale=count=>Math.max(.4,1-.15*count)
 export const vaultContact=vault.contact/1000,vaultLanding=vault.landing/1000
 const takeoff=vault.takeoff/1000,arrival=vault.arrival/1000,retreat=vault.retreat/1000
 const phase=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))

@@ -42,8 +42,8 @@ const ticks=seconds=>Math.max(1,Math.ceil(seconds*tickRate-1e-8))
 
 // Queued strikes and hero motion resolve before the shot list. A newly
 // fired projectile joins the list behind the tower and minion shots.
-export function laneContacts(g,u,m,d){
-  const t=g.time,id=u.hero.id
+export function laneContacts(g,u,m,d,t=g.time){
+  const id=u.hero.id
   if(id===537){
     const {melee,delay}=thunderImpact(u,m,t,attackRate(u,t),d)
     return {early:melee,at:[ticks(delay)]}

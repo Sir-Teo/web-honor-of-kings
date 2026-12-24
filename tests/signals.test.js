@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {signalSlot} from '../web/minimap.js'
-import {activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget,latestSignal,signalCooling} from '../web/signals.js'
+import {waveReply,activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget,latestSignal,signalCooling} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -359,4 +359,67 @@ test('field links hit visible targets more precisely than a minimap tap and canc
   assert.ok(sendSignal(g,'field',tower))
   assert.equal(g.call.objective,tower)
   assert.equal(g.call.type,'gather')
+})
+
+test('Clear wave ranks the route to attack range around the river bank ahead of straight-line distance',()=>{
+  const {g,a,b,c,d}=setup()
+  const gate=g.defenses.find(t=>t.team===0&&t.lane===1&&t.tier===3)
+  const m=Object.assign(g.add(1,'minion',gate,1000,80,2),{lane:1})
+  Object.assign(a,{x:47,y:67})
+  Object.assign(b,{x:29,y:69})
+  Object.assign(c,{x:26,y:63})
+  for(const u of [a,b,c])Object.assign(u,{range:3,speed:4})
+  d.hp=0
+  assert.ok(dist(m,a)<dist(m,b)&&dist(m,a)<dist(m,c))
+  assert.ok(sendSignal(g,'wave',m))
+  assert.deepEqual([...g.call.responders.keys()],[c,b])
+  assert.equal(waveReply(g).text,'Assigned · '+c.hero.name+' + '+b.hero.name)
+  c.life++
+  assert.equal(waveReply(g).text,'Assigned · '+b.hero.name)
+  b.retreat=true
+  assert.equal(waveReply(g).text,'No allies available')
+  g.time+=3
+  assert.equal(waveReply(g),undefined)
+})
+
+test('Clear wave skips unavailable allies and respects the time left after a stun',()=>{
+  const {g,a,b,c,d}=setup()
+  const m=Object.assign(g.add(1,'minion',a,1000,80,2),{lane:1})
+  a.retreat=true
+  b.hp=b.max*.16
+  c.maxMana=100
+  c.mana=5
+  d.stun=g.time+7
+  assert.ok(sendSignal(g,'wave',m))
+  assert.equal(g.call.responders.size,0)
+  assert.equal(waveReply(g).text,'No allies available')
+  g.time+=1
+  a.retreat=false
+  a.teleport={}
+  b.hp=b.max
+  b.recall=g.time+3
+  c.mana=c.maxMana
+  g.portal.channel={u:c}
+  assert.ok(sendSignal(g,'wave',m))
+  assert.deepEqual([...g.call.responders.keys()],[d])
+  m.hp=0
+  assert.equal(waveReply(g),undefined)
+})
+
+test('a responder hits a visible soldier in reach before chasing the marked leader',()=>{
+  const {g,a}=setup()
+  g.spawnWave()
+  const [leader,near,other]=g.units.filter(u=>u.kind==='minion'&&u.team===1&&u.lane===1)
+  Object.assign(leader,{x:a.x+10,y:a.y})
+  Object.assign(near,{x:a.x+1,y:a.y})
+  Object.assign(other,{x:a.x+2,y:a.y})
+  g.concealed=v=>!!v.hidden
+  assert.ok(sendSignal(g,'wave',leader))
+  assert.equal(signalTarget(g,a,g.call),near)
+  near.invulnerable=g.time+2
+  assert.equal(signalTarget(g,a,g.call),other)
+  other.hidden=true
+  assert.equal(signalTarget(g,a,g.call),leader)
+  leader.untargetableUntil=g.time+1
+  assert.equal(signalTarget(g,a,g.call),null)
 })

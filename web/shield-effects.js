@@ -1,3 +1,5 @@
+import {rescueDuration} from './roaming.js'
+import {rescueShell,needsRescue} from './rescue-effects.js'
 import {beamGuard} from './beam.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
@@ -16,12 +18,12 @@ export function shieldData(){
 
 export async function shieldEffects(scene,game,elevation,point=u=>u){
   const loader=new T.TextureLoader()
-  const [{models,hero,tower},band,streak,glint]=await Promise.all([
+  const [{models,hero,tower},band,streak]=await Promise.all([
     shieldData(),
-    ...['healing-band','healing-streak','bow-light'].map(key=>loader.loadAsync('assets/'+key+'.png'))
+    ...['healing-band','healing-streak'].map(key=>loader.loadAsync('assets/'+key+'.png'))
   ])
   const pools={},starts=new WeakMap()
-  for(const [key,map] of Object.entries({hero:band,rescue:glint,guard:streak,wall:band})){
+  for(const [key,map] of Object.entries({hero:band,guard:streak,wall:band})){
     map.wrapS=map.wrapT=T.RepeatWrapping
     pools[key]=effectPool(scene,models[key].mesh,map,{blending:T.AdditiveBlending})
   }
@@ -38,8 +40,16 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
     if(!mesh.userData.scroll)mesh.userData.scroll=mesh.material.map=mesh.material.map.clone()
     return mesh.material.map
   }
+  let shell,loading=false
   return (hidden,visible,reduced)=>{
     const t=game.time
+    if(!loading&&needsRescue(game)){
+      loading=true
+      rescueShell(scene,models.rescue).then(pool=>{
+        shell=pool
+        game.onReplayAsset?.()
+      }).catch(console.warn)
+    }
     for(const u of game.heroes){
       const amount=shieldTotal(u,t)
       if(!amount&&!u.veil){starts.delete(u);continue}
@@ -49,7 +59,7 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
       const rescue=u.rescueUntil>t?u.rescue:0
       // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
       const dedicated=beamGuard(u,t)||soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
-      const general=amount>rescue+(dedicated?u.shield:0)
+      const general=amount>(shell?rescue:0)+(dedicated?u.shield:0)
       if(general||u.veil){
         const [alpha,offset]=sample(hero,reduced?1:age)
         const color=!general?0xcba4ff:u.team===game.player.team?0x73dfff:0xff8068
@@ -58,12 +68,9 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
         map.repeat.y=.9
         map.offset.y=.32+(offset-.65)*.37
       }
-      if(rescue){
-        const map=place('rescue',u,1.7,height,0xffe59a,.85)
-        map.repeat.y=1.7
-        map.offset.y=reduced?0:(u.rescueUntil-t)*.6
-      }
+      if(rescue)shell?.draw(point(u),height,Math.max(0,rescueDuration-(u.rescueUntil-t)),reduced)
     }
+    shell?.finish()
     for(const u of game.defenses){
       if(!u.shield||u.kind!=='tower'||hidden.has(u)||!visible(u))continue
       const [guard,wall]=sample(tower,reduced?0:t-(u.shieldAt??t))

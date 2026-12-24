@@ -50,7 +50,12 @@ async function run(){
           Object.assign(far,{x:76,y:50,hp:1400,max:2000})
           this.scouts=[{x:76,y:50,range:8,team:0,until:70}]
         }
-        const {drawImage}=CanvasRenderingContext2D.prototype
+        const {drawImage,stroke}=CanvasRenderingContext2D.prototype
+        CanvasRenderingContext2D.prototype.stroke=function(...args){
+          if(this.canvas.id==='aimInset'&&this.strokeStyle==='#9ffff7'&&this.getLineDash().join()==='1,5')
+            window.crossing=true
+          return stroke.apply(this,args)
+        }
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='aimInset'||this.canvas.dataset.layer==='aimGuide'){
             if(img.id==='world')window.glFrame=true
@@ -87,11 +92,13 @@ async function run(){
       const capture=async stage=>{
         if(process.env.CAPTURE)await p.screenshot({path:'.work/inset-'+stage+width+'.jpg'})
       }
+      const caption=p.locator('#status span')
+      assert.match(await caption.textContent(),/^Hit in .* HP/)
       await capture('hit')
       const collisions=await p.evaluate(()=>{
         const a=aimInset.getBoundingClientRect()
         const overlap=b=>b.width&&b.height&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
-        return [...document.querySelectorAll('#cancelCast,#score,#mini,#pause,#allies button,#quick,#portraits button,.spell')]
+        return [...document.querySelectorAll('#cancelCast,#score,#mini,#pause,#allies button,#quick,#portraits button,.spell,#status span')]
           .filter(b=>overlap(b.getBoundingClientRect())).map(b=>b.id||b.className)
       })
       assert.deepEqual(collisions,[])
@@ -99,6 +106,7 @@ async function run(){
       if(canvas)assert.ok(await p.evaluate(()=>window.actorFrame&&!window.glFrame))
       await p.evaluate(()=>far.y=53.5)
       await p.waitForFunction(()=>!aimInset.hidden&&window.hit===false)
+      assert.doesNotMatch(await caption.textContent(),/Hit in/)
       await capture('lead')
       if(!canvas){
         const shot=await p.evaluate(()=>aimShot)
@@ -108,15 +116,26 @@ async function run(){
         assert.deepEqual(shot.corners.slice(0,2),[[-1000,1000],[1000,1000]])
         assert.ok(shot.corners.slice(2).every(([x,y])=>Math.abs(x)>1000&&y===-1000))
       }
+      // Walk into the shot from outside its width. A motion estimate
+      // should bring the blast and countdown back without a new drag.
+      await p.evaluate(rocket=>{
+        game.settings.leadAim=true
+        far.x=74
+        far.observed={x:far.x,y:far.y,life:far.life,at:game.time,dx:0,dy:-1,speed:rocket?3:1.6}
+      },rocket)
+      await p.waitForFunction(()=>window.crossing&&window.hit)
+      assert.match(await caption.textContent(),/^Hit in /)
+      await capture('crossing')
       await p.evaluate(()=>far.hiddenUntil=75)
       await hidden()
-      await p.evaluate(()=>{far.y=50;far.hiddenUntil=0;game.scouts=[]})
+      await p.evaluate(()=>{far.y=50;far.hiddenUntil=0;far.observed=null;game.scouts=[]})
       await p.waitForTimeout(120)
       await hidden()
       await p.evaluate(()=>far.revealed=75)
       await shown()
       await p.evaluate(()=>game.settings.aimInset=false)
       await hidden()
+      assert.match(await caption.textContent(),/^Hit in /)
       await p.evaluate(()=>game.settings.aimInset=true)
       await shown()
       if(touch)await finger('touchCancel')

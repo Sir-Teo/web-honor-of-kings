@@ -39,6 +39,10 @@ test('shop HUD uses the equipment panel sprites and their slice borders',()=>{
 test('team commands use the battle form sprites and the correct atlas dimensions',()=>{
   const sources=JSON.parse(readFileSync('web/assets/sources.json'))
   assert.equal(sources['battle/signal-form'].key,'148ebd4a86362259')
+  assert.deepEqual(sources['radio-objectives.png'],{
+    atlas:'012_Battle_GroupCommon_Atlas_LOD3',rect:[614,163,651,200],
+    sprite:'Battle_GM_WildMonster',form:'battle/signal-form'
+  })
   for(const [key,sprite] of Object.entries({
     attack:'Signal_Voice_Atk',retreat:'Signal_Voice_Def',gather:'Signal_Voice_Set',
     frame:'Battle_Img_YuanQuan',held:'Signal_Btn_Voice_Highlight',drag:'Battle_AttackOrgan_light',

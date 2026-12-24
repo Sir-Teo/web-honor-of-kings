@@ -1,0 +1,124 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height,escape){
+  const touch=width<1000,canvas=width<600,dash=escape==='dash'
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(15000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  await p.addInitScript(canvas=>{
+    if(canvas){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(name,...args){
+        return name.startsWith('webgl')?null:get.call(this,name,...args)
+      }
+    }
+    const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
+    window.guides=[]
+    c.fillText=function(label,...args){
+      if(/^(Tower · Next|Tower shot incoming|Leaves tower range|In tower range)/.test(label))guides.push(label)
+      return fillText.call(this,label,...args)
+    }
+    c.drawImage=function(img,...args){
+      if(img.src?.endsWith('/lane-arrow.png'))guides.push('exit')
+      return drawImage.call(this,img,...args)
+    }
+  },canvas)
+  const press=s=>touch?p.tap(s):p.click(s)
+  await p.goto(url)
+  await press('#solo')
+  await press(dash?'.roster button:has-text("Lian Po")':'.roster button:has-text("Arthur")')
+  await press('#practice')
+  await press('.opponents [value="109"]')
+  await press('.practicePicker .gold')
+  await p.waitForSelector('#score time')
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  await press('#resume')
+  await p.waitForSelector('#practiceStep')
+  const capture=async name=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/tower-'+name+'-'+width+'.jpg'})
+  }
+  const step=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    await new Promise(requestAnimationFrame)
+    guides.length=0
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return [...new Set(guides)]
+  },n)
+  await p.keyboard.down('w')
+  await p.keyboard.down('d')
+  if(dash){
+    await step(45)
+    await p.keyboard.up('d')
+    await p.keyboard.up('w')
+    const {down,move,up}=await skillGesture(p,p.locator('.spell.s0'),touch)
+    await down()
+    await move(45)
+    const entering=await step(0)
+    await capture('dash')
+    assert.ok(entering.includes('In tower range'),entering.join(', '))
+    await move(-45)
+    assert.deepEqual(await step(0),[])
+    await move(45)
+    await up()
+    const after=await step(16)
+    assert.ok(after.includes('Tower shot incoming'),after.join(', '))
+    assert.ok(!after.includes('In tower range'))
+    assert.deepEqual(errors,[])
+    console.log(width,height,canvas?'Canvas':'3D','ram preview, adjustment and tower shot OK')
+    await p.close()
+    return
+  }
+  let first=await step(54)
+  for(let i=0;i<10&&!first.length;i++)first=await step(1)
+  await p.keyboard.up('d')
+  await p.keyboard.up('w')
+  await capture('lock')
+  assert.ok(first.includes('Tower · Next ×1.6 · 1.0s'),first.join(', '))
+  assert.ok(first.includes('Tower shot incoming')&&first.includes('exit'),first.join(', '))
+  if(escape==='flash'){
+    const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+    await down()
+    await move(40)
+    const inside=await step(0)
+    await capture('inside')
+    assert.ok(inside.includes('In tower range')&&!inside.includes('exit'),inside.join(', '))
+    await move(-40)
+    const outside=await step(0)
+    await capture('outside')
+    assert.ok(outside.includes('Leaves tower range'),outside.join(', '))
+    await up()
+    assert.deepEqual(await step(1),['Tower shot incoming'])
+    assert.deepEqual(await step(36),[])
+  }else if(escape==='walk'){
+    await p.keyboard.down('a')
+    await p.keyboard.down('s')
+    assert.deepEqual(await step(2),['Tower shot incoming'])
+    await p.keyboard.up('a')
+    await p.keyboard.up('s')
+    assert.deepEqual(await step(32),[])
+  }else{
+    const last=await step(29)
+    await capture('last')
+    assert.ok(last.includes('Tower · Next ×1.6 · 0.03s'),last.join(', '))
+    const next=await step(1)
+    assert.ok(next.includes('Tower shot incoming')&&next.includes('Tower · Next ×2.2 · 1.0s'),next.join(', '))
+  }
+  assert.deepEqual(errors,[])
+  console.log(width,height,canvas?'Canvas':'3D',escape,'OK')
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const scenario of [[1280,720,'dash'],[390,844,'dash'],[740,320,'dash'],[320,568,'dash'],[1280,720,'flash'],[390,844,'flash'],[844,390,'flash'],
+      [320,568,'wait'],[568,320,'walk'],[1024,680,'wait']])await check(browser,...scenario)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

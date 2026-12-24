@@ -8,7 +8,7 @@ import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion
 import {whirl,seal,chargeDistance} from './arthur-timing.js'
 import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
 import {fanDistance,fanWidth,fanFront,windRadius,stormRadius} from './qiao-timing.js'
-import {firePath,fireFocus,fireAngle,cinderPath} from './angela-path.js'
+import {firePath,fireFocus,fireLanes,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
 import {castPoint,fieldDiagonal} from './nav.js'
 import {destination,slashReach,souleaterBox,arenaRadius} from './lu-bu.js'
@@ -47,7 +47,7 @@ const kits={
   105:[{...line(ramDistance,ramWidth),offset:-ramDepth,overhang:ramDepth},{...self(magmaRadius),inner:magmaCenter,middle:magmaMiddle},
     {...area(tremorRadius,tremorReach),inner:tremorCenter,snap:destination}],
   106:[{...line(fanDistance,fanWidth),front:fanFront},area(windRadius),self(stormRadius)],
-  109:[{...line(soulDistance,soulWidth),front:soulFront},self(charmReach),self(heartRadius)],
+  109:[{...line(soulDistance,soulWidth),front:soulFront,offset:-soulFront,overhang:soulFront},self(charmReach),self(heartRadius)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(slamRadius),clawShape,self(spinRadius)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
@@ -162,6 +162,17 @@ export function indicators(sprites){
           ctx.restore()
         }
       }
+    }else if(spec===kits[142][0]||spec.fireballs){
+      const focus=fireFocus(aim)
+      image('range',aim.x*focus-w,aim.y*focus-w,2*w,2*w)
+      for(const p of spec.fireballs||fireLanes(player,aim,focus)){
+        ctx.save()
+        ctx.globalAlpha*=p.lane?.65:.95
+        ctx.translate(p.x-player.x,p.y-player.y)
+        ctx.rotate(Math.atan2(p.v.y,p.v.x))
+        image('arrow',0,-.32,p.length??p.left+p.front,.64)
+        ctx.restore()
+      }
     }else{
       ctx.rotate(Math.atan2(aim.y,aim.x))
       if(spec.kind==='box'){
@@ -169,17 +180,6 @@ export function indicators(sprites){
         image('line',-1.5*w,spec.offset-spec.depth,3*w,spec.depth*2)
       }else if(spec.kind==='sector'){
         paintFootprint(ctx,sprites,spec.texture||'sector200',0,0,r)
-      }else if(spec===kits[142][0]){
-        const focus=fireFocus(aim)
-        image('range',focus-w,-w,2*w,2*w)
-        for(const lane of firePath.offsets){
-          ctx.save()
-          ctx.globalAlpha*=lane?.55:.95
-          ctx.translate(firePath.forward,lane)
-          ctx.rotate(fireAngle(lane,focus))
-          image('arrow',0,-.32,firePath.distance+firePath.front,.64)
-          ctx.restore()
-        }
       }else if(spec===airSupport){
         const start=spec.offset
         image('range',start-w,-w,2*w,2*w)

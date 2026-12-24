@@ -1,3 +1,4 @@
+import {coversStrike,strikeRange} from './strike-shapes.js'
 import {cloudStride} from './assets/hero-transitions.js'
 import {yingActions} from './assets/ying-actions.js'
 
@@ -47,6 +48,7 @@ export const spin=recast(yingActions.spin),sweep=recast(yingActions.sweep)
 export const sweepShape={kind:'sector',reach:sweep.radius,texture:'sector'+sweep.angle}
 const spinShape={kind:'self',reach:spin.radius}
 export const sweepCos=Math.cos(sweep.angle*Math.PI/360)
+export const sweepArea={radius:sweep.radius,cos:sweepCos}
 export const starShape={kind:'line',reach:starburn.pass.hi,offset:starburn.pass.lo,width:starburn.pass.width}
 export const cloudSplit=distance=>distance*cloudProgress(chase.finish/chase.travel)
 export const cloudShape=distance=>({kind:'line',reach:distance+chase.slash.hi,width:chase.slash.width,
@@ -73,9 +75,6 @@ export const fireDelay=(rate,d)=>fireTiming.hits[0]/rate+Math.max(0,d-fireTiming
 
 // All the boxes face along v. Select by the farthest corner before
 // projecting onto the two local axes. Negative offsets cover the rear.
-export function inStrip(g,u,origin,v,{width,lo,hi}){
-  return g.enemies(u,Math.hypot(Math.max(Math.abs(lo),Math.abs(hi)),width)+1e-8,origin).filter(e=>{
-    const x=e.x-origin.x,y=e.y-origin.y,d=x*v.x+y*v.y
-    return d>=lo-1e-8&&d<=hi+1e-8&&Math.abs(x*v.y-y*v.x)<=width+1e-8
-  })
+export function inStrip(g,u,origin,v,area){
+  return g.enemies(u,strikeRange(area)+1e-8,origin).filter(e=>coversStrike(area,origin,v,e))
 }

@@ -1,3 +1,4 @@
+import {castPoint} from './nav.js'
 import {angelaActions} from './assets/angela-actions.js'
 
 const {barrage,cinders}=angelaActions
@@ -30,6 +31,18 @@ export function fireFocus(aim,range=maxFocus){
   return Math.min(maxFocus,Math.max(0,distance))
 }
 export const fireAngle=(lane,focus)=>Math.atan2(-lane,focus-firePath.forward)
+
+// Spawn offsets use the same map-edge clipping as the cast. Preserve
+// the angle of each lane when a wall or the map border shifts its start.
+export function fireLanes(start,v,focus){
+  const {forward,distance,width,front}=firePath
+  const base=castPoint(start,v,forward),side={x:-v.y,y:v.x}
+  return firePath.offsets.map(lane=>{
+    const origin=castPoint(base,side,lane)
+    const angle=fireAngle(lane,focus),c=Math.cos(angle),s=Math.sin(angle)
+    return {...origin,lane,v:{x:v.x*c-v.y*s,y:v.y*c+v.x*s},left:distance,reach:distance,width,front}
+  })
+}
 
 // The vortex moves independently of the target after first contact.
 // Older recordings lack an origin and retain their fixed center.

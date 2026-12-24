@@ -22,6 +22,8 @@ async function run(){
         assert.ok(await control(key).isChecked())
       }
       const check=async mode=>{
+        // Lobby panels load asynchronously, including when reopened.
+        await priority.waitFor()
         assert.equal(await priority.locator('input:checked').count(),1)
         assert.ok(await control(mode).isChecked())
         assert.equal(await priority.getByRole('radio').count(),3)
@@ -88,6 +90,13 @@ async function run(){
       assert.match(await p.innerText('.keyList'),/Lowest Health Percentage/)
       await press('#resume')
       assert.deepEqual(await picks(),[5,5,5])
+      // Keep manual selection, the Ctrl preview and spell aim separate.
+      await p.evaluate(()=>{game.heroes[5].immune=game.time+2})
+      assert.deepEqual(await picks(),[5,6,5])
+      await p.evaluate(()=>{game.player.hits=2})
+      assert.deepEqual(await picks(),[5,5,5])
+      await p.evaluate(()=>{game.heroes[5].invulnerable=game.time+1})
+      assert.deepEqual(await picks(),[5,6,6])
       assert.deepEqual(errors,[])
       console.log(width,height,'target priority, help, migration, input, live selection and saved settings passed')
       await p.close()

@@ -4,7 +4,9 @@ async function main(){
   const browser=await launchChrome()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
-      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      const quality=width===740?'eco':'standard'
+      const p=await browser.newPage({viewport:{width,height},hasTouch,reducedMotion:'no-preference'})
+      await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),quality)
       const errors=[],winter=new Set()
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -66,6 +68,7 @@ async function main(){
         Object.assign(game.heroes[5],{x:52,y:50,exposed:200})
       })
       const activate=()=>hasTouch?press('#moon'):p.keyboard.press('n')
+      assert.ok(!winter.has('winter-flakes.png'),'no ice slow before Impact')
       await activate()
       await p.waitForFunction(()=>game.heroes[5].frozen>game.time)
       assert.ok(await p.evaluate(()=>!game.heroes.some(u=>u.hero.id===152)))
@@ -77,13 +80,18 @@ async function main(){
       await activate()
       await p.waitForSelector('#buffs span:has-text("Blood Fury")')
       await p.waitForFunction(()=>game.player.furyShield>0&&game.player.hp<game.player.max)
+      await p.waitForFunction(()=>/Blood Fury · [0-3]\.\ds · [1-9]\d* shield/.test(
+        document.querySelector('#buffs [data-effect=bloodUntil]')?.getAttribute('aria-label')))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/blood-active'+width+'.jpg'})
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
       const stats=await p.innerText('.pauseMenu dl')
       for(const name of ['Impact','Blood Fury','Ice Armor'])assert.ok(stats.includes(name))
       assert.deepEqual(errors,[])
-      // Lian Po's magma effect shares this texture with Wang Zhaojun.
+      // The pre-freeze slow loads snowflakes outside Eco mode.
       const expected=['winter-ice.png','winter-shard.json']
+      if(quality!=='eco')expected.unshift('winter-flakes.png')
+      // Lian Po's magma effect also shares the cracked ground texture.
       if(await p.evaluate(()=>game.heroes.some(u=>u.hero.id===105)))expected.unshift('winter-cracks.png')
       assert.deepEqual([...winter].sort(),expected)
       console.log(width,height,'Impact freeze without Wang Zhaojun, Blood Fury and cooldowns OK')

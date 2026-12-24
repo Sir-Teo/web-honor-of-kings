@@ -57,11 +57,25 @@ export function allowsSwing(input,mode){
 // Reject distant candidates on either axis before checking status and
 // measuring a radius. Keep the same inclusive circle and distance for
 // tie-breaking, including enemies exactly on top of the attacker.
-export function enemyDistance(u,v,p,r,t){
-  const x=v.x-p.x
+export function enemyDistance(u,v,p,r,t,position=v){
+  const x=position.x-p.x
   if(Math.abs(x)>r)return -1
-  const y=v.y-p.y
+  const y=position.y-p.y
   if(Math.abs(y)>r||v.team===u.team||v.buff&&(!u.hero||v.returning)||!targetable(v,t))return -1
   const distance=Math.hypot(x,y)
   return distance<=r?distance:-1
+}
+
+// Keep spawn order on ties. The HUD can exclude a last minion that
+// will die to a committed bolt before the next acquisition tick.
+export function defenseTarget(d,units,t,exclude){
+  let best,priority=Infinity
+  for(const v of units){
+    if(v===exclude)continue
+    const distance=enemyDistance(d,v,d,d.range,t)
+    if(distance<0||!v.hero&&v.kind!=='minion')continue
+    const score=(v.hero?100:0)+distance
+    if(score<priority){best=v;priority=score}
+  }
+  return best
 }

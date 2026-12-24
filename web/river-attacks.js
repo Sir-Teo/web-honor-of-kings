@@ -3,6 +3,12 @@ import {controlDuration} from './boots.js'
 import {markLaunch} from './control.js'
 import {travel} from './nav.js'
 import {dist} from './kits.js'
+import {advanceTime} from './match-clock.js'
+
+export const riverMoves={sweep:'Sweep',pulse:'Roar',slam:'Slam',gust:'Gust'}
+// Derive every beat from the first one. Snap on-grid deadlines so an
+// attack due at 242.566… cannot land a frame late after adding 1.8.
+export const riverBeat=(zone,index)=>advanceTime(zone.first,3*index/zone.count)
 
 // Warnings and bot dodges share geometry. The Falcon remains a lane
 // objective and never occupies a river boss slot.
@@ -53,14 +59,22 @@ export function beginRiverAttack(g,b,enemy,kind){
     }
   }
   g.cue(b,b.buff+(b.charge?'-charge':'-slam'))
-  b.impact={kind,x,y,radius,face,first:t+delay,at:t+delay,count,index:0,hit:false}
+  const first=advanceTime(t,delay)
+  b.impact={kind,x,y,radius,face,first,at:first,count,index:0,hit:false}
 }
 
 function strike(g,b,zone,v){
   const slam=zone.kind==='slam'
   const multiplier=b===g.storm?1.8:b.buff==='overlord'?2:1
-  const name=slam?'Slam':zone.kind==='sweep'?'Sweep':'Roar'
-  if(!g.monsterHit(b,v,multiplier*b.atk,name)||!v.hp)return
+  const hp=v.hp
+  const landed=g.monsterHit(b,v,multiplier*b.atk,riverMoves[zone.kind])
+  const trial=g.practice?.pitTrial
+  if(trial?.zone===zone&&v===g.player&&v.life===trial.life){
+    if(landed)trial.hits++
+    else trial.blocked++
+    trial.loss+=Math.max(0,hp-v.hp)
+  }
+  if(!landed||!v.hp)return
   const t=g.time
   if(b.dark&&v.hero&&!(v.purifyUntil>t)){
     const key=slam?'pitWeakness':'pitSunder'
@@ -71,6 +85,21 @@ function strike(g,b,zone,v){
   disable(g,b,v,t+controlDuration(v,t))
   markLaunch(v,t,1)
   if(b.buff==='overlord')travel(v,zone.face,1.5)
+}
+
+function finishTrial(g,zone){
+  const trial=g.practice?.pitTrial
+  if(trial?.zone!==zone)return
+  delete g.practice.pitTrial
+  if(g.player.life!==trial.life||!g.player.hp)return
+  const {stage,pit,hits,blocked,loss}=trial
+  const dodged=zone.count-hits-blocked
+  const summary=[riverMoves[zone.kind],dodged+'/'+zone.count+' dodged']
+  if(blocked)summary.push(blocked+' blocked')
+  if(hits)summary.push(loss?'−'+Math.round(loss)+' HP':'Shield hit')
+  const label=summary.join(' · ')
+  g.practice.lastPit={stage,pit,hits,blocked,dodged,loss,label}
+  g.notice(label)
 }
 
 export function advanceRiverAttack(g,b){
@@ -86,8 +115,9 @@ export function advanceRiverAttack(g,b){
     zone.last=zone.at
     if(++zone.index===zone.count){
       zone.hit=true
+      finishTrial(g,zone)
       return
     }
-    zone.at=zone.first+3*zone.index/zone.count
+    zone.at=riverBeat(zone,zone.index)
   }
 }

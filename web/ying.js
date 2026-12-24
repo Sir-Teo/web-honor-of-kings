@@ -1,3 +1,4 @@
+import {coversStrike} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {sampleCharge} from './charge-path.js'
 import {advanceTime} from './match-clock.js'
@@ -8,7 +9,7 @@ import {restore,shieldTotal} from './kits.js'
 import {startStar,interruptStar,burnDamage} from './starburn.js'
 import {markLaunch} from './control.js'
 import {beginSweep} from './dash-sweep.js'
-import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,sweep,spin,sweepCos,inStrip,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
+import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,sweep,spin,sweepArea,inStrip,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 
 export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
 export const starDamage=(rank,bonus)=>180+90*rank+.6*bonus
@@ -53,6 +54,14 @@ export function spearPower(u,e,n,j,hp){
   return n===3?(150*level+.9*u.atk)*(2-(hp??e.hp)/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
 }
 
+// Each spear pass has its own contact window. Share the live set of
+// bodies already struck so the defense preview cannot count one twice.
+const flurries=new WeakMap()
+export function pendingFlurry(u,t){
+  const f=flurries.get(u)
+  if(f&&u.life===f.life&&f.uninterrupted()&&t<f.end)return f
+}
+
 export function spearAttack(g,u,target,speed){
   const t=g.time,n=spearCount(u,t),v=u.face
   u.stacks=0
@@ -67,6 +76,9 @@ export function spearAttack(g,u,target,speed){
   }
   const roll=u.weaponRoll
   const uninterrupted=()=>u.hp&&!(u.stun>g.time)&&u.attackAt===t&&u.action===form.action
+  const windows=[]
+  if(n<3)flurries.set(u,{life:u.life,v,n,form,uninterrupted,windows,
+    end:t+(form.hits.at(-1)+form.active.at(-1))/speed})
   for(const [j,at] of form.hits.entries()){
     let healed=false
     function strike(e){
@@ -90,14 +102,16 @@ export function spearAttack(g,u,target,speed){
       })
       continue
     }
+    const pass={at:t+at/speed,end:t+(at+form.active[j])/speed,seen:new Set()}
+    windows.push(pass)
     windowHit(g,u,at/speed,form.active[j]/speed,opening=>{
-      if(!uninterrupted())return
+      if(!uninterrupted()){pass.end=g.time;return}
       if(opening){
         if(n===1)spear(g,'spin',u,u,.18,form.reach)
         else spear(g,'thrust',u,ahead(u,v,form.reach),.2,form.width)
       }
       return inStrip(g,u,u,v,form)
-    },strike,target)
+    },strike,target,pass.seen)
   }
 }
 
@@ -127,8 +141,8 @@ function launchWildfire(g,u,v,form,launch,target,strike){
 
 // Each APK contact window accepts new entrants, but only once per hit.
 // Zero-delay jobs run on the next combat tick and expire with the caster's life.
-function windowHit(g,u,at,active,targets,hit,target){
-  const end=g.time+at+active,seen=new Set()
+function windowHit(g,u,at,active,targets,hit,target,seen=new Set()){
+  const end=g.time+at+active
   let opened=false
   function check(){
     if(!u.hp||opened&&g.time+1e-8>=end)return
@@ -227,10 +241,7 @@ function roaringSun(g,u,start,v,hit,main,rank,bonus){
   u.action=circle?'Spell3_3':'Spell3_2'
   u.busy=t+cast.recovery
   const end=circle?start:ahead(start,v,radius)
-  const targets=()=>g.enemies(u,radius+1e-8,start).filter(e=>{
-    const x=e.x-start.x,y=e.y-start.y
-    return circle||x*v.x+y*v.y+1e-8>=Math.hypot(x,y)*sweepCos
-  })
+  const targets=()=>g.enemies(u,radius+1e-8,start).filter(e=>circle||coversStrike(sweepArea,start,v,e))
   g.later(u,cast.hit,()=>spear(g,circle?'spin':'cut',start,end,.3,radius))
   windowHit(g,u,cast.hit,cast.active,targets,e=>hit(e,0,0,0,false,circle?main*2/3:main))
   const light=()=>{

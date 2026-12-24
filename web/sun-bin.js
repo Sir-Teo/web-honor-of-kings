@@ -1,7 +1,8 @@
-import {shape} from './aim.js'
+import {healingOrder} from './match-clock.js'
+import {timeRange,trajectory} from './time-aim.js'
+export {timePreview} from './time-aim.js'
 import {controlDuration} from './boots.js'
 import {disable} from './rewards.js'
-import {flightRange} from './nav.js'
 import {unitContact,timeBomb,timeLapse,timeFluxRadius} from './projectiles.js'
 import {restore} from './kits.js'
 import {timeOrigins} from './assets/shot-origins.js'
@@ -12,6 +13,7 @@ export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
 export const bombSlow=rank=>.15+.03*rank
 export const fluxSpeed=rank=>130+26*rank
 export const fluxRate=rank=>(25+5*rank)/100
+export const fluxCovers=(u,a)=>a.hp>0&&a.team===u.team&&Math.hypot(a.x-u.x,a.y-u.y)<=timeFluxRadius
 // Record the rank at cast time. Older recordings always returned 25%.
 export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
 export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
@@ -42,40 +44,14 @@ export function timeSpeed(u,t){
   return passive+(u.flux?.until>t?u.flux.speed:0)
 }
 
-
-function timeRange(start,dx,dy,path){
-  const end=flightRange(start,dx,dy,path.distance+path.spawn)
-  const spawn=Math.min(path.spawn,end)
-  return {left:end-spawn,spawn,reach:end}
-}
-
-function trajectory(u,start,v,path){
-  const length=Math.hypot(v.x,v.y)
-  const dx=length?v.x/length:1,dy=length?v.y/length:0
-  return {x:start.x,y:start.y,u,dx,dy,...timeRange(start,dx,dy,path),
-    width:path.radius,front:path.front,speed:path.speed}
-}
-
-// Aiming projects current visible positions. Flight tests every unit again each tick.
-export function timePreview(g,u,v,spec){
-  const ultimate=spec===shape(u.hero,2)
-  const path=ultimate?timeLapse:timeBomb
-  const b=trajectory(u,u,v,path)
-  const target=unitContact(g,b,b.left,e=>g.concealed(e,u.team))?.first
-  if(!target&&!ultimate)return null
-  const reach=b.reach
-  const center=target||{x:b.x+b.dx*reach,y:b.y+b.dy*reach}
-  return {center,radius:path.blast,target}
-}
-
 export function castTime(g,u,i,{start,v,hit,color}){
   const rank=u.ranks[i]-1
   u.hourglass=g.time+2
   if(i===1){
     g.effect('ring',u,u,color,.4,timeFluxRadius).timeSpell='flux'
     for(const a of g.heroes){
-      if(!a.hp||a.team!==u.team||Math.hypot(a.x-u.x,a.y-u.y)>timeFluxRadius)continue
-      const flux=a.flux={damage:0,until:g.time+2,speed:fluxSpeed(rank),rate:fluxRate(rank)}
+      if(!fluxCovers(u,a))continue
+      const flux=a.flux={order:healingOrder(g),damage:0,until:g.time+2,speed:fluxSpeed(rank),rate:fluxRate(rank)}
       g.later(a,2,()=>{
         if(a.flux!==flux)return
         restore(g,a,fluxHealing(flux),u)
@@ -108,11 +84,12 @@ function affect(g,b,center,radius,damage,slow=0){
 function attach(g,b,e){
   const {rank,magic}=b
   if(!b.hit(e,0,0,0,false,bombHit(rank,magic)))return
-  const bomb=e.bomb={until:g.time+3,radius:timeBomb.blast,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
+  const bomb=e.bomb={owner:b.u,until:g.time+3,radius:timeBomb.blast,color:b.color,damage:bombDamage(rank,magic),slow:bombSlow(rank),explode(){
     if(e.bomb!==bomb)return
     e.bomb=null
     affect(g,b,e,bomb.radius,bomb.damage,bomb.slow)
   }}
+  g.bombUntil=bomb.until
   if(!e.hp)bomb.explode()
   else g.later(e,3,bomb.explode)
 }
@@ -141,8 +118,7 @@ export function advanceTimeShots(g,dt){
     if(b.ultimate){
       const {x,y}=contact||{x:b.origin.x+b.dx*b.reach,y:b.origin.y+b.dy*b.reach}
       const radius=timeLapse.blast
-      const warning=g.warn(b.u,{x,y},radius,5)
-      warning.kind='timeLapse'
+      const warning=g.warn(b.u,{x,y},radius,5,'timeLapse')
       const field={x,y,shot:b,until:warning.at,radius}
       g.timeFields.push(field)
       affect(g,b,field,radius,fieldDamage(b),1)

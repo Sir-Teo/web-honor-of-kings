@@ -1,10 +1,10 @@
-import {shape} from './aim.js'
-import {beamActive,beamInterval,beamBehind,beamGap} from './beam.js'
+import {beamReach,beamActive,beamGap,beamHits,pulsesLeft,threateningPulses,pulseAt} from './beam.js'
 import {dist,shieldTotal} from './kits.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {exposed} from './bot-common.js'
-import {clearLine} from './nav.js'
+import {beamExit} from './beam-danger.js'
 import {reactionTime,reacted} from './difficulty.js'
+import {incomingFire} from './team-aid.js'
 import {targetable} from './targeting.js'
 
 const tracking=new WeakMap()
@@ -12,14 +12,15 @@ const tracking=new WeakMap()
 // Keep the cast direction until a bot has had time to observe the target.
 // Store coordinates, never consult the current position for a past sample.
 export function beamAim(g,u){
-  const t=g.time,{reach}=shape(u.hero,2)
+  if(u.beamShot?.fixed&&u.beamShot.start===u.beamStart)return
+  const t=g.time
   let track=tracking.get(u)
   if(track?.start!==u.beamStart||track?.life!==u.life)track=null
   let target,best=-Infinity
   for(const e of g.heroes){
     if(e.team===u.team||!targetable(e,t)||e.invulnerable>t)continue
     const x=e.x-u.x,y=e.y-u.y,d=Math.hypot(x,y)
-    if(!d||d>reach||g.concealed(e,u.team))continue
+    if(!d||d>beamReach||g.concealed(e,u.team))continue
     // Follow the hero in the line of fire instead of snapping to a
     // closer bystander. Reacquire if the original target disappears.
     if(e===track?.target&&track.targetLife===e.life){target=e;break}
@@ -40,18 +41,19 @@ export function beamAim(g,u){
 
 // Flash across the line or beyond the tip. A straight retreat can leave
 // the landing point in exactly the same beam, even after a full blink.
-function blink(g,u,a,reach,width){
+function blink(g,u,a,count){
   if(u.common!=='flash'||u.hp+shieldTotal(u,g.time)>u.max*.4||!canUseCommon(g,u))return false
+  if(count===1&&incomingFire(g,u).hpLoss<u.hp)return false
   let best=-Infinity,aim
   const start=Math.atan2(a.face.y,a.face.x)
   for(let i=0;i<16;i++){
     const angle=start+i*Math.PI/8,v={x:Math.cos(angle),y:Math.sin(angle)}
     const p=flashLanding(u,v)
     if(!p||dist(p,u)<2.5||exposed(g,u,p))continue
-    const gap=beamGap(a,p,reach,width)
+    const gap=beamGap(a,p)
     if(gap<.4)continue
     // Going beyond maximum reach is safe even if Angela turns.
-    const score=gap+(dist(a,p)>reach+.2?4:0)+.25*(dist(u,u.spawn)-dist(p,u.spawn))
+    const score=gap+(dist(a,p)>beamReach+.2?4:0)+.25*(dist(u,u.spawn)-dist(p,u.spawn))
     if(score>best){best=score;aim=v}
   }
   if(!aim||!g.useCommon(u,aim))return false
@@ -61,31 +63,19 @@ function blink(g,u,a,reach,width){
 
 export function evadeBeam(g,u,dt){
   const a=g.heroes.find(e=>e.team!==u.team&&beamActive(e,g.time))
-  if(!a||!a.hp||u.invulnerable>g.time||g.concealed(a,u.team)||!reacted(g,u,a,dt))return false
-  const left=a.beam-beamInterval-g.time
-  if(left<=0)return false
-  const {reach,width}=shape(a.hero,2),gap=beamGap(a,u,reach,width)
+  if(!a||!a.hp||u.invulnerable>g.time||g.concealed(a,u.team)||!reacted(g,u,a.beamShot??a,dt))return false
+  const count=pulsesLeft(a,g.time)
+  if(!count)return false
+  const gap=beamGap(a,u)
   if(gap>.45)return false
-  if(gap>0)return !u.recall
-  if(blink(g,u,a,reach,width))return true
-  const {x,y}=a.face,dx=u.x-a.x,dy=u.y-a.y
-  const along=dx*x+dy*y,side=dy*x-dx*y
-  // Head for the closest reachable edge. Cross behind the caster at
-  // point-blank range, and prefer a path toward home on a tie.
-  const exits=[
-    {x:-y,y:x,d:width-side+.3},{x:y,y:-x,d:width+side+.3},
-    {x,y,d:reach-along+.3},{x:-x,y:-y,d:along+beamBehind+.3}
-  ]
-  let best=Infinity,exit
-  for(const v of exits){
-    const seconds=v.d/g.walkSpeed(u,v)
-    if(seconds>left)continue
-    const end={x:u.x+v.x*v.d,y:u.y+v.y*v.d}
-    const cost=seconds+.015*dist(end,u.spawn)
-    if(cost>=best||!clearLine(u,end)||exposed(g,u,end))continue
-    exit=v
-    best=cost
+  if(gap<=0){
+    if(!threateningPulses(a,u,g.time))return false
+    if(blink(g,u,a,count))return true
   }
+  // Once clear, finish the sidestep instead of waiting motionless at
+  // the edge for the rest of the channel. Let an unthreatened Recall run.
+  if(gap>0&&u.recall)return false
+  const exit=beamExit(g,u,a,pulseAt(a,g.time,beamHits-1)-g.time)
   if(!exit)return false
   g.walk(u,exit,dt,exit.d)
   return true

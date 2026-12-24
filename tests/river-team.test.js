@@ -5,7 +5,9 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {organizeRiver,riverOrder,riverTarget,riverPing} from '../web/river-team.js'
-import {activeCall,sendSignal} from '../web/signals.js'
+import {objectiveSmite} from '../web/objective-smite.js'
+import {reserveSmite} from '../web/bot-common.js'
+import {activeCall,sendSignal,smiteReply} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),p=g.player,b=g.bosses[0]
@@ -286,4 +288,135 @@ test('a bot holds Smite Aura during an advance rally and releases it when the ca
   g.time=g.call.until
   assert.ok(secureObjective(g,j))
   assert.equal(e.hp,0)
+})
+
+test('automatic groups recruit a Smite carrier for an exposed objective and hold it on the way in',()=>{
+  const {g,p,j,b,a,c,d}=setup()
+  Object.assign(j,{camp:null,x:b.x+15,commonReady:g.time+6})
+  Object.assign(p,{x:b.x-4,y:b.y})
+  Object.assign(b,{playerHit:g.time,hp:b.max-1})
+  // Two nearer non-roamers and a distant support compete for two seats.
+  for(const h of [a,c,d])h.x=b.x+(h.hero.lane==='Roaming'?26:8)
+  organizeRiver(g)
+  assert.equal(g.riverTeams[0].leader,p)
+  assert.ok(riverOrder(g,j))
+  assert.ok(reserveSmite(g,j))
+  g.time++
+  j.commonReady=g.time+18
+  organizeRiver(g)
+  assert.equal(riverOrder(g,j),null)
+  g.time++
+  j.commonReady=0
+  j.retreat=true
+  organizeRiver(g)
+  assert.equal(riverOrder(g,j),null)
+})
+
+test('a ranged Smite helper crosses the attack range gap before the finishing hit',()=>{
+  const {g,p,b,j,e}=setup()
+  const h=g.heroes.find(u=>!u.team&&u.hero.id===169)
+  j.common='flash'
+  j.camp=null
+  Object.assign(h,{common:'smite',level:15,jungle:true,nextShop:Infinity,x:b.x-8,y:b.y})
+  Object.assign(p,{x:b.x-3,y:b.y})
+  Object.assign(e,{x:b.x-5,y:b.y})
+  Object.assign(b,{playerHit:g.time,hp:4800})
+  for(const u of g.heroes)if(!u.team&&u!==h&&u!==p)u.hp=1
+  assert.ok(open(h.x,h.y)&&h.range>7)
+  organizeRiver(g)
+  const order=riverOrder(g,h)
+  assert.ok(order)
+  assert.equal(riverTarget(g,h,order),b)
+  assert.equal(objectiveSmite(g,b).status,'Out of range')
+  for(let step=0;step<20&&Math.hypot(h.x-b.x,h.y-b.y)>7;step++){
+    g.bot(h,1/30)
+    g.time+=1/30
+  }
+  assert.ok(Math.hypot(h.x-b.x,h.y-b.y)<=7)
+  assert.equal(h.commonReady,0)
+  assert.equal(objectiveSmite(g,b).damage,3000)
+  b.hp=3000
+  g.bot(h,1/30)
+  assert.equal(b.hp,0)
+  assert.ok(h.commonReady>g.time)
+  assert.equal(g.objectives.at(-1).by,h.hero.name)
+})
+
+test('allied Smite uses the strongest available single hit and never reads enemy timers or hidden pits',()=>{
+  const {g,b,j,a,e}=setup()
+  Object.defineProperty(e,'commonReady',{get(){throw Error('private cooldown')}})
+  Object.assign(j,{level:15,jungle:true,primalUntil:g.time+5})
+  Object.assign(a,{level:1,common:'smite'})
+  b.hp=1501
+  const best=objectiveSmite(g,b)
+  assert.equal(best.u,a)
+  assert.equal(best.damage,1500)
+  assert.ok(!best.lethal)
+  a.silence=g.time+1
+  const reduced=objectiveSmite(g,b,true)
+  assert.equal(reduced.u,j)
+  assert.equal(reduced.damage,1200)
+  j.commonReady=g.time+3
+  assert.equal(objectiveSmite(g,b,true),null)
+  a.common='flash'
+  assert.equal(objectiveSmite(g,b).status,'3s')
+  j.commonReady=0
+  j.stun=g.time+1
+  assert.equal(objectiveSmite(g,b).status,'Locked')
+  j.stun=0
+  b.invulnerable=g.time+2
+  assert.equal(objectiveSmite(g,b).status,'Blocked')
+  assert.equal(objectiveSmite(g,b,true),null)
+  b.invulnerable=0
+  b.hp=1200
+  assert.ok(objectiveSmite(g,b).lethal)
+  g.concealed=()=>true
+  assert.equal(objectiveSmite(g,b),null)
+  assert.equal(objectiveSmite(g,b,true),null)
+})
+
+test('a call gets one live allied Smite reply while team history keeps its initial cooldown',()=>{
+  const {g,b,j}=setup()
+  j.commonReady=g.time+1.7
+  assert.ok(sendSignal(g,'auto',b))
+  const answer=g.teamMessages.at(-1)
+  assert.equal(answer.sender,j.hero.name)
+  assert.equal(answer.text,'Smite · 2s')
+  assert.equal(answer.image,'assets/signal-smite-cooldown.png')
+  assert.equal(smiteReply(g).text,j.hero.name+' · Smite · 2s')
+  g.time+=2
+  assert.equal(smiteReply(g).text,j.hero.name+' · Smite · Ready')
+  assert.equal(g.teamMessages.length,2)
+  assert.equal(answer.text,'Smite · 2s')
+  j.life++
+  assert.ok(!smiteReply(g))
+  assert.ok(sendSignal(g,'auto',b))
+  assert.ok(smiteReply(g))
+  b.life++
+  assert.ok(!smiteReply(g))
+  g.time+=3
+  assert.ok(sendSignal(g,'retreat',b))
+  assert.ok(!smiteReply(g))
+  assert.equal(g.teamMessages.at(-1).text,'Retreat!')
+})
+
+test('a ranged bot can secure a boss during a shot windup without interrupting the shot or bypassing silence',()=>{
+  const {g,b,j}=setup(),u=g.heroes.find(h=>!h.team&&h.hero.id===169)
+  j.common='flash'
+  Object.assign(u,{common:'smite',ranks:[1,1,1],level:4,x:b.x-4,y:b.y,spawnedAt:0})
+  b.hp=1000
+  g.wave=Infinity
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:12}))
+  const release=u.shotReady
+  assert.ok(release>g.time)
+  g.tick(1/30)
+  assert.equal(b.hp,0)
+  assert.ok(u.commonReady>g.time)
+  assert.equal(u.shotReady,release)
+  const other=g.bosses[1]
+  Object.assign(u,{x:other.x-4,y:other.y,commonReady:0,silence:g.time+1,shotReady:g.time+1})
+  other.hp=1000
+  g.tick(1/30)
+  assert.ok(other.hp>0)
+  assert.equal(u.commonReady,0)
 })

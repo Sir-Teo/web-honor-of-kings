@@ -1,10 +1,16 @@
-import {secondsLeft} from './match-clock.js'
+import {secondsLeft,impactCountdown} from './match-clock.js'
+import {dispelPlan} from './dispel.js'
+import {shroudThreat,windsThreat,moonThreat} from './defensive-skills.js'
 import {cooldownText} from './hud-text.js'
-import {commonSkills,executeMarker,smiteDamage,smitePreview} from './common.js'
+import {commonSkills,commonCooldown,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
 import {actives} from './item-skills.js'
 import {activeCooldown} from './item-effects.js'
 import {roamReadyAt,roamDuration} from './roaming.js'
 import {recallProgress} from './recall.js'
+import {controlHint} from './area-control.js'
+import {finishGuide} from './counter-risk.js'
+import {purifyHint} from './purify.js'
+import {teamAid} from './team-aid.js'
 import {recoveryCooldown} from './game.js'
 
 // Controls can change between ticks, and several paints can share a tick.
@@ -47,12 +53,31 @@ function readout(button,node){
 }
 
 const numbers=['I','II','III']
-export function skillReadout(g,button,upgrade,i){
+
+function defenseHint(g,p){
+  if(p.hero.id===167){
+    const hit=shroudThreat(g,p)
+    if(!hit)return
+    const wait=impactCountdown(hit.at,g.time)
+    return {label:'Block',wait,hint:'Block '+hit.u.hero.skills[hit.slot][0]+' in '+wait}
+  }
+  const plan=windsThreat(g,p)
+  if(!plan)return
+  const {hit,control,saved,loss}=plan
+  const wait=impactCountdown(hit.at,g.time)
+  const label=control?'Resist':'Guard'
+  const action=control?hit.silence?'Resist silence':'Resist control':hit.structure?
+    hit.u.kind==='tower'?'Guard tower shot':'Guard crystal shot':hit.melee?'Guard '+hit.u.hero.name+'’s attack':'Guard physical hit'
+  const hint=[action+' in '+wait,saved&&'Save ~'+saved+' HP',loss&&'Still lose ~'+loss+' HP'].filter(Boolean).join(' · ')
+  return {label,wait,hint}
+}
+
+export function skillReadout(g,button,upgrade,i,describe){
   const p=g.player,hero=p.hero
   const paint=readout(button,button.firstChild)
   const locked=flag(button,'locked'),empty=flag(button,'empty')
   const extra=flag(button,'extra'),letter=flag(button,'letter')
-  let available=false
+  let available=false,blockHint
   return (form,queued,desktop,key)=>{
     const learn=g.canUpgrade(p,i)
     const unlearned=!p.ranks[i]
@@ -65,6 +90,22 @@ export function skillReadout(g,button,upgrade,i){
     else if(unlearned)label=learn?(desktop?key:numbers[i]):'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)
     else if(cd)label=cd
     else if(low)label='MP'
+    if(hero.id===167&&!i||hero.id===174&&i===1){
+      const plan=label?null:defenseHint(g,p)
+      const hint=plan?.hint
+      if(hint!==blockHint){
+        blockHint=hint
+        if(hint){
+          button.dataset.block=plan.wait
+          button.dataset.aidHint=hint
+        }else{
+          delete button.dataset.block
+          delete button.dataset.aidHint
+        }
+        describe(button)
+      }
+      if(plan)label=plan.label
+    }
     paint(label,cd>0||unlearned)
     if(available!==learn){
       available=learn
@@ -74,6 +115,43 @@ export function skillReadout(g,button,upgrade,i){
     extra(mode)
     empty(low)
     letter(label===key)
+  }
+}
+
+function itemHint(g,button,describe){
+  let previous
+  return ()=>{
+    const plan=moonThreat(g,g.player)||dispelPlan(g,g.player)
+    let hint,wait
+    if(plan){
+      const {at,hit,control,outcome,clear}=plan
+      wait=impactCountdown(at,g.time)
+      if(clear)hint=clear+' · Clear now · '+wait+' left'
+      else{
+        const cause=hit.structure?(hit.u.kind==='tower'?'Tower':'Crystal'):
+          hit.item||hit.u.hero.skills[hit.slot]?.[0]||hit.u.hero.name
+        if(outcome){
+          const lock=control?(control.silence?'Silence':'Stun')+' in '+wait+' · ':''
+          hint='Guard now · '+lock+cause+' · '+outcome+' in '+impactCountdown(hit.at,g.time)
+        }else{
+          const benefit=plan.prevent==='KO'?'Prevent KO':plan.prevent?'Keep '+plan.prevent:'Save ~'+plan.saved+' HP'
+          hint='Dispel now · '+cause+' in '+wait+' · '+benefit+' · Still lose ~'+plan.loss+' HP'
+        }
+      }
+    }
+    if(hint!==previous){
+      previous=hint
+      if(hint){
+        button.dataset.guard=wait
+        button.dataset.guardLabel=plan.clear?'Clear':'Guard'
+        button.dataset.aidHint=hint
+      }else{
+        delete button.dataset.guard
+        delete button.dataset.guardLabel
+        delete button.dataset.aidHint
+      }
+      describe(button)
+    }
   }
 }
 
@@ -99,7 +177,7 @@ function itemControl(g,button,ring){
     }
     const changed=ring(end,duration,acc,swapped)
     const seconds=secondsLeft(end,g.time)
-    paint(seconds||'',seconds>0)
+    paint(seconds||button.dataset.guard||'',seconds>0)
     return changed
   }
 }
@@ -108,8 +186,9 @@ function commonControl(g,button,describe,ring){
   const p=g.player,common=p.common,spell=commonSkills[common]
   const paint=readout(button,button.firstChild)
   const empowered=flag(button,'empowered')
-  let channel=false,damageText,aura
-  return (smiteAim,acc)=>{
+  const interrupt=flag(button,'interrupt'),reflect=flag(button,'reflect')
+  let channel=false,damageText,aura,purify,smiteHint
+  return (smiteAim,acc,finish)=>{
     const t=g.time,remaining=cooldownText(p.commonReady,t,g.settings.skillDecimals)
     const channelChanged=channel!==!!p.teleport
     if(channelChanged){
@@ -118,7 +197,7 @@ function commonControl(g,button,describe,ring){
       button.setAttribute('aria-label',channel?'Cancel Teleport':'Teleport')
     }
     const cooldownChanged=ring(channel?0:p.commonReady,p.commonDuration,acc,channel)
-    let label=spell.name
+    let label=spell.name,detail
     if(common==='smite'){
       // The field has already chosen the aimed target. A null result
       // means a cancelled or invalid aim. Only idle taps need a scan.
@@ -129,21 +208,59 @@ function commonControl(g,button,describe,ring){
         aura=!!p.jungle
         button.setAttribute('aria-label',aura?'Smite Aura':'Smite')
       }
-      const detail=damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+(preview?.lethal?' · Lethal':'')
-      if(detail!==damageText){
-        button.dataset.damage=damageText=detail
-        describe(button)
+      detail=damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+
+        (preview?.lethal?' · Lethal':preview?.target.hero?' · '+hitOutcome(preview):'')
+      if(preview?.target.hero)finish??=finishGuide(g,[preview])
+      empowered(!!preview?.lethal&&!finish?.danger)
+    }else if(common==='stun'||common==='intimidate'){
+      const hint=remaining?null:controlHint(g,p)
+      detail=hint?.detail
+      interrupt(!!hint?.interrupt)
+      if(hint?.interrupt)label='Stop'
+    }else if(common==='cleanse'){
+      const hint=remaining?null:purifyHint(g,p)
+      detail=hint?.detail
+      label=hint?.label??label
+      if(purify!==hint?.cue){
+        purify=hint?.cue
+        if(purify)button.dataset.purify=purify
+        else delete button.dataset.purify
       }
-      empowered(!!preview?.lethal)
     }else if(common==='execute'){
-      empowered(!remaining&&g.heroes.some(v=>executeMarker(g,v)?.lethal))
+      finish??=finishGuide(g,remaining?[]:executeTargets(g,p))
+      const {hits}=finish,kills=hits.filter(hit=>hit.lethal)
+      empowered(!!kills.length&&!finish.danger)
+      if(kills.length){
+        const who=kills.length>1?kills.length+' heroes':kills[0].target.hero.name
+        const refund=+commonCooldown(p,t,true).toFixed(2)
+        detail='Lethal · '+who+' · '+refund+'s on kill'
+      }else if(hits.length){
+        const closest=hits.reduce((a,b)=>a.remaining<=b.remaining?a:b)
+        detail=closest.target.hero.name+' · '+hitOutcome(closest)
+      }
+    }
+    if(finish?.hits.some(hit=>hit.iceGrant))detail+=' · Ice Armor'
+    if(finish?.warning)detail+=' · '+finish.warning
+    reflect(!!finish?.danger)
+    if(finish?.danger)label='!'
+    const hint=smiteAim?.window?.text
+    if(detail!==damageText||hint!==smiteHint){
+      if(hint!==smiteHint){
+        smiteHint=hint
+        if(hint)button.dataset.smiteHint=hint
+        else delete button.dataset.smiteHint
+      }
+      damageText=detail
+      if(detail)button.dataset.damage=detail
+      else delete button.dataset.damage
+      describe(button)
     }
     paint(channel?'Cancel':remaining||label,remaining>0&&!channel)
     return channelChanged||cooldownChanged
   }
 }
 
-export function utilityHud(g,{commonButton,moon,roam,recovery,recall},describe,flashes,ready){
+export function utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},describe,flashes,ready){
   const p=g.player
   // A cooldown that is already running when a slot appears is not a
   // new cast. Selling or rebinding an item must also retire its effects.
@@ -163,14 +280,40 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall},describe,f
     }
   }
   const updateCommon=commonControl(g,commonButton,describe,timer(commonButton))
+  const updateGuard=itemHint(g,moon,describe)
   const updateItem=itemControl(g,moon,timer(moon)),updateRoam=itemControl(g,roam,timer(roam))
   const recoveryRing=timer(recovery),paint=readout(recovery,recovery.firstChild)
   const recovering=flag(recovery,'active'),channel=flag(recall,'channel')
   const state={effectsChanged:false,recallChanged:false,canFly:false}
-  let guard,active,charges,progress=null,recallLabel,keys
-  return (desktop,bindings,smiteAim,acc)=>{
+  let guard,active,charges,progress=null,recallLabel,keys,aidButton
+  function updateAid(){
+    const plan=p.hero.id===118||p.common==='heal'||p.roam?.skill?teamAid(g,p):null
+    const item=plan?.skill==='Rescue'?p.roam.id:plan?.item
+    const next=plan?.skill==='Time Flux'?skills[1]:item?roam:plan?commonButton:null
+    const changed=next!==aidButton||state.aid?.target!==plan?.target||state.aid?.incoming!==plan?.incoming||
+      state.aid?.recovery!==plan?.recovery||state.aidItem!==item||state.aid?.reason!==plan?.reason
+    if(!changed)return false
+    if(aidButton&&aidButton!==next){
+      delete aidButton.dataset.aid
+      delete aidButton.dataset.aidHint
+      describe(aidButton)
+    }
+    if(next){
+      const who=plan.target===p?'yourself':plan.target.hero.name
+      next.dataset.aid=plan.skill
+      const reason=plan.reason||(plan.incoming?'Incoming fire':plan.skill==='Time Flux'?'Speed boost':'Low HP')
+      next.dataset.aidHint=reason+' · '+plan.skill+' for '+who+
+        (plan.recovery?' · About '+plan.recovery+' HP in 2s':'')
+      describe(next)
+    }
+    state.aidItem=item
+    state.aid=plan
+    aidButton=next
+    return true
+  }
+  return (desktop,bindings,smiteAim,acc,finish)=>{
     const t=g.time
-    state.effectsChanged=updateCommon(smiteAim,acc)
+    state.effectsChanged=updateCommon(smiteAim,acc,finish)
     if(guard!==p.activeItem){
       guard=p.activeItem
       moon.hidden=!guard
@@ -180,6 +323,7 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall},describe,f
       roam.hidden=!active
       moon.classList.toggle('paired',!!active)
     }
+    updateGuard()
     const skill=guard&&actives[guard]
     if(updateItem(guard,skill,skill&&p[skill.ready]||0,activeCooldown,desktop,acc))state.effectsChanged=true
     if(updateRoam(active&&p.roam.id,active,active&&roamReadyAt(g,p),active&&roamDuration(g,p),desktop,acc))
@@ -211,6 +355,7 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall},describe,f
       if(next===null)recall.style.removeProperty('--progress')
       else recall.style.setProperty('--progress',100*next+'%')
     }
+    state.aidChanged=updateAid()
     state.canFly=canFly
     return state
   }

@@ -1,23 +1,63 @@
 import {skillReport,shareSkill} from './skill-report.js'
 import {mapSignal,sendSignal,signalCooling} from './signals.js'
+import {recentCast,reportCast,reportIcon} from './score-signals.js'
+import {recentScout,reportScout} from './scout-reports.js'
+import {art} from './heroes.js'
 import {battleChat} from './battle-chat.js'
 
 // Button_Chat in the battle form. Keep pointer capture on the reporting
 // control, including when a second finger is already moving the stick.
-export function skillReports(root,g,view,signal,allowed){
+export function skillReports(root,g,view,signal,allowed,bindCommand){
   if(g.practice)return
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
+    <button id="castReport" hidden aria-keyshortcuts="Shift+Enter">
+      <img alt=""><img alt=""><span><strong>Ping</strong><b></b><small>Shift + Enter</small></span><i></i>
+    </button>
     <button id="shareSkill" aria-label="Team chat and skill status" aria-keyshortcuts="Enter" aria-pressed="false"
-      title="Tap for team chat or drag to a skill, shop, score or target · Enter then skill, B, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
+      title="Tap for team chat or drag to a skill, shop, score or target · Enter then ↑ for objectives, skill, B, Tab or number"><img src="assets/ping-chat.png" alt=""></button>
     <div id="shareLayer" hidden>
       <div class="shareHint" role="status"></div>
       <div class="shareLine" hidden></div>
     </div>`)
   const button=controls.querySelector('#shareSkill'),layer=controls.querySelector('#shareLayer')
   const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
+  const cast=controls.querySelector('#castReport')
+  let shown
+  function shareCast(observed){
+    if(cast.hidden||cast.style.visibility!=='visible'||!layer.hidden||!available())return
+    if(observed?.scouting?reportScout(g,observed):reportCast(g,observed))updateCast()
+  }
+  // Like a skill upgrade or quick purchase, resolve the exact offer at
+  // first contact, even when a second enemy casts before the lift.
+  bindCommand(cast,(_,observed)=>shareCast(observed),()=>shown)
+  function updateCast(){
+    const next=layer.hidden&&allowed()?recentCast(g)??recentScout(g):null
+    if(!next){
+      if(!cast.hidden)cast.hidden=true
+      shown=null
+      return
+    }
+    if(shown!==next&&!(shown&&cast.matches(':active'))){
+      shown=next
+      const {target,icon,label}=shown
+      const description='Report '+(shown.text??target.hero.name+' used '+label)
+      cast.title=description+' · Shift + Enter'
+      cast.setAttribute('aria-label',description)
+      cast.classList.toggle('scouting',!!shown.scouting)
+      cast.children[0].src=art(target.hero)
+      cast.children[1].src=shown.scouting?'assets/signal-'+icon+'.png':reportIcon(icon)
+      cast.querySelector('b').textContent=' '+(icon===1242?'Enigma':label)
+      if(cast.hidden){
+        cast.style.visibility='hidden'
+        view.invalidateHud()
+      }
+      cast.hidden=false
+    }
+    cast.style.setProperty('--time',Math.max(0,(shown.until-g.time)/(shown.until-shown.at)))
+  }
   const targets=new Map()
-  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',tab:'#score',b:'#shop'})){
+  for(const [key,selector] of Object.entries({q:'.spell.s0',e:'.spell.s1',r:'.spell.s2',g:'#common',h:'#recovery',t:'#shadow',n:'#moon',y:'#roam',tab:'#score',b:'#shop'})){
     const source=controls.querySelector(selector)
     if(!source)continue
     const mark=document.createElement('button')
@@ -47,14 +87,21 @@ export function skillReports(root,g,view,signal,allowed){
   function available(){
     return g.player.hp>0&&g.winner===null&&!(g.shareReady>g.time)&&allowed()
   }
+  function changedGear(key,report){
+    if(key==='b')return press&&press.gear!==report?.image
+    // Auto-buy or a change of roaming owner can replace a live button.
+    // Never send a different item's status from the original touch target.
+    if(key==='n'||key==='y')return targets.get(key).image!==report?.image
+    return false
+  }
   function send(key){
-    if(available()&&(key!=='b'||!press||press.gear===skillReport(g,key)?.image))shareSkill(g,key)
+    if(available()&&!changedGear(key,skillReport(g,key)))shareSkill(g,key)
     close()
   }
   function preview(){
     const report=aim&&skillReport(g,aim)
     if(press?.moved&&!aim)press.location=location(press.lastX,press.lastY)
-    const changed=press&&aim==='b'&&press.gear!==report?.image
+    const changed=changedGear(aim,report)
     const text=changed?'Build changed · Release to cancel':report?report.name+' · '+report.state:press?.location?.label||
       (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key · B for gear · Tab for team gold':'Choose a skill, shop or score')
     if(hint.textContent!==text)hint.textContent=text
@@ -63,12 +110,14 @@ export function skillReports(root,g,view,signal,allowed){
     if(!available())return
     until=g.time+5
     layer.hidden=false
+    updateCast()
     button.setAttribute('aria-pressed','true')
     // Align transparent hit targets with the actual ability controls, even
     // on custom layouts. A tap here cannot reach a cast or upgrade handler.
     for(const [key,target] of targets){
       const {source,mark}=target,r=source.getBoundingClientRect()
       const report=skillReport(g,key)
+      target.image=report?.image
       target.x=r.left+r.width/2
       target.y=r.top+r.height/2
       target.rect=r
@@ -175,7 +224,11 @@ export function skillReports(root,g,view,signal,allowed){
     if(layer.hidden||layer.contains(e.target)||button.contains(e.target)||e.target.closest('#stick'))return
     close()
   },{signal,capture:true})
-  function key(k,repeat){
+  function key(k,repeat,shift){
+    if(k==='enter'&&shift&&layer.hidden){
+      if(!repeat)shareCast(shown)
+      return true
+    }
     if(k==='enter'){
       if(layer.hidden&&!available())return false
       if(!repeat)layer.hidden?open():close()
@@ -208,6 +261,7 @@ export function skillReports(root,g,view,signal,allowed){
     if(report)targets.get(key).mark.setAttribute('aria-label','Share '+report.name)
   }
   function update(){
+    updateCast()
     button.classList.toggle('cooling',g.shareReady>g.time)
     if(layer.hidden)return
     if(!available()||!button.getClientRects().length||!press&&g.time>=until)close()

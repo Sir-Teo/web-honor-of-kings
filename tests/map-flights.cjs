@@ -30,7 +30,7 @@ async function run(){
       },flat)
       await p.route('**/replay-stage.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('view.render()','view.render();window.center=view.cameraCenter()')
+        const body=(await response.text()).replace('return game.heroes','window.center=view.cameraCenter();$&')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -88,6 +88,13 @@ async function run(){
       }
       assert.deepEqual(await seek(.1),[])
       assert.deepEqual(await seek(1),pass)
+      await press('.trackVision')
+      const blue=(await seek(.4)).map(([key])=>key)
+      assert.ok(blue.includes('arrow')&&!blue.includes('rocket-red'),blue.join())
+      await press('.trackVision')
+      const red=(await seek(.4)).map(([key])=>key)
+      assert.ok(red.includes('rocket-red')&&!red.includes('arrow'),red.join())
+      await press('.trackVision')
       await jump.selectOption({index:2})
       assert.ok(Math.abs(+await slider.inputValue()-.3)<.001)
       await press('.trackView')
@@ -98,6 +105,12 @@ async function run(){
       }
       const mapX=key=>pass.find(([name])=>key===name)[1]
       await check(20)
+      await press('.trackVision')
+      await press('.trackVision')
+      await seek(.5)
+      assert.ok(await p.isHidden('.trackReturn'))
+      assert.equal(await p.innerText('.trackSeen'),'No sighting')
+      await press('.trackVision')
       await seek(1)
       await check(mapX('arrow'))
       assert.equal(await p.innerText('.trackReturn'),'Back to Hou Yi')

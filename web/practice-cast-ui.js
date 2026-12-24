@@ -1,0 +1,108 @@
+import {art,skillIcon,skillImage} from './heroes.js'
+import {castAim,castInterval,drillItems as items,startEnemyCast} from './practice-cast.js'
+import {dist} from './kits.js'
+import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
+import {tenthsLeft} from './match-clock.js'
+
+const itemName=id=>({1341:'Frigid Charge',1351:'Winter',1350:'Phantom',1327:'Spikemail'})[id]
+const itemImage=id=>'assets/items/'+id+'.png'
+
+export function enemyCastMenu(dialog,g,resume,back){
+  const state=g.practice,d=state.enemyCast,u=g.heroes[1],hero=u.hero
+  let slot=d?.i??state.lastEnemySkill??0
+  dialog.innerHTML=`<section class="practicePicker castMenu">
+    <header><img src="${art(hero)}" alt=""><div><h2>Enemy cast · ${hero.name}</h2>
+      <small>Starts in 1s. Turns off enemy AI.</small></div>
+    </header>
+    <div class="castSlots" role="group" aria-label="Enemy skill">
+      ${hero.skills.map(([name],i)=>`<button aria-keyshortcuts="${i+1}" value="${i}"><kbd>${i+1}</kbd>${skillIcon(hero,i)}<strong>${name}</strong></button>`).join('')}
+    </div>
+    <div class="castItems" role="group" aria-label="Enemy equipment">
+      ${items.map((id,i)=>`<button aria-keyshortcuts="${i+4}" value="${id}"><kbd>${i+4}</kbd><img src="${itemImage(id)}" alt="">${itemName(id)}</button>`).join('')}
+    </div>
+    <div class="castNotes" aria-live="polite"><p></p><small></small></div>
+    <div class="castOptions">
+      <label><input type="checkbox" aria-keyshortcuts="F" ${d?.point?'checked':''}>Fix aim here</label>
+      <label title="Try one basic attack after recovery"><input type="checkbox" aria-keyshortcuts="A" ${d?.attack?'checked':''}>Then attack</label>
+      <label><input type="checkbox" aria-keyshortcuts="R" ${d?.repeat?'checked':''}>Repeat every ${castInterval}s</label>
+    </div>
+    <footer><button data-back>Back</button>${d?'<button data-stop>Stop</button>':''}<button class="gold" aria-keyshortcuts="Enter"></button></footer>
+  </section>`
+  const menu=dialog.firstElementChild,buttons=[...menu.querySelectorAll('.castSlots button,.castItems button')]
+  const [fixed,attack,repeat]=menu.querySelectorAll('input')
+  const begin=menu.querySelector('.gold')
+  function show(i){
+    slot=i
+    const kind=castAim(hero,i),phantom=kind==='phantom',item=items.includes(i)
+    const ready=g.player.hp&&u.hp&&(item||u.ranks[i])
+    const radius=phantom?phantomRadius:item&&impactRadius(i===1351)
+    buttons.forEach(b=>b.setAttribute('aria-pressed',i===Number(b.value)))
+    fixed.disabled=kind!=='aim'
+    fixed.parentElement.hidden=fixed.disabled
+    menu.querySelector('p').textContent=kind==='counter'?
+      'For 3s, the enemy reflects up to 35% of HP lost as true damage. Distance reduces the amount.':phantom?
+      `The enemy trades HP for a shield. Four magic pulses hit within ${radius} units, one per second.`:item?
+      `${Math.round(impactSlowRate(u,i===1351)*100)}% slow within ${radius} units. Magic damage and a freeze after ${impactDelay}s.`:hero.skills[i][2]
+    menu.querySelector('.castNotes small').textContent=!ready?(item?'Revive both heroes first.':'Revive both heroes and learn this skill first.'):
+      kind==='counter'?'Attack while Reflect is visible, then check Recent hits.':
+      item?(dist(g.player,u)>radius?'Move closer to enter the ring.':g.player.common==='flash'?
+        'You are in range. Walk or use Flash to escape.':phantom?'Leave the ring before the next pulse.':'You are in range. Leave the ring before it freezes.'):
+      kind==='self'?'Activates on the enemy hero.':
+      kind==='target'?'Stay in sight and in range until the cast.':
+      hero.id===142&&i===2?(fixed.checked?'Holds the beam on your starting spot.':'Steers the beam toward you while you stay in sight.'):
+      fixed.checked?'Aims at the spot where you start, even if you move away.':
+      'Aims at you when the timer ends. Stay in sight.'
+    if(ready&&attack.checked)menu.querySelector('.castNotes small').textContent+=' One basic attack follows if in range.'
+    begin.disabled=!ready
+    begin.textContent=d?'Restart cast':'Start cast'
+  }
+  buttons.forEach(b=>b.onclick=()=>show(Number(b.value)))
+  fixed.onchange=attack.onchange=()=>show(slot)
+  menu.querySelector('[data-back]').onclick=back
+  if(d)menu.querySelector('[data-stop]').onclick=()=>{state.enemyCast=null;resume()}
+  begin.onclick=()=>{
+    if(!startEnemyCast(g,slot,repeat.checked,fixed.checked,attack.checked))return
+    state.lastEnemySkill=slot
+    resume()
+  }
+  show(slot)
+  dialog.scrollTop=0
+  buttons.find(b=>Number(b.value)===slot).focus({preventScroll:true})
+}
+
+export function castMenuKey(menu,key,e){
+  if(key==='enter'&&e.target.closest?.('footer'))return
+  if(!['1','2','3','4','5','6','7','f','a','r','enter'].includes(key))return
+  const button=menu.querySelector('[aria-keyshortcuts="'+(key==='enter'?'Enter':key.toUpperCase())+'"]')
+  e.preventDefault()
+  if(button.matches('.castSlots button,.castItems button'))button.focus({preventScroll:true})
+  button.click()
+}
+
+// Share the Practice button with the timer. Leave the other slots free
+// for single stepping, the combo guide and enemy portraits on phones.
+export function enemyCastClock(button,g){
+  const timer=button.querySelector('time')
+  let last
+  return ()=>{
+    const d=g.practice.enemyCast
+    if(d!==last){
+      last=d
+      button.classList.toggle('casting',!!d)
+      if(d){
+        const hero=g.heroes[1].hero,item=items.includes(d.i)
+        const image=item?itemImage(d.i):skillImage(hero,d.i)
+        const name=item?itemName(d.i):hero.skills[d.i][0]
+        button.style.setProperty('--enemy-icon','url("'+image+'")')
+        button.setAttribute('aria-description',hero.name+' · '+name+(d.attack?' then attack':'')+(d.repeat?' · Repeating':''))
+      }else{
+        button.style.removeProperty('--enemy-icon')
+        button.removeAttribute('aria-description')
+        timer.textContent=''
+      }
+    }
+    if(!d)return
+    const text=d.follow?'ATK':tenthsLeft(d.at,g.time)+'s'
+    if(timer.textContent!==text)timer.textContent=text
+  }
+}

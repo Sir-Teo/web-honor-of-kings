@@ -1,9 +1,9 @@
 import {wukongActions} from './assets/wukong-actions.js'
-import {structure,besideTarget,meleeBox} from './melee-area.js'
+import {structure,swingBox,axeExtension,meleeBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
 import {criticalMultiplier,criticalStep} from './attack-limits.js'
-import {isolatedMultiplier,tempestNeighbors} from './kaizer.js'
+import {isolatedMultiplier} from './kaizer.js'
 import {chargeContact,chargeRecovery,chargeFrame} from './arthur-timing.js'
 import {staffWindup,staffMark} from './wukong.js'
 import {swingRelease} from './attack-motion.js'
@@ -46,6 +46,7 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
     if(s.hammer)s.hammer.yaw=yaw
     if(s.v&&!s.valiant&&!s.hammer&&!structure(s.v)){
       s.arcYaw=yaw
+      s.arcBox=swingBox(u,u.action,s.empowered)
       s.critMultiplier=criticalMultiplier(u)
     }
     if(id===129&&s.reach>u.hero.range){
@@ -64,15 +65,21 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   }
 }
 
+export const swingInReach=(s,origin=s.u)=>Math.hypot(origin.x-s.v.x,origin.y-s.v.y)<=s.reach+.6
+
+export function swingActive({u,v,life,sourceLife},t){
+  return u.hp>0&&u.life===sourceLife&&!(u.stun>t)&&v.hp>0&&v.life===life
+}
+
 export function meleeReady(s,t){
-  const {u,v}=s
-  if(!u.hp||u.life!==s.sourceLife||u.stun>t||!v.hp||v.life!==s.life){
+  const {u}=s
+  if(!swingActive(s,t)){
     s.done=true
     return false
   }
   if(t+1e-8<s.meleeAt)return false
   // Allow a small step at the edge of attack range while the weapon falls.
-  if(Math.hypot(u.x-v.x,u.y-v.y)>s.reach+.6){
+  if(!swingInReach(s)){
     s.done=true
     return false
   }
@@ -81,24 +88,35 @@ export function meleeReady(s,t){
   return true
 }
 
+// Preview and resolve the same footprint. During a leap the attacker's
+// current position differs from the weapon's origin at contact.
+export function meleeNeighbors(g,s,origin=s.u){
+  const {u,v}=s
+  const box=s.arcBox??swingBox(u,u.action,s.empowered)
+  return meleeBox(g,u,box,s.arcYaw,origin,axeExtension(u,s.reach)).filter(e=>e!==v)
+}
+
+export const isolatedPower=(s,others)=>s.swingPower*(s.critical?s.critMultiplier:1)*(others.length?1:isolatedMultiplier)
+
+export function arcPower(s,target,t,charge){
+  const step=criticalStep(s.u,target,charge)
+  const mark=s.u.hero.id===167?staffMark(s.u,target,t):null
+  const damage=s.swingPower*(step.critical?s.critMultiplier:1)+(mark?.damage||0)
+  return {...step,damage,staffMark:mark}
+}
+
 // Resolve the group before the first kill changes levels or triggers gear.
 // The primary already spent its critical step at windup. Each other body
 // rolls once, but the attack, weapon charges and animation are shared.
 export function meleeContacts(g,s){
-  const {u,v}=s
-  const others=u.hero.id===167&&s.empowered?meleeBox(g,u,wukongActions.staff.box,s.arcYaw,u).filter(e=>e!==v):
-    u.hero.id===193&&s.empowered?tempestNeighbors(g,u,v,s.arcYaw):
-    besideTarget(g,u,v,s.reach,s.arcYaw)
-  const multiplier=s.critMultiplier
-  if(u.hero.id===193)s.damage=s.swingPower*(s.critical?multiplier:1)*(others.length?1:isolatedMultiplier)
+  const {u}=s,others=meleeNeighbors(g,s)
+  if(u.hero.id===193)s.damage=isolatedPower(s,others)
   if(!others.length)return
   const drain=s.drainGroup={min:Infinity}
   return others.map(target=>{
-    const {critical,charge}=criticalStep(u,target)
+    const {critical,charge,damage,staffMark}=arcPower(s,target,g.time)
     u.critCharge=charge
-    const mark=u.hero.id===167?staffMark(u,target,g.time):null
-    const damage=s.swingPower*(critical?multiplier:1)+(mark?.damage||0)
     return {u,v:target,life:target.life,sourceLife:s.sourceLife,roll:s.roll,damage,critical,arcHit:true,
-      staffMark:mark,empowered:s.empowered,drainGroup:drain}
+      staffMark,empowered:s.empowered,drainGroup:drain}
   })
 }

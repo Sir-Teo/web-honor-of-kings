@@ -1,16 +1,19 @@
+import {manualHero} from './difficulty.js'
 import {travel} from './nav.js'
 import {bossName} from './river.js'
 import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
 import {inSight} from './vision.js'
 import {dangerGap,dangerSources} from './river-attacks.js'
+import {smitePriority,closingForSmite} from './objective-smite.js'
 import {rememberMessage} from './team-messages.js'
+import {nearbyThreat} from './objective-response.js'
 
 // A jungler approaching a pit can ask for help before the first hit. A player
 // engaging a boss also gets support even when the jungler is elsewhere.
 function lead(g,b,team){
-  const p=g.player
-  if(team===p.team&&p.hp&&!p.recall&&b.playerHit>g.time-4&&dist(p,b)<=14)return p
+  const p=manualHero(g)
+  if(team===p?.team&&p.hp&&!p.recall&&b.playerHit>g.time-4&&dist(p,b)<=14)return p
   return g.heroes.find(u=>u.team===team&&u.hp&&!u.retreat&&!u.recall&&
     u.camp===b&&dist(u,b)<=22)
 }
@@ -22,7 +25,7 @@ function neededInLane(g,u,b){
 }
 
 function eligible(g,u,b){
-  return u!==g.player&&u.hp>=u.max*.4&&u.mana>=u.maxMana*.12&&!u.recall&&!u.retreat&&
+  return u!==manualHero(g)&&u.hp>=u.max*.4&&u.mana>=u.maxMana*.12&&!u.recall&&!u.retreat&&
     !activeCall(g,u)&&!neededInLane(g,u,b)
 }
 
@@ -40,13 +43,14 @@ export function organizeRiver(g){
       const ally=lead(g,b,team)
       if(ally){
         target=b;leader=ally
-        if(ally===g.player)break
+        if(ally===manualHero(g))break
       }else if(!target&&b.aggro?.hp&&inSight(g,b,team))target=b
     }
     if(!target)continue
     const helpers=g.heroes.filter(u=>u.team===team&&u!==leader&&eligible(g,u,target)&&
       dist(u,target)<=28&&(!u.camp?.boss||u.camp===target))
-    const cost=u=>dist(u,target)-(u.hero.lane==='Roaming'?5:0)-(last?.responders.has(u)?3:0)
+    const covered=leader&&smitePriority(leader,g.time+7)
+    const cost=u=>dist(u,target)-(covered?0:smitePriority(u,g.time+7))-(u.hero.lane==='Roaming'?5:0)-(last?.responders.has(u)?3:0)
     helpers.sort((a,b)=>cost(a)-cost(b))
     const responders=new Map(helpers.slice(0,2).map(u=>[u,u.life]))
     const same=last?.objective===target&&last.life===target.life
@@ -80,9 +84,8 @@ export function riverOrder(g,u){
 // finishing range, help secure it instead of chasing a retreating hero.
 export function riverTarget(g,u,order){
   const b=order.objective
-  if(b.hp>b.max*.2){
-    const threat=g.heroes.filter(e=>e.team!==u.team&&e.hp&&dist(e,b)<=9&&
-      dist(e,u)<=12&&!g.concealed(e,u.team)).sort((a,b)=>dist(u,a)-dist(u,b))[0]
+  if(b.hp>b.max*.2&&!closingForSmite(g,u,b)){
+    const threat=nearbyThreat(g,u,b)
     if(threat)return threat
   }
   return dist(u,b)<=14?b:null

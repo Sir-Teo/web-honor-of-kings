@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {colorMask,effectPool,sample} from './effect-pool.js'
 import {particleAngle,particleFrame} from './particle-frame.js'
-import {inSight} from './vision.js'
+import {teamEffectVisible} from './vision.js'
 
 const unit=1/1.11
 const options={blending:T.AdditiveBlending,forceSinglePass:true}
@@ -120,7 +120,7 @@ export async function spawnEffects(scene,game,camera){
     for(const [slot,u] of game.heroes.entries()){
       const age=time-u.spawnedAt,p=u.spawn
       if(!u.hp||!(age>=0&&age<(u.spawnedAt>0?reviveEnd:end))||hidden.has(u)||!visible(p))continue
-      if(u.team!==game.player.team&&!inSight(game,p,game.player.team))continue
+      if(!teamEffectVisible(game,u.team,p))continue
       if(u.spawnedAt>0){
         // A fountain revive has its own action. Reduced motion keeps a
         // stationary patch of light in place of the falling pulses.

@@ -15,8 +15,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',
           'window.world=scene;window.clock=game.time;renderer.render(scene,camera)')
-        await route.fulfill({response,body:body.replace('for(const ally of healTargets(game,player))',
-          'window.recipients=healTargets(game,player);for(const ally of window.recipients)')})
+        await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
@@ -31,7 +30,9 @@ async function run(){
           if(!this.time){
             window.game=this
             this.wave=Infinity;this.bot=()=>{};this.defend=()=>{}
-            for(const [i,x] of [50,45,55,60].entries())Object.assign(this.heroes[i],{x,y:50,hp:1000})
+            for(const [i,x] of [50,45,55,60].entries())Object.assign(this.heroes[i],{x,y:50,hp:1000,max:4000,vanguardAt:5})
+            this.heroes[2].wounded=5
+            this.settings.avatarGold=true
           }
           const pulse=this.fx.find(f=>f.kind==='healing'&&f.source===hold)
           if(!pulse||this.time-pulse.start<.28)tick.call(this,dt)
@@ -44,12 +45,18 @@ async function run(){
         const b=await p.locator('#common').boundingBox()
         await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]})
       }else await p.keyboard.down('g')
-      await p.waitForFunction(()=>window.recipients?.length===3)
-      assert.deepEqual(await p.evaluate(()=>recipients.map(u=>u.x)),[50,45,55])
+      const covered='#allies .teammate[data-coverage=Heal]'
+      await p.waitForFunction(s=>document.querySelectorAll(s).length===2,covered)
+      assert.deepEqual(await p.locator('#allies .allyGain').allTextContents(),['+600','+300','',''])
+      assert.ok(await p.locator(covered+' .avatarGold').first().isHidden())
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/healing-aim'+width+'.jpg'})
       if(hasTouch)await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
       else await p.keyboard.up('g')
       await p.waitForFunction(()=>count(cross)===3&&clock===game.time&&game.time-game.fx.find(f=>f.source==='heal').start>=.28)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('+15% speed'))
+      assert.equal(await p.locator(covered).count(),0)
+      assert.deepEqual(await p.evaluate(()=>game.heroes.slice(0,4).map(u=>u.hp)),[1600,1600,1300,1000])
+      assert.ok(await p.locator('#allies .avatarGold').first().isVisible())
       assert.equal(await p.evaluate(()=>count('LX_CPxs_zcw_002')),reduced?0:3)
       assert.equal(await p.evaluate(()=>count('xuanzeyuanhuan_van_01')),3)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/healing'+width+'.jpg'})

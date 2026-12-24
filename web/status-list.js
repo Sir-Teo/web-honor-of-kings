@@ -1,3 +1,10 @@
+import {daybreakBonus,daybreakSpeed} from './daybreak.js'
+import {rangePoints} from './movement.js'
+import {skyReduction} from './sky.js'
+import {linkPartner,linkEnd,linkRange} from './starburst.js'
+import {teamHealing,healingForecast,pulseEstimate} from './recovery.js'
+import {awakeningStatus,boltInterval,shieldDelay} from './awakening.js'
+import {nearbyBomb,bombAdvice} from './bomb-safety.js'
 import {secondsLeft,tenthsLeft} from './match-clock.js'
 import {spinEnd} from './mech-timing.js'
 import {cooldownFactor,azureActive,azureMana,azureReduction} from './skill-cooldown.js'
@@ -11,7 +18,7 @@ import {heroes,skillImage} from './heroes.js'
 import {passives} from './passives.js'
 import {stackReadout} from './passive-details.js'
 import {items,itemEffectNotes} from './equipment.js'
-import {pickupRemaining} from './roaming.js'
+import {mirrorInterval,pickupRemaining,rallySpeed,rallyInCombat,rallyRamp} from './roaming.js'
 import {commonSkills} from './common.js'
 import {shadowThreat} from './shadow-warning.js'
 import {shadowRemaining,shadowInfo} from './gao.js'
@@ -32,16 +39,14 @@ import {chargeLevel,spearForms,spearCount} from './ying.js'
 import {onPath} from './shadow.js'
 import {captivatePenalty} from './daji.js'
 import {hourglassSpeed} from './sun-bin.js'
-import {songStats} from './cai-yan.js'
+import {songStats,alliedSong,hymnHaste} from './cai-yan.js'
 import {recoveryRate} from './kits.js'
 
 const source=(name,file,detail)=>({name,icon:'assets/'+file+'.png',detail})
 const itemIndex=new Map(items.map(({id,name,icon,roam,note})=>[id,{name,icon,roam,detail:itemEffectNotes[id]??note}]))
 const itemEffects=[
-  ['traceUntil','Traceless',1161],['counterUntil','Countersiege',1327],
-  ['scarSlow','Frostscar',13310,true],['bloodUntil','Blood Fury',1328,false,1350],
-  ['impactSlow','Impact',1341,true,1351],['skyUntil','Dispel',11311,false,1157],
-  ['daybreakUntil','Daybreak',1141,false,1156],['maimSlow','Maim',11311,true,1157],
+  ['scarSlow','Frostscar',13310,true],
+  ['maimSlow','Maim',11311,true,1157],
   ['moonUntil','Moonguard',1239,false,1242],['curtainUntil','Dark Curtain',1127],
   ['coldUntil','Cold Steel',1333,true],['shockUntil','Frost Shock',1336,true],
   ['stormStrike','Storm Strike',1136],['manaShieldUntil','Mana Shield',1227]
@@ -94,6 +99,13 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const label=pending!=null?'Approaching':'Move to cast'
     add('approach',label,{...skill(id,slot),
       detail:'Approach '+(target?.hero?.name??'the selected enemy')+' and cast when in range. Steer to cancel.'},null)
+  }
+  const carrier=nearbyBomb(g)
+  if(carrier){
+    const {damage,until}=carrier.bomb
+    const who=carrier.hero?.name??(carrier.team===2?'a monster':'a minion')
+    const detail=`Move away from ${who}. The blast deals ${Math.round(damage)} magic damage before defenses. It goes off early if the carrier dies.`
+    add('nearbyBomb','Move out · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,'danger',true)
   }
   if(p.hp&&p.sharedAura){
     const guardian=p.sharedAura==='Guardian'
@@ -155,7 +167,9 @@ export function statusList(g,{movement='Steer',castLock}={}){
     timed('reign','Reign',source(p.darkReign?'Dark Tyrant':'Tyrant',p.darkReign?'notify-tyrant-dark':'notify-tyrant',
       'Every 3s a hit chains lightning to up to 3 targets. Deals '+reignDamage(p,true)+' magic damage to heroes and '+reignDamage(p,false)+' to other units.'+speed),'reign')
   }
-  timed('stormUntil','Storm',source('Tempest Dragon','notify-storm','Gain a shield that refreshes out of combat. Lightning slows nearby enemies and deals true damage.'),'stormUntil')
+  const storm=awakeningStatus(p,t)
+  if(storm)timed('stormUntil','Storm',source('Tempest Dragon','notify-storm',
+    `Shield ${storm.shield}. Lightning · ${storm.bolt}. Shield refills after ${shieldDelay}s out of combat. Bolts slow and deal true damage every ${boltInterval}s. Heroes lose 5% of max HP, minions and monsters 20%.`),'stormUntil')
   if(p.primalUntil>t){
     const dark=!p.primalEarly
     timed('primalUntil','Primal Bond',source(dark?'Dark river boss':'River boss',
@@ -187,13 +201,61 @@ export function statusList(g,{movement='Steer',castLock}={}){
   const spell=commonSkills[p.common]
   if(p.common!=='smite'&&spell?.timer&&p[spell.timer]>t+1e-8){
     const end=p[spell.timer],remaining=end-t-1e-8,info=common(p.common)
+    if(p.common==='cleanse')info.detail=(p.purifyCleared?'Cleared '+p.purifyCleared+'. ':'')+
+      'Immune to crowd control. You can still take damage.'
     if(p.common==='sprint')info.detail='Move speed +'+Math.round(100*sprintSpeed(p,t))+'%. '+info.detail
     add(spell.timer,spell.name+' '+(remaining<2?Math.ceil(remaining*10)/10:Math.ceil(remaining))+'s',info,end,'bow')
+  }
+  if(p.impactSlow>t){
+    // The slow is felt even when the caster moves out of sight. Report
+    // its strength and duration without tracking the caster's position.
+    const item=itemIndex.get(p.impactRate===.9?1351:1341)
+    const amount=Math.round(p.impactRate*100)+'%',timer=tenthsLeft(p.impactSlow,t)+'s'
+    list.push({key:'impactSlow',name:item.name,icon:item.icon,negative:true,end:p.impactSlow,timer,
+      label:'Impact −'+amount+' · '+timer,detail:'Movement slowed by '+amount+'. Leave the ring to avoid the freeze.'})
+  }
+  if(p.daybreakUntil>t){
+    // Keep the version actually cast, even after an upgrade or sale.
+    const sunpool=p.sunpool??p.bag.some(i=>items[i]?.id===1156)
+    const item=itemIndex.get(sunpool?1156:1141),timer=tenthsLeft(p.daybreakUntil,t)+'s'
+    const reach=daybreakBonus(p,t),speed=Math.round(daybreakSpeed(sunpool)*100)
+    const bonus='+'+speed+'% move'+(reach?' · +'+rangePoints(reach)+' range':'')
+    list.push({key:'daybreakUntil',name:item.name,icon:item.icon,detail:item.detail,end:p.daybreakUntil,timer,
+      label:['Daybreak · '+timer,bonus]})
+  }
+  if(p.traceUntil>t){
+    const item=itemIndex.get(1161),timer=tenthsLeft(p.traceUntil,t)+'s'
+    const amount=Math.round(healingForecast(p,t,g)?.trace||0)
+    const active=p.traceBreak>t?'Ending':'Traceless'
+    const note=p.traceBreak>t?' An attack or skill shortened the remaining time.':''
+    list.push({key:'traceUntil',name:item.name,icon:item.icon,end:p.traceUntil,timer,
+      detail:item.detail+note+' '+amount+' HP of healing expected.',
+      label:amount?[active+' · '+timer,'+'+amount+' HP']:active+' · '+timer})
+  }
+  if(p.counterUntil>t){
+    const item=itemIndex.get(1327),timer=tenthsLeft(p.counterUntil,t)+'s'
+    list.push({key:'counterUntil',name:item.name,icon:item.icon,detail:item.detail,end:p.counterUntil,timer,
+      label:'Countersiege · '+timer})
+  }
+  if(p.bloodUntil>t){
+    const phantom=p.phantom??p.bag.some(i=>items[i]?.id===1350)
+    const item=itemIndex.get(phantom?1350:1328),timer=tenthsLeft(p.bloodUntil,t)+'s'
+    const shield=Math.ceil(p.furyShield||0),state=p.bloodConversion
+    const unpaid=state?Math.ceil(state.hp*(1-state.paid)-1e-8):0
+    const detail=unpaid>0?'Up to '+unpaid+' HP left to spend. '+item.detail:item.detail
+    list.push({key:'bloodUntil',name:item.name,icon:item.icon,detail,end:p.bloodUntil,timer,
+      label:['Blood Fury · '+timer,shield+' shield']})
+  }
+  if(p.skyUntil>t){
+    const dome=p.dome??p.bag.some(i=>items[i]?.id===1157)
+    const item=itemIndex.get(dome?1157:11311),timer=tenthsLeft(p.skyUntil,t)+'s'
+    list.push({key:'skyUntil',name:item.name,icon:item.icon,detail:item.detail,end:p.skyUntil,timer,
+      label:'Dispel −'+skyReduction(dome)+'% · '+timer})
   }
   for(const [key,label,base,negative,upgrade] of itemEffects){
     if(!(p[key]>t))continue
     const item=gear(base,negative?null:upgrade)
-    const effect=negative&&upgrade?source(label,'items/'+base,label==='Impact'?'An enemy’s Frigid Charge or Winter slows you before the freeze.':'An enemy’s Pure Sky or Sky Dome slows you and reduces the damage you deal to that enemy.'):item
+    const effect=negative&&upgrade?source(label,'items/'+base,'An enemy’s Pure Sky or Sky Dome slows you and reduces the damage you deal to that enemy.'):item
     add(key,label+' '+left(p[key]),effect,p[key],'',negative)
   }
   if(p.imperil>t){
@@ -203,15 +265,49 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const detail='Healing received is reduced by 35%.'+priority+recovery
     timed('imperil','Imperil',{name,icon:item?.icon||gear(11210).icon,detail},'',true)
   }
-  if(p.rescue>0&&p.rescueUntil>t)add('rescue','Rescue · '+Math.ceil(p.rescue)+' shield',
-    roaming(p.rescueItem??1724),p.rescueUntil)
-  const link=p.link||g.heroes.find(h=>h.team===p.team&&h.link?.ally===p&&h.link.life===p.life)?.link
-  if(link?.left)add('starburst','Starburst ×'+link.left,roaming(link.item??1747,
-    'The link restores HP and mana to both allies every half second. Moving too far apart breaks it.'),
-    link.next+(link.left-1)*.5)
-  if(p.rallyUntil>t)timed('rallyUntil','Rally',roaming(p.rallySource??1723))
-  if(p.mirror?.end>t)add('mirror','Mirror Domain',roaming(p.mirror.item??1737),p.mirror.end)
-  timed('mirrorUntil','Revealed',source('Roaming · Mirror Domain','items/1737','A revealing wave slows you and exposes your location.'),'',true)
+  if(p.rescue>0&&p.rescueUntil>t){
+    const owner=p.rescuer&&p.rescuer!==p?p.rescuer.hero.name+'’s':'Your'
+    const total=p.rescueCapacity??p.rescue
+    const detail=owner+' '+Math.ceil(total)+'-point shield has absorbed '+Math.round(total-p.rescue)+
+      ' damage. Expires in '+tenthsLeft(p.rescueUntil,t)+'s.'
+    add('rescue','Rescue · '+Math.ceil(p.rescue)+' shield',roaming(p.rescueItem??1724,detail),p.rescueUntil)
+  }
+  const tether=linkPartner(g,p)
+  if(tether){
+    const {owner,link,distance,warning}=tether,team=teamHealing(g,p.team)
+    const estimates=[owner,link.ally].map(h=>{
+      const row=team?.get(h)?.rows.find(r=>r.key==='starburst')
+      return h.hero.name+' · '+(row?pulseEstimate(row):'0 HP')
+    })
+    const expected=team?.get(owner)?.rows.find(r=>r.key==='starburst')?.left??0
+    const risk=!warning&&!g.replay&&expected<link.left?'Link may break. ':''
+    const detail=risk+distance.toFixed(1)+' / '+linkRange+' units. '+estimates.join('. ')+
+      '. Hero combat reduces recovery by 80% for 1s.'
+    list.push({...roaming(link.item??1747,detail),key:'starburst',label:'Starburst ×'+link.left+(warning?' · Move closer':''),
+      timer:'×'+link.left,end:linkEnd(link),style:'effectStatus heal'})
+  }
+  if(p.rallyUntil>t){
+    const speed=Math.round(100*rallySpeed(p,t)),peak=Math.round(100*p.rallyPeak)
+    const full=p.rallyFrom+rallyRamp
+    const detail=rallyInCombat(p)?'Hero combat set your movement bonus to 20% until Rally ends.':
+      (t<full?'Accelerating to +'+peak+'% in '+tenthsLeft(full,t)+'s. ':'At full speed. ')+
+      'You keep the boost outside the circle. Hero combat sets your bonus to 20%.'
+    timed('rallyUntil','Rally +'+speed+'% ·',roaming(p.rallySource,detail))
+  }
+  if(p.mirror?.end>t){
+    const {item,end,next}=p.mirror
+    const pulses=Math.round((end-next)/mirrorInterval)
+    const detail=pulses?'Nearby enemies stay revealed. '+pulses+' more damage '+(pulses===1?'pulse.':'pulses.'):
+      'Nearby enemies stay revealed until the field fades. All damage pulses have fired.'
+    add('mirror',pulses?'Mirror Domain ×'+pulses:'Mirror Domain',roaming(item,detail),end)
+  }
+  if(p.mirrorRevealedUntil>t){
+    const slow=p.mirrorUntil>t?Math.round(p.mirrorRate*100):0
+    const detail='Enemies can see you through brush and stealth until the field fades.'+
+      (slow?' Movement speed reduced by '+slow+'% for '+tenthsLeft(p.mirrorUntil,t)+'s.':'')
+    const label='Revealed '+left(p.mirrorRevealedUntil)+(slow?' · Slow '+slow+'%':'')
+    add('mirrorRevealedUntil',label,roaming(p.mirrorSource,detail),p.mirrorRevealedUntil,'',true)
+  }
   timed('guardUntil','Intimidate',common('intimidate'))
   timed('weakenedUntil','Weakened',source('Intimidate','skills/common-intimidate','Deal '+(p.weakness??.25)*100+'% less damage.'),'',true)
   if(p.hp&&windSpeed(p,t))add('wind','Divine Wind',gear(1426))
@@ -336,6 +432,17 @@ export function statusList(g,{movement='Steer',castLock}={}){
     if(count)labels.push(count===2?'Icicles ready':'Icicles 1 / 3')
     add('heart',labels,skill(id),null,'effectStatus frozenHeart')
   }
+  if(id===184&&p.hp&&p.hymnReady>t){
+    const passive=skill(id)
+    const row=p.hymn>t&&healingForecast(p,t,g)?.rows.find(r=>r.key==='hymn')
+    if(row){
+      const speed=Math.round(hymnHaste(p,t)*1000)/10
+      const detail=pulseEstimate(row)+' expected over '+row.left+' remaining pulse'+(row.left===1?'':'s')+
+        '. The speed bonus fades. Ready again in '+left(p.hymnReady)+'.'
+      list.push({...passive,key:'hymn',label:['Speed +'+speed+'%','Heal ×'+row.left],detail,
+        end:p.hymn,timer:'×'+row.left,style:'effectStatus heal'})
+    }else add('hymn','Passive in '+left(p.hymnReady),passive,p.hymnReady)
+  }
   if(p.songEnd>t||p.tuneEnd>t){
     const labels=[]
     if(p.songEnd>t)labels.push('Hymn '+left(p.songEnd))
@@ -346,11 +453,21 @@ export function statusList(g,{movement='Steer',castLock}={}){
     const detail=values.length?values.join(' ')+' Healing shown before modifiers.':info.detail
     add('song',labels,{...info,detail},Math.max(p.songEnd||0,p.tuneEnd||0),'bow song')
   }
+  const pulses=alliedSong(g,p)
+  if(pulses){
+    const labels=pulses.map(r=>r.label+' ×'+r.left)
+    const detail=pulses.map(r=>r.label+' could restore '+r.total+' HP, including '+r.amount+
+      ' HP in '+tenthsLeft(r.next,t)+'s.').join(' ')+' Tune checks the lowest HP percentage every half second.'
+    const icon=pulses[0].label==='Hymn'?0:2
+    list.push({...skill(184,icon),key:'allySong',name:'Cai Yan · Healing pulses',detail,label:labels,
+      end:Math.max(...pulses.map(r=>r.end)),timer:'×'+pulses.reduce((sum,r)=>sum+r.left,0),style:'bow song'})
+  }
   if(p.wardEnd>t&&id!==184)add('ward','Defense +'+Math.round(p.ward),skill(184,2),p.wardEnd)
   if(p.bomb?.until>t){
     const {damage,slow,until}=p.bomb
     const detail=`Move away from allies. The blast deals ${Math.round(damage)} magic damage before defenses and slows by ${Math.round(slow*100)}% for 2s. Purify or death triggers it immediately.`
-    add('timeBomb','Time Bomb · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,'',true)
+    const advice=bombAdvice(g,p)
+    add('timeBomb',(advice??'Time Bomb')+' · '+(until-t).toFixed(1)+'s',{...skill(118,0),detail},until,advice?'danger':'',true)
   }
   if(p.lapseSlow>t)add('lapseSlow','Slow −90% · '+left(p.lapseSlow),skill(118,2),p.lapseSlow,'',true)
   else if(p.timeSlow>t)add('timeSlow','Slow −'+Math.round(p.timeRate*100)+'% · '+left(p.timeSlow),skill(118,0),p.timeSlow,'',true)
@@ -381,8 +498,18 @@ export function statusList(g,{movement='Steer',castLock}={}){
   if(onPath(g,p))add('path','Shadow Path '+left(g.paths[p.team].until),
     source('Shadow Vanguard','map-shadow','Follow the path to deal 10% more damage to structures.'),g.paths[p.team].until)
   if(p.hp)timed('healSpeed','+15% speed',common('heal'),'heal')
-  timed('recoverUntil','Recovery',source('Recovery','skills/recovery','Regenerate health and mana over 5s. Incoming hits interrupt recovery.'))
-  timed('dewUntil','Dew',source('Healing Dew','skills/dew','Restore health and mana over five pulses. Damage from enemy heroes or structures interrupts healing.'),'heal dew')
-  timed('sharedDewUntil','Shared',source('Healing Dew','skills/dew','An ally’s roaming equipment shares 60% of the recovery with you. Incoming hits do not interrupt it.'),'heal dew')
+  if(p.recoverUntil>t||p.dewUntil>t||p.sharedDewUntil>t){
+    const forecast=healingForecast(p,t,g)
+    function healing(key,label,detail){
+      if(!(p[key]>t))return
+      const row=forecast?.rows.find(r=>r.key===key)
+      const estimate=row?' '+row.left+' pulse'+(row.left===1?'':'s')+' left · '+pulseEstimate(row)+' expected.':''
+      const dew=key!=='recoverUntil'
+      timed(key,label,source(dew?'Healing Dew':'Recovery',dew?'skills/dew':'skills/recovery',detail+estimate),dew?'heal dew':'')
+    }
+    healing('recoverUntil','Recovery','Regenerate health and mana over 5s. Incoming hits interrupt recovery.')
+    healing('dewUntil','Dew','Restore health and mana over five pulses. Damage from enemy heroes or structures interrupts healing.')
+    healing('sharedDewUntil','Shared','Roaming equipment shares 60% of the recovery with you. Incoming hits do not interrupt it.')
+  }
   return list
 }

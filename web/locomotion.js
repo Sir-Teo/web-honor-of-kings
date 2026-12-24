@@ -1,24 +1,7 @@
 import {movementScale} from './movement.js'
-import {open,travel,castPoint} from './nav.js'
+export {walkGround} from './ground-motion.js'
 import {latestSignal} from './signals.js'
 import {restTiming,spearRunRates} from './assets/hero-transitions.js'
-
-// Only walking advances the stride. Teleports, knockbacks and dashes use
-// their own movement paths and must not skip frames of the next run.
-export function walkGround(u,v,distance){
-  const x=u.x,y=u.y
-  if(u.skyLanding){
-    Object.assign(u,castPoint(u,v,distance))
-    if(open(u.x,u.y))u.skyLanding={x:u.x,y:u.y}
-  }else travel(u,v,distance)
-  const moved=Math.hypot(u.x-x,u.y-y)
-  const walking=u.hero||u.squad
-  u.moving=!walking||moved>0
-  if(walking&&moved){
-    u.runDistance=(u.runDistance||0)+moved
-    u.runYaw=Math.atan2(u.x-x,u.y-y)
-  }
-}
 
 // Preserve the APK's authored cadence at base speed. Hovering rigs and
 // airborne casts keep their continuous bob even under heavy slows.

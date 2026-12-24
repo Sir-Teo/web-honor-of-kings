@@ -1,0 +1,131 @@
+import {canSweep,swingPlan} from './swing-preview.js'
+import {meleeHits} from './counter-melee.js'
+import {attackContacts,piercing,weaponContact} from './attack-contacts.js'
+import {counterWitnessed} from './countersiege.js'
+import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
+import {volleyTargets,stacks} from './hou-yi.js'
+import {gainTempest,tempestStacks} from './item-effects.js'
+import {attackRate} from './attack-speed.js'
+import {impactTime} from './match-clock.js'
+import {volleyImpact} from './ranged.js'
+import {attackParts,strike,basePower,adjustedDamage} from './strikes.js'
+import {projectSequence} from './team-aid.js'
+import {defenseMultiplier} from './mitigation.js'
+import {bossMultiplier} from './river-rewards.js'
+import {frozenBonus} from './common.js'
+import {frostscarRadius,nextSpark,weaponDamage} from './weapons.js'
+
+// Skip geometry and damage work for ordinary single-target attacks.
+const volley=(u,t)=>u.hero.id===169&&u.multi>t&&stacks(u,t)===3
+export const spreadsWithoutContact=(u,t)=>canSweep(u)||piercing(u,t)||volley(u,t)
+const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
+  u.sparks===2&&u.weapons?.has(1135)
+export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
+
+function splashes(g,u,contact,tempest,add){
+  const {target:v,at:[at]}=contact
+  const {scar,chain}=weaponDamage(u,v,at)
+  function extra(target,power,source,magic=false){
+    if(target?.hero&&target.counterUntil>g.time&&!g.concealed(target,u.team))
+      add(target,{u,at,power,secondary:true,magic,tempest,source})
+  }
+  if(scar)for(const e of g.enemies(u,frostscarRadius,v))if(e!==v)extra(e,scar,'Frostscar')
+  extra(sunpoolTarget(g,u,v,at),sunpoolPower(u),'Sunpool')
+  if(chain){
+    const seen=new Set([v])
+    for(let from=v;seen.size<4;){
+      from=nextSpark(g,u,from,seen)
+      if(!from)break
+      seen.add(from)
+      extra(from,chain,'Spark',true)
+    }
+  }
+}
+
+// Minions and monsters cannot reflect. Their health still limits how
+// much lifesteal can save the attacker from an indirect return.
+function farmHits(g,v,hits){
+  let hp=v.hp
+  const events=[]
+  for(const hit of hits){
+    const {u,at,magic,secondary,tempest}=hit
+    if(v.invulnerable>at||!magic&&v.immune>at)continue
+    const scene={time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
+    const power=hit.power*bossMultiplier(u,v,at)*(hit.wildfire?2-hp/v.max:1)
+    const damage=hit.pure?power:(adjustedDamage(scene,u,v,power,hp,tempest)+frozenBonus(u,v,at))*
+      defenseMultiplier(u,v,at,magic,secondary)
+    const hpLoss=Math.min(damage,hp)
+    hp-=hpLoss
+    events.push({hit,damage,hpLoss,hp})
+    if(!hp)break
+  }
+  return events
+}
+
+// Resolve each victim's shields and remaining health independently, even
+// when a weapon hit and a copied arrow land on the same enemy. Merge the
+// results by time before applying recovery or spending the shooter's shields.
+export function counterContacts(g,u,v,d){
+  const t=g.time,targets=new Map()
+  const plan=canSweep(u)&&swingPlan(u,v,t)
+  const contacts=plan?meleeHits(g,u,v,d,plan):attackContacts(g,u,v,d)
+  const roll=weaponContact(g,u,contacts)
+  const add=(target,hit)=>{
+    if(target.teleportGuards||g.practice?.guard.has(target))return
+    if(!targets.has(target))targets.set(target,[])
+    targets.get(target).push(hit)
+  }
+  let tempest=tempestStacks(u,t)
+  for(const contact of contacts){
+    const {target,at:times}=contact
+    if(target.kind==='tower'||target.kind==='base')continue
+    const source=plan?contact.source:target===v?undefined:u.hero.id===110?'Feathers':'Strafe'
+    let at=times[0]
+    if(contact.secondary){
+      const hit={u,at,tempest,source,secondary:true,power:contact.power,magic:contact.magic}
+      if(contact.bonus)add(target,{...hit,magic:true,power:contact.bonus})
+      add(target,hit)
+      continue
+    }
+    if(contact.slam&&target.shroud>at)continue
+    attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part)=>{
+      if(!power)return
+      if(part&&u.hero.id===123)pure=u.enchant>at
+      const hit={at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
+      if(part&&plan){
+        hit.groupDrain=contact.groupDrain
+        if(contact.n===2)hit.spearPass=contact.pass
+        if(contact.n===3)hit.wildfire=true
+        if(contact.slam)hit.stun=true
+      }
+      add(target,hit)
+    },i=>{
+      at=times[i]
+      return at!=null
+    },()=>{tempest=gainTempest(tempest)},contact===roll,contact.power)
+    if(contact===roll&&spreadsOnHit(u,t))splashes(g,u,contact,tempest,add)
+  }
+  if(volley(u,t)){
+    const {arrows}=strike(g,u,v,basePower(u,t))
+    for(const target of volleyTargets(g,u,v)){
+      if(!target.hero||!(target.counterUntil>t))continue
+      const at=impactTime(t,volleyImpact(u,v,target,attackRate(u,t)))
+      const stacksAtHit=at<contacts[0].at[0]?tempestStacks(u,t):tempest
+      for(const arrow of arrows)add(target,{u,at,power:arrow.damage/2,secondary:true,source:'Volley',tempest:stacksAtHit})
+    }
+  }
+  if(!Array.from(targets.keys()).some(e=>e.counterUntil>t))return []
+  const contactsByTime=[]
+  for(const [target,hits] of targets){
+    const until=!(target.counterUntil>t)?0:counterWitnessed(target,u.team)?target.counterUntil:Infinity
+    const events=target.hero?projectSequence(g,target,hits):farmHits(g,target,hits)
+    for(const event of events){
+      if(!event.damage)continue
+      event.target=target
+      event.origin=plan?.origin
+      event.reflect=event.hit.at<until
+      contactsByTime.push(event)
+    }
+  }
+  return contactsByTime.sort((a,b)=>a.hit.at-b.hit.at)
+}

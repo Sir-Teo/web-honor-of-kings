@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
+import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
 import {clawStart,clawContact,mechSpeed,repairAmount,mechTargets,slamDuration,spinPulseDuration} from '../web/liu-shan.js'
 
@@ -58,6 +59,7 @@ test('Robo Smash uses a forward box, checks positions on impact and respects spe
   assert.equal(e.shroud,1)
   frames(1)
   assert.equal(e.shroud,0)
+  assert.deepEqual(g.fx.filter(f=>f.target===e&&f.kind==='number').map(f=>f.text),['Immune'])
   assert.equal(e.stun,0)
   assert.equal(inside.max-inside.hp,1180)
   assert.equal(inside.stun,g.time+1)
@@ -195,4 +197,21 @@ test('mech aiming excludes protected towers and rechecks the box at contact',()=
   assert.ok(mechTargets(g,u,2).includes(e))
   e.immune=g.time+1
   assert.ok(!mechTargets(g,u,2).includes(e))
+})
+
+test('a protected hero inside Robo Smash gets one block in the recap and none during aim',()=>{
+  for(const [defense,reason] of [['immune','winds'],['shroud','shroud']]){
+    const {g,u,e,frames}=scene()
+    g.player=e
+    if(defense==='immune')protectingWinds(g,e)
+    else e.shroud=1
+    assert.equal(mechTargets(g,u,1,{x:1,y:0}).includes(e),defense==='shroud')
+    assert.ok(!g.protectionLog?.length)
+    g.cast(u,1,{x:1,y:0})
+    frames(10)
+    assert.equal(e.hp,e.max)
+    assert.equal(e.stun,0)
+    assert.deepEqual(g.protectionLog.map(h=>[h.result,h.cause]),[[reason,u.hero.skills[1][0]]])
+    assert.deepEqual(g.fx.filter(f=>f.target===e&&f.kind==='number').map(f=>f.text),['Immune'])
+  }
 })

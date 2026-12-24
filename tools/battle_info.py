@@ -237,6 +237,38 @@ def export_info(apk, check, manifest=None):
     sample_art(one, atlas_sprites(records, check, SETTINGS, SETTING_PIXELS))
     battle = lookup(records, BATTLE, schemas)
     emit = atlas_sprites(records, check)
+    button = 'Form_Battle/Center/PVPTopRightPanel/panelTopRight/SignalPanel/Button_AutoMsg'
+    assert battle(button, 'MonoBehaviour', 'm_onClickEventID')['m_onClickEventID'] == 80451
+    assert battle(button, 'RectTransform')['m_SizeDelta'] == {'x': 48, 'y': 48}
+    signal = button+'/IconNode/'
+    # Verify the scoreboard badges against the actual quick-message nodes.
+    if check:
+        names = dict(flash='shanxian', smite='chengji', heal='zhiliao', execute='zhongjie',
+                     sprint='jipao', stun='xuanyun', frenzy='kuangbao', intimidate='ruohua',
+                     disrupt='ganrao', cleanse='jinghua')
+        for name, suffix in names.items():
+            emit(battle(signal+'Type_NoSkill_'+suffix, 'MonoBehaviour', 'uilodComp'), 'report-'+name+'.png')
+        emit(battle(signal+'Type_NoUniqueSkill', 'MonoBehaviour', 'uilodComp'), 'report-ultimate.png')
+    # These are the three defensive equipment controls. Two have the same
+    # saved sprite and the third uses Smite. Show shop art in the browser.
+    for key, badge in [('huiyue', 'mingdao'), ('yueshen', 'mingdao'), ('mingdao', 'chengji')]:
+        path = signal+'Type_NoSkill_'+key
+        assert battle(path, 'RectTransform')['m_SizeDelta'] == {'x': 38, 'y': 38}
+        lod = battle(path, 'MonoBehaviour', 'uilodComp')['uilodComp']
+        assert lod['sourceImagePath'].endswith('/Battle_AutoMsg_NoSkill_'+badge+'.png')
+    smite = battle(signal+'Type_PunishSkillCoolDown', 'MonoBehaviour', 'uilodComp')
+    assert smite['uilodComp']['sourceImagePath'].endswith('/Battle_AutoMsg_PunishmentCooldown.png')
+    emit(smite, 'signal-smite-cooldown.png', manifest)
+    # The disappearance and brush controls reuse the regular field markers.
+    for key, sprite, name in [('Disappear', 'Signal_Icon_XianShangXiaoShi2', 'missing'),
+                              ('EnemyHide', 'Battle_AutoMsg_EnemyInGrass', 'brush'),
+                              ('EnterArea', 'Battle_AutoMsg_EnemyEnterArea', 'invade')]:
+        path = signal+'Type_'+key
+        assert battle(path, 'RectTransform')['m_SizeDelta'] == {'x': 38, 'y': 38}
+        badge = battle(path, 'MonoBehaviour', 'uilodComp')
+        assert badge['uilodComp']['sourceImagePath'].endswith('/'+sprite+'.png')
+        if check or name == 'invade':
+            emit(badge, 'signal-'+name+'.png', manifest)
     panel = target_art(battle, emit)
     ally = teammate_art(battle, lookup(records, ALLY, schemas), emit, manifest)
     options['scoreGesture'] = score_controls(lookup(records, CONVENIENCE, schemas), battle, records[ENGLISH], emit, common)
@@ -256,4 +288,4 @@ def export_info(apk, check, manifest=None):
 if __name__ == '__main__':
     args = export_args(__doc__)
     export_info(args.apk, args.check)
-    print('Verified the battle info settings, score and menu gestures, preview art, teammate portraits and the target panel')
+    print('Verified the battle info settings, score and menu gestures, preview art, quick reports, defensive item controls, scouting and Smite signals, teammate portraits and the target panel')

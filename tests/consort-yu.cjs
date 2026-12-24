@@ -1,3 +1,4 @@
+const watchOak=require('./watch-oak.cjs')
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
@@ -18,11 +19,12 @@ async function main(){
           window.shown=name=>scene.getObjectByName(name)?.visible
           for(const m of scene.children)if(m.visible)seenMeshes.add(m.name)
           renderer.render(scene,camera)`)
-        await route.fulfill({response,body:body.replace('targets.forEach((e,i)=>ring','window.ordered=targets;targets.forEach((e,i)=>ring')})
+        await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press('.roster button:has-text("Consort Yu")')
+      await watchOak(p)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){

@@ -64,6 +64,17 @@ async function run(){
         const box=await el.boundingBox()
         return {x:box.x+box.width/2,y:box.y+box.height/2}
       }
+      // Keep the health, shields and seeded Time Flux steady while
+      // checking the portrait and its held camera view at each size.
+      await p.evaluate(()=>{
+        const a=game.heroes[1]
+        Object.assign(a,{hp:1000,max:5000,shield:1000,shieldUntil:game.time+60,veil:500,
+          vanguardAt:game.time+60,flux:{until:game.time+60,damage:6000,rate:.25,speed:0}})
+      })
+      await p.waitForFunction(()=>document.querySelector('#allies .teammate').getAttribute('aria-label').includes('1500 HP expected'))
+      const fractions=await team.first().locator('.allyTrack i').evaluateAll(nodes=>nodes.map(n=>
+        n.getBoundingClientRect().width/n.parentNode.getBoundingClientRect().width))
+      for(const [i,share] of [.2,.2,.1,.3].entries())assert.ok(Math.abs(fractions[i]-share)<.01,fractions.join(','))
       const at=await center(team.first())
       if(hasTouch)await touch('touchStart',[at])
       else await p.keyboard.down('7')
@@ -72,6 +83,9 @@ async function run(){
       assert.equal(await p.evaluate(()=>game.input.camera.x),70)
       assert.match(await p.textContent('#allies .watching span'),/Ult ready/)
       assert.equal(await p.isVisible('#allyPeek'),hasTouch)
+      if(hasTouch)assert.equal(await p.getAttribute('#allyPeek span','data-gain'),'+1500')
+      else assert.match(await p.textContent('#allies .watching span'),/1000 shield · 500 magic shield · 1500 HP expected/)
+      if(process.env.ALLY_CAPTURE)await p.screenshot({path:process.env.ALLY_CAPTURE+'peek-'+width+'.jpg'})
       assert.equal(await p.isVisible('#allies .watching span'),!hasTouch)
       if(hasTouch)await touch('touchEnd',[])
       else await p.keyboard.up('7')
@@ -145,6 +159,8 @@ async function run(){
         await p.mouse.up()
         await p.waitForFunction(()=>!game.input.camera)
       }
+      await p.evaluate(()=>Object.assign(game.heroes[1],{shield:0,veil:0,flux:null}))
+      await p.waitForFunction(()=>!document.querySelector('#allies .teammate').getAttribute('aria-label').includes('HP expected'))
       if(hasTouch)await touch('touchStart',[at])
       else{await p.mouse.move(at.x,at.y);await p.mouse.down()}
       await p.waitForFunction(()=>game.input.camera===game.heroes[1])

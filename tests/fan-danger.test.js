@@ -1,0 +1,342 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {fanAim,fanTrace} from '../web/fan-contacts.js'
+import {flashLanding} from '../web/common.js'
+import {fanDanger} from '../web/fan-danger.js'
+import {fanStep,steerFan} from '../web/fan-steering.js'
+import {fanForecast,fanCaption} from '../web/shot-forecast.js'
+import {combatAim} from '../web/bot-combat.js'
+import {incomingHits,incomingFire} from '../web/team-aid.js'
+import {changePracticeHero} from '../web/practice.js'
+import {dist} from '../web/kits.js'
+import {clearLine} from '../web/nav.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b)
+function scene(distance=7,side=0){
+  const g=new Match(hero(106),{auto:false,groupAim:true,target:'absolute'},null,heroes,null,'Standard',null,hero(167))
+  const [u,h]=g.heroes
+  Object.assign(u,{x:45,y:50,revealed:20})
+  Object.assign(h,{x:45+distance,y:50+side,hp:9000,max:9000,revealed:20})
+  g.bot=g.defend=()=>{}
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  const aim={x:1,y:0,distance}
+  const plan=(v=aim)=>fanAim(g,u,v,e=>g.concealed(e,u.team))
+  const cast=(v=aim)=>assert.ok(g.cast(u,0,v))
+  function blocker(dx,dy=0){
+    const e=g.makeHero(hero(166),h.team,1)
+    Object.assign(e,{x:u.x+dx,y:u.y+dy,hp:10000,max:10000,revealed:20})
+    g.units.push(e)
+    g.heroes.push(e)
+    return e
+  }
+  return {g,u,h,step,aim,plan,cast,blocker}
+}
+
+const ticks=hits=>hits.map(hit=>Math.round(hit.at*30))
+test('Blossoming Fan follows both APK sweeps, including the far corner on the turn tick',()=>{
+  for(const [d,off,times] of [[Math.sqrt(32),0,[18,40]],[11.75,1.75,[33,33]],
+    [11.751,0,[]],[7,1.751,[]],[-1.75,-1.75,[8,58]]]){
+    const {g,u,h,step,plan,cast}=scene(d,off)
+    const entry=plan().contacts.get(h)
+    const forecast=entry&&fanForecast(g,h,entry)
+    assert.deepEqual(ticks(entry?.hits||[]),times)
+    if(entry)assert.match(fanCaption(forecast),/^Both · −\d+ HP$/)
+    cast()
+    const seed=g.seed
+    for(let i=0;i<58;i++){
+      const next=i<8?[]:times.filter(t=>t>i)
+      assert.deepEqual(ticks(fanDanger(g,h)?.hits||[]),next)
+      assert.deepEqual(ticks(incomingHits(g,h)||[]),next.filter(t=>t<=i+27))
+      assert.equal(g.seed,seed)
+      const hp=h.hp
+      step()
+      assert.equal(h.hp<hp,times.includes(i+1))
+    }
+    assert.ok(!u.fan)
+    close(h.max-h.hp,forecast?.hpLoss||0)
+  }
+})
+
+test('falloff follows signed distance on each pass, with a shared half-power floor',()=>{
+  const {g,u,h,plan,cast,step,blocker}=scene(7)
+  const far=blocker(7.1),near=blocker(6.9)
+  const {contacts}=plan()
+  const power=contacts.get(near).hits[0].power
+  for(const [v,a,b] of [[near,1,.5],[h,.8,.5],[far,.6,.5]]){
+    const hits=contacts.get(v).hits
+    close(hits[0].power,power*a)
+    close(hits[1].power,power*b)
+  }
+  cast()
+  step(45)
+  assert.equal(u.fan.hits,6)
+  for(const [e,entry] of contacts)close(e.max-e.hp,fanForecast(g,e,entry).hpLoss)
+})
+
+test('Shroud and immunity consume a pass without reducing the next hit, timed shields absorb damage',()=>{
+  for(const state of [{shroud:1},{invulnerable:.8},{untargetableUntil:.8},{shield:900,shieldUntil:1}]){
+    const {g,u,h,step,plan,cast}=scene(7)
+    Object.assign(h,state)
+    const entry=plan().contacts.get(h),forecast=fanForecast(g,h,entry)
+    cast()
+    step(11)
+    const {hits}=fanDanger(g,h)
+    if(state.shroud){
+      assert.deepEqual(entry.hits.map(e=>e.blocked),[true,false])
+      close(entry.hits[1].power,u.fan.power)
+      assert.deepEqual(ticks(hits),[37])
+      close(incomingFire(g,h).hpLoss,forecast.hpLoss||0)
+    }
+    if(state.untargetableUntil)assert.equal(hits[0].at,.8)
+    step(30)
+    assert.equal(u.fan.hits,forecast.count)
+    close(h.max-h.hp,forecast.hpLoss||0)
+  }
+})
+
+test('Flash turns the launch in windup, then redirects only the return without changing the live fan',()=>{
+  for(const delay of [4,12,35]){
+    const {g,u,h,step,cast}=scene(4)
+    const other=g.makeHero(hero(167),h.team,1)
+    Object.assign(other,{x:45,y:54,hp:10000,max:10000,revealed:20})
+    g.units.push(other)
+    g.heroes.push(other)
+    u.common='flash'
+    cast()
+    step(delay)
+    const v={x:0,y:1},landing=flashLanding(u,v)
+    const f=u.fan,first={...f,seen:new Set(f.seen)}
+    const {legs,contacts}=fanTrace(g,u,f,()=>false,landing)
+    assert.deepEqual(f,first)
+    if(delay===35)assert.ok(legs[0].back&&legs[0].dy>0)
+    else assert.equal(legs[0].dy,delay===4?1:0)
+    assert.equal(contacts.get(h)?.hits.length||0,delay===12?1:0)
+    const losses=[h,other].map(e=>contacts.has(e)?fanForecast(g,e,contacts.get(e)).hpLoss:0)
+    const before=[h.hp,other.hp]
+    assert.ok(g.useCommon(u,v))
+    step(62)
+    assert.ok(!u.fan)
+    for(const [i,e] of [h,other].entries())close(before[i]-e.hp,losses[i])
+  }
+})
+
+test('a hidden caster reveals no return aim and an unseen bystander cannot affect targeting',()=>{
+  const {g,u,h,step,cast,blocker,plan}=scene()
+  const other=blocker(6,2.4)
+  other.hiddenUntil=10
+  other.revealed=0
+  assert.equal(g.resolveCast(u,0).v.y,0)
+  assert.ok(!plan({x:.98,y:.2}).contacts.has(other))
+  cast()
+  step(8)
+  assert.equal(fanDanger(g,h).hits.length,2)
+  u.hiddenUntil=10
+  u.revealed=0
+  assert.equal(fanDanger(g,h).hits.length,1)
+  step(15)
+  assert.ok(!fanDanger(g,h))
+  u.hiddenUntil=0
+  assert.equal(fanDanger(g,h).hits.length,1)
+  for(const [obj,key,value] of [[g,'replay',true],[g,'winner',0],[h,'hp',0],[h,'recall',1],
+    [h,'teleportGuards',1],[g.settings,'shotWarnings',false]]){
+    const old=obj[key]
+    obj[key]=value
+    assert.ok(!fanDanger(g,h))
+    obj[key]=old
+  }
+  assert.ok(changePracticeHero(g,hero(142),'flash'))
+  assert.ok(!fanDanger(g,h))
+})
+
+test('Group aim and experienced bots can include a second visible hero without overriding manual control',()=>{
+  const {g,u,h,aim,plan,blocker}=scene()
+  const other=blocker(6,2.4)
+  const assisted=g.resolveCast(u,0)
+  assert.ok(assisted.target===h)
+  for(const target of [h,other])assert.equal(plan(assisted.v).contacts.get(target).hits.length,2)
+  assert.equal(g.resolveCast(u,0,aim).v.y,0)
+  assert.equal(g.resolveCast(u,0,null,h).v.y,0)
+  assert.ok(g.lockHero(h))
+  assert.equal(g.resolveCast(u,0).v.y,0)
+  g.lockHero(null)
+  g.settings.groupAim=false
+  assert.equal(g.resolveCast(u,0).v.y,0)
+  g.player=h
+  for(const level of ['Easy','Standard','Hard']){
+    g.difficulty=level
+    assert.equal(combatAim(g,u,h,0,7).y>0,level!=='Easy')
+  }
+})
+
+test('suggested walks dodge both passes or save the return after a late start',()=>{
+  let checks=0,partial=0
+  for(const delay of [8,14,22,31,36])for(const d of [2,4,5.65,7,9,10.5]){
+    for(const offset of [0,.4,.7,1,1.6]){
+      const {g,h,u,step,cast}=scene(d,offset)
+      cast()
+      step(delay)
+      const danger=fanDanger(g,h),v=danger?.exit
+      if(!v)continue
+      checks++
+      if(v.hits)partial++
+      assert.ok(v.hits<danger.hits.length)
+      const f=u.fan,old=f.hits,start={x:h.x,y:h.y}
+      while(u.fan){
+        step()
+        const left=v.d-dist(start,h)
+        if(left>0)g.walk(h,v,1/30,left)
+      }
+      assert.equal(f.hits-old,v.hits,JSON.stringify({d,offset,delay}))
+    }
+  }
+  assert.ok(checks>70&&partial>0)
+})
+
+test('walking to the suggested spot hits after a four-tick reaction, even after the turn',()=>{
+  let choices=0,returning=0
+  for(const d of [1,3,5,7,9])for(const side of [1.8,2.2,2.8,3.4,-2.2,-3,-4]){
+    for(const delay of [8,15,25,32,34,37,41,45]){
+      const {g,u,h,step,cast}=scene(d,side)
+      cast()
+      step(delay)
+      const f=u.fan,before={...f,seen:new Set(f.seen)},seed=g.seed
+      const plan=fanStep(g,u,()=>false)
+      assert.equal(g.seed,seed)
+      assert.deepEqual(f,before)
+      if(!plan)continue
+      choices++
+      if(!f.left)returning++
+      assert.equal(plan.added[0],h)
+      assert.ok(!fanTrace(g,u,f,()=>false).contacts.has(h))
+      const from={x:u.x,y:u.y}
+      step(4)
+      while(u.fan){
+        step()
+        const left=plan.d-dist(u,from)
+        if(left>0)g.walk(u,plan.v,1/30,left)
+      }
+      assert.equal(f.hits,1,JSON.stringify({d,side,delay}))
+      assert.ok(h.hp<h.max)
+    }
+  }
+  assert.ok(choices>=60&&returning>0)
+})
+
+test('the route keeps existing return hits, respects sight and avoids tower and spell zones',()=>{
+  const {g,u,h,step,cast,blocker}=scene(5,2.4)
+  const hint=()=>fanStep(g,u,e=>g.concealed(e,u.team))
+  cast()
+  step(7)
+  assert.ok(!hint())
+  step(3)
+  assert.ok(hint())
+  for(const key of ['shroud','untargetableUntil','invulnerable']){
+    h[key]=5
+    assert.ok(!hint(),key)
+    h[key]=0
+  }
+  const other=blocker(4,-1.2)
+  assert.ok(!hint(),'avoid losing an existing return hit')
+  other.revealed=0
+  other.hiddenUntil=5
+  assert.ok(hint())
+  h.revealed=0
+  h.hiddenUntil=5
+  assert.ok(!hint())
+  h.hiddenUntil=0
+  g.practice.guard.add(h)
+  assert.ok(!hint())
+  g.practice.guard.delete(h)
+  const area={x:u.x,y:u.y+6,team:1,hp:1,range:5.9}
+  g.defenses.push(area)
+  assert.ok(!hint())
+  g.defenses.pop()
+  g.warn(h,area,area.range,1,'breeze')
+  assert.ok(!hint())
+  g.warnings.pop()
+  assert.ok(hint())
+  u.stun=2
+  assert.ok(!hint())
+  u.stun=0
+  step(23)
+  assert.ok(!hint(),'walking the distance by catch time alone cannot bend a late return')
+})
+
+test('a bot recovers a missed fan without interrupting a basic windup or overriding retreat',()=>{
+  for(const mode of ['walk','retreat','windup','easy']){
+    const {g,u,h,cast,step}=scene(5,2.4)
+    g.time=80
+    g.botPlayer=g.practice.ai=true
+    g.bot=(v,dt)=>{if(v===u)g.heroBot(u,dt)}
+    u.nextShop=u.next=u.cd[1]=u.cd[2]=100
+    u.joinedWave=true
+    cast()
+    const f=u.fan
+    step(7)
+    assert.equal(u.y,50)
+    if(mode==='retreat')u.hp=u.max*.12
+    if(mode==='easy'){
+      g.difficulty='Easy'
+      g.player=h
+    }
+    if(mode==='windup'||mode==='easy'){
+      g.bot=()=>{}
+      step()
+      if(mode==='windup')u.swingMotion={contact:g.time+1}
+      assert.ok(!steerFan(g,u,h,1/30),mode)
+      continue
+    }
+    step(58)
+    if(mode==='retreat'){
+      assert.ok(u.retreat)
+      assert.ok(u.x<45)
+    }else{
+      assert.equal(f.hits,1)
+      assert.ok(u.y>51&&h.hp<h.max)
+    }
+  }
+})
+
+test('a wall can force a diagonal step or rule out a reachable catch entirely',()=>{
+  for(const [x,y,canWalk] of [[44,49,true],[43,48,false]]){
+    const {g,u,h,cast,step}=scene()
+    Object.assign(u,{x,y})
+    Object.assign(h,{x:x+5,y:y+2.4})
+    assert.ok(!clearLine(u,{x,y:y+1.5}))
+    cast()
+    step(10)
+    const plan=fanStep(g,u,()=>false)
+    assert.equal(!!plan,canWalk)
+    if(plan){
+      assert.ok(clearLine(u,plan.end))
+      assert.ok(plan.v.x>.4)
+      step(4)
+      while(u.fan){
+        step()
+        g.walk(u,plan.v,1/30,dist(u,plan.end))
+      }
+      assert.ok(h.hp<h.max)
+    }
+  }
+})
+
+test('bots can bend the return through an observed sidestep in either movement order',()=>{
+  for(const first of [true,false])for(const speed of [1.5,1.75,2,2.5]){
+    const {g,u,h,cast,step}=scene(5)
+    cast()
+    const f=u.fan
+    g.botPlayer=g.practice.ai=true
+    let corrections=0
+    if(!first)g.units.reverse()
+    g.bot=(actor,dt)=>{
+      if(actor===h)g.walk(h,{x:0,y:1},dt,speed*dt)
+      if(actor===u&&steerFan(g,u,h,dt))corrections++
+    }
+    step(64)
+    assert.ok(corrections>0)
+    assert.equal(f.hits,2,JSON.stringify({first,speed}))
+  }
+})

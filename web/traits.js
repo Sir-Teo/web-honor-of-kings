@@ -38,10 +38,13 @@ export function clearSlows(u,t=Infinity){
 }
 
 export const windsDuration=2
+export function windsProtection(u,t){
+  return {immune:t+windsDuration,indomitable:Math.max(u.indomitable||0,t+.25)}
+}
 export function protectingWinds(g,u){
   clearSlows(u)
-  u.immune=u.winds=g.time+windsDuration
-  u.indomitable=Math.max(u.indomitable||0,g.time+.25)
+  Object.assign(u,windsProtection(u,g.time))
+  u.winds=u.immune
   u.nextBolt=g.time+5
 }
 export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk

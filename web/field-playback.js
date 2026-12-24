@@ -1,3 +1,7 @@
+import {hasVision,scoutsAt,visibleTo} from './vision-recording.js'
+import {restoreDew} from './dew-recording.js'
+import {restoreSpirits} from './spirit-recording.js'
+import {shadowPathsAt} from './shadow-recording.js'
 import {withCatchUp} from './experience.js'
 import {recordedCoins} from './coin-recording.js'
 import {recordedCharge} from './charge-path.js'
@@ -32,8 +36,9 @@ export function fieldPlayback(report,track,settings={}){
   game.heroes.forEach((u,i)=>u.common=report.heroes[i].common)
   game.replay=true
   game.replayWaveSkins=[...new Set(actors.filter(a=>a.kind==='minion').map(a=>a.skin))]
-  game.concealed=()=>false
-  game.scouts.push({team:0,x:50,y:50,range:100,until:Infinity})
+  const recordedVision=hasVision(track),all=[{team:0,x:50,y:50,range:100,until:Infinity}]
+  game.concealed=u=>!visibleTo(u.replaySight,game.visionTeam)
+  game.scouts=all
   const pits=game.bosses
   const units=actors.map(a=>{
     const u=a.kind==='minion'?troop(a):game.units[a.slot]
@@ -45,10 +50,12 @@ export function fieldPlayback(report,track,settings={}){
     return {a,u,channels,from:Infinity,until:-Infinity}
   })
   const seekSpells=spellPlayback(game,units,track.spells,report.time,floor)
-  function seek(t,index){
+  function seek(t,index,team=null){
     game.time=t
-    game.replaySignals=signalsAt(track.signals,t,game.heroes)
-    game.replayGesture=gestureAt(track.signals,t)
+    game.visionTeam=recordedVision?team:null
+    game.scouts=game.visionTeam==null?all:scoutsAt(track,t)
+    game.replaySignals=game.visionTeam===1?[]:signalsAt(track.signals,t,game.heroes)
+    game.replayGesture=game.visionTeam===1?null:gestureAt(track.signals,t)
     game.units=[]
     game.bosses=t+1e-8>=stormSpawn?[game.storm]:pits
     for(const actor of units){
@@ -68,9 +75,16 @@ export function fieldPlayback(report,track,settings={}){
           if(n>=0)from=Math.max(from,rows[n])
           if(n+2<rows.length)until=Math.min(until,rows[n+2])
           const value=n<0?initial:rows[n+1]
-          if(key==='dagger'&&value)u.dagger={...value,owner:game.heroes[value.owner]}
+          if(key==='replaySlow')u.replaySlow=value?{...value,path:a}:null
+          else if(key==='rescuer')u.rescuer=game.heroes[value]
+          else if(key==='link'&&value)u.link={...value,ally:game.heroes[value.ally]}
+          else if(key==='dagger'&&value)u.dagger={...value,owner:game.heroes[value.owner]}
           else u[key]=(key==='focus'||key==='recipient')&&value!=null?units[value].u:value
           if(key==='action')u.actionStart=n<0?0:rows[n]
+        }
+        if(u.hero){
+          u.replayRallyPath=u.rallyAt!=null?a:null
+          u.replayGuardPath=u.guardUntil?a:null
         }
         actor.from=from
         actor.until=until
@@ -81,6 +95,9 @@ export function fieldPlayback(report,track,settings={}){
       game.units.push(u)
     }
     restorePortals(game,track,units,t)
+    restoreSpirits(game,track.spirits,t)
+    restoreDew(game,track.dew,t)
+    if(track.shadowPaths)game.paths=shadowPathsAt(track.shadowPaths,t)
     game.fx=[]
     let reordered=false
     for(let i=floor(eventTimes,t);i>=0&&events[i].at>=t-eventSpan;i--){
@@ -92,9 +109,12 @@ export function fieldPlayback(report,track,settings={}){
       if(e.kind==='healing')f.until=e.channelUntil
       if(e.casterId!=null){
         f.caster=units[e.casterId].u
-        f.impacts=e.impacts.map(({id,x,y})=>({unit:units[id].u,x,y}))
+        f.impacts=e.impacts.map(({id,x,y,scan,blocked})=>({unit:units[id].u,x,y,scan,blocked}))
       }
-      if(e.ownerId!=null)f.owner=units[e.ownerId].u
+      if(e.ownerId!=null){
+        f.owner=units[e.ownerId].u
+        if(e.kind==='impact')f.p=f.owner
+      }
       if(e.dasherId!=null){
         f.dasher=units[e.dasherId].u
         if(e.follows)f.end={x:f.dasher.x,y:f.dasher.y}
@@ -137,9 +157,11 @@ export function fieldPlayback(report,track,settings={}){
       game.shots.push(shot)
     }
     const follow=game.heroes[index]
-    game.replayCoins=recordedCoins(track.pickups,t,index)
-    game.input.spectator=follow
-    game.input.camera={x:follow.x,y:follow.y,origin:follow}
+    const lost=game.concealed(follow)
+    game.replayCoins=lost?[]:recordedCoins(track.pickups,t,index)
+    game.input.spectator=lost?null:follow
+    const origin=lost?follow.replayLastSeen??game.bases[game.visionTeam]:follow
+    game.input.camera={x:origin.x,y:origin.y,origin}
   }
   const eventTimes=events.map(e=>e.at)
   const eventSpan=events.reduce((span,e)=>Math.max(span,e.until-e.at),0)

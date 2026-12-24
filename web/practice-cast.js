@@ -1,0 +1,124 @@
+import {shape,indicatorSlot,targetedLeap} from './aim.js'
+import {controlLock} from './control.js'
+import {basicReady} from './attack-speed.js'
+import {targetable} from './targeting.js'
+import {advanceTime} from './match-clock.js'
+import {dist} from './kits.js'
+import {startCountersiege} from './countersiege.js'
+import {bloodFury,startImpact,impactDelay} from './defensive-actives.js'
+import {endRecall} from './wukong.js'
+
+export const castInterval=6
+
+export const drillItems=[1341,1351,1350,1327]
+const drillItem=i=>drillItems.includes(i)
+
+export function castAim(hero,i){
+  if(drillItem(i))return i===1327?'counter':i===1350?'phantom':'impact'
+  if(indicatorSlot(hero.id)===i||targetedLeap(hero.id,i)||hero.id===109&&i===2)return 'target'
+  return shape(hero,i).kind==='self'?'self':'aim'
+}
+
+export function idleOpponent(g){
+  const enemy=g.heroes[1]
+  delete g.practice.patrol
+  g.practice.ai=false
+  if(enemy.recall)endRecall(enemy)
+  enemy.chargingAt=null
+  enemy.route=null
+  enemy.moving=false
+}
+
+export function startEnemyCast(g,i,repeat=false,fixed=false,attack=false){
+  if(!g.practice||g.winner!==null||!Number.isInteger(i)||i<0||i>2&&!drillItem(i))return false
+  const [p,u]=g.heroes
+  if(!p.hp||!u.hp||!drillItem(i)&&!u.ranks[i])return false
+  idleOpponent(g)
+  const kind=castAim(u.hero,i)
+  const point=kind==='aim'&&fixed?{x:p.x,y:p.y}:null
+  g.practice.enemyCast={i,repeat,kind,point,attack,at:advanceTime(g.time,1),life:u.life,playerLife:p.life}
+  return true
+}
+
+function attempt(g,u,p,{i,point,kind}){
+  if(drillItem(i)){
+    // Borrow the cast only. Leave equipment, stats and shared cooldowns
+    // untouched so that the drill works with every enemy loadout.
+    const active=kind==='counter'?u.counterUntil>g.time:kind==='phantom'?u.bloodConversion:u.impactField
+    if(active||u.teleport||g.portal.channel?.u===u)return 'Enemy busy'
+    if(controlLock(u,g.time,'item',i))return 'Enemy interrupted'
+    endRecall(u)
+    if(kind==='counter')startCountersiege(g,u)
+    else if(kind==='phantom')bloodFury(g,u,true)
+    else startImpact(g,u,i===1351)
+    return
+  }
+  const target=point||p
+  if(!point&&kind!=='self'&&g.concealed(p,u.team))return 'Out of sight'
+  const distance=dist(u,target)
+  const aim=kind==='self'?null:distance?
+    {x:(target.x-u.x)/distance,y:(target.y-u.y)/distance,distance}:{...u.face,distance}
+  if(kind==='target'){
+    if(distance>shape(u.hero,i).reach)return 'Out of range'
+    if(p.invulnerable>g.time)return 'Target unavailable'
+    // A soldier must not inherit a failed leap or charm.
+    if(!(u.hero.id===109&&i===2)&&g.resolveCast(u,i,aim).target!==p)return 'Target unavailable'
+  }
+  // A previous channel or follow-up is still live. Don't convert the
+  // requested opening cast into a beam cancel, scatter or return sweep.
+  if(u.beam>g.time||i===2&&u.volley||g.portal.channel?.u===u)return 'Enemy busy'
+  const ready=u.cd[i],mana=u.mana
+  u.cd[i]=0
+  u.mana=Math.max(mana,u.hero.cost[i])
+  if(!g.canRecast(u,i)&&g.cast(u,i,aim)){
+    // Keep a fixed practice beam on the line the player chose. The
+    // single-cast order may be gone before the first pulse lands.
+    if(point&&u.hero.id===142&&i===2)u.beamShot.fixed=true
+    return
+  }
+  u.cd[i]=ready
+  u.mana=mana
+  return 'Enemy interrupted'
+}
+
+// Wait for the actual attack recovery, including channels and dashes.
+// Make one attempt from the landing point without chasing or retargeting.
+function followUp(g,u,p,d){
+  const t=g.time
+  if(controlLock(u,t,'attack')||t>=d.at-1)return 'Enemy interrupted'
+  if(!basicReady(u,t)||u.beam>t||u.shotReady>t||u.vault||u.tremor||u.magma||u.star?.returnAt>t)return
+  if(!targetable(p,t,d.playerLife)||g.concealed(p,u.team))return 'Out of sight'
+  if(dist(u,p)>g.attackReach(u))return 'Out of range'
+  g.attack(u,p)
+  if(u.attackAt===t)return true
+}
+
+// Run once at the end of a simulation step. A missed beat is skipped,
+// never buffered until the player has stopped dodging or stunning.
+export function tickEnemyCast(g){
+  const mode=g.practice,d=mode.enemyCast
+  if(!d)return
+  const [p,u]=g.heroes
+  if(mode.ai||g.winner!==null||!u.hp||!p.hp||u.life!==d.life||p.life!==d.playerLife){
+    mode.enemyCast=null
+    return
+  }
+  if(d.follow){
+    if(g.time<d.followAt)return
+    const result=followUp(g,u,p,d)
+    if(!result)return
+    if(result!==true)g.notice('Attack skipped · '+result)
+    d.follow=false
+    if(!d.repeat)mode.enemyCast=null
+    return
+  }
+  if(g.time<d.at)return
+  const error=attempt(g,u,p,d)
+  if(error)g.notice('Cast skipped · '+error)
+  else if(d.attack){
+    d.follow=true
+    d.followAt=d.kind==='impact'?advanceTime(g.time,impactDelay):g.time
+  }
+  if(d.repeat||d.follow)d.at=advanceTime(g.time,castInterval)
+  else mode.enemyCast=null
+}

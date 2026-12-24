@@ -6,6 +6,8 @@ async function main(){
     for(const [width,height,hasTouch] of [[1280,720,false],[844,390,true],[320,568,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
+      await p.addInitScript(quality=>localStorage.setItem('hok.preferences',JSON.stringify({quality})),
+        width===320?'eco':width===844?'standard':'high')
       p.on('pageerror',e=>errors.push(e.message))
       if(process.env.CANVAS==='1')await p.addInitScript(()=>{
         const get=HTMLCanvasElement.prototype.getContext
@@ -89,6 +91,8 @@ async function main(){
         if(n>1)await p.evaluate(dt=>step(dt),n===2?2:3)
         await p.waitForFunction(n=>countIce('fangpian_van_03')===n,n)
       }
+      await p.waitForFunction(()=>countIce('WinterSpark')===1)
+      assert.equal(await p.evaluate(()=>countIce('Ice_bo_03')),Number(width!==320))
       await snap('attack')
       assert.equal(await p.evaluate(()=>game.player.hits),3)
       await p.evaluate(()=>{
@@ -97,6 +101,7 @@ async function main(){
         step(12)
       })
       await p.waitForFunction(()=>countIce('Hanqi_CPxs_zl_003')===1&&!countIce('Feng_CPxs_kx_001'))
+      assert.equal(await p.evaluate(()=>countIce('WinterSpark')+countIce('Ice_bo_03')),0)
       await snap('warning')
       await p.evaluate(()=>{
         const pt={x:49,y:50}
@@ -122,9 +127,19 @@ async function main(){
       await p.waitForFunction(()=>countIce('baodian_CPxs_kx_001')===1&&countIce('magic_CPxs_kx_018')===1)
       assert.equal(await p.evaluate(()=>countIce('fangpian_van_03')),0)
       assert.deepEqual(await p.evaluate(()=>['Hanqi_CPxs_zl_003','Hanqi_CPxs_kx_001'].map(countIce)),[0,1])
+      const mark=()=>p.evaluate(()=>stage.children.find(m=>m.visible&&m.name==='Ice_xjj_02')?.scale.x)
+      const startWidth=await mark()
+      assert.ok(startWidth>0&&startWidth<4)
+      assert.equal(await p.evaluate(()=>countIce('paokou_van_01')),Number(width!==320))
       await snap('prison')
+      await p.evaluate(()=>step(8))
+      await p.waitForFunction(()=>stage.children.some(m=>m.visible&&m.name==='Ice_xjj_02'&&m.scale.x===4))
+      assert.equal(await p.evaluate(()=>countIce('paokou_van_01')),0)
+      assert.equal(await mark(),4)
+      await snap('frozen')
       await p.evaluate(()=>{target.common='cleanse';game.useCommon(target)})
       await p.waitForFunction(()=>countIce('Bingzhui_CPxs_kx_001')===0)
+      assert.equal(await p.evaluate(()=>countIce('Ice_xjj_02')),0)
       // Purify removes the ice on the target. The area hit stays at the cast point.
       assert.equal(await p.evaluate(()=>countIce('Hanqi_CPxs_kx_001')),1)
       await p.evaluate(()=>{

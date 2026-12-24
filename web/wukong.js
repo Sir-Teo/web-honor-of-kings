@@ -15,10 +15,11 @@ export const markDamage=(rank,extra)=>240+120*rank+.65*extra
 export const staffBonus=u=>475+10*(u.level-1)
 export const staffCritical=criticalMultiplier
 
+export const shroudGuard=.2
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false
   u.shroud=0
-  u.invulnerable=g.time+.2
+  u.invulnerable=g.time+shroudGuard
   u.shield=staffShield(u)
   u.shieldUntil=advanceTime(g.time,shroud.shield/1000)
   g.effect('ring',u,u,'#ffdc88',.35,3).monkey='block'
@@ -59,7 +60,7 @@ export function advanceStaff(u,t){
   }
 }
 
-function staffLanding(u,target){
+export function staffLanding(u,target){
   const dx=target.x-u.x,dy=target.y-u.y,d=Math.hypot(dx,dy)
   if(d<=1.5)return
   // Terrain can cover the usual spot. Take the nearest clear one from
@@ -123,7 +124,7 @@ function firstContact(g,u,origin,v,from,until,visibleOnly){
 export function vaultPath(g,u,v,visibleOnly=true){
   const {victim,distance=reach}=firstContact(g,u,u,v,0,vaultContactReach,visibleOnly)||{}
   const contact=dashLanding(u,v,distance)
-  return {victim,contact,end:victim?vaultPoint(contact,v,1):contact}
+  return {victim,contact,approach:distance,end:victim?vaultPoint(contact,v,1):contact}
 }
 
 // Keep a legal position at every interruption point, even over a wall.

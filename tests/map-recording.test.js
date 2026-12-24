@@ -122,3 +122,24 @@ test('thin long recordings while keeping opening and exact final state',()=>{
   assert.equal(track.times[0],0)
   assert.equal(frameAt(track,g.time).defenses[0].hp,0)
 })
+
+test('a replay shows health loss between map samples on the exact contact tick',()=>{
+  const g=game(),u=g.player
+  const start=u.hp
+  g.time=1/30
+  g.hurt(g.heroes[5],u,1000,false,true)
+  captureFrame(g)
+  g.time=2/30
+  u.max*=2
+  captureFrame(g)
+  g.time=.2
+  const track=structuredClone(finishRecording(g))
+  assert.deepEqual([...track.times],[0,.2])
+  for(const [time,ratio] of [[2/30,(start-1000)/u.max],[0,1],[1/30,(start-1000)/start]]){
+    const hero=frameAt(track,time).heroes[0]
+    assert.equal(hero.hp,Math.ceil(255*ratio))
+    assert.equal(hero.hpFraction,ratio)
+  }
+  delete track.field
+  assert.equal(frameAt(track,1/30).heroes[0].hp,255)
+})

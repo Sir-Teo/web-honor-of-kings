@@ -32,6 +32,13 @@ from end_banner import export_end_banner
 from settlement import export_settlement
 from mvp import export_mvp
 from shadow_warning import export_shadow_warning
+from impact import export_impact
+from sky import export_sky
+from phantom import export_phantom
+from countersiege import export_countersiege
+from stealth import export_stealth
+from daybreak import export_daybreak
+from slow_trail import export_slow_trail
 from control_surfaces import export_control_surfaces, export_control_particles
 from map_units import export_map_units, export_map_indicators
 from map_motion import export_map_motion
@@ -59,6 +66,9 @@ from liu_shan import export_liu_shan
 from xiao_qiao import export_xiao_qiao
 from daji import export_daji
 from cai_yan import export_cai_yan
+from song_buff import export_song_buff
+from mirror_domain import export_mirror_domain
+from rally import export_rally
 from sun_bin import export_sun_bin
 from gao import export_gao
 from dian_wei import export_dian_wei
@@ -85,6 +95,7 @@ from contact_effects import export_contacts
 from overlord import export_overlord_buff
 from tyrant import export_tyrant
 from winter import export_winter
+from winter_particles import export_winter_particles
 from frost_items import export_frost_items
 from roam_aura import export_roam_aura
 from luban import export_luban
@@ -93,12 +104,17 @@ from smite import export_smite
 from flash import export_flash
 from healing import export_healing
 from area_spells import export_area_spells
+from intimidate import export_intimidate
+from execute import export_execute
 from buff_spells import export_buff_spells
 from portal_effects import export_portal
 from lane_gold import export_lane_gold
 from fountain import export_fountain
 from sanctuary_effects import export_sanctuary
 from shield_effects import export_shields
+from rescue import export_rescue
+from starburst import export_starburst
+from purify import export_purify
 from disrupt import export_disrupt
 from status_motion import export_status_motion
 from upgrade import export_upgrades
@@ -381,6 +397,7 @@ def export_battle_hud():
         ('ff29e5254d703c7f',[('notify-vanguard','kn_custom_anyingxianfeng',34,34)]),
         ('ef6875015d931562',[('notify-wild','kn_yeguai',65,65)]),
         ('148ebd4a86362259',[
+            ('radio-objectives','GM_WildMonster',37,37),
             ('watch-camera','Signal_Tips_Camera',28,19),
             ('watch-strip','Signal_Tips_DieBg',150,70),
             ('shop-entrance','Entrance',16,16),
@@ -472,7 +489,7 @@ def export_battle_hud():
             if key==shop:
                 border=struct.unpack_from('<4f',sprites,offset+24)
                 sources[file+'.png'].update(sprite=name,form='battle/shop',border=list(map(int,border)))
-            if file.startswith(('ping-','shop-')) or name.startswith('Signal_'):
+            if file.startswith(('ping-','shop-')) or name.startswith('Signal_') or file=='radio-objectives':
                 sources[file+'.png'].update(sprite=name,form='battle/signal-form')
             if file=='watch-strip':
                 border=list(map(int,struct.unpack_from('<4f',sprites,offset+24)))
@@ -726,11 +743,14 @@ def export_field():
     export_tower_protection()
     export_dew()
     export_spirit_eye()
-    export_smite()
+    export_smite(sources)
     export_flash()
     export_healing()
     export_area_spells()
+    export_execute(sources)
+    export_intimidate(sources)
     export_buff_spells()
+    export_purify(sources)
     export_golem_buffs()
     export_golem_deaths()
     export_portal()
@@ -738,11 +758,14 @@ def export_field():
     export_fountain()
     export_sanctuary()
     export_shields()
+    export_rescue(sources)
+    export_starburst(sources)
     export_disrupt()
     export_status_motion()
     export_upgrades()
     export_luban()
     export_winter()
+    export_winter_particles(sources)
     export_frost_items()
     export_roam_aura()
     export_actions()
@@ -760,11 +783,21 @@ def export_field():
     export_swings()
     export_control_surfaces()
     export_control_particles()
+    export_impact(sources)
+    export_sky(sources)
+    export_phantom(sources)
+    export_countersiege(sources)
+    export_stealth(sources)
+    export_daybreak(sources)
+    export_slow_trail(sources)
     export_lu_bu()
     export_dian_wei()
     export_gao()
     export_sun_bin()
     export_cai_yan()
+    export_song_buff(sources)
+    export_mirror_domain(sources)
+    export_rally(sources)
     export_daji()
     export_consort_yu()
     export_liu_shan()

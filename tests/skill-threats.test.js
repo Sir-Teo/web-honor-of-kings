@@ -1,0 +1,253 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {incomingFire,teamAid} from '../web/team-aid.js'
+import {rescueTeam} from '../web/bot-common.js'
+import {tickRate} from '../web/match-clock.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+function scene(id,slot,{target=166,distance=7,offset=0}={}){
+  const g=new Match(hero(id),{auto:false},null,heroes,null,'Standard',null,hero(target))
+  const [u,h]=g.heroes
+  Object.assign(u,{x:45,y:50,revealed:10})
+  Object.assign(h,{x:45+distance,y:50+offset,common:'heal',hp:2800,nextShop:100,baseDefense:{armor:290,resist:224}})
+  g.defend=g.bot=()=>{}
+  if(slot<0)g.attack(u,h)
+  else assert.ok(g.cast(u,slot,{x:1,y:0,distance:Math.min(distance,9)}))
+  function advance(n=1){for(let j=0;j<n;j++)g.tick(1/tickRate)}
+  return {g,u,h,advance}
+}
+
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b)
+const spells=[[142,0],[142,1],[109,0],[109,1],[109,2],[112,0],[112,1],[112,2],[169,2],
+  [174,0],[153,1],[106,0],[537,1],[184,1],[118,0],[118,2],[110,2],[110,-1],
+  [152,1],[106,1],[106,2],[169,1]]
+for(const [id,slot] of spells)test(hero(id).name+' '+(slot<0?'basic':hero(id).skills[slot][0])+' predicts live damage on the correct ticks',()=>{
+  const {g,h,advance}=scene(id,slot)
+  const taken=[0],forecasts=[]
+  assert.equal(incomingFire(g,h).damage,0,'no warning during windup')
+  for(let tick=1;tick<=72;tick++){
+    advance()
+    taken.push(h.taken)
+    if(tick>45)continue
+    const seed=g.seed
+    const f=incomingFire(g,h)
+    assert.deepEqual(incomingFire(g,h),f)
+    assert.equal(g.seed,seed)
+    assert.equal(h.taken,taken[tick])
+    if(f.damage)forecasts.push({tick,damage:f.damage,end:Math.round(f.last*tickRate)})
+  }
+  assert.ok(forecasts.length)
+  for(const {tick,end,damage} of forecasts){
+    assert.ok(end>tick&&end<=tick+27)
+    assert.ok(taken[end]>taken[end-1],'last impact on tick '+end)
+    close(damage,taken[end]-taken[tick])
+  }
+})
+
+test('Afterglow and Shock and Awe use the same center, rim and cast strength as live damage',()=>{
+  for(const [id,distance,factor] of [[169,7,.5],[117,2.5,1/1.5]]){
+    const {g,u,h,advance}=scene(id,1,{distance})
+    advance(9)
+    const w=g.warnings[0],center=incomingFire(g,h)
+    assert.ok(center.damage>0)
+    u.ranks[1]++
+    u.bonus={attack:300}
+    h.y=w.y+w.radius+.01
+    assert.equal(incomingFire(g,h).damage,0)
+    h.y=w.y+w.radius
+    const rim=incomingFire(g,h)
+    close(rim.damage,center.damage*factor)
+    assert.equal(rim.last,center.last)
+    u.revealed=0
+    u.hiddenUntil=5
+    assert.equal(incomingFire(g,h).damage,0)
+    u.hiddenUntil=0
+    advance(Math.round((rim.last-g.time)*tickRate)-1)
+    assert.equal(h.taken,0)
+    advance()
+    close(h.taken,rim.damage)
+    assert.equal(incomingFire(g,h).damage,0)
+  }
+})
+
+test('cancelled ground attacks cannot prompt intervention and a released breeze survives its caster',()=>{
+  for(const [id,ticks,released] of [[152,15,false],[106,3,false],[106,9,true]]){
+    const {g,u,h,advance}=scene(id,1)
+    advance(ticks)
+    assert.ok(g.warnings.length)
+    assert.equal(incomingFire(g,h).damage>0,id===152||released)
+    u.life++
+    const f=incomingFire(g,h)
+    assert.equal(f.damage>0,released)
+    advance(32)
+    close(h.taken,f.damage)
+  }
+})
+
+test('Ice Armor absorbs the control hit in the forecast and in combat',()=>{
+  for(const [id,ticks] of [[152,15],[106,9],[109,9],[537,8],[184,8],[142,8]]){
+    const {g,h,advance}=scene(id,1)
+    h.iceArmor=true
+    const before=h.hp
+    advance(ticks)
+    const f=incomingFire(g,h)
+    assert.ok(f.damage>0&&f.hpLoss<f.damage,id)
+    assert.ok(!h.iceBarrier&&!h.iceReady)
+    advance(Math.round((f.last-g.time)*tickRate))
+    close(before-h.hp,f.hpLoss)
+    assert.ok(h.iceReady>g.time)
+  }
+})
+
+test('a barrage can prompt a lifesaving Heal before contact without modifying burn stacks or live lanes',()=>{
+  const {g,u,h,advance}=scene(142,0)
+  h.hp=500
+  advance(6)
+  assert.equal(g.fireballs.length,5)
+  const f=incomingFire(g,h)
+  assert.ok(f.remaining<0)
+  assert.ok(teamAid(g,h).incoming)
+  for(const p of g.fireballs)assert.equal(p.seen.size+p.struck.size,0)
+  assert.ok(!h.burning&&!u.blaze)
+  assert.ok(rescueTeam(g,h))
+  assert.equal(teamAid(g,h),undefined)
+  const hp=h.hp
+  advance(16)
+  assert.ok(h.hp>0)
+  close(h.hp,hp-f.damage)
+  assert.equal(h.burning,5)
+})
+
+test('a released skill needs vision, and dodging a line or getting behind a hero clears the warning',()=>{
+  for(const [id,slot,release] of [[142,0,6],[153,1,3],[169,2,9],[112,1,6]]){
+    const {g,u,h,advance}=scene(id,slot,{distance:9})
+    advance(release)
+    const initial=incomingFire(g,h).damage
+    assert.ok(initial>0,id)
+    u.hiddenUntil=9
+    u.revealed=0
+    assert.equal(incomingFire(g,h).damage,0)
+    u.revealed=10
+    h.y+=5
+    assert.equal(incomingFire(g,h).damage,0)
+    h.y-=5
+    const body=g.makeHero(hero(166),h.team,1)
+    Object.assign(body,{x:48.5,y:50})
+    g.units.push(body)
+    g.heroes.push(body)
+    assert.ok(incomingFire(g,body).damage>0,id)
+    // Angela's outer lanes can pass either side of a distant blocker.
+    const behind=incomingFire(g,h).damage
+    if(id===142)assert.ok(behind>0&&behind<initial)
+    else assert.equal(behind,0,id)
+    if(id===153){
+      body.invulnerable=4
+      assert.equal(incomingFire(g,h).damage,0)
+    }
+    advance(26)
+    close(h.taken,behind)
+  }
+})
+
+test('a nearby teammate can take splash from an intercepted phoenix',()=>{
+  const {g,h,advance}=scene(169,2)
+  advance(9)
+  const body=g.makeHero(hero(166),h.team,1)
+  Object.assign(body,{x:h.x-1,y:h.y})
+  g.units.push(body)
+  g.heroes.push(body)
+  const f=incomingFire(g,h)
+  assert.ok(f.damage>0)
+  assert.equal(f.last,incomingFire(g,body).last)
+  advance(12)
+  close(h.taken,f.damage)
+})
+
+test('minions block a bomb but only attenuate a piercing oak bolt',()=>{
+  for(const [id,ticks] of [[118,8],[174,22]]){
+    const {g,u,h,advance}=scene(id,0)
+    advance(ticks)
+    const before=incomingFire(g,h).damage
+    assert.ok(before)
+    g.add(h.team,'minion',{x:h.x-2,y:h.y},2000,1,1)
+    const f=incomingFire(g,h)
+    close(f.damage,id===118?0:.85*before)
+    advance(20)
+    close(h.taken,f.damage)
+    assert.equal(u.hp,u.max)
+  }
+})
+
+test('Shroud blocks an entire overlapping barrage without consuming live protection during the preview',()=>{
+  const {g,h,advance}=scene(142,0,{target:167})
+  h.shroud=1
+  advance(6)
+  const f=incomingFire(g,h)
+  assert.equal(f.damage,0)
+  assert.equal(h.shroud,1)
+  assert.equal(h.shield,0)
+  advance(16)
+  assert.equal(h.shroud,0)
+  assert.ok(h.shield>0)
+  close(h.hp+h.shield,f.remaining)
+})
+
+test('a committed heart cannot warn on another life and unreleased hearts do not count',()=>{
+  const {g,h,advance}=scene(109,2)
+  advance(3)
+  const first=incomingFire(g,h)
+  assert.ok(first.damage>0)
+  h.life++
+  assert.equal(incomingFire(g,h).damage,0)
+  h.life--
+  advance(3)
+  const pair=incomingFire(g,h)
+  assert.ok(pair.damage>first.damage&&pair.damage<2*first.damage)
+  assert.equal(g.dajiShots[0].struck.size,0)
+  assert.ok(!h.stacksMagic)
+})
+
+test('Sun Bin warnings return at the forecast boundary for attached bombs and delayed field blasts',()=>{
+  for(const slot of [0,2]){
+    const {g,h,advance}=scene(118,slot)
+    advance(25)
+    const end=slot?g.timeFields[0].until:h.bomb.until
+    assert.equal(incomingFire(g,h).damage,0)
+    advance(Math.round((end-g.time)*tickRate)-28)
+    assert.equal(incomingFire(g,h).damage,0)
+    advance()
+    const before=h.taken,f=incomingFire(g,h)
+    assert.ok(f.damage>0)
+    close(f.last,end)
+    h.y+=7
+    assert.equal(incomingFire(g,h).damage>0,!slot,'only an attached bomb follows the target')
+    h.y-=7
+    advance(26)
+    assert.equal(h.taken,before)
+    advance()
+    close(h.taken-before,f.damage)
+  }
+})
+
+test('Earworm waits for the actual bounce selection and discounts a repeated hit',()=>{
+  const {g,h,advance}=scene(184,1)
+  const first=g.add(h.team,'minion',{x:h.x-3,y:h.y},3000,1,1)
+  advance(6)
+  assert.equal(incomingFire(g,h).damage,0)
+  for(let n=0;n<30&&g.notes[0]?.target!==h;n++)advance()
+  assert.ok(g.notes[0]?.target===h)
+  const full=incomingFire(g,h)
+  assert.ok(full.damage>0)
+  advance(Math.round((full.last-g.time)*tickRate))
+  close(h.taken,full.damage)
+  assert.ok(g.notes[0]?.target===first)
+  assert.equal(incomingFire(g,h).damage,0)
+  for(let n=0;n<30&&g.notes[0]?.target!==h;n++)advance()
+  assert.ok(g.notes[0]?.target===h)
+  const repeat=incomingFire(g,h)
+  close(repeat.damage,full.damage*.25)
+  advance(Math.round((repeat.last-g.time)*tickRate))
+  close(h.taken,full.damage+repeat.damage)
+})

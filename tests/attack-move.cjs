@@ -43,9 +43,19 @@ async function run(){
       assert.ok((await hint.innerText()).includes(await p.evaluate(()=>enemy.hero.name)))
       assert.ok(await hint.evaluate(el=>el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/attack-move-'+width+'.jpg'})
-      await p.evaluate(()=>{game.player.daybreakUntil=130;game.player.face={x:1,y:0}})
+      await p.evaluate(()=>{game.player.daybreakUntil=125;game.player.face={x:1,y:0}})
       await p.waitForFunction(()=>rangeLayers().length===2&&rangeLayers().every(m=>
         Math.abs(m.scale.x/2.02-game.player.range-1.25)<.001&&Math.abs(m.rotation.z+Math.PI/2)<.001))
+      // Sunpool marks the closest splash target without changing the order.
+      await p.evaluate(()=>{
+        game.player.sunpool=true
+        window.second=Object.assign(game.heroes[6],{x:55,y:53,exposed:140})
+        window.splash=()=>world.children.find(o=>o.name==='Sunpool target'&&o.visible)
+      })
+      await p.waitForFunction(()=>splash()?.position.y===.14&&splash().position.z===second.y&&game.input.movePreview.target===enemy)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/sunpool-'+width+'.jpg'})
+      await p.evaluate(()=>{second.exposed=0;second.hiddenUntil=140})
+      await p.waitForFunction(()=>!splash())
       await p.evaluate(()=>enemy.hiddenUntil=140)
       await p.waitForFunction(()=>!game.input.movePreview.target&&
         !world.children.some(o=>o.name==='Target precise Character'&&o.visible))
@@ -55,7 +65,7 @@ async function run(){
       await p.mouse.click(x,y,{button:'right'})
       await p.keyboard.up('Control')
       await p.waitForFunction(()=>!game.input.movePreview&&game.input.order?.attackMove)
-      await p.waitForFunction(()=>!rangeLayers().length)
+      await p.waitForFunction(()=>!rangeLayers().length&&world.children.some(o=>o.visible&&o.name==='Daybreak radius'))
       assert.equal(await hint.textContent(),'')
       assert.ok(await p.evaluate(()=>{
         game.playerActions(1/30)

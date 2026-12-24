@@ -1,11 +1,12 @@
 import {advanceTime} from './match-clock.js'
-import {enemyDistance} from './targeting.js'
+import {enemyDistance,targetable} from './targeting.js'
 import {movementScale} from './movement.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
-import {open} from './nav.js'
+import {open,clearLine} from './nav.js'
+import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
 import {controlLock} from './control.js'
-import {shieldTotal} from './kits.js'
+import {dist,shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
 const executeText=seconds=>`Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to ${seconds}s.`
@@ -16,9 +17,10 @@ export const commonSkills={
   heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
   execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:5,description:executeText(6)},
   sprint:{timer:'sprintUntil',duration:10,audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
-  stun:{audio:true,name:'Stun',cd:90,radius:5,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
+  stun:{audio:true,name:'Stun',cd:90,radius:5,duration:.75,slow:1,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
   frenzy:{timer:'rageUntil',duration:7,audio:true,name:'Frenzy',cd:60,radius:2,description:'Gain 10% damage, 15% control resistance, 20% physical and 30% magical lifesteal for 7s.'},
-  intimidate:{audio:true,name:'Intimidate',cd:90,radius:6,description:'Reduce nearby enemies’ damage by 25% and your damage taken by 20% for 4s.'},
+  intimidate:{audio:true,name:'Intimidate',cd:90,radius:6,duration:4,repeat:5,penalty:.25,
+    description:'For 4s, take 20% less damage and reduce nearby enemies’ damage by 25%. A repeat hit within 5s replaces their penalty with 12.5%.'},
   disrupt:{name:'Disrupt',cd:90,radius:10,description:'Silence a nearby enemy structure for 2–5s, or protect an allied one and double its attack speed for 4s.'},
   cleanse:{timer:'purifyUntil',duration:1.5,audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'},
   teleport:{name:'Teleport',cd:75,reducedCd:50,radius:0,description:teleportText(50)}
@@ -35,6 +37,13 @@ export function flashLanding(u,aim){
     if(open(x,y)&&Math.hypot(x-u.x,y-u.y)>.25)return {x,y,face}
   }
   return null
+}
+
+// A Smart Flash correction may turn the shot, but it must preserve
+// travel distance and the side of the wall chosen by the direct ray.
+export function flashTurn(u,landing,v){
+  const point=flashLanding(u,v)
+  if(point&&Math.abs(dist(u,point)-dist(u,landing))<1e-8&&clearLine(landing,point))return point
 }
 
 export const recommended=h=>h.lane==='Jungle'?'smite':h.lane==='Roaming'?'heal':'flash'
@@ -67,6 +76,7 @@ export function equippedSpell(u){
   return {...spell,name:'Smite Aura',
     description:`Deal ${smiteDamage(u)} true damage to a monster or minion and stun non-bosses for 1s. Aim at a hero to deal ${smiteHeroDamage(u)} true damage and steal 30% movement speed for 2s. Tap prioritizes monsters.`}
 }
+export const healAmount=u=>.15*u.max
 export function healTargets(g,u){
   return g.heroes.filter(v=>v.hp>0&&v.team===u.team&&Math.hypot(v.x-u.x,v.y-u.y)<=commonSkills.heal.radius)
 }
@@ -120,6 +130,54 @@ const executeRate=.16
 export const executeDamage=v=>executeRate*(v.max-v.hp)
 export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
 export const smiteThreshold=(u,v,t)=>smiteDamage(u,v)*bossMultiplier(u,v,t)+frozenBonus(u,v,t)
+
+// True damage bypasses magic-only shields. Destiny clamps the hit
+// before Sanctuary can trigger. Neither protection earns a kill refund.
+function resolveHit(target,damage,t,shield){
+  const absorbed=Math.min(damage,shield)
+  const left=target.hp-(damage-absorbed)
+  let remaining=Math.max(0,left),protection
+  if(left<=0){
+    if(curtainReady(target,t)){
+      remaining=1
+      protection='Destiny'
+    }else if(sanctuaryReady(target,t))protection='Revive'
+  }else if(absorbed===damage)protection='Shielded'
+  return {target,damage,shield,absorbed,remaining,protection,lethal:!remaining&&!protection}
+}
+
+// Only spend an Ice Armor grant when control precedes this hit. Other
+// barriers already on the bar are consumed in Match.hurt's layer order.
+function heroHit(u,target,damage,t){
+  const shield=shieldTotal(target,t)
+  const grant=iceArmorGrant(target,t)
+  const marked=grant&&!(target.indomitable>t)&&slingMark(u,target,t)
+  if(!marked&&!(grant&&canPetrify(u,target,t)))return resolveHit(target,damage,t,shield)
+  const previous=target.iceUntil>t?target.iceBarrier:0
+  const total=shield+grant-previous
+  const hit=resolveHit(target,damage,t,total)
+  const before=(target.stormUntil>t?target.stormShield:0)+(target.rescueUntil>t?target.rescue:0)+
+    (target.lightUntil>t?target.lightShield:0)+(target.bloodUntil>t?target.furyShield:0)
+  hit.iceGrant=grant
+  // A fresh barrier is absent from the live bar. Do not shade its cost as
+  // lost HP or a consumed hero shield.
+  hit.visibleAbsorbed=hit.absorbed-Math.min(grant,Math.max(0,damage-before))
+  if(!marked)hit.withoutIce=resolveHit(target,damage,t,shield)
+  return hit
+}
+
+export function hitOutcome(hit){
+  if(hit.withoutIce&&!hit.lethal){
+    const other=hit.withoutIce
+    if(other.lethal)return 'KO possible'
+    if(other.protection!==hit.protection)return hitOutcome(other)+' / '+(hit.protection||Math.ceil(hit.remaining)+' HP')
+    if(!hit.protection&&Math.ceil(other.remaining)!==Math.ceil(hit.remaining))
+      return Math.ceil(other.remaining)+'–'+Math.ceil(hit.remaining)+' HP'
+  }
+  if(hit.protection)return hit.protection
+  return hit.lethal?'KO':Math.ceil(hit.remaining)+' HP left'
+}
+
 // Resolve the same tap or drag target as the cast. Keep hidden targets
 // out of the button and reticle even when a blind cast could connect.
 export function smitePreview(g,u,aim){
@@ -127,22 +185,23 @@ export function smitePreview(g,u,aim){
   const target=smiteTarget(g,u,aim)
   if(!target||g.concealed(target,u.team))return null
   const damage=smiteThreshold(u,target,g.time)
-  const lethal=target.hero?target.hp+shieldTotal(target,g.time)<=damage&&
-    !curtainReady(target,g.time)&&!sanctuaryReady(target,g.time):target.hp<=damage
-  return {target,damage,lethal}
+  return target.hero?heroHit(u,target,damage,g.time):{target,damage,lethal:target.hp<=damage}
 }
 export {shieldTotal}
+
+export function areaImmune(key,v,t){
+  return v.invulnerable>t||key==='stun'&&(v.boss||v.indomitable>t)
+}
 
 // Area damage may catch concealed units. Only expose visible recipients
 // while aiming, without changing which units get hit on release.
 export function areaTargets(g,u,preview=false){
   const key=u.common
   return g.enemies(u,commonSkills[key].radius).filter(v=>{
-    if(v.kind==='tower'||v.kind==='base'||v.invulnerable>g.time)return false
+    if(v.kind==='tower'||v.kind==='base'||areaImmune(key,v,g.time))return false
     if(preview&&g.concealed(v,u.team))return false
     if(key==='execute')return !!v.hero&&v.hp<v.max
-    if(key==='stun')return !v.boss&&!(v.indomitable>g.time)
-    return key==='intimidate'
+    return key==='stun'||key==='intimidate'
   })
 }
 
@@ -164,13 +223,36 @@ export function disruptHint(g,u){
   return action+' '+(d.kind==='base'?'crystal':'tower')+' · '+disruptDuration(g,u,d)+'s'
 }
 
-// At the breakpoint, missing-HP damage plus any frozen bonus equals HP plus shields.
-export function executeMarker(g,v,u=g.player){
+// The bar's breakpoint is useful outside cast range. Only an injured,
+// visible hero inside the actual circle can light the button or get a label.
+export function executePreview(g,v,u=g.player){
   const t=g.time
-  if(u.common!=='execute'||!v.hero||v.team===u.team||v.hp<=0||v.invulnerable>t||!canUseCommon(g,u)||g.concealed(v,u.team))return null
-  const bonus=frozenBonus(u,v,t),shield=shieldTotal(v,t)
-  const limit=(executeRate*v.max+bonus-shield)/(1+executeRate)
-  if(limit<=0)return null
-  const lethal=!curtainReady(v,t)&&!sanctuaryReady(v,t)&&v.hp<v.max&&executeDamage(v)+bonus>=v.hp+shield&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
-  return {limit,lethal}
+  if(u.common!=='execute'||!v.hero||v.team===u.team||!targetable(v,t)||v.invulnerable>t||
+    !canUseCommon(g,u)||g.concealed(v,u.team))return null
+  const inRange=v.hp<v.max&&Math.hypot(u.x-v.x,u.y-v.y)<=commonSkills.execute.radius
+  if(g.damageBlocked(v,false)){
+    return {target:v,inRange,damage:0,absorbed:0,remaining:v.hp,lethal:false,protection:'Guarded',limit:0}
+  }
+  const bonus=frozenBonus(u,v,t)
+  const damage=executeDamage(v)+bonus,hit=heroHit(u,v,damage,t)
+  hit.inRange=inRange
+  hit.limit=(executeRate*v.max+bonus-hit.shield)/(1+executeRate)
+  hit.lethal=inRange&&hit.lethal
+  if(hit.withoutIce)hit.withoutIce.lethal=inRange&&hit.withoutIce.lethal
+  return hit
+}
+
+export function executeMarker(g,v,u=g.player){
+  const hit=executePreview(g,v,u)
+  return hit?.limit>0?hit:null
+}
+
+export function executeTargets(g,u=g.player){
+  const hits=[]
+  for(const v of g.heroes){
+    if(v.team===u.team||v.hp>=v.max)continue
+    const hit=executePreview(g,v,u)
+    if(hit?.inRange)hits.push(hit)
+  }
+  return hits
 }

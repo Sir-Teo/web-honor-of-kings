@@ -6,6 +6,7 @@ import {attacker,finishRecap} from './recap.js'
 import {firstRespawn} from './ace.js'
 import {heroVoice} from './voices.js'
 import {art} from './heroes.js'
+import {scoutPressure,scoutSiege,defenseName,troopBadge} from './lane-pressure.js'
 import {laneNames} from './shadow.js'
 import {sendSignal,liveCall,threatenedStructure,signalCooling,farmWave,canHoldWave,waveIcon} from './signals.js'
 import {notifyMotion as clip} from './assets/notify-motion.js'
@@ -93,6 +94,31 @@ function farmAlert(g,m,bind){
   return button
 }
 
+function waveAlert(g,run,bind){
+  const {m,d,siege,blocker}=run
+  const enemy=siege?blocker:m
+  const button=alertButton(enemy?'clearAlert':'siegeAlert')
+  const base=d.kind==='base'
+  const icon=enemy?'map-'+troopBadge([enemy])[0]:actorIcon(base?'Crystal':'Tower',d.team)
+  const title=enemy?'Clear '+laneNames[enemy.lane]+' wave':'Attack '+(base?'crystal':laneNames[m.lane]+' tower')
+  button.innerHTML=`<img src="assets/${icon}.png" alt="">
+    <span>${title}<span></span></span>
+    <img src="assets/signal-attack.png" alt=""><kbd>Shift I</kbd>`
+  bind(button,()=>{
+    if(!button.isConnected||button.disabled||threatenedStructure(g))return
+    const active=g.input.pressure
+    const point=g.input.camera||g.input.freeCamera
+    if(active?.m!==m||active.d!==d||!point&&g.time>=active.until)return
+    const current=siege?scoutSiege(g,point,active):scoutPressure(g,point,active)
+    if(current?.m!==m||current.d!==d||siege&&current.blocker!==blocker)return
+    if(enemy?sendSignal(g,'wave',enemy):sendSignal(g,'objective',d)){
+      g.input.pressure=null
+      button.remove()
+    }
+  })
+  return button
+}
+
 // Reserve 21 em between the outer edges of the portrait rings. The plate
 // continues past the rings on both sides, including the transparent ends.
 const extent=clip.offset*2+clip.diameter
@@ -135,13 +161,38 @@ export function announcement(el,g,bind=(button,activate)=>{button.onclick=activa
     // pan, defense warning or combat banner replaces the previous offer.
     const current=next()
     const point=g.input.camera||g.input.freeCamera
+    const previous=g.input.pressure
+    let pressure
     if(!allowFarm||current||target||g.practice)wave=null
     else if(point){
-      wave=farmWave(g,point)
+      pressure=scoutPressure(g,point)
+      wave=pressure?.seconds===0?null:farmWave(g,point)
+      if(wave)pressure=null
+      else pressure??=scoutSiege(g,point)
       until=g.time+1.5
-    }else if(wave&&(g.time>=until||!canHoldWave(g,wave)))wave=null
+    }else if(g.time>=until)wave=null
+    else if(wave&&!canHoldWave(g,wave))wave=null
+    else if(previous)pressure=previous.siege?scoutSiege(g,null,previous):scoutPressure(g,null,previous)
+    if(pressure)pressure.until=until
+    g.input.pressure=pressure
+    if(pressure){
+      if(shown!==pressure.m||previous?.d!==pressure.d||!el.firstChild||
+        pressure.siege&&previous.blocker!==pressure.blocker){
+        shown=pressure.m
+        advance=null
+        el.replaceChildren(waveAlert(g,pressure,bind))
+      }
+      const button=el.firstChild
+      button.disabled=signalCooling(g)
+      const detail=button.querySelector('span span')
+      const eta=pressure.blocker?'Contested':pressure.seconds?'~'+Math.ceil(pressure.seconds)+'s':'In range'
+      const label=!pressure.siege?defenseName(pressure.d)+' · '+eta:
+        pressure.blocker?'Blocking push':pressure.seconds?'Wave in '+eta:'Minions in range'
+      if(detail.textContent!==label)detail.textContent=label
+      return
+    }
     if(wave){
-      if(shown!==wave||!el.firstChild){
+      if(shown!==wave||previous||!el.firstChild){
         shown=wave
         advance=null
         el.replaceChildren(farmAlert(g,wave,bind))
@@ -239,7 +290,7 @@ function teamAwards(g,e,time){
   return `<section class="teamRewards"><header>Teamfight rewards · ${time(e.teamAwards[0].at)}</header>${rows.join('')}</section>`
 }
 
-export function combatReport(g,time,compare=false){
+export function combatReport(g,time,compare=false,review=false){
   if(!g.combatLog.length)return '<p class="empty-log">Hero defeats and assists will appear here.</p>'
   return '<ol class="combat-log">'+g.combatLog.slice().reverse().map((e,i)=>
     `<li class="${side(e)}" data-defeat="${g.combatLog.length-1-i}">
@@ -249,6 +300,6 @@ export function combatReport(g,time,compare=false){
       <div>${portrait(e.victim)}<span>${e.victim.name}</span></div>
       ${rewards(e)}
       ${teamAwards(g,e,time)}
-      ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap,e)}</details>`:''}
+      ${e.recap?`<details><summary>Death recap</summary>${breakdown(e.recap,e,review)}</details>`:''}
     </li>`).join('')+'</ol>'
 }

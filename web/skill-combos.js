@@ -1,3 +1,5 @@
+import {timingStep,updateTiming} from './combo-timing.js'
+
 // The APK's Panel_Combo groups buttons into three lists. These practice
 // sequences are authored for the browser kits. A is a targeted basic attack.
 export const comboTiers=['Basic','Advanced','Final']
@@ -9,13 +11,13 @@ export const skillCombos={
   ],
   142:[
     ['21','Stun with Cinders and aim the fireballs at the same spot.'],
-    ['23','Catch the enemy in the vortex, then steer the beam to follow.'],
+    ['23','Hit the stunned enemy with your beam. Steer to follow them.'],
     ['213','Fire the barrage during the stun. Keep the beam on the burning target.']
   ],
   169:[
     ['2A','Center the slow on the enemy, then attack as they move away.'],
     ['AAA1A','Land three shots to prime triple arrows before activating Volley.'],
-    ['321AA','Stun from a distance. Move into range for Afterglow and fire with Volley.']
+    ['321AA','Land Afterglow during the arrow stun. Use Volley for both attacks.']
   ],
   105:[
     ['12','Ram into the enemy and start the slam while they are nearby.'],
@@ -40,16 +42,16 @@ export const skillCombos={
   106:[
     ['21','Throw the fan through the knockup. Move to line up its return.'],
     ['31A','Use the storm’s speed to stay near the target as your fan returns.'],
-    ['231','Launch the enemy, start the storm and throw your fan before they escape.']
+    ['231','Launch the enemy, start the storm and hit them with your fan before they land.']
   ],
   109:[
     ['21','Let the heart stun the enemy before aiming the wave.'],
-    ['23A','Stun a lone hero so all five hearts hit the same target.'],
-    ['231','Send the hearts first to weaken magic defense before the wave lands.']
+    ['23A','Hit a charmed hero with your ultimate. Keep them alone to focus all five hearts.'],
+    ['231','Hit with the hearts during charm to weaken magic defense before the wave lands.']
   ],
   152:[
-    ['12','Slow the target to keep them inside the delayed freeze.'],
-    ['12A','Attack as the ice closes for bonus damage against a frozen enemy.'],
+    ['12','Hit with Frigid Prison while the same hero is still chilled.'],
+    ['12A','Let the ice close. Land your basic attack during the freeze for bonus damage.'],
     ['123A','Drop the storm on the prison and keep attacking during the freeze.']
   ],
   123:[
@@ -83,8 +85,8 @@ export const skillCombos={
     ['32A1A','Leap to activate true damage. Stomp, strike and chase with the cleave.']
   ],
   184:[
-    ['2A','Attack while the first note stuns the enemy.'],
-    ['21A','Use the stun to move in and keep injured allies inside the hymn.'],
+    ['2A','Walk toward the hero as the note travels. Land an attack during the stun.'],
+    ['21A','Start the hymn as you move closer. Land an attack during the note’s stun.'],
     ['213','Send the note first, then overlap both heals near an injured ally.']
   ],
   118:[
@@ -133,6 +135,7 @@ export function tickCombo(g){
   if(!g.player.hp||g.time>=d.until){
     // Leave active casts, HP, common skills and the opponent untouched.
     if(d.repeat&&g.player.hp)refreshHeroSkills(g.player)
+    d.timing=null
     d.index=0
     d.until=Infinity
   }
@@ -145,16 +148,20 @@ export function comboAction(g,u,step){
   // breaks the chain, but can itself be the first step of a new attempt.
   if(step!==d.steps[d.index]){
     if(step==='A')return
+    d.timing=null
     d.index=0
     if(step!==d.steps[0]){
       d.until=d.repeat?g.time+stepWindow:Infinity
       return
     }
   }
+  const tag=timingStep(g,d,d.index)
   d.index++
   d.until=g.time+stepWindow
   if(d.index===d.steps.length){
     const completed=mode.completedCombos??=new Set()
     completed.add(u.hero.id+'-'+d.tier)
+    if(d.timing)updateTiming(g,d)
   }
+  return tag
 }

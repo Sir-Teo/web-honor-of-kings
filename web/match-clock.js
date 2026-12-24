@@ -1,6 +1,12 @@
 // Keep time in simulation ticks. A short GPU stall should not permanently
 // slow the match, and a long suspension must not trigger unbounded work.
 export const tickRate=30
+
+// Pulses on the same tick resolve in registration order, including
+// different spells cast before the next queue pass.
+export function healingOrder(g){
+  return g.healingOrder=(g.healingOrder||0)+1
+}
 export const normalBatch=8
 // Repeated addition gives 59.999999999999154 after 1,800 ticks.
 // Snap only values already on the simulation grid to within rounding
@@ -11,6 +17,8 @@ export function advanceTime(start,dt){
   const aligned=tick/tickRate
   return Math.abs(end-aligned)<1e-10?aligned:end
 }
+// A released projectile can first land on the next simulation tick.
+export const impactTime=(t,wait)=>advanceTime(t,Math.max(1,Math.ceil(wait*tickRate-1e-8))/tickRate)
 // Calculated deadlines can still differ by a fraction of a nanosecond.
 export const matchSecond=t=>Math.floor(t+1e-8)
 // At equal tick phases a subtraction can yield 3.0000000000000004.
@@ -21,6 +29,15 @@ export function tenthsLeft(end,t){
   const n=Math.max(0,Math.ceil((end-t-1e-8)*10))
   return finalSeconds[n]??(n/10).toFixed(1)
 }
+// In the last quarter second, a valid control resist can otherwise
+// appear to be 0.3s away. Keep field and skill countdowns identical.
+export function impactCountdown(at,t){
+  return (at-t<.25?Math.max(0,at-t).toFixed(2):tenthsLeft(at,t))+'s'
+}
+export function pulseLabel(left){
+  return left===1?'1 pulse left':left+' pulses left'
+}
+
 // Movement bonuses share the five-second window since the last hit.
 // Heroes with no combat history are already rested.
 export const inCombat=(u,t)=>u.lastFight+5>t+1e-8
@@ -70,6 +87,7 @@ export function matchClock(){
       const affordable=ms>0?Math.floor(1000*steps/(ms*tickRate)):tickRate
       budget=Math.max(normalBatch,Math.min(tickRate,affordable))
     },
-    pause(){credit%=1;budget=normalBatch}
+    pause(){credit%=1;budget=normalBatch},
+    reset(){credit=0;budget=normalBatch}
   }
 }

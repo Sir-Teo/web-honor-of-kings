@@ -30,13 +30,13 @@ export function restoreSettings(saved){
     panSpeed:.5,cameraMovement:'swipe',cameraShift:false,dynamicSensitivity:cameraSensitivity.dynamic,
     skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',noTarget:'move',flashAim:'face',collisionWarning:false,
     skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,touchCast:'release',
-    holdSkillInfo:true,followSkills:false,aimInset:true,minimapAim:'stable',autoBuy:false,autoAttack:attackControls.autoAttack,
+    groupAim:false,leadAim:false,holdSkillInfo:true,followSkills:false,aimInset:true,minimapAim:'stable',autoBuy:false,autoAttack:attackControls.autoAttack,
     skillIndicator:choices.skillIndicator[wheelControls.indicator.preset],skillBuffer:attackControls.buffer.preset,
     preciseAttack:'off',precisionCast:'adaptive',precisionBuffer:attackControls.buffer.preset,
     scoreGesture:'single',showFps:infoControls.showFps.preset,targetInfo:infoControls.targetInfo.preset,
     skillLabels:infoControls.skillLabels.preset,skillDecimals:infoControls.skillDecimals.preset,
     avatarGold:infoControls.avatarGold.preset,monsterHealth:'display',visionStrength:infoControls.visionStrength.preset,
-    advanced:true,slideAttack:false,lastHitHints:true,tapHealthBars:false,portraits:true,edgeAlerts:true,healthWarning:true,visionRange:false,
+    advanced:true,slideAttack:false,lastHitHints:true,tapHealthBars:false,portraits:true,edgeAlerts:true,shotWarnings:true,healthWarning:true,visionRange:false,
     sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,
     auto:wheelControls.autoAdd.beginner,autoByHero:{},order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}
   }

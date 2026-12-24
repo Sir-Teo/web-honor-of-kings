@@ -1,0 +1,119 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const gesture=require('./skill-gesture.cjs')
+
+async function check(browser,width,height,canvas){
+  const touch=width<1000
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,
+    reducedMotion:width===390?'reduce':'no-preference'})
+  const errors=[]
+  page.setDefaultTimeout(12000)
+  page.on('pageerror',e=>{if(!errors.length)console.error(e.message);errors.push(e.message)})
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  await page.addInitScript(({canvas,eco})=>{
+    localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false,quality:eco?'eco':'high'}))
+    if(canvas){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(type,...args){
+        return type.startsWith('webgl')?null:get.call(this,type,...args)
+      }
+    }
+  },{canvas,eco:width===844})
+  const press=s=>touch?page.tap(s):page.click(s)
+  try{
+    await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await press('#play')
+    await press('.roster button:has-text("Wukong")')
+    await page.evaluate(async()=>{
+      const {Match}=await import('./game.js'),tick=Match.prototype.tick
+      const {purchase,indexOf}=await import('./equipment.js')
+      const {startHunt}=await import('./hunting.js')
+      const {Scene}=await import('./lib/three.module.min.js')
+      const add=Scene.prototype.add
+      window.layers=[]
+      Scene.prototype.add=function(...items){
+        for(const m of items)if(m.name?.startsWith('Smite ')||m.name==='chengjiedaomesh_xjj_01')layers.push(m)
+        return add.apply(this,items)
+      }
+      window.active=()=>layers.filter(m=>m.visible).map(m=>m.name).sort()
+      const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,draw=proto.drawImage
+      const [sx,sy]=(await fetch('assets/bars.json').then(r=>r.json())).Battle_redHp_deductionHigh
+      proto.clearRect=function(...a){
+        if(this.canvas.id==='overlay'){window.labels=[];window.shading=[]}
+        return clear.apply(this,a)
+      }
+      proto.fillText=function(text,x,y,...a){
+        if(this.canvas.id==='overlay'&&/HP to Smite|Hunter → Smite|Hunter KO|Smite now|Bond ends/.test(text))
+          labels.push({x,y,text,w:this.measureText(text).width+10})
+        return fill.call(this,text,x,y,...a)
+      }
+      proto.drawImage=function(img,...a){
+        if(this.canvas.id==='overlay'&&img.src?.endsWith('/bars.png')&&a[0]===sx&&a[1]===sy)shading.push(a[6])
+        return draw.call(this,img,...a)
+      }
+      Match.prototype.tick=function(){
+        if(window.g)return
+        window.g=this
+        this.time=260
+        this.defend=this.bot=this.playerActions=()=>{}
+        this.wave=Infinity
+        window.u=this.player
+        if(!purchase(u,indexOf(1511)))throw Error('Hunting Knife')
+        window.v=this.camps[0]
+        this.golem(v,0)
+        Object.assign(u,v.spawn,{x:v.x-4})
+        Object.assign(v,{hp:1900.1,aggro:u,next:Infinity})
+        window.hunt=()=>startHunt(g,u,v)
+        window.step=n=>{while(n-->0)tick.call(g,1/30)}
+      }
+    })
+    await press('.confirm button')
+    await page.waitForFunction(()=>window.v?.hp)
+    const button=page.locator('#common')
+    const {down,up}=await gesture(page,button,touch)
+    async function cue(text,shade=true){
+      await page.waitForFunction(({text,shade})=>labels.length===1&&labels[0].text===text&&shading.length===Number(shade),{text,shade})
+      const {x,y,w}=await page.evaluate(()=>labels[0])
+      assert.ok(x>w/2&&x<width-w/2&&y>9&&y<height-9)
+      assert.ok((await button.getAttribute('aria-description')).includes(text))
+    }
+    await down()
+    await cue('301 HP to Smite')
+    await page.evaluate(()=>g.settings.monsterHealth='hide')
+    await page.waitForFunction(()=>!labels.length&&!document.querySelector('#common').dataset.smiteHint)
+    await page.evaluate(()=>{g.settings.monsterHealth='display';v.hp=1700;hunt()})
+    await cue('Hunter → Smite · 1.0s')
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/hunt-'+width+'.jpg'})
+    await page.evaluate(()=>{v.hp=40})
+    await cue('Hunter KO · 0.5s',false)
+    await page.evaluate(()=>{v.hp=1700;v.returning=true})
+    await page.waitForFunction(()=>!labels.length&&!shading.length)
+    await page.evaluate(()=>{v.returning=false;step(15)})
+    await cue('Hunter → Smite · 0.5s')
+    await page.evaluate(()=>step(15))
+    await cue('Smite now',false)
+    await up()
+    await page.waitForFunction(()=>!v.hp&&!labels.length&&u.commonReady>g.time)
+    await page.evaluate(()=>step(7))
+    await page.waitForFunction(()=>active().includes('Smite flare'))
+    const full=width!==844&&width!==390
+    const blade='chengjiedaomesh_xjj_01'
+    assert.deepEqual(await page.evaluate(()=>active()),full?
+      ['Smite burst','Smite fire','Smite flare',blade]:['Smite flare',blade])
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/hunt-hit-'+width+'.jpg'})
+    await page.evaluate(()=>step(20))
+    await page.waitForFunction(()=>!active().includes('chengjiedaomesh_xjj_01'))
+    assert.deepEqual(await page.evaluate(()=>active()),full?['Smite fire']:[])
+    await page.evaluate(()=>step(30))
+    await page.waitForFunction(()=>!active().length)
+    assert.deepEqual(errors,[])
+    console.log(width,height,canvas?'Canvas':'WebGL','Hunter timing, release and cleanup passed')
+  }finally{await page.close()}
+}
+
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const [w,h,canvas=false] of [[1280,720],[320,568,true],[844,390],[390,844]])await check(browser,w,h,canvas)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

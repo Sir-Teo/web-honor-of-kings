@@ -1,3 +1,4 @@
+import {immunityNames,shieldNames} from './recap.js'
 import {validOrder} from './skill-order.js'
 import {finishRecording} from './recording-session.js'
 import {saveReplay} from './replay-store.js'
@@ -83,7 +84,34 @@ function restoreRecap(r,end){
       ...(h.critical===true?{critical:true}:{}),amount:number(h.amount),id:h.id==null?undefined:hero(h.id).id}
   })
   check(hits.length&&previous===end&&number(r.controlled)<=10.001)
-  return {hits,controlled:r.controlled}
+  const recap={hits,controlled:r.controlled}
+  if(r.protection==null)return recap
+  previous=Math.max(0,end-10)
+  check(Array.isArray(r.protection))
+  recap.protection=r.protection.map(h=>{
+    const at=number(h.at),result=h.result
+    check(at>=previous&&at<=end&&typeof result==='string')
+    previous=at
+    const shield=result==='shield',save=result==='destiny'
+    check(shield||save||Object.hasOwn(immunityNames,result))
+    const entry={at,source:label(h.source),id:h.id==null?undefined:hero(h.id).id,cause:label(h.cause),result}
+    if(shield||h.layers!=null){
+      check((shield||save)&&h.layers&&typeof h.layers==='object'&&!Array.isArray(h.layers))
+      const parts=Object.entries(h.layers)
+      check(parts.length>0)
+      entry.layers={}
+      for(const [key,value] of parts){
+        check(Object.hasOwn(shieldNames,key)&&number(value)>0)
+        entry.layers[key]=value
+      }
+    }
+    if(h.lost!=null){
+      check((shield||save)&&number(h.lost)>0)
+      entry.lost=h.lost
+    }
+    return entry
+  })
+  return recap
 }
 
 function restorePayouts(e){

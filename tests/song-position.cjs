@@ -1,0 +1,136 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+
+async function run(){
+  const browser=await launch()
+  try{
+    for(const [width,height,canvas] of [[844,390,false],[320,568,true],[390,844,false],[1280,720,false]]){
+      const hasTouch=width<1000
+      const p=await browser.newPage({viewport:{width,height},hasTouch})
+      p.setDefaultTimeout(13000)
+      const errors=[]
+      p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+      p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+      const press=s=>hasTouch?p.tap(s):p.click(s)
+      if(canvas)await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(type,...args){
+          return type.startsWith('webgl')?null:get.call(this,type,...args)
+        }
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#settings')
+      await press('[aria-controls=optionsSkills]')
+      await press('[name=holdSkillInfo]')
+      await press('.settings .gold')
+      await press('#play')
+      await press('.roster button:has-text("Cai Yan")')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.time=90
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          Object.assign(this.player,{x:50,y:50,ranks:[1,1,1],level:4,magic:100})
+          window.ally=Object.assign(this.heroes[1],{x:53,y:50,hp:1200,max:4000,wounded:94,vanguardAt:95})
+          window.step=n=>{for(let i=0;i<n;i++)tick.call(this,1/30)}
+        }
+        const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText
+        proto.clearRect=function(...args){
+          if(this.canvas.id==='overlay')window.marks=[]
+          return clear.apply(this,args)
+        }
+        proto.fillText=function(text,x,y,...args){
+          if(this.canvas.id==='overlay'&&this.textBaseline==='middle'&&
+            ['#97ffea','#ffe09c'].includes(this.fillStyle)&&text.startsWith('+'))
+            marks.push({text,x,y,width:this.measureText(text).width+10})
+          return fill.call(this,text,x,y,...args)
+        }
+      })
+      await press('.confirm button')
+      await p.waitForFunction(()=>window.game?.player)
+      for(const [slot,text] of [[0,'+40'],[2,'+68']]){
+        const {down,up}=await skillGesture(p,p.locator('.spell.s'+slot),hasTouch)
+        await down()
+        await p.waitForFunction(text=>window.marks?.some(m=>m.text===text),text)
+        const portrait='#allies .teammate:first-child'
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),slot?'Tune':'Hymn')
+        assert.equal(await p.textContent(portrait+' .allyGain'),text)
+        assert.match(await p.getAttribute(portrait,'aria-description'),/HP on first pulse/)
+        const mark=await p.evaluate(()=>marks[0])
+        assert.ok(mark.x>mark.width/2&&mark.x<width-mark.width/2&&mark.y>9&&mark.y<height-9)
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/song-'+slot+'-'+width+'.jpg'})
+        await p.evaluate(()=>ally.x=56)
+        await p.waitForFunction(()=>!marks.length)
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
+        assert.equal(await p.getAttribute(portrait,'aria-description'),null)
+        await p.evaluate(()=>ally.x=53)
+        await p.waitForFunction(()=>marks.length===1)
+        await up()
+        await p.evaluate(()=>step(1))
+        await p.waitForFunction(()=>!marks.length)
+        assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
+        assert.equal(await p.evaluate(()=>game.player.healing),slot?107.5:40)
+        await p.waitForFunction(s=>parseFloat(document.querySelector(s).style.getPropertyValue('--ally-heal-fill'))>0,portrait)
+      }
+      // Play the receiving side in a fresh match. Draft Cai Yan in
+      // the allied roaming slot before the models and clips are loaded.
+      await p.route('**/heroes.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('  return pool\n}',
+          '  return pool.sort((a,b)=>Number(b.id===184)-Number(a.id===184))\n}')
+        await route.fulfill({response,body})
+      })
+      await p.reload()
+      await press('#play')
+      await press('.roster button:has-text("Hou Yi")')
+      await p.evaluate(async()=>{
+        const {Match}=await import('./game.js'),tick=Match.prototype.tick
+        Match.prototype.tick=function(){
+          if(window.game)return
+          window.game=this
+          this.time=90
+          this.bot=this.defend=()=>{}
+          this.wave=Infinity
+          Object.assign(this.player,{x:50,y:50,hp:900})
+          window.ally=this.heroes.find(h=>h.team===this.player.team&&h.hero.id===184)
+          Object.assign(ally,{x:53,y:50,magic:100,ranks:[1,1,1],mana:500})
+          if(!this.cast(ally,0)||!this.cast(ally,2))throw Error('No songs')
+          tick.call(this,1/30)
+        }
+      })
+      await press('.confirm button')
+      const badge='#buffs [data-effect=allySong]'
+      await p.waitForSelector(badge)
+      assert.match(await p.getAttribute(badge,'aria-label'),/Hymn ×5.*Tune ×9/)
+      assert.equal(await p.getAttribute(badge,'data-timer'),'×14')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/song-ally-'+width+'.jpg'})
+      await p.evaluate(()=>ally.x=54.5)
+      await p.waitForFunction(s=>document.querySelector(s)?.textContent==='Tune ×9',badge)
+      await p.evaluate(()=>ally.x=56)
+      await p.waitForSelector(badge,{state:'detached'})
+      // Bring another injured ally into both circles. Each Tune pulse
+      // should move to the ally with the lower HP fraction.
+      await p.evaluate(()=>{
+        ally.x=53
+        const other=game.heroes.find(h=>h.team===ally.team&&h!==ally&&h!==game.player)
+        Object.assign(other,{x:50,y:51,max:game.player.max,hp:game.player.hp-50})
+      })
+      await p.waitForFunction(s=>document.querySelector(s)?.dataset.timer==='×9',badge)
+      assert.match(await p.getAttribute(badge,'aria-label'),/Hymn ×5.*Tune ×4/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/song-split-'+width+'.jpg'})
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const stats=await p.innerText('.pauseMenu dl')
+      assert.match(stats,/Hymn on you ×5\s+400 HP expected/)
+      assert.match(stats,/Tune on you ×4\s+540 HP expected/)
+      assert.deepEqual(errors,[])
+      console.log(width,height,'Hymn and Tune predictions, healing and remaining pulses passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

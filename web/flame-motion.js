@@ -1,0 +1,102 @@
+import {firePath,fireDistance,fireLanes,fireFocus,cinderPath} from './angela-path.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {stridePaths} from './stride.js'
+import {dist} from './kits.js'
+
+// The first sweep includes the nose at release even before the first
+// full movement tick. The last sweep may be a fraction of a tick.
+export function flameMotion(g,u,slot,hidden,draw){
+  if(!g.settings?.leadAim)return
+  const path=slot?cinderPath:firePath
+  const wait=draw?draw.release-g.time:path.release
+  const steps=[]
+  let before=0
+  for(let n=Math.max(1,Math.ceil(wait*tickRate-1e-8));;n++){
+    const age=Math.max(0,n/tickRate-wait)
+    const d=Math.min(path.distance,slot?age*path.speed:fireDistance(age))
+    steps.push({n,at:advanceTime(g.time,n/tickRate),lo:before,hi:d+path.front})
+    if(d>=path.distance-1e-7)break
+    before=d
+  }
+  const range=path.distance+path.front+(slot?path.radius+path.duration*path.drift:
+    Math.hypot(path.forward,Math.max(...path.offsets)))+path.width
+  const paths=stridePaths(g,u,draw?.from??u,steps,range,e=>!slot&&!e.hero||hidden(e))
+  if(paths)return {paths,steps,path}
+}
+
+// Compare both rays against the same blockers. Bias toward a possible
+// stop only when the moving hero keeps every predicted direct hit.
+function directHits(motion,u,target,v){
+  if(motion.path===cinderPath)
+    return Number(flameIntercept(motion,{x:u.x,y:u.y,v,width:cinderPath.width})?.target===target)
+  let count=0
+  for(const lane of fireLanes(u,v,fireFocus(v)))
+    if(flameIntercept(motion,lane)?.target===target)count++
+  return count
+}
+
+// Flash advances the launch position along the chosen ray. The target
+// still moves for only the remaining windup plus the shorter flight.
+export function flameHeadings(motion,u,target,aim,advance=0){
+  const points=motion?.paths.find(p=>p.e===target)?.points
+  if(!points)return
+  const {steps,path}=motion
+  for(const [i,p] of points.entries()){
+    const distance=dist(u,p)
+    if(distance>advance+path.forward+steps[i].hi)continue
+    if(distance<1e-8||distance<advance+path.forward)return
+    const lateral=Math.abs((p.x-u.x)*aim.y-(p.y-u.y)*aim.x)
+    // Reserve a third of the half-width for late steps and the fan's
+    // outer lanes. The exact sweep below also checks a close crossing.
+    const k=lateral?Math.min(.5,path.width*2/3/lateral):.5
+    const x=p.x-u.x+(target.x-p.x)*k,y=p.y-u.y+(target.y-p.y)*k
+    const length=Math.hypot(x,y)
+    const split=length>1e-8?{x:x/length,y:y/length,distance:length}:aim
+    const full={x:(p.x-u.x)/distance,y:(p.y-u.y)/distance,distance}
+    return [split,full]
+  }
+}
+
+export function flameLead(motion,u,target,aim){
+  const choices=flameHeadings(motion,u,target,aim)
+  if(!choices)return aim
+  const [split,full]=choices
+  const hits=directHits(motion,u,target,split)
+  if(hits===(motion.path.offsets?.length??1))return split
+  return directHits(motion,u,target,full)>hits?full:split
+}
+
+// The closest body wins only within the same sweep. A later sidestep
+// behind an earlier blocker cannot change who stopped the projectile.
+export function flameIntercept(motion,p){
+  const {steps,paths}=motion
+  for(const [i,{lo,hi,at}] of steps.entries()){
+    let first
+    for(const {e,points} of paths){
+      const point=points?.[i]??e
+      const x=point.x-p.x,y=point.y-p.y,d=x*p.v.x+y*p.v.y
+      if(d<lo||d>hi+1e-8||Math.abs(x*p.v.y-y*p.v.x)>p.width+1e-8||first&&first.reach<=d)continue
+      first={target:e,reach:d,at,lo,point,index:i}
+    }
+    if(first)return first
+  }
+}
+
+// A manual ray that covers the runner now may pass behind them. Keep
+// the miss marker near the time the center lane reaches their row.
+export function markFlamePaths(motion,u,v,positions,mark){
+  if(!motion)return
+  const {steps,paths,path}=motion
+  for(const {e,points} of paths){
+    if(!points||!e.hero)continue
+    if(positions.has(e)){
+      mark(e,positions.get(e),true)
+      continue
+    }
+    const x=e.x-u.x,y=e.y-u.y,d=x*v.x+y*v.y-path.forward
+    if(d<0||d>path.distance+path.front||Math.abs(x*v.y-y*v.x)>path.width)continue
+    const i=steps.findIndex((step,j)=>
+      (points[j].x-u.x)*v.x+(points[j].y-u.y)*v.y<=step.hi+path.forward)
+    mark(e,points.at(i),false)
+  }
+}

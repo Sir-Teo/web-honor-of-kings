@@ -15,6 +15,7 @@ export function stormMaterial(group,geometry,{stormEffect:effect,stormMaps}){
   const colors=new Uint8Array(effect.alpha.length*4).fill(255)
   effect.alpha.forEach((value,i)=>colors[4*i+3]=value)
   geometry.setAttribute('color',new T.BufferAttribute(colors,4,true))
+  if(!flame)group.stormGlow=true
   if(flame){
     // Use the flame's transparency and the noise's green channel together.
     // The two textures move independently in the dragon's local UV space.

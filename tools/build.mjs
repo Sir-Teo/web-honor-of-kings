@@ -51,11 +51,11 @@ export function chunkGraph(outputs,entry){
   return [...files]
 }
 
-function esbuild(args,input){
+function esbuild(args){
   const command=process.env.ESBUILD||'npx'
   const prefix=process.env.ESBUILD?[]:['--yes','esbuild@0.28.2']
   const {status,stdout,stderr,error}=spawnSync(command,[...prefix,...args],
-    {cwd:web,input,encoding:'utf8',maxBuffer:64*1024*1024,shell:process.platform==='win32'})
+    {cwd:web,encoding:'utf8',maxBuffer:64*1024*1024,shell:process.platform==='win32'})
   if(status!==0)throw Error('esbuild failed\n'+(error?.message||stderr))
   return stdout
 }
@@ -84,8 +84,12 @@ export function build(out){
 
   let html=readFileSync(join(web,'index.html'),'utf8')
   const sheets=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)">\n/g)]
-  const css=esbuild(['--loader=css','--minify','--log-level=error'],
-    sheets.map(([,file])=>readFileSync(join(web,file),'utf8')).join('\n'))
+  // Large stdin writes through the esbuild CLI wrapper can stall spawnSync on macOS.
+  const source=resolve(out,'styles-source.css')
+  writeFileSync(source,sheets.map(([,file])=>readFileSync(join(web,file),'utf8')).join('\n'))
+  let css
+  try{css=esbuild([source,'--minify','--log-level=error'])}
+  finally{rmSync(source,{force:true})}
   const style='style-'+hash(css)+'.css'
   writeFileSync(join(out,style),css)
   const head=[`<link rel="stylesheet" href="${style}">`,

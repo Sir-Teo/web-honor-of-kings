@@ -11,6 +11,7 @@ Choose **Start Battle**, pick a hero and follow your minions down a lane. Break 
 | Action | Touch | Default keyboard and mouse |
 | --- | --- | --- |
 | Move | Drag the left joystick | WASD or right-click the ground |
+| Plan a route | Tap + → Route | M → Route |
 | Attack | Hold Attack | Hold Space or the left mouse button |
 | Aim a skill | Drag a skill, then release | Hold Q, E or R, aim and release |
 | Cancel aim | Release over Cancel | Right-click |
@@ -18,6 +19,8 @@ Choose **Start Battle**, pick a hero and follow your minions down a lane. Break 
 | Scout | Drag the minimap or swipe the field | Middle-drag or Alt + drag |
 
 Open **How to play** in the lobby for your saved bindings. See [mobile controls](docs/controls.md#multitouch-and-rotation), [key bindings](docs/controls.md#keyboard-and-mouse), [hero abilities](docs/heroes.md), [equipment](docs/equipment.md) or [map objectives](docs/map.md).
+
+To watch a matchup, open **Start Battle**, set up the teams and choose **Watch 5v5** or press **W**. Ten bots play your draft. [Follow any hero, watch fights automatically or inspect one frame at a time.](docs/setup.md#watch-5v5)
 
 ## Run locally
 

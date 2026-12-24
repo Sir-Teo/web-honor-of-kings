@@ -1,0 +1,280 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {piercingDanger} from '../web/piercing-danger.js'
+import {evadeProjectile} from '../web/bot-combat.js'
+import {inSight} from '../web/vision.js'
+import {incomingHits} from '../web/team-aid.js'
+import {clearLine} from '../web/nav.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0},dt=1/30
+
+function scene(id,distance=8,side=0){
+  const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(id))
+  const [u,a]=g.heroes
+  Object.assign(a,{x:50-distance,y:50-side,revealed:30})
+  Object.assign(u,{x:50,y:50})
+  // The mid tower would otherwise reveal the launch across the river.
+  for(const d of g.defenses)if(!d.team&&d.kind==='tower')d.hp=0
+  g.bot=g.defend=()=>{}
+  assert.ok(g.cast(a,0,east))
+  function step(n=1){while(n-->0)g.tick(dt)}
+  return {g,u,a,step,warning:()=>piercingDanger(g,u)}
+}
+
+for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
+  const name=hero(id).skills[0][0]
+  test(name+' is private until visible and clears on the one actual contact',()=>{
+    const {g,u,step,warning}=scene(id)
+    const taken=u.taken
+    for(let i=0;i<first;i++){
+      assert.ok(!warning(),i)
+      step()
+    }
+    for(let i=first;i<end;i++){
+      const seed=g.seed
+      const {hits,exit}=warning()
+      assert.equal(hits.length,1)
+      assert.equal(hits[0].f.oak,id===174)
+      assert.equal(hits[0].at,end/30)
+      assert.equal(hits[0].at,incomingHits(g,u)[0].at)
+      assert.ok(!exit)
+      assert.equal(g.seed,seed)
+      assert.equal(u.taken,taken)
+      step()
+    }
+    assert.ok(u.taken>taken)
+    assert.ok(!warning())
+    step(3)
+    assert.ok(!warning())
+  })
+
+  test(name+' gives an exit only while an actual walk can still clear the side',()=>{
+    const {g,u,step,warning}=scene(id,8,side)
+    step(first)
+    const {exit,hits}=warning()
+    assert.ok(exit&&!exit.partial&&exit.y>.9)
+    assert.ok(clearLine(u,{x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d}))
+    u.stun=hits[0].at-dt
+    assert.ok(!warning().exit)
+    u.stun=0
+    u.swingMotion={melee:true,start:u.attackAt,action:u.action,contact:hits[0].at}
+    assert.ok(!warning().exit)
+    u.swingMotion=null
+    u.teleport={}
+    assert.ok(!warning().exit)
+    u.teleport=null
+    g.input.move=exit
+    const before=u.taken
+    step(end-first-1)
+    assert.ok(!warning())
+    g.input.move={x:0,y:0}
+    step(14)
+    assert.equal(u.taken,before)
+  })
+
+  test(name+' uses team sight of the projectile without revealing or sampling the caster',()=>{
+    const {g,u,a,step,warning}=scene(id)
+    step(first)
+    a.hiddenUntil=10
+    a.revealed=0
+    assert.ok(g.concealed(a,u.team))
+    assert.equal(warning().hits[0].at,end/30)
+    assert.ok(!incomingHits(g,u))
+    for(const [obj,key,value] of [[g.settings,'shotWarnings',false],[g,'replay',true],[g,'winner',1],
+      [u,'hp',0],[u,'teleportGuards',1],[u,'invulnerable',3],[u,'untargetableUntil',3],
+      [u,'shroud',3],[u,'recall',end/30-.001],[a,'retired',true],[a,'team',u.team]]){
+      const saved=obj[key]
+      obj[key]=value
+      assert.equal(warning(),undefined,key)
+      obj[key]=saved
+    }
+    g.practice.guard.add(u)
+    assert.ok(!warning())
+    g.practice.guard.delete(u)
+    u.recall=end/30
+    assert.ok(warning())
+    u.recall=0
+    u.immune=3
+    assert.equal(!!warning(),id===109)
+    u.immune=0
+    assert.ok(g.cast(u,0))
+    assert.ok(!warning())
+    step(end-first+7)
+    assert.ok(!warning())
+    assert.ok(u.shield>0)
+    assert.equal(u.hp,u.max)
+  })
+}
+
+test('an unseen Oak Bolt appears on entering sight and loses its forecast outside the strike box',()=>{
+  const {g,u,step,warning}=scene(174,16)
+  step(22)
+  const bolt=g.oakBolts[0]
+  assert.ok(bolt.flyAt<=g.time&&!inSight(g,bolt,u.team,u))
+  assert.ok(!warning())
+  g.scout(u,bolt,3,1)
+  assert.ok(warning())
+  g.scouts=[]
+  assert.ok(!warning())
+  step(3)
+  assert.ok(warning())
+  u.x+=.001
+  assert.ok(!warning())
+  u.x-=.001
+  u.y+=1.001
+  assert.ok(!warning())
+})
+
+test('leaving through the far end works when neither sideline is reachable',()=>{
+  for(const [id,d,first] of [[109,10.8,11],[174,15.9,25]]){
+    const {g,u,step,warning}=scene(id,d)
+    step(first)
+    const {exit}=warning()
+    assert.ok(exit&&exit.x>0)
+    const before=u.taken
+    g.input.move=exit
+    step(4)
+    g.input.move={x:0,y:0}
+    assert.ok(!warning())
+    step(20)
+    assert.equal(u.taken,before)
+  }
+})
+
+test('the last active Soul Impact tick can still catch a hero entering the stationary box',()=>{
+  const {u,step,warning}=scene(109,11,2.26)
+  step(27)
+  assert.ok(!warning())
+  u.y-=.02
+  const {hits,exit}=warning()
+  assert.equal(hits[0].at,28/30)
+  assert.ok(!exit)
+  step()
+  assert.ok(u.hp<u.max)
+  assert.ok(!warning())
+})
+
+test('a tower ring or visible second warning can close the only safe flank',()=>{
+  const {g,u,step,warning}=scene(109,8,1.8)
+  step(11)
+  assert.ok(warning().exit)
+  const circle={x:u.x,y:u.y+2.15,radius:2,team:1}
+  g.warnings.push(circle)
+  assert.ok(!warning().exit)
+  g.warnings=[]
+  const tower=g.defenses.find(d=>d.team===1&&d.kind==='tower')
+  Object.assign(tower,circle,{range:2})
+  assert.ok(!warning().exit)
+  tower.stun=g.time+2
+  assert.ok(warning().exit)
+})
+
+test('two crossing projectiles share one route and consume Shroud in impact order',()=>{
+  const {g,u,step,warning}=scene(174,12,.74)
+  const mage=g.makeHero(hero(109),1,1)
+  Object.assign(mage,{x:48.06,y:41.6,puppet:true,ranks:[1,1,1]})
+  g.heroes.push(mage)
+  g.units.push(mage)
+  step(11)
+  assert.ok(g.cast(mage,0,{x:0,y:1}))
+  step(11)
+  const {hits,exit}=warning()
+  assert.equal(hits.length,2)
+  assert.ok(hits[0].at<=hits[1].at)
+  assert.ok(exit&&!exit.partial&&exit.x>0&&exit.y>0)
+  u.shroud=hits[0].at+.01
+  assert.ok(!warning())
+  u.shroud=0
+  const taken=u.taken
+  g.input.move=exit
+  step(15)
+  assert.equal(u.taken,taken)
+})
+
+test('bot reaction waits for sight, ignores the local preference and respects a blocked hit',()=>{
+  const {g,u,step}=scene(174,16,.8)
+  g.settings.shotWarnings=false
+  step(22)
+  const bolt=g.oakBolts[0]
+  g.scout(u,bolt,3,1)
+  const evade=()=>evadeProjectile(g,u,dt)
+  assert.ok(!evade())
+  step()
+  g.scouts=[]
+  assert.ok(!evade())
+  step(2)
+  for(let i=0;i<5;i++){assert.ok(!evade());step()}
+  u.shroud=4
+  assert.ok(!evade())
+  u.shroud=0
+  assert.ok(evade())
+  assert.ok(u.y>50)
+})
+
+test('a near miss beside the only open flank rules out an otherwise safe sidestep',()=>{
+  const {g,u,step,warning}=scene(174,12,-1.1)
+  const mage=g.makeHero(hero(109),1,1)
+  Object.assign(mage,{x:42,y:48.1,puppet:true,ranks:[1,1,1]})
+  g.heroes.push(mage)
+  g.units.push(mage)
+  step(11)
+  assert.ok(g.cast(mage,0,east))
+  step(11)
+  assert.equal(warning().hits.length,1)
+  assert.ok(!warning().exit)
+  g.oakBolts.length=0
+  assert.ok(warning().exit)
+})
+
+test('an amber route can evade the second projectile when the first is unavoidable',()=>{
+  const {g,u,step,warning}=scene(174,5.5)
+  const mage=g.makeHero(hero(109),1,1)
+  Object.assign(mage,{x:42,y:48.1,puppet:true,ranks:[1,1,1]})
+  g.heroes.push(mage)
+  g.units.push(mage)
+  step(11)
+  assert.ok(g.cast(mage,0,east))
+  step(11)
+  const {exit,hits}=warning()
+  assert.equal(hits.length,2)
+  assert.ok(hits[0].f.oak)
+  assert.ok(exit?.partial)
+  g.input.move=exit
+  step(4)
+  const taken=u.taken
+  assert.ok(taken>0)
+  step(12)
+  assert.equal(u.taken,taken)
+  assert.ok(!u.stacksMagic)
+})
+
+test('point-blank launches resolve without an advance warning or a stale hit',()=>{
+  for(const [id,start] of [[109,11],[174,22]]){
+    const {u,step,warning}=scene(id,2.5)
+    for(let i=0;i<start;i++){
+      assert.ok(!warning())
+      assert.equal(u.hp,u.max)
+      step()
+    }
+    assert.ok(u.hp<u.max)
+    assert.ok(!warning())
+  }
+})
+
+test('a bot requires clearance beyond the edge before spending the last two steps on a dodge',()=>{
+  const {g,u,step}=scene(174,10.1,.8)
+  u.speed=4.4
+  step(22)
+  for(let i=0;i<5;i++){assert.ok(!evadeProjectile(g,u,dt));step()}
+  // Two steps cover 0.293 units. The 0.2 gap can be crossed but
+  // leaves less than the margin used for other projectile dodges.
+  const before=u.y
+  assert.ok(!evadeProjectile(g,u,dt))
+  assert.equal(u.y,before)
+  u.speed=7
+  assert.ok(evadeProjectile(g,u,dt))
+  assert.ok(u.y>before)
+})

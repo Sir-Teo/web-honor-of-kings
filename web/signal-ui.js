@@ -1,3 +1,4 @@
+import {mapRoutes} from './map-route.js'
 import {holdControl,releaseControl} from './touch-layout.js'
 import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,signalChoices,reports} from './signals.js'
@@ -10,7 +11,7 @@ function locationOn(el,x,y,b=el.getBoundingClientRect()){
     return {x:100*(x-b.left)/b.width,y:100*(y-b.top)/b.height}
 }
 
-export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
+export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindCommand,beforeRoute){
   const mini=root.querySelector('#mini')
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
@@ -26,7 +27,9 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
       <small></small>
     </aside>
     <section id="signalMap" hidden>
-      <header>Team signals <span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
+      <nav aria-label="Map controls"><button data-map-tab="signals" aria-pressed="true">Team signals</button>
+        <button data-map-tab="route" aria-pressed="false">Route</button></nav>
+      <header><span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
       <div>${signalChoices.map(([type,name,key])=>`<button data-call="${type}">
         <img src="${commandArt(type)}" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
@@ -39,6 +42,15 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
   let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
   let pointer,drag,selected,hover
+  const routes=mapRoutes(panel,g,view.mapOrders,bindCommand,beforeRoute,close,locationOn)
+  for(const tab of panel.querySelectorAll('[data-map-tab]'))bindCommand(tab,()=>{
+    if(panel.hidden||drag!=null)return
+    hover=null
+    choose('auto')
+    routes.mode(tab.dataset.mapTab==='route')
+    if(!routes.active)preview(hint,null,instruction)
+    draw()
+  })
   function choose(type){
     selected=type
     for(const button of buttons)button.setAttribute('aria-pressed',button.dataset.call===type)
@@ -48,6 +60,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
     resetDirect()
     hover=null
     panel.hidden=true
+    routes.mode(false)
     drag=null
   }
   function preview(el,point,fallback){
@@ -65,7 +78,10 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
   }
   function syncMap(){
     if(!target.hidden)targetPen.drawImage(mini,0,0,board.width,board.height)
-    if(!panel.hidden)pen.drawImage(mini,0,0,map.width,map.height)
+    if(!panel.hidden){
+      pen.drawImage(mini,0,0,map.width,map.height)
+      routes.render(pen)
+    }
   }
   function draw(){
     const cooling=signalCooling(g)
@@ -79,7 +95,8 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
     }
     if(panel.hidden)return
     const count=g.input.order?.queue?.length||0
-    routeHint.hidden=!count
+    routeHint.hidden=routes.active||!count
+    if(routes.active)return
     if(count){
       const text=count+' queued · Backspace to undo'
       if(routeHint.textContent!==text)routeHint.textContent=text
@@ -276,17 +293,23 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
   panel.querySelector('header button').onclick=close
   panel.onpointerdown=e=>{if(e.target===panel||e.button===2)close()}
   map.onpointermove=e=>{
-    if(e.pointerType==='mouse')hover=locationOn(map,e.clientX,e.clientY)
+    if(!routes.active&&e.pointerType==='mouse')hover=locationOn(map,e.clientX,e.clientY)
   }
   map.onpointerleave=()=>hover=null
   map.onpointerdown=e=>{
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)
+    if(routes.active){
+      e.stopPropagation()
+      if(point)routes.rightClick(e,point)
+      return
+    }
     if(point)walkMap(point,e)
     // Keep the larger map open while adding more stops.
     if(e.shiftKey)e.stopPropagation()
   }
   map.onclick=e=>{
+    if(panel.hidden||routes.active||routes.ownsClick)return
     const point=locationOn(map,e.clientX,e.clientY)
     if(point)send(selected,point)
   }
@@ -322,7 +345,10 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout){
         return false
       }
       if(k==='escape')close()
-      if(command)choose(command[0])
+      if(command){
+        routes.mode(false)
+        choose(command[0])
+      }
       return true
     }
     if(!command)return false

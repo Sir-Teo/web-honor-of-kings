@@ -18,8 +18,9 @@ async function main(){
       })
       await p.route('**/replay-stage.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('view.render()',`view.render()
+        const body=(await response.text()).replace('return game.heroes',`
           window.frame={id:game.input.spectator.hero.id,time:game.time,center:view.cameraCenter(),minions:game.units.filter(u=>u.skin).length}
+          $&
         `).replace('view.dispose()','view.dispose();window.disposed=true')
         await route.fulfill({response,body})
       })

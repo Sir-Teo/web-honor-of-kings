@@ -1,7 +1,9 @@
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
+import {linked} from './starburst.js'
+import {pursuer} from './team-aid.js'
 import {hymnRadius,tuneRadius} from './song-timing.js'
-import {routeLength} from './nav.js'
+import {routeLength,clearLine} from './nav.js'
 import {springDistance,springWait} from './fountain.js'
 import {recallDuration} from './recall.js'
 import {firstWave,marchSpeed,riverArrival,vanguardSpeed,waveInterval} from './waves.js'
@@ -34,6 +36,41 @@ export function laneRally(g,u,v){
   // Returning u means hold position until a target or escort arrives.
   if(dist(u,center)>laneShareRadius*.5)return center
   if(!v||v.hero)return u
+}
+
+// Regroup on a reinforced wave before it reaches the crystal. An idle
+// laner may have a shorter walk across lanes than back to its own wave.
+// Let the regular siege order take over once cover reaches the ring.
+export function breachRally(g,u){
+  if(g.practice||u.hero.lane==='Jungle'||u.retreat||u.recall||u.hp<u.max*.55||
+    u.heroCombat>g.time-3||opponentLevel(g,u)==='Easy'||g.bases[u.team].underAttackUntil>g.time)return
+  const base=g.bases[1-u.team]
+  if(!base.hp||progress(u.team,u)<=0||dist(u,base)<=base.range+1||g.locked(base))return
+  let goal,eta,best=Infinity
+  for(const m of g.units){
+    if(m.team!==u.team||m.kind!=='minion'||!m.hp||m.flight||!m.speed||!m.super&&!m.vanguard)continue
+    const gap=dist(m,base)-base.range
+    if(gap<0||gap>8*m.speed||dist(u,m)>36)continue
+    if(g.defenses.some(d=>d.team===base.team&&d.kind==='tower'&&d.lane===m.lane&&d.hp))continue
+    const escort=g.units.some(a=>a!==m&&a.team===u.team&&a.hp&&dist(a,m)<=10&&
+      (a.kind==='minion'&&!a.flight&&a.lane===m.lane||a.hero&&a!==u&&!a.retreat&&!a.recall))
+    if(!escort)continue
+    // Compare times to the firing line. A wave moving toward a laner
+    // will meet it sooner than a walk to the troop's current position.
+    eta??=(routeLength(u,base)-base.range)/speedToward(g,u,base)
+    const wave=gap/m.speed
+    if(eta>wave+3)continue
+    const score=wave+dist(u,m)/speedToward(g,u,m)
+    if(score<best){best=score;goal=m}
+  }
+  // Meet the wave ahead of its current position without cutting
+  // through terrain or crossing the crystal boundary before cover.
+  if(!goal?.moving)return goal
+  const ahead=Math.min(dist(goal,base)-base.range-1,goal.speed*2,dist(u,goal))
+  if(ahead<=0)return goal
+  const point={x:goal.x+goal.face.x*ahead,y:goal.y+goal.face.y*ahead}
+  if(dist(point,base)<dist(goal,base)&&clearLine(goal,point))return point
+  return goal
 }
 
 // A breached lane needs an escort before the short-range crystal order
@@ -97,12 +134,19 @@ function farmPartner(g,u){
 // Even a fleeing marksman can be protected. Respect focus calls and
 // require team vision before comparing enemy positions.
 export function peelTarget(g,u,v){
+  if(v?.hero&&focusBonus(g,u,v))return
+  // Starburst can pick any role. Protect that teammate from a visible
+  // pursuer even when a closer minion would win the normal target scan.
+  if(u.link&&linked(u)&&!g.practice&&!u.retreat&&!u.recall&&opponentLevel(g,u)!=='Easy'){
+    const attacker=pursuer(g,u.link.ally)
+    if(attacker&&targetable(attacker,g.time)&&dist(u,attacker)<=14&&g.canPressure(u,attacker))return attacker
+  }
   const h=farmPartner(g,u)
-  if(!h||!(h.heroCombat>g.time-3)||dist(u,h)>14||v?.hero&&focusBonus(g,u,v))return
+  if(!h||!(h.heroCombat>g.time-3)||dist(u,h)>14)return
   let closest=5,target
   for(const e of g.heroes){
-    if(e.team===u.team||!targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time||
-      g.concealed(e,u.team))continue
+    if(e.team===u.team||!targetable(e,g.time)||
+      g.concealed(e,u.team)||!g.canPressure(u,e))continue
     const d=dist(e,h)
     if(d<closest&&dist(u,e)<=14){closest=d;target=e}
   }

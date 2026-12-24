@@ -1,0 +1,206 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {heroes} from '../web/heroes.js'
+import {Match} from '../web/game.js'
+import {earwormChain,earwormTarget} from '../web/cai-yan.js'
+import {noteGuide} from '../web/note-guide.js'
+import {bounceLimit,bounceRadius,chainLifetime,repeatLimit} from '../web/song-timing.js'
+import {combatAim} from '../web/bot-combat.js'
+import {requestSkill,advanceSkill} from '../web/skill-buffer.js'
+
+const east={x:1,y:0}
+function setup(){
+  const g=new Match(heroes.find(h=>h.id===184),{target:'absolute',groupAim:true,portraits:true})
+  g.bot=g.defend=()=>{}
+  g.time=50
+  g.wave=Infinity
+  const p=Object.assign(g.player,{x:41,y:50,ranks:[1,1,1],level:4})
+  const a=Object.assign(g.heroes[5],{x:51,y:50,hp:6000,max:10000,exposed:100})
+  const b=Object.assign(g.heroes[6],{x:48,y:54,hp:9000,max:10000,exposed:100})
+  const add=(x,y=50)=>g.add(1,'minion',{x,y},6000,0,0)
+  const front=add(44),back=add(45)
+  const trace=(aim=east)=>earwormChain(g,p,aim)
+  const tap=()=>g.resolveCast(p,1).v
+  function fire(aim){
+    const contacts=[],effect=g.effect.bind(g)
+    g.effect=(kind,u,...args)=>{
+      const fx=effect(kind,u,...args)
+      if(kind==='earworm')contacts.push({target:u,fx})
+      return fx
+    }
+    const start=g.time
+    assert.ok(g.cast(p,1,aim))
+    for(let i=0;i<185;i++)g.tick(1/30)
+    return contacts.map(({target,fx})=>({target,at:fx.start-start}))
+  }
+  return {g,p,a,b,front,back,add,trace,tap,fire}
+}
+
+test('the six preview visits match stationary impacts and exact contact times, including repeat pairs',()=>{
+  const {a,b,front,back,trace,fire}=setup()
+  const path=trace()
+  assert.equal(path.length,bounceLimit)
+  const order=[front,back,front,back,b,a]
+  const {links,marks}=noteGuide(path)
+  assert.equal(links.length,3)
+  assert.deepEqual(marks.map(m=>m.steps),[[1,3],[2,4],[5],[6]])
+  assert.ok(marks.every(m=>m.steps.length<=repeatLimit))
+  const actual=fire(east)
+  assert.equal(actual.length,bounceLimit)
+  for(const [i,entry] of path.entries()){
+    assert.equal(entry.target,order[i])
+    assert.equal(actual[i].target,entry.target)
+    assert.ok(Math.abs(actual[i].at-entry.at)<1e-6)
+  }
+})
+
+test('group aim reaches the same priority hero earlier through a different first target',()=>{
+  const {g,p,a,b,trace,tap,fire}=setup()
+  const aim=tap()
+  assert.equal(g.resolveCast(p,1).target,a)
+  assert.equal(earwormTarget(g,p,aim),b)
+  assert.ok(trace(aim)[1].at<trace()[5].at)
+  const actual=fire()
+  assert.equal(actual[0].target,b)
+  assert.equal(actual[1].target,a)
+})
+
+test('manual drags, portrait choices, target locks, nearest minion and disabled assistance stay exact',()=>{
+  const {g,p,a,front,tap}=setup()
+  g.settings.groupAim=false
+  assert.equal(tap().y,0)
+  g.settings.groupAim=true
+  assert.equal(g.resolveCast(p,1,east).v,east)
+  assert.equal(g.resolveCast(p,1,null,a).v.y,0)
+  g.lockHero(a)
+  assert.equal(tap().y,0)
+  g.input.lock=null
+  g.settings.target='near'
+  assert.equal(g.resolveCast(p,1).target,front)
+  assert.equal(tap().y,0)
+  assert.equal(g.notes.length,0)
+})
+
+test('a clear shot stays centered, and a partial obstruction can be cleared inside the real contact box',()=>{
+  const {g,p,a,b,front,back,tap,trace,fire}=setup()
+  b.hp=front.hp=0
+  back.y=53
+  assert.equal(tap().y,0)
+  back.y=51.1
+  assert.equal(trace()[0].target,back)
+  const aim=tap()
+  assert.ok(aim.y<0)
+  assert.equal(earwormTarget(g,p,aim),a)
+  assert.equal(fire()[0].target,a)
+})
+
+test('fog removes every predicted leg through that unit without changing real collisions',()=>{
+  const {g,p,a,b,trace,tap,fire}=setup()
+  b.hiddenUntil=100
+  assert.equal(tap().y,0)
+  const path=trace()
+  assert.ok(!path.some(c=>c.target===b))
+  assert.equal(path[4].target,a)
+  assert.equal(g.notes.length,0)
+  assert.equal(p.cd[1],0)
+  const actual=fire(east)
+  assert.equal(actual[4].target,b)
+})
+
+test('the guide stops at an active shroud and never consumes the block or starts a throw',()=>{
+  const {g,front,trace,fire}=setup()
+  front.shroud=55
+  front.ranks=[1,1,1]
+  const path=trace()
+  assert.equal(path.length,1)
+  assert.equal(path[0].blocked,true)
+  assert.equal(front.shroud,55)
+  assert.equal(g.notes.length,0)
+  assert.equal(fire(east).length,0)
+  assert.equal(front.shroud,0)
+})
+
+test('six-unit boundary, time limit and ties use the same rules as live notes',()=>{
+  const {g,p,a,b,front,back,add,trace}=setup()
+  a.hp=b.hp=back.hp=0
+  const one=add(front.x+bounceRadius),two=add(one.x,one.y+bounceRadius)
+  add(front.x,front.y+bounceRadius)
+  const far=add(front.x-bounceRadius-.01)
+  g.concealed=()=>false
+  const path=trace()
+  assert.equal(path[1].target,one)
+  assert.equal(path[4].target,two)
+  assert.ok(path.at(-1).at-path[0].at<=chainLifetime)
+  assert.equal(path.length,5)
+  assert.ok(!path.some(c=>c.target===far))
+  assert.deepEqual(earwormChain(g,p,{x:0,y:-1}),[])
+})
+
+test('buffered taps recheck visibility on release, while bot aim preserves moving leads and Easy difficulty',()=>{
+  const {g,p,a,b}=setup()
+  assert.ok(combatAim(g,p,a,1,10).y>0)
+  a.observed={at:g.time,life:a.life,x:a.x,y:a.y,dx:0,dy:-1,speed:2}
+  assert.ok(combatAim(g,p,a,1,10).y<0)
+  a.observed=null
+  g.player=a
+  g.difficulty='Easy'
+  assert.equal(combatAim(g,p,a,1,10).y,0)
+  g.player=p
+  p.stun=g.time+.1
+  assert.ok(requestSkill(g,1))
+  b.hiddenUntil=100
+  g.time+=.11
+  advanceSkill(g)
+  assert.equal(g.notes[0].dy,0)
+})
+
+test('a lethal opener still bounces but cannot return to the defeated minion',()=>{
+  const {front,back,trace,fire}=setup()
+  front.hp=270
+  const predicted=trace()
+  assert.equal(front.hp,270)
+  assert.equal(predicted[0].target,front)
+  assert.equal(predicted[1].target,back)
+  assert.equal(predicted.filter(c=>c.target===front).length,1)
+  const actual=fire(east)
+  assert.equal(front.hp,0)
+  assert.equal(actual.length,predicted.length)
+  for(const [i,hit] of actual.entries())assert.equal(hit.target,predicted[i].target)
+})
+
+test('a minion surviving the opener can be hit twice even with one HP left',()=>{
+  const {front,trace,fire}=setup()
+  front.hp=271
+  assert.equal(trace().filter(c=>c.target===front).length,2)
+  assert.equal(fire(east).filter(c=>c.target===front).length,2)
+})
+
+test('a visible minion can carry the note to a distant hero without extending the launch box',()=>{
+  const {g,p,a,b,front,back,tap,trace,fire}=setup()
+  front.hp=b.hp=0
+  Object.assign(a,{x:54,revealed:100})
+  Object.assign(back,{x:50,y:52})
+  assert.equal(earwormTarget(g,p,east),undefined)
+  assert.equal(g.resolveCast(p,1).target,a)
+  assert.ok(tap().y>0)
+  const aim=combatAim(g,p,a,1,13)
+  assert.equal(trace(aim)[0].target,back)
+  assert.equal(trace(aim)[1].target,a)
+  assert.equal(fire()[1].target,a)
+})
+
+test('an out-of-range bot holds the cooldown when its only bridge is hidden or beyond jump range',()=>{
+  const {g,p,a,b,front,back}=setup()
+  front.hp=0
+  Object.assign(a,{x:54,revealed:100})
+  Object.assign(b,{x:50,y:53.5,hiddenUntil:100})
+  assert.equal(g.resolveCast(p,1).target,back)
+  assert.equal(combatAim(g,p,a,1,13),null)
+  b.hiddenUntil=0
+  assert.ok(combatAim(g,p,a,1,13))
+  g.settings.groupAim=false
+  assert.equal(g.resolveCast(p,1).target,b)
+  g.player=a
+  g.difficulty='Easy'
+  assert.equal(combatAim(g,p,a,1,13),null)
+})

@@ -1,28 +1,39 @@
+import {commonSkills} from './common.js'
+import {slowKind} from './slow-trail.js'
+import {dewRecorder} from './dew-recording.js'
+import {spiritRecorder} from './spirit-recording.js'
+import {shadowRecorder} from './shadow-recording.js'
 import {lastImpact} from './hurt.js'
 import {recentLosses} from './health-loss.js'
 import {spellRecorder} from './spell-recording.js'
 import {skillTravel,watchSkills} from './skill-recording.js'
 import {shadowThreat} from './shadow-warning.js'
+import {deathSight,visionRecorder} from './vision-recording.js'
+import {frameSight} from './vision.js'
+import {teamHealing} from './recovery.js'
 import {watchBar} from './bar-recording.js'
 import {coinRecorder} from './coin-recording.js'
 import {portalRecorder} from './portal-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
-const shared=['life','max','stun','stunStart','frozen','launchedUntil','launchDuration','petrifiedUntil',
+const shared=['life','max','stun','stunStart','frozen','prisonAt','prisonUntil','launchedUntil','launchDuration','petrifiedUntil',
   'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
   'charmAt','charmEnd','captivated']
-const heroKeys=[...shared,'level','maxMana','resolve','shield','shieldUntil','veil','silence','silenceStart',
-  'immune','indomitable','wounded','imperil','imperilItem','fearUntil','slow','recall',
-  'lightUntil','lightShield','bloodUntil','furyShield','iceUntil','iceBarrier','manaShieldUntil','manaShield',
-  'rescueUntil','rescue','stormUntil','stormShield',
-  'recallAt','armorUntil','legacyUntil','moonUntil','rush','hiddenUntil','detected','traceUntil','beam','beamStart',
+const buffTimers=Object.values(commonSkills).map(skill=>skill.timer).filter(Boolean)
+const heroKeys=[...shared,...buffTimers,'summonAt','summonUntil','level','maxMana','resolve','shield','shieldUntil','veil','silence','silenceStart',
+  'immune','indomitable','guardUntil','weakenedUntil','weakness','intimidatedUntil','wounded','imperil','imperilItem','fearUntil','slow','recall',
+  'lightUntil','lightShield','bloodUntil','furyShield','phantom','iceUntil','iceBarrier','manaShieldUntil','manaShield',
+  'rescueUntil','rescue','rescueCapacity','rescueItem','stormUntil','stormShield','stormBolt',
+  'recallAt','armorUntil','legacyUntil','moonUntil','moonSeenAt','skyAt','skyUntil','skySeenAt','dome','counterUntil','counterSeenAt','curtainAt','curtainUntil',
+  'daybreakUntil','sunpool','range','barrage','barrageUntil','hits','rush','hiddenUntil','detected','traceUntil','traceBreak','beam','beamStart',
   'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','willUntil','stacks','recoverUntil','charge','empowered',
-  'halberdStart','enchant','spinEnd','valiantUntil','slam','lastFight','songEnd','tuneEnd','tunePulse','wardEnd',
-  'meteorUntil','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
+  'halberdStart','enchant','spinEnd','valiantUntil','slam','lastFight','hymn','hymnPulse','songEnd','tuneEnd','tunePulse','wardEnd',
+  'meteorUntil','meteorCount','meteorEnd','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
   'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
   'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil',
-  'sharedAura','sharedAuraAt']
+  'rallyFrom','rallyAt','rallyUntil','rallyPeak','rallySource',
+  'sharedAura','sharedAuraAt','mirrorRevealedAt','mirrorRevealedUntil','mirrorSource','mirrorUntil','mirrorRate']
 const neutralKeys=[...shared,'next','dark','departedAt','pitIndex','spellAt']
 const troopKeys=[...shared,'next','speed']
 const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
@@ -30,7 +41,7 @@ const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','pla
 const effects=new Set(['number','gold','contact','melee','defenseImpact','ring','line','arrow',
   'sector','seal','bolt','hammer','frost','flash','level','heartHit','soulFade','bowHit','yuHit','earworm',
   'strafeLane','featherRelease','barrageEnd','formation','thunder','fist','strike','whirlwind','meteor',
-  'spear','vault','bladeSweep','prison','winter','healing','smite'])
+  'spear','vault','bladeSweep','impact','impactBurst','phantomHit','counterHit','prison','winter','healing','smite'])
 const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
   kind==='tower'||kind==='base'?structureKeys:neutralKeys
 
@@ -101,8 +112,22 @@ function watchTravel(record,u,t,cache){
   return sample
 }
 
-function watchUnit(record,u,t,due,cache){
-  if(u.hero&&watchTravel(record,u,t,cache))due=true
+function watchUnit(record,u,t,due,cache,heroes){
+  if(u.shadowVanguard){
+    const flying=!!u.flight
+    if(flying||cache.flying)due=true
+    channel(record,'flight',flying,t)
+    cache.flying=flying
+  }
+  if(u.hero){
+    if(watchTravel(record,u,t,cache))due=true
+    const kind=slowKind(u,t)
+    if(kind!==cache.slowKind||kind&&u.life!==cache.life){
+      cache.slowKind=kind
+      channel(record,'replaySlow',kind?{kind,at:t}:null,t)
+      due=true
+    }
+  }
   // A cancelled draw can end between position samples. Store just the
   // bow state so seeking never retains a live shot or its target graph.
   if(u.skin==='archer0'||u.skin==='archer1')channel(record,'drawingArrow',!!u.windup,t)
@@ -118,14 +143,16 @@ function watchUnit(record,u,t,due,cache){
     cache.attackAt=u.attackAt
     cache.busy=u.busy
   }
-  // Sample health drops immediately. Fractional regeneration can wait for
-  // the next position sample. Keep living units above zero when rounding.
-  if(due||changed||u.hp<cache.hp||u.hp-cache.hp>=1){
-    channel(record,'hp',Math.ceil(u.hp),t)
+  // Fractional regeneration can cross an integer on the same tick that
+  // a shield blocks a hit. Record the displayed HP whenever it changes.
+  const hp=Math.ceil(u.hp)
+  if(hp!==cache.displayHP){
+    channel(record,'hp',hp,t)
+    cache.displayHP=hp
+  }
+  if(u.hero&&(due||changed||u.hp<cache.hp||u.hp-cache.hp>=1)){
     cache.hp=u.hp
-    if(u.hero){
-      channel(record,'mana',Math.ceil(u.mana),t)
-    }
+    channel(record,'mana',Math.ceil(u.mana),t)
   }
   const hit=lastImpact(u)
   if(hit!==cache.hit){
@@ -134,7 +161,7 @@ function watchUnit(record,u,t,due,cache){
   }
   if(cache.bomb!==u.bomb){
     cache.bomb=u.bomb
-    channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color,radius:u.bomb.radius}:null,t)
+    channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color,radius:u.bomb.radius,team:u.bomb.owner?.team}:null,t)
   }
   const {keys,values}=cache
   if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
@@ -148,7 +175,7 @@ function watchUnit(record,u,t,due,cache){
   }
   if(cache.defeat!==u.defeat){
     cache.defeat=u.defeat
-    channel(record,'defeat',u.defeat?{...snapshot(u.defeat),visible:true}:null,t)
+    channel(record,'defeat',u.defeat?{...snapshot(u.defeat),sight:deathSight(u.defeat),visible:true}:null,t)
   }
   if(u.hero){
     // The first draw after a seek can be partway through an idle loop.
@@ -158,6 +185,27 @@ function watchUnit(record,u,t,due,cache){
     if(stride&&stride!==cache.stride)channel(record,'replayStrideAt',t,t)
     cache.stride=stride
     watchSkills(record,u,t,cache,channel)
+    if(u.rescuer!==cache.rescuer){
+      cache.rescuer=u.rescuer
+      channel(record,'rescuer',u.rescuer?heroes.indexOf(u.rescuer):null,t)
+    }
+    // Only the first combat tick during this boost changes the trail.
+    if(u.rallyUntil>t&&u.heroCombat>=u.rallyAt&&cache.rallyHit!==u.rallyAt){
+      cache.rallyHit=u.rallyAt
+      channel(record,'heroCombat',u.heroCombat,t)
+    }
+    if(u.starPulse!==cache.starPulse){
+      cache.starPulse=u.starPulse
+      channel(record,'starPulse',u.starPulse,t)
+    }
+    // Store only a roster slot and pulse clock. The live link mutates
+    // in place and holds a reference back into the entire team.
+    const link=u.link
+    if(link!==cache.link||link?.left!==cache.linkLeft){
+      cache.link=link
+      cache.linkLeft=link?.left
+      channel(record,'link',link?{ally:heroes.indexOf(link.ally),life:link.life,item:link.item,next:link.next,left:link.left}:null,t)
+    }
     if(cache.holyMark!==u.holyMark){
       cache.holyMark=u.holyMark
       channel(record,'holyMark',u.holyMark?{until:u.holyMark.until}:null,t)
@@ -208,9 +256,11 @@ function watchUnit(record,u,t,due,cache){
 
 export function fieldRecorder(match){
   const actors=[],units=new WeakMap(),events=[],order=new WeakMap(),seen=new Map(),shots=[],flying=new Map()
+  const sight=frameSight(match),vision=visionRecorder(match,channel,sight)
   const spells=spellRecorder(units)
-  const pickups=coinRecorder()
+  const pickups=coinRecorder(),dew=dewRecorder(match)
   const portals=portalRecorder(match,units)
+  const shadows=shadowRecorder(),spirits=spiritRecorder()
   const warnings=match.heroes.some(u=>u.hero.id===153&&u.team!==match.player.team)
     ?match.heroes.filter(u=>u.team===match.player.team):[]
   const active=new Set(),effectsPresent=new Set()
@@ -221,6 +271,8 @@ export function fieldRecorder(match){
     // A forced final sample can share a timestamp with the last tick.
     // Stamp existing records instead of rebuilding a set of every unit.
     frame++
+    vision.capture(g)
+    const blue=teamHealing(g,0),red=teamHealing(g,1)
     for(let i=0;i<g.units.length;i++){
       const u=g.units[i]
       let cache=units.get(u)
@@ -230,15 +282,26 @@ export function fieldRecorder(match){
           record.skin=u.skin
           record.lane=u.lane
           record.shadow=!!u.shadowVanguard
-        }else record.slot=i
+          record.mapKind=u.shadowVanguard?'shadow':u.vanguard?(u.tempest?'tempest':'vanguard'):
+            u.siege?(u.super?'siege':'cannon'):u.super?'super':'troop'
+        }else{
+          record.slot=i
+          if(u.kind==='base')record.range=u.range
+          if(u.boss)record.mapKind=u.buff
+          else if(u.kind==='golem'||u.kind==='wild')record.mapKind=u.kind
+        }
         const id=actors.push(record)-1
         cache={record,id,keys:properties(u.kind),values:[]}
         active.add(cache)
         units.set(u,cache)
       }
       if(u.kind!=='minion'||u.hp)cache.frame=frame
-      watchUnit(cache.record,u,t,due,cache)
-      watchBar(g,u,cache,channel)
+      const changedSight=vision.actor(g,u,cache)
+      // Jumping to the last sighting must land on the final visible pose.
+      if(changedSight&&cache.before?.alive&&cache.record.times.at(-1)<cache.before.t)
+        motion(cache.record,cache.before,cache.before.t)
+      watchUnit(cache.record,u,t,due||changedSight,cache,g.heroes)
+      watchBar(g,u,cache,channel,sight,(u.team?red:blue)?.get(u))
     }
     // The replay camera sees both teams. Preserve the warning each ally
     // actually received, including brief reveals between motion samples.
@@ -254,7 +317,10 @@ export function fieldRecorder(match){
       channel(units.get(u).record,'recipient',units.get(u.recipient)?.id??null,t)
     spells.capture(g)
     pickups.capture(g)
+    dew.capture(g)
     portals.capture()
+    shadows.capture(g)
+    spirits.capture(g)
     // Minions can die and leave the unit list within one tick.
     for(const cache of active)if(cache.frame!==frame){
       cache.record.end=t
@@ -271,7 +337,7 @@ export function fieldRecorder(match){
       const follows=u&&(u.sweepDash?.wave===f||u.star?.wave===f||u.chargeDash?.wave===f)
       // Xiao Qiao turns the existing warning into a longer vortex on hit.
       if(last&&last.start===f.start&&last.duration===f.duration&&last.active===f.active&&
-        last.pulse===f.pulse&&last.p.x===f.p.x&&last.p.y===f.p.y&&
+        last.pulse===f.pulse&&last.scan===f.scan&&(f.kind==='impact'||last.p.x===f.p.x&&last.p.y===f.p.y)&&
         last.text===f.text&&last.follows===follows&&(follows||last.end.x===f.end.x&&last.end.y===f.end.y))continue
       if(last)last.until=t
       const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
@@ -293,7 +359,7 @@ export function fieldRecorder(match){
       if(f.kind==='winter'){
         event.casterId=units.get(f.caster)?.id
         if(event.casterId==null)continue
-        event.impacts=(f.impacts||[]).map(({unit,x,y})=>({id:units.get(unit)?.id,x,y}))
+        event.impacts=(f.impacts||[]).map(({unit,x,y,scan,blocked})=>({id:units.get(unit)?.id,x,y,scan,blocked}))
           .filter(p=>p.id!=null)
       }
       if(f.kind==='meteor'||f.kind==='healing'){
@@ -336,7 +402,12 @@ export function fieldRecorder(match){
       a.points=Int32Array.from(a.points)
     }
     for(const s of shots)s.points=Float32Array.from(s.points)
-    return {version:1,actors,events,shots,spells:spells.finish(),portals:portals.finish(),pickups:pickups.finish()}
+    const track={version:1,actors,events,shots,spells:spells.finish(),portals:portals.finish(),pickups:pickups.finish()}
+    track.vision=vision.track
+    track.dew=dew.tracks
+    if(spirits.tracks.length)track.spirits=spirits.tracks
+    if(shadows.runs.length)track.shadowPaths=shadows.runs
+    return track
   }
   return {capture,finish}
 }

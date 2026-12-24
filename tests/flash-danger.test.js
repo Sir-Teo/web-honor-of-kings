@@ -1,0 +1,220 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {dist} from '../web/kits.js'
+import {flashLanding} from '../web/common.js'
+import {groundWarning,spellLanding,flashZones} from '../web/ground-danger.js'
+import {fieldWarning,evadeField} from '../web/field-danger.js'
+import {evadeSpell} from '../web/bot-combat.js'
+import {incomingHits} from '../web/team-aid.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0},west={x:-1,y:0},dt=1/30
+function scene(id=152,slot=1){
+  const g=new Match(hero(166),{auto:false},null,heroes,null,'Standard',null,hero(id))
+  const [u,a]=g.heroes
+  const distance=id===117?2.5:6
+  Object.assign(a,{x:50-distance,y:50,revealed:30})
+  Object.assign(u,{x:50,y:50})
+  g.bot=g.defend=()=>{}
+  assert.ok(g.cast(a,slot,{...east,distance}))
+  const step=(n=1)=>{while(n-->0)g.tick(dt)}
+  const aim=v=>spellLanding(g,flashLanding(u,v))
+  return {g,u,a,step,aim}
+}
+
+for(const [id,slot,tick,name] of [
+  [152,1,36,'Prison'],[106,1,17,'Breeze'],[117,1,22,'Slam'],[169,1,23,'Afterglow'],
+  [112,0,18,'Grenade'],[112,2,22,'Air Support'],[123,2,45,'Lu Bu’s landing'],
+  [537,1,15,'Judgment'],[118,2,167,'Time Lapse'],[110,0,24,'Arrows of Gold'],[152,2,21,'Winter']
+]){
+  test(name+' agrees with the next tick after Flash in both directions',()=>{
+    for(const clear of [true,false]){
+      const {g,u,step,aim}=scene(id,slot)
+      step(tick-1)
+      const [{zone,at}]=flashZones(g,u)
+      assert.equal(at,tick/30)
+      u.x=zone.x+(clear?1.45:-4)
+      const {taken,x,commonReady}=u,seed=g.seed
+      const expected=clear?'Clears '+name:zone.inner?name+' · Center':'In '+name
+      assert.deepEqual(aim(east),{clear,label:expected})
+      assert.equal(g.seed,seed)
+      assert.equal(u.x,x)
+      assert.equal(u.commonReady,commonReady)
+      assert.ok(g.useCommon(u,east))
+      step()
+      assert.equal(u.taken>taken||u.stun>g.time,!clear)
+    }
+  })
+}
+
+test('the outer ring of the hammer still deals a hit and does less damage than center',()=>{
+  const {u,g,step,aim}=scene(117)
+  assert.deepEqual(aim(west),{clear:false,partial:true,label:'Slam · Outer hit'})
+  assert.ok(g.useCommon(u,west))
+  step(22)
+  const center=scene(117)
+  center.step(22)
+  assert.ok(u.taken>0)
+  assert.equal(u.taken*1.5,center.u.taken)
+})
+
+test('the earliest overlapping landing threat replaces a clear label even if the caster is hidden',()=>{
+  const {g,u,a,step,aim}=scene()
+  step(9)
+  a.revealed=0
+  a.hiddenUntil=10
+  assert.ok(g.concealed(a,u.team))
+  const p=flashLanding(u,east)
+  g.warn(u,p,2,.15,'air')
+  assert.equal(aim(east).label,'Clears Prison')
+  g.warn(a,p,2,.4,'grenade')
+  g.warn(a,p,1,.2,'breeze')
+  assert.deepEqual(aim(east),{clear:false,label:'In Breeze +1'})
+  assert.ok(flashZones(g,u).every(({zone})=>zone.seen.size===0))
+  assert.equal(aim(west).label,'Clears Prison')
+  u.invulnerable=1
+  assert.equal(aim(east).label,'Clears Prison')
+  u.invulnerable=0
+  g.settings.shotWarnings=false
+  assert.equal(aim(east),undefined)
+  g.settings.shotWarnings=true
+  g.replay=true
+  assert.equal(aim(east),undefined)
+  g.replay=false
+  g.practice.guard.add(u)
+  assert.equal(aim(east),undefined)
+  g.practice.guard.delete(u)
+  u.teleportGuards=1
+  assert.equal(aim(east),undefined)
+})
+
+test('Flash breaks Recall, restoring both delayed and repeated landing threats',()=>{
+  for(const [slot,start,check] of [[1,9,groundWarning],[2,6,fieldWarning]]){
+    const {g,u,step,aim}=scene(152,slot)
+    step(start)
+    u.x-=4
+    u.recall=g.time+.1
+    assert.ok(!check(g))
+    assert.equal(aim(east).clear,false)
+    assert.ok(u.recall)
+    assert.ok(g.useCommon(u,east))
+    assert.ok(!u.recall)
+    step(slot===1?27:15)
+    assert.ok(u.taken>0)
+  }
+})
+
+test('a late entrant can still Flash into Breeze until the final scan, once per target',()=>{
+  for(const frame of [17,21,22]){
+    const {g,u,step,aim}=scene(106)
+    u.x-=4
+    step(frame)
+    assert.equal(aim(east)?.label,frame<22?'In Breeze':undefined)
+    assert.ok(g.useCommon(u,east))
+    step()
+    assert.equal(u.taken>0,frame<22)
+    assert.ok(!groundWarning(g))
+    assert.ok(!incomingHits(g,u)?.length)
+    assert.ok(!aim(west))
+  }
+})
+
+test('the last field contact depends on the actual hero’s scan history',()=>{
+  for(const entrant of [true,false]){
+    const {u,g,aim,step}=scene(110,0)
+    step(8)
+    assert.ok(!aim(east))
+    if(entrant)u.x-=4
+    step(76)
+    assert.equal(aim(east)?.label,entrant?'In Arrows of Gold':undefined)
+    const before=u.taken
+    assert.ok(g.useCommon(u,east))
+    step(8)
+    assert.equal(u.taken>before,entrant)
+  }
+})
+
+test('a wounded bot walks out from the center before Flash can clear the hammer',()=>{
+  const {g,u,step}=scene(117)
+  const zone=g.warnings[0]
+  assert.equal(dist(flashLanding(u,east),zone),zone.radius)
+  u.hp=u.max*.17
+  u.speed=2
+  for(let i=0;i<22;i++){
+    evadeSpell(g,u,dt)
+    if(i<17)assert.equal(u.commonReady,0)
+    if(i===16)assert.ok(dist(u,zone)>.3&&dist(u,zone)<zone.inner)
+    step()
+  }
+  assert.ok(dist(u,zone)>zone.radius)
+  assert.ok(u.commonReady>g.time&&u.retreat)
+  assert.equal(u.taken,0)
+})
+
+test('a low health bot dodges an imminent pulse, saving Flash if one step suffices',()=>{
+  for(const nearEdge of [true,false]){
+    const {g,u,step}=scene(110,0)
+    u.hp=u.max*.17
+    step(9)
+    for(let i=9;i<24;i++){
+      if(i===19&&nearEdge)u.x=52.9
+      evadeField(g,u,dt)
+      step()
+    }
+    assert.equal(u.commonReady>g.time,!nearEdge)
+    assert.equal(u.taken,0)
+  }
+})
+
+test('reaction, immunity, shields, walls of danger and walking reach constrain emergency Flash',()=>{
+  for(const reason of ['late','shroud','immune','shield','blocked','walk','freeze']){
+    const {g,u,a,step}=scene()
+    u.speed=2
+    u.hp=u.max*.3
+    step(9)
+    if(reason!=='late')evadeSpell(g,u,dt)
+    step(22)
+    if(reason==='shroud')u.shroud=2
+    if(reason==='immune')u.indomitable=2
+    if(reason==='shield'){u.shield=u.max*.2;u.shieldUntil=2}
+    if(reason==='blocked')g.warn(a,u,6,.5,'air')
+    if(reason==='walk')u.x=52.4
+    const origin={x:u.x,y:u.y}
+    evadeSpell(g,u,dt)
+    assert.equal(u.commonReady>g.time,reason==='freeze',reason)
+    if(reason==='walk')assert.ok(dist(u,origin)>0&&dist(u,origin)<.2)
+    if(reason==='freeze'){
+      step(5)
+      assert.ok(u.retreat&&u.taken===0)
+    }
+  }
+})
+
+test('Practice AI can escape visible attacks from a hidden caster on every difficulty',()=>{
+  for(const level of ['Easy','Standard','Hard']){
+    for(const [id,slot,deadline,blink] of [
+      [117,1,22,true],[106,1,17,true],[152,1,36,false],[110,0,24,false],[169,1,23,false]
+    ]){
+      const g=new Match(hero(id),{auto:false},null,heroes,null,level,null,hero(166))
+      g.practice.ai=true
+      const [a,u]=g.heroes,distance=id===117?2.5:6
+      Object.assign(a,{x:50-distance,y:50})
+      Object.assign(u,{x:50,y:50,speed:2,hp:u.max*.17})
+      assert.ok(g.cast(a,slot,{...east,distance}))
+      // Prevent a normal retreat from a visible attacker triggering Flash.
+      Object.assign(a,{hiddenUntil:30,revealed:0})
+      let cast
+      for(let n=1;n<=deadline;n++){
+        g.tick(dt)
+        assert.ok(g.concealed(a,u.team))
+        if(u.commonReady>0)cast??=n
+      }
+      const message=level+' '+a.hero.name
+      assert.equal(u.taken,0,message)
+      assert.equal(!!cast,blink,message)
+      if(blink)assert.ok(cast>=deadline-5&&cast<deadline,message)
+    }
+  }
+})

@@ -1,0 +1,436 @@
+import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
+import {canUseCommon,commonSkills,frozenBonus} from './common.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
+import {canUseRoam,roamRange,rescueDuration} from './roaming.js'
+import {roamAid} from './roam-aid.js'
+import {dist,shieldTotal,recoveryRate} from './kits.js'
+import {controlLock} from './control.js'
+import {motionBlocksSkill} from './skill-buffer.js'
+import {fluxCovers,fluxRate} from './sun-bin.js'
+import {lanes} from './lane-routes.js'
+import {adjustedDamage} from './strikes.js'
+import {towerPenalty} from './structures.js'
+import {iceCapacity,chill} from './zhaojun.js'
+import {earthShield} from './wuyan.js'
+import {armorBlock} from './kaizer.js'
+import {spiritReduction} from './lian-po.js'
+import {bootScale} from './boots.js'
+import {bloodPayment,equipmentThreats} from './defensive-actives.js'
+import {defenseMultiplier} from './mitigation.js'
+import {inSight} from './vision.js'
+import {veilBeforeHit} from './defense-items.js'
+import {incomingHealing} from './recovery.js'
+import {traceFlow} from './traceless.js'
+import {impactTime,tickRate} from './match-clock.js'
+import {pendingHymn,hymnCooldown,hymnHeal} from './cai-yan.js'
+import {vanguardHeal} from './arthur.js'
+import {healthRegen} from './progression.js'
+import {manaShield,manaShieldReady} from './magic-items.js'
+import {clearSlows} from './traits.js'
+import {swingThreat,pendingMelee} from './melee-threats.js'
+import {horizon,skillThreats} from './skill-threats.js'
+import {staffShield,shroudGuard} from './wukong.js'
+import {repeatFlame} from './angela.js'
+import {repeatHeart} from './daji.js'
+import {rocketBonus} from './luban.js'
+
+// Resolve the committed hits in match order, including simultaneous volleys.
+// Nothing here advances a cooldown, consumes a shield or rolls an item proc.
+export function incomingHits(g,h){
+  const t=g.time
+  let hits
+  function add(hit){
+    if(hit.at<=t+horizon+1e-8&&!(h.untargetableUntil>hit.at)&&!(h.invulnerable>hit.at))
+      (hits??=[]).push(hit)
+  }
+  if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
+  pendingMelee(g,h,add)
+  skillThreats(g,h,add)
+  for(const s of g.shots){
+    const u=s.u
+    if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
+    if(s.v!==h||s.life!==h.life||s.done||s.launch||u.retired||u.team===h.team)continue
+    const structure=u.kind==='tower'||u.kind==='base'
+    if(!structure&&(!u.hero||s.handX==null&&!s.yuBolt||g.concealed(u,h.team)||!inSight(g,s,h.team,h)))continue
+    const wait=Math.max(0,(s.flyAt??0)-t)+Math.max(0,dist(s,h)-(s.hitRadius||0))/s.speed
+    const at=impactTime(t,wait)
+    if(s.expires<at-1e-8)continue
+    if(s.arrows){
+      for(const [i,a] of s.arrows.entries())add({at,u,power:a.damage,secondary:s.secondary||i>0,source:s})
+    }else{
+      // Wish of the Living deals magic damage before its physical bolt.
+      // Vaulting Shot bolts go straight through landShot, bypassing Shroud.
+      if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
+      add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
+    }
+  }
+  return hits
+}
+
+export function incomingFire(g,h){
+  const hits=incomingHits(g,h)
+  if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
+  return projectHits(g,h,hits)
+}
+
+// Queued heals precede projectile impacts. Regeneration and equipment
+// heals follow them. Advance clocks even at full HP to avoid reusing a pulse.
+function passiveHeals(v,t,convert,includeRegen,hymn,healing){
+  const trace=traceFlow(v,t)
+  if(!includeRegen&&!trace&&!hymn&&!healing)return
+  let regen=includeRegen?5*(Math.floor((t+1e-8)/5)+1):Infinity
+  let holy=includeRegen&&v.hero.id===166?Math.max(t+1/tickRate,v.vanguardAt??2):Infinity
+  return (hp,at,unit=v)=>{
+    if(!Number.isFinite(at))return hp
+    while(true){
+      const next=Math.min(regen,holy,trace?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
+      const queued=next===hymn?.next||next===healing?.next
+      if(queued?next>at+1e-8:next>=at-1e-8)break
+      if(convert)hp=convert(hp,next)
+      if(next===healing?.next&&(next!==hymn?.next||healing.order<hymn.order)){
+        hp=healing.apply(hp,unit)
+      }else if(queued){
+        hp=Math.min(v.max,hp+hymnHeal(v)*recoveryRate(v,next,hp))
+        hymn.next=--hymn.left?next+1:Infinity
+      }else if(next===trace?.next)hp=trace.apply(hp)
+      else if(regen<=holy){
+        if(hp<v.max)hp+=healthRegen(v)*recoveryRate(v,regen,hp)
+        regen+=5
+      }else{
+        if(hp<v.max)hp+=vanguardHeal(unit,holy)*recoveryRate(v,holy,hp)
+        holy+=2
+      }
+    }
+    return Math.min(v.max,hp)
+  }
+}
+
+// Aimed damage labels need post-contact HP as well as damage alone.
+// Advance regeneration and Blood Fury in their actual order even if a
+// heal falls between two contacts of the same cast.
+export function projectCast(g,h,hits){
+  const events=[]
+  const result=simulateHits(g,h,hits,h.hp,h,events)
+  if(events.some(event=>event.cleansed))result.cleansed=true
+  return result
+}
+
+// A held cast may follow an earlier spell. Keep the HP cost of each
+// contact separate while spending the same shields across the sequence.
+export function projectSequence(g,h,hits,protection=h){
+  const events=[]
+  simulateHits(g,h,hits,h.hp,protection,events)
+  return events
+}
+
+export function projectHits(g,h,hits,startHP=h.hp,protection=h){
+  return simulateHits(g,h,hits,startHP,protection)
+}
+
+// Preview the extra layer in its actual position in the damage order.
+// Preserve target identity for homing shots and linked healing.
+export function rescueForecast(g,h,capacity){
+  if(h.teleportGuards||g.practice?.guard.has(h))return
+  const hits=incomingHits(g,h)
+  if(!hits)return
+  const rescue=[capacity,g.time+rescueDuration]
+  const after=simulateHits(g,h,hits,h.hp,h,[],rescue)
+  const absorbed=capacity-rescue[0]
+  if(!(absorbed>0))return
+  const lethal=after.health<=0
+  const before=lethal?after:simulateHits(g,h,hits,h.hp,h,[])
+  const backup=curtainReady(h,before.last)||sanctuaryReady(h,before.last)
+  return {absorbed,lethal:lethal&&!backup,saves:!lethal&&!before.health&&!backup}
+}
+
+function simulateHits(g,h,hits,startHP,protection,events,rescue){
+  const t=g.time
+  // A shield expiring between two shots can absorb the first but not the
+  // second. Spend local copies in the same order as Match.hurt.
+  const blood=h.bloodConversion&&{...h.bloodConversion}
+  const fury=[h.furyShield,h.bloodUntil]
+  // Conversion runs before attacks. It lowers the target's real HP for
+  // missing-health damage but never contributes to the attacker's damage.
+  function convert(hp,at){
+    const payment=bloodPayment(blood,at,hp)
+    fury[0]+=payment.shield
+    return hp-payment.cost
+  }
+  hits.sort((a,b)=>a.at-b.at)
+  const until=hits.at(-1)?.at
+  const viewer=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
+  const healing=until>t&&incomingHealing(g,h,viewer,until)
+  const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
+  const heal=(events||h.traceUntil>t||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing)
+  const mana=[h.manaShield,h.manaShieldUntil]
+  const iceBarrier=[h.iceBarrier,h.iceUntil]
+  const light=[h.lightShield,h.lightUntil]
+  const layers=[
+    [h.stormShield,h.stormUntil],rescue??[h.rescue,h.rescueUntil],light,
+    fury,iceBarrier,mana,
+    [h.shield,h.hero.id===117?Infinity:h.shieldUntil]
+  ]
+  // Passive shields refresh after projectile impacts on each tick.
+  // An earlier hit restarts Zhaojun's out-of-combat timer.
+  const ice=h.hero.id===152,earth=h.hero.id===117
+  let refresh=ice||earth?impactTime(t,((ice?h.combatUntil:h.earth)??t)-t):Infinity
+  let spin=h.spinBarrier||0,iceReady=h.iceReady
+  let hp=startHP,maximum=h.max,damage=0,hpLoss=0,veil=h.veil||0,veilReady=h.veilReady||0,last=t
+  let burning=h.burning,burningUntil=h.burningUntil,shroud=h.shroud,guard=0,groups
+  let defender=healing||events&&protection!==h?Object.create(protection):h
+  let cleansed
+  function apply(hit,power,magic=hit.magic,secondary=hit.secondary,pure=hit.pure){
+    const {u,at}=hit
+    let amount=power
+    if(!pure){
+      if(!magic&&protection.immune>at)return
+      // Positions are fixed. Timed damage modifiers can expire in flight.
+      const scene=at===t?g:{time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
+      amount=adjustedDamage(scene,u,defender,power,hp,hit.tempest)+frozenBonus(u,defender,at)
+      if(!hit.structure)amount*=1-towerPenalty(scene,u)
+      if(h.boots===1421&&!magic)amount*=1-.06*bootScale(h)
+      if(h.armorUntil>at)amount=Math.max(0,amount-armorBlock(h))
+      if(!hit.structure)amount*=defenseMultiplier(u,defender,at,magic,secondary)
+      if(h.hero.id===105)amount*=1-spiritReduction(h)
+      if(magic&&(veil||h.defenseItems)){
+        if(at>=veilReady&&h.defenseItems?.has(1335)){
+          veil=veilBeforeHit(h,at)
+          veilReady=at+15
+        }
+        const absorbed=Math.min(veil,amount)
+        amount-=absorbed
+        veil-=absorbed
+      }
+    }
+    if(!amount){
+      if(healing)healing.interrupt(u,0,at)
+      return
+    }
+    if(ice)refresh=Infinity
+    last=at
+    damage+=amount
+    for(const layer of layers){
+      // Match.hurt spends the current generic shield until the unit
+      // update actually clears it, including casts on its expiry tick.
+      if(!layer[0]||!(layer[1]>at||at===t&&layer===layers.at(-1)))continue
+      const absorbed=Math.min(amount,layer[0])
+      if(spin&&layer===layers.at(-1))spin=Math.max(0,spin-absorbed)
+      layer[0]-=absorbed
+      amount-=absorbed
+      if(amount<=0)break
+    }
+    if(healing)healing.interrupt(u,amount,at)
+    hp-=amount
+    if(hymn&&amount>0&&hp>0&&at>=hymn.ready){
+      hymn.ready=at+hymnCooldown
+      hymn.order=Infinity
+      hymn.next=at+1
+      hymn.left=2
+    }
+    // Shark Cannon and enhanced attacks can trigger Mana Shield on
+    // the initial impact and spend it on bonus damage in the same tick.
+    if(amount>0&&hp>0&&manaShieldReady(defender,at)){
+      if(defender===h)defender=Object.create(h)
+      defender.hp=hp
+      if(manaShield(defender,at)){
+        mana[0]=defender.manaShield
+        mana[1]=defender.manaShieldUntil
+        clearSlows(defender)
+        defender.frozen=defender.stun=0
+        cleansed=true
+      }
+    }
+  }
+  // Activating Redemption cancels the caster's own recall. Casting on
+  // another hero leaves that hero's channel intact until contact.
+  let recall=rescue&&h===g.player?0:defender.recall
+  for(const hit of hits){
+    const {shot,at}=hit
+    if(events){
+      if(recall>t&&recall<at-1e-8){
+        events.push({hit,blocked:'Recall'})
+        break
+      }
+    }
+    if(heal&&hp>0)hp=heal(hp,at,defender)
+    if(blood&&hp>0)hp=convert(hp,at)
+    // On-hit recovery precedes the queued Spikemail return. Spend it
+    // separately on each contact so a later hit cannot save an earlier KO.
+    // Only grant Firstlight once its triggering attack has connected.
+    // A closer secondary arrow may already have returned damage.
+    if(hit.counterShield&&!(light[1]>at&&light[0]>hit.counterShield)){
+      light[0]=hit.counterShield
+      light[1]=at+3
+    }
+    if(hit.counterHeal)hp=Math.min(maximum,hp+hit.counterHeal*recoveryRate(h,at,hp))
+    if(hit.counterGrowth){
+      maximum+=hit.counterGrowth
+      hp+=hit.counterGrowth
+    }
+    if(events&&(at<guard||h.invulnerable>at||h.untargetableUntil>at)){
+      events.push({hit,blocked:'Immune'})
+      continue
+    }
+    if(refresh<at){
+      layers[layers.length-1]=[ice?iceCapacity(h):earthShield(h)+spin,Infinity]
+      refresh=Infinity
+    }
+    if(at<guard||hit.requiresContact&&!hit.pure&&protection.immune>at)continue
+    if(hit.spell&&shroud>at){
+      if(events)events.push({hit,blocked:'Shroud'})
+      shroud=0
+      guard=at+shroudGuard
+      layers[layers.length-1]=[staffShield(h),Infinity]
+      continue
+    }
+    let power=hit.power
+    if(hit.wildfire)power*=2-hp/h.max
+    if(shot?.struck){
+      groups??=new Set()
+      if(shot.struck.has(h)||groups.has(shot.struck))power*=shot.reduction?repeatHeart:repeatFlame
+      groups.add(shot.struck)
+    }
+    if(shot?.burn){
+      if(!(burningUntil>at))burning=0
+      power+=burning*shot.burn
+      burning=Math.min(10,burning+1)
+      burningUntil=at+3
+    }
+    // The crowd control resolves before damage, even on a pure launch.
+    const barrier=hit.stun&&!(protection.indomitable>at)&&iceArmorGrant(h,at,iceReady)
+    if(barrier){
+      iceBarrier[0]=barrier
+      iceBarrier[1]=at+iceArmorDuration
+      iceReady=at+iceArmorCooldown
+    }
+    if(hit.item==='Impact'&&!(protection.indomitable>at)){
+      if(defender===h)defender=Object.create(h)
+      defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)
+    }
+    const beforeHP=hp,missing=h.max-hp
+    const before=damage
+    cleansed=false
+    if(power>0)apply(hit,power)
+    if(hit.melee&&hp>0&&damage>before){
+      if(hit.u.hero.id===166&&h.holyMark?.owner===hit.u&&h.holyMark.until>at)apply(hit,.01*h.max,true,true)
+      if(hit.u.fury>at&&!hit.secondary&&!hit.pure)apply(hit,.02*h.max,false,false,true)
+    }
+    if(shot?.kind==='rocket'&&missing>0&&hp>0)apply(hit,rocketBonus(shot.rank,missing),true,true)
+    if(shot?.reduction){
+      if(defender===h)defender=Object.create(h)
+      defender.stacksMagic=defender.captivated>at?Math.min(3,defender.stacksMagic+1):1
+      defender.resistPerStack=shot.reduction
+      defender.captivated=at+3
+    }
+    hpLoss+=Math.max(0,beforeHP)-Math.max(0,hp)
+    if(events){
+      recall=0
+      const event={hit,damage:damage-before,hpLoss:beforeHP-Math.max(0,hp),hp:Math.max(0,hp)}
+      events.push(event)
+      if(hp<=0)break
+      if(cleansed){
+        event.cleansed=true
+        event.freeze=0
+        continue
+      }
+      // Freeze only amplifies later impacts.
+      if(hit.chill&&h.hero.id===166){
+        if(defender===h)defender=Object.create(h)
+        chill(hit.u,defender,at)
+      }
+      if(hit.freeze&&!(protection.indomitable>at)){
+        if(defender===h)defender=Object.create(h)
+        event.freeze=hit.freeze
+        defender.frozen=Math.max(defender.frozen||0,at+hit.freeze)
+      }
+    }
+  }
+  // A surviving shield counts toward effective HP but never toward
+  // Time Flux. A lethal forecast cannot be undone by a delayed heal.
+  const health=Math.max(0,hp)
+  for(const [value,until] of layers)if(value&&until>last)hp+=value
+  return {damage,hpLoss,health,remaining:hp,last}
+}
+
+function underAttack(g,h){
+  const t=g.time
+  if(g.defenses.some(d=>d.team!==h.team&&d.hp&&d.focus===h&&!(d.stun>t)&&dist(d,h)<=d.range))return true
+  return h.lastFight>t-2&&g.heroes.some(e=>e.team!==h.team&&e.hp&&
+    dist(e,h)<=Math.max(7,e.range+2)&&!g.concealed(e,h.team))
+}
+
+function fluxReady(g,u){
+  const t=g.time
+  return u.hero.id===118&&u.ranks[1]>0&&u.cd[1]<=t&&u.mana>=u.hero.cost[1]&&
+    !(u.flux?.until>t||u.beam>t||controlLock(u,t,'skill')||motionBlocksSkill(u,1,t))
+}
+
+// Only committed, visible impacts can contribute to a displayed heal.
+// Apply the healing modifiers expected at the end of the two-second window.
+export function fluxEstimate(g,u,h,fire){
+  if(!fluxCovers(u,h)||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return 0
+  const {hpLoss,health}=fire??incomingFire(g,h)
+  if(!hpLoss||!health)return 0
+  return Math.round(hpLoss*fluxRate(u.ranks[1]-1)*recoveryRate(h,g.time+2,health))
+}
+
+// Speed can help someone escape melee pressure even before the next
+// attack is launched. Do not credit the hit that already landed.
+export function pursuer(g,h){
+  const e=h.lastAttacker
+  if(!e?.hp||h.invulnerable>g.time||h.hp>=h.max*.65&&!h.retreat||g.concealed(e,h.team))return
+  if(dist(e,h)<=Math.max(5,e.range+1.5)&&h.attackers.get(e)?.some(hit=>
+    hit.kind==='damage'&&hit.at>g.time-1))return e
+}
+
+// Recommend a single cast and its most endangered beneficiary. These skills
+// still cover the whole area. Re-evaluate after any ally has intervened.
+export function teamAid(g,u){
+  if(g.replay||!u.hp||u.recall||u.teleport||g.portal.channel?.u===u||g.winner!==null)return
+  const heal=u.common==='heal'&&canUseCommon(g,u)
+  const rescue=u.roam?.skill?.name==='Rescue'&&canUseRoam(g,u)
+  const flux=fluxReady(g,u)
+  if(!heal&&!rescue&&!flux)return roamAid(g,u)
+  let best,wounded=0,group,self,rewind,speed
+  let affected=0
+  for(const h of g.heroes){
+    if(h.team!==u.team||!h.hp||h.untargetableUntil>g.time||h.teleportGuards||g.practice?.guard.has(h))continue
+    const d=dist(u,h)
+    const shield=rescue&&d<=roamRange,restore=heal&&d<=commonSkills.heal.radius&&h.hp<h.max
+    const cover=flux&&fluxCovers(u,h)&&!(h.flux?.until>g.time)
+    if(!shield&&!restore&&!cover||dist(h,lanes[1][8*u.team])<8)continue
+    const fire=incomingFire(g,h)
+    const {damage,remaining,last}=fire
+    const fraction=remaining/h.max
+    if(cover&&remaining>0){
+      const loss=fire.hpLoss/h.max
+      if(loss>=.04){
+        affected++
+        if(!rewind||loss>rewind.loss)rewind={skill:'Time Flux',target:h,fraction,loss,
+          incoming:true,recovery:fluxEstimate(g,u,h,fire)}
+      }else if(!h.recall&&remaining<=h.hp&&(!speed||fraction<speed.fraction)&&pursuer(g,h)){
+        speed={skill:'Time Flux',target:h,fraction,incoming:false}
+      }
+    }
+    if(!restore&&!shield||fraction>=.7||!damage&&h.invulnerable>g.time)continue
+    // Don't spend a second long cooldown on the same rescue unless
+    // a committed projectile can still kill the recipient.
+    if(remaining>0&&(h.healSpeed>g.time||h.rescue>0&&h.rescueUntil>last))continue
+    const pressure=!!damage||underAttack(g,h)
+    if(!pressure){
+      if(h===u&&restore&&fraction<.4)self={skill:'Heal',target:u,fraction,incoming:false}
+      continue
+    }
+    const skill=shield&&fraction<.55?'Rescue':restore&&fraction<.4?'Heal':null
+    if(skill){
+      if(!best||fraction<best.fraction)best={skill,target:h,fraction,incoming:!!damage}
+    }else if(restore){
+      wounded++
+      if(!group||fraction<group.fraction)group={skill:'Heal',target:h,fraction,incoming:!!damage}
+    }
+  }
+  if(best||wounded>=2)return best??group
+  if(rewind&&(rewind.loss>=.08||affected>=2))return rewind
+  return self??speed??roamAid(g,u)
+}

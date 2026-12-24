@@ -50,17 +50,20 @@ export function hammerEffects(ctx){
     ring(x,y,shockAndAwe.inner*s,enemy?'#ff8273ee':'#ffdb92cb',1.5)
     glow(x,y,shockAndAwe.inner*s,aspect,fill*(layered?.18:.65))
   }
-  function hero(u,t,screen,s,aspect,ring,layered,reduced){
+  function hero(u,t,screen,s,aspect,ring,layered,reduced,enemy){
     const spin=u.hurricane
     if(!spin)return
     const [x,y]=screen(u)
     const phase=spinAngle(t-spin.start)+Math.atan2(spin.face.x,spin.face.y)
     glow(x,y,hurricaneHammer.reach*s,aspect,layered?.16:.6)
-    ring(x,y,hurricaneHammer.inner*s,'#ffdb926e',1.5)
+    const r=hurricaneHammer.reach*s,inner=hurricaneHammer.inner*s
+    ring(x,y,(r+inner)/2,enemy?'#f741323e':'#ffb53844',r-inner)
+    ring(x,y,r,enemy?'#ff735e':'#ffda83',1.8)
+    ring(x,y,inner,enemy?'#ffb496b0':'#fff5b3b0',1)
     if(reduced)return
     // Prop1 passes forward at frames 0, 12, 24, ... of Spell3.
     for(let n=0;n<12;n++){
-      const angle=phase-n*.17,r=(2.6+n*.18)*s
+      const angle=phase-n*.17,r=(2.6+n*.18)*s*hurricaneHammer.reach/5
       const [cx,cy]=screen(u,1.6-n*.1)
       rock(cx+r*Math.sin(angle),cy+r*Math.cos(angle)*aspect,s*(.28-.013*n),angle*2,n)
     }

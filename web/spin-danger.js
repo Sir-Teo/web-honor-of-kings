@@ -1,0 +1,78 @@
+import {spinFrames,spinPower,visibleSpin,escapesSpin} from './spin-contacts.js'
+import {dist} from './kits.js'
+import {clearLine} from './nav.js'
+import {reacted} from './difficulty.js'
+import {tickRate} from './match-clock.js'
+import {exposed} from './bot-common.js'
+
+// Evaluate the actual contacts along each escape. An attempted escape
+// through Wuyan's rim can cost more HP than staying inside for one hit.
+function escape(g,h,frames,standing,manual){
+  const last=frames.at(-1)
+  const center=last.center
+  const from=dist(h,center)>.01?Math.atan2(h.y-center.y,h.x-center.x):
+    Math.atan2(h.spawn.y-h.y,h.spawn.x-h.x)
+  const start=g.time+(manual?1/tickRate:0)
+  let best=Infinity,exit
+  for(let i=0;i<16;i++){
+    const angle=from+i*Math.PI/8,v={x:Math.cos(angle),y:Math.sin(angle)}
+    const speed=g.walkSpeed(h,v)
+    const x=h.x-center.x,y=h.y-center.y,b=x*v.x+y*v.y
+    const boundary=Math.sqrt(Math.max(0,b*b+last.radius**2-x*x-y*y))-b
+    if(!(speed>0)||boundary>=(last.at-start)*speed-1e-8)continue
+    // A dash may hit on the way to a point already clear of the hero.
+    v.d=Math.max(.45,boundary+.45)
+    const end={x:h.x+v.x*v.d,y:h.y+v.y*v.d}
+    if(!clearLine(h,end)||exposed(g,h,end))continue
+    let cost=0
+    for(const frame of frames){
+      const travel=Math.min(v.d,Math.max(0,frame.at-start)*speed)
+      cost+=spinPower(frame,{x:h.x+v.x*travel,y:h.y+v.y*travel})
+    }
+    const score=cost+v.d/speed+.01*dist(end,h.spawn)
+    if(cost>=standing||score>=best)continue
+    best=score
+    exit=v
+  }
+  return exit
+}
+
+export function spinDanger(g,h,dt){
+  const t=g.time
+  if(g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
+    dt==null&&g.settings.shotWarnings===false)return
+  let danger
+  for(const u of g.heroes){
+    if(!visibleSpin(g,u,h))continue
+    const spin=u.hurricane||u.mechSpin
+    if(dt!=null&&!reacted(g,h,spin,dt))continue
+    const remaining=spinFrames(g,u)
+    const frames=remaining?.filter(f=>!(h.invulnerable>f.at||h.immune>f.at||h.untargetableUntil>f.at))
+    if(!frames?.length||escapesSpin(h,frames))continue
+    let standing=0,first,edge=false
+    for(const frame of frames){
+      const damage=spinPower(frame,h)
+      if(!damage)continue
+      if(!first){
+        first=frame
+        edge=frame.hammer&&damage>spin.power
+      }
+      standing+=damage
+    }
+    if(first&&(!danger||first.at<danger.first.at))danger={frames,first,edge,count:remaining.length,standing}
+  }
+  if(!danger)return
+  if(!(h.stun>t||h.beam>t||h.teleport||h.hammerDash||h.mechJump))
+    danger.exit=escape(g,h,danger.frames,danger.standing,dt==null)
+  return danger
+}
+
+export function evadeSpin(g,h,dt){
+  // Melee fighters can keep trading. Ranged heroes, retreating fighters
+  // and those low enough to die to the next rotations make space.
+  if(h.range<=4&&!h.retreat&&h.hp>h.max*.4||h.hurricane||h.mechSpin)return false
+  const exit=spinDanger(g,h,dt)?.exit
+  if(!exit)return false
+  g.walk(h,exit,dt,exit.d)
+  return true
+}

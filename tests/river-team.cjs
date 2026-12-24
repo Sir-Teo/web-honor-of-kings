@@ -40,6 +40,11 @@ async function run(){
             organizeRiver(this)
           }
         }
+        const text=CanvasRenderingContext2D.prototype.fillText
+        CanvasRenderingContext2D.prototype.fillText=function(label,x,y,...rest){
+          if(typeof label==='string'&&label.startsWith('Ally Smite'))window.threshold={label,x,y}
+          return text.call(this,label,x,y,...rest)
+        }
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
           if(this.canvas.id==='mini'&&img.src?.includes('signal-attack.png'))window.ping=true
@@ -82,8 +87,33 @@ async function run(){
       assert.equal(await p.locator('[data-rally=falcon],[data-rally=sprite]').count(),0)
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/rally'+width+'.jpg'})
+      const status='[data-pit="0"] .pit-smite'
+      assert.equal(await p.locator('.pit-smite').count(),1)
+      assert.match(await p.innerText(status),/In range/)
+      const limit=await p.evaluate(()=>{
+        const b=game.bosses[0]
+        window.jungler=game.heroes.find(u=>u.team===game.player.team&&u.hero.lane==='Jungle')
+        Object.assign(game.player,{x:b.x-5,y:b.y})
+        game.time+=.25
+        jungler.primalUntil=game.time+10
+        return (jungler.jungle?1900:1650)*.4
+      })
+      await p.waitForFunction(n=>document.querySelector('.pit-smite')?.textContent.includes('Smite '+n),limit)
+      await p.evaluate(()=>{game.time+=.25;jungler.commonReady=game.time+2})
+      await p.waitForFunction(()=>document.querySelector('.pit-smite b')?.textContent==='2s')
       await press('[data-rally="0"]')
       await p.waitForFunction(()=>game.call?.objective===game.bosses[0]&&!document.querySelector('dialog[open]'))
+      await p.waitForFunction(()=>document.querySelector('#scoreMessage b').textContent.includes('Smite · 2s'))
+      assert.match(await p.getAttribute('#scoreMessage img','src'),/signal-smite-cooldown/)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/smite-call'+width+'.jpg'})
+      await p.evaluate(()=>{window.threshold=null;game.time+=2})
+      await p.waitForFunction(n=>window.threshold?.label==='Ally Smite · '+n,limit)
+      await p.waitForFunction(()=>document.querySelector('#scoreMessage b').textContent.includes('Smite · Ready'))
+      assert.ok(await p.evaluate(()=>threshold.y>12&&threshold.y<innerHeight))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/smite-assist'+width+'.jpg'})
+      await p.evaluate(()=>{window.threshold=null;game.settings.monsterHealth='hide'})
+      await p.waitForFunction(()=>window.threshold?.label==='Ally Smite')
+      await p.evaluate(()=>{game.settings.monsterHealth='display';Object.assign(game.player,game.player.spawn)})
       assert.equal(await p.evaluate(()=>game.call.label),'Attack Overlord')
       await p.evaluate(()=>{
         game.time=588
@@ -143,6 +173,7 @@ async function run(){
         game.time=601
         const [blue,red,other]=game.camps
         Object.assign(game.player,blue.spawn)
+        Object.assign(jungler,{x:blue.spawn.x+5,y:blue.spawn.y})
         Object.assign(blue,{hp:2312,max:6000})
         Object.assign(red,{hp:0,deadUntil:611,defeat:{visible:true}})
         Object.assign(other,{hp:0,deadUntil:611,defeat:{visible:false}})
@@ -152,6 +183,8 @@ async function run(){
       const buffs=p.locator('.buff-report')
       await buffs.scrollIntoViewIfNeeded()
       assert.equal(await buffs.locator('[data-rally]').count(),2)
+      assert.equal(await buffs.locator('.pit-smite').count(),1)
+      assert.match(await buffs.innerText(),/In range/)
       assert.equal(await buffs.locator('td:has-text("Out of sight")').count(),2)
       assert.match(await p.textContent('[data-rally=camp-0]'),/2,312 HPAttack/)
       assert.match(await p.textContent('[data-rally=camp-1]'),/Spawns in 00:10Assemble/)

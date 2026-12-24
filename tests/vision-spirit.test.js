@@ -194,3 +194,52 @@ test('the Visioncupbig eye opens into the looping pose and pans the iris',()=>{
   assert.deepEqual(loop.frames[0],loop.frames.at(-1))
   assert.deepEqual([loop.frames[30][3],loop.frames[90][3]],[.08,-.08])
 })
+
+test('Practice uses ordinary movement on both sides, keeps towers intact and retires only its own scout',async()=>{
+  const {practiceSpirit}=await import('../web/practice.js')
+  const {spiritDestination}=await import('../web/vision-spirit.js')
+  const regular=match()
+  assert.equal(practiceSpirit(regular,regular.spirits[0]),false)
+  const g=new Match(heroes[0],{},null,heroes,null,'Standard',null,heroes[1])
+  const towers=g.defenses.map(t=>t.hp),p=g.player
+  const scout={x:40,y:60,team:0,range:3,until:200}
+  g.scouts.push(scout)
+  const tick=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  for(const s of g.spirits){
+    const previous=g.practice.spirit,oldZone=previous?.zone,t=g.time
+    assert.ok(practiceSpirit(g,s))
+    assert.equal(g.time,t)
+    assert.ok(g.scouts.includes(scout))
+    assert.ok(!g.scouts.includes(oldZone))
+    if(previous)assert.equal(previous.state,'sealed')
+    assert.deepEqual(g.defenses.map(t=>t.hp),towers)
+    assert.ok(spiritVisible(g,s,p.team))
+    tick(6)
+    assert.equal(s.contacts.size,0)
+    assert.equal(s.state,s.team?'watching':'ready')
+    g.order(spiritDestination(s,p.team))
+    assert.ok(g.input.order)
+    if(!s.team){
+      tick(195)
+      assert.equal(s.state,'watching')
+      assert.ok(g.scouts.includes(s.zone))
+    }else{
+      tick(30)
+      assert.ok(s.contacts.has(p))
+      const zone=s.zone
+      assert.ok(practiceSpirit(g,s))
+      assert.equal(s.contacts.size,0)
+      assert.ok(!g.scouts.includes(zone))
+      g.order(spiritDestination(s,p.team))
+      tick(90)
+      assert.equal(s.state,'cooldown')
+      assert.ok(s.dispelled)
+      assert.equal(s.dispeller,0)
+    }
+  }
+  const before=g.practice.spirit
+  p.hp=0
+  assert.equal(practiceSpirit(g,g.spirits[0]),false)
+  assert.equal(g.practice.spirit,before)
+  assert.deepEqual(g.defenses.map(t=>t.hp),towers)
+})

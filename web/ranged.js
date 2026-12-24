@@ -19,6 +19,21 @@ export function rangedImpact(id,rate,d,event){
   return release+Math.max(0,d-type.forward/1000-type.depth/2000)/(type.speed/1000)
 }
 
+function arrowOrigin(u,v,arrow,yaw){
+  const dx=Math.sin(yaw),dy=Math.cos(yaw)
+  const ahead=Math.min(arrow.forward/1000,Math.hypot(v.x-u.x,v.y-u.y)),side=(arrow.side??0)/1000
+  return {x:u.x+dx*ahead+dy*side,y:u.y+dy*ahead-dx*side}
+}
+
+// All three Volley projectiles leave along the main attack's facing.
+// The copies turn toward their own recipients only after release.
+export function volleyImpact(u,target,v,rate){
+  const dir=target.x===u.x&&target.y===u.y?u.face:{x:target.x-u.x,y:target.y-u.y}
+  const arrow=flights[169],start=arrowOrigin(u,v,arrow,Math.atan2(dir.x,dir.y))
+  const travel=Math.max(0,Math.hypot(v.x-start.x,v.y-start.y)-arrow.depth/2000)
+  return rangedTiming[169].release/(1000*rate)+travel/(arrow.speed/1000)
+}
+
 // The child action has its own motion clock. The first hand fires
 // immediately, leaving the rest of the clip for the delayed right hand.
 const arrows=consortYuActions.arrows
@@ -97,9 +112,7 @@ export function releaseRanged(shot,t,dt){
   shot.y=u.y+launch.offset.y*k
   const arrow=launch.arrow
   if(arrow){
-    const yaw=launch.yaw,dx=Math.sin(yaw),dy=Math.cos(yaw)
-    const ahead=Math.min(arrow.forward/1000,Math.hypot(v.x-u.x,v.y-u.y)),side=(arrow.side??0)/1000
-    const x=u.x+dx*ahead+dy*side,y=u.y+dy*ahead-dx*side
+    const {x,y}=arrowOrigin(u,v,arrow,launch.yaw)
     shot.handX=shot.x-x
     shot.handY=shot.y-y
     shot.x=x;shot.y=y

@@ -502,3 +502,47 @@ test('a final sample at the same timestamp closes only the actors that disappear
   assert.equal(actors[1].end,1)
   assert.ok(actors.slice(2).every(a=>a.end==null))
 })
+
+test('fractional healing across a whole HP boundary is visible on a shielded hit between motion samples',()=>{
+  const g=recording(),p=g.player
+  p.hp=999.9
+  p.shield=500
+  at(g,1)
+  g.time=1+1/30
+  p.hp+=.2
+  g.hurt(g.heroes[5],p,100,false,true)
+  assert.equal(p.shield,400)
+  captureFrame(g)
+  at(g,1.2)
+  const {game,seek}=replay(g)
+  for(const [t,hp] of [[1+1/30,1001],[1,1000],[1+2/30,1001]]){
+    seek(t,0)
+    assert.equal(game.heroes[0].hp,hp)
+  }
+})
+
+test('shield values grow on their actual ticks and seek independently from health loss and immunity',()=>{
+  const g=recording(),p=g.player,e=g.heroes[5]
+  p.shield=300
+  g.time=1
+  g.hurt(e,p,200,false,true)
+  captureFrame(g)
+  g.time=1.1
+  g.hurt(e,p,170,false,true)
+  captureFrame(g)
+  p.invulnerable=2
+  g.time=1.2
+  g.hurt(e,p,200,false,true)
+  captureFrame(g)
+  at(g,1.3)
+  const {game,seek}=replay(g)
+  function numbers(t){
+    seek(t,0)
+    return game.fx.filter(f=>f.kind==='number').map(f=>[f.key,f.text])
+  }
+  const split=[['absorb','300'],['true','70']]
+  assert.deepEqual(numbers(1.2),[...split,['immune','Immune']])
+  assert.deepEqual(numbers(1.05),[['absorb','200']])
+  assert.deepEqual(numbers(1.1),split)
+  assert.deepEqual(numbers(.99),[])
+})

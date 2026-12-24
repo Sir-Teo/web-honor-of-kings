@@ -9,9 +9,11 @@ import {bombFlight,rocketPoint} from '../web/luban.js'
 import {oakPoint} from '../web/oak-bolt.js'
 import {phoenixPoint} from '../web/hou-yi.js'
 import {dajiPoint} from '../web/daji.js'
+import {bombAdvice} from '../web/bomb-safety.js'
 import {timePoint} from '../web/sun-bin.js'
 import {slingPoint} from '../web/gao.js'
 import {judgmentPoint} from '../web/devara.js'
+import {meteorTally,meteorWarning} from '../web/meteor-contacts.js'
 
 function duel(id){
   const g=new Match(heroes.find(h=>h.id===id))
@@ -41,6 +43,14 @@ test('Time Bomb follows its carrier and keeps the recorded blast radius after a 
     const carrier=game.heroes[5]
     assert.equal(carrier.bomb?.radius,r)
     assert.equal(carrier.y,y)
+    if(r){
+      assert.equal(carrier.bomb.team,0)
+      assert.equal(bombAdvice(game,carrier),undefined)
+      seek(t,5)
+      assert.equal(bombAdvice(game,carrier),'Spread out')
+      seek(t,6)
+      assert.equal(bombAdvice(game,carrier),'Move out')
+    }
   }
 })
 
@@ -131,6 +141,34 @@ test('meteor targets and attached bombs reference only playback actors',()=>{
     }
     seek(0,0)
     assert.ok(!game.fx.length&&!game.heroes[5].bomb)
+  }
+})
+
+test('Meteor Storm restores each hero’s landed and pending hits in both seek directions',()=>{
+  const g=duel(106)
+  g.heroes[6].x=25
+  g.scout(g.player,g.player,30,7)
+  const view=(game,owner)=>game.heroes.slice(5,7).map(h=>{
+    const tally=meteorTally(game,owner,h)
+    if(tally?.pending){
+      assert.equal(tally.pending.owner,owner)
+      assert.equal(tally.pending.target,h)
+    }
+    return [tally?.count,tally?.pending?.ordinal]
+  })
+  assert.ok(g.cast(g.player,2))
+  const samples=[]
+  for(let i=0;i<190;i++){
+    g.tick(1/30)
+    captureFrame(g)
+    samples.push([g.time,view(g,g.player)])
+  }
+  assert.deepEqual(samples[130][1],[[4,undefined],[4,undefined]])
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [time,expected] of [...samples,...samples.reverse()]){
+    seek(time,0)
+    assert.deepEqual(view(game,game.input.spectator),expected,'seek '+time)
+    assert.ok(!meteorWarning(game,game.heroes[5]))
   }
 })
 

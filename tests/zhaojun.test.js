@@ -90,6 +90,7 @@ test('Mana Shield cleanses the triggering prison without suppressing later chill
   step(1)
   assert.ok(v.manaShield>0)
   assert.deepEqual([v.stun,v.frozen,v.frostEnd],[0,0,0])
+  assert.ok(!v.prisonAt&&!v.prisonUntil)
   g.cast(u,0,{x:1,y:0,distance:4})
   step(9)
   assert.ok(v.frostEnd>g.time)
@@ -136,7 +137,7 @@ test('the third attack sends three separate icicles with level and magic scaling
   assert.ok(e.frostEnd>g.time)
 })
 
-test('ice impacts stay at the hit position and ignore late arrivals until the next pulse',()=>{
+test('ice impacts stay at the hit position and a late entrant starts its own sequence on the next scan',()=>{
   const {g,u,e,step}=arena()
   const other=g.add(1,'minion',{x:70,y:50},20000,10,5)
   u.shield=0
@@ -156,7 +157,14 @@ test('ice impacts stay at the hit position and ignore late arrivals until the ne
   step(2)
   assert.equal(storm.impacts[0].x,54)
   assert.equal(storm.impacts.length,1)
-  step(14)
+  step(1)
+  assert.equal(storm.impacts[1].unit,other)
+  assert.equal(storm.impacts[1].scan,1)
+  assert.equal(other.max-other.hp,470)
+  step(12)
+  assert.equal(other.max-other.hp,470)
+  step(3)
+  assert.equal(other.max-other.hp,940)
   assert.equal(storm.pulse,1)
   assert.deepEqual(storm.impacts.map(hit=>hit.unit),[other])
 })
@@ -319,4 +327,18 @@ test('Shattered Ice separates the damage circle from the larger scouting area',(
   assert.equal(e.hp,e.max)
   assert.equal(g.fx.find(f=>f.iceBurst).r,3)
   assert.equal(g.scouts[0].range,5)
+})
+
+test('Prison only marks surviving victims that actually freeze, including at the edge',()=>{
+  const {g,u,e,step}=arena()
+  const extra=properties=>Object.assign(g.add(1,'minion',{x:54,y:50},20000,10,5),properties)
+  const blocked=extra({invulnerable:1.21}),dead=extra({hp:1}),resist=extra({indomitable:1.21})
+  const edge=extra({x:56.5,boots:1422}),outside=extra({x:56.51})
+  assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
+  step(36)
+  assert.equal(e.prisonAt,g.time)
+  assert.equal(e.prisonUntil,g.time+2.5)
+  assert.equal(edge.prisonUntil,g.time+2.5*.75)
+  assert.equal(dead.hp,0)
+  for(const v of [dead,blocked,resist,outside])assert.ok(!v.prisonAt&&!v.prisonUntil)
 })

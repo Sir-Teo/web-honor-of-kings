@@ -1,0 +1,247 @@
+import {gearHealth} from './equipment.js'
+import {attributes} from './progression.js'
+import {awardXP,heroDefeatXP} from './experience.js'
+import {recipients,waveReward} from './farming.js'
+import {roundReward} from './economy.js'
+import {maxLevel,passiveXP,xpNeeded} from './skill-order.js'
+import {spearCount,spearHeal,spearShield} from './ying.js'
+import {enhancedHeal} from './devara.js'
+import {laneContacts} from './lane-impact.js'
+import {breakStealth} from './traceless.js'
+import {reflectedDamage} from './countersiege.js'
+import {basicReady} from './attack-speed.js'
+import {dist,recoveryRate} from './kits.js'
+import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
+import {frozenBonus} from './common.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {canSpread,counterContacts,spreadsWithoutContact} from './counter-contacts.js'
+import {startDaybreak} from './daybreak.js'
+import {basicBlocked} from './strikes.js'
+import {projectSequence} from './team-aid.js'
+import {attackDrain,magicDrain,curtainReady,lightningRecovery} from './weapons.js'
+import {firstlightShield} from './item-effects.js'
+import {sanctuaryReady} from './sanctuary.js'
+import {chargeLanding} from './arthur.js'
+import {basicRecovery} from './lu-bu.js'
+import {dianPoint} from './dian-motion.js'
+import {cleaveMotion,outburstHeal} from './dian-wei.js'
+
+function contactOrigin(u,v,t,impact){
+  if(u.empowered>t&&u.hero.id===129)return dianPoint(cleaveMotion(u,v,t),impact)
+  if(u.charge>t)return chargeLanding(u,v)
+  return u
+}
+
+// Forecast a basic attack against visible, stationary targets. A blocked
+// main shot can still send a Volley copy or pierce into another enemy.
+export function counterRisk(g,u,v){
+  const t=g.time
+  if(!u?.hero||!v?.hp||!u.hp||u.team===v.team||g.winner!=null||
+     !basicReady(u,t)||g.practice?.guard.has(u)||u.teleportGuards)return
+  if(!(v.counterUntil>t)&&(!canSpread(u,t)||!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>t)))return
+  if((basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,t))return
+  const d=dist(u,v)
+  if(d>g.attackReach(u)||g.concealed(v,u.team))return
+  const normal=projectAttack(g,u,v,d)
+  if(u.hero.id!==174||u.nextBolt>t)return normal
+  // Dryad's Blessing can add a bolt. Evaluate both branches without
+  // reading or advancing the random sequence. Only hold a certain KO.
+  const enhanced=projectAttack(g,Object.assign(Object.create(u),{nextBolt:t+5}),v,d)
+  return combinedRisk(normal,enhanced)
+}
+
+function combinedRisk(normal,enhanced){
+  if(!enhanced&&!normal)return
+  const losses=[normal?.loss||0,enhanced?.loss||0]
+  const lethal=!!(normal?.lethal&&enhanced?.lethal)
+  const protection=normal?.protection&&enhanced?.protection
+  return {loss:Math.min(...losses),maxLoss:Math.max(...losses),lethal,source:normal?.source||enhanced?.source,
+    possibleKO:!!(!lethal&&(normal?.lethal||enhanced?.lethal)),protection,
+    possibleProtection:!protection&&(normal?.protection||enhanced?.protection)}
+}
+
+// Defeats pay XP on contact. The level check runs at the end of that
+// tick, before queued reflections, even if the victim was a bystander.
+function projectGrowth(g,u,returns,kills){
+  if(u.level>=maxLevel)return
+  const stats={level:u.level,xp:u.xp}
+  let start=g.time,index=0
+  for(const hit of returns){
+    const end=advanceTime(hit.at,-1/tickRate)
+    if(end<=start)continue
+    const passive=g.practice?(end-start)*4:passiveXP(start,end)
+    if(passive)awardXP(g,stats,passive)
+    while(index<kills.length&&kills[index].at<=end){
+      const {at,target}=kills[index++]
+      if(target.hero)awardXP(g,stats,heroDefeatXP)
+      else if(target.kind==='minion'){
+        const share=recipients({heroes:g.heroes,time:at},u,target,true).find(s=>s.hero===u)
+        const reward=target.reward||waveReward(target.vanguard?'vanguard':'warrior',target.lane,at)
+        if(share?.gold)awardXP(g,stats,roundReward(reward.xp*share.xp))
+      }
+    }
+    const before=stats.level
+    while(stats.level<maxLevel&&stats.xp>=xpNeeded(stats.level)){
+      stats.xp-=xpNeeded(stats.level++)
+    }
+    if(stats.level>before)hit.counterGrowth=gearHealth(u,attributes(u.hero,stats.level))-
+      gearHealth(u,attributes(u.hero,before))
+    start=end
+  }
+}
+
+function projectAttack(g,u,v,d){
+  const t=g.time,returns=[],benefits=[],kills=[]
+  let first=true,granted=false,source,drain,pass
+  for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d)){
+    let restored=0,light
+    const saved=!hp&&target.hero&&curtainReady(target,hit.at)
+    if(!hp&&!saved&&!sanctuaryReady(target,hit.at))kills.push({at:hit.at,target})
+    const dealt=saved?Math.max(0,hpLoss-1):hpLoss
+    if(hit.part&&!hit.pure&&dealt){
+      const heal=dealt*(hit.magic?magicDrain(u,hit.at):attackDrain(u,hit.at))
+      if(hit.groupDrain){
+        // The live hit shares the smallest positive drain across the arc.
+        if(heal&&(!drain||heal<drain.restored))drain={at:hit.at,restored:heal}
+      }else restored+=heal
+    }
+    if(dealt&&hit.spearPass!=null&&pass!==hit.spearPass){
+      pass=hit.spearPass
+      restored+=spearHeal(u)
+    }
+    if(hit.part==='basic'||hit.part==='strafe'){
+      if(u.enchant>hit.at)restored+=basicRecovery(u)
+      if(u.outburst>hit.at)restored+=outburstHeal(u,dealt)
+      if(first)restored+=lightningRecovery(u)
+      first=false
+      if(dealt&&hit.part==='basic'&&target.hero&&!granted&&u.defenseItems?.has(1353)&&!(u.lightReady>hit.at)){
+        const shared=g.heroes.some(a=>a.hero!==u.hero&&a.team===u.team&&a.hp&&dist(a,u)<=8)
+        light=firstlightShield(u,shared)
+        granted=true
+      }
+    }
+    if(restored||light)benefits.push({at:hit.at,restored,light})
+    if(!dealt||!reflect)continue
+    const distance=dist(origin??contactOrigin(u,v,t,hit.at)??u,target)
+    returns.push({at:advanceTime(hit.at,1/tickRate),u:target,pure:true,secondary:true,
+      power:reflectedDamage(dealt,distance),source:hit.source})
+  }
+  if(!returns.length)return
+  projectGrowth(g,u,returns,kills)
+  if(drain)benefits.push(drain)
+  if(u.hero.id===537&&u.thunderHit>t){
+    const at=advanceTime(t,laneContacts(g,u,v,d).at[0]/tickRate)
+    benefits.push({at,restored:enhancedHeal(u)})
+  }
+  // Finish all impacts on the same tick before applying any returns.
+  // A closer arrow can come back before the main shot provides a shield.
+  for(const {at,restored,light} of benefits){
+    const next=returns.find(r=>r.at>at)
+    if(!next)continue
+    next.counterHeal=(next.counterHeal||0)+restored
+    if(light)next.counterShield=light
+  }
+  const shield=u.hero.id===538&&spearCount(u,t)===1
+  const receiver=shield||u.traceUntil>t?Object.create(u):u
+  if(u.traceUntil>t)breakStealth(receiver,t)
+  if(shield){
+    receiver.shield=Math.max(u.shield,spearShield(u))
+    receiver.shieldUntil=Math.max(u.shieldUntil,t+1.5)
+  }
+  return projectedReturn(g,receiver,returns,source)
+}
+
+function projectedReturn(g,u,returns,source){
+  let loss=0,lethal=false,protection
+  for(const e of projectSequence(g,u,returns)){
+    if(e.blocked)continue
+    loss+=e.hpLoss
+    if(e.hpLoss&&e.hit.source)source??=e.hit.source
+    if(!e.hp){
+      if(curtainReady(u,e.hit.at))protection='Destiny'
+      else if(sanctuaryReady(u,e.hit.at))protection='Revive'
+      else lethal=true
+    }
+  }
+  if(loss||lethal||protection)return {loss,lethal,protection,source}
+}
+
+// Execute can hit several reflecting heroes. Each queues a return even on
+// defeat. Resolve all of them against one copy of the caster's shield pools.
+export function finisherRisk(g,u,hits){
+  const t=g.time
+  if(!hits?.some(h=>h.target.counterUntil>t)||!u.hp||g.practice?.guard.has(u)||u.teleportGuards)return
+  const at=advanceTime(t,1/tickRate)
+  const receiver=Object.create(u)
+  receiver.recall=0
+  // A queued return is bound to the attacker's life, not target selection.
+  receiver.untargetableUntil=0
+  let variable=false
+  const low=[],high=[]
+  for(const hit of hits){
+    const v=hit.target
+    if(!v.hero||hit.protection==='Guarded'||g.concealed(v,u.team))continue
+    const mark=slingMark(u,v,t)
+    if(mark)receiver.hp=Math.min(u.max,receiver.hp+mark.heal*recoveryRate(u,t,receiver.hp))
+    if(!(v.counterUntil>t))continue
+    const dealt=v.hp-hit.remaining
+    const maxDealt=hit.withoutIce?v.hp-hit.withoutIce.remaining:dealt
+    if(maxDealt<=0)continue
+    const range=dist(u,v)
+    const stun=!!slingMark(v,u,at)&&hit.remaining>0
+    const roll=!stun&&iceArmorGrant(u,at)&&canPetrify(v,u,at)
+    const bolt={at,u:v,pure:true,secondary:true,stun}
+    const bonus=frozenBonus(v,u,at)
+    high.push({...bolt,power:reflectedDamage(maxDealt,range)+bonus})
+    if(dealt>0)low.push({...bolt,stun:stun||!!roll,power:reflectedDamage(dealt,range)+bonus})
+    if(roll||maxDealt!==dealt)variable=true
+  }
+  if(!high.length)return
+  const worst=projectedReturn(g,receiver,high)
+  if(!variable)return worst
+  const best=low.length?projectedReturn(g,receiver,low):undefined
+  return combinedRisk(best,worst)
+}
+
+export function finishGuide(g,hits){
+  const risk=g.replay||g.botPlayer||g.settings.shotWarnings===false?null:finisherRisk(g,g.player,hits)
+  return {hits,risk,warning:counterSummary(risk),danger:!!(risk?.lethal||risk?.possibleKO||risk?.protection||risk?.possibleProtection)}
+}
+
+export function unsafeFinish(g,u,hits){
+  const risk=finisherRisk(g,u,hits)
+  return !!(risk?.lethal||risk?.protection)
+}
+
+export function unsafeCounter(g,u,v){
+  if(!u?.hero||!(v?.counterUntil>g.time)&&!canSpread(u,g.time))return false
+  const risk=counterRisk(g,u,v)
+  return !!(risk?.lethal||risk?.protection)
+}
+
+// Opening with Daybreak changes both range and secondary targeting.
+// Evaluate a cast on a private copy before spending the shared cooldown.
+export function unsafeDaybreak(g,u,v){
+  if(!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>g.time))return false
+  const proposed=Object.create(u)
+  startDaybreak(proposed,g.time)
+  return unsafeCounter(g,proposed,v)
+}
+
+export function counterWarning(g,selected){
+  if(g.replay||g.botPlayer||g.winner!=null||g.settings.shotWarnings===false||!g.player.hp||
+     g.input.aiming||g.input.preview||g.input.cancel||!g.heroes.some(v=>v.counterUntil>g.time&&v.team!==g.player.team))return
+  return counterSummary(counterRisk(g,g.player,selected||g.attackTarget()))
+}
+
+export function counterSummary(risk){
+  if(!risk)return
+  const suffix=risk.source?' · '+risk.source:''
+  if(risk.lethal)return 'Reflect · Self KO'+suffix
+  if(risk.possibleKO)return 'Reflect · KO risk'+suffix
+  if(risk.protection)return 'Reflect · Uses '+risk.protection+suffix
+  if(risk.possibleProtection)return 'Reflect · May use '+risk.possibleProtection+suffix
+  const low=risk.loss?Math.max(1,Math.round(risk.loss)):0
+  const high=Math.round(risk.maxLoss)
+  return 'Reflect · ~'+(high>low?low+'–'+high:low)+' HP'+suffix
+}

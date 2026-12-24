@@ -1,5 +1,5 @@
-import {beamDuration,beamDelay,beamInterval,beamHits,beamGuard,beamGap} from './beam.js'
-import {firePath,cinderPath,fireFocus,fireAngle,fireContact,fireStep,cinderPoint} from './angela-path.js'
+import {beamDuration,pulseDelay,beamHits,beamGuard,beamGap} from './beam.js'
+import {firePath,cinderPath,fireFocus,fireLanes,fireContact,fireStep,cinderPoint} from './angela-path.js'
 export {flameRelease} from './angela-path.js'
 import {advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
@@ -7,6 +7,7 @@ import {shape} from './aim.js'
 import {flameOrigins} from './assets/shot-origins.js'
 import {fieldLift} from './attack-motion.js'
 
+export const repeatFlame=.3
 export const cinderPulses=cinderPath.duration/cinderPath.interval,cinderInterval=cinderPath.interval
 
 // The collision lanes are already spread at release. Draw them leaving
@@ -29,7 +30,7 @@ function stepLength(p,dt){
   return Math.min(p.left,p.slot?cinderPath.speed*dt:fireStep(p.reach-p.left,dt))
 }
 
-function targets(g,p,step){
+export function flameTargets(g,p,step){
   return g.enemies(p.u,Math.hypot(step+p.front,p.width)+1e-8,p).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
     !p.seen?.has(e)&&along(p,e)>=0&&along(p,e)<=step+p.front+1e-8&&
     Math.abs((e.x-p.x)*p.v.y-(e.y-p.y)*p.v.x)<=p.width+1e-8)
@@ -40,7 +41,7 @@ export function flameFrame(g,p,dt,progress,hidden){
   let distance=0
   if(progress){
     const step=stepLength(p,dt)
-    const first=targets(g,p,step).find(e=>!hidden?.has(e)&&(p.slot||e.hero))
+    const first=flameTargets(g,p,step).find(e=>!hidden?.has(e)&&(p.slot||e.hero))
     distance=first?Math.max(0,along(p,first)-p.front)*progress:stepLength(p,dt*progress)
   }
   const frame={...p,x:p.x+p.v.x*distance,y:p.y+p.v.y*distance,left:p.left-distance}
@@ -57,7 +58,7 @@ export const beamShield=u=>850+450*(u.ranks[2]-1)+.88*(u.magic||0)
 export const cinderSlow=u=>.3+.06*(u.ranks[1]-1)
 export const burnPerStack=u=>10+(u.level-1)*10/14+.02*(u.magic||0)
 
-export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
+export function castAngela(g,u,i,{start,v,aim,range,hit,shield}){
   const power=flameDamage(u,i),t=g.time
   if(i===2){
     const {reach,width}=shape(u.hero,i)
@@ -65,7 +66,10 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
     u.beam=t+beamDuration;u.beamStart=t;u.busy=u.beam
     shield(beamShield(u),beamDuration)
     u.indomitable=Math.max(u.preBeamImmunity,u.beam)
-    for(let j=0;j<beamHits;j++)g.later(u,beamDelay+j*beamInterval,()=>{
+    // Keep the cast snapshot for defensive reads. A rank change during
+    // the channel doesn't alter either the base hit or the burn per stack.
+    u.beamShot={start:t,life:u.life,power,burn:burnPerStack(u)}
+    for(let j=0;j<beamHits;j++)g.later(u,pulseDelay(j),()=>{
       if(u.beam<=g.time||u.beamStart!==t)return
       for(const e of g.enemies(u,reach+width)){
         if(beamGap(u,e,reach,width)<=0)hit(e,1,0,0,false,power)
@@ -74,7 +78,7 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
     return
   }
   const path=i?cinderPath:firePath
-  const shot={u,life:u.life,hit,left:path.distance,reach:path.distance,axis:v,slot:i,power,
+  const shot={u,life:u.life,hit,from:start,left:path.distance,reach:path.distance,axis:v,slot:i,power,burn:burnPerStack(u),
     width:path.width,front:path.front,release:t+path.release}
   u.busy=t+path.recovery
   if(i===1){
@@ -82,25 +86,26 @@ export function castAngela(g,u,i,{start,v,aim,range,shift,hit,shield}){
     return
   }
   const focus=fireFocus(aim,range),struck=new Set()
-  for(const lane of firePath.offsets){
-    const origin=shift(shift(start,v,path.forward),{x:-v.y,y:v.x},lane)
-    const angle=fireAngle(lane,focus),c=Math.cos(angle),s=Math.sin(angle)
-    g.fireballs.push({...shot,...origin,lane,v:{x:v.x*c-v.y*s,y:v.y*c+v.x*s},struck,seen:new Set()})
+  for(const lane of fireLanes(start,v,focus)){
+    g.fireballs.push({...shot,...lane,focus,struck,seen:new Set()})
   }
 }
 
 // Rotate the lanes that have not left the book. Rebuild the lateral
 // offsets at the new position even if Angela walked during the windup.
+export function turnedFlame(p,landing){
+  const {x,y}=landing.face
+  const cos=p.axis.x*x+p.axis.y*y,sin=p.axis.x*y-p.axis.y*x
+  const forward=p.slot?0:firePath.forward
+  return {from:{x:landing.x,y:landing.y},axis:{x,y},
+    x:landing.x+x*forward-y*p.lane,y:landing.y+y*forward+x*p.lane,
+    v:{x:p.v.x*cos-p.v.y*sin,y:p.v.x*sin+p.v.y*cos}}
+}
+
 export function turnFlames(g,u,slot){
-  const {x,y}=u.face
   for(const p of g.fireballs){
     if(p.u!==u||p.slot!==slot||p.launched||p.life!==u.life)continue
-    const cos=p.axis.x*x+p.axis.y*y,sin=p.axis.x*y-p.axis.y*x
-    const forward=slot?0:firePath.forward
-    p.x=u.x+x*forward-y*p.lane
-    p.y=u.y+y*forward+x*p.lane
-    p.v={x:p.v.x*cos-p.v.y*sin,y:p.v.x*sin+p.v.y*cos}
-    p.axis={x,y}
+    Object.assign(p,turnedFlame(p,u))
   }
 }
 
@@ -112,13 +117,13 @@ function sweep(g,p,dt){
     p.launched=true
   }
   const step=stepLength(p,Math.max(0,Math.min(dt,g.time-p.release)))
-  for(const e of targets(g,p,step)){
+  for(const e of flameTargets(g,p,step)){
     if(p.slow){
       vortex(g,p,e)
       return false
     }
     p.seen.add(e)
-    if(p.hit(e,1,0,0,false,p.power*(p.struck.has(e)?.3:1)))p.struck.add(e)
+    if(p.hit(e,1,0,0,false,p.power*(p.struck.has(e)?repeatFlame:1)))p.struck.add(e)
     if(e.hero)return false
   }
   p.x+=step*p.v.x;p.y+=step*p.v.y;p.left-=step
@@ -130,7 +135,7 @@ function sweep(g,p,dt){
 function vortex(g,p,first){
   const d=first?Math.max(0,along(p,first)-p.front):0
   const origin={x:p.x+p.v.x*d,y:p.y+p.v.y*d}
-  g.cinders.push({...origin,origin,u:p.u,v:p.v,hit:p.hit,first,power:p.power,slow:p.slow,
+  g.cinders.push({...origin,origin,u:p.u,v:p.v,hit:p.hit,first,power:p.power,burn:p.burn,slow:p.slow,
     start:g.time,ticks:0,radius:cinderPath.radius})
 }
 

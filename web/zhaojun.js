@@ -1,7 +1,8 @@
+import {scheduleField} from './pulse-fields.js'
 import {finishDraw} from './movement.js'
-import {advanceTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
-  winterDelay,winterDuration,winterInterval,winterPulses} from './zhaojun-timing.js'
+  winterDelay,winterDuration,winterScan,winterInterval,winterPulses} from './zhaojun-timing.js'
 import {controlDuration} from './boots.js'
 
 export {iceBurstRadius,winterInterval,winterPulses}
@@ -14,6 +15,10 @@ export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
 export const iceCapacity=u=>iceDamage(u,450,.58)
 export const iceBurstPower=u=>iceDamage(u,400,.75)
 export const iceRecharge=5
+
+// The passive refresh runs after skill releases in the same tick.
+export const willBurst=(u,t)=>u.shield>0||u.combatUntil!=null&&
+  impactTime(t,u.combatUntil-t)<impactTime(t,iceRelease[2])
 
 export function iceShield(u){
   u.shield=iceCapacity(u)
@@ -35,6 +40,7 @@ export function burstIce(g,u){
   const contacts=g.enemies(u,radius,burst.p).filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
     !(e.invulnerable>g.time)).map(e=>[e,e.life])
   g.later(null,0,()=>{
+    if(u.retired)return
     for(const [e,life] of contacts){
       if(!e.hp||life!==e.life||e.returning||e.invulnerable>g.time)continue
       chill(u,e,g.time)
@@ -46,7 +52,7 @@ export function burstIce(g,u){
 export function chill(u,e,t){
   if(e.indomitable>t||e.invulnerable>t||e.returning||!e.hp)return
   e.frostSpan=2*controlDuration(e,t)
-  e.frostEnd=t+e.frostSpan
+  e.frostEnd=advanceTime(t,e.frostSpan)
   e.frostRate=.25*(1+progress(u))
 }
 
@@ -77,15 +83,18 @@ export function castIce(g,u,i,at,area,hit){
   u.busy=advanceTime(g.time,iceRecovery[i])
   u.shotReady=advanceTime(g.time,iceRelease[i])
   u.iceCast={life:u.life,release}
-  const strike=impacts=>{
+  const strike=()=>{
     for(const e of area(at,radius)){
       if(!hit(e,0,i===1?freezeDuration:0,0,false,damage,true))continue
-      if(impacts)impacts.push({unit:e,x:e.x,y:e.y})
       // The freeze bonus only starts after the prison hit. A cleanse on
       // that same hit has already removed its stun and must also prevent ice.
       if(i===1&&e.stun>g.time&&!(e.indomitable>g.time)&&e.hp){
         const end=g.time+freezeDuration*controlDuration(e,g.time)
-        e.frozen=Math.max(e.frozen||0,Math.min(e.stun,end))
+        // Keep the prison's own clock. Another stun can reset stunStart
+        // and an equipment freeze can outlast the prison.
+        e.prisonAt=g.time
+        e.prisonUntil=Math.max(e.prisonUntil||0,Math.min(e.stun,end))
+        e.frozen=Math.max(e.frozen||0,e.prisonUntil)
       }
     }
   }
@@ -95,8 +104,8 @@ export function castIce(g,u,i,at,area,hit){
       g.effect('frost',at,at,'#aff8ff',frostDuration,radius).iceBurst=true
       strike()
     }else if(i===1){
-      g.warn(u,at,radius,prisonWarning)
-      g.effect('prison',at,at,'#97e9ff',prisonWarning,radius).team=u.team
+      g.warn(u,at,radius,prisonWarning,'prison').strike={u,life:u.life,slot:i,power:()=>damage,stun:true}
+      Object.assign(g.effect('prison',at,at,'#97e9ff',prisonWarning,radius),{team:u.team,caster:u})
       g.later(u,prisonWarning,()=>{
         g.effect('frost',at,at,'#aff8ff',crackDuration,radius).prisonHit=true
         strike()
@@ -106,10 +115,17 @@ export function castIce(g,u,i,at,area,hit){
       iceShield(u)
       const storm=g.effect('winter',at,at,'#9ae8ff',winterDuration,radius)
       storm.caster=u;storm.life=u.life;storm.pulse=-1
-      for(let j=0;j<winterPulses;j++)g.later(u,winterDelay+j*winterInterval,()=>{
-        storm.pulse=j
-        storm.impacts=[]
-        strike(storm.impacts)
+      storm.scan=-1;storm.impacts=[]
+      scheduleField(g,u,at,{slot:i,power:damage,radius,
+        first:winterDelay,scan:winterScan,interval:winterInterval,count:winterPulses},(e,scan)=>{
+        const struck=hit(e,0,0,0,false,damage,true)
+        // Keep recent landing points independent of the moving victims.
+        // Blocked contacts advance the same clock but draw no ice.
+        storm.scan=scan
+        storm.impacts.push({unit:e,x:e.x,y:e.y,scan,blocked:!struck})
+      },(scan,stride)=>{
+        storm.pulse=Math.floor(scan/stride)
+        if(storm.impacts.length)storm.impacts=storm.impacts.filter(p=>p.scan+stride>scan)
       })
     }
   }

@@ -82,3 +82,20 @@ test('a retreat signal overrides the final approach',()=>{
   g.bot(u,1/30)
   assert.equal(goals[0].x,g.bases[u.team].x)
 })
+
+for(const team of [0,1])test('team '+team+' recognizes stationary cover between crystal shots',()=>{
+  const {g,u,m,base,place}=approach(team)
+  m.moving=false
+  place(m,base.range-.1)
+  assert.ok(crystalPush(g,u)===base)
+  base.focus=g.heroes.find(h=>h.team===team&&h!==u)
+  assert.ok(crystalPush(g,u)===base)
+  base.focus=u
+  assert.equal(crystalPush(g,u),undefined)
+  base.focus=null
+  m.flight=true
+  assert.equal(crystalPush(g,u),undefined)
+  m.flight=false
+  place(m,base.range+.1)
+  assert.equal(crystalPush(g,u),undefined)
+})

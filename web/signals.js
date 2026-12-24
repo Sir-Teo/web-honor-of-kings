@@ -1,12 +1,18 @@
+import {alliedAdvances,approaching} from './wave-approach.js'
+import {needsRetreat} from './difficulty.js'
+import {waveResponders} from './wave-response.js'
 import {targetable} from './targeting.js'
 import {brush} from './vision.js'
 import {golemState} from './jungle.js'
-import {portalReach} from './portal.js'
+import {portalReach,teleportResponder,safeOrigin} from './portal.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
+import {arrivingSite} from './river-clock.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
 import {roamRange} from './roaming.js'
 import {laneShareRadius} from './farming.js'
+import {smiteResponse} from './objective-smite.js'
+import {assignObjective,updateObjective,guardTarget} from './objective-response.js'
 import {rememberMessage} from './team-messages.js'
 
 export const urgency=d=>d.kind==='base'?3:d.tier===1?2:1
@@ -28,12 +34,13 @@ export const commands=[
 
 export const reports=[['missing','Enemy missing','shift+j'],['coming','On my way','shift+u']]
 export const signalChoices=[...commands,...reports]
-export const specialSignals=['brush','buff','wounded',...reports.map(([type])=>type)]
+export const specialSignals=['brush','buff','wounded','invade',...reports.map(([type])=>type)]
 // Notices share the radio and its cooldown. The squad keeps its last order.
 export const latestSignal=g=>g.signalReport??g.call
 export const signalCooling=g=>latestSignal(g)?.ready>g.time
 
 export function signalIcon(call){
+  if(call.invasion)return 'invade'
   if(call.brushWarning)return 'brush'
   if(call.type==='attack'&&call.objective?.kind==='golem')return 'buff'
   const ally=call.type==='gather'&&call.heroTarget
@@ -41,27 +48,52 @@ export function signalIcon(call){
   return call.type
 }
 
+// The dark variants use slightly different ground coordinates. Only
+// consult the arrival site once a fixed spawn has been validated.
+const orderPoint=u=>u.hp?u:u.boss?arrivingSite(u):u.spawn
+
 // Resolve public objectives before testing nearby visible hero markers.
 function mapObjective(g,point,radius){
   let closest,gap=radius
-  for(const u of [...g.defenses,...g.bosses,g.sprite,g.falcon]){
-    if(u.sideObjective&&u.hp&&g.concealed(u,g.player.team))continue
-    const pit=(u.boss||u.sideObjective)&&nextPit(g,u)
-    if(!u.hp&&!(pit&&pit.seconds<=rallyWindow))continue
-    const d=dist(pit?u.spawn:u,point)
+  for(const u of g.defenses){
+    if(!u.hp)continue
+    const d=dist(u,point)
     if(d<gap){closest=u;gap=d}
   }
-  for(const camp of g.camps||[]){
-    if(camp.kind!=='golem')continue
-    const {seen,pit}=golemState(g,camp)
-    if(!(seen&&!camp.returning)&&!(pit&&pit.seconds<=rallyWindow))continue
-    const d=dist(pit?camp.spawn:camp,point)
-    if(d<gap){closest=camp;gap=d}
+  for(const u of [...g.bosses,g.sprite,g.falcon,...(g.camps||[])]){
+    if(!u?.boss&&!tracked(u)||!objectiveOrder(g,u))continue
+    const d=dist(orderPoint(u),point)
+    if(d<gap){closest=u;gap=d}
   }
   return closest
 }
 
 const tracked=u=>u?.sideObjective||u?.kind==='golem'
+
+// A menu order identifies one life or one advertised spawn. Map taps may
+// resolve by proximity, but an explicit command must never fall back to one.
+export function objectiveOrder(g,target){
+  if(!target||target.returning)return null
+  let pit
+  if(target.kind==='golem'){
+    if(!g.camps.includes(target))return null
+    const state=golemState(g,target)
+    if(target.hp&&!state.seen)return null
+    pit=state.pit
+  }else{
+    if(target.sideObjective){
+      if(target!==g.sprite&&target!==g.falcon||target.hp&&g.concealed(target,g.player.team))return null
+    }else if(!g.bosses.includes(target))return null
+    pit=nextPit(g,target)
+  }
+  if(!target.hp&&!(pit?.seconds<=rallyWindow))return null
+  return {type:'objective',target,life:pit?.life??target.life,spawnAt:pit?.at,pit}
+}
+
+export function currentObjective(g,choice){
+  const live=objectiveOrder(g,choice?.target)
+  return !!live&&live.life===choice.life&&live.spawnAt===choice.spawnAt
+}
 
 export function objectiveName(g,u){
   if(u.kind==='golem')return golemState(g,u).name
@@ -131,7 +163,7 @@ export function mapSignal(g,point,field=false){
   const objective=mapObjective(g,point,field?2.2:5)
   // Prefer the objective when the hero marker overlaps its center.
   let gap=field?1.5:3.5
-  if(objective)gap=Math.min(gap,dist(point,objective.hp?objective:objective.spawn)-.5)
+  if(objective)gap=Math.min(gap,dist(point,orderPoint(objective))-.5)
   let heroTarget
   for(const u of g.heroes){
     if(!u.hp||g.concealed(u,g.player.team))continue
@@ -167,6 +199,43 @@ function objectiveCall(g,objective){
   return {objective,type:defend?'gather':'attack',locked,label}
 }
 
+// An informational marker has a fixed location and never replaces a
+// live order. Store no reference to an enemy in the marker or its history.
+export function locationReport(g,type,point,label,icon=type){
+  if(g.winner!==null||signalCooling(g)||!Number.isFinite(point.x)||!Number.isFinite(point.y))return false
+  const bound=n=>Math.min(98,Math.max(2,n))
+  const call={x:bound(point.x),y:bound(point.y),type,label,at:g.time,ready:g.time+1,until:g.time+3}
+  if(point===g.player)call.local=true
+  if(icon==='invade')call.invasion=true
+  if(icon==='brush')call.brushWarning=true
+  g.signalReport=call
+  g.recordSignal?.()
+  rememberMessage(g,label,'assets/signal-'+signalIcon(call)+'.png')
+  g.notice(label)
+  return true
+}
+
+// Snapshot a single distant volunteer. The normal two local slots and
+// existing high-ground assignments take precedence.
+function requestSiege(g,c){
+  if(g.practice||g.botPlayer||c.responders.size>=2||c.objective.team===g.player.team)return
+  const trip=g.siegeTrip
+  if(trip){
+    // Repeating the marker must not restart the spell or spend another one.
+    if(trip.call.objective===c.objective&&trip.call.life===c.life){
+      trip.call=c
+      c.responders.set(trip.u,trip.u.life)
+    }
+    return
+  }
+  const helper=g.heroes.find(u=>u!==g.player&&u.team===g.player.team&&u.common==='teleport'&&
+    dist(u,c)>34&&!g.defenders?.has(u)&&!needsRetreat(u)&&safeOrigin(g,u))
+  if(!helper)return
+  const run=alliedAdvances(g).get(c.objective)
+  if(!run||!approaching(run))return
+  c.reinforcement={u:helper,life:helper.life,squad:run.seconds?run.m.squad:null}
+}
+
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
   if(type==='wave'&&(!g.units.includes(point)||!visibleTroop(g,point)))return false
@@ -180,9 +249,7 @@ export function sendSignal(g,type,point){
     if(point!==g.player||!point.hp)return false
     auto={type:'gather',heroTarget:point,label:'Protect '+point.hero.name}
   }else if(type==='objective'){
-    if(g.bosses.includes(point)){
-      if(!point.hp&&!(nextPit(g,point)?.seconds<=rallyWindow))return false
-    }else if(!g.defenses.includes(point)||point.team!==g.player.team||!point.hp)return false
+    if(g.defenses.includes(point)?!point.hp:!objectiveOrder(g,point))return false
     auto=objectiveCall(g,point)
   }else if(type==='auto'||type==='field')auto=mapSignal(g,point,type==='field')
   else if(type==='wave')auto=waveSignal(point)
@@ -195,21 +262,13 @@ export function sendSignal(g,type,point){
   if(!command||g.winner!==null||signalCooling(g)||
     !Number.isFinite(point.x)||!Number.isFinite(point.y))return false
   if(heroTarget)point=heroTarget
-  if(objective)point=auto.pit?objective.spawn:objective
+  if(objective)point=orderPoint(objective)
+  if(reports.includes(command)&&!auto?.holdWave)return locationReport(g,type,point,command[1]+'!')
   const bound=n=>Math.min(98,Math.max(2,n))
   const fallback=type==='retreat'||type==='caution'
   const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
     until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
   if(point===g.player&&!auto)call.local=true
-  if(reports.includes(command)&&!auto?.holdWave){
-    call.until=g.time+3
-    call.label=command[1]+'!'
-    g.signalReport=call
-    g.recordSignal?.()
-    rememberMessage(g,call.label,'assets/signal-'+signalIcon(call)+'.png')
-    g.notice(call.label)
-    return true
-  }
   if(waveTarget){
     call.waveTarget=waveTarget
     call.label=auto.label
@@ -242,20 +301,26 @@ export function sendSignal(g,type,point){
     call.life=heroTarget.life
     call.label=auto.label
   }
-  const allies=g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
+  const secure=objective?.boss||tracked(objective)
+  const allies=secure?[]:g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
-  // A ready Smite helps secure a pit. On a Protect call, keep a
-  // healthy aura holder close enough to cover the named teammate.
+  // On a Protect call, keep a healthy aura holder close to the named teammate.
   const protect=heroTarget?.team===g.player.team&&type==='gather'
   const cost=u=>{
     const d=dist(u,call)
     if(protect&&u.roam?.aura&&!u.retreat&&u.hp>=u.max*.5&&!(u.stun>g.time))
       return Math.max(0,d-roamRange)
-    return (objective?.boss||tracked(objective))&&u.common==='smite'&&u.commonReady<=call.until?d-10:d
+    return d
   }
   allies.sort((a,b)=>cost(a)-cost(b))
-  const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):allies.slice(0,fallback?4:2)
+  const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):
+    waveTarget?waveResponders(g,allies,call):allies.slice(0,fallback?4:2)
   call.responders=new Map(responders.map(u=>[u,u.life]))
+  if(secure){
+    call.dispatched=new Set()
+    call.replyUntil=g.time+3
+    assignObjective(g,call)
+  }
   if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
     const helper=g.heroes.filter(u=>u!==g.player&&u.team===objective.team&&u.lane!==objective.lane&&
       !call.responders.has(u)&&portalReach(g,u))
@@ -265,12 +330,55 @@ export function sendSignal(g,type,point){
       call.responders.set(helper,helper.life)
     }
   }
+  if((objective?.kind==='tower'||objective?.kind==='base')&&objective.team===g.player.team&&
+    call.responders.size<2&&!call.portalHelper){
+    const remote=g.heroes.find(u=>u!==g.player&&!call.responders.has(u)&&teleportResponder(g,u,objective))
+    if(remote){
+      call.teleportHelper=remote
+      call.responders.set(remote,remote.life)
+    }
+  }
+  if(type==='attack'&&(objective?.kind==='tower'||objective?.kind==='base'))requestSiege(g,call)
   g.signalReport=null
   g.call=call
   g.recordSignal?.()
   rememberMessage(g,call.label||command[1]+'!',call.holdWave?waveIcon(waveTarget):'assets/signal-'+signalIcon(call)+'.png')
+  if(call.smite&&!g.practice){
+    const {text,image}=smiteResponse(g,call.smite)
+    rememberMessage(g,text,image,call.smite)
+  }
   g.notice(call.label||command[1]+'!')
   return true
+}
+
+// The map marker confirms a sent signal, even when no bot can get
+// there. Show the actual assignment separately for its first three seconds.
+export function waveReply(g){
+  const c=g.call
+  if(!c?.waveTarget||c.holdWave||g.practice||g.time>=c.at+3||!liveCall(g))return
+  return assignment(c,waveIcon(c.waveTarget))
+}
+
+function assignment(c,image){
+  const names=[]
+  for(const [u,life] of c.responders)
+    if(u.life===life&&u.hp&&!u.recall&&!u.retreat)names.push(u.hero.name)
+  return {text:names.length?'Assigned · '+names.join(' + '):'No allies available',image}
+}
+
+export function objectiveReply(g){
+  const c=g.call
+  if(!c?.dispatched||g.practice||!(c.replyUntil>g.time)||!liveCall(g))return
+  return smiteReply(g)||assignment(c,'assets/signal-'+signalIcon(c)+'.png')
+}
+
+// Recheck cooldown and life on screen. Chat retains the original reply.
+export function smiteReply(g){
+  const c=g.call,u=c?.smite
+  if(!u||g.practice||!(c.replyUntil>g.time)||!u.hp||u.retreat||u.recall||u.teleport||
+    g.portal.channel?.u===u||c.responders.get(u)!==u.life||!liveCall(g))return
+  const {text,image}=smiteResponse(g,u)
+  return {text:u.hero.name+' · '+text,image}
 }
 
 export function liveCall(g){
@@ -301,11 +409,17 @@ export function trackCall(g){
     c.responders.delete(helper)
     c.portalHelper=null
   }
+  const remote=c.teleportHelper
+  if(remote&&!remote.teleport&&dist(remote,c.objective)>30&&!teleportResponder(g,remote,c.objective)){
+    c.responders.delete(remote)
+    c.teleportHelper=null
+  }
   if(c.waveTarget){
     c.squad=c.squad.filter(m=>visibleTroop(g,m))
     if(!c.squad.length){c.until=g.time;return}
     c.waveTarget=c.squad[0]
   }
+  if(c.dispatched&&liveCall(g))updateObjective(g,c)
   const marker=c.waveTarget||c.heroTarget||(tracked(c.objective)&&c.objective)
   if(!marker)return
   if(!liveCall(g)){c.until=g.time;return}
@@ -334,7 +448,7 @@ function defenseTarget(g,u,d){
   let best,cost=Infinity
   for(const e of g.units){
     if(e.team!==1-u.team||(!e.hero&&e.kind!=='minion')||e.flight||
-       !targetable(e,g.time)||e.invulnerable>g.time||e.immune>g.time)continue
+       !targetable(e,g.time)||!g.canPressure(u,e))continue
     const gap=dist(e,d)
     if(gap>d.range+2||dist(e,u)>14||g.concealed(e,u.team))continue
     const score=(gap>d.range?40:0)+(e.hero?20:0)+dist(e,u)+e.hp/e.max
@@ -343,10 +457,24 @@ function defenseTarget(g,u,d){
   return best??null
 }
 
+// Keep the named troop first when several are in reach. If the leader
+// moves away, hit a reachable member before committing to a chase.
+function clearTarget(g,u,squad){
+  const reach=g.attackReach(u)
+  let first=null,nearest=14
+  for(const m of squad){
+    if(m.flight||!visibleTroop(g,m)||!targetable(m,g.time)||!g.canPressure(u,m))continue
+    const gap=dist(u,m)
+    if(gap<=reach)return m
+    if(gap<=nearest&&(!first||gap<nearest)){first=m;nearest=gap}
+  }
+  return first
+}
+
 export function signalTarget(g,u,call){
   if(call.waveTarget){
     if(call.holdWave||!liveCall(g))return null
-    return call.squad.find(m=>visibleTroop(g,m)&&dist(u,m)<=14)||null
+    return clearTarget(g,u,call.squad)
   }
   if(call.heroTarget){
     if(!liveCall(g))return null
@@ -357,6 +485,8 @@ export function signalTarget(g,u,call){
   }
   if(call.objective){
     const target=call.objective
+    const threat=guardTarget(g,u,call)
+    if(threat)return threat
     if(call.spawnAt)return null
     if(call.type==='attack')return g.canFocus(target)&&dist(target,u)<=14?target:null
     if(target.team===u.team&&(target.kind==='base'||target.kind==='tower'))return defenseTarget(g,u,target)

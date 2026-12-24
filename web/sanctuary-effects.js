@@ -1,7 +1,7 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
 import {reviveDelay} from './sanctuary.js'
-import {inSight} from './vision.js'
+import {teamEffectVisible} from './vision.js'
 
 export async function sanctuaryEffects(scene,game){
   const loader=new T.TextureLoader()
@@ -31,7 +31,7 @@ export async function sanctuaryEffects(scene,game){
     for(const u of game.heroes){
       const p=u.sanctuary||u.revivedAt
       if(!p||!u.sanctuary&&(!u.hp||t-p.time>=end-start))continue
-      if(!visible(p)||game.concealed(u,team)||u.team!==team&&!inSight(game,p,team))continue
+      if(!visible(p)||game.concealed(u,team)||!teamEffectVisible(game,u.team,p))continue
       const age=u.sanctuary?start*(1-(u.deadUntil-t)/reviveDelay):start+t-p.time
       const fade=Math.min(1,(end-age)*3)
       const [,x,y,r,g,b,alpha,light,scroll,flash]=sample(clip,age)

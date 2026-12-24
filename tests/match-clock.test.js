@@ -200,3 +200,14 @@ test('a command after a suspension discards stale steps like a resumed draw',()=
   assert.equal(clock.tickEnd(4200,0),4200)
   assert.equal(clock.advance(.5/tickRate).steps,0)
 })
+
+test('changing practice speed discards backlog and fractional credit from the previous time scale',()=>{
+  const c=matchClock()
+  c.advance(12.75/tickRate)
+  c.measured(8,1)
+  c.reset()
+  assert.deepEqual(c.advance(0),{steps:0,remainder:0})
+  assert.equal(c.beforeCommand(0),0)
+  assert.equal(c.tickEnd(0,0),0)
+  assert.equal(c.advance(14/tickRate).steps,8)
+})

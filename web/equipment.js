@@ -266,6 +266,10 @@ function equip(u,bag){
   applyGear(u,bag)
 }
 
+export function gearHealth(u,base,health=u.bonus?.health||0){
+  return Math.round((base.hp+Math.round(health))*(u.defenseItems?.has(1332)?1.04:1))+(u.armorHealth||0)
+}
+
 function applyGear(u,bag){
   const total={...u.arcanaStats}
   const group=roamGroups.get(u)
@@ -303,7 +307,7 @@ function applyGear(u,bag){
   equipDefense(u,ids,total)
   if(u.arcana)u.baseDefense={armor:base.armor,resist:base.resist}
   u.baseSpeed=base.speed
-  const max=Math.round((base.hp+Math.round(health))*(u.defenseItems?.has(1332)?1.04:1))+(u.armorHealth||0)
+  const max=gearHealth(u,base,health)
   const maxMana=u.hero.mana?base.mana+mana:0
   if(u.hp)u.hp=Math.min(max,u.hp+Math.max(0,max-u.max))
   u.mana=Math.min(maxMana,u.mana+Math.max(0,maxMana-u.maxMana))

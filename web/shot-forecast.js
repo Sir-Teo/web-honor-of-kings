@@ -1,0 +1,155 @@
+import {flameDamage,burnPerStack} from './angela.js'
+import {barrageHits} from './barrage-contacts.js'
+import {projectCast} from './team-aid.js'
+import {sunRelease,sunSpeed,sunDamage,sunStun} from './hou-yi.js'
+import {rocketDamage} from './luban.js'
+import {rocketWindup,rocketContact} from './projectiles.js'
+import {controlDuration} from './boots.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
+import {impactTime} from './match-clock.js'
+import {meteorHit,stormRelease} from './qiao-timing.js'
+import {dajiForecast} from './heart-forecast.js'
+import {qiaoDamage} from './xiao-qiao.js'
+
+// The outward and return contacts can share a tick or be far enough
+// apart for a shield to expire. Preserve blocked contacts for Shroud.
+export function fanForecast(g,v,entry){
+  const {hits}=entry
+  const landed=hits.filter(hit=>!hit.blocked)
+  const first=landed[0]?.at
+  if(!first||v.teleportGuards||g.practice?.guard.has(v))
+    return {count:0,protection:entry.guard?'Shroud':'Immune'}
+  if(v.recall>g.time&&v.recall<first-1e-8)return {count:0,protection:'Recall'}
+  const {hpLoss,last,health}=projectCast(g,v,hits)
+  const count=landed.length
+  const pass=count>1?'Both':landed[0].back?'Return':'Out'
+  if(!hpLoss)return {count,pass,protection:'Shielded'}
+  if(health)return {count,pass,hpLoss}
+  if(curtainReady(v,last))return {count,pass,protection:'Destiny'}
+  if(sanctuaryReady(v,last))return {count,pass,protection:'Revive'}
+  return {count,pass,hpLoss,lethal:true}
+}
+
+export function fanCaption({pass,hpLoss,protection,lethal}){
+  const outcome=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
+  return pass?pass+' · '+outcome:outcome
+}
+
+// Keep all five lanes in one cast group for reduced repeat damage.
+// A blocked lane still consumes Shroud before later contacts are tried.
+export function barrageForecast(g,u,v,times,draw){
+  return flameForecast(g,u,v,times,0,draw)
+}
+
+// Only the barrage reduces repeat damage. The vortex keeps full power
+// on each pulse and can trigger a stun barrier on its direct hit.
+export function cinderForecast(g,u,v,hits,draw){
+  return flameForecast(g,u,v,hits.times,1,draw,hits.stun)
+}
+
+function flameForecast(g,u,v,times,slot,draw,stun=false){
+  if(v.teleportGuards||g.practice?.guard.has(v))return {count:0,protection:'Immune'}
+  const {count,first,blocked}=barrageHits(v,times)
+  if(!count)return {count,protection:blocked?'Shroud':'Immune'}
+  if(v.recall>g.time&&v.recall<first-1e-8)return {count:0,protection:'Recall'}
+  const shot={burn:draw?.burn??burnPerStack(u),struck:slot?null:new Set()}
+  const power=draw?.power??flameDamage(u,slot)
+  const hits=times.filter(at=>!(v.invulnerable>at||v.untargetableUntil>at))
+    .map(at=>({at,u,shot,power,magic:true,spell:true,stun:stun&&at===first}))
+  const {hpLoss,last,health}=projectCast(g,v,hits)
+  if(!hpLoss)return {count,hpLoss,protection:'Shielded'}
+  if(health)return {count,hpLoss}
+  if(curtainReady(v,last))return {count,hpLoss:Math.max(0,hpLoss-1),protection:'Destiny'}
+  if(sanctuaryReady(v,last))return {count,hpLoss,protection:'Revive'}
+  return {count,hpLoss,lethal:true}
+}
+
+export function barrageCaption({count,hpLoss,protection,lethal}){
+  const outcome=protection||(lethal?'KO':'−'+Math.round(hpLoss)+' HP')
+  return count?count+(count===1?' hit':' hits')+' · '+outcome:outcome
+}
+
+// Only visible contacts feed the overlay. Use the snapshotted power
+// during the draw, even if a purchase changes the next cast's stats.
+export function piercingForecast(g,u,contact){
+  if(contact.magic)return dajiForecast(g,u,contact.target,0,contact)
+  return spellForecast(g,u,contact)
+}
+
+// A preview is conditional on selection. In a group only one hero is
+// chosen for each fall. Selection and impact are separate scheduled ticks.
+export function firstMeteor(g,u,target){
+  const at=impactTime(impactTime(g.time,stormRelease),meteorHit)
+  return spellForecast(g,u,{target,at,power:qiaoDamage(u,2),magic:true,
+    recalling:target.recall>g.time&&target.recall<at-1e-8})
+}
+
+function spellForecast(g,u,contact){
+  const {target:v,at,recalling,power,magic}=contact
+  if(recalling)return {protection:'Recall'}
+  if(v.invulnerable>at||v.untargetableUntil>at||v.teleportGuards||g.practice?.guard.has(v))
+    return {protection:'Immune'}
+  if(v.shroud>at)return {protection:'Shroud'}
+  if(!magic&&v.immune>at)return {protection:'Physical'}
+  const {hpLoss,health}=projectCast(g,v,[{at,u,power,magic,spell:true}])
+  if(!hpLoss)return {protection:'Shielded'}
+  if(health)return {hpLoss}
+  if(curtainReady(v,at))return {protection:'Destiny'}
+  if(sanctuaryReady(v,at))return {protection:'Revive'}
+  return {hpLoss,lethal:true}
+}
+
+export function piercingCaption(contact,hit,t){
+  if(hit.protection)return hit.protection
+  const outcome=hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP'
+  const detail=contact.magic?(contact.at-t).toFixed(2)+'s':Math.round(100*contact.scale)+'%'
+  return detail+' · '+outcome
+}
+
+export function shotArrival(t,rocket,distance){
+  const wait=rocket?rocketWindup+rocketContact(null,distance):sunRelease+distance/sunSpeed
+  return impactTime(t,wait)
+}
+
+// Distance is travel to first box contact, not center-to-center distance.
+export function shotForecast(g,u,v,distance,arrival,splash=false){
+  const rocket=u.hero.id===112,rank=u.ranks[rocket?1:2]-1
+  if(rank<0||!v.hp)return
+  const at=arrival??shotArrival(g.time,rocket,distance)
+  const result={at,delay:at-g.time,stun:0,remaining:v.hp,lethal:false}
+  if(v.recall>g.time&&v.recall<at-1e-8){
+    result.recalling=true
+    return result
+  }
+  if(v.invulnerable>at||v.untargetableUntil>at||v.teleportGuards||g.practice?.guard.has(v)){
+    result.protection='Immune'
+    return result
+  }
+  if(v.shroud>at){
+    result.protection='Shroud'
+    return result
+  }
+  const bonus=u.bonus?.attack||0
+  const power=rocket?rocketDamage(rank,bonus):sunDamage(rank,bonus)
+  const stun=!rocket&&!splash&&!(v.indomitable>at)?sunStun(distance)*controlDuration(v,at):0
+  const shot=rocket?{kind:'rocket',rank}:null
+  const hit=projectCast(g,v,[{u,at,power,spell:true,shot,stun}])
+  result.remaining=hit.health
+  if(!result.remaining){
+    if(curtainReady(v,at)){
+      result.remaining=1
+      result.protection='Destiny'
+    }else if(sanctuaryReady(v,at))result.protection='Revive'
+    else result.lethal=true
+  }else if(!hit.hpLoss)result.protection=v.immune>at&&(!rocket||hit.health===v.max)?'Physical':'Shielded'
+  if(result.remaining&&!hit.cleansed)result.stun=stun
+  return result
+}
+
+export function shotCaption(hit){
+  if(hit.recalling)return 'Recall before impact · '+hit.delay.toFixed(1)+'s'
+  const outcome=hit.protection||(hit.lethal?'KO':Math.ceil(hit.remaining)+' HP')
+  const stun=hit.stun?' · '+hit.stun.toFixed(1)+'s stun':''
+  return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun
+}

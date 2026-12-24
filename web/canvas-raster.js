@@ -300,9 +300,10 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const repeatX=map?.wrapS===RepeatWrapping,repeatY=map?.wrapT===RepeatWrapping
   const uv=geometry.attributes.uv?.array,indices=geometry.index.array
   const preview=!!frame.matrix
-  const fx=preview&&material.transparent||mesh.fabric
+  const effect=preview||mesh.stormEffect
+  const fx=effect&&material.transparent||mesh.fabric
   const {depthTest,depthWrite,alphaTest}=material
-  const opacity=preview?material.opacity:1
+  const opacity=effect?material.opacity:1
   const greenMask=map&&material.alphaMap===map
   const double=material.doubleRim&&doubleBuffer(mesh)
   const core=mesh.coreLight?.value
@@ -311,10 +312,12 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
     !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY
   const mip=filterSkin||core&&frame.filterStructures?{}:null
   const additive=fx&&material.blending===AdditiveBlending
-  const tint=preview&&material.color
+  const tint=effect&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
   const particles=vertex&&mesh.userData.particleBatch&&vertex.array
+  // The dragon has normalized byte colors. Particle strips use floats.
+  const colorScale=vertex?.normalized&&vertex.array instanceof Uint8Array?1/255:1
   const mask=fx&&material.alphaMap&&material.alphaMap!==map&&diffuse(material.alphaMap.image)
   const mat=textureTransform(map)
   const wind=mask&&mesh.userData.wind
@@ -327,13 +330,13 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const sampleCutoff=fx&&mesh.userData.sampleCutoff
   if(mask&&material.alphaMap.matrixAutoUpdate)material.alphaMap.updateMatrix()
   const cutout=mask&&material.alphaMap.matrix.elements
-  const pixels=frame.image.data
-  const surface=frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
+  const pixels=mesh.stormEffect&&additive&&frame.glow?frame.glow.image.data:frame.image.data
+  const surface=!mesh.stormEffect&&frame.surface&&mesh.isSkinnedMesh&&diffuse(frame.surface).rgba
   const armor=mesh.dissolve,progress=armor?.armorProgress.value
   if(progress===0)return
   const plates=progress<1&&diffuse(armor.armorMask.value.image).rgba
   const offset=plates&&armor.armorOffset.value,edge=plates&&armor.armorEdge.value
-  const hurt=!hull&&frame.hurt&&!mesh.clipGround&&frame.hurt
+  const hurt=!hull&&!mesh.stormEffect&&frame.hurt&&!mesh.clipGround&&frame.hurt
   const light=!hull&&mesh.mobileSkin&&skinLights.get(mesh)
   const shell=!hull&&mesh.canvasOutline&&frame.outlines&&!material.transparent&&material.opacity===1&&expand(mesh,points,frame)
   const mapped=!hull&&frame.viewMatrix&&material.heroLight
@@ -577,10 +580,10 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           if(particles&&!gradient)alpha=Math.min(1,alpha*ca)
           else if(vertex){
             const vtx=vertex.array,l=vertex.itemSize
-            const vr=r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l]
-            const vg=r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1]
-            const vb=r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2]
-            if(l===4)alpha*=r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3]
+            const vr=(r*vtx[i*l]+u*vtx[j*l]+v*vtx[k*l])*colorScale
+            const vg=(r*vtx[i*l+1]+u*vtx[j*l+1]+v*vtx[k*l+1])*colorScale
+            const vb=(r*vtx[i*l+2]+u*vtx[j*l+2]+v*vtx[k*l+2])*colorScale
+            if(l===4)alpha*=(r*vtx[i*l+3]+u*vtx[j*l+3]+v*vtx[k*l+3])*colorScale
             // Strip colors are linear. Interpolate before converting to display RGB.
             if(gradient){
               R*=Math.sqrt(vr);G*=Math.sqrt(vg);B*=Math.sqrt(vb)

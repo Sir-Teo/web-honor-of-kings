@@ -38,7 +38,7 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
       wind=g.effect('whirlwind',center,center,'#ffadeb',windHit-windWarning,spec.width)
       wind.start=start+windWarning
       wind.team=u.team
-      warning=g.warn(u,center,spec.width,start+windHit-g.time)
+      warning=g.warn(u,center,spec.width,start+windHit-g.time,'breeze')
     })
     // S2B2 is the advance warning. Once S2B1 launches, its ground
     // field and all contact checks are independent of the caster.
@@ -47,11 +47,15 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
         wind.duration=0
         warning.at=g.time
         wind=null
-      }
+      }else if(wind)warning.strike={u,slot:i,power:()=>power,stun:true}
     })
     // Check new arrivals through the active interval, once per target.
     for(let n=0;n/tickRate<windActive;n++)g.later(null,windHit+n/tickRate,()=>{
       if(!wind||u.retired)return
+      // The opening can miss a hero who Flashes into a later scan.
+      // Keep the next deadline only for targets still eligible to hit.
+      warning.struck=seen
+      if((n+1)/tickRate<windActive)warning.at=start+windHit+(n+1)/tickRate
       if(!n){
         wind.active=true
         // The flower's lifetime starts before contact, independently of
@@ -73,31 +77,61 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
   for(let t=0;t<stormDuration;t+=stormInterval)g.later(u,stormRelease+t,()=>{
     const e=g.sample(stormTargets(g,u,hits))
     if(!e)return
-    const life=e.life
+    // Each fall finishes before the next search. Snapshot this cast's
+    // repeat damage now so defenses can react to a selected meteor only.
+    const life=e.life,count=hits.get(e)||0,damage=count?power*.5:power
     const meteor=g.effect('meteor',e,e,'#ffd5ed',meteorHit)
-    meteor.target=e;meteor.life=life
+    Object.assign(meteor,{target:e,life,owner:u,sourceLife:u.life,power:damage,ordinal:count+1,stormEnd:end})
     g.later(u,meteorHit,()=>{
+      meteor.duration=0
       if(!e.hp||life!==e.life||e.returning)return
-      const count=hits.get(e)||0
       // A meteor already in flight still lands, but its flash must not
       // disclose an enemy who just entered brush or went invisible.
       const visible=!g.concealed(e,g.player.team)
-      if(hit(e,1,0,0,false,count?power*.5:power)){
+      const guarded=g.damageBlocked(e,false)
+      if(hit(e,1,0,0,false,damage)&&!guarded){
         hits.set(e,count+1)
+        // Training can overlap two storms. Only the newest supplies
+        // the on-screen tally. Each cast keeps its own damage history.
+        if(e.hero&&u.meteorUntil===end){
+          e.meteorCount=count+1
+          e.meteorEnd=end
+        }
         if(visible)g.effect('ring',e,e,'#ffd5ed',.65,1.5).flower=true
       }
     })
   })
 }
 
-function sweep(g,u,f,step){
+export const fanPower=(power,hits)=>power*Math.max(.5,1-.2*hits)
+
+// The centered box extends behind the current position as well as
+// ahead of it. Keep the same inclusive edges for guides and combat.
+export function fanCrossing(f,e,step){
+  const x=e.x-f.x,y=e.y-f.y,d=x*f.dx+y*f.dy
+  if(d>=-fanFront-1e-8&&d<=step+fanFront+1e-8&&Math.abs(x*f.dy-y*f.dx)<=f.width+1e-8)return d
+}
+
+function fanTargets(g,u,f,step){
   const along=e=>(e.x-f.x)*f.dx+(e.y-f.y)*f.dy
-  const candidates=g.enemies(u,Math.hypot(step+fanFront,f.width)+1e-8,f).filter(e=>!f.seen.has(e)&&!e.returning)
-  for(const e of candidates.sort((a,b)=>along(a)-along(b))){
-    if(along(e)<-fanFront-1e-8||along(e)>step+fanFront+1e-8||Math.abs((e.x-f.x)*f.dy-(e.y-f.y)*f.dx)>f.width)continue
+  return g.enemies(u,Math.hypot(step+fanFront,f.width)+1e-8,f).filter(e=>
+    !f.seen.has(e)&&!e.returning&&fanCrossing(f,e,step)!=null)
+    .sort((a,b)=>along(a)-along(b))
+}
+
+function sweep(g,u,f,step){
+  for(const e of fanTargets(g,u,f,step)){
     f.seen.add(e)
-    if(f.hit(e,1,0,0,false,f.power*Math.max(.5,1-.2*f.hits)))f.hits++
+    if(f.hit(e,1,0,0,false,fanPower(f.power,f.hits)))f.hits++
   }
+}
+
+// The return turns toward the current catcher before sweeping its box.
+// The walking guide uses the same turn on a private copy each tick.
+export function homeFan(f,u){
+  const dx=u.x-f.x,dy=u.y-f.y,d=Math.hypot(dx,dy)
+  if(d){f.dx=dx/d;f.dy=dy/d}
+  return d
 }
 
 // The render clock may cross the turn between simulation ticks. Move a
@@ -116,11 +150,8 @@ function travelFan(f,u,travel,g){
     if(g)f.seen.clear()
   }
   // Re-aim every frame, including after Flash or an abrupt change in direction.
-  const dx=u.x-f.x,dy=u.y-f.y,d=Math.hypot(dx,dy)
-  if(d){
-    f.dx=dx/d;f.dy=dy/d
-    step(Math.min(d,Math.max(0,travel)))
-  }
+  const d=homeFan(f,u)
+  if(d)step(Math.min(d,Math.max(0,travel)))
   if(d<=travel+1e-8&&g)u.fan=null
 }
 

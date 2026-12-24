@@ -1,14 +1,16 @@
 import {infoControls} from './assets/battle-info.js'
-import {spiritVisible,spiritIcon,spiritDestination} from './vision-spirit.js'
+import {spiritVisible,spiritIcon,spiritDestination,spiritContact,watchRadius,dispelDuration} from './vision-spirit.js'
 import {visibleCoins} from './roaming.js'
 import {nextPit,rallyWindow} from './river.js'
+import {arrivingSite} from './river-clock.js'
 import {campSeconds} from './jungle.js'
 import {primarySignal,raisedSignal} from './signal-recording.js'
-import {openingAvailable,followOpening} from './lanes.js'
-import {commands,signalIcon,specialSignals} from './signals.js'
-import {inSight} from './vision.js'
+import {openingAvailable,openingStops,followOpening} from './lanes.js'
+import {commands,signalIcon,specialSignals,visibleTroop} from './signals.js'
+import {defeatVisible,fullSight,inSight,sightTeam,teamEffectVisible} from './vision.js'
 import {airSupport,supportDistance} from './projectiles.js'
 import {lowHealth} from './allies.js'
+import {channelForecast,drawArrival} from './portal-preview.js'
 import {portalProgress} from './portal.js'
 import {defeatFrame,mapPulses,signalFrame} from './map-motion.js'
 
@@ -78,7 +80,7 @@ export function signalPainter(ctx,icons,size,reduced,pending){
 // still respect team vision at the destination.
 export function portalPainter(ctx,icons,size,game,reduced){
   const {player}=game,scale=size/100
-  const visible=p=>game.replay||inSight(game,p,player.team)
+  const visible=p=>fullSight(game)||inSight(game,p,sightTeam(game))
   function entrance({x,y},ready){
     if(!icons.portal.naturalWidth)return
     ctx.save()
@@ -88,9 +90,10 @@ export function portalPainter(ctx,icons,size,game,reduced){
   }
   function exit(channel){
     const {u,v}=channel,allied=u.team===player.team
-    if(!allied&&!visible(v))return
+    if(!teamEffectVisible(game,u.team,v))return
     const idle=icons.exit,lit=icons['exit-lit']
     if(!idle.naturalWidth||!lit.naturalWidth)return
+    const plan=u===player&&channelForecast(game)
     const x=v.x*scale,y=v.y*scale
     const start=-Math.PI/2,end=start+2*Math.PI*portalProgress(channel,game.time)
     ctx.drawImage(idle,x-11,y-11,22,22)
@@ -103,9 +106,10 @@ export function portalPainter(ctx,icons,size,game,reduced){
     ctx.restore()
     ctx.beginPath()
     ctx.arc(x,y,12,end,start+2*Math.PI)
-    ctx.strokeStyle=allied?'#96ffff':'#ff7973'
+    ctx.strokeStyle=allied&&!plan?.defense?'#96ffff':'#ff7973'
     ctx.lineWidth=2
     ctx.stroke()
+    if(plan)drawArrival(ctx,plan,scale,lit,true)
   }
   function arrival(f){
     const ring=icons[f.portalTeam===player.team?'hp-blue':'hp-red']
@@ -127,7 +131,7 @@ export function flightPainter(ctx,icons,size,game,reduced){
   const scale=size/100,player=game.player
   function projectile(a,rocket){
     const allied=a.u.team===player.team
-    if(!game.replay&&!allied&&!inSight(game,a,player.team))return
+    if(!teamEffectVisible(game,a.u.team,a))return
     const side=allied?'blue':'red',track=icons['track-'+side]
     const img=rocket?icons['rocket-'+side]:icons.arrow
     if(!img.naturalWidth)return
@@ -156,7 +160,7 @@ export function flightPainter(ctx,icons,size,game,reduced){
       pen.drawImage(strip,12,0,60,29,distance-head,-half,head,2*half)
     }else{
       pen.beginPath();pen.moveTo(0,0);pen.lineTo(distance,0)
-      pen.strokeStyle='#ffda82';pen.lineWidth=3;pen.stroke()
+      pen.strokeStyle=hit?'#ff746c':'#ffda82';pen.lineWidth=3;pen.stroke()
     }
     pen.restore()
   }
@@ -175,7 +179,7 @@ export function flightPainter(ctx,icons,size,game,reduced){
   }
   function struck(f){
     const {team,x,y}=f.mapHit
-    if(!game.replay&&team!==player.team||!icons.struck.naturalWidth)return
+    if(!fullSight(game)&&team!==sightTeam(game)||!icons.struck.naturalWidth)return
     const progress=(game.time-f.start)/f.duration
     if(progress<0||progress>=1)return
     const r=reduced?.matches?17:15+6*progress
@@ -186,7 +190,7 @@ export function flightPainter(ctx,icons,size,game,reduced){
   }
   function support(ship){
     const left=ship.until-game.time
-    if(!game.replay&&ship.team!==player.team||left<=0)return
+    if(!fullSight(game)&&ship.team!==sightTeam(game)||left<=0)return
     const distance=airSupport.reach-supportDistance(airSupport.duration-left)
     ctx.save()
     ctx.globalAlpha=.8
@@ -205,14 +209,59 @@ export function coinMarkers(ctx,icon,drops,size){
   for(const d of drops)ctx.drawImage(icon,d.x*scale-5,d.y*scale-5,10,10)
 }
 
-// A low resolution sight mask is shared by the map and the field overlay.
-export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
-  const size=ctx.canvas.width,scale=size/100
+export function paintShadowPaths(ctx,paths,team,scale){
+  for(const path of paths)if(path){
+    ctx.save()
+    ctx.beginPath()
+    for(const point of path.points)ctx.lineTo(point.x*scale,point.y*scale)
+    ctx.lineCap=ctx.lineJoin='round'
+    ctx.strokeStyle=path.team===team?'#b775ff99':'#ed526999'
+    ctx.lineWidth=8*scale;ctx.stroke()
+    ctx.restore()
+  }
+}
+
+// The short forecast ends at the first contact with the defense circle.
+// Keep the interior clear so heroes and actual attack signals stay legible.
+function pressurePreview(ctx,game,scale){
+  const run=game.input.pressure
+  if(!run||!run.d.hp||!run.m.hp||run.m.flight||!run.siege&&!visibleTroop(game,run.m))return
+  const {d,points,blocker}=run
+  if(run.siege&&blocker&&!visibleTroop(game,blocker))return
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(d.x*scale,d.y*scale,d.range*scale,0,Math.PI*2)
+  if(points.length>1){
+    ctx.moveTo(points[0].x*scale,points[0].y*scale)
+    for(const p of points.slice(1))ctx.lineTo(p.x*scale,p.y*scale)
+  }
+  ctx.lineWidth=3
+  ctx.strokeStyle='#331c32d9'
+  ctx.stroke()
+  ctx.setLineDash([4,3])
+  ctx.lineWidth=1.7
+  ctx.strokeStyle=blocker?'#ffb562':run.siege?'#8effe9':run.seconds?'#ffdc8d':'#ff8376'
+  ctx.stroke()
+  if(blocker){
+    // Mark the current enemy, never a projected position in fog.
+    const enemy=run.siege?blocker:run.m
+    ctx.setLineDash([])
+    ctx.beginPath()
+    ctx.arc(enemy.x*scale,enemy.y*scale,8,0,Math.PI*2)
+    ctx.lineWidth=4
+    ctx.strokeStyle='#30131dec'
+    ctx.stroke()
+    ctx.lineWidth=2
+    ctx.strokeStyle='#ffb562'
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+export function sightMask(size,pad=0){
+  const scale=size/100
   const fog=document.createElement('canvas')
   fog.dataset.layer='fog'
-  // At 30° FOV the far corners of a portrait view reach 49 map units.
-  // Extend the same sight mask across the scenery, cropping only for radar.
-  const pad=Math.ceil(size*.5)
   fog.width=fog.height=size+2*pad
   const mask=fog.getContext('2d')
   mask.translate(pad,pad)
@@ -231,6 +280,29 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   function clear(x,y,r){
     mask.drawImage(halo,(x-r)*scale,(y-r)*scale,2*r*scale,2*r*scale)
   }
+  function prepare(sight,sharpEdge=false){
+    // Multiple draws can share a tick. Keep the mask while the circles
+    // and edge style are unchanged, including while the camera pans.
+    const disc=sharpEdge?sharp:soft
+    if(revision===sight.revision&&halo===disc)return
+    revision=sight.revision
+    halo=disc
+    mask.globalCompositeOperation='source-over'
+    mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
+    mask.globalCompositeOperation='destination-out'
+    sight.each(clear)
+  }
+  return {fog,prepare}
+}
+
+// A low resolution sight mask is shared by the map and the field overlay.
+export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
+  const size=ctx.canvas.width,scale=size/100
+  // At 30° FOV the far corners of a portrait view reach 49 map units.
+  // Extend the same sight mask across the scenery, cropping only for radar.
+  const pad=Math.ceil(size*.5)
+  const {fog,prepare}=sightMask(size,pad)
+  const prepareFog=sight=>prepare(sight,game.settings.visionRange)
   const {player}=game
   const badge=new Image()
   badge.src='assets/branch-'+guide.key+'.png'
@@ -240,16 +312,28 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     available:()=>openingAvailable(game,guide),
     follow:()=>followOpening(game,guide),
     hit:p=>badge.naturalWidth&&orders.available()&&Math.hypot(p.x*scale-badgeX,p.y*scale-badgeY)<=12,
-    walk(p,e){
-      if(!e.shiftKey&&orders.hit(p)&&followOpening(game,guide,e.ctrlKey))return
-      if(!e.ctrlKey)for(const spirit of game.spirits){
-        const goal=spiritDestination(spirit,player.team)
-        if(goal&&spiritVisible(game,spirit,player.team)&&Math.hypot(p.x-spirit.x,p.y-spirit.y)*scale<=8){
-          game.order(goal,null,e.shiftKey)
-          return
-        }
+    destination(p,append,attackMove){
+      if(!append&&orders.hit(p)){
+        const points=openingStops(game,guide)
+        if(points.length)return {points,key:guide,label:'Opening route'}
       }
-      game.order(p,null,e.shiftKey,e.ctrlKey)
+      if(!attackMove)for(const d of game.dew){
+        if(d.tower.hp&&d.tower.team===player.team&&d.ready<=game.time&&
+          Math.hypot(p.x-d.x,p.y-d.y)*scale<=4&&inSight(game,d,player.team))
+          return {points:[d],key:d,version:d.ready,label:'Healing Dew'}
+      }
+      if(!attackMove)for(const spirit of game.spirits){
+        const goal=spiritDestination(spirit,player.team)
+        if(!goal||!spiritVisible(game,spirit,player.team))continue
+        const dx=(p.x-spirit.x)*scale,dy=(p.y-spirit.y)*scale
+        if(Math.hypot(dx,dy)<=8||spiritContact(game,spirit)&&Math.hypot(dx,dy+28)<=11)
+          return {points:[goal],key:spirit,version:spirit.appeared,label:'Vision Spirit'}
+      }
+      return {points:[p]}
+    },
+    walk(p,e){
+      const {points}=orders.destination(p,e.shiftKey,e.ctrlKey)
+      for(const [i,goal] of points.entries())game.order(goal,null,e.shiftKey||i>0,e.ctrlKey)
     }
   }
   function opening(){
@@ -351,18 +435,6 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     field.drawImage(fog,x-pad*w/size,y-pad*h/size,w*fog.width/size,h*fog.height/size)
     field.globalAlpha=1
   }
-  function prepareFog(sight){
-    // Multiple draws can share a tick. Keep the mask while the circles
-    // and edge style are unchanged, including while the camera pans.
-    const disc=game.settings.visionRange?sharp:soft
-    if(revision===sight.revision&&halo===disc)return
-    revision=sight.revision
-    halo=disc
-    mask.globalCompositeOperation='source-over'
-    mask.fillStyle='#061027';mask.fillRect(-pad,-pad,fog.width,fog.height)
-    mask.globalCompositeOperation='destination-out'
-    sight.each(clear)
-  }
   function draw(field,x,y,w,h){
     const strongEdge=game.settings.visionRange
     shade(field,x,y,w,h)
@@ -371,13 +443,19 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     if(game.input.order?.goal)walkRoute(game.input.order)
     else opening()
     if(game.portal.open)entrance(game.sprite.spawn,game.portal.ready)
-    for(const path of game.paths)if(path){
+    paintShadowPaths(ctx,game.paths,player.team,scale)
+    pressurePreview(ctx,game,scale)
+    const preview=game.input.vanguardPreview
+    if(preview&&player.hp&&player.summonUntil>game.time){
       ctx.save()
       ctx.beginPath()
-      for(const point of path.points)ctx.lineTo(point.x*scale,point.y*scale)
-      ctx.lineCap=ctx.lineJoin='round'
-      ctx.strokeStyle=path.team===player.team?'#b775ff99':'#ed526999'
-      ctx.lineWidth=8*scale;ctx.stroke()
+      for(const p of preview.points)ctx.lineTo(p.x*scale,p.y*scale)
+      ctx.lineJoin=ctx.lineCap='round'
+      ctx.lineWidth=5;ctx.strokeStyle='#31134ec9';ctx.stroke()
+      ctx.setLineDash([5,6]);ctx.lineDashOffset=reduced?.matches?0:-game.time*20
+      ctx.lineWidth=2.5;ctx.strokeStyle='#ffe3a2';ctx.stroke()
+      const end=preview.points.at(-1)
+      if(icons.shadow.naturalWidth)ctx.drawImage(icons.shadow,end.x*scale-10,end.y*scale-10,20,20)
       ctx.restore()
     }
     coinMarkers(ctx,icons['support-coin'],visibleCoins(game),size)
@@ -404,12 +482,13 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
     }else{
       const pit=nextPit(game,b)
-      if(pit)countdown(b.spawn,pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon+'-down'])
+      if(pit)countdown(arrivingSite(b),pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon+'-down'])
     }
     // The next pit is unknown until spawn. Anchor the shared clock
     // to the edge of the map, away from both rally targets.
     const storm=game.storm,seconds=Math.ceil(storm.deadUntil-game.time)
-    if(!storm.hp&&seconds>0&&(game.time>=1200||seconds<=30))
+    if(!storm.hp&&storm.training&&seconds>0)countdown(storm.spawn,seconds,'#8cffff',icons['storm-down'])
+    else if(!storm.hp&&Number.isFinite(seconds)&&seconds>0&&(game.time>=1200||seconds<=30))
       countdown({x:50,y:14/scale},seconds,'#8cffff',icons['storm-down'])
   }
   const marker=unitMarker(ctx,icons,portraits,game,reduced)
@@ -421,7 +500,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
   }
   function shotGuide(ray){
     if(ray){
-      stripGuide(player.x,player.y,ray.dx,ray.dy,ray.distance,ray.shape.width,!!ray.hit)
+      stripGuide(ray.origin.x,ray.origin.y,ray.dx,ray.dy,ray.distance,ray.shape.width,!!ray.hit)
       if(ray.hit)highlight(ray.hit.target)
       return
     }
@@ -443,7 +522,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     // Visibility was recorded before death cleared stealth. Scouting
     // this spot later must never reveal an unwitnessed defeat.
     const d=u.defeat
-    if(!d?.visible||u.sanctuary||!(u.deadUntil>game.time))return
+    if(!defeatVisible(game,d)||u.sanctuary||!(u.deadUntil>game.time))return
     const frame=defeatFrame(game.time-d.at,reduced?.matches)
     const img=icons[u.team===player.team?'fallen-blue':'fallen-red']
     if(!frame||!img.naturalWidth)return
@@ -461,11 +540,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       ctx.drawImage(badge,badgeX-22,badgeY-22,44,44)
       ctx.restore()
     }
-    for(const spirit of game.spirits){
-      if(!spiritVisible(game,spirit,player.team))continue
-      const img=icons[spiritIcon(spirit,player.team)]
-      if(img.naturalWidth)ctx.drawImage(img,spirit.x*scale-9,spirit.y*scale-9,18,18)
-    }
+    paintSpirits(ctx,icons,game,scale)
     // Follow moving targets. A visible destination reveals no information
     // about the location of an enemy caster.
     if(game.portal.channel)exit(game.portal.channel)
@@ -487,10 +562,10 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     const {dx,dy,d}=view
     const start=Math.min(d,14)
     const end=impact?impact.distance-d:14
-    stripGuide(-dx*start,-dy*start,dx,dy,start+end,game.input.shape.width,!!impact,field,1)
+    stripGuide(-dx*start,-dy*start,dx,dy,start+end,view.width,!!impact,field,1)
     if(impact)circle(impact.center.x-view.x,impact.center.y-view.y,impact.radius,field,1)
   }
-  return {measure,draw,prepareFog,shade,aimDetail,marker,frame,blast,struck,arrival,signal,orders,icons}
+  return {spiritHolds:()=>paintSpiritHolds(ctx,icons,game,scale),measure,draw,prepareFog,shade,aimDetail,stripGuide,marker,frame,blast,struck,arrival,signal,orders,icons}
 }
 
 // The square map crops both platforms. Keep portraits and selection rings
@@ -615,4 +690,62 @@ export function unitMarker(ctx,icons,portraits,game,reduced,size=ctx.canvas.widt
     ctx.beginPath();ctx.arc(x,y,u.kind==='minion'?2:4,0,7);ctx.fillStyle=color;ctx.fill()
   }
   return marker
+}
+
+// Draw the survey area only for the team that owns it and for spectators.
+// In a live match an opposing marker must not disclose its route through fog.
+export function paintSpirits(ctx,icons,game,scale){
+  const team=game.player.team
+  for(const s of game.spirits){
+    if(!spiritVisible(game,s,team))continue
+    const img=icons[spiritIcon(s,team)]
+    if(!img?.naturalWidth)continue
+    const x=s.x*scale,y=s.y*scale,allied=s.team===team
+    ctx.save()
+    if((s.team===sightTeam(game)||fullSight(game))&&(s.state==='watching'||s.state==='running'||game.input.spiritHover===s)){
+      const end=s.path.at(-1)
+      ctx.strokeStyle=allied?'#71ebd2':'#ff998d'
+      ctx.fillStyle=allied?'rgba(64,239,194,.07)':'rgba(255,115,104,.07)'
+      ctx.lineWidth=1.4
+      if(s.state!=='watching'){
+        ctx.setLineDash([4,3])
+        ctx.beginPath()
+        ctx.moveTo(s.spawn.x*scale,s.spawn.y*scale)
+        for(const p of s.path)ctx.lineTo(p.x*scale,p.y*scale)
+        ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.arc(end.x*scale,end.y*scale,watchRadius*scale,0,2*Math.PI)
+      ctx.fill()
+      ctx.stroke()
+    }
+    ctx.drawImage(img,x-9,y-9,18,18)
+    ctx.restore()
+  }
+}
+
+// A hero holding the spirit occupies its exact map position. Put the
+// progress badge just beyond the portrait, after painting the heroes.
+export function paintSpiritHolds(ctx,icons,game,scale){
+  for(const s of game.spirits){
+    if(s.state!=='watching')continue
+    const contact=spiritContact(game,s)
+    if(!contact||!spiritVisible(game,s,game.player.team))continue
+    const img=icons[spiritIcon(s,game.player.team)]
+    if(!img?.naturalWidth)continue
+    const x=s.x*scale,y=s.y*scale-28
+    const f=Math.min(1,Math.max(0,(game.time-contact.start)/dispelDuration))
+    ctx.save()
+    ctx.fillStyle='#06172ae6'
+    ctx.beginPath()
+    ctx.arc(x,y,11,0,2*Math.PI)
+    ctx.fill()
+    ctx.drawImage(img,x-9,y-9,18,18)
+    ctx.strokeStyle='#fff6af'
+    ctx.lineWidth=2
+    ctx.beginPath()
+    ctx.arc(x,y,10,-Math.PI/2,2*Math.PI*f-Math.PI/2)
+    ctx.stroke()
+    ctx.restore()
+  }
 }

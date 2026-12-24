@@ -3,17 +3,16 @@ import {effectPool,sample} from './effect-pool.js'
 import {commonSkills} from './common.js'
 import {guardSpeed} from './fountain.js'
 
-export async function buffEffects(scene,game,camera,point=u=>u){
+export async function buffEffects(scene,game,camera,point,buffs){
   const loader=new T.TextureLoader()
-  const [data,wind,ice,ember]=await Promise.all([
-    fetch('assets/buff-spells.json').then(r=>r.json()),
-    ...['healing-streak','kaizer-trail','ember'].map(name=>loader.loadAsync('assets/'+name+'.png'))
+  const [data,wind,ember]=await Promise.all([
+    buffs,
+    ...['healing-streak','ember'].map(name=>loader.loadAsync('assets/'+name+'.png'))
   ])
   const options={blending:T.AdditiveBlending}
   wind.wrapS=T.RepeatWrapping
   wind.repeat.x=6
   const trails=effectPool(scene,data.trail,wind,options)
-  const arcs=effectPool(scene,data.arc,ice,options)
   const lights=effectPool(scene,data.plane,ember,options)
 
   return (hidden,visible,reduced)=>{
@@ -40,15 +39,7 @@ export async function buffEffects(scene,game,camera,point=u=>u){
           trail.translateZ(-1.91*scale[2])
         }
       }
-      if(!active||running&&u.moving&&!reduced)continue
-      if(u.common==='cleanse'){
-        for(let i=0;i<4;i++){
-          const arc=arcs.take(.8*alpha)
-          arc.position.set(x,1.23,y)
-          arc.scale.setScalar(2.4)
-          arc.rotation.y=i*Math.PI/2+(reduced?0:age*3)
-        }
-      }else{
+      if(active&&u.common!=='cleanse'&&(!running||!u.moving||reduced)){
         const frenzy=u.common==='frenzy'
         const [offset]=frenzy&&!reduced?sample(data.glow,age):[0]
         const light=lights.take(alpha*(frenzy?.93:.58))
@@ -65,7 +56,6 @@ export async function buffEffects(scene,game,camera,point=u=>u){
       }
     }
     trails.finish()
-    arcs.finish()
     lights.finish()
   }
 }

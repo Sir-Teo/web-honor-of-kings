@@ -1,0 +1,227 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {startEnemyCast} from '../web/practice-cast.js'
+import {practiceCommand,practiceTeleport,changePracticeHero,placeTargets} from '../web/practice.js'
+import {tickRate} from '../web/match-clock.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+function scene(id=109){
+  const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(id))
+  const [p,u]=g.heroes
+  g.defend=()=>{}
+  const step=(n=1)=>{for(let i=0;i<n;i++)g.tick(1/tickRate)}
+  return {g,u,p,step}
+}
+
+test('all enemy skills start through the real cast path after exactly thirty ticks',()=>{
+  for(const h of heroes)for(const [i,[name]] of h.skills.entries()){
+    const {g,p,u,step}=scene(h.id)
+    step(7)
+    const playerCooldowns=[...p.cd]
+    assert.ok(startEnemyCast(g,i),name)
+    step(29)
+    assert.equal(u.cd[i],0,name)
+    step()
+    assert.ok(u.cd[i]>g.time,name)
+    assert.equal(g.practice.enemyCast,null,name)
+    assert.deepEqual(p.cd,playerCooldowns,name)
+  }
+})
+
+test('repeat refreshes just the selected slot, never skips the warning and leaves AI idle',()=>{
+  const {g,u,p,step}=scene()
+  practiceCommand(g,p,'ai')
+  u.route=[{x:46,y:50}]
+  u.moving=true
+  u.mana=0
+  u.commonReady=25
+  u.cd=[40,50,60]
+  assert.ok(startEnemyCast(g,1,true,true))
+  assert.equal(g.practice.ai,false)
+  assert.equal(g.practice.enemyCast.point,null)
+  assert.equal(u.route,null)
+  assert.equal(u.moving,false)
+  step(29)
+  assert.equal(u.cd[1],50)
+  step()
+  assert.equal(u.mana,0)
+  assert.equal(g.practice.enemyCast.at,7)
+  const first=u.cd[1]
+  assert.ok(first>7&&first<50)
+  step(179)
+  assert.equal(u.cd[1],first)
+  assert.equal(g.practice.recentHits.length,1)
+  assert.equal(g.practice.recentHits[0].cause,'Strike a Pose')
+  step()
+  assert.equal(u.cd[1],first+6)
+  assert.equal(g.practice.enemyCast.at,13)
+  assert.deepEqual([u.cd[0],u.cd[2],u.commonReady],[40,60,25])
+  step(35)
+  assert.equal(g.practice.recentHits.length,2)
+  assert.equal(g.practice.combo,null)
+})
+
+test('Frigid Prison locks the opening spot or samples the player at cast time',()=>{
+  for(const fixed of [true,false]){
+    const {g,u,p,step}=scene(152)
+    Object.assign(u,{x:50,y:50})
+    Object.assign(p,{x:45,y:50,revealed:30})
+    assert.ok(startEnemyCast(g,1,true,fixed))
+    step(29)
+    p.y=54
+    step(18)
+    const prison=g.warnings.find(w=>w.strike?.u===u)
+    assert.equal(prison.x,45)
+    assert.equal(prison.y,fixed?50:54)
+    step(24)
+    assert.equal(p.frozen>g.time,!fixed)
+    assert.equal(p.hp===p.max,fixed)
+    p.y=46
+    step(156)
+    assert.equal(g.warnings.find(w=>w.strike?.u===u).y,fixed?50:46)
+  }
+})
+
+test('a fixed shot can fly through fog, live aim loses sight of a hidden player',()=>{
+  for(const fixed of [true,false]){
+    const {g,u,p,step}=scene(169)
+    assert.ok(startEnemyCast(g,2,false,fixed))
+    p.hiddenUntil=5
+    step(30)
+    assert.equal(u.cd[2]>g.time,fixed)
+    if(!fixed)assert.match(g.message,/Out of sight/)
+  }
+})
+
+test('silencing an enemy skips a beat without spending or refunding cooldowns and mana',()=>{
+  const {g,u,p,step}=scene()
+  u.silence=1.1
+  u.mana=0
+  u.cd[1]=21
+  assert.ok(startEnemyCast(g,1,true))
+  step(30)
+  assert.match(g.message,/interrupted/)
+  assert.equal(u.cd[1],21)
+  assert.ok(u.mana<5)
+  step(179)
+  assert.equal(u.cd[1],21)
+  assert.equal(p.hp,p.max)
+  step()
+  assert.ok(u.cd[1]<21&&u.cd[1]>7)
+})
+
+test('a target out of range skips the cast even when a minion could receive it',()=>{
+  const {g,u,p,step}=scene()
+  p.revealed=9
+  assert.ok(startEnemyCast(g,1))
+  g.wave=0
+  step(29)
+  const m=g.units.find(m=>m.kind==='minion'&&m.team===0)
+  Object.assign(m,{x:u.x+1,y:u.y,stun:12})
+  p.x-=15
+  step()
+  assert.equal(u.cd[1],0)
+  assert.match(g.message,/Out of range/)
+  assert.equal(g.practice.enemyCast,null)
+})
+
+test('restarting during a beam cannot turn the new drill into a cancel command',()=>{
+  const {g,u,step}=scene(142)
+  assert.ok(startEnemyCast(g,2))
+  step(30)
+  const beam=u.beam,ready=u.cd[2]
+  assert.ok(startEnemyCast(g,2))
+  step(30)
+  assert.ok(beam>g.time)
+  assert.equal(u.beam,beam)
+  assert.equal(u.cd[2],ready)
+  assert.match(g.message,/busy/)
+})
+
+test('Practice commands clear future casts and leave released shots in flight',()=>{
+  const {g,p,step}=scene()
+  assert.ok(startEnemyCast(g,1,true))
+  step(44)
+  assert.ok(g.dajiShots.length)
+  assert.ok(practiceCommand(g,p,'ai'))
+  assert.equal(g.practice.enemyCast,null)
+  practiceCommand(g,p,'ai')
+  step(18)
+  assert.ok(p.stun>g.time)
+})
+
+test('queued casts cannot cross deaths, substitutions, teleport or target resets',()=>{
+  for(const reset of [
+    ({g,p})=>practiceTeleport(g,50,50,p),
+    ({g})=>placeTargets(g,'pair'),
+    ({g})=>changePracticeHero(g,hero(166),'flash'),
+    ({g})=>changePracticeHero(g,hero(166),'flash',1),
+    ({u})=>{u.hp=0;u.deadUntil=25;return true},
+    ({p})=>{p.life++;return true}
+  ]){
+    const setup=scene(),{g,step}=setup
+    assert.ok(startEnemyCast(g,0,true))
+    assert.ok(reset(setup))
+    step()
+    assert.equal(g.practice.enemyCast,null)
+    step(40)
+    assert.equal(g.heroes[1].cd[0],0)
+  }
+})
+
+test('invalid, dead, completed and 5v5 matches cannot start an enemy cast',()=>{
+  const {g,u,p}=scene()
+  practiceCommand(g,p,'ai')
+  for(const i of [null,-1,.5,3,'1'])assert.equal(startEnemyCast(g,i),false)
+  u.hp=0
+  assert.equal(startEnemyCast(g,0),false)
+  u.hp=u.max
+  g.winner=1
+  assert.equal(startEnemyCast(g,1),false)
+  assert.ok(g.practice.ai)
+  assert.equal(startEnemyCast(new Match(hero(167)),1),false)
+})
+
+test('Impact drills use the real field without replacing the opponent’s equipment, spells or cooldowns',()=>{
+  for(const [id,radius] of [[1341,4.5],[1351,6]]){
+    const {g,u,p,step}=scene()
+    Object.assign(u,{impactReady:80,commonReady:10,cd:[6,10,20]})
+    const before=[u.activeItem,...u.bag]
+    assert.ok(startEnemyCast(g,id,true,true))
+    assert.equal(g.practice.enemyCast.point,null)
+    step(29)
+    assert.ok(!u.impactField)
+    step()
+    assert.equal(u.impactField.radius,radius)
+    assert.equal(g.practice.enemyCast.at,7)
+    step(22)
+    assert.ok(!p.frozen)
+    step()
+    assert.equal(!!p.frozen,id===1351)
+    step(157)
+    assert.equal(u.impactField.radius,radius)
+    assert.equal(u.impactReady,80)
+    assert.equal(u.commonReady,10)
+    assert.deepEqual(u.cd,[6,10,20])
+    assert.deepEqual([u.activeItem,...u.bag],before)
+  }
+})
+
+test('a drill cannot borrow Pure Sky’s control exception, and a follow-up waits for the freeze',()=>{
+  const {g,u,p,step}=scene()
+  u.activeItem=11311
+  u.stun=2
+  assert.ok(startEnemyCast(g,1351,true,false,true))
+  step(30)
+  assert.ok(!u.impactField&&!g.practice.enemyCast.follow)
+  step(180)
+  assert.ok(u.impactField&&g.practice.enemyCast.follow)
+  step(22)
+  assert.ok(!p.frozen&&!(u.attackAt>0))
+  step()
+  assert.ok(p.frozen>g.time)
+  assert.equal(u.attackAt,g.time)
+  assert.ok(!g.practice.enemyCast.follow)
+})

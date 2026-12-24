@@ -1,24 +1,12 @@
+import {shieldNames,immunityNames,firstContact} from './recap.js'
 import {damageColors} from './assets/recap.js'
+import {passives} from './passives.js'
 import {actorIcon} from './objective-banners.js'
-import {passives,passiveIcon} from './passives.js'
-import {art,heroes,skillIcon} from './heroes.js'
+import {actionIcon} from './action-icon.js'
+import {art,heroes} from './heroes.js'
 
 const types={physical:'Physical',magic:'Magical',true:'True'}
 const amount=n=>Math.round(n).toLocaleString('en-US')
-const effectIcons=new Map([
-  ['Basic attack','attack'],['Storm Awakening','map-storm'],
-  ['Smite','skills/common-smite'],['Smite Aura','skills/common-smite'],['Execute','skills/common-execute']
-])
-function actionIcon(hero,cause){
-  if(hero){
-    const slot=hero.skills.findIndex(([name])=>name===cause)
-    if(slot>=0)return skillIcon(hero,slot)
-    if(passives[hero.id]?.[0]===cause||hero.id===112&&cause==='Strafe'||hero.id===152&&cause==='Shield burst')return passiveIcon(hero)
-  }
-  const file=effectIcons.get(cause)
-  return file?`<img src="assets/${file}.png" alt="">`:''
-}
-
 function sourceDetails({id,source,amount:damage,actions,byType},total,event,last){
   const credited=event?.killer?.id===id&&id!=null
   const role=credited?'Killer':event?.assists?.some(h=>h.id===id)?'Assist':''
@@ -44,7 +32,62 @@ function sourceDetails({id,source,amount:damage,actions,byType},total,event,last
   </details>`
 }
 
-export function breakdown({hits,controlled},event){
+const beforeDeath=(end,t)=>end-t<.05?'0.0s':'−'+(end-t).toFixed(1)+'s'
+const points=n=>n<.5?'&lt;1':amount(n)
+
+// Devara's dash and ultimate share one pool with no spending order.
+// Give the exact skill name only where a shield has a unique source.
+const shieldSlots={105:1,110:1,114:0,123:1,142:2,167:0}
+export function layerName(key,victim){
+  if(key==='shield'&&victim){
+    if([117,152,538].includes(victim.id))return passives[victim.id][0]
+    const slot=shieldSlots[victim.id]
+    if(slot!=null)return victim.skills[slot][0]
+  }
+  return shieldNames[key]
+}
+
+function timestamp(text,index,review,hit){
+  if(!review)return `<span>${text}</span>`
+  const action=(hit.source+' · '+hit.cause).replaceAll('"','&quot;')
+  return `<button type="button" data-review="${index}" title="See this hit in replay"
+    aria-label="Review hit · ${text} · ${action}">${text}</button>`
+}
+
+function protectionDetails(log,end,victim,review){
+  if(!log?.length)return ''
+  let absorbed=0,blocked=0,saves=0
+  const rows=log.slice().reverse().map((hit,i)=>{
+    const hero=heroes.find(h=>h.id===hit.id)
+    const layers=Object.entries(hit.layers||{}).map(([key,value])=>{
+      absorbed+=value
+      return `<span>${layerName(key,victim)} <strong>${points(value)}</strong></span>`
+    })
+    if(hit.result==='destiny'){
+      saves++
+      layers.push('<span class="saved">Destiny · Saved at 1 HP</span>')
+    }else if(hit.result!=='shield'){
+      blocked++
+      layers.push(`<span>${immunityNames[hit.result]}</span><strong>Blocked</strong>`)
+    }
+    if(hit.lost)layers.push(`<span class="lost">−${points(hit.lost)} HP</span>`)
+    return `<div class="protectionHit">
+      ${timestamp(beforeDeath(end,hit.at),log.length-1-i,review,hit)}
+      <div>${actionIcon(hero,hit.cause)}<span>${hit.source}<small>${hit.cause}</small></span></div>
+      <div>${layers.join('')}</div>
+    </div>`
+  })
+  const summary=[]
+  if(absorbed)summary.push(`<span><strong>${points(absorbed)}</strong> absorbed</span>`)
+  if(blocked)summary.push(`<span><strong>${blocked}</strong> blocked</span>`)
+  if(saves)summary.push(`<span class="saved">${saves} ${saves===1?'save':'saves'}</span>`)
+  return `<details class="recapProtection">
+    <summary>Protection<span class="protectionTotals">${summary.join('')}</span></summary>
+    ${rows.join('')}
+  </details>`
+}
+
+export function breakdown({hits,controlled,protection},event,review=false){
   const totals={physical:0,magic:0,true:0},sources=new Map()
   const last=hits.at(-1)
   let total=0
@@ -80,18 +123,19 @@ export function breakdown({hits,controlled},event){
       <div class="damageDial" style="--slices:conic-gradient(${colorStops})"><span>Damage<br>taken</span><strong>${amount(total)}</strong></div>
       <div class="damageKey">${typeKeys.map(k=>`<span class="${k}"><i style="background:${damageColors[k]}"></i>${types[k]} <strong>${shares[k]}%</strong></span>`).join('')}</div>
       <div class="recapTimes">
-        <span>Fight duration<strong>${(last.at-hits[0].at).toFixed(1)}s</strong></span>
+        <span>Fight duration<strong>${(last.at-firstContact(hits,protection)).toFixed(1)}s</strong></span>
         <span>Controlled<strong>${controlled.toFixed(1)}s</strong></span>
       </div>
     </div>
+    ${protectionDetails(protection,last.at,event?.victim,review)}
     <div class="sources">${ranked.map(h=>sourceDetails(h,total,event,last)).join('')}</div>
     <div class="hitControls" role="group" aria-label="Filter hits by damage type">
       <button data-kind="all" aria-pressed="true">All hits</button>
       ${typeKeys.map(k=>`<button data-kind="${k}" aria-pressed="false" ${totals[k]?'':'disabled'}>${types[k]}</button>`).join('')}
     </div>
     <output class="hitCount">${hitSummary(hits.length,total)}</output>
-    ${hits.slice().reverse().map(h=>`<div class="recapHit" data-kind="${h.type}" data-value="${h.amount}">
-      <span>${last===h?'Final hit':last.at-h.at<.05?'0.0s':'−'+(last.at-h.at).toFixed(1)+'s'}</span>
+    ${hits.slice().reverse().map((h,i)=>`<div class="recapHit" data-kind="${h.type}" data-value="${h.amount}">
+      ${timestamp(last===h?'Final hit':beforeDeath(last.at,h.at),hits.length-1-i,review,h)}
       <span>${h.source}</span><span>${h.cause}${h.critical?'<small class="critical"> Critical</small>':''}</span><strong class="${h.type}" title="${types[h.type]}">${amount(h.amount)}</strong>
     </div>`).join('')}
   </div>`

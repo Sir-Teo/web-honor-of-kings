@@ -1,0 +1,194 @@
+import {areaLanding,shape,targetedLeap} from './aim.js'
+import {windHit} from './qiao-timing.js'
+import {formationStart} from './garuda-motion.js'
+import {iceContact} from './zhaojun-timing.js'
+import {trackedStride,stridePoint} from './stride.js'
+import {targetable} from './targeting.js'
+
+// Ground spells only. Moving the center of a leap would move the hero.
+export const groundSpell=(hero,spec)=>spec.kind==='area'&&!spec.snap&&!targetedLeap(hero.id,2)
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const eligible=(g,u,v)=>v.team!==u.team&&targetable(v,g.time)&&!(v.invulnerable>g.time)
+
+// Use first contact for fields with repeated scans. Wuyan's fixed reach
+// still applies to the projected heading, just as it does to a drag.
+export function groundDelay(hero,spec){
+  if(!groundSpell(hero,spec))return
+  if(hero.id===106)return windHit
+  if(hero.id===110)return formationStart
+  if(hero.id===152)return iceContact.find((_,i)=>shape(hero,i)===spec)
+  return spec.delay
+}
+
+export function groundPoint(g,v,delay){
+  if(!g.settings?.leadAim||!delay)return v
+  const track=trackedStride(g,g.player,v)
+  return track?stridePoint(v,track,delay):v
+}
+
+// A runner crossing the caster can flip the heading by 180°. Check
+// both bearings and their bisector on the actual fixed-distance arc.
+function fixedLead(u,spec,target,p,direct,full,balanced){
+  const x=direct.x+full.x,y=direct.y+full.y,d=Math.hypot(x,y)
+  const mid=d>1e-6?{x:x/d,y:y/d}:{x:-full.y,y:full.x}
+  let best=-1,error=Infinity,lead
+  for(const aim of [direct,mid,balanced,full]){
+    const center=areaLanding(u,spec,aim)
+    const now=distance(center,target),next=distance(center,p)
+    if(next>spec.width)continue
+    // Keep both possible positions inside the swing when feasible.
+    // Then favor the predicted center hit, then a center hit on a stop.
+    const rank=(now<=spec.width?4:0)+(next<=spec.inner?2:0)+(now<=spec.inner?1:0)
+    const worst=Math.max(now,next)
+    if(rank>best||rank===best&&worst<error){
+      best=rank
+      error=worst
+      lead=aim
+    }
+  }
+  return lead
+}
+
+// Split the difference with a possible stop while retaining the forecast
+// hit and its damage tier. Validate again after clipping to casting range.
+function balancedLead(u,spec,target,p,direct){
+  function toward(q){
+    const d=distance(u,q)
+    if(d>1e-6)return {x:(q.x-u.x)/d,y:(q.y-u.y)/d,distance:d}
+  }
+  const full=toward(p)
+  if(!full)return
+  const error=distance(areaLanding(u,spec,full),p)
+  if(error>spec.width)return
+  const radius=error<=spec.inner?spec.inner:spec.width
+  const shift=Math.min(.5,(radius-margin)/distance(target,p))
+  const mid=toward({x:p.x+(target.x-p.x)*shift,y:p.y+(target.y-p.y)*shift})
+  const balanced=mid&&distance(areaLanding(u,spec,mid),p)<=radius-margin+1e-8?mid:full
+  return spec.fixed?fixedLead(u,spec,target,p,direct,full,balanced):balanced
+}
+
+export function tapArea(g,spec,target,direct,locked){
+  const u=g.player,delay=g.settings.leadAim&&groundDelay(u.hero,spec)
+  const predict=delay?v=>groundPoint(g,v,delay):null
+  const p=predict?predict(target):target
+  const lead=p!==target?balancedLead(u,spec,target,p,direct):undefined
+  if(!locked&&g.settings.groupAim)
+    return groupAim(g,u,spec,target,lead||direct,predict,{protectStop:!!spec.fixed})||lead
+  return lead
+}
+
+// A candidate center must be inside the caster's range and inside a
+// radius-sized disk around each intended victim. Where two such boundaries
+// meet, both possible sides matter, especially at the outer cast limit.
+function crossings(a,b,visit){
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)
+  if(d<1e-8||d>a.r+b.r||d<Math.abs(a.r-b.r))return
+  const along=(d*d+a.r*a.r-b.r*b.r)/(2*d)
+  const side=Math.sqrt(Math.max(0,a.r*a.r-along*along))/d
+  const x=a.x+dx*along/d,y=a.y+dy*along/d
+  visit(x-dy*side,y+dx*side)
+  visit(x+dy*side,y-dx*side)
+}
+
+// Keep a little room for motion between input and contact. A graze on a
+// second hero should never pull a centered hit off the priority target.
+const margin=.15
+export function groupAim(g,u,spec,primary,original,predict,{drift=0,protectStop=true}={}){
+  if(!eligible(g,u,primary)||g.concealed(primary,u.team))return
+  const first=predict?predict(primary):primary
+  const base=areaLanding(u,spec,original)
+  const gap=distance(base,first)
+  if(gap>spec.width)return
+  const points=[first]
+  for(const v of g.heroes){
+    if(v===primary||!eligible(g,u,v))continue
+    if(!predict&&distance(first,v)>2*spec.width)continue
+    if(g.concealed(v,u.team))continue
+    const p=predict?predict(v):v
+    if(distance(first,p)<=2*spec.width&&distance(u,p)<=spec.reach+spec.width)points.push(p)
+  }
+  if(points.length===1)return
+  const radius=gap<=spec.inner?spec.inner:spec.width
+  const limit=Math.max(gap,radius-drift)
+  if(!limit)return
+  const stopLimit=predict&&protectStop?Math.max(limit,distance(base,primary)):Infinity
+  const radii=spec.inner?[spec.width,spec.inner]:[spec.width]
+  function score(p){
+    let hits=0,bonus=0,slack=Infinity
+    for(const v of points){
+      const d=distance(v,p)
+      if(d>spec.width)continue
+      hits++
+      const inner=d<=spec.inner
+      if(inner)bonus++
+      slack=Math.min(slack,(inner?spec.inner:spec.width)-d)
+    }
+    return {hits,bonus,slack}
+  }
+  const current=score(base)
+  if(current.hits===points.length&&(!spec.inner||current.bonus===points.length))return
+  let best=current,result
+  function consider(x,y){
+    // Aim as far toward the group as the primary target's movement
+    // allowance permits. Recheck the clipped ground point below.
+    const offset=drift&&Math.hypot(first.x-x,first.y-y)
+    if(offset>limit){
+      x=first.x+(x-first.x)*limit/offset
+      y=first.y+(y-first.y)*limit/offset
+    }
+    const d=Math.hypot(x-u.x,y-u.y)
+    if(d<1e-8&&spec.fixed)return
+    const aim={x:(x-u.x)/(d||1),y:(y-u.y)/(d||1),distance:Math.min(d,spec.reach)}
+    // Check the actual clipped placement, including map edges and the
+    // fixed offset of Shock and Awe. Never grant a longer cast.
+    const p=areaLanding(u,spec,aim)
+    // A moving opponent may stop or reverse on seeing the warning.
+    // Retain the current position too if the bot's original lead covers it.
+    if(distance(first,p)>limit+1e-8)return
+    if(predict&&distance(p,primary)>stopLimit+1e-8)return
+    const rank=score(p)
+    if(rank.slack<margin-1e-7)return
+    if(rank.hits>best.hits||rank.hits===best.hits&&(rank.bonus>best.bonus||
+       result&&rank.bonus===best.bonus&&rank.slack>best.slack+1e-7)){
+      best=rank
+      result=aim
+    }
+  }
+  const disks=[{x:u.x,y:u.y,r:spec.reach}]
+  for(let j=0;j<points.length;j++){
+    const p=points[j]
+    consider(p.x,p.y)
+    for(let k=0;k<j;k++){
+      const q=points[k],x=(p.x+q.x)/2,y=(p.y+q.y)/2
+      consider(x,y)
+      // One inner and one outer hit have unequal radii. Balance the
+      // distance each hero can move before losing that hit.
+      if(spec.inner){
+        const d=distance(p,q)
+        if(d<=spec.width-spec.inner)continue
+        const scale=(spec.width-spec.inner)/(2*d)
+        const dx=(q.x-p.x)*scale,dy=(q.y-p.y)*scale
+        consider(x+dx,y+dy)
+        consider(x-dx,y-dy)
+      }
+    }
+    for(const radius of radii){
+      const disk={x:p.x,y:p.y,r:radius-margin}
+      for(const other of disks)crossings(disk,other,consider)
+      disks.push(disk)
+    }
+  }
+  return result
+}
+
+// Manual placement stays exact. Only the coverage estimate moves.
+export function areaHighlights(g,spec,center,hidden,mark,trace){
+  const delay=g.settings?.leadAim&&groundDelay(g.player.hero,spec)
+  for(const v of g.heroes){
+    if(hidden.has(v)||!eligible(g,g.player,v))continue
+    const p=groundPoint(g,v,delay),d=distance(center,p)
+    if(p!==v&&trace&&(v===g.input.castTarget||d<=spec.width||distance(center,v)<=spec.width))
+      trace(v,p,d<=spec.width)
+    if(d<=spec.width)mark(v,d<=spec.inner||!spec.inner&&v===g.input.castTarget)
+  }
+}

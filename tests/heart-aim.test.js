@@ -1,0 +1,278 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {placeTargets} from '../web/practice.js'
+import {dist} from '../web/kits.js'
+import {clearLine} from '../web/nav.js'
+import {heartTargets} from '../web/daji.js'
+import {dajiForecast,heartCaption} from '../web/heart-forecast.js'
+import {heartStep,isolateHearts} from '../web/heart-step.js'
+import {piercingTrace} from '../web/piercing-aim.js'
+import {piercingForecast} from '../web/shot-forecast.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b)
+function scene(id=166){
+  const g=new Match(hero(109),{portraits:true},null,heroes,null,'Standard',null,hero(id))
+  g.bot=g.defend=()=>{}
+  const [u,v]=g.heroes
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  const pool=()=>heartTargets(g,u,2)
+  const plan=focus=>heartStep(g,u,pool(),focus)
+  return {g,u,v,step,pool,plan}
+}
+
+test('Charm, five hearts and a wave spend shared shields and Captivate once per hit',()=>{
+  const {g,u,v,step}=scene()
+  Object.assign(v,{x:53,y:47})
+  v.baseDefense={resist:410}
+  v.shield=95
+  v.shieldUntil=3
+  const expected=[]
+  expected.push(dajiForecast(g,u,v,1))
+  assert.equal(expected[0].control,'Charm 1.5s')
+  assert.ok(g.cast(u,1))
+  step(12)
+  assert.equal(v.hp,v.max)
+  const seed=g.seed
+  expected.push(dajiForecast(g,u,v,2))
+  assert.equal(v.shield,95)
+  assert.ok(!v.stacksMagic)
+  assert.equal(g.seed,seed)
+  assert.ok(g.cast(u,2))
+  step(15)
+  assert.equal(g.dajiShots.filter(p=>p.i===2).length,5)
+  const direction={x:Math.SQRT1_2,y:-Math.SQRT1_2}
+  const wave=()=>piercingForecast(g,u,piercingTrace(g,u,u,direction,()=>false)[0])
+  expected.push(wave())
+  assert.equal(v.stacksMagic,1)
+  assert.ok(g.dajiShots.every(p=>!p.struck.size))
+  assert.ok(g.cast(u,0,direction))
+  step(4)
+  assert.equal(v.stacksMagic,2)
+  step(23)
+  assert.equal(v.stacksMagic,3)
+  const log=g.practice.recentHits
+  assert.equal(log.length,7)
+  for(const [n,i] of [1,2,0].entries()){
+    const actual=log.filter(h=>h.cause===u.hero.skills[i][0]).reduce((sum,h)=>sum+h.hp,0)
+    close(expected[n].hpLoss,actual)
+  }
+})
+
+test('a first heart blocked by Shroud leaves full power for the first unblocked heart',()=>{
+  const {g,u,v,step}=scene(167)
+  u.magic=640
+  assert.ok(g.cast(v,0))
+  const until=v.shroud
+  assert.equal(dajiForecast(g,u,v,1).protection,'Shroud')
+  const forecast=dajiForecast(g,u,v,2)
+  assert.ok(forecast.hpLoss>0)
+  assert.equal(v.shroud,until)
+  assert.ok(g.cast(u,2))
+  step(32)
+  close(v.max-v.hp,forecast.hpLoss)
+  assert.equal(v.stacksMagic,3)
+})
+
+test('Charm separates stun resistance, shortened control, Mana Shield and immunity',()=>{
+  const {g,u,v,step}=scene()
+  const read=()=>dajiForecast(g,u,v,1)
+  g.practice.guard.add(v)
+  assert.equal(read().protection,'Immune')
+  g.practice.guard.clear()
+  v.recall=.3
+  assert.equal(read().protection,'Recall')
+  v.recall=0
+  v.boots=1422
+  assert.equal(read().control,'Charm 1.13s')
+  v.indomitable=1
+  assert.equal(read().control,'Resist')
+  v.indomitable=0
+  v.hp=.31*v.max
+  v.magicItems=new Set([1227])
+  assert.equal(read().control,'Cleanse')
+  assert.ok(!v.manaShield)
+  assert.ok(g.cast(u,1))
+  step(20)
+  assert.ok(v.manaShield>0&&!(v.stun>g.time))
+})
+
+test('lethal and shield labels use the impact tick and skip obsolete target lives',()=>{
+  const {g,u,v,step}=scene()
+  const text=()=>heartCaption(g,u,v,2,1).text
+  v.hp=500
+  assert.equal(text(),'5 hearts · KO')
+  v.weapons=new Set([1127])
+  assert.equal(text(),'5 hearts · Destiny')
+  v.curtainReady=2
+  v.defenseItems=new Set([1337])
+  assert.equal(text(),'5 hearts · Revive')
+  v.shield=2000
+  v.shieldUntil=2
+  assert.equal(text(),'5 hearts · Shielded')
+  v.shieldUntil=.6
+  assert.equal(text(),'5 hearts · Revive')
+  v.shieldUntil=0
+  v.hp=v.max
+  v.baseDefense={resist:300}
+  const before=text()
+  assert.ok(g.cast(u,1))
+  step(12)
+  assert.notEqual(text(),before)
+  v.life++
+  assert.equal(text(),before)
+})
+
+test('one shared draw pool includes soldiers and monsters but never reveals a concealed rival',()=>{
+  const {g,u,v,pool,plan}=scene()
+  assert.ok(placeTargets(g,'pair'))
+  const other=g.heroes[2]
+  const enemy=kind=>g.add(1,kind,{x:50,y:50},100,1,1)
+  const soldier=enemy('minion'),monster=enemy('monster')
+  monster.team=2
+  monster.buff='blue'
+  enemy('tower')
+  enemy('base')
+  other.hiddenUntil=1
+  assert.deepEqual(pool(),[v,soldier,monster])
+  assert.ok(g.lockHero(v))
+  assert.equal(heartCaption(g,u,v,2,pool().length).text,'1 in 3 per heart')
+  assert.ok(!plan(v))
+  monster.returning=true
+  soldier.hp=0
+  assert.deepEqual(pool(),[v])
+  other.hiddenUntil=0
+  other.untargetableUntil=1
+  assert.deepEqual(pool(),[v])
+  other.untargetableUntil=0
+  other.invulnerable=1
+  assert.deepEqual(pool(),[v])
+  other.invulnerable=0
+  assert.deepEqual(pool(),[v,other])
+})
+
+test('a step in Mid Lane isolates only the selected life and leaves movement to the player',()=>{
+  const {g,u,v,pool,plan,step}=scene()
+  assert.ok(placeTargets(g,'line'))
+  const before={x:u.x,y:u.y,seed:g.seed}
+  assert.equal(pool().length,3)
+  assert.ok(!plan(g.heroes[2]))
+  const p=plan(v)
+  assert.equal(p.target,v)
+  assert.ok(p.d<=4&&clearLine(u,p.end))
+  assert.deepEqual({x:u.x,y:u.y,seed:g.seed},before)
+  for(let i=0;i<40&&dist(u,p.end)>.001;i++)g.walk(u,p.v,1/30,dist(u,p.end))
+  close(dist(u,p.end),0)
+  assert.deepEqual(pool(),[v])
+  const expected=dajiForecast(g,u,v,2)
+  assert.ok(g.cast(u,2))
+  step(40)
+  close(v.max-v.hp,expected.hpLoss)
+  for(const other of g.heroes.slice(2))assert.equal(other.hp,other.max)
+})
+
+test('a step checks outer blockers, movement locks, enemy tower chords and ground warnings',()=>{
+  const {g,u,v,plan}=scene()
+  Object.assign(u,{x:50,y:50})
+  Object.assign(v,{x:54,y:50})
+  g.add(1,'minion',{x:56,y:50},100,1,1)
+  assert.ok(plan())
+  u.recall=1
+  assert.ok(!plan())
+  u.recall=0
+  u.stun=1
+  assert.ok(!plan())
+  u.stun=0
+  const outer=g.add(1,'minion',{x:40,y:50},100,1,1)
+  outer.revealed=1
+  assert.ok(!plan())
+  outer.hp=0
+  const tower={x:44,y:50,team:1,hp:100,range:5.8}
+  g.defenses.push(tower)
+  assert.ok(!plan())
+  tower.hp=0
+  assert.ok(plan())
+  g.warn(v,tower,5.8,1,'prison')
+  assert.ok(!plan())
+})
+
+test('an acquired heart still lands after concealment without marking the hidden impact point',()=>{
+  const {g,u,v,step}=scene()
+  assert.ok(g.cast(u,1))
+  step(12)
+  v.hiddenUntil=4
+  assert.ok(g.concealed(v,u.team))
+  step(9)
+  assert.ok(v.hp<v.max)
+  assert.ok(!g.fx.some(f=>f.kind==='heartHit'))
+})
+
+test('Standard and Hard Daji step during Charm to keep all five rolls on the hero',()=>{
+  for(const level of ['Standard','Hard','Easy']){
+    const g=new Match(hero(109)),u=g.player,v=g.heroes[5]
+    g.player=v
+    g.difficulty=level
+    g.time=80
+    g.wave=Infinity
+    Object.assign(u,{x:50,y:50,ranks:[1,1,1],gold:0})
+    Object.assign(v,{x:54,y:50,hp:30000,max:30000,hero:hero(166)})
+    const m=g.add(1,'minion',{x:58,y:50},2000,1,1)
+    const act=g.bot.bind(g),rolls=[],sample=g.sample.bind(g)
+    g.bot=(bot,dt)=>{if(bot===u)act(bot,dt)}
+    g.sample=list=>{
+      if(list.includes(v))rolls.push(list.length)
+      return sample(list)
+    }
+    act(u,1/30)
+    assert.equal(u.action,'Spell2')
+    for(let i=0;i<42;i++){
+      Object.assign(m,{x:58,y:50})
+      g.tick(1/30)
+    }
+    assert.deepEqual(rolls,Array(5).fill(level==='Easy'?2:1))
+    assert.ok(u.cd[2]>g.time)
+  }
+})
+
+test('a bot never stalls for an unaffordable cast or a step longer than the control window',()=>{
+  const {g,u,v}=scene()
+  g.add(1,'minion',{x:56.5,y:52},2000,1,1)
+  const steer=()=>isolateHearts(g,u,v,1/30)
+  assert.ok(!steer())
+  Object.assign(v,{charmAt:0,charmEnd:1,stun:.53})
+  assert.ok(!steer())
+  v.stun=1
+  u.mana=0
+  assert.ok(!steer())
+  u.mana=u.maxMana
+  assert.ok(steer())
+})
+
+test('outside Charm range a bot can close on one hero without following a moving screen indefinitely',()=>{
+  const {g,u,v,pool}=scene()
+  Object.assign(u,{x:46,y:50})
+  Object.assign(v,{x:54.9,y:50})
+  const m=g.add(1,'minion',{x:43,y:58.2},100,1,1)
+  m.revealed=1
+  const start=dist(u,v)
+  const steer=()=>isolateHearts(g,u,v,1/30)
+  for(let i=0;i<12&&pool().length>1;i++){
+    assert.ok(steer())
+    g.time+=1/30
+  }
+  assert.deepEqual(pool(),[v])
+  assert.ok(dist(u,v)<start)
+  // Repeat the same relative positions each tick. The deadline must
+  // stay tied to the first move, even if more steps would be possible.
+  g.time=2
+  for(let n=0;n<=12;n++){
+    Object.assign(u,{x:46,y:50})
+    g.time=2+n/30
+    if(n===0)assert.ok(steer())
+    else if(n===12)assert.ok(!steer())
+    else steer()
+    assert.equal(u.heartApproachUntil,2.4)
+  }
+})

@@ -88,7 +88,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   if(i===1){
     const mark={owner:u,life:u.life,heal:350+70*rank+.1*(u.bonus?.health||0),
       base:140+28*rank,rate:.12+.01*Math.floor(attack/50)}
-    g.daggers.push(prepareShot(g,{...path,mark},slingRelease))
+    g.daggers.push(prepareShot(g,{...path,mark,damage},slingRelease))
     return
   }
   const {sweep}=strikeRoute(start,v),launch=t+strikeLaunch
@@ -102,12 +102,21 @@ function contact(p,e){
   return along>=0&&Math.abs(x*p.v.y-y*p.v.x)<=p.width?along:Infinity
 }
 
-export function slingFrame(g,p,elapsed,hidden){
-  let step=Math.min(p.left,elapsed*daggerSpeed)
+// Even an invulnerable hero stops the dagger. Only the mark and damage
+// are conditional on a successful strike.
+export function slingContact(g,p,hidden){
+  let first,distance=Infinity
   for(const e of g.heroes){
-    if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time))continue
-    step=Math.min(step,Math.max(0,contact(p,e)-(p.front||0)))
+    if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time)||p.seen?.has(e))continue
+    const d=contact(p,e)
+    if(d<distance){first=e;distance=d}
   }
+  distance=Math.max(0,distance-(p.front||0))
+  if(distance<=p.left+1e-8)return {first,distance}
+}
+
+export function slingFrame(g,p,elapsed,hidden){
+  const step=Math.min(p.left,elapsed*daggerSpeed,slingContact(g,p,hidden)?.distance??Infinity)
   p.x+=p.v.x*step
   p.y+=p.v.y*step
 }

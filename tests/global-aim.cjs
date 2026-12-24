@@ -78,17 +78,29 @@ async function run(){
             window.mark===48&&window.guide?.red&&arc.length===4&&arc.every(n=>Math.abs(n-r*2.4)<.01)),[radius,local,blastDistance])
         await check()
         await panel('nearby')
+        const forecast=p.locator('#status span')
+        if(!local){
+          assert.match(await forecast.innerText(),/^Hit in .*s · \d+ HP/)
+          if(slot===2)assert.match(await forecast.innerText(),/s stun$/)
+        }
         if(process.env.CAPTURE)await p.screenshot({path:'.work/'+(local?'judgment-aim':'global'+slot)+'-'+width+'.jpg'})
         await p.evaluate(()=>Object.assign(nearby,{revealed:0,hiddenUntil:99}))
         if(local)await p.waitForFunction(()=>window.mark===null&&Math.abs(window.pathLength-6.9)<.01&&window.blast===2)
         else{
           await p.waitForFunction(()=>window.mark===76&&window.guide?.red&&guide.end>80&&guide.end<84)
           await panel('distant')
+          await p.evaluate(()=>{distant.hp=1})
+          await p.waitForFunction(()=>document.querySelector('#status span').textContent.endsWith(' · KO'))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/distant'+slot+'-'+width+'.jpg'})
+          await p.evaluate(()=>{distant.shroud=99})
+          await p.waitForFunction(()=>document.querySelector('#status span').textContent.endsWith(' · Shroud'))
+          assert.equal(await p.evaluate(()=>distant.shroud),99)
           await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))
           await p.waitForFunction(()=>window.mark===null&&window.blast===null&&window.guide?.red===false&&
             Math.abs(guide.end-144)<.01&&!arc.length)
         }
         await panel(null)
+        assert.doesNotMatch(await forecast.textContent(),/Hit in/)
         await p.evaluate(()=>nearby.revealed=90)
         await check()
         await panel('nearby')

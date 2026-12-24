@@ -1,0 +1,268 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {shape} from '../web/aim.js'
+import {placeTargets} from '../web/practice.js'
+import {timeGuide,timeCaption} from '../web/time-guide.js'
+import {timePreview} from '../web/sun-bin.js'
+import {flashLanding} from '../web/common.js'
+import {dist} from '../web/kits.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0},north={x:0,y:-1}
+const tick=t=>Math.round(t*30)
+function scene(slot,formation){
+  const g=new Match(hero(118),{leadAim:true,groupAim:true,portraits:true},null,heroes,null,'Standard',null,hero(166))
+  const [u,a]=g.heroes
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  if(formation){
+    assert.ok(placeTargets(g,formation,'strafe'))
+    step(6)
+  }else{
+    Object.assign(u,{x:45,y:50,face:east})
+    Object.assign(a,{x:53,y:50,revealed:10})
+    g.practice.ai=true
+    g.bot=g.defend=()=>{}
+  }
+  const aim=(i=slot)=>g.resolveCast(u,i).v
+  const hidden=e=>g.concealed(e,u.team)
+  const view=(v,i=slot,landing)=>{
+    Object.assign(g.input,{shape:shape(u.hero,i),preview:v})
+    return timeGuide(g,landing,hidden)
+  }
+  const hurt=g.hurt.bind(g),actual=[]
+  g.hurt=(src,e,...args)=>{
+    const hp=e.hp,done=hurt(src,e,...args)
+    if(src===u)actual.push({e,at:tick(g.time),loss:hp-e.hp,spell:args.at(-1)})
+    return done
+  }
+  const cast=(v,i=slot)=>{
+    g.input.preview=null
+    assert.ok(g.cast(u,i,v))
+  }
+  return {g,u,a,slot,step,aim,hidden,view,actual,cast}
+}
+
+function verify(s,v){
+  const {g,u,slot,step,aim,view,actual,cast}=s
+  const before=view(v||aim()),at=tick(before.at)
+  cast(v)
+  for(let n=0;g.timeShots.length&&n<36;n++){
+    const shot=g.timeShots[0]
+    const snapshot=()=>[g.time,g.seed,u.mana,g.fx.length,shot.left,shot.x,shot.y,shot.dx,shot.dy,
+      ...g.heroes.flatMap(e=>[e.hp,e.x,e.y,e.shield,e.observed?.at])]
+    const state=snapshot()
+    const next=view()
+    assert.deepEqual(snapshot(),state)
+    assert.equal(tick(next.at),at)
+    assert.equal(next.target,before.target)
+    if(before.center)assert.ok(dist(before.center,next.center)<1e-7)
+    else assert.equal(next.center,null)
+    assert.deepEqual(next.victims.map(h=>h.hit),before.victims.map(h=>h.hit))
+    step()
+  }
+  assert.equal(tick(g.time),at)
+  assert.equal(view(),undefined)
+  if(slot)assert.ok(dist(g.timeFields[0],before.center)<1e-7)
+  else step(91)
+  for(const {target,hit} of before.victims){
+    const landed=actual.filter(h=>h.e===target)
+    assert.equal(landed[0].at,at)
+    if(hit.burst)assert.equal(landed[1].at,at+90)
+    assert.ok(Math.abs(landed.reduce((v,h)=>v+h.loss,0)-hit.loss)<1e-6)
+    assert.equal(target.silence>g.time,hit.silence)
+  }
+  if(!before.victims.length)assert.equal(actual.filter(h=>h.e.hero).length,0)
+  return before
+}
+
+for(const slot of [0,2]){
+  const name=slot?'Time Lapse':'Time Bomb'
+  test(name+' leads a tap and a lock while preserving exact portrait and manual aim',()=>{
+    const s=scene(slot,'solo'),{g,u,a,aim,view}=s
+    g.settings.leadAim=g.settings.groupAim=false
+    const direct=aim(),spec=shape(u.hero,slot)
+    assert.equal(timePreview(g,u,direct,spec).target,a)
+    assert.deepEqual(view(direct).trails,[])
+    g.settings.leadAim=true
+    const v=aim()
+    assert.notEqual(view(direct).target,a)
+    assert.equal(view(direct).trails[0].inside,false)
+    assert.equal(view(v).trails[0].inside,true)
+    assert.ok(g.lockHero(a))
+    assert.deepEqual(aim(),v)
+    assert.deepEqual(g.resolveCast(u,slot,direct).v,direct)
+    assert.ok(dist(g.resolveCast(u,slot,null,a).v,direct)<1e-8)
+    const plan=verify(s)
+    assert.equal(plan.target,a)
+    assert.match(timeCaption(plan.victims[0].hit),slot?/^Silence · −500 HP$/:/^Hit \+ blast · −930 HP$/)
+  })
+
+  test(name+' keeps each forecast through launch and contact on all five strafing formations',()=>{
+    for(const f of ['solo','pair','line','triangle','arc']){
+      const s=scene(slot,f),primary=s.g.resolveCast(s.u,slot).target
+      const plan=verify(s)
+      assert.ok(plan.victims.some(h=>h.target===primary))
+      if(slot&&f==='triangle')assert.equal(plan.victims.length,3)
+    }
+  })
+
+  test(name+' tracks changing headings along a bank without dropping the guide for a frame',()=>{
+    for(const [distance,angle] of [[8,0],[10,-Math.PI/8]]){
+      const s=scene(slot),{g,u,a,step}=s
+      a.x=u.x+distance
+      const v={x:Math.cos(angle),y:Math.sin(angle)}
+      g.bot=(e,dt)=>{if(e===a)g.walk(e,v,dt)}
+      step(4)
+      verify(s,east)
+    }
+  })
+
+  test(name+' ignores hidden movement and clears stale guides on cancel or interruption',()=>{
+    const {g,u,a,step,aim,cast,view}=scene(slot,'solo')
+    const v=aim()
+    g.input.cancel=true
+    assert.equal(view(v),undefined)
+    g.input.cancel=false
+    a.hiddenUntil=4
+    step()
+    assert.equal(a.observed,null)
+    assert.equal(view(v).trails.length,0)
+    assert.equal(view(v).victims.length,0)
+    a.hiddenUntil=0
+    assert.equal(view(v).trails.length,0)
+    cast(v)
+    u.stun=g.time+1
+    step()
+    assert.equal(view(),undefined)
+  })
+
+  test(name+' moves the origin during draw without turning and ignores Flash after release',()=>{
+    for(const n of [3,9]){
+      const {g,u,a,step,cast,view,actual}=scene(slot)
+      u.common='flash'
+      Object.assign(a,{x:51,y:46})
+      cast(east)
+      step(n)
+      const shot=g.timeShots[0],deadline=shot.release
+      const plan=view(null,slot,flashLanding(u,north))
+      assert.equal(plan.target===a,n===3)
+      assert.ok(g.useCommon(u,north))
+      assert.equal(shot.release,deadline)
+      assert.deepEqual([shot.dx,shot.dy],[1,0])
+      assert.deepEqual(view().center,plan.center)
+      step(36)
+      assert.equal(actual.length,n===3?1:0)
+      if(actual.length)assert.equal(actual[0].at,tick(plan.at))
+    }
+  })
+
+  test(name+' distinguishes a blocked hit, shield, immunity to silence and lethal contact',()=>{
+    for(const state of [{shroud:1.4},{shield:300,shieldUntil:2},{indomitable:1.5},{hp:200}]){
+      const {u,a,step,aim,cast,view,actual}=scene(slot,'solo')
+      const v=aim()
+      Object.assign(a,state)
+      const {hit}=view(v).victims[0]
+      if(state.shroud)assert.equal(a.shroud,state.shroud)
+      cast(v)
+      u.magic=600
+      assert.deepEqual(view().victims[0].hit,hit)
+      step(slot?30:120)
+      if(state.shroud){
+        assert.equal(timeCaption(hit),'Shroud')
+        assert.equal(actual.length,0)
+      }else{
+        assert.equal(hit.loss,actual.reduce((n,h)=>n+h.loss,0))
+        assert.equal(hit.lethal,!!state.hp)
+        if(state.indomitable)assert.ok(!hit.silence)
+        if(state.hp)assert.equal(timeCaption(hit),'Hit · KO')
+      }
+    }
+  })
+
+  test(name+' spends shields across a queued pair and only labels its own damage',()=>{
+    const {a,view,cast,step,actual}=scene(slot)
+    Object.assign(a,{shield:500,shieldUntil:2})
+    cast(east,2-slot)
+    step(9)
+    const {hit}=view(east).victims[0]
+    cast(east)
+    step(119)
+    const own=actual.filter(h=>h.spell===name)
+    assert.equal(hit.loss,own.reduce((n,h)=>n+h.loss,0))
+  })
+}
+
+test('Time Bomb can clear a crossing soldier and falls back to visible samples after losing it',()=>{
+  for(const manual of [false,true]){
+    const {g,u,a,view,aim,cast,step}=scene(0)
+    const m=g.add(1,'minion',{x:49.5,y:48.5},5000,0,0)
+    m.speed=4
+    g.bot=(e,dt)=>{if(e===m)g.walk(m,{x:0,y:1},dt)}
+    step(4)
+    assert.equal(view(east).target,m)
+    assert.equal(view(aim()).target,a)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,...args)=>e===m||concealed(e,...args)
+    assert.equal(view(east).target,a)
+    assert.equal(view(east).trails.length,0)
+    g.concealed=concealed
+    const v=manual?east:aim(),plan=view(v)
+    cast(v)
+    step(tick(plan.at-g.time))
+    assert.equal((manual?m:a).bomb.owner,u)
+    assert.ok(!(manual?a:m).bomb)
+  }
+})
+
+test('Time Lapse can open on a moving soldier and silence a nearby hero outside the projectile box',()=>{
+  const {g,u,a,view,step,cast}=scene(2)
+  a.y=52
+  const m=g.add(1,'minion',{x:49.5,y:48.5},5000,0,0)
+  m.speed=4
+  g.bot=(e,dt)=>{if(e===m)g.walk(m,{x:0,y:1},dt)}
+  step(4)
+  const plan=view(east)
+  assert.equal(plan.target,m)
+  assert.equal(plan.victims[0].target,a)
+  assert.ok(dist(plan.center,m)>1)
+  cast(east)
+  step(tick(plan.at-g.time))
+  assert.ok(a.silence>g.time)
+  assert.ok(dist(g.timeFields[0],plan.center)<1e-7)
+  assert.ok(g.timeFields[0].shot.u===u)
+})
+
+test('Time Lapse reaches a hero with the outer rim even beyond the end of the flight',()=>{
+  const s=scene(2),{g,u,a,aim,view}=s
+  a.x=u.x+16
+  u.face=north
+  g.settings.leadAim=g.settings.groupAim=false
+  assert.deepEqual(aim(),north)
+  g.settings.leadAim=true
+  assert.equal(g.resolveCast(u,2).target,a)
+  assert.equal(view(aim()).target,undefined)
+  const plan=verify(s)
+  assert.equal(plan.victims[0].target,a)
+  assert.deepEqual(plan.center,{x:56,y:50})
+})
+
+test('the preview clips at the map boundary while a hidden blocker still intercepts live flight',()=>{
+  const {g,u,a,aim,step,view,cast}=scene(2)
+  Object.assign(u,{x:96,y:45})
+  Object.assign(a,{x:98,y:45})
+  assert.equal(view(aim()).target,a)
+  a.revealed=0
+  a.hiddenUntil=4
+  g.defenses=[]
+  step()
+  const plan=view(east)
+  assert.equal(plan.target,undefined)
+  assert.deepEqual(plan.center,{x:100,y:45})
+  assert.equal(plan.victims.length,0)
+  cast(east)
+  step(8)
+  assert.ok(dist(g.timeFields[0],a)<1e-8)
+  assert.ok(a.silence>g.time)
+})

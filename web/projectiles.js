@@ -22,9 +22,10 @@ export const timeLapse=timePath(sunBinActions.lapse)
 export const timeFluxRadius=sunBinActions.fluxRadius/1000
 
 export const rocketBox=box(cannon.body)
-const pushBox=box(cannon.push)
+export const pushBox=box(cannon.push)
 export const rocketWindup=cannon.release/1000
 export const rocketBlast=cannon.radius/1000
+export const cannonKnockback=4
 export const recoilRange=Math.hypot(pushBox.front,pushBox.radius)
 
 // Integrate the signed motion term as constant acceleration. Distance

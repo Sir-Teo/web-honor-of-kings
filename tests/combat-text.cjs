@@ -140,6 +140,24 @@ async function main(){
         await p.evaluate(()=>game.scoreMessage=null)
         await p.waitForSelector('#scoreMessage',{state:'hidden'})
       }
+      // A shielded exchange can include two separate shield labels and
+      // ordinary HP loss. The numbers switch applies to both.
+      await p.evaluate(()=>{
+        game.fx=[]
+        const p=game.player,v=game.heroes[5]
+        Object.assign(p,{x:50,y:50,shield:250})
+        Object.assign(v,{x:55,y:50,shield:150})
+        game.hurt(p,v,480,false,true)
+        game.hurt(v,p,250,false,true)
+        game.time+=.2
+      })
+      assert.equal(await count(),9)
+      await verify(['<','<'])
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/absorb'+width+'.jpg'})
+      await p.evaluate(()=>game.settings.numbers=false)
+      assert.equal(await count(),0)
+      await verify([])
+      await p.evaluate(()=>game.settings.numbers=true)
       for(const [curve,icon] of [['sharedGold',''],['roamGold',';'],['roamLastHit',';'],['kill','*'],['assist','{']]){
         await p.evaluate(curve=>{
           game.fx=[]

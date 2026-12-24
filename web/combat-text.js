@@ -156,6 +156,13 @@ export async function combatText(){
   const image=new Image()
   image.src='assets/float-text.png'
   const [{glyphs,bearings,curves}]=await Promise.all([fetch('assets/float-text.json').then(r=>r.json()),image.decode()])
+  // Adapt the APK's two tower shield clips. A cyan face distinguishes
+  // absorption on a hero from white true damage even if the icon won't fit.
+  for(const side of ['Left','Right']){
+    const plate=curves['plate'+side]
+    const colors=plate.icon.colors.map(([r,g,b])=>[r*.44,g*.9,b])
+    curves['absorb'+side]={...plate,color:'#78ebff',icon:{...plate.icon,colors}}
+  }
   const sheets=new Map(),icons=new Map()
   for(const {color,icon} of Object.values(curves)){
     if(!sheets.has(color))sheets.set(color,tint(image,color))

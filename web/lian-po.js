@@ -1,3 +1,4 @@
+import {manualHero} from './difficulty.js'
 import {controlDuration} from './boots.js'
 import {ramDistance,ramDuration,ramTravel,ramWidth,ramDepth,ramRecovery,
   magmaRadius,magmaMiddle,magmaCenter,magmaRecovery,magmaPull,magmaContact,
@@ -173,7 +174,7 @@ export function advanceLianPo(g,u,dt){
   dt=steeringTime(elapsed,dt)
   if(dt<1e-8)return
   const order=g.input.order
-  const move=u===g.player?g.input.move:null
+  const move=u===manualHero(g)?g.input.move:null
   const target=move&&(order?.target&&g.canFocus(order.target)?order.target:order?.goal)
   const aim=!move?tremorMove(g,u,dt):move.x||move.y?move:target&&dist(u,target)>.5?direction(u,target):null
   if(aim){

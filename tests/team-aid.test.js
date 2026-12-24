@@ -1,0 +1,180 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {purchase,indexOf} from '../web/equipment.js'
+import {teamAid,incomingFire} from '../web/team-aid.js'
+import {rescueTeam} from '../web/bot-common.js'
+import {towerCharge,towerSpeed} from '../web/structures.js'
+
+function scene(team=0,gear=true){
+  const g=new Match(heroes[0])
+  g.time=90
+  const [h,u,other]=g.heroes.filter(v=>v.team===team)
+  const enemy=g.heroes.find(v=>v.team!==team&&v.hero.range>4)
+  Object.assign(u,{x:50,y:50,common:'heal',gold:3000,nextShop:200})
+  if(gear)assert.ok(purchase(u,indexOf(1724)))
+  Object.assign(h,{x:51,y:50})
+  const tower=g.defenses.find(d=>d.team!==team&&d.kind==='tower')
+  Object.assign(tower,{x:57,y:50,atk:Math.round(h.max*.4)})
+  const fire=()=>{g.attack(tower,h);return g.shots.at(-1)}
+  return {g,h,u,other,enemy,tower,fire}
+}
+
+test('both teams shield a wounded ally against an incoming tower shot before retreating',()=>{
+  for(const team of [0,1]){
+    const {g,h,u,tower,fire}=scene(team)
+    h.hp=h.max*.65
+    const hp=h.hp
+    assert.equal(teamAid(g,u),undefined)
+    const s=fire()
+    assert.equal(s.flyAt,90+towerCharge)
+    assert.equal(s.speed,towerSpeed)
+    tower.focus=null
+    tower.hp=0
+    u.hp=u.max*.15
+    u.retreat=true
+    assert.equal(teamAid(g,u)?.target,h)
+    g.bot(u,1/30)
+    assert.equal(h.rescuer,u)
+    assert.equal(h.rescueUntil,94)
+    assert.equal(u.commonReady,0)
+    const shield=h.rescue
+    const expected=incomingFire(g,h).remaining
+    assert.ok(Math.abs(expected-(hp+shield-s.damage))<1e-6)
+    g.landShot(s)
+    assert.ok(Math.abs(h.hp-expected)<1e-6)
+    assert.ok(h.hp>hp-s.damage)
+  }
+})
+
+test('a hero can survive tower aggro after leaving range even if the next living bot only has Heal',()=>{
+  const {g,h,u,tower,fire}=scene(0,false)
+  h.hp=h.max*.35
+  const before=h.hp
+  const s=fire()
+  tower.focus=null
+  tower.x=80
+  assert.ok(before<s.damage)
+  assert.equal(teamAid(g,u)?.skill,'Heal')
+  assert.ok(rescueTeam(g,u))
+  g.landShot(s)
+  assert.ok(h.hp>0)
+  assert.ok(Math.abs(h.hp-(before+h.max*.15-s.damage))<1e-6)
+})
+
+test('Rescue avoids wasting Heal, but a shot still lethal through its shield can justify both',()=>{
+  const {g,h,u,other,fire,tower}=scene()
+  Object.assign(other,{common:'heal',x:49,y:50})
+  h.hp=h.max*.25
+  tower.atk=h.hp+240+u.max*.1-10
+  const shot=fire()
+  assert.ok(rescueTeam(g,u))
+  assert.equal(teamAid(g,u),undefined)
+  assert.equal(teamAid(g,other),undefined)
+  shot.damage+=20
+  assert.equal(teamAid(g,other)?.skill,'Heal')
+  assert.ok(rescueTeam(g,other))
+  assert.equal(teamAid(g,u),undefined)
+  g.landShot(shot)
+  assert.ok(h.hp>0)
+})
+
+test('range, death, immunity, stale shots, cooldowns and channel locks constrain aid',()=>{
+  for(const condition of ['dead','immune','untargetable','recall','teleport','portal','silence','stun',
+    'cooldown','retired','old life','done','far','shield','expired','too early']){
+    const {g,h,u,fire}=scene()
+    h.hp=h.max*.65
+    const s=fire()
+    if(condition==='dead')h.hp=0
+    if(condition==='immune')h.immune=91
+    if(condition==='untargetable')h.untargetableUntil=91
+    if(condition==='recall')u.recall=92
+    if(condition==='teleport')u.teleport={}
+    if(condition==='portal')g.portal.channel={u}
+    if(condition==='silence')u.silence=91
+    if(condition==='stun')u.stun=91
+    if(condition==='cooldown')u.commonReady=g.roaming[0].ready=91
+    if(condition==='old life')h.life++
+    if(condition==='done')s.done=true
+    if(condition==='retired')s.u.retired=true
+    if(condition==='far')u.x=40
+    if(condition==='shield')Object.assign(h,{shield:h.max,shieldUntil:91})
+    if(condition==='expired')s.expires=90.1
+    if(condition==='too early')s.flyAt=91
+    assert.equal(teamAid(g,u)?.skill,undefined,condition)
+  }
+})
+
+test('Heal reaches past Rescue and timed shields and immunity are tested at impact',()=>{
+  const {g,h,u,fire}=scene()
+  h.hp=h.max*.65
+  h.immune=90.5
+  h.shield=h.max
+  h.shieldUntil=90.6
+  fire()
+  assert.equal(teamAid(g,u)?.skill,'Rescue')
+  u.x=42
+  assert.equal(teamAid(g,u)?.skill,'Heal')
+  u.x-=.001
+  assert.equal(teamAid(g,u),undefined)
+})
+
+test('visible ranged fire counts only after release and only while the caster is visible',()=>{
+  const {g,u,h,enemy}=scene()
+  Object.assign(enemy,{x:55,y:50,revealed:0,nextBolt:91})
+  h.hp=h.max*.68
+  g.attack(enemy,h)
+  const [s,first]=g.shots
+  // Yu's two hands release independently. Only the first is airborne.
+  assert.ok(s.launch&&!first.launch)
+  s.damage=h.max*.5
+  assert.equal(incomingFire(g,h).damage,first.damage)
+  assert.equal(teamAid(g,u),undefined)
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  for(let i=0;i<30&&s.launch;i++)g.tick(1/30)
+  assert.ok(!s.launch&&!s.done)
+  assert.equal(teamAid(g,u)?.target,h)
+  enemy.hiddenUntil=g.time+3
+  enemy.revealed=0
+  assert.equal(teamAid(g,u),undefined)
+})
+
+test('each shield protects only the shots arriving before its own deadline',()=>{
+  const {g,h,u,fire}=scene()
+  const late=fire()
+  // The later of the two shots was launched first from farther away.
+  Object.assign(h,{hp:h.max*.68,shield:600,shieldUntil:90.7,rescue:140,rescueUntil:90.4})
+  late.damage=300
+  const early={...late,x:h.x+1,damage:400}
+  g.shots.push(early)
+  const preview=incomingFire(g,h)
+  assert.equal(preview.last,90.7)
+  assert.equal(preview.remaining,h.hp-300)
+  assert.equal(teamAid(g,u),undefined)
+  assert.deepEqual([h.rescue,h.shield],[140,600])
+  assert.equal(g.shots[0],late)
+  g.time=90.37
+  g.landShot(early)
+  assert.equal(h.shield,340)
+  g.time=90.7
+  h.shield=0
+  g.landShot(late)
+  assert.equal(h.hp,preview.remaining)
+})
+
+test('magic protection is consumed once across an icicle volley and never absorbs a tower shot',()=>{
+  const {g,h,enemy,fire}=scene()
+  const shot=fire()
+  shot.damage=200
+  Object.assign(enemy,{x:54,y:50,revealed:95})
+  Object.assign(h,{veil:300,veilReady:95,defenseItems:new Set([1335])})
+  const ice={u:enemy,v:h,life:h.life,x:54,y:50,handX:0,speed:30,damage:220,ice:true}
+  g.shots.push(ice,{...ice})
+  const forecast=incomingFire(g,h)
+  assert.equal(forecast.damage,340)
+  assert.equal(h.veil,300)
+  for(const s of [ice,ice,shot])g.landShot(s)
+  assert.equal(h.hp,forecast.remaining)
+})

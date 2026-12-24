@@ -12,7 +12,7 @@ dialog.addEventListener('close',()=>{
 })
 // Recaps appear in both the live dialog and saved combat reports.
 dialog.addEventListener('toggle',({target})=>{
-  if(target.open&&target.matches('.recap .sources details')){
+  if(target.open&&target.matches('.recap .sources details,.recapProtection')){
     target.scrollIntoView({block:'nearest'})
   }
 },true)

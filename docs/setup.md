@@ -10,7 +10,57 @@ In the lobby tap **Practice** or press **X**. Choose your hero, then **Opponent*
 
 Tap **Practice** beside the map or press **7** to pause and open the training controls. You can turn enemy AI and new minion waves on separately. Existing waves keep fighting when you disable new ones. Each hero has independent controls for levels, 10,000 gold, invincibility, cooldowns and recovery. No cooldown refills mana and refreshes hero skills, the common skill and Recovery. Cast animations, crowd control, active items and recast timing still apply. After defeat, both manual and timed revives return heroes to Mid Lane. Recall still leads to the fountain. Restart keeps your matchup and common skill and resets the session. Practice awards no proficiency and creates no match history.
 
-The Practice button shows live DPS after a hit. Open **Practice → Damage** to compare your two most recent combos by total HP removed, DPS, duration, hit count and damage type. These measurements adapt the [training damage panel](https://www.qieyou.com/content/44214) to your chosen opponent. They exclude shield absorption, overkill and other units’ damage. The browser starts a new combo after five seconds between hits or a new life for either fighter. Duration runs from first to last hit. DPS divides by at least one second. Reset clears both combos while preserving match statistics.
+The Practice button shows live DPS after a hit. Open **Practice → Damage** to compare your two most recent combos by total HP removed, DPS, duration, hit count and damage type. These measurements adapt the [training damage panel](https://www.qieyou.com/content/44214) to your chosen opponent. They exclude shield absorption, overkill and other units’ damage. The browser starts a new combo after five seconds between hits or a new life for either fighter. Duration runs from first to last hit. DPS divides by at least one second. Choose **By action** to compare each skill, attack and item effect across both combos. Each row shows HP lost, share of the combo, hits and critical hits. The colored bars show the physical, magic and true damage contributed by that action. **Summary** returns to the totals. **Reset** clears both combos while preserving match statistics.
+
+Choose **Practice → Damage → Recent hits** to review the last 30 visible hero hits involving your hero. **Dealt** shows your attacks and **Taken** shows attacks against you. Each row shows match time, the attack, shield layers consumed, immunity or a Destiny save, and HP lost. Hits that only touch a shield or an invincible target appear here even if the combo table is empty. The list survives hero changes. **Reset** in the combo table clears both the list and your two combo measurements.
+
+### Practice speed
+
+Open **Practice → Speed** with **7**. Choose a speed, then **Resume**. These controls apply only to the current practice session. Changing heroes or setting up another drill keeps the speed. Restarting returns to 1×.
+
+| Key in Practice | Speed | Use |
+| --- | --- | --- |
+| 1 | Step | Freeze the match between single ticks |
+| 2 | ¼× | Inspect projectile contact and recovery |
+| 3 | ½× | Rehearse a combo at half speed |
+| 4 | 1× | Check your timing at match speed |
+| 5 | 2× | Wait for waves, spawns or cooldowns |
+
+In **Step** mode, tap **Step** beside the minimap or press **.** to advance 1/30 of a game second. Try casting Angela’s **Scorching Barrage** against Arthur in Mid Lane. Advance six ticks to release the fireballs. Keep stepping to see which hit lands first. You can hold the joystick with one finger and advance with another.
+
+To practice Wuyan’s **Hurricane Hammer**, start against Wukong in Mid Lane and leave both heroes at their starting positions. Cast the ultimate, advance four ticks and hold **Storm and Stress** toward Wukong. The teal circle shows where the next hit will land partway through the dash. Look for **Edge ×1.5**, release the dash and advance eight more ticks to see the first hit.
+
+These browser controls keep the simulation at 30 ticks per game second. DPS, cooldowns and combo deadlines use game time. Camera controls, touch gestures and audio clips keep their normal pace.
+
+### Enemy cast
+
+Open **Practice → Enemy cast** or press **8** in battle. Pick a skill with **1–3** and choose **Start cast** or press **Enter**. Enemy AI turns off. The Practice button shows the skill icon and the time until the cast. The first cast takes one game second, or 30 taps in Step mode. Choose **Repeat every 6s** (**R**) for another attempt every six game seconds.
+
+Choose **Frigid Charge** (**4**) or **Winter** (**5**) to practice escaping **Impact**. The opponent uses the active effect without buying the item or gaining its stats. The menu shows the slow and radius. At the starting positions Winter reaches you. For Frigid Charge, walk closer first. In Step mode, advance 30 ticks to see the ring and 22 more for the last chance to escape. The freeze lands on the next tick. **Then attack** waits for the freeze before the enemy tries a basic attack.
+
+Choose **Phantom** (**6**) to practice leaving a moving damage area. Teleport yourself to the middle of the map first. In Step mode the ring appears after 30 ticks. Each additional 30 ticks delivers one pulse. Stay inside for all four and open **Damage → Recent hits** to see the Blood Fury entries. Repeat the drill and leave the ring to compare. The opponent pays HP and gains the shield each time.
+
+To check stealth, play Hou Yi against Wang Zhaojun. Choose **Step**, give yourself gold, buy **Shadow Dart** under **Physical**, then choose **Enemy cast → Shattered Ice**. Advance 69 ticks and activate **Traceless**. The eye reads **Visible** until the ice reveal expires 30 ticks later. Once it reads **Hidden**, attack and advance a tick. The timer drops to 0.5 seconds and the HP preview shrinks.
+
+Choose **Spikemail** (**7**) to practice against reflection. Play Hou Yi against Daji, teleport to the center and start the drill in Step mode. Advance 45 ticks. Look for the red thorns around Daji and the estimated HP loss under Hou Yi. Press **Space** or tap **Attack**, advance 20 ticks and compare the estimate with **Countersiege** in **Damage → Recent hits**. The drill gives Daji the active effect for three seconds without changing her equipment or armor.
+
+To practice **Blossoming Fan**, play Wukong against Xiao Qiao in Mid Lane. Stay at the starting positions, switch to **Step** and start her first skill. Advance 38 ticks to see **Fan ×2**. Use **Protective Shroud** to block the first pass. Watch for **Fan return** and move sideways to avoid the second. Without Shroud or movement, the two hits arrive on ticks 48 and 70.
+
+To practice dodging **Scorching Barrage**, play Wukong against Angela in Mid Lane. From the starting positions, use **Step** and start Angela’s first skill. Advance 36 ticks to see the five paths. Stay still for 13 more ticks. Three shots land together and the outer two arrive on the next tick. Repeat the drill and follow the chevrons after release to dodge the volley.
+
+To practice blocking **Chaos Cinders**, play Wukong against Angela in Mid Lane. Leave both heroes at their starting spots, switch to **Step** and start Angela’s second skill. Advance 36 ticks to see the stun countdown, then cast **Protective Shroud**. After 11 more ticks, check that the stun was blocked. Follow the chevrons to escape the five remaining hits.
+
+For a dodge drill, choose Wang Zhaojun as your opponent and select **Frigid Prison**. Wait for the ice circle to appear and step out of it. Normally the enemy aims at your position at the end of the countdown. With **Fix aim here** (**F**), each cast aims at the spot where you started. For Angela’s **Blazing Brilliance**, this keeps the beam pointed at that spot for the whole channel. Turn it off to practice against a beam that tracks you. This option works for aimed skills. A targeted skill such as Daji’s **Strike a Pose** requires you to stay visible and in range.
+
+Try **Winter Is Here** or Garuda’s **Arrows of Gold** to practice leaving a damage circle. While you stay in the circle in **Step** mode, hits land 15 steps apart. Walk into the circle late to see how the first hit changes. Use Wukong’s **Shroud** before the first pulse and check the hit log to see how the shield absorbs the next one.
+
+Select **Then attack** (**A**) to have the enemy try one basic attack after the skill. **ATK** appears during recovery. Stay visible and in range. The enemy can use the skill’s dash or enhanced attack but won’t chase you or switch targets. A stun during recovery cancels the attempt. With Repeat on, the six-second interval still starts at the cast.
+
+For a melee drill, play Consort Yu against Arthur in Mid Lane. Choose **Valiant Charge** and **Then attack**. Watch for **Guard** on **Protecting Winds**, then cast before the sword lands. Check **Recent hits** to see how much damage got through.
+
+For a block drill, play Wukong against Daji and choose **Strike a Pose**. Tap **Protective Shroud** when its button reads **Block**. Check **Practice → Damage → Recent hits → Taken** for the result. Turn on **No cooldown** for your hero to practice on every repeat.
+
+This browser drill refreshes only the selected enemy skill and supplies any missing MP for that cast. Interruptions and lost targets skip an attempt. Other skills, HP, active effects and the normal paths of shots and dashes stay in play. To stop the drill, tap the countdown, then **Enemy cast → Stop**. Enabling AI, swapping heroes, teleporting through Practice, changing target formations or losing either fighter also ends the drill.
 
 ### Combo drills
 
@@ -18,15 +68,47 @@ Open **Heroes → Skill details → Combos** by tapping the skill name, then cho
 
 Follow the gold outline on the next button. A dashed outline means the ability is unavailable. Move into attack range for melee strikes. The drill counts accepted casts and targeted attacks, even if the target dodges. An unrelated hero skill or five seconds between actions breaks the chain. Check **Practice → Damage** to see what actually hit. Tap the next move beside the map to restart, stop or change drills.
 
-**Repeat** restores your hero's skills and MP at the start and after five seconds without another step. HP, active effects, common skills and the opponent are unchanged. Completed chains stay checked for this practice match, including after changing heroes.
+Fourteen drills for Angela, Daji, Wang Zhaojun, Xiao Qiao, Cai Yan and Hou Yi also check when your follow-up lands. When the next move has a live target affected by the opening skill, the outline turns turquoise and the prompt counts down in game seconds. Aim at that same hero and allow time for your projectile to travel. For example, in Wang Zhaojun's Advanced drill, cast **1 → 2**, wait for **Frozen**, then tap **ATK**.
 
-The [Skill Combos guide](https://store.epicgames.com/news/honor-of-kings-guide-tips-beginning-mobile-moba-players?lang=en-US) and the two `Battle_GM_1` panels in the supplied 12.1.1.10 APK informed the menu. Run `.work/env/bin/python tools/verify_combo_panel.py` after extraction to check the list order, reset checkbox and completion indicators in both prefabs. The icons come from the APK. The sequences, tips and timing rules are browser adaptations based on the playable kits and examples for [Lian Po](https://hokbuild.com/hero/lian-po/) and [Clash Lane heroes](https://esports.gg/news/honor-of-kings/hok-beginner-clash-lane/).
+The checkmark records the inputs. **Wait** means the game is still checking impacts. **Timed** means the follow-up landed during the effect. Tap the result beside the map to see how much time remained, or how **Early** or **Late** you were. The review also explains missed or blocked hits, control resistance, cleanses, split targets and respawns. A later hit from the same volley can still earn **Timed**.
+
+**Repeat** restores your hero's skills and MP at the start and after five seconds without another step. HP, active effects, common skills and the opponent are unchanged. Completed chains stay checked for this practice match, including after changing heroes. Reopen a drill to review its last timing result.
+
+The [Skill Combos guide](https://store.epicgames.com/news/honor-of-kings-guide-tips-beginning-mobile-moba-players?lang=en-US) and the two `Battle_GM_1` panels in the supplied 12.1.1.10 APK informed the menu. Run `.work/env/bin/python tools/verify_combo_panel.py --apk HonorOfKings-12.1.1.10-EN.apk` to check the jungle and river controls, command groups, combo list order, reset checkbox and completion indicators in both prefabs. Omit `--apk` and the filename to use the unpacked records. The icons come from the APK. The sequences, tips and timing rules are browser adaptations based on the playable kits and examples for [Lian Po](https://hokbuild.com/hero/lian-po/) and [Clash Lane heroes](https://esports.gg/news/honor-of-kings/hok-beginner-clash-lane/).
+
+### Mid Lane targets
+
+Choose **Practice → Targets** or press **7** then **T**. Select **Pair** (**1**) to aim between two opponents, **Triangle** (**2**) to catch three at once, **Line** (**3**) to practice piercing shots or **Arc** (**4**) to sweep three heroes at close range. The gold ring in the preview marks the main opponent. Placement restores HP, MP and skills, returns everyone to Mid Lane and turns off enemy AI. Wait for casts and crowd control to end before placing again. Match time, gold, gear, waves and training switches carry over.
+
+Choose **Solo** (**5**) for a single opponent. Before placing any formation, choose **Still**, **Strafe** across the lane or **In & out** along it. Press **M** to cycle through the three choices. Targets walk at their own speed and turn at the ends of their paths. Slows, stuns and knockbacks affect them. Starting an enemy cast drill, turning on enemy AI or teleporting the opponent ends the patrol. You can also select **Clear target** or **Clear extras**.
+
+Try **Strafe → Solo** as Wang Zhaojun against Arthur. Choose **Step** under **Practice → Speed** before placement, advance six steps and tap **Frigid Prison**. It lands 36 steps later. Try again with [Lead moving targets](controls.md#skill-aim) on. Hold the skill briefly to see where Arthur is headed. With both Lead and Group aim on, try the same timing on **Triangle**.
+
+For a quick comparison, play Wang Zhaojun against Arthur. Place a triangle and tap **Frigid Prison**. Open **Settings → Skills**, enable **Group aim on tap**, place the triangle again and repeat the cast. Use **Practice → Damage → By target** to compare the hits, HP lost and damage mix for each hero. Placing or clearing targets starts a new comparison on the next hit.
+
+For close combat, try **Arc** as Lu Bu against Arthur. Enable **Group aim on tap** and hold **Souleater** still to see the three-soul shield. Drag right to cover two targets, then return to the center and release. Check **Damage → By target** for the three hits.
+
+Extra targets use hero models and normal defenses. They can be pushed, defeated and revived. They stay passive when you turn AI back on. **Teleport** and the enemy controls still address your main opponent. **Clear extras** removes the additional heroes and makes their picks available in **Change enemy** again. **Restart** returns to the original one-on-one format with the current picks.
+
+Both training panels in the supplied APK include `btn_ClearPuppet`. The formations, patrols, hero stand-ins and damage comparison are browser adaptations.
 
 ### Change heroes
 
 Tap **Practice → Change hero** or press **7** then **H**. Pick with the arrow keys, press **G** to choose a common skill and confirm with **Enter** from the hero grid. The [official single-player training update](https://www.taptap.cn/moment/189020132868099647) describes keeping the level, relearning skills and refunding gear. This browser version refunds the full value of equipped items and loads the new hero’s saved Arcana and upgrade plan. The new hero’s [automatic upgrade setting](controls.md#skill-upgrades) applies. With it off, you start with the first planned skill and spend the remaining points yourself.
 
-The match pauses while the replacement models load. The opponent, clock, waves, training switches and damage totals stay in place. Your new hero starts at full health at your position, or in Mid Lane if you were defeated. After dealing damage with both picks, open **Practice → Damage** to compare their last two combos by name. Restart starts a fresh session with the current pair.
+To try the same combo against a different target, choose **Practice → Change enemy** or press **7** then **E**. Select an opponent and their common skill. The bot follows its own upgrade plan. Even in a mirror match, your spell and the bot’s spell are independent. Changing the opponent keeps your current drill. Changing your own hero ends the drill.
+
+Both commands pause the match while the replacement loads. The new hero keeps the outgoing hero’s level, gold and training switches, gets a full equipment refund and starts at full health in the same spot. A defeated hero returns to Mid Lane. The other fighter, clock and waves stay in place. **Restart** starts a fresh session with the current pair and spells.
+
+After landing a hit on the new opponent, open **Practice → Damage** to compare both combos by target. For the entire session, open the score and select a hero. The Damage tab groups dealt and received damage by opposing hero, including earlier picks.
+
+The supplied 12.1.1.10 APK’s `Battle_GM_1` panels separate `SelfFuncList`, `HostileFuncList` and `GeneralFuncList`. The enemy picker, keyboard shortcuts and damage comparisons are browser adaptations.
+
+### Vision Spirit drills
+
+Choose **Practice → Spirits** or press **7** then **V**. Preview a lane with the left and right arrows. Select **Wake ally** with **1** or **Drive away** with **2**. Choose **Start drill**, then tap or right-click the field marker. You can also steer onto the spirit yourself.
+
+The allied drill starts just outside the trigger. Follow the dashed minimap route to the jungle and check the solid ring for coverage. The enemy drill starts in the same brush, outside the contact circle. Stay on the spirit for 1.5 seconds to earn one gold. Leaving resets the hold. Starting a new drill replaces the previous training spirit without damaging towers or advancing the clock. In a regular match, [Vision Spirits](teamplay.md#vision-spirit) appear after the side lane’s inner tower falls.
 
 ### Teleport and river fights
 
@@ -34,9 +116,21 @@ Choose **Practice → Teleport** and tap a location on the expanded map. On a ke
 
 To repeat a distant shot, select **Practice → Teleport → Enemy**. Tap the landing spot or press **E**, use the arrow keys and press **Enter**. **Y** switches back to your hero. Enemy placement and **Scout landing for 30s** are browser practice options. Scouting gives your side sight within eight units of that spot. An enemy can leave the area or use stealth. Placing the opponent again replaces the previous practice scout. Turn off Enemy AI to keep them stationary.
 
-To practice a river fight, open the score, choose **Objectives → Attacks**, then **Try sweep**, **Try roar** or **Try slam**. On desktop, press **Tab**, **3**, then **↓**. Use **←** and **→** to pick a boss and **Enter** to open its guide. Press **↓** to reach the drills. Choose a move with the arrows and press **Enter**. Walk left from Overlord or right from Tyrant to practice clearing the red rim.
+Open **Practice → Bosses** or press **7** then **R**. Pick **Opening**, **Shadow** or **Tempest** with **1–3**. Tap a pit on the map or switch pits with the arrows. **Fight now** or **Enter** takes you to the boss. Attack to engage it. To practice dodging instead, choose **Try sweep**, **Try roar** or **Try slam**. **Esc** backs out without changing the river.
 
-This browser practice tool resets the chosen boss and moves you to the open side of the pit. After one second the boss winds up once. Attacking it starts a regular fight. The clock and other pit stay unchanged. Tempest Dragon drills require a live dragon. In a normal match, **Attacks** shows dodge tips and the time left until a visible attack hits.
+Choose **Practice → Bosses → Tempest → Try Awakening** to give your hero 90 seconds of Storm Awakening at your current location. The drill leaves the boss, gold, clock and waves unchanged. It works with either pit selected. To get all three Tempest Vanguard waves, defeat the dragon and turn on **Minion waves**.
+
+To try a Shadow Vanguard immediately, open **Practice → Bosses → Shadow → Upper river → Try Vanguard**. You stay where you are and get one summon. The drill leaves the river clock, boss rewards and normal waves unchanged. Choose a lane within 60 seconds. The drill becomes available again when the Shadow Path expires.
+
+After a single attack, check the result on the field or reopen **Bosses** with the same stage and pit selected. Walking or flashing clear counts as a dodge. Immunity counts as a block. A hit on a shield can still launch you, even if it costs no HP. The HP total covers just the selected attack, including each beat of a roar.
+
+To practice the timing, choose **Step** in Practice, then **Shadow → Lower river → Try roar**. Advance to the red circle and move to the right. Each step advances one simulation tick. See how many of the six beats you can avoid, then try waiting for the first one before moving.
+
+The APK has separate refresh commands for jungle monsters, both pairs of river bosses and the Tempest Dragon. The browser groups these into [Jungle map](map.md#golems-and-growth) and **Bosses**. Changing river stage resets both pits. Repeating a drill at the same stage resets only the chosen boss. An early Tempest Dragon starts with its 20-minute health and shield reward. The selected stage stays in effect until you choose **Use match clock**, which resets the river to its usual occupants at the current time. These controls leave hero levels, earned buffs, waves and the match clock alone.
+
+To see dodge tips and practice the current encounters, open the score, choose **Objectives → Attacks**, then **Try sweep**, **Try roar** or **Try slam**. On desktop, press **Tab**, **3**, then **↓**. Use **←** and **→** to pick a boss and **Enter** to open its guide. Press **↓** to reach the drills. Choose a move with the arrows and press **Enter**. Walk left from Overlord or right from Tyrant to practice clearing the red rim.
+
+This browser practice tool resets the chosen boss and moves you to the open side of the pit. After one second the boss winds up once. Attacking it starts a regular fight. The clock and other pit stay unchanged. On the normal schedule, the scoreboard offers dragon drills only while the dragon is alive. In a normal match, **Attacks** shows dodge tips and the time left until a visible attack hits.
 
 This browser adaptation follows the [solo practice entry](https://www.reddit.com/r/honorofkings/comments/1ykp1ji/where_to_practice_to_learn_new_heroes/) and [training command descriptions](https://www.9game.cn/news/7226169.html). The starting positions, starting level, default switches and respawn rules are browser choices. The light and dark practice icons use visually matched 46 × 46 streams from the supplied APK.
 
@@ -77,6 +171,31 @@ Share your lane or common skill to see replies from the allied bots. Bots report
 In Draft, an indicator marks unread messages. **Help ban** or **Help pick** in the conversation opens the same preview as tapping the ally’s slot. Confirm on the board to spend your turn. The countdown keeps running in chat. Expired requests remain readable. Their buttons disappear.
 
 The tabs and send icon come from the supplied 12.1.1.10 APK’s `Form_SelectChat_BanPick` and `Form_SelectChat_Normal`. The labels, bot replies and responsive panel are browser adaptations.
+
+## Watch 5v5
+
+In **Start Battle → Hero Selection**, pick a hero, adjust the lineup in **Team setup** and select **Watch 5v5** beside Chat. On a phone, tap the camera icon. Ten bots play the selected matchup using your chosen common skill, Arcana, skill order and equipment plan. Allies use Standard AI. Opponents use the selected difficulty. This local exhibition leaves match history, saved replays and proficiency unchanged.
+
+| Action | Touch | Keyboard |
+| --- | --- | --- |
+| Start watching | Camera beside Chat | W |
+| Follow a hero | Tap a portrait on the left or right | 1–5 for blue, 6–0 for red |
+| Follow fights and objectives | Auto | A |
+| Cycle through Both, Blue and Red vision | Eye below Draft | V |
+| Pan, then return to the selected hero | Drag the minimap, then tap the hero name below the field | Home to return |
+| Pause or continue | Pause or Play | Space |
+| Pause and advance 1/30 of a second | Step | . |
+| Cycle through 1×, 2×, 4×, 8× and 0.5× | Speed multiplier | X |
+| Inspect both teams | Score at the top | S |
+| Return to the same draft | Draft | Esc |
+
+**Both** shows both teams through fog and brush. Choose **Blue** or **Red** to see the field and minimap through that team's vision. The side colors stay fixed. Brush, stealth, structures and scouting affect which heroes appear. You can switch while paused. The scoreboard still shows both teams' stats and equipment. Changing the view leaves bot decisions unchanged.
+
+When a followed enemy disappears, the camera holds their last known position. A closed eye marks the spot and **Last seen** shows the match time. Choose a dimmed portrait with a previous sighting to revisit it. The camera resumes following when your team spots the hero again. Heroes the team has never seen are unavailable in that view.
+
+**Auto** follows heroes from the viewing team or either team in **Both**. It tracks fights, boss contests and attacks on structures, giving priority to a threatened crystal. Selecting a hero or panning the minimap switches Auto off. The lower strip shows the selected hero's kills, deaths, assists, gold including owned items, skill cooldowns and common skill.
+
+Opening the scoreboard holds the match still. Select a row to follow that hero or close the board to return. Leaving the browser tab pauses the simulation until you press **Play**. At 2× and slower, combat sounds follow the camera and the selected hero's voice follows your voice settings. At 4× and 8×, combat audio is muted. When the crystal falls, **Watch again** starts the same matchup from the beginning.
 
 ## Lane preferences and bot loadouts
 

@@ -369,3 +369,86 @@ test('Wildfire keeps its release position, speed and front across repeated seeks
     }
   }
 })
+
+test('a late Winter shard keeps its own fall and landing after a backward seek',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {winterShards,winterLandings}=await import('../web/winter-effects.js')
+  const {fall}=JSON.parse(readFileSync(new URL('../web/assets/winter.json',import.meta.url)))
+  const g=recording(152),e=g.heroes[5],late=g.heroes[6]
+  Object.assign(late,{x:68,y:48,hp:10000,max:10000})
+  assert.ok(g.cast(g.player,2,{...aim,distance:3}))
+  const frames=[]
+  function landings(game,t){
+    const f=game.fx.find(f=>f.kind==='winter'),hits=[]
+    winterLandings(f,t-f.start-.5,new Set(),(u,p,age)=>{
+      const index=game.heroes.indexOf(u)
+      if(index===5||index===6)hits.push([index,p.x,Math.round(age*1000)])
+    })
+    return hits
+  }
+  const sample=(game,t)=>{
+    const f=game.fx.find(f=>f.kind==='winter'),shards=[]
+    winterShards(game,f,t-f.start-.5,fall,(u,p,phase)=>{
+      const index=game.heroes.indexOf(u)
+      if(index===5||index===6)shards.push([index,p.x,phase.height,phase.scale])
+    })
+    return shards
+  }
+  for(let n=1;n<=39;n++){
+    if(n===22)late.x=54
+    if(n===25)late.x=55
+    advance(g)
+    if([21,24,25,30,34,36,39].includes(n))frames.push([g.time,sample(g,g.time),landings(g,g.time)])
+  }
+  const landing=frames[1][1].find(([index])=>index===6)
+  near(landing[2],0)
+  near(landing[3],1)
+  assert.equal(frames[2][1].find(([index])=>index===6)[1],54)
+  assert.deepEqual(frames[3][2],[[6,54,200]])
+  assert.ok(frames[4][1].find(([index])=>index===6)[2]>0)
+  assert.ok(e.hp>0)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,expected,bursts] of frames.reverse()){
+    seek(t,0)
+    assert.deepEqual(landings(game,t),bursts)
+    const actual=sample(game,t)
+    assert.equal(actual.length,expected.length)
+    actual.forEach((row,i)=>row.forEach((value,j)=>near(value,expected[i][j])))
+  }
+})
+
+test('seeking through a prison, overlapping stun and Purify keeps the original frost clock',()=>{
+  const g=recording(152),e=g.heroes[5]
+  assert.ok(g.cast(g.player,1,{...aim,distance:3}))
+  for(let i=0;i<37;i++)advance(g)
+  const {prisonAt,prisonUntil}=e
+  near(prisonAt,31.2)
+  assert.equal(prisonUntil,e.frozen)
+  e.stunStart=g.time
+  e.stun=prisonUntil+1
+  advance(g)
+  const during=g.time
+  e.common='cleanse'
+  g.useCommon(e)
+  advance(g)
+  const after=g.time
+  assert.equal(e.prisonUntil,0)
+  // A subsequent equipment freeze has its own control timer.
+  e.frozen=e.stun=g.time+.75
+  advance(g)
+  const track=structuredClone(finishRecording(g).field)
+  const {game,seek}=fieldPlayback(g,track)
+  const v=game.heroes[5]
+  seek(g.time,0)
+  assert.ok(v.frozen>g.time&&!v.prisonUntil)
+  seek(during,0)
+  near(v.prisonAt,prisonAt)
+  near(v.prisonUntil,prisonUntil)
+  assert.ok(v.stunStart>v.prisonAt)
+  seek(31.1,0)
+  assert.ok(!v.prisonAt&&!v.prisonUntil)
+  seek(after,0)
+  assert.ok(!v.frozen&&!v.prisonUntil)
+  seek(31.21,0)
+  near(v.prisonAt,prisonAt)
+})

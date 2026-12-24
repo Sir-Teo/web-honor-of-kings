@@ -196,3 +196,32 @@ test('match entry is centered for either viewpoint and a later revival stays per
   assert.equal(played.at(-1).key,'born')
   assert.equal(played.at(-1).offset,.5)
 })
+
+test('switching sides cancels unseen combat and rewinding uses sight at the source tick',()=>{
+  const {g,p,e,finish}=record()
+  Object.assign(e,{x:51,y:50,hiddenUntil:20})
+  g.time=10
+  g.cue(e,'166-attack')
+  contact(g,e,'538-cut')
+  g.time=10.1
+  e.hiddenUntil=0
+  e.revealed=15
+  g.cue(e,'tower-attack')
+  g.recordSound(null,'announcer-tower','team')
+  g.recordSound(e,'recall','personal')
+  const {mixer,played}=finish()
+  const hear=(time,team,hero=p)=>{
+    const first=played.length
+    mixer.update(time,1,hero,camera,team)
+    return played.slice(first).map(c=>c.key)
+  }
+  assert.deepEqual(hear(10,0),[])
+  assert.deepEqual(hear(10,1),['166-attack','538-cut'])
+  assert.deepEqual(hear(10.1,0),['tower-attack','announcer-tower'])
+  assert.ok(played.slice(0,2).every(c=>c.signal.aborted))
+  assert.deepEqual(hear(10.1,1),['166-attack','538-cut','tower-attack'])
+  assert.ok(played[3].signal.aborted)
+  assert.deepEqual(hear(10,0),[])
+  assert.deepEqual(hear(10.1,0,e),['tower-attack'])
+  assert.deepEqual(hear(10.1,1,e),['166-attack','538-cut','tower-attack','recall'])
+})

@@ -291,3 +291,203 @@ test('defenders respect cover, vision and urgent threats while intercepting a st
     assert.equal(guardWave(g,u,high,1/30),mode==='healthy',mode)
   }
 })
+
+function defensiveReturn(team=0,lane='Farm Lane'){
+  const scene=setup(team)
+  const {g,allies,advance}=scene
+  const u=allies.find(h=>h.hero.lane===lane)
+  for(const h of allies)if(h!==u)h.hp=0
+  const side=g.defenses.find(d=>d.team!==team&&d.tier===3&&d.lane===2)
+  // Keep the return channel clear of the enemy outer tower.
+  Object.assign(u,{x:team?85:side.x,y:team?side.y:85,nextShop:Infinity})
+  advance()
+  assert.ok(defenseOrder(g,u))
+  g.bot(u,1/30)
+  assert.equal(u.recall,g.time+recallDuration)
+  return {...scene,u}
+}
+
+test('a defender first escapes an active enemy tower before attempting a defensive Recall',()=>{
+  const {g,allies,advance}=setup()
+  const u=allies.find(h=>h.hero.lane==='Farm Lane')
+  for(const h of allies)if(h!==u)h.hp=0
+  const side=g.defenses.find(d=>d.team!==u.team&&d.tier===3&&d.lane===2)
+  Object.assign(u,{x:side.x,y:side.y,nextShop:Infinity})
+  advance()
+  assert.ok(defenseOrder(g,u))
+  g.bot(u,1/30)
+  assert.ok(!u.recall)
+  assert.ok(dist(u,side)>0)
+})
+
+test('healthy defenders keep their position when a teammate clears the wave during Recall',()=>{
+  for(const team of [0,1]){
+    const {u,m,advance}=defensiveReturn(team)
+    const position=[u.x,u.y]
+    const until=u.recall
+    m.hp=0
+    advance()
+    advance()
+    advance()
+    assert.equal(u.recall,until)
+    advance()
+    assert.equal(u.recall,0)
+    assert.deepEqual([u.x,u.y],position)
+  }
+})
+
+test('a renewed defense or a fresh breach resets the time without an assignment',()=>{
+  for(const breach of [true,false]){
+    const {g,u,m,advance,high,base}=defensiveReturn()
+    const until=u.recall
+    m.hp=0
+    advance()
+    advance()
+    if(breach){
+      high.hp=0
+      high.destroyedAt=g.time
+    }else m.hp=m.max
+    advance()
+    advance()
+    assert.equal(defenseOrder(g,u).objective,breach?base:high)
+    assert.equal(u.recall,until)
+    high.destroyedAt=0
+    m.hp=0
+    advance()
+    advance()
+    assert.equal(u.recall,until)
+    advance()
+    advance()
+    assert.equal(u.recall,0)
+  }
+})
+
+test('retreat, healing, mana, new channels and Nimbus flights can still return home',()=>{
+  for(const reason of ['retreat','hurt','mana','new','nimbus']){
+    const {g,u,m,advance}=reason==='nimbus'?defensiveReturn(1,'Jungle'):defensiveReturn()
+    m.hp=0
+    if(reason==='retreat')u.retreat=true
+    if(reason==='hurt')u.hp=u.max*.6
+    if(reason==='mana')u.mana=u.maxMana*.25
+    if(reason==='new'){
+      assert.equal(g.toggleRecall(u),false)
+      g.time+=.1
+      assert.ok(g.toggleRecall(u))
+    }
+    if(reason==='nimbus'){
+      assert.ok(g.toggleRecall(u))
+      assert.ok(u.nimbus)
+    }
+    const until=u.recall
+    for(let i=0;i<5;i++)advance()
+    assert.equal(u.recall,until,reason)
+  }
+})
+
+test('a canceled defensive Recall ends on its actual replay tick without a jump to the fountain',async()=>{
+  const {beginRecording,captureFrame,finishRecording,frameAt}=await import('../web/map-recording.js')
+  const {g,u,m}=defensiveReturn()
+  const index=g.heroes.indexOf(u)
+  const origin={x:u.x,y:u.y}
+  beginRecording(g)
+  m.hp=0
+  // Isolate the channel change from the bot’s next movement decision.
+  g.bot=g.defend=g.playerActions=()=>{}
+  g.wave=Infinity
+  for(let n=0;n<70&&u.recall;n++){
+    g.tick(1/30)
+    captureFrame(g)
+  }
+  assert.equal(u.recall,0)
+  const stopped=g.time
+  g.tick(1/30)
+  const track=structuredClone(finishRecording(g))
+  assert.equal(frameAt(track,stopped-1/30).heroes[index].recall,true)
+  const h=frameAt(track,stopped).heroes[index]
+  assert.equal(h.recall,false)
+  assert.ok(dist(origin,h)<.01)
+})
+
+function splitPush(team=0){
+  const g=new Match(heroes[0])
+  g.time=600
+  const allies=g.heroes.filter(h=>h.team===team)
+  const [a,b]=allies.slice(1)
+  for(const u of allies)Object.assign(u,{x:50,y:50})
+  const posts=[0,2].map((lane,i)=>{
+    const [high,inner,outer]=g.defenses.filter(d=>d.team===team&&d.lane===lane)
+    inner.hp=outer.hp=0
+    Object.assign([a,b][i],{x:high.x,y:high.y})
+    const troop=Object.assign(g.add(1-team,'minion',high,1600,100,2),{lane})
+    return {high,troop}
+  })
+  const advance=()=>{g.time+=.4;organizeDefense(g)}
+  const guards=at=>allies.filter(u=>u!==g.player&&defenseOrder(g,u)?.objective===at)
+  return {g,allies,a,b,posts,advance,guards}
+}
+
+test('both teams split unescorted waves between exposed gates and release only the cleared post',()=>{
+  for(const team of [0,1]){
+    const {g,a,b,posts:[left,right],advance,guards}=splitPush(team)
+    advance()
+    assert.deepEqual(guards(left.high),[a])
+    assert.deepEqual(guards(right.high),[b])
+    if(!team)assert.equal(g.teamMessages.length,1)
+    left.troop.hp=0
+    advance()
+    assert.deepEqual(guards(right.high),[b])
+    assert.equal(defenseOrder(g,a),undefined)
+    right.high.underAttackUntil=g.time+2
+    advance()
+    assert.equal(guards(right.high).length,2)
+  }
+})
+
+test('a fresh breach recalls both posts, then spare defenders can cover a second lane',()=>{
+  for(const team of [0,1]){
+    const {g,a,b,allies,posts:[left,right],advance,guards}=splitPush(team)
+    const base=g.bases[team]
+    left.high.hp=0
+    left.high.destroyedAt=g.time
+    Object.assign(left.troop,{x:base.x,y:base.y})
+    Object.assign(a,{x:base.x,y:base.y})
+    advance()
+    assert.equal(guards(base).length,allies.filter(u=>u!==g.player).length)
+    g.time+=8
+    advance()
+    assert.deepEqual(guards(base),[a])
+    assert.deepEqual(guards(right.high),[b])
+    base.hp=base.max/2
+    advance()
+    assert.equal(guards(base).length,allies.filter(u=>u!==g.player).length)
+  }
+})
+
+test('a local clear leaves the other gate staffed and avoids sending an extra guard to the same wave',()=>{
+  const {g,a,b,posts:[left,right],advance,guards}=splitPush()
+  advance()
+  assert.ok(dist(b,left.troop)<34)
+  assert.ok(sendSignal(g,'wave',left.troop))
+  assert.deepEqual([...g.call.responders.keys()],[a])
+  advance()
+  assert.deepEqual(guards(left.high),[])
+  assert.deepEqual(guards(right.high),[b])
+  a.retreat=true
+  advance()
+  assert.equal(guards(left.high).length,1)
+  assert.deepEqual(guards(right.high),[b])
+})
+
+test('with one defender the attacked gate wins, then a fresh breach takes precedence',()=>{
+  for(const team of [0,1]){
+    const {g,a,allies,posts:[left,right],advance}=splitPush(team)
+    for(const u of allies)if(u!==a)u.hp=0
+    right.high.underAttackUntil=g.time+2
+    advance()
+    assert.equal(defenseOrder(g,a).objective,right.high)
+    left.high.hp=0
+    left.high.destroyedAt=g.time
+    advance()
+    assert.equal(defenseOrder(g,a).objective,g.bases[team])
+  }
+})

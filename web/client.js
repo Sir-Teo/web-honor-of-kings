@@ -131,6 +131,8 @@ export function draft(ui,pick,library=false,setup,search=false){
     left.className='selectionLeft'
     root.querySelector('header').prepend(left)
     left.append(root.querySelector('.back'),root.querySelector('.selectChatOpen'))
+    left.insertAdjacentHTML('beforeend','<button id="watchDraft" aria-label="Watch 5v5" aria-keyshortcuts="W" title="Watch this 5v5 with ten bots (W)"><img src="assets/watch-camera.png" alt=""><span>Watch 5v5</span></button>')
+    left.querySelector('#watchDraft').onclick=e=>launch(e.currentTarget,null,current(),null,true)
     selectionChat(root,dialog,()=>({
       me:{hero:assignment,lane:assignment.lane,spell:current()},
       allies:teamFor(assignment,pool).slice(1).map(hero=>({hero,lane:hero.lane,spell:selectedSpell(hero,botSpells)}))
@@ -164,6 +166,7 @@ export function draft(ui,pick,library=false,setup,search=false){
   function draftKeys(e){
     if(e.defaultPrevented||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
     const k=e.key.toLowerCase()
+    if(k==='w'&&!e.repeat&&!viewer.active())root.querySelector('#watchDraft')?.click()
     if(k==='j'&&!e.repeat&&!viewer.active())root.querySelector('.selectChatOpen')?.click()
     if(teamView&&!viewer.active()){
       if(k==='y'||k==='escape'&&teamView.active()){
@@ -601,6 +604,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       }
       model.enchantAge=model.enchantAt==null?null:(now-model.enchantAt)/1000
     }
+    if(pick.id===184&&model.hymnAt!=null)model.hymnAge=(now-model.hymnAt)/1000
     hint(powered,readyForm(now),now<chargeUntil)
     model.showSkill?.(opening?.spear?3:preview||lingering?skillSlot:null,opening?.spear?.t??(valiant||pick.id===193&&skillSlot===1?sampleTime:t),aspect,followUps?.length,camera,progress,
       (now-skillStart)/1000,opening?.spear||recast,attacking?attackIndex:null,suitPreview,powered||!!(attacking&&valiantPreview),
@@ -700,6 +704,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       shadowAt=i===3&&h.id===153?performance.now():Infinity
       if(i>=3){
         if(h.id===123&&model)model.enchantAt=performance.now()
+        if(h.id===184&&model)model.hymnAt=performance.now()
         skillSlot=null;preview=followUps=null;armorAt=Infinity
         sound(h.id===153&&i===3?'153-3':'button')
         return
@@ -770,7 +775,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     launch(e.currentTarget)
   }
   if(library)root.querySelector('#practice').onclick=()=>chooseOpponent(dialog,pick,current(),launch)
-  async function launch(b,opponent,spell=current(),drill){
+  async function launch(b,opponent,spell=current(),drill,watch=false){
     stopSounds();sound('select')
     // Keep the draft editable during a slow first import. A new choice
     // revokes this confirmation immediately, even if the user returns to
@@ -790,7 +795,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     owner.addEventListener('change',cancel,{signal})
     b.disabled=true;b.textContent='Loading…'
     let battle
-    try{battle=await import('./battle.js')}
+    try{battle=watch?await import('./watch-match.js'):await import('./battle.js')}
     catch(err){
       if(signal.aborted)return
       cancel()
@@ -803,6 +808,12 @@ export function draft(ui,pick,library=false,setup,search=false){
     waiting.abort()
     dialog.close()
     dispose()
+    if(watch){
+      warming?.abort()
+      const back=()=>draft(ui,pick,false,{pick,pool,assignment,fixedLane,botSpells,botLoadouts,difficulty:level})
+      battle.watchMatch(root,dialog,{pick:assignment,pool,settings,common:spell,botSpells,botLoadouts,level},back)
+      return
+    }
     battle.start(root,dialog,assignment,last=>{
       if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
       draft(ui,pick,!!opponent,practice?{pick,practice}:undefined)

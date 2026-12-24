@@ -1,0 +1,116 @@
+const assert=require('node:assert/strict')
+const launch=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const url=process.argv[2]||'http://127.0.0.1:4180/'
+
+async function check(browser,width,height,stage,pit,kind){
+  const touch=width<1000,canvas=width<600
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(15000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  await p.addInitScript(canvas=>{
+    if(canvas){
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(name,...args){
+        return name.startsWith('webgl')?null:get.call(this,name,...args)
+      }
+    }
+    const c=CanvasRenderingContext2D.prototype,{fillText,drawImage}=c
+    window.guides=[]
+    c.fillText=function(label,...args){
+      if(/^(Sweep · |Roar ×|Roar · |Pit slam · |Dragon slam · |Clears |In (sweep|roar|pit slam|dragon slam))/.test(label))guides.push(label)
+      return fillText.call(this,label,...args)
+    }
+    c.drawImage=function(img,...args){
+      if(img.src?.endsWith('/lane-arrow.png'))guides.push('exit')
+      return drawImage.call(this,img,...args)
+    }
+  },canvas)
+  const press=s=>touch?p.tap(s):p.click(s)
+  await p.goto(url)
+  await press('#solo')
+  await press('.roster button:has-text("Arthur")')
+  await press('#practice')
+  await press('.opponents [value="109"]')
+  await press('.practicePicker .gold')
+  await p.waitForSelector('#score time')
+  await press('#training')
+  await press('.practiceSpeed [aria-keyshortcuts="1"]')
+  const open=async()=>{
+    await press('[data-river]')
+    await press('[data-stage="'+stage+'"]')
+    await press('[data-pit="'+pit+'"]')
+  }
+  await open()
+  await press(kind==='slam'?'[data-slam]':'[data-special]')
+  await p.waitForSelector('#practiceStep')
+  const capture=async name=>{
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/pit-'+name+'-'+width+'.jpg'})
+  }
+  const step=n=>p.evaluate(async n=>{
+    while(n-->0)document.querySelector('#practiceStep').click()
+    await new Promise(requestAnimationFrame)
+    guides.length=0
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    return [...new Set(guides)]
+  },n)
+  assert.deepEqual(await step(29),[])
+  const plan=await step(1)
+  const roar=kind==='pulse',sweep=kind==='sweep',storm=stage===2
+  const name=roar?'Roar ×'+(stage?6:5):sweep?'Sweep':storm?'Dragon slam':'Pit slam'
+  await capture('opening')
+  assert.ok(plan.includes(name+' · '+(roar?'0.5s':sweep?'0.6s':'1.0s')),plan.join(', '))
+  assert.equal(plan.includes('exit'),!storm&&(kind!=='slam'||!!pit))
+  if(kind==='slam'&&pit&&!storm){
+    const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
+    await down()
+    await move(-40)
+    const unsafe=await step(0)
+    await capture('inside')
+    assert.ok(unsafe.includes('In pit slam'),unsafe.join(', '))
+    await move(40)
+    const clear=await step(0)
+    await capture('flash')
+    assert.ok(clear.includes('Clears pit slam'),clear.join(', '))
+    await up()
+    assert.deepEqual(await step(30),[])
+  }else if(storm){
+    assert.deepEqual(await step(29),['Dragon slam · 0.03s'])
+    assert.deepEqual(await step(1),[])
+  }else{
+    const key=pit?'d':'a'
+    // Delay on purpose so the first pulse lands and the remaining
+    // five (or four) can still be escaped.
+    if(roar)assert.ok((await step(5)).includes('exit'))
+    await p.keyboard.down(key)
+    const after=await step(roar?10:18)
+    if(roar)assert.ok(after.includes('Roar ×'+(stage?5:4)+' · '+(stage?'0.5s':'0.6s')),after.join(', '))
+    assert.deepEqual(await step(9),[])
+    await p.keyboard.up(key)
+    if(roar)assert.deepEqual(await step(stage?66:63),[])
+  }
+  await capture('result')
+  await press('#training')
+  await press('[data-river]')
+  const info=await p.innerText('.campInfo')
+  const result=roar?'Roar · '+(stage?'5/6':'4/5')+' dodged':sweep?'Sweep · 1/1 dodged':storm?'Slam · 0/1 dodged':'Slam · 1/1 dodged'
+  assert.ok(info.includes(result),info)
+  if(roar||storm)assert.match(info,/−[0-9,]+ HP/)
+  const fit=await p.locator('dialog[open]').evaluate(el=>[el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight])
+  assert.ok(fit.every(n=>n<2),width+' overflow '+fit)
+  await capture('report')
+  assert.deepEqual(errors,[])
+  console.log(width,height,canvas?'Canvas':'3D',result)
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launch()
+  try{
+    for(const scenario of [[1280,720,0,0,'sweep'],[390,844,1,1,'pulse'],[844,390,0,1,'slam'],
+      [320,568,2,0,'slam'],[568,320,0,1,'pulse'],[1024,680,1,1,'slam']])await check(browser,...scenario)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,6 +1,6 @@
 import {awardPanel} from './awards.js'
 import {showMvp} from './mvp.js'
-import {art,skillIcon} from './heroes.js'
+import {art,heroes,skillIcon} from './heroes.js'
 import {items,wealth,indexOf} from './equipment.js'
 import {reportSkills} from './skill-preview.js'
 import {rankTable} from './rank-table.js'
@@ -14,7 +14,16 @@ const amount=n=>Math.floor(n).toLocaleString('en-US')
 const types=['Physical','Magic','True']
 const sum=a=>a.reduce((s,n)=>s+n,0)
 const split=(u,v)=>u.damageTo?.[v.hero.id]||[0,0,0]
-const total=(u,opponents,out)=>types.map((_,i)=>opponents.reduce((s,v)=>s+(out?split(u,v):split(v,u))[i],0))
+function duelRows(g,u,foes){
+  let rows
+  if(g.practice){
+    const from=u.practiceFrom??{},current=foes.map(v=>v.hero)
+    const past=heroes.filter(h=>!current.some(v=>v.id===h.id)&&(u.damageTo[h.id]||from[h.id]))
+    rows=[...current,...past].map(hero=>({hero,out:u.damageTo[hero.id]||[0,0,0],incoming:from[hero.id]||[0,0,0]}))
+  }else rows=foes.map(v=>({hero:v.hero,out:split(u,v),incoming:split(v,u)}))
+  const total=key=>types.map((_,i)=>rows.reduce((s,row)=>s+row[key][i],0))
+  return [{out:total('out'),incoming:total('incoming')},...rows]
+}
 
 function damagePanel(panel,g,u){
   const foes=g.heroes.filter(v=>v.team!==u.team)
@@ -36,17 +45,16 @@ function damagePanel(panel,g,u){
     list.innerHTML=`<p>Hero damage · ${amount(u.damage)}</p><p>Damage taken · ${amount(u.taken)}</p><small>This match was saved before opponent breakdowns were available.</small>`
     return
   }
-  const breakdown=()=>[null,...foes].map(v=>({v,out:v?split(u,v):total(u,foes,true),incoming:v?split(v,u):total(u,foes,false)}))
-  let rows=breakdown(),selected=0
-  list.innerHTML='<div><span>Opponent</span><span>Dealt</span><span>Taken</span></div>'+rows.map(({v,out,incoming})=>
-    `<button><span>${v?`<img src="${art(v.hero)}" alt="">${v.hero.name}`:'All enemies'}</span><span>${amount(sum(out))}</span><span>${amount(sum(incoming))}</span></button>`).join('')
+  let rows=duelRows(g,u,foes),selected=0
+  list.innerHTML='<div><span>Opponent</span><span>Dealt</span><span>Taken</span></div>'+rows.map(({hero,out,incoming})=>
+    `<button><span>${hero?`<img src="${art(hero)}" alt="">${hero.name}`:'All enemies'}</span><span>${amount(sum(out))}</span><span>${amount(sum(incoming))}</span></button>`).join('')
   const buttons=[...list.querySelectorAll('button')]
   function select(i){
     selected=i
-    const {v,out,incoming}=rows[i]
+    const {hero,out,incoming}=rows[i]
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
     const bar=values=>`<div class="splitBar">${values.map(n=>`<i style="width:${100*n/(sum(values)||1)}%"></i>`).join('')}</div>`
-    detail.innerHTML=`<h3>${v?v.hero.name:'All enemies'}</h3>
+    detail.innerHTML=`<h3>${hero?.name||'All enemies'}</h3>
       <div><span>Damage type</span><span>Dealt</span><span>Taken</span></div>
       ${types.map((k,j)=>`<div><span><i></i>${k}</span><span>${amount(out[j])}</span><span>${amount(incoming[j])}</span></div>`).join('')}
       <div class="splitPair"><span>Dealt</span>${bar(out)}<span>Taken</span>${bar(incoming)}</div>`
@@ -59,7 +67,7 @@ function damagePanel(panel,g,u){
     if(dealt===u.damage&&taken===u.taken)return
     dealt=u.damage
     taken=u.taken
-    rows=breakdown()
+    rows=duelRows(g,u,foes)
     buttons.forEach((button,i)=>{
       button.children[1].textContent=amount(sum(rows[i].out))
       button.children[2].textContent=amount(sum(rows[i].incoming))

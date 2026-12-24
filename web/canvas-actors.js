@@ -68,12 +68,12 @@ export function canvasActors(quality,camera,shadows,arrivals){
   }
   function pose(body,frame){
     const parts=[]
-    let fabric,padding=0
+    let fabric,smoke,glow,padding=0
     let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
     body.updateMatrixWorld(true)
     body.traverseVisible(mesh=>{
-      if(!mesh.isMesh||!mesh.material.map?.image||!mesh.geometry.index||!mesh.geometry.attributes.uv)return
-      if(mesh.defeatLayer||mesh.stormEffect)return
+      if(!mesh.isMesh||mesh.defeatLayer||!mesh.geometry.index||!mesh.geometry.attributes.uv)return
+      if(!mesh.material.map?.image&&!(mesh.stormEffect&&mesh.material.alphaMap?.image))return
       const offsets=visibleOffsets(mesh.geometry)
       if(offsets?.length===0)return
       let points=vertices.get(mesh)
@@ -99,7 +99,10 @@ export function canvasActors(quality,camera,shadows,arrivals){
         top=Math.min(top,points[i+1]);bottom=Math.max(bottom,points[i+1])
       }
       const part=[mesh,points,heights,offsets]
-      if(mesh.fabric)fabric=part
+      if(mesh.stormEffect){
+        if(mesh.material.map)smoke=part
+        else glow=part
+      }else if(mesh.fabric)fabric=part
       else parts.push(part)
     })
     if(!parts.length||!Number.isFinite(left+top+right+bottom))return false
@@ -126,6 +129,10 @@ export function canvasActors(quality,camera,shadows,arrivals){
       if(fabric)parts.push(fabric)
       frame.shadow=poseShadow(frame,parts)
     }
+    // The dragon's two skinned effects test the completed body depth.
+    // Neither contributes to the shadow or occludes later spell effects.
+    if(smoke)raster(smoke[0],smoke[1],frame,depth,stride)
+    if(glow)raster(glow[0],glow[1],frame,depth,stride)
     frame.context.putImageData(frame.image,0,0,0,0,uploadWidth,uploadHeight)
     if(frame.glow)frame.glow.context.putImageData(frame.glow.image,0,0,0,0,uploadWidth,uploadHeight)
     return true
@@ -188,7 +195,7 @@ export function canvasActors(quality,camera,shadows,arrivals){
       canvas.dataset.actor='battle'
       const context=canvas.getContext('2d')
       f={canvas,context,next:-1,phase:phase++,filterStructures:!low,viewMatrix:camera?.matrixWorldInverse.elements}
-      if(body.doubleMaterial){
+      if(body.doubleMaterial||body.stormGlow){
         const glow=document.createElement('canvas')
         glow.width=glow.height=size
         f.glow={canvas:glow,context:glow.getContext('2d')}
@@ -210,11 +217,11 @@ export function canvasActors(quality,camera,shadows,arrivals){
     // animation. Its pixels, joints and shadow must all rewind together.
     if(t<f.sampled||due(f,unit,t)||weaponCount!==f.weaponCount||t===contact&&f.contact!==contact||drawing!==f.drawing||
        !!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
-       f.glow&&f.opacity!==body.doubleMaterial.opacity||
+       body.doubleMaterial&&f.opacity!==body.doubleMaterial.opacity||
        f.structure!==structure||f.core!==core||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
       f.core=core
       f.faded=body.fadeOpacity<1
-      if(f.glow)f.opacity=body.doubleMaterial.opacity
+      if(body.doubleMaterial)f.opacity=body.doubleMaterial.opacity
       f.armor=armor
       f.contact=contact
       f.drawing=drawing

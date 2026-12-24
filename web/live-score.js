@@ -4,7 +4,7 @@ import {art,skillImage} from './heroes.js'
 import {items,wealth} from './equipment.js'
 import {respawnSeconds} from './respawn.js'
 import {allyState} from './allies.js'
-import {estimate,ultimateEstimate} from './score-signals.js'
+import {estimate,ultimateEstimate,itemEstimate} from './score-signals.js'
 import {riverObjective} from './objective-banners.js'
 import {time} from './match-ui.js'
 import {reportUnit} from './skill-preview.js'
@@ -24,7 +24,11 @@ export function buildStats(record){
 
 const passiveTimers={1127:'curtainReady',1227:'manaShieldReady',1337:'reviveReady'}
 export function itemTimer(g,u,item){
-  if(!item||u.team!==g.player.team)return ''
+  if(!item)return ''
+  if(u.team!==g.player.team){
+    const left=itemEstimate(g,u,item.id)
+    return left?'~'+left:''
+  }
   if(u.inactiveRoam===item.id)return ''
   if(item.roam?.skill)return secondsLeft(roamCooldown(g,u))||''
   const ready=actives[item.id]?.ready||passiveTimers[item.id]

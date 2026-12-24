@@ -1,0 +1,258 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {placeTargets} from '../web/practice.js'
+import {fanPreview} from '../web/fan-aim.js'
+import {fanStep} from '../web/fan-steering.js'
+import {fanForecast} from '../web/shot-forecast.js'
+import {flashLanding} from '../web/common.js'
+import {dist} from '../web/kits.js'
+
+const hero=id=>heroes.find(h=>h.id===id)
+const east={x:1,y:0}
+const tick=t=>Math.round(t*30)
+
+function scene(formation){
+  const g=new Match(hero(106),{leadAim:true,portraits:true,flashAim:'smart'},null,heroes,null,'Standard',null,hero(166))
+  const [u,a]=g.heroes
+  u.common='flash'
+  const step=(n=1)=>{while(n-->0)g.tick(1/30)}
+  if(formation){
+    assert.ok(placeTargets(g,formation,'strafe'))
+    step(6)
+  }else{
+    Object.assign(u,{x:50,y:50,face:east})
+    Object.assign(a,{x:56,y:50,revealed:5})
+  }
+  const aim=()=>g.resolveCast(u,0).v
+  const hidden=e=>g.concealed(e,u.team)
+  const view=(v=u.fan?null:aim(),catcher=u)=>fanPreview(g,u,v,hidden,catcher)
+  const actual=[],hurt=g.hurt.bind(g)
+  g.hurt=(src,e,...args)=>{
+    const hp=e.hp,result=hurt(src,e,...args)
+    if(src===u)actual.push({e,at:tick(g.time),loss:hp-e.hp})
+    return result
+  }
+  function verify(preview){
+    const start=actual.length
+    step(75)
+    assert.ok(!u.fan)
+    for(const e of g.units){
+      const hits=actual.slice(start).filter(h=>h.e===e)
+      const entry=preview.contacts.get(e)
+      assert.deepEqual(hits.map(h=>h.at),entry?.hits.filter(h=>!h.blocked).map(h=>tick(h.at))??[])
+      if(!hits.length)continue
+      if(e.hero)assert.equal(Math.round(hits.reduce((n,h)=>n+h.loss,0)),Math.round(entry.loss??0))
+      else assert.deepEqual(hits.map(h=>Math.round(h.loss)),entry.hits.map(h=>Math.round(h.power)))
+    }
+  }
+  function predict(...args){
+    const preview=view(...args)
+    for(const [e,entry] of preview.contacts)if(e.hero)entry.loss=fanForecast(g,e,entry).hpLoss
+    return preview
+  }
+  function fire(v){
+    const preview=predict(v)
+    assert.ok(g.cast(u,0,v))
+    verify(preview)
+  }
+  return {g,u,a,step,aim,view,hidden,predict,actual,fire,verify}
+}
+
+test('a fan tap leads a visible strafe, keeping portrait and drag aim exact',()=>{
+  const {g,u,a,aim,view,fire}=scene('solo')
+  g.settings.leadAim=false
+  const direct=aim()
+  assert.equal(view().contacts.get(a).hits.length,2)
+  assert.deepEqual(view().trails,[])
+  g.settings.leadAim=true
+  const v=aim()
+  assert.ok(dist(v,direct)>.1)
+  assert.equal(view(direct).contacts.size,0)
+  assert.equal(view(direct).trails[0].inside,false)
+  assert.equal(view(v).trails[0].inside,true)
+  assert.ok(g.lockHero(a))
+  assert.deepEqual(aim(),v)
+  assert.deepEqual(g.resolveCast(u,0,direct).v,direct)
+  assert.ok(dist(g.resolveCast(u,0,null,a).v,direct)<1e-8)
+  fire()
+})
+
+test('the live guide removes each hit once and never changes the fan or match',()=>{
+  const {g,u,a,step,view,actual}=scene('solo')
+  const start=tick(g.time)
+  assert.ok(g.cast(u,0))
+  const state=()=>[g.seed,g.time,g.fx.length,u.mana,a.hp,a.x,a.y,u.fan.x,u.fan.y,
+    u.fan.left,u.fan.hits,u.fan.seen.size,a.observed?.at]
+  for(let n=0;n<58;n++){
+    const before=state()
+    const guide=view(),entry=guide.contacts.get(a)
+    assert.deepEqual(state(),before)
+    assert.deepEqual(entry?.hits.map(h=>tick(h.at)-start)??[],[20,35].filter(t=>t>n))
+    assert.equal(guide.trails.length,n<35?1:0)
+    step()
+  }
+  assert.ok(!u.fan)
+  assert.deepEqual(actual.map(h=>[h.at-start,Math.round(h.loss)]),[[20,635],[35,508]])
+})
+
+test('group aim keeps both passes on the selected runner and shares falloff across heroes',()=>{
+  const {g,u,view,fire}=scene('pair')
+  const target=g.resolveCast(u,0).target
+  assert.equal(view().contacts.size,1)
+  g.settings.groupAim=true
+  const group=view()
+  assert.equal(group.contacts.size,2)
+  assert.deepEqual(group.contacts.get(target).hits.map(h=>h.power),[508,381])
+  assert.equal(group.trails.length,2)
+  assert.ok(g.lockHero(target))
+  assert.equal(view().contacts.size,1)
+  g.lockHero(null)
+  assert.equal(view().contacts.size,2)
+  fire()
+})
+
+test('a sudden reversal invalidates the old return and hiding a runner clears the path',()=>{
+  const {g,u,a,view,step}=scene('line')
+  assert.ok(g.cast(u,0))
+  step(15)
+  assert.equal(view().contacts.get(a).hits[0].back,true)
+  step(18)
+  assert.ok(!view().contacts.has(a))
+  a.hiddenUntil=g.time+1
+  assert.ok(!view().trails.some(t=>t.target===a))
+  step()
+  a.hiddenUntil=0
+  assert.ok(!view().motion?.paths.get(a)?.points)
+})
+
+test('fan sweeps match real contacts and damage across ranges and headings',()=>{
+  const passes=new Set()
+  for(const y of [50,44])for(const d of [1,4,6,8,10])for(let i=0;i<12;i++){
+    const {g,a,view,fire,step}=scene()
+    const angle=i*Math.PI/6,v={x:Math.cos(angle),y:Math.sin(angle)}
+    Object.assign(a,{x:50+d,y})
+    const drag=y===44?east:undefined
+    g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===a)g.walk(e,v,dt)}
+    step(4)
+    const entry=view(drag).contacts.get(a)
+    passes.add(entry?.hits.map(h=>h.back?'r':'o').join('')??'')
+    fire(drag)
+  }
+  assert.deepEqual(passes,new Set(['','o','r','or']))
+})
+
+test('a crossing soldier can spend power on either sweep, both or neither',()=>{
+  for(const [y,times,powers] of [[44,[42],[635,508]],[46,[18,42],[508,381]],
+    [47,[16],[508,381]],[50,[],[635,508]]]){
+    const {g,a,step,view,fire}=scene()
+    const m=g.add(1,'minion',{x:54.8,y:y-.4},5000,0,0)
+    m.speed=4
+    g.bot=(e,dt)=>{if(e===m)g.walk(m,{x:0,y:1},dt)}
+    step(3)
+    const {contacts}=view(east)
+    assert.deepEqual(contacts.get(m)?.hits.map(h=>tick(h.at-g.time))??[],times)
+    assert.deepEqual(contacts.get(a).hits.map(h=>h.power),powers)
+    const concealed=g.concealed.bind(g)
+    g.concealed=(e,...args)=>e===m||concealed(e,...args)
+    assert.deepEqual(view(east).contacts.get(a).hits.map(h=>h.power),[635,508])
+    g.concealed=concealed
+    fire(east)
+  }
+})
+
+test('Smart Flash leads during windup and preserves the launch tick',()=>{
+  const {g,u,a,step,view,predict,verify}=scene('solo')
+  assert.ok(g.cast(u,0,east))
+  step(2)
+  const before=u.fan.release
+  const v=g.flashAim(u)
+  assert.deepEqual(g.flashAim(u,east),east)
+  assert.equal(view(null,flashLanding(u,east)).contacts.size,0)
+  const plan=predict(null,flashLanding(u,v))
+  assert.equal(plan.contacts.get(a).hits.length,2)
+  assert.equal(u.fan.dx,1)
+  assert.ok(g.useCommon(u))
+  assert.equal(u.fan.release,before)
+  assert.ok(Math.abs(u.fan.dx-v.x)<1e-8)
+  verify(plan)
+})
+
+for(const sign of [-1,1]){
+  const v={x:sign*Math.sin(.28),y:-Math.cos(.28)}
+  test('a sideways step adds a moving return hit after four reaction ticks, side '+sign,()=>{
+    const {g,u,a,view,step,hidden,actual}=scene('solo')
+    assert.ok(g.cast(u,0,v))
+    step(10)
+    const preview=view()
+    assert.ok(!preview.contacts.get(a)?.hits.some(h=>h.back))
+    const plan=fanStep(g,u,hidden,null,null,preview.motion)
+    assert.ok(plan?.added.includes(a))
+    const from={x:u.x,y:u.y}
+    step(4)
+    for(let i=0;i<65&&u.fan;i++){
+      step()
+      const left=plan.d-dist(u,from)
+      if(left>0)g.walk(u,plan.v,1/30,left)
+    }
+    assert.equal(actual.length,sign===1?2:1)
+  })
+
+  test('Flash after release changes only the catch path, side '+sign,()=>{
+    for(const n of [10,33]){
+      const {g,u,a,step,view,predict,verify}=scene('solo')
+      assert.ok(g.cast(u,0,v))
+      step(n)
+      const dir={x:-sign,y:0}
+      const old=view(),plan=predict(null,flashLanding(u,dir))
+      assert.ok(!old.contacts.get(a)?.hits.some(h=>h.back))
+      assert.ok(plan.contacts.get(a)?.hits.some(h=>h.back))
+      if(n===10)assert.deepEqual(plan.legs[0],old.legs[0])
+      assert.ok(g.useCommon(u,dir))
+      verify(plan)
+    }
+  })
+}
+
+test('a runner at the tip can take both hits on the turn tick, but a step farther misses',()=>{
+  for(const d of [11.75,11.751]){
+    const {g,u,a,view,step,fire}=scene()
+    u.x=41.25
+    Object.assign(a,{x:u.x+d,y:45})
+    g.practice.ai=true
+    g.bot=(e,dt)=>{if(e===a)g.walk(e,{x:0,y:1},dt)}
+    step(4)
+    const {motion,contacts}=view(east)
+    assert.ok(motion.paths.get(a).points)
+    assert.deepEqual(contacts.get(a)?.hits.map(h=>tick(h.at-g.time))??[],d===11.75?[33,33]:[])
+    fire(east)
+  }
+})
+
+test('only a successful outward hit spends power before a moving return',()=>{
+  for(const state of [{shroud:1.15},{invulnerable:1.15},{shield:900,shieldUntil:1.2}]){
+    const {a,view,aim,fire}=scene('solo')
+    const v=aim()
+    Object.assign(a,state)
+    const {contacts,trails,motion}=view(v)
+    const ret=contacts.get(a).hits.at(-1)
+    assert.ok(ret.back)
+    assert.equal(ret.power,state.shield?508:635)
+    assert.deepEqual(trails[0].p,motion.paths.get(a).points[state.shield?19:34])
+    fire(v)
+  }
+})
+
+test('a close runner crossing the caster can be caught twice without turning backward',()=>{
+  const {g,u,a,view,aim,step,fire}=scene()
+  Object.assign(a,{x:u.x-Math.SQRT2,y:u.y+Math.SQRT2})
+  g.practice.ai=true
+  g.bot=(e,dt)=>{if(e===a)g.walk(e,east,dt)}
+  step(4)
+  const v=aim()
+  assert.ok(v.x*(a.x-u.x)+v.y*(a.y-u.y)>0)
+  assert.equal(view().contacts.get(a).hits.length,2)
+  fire()
+})

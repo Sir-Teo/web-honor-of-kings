@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {lubanActions} from './assets/luban-actions.js'
 import {barrageReady,resetBarrage,skillBarrage} from './luban-chain.js'
 export {barrageReady}
@@ -7,7 +8,7 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel,inField} from './nav.js'
-import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
+import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportDistance} from './projectiles.js'
 import {blockSkill} from './wukong.js'
 
 export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
@@ -96,18 +97,25 @@ export function suppress(g,u,rate){
   return true
 }
 
-// Keep released rounds independent of their shooter. Sweep the rectangle
-// from its previous position, including any fraction of the launch tick.
+// The three piercing rounds have independent contact sets. Only a round
+// that has left the muzzle survives interruption of the attack.
+export function strafeContact(shot,e,until=travelLimit){
+  const {start,v,distance,seen}=shot
+  if(seen.has(e))return
+  const x=e.x-start.x,y=e.y-start.y,along=x*v.x+y*v.y
+  if(along<distance+back-1e-8||along>until+front+1e-8||
+     Math.abs(x*v.y-y*v.x)>barrageShape.width+1e-8)return
+  return shot.release+Math.max(0,along-front)/velocity
+}
+export const strafePower=(shot,e)=>e.hero?shot.base+e.max*shot.ratio:shot.other
+
 function advanceRound(g,shot){
-  const {u,start,v,release,base,ratio,other,roll,seen}=shot
+  const {u,start,release,roll,seen}=shot
   const d=Math.min(travelLimit,Math.max(0,g.time-release)*velocity)
   for(const e of g.enemies(u,searchRadius,start)){
-    if(seen.has(e))continue
-    const x=e.x-start.x,y=e.y-start.y,along=x*v.x+y*v.y
-    if(along<shot.distance+back-1e-8||along>d+front+1e-8||
-       Math.abs(x*v.y-y*v.x)>barrageShape.width+1e-8)continue
+    if(strafeContact(shot,e,d)==null)continue
     seen.add(e)
-    basicHit(g,u,e,roll,e.hero?base+e.max*ratio:other,false,false,false,'Strafe')
+    basicHit(g,u,e,roll,strafePower(shot,e),false,false,false,'Strafe')
   }
   shot.distance=d
   return d<travelLimit-1e-8
@@ -128,12 +136,12 @@ function explode(g,b){
     const missing=e.max-e.hp
     if(!hit(e,0,0,0,false,damage)||!e.hp)continue
     if(rocket){
-      e.revealed=Math.max(e.revealed||0,g.time+2)
+      e.revealed=Math.max(e.revealed||0,advanceTime(g.time,2))
       if(missing>0)g.hurt(u,e,rocketBonus(rank,missing),true,false,true,'Rocket')
     }else if(!(e.indomitable>g.time)){
       const duration=(grenade?2:1)*controlDuration(e,g.time)
       const key=grenade?'grenade':'bomb'
-      e[key+'Slow']=g.time+duration
+      e[key+'Slow']=advanceTime(g.time,duration)
       e[key+'Rate']=.25+.05*rank
     }
   }
@@ -147,7 +155,7 @@ function mark(g,b,center){
   const delay=grenade?blowfish.flight:airBomb.delay
   const at=start+delay
   if(at>g.time){
-    g.warn(b.u,landing,radius,at-g.time)
+    g.warn(b.u,landing,radius,at-g.time,b.kind)
     Object.assign(g.effect('seal',landing,landing,b.color,delay,radius),{start,ordnance:b.kind})
   }
   // Snapshot both endpoints. The airship, caster and victim can all move
@@ -198,7 +206,7 @@ export function advanceLuban(g,dt){
       if(r.drawing)return true
       for(const e of enemies(g,r.u,r,recoilRange)){
         if(!cannonPush(g,r,r.dx,r.dy,e))continue
-        if(!blockSkill(g,e))travel(e,{x:r.dx,y:r.dy},4)
+        if(!blockSkill(g,e))travel(e,{x:r.dx,y:r.dy},cannonKnockback)
       }
     }
     const step=rocketStep(r,elapsed)

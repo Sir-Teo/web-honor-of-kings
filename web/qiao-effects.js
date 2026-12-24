@@ -4,6 +4,7 @@ import {groundEffects,effectPool} from './effect-pool.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
 import {bloomTrail,stormLayers} from './meteor-storm.js'
+import {fallingMeteor} from './meteor-contacts.js'
 import {fanMotion} from './assets/fan-motion.js'
 import {fanOrigin} from './assets/shot-origins.js'
 import {breezeLayers} from './qiao-wind.js'
@@ -107,7 +108,7 @@ export async function qiaoEffects(scene,game){
     for(const f of game.fx){
       if(f.kind==='meteor'&&storm.strike){
         const e=f.target
-        if(e.hp&&e.life===f.life&&!hidden.has(e)&&seen(e)){
+        if(fallingMeteor(f,t)&&!hidden.has(e)&&seen(e)){
           const {x,y}=displayPoint(e)
           storm.strike(t-f.start,x,y,scale,0,reduced)
         }

@@ -1,3 +1,4 @@
+import {defeatVisible} from './vision.js'
 import {campAction} from './monster-motion.js'
 import {campSites} from './assets/terrain/camps.js'
 import {monsterReward} from './hunting.js'
@@ -143,6 +144,7 @@ export function claimWild(g,u,v){
   if(pack.every(m=>!m.hp)){
     for(const m of pack)m.deadUntil=g.time+v.respawn
     pack[0].wild.observedClear=v.defeat?.visible
+    if(g.botPlayer)pack[0].wild.redClear=v.defeat?.redVisible
   }
   if(u===g.player){
     g.cue(u,'gold')
@@ -155,8 +157,9 @@ export function claimWild(g,u,v){
 export function campSeconds(g,camp){
   if(camp.hp||camp.wild?.small||!Number.isFinite(camp.deadUntil))return 0
   if(camp.wild){
-    if(!camp.wild.observedClear)return 0
-  }else if(camp.deadUntil!==30&&!camp.defeat?.visible)return 0
+    const observed=g.visionTeam===1?camp.wild.redClear:camp.wild.observedClear
+    if(!observed&&!(g.botPlayer&&g.replay&&g.visionTeam==null))return 0
+  }else if(camp.deadUntil!==30&&!defeatVisible(g,camp.defeat))return 0
   return secondsLeft(camp.deadUntil,g.time)
 }
 

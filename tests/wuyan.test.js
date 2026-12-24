@@ -27,9 +27,11 @@ function scene(){
 
 test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the passive shield independent',()=>{
   const {g,u,e,frames}=scene()
-  const outer=g.add(1,'minion',{x:54,y:50},15000,0,1)
+  const outer=g.add(1,'minion',{x:53.5,y:50},15000,0,1)
+  const outside=g.add(1,'minion',{x:53.501,y:50},15000,0,1)
   assert.ok(g.cast(u,2))
   assert.equal(shape(u.hero,2).inner,3)
+  assert.equal(shape(u.hero,2).reach,3.5)
   assert.ok(skillDetails(u,2,0).includes('1050 at edge'))
   assert.equal(g.cooldown(u,2),30)
   assert.equal(spinSpeed(u),.2)
@@ -54,6 +56,7 @@ test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the pa
   assert.equal(u.shield,640)
   assert.equal(e.max-e.hp,5600)
   assert.equal(outer.max-outer.hp,8400)
+  assert.equal(outside.hp,outside.max)
 })
 
 test('Shock and Awe resolves after the launch and follow-up windup and can be dodged',()=>{
@@ -209,11 +212,11 @@ test('spinning bots make space, hold the outer band and dash to catch a fleeing 
   g.bot(u,.04)
   assert.ok(u.x<50)
   const x=u.x
-  e.x=x+4
+  e.x=x+3.25
   g.bot(u,.04)
   assert.equal(u.x,x)
   assert.equal(u.hammerDash,undefined)
-  e.x=x+7.5
+  e.x=x+6.75
   g.bot(u,.04)
   assert.equal(u.hammerDash.duration,.4)
   assert.ok(u.hurricane)
@@ -225,7 +228,7 @@ test('a spinning bot skips an otherwise valid dash when the landing is under an 
   const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
   Object.assign(tower,{x:61,y:50,hp:tower.max})
   g.time=80
-  e.x=57.5
+  e.x=56.75
   assert.ok(g.cast(u,2))
   g.bot(u,1/30)
   assert.ok(!u.hammerDash)

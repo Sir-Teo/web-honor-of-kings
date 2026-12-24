@@ -44,7 +44,10 @@ async function check(browser,width,height,quality,canvas,reduced){
     return p.evaluate(()=>{
       const meshes=name=>ice.model.children.filter(m=>m.name===name&&m.visible)
       const mist=meshes('Hanqi_CPxs_zl_004')[0]
-      return {floor:meshes('Ice_bo_02').length,flash:meshes('Glow_CPxs_kx_035').length,
+      return {patch:meshes('Ice_xjj_02').length,glint:meshes('paokou_van_01').length,
+        shard:meshes('Bingzhui_CPxs_kx_001')[0]?.scale.x,flakes:(meshes('Snow')[0]?.geometry.drawRange.count??0)/6,
+        ripple:meshes('Ice_bo_03').length,spark:meshes('WinterSpark').length,
+        floor:meshes('Ice_bo_02').length,flash:meshes('Glow_CPxs_kx_035').length,
         mist:!!mist,u:mist?.material.map.offset.x,cracks:meshes('magic_CPxs_kx_018').length,
         blast:meshes('baodian_CPxs_kx_001').length,wall:meshes('Hanqi_CPxs_kx_001').length,
         ice:meshes('Bingzhui_CPxs_kx_001').length,wind:meshes('Feng_CPxs_kx_001').length,
@@ -52,7 +55,12 @@ async function check(browser,width,height,quality,canvas,reduced){
     })
   }
   const standard=quality!=='eco'
+  assert.ok(loads.has('winter-freeze.png'))
+  assert.equal(loads.has('winter-glint.png'),standard)
   assert.equal(loads.has('winter-flash.png'),standard)
+  assert.equal(loads.has('winter-spark.png'),standard)
+  assert.equal(loads.has('winter-spark-low.png'),!standard)
+  assert.equal(loads.has('winter-ripple.png'),standard)
   await skill('Shattered Ice')
   assert.equal((await frame(0,.29)).floor,0)
   const peak=await frame(0,.4)
@@ -67,22 +75,39 @@ async function check(browser,width,height,quality,canvas,reduced){
   assert.equal((await frame(0,1.81)).floor,0)
   await skill('Frigid Prison')
   assert.equal((await frame(1,1.19)).cracks,0)
+  const start=await frame(1,1.24)
+  assert.equal(start.patch,1)
+  assert.equal(start.glint,Number(standard&&!reduced))
   const hit=await frame(1,1.32)
+  assert.equal(hit.patch,1)
+  assert.ok(reduced?start.shard===hit.shard:start.shard<hit.shard)
   assert.equal(hit.wall,1)
   assert.equal(hit.blast,Number(!reduced))
   assert.equal(hit.cracks,1)
   await capture('prison')
   const end=await frame(1,2.35)
   assert.deepEqual([end.wall,end.cracks,end.ice],[0,1,5])
-  assert.equal((await frame(1,2.95)).cracks,0)
+  const lateFreeze=await frame(1,2.95)
+  assert.deepEqual([lateFreeze.cracks,lateFreeze.patch,lateFreeze.glint],[0,1,0])
+  await capture('frozen')
+  assert.equal((await frame(1,3.71)).patch,0)
   await skill('Winter Is Here')
   assert.equal((await frame(2,.18)).ring,0)
   const early=await frame(2,.55)
   assert.deepEqual([early.wind,early.ice,early.ring],[0,1,1])
+  assert.equal(early.spark,0)
+  assert.equal(early.flakes,reduced?8:standard?36:12)
+  const landing=await frame(2,.77)
+  assert.deepEqual([landing.spark,landing.ripple],[Number(!reduced),Number(standard&&!reduced)])
+  await capture('landing')
+  const overlap=await frame(2,.92)
+  assert.deepEqual([overlap.ice,overlap.spark],[1,Number(!reduced)])
+  assert.equal((await frame(2,1.05)).spark,0)
   const storm=await frame(2,1.6)
   assert.deepEqual([storm.wind,storm.sheet,storm.ring],[reduced?0:5,1,1])
   await capture('wind')
   const expired=await frame(2,5.71)
+  assert.equal(expired.flakes,0)
   assert.deepEqual([expired.wind,expired.sheet,expired.ring],[0,0,0])
   assert.deepEqual(errors,[])
   await p.close()

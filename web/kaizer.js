@@ -176,7 +176,7 @@ export function tempestPath(from,v){
   return {from,mid,to}
 }
 
-function tempestLanding(u,target,direction,armored=false){
+export function tempestLanding(u,target,direction,armored=false){
   if(!target)return dashLanding(u,direction,freeDistance)
   const d=distance(u,target),offset=stopShort[Number(armored)]
   if(d<=offset)return {x:u.x,y:u.y}
@@ -185,8 +185,8 @@ function tempestLanding(u,target,direction,armored=false){
 
 // Preview from the projected landing. On contact use the actual position
 // and original attack bearing, even if the primary moved during the dash.
-export function tempestNeighbors(g,u,v,yaw){
-  const center=yaw==null?tempestLanding(u,v,null,u.armorUntil>g.time):u
+export function tempestNeighbors(g,u,v,yaw,origin=u){
+  const center=yaw==null?tempestLanding(u,v,null,u.armorUntil>g.time):origin
   yaw??=Math.atan2(v.x-u.x,v.y-u.y)
   return meleeBox(g,u,kaizerActions.follow.box,yaw,center).filter(e=>e!==v)
 }

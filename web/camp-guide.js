@@ -6,7 +6,7 @@ import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
 import {campAction} from './monster-motion.js'
 import {campSeconds,golemState,campReward,golemBuffDuration} from './jungle.js'
-import {practiceCamp} from './practice.js'
+import {practiceCamp,refreshCamps} from './practice.js'
 import {canTeleport} from './common.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 
@@ -75,7 +75,10 @@ export function bindCampGuide(button,g,resume,onView){
           <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(g,c)}
             <span class="campGold">${soloCamp(g,c).gold}g</span></button>`).join('')}</div>
           <div class="campInfo" role="status"></div>
-          <button class="gold" data-start>${g.practice?'Start camp drill':'Walk to camp'}</button>
+          <div class="campActions">
+            ${g.practice?'<button data-refresh>Refresh all camps</button>':''}
+            <button class="gold" data-start>${g.practice?'Start camp drill':'Walk to camp'}</button>
+          </div>
         </div>
       </div>`
     const sites=[...guide.querySelectorAll('[data-site]')]
@@ -139,6 +142,9 @@ export function bindCampGuide(button,g,resume,onView){
     sites.forEach((b,i)=>b.onclick=()=>choose(camps[i].side,camps[i].buff))
     sides.forEach(b=>b.onclick=()=>choose(Number(b.dataset.side),selected.buff))
     choices.forEach(b=>b.onclick=()=>choose(selected.side,b.dataset.camp))
+    if(g.practice)guide.querySelector('[data-refresh]').onclick=()=>{
+      if(refreshCamps(g))resume()
+    }
     start.onclick=()=>{
       if(g.practice){
         if(!practiceCamp(g,selected))return

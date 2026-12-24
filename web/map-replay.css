@@ -1,7 +1,7 @@
 .results nav:has([data-panel="5"]) button{padding-inline:.82em}
 .mapReplay{container-type:size;height:100%;display:grid;align-content:center;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
 .trackStage{
-  --map:min(47cqw,calc(100cqh - 4.3em));width:100%;display:grid;align-self:center;align-items:center;
+  --map:min(47cqw,calc(100cqh - 4.3em - var(--rally,0px)));width:100%;display:grid;align-self:center;align-items:center;
   grid-template-columns:minmax(0,1fr) var(--map) minmax(0,1fr);gap:min(2cqw,2em)
 }
 .trackStage canvas{width:100%;aspect-ratio:1;cursor:pointer;box-shadow:0 0 0 1px #b3c9de65,0 3px 18px #0006}
@@ -38,6 +38,7 @@
   display:grid;width:min(100%,69em);grid-template-columns:5em auto minmax(0,1fr) 5em minmax(9em,22%);
   gap:.8em;align-items:center;padding-block:.57em;font-variant-numeric:tabular-nums;white-space:nowrap
 }
+.trackTools select{width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .trackTools select,.results .trackPlay{
   height:2.5em;font:inherit;padding:0 .55em;min-width:0;color:#e2edff;background:#102f4c;border:1px solid #6596b98a
 }
@@ -57,7 +58,7 @@
   .trackSide small{font-size:.9em}
 }
 @container (max-aspect-ratio:13/10){
-  .trackStage{--map:min(66cqw,calc(100cqh - 7.5em));gap:1cqw}
+  .trackStage{--map:min(66cqw,calc(100cqh - 7.5em - var(--rally,0px)));gap:1cqw}
   .trackSide{justify-items:center}
   .trackSide>div span,.trackSide button>span{display:none}
   .results .trackSide button,.trackSide>div{width:100%;justify-content:center;padding:0}
@@ -69,7 +70,7 @@
 }
 @container (max-aspect-ratio:9/10){
   .trackStage{
-    --map:min(100cqw,calc(79cqh - 7.5em));grid-template-columns:100%;justify-items:center;
+    --map:min(100cqw,calc(79cqh - 7.5em - var(--rally,0px)));grid-template-columns:100%;justify-items:center;
     grid-template-rows:9cqh var(--map) 9cqh;gap:1cqh
   }
   .trackStage canvas{width:var(--map)}
@@ -125,6 +126,162 @@
   .trackTools:has(.trackView) select:first-of-type{grid-column:5}
 }
 @container (max-aspect-ratio:9/10){
-  .fieldView .trackStage{--map:calc(79cqh - 7.5em);grid-template-columns:100%}
+  .fieldView .trackStage{--map:calc(79cqh - 7.5em - var(--rally,0px));grid-template-columns:100%}
   .trackField canvas{width:100%}
+}
+
+/* A recap timestamp opens the matching combat tick in a completed match.
+   Keep both the map and the 3D canvas at their normal height. */
+.recapHit:has([data-review]){grid-template-columns:5.7em 1fr 1.45fr 3.5em}
+.protectionHit:has([data-review]){grid-template-columns:5.7em 1.3fr 1fr}
+.results .recap [data-review]{
+  display:flex;align-items:center;justify-content:flex-start;gap:.2em;min-height:2.55em;
+  padding:.3em .22em;font:inherit;font-size:.94em;white-space:nowrap;
+  background:#103454;border:1px solid #6dbce452;color:#bae5ff;scroll-margin-top:clamp(32px,5.7dvh,58px)
+}
+.results .recap [data-review]::before{
+  content:'';flex:none;width:1.2em;height:1.2em;background:url(assets/spell-play.png) center/155% no-repeat;border-radius:50%
+}
+.results .recap [data-review]:is(:hover,:focus-visible){color:var(--gold);border-color:var(--gold);background-color:#294966}
+.results footer:has(.reviewTools)>:not(.reviewTools){display:none}
+.reviewTools{
+  width:min(100%,46em);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;
+  align-items:center;gap:.8em;text-align:center;font-variant-numeric:tabular-nums
+}
+.reviewTools strong,.reviewTools span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reviewTools strong{color:#ffdf9f;font-weight:normal}
+.reviewTools span{color:#b8d7f4;font-size:.95em}
+.results .reviewTools button{padding:.45em 1em;min-height:2.6em}
+.results .reviewTools .watchHit{color:var(--gold);background:#493e33;border-color:#e3b977}
+.results .reviewTools .watchHit:disabled{opacity:.6}
+@media(max-width:480px){
+  .recapHit:has([data-review]){grid-template-columns:5.2em 1fr 1.25fr 3em}
+  .protectionHit:has([data-review]){grid-template-columns:5.2em 1.1fr 1fr}
+  .results .reviewTools button{padding:.35em .6em;min-height:3.2em}
+  .reviewTools{gap:.25em}
+  .reviewTools span{white-space:normal;line-height:1.1;max-height:2.2em;overflow-wrap:anywhere}
+}
+.results .reviewTools [data-step]{
+  display:grid;place-items:center;min-width:2.8em;min-height:2.8em;padding:0;
+  color:#c8eaff;background:#143353;border-color:#5683a5
+}
+.results .reviewTools [data-step]::before{
+  content:'';width:1em;height:1em;background:currentColor;
+  clip-path:polygon(0 0,72% 47%,82% 47%,82% 0,100% 0,100% 100%,82% 100%,82% 53%,72% 53%,0 100%)
+}
+.results .reviewTools [data-step="-1"]::before{transform:rotate(180deg)}
+.results .reviewTools [data-step]:is(:hover,:focus-visible){color:var(--gold);border-color:var(--gold)}
+.results .reviewTools [data-step]:disabled{opacity:.55}
+
+/* A team objective shares the original order's timeline in Map and 3D. */
+.mapReplay.rallyView{--rally:3.2em;grid-template-rows:minmax(0,1fr) var(--rally) auto}
+.trackRally[hidden],.trackRally button[hidden]{display:none}
+.trackRally{
+  display:flex;align-items:center;gap:.7em;width:min(100%,69em);padding:.2em .5em;
+  border-left:2px solid var(--gold);background:linear-gradient(90deg,#163956,#0c223b);
+  font-variant-numeric:tabular-nums
+}
+.trackRally img{width:2.5em;height:2.5em;object-fit:cover;object-position:top;border-radius:50%}
+.trackRally div{min-width:0;flex:1}
+.trackRally strong,.trackRally small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trackRally strong{color:var(--gold);font-weight:inherit}
+.trackRally small{font-size:max(.87em,10px);color:#c6eaff}
+.results .trackRally button{
+  height:2.45em;min-width:2.4em;padding:0 .78em;font:inherit;color:#d9f3ff;
+  background:#123653;border:1px solid #86afd075
+}
+.results .trackRally button:last-child{background:none;padding:0;border:0}
+.results .trackRally button:is(:hover,:focus-visible){color:var(--gold);border-color:var(--gold)}
+.trackSide button[data-duty]{position:relative}
+.trackSide button[data-duty]::before{
+  content:'';position:absolute;z-index:1;left:1px;bottom:1px;aspect-ratio:1;
+  height:clamp(13px,44%,1.75em);border:1px solid #6999bc;border-radius:50%;
+  background:#07192c var(--duty) center/contain no-repeat;box-shadow:0 1px 3px #0017
+}
+.trackSide [data-duty=smite]{--duty:url(assets/skills/common-smite.png)}
+.trackSide [data-duty=cooldown]{--duty:url(assets/signal-smite-cooldown.png)}
+.trackSide [data-duty=guard]{--duty:url(assets/guard-blue.png)}
+.trackSide [data-duty=attack]{--duty:url(assets/signal-attack.png)}
+.trackSide [data-duty=gather]{--duty:url(assets/signal-gather.png)}
+@container (max-width:520px){
+  .trackRally{gap:.35em;padding:.1em .2em}
+  .trackRally img{display:none}
+  .results .trackRally button{padding:0 .38em}
+}
+
+/* Anchor the result inside the battlefield, clear of both rosters. */
+.trackStage{position:relative}
+.trackFinish{
+  position:absolute;grid-area:1/2/2/3;inset:auto 0 0;container-type:inline-size;
+  background:linear-gradient(transparent,#051327e8 24%,#051327fa);
+  padding-top:min(4cqh,1.6em);color:#ebf5ff;text-align:center
+}
+.trackFinish:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.8em;padding-inline:.5em;padding-bottom:.6em}
+.trackFinish strong,.trackFinish span{display:block}
+.trackFinish strong{font:1.32em Display,HoK,sans-serif;color:var(--gold);letter-spacing:.05em}
+.trackFinish span{font-size:max(11px,.9em);text-wrap:balance}
+.results .trackFinish button{
+  background:linear-gradient(#264e76,#122e50);border:1px solid #ddb777;color:#ffe8ae;
+  padding:.5em .7em;white-space:nowrap;min-height:30px;font:inherit
+}
+.trackField.showEnding{container-type:size}
+.trackField:has(#endBanner:not([hidden]))~.trackFinish strong{display:none}
+.trackField.showEnding~.trackFinish span{font-size:max(11px,1em)}
+.trackField.showEnding #endBanner>div{width:min(112cqw,185cqh)}
+.trackField.showEnding :is(.trackAudio,.trackFocus,.trackReturn){display:none!important}
+@container (max-aspect-ratio:9/10){
+  .trackFinish{grid-area:2/1/3/2;width:var(--map);justify-self:center}
+  .fieldView .trackFinish{width:100%}
+}
+@container (max-width:270px){
+  .trackFinish strong{font-size:1.05em}
+  .results .trackFinish button{white-space:normal;padding:.25em .45em;max-width:6em}
+}
+
+.trackTools:has(.trackVision){
+  grid-template-columns:5em 4em 5em auto minmax(0,1fr) 5em minmax(9em,22%)
+}
+.results .trackVision,.results .trackSeen{
+  display:flex;align-items:center;justify-content:center;gap:.3em;height:2.5em;padding:.25em;
+  color:#d3eaff;background:#102f4c;border:1px solid #6596b98a;font:inherit
+}
+.trackVision img,.trackSeen img{width:1.35em;height:1.35em}
+.trackVision b{font-weight:inherit}
+.results .trackVision[data-team="0"]{color:#7addff;border-color:#7addff}
+.results .trackVision[data-team="1"]{color:#ffafa1;border-color:#ffafa1}
+.trackVision[data-team="1"] img{filter:hue-rotate(200deg)}
+.trackVision[data-team="0"] img{filter:hue-rotate(33deg)}
+.trackSide .missing{position:relative}
+.trackSide .missing img{filter:grayscale(1);opacity:.65}
+.trackSide .missing i{visibility:hidden}
+.trackSide .missing::after{
+  content:"";position:absolute;top:0;right:0;width:1.5em;height:1.5em;border-radius:50%;
+  background:#07192c url(assets/stealth-hidden.png) center/contain no-repeat
+}
+.results .trackSeen:not([hidden]){
+  position:absolute;grid-area:1/2/2/3;align-self:end;justify-self:center;bottom:5px;
+  background:#071b30ed;color:var(--gold);border-color:#e8c888;padding-inline:.55em;
+  font-size:max(11px,.92em);height:max(30px,2.3em)
+}
+.results .fieldView .trackSeen:not([hidden]){
+  align-self:start;justify-self:start;inset:5px auto auto 5px;max-width:calc(100% - 86px);white-space:nowrap
+}
+.fieldView .trackSeen::before{content:attr(data-hero) " ·";overflow:hidden;text-overflow:ellipsis}
+.fieldView .trackSeen img{order:-1;flex:none}
+.fieldView .trackStage:has(.trackSeen:not([hidden])) .trackFocus{display:none}
+.results .trackSeen[hidden]{display:none}
+.results .trackSeen:disabled{opacity:1;color:#c9deef;border-color:#87adce99}
+@container (max-aspect-ratio:13/10){
+  .trackTools:has(.trackVision){grid-template-columns:4em 3em 4.4em auto minmax(0,1fr) 4em}
+  .trackTools:has(.trackVision) select:last-child{grid-column:5}
+  .trackTools:has(.trackVision) select:first-of-type{grid-column:6}
+}
+@container (max-width:480px){
+  .trackTools:has(.trackVision){grid-template-columns:4em 2.7em 3.2em auto minmax(0,1fr) 3.7em}
+}
+@container (max-width:620px){
+  .trackVision img{display:none}
+}
+@container (max-aspect-ratio:9/10){
+  .results .trackSeen:not([hidden]){grid-area:2/1/3/2}
 }

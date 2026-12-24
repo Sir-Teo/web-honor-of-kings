@@ -1,9 +1,10 @@
+import {winterParticles} from './assets/winter-particles.js'
 import {winterLayers} from './winter-layers.js'
 import {rangedPoint,rangedHeight,rangedRise} from './ranged.js'
 import {effectPool,sample} from './effect-pool.js'
 import * as T from './lib/three.module.min.js'
 import {inSight} from './vision.js'
-import {winterInterval,winterPulses,winterDelay,winterDuration} from './zhaojun-timing.js'
+import {winterScan,winterInterval,winterPulses,winterDelay,winterDuration} from './zhaojun-timing.js'
 import {particleFrame} from './particle-frame.js'
 
 // The final two frames hold at ground level. Align first contact with damage.
@@ -17,6 +18,48 @@ export function fallPhase(age,fall){
   const i=Math.floor(frame),a=fall.rows[i],b=fall.rows[i+1]
   const sample=j=>a[j]+(b[j]-a[j])*(frame-i)-fall.rows[contact][j]
   return {height:sample(1),depth:sample(2),scale:Math.min(1,1-dt/.14),pulse:n}
+}
+
+// The last part of a burst overlaps the next incoming shard. Sample it
+// independently and only from confirmed hits, never projected targets.
+export function winterLandings(f,active,hidden,emit){
+  for(const hit of f.impacts){
+    if(hit.blocked||hidden.has(hit.unit))continue
+    const at=hit.scan!=null?hit.scan*winterScan:f.pulse*winterInterval
+    const age=active-at
+    if(age>=-1e-8&&age<winterParticles.ripple.life-1e-8)emit(hit.unit,hit,Math.max(0,age))
+  }
+}
+
+// A landed shard stays at its impact position even if the hero runs.
+// Stagger the next fall by the same per-victim scan used by combat.
+export function winterShards(game,f,active,fall,emit){
+  if(f.scan==null){
+    // Recordings made before entry scans used a single shared pulse.
+    const phase=fallPhase(active,fall)
+    if(!phase)return
+    const landed=f.pulse===phase.pulse
+    for(const p of landed?f.impacts:game.enemies(f.caster,f.r,f.p))
+      emit(landed?p.unit:p,p,phase)
+    return
+  }
+  for(const p of f.impacts){
+    const age=active-p.scan*winterScan
+    if(p.blocked||age< -1e-8||age>.14)continue
+    const index=Math.floor(p.scan*winterScan/winterInterval+1e-8)
+    const phase=fallPhase(index*winterInterval+age,fall)
+    if(phase)emit(p.unit,p,phase)
+  }
+  for(const u of game.enemies(f.caster,f.r,f.p)){
+    const previous=f.impacts.find(p=>p.unit===u)
+    const next=Math.max(0,Math.ceil(active/winterScan-1e-8),
+      previous?previous.scan+Math.round(winterInterval/winterScan):0)
+    const at=next*winterScan
+    if(at>=winterPulses*winterInterval||at<=active+1e-8)continue
+    const index=Math.floor(at/winterInterval+1e-8)
+    const phase=fallPhase(index*winterInterval+active-at,fall)
+    if(phase?.pulse===index)emit(u,u,phase)
+  }
 }
 
 export function dropShard(mesh,fall,phase,x,z,size,travel){
@@ -43,8 +86,9 @@ async function shardPool(scene,loader){
 export async function winterPools(scene,hasWang=true,low=false){
   const loader=new T.TextureLoader()
   if(!hasWang)return {pools:{ice:await shardPool(scene,loader)}}
-  const names=['mist','wind','ground','cracks','fracture']
-  if(!low)names.push('flash')
+  const names=['mist','wind','ground','cracks','fracture','flakes','freeze']
+  if(low)names.push('spark-low')
+  else names.push('flash','spark','ripple','glint')
   const [data,ice,boltMap,frost,trail,glow,rim,...maps]=await Promise.all([
     fetch('assets/winter.json').then(r=>r.json()),
     shardPool(scene,loader),
@@ -111,7 +155,20 @@ export function shieldBreak(place,layers,x,z,r,age,pitch=-Math.PI/2){
   }
 }
 
-export async function winterEffects(scene,game){
+// The shard used for falling ice points down. Stand it on the opposite
+// tip, keeping that point on the floor as each crystal grows and tilts.
+export function freezeCage(place,x,z,size,growth,preview=false){
+  for(let i=0;i<5;i++){
+    const a=i*2*Math.PI/5,radius=(preview?.96:.55)*size
+    const mesh=place('ice',x+radius*Math.sin(a),0,z+radius*Math.cos(a),1,preview?.82:undefined,0)
+    mesh.rotation.set(.27,a,Math.PI,'YXZ')
+    const width=1.42*size*growth
+    mesh.scale.set(width,(i%2?1.02:.8)*size*growth,width)
+    mesh.translateY(-.962348*mesh.scale.y)
+  }
+}
+
+export async function winterEffects(scene,game,camera){
   const hasWang=game.heroes.some(u=>u.hero.id===152)
   const {pools,fall,shatter,warning,layers}=await winterPools(scene,hasWang,game.settings.quality==='eco')
   const {bolts,ice}=pools
@@ -123,7 +180,7 @@ export async function winterEffects(scene,game){
     return m
   }
   const forward=new T.Vector3(-1,0,0),direction=new T.Vector3()
-  return (hidden,visible,reduced,flight=game)=>{
+  return (hidden,visible,reduced,flight=game,displayPoint)=>{
     const t=game.time,team=game.player.team
     if(hasWang)for(const shot of flight.shots){
       if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
@@ -137,13 +194,13 @@ export async function winterEffects(scene,game){
     }
     for(const u of game.units){
       if(!(u.frozen>t)||hidden.has(u)||!visible(u))continue
-      const size=(u.hero?1:.64)*Math.min(1,(u.frozen-t)*6)
-      for(let i=0;i<5;i++){
-        const a=i*2*Math.PI/5,mesh=ice.take()
-        mesh.position.set(u.x+.62*Math.sin(a)*size,.7*size,u.y+.62*Math.cos(a)*size)
-        mesh.rotation.set(.27,a,0,'YXZ')
-        mesh.scale.set(1.6*size,(i%2?1.45:1.1)*size,1.6*size)
-      }
+      const {x,y}=displayPoint?displayPoint(u):u
+      const size=u.hero?1:.64
+      // An overlapping Impact can keep the crystals after the patch fades.
+      const growth=hasWang&&u.prisonUntil>t&&u.prisonAt!=null?
+        layers.freeze(place,x,y,size,flight.time-u.prisonAt,u.prisonUntil-t,reduced):1
+      const fade=reduced?1:Math.min(1,(u.frozen-t)*6)
+      freezeCage(place,x,y,size,growth*fade)
     }
     if(hasWang)for(const f of game.fx){
       if(!(f.iceBurst||f.prisonHit||f.shatter||f.kind==='prison'||f.kind==='winter')||!visible(f.p)||!inSight(game,f.p,team))continue
@@ -170,19 +227,18 @@ export async function winterEffects(scene,game){
       winterBoundary(place,warning,f.p.x,f.p.y,f.r,age,true,f.caster.team!==team)
       // Older replays began with an immediate strike and a five-second field.
       const active=age-(f.duration===winterDuration?winterDelay:0)
-      layers.storm(place,f.p.x,f.p.y,f.r,active,reduced)
-      const phase=fallPhase(active,fall)
-      if(!phase)continue
-      const landed=f.pulse===phase.pulse
-      const candidates=landed?f.impacts:game.enemies(f.caster,f.r,f.p)
-      for(const point of candidates){
-        const u=landed?point.unit:point
-        if(!u.hp||hidden.has(u)||!visible(point)||u.kind==='tower'||u.kind==='base'||u.invulnerable>t)continue
+      layers.storm(place,f.p.x,f.p.y,f.r,active,reduced,-Math.PI/2,camera.quaternion)
+      if(!reduced)winterLandings(f,active,hidden,(u,p,elapsed)=>{
+        if(!visible(p)||!inSight(game,p,team))return
+        layers.landing(place,p.x,p.y,u.hero||u.boss?1:.62,elapsed)
+      })
+      winterShards(game,f,active,fall,(u,point,phase)=>{
+        if(!u.hp||hidden.has(u)||!visible(point)||u.kind==='tower'||u.kind==='base'||u.invulnerable>t)return
         const mesh=ice.take()
         dropShard(mesh,fall,phase,point.x,point.y,u.hero||u.boss?1.05:.7,1)
         mesh.scale.x*=1.5
         mesh.scale.z*=1.5
-      }
+      })
     }
     for(const pool of Object.values(pools))pool.finish()
   }

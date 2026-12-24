@@ -1,8 +1,9 @@
+import {piercingTargets} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
 import {advanceTime} from './match-clock.js'
-import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartSpeed,heartFront,heartLifetime} from './daji-timing.js'
+import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartCount,heartSpeed,heartFront,heartLifetime} from './daji-timing.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
@@ -34,8 +35,8 @@ export function dajiDamage(u,i){
   return [570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
 }
 
-export function heartTargets(g,u,i){
-  return g.enemies(u,shape(u.hero,i).reach).filter(e=>
+export function heartTargets(g,u,i,reach=shape(u.hero,i).reach){
+  return g.enemies(u,reach).filter(e=>
     e.kind!=='base'&&e.kind!=='tower'&&!(e.invulnerable>g.time)&&!g.concealed(e,u.team))
 }
 
@@ -58,13 +59,20 @@ export function castDaji(g,u,i,{start,v,target,hit}){
   const power=dajiDamage(u,i),reduction=reductionPerStack(u)
   const struck=new Set()
   function impact(e){
-    if(!e.hp||e.returning||e.invulnerable>g.time)return
+    if(!e.hp||e.returning)return
     const repeat=struck.has(e)
-    if(!i&&repeat)return
+    // A wave gets one contact per target, including a blocked one.
+    // Otherwise the rear of the box can strike again after Shroud ends.
+    if(!i){
+      if(repeat)return
+      struck.add(e)
+    }
+    if(e.invulnerable>g.time)return
     const charm=i===1&&!(e.indomitable>g.time)?advanceTime(g.time,charmDuration*controlDuration(e,g.time)):0
+    const visible=!g.concealed(e,g.player.team)
     if(!hit(e,1,i===1?charmDuration:0,0,false,power*(repeat?repeatHeart:1),true))return
-    struck.add(e)
-    g.effect('heartHit',e,e,null,i===0?.4:.28,repeat?1.4:2.2).spell=i
+    if(i)struck.add(e)
+    if(visible)g.effect('heartHit',e,e,null,i===0?.4:.28,repeat?1.4:2.2).spell=i
     if(!e.hp)return
     e.stacksMagic=e.captivated>g.time?Math.min(3,e.stacksMagic+1):1
     e.captivator=u
@@ -75,7 +83,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
       e.charmAt=g.time
     }
   }
-  const shot={u,i,x:start.x,y:start.y,dx:v.x,dy:v.y,impact}
+  const shot={u,i,x:start.x,y:start.y,dx:v.x,dy:v.y,impact,power,reduction,struck}
   if(!i){
     const {reach,width}=shape(u.hero,i)
     g.dajiShots.push(prepareShot(g,{...shot,age:0,reach,left:reach,width},dajiRelease(i)))
@@ -90,7 +98,7 @@ export function castDaji(g,u,i,{start,v,target,hit}){
   // The hearts can finish during the next spell. Each selects its own
   // target on launch and only moves for the remainder of its first tick.
   const cast=g.time
-  for(let order=0;order<dajiOrigins[i].length;order++){
+  for(let order=0;order<heartCount;order++){
     const delay=dajiRelease(i,order)
     g.later(u,delay,()=>{
       const e=g.sample(heartTargets(g,u,i))
@@ -118,11 +126,8 @@ function advance(g,s,dt){
   }
   // Sweep the full width between frames so a dropped frame cannot skip a hit.
   const age=s.age+dt,step=s.left-s.reach*(1-soulProgress(age))
-  for(const enemy of g.enemies(s.u,Math.hypot(step+soulFront,s.width)+1e-8,s)){
-    if(enemy.kind==='tower'||enemy.kind==='base')continue
-    const x=enemy.x-s.x,y=enemy.y-s.y,along=x*s.dx+y*s.dy
-    if(along>=-soulFront-1e-8&&along<=step+soulFront+1e-8&&Math.abs(x*s.dy-y*s.dx)<=s.width+1e-8)s.impact(enemy)
-  }
+  const area={lo:-soulFront,hi:step+soulFront,width:s.width}
+  for(const enemy of piercingTargets(g,s.u,s,{x:s.dx,y:s.dy},area,s.struck))s.impact(enemy)
   soulPosition(s,age)
   if(age+1e-8<soulActive)return true
   if(age<.7){

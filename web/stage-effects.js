@@ -23,7 +23,7 @@ import {halberdPools} from './halberd-effects.js'
 import {dianPools} from './dian-effects.js'
 import {wukongPools} from './wukong-effects.js'
 import {songPools,songImpact,songTint,songTrail} from './song-effects.js'
-import {songFrame,songRings} from './song-frame.js'
+import {songFrame,songRings,passiveLights} from './song-frame.js'
 import {noteRelease,noteSpeed,noteBox,bounceSpeed,hymnDuration,tuneDuration} from './song-timing.js'
 import {timePools,spellClock} from './time-effects.js'
 import {bombDigit,fluxHand} from './sun-clock.js'
@@ -392,6 +392,12 @@ export async function stageEffects(body,id,quality){
       fighter(leftClips?slot:null,leftClips?age:age+tempestPreviewDuration(1),leftClips,aspect)
       if(!leftClips)swordPose(pools,0,suit,t-contactFrame(suit)/30)
     }else if(fighter)fighter(slot,t,leftClips,aspect,reduced?.matches)
+    if(id===184&&body.hymnAge!=null)passiveLights(body.hymnAge,reduced?.matches,(x,y,z,size,alpha,rgb)=>{
+      const mesh=place('passive',x,y,z,size/1.38,alpha)
+      mesh.quaternion.copy(body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion))
+      mesh.rotateX(Math.PI/2)
+      songTint(mesh,rgb)
+    })
     if(polearm)pools.enchant.draw(polearm,body.enchantAge,reduced?.matches)
     if(id===123&&slot===0)pools.trails.draw(t,null,null,reduced?.matches)
     if(id===123&&slot===1)pools.shield.draw(t,null,null,reduced?.matches)

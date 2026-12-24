@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {startCombo} from '../web/skill-combos.js'
 import {changePracticeHero,practiceCommand,practiceTeleport} from '../web/practice.js'
 import {indexOf,purchase} from '../web/equipment.js'
 import {completeOrder} from '../web/skill-order.js'
@@ -100,4 +101,94 @@ test('only an active training match can change to another supplied hero and lega
   assert.equal(changePracticeHero(g,pick(169),'flash'),false)
   assert.equal(g.player,p)
   assert.equal(changePracticeHero(new Match(pick(112)),pick(169),'flash'),false)
+})
+
+test('every practice enemy can replace every other pick without changing the player or bot presets',()=>{
+  for(const from of heroes)for(const to of heroes){
+    if(from===to)continue
+    const spells=Object.freeze({[to.id]:'heal'})
+    const orders={[to.id]:completeOrder([],1)}
+    const g=new Match(to,{auto:false,arcana:{}},null,heroes,spells,'Standard',{orders},from)
+    const [p,old]=g.heroes,slot=g.units.indexOf(old)
+    g.time=35
+    g.wave=39
+    p.common='execute'
+    p.cd[2]=42
+    practiceCommand(g,old,'level')
+    practiceCommand(g,old,'guard')
+    practiceCommand(g,old,'unlimited')
+    practiceCommand(g,p,'ai')
+    old.gold=7800.5
+    assert.ok(purchase(old,indexOf(1411)))
+    Object.assign(old,{x:54,y:47,xp:32})
+    assert.ok(changePracticeHero(g,to,'sprint',1))
+    const e=g.heroes[1]
+    assert.equal(e,g.units[slot])
+    assert.ok(!g.units.includes(old))
+    assert.equal(e.hero,to)
+    assert.equal(g.player,p)
+    assert.equal(g.heroes[0],p)
+    assert.deepEqual([p.common,p.cd[2],g.time,g.wave,g.practice.ai],['execute',42,35,39,true])
+    assert.deepEqual([e.team,e.level,e.xp,e.x,e.y,e.hp,e.gold,e.bag],[1,5,32,54,47,e.max,7800.5,[]])
+    assert.deepEqual([e.points,e.ranks.reduce((a,b)=>a+b),e.skillOrder[0],e.common],[0,5,1,'sprint'])
+    assert.notEqual(e.arcana,p.arcana)
+    assert.equal(g.practice.botSpells[to.id],'sprint')
+    assert.equal(spells[to.id],'heal')
+    for(const set of [g.practice.guard,g.practice.unlimited])assert.deepEqual([...set],[e])
+    g.tick(1/30)
+  }
+})
+
+test('changing a defeated opponent starts at mid and keeps the drill, scout and two distinct damage records',()=>{
+  const g=setup(pick(142),pick(166)),[p,old]=g.heroes
+  assert.ok(startCombo(g,0))
+  const drill=g.practice.drill
+  assert.ok(practiceTeleport(g,80,52,old,true))
+  const {zone}=g.practice
+  g.hurt(p,old,1e6,false,true)
+  const first=g.practice.combo
+  assert.equal(old.hp,0)
+  assert.ok(changePracticeHero(g,pick(142),'heal',1))
+  const e=g.heroes[1]
+  assert.deepEqual([e.x,e.y,e.hp,e.deaths,p.kills],[52,48,e.max,1,1])
+  assert.equal(g.practice.drill,drill)
+  assert.ok(g.scouts.includes(zone))
+  g.hurt(p,e,40,false,true)
+  assert.equal(g.practice.previous,first)
+  assert.deepEqual([first.opponent,g.practice.combo.opponent,g.practice.combo.total],['Arthur','Angela',40])
+  assert.ok(!changePracticeHero(g,pick(142),'sprint',1))
+  assert.ok(!changePracticeHero(g,pick(166),'sprint',2))
+  assert.equal(g.heroes[1],e)
+})
+
+test('a swapped enemy cannot detonate an attached bomb or claim a later tower kill',()=>{
+  const g=setup(pick(142),pick(118)),[p,old]=g.heroes
+  assert.ok(g.cast(old,0,{x:-1,y:1}))
+  for(let i=0;i<30;i++)g.tick(1/30)
+  assert.equal(p.bomb?.owner,old)
+  assert.equal(p.lastAttacker,old)
+  g.lockTarget(old)
+  assert.ok(changePracticeHero(g,pick(169),'flash',1))
+  assert.ok(!g.input.lock&&!p.bomb&&!p.attackers.has(old))
+  for(let i=0;i<100;i++)g.tick(1/30)
+  assert.ok(!p.timeSlow)
+  g.hurt(g.defenses.find(u=>u.team===1&&u.kind==='tower'),p,1e6)
+  assert.equal(old.kills,0)
+  assert.ok(!g.combatLog.at(-1).killer)
+})
+
+test('old marks and pending skill warnings go away while other abilities and practice scouts stay',()=>{
+  const g=setup(pick(166),pick(169)),[p,old]=g.heroes
+  assert.ok(practiceTeleport(g,52,48,old,true))
+  g.scout(old,p,4,3)
+  g.scout(p,old,4,3)
+  const playerScout=g.scouts.at(-1)
+  g.warn(old,p,2,1)
+  const playerWarning=g.warn(p,old,3,1)
+  p.holyMark={owner:old,until:5}
+  p.burn={owner:old,next:1,left:2}
+  assert.ok(changePracticeHero(g,pick(152),'flash',1))
+  assert.deepEqual(g.warnings,[playerWarning])
+  assert.deepEqual(g.scouts,[g.practice.zone,playerScout])
+  assert.ok(!p.holyMark&&!p.burn)
 })

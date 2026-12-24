@@ -1,3 +1,4 @@
+import {startLink,linkGrant,linkInterval,linked} from './starburst.js'
 import {advanceTime} from './match-clock.js'
 import {awardXP} from './experience.js'
 import {wealth,roamOwner,retrieveInterval,teamPickups,roamCap} from './equipment.js'
@@ -16,9 +17,40 @@ export function roamRecipient(g,owner){
 }
 
 const scale=u=>1+(u.level-1)/14
-export const roamRange=8
-const nearby=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=roamRange)
-const fighting=(u,t)=>u.heroCombat>t-1
+export const roamRange=8,mirrorRange=12
+export const roamAllies=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=roamRange)
+export const rescueDuration=4
+export const rescueShield=u=>240*scale(u)+.1*u.max
+
+export const rallyDuration=5,rallyRamp=2,rallyPeak=scale
+const ramp=(u,t)=>u.rallyPeak*Math.min(1,Math.max(0,(t-u.rallyFrom)/rallyRamp))
+export const rallyInCombat=u=>u.heroCombat>=u.rallyAt
+export function rallySpeed(u,t){
+  if(!(u.rallyUntil>t)||t<u.rallyAt)return 0
+  if(rallyInCombat(u)&&u.heroCombat<=t)return .2
+  // Movement forecasts may query a later tick than the last aura scan.
+  return u.roamClock===t?u.rallyRate:ramp(u,t)
+}
+
+// The wave shares one acceleration clock and deadline. Each recipient
+// keeps accelerating after leaving and has an independent combat penalty.
+function grantRally(u,allies,t){
+  for(const a of allies){
+    if(a.rallyUntil===u.rallyEnd)continue
+    a.rallyUntil=u.rallyEnd
+    a.rallySource=u.rallyItem
+    a.rallyFrom=u.rallyStart
+    a.rallyAt=t
+    a.rallyPeak=u.rallyPower
+    a.rallyRate=ramp(a,t)
+  }
+}
+
+export function linkTarget(u,allies){
+  let best
+  for(const a of allies)if(a!==u&&(!best||a.hp/a.max<best.hp/best.max))best=a
+  return best
+}
 
 const recharge=50
 export function roamDuration(g,u){
@@ -99,52 +131,70 @@ function collectGold(g,side,owner){
   return owner
 }
 
+// A hero can enter between pulses, even after the last damaging hit.
+// Refreshing sight must neither restart the mark nor shorten another reveal.
+function revealMirror(h,wave,t){
+  if(t>=wave.end||h.mirrorRevealedUntil>=wave.end)return
+  h.mirrorRevealedAt=t
+  h.mirrorRevealedUntil=wave.end
+  h.mirrorSource=wave.item
+  h.revealed=Math.max(h.revealed||0,wave.end)
+}
+
+export const mirrorInterval=.5
 function pulse(g,u){
   const wave=u.mirror
-  for(const e of g.enemies(u,12)){
+  for(const e of g.enemies(u,mirrorRange)){
     if(!e.hero||e.invulnerable>g.time)continue
     wave.hit=true
-    e.revealed=Math.max(e.revealed||0,wave.end)
+    revealMirror(e,wave,g.time)
     if(!(e.indomitable>g.time)){
-      e.mirrorUntil=g.time+.5
+      e.mirrorUntil=advanceTime(wave.next,mirrorInterval)
       e.mirrorRate=.25*scale(u)
     }
     g.hurt(u,e,e.hp*.03,true,false,true,'Roaming')
   }
-  g.effect('ring',u,u,'#9eeaff',.5,12)
-  wave.next=advanceTime(wave.next,.5)
+  g.effect('ring',u,u,'#9eeaff',mirrorInterval,mirrorRange)
+  wave.next=advanceTime(wave.next,mirrorInterval)
+}
+
+export function canUseRoam(g,u){
+  const t=g.time
+  return !!u.roam?.skill&&!!u.hp&&!(u.moonUntil>t||u.stun>t||u.silence>t||u.teleport||
+    g.winner!==null||g.portal.channel?.u===u||roamCooldown(g,u))
 }
 
 export function activateRoam(g,u){
-  const t=g.time,skill=u.roam?.skill
-  if(!skill||!u.hp||u.moonUntil>t||g.winner!==null||u.stun>t||u.silence>t||u.teleport||g.portal.channel?.u===u||roamCooldown(g,u))return false
-  const allies=nearby(g,u)
+  if(!canUseRoam(g,u))return false
+  const t=g.time,skill=u.roam.skill
+  const allies=roamAllies(g,u)
   switch(skill.name){
     case 'Rescue':
       for(const h of allies){
         h.rescuer=u
         h.rescueItem=u.roam.id
-        h.rescue=240*scale(u)+.1*u.max
-        h.rescueUntil=advanceTime(t,4)
-        g.effect('ring',h,h,'#ffe985',.5,2)
+        h.rescue=h.rescueCapacity=rescueShield(u)
+        h.rescueUntil=advanceTime(t,rescueDuration)
       }
       break
     case 'Starburst':{
-      const ally=allies.filter(h=>h!==u).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]
+      const ally=linkTarget(u,allies)
       if(!ally){
         if(u===g.player)g.notice('No ally in range')
         return false
       }
       u.stars=(u.stars??2)-1
       u.nextStar??=advanceTime(t,recharge)
-      u.link={ally,life:ally.life,next:advanceTime(t,.5),left:10,item:u.roam.id}
+      u.link=startLink(u,ally,t)
       break
     }
     case 'Rally':
       u.rallyStart=t
-      u.rallyEnd=advanceTime(t,5)
+      u.rallyEnd=advanceTime(t,rallyDuration)
       u.rallyItem=u.roam.id
-      g.effect('ring',u,u,'#dcaaff',.5,8)
+      u.rallyPower=rallyPeak(u)
+      grantRally(u,allies,t)
+      g.effect('ring',u,u,'#dcaaff',.5,roamRange)
       break
     case 'Mirror Domain':
       u.mirror={next:t,end:advanceTime(t,2),hit:false,item:u.roam.id}
@@ -159,28 +209,31 @@ export function activateRoam(g,u){
 
 function ongoing(g,u){
   const t=g.time
-  if(u.nextStar!=null&&t>=u.nextStar){
+  while(u.nextStar!=null&&t>=u.nextStar){
     u.stars++
     u.nextStar=u.stars<2?advanceTime(u.nextStar,recharge):null
   }
   const link=u.link
   if(link){
     const a=link.ally
-    if(!u.hp||!a.hp||a.life!==link.life||dist(a,u)>12)u.link=null
+    if(!linked(u))u.link=null
     else while(link.left&&link.next<=t){
       for(const h of [a,u]){
-        const factor=fighting(h,t)?.2:1
-        restore(g,h,(500+40*(u.level-1)+.2*u.max)*factor/10,u)
-        h.mana=Math.min(h.maxMana,h.mana+.025*h.maxMana*factor)
+        const grant=linkGrant(u,h,link.next)
+        const hp=restore(g,h,grant.hp,u),before=h.mana
+        h.mana=Math.min(h.maxMana,before+grant.mana)
+        // An endpoint can gain only mana, or be completely full. Keep the
+        // last pulse after the link ends so the tenth heal can finish playing.
+        h.starPulse={at:link.next,life:h.life,hp,mana:h.mana-before}
       }
-      link.next=advanceTime(link.next,.5)
+      link.next=advanceTime(link.next,linkInterval)
       if(!--link.left)u.link=null
     }
   }
   const wave=u.mirror
   if(wave){
     if(u.hp&&t<wave.end)for(const h of g.heroes){
-      if(h.team!==u.team&&h.hp&&dist(h,u)<=12)h.revealed=Math.max(h.revealed||0,wave.end)
+      if(h.team!==u.team&&h.hp&&dist(h,u)<=mirrorRange)revealMirror(h,wave,t)
     }
     while(u.hp&&wave.next<=t&&wave.next<wave.end)pulse(g,u)
     if(t>=wave.end||!u.hp){
@@ -188,14 +241,7 @@ function ongoing(g,u){
       u.mirror=null
     }
   }
-  if(u.rallyEnd>t&&u.hp){
-    for(const a of nearby(g,u)){
-      a.rallyUntil=u.rallyEnd
-      a.rallySource=u.rallyItem
-      a.rallyFrom=u.rallyStart
-      a.rallyRate=scale(u)*Math.min(1,(t-u.rallyStart)/2)
-    }
-  }
+  if(u.rallyEnd>t&&u.hp)grantRally(u,roamAllies(g,u),t)
 }
 
 // Only the strongest source of each aura applies. Rebuild from current
@@ -231,6 +277,7 @@ export function roamTick(g,dt){
     h.roamClock=t
     h.auraDefense=h.auraSpeed=h.auraRegen=h.auraMana=0
     if(h.rescueUntil<=t)h.rescue=0
+    if(h.rallyUntil>t)h.rallyRate=ramp(h,t)
     if(h.nextStar!=null||h.link||h.mirror||h.rallyEnd>t)ongoing(g,h)
   }
   for(const u of g.heroes){
@@ -238,7 +285,7 @@ export function roamTick(g,dt){
     if(!gear)continue
     const top=gear.tier===3
     if(!u.hp||!gear.aura)continue
-    for(const h of nearby(g,u)){
+    for(const h of roamAllies(g,u)){
       const k=h===u?1:.5
       if(gear.aura==='Guardian'){
         h.auraDefense=Math.max(h.auraDefense,(top?65:36)*scale(u)*k)
@@ -266,13 +313,4 @@ export function roamTick(g,dt){
     if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian,false)
     if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)
   }
-}
-
-export function botRoam(g,u){
-  const skill=u.roam?.skill
-  if(!skill||roamCooldown(g,u))return
-  const allies=nearby(g,u)
-  const need=skill.name==='Starburst'?allies.some(h=>h!==u&&h.hp<h.max*.65):
-    allies.some(h=>h.hp<h.max*.55&&fighting(h,g.time))
-  if(need)activateRoam(g,u)
 }

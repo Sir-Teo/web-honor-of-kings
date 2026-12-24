@@ -105,13 +105,14 @@ test('a real critical projectile uses the critical curve, shields hide zeros and
   g.fx=[]
   p.shield=1000
   g.hurt(v,p,100)
-  assert.equal(g.fx.filter(f=>f.kind==='number').length,0)
+  const labels=()=>g.fx.filter(f=>f.kind==='number').map(f=>[f.key,f.text])
+  assert.deepEqual(labels(),[['absorb',String(Math.round(1000-p.shield))]])
   p.hp=p.max-32
   restore(g,p,500)
   assert.equal(g.fx.find(f=>f.curve==='heal').text,'+32')
   g.settings.numbers=false
   g.hurt(p,v,200,true)
-  assert.equal(g.fx.filter(f=>f.kind==='number').length,1)
+  assert.deepEqual(labels().map(([key])=>key),['absorb','heal'])
 })
 
 test('clear hits reserve their anchor and simultaneous hits retain their placement priority',()=>{
@@ -271,4 +272,42 @@ test('compact tower hits fit between the shop and health bar with their icon',()
   const hit=placeNumber({x:186,y:155,side:-1,width:86.52,height:30.14},occupied,320,568)
   assert.ok(hit&&hit.y-hit.height/2>=143&&hit.y+hit.height/2<=174)
   assert.ok(hit.x+hit.width/2<166)
+})
+
+test('hero shields show one post-mitigation total and a separate number for damage that gets through',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:53,y:50,shield:200,stormUntil:3,stormShield:50,veil:300,veilReady:10,defenseItems:new Set([1335])})
+  const labels=()=>g.fx.filter(f=>f.kind==='number')
+  const hp=e.hp
+  g.hurt(p,e,100,false,true)
+  assert.equal(e.veil,300)
+  assert.equal(e.hp,hp)
+  assert.deepEqual(labels().map(f=>[f.curve,f.text]),[['absorbRight','100']])
+  g.time=.1
+  g.hurt(p,e,800,true,false,false,'Spell',true)
+  assert.equal(e.veil+e.shield+e.stormShield,0)
+  assert.equal(labels().length,2)
+  assert.deepEqual(labels().map(f=>[f.curve,f.text]),[
+    ['absorbRight','550'],['magicCritLeft',String(Math.round(hp-e.hp))]])
+  assert.equal(g.player.damage,hp-e.hp)
+  assert.ok(e.hp<hp)
+})
+
+test('absorption numbers honor visibility, the 180 ms window, player ownership and the numbers switch',()=>{
+  const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
+  Object.assign(p,{x:50,y:50})
+  Object.assign(e,{x:53,y:50,shield:600})
+  const labels=()=>g.fx.filter(f=>f.kind==='number').map(f=>[f.curve,f.text])
+  g.hurt(p,e,45,false,true)
+  e.hiddenUntil=.1
+  assert.ok(g.concealed(e,p.team))
+  g.hurt(p,e,90,false,true)
+  g.time=.18
+  g.hurt(p,e,52,false,true)
+  g.hurt(g.heroes[1],e,15,false,true)
+  g.settings.numbers=false
+  g.hurt(p,e,101,false,true)
+  assert.equal(e.shield,297)
+  assert.deepEqual(labels(),[['absorbRight','45'],['absorbLeft','52']])
 })

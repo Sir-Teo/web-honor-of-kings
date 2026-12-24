@@ -1,40 +1,52 @@
 import {actives,moon,sky,blood,ice,spikes,dart} from './item-skills.js'
+import {startDaybreak} from './daybreak.js'
+import {startCountersiege} from './countersiege.js'
+import {skyDuration} from './sky.js'
 import {advanceTime} from './match-clock.js'
 import {controlLock} from './control.js'
-import {activeCooldown,traceless} from './item-effects.js'
+import {traceless} from './traceless.js'
+import {activeCooldown} from './item-effects.js'
 import {bloodFury,startImpact} from './defensive-actives.js'
 import {open} from './nav.js'
 import {clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
 import {clearDread} from './garuda.js'
 import {endRecall} from './wukong.js'
-import {moonguard} from './moonguard.js'
+import {canMoonguard,moonguard} from './moonguard.js'
 
 export {actives,selectActive} from './item-skills.js'
 
-export function useActive(g,u){
+export function canUseActive(g,u){
   const id=u.activeItem,active=actives[id],t=g.time
   if(!active||u.teleport||!u.hp||g.winner!==null||u[active.ready]>t||u.moonUntil>t)return false
+  return active===moon?canMoonguard(g,u):!controlLock(u,t,'item')
+}
+
+export function dispelProtection(u,t){
+  const dome=u.activeItem===1157
+  return {skyUntil:advanceTime(t,skyDuration),dome}
+}
+
+export function useActive(g,u){
+  if(!canUseActive(g,u))return false
+  const id=u.activeItem,active=actives[id],t=g.time
   if(active===moon)return moonguard(g,u)
-  if(controlLock(u,t,'item'))return false
   endRecall(u)
   u[active.ready]=advanceTime(t,activeCooldown)
-  if(active===spikes)u.counterUntil=advanceTime(t,3)
+  if(active===spikes)startCountersiege(g,u)
   else if(active===dart)traceless(u,t)
   else if(active===blood)bloodFury(g,u,id===1350)
   else if(active===ice)startImpact(g,u,id===1351)
   else if(active===sky){
-    u.skyUntil=advanceTime(t,3)
-    u.dome=id===1157
+    Object.assign(u,dispelProtection(u,t))
+    u.skyAt=t
+    u.skySeenAt=g.concealed(u,1-u.team)?null:t
     if(u.dome){
       clearDread(u);clearSlows(u);clearControl(u)
       u.skyLanding={x:u.x,y:u.y}
       u.route=null
     }
-  }else{
-    u.daybreakUntil=advanceTime(t,5)
-    u.sunpool=id===1156
-  }
+  }else startDaybreak(u,t)
   return true
 }
 

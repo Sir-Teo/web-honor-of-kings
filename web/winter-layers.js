@@ -1,5 +1,8 @@
 import * as T from './lib/three.module.min.js'
 import {effectPool,sample} from './effect-pool.js'
+import {particleBatch} from './particle-batch.js'
+import {winterDelay} from './zhaojun-timing.js'
+import {winterParticles} from './assets/winter-particles.js'
 import {particleFrame} from './particle-frame.js'
 
 // Precompute a repeatable cast. The APK supplies ranges rather than the random
@@ -20,7 +23,16 @@ export function windSchedule(wind){
   return particles
 }
 
-export function winterLayers(scene,pools,data,low,{mist,wind,ground,flash,cracks,fracture}){
+// A fixed spiral distribution fills the warning cylinder. Depth, drift and
+// descent are presentation choices. Use the same field for preview and play.
+const snowPaths=Array.from({length:36},(_,i)=>({
+  angle:i*2.399963,offset:(.17+i*.44872)%1,radius:.25+.64*Math.sqrt(i*.754878%1),
+  life:1.1+.9*(i*.56984%1),width:.04+.076*(i*.41421%1),tile:i%4
+}))
+const iceColor=[192,230,255]
+
+export function winterLayers(scene,pools,data,low,maps){
+  const {mist,wind,ground,flash,cracks,fracture,ripple,spark,flakes,'spark-low':lowSpark}=maps
   const {tracks}=data
   const schedule=windSchedule(tracks.wind)
   const tier=low?tracks.eco:tracks.standard
@@ -38,6 +50,72 @@ export function winterLayers(scene,pools,data,low,{mist,wind,ground,flash,cracks
   pools.cracks=effectPool(scene,{...sprite,name:'magic_CPxs_kx_018'},cracks,add)
   pools.fracture=effectPool(scene,tracks.fracture,fracture,{...add,alphaMap:fracture})
   pools.wall=effectPool(scene,data.cage,mist,add)
+  pools.freeze=effectPool(scene,{...sprite,name:'Ice_xjj_02'},maps.freeze,add)
+  if(!low)pools.glint=effectPool(scene,{...sprite,name:'paokou_van_01'},maps.glint,add)
+
+  const snow=pools.snow=particleBatch(scene,'Snow',flakes,{capacity:low?12:36})
+  const position=new T.Vector3()
+  function snowfall(x,z,r,time,fade,reduced,facing){
+    const count=reduced?8:low?12:36
+    for(let i=0;i<count;i++){
+      const path=snowPaths[i]
+      const phase=(path.offset+(reduced?0:time/path.life))%1
+      const angle=path.angle+(reduced?0:time*.69)+.25*Math.sin(phase*2*Math.PI)
+      const radius=r*path.radius
+      position.set(x+Math.cos(angle)*radius,(.07+.95*(1-phase))*r,z+Math.sin(angle)*radius)
+      const size=r*path.width
+      const alpha=.91*fade*Math.min(1,phase*6,(1-phase)*4)
+      snow.add(position,facing,size,size,angle,iceColor,alpha,path.tile,2,2)
+    }
+  }
+
+  const flashKey=low?'spark-low':'spark'
+  const sparkMap=low?lowSpark:spark
+  pools.landingSpark=effectPool(scene,{...tracks.fracture,name:'WinterSpark'},sparkMap,add)
+  if(!low)pools.landingRing=effectPool(scene,{...sprite,name:'Ice_bo_03'},ripple,add)
+
+  // The source emits at 280 ms in its own drop. Align that instant with
+  // the actual damage scan, as we do for the tip of the falling shard.
+  function landing(place,x,z,scale,age,pitch=-Math.PI/2){
+    const flash=winterParticles[flashKey],burst=particleFrame(flash,age)
+    if(burst){
+      // The shared burst mesh spans two units. Normalize the larger LOD4
+      // flare so it reads as one hit even in a tightly packed wave.
+      const width=burst.width*scale*(low?.27:.65)
+      tint(place('landingSpark',x,flash.lift*scale,z,width,burst.alpha,low?pitch:0),burst)
+    }
+    if(low)return
+    const layer=winterParticles.ripple,ring=particleFrame(layer,age)
+    if(ring)tint(place('landingRing',x,layer.lift*scale,z,ring.width*scale*.75,ring.alpha,pitch),ring)
+  }
+
+  // Only a confirmed prison owns this mark. The cast's wall and cracks
+  // stay on the ground when the target moves or cleanses the freeze.
+  const patch=winterParticles[low?'freeze-low':'freeze']
+  const fullWidth=patch.width.at(-1)[1]
+  function freeze(place,x,z,scale,age,left,reduced,pitch=-Math.PI/2,facing){
+    if(age<0||left<=0)return 0
+    const fade=reduced?1:Math.min(1,left*6)
+    const frame=particleFrame(patch,reduced?1:age,true)
+    if(!frame)return 1
+    if(frame.alpha){
+      const sheet=place('freeze',x,patch.lift*scale,z,frame.width*scale,
+        frame.alpha*fade*patch.gain*.65,patch.vertical?0:pitch)
+      if(patch.vertical&&facing)sheet.quaternion.copy(facing)
+      tint(sheet,frame)
+    }
+    if(!low&&!reduced){
+      const layer=winterParticles.glint,flash=particleFrame(layer,age)
+      if(flash?.width){
+        // The flash is relative to the victim's center, not the terrain.
+        const height=(1+layer.lift+layer.speed*age)*scale
+        const mesh=place('glint',x,height,z,flash.width*scale,flash.alpha*layer.gain*.55,0)
+        if(facing)mesh.quaternion.copy(facing)
+        tint(mesh,flash)
+      }
+    }
+    return frame.width/fullWidth
+  }
 
   function prison(place,x,z,r,age,reduced,pitch=-Math.PI/2){
     const scale=r/4
@@ -51,9 +129,12 @@ export function winterLayers(scene,pools,data,low,{mist,wind,ground,flash,cracks
     }
   }
 
-  function storm(place,x,z,r,age,reduced,pitch=-Math.PI/2){
-    if(age<0||age>=tracks.wind.duration)return
+  function storm(place,x,z,r,age,reduced,pitch=-Math.PI/2,facing){
+    if(age< -winterDelay||age>=tracks.wind.duration)return
     const fade=Math.min(1,(tracks.wind.duration-age)*2)
+    const time=age+winterDelay
+    if(facing)snowfall(x,z,r,time,Math.min(fade,time*6),reduced,facing)
+    if(age<0)return
     const {rgba,life,period}=tracks.ground
     if(age%period<life||reduced){
       const sheet=place('storm',x,.1,z,r/5,rgba[3]*fade,pitch)
@@ -98,7 +179,7 @@ export function winterLayers(scene,pools,data,low,{mist,wind,ground,flash,cracks
     mat.map.offset.set(ox,oy)
     mat.color.setRGB(red,green,blue,T.SRGBColorSpace)
   }
-  return {storm,impact,prison}
+  return {storm,impact,prison,freeze,landing}
 }
 
 function tint(mesh,frame){

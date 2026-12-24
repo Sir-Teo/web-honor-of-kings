@@ -52,7 +52,7 @@ export function equipDefense(u,ids,total){
 }
 
 export function resetDefense(u){
-  u.lightUntil=u.counterUntil=u.traceUntil=u.tempestUntil=u.scarSlow=0
+  u.lightUntil=u.counterUntil=u.traceUntil=u.traceBreak=u.traceRegen=u.tempestUntil=u.scarSlow=0
   u.lightSource=u.recentLoss=null
   u.guardHits=u.guardHeal=u.capeAt=null
   if(u.impactField)u.impactField.warning.duration=0

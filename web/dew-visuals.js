@@ -3,8 +3,9 @@ import {animate,bodyFactory,motion,registerVariation} from './models.js'
 import {effectPool} from './effect-pool.js'
 import {canvasStage} from './canvas-stage.js'
 import {groundAspect} from './terrain.js'
-import {inSight} from './vision.js'
-import {dewRadius,firstDew,dewRegrowth} from './dew.js'
+import {fullSight,inSight,sightTeam} from './vision.js'
+import {pulseEstimate} from './recovery.js'
+import {dewPreview,dewRadius,firstDew,dewRegrowth} from './dew.js'
 
 export function dewProgress(ready,t){
   const delay=ready===firstDew?firstDew:dewRegrowth
@@ -40,7 +41,7 @@ export async function dewVisuals(game,scene,models,tex,flat){
   function update(visible,reduced,ending){
     const t=game.time
     for(const {body,ring,drop} of entries){
-      const left=drop.ready-t,ready=left<=0,ally=drop.tower.team===game.player.team
+      const left=drop.ready-t,ready=left<=0,ally=fullSight(game)||drop.tower.team===sightTeam(game)
       body.visible=!!(ending==null&&drop.tower.hp&&(ready||ally)&&visible(drop)&&inSight(game,drop,game.player.team))
       ring.visible=body.visible&&ally
       if(!body.visible)continue
@@ -82,4 +83,76 @@ export async function dewVisuals(game,scene,models,tex,flat){
     }
   }
   return {update,paint,dispose(){stage?.dispose()}}
+}
+
+// Use the measured HUD and bar bounds. Try the preferred anchor and
+// the edges of nearby obstacles, keeping the marker free for a second tap.
+export function dewSlot(x,top,size,width,height,w,h,taken,touch){
+  const pad=touch?24:7,above=top-pad-height,below=top+size+pad
+  const near=taken.filter(r=>r.bottom>=above-height-80&&r.top<=below+height+80)
+  const rows=[above,below],cols=[x-width/2]
+  for(const r of near){
+    rows.push(r.top-height-4,r.bottom+4)
+    cols.push(r.left-width-4,r.right+4)
+  }
+  let best=Infinity,slot
+  for(const y of new Set(rows)){
+    const t=Math.round(Math.max(4,Math.min(y,h-height-4)))
+    const blockers=near.filter(r=>t+height+3>r.top&&t-3<r.bottom)
+    for(const a of cols){
+      const l=Math.round(Math.max(4,Math.min(a,w-width-4)))
+      let cost=Math.hypot(l+width/2-x,t-above)
+      if(cost>=best)continue
+      if(t+height>top-pad&&t<below&&l<x+size&&l+width>x-size)cost+=5000
+      for(const b of blockers){
+        const overlap=Math.min(l+width+3,b.right)-Math.max(l-3,b.left)
+        if(overlap>0)cost+=100+overlap*(Math.min(t+height+3,b.bottom)-Math.max(t-3,b.top))
+      }
+      if(cost<best){
+        best=cost
+        slot={left:l,right:l+width,top:t,bottom:t+height}
+      }
+    }
+  }
+  return slot
+}
+
+export function drawDewPreview(ctx,game,{drop,x,top,size},w,h,taken){
+  const preview=dewPreview(game,drop)
+  const touch=game.input.dewPress===drop
+  const lines=[preview?touch?'Tap to collect':'Right-click to collect':'Health and mana full']
+  if(preview){
+    lines.push('You · +'+pulseEstimate(preview.direct))
+    if(preview.shared)lines.push(preview.ally.hero.name+' · +'+pulseEstimate(preview.shared))
+  }
+  ctx.save()
+  ctx.font='bold 13px HoK'
+  ctx.textAlign='center'
+  const width=Math.min(w-10,Math.max(...lines.map(line=>ctx.measureText(line).width))+24)
+  const height=18*lines.length+12
+  const area=dewSlot(x,top,size,width,height,w,h,taken,touch)
+  const {left,top:y}=area
+  ctx.textBaseline='alphabetic'
+  if(Math.abs(left+width/2-x)>width/2||Math.abs(y+height/2-top)>height+size+24){
+    ctx.beginPath()
+    ctx.moveTo(x,top+size/2)
+    ctx.lineTo(left+width/2,y+height/2)
+    ctx.strokeStyle='#9bffcfaa'
+    ctx.lineWidth=1.5
+    ctx.stroke()
+  }
+  ctx.fillStyle='#041a2af2'
+  ctx.strokeStyle='#7adfb4'
+  ctx.lineWidth=1
+  ctx.beginPath()
+  if(ctx.roundRect)ctx.roundRect(left,y,width,height,6)
+  else ctx.rect(left,y,width,height)
+  ctx.fill()
+  ctx.stroke()
+  lines.forEach((line,i)=>{
+    ctx.fillStyle=i===0?'#fff1cf':i===1?'#afffc4':'#a6e6ff'
+    ctx.fillText(line,left+width/2,y+19+i*18,width-12)
+  })
+  ctx.restore()
+  return area
 }

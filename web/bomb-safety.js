@@ -1,0 +1,102 @@
+import {dist} from './kits.js'
+import {reacted} from './difficulty.js'
+import {travel} from './nav.js'
+import {crossesRing} from './ground-route.js'
+import {covered} from './structures.js'
+import {visibleWarning} from './vision.js'
+
+// The countdown belongs to the carrier. It remains visible when the
+// caster leaves sight, and a neutral monster can carry either team's bomb.
+function exposed(u,b){
+  return u.hp>0&&!(u.invulnerable>b.until||u.untargetableUntil>b.until)
+}
+
+export function bombAdvice(g,carrier){
+  const p=g.replay?g.input.spectator??g.player:g.player
+  const b=carrier.bomb
+  if(!b)return
+  const team=b.owner?.team??b.team
+  if(!(b.until>g.time)||team==null||team===p.team||!p.hp||!carrier.hp)return
+  if(carrier!==p){
+    if(exposed(p,b)&&dist(p,carrier)<=b.radius)return 'Move out'
+  }else if(g.heroes.some(h=>h!==p&&h.team===p.team&&exposed(h,b)&&dist(h,p)<=b.radius)){
+    return 'Spread out'
+  }
+}
+
+export function nearbyBomb(g){
+  if(!(g.bombUntil>g.time))return
+  let first
+  for(const e of g.units){
+    if(e===g.player||!e.bomb||g.concealed(e,g.player.team)||!bombAdvice(g,e))continue
+    if(!first||e.bomb.until<first.bomb.until)first=e
+  }
+  return first
+}
+
+// Trace the same bank slides as walking. On a carrier the circles to
+// leave are centered on teammates. Choose one way out of the whole group
+// without dragging the explosion onto another hero on the far side.
+function separation(g,u,b,centers,carrying){
+  const radius=b.radius,nearest=centers.reduce((a,c)=>dist(u,c)<dist(u,a)?c:a)
+  let angle=Math.atan2(u.y-nearest.y,u.x-nearest.x)
+  if(u.x===nearest.x&&u.y===nearest.y)angle=(u.team===0)===carrying?Math.PI*.75:-Math.PI*.25
+  const towers=g.defenses.filter(d=>d.team!==u.team&&d.hp&&!(d.stun>g.time)&&
+    dist(u,d)<=d.range+6&&!covered(g,d))
+  const warnings=g.warnings.filter(w=>w.team!==u.team&&w.at<=b.until&&visibleWarning(g,w,u))
+  const outside=centers.filter(c=>dist(c,u)>radius).map(c=>({x:c.x,y:c.y,range:radius}))
+  const count=p=>centers.reduce((n,c)=>n+(dist(p,c)<=radius),0)
+  const initial=count(u)
+  let best=-Infinity,heading
+  for(let i=0;i<16;i++){
+    const a=angle+i*Math.PI/8,v={x:Math.cos(a),y:Math.sin(a)}
+    const max=Math.min(6,g.walkSpeed(u,v)*(b.until-g.time))
+    const probe={x:u.x,y:u.y}
+    for(let d=0;d<max-1e-8;){
+      const step=Math.min(.3,max-d)
+      const from={x:probe.x,y:probe.y}
+      travel(probe,v,step)
+      d+=step
+      if(dist(from,probe)<1e-6||towers.some(t=>dist(from,t)>t.range?crossesRing(from,probe,t):dist(probe,t)<dist(from,t)))break
+      if(warnings.some(w=>dist(probe,w)<=w.radius&&dist(probe,w)<=dist(from,w)))break
+      // Check the entire crossing. Death or Purify can trigger the
+      // explosion on the way past a teammate who started outside.
+      if(outside.some(c=>crossesRing(from,probe,c)))break
+      const remaining=count(probe)
+      if(remaining>=initial)continue
+      const clear=centers.every(c=>dist(c,probe)>radius+.28)
+      const score=(initial-remaining)*10+(clear?1:0)-d*.1
+      if(score>best){best=score;heading=v}
+      if(clear)break
+    }
+  }
+  return heading
+}
+
+export function evadeBomb(g,u,dt){
+  if(!(g.bombUntil>g.time))return false
+  for(const e of g.units){
+    const b=e.bomb
+    if(!b?.owner||!e.hp||b.owner.team===u.team||b.until<=g.time||u.recall&&u.recall<b.until||
+      g.concealed(e,u.team)||!reacted(g,u,b,dt))continue
+    const carrying=e===u
+    if(!carrying&&!exposed(u,b))continue
+    // A wounded carrier can die and detonate early. Otherwise keep
+    // fighting until there is time for a full crossing and a turn.
+    const left=b.until-g.time
+    if(e.hp>e.max*.35&&left>.6+b.radius/g.walkSpeed(u))continue
+    const centers=carrying?g.heroes.filter(h=>h!==u&&h.team===u.team&&exposed(h,b)&&dist(h,u)<=b.radius+6):[e]
+    const close=centers.some(c=>dist(u,c)<=b.radius)
+    if(!close){
+      if(left<.6&&!u.retreat&&!u.recall&&centers.some(c=>dist(u,c)<=b.radius+.4))return true
+      continue
+    }
+    // A new ally can step into the route between two decisions.
+    const heading=separation(g,u,b,centers,carrying)
+    if(heading){
+      g.walk(u,heading,dt)
+      return true
+    }
+  }
+  return false
+}

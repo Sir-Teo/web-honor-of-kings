@@ -93,7 +93,7 @@ async function run(){
         game.player.shadowReady>game.time&&game.player.recall>game.time))
       assert.ok(await p.isVisible('#portalMap'))
       await touch('touchEnd')
-      await p.tap('#portalMap button')
+      await p.tap('#portalMap .travelCancel')
       // A primary lift may get a native click after the buttons move.
       // Verify a single activation even when another control moves underneath.
       await p.evaluate(()=>{actions.length=0;game.settings.holdSkillInfo=false})

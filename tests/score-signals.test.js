@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
+import {recentCast,reportCast,scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),a=g.heroes[1],e=g.heroes[5],other=g.heroes[6]
@@ -157,4 +157,119 @@ test('every enemy spell report uses an APK badge until cleared',()=>{
     assert.equal(g.scoreMessage.icon,undefined)
     assert.ok(!signalBoard(g).includes(path))
   }
+})
+
+test('quick reports observe a local cast before Flash moves and never send automatically',()=>{
+  const {g,e}=setup()
+  Object.assign(g.player,{x:44,y:50})
+  g.heroes[1].x=35
+  assert.ok(g.useCommon(e,{x:1,y:0}))
+  assert.ok(g.concealed(e,g.player.team))
+  const c=recentCast(g)
+  assert.equal(c.target,e)
+  assert.equal(c.icon,'flash')
+  assert.equal(g.spellReports,undefined)
+  assert.equal(g.teamMessages,undefined)
+  assert.equal(g.focusCall,undefined)
+  g.time+=2.25
+  for(const key of ['commonReady','cd','mana','ranks'])
+    Object.defineProperty(e,key,{get(){throw Error('hidden '+key)}})
+  const order=g.call={type:'gather',until:16}
+  assert.ok(reportCast(g,c))
+  assert.equal(g.spellReports.get(e),130)
+  assert.equal(spellStatus(g,e),'~118s')
+  assert.equal(g.call,order)
+  assert.equal(g.focusCall.target,e)
+  assert.equal(g.teamMessages[0].text,'Enemy '+e.hero.name+' used Flash')
+  g.time+=1
+  assert.ok(!reportCast(g,c))
+  assert.equal(g.teamMessages.length,1)
+})
+
+test('fog, hidden approaches, remote allies, practice and rejected casts provide no shortcut',()=>{
+  for(const mode of ['fog','stealth','remote','practice','replay','failed','dead']){
+    const {g,e,a}=setup()
+    Object.assign(g.player,{x:50,y:50})
+    if(mode==='fog'){a.x=35;e.x=63}
+    if(mode==='stealth')e.hiddenUntil=15
+    if(mode==='remote')g.player.x=35
+    if(mode==='practice')g.practice={}
+    if(mode==='replay')g.replay=true
+    if(mode==='dead')g.player.hp=0
+    if(mode==='failed')e.common='smite'
+    assert.equal(g.useCommon(e,{x:-1,y:0}),mode!=='failed',mode)
+    if(mode==='fog')assert.equal(g.concealed(e,g.player.team),false)
+    assert.equal(g.seenCasts,undefined,mode)
+  }
+})
+
+test('an ultimate report captures the level at the cast and preserves the other spell',()=>{
+  const {g,e}=setup()
+  Object.assign(g.player,{x:51,y:50})
+  Object.assign(e,{level:7,ranks:[3,3,1],mana:0})
+  assert.ok(!g.cast(e,2,{x:-1,y:0}))
+  assert.equal(recentCast(g),undefined)
+  e.mana=600
+  assert.ok(g.useCommon(e,{x:0,y:1}))
+  const spell=recentCast(g)
+  assert.ok(g.cast(e,2,{x:-1,y:0}))
+  const ult=recentCast(g)
+  assert.equal(ult.icon,'ultimate')
+  e.level=8
+  g.time+=1
+  assert.ok(reportCast(g,spell))
+  assert.ok(!reportCast(g,ult))
+  g.time+=1
+  assert.equal(recentCast(g),ult)
+  assert.ok(reportCast(g,ult))
+  assert.equal(g.ultimateReports.get(e),10+e.hero.skills[2][1])
+  assert.equal(g.spellReports.get(e),130)
+})
+
+test('expired, superseded and manually handled reports cannot clear or restart an estimate',()=>{
+  for(const mode of ['timeout','newLife','observer','manual','newCast','finish']){
+    const {g,e}=setup()
+    Object.assign(g.player,{x:50,y:50})
+    assert.ok(g.useCommon(e,{x:-1,y:0}))
+    const c=recentCast(g)
+    if(mode==='timeout')g.time+=4
+    if(mode==='newLife')e.life++
+    if(mode==='observer')g.player.life++
+    if(mode==='manual')scoreSignal(g,e,'spell')
+    if(mode==='newCast'){
+      g.time++
+      e.commonReady=0
+      assert.ok(g.useCommon(e,{x:1,y:0}))
+    }
+    if(mode==='finish')g.winner=1
+    assert.ok(!reportCast(g,c),mode)
+    assert.equal(spellStatus(g,e),mode==='manual'?'~120s':'Used?',mode)
+  }
+})
+
+test('reporting another witnessed cast refreshes an earlier estimate and snapshots the spell equipment',()=>{
+  const {g,e}=setup()
+  Object.assign(g.player,{x:50,y:50})
+  assert.ok(scoreSignal(g,e,'spell'))
+  g.time+=10
+  assert.ok(g.useCommon(e,{x:-1,y:0}))
+  e.boots=1423
+  g.time+=1.5
+  assert.ok(reportCast(g,recentCast(g)))
+  assert.equal(g.spellReports.get(e),140)
+  assert.equal(g.scoreMessage.icon,'flash')
+  assert.ok(scoreSignal(g,e,'spell'))
+  assert.equal(spellStatus(g,e),'Used?')
+})
+
+test('ending a beam does not offer another ultimate report',()=>{
+  const {g,e}=setup()
+  Object.assign(g.player,{x:50,y:50})
+  Object.assign(e,{hero:heroes.find(h=>h.id===142),mana:600,ranks:[2,1,1],level:4})
+  assert.ok(g.cast(e,2,{x:-1,y:0}))
+  assert.ok(reportCast(g,recentCast(g)))
+  g.time+=1.5
+  assert.ok(g.canRecast(e,2))
+  assert.ok(g.cast(e,2))
+  assert.equal(recentCast(g),undefined)
 })

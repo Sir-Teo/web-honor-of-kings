@@ -4,6 +4,8 @@ export const garudaActions={
     "warning": 300,
     "contact": 800,
     "duration": 2500,
+    "scan": 250,
+    "repeat": 400,
     "radius": 3000,
     "recovery": 500,
     "clip": 1933

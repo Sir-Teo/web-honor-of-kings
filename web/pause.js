@@ -1,3 +1,4 @@
+import {healingForecast,pulseEstimate} from './recovery.js'
 import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {catchUpPercent,withCatchUp} from './experience.js'
@@ -34,7 +35,9 @@ import {songStats} from './cai-yan.js'
 import {timeReduction,timeSpeed} from './sun-bin.js'
 import {arcana,summary} from './arcana.js'
 import {teamPickups} from './equipment.js'
-import {roamCooldown,pickupLimit,roamShare,roamRecipient} from './roaming.js'
+import {linkPartner,linkRange,linkStart} from './starburst.js'
+import {secondsLeft} from './match-clock.js'
+import {roamCooldown,pickupLimit,roamShare,roamRecipient,rallySpeed} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
 import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
@@ -102,12 +105,29 @@ function rankPanel(g,i){
 function stats(g){
   const p=g.player
   const list=[['Health',Math.ceil(p.hp)+' / '+p.max]]
-  const {general,veil,pending}=healthSegments(p,g.time)
+  const forecast=healingForecast(p,g.time,g)
+  const {general,veil}=healthSegments(p,g.time,true,forecast)
   if(general)list.push(['General shield',Math.ceil(general)])
   if(veil)list.push(['Magic-only shield',Math.ceil(veil)])
   if(p.bomb?.until>g.time)list.push(['Time Bomb',Math.round(p.bomb.damage)+' before defenses in '+(p.bomb.until-g.time).toFixed(1)+'s'])
   if(p.flux?.until>g.time&&p.flux.speed)list.push(['Time Flux speed','+'+p.flux.speed+' for '+(p.flux.until-g.time).toFixed(1)+'s'])
-  if(pending)list.push(['Time Flux healing',Math.round(pending)+' HP expected'])
+  if(p.traceUntil>g.time)list.push(['Traceless healing',Math.round(forecast?.trace||0)+' HP expected'])
+  if(forecast?.flux)list.push(['Time Flux healing',Math.round(forecast.flux)+' HP expected'])
+  for(const row of forecast?.rows??[]){
+    const name={recoverUntil:'Recovery',dewUntil:'Healing Dew',sharedDewUntil:'Shared Dew',
+      hymn:"Can't Touch This",song:'Hymn on you',tune:'Tune on you',starburst:'Starburst'}[row.key]
+    list.push([name+' ×'+row.left,pulseEstimate(row)+' expected'])
+  }
+  const tether=linkPartner(g,p)
+  if(tether){
+    const {partner,link,distance}=tether
+    list.push(['Starburst partner',partner.hero.name],['Link distance',distance.toFixed(1)+' / '+linkRange])
+    if(p.starPulse?.at>linkStart(link))list.push(['Last pulse',pulseEstimate(p.starPulse)])
+  }
+  if(p.roam?.skill?.name==='Starburst'){
+    list.push(['Starburst charges',(p.stars??2)+' / 2'])
+    if(p.nextStar>g.time)list.push(['Next charge',secondsLeft(p.nextStar,g.time)+'s'])
+  }
   list.push(['HP per 5s',healthRegen(p)])
   if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
   const display=n=>Number(n.toFixed(1))
@@ -181,6 +201,8 @@ function stats(g){
   const boost=fountainSpeed(p,g.time)
   if(boost)list.push([onSpeedPlatform(p)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
   const sprint=sprintSpeed(p,g.time),reign=reignSpeed(p,g.time)
+  if(p.rescue>0&&p.rescueUntil>g.time)list.push(['Rescue shield',Math.ceil(p.rescue)+' / '+Math.ceil(p.rescueCapacity??p.rescue)])
+  if(p.rallyUntil>g.time)list.push(['Rally movement speed','+'+Math.round(rallySpeed(p,g.time)*100)+'%'])
   if(sprint)list.push(['Sprint movement speed','+'+Math.round(sprint*100)+'%'])
   if(reign)list.push(['Dark Tyrant movement speed','+'+Math.round(reign*100)+'%'])
   if(windSpeed(p,g.time))list.push(['Divine Wind movement speed','+'+Math.round(windSpeed(p,g.time))])
@@ -279,7 +301,8 @@ function guide(g,desktop){
     ['Active effects','Hold an icon and slide to inspect. Hold › for the next page. Lift to close.'])
   if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
   if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1 second to read it. Lift to close without casting. Charged skills and recasts stay active.'])
-  if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, gold, cooldowns, waves and enemy AI.'])
+  if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, speed, gold, cooldowns, waves and enemy AI.'],
+    [desktop?'8':'Enemy cast','Choose an enemy skill to dodge or block. Tap the countdown to reopen Practice.'])
   else lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])
   if(!g.practice)lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
@@ -300,6 +323,8 @@ function guide(g,desktop){
     ['Chat bubble','Drag to a skill for its status, the gold bag for your next item, the score for team gold, or a target on the field or minimap to call for help.'])
   lines.push([desktop?'N':'Active item','Use your equipped item. In the shop, select an owned item and choose Equip to switch abilities.'])
   if(g.player.hero.id===538&&desktop)lines.push([keys.skills[1],'Hold to charge, then release to dash.'])
+  if(g.player.hero.id===167)lines.push(['Protective Shroud','When Block lights up, cast before the countdown ends to stop the incoming skill and gain a shield.'])
+  if(g.player.hero.id===174)lines.push(['Protecting Winds','Guard marks physical damage you can prevent. Resist means the first 0.25s of Winds can stop incoming control. Magic damage still lands.'])
   if(g.player.hero.id===153&&desktop)lines.push(['T','Shadow'])
   lines.push(['Skills → Ranks','Compare ranks with your current gear and buffs.'+(desktop?' Press a skill key on the Skills tab to inspect it. Backspace returns to the list.':'')])
   if(!desktop&&g.settings.preciseAttack!=='off'){
@@ -307,6 +332,7 @@ function guide(g,desktop){
     const first=g.settings.precisionCast==='tap'?' The first strike uses your default target.':''
     lines.push(['Precise basic attack',gesture+' Release on gold to lock or red to clear. Return to center for smart targeting.'+first])
   }
+  if(g.settings.shotWarnings)lines.push(['Incoming shots','Sidestep the red path of a visible Burning Sun Arrow or Shark Cannon. Leave the red circle if a teammate will trigger the blast. The fireball count shows how many would hit you. Follow the chevrons to dodge them or escape a vortex, beam, spin or field. Amber chevrons mean you can leave the center to take less damage.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
   if(g.settings.portraits)lines.push([desktop?'L / Portraits':'Target Lock Display','Tap to lock and attack in range. Tap again to unlock. Drag a skill to a portrait for one cast. If the target disappears, release there to cancel.'+(desktop?' L cycles targets.':'')])
   if(!desktop&&g.settings.tapHealthBars)lines.push(['Enemy health bars','Tap a nearby hero’s bar or level badge to lock and attack once in range. Tap again to unlock.'])
@@ -322,7 +348,7 @@ function guide(g,desktop){
   if(priority)lines.push([priority,g.settings.target==='near'?
     'Attack the closest eligible enemy, including minions and exposed structures. Lock an enemy to override this choice.':
     'Favor enemy heroes. If two have the same '+(g.settings.target==='weak'?'percentage of HP':'amount of HP')+', attack the closer one.'])
-  if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Tap Attack to keep striking that enemy. Moving, aiming, recalling or hiding in brush pauses automatic attacks.'+(desktop?' Press X to stop until you attack again.':'')])
+  if(g.settings.autoAttack)lines.push(['Auto basic attack','Attack in range when idle. Tap Attack to stay on one enemy. Follow-ups pause during immunity, movement, aiming, recall or hiding in brush.'+(desktop?' Press X to stop until you attack again.':'')])
   if(g.settings.chase&&g.settings.chase!=='off')lines.push(['Chase distance',g.settings.chaseWhenMove?
     'Hold Attack to approach even while steering. Release to follow your movement direction.':
     'Hold Attack to approach a nearby target. Release or steer to stop chasing.'])

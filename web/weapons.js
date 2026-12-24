@@ -1,3 +1,4 @@
+import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
 import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
 import {apoplexy} from './defensive-actives.js'
@@ -69,11 +70,13 @@ export function equipWeapons(u,ids,total,base){
   if(!gear.has(1135))u.sparks=0
 }
 
+export const curtainCooldown=120
 export const curtainReady=(u,t)=>u.weapons?.has(1127)&&!(u.curtainReady>t)
 export function darkCurtain(u,t){
   const bonus=Math.min(.5,Math.floor((u.curtainAge||0)/5)*.01)
   u.hp=Math.max(1,u.hp)
-  u.curtainReady=t+120
+  u.curtainReady=t+curtainCooldown
+  u.curtainAt=t
   u.curtainUntil=u.invulnerable=t+(ranged(u)?.75:1)+bonus
 }
 export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
@@ -107,7 +110,7 @@ export const hasWeaponEffects=u=>u.weapons||u.defenseItems?.has(13310)||u.defens
 export const bladeSpeed=(u,t)=>u.excaliburUntil>t?.1*u.excaliburStacks:0
 
 export function weaponRoll(u,t){
-  if(!hasWeaponEffects(u)&&u.boots!==1425)return
+  if(!hasWeaponEffects(u)&&u.boots!==1425&&!sunpoolActive(u,t))return
   return {life:u.life,master:u.master?.until>t?u.master:null}
 }
 export function weaponDamage(u,v,t,master=u.master){
@@ -130,10 +133,28 @@ export function weaponDamage(u,v,t,master=u.master){
   return {physical:physical+scar,scar,magic:sorcery+excalibur+spark,sorcery,excalibur,spark,chain}
 }
 
+export const lightningRecovery=u=>u.boots===1425?(ranged(u)?30:20)*(1+progress(u)):0
+
+export const frostscarRadius=3
+
+// Live sparks and attack previews use the same visible, nearest unvisited
+// target at each hop. Equal distances keep unit spawn order.
+export function nextSpark(g,u,from,seen){
+  let nearest,distance=Infinity
+  for(const e of g.enemies(u,5,from)){
+    if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
+    const d=Math.hypot(e.x-from.x,e.y-from.y)
+    if(d>=distance||g.concealed(e,u.team))continue
+    nearest=e
+    distance=d
+  }
+  return nearest
+}
+
 export function weaponHit(g,u,v,roll){
   if(!roll||roll.used||roll.life!==u.life||!u.hp||v.kind==='tower'||v.kind==='base')return
   roll.used=true
-  if(u.boots===1425)restore(g,u,(ranged(u)?30:20)*(1+progress(u)),null,false)
+  if(u.boots===1425)restore(g,u,lightningRecovery(u),null,false)
   const t=g.time
   const {physical,scar,sorcery,excalibur,spark,chain}=weaponDamage(u,v,t,roll.master)
   if(u.magicItems?.has(1728)){
@@ -143,7 +164,7 @@ export function weaponHit(g,u,v,roll){
   }
   if(roll.master&&roll.master===u.master)u.master=null
   if(scar){
-    const radius=3
+    const radius=frostscarRadius
     g.effect('frost',v,v,'#96cdff',.6,radius).frostItem='scar'
     for(const e of g.enemies(u,radius,v)){
       if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
@@ -157,13 +178,10 @@ export function weaponHit(g,u,v,roll){
   if(physical>scar&&v.hp)g.hurt(u,v,physical-scar,false,false,true,'Weapon damage')
   if(sorcery&&v.hp)g.hurt(u,v,sorcery,true,false,true,'Savagery')
   if(excalibur&&v.hp)g.hurt(u,v,excalibur,true,false,true,'Excalibur')
-  if(u.sunpool&&u.daybreakUntil>t&&ranged(u)){
-    const target=g.enemies(u,4,v).filter(e=>e!==v&&e.kind!=='tower'&&e.kind!=='base'&&!g.concealed(e,u.team))
-      .sort((a,b)=>Math.hypot(a.x-v.x,a.y-v.y)-Math.hypot(b.x-v.x,b.y-v.y))[0]
-    if(target){
-      g.effect('bolt',u,target,'#ffda83',.2)
-      g.hurt(u,target,.3*u.atk,false,false,true,'Daybreak')
-    }
+  const second=sunpoolTarget(g,u,v)
+  if(second){
+    g.effect('bolt',u,second,'#ffda83',.2)
+    g.hurt(u,second,sunpoolPower(u),false,false,true,'Daybreak')
   }
   if(!spark)return
   u.sparks=((u.sparks||0)+1)%3
@@ -176,9 +194,7 @@ export function weaponHit(g,u,v,roll){
     g.effect('bolt',from,target,'#9ffaff',.24)
     if(target.hp)g.hurt(u,target,chain,true,false,true,'Chain lightning')
     from=target
-    const distance=e=>Math.hypot(e.x-from.x,e.y-from.y)
-    target=g.enemies(u,5,from).filter(e=>!seen.has(e)&&e.kind!=='tower'&&e.kind!=='base'&&!g.concealed(e,u.team))
-      .sort((a,b)=>distance(a)-distance(b))[0]
+    target=nextSpark(g,u,from,seen)
   }
 }
 

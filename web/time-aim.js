@@ -1,0 +1,169 @@
+import {shape} from './aim.js'
+import {dist} from './kits.js'
+import {flightRange} from './nav.js'
+import {intercept,timeBomb,timeLapse} from './projectiles.js'
+import {projectileStride,strideSamples,sweepFrames,maxStrideSpeed} from './stride.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {turn,sweepWindows,windows,margin,facing} from './aim-windows.js'
+import {coversStrike} from './strike-shapes.js'
+
+export const lapseReach=timeLapse.distance+timeLapse.spawn+timeLapse.blast
+
+export function timeRange(start,dx,dy,path){
+  const end=flightRange(start,dx,dy,path.distance+path.spawn)
+  const spawn=Math.min(path.spawn,end)
+  return {left:end-spawn,spawn,reach:end}
+}
+
+export function trajectory(u,start,v,path){
+  const length=Math.hypot(v.x,v.y)
+  const dx=length?v.x/length:1,dy=length?v.y/length:0
+  return {x:start.x,y:start.y,u,dx,dy,...timeRange(start,dx,dy,path),
+    width:path.radius,front:path.front,speed:path.speed}
+}
+
+// Only the release origin can move during the throw. Reuse the actual
+// remaining distance once the bomb has left Sun Bin's hands.
+function prepare(g,u,ultimate,hidden,shot,origin=u){
+  const path=ultimate?timeLapse:timeBomb
+  const flying=shot&&!shot.drawing
+  if(flying)origin=shot
+  const release=flying?g.time:shot?.release??advanceTime(g.time,path.release)
+  const left=flying?shot.left:path.distance
+  const {speed,front,radius:width}=path
+  const area={lo:0,hi:left+front,width}
+  const steps=sweepFrames(g.time,{area,release,front,speed,duration:left/speed})
+  const horizon=(steps.at(-1).n-1)/tickRate
+  const range=Math.hypot(area.hi,width)+(ultimate?path.blast:0)+1e-8
+  const paths=[]
+  for(const e of g.units){
+    if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
+    const d=dist(origin,e)
+    if(d>range+maxStrideSpeed*horizon||hidden(e))continue
+    const track=g.settings.leadAim&&projectileStride(g,u,e)
+    if(d>range+(track?.speed||0)*horizon)continue
+    const points=track&&strideSamples(e,track,steps)
+    paths.push({e,points})
+  }
+  // Preserve unit order for ties at the front of each sweep. An untargetable
+  // unit can reappear during flight and intercept a later frame.
+  for(const [i,frame] of steps.entries()){
+    frame.time=frame.at
+    frame.targets=[]
+    frame.stopped=[]
+    for(const {e,points} of paths){
+      if(e.untargetableUntil>frame.at||e.invulnerable>frame.at)continue
+      const p=points?points[i]:e
+      frame.targets.push({x:p.x,y:p.y,hp:e.hp,team:e.team,target:e})
+      frame.stopped.push(e)
+    }
+  }
+  return {u,ultimate,origin,path,steps,paths,area,flying,shot}
+}
+
+function trace(plan,v,stopped=false){
+  const {u,ultimate,origin,path,steps,flying,shot}=plan
+  const b=flying?{...shot}:trajectory(u,origin,v,path)
+  const {dx,dy}=b
+  const width={radius:path.radius,front:path.front}
+  for(const frame of steps){
+    const step=Math.min(b.left,frame.hi-frame.lo-path.front)
+    const targets=stopped?frame.stopped:frame.targets
+    const contact=intercept(frame,b,step,width,targets)?.first
+    if(!contact&&b.left>step+1e-8){
+      b.x+=dx*step
+      b.y+=dy*step
+      b.left-=step
+      continue
+    }
+    const start=flying?shot.origin:origin
+    const center=contact?{x:contact.x,y:contact.y}:ultimate?
+      {x:start.x+dx*b.reach,y:start.y+dy*b.reach}:null
+    const target=stopped?contact:contact?.target
+    const victims=[]
+    if(center)for(const p of targets){
+      const e=stopped?p:p.target
+      if(e.hero&&(ultimate?dist(p,center)<=path.blast:e===target))victims.push({target:e,p})
+    }
+    const reach=contact?(contact.x-origin.x)*dx+(contact.y-origin.y)*dy:
+      ultimate?b.reach:b.reach-b.spawn+path.front
+    return {center,target,at:frame.at,radius:path.blast,victims,reach}
+  }
+}
+
+export function timePreview(g,u,v,spec){
+  const plan=timeLanding(g,u,v,spec)
+  return plan.center?plan:null
+}
+
+export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.team)){
+  const ultimate=spec===shape(u.hero,2)
+  const plan=prepare(g,u,ultimate,hidden,shot,origin)
+  const result=trace(plan,v)
+  const trails=[]
+  for(const {e,points} of plan.paths){
+    if(!points)continue
+    const p=result.victims.find(h=>h.target===e)?.p
+    if(p||e===result.target)trails.push({target:e,p:p||result.center,inside:true})
+    else if(e.hero&&coversStrike(plan.area,plan.origin,v,e)){
+      const along=(e.x-plan.origin.x)*v.x+(e.y-plan.origin.y)*v.y
+      const index=plan.steps.findIndex(s=>s.hi>=along)
+      if(index>=0&&plan.steps[index].at<=result.at)trails.push({target:e,p:points[index],inside:false})
+    }
+  }
+  return {...result,ultimate,trails,shot}
+}
+
+// If no unit catches Time Lapse, the clock still opens at the end
+// of the throw. Include headings that cover a hero with its outer rim.
+function endCuts(cuts,origin,p,path){
+  const r=path.distance+path.spawn,d=dist(origin,p)
+  if(!d||Math.abs(d-r)>=path.blast)return
+  const a=Math.atan2(p.y-origin.y,p.x-origin.x)
+  const half=Math.acos((d*d+r*r-path.blast*path.blast)/(2*d*r))
+  cuts.push((a-half+turn)%turn,(a+half+turn)%turn,a<0?a+turn:a)
+}
+
+function bearings(plan,primary,direct){
+  const {origin,steps,paths,area,ultimate,path}=plan
+  const side=Math.atan2(direct.y,direct.x)+Math.PI/2
+  const cuts=[(side+turn)%turn,(side+Math.PI)%turn]
+  for(const {e,points} of paths){
+    if(!points||e===primary)windows(cuts,area,origin,e,0)
+    if(points)for(const [a,b] of sweepWindows(origin,steps,points))
+      cuts.push((a+turn)%turn,b%turn)
+    if(ultimate&&e.hero)endCuts(cuts,origin,points?points.at(-1):e,path)
+  }
+  return cuts.sort((a,b)=>a-b)
+}
+
+export function tapTime(g,u,slot,primary,direct,locked){
+  const plan=prepare(g,u,slot===2,e=>g.concealed(e,u.team))
+  const group=g.settings.groupAim&&!locked
+  if(!plan.paths.some(p=>p.e===primary)||!group&&!plan.paths.some(p=>p.points))return direct
+  function rank(v){
+    const hit=trace(plan,v)
+    if(!hit.victims.some(h=>h.target===primary))return
+    const count=group?hit.victims.filter(({target:e})=>!(e.shroud>hit.at||e.teleportGuards||
+      g.practice?.guard.has(e)||e.recall>g.time&&e.recall<hit.at)).length:1
+    const stop=trace(plan,v,true).victims.some(h=>h.target===primary)
+    return {count,stop:+stop,direct:+(hit.target===primary)}
+  }
+  let best=rank(direct),aim=direct,room=0
+  if(best?.stop&&(!slot||!group&&best.direct))return direct
+  const cuts=bearings(plan,primary,direct)
+  for(let i=0;i<cuts.length;i++){
+    const width=(cuts[i+1]??cuts[0]+turn)-cuts[i]
+    if(width<2*margin)continue
+    const v=facing(cuts[i]+width/2)
+    if(v.x*direct.x+v.y*direct.y<=0)continue
+    const next=rank(v)
+    if(!next)continue
+    const gain=best?next.count-best.count||next.stop-best.stop||next.direct-best.direct:1
+    if(gain<0||!gain&&(aim===direct||width<=room))continue
+    aim=v
+    best=next
+    room=width
+  }
+  return aim
+}

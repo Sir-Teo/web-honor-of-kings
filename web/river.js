@@ -1,3 +1,6 @@
+import {awaken} from './awakening.js'
+export {stormTick} from './awakening.js'
+import {grantVanguard} from './shadow.js'
 import {fighting} from './jungle.js'
 import {secondsLeft} from './match-clock.js'
 import {awardXP} from './experience.js'
@@ -43,13 +46,14 @@ function retire(g,b,at){
   g.shots=g.shots.filter(s=>s.u!==b&&s.v!==b)
 }
 
-function choosePit(g,b){
-  b.pitIndex=g.pits.indexOf(g.sample(g.pits))
+function choosePit(g,b,pit){
+  b.pitIndex=pit??g.pits.indexOf(g.sample(g.pits))
   b.spawn=g.pits[b.pitIndex]
   b.homeFace=riverSites.storm[b.pitIndex].face
 }
 
 export function riverPhase(g){
+  if(g.practice?.river)return
   const t=g.time+1e-8,dragon=g.storm
   if(t<opening.until)return
   if(!dragon.hp&&dragon.pitIndex==null&&t>=dragon.deadUntil-tempest.entrance&&t<dragon.deadUntil)
@@ -60,55 +64,33 @@ export function riverPhase(g){
     if(t>=until)retire(g,b,until)
   }
   if(t<stormSpawn)return
-  g.units=g.units.filter(u=>!g.bosses.includes(u))
+  // Practice can return to the original pits after the dragon arrives.
+  if(!g.practice)g.units=g.units.filter(u=>!g.bosses.includes(u))
   g.bosses=[g.storm]
 }
 
-function spawnStorm(g,b){
-  if(b.pitIndex==null)choosePit(g,b)
-  const hp=50000+2000*Math.floor((g.time+1e-8-stormSpawn)/60)
+export function bossHealth(buff,dark,time){
+  if(buff!=='storm')return dark?32000:16000
+  return 50000+2000*Math.floor(Math.max(0,time+1e-8-stormSpawn)/60)
+}
+
+export function spawnStorm(g,b,pit){
+  if(b.pitIndex==null)choosePit(g,b,pit)
+  const hp=bossHealth(b.buff,false,g.time)
   Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Idle',busy:0,
     burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{...b.homeFace}})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
 }
 
-function blessing(g,u){
-  const fraction=Math.min(.5,.2+.015*Math.floor((g.time-1200)/30))
-  u.stormShield=Math.round(u.max*fraction)
-  u.refreshStorm=0
-}
-
-export function stormTick(g,u){
-  if(!u.stormUntil)return
-  if(g.time>=u.stormUntil){
-    u.stormShield=u.stormUntil=0
-    return
-  }
-  if(u.refreshStorm&&g.time>=u.refreshStorm)blessing(g,u)
-  if(g.time<u.stormBolt)return
-  u.stormBolt=g.time+.25
-  const enemies=g.enemies(u,8).filter(e=>(e.hero||e.kind==='minion'||e.buff)&&!g.concealed(e,u.team))
-  if(!enemies.length)return
-  u.stormBolt=g.time+3
-  g.cue(u,'reign')
-  for(const e of enemies){
-    g.effect('bolt',u,e,'#99eaff',.32,.55)
-    if(!(e.indomitable>g.time||e.invulnerable>g.time))e.slow=Math.max(e.slow,g.time+1)
-    g.hurt(u,e,e.max*(e.hero?.05:.2),false,true,true,'Storm Awakening')
-  }
-}
-
 function claimStorm(g,u,b){
-  b.pitIndex=null
+  if(!b.training)b.pitIndex=null
   b.deadUntil=g.time+tempest.respawn
   g.vanguards[u.team]=3
   g.tempestWaves[u.team]=true
   for(const h of g.heroes)if(h.team===u.team){
     h.gold+=bossGold(b.buff)
-    h.stormUntil=g.time+90
-    h.stormBolt=g.time
-    blessing(g,h)
+    awaken(h,g.time)
   }
 }
 
@@ -126,7 +108,7 @@ export function nextPit(g,b){
     if(at<=g.time||at===Infinity||b===g.sprite&&at>=600)return null
     return {at,seconds:secondsLeft(at,g.time),name:b.wild.name,life:b.life}
   }
-  const upgrade=!b.dark&&b.deadUntil>=opening.until
+  const upgrade=!b.training&&!b.dark&&b.deadUntil>=opening.until
   const at=fixedArrival(b)
   if(at==null||at<=g.time)return null
   const dark=b.dark||upgrade
@@ -138,7 +120,7 @@ export function spawnRiverBoss(b){
   const site=riverSites[b.buff][b.dark?1:0]
   b.spawn=location(site)
   b.homeFace=site.face
-  b.max=b.dark?32000:16000
+  b.max=bossHealth(b.buff,b.dark)
   b.atk=b.dark?520:320
   Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,departedAt:null,retiredAt:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
 }
@@ -146,14 +128,15 @@ export function spawnRiverBoss(b){
 export function riverTick(g,b,dt){
   const t=g.time
   const storm=b===g.storm
+  if(g.practice&&!storm&&!g.bosses.includes(b))return
   if(storm&&!b.hp){
     if(t+1e-8>=b.deadUntil)spawnStorm(g,b)
     return
   }
-  if(!storm&&t+1e-8>=shadowSpawn&&!b.dark){
+  if(!storm&&!b.training&&t+1e-8>=shadowSpawn&&!b.dark){
     b.life++;b.hp=0;b.dark=true;b.deadUntil=shadowSpawn
   }
-  if(!storm&&t+1e-8>=phaseOf(b).until){
+  if(!storm&&!b.training&&t+1e-8>=phaseOf(b).until){
     retire(g,b,phaseOf(b).until)
     return
   }
@@ -216,8 +199,9 @@ export function claimBoss(g,u,b){
     if(tyrant){h.reign=g.time+90;h.boltReady=0;h.darkReign=b.dark}
   }
   if(!tyrant){
+    g.tempestWaves[u.team]=false
     g.vanguards[u.team]=2
-    if(b.dark&&u.hero){u.summonAt=g.time;u.summonUntil=g.time+60}
+    if(b.dark&&u.hero)grantVanguard(g,u)
   }
 }
 export function lightning(g,u,v){

@@ -1,6 +1,9 @@
-import {signalCooling,sendSignal,threatenedStructure,visibleTroop,farmWave,canHoldWave,waveIcon,holdLabel} from './signals.js'
+import {signalCooling,sendSignal,threatenedStructure,visibleTroop,farmWave,canHoldWave,waveIcon,holdLabel,objectiveOrder,currentObjective,objectiveName} from './signals.js'
 import {laneNames} from './shadow.js'
 import {nextPit,bossName,rallyWindow} from './river.js'
+import {golemState} from './jungle.js'
+import {objectiveSmite} from './objective-smite.js'
+import {secondsLeft} from './match-clock.js'
 import {dist} from './kits.js'
 
 // Freeze the order and identities while a finger is choosing a row. A new
@@ -25,9 +28,10 @@ export function quickOrders(g){
   if(hold)choices.push({type:'holdWave',target:hold,text:holdLabel(hold)})
   if(wave)choices.push({type:'wave',icon:'attack',target:wave,text:'Clear '+laneNames[wave.lane]+' Lane!'})
   for(const b of g.bosses){
-    const pit=nextPit(g,b)
-    if(!b.hp&&!(pit?.seconds<=rallyWindow))continue
-    choices.push({type:'objective',target:b,life:pit?.life??b.life,spawnAt:pit?.at,
+    const order=objectiveOrder(g,b)
+    if(!order)continue
+    const {pit}=order
+    choices.push({...order,
       icon:pit?'gather':'attack',text:pit?'Gather at '+pit.name+'!':'Attack '+bossName(b)+'!'})
   }
   choices.push({type:'missing',text:'Enemy missing!',target:p},{type:'coming',text:'On my way!',target:p})
@@ -36,13 +40,47 @@ export function quickOrders(g){
 
 export function availableOrder(g,choice){
   const {target,type}=choice
+  if(choice.expired)return false
   if(type==='holdWave')return canHoldWave(g,target)
   if(type==='wave')return g.units.includes(target)&&visibleTroop(g,target)
   if(type!=='objective')return target===g.player&&!!target.hp
-  if(!target.boss)return !!target.hp&&target.life===choice.life&&target.underAttackUntil>g.time
-  if(!g.bosses.includes(target))return false
-  if(choice.spawnAt!=null)return nextPit(g,target)?.at===choice.spawnAt
-  return !!target.hp&&target.life===choice.life
+  if(target.kind==='tower'||target.kind==='base')
+    return g.defenses.includes(target)&&!!target.hp&&target.life===choice.life&&target.underAttackUntil>g.time
+  return currentObjective(g,choice)
+}
+
+export function objectiveOrders(g){
+  const choices=[]
+  const camps=g.camps.filter(u=>u.kind==='golem').sort((a,b)=>(a.side!==g.player.team)-(b.side!==g.player.team))
+  for(const u of [...g.bosses,g.sprite,g.falcon,...camps]){
+    const order=objectiveOrder(g,u)
+    if(!order)continue
+    const side=u.kind==='golem'?(u.side===g.player.team?'Allied ':'Enemy '):''
+    const name=order.pit?.name??objectiveName(g,u)
+    const icon=u.boss?'notify-'+(order.pit?.icon??u.buff+(u.dark?'-dark':'')):
+      u===g.sprite?'map-portal':u===g.falcon?'branch-farm':'map-golem'
+    choices.push({...order,icon,text:side+name})
+  }
+  return choices
+}
+
+export function objectiveDetail(g,choice){
+  if(!currentObjective(g,choice))return null
+  if(choice.spawnAt!=null)return {text:'Assemble · '+secondsLeft(choice.spawnAt,g.time)+'s'}
+  const u=choice.target
+  if(g.concealed(u,g.player.team))return {text:'Attack · Out of sight'}
+  const smite=objectiveSmite(g,u)
+  const hp=g.settings.monsterHealth==='hide'?'':Math.ceil(u.hp).toLocaleString('en-US')+' HP'
+  if(!smite)return {text:hp?'Attack · '+hp:'Attack'}
+  const status=smite.lethal?'lethal':smite.damage??smite.status
+  return {text:(hp||'Attack')+' · Smite '+status,lethal:smite.lethal,showAction:!!hp}
+}
+
+function objectiveHint(g){
+  const times=[...g.bosses,g.sprite,g.falcon].map(u=>nextPit(g,u)?.seconds)
+  for(const u of g.camps)if(u.kind==='golem')times.push(golemState(g,u).pit?.seconds)
+  const next=Math.min(...times.filter(Number.isFinite))-rallyWindow
+  return Number.isFinite(next)&&next>0?'Next rally in '+next+'s':'No objectives to call'
 }
 
 export function issueOrder(g,choice){
@@ -82,15 +120,18 @@ function chatBounds(box,blocks,rows=7){
 export function battleChat(layer,g,close,extend){
   layer.insertAdjacentHTML('beforeend',`<section class="battleChat" aria-label="Team chat" hidden>
     <div class="radioList" role="group" aria-label="Quick chat"></div>
+    <div class="radioObjectives" role="group" aria-label="Objective calls" hidden></div>
     <div class="radioHistory" role="log" aria-label="Team history" hidden></div>
     <div class="radioTabs">
       <button data-radio-tab="orders" aria-label="Quick chat" title="Quick chat (←)"><img src="assets/radio-quick.png" alt=""></button>
+      <button data-radio-tab="objectives" aria-label="Objectives" title="Objectives (↑)"><img src="assets/radio-objectives.png" alt=""></button>
       <button data-radio-tab="history" aria-label="Team history" title="Team history (→)"><img src="assets/select-chat-history.png" alt=""></button>
       <button class="radioClose" aria-label="Close team chat" title="Close (Esc)"><img src="assets/radio-close.png" alt=""></button>
     </div>
   </section>`)
   const panel=layer.querySelector('.battleChat'),list=panel.querySelector('.radioList'),history=panel.querySelector('.radioHistory')
-  let choices=[],last
+  const objectives=panel.querySelector('.radioObjectives')
+  let choices=[],calls=[],last
   function drawHistory(){
     history.replaceChildren()
     if(!g.teamMessages?.length)history.textContent='No messages yet'
@@ -111,7 +152,13 @@ export function battleChat(layer,g,close,extend){
   function tab(name){
     extend()
     history.hidden=name!=='history'
-    list.hidden=!history.hidden
+    list.hidden=name!=='orders'
+    objectives.hidden=name!=='objectives'
+    if(!objectives.hidden){
+      calls=[]
+      objectives.innerHTML='<p></p>'
+      update()
+    }
     for(const b of panel.querySelectorAll('[data-radio-tab]'))b.setAttribute('aria-pressed',b.dataset.radioTab===name)
     if(!history.hidden)drawHistory()
   }
@@ -120,8 +167,8 @@ export function battleChat(layer,g,close,extend){
   panel.onpointerdown=extend
   panel.onwheel=extend
   panel.ontouchmove=extend
-  function choose(i){
-    if(issueOrder(g,choices[i]))close()
+  function choose(choice){
+    if(issueOrder(g,choice))close()
   }
   function update(){
     if(panel.hidden)return
@@ -130,7 +177,32 @@ export function battleChat(layer,g,close,extend){
       return
     }
     const cooling=signalCooling(g)
-    for(const [i,choice] of choices.entries())list.children[i].disabled=cooling||!availableOrder(g,choice)
+    if(!list.hidden){
+      for(const [i,choice] of choices.entries())list.children[i].disabled=cooling||!availableOrder(g,choice)
+      return
+    }
+    if(!calls.length){
+      calls=objectiveOrders(g)
+      if(!calls.length){
+        const hint=objectives.firstChild,text=objectiveHint(g)
+        if(hint.textContent!==text)hint.textContent=text
+        return
+      }
+      drawOrders(objectives,calls)
+    }
+    for(const [i,choice] of calls.entries()){
+      const row=objectives.children[i],status=row.querySelector('small')
+      const detail=!choice.expired&&objectiveDetail(g,choice)
+      if(!detail)choice.expired=true
+      const text=detail?.text||'Unavailable'
+      row.disabled=cooling||!detail
+      if(status.textContent!==text){
+        status.textContent=text
+        status.classList.toggle('lethal',!!detail?.lethal)
+        const action=detail?.showAction?'Attack ':''
+        row.setAttribute('aria-label',action+choice.text+' · '+text)
+      }
+    }
   }
   function show(blocks){
     choices=quickOrders(g)
@@ -142,42 +214,54 @@ export function battleChat(layer,g,close,extend){
     if(!rect)return
     Object.assign(panel.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'})
     panel.hidden=false
-    list.replaceChildren()
-    for(const [i,choice] of choices.entries()){
+    drawOrders(list,choices)
+    tab('orders')
+    update()
+  }
+  function drawOrders(host,items){
+    host.replaceChildren()
+    for(const [i,choice] of items.entries()){
       const b=document.createElement('button')
       b.dataset.order=choice.type
       b.setAttribute('aria-keyshortcuts',String((i+1)%10))
       const img=new Image(),key=document.createElement('kbd')
-      img.src=choice.type==='holdWave'?waveIcon(choice.target):'assets/signal-'+(choice.icon||choice.type)+'.png'
       img.alt=''
       key.textContent=(i+1)%10
-      b.append(img,choice.text,key)
-      b.onclick=()=>choose(i)
-      list.append(b)
+      if(host===objectives){
+        img.src='assets/'+choice.icon+'.png'
+        const label=document.createElement('span')
+        label.append(choice.text,document.createElement('small'))
+        b.dataset.buff=choice.target.buff
+        b.append(img,label,key)
+      }else{
+        img.src=choice.type==='holdWave'?waveIcon(choice.target):'assets/signal-'+(choice.icon||choice.type)+'.png'
+        b.append(img,choice.text,key)
+      }
+      b.onclick=()=>{if(!host.hidden&&host.contains(b))choose(choice)}
+      host.append(b)
     }
-    tab('orders')
-    list.scrollTop=0
-    update()
+    host.scrollTop=0
   }
   function key(k,repeat){
     if(panel.hidden)return false
-    if(k==='arrowleft'||k==='arrowright'){
-      if(!repeat)tab(k==='arrowright'?'history':'orders')
+    if(k==='arrowleft'||k==='arrowright'||k==='arrowup'){
+      if(!repeat)tab(k==='arrowright'?'history':k==='arrowup'?'objectives':'orders')
       return true
     }
     if(k==='pageup'||k==='pagedown'){
       extend()
-      const scroll=history.hidden?list:history
+      const scroll=!history.hidden?history:list.hidden?objectives:list
       scroll.scrollTop+=(k==='pageup'?-1:1)*scroll.clientHeight*.85
       return true
     }
     if(!/^[0-9]$/.test(k))return false
-    if(!repeat&&history.hidden)choose((+k+9)%10)
+    if(!repeat&&history.hidden)choose((list.hidden?calls:choices)[(+k+9)%10])
     return true
   }
   function hide(){
     panel.hidden=true
     choices=[]
+    calls=[]
   }
   return {show,hide,update,key}
 }

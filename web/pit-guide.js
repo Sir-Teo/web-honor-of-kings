@@ -1,3 +1,4 @@
+import {impactCountdown} from './match-clock.js'
 import {drillLock,practiceBoss} from './practice.js'
 import {bossName,nextPit} from './river.js'
 import {inSight} from './vision.js'
@@ -14,7 +15,7 @@ export function pitGuide(g,b,index){
   const visible=b.hp&&z&&!z.hit&&z.at>=g.time&&inSight(g,b,g.player.team)&&inSight(g,z,g.player.team)
   function move(kind,title,delay,hint){
     const current=visible&&z.kind===kind
-    const countdown=current?'<strong>Next hit in '+(Math.ceil((z.at-g.time)*10)/10).toFixed(1)+'s</strong>':''
+    const countdown=current?'<strong>Next hit in '+impactCountdown(z.at,g.time)+'</strong>':''
     const tryMove=g.practice&&!lock?`<button data-drill="${kind}">Try ${title.toLowerCase()}</button>`:''
     return `<div class="pit-move ${kind}${current?' casting':''}">
       <h4>${title} <small>${delay}</small></h4>${countdown}<p>${hint}</p>${tryMove}</div>`

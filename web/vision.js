@@ -1,3 +1,4 @@
+import {advanceTime} from './match-clock.js'
 import {movementScale} from './movement.js'
 import {insideFountain} from './fountain.js'
 import {fountains,fountainRadius} from './assets/terrain/fountain.js'
@@ -76,7 +77,27 @@ export function frameSight(g){
   return {refresh,sees,each,get revision(){return revision}}
 }
 
+// The observer keeps blue/red artwork fixed while looking through either
+// team's fog. Only the presentation object carries a visionTeam override.
+export const sightTeam=g=>g.visionTeam??g.player.team
+export const fullSight=g=>g.replay&&g.visionTeam==null
+
+// Long-range projectiles and destinations stay visible to the launching
+// team. The other team sees only the portions that cross its sight.
+export function teamEffectVisible(g,team,p){
+  const side=sightTeam(g)
+  return fullSight(g)||team===side||inSight(g,p,side)
+}
+
+export function defeatVisible(g,d){
+  if(!d)return false
+  if(g.visionTeam!=null&&d.sight!=null)return !!(d.sight&(1<<g.visionTeam))
+  if(g.botPlayer&&g.replay)return g.visionTeam==null||!!(g.visionTeam?d.redVisible:d.visible)
+  return !!d.visible
+}
+
 export function inSight(g,p,team,observer){
+  team=g.visionTeam??team
   // The attacker is often close enough on its own. This only establishes
   // ordinary vision. Stealth and brush still go through concealed().
   if(observer?.hp&&observer.team===team&&within(p,observer,radius(observer)))return true
@@ -87,11 +108,18 @@ export function inSight(g,p,team,observer){
   return g.scouts.some(s=>s.team===team&&s.until>g.time&&within(p,s,s.range))
 }
 
+// Following an invisible caster with a ground circle would give away
+// their path. A detached ground spell can stay visible on its own.
+export function visibleWarning(g,w,u){
+  if(w.follow&&(!w.follow.hp||w.follow.impactField?.zone!==w||g.concealed(w.follow,u.team)))return false
+  return inSight(g,w,u.team,u)
+}
+
 // A hostile action briefly defeats brush cover. It grants no map vision
 // of its own. A missile may still be in flight after its caster respawns.
 export function exposeAttack(g,u,target,life=u.life){
   if(u.hp&&u.life===life&&target&&target.team<2&&target.team!==u.team)
-    u.exposed=g.time+1
+    u.exposed=advanceTime(g.time,1)
 }
 
 export function concealed(g,u,team,view,observer){
@@ -121,9 +149,18 @@ export function brushStatus(g,u){
   return coverStates[+g.concealed(u,1-u.team)][+brushEdge(u)]
 }
 
+// Record what the opposing team can actually see. An active item alone
+// cannot tell whether true sight, a structure or a reveal overrides it.
+export function coverStatus(g,u){
+  if(g.replay)return u.replayCover
+  if(u.hp&&u.traceUntil>g.time)return coverStates[+g.concealed(u,1-u.team)][0]
+  return brushStatus(g,u)
+}
+
 // A body double is a stationary skill effect. Its caster may already have
 // moved into brush, or out of allied vision, before the animation finishes.
 export function visibleDouble(g,u,team){
+  team=g.visionTeam??team
   const d=u.double
   return !!d&&u.hp>0&&g.time>=d.start&&g.time<d.start+doubleDuration&&
     (u.team===team||inSight(g,d,team))

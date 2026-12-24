@@ -69,15 +69,20 @@ export function startHunt(g,u,v){
   const scale=(u.hero.range>5?.5:1)*(v.hero?(tier===3?.25:.1):1)
   v.hunters.set(u,{tier,magic,scale,next,left:4,life:v.life})
 }
+
+export function huntPower(u,v,h){
+  const base=(h.tier===3?90:70)*(1+(u.level-1)/14)
+  const bonus=v.max*(h.tier===3?.006:h.tier===2?.0045:0)
+  return (base+bonus)*h.scale
+}
+
 export function huntTick(g,v){
   if(!v.hp||v.returning){v.hunters=null;return}
   for(const [u,h] of v.hunters){
     if(h.life!==v.life){v.hunters.delete(u);continue}
     while(h.left&&h.next<=g.time+1e-8){
       h.next+=.5;h.left--
-      const base=(h.tier===3?90:70)*(1+(u.level-1)/14)
-      const bonus=v.max*(h.tier===3?.006:h.tier===2?.0045:0)
-      g.hurt(u,v,(base+bonus)*h.scale,h.magic,false,true,'Hunt')
+      g.hurt(u,v,huntPower(u,v,h),h.magic,false,true,'Hunt')
       if(!v.hp)return
     }
     if(!h.left)v.hunters.delete(u)

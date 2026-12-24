@@ -14,7 +14,7 @@ export function alertFalcon(u,t){
   u.nextGust??=t+period
 }
 
-function protectedFromGust(v,t){
+export function protectedFromGust(v,t){
   return v.teleport||v.flight||v.indomitable>t||v.moonUntil>t||v.invulnerable>t
 }
 

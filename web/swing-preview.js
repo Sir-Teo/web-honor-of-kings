@@ -1,0 +1,133 @@
+import {basicAttacks,nextSwing} from './heroes.js'
+import {axeExtension,boxArea,structure,swingBox} from './melee-area.js'
+import {meleeActions} from './assets/melee-actions.js'
+import {coversStrike,strikeRange} from './strike-shapes.js'
+import {staffLanding} from './wukong.js'
+import {tempestLanding} from './kaizer.js'
+import {cleaveCenter,cleaveMotion,leapFacing} from './dian-wei.js'
+import {cleaveRadius} from './dian-motion.js'
+import {ahead,slamForward,slamRadius} from './mech-timing.js'
+import {attackRate} from './attack-speed.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {inPunchRange,punchBox,thunderSlices,thunderWave,thunderImpact,echoTarget} from './devara.js'
+import {spearCount,spearForms} from './ying.js'
+import {dist} from './kits.js'
+
+export const canSweep=u=>u.hero.range<=4||u.hero.id===537
+
+// Capture the facing and weapon at windup, but not the bystanders.
+// Ordinary swings follow the owner. Leaps use the projected landing.
+export function swingPlan(u,v,t,action){
+  const id=u.hero.id
+  if(!canSweep(u)||u.charge>t)return
+  const dir=leapFacing(u,v)
+  if(id===114&&u.slam>t)
+    return {kind:'slam',dir,center:ahead(u,dir,slamForward),radius:slamRadius}
+  if(id===129&&u.empowered>t){
+    const motion=cleaveMotion(u,v,t)
+    return {kind:'cleave',dir,center:cleaveCenter(motion,v),radius:cleaveRadius}
+  }
+  if(id===538){
+    const n=spearCount(u,t)
+    if(n){
+      const {lo,width,reach}=spearForms[n]
+      return {kind:'spear',dir,n,lo:n===3?0:lo,hi:reach,width}
+    }
+  }
+  if(structure(v))return
+  if(id===537){
+    if(!inPunchRange(u,v,t)){
+      const legacy=u.legacyUntil>t,enhanced=u.thunderHit>t
+      if(!enhanced&&!legacy)return
+      const rate=attackRate(u,t)
+      const release=thunderImpact(u,v,t,rate,0).delay
+      const main=impactTime(t,thunderImpact(u,v,t,rate,dist(u,v)).delay)
+      return {kind:'thunder',dir,t,main,release,legacy,wave:enhanced&&thunderWave(legacy)}
+    }
+    return {kind:'punch',dir,...boxArea(punchBox(u.thunderHit>t))}
+  }
+  if(id===117&&u.hammer>t)return {kind:'hammer',dir,...boxArea(meleeActions.boxes.hammer)}
+  const powered=u.empowered>t
+  const origin=powered&&id===167?staffLanding(u,v):
+    powered&&id===193?tempestLanding(u,v,null,u.armorUntil>t):undefined
+  if(id===167)action??=basicAttacks(id)[nextSwing(u,t)]
+  const box=swingBox(u,action,powered)
+  return {kind:'arc',dir,origin,reach:u.range,...boxArea(box,axeExtension(u,u.range))}
+}
+
+// Devara's wave travels independently of the locked bolt. The same
+// enemy can take a wave hit and one lightning bounce at different times.
+export function thunderHits(g,u,v,plan,hidden){
+  const {dir,t,main,release,legacy,wave}=plan,hits=[]
+  const visible=e=>!(hidden?hidden.has(e):g.concealed(e,u.team))
+  if(wave){
+    const seen=new Set([v])
+    let last=0
+    for(let n=Math.ceil((release+wave.launch/1000)*tickRate-1e-8);last<wave.launch+wave.span;n++){
+      const age=(n/tickRate-release)*1000
+      thunderSlices(wave,last,age,(lo,hi,width)=>{
+        const area={lo,hi,width}
+        for(const e of g.enemies(u,strikeRange(area)+1e-8)){
+          if(structure(e)||seen.has(e)||!coversStrike(area,u,dir,e)||!visible(e))continue
+          seen.add(e)
+          hits.push({target:e,at:[advanceTime(t,n/tickRate)],source:'Wave',magic:true})
+        }
+      })
+      last=age
+    }
+  }
+  if(legacy){
+    const seen=new Set([v])
+    let target=v,at=main
+    while(seen.size<4){
+      target=echoTarget(g,u,target,seen,visible)
+      if(!target)break
+      seen.add(target)
+      hits.push({target,at:[at],source:'Echo'})
+      at=impactTime(at,.11)
+    }
+  }
+  return hits
+}
+
+export function swingTargets(g,u,v,plan,hidden){
+  if(plan.kind==='thunder')return [...new Set(thunderHits(g,u,v,plan,hidden).map(hit=>hit.target))]
+  const origin=plan.center??plan.origin??u
+  // Mech attacks can also disable a nearby, unlocked defense.
+  return g.enemies(u,strikeRange(plan)+1e-8,origin).filter(e=>{
+    if(structure(e)&&e!==v&&(plan.kind!=='slam'||g.locked(e)))return false
+    if(!plan.radius&&!coversStrike(plan,origin,plan.dir,e))return false
+    return !(hidden?hidden.has(e):g.concealed(e,u.team))
+  })
+}
+
+export function swingPreview(g,u,v,strike,hidden){
+  const t=g.time
+  if(u.stun>t||u.moonUntil>t||u.recall>t)return
+  if(!strike&&dist(u,v)>g.attackReach(u))return
+  const plan=strike?strike.sweep:swingPlan(u,v,t)
+  if(!plan)return
+  if(strike){
+    // The primary marker may linger after the hit. The footprint ends
+    // when the attack connects, is interrupted or loses its lock.
+    if(plan.kind==='slam'&&!u.mechJump||plan.kind==='cleave'&&!u.dianMotion?.cleave||
+      (plan.kind==='punch'||plan.kind==='thunder')&&!u.thunderWindup)return
+    if((plan.kind==='arc'||plan.kind==='hammer')&&!(u.swingMotion?.contact>t))return
+    if(plan.kind==='arc'&&dist(plan.origin??u,v)>plan.reach+.6)return
+    if(plan.kind==='cleave'&&u.dianMotion?.lostTarget)return
+  }
+  const targets=swingTargets(g,u,v,plan,hidden).filter(e=>e!==v)
+  return {plan,targets}
+}
+
+// Reuse the projected skill strips on both rendering paths. The targeting
+// circle still represents how far the primary lock can reach.
+export function swingGuide(g,marker,displayPoint){
+  const plan=marker?.sweep?.plan,i=g.input
+  if(!plan||plan.kind==='thunder'||!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending))return
+  if(plan.radius)return [{name:'zone',point:plan.center,radius:plan.radius,angle:0,opacity:.55}]
+  const {origin,dir,lo,hi,width}=plan
+  const point=ahead(origin??displayPoint(g.player),dir,(lo+hi)/2)
+  return [{name:'line',point,radius:width,depth:(hi-lo)/2,
+    angle:Math.atan2(dir.y,dir.x)-Math.PI/2,opacity:.6}]
+}

@@ -1,3 +1,4 @@
+import {skyReduction} from './sky.js'
 import {invading,junglePenalty} from './jungle-guard.js'
 import {starReduction} from './starburn.js'
 import {dragonDamage,tempestBonus,tempestStacks,gainTempest,frostbiteDamage} from './item-effects.js'
@@ -12,7 +13,7 @@ import {tripleShot,stacks,volleyPower} from './hou-yi.js'
 import {armorAttack,isolatedMultiplier,bladeDashBonus,tempestNeighbors} from './kaizer.js'
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
-import {barrageReady,barragePower} from './luban.js'
+import {barrageReady,barragePower,barrageBase,barrageRatio} from './luban.js'
 import {onPath} from './shadow.js'
 import {besideTarget} from './melee-area.js'
 import {staffDamage,staffBonus} from './wukong.js'
@@ -26,6 +27,22 @@ import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
+// Inspect the next attack without rolling a crit, advancing a passive or
+// consuming a buff. Additional weapon effects require a landed hit first.
+export function basicBlocked(u,v,t){
+  return v.invulnerable>t||!!v.teleportGuards||windsBlocksBasic(u,v,t)
+}
+
+export function windsBlocksBasic(u,v,t){
+  if(!(v.immune>t))return false
+  const id=u.hero?.id
+  return !(id===110||id===152&&iciclesReady(u)||id===537&&u.thunderHit>t||
+    id===123&&u.enchant>t&&!structure(v))
+}
+
+export const magicSkill=(hero,i)=>hero.role==='Mage'||hero.role==='Support'||
+  hero.id===537||hero.id===169&&i===1
+
 export const basePower=(u,t)=>u.atk+armorAttack(u,t)+rageAttack(u,t)
 
 // Resolve damage before consuming marks, attack counters, or skill buffs.
@@ -70,7 +87,7 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest){
   if(u.weakenedUntil>t)damage*=1-u.weakness
   if(invading(u,t))damage*=1-junglePenalty
   if(u.pitWeakness>t)damage*=.85
-  if(v.skyUntil>t)damage*=v.dome?.65:.7
+  if(v.skyUntil>t)damage*=1-skyReduction(v.dome)/100
   if(v.maimed?.until>t&&v.maimed.enemy===u&&v.maimed.life===u.life)damage*=.8
   if(v.guardUntil>t)damage*=.8
   if(v.starGuard>t)damage*=1-starReduction(v.ranks[2])
@@ -88,36 +105,45 @@ export function lastHitDamage(g,v,u=g.player,hp=v.hp){
 // the first strike's item procs together. A later allied shot can lower
 // the next HP threshold, steal the kill, or arrive after our lethal hit.
 export function forecastDamage(g,v,u,hp,between){
-  const t=g.time,id=u.hero.id
+  const t=g.time
   if(!u.hp||hp<=0||v.team===u.team||v.kind!=='minion'||v.invulnerable>t||g.winner!==null)return {hp,damage:0}
   // Keep a local running balance. The first contact can put the target
   // below half HP for Siege Breaker and add a Tempest stack before the
   // weapon damage or remaining hits. Never modify a live unit to preview.
-  let damage=0,tempest=tempestStacks(u,t),first=true
-  const apply=(power,magic,secondary)=>{
+  let damage=0,tempest=tempestStacks(u,t)
+  attackParts(g,u,v,hp,(power,magic,secondary,pure)=>{
     if(!power)return
+    if(pure){damage+=power;return}
     const adjusted=adjustedDamage(g,u,v,power,hp-damage,tempest)
     damage+=(adjusted+frozenBonus(u,v,t))*defenseMultiplier(u,v,t,magic,secondary)
-  }
+  },i=>{
+    if(!between)return true
+    if(damage>=hp)return false
+    hp-=between[i]||0
+    if(damage>=hp){hp=0;return false}
+    return true
+  },()=>{tempest=gainTempest(tempest)})
+  return {hp,damage}
+}
+
+// A single contact can deliver several damage components. Keep their
+// order identical for last hits and the reflection forecast.
+export function attackParts(g,u,v,hp,apply,begin,gain,weapon=true,powerOverride){
+  const t=g.time,id=u.hero.id
   // Strafe rolls its weapon once. Devara's enhanced ranged strike
   // bypasses both primary hooks and the on-hit weapon roll.
   const primary=!(id===112&&barrageReady(u,t)||id===537&&u.thunderHit>t&&!inPunchRange(u,v,t))
-  let contact=0
+  let contact=0,first=true
   const hit=(power,magic=false,secondary=false,arrows)=>{
-    if(between){
-      if(damage>=hp)return
-      hp-=between[contact++]||0
-      if(damage>=hp){hp=0;return}
-    }
+    if(!begin(contact++))return
     if(secondary)return apply(power,magic,true)
-    if(id===123&&u.enchant>t)damage+=power
-    else apply(power,magic,false)
-    if(primary&&u.weapons?.has(1159))tempest=gainTempest(tempest)
+    apply(power,magic,false,id===123&&u.enchant>t,primary?'basic':'strafe')
+    if(primary&&u.weapons?.has(1159))gain()
     // A bow burst resolves its three shafts before its single item trigger.
-    if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true)
+    if(arrows)for(let i=1;i<arrows.length;i++)apply(arrows[i].damage,false,true,false,'shaft')
     if(!first)return
     first=false
-    if(hasWeaponEffects(u)){
+    if(weapon&&hasWeaponEffects(u)){
       const w=weaponDamage(u,v,t)
       apply(w.scar,false,true)
       apply(w.physical-w.scar,false,true)
@@ -126,7 +152,7 @@ export function forecastDamage(g,v,u,hp,between){
       apply(w.spark-w.chain,true,true)
       apply(w.chain,true,true)
     }
-    if(primary){
+    if(primary&&weapon){
       apply(dragonDamage(u,v,t),false,true)
       apply(frostbiteDamage(u,t),false,true)
       apply(frozenBreathDamage(u,t),true,true)
@@ -134,9 +160,10 @@ export function forecastDamage(g,v,u,hp,between){
       if(id===114&&u.slam>t||id===117&&u.hammer>t)apply(echoDamage(u,t),true,true)
     }
   }
-  prediction(g,v,u,t,id,hit,apply,hp)
-  return {hp,damage}
+  if(powerOverride!=null)hit(powerOverride)
+  else prediction(g,v,u,t,id,hit,apply,hp)
 }
+
 function prediction(g,v,u,t,id,hit,apply,hp){
   if(id===538){
     const n=spearCount(u,t)
@@ -152,7 +179,7 @@ function prediction(g,v,u,t,id,hit,apply,hp){
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
   if(id===112&&barrageReady(u,t)||id===152&&iciclesReady(u)){
-    const power=id===112?barragePower(u):iceDamage(u,60,.12)
+    const power=id===152?iceDamage(u,60,.12):v.hero?barrageBase(u)+v.max*barrageRatio(u):barragePower(u)
     for(let i=0;i<3;i++)hit(power,id===152)
     return
   }

@@ -1,14 +1,14 @@
-const {launchChrome}=require('./launch-browser.cjs')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[568,320,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-      p.setDefaultTimeout(7500)
+      p.setDefaultTimeout(12000)
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
@@ -25,6 +25,12 @@ async function run(){
       await p.waitForSelector('#score b')
       await p.evaluate(()=>{
         const p=game.player,e=game.heroes[5]
+        p.moonUntil=p.invulnerable=game.time+1.5
+        game.hurt(e,p,1300)
+        game.time+=2
+        p.shield=155
+        game.hurt(e,p,100,false,true)
+        game.time+=.5
         game.hurt(e,p,500,true,false,false,e.hero.skills[0][0])
         game.hurt(e,p,100,true,false,false,e.hero.skills[0][0])
         game.hurt(e,p,340,false,false,false,'Basic attack',true)
@@ -78,6 +84,20 @@ async function run(){
         return dial.maskImage.includes('recap-ring.png')&&dial.backgroundImage.includes('conic-gradient')&&remaining>0&&remaining<100
       }))
       assert.doesNotMatch(await p.textContent('.liveRecap'),/−0.0s/)
+      const protection='.recapProtection summary'
+      const inspect=async()=>{
+        assert.match(await p.innerText(protection),/155 absorbed/)
+        assert.match(await p.innerText(protection),/1 blocked/)
+        await press(protection)
+        await p.waitForSelector('.protectionHit:visible')
+        assert.equal(await p.locator('.protectionHit').count(),3)
+        assert.match(await p.locator('.protectionHit').first().innerText(),/55[\s\S]*−[0-9]+ HP/)
+        assert.match(await p.locator('.protectionHit').last().innerText(),/Moonguard[\s\S]*Blocked/)
+        assert.ok(await p.locator('.recapProtection').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      }
+      await inspect()
+      if(process.env.RECAP_CAPTURE)await p.screenshot({path:process.env.RECAP_CAPTURE+'protection'+width+'.jpg'})
+      await press(protection)
       const attacker='.sources details:has(summary img)'
       if(hasTouch)await press(attacker+' summary')
       else{
@@ -152,6 +172,8 @@ async function run(){
       await press(magic)
       assert.equal(await p.locator('.recapHit:visible .magic').count(),2)
       assert.equal(await p.locator('.recapHit:visible .physical').count(),0)
+      await inspect()
+      assert.equal(await p.locator('.recapHit:visible .magic').count(),2)
       assert.ok(await p.evaluate(()=>{
         const report=document.querySelector('.report')
         return report.scrollWidth<=report.clientWidth+1

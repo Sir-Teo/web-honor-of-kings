@@ -20,6 +20,7 @@ function loadout(u){
 }
 
 function laneUnits(g){
+  if(g.practice)return g.heroes.slice(0,2)
   const enemy=g.heroes.filter(u=>u.team!==g.player.team)
   return [g.player,enemy.find(u=>u.hero.lane===g.player.hero.lane)||enemy[0]]
 }

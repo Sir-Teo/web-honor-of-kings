@@ -74,6 +74,13 @@ function sweep(g,u,start,dir,back,front,width,seen,hit){
 }
 
 const edges=box=>[(box.forward-box.depth/2)/1000,(box.forward+box.depth/2)/1000,box.width/2000]
+export const punchReach=enhanced=>attacks[enhanced?3:0].close/1000+.6
+
+export const punchBox=enhanced=>attacks[enhanced?3:0].box
+export function punchSweep(g,u,v,dir,enhanced,hit){
+  if(unit(v))sweep(g,u,u,dir,...edges(punchBox(enhanced)),new Set([v]),hit)
+}
+
 export function advanceThunderAttack(g,u){
   const {v,roll,life,melee,enhanced,legacy,power,hand,at,yaw,action,offset}=u.thunderWindup
   if(!u.hp||!v.hp||v.life!==life||u.stun>g.time||u.action!==action||g.concealed(v,u.team)){
@@ -82,8 +89,7 @@ export function advanceThunderAttack(g,u){
   }
   if(g.time+1e-8<at)return
   u.thunderWindup=null
-  const profile=attacks[enhanced?3:0]
-  if(melee&&dist(u,v)>profile.close/1000+.6)return
+  if(melee&&dist(u,v)>punchReach(enhanced))return
   confirmShot(u,at,g.time)
   const dir={x:Math.sin(yaw),y:Math.cos(yaw)}
   const start={x:u.x+offset.x,y:u.y+offset.y}
@@ -95,7 +101,7 @@ export function advanceThunderAttack(g,u){
   }
   if(melee){
     g.effect('fist',start,v,'#9ffaff',.22,enhanced?3:1.85)
-    if(unit(v))sweep(g,u,u,dir,...edges(profile.box),new Set([v]),e=>{
+    punchSweep(g,u,v,dir,enhanced,e=>{
       if(bonus)g.hurt(u,e,bonus,true,false,true,'Wish of the Living')
       if(e.hp)g.hurt(u,e,power,false,false,true)
     })
@@ -129,23 +135,38 @@ export function thunderFist(f,t){
   return {x:f.p.x+f.dx*d,y:f.p.y+f.dy*d}
 }
 
+// Split at each width change so a wider part of Legacy cannot
+// retroactively hit enemies beside the origin. Also used for aiming.
+export function thunderSlices(wave,last,age,visit){
+  for(const [i,[start,width]] of wave.widths.entries()){
+    const end=wave.widths[i+1]?.[0]??wave.launch+wave.span
+    if(start>age+1e-6||last>end)continue
+    const next=Math.min(age,end)
+    visit(waveFront(wave,last)-wave.depth/1000,waveFront(wave,next),width/2000)
+    last=next
+  }
+}
+
+export const thunderWave=legacy=>waves[+legacy]
+export function echoTarget(g,u,source,seen,visible){
+  let next,distance=Infinity
+  for(const e of g.enemies(u,5,source)){
+    if(!unit(e)||seen.has(e))continue
+    const d=dist(e,source)
+    if(d<distance&&(!visible||visible(e))){next=e;distance=d}
+  }
+  return next
+}
+
 export function advanceThunderWaves(g){
   if(!g.thunderWaves.length)return
   g.thunderWaves=g.thunderWaves.filter(p=>{
     const {u,origin,dir,wave,at,bonus,seen}=p
     const age=(g.time-at)*1000
     if(age+1e-6<wave.launch)return true
-    // Split a long tick at each width change so the wider end of the
-    // Legacy wave cannot retroactively hit someone beside its origin.
-    let last=p.age
-    for(const [i,[start,width]] of wave.widths.entries()){
-      const end=wave.widths[i+1]?.[0]??wave.launch+wave.span
-      if(start>age+1e-6||last>end)continue
-      const next=Math.min(age,end)
-      sweep(g,u,origin,dir,waveFront(wave,last)-wave.depth/1000,waveFront(wave,next),
-        width/2000,seen,e=>g.hurt(u,e,.75*bonus,true,false,true,'Wish of the Living'))
-      last=next
-    }
+    thunderSlices(wave,p.age,age,(lo,hi,width)=>{
+      sweep(g,u,origin,dir,lo,hi,width,seen,e=>g.hurt(u,e,.75*bonus,true,false,true,'Wish of the Living'))
+    })
     p.age=age
     return age+1e-6<wave.launch+wave.span
   })
@@ -171,7 +192,7 @@ export function landThunder(g,s){
   if(legacy&&!melee&&unit(v)){
     const seen=new Set([v])
     function chain(source){
-      const next=g.enemies(u,5,source).filter(e=>unit(e)&&!seen.has(e)).sort((a,b)=>dist(a,source)-dist(b,source))[0]
+      const next=echoTarget(g,u,source,seen)
       if(!next)return
       seen.add(next)
       g.effect('bolt',source,next,'#9ffaff',.25)
@@ -299,7 +320,7 @@ export function advanceJudgment(g,dt){
       const first=judgment.contacts[0]
       if(p.contact!=null&&p.contact<=first.end+1e-6&&p.u.thunderCast?.at===p.start)
         p.u.thunderCast={...p.u.thunderCast,follow:first.end/1000}
-      if(g.time+1e-8<p.detonate)p.warning=g.warn(p.u,p.center,judgmentRadius,p.detonate-g.time)
+      if(g.time+1e-8<p.detonate)p.warning=g.warn(p.u,p.center,judgmentRadius,p.detonate-g.time,'judgment')
     }
     if(g.time+1e-8<p.detonate)return true
     if(p.warning&&p.warning.at>g.time)p.warning.at=g.time
