@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {targetable} from './targeting.js'
 import {oakRelease,oakLock,oakPath,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn} from './yu-timing.js'
 import {dist} from './kits.js'
@@ -40,7 +41,9 @@ export function castYu(g,u,i,{target,v,hit}){
 
 function advanceVault(g,u){
   const a=u.vault,e=a.target,elapsed=g.time-a.start
-  const valid=targetable(e,g.time,a.life)
+  // A finished recall or Teleport must not drag her across the map.
+  // Leave enough room for a target that Flashes during the approach.
+  const valid=targetable(e,g.time,a.life)&&(!!a.impact||dist(a.origin,e)<=shape(u.hero,2).reach+4)
   if(!a.impact){
     if(!valid){
       Object.assign(u,a.origin)
@@ -62,7 +65,7 @@ function advanceVault(g,u){
     a.impact=pos(e)
     a.yaw=Math.atan2(u.face.x,u.face.y)
     if(a.hit(e,0,.5,0,false,0)){
-      if(!(e.indomitable>g.time))e.vaultSlow=g.time+2
+      if(!(e.indomitable>g.time))e.vaultSlow=g.time+2*controlDuration(e,g.time)
     }else a.blocked=true
   }
   Object.assign(u,interpolate(a.impact,a.origin,vaultReturn(elapsed)))

@@ -601,9 +601,11 @@ export function banPick(root,dialog,setup,settings,save,back,play){
       confirm.disabled=true
       confirm.textContent='Loading…'
       $('#bpExit').disabled=true
+      // The lineup is final. Nothing opened now could still change it.
+      root.inert=true
       play(draft.lineup(),leave).catch(error=>{
         console.error(error)
-        starting=false
+        starting=root.inert=false
         $('#bpExit').disabled=confirm.disabled=false
         confirm.textContent='Retry'
       })

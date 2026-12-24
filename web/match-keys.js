@@ -16,10 +16,20 @@ export function matchKeys(settings){
   return {move:order.slice(0,4),skills:order.slice(4,7),common:order[7],recall:order[8],recovery:order[9],minion:order[10],tower:order[11]}
 }
 
+// Cyrillic, Greek and similar layouts type no Latin letters. Use the letter
+// printed at the same position on the player's chosen Latin layout.
+const azertyPositions={Q:'A',A:'Q',W:'Z',Z:'W'}
+export function typedKey(event,settings){
+  const key=event.key.toLowerCase()
+  if(key.length!==1||key<='\x7f'||!/^Key[A-Z]$/.test(event.code))return key
+  const position=event.code[3]
+  return (settings.keyboard==='azerty'&&azertyPositions[position]||position).toLowerCase()
+}
+
 export function actionKey(event,settings){
   // French number rows normally type punctuation without Shift.
   if(settings.keyboard==='azerty'&&/^Digit[0-9]$/.test(event.code))return event.code[5]
-  const key=event.key.toLowerCase()
+  const key=typedKey(event,settings)
   const index=key.length===1?keyOrder(settings).indexOf(key.toUpperCase()):-1
   return index<0?key:canonical[index].toLowerCase()
 }

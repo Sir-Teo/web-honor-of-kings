@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {sampleCharge} from './charge-path.js'
 import {advanceTime} from './match-clock.js'
 import {contact} from './impact-audio.js'
@@ -183,7 +184,7 @@ function cloudchaser(g,u,start,v,hit,damage,rank){
     if(seen.has(e)||building(e))return
     seen.add(e)
     if(hit(e,0,0,0,false,damage*(1+strength))&&!(e.indomitable>g.time)){
-      e.featherSlow=g.time+1
+      e.featherSlow=g.time+controlDuration(e,g.time)
       e.featherRate=.15+.03*rank
     }
   }

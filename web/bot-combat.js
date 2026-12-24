@@ -106,7 +106,12 @@ export function pursuitHeading(g,u,heading,dt,limit){
     if(safe(heading))continue
     const cross=x*heading.y-y*heading.x
     if(Math.abs(cross)<1e-8)return null
-    const sign=Math.sign(cross)/radius
+    // Keep going around the same side. The heading crosses the tower's
+    // center line on almost every step of a tight curve.
+    const last=u.skirt
+    const side=last?.tower===d&&g.time-last.at<.5?last.side:Math.sign(cross)
+    u.skirt={tower:d,side,at:g.time}
+    const sign=side/radius
     const tangent={x:-y*sign,y:x*sign}
     return safe(tangent)?tangent:null
   }

@@ -404,3 +404,11 @@ test('Invincible Warrior bursts out to five units and burns only within three',(
   g.tick(.5)
   assert.deepEqual(hits,['edge','inside','inside'])
 })
+
+test('recasting the armor in practice never leaves extra max HP behind',()=>{
+  const {g,u,advance}=arena(),max=u.max
+  for(let i=0;i<3;i++){u.cd[2]=0;u.mana=u.maxMana;assert.ok(g.cast(u,2));advance(90)}
+  assert.equal(u.max,max+1000)
+  advance(540)
+  assert.equal(u.max,max)
+})

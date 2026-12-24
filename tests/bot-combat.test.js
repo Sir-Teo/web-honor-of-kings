@@ -702,3 +702,40 @@ test('Lian Po only rams into reach and chains Magma Slam when movement ends',()=
   assert.equal(u.magma.x,55)
   assert.equal(u.cd[0],0)
 })
+
+test('a silenced Dian Wei keeps moving and attacking',()=>{
+  const {g,u,e}=duel(129,5)
+  g.defend=()=>{}
+  let attacks=0
+  const attack=g.attack
+  g.attack=function(from,...rest){if(from===u)attacks++;return attack.call(this,from,...rest)}
+  u.cd=[99,99,99].map(n=>g.time+n)
+  u.silence=g.time+3
+  const x=u.x
+  for(let i=0;i<80;i++)g.tick(1/30)
+  assert.ok(u.x!==x)
+  assert.ok(attacks>0)
+})
+test('a bot pulled between two goals settles on one instead of shivering',()=>{
+  const {g,u}=duel(105,40),left={x:40,y:50},right={x:60,y:50}
+  let last=0,flips=0
+  for(let i=0;i<90;i++){
+    const x=u.x
+    g.time+=1/30
+    g.steer(u,i%2?left:right,1/30)
+    const way=Math.sign(u.x-x)
+    if(way&&last&&way!==last)flips++
+    if(way)last=way
+  }
+  assert.ok(flips<12,flips+' turns')
+  assert.ok(Math.abs(u.x-50)>1)
+})
+test('a bot does not start a recall in front of an enemy wave',()=>{
+  for(const wave of [true,false]){
+    const {g,u,e,act}=duel(105,45)
+    Object.assign(u,{x:36,y:64,hp:u.max*.1,retreat:true})
+    if(wave)g.add(1,'minion',{x:u.x+7,y:u.y-7},2000,0,0)
+    act()
+    assert.equal(!!u.recall,!wave)
+  }
+})

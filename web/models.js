@@ -122,8 +122,12 @@ export function lightUnit(body,quality,webgl){
   for(const part of body.children){
     const profile=part.material?.unitLight
     if(!profile)continue
-    if(profile.reflective)part.material.heroLight=unitSurface(part.material)
-    else part.mobileSkin=true
+    if(profile.reflective){
+      const light=part.material.heroLight=unitSurface(part.material)
+      // Each renderer listens on the shared textures. Release them with the
+      // match, or they keep its whole WebGL context alive.
+      part.material.addEventListener('dispose',()=>{light.map?.dispose();light.cap.dispose()})
+    }else part.mobileSkin=true
     part.canvasOutline=!webgl
   }
 }

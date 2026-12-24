@@ -25,7 +25,7 @@ Select **How to play** or **?** in the lobby to see your saved bindings.
 
 ## Keyboard and mouse
 
-Select **Match keyboard** in lobby or pause settings to switch between QWERTY and AZERTY. By default, AZERTY uses ZQSD to move, A for the first skill and W to target minions and monsters. Number-row shortcuts work without Shift. The choice is saved locally and applies to matches. Draft previews retain Q/E/R and A opens Arcana.
+Select **Match keyboard** in lobby or pause settings to switch between QWERTY and AZERTY. By default, AZERTY uses ZQSD to move, A for the first skill and W to target minions and monsters. Number-row shortcuts work without Shift. The choice is saved locally and applies to matches. Draft previews retain Q/E/R and A opens Arcana. On a Cyrillic, Greek or other non-Latin layout, letter shortcuts use the key at the same position on the selected layout.
 
 Open **Customize match keys** under Match keyboard to swap the twelve letters assigned to movement, three skills, the common skill, Recall, Recovery and the two targeted attacks. The desktop action bar and Controls guide follow the saved assignments. Each keyboard layout has its own reset. Use Save to keep changes in the lobby. Changes in the pause menu apply immediately. The touch joystick and skill wheel keep their positions.
 

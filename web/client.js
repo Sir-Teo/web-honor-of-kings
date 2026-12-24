@@ -64,6 +64,8 @@ export function draft(ui,pick,library=false,setup,search=false){
   if(setup)pick=setup.pick
   if(setup?.competitive)return banPick(root,dialog,setup,settings,save,home,async (lineup,dispose)=>{
     const {start}=await import('./battle.js')
+    root.inert=false
+    dialog.close()
     dispose()
     pick=heroes.find(h=>h.id===lineup.pick.id)
     sound('start')

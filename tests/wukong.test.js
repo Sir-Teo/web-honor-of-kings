@@ -1,3 +1,4 @@
+import {canUseCommon} from '../web/common.js'
 import {playableClip} from '../web/models.js'
 import {readFileSync} from 'node:fs'
 import {monkeyPose,vaultDuration,approachDelay,approachDuration,staffTravel,staffGuide} from '../web/wukong.js'
@@ -417,19 +418,35 @@ test('staff guidance stops at seven units, expiry and lost sight, including brus
   assert.equal(staffGuide(g),undefined)
 })
 
-test('a close target or an obstructed staff landing keeps the player in place',()=>{
+test('a close target keeps Wukong in place and an obstructed staff landing still connects',()=>{
   for(const [x,y,d] of [[50,50,1],[42,40,7]]){
     const {g,u,v}=setup()
     Object.assign(u,{x,y,empowered:5})
     Object.assign(v,{x:x+d,y,revealed:5})
     if(d===7)assert.ok(!open(x+5.5,y))
     g.input.hover=v
-    const guide=staffGuide(g)
-    assert.equal(guide.target,v)
-    assert.deepEqual(guide.landing,{x,y})
+    const {target,landing}=staffGuide(g),hp=v.hp
+    assert.equal(target,v)
     g.attack(u,v)
-    assert.ok(!u.staffDash)
+    if(d===1){
+      assert.deepEqual(landing,{x,y})
+      assert.ok(!u.staffDash)
+    }else{
+      assert.ok(open(landing.x,landing.y)&&Math.hypot(landing.x-v.x,landing.y-v.y)<=3)
+      assert.deepEqual(u.staffDash.to,landing)
+      g.bot=g.defend=()=>{}
+      for(let i=0;i<30;i++)g.tick(1/30)
+      assert.ok(v.hp<hp)
+    }
   }
+})
+
+test('Flash waits for the vault to end instead of being wasted',()=>{
+  const {g,u}=setup()
+  Object.assign(u,{common:'flash',commonReady:0,leap:{life:u.life}})
+  assert.ok(!canUseCommon(g,u))
+  u.leap=null
+  assert.ok(canUseCommon(g,u))
 })
 
 test('empowered staff lands before contact for all three swings',()=>{

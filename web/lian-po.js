@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {ramDistance,ramDuration,ramTravel,ramWidth,ramDepth,ramRecovery,
   magmaRadius,magmaMiddle,magmaCenter,magmaRecovery,magmaPull,magmaContact,
   tremorRadius,tremorCenter,tremorStart,tremorTravel,tremorSpeed,tremorRecovery,contacts,steeringTime} from './lian-po-timing.js'
@@ -104,7 +105,7 @@ function tremor(g,u,{v,range,hit,shift},rank){
       const damage=(i+1)*(tremorDamage(rank,u))+center+(i===2?.1*collision(u,e):0)
       if(!hit(e,1,i===2?1:0,0,false,damage))continue
       if(i===2)markLaunch(e,g.time,1)
-      else slow(g,e,(i+1)*(.15+.075*rank),g.time+1)
+      else slow(g,e,(i+1)*(.15+.075*rank),g.time+controlDuration(e,g.time))
     }
     if(i===2)u.tremor=null
   })

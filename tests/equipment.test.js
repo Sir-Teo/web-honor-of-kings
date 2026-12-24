@@ -464,3 +464,17 @@ for(const [id,ids] of [
     assert.equal(buildFor({...hero,lane:'Roaming'},null,'flash')[0],mage?1747:1723)
   })
 }
+
+test('selling and buying back a health item never heals',()=>{
+  const g=new Match(heroes[0]),p=g.player,i=indexOf(1327)
+  p.gold=50000
+  assert.ok(purchase(p,i))
+  p.hp=300;p.mana=0
+  for(let n=0;n<3;n++){
+    assert.ok(sell(p,0));assert.ok(purchase(p,i))
+    assert.equal(p.hp,300);assert.equal(p.mana,0)
+  }
+  p.hp=p.max
+  assert.ok(sell(p,0));assert.ok(purchase(p,i))
+  assert.equal(p.hp,p.max)
+})

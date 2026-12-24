@@ -261,3 +261,12 @@ test('losing the marked target before contact cancels cleave damage without rewi
   assert.equal(u.x,54)
   assert.deepEqual([a.hp,b.hp],before)
 })
+
+test('Leap of Fury adds its true damage once per hit, not again for item damage',()=>{
+  const {g,u,a}=arena(),hits=[],hurt=g.hurt
+  g.hurt=function(...args){if(args[6]==='Fury')hits.push(args[2]);return hurt.apply(this,args)}
+  u.fury=g.time+5
+  g.hurt(u,a,100)
+  g.hurt(u,a,100,false,false,true)
+  assert.deepEqual(hits,[a.max*.02])
+})

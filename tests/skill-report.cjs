@@ -166,7 +166,7 @@ async function run(){
         await p.mouse.up()
         assert.ok(await p.evaluate(()=>g.call.heroTarget===g.heroes[7]))
         await advance()
-        await start(640,275)
+        await start(500,275)
         await p.waitForFunction(()=>document.querySelector('.shareHint').textContent==='Release here to cancel')
         await p.mouse.up()
         assert.ok(await p.evaluate(()=>g.call.heroTarget===g.heroes[7]&&g.shareReady<g.time))

@@ -135,3 +135,13 @@ test('edits after applying a loadout leave the saved inactive slots intact',()=>
   pages[0].spells[166]='sprint'
   assert.deepEqual(loadoutPages(arthur,settings)[0],legacy())
 })
+
+test('leaving Smite never repeats an item, even with a recommended jungle build',()=>{
+  for(const hero of heroes){
+    const jungle=buildFor(hero,{},'smite')
+    const ids=buildFor(hero,{[hero.id]:jungle},'flash')
+    assert.equal(new Set(ids).size,6,hero.name+' '+ids)
+    assert.ok(ids.every(id=>items[indexOf(id)]&&!items[indexOf(id)].jungle),hero.name)
+    assert.equal(ids.filter(id=>items[indexOf(id)].stats.move).length,jungle.filter(id=>items[indexOf(id)].stats.move).length)
+  }
+})

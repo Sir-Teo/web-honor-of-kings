@@ -1,3 +1,4 @@
+import {fighting} from './jungle.js'
 import {secondsLeft} from './match-clock.js'
 import {awardXP} from './experience.js'
 import {bossGold,reignDamage} from './river-rewards.js'
@@ -181,7 +182,7 @@ export function riverTick(g,b,dt){
   advanceRiverAttack(g,b)
   if(b.impact&&b.busy>t&&b.action?.startsWith('Spell'))return
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){
-    b.aggro=g.heroes.find(u=>u.hp&&dist(u,b)<=b.range&&u.camp===b)
+    b.aggro=g.heroes.find(u=>u.hp&&dist(u,b)<=b.range&&(u.camp===b||fighting(b,u,t)))
     if(!b.aggro){
       b.hp=Math.min(b.max,b.hp+dt*b.max*.1)
       b.slam=b.special=0

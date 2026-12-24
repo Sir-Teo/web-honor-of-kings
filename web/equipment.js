@@ -207,6 +207,16 @@ export function bindRoamGear(g){
     for(const h of members)roamGroups.set(h,group)
   }
 }
+// The practice hero is a new unit. Hand over its place in the team group so
+// later roaming gear works and the former hero stops collecting income.
+export function replaceRoamer(old,u){
+  const group=roamGroups.get(old)
+  if(!group)return
+  if(old.ownedRoam)equip(old,[])
+  roamGroups.delete(old)
+  roamGroups.set(u,group)
+  group.members[group.members.indexOf(old)]=u
+}
 // A sale removes the wearer from holders, but the gold they picked up
 // still counts. Keep one source of truth in each hero's actual receipts.
 export function teamPickups(h){
@@ -337,7 +347,13 @@ export function purchase(u,i){
   u.gold-=deal.cost
   const slot=deal.swap?u.bag.indexOf(deal.used[0]):deal.keep.length
   deal.keep.splice(slot,0,i)
+  const before={hp:u.hp,mana:u.mana},kept=u.kept?.life===u.life?u.kept:null
+  for(const [key,top] of [['hp','max'],['mana','maxMana']])if(kept&&u[key]>=u[top])kept[key]=0
   equip(u,deal.keep)
+  if(kept)for(const key of ['hp','mana']){
+    const paid=Math.min(kept[key],Math.max(0,u[key]-before[key]))
+    kept[key]-=paid;u[key]-=paid
+  }
   logGear(u,deal.swap?'swap':deal.used.length?'upgrade':'buy',i,-deal.cost||0,deal.used)
   if(u.preorder&&(u.preorder===items[i].id||!quote(u,indexOf(u.preorder)).allowed))u.preorder=null
   u.onPurchase?.(items[i].id)
@@ -348,7 +364,14 @@ export function sell(u,slot){
   if(!Number.isInteger(slot)||slot<0||slot>=u.bag.length)return false
   const item=u.bag[slot]
   u.gold+=resale(item)
+  const {hp,max,mana,maxMana}=u
   equip(u,u.bag.filter((_,i)=>i!==slot))
+  // A purchase grants its full health at once. Remember what a sale let the
+  // hero keep, or selling and buying back the same item would be a heal.
+  if(hp){
+    const kept=u.kept?.life===u.life?u.kept:{hp:0,mana:0}
+    u.kept={life:u.life,hp:kept.hp+max-u.max-hp+u.hp,mana:kept.mana+maxMana-u.maxMana-mana+u.mana}
+  }
   logGear(u,'sell',item,resale(item))
   return true
 }
@@ -472,7 +495,15 @@ export function validBuild(ids){
 export function buildFor(hero,builds,common){
   const ids=builds?.[hero.id]
   if(validBuild(ids)){
-    if(common&&common!=='smite')return ids.map(id=>items[indexOf(id)].jungle?defaults[hero.role][1]:id)
+    if(common&&common!=='smite'){
+      // Fill the jungle slot from the hero's lane plan without repeating an
+      // item or adding a second pair of boots.
+      const spare=[...defaults[rolePlan(hero,common)],...defaults[hero.role]].find(id=>{
+        const {jungle,roam,stats}=items[indexOf(id)]
+        return !ids.includes(id)&&!jungle&&!roam&&!stats.move
+      })
+      return ids.map(id=>items[indexOf(id)].jungle?spare:id)
+    }
     return ids.slice()
   }
   return defaults[rolePlan(hero,common)].slice()

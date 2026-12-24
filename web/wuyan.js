@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {meleeArea} from './melee-area.js'
 import {wuyanActions} from './assets/wuyan-actions.js'
 import {travel} from './nav.js'
@@ -140,7 +141,7 @@ export function hammerImpact(g,shot){
   for(const e of targets){
     if(e.immune>g.time||e.invulnerable>g.time)continue
     if(!(e.indomitable>g.time)){
-      e.hammerSlow=g.time+2
+      e.hammerSlow=g.time+2*controlDuration(e,g.time)
       e.hammerRate=hammer.slow
     }
     if(e!==v)g.hurt(u,e,hammer.damage,false,false,true,u.hero.skills[0][0])

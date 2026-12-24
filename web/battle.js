@@ -24,7 +24,7 @@ import {showMvp} from './mvp.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
 import {maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
-import {matchKeys,actionKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
+import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
 import {precisionControl} from './precision.js'
@@ -748,6 +748,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(back)back.click()
     else resume()
   },{signal})
+  // After a few repeated Escapes the browser closes the results anyway.
+  // Bring them back instead of leaving a finished match with no way out.
+  dialog.addEventListener('close',()=>{
+    if(g.winner!==null&&endingAt===null&&!dialog.open)showScores()
+  },{signal})
   const updateScore=scoreDisplay($('#score'),g)
   const countFrame=frameCounter($('#frameRate'))
   const live=scoreInput($('#score'),$('#pause'),g,signal,()=>showScores(),()=>options('Settings'))
@@ -810,7 +815,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // A held steering or attack input would interrupt the channel on the
     // very next tick and spend Teleport's cancellation cooldown.
     if(joystick!=null&&(g.input.move.x||g.input.move.y))return 'Release the joystick to teleport'
-    if(attackPointers.size||precision.held)return 'Release Attack to teleport'
+    if(moveKeys.some(k=>held.has(k)))return 'Release '+bindings.move+' to teleport'
+    if(steering?.active)return 'Release the right mouse button to teleport'
+    if(attackPointers.size||precision.held||attackKeys())return 'Release Attack to teleport'
     return ''
   }
   function updatePortal(){
@@ -1179,6 +1186,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const d=cursor()
     return d?.distance>.45?{x:d.x,y:d.y}:{x:0,y:0}
   }
+  // A menu or button can cover a still cursor and disappear again. There is
+  // no pointermove afterwards, so pick up the position here.
+  // A click on that menu or button was not an aim, so wait for the mouse.
+  let clicked
+  window.addEventListener('pointerdown',e=>{
+    clicked=e.pointerType==='mouse'&&e.target!==overlay?[e.clientX,e.clientY]:null
+  },{signal,capture:true})
+  overlay.onpointerenter=e=>{
+    if(e.pointerType!=='mouse'||paused||contacts.size)return
+    if(clicked?.[0]===e.clientX&&clicked[1]===e.clientY)return
+    mouseAim=[e.clientX,e.clientY]
+  }
   overlay.onpointerleave=e=>{
     if(!paused&&typeof aimOwner==='string'&&e.pointerType==='mouse')settleCharge(e)
     mouseAim=null;g.input.hover=null
@@ -1515,6 +1534,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     button.setAttribute('aria-keyshortcuts',i+1)
     button.dataset.key=i+1
   })
+  const pressedKeys=new Map()
   window.addEventListener('keydown',e=>{
     if(endingAt!==null&&!e.repeat&&['Escape','Enter',' '].includes(e.key)){
       e.preventDefault()
@@ -1538,12 +1558,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open]')){
         if(liveMenu&&dialog.querySelector('.equipment')&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
         const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',
-          y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[e.key.toLowerCase()]
+          y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[typedKey(e,settings)]
         const command=selector&&dialog.querySelector(selector)
         if(command?.getClientRects().length){e.preventDefault();command.click()}
       }
       if(g.practice&&dialog.open&&!e.repeat){
-        const key=e.key.toLowerCase()
+        const key=typedKey(e,settings)
         if(key==='k')dialog.querySelector('#comboToggle')?.click()
         if(key==='h'||key==='j'){
           const command=key==='h'?'#changeHero':'[data-jungle]'
@@ -1553,11 +1573,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       return
     }
     const k=actionKey(e,settings)
+    if(e.code&&!e.repeat)pressedKeys.set(e.code,k)
     if(e.shiftKey&&!reports?.open&&!recapOpen()&&!calls.open&&picker.hidden&&aimOwner==null&&vote.key(k,e.repeat)){
       e.preventDefault()
       return
     }
     if(reports?.key(k,e.repeat)){e.preventDefault();return}
+    // Enter opens chat. While chat is unavailable it must not press the HUD
+    // button that kept focus after a click, such as a purchase.
+    if(k==='enter'&&!reports?.open&&!calls.open&&!recapOpen()&&picker.hidden)e.preventDefault()
     if(!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null&&!contacts.size&&p.hp&&tip.key(k,e.repeat)){
       if(k==='f4'){showDesktop();statuses.close()}
       e.preventDefault()
@@ -1693,7 +1717,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     desktopAim(i,casting(i)==='click'&&desktop()&&!e.shiftKey?'click':k)
   },{signal})
   window.addEventListener('keyup',e=>{
-    const k=actionKey(e,settings)
+    // Shift or Option can change the character before the key comes up.
+    const k=pressedKeys.get(e.code)??actionKey(e,settings)
+    pressedKeys.delete(e.code)
+    if(e.key==='Meta'){
+      // macOS sends no keyup for letters released while Command is down.
+      const walking=moveKeys.some(key=>held.has(key))
+      held.clear();pressedKeys.clear();allies.release()
+      if(walking&&joystick==null&&p.hp)movement.record(inputTime(e),keyDirection(),true)
+      recordAttack(e)
+      return
+    }
     if(k==='tab')live.release(e.timeStamp)
     if(k==='shift')live.shift(false)
     allies.release(k)

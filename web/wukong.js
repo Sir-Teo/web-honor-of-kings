@@ -62,8 +62,13 @@ export function advanceStaff(u,t){
 function staffLanding(u,target){
   const dx=target.x-u.x,dy=target.y-u.y,d=Math.hypot(dx,dy)
   if(d<=1.5)return
-  const x=u.x+dx/d*(d-1.5),y=u.y+dy/d*(d-1.5)
-  if(open(x,y))return {x,y}
+  // Terrain can cover the usual spot. Take the nearest clear one from
+  // which the staff still connects, so the strike is never wasted.
+  for(const gap of [1.5,1.25,1.75,1,2,.75,2.25,2.5,2.75,3,.5,.25,0]){
+    if(gap>=d)continue
+    const x=u.x+dx/d*(d-gap),y=u.y+dy/d*(d-gap)
+    if(open(x,y))return {x,y}
+  }
 }
 
 // A right-click order takes priority over a buffered attack. A new life

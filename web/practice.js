@@ -1,4 +1,4 @@
-import {refreshGear,items} from './equipment.js'
+import {refreshGear,items,replaceRoamer} from './equipment.js'
 import {heroes} from './heroes.js'
 import {iceShield} from './zhaojun.js'
 import {maxLevel,autoSkills,skillDeadline} from './skill-order.js'
@@ -63,6 +63,7 @@ export function changePracticeHero(g,hero,common){
   p.life=old.life+1
   p.spawnedAt=g.time
   p.gold=old.gold+old.bag.reduce((sum,i)=>sum+items[i].price,0)
+  replaceRoamer(old,p)
   p.points=p.level-1
   p.autoAt=skillDeadline(g.time)
   refreshGear(p)

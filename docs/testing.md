@@ -188,6 +188,8 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 | Long-shot camera follow, impact markers and replay seeking | `node tests/map-flights.cjs` |
 | Scouting and signaling while steering, teammate view, and camera shift after a safe area change | `node tests/scouting-capture.cjs` |
 | Touch camera shift and wheel position during toolbar changes, confirmation and multitouch | `node tests/camera-controls.cjs` |
+| Repeated Escape on the results, a draft that is loading its match and replays on a full disk | `node tests/menu-recovery.cjs` |
+| A still cursor after closing a menu, held keys whose character changes, Teleport with a held key and Enter on a focused button | `node tests/desktop-keys.cjs` |
 | Camera slider, saved speeds and keyboard adjustment | `node tests/camera-sensitivity.cjs` |
 | Mouse, touch, desktop free camera and edge scrolling | `node tests/camera.cjs`, `node tests/free-camera.cjs` |
 | First-frame skill follow, two-finger reversals and cancellation in Chrome | `node tests/camera-aim.cjs` |

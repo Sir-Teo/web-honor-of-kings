@@ -78,14 +78,23 @@ export function edgeAlerts(ctx,root,bar,portraits,reduced){
 
 function placeEdges(root,points,w,h){
   const r=Math.max(19,Math.min(27,Math.min(w,h)*.055))
-  const bounds=root.getBoundingClientRect()
-  const blocked=[]
+  return edgeSlots(points,w,h,r,blockedAreas(root,w,h))
+}
+
+// Arrows can stay up for a whole chase. Read the layout as often as the HUD
+// refreshes, not on every frame.
+const areas=new WeakMap()
+function blockedAreas(root,w,h){
+  const now=performance.now(),last=areas.get(root)
+  if(last&&last.w===w&&last.h===h&&now-last.at<100)return last.blocked
+  const bounds=root.getBoundingClientRect(),blocked=[]
   for(const el of root.querySelectorAll(controls)){
     const b=el.getBoundingClientRect()
     if(b.width&&b.height)blocked.push({left:b.left-bounds.left,right:b.right-bounds.left,
       top:b.top-bounds.top,bottom:b.bottom-bounds.top})
   }
-  return edgeSlots(points,w,h,r,blocked)
+  areas.set(root,{w,h,at:now,blocked})
+  return blocked
 }
 
 function drawEdge(ctx,bar,image,atlas,{u,x,y,angle,frame,r}){

@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
   strikePoint,strikeRetreat,strikeReach} from './gao-motion.js'
@@ -122,7 +123,7 @@ function sweep(g,p,length){
     p.seen.add(e)
     if(p.strike(e)&&e.hp&&p.mark){
       e.dagger={...p.mark,until:g.time+3}
-      if(!(e.indomitable>g.time))e.daggerSlow=g.time+2
+      if(!(e.indomitable>g.time))e.daggerSlow=g.time+2*controlDuration(e,g.time)
     }
     if(p.mark&&e.hero)return false
   }

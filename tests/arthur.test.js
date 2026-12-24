@@ -403,3 +403,13 @@ test('shields and charge chain without delaying the attack or cancelling existin
   assert.ok(g.cast(u,0))
   assert.equal(u.busy,.95)
 })
+
+test('Protective Shroud also blocks the launch beside the main Might of Excalibur target',()=>{
+  const {g,u,v}=setup(),m=g.heroes[6]
+  Object.assign(m,{x:57,y:50,hero:heroes.find(h=>h.id===167),shroud:99,shield:0})
+  assert.ok(g.cast(u,2,{x:1,y:0,distance:6}))
+  for(let i=0;i<30&&m.shroud;i++)g.tick(1/30)
+  assert.equal(m.shroud,0)
+  assert.ok(!(m.stun>g.time)&&!(m.launchedUntil>g.time))
+  assert.ok(v.stun>g.time)
+})

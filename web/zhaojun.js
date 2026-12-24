@@ -45,11 +45,12 @@ export function burstIce(g,u){
 
 export function chill(u,e,t){
   if(e.indomitable>t||e.invulnerable>t||e.returning||!e.hp)return
-  e.frostEnd=t+2
+  e.frostSpan=2*controlDuration(e,t)
+  e.frostEnd=t+e.frostSpan
   e.frostRate=.25*(1+progress(u))
 }
 
-export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/2:0
+export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/(e.frostSpan||2):0
 
 export const freezeDuration=2.5
 export const frostDuration=1.5,crackDuration=1.7

@@ -576,3 +576,34 @@ test('Thunderblaze trails stay fixed on the traveled path and fade after the das
   assert.ok(full[0].opacity<full[1].opacity)
   assert.deepEqual(sample(.46,6),[])
 })
+
+function lone(id){
+  const g=new Match(heroes.find(h=>h.id===id)),u=g.player,e=g.heroes[5]
+  g.wave=Infinity;g.bot=g.defend=()=>{}
+  Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
+  Object.assign(e,{x:53,y:50,hp:50000,max:50000})
+  return {g,u,e,run:s=>{for(let i=0;i<Math.round(s*30);i++)g.tick(1/30)}}
+}
+test('Thunderblaze never lowers the shield left by Millennium Echo',()=>{
+  const {g,u,run}=lone(537)
+  g.cast(u,2,{x:1,y:0,distance:3});run(1.8)
+  const {shield,shieldUntil}=u
+  assert.ok(shield>400)
+  assert.ok(g.cast(u,0,{x:1,y:0}))
+  assert.ok(u.shield>=shield&&u.shieldUntil>=shieldUntil)
+})
+test('Garuda cannot recall behind the barrage and Burst ends a recall',()=>{
+  const {g,u,run}=lone(110)
+  g.cast(u,2,{x:1,y:0});run(1.1)
+  assert.equal(g.canRecall(u),false)
+  u.recall=g.time+5
+  assert.ok(g.cast(u,2))
+  assert.equal(u.recall,0)
+})
+test('the Arrows of Gold warning disappears with Garuda',()=>{
+  const {g,u,e,run}=lone(110)
+  g.cast(u,0,{x:1,y:0,distance:3});run(.9)
+  assert.ok(g.fx.some(f=>f.kind==='formation'))
+  g.hurt(e,u,1e6);run(.1)
+  assert.ok(!g.fx.some(f=>f.kind==='formation'))
+})

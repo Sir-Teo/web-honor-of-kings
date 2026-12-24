@@ -109,11 +109,12 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
       const field=g.effect('formation',at,at,color,formationFade,spec.width)
       field.start=t+formationWarning
       field.team=u.team
+      field.owner=u
     })
     for(let j=0;j<formationPulses;j++)g.later(u,formationStart+j*formationInterval,()=>{
       for(const e of g.enemies(u,spec.width,at)){
         if(!hit(e,1,0,0,false,damage)||e.indomitable>g.time||!e.hp)continue
-        e.featherSlow=g.time+1;e.featherRate=slow
+        e.featherSlow=g.time+controlDuration(e,g.time);e.featherRate=slow
       }
     })
     return

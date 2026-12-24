@@ -61,5 +61,5 @@ export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return
   v.dryadStacks=v.dryadSlow>g.time?2:1
   v.dryadRate=v.dryadStacks*boltSlow(u)
-  v.dryadSlow=g.time+2
+  v.dryadSlow=g.time+2*controlDuration(v,g.time)
 }

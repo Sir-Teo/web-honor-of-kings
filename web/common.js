@@ -93,7 +93,9 @@ export function smiteTarget(g,u,aim){
 }
 
 function movingCast(u,t,flash=false){
-  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak&&!flash||u.star?.returnAt>t
+  return u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.halberd||u.vault||u.oak&&!flash||u.star?.returnAt>t||
+    // The rest of these leaps would carry the hero back from a Flash.
+    flash&&(u.leap||u.tremor&&!u.tremor.landed)
 }
 
 // The training map shares Teleport's movement restrictions independently

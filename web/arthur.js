@@ -198,9 +198,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
         if(e===target&&locked&&age===0){
           if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))return
           markedHit(g,u,e)
-        }else if(!(e.indomitable>g.time)){
-          disable(g,u,e,g.time+.5*controlDuration(e,g.time),'stun',hit)
-        }
+        }else if(!hit(e,1,.5,0,false,0))return
         markLaunch(e,g.time,.5)
       }
       if(e.hp&&hit(e,1,0,0,false,85+20*rank,true))markedHit(g,u,e)

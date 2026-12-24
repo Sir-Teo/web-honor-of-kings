@@ -1169,6 +1169,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           part.material=original
         }
         m.moonMaterials=null
+        // A fade during the statue only reached the temporary copies.
+        const opacity=m.fadeOpacity
+        m.fadeOpacity=undefined
+        if(opacity!=null)fadeBody(m,opacity)
       }
       if(u.hero){
         if(holdSurface(m,u,t,surfaces))continue

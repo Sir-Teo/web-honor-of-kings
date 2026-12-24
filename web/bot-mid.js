@@ -99,6 +99,6 @@ export function midSpacing(g,u,v,d,dt){
   if(!tower||dist(u,tower)>28||dist(v,tower)<=dist(u,tower))return false
   if(dist(u,tower)<=tower.range&&d<=u.range)return false
   const gap=Math.min(10,Math.max(u.range,v.range)+2)
-  if(d<gap&&dist(u,tower)>2)g.walkTo(u,tower,dt)
+  if(d<gap&&dist(u,tower)>2)g.steer(u,tower,dt)
   return true
 }

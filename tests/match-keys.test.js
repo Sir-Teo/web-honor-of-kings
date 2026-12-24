@@ -30,3 +30,10 @@ test('corrupt or conflicting saved layouts fall back to the active preset',()=>{
     assert.equal(keyOrder({keyboard:'azerty',keyLayouts}),'AQSDZERGFHWC')
   }
 })
+
+test('non-Latin layouts use the letter at the same position',()=>{
+  assert.equal(actionKey({key:'в',code:'KeyD'},{}),'d')
+  assert.equal(actionKey({key:'Ф',code:'KeyA'},{}),'a')
+  assert.equal(actionKey({key:'ф',code:'KeyA'},{keyboard:'azerty'}),actionKey({key:'q',code:'KeyA'},{keyboard:'azerty'}))
+  assert.equal(actionKey({key:'é',code:'Digit2'},{}),'é')
+})

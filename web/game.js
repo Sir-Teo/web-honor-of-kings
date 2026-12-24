@@ -102,7 +102,7 @@ import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginC
 import {alertFalcon,advanceGust} from './falcon.js'
 import {setupPortal,claimSide,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {reach,shape,indicatorSlot,targetedLeap} from './aim.js'
-import {golemBuffDuration,leashRemaining,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
+import {golemBuffDuration,leashRemaining,drawAggro,passAggro,setupJungle,awakenCamp,payCamp,claimWild,jungleTarget,firstCamp,wouldReset} from './jungle.js'
 import {brush,concealed,exposeAttack} from './vision.js'
 import {setupRiver,riverPhase,riverTick,stormTick,claimBoss,lightning,bossName} from './river.js'
 import {clearControl,castKit,restore,dist,applyImperil} from './kits.js'
@@ -313,7 +313,7 @@ export class Match{
   }
   canRecall(u){
     const t=this.time
-    return !(this.winner!==null||!alive(u)||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||u.shotReady>t||
+    return !(this.winner!==null||!alive(u)||u.volley||u.moonUntil>t||u.stun>t||u.silence>t||u.beam>t||u.shotReady>t||
       u.mechSpin||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||u.rising>t||u.chargingAt!=null||u.teleport||this.portal.channel?.u===u)
   }
   toggleRecall(u){
@@ -778,8 +778,8 @@ export class Match{
     if(u.retired)return
     if(v.buff){
       if(!u.hero||v.returning)return
-      v.aggro=u
-      if(v.wild)for(const mate of v.wild.pack)if(mate.hp&&!mate.returning)mate.aggro=u
+      drawAggro(v,u,this.time)
+      if(v.wild)for(const mate of v.wild.pack)if(mate!==v&&mate.hp&&!mate.returning)drawAggro(mate,u,this.time)
       damage*=bossMultiplier(u,v,this.time)
     }
     if(u.hero?.id===123&&u.enchant>this.time&&!secondary&&!magic&&!buildings(v))pure=true
@@ -971,11 +971,11 @@ export class Match{
       if(leech&&shot?.drainGroup)shot.drainGroup.min=Math.min(shot.drainGroup.min,dealt*leech)
       else if(leech)restore(this,u,dealt*leech)
     }
-    if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+1
+    if(u.vanguard&&!buildings(v)&&!(v.indomitable>t))v.slow=t+controlDuration(v,t)
     if(!secondary&&u.reign>t+1e-8&&u.boltReady<=t)this.later(u,.01,()=>lightning(this,u,v))
     if(alive(v)){
       if(u.jungle&&!pure&&!secondary&&damage>0)startHunt(this,u,v)
-      if(u.fury>t&&!pure&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
+      if(u.fury>t&&!pure&&!secondary&&!buildings(v))this.hurt(u,v,v.max*.02,false,true,false,'Fury')
       return dealt
     }
     if(v.hero){
@@ -1019,6 +1019,8 @@ export class Match{
     v.lightningDash=v.thunderWindup=null;v.thunderUntil=v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.wingFinish=null;v.resolve=0;v.legacyUntil=0;v.rising=0
+    // The remaining pulses stop with Garuda, and so does their warning.
+    if(v.hero?.id===110)for(const f of this.fx)if(f.kind==='formation'&&f.owner===v)f.duration=0
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
     if(v.hero?.id===167){v.double=v.leap=v.staffDash=null;v.shroud=v.leapSpeed=v.shroudSpeed=v.empowered=0}
@@ -1074,7 +1076,7 @@ export class Match{
       const event=recordDefeat(this,killer,v,u,contributors,payouts)
       fightDefeat(this,killer,v,event,contributors)
       if(event.aceTeam===v.team)considerSurrender(this,v.team)
-      for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||dist(v,h)<17))awardXP(this,h,160)
+      for(const h of this.heroes)if(h.team===killer?.team&&(h===killer||h.hp&&dist(v,h)<17))awardXP(this,h,160)
       return
     }else if(v.kind==='tower'){
       v.destroyedAt=t
@@ -1375,6 +1377,7 @@ export class Match{
         clearSlows(u)
         clearControl(u)
         Object.assign(u,{weakenedUntil:0,pitWeakness:0,pitSunder:0,dagger:null,burn:null,hunters:null,holyMark:null,mark:null,captivated:0,burningUntil:0,
+          imperil:0,imperilItem:null,wounded:0,
           purifyUntil:until,indomitable:Math.max(u.indomitable||0,until)})
         this.effect('ring',u,u,'#abedff',.5,3).buffSpell=key
         break
@@ -1509,7 +1512,11 @@ export class Match{
     if(id===110&&i===2&&u.volley){
       const released=scatter(this,u)
       if(released&&this.practice)comboAction(this,u,'3')
-      if(released)heroVoice(this,u,'burst')
+      if(released){
+        endRecall(u)
+        if(u.traceUntil>t)breakStealth(u,t)
+        heroVoice(this,u,'burst')
+      }
       return released
     }
     const bonusCast=this.canRecast(u,i)
@@ -1759,10 +1766,10 @@ export class Match{
       awakenCamp(u,t)
       if(!u.wild)this.cue(u,u.buff+'-born')
     }
-    const enemy=u.aggro
-    if(leashRemaining(u)<0){
-      u.aggro=null;u.returning=true;u.burn=null
+    if(leashRemaining(u)<0&&!passAggro(u,t)){
+      u.aggro=u.threat=null;u.returning=true;u.burn=null
     }
+    const enemy=u.aggro
     if(u.monsterStrike){
       const s=u.monsterStrike,{v,life,damage,at}=s
       // Commit to the original target even if another hero draws aggro.
@@ -1835,6 +1842,31 @@ export class Match{
     if(u.kind==='minion')return moveMinion(this,u,dt)
     this.heroBot(u,dt)
   }
+  // Two decisions can each lead a bot past the other's threshold, such as
+  // losing sight of a camp on the only way around its wall. After a second
+  // immediate turn back, commit to one goal, longer each time. Keep a copy
+  // of the position, so a target that disappears is not tracked.
+  steer(u,goal,dt,pursue=false,reach=0){
+    const t=this.time
+    let s=u.steering
+    if(!s||s.life!==u.life||t-s.at>.25)s=u.steering={life:u.life,at:t,x:0,y:0,flips:0,since:t,until:0}
+    if(s.until>t){
+      if(dist(u,s.goal)<=s.reach+.1){s.at=t;return 0}
+      ;({goal,pursue,reach}=s)
+    }
+    const from=pos(u),left=this.walkTo(u,goal,dt,pursue,reach)
+    const v=unit(u.x-from.x,u.y-from.y)
+    if(s.until<=t&&v.x*s.x+v.y*s.y<-.5){
+      if(t-s.since>4)s.flips=0
+      s.since=t
+      if(++s.flips>1){
+        s.until=t+Math.min(4,.25*2**(s.flips-1))
+        Object.assign(s,{goal:pos(goal),pursue,reach})
+      }
+    }
+    s.x=v.x;s.y=v.y;s.at=t
+    return left
+  }
   heroBot(u,dt){
     // A camp charge lasts only while the bot keeps pursuing that pack.
     // Early returns for retreat, evasion and other orders cancel the hold.
@@ -1843,8 +1875,9 @@ export class Match{
     if(u.hero.id===129&&(u.stun>this.time||u.silence>this.time)){
       // Prefer the stomp in melee to preserve the charge for a chase.
       const near=this.enemies(u,4).some(e=>!buildings(e)&&!this.concealed(e,u.team))
-      for(const i of near?[1,0,2]:[0,2,1])if(this.cast(u,i))break
-      return
+      let used=false
+      for(const i of near?[1,0,2]:[0,2,1])if(used=this.cast(u,i))break
+      if(used||u.stun>this.time)return
     }
     const t=this.time
     // The shop works during retreat and recall. Check for affordable
@@ -1894,6 +1927,8 @@ export class Match{
         const duration=u.hero.id===167?Math.min(recallDuration,nimbusDelay+nimbusTime(dist(u,u.spawn))):recallDuration
         if(fasterToRecall(u,this.walkSpeed(u,dir(u,u.spawn)),duration)&&
           !this.heroes.some(v=>v.team!==u.team&&v.hp&&dist(u,v)<=Math.max(8,v.range+1)&&!this.concealed(v,u.team))&&
+          !this.units.some(m=>m.kind==='minion'&&m.team!==u.team&&m.hp&&dist(u,m)<=12&&!this.concealed(m,u.team))&&
+          !this.bosses.some(b=>b.hp&&b.aggro===u&&dist(b,u)<=14)&&
           this.toggleRecall(u))return
       }
       this.walkTo(u,retreatPoint(this,u,drop||u.spawn),dt,true)
@@ -1923,7 +1958,7 @@ export class Match{
       if(t<30&&!u.camp&&!this.target(u,8)){
         const camp=firstCamp(this,u)
         if(camp&&!camp.hp){
-          if(dist(u,camp.spawn)>2)this.walkTo(u,camp.spawn,dt)
+          if(dist(u,camp.spawn)>2)this.steer(u,camp.spawn,dt)
           return
         }
       }
@@ -1955,7 +1990,7 @@ export class Match{
         if(!u.camp.boss&&u.hp<u.max*.65&&t>=u.recoveryReady&&dist(u,u.camp)>12&&
           !this.camps.some(c=>c.hp&&c.aggro===u)&&!this.heroes.some(v=>v.hp&&v.team!==u.team&&
             dist(v,u)<=12&&!this.concealed(v,u.team)))this.recover(u)
-        this.walkTo(u,campApproach(this,u,u.camp),dt)
+        this.steer(u,campApproach(this,u,u.camp),dt)
         return
       }
     }
@@ -1977,7 +2012,7 @@ export class Match{
     if(laning&&canHealBetweenWaves(this,u)){
       u.retreat=true
       u.regroupUntil=0
-      this.walkTo(u,u.spawn,dt,true)
+      this.steer(u,u.spawn,dt,true)
       return
     }
     const fallback=laning&&regroup(this,u,v)
@@ -1985,11 +2020,11 @@ export class Match{
       if(holdWaveShare(this,u,fallback))return
       const minion=towerFarm(this,u,fallback)
       if(minion){
-        if(dist(u,minion)>laneShareRadius-.25)this.walkTo(u,minion,dt)
+        if(dist(u,minion)>laneShareRadius-.25)this.steer(u,minion,dt)
       }else{
         const cover=regroupShelter(this,u,fallback)
         const goal=cover||fallback
-        if(dist(u,goal)>(cover?.5:2))this.walkTo(u,retreatPoint(this,u,goal),dt,true)
+        if(dist(u,goal)>(cover?.5:2))this.steer(u,retreatPoint(this,u,goal),dt,true)
       }
       return
     }
@@ -2001,6 +2036,7 @@ export class Match{
     if((!call||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
+        u.steering=null
         this.walkTo(u,home(u.team),dt)
         return
       }
@@ -2008,13 +2044,13 @@ export class Match{
       // unsupported tower. Turning back at its edge would cause oscillation.
       if(!call&&!push&&!holding&&u.roam&&(!v||buildings(v)&&!covered(this,v)&&dist(u,v)>v.range)){
         const coin=nearbyGold(this,u)
-        if(coin){this.walkTo(u,coin,dt);return}
+        if(coin){this.steer(u,coin,dt);return}
       }
       const rally=laning&&!plan&&(!order||order==='wait')&&
         (u.roam?escortCarry(this,u,v):laneRally(this,u,v))
       if(rally){
         if(!v&&tendSpirit(this,u,dt))return
-        if(rally!==u)this.walkTo(u,rally,dt,true)
+        if(rally!==u)this.steer(u,rally,dt,true)
         return
       }
       // The firing ring forbids stepping in. A Vanguard can already
@@ -2029,7 +2065,7 @@ export class Match{
         if(v?.kind!=='minion'||dist(u,v)>Math.max(u.range,v.range))return
         if(u.range<=5){
           u.drawUntil=t+1
-          this.walkTo(u,home(u.team),dt)
+          this.steer(u,home(u.team),dt)
           return
         }
         holdLine=true
@@ -2038,10 +2074,10 @@ export class Match{
     // At high attack speed the next attack can be ready before pulse three.
     // Leave emergency evasions, retreat calls and tower exits above this.
     if(u.swingMotion?.strafe!=null&&t<u.swingMotion.contact)return
-    if(trip&&!v){this.walkTo(u,trip.goal,dt,true);return}
+    if(trip&&!v){this.steer(u,trip.goal,dt,true);return}
     if(call&&!v){
       if(defense&&guardWave(this,u,defense.objective,dt))return
-      if(dist(u,call)>2.5)this.walkTo(u,call,dt)
+      if(dist(u,call)>2.5)this.steer(u,call,dt)
       return
     }
     if(holding&&!v)return
@@ -2054,16 +2090,16 @@ export class Match{
     if(plan&&v===plan.target&&!holdLine){
       if(plan.wait)return
       if(plan.finish){this.attack(u,v);return}
-      if(plan.collect){this.walkTo(u,plan.collect,dt,true);return}
+      if(plan.collect){this.steer(u,plan.collect,dt,true);return}
     }
     if(v){
       const d=dist(u,v)
       if(!holdLine&&u.drawUntil>t&&v.kind==='minion'&&d>u.range&&d<=v.range+.5){
-        this.walkTo(u,home(u.team),dt)
+        this.steer(u,home(u.team),dt)
         return
       }
       if(d>2.5&&wouldReset(v,u)){
-        this.walkTo(u,v,dt,true)
+        this.steer(u,v,dt,true)
         return
       }
       if(u.hurricane&&!buildings(v)){
@@ -2074,14 +2110,14 @@ export class Match{
           const aim=dir(u,v)
           if(!unsafeEngage(this,u,0,aim,v)&&this.cast(u,0,aim))return
         }
-        if(d>reach-.5)this.walkTo(u,v,dt,true)
+        if(d>reach-.5)this.steer(u,v,dt,true)
         else if(d<inner+.4)this.walk(u,d?dir(v,u):dir(u,home(u.team)),dt)
         return
       }
       if(u.hero.id===153&&v.hero){
         if(d>8&&!u.hiddenUntil&&!u.fade)this.shadow(u)
         if(u.fade>t&&d>u.range){
-          this.walkTo(u,v,dt,true)
+          this.steer(u,v,dt,true)
           return
         }
       }
@@ -2105,7 +2141,7 @@ export class Match{
       if((!buildings(v)||u.hero.id===114||u.hero.id===169)&&(t>u.busy||released||ramCombo)&&d<(u.range>5?12:7)){
         if(u.hero.id===114&&u.slam>t){
           if(d<=u.range)this.attack(u,v)
-          else this.walkTo(u,v,dt,true)
+          else this.steer(u,v,dt,true)
           return
         }
         for(const i of rotation(this,u,v,d)){
@@ -2124,20 +2160,20 @@ export class Match{
       }else{
         if(holdLine){
           u.drawUntil=t+1
-          this.walkTo(u,home(u.team),dt)
+          this.steer(u,home(u.team),dt)
           return
         }
         if(v.hero)stealSpeed(this,u,v)
-        this.walkTo(u,v,dt,true,reach)
+        this.steer(u,v,dt,true,reach)
       }
       return
     }
     if(escort){
-      this.walkTo(u,escort,dt,true,u.range)
+      this.steer(u,escort,dt,true,u.range)
       return
     }
     if(!push&&!call&&tendSpirit(this,u,dt))return
-    this.walkTo(u,marchTarget(u),dt)
+    this.steer(u,marchTarget(u),dt)
   }
   respawn(u){
     const t=this.time
@@ -2383,7 +2419,7 @@ export class Match{
         continue
       }
       if(u.hero){
-        if(u.summonUntil&&(!u.hp||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
+        if(u.summonUntil&&(!u.hp&&!u.sanctuary||t>=u.summonUntil||u!==this.player&&t>=u.summonUntil-57))deployNearest(this,u)
         if(income)creditGold(u,income)
         if(experience)awardXP(this,u,experience,xpLeader)
         if(u===this.player){
@@ -2483,6 +2519,8 @@ export class Match{
       }
       if(u!==this.player&&u.magicItems&&u.hp<u.max*.25&&u.heroCombat>t-1&&moonguard(this,u))continue
       if(u.windup)continue
+      // Her shield blocks control. Once it breaks, a stun ends the channel.
+      if(u.beam>t&&u.stun>t&&u.hero?.id===142){u.beam=u.busy=0;u.beamEnd=t}
       if(t<u.beam){
         let aim
         if(u===this.player)aim=this.input.beamAim||this.input.move

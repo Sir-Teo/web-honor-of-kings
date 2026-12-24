@@ -26,6 +26,30 @@ export function leashRemaining(camp){
   return Math.min(targetMargin(camp),pursuitMargin(camp.sector,camp))
 }
 
+// Remember recent attackers so one hero dying or leaving does not reset a
+// monster that the rest of the team is still fighting.
+const threatTime=3
+export function drawAggro(camp,u,t){
+  camp.aggro=u
+  camp.threat??=new Map()
+  const past=camp.threat.get(u)
+  if(past){past.life=u.life;past.at=t}
+  else camp.threat.set(u,{life:u.life,at:t})
+}
+export function fighting(camp,u,t){
+  const past=camp.threat?.get(u)
+  return !!past&&u.hp>0&&!u.retired&&past.life===u.life&&past.at>t-threatTime
+}
+export function passAggro(camp,t){
+  const old=camp.aggro
+  for(const u of camp.threat?.keys()||[])if(u!==old&&fighting(camp,u,t)){
+    camp.aggro=u
+    if(leashRemaining(camp)>=0)return true
+  }
+  camp.aggro=old
+  return false
+}
+
 // A ranged hero can hit across a bank or from beyond a monster's pursuit
 // sector. Check where every member would have to stand to hit back.
 export function wouldReset(camp,hero){

@@ -1,3 +1,4 @@
+import {controlDuration} from './boots.js'
 import {contact} from './impact-audio.js'
 import {shieldTotal} from './kits.js'
 import {veilBeforeHit} from './defense-items.js'
@@ -87,6 +88,8 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   g.later(u,transformDelay,()=>{
     if(!u.hp||u.summoning!==transform)return
     u.armorUntil=advanceTime(transform,armorDuration)
+    // Practice can recast before the first armor wears off.
+    if(u.armorHealth){u.max-=u.armorHealth;u.hp=Math.min(u.hp,u.max)}
     u.armorHealth=500+rank*250
     u.hp+=u.armorHealth;u.max+=u.armorHealth
     const pulse=(damage,style='pulse')=>{
@@ -116,7 +119,7 @@ function bounce(g,b,e){
     return
   }
   if(e.hp&&!(e.indomitable>g.time)){
-    e.brandSlow=g.time+(seen.size?2:1)
+    e.brandSlow=g.time+(seen.size?2:1)*controlDuration(e,g.time)
     e.brandPenalty=seen.size?b.rate:.8
   }
   seen.add(e)
