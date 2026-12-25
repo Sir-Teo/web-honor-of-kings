@@ -11,6 +11,7 @@ import {skillForm,skillTitle} from './skill-form.js'
 import {commonSkills} from './common.js'
 import {time} from './match-ui.js'
 import {items,wealth} from './equipment.js'
+import {matchWakeLock} from './display.js'
 
 const sides=['Blue','Red']
 const key=i=>(i+1)%10
@@ -24,6 +25,11 @@ function roster(g,team){
   return `<section class="watchTeam" aria-label="${sides[team]} team" data-team="${team}">${g.heroes.map((u,i)=>
     team!==u.team?'':`<button title="${u.hero.name} (${key(i)})" aria-label="Follow ${u.hero.name}" aria-keyshortcuts="${key(i)}" data-follow="${i}">
     <img src="${art(u.hero)}" alt=""><b></b><small></small><i></i></button>`).join('')}</section>`
+}
+function teamGold(g,team){
+  let gold=0
+  for(const u of g.heroes)if(u.team===team)gold+=wealth(u)
+  return gold
 }
 function side(g,team){
   const members=g.heroes.filter(u=>u.team===team)
@@ -47,6 +53,7 @@ export async function watchMatch(root,dialog,setup,back){
   const g=watchGame(setup),scene=observerView(g)
   const controller=new AbortController(),{signal}=controller
   const clock=matchClock()
+  const awake=matchWakeLock(navigator.wakeLock)
   const cues=[]
   const sources=g.settings.sound?soundRecorder(g,cues):null
   const mixer=sources&&replayAudio(cues,g.settings,undefined,true)
@@ -82,7 +89,8 @@ export async function watchMatch(root,dialog,setup,back){
       <progress max="100" aria-label="Loading battlefield"></progress></div></div>
     <button class="watchExit" aria-keyshortcuts="Escape" title="Return to Hero Selection (Esc)">‹ Draft</button>`
   const $=s=>root.querySelector(s)
-  const exit=$('.watchExit'),loading=$('.watchLoading'),progress=$('progress'),mini=$('[data-layer=mini]')
+  const exit=$('.watchExit'),loading=$('.watchLoading'),progress=$('progress')
+  const world=$('[data-layer=world]'),overlay=$('[data-layer=overlay]'),mini=$('[data-layer=mini]')
   const feed=$('.watchFeed'),nextEvent=bannerFeed(g)
   let lastEvent
   function announce(){
@@ -116,8 +124,22 @@ export async function watchMatch(root,dialog,setup,back){
     const p=scene.sighting(u)
     return p?'Last seen at '+time(p.at):'Out of sight'
   }
-  let view,request,previous,paused=false,speed=0,selected=g.player,nextCut=0,automatic=false,point,drag,failed=false
+  let view,request,previous,paused=false,speed=0,selected=g.player,nextCut=0,automatic=false,point
+  let drag=null,miniBox=null,fieldDrag=null,failed=false,graphicsLost=false,nextHud=0
+  function clearDrags(){
+    drag=miniBox=null
+    if(fieldDrag){
+      fieldDrag=null
+      overlay.classList.remove('panning')
+    }
+  }
+  function syncAwake(){
+    if(!paused&&!graphicsLost&&!dialog.open&&!document.hidden&&g.winner==null&&g.settings.keepAwake)awake.start()
+    else awake.stop()
+  }
   function close(){
+    clearDrags()
+    awake.stop()
     controller.abort()
     cancelAnimationFrame(request)
     mixer?.stop()
@@ -130,6 +152,8 @@ export async function watchMatch(root,dialog,setup,back){
   function fail(e){
     if(signal.aborted||failed)return
     failed=true
+    clearDrags()
+    awake.stop()
     mixer?.stop()
     console.error(e)
     cancelAnimationFrame(request)
@@ -140,9 +164,14 @@ export async function watchMatch(root,dialog,setup,back){
     mixer?.stop()
     clock.reset()
     previous=null
-    write(pause,paused?'Play':'Pause')
-    pause.title=(paused?'Play':'Pause')+' (Space)'
+    nextHud=0
+    const finished=g.winner!=null
+    pause.disabled=finished||graphicsLost
+    step.disabled=finished||graphicsLost
+    write(pause,graphicsLost?'Restoring…':paused?'Play':'Pause')
+    pause.title=graphicsLost?'Waiting for the browser to restore graphics':(paused?'Play':'Pause')+' (Space)'
     write(rate,rateOptions[speed]+'×')
+    syncAwake()
     schedule()
   }
   function choose(u){
@@ -150,12 +179,14 @@ export async function watchMatch(root,dialog,setup,back){
     automatic=false
     point=null
     selected=u
+    nextHud=0
     if(!unseen(u))Object.assign(hold,{x:u.x,y:u.y})
     auto.setAttribute('aria-pressed','false')
     schedule()
   }
   function scoreboard(){
     if(!view||dialog.open||failed)return
+    clearDrags()
     const finished=g.winner!=null
     dialog.innerHTML=`<section class="watchBoard"><header><h2>${finished?sides[g.winner]+' victory':'Watch 5v5'} · ${time(g.time)}</h2>
       <button autofocus aria-label="Close scoreboard">×</button></header>
@@ -175,44 +206,45 @@ export async function watchMatch(root,dialog,setup,back){
     if(finished)dialog.querySelector('.watchAgain').onclick=()=>{close();watchMatch(root,dialog,setup,back)}
     dialog.addEventListener('close',()=>{updateClock();score.focus({preventScroll:true})},{once:true,signal})
     mixer?.stop()
+    awake.stop()
     dialog.showModal()
   }
-  function show(){
+  function show(now=performance.now(),force=false){
+    const u=selected,lost=unseen(u),spot=lost&&scene.sighting(u)
+    placeSightPin(view,pin,point?null:spot)
+    if(!force&&now<nextHud)return
+    nextHud=now+100
     const t=g.time
     write(score.querySelector('time'),paused&&g.winner==null?time(t)+'.'+String(Math.floor((t+1e-8)*100)%100).padStart(2,'0'):time(t))
     for(const team of [0,1]){
       const node=score.children[team*2]
-      write(node.firstChild,compact(side(g,team).gold))
+      write(node.firstChild,compact(teamGold(g,team)))
       write(node.lastChild,g.score[team])
     }
     for(const [i,b] of buttons.entries()){
-      const u=g.heroes[i],active=u===selected&&!point
-      const hidden=unseen(u)
-      const seenAt=hidden?scene.sighting(u)?.at:null
+      const h=g.heroes[i],active=h===selected&&!point
+      const hidden=unseen(h)
+      const seenAt=hidden?scene.sighting(h)?.at:null
       if(b.classList.contains('missing')!==hidden||b.seenAt!==seenAt){
         b.seenAt=seenAt
         b.classList.toggle('missing',hidden)
         b.disabled=hidden&&seenAt==null
-        b.title=hidden?u.hero.name+' · '+lastLabel(u):u.hero.name+' ('+key(i)+')'
-        b.setAttribute('aria-label',hidden?b.title:'Follow '+u.hero.name)
+        b.title=hidden?h.hero.name+' · '+lastLabel(h):h.hero.name+' ('+key(i)+')'
+        b.setAttribute('aria-label',hidden?b.title:'Follow '+h.hero.name)
       }
-      b.classList.toggle('down',!u.hp)
+      b.classList.toggle('down',!h.hp)
       if(b.getAttribute('aria-pressed')!==String(active))b.setAttribute('aria-pressed',active)
-      const pct=Math.ceil(u.hp*100/u.max)+'%'
+      const pct=Math.ceil(h.hp*100/h.max)+'%'
       if(b.lastChild.style.width!==pct)b.lastChild.style.width=pct
-      write(b.querySelector('b'),u.hp?'':secondsLeft(u.deadUntil,t))
-      write(b.querySelector('small'),u.level)
+      write(b.querySelector('b'),h.hp?'':secondsLeft(h.deadUntil,t))
+      write(b.querySelector('small'),h.level)
     }
-    const u=selected
     if(focus.dataset.team!==String(u.team))focus.dataset.team=u.team
     write(focus.querySelector('strong'),u.hero.name)
-    const lost=unseen(u)
     focus.classList.toggle('outOfSight',lost)
     write(focus.querySelector('small'),point?'Resume follow':lost?'Out of sight':!u.hp?'Respawn · '+secondsLeft(u.deadUntil,t)+'s':
       u.recall?'Recall · '+secondsLeft(u.recall,t)+'s':kda(u)+' · '+compact(wealth(u)))
-    const spot=lost&&scene.sighting(u)
     stamp.hidden=!lost
-    placeSightPin(view,pin,point?null:spot)
     if(lost){
       write(stamp,spot?'Last seen '+time(spot.at):'No sighting')
       return
@@ -228,7 +260,8 @@ export async function watchMatch(root,dialog,setup,back){
     })
   }
   function schedule(){
-    if(!request&&!signal.aborted&&!failed&&view&&!dialog.open&&!document.hidden)request=requestAnimationFrame(frame)
+    if(!request&&!signal.aborted&&!failed&&!graphicsLost&&view&&!dialog.open&&!document.hidden)
+      request=requestAnimationFrame(frame)
   }
   function tick(){
     view.captureStep()
@@ -238,14 +271,24 @@ export async function watchMatch(root,dialog,setup,back){
     if(automatic&&(g.time>=nextCut||!selected.hp&&g.heroes.some(h=>h.hp&&(scene.visionTeam==null||h.team===scene.visionTeam)))){
       const target=actionHero(g,selected,scene.visionTeam)
       nextCut=g.time+(target===selected ? .5 : 4)
+      if(target!==selected)nextHud=0
       selected=target
     }
   }
+  function loseContext(){
+    if(signal.aborted||failed)return
+    graphicsLost=true
+    clearDrags()
+    cancelAnimationFrame(request)
+    request=0
+    if(g.winner==null)paused=true
+    updateClock()
+  }
   function frame(now){
     request=0
-    if(document.hidden||dialog.open||signal.aborted||failed)return
+    if(document.hidden||dialog.open||signal.aborted||failed||graphicsLost)return
     try{
-      if(view.contextLost())throw Error('Graphics context lost')
+      if(view.contextLost()){loseContext();return}
       const delta=previous==null?0:Math.max(0,(now-previous)/1000)
       previous=now
       const {steps,remainder}=clock.advance(paused?0:delta*rateOptions[speed])
@@ -261,27 +304,29 @@ export async function watchMatch(root,dialog,setup,back){
       scene.input.camera=point||(lost?scene.sighting(selected)??hold:{x:selected.x,y:selected.y,origin:selected})
       view.positionCamera(delta,null,false,paused?undefined:remainder)
       mixer?.update(g.time,paused||g.winner!=null?0:rateOptions[speed],point||lost?null:selected,scene.audioView,scene.visionTeam)
-      show()
+      show(now,paused||g.winner!=null)
       view.render()
       if(g.winner!=null){
         if(result.hidden){
           result.hidden=false
           write(result,sides[g.winner]+' victory · Results')
           pause.disabled=rate.disabled=step.disabled=auto.disabled=true
+          awake.stop()
           scoreboard()
         }
       }else if(!paused)schedule()
     }catch(e){fail(e)}
   }
   score.onclick=result.onclick=scoreboard
-  pause.onclick=()=>{paused=!paused;updateClock()}
-  step.onclick=()=>{paused=true;tick();updateClock()}
+  pause.onclick=()=>{if(graphicsLost)return;paused=!paused;updateClock()}
+  step.onclick=()=>{if(graphicsLost)return;paused=true;tick();updateClock()}
   rate.onclick=()=>{speed=(speed+1)%rateOptions.length;updateClock()}
   auto.onclick=()=>{
     if(automatic){choose(selected);return}
     point=null
     automatic=true
     nextCut=g.time+3
+    nextHud=0
     selected=actionHero(g,selected,scene.visionTeam)
     auto.setAttribute('aria-pressed','true')
     schedule()
@@ -297,25 +342,67 @@ export async function watchMatch(root,dialog,setup,back){
       selected=actionHero(g,selected,team)
       nextCut=g.time+3
     }
+    nextHud=0
     view.invalidateHud()
     schedule()
   }
   focus.onclick=()=>choose(selected)
   buttons.forEach((b,i)=>b.onclick=()=>choose(g.heroes[i]))
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
   function pan(e){
-    const box=mini.getBoundingClientRect()
-    const clamp=n=>Math.min(100,Math.max(0,100*n))
+    const box=miniBox??mini.getBoundingClientRect()
     choose(selected)
-    point={x:clamp((e.clientX-box.left)/box.width),y:clamp((e.clientY-box.top)/box.height)}
+    point={x:clamp(100*(e.clientX-box.left)/box.width,0,100),y:clamp(100*(e.clientY-box.top)/box.height,0,100)}
   }
   mini.onpointerdown=e=>{
     if(drag!=null||e.button!==0)return
-    mini.setPointerCapture(e.pointerId)
+    clearDrags()
+    try{mini.setPointerCapture(e.pointerId)}catch{}
     drag=e.pointerId
+    miniBox=mini.getBoundingClientRect()
     pan(e)
   }
   mini.onpointermove=e=>{if(e.pointerId===drag)pan(e)}
-  mini.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null}
+  mini.onpointerup=mini.onpointercancel=mini.onlostpointercapture=e=>{
+    if(e.pointerId===drag){drag=null;miniBox=null}
+  }
+  overlay.onpointerdown=e=>{
+    if(fieldDrag||drag!=null||e.button!==0||!view)return
+    try{overlay.setPointerCapture(e.pointerId)}catch{}
+    fieldDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
+  }
+  overlay.onpointermove=e=>{
+    if(fieldDrag?.id!==e.pointerId||!view)return
+    if(!fieldDrag.moved&&Math.hypot(e.clientX-fieldDrag.x,e.clientY-fieldDrag.y)<6)return
+    if(!fieldDrag.moved){
+      fieldDrag.moved=true
+      overlay.classList.add('panning')
+      const center=view.cameraCenter()
+      choose(selected)
+      point={x:center.x,y:center.y}
+    }
+    const start=view.groundOffset(fieldDrag.x,fieldDrag.y)
+    const end=view.groundOffset(e.clientX,e.clientY)
+    const {width,height}=view.cameraSpan
+    point.x=clamp(point.x+start.x-end.x,width/2,100-width/2)
+    point.y=clamp(point.y+start.y-end.y,height/2,100-height/2)
+    fieldDrag.x=e.clientX;fieldDrag.y=e.clientY
+    schedule()
+  }
+  overlay.onpointerup=overlay.onpointercancel=overlay.onlostpointercapture=e=>{
+    if(fieldDrag?.id===e.pointerId){
+      fieldDrag=null
+      overlay.classList.remove('panning')
+    }
+  }
+  world.addEventListener('webglcontextlost',loseContext,{signal})
+  world.addEventListener('webglcontextrestored',()=>{
+    if(!graphicsLost||signal.aborted||failed)return
+    graphicsLost=false
+    view?.resize()
+    view?.render()
+    updateClock()
+  },{signal})
   window.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return
     const k=e.key.toLowerCase()
@@ -327,19 +414,23 @@ export async function watchMatch(root,dialog,setup,back){
     if(!e.repeat||control===step)control.click()
   },{signal})
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&view&&g.winner==null)paused=true
+    if(document.hidden){
+      clearDrags()
+      if(view&&g.winner==null)paused=true
+    }
     updateClock()
   },{signal})
   try{
     view=await field(root,scene,n=>{progress.value=n},undefined,signal)
     if(signal.aborted)return
-    const resize=new ResizeObserver(()=>{view.resize();schedule()})
+    const resize=new ResizeObserver(()=>{miniBox=null;view.resize();schedule()})
     resize.observe(root)
     signal.addEventListener('abort',()=>resize.disconnect(),{once:true})
     scene.onReplayAsset=schedule
     loading.hidden=true
     $('.watchHUD').hidden=false
     view.invalidateHud()
-    updateClock()
+    if(view.contextLost())loseContext()
+    else updateClock()
   }catch(e){fail(e)}
 }

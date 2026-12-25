@@ -46,12 +46,18 @@ function within(p,q,r){
 // Keep full precision so points on a sight boundary stay visible.
 // Combat and input still query living observers at the instant of the action.
 export function frameSight(g){
-  const circles=[]
+  let circles=new Float64Array(768)
   let end=0,revision=0,changed
   function add(p,r){
-    if(!changed&&(circles[end]!==p.x||circles[end+1]!==p.y||circles[end+2]!==r))changed=true
-    circles[end++]=p.x
-    circles[end++]=p.y
+    if(end+3>circles.length){
+      const next=new Float64Array(circles.length*2)
+      next.set(circles)
+      circles=next
+    }
+    const px=p.x,py=p.y
+    if(!changed&&(circles[end]!==px||circles[end+1]!==py||circles[end+2]!==r))changed=true
+    circles[end++]=px
+    circles[end++]=py
     circles[end++]=r
   }
   function refresh(team){
@@ -59,14 +65,28 @@ export function frameSight(g){
     changed=false
     end=0
     add(fountains[team],fountainRadius)
-    for(const u of g.units)if(u.team===team&&u.hp)add(u,radius(u))
-    for(const s of g.scouts)if(s.team===team&&s.until>g.time)add(s,s.range)
+    const units=team<2&&g.laneCount===g.units.length&&g.teamLiving?g.teamLiving[team]:g.units
+    for(let i=0;i<units.length;i++){
+      const u=units[i]
+      if(u.team===team&&u.hp)add(u,u.hero?heroSight:u.kind==='minion'?minionSight:u.kind==='tower'?towerSight:u.range)
+    }
+    const scouts=g.scouts
+    if(scouts.length){
+      const t=g.time
+      for(let i=0;i<scouts.length;i++){
+        const s=scouts[i]
+        if(s.team===team&&s.until>t)add(s,s.range)
+      }
+    }
     if(changed||end!==previous)revision++
   }
   function sees(p){
     const x=p.x,y=p.y
     for(let i=0;i<end;i+=3){
-      const dx=x-circles[i],dy=y-circles[i+1],r=circles[i+2]
+      const r=circles[i+2]
+      const dx=x-circles[i]
+      if(dx>r||dx<-r)continue
+      const dy=y-circles[i+1]
       if(dx*dx+dy*dy<=r*r)return true
     }
     return false
@@ -98,14 +118,37 @@ export function defeatVisible(g,d){
 
 export function inSight(g,p,team,observer){
   team=g.visionTeam??team
+  const px=p.x,py=p.y
   // The attacker is often close enough on its own. This only establishes
   // ordinary vision. Stealth and brush still go through concealed().
-  if(observer?.hp&&observer.team===team&&within(p,observer,radius(observer)))return true
-  if(team<2&&insideFountain(p,team))return true
-  for(const u of g.units){
-    if(u.team===team&&u.hp&&within(p,u,radius(u)))return true
+  if(observer?.hp&&observer.team===team){
+    const r=observer.hero?heroSight:observer.kind==='minion'?minionSight:observer.kind==='tower'?towerSight:observer.range
+    const dx=px-observer.x,dy=py-observer.y
+    if(dx*dx+dy*dy<=r*r)return true
   }
-  return g.scouts.some(s=>s.team===team&&s.until>g.time&&within(p,s,s.range))
+  if(team<2&&insideFountain(p,team))return true
+  const units=team<2&&g.laneCount===g.units.length&&g.teamLiving?g.teamLiving[team]:g.units
+  for(let i=0;i<units.length;i++){
+    const u=units[i]
+    if(u.team!==team||!u.hp)continue
+    const r=u.hero?heroSight:u.kind==='minion'?minionSight:u.kind==='tower'?towerSight:u.range
+    const dx=px-u.x
+    if(dx>r||dx<-r)continue
+    const dy=py-u.y
+    if(dx*dx+dy*dy<=r*r)return true
+  }
+  const scouts=g.scouts
+  if(scouts.length){
+    const t=g.time
+    for(let i=0;i<scouts.length;i++){
+      const s=scouts[i]
+      if(s.team===team&&s.until>t){
+        const r=s.range,dx=px-s.x,dy=py-s.y
+        if(dx*dx+dy*dy<=r*r)return true
+      }
+    }
+  }
+  return false
 }
 
 // Following an invisible caster with a ground circle would give away
@@ -124,17 +167,38 @@ export function exposeAttack(g,u,target,life=u.life){
 
 export function concealed(g,u,team,view,observer){
   if(team===u.team||team===2||u.kind==='base'||u.kind==='tower')return false
-  if(u.revealed>g.time)return false
+  const t=g.time
+  if(u.revealed>t)return false
   if(u.hero){
     const patch=brush(u)
-    const stealth=u.traceUntil>g.time||u.hiddenUntil>g.time
+    const stealth=u.traceUntil>t||u.hiddenUntil>t
     if(patch||stealth){
-      if(g.defenses.some(d=>d.team===team&&d.hp&&within(d,u,d.range)))return false
+      const ux=u.x,uy=u.y
+      const defenses=g.defenses
+      for(let i=0;i<defenses.length;i++){
+        const d=defenses[i]
+        if(d.team===team&&d.hp){
+          const dx=d.x-ux,dy=d.y-uy
+          if(dx*dx+dy*dy<=d.range*d.range)return false
+        }
+      }
       if(team<2&&insideFountain(u,team))return false
       if(stealth)return true
-      if(u.exposed>g.time&&(view?view.sees(u):inSight(g,u,team,observer)))return false
-      if(g.scouts.some(s=>s.team===team&&s.until>g.time&&within(u,s,s.range)))return false
-      return !g.heroes.some(h=>h.team===team&&h.hp&&brush(h)===patch)
+      if(u.exposed>t&&(view?view.sees(u):inSight(g,u,team,observer)))return false
+      const scouts=g.scouts
+      if(scouts.length)for(let i=0;i<scouts.length;i++){
+        const s=scouts[i]
+        if(s.team===team&&s.until>t){
+          const dx=ux-s.x,dy=uy-s.y
+          if(dx*dx+dy*dy<=s.range*s.range)return false
+        }
+      }
+      const heroes=g.heroes
+      for(let i=0;i<heroes.length;i++){
+        const h=heroes[i]
+        if(h.team===team&&h.hp&&brush(h)===patch)return false
+      }
+      return true
     }
   }
   return !(view?view.sees(u):inSight(g,u,team,observer))

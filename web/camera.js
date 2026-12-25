@@ -138,7 +138,7 @@ export function cameraDrag(el,game,view,touch){
     if(tapOnly&&!tap)return true
     e.preventDefault()
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse,wheel,time:e.timeStamp,tap,tapOnly}
-    el.setPointerCapture(e.pointerId)
+    try{el.setPointerCapture(e.pointerId)}catch{}
     return true
   }
   function acquire(){

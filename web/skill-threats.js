@@ -42,41 +42,51 @@ export function skillThreats(g,h,add){
   }
   // Match.tick resolves claw and slam, then the mech spin. Wuyan's
   // hammer follows the mech impacts even if her hero is listed first.
-  let hammer
-  for(const u of g.heroes){
-    if(u.hurricane&&u.hp&&visible(u,u))hammer=u
-    if(!(u.mechJump||u.claw||u.mechSpin)||!u.hp||!visible(u,u))continue
+  let hammer,hasBeam=false,hasFan=false,hasSunBin=false
+  const heroes=g.heroes
+  for(let i=0;i<heroes.length;i++){
+    const u=heroes[i]
+    if(u.team===h.team)continue
+    if(u.hero?.id===118)hasSunBin=true
+    if(u.fan?.x!=null)hasFan=true
+    if(u.meteorUntil>t||u.beam>t)hasBeam=true
+    if(!u.hp)continue
+    if(u.hurricane&&visible(u,u))hammer=u
+    if(!(u.mechJump||u.claw||u.mechSpin)||!visible(u,u))continue
     // Liu Shan's empowered attack checks physical immunity before
     // spell blocking and launching the target, just like Robo Smash.
-    if(u.mechJump||u.claw){
-      for(const cast of [u.claw,u.mechJump]){
-        if(!cast)continue
-        const slot=cast===u.claw?1:0
-        const at=impactTime(t,cast.start+(slot?clawContact:slamContact)-t)
-        if(h.immune>at||!mechContacts(g,u,slot,cast.face,slot?u:cast).includes(h))continue
-        add({at,u,power:cast.damage,slot,spell:true,source:cast,stun:true,requiresContact:true})
-      }
+    if(u.claw){
+      const cast=u.claw,at=impactTime(t,cast.start+clawContact-t)
+      if(!(h.immune>at)&&mechContacts(g,u,1,cast.face,u).includes(h))
+        add({at,u,power:cast.damage,slot:1,spell:true,source:cast,stun:true,requiresContact:true})
+    }
+    if(u.mechJump){
+      const cast=u.mechJump,at=impactTime(t,cast.start+slamContact-t)
+      if(!(h.immune>at)&&mechContacts(g,u,0,cast.face,cast).includes(h))
+        add({at,u,power:cast.damage,slot:0,spell:true,source:cast,stun:true,requiresContact:true})
     }
     if(u.mechSpin)spinThreats(g,u,h,horizon,add)
   }
   if(hammer)spinThreats(g,hammer,h,horizon,add)
   // Angela's queued pulses precede projectile flight. Project the
   // current facing only, with a fresh check after every turn or Stop.
-  for(const u of g.heroes){
-    if(u.meteorUntil>t&&u.team!==h.team)for(const f of g.fx){
+  if(hasBeam)for(let i=0;i<heroes.length;i++){
+    const u=heroes[i]
+    if(u.team===h.team)continue
+    if(u.meteorUntil>t)for(const f of g.fx){
       if(f.owner!==u)continue
       const strike=meteorContact(g,h,f)
       if(strike)add(strike)
     }
     const shot=u.beamShot
     if(!shot||shot.start!==u.beamStart||shot.life!==u.life||!(u.beam>t)||!visible(u,u))continue
-    for(let i=beamHits-threateningPulses(u,h,t);i<beamHits;i++){
-      const at=pulseAt(u,t,i)
+    for(let j=beamHits-threateningPulses(u,h,t);j<beamHits;j++){
+      const at=pulseAt(u,t,j)
       if(at>t+horizon+1e-8)break
       add({at,u,power:shot.power,magic:true,spell:true,slot:2,shot,source:shot})
     }
   }
-  for(const f of g.pulseFields){
+  if(g.pulseFields.length)for(const f of g.pulseFields){
     if(f.kind==='phantom'||!visibleField(g,h,f)||dist(f,h)>f.radius||hidden.has(f.u)||fieldContact(h,f)==null)continue
     for(let i=nextScan(h,f);i<f.times.length;i+=f.stride){
       const wait=f.times[i]-t
@@ -86,30 +96,30 @@ export function skillThreats(g,h,add){
   }
   // Ground attacks resolve before projectile flight. A warning linked to
   // a projectile (e.g. Divine Judgment) has no separate strike here.
-  for(const w of g.warnings){
+  if(g.warnings.length)for(const w of g.warnings){
     const s=w.strike
     if(!s||w.struck?.has(h)||w.at<=t||s.life!=null&&s.life!==s.u.life||dist(w,h)>w.radius||!visible(w,s.u))continue
     hit(s,w.at-t,s.power(h),s.slot,{stun:s.stun})
   }
-  for(const p of g.daggers){
+  if(g.daggers.length)for(const p of g.daggers){
     if(!visible(p)||p.seen.has(h))continue
     const contact=slingContact(g,p)
     if(contact?.first===h)hit(p,contact.distance/daggerSpeed,p.damage,1)
   }
-  for(const u of g.heroes){
-    const f=u.fan
+  if(hasFan)for(let i=0;i<heroes.length;i++){
+    const u=heroes[i],f=u.fan
     if(f?.x==null||!visible(f,u))continue
     const path=fanTrace(g,u,f,hidden.has,u,horizon)
     const entry=path.contacts.get(h)
-    if(entry)for(const hit of entry.hits)add(hit)
+    if(entry)for(const item of entry.hits)add(item)
   }
-  for(const p of g.judgments){
+  if(g.judgments.length)for(const p of g.judgments){
     if(!visible(p)||p.sourceLife!==p.u.life)continue
     const copy={...p}
     judgmentStep(g,copy,horizon,hidden)
     if(copy.center&&dist(copy.center,h)<=judgmentRadius)hit(p,copy.detonate-t,p.power,1,{stun:true})
   }
-  for(const p of g.feathers){
+  if(g.feathers.length)for(const p of g.feathers){
     if(p.hand||p.release>t||p.seen?.has(h))continue
     const d=along(p,h)
     if(p.seen){
@@ -124,26 +134,28 @@ export function skillThreats(g,h,add){
   }
   // The vortex drifts after impact. Its pulses follow the field, even
   // when the original interceptor is a minion or has since moved away.
-  function pulses(c,source=c){
-    for(const f of cinderFrames(g,c,horizon)){
-      if(inCinders(f,h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
+  if(g.fireballs.length||g.cinders.length){
+    const pulses=(c,source=c)=>{
+      for(const f of cinderFrames(g,c,horizon)){
+        if(inCinders(f,h))hit(source,f.at-t,source.power,1,{stun:f.direct===h})
+      }
     }
-  }
-  for(const p of g.fireballs){
-    if(!p.launched||!visible(p))continue
-    if(p.slot)pulses(cinderContact(g,p,hidden.has),p)
-    else{
-      const contact=fireLaneHit(g,p,hidden.has)
-      if(contact?.target===h)hit(p,contact.at-t,p.power,0)
+    for(const p of g.fireballs){
+      if(!p.launched||!visible(p))continue
+      if(p.slot)pulses(cinderContact(g,p,hidden.has),p)
+      else{
+        const contact=fireLaneHit(g,p,hidden.has)
+        if(contact?.target===h)hit(p,contact.at-t,p.power,0)
+      }
     }
+    for(const c of g.cinders)if(visible(c))pulses(c)
   }
-  for(const c of g.cinders)if(visible(c))pulses(c)
-  for(const p of g.dajiShots){
+  if(g.dajiShots.length)for(const p of g.dajiShots){
     if(!visible(p))continue
     const wait=dajiContact(t,p,h)
     if(wait!=null)hit(p,wait,p.power,p.i,{stun:p.i===1})
   }
-  for(const p of g.notes){
+  if(g.notes.length)for(const p of g.notes){
     if(!visible(p))continue
     if(p.target){
       const wait=dist(p,h)/bounceSpeed
@@ -154,14 +166,14 @@ export function skillThreats(g,h,add){
       if(contact?.first===h)hit(p,contact.distance/noteSpeed,p.damage,1,{stun:true})
     }
   }
-  for(const f of g.timeFields)if(dist(f,h)<=f.radius&&visible(f,f.shot.u))
+  if(g.timeFields.length)for(const f of g.timeFields)if(dist(f,h)<=f.radius&&visible(f,f.shot.u))
     hit(f.shot,f.until-t,fieldBlast(f.shot),2)
-  for(const e of g.units){
-    const b=e.bomb
+  if(hasSunBin)for(let i=0;i<g.units.length;i++){
+    const e=g.units[i],b=e.bomb
     if(b&&b.until<=t+horizon+1e-8&&dist(e,h)<=b.radius&&!hidden.has(e)&&visible(e,b.owner))
       hit({u:b.owner},b.until-t,b.damage,0,{source:b})
   }
-  for(const p of g.timeShots){
+  if(g.timeShots.length)for(const p of g.timeShots){
     if(!visible(p))continue
     const contact=unitContact(g,p,p.left,hidden.has)
     if(p.ultimate){
@@ -169,25 +181,23 @@ export function skillThreats(g,h,add){
       if(dist(h,center)<=timeLapse.blast)hit(p,(contact?.distance??p.left)/p.speed,fieldDamage(p),2,{silence:true})
     }else if(contact?.first===h)hit(p,contact.distance/p.speed,bombHit(p.rank,p.magic),0)
   }
-  function globalHit(p,rocket){
-    if(!visible(p))return
-    const contact=shotContact(g,p,rocket)
-    if(contact&&exposedToShot(h,contact))
-      hit(p,contact.wait,p.damage,rocket?1:2,{stun:!rocket&&contact.first===h})
-  }
-  for(const p of g.strafes){
+  if(g.strafes.length)for(const p of g.strafes){
     const at=strafeContact(p,h)
     if(at==null)continue
     const point={x:p.start.x+p.v.x*p.distance,y:p.start.y+p.v.y*p.distance}
     if(visible(point,p.u))hit(p,at-t,strafePower(p,h),null)
   }
-  for(const p of g.rockets)globalHit(p,true)
-  for(const p of g.bombs){
+  if(g.rockets.length)for(const p of g.rockets){
+    if(!visible(p))continue
+    const contact=shotContact(g,p,true)
+    if(contact&&exposedToShot(h,contact))hit(p,contact.wait,p.damage,1,{stun:false})
+  }
+  if(g.bombs.length)for(const p of g.bombs){
     const grenade=p.kind==='grenade'
     if(p.release<=t&&visible(p.center,p.u)&&dist(p.center,h)<=(grenade?blowfish.width:airBomb.radius))
       hit(p,p.at-t,p.damage,grenade?0:2)
   }
-  for(const p of g.oakBolts){
+  if(g.oakBolts.length)for(const p of g.oakBolts){
     if(p.flyAt>t||p.seen.has(h)||!visible(p))continue
     const {spawn,front,speed}=oakPath
     let count=p.seen.size
@@ -200,5 +210,9 @@ export function skillThreats(g,h,add){
       count++
     }
   }
-  for(const p of g.sunArrows)globalHit(p,false)
+  if(g.sunArrows.length)for(const p of g.sunArrows){
+    if(!visible(p))continue
+    const contact=shotContact(g,p,false)
+    if(contact&&exposedToShot(h,contact))hit(p,contact.wait,p.damage,2,{stun:contact.first===h})
+  }
 }

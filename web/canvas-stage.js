@@ -6,13 +6,41 @@ import {canvasShadow} from './canvas-shadow.js'
 // and preview clock on both rendering paths.
 export function canvasStage(quality,shadows=false,staticLayers){
   const domElement=document.createElement('canvas')
-  const context=domElement.getContext('2d')
+  const context=domElement.getContext('2d',{willReadFrequently:true})
   const matrix=new Matrix4(),vertices=new WeakMap()
   const world=new Matrix4(),rotation=new Matrix4(),scale=new Vector3(),center=new Vector3()
   const billboard={geometry:new PlaneGeometry()}
   const frame={scale:1,left:0,top:0,matrix:matrix.elements}
   const low=quality==='eco'
   const outlines=[]
+  const TILE_COLS=16,TILE_ROWS=8,TILE_COUNT=TILE_COLS*TILE_ROWS
+  const tileDirty=new Uint8Array(TILE_COUNT)
+  const tileL=new Int16Array(TILE_COUNT),tileT=new Int16Array(TILE_COUNT)
+  const tileR=new Int16Array(TILE_COUNT),tileB=new Int16Array(TILE_COUNT)
+  let tileW=1,tileH=1,dirtyTiles=0
+  function markTiles(x0,y0,x1,y1){
+    const tx0=(x0/tileW)|0,tx1=(x1/tileW)|0,ty0=(y0/tileH)|0,ty1=(y1/tileH)|0
+    const maxW=frame.width-1,maxH=frame.height-1
+    for(let ty=ty0;ty<=ty1;ty++){
+      const row=ty*TILE_COLS
+      const cy0=ty===ty0?y0:ty*tileH
+      const cy1=ty===ty1?y1:Math.min(maxH,(ty+1)*tileH-1)
+      for(let tx=tx0;tx<=tx1;tx++){
+        const idx=row+tx
+        const cx0=tx===tx0?x0:tx*tileW
+        const cx1=tx===tx1?x1:Math.min(maxW,(tx+1)*tileW-1)
+        if(!tileDirty[idx]){
+          tileDirty[idx]=1;dirtyTiles++
+          tileL[idx]=cx0;tileT[idx]=cy0;tileR[idx]=cx1;tileB[idx]=cy1
+        }else{
+          if(cx0<tileL[idx])tileL[idx]=cx0
+          if(cy0<tileT[idx])tileT[idx]=cy0
+          if(cx1>tileR[idx])tileR[idx]=cx1
+          if(cy1>tileB[idx])tileB[idx]=cy1
+        }
+      }
+    }
+  }
   let shadow=!low&&shadows&&canvasShadow()
   let depth,request,heights,lightContext,cachedPixels,clean=false
   // Preview renderers pass Three's updateStyle flag as the third argument.
@@ -46,6 +74,12 @@ export function canvasStage(quality,shadows=false,staticLayers){
     clean=false
     let depthReady=false
     const bounds=frame.bounds=crop?{left:frame.width,top:frame.height,right:-1,bottom:-1}:null
+    if(crop){
+      tileW=Math.max(1,Math.ceil(frame.width/TILE_COLS))
+      tileH=Math.max(1,Math.ceil(frame.height/TILE_ROWS))
+      if(dirtyTiles){tileDirty.fill(0);dirtyTiles=0}
+      frame.markTiles=markTiles
+    }else frame.markTiles=null
     const overlays=[]
     function draw(mesh){
       // Screen overlays with depth testing and writing disabled need
@@ -102,26 +136,68 @@ export function canvasStage(quality,shadows=false,staticLayers){
     // On a painted battlefield, light must add to the terrain as well as
     // the model. Keep the original depth buffer across color passes.
     let additive=false
+    function flushRect(target,left,top,right,bottom){
+      const w=right-left+1,h=bottom-top+1
+      // Scaling can blend a neighboring texel into a cropped effect.
+      // Include one transparent pixel from the cleared buffer on every
+      // side to keep the previous spell out of the new edge.
+      target.putImageData(frame.image,0,0,left-1,top-1,w+2,h+2)
+      composite(target.canvas,additive,left,top,w,h)
+      // Clear only the previous layer. Preserve depth for the next one.
+      const pixels=frame.image.data,stride=frame.width*4
+      for(let y=top;y<=bottom;y++)pixels.fill(0,y*stride+left*4,y*stride+(right+1)*4)
+    }
     function flush(){
       if(bounds){
         if(bounds.right<0)return
-        const {left,top,right,bottom}=bounds
-        const w=right-left+1,h=bottom-top+1
         // WebKit can defer the source-over copy until after the next
         // putImageData. Never let an opaque black additive mask overwrite
         // the source for a normal pass that has yet to reach the terrain.
-        if(additive&&!lightContext)lightContext=document.createElement('canvas').getContext('2d')
+        if(additive&&!lightContext)lightContext=document.createElement('canvas').getContext('2d',{willReadFrequently:true})
         const target=additive?lightContext:context
         if(target.canvas.width!==frame.width)target.canvas.width=frame.width
         if(target.canvas.height!==frame.height)target.canvas.height=frame.height
-        // Scaling can blend a neighboring texel into a cropped effect.
-        // Include one transparent pixel from the cleared buffer on every
-        // side to keep the previous spell out of the new edge.
-        target.putImageData(frame.image,0,0,left-1,top-1,w+2,h+2)
-        composite(target.canvas,additive,left,top,w,h)
-        // Clear only the previous layer. Preserve depth for the next one.
-        const pixels=frame.image.data,stride=frame.width*4
-        for(let y=top;y<=bottom;y++)pixels.fill(0,y*stride+left*4,y*stride+(right+1)*4)
+        if(dirtyTiles&&dirtyTiles<TILE_COUNT/2){
+          // Merge dirty tiles into disjoint padded boxes separated by at
+          // least one empty tile so distant spells never blit empty space.
+          for(let ty=0;ty<TILE_ROWS;ty++)for(let tx=0;tx<TILE_COLS;tx++){
+            if(!tileDirty[ty*TILE_COLS+tx])continue
+            let x0=tx,x1=tx,y0=ty,y1=ty,grown=true
+            while(grown){
+              grown=false
+              const sx0=x0>0?x0-1:0,sx1=x1+1<TILE_COLS?x1+1:TILE_COLS-1
+              const sy0=y0>0?y0-1:0,sy1=y1+1<TILE_ROWS?y1+1:TILE_ROWS-1
+              for(let py=sy0;py<=sy1;py++){
+                const row=py*TILE_COLS
+                for(let px=sx0;px<=sx1;px++){
+                  if(!tileDirty[row+px])continue
+                  if(px<x0){x0=px;grown=true}
+                  if(px>x1){x1=px;grown=true}
+                  if(py<y0){y0=py;grown=true}
+                  if(py>y1){y1=py;grown=true}
+                }
+              }
+            }
+            let cl=frame.width,ct=frame.height,cr=-1,cb=-1
+            for(let py=y0;py<=y1;py++){
+              const row=py*TILE_COLS
+              for(let px=x0;px<=x1;px++){
+                const idx=row+px
+                if(!tileDirty[idx])continue
+                tileDirty[idx]=0
+                if(tileL[idx]<cl)cl=tileL[idx]
+                if(tileT[idx]<ct)ct=tileT[idx]
+                if(tileR[idx]>cr)cr=tileR[idx]
+                if(tileB[idx]>cb)cb=tileB[idx]
+              }
+            }
+            if(cr>=0)flushRect(target,cl,ct,cr,cb)
+          }
+          dirtyTiles=0
+        }else{
+          if(dirtyTiles){tileDirty.fill(0);dirtyTiles=0}
+          flushRect(target,bounds.left,bounds.top,bounds.right,bounds.bottom)
+        }
         bounds.left=frame.width;bounds.top=frame.height
         bounds.right=bounds.bottom=-1
         return

@@ -64,7 +64,8 @@ function build(){
     }
   }
   for(const {a,b} of edges.values()){
-    const wall={a,b,dx:b.x-a.x,dy:b.y-a.y}
+    const dx=b.x-a.x,dy=b.y-a.y
+    const wall={a,b,dx,dy,len2:dx*dx+dy*dy}
     walls.push(wall)
     store([a,b],'walls',wall)
   }
@@ -85,8 +86,9 @@ function locate(x,y){
   if(bin.x===x&&bin.y===y)return bin.face
   bin.x=x
   bin.y=y
-  outer:for(const face of bin.faces){
-    const edge=face.bounds
+  const list=bin.faces
+  outer:for(let f=0;f<list.length;f++){
+    const face=list[f],edge=face.bounds
     for(let i=0;i<edge.length;i+=4){
       if(edge[i+2]*(y-edge[i+1])-edge[i+3]*(x-edge[i]) < -eps)continue outer
     }
@@ -101,21 +103,23 @@ export function open(x,y){return !!locate(x,y)}
 // would already be back on walkable ground. Shared triangle edges are free.
 function crossing(p,q,any=false){
   const px=p.x,py=p.y,qx=q.x,qy=q.y
-  const left=cell(Math.min(px,qx)),right=cell(Math.max(px,qx))
-  const top=cell(Math.min(py,qy)),bottom=cell(Math.max(py,qy))
+  const left=cell(px<qx?px:qx),right=cell(px>qx?px:qx)
+  const top=cell(py<qy?py:qy),bottom=cell(py>qy?py:qy)
+  const sdx=qx-px,sdy=qy-py
   let hit,first=1
   for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
-    for(const wall of bins[row*side+col].walls){
-      const {a,dx,dy}=wall
+    const binWalls=bins[row*side+col].walls
+    for(let i=0;i<binWalls.length;i++){
+      const wall=binWalls[i],a=wall.a,dx=wall.dx,dy=wall.dy
       const end=dx*(qy-a.y)-dy*(qx-a.x)
       if(end>=-eps)continue
       const start=dx*(py-a.y)-dy*(px-a.x)
       if(start < -eps||end>=start)continue
-      const t=Math.max(0,start/(start-end))
+      const t=start>0?start/(start-end):0
       if(t>=first)continue
-      const x=px+t*(qx-px)-a.x,y=py+t*(qy-py)-a.y
+      const x=px+t*sdx-a.x,y=py+t*sdy-a.y
       const s=x*dx+y*dy
-      if(s< -eps||s>dx*dx+dy*dy+eps)continue
+      if(s< -eps||s>wall.len2+eps)continue
       if(any)return wall
       first=t
       hit=wall

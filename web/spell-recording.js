@@ -82,26 +82,45 @@ export function spellRecorder(units){
     for(const k of keys)p.push(s[k]??0)
   }
   function capture(g){
-    for(const key of lists){
-      for(const s of g[key])sample(key,s,g.time,key==='timeFields'?s.shot.u:s.u)
-    }
+    const t=g.time
+    let list
+    if((list=g.sunArrows).length)for(let i=0;i<list.length;i++)sample('sunArrows',list[i],t,list[i].u)
+    if((list=g.rockets).length)for(let i=0;i<list.length;i++)sample('rockets',list[i],t,list[i].u)
+    if((list=g.airships).length)for(let i=0;i<list.length;i++)sample('airships',list[i],t,list[i].u)
+    if((list=g.fireballs).length)for(let i=0;i<list.length;i++)sample('fireballs',list[i],t,list[i].u)
+    if((list=g.dajiShots).length)for(let i=0;i<list.length;i++)sample('dajiShots',list[i],t,list[i].u)
+    if((list=g.oakBolts).length)for(let i=0;i<list.length;i++)sample('oakBolts',list[i],t,list[i].u)
+    if((list=g.daggers).length)for(let i=0;i<list.length;i++)sample('daggers',list[i],t,list[i].u)
+    if((list=g.judgments).length)for(let i=0;i<list.length;i++)sample('judgments',list[i],t,list[i].u)
+    if((list=g.feathers).length)for(let i=0;i<list.length;i++)sample('feathers',list[i],t,list[i].u)
+    if((list=g.timeShots).length)for(let i=0;i<list.length;i++)sample('timeShots',list[i],t,list[i].u)
+    if((list=g.notes).length)for(let i=0;i<list.length;i++)sample('notes',list[i],t,list[i].u)
+    if((list=g.bombs).length)for(let i=0;i<list.length;i++)sample('bombs',list[i],t,list[i].u)
+    if((list=g.timeFields).length)for(let i=0;i<list.length;i++)sample('timeFields',list[i],t,list[i].shot.u)
+    if((list=g.cinders).length)for(let i=0;i<list.length;i++)sample('cinders',list[i],t,list[i].u)
     // A point-blank hit may retire between two captures. Record the strip
     // at impact, with zero active time so it cannot spawn a second head.
-    for(const {trail,u,start,origin,release,dx,dy} of g.noteTails){
+    if(g.noteTails.length)for(const {trail,u,start,origin,release,dx,dy} of g.noteTails){
       if(seenNotes.has(trail))continue
       seenNotes.add(trail)
       const from=units.get(u)?.id
       if(from==null)continue
       const {x,z}=trail.at(-1)
-      paths.push({key:'notes',from,at:g.time,until:g.time,instant:true,props:{start,origin,release,dx,dy},points:[0,x,z,0]})
+      paths.push({key:'notes',from,at:t,until:t,instant:true,props:{start,origin,release,dx,dy},points:[0,x,z,0]})
     }
-    for(const u of g.heroes){
-      if(u.fan?.x!=null)sample('fan',u.fan,g.time,u)
-      if(u.blade?.x!=null)sample('blade',u.blade,g.time,u)
+    const heroes=g.heroes
+    for(let i=0;i<heroes.length;i++){
+      const u=heroes[i]
+      if(u.fan?.x!=null)sample('fan',u.fan,t,u)
+      if(u.blade?.x!=null)sample('blade',u.blade,t,u)
     }
-    for(const s of g.shots)if(s.sweep&&!s.done&&s.meleeAt!=null)sample('melee',s,g.time,s.u)
-    for(const [s,path] of active)if(path.last!==g.time){
-      path.until=g.time
+    const shots=g.shots
+    for(let i=0;i<shots.length;i++){
+      const s=shots[i]
+      if(s.sweep&&!s.done&&s.meleeAt!=null)sample('melee',s,t,s.u)
+    }
+    if(active.size)for(const [s,path] of active)if(path.last!==t){
+      path.until=t
       // The simulation removes the note on this tick. Save its actual
       // endpoint for the fading strip without extending the projectile.
       if(path.key==='notes')path.tip={x:s.x,y:s.y,remaining:s.remaining}

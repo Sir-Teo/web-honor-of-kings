@@ -55,43 +55,72 @@ export function project(mesh,origin,screen,view,heights,world=mesh.matrixWorld){
   // references four consecutive XYZ positions in the active prefix.
   const end=mesh.userData?.particleBatch?
     Math.min(p.length,2*(mesh.geometry.drawRange.start+mesh.geometry.drawRange.count)):p.length
-  for(let i=0,j=0;i<end;i+=3,j+=4){
-    const x=p[i],y=p[i+1],z=p[i+2]
-    let a=0,b=0,c=0
-    for(let k=0;k<(weights?4:1);k++){
-      const w=weights?weights[j+k]:1
-      if(!w)continue
-      const m=indices?indices[j+k]*16:0
-      a+=w*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12])
-      b+=w*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13])
-      c+=w*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])
+  const vm=view?.matrix,hw=view?view.width*.5:0,hh=view?view.height*.5:0
+  const ox=origin?origin.x:0,oy=origin?origin.y:0,oz=origin?origin.z:0
+  if(weights){
+    for(let i=0,j=0,v=0;i<end;i+=3,j+=4,v++){
+      const x=p[i],y=p[i+1],z=p[i+2]
+      let a=0,b=0,c=0
+      const w0=weights[j]
+      if(w0){const m=indices[j]*16;a+=w0*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12]);b+=w0*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13]);c+=w0*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])}
+      const w1=weights[j+1]
+      if(w1){const m=indices[j+1]*16;a+=w1*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12]);b+=w1*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13]);c+=w1*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])}
+      const w2=weights[j+2]
+      if(w2){const m=indices[j+2]*16;a+=w2*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12]);b+=w2*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13]);c+=w2*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])}
+      const w3=weights[j+3]
+      if(w3){const m=indices[j+3]*16;a+=w3*(matrix[m]*x+matrix[m+4]*y+matrix[m+8]*z+matrix[m+12]);b+=w3*(matrix[m+1]*x+matrix[m+5]*y+matrix[m+9]*z+matrix[m+13]);c+=w3*(matrix[m+2]*x+matrix[m+6]*y+matrix[m+10]*z+matrix[m+14])}
+      if(local){
+        const lx=local[0]*a+local[4]*b+local[8]*c+local[12]
+        let level=bias-slope*lx
+        if(level<0)level=0;else if(level>1)level=1
+        const weight=floor+(1-floor)*level*level
+        if(reflection){
+          const i2=2*i
+          reflection[i2]=a;reflection[i2+1]=b;reflection[i2+2]=c;reflection[i2+3]=weight
+        }else light[i]=weight
+      }
+      if(double){const i2=2*i;double[i2]=a;double[i2+1]=b;double[i2+2]=c}
+      if(heights)heights[v]=b
+      if(vm){
+        screen[i]=(1+vm[0]*a+vm[4]*b+vm[8]*c+vm[12])*hw
+        screen[i+1]=(1-vm[1]*a-vm[5]*b-vm[9]*c-vm[13])*hh
+        screen[i+2]=-(vm[2]*a+vm[6]*b+vm[10]*c+vm[14])
+      }else{
+        const da=a-ox,db=b-oy,dc=c-oz
+        screen[i]=da
+        screen[i+1]=groundAspect*dc-tilt*db
+        screen[i+2]=groundAspect*db+tilt*dc
+      }
     }
-    if(local){
-      const x=local[0]*a+local[4]*b+local[8]*c+local[12]
-      const level=Math.max(0,Math.min(1,bias-slope*x))
-      const weight=floor+(1-floor)*level*level
-      if(reflection){
-        reflection[2*i]=a;reflection[2*i+1]=b;reflection[2*i+2]=c
-        reflection[2*i+3]=weight
-      }else light[i]=weight
+  }else{
+    const m0=matrix[0],m1=matrix[1],m2=matrix[2],m4=matrix[4],m5=matrix[5],m6=matrix[6]
+    const m8=matrix[8],m9=matrix[9],m10=matrix[10],m12=matrix[12],m13=matrix[13],m14=matrix[14]
+    for(let i=0,v=0;i<end;i+=3,v++){
+      const x=p[i],y=p[i+1],z=p[i+2]
+      const a=m0*x+m4*y+m8*z+m12,b=m1*x+m5*y+m9*z+m13,c=m2*x+m6*y+m10*z+m14
+      if(local){
+        const lx=local[0]*a+local[4]*b+local[8]*c+local[12]
+        let level=bias-slope*lx
+        if(level<0)level=0;else if(level>1)level=1
+        const weight=floor+(1-floor)*level*level
+        if(reflection){
+          const i2=2*i
+          reflection[i2]=a;reflection[i2+1]=b;reflection[i2+2]=c;reflection[i2+3]=weight
+        }else light[i]=weight
+      }
+      if(double){const i2=2*i;double[i2]=a;double[i2+1]=b;double[i2+2]=c}
+      if(heights)heights[v]=b
+      if(vm){
+        screen[i]=(1+vm[0]*a+vm[4]*b+vm[8]*c+vm[12])*hw
+        screen[i+1]=(1-vm[1]*a-vm[5]*b-vm[9]*c-vm[13])*hh
+        screen[i+2]=-(vm[2]*a+vm[6]*b+vm[10]*c+vm[14])
+      }else{
+        const da=a-ox,db=b-oy,dc=c-oz
+        screen[i]=da
+        screen[i+1]=groundAspect*dc-tilt*db
+        screen[i+2]=groundAspect*db+tilt*dc
+      }
     }
-    if(double){
-      double[2*i]=a;double[2*i+1]=b;double[2*i+2]=c
-    }
-    if(heights)heights[i/3]=b
-    if(view){
-      // Preview cameras can tilt and zoom. Convert clip coordinates to
-      // canvas pixels and reverse depth so the nearest fragment wins.
-      const m=view.matrix
-      screen[i]=(1+m[0]*a+m[4]*b+m[8]*c+m[12])*view.width/2
-      screen[i+1]=(1-m[1]*a-m[5]*b-m[9]*c-m[13])*view.height/2
-      screen[i+2]=-(m[2]*a+m[6]*b+m[10]*c+m[14])
-      continue
-    }
-    a-=origin.x;b-=origin.y;c-=origin.z
-    screen[i]=a
-    screen[i+1]=groundAspect*c-tilt*b
-    screen[i+2]=groundAspect*b+tilt*c
   }
 }
 
@@ -142,30 +171,55 @@ export function hurtWeights(mesh,power,light,reflection,viewMatrix,shell,double)
   const palette=mesh.skeleton?.boneMatrices||mesh.matrixWorld.elements
   let edges=power!=null&&edgeBuffers.get(mesh)
   if(power!=null&&!edges)edgeBuffers.set(mesh,edges=new Float32Array(normal.count))
-  for(let i=0;i<normal.count;i++){
-    const x=normal.getX(i),y=normal.getY(i),z=normal.getZ(i)
+  const na=!normal.isInterleavedBufferAttribute?normal.array:null
+  const signedByte=na instanceof Int8Array&&normal.normalized
+  const sw=skinWeight?.array,si=skinIndex?.array
+  const exp=edges?2*(power+.001):0
+  const d0=direct[0],d1=direct[1],d2=direct[2]
+  const k0=key[0],k1=key[1],k2=key[2]
+  const s0=side[0],s1=side[1],s2=side[2]
+  const count=normal.count
+  for(let i=0,i3=0,i4=0;i<count;i++,i3+=3,i4+=4){
+    let x,y,z
+    if(na){
+      x=na[i3];y=na[i3+1];z=na[i3+2]
+      if(signedByte){
+        x=x===-128?-1:x/127;y=y===-128?-1:y/127;z=z===-128?-1:z/127
+      }
+    }else{x=normal.getX(i);y=normal.getY(i);z=normal.getZ(i)}
     let a=0,b=0,c=0
-    for(let j=0;j<(skinWeight?4:1);j++){
-      const w=skinWeight?skinWeight.array[4*i+j]:1
-      if(!w)continue
-      const m=skinIndex?skinIndex.array[4*i+j]*16:0
-      a+=w*(palette[m]*x+palette[m+4]*y+palette[m+8]*z)
-      b+=w*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z)
-      c+=w*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)
+    if(sw){
+      const w0=sw[i4]
+      if(w0){const m=si[i4]*16;a+=w0*(palette[m]*x+palette[m+4]*y+palette[m+8]*z);b+=w0*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z);c+=w0*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)}
+      const w1=sw[i4+1]
+      if(w1){const m=si[i4+1]*16;a+=w1*(palette[m]*x+palette[m+4]*y+palette[m+8]*z);b+=w1*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z);c+=w1*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)}
+      const w2=sw[i4+2]
+      if(w2){const m=si[i4+2]*16;a+=w2*(palette[m]*x+palette[m+4]*y+palette[m+8]*z);b+=w2*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z);c+=w2*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)}
+      const w3=sw[i4+3]
+      if(w3){const m=si[i4+3]*16;a+=w3*(palette[m]*x+palette[m+4]*y+palette[m+8]*z);b+=w3*(palette[m+1]*x+palette[m+5]*y+palette[m+9]*z);c+=w3*(palette[m+2]*x+palette[m+6]*y+palette[m+10]*z)}
+    }else{
+      a=palette[0]*x+palette[4]*y+palette[8]*z
+      b=palette[1]*x+palette[5]*y+palette[9]*z
+      c=palette[2]*x+palette[6]*y+palette[10]*z
     }
-    const inv=1/Math.sqrt(Math.max(.000001,a*a+b*b+c*c))
-    if(shell)expandVertex(shell,3*i,a*inv,b*inv,c*inv)
-    if(reflection)reflectVertex(reflection,6*i,a*inv,b*inv,c*inv,viewMatrix)
-    if(double)doubleVertex(double,6*i,a*inv,b*inv,c*inv,viewMatrix)
+    const len2=a*a+b*b+c*c
+    const inv=1/Math.sqrt(len2>.000001?len2:.000001)
+    const nx=a*inv,ny=b*inv,nz=c*inv
+    if(shell)expandVertex(shell,i3,nx,ny,nz)
+    if(reflection)reflectVertex(reflection,i3*2,nx,ny,nz,viewMatrix)
+    if(double)doubleVertex(double,i3*2,nx,ny,nz,viewMatrix)
     if(light){
-      const dot=(direct[0]*a+direct[1]*b+direct[2]*c)*inv
-      const sun=light[3*i]*Math.max(0,Math.min(1,dot))
-      const vertical=b>0?sky:ground,weight=b*b*inv*inv
-      for(let j=0;j<3;j++)light[3*i+j]=side[j]+(vertical[j]-side[j])*weight+key[j]*sun
+      let dot=d0*nx+d1*ny+d2*nz
+      if(dot<0)dot=0;else if(dot>1)dot=1
+      const sun=light[i3]*dot
+      const vertical=b>0?sky:ground,weight=ny*ny
+      light[i3]=s0+(vertical[0]-s0)*weight+k0*sun
+      light[i3+1]=s1+(vertical[1]-s1)*weight+k1*sun
+      light[i3+2]=s2+(vertical[2]-s2)*weight+k2*sun
     }
     if(edges){
-      const facing=(groundAspect*b+tilt*c)*inv
-      edges[i]=facing<=0?1:(1-Math.min(1,facing))**(2*(power+.001))
+      const facing=groundAspect*ny+tilt*nz
+      edges[i]=facing<=0?1:(1-(facing>1?1:facing))**exp
     }
   }
   return edges
@@ -242,37 +296,47 @@ function blendPixel(pixels,d,R,G,B,alpha,additive){
 function spriteRow(state,i,j,k,row,x,end,u,v,du,dv,red,green,blue,alphaScale,minV,minR){
   const {rgba,w,h,uv,pixels,alphaTest,opacity,depth,points,clip,
     additive,repeatX,repeatY,greenMask,particles,mat,sampleCutoff}=state
-  const ax=uv[2*i],bx=uv[2*j],cx=uv[2*k]
-  const ay=uv[2*i+1],by=uv[2*j+1],cy=uv[2*k+1]
-  const az=points[3*i+2],bz=points[3*j+2],cz=points[3*k+2]
+  const ax=uv[2*i],bx=uv[2*j]-ax,cx=uv[2*k]-ax
+  const ay=uv[2*i+1],by=uv[2*j+1]-ay,cy=uv[2*k+1]-ay
+  const az=points[3*i+2],bz=points[3*j+2]-az,cz=points[3*k+2]-az
   const cutsGround=clip&&(clip[i]<0||clip[j]<0||clip[k]<0)
+  const hi=cutsGround?clip[i]:0,hj=cutsGround?clip[j]-hi:0,hk=cutsGround?clip[k]-hi:0
+  const w1=w-1,h1=h-1,duv=du+dv,inv255=1/255
   // Glows cover the most pixels. Keep their inner loop free of the
   // extra texture and blend decisions needed for other sprites.
   if(state.glow){
     for(;x<=end;x++,u+=du,v+=dv){
       if(u<0||v<0)break
       const r=1-u-v
-      if(r<0){if(du+dv>1e-12)break;continue}
-      if(cutsGround&&r*clip[i]+u*clip[j]+v*clip[k]<0)continue
+      if(r<0){if(duv>1e-12)break;continue}
+      if(cutsGround&&hi+u*hj+v*hk<0)continue
       const dst=row+x
-      if(depth&&r*az+u*bz+v*cz<=depth[dst])continue
-      const tx=Math.min(w-1,Math.max(0,Math.floor((r*ax+u*bx+v*cx)*w)))
-      const ty=Math.min(h-1,Math.max(0,Math.floor((1-(r*ay+u*by+v*cy))*h)))
+      if(depth&&az+u*bz+v*cz<=depth[dst])continue
+      let tx=Math.floor((ax+u*bx+v*cx)*w)
+      if(tx<0)tx=0;else if(tx>w1)tx=w1
+      let ty=Math.floor((1-(ay+u*by+v*cy))*h)
+      if(ty<0)ty=0;else if(ty>h1)ty=h1
       const src=(ty*w+tx)*4
-      const alpha=opacity*(rgba[src+3]/255)
+      const alpha=opacity*(rgba[src+3]*inv255)
       if(alpha<=0||alpha<alphaTest)continue
-      blendPixel(pixels,4*dst,rgba[src]*red,rgba[src+1]*green,rgba[src+2]*blue,alpha,true)
+      const d=4*dst,below=pixels[d+3]*inv255
+      const sum=alpha+below,out=sum<1?sum:1,invOut=1/out
+      pixels[d]=(rgba[src]*red*alpha+pixels[d]*below)*invOut
+      pixels[d+1]=(rgba[src+1]*green*alpha+pixels[d+1]*below)*invOut
+      pixels[d+2]=(rgba[src+2]*blue*alpha+pixels[d+2]*below)*invOut
+      pixels[d+3]=255*out
     }
     return
   }
+  const cutoff255=sampleCutoff?sampleCutoff*255:0
   for(;x<=end;x++,u+=du,v+=dv){
     if(u<0||v<minV)break
     const r=1-u-v
-    if(r<minR){if(du+dv>1e-12)break;continue}
-    if(cutsGround&&r*clip[i]+u*clip[j]+v*clip[k]<0)continue
+    if(r<minR){if(duv>1e-12)break;continue}
+    if(cutsGround&&hi+u*hj+v*hk<0)continue
     const dst=row+x
-    if(depth&&r*az+u*bz+v*cz<=depth[dst])continue
-    let tx=r*ax+u*bx+v*cx,ty=1-(r*ay+u*by+v*cy)
+    if(depth&&az+u*bz+v*cz<=depth[dst])continue
+    let tx=ax+u*bx+v*cx,ty=1-(ay+u*by+v*cy)
     if(mat){
       const s=mat[0]*tx+mat[3]*(1-ty)+mat[6]
       ty=1-(mat[1]*tx+mat[4]*(1-ty)+mat[7])
@@ -280,13 +344,20 @@ function spriteRow(state,i,j,k,row,x,end,u,v,du,dv,red,green,blue,alphaScale,min
     }
     if(repeatX)tx-=Math.floor(tx)
     if(repeatY)ty-=Math.floor(ty)
-    const src=texel(tx,ty,w,h)
-    if(sampleCutoff&&rgba[src+3]<sampleCutoff*255)continue
-    let alpha=opacity*(rgba[src+3]/255)
-    if(greenMask)alpha*=rgba[src+1]/255
-    if(particles)alpha=Math.min(1,alpha*alphaScale)
+    let ix=Math.floor(tx*w);if(ix<0)ix=0;else if(ix>w1)ix=w1
+    let iy=Math.floor(ty*h);if(iy<0)iy=0;else if(iy>h1)iy=h1
+    const src=(iy*w+ix)*4
+    if(cutoff255&&rgba[src+3]<cutoff255)continue
+    let alpha=opacity*(rgba[src+3]*inv255)
+    if(greenMask)alpha*=rgba[src+1]*inv255
+    if(particles){alpha*=alphaScale;if(alpha>1)alpha=1}
     if(alpha<=0||alpha<alphaTest)continue
-    blendPixel(pixels,4*dst,rgba[src]*red,rgba[src+1]*green,rgba[src+2]*blue,alpha,additive)
+    const d=4*dst,below=pixels[d+3]*inv255*(additive?1:1-alpha)
+    const sum=alpha+below,out=sum<1?sum:1,invOut=1/out
+    pixels[d]=(rgba[src]*red*alpha+pixels[d]*below)*invOut
+    pixels[d+1]=(rgba[src+1]*green*alpha+pixels[d+1]*below)*invOut
+    pixels[d+2]=(rgba[src+2]*blue*alpha+pixels[d+2]*below)*invOut
+    pixels[d+3]=255*out
   }
 }
 
@@ -360,6 +431,13 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   // and preview filters also need the immediate pass.
   const deferred=(reflection?!light:light&&edges)&&!preview&&!fx&&depthTest&&map&&uv&&
     !mat&&!repeatX&&!repeatY&&!mip&&!plates&&!double&&!baked&&!surface
+  const plainOpaque=!fx&&!hull&&!deferred&&depthTest&&map&&uv&&!mat&&!repeatX&&!repeatY&&
+    !mip&&!baked&&!double&&!plates&&!surface&&!reflection&&!edges&&!heights
+  const hullFast=hull&&depthTest&&!heights
+  const deferredFast=deferred&&!heights
+  const oa=outline.alpha,invOa=(1-oa)/255,ink0=ink[0]*oa,ink1=ink[1]*oa,ink2=ink[2]*oa
+  const w1=w-1,h1=h-1
+  const markTiles=frame.markTiles
   let used=0
   if(deferred&&depth.length>faces.length){
     faces=new Uint32Array(depth.length)
@@ -373,25 +451,34 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   for(let pass=front?-1:1;pass<=1;pass+=2)for(let n=first;n+2<end;n+=3){
     const i=indices[n],j=indices[n+1],k=indices[n+2]
     if(heights&&Math.max(heights[i],heights[j],heights[k])<0)continue
-    const ax=(points[i*3]-left)*scale,ay=(points[i*3+1]-top)*scale
-    const bx=(points[j*3]-left)*scale,by=(points[j*3+1]-top)*scale
-    const cx=(points[k*3]-left)*scale,cy=(points[k*3+1]-top)*scale
+    const i3=i*3,j3=j*3,k3=k*3
+    const ax=(points[i3]-left)*scale,ay=(points[i3+1]-top)*scale
+    const bx=(points[j3]-left)*scale,by=(points[j3+1]-top)*scale
+    const cx=(points[k3]-left)*scale,cy=(points[k3+1]-top)*scale
     const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
     if(hull&&det*facing>=0)continue
     if(double&&det*facing<=0)continue
     if(front&&pass*front*det<0)continue
     // The untextured Thunderblaze silhouettes only show outward-facing
     // triangles. The Y axis flips when projected into the Canvas.
-    if(Math.abs(det)<.0001||!map&&material.side===FrontSide&&det>0)continue
-    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5))
-    const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5))
+    if(det>-.0001&&det<.0001||!map&&material.side===FrontSide&&det>0)continue
+    const minX=ax<bx?(ax<cx?ax:cx):(bx<cx?bx:cx)
+    const maxX=ax>bx?(ax>cx?ax:cx):(bx>cx?bx:cx)
+    const minY=ay<by?(ay<cy?ay:cy):(by<cy?by:cy)
+    const maxY=ay>by?(ay>cy?ay:cy):(by>cy?by:cy)
+    const x0=minX>.5?Math.ceil(minX-.5):0,x1=maxX<width-.5?Math.floor(maxX-.5):width-1
+    const y0=minY>.5?Math.ceil(minY-.5):0,y1=maxY<height-.5?Math.floor(maxY-.5):height-1
     if(x1<x0||y1<y0)continue
     const bounds=frame.bounds
     if(bounds){
-      bounds.left=Math.min(bounds.left,x0);bounds.top=Math.min(bounds.top,y0)
-      bounds.right=Math.max(bounds.right,x1);bounds.bottom=Math.max(bounds.bottom,y1)
+      if(x0<bounds.left)bounds.left=x0
+      if(y0<bounds.top)bounds.top=y0
+      if(x1>bounds.right)bounds.right=x1
+      if(y1>bounds.bottom)bounds.bottom=y1
+      if(markTiles)markTiles(x0,y0,x1,y1)
     }
     const du=(cy-ay)/det,dv=(ay-by)/det
+    const cax=cx-ax,bax=bx-ax,duv=du+dv
     // Particle quads use (0,1,2) and (2,1,3). Assign their shared
     // diagonal to the first face, allowing for scanline roundoff.
     // Both normal and additive blends would otherwise draw it twice.
@@ -408,10 +495,120 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         ca=particles[a+3]
       }
     }
-    if(mip)selectMip(base,uv,i,j,k,du,dv,(ax-cx)/det,(bx-ax)/det,mip)
+    if(mip)selectMip(base,uv,i,j,k,du,dv,(ax-cx)/det,bax/det,mip)
+    const az=points[i3+2],bz=points[j3+2],cz=points[k3+2]
+    const u0=uv?uv[i*2]:0,du1=uv?uv[j*2]-u0:0,du2=uv?uv[k*2]-u0:0
+    const v0=uv?uv[i*2+1]:0,dv1=uv?uv[j*2+1]-v0:0,dv2=uv?uv[k*2+1]-v0:0
+    const uBase=(x0+.5-ax)*du,vBase=(x0+.5-ax)*dv
+    if(hullFast){
+      for(let y=y0;y<=y1;y++){
+        const dy=y+.5-ay
+        let u=uBase-dy*cax/det,v=vBase+dy*bax/det,x=x0
+        if(u<0){if(du<=0)continue;do{x++;u+=du;v+=dv}while(u<0&&x<=x1)}
+        if(v<0){if(dv<=0)continue;do{x++;u+=du;v+=dv}while(v<0&&x<=x1)}
+        if(1-u-v<0){if(duv>1e-12)continue;do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)}
+        const row=y*stride
+        for(;x<=x1;x++,u+=du,v+=dv){
+          if(u<0||v<0)break
+          const r=1-u-v
+          if(r<0){if(duv>1e-12)break;continue}
+          const dst=row+x
+          if(r*az+u*bz+v*cz<=depth[dst])continue
+          const d=dst<<2,below=pixels[d+3]*invOa,out=oa+below,invOut=1/out
+          pixels[d]=(ink0+pixels[d]*below)*invOut
+          pixels[d+1]=(ink1+pixels[d+1]*below)*invOut
+          pixels[d+2]=(ink2+pixels[d+2]*below)*invOut
+          pixels[d+3]=255*out
+        }
+      }
+      continue
+    }
+    if(deferredFast){
+      const faceId=n+1
+      for(let y=y0;y<=y1;y++){
+        const dy=y+.5-ay
+        let u=uBase-dy*cax/det,v=vBase+dy*bax/det,x=x0
+        if(u<0){if(du<=0)continue;do{x++;u+=du;v+=dv}while(u<0&&x<=x1)}
+        if(v<0){if(dv<=0)continue;do{x++;u+=du;v+=dv}while(v<0&&x<=x1)}
+        if(1-u-v<0){if(duv>1e-12)continue;do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)}
+        const row=y*stride
+        for(;x<=x1;x++,u+=du,v+=dv){
+          if(u<0||v<0)break
+          const r=1-u-v
+          if(r<0){if(duv>1e-12)break;continue}
+          const dst=row+x,z=r*az+u*bz+v*cz
+          if(z<=depth[dst])continue
+          if(!faces[dst])covered[used++]=dst
+          faces[dst]=faceId
+          weights[dst<<1]=u;weights[(dst<<1)|1]=v
+          depth[dst]=z
+        }
+      }
+      continue
+    }
+    if(plainOpaque){
+      if(light){
+        const l0r=light[i3],dl1r=light[j3]-l0r,dl2r=light[k3]-l0r
+        const l0g=light[i3+1],dl1g=light[j3+1]-l0g,dl2g=light[k3+1]-l0g
+        const l0b=light[i3+2],dl1b=light[j3+2]-l0b,dl2b=light[k3+2]-l0b
+        const mr=cr*cloud[0],mg=cg*cloud[1],mb=cb*cloud[2]
+        for(let y=y0;y<=y1;y++){
+          const dy=y+.5-ay
+          let u=uBase-dy*cax/det,v=vBase+dy*bax/det,x=x0
+          if(u<0){if(du<=0)continue;do{x++;u+=du;v+=dv}while(u<0&&x<=x1)}
+          if(v<0){if(dv<=0)continue;do{x++;u+=du;v+=dv}while(v<0&&x<=x1)}
+          if(1-u-v<0){if(duv>1e-12)continue;do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)}
+          const row=y*stride
+          for(;x<=x1;x++,u+=du,v+=dv){
+            if(u<0||v<0)break
+            const r=1-u-v
+            if(r<0){if(duv>1e-12)break;continue}
+            const dst=row+x,z=r*az+u*bz+v*cz
+            if(z<=depth[dst])continue
+            let ix=Math.floor((u0+u*du1+v*du2)*w);if(ix<0)ix=0;else if(ix>w1)ix=w1
+            let iy=Math.floor((1-(v0+u*dv1+v*dv2))*h);if(iy<0)iy=0;else if(iy>h1)iy=h1
+            const src=(iy*w+ix)<<2,d=dst<<2
+            depth[dst]=z
+            pixels[d]=rgba[src]*mr*Math.sqrt(l0r+u*dl1r+v*dl2r)
+            pixels[d+1]=rgba[src+1]*mg*Math.sqrt(l0g+u*dl1g+v*dl2g)
+            pixels[d+2]=rgba[src+2]*mb*Math.sqrt(l0b+u*dl1b+v*dl2b)
+            pixels[d+3]=255
+          }
+        }
+      }else{
+        const tinted=cr!==1||cg!==1||cb!==1
+        for(let y=y0;y<=y1;y++){
+          const dy=y+.5-ay
+          let u=uBase-dy*cax/det,v=vBase+dy*bax/det,x=x0
+          if(u<0){if(du<=0)continue;do{x++;u+=du;v+=dv}while(u<0&&x<=x1)}
+          if(v<0){if(dv<=0)continue;do{x++;u+=du;v+=dv}while(v<0&&x<=x1)}
+          if(1-u-v<0){if(duv>1e-12)continue;do{x++;u+=du;v+=dv}while(1-u-v<0&&x<=x1)}
+          const row=y*stride
+          for(;x<=x1;x++,u+=du,v+=dv){
+            if(u<0||v<0)break
+            const r=1-u-v
+            if(r<0){if(duv>1e-12)break;continue}
+            const dst=row+x,z=r*az+u*bz+v*cz
+            if(z<=depth[dst])continue
+            let ix=Math.floor((u0+u*du1+v*du2)*w);if(ix<0)ix=0;else if(ix>w1)ix=w1
+            let iy=Math.floor((1-(v0+u*dv1+v*dv2))*h);if(iy<0)iy=0;else if(iy>h1)iy=h1
+            const src=(iy*w+ix)<<2,d=dst<<2
+            depth[dst]=z
+            if(tinted){
+              pixels[d]=rgba[src]*cr;pixels[d+1]=rgba[src+1]*cg;pixels[d+2]=rgba[src+2]*cb
+            }else{
+              pixels[d]=rgba[src];pixels[d+1]=rgba[src+1];pixels[d+2]=rgba[src+2]
+            }
+            pixels[d+3]=255
+          }
+        }
+      }
+      continue
+    }
     for(let y=y0;y<=y1;y++){
-      let u=(x0+.5-ax)*du-(y+.5-ay)*(cx-ax)/det
-      let v=(x0+.5-ax)*dv+(y+.5-ay)*(bx-ax)/det
+      const dy=y+.5-ay
+      let u=uBase-dy*cax/det
+      let v=vBase+dy*bax/det
       // Enter the triangle one half-plane at a time. Long diagonal
       // trails can have hundreds of empty pixels at the start of a row.
       // Increment rather than multiply to keep shared-edge rounding.
@@ -425,22 +622,23 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
         do{x++;u+=du;v+=dv}while(v<minV&&x<=x1)
       }
       if(1-u-v<minR){
-        if(du+dv>1e-12)continue
+        if(duv>1e-12)continue
         do{x++;u+=du;v+=dv}while(1-u-v<minR&&x<=x1)
       }
       if(spritePass&&!gradient){
         if(x<=x1)spriteRow(spritePass,i,j,k,y*stride,x,x1,u,v,du,dv,cr,cg,cb,ca,minV,minR)
         continue
       }
+      const row=y*stride
       for(;x<=x1;x++,u+=du,v+=dv){
         if(u<0||v<minV)break
         const r=1-u-v
-        if(r<minR){if(du+dv>1e-12)break;continue}
+        if(r<minR){if(duv>1e-12)break;continue}
         // Canvas has a painted floor with no terrain depth buffer. Clip the
         // submerged part of a triangle even when it straddles the ground.
         if(heights&&r*heights[i]+u*heights[j]+v*heights[k]<0)continue
-        const dst=y*stride+x
-        const z=r*points[3*i+2]+u*points[3*j+2]+v*points[3*k+2]
+        const dst=row+x
+        const z=r*az+u*bz+v*cz
         if(depthTest&&z<=depth[dst])continue
         if(deferred){
           if(!faces[dst])covered[used++]=dst
@@ -458,8 +656,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
           pixels[d+3]=255*out
           continue
         }
-        let tx=uv?r*uv[i*2]+u*uv[j*2]+v*uv[k*2]:0
-        let ty=uv?1-(r*uv[i*2+1]+u*uv[j*2+1]+v*uv[k*2+1]):0
+        let tx=uv?u0+u*du1+v*du2:0
+        let ty=uv?1-(v0+u*dv1+v*dv2):0
         // Each mask starts at the mesh UVs, even when the color map scrolls.
         const maskX=tx,maskY=ty
         if(mat){

@@ -8,7 +8,8 @@
   --safe-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --safe-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))
 }
-body,main{position:fixed;inset:0;margin:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{overscroll-behavior:none}
+body,main{position:fixed;inset:0;margin:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{cursor:pointer;font:inherit;color:inherit;background:#102a47c9;border:1px solid #94bad953;padding:.6em 1em;transition:background .14s,border-color .14s}
 button:hover,button:focus-visible{border-color:var(--gold);color:var(--gold)}
 button:active{filter:brightness(1.25)}
@@ -1536,7 +1537,7 @@ dialog:has(.pauseMenu){padding:0;width:min(680px,96vw);max-height:96dvh;overflow
 #announcement .teamAlert:enabled:is(:hover,:focus-visible){border-color:var(--gold)}
 #announcement .teamAlert>span{font:1.14em Display,HoK,sans-serif}
 #announcement .teamAlert span span{display:block;color:#e4f4ff;font:.83em HoK,sans-serif}
-#announcement .teamAlert img{border:1px solid #7fc6fa;background:#071e35;object-fit:contain}
+#announcement .teamAlert img{border:1px solid #7fc6fa;background:#123354;object-fit:contain}
 #announcement .teamAlert img:last-of-type{width:2em;height:2em}
 #announcement .teamAlert:disabled{opacity:1}
 #announcement .teamAlert:disabled :is(img:last-of-type,kbd){opacity:.35}

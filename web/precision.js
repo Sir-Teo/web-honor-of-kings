@@ -49,7 +49,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
       if(!tap)input.precision=press.aim
       button.classList.add('selecting')
     }
-    button.setPointerCapture(e.pointerId)
+    try{button.setPointerCapture(e.pointerId)}catch{}
   }
   function refresh(){
     if(!press)return

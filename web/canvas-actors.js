@@ -193,12 +193,12 @@ export function canvasActors(quality,camera,shadows,arrivals){
       const canvas=document.createElement('canvas')
       canvas.width=canvas.height=size
       canvas.dataset.actor='battle'
-      const context=canvas.getContext('2d')
+      const context=canvas.getContext('2d',{willReadFrequently:true})
       f={canvas,context,next:-1,phase:phase++,filterStructures:!low,viewMatrix:camera?.matrixWorldInverse.elements}
       if(body.doubleMaterial||body.stormGlow){
         const glow=document.createElement('canvas')
         glow.width=glow.height=size
-        f.glow={canvas:glow,context:glow.getContext('2d')}
+        f.glow={canvas:glow,context:glow.getContext('2d',{willReadFrequently:true})}
       }
       if(!low)f.outlines=[]
       frames.set(body,f)
@@ -268,17 +268,32 @@ export function canvasActors(quality,camera,shadows,arrivals){
     }
     shadows.draw(ctx,screen,s)
   }
+  const queue=[]
+  let queueLen=0
+  function pushQueue(unit,body){
+    let entry=queue[queueLen]
+    if(!entry)entry=queue[queueLen]={unit:null,body:null}
+    entry.unit=unit;entry.body=body
+    queueLen++
+  }
+  const byZ=(a,b)=>a.body.position.z-b.body.position.z
   function paint(ctx,models,screen,s,t){
     camera?.updateMatrixWorld()
     drawn.clear()
     painted.length=0
-    const queue=[]
-    for(const [unit,body] of actors(models)){
-      if(body.visible)queue.push([unit,body])
-      if(body.double?.visible)queue.push([null,body.double])
+    queueLen=0
+    for(const [unit,body] of models){
+      if(body.visible)pushQueue(unit,body)
+      if(body.double?.visible)pushQueue(null,body.double)
     }
-    queue.sort((a,b)=>a[1].position.z-b[1].position.z)
-    for(const [unit,body] of queue){
+    if(arrivals?.size)for(const [unit,body] of arrivals){
+      if(body.visible)pushQueue(unit,body)
+      if(body.double?.visible)pushQueue(null,body.double)
+    }
+    queue.length=queueLen
+    queue.sort(byZ)
+    for(let i=0;i<queueLen;i++){
+      const {unit,body}=queue[i]
       const {x,y,z}=body.position
       const f=prepare(unit,body,t)
       if(!f.ready)continue

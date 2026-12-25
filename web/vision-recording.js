@@ -9,6 +9,7 @@ export function visionRecorder(match,channel,blue){
   function capture(g){
     blue.refresh(0)
     red.refresh(1)
+    if(!g.scouts.length&&!previous.length)return
     if(previous.length===g.scouts.length&&g.scouts.every((s,i)=>{
       const p=previous[i]
       return s.team===p.team&&s.x===p.x&&s.y===p.y&&s.range===p.range&&s.until===p.until
@@ -19,7 +20,12 @@ export function visionRecorder(match,channel,blue){
   }
   function actor(g,u,cache){
     const {record}=cache
-    const mask=u.hp?Number(!g.concealed(u,0,blue))+2*Number(!g.concealed(u,1,red)):deathSight(u.defeat)
+    let mask
+    if(!u.hp)mask=deathSight(u.defeat)
+    else if(u.kind==='tower'||u.kind==='base')mask=3
+    else if(u.team===0)mask=1+(g.concealed(u,1,red)?0:2)
+    else if(u.team===1)mask=(g.concealed(u,0,blue)?0:1)+2
+    else mask=(g.concealed(u,0,blue)?0:1)+(g.concealed(u,1,red)?0:2)
     const changed=mask!==cache.sight
     if(changed){
       cache.sight=mask

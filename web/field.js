@@ -284,7 +284,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     flowers=fx
     game.onReplayAsset?.()
   }).catch(console.warn)
-  towerProtection(scene,game,tex,quality,!renderer).then(fx=>protection=fx).catch(console.warn)
+  towerProtection(scene,game,tex,quality,!renderer).then(fx=>{
+    if(disposed){fx.dispose();return}
+    protection=fx
+  }).catch(console.warn)
   const shadows=game.settings.shadows!==false&&quality!=='eco'
   const terrain=renderer?surface(groundTexture(quality)):
     import('./canvas-terrain.js').then(m=>m.canvasTerrain(quality,camera,shadows,arrivals,signal))
@@ -1124,7 +1127,30 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       return {left,right,top,bottom}
     }
   }
-  function drawDefenses(t,pit,tower,flashPoint,selected){
+  const defenseCache={t:-1}
+  function threatSnapshot(t,flashPoint){
+    const fx=flashPoint?.x,fy=flashPoint?.y,warn=game.settings.shotWarnings!==false
+    if(!game.practice&&!game.replay&&defenseCache.t===t&&defenseCache.px===player.x&&defenseCache.py===player.y&&
+       defenseCache.hp===player.hp&&defenseCache.fx===fx&&defenseCache.fy===fy&&defenseCache.warn===warn)return defenseCache
+    defenseCache.t=t;defenseCache.px=player.x;defenseCache.py=player.y;defenseCache.hp=player.hp
+    defenseCache.fx=fx;defenseCache.fy=fy;defenseCache.warn=warn;defenseCache.refT=-1
+    const active=!game.replay&&game.winner==null&&player.hp>0
+    defenseCache.tower=active&&warn?towerDanger(game,flashPoint):undefined
+    defenseCache.pit=active&&warn?riverWarning(game,flashPoint):undefined
+    defenseCache.piercing=active&&warn?piercingDanger(game,player):undefined
+    defenseCache.meteor=active&&warn&&hasFan?meteorWarning(game,player):undefined
+    defenseCache.fan=active&&warn&&hasFan?fanDanger(game,player):undefined
+    defenseCache.barrage=active&&warn&&fire?barrageDanger(game,player):undefined
+    defenseCache.vortex=active&&warn&&fire?cinderDanger(game,player):undefined
+    defenseCache.beam=active&&warn&&fire?beamWarning(game):undefined
+    defenseCache.arrival=active?channelForecast(game):undefined
+    defenseCache.ground=active&&warn?groundWarning(game,flashPoint):undefined
+    defenseCache.field=active&&warn?fieldWarning(game,flashPoint):undefined
+    defenseCache.spin=active&&warn&&hammer?spinDanger(game,player):undefined
+    defenseCache.shot=active&&warn?shotWarning(game):undefined
+    return defenseCache
+  }
+  function drawDefenses(t,pit,tower,flashPoint,selected,threats){
     const incoming=incomingDefense(game.shots,player)
     const pose=incomingPose(player,incoming,t,reduced.matches)
     const [px,py]=hudPoint(player)
@@ -1166,7 +1192,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
-    const piercing=piercingDanger(game,player)
+    const piercing=threats.piercing
     if(piercing){
       for(const {f,at} of piercing.hits){
         const {p,v,front,width,left}=f
@@ -1192,9 +1218,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       exitMarker=drawExitMarker(px,py,piercing.exit)
     }
     if(hasFan){
-      const strike=meteorWarning(game,player)
+      const strike=threats.meteor
       if(strike)labels.push('Meteor '+strike.source.ordinal+'/'+stormLimit+' · '+impactCountdown(strike.at,t))
-      const danger=fanDanger(game,player)
+      const danger=threats.fan
       if(danger){
         const {hits,exit}=danger
         drawFanGuide(hits.map(hit=>hit.leg),true)
@@ -1205,7 +1231,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(fire){
       if(!game.replay&&game.winner==null&&pulsesLeft(player,game.time))drawBeamGuide(player,false)
-      const barrage=barrageDanger(game,player)
+      const barrage=threats.barrage
       if(barrage){
         const {hits,count,first,exit}=barrage
         for(const {p,reach} of hits){
@@ -1227,7 +1253,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         exitMarker??=drawExitMarker(px,py,exit)
         labels.push('Fireball'+(count>1?'s ×'+count:'')+' · '+impactCountdown(first,game.time))
       }
-      const vortex=cinderDanger(game,player)
+      const vortex=threats.vortex
       if(vortex){
         const {shot,zone,frames,exit,first,stun,count}=vortex
         if(shot){
@@ -1241,7 +1267,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         exitMarker??=drawExitMarker(px,py,exit)
         labels.push(stun?'Cinders stun · '+impactCountdown(first.at,game.time):'Vortex · '+cinderCount(count))
       }
-      const danger=beamWarning(game)
+      const danger=threats.beam
       if(danger){
         drawBeamGuide(danger.caster,true)
         exitMarker??=drawExitMarker(px,py,danger.exit)
@@ -1252,12 +1278,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       exitMarker??=drawExitMarker(px,py,pit.exit)
       labels.push(pit.name+(pit.count>1?' ×'+pit.count:'')+' · '+impactCountdown(pit.at,t))
     }
-    const arrival=channelForecast(game)
+    const arrival=threats.arrival
     if(arrival){
       const danger=arrivalRisk(arrival)
       if(danger)labels.push(arrival.closes?danger:'Arrival · '+danger)
     }
-    const ground=groundWarning(game,flashPoint)
+    const ground=threats.ground
     if(ground){
       const {zone,at,name,exit}=ground
       const [x,y]=screen(zone.follow||zone),r=zone.radius*s
@@ -1282,7 +1308,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const hint=exit?.partial?' · Leave center':''
       labels.push(name+hint+' · '+impactCountdown(at,game.time))
     }
-    const warning=fieldWarning(game,flashPoint)
+    const warning=threats.field
     if(warning){
       exitMarker??=drawExitMarker(px,py,warning.exit)
       for(const f of warning.fields){
@@ -1290,7 +1316,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
     if(hammer&&!game.replay&&game.winner==null){
-      const danger=spinDanger(game,player)
+      const danger=threats.spin
       if(danger){
         const {first,edge,count,exit}=danger
         const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
@@ -1326,9 +1352,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
     }
-    const reflection=counterWarning(game,selected)
+    if(threats.refT!==t||threats.refSel!==selected||game.practice){
+      threats.refT=t;threats.refSel=selected
+      threats.reflection=!game.replay&&game.winner==null&&player.hp>0&&threats.warn?counterWarning(game,selected):undefined
+    }
+    const reflection=threats.reflection
     if(reflection)labels.push(reflection)
-    const shot=shotWarning(game)
+    const shot=threats.shot
     if(shot)labels.push(drawShotWarning(shot))
     const spring=fountains[1-player.team]
     if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=fountainRadius+5){
@@ -2011,8 +2041,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const flashPoint=game.input.preview&&!game.input.cancel&&!game.input.castError&&player.common==='flash'&&
       game.input.shape===shape(player.hero,3,'flash')&&!game.replay&&canUseCommon(game,player)&&flashLanding(player,game.input.preview)
-    const tower=towerDanger(game,flashPoint)
-    const pit=riverWarning(game,flashPoint)
+    const threats=threatSnapshot(t,flashPoint)
+    const {tower,pit}=threats
     for(const boss of dangerSources(game)){
       const zone=boss.impact
       if(!boss.hp||!zone||t>=zone.at+.3||!sight.sees(zone))continue
@@ -2343,7 +2373,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ring(gx,gy,s*.22,order.attackMove?'#ffe2ab':'#c1fff1',2)
     }
     // A tower can be outside the viewport while its attack radius crosses it.
-    const drawWarnings=drawDefenses(t,pit,tower,flashPoint,marker?.engagement?.target??selected)
+    const drawWarnings=drawDefenses(t,pit,tower,flashPoint,marker?.engagement?.target??selected,threats)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){

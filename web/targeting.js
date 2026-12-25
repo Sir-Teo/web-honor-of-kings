@@ -59,11 +59,11 @@ export function allowsSwing(input,mode){
 // tie-breaking, including enemies exactly on top of the attacker.
 export function enemyDistance(u,v,p,r,t,position=v){
   const x=position.x-p.x
-  if(Math.abs(x)>r)return -1
+  if(x>r||x<-r)return -1
   const y=position.y-p.y
-  if(Math.abs(y)>r||v.team===u.team||v.buff&&(!u.hero||v.returning)||!targetable(v,t))return -1
-  const distance=Math.hypot(x,y)
-  return distance<=r?distance:-1
+  if(y>r||y<-r||v.team===u.team||v.buff&&(!u.hero||v.returning)||!(v.hp>0&&!(v.untargetableUntil>t)))return -1
+  const d2=x*x+y*y
+  return d2<=r*r?Math.sqrt(d2):-1
 }
 
 // Keep spawn order on ties. The HUD can exclude a last minion that

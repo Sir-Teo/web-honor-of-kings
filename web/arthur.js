@@ -41,7 +41,15 @@ export function holyVanguard(g,u){
 }
 
 export function markedSpeed(g,u){
-  return g.heroes.some(e=>e.holyMark?.until>g.time&&e.holyMark.owner.team===u.team&&dist(e,u)<=5)?1.1:1
+  const heroes=g.heroes,t=g.time,team=u.team,ux=u.x,uy=u.y
+  for(let i=0;i<heroes.length;i++){
+    const e=heroes[i],m=e.holyMark
+    if(m&&m.until>t&&m.owner.team===team){
+      const dx=e.x-ux,dy=e.y-uy
+      if(dx*dx+dy*dy<=25)return 1.1
+    }
+  }
+  return 1
 }
 
 export function markedHit(g,u,v){

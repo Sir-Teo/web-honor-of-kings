@@ -42,9 +42,11 @@ export function spinDanger(g,h,dt){
   if(g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
     dt==null&&g.settings.shotWarnings===false)return
   let danger
-  for(const u of g.heroes){
-    if(!visibleSpin(g,u,h))continue
+  const heroes=g.heroes
+  for(let i=0;i<heroes.length;i++){
+    const u=heroes[i]
     const spin=u.hurricane||u.mechSpin
+    if(!spin||!visibleSpin(g,u,h))continue
     if(dt!=null&&!reacted(g,h,spin,dt))continue
     const remaining=spinFrames(g,u)
     const frames=remaining?.filter(f=>!(h.invulnerable>f.at||h.immune>f.at||h.untargetableUntil>f.at))

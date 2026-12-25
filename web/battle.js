@@ -199,6 +199,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     'assets/joystick-direction.png',
     ...['back','hp','lock'].map(key=>'assets/portrait-'+key+'.png'),
     ...['wheel','cancel','edge','edge-active'].map(key=>'assets/cast-'+key+'.png'),
+    ...['notify-tower-blue','notify-crystal-blue','signal-gather','signal-attack','signal-coming'].map(key=>'assets/'+key+'.png'),
     ...openingOfferIcons(p,settings),...panels.map(key=>'assets/'+key+'.png'),
     ...['dial','ring','meter','killer'].map(key=>'assets/recap-'+key+'.png'),
     ...badges.map(id=>'assets/status-'+id+'.png'),
@@ -929,7 +930,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // toolbar resize, even before the browser delivers the resize event.
     if(e.pointerType!=='mouse')mapLayout.hold(e.pointerId)
     mapOwner=e.pointerId
-    mini.setPointerCapture(mapOwner)
+    try{mini.setPointerCapture(mapOwner)}catch{}
     pan(e)
   }
   mini.onpointermove=e=>{
@@ -993,7 +994,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     stickHome=stick.getBoundingClientRect()
     dragStick=stickDrag(stickHome,e,settings.stickMode)
     joystick=e.pointerId
-    stick.setPointerCapture(joystick)
+    try{stick.setPointerCapture(joystick)}catch{}
     move(e)
   }
   stick.onpointerdown=startStick
@@ -1142,7 +1143,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.order(goal||ground,target,e.shiftKey,e.ctrlKey)
       if(p.hp&&!target&&!e.shiftKey&&!e.ctrlKey){
         steering={id:e.pointerId,x:e.clientX,y:e.clientY,active:false}
-        overlay.setPointerCapture(e.pointerId)
+        try{overlay.setPointerCapture(e.pointerId)}catch{}
       }
       return
     }
@@ -1173,7 +1174,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       ?attackSlide(attackButtons,e):null
     attackPointers.set(e.pointerId,{mode,slide})
     recordAttack(e,mode)
-    el.setPointerCapture(e.pointerId)
+    try{el.setPointerCapture(e.pointerId)}catch{}
   }
   for(const el of [$('#attack'),overlay,...root.querySelectorAll('.aux')])el.onpointerdown=combatPress
   function finishBattlePointer(e){
@@ -1203,7 +1204,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       // Keep the remaining command attached until its own button comes up.
       if(event==='lostpointercapture'&&
           ((e.buttons&2)&&steering?.id===e.pointerId||(e.buttons&1)&&attackPointers.has(e.pointerId))){
-        overlay.setPointerCapture(e.pointerId)
+        try{overlay.setPointerCapture(e.pointerId)}catch{}
         return
       }
       releaseAttack(e)
@@ -1325,7 +1326,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
       if(aimOwner!=null)return
       yieldAttack(e)
-      b.setPointerCapture(e.pointerId)
+      try{b.setPointerCapture(e.pointerId)}catch{}
       presses.press(b,e.pointerId)
       pressAction=action
       castTouch=e.pointerType!=='mouse'

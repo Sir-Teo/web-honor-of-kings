@@ -12,18 +12,18 @@ import {coverStatus} from './vision.js'
 export function watchBar(g,u,cache,channel,sight,healing){
   const {record}=cache,t=g.time
   const {dagger,mark,flux}=u
-  if(cache.dagger!==dagger||cache.triggered!==dagger?.triggered){
+  if((dagger||cache.dagger)&&(cache.dagger!==dagger||cache.triggered!==dagger?.triggered)){
     cache.dagger=dagger
     cache.triggered=dagger?.triggered
     channel(record,'dagger',dagger?{owner:g.heroes.indexOf(dagger.owner),
       until:dagger.until,triggered:!!dagger.triggered}:null,t)
   }
-  if(cache.mark!==mark||cache.marks!==mark?.left){
+  if((mark||cache.mark)&&(cache.mark!==mark||cache.marks!==mark?.left)){
     cache.mark=mark
     cache.marks=mark?.left
     channel(record,'mark',mark?.left?{until:mark.until,left:mark.left}:null,t)
   }
-  if(cache.flux!==flux||cache.fluxDamage!==flux?.damage){
+  if((flux||cache.flux)&&(cache.flux!==flux||cache.fluxDamage!==flux?.damage)){
     cache.flux=flux
     cache.fluxDamage=flux?.damage
     channel(record,'flux',flux?{until:flux.until,damage:flux.damage??0,rate:flux.rate}:null,t)
@@ -81,7 +81,11 @@ export function watchBar(g,u,cache,channel,sight,healing){
   }
   // Record the absence of a frame too. An owned item may already be
   // on cooldown when its inventory is first observed.
-  channel(record,'replayProtection',protectionFrame(u,t)??false,t)
+  const protection=protectionFrame(u,t)??false
+  if(protection!==cache.protection){
+    cache.protection=protection
+    channel(record,'replayProtection',protection,t)
+  }
   const badge=u.hp&&(g.portal.channel?.u===u||u.teleport?'transmitting':status(u,t)?.[0])
   if(cache.badge!==badge){
     cache.badge=badge

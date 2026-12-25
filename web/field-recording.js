@@ -112,6 +112,93 @@ function watchTravel(record,u,t,cache){
   return sample
 }
 
+function sync(record,v,i,key,val,t){
+  const prev=v[i]
+  if(val===prev||(val!==val&&prev!==prev))return
+  v[i]=val
+  channel(record,key,val,t)
+}
+const extraTimers=buffTimers.filter(k=>k!=='smiteSpeed'&&k!=='sprintUntil'&&k!=='rageUntil'&&k!=='purifyUntil')
+
+function syncShared(r,v,u,t){
+  sync(r,v,0,'life',u.life,t);sync(r,v,1,'max',u.max,t);sync(r,v,2,'stun',u.stun,t)
+  sync(r,v,3,'stunStart',u.stunStart,t);sync(r,v,4,'frozen',u.frozen,t);sync(r,v,5,'prisonAt',u.prisonAt,t)
+  sync(r,v,6,'prisonUntil',u.prisonUntil,t);sync(r,v,7,'launchedUntil',u.launchedUntil,t);sync(r,v,8,'launchDuration',u.launchDuration,t)
+  sync(r,v,9,'petrifiedUntil',u.petrifiedUntil,t);sync(r,v,10,'moving',u.moving,t);sync(r,v,11,'action',u.action,t)
+  sync(r,v,12,'busy',u.busy,t);sync(r,v,13,'attackAt',u.attackAt,t);sync(r,v,14,'swing',u.swing,t)
+  sync(r,v,15,'spawnedAt',u.spawnedAt,t);sync(r,v,16,'deadUntil',u.deadUntil,t);sync(r,v,17,'interrupted',u.interrupted,t)
+  sync(r,v,18,'recoilAt',u.recoilAt,t);sync(r,v,19,'recoilPower',u.recoilPower,t);sync(r,v,20,'charmAt',u.charmAt,t)
+  sync(r,v,21,'charmEnd',u.charmEnd,t);sync(r,v,22,'captivated',u.captivated,t)
+}
+
+function syncHero(r,v,u,t){
+  syncShared(r,v,u,t)
+  sync(r,v,23,'smiteSpeed',u.smiteSpeed,t);sync(r,v,24,'sprintUntil',u.sprintUntil,t)
+  sync(r,v,25,'rageUntil',u.rageUntil,t);sync(r,v,26,'purifyUntil',u.purifyUntil,t)
+  sync(r,v,27,'summonAt',u.summonAt,t);sync(r,v,28,'summonUntil',u.summonUntil,t);sync(r,v,29,'level',u.level,t)
+  sync(r,v,30,'maxMana',u.maxMana,t);sync(r,v,31,'resolve',u.resolve,t);sync(r,v,32,'shield',u.shield,t)
+  sync(r,v,33,'shieldUntil',u.shieldUntil,t);sync(r,v,34,'veil',u.veil,t);sync(r,v,35,'silence',u.silence,t)
+  sync(r,v,36,'silenceStart',u.silenceStart,t);sync(r,v,37,'immune',u.immune,t);sync(r,v,38,'indomitable',u.indomitable,t)
+  sync(r,v,39,'guardUntil',u.guardUntil,t);sync(r,v,40,'weakenedUntil',u.weakenedUntil,t);sync(r,v,41,'weakness',u.weakness,t)
+  sync(r,v,42,'intimidatedUntil',u.intimidatedUntil,t);sync(r,v,43,'wounded',u.wounded,t);sync(r,v,44,'imperil',u.imperil,t)
+  sync(r,v,45,'imperilItem',u.imperilItem,t);sync(r,v,46,'fearUntil',u.fearUntil,t);sync(r,v,47,'slow',u.slow,t)
+  sync(r,v,48,'recall',u.recall,t);sync(r,v,49,'lightUntil',u.lightUntil,t);sync(r,v,50,'lightShield',u.lightShield,t)
+  sync(r,v,51,'bloodUntil',u.bloodUntil,t);sync(r,v,52,'furyShield',u.furyShield,t);sync(r,v,53,'phantom',u.phantom,t)
+  sync(r,v,54,'iceUntil',u.iceUntil,t);sync(r,v,55,'iceBarrier',u.iceBarrier,t);sync(r,v,56,'manaShieldUntil',u.manaShieldUntil,t)
+  sync(r,v,57,'manaShield',u.manaShield,t);sync(r,v,58,'rescueUntil',u.rescueUntil,t);sync(r,v,59,'rescue',u.rescue,t)
+  sync(r,v,60,'rescueCapacity',u.rescueCapacity,t);sync(r,v,61,'rescueItem',u.rescueItem,t);sync(r,v,62,'stormUntil',u.stormUntil,t)
+  sync(r,v,63,'stormShield',u.stormShield,t);sync(r,v,64,'stormBolt',u.stormBolt,t);sync(r,v,65,'recallAt',u.recallAt,t)
+  sync(r,v,66,'armorUntil',u.armorUntil,t);sync(r,v,67,'legacyUntil',u.legacyUntil,t);sync(r,v,68,'moonUntil',u.moonUntil,t)
+  sync(r,v,69,'moonSeenAt',u.moonSeenAt,t);sync(r,v,70,'skyAt',u.skyAt,t);sync(r,v,71,'skyUntil',u.skyUntil,t)
+  sync(r,v,72,'skySeenAt',u.skySeenAt,t);sync(r,v,73,'dome',u.dome,t);sync(r,v,74,'counterUntil',u.counterUntil,t)
+  sync(r,v,75,'counterSeenAt',u.counterSeenAt,t);sync(r,v,76,'curtainAt',u.curtainAt,t);sync(r,v,77,'curtainUntil',u.curtainUntil,t)
+  sync(r,v,78,'daybreakUntil',u.daybreakUntil,t);sync(r,v,79,'sunpool',u.sunpool,t);sync(r,v,80,'range',u.range,t)
+  sync(r,v,81,'barrage',u.barrage,t);sync(r,v,82,'barrageUntil',u.barrageUntil,t);sync(r,v,83,'hits',u.hits,t)
+  sync(r,v,84,'rush',u.rush,t);sync(r,v,85,'hiddenUntil',u.hiddenUntil,t);sync(r,v,86,'detected',u.detected,t)
+  sync(r,v,87,'traceUntil',u.traceUntil,t);sync(r,v,88,'traceBreak',u.traceBreak,t);sync(r,v,89,'beam',u.beam,t)
+  sync(r,v,90,'beamStart',u.beamStart,t);sync(r,v,91,'beamEnd',u.beamEnd,t);sync(r,v,92,'chargingAt',u.chargingAt,t)
+  sync(r,v,93,'dianStart',u.dianStart,t);sync(r,v,94,'ramHits',u.ramHits,t);sync(r,v,95,'yingMoving',u.yingMoving,t)
+  sync(r,v,96,'yingAim',u.yingAim,t);sync(r,v,97,'willUntil',u.willUntil,t);sync(r,v,98,'stacks',u.stacks,t)
+  sync(r,v,99,'recoverUntil',u.recoverUntil,t);sync(r,v,100,'charge',u.charge,t);sync(r,v,101,'empowered',u.empowered,t)
+  sync(r,v,102,'halberdStart',u.halberdStart,t);sync(r,v,103,'enchant',u.enchant,t);sync(r,v,104,'spinEnd',u.spinEnd,t)
+  sync(r,v,105,'valiantUntil',u.valiantUntil,t);sync(r,v,106,'slam',u.slam,t);sync(r,v,107,'lastFight',u.lastFight,t)
+  sync(r,v,108,'hymn',u.hymn,t);sync(r,v,109,'hymnPulse',u.hymnPulse,t);sync(r,v,110,'songEnd',u.songEnd,t)
+  sync(r,v,111,'tuneEnd',u.tuneEnd,t);sync(r,v,112,'tunePulse',u.tunePulse,t);sync(r,v,113,'wardEnd',u.wardEnd,t)
+  sync(r,v,114,'meteorUntil',u.meteorUntil,t);sync(r,v,115,'meteorCount',u.meteorCount,t);sync(r,v,116,'meteorEnd',u.meteorEnd,t)
+  sync(r,v,117,'wingFinish',u.wingFinish,t);sync(r,v,118,'wingSpeed',u.wingSpeed,t);sync(r,v,119,'monkeyCast',u.monkeyCast,t)
+  sync(r,v,120,'landedAt',u.landedAt,t);sync(r,v,121,'returnedAt',u.returnedAt,t);sync(r,v,122,'shroud',u.shroud,t)
+  sync(r,v,123,'whirlUntil',u.whirlUntil,t);sync(r,v,124,'winds',u.winds,t);sync(r,v,125,'summoning',u.summoning,t)
+  sync(r,v,126,'spirit',u.spirit,t);sync(r,v,127,'fullSpiritAt',u.fullSpiritAt,t);sync(r,v,128,'heavyAt',u.heavyAt,t)
+  sync(r,v,129,'overcharge',u.overcharge,t);sync(r,v,130,'fury',u.fury,t);sync(r,v,131,'rising',u.rising,t)
+  sync(r,v,132,'soulUntil',u.soulUntil,t);sync(r,v,133,'invulnerable',u.invulnerable,t);sync(r,v,134,'dewUntil',u.dewUntil,t)
+  sync(r,v,135,'sharedDewUntil',u.sharedDewUntil,t);sync(r,v,136,'healPulse',u.healPulse,t);sync(r,v,137,'levelAt',u.levelAt,t)
+  sync(r,v,138,'fade',u.fade,t);sync(r,v,139,'burning',u.burning,t);sync(r,v,140,'burningUntil',u.burningUntil,t)
+  sync(r,v,141,'rallyFrom',u.rallyFrom,t);sync(r,v,142,'rallyAt',u.rallyAt,t);sync(r,v,143,'rallyUntil',u.rallyUntil,t)
+  sync(r,v,144,'rallyPeak',u.rallyPeak,t);sync(r,v,145,'rallySource',u.rallySource,t);sync(r,v,146,'sharedAura',u.sharedAura,t)
+  sync(r,v,147,'sharedAuraAt',u.sharedAuraAt,t);sync(r,v,148,'mirrorRevealedAt',u.mirrorRevealedAt,t)
+  sync(r,v,149,'mirrorRevealedUntil',u.mirrorRevealedUntil,t);sync(r,v,150,'mirrorSource',u.mirrorSource,t)
+  sync(r,v,151,'mirrorUntil',u.mirrorUntil,t);sync(r,v,152,'mirrorRate',u.mirrorRate,t)
+  for(let i=0;i<extraTimers.length;i++)sync(r,v,153+i,extraTimers[i],u[extraTimers[i]],t)
+}
+
+function syncNeutral(r,v,u,t){
+  syncShared(r,v,u,t)
+  sync(r,v,23,'next',u.next,t);sync(r,v,24,'dark',u.dark,t);sync(r,v,25,'departedAt',u.departedAt,t)
+  sync(r,v,26,'pitIndex',u.pitIndex,t);sync(r,v,27,'spellAt',u.spellAt,t)
+}
+
+function syncTroop(r,v,u,t){
+  syncShared(r,v,u,t)
+  sync(r,v,23,'next',u.next,t);sync(r,v,24,'speed',u.speed,t)
+}
+
+function syncStructure(r,v,u,t){
+  sync(r,v,0,'max',u.max,t);sync(r,v,1,'shield',u.shield,t);sync(r,v,2,'shieldAt',u.shieldAt,t)
+  sync(r,v,3,'shieldLostAt',u.shieldLostAt,t);sync(r,v,4,'destroyedAt',u.destroyedAt,t);sync(r,v,5,'plates',u.plates,t)
+  sync(r,v,6,'attackAt',u.attackAt,t);sync(r,v,7,'life',u.life,t);sync(r,v,8,'stun',u.stun,t)
+  sync(r,v,9,'next',u.next,t);sync(r,v,10,'focusAt',u.focusAt,t);sync(r,v,11,'chain',u.chain,t)
+}
+
 function watchUnit(record,u,t,due,cache,heroes){
   if(u.shadowVanguard){
     const flying=!!u.flight
@@ -130,7 +217,13 @@ function watchUnit(record,u,t,due,cache,heroes){
   }
   // A cancelled draw can end between position samples. Store just the
   // bow state so seeking never retains a live shot or its target graph.
-  if(u.skin==='archer0'||u.skin==='archer1')channel(record,'drawingArrow',!!u.windup,t)
+  if(u.skin==='archer0'||u.skin==='archer1'){
+    const drawing=!!u.windup
+    if(drawing!==cache.drawingArrow){
+      cache.drawingArrow=drawing
+      channel(record,'drawingArrow',drawing,t)
+    }
+  }
   const changed=cache.interrupted!==u.interrupted||cache.alive!==!!u.hp||cache.moving!==u.moving||cache.life!==u.life||
     cache.action!==u.action||cache.attackAt!==u.attackAt||cache.busy!==u.busy
   if(changed||due||u.chargingAt!=null){
@@ -152,7 +245,11 @@ function watchUnit(record,u,t,due,cache,heroes){
   }
   if(u.hero&&(due||changed||u.hp<cache.hp||u.hp-cache.hp>=1)){
     cache.hp=u.hp
-    channel(record,'mana',Math.ceil(u.mana),t)
+    const mana=Math.ceil(u.mana)
+    if(mana!==cache.displayMana){
+      cache.displayMana=mana
+      channel(record,'mana',mana,t)
+    }
   }
   const hit=lastImpact(u)
   if(hit!==cache.hit){
@@ -163,16 +260,9 @@ function watchUnit(record,u,t,due,cache,heroes){
     cache.bomb=u.bomb
     channel(record,'bomb',u.bomb?{until:u.bomb.until,color:u.bomb.color,radius:u.bomb.radius,team:u.bomb.owner?.team}:null,t)
   }
-  const {keys,values}=cache
-  if(!u.hero&&!u.boss&&keys!==structureKeys&&!changed&&!due)return
-  // Most channels hold their value for hundreds of ticks. Compare against
-  // the previous sample before looking up a variable-length history.
-  for(let i=0;i<keys.length;i++){
-    const key=keys[i],value=u[key]
-    if(Object.is(values[i],value))continue
-    values[i]=value
-    channel(record,key,value,t)
-  }
+  const {syncKeys,values}=cache
+  if(!u.hero&&!u.boss&&syncKeys!==syncStructure&&!changed&&!due)return
+  syncKeys(record,values,u,t)
   if(cache.defeat!==u.defeat){
     cache.defeat=u.defeat
     channel(record,'defeat',u.defeat?{...snapshot(u.defeat),sight:deathSight(u.defeat),visible:true}:null,t)
@@ -254,8 +344,11 @@ function watchUnit(record,u,t,due,cache,heroes){
   }
 }
 
+const syncer=kind=>kind==='hero'?syncHero:kind==='minion'?syncTroop:
+  kind==='tower'||kind==='base'?syncStructure:syncNeutral
+
 export function fieldRecorder(match){
-  const actors=[],units=new WeakMap(),events=[],order=new WeakMap(),seen=new Map(),shots=[],flying=new Map()
+  const actors=[],units=new Map(),events=[],order=new Map(),seen=new Map(),shots=[],flying=new Map()
   const sight=frameSight(match),vision=visionRecorder(match,channel,sight)
   const spells=spellRecorder(units)
   const pickups=coinRecorder(),dew=dewRecorder(match)
@@ -263,7 +356,8 @@ export function fieldRecorder(match){
   const shadows=shadowRecorder(),spirits=spiritRecorder()
   const warnings=match.heroes.some(u=>u.hero.id===153&&u.team!==match.player.team)
     ?match.heroes.filter(u=>u.team===match.player.team):[]
-  const active=new Set(),effectsPresent=new Set()
+  const singers=match.heroes.filter(u=>u.hero.id===184)
+  const active=[],effectsPresent=new Set()
   let next=0,frame=0
   function capture(g,force){
     const t=g.time,due=force||t+1e-7>=next
@@ -272,9 +366,19 @@ export function fieldRecorder(match){
     // Stamp existing records instead of rebuilding a set of every unit.
     frame++
     vision.capture(g)
-    const blue=teamHealing(g,0),red=teamHealing(g,1)
-    for(let i=0;i<g.units.length;i++){
-      const u=g.units[i]
+    let hasBlue=false,hasRed=false
+    const heroes=g.heroes
+    for(let i=0;i<heroes.length;i++){
+      const h=heroes[i]
+      if(h.hp&&(h.link||h.hero.id===184&&(h.songEnd>t||h.tuneEnd>t))){
+        if(h.team)hasRed=true;else hasBlue=true
+      }
+    }
+    const blue=hasBlue?teamHealing(g,0):undefined,red=hasRed?teamHealing(g,1):undefined
+    const list=g.units
+    let kept=0
+    for(let i=0;i<list.length;i++){
+      const u=list[i]
       let cache=units.get(u)
       if(!cache){
         const record={kind:u.kind,team:u.team,changes:{},times:[],points:[]}
@@ -291,30 +395,62 @@ export function fieldRecorder(match){
           else if(u.kind==='golem'||u.kind==='wild')record.mapKind=u.kind
         }
         const id=actors.push(record)-1
-        cache={record,id,keys:properties(u.kind),values:[]}
-        active.add(cache)
+        cache={
+          record,id,syncKeys:syncer(u.kind),values:[],frame:0,
+          sight:undefined,spotted:null,before:null,travel:false,flying:false,
+          slowKind:undefined,drawingArrow:undefined,interrupted:undefined,
+          alive:undefined,moving:undefined,life:undefined,action:undefined,
+          attackAt:undefined,busy:undefined,displayHP:undefined,hp:undefined,
+          displayMana:undefined,hit:undefined,bomb:undefined,defeat:undefined,
+          stride:undefined,rescuer:undefined,rallyHit:undefined,starPulse:undefined,
+          link:undefined,linkLeft:undefined,holyMark:undefined,volley:undefined,
+          loss:undefined,defenseItems:undefined,master:undefined,cloudStep:undefined,
+          yingCast:undefined,swing:undefined,step:undefined,fired:undefined,
+          landed:undefined,cast:undefined,castStep:undefined,castYaw:undefined,
+          impact:undefined,pulse:undefined,dagger:undefined,triggered:undefined,
+          mark:undefined,marks:undefined,flux:undefined,fluxDamage:undefined,
+          smite:undefined,threat:undefined,attribute:undefined,attributeLife:undefined,
+          cover:undefined,bloodline:undefined,pending:undefined,shielded:undefined,
+          protection:undefined,badge:undefined,experience:undefined,warning:undefined,
+          focus:undefined,recipient:undefined,vaultHit:undefined
+        }
+        active.push(cache)
         units.set(u,cache)
       }
-      if(u.kind!=='minion'||u.hp)cache.frame=frame
+      if(u.kind!=='minion'||u.hp){
+        if(cache.frame!==frame){cache.frame=frame;kept++}
+      }
       const changedSight=vision.actor(g,u,cache)
       // Jumping to the last sighting must land on the final visible pose.
       if(changedSight&&cache.before?.alive&&cache.record.times.at(-1)<cache.before.t)
         motion(cache.record,cache.before,cache.before.t)
-      watchUnit(cache.record,u,t,due||changedSight,cache,g.heroes)
+      watchUnit(cache.record,u,t,due||changedSight,cache,heroes)
       watchBar(g,u,cache,channel,sight,(u.team?red:blue)?.get(u))
     }
     // The replay camera sees both teams. Preserve the warning each ally
     // actually received, including brief reveals between motion samples.
-    for(const u of warnings){
-      const cache=units.get(u),level=shadowThreat(g,u)
+    for(let i=0;i<warnings.length;i++){
+      const u=warnings[i],cache=units.get(u),level=shadowThreat(g,u)
       if(level===(cache.warning?.level??0))continue
       cache.warning=level?{level,at:t}:null
       channel(cache.record,'replayShadowWarning',cache.warning,t)
     }
     // A newly spawned minion may appear after its attacker in the unit list.
-    for(const d of g.defenses)channel(units.get(d).record,'focus',units.get(d.focus)?.id??null,t)
-    for(const u of g.heroes)if(u.hero.id===184)
-      channel(units.get(u).record,'recipient',units.get(u.recipient)?.id??null,t)
+    const defenses=g.defenses
+    for(let i=0;i<defenses.length;i++){
+      const d=defenses[i],dc=units.get(d),focus=d.focus||null
+      if(dc.focus!==focus){
+        dc.focus=focus
+        channel(dc.record,'focus',focus?units.get(focus)?.id??null:null,t)
+      }
+    }
+    for(let i=0;i<singers.length;i++){
+      const u=singers[i],uc=units.get(u),rec=u.recipient||null
+      if(uc.recipient!==rec){
+        uc.recipient=rec
+        channel(uc.record,'recipient',rec?units.get(rec)?.id??null:null,t)
+      }
+    }
     spells.capture(g)
     pickups.capture(g)
     dew.capture(g)
@@ -322,81 +458,98 @@ export function fieldRecorder(match){
     shadows.capture(g)
     spirits.capture(g)
     // Minions can die and leave the unit list within one tick.
-    for(const cache of active)if(cache.frame!==frame){
-      cache.record.end=t
-      active.delete(cache)
+    if(kept<active.length){
+      let n=0
+      for(let i=0;i<active.length;i++){
+        const cache=active[i]
+        if(cache.frame!==frame)cache.record.end=t
+        else active[n++]=cache
+      }
+      active.length=n
     }
-    effectsPresent.clear()
-    for(const f of g.fx){
-      if(!effects.has(f.kind))continue
-      effectsPresent.add(f)
-      const last=seen.get(f)
-      // A moving wave follows its source only until first contact,
-      // interruption or landing. Freeze the detached tail at that point.
-      const u=f.dasher
-      const follows=u&&(u.sweepDash?.wave===f||u.star?.wave===f||u.chargeDash?.wave===f)
-      // Xiao Qiao turns the existing warning into a longer vortex on hit.
-      if(last&&last.start===f.start&&last.duration===f.duration&&last.active===f.active&&
-        last.pulse===f.pulse&&last.scan===f.scan&&(f.kind==='impact'||last.p.x===f.p.x&&last.p.y===f.p.y)&&
-        last.text===f.text&&last.follows===follows&&(follows||last.end.x===f.end.x&&last.end.y===f.end.y))continue
-      if(last)last.until=t
-      const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
-        at:t,until:f.start+f.duration}
-      // Preserve the original drawing order when a moving trail detaches
-      // after a second effect has already appeared on top of it.
-      if(last)event.order=order.get(f)
-      else order.set(f,events.length)
-      if(f.strafe)event.strafe=snapshot(f.strafe)
-      if(f.vaultTrail)event.vaultTrail=f.vaultTrail.map(snapshot)
-      if(f.mapHit)event.mapHit=snapshot(f.mapHit)
-      if(f.sweep)event.sweep=snapshot(f.sweep)
-      if(f.shape)event.shape=snapshot(f.shape)
-      if(u){
-        event.dasherId=units.get(u)?.id
-        event.follows=follows
+    if(g.fx.length||seen.size){
+      effectsPresent.clear()
+      for(let i=0;i<g.fx.length;i++){
+        const f=g.fx[i]
+        if(!effects.has(f.kind))continue
+        effectsPresent.add(f)
+        const last=seen.get(f)
+        // A moving wave follows its source only until first contact,
+        // interruption or landing. Freeze the detached tail at that point.
+        const u=f.dasher
+        const follows=u&&(u.sweepDash?.wave===f||u.star?.wave===f||u.chargeDash?.wave===f)
+        // Xiao Qiao turns the existing warning into a longer vortex on hit.
+        if(last&&last.start===f.start&&last.duration===f.duration&&last.active===f.active&&
+          last.pulse===f.pulse&&last.scan===f.scan&&(f.kind==='impact'||last.p.x===f.p.x&&last.p.y===f.p.y)&&
+          last.text===f.text&&last.follows===follows&&(follows||last.end.x===f.end.x&&last.end.y===f.end.y))continue
+        if(last)last.until=t
+        const event={...snapshot(f),p:{x:f.p.x,y:f.p.y},end:{x:f.end.x,y:f.end.y},
+          at:t,until:f.start+f.duration}
+        // Preserve the original drawing order when a moving trail detaches
+        // after a second effect has already appeared on top of it.
+        if(last)event.order=order.get(f)
+        else order.set(f,events.length)
+        if(f.strafe)event.strafe=snapshot(f.strafe)
+        if(f.vaultTrail)event.vaultTrail=f.vaultTrail.map(snapshot)
+        if(f.mapHit)event.mapHit=snapshot(f.mapHit)
+        if(f.sweep)event.sweep=snapshot(f.sweep)
+        if(f.shape)event.shape=snapshot(f.shape)
+        if(u){
+          event.dasherId=units.get(u)?.id
+          event.follows=follows
+        }
+        if(f.owner)event.ownerId=units.get(f.owner)?.id
+        if(f.kind==='winter'){
+          event.casterId=units.get(f.caster)?.id
+          if(event.casterId==null)continue
+          event.impacts=(f.impacts||[]).map(({unit,x,y,scan,blocked})=>({id:units.get(unit)?.id,x,y,scan,blocked}))
+            .filter(p=>p.id!=null)
+        }
+        if(f.kind==='meteor'||f.kind==='healing'){
+          event.targetId=units.get(f.target)?.id
+          if(event.targetId==null)continue
+          if(f.kind==='healing')event.channelUntil=f.until
+        }
+        events.push(event)
+        if(event.portalArrival)portals.arrivals.push(event)
+        seen.set(f,event)
       }
-      if(f.owner)event.ownerId=units.get(f.owner)?.id
-      if(f.kind==='winter'){
-        event.casterId=units.get(f.caster)?.id
-        if(event.casterId==null)continue
-        event.impacts=(f.impacts||[]).map(({unit,x,y,scan,blocked})=>({id:units.get(unit)?.id,x,y,scan,blocked}))
-          .filter(p=>p.id!=null)
+      if(seen.size)for(const [f,event] of seen)if(!effectsPresent.has(f)){
+        event.until=Math.min(event.until,t)
+        seen.delete(f)
+        order.delete(f)
       }
-      if(f.kind==='meteor'||f.kind==='healing'){
-        event.targetId=units.get(f.target)?.id
-        if(event.targetId==null)continue
-        if(f.kind==='healing')event.channelUntil=f.until
-      }
-      events.push(event)
-      if(event.portalArrival)portals.arrivals.push(event)
-      seen.set(f,event)
-    }
-    for(const [f,event] of seen)if(!effectsPresent.has(f)){
-      event.until=Math.min(event.until,t)
-      seen.delete(f)
     }
     // Save released projectiles at combat tick frequency. An attack that
     // was interrupted before its release must never appear in playback.
-    for(const s of g.shots){
-      if(s.done||s.launch||s.meleeAt!=null||s.u.windup===s)continue
-      let path=flying.get(s)
-      if(!path){
-        const from=units.get(s.u)?.id,to=units.get(s.v)?.id
-        if(from==null||to==null)continue
-        path={from,to,at:t,props:snapshot(s),points:[]}
-        shots.push(path)
-        flying.set(s,path)
+    if(g.shots.length||flying.size){
+      for(let i=0;i<g.shots.length;i++){
+        const s=g.shots[i]
+        if(s.done||s.launch||s.meleeAt!=null||s.u.windup===s)continue
+        let path=flying.get(s)
+        if(!path){
+          const from=units.get(s.u)?.id,to=units.get(s.v)?.id
+          if(from==null||to==null)continue
+          path={from,to,at:t,props:snapshot(s),points:[]}
+          shots.push(path)
+          flying.set(s,path)
+        }
+        const p=path.points
+        if(p.at(-5)===t)p.length-=5
+        p.push(t,s.x,s.y,s.height??1.4,s.travel??0)
       }
-      const p=path.points
-      if(p.at(-5)===t)p.length-=5
-      p.push(t,s.x,s.y,s.height??1.4,s.travel??0)
-    }
-    for(const [s,path] of flying)if(path.points.at(-5)!==t){
-      path.until=t
-      flying.delete(s)
+      if(flying.size)for(const [s,path] of flying)if(path.points.at(-5)!==t){
+        path.until=t
+        flying.delete(s)
+      }
     }
   }
   function finish(){
+    units.clear()
+    order.clear()
+    seen.clear()
+    flying.clear()
+    active.length=0
     for(const a of actors){
       a.times=Float64Array.from(a.times)
       a.points=Int32Array.from(a.points)

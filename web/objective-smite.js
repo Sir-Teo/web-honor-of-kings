@@ -37,14 +37,23 @@ export function smiteResponse(g,u){
 export function objectiveSmite(g,b,readyOnly=false){
   if(g.replay||g.winner!==null||!b.hp||b.returning||!readyOnly&&g.concealed(b,g.player.team))return null
   let best=null
+  const t=g.time,radius=commonSkills.smite.radius
   for(const u of g.heroes){
     if(u.team!==g.player.team||u.common!=='smite')continue
+    if(readyOnly){
+      if(!u.hp||u.recall||u.teleport||g.portal.channel?.u===u||secondsLeft(u.commonReady,t))continue
+      const distance=dist(u,b)
+      if(distance>radius||!canUseCommon(g,u))continue
+      const hit=smitePreview(g,u,{smiteUnit:b})
+      if(!hit)continue
+      if(best&&(best.rank<0||hit.damage<=best.damage))continue
+      best={u,status:hit.lethal?'Lethal':'In range',distance,rank:0,damage:Math.floor(hit.damage),lethal:!!hit.lethal}
+      continue
+    }
     const state=readiness(g,u)
     const distance=dist(u,b)
-    const near=distance<=commonSkills.smite.radius
-    if(readyOnly&&(state||!near))continue
+    const near=distance<=radius
     const hit=!state&&near&&smitePreview(g,u,{smiteUnit:b})
-    if(!hit&&readyOnly)continue
     const status=hit?(hit.lethal?'Lethal':'In range'):state||(near?'Blocked':'Out of range')
     const rank=hit?0:!state?1:u.hp?2:3
     if(best&&(rank>best.rank||rank===best.rank&&(hit?hit.damage<=best.damage:distance>=best.distance)))continue

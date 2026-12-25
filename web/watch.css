@@ -22,7 +22,9 @@
  background:#07172c;font-size:clamp(13px,2.1dvh,18px);isolation:isolate
 }
 .watchMatch [hidden]{display:none!important}
-.watchMatch [data-layer]:not([data-layer=mini]){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.watchMatch [data-layer]:not([data-layer=mini]):not([data-layer=overlay]){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.watchMatch [data-layer=overlay]{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;cursor:grab}
+.watchMatch [data-layer=overlay].panning{cursor:grabbing}
 .watchMatch [data-layer=mini]{position:absolute;left:env(safe-area-inset-left);top:env(safe-area-inset-top);
  width:var(--map);height:var(--map);z-index:2;cursor:crosshair;box-shadow:0 0 0 1px #eedba888,0 1px 9px #0008;touch-action:none}
 .watchHUD{position:absolute;inset:var(--safe-insets);pointer-events:none;background:linear-gradient(#04122775,transparent 15%,transparent 82%,#04122778)}
@@ -104,10 +106,10 @@
  .watchDeck{flex-direction:row}
  .watchScore{min-height:33px}
 }
-@media(orientation:landscape) and (max-width:610px){
+@media(orientation:landscape) and (max-width:675px){
  .watchAuto img{display:none}
  .watchTeam{--size:32px}
- .watchActions button{min-width:2.8em;padding:.15em .35em}
+ .watchActions button{min-width:2.8em;padding:.15em .45em}
  .watchFocus>span:first-child{min-width:6.5em}
  .watchSkills i{width:26px}
  .watchDeck{font-size:12px}

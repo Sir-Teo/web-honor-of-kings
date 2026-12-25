@@ -637,7 +637,12 @@ function entersShot(p,{shot,shape,first}){
 }
 
 export function evadeProjectile(g,u,dt){
-  const caster=g.heroes.find(h=>h.fan?.x!=null&&h.team!==u.team)
+  let caster
+  const heroes=g.heroes
+  for(let i=0;i<heroes.length;i++){
+    const h=heroes[i]
+    if(h.fan?.x!=null&&h.team!==u.team){caster=h;break}
+  }
   if(!caster&&!g.feathers.length&&!g.sunArrows.length&&!g.rockets.length&&!g.oakBolts.length&&!g.daggers.length&&
     !g.fireballs.length&&!g.notes.length&&!g.timeShots.length&&!g.dajiShots.length)return false
   let danger,hold=false

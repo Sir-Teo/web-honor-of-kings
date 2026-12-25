@@ -204,7 +204,13 @@ export async function healthBars(game,reduced){
   }
   let healing
   function clearBars(){
-    healing=teamHealing(game,game.player.team)
+    const t=game.time,team=game.player.team,heroes=game.heroes
+    let active=false
+    for(let i=0;i<heroes.length;i++){
+      const h=heroes[i]
+      if(h.team===team&&h.hp&&(h.link||h.hero.id===184&&(h.songEnd>t||h.tuneEnd>t))){active=true;break}
+    }
+    healing=active?teamHealing(game,team):undefined
     lanePreviews.clear()
     targets.length=0
     return healing

@@ -5,11 +5,16 @@ import {rangedShot,boltDelay} from './ranged.js'
 import {dist} from './kits.js'
 
 export function pursuit(g,u,v){
-  const ahead=g.heroes.some(e=>{
-    if(e.team===u.team||!e.hp||dist(u,e)>12||g.concealed(e,u.team))return false
-    return (e.x-u.x)*v.x+(e.y-u.y)*v.y>dist(u,e)*.5
-  })
-  return ahead?1+chaseBonus(u):1
+  const heroes=g.heroes
+  for(let i=0;i<heroes.length;i++){
+    const e=heroes[i]
+    if(e.team===u.team||!e.hp)continue
+    const dx=e.x-u.x,dy=e.y-u.y
+    const d2=dx*dx+dy*dy
+    if(d2>144||g.concealed(e,u.team))continue
+    if(dx*v.x+dy*v.y>Math.sqrt(d2)*.5)return 1+chaseBonus(u)
+  }
+  return 1
 }
 
 const slows=['smiteSlow','scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
@@ -26,7 +31,11 @@ export function slowFromCamp(m,v,t){
 }
 
 // Sprint, cleanses and passives must all recognize the same active slows.
-export const slowed=(u,t)=>campPenalty(u,t)>0||slows.some(key=>u[key]>t)
+export const slowed=(u,t)=>u.campSlow>t+1e-8||u.smiteSlow>t||u.scarSlow>t||u.impactSlow>t||u.maimSlow>t||
+  u.freezeSlow>t||u.cinderSlow>t||u.dianSlow>t||u.brandSlow>t||u.daggerSlow>t||u.mechSlow>t||u.hammerSlow>t||
+  u.lapseSlow>t||u.timeSlow>t||u.coldUntil>t||u.shockUntil>t||u.bombSlow>t||u.grenadeSlow>t||u.mirrorUntil>t||
+  u.vaultSlow>t||u.dryadSlow>t||u.slamSlow>t||u.slow>t||u.frostEnd>t||u.halberdSlow>t||u.chill>t||
+  u.featherSlow>t||u.siegeSlow>t||u.sunSlow>t
 export function clearSlows(u,t=Infinity){
   let active=Number(campPenalty(u,t)>0)
   if(u.campSlow)u.campSlow=u.campStacks=0

@@ -27,23 +27,43 @@ function cast(depth,width,height,points,mesh,left,top){
   const {start,count}=geometry.drawRange,indices=geometry.index.array
   const end=Math.min(start+count,indices.length)
   for(let n=start;n+2<end;n+=3){
-    const a=3*indices[n],b=3*indices[n+1],c=3*indices[n+2]
+    const ia=indices[n],ib=indices[n+1],ic=indices[n+2]
+    const a=3*ia,b=3*ib,c=3*ic
     const x=points[a]-left,y=points[a+1]-top,h=points[a+2]
     const bx=points[b]-left,by=points[b+1]-top,cx=points[c]-left,cy=points[c+1]-top
-    const x0=Math.max(0,Math.ceil(Math.min(x,bx,cx))),x1=Math.min(width-1,Math.floor(Math.max(x,bx,cx)))
-    const y0=Math.max(0,Math.ceil(Math.min(y,by,cy))),y1=Math.min(height-1,Math.floor(Math.max(y,by,cy)))
+    const minX=x<bx?(x<cx?x:cx):(bx<cx?bx:cx)
+    const maxX=x>bx?(x>cx?x:cx):(bx>cx?bx:cx)
+    const minY=y<by?(y<cy?y:cy):(by<cy?by:cy)
+    const maxY=y>by?(y>cy?y:cy):(by>cy?by:cy)
+    const x0=minX>0?Math.ceil(minX):0,x1=maxX<width-1?Math.floor(maxX):width-1
+    const y0=minY>0?Math.ceil(minY):0,y1=maxY<height-1?Math.floor(maxY):height-1
     if(x0>x1||y0>y1)continue
     const det=(bx-x)*(cy-y)-(by-y)*(cx-x)
-    if(Math.abs(det)<1e-5)continue
-    const du=(cy-y)/det,dv=(y-by)/det
+    if(det>-1e-5&&det<1e-5)continue
+    const invDet=1/det
+    const du=(cy-y)*invDet,dv=(y-by)*invDet
+    const duy=-(cx-x)*invDet,dvy=(bx-x)*invDet
     const dh=points[b+2]-h,dk=points[c+2]-h
-    for(let row=y0;row<=y1;row++){
-      let u=(x0-x)*du-(row-y)*(cx-x)/det
-      let v=(x0-x)*dv+(row-y)*(bx-x)/det
-      for(let col=x0,i=row*width+x0;col<=x1;col++,i++,u+=du,v+=dv){
-        if(u<0||v<0||u+v>1)continue
-        if(cutout&&!cutout(indices[n],indices[n+1],indices[n+2],u,v))continue
-        depth[i]=Math.max(depth[i],h+u*dh+v*dk)
+    let uRow=(x0-x)*du+(y0-y)*duy
+    let vRow=(x0-x)*dv+(y0-y)*dvy
+    if(cutout){
+      for(let row=y0,base=y0*width+x0;row<=y1;row++,base+=width,uRow+=duy,vRow+=dvy){
+        let u=uRow,v=vRow
+        for(let col=x0,i=base;col<=x1;col++,i++,u+=du,v+=dv){
+          if(u<0||v<0||u+v>1)continue
+          if(!cutout(ia,ib,ic,u,v))continue
+          const z=h+u*dh+v*dk
+          if(z>depth[i])depth[i]=z
+        }
+      }
+    }else{
+      for(let row=y0,base=y0*width+x0;row<=y1;row++,base+=width,uRow+=duy,vRow+=dvy){
+        let u=uRow,v=vRow
+        for(let col=x0,i=base;col<=x1;col++,i++,u+=du,v+=dv){
+          if(u<0||v<0||u+v>1)continue
+          const z=h+u*dh+v*dk
+          if(z>depth[i])depth[i]=z
+        }
       }
     }
   }
@@ -112,7 +132,7 @@ export function battleShadow(heights){
       const canvas=layer?.canvas??document.createElement('canvas')
       canvas.dataset.actor='shadows'
       canvas.width=w;canvas.height=h
-      const context=canvas.getContext('2d')
+      const context=canvas.getContext('2d',{willReadFrequently:true})
       const image=context.createImageData(w,h)
       const words=new Uint32Array(image.data.buffer).fill(clearPixel)
       // Each view owns its row stride and clipped footprints.
@@ -140,8 +160,8 @@ export function battleShadow(heights){
         yMin=Math.min(yMin,startY+dy);yMax=Math.max(yMax,endY+dy)
         const offset=4*(dy*w+dx)+3
         for(let j=0;j<count;j++){
-          const value=data[j],pixel=(value>>>8)*4+offset
-          pixels[pixel]=Math.max(pixels[pixel],value&255)
+          const value=data[j],pixel=(value>>>8)*4+offset,a=value&255
+          if(a>pixels[pixel])pixels[pixel]=a
         }
         active=true
         return
@@ -162,8 +182,8 @@ export function battleShadow(heights){
       const first=(x0+startX)>>4,last=(x0+endX-1)>>4
       for(let row=(y0+startY)>>4;row<=((y0+endY-1)>>4);row++){
         for(let i=row*columns+first;i<=row*columns+last;i++){
-          min=Math.min(min,low[i])
-          max=Math.max(max,highs[i])
+          if(low[i]<min)min=low[i]
+          if(highs[i]>max)max=highs[i]
         }
       }
       if(!max)return
@@ -174,8 +194,8 @@ export function battleShadow(heights){
     startY=Math.max(startY,Math.floor(top-across*ceiling))
     endY=Math.min(endY,Math.ceil(top+height-across*floor))
     if(startX>=endX||startY>=endY)return
-    xMin=Math.min(xMin,startX);xMax=Math.max(xMax,endX)
-    yMin=Math.min(yMin,startY);yMax=Math.max(yMax,endY)
+    if(startX<xMin)xMin=startX;if(endX>xMax)xMax=endX
+    if(startY<yMin)yMin=startY;if(endY>yMax)yMax=endY
     const size=(endX-startX)*(endY-startY)
     // Store the nonzero samples only. Keep a reusable upper bound on
     // capacity so a changing pose doesn't allocate on every draw.
@@ -186,28 +206,36 @@ export function battleShadow(heights){
     cached.x0=x0;cached.y0=y0;cached.whole=whole
     cached.startX=startX;cached.startY=startY;cached.endX=endX;cached.endY=endY
     let count=0
+    const invPrecision=1/precision,sxd=sx*density,acd=across*density
+    const w1=width-1,h1=height-1
+    let prevSample=-1,below=0,uOff=0,vOff=0
     for(let row=startY;row<endY;row++){
-      const index=(y0+row)*edge+x0
+      const index=(y0+row)*edge+x0,rowBase=row*w
       for(let col=startX;col<endX;col++){
         const sample=heights?heights[index+col]:zero-1
         if(!sample||sample===255)continue
-        const ground=(sample-zero)/precision
-        const below=ground-y+.016
+        if(sample!==prevSample){
+          prevSample=sample
+          const ground=(sample-zero)*invPrecision
+          below=ground-y+.016
+          uOff=-left-sxd*ground
+          vOff=-top+acd*ground
+        }
         if(below>=high)continue
-        const u=col-left-sx*ground*density,v=row-top+across*ground*density
-        if(u<0||v<0||u>=width-1||v>=height-1)continue
-        const a=Math.floor(u),b=Math.floor(v),i=b*width+a
+        const u=col+uOff,v=row+vOff
+        if(u<0||v<0||u>=w1||v>=h1)continue
+        const a=u|0,b=v|0,i=b*width+a
         const du=u-a,dv=v-b
         const near=(depth[i]>below?1-du:0)+(depth[i+1]>below?du:0)
         const far=(depth[i+width]>below?1-du:0)+(depth[i+width+1]>below?du:0)
-        const amount=Math.round(opacity*(near+(far-near)*dv))
+        const amount=(opacity*(near+(far-near)*dv)+.5)|0
         if(!amount)continue
-        const dst=row*w+col
+        const dst=rowBase+col
         // The 1344 × 1344 terrain fits in 21 bits, leaving a byte
         // for this actor's opacity before merging overlapping shadows.
         data[count++]=(dst<<8)|amount
-        const pixel=dst*4+3
-        pixels[pixel]=Math.max(pixels[pixel],amount)
+        const pixel=(dst<<2)+3
+        if(amount>pixels[pixel])pixels[pixel]=amount
         active=true
       }
     }
@@ -224,9 +252,12 @@ export function battleShadow(heights){
     layer.left=xMin;layer.right=xMax;layer.top=yMin;layer.bottom=yMax
     words.fill(clearPixel,yMin*w,yMax*w)
     const [x,y]=screen({x:x0/density-margin,y:y0/density-margin},0)
+    const sx0=xMin>0?xMin-1:0,sy0=yMin>0?yMin-1:0
+    const sw=Math.min(w,xMax+1)-sx0,sh=Math.min(h,yMax+1)-sy0
+    const px=scale/density,py=scale*aspect/density
     ctx.save()
     ctx.globalCompositeOperation='multiply'
-    ctx.drawImage(canvas,x,y,w*scale/density,h*scale*aspect/density)
+    ctx.drawImage(canvas,sx0,sy0,sw,sh,x+sx0*px,y+sy0*py,sw*px,sh*py)
     ctx.restore()
   }
   return {begin,add,draw}

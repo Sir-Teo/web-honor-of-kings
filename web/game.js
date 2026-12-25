@@ -121,7 +121,7 @@ import {recordDefeat} from './announcements.js'
 import {advanceNimbus,endRecall,rideNimbus,nimbusTime,nimbusDelay,advanceLeap,advanceStaff,blockSkill,castWukong,staffAttack,staffReach} from './wukong.js'
 import {vaultTarget,castYu,advanceYu} from './consort-yu.js'
 import {rememberVault} from './vault-shot.js'
-import {pursuit,chaseBonus,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
+import {pursuit,chaseBonus,slowed,clearSlows,campPenalty,slowFromCamp,dryadAttack,dryadHit} from './traits.js'
 import {advanceLianPo,castLianPo,heavyStrike,heavyImpact,spiritRecovery,spiritReduction,gainSpirit} from './lian-po.js'
 import {chargeReach,chargeStrike,advanceCharge,chargeImpact,markedHit,markedSpeed,holyVanguard,excaliburTarget,advanceExcalibur,castArthur} from './arthur.js'
 import {expireBarrage,resetBarrage} from './luban-chain.js'
@@ -189,6 +189,7 @@ function makeUnit(team,kind,p,hp,atk,range){
 // Soldiers, monsters and heroes can all be slowed. Preserve the order
 // of the multipliers, including the strongest of each shared group.
 function movementPenalty(u,t){
+  if(!slowed(u,t))return 1
   const ordnance=Math.max(u.grenadeSlow>t?u.grenadeRate:0,u.bombSlow>t?u.bombRate:0)
   return (u.smiteSlow>t?.7:1)*(u.scarSlow>t?1-u.scarRate:1)*(u.impactSlow>t?1-u.impactRate:1)*
     (u.maimSlow>t?1-u.maimRate:1)*(u.freezeSlow>t?1-u.freezeRate:1)*(1-armorSlow(u,t))*(u.cinderSlow>t?1-u.cinderRate:1)*(u.dianSlow>t?1-u.dianRate:1)*
@@ -221,6 +222,7 @@ export class Match{
     this.springs=[springGuard(0),springGuard(1)]
     this.laneTargets=[[],[]]
     this.defenseTargets=[[],[]]
+    this.teamLiving=[[],[]]
     this.laneCount=-1
     this.warnings=[]
     this.pulseFields=[]
@@ -405,11 +407,16 @@ export class Match{
   prepareLaneTargets(){
     const [blue,red]=this.laneTargets
     const [blueDefense,redDefense]=this.defenseTargets
-    let kept=0,b=0,r=0,bd=0,rd=0
+    const [blueLive,redLive]=this.teamLiving
+    let kept=0,b=0,r=0,bd=0,rd=0,bl=0,rl=0
     for(const v of this.units){
       if(v.kind==='minion'&&!alive(v))continue
       if(this.units[kept]!==v)this.units[kept]=v
       kept++
+      if(v.hero||v.hp>0){
+        if(v.team===0)blueLive[bl++]=v
+        else if(v.team===1)redLive[rl++]=v
+      }
       if(v.buff)continue
       if(v.team!==0)blue[b++]=v
       if(v.team!==1)red[r++]=v
@@ -424,6 +431,8 @@ export class Match{
     red.length=r
     blueDefense.length=bd
     redDefense.length=rd
+    blueLive.length=bl
+    redLive.length=rl
   }
   laneEnemies(team,lists=this.laneTargets){
     // A summoned Vanguard can join during the step. Fall back to the
@@ -1893,20 +1902,21 @@ export class Match{
   walkSpeed(u,v=u.face,t=this.time,homeSpeed=fountainSpeed(u,t)){
     if(!u.hero)return u.speed*movementPenalty(u,t)
     if(u.rising>t)return heroWalkSpeed(u,0,.3,1)
+    const id=u.hero.id
     const slow=movementPenalty(u,t)
-    const haste=sprintSpeed(u,t)
+    const haste=u.sprintUntil>t?sprintSpeed(u,t):0
     const charge=u.chargingAt!=null?(.2+.05*u.ranks[1])*chargeLevel(u,t):0
-    const rush=u.hero.id===153?pursuit(this,u,v)-1+(u.fadeSpeed>t?chaseBonus(u):0):0
+    const rush=id===153?pursuit(this,u,v)-1+(u.fadeSpeed>t?chaseBonus(u):0):0
     const winds=u.winds>t?.16+.04*u.ranks[1]:0
     const monkeySpeed=(u.shroudSpeed>t?.4:0)+(u.leapSpeed>t?.9*(u.leapSpeed-t):0)
-    const rally=rallySpeed(u,t)
-    const flat=timeSpeed(u,t)+wingSpeed(u,t)+windSpeed(u,t)+(u.hero.id===193?kaizerFlatMove(u,t):0)
-    const speed=mechSpeed(u,t)+spinSpeed(u)+rally+monkeySpeed+rush+winds+haste+charge+
-      (u.hero.id===193&&u.brand>t?u.brandRate:0)+(u.stormStrike>t?.05:0)+(markedSpeed(this,u)-1)+
+    const rally=u.rallyUntil>t?rallySpeed(u,t):0
+    const flat=(u.hourglass>t||u.flux?.until>t?timeSpeed(u,t):0)+(id===110?wingSpeed(u,t):0)+windSpeed(u,t)+(id===193?kaizerFlatMove(u,t):0)
+    const speed=(u.overcharge>t?mechSpeed(u,t):0)+(u.hurricane?spinSpeed(u):0)+rally+monkeySpeed+rush+winds+haste+charge+
+      (id===193&&u.brand>t?u.brandRate:0)+(u.stormStrike>t?.05:0)+(markedSpeed(this,u)-1)+
       (u.valiantUntil>t?.3:0)+(u.blazeUntil>t?.02*u.blaze:0)+(u.volley?.end>t?.2:0)
-    const activeSpeed=homeSpeed+reignSpeed(u,t)+(u.smiteSpeed>t?.3:0)+tempestBonus(u,t)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?daybreakSpeed(u.sunpool):0)
-    const boost=speed+activeSpeed+fearless(u,t)+curtainSpeed(u,t)+masterSpeed(u,t)+moonSpeed(u,t)+
-      (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(hymnSpeed(u,t)-1)+
+    const activeSpeed=homeSpeed+(u.reign>t?reignSpeed(u,t):0)+(u.smiteSpeed>t?.3:0)+(u.tempestUntil>t?tempestBonus(u,t):0)+(u.traceUntil>t?.3:0)+(u.dome&&u.skyUntil>t?.3:0)+(u.daybreakUntil>t?daybreakSpeed(u.sunpool):0)
+    const boost=speed+activeSpeed+(u.fearlessUntil>t?fearless(u,t):0)+(u.curtainUntil>t?.15:0)+(u.masterSpeedUntil>t?.12:0)+(u.moonRise>t?moonSpeed(u,t):0)+
+      (u.manaShieldUntil>t?.3:0)+(u.rush>t?.2*(u.rush-t):0)+(u.hymn>t||u.songEnd>t?hymnSpeed(u,t)-1:0)+
       (u.healSpeed>t?.15:0)+(u.breeze>t?breezeSpeed-1:0)
     const penalty=haste?(1+slow)/2:slow
     return heroWalkSpeed(u,flat,boost,penalty)
