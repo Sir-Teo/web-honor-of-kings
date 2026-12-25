@@ -5,6 +5,7 @@ import {apoplexy} from './defensive-actives.js'
 import {restore,shieldTotal} from './kits.js'
 import {basicSound,contact} from './impact-audio.js'
 import {strikeContact} from './contact.js'
+import {controlDuration} from './boots.js'
 import {innateCrit} from './attack-limits.js'
 
 export const weapons=[
@@ -169,7 +170,7 @@ export function weaponHit(g,u,v,roll){
     for(const e of g.enemies(u,radius,v)){
       if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
       if(!(e.indomitable>t||e.boss)){
-        e.scarSlow=t+.5
+        e.scarSlow=t+.5*controlDuration(e,t)
         e.scarRate=.15*(1+progress(u))*(ranged(u)?.5:1)
       }
       g.hurt(u,e,scar,false,false,true,'Frostscar')

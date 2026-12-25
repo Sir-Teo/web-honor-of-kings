@@ -40,7 +40,7 @@ export function startStar(g,u,origin,v,hit,main){
 
 export function interruptStar(u,t){
   const star=u.star
-  if(u.indomitable===star.returnAt)u.indomitable=star.immunity
+  if(u.indomitable===star.returnAt)u.indomitable=Math.max(star.immunity||0,u.purifyUntil||0)
   u.starGuard=t
   if(star.wave)star.wave.duration=0
   if(!open(u.x,u.y))Object.assign(u,star.safe)

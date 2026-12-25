@@ -113,7 +113,7 @@ function movingCast(u,t,flash=false){
 export function canTeleport(g,u){
   const t=g.time
   return g.winner===null&&u.hp>0&&!controlLock(u,t,'teleport')&&!(u.beam>t||movingCast(u,t)||
-    u.teleport||g.portal.channel?.u===u||u.busy>t||u.chargingAt!=null||
+    u.teleport||g.portal.channel?.u===u||u.busy>t||u.chargingAt!=null||u.volley||
     u.mechSpin||u.mechJump||u.claw||u.hurricane||u.hammerDash||u.quake||u.tremor||u.magma||u.rising>t||
     u.leap||u.windup||u.flight||u.nimbus)
 }

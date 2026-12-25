@@ -14,7 +14,7 @@ self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>{
   manifest=readManifest(true)
   e.waitUntil(Promise.all([manifest,self.clients.claim(),
-    fetch(index).then(response=>response.ok&&put(index,response)).catch(()=>{})]))
+    fetch(index,{cache:'no-cache'}).then(response=>response.ok&&put(index,response)).catch(()=>{})]))
 })
 
 const keyFor=(path,hash)=>scope+path+'?v='+hash
@@ -45,13 +45,18 @@ async function readManifest(refresh){
       prune(files).catch(()=>{})
       return files
     }
-  }catch{}
+    return (await saved(listing))?.json().catch(()=>null)
+  }catch{
+    const cached=await (await saved(listing))?.json().catch(()=>null)
+    if(!cached)manifest=null
+    return cached
+  }
   return (await saved(listing))?.json().catch(()=>null)
 }
 
 async function page(e){
   try{
-    const response=await fetch(e.request)
+    const response=await fetch(e.request.url,{cache:'no-cache'})
     if(response.ok)e.waitUntil(put(index,response.clone()))
     return response
   }catch(error){
@@ -69,7 +74,8 @@ async function keep(path,hash,response){
   await put(keyFor(path,hash),new Response(bytes,{headers:type?{'Content-Type':type}:{}}))
 }
 async function asset(e,path){
-  const hash=(await (manifest??=readManifest()))?.[path]
+  const files=await (manifest===undefined?manifest=readManifest(false):manifest===null?manifest=readManifest(true):manifest)
+  const hash=files?.[path]
   if(!hash)return fetch(e.request)
   const copy=await saved(keyFor(path,hash))
   if(copy)return copy

@@ -383,7 +383,8 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
     !(map.minFilter===NearestFilter&&map.magFilter===NearestFilter)&&!repeatX&&!repeatY
   const mip=filterSkin||core&&frame.filterStructures?{}:null
   const additive=fx&&material.blending===AdditiveBlending
-  const tint=effect&&material.color
+  const tinted=!!material.color&&(material.color.r!==1||material.color.g!==1||material.color.b!==1)
+  const tint=(effect||tinted)&&material.color
   const red=tint?Math.sqrt(tint.r):1,green=tint?Math.sqrt(tint.g):1,blue=tint?Math.sqrt(tint.b):1
   const vertex=fx&&material.vertexColors&&geometry.attributes.color
   const particles=vertex&&mesh.userData.particleBatch&&vertex.array
@@ -416,7 +417,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   const edges=(hurt||light||reflection||double)&&hurtWeights(mesh,hurt?.[3],light,reflection,frame.viewMatrix,shell,double)
   const tintRGB=material.unitLight?.cloud||outline.cloud
   const litTint=mip&&light&&!surface&&!plates&&!reflection&&!edges&&[
-    tint.r*tintRGB[0],tint.g*tintRGB[1],tint.b*tintRGB[2]
+    (tint?tint.r:1)*tintRGB[0],(tint?tint.g:1)*tintRGB[1],(tint?tint.b:1)*tintRGB[2]
   ]
   const cloud=light&&!litTint&&cloudTint(tintRGB)
   const spritePass=fx&&map&&uv&&!depthWrite&&!mask&&(!vertex||particles)&&
@@ -429,7 +430,7 @@ export function raster(mesh,points,frame,depth,stride,heights,hull=false){
   // Resolve depth before paying for a reflection or a lit hit flash.
   // Plain diffuse pixels are cheaper to shade in place. Masks, fabric
   // and preview filters also need the immediate pass.
-  const deferred=(reflection?!light:light&&edges)&&!preview&&!fx&&depthTest&&map&&uv&&
+  const deferred=(reflection?!light:light&&edges)&&!preview&&!fx&&!tinted&&depthTest&&map&&uv&&
     !mat&&!repeatX&&!repeatY&&!mip&&!plates&&!double&&!baked&&!surface
   const plainOpaque=!fx&&!hull&&!deferred&&depthTest&&map&&uv&&!mat&&!repeatX&&!repeatY&&
     !mip&&!baked&&!double&&!plates&&!surface&&!reflection&&!edges&&!heights

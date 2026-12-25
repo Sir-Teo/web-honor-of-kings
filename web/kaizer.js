@@ -36,7 +36,7 @@ export function kaizerFlatMove(u,t){
 }
 
 export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
-  const rank=u.ranks[i]-1,t=g.time,bonus=(u.bonus?.attack||0)+armorAttack(u,t)
+  const rank=u.ranks[i]-1,t=g.time,baseBonus=u.bonus?.attack||0,bonus=baseBonus+armorAttack(u,t)
   if(!i){
     u.busy=advanceTime(t,brandRecovery)
     const box=brandBoxes[Number(u.armorUntil>t)]
@@ -104,8 +104,8 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         if(blast&&(hp>e.hp||shield>shieldTotal(e,g.time)||veil>e.veil))contact(g,e,'193-impact')
       }
     }
-    pulse(250+rank*125+.25*bonus,'transform')
-    const burn=50+rank*25+.16*(bonus+armorAttack(u,g.time))
+    pulse(250+rank*125+.25*baseBonus,'transform')
+    const burn=50+rank*25+.16*(baseBonus+armorAttack(u,g.time))
     for(let age=burnInterval;age<=armorDuration;age+=burnInterval)
       g.later(u,transform+age-g.time,()=>pulse(burn))
   })

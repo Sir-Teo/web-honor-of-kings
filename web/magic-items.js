@@ -1,4 +1,5 @@
 import {restore,applyImperil} from './kits.js'
+import {controlDuration} from './boots.js'
 import {maxLevel} from './skill-order.js'
 
 export const magicItems=[
@@ -98,9 +99,11 @@ export function magicHit(g,u,v,cause){
   const life=v.life
   const hit=(target,amount,name)=>g.hurt(u,target,amount,true,false,true,name)
   if(gear.has(1234)&&!u.weapons?.has(1128)&&v.hp){
-    v.freezeCount=v.freezeSlow>t?2:1
-    v.freezeRate=.05*scale(u)*v.freezeCount
-    v.freezeSlow=t+1.5
+    if(!(v.indomitable>t)){
+      v.freezeCount=v.freezeSlow>t?2:1
+      v.freezeRate=.05*scale(u)*v.freezeCount
+      v.freezeSlow=t+1.5*controlDuration(v,t)
+    }
     const amount=frozenBreathDamage(u,t)
     if(amount){
       u.frostbiteReady=t+3

@@ -159,7 +159,7 @@ export function frameAt({times,offsets,data,sites,field},time){
     if(actors&&hp){
       const actor=actors[i],recall=actor.changes?.recall
       if(recall)hero.recall=recall[floor(recall,time,2)+1]>time
-      if(data[q+4])moveMarker(actor,hero,time,times[lo],times[hi])
+      if(hi<times.length)moveMarker(actor,hero,time,times[lo],times[hi])
     }
     heroes.push(hero)
   }

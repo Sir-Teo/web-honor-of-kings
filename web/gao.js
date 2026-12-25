@@ -3,7 +3,7 @@ import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
   strikePoint,strikeRetreat,strikeReach} from './gao-motion.js'
 import {contactField} from './contact-field.js'
-import {castPoint} from './nav.js'
+import {castPoint,open} from './nav.js'
 import {targetable} from './targeting.js'
 import {splitContact} from './double-motion.js'
 import {daggerSpeed} from './projectiles.js'
@@ -160,8 +160,14 @@ export function advanceGao(g,dt){
   for(const u of g.heroes){
     const p=u.strike
     if(!p)continue
+    if(!u.hp||u.stun>g.time){
+      if(!open(u.x,u.y))Object.assign(u,p.safe??p.start)
+      u.strike=null
+      continue
+    }
     const point=strikePoint(p,g.time)
     u.x=point.x;u.y=point.y
+    if(open(u.x,u.y))p.safe={x:u.x,y:u.y}
     if(g.time+1e-8<p.launch)continue
     u.action='Spell3_2'
     sweep(g,p,Math.min(p.left,Math.hypot(u.x-p.x,u.y-p.y)))

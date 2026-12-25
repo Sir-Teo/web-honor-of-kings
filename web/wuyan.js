@@ -104,11 +104,15 @@ export function updateEarth(u,t){
 export function advanceHammer(g,u,dt){
   const t=g.time,dash=u.hammerDash,quake=u.quake,spin=u.hurricane
   if(dash){
-    const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
-    slide(u,dash.dir,dash.duration,elapsed)
-    if(t+1e-8>=dash.end){
-      u.walkFrom=dash.end
+    if(u.stun>t){
       u.hammerDash=null
+    }else{
+      const elapsed=Math.max(0,Math.min(t,dash.end)-(t-dt))
+      slide(u,dash.dir,dash.duration,elapsed)
+      if(t+1e-8>=dash.end){
+        u.walkFrom=dash.end
+        u.hammerDash=null
+      }
     }
   }
   if(quake&&t+1e-8>=quake.end){

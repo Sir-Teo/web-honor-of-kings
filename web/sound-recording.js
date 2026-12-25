@@ -65,12 +65,12 @@ export function soundRecorder(g,sounds=[]){
         moved.add(u)
         voice(u,'firstmove')
       }
-      const active=recalls.get(u)
-      if(active&&active.end!==u.recall){
+      const active=recalls.get(u),recalling=u.recall>g.time&&!u.nimbus
+      if(active&&(!recalling||active.end!==u.recall)){
         active.item.until=Math.min(active.item.until,g.time)
         recalls.delete(u)
       }
-      if(u.recall>g.time&&!recalls.has(u)){
+      if(recalling&&!recalls.has(u)){
         const item=cue(u,'recall','personal')
         item.until=Math.min(item.until,u.recall)
         recalls.set(u,{item,end:u.recall})

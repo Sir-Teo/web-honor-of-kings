@@ -8,7 +8,7 @@ export function waitToVote(g){
 }
 
 function available(g){
-  return !g.practice&&g.winner===null&&!g.vote&&!waitToVote(g)
+  return !g.practice&&!g.botPlayer&&g.winner===null&&!g.vote&&!waitToVote(g)
 }
 
 const allies=g=>g.heroes.filter(u=>u!==g.player&&u.team===g.player.team)

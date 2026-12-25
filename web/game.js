@@ -1103,7 +1103,8 @@ export class Match{
     }
     if(v.buff)this.recordObjective?.(u,v,shotLabel(shot)??cause)
     if(v.monsterStrike)v.monsterStrike=null
-    v.purifyAt=v.purifyUntil=v.indomitable=v.rageUntil=v.guardUntil=v.weakenedUntil=v.intimidatedUntil=v.sprintUntil=0
+    v.purifyAt=v.purifyUntil=v.rageUntil=v.guardUntil=v.weakenedUntil=v.intimidatedUntil=v.sprintUntil=0
+    if(!v.boss)v.indomitable=0
     v.pitSunder=v.pitWeakness=0
     if(v===this.player||v===this.input.lock?.target)this.input.lock=null
     clearDread(v)
@@ -1117,7 +1118,7 @@ export class Match{
     v.excalibur=v.chargeDash=v.sweepDash=null
     v.halberdSlash=v.halberd=v.arena=null;v.enchant=0
     v.oak=v.vault=null;v.vaultSpeed=v.stormStrike=0
-    v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=0
+    v.magma=v.tremor=null;v.ramHits=v.nextBolt=v.winds=v.immune=0
     clearControl(v)
     v.songEnd=v.tuneEnd=v.wardEnd=v.healPulse=v.hymn=0;v.recipient=null
     v.charge=v.valiantUntil=v.whirlUntil=0
@@ -1125,13 +1126,13 @@ export class Match{
     v.hourglass=0
     if(v.hero?.id===112)resetBarrage(v)
     v.baseGuardUntil=v.smiteSpeed=0;v.chastiseUntil=0;v.multi=v.shotReady=0
-    v.star=null;v.chargingAt=null;v.willUntil=0;v.stacks=0
+    v.star=null;v.chargingAt=null;v.willUntil=v.starGuard=0;v.stacks=0
     v.lightningDash=v.thunderWindup=null;v.thunderUntil=v.thunderHit=0
     if(v.hero?.id===537)v.range=v.hero.range
     v.volley=null;v.wingFinish=null;v.resolve=0;v.legacyUntil=0;v.rising=0
     // End the ground warning with the caster’s remaining pulses.
-    if(v.hero?.id===110||v.hero?.id===152)for(const f of this.fx){
-      if(f.kind==='formation'&&f.owner===v||(f.kind==='winter'||f.kind==='prison')&&f.caster===v)f.duration=0
+    if(v.hero?.id===110||v.hero?.id===152||v.hero?.id===166)for(const f of this.fx){
+      if((f.kind==='formation'||f.arthur==='seal')&&f.owner===v||(f.kind==='winter'||f.kind==='prison')&&f.caster===v)f.duration=0
     }
     v.flux=null;v.bomb?.explode()
     if(v.armorHealth){v.max-=v.armorHealth;v.armorHealth=0;v.armorUntil=0}
@@ -2805,8 +2806,8 @@ export class Match{
         if(!u.hp)continue
       }
       if(u.windup)continue
-      // Her shield blocks control. Once it breaks, a stun ends the channel.
-      if(u.beam>t&&u.stun>t&&u.hero?.id===142){u.beam=u.busy=0;u.beamEnd=t}
+      // Her shield blocks control. Once it breaks, a stun or silence ends the channel.
+      if(u.beam>t&&(u.stun>t||u.silence>t)&&u.hero?.id===142){u.beam=u.busy=0;u.beamEnd=t}
       if(t<u.beam){
         let aim
         if(u===human)aim=this.input.beamAim||this.input.move

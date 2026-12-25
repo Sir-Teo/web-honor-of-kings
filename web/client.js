@@ -746,7 +746,10 @@ export function draft(ui,pick,library=false,setup,search=false){
       model.scale.multiplyScalar(previewScale(h.id))
       lightBody(model,settings.quality)
       scene.add(model)
-      effects.stageEffects(body,h.id,settings.quality).then(draw=>{body.showSkill=draw}).catch(console.warn)
+      effects.stageEffects(body,h.id,settings.quality).then(draw=>{
+        if(revision!==token||model!==body){releasePreview(body);return}
+        body.showSkill=draw
+      }).catch(console.warn)
       if(!teamView?.active())stage.replaceChildren(renderer.domElement)
       actions.hidden=false
       viewer.ready(true)

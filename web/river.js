@@ -78,7 +78,7 @@ export function spawnStorm(g,b,pit){
   if(b.pitIndex==null)choosePit(g,b,pit)
   const hp=bossHealth(b.buff,false,g.time)
   Object.assign(b,b.spawn,{max:hp,hp,defeat:null,aggro:null,slam:0,next:0,spawnedAt:g.time,action:'Idle',busy:0,
-    burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{...b.homeFace}})
+    burn:null,charge:false,attackAt:null,impact:null,monsterStrike:null,face:{...b.homeFace},indomitable:Infinity})
   g.cue(b,'storm-born')
   g.notice('Tempest Dragon · '+(b.spawn.x<50?'Upper':'Lower')+' river')
 }
@@ -122,7 +122,7 @@ export function spawnRiverBoss(b){
   b.homeFace=site.face
   b.max=bossHealth(b.buff,b.dark)
   b.atk=b.dark?520:320
-  Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,departedAt:null,retiredAt:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null})
+  Object.assign(b,b.spawn,{face:{...b.homeFace},hp:b.max,defeat:null,departedAt:null,retiredAt:null,aggro:null,slam:0,special:0,busy:0,next:0,action:'Idle',burn:null,attackAt:null,impact:null,monsterStrike:null,indomitable:Infinity})
 }
 
 export function riverTick(g,b,dt){
@@ -213,7 +213,7 @@ export function lightning(g,u,v){
   for(let i=0;i<3&&v;i++){
     struck.add(v)
     g.effect('bolt',source,v,'#e0b4ff',.32,.45)
-    if(v.hp)g.hurt(u,v,reignDamage(u,v.hero),true,false,false,'Lightning')
+    if(v.hp)g.hurt(u,v,reignDamage(u,v.hero),true,false,true,'Lightning')
     source=v
     v=g.enemies(u,4,source).filter(e=>!struck.has(e)&&(e.hero||e.kind==='minion'||e.buff))
       .sort((a,b)=>dist(source,a)-dist(source,b))[0]

@@ -200,6 +200,7 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
   u.excalibur={start:t,from:{x:u.x,y:u.y},target,life:target.life,center,land(locked,start){
     const effect=g.effect('seal',center,center,gold,seal.duration,seal.radius)
     effect.arthur='seal'
+    effect.owner=u
     effect.start=start
     contacts(g,u,center,seal,start,(e,age,first)=>{
       if(first&&age<launchWindow){

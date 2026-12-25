@@ -4,6 +4,8 @@ import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
 import {dist,clearControl} from './kits.js'
 import {clearSlows} from './traits.js'
+import {clearDread} from './garuda.js'
+import {open} from './nav.js'
 import {destination} from './lu-bu.js'
 import {swingRelease} from './attack-motion.js'
 import {cleaveForward,cleaveRadius,stompTime,stompWave,leapStart,leapTime,cleaveTime,dianPoint,
@@ -73,6 +75,7 @@ function inLeapArea({center,dir},p){
 export function castDian(g,u,i,{start,target,hit,color}){
   const t=g.time
   const hard=Number(u.stun>t)+Number(u.silence>t)
+  clearDread(u)
   clearControl(u)
   const soft=clearSlows(u,t)
   gainRage(u,t,2*hard+soft)
@@ -154,7 +157,7 @@ export function beginCleave(g,u,v,shot){
   motion.cleave={at,center,shot}
   g.later(u,cleaveTime,()=>{
     motion.cleave=null
-    if(motion.lostTarget||v.life!==shot.life||!v.hp||g.concealed(v,u.team))return
+    if(!u.hp||u.stun>g.time||motion.lostTarget||v.life!==shot.life||!v.hp||g.concealed(v,u.team))return
     const fx=g.effect('ring',center,center,'#ffc071',action.active/1000,cleaveRadius)
     fx.start=at
     fx.dian='cleave'
@@ -167,9 +170,15 @@ export function beginCleave(g,u,v,shot){
 export function advanceDian(g,u){
   const motion=u.dianMotion
   const {until,cleaveTarget}=motion
+  if(cleaveTarget&&(!u.hp||u.stun>g.time)){
+    if(!open(u.x,u.y))Object.assign(u,motion.safe??motion.start)
+    u.dianMotion=null
+    return
+  }
   if(cleaveTarget&&g.concealed(cleaveTarget,u.team))motion.lostTarget=true
   const p=dianPoint(motion,g.time)
   u.x=p.x;u.y=p.y
+  if(open(u.x,u.y))motion.safe={x:u.x,y:u.y}
   if(g.time+1e-8>=until){
     u.walkFrom=until
     u.dianMotion=null

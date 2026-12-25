@@ -1,5 +1,6 @@
 import {reflectedDamage} from './countersiege.js'
 import {restore,dist} from './kits.js'
+import {controlDuration} from './boots.js'
 
 export const activeCooldown=75
 const scale=u=>1+(u.level-1)/14
@@ -68,7 +69,7 @@ export function gearHit(g,u,v,cause){
     if(!(v.indomitable>t)){
       v.freezeCount=v.freezeSlow>t?2:1
       v.freezeRate=.05*scale(u)*v.freezeCount
-      v.freezeSlow=t+1.5
+      v.freezeSlow=t+1.5*controlDuration(v,t)
     }
     if(!(u.frostbiteReady>t)){
       const damage=frostbiteDamage(u,t),life=v.life

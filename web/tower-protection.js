@@ -112,5 +112,16 @@ export async function towerProtection(scene,game,tex,quality,flat){
     pulses.finish()
     if(flat)ctx.restore()
   }
-  return {draw,hide(){root.visible=false},dispose(){stamp?.dispose()}}
+  function dispose(){
+    stamp?.dispose()
+    root.parent?.remove(root)
+    root.traverse(m=>{
+      if(!m.isMesh&&!m.isSprite)return
+      if(m.isMesh)m.geometry.dispose()
+      m.material.map?.dispose()
+      if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
+      m.material.dispose()
+    })
+  }
+  return {draw,hide(){root.visible=false},dispose}
 }

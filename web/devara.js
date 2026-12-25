@@ -254,13 +254,19 @@ export function castDevara(g,u,i,{start,v,shift,hit,shield,color}){
 }
 
 export function advanceThunder(g,u){
-  const {start,end,length,at,seen,hit,power,dir}=u.lightningDash
+  const dashState=u.lightningDash,{start,end,length,at,seen,hit,power,dir}=dashState
+  if(!u.hp||u.stun>g.time){
+    if(!open(u.x,u.y))Object.assign(u,dashState.safe??start)
+    u.lightningDash=null
+    return
+  }
   const age=g.time-at
   const from=dist(u,start)
   const travel=Math.min(length,age*dash.speed/1000)
   const f=length?travel/length:1
   u.x=start.x+f*(end.x-start.x)
   u.y=start.y+f*(end.y-start.y)
+  if(open(u.x,u.y))dashState.safe={x:u.x,y:u.y}
   const [back,front,width]=edges(dash.box)
   sweep(g,u,start,dir,from+back,travel+front,width,seen,e=>hit(e,1,0,0,false,power))
   if(age+1e-8>=dashDuration){

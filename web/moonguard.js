@@ -13,7 +13,7 @@ export function canMoonguard(g,u){
   if(!id||!u.hp||g.winner!==null||u.moonUntil>t||u.moonReady>t||u.stun>t||u.silence>t||u.beam>t||
     u.chargingAt!=null||u.star?.returnAt>t||u.teleport||g.portal.channel?.u===u||u.rising>t||
     u.windup||u.flight||u.leap||u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||u.staffDash||u.strike||
-    u.mechJump||u.quake||u.hammerDash||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma)return false
+    u.mechJump||u.claw||u.quake||u.hammerDash||u.halberd||u.halberdSlash||u.vault||u.oak||u.tremor||u.magma)return false
   return true
 }
 

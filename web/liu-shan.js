@@ -55,7 +55,7 @@ function impact(g,u,e,i,cast,slow=false){
       disable(g,u,e,t+duration,'stun',cast)
       if(!structure&&!i)markLaunch(e,t,1)
     }else if(slow&&!structure){
-      e.mechSlow=t+.5
+      e.mechSlow=t+.5*controlDuration(e,t)
       e.mechRate=mechSlow(u)
     }
   }

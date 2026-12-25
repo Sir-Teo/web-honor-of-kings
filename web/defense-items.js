@@ -1,4 +1,5 @@
 import {restore,applyImperil} from './kits.js'
+import {controlDuration} from './boots.js'
 
 export const defenseItems=[
   [1331,'Blazing Cape',2040,{armor:150,resist:150,health:1100},[1325,1323]],
@@ -93,7 +94,7 @@ export function defenseHit(g,u,attacker,lost){
     const ready=u.steelReady??=new WeakMap()
     if(!(ready.get(attacker)>t)){
       ready.set(attacker,t+3)
-      attacker.coldUntil=t+2.5
+      attacker.coldUntil=t+2.5*controlDuration(attacker,t)
       attacker.coldRate=.075*scale(u)
       attacker.coldAttack=.2*scale(u)
     }
@@ -106,7 +107,7 @@ export function defenseHit(g,u,attacker,lost){
       g.effect('frost',u,u,'#8addff',.8,radius).frostItem='shock'
       for(const e of units(g,u,radius)){
         if(!(e.indomitable>g.time)){
-          e.shockUntil=g.time+2
+          e.shockUntil=g.time+2*controlDuration(e,g.time)
           e.shockRate=.15*scale(u)
         }
         g.hurt(u,e,130*scale(u),true,false,true,'Frost Shock')

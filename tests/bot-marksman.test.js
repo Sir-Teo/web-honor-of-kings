@@ -73,6 +73,7 @@ test('Shark Cannon can finish through Winds only with its missing-health magic d
   u.x=34
   step(10)
   protectingWinds(g,v)
+  const until=v.immune
   v.hp=400
   assert.equal(fire(),false)
   step(6)
@@ -83,7 +84,8 @@ test('Shark Cannon can finish through Winds only with its missing-health magic d
   step(6)
   assert.ok(fire())
   step(42)
-  assert.ok(g.time<v.immune)
+  assert.ok(g.time<until)
+  assert.equal(v.immune,0)
   assert.equal(v.hp,0)
   assert.equal(u.kills,1)
 })

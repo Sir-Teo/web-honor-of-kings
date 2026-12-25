@@ -6,7 +6,7 @@ import {heroes} from './heroes.js'
 import {iceShield} from './zhaojun.js'
 import {maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {canTeleport,commonSkills} from './common.js'
-import {clearLine,nearGround} from './nav.js'
+import {clearLine,nearGround,open} from './nav.js'
 import {teleportTo,cancelPortal,cancelTeleport} from './portal.js'
 import {endRecall} from './wukong.js'
 import {nextPit,spawnRiverBoss,spawnStorm,bossName,riverPhase,riverTick} from './river.js'
@@ -95,7 +95,11 @@ export function changePracticeHero(g,hero,common,team=0){
   const p=g.makeHero(hero,team,0,team?mode.botSpells:null,mode.botLoadouts)
   p.trainingSpot=old.trainingSpot
   practiceSpawn(p)
-  if(old.hp)Object.assign(p,{x:old.x,y:old.y,face:{...old.face}})
+  if(old.hp){
+    const near=open(old.x,old.y)?{x:old.x,y:old.y}:nearGround(old.x,old.y,8)
+    const spot=near&&open(near.x,near.y)?near:{x:p.x,y:p.y}
+    Object.assign(p,{...spot,face:{...old.face}})
+  }
   for(const key of ['level','xp','kills','deaths','assists','damage','damageTo','taken','healing','structureDamage','fights'])
     p[key]=old[key]
   p.common=common

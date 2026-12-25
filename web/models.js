@@ -528,7 +528,7 @@ export function fadeBody(model,opacity){
   model.fadeOpacity=opacity
   // A preview can also contain a second rig and additive skill meshes.
   // Fade only the skins belonging to this actor.
-  model.children.forEach(part=>{
+  for(const root of model.transformed?[model.base,model.transformed]:[model])root.children.forEach(part=>{
     if(!part.isSkinnedMesh||part.stormEffect||part.defeatLayer)return
     if(part.outline)part.outline.visible=opacity===1
     const m=part.material

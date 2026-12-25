@@ -120,7 +120,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
   }
   const sweep=leap=>{
     const targets=area(u,leap?arenaRadius+1e-8:slashReach).filter(e=>leap||coversStrike(slashArea,u,v,e))
-    if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)))u.enchant=g.time+enchantDuration
+    if(targets.some(e=>e.hero&&!(e.invulnerable>g.time)&&!(e.shroud>g.time)))u.enchant=g.time+enchantDuration
     else if(!leap)u.enchant=0
     const damage=leap?leapDamage(rank,bonus):slashDamage(rank,bonus)
     const heal=sweepHealing(u,rank,leap)

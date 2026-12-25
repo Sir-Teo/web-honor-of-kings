@@ -1632,7 +1632,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(paused||liveMenu){
       // In WebKit a mouse click can leave focus outside the command panel.
       if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open]')){
-        if(liveMenu&&dialog.querySelector('.equipment')&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
+        if(dialog.querySelector('.equipment')&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
         const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',
           y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[typedKey(e,settings)]
         const command=selector&&dialog.querySelector(selector)

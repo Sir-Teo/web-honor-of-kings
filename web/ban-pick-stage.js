@@ -22,7 +22,7 @@ export function banPickStage(stage,settings){
     renderer=canvasStage(quality,settings.shadows)
   }
   const shadow=renderer.isWebGLRenderer&&settings.shadows?shadowStage(scene,renderer,quality,true):null
-  warmMatch(quality,!!renderer.isWebGLRenderer)
+  const warming=warmMatch(quality,!!renderer.isWebGLRenderer)
   const canvas=renderer.domElement
   const portrait=new Image()
   portrait.alt=''
@@ -97,7 +97,7 @@ export function banPickStage(stage,settings){
     drag=null
     try{
       const result=await Promise.all([loadActor(hero.id,quality,!!renderer.isWebGLRenderer,true),motion(hero.id,'Idle')])
-      if(token!==version)return
+      if(token!==version){releasePreview(result[0]);return}
       ;[body,idle]=result
       turn=body.rotation.y=portraitYaw[hero.id]
       body.scale.multiplyScalar(previewScale(hero.id))
@@ -123,6 +123,7 @@ export function banPickStage(stage,settings){
     effects??=import('./stage-effects.js').then(async stage=>{
       if(actor!==body)return
       const draw=await stage.stageEffects(actor,id,quality).catch(console.warn)
+      if(actor!==body){releasePreview(actor);return}
       return {stage,draw}
     })
     try{
@@ -133,7 +134,7 @@ export function banPickStage(stage,settings){
     }catch(error){console.warn(error)}
   }
   function frame(now){
-    if(!body||!box||reduced.matches&&!dirty&&!attack)return
+    if(!body||!box||!pixels||reduced.matches&&!dirty&&!attack)return
     body.rotation.y=turn
     if(attack){
       const {clip,start,index,draw,duration}=attack
@@ -190,13 +191,15 @@ export function banPickStage(stage,settings){
       dirty=true
     }
   }
-  function dispose(){
+  function dispose(cancelWarming=false){
     version++
+    if(cancelWarming)warming.abort()
     observer.disconnect()
     renderer.setAnimationLoop(null)
     release()
     shadow?.dispose()
     renderer.dispose()
+    renderer.forceContextLoss?.()
   }
   return {show,dispose}
 }

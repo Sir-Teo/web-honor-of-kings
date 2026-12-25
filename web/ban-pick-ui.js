@@ -168,16 +168,16 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     }
     return {me,allies,requests,actions,clock:draft.seconds&&!timer.hidden?timer.textContent+'s':''}
   })
-  function leave(){
+  function leave(cancelWarming=false){
     dismissBans?.()
     dismissBans=null
     clearTimeout(timeout)
     events.abort()
     disposeCards()
-    preview?.dispose()
+    preview?.dispose(cancelWarming)
     stopSounds()
   }
-  $('#bpExit').onclick=()=>{leave();back()}
+  $('#bpExit').onclick=()=>{leave(true);back()}
   $('#bpSide').onclick=()=>{draft.plan(selected,draft.seat,1-draft.first);render()}
   $('#bpCancel').onclick=()=>{trading=null;render()}
   function search(open){

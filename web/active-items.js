@@ -13,6 +13,7 @@ import {clearSlows} from './traits.js'
 import {clearDread} from './garuda.js'
 import {endRecall} from './wukong.js'
 import {canMoonguard,moonguard} from './moonguard.js'
+import {controlDuration} from './boots.js'
 
 export {actives,selectActive} from './item-skills.js'
 
@@ -63,7 +64,7 @@ export function maim(u,v,t,cause){
   u.maimReady=t+8
   u.maimed={enemy:v,life:v.life,until:t+3}
   if(!(v.indomitable>t)){
-    v.maimSlow=t+3
+    v.maimSlow=t+3*controlDuration(v,t)
     v.maimRate=.1*(1+(u.level-1)/14)
   }
 }

@@ -72,10 +72,12 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
   function inspectTap(button,i){
     let pointer,x,y,consumed,inspect
     button.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'){consumed=false;return}
       if(pointer!=null)return
       consumed=false
-      if(e.pointerType==='mouse'||e.button!==0||touch||g.input.aiming)return
+      if(e.button!==0||touch||g.input.aiming)return
       pointer=e.pointerId
+      try{button.setPointerCapture(e.pointerId)}catch{}
       taps.holdTap(e)
       inspect=g.settings.holdSkillInfo&&!(i===3&&g.player.teleport)
       x=e.clientX

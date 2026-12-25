@@ -216,10 +216,11 @@ export function canvasActors(quality,camera,shadows,arrivals){
     // A replay seek can move behind the cached pose, even for the same
     // animation. Its pixels, joints and shadow must all rewind together.
     if(t<f.sampled||due(f,unit,t)||weaponCount!==f.weaponCount||t===contact&&f.contact!==contact||drawing!==f.drawing||
-       !!body.hurt!==!!f.hurt||f.last!==body.last||f.form!==body.activeForm||
+       !!body.hurt!==!!f.hurt||!!body.moonMaterials!==!!f.moon||f.last!==body.last||f.form!==body.activeForm||
        body.doubleMaterial&&f.opacity!==body.doubleMaterial.opacity||
        f.structure!==structure||f.core!==core||f.surface!==surface||f.amount!==amount||f.armor!==armor||f.faded!==(body.fadeOpacity<1)){
       f.core=core
+      f.moon=!!body.moonMaterials
       f.faded=body.fadeOpacity<1
       if(body.doubleMaterial)f.opacity=body.doubleMaterial.opacity
       f.armor=armor

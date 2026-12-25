@@ -30,7 +30,7 @@ export function unlock(){
 }
 export function stopSounds(){
   epoch++
-  for(const node of playing.keys())node.stop()
+  for(const node of playing.keys())try{node.stop()}catch{}
   playing.clear()
   last.clear();turns.clear()
 }
@@ -119,7 +119,8 @@ export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
       let victim,lowest=priority+1
       for(const [node,rank] of playing)if(rank<lowest){victim=node;lowest=rank}
       if(!victim)return
-      victim.stop();playing.delete(victim)
+      try{victim.stop()}catch{}
+      playing.delete(victim)
     }
     const node=context.createBufferSource(),gain=context.createGain()
     gain.gain.value=volume*levels[group]
@@ -131,17 +132,22 @@ export async function playClip(key,volume,signal,offset,sync,pan,rate=1){
       stereo.pan.value=pan
       gain.connect(stereo).connect(context.destination)
     }else gain.connect(context.destination)
+    // A negative offset is an event delay on the audio clock.
+    const when=offset<0?context.currentTime-offset:0,from=Math.max(0,offset)
+    try{
+      if(clip)node.start(when,clip[1]/24000+from,(duration-from)/rate)
+      else node.start(when,from)
+    }catch(error){
+      node.disconnect?.();gain.disconnect?.();stereo?.disconnect?.()
+      throw error
+    }
     playing.set(node,priority)
-    const stop=()=>node.stop()
+    const stop=()=>{try{node.stop()}catch{}}
     signal?.addEventListener('abort',stop,{once:true})
     node.onended=()=>{
       signal?.removeEventListener('abort',stop)
       playing.delete(node);node.disconnect();gain.disconnect();stereo?.disconnect()
     }
-    // A negative offset is an event delay on the audio clock.
-    const when=offset<0?context.currentTime-offset:0,from=Math.max(0,offset)
-    if(clip)node.start(when,clip[1]/24000+from,duration-from)
-    else node.start(when,from)
     return node
   }catch{
     return

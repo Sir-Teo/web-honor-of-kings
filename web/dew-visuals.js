@@ -82,7 +82,24 @@ export async function dewVisuals(game,scene,models,tex,flat){
       ctx.restore()
     }
   }
-  return {update,paint,dispose(){stage?.dispose()}}
+  function dispose(){
+    stage?.dispose()
+    for(const {body,ring,drop} of entries){
+      if(models.get(drop)===body)models.delete(drop)
+      for(const obj of [body,ring]){
+        obj.parent?.remove(obj)
+        obj.traverse(m=>{
+          if(!m.isMesh&&!m.isSprite)return
+          if(m.isMesh)m.geometry.dispose()
+          m.material.map?.dispose()
+          if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
+          m.material.dispose()
+          m.skeleton?.dispose()
+        })
+      }
+    }
+  }
+  return {update,paint,dispose}
 }
 
 // Use the measured HUD and bar bounds. Try the preferred anchor and

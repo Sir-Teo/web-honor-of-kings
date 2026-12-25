@@ -257,12 +257,34 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     overlay.before(groundLayer)
   }
   let disposed=false,drawBreak,loading=0
+  function disposeTree(root){
+    if(!root)return
+    root.traverse(m=>{
+      if(m.moonMaterials)for(const [part,orig] of m.moonMaterials){
+        if(orig&&orig!==part.material){
+          orig.map?.dispose()
+          if(orig.alphaMap!==orig.map)orig.alphaMap?.dispose()
+          orig.dispose()
+        }
+      }
+      if(!m.isMesh&&!m.isSprite)return
+      if(m.isInstancedMesh)m.dispose()
+      if(m.isMesh)m.geometry.dispose()
+      m.material.map?.dispose()
+      if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
+      m.material.dispose()
+      m.skeleton?.dispose()
+    })
+  }
   const requested=new Set(),retried=new Set()
   const skillScene=renderer?scene:new T.Scene()
   if(!renderer)scene.add(skillScene)
   let drawDisrupt
   if(game.heroes.some(u=>u.common==='disrupt'))
-    disruptEffects(skillScene,game,tex).then(draw=>drawDisrupt=draw).catch(console.warn)
+    disruptEffects(skillScene,game,tex).then(draw=>{
+      if(disposed){disposeTree(skillScene);return}
+      drawDisrupt=draw
+    }).catch(console.warn)
   let protection,flowers,drawSpirits,drawTowerHit,drawPurchase,drawSlows
   tex('slow-trail').then(map=>{
     if(disposed){map.dispose();return}
@@ -276,8 +298,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   autoPurchase(hud,reduced).then(draw=>drawPurchase=draw).catch(console.warn)
   towerHits(ctx,quality).then(draw=>drawTowerHit=draw).catch(console.warn)
   spiritModels(game,scene,models).then(draw=>{
+    if(disposed){disposeTree(scene);return}
     drawSpirits=draw
-    if(!disposed)game.onReplayAsset?.()
+    game.onReplayAsset?.()
   }).catch(console.warn)
   dewVisuals(game,scene,models,tex,!renderer).then(fx=>{
     if(disposed){fx.dispose();return}
@@ -323,13 +346,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const id=u.hero.id
     const job=Promise.all([loadActor(id,quality,false),motion(id,'Idle'),motion(id,'Run')])
       .then(([body,Idle,Run])=>{
+        if(disposed){disposeTree(body);return body}
         body.clips={Idle,Run}
         body.scale.multiplyScalar(1.25)
         actorLighting(body)
-        if(!disposed){
-          arrivals.set(u,body)
-          scene.add(body)
-        }
+        arrivals.set(u,body)
+        scene.add(body)
         return body
       }).catch(error=>{
         loadingPoses.delete(u)
@@ -486,7 +508,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const id=u.buff||u.hero.id
     const staged=!renderer&&u.hero&&u.team===game.player.team
     const body=staged?await openingActor(u):await loadActor(id,quality,!!renderer)
-    if(disposed)return
+    if(disposed){disposeTree(body);return}
     body.clips??={}
     if(id===129)body.axe=body.getObjectByName('Bip001 Prop1')
     if(id===123)body.polearm=body.getObjectByName('Bip001 Prop1')
@@ -505,7 +527,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ...legacy.map(async a=>{body.legacyClips[a]=await motion('legacy',a);advance()}),
       ...actions.map(async a=>{body.clips[a]=await motion(id,a);advance()})
     ])
-    if(disposed)return
+    if(disposed){disposeTree(body);return}
     if(u.kind==='golem'){
       // Float keys extra channels that running and stun clips leave untouched.
       const {Stun,Run,Float}=body.clips
@@ -526,6 +548,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(id===167){
       // Local transforms of the recall effect and its Yun mesh in e69917acf423b334.
       const mount=new T.Group(),cloud=await prop('nimbus')
+      if(disposed){disposeTree(cloud);disposeTree(body);return}
       cloud.material.transparent=true
       mount.position.set(.472,-.4,.022)
       mount.rotation.y=Math.PI/4
@@ -557,7 +580,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(!staged)actorLighting(body)
     if(renderer)bindHurt(body)
-    if(disposed)return
+    if(disposed){disposeTree(body);disposeTree(body.double);return}
     arrivals.delete(u)
     loadingPoses.delete(u)
     models.set(u,body);scene.add(body)
@@ -578,7 +601,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   }
   async function prepareStructure(key,team){
     if(key==='base'+team){
-      props[key]=await prop(key)
+      const mesh=await prop(key)
+      if(disposed){disposeTree(mesh);return}
+      props[key]=mesh
       return
     }
     fetch('assets/tower-armor'+team+'.json').then(r=>r.json()).then(data=>{
@@ -586,6 +611,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(!disposed)game.onReplayAsset?.()
     }).catch(console.warn)
     const [tower,ruin]=await Promise.all([prop(key),prop('ruin'+team,quality==='high'?'ruin-hd':'ruin')])
+    if(disposed){disposeTree(tower);disposeTree(ruin);return}
     tower.name=key
     ruin.name='ruin'+team
     tower.castShadow=ruin.castShadow=shadows
@@ -638,7 +664,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   async function prepareCrystal(team){
     const id='crystal'+team
     const [crystal,dead]=await Promise.all([loadBody(id),motion(id,'Dead')])
-    if(disposed)return
+    if(disposed){disposeTree(crystal);return}
     crystal.name=id
     crystal.visible=false
     crystal.scale.x=1
@@ -671,7 +697,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ...waves.map(prepareMinions),
       landscape(scene,map,quality,!!lighting,signal,scenery).then(update=>updateTerrain=update),
       ...skills.preload(),
-      shieldEffects(scene,game,elevation,displayPoint).then(draw=>drawShields=draw),
+      shieldEffects(scene,game,elevation,displayPoint).then(draw=>{
+        if(disposed){draw.dispose?.();disposeTree(scene);return}
+        drawShields=draw
+      }),
       ...[0,1].flatMap(team=>[prepareStructure('tower'+team,team),prepareStructure('base'+team,team)]),
       ...actors.map(u=>prepareActor(u,lineup))
     ]
@@ -694,7 +723,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   if(!reduced.matches&&(!game.replay||game.replayWinner!=null)){
     const teams=game.replay?[1-game.replayWinner]:[0,1]
     for(const team of teams)prepareCrystal(team).catch(console.warn)
-    crystalBreak(endingScene,tex).then(draw=>drawBreak=draw).catch(console.warn)
+    crystalBreak(endingScene,tex).then(draw=>{
+      if(disposed){disposeTree(endingScene);return}
+      drawBreak=draw
+    }).catch(console.warn)
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   inset=aimInset(layer('aimInset'),game,radar,bar,aspect,!!renderer)
@@ -2763,6 +2795,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     radar.blast(longShot)
     radar.signal(hud,hudPoint,sorted,occupied,w,h)
     for(const f of game.fx){
+      ctx.globalAlpha=1
       if(f.mapHit)radar.struck(f)
       if(f.portalArrival)radar.arrival(f)
       if(f.kind==='defenseImpact'){
@@ -3596,16 +3629,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     flowers?.dispose()
     drawShields?.dispose?.()
     effectStage?.dispose()
-    scene.traverse(m=>{
-      if(!m.isMesh&&!m.isSprite)return
-      if(m.isInstancedMesh)m.dispose()
-      if(m.isMesh)m.geometry.dispose()
-      m.material.map?.dispose()
-      if(m.material.alphaMap!==m.material.map)m.material.alphaMap?.dispose()
-      m.material.dispose()
-      m.skeleton?.dispose()
-    })
+    for(const template of Object.values(props))disposeTree(template)
+    disposeTree(scene)
     renderer?.dispose()
+    renderer?.forceContextLoss?.()
   }
   // Mouse events and the viewport use CSS pixels. Undo the ground projection
   // before measuring a skill radius or passing a destination to pathfinding.
