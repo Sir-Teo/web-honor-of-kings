@@ -40,7 +40,7 @@ import {cameraMarkup,touchCamera} from './camera-touch.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
-import {respawnProgress,respawnSeconds} from './respawn.js'
+import {respawnProgress,respawnSeconds,awaitingSpawn,routeOrder} from './respawn.js'
 import {recordMatch} from './history.js'
 import {beginRecording,captureFrame} from './map-recording.js'
 import {announcement,battleCaption} from './announcements.js'
@@ -138,7 +138,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> Follow guide</span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spawnRoute" aria-controls="signalMap">Route</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
@@ -654,7 +654,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     startPlaying()
     if(raf===null)scheduleFrame()
   }
-  const recapButton=$('#deathRecap')
+  const recapButton=$('#deathRecap'),routeButton=$('#spawnRoute')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
   const countdown=()=>(p.sanctuary?"Sage's Sanctuary · Reviving in ":'Respawn in ')+respawnSeconds(p.deadUntil,g.time)
   recapButton.onclick=()=>{
@@ -826,6 +826,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // The command map is an overlay. The other thumb still steers.
   const mapLayout=minimapLayout(mini)
   function beforeRoute(e,walking){
+    if(awaitingSpawn(g)){
+      const life=p.life
+      return beforeCommand(e)&&awaitingSpawn(g)&&p.life===life
+    }
     if(!beforeAction(e))return false
     if(walking){
       if(joystick!=null||g.input.move.x||g.input.move.y)return 'Release movement controls first'
@@ -1682,10 +1686,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         return
       }
     }
-    if(k==='backspace'&&endingAt===null&&g.input.order?.goal){
+    if(k==='backspace'&&endingAt===null&&routeOrder(g)?.goal){
       // A held key must not empty the route or interrupt the current leg.
       e.preventDefault()
-      if(!e.repeat&&beforeAction(e))g.input.order?.queue?.pop()
+      if(!e.repeat&&beforeRoute(e,false))routeOrder(g)?.queue?.pop()
       return
     }
     if(k==='end'&&!recapOpen()&&picker.hidden&&aimOwner==null&&view.mapOrders.available()){
@@ -2328,6 +2332,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?bindings.recall+' again to fly':'Tap Recall to fly'):'Recalling'
     root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
     if(!p.hp&&!p.sanctuary)$('#status').style.setProperty('--remaining',respawnProgress(p,g.time)*100+'%')
+    routeButton.toggleAttribute('hidden',!awaitingSpawn(g))
+    if(!routeButton.hidden){
+      const plan=routeOrder(g)
+      routeButton.classList.toggle('planned',!!plan)
+      const count=plan?plan.queue.length+1:0
+      const label=plan?'Edit respawn route · '+count+(count===1?' stop':' stops'):'Plan a route for respawn'
+      if(routeButton.title!==label){
+        routeButton.title=label
+        routeButton.setAttribute('aria-label',label)
+      }
+    }
     recapButton.toggleAttribute('hidden',!!p.hp||!!p.sanctuary||!g.lastRecap)
     const message=$('#scoreMessage')
     const report=g.scoreMessage?.until>g.time?g.scoreMessage:objectiveReply(g)||waveReply(g)||siegeReply(g)

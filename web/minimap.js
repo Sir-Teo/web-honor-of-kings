@@ -1,3 +1,4 @@
+import {routeOrder,routeOrigin} from './respawn.js'
 import {infoControls} from './assets/battle-info.js'
 import {spiritVisible,spiritIcon,spiritDestination,spiritContact,watchRadius,dispelDuration} from './vision-spirit.js'
 import {visibleCoins} from './roaming.js'
@@ -351,7 +352,7 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     ctx.save()
     ctx.lineCap=ctx.lineJoin='round'
     const color=stop=>stop.attackMove?'#ffb44f':'#8fffea'
-    let from=player
+    let from=routeOrigin(game)
     function leg(stop,path){
       const {goal}=stop
       ctx.beginPath()
@@ -361,12 +362,12 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       ctx.lineTo(goal.x*scale,goal.y*scale)
       ctx.strokeStyle='#072337';ctx.lineWidth=5;ctx.stroke()
       ctx.strokeStyle=color(stop);ctx.lineWidth=2.5
-      ctx.setLineDash([6,5]);ctx.lineDashOffset=-game.time*22
+      ctx.setLineDash([6,5]);ctx.lineDashOffset=reduced?.matches?0:-game.time*22
       ctx.stroke()
       ctx.setLineDash([])
       from=goal
     }
-    leg(order,player.route)
+    leg(order,player.hp?player.route:order.path)
     for(const stop of order.queue)leg(stop,stop.path)
     ctx.fillStyle='#072337'
     function mark(stop,r){
@@ -440,7 +441,8 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
     shade(field,x,y,w,h)
     ctx.drawImage(ground,0,0,size,size)
     ctx.globalAlpha=strongEdge?.72*intensity():.6;ctx.drawImage(fog,-pad,-pad);ctx.globalAlpha=1
-    if(game.input.order?.goal)walkRoute(game.input.order)
+    const order=routeOrder(game)
+    if(order?.goal)walkRoute(order)
     else opening()
     if(game.portal.open)entrance(game.sprite.spawn,game.portal.ready)
     paintShadowPaths(ctx,game.paths,player.team,scale)

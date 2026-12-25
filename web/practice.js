@@ -1,3 +1,4 @@
+import {trainingPosition} from './respawn.js'
 import {trainSpirit} from './vision-spirit.js'
 import {awaken,awakened} from './awakening.js'
 import {grantVanguard} from './shadow.js'
@@ -21,8 +22,7 @@ import {tickCombo,refreshHeroSkills} from './skill-combos.js'
 // Keep the actual fountain for Recall. After a defeat the opponent needs
 // to be reachable again even if AI and minion waves are both turned off.
 export function practiceSpawn(u){
-  const [x,y]=u.trainingSpot??(u.team?[52,48]:[48,52])
-  Object.assign(u,{lane:1,step:4,joinedWave:true,x,y,route:null})
+  Object.assign(u,trainingPosition(u),{lane:1,step:4,joinedWave:true,route:null})
 }
 
 export function beginPractice(g,botSpells,botLoadouts){

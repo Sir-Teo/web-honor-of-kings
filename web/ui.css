@@ -1854,6 +1854,26 @@ dialog:has(.attributes){width:min(610px,95vw);max-height:96dvh;padding:0;overflo
 
 #status>div{display:flex;justify-content:center;gap:5px}
 #status button:not([hidden]){display:block;position:static;pointer-events:auto;margin:.35em 0 0;padding:.48em .65em;color:var(--gold);font-size:inherit;background:#122f50ed;border-color:#dbc58eaa}
+#status #spawnRoute{color:#a6fff0;border-color:#69c9c3a6}
+#status #spawnRoute.planned{color:#fff;background:#146462;border-color:#96ffe4;box-shadow:inset 0 -2px #96ffe4}
+#spawnRoute:before{
+  content:"";display:inline-block;vertical-align:-.06em;margin-right:.3em;width:.9em;height:.9em;background:currentColor;
+  clip-path:polygon(5% 82%,68% 19%,28% 19%,28% 3%,97% 3%,97% 72%,81% 72%,81% 32%,18% 95%)
+}
+#spawnRoute.planned:before{clip-path:polygon(0 54%,14% 40%,38% 64%,86% 12%,100% 25%,38% 91%)}
+@media(orientation:portrait) and (min-width:360px) and (min-height:651px){
+  .battle.respawning:not(.desktop) #status>div{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+  .battle.respawning:not(.desktop) #status #spawnRoute{grid-row:1;grid-column:1/-1}
+  .battle.respawning:not(.desktop) #status button{font-size:12px;line-height:1.1;padding:2px;min-width:0}
+  .battle.respawning:not(.desktop) #spectate:before{display:none}
+}
+@media(orientation:landscape){
+  .battle.respawning:not(.desktop) #status button{font-size:clamp(11px,1.5vw,13px);line-height:1.1;padding:2px;min-height:36px}
+  .battle.respawning:not(.desktop) #spectate:before{display:none}
+}
+@media(orientation:portrait) and (max-height:650px),(max-width:359px){
+  .battle:not(.desktop) #spawnRoute:before{display:none}
+}
 #status #spectate{color:#d9f6ff;border-color:#78bfdeaa}
 #spectate:not([data-mode=manual]):before{content:"";display:inline-block;width:1.35em;height:1.35em;background:url(assets/auto-camera.png) center/contain no-repeat;vertical-align:middle;margin-right:.24em}
 #status #spectate[data-mode=auto]{color:#fff1b8;border-color:#e6c584}
@@ -2290,6 +2310,13 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #signalMap header{justify-self:end;color:var(--gold)}
 #signalMap nav{justify-self:start}
 #signalMap nav button{font:1.05em HoK;min-height:36px;padding:.3em .85em}
+#signalMap nav time:not([hidden]){
+  display:inline-block;width:2.3em;margin-left:.4em;padding:.1em 0;
+  color:#ffe6a8;background:#071c34;border-radius:3px;font-variant-numeric:tabular-nums
+}
+@media(max-width:440px){
+  #signalMap.routing nav:has(time:not([hidden])) button{font-size:12px;padding-inline:.3em}
+}
 #signalMap nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
 #signalMap nav [data-route=avoid][aria-pressed=true]{background:#14494c;color:#91ffef;border-color:currentColor;box-shadow:inset 0 -2px currentColor}
 #signalMap nav [data-route=avoid]::before{display:inline-block;content:'';width:.65em;height:.65em;margin-right:.4em;border:1px solid currentColor;border-radius:50%}

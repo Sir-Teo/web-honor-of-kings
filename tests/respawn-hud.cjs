@@ -25,7 +25,7 @@ async function measure(page,phase){
       const boxes={},issues=[]
       const controls='#mini,#expandMap,#shop,#quick,#quickAlt,#recall,#recovery,#common,#combat button,#directSignals button'
       const targets='#score,#pause,#allies button,#portraits button,#buffs [data-effect]'
-      const watching='#status,#deathRecap,#spectate,#scoreMessage'
+      const watching='#status,#deathRecap,#spawnRoute,#spectate,#scoreMessage'
       const all=[...document.querySelectorAll([controls,targets,watching].join(','))]
       const entries=all.map(el=>[el,el.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
       const name=el=>el.id||el.dataset.effect||el.parentNode.id+'.'+[...el.parentNode.children].indexOf(el)
@@ -52,7 +52,7 @@ async function measure(page,phase){
     const label=[phase,width,height,inset,bottom,top].join(' ')
     assert.deepEqual(state.issues,[],label)
     for(const id of ['score','pause','allies.0','allies.3','azure'])assert.ok(state.boxes[id],label+' '+id)
-    if(phase!=='live')for(const id of ['status','spectate','watchNext','deathRecap'])assert.ok(state.boxes[id],label+' '+id)
+    if(phase!=='live')for(const id of ['status','spectate','watchNext','deathRecap','spawnRoute'])assert.ok(state.boxes[id],label+' '+id)
     if(phase==='report')assert.ok(state.boxes.scoreMessage,label)
     rows.push(state.boxes)
   }

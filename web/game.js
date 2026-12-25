@@ -32,7 +32,7 @@ import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,basicDeadline,
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
-import {respawnDelay} from './respawn.js'
+import {respawnDelay,awaitingSpawn,routeOrder,routeOrigin} from './respawn.js'
 import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {beginPractice,practiceSpawn,walkTarget,refreshPractice,recordPracticeHit} from './practice.js'
 import {tickEnemyCast} from './practice-cast.js'
@@ -478,6 +478,19 @@ export class Match{
     this.input.autoTarget=null
     endRecall(u)
   }
+  // Only the route editor can issue a post-defeat command. Ordinary
+  // ground clicks and attacks during spectating remain inert.
+  mapOrder(stops,append){
+    if(this.player.hp)return this.orderStops(stops,append)
+    if(!awaitingSpawn(this)||!stops.length)return
+    const current=routeOrder(this)
+    if(append&&current)current.queue.push(...stops)
+    else{
+      const [first,...queue]=stops
+      const {x,y}=routeOrigin(this)
+      this.input.respawnRoute={...first,queue,life:this.player.life,x,y}
+    }
+  }
   // Commit the complete map plan at once, including any opening stops.
   orderStops(stops,append){
     const u=this.player
@@ -650,6 +663,7 @@ export class Match{
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
+    this.input.respawnRoute=null
     this.input.bufferedSkill=null
     this.input.bufferedAttack=null
     this.input.autoTarget=null
@@ -2456,11 +2470,17 @@ export class Match{
     const t=this.time
     u.exposed=u.revealed=0
     u.levelAt=undefined
+    const plan=u===this.player&&this.input.respawnRoute
+    if(plan)this.input.respawnRoute=null
     if(u.sanctuary)finishSanctuary(u,t)
     else{
       Object.assign(u,u.spawn,{hp:u.max,mana:u.maxMana,defeat:null,step:u.team?7:1,leg:null,retreat:false,regroupUntil:0,spawnedAt:t})
       if(this.practice)practiceSpawn(u)
       else u.baseGuardUntil=t+guardDuration(t)
+      if(plan&&plan.life===u.life&&plan.x===u.x&&plan.y===u.y&&this.winner===null){
+        const {goal,path,attackMove,avoid,queue}=plan
+        this.orderStops([{goal,path,attackMove,avoid},...queue],false)
+      }
     }
     if(u===this.player)this.cue(u,'revive')
     else this.recordSound?.(u,'revive')

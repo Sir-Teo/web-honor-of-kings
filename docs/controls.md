@@ -121,6 +121,10 @@ Turn on **Queue** to add several stops. Your hero starts moving as soon as you p
 
 Turn on **Avoid towers** to route new stops around enemy towers, the crystal and the spring. Red rings show their firing ranges. If a stop is inside a ring or no detour is available, the map shows a red cross and keeps your existing route. If you start inside a ring, your hero can move outward. The setting applies to each new leg, including right-clicks on the Route tab. Leaving the tab resets the switch and keeps the orders you already placed.
 
+While waiting to respawn, choose **Route** beside **Death recap** to plan your return. **Avoid towers** starts on. The line starts at your base slot or your Practice position. The arrival estimate includes the remaining countdown and the speed boost on leaving base. You can mix Walk and Attack-move, queue more stops or replace the route. A highlighted **Route** button confirms your plan.
+
+Reopen **Route** and choose **Stop**, or press **X** to cancel. On respawn the map closes and the hero starts following the saved path. A finger still previewing a different destination won’t change that plan. Steer or attack to take over. In-place revivals leave the planner unavailable.
+
 With **Avoid towers** off, holding a destination highlights only the ranges the new path crosses. Travel time includes turns, the spring speed boundary and temporary movement bonuses. It assumes uninterrupted movement. Fighting, new items and other speed changes can alter arrival. Manual steering takes over immediately.
 
 The dashed route follows walkable terrain. A point within half a map unit of a walkable edge snaps to it. Deeper inside a wall, the game looks back toward the hero or previous stop. Heroes reach the marked point even for small corrections. Time left at a bend or ordinary queued stop carries into the next leg. A queued attack-move checks for enemies before stepping.

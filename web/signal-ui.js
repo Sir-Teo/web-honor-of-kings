@@ -1,3 +1,4 @@
+import {routeOrder,awaitingSpawn} from './respawn.js'
 import {mapRoutes} from './map-route.js'
 import {holdControl,releaseControl} from './touch-layout.js'
 import {earlierMoves,firstOutside} from './pointer-samples.js'
@@ -28,7 +29,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     </aside>
     <section id="signalMap" hidden>
       <nav aria-label="Map controls"><button data-map-tab="signals" aria-pressed="true">Team signals</button>
-        <button data-map-tab="route" aria-pressed="false">Route</button></nav>
+        <button data-map-tab="route" aria-pressed="false">Route<time hidden title="Time until respawn"></time></button></nav>
       <header><span id="routeHint" hidden></span><button aria-label="Close signals">×</button></header>
       <canvas width="480" height="480" aria-label="Choose signal location"></canvas>
       <div>${signalChoices.map(([type,name,key])=>`<button data-call="${type}">
@@ -94,7 +95,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
         command?'Release to signal here':'Slide to a signal or the minimap')
     }
     if(panel.hidden)return
-    const count=g.input.order?.queue?.length||0
+    const count=routeOrder(g)?.queue?.length||0
     routeHint.hidden=routes.active||!count
     if(routes.active)return
     if(count){
@@ -103,13 +104,19 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     }
     if(!cooling)preview(hint,selected==='auto'&&hover,instruction)
   }
-  function toggle(){
+  const planButton=root.querySelector('#spawnRoute')
+  bindCommand(planButton,(e,life)=>{
+    if(!panel.hidden||!beforeRoute(e,false)||life!==g.player.life||!awaitingSpawn(g))return
+    toggle(true)
+  },()=>g.player.life)
+  function toggle(plan=false){
     if(!panel.hidden)return close()
     clear()
     instruction=root.classList.contains('desktop')?'Click to signal · Right-click to walk · Ctrl to attack-move · Shift to queue':touchHint
     preview(hint,null,instruction)
     choose('auto')
     panel.hidden=false
+    if(plan)routes.mode(true)
     draw()
     syncMap()
   }
@@ -340,7 +347,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     if(k==='m'){toggle();return true}
     const command=(shift&&reports.find(c=>c[2]==='shift+'+k))||commands.find(c=>c[2]===k)
     if(!panel.hidden){
-      if(g.input.order?.goal&&['w','a','s','d','x'].includes(k)){
+      if(routeOrder(g)?.goal&&(k==='x'||g.player.hp&&['w','a','s','d'].includes(k))){
         close()
         return false
       }

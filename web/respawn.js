@@ -14,3 +14,27 @@ export function respawnProgress(u,t){
   if(u.hp||u.sanctuary||!(u.deadUntil>start))return 0
   return Math.max(0,Math.min(1,(u.deadUntil-t)/(u.deadUntil-start)))
 }
+
+// Practice returns heroes to the drill, although Recall still goes home.
+export function trainingPosition(u){
+  const [x,y]=u.trainingSpot??(u.team?[52,48]:[48,52])
+  return {x,y}
+}
+
+export function awaitingSpawn(g){
+  const u=g.player
+  return !u.hp&&!u.sanctuary&&u.deadUntil>g.time&&g.winner===null&&!g.botPlayer
+}
+
+export function routeOrigin(g){
+  if(!awaitingSpawn(g))return g.player
+  return g.practice?trainingPosition(g.player):g.player.spawn
+}
+
+// Pending commands stay separate from live movement, spectator controls
+// and the path the hero was following at defeat.
+export function routeOrder(g){
+  if(g.player.hp)return g.input.order
+  const plan=g.input.respawnRoute
+  if(plan&&plan.life===g.player.life&&awaitingSpawn(g))return plan
+}

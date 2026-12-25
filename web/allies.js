@@ -279,7 +279,11 @@ export function allyPortraits(panel,g,toggle){
     const pinned=g.input.spectator
     toggle.toggleAttribute('hidden',!dead||!allies.some(u=>u.hp))
     showCamera(!toggle.hidden)
-    const text=spectate.automatic?'Stop auto':pinned?'Stop watching':'Auto view'
+    const label=spectate.automatic?'Stop auto':pinned?'Stop watching':'Auto view'
+    // Reserve the same footprint for the route and recap controls even
+    // when a watched hero replaces the idle camera on a compact phone.
+    const text=pinned&&toggle.closest('.narrowHud')?'Exit':label
+    if(toggle.getAttribute('aria-label')!==label)toggle.setAttribute('aria-label',label)
     const mode=spectate.automatic?'auto':pinned?'manual':'off'
     if(toggle.dataset.mode!==mode)toggle.dataset.mode=mode
     if(toggle.textContent!==text)toggle.textContent=text

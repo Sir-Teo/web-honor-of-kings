@@ -1,3 +1,5 @@
+import {awaitingSpawn,routeOrder,routeOrigin,respawnSeconds} from './respawn.js'
+import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
 import {travelClock} from './travel-time.js'
@@ -13,8 +15,8 @@ const tools=[
 
 export function planStops(g,points,append,attackMove,avoid=false){
   if(!points.length)return
-  const current=append&&g.input.order?.goal?g.input.order:null
-  const from=current?.queue.at(-1)?.goal||current?.goal||g.player
+  const current=append&&routeOrder(g)
+  const from=current?.queue?.at(-1)?.goal||current?.goal||routeOrigin(g)
   let start=from
   const stops=[]
   for(const point of points){
@@ -46,16 +48,24 @@ export function routeDefenses(g,plan){
 // The active path and queued paths are stacks. Reading them backwards
 // gives a travel estimate without popping any bends from the real order.
 export function travelSeconds(g,plan,append){
-  const u=g.player
+  let u=g.player
+  const waiting=awaitingSpawn(g)
   let seconds=Math.max(0,(u.stun||0)-g.time,(u.walkFrom||0)-g.time)
+  if(waiting){
+    // Estimate on a copy so the speed boost and the origin match the
+    // first living tick without moving the defeated hero or granting sight.
+    const at=u.deadUntil
+    seconds=at-g.time
+    u={...u,...routeOrigin(g),hp:u.max,spawnedAt:at,baseGuardUntil:g.practice?0:at+guardDuration(at)}
+  }
   const advance=travelClock(g,u,seconds)
   function leg(goal,path){
     for(let i=(path?.length||0)-1;i>=0;i--)advance(path[i])
     seconds=advance(goal)
   }
-  const order=g.input.order
+  const order=routeOrder(g)
   if(append&&order?.goal){
-    leg(order.goal,g.player.route)
+    leg(order.goal,waiting?order.path:u.route)
     for(const stop of order.queue)leg(stop.goal,stop.path)
   }
   if(plan)for(const stop of plan.stops)leg(stop.goal,stop.path)
@@ -120,13 +130,19 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   toggle.dataset.route='avoid'
   toggle.textContent='Avoid towers'
   const tabs=panel.querySelectorAll('[data-map-tab]')
-  let active=false,attack=false,queue=false,avoid=false,contact,warning,until,owned=false
+  const timer=panel.querySelector('[data-map-tab=route] time')
+  let active=false,waiting=false,life,attack=false,queue=false,avoid=false,contact,warning,until,owned=false
   function mode(on){
     if(on===active)return
     active=on
     contact=warning=null
     hint.classList.remove('crossing')
-    attack=queue=avoid=false
+    estimate=null
+    life=g.player.life
+    waiting=awaitingSpawn(g)
+    attack=queue=false
+    avoid=waiting
+    timer.hidden=!on||!waiting
     panel.classList.toggle('routing',on)
     for(const tab of tabs)tab.setAttribute('aria-pressed',String((tab.dataset.mapTab==='route')===on))
     if(on){
@@ -149,7 +165,12 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   let estimate
   function update(){
     if(!active)return
-    const order=g.input.order,walking=!!order?.goal,count=order?.queue?.length||0
+    if(life!==g.player.life||waiting!==awaitingSpawn(g))return close()
+    if(waiting){
+      const remaining=respawnSeconds(g.player.deadUntil,g.time)+'s'
+      if(timer.textContent!==remaining)timer.textContent=remaining
+    }
+    const order=routeOrder(g),walking=!!order?.goal,count=order?.queue?.length||0
     if(buttons.stop.disabled===walking)buttons.stop.disabled=!walking
     if(buttons.undo.disabled===!!count)buttons.undo.disabled=!count
     for(const [key,pressed] of [['walk',!attack],['attack',attack],['queue',queue],['avoid',avoid]]){
@@ -158,7 +179,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     }
     const append=!contact||queue
     if(contact?.point){
-      const from=append&&walking?order.queue.at(-1)?.goal||order.goal:g.player
+      const from=append&&walking?order.queue.at(-1)?.goal||order.goal:routeOrigin(g)
       const live=avoid?g.defenses.filter(d=>d.hp).length:0
       if(contact.dirty||live!==contact.live||Math.hypot(contact.x-from.x,contact.y-from.y)>.5){
         contact.plan=planStops(g,contact.destination.points,queue,attack,avoid)
@@ -169,7 +190,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
       }
     }
     let text
-    if(!g.player.hp)text='Wait for respawn'
+    if(!waiting&&!g.player.hp)text='Wait for respawn'
     else if(warning&&g.time<until)text=warning
     else if(contact&&!contact.point)text='Release to cancel'
     else if(contact&&!contact.plan)text=noRoute()
@@ -181,8 +202,9 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
       const kind=contact?.destination?.label||((contact?attack:order.attackMove)?'Attack-move':'Walk')
       if(contact)contact.defenses=routeDefenses(g,contact.plan)
       const extra=contact?.defenses.length?' · Enemy range':count&&append?' · '+count+' queued':''
-      text=kind+' · ~'+Math.ceil(time)+'s'+extra
-    }else text=queue?'Tap stops in order · Done to close':'Tap to move · Hold to preview'
+      text=kind+(waiting?' · Arrive in ~':' · ~')+Math.ceil(time)+'s'+extra
+    }else if(waiting)text=queue?'Tap stops in order · Leave on respawn':'Choose where to go on respawn'
+    else text=queue?'Tap stops in order · Done to close':'Tap to move · Hold to preview'
     hint.classList.toggle('crossing',!!(contact?.point&&(!contact.plan||contact.defenses?.length)||warning&&g.time<until))
     if(hint.textContent!==text)hint.textContent=text
   }
@@ -194,8 +216,8 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     else if(key==='queue')queue=!queue
     else if(key==='walk'||key==='attack')attack=key==='attack'
     else if(beforeRoute(e,false)&&active){
-      if(key==='undo')g.input.order?.queue?.pop()
-      if(key==='stop'&&g.input.order?.goal)g.stopAttacks()
+      if(key==='undo')routeOrder(g)?.queue?.pop()
+      if(key==='stop'&&routeOrder(g)?.goal)g.stopAttacks()
     }
     update()
   })
@@ -221,7 +243,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     owned=active
     if(!active)return
     warning=null
-    if(!g.player.hp)return
+    if(!g.player.hp&&!waiting)return
     contact={id:e.pointerId,life:g.player.life,box:map.getBoundingClientRect()}
     map.setPointerCapture(e.pointerId)
     track(e)
@@ -241,19 +263,19 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   }
   function commit(e,point,append,attackMove,life,destination){
     const reason=beforeRoute(e,true)
-    if(!active||life!==g.player.life)return
+    if(!active||life!==g.player.life||waiting!==awaitingSpawn(g))return update()
     if(reason!==true)return fail(reason||'Cannot move yet')
     const current=orders.destination(point,append,attackMove)
     if(destination&&(current.key!==destination.key||current.version!==destination.version))return fail('Destination changed')
     const plan=planStops(g,current.points,append,attackMove,avoid)
     if(!plan)return fail(noRoute())
     warning=null
-    g.orderStops(plan.stops,append)
+    g.mapOrder(plan.stops,append)
     if(!append)close()
     else update()
   }
   function rightClick(e,point){
-    if(!contact&&g.player.hp)commit(e,point,queue||e.shiftKey,attack||e.ctrlKey,g.player.life)
+    if(!contact&&(g.player.hp||waiting))commit(e,point,queue||e.shiftKey,attack||e.ctrlKey,g.player.life)
   }
   for(const name of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(name,release)
   // Synchronize the label and path in one paint. A fast drag can cross
@@ -261,7 +283,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   function render(ctx){
     if(!active)return
     update()
-    if(g.player.hp&&(avoid||contact?.point))
+    if(active&&(g.player.hp||waiting)&&(avoid||contact?.point))
       paint(ctx,contact?.plan,attack,avoid?enemyRanges(g):contact?.defenses||[],contact?.point)
   }
   return {mode,render,rightClick,get active(){return active},get ownsClick(){return owned}}
