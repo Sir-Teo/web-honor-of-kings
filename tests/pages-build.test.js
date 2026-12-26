@@ -79,12 +79,15 @@ test('the asset list skips the page, the worker and the repository, and chunks i
 // Run the worker against an in-memory network and cache.
 const pageFor=(listing,body='page')=>'<head data-manifest="'+
   createHash('sha256').update(listing).digest('hex').slice(0,16)+'"></head>'+body
-function worker(files){
+function worker(files,entries=new Map()){
   if(files['manifest.json'])files['index.html']=pageFor(files['manifest.json'])
-  const origin='https://play.test/game/',entries=new Map(),listeners={},requests=[]
+  const origin='https://play.test/game/',listeners={},requests=[]
   const cache={
     match:async url=>entries.get(url)?.clone(),
-    put:async(url,response)=>{entries.set(url,response)},
+    put:async(url,response)=>{
+      if(new URL(url).pathname==='/game/'+net.failWrite)throw new DOMException('Full','QuotaExceededError')
+      entries.set(url,response)
+    },
     delete:async url=>entries.delete(url),
     keys:async()=>[...entries.keys()].map(url=>({url}))
   }
@@ -237,4 +240,46 @@ test('a staggered deployment cannot replace only half of the offline lobby',asyn
     assert.equal((await request('app-old.js')).text,'start')
     net.online=true
   }
+})
+
+for(const failed of ['manifest.json','index.html']){
+  test('a failed '+failed+' write keeps the warm lobby playable after the worker restarts',async()=>{
+    const files={'app-old.js':'start','manifest.json':await listed({'app-old.js':'start'})}
+    const {visit,request,net,entries}=worker(files)
+    const original=files['index.html']
+    await visit()
+    await request('app-old.js')
+    files['manifest.json']=await listed({'app-new.js':'new'})
+    files['index.html']=pageFor(files['manifest.json'],'new lobby')
+    net.failWrite=failed
+    assert.equal((await visit()).text,files['index.html'])
+    const restarted=worker({},entries)
+    restarted.net.online=false
+    assert.equal((await restarted.visit()).text,original)
+    assert.equal((await restarted.request('app-old.js')).text,'start')
+    assert.equal([...entries.keys()].filter(url=>url.includes('manifest.json')).length,1)
+  })
+}
+
+test('a lobby cached by an older worker survives a failed upgrade and migrates on retry',async()=>{
+  const listing=await listed({'app.js':'start'}),html=pageFor(listing)
+  const files={'app.js':'start','manifest.json':listing}
+  const {visit,request,net,entries,requests}=worker(files)
+  const scope='https://play.test/game/'
+  entries.set(scope+'index.html',new Response(html))
+  entries.set(scope+'manifest.json',new Response(listing))
+  entries.set(scope+'app.js?v='+JSON.parse(listing)['app.js'],new Response('start'))
+  net.failWrite='index.html'
+  await visit()
+  net.online=false
+  assert.equal((await visit()).text,html)
+  assert.equal((await request('app.js')).text,'start')
+  assert.ok(entries.has(scope+'manifest.json'))
+  net.online=true
+  delete net.failWrite
+  requests.length=0
+  await visit()
+  assert.equal((await request('app.js')).text,'start')
+  assert.deepEqual(requests.sort(),['','manifest.json'])
+  assert.ok(!entries.has(scope+'manifest.json'))
 })

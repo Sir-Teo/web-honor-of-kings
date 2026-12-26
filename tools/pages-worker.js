@@ -23,14 +23,15 @@ async function digest(bytes){
 }
 // Private windows and full disks reject writes. Play on from the network.
 async function put(key,response){
-  try{await (await caches.open(store)).put(key,response)}catch{}
+  try{await (await caches.open(store)).put(key,response);return true}catch{return false}
 }
 
 async function prune(previous,files){
   // Other deployments on this origin can use the same cache, including
   // installations nested under this scope. Remove only our own old keys.
   const cache=await caches.open(store)
-  for(const [path,hash] of Object.entries(previous)){
+  await cache.delete(previous.key)
+  for(const [path,hash] of Object.entries(previous.files)){
     if(files[path]!==hash)await cache.delete(keyFor(path,hash))
   }
 }
@@ -46,30 +47,45 @@ async function parseManifest(response){
   const hashes=Object.values(files)
   if(hashes.length&&hashes.every(hash=>typeof hash==='string'&&/^[0-9a-f]{16}$/.test(hash)))return files
 }
-async function cachedManifest(){
-  return parseManifest(await saved(listing))
+async function revision(page){
+  if(page)return /data-manifest="([0-9a-f]{16})"/.exec(await page.text().catch(()=>''))?.[1]
+}
+async function cachedVersion(){
+  const hash=await revision(await saved(index))
+  const key=hash&&keyFor('manifest.json',hash)
+  const copy=key&&await saved(key)
+  // Earlier workers kept a single unversioned listing.
+  return {key:copy?key:listing,files:await parseManifest(copy||await saved(listing))}
 }
 
 // The entry page and manifest can reach a CDN edge at different times.
 // Keep the last working pair until the new page names this exact listing.
 function refresh(page){
-  const previous=cachedManifest()
-  const update=Promise.all([page.then(r=>r.clone()),fetch(listing,{cache:'no-cache'})])
-    .then(async([entry,response])=>{
-      if(!entry.ok||!response.ok)return previous
+  const previous=cachedVersion()
+  const update=Promise.all([page.then(r=>r.clone()),fetch(listing,{cache:'no-cache'}),previous])
+    .then(async([entry,response,old])=>{
+      if(!entry.ok||!response.ok)return old.files
       const files=await parseManifest(response.clone())
-      if(!files)return previous
+      if(!files)return old.files
       const hash=await digest(await response.clone().arrayBuffer())
       // Older pages lack the revision tag. They can still fill the asset
       // cache, but cannot replace a verified page and listing.
-      if(!(await entry.clone().text()).includes('data-manifest="'+hash+'"'))return await previous??files
+      if(await revision(entry.clone())!==hash)return old.files??files
       if(manifest!==update)return files
-      await Promise.all([put(index,entry),put(listing,response)])
-      const old=await previous
-      if(old&&manifest===update)prune(old,files).catch(()=>{})
+      // The page is the pointer to its immutable listing. A failed write
+      // at either step must leave the old page and all its assets usable.
+      const key=keyFor('manifest.json',hash)
+      const changed=old.key!==key||!old.files
+      if(changed&&!await put(key,response))return files
+      if(manifest!==update)return files
+      const stored=await put(index,entry)
+      if(old.key!==key&&manifest===update){
+        if(stored&&old.files)prune(old,files).catch(()=>{})
+        if(!stored)await (await caches.open(store)).delete(key)
+      }
       return files
     }).catch(async()=>{
-      const files=await previous
+      const {files}=await previous
       // Retry after a transient failure during a first installation.
       if(!files&&manifest===update)manifest=null
       return files
@@ -98,7 +114,7 @@ async function keep(path,hash,response){
 }
 function currentManifest(){
   if(manifest===null)return refresh(fetch(index,{cache:'no-cache'}))
-  return manifest??=cachedManifest()
+  return manifest??=cachedVersion().then(version=>version.files)
 }
 // Only copy resources actually loaded before activation, using the same
 // byte check as a normal fetch. Leave draft and battle downloads lazy.
