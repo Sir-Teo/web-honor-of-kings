@@ -149,7 +149,7 @@ Turn on **Avoid towers** to route new stops around enemy towers, the crystal and
 
 While waiting to respawn, choose **Route** beside **Death recap** to plan your return. **Avoid towers** starts on. The line starts at your base slot or your Practice position. The arrival estimate includes the remaining countdown and the speed boost on leaving base. You can mix Walk and Attack-move, queue more stops or replace the route. A highlighted **Route** button confirms your plan.
 
-Reopen **Route** and choose **Stop**, or press **X** to cancel. On respawn the map closes and the hero starts following the saved path. A finger still previewing a different destination won’t change that plan. Steer or attack to take over. In-place revivals leave the planner unavailable.
+Reopen **Route** and choose **Stop**, or press **X** to cancel. On respawn the map closes and the hero starts following the saved path. A finger still previewing a different destination won’t change that plan. Steer or attack to take over. If your return position changes, the next route starts there and drops the old stops. In-place revivals leave the planner unavailable.
 
 With **Avoid towers** off, holding a destination highlights only the ranges the new path crosses. Travel time includes turns, the spring speed boundary and temporary movement bonuses. It assumes uninterrupted movement. Fighting, new items and other speed changes can alter arrival. Manual steering takes over immediately.
 
@@ -178,7 +178,8 @@ The ring on Attack tracks the shared interval for basic, minion and tower attack
 - A right-click to walk or pursue replaces an earlier attack tap still waiting for its first simulation step. An attack already in motion continues. Holding Space keeps the attack command active.
 - While holding **Attack**, tap **Last Hit** or **Tower** to direct one ready or reserved swing. If both buttons go down together, **Last Hit** or **Tower** takes priority. Release that button and keep holding **Attack** to resume your usual target on the next swing. Pressing **Attack** again after release replaces a reservation.
 - Lifting your finger keeps a reserved swing. If the phone interrupts the touch, the game drops that finger’s pending attack. A swing already underway continues.
-- Defeat clears held movement, attacks and skill aiming, including when Sage’s Sanctuary revives you. Press again after revival to give a new command. Auto Attack still follows your settings.
+- Defeat clears held movement, attacks and skill aiming, including when Sage’s Sanctuary revives you. A press that starts during the countdown cannot trigger Recovery, Recall, Teleport or an active item after you return. Press again after revival to give a new command. Auto Attack still follows your settings.
+- A minimap drag ends when you fall and when you return. Drag again to look around during the countdown. You can still shop and plan a route while waiting for a fountain respawn.
 
 The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one. A quick joystick flick between ticks moves you one step, even just after you lift from a longer drag.
 

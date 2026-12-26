@@ -1,3 +1,5 @@
+import {secondsLeft,tenthsLeft} from './match-clock.js'
+
 // Match clock at defeat, frozen for that life. Regional balance notes give
 // the opening steps and late cap. Interpolate the 4–20 minute interval.
 export function respawnDelay(time){
@@ -7,7 +9,13 @@ export function respawnDelay(time){
   return Math.min(60,46+Math.floor((step-40)/2))
 }
 
-export {secondsLeft as respawnSeconds} from './match-clock.js'
+export {secondsLeft as respawnSeconds}
+
+// Keep the personal countdown and route planner on the same tick. Round
+// up through the last playable fraction, including an off-grid deadline.
+export function respawnClock(u,t){
+  return (u.deadUntil-t<=3+1e-8?tenthsLeft(u.deadUntil,t):secondsLeft(u.deadUntil,t))+'s'
+}
 
 export function respawnProgress(u,t){
   const start=u.defeat?.at
@@ -36,5 +44,9 @@ export function routeOrigin(g){
 export function routeOrder(g){
   if(g.player.hp)return g.input.order
   const plan=g.input.respawnRoute
-  if(plan&&plan.life===g.player.life&&awaitingSpawn(g))return plan
+  if(!plan||plan.life!==g.player.life||!awaitingSpawn(g))return
+  // Match.respawn rejects a changed origin. A newly queued stop must
+  // start at the new spawn instead of extending a discarded route.
+  const from=routeOrigin(g)
+  if(plan.x===from.x&&plan.y===from.y)return plan
 }

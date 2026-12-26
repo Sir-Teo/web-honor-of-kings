@@ -1,4 +1,4 @@
-import {awaitingSpawn,routeOrder,routeOrigin,respawnSeconds} from './respawn.js'
+import {awaitingSpawn,routeOrder,routeOrigin,respawnClock} from './respawn.js'
 import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
@@ -169,7 +169,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     if(!active)return
     if(life!==g.player.life||waiting!==awaitingSpawn(g))return close()
     if(waiting){
-      const remaining=respawnSeconds(g.player.deadUntil,g.time)+'s'
+      const remaining=respawnClock(g.player,g.time)
       if(timer.textContent!==remaining)timer.textContent=remaining
     }
     const order=routeOrder(g),walking=!!order?.goal,count=order?.queue?.length||0

@@ -1267,6 +1267,10 @@ export class Match{
     }
     if(v.kind==='base'){this.vote=null;this.winner=u.team;return}
     if(v.hero){
+      // A camp assignment alone can draw boss aggro. Reconsider the route
+      // from the next life, even when Sanctuary revives us inside the pit.
+      v.camp=v.gank=v.route=v.steering=null
+      v.returningToCamp=false
       if(beginSanctuary(v,t)){
         if(v.revives===2)spentSanctuary(v)
         return dealt

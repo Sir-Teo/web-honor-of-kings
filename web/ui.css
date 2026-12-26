@@ -2062,6 +2062,26 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   background:conic-gradient(#ffe5a8 var(--remaining),#65809a80 0);
   -webkit-mask:url(assets/recap-ring.png) center/contain no-repeat;mask:url(assets/recap-ring.png) center/contain no-repeat
 }
+.respawning #status>span,.reviving #status>span{font-variant-numeric:tabular-nums}
+.respawning:not(.desktop) .stackEffects #status>span{font-size:11px;letter-spacing:-.01em}
+.respawning:not(.desktop) .stackEffects #status>span::before{width:1em;height:1em;margin-right:.25em}
+.respawning #status>span[data-soon]{color:#aaffea}
+.respawning #status>span[data-soon]::before{background:conic-gradient(#aaffea var(--remaining),#568e9e8c 0)}
+.reviving:not(.desktop) #stick{display:none}
+.reviving #status{background:none}
+.reviving #status>span{
+  --accent:#99ffe0;display:inline-block;position:relative;
+  width:max-content;min-width:15.3em;padding:.32em .65em .72em;
+  white-space:pre;font-size:max(11px,.93em);line-height:1.32;
+  background:linear-gradient(90deg,#07193060,#051a30eb 9% 91%,#07193060);
+  text-shadow:0 1px 2px #021124;color:var(--accent)
+}
+.reviving #status>span[data-risk]{--accent:#ffbf94}
+.reviving #status>span::first-line{font-size:1.06em;font-weight:bold;color:#f5faff}
+.reviving #status>span::after{
+  content:'';position:absolute;inset:auto .85em .18em;height:3px;border-radius:3px;
+  background:linear-gradient(to right,var(--accent) calc(100% - var(--remaining)),#456782 0)
+}
 .recapStats{display:flex;align-items:center;justify-content:space-evenly;gap:.5em;text-align:center}
 .damageDial{flex-shrink:0;position:relative;display:flex;flex-direction:column;justify-content:center;width:8.2em;aspect-ratio:1;background:url(assets/recap-dial.png) center/contain no-repeat}
 .damageDial:before{
@@ -5841,6 +5861,12 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
     & #status #scoreMessage:not(.openingCheer){
       font-size:11px;line-height:1.1
     }
+  }
+  /* The stick is hidden during an in-place revival. Use that side of
+     the screen to keep the health and vision line clear of skill two. */
+  .battle.reviving:not(.desktop,.respawning) #battleControls.compactScore #announcement~#status:not(.lesson){
+    --caption-start:4px;
+    --caption-width:min(17em,calc(var(--caption-end) - var(--caption-start)))
   }
   @media(max-width:349px),(max-height:279px){
     .battle:not(.desktop,.respawning) #battleControls.portraitRow #announcement~#status:not(.lesson),

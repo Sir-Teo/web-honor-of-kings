@@ -5,6 +5,8 @@ import {heroes} from '../web/heroes.js'
 import {allyState} from '../web/allies.js'
 import {respawnDelay,respawnProgress,respawnSeconds} from '../web/respawn.js'
 import {scoreSignal} from '../web/score-signals.js'
+import {indexOf,purchase} from '../web/equipment.js'
+import {jungleTarget} from '../web/jungle.js'
 
 test('5v5 respawns grow with the match clock from eight seconds to one minute',()=>{
   for(const [time,delay] of [[0,8],[29.99,8],[30,8.9],[60,9.9],[239,16.6],[240,20],
@@ -62,4 +64,53 @@ test('both teams share the same delay regardless of level, while practice stays 
   training.time=1200
   training.hurt(training.heroes[1],training.player,1e6)
   assert.equal(training.player.deadUntil,1206+training.player.level)
+})
+
+function jungler(time,team=0){
+  const g=new Match(heroes[0])
+  const u=g.heroes.find(h=>h.team===team&&h.hero.lane==='Jungle')
+  g.wave=Infinity
+  g.time=time
+  g.bot=(v,dt)=>{if(v===u)g.heroBot(v,dt)}
+  const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
+  return {g,u,step}
+}
+
+test('a Sanctuary revival near a reset boss does not pull it again while leaving the pit',()=>{
+  for(const retreat of [false,true]){
+    const {g,u,step}=jungler(260)
+    const b=g.bosses[0]
+    Object.assign(u,{x:b.x-5,y:b.y,level:12,gold:5000})
+    assert.ok(purchase(u,indexOf(1337)))
+    Object.assign(u,{hp:u.max,mana:u.maxMana,gold:0})
+    step(1)
+    assert.equal(u.camp,b)
+    g.hurt(u,b,50)
+    if(retreat)u.mana=0
+    u.hp=1
+    g.hurt(b,u,b.atk)
+    step(59)
+    assert.ok(u.sanctuary&&!b.aggro&&b.hp===b.max)
+    step(1)
+    assert.ok(u.hp>0&&u.hp<u.max*.65)
+    assert.equal(u.retreat,retreat)
+    assert.ok(!b.aggro)
+    if(!retreat)assert.equal(u.camp,jungleTarget(g,u))
+    step(90)
+    assert.ok(!b.aggro&&b.hp===b.max)
+  }
+})
+
+test('a returning jungler reconsiders a live camp when river bosses spawn during defeat',()=>{
+  for(const team of [0,1]){
+    const {g,u,step}=jungler(225,team)
+    step(1)
+    const camp=u.camp
+    assert.ok(camp.hp&&!camp.boss)
+    g.hurt(g.heroes[team?0:5],u,1e6)
+    g.time=u.deadUntil-1/30
+    step(1)
+    assert.ok(u.hp&&camp.hp&&jungleTarget(g,u).boss)
+    assert.equal(u.camp,jungleTarget(g,u))
+  }
 })

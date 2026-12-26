@@ -21,11 +21,11 @@ async function measure(page,phase){
       style.setProperty('--safe-height','calc(100dvh - '+(b+t)+'px)')
       return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))))
     },[inset,bottom,top])
-    const state=await page.evaluate(([inset,bottom,top])=>{
+    const state=await page.evaluate(([inset,bottom,top,reviving])=>{
       const boxes={},issues=[]
       const controls='#mini,#expandMap,#shop,#quick,#quickAlt,#recall,#recovery,#common,#combat button,#directSignals button'
       const targets='#score,#pause,#allies button,#portraits button,#buffs [data-effect]'
-      const watching='#status,#deathRecap,#spawnRoute,#spectate,#scoreMessage'
+      const watching=reviving?'#status>span':'#status,#deathRecap,#spawnRoute,#spectate,#scoreMessage'
       const all=[...document.querySelectorAll([controls,targets,watching].join(','))]
       const entries=all.map(el=>[el,el.getBoundingClientRect()]).filter(([,r])=>r.width&&r.height)
       const name=el=>el.id||el.dataset.effect||el.parentNode.id+'.'+[...el.parentNode.children].indexOf(el)
@@ -33,7 +33,7 @@ async function measure(page,phase){
         if(el.matches(controls))continue
         const key=name(el)
         if(r.x<inset-.1||r.y<top-.1||r.right>innerWidth-inset+.1||r.bottom>innerHeight-bottom+.1)issues.push(key+' out of bounds')
-        if(!el.matches('#scoreMessage,#status')&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+        if(!el.matches('#scoreMessage,#status,#status>span')&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
           issues.push(key+' blocked')
         for(const [other,b] of entries){
           if(el.contains(other)||other.contains(el))continue
@@ -48,11 +48,12 @@ async function measure(page,phase){
         boxes[key]=[r.x,r.y,r.width,r.height]
       }
       return {boxes,issues}
-    },[inset,bottom,top])
+    },[inset,bottom,top,phase==='revive'])
     const label=[phase,width,height,inset,bottom,top].join(' ')
     assert.deepEqual(state.issues,[],label)
     for(const id of ['score','pause','allies.0','allies.3','azure'])assert.ok(state.boxes[id],label+' '+id)
-    if(phase!=='live')for(const id of ['status','spectate','watchNext','deathRecap','spawnRoute'])assert.ok(state.boxes[id],label+' '+id)
+    if(phase==='revive')assert.ok(state.boxes['status.0'],label)
+    else if(phase!=='live')for(const id of ['status','spectate','watchNext','deathRecap','spawnRoute'])assert.ok(state.boxes[id],label+' '+id)
     if(phase==='report')assert.ok(state.boxes.scoreMessage,label)
     rows.push(state.boxes)
   }
@@ -107,8 +108,19 @@ async function run(){
         assert.deepEqual(report[i][key],box,size+' shifted '+key+' while watching')
       }
     }
+    // A long revival warning must fit beside the skill buttons even on
+    // the narrowest landscape screens with a simulated camera cutout.
+    await page.evaluate(()=>{
+      const p=game.player
+      game.scoreMessage=null
+      p.sanctuary={x:p.x,y:p.y,hp:3000}
+      p.deadUntil=game.time+1.3
+      Object.assign(game.heroes[1],{x:48,y:50})
+    })
+    await page.waitForSelector('.reviving #status>span:has-text("5 visible enemies")')
+    await measure(page,'revive')
     assert.deepEqual(errors,[])
-    console.log(layouts.length+' touch layouts passed through defeat, spectating and team reports')
+    console.log(layouts.length+' touch layouts passed through defeat, spectating, team reports and revival')
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

@@ -80,8 +80,26 @@ test('Stop, a different life, a moved spawn or an ended match invalidates a plan
     const g=defeated()
     place(g,mid)
     change(g)
+    assert.ok(!routeOrder(g))
     g.respawn(g.player)
     assert.ok(!g.input.order&&!g.input.respawnRoute)
+  }
+})
+
+test('a stop queued after a spawn change starts a fresh route from the new origin',()=>{
+  for(const practice of [false,true]){
+    const g=defeated(practice),p=g.player
+    place(g,mid)
+    if(practice)p.trainingSpot=[46,52]
+    else p.spawn.x++
+    assert.ok(!routeOrder(g))
+    const next=place(g,west,true,true)
+    assert.deepEqual(next.from,practice?{x:46,y:52}:p.spawn)
+    assert.equal(routeOrder(g).queue.length,0)
+    g.time=p.deadUntil-1/30
+    g.tick(1/30)
+    assert.ok(p.hp&&g.input.order?.attackMove)
+    assert.deepEqual(g.input.order.goal,west)
   }
 })
 

@@ -41,7 +41,8 @@ import {cameraMarkup,touchCamera} from './camera-touch.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
-import {respawnProgress,respawnSeconds,awaitingSpawn,routeOrder} from './respawn.js'
+import {respawnClock,awaitingSpawn,routeOrder} from './respawn.js'
+import {respawnReadout} from './respawn-hud.js'
 import {recordMatch} from './history.js'
 import {beginRecording,captureFrame} from './map-recording.js'
 import {announcement,battleCaption} from './announcements.js'
@@ -732,7 +733,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const recapButton=$('#deathRecap'),routeButton=$('#spawnRoute')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
-  const countdown=()=>(p.sanctuary?"Sage's Sanctuary · Reviving in ":'Respawn in ')+respawnSeconds(p.deadUntil,g.time)
+  const countdown=()=>'Respawn in '+respawnClock(p,g.time)
   recapButton.onclick=()=>{
     if(paused||p.hp||p.sanctuary||!g.lastRecap)return
     clear()
@@ -875,16 +876,38 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // Use the physical key event's timestamp for shortcuts. Dispatching
   // a second synthetic click here would substitute its delivery time.
   const utilities=new Map()
+  // The life ID advances on defeat. A press during the countdown has
+  // the same ID as the next life, but cannot start a combat command.
+  const activeLife=()=>p.hp?p.life:null
+  function bindInspected(b,command,read){
+    // The skill inspector owns the tap and consumes long presses.
+    // Keep the original release time even when it forwards a second thumb.
+    let press
+    b.addEventListener('pointerdown',e=>{
+      if(!e.button)press={id:e.pointerId,down:read()}
+    },{capture:true,signal})
+    b.addEventListener('pointerup',e=>{
+      if(e.pointerId===press?.id)press.up=e
+    },{capture:true,signal})
+    b.addEventListener('pointercancel',e=>{
+      if(e.pointerId===press?.id)press=null
+    },{signal})
+    b.onclick=e=>{
+      const tap=press
+      press=null
+      if(tap?.up||!e.detail)command(tap?.up??e,tap?.down)
+    }
+  }
   function bindUtility(button,key,activate,read){
-    const use=(e,value=read?.())=>{
-      if(!button.hidden&&!button.disabled&&beforeAction(e)){
+    const snapshot=()=>({life:activeLife(),value:read?.()})
+    const use=(e,down=snapshot())=>{
+      if(down.life===p.life&&!button.hidden&&!button.disabled&&beforeAction(e)){
         if(e.type==='keydown')presses.tap(button)
-        activate(value)
+        activate(down.value)
       }
     }
-    // Shadow distinguishes a tap from reading its description.
-    if(button===shadow)button.onclick=use
-    else bindCommand(button,use,read)
+    if(button===shadow)bindInspected(button,use,snapshot)
+    else bindCommand(button,use,snapshot)
     utilities.set(key,use)
   }
   bindUtility(moon,'n',()=>{if(useActive(g,p))stopAim()})
@@ -907,7 +930,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // A press meant to cancel or board can outlast a hit or arrival.
   // A second Recall in the same tick even has the same end time.
   bindUtility(recall,'f',down=>{
-    if(down.sequence!==recallSequence||down.life!==p.life||down.end!==p.recall||down.flight!==p.nimbus||down.travel)return
+    if(down.sequence!==recallSequence||down.end!==p.recall||down.flight!==p.nimbus||down.travel)return
     if(p.recall)return g.toggleRecall(p)
     recallPrompt=channelHint('recall')
     nextHud=0
@@ -915,7 +938,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       recallSequence++
       startChannel()
     }
-  },()=>({sequence:recallSequence,life:p.life,end:p.recall,flight:p.nimbus,travel:!!p.teleport||g.portal.channel?.u===p}))
+  },()=>({sequence:recallSequence,end:p.recall,flight:p.nimbus,travel:!!p.teleport||g.portal.channel?.u===p}))
   bindUtility(recovery,'h',()=>g.recover(p))
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   function walkMap(point,e){
@@ -953,7 +976,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     destinations.draw()
   }
   const laneTravel=()=>g.portal.channel?.u===p?g.portal.channel:null
-  const travelPress=()=>({life:p.life,spell:p.teleport??null,lane:laneTravel()})
+  const travelPress=()=>({life:activeLife(),spell:p.teleport??null,lane:laneTravel()})
   // A held Cancel belongs to the original channel, even if a hit,
   // arrival or replacement occurs while catching up to the release.
   function travelCommand(e,spell,down=travelPress()){
@@ -1432,23 +1455,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   casts.forEach((b,i)=>{
     if(i===3&&common==='teleport'){
-      // The skill inspector owns the tap and consumes long presses.
-      // Keep the original release time even when it forwards a second thumb.
-      let press
-      b.addEventListener('pointerdown',e=>{
-        if(!e.button)press={id:e.pointerId,down:travelPress()}
-      },{capture:true,signal})
-      b.addEventListener('pointerup',e=>{
-        if(e.pointerId===press?.id)press.up=e
-      },{capture:true,signal})
-      b.addEventListener('pointercancel',e=>{
-        if(e.pointerId===press?.id)press=null
-      },{signal})
-      b.onclick=e=>{
-        const tap=press
-        press=null
-        if(tap?.up||!e.detail)travelCommand(tap?.up??e,true,tap?.down)
-      }
+      bindInspected(b,(e,down)=>travelCommand(e,true,down),travelPress)
       return
     }
     let start,radius,edge,lastX,lastY,thumb
@@ -2185,13 +2192,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // holds once, before any revival tick, without closing spectator tools.
   let combatLife=p.life
   function syncCombatLife(){
-    const life=p.hp?p.life:null
+    const life=activeLife()
     if(life===combatLife)return false
     const ended=combatLife!=null
     combatLife=life
     // The countdown hides the touch joystick. Restore it on the first
     // playable draw instead of waiting for the next 100 ms HUD update.
     nextHud=0
+    // Pans started in combat or spectator mode end with that view.
+    // A finger still on the minimap must not drag the next life's camera.
+    if(mapOwner!=null)endMapPan()
+    if(ended&&g.input.freeCamera)setFreeCamera(false)
     if(ended)clearCombat()
     return ended
   }
@@ -2527,8 +2538,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       recallPrompt=prompt
     }
     const travel=channeling||(g.travelHint?.until>g.time?g.travelHint:null)
+    const preciseClock=!p.hp&&p.deadUntil-g.time<=3+1e-8
     const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint||
-      travel!==lastTravel||!!(channeling&&steps)
+      travel!==lastTravel||!!((channeling||preciseClock)&&steps)
     lastTravel=travel
     lastShotHint=aimForecast
     refreshShop(refresh)
@@ -2565,8 +2577,18 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(training)updateCombo(desktop(),bindings,attackIcons?.[shownForm])
     const channel=p.nimbus?'Nimbus Cloud':canFly?(desktop()?bindings.recall+' again to fly':'Tap Recall to fly'):'Recalling'
-    root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
-    if(!p.hp&&!p.sanctuary)$('#status').style.setProperty('--remaining',respawnProgress(p,g.time)*100+'%')
+    const waiting=respawnReadout(g)
+    root.classList.toggle('respawning',waiting?.kind==='spawn')
+    root.classList.toggle('reviving',waiting?.kind==='revive')
+    if(waiting){
+      status.parentElement.style.setProperty('--remaining',waiting.remaining*100+'%')
+      status.toggleAttribute('data-soon',preciseClock)
+      status.toggleAttribute('data-risk',!!waiting.danger)
+    }else if(status.hasAttribute('data-soon')||status.parentElement.style.getPropertyValue('--remaining')){
+      status.parentElement.style.removeProperty('--remaining')
+      status.removeAttribute('data-soon')
+      status.removeAttribute('data-risk')
+    }
     routeButton.toggleAttribute('hidden',!awaitingSpawn(g))
     const objective=objectiveReadout(g)
     if(!routeButton.hidden){
@@ -2616,7 +2638,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const returning=journey??recallReadout(g,channel)
     if(lockNotice&&(lockNotice.until<=g.time||p.ranks[lockNotice.i]||g.canUpgrade(p,lockNotice.i)))lockNotice=null
     const locked=lockNotice&&skills[lockNotice.i].getAttribute('aria-describedby')!=='skillTip'&&learnHint(p,lockNotice.i)
-    const notice=!p.hp?countdown():aimHint||recallPrompt||(p.recall||journey?returning?.text:
+    const notice=!p.hp?waiting?.text:aimHint||recallPrompt||(p.recall||journey?returning?.text:
       highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit))
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
