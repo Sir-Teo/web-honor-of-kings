@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {applyLoadout,loadoutPages} from '../web/loadouts.js'
-import {autoSkillDelay,autoSkills,skillDeadline,completeOrder,defaultOrder,maxRank,nextSkill,skillOrder,xpNeeded} from '../web/skill-order.js'
+import {autoSkillDelay,autoSkills,skillDeadline,completeOrder,defaultOrder,learnHint,learnLevel,maxRank,rankLevel,nextSkill,skillOrder,xpNeeded} from '../web/skill-order.js'
 
 test('the opening skill, upgrades and manual corrections stay within rank limits',()=>{
   for(const priority of [0,1]){
@@ -168,4 +168,27 @@ test('opening and upgrade priorities can differ and a player can replace either 
     assert.deepEqual(g.player.skillOrder,override)
     assert.notEqual(g.player.skillOrder,override)
   }
+})
+
+test('manual skill access uses legal rank thresholds and the next unspent point',()=>{
+  for(let i=0;i<3;i++){
+    for(let rank=1;rank<=maxRank(15,i);rank++){
+      const level=rankLevel(i,rank)
+      assert.equal(maxRank(level,i),rank)
+      assert.ok(maxRank(level-1,i)<rank)
+    }
+    assert.equal(rankLevel(i,maxRank(15,i)+1),null)
+  }
+  const u={level:1,points:0,xp:39.75}
+  assert.equal(learnLevel(u,0),2)
+  assert.equal(learnHint(u,0),'Learn at Lv. 2 · 101 XP left')
+  assert.equal(learnHint(u,2),'Learn at Lv. 4 · 671 XP left')
+  Object.assign(u,{level:3,xp:399.5,points:1})
+  assert.equal(learnHint(u,2),'Learn at Lv. 4 · 1 XP left')
+  Object.assign(u,{level:4,xp:0})
+  assert.equal(learnHint(u,2),'Available')
+  u.points=0
+  assert.equal(learnHint(u,2),'Learn at Lv. 5 · '+xpNeeded(4)+' XP left')
+  u.level=15
+  assert.equal(learnHint(u,2),'No skill points')
 })

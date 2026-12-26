@@ -9,7 +9,7 @@ import {oakDamage,vaultDamage} from './consort-yu.js'
 import {windSpeed} from './traits.js'
 import {shadowRank,shadowDamage,shadowCooldown} from './gao.js'
 import {commonCooldown,smiteDamage} from './common.js'
-import {maxRank,maxLevel} from './skill-order.js'
+import {learnHint,learnLevel,maxRank,maxLevel} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {frostDamage,iceCapacity} from './zhaojun.js'
 import {bladeSpeed} from './movement.js'
@@ -177,9 +177,15 @@ export function skillSummary(g,i){
   const p=g.player,rank=p.ranks[i]
   const mode=rank&&recastMode(p,i,g.time)
   if(mode)return ['Rank '+rank,mode==='free'?'Free cast':'Recast · 0 MP',...followDetails(p,i,g.time,mode)].join(' · ')
-  const detail=[rank?'Rank '+rank:g.canUpgrade(p,i)?'Available':'Planned Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1),+g.cooldown(p,i).toFixed(2)+'s cooldown']
+  const detail=[rank?'Rank '+rank:learnHint(p,i)]
+  if(!rank){
+    const planned=p.skillOrder.indexOf(i)+1,first=learnLevel(p,i)
+    if(first!=null&&planned>first)detail.push('Planned Lv. '+planned)
+  }
+  detail.push(+g.cooldown(p,i).toFixed(2)+'s cooldown')
   if(g.suggestedSkill(p)===i)detail.push('Suggested upgrade')
-  detail.push(...skillDetails(p,i,g.time))
+  if(rank)detail.push(...skillDetails(p,i,g.time))
+  else if(!g.canUpgrade(p,i))detail.push('Rank 1',...skillAtRank(p,i,1,g.time).details)
   if(p.maxMana)detail.push(p.hero.cost[i]+' MP')
   if(rank)detail.push(readyState(p.cd[i],g.time))
   return detail.join(' · ')

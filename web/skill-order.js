@@ -23,6 +23,27 @@ export function passiveXP(start,end){
 
 export const maxRank=(level,i)=>i===2?Math.min(3,Math.floor(level/4)):Math.min(6,Math.ceil(level/2))
 
+// The saved order controls recommendations. Manual upgrades are available
+// as soon as both the level requirement and a spare point are satisfied.
+export function rankLevel(i,rank){
+  for(let level=1;level<=maxLevel;level++)if(maxRank(level,i)>=rank)return level
+  return null
+}
+
+export function learnLevel(p,i){
+  const level=Math.max(p.level+(p.points?0:1),rankLevel(i,1))
+  return level<=maxLevel?level:null
+}
+
+export function learnHint(p,i){
+  const level=learnLevel(p,i)
+  if(level==null)return 'No skill points'
+  if(level===p.level)return 'Available'
+  let xp=-p.xp
+  for(let n=p.level;n<level;n++)xp+=xpNeeded(n)
+  return 'Learn at Lv. '+level+' · '+Math.max(0,Math.ceil(xp))+' XP left'
+}
+
 // Replay the planned prefix, counting manual choices against the earliest
 // matching rank. Fill the first missing legal rank before following later picks.
 export function nextSkill(ranks,level,order){

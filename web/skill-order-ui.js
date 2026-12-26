@@ -1,5 +1,5 @@
 import {skillIcon} from './heroes.js'
-import {completeOrder,maxRank,skillOrder} from './skill-order.js'
+import {completeOrder,rankLevel,skillOrder} from './skill-order.js'
 
 export function editOrder(dialog,hero,page,onSave){
   let order=skillOrder(hero,page),step=0
@@ -24,9 +24,10 @@ export function editOrder(dialog,hero,page,onSave){
     dialog.querySelector('h3').textContent='Level '+(step+1)+' · '+hero.skills[order[step]][0]
     choices.forEach((b,i)=>{
       const rank=order.slice(0,step).filter(s=>s===i).length
-      b.disabled=rank>=maxRank(step+1,i)
+      const level=rankLevel(i,rank+1)
+      b.disabled=level==null||level>step+1
       b.setAttribute('aria-pressed',order[step]===i)
-      b.lastChild.textContent=b.disabled?(rank===(i===2?3:6)?'Max rank':'Locked'):'Rank '+(rank+1)
+      b.lastChild.textContent=b.disabled?(level?'Lv. '+level:'Max rank'):'Rank '+(rank+1)
     })
   }
   levels.forEach((b,i)=>b.onclick=()=>{step=i;render()})

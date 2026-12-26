@@ -17,12 +17,14 @@ async function run(){
         Match.prototype.tick=function(dt){
           window.game=this
           this.settings.auto=false
-          tick.call(this,dt)
+          // Keep the active cooldown fixed while the browser resizes and
+          // checks hover panels. The real cast and level-ups happen first.
+          if(this.player.level<15)tick.call(this,dt)
         }
       })
       await press('.confirm button')
       await page.waitForSelector('#score b')
-      async function verify(ranks){
+      async function verify(ranks,access=[]){
         await page.waitForFunction(ranks=>ranks.every((n,i)=>
           document.querySelector('.spell.s'+i+' i').dataset.rank===String(n)),ranks)
         const data=await page.locator('.spell i').evaluateAll(rings=>rings.map(ring=>{
@@ -34,10 +36,10 @@ async function run(){
           assert.ok(data[i][0].includes('skill-rank-'+limit+'.png'))
           assert.match(data[i][1],/conic-gradient/)
           assert.equal(data[i][2],(360/limit*n)+'deg')
-          assert.equal(data[i][3],'Rank '+n+' of '+limit)
+          assert.equal(data[i][3],'Rank '+n+' of '+limit+(access[i]?' · '+access[i]:''))
         }
       }
-      await verify([0,1,0])
+      await verify([0,1,0],['Learn at Lv. 2',null,'Learn at Lv. 4'])
       if(!hasTouch){
         await page.hover('.spell.s1')
         await page.waitForSelector('#skillTip')
@@ -79,7 +81,7 @@ async function run(){
           await page.mouse.move(0,0)
         }
         await page.setViewportSize({width,height})
-        await verify([0,1,0])
+        await verify([0,1,0],['Available to learn',null,'Available to learn'])
       }else assert.equal(await page.isVisible('#skillTip'),false)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/upgrade-'+width+'.jpg'})
       for(const i of [2,1,0]){

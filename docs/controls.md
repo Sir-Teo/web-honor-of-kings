@@ -31,7 +31,9 @@ Open **Customize match keys** under Match keyboard to swap the twelve letters as
 
 ## Skill upgrades
 
-Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recommended skill and blue marks other choices. You can tap a plus while steering or aiming. Slide off the plus to cancel. If the rank changes before you lift, the tap won’t spend another point. You can also tap an unlearned skill to learn it. If a skill unlocks during a press, release and press again to cast. A lock means the skill cannot be learned yet.
+Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recommended skill and blue marks other choices. You can tap a plus while steering or aiming. Slide off the plus to cancel. If the rank changes before you lift, the tap won’t spend another point. You can also tap an available skill to learn it. Drag away to cancel. If it unlocks during a press, lift and tap again to learn it. If it was learned automatically, tap again to cast.
+
+A locked skill shows the earliest level at which you can spend a point on it. Tap the lock or press the skill key to see how much XP you still need. Hold it for one second on touch screens or hover with a mouse to check the first rank and any later level in your plan. Inspecting or learning a skill keeps your current pursuit and queued attacks intact.
 
 On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. Lift to close without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
 

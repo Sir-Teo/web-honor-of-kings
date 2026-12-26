@@ -28,7 +28,7 @@ import {startCombo} from './skill-combos.js'
 import {showMvp} from './mvp.js'
 import {matchWakeLock} from './display.js'
 import {recastFraction} from './recast.js'
-import {maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
+import {learnHint,maxRank,maxLevel,autoSkills,skillDeadline} from './skill-order.js'
 import {matchKeys,actionKey,typedKey,castMode,chargedSkill,mapSkill} from './match-keys.js'
 import {dashGuide,collisionPoint} from './dash.js'
 import {controlLock,castLockHint} from './control.js'
@@ -84,7 +84,7 @@ import {recallReadout} from './recall-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
-import {earlierMoves,moveTime,roundedLift} from './pointer-samples.js'
+import {earlierMoves,firstOutside,moveTime,roundedLift} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop} from './route-stop.js'
 import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,fitTouchWidth,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,bindBattleTaps,holdControl,releaseControl,minimapLayout} from './touch-layout.js'
@@ -344,7 +344,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
   let previewSlot,gesture=null,shownCast=null,liftedMove=null
-  let adjustWheel,castTouch,castDragged,castGuard,cancelState,pressAction
+  let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice
   let cancelBox
   // A command can cross the automatic upgrade deadline, either during
   // catch-up on press or while the player holds the skill wheel.
@@ -353,7 +353,31 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return g.canUpgrade(p,i)?'learn':'locked'
   }
   function learnOnPress(i,action){
-    if(action==='learn'&&!p.ranks[i])g.upgrade(p,i)
+    if(p.ranks[i])return
+    if(action==='learn')g.upgrade(p,i)
+    else if(!g.canUpgrade(p,i)){
+      lockNotice={i,until:g.time+2.4}
+      nextHud=0
+    }
+  }
+  function cancelLearning(){
+    if(!learning)return
+    learning=null
+    tip.hide()
+  }
+  // An unlearned slot is a tap target, never an aim wheel. Inspecting or
+  // learning it must leave buffered attacks, pursuit and steering intact.
+  function trackLearning(e){
+    const {i,action,x,y}=learning
+    if(!learning.cancelled&&firstOutside(e,x,y,10)){
+      // Keep ownership through lift so Escape still dismisses this drag.
+      learning.cancelled=true
+      tip.hide()
+    }
+    if(e.type==='pointermove')return
+    const activate=e.type==='pointerup'&&!learning.cancelled&&!tip.held(e.timeStamp)
+    cancelLearning()
+    if(activate&&beforeAction(e))learnOnPress(i,action)
   }
   function markedCast(target){
     return {skill:previewSlot,target,life:target?.life,mouse:mouseAim,gesture}
@@ -430,6 +454,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancelBox=null
   }
   function clearCombat(keepStick=false){
+    lockNotice=null
+    cancelLearning()
     endSteering()
     precision.clear()
     stopAim()
@@ -510,6 +536,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const queuedSkill=()=>g.input.bufferedSkill?.i??g.input.order?.skill
   function cancelWithRightClick(e){
+    if(e.button===2&&learning){
+      cancelLearning()
+      e.preventDefault()
+      e.stopPropagation()
+      return true
+    }
     if(e.button!==2||aimOwner==null&&queuedSkill()==null)return false
     settleCharge(e)
     cancelPursuit()
@@ -535,6 +567,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(mouse&&e.buttons&2&&cancelWithRightClick(e))return
     // A layout change can send the rest of a gesture to the field.
     // Route each sample by its original finger, just like the stick.
+    if(learning?.id===e.pointerId)return trackLearning(e)
     if(aimOwner===e.pointerId)return aimMoves[previewSlot](e)
     if(precision.pointerId===e.pointerId)return precision.move(e)
     if(!mouse){
@@ -1201,6 +1234,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(cameraPanel.pointerId===e.pointerId)return cameraPanel.endShift(e)
     allies.release(e.pointerId)
     if(e.pointerType!=='mouse')panField.release(e)
+    if(learning?.id===e.pointerId)return trackLearning(e)
     if(e.pointerId===aimOwner&&e.type!=='pointerup')stopAim()
     // The field handles mouse chords separately, including recapture
     // when only one of the two buttons was released.
@@ -1297,7 +1331,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
   const comparison=bindUpgradePreview(g,hud,upgrades,taps,beforeCommand,
-    ()=>!desktop()&&!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
+    ()=>!desktop()&&!learning&&!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton],aimMoves=[]
@@ -1339,11 +1373,17 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         if(same)return
       }
       if(aimOwner!=null)return
-      yieldAttack(e)
+      cancelLearning()
+      lockNotice=null
       try{b.setPointerCapture(e.pointerId)}catch{}
       presses.press(b,e.pointerId)
-      pressAction=action
       castTouch=e.pointerType!=='mouse'
+      if(action!=='cast'){
+        learning={i,action,id:e.pointerId,x:e.clientX,y:e.clientY}
+        if(castTouch&&settings.holdSkillInfo)tip.hold(i,e.timeStamp)
+        return
+      }
+      yieldAttack(e)
       // An instant press never owns the wheel. Releasing that finger
       // cannot fire twice or cancel another finger's next cast.
       if(castTouch&&settings.touchCast==='press'&&(i===3||p.ranks[i])&&unaimedSkill(pick,i,common)){
@@ -1427,8 +1467,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // position only if simulation catch-up left this cast in progress.
     aimMoves[i](e)
     if(g.input.cancel||tip.held(e.timeStamp)){stopAim();return}
-    if(pressAction!=='cast')learnOnPress(i,pressAction)
-    else if(!castTouch&&!castDragged&&casting(i)==='click')return desktopAim(i,'click')
+    if(!castTouch&&!castDragged&&casting(i)==='click')return desktopAim(i,'click')
     else releaseSkill(i,gesture)
     stopAim()
   },{capture:true,signal})
@@ -1515,7 +1554,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,rank,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -1749,6 +1788,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       allies.cycle(k==='arrowleft'?-1:1)
       return
     }
+    if(k==='escape'&&learning)return cancelLearning()
     if(k==='escape'&&g.input.spectator){allies.stop();return}
     if(k==='p'&&!portal.hidden){portal.click();return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
@@ -1806,6 +1846,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(same&&!e.shiftKey)return
     }
     if(aimOwner!=null)return
+    cancelLearning()
+    lockNotice=null
     if(action!=='cast')return learnOnPress(i,action)
     yieldAttack(e)
     const aim=aimCursor(i)
@@ -2378,8 +2420,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
     const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
     const returning=recallReadout(g,channel)
+    if(lockNotice&&(lockNotice.until<=g.time||p.ranks[lockNotice.i]||g.canUpgrade(p,lockNotice.i)))lockNotice=null
+    const locked=lockNotice&&skills[lockNotice.i].getAttribute('aria-describedby')!=='skillTip'&&learnHint(p,lockNotice.i)
     const notice=!p.hp?countdown():aimHint?aimHint:p.recall?returning?.text:
-      highlight||returning?.text||(g.until>g.time?g.message:rallyText||pursuit)
+      highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit)
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){

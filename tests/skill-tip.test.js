@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {completeOrder} from '../web/skill-order.js'
+import {levelSkills,rankInfo} from '../web/skill-preview.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {skillSummary,upgradeSummary,liveSkillRanks,skillDetails} from '../web/skill-details.js'
@@ -72,4 +74,19 @@ test('rank comparisons keep the live build and buffs and show the earliest legal
     assert.deepEqual(p.ranks,[2,1,1])
     assert.equal(p.points,1)
   }
+})
+
+test('a delayed ultimate distinguishes manual access from the selected plan',()=>{
+  const hero=heroes.find(h=>h.id===166),order=completeOrder([1,0,1,0,1,2])
+  const settings={orders:{[hero.id]:order}}
+  const g=new Match(hero,settings),p=g.player
+  Object.assign(p,{level:3,xp:280,ranks:[1,2,0],points:0})
+  assert.match(skillSummary(g,2),/^Learn at Lv. 4 · 120 XP left · Planned Lv. 6 .*Rank 1 .*max HP/)
+  assert.equal(rankInfo(hero,2,levelSkills(hero,settings,3)[2]),'Unlocks at Lv. 4 · Planned Lv. 6')
+  Object.assign(p,{level:4,xp:0,points:1})
+  assert.equal(g.suggestedSkill(p),0)
+  assert.match(skillSummary(g,2),/^Available · Planned Lv. 6/)
+  assert.ok(g.upgrade(p,2))
+  assert.doesNotMatch(skillSummary(g,2),/Planned|XP left/)
+  assert.deepEqual(p.skillOrder,order)
 })

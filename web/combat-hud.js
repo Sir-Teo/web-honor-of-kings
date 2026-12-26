@@ -11,6 +11,7 @@ import {controlHint} from './area-control.js'
 import {finishGuide} from './counter-risk.js'
 import {purifyHint} from './purify.js'
 import {teamAid} from './team-aid.js'
+import {learnLevel} from './skill-order.js'
 import {recoveryCooldown} from './game.js'
 
 // Controls can change between ticks, and several paints can share a tick.
@@ -77,7 +78,7 @@ export function skillReadout(g,button,upgrade,i,describe){
   const paint=readout(button,button.firstChild)
   const locked=flag(button,'locked'),empty=flag(button,'empty')
   const extra=flag(button,'extra'),letter=flag(button,'letter')
-  let available=false,blockHint
+  let available=false,blockHint,learning
   return (form,queued,desktop,key)=>{
     const learn=g.canUpgrade(p,i)
     const unlearned=!p.ranks[i]
@@ -87,7 +88,10 @@ export function skillReadout(g,button,upgrade,i,describe){
     let label=''
     if(queued)label='Queued'
     else if(mode)label=hero.id===538?'':form.label??'Free'
-    else if(unlearned)label=learn?(desktop?key:numbers[i]):'Lv. '+Math.max(p.level+1,p.skillOrder.indexOf(i)+1)
+    else if(unlearned){
+      const level=learnLevel(p,i)
+      label=learn?(desktop?key:numbers[i]):level?'Lv. '+level:''
+    }
     else if(cd)label=cd
     else if(low)label='MP'
     if(hero.id===167&&!i||hero.id===174&&i===1){
@@ -105,6 +109,13 @@ export function skillReadout(g,button,upgrade,i,describe){
         describe(button)
       }
       if(plan)label=plan.label
+    }
+    const access=unlearned?(learn?'Available to learn':label?'Learn at '+label:'No skill points'):''
+    if(access!==learning){
+      learning=access
+      if(access)button.dataset.learning=access
+      else delete button.dataset.learning
+      describe(button)
     }
     paint(label,cd>0||unlearned)
     if(available!==learn){

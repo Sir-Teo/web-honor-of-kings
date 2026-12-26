@@ -1,4 +1,4 @@
-import {skillOrder} from './skill-order.js'
+import {rankLevel,skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {skillDetails,skillRanks} from './skill-details.js'
 import {equippedSpell} from './common.js'
@@ -69,7 +69,11 @@ export function plannedSkills(u){
 }
 
 export function rankInfo(hero,i,row){
-  if(!row.rank)return 'Unlocks at Lv. '+row.unlock
+  if(!row.rank){
+    const first=rankLevel(i,1)
+    if(i===2&&row.unlock>first)return 'Unlocks at Lv. '+first+' · Planned Lv. '+row.unlock
+    return 'Unlocks at Lv. '+row.unlock
+  }
   const cost=hero.cost[i]?' · '+hero.cost[i]+' MP':''
   return `Rank ${row.rank} · ${+row.cooldown.toFixed(2)}s${cost}`
 }

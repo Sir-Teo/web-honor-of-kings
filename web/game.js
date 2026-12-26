@@ -237,7 +237,7 @@ export class Match{
     this.difficulty=difficulty(level)
     this.seed=12345
     this.time=0;this.units=[];this.defenses=[];this.scouts=[];this.fx=[];this.shots=[];this.sunArrows=[];this.oakBolts=[];this.judgments=[];this.thunderWaves=[];this.feathers=[];this.fireballs=[];this.cinders=[];this.daggers=[];this.dajiShots=[];this.queue=[];this.score=[0,0];this.objectives=[];this.wave=firstWave;this.winner=null
-    this.input={move:{x:0,y:0},attack:false}
+    this.input={move:{x:0,y:0},attack:false,preview:null}
     const teams=practiceOpponent?[[pick],[practiceOpponent]]:matchTeams(pick,pool)
     for(const team of [0,1]){
       this.add(team,'base',home(team),11000,430,11)

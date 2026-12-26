@@ -20,6 +20,7 @@ async function run(){
       await slot(2)
       await edit('order')
       assert.equal(await p.isDisabled('[data-rank="2"]'),true)
+      assert.equal(await p.textContent('[data-rank="2"] small'),'Lv. 4')
       assert.equal(await p.getAttribute('[data-level="1"]','data-skill'),'1')
       if(hasTouch)await press('[data-rank="0"]')
       else await p.keyboard.press('q')
