@@ -43,6 +43,50 @@ test('a visible burst target, a focus request and a direct attack call override 
   }
 })
 
+test('a closer last hit does not hide a fleeing opponent in lethal basic range',()=>{
+  const {g,u,enemy,creep}=lane()
+  g.wave=109
+  Object.assign(u,{step:4,nextShop:100})
+  Object.assign(enemy,{hp:80,heroCombat:g.time,lastFight:g.time,nextShop:100,commonReady:100,cd:[100,100,100]})
+  const m=creep(50,80)
+  assert.equal(g.target(u,14),m)
+  g.tick(1/30)
+  assert.equal(g.shots.find(s=>s.u===u)?.v,enemy)
+  for(let i=1;i<20;i++)g.tick(1/30)
+  assert.equal(enemy.hp,0)
+  assert.equal(u.kills,1)
+  assert.ok(m.hp>0)
+})
+
+test('keep the last hit if an immediate hero finish is unsafe or unavailable',()=>{
+  for(const mode of ['survives','shield','immune','hidden','untargetable','far','cooldown','revive','curtain','counter','tower']){
+    const {g,u,enemy,creep}=lane()
+    const m=creep(50,80)
+    enemy.hp=80
+    if(mode==='survives')enemy.hp=180
+    if(mode==='shield')Object.assign(enemy,{shield:500,shieldUntil:82})
+    if(mode==='immune')enemy.immune=82
+    if(mode==='hidden')enemy.hiddenUntil=82
+    if(mode==='untargetable')enemy.untargetableUntil=82
+    if(mode==='far')enemy.x=u.x+g.attackReach(u)+.1
+    if(mode==='cooldown')u.next=80.5
+    if(mode==='revive')enemy.defenseItems=new Set([1337])
+    if(mode==='curtain')enemy.weapons=new Set([1127])
+    if(mode==='counter'){
+      Object.assign(u,{hp:1,level:4})
+      enemy.counterUntil=82
+      assert.equal(g.canAutoAttack(u,enemy),false)
+    }
+    if(mode==='tower'){
+      const tower=g.defenses.find(d=>d.team===enemy.team&&d.lane===2&&d.tier===3)
+      Object.assign(tower,{x:57,y:50})
+      g.add(u.team,'minion',tower,500,10,1)
+      assert.equal(g.canAutoAttack(u,enemy),false)
+    }
+    assert.equal(lanePlan(g,u,m)?.target,m,mode)
+  }
+})
+
 test('off-lane, hidden and untargetable minions cannot pull a bot away from combat',()=>{
   const {g,u,enemy,creep}=lane()
   creep(56,20).lane=0

@@ -23,6 +23,9 @@ export function nextBasicAt(u){
 // A deadline on the thirtieth tick can be a fraction above the sum
 // of thirty deltas. Apply the same tolerance for taps, holds and bots.
 export const attackBuffer=.15
+// A press made between ticks is sampled on the next simulation step.
+// The meter, direct target taps and button presses share that boundary.
+export const attackTapWindow=1/tickRate+attackBuffer
 export const basicDeadline=u=>Math.max(nextBasicAt(u),u.busy??0)
 export const basicReady=(u,t)=>t+1e-8>=basicDeadline(u)
 

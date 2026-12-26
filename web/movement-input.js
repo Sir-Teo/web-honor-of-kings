@@ -46,10 +46,10 @@ export function movementInput(game){
     let tap=null
     while(queue.length&&queue[0].at<=deadline+1e-6){
       const {at,direction,release}=queue.shift()
-      // A press and release between ticks should still move once. Ignore
-      // jitter at the end of a hold and expired taps after a suspension.
-      if(release&&!continuing&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
-      else tap=null
+      // A fresh flick between ticks moves once. Resting a thumb back
+      // at center preserves that step until a new heading supersedes it.
+      if(moving(direction))tap=null
+      else if(release&&!continuing&&moving(current)&&at>=deadline-1000/tickRate-1e-6)tap=current
       // A full lift ends the old hold. A separate flick can still land
       // before this tick, even if both gestures arrive in one frame.
       if(release&&!moving(direction))continuing=false

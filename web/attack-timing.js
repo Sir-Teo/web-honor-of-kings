@@ -1,6 +1,5 @@
 import {swingWalkStart} from './attack-motion.js'
-import {actionBlocked,attackBuffer,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
-import {tickRate} from './match-clock.js'
+import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
 import {auxiliaryMode,queuedAttack} from './targeting.js'
 import {attacker} from './recap.js'
 
@@ -39,7 +38,7 @@ export function attackTiming(g,hidden){
   // can normally start moving before the attack animation ends.
   const release=m?.strafe!=null&&m.pulse<2?m.contact:swingWalkStart(u)
   const wait=Math.max(release??0,u.walkFrom||0)
-  const opens=due-attackBuffer-1/tickRate
+  const opens=due-attackTapWindow
   const phase=t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
   const cue=confirmation??{phase,owner:'basic',description:descriptions[phase]}
   cue.fraction=(t-u.attackAt)/duration

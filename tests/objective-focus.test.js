@@ -115,6 +115,19 @@ test('a walk offers a deliberate lock and one strike even with bar taps off and 
   }
 })
 
+test('an objective offer uses the same first tap window and rounding as a portrait',()=>{
+  const g=arena(),u=g.player,b=g.bosses[0]
+  approach(g,b)
+  u.next=g.time+.184
+  assert.equal(objectiveFocus(g),undefined)
+  u.next=g.time+.18
+  assert.ok(useObjectiveFocus(g,objectiveFocus(g)))
+  for(let j=0;j<5;j++)g.tick(dt)
+  assert.ok(!u.lastStrike)
+  g.tick(dt)
+  assert.equal(u.lastStrike.target,b)
+})
+
 test('a queued leg, early arrival, expired offer or user takeover cannot trigger an objective strike',()=>{
   const g=arena(210),u=g.player
   Object.assign(u,{x:50,y:50})

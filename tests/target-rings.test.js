@@ -396,9 +396,44 @@ for(const mode of ['minion','tower','hero'])for(const delay of [0,.14]){
   })
 }
 
+for(const [mode,id] of [['minion',166],['tower',169]]){
+  test('holding '+mode+' keeps the portrait lock but only previews damage from a valid attack',()=>{
+    const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false,chase:'off'})
+    const {player:p,input}=g,lock=g.heroes[5],other=g.heroes[6]
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(p,{x:50,y:50})
+    if(id===169)Object.assign(p,{chastise:3,chastiseUntil:3,multi:4})
+    Object.assign(lock,{x:51,y:50})
+    Object.assign(other,{x:51.4,y:50})
+    assert.ok(g.lockHero(lock))
+    Object.assign(input,{attack:true,attackMode:mode,attackPressed:true})
+    for(let n=0;n<8;n++)g.tick(1/30)
+    const idle=targetMarker(g,g.lockedTarget())
+    assert.ok(!g.attackTarget()&&!input.focus&&!p.lastStrike)
+    assert.equal(idle.target,lock)
+    assert.equal(idle.engagement,undefined)
+    assert.equal(idle.filtered,true)
+    assert.ok(!idle.sweep&&!idle.volley)
+
+    const point={x:51.6,y:50}
+    const target=mode==='minion'?g.add(1,'minion',point,5000,1,2):
+      Object.assign(g.defenses.find(d=>d.team&&d.tier===3),point)
+    g.tick(1/30)
+    const live=targetMarker(g,g.lockedTarget())
+    assert.equal(p.lastStrike.target,target)
+    assert.equal(live.target,lock)
+    assert.equal(live.engagement.target,target)
+    assert.ok(!live.filtered)
+    assert.ok((live.sweep?.targets??live.volley).includes(other))
+  })
+}
+
 test('switching filters drops incompatible hover, focus and strike markers immediately',()=>{
   const {g,input,a,hero,tick,marker}=tracking(166)
+  g.settings.autoAttack=true
   tick()
+  assert.equal(input.autoTarget.target,a)
   assert.equal(marker().target,a)
   input.attackMode='hero'
   assert.equal(marker(),undefined)

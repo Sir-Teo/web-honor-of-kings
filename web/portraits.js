@@ -19,7 +19,8 @@ function reports(slot,g,visible){
   const left=visible&&estimate(g,e),ult=visible&&ultimateEstimate(g,e)
   const focus=visible&&focusedEnemy(g,e)
   const gold=visible&&g.settings.avatarGold&&!left
-  const active=!!(left||ult||focus||gold)
+  const ready=visible&&slot.ready
+  const active=!!(left||ult||focus||gold||ready)
   if(!active&&!slot.reports)return
   slot.reports=active
   if(left){
@@ -28,7 +29,8 @@ function reports(slot,g,visible){
   }else if(b.dataset.timer)delete b.dataset.timer
   const timer=ult?'~'+ult+'s':''
   if(b.lastElementChild.textContent!==timer)b.lastElementChild.textContent=timer
-  const description=avatarGold(b,e,gold)
+  const wealth=avatarGold(b,e,gold)
+  const description=ready?(wealth?wealth+' · ':'')+'Tap to lock and attack':wealth
   if(description!==slot.description){
     slot.description=description
     if(description)b.setAttribute('aria-description',description)
@@ -224,6 +226,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
           slot.visible=false
           b.style.visibility='hidden'
           b.style.removeProperty('--hp')
+          b.removeAttribute('data-attack-ready')
           b.classList.remove('chosen')
           b.removeAttribute('aria-pressed')
           reports(slot,g,false)
@@ -248,9 +251,14 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       }
       const hp=Math.ceil(100*e.hp/e.max),pressed=locked===e,chosen=selected===e&&e.life===life
       if(!slot.visible||hp!==slot.hp)b.style.setProperty('--hp',hp+'%')
-      if(!slot.visible||pressed!==slot.pressed){
+      const ready=!aiming&&!pressed&&g.canTapAttack(e)
+      const badge=ready&&g.settings.attackTiming!==false
+      if(!slot.visible||pressed!==slot.pressed||slot.ready!==ready||slot.badge!==badge){
         b.setAttribute('aria-pressed',pressed)
-        b.title=(pressed?'Unlock ':'Lock and attack ')+e.hero.name
+        b.title=(pressed?'Unlock ':ready?'Lock and attack ':'Lock ')+e.hero.name
+        b.toggleAttribute('data-attack-ready',badge)
+        slot.ready=ready
+        slot.badge=badge
       }
       if(!slot.visible||chosen!==slot.chosen)b.classList.toggle('chosen',chosen)
       if(aiming?chosen&&casting:pressed&&!input.precision&&!input.movePreview)linked=slot

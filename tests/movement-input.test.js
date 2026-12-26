@@ -76,6 +76,17 @@ test('a full lift lets a second flick land once during the same tick',()=>{
   assert.deepEqual([33,66,99].map(t=>motion.sample(t,stop)),[right,up,stop])
 })
 
+test('only a new direction can replace a completed flick before the next tick',()=>{
+  for(const [next,lift,expected] of [[stop,false,right],[stop,true,right],[up,true,up]]){
+    const motion=movementInput(match())
+    motion.record(1,right,false,0)
+    motion.record(11,stop,true)
+    motion.record(23,next,false,0)
+    if(lift)motion.record(30,stop,true)
+    assert.deepEqual([33,66].map(t=>motion.sample(t,stop)),[expected,stop])
+  }
+})
+
 test('releasing only one direction during a hold cannot add a step',()=>{
   const motion=movementInput(match())
   const diagonal={x:1,y:-1}

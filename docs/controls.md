@@ -177,6 +177,8 @@ The ring on Attack tracks the shared interval for basic, minion and tower attack
 
 **Settings → Attack → Attack timing meter** adds a thin strip under your health and resource bars. The strip shares its timing with the Attack button. Orange shows the windup through the last release. Blue means you can move between attacks. When the end of the strip gets a white outline, tap an attack button with a target in range. The strip turns gold and a check mark appears on **Attack**, **Last Hit** or **Tower** to show which button controls the next swing. A second tap moves the check to the new button. Other timers can take the strip’s place. Turn the meter off to keep the regular blue ring.
 
+A gold sword on a portrait means a tap can lock the target and start or queue one basic attack. The same cue appears when you hold overlapping health bars to choose a target. A portrait outside attack range stays available for locking. Turn off **Attack timing meter** to hide the sword.
+
 - **Tap** for one attempt. The browser remembers which target was under the cursor when you pressed. A later cursor move or lock change cannot redirect an earlier swing that was already due.
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.
@@ -189,7 +191,7 @@ The ring on Attack tracks the shared interval for basic, minion and tower attack
 - Defeat clears held movement, attacks and skill aiming, including when Sage’s Sanctuary revives you. A press that starts during the countdown cannot trigger Recovery, Recall, Teleport or an active item after you return. Press again after revival to give a new command. Auto Attack still follows your settings.
 - A minimap drag ends when you fall and when you return. Drag again to look around during the countdown. You can still shop and plan a route while waiting for a fountain respawn.
 
-The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one. A quick joystick flick between ticks moves you one step, even just after you lift from a longer drag.
+The browser processes inputs at 30 simulation ticks per second. When a draw runs late, each action still uses its own tick. An event delivered after its tick runs on the next available one. A quick joystick flick between ticks moves you one step, even just after you lift from a longer drag. Resting your thumb back at the center keeps that step. Pushing in a new direction replaces it.
 
 ### Slide between attack buttons
 
@@ -200,6 +202,8 @@ Hold **Attack** with one thumb while steering with the other. Slide onto the hel
 With two fingers on different filters, the most recent press or slide takes priority. Lifting that finger returns control to the other held filter. Each switch works like a new press. It can redirect a reserved swing during the final 150 ms of recovery. A swing already underway finishes on its original target. A final flick can still switch buttons as you lift your thumb. The game ignores subpixel rounding on release so a stationary lift at the edge keeps the highlighted button.
 
 ### Basic Attack Target Priority
+
+Holding **Last Hit** or **Tower** keeps your existing hero lock. When no target matches that button, the locked hero keeps its ring and the game hides damage previews and reflection warnings for that hero.
 
 Open **Settings → Attack** in the lobby or pause menu. Select the question mark for an example. The same priority applies to basic attacks, attack-move and automatic skill aiming when the same targets qualify.
 

@@ -3,7 +3,7 @@ import {attackButtons} from './assets/attack-buttons.js'
 import {crystalFinish,structureBlocked} from './structures.js'
 import {laneForecast,lastHitHint} from './lane-impact.js'
 import {lastHitGold} from './farming.js'
-import {actionBlocked,swingBlocked,attackBuffer,basicDeadline,basicReady} from './attack-speed.js'
+import {actionBlocked,swingBlocked,attackBuffer,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {tickRate,tenthsLeft,impactTime} from './match-clock.js'
 import {canLoseCover,provokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
@@ -68,7 +68,7 @@ export function attackRisks(g,reach,previews,lane,structure){
   if(settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||
      input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedAttack||
      u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t)||
-     !basicReady(u,t+1/tickRate+attackBuffer))return
+     !basicReady(u,t+attackTapWindow))return
   let risk,scene,main
   for(const d of g.defenses){
     if(!canLoseCover(g,u,d))continue

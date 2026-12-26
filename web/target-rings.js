@@ -34,8 +34,10 @@ function primaryMarker(game,lock,impact,recent,committed,hidden,queued){
   const focus=committed||(pending?queued?.target:
     matchesAttackMode(input.focus,input.attackMode)?input.focus:null)
   const hover=matchesAttackMode(input.hover,input.attackMode)?input.hover:null
+  // A new filter can reach the HUD before playerActions clears the follow-up.
+  const pin=!input.attackMode||input.attackMode==='basic'?input.autoTarget:null
   const target=aiming?input.precision.target:
-    impact||lock||input.order?.target||focus||!pending&&(recent||input.autoTarget?.target||hover)
+    impact||lock||input.order?.target||focus||!pending&&(recent||pin?.target||hover)
   if(!target?.hp||target.returning||target.team===player.team)return
   const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
   // Auxiliary attacks and attack-move can engage a different unit while
@@ -71,8 +73,14 @@ export function targetMarker(game,lock,impact,hidden){
   if(!marker||impact||input.aiming||input.preview||input.cancel||game.replay||game.botPlayer)return marker
   // Keep an independent lock, but do not project a canceled swing from it.
   if(input.bufferedAttack&&!queued?.target&&!committed&&!input.movePreview&&!input.precision)return marker
-  if(!canSweep(u)&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   const target=marker.engagement?.target??marker.target
+  // Keep the saved lock visible when a filtered attack has no legal target.
+  // Attack-move and precision drags preview their own independent selections.
+  if(!input.movePreview&&(!input.precision||input.precision.pending)&&!matchesAttackMode(target,input.attackMode)){
+    marker.filtered=true
+    return marker
+  }
+  if(!canSweep(u)&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   if(!game.canFocus(target,hidden))return marker
   // A new drag previews the next attack. Otherwise hold the actual arrows
   // through windup even if the three-stack buff expires or enemies move.

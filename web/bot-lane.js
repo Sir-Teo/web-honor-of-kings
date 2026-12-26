@@ -1,7 +1,10 @@
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
 import {linked} from './starburst.js'
-import {pursuer} from './team-aid.js'
+import {pursuer,projectSequence} from './team-aid.js'
+import {attackHits} from './counter-contacts.js'
+import {curtainReady} from './weapons.js'
+import {sanctuaryReady} from './sanctuary.js'
 import {hymnRadius,tuneRadius} from './song-timing.js'
 import {routeLength,clearLine} from './nav.js'
 import {springDistance,springWait} from './fountain.js'
@@ -272,6 +275,20 @@ function joinFalcon(g,u,defender){
   return {target:f}
 }
 
+// A nearer soldier can win the ordinary target scan even when a fleeing
+// hero is one shot away. Don't leave the wave or spend a skill to chase.
+function finishRival(g,u,reach){
+  for(const v of g.heroes){
+    if(v.team===u.team||v.hp>=v.max*.25||!targetable(v,g.time))continue
+    const d=dist(u,v)
+    if(d>reach||g.concealed(v,u.team,null,u)||!g.canAutoAttack(u,v))continue
+    const hits=attackHits(g,u,v,d,h=>h===v).targets.get(v)
+    if(!hits)continue
+    const end=projectSequence(g,v,hits,v,u.team).at(-1)
+    if(end?.hp===0&&!curtainReady(v,end.hit.at)&&!sanctuaryReady(v,end.hit.at))return v
+  }
+}
+
 // Pick from visible lane units only. A team order, a nearby dive or a
 // vulnerable opponent can take precedence over a routine farm decision.
 export function lanePlan(g,u,current){
@@ -291,6 +308,10 @@ export function lanePlan(g,u,current){
     if(assist)return assist
   }
   const reach=g.attackReach(u),ready=basicReady(u,g.time)
+  if(ready&&current.kind==='minion'){
+    const rival=finishRival(g,u,reach)
+    if(rival)return {target:rival,finish:true}
+  }
   const opening=g.time<240
   // Keep the back rank in reward range between shots after laning ends
   // only when the marksman is already clearing an uncontested wave.

@@ -97,6 +97,13 @@ async function run(){
       await check(12,'......RR')
       await check(0,'RR..')
       if(touch){
+        // A fresh thumb resting at center must not erase a completed flick.
+        await move(.1,'d')
+        await move(.4)
+        await p.evaluate(()=>window.at=.7)
+        await send('touchStart',center)
+        await check(2,'R.')
+        await send('touchEnd')
         // Retreat with a short drag and lift before the stun wears off.
         // No movement is possible yet, but the old route must stay stopped.
         await p.evaluate(()=>{

@@ -1,7 +1,7 @@
 import {mapStop} from './tower-route.js'
 import {objectivePlan,objectiveRadius} from './objective-route.js'
 import {objectiveStatus} from './objective-status.js'
-import {actionBlocked,attackBuffer,basicReady,swingBlocked} from './attack-speed.js'
+import {actionBlocked,swingBlocked} from './attack-speed.js'
 
 // A fixed objective outlasts its signal. A moving ally is tied to the
 // original Protect signal for the duration of the walk.
@@ -123,10 +123,9 @@ export function objectiveFocus(g){
     return
   }
   if(r?.state!=='arrived'||u.life!==r.life||t<r.at||t>=r.until||input.bufferedAttack||
-     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t)||
-     !basicReady(u,t+attackBuffer))return
+     u.stun>t||u.moonUntil>t||u.chargingAt!=null||actionBlocked(g,u,t)||swingBlocked(u,t))return
   const {target:b,life}=r.site
-  if(b.life===life&&g.lockable(b)&&Math.hypot(u.x-b.x,u.y-b.y)<=g.attackReach())return r
+  if(b.life===life&&g.lockable(b)&&g.canTapAttack(b))return r
 }
 
 export function useObjectiveFocus(g,offer){

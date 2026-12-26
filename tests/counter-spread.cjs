@@ -67,6 +67,15 @@ async function check(browser,width,height){
     const shown=await p.evaluate(()=>warning)
     assert.ok(shown.left>0&&shown.right<width&&shown.bottom<height)
     const amount=Number(shown.text.match(/~(\d+)/)[1])
+    if(!touch){
+      // Last Hit has no minion nearby. The portrait remains selected, but
+      // that hero cannot trigger a reflected hit from this command.
+      await p.keyboard.down('z')
+      await p.waitForFunction(()=>game.input.attackMode==='minion'&&!window.warning)
+      assert.ok(await p.evaluate(()=>game.lockedHero()&&!game.attackTarget()))
+      await p.keyboard.up('z')
+      await p.waitForFunction(()=>window.warning?.text.endsWith(' HP · Sunpool'))
+    }
     await p.evaluate(()=>game.player.hp=3)
     await p.waitForFunction(()=>window.warning?.text==='Reflect · Self KO · Sunpool')
     if(process.env.CAPTURE)await p.screenshot({path:'.work/reflect-spread-'+width+'.jpg'})

@@ -28,7 +28,7 @@ import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeL
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
 import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,reservationLock,targetable,enemyDistance,defenseTarget} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,basicReady,empoweredSwing,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
+import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,attackTapWindow,basicReady,empoweredSwing,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
@@ -567,6 +567,17 @@ export class Match{
   tapHero(target,source){
     return !!target?.hero&&this.tapLock(target,source)
   }
+  // Called for an already visible, lockable target. Selecting it is
+  // independent of being able to start or queue a basic attack.
+  canTapAttack(target){
+    const {player:u,input,time:t}=this,press=t+1/tickRate
+    // The two short dashes can retain an attack through recovery.
+    if(swingBlocked(u,press)&&!u.chargeDash&&!u.sweepDash)return false
+    return allowsSwing(input,'basic')&&!input.aiming&&!input.preview&&!input.precision&&!input.bufferedSkill&&!traveling(this,u)&&
+      !(u.stun>press||u.moonUntil>press||u.windup||u.chargingAt!=null||actionBlocked(this,u,press))&&
+      basicReady(u,t+attackTapWindow)&&
+      dist(u,target)<=this.attackReach()
+  }
   tapLock(target,source){
     if(!target||source==='bar'&&(!this.settings.tapHealthBars||!barTarget(target)))return false
     if(this.lockedTarget()===target){
@@ -574,19 +585,17 @@ export class Match{
       return false
     }
     if(!this.lockTarget(target,source))return false
-    const {player:u,input,time:t}=this
-    if(input.preview||input.precision||input.bufferedSkill||traveling(this,u)||
-       dist(u,target)>this.attackReach()||!basicReady(u,t+attackBuffer))return false
+    if(!this.canTapAttack(target))return false
     // Reserve this exact target and life for the next eligible simulation
     // step. A generic Attack press could select someone else in the gap.
-    input.order=null
-    this.reserveAttack(target,'basic',1/tickRate)
+    this.input.order=null
+    this.reserveAttack(target,'basic',1/tickRate,this.time+1/tickRate)
     return true
   }
-  reserveAttack(target,mode,dt){
+  reserveAttack(target,mode,dt,press=this.time){
     const input=this.input
     this.pursuitHint=null
-    input.bufferedAttack={target,life:target.life,lock:input.lock,mode,until:this.time+attackBuffer+dt}
+    input.bufferedAttack={target,life:target.life,lock:input.lock,mode,until:press+attackBuffer+dt}
   }
   canLock(e,source,hidden){
     if(source==='portrait')return this.portraitVisible(e,hidden)

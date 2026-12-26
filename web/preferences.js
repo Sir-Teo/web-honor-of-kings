@@ -201,7 +201,7 @@ export function matchFields(extra,hero){
       <small class="chaseHelp" id="slideAttackHelp"></small>
       <label>Last-hit, tower, camp and sharing hints<input type="checkbox" name="lastHitHints"></label>
       <label>Attack timing meter<input type="checkbox" name="attackTiming" aria-describedby="attackTimingHelp"></label>
-      <small class="chaseHelp" id="attackTimingHelp">Watch the strip under your health bar. Orange shows the windup. Move on blue. When the end lights up, tap to queue a swing. A gold check marks the button you tapped.</small>
+      <small class="chaseHelp" id="attackTimingHelp">Under your health bar, orange shows windup. Move on blue. Tap when the end lights up to queue a swing. A sword marks portraits you can tap to lock and attack.</small>
       <label>Tap enemy health bars<input type="checkbox" name="tapHealthBars" aria-describedby="barTapHelp"></label>
       <small class="chaseHelp" id="barTapHelp">Tap a hero, boss, golem, Falcon or Sprite bar to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to choose.</small>
       ${radioGroup('target',attackControls.priority,`

@@ -51,6 +51,62 @@ test('the first queued tap window matches a live early press at normal and cappe
   }
 })
 
+test('portrait and health bar taps on the first lit tick land once at the same deadline as Attack',()=>{
+  for(const source of ['portrait','bar'])for(const {id} of heroes)for(const speed of [0,200]){
+    const {g,u,v,press,cue,tick}=scene(id,speed)
+    g.settings.tapHealthBars=true
+    press()
+    const start=u.attackAt,at=u.next
+    while(g.time<at-1e-8&&cue()?.phase!=='tap')tick()
+    assert.equal(cue()?.phase,'tap')
+    assert.ok(g.tapLock(v,source),[source,id,speed].join(' '))
+    assert.equal(cue().phase,'queued')
+    while(g.time<at-1e-8){
+      assert.equal(u.attackAt,start)
+      tick()
+    }
+    const fired=g.time
+    assert.equal(u.attackAt,fired)
+    assert.equal(u.lastStrike.target,v)
+    for(let j=0;j<36;j++)tick()
+    assert.equal(u.attackAt,fired)
+  }
+})
+
+test('lock taps distinguish recovery, first playable tick, and a canceled reservation',()=>{
+  for(const source of ['portrait','bar'])for(const state of ['early','edge','unlock','hidden','stun']){
+    const {g,u,v,tick}=scene()
+    g.settings.tapHealthBars=true
+    // The sixth step is the first one after 180 ms. Five steps are too early.
+    u.next=state==='early'?.184:.18
+    if(state==='stun')u.stun=.4
+    const ready=state!=='early'&&state!=='stun'
+    assert.equal(g.tapLock(v,source),ready,state)
+    assert.equal(g.lockedTarget(),v)
+    for(let j=0;j<5;j++)tick()
+    assert.equal(u.attackAt,undefined)
+    if(state==='unlock')g.tapLock(v,source)
+    if(state==='hidden'){v.revealed=0;v.hiddenUntil=2}
+    tick()
+    assert.equal(u.attackAt!=null,state==='edge',state)
+    assert.ok(!g.input.bufferedAttack)
+  }
+})
+
+test('a held filter or blocked attack can still lock without advertising or reserving a portrait swing',()=>{
+  for(const state of ['tower','minion','aim','spin','channel']){
+    const {g,u,v}=scene()
+    if(state==='aim')g.input.aiming=true
+    else if(state==='spin')u.mechSpin={}
+    else if(state==='channel')u.beam=2
+    else Object.assign(g.input,{attack:true,attackMode:state})
+    assert.equal(g.canTapAttack(v),false,state)
+    assert.equal(g.tapPortrait(v),false,state)
+    assert.equal(g.lockedTarget(),v)
+    assert.ok(!g.input.bufferedAttack)
+  }
+})
+
 test('the movement cue follows the last release and heroes with mobile attacks can step immediately',()=>{
   for(const {id} of heroes){
     const {g,u,v,tick,cue}=scene(id)

@@ -1542,6 +1542,17 @@ dialog:has(.gallery){
   content:'';inset:-36%;background-image:url(assets/portrait-lock.png);filter:drop-shadow(0 1px 2px #090f18)
 }
 #portraits button.chosen{outline:2px solid #8afbff;box-shadow:0 0 10px #39d5ff}
+/* A sword distinguishes a one-tap swing from a lock alone. Use the same
+   corner in the overlapping health bar picker without enlarging the hit area. */
+#portraits button[data-attack-ready] i::after,#barPicker span[data-attack-ready]::after{
+  content:"";position:absolute;inset:auto -4% -2% auto;pointer-events:none;
+  width:clamp(13px,40%,22px);aspect-ratio:1;border-radius:50%;
+  background:#10263e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23ffeaac' d='M18 2l-1 5-8 7-3-3 7-8zM3 9l8 8-1.5 1.5-3-3-3.5 3.5-2-2 3.5-3.5-3-3z'/%3E%3C/svg%3E") center/88% no-repeat;
+  box-shadow:0 0 0 1px #f5cf79,0 1px 3px 1px #04111deb
+}
+#portraits button[data-attack-ready]:is([data-timer],:has(.avatarGold)) i::after{bottom:25%;right:-12%}
+#barPicker span[data-attack-ready]::after{z-index:2;right:4%;bottom:3%;width:33%}
+#barPicker span[data-attack-ready]:has(small)::after{bottom:29%}
 @media(min-aspect-ratio:3/2) and (min-height:310px) and (min-width:540px){
   .battle:not(.desktop) #battleControls.portraitArc:where(:not(.portraitRow)){
     --arc-size:max(28px,calc(var(--arc-scale) * var(--b)));

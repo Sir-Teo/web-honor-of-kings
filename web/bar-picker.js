@@ -64,23 +64,26 @@ export function barPicker(hud,g){
   }
   function refresh(){
     if(!press)return
+    const locked=g.lockedTarget()
     for(const slot of slots){
       if(!slot.contact)continue
       if(!slot.contact.valid()){
         slot.contact=null
         slot.el.replaceChildren()
+        slot.el.removeAttribute('data-attack-ready')
         slot.el.className='lost'
         if(selected===slot)selected=null
         continue
       }
       const u=slot.contact.target
+      slot.el.toggleAttribute('data-attack-ready',g.settings.attackTiming!==false&&u!==locked&&g.canTapAttack(u))
       const hp=Math.ceil(100*u.hp/u.max)
       if(hp!==slot.hp)slot.el.style.setProperty('--hp',hp+'%')
       slot.hp=hp
       slot.el.classList.toggle('chosen',slot===selected)
     }
     const target=selected?.contact.target
-    const text=target?(g.lockedTarget()===target?'Unlock ':'Lock ')+selected.name+
+    const text=target?(locked===target?'Unlock ':'Lock ')+selected.name+
       (target.hero||g.settings.monsterHealth!=='hide'?' · '+selected.hp+'%':''):
       slots.some(s=>s.contact)?'Slide to a target':'Targets lost'
     if(caption.textContent!==text)caption.textContent=text

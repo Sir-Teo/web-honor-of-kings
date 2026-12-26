@@ -2516,8 +2516,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
     const flight=defenseAlert(game,timed)
     // Refresh basic reflection with the rings even on a paused clock.
-    // A queued skill marker is not a proposed basic attack.
-    const reflection=marker?.skill==null&&counterWarning(game,marker?.engagement?.target??selected)
+    // A queued skill or a lock excluded by the active filter cannot trigger a basic hit.
+    const reflection=marker?.skill==null&&!marker?.filtered&&counterWarning(game,marker?.engagement?.target??selected)
     const drawWarnings=drawDefenses(t,reflection,threats,flight,timed)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
