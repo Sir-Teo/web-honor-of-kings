@@ -1,7 +1,7 @@
 import {combatRegions,attackFeedback,attackSlide} from './attack-buttons.js'
 import {attackInput,cancelAttack} from './attack-input.js'
 import {movementInput} from './movement-input.js'
-import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
+import {matchClock,tickRate,matchSecond,normalBatch,tenthsLeft} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
@@ -50,7 +50,7 @@ import {enemyPortraits} from './portraits.js'
 import {sweepOrigin,chargeRemaining,cloudShape,ultimateShape,chase} from './ying-timing.js'
 import {beginCharge,cloudReach,spearForms,spearCount} from './ying.js'
 import {portalMarkup,portalPicker} from './portal-picker.js'
-import {cancelPortal,cancelTeleport} from './portal.js'
+import {interruptTravel} from './portal.js'
 import {reportIcon} from './score-signals.js'
 import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
@@ -83,6 +83,7 @@ import {summonMarkup,vanguardControls} from './vanguard-ui.js'
 import {Match,unit} from './game.js'
 import {recallDuration} from './recall.js'
 import {recallReadout} from './recall-hud.js'
+import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
@@ -892,11 +893,29 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   roam.addEventListener('pointerenter',e=>{roamHover=e.pointerType==='mouse'},{signal})
   roam.addEventListener('pointerleave',()=>{roamHover=false},{signal})
   if(shadow)bindUtility(shadow,'t',()=>g.shadow(p))
+  function startChannel(){
+    // Due ticks have already run. Discard any older unsampled flick or
+    // attack tap only after the channel starts successfully.
+    movement.clear()
+    attacks.clear()
+    precision.clear()
+    setAttackMode(null)
+    g.input.bufferedAttack=null
+    recallPrompt=''
+  }
+  let recallSequence=0,recallPrompt=''
   // A press meant to cancel or board can outlast a hit or arrival.
-  // Compare after beforeAction advances combat through the release.
+  // A second Recall in the same tick even has the same end time.
   bindUtility(recall,'f',down=>{
-    if(down.life===p.life&&down.end===p.recall&&down.flight===p.nimbus)g.toggleRecall(p)
-  },()=>({life:p.life,end:p.recall,flight:p.nimbus}))
+    if(down.sequence!==recallSequence||down.life!==p.life||down.end!==p.recall||down.flight!==p.nimbus||down.travel)return
+    if(p.recall)return g.toggleRecall(p)
+    recallPrompt=channelHint('recall')
+    nextHud=0
+    if(!recallPrompt&&g.toggleRecall(p)){
+      recallSequence++
+      startChannel()
+    }
+  },()=>({sequence:recallSequence,life:p.life,end:p.recall,flight:p.nimbus,travel:!!p.teleport||g.portal.channel?.u===p}))
   bindUtility(recovery,'h',()=>g.recover(p))
   const mini=$('#mini'),openingHint=$('#openingHint'),cycleHint=$('#cycleHint')
   function walkMap(point,e){
@@ -920,14 +939,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand)
   const portal=$('#portal'),picker=$('#portalMap')
   const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand)
-  const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),()=>{
-    // The channel starts after all due ticks. A completed sub-tick tap
-    // from before the cast must not cancel it on the next simulation step.
-    movement.clear()
-    attacks.clear()
-    setAttackMode(null)
-    g.input.bufferedAttack=null
-  },channelHint)
+  const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),startChannel,channelHint)
   let spellMap=false
   function toggleMap(spell){
     g.input.bufferedSkill=null
@@ -940,31 +952,33 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     updatePortal()
     destinations.draw()
   }
-  function toggleTeleport(){
-    if(paused||endingAt!==null)return
-    if(p.teleport){cancelTeleport(p);return}
-    if(canUseCommon(g,p))toggleMap(true)
+  const laneTravel=()=>g.portal.channel?.u===p?g.portal.channel:null
+  const travelPress=()=>({life:p.life,spell:p.teleport??null,lane:laneTravel()})
+  // A held Cancel belongs to the original channel, even if a hit,
+  // arrival or replacement occurs while catching up to the release.
+  function travelCommand(e,spell,down=travelPress()){
+    if(endingAt!==null||!beforeAction(e)||p.life!==down.life||
+      down.spell!==(p.teleport??null)||down.lane!==laneTravel())return
+    if(spell?down.spell:down.lane)interruptTravel(g,p,'Canceled')
+    else if(spell?canUseCommon(g,p):g.portal.owner===p&&!p.teleport)toggleMap(spell)
   }
-  portal.onclick=()=>{
-    if(g.portal.channel?.u===p){cancelPortal(g,p);return}
-    if(g.portal.owner===p)toggleMap(false)
-  }
+  bindCommand(portal,(e,down)=>travelCommand(e,false,down),travelPress)
   picker.querySelector('.travelCancel').onclick=()=>picker.hidden=true
   picker.oncontextmenu=e=>{e.preventDefault();picker.hidden=true}
-  function channelHint(){
+  function channelHint(verb='teleport'){
     // A held steering or attack input would interrupt the channel on the
     // very next tick and spend Teleport's cancellation cooldown.
-    if(joystick!=null&&(g.input.move.x||g.input.move.y))return 'Release the joystick to teleport'
-    if(moveKeys.some(k=>held.has(k)))return 'Release '+bindings.move+' to teleport'
-    if(steering?.active)return 'Release the right mouse button to teleport'
-    if(attackPointers.size||precision.held||attackKeys())return 'Release Attack to teleport'
+    if(joystick!=null&&(g.input.move.x||g.input.move.y))return 'Release the joystick to '+verb
+    if(moveKeys.some(k=>held.has(k)))return 'Release '+bindings.move+' to '+verb
+    if(steering?.active)return 'Release the right mouse button to '+verb
+    if(attackPointers.size||precision.pointerId!=null||attackKeys())return 'Release Attack to '+verb
     return ''
   }
   function updatePortal(){
     const c=g.portal.channel
     portal.toggleAttribute('hidden',g.portal.owner!==p||!!p.teleport)
     if(!picker.hidden&&(spellMap?(!p.hp||p.commonReady>g.time):(portal.hidden||c)))picker.hidden=true
-    if(!portal.hidden)labelText(portal,c?'Cancel · '+(c.end-g.time).toFixed(1)+'s':'Teleport')
+    if(!portal.hidden)labelText(portal,c?'Cancel · '+tenthsLeft(c.end,g.time)+'s':'Teleport')
   }
   function endMapPan(){
     mapLayout.release(mapOwner)
@@ -1418,7 +1432,23 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   casts.forEach((b,i)=>{
     if(i===3&&common==='teleport'){
-      b.onclick=toggleTeleport
+      // The skill inspector owns the tap and consumes long presses.
+      // Keep the original release time even when it forwards a second thumb.
+      let press
+      b.addEventListener('pointerdown',e=>{
+        if(!e.button)press={id:e.pointerId,down:travelPress()}
+      },{capture:true,signal})
+      b.addEventListener('pointerup',e=>{
+        if(e.pointerId===press?.id)press.up=e
+      },{capture:true,signal})
+      b.addEventListener('pointercancel',e=>{
+        if(e.pointerId===press?.id)press=null
+      },{signal})
+      b.onclick=e=>{
+        const tap=press
+        press=null
+        if(tap?.up||!e.detail)travelCommand(tap?.up??e,true,tap?.down)
+      }
       return
     }
     let start,radius,edge,lastX,lastY,thumb
@@ -1857,11 +1887,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     if(k==='escape'&&learning)return cancelLearning()
     if(k==='escape'&&g.input.spectator){allies.stop();return}
-    if(k==='p'&&!portal.hidden){portal.click();return}
+    if(k==='p'&&!portal.hidden){travelCommand(e,false);return}
     if(k==='escape'&&!picker.hidden){picker.hidden=true;return}
-    if(k==='g'&&common==='teleport'){showDesktop();presses.tap(commonButton);toggleTeleport();return}
-    if(k==='escape'&&p.teleport){cancelTeleport(p);return}
-    if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
+    if(k==='g'&&common==='teleport'){showDesktop();presses.tap(commonButton);travelCommand(e,true);return}
+    if(k==='escape'&&(p.teleport||laneTravel())){travelCommand(e,!!p.teleport);return}
     if(k==='escape'&&pendingCast(g.input))return cancelPending(e)
     if(k==='escape'){
       if(aimOwner==null)options()
@@ -2089,7 +2118,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
   let shownHits
   let lastLinkCount=0,lastStretch=false
-  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton
+  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton,lastTravel
   function describeApproach(plan){
     const button=skills[plan?.slot]
     if(approachButton&&approachButton!==button){
@@ -2472,6 +2501,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     flashes.paint()
     // Copy the freshly projected minimap before throttling DOM text updates.
     calls.syncMap()
+    updatePortal()
     destinations.draw()
     // The normal HUD interval spans three combat ticks. Refresh the
     // effect strip on each charge tick and once more on release or cancel.
@@ -2490,7 +2520,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       (aid.target===p?aid.reason:aid.reason+' · '+aid.target.hero.name)
     const smiteError=previewing&&!keyboard&&previewSlot===3&&common==='smite'&&!g.input.cancel&&g.input.castError
     const aimForecast=shotHint||itemHint||smiteError||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
-    const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint
+    const channeling=p.teleport||laneTravel()
+    if(recallPrompt){
+      const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
+      if(prompt!==recallPrompt)nextHud=0
+      recallPrompt=prompt
+    }
+    const travel=channeling||(g.travelHint?.until>g.time?g.travelHint:null)
+    const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint||
+      travel!==lastTravel||!!(channeling&&steps)
+    lastTravel=travel
     lastShotHint=aimForecast
     refreshShop(refresh)
     tip.update(now,mouse&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp,refresh)
@@ -2519,7 +2558,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     updateScore()
     live.update()
     liveMenu?.()
-    updatePortal()
     vanguard.refresh()
     if(settings.skillLabels){
       for(let i=0;i<skills.length;i++)showSkillLabel(skills[i],p,i,shownForms[i])
@@ -2574,11 +2612,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const rally=defensePing(g)||riverPing(g)||gankPing(g)
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
     const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
-    const returning=recallReadout(g,channel)
+    const journey=travelReadout(g)
+    const returning=journey??recallReadout(g,channel)
     if(lockNotice&&(lockNotice.until<=g.time||p.ranks[lockNotice.i]||g.canUpgrade(p,lockNotice.i)))lockNotice=null
     const locked=lockNotice&&skills[lockNotice.i].getAttribute('aria-describedby')!=='skillTip'&&learnHint(p,lockNotice.i)
-    const notice=!p.hp?countdown():aimHint?aimHint:p.recall?returning?.text:
-      highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit)
+    const notice=!p.hp?countdown():aimHint||recallPrompt||(p.recall||journey?returning?.text:
+      highlight||returning?.text||locked||(g.until>g.time?g.message:rallyText||pursuit))
     const guideHint=coach(desktop(),!quick.hidden,!!(p.hp&&notice)||!!threat||calls.open||!picker.hidden||aimOwner!=null||recapOpen()||!message.hidden)
     const target=guideHint?.target?$(guideHint.target):null
     if(highlighted!==target){
@@ -2596,13 +2635,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       delete status.dataset.walk
       status.removeAttribute('data-late')
     }
-    if(returning&&caption===returning.text){
-      status.dataset.recall=returning.state
-      if(returning.progress!=null)status.style.setProperty('--elapsed',returning.progress*100+'%')
-    }else if(status.dataset.recall){
-      delete status.dataset.recall
-      status.style.removeProperty('--elapsed')
-    }
+    const shown=returning&&caption===returning.text
+    const kind=shown&&(journey?'travel':'recall')
+    if(kind!=='travel'&&status.dataset.travel)delete status.dataset.travel
+    if(kind!=='recall'&&status.dataset.recall)delete status.dataset.recall
+    if(kind&&status.dataset[kind]!==returning.state)status.dataset[kind]=returning.state
+    if(shown&&returning.progress!=null)status.style.setProperty('--elapsed',returning.progress*100+'%')
+    else status.style.removeProperty('--elapsed')
     status.parentElement.classList.toggle('pursuitEnded',!!pursuit&&caption===pursuit)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
     status.parentElement.classList.toggle('roamHint',!!itemHint&&caption===itemHint)

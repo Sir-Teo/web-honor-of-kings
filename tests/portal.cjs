@@ -35,7 +35,13 @@ async function main(){
         }
         window.showing=name=>world.children.some(m=>m.name===name&&m.visible)
         Match.prototype.tick=function(dt){
+          // The scoreboard and destination picker are live. Keep the test
+          // portal available while inspecting them on slow software WebGL.
+          if(this.portal.owner&&!this.portal.channel&&this.time>=this.sprite.deadUntil-10)return
           if(window.hold&&this.portal.channel&&this.portal.channel.end-this.time<2.4)return
+          // Several ticks can run between paints. Hold the arrival long
+          // enough to inspect both the world ring and the minimap together.
+          if(window.watchArrival&&this.player.portalUsedAt!=null&&this.time>=this.player.portalUsedAt+.1)return
           if(!this.time){
             window.game=this
             this.time=60
@@ -82,13 +88,14 @@ async function main(){
       if(hasTouch)await press('#portal')
       else await page.keyboard.press('Escape')
       await page.waitForFunction(()=>!game.portal.channel&&!showing('ms_CPgt_yym_001')&&!showing('raylang_yuanpan_001'))
-      await page.evaluate(()=>window.hold=false)
+      await page.evaluate(()=>{window.hold=false;window.watchArrival=true})
       await press('#portal')
       await page.waitForSelector('#portalMap canvas')
       await select()
       await page.waitForFunction(()=>game.portal.channel?.v.kind==='tower')
-      await page.waitForFunction(()=>game.portal.ready>game.time)
-      await page.waitForFunction(()=>showing('raylang_yuanpan_001')&&!showing('ms_CPgt_yym_001'))
+      await page.waitForFunction(()=>game.portal.ready>game.time&&window.arrival&&
+        showing('raylang_yuanpan_001')&&!showing('ms_CPgt_yym_001'))
+      await page.evaluate(()=>window.watchArrival=false)
       await page.waitForFunction(()=>!showing('raylang_yuanpan_001'))
       assert.deepEqual(await page.evaluate(()=>[game.player.x,game.player.y]),[tower.x,tower.y])
       const [ax,ay]=await page.evaluate(()=>window.arrival)

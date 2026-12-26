@@ -136,7 +136,7 @@ import {advanceStar} from './starburn.js'
 import {castYing,spearAttack,spearForms,spearCount,chargeLevel,cloudReach,beginCharge} from './ying.js'
 import {alertFalcon,advanceGust} from './falcon.js'
 import {reviewSiege,updateSiege} from './siege-teleport.js'
-import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,cancelPortal,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
+import {setupPortal,claimSide,sideSpawns,sideTick,portalTick,travelBreak,interruptTravel,botPortal,returnToLane,beginTeleport,cancelTeleport,botTeleport} from './portal.js'
 import {canPetrify,slingMark} from './contact-control.js'
 import {stunWindow,intimidatePenalty} from './area-control.js'
 import {groundSpell,tapArea} from './area-aim.js'
@@ -382,6 +382,7 @@ export class Match{
     if(u===this.player){
       this.input.order=null
       this.recallHint=null
+      this.travelHint=null
     }
     u.route=null
     u.landedAt=null
@@ -1033,7 +1034,7 @@ export class Match{
         v.stormShield-=absorbed;damage-=absorbed
         if(trackLayers&&absorbed>0)(layers??={}).storm=absorbed
       }
-      cancelPortal(this,v)
+      if(this.portal.channel?.u===v)interruptTravel(this,v,'Hit')
       this.interruptRecall(v);v.recoverUntil=0
       if(v.rescue&&v.rescueUntil>t){
         const saved=Math.min(v.rescue,damage)
@@ -1565,7 +1566,7 @@ export class Match{
           disable(this,u,v,end,'stun',cast)
           v.slow=Math.max(v.slow||0,slow)
           this.interruptRecall(v)
-          cancelPortal(this,v)
+          if(this.portal.channel?.u===v)interruptTravel(this,v,'Stunned')
         }
         this.effect('ring',u,u,'#7acaff',.35,skill.radius).areaSpell=key
         break
@@ -2913,6 +2914,12 @@ export class Match{
         this.defend(u)
         if(u.kind==='base')repairCrystal(u,t,dt)
         continue
+      }
+      // A manual break must reach playerActions on this same tick. Waiting
+      // for portalTick would consume a short press or a single stick step.
+      if(u===human&&(u.teleport||this.portal.channel?.u===u)){
+        const reason=travelBreak(this,u,!!u.teleport)
+        if(reason==='Attack'||reason==='Moved')interruptTravel(this,u,reason)
       }
       if(u.moonUntil>t||u.teleport)continue
       const automatic=u!==human&&(!this.practice||this.practice.ai&&!u.puppet)

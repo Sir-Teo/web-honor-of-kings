@@ -8,6 +8,8 @@ import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
 import {open} from './nav.js'
 import {heroVoice} from './voices.js'
+import {inSight} from './vision.js'
+import {shotContact,exposedToShot} from './shot-danger.js'
 
 // Personal rewards share normally. The Falcon team grant is independent
 // of gear, last hit, position and whether a hero is waiting to respawn.
@@ -89,7 +91,10 @@ export function beginPortal(g,u,v){
   if(!p.open||p.owner!==u||p.channel||u.teleport||g.time<p.ready||g.time>=600||!u.hp||
     u.stun>g.time||u.busy>g.time||u.beam>g.time||dist(u,g.sprite.spawn)>3||
     !g.units.includes(v)||!destination(u,v))return false
-  if(u===g.player)g.input.order=null
+  if(u===g.player){
+    g.input.order=g.input.bufferedAttack=null
+    g.recallHint=g.travelHint=null
+  }
   endRecall(u)
   p.channel={u,v,end:advanceTime(g.time,channelDuration),x:u.x,y:u.y}
   return true
@@ -108,6 +113,7 @@ export function beginTeleport(g,u,v,cancelDuration){
   if(u===g.player){
     g.input.order=null
     g.input.bufferedAttack=null
+    g.recallHint=g.travelHint=null
   }
   u.route=null
   u.moving=false
@@ -127,6 +133,27 @@ export function cancelTeleport(u){
   u.commonDuration=cancelDuration
   u.commonReady=advanceTime(start,cancelDuration)
 }
+// Manual cancellation, damage and the final travel tick can coincide.
+// Release a guard and record the reason only for a channel still in progress.
+export function interruptTravel(g,u,reason){
+  const spell=!!u.teleport
+  if(spell)cancelTeleport(u)
+  else if(g.portal.channel?.u===u)cancelPortal(g,u)
+  else return
+  if(u===manualHero(g)&&u.hp&&!g.replay)
+    g.travelHint={spell,reason,life:u.life,until:advanceTime(g.time,1.5)}
+}
+
+export function travelBreak(g,u,spell){
+  if(!u.hp)return 'Defeated'
+  if(u.stun>g.time)return 'Stunned'
+  if(spell&&u.silence>g.time)return 'Silenced'
+  if(u.busy>g.time||!spell&&u.recall)return 'Interrupted'
+  if(u===manualHero(g)){
+    if(g.input.attack)return 'Attack'
+    if(g.input.order||g.input.move.x||g.input.move.y)return 'Moved'
+  }
+}
 export function teleportLanding(u,v){
   // Prefer the side facing the caster. Search around obstructions at a ruin.
   const angle=Math.atan2(u.y-v.y,u.x-v.x)
@@ -139,14 +166,13 @@ export function teleportLanding(u,v){
 }
 function teleportTick(g,u){
   const c=u.teleport,t=g.time,{v}=c
-  if(!u.hp||u.stun>t||u.silence>t||u.busy>t||dist(u,c)>.1||!teleportTarget(u,v)||
-     !g.units.includes(v)||u===manualHero(g)&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
-    cancelTeleport(u)
-    return
-  }
+  const reason=travelBreak(g,u,true)
+  if(reason)return interruptTravel(g,u,reason)
+  if(dist(u,c)>.1)return interruptTravel(g,u,'Moved')
+  if(!teleportTarget(u,v)||!g.units.includes(v))return interruptTravel(g,u,'Target lost')
   if(t<c.end)return
   const point=teleportLanding(u,v)
-  if(!point)return cancelTeleport(u)
+  if(!point)return interruptTravel(g,u,'No landing')
   releaseTeleport(u)
   arrive(g,u,v,point)
 }
@@ -156,18 +182,22 @@ export function portalTick(g){
   for(const hero of g.heroes)if(hero.teleport)teleportTick(g,hero)
   if(t>=600)p.open=false
   const inside=h=>h.hp&&dist(h,g.sprite.spawn)<=3
-  if(!p.open||t<p.ready){p.owner=p.channel=null;return}
+  if(!p.open||t<p.ready){
+    if(p.channel)interruptTravel(g,p.channel.u,'Closed')
+    p.owner=null
+    return
+  }
   if(!p.owner||!inside(p.owner))p.owner=g.heroes.find(inside)||null
   const c=p.channel
   if(!c)return
   const {u,v}=c
-  if(p.owner!==u||!destination(u,v)||!g.units.includes(v)||u.stun>t||u.busy>t||u.recall||
-    dist(u,c)>.1||u===manualHero(g)&&(g.input.attack||g.input.order||g.input.move.x||g.input.move.y)){
-    p.channel=null;return
-  }
+  const reason=travelBreak(g,u,false)
+  if(reason)return interruptTravel(g,u,reason)
+  if(p.owner!==u||dist(u,c)>.1)return interruptTravel(g,u,'Moved')
+  if(!destination(u,v)||!g.units.includes(v))return interruptTravel(g,u,'Target lost')
   if(t<c.end)return
+  if(!open(v.x,v.y))return interruptTravel(g,u,'No landing')
   p.channel=null
-  if(!open(v.x,v.y))return
   p.owner=null;p.ready=advanceTime(t,30)
   u.portalUsedAt=t
   arrive(g,u,v,v)
@@ -203,10 +233,24 @@ export function teleportPressure(g,d){
     m.hp&&!m.flight&&dist(m,d)<=d.range&&!g.concealed(m,d.team))
 }
 
+// The arrow can be visible while its shooter is still in fog. Only the
+// first hero is stunned, and a hit on the arrival tick resolves first.
+export function travelArrow(g,u,end){
+  let first
+  for(const p of g.sunArrows){
+    if(p.drawing||p.u.retired||p.u.team===u.team||!inSight(g,p,u.team,u))continue
+    const hit=shotContact(g,p,false)
+    if(hit?.first!==u||hit.at>end||!exposedToShot(u,hit)||u.indomitable>hit.at||u.shroud>hit.at)continue
+    if(!first||hit.at<first)first=hit.at
+  }
+  return first
+}
+
 export function safeOrigin(g,u){
   return u.common==='teleport'&&!u.portalRotation&&!u.recall&&!u.retreat&&u.hp>=u.max*.5&&
     !(u.lastFight>g.time-3)&&canUseCommon(g,u)&&!threatened(g,u,12)&&
-    !g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life)
+    !g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life)&&
+    !travelArrow(g,u,advanceTime(g.time,teleportDuration))
 }
 
 export function teleportResponder(g,u,d){

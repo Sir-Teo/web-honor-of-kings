@@ -85,10 +85,11 @@ test('damage, movement, stun and a destroyed target interrupt without spending t
     if(event==='move')g.input.move.x=1
     if(event==='stun')p.stun=g.time+1
     if(event==='tower')tower.hp=0
+    const step=event==='move'?g.walkSpeed(p,g.input.move)*.1:0
     g.tick(.1)
     assert.equal(g.portal.channel,null,event)
     assert.equal(g.portal.ready,0)
-    assert.equal(p.x,g.sprite.x)
+    assert.equal(p.x,g.sprite.x+step,event)
   }
 })
 

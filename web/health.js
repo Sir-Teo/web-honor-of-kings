@@ -5,7 +5,7 @@ import {traceDuration,traceGrace} from './traceless.js'
 import {controlStatus} from './control.js'
 import {unitParts} from './assets/unit-bars.js'
 import {plateThresholds} from './structures.js'
-import {portalProgress} from './portal.js'
+import {channelDuration,portalProgress} from './portal.js'
 import {visibleLoss} from './health-loss.js'
 import {healingForecast,teamHealing} from './recovery.js'
 import {lastHitHint} from './lane-impact.js'
@@ -296,7 +296,11 @@ export async function healthBars(game,reduced){
       current={key,life:u.life,start:lockStart??t}
       shown.set(u,current)
     }
-    const start=u.replayBadgeAt!=null?lockStart??u.replayBadgeAt:current.start
+    // A slow frame may skip the entire icon-only part of a channel.
+    // Use the cast clock so the label also appears when paused mid-cast.
+    const travel=key==='transmitting'&&(u.teleport||game.portal.channel)
+    const start=travel?travel.start??travel.end-(travel.duration??channelDuration):
+      u.replayBadgeAt!=null?lockStart??u.replayBadgeAt:current.start
     const i=Math.max(0,Math.floor((t-start)*clip.rate))
     return reduced.matches?clip.frames.at(-1):clip.frames[i]||clip.frames.at(-1)
   }
