@@ -33,6 +33,61 @@ test('one short press lands on the original target even after the cursor moves',
   assert.deepEqual(attacks,[v])
 })
 
+test('a ready reservation fires before a retreating step would lose its target',()=>{
+  for(const held of [false,true])for(const mode of ['basic','minion']){
+    const {g,u,v,m,input,attacks,advance}=setup(2*dt,mode)
+    const target=mode==='basic'?v:m
+    Object.assign(g.settings,{chase:'long',chaseWhenMove:true})
+    Object.assign(input,{attack:held,attackMode:held?mode:null,hover:null})
+    input.move.x=-1
+    target.x=u.x+g.attackReach()-.01
+    target.stun=5
+    const start=u.x
+    advance(1)
+    assert.equal(attacks.length,1)
+    assert.ok(attacks[0]===target)
+    assert.equal(u.x,start)
+    assert.equal(input.bufferedAttack,null)
+    input.attack=false
+    advance(20)
+    assert.ok(target.hp<target.max)
+    assert.ok(u.x<start)
+    assert.equal(attacks.length,1)
+  }
+})
+
+test('steering keeps its step on recovery and when walking into a reserved attack',()=>{
+  const {g,u,v,input,attacks,advance}=setup(3*dt)
+  const start=u.x
+  input.move.x=-1
+  advance(1)
+  assert.ok(u.x<start&&input.bufferedAttack)
+  const from=u.x
+  v.x=from+g.attackReach()-.01
+  input.move.x=1
+  advance(1)
+  assert.ok(u.x>from)
+  assert.ok(attacks[0]===v)
+})
+
+test('only a held attack closes the gap when the reserved target steps out of reach',()=>{
+  for(const held of [false,true]){
+    const {g,u,v,m,input,attacks,advance}=setup(2*dt)
+    Object.assign(g.settings,{chase:'long',chaseWhenMove:true})
+    m.hp=0
+    v.x=u.x+g.attackReach()+.05
+    input.move.x=-1
+    if(held)Object.assign(input,{attack:true,attackMode:'basic'})
+    const start=u.x
+    advance(1)
+    assert.ok(held?u.x>start:u.x<start)
+    assert.equal(attacks.length,0)
+    assert.equal(input.bufferedAttack,null)
+    advance(1)
+    assert.equal(attacks.length,Number(held))
+  }
+})
+
 test('an auxiliary tap waits for its minion without acquiring a hero',()=>{
   const {input,m,attacks,advance}=setup(.18,'minion')
   assert.equal(input.bufferedAttack.target,m)

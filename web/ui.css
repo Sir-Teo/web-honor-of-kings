@@ -1297,7 +1297,16 @@ dialog:has(.gallery){
 }
 
 #combat #attack.recharging::before{
-  inset:-2px calc(-2px - var(--face-x)) -2px calc(var(--face-x) - 2px);z-index:1;background:conic-gradient(#9be4ff var(--progress),#263e59b3 0)
+  inset:-2px calc(-2px - var(--face-x)) -2px calc(var(--face-x) - 2px);z-index:1;
+  background:conic-gradient(var(--attack-ink,#9be4ff) var(--progress),var(--attack-track,#263e59b3) 0)
+}
+#combat #attack[data-attack-timing="windup"]{--attack-ink:#ffac64;--attack-track:#713c1cd9}
+#combat #attack[data-attack-timing="tap"]{--attack-ink:#76eaff;--attack-track:white}
+#combat #attack[data-attack-timing="queued"]{--attack-ink:#ffcf58;--attack-track:#fff0b8}
+#combat #attack[data-attack-timing="queued"]>b::before{
+  content:'';position:absolute;left:31%;top:27%;translate:-50% -50%;pointer-events:none;
+  width:22%;height:12%;border:solid #ffeb97;border-width:0 0 3px 3px;transform:rotate(-45deg);
+  filter:drop-shadow(0 1px 1px #33230b) drop-shadow(0 0 2px #261802)
 }
 
 /* cdAniFrame sweeps clockwise from twelve. Keep text and keycaps above it. */

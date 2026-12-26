@@ -1,4 +1,5 @@
 import {tenthsLeft} from './match-clock.js'
+import {drawAttackTiming} from './attack-timing.js'
 import {barTarget} from './targeting.js'
 import {traceDuration,traceGrace} from './traceless.js'
 import {controlStatus} from './control.js'
@@ -476,6 +477,8 @@ export async function healthBars(game,reduced){
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
+    if(b.timing&&!marked&&!casting&&!b.meteors&&!(u.mark?.until>t&&u.mark.left))
+      drawAttackTiming(ctx,b.timing,k)
     let below=(marked?40:32)*k
     if(u.recall>t){
       bar(ctx,'Battle_bgMp',0,below,186*k,5)

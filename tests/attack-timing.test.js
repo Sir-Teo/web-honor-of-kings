@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+import {attackTiming,drawAttackTiming} from '../web/attack-timing.js'
+import {restoreSettings} from '../web/settings.js'
+
+const dt=1/30
+function scene(id=169,speed=0){
+  const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false})
+  const u=g.player,v=g.heroes[5]
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  u.bonus.speed=speed
+  Object.assign(u,{x:50,y:50})
+  Object.assign(v,{x:52,y:50,revealed:50,hp:1e5,max:1e5})
+  const press=()=>{
+    Object.assign(g.input,{attackMode:'basic',attack:true,attackPressed:true,hover:v})
+    g.tick(dt)
+    Object.assign(g.input,{attackMode:null,attack:false})
+  }
+  return {g,u,v,press,cue:()=>attackTiming(g),tick:()=>g.tick(dt)}
+}
+
+test('the first queued tap window matches a live early press at normal and capped attack speeds',()=>{
+  for(const {id} of heroes)for(const speed of [0,200]){
+    const {g,u,v,press,cue,tick}=scene(id,speed)
+    assert.equal(cue(),undefined)
+    press()
+    const start=u.attackAt,at=u.next
+    assert.equal(start,g.time)
+    let previous
+    while(g.time<at-1e-8&&cue()?.phase!=='tap'){
+      const meter=cue()
+      assert.ok(meter,id+' '+speed)
+      assert.ok(!previous||meter.fraction>previous.fraction)
+      previous=meter
+      tick()
+    }
+    const first=cue()
+    assert.equal(first?.phase,'tap',id+' '+speed)
+    assert.ok(first.fraction>=first.notch-1e-8)
+    assert.ok(previous.fraction<first.notch||previous.phase==='windup')
+    press()
+    assert.equal(cue().phase,'queued')
+    assert.ok(g.input.bufferedAttack?.target===v)
+    while(g.time<at-1e-8)tick()
+    assert.equal(u.attackAt,g.time)
+    assert.ok(u.attackAt>start)
+    assert.equal(g.input.bufferedAttack,null)
+  }
+})
+
+test('the movement cue follows the last release and heroes with mobile attacks can step immediately',()=>{
+  for(const {id} of heroes){
+    const {g,u,v,tick,cue}=scene(id)
+    if(id===174)u.nextBolt=1
+    g.attack(u,v)
+    const {contact}=u.swingMotion
+    g.input.move={x:0,y:-1}
+    while(g.time<contact-1e-8){
+      const moving=id===538
+      assert.equal(cue().phase,moving?'move':'windup',String(id))
+      tick()
+      assert.equal(u.y<50,moving||g.time>contact+1e-8,String(id))
+    }
+    assert.equal(cue().phase,'move',String(id))
+    tick()
+    assert.ok(u.y<50)
+  }
+})
+
+test('a three-shot volley holds the windup indication until the final release or interruption',()=>{
+  for(const interrupt of [false,true]){
+    const {g,u,v,tick,cue}=scene(112)
+    Object.assign(u,{hits:4,barrageUntil:2})
+    g.attack(u,v)
+    const motion=u.swingMotion
+    assert.equal(motion.pulse,-1)
+    while(motion.pulse<2&&u.swingMotion){
+      assert.equal(cue().phase,'windup')
+      if(interrupt&&motion.pulse===0)g.input.move={x:0,y:-1}
+      tick()
+    }
+    assert.equal(motion.pulse,interrupt?0:2)
+    assert.ok(['move','tap'].includes(cue().phase))
+  }
+})
+
+test('the attack meter can be disabled and clears on control loss, cooldown reset and spectator views',()=>{
+  const {g,u,cue,press}=scene()
+  assert.equal(restoreSettings().attackTiming,true)
+  assert.equal(restoreSettings({attackTiming:false}).attackTiming,false)
+  press()
+  for(const [obj,key,value] of [[g.settings,'attackTiming',false],[g,'replay',true],[g,'botPlayer',true],
+    [g,'winner',0],[u,'hp',0],[u,'recall',1],[u,'moonUntil',1],[u,'stun',1],[u,'next',0],
+    [u,'teleport',{}],[g.input,'preview',{}],[g.input,'aiming',true],[g.input,'bufferedSkill',{}]]){
+    const save=obj[key]
+    obj[key]=value
+    assert.equal(cue(),undefined,key)
+    obj[key]=save
+    assert.equal(cue().phase,'windup')
+  }
+})
+
+test('the attack track fits in the reserved resource strip and changes shape on open and queued taps',()=>{
+  for(const k of [.32,.43,.6,1]){
+    const states=[]
+    for(const phase of ['windup','move','tap','queued']){
+      const rects=[]
+      drawAttackTiming({fillRect(...box){rects.push(box)}},{phase,notch:.8,fraction:.82},k)
+      for(const [x,y,w,h] of rects){
+        assert.ok(x>=-1&&x+w<=Math.round(186*k)+1)
+        assert.ok(y>28*k&&y+h<=Math.ceil(43*k)+2)
+        assert.ok(w>0&&h>0)
+      }
+      states.push(rects)
+    }
+    assert.notDeepEqual(states[1],states[2])
+    assert.notDeepEqual(states[2],states[3])
+  }
+})

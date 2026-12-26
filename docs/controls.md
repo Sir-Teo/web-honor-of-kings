@@ -115,6 +115,8 @@ WebGL samples across each pixel four times to smooth thin edges on small screens
 
 **Ctrl + right-click** on the field or either map orders an attack-move. The hero pauses to attack visible enemies and exposed structures in basic attack range, then resumes the route when the way is clear. A locked target in range takes priority if your next basic attack can hurt it. The hero leaves neutral monsters alone unless they are already attacking you. Hold **Ctrl + Shift** while right-clicking to queue an attack-move after your current stop. Amber marks attack-move segments and cyan marks ordinary walks.
 
+Attack-move checks for enemies on the last step into each destination, including before a queued walk. If an enemy enters range there, your hero fights at that stop until the enemy falls or leaves range.
+
 Tap the floating Healing Dew icon to walk to the flower. Hold for more than 350 ms to check recovery and sharing, then lift without moving. A drag cancels the tap. On desktop, hover to inspect, then right-click the field or minimap icon to walk directly to the flower. Shift + right-click queues the pickup location. Enemy targeting takes priority where icons overlap. Ctrl + right-click still aims at the terrain.
 
 The APK’s two PVP_16 navigation files share the same ground mesh with 980 vertices and 1,131 triangles. The browser maps 111 metres onto 100 units. It clips the mesh at the map bounds and the upper-left Clash Lane bank to keep heroes on visible ground. This is a static projection. Dynamic obstacle cuts and alternate navigation layers are omitted.
@@ -141,6 +143,8 @@ Turn on **Queue** to add several stops. Your hero starts moving as soon as you p
 
 On touch screens, **Stop** appears in the center of the joystick while you follow a route. The time below it estimates travel to the final stop, including queued legs and the time before an attack or cast lets you move. Teal means Walk and amber means Attack-move. Tap **Stop** to cancel the whole route without taking a step in another direction. Drag from the same spot to steer. The control disappears when you arrive.
 
+Steering or pressing Attack cancels the current route and its queued stops even during a stun. You can lift before the stun ends without resuming the old route. Looking around with the minimap keeps the route.
+
 Turn on **Avoid towers** to route new stops around enemy towers, the crystal and the spring. Red rings show their firing ranges. If a stop is inside a ring or no detour is available, the map shows a red cross and keeps your existing route. If you start inside a ring, your hero can move outward. The setting applies to each new leg, including right-clicks on the Route tab. Leaving the tab resets the switch and keeps the orders you already placed.
 
 While waiting to respawn, choose **Route** beside **Death recap** to plan your return. **Avoid towers** starts on. The line starts at your base slot or your Practice position. The arrival estimate includes the remaining countdown and the speed boost on leaving base. You can mix Walk and Attack-move, queue more stops or replace the route. A highlighted **Route** button confirms your plan.
@@ -161,13 +165,17 @@ Shields follow the protected hero in WebGL and Canvas. Both renderers use the sa
 
 Hero bars use the 12.1.1.10 APK’s damage sprites to show recent HP loss after shield absorption. Each hit holds for 120 ms and drains over 400 ms. Enemy losses of at least 15% of maximum HP use the heavier damage sprite. Those timings and the threshold are browser estimates. A locked or pursued hero shows current and maximum HP until a status badge takes priority or the target leaves vision. Wukong’s Shroud uses the single-block badge.
 
-The blue ring on Attack tracks the shared interval for basic, minion and tower attacks. It clears when the timer resets. The ring and the empowered attack indicator update on each combat tick. Luban No.7 and Wang Zhaojun gain a basic attack count when the shot leaves their weapon. A stun or loss of vision before release can cancel that shot. A miss after release still counts.
+The ring on Attack tracks the shared interval for basic, minion and tower attacks. It clears when the timer resets. The ring and the empowered attack indicator update on each combat tick. Luban No.7 and Wang Zhaojun gain a basic attack count when the shot leaves their weapon. A stun or loss of vision before release can cancel that shot. A miss after release still counts.
 
 ### Attack timing
+
+**Settings → Attack → Attack timing meter** adds a thin strip under your health and resource bars. The strip shares its timing with the Attack button. Orange shows the windup through the last release. Blue means you can move between attacks. When the end of the strip gets a white outline, tap an attack button with a target in range. A gold strip and check mark confirm that the game queued your attack. Other timers can take the strip’s place. Turn the meter off to keep the regular blue ring.
 
 - **Tap** for one attempt. The browser remembers which target was under the cursor when you pressed. A later cursor move or lock change cannot redirect an earlier swing that was already due.
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.
+- When a reserved swing becomes ready at the edge of reach, your hero can strike before taking the step that would carry you out of range. If the target has already moved away, a released tap lets you keep retreating. Holding Attack follows your chase settings.
+- A right-click to walk or pursue replaces an earlier attack tap still waiting for its first simulation step. An attack already in motion continues. Holding Space keeps the attack command active.
 - While holding **Attack**, tap **Last Hit** or **Tower** to direct one ready or reserved swing. If both buttons go down together, **Last Hit** or **Tower** takes priority. Release that button and keep holding **Attack** to resume your usual target on the next swing. Pressing **Attack** again after release replaces a reservation.
 - Lifting your finger keeps a reserved swing. If the phone interrupts the touch, the game drops that finger’s pending attack. A swing already underway continues.
 - Defeat clears held movement, attacks and skill aiming, including when Sage’s Sanctuary revives you. Press again after revival to give a new command. Auto Attack still follows your settings.

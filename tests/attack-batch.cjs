@@ -81,13 +81,21 @@ async function run(){
       assert.deepEqual(buffered,[touch?'basic':'hero',...Array(7).fill(null)])
       if(touch&&browser.browserType().name()==='chromium'){
         const cdp=await p.context().newCDPSession(p)
-        const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const send=async(type,...touchPoints)=>{
+          await cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+          // Chrome can acknowledge cancellation before dispatching both
+          // fingers' events. Keep the test clock still until they arrive.
+          if(type==='touchCancel')await p.waitForFunction(()=>!activeTouches.size)
+        }
         const {x,y,width:w,height:h}=await p.locator('#attack').boundingBox()
         const attack={id:1,x:x+w/2,y:y+h/2}
         const box=await p.locator('.spell.s1').boundingBox()
         const skill={id:2,x:box.x+box.width/2,y:box.y+box.height/2}
         const aim={...skill,x:skill.x-28}
         await p.evaluate(()=>{
+          const ids=window.activeTouches=new Set()
+          addEventListener('pointerdown',e=>ids.add(e.pointerId),true)
+          for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>ids.delete(e.pointerId),true)
           Object.assign(game.heroes[5],{hp:20000,max:20000})
           game.player.ranks[1]=1
         })

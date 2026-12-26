@@ -50,6 +50,33 @@ test('ground orders go around walls and stop on arrival or manual input',()=>{
   assert.equal(g.input.order,null)
 })
 
+test('a brief steering or attack input during a stun cancels a walk and its queued stops',()=>{
+  for(const action of ['steer','attack','wait']){
+    const g=new Match(heroes[0]),p=g.player
+    g.bot=g.defend=()=>{}
+    g.settings.autoAttack=false
+    Object.assign(p,{x:50,y:50})
+    g.order({x:54,y:50})
+    g.order({x:55,y:50},null,true,true)
+    const route=g.input.order
+    assert.equal(route.queue.length,1)
+    p.stun=.2
+    if(action==='steer')g.input.move={x:-1,y:0}
+    if(action==='attack')g.input.attack=g.input.attackPressed=true
+    g.tick(1/30)
+    assert.equal(p.x,50)
+    assert.equal(g.input.order,action==='wait'?route:null,action)
+    g.input.move={x:0,y:0}
+    g.input.attack=false
+    for(let i=0;i<9;i++)g.tick(1/30)
+    if(action==='wait'){
+      assert.ok(p.x>50)
+      assert.equal(g.input.order,route)
+      assert.equal(route.queue.length,1)
+    }else assert.equal(p.x,50,action)
+  }
+})
+
 test('attack orders follow visible targets, attack in range and end on lost vision',()=>{
   const g=new Match(heroes[0]),p=g.player,e=g.heroes[5]
   g.bot=()=>{}

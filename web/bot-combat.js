@@ -20,6 +20,7 @@ import {flameRelease} from './angela.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,leadingEdge,daggerSpeed,unitContact} from './projectiles.js'
 import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
 import {imminent,groundExit} from './ground-danger.js'
+import {visibleField,fieldContact} from './pulse-fields.js'
 import {dodgeFlash} from './bot-common.js'
 import {linked,linkRange} from './starburst.js'
 import {frameSight,inSight,visibleWarning} from './vision.js'
@@ -800,6 +801,20 @@ export function waitOutCounter(g,u,v,d,dt){
   makeSpace(g,u,v,d,dt,u.range+daybreakBonus(u,g.time)-.5-d)
 }
 
+// Kiting uses direct steps, bypassing the field checks in walkTo.
+// Keep the usual sight and reaction window. From inside a field allow
+// an outward or tangential step, even if one step won't clear it.
+function kiteFields(g,u,dt){
+  let rings
+  for(const f of g.pulseFields){
+    const gap=dist(u,f)
+    if(gap>f.radius+3||!visibleField(g,u,f)||!reacted(g,u,f,dt)||fieldContact(u,f)==null)continue
+    const range=Math.min(f.radius+.15,gap-1e-7)
+    if(range>0)(rings??=[]).push({x:f.x,y:f.y,range})
+  }
+  return rings
+}
+
 function makeSpace(g,u,v,d,dt,gap,wave){
   if(gap<=0)return
   const others=g.heroes.filter(e=>e!==v&&e.hp&&e.team!==u.team&&
@@ -808,14 +823,15 @@ function makeSpace(g,u,v,d,dt,gap,wave){
   let best=.05,heading
   const length=wave?Math.min(1.2,gap,u.range+daybreakBonus(u,g.time)-dist(u,wave)):Math.min(1.2,gap)
   if(length<=0)return
-  for(const turn of [0,1,-1,2,-2]){
+  const fields=kiteFields(g,u,dt)
+  for(const turn of fields?[0,1,-1,2,-2,3,-3]:[0,1,-1,2,-2]){
     const angle=away+turn*Math.PI/6
     const dir={x:Math.cos(angle),y:Math.sin(angle)}
     const probe={x:u.x,y:u.y}
     let safe=true
     for(let i=0;i<3;i++){
       travel(probe,dir,length/3)
-      if(unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
+      if(fields?.some(f=>crossesRing(u,probe,f))||unsupported(g,u,probe.x,probe.y)||g.warnings.some(w=>w.team!==u.team&&
         imminent(g,u,w)&&Math.hypot(probe.x-w.x,probe.y-w.y)<=w.radius+.15&&visibleWarning(g,w,u))){
         safe=false
         break
@@ -827,7 +843,8 @@ function makeSpace(g,u,v,d,dt,gap,wave){
       const before=Math.min(e.range+1,Math.hypot(e.x-u.x,e.y-u.y))
       score-=2*Math.max(0,before-Math.hypot(e.x-probe.x,e.y-probe.y))
     }
-    if(score>best){best=score;heading=dir}
+    // Equal sideways steps should keep the same direction around a field.
+    if(score>best+1e-8){best=score;heading=dir}
   }
   if(heading)g.walk(u,heading,dt,length)
 }

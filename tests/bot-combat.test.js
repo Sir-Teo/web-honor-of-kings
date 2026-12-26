@@ -2,8 +2,10 @@ import {siege} from '../web/structures.js'
 import {evadeSpell,kite,unsafeEngage} from '../web/bot-combat.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Match} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {Match,dist} from '../web/game.js'
+import {heroes,replaceBot} from '../web/heroes.js'
+import {evadeField} from '../web/field-danger.js'
+import {scheduleField} from '../web/pulse-fields.js'
 
 function duel(id,d=3){
   const g=new Match(heroes.find(h=>h.id===id)),u=g.player,e=g.heroes[5]
@@ -320,6 +322,48 @@ test('spacing avoids unsupported tower range, visible warnings and a second visi
     if(danger==='hidden')assert.ok(u.x<50&&u.y===50)
     else if(danger==='warning'||danger==='attacker')assert.ok(u.x<50&&u.y!==50)
     else assert.equal(u.x,50,danger)
+  }
+})
+
+test('a wounded marksman does not kite back into a visible Winter field between attacks',()=>{
+  const ice=heroes.find(h=>h.id===152),pool=replaceBot(ice,heroes,1,'Farm Lane',169)
+  const g=new Match(ice,{autoAttack:false,shotWarnings:false},null,pool),e=g.player
+  const u=g.heroes.find(h=>h.team===1&&h.hero.id===169)
+  g.time=80
+  g.wave=Infinity
+  Object.assign(e,{x:53,y:50,ranks:[1,1,1],shield:0,hp:e.max*.35,combatUntil:90})
+  Object.assign(u,{x:50,y:50,hp:u.max*.32,ranks:[0,0,0],nextShop:Infinity,
+    commonReady:100,lastFight:80,heroCombat:80,next:80.4})
+  const bot=g.bot.bind(g),hp=u.hp
+  g.bot=(h,dt)=>{if(h===u)bot(h,dt)}
+  assert.ok(g.cast(e,2,{x:-1,y:0,distance:8.04}))
+  for(let i=0;i<90;i++){
+    g.tick(1/30)
+    const f=g.pulseFields[0]
+    if(f)assert.ok(dist(u,f)>f.radius,'entered Winter on tick '+(i+1))
+  }
+  assert.equal(u.hp,hp)
+  assert.ok(!u.retreat&&u.attackAt>81)
+  assert.ok(dist(u,e)>3)
+})
+
+test('kite spacing respects field visibility, reaction time and remaining hits on this life',()=>{
+  for(const mode of ['known','new','unshown','friendly','protected','spent','old life']){
+    const {g,u,e}=duel(169)
+    g.attack(u,e)
+    const warning=mode==='unshown'?1:mode==='new'?.2:0
+    scheduleField(g,mode==='friendly'?u:e,{x:46.9,y:50},
+      {radius:3,first:.75,scan:.25,interval:.25,count:1,warning},()=>{})
+    const f=g.pulseFields[0]
+    if(mode==='protected')u.invulnerable=g.time+1
+    if(mode==='spent'||mode==='old life')f.visits.set(u,{life:mode==='spent'?u.life:u.life-1,next:1})
+    for(let i=0;i<7;i++){
+      g.time=80+i/30
+      assert.equal(evadeField(g,u,1/30),false)
+    }
+    kite(g,u,e,3,1/30)
+    if(mode==='known'||mode==='old life')assert.ok(u.y!==50&&dist(u,f)>f.radius,mode)
+    else assert.ok(u.x<50&&u.y===50,mode)
   }
 })
 

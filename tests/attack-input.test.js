@@ -3,6 +3,28 @@ import assert from 'node:assert/strict'
 import {attackInput,cancelAttack} from '../web/attack-input.js'
 import {matchClock} from '../web/match-clock.js'
 
+test('a new destination beats an earlier tap in the same tick without suppressing holds or fresh presses',()=>{
+  for(const mode of ['basic','hero','tower','minion']){
+    const input={order:{goal:{x:23,y:13}}},attack=attackInput(input)
+    attack.record(4,mode,mode)
+    attack.record(5,null)
+    input.order={goal:{x:4,y:17}}
+    attack.sample(33,null,input)
+    assert.ok(!input.attack&&!input.attackPressed)
+    attack.record(36,mode,mode)
+    input.order={target:{life:1}}
+    attack.sample(66,mode,input)
+    assert.ok(input.attack&&!input.attackPressed)
+    assert.equal(input.attackMode,mode)
+    attack.record(72,null)
+    attack.record(85,mode,mode)
+    attack.record(86,null)
+    attack.sample(100,null,input)
+    assert.ok(input.attackPressed)
+    assert.equal(input.attackMode,mode)
+  }
+})
+
 test('attack taps and releases keep their ticks through a multi-frame backlog',()=>{
   const clock=matchClock(),attack=attackInput(),input={}
   attack.record(30,'basic','basic')

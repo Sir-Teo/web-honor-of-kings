@@ -9,7 +9,7 @@ export function cancelAttack(contact,input){
 
 // Keep press edges separate from holds. Only an actual press may reserve
 // a swing during recovery, even if several steps run before the next draw.
-export function attackInput(){
+export function attackInput(commands){
   const queue=[],pointers=new Map()
   // Keyboard holds stay live under a pointer. A specialized button
   // takes priority over Basic until it is released or interrupted.
@@ -42,7 +42,7 @@ export function attackInput(){
     // A sliding thumb can change filters several times between frames.
     // Keep its filter for this tick but share cancellation and buffer ownership.
     const contacts=pointers.size?Array.from(pointers.values(),c=>c.slide?{mode:c.mode,source:c}:c):null
-    queue.push({at,keys,contacts,press,owner,aim,target,life:target?.life})
+    queue.push({at,keys,contacts,press,owner,aim,target,life:target?.life,order:press&&commands?.order})
   }
   // Only the last cursor position per simulation step matters for a hold.
   // Keep every button edge, including a tap that ends inside that step.
@@ -66,6 +66,9 @@ export function attackInput(){
     for(let i=0;i<due;i++){
       const edge=queue[i]
       if(!edge.press||edge.owner?.canceled||edge.at<deadline-1000/tickRate-1e-6)continue
+      // A new walk or pursuit settles all earlier ticks before committing.
+      // Discard an older unsampled tap, while leaving physical holds live.
+      if(input.order&&edge.order!==input.order)continue
       // A filter held when Basic landed may lift before the next tick.
       // Preserve its press or reservation unless that contact was canceled.
       if(edge.press==='basic'){

@@ -248,6 +248,27 @@ test('moving chase uses one movement step, starts a swing at the edge and return
   }
 })
 
+test('attack-move checks the final step before finishing or switching to a queued walk',()=>{
+  for(const id of [166,169])for(const queued of [false,true]){
+    const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false}),p=g.player,e=g.heroes[5]
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(p,{x:50,y:50})
+    const goal={x:51,y:50},end={x:50,y:50}
+    Object.assign(e,{x:goal.x+g.attackReach()-.005,y:50,revealed:10,hp:1})
+    g.order(goal,null,false,true)
+    if(queued)g.order(end,null,true)
+    for(let i=0;i<30&&!p.attackAt;i++)g.tick(1/30)
+    assert.ok(p.lastStrike?.target===e)
+    assert.equal(p.x,goal.x)
+    assert.ok(g.input.order?.attackMove)
+    for(let i=0;i<90&&g.input.order;i++)g.tick(1/30)
+    assert.equal(e.hp,0)
+    assert.equal(g.input.order,null)
+    assert.equal(p.x,queued?end.x:goal.x)
+  }
+})
+
 test('moving chase yields to skill aim, target restrictions, concealment and attack recovery',()=>{
   for(const reason of ['aim','preview','tower','far','off','hidden','recovery','idle','precision']){
     const {g,p,e}=duel({chase:'close',chaseWhenMove:true,autoAttack:true})

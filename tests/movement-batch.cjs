@@ -97,6 +97,20 @@ async function run(){
       await check(12,'......RR')
       await check(0,'RR..')
       if(touch){
+        // Retreat with a short drag and lift before the stun wears off.
+        // No movement is possible yet, but the old route must stay stopped.
+        await p.evaluate(()=>{
+          const u=game.player
+          game.order({x:u.x-3,y:u.y})
+          game.order({x:u.x-4,y:u.y},null,true)
+          u.stun=game.time+.2
+          advance(0)
+        })
+        await move(.25,'d')
+        await move(3.25)
+        assert.deepEqual(await p.evaluate(()=>advance(4)),{path:'RRR.',walked:0})
+        assert.equal(await p.evaluate(()=>!!game.input.order),false)
+        await check(5,'.....')
         await move(.5,'d')
         await send('touchCancel')
         await check(4,'....')

@@ -170,6 +170,7 @@ import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow} from './smite-aim.js'
+import {attackTiming} from './attack-timing.js'
 import {unitBar,placeUnitBars,fitBossBar,towerLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
@@ -2429,6 +2430,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(smiteAim?.target.buff)smiteAim.window=smiteWindow(game,smiteAim)
     const smiteIdle=!aim&&ending==null&&player.common==='smite'?smitePreview(game,player):null
     if(smiteIdle)smiteIdle.window=idleSmiteWindow(game,smiteIdle)
+    const timing=ending==null?attackTiming(game):undefined
     const executeAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='execute'&&
       spec===shape(player.hero,3,'execute')?executeTargets(game):null
     const purifyAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='cleanse'&&
@@ -2627,6 +2629,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const screenBottom=!desktop&&baseX>=0&&baseX<=w&&baseY>=0&&baseY<=h?h:Infinity
         const meteors=stormOwner?.meteorUntil>t?meteorTally(game,stormOwner,u):undefined
         bars.push({u,x,body,timer,cover,casting,screenBottom,meteors,impact:u===player?flight?.impact:null,
+          timing:u===player?timing:null,
           channel:!!u.teleport||game.portal.channel?.u===u,y:headY-8,width,selection:u===selected&&selection})
         continue
       }
@@ -3691,7 +3694,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
-    return {healing,healingAim,smiteAim,smiteIdle,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+    return {healing,healingAim,smiteAim,smiteIdle,timing,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
   }
   function dewIcon(y){

@@ -295,6 +295,8 @@ Ranged bots and wounded or retreating melee bots try to leave **Hurricane Hammer
 
 Bots try to walk out of **Winter Is Here** and **Arrows of Gold**. They compare routes by the number of hits they expect to take and check for walls, towers and overlapping hazards. When chasing across a visible field, they can move around its edge. Their reaction delay starts when they see the field nearby.
 
+Ranged bots also check their steps between shots. When backing up would take them into a damaging field they can see, they look for a safe sidestep. A bot already inside the field can still move toward its edge.
+
 Bots react to visible [ground attacks](controls.md#skill-aim) after their difficulty delay. They check how far they can walk before impact, account for expiring boosts and slows and avoid routes through walls, nearby danger zones and unsupported tower range. When a full dodge is out of reach, stepping away from the center of Afterglow or Shock and Awe reduces the damage.
 
 Allied bots and Standard and Hard opponents look for multiple visible heroes when aiming [ground spells](controls.md#skill-aim). They estimate where each hero will be at first contact. Garuda, for example, leads Arrows of Gold by 800 ms. For spells with an advance warning, bots also allow for a sidestep after a 150 ms reaction. Holding both enemies in place can make a wider split possible with Frigid Prison. Bots keep the original aim if moving the circle would cost the priority target its stronger center hit. These predictions are browser tactics. A late change of direction can still avoid the hit.

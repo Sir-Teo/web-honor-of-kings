@@ -153,7 +153,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
-  const clock=matchClock(),movement=movementInput(g),attacks=attackInput()
+  const clock=matchClock(),movement=movementInput(g),attacks=attackInput(g.input)
   let view,drawUpgrade,raf,paused=true,last=performance.now(),mapOwner,mapMouse,joystick,aimOwner,mouseAim
   // Touch events can arrive after their timestamp's tick already ran.
   // Give them the next available tick without rewinding committed combat.
@@ -1614,7 +1614,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2407,7 +2407,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,smiteIdle,finish:finisherGuide,shotHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,timing,finish:finisherGuide,shotHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2447,6 +2447,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // simulation tick that releases a shot or consumes an enhancement.
     const due=p.hp?nextBasicAt(p):0
     attackRing(due-g.time,due-p.attackAt)
+    if(basic.dataset.attackTiming!==timing?.phase){
+      if(timing){
+        basic.dataset.attackTiming=timing.phase
+        basic.dataset.timingHint=timing.description
+      }else{
+        delete basic.dataset.attackTiming
+        delete basic.dataset.timingHint
+      }
+      describeControl(basic)
+    }
     const attackChanged=updateAttackForm()||shownHits!==p.hits
     shownHits=p.hits
     stopRoute.update(mouse)

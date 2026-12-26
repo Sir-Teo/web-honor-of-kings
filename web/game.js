@@ -654,17 +654,18 @@ export class Match{
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
     if(e&&!this.checkPursuit())return
-    if(order.attackMove&&!this.input.aiming&&!this.input.preview){
+    const engage=()=>{
+      if(!order.attackMove||this.input.aiming||this.input.preview)return false
       // Scan only within attack range. Keep the original path and never
       // pursue a departing target or pull an unengaged camp along the way.
       const {target}=this.attackMoveScan()
-      if(target){
-        order.stuck=0
-        this.input.focus=target
-        this.attack(u,target)
-        return
-      }
+      if(!target)return false
+      order.stuck=0
+      this.input.focus=target
+      this.attack(u,target)
+      return true
     }
+    if(engage())return
     const {skill}=order
     const reach=skill!=null?shape(u.hero,skill).reach:e&&this.attackReach()
     if(skill!=null){
@@ -700,6 +701,9 @@ export class Match{
         dt=this.walkTo(u,order.goal,dt,false,0,order.avoid&&enemyRanges(this))
         if(!this.input.order)return
         if(dist(u,order.goal)>1e-7)break
+        // The last step can bring an enemy into reach. Keep this stop
+        // until the fight ends, even when a plain walk is queued next.
+        if(engage())return
       }
       if(order.objectiveWalk)reachedObjective(this,order)
       if(!order.queue?.length){this.input.order=null;return}
@@ -744,10 +748,14 @@ export class Match{
     const gap=input.precision?0:this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
     const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
       !input.lock&&!input.aiming&&!input.preview&&!u.recall
+    const reserved=buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
+      !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&buffer.until>=t&&
+      (buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&this.canFocus(buffer.target))
+    const inReach=reserved&&(buffer.dash||dist(u,buffer.target)<=range)
     // Resolve the stick and Attack before moving. Walking twice in a tick
     // cancels out opposite headings and doubles speed on aligned headings.
-    if(moving&&input.attack&&this.settings.chaseWhenMove&&gap&&!input.aiming&&!input.preview&&
-       !buffer&&basicReady(u,t)){
+    const chasing=moving&&input.attack&&this.settings.chaseWhenMove&&gap&&!input.aiming&&!input.preview&&basicReady(u,t)
+    if(chasing&&!inReach){
       const target=this.attackTarget(range)
       if(target){
         input.autoStopped=false
@@ -763,13 +771,18 @@ export class Match{
         }
       }
     }
-    if(moving)this.walk(u,input.move,dt)
+    // A ready reservation owns this swing. Keep steering during recovery
+    // and on safe steps, but don't walk out of reach on the firing tick.
+    let holdStep=false
+    if(moving&&inReach&&!buffer.dash&&basicReady(u,t)){
+      const next=pos(u)
+      if(!chasing)walkGround(next,input.move,this.walkSpeed(u,input.move)*dt)
+      holdStep=chasing||dist(next,buffer.target)>range
+    }
+    if(moving&&!holdStep)this.walk(u,input.move,dt)
     // Only a new press can reserve a swing. A held button continues to
     // use normal targeting, and releasing it never schedules another hit.
-    if(buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
-       !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&
-       buffer.until>=t&&(buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&
-       dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
+    if(reserved&&(buffer.dash||dist(u,buffer.target)<=range&&this.canFocus(buffer.target))){
       input.focus=buffer.target??null
       if(!basicReady(u,t))input.bufferedAttack=buffer
       else{
@@ -2977,12 +2990,14 @@ export class Match{
     // where a channel, stun or respawn blocks normal movement.
     if(this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
-    // A windup or short disable can skip playerActions. Check the final
-    // vision state even then, including enemies that moved after the player.
-    if(this.input.order?.target){
-      const {move,attack}=this.input
-      if(move.x||move.y||attack)this.endPursuit()
-      else this.checkPursuit()
+    // A windup or stun can skip playerActions for an entire gesture.
+    // Steering and Attack still stop the route, even if released by recovery.
+    if(this.input.order){
+      const {order,move,attack}=this.input
+      if(move.x||move.y||attack){
+        if(order.target)this.endPursuit()
+        else this.input.order=null
+      }else if(order.target)this.checkPursuit() // Enemies may have moved after the player.
     }
     observeMovement(this,dt)
     observeScouting(this)
