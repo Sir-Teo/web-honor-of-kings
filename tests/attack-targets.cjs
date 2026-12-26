@@ -91,6 +91,66 @@ async function run(){
       assert.ok(await page.evaluate(()=>game.lockedHero()===near))
     }
     assert.deepEqual(results,{mouse:'far',Space:'far','Shift+Space':'far',hold:'far',cycle:'far',shiftClick:'far'})
+    // The last visible bar belongs to a specific opponent. A click on
+    // it must not turn into a chase on empty ground or an attack on near.
+    const capture=async(name,action)=>{
+      const label=page.locator('#status.pursuitEnded span')
+      assert.equal(await label.textContent(),'Target lost · '+action+' canceled')
+      assert.ok(await page.isHidden('#targetInfo'))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/target-loss-'+name+'-1280.png'})
+    }
+    for(const button of ['right','left']){
+      const [,b]=await ready()
+      await page.evaluate(()=>{
+        game.until=0
+        game.later(null,.01,()=>Object.assign(far,{revealed:0,hiddenUntil:game.time+2}))
+      })
+      if(button==='right')await at(1.5)
+      await page.mouse.click(...b,{button})
+      await advance(3)
+      assert.ok(await page.evaluate(()=>!game.canFocus(far)&&game.canFocus(near)&&
+        !game.input.order&&!game.input.bufferedAttack&&!game.player.lastStrike))
+      await capture(button,button==='right'?'Chase':'Attack')
+      await page.evaluate(()=>Object.assign(far,{revealed:100,hiddenUntil:0}))
+      await advance(3)
+      assert.equal(await hit(),null)
+    }
+    // A different command can already have advanced the match without
+    // redrawing. The nearer body beneath the old one is still selectable
+    // for a hover, but neither click may switch to it on this draw.
+    await page.evaluate(()=>{near.x=far.x})
+    await advance(3)
+    await ready()
+    const overlapping=await page.evaluate(()=>{
+      const c=view.cameraCenter(),xy=view.cameraSpan.project(far.x-c.x,far.y-c.y,1)
+      const first=view.pickEnemy(...xy)
+      first.life++
+      if(!view.pickEnemy(...xy)||view.pickEnemy(...xy)===first)throw Error('expected overlapping bodies')
+      return xy
+    })
+    await page.mouse.click(...overlapping,{button:'right'})
+    assert.ok(await page.evaluate(()=>!game.input.order))
+    await page.mouse.click(...overlapping)
+    await advance(2)
+    assert.equal(await hit(),null)
+    await page.evaluate(()=>{near.x=48})
+    await advance(3)
+    // A rejected chase leaves an earlier walk intact. Ctrl still orders
+    // an attack-move over the exact same part of the field.
+    const [,point]=await ready()
+    await page.evaluate(()=>{
+      game.order({x:45,y:50})
+      window.previous=game.input.order
+      far.life++
+    })
+    await page.mouse.click(...point,{button:'right'})
+    assert.ok(await page.evaluate(()=>previous&&game.input.order===previous))
+    await page.keyboard.down('Control')
+    await page.mouse.click(...point,{button:'right'})
+    await page.keyboard.up('Control')
+    assert.ok(await page.evaluate(()=>game.input.order?.attackMove&&!game.input.order.target))
+    await page.keyboard.press('x')
+    await advance(2)
     // When the actor respawns, the old body must not retain hover
     // priority. The normal nearest-enemy preference takes over.
     await ready()

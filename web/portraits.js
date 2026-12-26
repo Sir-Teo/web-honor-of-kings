@@ -50,7 +50,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   // Hold the slots until release. The shared tap handler commits touch
   // commands on the lift and rejects drags and delayed native clicks.
   const presses=new Map()
-  let aim,cancel,dx=0,dy=0,moved=false
+  let aim,cancel,releasing,dx=0,dy=0,moved=false
   function anchor(button){
     const {x,y,width,height}=button.getBoundingClientRect()
     return {button,x:x+width/2,y:y+height/2}
@@ -89,12 +89,19 @@ export function enemyPortraits(panel,g,activate,bindCommand){
     b.setAttribute('aria-label','Lock '+e.hero.name)
     b.innerHTML=`<i aria-hidden="true"><img alt="" src="${art(e.hero)}"></i><span aria-hidden="true"></span>`
     bindCommand?.(b,(event,press)=>{
-      if(press.canceled||press.life!==e.life||press.playerLife!==g.player.life)return
+      // An old Unlock cannot become an attack or replace a newer lock.
+      // Losing a different enemy still leaves this portrait tappable.
+      const valid=()=>!press.canceled&&press.life===e.life&&press.playerLife===g.player.life&&
+        (g.input.lock===press.lock||!g.input.lock&&press.lock?.target!==e)
+      if(!valid())return
       if(event.type==='click'&&event.detail&&!press.inside)return
       press.handled=true
-      activate(e,event)
+      // Mouse clicks arrive after pointerup removed the original press.
+      // Keep it through any simulation steps run by the release itself.
+      releasing=press
+      try{activate(e,event,valid)}finally{releasing=null}
     },event=>{
-      const press={button:b,life:e.life,playerLife:g.player.life}
+      const press={button:b,enemy:e,life:e.life,playerLife:g.player.life,lock:g.input.lock}
       if(event){
         if(event.pointerType!=='mouse')press.anchor=anchor(b)
         b.setPointerCapture(event.pointerId)
@@ -108,6 +115,17 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   const line=new Image()
   line.src='assets/portrait-link.png'
   let selected=null,life,count=0,linked,rotated
+
+  // A target may disappear and return between two rendered frames.
+  // Check only the enemies under an active finger or skill drag.
+  function checkPress(press){
+    if(!press.canceled&&!g.portraitVisible(press.enemy))press.canceled=true
+  }
+  function afterStep(){
+    if(selected&&life!=null&&!g.portraitVisible(selected))life=null
+    if(releasing)checkPress(releasing)
+    if(presses.size)for(const press of presses.values())if(press!==releasing)checkPress(press)
+  }
 
   // A toolbar resize can switch between the arc and a row behind the
   // pinned Cancel circle. Include reserved slots so regaining vision
@@ -290,7 +308,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   function hovered(){
     return slots.find(slot=>slot.visible&&slot.button.matches(':hover'))?.enemy??null
   }
-  return {update,cycle,at,hovered,select,endAim,measure,drawLink,pin,
+  return {update,afterStep,cycle,at,hovered,select,endAim,measure,drawLink,pin,
     get moved(){return moved},
     get castTarget(){return linked?.chosen?linked.enemy:null},
     get target(){return selected},

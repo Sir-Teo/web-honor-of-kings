@@ -27,7 +27,7 @@ export function attackInput(commands){
     queue.length=0
     held=null
   }
-  function record(at,keys,press=null,aim=null,target=null,id){
+  function record(at,keys,press=null,aim=null,target=null,id,direct=null){
     if(queue.length)at=Math.max(at,queue.at(-1).at)
     if(queue.length>=256)held=queue.shift()
     // A slide is a fresh press. Keep the newest filter last in the map
@@ -42,7 +42,7 @@ export function attackInput(commands){
     // A sliding thumb can change filters several times between frames.
     // Keep its filter for this tick but share cancellation and buffer ownership.
     const contacts=pointers.size?Array.from(pointers.values(),c=>c.slide?{mode:c.mode,source:c}:c):null
-    queue.push({at,keys,contacts,press,owner,aim,target,life:target?.life,order:press&&commands?.order})
+    queue.push({at,keys,contacts,press,owner,aim,target,life:target?.life,direct,order:press&&commands?.order})
   }
   // Only the last cursor position per simulation step matters for a hold.
   // Keep every button edge, including a tap that ends inside that step.
@@ -69,6 +69,9 @@ export function attackInput(commands){
       // A new walk or pursuit settles all earlier ticks before committing.
       // Discard an older unsampled tap, while leaving physical holds live.
       if(input.order&&edge.order!==input.order)continue
+      // A later portrait tap can reserve its own swing in this same
+      // step. Don't replace that reservation with an older direct press.
+      if(edge.direct&&input.lock&&input.lock!==edge.direct.lock)continue
       // A filter held when Basic landed may lift before the next tick.
       // Preserve its press or reservation unless that contact was canceled.
       if(edge.press==='basic'){

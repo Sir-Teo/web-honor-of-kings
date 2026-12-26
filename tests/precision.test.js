@@ -55,6 +55,7 @@ test('Lift waits indefinitely and uses the last flick even without a move event'
   assert.equal(sample(1000),null)
   assert.equal(up(-39,1001),true)
   assert.equal(g.lockedTarget(),minion)
+  assert.equal(control.releaseLock,g.input.lock)
   assert.ok(!control.active&&wheel.hidden&&!g.input.precision)
 })
 
@@ -108,6 +109,92 @@ test('a rounded lift never switches to a replacement, a respawn or an invisible 
     if(change==='hidden')minion.untargetableUntil=10
     assert.equal(up(-39.3),change==='move')
     assert.equal(g.lockedTarget(),change==='move'?minion:null)
+  }
+})
+
+test('an unmoved crosshair cannot acquire a replacement during a tick that loses its enemy',()=>{
+  for(const preciseAttack of ['precise','fan'])for(const cast of ['lift','adaptive','tap'])
+    for(const change of ['hide','defeat','revive']){
+      const {down,move,up,g,p,hero,minion,control}=setup(cast,{preciseAttack,autoAttack:false})
+      g.bot=g.defend=()=>{}
+      g.wave=Infinity
+      Object.assign(minion,{x:54.1,y:50.1,stun:100})
+      down();move(22,12)
+      assert.equal(g.input.precision.target,hero)
+      // Let Tap consume its opening attack on the original life.
+      control.sample(33)
+      g.tick(1/30)
+      control.afterStep()
+      assert.equal(p.lastStrike?.target,cast==='tap'?hero:undefined)
+      if(change==='hide')hero.hiddenUntil=10
+      else{
+        g.hurt(g.heroes[1],hero,1e6,false,true)
+        if(change==='revive'){
+          g.respawn(hero)
+          Object.assign(hero,{x:54,y:50})
+        }
+      }
+      g.input.attack=false
+      control.sample(66)
+      g.tick(1/30)
+      control.refresh()
+      assert.equal(g.input.precision.target,null,change)
+      assert.equal(g.preciseTarget(g.input.precision),change==='revive'?hero:minion)
+      move(22.25,70)
+      control.refresh()
+      assert.equal(up(22.5,80),false)
+      assert.equal(g.lockedTarget(),null)
+    }
+})
+
+test('steering the wheel again after a lost target can select a fresh enemy',()=>{
+  for(const preciseAttack of ['precise','fan']){
+    const {down,move,up,g,hero,minion,control}=setup('lift',{preciseAttack})
+    down();move(22)
+    assert.equal(g.input.precision.target,hero)
+    hero.hiddenUntil=10
+    control.refresh()
+    assert.equal(g.input.precision.target,null)
+    move(-39)
+    assert.equal(g.input.precision.target,minion)
+    assert.equal(up(-39),true)
+    assert.equal(control.releaseLock,g.input.lock)
+    assert.equal(g.lockedTarget(),minion)
+    down(70)
+    assert.equal(up(0,80),true)
+    assert.equal(control.releaseLock,null)
+    assert.equal(g.lockedTarget(),minion)
+  }
+})
+
+test('a single hidden step during catch-up drops the mark even if the enemy returns before the draw',()=>{
+  for(const cast of ['lift','tap','adaptive'])for(const draw of [false,true]){
+    const {down,move,up,g,p,hero,minion,control}=setup(cast,{autoAttack:false})
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    Object.assign(minion,{x:54.1,y:50.1,stun:100})
+    down();move(22,12)
+    assert.equal(g.input.precision.target,hero)
+    hero.hiddenUntil=1.5/30
+    // beforeAction can run both ticks without an intervening draw. Check
+    // the old highlight, but don't search for new candidates mid-batch.
+    const target=g.preciseTarget.bind(g)
+    g.preciseTarget=()=>assert.fail('rescanned the wheel between draws')
+    for(let i=1;i<=2;i++){
+      g.input.attack=false
+      g.input.attackMode=null
+      control.sample(i*1000/30)
+      g.tick(1/30)
+      control.afterStep()
+      assert.equal(g.lockable(hero),i===2)
+      assert.equal(g.input.precision.target,null)
+      assert.equal(p.lastStrike?.target,cast==='tap'?minion:undefined)
+    }
+    g.preciseTarget=target
+    if(draw)control.refresh()
+    assert.equal(up(22,75),false)
+    assert.equal(g.lockedTarget(),null)
+    assert.equal(control.releaseLock,null)
   }
 })
 

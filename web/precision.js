@@ -18,7 +18,7 @@ function adapt(delay,swipe){
 
 export function precisionControl(g,view,button,wheel,beforeAction){
   const {input,player}=g
-  let press,opening,delay=140
+  let press,opening,releaseLock=null,delay=140
   const alive=gesture=>player.hp&&player.life===gesture.life&&g.winner==null
   function end(){
     if(!press)return
@@ -28,12 +28,13 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     input.precision=null
   }
   function clear(){
-    opening=null
+    opening=releaseLock=null
     end()
   }
   function start(e,skillOwnsWheel=false){
     if(press||!beforeAction(e))return
     // A fresh Attack press replaces a swing reserved before this gesture.
+    releaseLock=null
     input.bufferedAttack=null
     const width=button.clientWidth,{precisionCast,precisionBuffer,preciseAttack}=g.settings
     const tap=precisionCast==='tap'
@@ -51,11 +52,23 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     }
     try{button.setPointerCapture(e.pointerId)}catch{}
   }
+  function checkTarget(){
+    const {aim}=press
+    if(!aim.target||aim.target.life===aim.life&&g.lockable(aim.target))return
+    // Movement can change the best visible candidate. Losing the marked
+    // enemy entirely requires the player to steer the wheel again.
+    press.lost={dx:press.dx,dy:press.dy}
+    aim.target=null
+    aim.life=undefined
+    wheel.classList.toggle('active',true)
+  }
   function refresh(){
     if(!press)return
     if(!alive(press)){clear();return}
     const {aim}=press
     if(!press.dragging||aim.pending)return
+    checkTarget()
+    if(press.lost)return
     aim.target=g.preciseTarget(aim)
     aim.life=aim.target?.life
     wheel.classList.toggle('active',!aim.target)
@@ -64,6 +77,8 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     if(press.yielded)return
     const dx=e.clientX-press.x,dy=e.clientY-press.y,r=press.radius
     const d=Math.hypot(dx,dy),inside=d<=press.zone
+    const previous=press.lost??press
+    const moved=press.dragging&&Math.hypot(dx-previous.dx,dy-previous.dy)>=.75
     if(!press.dragging){
       // A move delivered after the adaptive hold deadline may contain
       // a much earlier swipe. Settle only the ticks before the first
@@ -81,20 +96,23 @@ export function precisionControl(g,view,button,wheel,beforeAction){
         wheel.style.width=2*r+'px'
         wheel.hidden=false
       }
-    }else if(final&&inside===press.aim.pending&&Math.hypot(dx-press.dx,dy-press.dy)<.75){
+    }else if(final&&inside===press.aim.pending&&!moved){
       // A rounded-up touch coordinate must not replace the highlighted
       // enemy with a different unit that moved underneath it this tick.
       return
     }
     press.dx=dx;press.dy=dy
     const aim=press.aim
+    if(inside||moved){
+      press.lost=null
+      aim.target=null
+    }
     aim.pending=inside
     if(!final){
       const scale=r/Math.max(r,d)
       wheel.firstChild.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'
     }
     if(inside){
-      aim.target=null
       wheel.classList.remove('active')
       return
     }
@@ -112,6 +130,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     return false
   }
   function release(e){
+    releaseLock=null
     if(e.pointerId!==press?.id)return false
     if(!beforeAction(e)||!press||!alive(press)){clear();return false}
     position(e,true)
@@ -122,7 +141,11 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     // Even when the whole flick fits into a single tick, Tap to Cast
     // uses the old target first. Only the following swing gets the lock.
     if(opening){opening.aim=aim;return false}
-    return commit(aim)
+    if(!commit(aim))return false
+    // Only a directed release binds the next press to this exact life.
+    // A tap inside the buffer still uses ordinary smart targeting.
+    releaseLock=input.lock
+    return true
   }
   // Evaluate the deadline per simulation step, never per rendered frame.
   // A stalled frame can straddle both sides of the hold threshold.
@@ -141,6 +164,10 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     }
   }
   function afterStep(){
+    // Catch a brief loss of sight even when several steps precede the
+    // next draw or release. Tap's opening swing temporarily hides the aim
+    // from input, so check the gesture itself.
+    if(press?.dragging)checkTarget()
     if(!opening)return
     if(alive(opening)){
       if(opening.aim)commit(opening.aim)
@@ -171,6 +198,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     clear()
   }
   return {start,move,refresh,sample,afterStep,release,lost,clear,yieldToSkill,
-    get pointerId(){return press?.id},
+    get pointerId(){return press?.id},get releaseLock(){return releaseLock},
+    get targetLost(){return !!press?.lost},
     get active(){return !!(press||opening)},get held(){return press?.held&&!press.dragging}}
 }

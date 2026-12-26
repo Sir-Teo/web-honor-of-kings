@@ -33,6 +33,53 @@ test('one short press lands on the original target even after the cursor moves',
   assert.deepEqual(attacks,[v])
 })
 
+test('a late loss of reach or sight cancels the queued marker before the draw and cannot resume',()=>{
+  for(const change of ['range','fog','untargetable','life']){
+    const {g,v,input,attacks,advance}=setup()
+    assert.equal(input.bufferedAttack.target,v)
+    // The enemy takes its turn after the human, while the swing is
+    // still in recovery. It comes back in time for the next step.
+    g.bot=u=>{
+      if(u!==v)return
+      if(change==='range')v.x=63
+      if(change==='fog')v.hiddenUntil=1
+      if(change==='untargetable')v.untargetableUntil=1
+      if(change==='life')v.life++
+    }
+    advance(1)
+    assert.equal(input.bufferedAttack,null,change)
+    assert.equal(input.focus,null,change)
+    g.bot=()=>{}
+    Object.assign(v,{x:52,hiddenUntil:0,untargetableUntil:0})
+    advance()
+    assert.deepEqual(attacks,[],change)
+  }
+})
+
+test('a direct click keeps the chosen enemy for the press, then a hold uses current targeting',()=>{
+  for(const change of ['fog','life','reach','none']){
+    const {g,u,v,m,input,attacks}=setup(.4)
+    const direct={target:v,life:v.life,lock:input.lock}
+    u.next=0
+    Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:m})
+    // Resolve this after sampling the press but before target selection.
+    g.later(null,.01,()=>{
+      if(change==='fog')v.hiddenUntil=1
+      if(change==='life')v.life++
+      if(change==='reach')v.x=62
+    })
+    g.tick(dt,direct)
+    if(change==='none'){
+      assert.deepEqual(attacks,[v])
+      continue
+    }
+    assert.deepEqual(attacks,[],change)
+    assert.ok(!input.bufferedAttack)
+    g.tick(dt)
+    assert.deepEqual(attacks,[m],change)
+  }
+})
+
 test('a ready reservation fires before a retreating step would lose its target',()=>{
   for(const held of [false,true])for(const mode of ['basic','minion']){
     const {g,u,v,m,input,attacks,advance}=setup(2*dt,mode)

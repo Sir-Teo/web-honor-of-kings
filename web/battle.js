@@ -344,9 +344,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   cameraMode.onclick=()=>{cameraMode.blur();toggleCamera()}
   const allies=allyPortraits($('#allies'),g,$('#spectate'))
   const portraitCast=i=>i<3||common==='smite'&&p.jungle
-  function activatePortrait(target,e){
+  function activatePortrait(target,e,valid){
     const owner=aimOwner,life=target.life
-    if(!beforeAction(e)||aimOwner!==owner||life!==target.life)return
+    if(!beforeAction(e)||aimOwner!==owner||life!==target.life||!valid())return
     if(owner==='click'){
       if(portraitCast(previewSlot)&&g.input.shape!==burst){
         releaseSkill(previewSlot,null,target)
@@ -1164,10 +1164,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(settings.advanced&&held.has('c'))return 'tower'
     return held.has('heroAttack')?'hero':held.has(' ')?'basic':null
   }
-  function recordAttack(e,press){
+  function recordAttack(e,press,selection){
     const aim=desktop()?mouseAim:null
-    const target=press&&aim?view.pickEnemy(...aim):null
-    attacks.record(inputTime(e),attackKeys(),press,aim,target,e.pointerId)
+    const target=selection?.target??(press&&aim?view.pickEnemy(...aim):null)
+    const direct=selection&&{target,life:selection.life,lock:g.input.lock}
+    attacks.record(inputTime(e),attackKeys(),press,aim,target,e.pointerId,direct)
   }
   function yieldAttack(e){
     const id=precision.yieldToSkill()
@@ -1269,13 +1270,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }
     if(e.button===2){
-      if(el.id!=='overlay'||!beforeAction(e))return
+      if(el!==overlay)return
+      const contact=e.shiftKey||e.ctrlKey?null:view.enemyContact(e.clientX,e.clientY)
+      if(!beforeAction(e))return
+      const target=contact?.target
+      if(target&&(contact.life!==target.life||!g.canFocus(target))){
+        g.targetLost('Chase canceled')
+        return
+      }
       if(attackPointers.delete(e.pointerId)){
         attacks.clear()
         g.input.bufferedAttack=null
       }
       const ground=view.groundPoint(e.clientX,e.clientY)
-      const target=e.shiftKey||e.ctrlKey?null:view.pickEnemy(e.clientX,e.clientY)
       // A floating pickup icon projects past the actual collection radius.
       // Preserve enemy priority, attack-move and the player's queued route.
       const drop=!target&&!e.ctrlKey&&view.pickDew(e.clientX,e.clientY)
@@ -1294,9 +1301,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // A field tap or the aiming finger itself must not start an attack.
     if(aimOwner!=null&&(typeof aimOwner!=='number'||e.pointerType!=='touch'||aimOwner===e.pointerId||
        el===overlay))return
+    const contact=el===overlay?view.enemyContact(e.clientX,e.clientY):null
     if(el===overlay&&e.shiftKey){
-      const target=view.pickEnemy(e.clientX,e.clientY),life=target?.life
-      if(!beforeAction(e)||target?.life!==life)return
+      const target=contact?.target
+      if(!beforeAction(e)||target&&contact.life!==target.life)return
       g.input.bufferedSkill=null
       g.lockTarget(target===g.lockedTarget()?null:target)
       return
@@ -1318,7 +1326,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const slide=e.pointerType==='touch'&&slideEnabled()
       ?attackSlide(attackButtons,e):null
     attackPointers.set(e.pointerId,{mode,slide})
-    recordAttack(e,mode)
+    recordAttack(e,mode,el===overlay?g.input.lock||contact:null)
     try{el.setPointerCapture(e.pointerId)}catch{}
   }
   for(const el of [$('#attack'),overlay,...root.querySelectorAll('.aux')])el.onpointerdown=combatPress
@@ -1336,7 +1344,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(e.pointerType==='mouse'&&e.target===overlay)return
     if(e.pointerId===precision.pointerId){
       if(e.type!=='pointerup')precision.lost(e)
-      else if(precision.release(e))recordAttack(e,'basic')
+      else if(precision.release(e))recordAttack(e,'basic',precision.releaseLock)
     }else if(attackPointers.has(e.pointerId)){
       if(e.type==='pointerup')slideAttack(e)
       releaseAttack(e)
@@ -2218,6 +2226,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const move=g.input.move
       const deadline=clock.tickEnd(through,steps-i-1)
       const action=attacks.sample(deadline,mode,g.input)
+      const direct=g.input.attackPressed?action.direct:null
       if(g.input.attackPressed){
         // Picked against the actual displayed bars on press. Game rules
         // still check range, visibility, filters and locks at attack time.
@@ -2234,7 +2243,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const wallDeadline=speed?deadline/speed:performance.now()
       if(precision.active)owner=precision.sample(wallDeadline)||owner
       g.input.move=movement.sample(deadline,move)
-      g.tick(1/tickRate)
+      g.tick(1/tickRate,direct)
+      portraits.afterStep()
+      if(settings.tapHealthBars)view.checkBarContacts()
       if(aimOwner!=null&&previewSlot===3&&common==='smite'){
         smiteExpired(g,smiteTap)
         smiteExpired(g,shownCast)
@@ -2530,7 +2541,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const itemHint=g.input.inspectRoam&&aid?.item&&
       (aid.target===p?aid.reason:aid.reason+' · '+aid.target.hero.name)
     const smiteError=previewing&&!keyboard&&previewSlot===3&&common==='smite'&&!g.input.cancel&&g.input.castError
-    const aimForecast=shotHint||itemHint||smiteError||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const lostAim=precision.targetLost&&'Target lost · Aim again'
+    const aimForecast=lostAim||shotHint||itemHint||smiteError||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const channeling=p.teleport||laneTravel()
     if(recallPrompt){
       const prompt=p.hp&&!p.recall&&!channeling?channelHint('recall'):''
@@ -2664,7 +2676,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(kind&&status.dataset[kind]!==returning.state)status.dataset[kind]=returning.state
     if(shown&&returning.progress!=null)status.style.setProperty('--elapsed',returning.progress*100+'%')
     else status.style.removeProperty('--elapsed')
-    status.parentElement.classList.toggle('pursuitEnded',!!pursuit&&caption===pursuit)
+    status.parentElement.classList.toggle('pursuitEnded',!!lostAim&&caption===lostAim||!!pursuit&&caption===pursuit)
     status.parentElement.classList.toggle('lesson',!!guideHint?.text)
     status.parentElement.classList.toggle('roamHint',!!itemHint&&caption===itemHint)
   }

@@ -25,6 +25,18 @@ test('a new destination beats an earlier tap in the same tick without suppressin
   }
 })
 
+test('an earlier direct press never supersedes a newer portrait reservation',()=>{
+  const target={life:1},lock={target,life:1}
+  const input={lock},attack=attackInput(input)
+  attack.record(2,null,'basic',null,target,1,{target,life:1,lock})
+  input.lock={target:{life:2},life:2}
+  const queued=input.bufferedAttack={lock:input.lock,target:input.lock.target}
+  attack.sample(33,null,input)
+  assert.equal(input.attack,false)
+  assert.equal(input.attackPressed,false)
+  assert.equal(input.bufferedAttack,queued)
+})
+
 test('attack taps and releases keep their ticks through a multi-frame backlog',()=>{
   const clock=matchClock(),attack=attackInput(),input={}
   attack.record(30,'basic','basic')

@@ -55,6 +55,8 @@ After a sustained stun, a right-click pursuit expires so your hero won’t autom
 
 When enemies overlap, point at a health bar or its level badge. Right-click to pursue, Shift-click to lock, or press **Space** to attack. The bar and the hero’s body stay clickable where you saw them until the next draw. A respawn invalidates both hit areas.
 
+Left-click an enemy for one direct attack. A current lock takes priority. If the chosen enemy disappears before the swing, the click won’t hit a different enemy. A right-click on a lost target won’t send you walking to the ground behind it. **Space**, clicks on open ground and later swings while holding the button use your usual targeting rules.
+
 Hold **Shift + Space** for hero-only basic attacks. The button reads **Heroes** until you release Space. A hero lock takes priority over the cursor, then your target preference applies. Other locks stay saved for ordinary attacks. Chase settings still apply, and splash damage or extra projectiles can hit nearby units.
 
 On the battlefield, you can switch mouse buttons without releasing the first one. Press right while attacking to move, or press left while steering to stop and attack. Releasing the older button keeps the new command active. While dragging a skill from the action bar, press right to cancel without casting or moving. Hold Space instead of left-click to attack while moving with WASD.
@@ -237,6 +239,8 @@ A tap orders one basic attack if the enemy is in reach and your swing is ready o
 
 On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
 
+If you select a different portrait with a second finger or cycle targets with **L**, lifting the older press leaves the newer lock and its queued attack alone.
+
 After securing a Shadow Vanguard, look for the gold outline and dashed minimap route. Hover over a lane or hold its button to preview the flight. Move off the button before releasing to cancel. Tap **Clash**, **Mid** or **Farm** or press **4**, **5** or **6** to launch. The small time under each lane estimates the flight to the first surviving defense. The larger timer counts down the time left to choose.
 
 Enemy portraits and **Cancel** stay in place when the portal opens or you earn a Shadow Vanguard summon. In portrait, the Cancel circle sits below kill announcements and assists so you can see where to release a skill. In landscape, the Teleport button or the three lane choices temporarily replace the signal buttons along the right edge.
@@ -299,7 +303,9 @@ If you aim a skill first, you can still press Attack with another finger. The sk
 
 If you press Attack first and then aim a skill with another finger, the skill takes the wheel. **Tap to Cast** keeps the first attack, even if you lift before the next frame. A completed flick still sets the target for your next strike. **Adaptive Cast** keeps the original hold delay and treats a quick release as a tap. An unfinished precision drag or a **Lift to Cast** press ends when the skill takes over.
 
-**Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely. If a highlighted enemy disappears or respawns, releasing at the same point won’t redirect the hit to a different enemy.
+**Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely.
+
+If the highlighted enemy disappears, respawns or leaves lock range, **Target lost · Aim again** appears. Move your thumb to pick a new target or lift in place to cancel. Losing the target after you lift also cancels that attack. **Tap to Cast** still makes its opening attack when you press.
 
 The supplied APK contains the three targeting stops, casting descriptions and a continuous 3–8 buffer slider with a preset of 5. The browser scales that value to the Attack button. The preview is illustrative. Older profiles with precise attacks enabled use Precise and Adaptive Cast. The adaptive delay starts at 140 ms. Each completed swipe in the first 300 ms moves the delay a quarter of the way toward the swipe time plus two simulation ticks, bounded to 70–220 ms. The timing, conversion to pixels and default casting method are browser choices.
 

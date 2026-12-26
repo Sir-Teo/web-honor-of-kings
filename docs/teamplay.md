@@ -155,6 +155,8 @@ Each new portrait plays the 12.1.1.10 entrance effect once. Its 22 frames follow
 
 ## Bot decisions
 
+When two visible rivals keep trading places, a bot can briefly keep its direction to avoid pacing back and forth. If the rival it was following dies, leaves team vision or becomes untargetable, the bot can turn toward the other rival immediately.
+
 When a target becomes fully immune, bots can switch to a vulnerable enemy hero already within basic attack range. An explicit hero call keeps its target. Near a river boss, helpers keep fighting the boss if the only threat is immune.
 
 If the team sees [Moonguard](equipment.md) activate and keeps vision, allied bots and Standard or Hard opponents can start a swing, shoot or place a delayed ground spell so the first hit lands just after immunity ends. They account for attack speed, projectile travel and Consort Yu’s possible early bolt. Easy opponents wait for the badge to disappear. All levels wait when vision breaks or the protected target can move, as with Destiny. These tactics are browser AI choices.

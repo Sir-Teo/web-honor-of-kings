@@ -413,7 +413,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     lineup=null
   }
   signal?.addEventListener('abort',dispose,{once:true})
-  const [map,{drawHealth,bar,drawBadge,clearBars,saveBarFrame,barContact,pickBar,attributes,lanePreviews},arrow,lightning,frost,snow,
+  const [map,{drawHealth,bar,drawBadge,clearBars,saveBarFrame,barContact,checkBarContacts,pickBar,attributes,lanePreviews},arrow,lightning,frost,snow,
     drawNumbers,drawControlParticle,drawLevel,reticles,drawFlash,slam,holy,kaizerSprites,targets,drawAttackRange,drawSkillRing,
     {drawAim,place:placeAreas,prepareIndicators,precision:placePrecision,guides},opening]=
     await (renderer?Promise.all(core):canvasEntry()).catch(error=>{
@@ -2518,7 +2518,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const color=u.boss?'#edbaff':u.wild?'#f2ce81':u.buff?(u.buff==='azure'?'#63baff':'#ff8849'):u===player?'#a9ff6b':colors[u.team],small=u.kind==='minion'
       if(!u.hero)radar.marker(u,color)
       const pos=displayPoint(u),dx=pos.x-cx,dy=pos.y-cy
-      if(u.team!==player.team&&!game.replay)rememberBody(u,dx,dy,small)
+      if(!game.replay&&game.canFocus(u,hidden))rememberBody(u,dx,dy,small)
       const [baseX,baseY]=projection.project(dx,dy)
       if(baseX< -100||baseX>w+100||baseY< -100||baseY>h+140)continue
       const [x,y]=projection.plane(dx,dy)
@@ -3732,18 +3732,24 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const hit=bodies[bodyCount++]??={}
     hit.u=u;hit.life=u.life;hit.x=x;hit.y=y;hit.r2=r*r
   }
-  function pickEnemy(x,y){
-    const bar=pickBar(x,y)
+  function pickEnemy(x,y,painted=false){
+    const bar=pickBar(x,y,painted)
     if(bar)return bar
     let best=null,distance=Infinity
     for(let i=0;i<bodyCount;i++){
       const hit=bodies[i],dx=hit.x-x,dy=hit.y-y
       const d=dx*dx+dy*dy
-      if(d<=hit.r2&&d<distance&&hit.u.life===hit.life&&game.canFocus(hit.u)){
-        best=hit.u;distance=d
+      if(d<=hit.r2&&d<distance&&(painted||hit.u.life===hit.life&&game.canFocus(hit.u))){
+        best=painted?hit:hit.u;distance=d
       }
     }
     return best
+  }
+  // A click belongs to the enemy that was drawn, even if another
+  // command has already advanced the match. Copy the pooled hit record.
+  function enemyContact(x,y){
+    const hit=pickEnemy(x,y,true)
+    return hit?{target:hit.u,life:hit.life}:null
   }
   function dispose(){
     if(disposed)return
@@ -3780,7 +3786,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const canFinish=(winner=game.winner)=>!!props['crystal'+(1-winner)]
   return {
     render,canFinish,contextLost,prepareIndicators,resize,observeHud,zoomBy,dispose,measureInfo,invalidateHud,
-    pickEnemy,barContact,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,groundOffset:(x,y)=>projection.offset(x,y),
+    pickEnemy,enemyContact,barContact,checkBarContacts,pickDew,pickSpirit,aim,groundPoint,positionCamera,groundDelta,groundOffset:(x,y)=>projection.offset(x,y),
     cameraCenter,captureStep,mapOrders:radar.orders,touchSample:adaptive?.touch,
     get cameraSpan(){return projection},get width(){return w},get height(){return h}
   }

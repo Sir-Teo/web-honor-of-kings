@@ -171,14 +171,17 @@ export function barContacts(game){
       frame.boxes.push(box)
       watched.add(u)
     }
-    // A target may disappear from the painted list during a hold. Keep
-    // checking until first loss, even if the camera has moved elsewhere.
+    check(hidden,now)
+    count++
+  }
+  // Vision can break and return between two draws. Track each painted
+  // option until its first loss, even when the camera moves elsewhere.
+  function check(hidden,now=performance.now()){
     for(const u of watched){
       if(game.canLock(u,'bar',hidden))continue
       unavailable.set(u,now)
       watched.delete(u)
     }
-    count++
   }
   function pick(x,y,stamp,now=performance.now()){
     if(now-stamp>barTapMs)return null
@@ -206,7 +209,7 @@ export function barContacts(game){
     }
     return null
   }
-  return {save,pick,reset}
+  return {save,pick,reset,check}
 }
 
 export async function healthBars(game,reduced){
@@ -215,6 +218,8 @@ export async function healthBars(game,reduced){
   // bars can be a long way from the ground position of their models.
   const targets=[],lanePreviews=new Map(),contacts=barContacts(game)
   function saveBarFrame(hidden){
+    if(hidden&&!game.replay)for(const box of targets)
+      box.selectable=box.u.team!==game.player.team&&game.canFocus(box.u,hidden)
     if(hidden&&game.settings.tapHealthBars&&!game.replay)contacts.save(targets,hidden)
     else contacts.reset()
   }
@@ -231,10 +236,11 @@ export async function healthBars(game,reduced){
     targets.length=0
     return healing
   }
-  function pickBar(x,y){
+  function pickBar(x,y,painted=false){
     for(let i=targets.length-1;i>=0;i--){
       const {u,life,left,top,right,bottom}=targets[i]
       if(x<left||x>right||y<top||y>bottom||u.team===game.player.team)continue
+      if(painted)return targets[i].selectable?targets[i]:null
       return u.life===life&&game.canFocus(u)?u:null
     }
     return null
@@ -586,7 +592,7 @@ export async function healthBars(game,reduced){
     }
     ctx.restore()
   }
-  return {drawHealth,bar,drawBadge,clearBars,saveBarFrame,barContact:contacts.pick,pickBar,attributes,lanePreviews}
+  return {drawHealth,bar,drawBadge,clearBars,saveBarFrame,barContact:contacts.pick,checkBarContacts:contacts.check,pickBar,attributes,lanePreviews}
 }
 
 function showName(u,player,mode){

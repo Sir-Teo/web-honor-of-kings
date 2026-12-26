@@ -790,6 +790,36 @@ test('a silenced Dian Wei keeps moving and attacking',()=>{
   assert.ok(u.x!==x)
   assert.ok(attacks>0)
 })
+test('a bot breaks a committed pursuit when its rival disappears from a crowded fight',()=>{
+  for(const reason of ['visible','stealth','fog','untargetable','death','new life']){
+    const {g,u,e}=duel(166,5),other=g.heroes[6]
+    Object.assign(u,{cd:[100,100,100],commonReady:100})
+    Object.assign(other,{x:44.98,y:50})
+    // Two close changes of leader commit the bot to the eastern rival.
+    for(const offset of [0,.15,-.15]){
+      e.x+=offset
+      other.x+=offset
+      g.tick(1/30)
+    }
+    assert.ok(u.steering.until>g.time)
+    const x=u.x,hp=other.hp
+    e.x=55.55
+    if(reason==='stealth')e.hiddenUntil=g.time+2
+    if(reason==='fog')e.x=18
+    if(reason==='untargetable')e.untargetableUntil=g.time+2
+    if(reason==='death')g.hurt(u,e,1e6)
+    if(reason==='new life')e.life++
+    assert.equal(g.target(u,14),other)
+    g.tick(1/30)
+    if(reason==='visible'){
+      assert.ok(u.x>x)
+      continue
+    }
+    assert.ok(u.x<x,reason)
+    for(let i=0;i<29;i++)g.tick(1/30)
+    assert.ok(other.hp<hp,reason)
+  }
+})
 test('a bot pulled between two goals settles on one instead of shivering',()=>{
   const {g,u}=duel(105,40),left={x:40,y:50},right={x:60,y:50}
   let last=0,flips=0

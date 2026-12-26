@@ -49,6 +49,19 @@ test('a delayed bar press cannot survive lost vision, range or either hero respa
   }
 })
 
+test('a brief loss between draws only invalidates the affected bar on a stack',()=>{
+  const {a,b,view,box}=contactScene()
+  view.save([box(a),box(b)],null,10)
+  const hit=view.pick(40,16,15,20)
+  view.check(new Set([b]),25)
+  view.check(new Set(),30)
+  assert.equal(hit.valid(),false)
+  assert.equal(hit.stack[1].valid(),true)
+  view.save([box(a),box(b)],null,40)
+  assert.equal(hit.valid(),false)
+  assert.equal(view.pick(40,16,45,50).valid(),true)
+})
+
 test('bar presses stay accurate at 120 Hz and expire across a suspension',()=>{
   const {a,b,view,box,target}=contactScene()
   for(let i=0;i<=102;i++)view.save([box(i===60?a:b)],null,i*1000/120)

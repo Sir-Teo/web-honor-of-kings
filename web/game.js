@@ -640,6 +640,9 @@ export class Match{
       this.pursuitHint={text:reason+' · '+action,until:this.time+1.25}
     }
   }
+  targetLost(action){
+    this.pursuitHint={text:'Target lost · '+action,until:this.time+1.25}
+  }
   checkPursuit(){
     const {target,life,skill}=this.input.order
     // A defeat has its own announcement. Never describe an unseen target's
@@ -733,7 +736,7 @@ export class Match{
     this.input.order=this.input.focus=null
     this.lockHero(null)
   }
-  playerActions(dt,pressed,buffer){
+  playerActions(dt,pressed,buffer,direct){
     const u=this.player,input=this.input,t=this.time
     const moving=input.move.x||input.move.y
     if(input.autoTarget&&(pressed||moving||input.attack&&input.attackMode!=='basic'))input.autoTarget=null
@@ -745,10 +748,17 @@ export class Match{
     }
     if(moving||input.attack)input.order=null
     if(input.order)return this.followOrder(dt)
+    // An explicit field click or precision lift names one enemy. Damage
+    // and visibility can change after input sampling, even in this step.
+    if(direct&&(input.lock!==direct.lock||direct.life!==direct.target.life||!this.canFocus(direct.target))){
+      if(moving)this.walk(u,input.move,dt)
+      this.targetLost('Attack canceled')
+      return
+    }
     const range=attackRange(u,t)
     const gap=input.precision?0:this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
     const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
-      !input.lock&&!input.aiming&&!input.preview&&!u.recall
+      !direct&&!input.lock&&!input.aiming&&!input.preview&&!u.recall
     const reserved=buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
       !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&buffer.until>=t&&
       (buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&this.canFocus(buffer.target))
@@ -757,14 +767,14 @@ export class Match{
     // cancels out opposite headings and doubles speed on aligned headings.
     const chasing=moving&&input.attack&&this.settings.chaseWhenMove&&gap&&!input.aiming&&!input.preview&&basicReady(u,t)
     if(chasing&&!inReach){
-      const target=this.attackTarget(range)
+      const target=this.attackTarget(range,false,direct)
       if(target){
         input.autoStopped=false
         input.focus=target
         return this.attack(u,target,null,input.attackMode??'basic')
       }
       if(!emptyDash){
-        const next=this.attackTarget(range+gap)
+        const next=this.attackTarget(range+gap,false,direct)
         if(next){
           input.autoStopped=false
           input.focus=next
@@ -794,7 +804,7 @@ export class Match{
     }
     if(input.attack){
       input.autoStopped=false
-      input.focus=this.attackTarget(range)
+      input.focus=this.attackTarget(range,false,direct)
       if(input.focus){
         if(pressed&&!input.aiming&&!input.preview&&!basicReady(u,t)&&basicReady(u,t+attackBuffer)){
           this.reserveAttack(input.focus,input.attackMode,dt)
@@ -816,7 +826,7 @@ export class Match{
       }
       // Without steering, hold Attack to approach even during recovery.
       if(!gap||moving||input.aiming||input.preview)return
-      input.focus=this.attackTarget(range+gap)
+      input.focus=this.attackTarget(range+gap,false,direct)
       if(input.focus)this.walkTo(u,input.focus,dt,false,range)
       return
     }
@@ -847,8 +857,9 @@ export class Match{
     if(best?.kind==='minion'&&(this.shots.length||best.teleportGuards))return survivingLastHit(this,best,r,lead,previews)
     return best
   }
-  attackTarget(r=attackRange(this.player,this.time),automatic=false){
+  attackTarget(r=attackRange(this.player,this.time),automatic=false,direct=null){
     const u=this.player,{hover,attackMode}=this.input
+    if(direct)return dist(u,direct.target)<=r&&this.canFocus(direct.target)?direct.target:null
     if(!automatic&&auxiliaryMode(attackMode))return this.auxiliaryTarget(attackMode,r,0)
     const heroesOnly=!automatic&&attackMode==='hero'
     const locked=heroesOnly?this.lockedHero():this.lockedTarget()
@@ -2154,11 +2165,12 @@ export class Match{
   }
   // Two decisions can each lead a bot past the other's threshold, such as
   // losing sight of a camp on the only way around its wall. After a second
-  // immediate turn back, commit to one goal, longer each time. Keep a copy
-  // of the position, so a target that disappears is not tracked.
+  // immediate turn back, commit to one goal, longer each time. Walk toward
+  // the snapshot only while the same enemy remains visible and targetable.
   steer(u,goal,dt,pursue=false,reach=0){
     const t=this.time
     let s=u.steering
+    if(s?.until>t&&s.rival&&(!targetable(s.rival,t,s.rivalLife)||this.concealed(s.rival,u.team,null,u)))s=null
     if(!s||s.life!==u.life||t-s.at>.25)s=u.steering={life:u.life,at:t,x:0,y:0,flips:0,since:t,until:0}
     if(s.until>t){
       if(dist(u,s.goal)<=s.reach+.1){s.at=t;return 0}
@@ -2171,7 +2183,9 @@ export class Match{
       s.since=t
       if(++s.flips>1){
         s.until=t+Math.min(4,.25*2**(s.flips-1))
-        Object.assign(s,{goal:pos(goal),pursue,reach})
+        const hero=goal.hero?goal:goal.heroTarget
+        const rival=hero&&hero.team!==u.team?hero:null
+        Object.assign(s,{goal:pos(goal),pursue,reach,rival,rivalLife:rival?.life})
       }
     }
     s.x=v.x;s.y=v.y;s.at=t
@@ -2655,7 +2669,7 @@ export class Match{
     if(s.ice&&landed&&!buildings(v))chill(s.u,v,t)
     if(s.u.enchant>t&&alive(s.u)&&!buildings(v)&&landed)restore(this,s.u,basicRecovery(s.u))
   }
-  tick(dt){
+  tick(dt,direct){
     // A tick skipped due to death, crowd control or a channel drops the request.
     const {attackPressed,bufferedAttack}=this.input
     this.input.attackPressed=false
@@ -2974,7 +2988,7 @@ export class Match{
       if(u.fearUntil>t)flee(this,u,dt)
       if(u!==human&&u.chargingAt!=null&&(u.stun>t||u.silence>t||u.fearUntil>t))u.chargingAt=null
       if(t<u.stun&&(u===human||u.hero?.id!==129))continue
-      if(u===human)this.playerActions(dt,attackPressed,bufferedAttack)
+      if(u===human)this.playerActions(dt,attackPressed,bufferedAttack,direct)
       else this.bot(u,dt)
     }
     if(this.practice){
@@ -3001,6 +3015,15 @@ export class Match{
     // where a channel, stun or respawn blocks normal movement.
     if(this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
+    // Enemies acting after the player can leave sight or reach before
+    // the next draw. Don't show a queued hit or revive it on re-entry.
+    if(this.input.lock)this.lockedTarget()
+    const queued=this.input.bufferedAttack
+    if(queued?.target&&(!this.player.hp||queued.lock!==this.input.lock||
+       queued.life!==queued.target.life||!this.canFocus(queued.target)||dist(this.player,queued.target)>this.attackReach())){
+      if(this.input.focus===queued.target)this.input.focus=null
+      this.input.bufferedAttack=null
+    }
     // A windup or stun can skip playerActions for an entire gesture.
     // Steering and Attack still stop the route, even if released by recovery.
     if(this.input.order){
