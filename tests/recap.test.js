@@ -64,6 +64,42 @@ test('Only the last ten seconds of this life count, with overlapping control cou
   assert.equal(first.hits.length,2)
 })
 
+test('the ten-second boundary includes a partial shield hit and its control for exactly 300 ticks',()=>{
+  for(const ticks of [300,301]){
+    const {g,p,e}=setup()
+    // The two tick timestamps differ by just over ten seconds in binary.
+    const start=1624/30
+    g.time=start
+    p.shield=25
+    g.hurt(e,p,50,false,true)
+    p.stun=start+.5
+    for(let i=0;i<ticks;i++)g.tick(1/30)
+    p.shield=10
+    g.hurt(e,p,1e6,false,true)
+    const expected=ticks===300?[start,g.time]:[g.time]
+    const {hits,protection,controlled}=g.lastRecap
+    assert.deepEqual(hits.map(h=>h.at),expected)
+    assert.deepEqual(protection.map(h=>h.at),expected)
+    assert.ok(Math.abs(controlled-(ticks===300?0.5:0))<1e-8)
+    g.winner=1
+    const record=JSON.parse(JSON.stringify(snapshot(g)))
+    assert.deepEqual(restoreReport(record).combatLog[0].recap,g.lastRecap)
+    if(ticks===301)continue
+    const recap=record.combatLog[0].recap
+    for(const entries of [recap.hits,recap.protection]){
+      for(const at of [start-1e-6,-1,Infinity,NaN,g.time+1e-9]){
+        entries[0].at=at
+        assert.throws(()=>restoreReport(record))
+      }
+      // A tolerance at the window edge must not relax chronological order.
+      entries[0].at=start
+      entries.splice(1,0,{...entries[0],at:start-1e-9})
+      assert.throws(()=>restoreReport(record))
+      entries.splice(1,1)
+    }
+  }
+})
+
 test('History restores player hits, escapes labels and rejects unknown types',()=>{
   const {g,p,e}=setup()
   g.hurt(e,p,1e6)

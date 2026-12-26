@@ -42,6 +42,7 @@ import {cameraMarkup,touchCamera} from './camera-touch.js'
 import {allyKeys,allyPortraits} from './allies.js'
 import {signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
+import {bindRecapGear} from './recap-gear.js'
 import {respawnClock,awaitingSpawn,routeOrder} from './respawn.js'
 import {respawnReadout} from './respawn-hud.js'
 import {recordMatch} from './history.js'
@@ -755,6 +756,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const recapButton=$('#deathRecap'),routeButton=$('#spawnRoute')
   const recapOpen=()=>dialog.open&&dialog.querySelector('.liveRecap')
+  let updateRecapGear
   const countdown=()=>'Respawn in '+respawnClock(p,g.time)
   recapButton.onclick=()=>{
     if(paused||p.hp||p.sanctuary||!g.lastRecap)return
@@ -765,7 +767,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       ${breakdown(g.lastRecap,event)}
     </section>`
     bindRecaps(dialog)
-    dialog.querySelector('button').onclick=resume
+    dialog.querySelector('.liveRecap header button').onclick=resume
+    updateRecapGear=bindRecapGear(dialog,g,bindCommand,beforeCommand,shop)
     dialog.showModal()
   }
   function pauseMatch(){
@@ -2556,8 +2559,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     updateWarning(acc)
     if(recapOpen()){
       if(p.hp)resume()
-      else labelText(dialog.querySelector('.liveRecap header span'),countdown())
-    }
+      else{
+        labelText(dialog.querySelector('.liveRecap header span'),countdown())
+        updateRecapGear?.()
+      }
+    }else updateRecapGear=null
     // A high refresh rate can paint the same simulation tick several times.
     const fraction=recastFraction(p,g.time)
     if(fraction!==lastRecast){

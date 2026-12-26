@@ -29,10 +29,11 @@ function underFire(g,u){
 // A public warning must persist through the bot's reaction window.
 // Emergency shields and direct heals retain their impact deadlines.
 const decisions=new WeakMap()
-export function rescueTeam(g,u,dt){
+export function rescueTeam(g,u,dt,instantOnly=false){
+  if(instantOnly&&u.beam>g.time)return false
   const aid=teamAid(g,u)
-  if(!aid?.item)decisions.delete(u)
-  if(!aid)return false
+  if(!aid?.item||instantOnly)decisions.delete(u)
+  if(!aid||instantOnly&&aid.skill!=='Heal'&&aid.skill!=='Rescue')return false
   if(aid.item&&dt!=null){
     const last=decisions.get(u)
     if(!last||last.life!==u.life||last.item!==aid.item||last.target!==aid.target||

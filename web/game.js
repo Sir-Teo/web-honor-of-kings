@@ -3017,11 +3017,14 @@ export class Match{
         }
       }
       // Allow short attack taps to buffer as a directional dash ends.
-      if((u.chargeDash||u.sweepDash)&&u!==human)continue
-      if(actionBlocked(this,u,t)){
-        // Some skill windups lock walking but still allow the same
-        // instant Smite a player can cast. Never cancel a channel for it.
-        if(u!==human&&u.common==='smite'&&(!this.practice||this.practice.ai&&!u.puppet))secureObjective(this,u,true)
+      const botDash=(u.chargeDash||u.sweepDash)&&u!==human
+      if(botDash||actionBlocked(this,u,t)){
+        // A skill can lock walking while instant spells or Rescue are
+        // still legal. Keep normal targeting and casting suspended.
+        if(automatic){
+          if(!botDash&&u.common==='smite'&&secureObjective(this,u,true))continue
+          if(u.common==='heal'||u.roam?.skill?.name==='Rescue')rescueTeam(this,u,dt,true)
+        }
         continue
       }
       if(this.practice&&(!this.practice.ai||u.puppet)&&u.hero&&u!==human){

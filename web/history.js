@@ -1,5 +1,5 @@
 import {validBearing} from './damage-direction.js'
-import {immunityNames,shieldNames} from './recap.js'
+import {immunityNames,recapStart,shieldNames} from './recap.js'
 import {validOrder} from './skill-order.js'
 import {finishRecording} from './recording-session.js'
 import {saveReplay} from './replay-store.js'
@@ -76,7 +76,7 @@ function pair(a){
 }
 
 function restoreRecap(r,end){
-  let previous=Math.max(0,end-10)
+  let previous=recapStart(end)
   const hits=r.hits.map(h=>{
     const at=number(h.at)
     check(h.amount>0&&at>=previous&&at<=end&&['physical','magic','true'].includes(h.type))
@@ -88,7 +88,7 @@ function restoreRecap(r,end){
   check(hits.length&&previous===end&&number(r.controlled)<=10.001)
   const recap={hits,controlled:r.controlled}
   if(r.protection==null)return recap
-  previous=Math.max(0,end-10)
+  previous=recapStart(end)
   check(Array.isArray(r.protection))
   recap.protection=r.protection.map(h=>{
     const at=number(h.at),result=h.result

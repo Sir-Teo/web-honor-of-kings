@@ -9,6 +9,7 @@ import {towerCharge,towerSpeed} from '../web/structures.js'
 import {awaken,shieldDelay,stormCapacity} from '../web/awakening.js'
 import {stormSpawn} from '../web/river-clock.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
+import {beginPractice} from '../web/practice.js'
 
 function scene(team=0,gear=true){
   const g=new Match(heroes[0])
@@ -64,6 +65,77 @@ test('a hero can survive tower aggro after leaving range even if the next living
   g.landShot(s)
   assert.ok(h.hp>0)
   assert.ok(Math.abs(h.hp-(before+h.max*.15-s.damage))<1e-6)
+})
+
+function towerDuringTremor(gear,mode){
+  const g=new Match(heroes[0],{autoAttack:false}),h=g.player,u=g.heroes[3]
+  if(mode==='practice'||mode==='puppet'){
+    beginPractice(g)
+    if(mode==='puppet')g.practice.ai=u.puppet=true
+  }
+  g.time=90
+  g.wave=Infinity
+  g.defend=()=>{}
+  g.bot=(a,dt)=>{if(a===u)Match.prototype.bot.call(g,a,dt)}
+  const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  Object.assign(h,{x:tower.x-5,y:tower.y,hp:250})
+  Object.assign(u,{x:tower.x-tower.range-.3,y:tower.y,level:4,ranks:[1,1,1],gold:3000,nextShop:200})
+  if(gear)assert.ok(purchase(u,indexOf(1724)))
+  if(mode==='human')g.player=u
+  assert.ok(g.cast(u,2,{x:-1,y:0,distance:1}))
+  g.attack(tower,h)
+  assert.ok(g.shots.at(-1).damage>h.hp)
+  return {g,u,h}
+}
+
+test('a bot saves a teammate from a tower shot with Rescue or Heal without interrupting Tremor Smash',()=>{
+  for(const gear of [false,true]){
+    const {g,u,h}=towerDuringTremor(gear)
+    assert.equal(teamAid(g,u)?.skill,gear?'Rescue':'Heal')
+    const cast=u.tremor
+    for(let i=0;i<29;i++)g.tick(1/tickRate)
+    assert.ok(h.hp>0)
+    assert.ok(u.tremor===cast&&cast.stage>0)
+    if(gear){
+      assert.ok(h.rescuer===u&&h.rescue>0)
+      assert.equal(u.commonReady,0)
+    }else assert.ok(h.healSpeed>g.time&&u.commonReady>g.time)
+  }
+})
+
+test('instant aid during a movement lock respects control, cooldowns, human input and practice AI',()=>{
+  for(const mode of ['silence','cooldown','human','practice','puppet']){
+    const {g,u,h}=towerDuringTremor(true,mode)
+    if(mode==='silence')u.silence=g.time+1
+    if(mode==='cooldown')u.commonReady=g.roaming[0].ready=g.time+1
+    const before=u.commonReady
+    g.tick(1/tickRate)
+    assert.ok(!h.rescuer,mode)
+    assert.equal(u.commonReady,before,mode)
+  }
+})
+
+test('instant aid leaves channels, other support skills and roaming actives alone',()=>{
+  for(const mode of ['beam','flux','mirror']){
+    const {g,u,h,enemy,fire}=scene(0,mode==='beam')
+    u.ranks=[1,1,1]
+    if(mode==='beam'){
+      h.hp=h.max*.3
+      fire()
+      assert.ok(g.cast(u,2,{x:1,y:0,distance:6}))
+      assert.equal(teamAid(g,u).skill,'Rescue')
+    }else if(mode==='flux'){
+      u.hero=heroes.find(a=>a.id===118)
+      fire()
+      assert.equal(teamAid(g,u).skill,'Time Flux')
+    }else{
+      assert.ok(purchase(u,indexOf(1737)))
+      Object.assign(enemy,{x:56,y:50,hero:heroes.find(a=>a.id===153),hiddenUntil:g.time+5})
+      assert.equal(teamAid(g,u).skill,'Mirror Domain')
+    }
+    assert.equal(rescueTeam(g,u,undefined,true),false)
+    assert.ok(!u.mirror&&!u.flux&&!h.rescuer)
+  }
 })
 
 test('Rescue avoids wasting Heal, but a shot still lethal through its shield can justify both',()=>{

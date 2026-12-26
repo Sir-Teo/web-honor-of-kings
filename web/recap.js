@@ -4,6 +4,10 @@ import {bossName} from './river.js'
 
 const windowSeconds=10
 
+// Two ticks exactly ten seconds apart can subtract to slightly more.
+// Share the inclusive lower bound with history, keeping hit order strict.
+export const recapStart=end=>Math.max(0,end-windowSeconds-1e-8)
+
 export function attacker(u){
   if(u.hero)return u.hero.name
   if(u.boss)return bossName(u)
@@ -45,14 +49,14 @@ export function protectionReason(u,t){
 // the main timeline. Nothing in the log keeps a live unit reference.
 export function protectedHit(g,u,cause,result=protectionReason(g.player,g.time),layers,lost=0){
   const log=g.protectionLog??=[]
-  while(log.length&&log[0].at<g.time-windowSeconds)log.shift()
+  while(log.length&&log[0].at<recapStart(g.time))log.shift()
   log.push({at:g.time,source:attacker(u),id:u.hero?.id,cause,result,
     ...(layers?{layers}:{}),...(lost?{lost}:{})})
 }
 
 export function incoming(g,u,amount,type,cause,critical){
   const hits=g.incoming??=[]
-  while(hits.length&&hits[0].at<g.time-windowSeconds)hits.shift()
+  while(hits.length&&hits[0].at<recapStart(g.time))hits.shift()
   const bearing=hitBearing(g,u)
   hits.push({at:g.time,source:attacker(u),id:u.hero?.id,amount,type,cause,
     ...(bearing==null?{}:{bearing}),...(critical?{critical:true}:{})})
@@ -65,7 +69,7 @@ export function sampleControl(g,dt){
   const end=Math.min(t+dt,Math.max(p.stun,p.silence))
   if(!p.hp||end<=t)return
   const spans=g.controlSpans??=[]
-  while(spans.length&&spans[0].end<t-windowSeconds)spans.shift()
+  while(spans.length&&spans[0].end<recapStart(t))spans.shift()
   const last=spans.at(-1)
   if(last?.end===t)last.end=end
   else spans.push({start:t,end})
@@ -75,7 +79,8 @@ export const firstContact=(hits,protection)=>Math.min(hits[0].at,protection?.[0]
 
 export function finishRecap(g){
   const hits=g.incoming,spans=g.controlSpans||[]
-  const protection=g.protectionLog?.filter(h=>h.at>=g.time-windowSeconds)
+  const start=recapStart(g.time)
+  const protection=g.protectionLog?.filter(h=>h.at>=start)
   g.incoming=[];g.controlSpans=[];g.protectionLog=[]
   if(!hits?.length)return
   const first=firstContact(hits,protection)
