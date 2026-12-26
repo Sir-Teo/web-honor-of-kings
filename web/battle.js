@@ -877,8 +877,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // tap on a bar or the route stop must not fire through the catalog.
     if(g.practice)pauseMatch()
     else clear({keepRoute:true,keepStick:!stickTap,keepKeys:true})
+    const onClose=()=>{refreshShop();resume()}
+    const routeControls={bindCommand,beforeCommand,plan(){onClose();calls.plan()}}
     liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,initialRecipe,
-      liveClock:!g.practice&&matchTime,beforeCommand,onClose:()=>{refreshShop();resume()}})
+      liveClock:!g.practice&&matchTime,beforeCommand,routeControls,onClose})
   }
   dialog.addEventListener('cancel',e=>{
     e.preventDefault()
@@ -1860,6 +1862,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       // In WebKit a mouse click can leave focus outside the command panel.
       if(dialog.open&&!e.repeat&&!document.querySelector('.shopPresets[open],.gearReplace[open]')){
         if(dialog.querySelector('.equipment')&&actionKey(e,settings)==='b'){e.preventDefault();resume();return}
+        if(liveMenu?.stopRoute&&actionKey(e,settings)==='x'){e.preventDefault();liveMenu.stopRoute(e);return}
         const selector={t:'.battleShop:not(.showTree) #shopLayout',p:'#shopPresets',
           y:'.battleShop .gearMsg',k:'.battleShop #keyGear'}[typedKey(e,settings)]
         const command=selector&&dialog.querySelector(selector)

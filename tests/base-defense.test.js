@@ -43,6 +43,81 @@ test('a locked gate or an unseen wave cannot summon defenders',()=>{
   assert.equal(g.defenders.size,0)
 })
 
+function guardRace(){
+  const scene=setup()
+  const {g,allies}=scene
+  const archer=allies.find(h=>h.hero.lane==='Farm Lane')
+  const guard=allies.find(h=>h.hero.lane==='Roaming')
+  for(const h of allies)if(h!==g.player&&h!==archer&&h!==guard)
+    Object.assign(h,{hp:0,deadUntil:g.time+60})
+  Object.assign(archer,{x:34,y:94,step:4})
+  return {...scene,archer,guard}
+}
+
+test('a ranged responder beats the respawned guard as home speed fades',()=>{
+  const {g,archer,guard,m}=guardRace()
+  const start=g.time
+  g.respawn(guard)
+  // Isolate the first basic attack against a stationary visible soldier.
+  g.wave=Infinity
+  g.defend=()=>{}
+  m.stun=start+10
+  for(const u of [archer,guard])Object.assign(u,{cd:[600,600,600],nextShop:600,commonReady:600})
+  const act=g.bot.bind(g)
+  g.bot=(u,dt)=>{if(u===archer||u===guard)act(u,dt)}
+  for(let i=0;i<120&&m.hp===m.max;i++){
+    g.tick(1/30)
+    assert.ok(defenseOrder(g,archer))
+    assert.equal(defenseOrder(g,guard),undefined)
+  }
+  assert.ok(archer.attackAt>start&&archer.attackAt<=start+3.4)
+  assert.ok(m.hp<m.max)
+})
+
+test('post-Recall travel only benefits from the part of Sprint left at the fountain',()=>{
+  for(const seconds of [2,5]){
+    const {g,archer,guard}=guardRace()
+    Object.assign(archer,{x:50,y:50,recall:g.time+2,sprintUntil:g.time+seconds})
+    organizeDefense(g)
+    assert.deepEqual([...g.defenders.keys()],[seconds===2?guard:archer])
+  }
+})
+
+test('only a safe Recall can beat a defender already walking to the gate',()=>{
+  for(const risk of ['combat','shot','pursuer','hidden']){
+    const {g,archer,guard,enemy}=guardRace()
+    Object.assign(archer,{x:70,y:30})
+    Object.assign(guard,{x:54,y:46})
+    if(risk==='combat')archer.lastFight=g.time
+    if(risk==='shot')g.shots.push({u:enemy,v:archer,life:archer.life})
+    if(risk==='pursuer'||risk==='hidden')
+      Object.assign(enemy,{x:76,y:24,hiddenUntil:risk==='hidden'?g.time+5:0})
+    organizeDefense(g)
+    const safe=risk==='hidden'
+    const chosen=safe?archer:guard
+    assert.deepEqual([...g.defenders.keys()],[chosen],risk)
+    assert.equal(g.defenders.get(chosen).recall,safe,risk)
+  }
+})
+
+test('a guard in reach of the visible wave keeps the post through a brief lock',()=>{
+  const {g,archer,guard,m,high,advance}=guardRace()
+  Object.assign(m,{x:high.x+8,y:high.y})
+  Object.assign(guard,{x:high.x,y:high.y})
+  Object.assign(archer,{x:high.x+15,y:high.y})
+  advance()
+  assert.ok(defenseOrder(g,archer))
+  assert.equal(signalTarget(g,archer,defenseOrder(g,archer)),m)
+  // With both heroes in range, keep the assigned guard for a short stun.
+  guard.x=m.x
+  archer.stun=g.time+1
+  advance()
+  assert.ok(defenseOrder(g,archer))
+  archer.stun=g.time+2
+  advance()
+  assert.deepEqual([...g.defenders.keys()],[guard])
+})
+
 test('both teams leave camps and take a real Recall when it saves travel time',()=>{
   for(const team of [0,1]){
     const {g,high,u,allies,advance}=setup(team)
@@ -490,4 +565,14 @@ test('with one defender the attacked gate wins, then a fresh breach takes preced
     advance()
     assert.equal(defenseOrder(g,a).objective,g.bases[team])
   }
+})
+
+test('a displaced ally under fire cannot erase the other reachable assignment',()=>{
+  const {g,a,b,allies,posts:[left],advance}=splitPush()
+  for(const u of allies)if(u!==a&&u!==b)u.hp=0
+  Object.assign(b,{x:29,y:24,lastFight:g.time})
+  left.high.underAttackUntil=g.time+2
+  advance()
+  assert.equal(defenseOrder(g,a)?.objective,left.high)
+  assert.equal(defenseOrder(g,b),undefined)
 })

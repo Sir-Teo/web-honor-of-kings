@@ -375,7 +375,7 @@
 [data-life=low],[data-life=hit]{--condition:#ffac95}
 [data-life=down]{--condition:#f7ce86}
 .shopState span:first-child{color:var(--condition);font-weight:bold}
-.shopState span:last-child{color:#cae3f8}
+.shopState span:last-of-type{color:#cae3f8}
 .shopState[data-life=hit]{border-color:#fa987ca1;background:#471d27}
 .shopState i{
   display:block;height:.5em;border-radius:1px;
@@ -391,8 +391,34 @@
 @media(max-width:439px){
   .equipment header:has(.shopState){flex-wrap:wrap;row-gap:.28em}
   .equipment header:has(.shopState) strong{min-width:6.5em;font-variant-numeric:tabular-nums}
-  .shopState{order:1;flex:1 0 100%;font-size:1em;padding:.2em .5em}
+  .shopState{order:1;flex:1 0 100%;font-size:1em;padding:.55em .5em}
 }
+
+/* The route action uses the existing strip, including during a respawn.
+   Never let its arrival, expiry or a new estimate push an item under a tap. */
+.shopState:has(.shopRoute:not([hidden])){
+  position:relative;grid-template-columns:auto minmax(0,1fr);padding-right:5em;gap:.4em
+}
+.shopState:has(.shopRoute:not([hidden])) i{
+  position:absolute;bottom:0;left:0;right:4.6em;height:2px
+}
+.shopState:has(.shopRoute:not([hidden])) span:last-of-type{
+  text-align:center;container-type:inline-size
+}
+/* Keep the final ETA even when the health label leaves little space. */
+.shopState b{display:none;font-weight:inherit}
+@container (min-width:7.6em){
+  .shopState b{display:inline}
+}
+.equipment header .shopState button.shopRoute{
+  position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:4.5em;
+  height:2.55em;margin:0;padding:0;line-height:1;font:inherit;font-weight:bold;
+  background:#133d53;color:#a5ffef;border:1px solid #6ad8ce;border-radius:4px
+}
+.equipment header .shopState button.shopRoute.stop{
+  background:#4a3322;color:#ffe0a1;border-color:#e6ba74
+}
+.shopRoute:is(:hover,:focus-visible){filter:brightness(1.3)}
 
 .gearDelta{
   display:flex;align-items:baseline;flex-wrap:wrap;gap:.32em .9em;

@@ -28,7 +28,7 @@ export function warmShop(){
   }
 }
 
-export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common,initialRecipe}){
+export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,routeControls,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common,initialRecipe}){
   const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
   function note(item){
     if(inactive(item)){
@@ -69,7 +69,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const clock=$('header time')
-  const status=clock&&bindShopStatus(game,$('header strong'))
+  const status=clock&&bindShopStatus(game,$('header strong'),routeControls)
   let balance,bag,state,bonus,wing,roamGap,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
@@ -430,6 +430,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     updateReport=null
     if(clock){
       time=game.time
+      status.refresh()
       clock.textContent=liveClock(time)
       balance=Math.floor(player.gold)
       bag=player.bag.join(',')
@@ -616,5 +617,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   }else render()
   if(!dialog.open)dialog.showModal()
   if(focus>=0)$('#recipeBack').focus({preventScroll:true})
-  if(clock)return refresh
+  if(clock){
+    refresh.stopRoute=status.stop
+    return refresh
+  }
 }

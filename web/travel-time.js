@@ -12,12 +12,13 @@ export function walkReadyAt(u){
 
 // Earliest match time to reach a stationary marker on foot. A dash can
 // briefly leave the mesh, so include the leg back to walkable ground.
-export function arrivalAt(g,u,point,reach){
-  const from=nearGround(u.x,u.y,2)
+// A return channel can change both the origin and the departure time.
+export function arrivalAt(g,u,point,reach,origin=u,depart=g.time){
+  const from=nearGround(origin.x,origin.y,2)
   if(!from)return Infinity
-  const start=Math.max(g.time,walkReadyAt(u))
-  if(Math.hypot(u.x-point.x,u.y-point.y)<=reach)return start
-  const advance=travelClock(g,u,start-g.time)
+  const start=Math.max(g.time,depart,walkReadyAt(u))
+  if(Math.hypot(origin.x-point.x,origin.y-point.y)<=reach)return start
+  const advance=travelClock(g,u,start-g.time,origin)
   let elapsed=advance(from)
   const walk=approachLength(from,point,reach,p=>{elapsed=advance(p)})
   return Number.isFinite(walk)?g.time+elapsed:Infinity
@@ -25,8 +26,8 @@ export function arrivalAt(g,u,point,reach){
 
 // Feed waypoints in travel order. Keep one clock across the turns so an
 // expiring buff or a spring exit is charged only on the affected legs.
-export function travelClock(g,u,delay=0){
-  const p={x:u.x,y:u.y,team:u.team}
+export function travelClock(g,u,delay=0,origin=u){
+  const p={x:origin.x,y:origin.y,team:u.team}
   let seconds=delay
   return next=>{
     const dx=next.x-p.x,dy=next.y-p.y

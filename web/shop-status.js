@@ -1,6 +1,7 @@
 import {lowHealth} from './allies.js'
 import {tenthsLeft} from './match-clock.js'
-import {respawnClock,respawnProgress} from './respawn.js'
+import {respawnClock,respawnProgress,awaitingSpawn,routeOrder} from './respawn.js'
+import {routeTimes} from './map-route.js'
 import {reviveDelay} from './sanctuary.js'
 
 // The field stays live while browsing. Report actual incoming damage, so
@@ -28,16 +29,89 @@ export function shopState(g){
   return {kind,health,activity,ratio}
 }
 
-export function bindShopStatus(game,after){
+// The planned path and living walk share their goal, but never the order.
+// Changing legs within the same route keeps Stop attached to that route.
+export function shopRoute(g){
+  if(g.winner!==null||g.replay||g.practice||g.botPlayer)return
+  const order=routeOrder(g),life=g.player.life
+  if(!order?.goal)return awaitingSpawn(g)?{life,label:'Plan a route for respawn'}:undefined
+  const {first,total}=routeTimes(g,null,true)
+  const count=1+order.queue.length
+  const kind=order.attackMove?'attack-move':'route'
+  let label='Stop '+kind,eta='',next=''
+  if(Number.isFinite(total)){
+    eta='~'+Math.ceil(total)+'s'
+    if(count>1)next='~'+Math.ceil(first)+'s'
+    label+=next?' · Next '+next+' · '+count+' stops · '+eta+' total':' · Arrive in '+eta
+  }
+  return {life,order,label,eta,next}
+}
+
+export function sameShopRoute(g,shown){
+  if(!shown||g.winner!==null||g.player.life!==shown.life)return false
+  const current=routeOrder(g)
+  return shown.order?current===shown.order:awaitingSpawn(g)&&!current
+}
+
+export function bindShopStatus(game,after,controls){
   const node=document.createElement('span')
   node.className='shopState'
   node.setAttribute('role','group')
-  node.innerHTML='<span></span><i aria-hidden="true"></i><span></span>'
+  node.innerHTML='<span></span><i aria-hidden="true"></i><span><b></b></span>'
   after.after(node)
-  let extra,prior,previousWidth
+  const leg=node.lastChild.firstChild
+  const detail=document.createTextNode('')
+  leg.after(detail)
+  let extra,prior,previousWidth,button,shown
+  function activate(e,pressed){
+    const active=()=>button.closest('dialog[open]')&&!button.hidden&&
+      !document.querySelector('.shopPresets[open],.gearReplace[open]')&&sameShopRoute(game,pressed)
+    if(!active()||!controls.beforeCommand(e)||!active())return
+    if(pressed.order){
+      game.stopAttacks()
+      refresh()
+    }else controls.plan()
+  }
+  if(controls){
+    button=document.createElement('button')
+    button.className='shopRoute'
+    node.append(button)
+    controls.bindCommand(button,activate,()=>shown)
+    let space
+    button.onkeydown=e=>{
+      if(e.key!==' ')return
+      e.preventDefault()
+      if(!e.repeat)space=shown
+    }
+    button.onblur=()=>space=null
+    button.onkeyup=e=>{
+      if(e.key!==' ')return
+      e.preventDefault()
+      activate(e,space)
+      space=null
+    }
+  }
   function refresh(){
     const {kind,health,activity,ratio}=shopState(game)
     const text=health+' · '+activity
+    if(button){
+      shown=shopRoute(game)
+      const hidden=!shown
+      if(button.hidden!==hidden)button.hidden=hidden
+      if(shown&&button.title!==shown.label){
+        button.title=shown.label
+        button.setAttribute('aria-label',shown.label)
+        const action=shown.order?'Stop':'Route'
+        if(button.textContent!==action)button.textContent=action
+        button.classList.toggle('stop',!!shown.order)
+        if(shown.order)button.setAttribute('aria-keyshortcuts','X')
+        else button.removeAttribute('aria-keyshortcuts')
+      }
+    }
+    const next=kind!=='hit'&&shown?.next?shown.next+' → ':''
+    const message=kind==='hit'?activity:shown?.eta||activity
+    if(leg.textContent!==next)leg.textContent=next
+    if(detail.data!==message)detail.data=message
     if(extra&&!extra.isConnected)extra=null
     if(extra&&(extra.textContent!==text||extra.dataset.life!==kind)){
       extra.textContent=text
@@ -50,9 +124,8 @@ export function bindShopStatus(game,after){
     node.dataset.life=kind
     node.setAttribute('aria-label',text)
     node.firstChild.textContent=health
-    node.lastChild.textContent=activity
     node.style.setProperty('--remaining',width+'%')
   }
   refresh()
-  return {refresh,watch(el){extra=el;refresh()}}
+  return {refresh,watch(el){extra=el;refresh()},stop(e){if(shown?.order)activate(e,shown)}}
 }

@@ -1,12 +1,13 @@
 import {dist} from './kits.js'
 import {opponentLevel,manualHero,needsRetreat} from './difficulty.js'
-import {speedToward} from './movement.js'
+import {basicDeadline} from './attack-speed.js'
+import {defenseTarget} from './defense-response.js'
+import {arrivalAt,walkReadyAt} from './travel-time.js'
 import {attackEdge} from './ground-route.js'
 import {targetable} from './targeting.js'
 import {laneShareRadius} from './farming.js'
-import {routeLength} from './nav.js'
 import {recallDuration} from './recall.js'
-import {endRecall} from './wukong.js'
+import {endRecall,nimbusDelay,nimbusTime} from './wukong.js'
 import {activeCall,liveCall,objectiveName} from './signals.js'
 import {rememberMessage} from './team-messages.js'
 import {covered} from './structures.js'
@@ -69,18 +70,42 @@ function required(g,order){
   return count
 }
 
+function guardArrival(g,u,d,origin=u,depart=g.time){
+  // Outside the local scan, estimate the target we'd pick at the post.
+  // Only move the scoring position. Team vision and speed stay live.
+  const guard=origin===u?u:{...u,x:origin.x,y:origin.y}
+  const target=defenseTarget(g,guard,d)||defenseTarget(g,{...u,x:d.x,y:d.y},d)
+  if(!target)return arrivalAt(g,u,d,2.5,origin,depart)
+  const ready=Math.max(depart,basicDeadline(u))
+  const reach=g.attackReach(u,ready)
+  const at=Math.max(ready,arrivalAt(g,u,target,reach,origin,depart))
+  // An empowered attack can expire during the approach.
+  const remaining=g.attackReach(u,at)
+  return remaining<reach?Math.max(ready,arrivalAt(g,u,target,remaining,origin,depart)):at
+}
+
+function returnAt(g,u){
+  const end=u.recall||Math.max(g.time,walkReadyAt(u),u.silence||0)+recallDuration
+  if(u.hero.id!==167||u.nimbus||dist(u,u.spawn)<1)return end
+  const launch=Math.max(g.time,end-recallDuration+nimbusDelay)
+  return Math.min(end,launch+nimbusTime(dist(u,u.spawn)))
+}
+
+function safeRecall(g,u){
+  return !(u.lastFight>g.time-1||g.shots.some(s=>s.v===u&&s.life===u.life&&!s.done)||
+    g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,u)<=Math.max(12,e.range+2)&&
+      !g.concealed(e,u.team)))
+}
+
 function journey(g,u,order,previous){
-  const d=order.objective,gap=dist(u,d)
-  const speed=speedToward(g,u,d)
-  const length=routeLength(u,d)
-  // A displacement can briefly leave a hero off the mesh. Don't let
-  // one missing route discard every other assignment.
-  const walk=Number.isFinite(length)?length/speed:Infinity
-  const home=!Number.isFinite(walk)||gap>speed*recallDuration||u.recall?
-    (u.recall?u.recall-g.time:recallDuration)+routeLength(u.spawn,d)/speed:Infinity
+  const d=order.objective
+  const walk=u.recall?Infinity:guardArrival(g,u,d)
+  const back=returnAt(g,u)
+  const home=back<walk&&(u.recall||safeRecall(g,u))?guardArrival(g,u,d,u.spawn,back):Infinity
   // Prefer a defender already on the way when the difference is small.
-  const same=previous?.get(u)?.order.objective===d
-  const cost=(u.recall?home:Math.min(walk,home))-(same?1:0)
+  const last=previous?.get(u)
+  const same=last?.life===u.life&&last.order.objective===d
+  const cost=Math.min(walk,home)-g.time-(same?1:0)
   return {u,order,cost,recall:!u.recall&&home<walk}
 }
 
@@ -101,8 +126,8 @@ function dispatch(g,orders,available,previous){
     }
     if(count<=0)continue
     order.label='Defend '+objectiveName(g,d)
-    const trips=available.map(u=>journey(g,u,order,previous)).sort((a,b)=>a.cost-b.cost)
-    for(let i=0;i<count&&slots.length<available.length;i++)slots.push(trips)
+    const trips=available.map(u=>journey(g,u,order,previous)).filter(t=>Number.isFinite(t.cost)).sort((a,b)=>a.cost-b.cost)
+    for(let i=0;i<count&&i<trips.length&&slots.length<available.length;i++)slots.push(trips)
     if(slots.length===available.length)break
   }
   if(!slots.length)return
@@ -121,7 +146,12 @@ function dispatch(g,orders,available,previous){
     }
   }
   if(slots[0]===slots.at(-1))plan=slots[0].slice(0,slots.length)
-  else assign(0,0)
+  // A displaced hero off the mesh may also be unable to Recall. Keep
+  // the more urgent posts staffed if no complete plan is possible.
+  else while(slots.length&&!plan.length){
+    assign(0,0)
+    slots.pop()
+  }
   for(const {u,order,recall} of plan)g.defenders.set(u,{life:u.life,order,recall})
 }
 
@@ -238,11 +268,7 @@ function reviewRecalls(g){
 }
 
 export function recallToDefend(g,u){
-  if(!g.defenders.get(u)?.recall||u.lastFight>g.time-1||
-     g.shots.some(s=>s.v===u&&s.life===u.life&&!s.done))return false
-  if(g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,u)<=Math.max(12,e.range+2)&&
-     !g.concealed(e,u.team)))return false
-  if(!g.toggleRecall(u))return false
+  if(!g.defenders.get(u)?.recall||!safeRecall(g,u)||!g.toggleRecall(u))return false
   returns.set(u,{life:u.life,until:u.recall})
   return true
 }

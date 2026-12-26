@@ -131,9 +131,11 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     }
   }
   const planButton=root.querySelector('#spawnRoute')
+  function plan(){
+    if(panel.hidden&&awaitingSpawn(g))toggle(true)
+  }
   bindCommand(planButton,(e,life)=>{
-    if(!panel.hidden||!beforeRoute(e,false)||life!==g.player.life||!awaitingSpawn(g))return
-    toggle(true)
+    if(panel.hidden&&beforeRoute(e,false)&&life===g.player.life)plan()
   },()=>g.player.life)
   function toggle(plan=false){
     if(!panel.hidden)return close()
@@ -429,5 +431,5 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     releaseCall(e,command[0],point||g.player)
     return true
   }
-  return {draw,syncMap,close,key,fit,pin,get open(){return !panel.hidden||!target.hidden}}
+  return {draw,syncMap,close,key,fit,pin,plan,get open(){return !panel.hidden||!target.hidden}}
 }
