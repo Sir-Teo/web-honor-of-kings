@@ -4,6 +4,8 @@ import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {activeCall,objectiveReply,sendSignal,signalTarget,trackCall} from '../web/signals.js'
 import {approachLength} from '../web/ground-route.js'
+import {arrivalAt} from '../web/travel-time.js'
+import {phaseOf} from '../web/river-clock.js'
 
 function setup(){
   const g=new Match(heroes[0]),b=g.bosses[0]
@@ -162,4 +164,112 @@ test('Losing helpers fills only vacant slots, preserves chat and never reassigns
   trackCall(g)
   assert.equal(objectiveReply(g),undefined)
   assert.equal(activeCall(g,c),null)
+})
+
+test('A new lock only costs a responder their seat if the remaining walk misses the call',()=>{
+  for(const lock of ['stun','moonUntil','shotReady','walkFrom','beam']){
+    const {g,b,j,a,c,d}=setup()
+    Object.assign(a,{x:45,y:42})
+    c.recall=d.recall=g.time+1
+    assert.ok(sendSignal(g,'objective',b))
+    const call=g.call
+    assert.equal(call.guard,a)
+    g.time+=3
+    c.recall=d.recall=0
+    a.heroCombat=g.time
+    a[lock]=g.time+.2
+    const eta=()=>arrivalAt(g,a,call,g.attackReach(a))
+    assert.ok(eta()<call.until)
+    trackCall(g)
+    assert.equal(call.guard,a,'keep a reachable commitment over closer reserves')
+    a[lock]=g.time+1.5
+    assert.ok(a[lock]<call.until&&eta()>call.until)
+    trackCall(g)
+    assert.equal(activeCall(g,a),null,lock)
+    assert.equal(call.guard,c,lock)
+    assert.equal(call.smite,j)
+    assert.equal(call.responders.size,2)
+    a[lock]=0
+    c.retreat=true
+    trackCall(g)
+    assert.equal(call.guard,d,'a released helper cannot inherit their old call')
+  }
+})
+
+test('A diverging route loses a seat even without a new lock or visible monster',()=>{
+  const {g,b,a,c,d,j}=setup()
+  g.time=230
+  b.hp=0
+  assert.ok(sendSignal(g,'objective',b))
+  const call=g.call
+  assert.equal(call.guard,a)
+  Object.assign(a,a.spawn)
+  g.time=239
+  assert.ok(arrivalAt(g,a,call,2.5)>call.until)
+  trackCall(g)
+  assert.equal(activeCall(g,a),null)
+  assert.equal(call.guard,c)
+  assert.equal(call.smite,j)
+  assert.equal(activeCall(g,d),null)
+})
+
+test('A live defensive post or a travel channel releases a seat immediately',()=>{
+  for(const reason of ['defense','teleport','portal']){
+    const {g,b,j,a,c}=setup()
+    assert.ok(sendSignal(g,'objective',b))
+    const call=g.call,post={life:j.life-1,order:{objective:g.bases[0]}}
+    g.defenders=new Map([[j,post]])
+    trackCall(g)
+    assert.equal(call.smite,j,'a stale assignment does not override the order')
+    if(reason==='defense')post.life=j.life
+    if(reason==='teleport')j.teleport={v:g.bases[0]}
+    if(reason==='portal')g.portal.channel={u:j}
+    trackCall(g)
+    assert.equal(activeCall(g,j),null,reason)
+    assert.equal(call.smite,undefined)
+    assert.equal(call.guard,c)
+    assert.equal(activeCall(g,a),call)
+  }
+})
+
+test('A responder can still contribute by covering a visible enemy or casting Smite in place',()=>{
+  for(const mode of ['guard','hidden','smite','silenced']){
+    const {g,b,a,c,j,e}=setup()
+    assert.ok(sendSignal(g,'objective',b))
+    const call=g.call
+    g.time=call.until-.3
+    const guard=mode==='guard'||mode==='hidden',u=guard?a:j
+    if(guard){
+      Object.assign(a,{x:b.x-10,y:b.y})
+      Object.assign(e,{x:b.x-8,y:b.y})
+      if(mode==='hidden')e.hiddenUntil=call.until
+    }else{
+      Object.assign(j,{x:37,y:24,shotReady:g.time+1})
+      if(mode==='silenced')j.silence=call.until
+    }
+    assert.ok(arrivalAt(g,u,call,g.attackReach(u))>call.until)
+    trackCall(g)
+    const keep=mode==='guard'||mode==='smite'
+    assert.equal(call.responders.has(u),keep,mode)
+    assert.equal(call.responders.has(c),!keep,mode)
+  }
+})
+
+test('A helper who would arrive just after the public departure gives way before the radio expires',()=>{
+  const {g,b,a,c,d}=setup()
+  const end=phaseOf(b).until
+  g.time=end-4
+  Object.assign(a,{x:45,y:42})
+  c.recall=d.recall=g.time+.1
+  assert.ok(sendSignal(g,'objective',b))
+  const call=g.call
+  assert.equal(call.guard,a)
+  g.time+=.1
+  c.recall=d.recall=0
+  a.stun=g.time+1
+  const at=arrivalAt(g,a,call,g.attackReach(a))
+  assert.ok(end<at&&at<call.until)
+  trackCall(g)
+  assert.equal(call.guard,c)
+  assert.equal(call.until,end+3)
 })

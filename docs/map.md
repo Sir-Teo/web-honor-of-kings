@@ -174,7 +174,9 @@ The two river pits use the 12.1.1.10 PVP_16 spawn groups. Overlord and Tyrant su
 
 **Scoreboard → Objectives** offers a walk during the last 30 seconds before a known spawn. The time below the button estimates how early or late you would arrive. **Assemble** becomes available in the last 15 seconds. A hidden boss uses its public pit. The Tempest Dragon’s route appears only once its pit is public. A live Fire Falcon or Teleportation Sprite needs team vision.
 
-The walk stops within basic attack range of a visible monster, or within 2.5 map units of the public spawn point. The destination stays fixed after you accept. A moving monster can leave attack range. The route avoids enemy structures, and the estimate assumes uninterrupted movement. A boss leaving before your estimated arrival has no walk button.
+The walk stops within basic attack range of a visible monster, or within 2.5 map units of the public spawn point. A moving monster can leave attack range. The route avoids enemy structures. Travel time includes current movement delays and updates as you walk. If a boss or Sprite would leave before you arrive, the walk button stays hidden. An amber estimate warns when a delay puts you behind schedule.
+
+A walk continues after the signal fades. An announced defeat or scheduled departure ends that leg, even while you wait to respawn. A golem defeat only changes your route if your team saw it. **Next stop** means you will walk straight to the next queued stop by a route around enemy towers. If that connection is unsafe, **Keeping route** leaves the old destination in place as a waypoint.
 
 **Score → Objectives** shows the time left during the final 30 seconds. Departures end pending attacks without awarding a kill. The browser uses both 62-frame Leave clips and reverses the end of Tyrant’s dive during its entrance. The Tempest Dragon surfaces at 19:56 in a randomly chosen pit. You need vision there to see it before 20:00. Rewinding a new replay restores that choice.
 

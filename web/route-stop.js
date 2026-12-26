@@ -2,6 +2,7 @@ import {travelSeconds} from './map-route.js'
 import {campWalkPlan,nextCamp} from './camp-route.js'
 import {campName} from './jungle.js'
 import {rallySite,objectiveTrip,sameSite} from './objective-walk.js'
+import {startObjectiveWalk} from './objective-progress.js'
 
 // The thumb and the stop control share the same contact. The stick owns
 // capture so a drag can take over without a second press or a new origin.
@@ -118,7 +119,7 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
       const live=objectiveTrip(g,site,trip)
       if(!live)return
       accepted=site.signal
-      g.orderStops(live.plan.stops,false)
+      startObjectiveWalk(g,live)
     }else g.orderStops(pressed.stops,false)
     if(orders.campPlan)g.openingClear=null
     hide()

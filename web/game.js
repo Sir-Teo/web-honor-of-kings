@@ -33,6 +33,7 @@ import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay,awaitingSpawn,routeOrder,routeOrigin} from './respawn.js'
+import {checkObjectiveWalk,reachedObjective} from './objective-progress.js'
 import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {beginPractice,practiceSpawn,walkTarget,refreshPractice,recordPracticeHit} from './practice.js'
 import {tickEnemyCast} from './practice-cast.js'
@@ -491,11 +492,12 @@ export class Match{
     this.input.autoTarget=null
     endRecall(u)
   }
-  // Only the route editor can issue a post-defeat command. Ordinary
-  // ground clicks and attacks during spectating remain inert.
+  // Map and objective plans can start after defeat. Ordinary ground
+  // clicks and attacks during spectating remain inert.
   mapOrder(stops,append){
     if(this.player.hp)return this.orderStops(stops,append)
     if(!awaitingSpawn(this)||!stops.length)return
+    this.walkResult=null
     const current=routeOrder(this)
     if(append&&current)current.queue.push(...stops)
     else{
@@ -508,6 +510,8 @@ export class Match{
   orderStops(stops,append){
     const u=this.player
     if(!alive(u)||u.moonUntil>this.time||!stops.length)return
+    // A respawn transfers the same next stop from the pending order.
+    if(this.walkResult?.goal!==stops[0].goal)this.walkResult=null
     if(append&&this.input.order?.goal){
       this.input.order.queue.push(...stops)
       return
@@ -694,6 +698,7 @@ export class Match{
         if(!this.input.order)return
         if(dist(u,order.goal)>1e-7)break
       }
+      if(order.objectiveWalk)reachedObjective(this,order)
       if(!order.queue?.length){this.input.order=null;return}
       const next=order.queue.shift()
       order.goal=next.goal
@@ -709,6 +714,7 @@ export class Match{
     if(order.stuck>.5)this.input.order=null
   }
   stopAttacks(){
+    this.walkResult=null
     this.pursuitHint=null
     this.input.respawnRoute=null
     this.input.bufferedSkill=null
@@ -2549,8 +2555,10 @@ export class Match{
       if(this.practice)practiceSpawn(u)
       else u.baseGuardUntil=t+guardDuration(t)
       if(plan&&plan.life===u.life&&plan.x===u.x&&plan.y===u.y&&this.winner===null){
-        const {goal,path,attackMove,avoid,queue}=plan
-        this.orderStops([{goal,path,attackMove,avoid},...queue],false)
+        const {goal,path,attackMove,avoid,queue,objectiveWalk}=plan
+        const first={goal,path,attackMove,avoid}
+        if(objectiveWalk)first.objectiveWalk=objectiveWalk
+        this.orderStops([first,...queue],false)
       }
     }
     if(u===this.player)this.cue(u,'revive')
@@ -2693,6 +2701,7 @@ export class Match{
     }
     roamTick(this,dt)
     trackCall(this)
+    if(this.walkResult||this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     organizeDefense(this)
     organizeRiver(this)
     this.collectDew()
@@ -2959,6 +2968,9 @@ export class Match{
       recoverCast(hero,t,hero.teleport?hero:this.portal.channel?.u)
     }
     trackCall(this)
+    // A monster can fall after the hero's turn, including on a tick
+    // where a channel, stun or respawn blocks normal movement.
+    if(this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
     // A windup or short disable can skip playerActions. Check the final
     // vision state even then, including enemies that moved after the player.

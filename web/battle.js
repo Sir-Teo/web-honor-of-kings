@@ -88,6 +88,7 @@ import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
 import {earlierMoves,firstOutside,moveTime,roundedLift} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop,openingWalk} from './route-stop.js'
+import {objectiveReadout} from './objective-walk.js'
 import {stickMarkup,combatMarkup,utilityFace,applyTouchLayout,fitTouchWidth,layoutFor,keepsPortraitArc,controlNodes,orientation,followZone,bindBattleTaps,holdControl,releaseControl,minimapLayout} from './touch-layout.js'
 
 import {cooldownRing,skillReadout,utilityHud} from './combat-hud.js'
@@ -2498,11 +2499,13 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     root.classList.toggle('respawning',!p.hp&&!p.sanctuary)
     if(!p.hp&&!p.sanctuary)$('#status').style.setProperty('--remaining',respawnProgress(p,g.time)*100+'%')
     routeButton.toggleAttribute('hidden',!awaitingSpawn(g))
+    const objective=objectiveReadout(g)
     if(!routeButton.hidden){
       const plan=routeOrder(g)
       routeButton.classList.toggle('planned',!!plan)
       const count=plan?plan.queue.length+1:0
-      const label=plan?'Edit respawn route · '+count+(count===1?' stop':' stops'):'Plan a route for respawn'
+      const label=plan?'Edit respawn route · '+count+(count===1?' stop':' stops')+
+        (plan.objectiveWalk&&objective?' · '+objective.text:''):'Plan a route for respawn'
       if(routeButton.title!==label){
         routeButton.title=label
         routeButton.setAttribute('aria-label',label)
@@ -2510,10 +2513,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     recapButton.toggleAttribute('hidden',!!p.hp||!!p.sanctuary||!g.lastRecap)
     const message=$('#scoreMessage')
-    const report=g.scoreMessage?.until>g.time?g.scoreMessage:heroReply(g)||objectiveReply(g)||waveReply(g)||siegeReply(g)
+    const radioReport=g.scoreMessage?.until>g.time?g.scoreMessage:heroReply(g)||objectiveReply(g)||waveReply(g)||siegeReply(g)
+    const walk=alerts&&!dialog.open&&!banners.firstElementChild&&!radioReport?objective:null
+    const report=radioReport||(!p.hp&&walk)
+    const walkText=innerWidth<500&&walk?.compact||walk?.text
+    if(walk&&!p.hp){
+      if(message.dataset.walk!==walk.state)message.dataset.walk=walk.state
+      if(message.getAttribute('aria-live')!=='off')message.setAttribute('aria-live','off')
+    }else if(message.dataset.walk){
+      delete message.dataset.walk
+      message.setAttribute('aria-live','polite')
+    }
     message.toggleAttribute('hidden',!report)
     if(showingCheer)showingCheer=updateCheer(message,g,reducedMotion)
-    const text=report?.text||''
+    const text=(radioReport?.text||(!p.hp&&walkText))||''
     const badge=message.firstElementChild,messageLabel=message.lastElementChild
     if(messageLabel.textContent!==text)messageLabel.textContent=text
     const icon=report?.image||report?.icon
@@ -2542,8 +2555,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       target?.classList.add('lessonTarget')
       highlighted=target
     }
-    const caption=notice||guideHint?.text||''
+    const walking=p.hp&&walk&&!notice&&!guideHint?.text
+    const caption=notice||guideHint?.text||(walking?walkText:'')
     showCaption(caption,highlight&&caption===highlight?g.controlHighlight:null)
+    if(walking){
+      if(status.dataset.walk!==walk.state)status.dataset.walk=walk.state
+      status.toggleAttribute('data-late',!!walk.late)
+    }else if(status.dataset.walk){
+      delete status.dataset.walk
+      status.removeAttribute('data-late')
+    }
     if(returning&&caption===returning.text){
       status.dataset.recall=returning.state
       if(returning.progress!=null)status.style.setProperty('--elapsed',returning.progress*100+'%')

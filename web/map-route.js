@@ -2,8 +2,7 @@ import {awaitingSpawn,routeOrder,routeOrigin,respawnSeconds} from './respawn.js'
 import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
-import {travelClock} from './travel-time.js'
-import {swingWalkStart} from './attack-motion.js'
+import {travelClock,walkReadyAt} from './travel-time.js'
 
 const tools=[
   ['walk','Walk','M5 18L19 4M8 4H19V15M3 13V21H11'],
@@ -53,7 +52,7 @@ export function travelSeconds(g,plan,append){
   const waiting=awaitingSpawn(g)
   // Smite can finish a camp while an attack or cast still holds the hero.
   // Wait only until movement unlocks, even if the recovery lasts longer.
-  let seconds=Math.max(g.time,u.stun||0,u.walkFrom||0,u.shotReady||0,swingWalkStart(u)??0)-g.time
+  let seconds=Math.max(0,walkReadyAt(u)-g.time)
   if(waiting){
     // Estimate on a copy so the speed boost and the origin match the
     // first living tick without moving the defeated hero or granting sight.
@@ -202,7 +201,8 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
         estimate.append!==append||g.time>=estimate.at+.2)
         estimate={at:g.time,plan:contact?.plan,goal:order?.goal,count,append,time:travelSeconds(g,contact?.plan,append)}
       const time=estimate.time
-      const kind=contact?.destination?.label||((contact?attack:order.attackMove)?'Attack-move':'Walk')
+      const kind=contact?.destination?.label||(!contact&&!count&&order.objectiveWalk?.name)||
+        ((contact?attack:order.attackMove)?'Attack-move':'Walk')
       if(contact)contact.defenses=routeDefenses(g,contact.plan)
       const extra=contact?.defenses.length?' · Enemy range':count&&append?' · '+count+' queued':''
       text=kind+(waiting?' · Arrive in ~':' · ~')+Math.ceil(time)+'s'+extra

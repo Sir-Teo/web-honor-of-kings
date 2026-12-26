@@ -3,7 +3,9 @@ import {routeOrigin,awaitingSpawn,routeOrder} from './respawn.js'
 import {travelSeconds} from './map-route.js'
 import {secondsLeft} from './match-clock.js'
 import {nextPit,bossName} from './river.js'
-import {arrivingSite,phaseOf} from './river-clock.js'
+import {arrivingSite} from './river-clock.js'
+import {startObjectiveWalk} from './objective-progress.js'
+import {objectiveDeparture} from './objective-status.js'
 import {objectiveOrder} from './signals.js'
 import {primarySignal} from './signal-recording.js'
 import {campName} from './jungle.js'
@@ -56,13 +58,34 @@ export function objectiveTrip(g,site,last){
   if(!plan)return
   const eta=travelSeconds(g,plan,false)
   if(!Number.isFinite(eta))return
-  const at=g.time+eta,b=site.target
-  const departure=b.boss&&phaseOf(b).until
-  if(departure&&!site.spawnAt&&departure<=at)return
+  const departure=objectiveDeparture(site)
+  if(departure!=null&&departure<=g.time+eta+1e-8)return
   const seconds=Math.ceil(eta)
   const delta=site.spawnAt!=null?seconds-secondsLeft(site.spawnAt,g.time):null
   const timing=delta==null?'':delta===0?'At spawn':Math.abs(delta)+'s '+(delta<0?'early':'after spawn')
   return {site,plan,seconds,timing,live,radius}
+}
+
+// Stop shows the time for the entire queue. The objective clock follows
+// only the first leg, including any remaining respawn or movement lock.
+export function objectiveReadout(g){
+  if(g.replay||g.winner!==null||g.botPlayer)return
+  const t=g.time,order=routeOrder(g),site=order?.objectiveWalk
+  if(!site){
+    const result=g.walkResult
+    if(!result||result.life!==g.player.life||t>=result.until)return
+    if(result.state==='ended')return result
+    return {state:'waiting',text:result.name+' · Spawns in '+secondsLeft(result.until,t)+'s'}
+  }
+  const path=order.path??g.player.route
+  const eta=travelSeconds(g,{stops:[{goal:order.goal,path}]},false)
+  if(!Number.isFinite(eta))return
+  const seconds=Math.ceil(eta),until=objectiveDeparture(site)
+  const event=site.spawnAt>t?'Spawns in '+secondsLeft(site.spawnAt,t)+'s':
+    until!=null&&until>t&&until-t<=30?'Leaves in '+secondsLeft(until,t)+'s':''
+  const travel=site.name+' · ~'+seconds+'s away'
+  return {state:'active',text:event?travel+' · '+event:travel,
+    compact:event?travel+'\n'+event:travel,late:until!=null&&t+eta>=until-1e-8}
 }
 
 // The scoreboard keeps ticking while a finger is down. Refresh the walk
@@ -94,7 +117,7 @@ export function objectiveWalks(g,resume){
         if(!sameSite(site,now))return
         const trip=objectiveTrip(g,now)
         if(!trip)return
-        g.mapOrder(trip.plan.stops,false)
+        startObjectiveWalk(g,trip)
         resume()
       }
     }
