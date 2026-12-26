@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {targetMarker} from '../web/target-rings.js'
+import {pendingSkillTarget} from '../web/aim.js'
+import {requestSkill} from '../web/skill-buffer.js'
+import {pursuitGuide} from '../web/pursuit-guide.js'
 
 test('a tap keeps its marker briefly after release and stop clears it immediately',()=>{
   const g=new Match(heroes[0]),u=g.player,v=g.heroes[5]
@@ -155,6 +158,112 @@ for(const {id} of heroes)test('held '+id+' follows the strike through contact, t
   assert.ok(m.fired!=null||m.landed!=null)
   tick()
   assert.equal(marker().target,b)
+})
+
+test('a marked skill owns the ring through its queue and approach without changing the attack lock',()=>{
+  for(const [id,slot] of [[109,1],[174,2]]){
+    const {g,p,input,a,hero,tick,marker}=tracking(id)
+    g.settings.skillIndicator='precise'
+    Object.assign(input,{attack:false,attackMode:null})
+    Object.assign(p,{stun:.1,ranks:[1,1,1]})
+    Object.assign(hero,{x:63,revealed:10})
+    assert.ok(g.lockTarget(a))
+    const lock=input.lock
+    assert.ok(requestSkill(g,slot,{x:1,y:0,distance:13}))
+    assert.equal(input.bufferedSkill.selection.target,hero)
+    let walking=false
+    for(let i=0;i<90&&(input.bufferedSkill||input.order);i++){
+      assert.equal(pendingSkillTarget(g),hero)
+      const ring=marker()
+      assert.equal(ring.target,hero)
+      assert.equal(ring.skill,slot)
+      assert.equal(ring.mode,'precise')
+      assert.equal(ring.engagement,undefined)
+      assert.equal(input.lock,lock)
+      const plan=pursuitGuide(g)
+      if(plan){
+        walking=true
+        assert.equal(plan.target,ring.target)
+      }
+      tick()
+    }
+    assert.ok(walking&&p.cd[slot]>g.time)
+    assert.equal((p.vault||g.dajiShots[0]).target,hero)
+    assert.equal(pendingSkillTarget(g),undefined)
+    assert.equal(marker().target,a)
+    assert.equal(input.lock,lock)
+  }
+})
+
+test('a queued portrait or marked leap overrides a different hero lock without predicting a basic swing',()=>{
+  for(const mode of ['portrait','leap','lock']){
+    const {g,p,input,hero,marker,tick}=tracking(166)
+    const old=Object.assign(g.heroes[6],{x:50,y:52})
+    Object.assign(input,{attack:false,attackMode:null})
+    Object.assign(p,{stun:.1,ranks:[1,1,1]})
+    assert.ok(g.lockHero(mode==='lock'?hero:old))
+    const lock=input.lock
+    const aim=mode==='leap'?{x:1,y:0,distance:2}:null
+    assert.ok(requestSkill(g,2,aim,mode==='portrait'?hero:null))
+    const q=input.bufferedSkill
+    assert.equal(pendingSkillTarget(g),hero)
+    assert.equal(marker().target,hero)
+    assert.equal(marker().sweep,undefined)
+    assert.equal(marker().engagement,undefined)
+    assert.equal(pendingSkillTarget(g,new Set([hero])),undefined)
+    assert.equal(input.bufferedSkill,q)
+    assert.equal(input.lock,lock)
+    tick();tick();tick()
+    assert.equal(p.excalibur.target,hero)
+    assert.equal(input.lock,lock)
+  }
+})
+
+test('a committed spell outlives an unrelated attack lock but manual changes take precedence',()=>{
+  for(const event of ['hidden','dead','release','unlock','replace']){
+    const {g,p,input,hero,a,b,tick,marker}=tracking(109)
+    Object.assign(input,{attack:false,attackMode:null})
+    Object.assign(p,{stun:.1,ranks:[1,1,1]})
+    assert.ok(g.lockTarget(a))
+    assert.ok(requestSkill(g,1,{x:1,y:0,distance:2}))
+    assert.equal(input.bufferedSkill.selection.target,hero)
+    const manual=event==='unlock'||event==='replace'
+    if(manual)g.lockTarget(event==='unlock'?null:b)
+    if(event==='dead')a.hp=0
+    if(event==='hidden')a.untargetableUntil=.05
+    if(event==='release')g.later(null,.1,()=>{a.hp=0})
+    assert.equal(pendingSkillTarget(g),manual?undefined:hero)
+    tick()
+    if(!manual)assert.equal(marker().target,hero)
+    tick();tick()
+    assert.equal(g.dajiShots[0]?.target,manual?undefined:hero)
+    assert.ok(!g.pursuitHint)
+  }
+})
+
+test('invalid marks never become a new skill target, and a queued ground spell keeps the ordinary lock',()=>{
+  for(const id of [109,152]){
+    const {g,p,input,hero,a,marker}=tracking(id)
+    Object.assign(input,{attack:false,attackMode:null})
+    Object.assign(p,{stun:.1,ranks:[1,1,1]})
+    assert.ok(g.lockTarget(a))
+    assert.ok(requestSkill(g,1,{x:1,y:0,distance:2}))
+    if(id===152){
+      assert.equal(pendingSkillTarget(g),undefined)
+      assert.equal(marker().target,a)
+      continue
+    }
+    assert.equal(pendingSkillTarget(g),hero)
+    const q=input.bufferedSkill
+    for(const [key,value] of Object.entries({x:48,life:hero.life+1,hp:0,untargetableUntil:2,invulnerable:2})){
+      const saved=hero[key]
+      hero[key]=value
+      assert.equal(pendingSkillTarget(g),undefined,key)
+      assert.equal(marker()?.skill,undefined,key)
+      assert.equal(input.bufferedSkill,q)
+      hero[key]=saved
+    }
+  }
 })
 
 test('a stale queued target cannot paint a ring on another life or switch to the latest hover',()=>{

@@ -5,7 +5,8 @@ import {matchClock,tickRate,matchSecond,normalBatch,tenthsLeft} from './match-cl
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
-import {requestSkill,pendingCast,cancelCastRequest} from './skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest,skillWait} from './skill-buffer.js'
+import {attacker} from './recap.js'
 import {needsDew} from './dew.js'
 import {inSight} from './vision.js'
 import {spiritDestination,spiritVisible} from './vision-spirit.js'
@@ -57,7 +58,7 @@ import {skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
 import {skillReady} from './skill-ready.js'
-import {unaimedSkill,shape,burst,targetedLeap} from './aim.js'
+import {unaimedSkill,shape,burst,targetedLeap,pendingSkillTarget} from './aim.js'
 import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
 import {scoreInput} from './score-input.js'
 import {healingForecast} from './recovery.js'
@@ -155,7 +156,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <div class="health"><span></span><i></i><i></i><i></i><i></i></div>
       <div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
-    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> <span>Follow guide</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
+    <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span><span><b>Right-click</b> Cancel cast<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> <span>Follow guide</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
     </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spawnRoute" aria-controls="signalMap">Route</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
@@ -362,7 +363,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let previewSlot,gesture=null,shownCast=null,liftedMove=null,smiteTap=null
   let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice,commonNotice
   let cancelBox,shownQueue=null
-  const cancelButton=$('#cancelQueued')
+  const cancelButton=$('#cancelQueued'),keyHints=$('#keys')
   // A command can cross the automatic upgrade deadline, either during
   // catch-up on press or while the player holds the skill wheel.
   function skillAction(i){
@@ -455,7 +456,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancelPursuit()
     previewSlot=i
     smiteTap=tap
-    $('#keys').classList.add('casting')
+    keyHints.classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
     if(pick.id===110&&i===2&&p.volley){
       g.input.shape=burst
@@ -465,7 +466,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function stopAim(){
     presses.release(aimOwner)
     tip.hide()
-    $('#keys').classList.remove('casting')
+    keyHints.classList.remove('casting')
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
     smiteTap=shownCast=gesture=adjustWheel=liftedMove=null
@@ -576,7 +577,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancelButton.hidden=cancel.hidden=!request
     if(request){
       const i=request.i??request.skill
-      cancelButton.setAttribute('aria-label','Cancel queued '+pick.skills[i][0])
+      cancelButton.setAttribute('aria-label','Cancel queued '+skillTitle(pick,i,skillForm(p,i,g.time)))
     }
   }
   function cancelPending(e,request=pendingCast(g.input)){
@@ -1674,11 +1675,15 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.dataset.queueHint||button.dataset.blocked,finish,button.dataset.timingHint,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,button.dataset.landingHint,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
   function updateLocks(queuedSkill){
+    const clock=skillWait(g)
+    keyHints.classList.toggle('queued',queuedSkill!=null)
+    const target=queuedSkill!=null&&pendingSkillTarget(g)
+    const description=queuedSkill!=null?['Queued',target&&attacker(target),clock?.reason,clock&&clock.wait+' remaining'].filter(Boolean).join(' · '):''
     for(const state of controls){
       const {button,action,i}=state
       const reason=p.hp?blocked(action,i):''
@@ -1688,7 +1693,21 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         nextHud=0
       }
       const queued=action==='skill'&&queuedSkill===i
-      if(reason===state.reason&&queued===state.queued)continue
+      const progress=queued?clock?.fraction:undefined
+      if(progress!==state.progress){
+        state.progress=progress
+        if(progress!=null)button.style.setProperty('--queue-turn',progress.toFixed(4)+'turn')
+        else button.style.removeProperty('--queue-turn')
+      }
+      const hint=queued?description:undefined
+      if(reason===state.reason&&hint===state.queueHint)continue
+      if(hint!==state.queueHint){
+        state.queueHint=hint
+        if(hint)button.dataset.queueHint=hint
+        else delete button.dataset.queueHint
+        if(queued&&clock)button.firstChild.dataset.queueWait=clock.wait
+        else delete button.firstChild.dataset.queueWait
+      }
       if(queued!==state.queued){
         state.queued=queued
         button.toggleAttribute('data-queued',queued)
@@ -2270,6 +2289,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(aimOwner!=null&&previewSlot===3&&common==='smite'){
         smiteExpired(g,smiteTap)
         smiteExpired(g,shownCast)
+      }else if(shownCast?.target&&!shownCast.expired){
+        // A marked enemy can leave sight or the aimed region and return
+        // between paints. Check the displayed aim before a lift can fire.
+        if(g.resolveCast(p,previewSlot,g.input.preview,null,shownCast).error)shownCast.expired=true
       }
       if(owner&&g.input.bufferedAttack)owner.buffer=g.input.bufferedAttack
       if(precision.active)precision.afterStep()

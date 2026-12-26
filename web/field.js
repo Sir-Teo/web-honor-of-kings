@@ -1227,7 +1227,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
-  function drawDefenses(t,selected,threats,flight,timed){
+  function drawDefenses(t,reflection,threats,flight,timed){
     const {pit,tower}=threats
     const incoming=flight?.label
     const timer=flight?.at!=null?'~'+impactCountdown(flight.at,t):''
@@ -1454,9 +1454,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
     }
-    // A secondary target can move or enter fog without a new primary
-    // selection. Refresh with the rings, even on a paused match clock.
-    const reflection=counterWarning(game,selected)
     if(reflection)labels.push(reflection)
     const shot=threats.shot
     if(shot)labels.push(drawShotWarning(shot))
@@ -2479,7 +2476,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const order=game.input.order
     const engagement=order?.attackMove&&game.input.focus
     const preview=game.input.movePreview
-    const selected=preview?preview.target:crosshair?crosshair.target:portrait||engagement||lock||order?.target
+    const selected=preview?preview.target:crosshair?crosshair.target:marker?.skill!=null?marker.target:
+      portrait||engagement||lock||(order?.skill==null?order?.target:null)
     const selection=preview||crosshair?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     guides(crosshair,ctx,screen,s,aspect)
     const pursuit=pursuitGuide(game,hidden)
@@ -2492,7 +2490,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // A tower can be outside the viewport while its attack radius crosses it.
     const timed=!game.replay&&!game.botPlayer&&game.winner==null&&game.settings.shotWarnings!==false
     const flight=defenseAlert(game,timed)
-    const drawWarnings=drawDefenses(t,marker?.engagement?.target??selected,threats,flight,timed)
+    // Refresh basic reflection with the rings even on a paused clock.
+    // A queued skill marker is not a proposed basic attack.
+    const reflection=marker?.skill==null&&counterWarning(game,marker?.engagement?.target??selected)
+    const drawWarnings=drawDefenses(t,reflection,threats,flight,timed)
     // Only outline the most urgent camp boundary in a multi-monster pull.
     let warning=null,margin=1
     for(const c of game.camps){

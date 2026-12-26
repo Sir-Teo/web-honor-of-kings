@@ -46,7 +46,7 @@ import {directionalDash} from './dash.js'
 import {recoverSwing,swingWalkTime,cancelBasicWindup,striking} from './attack-motion.js'
 import {beginCastMotion,recoverCast} from './cast-motion.js'
 import {controlLock,expirePursuit} from './control.js'
-import {motionBlocksSkill,advanceSkill} from './skill-buffer.js'
+import {motionBlocksSkill,advanceSkill,checkSkillRequest} from './skill-buffer.js'
 import {acoustics,contact,basicSound,skillContact} from './impact-audio.js'
 import {heroVoice} from './voices.js'
 import {recordLoss} from './health-loss.js'
@@ -3054,6 +3054,7 @@ export class Match{
     // Enemies acting after the player can leave sight or reach before
     // the next draw. Don't show a queued hit or revive it on re-entry.
     if(this.input.lock)this.lockedTarget()
+    if(this.input.bufferedSkill)checkSkillRequest(this)
     const queued=this.input.bufferedAttack
     if(queued?.target&&(!this.player.hp||!reservationLock(queued,this.input.lock)||
        queued.life!==queued.target.life||!this.canFocus(queued.target)||dist(this.player,queued.target)>this.attackReach())){

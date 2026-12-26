@@ -3,7 +3,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launchChrome({canvas:process.env.CANVAS==='1'})
   try{
     for(const [width,height,index] of [[1350,720,10],[1024,640,5],[740,320,10],[320,568,10]]){
       const hasTouch=width<1000
@@ -20,6 +20,9 @@ async function run(){
       await press(pref)
       assert.equal(await p.isChecked(quick),false)
       if(hasTouch){
+        // A mouse round trip can take more than a second on software
+        // WebGL. Isolate device switching from long-press inspection.
+        await p.uncheck('[name=holdSkillInfo]')
         await p.selectOption('[name=wheelHero]','152')
         await p.selectOption('[name=castSlot0]','press')
         assert.ok(await p.evaluate(()=>document.querySelector('form.settings').scrollWidth<=document.querySelector('form.settings').clientWidth+1))
@@ -39,6 +42,17 @@ async function run(){
             this.wave=Infinity
             Object.assign(this.player,{x:50,y:50,ranks:[1,1,1]})
             window.casts=[]
+            // Record each actual reveal at release. The first expires
+            // after two seconds and can be gone by the next mouse click.
+            window.reveals=[]
+            const scout=this.scout
+            this.scout=function(u,...args){
+              scout.call(this,u,...args)
+              if(u===this.player){
+                const {x,y}=this.scouts.at(-1)
+                reveals.push({x,y})
+              }
+            }
             for(const method of ['cast','useCommon']){
               const fn=this[method]
               this[method]=function(u,...args){
@@ -52,6 +66,8 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game?.time>0)
+      const flat=await p.locator('canvas[data-layer="ground"]').count()===0
+      if(process.env.CANVAS==='1')assert.ok(flat)
       assert.equal(await p.evaluate(()=>game.settings.clickCast),true)
       if(hasTouch){
         assert.equal(await p.evaluate(()=>game.settings.castByHero[game.player.hero.id][0]),'press')
@@ -67,11 +83,11 @@ async function run(){
         assert.ok(await p.evaluate(()=>!!game.input.preview))
         assert.deepEqual(await p.evaluate(()=>casts),[])
         await touch('touchEnd',[])
-        await p.waitForFunction(()=>game.scouts.length===1)
+        await p.waitForFunction(()=>reveals.length===1)
         // The first mouse aim after touch must honor click-to-cast without
         // requiring a click on the field (which would order an attack).
         // Portrait follow frames the hero three world units above center.
-        const y=groundPoint(width,height,0,width<height?-3:0)[1]
+        const y=groundPoint(width,height,0,width<height?-3:0,flat)[1]
         await p.mouse.move(width*.7,y)
         assert.equal(await p.isVisible('#stick'),false)
         await p.keyboard.press('e')
@@ -107,7 +123,7 @@ async function run(){
         await p.keyboard.up('e')
         await p.waitForFunction(()=>game.player.cd[1]>game.time)
       }else{
-        const target=groundPoint(width,height,3,-2)
+        const target=groundPoint(width,height,3,-2,flat)
         const click=options=>p.mouse.click(...target,options)
         const aimed=()=>p.waitForFunction(()=>game.input.preview&&document.querySelector('#castHint').textContent.includes('Left-click'))
         const canceled=()=>p.waitForFunction(()=>!game.input.preview&&!document.querySelector('.aiming'))
@@ -134,8 +150,8 @@ async function run(){
         if(process.env.CAPTURE)await p.screenshot({path:'.work/click-cast.jpg'})
         await p.mouse.down()
         await canceled()
-        await p.waitForFunction(()=>game.scouts.length===1)
-        const hit=await p.evaluate(()=>game.scouts[0])
+        await p.waitForFunction(()=>reveals.length===1)
+        const hit=await p.evaluate(()=>reveals[0])
         assert.ok(Math.hypot(hit.x-53,hit.y-48)<.05)
         assert.equal(await p.evaluate(()=>!!game.input.attack),false)
         await p.mouse.up()
@@ -163,8 +179,8 @@ async function run(){
         await p.click(portrait)
         await canceled()
         // Wang Zhaojun reveals the area on spell release, after the windup.
-        await p.waitForFunction(()=>game.scouts.length===2)
-        assert.ok(await p.evaluate(()=>game.scouts.at(-1).y===55&&!game.lockedHero()))
+        await p.waitForFunction(()=>reveals.length===2)
+        assert.ok(await p.evaluate(()=>reveals[1].y===55&&!game.lockedHero()))
         await p.keyboard.press('g')
         assert.ok(await p.evaluate(()=>!game.player.sprintUntil))
         await click()
@@ -193,7 +209,7 @@ async function run(){
         await p.keyboard.up('r')
       }
       assert.deepEqual(errors,[])
-      console.log(width,height,hasTouch?'Touch release and mouse/keyboard handoff':index===5?'Ying charge':'Click to cast, portraits and live settings','OK')
+      console.log(width,height,flat?'Canvas':'WebGL',hasTouch?'Touch release and mouse/keyboard handoff':index===5?'Ying charge':'Click to cast, portraits and live settings','OK')
       await p.close()
     }
   }finally{await browser.close()}

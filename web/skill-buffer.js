@@ -1,9 +1,13 @@
 import {recastMode} from './recast.js'
-import {indicatorSlot,shape,targetedLeap} from './aim.js'
+import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
 import {controlLock} from './control.js'
 import {sweepContact} from './lu-bu.js'
 import {contacts} from './lian-po.js'
 import {spinDuration} from './wuyan.js'
+import {excaliburContact} from './arthur-timing.js'
+import {slamContact} from './mech-timing.js'
+import {dashDuration} from './devara-motion.js'
+import {tenthsLeft,tickRate} from './match-clock.js'
 
 // Deadlines shared by point-blank staff strikes and travelling ones.
 // Queue the next skill through impact even after the staff dash has ended.
@@ -24,17 +28,41 @@ export function motionBlocksSkill(u,i,t){
 const skillWindow=.5
 const epsilon=1e-8
 
+// Stun, silence and a skill in progress can overlap. The last of their
+// deadlines governs when the queued input can be used.
+function releaseTime(u,i,t,lock){
+  let end=lock?Math.max(u.stun||0,u.silence||0):t
+  for(const at of [monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
+    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
+    u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
+    i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt])if(at>end)end=at
+  return end
+}
+
 // Reject long actions immediately. For short lunges, check the actual
 // motion object each tick, since collisions can end them early.
 function canFinish(u,i,t,until){
   const lock=controlLock(u,t,'skill')
-  if(lock==='Moonguard')return false
-  if(lock&&Math.max(u.stun||0,u.silence||0)>until+epsilon)return false
-  return ![monkeyLock(u),u.chargeDash?.end,u.sweepDash?.end,u.strike?.finish,u.dianMotion?.until,u.hammerDash?.end,u.tempestDash?.end,
-    u.quake?.end,u.oak?.release,u.shotReady,u.vault&&u.busy,u.rising>t?u.busy:u.rising,u.halberdSlash?.at,
-    u.halberd&&u.halberd.start+sweepContact,i!==0&&u.hurricane&&u.hurricane.start+spinDuration,
-    i!==0&&u.tremor&&u.tremor.start+contacts[2],i!==2&&u.star?.returnAt]
-    .some(end=>end>until+epsilon)
+  return lock!=='Moonguard'&&releaseTime(u,i,t,lock)<=until+epsilon
+}
+
+// Count to the first simulation tick that can release the skill. A
+// returning fan has no fixed arrival, and a walk uses its path estimate.
+export function skillWait(g){
+  const {input,player:u,time:t}=g,q=input.bufferedSkill
+  if(!q||!u.hp||q.life!==u.life||g.winner!=null||u.fan&&q.i===0)return
+  const lock=controlLock(u,t,'skill')
+  if(lock==='Moonguard')return
+  let end=releaseTime(u,q.i,t,lock)
+  if(u.excalibur)end=Math.max(end,u.excalibur.start+excaliburContact)
+  if(u.mechJump)end=Math.max(end,u.mechJump.start+slamContact)
+  if(u.lightningDash)end=Math.max(end,u.lightningDash.at+dashDuration)
+  if(u.star?.returning)end=Math.max(end,u.star.returnAt)
+  const ticks=Math.ceil((end-t-epsilon)*tickRate)
+  if(!(ticks>0)||t+ticks/tickRate>q.until+epsilon)return
+  const elapsed=Math.max(0,Math.round((t-(q.until-skillWindow))*tickRate))
+  return {wait:tenthsLeft(ticks/tickRate,0)+'s',reason:lock||'Recovering',
+    fraction:elapsed/(elapsed+ticks)}
 }
 
 function eligible(g,u,i,until,follow){
@@ -48,6 +76,7 @@ function eligible(g,u,i,until,follow){
 // or cooling skill must not fire just because it becomes ready later.
 export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.input.move){
   const u=g.player,t=g.time,input=g.input
+  g.pursuitHint=null
   input.bufferedSkill=input.bufferedAttack=null
   if(input.order?.skill!=null)input.order=null
   const blocked=motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')
@@ -72,23 +101,52 @@ export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.in
   return true
 }
 
-export function advanceSkill(g){
+function rejectSkill(g,reason){
+  g.input.bufferedSkill=null
+  if(reason)g.targetLost('Cast canceled',reason)
+}
+
+// Never explain an unseen target's current location, state or new life.
+function lostMark(g,target,life,reach=Infinity){
+  if(target.life!==life||!g.canFocus(target))return 'Target lost'
+  if(!g.lockable(target)||Math.hypot(target.x-g.player.x,target.y-g.player.y)>reach)return 'Out of range'
+  return target.invulnerable>g.time?'Target immune':'Target lost'
+}
+
+// Also run after movement. A single frame outside the strip or fan
+// invalidates the mark, even if the target returns before recovery.
+export function checkSkillRequest(g){
   const input=g.input,q=input.bufferedSkill
   if(!q)return
-  const u=g.player,t=g.time,{i,portrait,until}=q
-  if(t>until+epsilon||u.life!==q.life||input.lock!==q.lock||
-    q.selection&&(q.selection.target.life!==q.selection.life||!g.lockable(q.selection.target))||
-    portrait&&(portrait.life!==q.portraitLife||!g.portraitVisible(portrait))||
-    q.follow!==recastMode(u,i,t)||!eligible(g,u,i,until,q.follow)){
-    input.bufferedSkill=null
-    return
+  const u=g.player,t=g.time,{i,portrait,until,lock,selection}=q
+  if(t>until+epsilon||u.life!==q.life||
+    q.follow!==recastMode(u,i,t)||!eligible(g,u,i,until,q.follow))return rejectSkill(g)
+  // A hit or callback may have invalidated the lock earlier in this step.
+  // Letting resolveCast drop it would let smart aim pick another enemy.
+  const change=skillLockChange(g,q)
+  if(change==='changed')return rejectSkill(g)
+  if(change==='lost')return rejectSkill(g,lostMark(g,lock.target,lock.life))
+  if(change==='unrelated'){
+    if(input.lock)g.lockedTarget()
+    q.lock=null
   }
-  if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')){
-    // Leaving the strip, fan or leap reach cancels the mark even if the
-    // enemy returns before the stun ends. A precise approach is still valid.
-    if(q.selection&&g.resolveCast(u,i,q.aim,portrait,q.selection,q.move).error)input.bufferedSkill=null
-    return
+  if(portrait&&(portrait.life!==q.portraitLife||!g.portraitVisible(portrait)))
+    return rejectSkill(g,lostMark(g,portrait,q.portraitLife))
+  const direct=indicatorSlot(u.hero.id)===i||targetedLeap(u.hero.id,i)
+  const target=selection?.target||portrait||(lock?.target.hero&&lock.target)
+  if(selection||direct&&target){
+    const life=selection?selection.life:portrait?q.portraitLife:lock.life
+    if(target.life!==life||!g.lockable(target)||g.resolveCast(u,i,q.aim,portrait,selection,q.move).error)
+      return rejectSkill(g,lostMark(g,target,life,shape(u.hero,i).reach))
   }
+  return q
+}
+
+export function advanceSkill(g){
+  const q=checkSkillRequest(g)
+  if(!q)return
+  const {input,player:u,time:t}=g,{i,portrait}=q
+  if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill'))return
   // Consume before casting. Match.cast rechecks the original gesture
   // from the landing position before spending mana or approaching.
   input.bufferedSkill=null

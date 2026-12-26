@@ -24,6 +24,7 @@ import {formationRadius,blessingRadius,volleyWidth,volleyReach,scatterDread,scat
 import {moonslash,chase,starShape,cloudShape} from './ying-timing.js'
 import {hymnRadius,tuneRadius,noteDistance,noteBox} from './song-timing.js'
 import {paintIndicator} from './indicator-blend.js'
+import {directionTarget,skillIndicator} from './targeting.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
@@ -72,6 +73,43 @@ export const shape=(hero,i,key)=>i===3?common[key]:kits[hero.id][i]
 export const indicatorSlot=id=>id===109?1:id===174?2:undefined
 // Arthur and Dian Wei mark a victim with a ring instead of a strip or fan.
 export const targetedLeap=(id,i)=>i===2&&(id===166||id===129)
+
+// The player can mark a spell target independently of the saved attack
+// lock. Only passive loss of an unrelated lock leaves that cast intact.
+export function skillLockChange(g,q,hidden){
+  const {lock}=q,current=g.input.lock
+  if(current&&current!==lock)return 'changed'
+  if(lock&&(lock.target.life!==lock.life||!g.canLock(lock.target,lock.source,hidden))){
+    const marked=q.selection?.target??q.portrait
+    return marked&&marked!==lock.target?'unrelated':'lost'
+  }
+  if(current!==lock)return 'changed'
+}
+
+// Only a marked direct cast has a committed victim. Read the original
+// selection without reranking, touching the attack lock or spending mana.
+export function pendingSkillTarget(g,hidden){
+  const {player:u,input,time:t}=g,q=input.bufferedSkill,order=input.order
+  const slot=q?.i??order?.skill
+  if(slot==null||!u.hp||g.winner!=null||u.recall||u.teleport||q?.follow||
+     !u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot])return
+  const leap=targetedLeap(u.hero.id,slot)
+  if(!leap&&indicatorSlot(u.hero.id)!==slot)return
+  if(q&&(q.life!==u.life||t>q.until+1e-8))return
+  const target=q?q.selection?.target||q.portrait||(q.lock?.target.hero&&q.lock.target):order.target
+  const life=q?q.selection?.life??q.portraitLife??q.lock?.life:order.life
+  if(!target||target.life!==life||!g.lockable(target,hidden)||target.invulnerable>t)return
+  if(!q)return target
+  const change=skillLockChange(g,q,hidden)
+  if(change==='changed'||change==='lost')return
+  if(q.portrait&&!g.portraitVisible(q.portrait,hidden))return
+  const reach=shape(u.hero,slot).reach
+  if(q.selection&&!leap&&q.aim){
+    const indicator=skillIndicator(g.settings.skillIndicator,q.aim,reach)
+    return directionTarget(g,indicator,true,target)??undefined
+  }
+  if(Math.hypot(target.x-u.x,target.y-u.y)<=reach)return target
+}
 
 // Some circular indicators still accept an explicit target or a drag.
 // Keep those gestures available even with instant touch casting enabled.

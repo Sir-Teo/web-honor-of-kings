@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {disable} from '../web/rewards.js'
-import {requestSkill,pendingCast,cancelCastRequest} from '../web/skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest,skillWait} from '../web/skill-buffer.js'
 
 function setup(id=117){
   const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false})
@@ -15,6 +15,37 @@ function setup(id=117){
   return {g,u,input,e,step}
 }
 const forward={x:1,y:0}
+
+test('queue timing follows both control effects and clears on the actual release tick',()=>{
+  const {g,u,step}=setup()
+  Object.assign(u,{stun:.14,silence:.4})
+  assert.ok(requestSkill(g,1,forward))
+  assert.deepEqual(skillWait(g),{wait:'0.4s',reason:'Stunned',fraction:0})
+  step(6)
+  assert.deepEqual(skillWait(g),{wait:'0.2s',reason:'Silenced',fraction:.5})
+  step(5)
+  assert.equal(skillWait(g).wait,'0.1s')
+  assert.equal(u.cd[1],0)
+  step(1)
+  assert.ok(u.cd[1]>g.time)
+  assert.equal(skillWait(g),undefined)
+})
+
+test('a queue replacement restarts progress and a changing lock updates the release estimate',()=>{
+  const {g,u,input,step}=setup()
+  u.silence=.5
+  assert.ok(requestSkill(g,1,forward))
+  step(6)
+  assert.equal(skillWait(g).wait,'0.3s')
+  assert.ok(requestSkill(g,0,forward))
+  assert.equal(skillWait(g).fraction,0)
+  u.silence=.201
+  assert.equal(skillWait(g).wait,'0.1s')
+  assert.ok(cancelCastRequest(g,pendingCast(input)))
+  assert.equal(skillWait(g),undefined)
+  input.order={skill:1,target:g.heroes[5]}
+  assert.equal(skillWait(g),undefined)
+})
 
 test('a queued movement dash keeps the stick heading at release through a stop or reversal',()=>{
   for(const next of [0,1]){
@@ -56,8 +87,10 @@ test('Storm and Stress into Shock and Awe uses the landing position and original
   assert.ok(!input.bufferedSkill)
   assert.ok(requestSkill(g,1,aim))
   aim.y=-1;aim.distance=1
+  assert.deepEqual(skillWait(g),{wait:'0.3s',reason:'Recovering',fraction:0})
   assert.equal(input.bufferedSkill.i,1)
   step(7)
+  assert.equal(skillWait(g).wait,'0.1s')
   // Ordinary mana regeneration continues while dashing.
   assert.ok(u.mana>=mana)
   const regeneration=(u.mana-mana)/7
@@ -249,6 +282,100 @@ test('A portrait release follows the chosen hero, never redirects to a replaceme
   }
 })
 
+test('a lock lost on the release tick cannot redirect a queued skill or hit a new life',()=>{
+  for(const [id,slot] of [[109,1],[174,2],[166,2]])for(const cause of ['hidden','life','defeat']){
+    const {g,u,input,e,step}=setup(id)
+    Object.assign(e,{x:54,y:50})
+    Object.assign(g.heroes[6],{x:50,y:54})
+    assert.ok(g.lockHero(e))
+    const mana=u.mana
+    u.stun=.1
+    assert.ok(requestSkill(g,slot))
+    // Callbacks and projectile contacts run after the tick's first lock check.
+    g.later(e,.1,()=>{
+      if(cause==='hidden')e.hiddenUntil=1
+      if(cause==='life')e.life++
+      if(cause==='defeat')e.hp=0
+    })
+    step(3)
+    assert.equal(u.cd[slot],0,cause)
+    assert.equal(u.mana,mana,cause)
+    assert.equal(pendingCast(input),null)
+    assert.equal(g.pursuitHint?.text,'Target lost · Cast canceled')
+  }
+})
+
+test('a brief late loss of the marked target cancels before drawing, without leaking fog details',()=>{
+  for(const [cause,reason] of [
+    ['hidden','Target lost'],['immune','Target immune'],['range','Out of range'],['strip','Target lost']
+  ]){
+    const {g,u,input,e,step}=setup(109)
+    Object.assign(e,{x:54,y:50})
+    const mana=u.mana
+    u.stun=.15
+    assert.ok(requestSkill(g,1,{...forward,distance:4}))
+    g.bot=v=>{
+      if(v!==e)return
+      g.bot=()=>{}
+      if(cause==='hidden')Object.assign(e,{hiddenUntil:g.time+.02,invulnerable:g.time+.02})
+      if(cause==='immune')e.invulnerable=g.time+.02
+      if(cause==='range')Object.assign(e,{x:67,revealed:1})
+      if(cause==='strip')e.y=54
+      g.later(e,0,()=>Object.assign(e,{x:54,y:50}))
+    }
+    step(1)
+    assert.equal(pendingCast(input),null,cause)
+    assert.equal(g.pursuitHint?.text,reason+' · Cast canceled',cause)
+    step(5)
+    assert.equal(u.cd[1],0,cause)
+    assert.equal(u.mana,mana,cause)
+    assert.ok(requestSkill(g,1,{...forward,distance:4}))
+    assert.equal(g.pursuitHint,null)
+  }
+})
+
+test('a marked portrait or locked leap cannot leave reach briefly and reacquire',()=>{
+  for(const lock of [true,false]){
+    const {g,u,input,e,step}=setup(166)
+    Object.assign(e,{x:53,y:50,revealed:1})
+    if(lock)assert.ok(g.lockHero(e))
+    u.stun=.15
+    assert.ok(requestSkill(g,2,null,lock?null:e))
+    e.x=61
+    step(1)
+    assert.equal(pendingCast(input),null)
+    assert.equal(g.pursuitHint?.text,'Out of range · Cast canceled')
+    e.x=53
+    step(5)
+    assert.equal(u.cd[2],0)
+  }
+})
+
+test('late defeat or long control and deliberate changes cancel a skill quietly',()=>{
+  for(const cause of ['defeat','stun','unlock','replace']){
+    const {g,u,input,e,step}=setup(109)
+    Object.assign(e,{x:54,y:50})
+    const other=Object.assign(g.heroes[6],{x:52,y:50})
+    u.stun=.15
+    assert.ok(g.lockHero(e))
+    assert.ok(requestSkill(g,1))
+    g.bot=v=>{
+      if(v!==e)return
+      g.bot=()=>{}
+      if(cause==='defeat')g.hurt(e,u,100000)
+      if(cause==='stun')disable(g,e,u,1)
+      if(cause==='unlock')g.lockHero(null)
+      if(cause==='replace')g.lockHero(other)
+    }
+    step(1)
+    assert.equal(pendingCast(input),null,cause)
+    assert.ok(!g.pursuitHint,cause)
+    u.stun=0
+    step(6)
+    assert.equal(u.cd[1],0,cause)
+  }
+})
+
 test('Dian Wei can still cleanse immediately and Angela can stop her beam',()=>{
   {
     const {g,u,input}=setup(129)
@@ -298,6 +425,7 @@ test('Roaring Sun queues a free sweep on the return and starts at the landing on
   assert.ok(requestSkill(g,2,aim))
   aim.y=-1
   assert.ok(input.bufferedSkill.follow)
+  assert.equal(skillWait(g).wait,'0.2s')
   step(5)
   assert.equal(u.action,'Spell3_1')
   assert.equal(u.stacks,1)

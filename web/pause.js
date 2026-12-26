@@ -310,7 +310,7 @@ function guide(g,desktop){
   if(!g.practice)lines.push(['Objective walk','Choose Walk in Scoreboard → Objectives to travel without calling allies. After a team call, '+(desktop?'press End':'tap the teal Walk button')+' to follow the dotted path. The walk ends if the monster leaves or your team learns it was taken.'])
   if(!g.practice)lines.push(['Objective attack','At the final stop, '+(desktop?'press End when Hit appears':'tap Lock & hit')+' to lock the monster and attack once. '+(desktop?'Press End again':'Tap Unlock')+' to release it. A Smite tap favors this target in range.'])
   if(g.player.common==='smite')lines.push(['Smite timing',(g.settings.lastHitHints?'Watch for Smite now or a countdown near the monster. ':'')+'If your target is lost, release to save Smite or aim again to choose another target.'])
-  lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
+  lines.push(['Queued skill','A ready skill can wait up to 0.5s. The gold timer shows the estimated wait for movement or control effects to end. '+
     (desktop?'Right-click or press Esc to cancel.':'Tap Cancel to drop the queued skill without attacking or changing direction.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
     ['Active effects','Hold an icon and slide to inspect. Hold › for the next page. Lift to close.'])

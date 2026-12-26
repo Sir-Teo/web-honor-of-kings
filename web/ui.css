@@ -1153,7 +1153,9 @@ dialog:has(.gallery){
 .respawning #watchKeys{display:block;position:absolute;left:1.2em;top:50%;transform:translateY(-50%);visibility:visible;white-space:nowrap}
 .keyModes{display:inline-grid;vertical-align:top}
 .keyModes>span{grid-area:1/1}
-#keys:not(.casting) .keyModes>span:last-child,#keys.casting .keyModes>span:first-child{visibility:hidden}
+#keys:is(.casting,.queued) .keyModes>span:first-child,
+#keys:not(.casting) .keyModes>span:nth-child(2),
+#keys:is(.casting,:not(.queued)) .keyModes>span:last-child{visibility:hidden}
 @media(max-width:840px){.desktop #keys{display:none}}
 @media(max-width:600px){.desktop #vitals{display:none}.desktop #dock{--key:min(9.4vw,50px);font-size:max(9px,calc(.22 * var(--key)))}}
 .desktop #dock .spell.letter small,#castHint{display:none}
@@ -3877,6 +3879,21 @@ button.ally::before,.teamPairs button[data-side]::before{
 .battle #dock .spell[data-queued] img{opacity:.42}
 .battle #dock .spell[data-queued] :is(.skillUpgrade,.skillLabel){display:none}
 .battle #dock .spell[data-queued] span{color:#ffefbf;font-size:clamp(9px,.78em,14px);text-shadow:0 1px 3px #021329}
+.battle #dock .spell[data-queued]>span[data-queue-wait]{
+  display:block;line-height:1.1;font-weight:600;color:#fff5cc;text-shadow:0 1px 2px #000,0 0 4px #020b1c
+}
+.battle #dock .spell[data-queued]>span[data-queue-wait]::after{
+  content:attr(data-queue-wait);display:block;color:#ffdf82;font:bold 1.1em/1.15 HoK,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+.battle #dock .spell[data-queued]:has(>span[data-queue-wait]){
+  outline-color:#e4aa4759;background:#04172c
+}
+.battle #dock .spell[data-queued]:has(>span[data-queue-wait])::after{
+  content:'';position:absolute;inset:-3px;pointer-events:none;border-radius:50%;
+  background:conic-gradient(#ffe293 var(--queue-turn),#825e2c 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px))
+}
 .teamPairs i{position:relative;flex:none}
 .teamPairs i img{display:block}
 .teamPairs i::after{content:'';position:absolute;right:-.22em;bottom:-.18em;width:1.4em;aspect-ratio:1;background:#07192e var(--spell) center/contain no-repeat;border:1px solid #eed6a4;border-radius:50%;pointer-events:none}

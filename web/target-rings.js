@@ -1,4 +1,5 @@
 import {canSweep,swingPreview} from './swing-preview.js'
+import {pendingSkillTarget} from './aim.js'
 import {sunpoolActive} from './daybreak.js'
 import {sunpoolPreview} from './sunpool-preview.js'
 import {effectPool} from './effect-pool.js'
@@ -52,6 +53,14 @@ function primaryMarker(game,lock,impact,recent,committed,hidden,queued){
 
 export function targetMarker(game,lock,impact,hidden){
   const {player:u,input,time}=game
+  // A released direct skill owns the same ring from queue to approach.
+  // Leave the ordinary attack lock intact and skip basic splash previews.
+  if((input.bufferedSkill||input.order?.skill!=null)&&!impact&&!input.movePreview&&
+     !input.precision&&!input.aiming&&!input.preview&&!input.cancel&&!game.replay&&!game.botPlayer){
+    const target=pendingSkillTarget(game,hidden)
+    if(target)return {target,mode:'precise',style:targetStyle(target),skill:input.bufferedSkill?.i??input.order.skill}
+    if(input.order?.skill!=null)return
+  }
   const strike=u.lastStrike
   const active=strike&&striking(u,time)
   const recent=strike&&(active||strike.until>time)&&strike.life===strike.target.life&&
