@@ -495,7 +495,7 @@ Choose **Settings → Layout → Camera movement** in the lobby or pause menu. T
 
 In **Settings → Skills**, enable **Follow skill aim** to look farther along a long shot. The camera responds to touch aim on the same frame as the indicator. Short placements already in view keep your chosen camera shift. Casting or cancelling returns to that shift. A manual view takes priority.
 
-On desktop, use the middle mouse button or **Alt + left drag**. Click **Follow** beside the minimap or press backquote to toggle **Free** mode. Free mode keeps the view where you drag or click the minimap. Pan with arrow keys or move the mouse to a screen edge. Hold a teammate shortcut to peek, then release to return. **Home**, death or switching to touch restores Follow mode.
+On desktop, use the middle mouse button or **Alt + left drag**. Click **Follow** beside the minimap or press backquote to toggle **Free** mode. Free mode keeps the view where you drag or click the minimap. Pan with arrow keys or move the mouse to a screen edge. Hold a teammate shortcut to peek, then release to return. An ongoing right drag or beam keeps its heading in Follow and its ground target in Free. Move the mouse to adjust either one. A new click still targets the field you see. **Home**, death or switching to touch restores Follow mode.
 
 The APK’s `Form_Battle_Part_CameraMove` supplies the 349 × 260 input region, 145-unit wheel, 49-unit thumb and 47/50 response and travel radii. The camera button uses a 48-unit icon and a 180-unit backdrop. Its touch area expands on small screens. The lobby and pause menu ask for confirmation before switching between Wheel and incompatible options, as described by the APK’s English messages.
 

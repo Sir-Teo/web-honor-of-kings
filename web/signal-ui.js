@@ -153,6 +153,11 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       else close()
     }
   }
+  // Steering can advance several ticks between the last paint and lift.
+  // A local call must mark the hero and start its cooldown at release.
+  function releaseCall(e,type,point=g.player){
+    if(beforeCommand(e))send(type,point)
+  }
   // A second thumb can aim a call without releasing the stick. Keep pointer
   // capture on the original button and leave the other controls live.
   const direct=root.querySelector('#directSignals'),target=root.querySelector('#pingTarget')
@@ -231,12 +236,14 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   }
   pings.forEach((button,i)=>{
     button.onpointerdown=e=>{
-      if(e.button!==0||e.pointerType==='mouse'||press||finger||!panel.hidden||signalCooling(g))return
+      if(e.button!==0||e.pointerType==='mouse'||press||finger||!panel.hidden)return
+      if(!beforeCommand(e)||signalCooling(g))return
+      direct.classList.remove('cooling')
       press={id:e.pointerId,x:e.clientX,y:e.clientY,button,name:pages[page][i][1]}
       button.setPointerCapture(e.pointerId)
       button.classList.add('aimingCall')
     }
-    button.onclick=e=>{if(!e.detail&&!press)send(button.dataset.ping,g.player)}
+    button.onclick=e=>{if(!e.detail&&!press)releaseCall(e,button.dataset.ping)}
   })
   // A saved touch layout has priority. Preserve the position of the other
   // calls so that a moving or temporarily hidden button never reorders them.
@@ -318,7 +325,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       const point=trackDirect(e)
       if(press.swap)setPage(1-page)
       resetDirect()
-      if(point)send(button.dataset.ping,point)
+      if(point)releaseCall(e,button.dataset.ping,point)
       return
     }
     if(finger?.id!==e.pointerId)return
@@ -326,7 +333,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     trackQuick(e)
     const {aim,command}=finger,tap=!finger.dragged&&e.timeStamp<finger.holdAt
     resetQuick()
-    if(command)send(command,g.player)
+    if(command)releaseCall(e,command)
     else if(aim)releaseAim(e,aim)
     else if(tap)toggle()
   }
@@ -397,10 +404,10 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     else if(press?.id===e.pointerId)trackDirect(e)
   },{capture:true,signal})
   root.addEventListener('pointerleave',()=>pointer=null,{signal})
-  function key(k,shift=false){
+  function key(k,e){
     if(k==='escape'&&press){resetDirect();return true}
     if(k==='m'){toggle();return true}
-    const command=(shift&&reports.find(c=>c[2]==='shift+'+k))||commands.find(c=>c[2]===k)
+    const command=(e.shiftKey&&reports.find(c=>c[2]==='shift+'+k))||commands.find(c=>c[2]===k)
     if(!panel.hidden){
       if(routeOrder(g)?.goal&&(k==='x'||g.player.hp&&['w','a','s','d'].includes(k))){
         close()
@@ -419,7 +426,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       const offset=view.aim(...pointer)
       point={x:g.player.x+offset.x,y:g.player.y+offset.y}
     }
-    send(command[0],point||g.player)
+    releaseCall(e,command[0],point||g.player)
     return true
   }
   return {draw,syncMap,close,key,fit,pin,get open(){return !panel.hidden||!target.hidden}}

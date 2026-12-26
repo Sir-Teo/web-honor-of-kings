@@ -117,7 +117,7 @@ function chatBounds(box,blocks,rows=7){
   return best
 }
 
-export function battleChat(layer,g,close,extend){
+export function battleChat(layer,g,close,extend,bindCommand,beforeSend){
   layer.insertAdjacentHTML('beforeend',`<section class="battleChat" aria-label="Team chat" hidden>
     <div class="radioList" role="group" aria-label="Quick chat"></div>
     <div class="radioObjectives" role="group" aria-label="Objective calls" hidden></div>
@@ -131,11 +131,31 @@ export function battleChat(layer,g,close,extend){
   </section>`)
   const panel=layer.querySelector('.battleChat'),list=panel.querySelector('.radioList'),history=panel.querySelector('.radioHistory')
   const objectives=panel.querySelector('.radioObjectives')
-  let choices=[],calls=[],last
-  function drawHistory(){
-    history.replaceChildren()
-    if(!g.teamMessages?.length)history.textContent='No messages yet'
-    for(const entry of g.teamMessages||[]){
+  const clock=panel.querySelector('[data-radio-tab=history]')
+  const latest=()=>history.scrollHeight-history.scrollTop-history.clientHeight<=2
+  let choices=[],calls=[],last,unread=0
+  function markUnread(count){
+    if(unread===count)return
+    unread=count
+    if(count)clock.dataset.new=count
+    else delete clock.dataset.new
+    clock.setAttribute('aria-label',count?'Team history · '+count+' new · Jump to latest':'Team history')
+  }
+  history.onscroll=()=>{if(!history.hidden&&latest())markUnread(0)}
+  function drawHistory(jump=false){
+    const log=g.teamMessages||[]
+    const start=log.indexOf(last)+1
+    const follow=jump||!start||latest()
+    // Keep the same message at the same height when the oldest entries
+    // fall off the 60-message log. Only announce newly appended rows.
+    let top=history.scrollTop
+    if(!start)history.replaceChildren()
+    else while(history.childElementCount>start){
+      top-=history.firstChild.getBoundingClientRect().height
+      history.firstChild.remove()
+    }
+    if(!log.length)history.textContent='No messages yet'
+    for(const entry of log.slice(start)){
       const item=document.createElement('div')
       const stamp=document.createElement('small')
       const time=[Math.floor(entry.at/60),Math.floor(entry.at%60)].map(v=>String(v).padStart(2,'0')).join(':')
@@ -146,29 +166,38 @@ export function battleChat(layer,g,close,extend){
       item.append(icon,stamp,entry.text)
       history.append(item)
     }
-    last=g.teamMessages?.at(-1)
-    history.scrollTop=history.scrollHeight
+    last=log.at(-1)
+    history.scrollTop=follow?history.scrollHeight:Math.max(0,top)
+    markUnread(follow?0:Math.min(log.length,unread+log.length-start))
   }
-  function tab(name){
+  function tab(name,rows){
     extend()
     history.hidden=name!=='history'
     list.hidden=name!=='orders'
     objectives.hidden=name!=='objectives'
-    if(!objectives.hidden){
+    if(!list.hidden){
+      choices=rows??quickOrders(g)
+      drawOrders(list,choices)
+      update()
+    }else if(!objectives.hidden){
       calls=[]
       objectives.innerHTML='<p></p>'
       update()
     }
     for(const b of panel.querySelectorAll('[data-radio-tab]'))b.setAttribute('aria-pressed',b.dataset.radioTab===name)
-    if(!history.hidden)drawHistory()
+    if(!history.hidden)drawHistory(true)
+    else markUnread(0)
   }
-  for(const b of panel.querySelectorAll('[data-radio-tab]'))b.onclick=()=>tab(b.dataset.radioTab)
-  panel.querySelector('.radioClose').onclick=close
+  function switchTab(name,e){
+    if(!panel.hidden&&beforeSend(e))tab(name)
+  }
+  for(const b of panel.querySelectorAll('[data-radio-tab]'))bindCommand(b,e=>switchTab(b.dataset.radioTab,e))
+  bindCommand(panel.querySelector('.radioClose'),close)
   panel.onpointerdown=extend
   panel.onwheel=extend
   panel.ontouchmove=extend
-  function choose(choice){
-    if(issueOrder(g,choice))close()
+  function choose(choice,e){
+    if(choice&&!panel.hidden&&beforeSend(e)&&issueOrder(g,choice))close()
   }
   function update(){
     if(panel.hidden)return
@@ -178,7 +207,12 @@ export function battleChat(layer,g,close,extend){
     }
     const cooling=signalCooling(g)
     if(!list.hidden){
-      for(const [i,choice] of choices.entries())list.children[i].disabled=cooling||!availableOrder(g,choice)
+      // A second warning at the same tower or renewed vision of a wave
+      // needs a fresh selection. A signal cooldown alone never expires it.
+      for(const [i,choice] of choices.entries()){
+        if(!availableOrder(g,choice))choice.expired=true
+        list.children[i].disabled=cooling||!!choice.expired
+      }
       return
     }
     if(!calls.length){
@@ -205,18 +239,16 @@ export function battleChat(layer,g,close,extend){
     }
   }
   function show(blocks){
-    choices=quickOrders(g)
+    const rows=quickOrders(g)
     const box=layer.getBoundingClientRect(),cx=box.left+box.width/2,cy=box.top+box.height/2
     const around=radius=>chatBounds(box,[...blocks,{
       left:cx-radius,right:cx+radius,top:cy-radius-15,bottom:cy+radius
-    }],choices.length)
-    const rect=around(39)||around(14)||chatBounds(box,blocks,choices.length)
+    }],rows.length)
+    const rect=around(39)||around(14)||chatBounds(box,blocks,rows.length)
     if(!rect)return
     Object.assign(panel.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'})
     panel.hidden=false
-    drawOrders(list,choices)
-    tab('orders')
-    update()
+    tab('orders',rows)
   }
   function drawOrders(host,items){
     host.replaceChildren()
@@ -237,15 +269,24 @@ export function battleChat(layer,g,close,extend){
         img.src=choice.type==='holdWave'?waveIcon(choice.target):'assets/signal-'+(choice.icon||choice.type)+'.png'
         b.append(img,choice.text,key)
       }
-      b.onclick=()=>{if(!host.hidden&&host.contains(b))choose(choice)}
+      bindCommand(b,(e,enabled)=>{
+        if(enabled&&!host.hidden&&host.contains(b))choose(choice,e)
+      },()=>!b.disabled)
       host.append(b)
     }
     host.scrollTop=0
   }
-  function key(k,repeat){
+  function key(k,e){
     if(panel.hidden)return false
+    const {repeat}=e
     if(k==='arrowleft'||k==='arrowright'||k==='arrowup'){
-      if(!repeat)tab(k==='arrowright'?'history':k==='arrowup'?'objectives':'orders')
+      if(!repeat)switchTab(k==='arrowright'?'history':k==='arrowup'?'objectives':'orders',e)
+      return true
+    }
+    if(!history.hidden&&(k==='home'||k==='end')){
+      extend()
+      history.scrollTop=k==='home'?0:history.scrollHeight
+      if(k==='end')markUnread(0)
       return true
     }
     if(k==='pageup'||k==='pagedown'){
@@ -255,7 +296,7 @@ export function battleChat(layer,g,close,extend){
       return true
     }
     if(!/^[0-9]$/.test(k))return false
-    if(!repeat&&history.hidden)choose((list.hidden?calls:choices)[(+k+9)%10])
+    if(!repeat&&history.hidden)choose((list.hidden?calls:choices)[(+k+9)%10],e)
     return true
   }
   function hide(){

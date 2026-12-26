@@ -2322,7 +2322,9 @@ export class Match{
       u.camp=null
       if(defense&&recallToDefend(this,u))return
       if(call?.type==='retreat'||call?.type==='caution'){
-        this.walkTo(u,home(u.team),dt)
+        // A responder behind the enemy tower needs the same safe bends
+        // as a wounded ally, even if the tower hasn't fired yet.
+        this.walkTo(u,retreatPoint(this,u,home(u.team)),dt,true)
         return
       }
     }else if(helpFirstBuff(this,u,dt))return
@@ -2413,7 +2415,9 @@ export class Match{
     const plan=laning&&lanePlan(this,u,v)
     if(plan)v=plan.target
     let holdLine=false
-    if((!call||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
+    // A location call can pick up a defender after the team arrives.
+    // Check for tower aggro before engaging, just as for a named target.
+    if((!call||v||call.objective||call.heroTarget||call.waveTarget)&&(!u.camp||invader)){
       const order=siege(this,u,v)
       if(order==='leave'){
         u.steering=null
@@ -2473,7 +2477,8 @@ export class Match{
     if(trip&&!v){this.steer(u,trip.goal,dt,true);return}
     if(call&&!v){
       if(defense&&guardWave(this,u,defense.objective,dt))return
-      if(dist(u,call)>2.5)this.steer(u,call,dt)
+      // Empty markers must respect the firing rings just like a chase.
+      if(dist(u,call)>2.5)this.steer(u,call,dt,true)
       return
     }
     if(holding&&!v)return

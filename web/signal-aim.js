@@ -5,19 +5,20 @@ import {mapSignal,signalChoices} from './signals.js'
 // before showing a name or issuing an order. Tiny finger jitter is a hold.
 export function signalAim(g,type,point,previous,width){
   if(!point)return
-  if(type!=='auto'){
+  const field=type==='field'
+  if(!field&&type!=='auto'){
     const call={type,label:signalChoices.find(c=>c[0]===type)[1]}
     return {type,point,read:()=>call}
   }
   if(previous?.type===type&&Math.hypot(point.x-previous.point.x,point.y-previous.point.y)*width/100<2)
     return previous
-  const first=mapSignal(g,point)
+  const first=mapSignal(g,point,field)
   const target=first.heroTarget||first.objective||first.waveTarget
   const life=target?.life
   let changed=false
-  return {type,point,read(){
+  return {type,point,read(current=point){
     if(changed)return
-    const call=mapSignal(g,point)
+    const call=mapSignal(g,current,field)
     if(call.type===first.type&&call.heroTarget===first.heroTarget&&call.waveTarget===first.waveTarget&&
       call.objective===first.objective&&target?.life===life&&call.pit?.at===first.pit?.at&&
       call.locked===first.locked&&call.brushWarning===first.brushWarning)return call

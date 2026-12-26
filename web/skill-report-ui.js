@@ -1,5 +1,6 @@
 import {skillReport,shareSkill} from './skill-report.js'
-import {mapSignal,sendSignal,signalCooling} from './signals.js'
+import {sendSignal,signalCooling} from './signals.js'
+import {signalAim} from './signal-aim.js'
 import {recentCast,reportCast,reportIcon} from './score-signals.js'
 import {recentScout,reportScout} from './scout-reports.js'
 import {art} from './heroes.js'
@@ -7,7 +8,7 @@ import {battleChat} from './battle-chat.js'
 
 // Button_Chat in the battle form. Keep pointer capture on the reporting
 // control, including when a second finger is already moving the stick.
-export function skillReports(root,g,view,signal,allowed,bindCommand){
+export function skillReports(root,g,view,signal,allowed,bindCommand,beforeAction){
   if(g.practice)return
   const controls=root.querySelector('#battleControls')
   controls.insertAdjacentHTML('beforeend',`
@@ -24,13 +25,13 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
   const hint=layer.querySelector('.shareHint'),line=layer.querySelector('.shareLine')
   const cast=controls.querySelector('#castReport')
   let shown
-  function shareCast(observed){
-    if(cast.hidden||cast.style.visibility!=='visible'||!layer.hidden||!available())return
+  function shareCast(observed,e){
+    if(cast.hidden||cast.style.visibility!=='visible'||!layer.hidden||!beforeAction(e)||!available())return
     if(observed?.scouting?reportScout(g,observed):reportCast(g,observed))updateCast()
   }
   // Like a skill upgrade or quick purchase, resolve the exact offer at
   // first contact, even when a second enemy casts before the lift.
-  bindCommand(cast,(_,observed)=>shareCast(observed),()=>shown)
+  bindCommand(cast,(e,observed)=>shareCast(observed,e),()=>shown)
   function updateCast(){
     const next=layer.hidden&&allowed()?recentCast(g)??recentScout(g):null
     if(!next){
@@ -65,10 +66,10 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
     layer.append(mark)
     targets.set(key,{source,mark})
     mark.onpointerdown=e=>start(e,key)
-    mark.onclick=e=>{if(!e.detail)send(key)}
+    mark.onclick=e=>{if(!e.detail&&beforeAction(e))send(key)}
   }
   let press,aim,until,reportedControl
-  const chat=battleChat(layer,g,close,()=>{until=g.time+5})
+  const chat=battleChat(layer,g,close,()=>{until=g.time+5},bindCommand,e=>beforeAction(e)&&available())
   function showChat(){
     const blocks=[...targets.values()].filter(t=>!t.mark.hidden).map(t=>t.rect)
     for(const el of root.querySelectorAll('#shareSkill,#stick,#mini,#pause,.positioned:not(.upgrade),.desktop #portraits button')){
@@ -100,8 +101,9 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
   }
   function preview(){
     const report=aim&&skillReport(g,aim)
-    if(press?.moved&&!aim)press.location=location(press.lastX,press.lastY)
+    if(press?.moved)press.location=aim?null:location(press.lastX,press.lastY)
     const changed=changedGear(aim,report)
+    hint.classList.toggle('changed',!!(changed||press?.location?.expired))
     const text=changed?'Build changed · Release to cancel':report?report.name+' · '+report.state:press?.location?.label||
       (press?.moved?'Release here to cancel':root.classList.contains('desktop')?'Skill key · B for gear · Tab for team gold':'Choose a skill, shop or score')
     if(hint.textContent!==text)hint.textContent=text
@@ -133,7 +135,14 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
   function location(x,y){
     const el=document.elementFromPoint(x,y)
     const field=el?.id==='overlay'
-    if(!field&&el?.id!=='mini')return
+    const type=field?'field':'auto'
+    const old=press.location
+    // Compare screen contacts. A moving camera or target can change the
+    // projected world point while the player holds their finger still.
+    const held=old&&Math.hypot(old.x-x,old.y-y)<2
+    const cancel=()=>held?{x:old.x,y:old.y,expired:true,label:'Target changed · Slide to aim again'}:null
+    if(held&&old.expired)return old
+    if(!field&&el?.id!=='mini'||held&&old.type!==type)return cancel()
     let point
     if(field){
       const enemy=view.pickEnemy(x,y)
@@ -142,13 +151,20 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
       const r=el.getBoundingClientRect()
       point={x:100*(x-r.left)/r.width,y:100*(y-r.top)/r.height}
     }
-    if(point.x<0||point.x>100||point.y<0||point.y>100)return
-    const call=mapSignal(g,point,field)
-    if(field&&call.type==='caution'&&!call.brushWarning)return
-    return {point,type:field?'field':'auto',label:signalCooling(g)?'Signal cooling down':call.label}
+    if(point.x<0||point.x>100||point.y<0||point.y>100)return cancel()
+    const mark=held?old:{x,y,type,aim:signalAim(g,type,point)}
+    const call=mark.aim.read(point)
+    if(!call)return cancel()
+    const empty=field&&call.type==='caution'&&!call.brushWarning
+    mark.point=empty?null:point
+    mark.label=empty?null:signalCooling(g)?'Signal cooling down':call.label
+    return mark
+  }
+  function ready(e){
+    return allowed()&&beforeAction(e)&&available()
   }
   function start(e,key){
-    if(e.button!==0||press||!available())return
+    if(e.button!==0||press||!ready(e))return
     e.preventDefault()
     const armed=!layer.hidden
     if(!armed)open(true)
@@ -188,7 +204,13 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
     preview()
   }
   button.onpointerdown=e=>start(e)
-  button.onclick=e=>{if(!e.detail)layer.hidden?open():close()}
+  function toggle(e){
+    if(!layer.hidden)close()
+    else if(ready(e))open()
+    else return false
+    return true
+  }
+  button.onclick=e=>{if(!e.detail)toggle(e)}
   for(const el of [button,layer]){
     el.onpointermove=track
     el.onlostpointercapture=el.onpointercancel=e=>{if(press?.id===e.pointerId)close()}
@@ -198,10 +220,14 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
   root.addEventListener('pointerup',e=>{
     if(press?.id!==e.pointerId)return
     if(!button.contains(e.target)&&!layer.contains(e.target))e.stopPropagation()
+    if(!beforeAction(e)||!available())return close()
     track(e)
     reportedControl=targets.get(aim)?.source
     if(aim)send(aim)
-    else if(press.location){
+    else if(press.location?.expired){
+      g.notice('Target changed · Signal canceled')
+      close()
+    }else if(press.location?.point){
       const {type,point}=press.location
       if(available()&&sendSignal(g,type,point))g.shareReady=g.time+1
       close()
@@ -224,21 +250,18 @@ export function skillReports(root,g,view,signal,allowed,bindCommand){
     if(layer.hidden||layer.contains(e.target)||button.contains(e.target)||e.target.closest('#stick'))return
     close()
   },{signal,capture:true})
-  function key(k,repeat,shift){
-    if(k==='enter'&&shift&&layer.hidden){
-      if(!repeat)shareCast(shown)
+  function key(k,e){
+    const {repeat,shiftKey}=e
+    if(k==='enter'&&shiftKey&&layer.hidden){
+      if(!repeat)shareCast(shown,e)
       return true
     }
-    if(k==='enter'){
-      if(layer.hidden&&!available())return false
-      if(!repeat)layer.hidden?open():close()
-      return true
-    }
+    if(k==='enter')return repeat?!layer.hidden||available():toggle(e)
     if(layer.hidden)return false
     if(k==='escape'){close();return true}
-    if(!press&&chat.key(k,repeat))return true
+    if(!press&&chat.key(k,e))return true
     if(!targets.has(k))return false
-    if(!repeat&&!press)send(k)
+    if(!repeat&&!press&&beforeAction(e))send(k)
     return true
   }
   // Do not steal taps from a custom skill, stick or attack target. The

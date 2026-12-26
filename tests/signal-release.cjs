@@ -1,0 +1,98 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
+
+async function check(browser,width,height){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  // Deliver real touch samples between paints, with a moving player.
+  await page.route('**/battle.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+      if(!window.advance){
+        ${require('./virtual-input.cjs')}
+        window.game=g
+        g.bot=g.defend=()=>{}
+        g.wave=Infinity
+        g.time=120
+        g.settings.autoAttack=false
+        Object.assign(p,{x:50,y:50})
+        window.advance=n=>frame(last+n*1000/30)
+      }`)
+    await route.fulfill({response,body})
+  })
+  await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  await page.tap('#play')
+  await page.tap('.confirm button')
+  await page.waitForFunction(()=>!!window.advance)
+  const send=await sendTouch(page)
+  const center=async (selector,id=2)=>{
+    const b=await page.locator(selector).boundingBox()
+    return {id,x:b.x+b.width/2,y:b.y+b.height/2}
+  }
+  const at=n=>page.evaluate(n=>window.at=n,n)
+  const draw=ticks=>page.evaluate(ticks=>{
+    while(ticks>6){advance(6);ticks-=6}
+    advance(ticks)
+    window.at=0
+    return Math.round(game.time*30)
+  },ticks)
+  const local=async(type,tick)=>{
+    const result=await page.evaluate(()=>{
+      const {call,player,input}=game
+      return [call?.type,Math.round(call?.at*30),!!call?.local,call?.x===player.x&&call?.y===player.y,input.move.x>.9]
+    })
+    assert.deepEqual(result,[type,tick,true,true,true])
+  }
+  const initial=await draw(2)
+  const stick=await center('#stick',1),thumb={...stick,x:stick.x+32}
+  const gather=await center('[data-ping=gather]'),retreat=await center('[data-ping=retreat]')
+  await send('touchStart',stick)
+  await send('touchMove',thumb)
+  await at(1.5)
+  await send('touchStart',thumb,gather)
+  await at(6.5)
+  await send('touchEnd',gather)
+  await local('gather',initial+6)
+  assert.ok(await page.evaluate(()=>game.call.x>50.5))
+
+  // Two ticks left on the one-second cooldown. A press made too early
+  // stays inert even if released late. A fresh press needs no new draw.
+  const last=await draw(34)
+  assert.equal(last,initial+34)
+  await at(.5)
+  await send('touchStart',thumb,retreat)
+  await at(2.5)
+  await send('touchEnd',retreat)
+  assert.equal(await page.evaluate(()=>game.call.type),'gather')
+  await at(3.5)
+  await send('touchStart',thumb,retreat)
+  await at(5.5)
+  await send('touchEnd',retreat)
+  await local('retreat',last+5)
+
+  // A command from the + strip also marks the player at lift.
+  const ready=await draw(36)
+  const plus=await center('#expandMap')
+  await send('touchStart',thumb,plus)
+  await send('touchMove',thumb,{...plus,x:plus.x+20})
+  await page.waitForSelector('#quickSignals')
+  const caution=await center('[data-quick=caution]')
+  await send('touchMove',thumb,caution)
+  await at(4.5)
+  await send('touchEnd',caution)
+  await local('caution',ready+4)
+  await send('touchEnd')
+  assert.deepEqual(errors,[])
+  console.log(width,height,'direct call position, cooldown and + command while steering passed')
+  await page.close()
+}
+async function run(){
+  const browser=await launchChrome({canvas:true})
+  try{
+    await check(browser,740,320)
+    await check(browser,320,568)
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

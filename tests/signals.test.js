@@ -118,6 +118,68 @@ test('Assemble moves an ally, retreat reverses movement and low health overrides
   assert.ok(dist(a,base)<before)
 })
 
+function towerResponse(type,gap){
+  const g=new Match(heroes[0]),u=g.heroes[3]
+  const d=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  const back=type==='retreat'||type==='caution'
+  g.time=90
+  g.wave=Infinity
+  g.bot=(h,dt)=>{if(h===u)Match.prototype.bot.call(g,h,dt)}
+  Object.assign(u,{x:d.x+(back?1:-1)*(d.range+gap),y:d.y,lastFight:g.time,
+    gold:0,cd:[500,500,500],commonReady:500,next:g.time+1})
+  // Starting inside the ring, there is enough time to exit before
+  // the next shot. A second trip into the ring would be punished.
+  if(gap<0)d.next=g.time+.8
+  const goal=back?g.bases[0]:{x:d.x+6,y:d.y}
+  assert.ok(sendSignal(g,type,back?u:goal))
+  assert.ok(activeCall(g,u))
+  const start=dist(u,goal),hp=u.hp
+  for(let i=0;i<55;i++){
+    g.tick(1/30)
+    if(i>=10||gap>0)assert.ok(dist(u,d)>d.range,type)
+  }
+  assert.equal(u.hp,hp)
+  return {g,u,d,progress:start-dist(u,goal)}
+}
+
+test('Attack and Assemble on empty ground wait outside enemy fire until minions provide cover',()=>{
+  for(const type of ['attack','gather'])for(const gap of [1,-.5]){
+    const {g,u,d,progress}=towerResponse(type,gap)
+    if(gap>0)assert.ok(progress>0)
+    const minion=g.add(0,'minion',{x:d.x-3,y:d.y},8000,10,2)
+    for(let i=0;i<14;i++)g.tick(1/30)
+    assert.ok(d.focus===minion)
+    assert.ok(dist(u,d)<d.range)
+  }
+})
+
+test('Attack and Assemble at a defender keep minion cover when the tower is a safe target',()=>{
+  for(const type of ['attack','gather']){
+    const g=new Match(heroes[0]),u=g.heroes[1],enemy=g.heroes[5]
+    const d=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+    g.time=90
+    g.wave=Infinity
+    g.bot=(h,dt)=>{if(h===u)Match.prototype.bot.call(g,h,dt)}
+    Object.assign(u,{x:d.x-4.8,y:d.y,cd:[500,500,500],commonReady:500,gold:0,lastFight:g.time})
+    Object.assign(enemy,{x:d.x-4.5,y:d.y})
+    const minion=g.add(0,'minion',{x:d.x-2,y:d.y},8000,10,2)
+    Object.assign(d,{focus:minion,next:g.time+.6})
+    const hp=u.hp,health=d.hp
+    assert.ok(sendSignal(g,type,enemy))
+    assert.ok(signalTarget(g,u,activeCall(g,u))===enemy)
+    for(let i=0;i<45;i++)g.tick(1/30)
+    assert.equal(u.hp,hp)
+    assert.equal(enemy.hp,enemy.max)
+    assert.ok(d.focus===minion&&d.hp<health)
+  }
+})
+
+test('Retreat and Caution route an ally behind a tower home without reentering its range',()=>{
+  for(const type of ['retreat','caution'])for(const gap of [1,-.5]){
+    assert.ok(towerResponse(type,gap).progress>3)
+  }
+})
+
 test('Direct tower pings rally defenders, stop after destruction and respect protected structures',()=>{
   const {g,a,e}=setup()
   const tower=g.defenses.find(d=>d.team===0&&d.lane===1&&d.tier===3)

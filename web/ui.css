@@ -2436,6 +2436,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   font:clamp(12px,1.22vw,17px)/1.22 HoK;text-align:center;border:6px solid transparent;
   border-image:url(assets/ping-bubble.png) 6 fill
 }
+.shareHint.changed{color:#ffb3a6}
 .shareHint::after{content:'';position:absolute;top:50%;right:-20px;transform:translateY(-50%) rotate(-90deg);
   width:20px;height:12px;background:url(assets/ping-tail.png) center/cover}
 @media(orientation:landscape){
@@ -2448,6 +2449,7 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #shareLayer button.selected,#shareLayer button:focus-visible{border-color:#fff4c7;box-shadow:0 0 0 3px #e3ba71,0 0 12px #fff1ad}
 #shareLayer :is([data-share=tab],[data-share=b]){border-radius:5px}
 .shareLine{position:fixed;transform-origin:0 50%;height:2px;background:#a4e6ff;box-shadow:0 0 4px #449dff}
+.shareHint.changed+.shareLine{background:#ff9c8d;box-shadow:0 0 4px #9c302c}
 .shareLine::after{content:'';position:absolute;right:0;top:50%;width:calc(1.125 * var(--chat));aspect-ratio:1;
   transform:translate(50%,-50%);background:url(assets/ping-communicate.png) center/contain}
 #pingTarget:not([hidden]){

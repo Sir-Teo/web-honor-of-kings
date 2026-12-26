@@ -7,6 +7,7 @@ import {quickOrders,issueOrder,availableOrder} from '../web/battle-chat.js'
 import {rememberMessage} from '../web/team-messages.js'
 import {shareSkill} from '../web/skill-report.js'
 import {scoreSignal} from '../web/score-signals.js'
+import {signalAim} from '../web/signal-aim.js'
 
 function setup(){
   const g=new Match(heroes[0])
@@ -33,6 +34,24 @@ test('Backup follows the player and sends two nearby allies to intercept a visib
   assert.ok(issueOrder(g,quickOrders(g).find(c=>c.type==='missing')))
   assert.equal(g.call,previous)
   assert.equal(g.teamMessages.at(-1).text,'Enemy missing!')
+})
+
+test('Field signals track a new projection only while the original visible target and life match',()=>{
+  const g=setup(),enemy=g.heroes[5],next=g.heroes[6]
+  g.concealed=u=>u!==enemy&&u!==next
+  Object.assign(enemy,{x:48,y:50})
+  Object.assign(next,{x:52,y:50})
+  const between={x:49.9,y:50}
+  assert.equal(signalAim(g,'auto',between).read().heroTarget,enemy)
+  assert.equal(signalAim(g,'field',between).read().heroTarget,undefined)
+  const mark=signalAim(g,'field',{x:48,y:50})
+  enemy.y=53
+  assert.equal(mark.read({x:48,y:53}).heroTarget,enemy)
+  assert.equal(mark.read(next),undefined)
+  assert.equal(mark.read(enemy),undefined)
+  const fresh=signalAim(g,'field',enemy)
+  enemy.life++
+  assert.equal(fresh.read(enemy),undefined)
 })
 
 test('Only visible enemy waves can appear and a stale quick row never selects its replacement',()=>{

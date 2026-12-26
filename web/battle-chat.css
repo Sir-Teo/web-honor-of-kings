@@ -38,8 +38,14 @@
 @media (max-height:420px){
   #shareLayer .battleChat .radioObjectives button{min-height:38px}
 }
-.radioObjectives button:disabled{opacity:.55}
-.radioHistory{padding:.2em .55em}
+.battleChat :is(.radioObjectives,.radioList) button:disabled{opacity:.55}
+.radioHistory{padding:.2em .55em;overflow-anchor:none}
+#shareLayer .radioTabs [data-new]{position:relative}
+.radioTabs [data-new]::after{
+  content:attr(data-new);position:absolute;top:1px;right:1px;min-width:1.45em;
+  line-height:1.45;padding-inline:.22em;background:#ffdb85;color:#0a1b30;
+  font-size:12px;font-weight:bold;border-radius:1em;box-shadow:0 0 0 1px #071b33
+}
 .radioHistory div{display:grid;grid-template-columns:auto 1fr;gap:.2em .5em;overflow-wrap:anywhere;
   padding:.55em 0;background:url(assets/radio-divider.png) center bottom/100% 1px no-repeat}
 .radioHistory img{grid-row:1/3;align-self:center}

@@ -986,7 +986,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand)
   const portal=$('#portal'),picker=$('#portalMap')
-  const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand)
+  const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand,beforeAction)
   const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),startChannel,channelHint)
   let spellMap=false
   function toggleMap(spell){
@@ -1418,8 +1418,20 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(steering?.active)movement.record(inputTime(e),steerDirection())
     }
   }
+  // A temporary teammate view must not turn an existing drag or beam.
+  // Keep the player's screen position in Follow, or the fixed ground
+  // under the cursor in Free. Pointer changes still steer in either mode.
+  let heldView
+  function steeringAim(continuing){
+    if(!continuing)return cursor()
+    const center=view.cameraCenter(),free=g.input.freeCamera
+    return cursor({
+      x:center.x-(free?free.x-p.x:heldView.x),
+      y:center.y-(free?free.y-p.y:heldView.y)
+    })
+  }
   function steerDirection(){
-    const d=cursor()
+    const d=steeringAim(heldView?.steering===steering)
     return d?.distance>.45?{x:d.x,y:d.y}:{x:0,y:0}
   }
   // A menu or button can cover a still cursor and disappear again. There is
@@ -1877,7 +1889,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       e.preventDefault()
       return
     }
-    if(reports?.key(k,e.repeat,e.shiftKey)){e.preventDefault();return}
+    if(reports?.key(k,e)){e.preventDefault();return}
     // Enter opens chat. While chat is unavailable it must not press the HUD
     // button that kept focus after a click, such as a purchase.
     if(k==='enter'&&!reports?.open&&!calls.open&&!recapOpen()&&picker.hidden)e.preventDefault()
@@ -1914,7 +1926,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!e.repeat&&!recapOpen()&&picker.hidden&&aimOwner==null)$('#announcement .teamAlert')?.click()
       return
     }
-    if(!recapOpen()&&!e.repeat&&calls.key(k,e.shiftKey)){e.preventDefault();return}
+    if(!recapOpen()&&!e.repeat&&calls.key(k,e)){e.preventDefault();return}
     if(k==='k'&&!p.hp){
       if(!e.repeat)recapOpen()?resume():recapButton.click()
       return
@@ -2418,7 +2430,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(joystick==null)g.input.move=keyDirection()
     if(steering&&(!p.hp||g.input.move.x||g.input.move.y))endSteering()
     if(steering?.active)g.input.move=steerDirection()
-    g.input.beamAim=p.beam>g.time&&desktop()?cursor():null
+    g.input.beamAim=p.beam>g.time&&desktop()?steeringAim(heldView?.beam===p.beam):null
     g.input.hover=desktop()&&mouseAim?view.pickEnemy(...mouseAim):null
     const scanning=desktop()&&held.has('control')&&mouseAim&&aimOwner==null&&
       !steering&&!g.input.camera&&!calls.open&&picker.hidden&&!contacts.size
@@ -2484,6 +2496,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const previewing=aimOwner!=null&&!reading
     if(previewing&&!keyboard)updatePreview(gesture)
     const followAim=previewing&&settings.followSkills&&!portraits.target&&(keyboard?!!mouseAim:!!gesture)
+    // Match the projection on screen until the first frame back, including
+    // pointer events and catch-up ticks after the shortcut was released.
+    if(g.input.camera?.hero)heldView??={...view.aim(view.width/2,view.height/2),steering,beam:p.beam}
+    else heldView=null
     view.positionCamera(elapsed,keyboard?mouseAim:null,followAim,speed?acc:null)
     const request=pendingCast(g.input),queued=request?.i??request?.skill
     showQueuedCancel(request&&p.hp&&!desktop()&&aimOwner==null&&!dialog.open&&!calls.open&&picker.hidden?request:null)
