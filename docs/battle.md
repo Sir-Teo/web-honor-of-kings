@@ -6,6 +6,8 @@
 
 ## Match settings and health warnings
 
+When you lose HP to a visible enemy hero, boss, tower or crystal, an arrow beside your hero points toward the attacker’s position at impact. Orange means physical damage, violet means magical damage and white means true damage. Hits from the same direction share an arrow, with the strongest hit setting the color. Arrows fade within 0.75 seconds. With reduced motion, each arrow stays steady and then disappears. Turn off **Damage direction** in **Settings → Battle** to hide the arrows during play.
+
 When your hero drops below 20% HP, a red warning pulses at the screen edges. Below 10% it pulses faster. Healing fades the warning out. The borders clear immediately on defeat or when Sage’s Sanctuary triggers. Turn off **Low HP warning** in Battle settings to hide it. With reduced motion enabled, the edges stay steady.
 
 The [Honor of Kings guide on the Epic Games Store](https://store.epicgames.com/news/honor-of-kings-guide-tips-beginning-mobile-moba-players?lang=en-US) describes screen dimming at low HP. `tools/health_warning.py` reads the four layers of `Flashing_RedHud` on the 1136 × 640 battle form in 12.1.1.10. The detached 128 × 64 texture stream is a visual match. Four 60 Hz opacity clips and the entrance blend come from `Battle_Flashing_Rid`. The browser uses the minimap’s existing 20% threshold, estimates the second threshold at 10%, and blends between loops over six frames. The triggers are unverified for this APK.

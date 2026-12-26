@@ -1,3 +1,4 @@
+import {validBearing} from './damage-direction.js'
 import {immunityNames,shieldNames} from './recap.js'
 import {validOrder} from './skill-order.js'
 import {finishRecording} from './recording-session.js'
@@ -81,6 +82,7 @@ function restoreRecap(r,end){
     check(h.amount>0&&at>=previous&&at<=end&&['physical','magic','true'].includes(h.type))
     previous=at
     return {at,type:h.type,source:label(h.source),cause:label(h.cause),
+      ...(validBearing(h.bearing)?{bearing:h.bearing}:{}),
       ...(h.critical===true?{critical:true}:{}),amount:number(h.amount),id:h.id==null?undefined:hero(h.id).id}
   })
   check(hits.length&&previous===end&&number(r.controlled)<=10.001)

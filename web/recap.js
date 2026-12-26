@@ -1,3 +1,4 @@
+import {hitBearing} from './damage-direction.js'
 import {passives} from './passives.js'
 import {bossName} from './river.js'
 
@@ -52,7 +53,9 @@ export function protectedHit(g,u,cause,result=protectionReason(g.player,g.time),
 export function incoming(g,u,amount,type,cause,critical){
   const hits=g.incoming??=[]
   while(hits.length&&hits[0].at<g.time-windowSeconds)hits.shift()
-  hits.push({at:g.time,source:attacker(u),id:u.hero?.id,amount,type,cause,...(critical?{critical:true}:{})})
+  const bearing=hitBearing(g,u)
+  hits.push({at:g.time,source:attacker(u),id:u.hero?.id,amount,type,cause,
+    ...(bearing==null?{}:{bearing}),...(critical?{critical:true}:{})})
 }
 
 // Sample the union of disabling effects before the clock advances, so

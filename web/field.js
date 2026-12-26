@@ -1,3 +1,4 @@
+import {damageDirections} from './damage-direction.js'
 import {drawStride} from './stride-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
 import {piercingDanger} from './piercing-danger.js'
@@ -952,6 +953,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   }
   const spirits=spiritMarkers(game,hud,hudPoint,ring,radar.icons,tex,screen,()=>h)
   const pickSpirit=(x,y,touch)=>spirits.pick(x,y,s,touch)
+  const drawHitDirections=damageDirections(game)
   const incomingPose=threatPoses()
   const rangeColors={disabled:'#a9efff70',locked:'#ff5040',distracted:'#70eea7ab',idle:'#ffb76aab'}
   function drawShotWarning(hit){
@@ -2719,6 +2721,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
     placeUnitBars(otherBars,occupied,w,h)
+    drawHitDirections(hud,hudPoint,s,aspect,reduced.matches,occupied)
     structureBars.length=0
     for(const b of otherBars){
       if(b.style?.guard&&b.bounds)structureBars.push(b.bounds)

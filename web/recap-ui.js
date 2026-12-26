@@ -1,3 +1,4 @@
+import {bearingIcon,validBearing} from './damage-direction.js'
 import {shieldNames,immunityNames,firstContact} from './recap.js'
 import {damageColors} from './assets/recap.js'
 import {passives} from './passives.js'
@@ -133,10 +134,11 @@ export function breakdown({hits,controlled,protection},event,review=false){
       <button data-kind="all" aria-pressed="true">All hits</button>
       ${typeKeys.map(k=>`<button data-kind="${k}" aria-pressed="false" ${totals[k]?'':'disabled'}>${types[k]}</button>`).join('')}
     </div>
+    ${hits.some(h=>validBearing(h.bearing))?'<small class="bearingKey">Arrows point toward visible attackers at impact.</small>':''}
     <output class="hitCount">${hitSummary(hits.length,total)}</output>
     ${hits.slice().reverse().map((h,i)=>`<div class="recapHit" data-kind="${h.type}" data-value="${h.amount}">
       ${timestamp(last===h?'Final hit':beforeDeath(last.at,h.at),hits.length-1-i,review,h)}
-      <span>${h.source}</span><span>${h.cause}${h.critical?'<small class="critical"> Critical</small>':''}</span><strong class="${h.type}" title="${types[h.type]}">${amount(h.amount)}</strong>
+      <span>${bearingIcon(h.bearing)}${h.source}</span><span>${h.cause}${h.critical?'<small class="critical"> Critical</small>':''}</span><strong class="${h.type}" title="${types[h.type]}">${amount(h.amount)}</strong>
     </div>`).join('')}
   </div>`
 }

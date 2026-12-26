@@ -36,7 +36,7 @@ export function restoreSettings(saved){
     scoreGesture:'single',showFps:infoControls.showFps.preset,targetInfo:infoControls.targetInfo.preset,
     skillLabels:infoControls.skillLabels.preset,skillDecimals:infoControls.skillDecimals.preset,
     avatarGold:infoControls.avatarGold.preset,monsterHealth:'display',visionStrength:infoControls.visionStrength.preset,
-    advanced:true,slideAttack:false,lastHitHints:true,tapHealthBars:false,portraits:true,edgeAlerts:true,shotWarnings:true,healthWarning:true,visionRange:false,
+    advanced:true,slideAttack:false,lastHitHints:true,tapHealthBars:false,portraits:true,edgeAlerts:true,shotWarnings:true,healthWarning:true,damageDirections:true,visionRange:false,
     sound:true,interfaceVolume:100,effectsVolume:100,announcerVolume:100,voiceVolume:100,voices:true,numbers:true,
     auto:wheelControls.autoAdd.beginner,autoByHero:{},order:-1,orders:{},builds:{},spells:{},arcana:{},loadouts:{}
   }
