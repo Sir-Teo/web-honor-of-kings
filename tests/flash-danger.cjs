@@ -11,6 +11,9 @@ async function check(browser,width,height,slot){
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   await p.addInitScript(canvas=>{
+    // Software WebGL can take longer than the inspection delay between
+    // touchStart and touchMove. Keep the drag independent of that delay.
+    localStorage.setItem('hok.preferences',JSON.stringify({holdSkillInfo:false}))
     if(canvas){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(name,...args){

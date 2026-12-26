@@ -1,9 +1,13 @@
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
-import {fieldDiagonal} from './nav.js'
-import {impactTime} from './match-clock.js'
+import {fieldDiagonal,inField} from './nav.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {sunSpeed} from './hou-yi.js'
-import {intercept,sunBox,sunBlast,rocketBox,rocketCenter,rocketContact,rocketBlast} from './projectiles.js'
+import {shroudGuard} from './wukong.js'
+import {intercept,sunBox,sunBlast,rocketBox,rocketCenter,rocketContact,rocketStep,rocketBlast} from './projectiles.js'
+
+const horizon=.9
+const visible=(g,u,p)=>p.u.team!==u.team&&!p.u.retired&&!p.drawing&&inSight(g,p,u.team,u)
 
 // Only heroes on the defending team can intercept these shots. Their
 // positions are known even when the shooter is still in fog.
@@ -30,12 +34,86 @@ export function shotWarning(g){
      !g.rockets.length&&!g.sunArrows.length)return
   let first
   function check(p,rocket){
-    if(p.u.team===u.team||p.u.retired||p.drawing||!inSight(g,p,u.team,u))return
+    if(!visible(g,u,p))return
     const hit=shotContact(g,p,rocket)
-    if(!hit||hit.wait>.9||first&&first.wait<=hit.wait||!exposedToShot(u,hit))return
+    if(!hit||hit.wait>horizon||first&&first.wait<=hit.wait||!exposedToShot(u,hit))return
     first=hit
   }
   for(const p of g.sunArrows)check(p,false)
   for(const p of g.rockets)check(p,true)
   return first
+}
+
+// Move the hero, not just the blast check. Vacating the line can move
+// the first interception behind the old position or remove it entirely.
+function flashContact(g,u,point,shots){
+  const frame={time:g.time,heroes:[]}
+  for(const h of g.heroes){
+    if(h.team!==u.team||!h.hp)continue
+    const landing=h===u&&point
+    const {x,y}=landing||h
+    const hero={unit:h,x,y,hp:h.hp,team:h.team,shroud:h.shroud,invulnerable:h.invulnerable,
+      untargetableUntil:h.untargetableUntil,recall:landing?0:h.recall}
+    frame.heroes.push(hero)
+  }
+  // Check timed immunity on each swept segment. A blocker can become
+  // vulnerable again while the front of the projectile overlaps them.
+  const flights=shots.map(s=>({...s}))
+  let left=flights.length
+  for(let i=1;left&&i<=horizon*tickRate;i++){
+    const at=frame.time=advanceTime(g.time,i/tickRate)
+    for(const p of flights){
+      if(p.done)continue
+      const step=p.rocket?rocketStep(p,1/tickRate):sunSpeed/tickRate
+      const hit=intercept(frame,p,step,p.rocket?rocketBox:sunBox)
+      if(!hit){
+        p.x+=p.dx*step;p.y+=p.dy*step;p.travel+=step
+        if(inField(p)&&(p.rocket||p.travel<fieldDiagonal))continue
+      }
+      p.done=true
+      left--
+      if(!hit)continue
+      const center=p.rocket?rocketCenter(p,p.dx,p.dy,hit.distance):hit.first
+      const blast={at,center,radius:p.rocket?rocketBlast:sunBlast}
+      for(const h of frame.heroes){
+        if(!exposedToShot(h,blast))continue
+        if(h.shroud>at){h.shroud=0;h.invulnerable=at+shroudGuard;continue}
+        // Physical immunity still leaves arrow control or a wounded
+        // hero's missing-health magic damage from the cannon.
+        const {unit}=h
+        if(unit.immune>at&&(p.rocket?h.hp>=unit.max:unit.indomitable>at))continue
+        if(unit!==u){
+          if(!(unit.immune>at)||p.rocket||hit.first===h)h.recall=0
+          continue
+        }
+        return {at,rocket:p.rocket,direct:hit.first===h}
+      }
+    }
+    // All shots on the return tick resolve before Recall moves the hero.
+    for(const h of frame.heroes)if(h.recall&&h.recall<=at){
+      if(h.unit===u)return
+      h.recall=0
+      h.x=h.unit.spawn.x;h.y=h.unit.spawn.y
+    }
+  }
+}
+
+// A bot can test its own landing independently of the player's HUD.
+export function flashShot(g,point,actor){
+  const u=actor??g.player
+  if(!point||g.replay||g.winner!=null||!u.hp||u.teleportGuards||g.practice?.guard.has(u)||
+    !actor&&(g.botPlayer||g.settings.shotWarnings===false)||!g.rockets.length&&!g.sunArrows.length)return
+  const shots=[]
+  function add(p,rocket){
+    if(visible(g,u,p))shots.push({u:p.u,x:p.x,y:p.y,dx:p.dx,dy:p.dy,travel:p.travel||0,rocket})
+  }
+  // Match resolves cannons before arrows on a tied tick.
+  for(const p of g.rockets)add(p,true)
+  for(const p of g.sunArrows)add(p,false)
+  if(!shots.length)return
+  const hit=flashContact(g,u,point,shots)
+  if(hit)return {clear:false,at:hit.at,label:hit.direct?
+    hit.rocket?'In cannon path':'In arrow path':hit.rocket?'Cannon splash':'Arrow splash'}
+  const escape=flashContact(g,u,null,shots)
+  if(escape)return {clear:true,at:escape.at,label:escape.rocket?'Clears cannon':'Clears arrow'}
 }

@@ -12,11 +12,11 @@ const step=1/tickRate
 
 // Read only the visible projectile. A muzzle flash, a draw in progress
 // and the delay before the child bolt appears give away no heading.
-function flight(g,u,p,oak,dt){
+function flight(g,u,p,oak,dt,point){
   if(p.u.team===u.team||p.u.retired||p.drawing||p.flyAt>g.time||p.seen?.has(u)||p.struck?.has(u)||
     !inSight(g,p,u.team,u)||dt!=null&&!reacted(g,u,p,dt))return
   const v=oak?p.v:{x:p.dx,y:p.dy}
-  const x=u.x-p.x,y=u.y-p.y
+  const x=point.x-p.x,y=point.y-p.y
   const along=x*v.x+y*v.y,side=y*v.x-x*v.y
   const width=oak?oakPath.radius:p.width,front=oak?oakPath.front:soulFront
   const speed=oak?oakPath.speed:soulSpeed,left=oak?p.reach-p.distance:p.left
@@ -119,18 +119,39 @@ function escape(g,u,flights,hits,dt){
   return exit
 }
 
-export function piercingDanger(g,u,dt){
-  if(g.replay||g.winner!=null||!u.hp||u.teleportGuards||g.practice?.guard.has(u)||
-    dt==null&&g.settings.shotWarnings===false||!g.dajiShots.length&&!g.oakBolts.length)return
+function flightsAt(g,u,point=u,dt){
   const flights=[]
   for(const p of g.dajiShots)if(!p.i){
-    const f=flight(g,u,p,false,dt)
+    const f=flight(g,u,p,false,dt,point)
     if(f)flights.push(f)
   }
   for(const p of g.oakBolts){
-    const f=flight(g,u,p,true,dt)
+    const f=flight(g,u,p,true,dt,point)
     if(f)flights.push(f)
   }
+  return flights
+}
+
+function tracking(g,u,bot){
+  return !g.replay&&g.winner==null&&u.hp&&!u.teleportGuards&&!g.practice?.guard.has(u)&&
+    (bot||g.settings.shotWarnings!==false)&&(g.dajiShots.length||g.oakBolts.length)
+}
+
+// Project the swept boxes at the resolved Flash landing, but use the
+// real hero for sight and one-hit history. Flash interrupts Recall.
+export function flashPiercing(g,point,actor){
+  const u=actor??g.player
+  if(!point||!tracking(g,u,!!actor))return
+  const [hit]=impacts(g,u,flightsAt(g,u,point))
+  if(hit)return {clear:false,label:'In wave path',at:hit.at}
+  const [stay]=impacts(g,u,flightsAt(g,u))
+  if(!stay||u.recall&&u.recall<stay.at-1e-8)return
+  return {clear:true,label:'Clears wave',at:stay.at}
+}
+
+export function piercingDanger(g,u,dt){
+  if(!tracking(g,u,dt!=null))return
+  const flights=flightsAt(g,u,u,dt)
   if(!flights.length)return
   const hits=impacts(g,u,flights)
   if(!hits.length){

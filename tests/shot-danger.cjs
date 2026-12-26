@@ -85,7 +85,9 @@ async function run(){
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('hok.preferences')).shotWarnings),false)
       await p.evaluate(()=>game.settings.shotWarnings=true)
       await check(false)
-      await p.evaluate(()=>Object.assign(ally,{x:44,y:50}))
+      // The fixture freezes Match.tick. Ally movement normally advances
+      // the simulation before the HUD samples the next interception.
+      await p.evaluate(()=>{Object.assign(ally,{x:44,y:50});step(1)})
       await clear()
       await p.evaluate(id=>{me.y=52;ally.x=id===169?49:51.5},id)
       await check(true)

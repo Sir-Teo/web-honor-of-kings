@@ -20,7 +20,8 @@ import {drawCounter,drawCounterHit} from './counter-art.js'
 import {counterWitnessed} from './countersiege.js'
 import {drawPhantom,drawPhantomHit} from './phantom-art.js'
 import {drawImpact} from './impact-art.js'
-import {fieldName,groundWarning,spellLanding} from './ground-danger.js'
+import {fieldName,groundWarning} from './ground-danger.js'
+import {landingGuide} from './flash-danger.js'
 import {magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
 import {mechPose,spinStart,spinRadius,slamRadius} from './mech-timing.js'
 import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
@@ -1165,7 +1166,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     aimMarker(hud,cx,cy+r+14,label,color,w,h,taken)
   }
   function drawExitMarker(x,y,v){
-    if(!v||!exitArrow.naturalWidth)return
+    if(!v||!exitArrow.naturalWidth||defenseCache.fx!=null)return
     const r=Math.max(10,Math.min(s*.56,14))
     const angle=Math.atan2(v.y*aspect,v.x)
     const offset=Math.max(30,s*Math.min(2.7,v.d+.5)+r)
@@ -3669,35 +3670,22 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       aimMarkers(hud,labels,s*1.3,w,h,taken)
       hud.restore()
     }
-    const spell=spellLanding(game,flashPoint)
-    if(spell||pit?.flash||tower?.flash||tower?.move){
-      const hint=tower?.move||tower?.flash
-      const point=tower?.move?.point||flashPoint
-      const exposed=pit?.flash==='Inside'||hint?.clear===false
-      const clear=!exposed&&spell?.clear!==false
-      const color=clear?'#93ffe2':hint?.crossing||!exposed&&spell?.partial?'#ffd282':'#ff9987'
-      const [x,y]=hudPoint(point)
+    const landingPlan=landingGuide(game,flashPoint,tower,pit)
+    if(landingPlan){
+      const {point,state}=landingPlan
+      const color=state==='clear'?'#93ffe2':state==='partial'?'#ffd282':'#ff9987'
       ring(...screen(point),s,color,2)
-      hud.save()
-      hud.font='bold 12px HoK'
-      hud.textAlign='center'
-      hud.textBaseline='middle'
-      const labels=[]
-      if(hint)labels.push(hint)
-      if(pit?.flash)labels.push({clear:pit.flash==='Clear',label:(pit.flash==='Clear'?'Clears ':'In ')+pit.flashName.toLowerCase()})
-      if(spell)labels.push(spell)
-      const taken=occupied.concat(barControls)
-      if(x>=0&&x<=w&&y>=0&&y<=h)for(const hint of labels){
-        if(!clear&&hint.clear)continue
-        aimMarker(hud,x,y+1.4*s,hint.label,color,w,h,taken)
-      }
-      hud.restore()
+      // Keep the label beyond the tip when aiming up through our HP bar.
+      const [,y]=hudPoint(point),[,py]=hudPoint(player)
+      const offset=y<py-s&&y>56?-Math.max(44,2*s):1.4*s
+      for(const text of landingPlan.labels)groundLabel(point,text,color,offset)
     }
     drawEdges(edgeSlots,t)
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
-    return {healing,healingAim,smiteAim,finish,pursuit,shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
+    return {healing,healingAim,smiteAim,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+      shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)

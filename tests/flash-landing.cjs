@@ -1,0 +1,101 @@
+const assert=require('node:assert/strict')
+const {launchChrome}=require('./launch-browser.cjs')
+const skillGesture=require('./skill-gesture.cjs')
+const webgl=process.env.WEBGL==='1'
+
+async function check(browser,width,height){
+  const touch=width<1000
+  const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
+  const errors=[]
+  p.setDefaultTimeout(webgl?45000:15000)
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const press=s=>touch?p.tap(s):p.click(s)
+  await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+  // Choose a draft with an enemy archer. Hold the simulation while aiming
+  // so all three directions test exactly the same in-flight arrow.
+  await p.evaluate(()=>{window.rand=Math.random;Math.random=()=>.24})
+  await press('#play')
+  await p.waitForSelector('.confirm button')
+  await p.evaluate(async()=>{
+    Math.random=window.rand
+    const {Match}=await import('./game.js')
+    const tick=Match.prototype.tick
+    Match.prototype.tick=function(){
+      if(window.game)return
+      window.game=this
+      this.time=80
+      this.bot=this.defend=this.playerActions=()=>{}
+      this.wave=Infinity
+      this.settings.holdSkillInfo=false
+      window.me=this.player
+      window.caster=this.heroes.find(h=>h.team===1&&h.hero.id===169)
+      Object.assign(me,{x:50,y:50,common:'flash'})
+      Object.assign(caster,{x:50,y:30,hiddenUntil:100,ranks:[1,1,1]})
+      window.step=n=>{while(n-->0)tick.call(this,1/30)}
+      if(!this.cast(caster,2,{x:0,y:1}))throw Error('Cast failed')
+      const shot=this.sunArrows[0]
+      step(9)
+      for(let i=0;i<25&&shot.y<40;i++)step(1)
+      window.hp=me.hp
+    }
+    const c=CanvasRenderingContext2D.prototype,{fillText,clearRect}=c
+    window.labels=[]
+    c.clearRect=function(...args){
+      if(this.canvas.id==='overlay')labels.length=0
+      return clearRect.apply(this,args)
+    }
+    c.fillText=function(text,x,y,...args){
+      if(this.canvas.id==='overlay'&&/^(Clears arrow|In arrow path)/.test(text))
+        labels.push({text,x,y,half:this.measureText(text).width/2})
+      return fillText.call(this,text,x,y,...args)
+    }
+  })
+  await press('.confirm button')
+  await p.waitForFunction(()=>window.hp&&game.concealed(caster,0))
+  assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
+  const button=p.locator('#common')
+  const {down,move,up}=await skillGesture(p,button,touch)
+  const cleared=()=>p.waitForFunction(()=>{
+    const b=document.querySelector('#common')
+    return !b.dataset.landing&&!b.dataset.landingHint&&!/arrow/i.test(b.getAttribute('aria-description'))&&!labels.length
+  })
+  async function checkAim(state){
+    await p.waitForFunction(state=>document.querySelector('#common').dataset.landing===state&&labels.length>0,state)
+    const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
+    assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
+    assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
+    if(state==='danger')assert.ok(y<height*.36,'Keep the upward landing warning above the hero')
+    assert.ok((await button.getAttribute('aria-description')).includes(text))
+    assert.equal(await button.evaluate(el=>getComputedStyle(el).borderTopColor),
+      state==='clear'?'rgb(120, 255, 217)':'rgb(255, 137, 113)')
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/flash-landing-'+state+'-'+width+(webgl?'-3d':'')+'.png'})
+  }
+  await down()
+  await move(42)
+  await checkAim('clear')
+  await move(0,-42)
+  await checkAim('danger')
+  await p.evaluate(()=>game.settings.shotWarnings=false)
+  await cleared()
+  await p.evaluate(()=>game.settings.shotWarnings=true)
+  await checkAim('danger')
+  await move(-42)
+  await checkAim('clear')
+  await up()
+  await cleared()
+  await p.waitForSelector('#common.cool')
+  assert.ok(await p.evaluate(()=>me.x<48&&me.commonReady>game.time))
+  await p.evaluate(()=>step(30))
+  assert.ok(await p.evaluate(()=>me.hp===hp&&game.sunArrows.every(s=>s.y>me.y)))
+  assert.deepEqual(errors,[])
+  console.log(width,height,webgl?'WebGL':'Canvas','Flash aim, hazard, settings, release and dodge passed')
+  await p.close()
+}
+
+;(async()=>{
+  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  try{
+    for(const size of webgl?[[740,320]]:[[740,320],[320,568],[1280,720]])await check(browser,...size)
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

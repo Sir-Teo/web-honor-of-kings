@@ -1,0 +1,108 @@
+import {flashShot} from './shot-danger.js'
+import {flashPiercing} from './piercing-danger.js'
+import {spellLanding} from './ground-danger.js'
+import {inSight} from './vision.js'
+import {impactCountdown} from './match-clock.js'
+import {fanPath,fanArrival} from './fan-contacts.js'
+import {beamHits,beamGap,pulsesLeft,pulseAt} from './beam.js'
+import {spinFrames,spinPower,visibleSpin} from './spin-contacts.js'
+import {fireLaneHit,barrageHits} from './barrage-contacts.js'
+import {cinderContact,cinderFrames,cinderHits} from './cinder-contacts.js'
+
+// Compare the current position with the reachable landing. Flash cancels
+// Recall. Only an actual hit before the return warrants a "Clears" cue.
+function movingSpells(g,h,point,consider){
+  const t=g.time
+  function compare(name,label,before,after){
+    if(after!=null)consider({label,at:after,clear:false})
+    else if(before!=null&&(!h.recall||h.recall>=before-1e-8))
+      consider({label:'Clears '+name,at:before,clear:true})
+  }
+  for(const u of g.heroes){
+    if(u.team===h.team||!u.hp||u.retired)continue
+    const fan=u.fan
+    if(fan?.x!=null&&inSight(g,fan,h.team,h)){
+      // A hidden thrower gives away no return direction. Both positions
+      // keep the real hero's visit history on the current pass.
+      const legs=fanPath(t,u,fan,g.concealed(u,h.team)?null:u)
+      const first=p=>barrageHits(h,legs.map(l=>fanArrival(t,l,h,p)?.at).filter(at=>at!=null)).first
+      compare('fan','In fan path',first(h),first(point))
+    }
+    if(u.beam>t&&!g.concealed(u,h.team)&&inSight(g,u,h.team,h)){
+      const times=[]
+      for(let i=beamHits-pulsesLeft(u,t);i<beamHits;i++)times.push(pulseAt(u,t,i))
+      const {first}=barrageHits(h,times)
+      compare('beam','In beam',beamGap(u,h)<=0?first:null,beamGap(u,point)<=0?first:null)
+    }
+    if(visibleSpin(g,u,h)){
+      const frames=spinFrames(g,u)?.filter(f=>!(h.immune>f.at))
+      if(!frames?.length)continue
+      const first=p=>barrageHits(h,frames.filter(f=>spinPower(f,p)).map(f=>f.at)).first
+      const at=first(point)
+      const edge=u.hurricane&&frames.some(f=>f.at===at&&spinPower(f,point)>f.spin.power)
+      compare('spin',edge?'Hammer edge':'In spin',first(h),at)
+    }
+  }
+
+  if(!g.fireballs.length&&!g.cinders.length)return
+  // Replace only the player in the collision list, preserving the
+  // order of all other blockers. Visibility always uses the real scene.
+  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0})
+  const scene=Object.create(g)
+  scene.units=g.units.map(e=>e===h?dest:e)
+  const hidden=e=>e!==dest&&e!==h&&g.concealed(e,h.team)
+  const visible=p=>p.u.team!==h.team&&!p.u.retired&&inSight(g,p,h.team,h)
+  const now=[],then=[]
+  function vortex(before,after){
+    const a=cinderHits(cinderFrames(g,before),h)
+    const b=cinderHits(cinderFrames(g,after),dest)
+    compare('vortex',b?.stun?'Cinders stun':'In vortex',a?.first.at,b?.first.at)
+  }
+  for(const p of g.fireballs){
+    if(!p.launched||!visible(p)||p.seen?.has(h))continue
+    if(p.slot){
+      vortex(cinderContact(g,p,hidden),cinderContact(scene,p,hidden))
+      continue
+    }
+    const a=fireLaneHit(g,p,hidden),b=fireLaneHit(scene,p,hidden)
+    if(a?.target===h)now.push(a.at)
+    if(b?.target===dest)then.push(b.at)
+  }
+  for(const p of g.cinders)if(visible(p))vortex(p,p)
+  const hits=times=>barrageHits(h,times.sort((a,b)=>a-b))
+  const after=hits(then)
+  compare('fireballs',after.count>1?'Fireballs ×'+after.count:'In fireball path',hits(now).first,after.first)
+}
+
+// Keep the first danger at the new position even if Flash would clear
+// an earlier attack. Never present a clear cue beside a different risk.
+export function flashThreat(g,point,actor){
+  const h=actor??g.player
+  if(!point||g.replay||g.winner!=null||!h.hp||h.teleportGuards||g.practice?.guard.has(h)||
+     !actor&&(g.botPlayer||g.settings.shotWarnings===false))return
+  let best
+  function consider(hit){
+    if(!hit)return
+    if(!best||best.clear&&!hit.clear||best.clear===hit.clear&&hit.at<best.at)best=hit
+  }
+  consider(flashShot(g,point,actor))
+  consider(flashPiercing(g,point,actor))
+  movingSpells(g,h,point,consider)
+  return best
+}
+
+export function landingGuide(g,point,tower,pit){
+  const range=tower?.move||tower?.flash
+  if(!point&&!range)return
+  const moving=flashThreat(g,point)
+  const spell=spellLanding(g,point)
+  const entries=[]
+  if(moving)entries.push({clear:moving.clear,label:moving.label+(moving.clear?'':' · '+impactCountdown(moving.at,g.time))})
+  if(range)entries.push(range)
+  if(pit?.flash)entries.push({clear:pit.flash==='Clear',label:(pit.flash==='Clear'?'Clears ':'In ')+pit.flashName.toLowerCase()})
+  if(spell)entries.push(spell)
+  if(!entries.length)return
+  const risks=entries.filter(e=>!e.clear)
+  const state=!risks.length?'clear':risks.every(e=>e.partial||e.crossing)?'partial':'danger'
+  return {point:tower?.move?.point||point,state,labels:(risks.length?risks:entries).map(e=>e.label)}
+}

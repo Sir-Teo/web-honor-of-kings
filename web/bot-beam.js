@@ -3,6 +3,8 @@ import {dist,shieldTotal} from './kits.js'
 import {canUseCommon,flashLanding} from './common.js'
 import {exposed} from './bot-common.js'
 import {beamExit} from './beam-danger.js'
+import {walkBudget} from './ground-danger.js'
+import {flashThreat} from './flash-danger.js'
 import {reactionTime,reacted} from './difficulty.js'
 import {incomingFire} from './team-aid.js'
 import {targetable} from './targeting.js'
@@ -41,8 +43,15 @@ export function beamAim(g,u){
 
 // Flash across the line or beyond the tip. A straight retreat can leave
 // the landing point in exactly the same beam, even after a full blink.
-function blink(g,u,a,count){
+function blink(g,u,a,count,exit,dt){
   if(u.common!=='flash'||u.hp+shieldTotal(u,g.time)>u.max*.4||!canUseCommon(g,u))return false
+  // A safe exit before the beam ends can still take a hit on the way.
+  // Keep Flash when a normal step clears the strip by the next pulse.
+  if(exit){
+    const at=pulseAt(a,g.time,beamHits-count)
+    const d=Math.min(exit.d,walkBudget(g,u,exit,at,dt))
+    if(beamGap(a,{x:u.x+exit.x*d,y:u.y+exit.y*d})>1e-8)return false
+  }
   if(count===1&&incomingFire(g,u).hpLoss<u.hp)return false
   let best=-Infinity,aim
   const start=Math.atan2(a.face.y,a.face.x)
@@ -54,7 +63,7 @@ function blink(g,u,a,count){
     if(gap<.4)continue
     // Going beyond maximum reach is safe even if Angela turns.
     const score=gap+(dist(a,p)>beamReach+.2?4:0)+.25*(dist(u,u.spawn)-dist(p,u.spawn))
-    if(score>best){best=score;aim=v}
+    if(score>best&&flashThreat(g,p,u)?.clear!==false){best=score;aim=v}
   }
   if(!aim||!g.useCommon(u,aim))return false
   u.retreat=true
@@ -67,15 +76,12 @@ export function evadeBeam(g,u,dt){
   const count=pulsesLeft(a,g.time)
   if(!count)return false
   const gap=beamGap(a,u)
-  if(gap>.45)return false
-  if(gap<=0){
-    if(!threateningPulses(a,u,g.time))return false
-    if(blink(g,u,a,count))return true
-  }
+  if(gap>.45||gap<=0&&!threateningPulses(a,u,g.time))return false
   // Once clear, finish the sidestep instead of waiting motionless at
   // the edge for the rest of the channel. Let an unthreatened Recall run.
   if(gap>0&&u.recall)return false
   const exit=beamExit(g,u,a,pulseAt(a,g.time,beamHits-1)-g.time)
+  if(gap<=0&&blink(g,u,a,count,exit,dt))return true
   if(!exit)return false
   g.walk(u,exit,dt,exit.d)
   return true

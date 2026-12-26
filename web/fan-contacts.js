@@ -29,9 +29,9 @@ export function fanPath(t,u,f,catcher=u){
 
 // At the turn the same tick can sweep both legs. Advance from the
 // original release time so rounding the turn never delays the return.
-export function fanArrival(t,leg,e){
+export function fanArrival(t,leg,e,point=e){
   if(leg.seen?.has(e))return
-  const along=fanCrossing(leg,e,leg.length)
+  const along=fanCrossing(leg,point,leg.length)
   if(along==null)return
   const wait=leg.wait+Math.max(0,along-fanFront)/fanSpeed
   let at=impactTime(t,wait)

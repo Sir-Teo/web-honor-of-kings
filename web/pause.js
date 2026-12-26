@@ -343,6 +343,7 @@ function guide(g,desktop){
     lines.push(['Precise basic attack',gesture+' Release on gold to lock or red to clear. Return to center for smart targeting.'+first])
   }
   if(g.settings.shotWarnings)lines.push(['Incoming shots','Sidestep the red path of a visible Burning Sun Arrow or Shark Cannon. Leave the red circle if a teammate will trigger the blast. The fireball count shows how many would hit you. Follow the chevrons to dodge them or escape a vortex, beam, spin or field. Amber chevrons mean you can leave the center to take less damage.'])
+  if(g.settings.shotWarnings&&g.player.common==='flash')lines.push(['Flash landing','Aim Flash to check the landing. Red warns of danger and amber marks a partial escape. Teal shows which attack you would dodge.'])
   if(g.settings.shotWarnings)lines.push(['Tower risk','An orange ! marks an attack that could draw tower or crystal fire. Even a last hit can catch a defender. Idle attacks and attack-move skip these shots.'])
   if(g.settings.shotWarnings)lines.push(['Incoming fire','The red section of your HP bar shows how much health the first tower, crystal or fountain shot could remove. Shots arriving together share the same estimate. Leaving range stops new shots. Bolts already fired still follow you.'])
   if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])

@@ -7,7 +7,10 @@ import {flashLanding} from '../web/common.js'
 import {groundWarning,spellLanding,flashZones} from '../web/ground-danger.js'
 import {fieldWarning,evadeField} from '../web/field-danger.js'
 import {evadeSpell} from '../web/bot-combat.js'
+import {evadeBeam} from '../web/bot-beam.js'
 import {incomingHits} from '../web/team-aid.js'
+import {inSight} from '../web/vision.js'
+import {sunBox,rocketBox} from '../web/projectiles.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},west={x:-1,y:0},dt=1/30
@@ -133,6 +136,79 @@ test('the last field contact depends on the actual hero’s scan history',()=>{
     assert.ok(g.useCommon(u,east))
     step(8)
     assert.equal(u.taken>before,entrant)
+  }
+})
+
+test('retreat Flash avoids visible arrows and rockets unless an ally intercepts safely',()=>{
+  for(const id of [169,112])for(const mode of ['visible','screened','unseen']){
+    const g=new Match(hero(id),{autoAttack:false,shotWarnings:false})
+    const [a,p,,,,u,ally]=g.heroes,act=g.bot.bind(g)
+    g.time=90
+    g.wave=Infinity
+    g.defend=g.bot=()=>{}
+    Object.assign(a,{x:54,y:25,ranks:[1,1,1]})
+    Object.assign(p,{x:48,y:50,range:4,revealed:100})
+    Object.assign(u,{x:50,y:50,common:'flash',hp:u.max*.2,lastFight:90})
+    assert.ok(g.cast(a,id===169?2:1,{x:0,y:1}))
+    a.hiddenUntil=100
+    const shot=(id===169?g.sunArrows:g.rockets)[0]
+    for(let i=0;i<30&&shot.y<33;i++)g.tick(dt)
+    if(mode==='screened')Object.assign(ally,{x:54,y:44})
+    if(mode!=='unseen')g.scout(u,shot,2,1)
+    assert.ok(g.concealed(a,u.team))
+    assert.equal(inSight(g,shot,u.team,u),mode!=='unseen')
+    act(u,dt)
+    assert.ok(u.commonReady>g.time)
+    assert.equal(Math.abs(u.x-shot.x)>(id===169?sunBox:rocketBox).radius,mode==='visible')
+    // Hold the landing for the whole flight to isolate the Flash decision.
+    for(let i=0;i<36;i++)g.tick(dt)
+    assert.equal(u.taken>0,mode==='unseen',id+' '+mode)
+    assert.equal(ally.taken>0,mode==='screened')
+  }
+})
+
+test('retreat Flash changes course for a visible Oak Bolt even with player warnings off',()=>{
+  let ordinary
+  for(const mode of ['quiet','unseen','visible']){
+    const g=new Match(hero(174),{autoAttack:false,shotWarnings:false})
+    const [a,p,,,,u]=g.heroes,act=g.bot.bind(g)
+    g.time=90
+    g.wave=Infinity
+    g.defend=g.bot=()=>{}
+    Object.assign(a,{x:52,y:34})
+    Object.assign(p,{x:46,y:50,range:4,revealed:100})
+    Object.assign(u,{x:48,y:50,common:'flash',hp:u.max*.2,lastFight:90})
+    if(mode!=='quiet')assert.ok(g.cast(a,0,{x:0,y:1}))
+    for(let i=0;i<22;i++)g.tick(dt)
+    const shot=g.oakBolts[0]
+    if(mode==='visible')g.scout(u,shot,.5,1)
+    assert.ok(g.concealed(a,u.team))
+    if(shot)assert.equal(inSight(g,shot,u.team,u),mode==='visible')
+    act(u,dt)
+    assert.ok(u.commonReady>g.time)
+    if(mode==='quiet')ordinary={x:u.x,y:u.y}
+    assert.equal(dist(u,ordinary)>0,mode==='visible')
+    for(let i=0;i<18;i++)g.tick(dt)
+    assert.equal(u.taken>0,mode==='unseen')
+  }
+})
+
+test('a wounded bot saves Flash when it can step clear before the next beam pulse',()=>{
+  for(const edge of [false,true]){
+    const g=new Match(hero(142),{autoAttack:false},null,heroes,null,'Standard',null,hero(166))
+    const [a,u]=g.heroes
+    g.practice.ai=true
+    g.bot=(h,dt)=>evadeBeam(g,h,dt)
+    Object.assign(a,{x:42,y:50})
+    Object.assign(u,{x:50,y:edge?50.95:50,hp:u.max*.37})
+    assert.ok(g.cast(a,2,east))
+    for(let i=0;i<13;i++)g.tick(dt)
+    const first=u.taken
+    assert.ok(first>0&&!u.commonReady)
+    // The bot reacts on tick 14. The second pulse resolves on tick 17.
+    for(let i=0;i<4;i++)g.tick(dt)
+    assert.equal(u.commonReady>0,!edge)
+    assert.equal(u.taken,first)
   }
 })
 

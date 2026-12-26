@@ -2,14 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {piercingDanger} from '../web/piercing-danger.js'
+import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
+import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {inSight} from '../web/vision.js'
 import {incomingHits} from '../web/team-aid.js'
 import {clearLine} from '../web/nav.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
-const east={x:1,y:0},dt=1/30
+const east={x:1,y:0},north={x:0,y:-1},dt=1/30
 
 function scene(id,distance=8,side=0){
   const g=new Match(hero(167),{auto:false},null,heroes,null,'Standard',null,hero(id))
@@ -78,10 +79,12 @@ for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
   test(name+' uses team sight of the projectile without revealing or sampling the caster',()=>{
     const {g,u,a,step,warning}=scene(id)
     step(first)
+    const landing=flashLanding(u,north)
     a.hiddenUntil=10
     a.revealed=0
     assert.ok(g.concealed(a,u.team))
     assert.equal(warning().hits[0].at,end/30)
+    assert.ok(flashPiercing(g,landing).clear)
     assert.ok(!incomingHits(g,u))
     for(const [obj,key,value] of [[g.settings,'shotWarnings',false],[g,'replay',true],[g,'winner',1],
       [u,'hp',0],[u,'teleportGuards',1],[u,'invulnerable',3],[u,'untargetableUntil',3],
@@ -89,16 +92,19 @@ for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
       const saved=obj[key]
       obj[key]=value
       assert.equal(warning(),undefined,key)
+      assert.equal(flashPiercing(g,landing),undefined,key)
       obj[key]=saved
     }
     g.practice.guard.add(u)
     assert.ok(!warning())
+    assert.ok(!flashPiercing(g,landing))
     g.practice.guard.delete(u)
     u.recall=end/30
     assert.ok(warning())
     u.recall=0
     u.immune=3
     assert.equal(!!warning(),id===109)
+    assert.equal(!!flashPiercing(g,landing),id===109)
     u.immune=0
     assert.ok(g.cast(u,0))
     assert.ok(!warning())
@@ -106,6 +112,37 @@ for(const [id,first,end,side] of [[109,11,21,1.8],[174,22,27,.7]]){
     assert.ok(!warning())
     assert.ok(u.shield>0)
     assert.equal(u.hp,u.max)
+  })
+
+  test(name+' compares an immediate Flash against standing still through the contact tick',()=>{
+    for(const clear of [true,false]){
+      const {g,u,step}=scene(id,8,clear?0:4)
+      u.common='flash'
+      const point=flashLanding(u,north)
+      step(first-1)
+      assert.equal(flashPiercing(g,point),undefined)
+      step()
+      assert.equal(flashPiercing(g,null),undefined)
+      const {x,y,taken,commonReady}=u,seed=g.seed
+      // Recall finishes before contact until Flash interrupts it.
+      u.recall=g.time+dt
+      if(clear){
+        assert.equal(flashPiercing(g,point),undefined)
+        u.recall=end/30
+      }
+      const expected={clear,label:clear?'Clears wave':'In wave path',at:end/30}
+      assert.deepEqual(flashPiercing(g,point),expected)
+      assert.deepEqual(flashPiercing(g,point),expected)
+      assert.deepEqual([u.x,u.y,u.taken,u.commonReady,g.seed],[x,y,taken,commonReady,seed])
+      assert.ok(u.recall)
+      assert.ok(g.useCommon(u,north))
+      assert.ok(!u.recall)
+      step(end-first-1)
+      assert.equal(u.taken,taken)
+      step()
+      assert.equal(u.taken>taken,!clear)
+      assert.equal(flashPiercing(g,point),undefined)
+    }
   })
 }
 
@@ -115,8 +152,11 @@ test('an unseen Oak Bolt appears on entering sight and loses its forecast outsid
   const bolt=g.oakBolts[0]
   assert.ok(bolt.flyAt<=g.time&&!inSight(g,bolt,u.team,u))
   assert.ok(!warning())
+  const toward=flashLanding(u,{x:-1,y:0})
+  assert.equal(flashPiercing(g,toward),undefined,'landing vision cannot reveal a projectile')
   g.scout(u,bolt,3,1)
   assert.ok(warning())
+  assert.equal(flashPiercing(g,toward).clear,false)
   g.scouts=[]
   assert.ok(!warning())
   step(3)
@@ -157,6 +197,37 @@ test('the last active Soul Impact tick can still catch a hero entering the stati
   assert.ok(!warning())
 })
 
+test('Flash can enter the last stationary Soul Impact box from beyond walking range',()=>{
+  const {g,u,step,warning}=scene(109,11,4)
+  u.common='flash'
+  step(27)
+  assert.equal(warning(),undefined)
+  assert.deepEqual(flashPiercing(g,flashLanding(u,north)),{clear:false,label:'In wave path',at:28/30})
+  assert.ok(g.useCommon(u,north))
+  step()
+  assert.ok(u.hp<u.max)
+})
+
+test('a later hit at the Flash landing takes priority over escaping the first wave',()=>{
+  const {g,u,step,warning}=scene(174)
+  u.common='flash'
+  const mage=g.makeHero(hero(109),1,1)
+  Object.assign(mage,{x:42,y:46,puppet:true,ranks:[1,1,1]})
+  g.heroes.push(mage)
+  g.units.push(mage)
+  step(11)
+  assert.ok(g.cast(mage,0,east))
+  step(11)
+  assert.equal(warning().hits[0].at,27/30)
+  const point=flashLanding(u,north)
+  assert.deepEqual(flashPiercing(g,point),{clear:false,label:'In wave path',at:32/30})
+  assert.ok(g.useCommon(u,north))
+  step(9)
+  assert.equal(u.hp,u.max)
+  step()
+  assert.ok(u.hp<u.max)
+})
+
 test('a tower ring or visible second warning can close the only safe flank',()=>{
   const {g,u,step,warning}=scene(109,8,1.8)
   step(11)
@@ -185,8 +256,14 @@ test('two crossing projectiles share one route and consume Shroud in impact orde
   assert.equal(hits.length,2)
   assert.ok(hits[0].at<=hits[1].at)
   assert.ok(exit&&!exit.partial&&exit.x>0&&exit.y>0)
+  const clear=flashLanding(u,{x:0,y:1}),cross=flashLanding(u,{x:-1,y:0})
+  assert.deepEqual(flashPiercing(g,clear),{clear:true,label:'Clears wave',at:hits[0].at})
+  assert.deepEqual(flashPiercing(g,cross),{clear:false,label:'In wave path',at:27/30})
   u.shroud=hits[0].at+.01
   assert.ok(!warning())
+  assert.equal(flashPiercing(g,clear),undefined)
+  assert.deepEqual(flashPiercing(g,cross),{clear:false,label:'In wave path',at:hits[1].at})
+  assert.equal(u.shroud,hits[0].at+.01)
   u.shroud=0
   const taken=u.taken
   g.input.move=exit

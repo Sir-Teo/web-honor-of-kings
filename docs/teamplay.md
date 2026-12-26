@@ -277,7 +277,9 @@ Bots use **Purify** when more than a quarter second of control remains after the
 
 Bots with Flash can retreat from an enemy hero or tower at 25% health or below. They test actual landings against walls, visible warnings, boss slams and opposing tower ranges. Against a visible ground spell, bots first check whether walking can get them clear in time. At 20% HP or below, they can Flash during the last five ticks before impact. Against a freeze, launch or knockback, they can do so with up to 35% HP including shields. A bot near the center of a large attack can step toward the edge before using Flash. It checks the destination again each tick and keeps the spell if the landing would still be dangerous.
 
-Above those thresholds, a bot can also Flash to escape a visible ground strike that would defeat it. It checks earlier incoming hits and whether its shields will last until impact. If walking out of the center would let it survive the weaker outer hit, it saves Flash. A hidden caster’s damage cannot trigger this decision.
+Bots check Flash landings against visible waves, fans, fireballs, vortices, beams and spins. For Burning Sun Arrow and Shark Cannon they look 0.9 seconds ahead. They avoid landing in the path of a shot or in the blast around a teammate who would intercept it. When escaping a beam, a bot saves Flash if it can walk clear before the next pulse.
+
+Above those health thresholds, a bot can also Flash to escape a visible ground strike that would defeat it. It checks earlier incoming hits and whether its shields will last until impact. If walking out of the center would let it survive the weaker outer hit, it saves Flash. A hidden caster’s damage cannot trigger this decision.
 
 Roamers can use Heal for one critically injured teammate or two wounded allies in combat. These thresholds are browser AI choices. Run `node tests/bot-matches.mjs` to simulate seven drafts at the browser’s tick rate through crystal destruction and check that both sides use Flash, Smite and Heal and restore allied HP.
 

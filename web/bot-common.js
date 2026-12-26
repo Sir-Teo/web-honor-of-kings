@@ -1,6 +1,7 @@
 import {visibleField} from './pulse-fields.js'
 import {insideFountain} from './fountain.js'
 import {flashZones,unsafeWalk,walkBudget,walkLocked} from './ground-danger.js'
+import {flashThreat} from './flash-danger.js'
 import {clearLine} from './nav.js'
 import {unsafeFinish} from './counter-risk.js'
 import {controlTargets} from './area-control.js'
@@ -135,7 +136,9 @@ function blinkAway(g,u,home,threats,minGain,zones,escape,approach){
     const progress=dist(u,home)-dist(p,home)
     if(gain<minGain||!escape&&progress< -1)continue
     const score=gain+progress*.6+(escape ? .25*(dist(p,escape)-escape.radius) : 0)
-    if(score>best){best=score;aim=v}
+    // During the approach the projectile is still moving. Check the
+    // actual landing again on the tick when Flash can be spent.
+    if(score>best&&(approach||flashThreat(g,p,u)?.clear!==false)){best=score;aim=v}
   }
   if(!aim)return false
   if(approach){
