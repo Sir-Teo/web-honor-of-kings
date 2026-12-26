@@ -62,6 +62,28 @@ test('a brief loss between draws only invalidates the affected bar on a stack',(
   assert.equal(view.pick(40,16,45,50).valid(),true)
 })
 
+test('steering back into range in the same clock interval permits only fresh bar taps',()=>{
+  const {a,b,view,box}=contactScene()
+  view.save([box(a),box(b)],null,10)
+  const held=view.pick(40,16,15,20)
+  b.distant=true
+  view.check(null,30)
+  b.distant=false
+  view.save([box(a),box(b)],null,30)
+  assert.equal(held.valid(),false)
+  assert.equal(held.stack[1].valid(),true)
+  // A delayed press predating the repaint or tied with the loss is unsafe.
+  for(const stamp of [29,30]){
+    const delayed=view.pick(40,16,stamp,40)
+    assert.equal(delayed.valid(),false)
+    assert.equal(delayed.stack[1].valid(),true)
+  }
+  assert.equal(view.pick(40,16,31,40).valid(),true)
+  view.save([box(b)],null,50)
+  view.check(new Set([b]),50)
+  assert.equal(view.pick(40,16,51,52).valid(),false,'a loss after the draw still requires a repaint')
+})
+
 test('bar presses stay accurate at 120 Hz and expire across a suspension',()=>{
   const {a,b,view,box,target}=contactScene()
   for(let i=0;i<=102;i++)view.save([box(i===60?a:b)],null,i*1000/120)

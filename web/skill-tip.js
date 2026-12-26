@@ -1,4 +1,4 @@
-import {firstOutside} from './pointer-samples.js'
+import {tapSample} from './pointer-samples.js'
 import {skillForm,skillTitle} from './skill-form.js'
 import {equippedSpell} from './common.js'
 import {shadowInfo} from './gao.js'
@@ -36,6 +36,27 @@ function tipDetails(g,i,button){
     summary:button.dataset.block?button.dataset.aidHint:skillSummary(g,i),icon,form,learned:p.ranks[i],next:upgradeSummary(g,i)}
 }
 
+// Use the inspector's actual wall-clock deadline. A normal tap or flick
+// should finish before the cue appears, even in a paused practice match.
+export function inspectionMeter(parent,label){
+  const cue=document.createElement('div')
+  cue.className='inspectHold'
+  cue.setAttribute('aria-hidden','true')
+  cue.textContent=label
+  cue.hidden=true
+  parent.append(cue)
+  function hide(){
+    if(!cue.hidden)cue.hidden=true
+  }
+  function update(now,deadline){
+    const progress=1-(deadline-now)/skillPress.holdMs
+    if(progress<.25||progress>=1)return hide()
+    cue.style.setProperty('--inspected',progress)
+    cue.hidden=false
+  }
+  return {update,hide}
+}
+
 // The battle input controller keeps pointer capture. A touch can only become
 // a read after a stationary hold and stays a read until that finger lifts.
 export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
@@ -44,11 +65,13 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
   panel.setAttribute('role','tooltip')
   panel.hidden=true
   dock.append(panel)
+  const meter=inspectionMeter(dock,'Hold for details')
   const slots=['passive',0,1,2,...(shadow?['shadow']:[]),3]
   const control=i=>i==='passive'?basic:i==='shadow'?shadow:casts[i]
   let owner,index,showAt,touch=false,keyboard=false,last='',lastHint
   function hide(){
     if(!owner)return
+    meter.hide()
     owner.removeAttribute('aria-describedby')
     keyboard=false
     owner=null
@@ -70,33 +93,31 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
   // Teleport and Shadow are click actions. A completed hold consumes the
   // compatibility click, while a short tap keeps the normal click handler.
   function inspectTap(button,i){
-    let pointer,x,y,consumed,inspect
+    let press,consumed,inspect
     button.addEventListener('pointerdown',e=>{
       if(e.pointerType==='mouse'){consumed=false;return}
-      if(pointer!=null)return
+      if(press)return
       consumed=false
       if(e.button!==0||touch||g.input.aiming)return
-      pointer=e.pointerId
+      press={id:e.pointerId,x:e.clientX,y:e.clientY}
       try{button.setPointerCapture(e.pointerId)}catch{}
       taps.holdTap(e)
       inspect=g.settings.holdSkillInfo&&!(i===3&&g.player.teleport)
-      x=e.clientX
-      y=e.clientY
       if(inspect)hold(i,e.timeStamp)
     })
     button.addEventListener('pointermove',e=>{
-      if(e.pointerId===pointer&&!consumed&&firstOutside(e,x,y,10)){
+      if(e.pointerId===press?.id&&!consumed&&!tapSample(e,press)){
         consumed=true
         if(inspect&&owner===button&&panel.hidden)hide()
       }
     })
     const finish=e=>{
-      if(e.pointerId!==pointer)return
-      pointer=null
-      consumed||=e.type!=='pointerup'||Math.hypot(e.clientX-x,e.clientY-y)>10||
-        inspect&&(owner!==button||held(e.timeStamp))
+      if(e.pointerId!==press?.id)return
+      const point=!consumed&&e.type==='pointerup'&&tapSample(e,press)
+      press=null
+      consumed=!point||inspect&&(owner!==button||held(e.timeStamp))
       if(inspect&&owner===button)hide()
-      taps.finishTap(e,consumed)
+      taps.finishTap(e,consumed,point)
     }
     for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,finish)
     button.addEventListener('click',e=>{
@@ -140,7 +161,9 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
     button.addEventListener('pointerdown',()=>{if(!touch)hide()})
   }
   function update(now,allowed,refresh=true){
-    if(!owner||now<showAt)return
+    if(!owner)return
+    if(touch&&panel.hidden)meter.update(now,showAt)
+    if(now<showAt)return
     const i=index,button=control(i)
     // Inspection hides the aiming caption. Keep live warnings in sync
     // with the button even between the slower general HUD updates.
@@ -163,5 +186,5 @@ export function skillTip(g,dock,casts,upgrades,shadow,basic,taps){
       panel.hidden=false
     }
   }
-  return {hide,hold,held,update,key,get browsing(){return keyboard}}
+  return {hide,hold,held,update,key,get browsing(){return keyboard},get inspecting(){return touch}}
 }

@@ -1,12 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {earlierMoves,firstOutside,moveTime,roundedLift} from '../web/pointer-samples.js'
+import {earlierMoves,firstOutside,moveTime,roundedLift,tapSample} from '../web/pointer-samples.js'
 
 test('only a lift within the rounding tolerance keeps the last aim',()=>{
   const up={type:'pointerup',clientX:80,clientY:30}
   assert.ok(roundedLift(up,79.5,30.5))
   assert.ok(!roundedLift(up,80.75,30))
   assert.ok(!roundedLift({...up,type:'pointermove'},79.9,30))
+})
+
+test('a tap uses the final real position at the button edge and the travel limit',()=>{
+  const press={x:30.375,y:10}
+  const up={type:'pointerup',clientX:41,clientY:10}
+  assert.equal(tapSample({...up,clientX:30},press).x,press.x)
+  const point=tapSample({...up,type:'pointermove',clientX:40.375},press)
+  assert.equal(point.x,40.375)
+  assert.equal(tapSample(up,press),point)
+  assert.equal(tapSample({...up,clientX:41.125},press),null)
+  assert.equal(tapSample({...up,type:'pointermove'},press),null)
+  assert.equal(tapSample({...up,type:'pointermove',clientX:31,
+    getCoalescedEvents(){return [up,this]}},press),null)
 })
 
 test('a bundled turn shares its oldest timestamp and its full path with the controls',()=>{

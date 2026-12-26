@@ -87,10 +87,19 @@ async function run(){
       await tap('#recovery')
       await tap('#shadow')
       await tap('#recall')
+      // Recall refuses an active movement command. Center the same
+      // thumb and retry without lifting it or relying on a native click.
+      assert.ok(await p.evaluate(()=>game.input.move.x>0&&!game.player.recall))
+      await touch('touchMove',stick)
+      const recall=await center('#recall')
+      await touch('touchStart',stick,recall)
+      await touch('touchEnd',recall)
+      assert.ok(await p.evaluate(()=>!game.input.move.x&&game.player.recall>game.time))
+      await touch('touchMove',move)
       await tap('#common')
-      assert.deepEqual(await p.evaluate(()=>actions),['recovery','shadow','recall','common'])
+      assert.deepEqual(await p.evaluate(()=>actions),['recovery','shadow','recall','recall','common'])
       assert.ok(await p.evaluate(()=>game.input.move.x>0&&game.player.recoveryReady>game.time&&
-        game.player.shadowReady>game.time&&game.player.recall>game.time))
+        game.player.shadowReady>game.time))
       assert.ok(await p.isVisible('#portalMap'))
       await touch('touchEnd')
       await p.tap('#portalMap .travelCancel')
@@ -105,6 +114,33 @@ async function run(){
         await toolbar(false)
       }
       assert.deepEqual(await p.evaluate(()=>actions),['shadow','recovery','common'])
+      await p.tap('#portalMap .travelCancel')
+
+      // Some devices round only the lift. With a fractional start these
+      // two touches end at the same 10.25px, but only one actually slid.
+      await p.evaluate(enabled=>{
+        actions.length=0
+        game.settings.holdSkillInfo=enabled
+        window.addEventListener('pointerup',e=>{
+          if(!e.isPrimary)Object.defineProperty(e,'clientX',{value:Math.round(e.clientX)})
+        },true)
+      },width===360)
+      await touch('touchStart',stick)
+      await touch('touchMove',move)
+      const ids=['shadow','recovery','recall','common']
+      for(const distance of [10.25,9.875]){
+        for(const id of ids){
+          const down=await center('#'+id)
+          down.x=Math.floor(down.x)+.75
+          const end={...down,x:down.x+distance}
+          await touch('touchStart',move,down)
+          await touch('touchMove',move,end)
+          await touch('touchEnd',end)
+        }
+        assert.deepEqual(await p.evaluate(()=>actions),distance>10?[]:ids)
+      }
+      assert.ok(await p.evaluate(()=>game.input.move.x>0))
+      await touch('touchEnd')
       assert.deepEqual(errors,[])
       await p.close()
     }

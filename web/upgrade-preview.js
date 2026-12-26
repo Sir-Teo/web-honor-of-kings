@@ -2,6 +2,7 @@ import {skillPress} from './assets/skill-controls.js'
 import {skillIcon} from './heroes.js'
 import {secondsLeft} from './match-clock.js'
 import {skillAtRank} from './skill-details.js'
+import {inspectionMeter} from './skill-tip.js'
 import {autoSkills} from './skill-order.js'
 
 function rankColumn(g,i,rank){
@@ -16,8 +17,10 @@ export function bindUpgradePreview(g,hud,buttons,taps,beforeCommand,allowed){
   panel.setAttribute('role','tooltip')
   panel.hidden=true
   hud.append(panel)
+  const meter=inspectionMeter(hud,'Hold to compare')
   let pending,last
   function hide(){
+    meter.hide()
     if(pending?.shown)pending.button.removeAttribute('aria-describedby')
     pending=null
     panel.hidden=true
@@ -39,6 +42,7 @@ export function bindUpgradePreview(g,hud,buttons,taps,beforeCommand,allowed){
     if(!pending)return
     const {button,i,id,rank,showAt}=pending
     if(!allowed()||button.hidden||!taps.holding(button,id)||p.ranks[i]!==rank||!g.canUpgrade(p,i))return hide()
+    if(panel.hidden)meter.update(now,showAt)
     if(now<showAt||!refresh&&!panel.hidden)return
     const timer=autoSkills(g.settings,p.hero.id)?`<strong>Auto-upgrade in ${secondsLeft(p.autoAt,g.time)}s</strong>`:''
     const content=`<div class="previewTitle">${skillIcon(p.hero,i)}<b>${p.hero.skills[i][0]}</b>

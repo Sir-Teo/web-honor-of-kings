@@ -134,6 +134,36 @@ test('A short disable preserves an available skill and a longer disable drops it
   }
 })
 
+test('a beam queued during Robo Smash survives the tick that ends the stun',()=>{
+  // On tick 14, adding a second without snapping to the match clock puts
+  // the deadline a fraction past tick 44. Tick 9 is an aligned control.
+  for(const start of [0,5]){
+    const {g,u,input,step}=setup(142)
+    const foe=g.heroes.find(h=>h.team!==u.team&&h.hero.id===114)
+    Object.assign(foe,{x:52,y:50,level:4,ranks:[1,1,1]})
+    step(start)
+    assert.ok(g.cast(foe,1,{x:-1,y:0}))
+    step(9)
+    assert.ok(u.stun>g.time)
+    step(15)
+    const mana=u.mana
+    assert.ok(requestSkill(g,2,forward))
+    assert.equal(skillWait(g).wait,'0.5s')
+    step(14)
+    assert.ok(input.bufferedSkill&&!u.cd[2])
+    step(1)
+    assert.equal(input.bufferedSkill,null)
+    assert.equal(u.beamStart,g.time)
+    assert.ok(u.beam>g.time)
+    assert.ok(Math.abs(u.mana-(mana-u.hero.cost[2]))<1) // One tick of regeneration.
+    const ready=u.cd[2],hp=foe.hp
+    assert.ok(ready>g.time)
+    step(28)
+    assert.ok(foe.hp<hp)
+    assert.equal(u.cd[2],ready)
+  }
+})
+
 test('A longer follow-up stun or silence cancels the request, even after an early cleanse',()=>{
   for(const key of ['stun','silence']){
     const {g,u,input,e,step}=setup(166)

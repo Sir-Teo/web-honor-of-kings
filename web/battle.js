@@ -91,7 +91,7 @@ import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
-import {earlierMoves,firstOutside,moveTime,roundedLift,trackTap} from './pointer-samples.js'
+import {earlierMoves,moveTime,roundedLift,tapSample,trackTap} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop,openingWalk} from './route-stop.js'
 import {objectiveReadout} from './objective-walk.js'
@@ -388,8 +388,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   // An unlearned slot is a tap target, never an aim wheel. Inspecting or
   // learning it must leave buffered attacks, pursuit and steering intact.
   function trackLearning(e){
-    const {i,action,x,y}=learning
-    if(!learning.cancelled&&firstOutside(e,x,y,10)){
+    const {i,action}=learning
+    if(!learning.cancelled&&!tapSample(e,learning)){
       // Keep ownership through lift so Escape still dismisses this drag.
       learning.cancelled=true
       tip.hide()
@@ -1485,7 +1485,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
   const comparison=bindUpgradePreview(g,hud,upgrades,taps,beforeCommand,
-    ()=>!desktop()&&!learning&&!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
+    ()=>!desktop()&&!learning&&!tip.inspecting&&!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton],aimMoves=[]

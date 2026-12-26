@@ -1,4 +1,4 @@
-import {firstOutside} from './pointer-samples.js'
+import {tapSample} from './pointer-samples.js'
 import {skillIcon} from './heroes.js'
 import {commonSkills} from './common.js'
 import {attackButton,buttonWidth} from './attack-buttons.js'
@@ -132,12 +132,12 @@ export function bindBattleTaps(signal,root,dialog){
   }
   // Shadow and Teleport decide between inspection and activation at
   // the button. A native click can hit a different target after unpinning.
-  function finishTap(e,consumed){
+  function finishTap(e,consumed,point){
     const el=e.currentTarget
     const pinned=anchors.has(el)&&!!el.style.position
     if(pinned&&e.isPrimary&&e.type==='pointerup')pendingClick=e.pointerId
     const activate=!consumed&&(pinned||!e.isPrimary&&e.pointerType==='touch')&&
-      el.contains(document.elementFromPoint(e.clientX,e.clientY))
+      el.contains(document.elementFromPoint(point.x,point.y))
     releaseTap(e)
     if(activate)el.click()
   }
@@ -220,13 +220,14 @@ export function bindBattleTaps(signal,root,dialog){
   function track(e){
     const press=presses.get(e.pointerId)
     if(!press)return
-    const {el,x,y,activate,value}=press
-    if(!press.dragged&&firstOutside(e,x,y,10))press.dragged=true
+    const {el,activate,value}=press
+    const point=!press.dragged&&tapSample(e,press)
+    if(!point)press.dragged=true
     if(e.type!=='pointerup')return
     presses.delete(e.pointerId)
     if(activate&&e.isPrimary)pendingClick=e.pointerId
-    const valid=!press.dragged&&el.isConnected&&!el.disabled&&!el.hidden&&
-      el.contains(document.elementFromPoint(e.clientX,e.clientY))
+    const valid=point&&el.isConnected&&!el.disabled&&!el.hidden&&
+      el.contains(document.elementFromPoint(point.x,point.y))
     releaseTap(e)
     if(!valid)return
     if(activate)return activate(e,value)

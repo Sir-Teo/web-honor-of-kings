@@ -755,8 +755,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
-  const structureBars=[]
-  let castReport,hudMoved=false
+  const structureBars=[],heroBars=[]
+  let castReport,holdMeters=[],hudMoved=false
   function invalidateHud(){hudMoved=true}
   function measureHud(){
     hudMoved=false
@@ -898,6 +898,28 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         numberBounds.push(slot)
       }
     }
+    // Reserve a gap for the hold prompt only while the player inspects
+    // a skill. Use the last painted bars so the cue stays still as the
+    // camera follows the hero. Progress updates never measure layout.
+    if(touch)for(const cue of holdMeters){
+      if(cue.hidden)continue
+      const {width,height}=cue.getBoundingClientRect()
+      const {left,top,right}=safeField
+      const bottom=top+safeField.height*.48
+      const center=left+(safeField.width-width)/2
+      const preferred=top+safeField.height*(w>h?.16:.23)
+      const blocks=[...barControls,...heroBars,...structureBars]
+      if(shop)blocks.push(shop)
+      const fit=y=>topSlot({left,top:y,right,bottom},blocks,width,height,center,0,{gap:4,depth:1})
+      const slot=fit(preferred)||fit(top+4)
+      cue.style.visibility=slot?'visible':'hidden'
+      if(slot){
+        cue.style.left=slot.left-left+'px'
+        cue.style.top=slot.top-top+'px'
+        barControls.push(slot)
+        numberBounds.push(slot)
+      }
+    }
     info?.layout(numberBounds,shop,scoreBounds)
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
@@ -953,6 +975,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   function observeHud(portraitControls,resizeControls){
     enemyHud=portraitControls
     castReport=root.querySelector('#castReport')
+    holdMeters=[...root.querySelectorAll('.inspectHold')]
     const controls=root.querySelector('#battleControls'),origin=root.querySelector('#hudOrigin')
     touchButtons=[...root.querySelectorAll('#stick,#combat button,#recall,#recovery,#common,#moon,#roam')]
     numberElements=[...root.querySelectorAll('#mini,#directSignals,#shareSkill,#expandMap,#cameraShift,#pause,#quick,#quickAlt,#quickPlan,#dock')]
@@ -966,6 +989,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Coalesce simultaneous lifts into one measurement on the next draw.
     controls.addEventListener('hudrelease',invalidateHud,{signal})
     if(castReport)hudObserver.observe(castReport)
+    for(const cue of holdMeters)hudObserver.observe(cue)
     if(selfHealth)hudObserver.observe(selfHealth)
     if(openingWalk)hudObserver.observe(openingWalk)
     for(const button of root.querySelectorAll('#portraits button'))hudObserver.observe(button)
@@ -2846,7 +2870,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const visibleBars=edges.length?bars.filter(b=>!edges.some(e=>e.u===b.u)):bars
     const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
+    const startBars=occupied.length
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
+    heroBars.length=0
+    for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     // A damage penalty can fill the last row below teammate portraits.
     // Fit a smaller crystal bar in the gap beside the hero's HP.
     if(crowdedCrystal){

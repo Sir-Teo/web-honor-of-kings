@@ -1,5 +1,6 @@
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
 import {fightContact,rewardNotice,keyGold as controlGold,perfectGold} from './teamfight.js'
+import {advanceTime} from './match-clock.js'
 
 // Keep individual timestamps so a fresh hit doesn't renew old damage.
 const windowSeconds=8
@@ -59,6 +60,9 @@ function claimControl(g,u,cast,payout,victim){
 // knock-ups, stuns and silences must not earn the same duration twice.
 export function disable(g,u,v,end,key='stun',action){
   if(!v.hp)return
+  // Keep tick-aligned disables on the match clock. A tiny overshoot can
+  // otherwise interrupt a queued channel on the very tick it starts.
+  end=advanceTime(end,0)
   const barrier=key==='stun'&&end>g.time&&iceArmorGrant(v,g.time)
   if(barrier){
     v.iceBarrier=barrier

@@ -64,6 +64,58 @@ async function main(){
       await send('touchEnd',back)
       assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
 
+      // Show the same hold clock for both ways of inspecting a skill.
+      // The steering thumb remains active through the inspection.
+      const skillOne=await center('.spell.s0',2)
+      const cue=p.locator('.inspectHold:not([hidden])')
+      for(const [point,caption,panel] of [[plus,'Hold to compare','#upgradePreview'],[skillOne,'Hold for details','#skillTip']]){
+        await p.evaluate(()=>{reset();u.autoAt=g.time+10})
+        await send('touchStart',right,point)
+        await p.evaluate(()=>draw(7))
+        assert.equal(await cue.count(),0)
+        await p.evaluate(()=>draw(8))
+        await cue.waitFor()
+        assert.equal(await cue.innerText(),caption)
+        assert.ok(await cue.evaluate(el=>{
+          const progress=+el.style.getPropertyValue('--inspected')
+          const b=el.getBoundingClientRect(),safe=document.querySelector('#battleControls').getBoundingClientRect()
+          const clear=[...document.querySelectorAll('#score,#portraits button,#allies,#combat button,#mini,#status>span')]
+            .every(control=>{
+              const r=control.getBoundingClientRect()
+              return !r.width||!r.height||b.left>=r.right||b.right<=r.left||b.top>=r.bottom||b.bottom<=r.top
+            })
+          return clear&&Math.abs(progress-.5)<.001&&b.left>=safe.left&&b.right<=safe.right&&
+            b.top>=safe.top&&b.bottom<=safe.bottom&&getComputedStyle(el).pointerEvents==='none'
+        }))
+        if(process.env.CAPTURE)await p.screenshot({path:'.work/inspect-'+panel.slice(1)+'-'+width+'.png'})
+        await p.evaluate(()=>{draw(8);draw(8)})
+        assert.ok(await p.isVisible(panel))
+        assert.equal(await cue.count(),0)
+        await send('touchEnd',point)
+        assert.ok(await p.isHidden(panel))
+        assert.deepEqual(await state(),[[1,1,0],1,1,[0,0,0]])
+      }
+
+      // A small drift can end just inside the tap radius even if the
+      // browser rounds the lift outside. A real movement past it cancels.
+      for(const point of [plus,skillOne])for(const distance of [10.25,9.875]){
+        const rank=point===plus?1:0
+        await p.evaluate(rank=>{reset();u.ranks[0]=rank;draw(1)},rank)
+        await p.evaluate(distance=>window.addEventListener('pointerdown',down=>{
+          for(const [type,dx] of [['pointermove',distance],['pointerup',10.25]]){
+            window.addEventListener(type,e=>{
+              Object.defineProperties(e,{clientX:{value:down.clientX-dx},clientY:{value:down.clientY}})
+            },{capture:true,once:true})
+          }
+        },{capture:true,once:true}),distance)
+        await send('touchStart',right,point)
+        const drift={...point,x:point.x-distance}
+        await send('touchMove',right,drift)
+        await send('touchEnd',drift)
+        const learned=Number(distance<=10)
+        assert.deepEqual(await state(),[[rank+learned,1,0],1-learned,1,[0,0,0]],width+' rank '+rank+' drag '+distance)
+      }
+
       // Arthur prefers his second skill. A manual choice before tick three
       // wins even when the click arrives at tick five. Ties go to the timer.
       for(const at of [2,3,4]){

@@ -35,7 +35,7 @@ Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recom
 
 A locked skill shows the earliest level at which you can spend a point on it. Tap the lock or press the skill key to see how much XP you still need. Hold it for one second on touch screens or hover with a mouse to check the first rank and any later level in your plan. Inspecting or learning a skill keeps your current pursuit and queued attacks intact.
 
-On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. Lift to close without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
+On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. The gold ring beside **Hold to compare** fills as you wait. Lift after the comparison opens to close it without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
 
 Under **Settings → Skills**, change **Auto-Add Skill Points** for all heroes. For a single hero, choose their name under **Skill settings for**, then select **On**, **Off** or **Use global**. Save lobby edits before leaving. Changes in the pause menu take effect immediately.
 
@@ -71,7 +71,7 @@ Hover over any of the three main skills or its upgrade button for a quarter seco
 
 The APK’s `SkillSendCmdMode` group orders the two choices as press and release. The browser keeps release as its default and decides which actions need aiming from their targeting rules.
 
-For skills cast on release, hold a skill or common spell still for one second to read its description and current values. Lift to close without casting or upgrading. The hold counts even if you lift before the next frame appears. You can keep steering with your other thumb.
+For skills cast on release, hold a skill or common spell still for one second to read its description and current values. After a quarter second, **Hold for details** shows your progress if there’s space above the fight. Keep holding until the panel opens, then lift to close without casting or upgrading. The hold counts even if you lift before the next frame appears. You can keep steering with your other thumb.
 
 Drag before the second is up to keep aiming. Ying’s charged dash and active recasts keep their release behavior. Turn off **Settings → Skills → Hold to show skill details** to aim indefinitely without dragging. The gesture follows the [regional control setting](https://www.taptap.cn/moment/227582337129382773) and [hold-to-cancel behavior](https://www.233leyuan.com/post-detail/1952550345220317247).
 
@@ -471,6 +471,8 @@ You can steer, aim a skill and attack with three fingers. The skill keeps its ai
 On the [Teleport destination map](map.md#river-objectives-and-portal), hold and drag to inspect a target, then release to go. To pick one minion out of a group, use the previous and next buttons and tap **Go**. If you change destinations while holding **Go**, release it and tap again to confirm the new target. **↑** and **↓** change lanes, **←** and **→** cycle through targets and **Enter** confirms.
 
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. If you’re still steering or holding Attack, a prompt tells you which control to release. Then tap Recall or the selected destination again. A quick attack or stick flick you already released won’t cancel a newer channel. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
+
+If the phone rounds your position when you lift, a stationary tap keeps the last position of your finger. This applies to utility buttons, unlearned skills, upgrades and Quick Buy. A swipe beyond the tap limit still cancels the command.
 
 When the browser toolbar moves or the phone’s safe area changes, most controls stay under your finger until you lift it. The next gesture uses the new layout.
 

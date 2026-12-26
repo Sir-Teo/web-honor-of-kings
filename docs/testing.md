@@ -171,7 +171,7 @@ The same attack test slides from Attack to Last Hit while steering. It repeats t
 
 | Check | Command |
 | --- | --- |
-| Per-hero upgrade settings, countdown, pause, drag cancellation, releases at the deadline and upgrading through a toolbar change while steering and aiming | `node tests/skill-learning.cjs`, `node tests/upgrade-input.cjs` |
+| Per-hero upgrade settings, hold progress for skill details and rank comparison, rounded lifts, releases at the upgrade deadline and toolbar changes while steering and aiming | `node tests/skill-learning.cjs`, `node tests/upgrade-input.cjs` |
 | Score and effects layout on the first frame after resize, safe area shifts, health bar placement during separate lifts, idle layout measurements and taps released before the browser reports a shift | `node tests/safe-area-shift.cjs` |
 | Touch layout, matching preview and battle controls after swapping buttons at 320 × 260, simultaneous steering and casting, safe areas and rotation | `node tests/touch-layout.cjs` |
 | Steering from the top edge of the joystick as a tower warning clears and returns, signal and combat button hit tests with cutouts and the home indicator | `node tests/mobile-messages.cjs` |

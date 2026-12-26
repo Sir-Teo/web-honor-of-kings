@@ -154,7 +154,7 @@ export const barTapMs=350
 // press to be recognized and canceled after a busy frame.
 export function barContacts(game){
   const frames=[],capacity=128,unavailable=new WeakMap(),watched=new Set()
-  let count=0
+  let count=0,paint=0
   function reset(){
     if(count)frames.length=count=0
     watched.clear()
@@ -162,6 +162,7 @@ export function barContacts(game){
   function save(targets,hidden,now=performance.now()){
     const frame=frames[count%capacity]??={boxes:[]}
     frame.at=now
+    frame.paint=++paint
     frame.life=game.player.life
     frame.boxes.length=0
     // Keep the original paint order across the hero and monster layers.
@@ -180,7 +181,9 @@ export function barContacts(game){
   function check(hidden,now=performance.now()){
     for(const u of watched){
       if(game.canLock(u,'bar',hidden))continue
-      unavailable.set(u,now)
+      // A fresh paint can share the loss's rounded clock time. Keep draw
+      // order separately, but reject a delayed tap tied with the loss.
+      unavailable.set(u,{paint,at:now})
       watched.delete(u)
     }
   }
@@ -189,7 +192,7 @@ export function barContacts(game){
     for(let i=count-1;i>=Math.max(0,count-capacity);i--){
       const frame=frames[i%capacity]
       if(frame.at>stamp)continue
-      const {life:playerLife,at}=frame
+      const {life:playerLife,paint:painted}=frame
       const hits=[]
       for(const {u,life,left,top,right,bottom,labelTop} of frame.boxes){
         if(x<left||x>right||y<top||y>bottom)continue
@@ -197,8 +200,9 @@ export function barContacts(game){
         // through to a nearby button. Never let a lost target return.
         let canceled=expired
         hits.push({target:u,labelTop,valid(){
+          const loss=unavailable.get(u)
           if(!canceled&&(playerLife!==game.player.life||u.life!==life||
-             unavailable.get(u)>=at||!game.canLock(u,'bar')))canceled=true
+             loss&&(loss.paint>=painted||loss.at>=stamp)||!game.canLock(u,'bar')))canceled=true
           return !canceled
         }})
       }

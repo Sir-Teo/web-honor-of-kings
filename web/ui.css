@@ -4962,6 +4962,21 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 
 /* Leave the skill buttons and their upgrade shortcuts unobstructed. */
 #skillTip{display:none}
+.inspectHold:not([hidden]){
+  position:absolute;visibility:hidden;
+  display:flex;align-items:center;gap:.52em;padding:.28em .95em .28em .32em;
+  border-radius:2em;border:1px solid #88cfff88;background:linear-gradient(#163d5bf5,#05182cf5);
+  box-shadow:0 3px 10px #010f207d,inset 0 1px #d0f4ff1a;
+  font:600 clamp(12px,1.5vw,15px)/1.15 HoK,sans-serif;white-space:nowrap;
+  color:#f4fbff;z-index:7;pointer-events:none
+}
+.inspectHold::before{
+  content:'i';display:grid;place-items:center;width:1.58em;aspect-ratio:1;
+  font:bold 1.25em/1 Georgia,serif;color:#ffe1a1;border-radius:50%;
+  background:radial-gradient(closest-side,#102c47 calc(100% - 3px),transparent calc(100% - 2px)),
+    conic-gradient(#ffdc8a calc(var(--inspected)*1turn),#5384a4 0)
+}
+.desktop .inspectHold{display:none}
 #upgradePreview:not([hidden]){
   position:absolute;z-index:8;pointer-events:none;left:50%;transform:translateX(-50%);
   top:clamp(40px,9%,90px);width:min(28em,94%);padding:.7em 1em;

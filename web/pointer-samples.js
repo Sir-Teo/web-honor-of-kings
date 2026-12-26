@@ -54,3 +54,13 @@ export function firstOutside(e,x,y,radius){
   }
   return Math.hypot(e.clientX-x,e.clientY-y)>radius?e:null
 }
+
+// Tap buttons allow motion up to and including the rim. Use one position
+// for both the travel limit and the button hit test on a rounded lift.
+// A null sample cancels the press, even if the finger later returns.
+export function tapSample(e,press,radius=10){
+  const previous=press.lastPoint??press
+  if(roundedLift(e,previous.x,previous.y))return previous
+  if(firstOutside(e,press.x,press.y,radius))return null
+  return press.lastPoint={x:e.clientX,y:e.clientY}
+}
