@@ -2,7 +2,7 @@ import {secondsLeft,impactCountdown} from './match-clock.js'
 import {dispelPlan} from './dispel.js'
 import {shroudThreat,windsThreat,moonThreat} from './defensive-skills.js'
 import {cooldownText} from './hud-text.js'
-import {commonSkills,commonCooldown,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
+import {commonSkills,commonCooldown,canUseCommon,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
 import {actives} from './item-skills.js'
 import {activeCooldown} from './item-effects.js'
 import {roamReadyAt,roamDuration} from './roaming.js'
@@ -208,19 +208,26 @@ function commonControl(g,button,describe,ring){
       button.setAttribute('aria-label',channel?'Cancel Teleport':'Teleport')
     }
     const cooldownChanged=ring(channel?0:p.commonReady,p.commonDuration,acc,channel)
-    let label=spell.name,detail
+    let label=spell.name,detail,hint
     if(common==='smite'){
       // The field has already chosen the aimed target. A null result
       // means a cancelled or invalid aim. Only idle taps need a scan.
       const preview=smiteAim===undefined?smitePreview(g,p):smiteAim
-      const damage=Math.floor(preview?.damage??smiteDamage(p))
-      label=damage
+      if(smiteAim===null){
+        // Losing the ring mid-drag must not replace a reduced boss hit
+        // with the full damage of an idle button.
+        label='—'
+        if(!g.input.cancel&&canUseCommon(g,p))hint=g.input.castError||'No target marked'
+      }else{
+        label=Math.floor(preview?.damage??smiteDamage(p))
+        detail=label+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+
+          (preview?.lethal?' · Lethal':preview?.target.hero?' · '+hitOutcome(preview):'')
+        hint=smiteAim?.window?.text
+      }
       if(aura!==!!p.jungle){
         aura=!!p.jungle
         button.setAttribute('aria-label',aura?'Smite Aura':'Smite')
       }
-      detail=damage+' damage'+(preview?.target.hero?' · '+preview.target.hero.name:'')+
-        (preview?.lethal?' · Lethal':preview?.target.hero?' · '+hitOutcome(preview):'')
       if(preview?.target.hero)finish??=finishGuide(g,[preview])
       empowered(!!preview?.lethal&&!finish?.danger)
     }else if(common==='stun'||common==='intimidate'){
@@ -254,7 +261,6 @@ function commonControl(g,button,describe,ring){
     if(finish?.warning)detail+=' · '+finish.warning
     reflect(!!finish?.danger)
     if(finish?.danger)label='!'
-    const hint=smiteAim?.window?.text
     if(detail!==damageText||hint!==smiteHint){
       if(hint!==smiteHint){
         smiteHint=hint

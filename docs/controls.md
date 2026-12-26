@@ -119,7 +119,7 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 ### Walking and queued routes
 
-On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers head to the Azure Golem. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
+On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
 
 Right-click either map to walk. **M** opens the large map. **Shift + right-click** on a map or the field adds a stop. The large map shows the remaining count and marks the next stop with the largest circle. **Backspace** removes the last queued stop without interrupting the current walk or attack-move. **Esc** closes the map and keeps you moving. **X** stops the route. WASD takes over immediately.
 
@@ -370,11 +370,11 @@ The default attack, skill and upgrade positions come from `Form_Battle_Part_Skil
 
 The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for each auxiliary button, and 50 and 75 for each of the three skills. A direct touch belongs to the visible control. If a finger lands on bare ground inside multiple active circles, the browser chooses the nearest inner edge at press time. This tie-breaking rule is an estimate. Dragging stays with the chosen button unless you enable [sliding between attacks](#slide-between-attack-buttons). Attack darkens on press while the two smaller buttons brighten. The tint changes over 100 ms and the blue ring expands over 300 ms. Reduced motion skips the transition and burst. The two detached ring textures are visual matches and the browser approximates the additive material with screen blending.
 
-The helmet and tower buttons share a cyan highlight. The helmet indicates a predicted last hit. The tower button lights up when an unlocked enemy tower or crystal in range can take damage. You can still be waiting for the next swing. Check the blue ring on Attack for timing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower and sharing hints**.
+The helmet and tower buttons share a cyan highlight. The helmet indicates a predicted last hit. The tower button lights up when an unlocked enemy tower or crystal in range can take damage. You can still be waiting for the next swing. Check the blue ring on Attack for timing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower, camp and sharing hints**.
 
 Tap **Tower** or use its keyboard shortcut (default **C**) to attack a structure. Pointing at a valid structure selects it. Otherwise the button prefers the nearest structure you can damage, with one exception. If the next hit can finish the crystal, **Tower** targets it even when a tower is closer. A tap in the last 150 ms of recovery can reserve that hit. Your hero lock and normal **Attack** priority stay in place.
 
-**Final hit ready** shows the crystal’s remaining HP and gives the tower button a gold ring. Narrow phones show **Final hit**. If you point at a different tower in range, the cue clears. Turning off **Last-hit, tower and sharing hints** hides the cue and keeps the targeting rules.
+**Final hit ready** shows the crystal’s remaining HP and gives the tower button a gold ring. Narrow phones show **Final hit**. If you point at a different tower in range, the cue clears. Turning off **Last-hit, tower, camp and sharing hints** hides the cue and keeps the targeting rules.
 
 The estimate assumes you could lose minion cover, ignores item triggers and allows for a second of possible repairs. An early tap also accounts for recovery time and expiring range or damage boosts. Control effects or new protection can still stop the attack.
 

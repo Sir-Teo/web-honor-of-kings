@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {heroes,teamFor} from '../web/heroes.js'
-import {positions,assigned} from '../web/lanes.js'
+import {heroes,teamFor,replaceBot} from '../web/heroes.js'
+import {positions,assigned,openingGuide,followOpening,openingAvailable,openingPlan} from '../web/lanes.js'
 import {spellFor} from '../web/loadouts.js'
-import {Match} from '../web/game.js'
+import {Match,dist} from '../web/game.js'
+import {firstCamp} from '../web/jungle.js'
+import {open,clearLine} from '../web/nav.js'
+import {restoreSettings} from '../web/settings.js'
 import {openingWalk} from '../web/route-stop.js'
 import {snapshot,restoreReport} from '../web/history.js'
 import {buildFor,indexOf,items} from '../web/equipment.js'
@@ -42,10 +45,6 @@ test('saved common skill choices take priority and reports restore valid assignm
   assert.equal(restoreReport(record).player.hero,hero)
 })
 
-import {openingGuide} from '../web/lanes.js'
-import {firstCamp} from '../web/jungle.js'
-import {open} from '../web/nav.js'
-
 test('opening routes follow walkable ground to the assigned outer tower or Azure camp',()=>{
   for(const [lane,key] of positions){
     const g=new Match(assigned(heroes[0],lane)),u=g.player
@@ -79,7 +78,37 @@ test('both junglers arrive before their first camp spawns and attack when it app
   }
 })
 
-import {followOpening,openingAvailable,openingPlan} from '../web/lanes.js'
+test('opening Walk lets every hero hit Azure with one tap on the 0:30 tick on either side',()=>{
+  for(const hero of heroes)for(const team of [0,1]){
+    const pick=team?heroes.find(h=>h.id!==hero.id):assigned(hero,'Jungle')
+    const pool=team?replaceBot(pick,heroes,team,'Jungle',hero.id):heroes
+    const g=new Match(pick,restoreSettings({autoAttack:false}),null,pool)
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    if(team)g.player=g.heroes.find(h=>h.team===team&&h.hero.lane==='Jungle')
+    const u=g.player,c=firstCamp(g,u),guide=openingGuide(g),label=hero.name+' side '+team
+    assert.equal(u.hero.id,hero.id,label)
+    assert.deepEqual(guide.points.at(-1),c.spawn,label)
+    assert.ok(followOpening(g,guide),label)
+    while(g.input.order&&g.time<29)g.tick(1/30)
+    assert.ok(!g.input.order,label)
+    assert.ok(dist(u,guide.points[guide.stops.at(-1)])<1e-7,label)
+    const gap=dist(u,c.spawn)
+    assert.ok(gap>2&&gap<g.attackReach(),label+' gap '+gap)
+    assert.ok(open(u.x,u.y)&&clearLine(u,c.spawn),label)
+
+    g.time=899/30
+    Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    g.tick(1/30)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    assert.equal(u.attackAt,30,label)
+    assert.ok(u.lastStrike?.target===c,label)
+    assert.equal(dist(u,c.spawn),gap,label)
+    for(let i=0;i<45;i++)g.tick(1/30)
+    assert.equal(u.attackAt,30,label)
+    assert.ok(c.hp<c.max&&c.aggro===u,label)
+  }
+})
 
 test('the opening shortcut stages all five roles on their guide using ordinary editable map orders',()=>{
   for(const [lane] of positions){

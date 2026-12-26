@@ -2019,13 +2019,16 @@ export class Match{
     }
     return remaining
   }
+  spawnCamp(u){
+    if(alive(u))return true
+    if(this.time+1e-8<u.deadUntil)return false
+    awakenCamp(u,this.time)
+    if(!u.wild)this.cue(u,u.buff+'-born')
+    return true
+  }
   golem(u,dt){
     const t=this.time
-    if(!alive(u)){
-      if(t<u.deadUntil)return
-      awakenCamp(u,t)
-      if(!u.wild)this.cue(u,u.buff+'-born')
-    }
+    if(!this.spawnCamp(u))return
     if(leashRemaining(u)<0&&!passAggro(u,t)){
       u.aggro=u.threat=null;u.returning=true;u.burn=null
     }
@@ -2642,6 +2645,9 @@ export class Match{
     }
     const t=this.time,human=manualHero(this)
     riverPhase(this)
+    // Camps come after heroes in unit order. Make the whole pack
+    // targetable on the spawn tick before anyone chooses an attack.
+    for(const c of this.camps)if(!alive(c))this.spawnCamp(c)
     // Expire defenses before movement contacts, scheduled hits or a new
     // shield can use the previous amount. Wuyan refreshes both parts together.
     for(const u of this.heroes){

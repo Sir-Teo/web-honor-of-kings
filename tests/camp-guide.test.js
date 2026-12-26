@@ -1,12 +1,132 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Match} from '../web/game.js'
+import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {open,clearLine} from '../web/nav.js'
 import {practiceCamp} from '../web/practice.js'
 import {campDetails} from '../web/camp-guide.js'
+import {campWalkPlan} from '../web/camp-route.js'
+import {planStops,routeDefenses,travelSeconds} from '../web/map-route.js'
 
 const setup=()=>new Match(heroes[1],{auto:false},null,heroes,null,'Standard',null,heroes[0])
+
+test('melee and ranged walks reach all sixteen camps on time without pulling a pack',()=>{
+  for(const hero of [heroes[0],heroes[2]]){
+    const g=new Match(hero,{autoAttack:true}),p=g.player
+    g.time=30
+    let count=0
+    for(const c of g.camps){
+      if(c.wild?.small)continue
+      const pack=c.wild?.pack??[c]
+      for(const m of pack)g.golem(m,0)
+      const start=g.time,plan=campWalkPlan(g,c),eta=travelSeconds(g,plan,false)
+      assert.equal(plan.seconds,Math.ceil(eta))
+      assert.equal(plan.stops.length,1)
+      assert.equal(plan.risk,false)
+      assert.deepEqual(routeDefenses(g,plan),[])
+      g.orderStops(plan.stops,false)
+      assert.equal(g.input.order.attackMove,false)
+      assert.ok(!g.input.order.target)
+      for(let i=0;i<1800&&g.input.order;i++){
+        g.time+=1/30
+        g.followOrder(1/30)
+      }
+      assert.equal(g.input.order,null)
+      assert.ok(Math.abs(g.time-start-eta)<.06)
+      assert.ok(dist(p,c)<p.range)
+      assert.equal(campWalkPlan(g,c).seconds,0)
+      g.playerActions(1/30,false)
+      for(const m of pack){
+        assert.ok(clearLine(p,m)&&dist(p,m)>2.9)
+        assert.ok(!m.aggro&&m.hp===m.max)
+      }
+      count++
+    }
+    assert.equal(count,16)
+  }
+})
+
+test('the enemy Cheetah walk detours around the tower and reuses the path with a fresh ETA',()=>{
+  const g=new Match(heroes[0]),c=g.camps.find(m=>m.buff==='cheetah'&&m.side===1)
+  g.time=30
+  const plan=campWalkPlan(g,c)
+  const direct=planStops(g,[plan.stops[0].goal],false,false)
+  const [tower]=routeDefenses(g,direct)
+  assert.equal(tower.kind,'tower')
+  assert.deepEqual(routeDefenses(g,plan),[])
+  assert.equal(plan.risk,false)
+  g.player.stun=g.time+3
+  const delayed=campWalkPlan(g,c,plan)
+  assert.equal(delayed.stops,plan.stops)
+  assert.equal(delayed.seconds,plan.seconds+3)
+  g.time+=3
+  g.orderStops(plan.stops,false)
+  assert.equal(g.input.order.avoid,true)
+  for(let i=0;i<1800&&g.input.order;i++){
+    g.time+=1/30
+    g.followOrder(1/30)
+    assert.ok(dist(g.player,tower)>tower.range)
+  }
+  assert.ok(dist(g.player,c.spawn)<g.player.range)
+})
+
+test('only an unavoidable defense triggers the warning, and a fallen tower clears it',()=>{
+  const g=new Match(heroes[0]),c=g.camps[0]
+  const tower=g.defenses.find(d=>d.team===1&&d.kind==='tower')
+  // Place the staging point inside a firing circle.
+  tower.range=dist(tower,campWalkPlan(g,c).stops[0].goal)+.1
+  const exposed=campWalkPlan(g,c)
+  assert.ok(exposed.risk&&!exposed.stops[0].avoid)
+  assert.ok(routeDefenses(g,exposed).includes(tower))
+  tower.hp=0
+  const safe=campWalkPlan(g,c,exposed)
+  assert.ok(!safe.risk&&safe.stops[0].avoid)
+  assert.deepEqual(routeDefenses(g,safe),[])
+  Object.assign(g.player,c.spawn)
+  const nearby=campWalkPlan(g,c,safe)
+  assert.ok(nearby.seconds<safe.seconds)
+  assert.deepEqual(nearby.from,c.spawn)
+  const other=campWalkPlan(g,g.camps[1],nearby)
+  assert.ok(dist(other.stops[0].goal,g.camps[1].spawn)<g.player.range)
+})
+
+test('camp previews follow the public spawn and ignore a previous route and hidden monsters',()=>{
+  const g=new Match(heroes[0]),p=g.player,c=g.camps.find(m=>m.buff==='boar'&&m.side===1)
+  g.time=60
+  g.concealed=()=>{throw Error('preview inspected fog')}
+  const plan=campWalkPlan(g,c)
+  g.order({x:50,y:50})
+  g.order(g.camps[0].spawn,null,true,true)
+  const before=structuredClone([g.input.order,p.route])
+  Object.assign(c,{hp:1,x:50,y:50,face:{x:1,y:0},aggro:p,returning:true})
+  p.range+=2
+  assert.deepEqual(campWalkPlan(g,c),plan)
+  p.stun=g.time+3
+  assert.equal(campWalkPlan(g,c).seconds,plan.seconds+3)
+  assert.deepEqual([g.input.order,p.route],before)
+})
+
+test('invalid or unavailable walks leave the current order and queue untouched',()=>{
+  const g=new Match(heroes[0]),p=g.player,c=g.camps[0]
+  g.order({x:50,y:50})
+  g.order(c.spawn,null,true,true)
+  const before=structuredClone([g.input.order,p.route])
+  const practice=setup()
+  assert.equal(campWalkPlan(practice,practice.camps[0]),undefined)
+  assert.equal(campWalkPlan(g,practice.camps[0]),undefined)
+  assert.equal(campWalkPlan(g,g.camps.find(m=>m.wild?.small)),undefined)
+  for(const change of [{hp:0},{hp:p.hp,moonUntil:1},{moonUntil:0,x:NaN}]){
+    Object.assign(p,change)
+    assert.equal(campWalkPlan(g,c),undefined)
+  }
+  Object.assign(p,p.spawn)
+  g.winner=0
+  assert.equal(campWalkPlan(g,c),undefined)
+  g.winner=null
+  c.spawn.x=NaN
+  assert.equal(campWalkPlan(g,c),undefined)
+  assert.deepEqual([g.input.order,p.route],before)
+})
 
 test('all sixteen practice camps have an unobstructed entry and independent timers',()=>{
   const g=setup(),p=g.player

@@ -74,6 +74,7 @@ import {levelEffects} from './level-up.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,doubleRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
 import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
+import {nearbyCampHint,drawCampClock} from './camp-timing.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
 import {fallingMeteor,meteorContact,meteorTally,meteorWarning} from './meteor-contacts.js'
@@ -2467,6 +2468,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
     const desktop=root.classList.contains('desktop')
+    const campHint=nearbyCampHint(game,sight,hidden,desktop)
+    if(campHint?.fraction)drawCampClock(ctx,...screen(campHint.point),s,aspect,campHint)
     const showHealth=game.settings.monsterHealth!=='hide'
     for(const u of game.units){
       if(hidden.has(u))continue
@@ -3189,25 +3192,27 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     const danger=drawWarnings(occupied)
-    // The crystal's tall health bar can be above a short viewport. Use
-    // the ground anchor and reserve a gap clear of controls and warnings.
+    // Ground labels stay close to their targets even if the health bar
+    // is above the viewport. Keep clear of controls, heroes and warnings.
+    function groundLabel(point,text,color,offset){
+      const [x,y]=hudPoint(point)
+      if(x<0||x>w||y<0||y>h)return
+      const label={x,y,text,color},taken=occupied.concat(barControls)
+      for(const bar of sorted)if(bar.body)taken.push(bar.body)
+      hud.save()
+      hud.font='bold 12px HoK'
+      hud.textAlign='center'
+      hud.textBaseline='middle'
+      aimMarkers(hud,[label],offset,w,h,taken)
+      hud.restore()
+      if(label.place)occupied.push(taken.at(-1))
+    }
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
     if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
-      const [x,y]=hudPoint(finalCrystal)
-      if(x>=0&&x<=w&&y>=0&&y<=h){
-        const title=w<400?'Final hit':'Final hit ready'
-        const label={x,y,text:title+' · '+Math.ceil(finalCrystal.hp)+' HP',color:'#ffe087'}
-        const taken=occupied.concat(barControls)
-        for(const bar of sorted)if(bar.body)taken.push(bar.body)
-        hud.save()
-        hud.font='bold 12px HoK'
-        hud.textAlign='center'
-        hud.textBaseline='middle'
-        aimMarkers(hud,[label],s*1.4,w,h,taken)
-        hud.restore()
-        if(label.place)occupied.push(taken.at(-1))
-      }
+      const title=w<400?'Final hit':'Final hit ready'
+      groundLabel(finalCrystal,title+' · '+Math.ceil(finalCrystal.hp)+' HP','#ffe087',s*1.4)
     }
+    if(campHint)groundLabel(campHint.point,campHint.text,campHint.color,1.45*s*aspect+14)
     if(dewTip){
       const area=drawDewPreview(hud,game,dewTip,w,h,occupied.concat(barControls))
       occupied.push(area)

@@ -6,7 +6,13 @@
 
 ## Jungle camps
 
-Open **Objectives → Jungle map** from the scoreboard or press **Tab**, **3**, **J**. Pick a side, then tap the camp on the map or choose its name. **Walk to camp** sends your hero to the spawn point without starting an attack. Compare solo gold across all eight camps. The selected camp shows XP, respawn time and visible health. Ordinary camps also show their base swipe or launch timings. Restarting a practice drill removes shots still flying to or from that pack. The estimate covers a full pack at the current clock and level, including your equipment and any catch-up XP. Combat rounds each monster separately and shares rewards with nearby allies. If you missed a clear in fog, the map keeps that timer hidden.
+Open **Objectives → Jungle map** from the scoreboard or press **Tab**, **3**, **J**. Pick a side, then tap the camp on the map or choose its name. The dotted line shows your route from your current position. **Walk** shows the estimated travel time and stops within basic attack range of the spawn point. The route avoids enemy defenses when possible. An amber line and **Enemy range** warn you when the route crosses a firing zone. You choose when to attack. If a monster has moved, the route still leads to its camp.
+
+In 5v5, the nearest visible camp shows a ring during the last 20 seconds before a known spawn. The timer counts tenths in the final three seconds. The opening time is public. After that, your team must see the last member of a pack fall to get its timer. Combat and skill aiming hide the hint. You can turn it off under **Last-hit, tower, camp and sharing hints**.
+
+Junglers who arrive early at their Azure Golem see **Hold Attack** or **Hold Space** when a basic attack can hit it. With precise touch targeting, tap **Attack**. A single tap on the 0:30 spawn tick works. An earlier tap expires without starting a fight.
+
+Compare solo gold across all eight camps. The selected camp shows XP, respawn time and visible health. Ordinary camps also show their base swipe or launch timings. Restarting a practice drill removes shots still flying to or from that pack. The estimate covers a full pack at the current clock and level, including your equipment and any catch-up XP. Combat rounds each monster separately and shares rewards with nearby allies. If you missed a clear in fog, the map keeps that timer hidden.
 
 Before 4:00, select either side to see the two areas protected by [Jungle Spirit’s Blessing](https://crypto-monsters.jp/otom-lingbao/en/field-guide/). An invading hero deals 15% less damage. The battle screen shows a debuff when you enter an enemy area. Check **Pause → Stats** for the penalty. The browser checks the attacker’s position at impact and applies the reduction to physical and magic damage. True damage, including Smite, keeps its usual value. The impact timing and true damage interaction are estimates for this version.
 

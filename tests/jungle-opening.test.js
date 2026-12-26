@@ -5,6 +5,80 @@ import {Match,dist} from '../web/game.js'
 import {firstCamp,jungleTarget,wouldReset} from '../web/jungle.js'
 import {helpFirstBuff,kiteCamp,campApproach} from '../web/bot-combat.js'
 
+function quietOpening(){
+  const g=new Match(heroes[0],{autoAttack:true})
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  return g
+}
+
+test('an early tap, idle auto attack and attack-move leave a spawning camp alone',()=>{
+  for(const mode of ['early','idle','attack-move']){
+    const g=quietOpening(),u=g.player,c=firstCamp(g,u)
+    Object.assign(u,c.spawn,{x:c.x-2})
+    g.time=898/30
+    if(mode==='early')Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+    if(mode==='attack-move')g.order(c.spawn,null,false,true)
+    g.tick(1/30)
+    if(mode==='attack-move')assert.ok(g.input.order?.attackMove)
+    assert.equal(c.hp,0)
+    assert.ok(!g.input.bufferedAttack)
+    Object.assign(g.input,{attack:false,attackMode:null})
+    for(let i=0;i<45;i++)g.tick(1/30)
+    assert.equal(c.hp,c.max,mode)
+    assert.equal(c.aggro,null,mode)
+    assert.ok(u.attackAt==null,mode)
+  }
+})
+
+test('a hit on the spawn tick engages both boars, including after the pack respawns',()=>{
+  const g=quietOpening(),u=g.player
+  const [boar,piglet]=g.camps.find(c=>c.buff==='boar').wild.pack
+  Object.assign(u,boar.spawn)
+  function hitOnSpawn(){
+    g.time=boar.deadUntil-2/30
+    g.tick(1/30)
+    assert.equal(boar.hp,0)
+    assert.equal(piglet.hp,0)
+    g.later(u,1/30,()=>g.hurt(u,boar,50,false,true))
+    g.tick(1/30)
+    assert.equal(boar.hp,boar.max-50)
+    assert.equal(piglet.hp,piglet.max)
+    assert.ok(boar.aggro===u&&piglet.aggro===u)
+  }
+  hitOnSpawn()
+  g.hurt(u,piglet,piglet.hp,false,true)
+  assert.equal(piglet.deadUntil,Infinity)
+  // This tick plus the respawn delay rounds slightly past the tick grid.
+  g.time=911/30
+  g.hurt(u,boar,boar.hp,false,true)
+  assert.equal(piglet.deadUntil,boar.deadUntil)
+  hitOnSpawn()
+})
+
+test('each golem plays its birth cue once and Azure accepts a tap on its respawn tick',()=>{
+  const g=quietOpening(),u=g.player,c=firstCamp(g,u),born=[]
+  Object.assign(u,c.spawn,{x:c.x-2})
+  g.recordSound=(v,key)=>{if(key.endsWith('-born'))born.push([v.side,key])}
+  g.time=899/30
+  g.tick(1/30)
+  const opening=g.camps.filter(m=>!m.wild).map(m=>[m.side,m.buff+'-born'])
+  assert.deepEqual(born,opening)
+  g.time=911/30
+  g.hurt(u,c,c.hp,false,true)
+  g.time=c.deadUntil-2/30
+  g.tick(1/30)
+  assert.equal(c.hp,0)
+  assert.deepEqual(born,opening)
+  Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+  g.tick(1/30)
+  assert.equal(u.attackAt,g.time)
+  assert.ok(u.lastStrike?.target===c)
+  Object.assign(g.input,{attack:false,attackMode:null})
+  g.tick(1/30)
+  assert.deepEqual(born,[...opening,[u.team,'azure-born']])
+})
+
 function setup(id){
   const pick=heroes.find(h=>h.id===166)
   const hero=heroes.find(h=>h.id===id)

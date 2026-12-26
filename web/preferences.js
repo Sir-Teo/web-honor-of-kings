@@ -197,7 +197,7 @@ export function matchFields(extra,hero){
       <label>Minion and tower buttons<input type="checkbox" name="advanced"></label>
       <label>Slide between attack buttons<input type="checkbox" name="slideAttack" aria-describedby="slideAttackHelp"></label>
       <small class="chaseHelp" id="slideAttackHelp"></small>
-      <label>Last-hit, tower and sharing hints<input type="checkbox" name="lastHitHints"></label>
+      <label>Last-hit, tower, camp and sharing hints<input type="checkbox" name="lastHitHints"></label>
       <label>Tap enemy health bars<input type="checkbox" name="tapHealthBars" aria-describedby="barTapHelp"></label>
       <small class="chaseHelp" id="barTapHelp">Tap a bar or level badge to lock and attack once in range. Tap again to unlock. Hold overlapping bars and slide to a portrait to choose.</small>
       ${radioGroup('target',attackControls.priority,`

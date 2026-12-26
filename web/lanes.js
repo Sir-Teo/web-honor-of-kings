@@ -1,6 +1,7 @@
 import {onPanelClose} from './dialog.js'
 import {positions,laneSymbol} from './lane-info.js'
 import {firstCamp} from './jungle.js'
+import {campWalkRange} from './camp-route.js'
 import {openingRoute} from './lane-routes.js'
 import {groundRoute} from './ground-route.js'
 import {planStops} from './map-route.js'
@@ -150,9 +151,15 @@ export function openingGuide(g){
     if(!steps.length)points.push(goal)
     stops.push(points.length-1)
   }
-  // Stage beside the outer tower like the lane bots. The line continues
-  // to the structure so the badge still identifies that defense.
+  // Keep the badge at the tower or Azure. Stage beside the tower like
+  // the lane bots, or at the first sample in range on the final approach.
   if(!jungle)stops.pop()
+  else{
+    const camp=points.at(-1),reach=campWalkRange(u)
+    let i=points.length-1
+    while(i>1&&Math.hypot(points[i-1].x-camp.x,points[i-1].y-camp.y)<=reach)i--
+    stops[0]=i
+  }
   const key=positions.find(([name])=>name===u.hero.lane)[1]
   return {points,stops,key,until:jungle?30:20}
 }

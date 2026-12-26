@@ -188,7 +188,7 @@ When a camp is chasing you, an amber boundary and **Near reset** appear within o
 
 Smite Aura uses the same [hero hit preview](#execute-timing) as Execute for its selected hero. Both spells ignore magic-only shields.
 
-The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. A final swipe changes your aim, and sliding back to the center restores tap targeting. If the marked unit dies, disappears from sight, becomes protected or moves out of range, Smite stays ready. Smite skips minions protected by Teleport.
+The ready Smite button shows damage against the visible target a tap would hit. While aiming, a dash replaces the damage number if the targeting ring disappears. The number returns when you aim at a valid target. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. A final swipe changes your aim, and sliding back to the center restores tap targeting. If the marked unit dies, disappears from sight, becomes protected or moves out of range, Smite stays ready. Smite skips minions protected by Teleport.
 
 Hold Smite over a visible monster to see how much more HP it needs to lose. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.
 

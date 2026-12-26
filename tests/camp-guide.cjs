@@ -41,6 +41,8 @@ async function run(){
       if(touch)await press('[data-jungle]')
       else await key('j')
       await inspect('drill')
+      assert.equal(await p.locator('.campPath').count(),0)
+      assert.equal(await p.textContent('[data-start]'),'Start camp drill')
       assert.match(await p.textContent('.campInfo'),/102 solo gold · 120 XP/)
       assert.match(await p.textContent('.campInfo'),/70s · 20% cooldown reduction · 3% mana\/s/)
       await press('[data-camp="crimson"]')
@@ -144,11 +146,70 @@ async function run(){
       await inspect('walk')
       assert.equal(await p.textContent('[data-camp="bear"] .campGold'),'90g')
       assert.match(await p.textContent('.campInfo'),/90 solo gold · 429.8 XP/)
+      const line=p.locator('.campPath polyline').first()
+      const path=await line.getAttribute('points')
+      assert.ok(await p.evaluate(()=>{
+        const {x,y}=game.player
+        const origin=document.querySelector('.campPath circle')
+        const route=document.querySelector('.campPath polyline').points
+        const marker=document.querySelector('[data-site][aria-pressed=true]')
+        const r=marker.getBoundingClientRect()
+        return origin.classList.contains('nearCamp')&&Number(origin.getAttribute('cx'))===x&&Number(origin.getAttribute('cy'))===y&&
+          route.length>=2&&route[0].x===Math.fround(x)&&route[0].y===Math.fround(y)&&
+          marker.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+      }))
+      const walk=await p.textContent('[data-start]')
+      assert.match(walk,/^Walk · ~\d+s$/)
+      assert.match(await p.getAttribute('[data-start]','aria-label'),/^Walk to allied Mountain Bear, about \d+ seconds/)
+      await press('[data-side="1"]')
+      assert.match(await p.getAttribute('[data-start]','aria-label'),/^Walk to enemy Mountain Bear/)
+      assert.notEqual(await line.getAttribute('points'),path)
+      await capture('away')
+      // If the origin changes while pressing Walk, warn before taking
+      // the direct fallback. Restore the normal range and origin after.
+      assert.ok(await p.evaluate(()=>{
+        const tower=game.defenses.find(d=>d.team===1&&d.kind==='tower')
+        const {x,y}=game.player,range=tower.range,order=game.input.order
+        tower.range=150
+        Object.assign(game.player,game.player.spawn)
+        const button=document.querySelector('[data-start]')
+        button.click()
+        const warned=button.closest('dialog')?.open&&game.input.order===order&&
+          button.textContent.endsWith('Enemy range')&&button.getAttribute('aria-label').includes('enemy defense range')&&
+          document.querySelector('.campPath').classList.contains('risk')
+        Object.assign(game.player,{x,y})
+        tower.range=range
+        return warned
+      }))
+      await press('[data-side="0"]')
+      assert.equal(await line.getAttribute('points'),path)
+      assert.equal(await p.locator('.campPath.risk').count(),0)
+      // A movement lock can start between the last update and the click.
+      assert.ok(await p.locator('[data-start]').evaluate(button=>{
+        game.order({x:50,y:50})
+        const old=game.input.order
+        game.player.moonUntil=game.time+1
+        button.click()
+        return old&&game.input.order===old&&button.disabled&&button.closest('dialog').open
+      }))
+      assert.equal(await p.locator('.campPath').isVisible(),false)
+      await p.evaluate(()=>{
+        game.time+=2
+        Object.assign(game.player,game.camps.find(c=>c.side===0&&c.buff==='bear').spawn)
+      })
+      await p.waitForFunction(previous=>{
+        const button=document.querySelector('[data-start]')
+        return !button.disabled&&button.textContent!==previous&&button.textContent.startsWith('Walk · ~')
+      },walk)
+      await line.waitFor()
+      assert.notEqual(await line.getAttribute('points'),path)
       await press('[data-start]')
       assert.ok(await p.evaluate(()=>{
         const site=game.camps.find(c=>c.side===0&&c.buff==='bear').spawn
-        const {goal}=game.input.order
-        return !game.practice&&goal.x===site.x&&goal.y===site.y&&!document.querySelector('dialog[open]')
+        const {goal,attackMove,target}=game.input.order
+        const distance=Math.hypot(goal.x-site.x,goal.y-site.y)
+        return !game.practice&&!target&&!attackMove&&distance>2.9&&distance<game.player.range&&
+          !document.querySelector('dialog[open]')
       }))
       assert.deepEqual(errors,[])
       console.log(width,height,'Camp map, selection, drill, back and walk OK')

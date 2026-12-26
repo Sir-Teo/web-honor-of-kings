@@ -1,16 +1,15 @@
-import {secondsLeft} from './match-clock.js'
 import {soloRewards} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
 import {campAction} from './monster-motion.js'
-import {campSeconds,golemState,campReward,golemBuffDuration} from './jungle.js'
+import {knownCampSeconds,campName,campReward,golemBuffDuration} from './jungle.js'
+import {campWalkPlan} from './camp-route.js'
 import {practiceCamp,refreshCamps} from './practice.js'
 import {canTeleport} from './common.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 
-const campName=(g,c)=>c.wild?.name??golemState(g,c).name
 const icon=c=>c.wild?'wild':'golem'
 
 // Each member rolls its own payout. Quote the full pack at the current
@@ -23,12 +22,12 @@ function soloCamp(g,c){
 // members. Value the entire pack even if a member is hidden or gone.
 export function campDetails(g,c){
   const members=c.wild?.pack??[c]
-  const seconds=g.time<30&&c.deadUntil===30?secondsLeft(30,g.time):campSeconds(g,c)
+  const seconds=knownCampSeconds(g,c)
   const visible=members.filter(m=>m.hp&&!g.concealed(m,g.player.team))
   const hp=visible.reduce((n,m)=>n+Math.ceil(m.hp),0)
   const state=seconds?'Spawns in '+seconds+'s':!hp?'Out of sight':
     visible.every(m=>m.returning)?'Resetting':hp.toLocaleString('en-US')+' HP in sight'
-  return {name:campName(g,c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
+  return {name:campName(c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
 }
 
 // Keep the public guide independent of monster state in fog. The times
@@ -39,6 +38,25 @@ function campAttack(buff){
   if(buff==='lizard')return 'Venom at '+first.hit+' ms · 5–15% slow'
   const timing=first===second?first.hit:first.hit+' / '+second.hit
   return 'Swipe at '+timing+' ms · Dodge sideways'
+}
+
+// Map coordinates already run from 0 to 100. Read the path stack in
+// walking order without changing the bends the hero will follow.
+function drawCampRoute(svg,plan,camps){
+  svg.style.display=plan?.seconds?'':'none'
+  if(!plan?.seconds)return
+  const {from,stops:[{goal,path}]}=plan
+  const route=path.length?[...path].reverse():[goal]
+  const points=[from,...route].map(p=>p.x+','+p.y).join(' ')
+  svg.classList.toggle('risk',plan.risk)
+  for(const line of svg.querySelectorAll('polyline'))line.setAttribute('points',points)
+  // Outline the origin if a solid dot would obscure a camp icon.
+  const near=camps.some(c=>Math.hypot(c.spawn.x-from.x,c.spawn.y-from.y)<4)
+  const dot=svg.querySelector('circle')
+  dot.classList.toggle('nearCamp',near)
+  dot.setAttribute('r',near?3.8:1.9)
+  dot.setAttribute('cx',from.x)
+  dot.setAttribute('cy',from.y)
 }
 
 export function bindCampGuide(button,g,resume,onView){
@@ -65,19 +83,22 @@ export function bindCampGuide(button,g,resume,onView){
               ${side.map(points=>`<polygon points="${points.join(' ')}"/>`).join('')}
             </g>`).join('')}
           </svg>`:''}
+          ${g.practice?'':`<svg class="campPath" viewBox="0 0 100 100" aria-hidden="true" style="display:none">
+            <polyline/><polyline/><circle/>
+          </svg>`}
           ${camps.map((c,i)=>`<button data-site="${i}" tabindex="-1" class="${c.buff}"
-            aria-label="${c.side===g.player.team?'Allied':'Enemy'} ${campName(g,c)}"
+            aria-label="${c.side===g.player.team?'Allied':'Enemy'} ${campName(c)}"
             style="left:${c.spawn.x}%;top:${c.spawn.y}%"><img src="assets/map-${icon(c)}.png" alt=""></button>`).join('')}
         </div>
         <div class="campChoices">
           <div class="campSides">${['Allied side','Enemy side'].map((label,i)=>
             `<button data-side="${i?1-g.player.team:g.player.team}">${label}</button>`).join('')}</div>
-          <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(g,c)}
+          <div class="campList">${allied.map((c,i)=>`<button data-camp="${c.buff}" aria-keyshortcuts="${i+1}"><kbd>${i+1}</kbd>${campName(c)}
             <span class="campGold">${soloCamp(g,c).gold}g</span></button>`).join('')}</div>
           <div class="campInfo" role="status"></div>
           <div class="campActions">
             ${g.practice?'<button data-refresh>Refresh all camps</button>':''}
-            <button class="gold" data-start>${g.practice?'Start camp drill':'Walk to camp'}</button>
+            <button class="gold" data-start></button>
           </div>
         </div>
       </div>`
@@ -85,14 +106,21 @@ export function bindCampGuide(button,g,resume,onView){
     const choices=[...guide.querySelectorAll('[data-camp]')]
     const sides=[...guide.querySelectorAll('[data-side]')]
     const start=guide.querySelector('[data-start]'),info=guide.querySelector('.campInfo')
-    const action=start.textContent
-    let description
+    const path=guide.querySelector('.campPath')
+    let description,preview
     function refresh(){
       const {buff}=selected
-      const blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
+      const plan=campWalkPlan(g,selected,preview)
+      if(path&&(preview?.stops!==plan?.stops||!!preview?.seconds!==!!plan?.seconds))
+        drawCampRoute(path,plan,camps)
+      preview=plan
+      let blocked=!g.player.hp?'Revive first':g.player.moonUntil>g.time||g.practice&&!canTeleport(g,g.player)?
         'Finish your current action first':''
+      if(!blocked&&!g.practice)blocked=!plan?'No route here':!plan.seconds?'In position':''
       start.disabled=!!blocked
-      if(start.textContent!==(blocked||action))start.textContent=blocked||action
+      const action=blocked||(g.practice?'Start camp drill':
+        `Walk · ~${plan.seconds}s${plan.risk?' · Enemy range':''}`)
+      if(start.textContent!==action)start.textContent=action
       if(guard&&!jungleProtected(g.time)){
         guide.querySelector('.jungleRule')?.remove()
         guide.querySelector('.jungleZones')?.remove()
@@ -103,6 +131,13 @@ export function bindCampGuide(button,g,resume,onView){
         if(label.textContent!==price)label.textContent=price
       })
       const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
+      if(!g.practice){
+        const destination=(selected.side===g.player.team?'allied ':'enemy ')+name
+        const label=blocked?`${blocked} · ${destination}`:
+          `Walk to ${destination}, about ${plan.seconds} second${plan.seconds===1?'':'s'}`+
+          (plan.risk?'. Route crosses enemy defense range':'')
+        if(start.getAttribute('aria-label')!==label)start.setAttribute('aria-label',label)
+      }
       const effect=selected.wild?campAttack(buff):golemBuffDuration+'s · '+(buff==='azure'?
         `${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
         `15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`)
@@ -110,6 +145,7 @@ export function bindCampGuide(button,g,resume,onView){
         <small>${count>1?count+' monsters · ':''}<b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
         <small>${effect}</small>`
       if(html!==description)info.innerHTML=description=html
+      return plan
     }
     function choose(side,buff,focus=false){
       if(guard&&jungleProtected(g.time)){
@@ -146,13 +182,18 @@ export function bindCampGuide(button,g,resume,onView){
       if(refreshCamps(g))resume()
     }
     start.onclick=()=>{
+      // Never send a newly unsafe route before showing the warning.
+      const warned=preview?.risk
+      const plan=refresh()
+      if(start.disabled||plan?.risk&&!warned)return
       if(g.practice){
         if(!practiceCamp(g,selected))return
-        g.notice(campName(g,selected)+' · Camp reset')
+        g.notice(campName(selected)+' · Camp reset')
       }else{
-        g.order(selected.spawn)
-        if(!g.input.order)return
-        g.notice('Moving to '+campName(g,selected))
+        const oldOrder=g.input.order
+        g.orderStops(plan.stops,false)
+        if(!g.input.order||g.input.order===oldOrder)return
+        g.notice('Moving to '+campName(selected))
       }
       resume(true)
     }

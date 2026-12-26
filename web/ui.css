@@ -5027,7 +5027,14 @@ dialog:has(.campGuide){width:fit-content;padding:0;max-height:min(96dvh,var(--sa
 .campGuide header button{min-width:5em}
 .jungleRule{font-size:.93em;color:#9bdeff;text-align:center;text-wrap:balance;line-height:1.1}
 .invade .jungleRule{color:#ffb2a7}
-.jungleZones{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-width:.55;fill-opacity:.25}
+.jungleZones,.campPath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jungleZones{stroke-width:.55;fill-opacity:.25}
+.campPath{color:#92ffed;stroke:#092038;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.campPath.risk{color:#ffbc81}
+.campPath polyline{stroke-width:4;vector-effect:non-scaling-stroke}
+.campPath polyline+polyline{stroke:currentColor;stroke-width:2;stroke-dasharray:5 4}
+.campPath circle{fill:currentColor;stroke-width:.65}
+.campPath circle.nearCamp{fill-opacity:.15;stroke:currentColor;stroke-width:.9}
 .jungleZones .allied{fill:#52bcff;stroke:#81d8ff}
 .jungleZones .enemy{fill:#fe5948;stroke:#ff9483}
 .campGuide:not(.invade) .jungleZones .enemy,.invade .jungleZones .allied{opacity:.32}

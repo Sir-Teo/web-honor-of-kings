@@ -163,6 +163,14 @@ export function campSeconds(g,camp){
   return secondsLeft(camp.deadUntil,g.time)
 }
 
+// The map and the nearby field hint include the public opening time
+// for every pack. Later clears follow the minimap's vision rules.
+export function knownCampSeconds(g,camp){
+  return g.time<30&&camp.deadUntil===30?secondsLeft(30,g.time):campSeconds(g,camp)
+}
+
+export const campName=camp=>camp.wild?.name??(camp.buff==='azure'?'Azure Golem':'Crimson Golem')
+
 export function firstCamp(g,u){
   return g.camps.find(c=>c.side===u.team&&c.buff==='azure')
 }
@@ -207,7 +215,7 @@ export function jungleTarget(g,u){
 // The initial spawn is public. Subsequent countdowns require a witnessed
 // clear, just like the minimap. Never distinguish hidden deaths from fog.
 export function golemState(g,camp){
-  const name=camp.buff==='azure'?'Azure Golem':'Crimson Golem'
+  const name=campName(camp)
   const seconds=campSeconds(g,camp)
   const pit=seconds?{at:camp.deadUntil,seconds,name,life:camp.life}:null
   const seen=!!camp.hp&&!g.concealed(camp,g.player.team)
