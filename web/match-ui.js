@@ -20,7 +20,7 @@ import {actorIcon,objectiveBanner} from './objective-banners.js'
 import {heroTotals} from './history.js'
 import {emblem,earned} from './proficiency.js'
 import {showProgress} from './progress-report.js'
-import {scoreSignal,signalBoard,estimate,ultimateEstimate,itemEstimate,spellStatus,ultimate} from './score-signals.js'
+import {bindScoreSignals,signalBoard,estimate,ultimateEstimate,itemEstimate,spellStatus,ultimate} from './score-signals.js'
 import {lanePressure,alliedAdvances,defenseName,troopBadge} from './lane-pressure.js'
 import {laneNames,vanguardPlan} from './shadow.js'
 import {sendSignal,visibleTroop,signalCooling,objectiveOrder,currentObjective,waveTeam} from './signals.js'
@@ -473,14 +473,14 @@ export function scoreboard(dialog,g,actions){
       e.preventDefault()
       const rows=[...report.querySelectorAll('[data-sender]')]
       const row=e.target.closest('[data-sender]'),index=rows.indexOf(row)
-      const buttons=[...row.querySelectorAll('[data-ping]')]
+      const buttons=[...row.querySelectorAll('[data-ping]:enabled')]
       const column=buttons.indexOf(e.target)
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         buttons[(column+(e.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length].focus()
       }else{
         const next=rows[(index+(e.key==='ArrowUp'?-1:1)+rows.length)%rows.length]
         const key=e.target.dataset.ping
-        const target=next.querySelector('[data-ping="'+key+'"]')||next.querySelector('[data-ping="spell"]')
+        const target=next.querySelector('[data-ping="'+key+'"]:enabled')||next.querySelector('[data-ping="spell"]')
         target.focus()
       }
     }
@@ -539,12 +539,7 @@ export function scoreboard(dialog,g,actions){
         if(atEnemies())report.scrollTop=0
         else report.scrollTop+=enemy.getBoundingClientRect().top-report.getBoundingClientRect().top
       }
-      report.querySelector('.pingBoards').onclick=e=>{
-        const button=e.target.closest('[data-ping]')
-        if(!button)return
-        const u=g.heroes[button.closest('[data-sender]').dataset.sender]
-        if(scoreSignal(g,u,button.dataset.ping))actions.resume()
-      }
+      bindScoreSignals(report,g,actions.resume,actions.running&&actions.beforeCommand)
       report.querySelector('[data-ping="spell"]').focus({preventScroll:true})
       return
     }

@@ -4,7 +4,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {recentCast,reportCast,scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
+import {recentCast,reportCast,scoreOffer,scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
+import {indexOf} from '../web/equipment.js'
 
 function setup(){
   const g=new Match(heroes[0]),a=g.heroes[1],e=g.heroes[5],other=g.heroes[6]
@@ -272,4 +273,43 @@ test('ending a beam does not offer another ultimate report',()=>{
   assert.ok(g.canRecast(e,2))
   assert.ok(g.cast(e,2))
   assert.equal(recentCast(g),undefined)
+})
+
+test('a held enemy timer stays valid while counting down but not after expiry or replacement',()=>{
+  for(const [key,field] of [['spell','spellReports'],['ult','ultimateReports'],['moon','moonReports'],['curtain','curtainReports']]){
+    const {g,e}=setup()
+    Object.assign(e,{level:8,hiddenUntil:999,bag:[indexOf(1239),indexOf(1127)]})
+    for(const prop of ['commonReady','cd','ranks','moonReady','curtainReady','mana'])
+      Object.defineProperty(e,prop,{get(){throw Error('private '+prop)}})
+    const report=scoreOffer(g,e,key)
+    assert.ok(scoreSignal(g,e,key))
+    const clear=scoreOffer(g,e,key),end=g[field].get(e)
+    assert.notEqual(clear,report)
+    g.time=end-1
+    assert.equal(scoreOffer(g,e,key),clear)
+    g.time=end
+    assert.equal(scoreOffer(g,e,key),report)
+    assert.ok(scoreSignal(g,e,key))
+    assert.notEqual(scoreOffer(g,e,key),clear)
+  }
+})
+
+test('scoreboard presses follow a hero life and equipped item, while live status values can change',()=>{
+  const {g,a,e}=setup()
+  const health=scoreOffer(g,a,'hero'),spell=scoreOffer(g,a,'spell')
+  a.hp/=2
+  g.time+=2
+  assert.equal(scoreOffer(g,a,'hero'),health)
+  assert.equal(scoreOffer(g,a,'spell'),spell)
+  const focus=scoreOffer(g,e,'hero')
+  e.hp=0
+  assert.notEqual(scoreOffer(g,e,'hero'),focus)
+  e.hp=e.max
+  e.life++
+  assert.notEqual(scoreOffer(g,e,'hero'),focus)
+  e.bag=[1,indexOf(1239)]
+  const slot=scoreOffer(g,e,'item0'),moon=scoreOffer(g,e,'moon')
+  e.bag=[2,indexOf(1242)]
+  assert.notEqual(scoreOffer(g,e,'item0'),slot)
+  assert.notEqual(scoreOffer(g,e,'moon'),moon)
 })

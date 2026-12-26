@@ -238,6 +238,29 @@ function requestSiege(g,c){
   c.reinforcement={u:helper,life:helper.life,squad:run.seconds?run.m.squad:null}
 }
 
+function newCall(g,type,point){
+  const bound=n=>Math.min(98,Math.max(2,n))
+  return {x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
+    until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+}
+
+function candidates(g,call){
+  const fallback=call.type==='retreat'||call.type==='caution'
+  const clearing=call.waveTarget&&!call.holdWave
+  return g.heroes.filter(u=>u!==g.player&&u!==call.heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
+    (clearing?call.squad.some(m=>dist(u,m)<=34):dist(u,call)<=(fallback?16:34)))
+    .sort((a,b)=>dist(a,call)-dist(b,call))
+}
+
+// Run the actual route and availability checks on a temporary call. The
+// scoreboard must never dispatch a bot or consume the player's cooldown.
+export function protectCount(g,ally){
+  const call=newCall(g,'gather',ally)
+  call.heroTarget=ally
+  assignHeroes(g,call,candidates(g,call))
+  return call.responders.size
+}
+
 // Snapshot responders so a late arrival or respawn can't inherit an old call.
 export function sendSignal(g,type,point){
   if(type==='wave'&&(!g.units.includes(point)||!visibleTroop(g,point)))return false
@@ -248,7 +271,7 @@ export function sendSignal(g,type,point){
     if(!canHoldWave(g,point))return false
     auto={waveTarget:point,type:'coming',holdWave:true,label:holdLabel(point)}
   }else if(type==='protect'){
-    if(point!==g.player||!point.hp)return false
+    if(!g.heroes.includes(point)||point.team!==g.player.team||!point.hp)return false
     auto={type:'gather',heroTarget:point,label:'Protect '+point.hero.name}
   }else if(type==='objective'){
     if(g.defenses.includes(point)?!point.hp:!objectiveOrder(g,point))return false
@@ -266,10 +289,8 @@ export function sendSignal(g,type,point){
   if(heroTarget)point=heroTarget
   if(objective)point=orderPoint(objective)
   if(reports.includes(command)&&!auto?.holdWave)return locationReport(g,type,point,command[1]+'!')
-  const bound=n=>Math.min(98,Math.max(2,n))
   const fallback=type==='retreat'||type==='caution'
-  const call={x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
-    until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+  const call=newCall(g,type,point)
   if(point===g.player&&!auto)call.local=true
   if(waveTarget){
     call.waveTarget=waveTarget
@@ -305,9 +326,7 @@ export function sendSignal(g,type,point){
   }
   const secure=objective?.boss||tracked(objective)
   const clearing=waveTarget&&!call.holdWave
-  const allies=secure?[]:g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
-    (clearing?call.squad.some(m=>dist(u,m)<=34):dist(u,call)<=(fallback?16:34)))
-  allies.sort((a,b)=>dist(a,call)-dist(b,call))
+  const allies=secure?[]:candidates(g,call)
   if(heroTarget)assignHeroes(g,call,allies)
   else if(clearing)assignWave(g,call,allies)
   else if((objective?.kind==='tower'||objective?.kind==='base')&&objective.team===g.player.team){
@@ -492,9 +511,11 @@ export function signalTarget(g,u,call){
   if(call.heroTarget){
     if(!liveCall(g))return null
     if(call.type==='attack')return dist(u,call.heroTarget)<=14?call.heroTarget:null
-    // Intercept visible enemy heroes around the ally, ignoring jungle camps.
+    // Prefer a threat the responder can hurt. If all visible enemies are
+    // protected, stay with the nearest one to time its recovery.
     const threats=g.heroes.filter(e=>e.team!==u.team&&dist(e,call)<=10&&dist(e,u)<=14&&g.canFocus(e))
-    return threats.sort((a,b)=>dist(a,call)-dist(b,call))[0]||null
+    threats.sort((a,b)=>dist(a,call)-dist(b,call))
+    return threats.find(e=>g.canPressure(u,e))||threats[0]||null
   }
   if(call.objective){
     const target=call.objective

@@ -109,15 +109,19 @@ export function scoreInput(score,menu,g,signal,report,pause){
     button.style.setProperty('--hold-time',holdMs+'ms')
     button.style.setProperty('--tap-time',doubleMs+'ms')
     button.onpointerdown=down
-    button.onpointermove=move
-    button.onpointerup=up
-    button.onpointercancel=button.onlostpointercapture=e=>{if(e.pointerId===press?.id)close()}
     // Native keyboard and assistive activations have no pointer sequence.
     button.onclick=e=>{if(!e.detail&&!press)open(button)}
   }
+  // A browser toolbar resize can redirect captured events to the field.
+  // Follow the original pointer, independently of the steering finger.
+  const options={signal,capture:true}
+  document.addEventListener('pointermove',move,options)
+  document.addEventListener('pointerup',up,options)
+  for(const type of ['pointercancel','lostpointercapture'])
+    document.addEventListener(type,e=>{if(e.pointerId===press?.id)close()},options)
   window.addEventListener('pointerdown',e=>{
     if(first&&!first.button.contains(e.target))forgetTap()
-  },{signal,capture:true})
+  },options)
   signal.addEventListener('abort',close,{once:true})
   configure()
   return {

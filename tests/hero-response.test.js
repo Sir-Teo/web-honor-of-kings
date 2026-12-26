@@ -2,7 +2,9 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {activeCall,heroReply,sendSignal,trackCall} from '../web/signals.js'
+import {activeCall,heroReply,liveCall,protectCount,sendSignal,signalTarget,trackCall} from '../web/signals.js'
+import {quickOrders,issueOrder} from '../web/battle-chat.js'
+import {moonguard} from '../web/moonguard.js'
 
 function setup(){
   const g=new Match(heroes[0]),[p,a,b,c,d,e]=g.heroes
@@ -13,6 +15,95 @@ function setup(){
   Object.assign(e,{x:49,y:50,revealed:80})
   return {g,p,a,b,c,d,e}
 }
+
+test('Protect previews count reachable responders without starting or changing a call',()=>{
+  const {g,p,a,b,c,d}=setup()
+  assert.equal(protectCount(g,a),2)
+  c.stun=g.time+10
+  d.recall=g.time+3
+  assert.equal(protectCount(g,a),1)
+  b.stun=g.time+10
+  assert.equal(protectCount(g,a),0)
+  assert.ok(!g.call&&!g.teamMessages?.length)
+  b.stun=0
+  const count=protectCount(g,a)
+  assert.ok(sendSignal(g,'protect',a))
+  const call=g.call
+  assert.equal(call.responders.size,count)
+  assert.equal(protectCount(g,p),2)
+  assert.ok(g.call===call)
+  assert.deepEqual([...call.responders.keys()],[b])
+  assert.equal(g.teamMessages.length,1)
+})
+
+test('an explicit Protect selects a living teammate even under another map marker and expires with that life',()=>{
+  const {g,p,a,b,c,d,e}=setup()
+  for(const target of [e,{...a},g.bases[0],null])assert.equal(sendSignal(g,'protect',target),false)
+  d.hp=0
+  assert.equal(sendSignal(g,'protect',d),false)
+  Object.assign(a,{x:p.x,y:p.y,hp:a.max*.2})
+  assert.ok(sendSignal(g,'protect',a))
+  const call=g.call
+  assert.ok(call.heroTarget===a)
+  assert.equal(call.label,'Protect '+a.hero.name)
+  assert.deepEqual([...call.responders.keys()],[b,c])
+  assert.equal(heroReply(g).image,'assets/signal-wounded.png')
+  assert.ok(heroReply(g).text.includes(b.hero.name))
+  assert.equal(sendSignal(g,'protect',p),false)
+  assert.equal(sendSignal(g,'retreat',p),false)
+  assert.ok(g.call===call)
+  a.x++
+  trackCall(g)
+  assert.equal(call.x,a.x)
+  g.hurt(e,a,1e6)
+  g.respawn(a)
+  assert.ok(a.hp&&a.life!==call.life)
+  trackCall(g)
+  assert.equal(liveCall(g),false)
+  assert.equal(activeCall(g,b),null)
+  assert.equal(heroReply(g),undefined)
+  g.time++
+  assert.ok(sendSignal(g,'protect',a))
+  assert.equal(g.call.life,a.life)
+})
+
+test('backup and Protect intercept a lethal attacker instead of waiting for a nearer Moonguard',()=>{
+  for(const source of ['chat','ally','map']){
+    const g=new Match(heroes[0],{autoAttack:false})
+    const [p,helper,ally,,,enemy,shielded]=g.heroes
+    const target=source==='chat'?p:ally
+    g.time=90
+    g.wave=Infinity
+    Object.assign(helper,{x:49,y:50,cd:[500,500,500],gold:0,commonReady:500})
+    Object.assign(target,{x:50,y:50,hp:60})
+    Object.assign(enemy,{x:53,y:50,hp:60,next:g.time+.9})
+    Object.assign(shielded,{x:51,y:50,magicItems:new Set([1239])})
+    assert.ok(moonguard(g,shielded))
+    g.bot=(u,dt)=>{
+      if(u===helper)Match.prototype.bot.call(g,u,dt)
+      if(u===enemy&&target.hp)g.attack(enemy,target)
+    }
+    assert.ok(source==='chat'?issueOrder(g,quickOrders(g)[0]):sendSignal(g,source==='ally'?'protect':'auto',target))
+    assert.ok(activeCall(g,helper)?.heroTarget===target)
+    for(let i=0;i<44;i++)g.tick(1/30)
+    assert.ok(target.hp>0,source)
+    assert.equal(enemy.hp,0)
+    assert.equal(shielded.hp,shielded.max)
+  }
+})
+
+test('protectors stay near the only visible threat and never redirect a named Attack',()=>{
+  const {g,p,a,e}=setup(),other=g.heroes[6]
+  Object.assign(e,{x:51,y:50,invulnerable:62})
+  Object.assign(other,{x:54,y:50,hiddenUntil:62})
+  assert.ok(sendSignal(g,'protect',p))
+  assert.ok(signalTarget(g,a,g.call)===e)
+  other.hiddenUntil=0
+  assert.ok(signalTarget(g,a,g.call)===other)
+  g.time++
+  assert.ok(sendSignal(g,'auto',e))
+  assert.ok(signalTarget(g,a,g.call)===e)
+})
 
 test('Protect chooses the two quickest routes around a river bank and displays separate arrival estimates',()=>{
   const {g,p,a,b,c,d}=setup()

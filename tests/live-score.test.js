@@ -5,7 +5,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {items,indexOf} from '../web/equipment.js'
 import {scoreDisplay} from '../web/match-ui.js'
-import {buildStats,itemTimer} from '../web/live-score.js'
+import {buildStats,itemTimer,liveHealth} from '../web/live-score.js'
+import {scoreSignal,signalBoard} from '../web/score-signals.js'
 import {reportAttributes} from '../web/report-attributes.js'
 import {riverObjective} from '../web/objective-banners.js'
 
@@ -84,6 +85,57 @@ test('shared roaming and active item cooldowns display only on the allied side',
   g.time=55.5
   assert.equal(itemTimer(g,u,moon),'')
   assert.equal(itemTimer(g,u,roam),'')
+})
+
+test('the live preview removes enemy health in fog and distinguishes a visible revival from a return home',()=>{
+  const g=new Match(heroes[0]),ally=g.heroes[1],enemy=g.heroes[5]
+  g.time=17
+  g.concealed=()=>true
+  ally.hp=ally.max/5
+  assert.equal(liveHealth(g,ally).state,'alive')
+  ally.hp-=.1
+  assert.deepEqual(liveHealth(g,ally),{state:'critical',hp:20,label:'20% HP'})
+  enemy.hp=1
+  const hidden=liveHealth(g,enemy)
+  enemy.hp=enemy.max
+  assert.deepEqual(liveHealth(g,enemy),hidden)
+  assert.equal(hidden.hp,undefined)
+  g.concealed=()=>false
+  assert.equal(liveHealth(g,enemy).hp,100)
+  Object.assign(ally,{hp:0,deadUntil:17.1})
+  assert.deepEqual(liveHealth(g,ally),{state:'dead',seconds:1,label:'Returns in 1s'})
+  ally.sanctuary={hp:2000}
+  assert.equal(liveHealth(g,ally).state,'revive')
+  g.time=17.1
+  assert.equal(liveHealth(g,ally).seconds,1)
+})
+
+test('Protect uses the shared cooldown and the chosen living ally without replacing normal health reports',()=>{
+  const g=new Match(heroes[0]),[me,ally]=g.heroes
+  g.time=11
+  assert.equal(scoreSignal(g,g.heroes[5],'protect'),false)
+  assert.equal(scoreSignal(g,{...ally},'protect'),false)
+  ally.hp=0
+  assert.equal(scoreSignal(g,ally,'protect'),false)
+  ally.hp=ally.max
+  g.shareReady=g.time+.5
+  assert.equal(scoreSignal(g,ally,'protect'),false)
+  g.time=g.shareReady
+  assert.ok(scoreSignal(g,ally,'protect'))
+  assert.equal(g.shareReady,12.5)
+  assert.equal(g.call.heroTarget,ally)
+  assert.equal(g.teamMessages.length,1)
+  const first=g.call
+  assert.ok(scoreSignal(g,ally,'hero'))
+  assert.match(g.scoreMessage.text,/100% HP/)
+  assert.equal(g.call,first)
+  g.shareReady=0
+  assert.equal(scoreSignal(g,me,'protect'),false)
+  assert.match(signalBoard(g),/Protect [^"]+ · Wait/)
+  g.time+=1
+  me.hp=0
+  assert.equal(scoreSignal(g,ally,'protect'),false)
+  assert.equal(g.call,first)
 })
 
 test('river counter excludes summoned vanguards and tower events',()=>{

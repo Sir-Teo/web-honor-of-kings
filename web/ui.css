@@ -3823,6 +3823,13 @@ button.ally::before,.teamPairs button[data-side]::before{
 .pingSide [data-ping=hero]{display:flex;align-items:center;gap:.45em;text-align:left;padding-inline:.4em;overflow-wrap:anywhere}
 .pingSide [data-ping=hero] img{width:2.65em;height:2.65em;object-position:50% 22%;border:1px solid var(--side)}
 .pingSide [data-ping=gold]{color:var(--gold)}
+.pingSide:not(.enemy){container:allied-signals / inline-size}
+.pingSide:not(.enemy) [data-sender]{grid-template-columns:minmax(0,1fr) 3.6em 4em 4.6em 4.8em 8.1em}
+.pingSide [data-ping=protect]{
+  color:#99f4da;background:linear-gradient(#164750,#092637);border-color:#5ddbc480
+}
+.pingSide [data-ping=protect] small{color:white;margin-top:.2em}
+.pingSide [data-ping=protect]:disabled{opacity:.5;cursor:default}
 .pingGear{display:grid;grid-template-columns:repeat(3,1fr);gap:.12em;color:#8aa7cb;text-align:center}
 .pingGear button{min-height:0;padding:.04em}
 #status:has(#scoreMessage:not([hidden])){display:block;max-width:94%;padding-inline:.8em}
@@ -3846,17 +3853,30 @@ button.ally::before,.teamPairs button[data-side]::before{
 }
 @media(max-width:500px){
   .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4.5em 5em 5em;padding:.35em .1em}
-  .pingGear{grid-column:1/-1;grid-template-columns:repeat(6,1fr);gap:.3em}
-  .pingGear button{min-height:3.1em}
-  .pingGear img{width:2.5em;height:2.5em}
+  .enemy .pingGear{grid-column:1/-1;grid-template-columns:repeat(6,1fr);gap:.3em}
+  .enemy .pingGear button{min-height:3.1em}
+  .enemy .pingGear img{width:2.5em;height:2.5em}
   #scoreHint{display:none}
 }
 
 @media(min-width:501px) and (max-width:729px){
   .pingSide [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em 38%}
-  .pingGear{grid-template-columns:repeat(6,1fr)}
-  .pingGear button{min-height:3.3em}
+  .enemy .pingGear{grid-template-columns:repeat(6,1fr)}
+  .enemy .pingGear button{min-height:3.3em}
   .results footer:has(#jumpTeam:not([hidden])) #scoreHint{display:none}
+}
+
+@container allied-signals (min-width:44em){
+  .pingSide:not(.enemy) [data-sender]{grid-template-columns:minmax(0,1fr) 3.6em 4em 4.6em 4.8em 15.6em}
+  .pingSide .pingGear{grid-template-columns:repeat(6,1fr)}
+  .pingSide .pingGear button{min-height:3.3em}
+}
+@container allied-signals (width < 37em){
+  .pingSide:not(.enemy) [data-sender]{grid-template-columns:minmax(0,1fr) 4em 4.5em 5em;gap:.3em;padding:.35em .1em}
+  .pingSide [data-ping=protect]{grid-row:2;min-height:3em}
+  .pingSide .pingGear{grid-column:2/-1;grid-template-columns:repeat(6,1fr);gap:.12em;align-items:center}
+  .pingSide .pingGear button{min-height:3em}
+  .pingSide .pingGear img{width:1.95em;height:1.95em}
 }
 
 .ultLocked{text-align:center;color:#93a9bf}

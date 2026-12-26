@@ -4,7 +4,7 @@ import {art,skillImage} from './heroes.js'
 import {items,wealth} from './equipment.js'
 import {teamGold,showGoldLead} from './economy.js'
 import {respawnSeconds} from './respawn.js'
-import {allyState} from './allies.js'
+import {allyState,lowHealth} from './allies.js'
 import {estimate,ultimateEstimate,itemEstimate} from './score-signals.js'
 import {riverObjective} from './objective-banners.js'
 import {time} from './match-ui.js'
@@ -46,10 +46,26 @@ function field(root,selector){
   }
 }
 
+// Defeats and return times are public. Living opponents only share their
+// current health while the team can see them, even in the stats view.
+export function liveHealth(g,u){
+  const ally=u.team===g.player.team
+  if(!u.hp){
+    const seconds=Math.max(1,respawnSeconds(u.deadUntil,g.time))
+    const here=u.sanctuary&&(ally||!g.concealed(u,g.player.team))
+    return {state:here?'revive':'dead',seconds,label:(here?'Revives here in ':'Returns in ')+seconds+'s'}
+  }
+  if(!ally&&g.concealed(u,g.player.team))return {state:'hidden',label:'Out of sight'}
+  const hp=Math.min(100,Math.ceil(100*u.hp/u.max))
+  return {state:lowHealth(u)?'critical':'alive',hp,label:hp+'% HP'}
+}
+
 function row(panel,g,u){
   const hero=document.createElement('div')
   hero.className='liveHero'+(u===g.player?' liveYou':'')
-  hero.innerHTML=`<div class="livePortrait"><img src="${art(u.hero)}" alt=""><b></b><em></em></div>
+  hero.innerHTML=`<div class="livePortrait"><img src="${art(u.hero)}" alt=""><b></b><em aria-hidden="true"></em>
+      <div class="liveHealth" role="img"></div>
+    </div>
     <div class="liveStats"><strong>${u.hero.name}</strong>
       <span><img src="assets/live-kill.png" alt="Kills"><b></b></span>
       <span><img src="assets/live-death.png" alt="Deaths"><b></b></span>
@@ -65,16 +81,25 @@ function row(panel,g,u){
       `<span><small aria-label="${full}">${short}</small><b></b></span>`).join('')}</div>`
   panel.append(hero)
   const level=field(hero,'.livePortrait b'),revive=field(hero,'.livePortrait em')
+  const health=hero.querySelector('.liveHealth')
   const counters=[1,2,3,4].map(n=>field(hero,`.liveStats span:nth-of-type(${n}) b`))
   const common=field(hero,'.liveSlots span:first-child b'),ult=field(hero,'.liveSlots span:nth-child(2) b')
   const ultIcon=hero.querySelector('.liveSlots span:nth-child(2) img')
   const slots=[...hero.querySelectorAll('i img')],bag=[]
   const cooldowns=slots.map((_,i)=>field(hero,`.liveSlots i:nth-of-type(${i+1}) b`))
   const values=labels.map((_,i)=>field(hero,`.liveValues span:nth-child(${i+1}) b`))
-  let build,shownForm
+  let build,shownForm,lastState,lastLabel
   return stats=>{
     level(u.level)
-    revive(u.hp?'':Math.max(1,respawnSeconds(u.deadUntil,g.time)))
+    const {state,hp,seconds,label}=liveHealth(g,u)
+    revive(seconds??'')
+    if(lastState!==state||lastLabel!==label){
+      lastState=hero.dataset.health=state
+      lastLabel=label
+      health.setAttribute('aria-label',u.hero.name+' · '+label)
+      if(hp)health.style.setProperty('--hp',hp+'%')
+      else health.style.removeProperty('--hp')
+    }
     counters[0](u.kills);counters[1](u.deaths);counters[2](u.assists);counters[3](wealth(u))
     if(u.team===g.player.team){
       common(secondsLeft(u.commonReady,g.time)||'')
@@ -113,18 +138,20 @@ function row(panel,g,u){
         buildStats(u).forEach((value,i)=>values[i](value))
       }
     }
+    return seconds
   }
 }
 
 function team(panel,g,t){
   panel.innerHTML=`<header>
-    <strong>${t?'Red':'Blue'}</strong>
+    <strong>${t?'Red':'Blue'} <small></small></strong>
     <span><img src="assets/live-dragon.png" alt="River bosses"><b></b></span>
     <span><img src="assets/live-tower.png" alt="Towers"><b></b></span>
     <span><img src="assets/live-gold.png" alt="Team gold"><b></b></span>
     <em></em>
   </header>`
   const rows=g.heroes.filter(u=>u.team===t).map(u=>row(panel,g,u))
+  const availability=field(panel,'header small')
   let lastGold
   const score=field(panel,'header em'),gold=field(panel,'header span:last-of-type b')
   const bosses=field(panel,'header span:first-of-type b'),towers=field(panel,'header span:nth-of-type(2) b')
@@ -135,7 +162,13 @@ function team(panel,g,t){
     for(const d of g.defenses)if(d.kind==='tower'&&d.team!==t&&!d.hp)fallen++
     bosses(taken)
     towers(fallen)
-    for(const update of rows)update(stats)
+    let alive=0,next=Infinity
+    for(const update of rows){
+      const seconds=update(stats)
+      if(seconds)next=Math.min(next,seconds)
+      else alive++
+    }
+    availability(alive+' alive'+(next<Infinity?' · Next in '+next+'s':''))
     if(lastGold!==total){
       lastGold=total
       gold(total.toLocaleString('en-US'))
