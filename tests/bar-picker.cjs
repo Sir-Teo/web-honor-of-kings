@@ -46,6 +46,7 @@ async function run(){
       const session=await page.context().newCDPSession(page)
       const send=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
       const picker=page.locator('#barPicker'),choices=picker.locator('span')
+      const names=()=>choices.locator('img').evaluateAll(imgs=>imgs.map(img=>img.alt))
       const point=()=>page.evaluate(()=>{
         const {x,y}=bars.get(enemies[0])
         return {x,y,id:1}
@@ -65,6 +66,16 @@ async function run(){
         await send('touchMove',{x:x+width/2,y:y+height/2,id:1})
         await picker.locator('span.chosen').waitFor()
         return slot.locator('img').getAttribute('alt')
+      }
+      const aimEdge=async delta=>{
+        const box=await choices.first().boundingBox(),edge=box.x+box.width
+        await send('touchMove',{x:edge-.2,y:box.y+box.height/2,id:1})
+        await picker.locator('span:first-child.chosen').waitFor()
+        // Simulate rounding on lift or a final slide with no intervening move.
+        await page.evaluate(x=>window.addEventListener('pointerup',e=>{
+          Object.defineProperty(e,'clientX',{value:x})
+        },{once:true,capture:true}),edge+delta)
+        return names()
       }
       const end=async(type='touchEnd')=>{
         await send(type)
@@ -87,10 +98,12 @@ async function run(){
       await end()
       assert.deepEqual(await state(),[name,name])
       await open()
-      await aim(1)
+      const locked=(await names()).indexOf(name)
+      assert.notEqual(locked,-1)
+      await aim(locked)
       assert.ok((await picker.innerText()).includes('Unlock '+name))
       assert.equal(await picker.locator('[data-attack-ready]').count(),count-1)
-      assert.equal(await choices.nth(1).getAttribute('data-attack-ready'),null)
+      assert.equal(await choices.nth(locked).getAttribute('data-attack-ready'),null)
       await end()
       assert.deepEqual(await state(),['',''])
       await open()
@@ -109,13 +122,21 @@ async function run(){
         await page.waitForFunction(()=>g.input.move.y<-.9)
         await send('touchStart',up,await point())
         await picker.waitFor()
+        const chosen=(await names())[1]
         const box=await choices.nth(1).boundingBox()
         await send('touchMove',up,{x:box.x+box.width/2,y:box.y+box.height/2,id:1})
         await picker.locator('span.chosen').waitFor()
         assert.ok(await page.evaluate(()=>g.input.move.y<-.9&&!g.input.camera))
         await end()
-        assert.deepEqual(await state(),[name,name])
+        assert.deepEqual(await state(),[chosen,chosen])
         await page.evaluate(()=>g.lockTarget(null))
+        for(const [delta,index] of [[.25,0],[2,1]]){
+          await open()
+          const expected=(await aimEdge(delta))[index]
+          await end()
+          assert.deepEqual(await state(),[expected,expected])
+          await page.evaluate(()=>g.lockTarget(null))
+        }
       }
       if(count===3){
         // The release may arrive before the first resize observer callback.
@@ -128,7 +149,7 @@ async function run(){
       }
       // The last slot must not move under a finger after another hero dies.
       await open()
-      const lost=await aim(0)
+      const [lost]=await aimEdge(.25)
       const last=await choices.last().boundingBox()
       await page.evaluate(name=>{enemies.find(u=>u.hero.name===name).life++},lost)
       await picker.locator('span.lost').waitFor()

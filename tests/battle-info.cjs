@@ -28,7 +28,8 @@ async function run(){
             g.bot=g.defend=()=>{}
             g.wave=Infinity
             Object.assign(g.player,{x:50,y:50,ranks:[1,1,1]})
-            window.foe=Object.assign(g.heroes[5],{x:55,y:50,revealed:100})
+            // Keep passive shield regeneration out of the damage samples.
+            window.foe=Object.assign(g.heroes.slice(5).find(u=>![117,152].includes(u.hero.id)),{x:55,y:50,revealed:100})
             window.advance=n=>frame(last+n*1000/30)
           }`)
         await route.fulfill({response,body})
@@ -57,6 +58,8 @@ async function run(){
       await p.reload()
       await press('#play')
       await press('.roster button:has-text("Arthur")')
+      await press('#commonPick')
+      await press('[data-common=execute]')
       await press('.confirm button')
       await p.waitForSelector('#score time')
       await p.evaluate(()=>{
@@ -116,6 +119,24 @@ async function run(){
         observer.disconnect()
         return names
       }),[])
+      // Instant damage can land between two draws of the same simulation tick.
+      const blocked=await panel.evaluate(el=>{
+        const shield=el.querySelector('.info-health i:nth-child(2)')
+        game.hurt(game.player,foe,100,false,true)
+        advance(0)
+        return {time:game.time,hp:foe.hp,shield:foe.shield,max:foe.max,fill:parseFloat(shield.style.getPropertyValue('--fill'))}
+      })
+      if(touch)await press('#common')
+      else await p.keyboard.press('g')
+      await step(0)
+      const hit=await p.evaluate(()=>({time:game.time,hp:foe.hp,shield:foe.shield}))
+      assert.equal(hit.time,blocked.time)
+      assert.ok(hit.hp<blocked.hp&&hit.shield===0)
+      assert.equal(await panel.locator('.info-value').textContent(),Math.ceil(hit.hp)+'/'+blocked.max)
+      assert.equal(await panel.locator('.info-health i:nth-child(2)').evaluate(el=>el.offsetWidth),0)
+      assert.equal(blocked.hp,1500)
+      assert.equal(blocked.shield,150)
+      assert.ok(Math.abs(blocked.fill-100*blocked.shield/blocked.max)<.01)
       await p.evaluate(()=>{
         foe.hp=1123
         foe.shield=0

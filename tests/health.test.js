@@ -141,10 +141,63 @@ test('every bar stays over its own hero at full size, however crowded the fight'
 })
 
 test('overlapping bars paint allies, enemies, the player and the watched hero in that order',()=>{
-  const player={team:0},ally={team:0},near={team:1},far={team:1}
+  const player={team:0,id:3},ally={team:0,id:4},near={team:1,id:1},far={team:1,id:2}
   const entries=()=>[[player,100],[near,110],[ally,120],[far,90]].map(([u,y])=>({u,x:175,y,width:80}))
   assert.deepEqual(placeBars(entries(),player,1).map(b=>b.u),[ally,far,near,player])
   assert.deepEqual(placeBars(entries(),player,1,[],'off',null,350,ally).map(b=>b.u),[far,near,player,ally])
+})
+
+test('the selected enemy stays in front of the enemy stack without covering the player or the watched ally',()=>{
+  const player={team:0,id:3},ally={team:0,id:4},near={team:1,id:1},far={team:1,id:2}
+  const entries=[[player,104],[near,112],[ally,114],[far,100]].map(([u,y])=>({u,x:175,y,width:80}))
+  const selected=entries[3]
+  const paint=()=>placeBars(entries,player,1,[],'off',null,350,ally).map(b=>b.u)
+  assert.deepEqual(paint(),[far,near,player,ally])
+  selected.selection='Battle_bgHp_Select2'
+  assert.deepEqual(paint(),[near,far,player,ally])
+  assert.equal(selected.y,100)
+  assert.equal(selected.x,175)
+  assert.ok(selected.readout)
+  selected.selection=null
+  assert.deepEqual(paint(),[far,near,player,ally])
+  assert.equal(selected.readout,null)
+})
+
+test('only the HP caption lifts above a crowd and reserves its row for other labels',()=>{
+  const player={team:0},self={u:player,x:164,y:90,width:80}
+  const bar={u:{team:1},x:175,y:100,width:80,selection:'lock'}
+  const placed=[]
+  placeBars([self,bar],player,1,placed,'all')
+  assert.deepEqual([bar.x,bar.y,self.x,self.y],[175,100,164,90])
+  assert.equal(bar.readout.width,80)
+  const top=bar.y+bar.readout.top
+  assert.ok(top+21<placed[0].top)
+  assert.equal(placed[1].top,top-1)
+  assert.equal(self.hideName,true)
+  self.x=221
+  placeBars([self,bar],player,1)
+  assert.equal(bar.readout,null)
+})
+
+test('crowded HP leaves priority to the HUD, status badges and countdowns',()=>{
+  const player={team:0},self={u:player,x:164,y:98,width:80}
+  const bar={u:{team:1},x:175,y:100,width:80,selection:'lock'}
+  const show=(strip,hud)=>placeBars([self,bar],player,1,[],'off',strip,350,player,hud)
+  const obstacle={left:135,right:185,top:42,bottom:70}
+  show(obstacle)
+  assert.equal(bar.readout,null)
+  show(null,[obstacle])
+  assert.equal(bar.readout,null)
+  bar.u.stun=2
+  show()
+  assert.equal(bar.readout,null)
+  bar.u.stun=0
+  bar.timer={height:16}
+  show()
+  assert.equal(bar.readout,null)
+  bar.timer=null
+  show()
+  assert.ok(bar.readout)
 })
 
 test('status, level, lock and control changes never move a bar',()=>{

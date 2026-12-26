@@ -227,7 +227,7 @@ Turn on **Settings → Attack → Tap enemy health bars** to target a nearby her
 
 Tap the health bar or a hero’s level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
-If enemy bars overlap, a quick tap picks the top bar. To choose another target, hold still for **350 ms** where the bars overlap. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. Lift anywhere else to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
+If enemy bars overlap, a quick tap picks the top bar. A locked hero stays above the other enemies, even if you chose them by portrait. Tap their bar again to unlock without switching to a different hero. To choose another target, hold still for **350 ms** where the bars overlap. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. You can slide to another choice right up to release. A tiny rounding difference at the edge of a portrait keeps your highlighted choice. Lift outside the row to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
 
 The choices come from the frame you touched. When an enemy dies, leaves sight or moves out of lock range, their spot stays empty until you lift. Other heroes cannot take that spot. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
 

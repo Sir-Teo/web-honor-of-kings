@@ -538,6 +538,24 @@ export async function healthBars(game,reduced){
       }
     }else if(cover&&u.traceUntil>t){
       drawTrace(ctx,u,cover.hidden,t,93*k+(b.traceShift||0))
+    }else if(selection&&b.readout){
+      const {width:w,top}=b.readout
+      ctx.translate(93*k-w/2,top)
+      ctx.fillStyle='#091728f5'
+      ctx.beginPath()
+      if(ctx.roundRect)ctx.roundRect(0,0,w,21,4)
+      else ctx.rect(0,0,w,21)
+      ctx.fill()
+      ctx.strokeStyle='#eed190'
+      ctx.lineWidth=1
+      ctx.stroke()
+      ctx.font='bold 12px HoK'
+      ctx.fillStyle='#ffedc4'
+      ctx.fillText(Math.ceil(u.hp)+' / '+Math.ceil(u.max),w/2,13,w-6)
+      ctx.fillStyle='#5d4145'
+      ctx.fillRect(4,16,w-8,3)
+      ctx.fillStyle='#ff8263'
+      ctx.fillRect(4,16,(w-8)*u.hp/u.max,3)
     }else if(selection){
       const label=Math.ceil(u.hp)+' / '+Math.ceil(u.max)
       ctx.font='bold '+Math.max(10,20*k)+'px HoK'
@@ -649,18 +667,41 @@ function traceShift(bar,entries,width){
   return Math.abs(left)<=right?Math.max(left,-limit,50-x):Math.min(right,limit,width-50-x)
 }
 
+// Keep the selected target's HP readable if another bar covers the fill.
+// Only its number plate can move. Give other badges and controls a clear row.
+function stackReadout(bar,box,entries,blockers,strip){
+  const k=bar.heroScale
+  if(!entries.some(b=>b!==bar&&Math.abs(b.x-bar.x)<93*Math.max(k,b.heroScale)&&
+    Math.abs(b.y-bar.y)<=30*Math.max(k,b.heroScale)))return
+  const width=Math.max(66,Math.min(102,186*k))
+  const left=bar.x-width/2-1,right=bar.x+width/2+1,y=Math.round(bar.y)
+  let top=y-33
+  while(top>=2&&y-top<=56){
+    if(strip&&left<strip.right&&right>strip.left&&top-1<strip.bottom)return
+    const obstacle=blockers.find(b=>b!==box&&b.right>left&&b.left<right&&b.top<top+22&&b.bottom>top-1)
+    if(!obstacle){
+      box.top=Math.min(box.top,top-1)
+      bar.readout={width,top:top-y}
+      return
+    }
+    top=Math.floor(obstacle.top)-24
+  }
+}
+
 // Every bar stays at a fixed height above its own hero and keeps its size.
 // Bars may overlap in a crowd, like the heroes under them. Moving one to a
 // free gap makes it read as someone else's health. The return order is the
 // paint order: allies, then enemies, then the player and the watched hero.
 export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
-  const priority=u=>u===watched?-1:u===player?0:u.team!==player.team?1:2
-  // Within a group, the hero nearer the camera covers the one behind.
-  entries.sort((a,b)=>priority(a.u)-priority(b.u)||b.y-a.y)
+  const priority=({u,selection})=>u===watched?0:u===player?1:u.team===player.team?4:selection?2:3
+  // Draw the selection over other enemies so a second tap on the same
+  // bar unlocks it. Other bars still follow camera depth.
+  entries.sort((a,b)=>priority(a)-priority(b)||b.y-a.y)
   const blockers=[...placed,...hud],named=[]
-  let tracing
+  let tracing,selected
   for(const bar of entries){
     const {u,width}=bar
+    bar.readout=null
     const k=bar.heroScale=Math.max(.32,width/186)
     const control=bar.channel||status(u,t)
     const trace=bar.cover&&u.traceUntil>t
@@ -713,6 +754,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     if(bar.y>=0||bar.body?.bottom>0)bar.y=Math.max(top,bar.y)
     if(bar.screenBottom<Infinity)bar.y=Math.min(bar.screenBottom-bottom-2,bar.y)
     const box={x:bar.x,left:bar.x-left,right:bar.x+right,top:bar.y-top,bottom:bar.y+bottom}
+    if(bar.selection&&u.team!==player.team&&!control&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
+      selected={bar,box}
     if(trace&&!control)tracing={bar,box}
     placed.push(box)
     blockers.push(box)
@@ -725,6 +768,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     box.left=Math.min(box.left,bar.x+shift-48)
     box.right=Math.max(box.right,bar.x+shift+48)
   }
+  if(selected)stackReadout(selected.bar,selected.box,entries,blockers,strip)
   // A name is optional. Drop it if it would cover another bar or a control.
   for(const {bar,box} of named){
     const top=box.top-18

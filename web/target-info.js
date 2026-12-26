@@ -76,7 +76,7 @@ export function infoOverlay(root,g){
   const panel=controls.querySelector('#targetInfo')
   if(!panel)return
   const status=controls.querySelector('#status')
-  let box,fields,last,at
+  let box,fields,last
   function position(el,rect,safe){
     el.style.left=rect.left-safe.left+'px'
     el.style.top=rect.top-safe.top+'px'
@@ -132,7 +132,6 @@ export function infoOverlay(root,g){
       return
     }
     if(panel.hidden)panel.hidden=false
-    if(last===u&&at===time)return box
     fields??=mount(panel)
     if(last!==u){
       const name=attacker(u)
@@ -140,7 +139,8 @@ export function infoOverlay(root,g){
       fields.portrait.alt=name
       last=u
     }
-    at=time
+    // Instant casts can consume shields and HP between simulation steps.
+    // Each field skips unchanged writes, even on a paused practice clock.
     const {general,veil,total}=healthSegments(u,time,false)
     fraction(fields.health[0],u.hp/total)
     fraction(fields.health[1],general/total)

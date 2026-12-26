@@ -3,6 +3,7 @@ import {barTapMs} from './health.js'
 import {campName} from './jungle.js'
 import {bossName} from './river.js'
 import {actorIcon} from './objective-banners.js'
+import {roundedLift} from './pointer-samples.js'
 
 function portrait(el,u){
   const img=document.createElement('img')
@@ -32,7 +33,7 @@ export function barPicker(hud,g){
   panel.innerHTML='<b role="status"></b><div></div>'
   hud.append(panel)
   const [caption,row]=panel.children
-  let press,slots=[],selected
+  let press,slots=[],selected,lastX,lastY
   function close(){
     panel.hidden=true
     press=selected=null
@@ -44,6 +45,8 @@ export function barPicker(hud,g){
     const choices=tap.stack.filter(c=>c.valid()).slice(0,6)
     if(choices.length<2)return false
     press=tap
+    lastX=tap.x
+    lastY=tap.y
     panel.classList.toggle('mixed',choices.some(c=>!c.target.hero))
     panel.style.setProperty('--slots',choices.length)
     slots=choices.map(contact=>{
@@ -90,8 +93,14 @@ export function barPicker(hud,g){
   }
   function move(e){
     if(!press||press.id!==e.pointerId)return false
-    selected=slots.find(({contact,box})=>contact&&e.clientX>=box.left&&e.clientX<box.right&&
-      e.clientY>=box.top&&e.clientY<box.bottom)
+    // A lift rounded across a shared edge must keep the highlighted slot
+    // or its empty gap. Recheck visibility even on a stationary release.
+    if(!roundedLift(e,lastX,lastY)){
+      lastX=e.clientX
+      lastY=e.clientY
+      selected=slots.find(({contact,box})=>contact&&lastX>=box.left&&lastX<box.right&&
+        lastY>=box.top&&lastY<box.bottom)
+    }
     refresh()
     return true
   }

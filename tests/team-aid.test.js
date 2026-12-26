@@ -2,8 +2,10 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {purchase,indexOf} from '../web/equipment.js'
-import {teamAid,incomingFire,incomingHits,projectSequence} from '../web/team-aid.js'
+import {purchase,indexOf,refreshGear} from '../web/equipment.js'
+import {teamAid,incomingFire,incomingHits,projectSequence,rescueForecast} from '../web/team-aid.js'
+import {deployWave} from '../web/waves.js'
+import {rescueShield} from '../web/roaming.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {towerCharge,towerSpeed} from '../web/structures.js'
 import {awaken,shieldDelay,stormCapacity} from '../web/awakening.js'
@@ -213,6 +215,93 @@ test('visible ranged fire counts only after release and only while the caster is
   assert.equal(teamAid(g,u)?.target,h)
   enemy.hiddenUntil=g.time+3
   enemy.revealed=0
+  assert.equal(teamAid(g,u),undefined)
+})
+
+function waveVolley(){
+  const g=new Match(heroes[0],{autoAttack:false}),h=g.player,u=g.heroes[3]
+  g.time=91
+  g.wave=Infinity
+  Object.assign(h,{x:50,y:50,hp:100,vanguardAt:93})
+  Object.assign(u,{x:46,y:50,cd:[100,100,100],nextShop:130,gold:3000})
+  deployWave(g,1,1)
+  for(const m of g.units)if(m.kind==='minion'&&m.range>4){
+    Object.assign(m,{x:55,y:50,step:4})
+    g.attack(m,h)
+  }
+  return {g,u,h}
+}
+
+test('a bot saves a teammate when two released wave shots become lethal together',()=>{
+  for(const mode of ['Heal','Rescue','unavailable']){
+    const {g,u,h}=waveVolley()
+    if(mode==='Rescue')assert.ok(purchase(u,indexOf(1724)))
+    if(mode==='unavailable')u.commonReady=120
+    for(let i=0;i<11;i++)g.tick(1/tickRate)
+    assert.equal(g.shots.filter(s=>s.v===h&&s.flightDistance).length,1)
+    assert.equal(g.roaming[0].ready,0)
+    assert.equal(u.commonReady,mode==='unavailable'?120:0)
+    g.tick(1/tickRate)
+    assert.equal(g.shots.filter(s=>s.v===h&&s.flightDistance).length,2)
+    assert.equal(u.commonReady>120,mode==='Heal')
+    assert.equal(g.roaming[0].ready>g.time,mode==='Rescue')
+    for(let i=12;i<29;i++)g.tick(1/tickRate)
+    assert.equal(h.hp>0,mode!=='unavailable')
+    if(mode==='Heal')assert.ok(Math.abs(h.hp-(100+h.max*.15-186))<1e-6)
+    if(mode==='Rescue')assert.equal(u.commonReady,0)
+  }
+})
+
+test('a lethal Vanguard bolt warrants only aid that can save the target',()=>{
+  for(const mode of ['overkill','heal','wounded','shield','both']){
+    const g=new Match(heroes.find(h=>h.id===169),{autoAttack:false}),h=g.player
+    const u=g.heroes.find(a=>!a.team&&a.hero.lane==='Roaming')
+    const gear=mode==='shield'||mode==='both'
+    g.time=gear?1201:901
+    g.wave=Infinity
+    g.vanguards[1]=1
+    g.spawnWave()
+    h.level=15
+    refreshGear(h)
+    Object.assign(h,{x:50,y:50,hp:mode==='heal'||mode==='wounded'?180:50})
+    if(mode==='wounded')h.wounded=g.time+4
+    Object.assign(u,{x:45,y:50,cd:[1300,1300,1300],gold:3000,nextShop:1300})
+    if(gear)assert.ok(purchase(u,indexOf(1724)))
+    if(mode==='shield')u.commonReady=1300
+    const m=g.units.find(m=>m.team===1&&m.vanguard&&m.lane===1)
+    Object.assign(m,{x:56,y:50,step:4})
+    g.attack(m,h)
+    for(let i=0;i<19;i++){
+      g.tick(1/tickRate)
+      if(i===7&&mode==='shield')assert.ok(rescueForecast(g,h,rescueShield(u)).lethal)
+    }
+    const saved=mode==='heal'||mode==='both'
+    assert.equal(h.hp>0,saved,mode)
+    assert.equal(g.roaming[0].ready>g.time,mode==='both',mode)
+    assert.equal(u.commonReady>g.time,saved||mode==='shield',mode)
+  }
+})
+
+test('wave protection respects release, team sight, target life and existing defenses',()=>{
+  const {g,u,h}=waveVolley()
+  g.bot=()=>{}
+  assert.equal(teamAid(g,u),undefined)
+  for(let i=0;i<12;i++)g.tick(1/tickRate)
+  const [first,second]=g.shots
+  assert.equal(teamAid(g,u)?.skill,'Heal')
+  assert.ok(rescueForecast(g,h,rescueShield(u)).saves)
+  h.shieldUntil=93
+  for(const [unit,key,value] of [[h,'hp',200],[h,'shield',100],[h,'immune',93],[h,'vanguardAt',91.5],
+    [h,'weapons',new Set([1127])],[h,'defenseItems',new Set([1337])],
+    [first,'life',h.life+1],[first,'done',true],[first.u,'x',88]]){
+    const before=unit[key]
+    unit[key]=value
+    assert.equal(teamAid(g,u),undefined,key)
+    unit[key]=before
+  }
+  // Keep the impact inside the prediction window while moving only the
+  // projectile outside team sight.
+  Object.assign(second,{x:88,speed:80})
   assert.equal(teamAid(g,u),undefined)
 })
 

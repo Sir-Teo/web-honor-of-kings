@@ -1,9 +1,9 @@
 import {homingWait} from './projectiles.js'
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
-import {canUseCommon,commonSkills,frozenBonus} from './common.js'
+import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {canUseRoam,roamRange,rescueDuration} from './roaming.js'
+import {canUseRoam,roamRange,rescueDuration,rescueShield} from './roaming.js'
 import {roamAid} from './roam-aid.js'
 import {dist,shieldTotal,recoveryRate} from './kits.js'
 import {controlLock} from './control.js'
@@ -40,7 +40,7 @@ import {rocketBonus} from './luban.js'
 
 // Resolve the committed hits in match order, including simultaneous volleys.
 // Nothing here advances a cooldown, consumes a shield or rolls an item proc.
-export function incomingHits(g,h){
+export function incomingHits(g,h,includeWave=false){
   const t=g.time
   let hits
   function add(hit){
@@ -58,8 +58,11 @@ export function incomingHits(g,h){
     const structure=u.kind==='tower'||u.kind==='base'
     // A committed fountain bolt is known to its victim. Keep its
     // ordinary armor calculation separate from tower and crystal fire.
-    if(!structure&&u.kind!=='fountain'&&(!u.hero||s.handX==null&&!s.yuBolt||
-       g.concealed(u,h.team)||!inSight(g,s,h.team,h)))continue
+    if(!structure&&u.kind!=='fountain'){
+      const wave=includeWave&&u.kind==='minion'&&s.laneType&&s.flightDistance>0
+      if(!wave&&(!u.hero||s.handX==null&&!s.yuBolt))continue
+      if(g.concealed(u,h.team)||!inSight(g,s,h.team,h))continue
+    }
     const wait=homingWait(s,t)
     const at=impactTime(t,wait)
     if(s.expires<at-1e-8)continue
@@ -78,8 +81,27 @@ export function incomingHits(g,h){
   return hits
 }
 
-export function incomingFire(g,h){
-  const hits=incomingHits(g,h)
+// Save long team cooldowns for a lethal wave. A soldier's draw can be
+// interrupted until its projectile has a flight distance. Once released,
+// share shields and timed healing with the rest of the visible volley.
+function aidHits(g,h,capacity,heal){
+  const hits=incomingHits(g,h,true)
+  if(!hits?.some(hit=>hit.u.kind==='minion'))return hits
+  const end=projectIncoming(g,h,hits).at(-1)
+  if(end?.hp===0&&!curtainReady(h,end.hit.at)&&!sanctuaryReady(h,end.hit.at)){
+    // The manual preview still needs to show an unsavable hit. For a
+    // cast recommendation, try the available aid before spending either.
+    if(!capacity&&!heal)return hits
+    const hp=heal?Math.min(h.max,h.hp+healAmount(h)*recoveryRate(h,g.time)):h.hp
+    const rescue=capacity?[capacity,g.time+rescueDuration]:undefined
+    if(simulateHits(g,h,hits,hp,h,{events:[],rescue,viewer:h.team}).health>0)return hits
+  }
+  const other=hits.filter(hit=>hit.u.kind!=='minion')
+  return other.length?other:undefined
+}
+
+export function incomingFire(g,h,capacity,heal){
+  const hits=capacity||heal?aidHits(g,h,capacity,heal):incomingHits(g,h)
   if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
   return projectHits(g,h,hits)
 }
@@ -159,7 +181,7 @@ export function projectHits(g,h,hits,startHP=h.hp,protection=h){
 // Preserve target identity for homing shots and linked healing.
 export function rescueForecast(g,h,capacity){
   if(h.teleportGuards||g.practice?.guard.has(h))return
-  const hits=incomingHits(g,h)
+  const hits=aidHits(g,h)
   if(!hits)return
   const rescue=[capacity,g.time+rescueDuration]
   const after=simulateHits(g,h,hits,h.hp,h,{events:[],rescue,viewer:h.team})
@@ -442,7 +464,7 @@ export function teamAid(g,u){
     const shield=rescue&&d<=roamRange,restore=heal&&d<=commonSkills.heal.radius&&h.hp<h.max
     const cover=flux&&fluxCovers(u,h)&&!(h.flux?.until>g.time)
     if(!shield&&!restore&&!cover||dist(h,lanes[1][8*u.team])<8)continue
-    const fire=incomingFire(g,h)
+    const fire=incomingFire(g,h,shield&&rescueShield(u),restore)
     const {damage,remaining,last}=fire
     const fraction=remaining/h.max
     if(cover&&remaining>0){
