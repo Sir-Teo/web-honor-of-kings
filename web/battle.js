@@ -18,6 +18,7 @@ import {battleGuide} from './battle-guide.js'
 import {siegeReply} from './siege-teleport.js'
 import {gankPing,objectiveReply,waveReply} from './signals.js'
 import {skillTip} from './skill-tip.js'
+import {bindUpgradePreview} from './upgrade-preview.js'
 import {skillRecommendation,skillUpgrades} from './upgrade.js'
 import {enemyCastClock,castMenuKey} from './practice-cast-ui.js'
 import {practicePanel,practiceClock,updatePracticeDps} from './practice-ui.js'
@@ -443,6 +444,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function clear({keepRoute=false,keepStick=false}={}){
     live.close()
     statuses.close()
+    comparison.hide()
     clearCombat(keepStick)
     panField.release()
     stopRecall()
@@ -1294,11 +1296,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return x||y?{...unit(x,y),distance:Math.hypot(x,y)}:null
   }
   const upgrades=[...root.querySelectorAll('.upgrade')]
-  upgrades.forEach((b,i)=>{
-    bindCommand(b,(e,rank)=>{
-      if(beforeCommand(e)&&p.ranks[i]===rank)g.upgrade(p,i)
-    },()=>p.ranks[i])
-  })
+  const comparison=bindUpgradePreview(g,hud,upgrades,taps,beforeCommand,
+    ()=>!desktop()&&!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null)
   const commonButton=$("#common")
   commonButton.classList.toggle('smite',common==='smite')
   const casts=[...skills,commonButton],aimMoves=[]
@@ -2312,6 +2311,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     lastShotHint=aimForecast
     refreshShop(refresh)
     tip.update(now,mouse&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp,refresh)
+    comparison.update(now,refresh)
     if(refresh)recommendation=upgrades[g.suggestedSkill(p)]
     showRecommendation(recommendation,g.time,acc,recommendation&&autoSkills(settings,p.hero.id)?p.autoAt:null)
     if(!refresh)return

@@ -186,7 +186,7 @@ export function skillSummary(g,i){
 }
 
 // Hold the current build, hero level and active buffs fixed across ranks.
-function atRank(p,i,rank,time){
+export function skillAtRank(p,i,rank,time){
   const u={...p,ranks:p.ranks.slice()}
   if(i===3){
     u.ranks[2]=rank-1
@@ -204,7 +204,7 @@ export function skillRanks(unit,i,time){
   const rows=[]
   for(let level=1;level<=maxLevel;level++){
     const rank=i===3?1+maxRank(level,2):maxRank(level,i)
-    if(rank>rows.length)rows.push({level,...atRank(unit,i,rank,time)})
+    if(rank>rows.length)rows.push({level,...skillAtRank(unit,i,rank,time)})
   }
   return rows
 }
@@ -212,6 +212,6 @@ export function skillRanks(unit,i,time){
 export function upgradeSummary(g,i){
   const p=g.player
   if(!g.canUpgrade(p,i))return ''
-  const {rank,cooldown,details}=atRank(p,i,p.ranks[i]+1,g.time)
+  const {rank,cooldown,details}=skillAtRank(p,i,p.ranks[i]+1,g.time)
   return ['Rank '+rank,+cooldown.toFixed(2)+'s cooldown',...details].join(' · ')
 }

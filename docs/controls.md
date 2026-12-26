@@ -33,6 +33,8 @@ Open **Customize match keys** under Match keyboard to swap the twelve letters as
 
 Tap a plus or press **1**, **2** or **3** to spend a point. Gold marks the recommended skill and blue marks other choices. You can tap a plus while steering or aiming. Slide off the plus to cancel. If the rank changes before you lift, the tap won’t spend another point. You can also tap an unlearned skill to learn it. If a skill unlocks during a press, release and press again to cast. A lock means the skill cannot be learned yet.
 
+On touch screens, hold **+** for one second to compare cooldowns and effects at the current and next ranks. Lift to close without spending a point, then tap **+** to upgrade. This works with both cast modes when **Hold to show skill details** is on. The automatic upgrade timer keeps running while you read.
+
 Under **Settings → Skills**, change **Auto-Add Skill Points** for all heroes. For a single hero, choose their name under **Skill settings for**, then select **On**, **Off** or **Use global**. Save lobby edits before leaving. Changes in the pause menu take effect immediately.
 
 The countdown starts with your first unspent point. After six seconds of match time, the game spends the remaining points according to your plan. Spending one manually restarts the countdown for the rest. Enabling automatic upgrades with points waiting also gives you six seconds. Pausing stops the clock.

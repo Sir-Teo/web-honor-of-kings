@@ -239,7 +239,11 @@ export function bindBattleTaps(signal,root,dialog){
       presses.delete(e.pointerId)
       releaseTap(e)
     },options)
-  function holding(el){
+  function holding(el,id){
+    if(id!=null){
+      const press=presses.get(id)
+      return press?.el===el&&!press.dragged
+    }
     for(const press of presses.values())if(press.el===el&&!press.dragged)return true
     return false
   }

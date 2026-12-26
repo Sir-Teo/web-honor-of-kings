@@ -241,7 +241,7 @@ export function matchFields(extra,hero){
       </select></label>
       <small class="chaseHelp">On press casts instantly when no aim is needed. Choose On release to preview, cancel or hold for details.</small>
       <label>Hold to show skill details<input type="checkbox" name="holdSkillInfo"></label>
-      <small class="chaseHelp">For skills cast on release, hold still for 1 second to read it. Lift to close. Drag to aim before details appear. Charged skills and recasts keep their normal controls.</small>
+      <small class="chaseHelp">Hold + for 1 second to compare ranks in either cast mode. Hold a skill still for 1 second to read it in On release mode. Lift to close. Drag to aim before details appear. Charged skills and recasts keep their normal controls.</small>
       ${modeSlider('skillIndicator')}
       ${bufferSlider(hero)}
       <div class="wheelSettings"></div>

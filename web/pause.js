@@ -301,7 +301,7 @@ function guide(g,desktop){
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
     ['Active effects','Hold an icon and slide to inspect. Hold › for the next page. Lift to close.'])
   if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
-  if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold a skill still for 1 second to read it. Lift to close without casting. Charged skills and recasts stay active.'])
+  if(!desktop&&g.settings.holdSkillInfo)lines.push(['Skill details','Hold + for 1 second to compare ranks. In On release mode, hold a skill still to read it. Lift to close. Charged skills and recasts stay active.'])
   if(g.practice)lines.push([desktop?'7':'Practice','Adjust levels, speed, gold, cooldowns, waves and enemy AI.'],
     [desktop?'8':'Enemy cast','Choose an enemy skill to dodge or block. Tap the countdown to reopen Practice.'])
   else lines.push([desktop?'Hold 7 / 8 / 9 / 0':'Hold an ally portrait','Follow a teammate. Blue shows health. Green means their ultimate is ready. Lightning means low mana.'])

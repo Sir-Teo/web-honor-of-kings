@@ -4640,6 +4640,38 @@ dialog:has(.prepick){width:min(96vw,1000px);max-height:min(96dvh,var(--safe-heig
 
 /* Leave the skill buttons and their upgrade shortcuts unobstructed. */
 #skillTip{display:none}
+#upgradePreview:not([hidden]){
+  position:absolute;z-index:8;pointer-events:none;left:50%;transform:translateX(-50%);
+  top:clamp(40px,9%,90px);width:min(28em,94%);padding:.7em 1em;
+  font:clamp(12px,1.7vw,16px)/1.3 HoK,sans-serif;text-align:center;white-space:normal;
+  border-image:url(assets/skill-panel.png) 6 fill / 5px;color:#b4ccea;
+  filter:drop-shadow(0 5px 10px #02101c91)
+}
+@media(orientation:portrait){
+  #upgradePreview:not([hidden]){top:17%;font-size:clamp(13px,3.5vw,16px)}
+}
+#upgradePreview .previewTitle{display:flex;align-items:center;gap:.6em;text-align:left}
+#upgradePreview img{width:2.4em;border-radius:50%;border:1px solid var(--gold)}
+#upgradePreview b{display:block;color:#ecf7ff;font-size:1.18em}
+#upgradePreview span{margin-left:auto;white-space:nowrap}
+#upgradePreview .rankValues{display:grid;grid-template-columns:1fr 1fr;gap:.4em;margin:.6em 0}
+#upgradePreview .rankValues div{background:#4984cc30;padding:.4em;color:#d4eaff}
+#upgradePreview .rankValues div+div{background:#f6c3691c;color:#fff0cf}
+#upgradePreview .rankValues div+div b,#upgradePreview strong{color:var(--gold)}
+#upgradePreview strong{display:block;margin-bottom:.15em}
+@media(max-height:640px){
+  #upgradePreview:not([hidden]){font-size:12px;padding:.45em .8em;line-height:1.2}
+  #upgradePreview img{width:1.9em}
+  #upgradePreview .rankValues{margin:.3em 0}
+  #upgradePreview .rankValues div{padding:.25em}
+}
+@media(orientation:landscape) and (min-width:700px){
+  #upgradePreview:not([hidden]){
+    left:calc(var(--map-right) + 5px);transform:none;
+    width:clamp(19em,calc(50% - var(--map-right) - 55px),28em)
+  }
+}
+.upgrade[aria-describedby=upgradePreview]{outline:2px solid var(--gold);outline-offset:2px}
 .desktop #dock button[aria-describedby="skillTip"]{outline:2px solid var(--gold);outline-offset:2px}
 .desktop #dock:has(#skillTip:not([hidden])){z-index:6}
 #skillTip:not([hidden]){
