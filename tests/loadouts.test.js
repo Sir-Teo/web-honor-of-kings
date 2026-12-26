@@ -14,6 +14,17 @@ test('preview and presets consume each held copy only once without changing the 
   assert.deepEqual(plan.map(slot=>slot.owned),[true,true,false,true,false,false])
   assert.deepEqual(bag,before)
 })
+
+test('plan progress reserves exact upgrades first and marks exhausted Sanctuary separately',()=>{
+  const u={bag:[1157,1157,1141].map(indexOf),revives:2}
+  const ids=[11311,11311,1157,1349,1156,1337]
+  const plan=plannedGear(u,ids)
+  assert.deepEqual(plan.map(p=>p.owned),[true,false,true,false,false,false])
+  assert.deepEqual(plan.map(p=>p.item.id),ids)
+  assert.deepEqual(plan.filter(p=>p.exhausted).map(p=>p.item.id),[1337])
+  assert.deepEqual(u.bag,[1157,1157,1141].map(indexOf))
+  assert.deepEqual(plannedGear({bag:[indexOf(1157)]},[11311,1157]).map(p=>p.owned),[false,true])
+})
 const legacy=()=>({builds:{166:[1111,1131,1124,1132,1325,1323]},spells:{166:'heal'},arcana:{166:preset('Tank')}})
 
 test('old saves become slot one and uncommitted edits stay isolated',()=>{

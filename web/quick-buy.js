@@ -1,4 +1,4 @@
-import {items,indexOf,purchase,quickStatus,liveQuickStatus} from './equipment.js'
+import {items,indexOf,quote,purchase,quickStatus,liveQuickStatus} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
 import {matchBuild} from './loadouts.js'
 
@@ -6,25 +6,74 @@ export function openingOfferIcons(player,settings){
   return quickStatus(player,matchBuild(player,settings)).offers.map(({i})=>items[i].icon)
 }
 
+// What will the first button sell at the next price threshold? Follow
+// purchaseChoices' parent-first order on ties. Price each branch as a
+// separate purchase, since it may use credit assigned to a sibling.
+export function savingOffer(player,{offers,blocked,target}){
+  if(offers.length)return
+  // An upgrade can still consume a component at six slots. Leave the
+  // blocked item on the gold bag until no such upgrade remains.
+  if(target==null)return blocked==null?undefined:{i:blocked,full:true}
+  let next
+  function visit(i,parts){
+    const deal=quote(player,i)
+    if(deal.allowed&&(!next||deal.cost<next.cost))next={i,cost:deal.cost}
+    for(const part of parts??deal.parts)if(!part.owned)visit(part.index,part.parts)
+  }
+  visit(target)
+  return next
+}
+
 // Both buttons use the same ordered recipe as auto-buy. Recheck the
 // displayed price on release in case a countdown just spent the gold.
-export function quickBuy(root,game,settings,beforeCommand,bindCommand){
+export function quickBuy(root,game,settings,beforeCommand,bindCommand,openShop){
   const player=game.player
   const shop=root.querySelector('#shop'),total=shop.querySelector('b')
   const label=shop.getAttribute('aria-label'),title=shop.title
-  const buttons=[...root.querySelectorAll('#purchaseArea button')]
+  const buttons=[...root.querySelectorAll('#quick,#quickAlt')]
+  const plan=root.querySelector('#quickPlan')
+  const icon=plan.querySelector('img'),name=plan.querySelector('strong'),amount=plan.querySelector('b')
   const same=(a,b)=>a?.i===b?.i&&a?.cost===b?.cost
   let shown=[],inventory,preorder,gold,blocked=null
-  function refresh(full=true){
+  let waiting,previous,obscured=false
+  function showPlan(status,changed){
+    if(previous!==status||changed){
+      previous=status
+      const next=savingOffer(player,status)
+      if(!next)waiting=null
+      else{
+        const item=items[next.i]
+        if(changed||!same(waiting,next)||waiting.target!==status.target){
+          waiting={...next,target:status.target}
+          icon.src=item.icon
+          name.textContent=item.name
+          plan.classList.toggle('full',!!next.full)
+          plan.classList.toggle('ordered',!!preorder)
+        }
+        const need=next.full?0:next.cost-gold
+        const text=next.full?'Inventory full':'Need '+need+' gold'
+        plan.style.setProperty('--saved',next.full?'1turn':gold/next.cost+'turn')
+        amount.textContent=next.full?'Full':need
+        const goal=status.target!==next.i&&!next.full?' · Builds into '+items[status.target].name:''
+        plan.title='View recipe · '+item.name+' · '+text+goal
+        plan.setAttribute('aria-label',plan.title)
+      }
+    }
+    const hide=!waiting||obscured||settings.showNextItem===false
+    if(plan.hidden!==hide)plan.hidden=hide
+  }
+  function refresh(full=true,route=obscured){
     const balance=Math.floor(player.gold)
     // A payout or automatic purchase can unlock another tap between
     // normal HUD updates. Leave unchanged frames free of recipe work.
-    if(!full&&balance===gold&&player.bag===inventory&&player.preorder===preorder)return
+    if(!full&&balance===gold&&player.bag===inventory&&player.preorder===preorder&&obscured===route)return
+    obscured=route
     if(balance!==gold){
       total.textContent=balance
       gold=balance
     }
-    const {offers:next,blocked:missing}=liveQuickStatus(player,matchBuild(player,settings))
+    const status=liveQuickStatus(player,matchBuild(player,settings))
+    const {offers:next,blocked:missing}=status
     if(blocked!==missing){
       blocked=missing
       const message=blocked==null?'':' · Inventory full · '+items[blocked].name
@@ -44,6 +93,7 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand){
     const newBag=player.bag!==inventory,ordered=player.preorder!==preorder
     inventory=player.bag
     preorder=player.preorder
+    showPlan(status,newBag||ordered)
     buttons.forEach((button,i)=>{
       const offer=next[i],changed=!same(shown[i],offer)
       if(newBag||ordered||changed)shown[i]=offer
@@ -63,13 +113,25 @@ export function quickBuy(root,game,settings,beforeCommand,bindCommand){
   function buy(i,e){
     const offer=shown[i]
     if(!offer||!beforeCommand(e))return
-    if(inventory===player.bag&&same(quickStatus(player,matchBuild(player,settings)).offers[i],offer))purchase(player,offer.i)
+    if(inventory===player.bag&&preorder===player.preorder&&
+       same(quickStatus(player,matchBuild(player,settings)).offers[i],offer))purchase(player,offer.i)
     refresh()
   }
+  // Never turn an inspection into a purchase, even if income makes
+  // the item affordable while a finger is still on the screen.
+  function inspect(e,pressed){
+    if(!beforeCommand(e))return
+    refresh(true,obscured)
+    if(pressed&&(pressed!==waiting||plan.hidden))return
+    openShop(waiting?.i??shown[0]?.i)
+  }
+  bindCommand(plan,(e,pressed)=>{
+    if(pressed&&pressed===waiting)inspect(e,pressed)
+  },()=>waiting)
   buttons.forEach((button,i)=>{
     bindCommand(button,(e,pressed)=>{
       if(pressed===shown[i])buy(i,e)
     },()=>shown[i])
   })
-  return {refresh,buy}
+  return {refresh,buy,inspect}
 }

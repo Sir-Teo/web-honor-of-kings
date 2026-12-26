@@ -43,7 +43,7 @@ export function edgeEnemies(game,hidden,screen,w,h){
   return points.sort((a,b)=>a.distance-b.distance)
 }
 
-const controls='#mini,#expandMap,#cameraMode,#quickSignals,#directSignals,#shop,#quick,#quickAlt,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
+const controls='#mini,#expandMap,#cameraMode,#quickSignals,#directSignals,#shop,#quick,#quickAlt,#quickPlan,#score,#pause,#stick,#portraits,#allies,#buffs,#vitals,#keys,#dock button,#moon,#roam,#summon,#portal,#cancelCast,#skillWheel,#announcement,#vote'
 
 // Keep the clock attached to the enemy even when the HUD moves its slot.
 // Only an uninterrupted appearance counts, including across replay seeks.

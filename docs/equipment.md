@@ -28,7 +28,11 @@ Run `node tests/live-shop.cjs` for the 5v5 checks. With 247 gold at 0:29 and the
 
 Quick buy follows the six build slots in order. It offers up to two distinct affordable components of the current item. An affordable upgrade takes priority over its parts. Auto-buy only counts down on the first offer. The gold bag, shop plate, icon frame, price plate, exchange symbol and description background come from the 12.1.1.10 battle interface. Wide screens stack the offers as in the APK’s `Panel_quicklyBuy`. Portrait and compact screens put them side by side.
 
-An exclamation mark on the gold bag means an affordable planned item needs an empty slot and Quick Buy has no other offer. Open Equipment and select **Inventory full** to check the recipe. If only the slot limit blocks your purchase, select **Replace…** on the recipe or in the item details. Choose one of the six items in your bag or press **1–6**. Each option shows the sale price and how much gold you would have left or still need.
+When you cannot afford an offer, the ring beside the gold bag shows how much of the next price you have saved. **Need 175** means you’re 175 gold short. This can be the price of a component. Tap the ring to inspect that item’s recipe without buying anything. **Shift + B** opens the same recipe or the first affordable offer. **Back** returns to that item in the catalog.
+
+If a payout makes the item affordable while you’re holding the ring, lift and tap the price to buy. The ring gives way to camp and objective shortcuts on touch screens. To hide the ring, turn off **Settings → Battle → Show next item**. Affordable offers and auto-buy work independently of this setting.
+
+An exclamation mark on the gold bag means an affordable planned item needs an empty slot and Quick Buy has no other offer. If another planned upgrade can use a component in your bag, the ring keeps showing how much you need for it. Otherwise, tap **Full** beside the bag to inspect the blocked recipe. You can also open Equipment and select **Inventory full**. If only the slot limit blocks your purchase, select **Replace…** on the recipe or in the item details. Choose one of the six items in your bag or press **1–6**. Each option shows the sale price and how much gold you would have left or still need.
 
 Select **Sell & buy** to complete both steps. **Cancel** or **Esc** returns to the shop without selling anything. The match keeps running in 5v5. If auto-buy changes the bag, review the new inventory before trying again. A sale returns 60% of the item price and the new item goes at the end of the bag. The purchase history records both steps. Upgrades still use component credit and eligible switches stay free.
 
@@ -41,6 +45,12 @@ Select **Recipe** under any item or on a selected inventory slot to inspect its 
 ## Automatic purchases
 
 In **Settings → Battle**, enable **Auto-buy equipment** to follow the active shop preset and buy affordable parts. An explicit preorder takes priority. Tap the offer or press **V** to buy early. You can buy while steering and aiming. If auto-buy finishes while you hold the offer, lift and tap again to buy another copy. Pausing stops the countdown. Editing any slot in the plan, changing the offer or buying or selling an item restarts the five-second countdown. The option defaults to off.
+
+If an automatic purchase changes the inventory while you hold a shop button, check the new price and press again. In Detailed view, the recipe and its price return to the main item when a component branch changes.
+
+Quick Buy counts an upgraded active item toward its original slot. It matches exact copies first, so a build that calls for two copies still needs two. If your build includes a Pearl of Origin upgrade, you can buy its base item before 20:00 and keep working on the other slots. Quick Buy returns to the upgrade when a Pearl becomes available.
+
+After your second revival, Quick Buy skips Sage’s Sanctuary. The preset shows **Sanctuary spent**. You can still preorder or buy the item for its stats. Rebuying it leaves the revival count unchanged.
 
 When auto-buy completes, the item icon rises beside your health bar for one second using the APK’s `AutoBuyEquip` motion and fade. Reduced motion holds it still. The icon stays beside your own health bar even while you follow a nearby teammate. It starts on whichever side clears heroes, bars and controls. If something crosses that spot, the icon disappears while the spot is occupied. If neither side fits, the usual purchase message still works. Compact layouts reserve both offer slots so buying an item keeps the camera steady.
 

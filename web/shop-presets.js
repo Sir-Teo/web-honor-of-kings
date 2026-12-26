@@ -1,21 +1,15 @@
-import {items,indexOf,nextBuildItem} from './equipment.js'
+import {items,indexOf,nextBuildItem,plannedGear} from './equipment.js'
 import {loadoutCount,matchBuild,shopSlot} from './loadouts.js'
 import {art} from './heroes.js'
 
-// Match each copy in the bag to just one planned slot.
-export function plannedGear(player,ids){
-  const held=player.bag.slice()
-  return ids.map(id=>{
-    const i=indexOf(id),slot=held.indexOf(i)
-    if(slot>=0)held.splice(slot,1)
-    return {i,item:items[i],owned:slot>=0}
-  })
-}
+export {plannedGear}
 
 function presetCard(player,settings,slot){
   const ids=matchBuild(player,settings,slot)
-  const gear=plannedGear(player,ids).map(({item,owned})=>{
-    return `<img src="${item.icon}" class="${owned?'held':''}" alt="${item.name}${owned?' (owned)':''}" title="${item.name}">`
+  const plan=plannedGear(player,ids)
+  const gear=plan.map(({item,owned,exhausted})=>{
+    const name=item.name+(owned?' (owned)':'')+(exhausted?' · No revives left':'')
+    return `<img src="${item.icon}" class="${owned?'held':''}" alt="${name}" title="${name}">`
   }).join('')
   const next=nextBuildItem(player,ids)
   const offer=next?.offer
@@ -25,7 +19,7 @@ function presetCard(player,settings,slot){
   const current=slot===shopSlot(player,settings)
   return `<span>Loadout ${slot+1}${current?' · In use':''}</span>
     <span class="presetGear">${gear}</span>
-    <small>${hint}</small>`
+    <small>${hint}${plan.some(p=>p.exhausted&&!p.owned)?' · Sanctuary spent':''}</small>`
 }
 
 export function shopPresets(player,settings,onSelect){

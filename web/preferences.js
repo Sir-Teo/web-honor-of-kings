@@ -178,6 +178,8 @@ export function matchFields(extra,hero){
       <small class="chaseHelp">Show tips and highlight controls during play. Battle announcer volume controls spoken tips.</small>
       <label>Auto-buy equipment<input type="checkbox" name="autoBuy"></label>
       <small class="chaseHelp">Buy the suggested item after five seconds. Preorders come first. Tap the item or press V to buy early.</small>
+      <label>Show next item<input type="checkbox" name="showNextItem" aria-describedby="nextItemHelp"></label>
+      <small class="chaseHelp" id="nextItemHelp">Between purchases, show how much gold you still need. Tap the estimate or press Shift + B to see the recipe. You can still buy affordable items with this off.</small>
       <label>Damage numbers<input type="checkbox" name="numbers"></label>
       <label>Damage direction<input type="checkbox" name="damageDirections" aria-describedby="directionHelp"></label>
       <small class="chaseHelp" id="directionHelp">When you lose HP, an arrow beside your hero briefly points toward the attacker. Orange means physical damage, violet means magic and white means true damage. Only visible heroes, bosses and defenses trigger it.</small>

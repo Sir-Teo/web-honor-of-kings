@@ -4,7 +4,7 @@ import {popularLoadouts} from '../web/popular-loadouts.js'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,replaceGear,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,replaceGear,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus,liveQuickStatus,advancePurchase} from '../web/equipment.js'
 
 // A tier-two jungle item stays in the bag until boots and both core
 // pieces are complete. Only then does it become the first advertised item.
@@ -194,6 +194,71 @@ test('quick buy combines partial recipes at capacity and respects repeated items
   p.gold=5000
   purchase(p,indexOf(1232))
   assert.equal(recommend(p,ids).i,indexOf(1111))
+})
+
+test('player auto-buy keeps a manual Pearl upgrade and leaves room for the last planned item',()=>{
+  const g=new Match(heroes.find(h=>h.id===123),{autoBuy:true})
+  const u=g.player,plan=buildFor(u.hero)
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.time=u.roamClock=1200
+  u.gold=20000
+  for(const id of [1422,11311,1157])assert.ok(purchase(u,indexOf(id)))
+  const original=u.gold
+  g.tick(1/30)
+  assert.equal(u.autoOrder.i,indexOf(1138))
+  for(let i=0;i<150;i++)g.tick(1/30)
+  assert.deepEqual(u.bag,[1422,1157,1138].map(indexOf))
+  assert.equal(u.activeItem,1157)
+  assert.equal(u.buildLog.at(-1).gold,-items[indexOf(1138)].price)
+  assert.ok(u.gold>=original-items[indexOf(1138)].price)
+  for(const id of plan.slice(3))assert.ok(purchase(u,indexOf(id)))
+  assert.deepEqual(quickStatus(u,plan),{target:null,blocked:null,offers:[]})
+  assert.equal(u.buildLog.filter(entry=>entry.item===indexOf(11311)).length,1)
+})
+
+test('a locked upgrade stages its usable active and rechecks component credit on the unlock tick',()=>{
+  for(const [base,upgrade] of [[11311,1157],[1141,1156],[1328,1350],[1341,1351],[1239,1242]]){
+    const u=shopper(),plan=[upgrade,1111]
+    u.roamClock=1190
+    advancePurchase(u,plan,1190)
+    assert.equal(u.autoOrder.i,indexOf(base))
+    assert.equal(advancePurchase(u,plan,1195).id,base)
+    u.roamClock=1195
+    advancePurchase(u,plan,1195)
+    assert.equal(u.autoOrder.i,indexOf(1111))
+    u.roamClock=1200
+    assert.equal(advancePurchase(u,plan,1200),undefined)
+    assert.equal(u.autoOrder.i,indexOf(upgrade))
+    assert.equal(u.autoOrder.at,1205)
+    const cost=items[indexOf(upgrade)].price-items[indexOf(base)].price
+    assert.equal(u.autoOrder.cost,cost)
+    const gold=u.gold
+    assert.equal(advancePurchase(u,plan,1205).id,upgrade)
+    assert.equal(u.gold,gold-cost)
+    assert.equal(recommend(u,[base]),null)
+    assert.equal(recommend(u,[base,upgrade]).i,indexOf(base))
+    assert.ok(preorder(u,base))
+    assert.equal(recommend(u,plan).i,indexOf(base))
+  }
+})
+
+test('a spent Sanctuary cancels its automatic offer without preventing an explicit order',()=>{
+  const u=shopper(),plan=[1337,1121]
+  u.revives=1
+  advancePurchase(u,plan,0)
+  assert.equal(u.autoOrder.i,indexOf(1337))
+  u.revives=2
+  assert.equal(liveQuickStatus(u,plan).target,indexOf(1121))
+  assert.equal(advancePurchase(u,plan,5),undefined)
+  assert.equal(u.autoOrder.at,10)
+  assert.equal(advancePurchase(u,plan,10).id,1121)
+  assert.equal(liveQuickStatus(u,plan).target,null)
+  assert.ok(preorder(u,1337))
+  advancePurchase(u,plan,11)
+  assert.equal(advancePurchase(u,plan,16).id,1337)
+  assert.equal(u.revives,2)
+  assert.equal(u.preorder,null)
 })
 
 test('invalid saved gear and duplicate boots fall back to the role build',()=>{

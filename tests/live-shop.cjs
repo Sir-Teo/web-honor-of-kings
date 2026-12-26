@@ -1,5 +1,6 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+const sendTouch=require('./send-touch.cjs')
 
 // Feed exact render timestamps through the actual battle loop. The shop
 // must observe the same 30 Hz steps and payouts as the score and bag.
@@ -121,6 +122,85 @@ async function run(){
         await setGold(240)
         assert.ok(await saving())
         assert.ok(await p.locator(card).evaluate(b=>b===window.card))
+      }
+      // A primary touch can dispatch its click to the replacement button
+      // at the same coordinates after an auto-buy has repainted the shop.
+      const send=hasTouch&&await sendTouch(p)
+      const prepare=async id=>p.evaluate(async id=>{
+        const {preorder}=await import('./equipment.js')
+        if(!preorder(game.player,id))throw Error('Preorder failed')
+        game.settings.autoBuy=true
+        advance()
+        game.player.autoOrder.at=game.time+.5
+      },id)
+      const holdThroughPurchase=async selector=>{
+        const button=p.locator(selector)
+        if(hasTouch){
+          const b=await button.boundingBox()
+          await send('touchStart',{id:1,x:b.x+b.width/2,y:b.y+b.height/2})
+        }else{
+          await button.focus()
+          await p.keyboard.down('Space')
+        }
+        await p.evaluate(()=>{advance();game.settings.autoBuy=false})
+        if(hasTouch)await send('touchEnd')
+        else await p.keyboard.up('Space')
+      }
+      const bag=()=>p.evaluate(async()=>{
+        const {items}=await import('./equipment.js')
+        return game.player.bag.map(i=>items[i].id)
+      })
+      await p.evaluate(()=>{game.player.gold=5000;advance()})
+      await press('.goods [data-look]:has(img[src$="/1111.png"])')
+      await press('.takeGear')
+      await prepare(1121)
+      await press('.goods [data-look]:has(img[src$="/1132.png"])')
+      await press('.viewTree')
+      assert.equal(await p.innerText('#buyPart'),'Buy · 1725')
+      // Storm Sword consumes Iron Sword, removing Bloodweeper's credit.
+      await holdThroughPurchase('#buyPart')
+      assert.deepEqual(await bag(),[1421,1121])
+      assert.equal(await p.innerText('#buyPart'),'Buy · 2000')
+      await press('#recipeBack')
+      await prepare(1158)
+      const sword=p.locator('.shopTree button:has(img[src$="/1111.png"])').first()
+      if(hasTouch)await sword.tap()
+      else await sword.click()
+      assert.equal(await p.innerText('.takeGear'),'Buy · 275')
+      // Completing Bloodsoul removes this occurrence of Iron Sword.
+      await holdThroughPurchase('.takeGear')
+      assert.deepEqual(await bag(),[1421,1121,1158])
+      assert.equal(await p.getAttribute('.shopTree [aria-pressed=true]','title'),'Bloodweeper · 1200 gold')
+      assert.equal(await p.innerText('.takeGear'),'Buy · 1200')
+      if(hasTouch)await press('.takeGear')
+      else await p.locator('.takeGear').press('Enter')
+      assert.deepEqual(await bag(),[1421,1121,1132])
+      // At the free-switch deadline, the selected node can change item
+      // (Boots of Speed) or disappear (the first Ruby under Guardian).
+      await p.evaluate(async()=>{
+        const {purchase,indexOf}=await import('./equipment.js')
+        game.player.gold=5000
+        if(!purchase(game.player,indexOf(1724)))throw Error('Cannot buy Guardian')
+        advance()
+      })
+      for(const [tab,deadline,id,part,title] of [
+        ['Boots','bootReady',1426,1411,'Boots of Deftness'],
+        ['Roam','swapReady',1753,1311,'Guardian · Howl']
+      ]){
+        await p.evaluate(key=>{game.player[key]=game.time+2;advance()},deadline)
+        await press('.equipment nav button:has-text("'+tab+'")')
+        await press('.goods [data-look]:has(img[src$="/'+id+'.png"])')
+        const piece=p.locator('.shopTree button:has(img[src$="/'+part+'.png"])').first()
+        if(hasTouch)await piece.tap()
+        else await piece.click()
+        assert.equal(await piece.getAttribute('aria-pressed'),'true')
+        const before=await bag()
+        await p.evaluate(()=>advance())
+        assert.deepEqual(await bag(),before)
+        assert.equal(await p.getAttribute('.shopTree [aria-pressed=true]','title'),title+' · Free switch')
+        assert.equal(await p.innerText('.takeGear'),'Switch')
+        await press('.takeGear')
+        assert.ok((await bag()).includes(id))
       }
       assert.deepEqual(errors,[])
       await p.close()

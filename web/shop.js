@@ -25,7 +25,7 @@ export function warmShop(){
   }
 }
 
-export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common}){
+export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCommand,hero=player?.hero,onSave,onClose,prepare=false,common=player?.common,initialRecipe}){
   const inactive=item=>item?.roam&&player?.inactiveRoam===item.id
   function note(item){
     if(inactive(item)){
@@ -82,16 +82,33 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     if(beforeCommand&&!beforeCommand(e))return false
     return refresh()!==false
   }
-  if(clock&&beforeCommand)panel.addEventListener('click',e=>{
-    if(!e.target.closest('[data-buy],.takeGear,.queueGear,#buyPart,#preorder,#sell,#bindItem'))return
-    if(!currentDeal(e)){
-      e.preventDefault()
-      e.stopPropagation()
-    }
-  },true)
+  if(clock){
+    // A primary touch can click a newly rendered button at the old
+    // coordinates. Keyboard and verified secondary taps use detail 0.
+    let pressed
+    panel.addEventListener('pointerdown',e=>{
+      if(e.isPrimary&&!e.button)pressed=e.target.closest('button:enabled')
+    },true)
+    panel.addEventListener('pointercancel',e=>{if(e.isPrimary)pressed=null},true)
+    panel.addEventListener('click',e=>{
+      const button=e.target.closest('button')
+      const stale=e.detail&&pressed!==button
+      if(e.detail)pressed=null
+      if(!button)return
+      const transaction=button.matches('[data-buy],.takeGear,.queueGear,#buyPart,#preorder,#sell,#bindItem')
+      if(!dialog.open||stale||transaction&&!currentDeal(e)){
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },true)
+  }
   const presets=$('#shopPresets')
   const planButton=$('#planPreview'),strip=$('#gearPlan')
   const tree=$('.shopTree'),tiers=[...panel.querySelectorAll('[data-tier]')]
+  function markNode(node){
+    tree.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
+    node.setAttribute('aria-pressed','true')
+  }
   if(presets){
     layoutPicker(panel,settings,()=>{
       if(category==='Key')category='All'
@@ -114,8 +131,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       part=+node.dataset.node
       occurrence=[...tree.querySelectorAll('button')].indexOf(node)
       if(selected<0){
-        tree.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
-        node.setAttribute('aria-pressed','true')
+        markNode(node)
         previewItem(part)
         return
       }
@@ -168,8 +184,8 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     strip.hidden=!open
     planButton.setAttribute('aria-expanded',open)
     if(!open)return
-    strip.innerHTML=`<span>Build ${shopSlot(player,settings)+1}</span>`+plannedGear(player,plan).map(({item,i,owned},n)=>{
-      const name=item.name+(owned?' (owned)':'')
+    strip.innerHTML=`<span>Build ${shopSlot(player,settings)+1}</span>`+plannedGear(player,plan).map(({item,i,owned,exhausted},n)=>{
+      const name=item.name+(owned?' (owned)':'')+(exhausted?' · No revives left':'')
       return `<button data-plan="${i}" data-slot="${n}" aria-label="Slot ${n+1} recipe · ${name}" title="${name}" class="${owned?'held':''}">${icon(item)}</button>`
     }).join('')
   }
@@ -201,8 +217,10 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   function catalog(){
     preview=origin
     focus=-1;render()
-    list.scrollTop=scroll
-    const back=planSlot!=null?strip.querySelector(`[data-slot="${planSlot}"]`):list.querySelector(`[data-recipe="${origin}"],[data-look="${origin}"]`)
+    if(scroll!=null)list.scrollTop=scroll
+    else list.querySelector('.viewing')?.scrollIntoView({block:'nearest'})
+    const back=planSlot!=null?strip.querySelector(`[data-slot="${planSlot}"]`):
+      list.querySelector(`[data-recipe="${origin}"]`)||list.querySelector(`[data-look="${origin}"]`)
     back?.focus({preventScroll:true})
   }
   const canReplace=(i,deal)=>deal.needsSlot&&player.bag.some(k=>k!==i)
@@ -344,7 +362,9 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     const gearChanged=bag!==player.bag.join(',')
     if(gearChanged||state!==dealState()){
       replacement?.update()
-      if(gearChanged)selected=-1
+      // A completed branch can collapse, moving a different item into
+      // the same tree position. Return to the root with its new price.
+      if(gearChanged)selected=part=-1
       render()
       return false
     }
@@ -457,6 +477,13 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       if(mode==='detailed'){
         if(target<0||selected>=0)target=current
         tree.innerHTML=componentTree(player,target,part>=0?occurrence:0)
+        // A free switch replaces the entire recipe without a bag change.
+        // The old occurrence can disappear or point at the exchange item.
+        if(part>=0&&!tree.querySelector(`[aria-pressed=true][data-node="${part}"]`)){
+          part=-1
+          markNode(tree.querySelector('button'))
+          tree.scrollTop=0
+        }
         previewItem(part>=0?part:target)
       }else previewItem(current)
     }
@@ -557,7 +584,12 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       $('#sell').onclick=()=>{sell(player,selected);selected=-1;render()}
     }
   }
-  render()
+  if(player&&!editing&&Number.isInteger(initialRecipe)&&items[initialRecipe]){
+    // A recipe opened from the field has no prior catalog scroll position.
+    inspect(initialRecipe)
+    scroll=null
+  }else render()
   if(!dialog.open)dialog.showModal()
+  if(focus>=0)$('#recipeBack').focus({preventScroll:true})
   if(clock)return refresh
 }

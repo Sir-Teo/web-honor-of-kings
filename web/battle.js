@@ -128,6 +128,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     <div id="purchaseArea" role="group" aria-label="Quick buy">
       <button id="quick" aria-keyshortcuts="V" hidden></button>
       <button id="quickAlt" aria-keyshortcuts="Shift+V" hidden></button>
+      <button id="quickPlan" aria-keyshortcuts="Shift+B" aria-haspopup="dialog" hidden>
+        <span class="planRing"><img alt=""></span>
+        <span class="planInfo"><strong></strong><span><small>Need </small><b></b><small> gold</small></span></span>
+      </button>
     </div>
     <button id="openingWalk" hidden aria-keyshortcuts="End">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M7 5H19V17"/></svg>
@@ -853,14 +857,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     syncResume()
   }
   const vanguard=vanguardControls($('#summon'),g,bindCommand,beforeAction)
-  const {refresh:refreshShop,buy:buyOffer}=quickBuy(root,g,settings,beforeCommand,bindCommand)
-  function shop(){
+  const {refresh:refreshShop,buy:buyOffer,inspect:inspectOffer}=quickBuy(root,g,settings,beforeCommand,bindCommand,shop)
+  function shop(initialRecipe){
     if(g.winner!==null)return
     // Keep a route to a ground destination, but release held combat inputs
     // while focus belongs to the shop. Practice still freezes the field.
     if(g.practice)pauseMatch()
     else clear({keepRoute:true})
-    liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,
+    liveMenu=equipment(dialog,settings,{player:p,time:g.time,game:g,onSave:save,initialRecipe,
       liveClock:!g.practice&&matchTime,beforeCommand,onClose:()=>{refreshShop();resume()}})
   }
   dialog.addEventListener('cancel',e=>{
@@ -878,7 +882,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const updateScore=scoreDisplay($('#score'),g)
   const countFrame=frameCounter($('#frameRate'))
   const live=scoreInput($('#score'),$('#pause'),g,signal,()=>showScores(),()=>options('Settings'))
-  $('#shop').onclick=shop
+  $('#shop').onclick=()=>shop()
   $('#combatStats').onclick=()=>options('Stats')
   const moon=$('#moon'),roam=$('#roam'),recall=$('#recall'),recovery=$('#recovery')
   // Use the physical key event's timestamp for shortcuts. Dispatching
@@ -1958,7 +1962,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       attackPointers.clear();attacks.clear();feedback.clear()
       precision.clear();g.stopAttacks();stopAim()
     }
-    if(k==='b')shop()
+    if(k==='b')e.shiftKey?inspectOffer(e):shop()
     if(k==='v')buyOffer(e.shiftKey?1:0,e)
     utilities.get(k)?.(e)
     if(k==='tab')live.press(e.shiftKey,e.timeStamp)
@@ -2574,7 +2578,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       travel!==lastTravel||!!((channeling||preciseClock)&&steps)
     lastTravel=travel
     lastShotHint=aimForecast
-    refreshShop(refresh)
+    refreshShop(refresh,!mouse&&!!(view.mapOrders.campPlan||view.mapOrders.rallyPlan||showOpening.focusLabel()))
     tip.update(now,mouse&&aimOwner==null&&!contacts.size&&!dialog.open&&p.hp,refresh)
     comparison.update(now,refresh)
     if(refresh)recommendation=upgrades[g.suggestedSkill(p)]

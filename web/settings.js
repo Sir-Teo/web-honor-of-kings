@@ -31,7 +31,7 @@ export function restoreSettings(saved){
     panSpeed:.5,cameraMovement:'swipe',cameraShift:false,dynamicSensitivity:cameraSensitivity.dynamic,
     skillWheel:'normal',wheelOrigin:'fixed',cancelDelay:0,dashAim:'target',noTarget:'move',flashAim:'face',collisionWarning:false,
     skillRadius:110,aimByHero:{},castByHero:{},quickCast:false,clickCast:false,edgeCancel:false,touchCast:'release',
-    groupAim:false,leadAim:false,holdSkillInfo:true,followSkills:false,aimInset:true,minimapAim:'stable',autoBuy:false,autoAttack:attackControls.autoAttack,
+    groupAim:false,leadAim:false,holdSkillInfo:true,followSkills:false,aimInset:true,minimapAim:'stable',autoBuy:false,showNextItem:true,autoAttack:attackControls.autoAttack,
     skillIndicator:choices.skillIndicator[wheelControls.indicator.preset],skillBuffer:attackControls.buffer.preset,
     preciseAttack:'off',precisionCast:'adaptive',precisionBuffer:attackControls.buffer.preset,
     scoreGesture:'single',showFps:infoControls.showFps.preset,targetInfo:infoControls.targetInfo.preset,

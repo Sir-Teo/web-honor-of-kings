@@ -477,8 +477,7 @@ export function earlyItem(id){
 
 export function autoBuy(u){
   if(u.botBuild){
-    const plan=matchSecond(u.roamClock||0)<1200&&!u.bag.includes(indexOf(1349))?u.botBuild.map(earlyItem):u.botBuild
-    const next=nextBuildItem(u,plan)
+    const next=nextBuildItem(u,u.botBuild)
     if(next?.offer)purchase(u,next.offer.i)
     return
   }
@@ -581,13 +580,13 @@ function sameItems(a,b){
 }
 export function liveQuickStatus(u,ids){
   const prev=liveOffers.get(u),gold=Math.floor(u.gold),time=u.roamClock||0
-  const pearl=matchSecond(time)>=1200
+  const pearl=matchSecond(time)>=1200,exhausted=u.revives>=2
   const bootsReady=!waitForSwap(u.bootReady,time),roamReady=!waitForSwap(u.swapReady,time)
   if(prev&&prev.gold===gold&&prev.preorder===u.preorder&&prev.common===u.common&&prev.hero===u.hero&&
-    prev.pearl===pearl&&prev.bootsReady===bootsReady&&prev.roamReady===roamReady&&
+    prev.pearl===pearl&&prev.exhausted===exhausted&&prev.bootsReady===bootsReady&&prev.roamReady===roamReady&&
     sameItems(prev.bag,u.bag)&&sameItems(prev.ids,ids))return prev.status
   const status=quickStatus(u,ids)
-  liveOffers.set(u,{gold,preorder:u.preorder,common:u.common,hero:u.hero,pearl,bootsReady,roamReady,
+  liveOffers.set(u,{gold,preorder:u.preorder,common:u.common,hero:u.hero,pearl,exhausted,bootsReady,roamReady,
     bag:u.bag.slice(),ids:ids.slice(),status})
   return status
 }
@@ -612,6 +611,40 @@ export function nextBuildItem(u,ids){
   return next
 }
 
+// Reserve exact copies first. A spare Pearl upgrade satisfies one base
+// slot, but cannot also stand in for a second copy or the Pearl itself.
+export function plannedGear(u,ids,stage=false){
+  const held=u.bag.slice()
+  function claim(i){
+    const slot=held.indexOf(i)
+    if(slot<0)return false
+    held.splice(slot,1)
+    return true
+  }
+  const plan=ids.map(id=>{
+    const i=indexOf(id)
+    return {i,item:items[i],owned:claim(i),exhausted:id===1337&&u.revives>=2}
+  })
+  for(const i of held){
+    const item=items[i]
+    if(!item.recipe.includes(1349))continue
+    const base=earlyItem(item.id)
+    const slot=plan.find(p=>!p.owned&&p.item.id===base)
+    if(slot)slot.owned=true
+  }
+  // The strip still shows the chosen final item. Until a Pearl is
+  // available, Quick Buy can finish its usable base and then move on.
+  if(stage&&matchSecond(u.roamClock||0)<1200&&!u.bag.includes(indexOf(1349))){
+    for(const slot of plan){
+      if(slot.owned||!slot.item.recipe.includes(1349))continue
+      slot.i=indexOf(earlyItem(slot.item.id))
+      slot.item=items[slot.i]
+      slot.owned=claim(slot.i)
+    }
+  }
+  return plan
+}
+
 // A manual preorder has already taken precedence. Custom six-item plans
 // use their chosen sequence. Only the recommended plans stage role upgrades.
 function buildTarget(u,ids,status){
@@ -619,10 +652,8 @@ function buildTarget(u,ids,status){
     const role=rolePlan(u.hero,u.common)
     if(roleOrders[role]&&ids.every((id,i)=>id===defaults[role][i]))ids=roleOrders[role]
   }
-  const held=u.bag.slice()
-  for(const id of ids){
-    const i=indexOf(id),slot=held.indexOf(i)
-    if(slot>=0){held.splice(slot,1);continue}
+  for(const {i,owned,exhausted} of plannedGear(u,ids,true)){
+    if(owned||exhausted)continue
     const deal=quote(u,i)
     // Image_EquipRcmdLock indicates an affordable recommendation that
     // cannot fit. Check other restrictions before suggesting a free slot.

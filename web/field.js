@@ -940,7 +940,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     castReport=root.querySelector('#castReport')
     const controls=root.querySelector('#battleControls'),origin=root.querySelector('#hudOrigin')
     touchButtons=[...root.querySelectorAll('#stick,#combat button,#recall,#recovery,#common,#moon,#roam')]
-    numberElements=[...root.querySelectorAll('#mini,#directSignals,#shareSkill,#expandMap,#cameraShift,#pause,#quick,#quickAlt,#dock')]
+    numberElements=[...root.querySelectorAll('#mini,#directSignals,#shareSkill,#expandMap,#cameraShift,#pause,#quick,#quickAlt,#quickPlan,#dock')]
     // Portraits can form a diagonal arc. Keep the gaps open for health
     // bars and combat text, and observe only mounted buttons.
     hudObserver=new ResizeObserver(entries=>{
