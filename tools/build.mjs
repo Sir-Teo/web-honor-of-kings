@@ -124,6 +124,10 @@ function buildSite(out){
   finally{rmSync(source,{force:true})}
   const style='style-'+hash(css)+'.css'
   writeFileSync(join(out,style),css)
+  // The guide is bundled in the lobby, but its icons are only requested
+  // when the player opens it. Include those small files in offline startup.
+  const guideIcons=[...readFileSync(join(web,'main.js'),'utf8').matchAll(/<img src="(assets\/[^"]+\.png)"/g)]
+    .map(([,file])=>file)
   const head=[`<link rel="stylesheet" href="${style}">`,
     ...startup.filter(file=>file!==entry).map(file=>`<link rel="modulepreload" href="${url(file)}">`)]
   html=html.replace(sheets[0][0],head.join('\n')+'\n')
@@ -135,11 +139,13 @@ function buildSite(out){
 addEventListener('load',()=>{
   // The first visit loaded the lobby before a worker could intercept it.
   const worker=navigator.serviceWorker
-  const lobby=worker&&!worker.controller?performance.getEntriesByType('resource').map(r=>r.name):null
+  const lobby=worker&&!worker.controller?performance.getEntriesByType('resource').map(r=>r.name):[]
+  const guide=${JSON.stringify([...guideIcons,'assets/select-down.png'])}
+  if(navigator.onLine)lobby.push(...guide.map(path=>new URL(path,document.baseURI).href))
   for(const href of ${JSON.stringify(draft.map(url))})
     document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
   worker?.register('sw.js').then(async()=>{
-    if(lobby)(await worker.ready).active?.postMessage({lobby})
+    if(lobby.length)(await worker.ready).active?.postMessage({lobby})
   }).catch(()=>{})
 })
 </script>`)

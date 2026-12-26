@@ -116,8 +116,8 @@ function currentManifest(){
   if(manifest===null)return refresh(fetch(index,{cache:'no-cache'}))
   return manifest??=cachedVersion().then(version=>version.files)
 }
-// Only copy resources actually loaded before activation, using the same
-// byte check as a normal fetch. Leave draft and battle downloads lazy.
+// Use the normal byte check for pre-activation requests and the bundled
+// guide icons. Leave draft and battle downloads lazy.
 self.addEventListener('message',e=>{
   if(!Array.isArray(e.data?.lobby))return
   e.waitUntil(currentManifest().then(files=>{

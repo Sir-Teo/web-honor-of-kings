@@ -11,10 +11,19 @@ async function run(){
     await first.goto(url)
     await first.waitForSelector('#play')
     await first.waitForFunction(()=>navigator.serviceWorker?.controller?.state==='activated')
-    await first.waitForFunction(async()=>{
+    // Some Playwright versions treat a pending promise as a truthy
+    // predicate. Poll the actual cache results before cutting the network.
+    await first.evaluate(async()=>{
       const lobby=[...document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet],.brand')]
-      const stored=await Promise.all(lobby.map(el=>caches.match(el.src||el.href,{ignoreSearch:true})))
-      return stored.every(Boolean)
+      const icons=['settings-voice','ping-chat','map-recall','select-jungle','practice-light','select-down']
+      const paths=['index.html','manifest.json',...lobby.map(el=>el.src||el.href),...icons.map(name=>'assets/'+name+'.png')]
+      const end=performance.now()+30000
+      for(;;){
+        const stored=await Promise.all(paths.map(url=>caches.match(url,{ignoreSearch:true})))
+        if(stored.every(Boolean))return
+        if(performance.now()>=end)throw Error('Missing from cache: '+paths.filter((_,i)=>!stored[i]).join(', '))
+        await new Promise(resolve=>setTimeout(resolve,100))
+      }
     })
     // A new tab cannot rely on the page's in-memory modules or HTTP cache.
     const cdp=await context.newCDPSession(first)
@@ -30,6 +39,11 @@ async function run(){
     assert.ok(await page.locator('.brand').evaluate(el=>el.naturalWidth>0))
     await page.tap('#guide')
     await page.waitForSelector('.howTo')
+    const broken=await page.locator('.howTo img').evaluateAll(async icons=>{
+      await Promise.allSettled(icons.map(icon=>icon.decode()))
+      return icons.filter(icon=>!icon.naturalWidth).map(icon=>icon.src)
+    })
+    assert.deepEqual(broken,[])
     console.log('Offline lobby and guide OK after one visit')
   }finally{await browser.close()}
 }
