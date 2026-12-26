@@ -2839,8 +2839,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
-    const edges=ending==null?edgeEnemies(game,hidden,hudPoint,w,h):[]
-    const edgeSlots=placeEdges(root,edges,w,h)
+    const edges=ending==null?edgeEnemies(game,hidden,hudPoint,w,h,lock):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     if(stealth)for(const b of bars)stealth.prepare(b)
     if(will)for(const b of bars)will.prepare(b)
@@ -2860,6 +2859,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
     }
     placeUnitBars(otherBars,occupied,w,h)
+    // Alerts paint last. Place them around the actual health bars and
+    // reserve their space before hit directions, signals and labels.
+    const edgeSlots=placeEdges(root,edges,w,h,safeField,barControls,occupied)
+    for(const {x,y,r} of edgeSlots)occupied.push({left:x-r,right:x+r,top:y-r,bottom:y+r})
     drawHitDirections(hud,hudPoint,s,aspect,reduced.matches,occupied)
     structureBars.length=0
     for(const b of otherBars){
@@ -3273,9 +3276,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     const hints=attackHints?.(lanePreviews)
-    // Enemy arrows are painted last. Leave room for them before placing
-    // approach times, warnings and other labels beside the same target.
-    for(const {x,y,r} of edgeSlots)occupied.push({left:x-r,right:x+r,top:y-r,bottom:y+r})
     const danger=drawWarnings(occupied,hints?.risk)
     // Ground labels stay close to their targets even if the health bar
     // is above the viewport. Keep clear of controls, heroes and warnings.

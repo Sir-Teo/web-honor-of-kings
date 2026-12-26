@@ -316,7 +316,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       castLock:aimOwner!=null&&!desktop()&&!g.input.cancel&&heldLock(previewSlot)
     })
   }
-  const precision=precisionControl(g,view,$('#attack'),wheel,beforeAction)
+  const precision=precisionControl(g,view,$('#attack'),wheel,beforeAction,()=>portraits.cancelPresses())
   const cameraPanel=touchCamera(root,g,()=>!paused)
   const panField=cameraDrag(overlay,g,view,cameraPanel)
   const barChoices=barPicker(hud,g)

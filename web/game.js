@@ -740,10 +740,10 @@ export class Match{
       if(dist(u,order.goal)>1e-7){
         dt=this.walkTo(u,order.goal,dt,false,0,order.avoid&&enemyRanges(this))
         if(!this.input.order)return
-        if(dist(u,order.goal)>1e-7)break
-        // The last step can bring an enemy into reach. Keep this stop
-        // until the fight ends, even when a plain walk is queued next.
+        // A retreating enemy may only be in reach after our step and
+        // before theirs, even when the route continues past this point.
         if(engage())return
+        if(dist(u,order.goal)>1e-7)break
       }
       if(order.objectiveWalk?.assist){
         checkAssist(this,order,true)
@@ -758,8 +758,8 @@ export class Match{
       else delete order.avoid
       order.stuck=0
       u.route=next.path
-      // A fresh attack-move must scan before taking its first step.
-      if(order.attackMove)return
+      // The preceding walk may have just entered attack range.
+      if(order.attackMove){engage();return}
     }
     order.stuck=dist(from,u)<.001?(order.stuck||0)+budget:0
     if(order.stuck>.5)this.input.order=null

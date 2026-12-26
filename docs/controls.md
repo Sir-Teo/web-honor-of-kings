@@ -159,7 +159,7 @@ Reopen **Route** and choose **Stop**, or press **X** to cancel. On respawn the m
 
 With **Avoid towers** off, holding a destination highlights only the ranges the new path crosses. Travel time includes turns, the spring speed boundary and temporary movement bonuses. It assumes uninterrupted movement. Fighting, new items and other speed changes can alter arrival. Manual steering takes over immediately.
 
-The dashed route follows walkable terrain. A point within half a map unit of a walkable edge snaps to it. Deeper inside a wall, the game looks back toward the hero or previous stop. Heroes reach the marked point even for small corrections. Time left at a bend or ordinary queued stop carries into the next leg. A queued attack-move checks for enemies before stepping.
+The dashed route follows walkable terrain. A point within half a map unit of a walkable edge snaps to it. Deeper inside a wall, the game looks back toward the hero or previous stop. Heroes reach the marked point even for small corrections. Time left at a bend or ordinary queued stop carries into the next leg. Attack-move checks for targets when the leg begins and after each step. A ready attack can catch an enemy who is running away, even when the next stop is still ahead.
 
 Players and bots use A* to find a corridor of connected triangles, then straighten the route through shared edges. For hero movement and the opening lane guide, a second search compares routes around the other ends of walls. Rebuild its index with `node tools/route-index.mjs` after changing the APK ground mesh.
 
@@ -315,7 +315,7 @@ If you press Attack first and then aim a skill with another finger, the skill ta
 
 **Basic Attack Buffer Zone** adjusts how far you must drag to aim. Release inside the buffer for smart targeting, even after dragging out and back. A larger value makes unintentional swipes less likely.
 
-If the highlighted enemy disappears, respawns or leaves lock range, **Target lost · Aim again** appears. Move your thumb to pick a new target or lift in place to cancel. Losing the target after you lift also cancels that attack. **Tap to Cast** still makes its opening attack when you press.
+If the highlighted enemy disappears, respawns or leaves lock range, **Target lost · Aim again** appears. Move your thumb to pick a new target or lift in place to cancel. Losing the target after you lift also cancels that attack. **Tap to Cast** still makes its opening attack when you press. After you release a precision drag, lifting an older portrait press can no longer change your selection. This also applies when you aim at empty ground to clear a lock.
 
 The supplied APK contains the three targeting stops, casting descriptions and a continuous 3–8 buffer slider with a preset of 5. The browser scales that value to the Attack button. The preview is illustrative. Older profiles with precise attacks enabled use Precise and Adaptive Cast. The adaptive delay starts at 140 ms. Each completed swipe in the first 300 ms moves the delay a quarter of the way toward the swipe time plus two simulation ticks, bounded to 70–220 ms. The timing, conversion to pixels and default casting method are browser choices.
 
@@ -496,7 +496,7 @@ On touch, **You** shows your own health whenever your hero is off screen. If you
 | Swipe | Drag the field with a free finger. The view follows your hero until the drag begins. Release to resume tracking. |
 | Dynamic sensitivity | Swipe slowly to inspect a small area or quickly to move farther. |
 | Camera shift button | Drag the camera icon to keep looking ahead while your hero moves. Tap it to center the view. |
-| Wheel | Touch open ground in the upper right. Push the thumb toward the rim to pan continuously. Pull it inward to stop or release to return. |
+| Wheel | Touch open ground in the upper right. In portrait, start below the teammate row, about a third of the way down the screen. Push the thumb toward the rim to pan continuously. Pull it inward to stop or release to return. |
 | Off | Disable field drags and edge scrolling. The minimap, teammate views and arrow keys remain available. |
 
 **Camera sensitivity** runs from 0% (Slow) to 100% (Fast). Tap the track, drag the thumb or use the arrow keys for one percentage point at a time. With dynamic sensitivity off, 50% keeps the terrain under your finger. The browser maps existing Slow, Normal and Fast preferences to 0%, 50% and 100%, preserving their 0.65×, 1× and 1.65× speeds. Turning movement off keeps the saved speed.

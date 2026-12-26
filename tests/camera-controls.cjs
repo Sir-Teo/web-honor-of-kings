@@ -104,8 +104,16 @@ async function run(){
       await tap('#resume')
       assert.ok(await eye.isHidden())
       if(chromium){
+        const wheelCenter=async(w,h)=>{
+          const box=await page.locator('#cameraArea').boundingBox()
+          const scale=box.width/349
+          const right=w>h?64*scale:.08*w,top=w>h?70*scale:.25*h
+          assert.ok(Math.abs(w-box.x-box.width-right)<.1&&Math.abs(box.y-top)<.1,
+            'Camera wheel placement at '+w+'×'+h+' '+JSON.stringify(box))
+          return center('#cameraArea',2)
+        }
         const home=await center('#stick',1)
-        const axis=await center('#cameraArea',2)
+        const axis=await wheelCenter(width,height)
         const move={...home,x:home.x+32}
         const step=x=>({...axis,x:axis.x+x})
         await touch('touchStart',home)
@@ -129,6 +137,23 @@ async function run(){
         await resize(height)
         assert.deepEqual(await center('#cameraArea',2),axis)
         assert.ok(await page.evaluate(()=>!game.input.attack&&!game.input.order))
+        if(width<height){
+          // Rotate during a pinned drag. A fresh touch uses the new anchors.
+          await touch('touchStart',axis)
+          await touch('touchMove',step(60))
+          await page.waitForSelector('#cameraWheel.steering')
+          await resize(height+48)
+          await page.setViewportSize({width:height,height:width})
+          await page.waitForFunction(()=>!game.input.camera&&!document.querySelector('#cameraWheel.engaged'))
+          await touch('touchEnd')
+          const rotated=await wheelCenter(height,width)
+          await touch('touchStart',rotated)
+          await touch('touchMove',{...rotated,x:rotated.x-60})
+          await page.waitForFunction(()=>game.audioView.x<49)
+          await touch('touchEnd')
+          await resize(height)
+          await wheelCenter(width,height)
+        }
       }
       await tap('#pause')
       await tap('.pauseMenu nav button:nth-child(3)')

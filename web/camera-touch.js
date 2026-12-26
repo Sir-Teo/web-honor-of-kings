@@ -8,7 +8,7 @@ import {wheelSkin} from './skill-wheel.js'
 const unit='clamp(.55px,min(var(--safe-width) / '+wheel.reference[0]+',var(--safe-height) / '+wheel.reference[1]+'),1.6px)'
 const length=value=>'calc(var(--camera-unit) * '+value+')'
 const fieldStyle=[
-  '--camera-unit:'+unit,'right:'+length(wheel.inset[0]),'top:'+length(wheel.inset[1]),
+  '--camera-unit:'+unit,'--camera-right:'+length(wheel.inset[0]),'--camera-top:'+length(wheel.inset[1]),
   'width:'+length(wheel.size[0]),'height:'+length(wheel.size[1])
 ].join(';')
 const shiftStyle=[

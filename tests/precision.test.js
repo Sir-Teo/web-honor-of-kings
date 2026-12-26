@@ -9,7 +9,7 @@ import {precisionControl} from '../web/precision.js'
 import {lockRange} from '../web/targeting.js'
 import {castAreas} from '../web/ground-aim.js'
 
-function setup(cast='lift',extra={}){
+function setup(cast='lift',extra={},cancelPortraitPresses){
   const g=new Match(heroes.find(h=>h.id===169)),p=g.player
   Object.assign(g.settings,{preciseAttack:'precise',precisionCast:cast},extra)
   Object.assign(p,{x:50,y:50})
@@ -18,7 +18,7 @@ function setup(cast='lift',extra={}){
   const classList={add(){},remove(){},toggle(){}}
   const button={clientWidth:attackButtons.basic.size,classList,setPointerCapture(){}}
   const wheel={hidden:true,classList,style:{},firstChild:{style:{}}}
-  const control=precisionControl(g,{groundDelta:(x,y)=>({x,y})},button,wheel,()=>true)
+  const control=precisionControl(g,{groundDelta:(x,y)=>({x,y})},button,wheel,()=>true,cancelPortraitPresses)
   const event=(timeStamp,clientX=0,clientY=0,pointerId=1)=>({pointerId,clientX,clientY,timeStamp})
   const down=(t=0)=>control.start(event(t))
   const move=(x,t=40)=>control.move(event(t,x))
@@ -207,6 +207,23 @@ test('Tap hits the default target before a sub-tick flick changes the lock',()=>
   assert.ok(g.input.attackPressed)
   assert.equal(g.lockedTarget(),minion)
   assert.equal(sample(66),null)
+})
+
+test('only a directed release cancels held portrait presses, before any deferred lock',()=>{
+  for(const cast of ['tap','lift','adaptive'])for(const x of [-39,85]){
+    let canceled=0
+    const {down,move,up,control,event,sample,g,hero,minion}=setup(cast,{},()=>canceled++)
+    g.lockHero(hero)
+    down();move(x);control.lost(event(45))
+    down(50);move(x,55);up(0,60)
+    assert.equal(canceled,0)
+    down(65);move(x,70);up(x,75)
+    assert.equal(canceled,1)
+    if(cast==='tap')assert.equal(g.lockedTarget(),hero)
+    sample(99)
+    assert.equal(g.lockedTarget(),x<0?minion:null)
+    assert.equal(canceled,1)
+  }
 })
 
 test('a completed Tap flick cannot overwrite a newer portrait lock or its reserved swing',()=>{

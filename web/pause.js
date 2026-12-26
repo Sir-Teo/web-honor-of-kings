@@ -354,7 +354,7 @@ function guide(g,desktop){
   if(g.settings.shotWarnings&&g.player.common==='flash')lines.push(['Flash landing','Aim Flash to check the landing. Red warns of danger and amber marks a partial escape. Teal shows which attack you would dodge.'])
   if(g.settings.shotWarnings)lines.push(['Tower risk','An orange ! marks an attack that could draw tower or crystal fire. Even a last hit can catch a defender. Idle attacks and attack-move skip these shots.'])
   if(g.settings.shotWarnings)lines.push(['Incoming fire','The red section of your HP bar shows how much health the first tower, crystal or fountain shot could remove. Shots arriving together share the same estimate. Leaving range stops new shots. Bolts already fired still follow you.'])
-  if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Red arrows show nearby enemies in team vision. The red ring shows remaining health.'])
+  if(g.settings.edgeAlerts)lines.push(['Offscreen enemies','Arrows point to nearby enemies in team vision. The red ring shows health. A gold padlock marks your target.'])
   if(desktop||indicatorSlot(g.player.hero.id)!=null&&g.settings.skillIndicator==='precise')
     lines.push(['Approach','The dashed line ends where you expect to enter range. The timer estimates the walk if the target stays put.'+
       (g.settings.shotWarnings?' Orange warns that the route enters or crosses enemy firing range.':'')])
@@ -363,7 +363,7 @@ function guide(g,desktop){
   const panning=g.settings.cameraMovement!=='off'
   if(desktop)lines.push(['Backquote / Home',`Toggle free camera with backquote. Pan with arrows${panning?' or the screen edges':''}. Home follows your hero.`])
   if(panning){
-    if(!desktop&&g.settings.cameraMovement==='wheel')lines.push(['Camera wheel','Drag the upper right of the field to pan. Release to follow your hero.'])
+    if(!desktop&&g.settings.cameraMovement==='wheel')lines.push(['Camera wheel','Drag the upper right of the field to pan. In portrait, start below the teammate row. Release to follow your hero.'])
     else lines.push([desktop?'Middle drag / Alt + drag':'Swipe the field','Drag the terrain to look around. Release to resume your camera mode.'])
   }
   if(!desktop&&g.settings.cameraShift)lines.push(['Camera shift','Drag the camera icon to shift the view. Tap it to center on your hero.'])

@@ -210,6 +210,30 @@ test('attack-move engages in range and resumes its path after losing sight',()=>
   assert.equal(g.input.order,null)
 })
 
+test('attack-move catches a retreating enemy mid-route and when a queued attack-move starts',()=>{
+  const dt=1/30
+  for(const id of [166,169])for(const mode of ['direct','queued','walk']){
+    const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false}),p=g.player,e=g.heroes[5]
+    g.wave=Infinity
+    g.defend=()=>{}
+    Object.assign(p,{x:45,y:50,slow:5})
+    Object.assign(e,{x:p.x+g.attackReach()+.05,y:p.y,speed:p.speed,slow:5,revealed:5})
+    // Matching speeds put the opponent in reach only between the two moves.
+    g.bot=(u,step)=>{if(u===e)g.walk(e,{x:1,y:0},step)}
+    const stride=g.walkSpeed(p)*dt,goal={x:p.x+20*stride+.01,y:p.y}
+    if(mode==='queued')g.order({x:p.x+stride,y:p.y})
+    g.order(goal,null,mode==='queued',mode!=='walk')
+    g.tick(dt)
+    assert.ok(dist(p,e)>g.attackReach())
+    assert.equal(p.attackAt,mode==='walk'?undefined:dt,mode)
+    if(mode!=='walk')assert.ok(g.input.focus===e)
+    for(let i=1;i<60;i++)g.tick(dt)
+    assert.equal(e.hp<e.max,mode!=='walk')
+    assert.equal(g.input.order,null)
+    assert.ok(dist(p,goal)<1e-7)
+  }
+})
+
 test('attack-move passes idle camps even under a precise lock, then retaliates',()=>{
   const g=new Match(heroes[0]),p=g.player,c=g.camps[0]
   Object.assign(p,{x:50,y:50})

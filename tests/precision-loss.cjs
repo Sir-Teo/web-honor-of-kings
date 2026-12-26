@@ -53,6 +53,23 @@ async function run(){
         }),reason)
       }
 
+      // A red release clears the saved lock. A portrait touched before
+      // the gesture must not restore a lock or reserve an attack on lift.
+      await page.evaluate(()=>{game.lockTarget(creep);advance()})
+      const face=await page.locator('#portraits button:first-child').boundingBox()
+      const held={x:face.x+face.width/2,y:face.y+face.height/2,id:2}
+      const empty={...start,x:start.x-b.width*.6}
+      await send('touchStart',held)
+      await send('touchStart',held,start)
+      await send('touchMove',held,empty)
+      assert.ok(await page.evaluate(()=>game.lockedTarget()===creep&&
+        game.input.precision&&!game.input.precision.pending&&!game.input.precision.target))
+      await send('touchEnd',empty)
+      assert.ok(await page.evaluate(()=>!game.lockedTarget()))
+      await send('touchEnd')
+      assert.ok(await page.evaluate(()=>!game.lockedTarget()&&!game.input.bufferedAttack),
+        'an older portrait press overrode the precision unlock')
+
       await aimAtFoe()
       await page.evaluate(()=>{
         foe.hiddenUntil=game.time+2

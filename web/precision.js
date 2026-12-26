@@ -16,7 +16,7 @@ function adapt(delay,swipe){
   return delay+(next-delay)*.25
 }
 
-export function precisionControl(g,view,button,wheel,beforeAction){
+export function precisionControl(g,view,button,wheel,beforeAction,cancelPortraitPresses){
   const {input,player}=g
   let press,opening,releaseLock=null,delay=140
   const alive=gesture=>player.hp&&player.life===gesture.life&&g.winner==null
@@ -141,6 +141,9 @@ export function precisionControl(g,view,button,wheel,beforeAction){
     if(cast==='adaptive')delay=adapt(delay,swipe)
     end()
     if(aim.pending)return !held
+    // A directed lift supersedes older portrait taps, including when
+    // aiming at empty ground. A tap begun after this lift still wins.
+    cancelPortraitPresses?.()
     // Even when the whole flick fits into a single tick, Tap to Cast
     // uses the old target first. Only the following swing gets the lock.
     if(opening){opening.aim=aim;return false}

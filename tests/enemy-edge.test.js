@@ -45,3 +45,32 @@ test('only nearby visible enemies outside the camera qualify, nearest first',()=
   player.hp=0
   assert.deepEqual(find(),[])
 })
+
+test('a visible lock gets the first edge slot and clears immediately on loss of vision',()=>{
+  const player={x:0,y:0,hp:1,team:0}
+  const [near,far,lock]=[10,12,15].map(x=>({x,y:0,team:1}))
+  const game={player,heroes:[player,far,near,lock],input:{},settings:{}}
+  const find=(hidden,selected)=>edgeEnemies(game,new Set(hidden),()=>[400,105],320,210,selected)
+  const points=find([],lock)
+  assert.deepEqual(points.map(p=>p.u),[lock,near,far])
+  const [slot]=edgeSlots(points,320,210,19,[])
+  assert.equal(slot.u,lock)
+  assert.equal(slot.locked,true)
+  assert.deepEqual(find([lock],lock).map(p=>p.u),[near,far])
+  assert.ok(find([],null).every(p=>!p.locked))
+})
+
+test('asymmetric cutouts leave each edge arrow inside the safe area and pointing to its enemy',()=>{
+  const points=[[-25,142],[620,156],[312,-50],[323,410]].map(([x,y],u)=>({x,y,u}))
+  const hud={left:502,top:116,right:540,bottom:198}
+  for(const left of [0,48]){
+    const safe={left,top:16,right:520+left,bottom:296}
+    const slots=edgeSlots(points,568,320,19,[hud],safe)
+    assert.equal(slots.length,4)
+    for(const {x,y,u,r,angle} of slots){
+      assert.ok(x-r>=safe.left&&x+r<=safe.right&&y-r>=safe.top&&y+r<=safe.bottom)
+      assert.ok(x+r<=hud.left||x-r>=hud.right||y+r<=hud.top||y-r>=hud.bottom)
+      assert.equal(angle,Math.atan2(points[u].x-x,y-points[u].y))
+    }
+  }
+})

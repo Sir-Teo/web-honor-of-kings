@@ -5718,7 +5718,7 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 
 /* The pan region is transparent to combat buttons, portraits and signals. */
 #cameraArea{
-  position:absolute;display:grid;place-items:center;pointer-events:none
+  position:absolute;right:var(--camera-right);top:var(--camera-top);display:grid;place-items:center;pointer-events:none
 }
 #cameraWheel{
   position:relative;aspect-ratio:1;display:grid;place-items:center
