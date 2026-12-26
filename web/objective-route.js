@@ -13,8 +13,8 @@ function directEdge(from,point,radius,rings){
 
 // A rally uses the advertised site even before spawn or under fog.
 // A walk never commits Smite, and a temporary attack boost can wear off.
-export function objectiveRadius(g,{waiting=false,target}={}){
-  if(waiting)return 2.5
+export function objectiveRadius(g,{waiting=false,assist=false,target}={}){
+  if(waiting||assist)return 2.5
   const reach=Math.min(g.player.hero.range,g.attackReach())
   if(target?.kind==='golem'&&reach>target.range&&!g.concealed(target,g.player.team)&&
     target.hp&&!target.returning&&!target.aggro){

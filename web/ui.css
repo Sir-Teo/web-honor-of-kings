@@ -255,6 +255,8 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #openingWalk small{font-size:12px;color:#c9e6fc}
 #openingWalk time{font-variant-numeric:tabular-nums}
 #openingWalk.rallyWalk{color:#a2ffeb;border-color:#65dfcd;background:linear-gradient(110deg,#144e5cfa,#062335f2)}
+#openingWalk.assistWalk{grid-template-columns:23px minmax(0,1fr)}
+#openingWalk.assistWalk strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #openingWalk.objectiveFocus{color:#ffe4a5;border-color:#f4c56d;background:linear-gradient(110deg,#6d341bfa,#291c26f5)}
 #openingWalk.objectiveFocus :is(svg,small span){display:none}
 #openingWalk.objectiveFocus small{color:#fff5de}

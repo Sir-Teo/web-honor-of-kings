@@ -1,7 +1,7 @@
 import {objectivePlan,objectiveRadius} from './objective-route.js'
 import {routeOrigin,awaitingSpawn,routeOrder} from './respawn.js'
 import {travelSeconds} from './map-route.js'
-import {secondsLeft} from './match-clock.js'
+import {impactTime,secondsLeft} from './match-clock.js'
 import {nextPit,bossName} from './river.js'
 import {arrivingSite} from './river-clock.js'
 import {startObjectiveWalk} from './objective-progress.js'
@@ -41,6 +41,15 @@ export function rallySite(g){
   if(!u.hp||g.practice||g.replay||g.botPlayer||g.winner!==null||input.order||input.lock||
      input.aiming||input.movePreview||input.camera||!g.call&&!g.riverPing)return
   const signal=primarySignal(g)
+  // Only the player's own Protect call offers a walk. Enemy marks and
+  // automated signals can never move the player toward another hero.
+  if(signal&&signal===g.call&&signal.type==='gather'&&signal.heroTarget){
+    const ally=signal.heroTarget
+    if(ally===u||ally.retired||ally.team!==u.team||!g.heroes.includes(ally)||u.recall||u.teleport||
+      g.portal.channel?.u===u||u.moonUntil>g.time)return
+    return {x:ally.x,y:ally.y,name:ally.hero.name,target:ally,life:ally.life,
+      playerLife:u.life,assist:true,signal}
+  }
   if(!signal?.objective||signal.type!=='attack'&&signal.type!=='gather')return
   const site=walkSite(g,signal.objective)
   if(site&&site.life===signal.life&&site.spawnAt===signal.spawnAt)return {...site,signal}
@@ -58,6 +67,8 @@ export function objectiveTrip(g,site,last){
   if(!plan)return
   const eta=travelSeconds(g,plan,false)
   if(!Number.isFinite(eta))return
+  // The signal expires before movement runs on its final tick.
+  if(site.assist&&impactTime(g.time,eta)+1e-8>=site.signal.until)return
   const departure=objectiveDeparture(site)
   if(departure!=null&&departure<=g.time+eta+1e-8)return
   const seconds=Math.ceil(eta)
@@ -82,7 +93,8 @@ export function objectiveReadout(g){
   const eta=travelSeconds(g,{stops:[{goal:order.goal,path}]},false)
   if(!Number.isFinite(eta))return
   const seconds=Math.ceil(eta),until=objectiveDeparture(site)
-  const event=site.spawnAt>t?'Spawns in '+secondsLeft(site.spawnAt,t)+'s':
+  const event=site.assist?'Protect · '+secondsLeft(site.signal.until,t)+'s left':
+    site.spawnAt>t?'Spawns in '+secondsLeft(site.spawnAt,t)+'s':
     until!=null&&until>t&&until-t<=30?'Leaves in '+secondsLeft(until,t)+'s':''
   const travel=site.name+' · ~'+seconds+'s away'
   return {state:'active',text:event?travel+' · '+event:travel,
@@ -91,13 +103,16 @@ export function objectiveReadout(g){
 
 // The scoreboard keeps ticking while a finger is down. Refresh the walk
 // from the hero's current origin, never substitute a new life or spawn.
-export function objectiveWalks(g,resume){
-  const trips=new Map()
-  let pressed
+export function objectiveWalks(g,resume,beforeCommand,bindCommand){
+  const trips=new Map(),bound=new WeakSet()
   function button(unit,key){
     key=String(key)
-    const trip=objectiveTrip(g,walkSite(g,unit),trips.get(key))
+    const previous=trips.get(key)
+    const trip=objectiveTrip(g,walkSite(g,unit),previous)
     if(!trip){trips.delete(key);return ''}
+    // A timer or equipment change updates the estimate. A replacement
+    // site retires the press even if the original later comes back.
+    trip.offer=sameSite(previous?.site,trip.site)?previous.offer:trip.site
     trips.set(key,trip)
     const {site,seconds,timing}=trip,action=site.dead?'Route':'Walk'
     const label=(site.dead?'Plan return to ':'Walk to ')+site.name+', about '+seconds+'s'+
@@ -107,19 +122,36 @@ export function objectiveWalks(g,resume){
   }
   function bind(report){
     for(const el of report.querySelectorAll('[data-walk]')){
-      const site=trips.get(el.dataset.walk)?.site
-      el.onpointerdown=()=>{pressed={el,site,order:routeOrder(g)}}
-      el.onpointercancel=()=>{pressed=null}
-      el.onclick=e=>{
-        const start=e.detail&&pressed
-        pressed=null
-        if(!site||!report.contains(el)||start&&(start.el!==el||start.order!==routeOrder(g)||!sameSite(start.site,site)))return
-        const now=walkSite(g,site.target)
-        if(!sameSite(site,now))return
+      // displayTable reuses the same button across scoreboard refreshes.
+      if(bound.has(el))continue
+      bound.add(el)
+      const offer=()=>trips.get(el.dataset.walk)?.offer
+      const read=()=>!el.disabled&&{site:offer(),order:routeOrder(g)}
+      function activate(e,start){
+        if(!start?.site||el.disabled||!report.contains(el)||!el.getClientRects().length||
+           !beforeCommand(e)||start.site!==offer()||start.order!==routeOrder(g))return
+        const now=walkSite(g,start.site.target)
+        if(!sameSite(start.site,now))return
         const trip=objectiveTrip(g,now)
         if(!trip)return
         startObjectiveWalk(g,trip)
         resume()
+      }
+      bindCommand(el,activate,read)
+      // Space activates on keyup, unlike Enter or an assistive click.
+      let space
+      el.onkeydown=e=>{
+        if(e.key!==' ')return
+        e.preventDefault()
+        if(!e.repeat)space=read()
+      }
+      el.onblur=()=>space=null
+      el.onkeyup=e=>{
+        if(e.key!==' ')return
+        e.preventDefault()
+        const start=space
+        space=null
+        activate(e,start)
       }
     }
   }

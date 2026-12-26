@@ -6,6 +6,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {recentCast,reportCast,scoreOffer,scoreSignal,signalBoard,ultimateEstimate,spellStatus} from '../web/score-signals.js'
 import {indexOf} from '../web/equipment.js'
+import {heroReply} from '../web/signals.js'
 
 function setup(){
   const g=new Match(heroes[0]),a=g.heroes[1],e=g.heroes[5],other=g.heroes[6]
@@ -66,6 +67,18 @@ test('team messages use live ally cooldowns, ultimate states, health, respawns a
   check('item0',/Iron Sword/)
   check('gold',/1,275 gold/)
   assert.ok(!scoreSignal(g,a,'item1'))
+})
+
+test('a new Protect reply replaces an earlier report on the field and keeps it in chat',()=>{
+  const {g,a,e}=setup()
+  assert.ok(scoreSignal(g,a,'hero'))
+  const report=g.scoreMessage
+  g.time+=.4
+  assert.equal(scoreSignal(g,e,'protect'),false)
+  assert.equal(g.scoreMessage,report)
+  assert.ok(scoreSignal(g,a,'protect'))
+  assert.ok(!g.scoreMessage&&heroReply(g))
+  assert.deepEqual(g.teamMessages.map(m=>m.text),[report.text,'Protect '+a.hero.name])
 })
 
 test('focus only biases in-range allied bots and expires on timeout, loss of sight or death',()=>{

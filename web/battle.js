@@ -787,7 +787,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const running=!g.practice&&g.winner===null
     if(running)clear({keepRoute:true})
     else if(!paused)pauseMatch()
-    liveMenu=scoreboard(dialog,g,{running,reveal,copyGear,resume,again,beforeCommand,heroes:()=>quit(),home:()=>quit(home),
+    liveMenu=scoreboard(dialog,g,{running,reveal,copyGear,resume,again,beforeCommand,bindCommand,heroes:()=>quit(),home:()=>quit(home),
       drill:()=>{setFreeCamera(false);resume()}})
   }
   function loadBattle(hero,spell,match){

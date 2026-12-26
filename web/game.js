@@ -33,7 +33,7 @@ import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
 import {respawnDelay,awaitingSpawn,routeOrder,routeOrigin} from './respawn.js'
-import {checkObjectiveWalk,reachedObjective} from './objective-progress.js'
+import {checkAssist,checkObjectiveWalk,reachedObjective} from './objective-progress.js'
 import {spawnSlot,fasterToRecall,springRecovery,springGuard,defendFountain,guardDuration,fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {beginPractice,practiceSpawn,walkTarget,refreshPractice,recordPracticeHit} from './practice.js'
 import {tickEnemyCast} from './practice-cast.js'
@@ -680,6 +680,7 @@ export class Match{
   }
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
+    if(order.objectiveWalk?.assist&&!checkAssist(this,order))return
     if(e&&!this.checkPursuit())return
     const engage=()=>{
       if(!order.attackMove||this.input.aiming||this.input.preview)return false
@@ -731,6 +732,10 @@ export class Match{
         // The last step can bring an enemy into reach. Keep this stop
         // until the fight ends, even when a plain walk is queued next.
         if(engage())return
+      }
+      if(order.objectiveWalk?.assist){
+        checkAssist(this,order,true)
+        return
       }
       if(order.objectiveWalk)reachedObjective(this,order)
       if(!order.queue?.length){this.input.order=null;return}

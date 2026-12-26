@@ -125,13 +125,15 @@ The APK’s two PVP_16 navigation files share the same ground mesh with 980 vert
 
 ### Walking and queued routes
 
-In a 5v5 match, open **Scoreboard → Objectives** to walk to a river boss or side objective. **Walk ~7s** starts a route around enemy towers and closes the scoreboard. It replaces the current route. **Route** during the respawn countdown plans the same walk from base, with the wait included. Both leave team signals and attacks under your control.
+In a 5v5 match, open **Scoreboard → Objectives** to walk to a river boss or side objective. **Walk ~7s** starts a route around enemy towers and closes the scoreboard. It replaces the current route. **Route** during the respawn countdown plans the same walk from base, with the wait included. Both leave team signals and attacks under your control. If the target disappears or you respawn while holding the button, release it and choose the route again.
 
 The objective name and travel time follow your current stop. The time on **Stop** includes all queued stops. If you arrive early at your last stop, the spawn countdown stays on screen until you take over or the monster appears. Combat notices and team replies take priority.
 
 At the last stop, **Lock & hit** appears for up to five seconds if the monster is visible, in reach and your basic attack is ready or nearly ready. Arriving early starts this window at spawn. Tap the button or press **End** to lock the named monster and request one basic attack. **Unlock** or another press of **End** clears that selection. A walk alone never starts the fight. Steering, replacing the route or selecting a different target dismisses the offer.
 
 After you call **Attack** or **Assemble** on a boss, golem or side objective, look for a teal dotted path on the minimap. The same shortcut can appear when an allied jungler calls for help at a boss. Release movement and aim controls, then tap **Walk** or press **End** to accept. A walk already in progress takes priority. Tap **Stop**, press **X** or steer to take over. [Objective timing](map.md#overlord-tyrant-and-tempest-dragon) explains the estimates.
+
+To join a teammate, send **Protect** from **Scoreboard → Signals** or tap their portrait on the expanded map. Release the movement and aim controls. If a path around enemy towers can get you close before the seven-second call ends, tap **Help** or press **End**. The route follows the teammate and ends within 2.5 units without issuing an attack. If they fall, the call ends or the approach becomes unsafe, the game checks for a safe path to your next queued stop. Use **Stop**, **X** or manual movement to cancel. Send a new call to ask for the shortcut again.
 
 On touch screens, tap **Walk** by the shop or minimap to follow your opening guide. The button shows your destination and estimated walking time. Junglers stop within basic attack range of the Azure Golem. Watch the [camp countdown](map.md#jungle-camps), then hold **Attack** or **Space** when it appears at 0:30. Roamers join their Farm Lane ally. Drag the joystick to take over, or tap **Stop** at its center. If the guide is still active, you can tap **Walk** again to rejoin it from your current position. On desktop, press **End**.
 

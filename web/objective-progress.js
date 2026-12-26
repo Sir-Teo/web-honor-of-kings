@@ -1,13 +1,15 @@
 import {mapStop} from './tower-route.js'
+import {objectivePlan,objectiveRadius} from './objective-route.js'
 import {objectiveStatus} from './objective-status.js'
 import {actionBlocked,attackBuffer,basicReady,swingBlocked} from './attack-speed.js'
 
-// Keep the accepted spawn and life only on the objective leg. The call
-// can expire or turn from Assemble into Attack before the hero arrives.
+// A fixed objective outlasts its signal. A moving ally is tied to the
+// original Protect signal for the duration of the walk.
 export function startObjectiveWalk(g,trip){
   const {target,life,spawnAt,name}=trip.site
   const [stop]=trip.plan.stops
-  g.mapOrder([{...stop,objectiveWalk:{target,life,spawnAt,name}}],false)
+  const site=trip.site.assist?{...trip.site,refresh:g.time+.2}:{target,life,spawnAt,name}
+  g.mapOrder([{...stop,objectiveWalk:site}],false)
 }
 
 // Preserve the user's remaining stops. Their paths start at the old pit,
@@ -37,6 +39,48 @@ function skipObjective(g,order){
   return 'Next stop'
 }
 
+// Unlike a fixed pit, a teammate can leave the advertised destination.
+// Keep the order and queued stop identities intact for held Stop and Undo.
+function redirect(g,order,site){
+  const {target}=site
+  const plan=objectivePlan(g,target,site)
+  if(!plan)return false
+  const [stop]=plan.stops,next=order.queue[0]
+  if(next){
+    const leg=mapStop(g,stop.goal,next.goal,next.attackMove,next.avoid)
+    if(!leg)return false
+    next.path=leg.path
+  }
+  order.goal=stop.goal
+  g.player.route=stop.path
+  site.x=target.x
+  site.y=target.y
+  site.refresh=g.time+.2
+  return true
+}
+
+// Recheck before spending a step, after other actors move and on arrival
+// at a stale goal. A fresh ping is never consent to follow another hero.
+export function checkAssist(g,order,atGoal=false){
+  const {player:u,time:t}=g
+  const site=order.objectiveWalk,{target,signal,name}=site
+  let message
+  if(signal!==g.call||signal.heroTarget!==target||signal.type!=='gather'||t>=signal.until||
+    u.life!==site.playerLife||!target.hp||target.life!==site.life||target.retired||
+    target.team!==u.team||!g.heroes.includes(target))message='Protect ended'
+  else if(Math.hypot(u.x-target.x,u.y-target.y)<=objectiveRadius(g,site)+1e-7)message='Near '+name
+  else{
+    const moved=Math.hypot(target.x-site.x,target.y-site.y)
+    if(!atGoal&&(moved<.1||moved<2.5&&t<site.refresh))return true
+    if(redirect(g,order,site))return true
+    message='No safe approach'
+  }
+  const action=skipObjective(g,order)
+  g.walkResult={text:message+(action==='Walk stopped'?'':' · '+action),state:'ended',
+    goal:g.input.order?.goal,until:t+2,life:u.life}
+  return false
+}
+
 export function checkObjectiveWalk(g){
   const {input,player:u}=g
   const order=u.hp?input.order:input.respawnRoute
@@ -48,6 +92,7 @@ export function checkObjectiveWalk(g){
   }
   const site=order?.objectiveWalk
   if(!site||g.winner!=null||!u.hp&&order.life!==u.life)return
+  if(site.assist)return checkAssist(g,order)
   const reason=objectiveStatus(g,site)
   if(!reason)return
   const action=skipObjective(g,order)

@@ -549,7 +549,7 @@ export function scoreboard(dialog,g,actions){
       return
     }
     if(i===2){
-      const walks=actions.running&&g.winner===null?objectiveWalks(g,actions.resume):null
+      const walks=actions.running&&g.winner===null?objectiveWalks(g,actions.resume,actions.beforeCommand,actions.bindCommand):null
       const objectives=()=>vanguardReport(g)+riverReport(g,walks)+buffReport(g)+clearReport(g)+waveReport(g)+structureReport(g)+timeline(g)
       let pressed
       refresh=displayTable(report,objectives,()=>{

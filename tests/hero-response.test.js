@@ -5,6 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {activeCall,heroReply,liveCall,protectCount,sendSignal,signalTarget,trackCall} from '../web/signals.js'
 import {quickOrders,issueOrder} from '../web/battle-chat.js'
 import {moonguard} from '../web/moonguard.js'
+import {arrivalAt} from '../web/travel-time.js'
 
 function setup(){
   const g=new Match(heroes[0]),[p,a,b,c,d,e]=g.heroes
@@ -136,6 +137,70 @@ test('a moving caller can reach an ally between estimate updates',()=>{
   g.time+=.1
   trackCall(g)
   assert.ok(heroReply(g).text.endsWith(b.hero.name+' nearby'))
+})
+
+test('a late stun releases a Protect assignment only if an original reserve can arrive in time',()=>{
+  const {g,p,a,b,c,d}=setup()
+  Object.assign(d,d.spawn)
+  assert.ok(sendSignal(g,'protect',p))
+  const call=g.call
+  g.time+=3.1
+  trackCall(g)
+  assert.equal(heroReply(g),undefined)
+  // Still available before expiry, but too late to walk the last leg.
+  b.stun=call.until-.1
+  a.stun=b.stun
+  assert.ok(arrivalAt(g,b,call,2.5)>call.until)
+  trackCall(g)
+  assert.deepEqual([...call.responders.keys()],[a,c])
+  assert.ok(!call.arrivals.has(b)&&call.arrivals.get(c)<call.until)
+  assert.ok(heroReply(g).text.includes(c.hero.name))
+  // Recovering faster than the replacement does not take the seat back.
+  b.stun=0
+  b.x=p.x
+  g.time++
+  trackCall(g)
+  assert.deepEqual([...call.responders.keys()],[a,c])
+})
+
+test('Attack rechecks a fleeing hero after the reply fades, retaining a helper already in range',()=>{
+  const {g,a,b,c,d,e}=setup()
+  g.settings.autoAttack=false
+  Object.assign(c,{x:55,cd:[99,99,99],commonReady:99,gold:0})
+  Object.assign(d,d.spawn)
+  assert.ok(sendSignal(g,'auto',e))
+  const call=g.call
+  assert.deepEqual([...call.responders.keys()],[a,b])
+  g.time=call.until-.4
+  a.x=50
+  e.x=55
+  b.walkFrom=call.until+.2
+  assert.ok(arrivalAt(g,a,e,g.attackReach(a))>call.until)
+  g.bot=(u,dt)=>{if(u===c)Match.prototype.bot.call(g,u,dt)}
+  g.tick(1/30)
+  assert.deepEqual([...call.responders.keys()],[b,c])
+  assert.equal(call.replyUntil,call.until)
+  assert.equal(heroReply(g).text,b.hero.name+' in range · '+c.hero.name+' in range')
+  assert.equal(c.attackAt,g.time)
+  for(let i=0;i<10;i++)g.tick(1/30)
+  assert.ok(e.hp<e.max&&g.time<call.until)
+})
+
+test('a lost speed bonus makes a delayed helper yield to a reachable reserve without recruiting new lives',()=>{
+  const {g,p,a,b,c,d}=setup()
+  b.sprintUntil=g.time+10
+  assert.ok(sendSignal(g,'protect',p))
+  const call=g.call
+  c.x=p.x
+  c.life++
+  d.x=p.x+1
+  g.time=call.until-.32
+  assert.ok(arrivalAt(g,b,call,2.5)<call.until)
+  b.sprintUntil=0
+  assert.ok(arrivalAt(g,b,call,2.5)>call.until)
+  trackCall(g)
+  assert.deepEqual([...call.responders.keys()],[a,d])
+  assert.equal(activeCall(g,c),null)
 })
 
 test('backup skips allies who cannot reach the caller in time or must stay on defense',()=>{

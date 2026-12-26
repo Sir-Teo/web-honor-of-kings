@@ -2,14 +2,14 @@ import {dist} from './kits.js'
 import {needsRetreat} from './difficulty.js'
 import {roamRange} from './roaming.js'
 import {speedToward} from './movement.js'
-import {arrivalAt} from './travel-time.js'
+import {arrivalAt,walkReadyAt} from './travel-time.js'
 import {secondsLeft} from './match-clock.js'
 
 // Named Attack and Protect calls follow one visible hero. Keep a reserve
 // from the original group so neither a late arrival nor a respawn can join.
 function available(g,c,u,life){
-  if(u.life!==life||!u.hp||u.retreat||needsRetreat(u)||u.recall||u.teleport||
-    g.portal.channel?.u===u||u.stun>=c.until||u.moonUntil>=c.until)return false
+  if(u.life!==life||!u.hp||u.retired||u.retreat||needsRetreat(u)||u.recall||u.teleport||
+    g.portal.channel?.u===u||u.stun>=c.until||u.moonUntil>=c.until||u.beam>=c.until)return false
   const post=g.defenders?.get(u)
   if(!post||post.life!==u.life||!post.order.objective.hp)return true
   const gate=post.order.objective
@@ -20,7 +20,18 @@ function reach(g,c,u){
   return c.type==='attack'?g.attackReach(u):2.5
 }
 
-function fill(g,c){
+function record(g,c,u,at){
+  c.arrivals.set(u,at)
+  c.heroChecks.set(u,{x:u.x,y:u.y,lock:walkReadyAt(u),reach:reach(g,c,u)})
+}
+
+function release(c,u){
+  c.responders.delete(u)
+  c.arrivals.delete(u)
+  c.heroChecks.delete(u)
+}
+
+function fill(g,c,late){
   const choices=[]
   for(const [u,life] of c.reserve){
     if(!available(g,c,u,life))continue
@@ -39,37 +50,57 @@ function fill(g,c){
   }
   choices.sort((a,b)=>a.cost-b.cost||a.distance-b.distance)
   for(const {u,at} of choices){
-    if(c.responders.size>=2)break
+    // Fill vacancies first. Only release a delayed helper when a reserve
+    // can actually arrive before expiry, starting with the longest delay.
+    if(c.responders.size>=2){
+      if(!late.length)break
+      release(c,late.pop())
+    }
     c.reserve.delete(u)
     c.responders.set(u,u.life)
-    c.arrivals.set(u,at)
+    record(g,c,u,at)
+    c.replyUntil=Math.min(c.until,g.time+3)
   }
-  c.replyUntil=Math.min(c.until,g.time+3)
-  c.nextEstimate=g.time+.5
 }
 
 export function assignHeroes(g,c,allies){
   c.reserve=new Map()
   c.responders=new Map()
   c.arrivals=new Map()
+  c.heroChecks=new Map()
+  c.replyUntil=Math.min(c.until,g.time+3)
   for(const u of allies)if(available(g,c,u,u.life))c.reserve.set(u,u.life)
-  fill(g,c)
+  updateHeroes(g,c)
 }
 
 export function updateHeroes(g,c){
-  let lost=false
+  // The order outlasts its reply. Recheck twice a second, or sooner if
+  // a lock, range change or displacement invalidates a committed walk.
+  let due=!(g.time<c.nextEstimate)||dist(c,c.lastMarker)>4
   for(const [u,life] of c.responders){
-    if(available(g,c,u,life))continue
-    c.responders.delete(u)
-    c.arrivals.delete(u)
-    lost=true
+    if(!available(g,c,u,life)){
+      release(c,u)
+      c.replyUntil=Math.min(c.until,g.time+3)
+      due=true
+    }else if(!due){
+      const last=c.heroChecks.get(u)
+      due=last.lock<walkReadyAt(u)||last.reach!==reach(g,c,u)||dist(u,last)>4
+    }
   }
-  // Recompute only while the reply is on screen. Moving the marker
-  // updates the estimate without pulling healthy responders off the call.
-  if(!lost&&(g.time<c.nextEstimate||g.time>=c.replyUntil))return
-  for(const u of c.responders.keys())c.arrivals.set(u,arrivalAt(g,u,c,reach(g,c,u)))
-  if(lost)fill(g,c)
-  else c.nextEstimate=g.time+.5
+  if(!due)return
+  const late=[]
+  for(const u of c.responders.keys()){
+    const radius=reach(g,c,u),at=arrivalAt(g,u,c,radius)
+    record(g,c,u,at)
+    // A swing can delay the next step without moving a helper off duty.
+    if(at>=c.until&&dist(u,c)>radius)late.push(u)
+  }
+  if(c.reserve.size&&(late.length||c.responders.size<2)){
+    late.sort((a,b)=>c.arrivals.get(a)-c.arrivals.get(b))
+    fill(g,c,late)
+  }
+  c.nextEstimate=g.time+.5
+  c.lastMarker={x:c.x,y:c.y}
 }
 
 export function heroReplyText(g,c){

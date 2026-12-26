@@ -64,7 +64,8 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   const {player:u,input}=g,lane=u.hero.lane
   const opening=lane==='Jungle'?'Azure Golem':lane==='Roaming'?'Farm Lane':lane
   const title=button.querySelector('strong'),time=button.querySelector('time')
-  let offer,target,next=0,site,trip,accepted,focus
+  const verb=time.previousElementSibling
+  let offer,target,next=0,site,trip,accepted,focus,retry
   function destination(){
     site=focus=null
     if(g.replay||g.botPlayer||g.winner!==null||!idle()||u.recall||u.teleport||g.portal.channel?.u===u||
@@ -81,6 +82,7 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   function hide(){
     if(!button.hidden)button.hidden=true
     if(offer?.focus)button.classList?.remove('objectiveFocus')
+    if(target)button.classList?.remove('assistWalk')
     offer=target=focus=trip=orders.campPlan=orders.rallyPlan=null
   }
   function focusButton(desktop){
@@ -95,6 +97,7 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
       title.textContent=shortName(name)
       time.textContent=unlock?'Unlock':'Lock & hit'
       button.classList?.remove('rallyWalk')
+      button.classList?.remove('assistWalk')
       button.classList?.add('objectiveFocus')
       button.title=(unlock?'Unlock ':'Lock and attack ')+name
       button.setAttribute('aria-label',button.title)
@@ -105,17 +108,31 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
     const key=destination()
     if(!key||desktop&&key===orders)return hide()
     if(focus)return focusButton(desktop)
+    // An unreachable teammate may remain marked for seven seconds.
+    // Throttle failed path searches just like the visible route preview.
+    if(retry&&g.time<retry.at&&sameSite(retry.site,site)&&retry.x===u.x&&retry.y===u.y)return hide()
+    retry=null
     const camp=!site&&key!==orders
     if(!offer||target!==key||offer.from.x!==u.x||offer.from.y!==u.y||
        site&&(!sameSite(trip?.site,site)||g.time>=next)){
       target=key
       button.classList?.remove('objectiveFocus')
+      // Keep the same contact through route refreshes for a moving ally.
+      // Changing the signal, life or player origin invalidates the press.
+      const refresh=site?.assist&&sameSite(trip?.site,site)&&offer.from.x===u.x&&offer.from.y===u.y
       trip=site?objectiveTrip(g,site,trip):null
+      if(site?.assist&&!trip)retry={site,x:u.x,y:u.y,at:g.time+.25}
+      if(refresh&&trip){
+        offer.stops=trip.plan.stops
+        trip.plan=offer
+      }
       offer=site?trip?.plan:camp?campWalkPlan(g,key):orders.openingPlan()
       if(!offer||offer.risk)return hide()
       orders.campPlan=camp?offer:null
       orders.rallyPlan=site?offer:null
       button.classList?.toggle('rallyWalk',!!site)
+      button.classList?.toggle('assistWalk',!!site?.assist)
+      if(verb)verb.textContent=site?.assist?'Help · ':'Walk · '
       if(camp||site){
         const {path,goal}=offer.stops[0],first=path.at(-1)??goal
         const angle=Math.atan2(first.y-u.y,first.x-u.x)+Math.PI/4
@@ -128,12 +145,12 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
       const eta=trip?.seconds??travelSeconds(g,offer,false)
       if(!Number.isFinite(eta))return hide()
       const seconds=Math.ceil(eta),text='~'+seconds+'s',name=site?.name??(camp?campName(key):opening)
-      const short=site?shortName(name):name
+      const short=site&&!site.assist?shortName(name):name
       if(text!==time.textContent||title.textContent!==short||button.title!==name){
         title.textContent=short
         button.title=name
         time.textContent=text
-        button.setAttribute('aria-label','Walk to '+name+', about '+seconds+(seconds===1?' second':' seconds'))
+        button.setAttribute('aria-label',(site?.assist?'Walk to protect ':'Walk to ')+name+', about '+seconds+(seconds===1?' second':' seconds'))
       }
     }
     if(button.hidden!==desktop)button.hidden=desktop
@@ -164,6 +181,6 @@ export function openingWalk(button,g,orders,bind,beforeRoute,idle){
   update.followCamp=e=>!!orders.campPlan&&activate(e,offer)
   update.campLabel=()=>orders.campPlan?title.textContent+' · '+time.textContent:''
   update.followRally=e=>!!orders.rallyPlan&&activate(e,offer)
-  update.rallyLabel=()=>orders.rallyPlan?'Join '+title.textContent+' · '+time.textContent:''
+  update.rallyLabel=()=>orders.rallyPlan?(trip.site.assist?'Help ':'Join ')+title.textContent+' · '+time.textContent:''
   return update
 }

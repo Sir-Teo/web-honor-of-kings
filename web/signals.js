@@ -6,7 +6,7 @@ import {golemState} from './jungle.js'
 import {safeOrigin} from './portal.js'
 import {assignDefense,updateDefense,defenseReach,defenseTarget} from './defense-response.js'
 import {fillDefenseTravel,updateDefenseTravel} from './defense-travel.js'
-import {secondsLeft,tickRate} from './match-clock.js'
+import {advanceTime,secondsLeft,tickRate} from './match-clock.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {arrivingSite} from './river-clock.js'
 import {laneNames} from './shadow.js'
@@ -240,8 +240,8 @@ function requestSiege(g,c){
 
 function newCall(g,type,point){
   const bound=n=>Math.min(98,Math.max(2,n))
-  return {x:bound(point.x),y:bound(point.y),type,at:g.time,ready:g.time+1,
-    until:g.time+(type==='retreat'?4:type==='caution'?2:7)}
+  return {x:bound(point.x),y:bound(point.y),type,at:g.time,ready:advanceTime(g.time,1),
+    until:advanceTime(g.time,type==='retreat'?4:type==='caution'?2:7)}
 }
 
 function candidates(g,call){
@@ -344,6 +344,9 @@ export function sendSignal(g,type,point){
   }
   if(type==='attack'&&(objective?.kind==='tower'||objective?.kind==='base'))requestSiege(g,call)
   g.signalReport=null
+  // Show the new responders immediately. Older health and equipment
+  // reports remain in team chat even when they leave the field display.
+  if(heroTarget&&g.scoreMessage)g.scoreMessage=null
   g.call=call
   g.recordSignal?.()
   rememberMessage(g,call.label||command[1]+'!',call.holdWave?waveIcon(waveTarget):'assets/signal-'+signalIcon(call)+'.png')
