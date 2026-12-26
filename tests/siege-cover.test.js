@@ -144,3 +144,104 @@ test('an unsafe or blocked finish leaves the bot free to respect Retreat',()=>{
   assert.equal(g.winner,null)
   assert.ok(dist(u,base)>base.range)
 })
+
+// A side lane is open, but the mid high ground tower is still closer
+// than the crystal. Use the real map positions and attack range.
+function crossing(){
+  const {g,u,base,point,step}=endgame()
+  g.player=u
+  g.bot=()=>{}
+  g.settings.autoAttack=false
+  const tower=g.defenses.find(d=>d.team===1&&d.tier===1&&d.lane===1)
+  Object.assign(tower,{hp:tower.max,next:g.time+10})
+  Object.assign(base,{hp:40,next:g.time+10,repairAt:g.time+10})
+  Object.assign(u,point(7))
+  assert.ok(dist(u,tower)<dist(u,base)&&dist(u,base)<g.attackReach())
+  const press=()=>{
+    Object.assign(g.input,{attack:true,attackMode:'tower',attackPressed:true})
+    step()
+    Object.assign(g.input,{attack:false,attackMode:null})
+  }
+  return {g,u,base,tower,step,press,point}
+}
+
+for(const delay of [0,.15])test('a Tower press with '+delay+'s recovery finishes the crystal past a nearer tower',()=>{
+  const {g,u,base,tower,step,press}=crossing()
+  const enemy=g.heroes[5]
+  Object.assign(enemy,{x:u.x+1,y:u.y})
+  assert.ok(g.lockHero(enemy))
+  assert.equal(g.attackTarget(),enemy)
+  g.input.hover=enemy
+  g.settings.lastHitHints=false
+  u.next=g.time+delay
+  assert.equal(g.auxiliaryTarget('tower'),base)
+  press()
+  assert.equal(g.input.focus,base)
+  if(delay){
+    assert.equal(g.input.bufferedAttack.target,base)
+    g.input.hover=tower
+  }
+  assert.equal(g.lockedHero(),enemy)
+  step(60)
+  assert.equal(g.winner,0)
+  assert.equal(tower.hp,tower.max)
+  assert.equal(enemy.hp,enemy.max)
+})
+
+test('a deliberate Tower press keeps the pointed structure even when the cursor leaves before release',()=>{
+  const {g,u,base,tower,press,step}=crossing()
+  g.input.hover=tower
+  u.next=g.time+.15
+  press()
+  assert.equal(g.input.bufferedAttack.target,tower)
+  g.input.hover=base
+  step(60)
+  assert.equal(g.winner,null)
+  assert.equal(base.hp,40)
+  assert.ok(tower.hp<tower.max)
+})
+
+test('Tower keeps nearest priority outside a finish and prefers a vulnerable structure over a protected one',()=>{
+  const {g,tower,base,point,u}=crossing()
+  const choose=()=>g.auxiliaryTarget('tower')
+  base.hp=base.max
+  assert.equal(choose(),tower)
+  tower.invulnerable=g.time+1
+  assert.equal(choose(),base)
+  g.input.hover=tower
+  assert.equal(choose(),tower)
+  g.input.hover=null
+  base.teleportGuards=1
+  assert.equal(choose(),tower)
+  tower.invulnerable=0
+  base.hp=40
+  Object.assign(u,point(6))
+  assert.equal(choose(),tower)
+  base.teleportGuards=0
+  g.practice={guard:new Set([base])}
+  assert.equal(choose(),tower)
+  assert.equal(crystalFinish(g,u),undefined)
+  g.practice.guard.clear()
+  assert.equal(choose(),base)
+})
+
+test('a reserved finish budgets for expiring range, expiring damage and repairs before the first ready tick',()=>{
+  const {g,u,base,tower,point}=crossing()
+  const choose=()=>g.auxiliaryTarget('tower')
+  u.next=g.time+.15
+  Object.assign(u,point(u.range+.5),{daybreakUntil:g.time+.16})
+  assert.equal(choose(),tower)
+  u.daybreakUntil=g.time+.17
+  assert.equal(choose(),base)
+  assert.equal(crystalFinish(g,u),undefined)
+  base.repairAt=g.time+1.1
+  assert.equal(choose(),tower)
+  base.repairAt=g.time+5
+  base.hp=u.atk*.46
+  u.rageUntil=g.time+.16
+  assert.equal(choose(),tower)
+  u.rageUntil=g.time+.17
+  assert.equal(choose(),base)
+  u.next=g.time+.151
+  assert.equal(choose(),tower)
+})

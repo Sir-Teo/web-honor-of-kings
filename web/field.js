@@ -2409,6 +2409,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
     const bars=[],otherBars=[],occupied=[]
+    let crowdedCrystal
     const peek=game.input.camera?.hero?game.input.camera:null
     const watched=game.replay?game.input.spectator:peek||(player.hp?player:game.input.spectator)
     const stormOwner=game.replay||game.botPlayer?game.input.spectator??player:player
@@ -2631,6 +2632,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
       }
       if(u.boss||u.kind==='base')fitBossBar(b,baseY,w,h,barControls)
+      if(u.kind==='base'&&baseX>=0&&baseX<=w&&baseY>0&&baseY<h&&!b.labels&&!b.repair&&
+         barControls.some(r=>r.left<b.x+b.right&&r.right>b.x-b.left&&r.top<b.y+b.below&&r.bottom>b.y-b.above))
+        crowdedCrystal={b,baseX,baseY}
       otherBars.push(b)
     }
     function markHero(v,strong){
@@ -2739,6 +2743,17 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const packed=desktop&&w<h&&panelBounds&&visibleBars.length>2&&visibleBars.some(b=>
       b.u.team!==player.team&&b.y>h*.15&&b.y<h*.48)
     const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
+    // A damage penalty can fill the last row below teammate portraits.
+    // Fit a smaller crystal bar in the gap beside the hero's HP.
+    if(crowdedCrystal){
+      const {b,baseX,baseY}=crowdedCrystal
+      const small=unitBar(game,b.u,baseX,b.y,.18,b.width,b.selection,b.threat)
+      const safe={left:Math.max(0,baseX-small.left-24),right:Math.min(w,baseX+small.right+24),
+        top:Math.max(2,b.y-b.above),bottom:Math.min(h,baseY+16)}
+      const slot=topSlot(safe,occupied.concat(barControls),small.left+small.right,small.above+small.below,
+        baseX-small.left,0,{gap:1,depth:1})
+      if(slot)Object.assign(b,small,{x:slot.left+small.left,y:slot.top+small.above})
+    }
     placeUnitBars(otherBars,occupied,w,h)
     drawHitDirections(hud,hudPoint,s,aspect,reduced.matches,occupied)
     structureBars.length=0
@@ -3156,11 +3171,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // The crystal's tall health bar can be above a short viewport. Use
     // the ground anchor and reserve a gap clear of controls and warnings.
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
-    if(finalCrystal&&sight.sees(finalCrystal)){
+    if(finalCrystal&&sight.sees(finalCrystal)&&(!game.settings.advanced||game.auxiliaryTarget('tower')===finalCrystal)){
       const [x,y]=hudPoint(finalCrystal)
       if(x>=0&&x<=w&&y>=0&&y<=h){
-        const label={x,y,text:'Final hit ready',color:'#ffe087'}
+        const title=w<400?'Final hit':'Final hit ready'
+        const label={x,y,text:title+' · '+Math.ceil(finalCrystal.hp)+' HP',color:'#ffe087'}
         const taken=occupied.concat(barControls)
+        for(const bar of sorted)if(bar.body)taken.push(bar.body)
         hud.save()
         hud.font='bold 12px HoK'
         hud.textAlign='center'

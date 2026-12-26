@@ -370,7 +370,11 @@ The APK defines inner and active radii of 60 and 90 for Attack, 32 and 57 for ea
 
 The helmet and tower buttons share a cyan highlight. The helmet indicates a predicted last hit. The tower button lights up when an unlocked enemy tower or crystal in range can take damage. You can still be waiting for the next swing. Check the blue ring on Attack for timing. Reduced motion keeps the steady light and skips the four animated layers. Toggle these indicators in **Last-hit, tower and sharing hints**.
 
-**Final hit ready** appears beside an exposed enemy crystal when your next basic attack is ready, in range and likely to end the match. The tower button gets a gold ring when it targets that crystal. Tap it to attack. The estimate assumes your minion cover could disappear before impact, ignores item triggers and allows for a second of possible crystal repairs. Control effects or new protection can still stop the attack. The cue follows **Last-hit, tower and sharing hints**.
+Tap **Tower** or use its keyboard shortcut (default **C**) to attack a structure. Pointing at a valid structure selects it. Otherwise the button prefers the nearest structure you can damage, with one exception. If the next hit can finish the crystal, **Tower** targets it even when a tower is closer. A tap in the last 150 ms of recovery can reserve that hit. Your hero lock and normal **Attack** priority stay in place.
+
+**Final hit ready** shows the crystal’s remaining HP and gives the tower button a gold ring. Narrow phones show **Final hit**. If you point at a different tower in range, the cue clears. Turning off **Last-hit, tower and sharing hints** hides the cue and keeps the targeting rules.
+
+The estimate assumes you could lose minion cover, ignores item triggers and allows for a second of possible repairs. An early tap also accounts for recovery time and expiring range or damage boosts. Control effects or new protection can still stop the attack.
 
 Run `.work/env/bin/python tools/attack_buttons.py --check --apk HonorOfKings-12.1.1.10-EN.apk` to verify the regions, colors, particle curves and textures.
 

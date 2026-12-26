@@ -95,7 +95,7 @@ import {advanceMech,castMech,mechSpeed,slamMech} from './liu-shan.js'
 import {advanceHammer,hammerSlow,hammerImpact,updateEarth,spinSpeed,clearQuake,hammerReach,hurricaneHammer,hammerLanding,spinDuration,hammerDuration} from './wuyan.js'
 import {advanceFan,castQiao,breezeSpeed} from './xiao-qiao.js'
 import {advanceDaji,castDaji,charmTarget,heartTargets} from './daji.js'
-import {towerCharge,towerSpeed,acePush,crystalPush,crystalFinish,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
+import {towerCharge,towerSpeed,acePush,crystalPush,crystalFinish,structureBlocked,towerHealth,towerAttack,towerHitScale,shotMultiplier,covered,unsupportedDamage,plateWindow,engageCrystal,repairCrystal,siege,towerPenalty,towerGold} from './structures.js'
 import {fightDefeat,settleFights} from './teamfight.js'
 import {contribute,awardDefeat,support,disable} from './rewards.js'
 import {songPosition,starburstPosition} from './song-position.js'
@@ -791,16 +791,23 @@ export class Match{
   }
   auxiliaryTarget(mode,r=attackRange(this.player,this.time),lead=1,previews){
     const u=this.player,tower=mode==='tower'
-    let best=null,distance=Infinity
+    let best=null,distance=Infinity,base,priority=Infinity
     for(const v of tower?this.defenses:this.units){
       if(v.team===u.team||!v.hp||!matchesAttackMode(v,mode))continue
       const d=dist(u,v)
       if(d>r||!this.canFocus(v))continue
       if(v===this.input.hover)return v
-      if(!best||(!tower&&v.hp<best.hp)||((tower||v.hp===best.hp)&&d<distance)){
-        best=v;distance=d
+      // Prefer damageable structures and low-health troops. Distance
+      // breaks ties and still permits an early swing into protection.
+      const score=tower?Number(structureBlocked(this,u,v)):v.hp
+      if(tower&&v.kind==='base'&&!score)base=v
+      if(score<priority||score===priority&&d<distance){
+        best=v;distance=d;priority=score
       }
     }
+    // Preserve an explicit cursor choice above. A press without one can
+    // finish the match even if a high ground tower is closer.
+    if(base&&best!==base&&crystalFinish(this,u,attackBuffer))return base
     if(best?.kind==='minion'&&this.shots.length)return survivingLastHit(this,best,r,lead,previews)
     return best
   }

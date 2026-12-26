@@ -1520,7 +1520,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const attackButtons={basic,minion:$('#lastHit'),tower:$('#attackTower')}
   const combatButtons=new Set([...Object.values(attackButtons),...skills])
   const feedback=attackFeedback(attackButtons,reducedMotion,signal)
-  const updateAttackHints=bindAttackHints(g,attackButtons,reducedMotion)
+  const updateAttackHints=bindAttackHints(g,attackButtons,reducedMotion,describeControl)
   const regionAt=combatRegions(attackButtons,skills)
   const updateCombo=training&&comboHud($('#comboHud'),g,{A:basic,1:skills[0],2:skills[1],3:skills[2],4:shadow},()=>{
     training.click()
@@ -1598,7 +1598,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const finish=button.classList.contains('finalHit')?'Final hit ready':''
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }

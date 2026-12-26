@@ -78,19 +78,28 @@ export function covered(g,d){
   return g.units.some(m=>m.kind==='minion'&&m.team!==d.team&&m.hp>0&&dist(d,m)<=d.range)
 }
 
+export function structureBlocked(g,u,d){
+  return !!(basicBlocked(u,d,g.time)||g.practice?.guard?.has(d))
+}
+
 // Take a finishing attack from the current position before retreating.
 // Budget for losing all cover during windup and a second of possible
 // repairs. Count only the first contact, without bonus item triggers.
-export function crystalFinish(g,u){
+export function crystalFinish(g,u,lookahead=0){
   const base=g.bases[1-u.team],t=g.time
   if(!base.hp||base.hp>u.atk||!u.hp||g.winner!=null||u.retreat||u.recall||u.teleport||u.stun>t||u.moonUntil>t||
      u.beam>t||u.magma||u.chargingAt!=null||u.claw||u.mechSpin&&!(u.slam>t)||g.portal?.channel?.u===u||motionBlocksSkill(u,1,t)||
-     !basicReady(u,t)||dist(u,base)>g.attackReach(u)||g.locked(base)||!targetable(base,t)||
-     basicBlocked(u,base,t)||g.concealed(base,u.team))return
-  const repair=base.repairAt<=t+1?repairRate:0
+     !basicReady(u,t+lookahead)||dist(u,base)>g.attackReach(u)||g.locked(base)||!targetable(base,t)||
+     structureBlocked(g,u,base)||g.concealed(base,u.team))return
+  // A Tower tap can reserve an attack during recovery. Check the first
+  // eligible tick so a range or damage boost cannot outlive its timer.
+  const at=basicReady(u,t)?t:impactTime(t,basicDeadline(u)-t)
+  if(at>t&&(dist(u,base)>g.attackReach(u,at)||basicBlocked(u,base,at)))return
+  const forecast=at>t?{time:at,paths:g.paths}:g
+  const repair=base.repairAt<=at+1?repairRate*(1+(at-t)):0
   let damage=0
-  attackParts(g,u,base,base.hp,power=>{
-    damage+=adjustedDamage(g,u,base,power)*unsupportedDamage
+  attackParts(forecast,u,base,base.hp,power=>{
+    damage+=adjustedDamage(forecast,u,base,power)*unsupportedDamage
   },i=>i===0,()=>{},false)
   if(damage>=base.hp+(base.shield||0)+repair)return base
 }
