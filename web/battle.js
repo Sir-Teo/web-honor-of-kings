@@ -16,7 +16,7 @@ import {resultCall,battleCalls} from './battle-audio.js'
 import {heroVoice} from './voices.js'
 import {battleGuide} from './battle-guide.js'
 import {siegeReply} from './siege-teleport.js'
-import {gankPing,heroReply,objectiveReply,waveReply} from './signals.js'
+import {gankPing,heroReply,defenseReply,objectiveReply,waveReply} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {bindUpgradePreview} from './upgrade-preview.js'
 import {skillRecommendation,skillUpgrades} from './upgrade.js'
@@ -2639,7 +2639,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     recapButton.toggleAttribute('hidden',!!p.hp||!!p.sanctuary||!g.lastRecap)
     const message=$('#scoreMessage')
-    const radioReport=g.scoreMessage?.until>g.time?g.scoreMessage:heroReply(g)||objectiveReply(g)||waveReply(g)||siegeReply(g)
+    const radioReport=g.scoreMessage?.until>g.time?g.scoreMessage:heroReply(g)||defenseReply(g)||objectiveReply(g)||waveReply(g)||siegeReply(g)
     const walk=alerts&&!dialog.open&&!banners.firstElementChild&&!radioReport?objective:null
     const report=radioReport||(!p.hp&&walk)
     const walkText=innerWidth<500&&walk?.compact||walk?.text

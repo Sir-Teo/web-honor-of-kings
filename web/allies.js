@@ -2,8 +2,9 @@ import {avatarGold,labelText} from './hud-text.js'
 import {wealth} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
 import {respawnSeconds} from './respawn.js'
-import {activeCall,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
+import {activeCall,defenseStatus,gankPing,signalChoices,signalIcon,liveCall} from './signals.js'
 import {defenseOrder} from './base-defense.js'
+import {laneNames} from './shadow.js'
 import {smiteResponse} from './objective-smite.js'
 import {art} from './heroes.js'
 import {watchMotion} from './assets/watch-motion.js'
@@ -49,6 +50,24 @@ function describe(u,info){
   if(state==='reviving')return u.hero.name+' · Revives here in '+seconds+'s'
   if(state==='dead')return u.hero.name+' · Respawn in '+seconds+'s'
   return u.hero.name+' · '+health+'% HP · '+ultimateLabel(info)
+}
+
+// Use the same assignment for the camera peek and the portrait. Only
+// direct Defend calls carry arrival estimates, even after the reply fades.
+export function allyAssignment(g,u,attack){
+  if(!u.hp||u.recall||u.retreat)return
+  // Mark only allies who actually held fire on this simulation tick.
+  const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
+  const call=attack&&attack===u.gank?attack:activeCall(g,u)||defenseOrder(g,u)||waiting
+  if(!call)return
+  if(!call.defenseArrivals)return {call}
+  const status=defenseStatus(g,call,u)
+  if(!status||g.replay||g.botPlayer)return
+  const d=call.objective
+  const post=d.kind==='base'?'Crystal':laneNames[d.lane]+' '+['','high','inner','outer'][d.tier]
+  const walking=status.startsWith('~')
+  const peek=status==='nearby'?'At '+post:post+' '+(walking?status:status==='delayed'?'late':'TP')
+  return {call,status:walking?'Walking '+status:status,peek}
 }
 
 // The ready image fills vertically from the bottom. Limit writes to
@@ -184,12 +203,12 @@ export function allyPortraits(panel,g,toggle){
   const infoLine=toggle.closest('#status').querySelector('#watchInfo')
   const peek=panel.parentElement.querySelector('#allyPeek')
   const [name,hp,ultimate,amount]=peek.children
-  function showPeek(u,info,vitals){
+  function showPeek(u,info,vitals,assignment){
     labelText(name,u.hero.name)
     labelText(hp,info.health+(vitals.gain?'%':'% HP'))
     const gain=vitals.gain?'+'+vitals.gain:''
     if(hp.dataset.gain!==gain)hp.dataset.gain=gain
-    labelText(ultimate,ultimateLabel(info))
+    labelText(ultimate,assignment?.peek??ultimateLabel(info))
     labelText(amount,g.settings.avatarGold?wealth(u):'')
     peek.classList.toggle('low-health',lowHealth(u))
     if(peek.hidden)peek.hidden=false
@@ -227,7 +246,7 @@ export function allyPortraits(panel,g,toggle){
     watch={u,owner,button:buttons[i],life:u.life,playerLife:g.player.life}
     g.input.camera=u
     watch.button.classList.add('watching')
-    showPeek(u,allyState(g,u),allyVitals(u,g.time,teamHealing(g,u.team)?.get(u)))
+    showPeek(u,allyState(g,u),allyVitals(u,g.time,teamHealing(g,u.team)?.get(u)),allyAssignment(g,u))
     return true
   }
   const rows=[],aidIcons=[],meters=[],previews=[]
@@ -295,7 +314,8 @@ export function allyPortraits(panel,g,toggle){
     for(const [i,u] of allies.entries()){
       const button=buttons[i],info=allyState(g,u)
       const vitals=allyVitals(u,g.time,healing?.get(u))
-      if(watch?.u===u)showPeek(u,info,vitals)
+      const assignment=allyAssignment(g,u,attack),call=assignment?.call
+      if(watch?.u===u)showPeek(u,info,vitals,assignment)
       for(const key of ['health','shield','veil','heal']){
         if(meters[i]?.[key]!==vitals[key])button.style.setProperty(key==='health'?'--health':'--ally-'+key+'-fill',vitals[key])
       }
@@ -305,10 +325,6 @@ export function allyPortraits(panel,g,toggle){
         rows[i]=fill
         button.style.setProperty('--empty-rows',(fillRows-fill)*100/fillRows+'%')
       }
-      const leading=attack&&attack===u.gank
-      // Mark only allies who actually held fire on this simulation tick.
-      const waiting=g.call?.waiting?.get(u)===g.time&&liveCall(g)&&g.call
-      const call=u.hp&&!u.recall&&!u.retreat&&(leading?attack:activeCall(g,u)||defenseOrder(g,u)||waiting)
       const command=call&&signalChoices.find(([type])=>type===call.type)
       const skill=aid?.target===u?aid.skill:undefined
       const item=skill==='Rescue'?g.player.roam.id:skill&&aid.item
@@ -334,9 +350,9 @@ export function allyPortraits(panel,g,toggle){
       const gold=avatarGold(button,u,g.settings.avatarGold&&!!u.hp)
       const smite=call?.smite===u&&smiteResponse(g,u)
       const guard=call?.guard===u
-      const role=smite?' · '+smite.text:guard?' · Guarding the objective':''
+      const role=smite?' · '+smite.text:guard?' · Guarding the objective':assignment?.status?' · '+assignment.status:''
       const label=describe(u,info)+vitals.detail+linkText+(gold?' · '+gold:'')+(warning?' · Low HP':'')+
-        (skill?' · '+skill+' in range':'')+(!command?'':call.holdWave?' · Waiting for you to farm':leading?' · Attacking '+attack.heroTarget.hero.name:
+        (skill?' · '+skill+' in range':'')+(!command?'':call.holdWave?' · Waiting for you to farm':call===attack?' · Attacking '+attack.heroTarget.hero.name:
         ' · Assigned to '+(call.label||command[1])+role)
       const icon=smite?smite.icon:guard?'guard':command&&signalIcon(call)
       if(command&&(button.dataset.icon!==icon||button.dataset.signal!==call.type)){

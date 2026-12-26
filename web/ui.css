@@ -2708,7 +2708,8 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
 #allies .teammate.watching:active img{filter:brightness(1.25)}
 .desktop #allies .watching span{
   display:block;position:fixed;left:50%;bottom:25%;transform:translateX(-50%);
-  padding:.46em .95em;border-bottom:1px solid #98d5ff;background:#061c36e6;white-space:nowrap;
+  width:max-content;max-width:94vw;white-space:normal;text-wrap:balance;
+  padding:.46em .95em;border-bottom:1px solid #98d5ff;background:#061c36e6;
   font-size:clamp(12px,1.3vw,17px);color:#daefff;pointer-events:none
 }
 /* Keep the live teammate readout below the shop and outside the

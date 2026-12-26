@@ -2737,7 +2737,7 @@ export class Match{
       if(u.staffDash)advanceStaff(u,t)
     }
     roamTick(this,dt)
-    trackCall(this)
+    trackCall(this,true)
     if(this.walkResult||this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     organizeDefense(this)
     organizeRiver(this)

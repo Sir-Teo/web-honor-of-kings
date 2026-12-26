@@ -322,7 +322,7 @@ function guide(g,desktop){
   if(!g.practice)lines.push([desktop?'Backquote / ← →':'Auto view','While respawning, follow fights automatically. Select a teammate to stay with them.'])
   if(desktop)lines.push(['M','Open team signals'],['J / U / I / O','Attack / Retreat / Assemble / Caution at the cursor on the field or minimap'],['K','Death recap while respawning'])
   else lines.push(['Team signals','Tap + for the full map. Hold + and slide to a command to signal at your hero, or slide onto the minimap to mark a location.'])
-  lines.push([desktop?'Shift + I':'Tap Defend','Call nearby teammates to the tower or crystal in the warning banner.'])
+  lines.push([desktop?'Shift + I':'Tap Defend','Call teammates to the threatened tower or crystal. The reply shows who can help and when to expect them.'])
   if(!g.practice&&g.player.hero.lane.endsWith(' Lane'))lines.push([desktop?'Wait for me · Shift + I':'Wait for me','Pan to your lane when an ally is near the wave. Ask them to wait until you can share the rewards.'])
   if(!g.practice)lines.push(desktop?['Shift + Y / N / P','When an ally proposes surrender, vote yes, vote no or encourage the team.']:
     ['Surrender vote','Tap the fist to encourage your team. Tap the arrow to decline votes for the rest of this match.'])

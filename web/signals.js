@@ -4,7 +4,10 @@ import {waveResponders} from './wave-response.js'
 import {targetable} from './targeting.js'
 import {brush} from './vision.js'
 import {golemState} from './jungle.js'
-import {portalReach,teleportResponder,safeOrigin} from './portal.js'
+import {safeOrigin} from './portal.js'
+import {assignDefense,updateDefense,defenseReach,defenseTarget} from './defense-response.js'
+import {fillDefenseTravel,updateDefenseTravel} from './defense-travel.js'
+import {secondsLeft,tickRate} from './match-clock.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
 import {arrivingSite} from './river-clock.js'
 import {laneNames} from './shadow.js'
@@ -306,7 +309,10 @@ export function sendSignal(g,type,point){
     dist(u,call)<=(fallback?16:34))
   allies.sort((a,b)=>dist(a,call)-dist(b,call))
   if(heroTarget)assignHeroes(g,call,allies)
-  else{
+  else if((objective?.kind==='tower'||objective?.kind==='base')&&objective.team===g.player.team){
+    assignDefense(g,call,allies)
+    fillDefenseTravel(g,call)
+  }else{
     const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):
       waveTarget?waveResponders(g,allies,call):allies.slice(0,fallback?4:2)
     call.responders=new Map(responders.map(u=>[u,u.life]))
@@ -315,23 +321,6 @@ export function sendSignal(g,type,point){
     call.dispatched=new Set()
     call.replyUntil=g.time+3
     assignObjective(g,call)
-  }
-  if(objective?.kind==='tower'&&objective.team===g.player.team&&allies.length<2&&g.portal.open){
-    const helper=g.heroes.filter(u=>u!==g.player&&u.team===objective.team&&u.lane!==objective.lane&&
-      !call.responders.has(u)&&portalReach(g,u))
-      .sort((a,b)=>dist(a,g.sprite.spawn)-dist(b,g.sprite.spawn))[0]
-    if(helper){
-      call.portalHelper=helper
-      call.responders.set(helper,helper.life)
-    }
-  }
-  if((objective?.kind==='tower'||objective?.kind==='base')&&objective.team===g.player.team&&
-    call.responders.size<2&&!call.portalHelper){
-    const remote=g.heroes.find(u=>u!==g.player&&!call.responders.has(u)&&teleportResponder(g,u,objective))
-    if(remote){
-      call.teleportHelper=remote
-      call.responders.set(remote,remote.life)
-    }
   }
   if(type==='attack'&&(objective?.kind==='tower'||objective?.kind==='base'))requestSiege(g,call)
   g.signalReport=null
@@ -352,6 +341,31 @@ export function heroReply(g){
   const c=g.call
   if(!c?.arrivals||g.practice||g.botPlayer||g.signalReport||g.time>=c.replyUntil||!liveCall(g))return
   return {text:heroReplyText(g,c),image:'assets/signal-'+signalIcon(c)+'.png'}
+}
+
+// The map reply and the held teammate portrait use the same arrival zone.
+// Keep the portrait current even after the short reply has faded.
+export function defenseStatus(g,c,u){
+  if(!c?.defenseArrivals||g.winner!=null||c!==g.call||!u.hp||u.recall||u.retreat||activeCall(g,u)!==c)return
+  const route=c.portalHelper===u?'Portal ':c.teleportHelper===u?'Teleport ':''
+  if(!route&&dist(u,c)<=defenseReach(g,c,u))return 'nearby'
+  const at=c.defenseArrivals.get(u)
+  // The bot can first cast on the next tick. Avoid briefly displaying a
+  // whole extra second while keeping the exact landing time for dispatch.
+  const start=route&&!u.teleport&&g.portal.channel?.u!==u?g.time+1/tickRate:g.time
+  return at<c.until?route+'~'+Math.max(1,secondsLeft(at,start))+'s':'delayed'
+}
+
+export function defenseReply(g){
+  const c=g.call
+  if(!c?.defenseArrivals||g.winner!=null||g.practice||g.botPlayer||g.replay||g.signalReport||
+    !(c.replyUntil>g.time)||!liveCall(g))return
+  const names=[]
+  for(const u of c.responders.keys()){
+    const status=defenseStatus(g,c,u)
+    if(status)names.push(u.hero.name+' '+status)
+  }
+  return {text:names.join(' · ')||'No allies available',image:'assets/signal-'+signalIcon(c)+'.png'}
 }
 
 export function waveReply(g){
@@ -401,19 +415,16 @@ export function liveCall(g){
 
 // Update on simulation ticks, independent of the camera or expanded map.
 // Losing vision ends pursuit permanently, even if the enemy reappears.
-export function trackCall(g){
+export function trackCall(g,beforeBots=false){
   const c=g.call
   if(!c||g.time>=c.until)return
-  // Stop a remote responder from walking across the map if it loses the portal.
-  const helper=c.portalHelper
-  if(helper&&!helper.teleport&&!helper.portalRotation&&g.portal.channel?.u!==helper&&!portalReach(g,helper)){
-    c.responders.delete(helper)
-    c.portalHelper=null
-  }
-  const remote=c.teleportHelper
-  if(remote&&!remote.teleport&&dist(remote,c.objective)>30&&!teleportResponder(g,remote,c.objective)){
-    c.responders.delete(remote)
-    c.teleportHelper=null
+  if(c.defenseArrivals){
+    if(!liveCall(g)){c.until=g.time;return}
+    // Release interrupted channels before choosing replacements on foot.
+    updateDefenseTravel(g,c,beforeBots)
+    updateDefense(g,c)
+    fillDefenseTravel(g,c,beforeBots)
+    return
   }
   if(c.waveTarget){
     c.squad=c.squad.filter(m=>visibleTroop(g,m))
@@ -442,21 +453,6 @@ export function activeCall(g,u){
   // Waiting is a constraint on attacks, never a destination or a reason
   // to decline a defensive rotation.
   return !c?.holdWave&&liveCall(g)&&c.responders.has(u)&&c.responders.get(u)===u.life?c:null
-}
-
-// Removing the attacking wave restores the structure's damage reduction.
-// Keep fighting local to the defense instead of chasing beyond the gate.
-function defenseTarget(g,u,d){
-  let best,cost=Infinity
-  for(const e of g.units){
-    if(e.team!==1-u.team||(!e.hero&&e.kind!=='minion')||e.flight||
-       !targetable(e,g.time)||!g.canPressure(u,e))continue
-    const gap=dist(e,d)
-    if(gap>d.range+2||dist(e,u)>14||g.concealed(e,u.team))continue
-    const score=(gap>d.range?40:0)+(e.hero?20:0)+dist(e,u)+e.hp/e.max
-    if(cost>score){best=e;cost=score}
-  }
-  return best??null
 }
 
 // Keep the named troop first when several are in reach. If the leader

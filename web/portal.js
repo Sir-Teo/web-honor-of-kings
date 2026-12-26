@@ -257,7 +257,16 @@ export function teleportResponder(g,u,d){
   return u.team===d.team&&dist(u,d)>30&&safeOrigin(g,u)&&teleportPressure(g,d)
 }
 
+// A reserve may be acting autonomously or following a high-ground
+// order. Don't spend a second channel on a post already covered by a call.
+function reserved(g,u,d,spell){
+  const c=g.call
+  return c?.defenseArrivals&&c.objective===d&&c.life===d.life&&g.time<c.until&&
+    (c.responders.size||c.travelReserve?.size)&&(spell?c.teleportHelper:c.portalHelper)!==u
+}
+
 export function botTeleport(g,u,call){
+  if(call?.defenseArrivals&&call.teleportHelper!==u)return false
   const target=call?.objective
   if(u.commonReady>g.time||!target&&u.teleportCheck>g.time||
     call&&(call.type!=='gather'||!target||target.team!==u.team))return false
@@ -267,7 +276,7 @@ export function botTeleport(g,u,call){
   // down the same channel. The player can still request a reinforcement.
   let best
   for(const d of g.defenses){
-    if(d.team!==u.team||target&&target!==d||dist(u,d)<=30||!teleportPressure(g,d))continue
+    if(d.team!==u.team||target&&target!==d||dist(u,d)<=30||reserved(g,u,d,true)||!teleportPressure(g,d))continue
     if(d.teleportGuards&&g.heroes.some(h=>h!==manualHero(g)&&h.teleport?.v===d))continue
     if(!best||(d.tier??0)<(best.tier??0)||d.tier===best.tier&&d.hp/d.max<best.hp/best.max)best=d
   }
@@ -284,7 +293,8 @@ export function portalReach(g,u){
 }
 
 export function botPortal(g,u,dt=0,call=null){
-  const tower=v=>v?.kind==='tower'&&destination(u,v)&&v.lane!==u.lane
+  if(call?.defenseArrivals&&call.portalHelper!==u)return false
+  const tower=v=>v?.kind==='tower'&&destination(u,v)&&v.lane!==u.lane&&!reserved(g,u,v,false)
   if(call&&!tower(call.objective)||!portalReach(g,u))return false
   const target=call?.objective||g.defenses.filter(v=>tower(v)&&threatened(g,v,v.range))
     .sort((a,b)=>a.tier-b.tier||a.hp/a.max-b.hp/b.max)[0]
