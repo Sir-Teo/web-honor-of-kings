@@ -82,6 +82,31 @@ async function run(){
         await picker.waitFor({state:'hidden'})
         assert.ok(await page.evaluate(()=>!g.input.camera&&!g.input.move.x&&!g.input.move.y))
       }
+      const loseFront=async()=>{
+        await open()
+        const [front,...others]=await names()
+        await end()
+        // A quick release after losing the front hero cannot attack
+        // either survivor, even when enough choices remain for a hold.
+        await page.evaluate(name=>window.addEventListener('pointerup',()=>{
+          enemies.find(u=>u.hero.name===name).life++
+          bars.clear()
+        },{capture:true,once:true}),front)
+        const {x,y}=await point()
+        await page.touchscreen.tap(x,y)
+        assert.deepEqual(await state(),['',''])
+        await page.waitForFunction(()=>enemies.every(u=>bars.has(u)))
+        await send('touchStart',await point())
+        await page.evaluate(name=>{enemies.find(u=>u.hero.name===name).life++},front)
+        // Only a hold may choose among the survivors. The revived hero
+        // occupies the same pixels but its previous life cannot be picked.
+        await picker.waitFor({timeout:3000})
+        assert.deepEqual(await names(),others)
+        await aim(0)
+        await end()
+        assert.deepEqual(await state(),[others[0],others[0]])
+        await page.evaluate(()=>g.lockTarget(null))
+      }
       const {x,y}=await point()
       await page.touchscreen.tap(x,y)
       const [front]=await state()
@@ -138,6 +163,7 @@ async function run(){
           await page.evaluate(()=>g.lockTarget(null))
         }
       }
+      if(count===5)await loseFront()
       if(count===3){
         // The release may arrive before the first resize observer callback.
         await open()
@@ -160,6 +186,7 @@ async function run(){
       // can be chosen even when the permanent portrait controls are off.
       await page.evaluate(()=>{g.settings.stickMode='follow';position(46,54)})
       await page.waitForFunction(()=>bars.get(enemies[0]).x<innerWidth/2)
+      if(count===3)await loseFront()
       await open()
       const target=await aim(count-1)
       await end()

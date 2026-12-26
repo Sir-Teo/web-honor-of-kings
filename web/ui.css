@@ -5773,6 +5773,7 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
 .info-stat{display:flex;align-items:center}
 .info-stat img{height:100%;width:auto;flex:none}
 .info-value b,.info-stat b{font-size:var(--type);font-weight:normal;text-align:center}
+.info-value b{white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .info-stat b{flex:1;min-width:0;transform:scaleX(.92)}
 .info-stat b.long{font-size:12em}
 #targetInfo[hidden],#frameRate[hidden],.settings .visionStrength[hidden]{display:none}

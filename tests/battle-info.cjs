@@ -191,6 +191,7 @@ async function run(){
         camp.deadUntil=0
         game.golem(camp,0)
         Object.assign(game.player,{x:camp.x-4,y:camp.y})
+        if(!game.lockTarget(camp))throw Error('Azure Golem unavailable')
         window.labels=[]
         const proto=CanvasRenderingContext2D.prototype,paint=proto.fillText
         proto.fillText=function(label,...args){
@@ -200,6 +201,21 @@ async function run(){
       })
       await step()
       assert.equal(await p.evaluate(()=>labels.at(-1)),'Azure Golem')
+      assert.ok(await panel.isVisible())
+      assert.equal(await panel.locator('.info-portrait img').getAttribute('alt'),'Azure Golem')
+      assert.ok(await panel.locator('.info-health i').first().evaluate(el=>el.offsetWidth>0))
+      assert.equal(await panel.locator('.info-value').textContent(),'Azure Golem')
+      await panel.locator('.info-portrait img').evaluate(img=>img.decode())
+      await capture('monster')
+      const health=await p.evaluate(()=>{
+        const camp=game.lockedTarget()
+        game.settings.monsterHealth='display'
+        advance(0)
+        return Math.ceil(camp.hp)+'/'+camp.max
+      })
+      assert.equal(await panel.locator('.info-value').textContent(),health)
+      await p.evaluate(()=>{game.settings.monsterHealth='hide';advance(0)})
+      assert.equal(await panel.locator('.info-value').textContent(),'Azure Golem')
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(3)')
       await options()

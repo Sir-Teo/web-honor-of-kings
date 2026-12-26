@@ -424,7 +424,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     })
   signal?.throwIfAborted()
   const flat=renderer?null:map
-  const placeholder=actorMarker()
+  const placeholder=actorMarker(()=>{if(!disposed)game.onReplayAsset?.()})
   if(flat)canvasShields(scene,game,elevation,displayPoint).then(draw=>drawShields=draw).catch(console.warn)
   lighting=shadows?shadowStage(scene,renderer,quality):null
   const thunder=active.some(h=>h.id===537)?thunderEffects(ctx):null

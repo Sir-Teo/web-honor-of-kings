@@ -77,7 +77,9 @@ async function check(browser,width,height){
       Object.assign(g.player,{x:89,y:89})
       for(let y=90;y<98;y+=.5)for(let x=94;x<100;x+=.5){
         Object.assign(first,{x,y})
+        bars.delete(first)
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        if(!bars.has(first))continue
         const b=bars.get(first),spot=[Math.round(b.x+b.width*.4),Math.round(b.y+9)]
         if(document.elementFromPoint(...spot)?.id==='overlay'&&region(...spot)===skill)return spot
       }
@@ -86,12 +88,21 @@ async function check(browser,width,height){
     await p.touchscreen.tap(edge,row)
     assert.equal(await p.evaluate(()=>lock()),5)
     await p.evaluate(()=>g.lockTarget(null))
-    await queuePress()
     await p.evaluate(async()=>{
-      // A dead target must not turn a delayed tap into a skill press.
       const skill=document.querySelector('.spell.s2'),down=skill.onpointerdown
       window.skillPressed=false
       skill.onpointerdown=e=>{window.skillPressed=true;down(e)}
+    })
+    // Delay delivery beyond the tap window while the bar is still
+    // visible. A discarded target must not leave the skill free to cast.
+    await queuePress()
+    await p.waitForTimeout(410)
+    await p.touchscreen.tap(edge,row)
+    await empty()
+    assert.equal(await p.evaluate(()=>skillPressed),false,'expired bar press reached a skill')
+    await queuePress()
+    await p.evaluate(async()=>{
+      // A dead target must not turn a delayed tap into a skill press.
       first.hp=0
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
     })

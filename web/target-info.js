@@ -1,6 +1,7 @@
 import {infoPanel} from './assets/battle-info.js'
 import {healthSegments} from './health.js'
 import {attacker} from './recap.js'
+import {campName} from './jungle.js'
 import {actorIcon} from './objective-banners.js'
 import {art} from './heroes.js'
 import {basePower} from './strikes.js'
@@ -134,7 +135,7 @@ export function infoOverlay(root,g){
     if(panel.hidden)panel.hidden=false
     fields??=mount(panel)
     if(last!==u){
-      const name=attacker(u)
+      const name=u.kind==='golem'?campName(u):attacker(u)
       fields.portrait.src=u.hero?art(u.hero):'assets/'+(actorIcon(name,u.team)||'notify-wild')+'.png'
       fields.portrait.alt=name
       last=u
@@ -148,7 +149,8 @@ export function infoOverlay(root,g){
     const resource=u.maxMana?u.mana/u.maxMana:u.hero?.id===105?u.spirit/100:u.hero?.id===537?u.resolve/6:0
     fraction(fields.resource,resource||0)
     fields.resource.classList.toggle('energy',!u.maxMana)
-    labelText(fields.value,Math.ceil(u.hp)+'/'+Math.ceil(u.max))
+    const hideHP=u.buff&&g.settings.monsterHealth==='hide'
+    labelText(fields.value,hideHP?fields.portrait.alt:Math.ceil(u.hp)+'/'+Math.ceil(u.max))
     stat(fields.stats[0],basePower(u,time)||0)
     stat(fields.stats[1],defense(u,time,false))
     stat(fields.stats[2],u.magic||0)

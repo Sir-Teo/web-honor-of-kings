@@ -1272,7 +1272,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // may both have moved by the time this finger leaves the screen.
     const contact=view.barContact(e.clientX,e.clientY,e.timeStamp)
     if(!contact)return
-    const valid=()=>!paused&&aimOwner==null&&!precision.active&&contact.valid()
+    // A lost front bar cancels a quick tap. A hold can still open the
+    // picker if two other targets from the original frame remain.
+    const valid=()=>!paused&&aimOwner==null&&!precision.active&&
+      (contact.valid()||contact.stack?.filter(c=>c.valid()).length>=2)
     const start=e.timeStamp
     return {valid,start,stack:contact.stack,id:e.pointerId,x:e.clientX,y:e.clientY,activate(up){
       if(up.timeStamp-start<=barTapMs)commitBar(contact,up)

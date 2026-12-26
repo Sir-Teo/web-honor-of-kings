@@ -86,24 +86,36 @@ export function incomingHits(g,h,includeWave=false){
 // share shields and timed healing with the rest of the visible volley.
 function aidHits(g,h,capacity,heal){
   const hits=incomingHits(g,h,true)
-  if(!hits?.some(hit=>hit.u.kind==='minion'))return hits
+  if(!hits?.some(hit=>hit.u.kind==='minion'))return {hits}
   const end=projectIncoming(g,h,hits).at(-1)
   if(end?.hp===0&&!curtainReady(h,end.hit.at)&&!sanctuaryReady(h,end.hit.at)){
     // The manual preview still needs to show an unsavable hit. For a
     // cast recommendation, try the available aid before spending either.
-    if(!capacity&&!heal)return hits
-    const hp=heal?Math.min(h.max,h.hp+healAmount(h)*recoveryRate(h,g.time)):h.hp
-    const rescue=capacity?[capacity,g.time+rescueDuration]:undefined
-    if(simulateHits(g,h,hits,hp,h,{events:[],rescue,viewer:h.team}).health>0)return hits
+    if(!capacity&&!heal)return {hits}
+    function attempt(hp,shield){
+      const rescue=shield?[shield,g.time+rescueDuration]:undefined
+      return simulateHits(g,h,hits,hp,h,{events:[],rescue,viewer:h.team})
+    }
+    const protectedHit=capacity&&attempt(h.hp,capacity)
+    if(protectedHit?.health>0)return {hits}
+    if(heal){
+      const hp=Math.min(h.max,h.hp+healAmount(h)*recoveryRate(h,g.time))
+      if(attempt(hp).health>0)return {hits,preferHeal:true}
+      // Rescue must carry the ally past the next impact pass before
+      // this same bot gets a second decision to cast Heal.
+      if(protectedHit?.last>g.time+1/tickRate+1e-8&&attempt(hp,capacity).health>0)return {hits}
+    }
   }
   const other=hits.filter(hit=>hit.u.kind!=='minion')
-  return other.length?other:undefined
+  return {hits:other.length?other:undefined}
 }
 
 export function incomingFire(g,h,capacity,heal){
-  const hits=capacity||heal?aidHits(g,h,capacity,heal):incomingHits(g,h)
+  const {hits,preferHeal}=capacity||heal?aidHits(g,h,capacity,heal):{hits:incomingHits(g,h)}
   if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
-  return projectHits(g,h,hits)
+  const fire=projectHits(g,h,hits)
+  if(preferHeal)fire.preferHeal=true
+  return fire
 }
 
 // Queued heals precede projectile impacts. Regeneration and equipment
@@ -181,7 +193,7 @@ export function projectHits(g,h,hits,startHP=h.hp,protection=h){
 // Preserve target identity for homing shots and linked healing.
 export function rescueForecast(g,h,capacity){
   if(h.teleportGuards||g.practice?.guard.has(h))return
-  const hits=aidHits(g,h)
+  const {hits}=aidHits(g,h)
   if(!hits)return
   const rescue=[capacity,g.time+rescueDuration]
   const after=simulateHits(g,h,hits,h.hp,h,{events:[],rescue,viewer:h.team})
@@ -486,7 +498,7 @@ export function teamAid(g,u){
       if(h===u&&restore&&fraction<.4)self={skill:'Heal',target:u,fraction,incoming:false}
       continue
     }
-    const skill=shield&&fraction<.55?'Rescue':restore&&fraction<.4?'Heal':null
+    const skill=shield&&!fire.preferHeal&&fraction<.55?'Rescue':restore&&fraction<.4?'Heal':null
     if(skill){
       if(!best||fraction<best.fraction)best={skill,target:h,fraction,incoming:!!damage}
     }else if(restore){

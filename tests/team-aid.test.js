@@ -282,6 +282,37 @@ test('a lethal Vanguard bolt warrants only aid that can save the target',()=>{
   }
 })
 
+test('use one sufficient cast against a Vanguard and budget a second decision only when needed',()=>{
+  for(const mode of ['heal','last tick','too late','both','shield']){
+    const support=heroes.find(h=>h.id===184)
+    const g=new Match(heroes[0],{autoAttack:false},null,[support,...heroes.filter(h=>h!==support)])
+    const h=g.player,u=g.heroes.find(a=>a.hero===support)
+    g.time=1321
+    g.wave=Infinity
+    g.vanguards[1]=1
+    g.spawnWave()
+    for(const hero of [h,u]){
+      Object.assign(hero,{level:15,gold:6000})
+      refreshGear(hero)
+    }
+    assert.ok(purchase(h,indexOf(1335)))
+    assert.ok(purchase(h,indexOf(1328)))
+    assert.ok(purchase(u,indexOf(1721)))
+    Object.assign(h,{x:50,y:50,hp:mode==='shield'?250:50,vanguardAt:g.time+2})
+    Object.assign(u,{x:45,y:50,cd:[1400,1400,1400],nextShop:1400})
+    // Wounds halve Heal. The bolt lands on tick 17, before bots act.
+    if(mode==='both'||mode==='too late')h.wounded=g.time+3
+    if(mode==='last tick'||mode==='too late')u.stun=g.time+16/tickRate
+    const m=g.units.find(m=>m.team===1&&m.vanguard&&m.lane===1)
+    Object.assign(m,{x:56,y:50,step:4})
+    g.attack(m,h)
+    for(let i=0;i<17;i++)g.tick(1/tickRate)
+    assert.equal(g.roaming[0].ready>g.time,mode==='shield'||mode==='both',mode)
+    assert.equal(u.commonReady>g.time,mode!=='shield'&&mode!=='too late',mode)
+    assert.equal(h.hp>0,mode!=='too late',mode)
+  }
+})
+
 test('wave protection respects release, team sight, target life and existing defenses',()=>{
   const {g,u,h}=waveVolley()
   g.bot=()=>{}

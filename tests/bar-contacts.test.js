@@ -71,6 +71,29 @@ test('bar presses stay accurate at 120 Hz and expire across a suspension',()=>{
   assert.equal(target(20,10,850,2000),null)
 })
 
+test('a late press still belongs to its original bar instead of the skill beside it',()=>{
+  const {a,b,view,box}=contactScene()
+  view.save([box(a),box(b,40)],null,100)
+  view.save([],null,120)
+  for(const age of [350,351,1500]){
+    const hit=view.pick(48,18,110,110+age)
+    assert.equal(hit?.target,b)
+    assert.deepEqual(hit.stack.map(c=>c.valid()),[age===350,age===350])
+    assert.equal(view.pick(48,18,121,121+age),null)
+    assert.equal(view.pick(101,18,110,110+age),null)
+  }
+})
+
+test('a high-refresh screen retains the original opponent for the entire tap window',()=>{
+  for(const hz of [144,165,240]){
+    const {a,b,view,box,target}=contactScene()
+    view.save([box(a)],null,0)
+    for(let i=1;i<=hz*.35;i++)view.save([box(b)],null,i*1000/hz)
+    assert.equal(target(30,19,0,350),a,hz+' Hz')
+    assert.equal(target(30,19,350,350),b)
+  }
+})
+
 test('overlapping bars retain only enemies at the original pixel in front-to-back order',()=>{
   const {player,a,b,view,box}=contactScene()
   view.save([box(a),box(b,45),box(player)],null,10)

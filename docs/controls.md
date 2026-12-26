@@ -229,9 +229,9 @@ Tap the health bar or a hero’s level badge to lock on. Your hero attacks once 
 
 If enemy bars overlap, a quick tap picks the top bar. A locked hero stays above the other enemies, even if you chose them by portrait. Tap their bar again to unlock without switching to a different hero. To choose another target, hold still for **350 ms** where the bars overlap. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. You can slide to another choice right up to release. A tiny rounding difference at the edge of a portrait keeps your highlighted choice. Lift outside the row to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
 
-The choices come from the frame you touched. When an enemy dies, leaves sight or moves out of lock range, their spot stays empty until you lift. Other heroes cannot take that spot. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
+The choices come from the frame you touched. If the top enemy dies, leaves sight or moves out of lock range, a quick tap cancels. Keep holding to choose among the original enemies if at least two are still eligible. Once the row opens, an enemy who disappears leaves an empty spot until you lift. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
 
-A bar just outside a skill or attack button takes priority over the button’s extra touch area. If the target dies before the tap arrives, the tap won’t fire that skill. Tapping the button itself still uses it.
+A bar just outside a skill or attack button takes priority over the button’s extra touch area. If the target dies or the tap arrives more than 350 ms late, the game cancels the recorded bar press without passing it to the nearby skill. Tapping the button itself still uses it.
 
 With **Not Fixed** or **Fix Visual Only**, a bar over open ground in the joystick area accepts a tap. Drag eight pixels from that same spot to steer. The visible joystick keeps priority. Outside the movement area, a swipe still moves the camera when swipe controls are enabled.
 
@@ -292,7 +292,7 @@ Open **Settings → Battle → Battle information** before a match or from Pause
 | Show Gold next to avatar | Total gold value including gear for allies and visible enemies. Timers take priority on small portraits. |
 | Show Skill Labels | A short effect name on each available hero skill. Ying’s follow-up changes from Spin to Sweep. |
 | Skill Cooldown Decimals | Tenths of a second during the last five seconds of a skill or common spell cooldown. |
-| Monster Health | Toggle HP numbers over camps. Bars, reset warnings and Smite thresholds remain visible. |
+| Monster Health | Toggle HP numbers over monsters and in the target panel. With numbers hidden, the panel shows the monster’s name. Bars, reset warnings and Smite thresholds remain visible. |
 | Highlight vision range | Sharpen the edge of allied sight. Adjust **Fog intensity** on both the field and minimap. |
 
 The browser keeps monster numbers on for existing and new profiles. The APK’s settings prefab opens that slider at Hide. The five-second cutoff, compact skill names and gold placement are browser choices. The APK provides the example images and panel geometry.

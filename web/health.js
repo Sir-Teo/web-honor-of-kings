@@ -150,9 +150,10 @@ export const barTapMs=350
 
 // The input timestamp can precede delivery by several busy frames. Use
 // the most recent completed draw at contact, never a newer occupant of
-// that pixel. Keep enough frames for a 350 ms tap at 120 Hz.
+// that pixel. Keep the full tap window at 240 Hz with room for a late
+// press to be recognized and canceled after a busy frame.
 export function barContacts(game){
-  const frames=[],capacity=48,unavailable=new WeakMap(),watched=new Set()
+  const frames=[],capacity=128,unavailable=new WeakMap(),watched=new Set()
   let count=0
   function reset(){
     if(count)frames.length=count=0
@@ -184,7 +185,7 @@ export function barContacts(game){
     }
   }
   function pick(x,y,stamp,now=performance.now()){
-    if(now-stamp>barTapMs)return null
+    const expired=now-stamp>barTapMs
     for(let i=count-1;i>=Math.max(0,count-capacity);i--){
       const frame=frames[i%capacity]
       if(frame.at>stamp)continue
@@ -194,7 +195,7 @@ export function barContacts(game){
         if(x<left||x>right||y<top||y>bottom)continue
         // Even a canceled press belongs to the field, so it cannot fall
         // through to a nearby button. Never let a lost target return.
-        let canceled=false
+        let canceled=expired
         hits.push({target:u,valid(){
           if(!canceled&&(playerLife!==game.player.life||u.life!==life||
              unavailable.get(u)>=at||!game.canLock(u,'bar')))canceled=true
