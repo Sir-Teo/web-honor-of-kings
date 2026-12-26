@@ -87,5 +87,22 @@ export function advanceSkill(g){
   // Consume before resolving. Match.cast rechecks range, visibility and
   // the original gesture from the landing position exactly once.
   input.bufferedSkill=null
-  g.cast(u,i,q.aim,portrait,q.selection,q.move)
+  if(g.cast(u,i,q.aim,portrait,q.selection,q.move)&&input.order?.skill===i){
+    // A finger can still be down on Cancel when a queued cast starts
+    // approaching its target. Only this specific order inherits the tap.
+    q.pursuit=input.order
+  }
+}
+
+export function pendingCast(input){
+  return input.bufferedSkill??(input.order?.skill!=null?input.order:null)
+}
+
+export function cancelCastRequest(g,request){
+  if(!request)return false
+  const {input}=g
+  if(input.bufferedSkill===request)input.bufferedSkill=null
+  else if(input.order?.skill!=null&&(input.order===request||input.order===request.pursuit))g.endPursuit()
+  else return false
+  return true
 }

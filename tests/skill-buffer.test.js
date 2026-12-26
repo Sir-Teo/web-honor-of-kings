@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {disable} from '../web/rewards.js'
-import {requestSkill} from '../web/skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest} from '../web/skill-buffer.js'
 
 function setup(id=117){
   const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false})
@@ -314,4 +314,52 @@ test('a buffered Spin cannot turn into a directional Sweep when the return start
   assert.ok(g.canRecast(u,2))
   assert.equal(u.stacks,1)
   assert.ok(!g.fx.some(f=>f.style==='burn'))
+})
+
+test('Cancel clears only the displayed cast, leaving a replacement, movement, route and lock intact',()=>{
+  const {g,u,input,e,step}=setup(166)
+  Object.assign(e,{x:52,y:50,revealed:15})
+  assert.ok(g.lockTarget(e))
+  const lock=input.lock,move=input.move={x:1,y:0}
+  u.stun=.2
+  assert.ok(requestSkill(g,1))
+  const old=pendingCast(input)
+  assert.ok(requestSkill(g,1))
+  const fresh=pendingCast(input)
+  const route=input.order={goal:{x:58,y:50},queue:[]}
+  assert.equal(cancelCastRequest(g,old),false)
+  assert.equal(pendingCast(input),fresh)
+  assert.ok(cancelCastRequest(g,fresh))
+  assert.equal(cancelCastRequest(g,fresh),false)
+  assert.equal(pendingCast(input),null)
+  assert.equal(input.order,route)
+  assert.equal(input.lock,lock)
+  assert.equal(input.move,move)
+  step(10)
+  assert.equal(u.cd[1],0)
+})
+
+test('Cancel follows a delayed cast into its approach but cannot cancel a second approach to the same enemy',()=>{
+  const {g,u,input,e,step}=setup(109)
+  Object.assign(e,{x:35,y:50,revealed:15})
+  u.stun=.1
+  const aim={x:-1,y:0,fraction:1}
+  assert.ok(requestSkill(g,1,aim))
+  const held=pendingCast(input)
+  step(4)
+  const chase=pendingCast(input)
+  assert.equal(chase.target,e)
+  assert.equal(chase.skill,1)
+  assert.ok(cancelCastRequest(g,held))
+  assert.equal(u.route,null)
+  assert.equal(input.order,null)
+  assert.ok(requestSkill(g,1,aim))
+  const fresh=pendingCast(input)
+  assert.equal(fresh.target,e)
+  assert.equal(cancelCastRequest(g,held),false)
+  assert.equal(cancelCastRequest(g,chase),false)
+  assert.equal(pendingCast(input),fresh)
+  assert.ok(cancelCastRequest(g,fresh))
+  step(45)
+  assert.equal(u.cd[1],0)
 })

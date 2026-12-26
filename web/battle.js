@@ -5,7 +5,7 @@ import {matchClock,tickRate,matchSecond,normalBatch} from './match-clock.js'
 import {loadingScreen} from './loading.js'
 import {openingCheer,updateCheer} from './loading-cheer.js'
 import {statusStrip} from './status-ui.js'
-import {requestSkill} from './skill-buffer.js'
+import {requestSkill,pendingCast,cancelCastRequest} from './skill-buffer.js'
 import {needsDew} from './dew.js'
 import {inSight} from './vision.js'
 import {spiritDestination,spiritVisible} from './vision-spirit.js'
@@ -132,7 +132,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ${stickMarkup}
     ${castFilters}
     <div id="skillWheel" aria-hidden="true" hidden><img src="assets/cast-thumb.png" alt="">${wheelSkin('wheelBase')}<b>Cancel</b></div>
-    <div id="cancelCast" aria-label="Cancel" hidden>${wheelSkin('wheelCancel')}</div>
+    <div id="cancelCast" aria-label="Cancel" hidden>${wheelSkin('wheelCancel')}
+      <button id="cancelQueued" aria-keyshortcuts="Escape" hidden>Cancel</button></div>
     <button id="moon" class="utility" hidden data-key="N" aria-keyshortcuts="N" aria-label="Moonguard">${utilityFace()}</button>
     <button id="roam" class="utility" hidden data-key="Y" aria-keyshortcuts="Y">${utilityFace()}</button>
     <div id="dock"><div id="castHint"></div>
@@ -345,7 +346,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   let previewSlot,gesture=null,shownCast=null,liftedMove=null
   let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice
-  let cancelBox
+  let cancelBox,shownQueue=null
+  const cancelButton=$('#cancelQueued')
   // A command can cross the automatic upgrade deadline, either during
   // catch-up on press or while the player holds the skill wheel.
   function skillAction(i){
@@ -414,6 +416,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     castHint(i)
   }
   function startPreview(i){
+    showQueuedCancel(null)
     g.input.previewAt=g.time
     // A drag can reveal Cancel before the next HUD refresh. Retire the
     // old tap target immediately, without touching kill or objective art.
@@ -448,6 +451,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     cancelState=null
     wheel.classList.remove('active','waiting','locked')
     wheel.hidden=true
+    showQueuedCancel(null)
     cancel.hidden=true;cancel.classList.remove('active','waiting')
     releaseControl(cancel)
     if(cancelBox)status.parentElement.style.removeProperty('--aim-room')
@@ -534,7 +538,26 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function cancelPursuit(){
     if(g.input.order?.skill!=null)g.input.order=null
   }
-  const queuedSkill=()=>g.input.bufferedSkill?.i??g.input.order?.skill
+  // The drag target is a button only after a skill has been released.
+  // Keep the displayed request as the tap identity, even across a slow frame.
+  function showQueuedCancel(request){
+    if(request===shownQueue)return
+    shownQueue=request
+    cancelButton.hidden=cancel.hidden=!request
+    if(request){
+      const i=request.i??request.skill
+      cancelButton.setAttribute('aria-label','Cancel queued '+pick.skills[i][0])
+    }
+  }
+  function cancelPending(e,request=pendingCast(g.input)){
+    // Settle all due ticks before canceling. A cast that already fired
+    // cannot be undone, even if the HUD has not painted its cooldown yet.
+    if(request&&beforeAction(e)&&cancelCastRequest(g,request)){
+      showQueuedCancel(null)
+      nextHud=0
+    }
+  }
+  bindCommand(cancelButton,cancelPending,()=>shownQueue)
   function cancelWithRightClick(e){
     if(e.button===2&&learning){
       cancelLearning()
@@ -542,11 +565,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       e.stopPropagation()
       return true
     }
-    if(e.button!==2||aimOwner==null&&queuedSkill()==null)return false
-    settleCharge(e)
-    cancelPursuit()
-    g.input.bufferedSkill=null
-    stopAim()
+    if(e.button!==2||aimOwner==null&&!pendingCast(g.input))return false
+    if(aimOwner==null)cancelPending(e)
+    else{settleCharge(e);stopAim()}
     e.preventDefault()
     e.stopPropagation()
     return true
@@ -1209,7 +1230,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.lockTarget(target===g.lockedTarget()?null:target)
       return
     }
-    g.input.bufferedSkill=null
+    if(pendingCast(g.input)){
+      cancelPending(e)
+      if(!p.hp||g.winner!==null)return
+    }
     const mode=el.dataset.attack||'basic'
     feedback.press(mode)
     if(el.id==='attack'&&settings.preciseAttack!=='off'&&e.pointerType==='touch'){
@@ -1795,7 +1819,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='g'&&common==='teleport'){showDesktop();presses.tap(commonButton);toggleTeleport();return}
     if(k==='escape'&&p.teleport){cancelTeleport(p);return}
     if(k==='escape'&&g.portal.channel?.u===p){cancelPortal(g,p);return}
-    if(k==='escape'&&queuedSkill()!=null){cancelPursuit();g.input.bufferedSkill=null;return}
+    if(k==='escape'&&pendingCast(g.input))return cancelPending(e)
     if(k==='escape'){
       if(aimOwner==null)options()
       else{settleCharge(e);stopAim()}
@@ -1804,6 +1828,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const moving=moveKeys.includes(k)
     if(!p.hp&&(moving||k===' '||k==='z'||k==='c'))return
     if(moving){endSteering();layout(true)}
+    const attackKey=k===' '||settings.advanced&&(k==='z'||k==='c')
+    if(attackKey&&pendingCast(g.input)){
+      cancelPending(e)
+      if(!p.hp||g.winner!==null)return
+    }
     held.add(k)
     if(moving&&joystick==null){
       liftedMove=null
@@ -1817,10 +1846,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       recordAttack(e,e.shiftKey?'hero':'basic')
     }
     if(settings.advanced&&(k==='z'||k==='c'))recordAttack(e,k==='z'?'minion':'tower')
-    if(k===' '||settings.advanced&&(k==='z'||k==='c')){
-      feedback.press(k==='z'?'minion':k==='c'?'tower':'basic')
-      g.input.bufferedSkill=null
-    }
+    if(attackKey)feedback.press(k==='z'?'minion':k==='c'?'tower':'basic')
     if(['1','2','3'].includes(k)&&beforeCommand(e))g.upgrade(p,Number(k)-1)
     if(!e.repeat&&['4','5','6'].includes(k))vanguard.key(Number(k)-4,e)
     if(k==='l'&&settings.portraits&&beforeAction(e))portraits.cycle()
@@ -2268,7 +2294,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(previewing&&!keyboard)updatePreview(gesture)
     const followAim=previewing&&settings.followSkills&&!portraits.target&&(keyboard?!!mouseAim:!!gesture)
     view.positionCamera(elapsed,keyboard?mouseAim:null,followAim,speed?acc:null)
-    const queued=queuedSkill()
+    const request=pendingCast(g.input),queued=request?.i??request?.skill
+    showQueuedCancel(request&&p.hp&&!desktop()&&aimOwner==null&&!dialog.open&&!calls.open&&picker.hidden?request:null)
     updateLocks(queued)
     if(previewing&&keyboard){
       updatePreview(aimCursor(previewSlot))

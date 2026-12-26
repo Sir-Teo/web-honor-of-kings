@@ -888,6 +888,16 @@ dialog:has(.results){width:100vw;height:100dvh;max-height:none;max-width:none;bo
   --clear-hud:calc(2% + var(--enemy-top) + 6px + var(--enemy-size));
   top:max(var(--clear-hud),var(--clear-objective,0px),calc(var(--cancel-y) - var(--cancel-size) / 2))
 }
+#cancelCast:has(#cancelQueued:not([hidden])) .wheelCancel{display:none}
+#cancelQueued:not([hidden]){
+  pointer-events:auto;position:absolute;inset:0;border-radius:50%;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 10%,#943f4a,#331929 86%);color:#fff1df;
+  border:1.5px solid #ffb39f;box-shadow:0 0 0 3px #071527aa,inset 0 0 0 3px #ffb39f21;
+  font:bold clamp(10px,calc(var(--cancel-size) * .21),14px)/1.1 HoK,sans-serif
+}
+#cancelQueued::before{content:'×';font:1.75em/.85 sans-serif;color:#ffcfbd}
+#cancelQueued:active{background:#9e4144}
 #cancelCast.active{box-shadow:0 0 14px #ff7463}
 #cancelCast.waiting,.gestureTarget.waiting{box-shadow:0 0 12px var(--gold);outline:2px solid var(--gold)}
 .wheelSkin{position:absolute;inset:0;pointer-events:none;display:grid;grid-template:1fr 1fr/1fr 1fr}
@@ -3727,6 +3737,7 @@ button.ally::before,.teamPairs button[data-side]::before{
   filter:none;outline:2px solid #ffe496;outline-offset:1px;box-shadow:0 0 12px #ffd985
 }
 .battle #dock .spell[data-queued] img{opacity:.42}
+.battle #dock .spell[data-queued] :is(.skillUpgrade,.skillLabel){display:none}
 .battle #dock .spell[data-queued] span{color:#ffefbf;font-size:clamp(9px,.78em,14px);text-shadow:0 1px 3px #021329}
 .teamPairs i{position:relative;flex:none}
 .teamPairs i img{display:block}

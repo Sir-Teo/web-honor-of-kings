@@ -297,7 +297,7 @@ function guide(g,desktop){
   if(g.player.hero.range<=4)lines.push(['Melee attack','Line up enemies in front of you to hit several with one swing. Clipping a defender under their tower can draw its fire.'])
   lines.push(['Respawn route','Choose Route during the countdown to plan your return. The arrival time includes the wait. Reopen Route and choose Stop to cancel.'])
   lines.push(['Queued skill','A ready skill can wait up to 0.5s for a dash or short disable to end. '+
-    (desktop?'Right-click or press Esc to cancel.':'Tap Attack to cancel or aim a different skill.')])
+    (desktop?'Right-click or press Esc to cancel.':'Tap Cancel to drop the queued skill without attacking or changing direction.')])
   lines.push(desktop?['F3','Inspect active effects. Use ← → to browse and Esc to close. You can also hover over an effect.']:
     ['Active effects','Hold an icon and slide to inspect. Hold › for the next page. Lift to close.'])
   if(desktop)lines.push(['F4','Inspect skills with ← →. Esc closes the panel. Hover over Attack to see your passive.'])
