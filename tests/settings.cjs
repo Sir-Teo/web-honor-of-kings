@@ -23,6 +23,14 @@ async function main(){
             scroll.scrollWidth<=scroll.clientWidth+1
         }),name+' must scroll into view without horizontal overflow')
       }
+      const tabInto=async(name,field)=>{
+        await p.focus(link(name))
+        await p.keyboard.press('Tab')
+        assert.equal(await p.evaluate(()=>document.activeElement.name),field)
+        await verify(name)
+        await p.keyboard.press('Shift+Tab')
+        assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('aria-controls')),'options'+name)
+      }
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const before=await saved()
       await press('#settings')
@@ -40,6 +48,10 @@ async function main(){
         await verify('Layout')
         await p.keyboard.press('End')
         await verify('Audio')
+        await tabInto('Audio','sound')
+        await p.focus('form.settings > [type=button]')
+        await p.keyboard.press('Tab')
+        assert.equal(await p.locator('form.settings > .gold:focus').count(),1)
       }else await press(link('Audio'))
       await p.fill('[name=voiceVolume]','14')
       await p.fill('[name=announcerVolume]','33')
@@ -92,6 +104,7 @@ async function main(){
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(3)')
       await press(link('Skills'))
+      if(!hasTouch)await tabInto('Skills','auto')
       assert.equal(await p.isChecked('[name=aimInset]'),false)
       await press('[name=aimInset]')
       assert.equal((await saved()).aimInset,true)

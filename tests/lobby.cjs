@@ -44,6 +44,24 @@ async function run(){
           return bad
         }),[],w+'×'+h+' lobby fit')
       }
+      // Changing topics collapses the preceding article, moving the new
+      // heading up by several screens on a phone.
+      await press('#guide')
+      for(const topic of [0,1]){
+        const heading=p.locator('.howTo summary').nth(topic)
+        if(touch)await heading.tap()
+        else{
+          await heading.focus()
+          await key('Enter')
+        }
+        await p.waitForFunction(index=>{
+          const topics=document.querySelector('.howTo .topics')
+          const article=topics.querySelectorAll('details')[index]
+          const scroller=topics.getBoundingClientRect(),title=article.querySelector('summary').getBoundingClientRect()
+          return article.open&&title.top>=scroller.top-1&&title.bottom<scroller.bottom
+        },topic)
+      }
+      await press('.howTo button')
       await press('#difficulty [value="Hard"]')
       if(touch)await press('#solo')
       else await key('x')

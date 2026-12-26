@@ -311,6 +311,7 @@ function navigation(panel){
   const groups=[...scroll.children],links=[...panel.querySelectorAll('.settingsIndex button')]
   function mark(i){
     links.forEach((link,j)=>{
+      link.tabIndex=i===j?0:-1
       if(i===j)link.setAttribute('aria-current','location')
       else link.removeAttribute('aria-current')
     })
@@ -318,11 +319,28 @@ function navigation(panel){
   mark(0)
   scroll.onscroll=()=>mark(groups.findLastIndex(group=>group.offsetTop<=scroll.scrollTop+2))
   links.forEach((link,i)=>{
+    // All sections share one scroller. Tab should enter the chosen section
+    // instead of returning to the first control at the top of the document.
+    const first=()=>groups[i].querySelector(':is(button,input,select):enabled:not([hidden])')
+    groups[i].addEventListener('keydown',e=>{
+      if(e.key==='Tab'&&e.shiftKey&&link.hasAttribute('aria-current')&&e.target===first()){
+        e.preventDefault()
+        link.focus()
+      }
+    })
     link.onclick=()=>{
       scroll.scrollTop=groups[i].offsetTop
       mark(i)
     }
     link.onkeydown=e=>{
+      if(e.key==='Tab'&&!e.shiftKey){
+        const field=first()
+        if(field){
+          e.preventDefault()
+          field.focus()
+        }
+        return
+      }
       const j={ArrowUp:i-1,ArrowLeft:i-1,ArrowDown:i+1,ArrowRight:i+1,Home:0,End:links.length-1}[e.key]
       if(j===undefined)return
       e.preventDefault()

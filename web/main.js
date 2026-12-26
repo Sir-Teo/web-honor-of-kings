@@ -53,6 +53,11 @@ function help(){
         <p>Open Enemy cast with 8 to practice a dodge or block. Choose a skill with 1–3, Frigid Charge with 4 or Winter with 5. Press Enter to start. The enemy casts after one game second. Select Then attack to add one basic attack. Choose Repeat to try again every six seconds.</p>
       </details>
     </div></section>`
+  // Collapsing a long previous article can leave the new one scrolled
+  // several screens past its heading.
+  dialog.querySelector('.topics').addEventListener('toggle',e=>{
+    if(e.target.open)e.target.scrollIntoView({block:'start'})
+  },true)
   const guide=dialog.querySelector('[name=battleGuide]')
   guide.checked=settings.battleGuide
   guide.onchange=()=>{

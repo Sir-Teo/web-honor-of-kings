@@ -509,6 +509,8 @@ dialog[open]{inset:var(--safe-insets);max-width:var(--safe-width)}
 #solo{inset:0 auto 0 0;width:38.39%;background-image:url(assets/lobby-caption.png),url(assets/lobby-feature.png)}
 #solo span{position:absolute;left:2%;bottom:7%;width:81%;font-size:1.13em;font-weight:bold;text-shadow:0 1px 3px #071227,0 1px 6px #021834}
 #play{top:1.11%;bottom:1.11%;right:0;width:66.35%;background-image:url(assets/lobby-start.png);clip-path:polygon(10% 0,100% 0,100% 100%,0 100%)}
+/* The angled start button clips the normal outer focus outline. */
+#play:focus-visible::after{content:"";position:absolute;inset:5% 7%;transform:skewX(-17deg);border:2px solid #102a47;box-shadow:0 0 0 1px white;pointer-events:none}
 #play small{position:absolute;top:5%;left:6%;width:94%;font-size:.91em;font-weight:bold;color:white;text-shadow:0 1px 3px #583906}
 #play img,#play i{position:absolute;object-fit:fill;pointer-events:none}
 #play img{width:56.43%;height:50%;left:22.14%;top:35.23%}

@@ -15,7 +15,7 @@ export function lobbySettings(dialog,pick,effects){
     <label>5v5 match confirmation<input type="checkbox" name="matchConfirm"></label>
     <small class="chaseHelp">Confirm within 30 seconds before Hero Selection or Draft.</small>
     `,pick)}
-    <button class="gold">Save</button> <button type="button">Cancel</button>
+    <button type="button">Cancel</button> <button class="gold">Save</button>
   </form>`
   const form=dialog.querySelector('form')
   const fields=fillPreferences(form,settings)
