@@ -65,6 +65,7 @@ import {barTapMs,healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
 import {commonSkills,canUseCommon,flashLanding,disruptHint} from './common.js'
+import {smitePress,smiteExpired} from './smite-aim.js'
 import {sound,primeSound,configureAudio,unlock,stopSounds} from './audio.js'
 import {samples,clips} from './sound-clips.js'
 import {quickBuy,openingOfferIcons} from './quick-buy.js'
@@ -351,7 +352,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       }
     }else if(owner==null&&g.tapPortrait(target))feedback.press('basic')
   }
-  let previewSlot,gesture=null,shownCast=null,liftedMove=null
+  let previewSlot,gesture=null,shownCast=null,liftedMove=null,smiteTap=null
   let adjustWheel,castTouch,castDragged,castGuard,cancelState,learning,lockNotice
   let cancelBox,shownQueue=null
   const cancelButton=$('#cancelQueued')
@@ -397,7 +398,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
         mouseAim[0]===shownCast.mouse[0]&&mouseAim[1]===shownCast.mouse[1]:aim===shownCast.gesture)
   }
   const presses=skillFeedback(signal)
-  function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move){
+  function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move,tap=smiteTap){
     if(target&&(target===portraits.target&&portraits.expired||!g.portraitVisible(target))){
       g.notice('Target unavailable')
       return
@@ -410,9 +411,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       cancelPursuit()
       g.input.bufferedSkill=g.input.bufferedAttack=null
       if(!aim&&common==='flash'&&settings.flashAim==='move'&&(move.x||move.y))aim=move
-      if(common==='smite'&&same){
-        if(shownCast.target.life!==shownCast.life)return g.notice('Target unavailable')
-        target=shownCast.target
+      if(common==='smite'&&!target){
+        const mark=aim?(same?shownCast:null):tap
+        if(smiteExpired(g,mark))return g.notice('Target unavailable')
+        target=mark?.target
       }
       g.useCommon(p,target&&common==='smite'?{smiteUnit:target}:aim)
     }else{
@@ -426,7 +428,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     casts[i].classList.add('aiming')
     castHint(i)
   }
-  function startPreview(i){
+  function startPreview(i,tap){
     showQueuedCancel(null)
     g.input.previewAt=g.time
     // A drag can reveal Cancel before the next HUD refresh. Retire the
@@ -437,6 +439,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     g.input.bufferedSkill=g.input.bufferedAttack=null
     cancelPursuit()
     previewSlot=i
+    smiteTap=tap
     $('#keys').classList.add('casting')
     if(chargedSkill(pick.id,i))beginCharge(g,p)
     if(pick.id===110&&i===2&&p.volley){
@@ -450,7 +453,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     $('#keys').classList.remove('casting')
     p.chargingAt=null
     if(typeof aimOwner==='string')root.querySelector('.aiming')?.classList.remove('aiming')
-    shownCast=gesture=adjustWheel=liftedMove=null
+    smiteTap=shownCast=gesture=adjustWheel=liftedMove=null
     g.input.dashPath=null
     g.input.collision=null
     g.input.castTarget=g.input.skillIndicator=null
@@ -1421,6 +1424,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     let start,radius,edge,lastX,lastY,thumb
     b.onpointerdown=e=>{
       const action=skillAction(i)
+      const tap=i===3&&common==='smite'?smitePress(g):null
       if(e.button!==0||!beforeAction(e)||action!=='cast'&&p.ranks[i])return
       if(aimOwner==='click'){
         const same=i===previewSlot
@@ -1454,7 +1458,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       castDragged=false
       radius=wheelRadius(settings,pick.id,b.clientWidth,castTouch)
       adjustWheel=castTouch&&i<3&&minimapWheel(pick,i,settings.minimapAim)
-      startPreview(i)
+      startPreview(i,tap)
       if(castTouch&&settings.holdSkillInfo&&!chargedSkill(pick.id,i)&&!g.canRecast(p,i))tip.hold(i,e.timeStamp)
     }
     function aimSample(e){
@@ -1903,6 +1907,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const i=hotkeys.indexOf(k)
     if(i<0||!p.hp)return
     const action=skillAction(i)
+    const tap=i===3&&common==='smite'?smitePress(g):null
     if(!beforeAction(e))return
     showDesktop()
     if(aimOwner==='click'){
@@ -1920,11 +1925,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // Ying needs the full key hold to determine her dash range.
     if(casting(i)==='press'&&!e.shiftKey){
       presses.tap(casts[i])
-      releaseSkill(i,aim,portrait)
+      releaseSkill(i,aim,portrait,undefined,tap)
       return
     }
     portraits.select(portrait)
-    startPreview(i)
+    startPreview(i,tap)
     g.input.preview=i===3&&common==='flash'?g.flashAim(p,aim):aim||p.face
     desktopAim(i,casting(i)==='click'&&desktop()&&!e.shiftKey?'click':k)
   },{signal})
@@ -2190,6 +2195,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(precision.active)owner=precision.sample(wallDeadline)||owner
       g.input.move=movement.sample(deadline,move)
       g.tick(1/tickRate)
+      if(aimOwner!=null&&previewSlot===3&&common==='smite'){
+        smiteExpired(g,smiteTap)
+        smiteExpired(g,shownCast)
+      }
       if(owner&&g.input.bufferedAttack)owner.buffer=g.input.bufferedAttack
       if(precision.active)precision.afterStep()
       if(p.chargingAt!=null&&aimOwner!=null)tickCharge(wallDeadline)
@@ -2245,6 +2254,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.preview={...p.face,smiteUnit:dragTarget}
       g.input.castError=portraits.expired||!g.portraitVisible(dragTarget)?'Target unavailable':
         Math.hypot(p.x-dragTarget.x,p.y-dragTarget.y)>spell.radius?'Out of range':null
+    }else if(previewSlot===3&&common==='smite'){
+      // Preserve a lock that entered cast range during a stationary hold.
+      if(!raw&&!smiteTap)smiteTap=smitePress(g)
+      const mark=raw?(sameCast(previewSlot,raw,null)?shownCast:null):smiteTap
+      g.input.preview=raw||p.face
+      g.input.castError=smiteExpired(g,mark)?'Target unavailable':null
     }else if(previewSlot===3||g.input.shape===burst){
       g.input.castError=null
       g.input.preview=previewSlot===3&&common==='flash'?g.flashAim(p,raw):raw||p.face
@@ -2392,7 +2407,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,smiteIdle,finish:finisherGuide,shotHint,pursuit:walkPlan,flashGuide}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
     describeApproach(walkPlan)
     if(flashGuide){
       const hint=flashGuide.labels.join(' · ')
@@ -2407,10 +2422,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       describeControl(commonButton)
     }
     allies.preview(healingAim)
-    // Reuse the visible ring and damage readout. Unaimed taps and blind
-    // casts have no marked unit and still use live Smite priorities.
+    // Keep a lost ring unavailable until the player changes their aim.
+    // Unlocked taps and unmarked blind casts retain live priorities.
     if(previewing&&previewSlot===3&&common==='smite'){
-      shownCast=smiteAim&&!g.input.autoAim&&!portraits.target?markedCast(smiteAim.target):null
+      if(g.input.autoAim||portraits.target||g.input.cancel)shownCast=null
+      else if(smiteAim)shownCast=markedCast(smiteAim.target)
+      // A stun can hide the ring while its original target is valid.
+      // Keep watching that unit until control returns or the aim moves.
+      else if(!g.input.castError&&(canUseCommon(g,p)||!sameCast(previewSlot,g.input.preview,null)))shownCast=null
     }
     updateWarning(acc)
     if(recapOpen()){
@@ -2432,7 +2451,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     shownHits=p.hits
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
-    const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,aimOwner!=null&&previewSlot===3?smiteAim:undefined,acc,finisherGuide)
+    const smiteHint=aimOwner!=null&&previewSlot===3?smiteAim:smiteIdle??undefined
+    const {canFly,recallChanged,effectsChanged,aid,aidChanged}=updateUtilities(mouse,bindings,smiteHint,acc,finisherGuide)
     // Keep the portrait and effect strip in step with the field even
     // when a pulse, break or range warning falls between HUD refreshes.
     const tether=linkPartner(g,p),linkCount=tether?.link.left??0,stretch=!!tether?.warning
@@ -2458,7 +2478,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const heldSkill=aimOwner!=null&&!g.input.cancel?skills[previewSlot]:null
     const itemHint=g.input.inspectRoam&&aid?.item&&
       (aid.target===p?aid.reason:aid.reason+' · '+aid.target.hero.name)
-    const aimForecast=shotHint||itemHint||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
+    const smiteError=previewing&&!keyboard&&previewSlot===3&&common==='smite'&&!g.input.cancel&&g.input.castError
+    const aimForecast=shotHint||itemHint||smiteError||(heldSkill?.dataset.block?heldSkill.dataset.aidHint:undefined)
     const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint
     lastShotHint=aimForecast
     refreshShop(refresh)

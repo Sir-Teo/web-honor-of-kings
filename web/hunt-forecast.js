@@ -1,19 +1,23 @@
-import {huntPower} from './hunting.js'
+import {huntPower,huntTick,startHunt} from './hunting.js'
+import {burnTick,crimsonHit} from './crimson.js'
+import {homingWait} from './projectiles.js'
+import {inSight} from './vision.js'
 import {bossMultiplier} from './river-rewards.js'
 import {phaseOf} from './river-clock.js'
 import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {frozenBonus,smiteThreshold} from './common.js'
-import {advanceTime,impactTime,tenthsLeft} from './match-clock.js'
+import {advanceTime,impactTime,tenthsLeft,tickRate} from './match-clock.js'
 import {leashRemaining} from './jungle.js'
 import {dist} from './kits.js'
 
-function damage(g,u,v,h,at,hp){
-  if(!h.magic&&v.immune>at)return 0
-  const raw=huntPower(u,v,h)*bossMultiplier(u,v,at)
+function damage(g,u,v,power,at,hp,magic,pure,secondary){
+  if(!magic&&!pure&&v.immune>at)return 0
+  const raw=power*bossMultiplier(u,v,at)
+  if(pure)return raw+frozenBonus(u,v,at)
   const scene={time:at,paths:g.paths}
   const hit=adjustedDamage(scene,u,v,raw,hp)+frozenBonus(u,v,at)
-  return hit*defenseMultiplier(u,v,at,h.magic,true)
+  return hit*defenseMultiplier(u,v,at,magic,secondary)
 }
 
 // Heroes act before the camp update. An already due Hunter tick will
@@ -22,40 +26,90 @@ export function hunterFinishes(g,u,v){
   const h=v.hunters?.get(u)
   if(!h||h.life!==v.life||!h.left||u.retired||!v.hp||v.returning||v.boss||v.sideObjective||
      h.next>g.time+.5+1e-8||g.damageBlocked(v,!h.magic)||g.concealed(v,u.team)||leashRemaining(v)<1)return false
-  if(damage(g,u,v,h,Math.max(g.time,h.next),v.hp)<v.hp)return false
+  const due=h.next<=g.time+1e-8?g.time:impactTime(g.time,h.next-g.time)
+  if(damage(g,u,v,huntPower(u,v,h),due,v.hp,h.magic,false,true)<v.hp)return false
+  // An opposing mark still contests this visible camp after its owner
+  // leaves. Only check the mark's timing, never the opponent's build.
+  for(const [owner,rival] of v.hunters){
+    if(owner.team!==u.team&&!owner.retired&&rival.life===v.life&&rival.left&&rival.next<=due+1e-8)return false
+  }
   return !g.heroes.some(e=>e.team!==u.team&&e.hp&&dist(e,v)<=12&&!g.concealed(e,u.team))
 }
 
-// A held aim projects only already applied allied Hunter effects. Resolve
-// simultaneous ticks in insertion order and re-evaluate both the caster's
-// Primal Bond and the hunters' damage modifiers at each future contact.
+// A released homing basic is independent of its caster. Only time it
+// against a stationary target, without guessing a chase or a Falcon dodge.
+function incoming(g,u,v){
+  const shots=[]
+  if(!g.shots.length||v.moving)return shots
+  if(!v.boss&&v!==g.sprite&&v.aggro&&
+     (v===g.falcon||g.concealed(v.aggro,u.team)||dist(v,v.aggro)>v.range))return shots
+  for(const s of g.shots){
+    if(s.v!==v||s.done||s.life!==v.life||s.launch||s.handX==null||s.yuBolt||!(s.speed>0))continue
+    const a=s.u
+    if(!a.hero||a.team!==u.team||a.retired||!inSight(g,s,u.team,u))continue
+    const at=impactTime(g.time,homingWait(s,g.time))
+    if(s.expires<at-1e-8)continue
+    // A shared equipment roll can be spent on another target first.
+    if(!s.secondary&&(s.roll&&!s.roll.used||a.fury>at))continue
+    shots.push({at,s})
+  }
+  return shots.sort((a,b)=>a.at-b.at)
+}
+
+// Match.tick resolves released shots, Hunter pulses, then Crimson burns.
+// Copy just the timers a contact can refresh. All damage and visibility
+// decisions still use the real actors, without consuming any live effects.
 function opening(g,u,v,lethal){
   const t=g.time
   const end=v===g.sprite?600:v.boss&&!v.training?phaseOf(v).until??Infinity:Infinity
   if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
   if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
-  const ticks=[]
+  const shots=incoming(g,u,v)
+  let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
+  if(!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
+  const allied=a=>a.team===u.team&&!a.retired
+  const target={hp:v.hp,max:v.max,life:v.life,buff:v.buff,indomitable:v.indomitable,hunters:new Map()}
   if(v.hunters)for(const [owner,h] of v.hunters){
-    if(owner.team!==u.team||owner.retired||h.life!==v.life)continue
-    for(let i=0;i<h.left;i++){
-      const at=impactTime(t,h.next+i*.5-t)
-      if(at>horizon||at>=end)break
-      ticks.push({at,owner,h})
+    if(allied(owner)&&h.life===v.life&&h.left)target.hunters.set(owner,{...h})
+  }
+  if(v.burn?.left&&allied(v.burn.owner))target.burn={...v.burn}
+  const scene={time:t,hurt(owner,_,power,magic,pure,secondary){
+    if(target.hp<=0)return
+    target.hp=Math.max(0,target.hp-damage(g,owner,v,power,scene.time,target.hp,magic,pure,secondary))
+  }}
+  for(;;){
+    let next=Math.min(shots[0]?.at??Infinity,target.burn?.next??Infinity,bond)
+    if(target.hunters)for(const h of target.hunters.values())next=Math.min(next,h.next)
+    if(next>horizon+1e-8)return
+    const at=scene.time=impactTime(t,next-t)
+    if(at>=end||at>horizon)return
+    // Unlike periodic effects, bossMultiplier compares its deadline strictly.
+    if(bond<=at)bond=Infinity
+    else if(bond<=at+1e-8)bond=advanceTime(at,1/tickRate)
+    const threshold=smiteThreshold(u,v,at)
+    let reason=target.hp<=threshold?'Bond ends':undefined
+    while(shots[0]?.at<=at+1e-8){
+      const {s}=shots.shift(),before=target.hp
+      if(s.thunder&&s.enhanced)scene.hurt(s.u,target,s.bonus,true,false,true)
+      if(s.arrows){
+        for(const [i,a] of s.arrows.entries())scene.hurt(s.u,target,a.damage,false,false,s.secondary||i>0)
+      }else scene.hurt(s.u,target,s.damage,!!s.ice,false,s.secondary)
+      if(target.hp<=0)return {at,reason:'Shot KO'}
+      if(!s.secondary&&target.hp<before){
+        if(s.u.jungle)startHunt(scene,s.u,target)
+        crimsonHit(s.u,target,at)
+      }
+      if(target.hp<=threshold)reason??='Shot → Smite'
     }
-  }
-  if(!lethal&&v.boss&&u.primalUntil>t&&u.primalUntil<=horizon){
-    const at=impactTime(t,u.primalUntil-t)
-    if(at<end)ticks.push({at})
-  }
-  let hp=v.hp
-  ticks.sort((a,b)=>a.at-b.at)
-  for(const [i,{at,owner,h}] of ticks.entries()){
-    if(h)hp-=damage(g,owner,v,h,at,hp)
-    if(hp<=0)return {at,reason:'Hunter KO'}
-    // A release cannot split two pulses on the same simulation tick.
-    if(!lethal&&ticks[i+1]?.at!==at&&hp<=smiteThreshold(u,v,at))
-      return {at,reason:h?'Hunter → Smite':'Bond ends'}
+    if(target.hunters)huntTick(scene,target)
+    if(target.hp<=0)return {at,reason:'Hunter KO'}
+    if(target.hp<=threshold)reason??='Hunter → Smite'
+    if(target.burn)burnTick(scene,target)
+    if(target.hp<=0)return {at,reason:'Crimson KO'}
+    if(target.hp<=threshold)reason??='Crimson → Smite'
+    // A release cannot split contacts on the same simulation tick.
+    if(!lethal&&reason)return {at,reason}
   }
 }
 

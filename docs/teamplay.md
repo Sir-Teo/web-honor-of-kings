@@ -159,7 +159,9 @@ If the team sees [Moonguard](equipment.md) activate and keeps vision, allied bot
 
 Against Consort Yu’s Protecting Winds, bots hold physical attacks while magic and true damage can still connect. A marksman can back up within range while waiting. River helpers keep hitting the boss if they have no way to hurt the defender. Luban No.7 can still finish a distant Yu with Shark Cannon if the magic damage from her missing HP can get through her shields and kill her.
 
-When clearing an ordinary camp, bots save Smite if their next Hunter tick will finish the monster within half a second. They take the immediate finish if they see a nearby enemy or the camp is close to resetting. Direct golem orders, river bosses and side objectives still take priority.
+Bots can use Smite on their assigned golem while winding up a shot if the skill allows it. A new team order supersedes the old camp assignment. Bots still prioritize river bosses and side objectives.
+
+At an ordinary camp or a golem you called, bots save Smite if their next Hunter tick will finish the monster within half a second. They take the immediate finish if they see a nearby enemy, the camp is close to resetting or an enemy Hunter tick could land first or on the same tick.
 
 Bots save Smite for visible fights near river bosses, the Fire Falcon and the Teleportation Sprite. An assigned bot also saves it while assembling before a spawn. This takes priority over finishing a camp or enemy hero. With Hunting Knife and no objective to secure, a bot can steal movement speed from a nearby pursuer during retreat or catch an enemy outside basic attack range. The chase requires recent hero combat, at least 40% health on the bot and at most 40% health on the target. These thresholds are browser AI choices.
 

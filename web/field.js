@@ -169,6 +169,7 @@ import {spearBadges} from './spear-will.js'
 import {castTimer} from './charge-timer.js'
 import {monsterSmite} from './objective-smite.js'
 import {smiteWindow} from './hunt-forecast.js'
+import {idleSmiteWindow} from './smite-aim.js'
 import {unitBar,placeUnitBars,fitBossBar,towerLabelHeight} from './unit-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
@@ -2426,6 +2427,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const smiteAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='smite'&&
       game.input.shape===shape(player.hero,3,'smite')?smitePreview(game,player,game.input.autoAim?null:aim):null
     if(smiteAim?.target.buff)smiteAim.window=smiteWindow(game,smiteAim)
+    const smiteIdle=!aim&&ending==null&&player.common==='smite'?smitePreview(game,player):null
+    if(smiteIdle)smiteIdle.window=idleSmiteWindow(game,smiteIdle)
     const executeAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='execute'&&
       spec===shape(player.hero,3,'execute')?executeTargets(game):null
     const purifyAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='cleanse'&&
@@ -3265,6 +3268,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }else if(lastHit?.unit&&!game.input.aiming&&!game.input.preview&&sight.sees(lastHit.unit)){
       groundLabel(lastHit.unit,'Last hit · '+lastHit.gold+'g',hints.risk?.minion?'#ffb18a':'#96faff',s*1.1)
     }
+    if(smiteIdle?.window){
+      const {target,window:{text,color}}=smiteIdle
+      groundLabel(target,text,color,2*s)
+    }
     if(campHint)groundLabel(campHint.point,campHint.text,campHint.color,1.45*s*aspect+14)
     if(dewTip){
       const area=drawDewPreview(hud,game,dewTip,w,h,occupied.concat(barControls))
@@ -3684,7 +3691,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
-    return {healing,healingAim,smiteAim,finish,pursuit,flashGuide:flashPoint&&landingPlan,
+    return {healing,healingAim,smiteAim,smiteIdle,finish,pursuit,flashGuide:flashPoint&&landingPlan,
       shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
   }
   function dewIcon(y){

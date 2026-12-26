@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
-import {heroes} from '../web/heroes.js'
+import {heroes,swapBotLanes} from '../web/heroes.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {open} from '../web/nav.js'
+import {activeCall,sendSignal} from '../web/signals.js'
 
 function fight(common){
   const g=new Match(heroes[0])
@@ -175,6 +176,72 @@ function auraFight(equipped=true){
   enemy.hp=enemy.max
   return state
 }
+
+function azureFight(){
+  const pool=swapBotLanes(heroes[0],heroes,0,'Farm Lane','Jungle')
+  const g=new Match(heroes[0],{},null,pool),b=g.camps[0]
+  const [u,enemy]=g.heroes.filter(h=>h.hero.lane==='Jungle')
+  g.time=260
+  g.wave=Infinity
+  g.golem(b,0)
+  const bot=g.bot.bind(g)
+  g.bot=(h,dt)=>{if(h===u)bot(h,dt)}
+  for(const h of [u,enemy]){
+    Object.assign(h,b.spawn,{gold:1000,nextShop:Infinity})
+    assert.ok(purchase(h,indexOf(1511)))
+  }
+  Object.assign(u,{camp:b,ranks:[1,1,1],level:4,spawnedAt:0})
+  return {g,b,u,enemy}
+}
+
+test('a jungler can secure its current golem during a shot windup before a rival Hunter pulse',()=>{
+  for(const mode of ['ready','silenced','range','unassigned','rally','reserve']){
+    const {g,b,u,enemy}=azureFight()
+    g.hurt(enemy,b,1)
+    b.hp=10
+    g.time+=14/30
+    if(mode==='unassigned')u.camp=null
+    if(mode==='range')u.x=b.x-7.1
+    if(mode==='rally'){
+      const boss=g.bosses[0]
+      boss.hp=boss.max
+      assert.ok(sendSignal(g,'objective',boss)&&activeCall(g,u))
+    }
+    if(mode==='reserve'){
+      const boss=g.bosses[0]
+      boss.hp=boss.max-1
+      Object.assign(u,{x:30,y:41})
+      assert.ok(dist(u,b)<=7&&!g.concealed(boss,u.team))
+    }
+    assert.ok(g.cast(u,2,{x:1,y:0,distance:12}))
+    const release=u.shotReady
+    if(mode==='silenced')u.silence=g.time+1
+    g.tick(1/30)
+    if(mode==='ready')assert.ok(release>g.time&&u.shotReady===release)
+    assert.equal(b.hp,0,mode)
+    assert.equal(u.commonReady>g.time,mode==='ready',mode)
+    assert.equal(u.azure>g.time,mode==='ready',mode)
+    assert.equal(enemy.azure>g.time,mode!=='ready',mode)
+  }
+})
+
+test('a called golem saves Smite for a certain Hunter finish unless a rival can claim it',()=>{
+  for(const mode of ['solo','nearby','pending','expired']){
+    const {g,b,u,enemy}=azureFight()
+    if(mode==='pending'||mode==='expired'){
+      g.hurt(enemy,b,1)
+      if(mode==='expired')b.hunters.get(enemy).left=0
+    }
+    g.hurt(u,b,1)
+    if(mode!=='nearby')Object.assign(enemy,enemy.spawn)
+    b.hp=10
+    g.time+=14/30
+    assert.ok(sendSignal(g,'objective',b)&&activeCall(g,u))
+    g.tick(1/30)
+    assert.ok(b.hp===0&&u.azure>g.time,mode)
+    assert.equal(u.commonReady>g.time,mode==='nearby'||mode==='pending',mode)
+  }
+})
 
 test('retreating bots steal movement speed from the nearest visible pursuer and keep moving',()=>{
   const {g,u,enemy,act}=auraFight()

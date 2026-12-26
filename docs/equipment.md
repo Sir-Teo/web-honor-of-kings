@@ -188,13 +188,19 @@ When a camp is chasing you, an amber boundary and **Near reset** appear within o
 
 Smite Aura uses the same [hero hit preview](#execute-timing) as Execute for its selected hero. Both spells ignore magic-only shields.
 
-If you lock a visible boss, golem, Fire Falcon or Teleportation Sprite within Smite range, tapping Smite prioritizes that monster over closer targets. The preview follows the same choice. Drag to aim elsewhere. If the locked monster is outside Smite range or protected, the usual tap priority applies.
+If you lock a visible boss, golem, Fire Falcon or Teleportation Sprite within Smite range, tapping Smite prioritizes that monster over closer targets. The preview follows the same choice. If the locked monster is outside Smite range or protected when you start, the usual tap priority applies.
 
-The ready Smite button shows damage against the visible target a tap would hit. While aiming, a dash replaces the damage number if the targeting ring disappears. The number returns when you aim at a valid target. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. A final swipe changes your aim, and sliding back to the center restores tap targeting. If the marked unit dies, disappears from sight, becomes protected or moves out of range, Smite stays ready. Smite skips minions protected by Teleport.
+The ready Smite button shows damage against the visible target a tap would hit. Drag or hold G and aim to preview a different target. Release to hit the last unit marked by the ring. Sliding back to the center restores tap targeting. Smite skips minions protected by Teleport.
+
+If your locked or marked target dies, disappears from sight, becomes protected or leaves range during a hold, the button shows a dash and **Target unavailable**. Releasing saves the cooldown, even if the target returns before you lift. Aim again to choose another target. An ordinary tap without a lock still follows live priorities.
 
 Hold Smite over a visible monster to see how much more HP it needs to lose. The highlighted bar segment shows the damage a release would do now. **Smite now** means the current hit can finish it. **Monster Health → Hide** hides the numeric gap.
 
-**Hunter → Smite** counts down until allied Hunter damage is expected to put the target in range. **Hunter KO** means Hunter alone could finish it. **Bond ends** marks a lethal opening when Primal Bond expires. These estimates look up to two seconds ahead, assume current positions and exclude future attacks and enemy burns. A countdown never casts the spell for you.
+With **Last-hit, tower, camp and sharing hints** on, a finish or countdown can appear before you press Smite. It follows the one visible major monster a tap would hit. Hold Smite for the full preview even with hints off.
+
+**Hunter → Smite**, **Crimson → Smite** and **Shot → Smite** count down to the first hit expected to bring the target within finishing range. **KO** means the indicated damage could finish the monster without Smite. **Bond ends** marks a lethal opening when Primal Bond expires. Hits on the same tick resolve together before you can cast.
+
+These estimates look up to two seconds ahead. They include active allied Hunter and Crimson damage and visible allied basic shots already flying toward a stationary target. Movement can change the forecast. It leaves out enemy attacks, swings still winding up and shots with uncertain equipment effects. You decide when to cast.
 
 Primal Bond and frozen-target bonus damage affect the number. A gold outline means the current target is within lethal range. The HUD uses the APK’s monster escape badge and separate health strips for camps, golems and river bosses.
 

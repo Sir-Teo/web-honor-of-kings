@@ -72,15 +72,30 @@ async function check(browser,width,height,canvas){
     const button=page.locator('#common')
     const {down,up}=await gesture(page,button,touch)
     async function cue(text,shade=true){
-      await page.waitForFunction(({text,shade})=>labels.length===1&&labels[0].text===text&&shading.length===Number(shade),{text,shade})
+      await page.waitForFunction(({text,shade})=>labels.length===1&&labels[0].text===text&&
+        (shade===null||shading.length===Number(shade)),{text,shade})
       const {x,y,w}=await page.evaluate(()=>labels[0])
       assert.ok(x>w/2&&x<width-w/2&&y>9&&y<height-9)
       assert.ok((await button.getAttribute('aria-description')).includes(text))
     }
+    const noCue=()=>page.waitForFunction(()=>!labels.length&&!document.querySelector('#common').dataset.smiteHint)
+    // Idle cues advertise a finish or a timed opening. Damage shading
+    // and a plain HP gap are only checked once the button is held.
+    await page.evaluate(()=>v.hp=1600)
+    await cue('Smite now',null)
+    await page.evaluate(()=>g.settings.lastHitHints=false)
+    await noCue()
+    assert.doesNotMatch(await button.getAttribute('aria-description'),/Smite now/)
+    await page.evaluate(()=>{g.settings.lastHitHints=true;v.hp=1700;hunt()})
+    await cue('Hunter → Smite · 1.0s',null)
+    if(process.env.CAPTURE)await page.screenshot({path:'.work/smite-ready-'+width+'.png'})
+    await page.evaluate(()=>{v.hunters=null;v.hp=1900.1})
+    await noCue()
+    assert.doesNotMatch(await button.getAttribute('aria-description'),/Hunter → Smite|HP to Smite/)
     await down()
     await cue('301 HP to Smite')
     await page.evaluate(()=>g.settings.monsterHealth='hide')
-    await page.waitForFunction(()=>!labels.length&&!document.querySelector('#common').dataset.smiteHint)
+    await noCue()
     await page.evaluate(()=>{g.settings.monsterHealth='display';v.hp=1700;hunt()})
     await cue('Hunter → Smite · 1.0s')
     if(process.env.CAPTURE)await page.screenshot({path:'.work/hunt-'+width+'.jpg'})

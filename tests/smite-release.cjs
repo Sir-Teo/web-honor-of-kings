@@ -18,6 +18,7 @@ async function check(browser,width,height){
         ${require('./virtual-input.cjs')}
         window.game=g
         window.draw=()=>frame(last)
+        window.skip=()=>frame(last+2100/tickRate)
         g.settings.holdSkillInfo=false
         g.time=180
         window.hero=g.heroes[5]
@@ -64,9 +65,10 @@ async function check(browser,width,height){
     return hit
   }),'tap follows the locked objective instead of the nearest camp')
   // Hold the simulation clock between the last painted target and the input event.
-  const cases=['cross','loss','life','range','immune','refresh','turn','hero','hidden']
+  const cases=['cross','loss','life','range','immune','refresh','turn','hero','hidden',
+    'lostMark','recoverMark','immuneMark','newAim']
   if(touch)cases.push('center','flick','cancel')
-  cases.push('sold')
+  cases.push('transientMark','stunMark','silenceMark','resume','sold')
   for(const change of cases){
     await page.evaluate(()=>reset())
     const b=await page.locator('#common').boundingBox()
@@ -95,26 +97,58 @@ async function check(browser,width,height){
       if(change==='range')boss.x=40
       if(change==='immune')boss.invulnerable=200
       if(change==='hidden')Object.assign(hero,{revealed:0,hiddenUntil:200})
+      if(['stunMark','silenceMark','resume'].includes(change)){
+        // The last visible ring must survive the disabled button.
+        const effect=change==='silenceMark'?'silence':'stun'
+        game.player[effect]=game.time+1
+        draw()
+        if(detail())throw Error('Unexpected cast during '+effect)
+        if(change!=='resume')boss.x=40
+        game.player[effect]=0
+        draw()
+      }else if(change==='transientMark'){
+        // The target is valid in both displayed frames. It left
+        // range on the first of the two ticks in between.
+        const tick=game.tick
+        let steps=0
+        game.tick=()=>boss.x=++steps===1?40:45
+        skip()
+        game.tick=tick
+        if(steps!==2)throw Error('Expected two catch-up ticks, got '+steps)
+      }else if(change.endsWith('Mark')||change==='newAim'){
+        if(change==='immuneMark')boss.invulnerable=200
+        else boss.hp=0
+        draw()
+        if(change==='recoverMark'){boss.hp=5000;draw()}
+      }
+      if(change.endsWith('Mark')||change==='newAim'){
+        const button=document.querySelector('#common')
+        return [first,detail()??null,game.input.castError,button.dataset.smiteHint,button.firstChild.textContent]
+      }
       return [first,detail()]
     },change)
     const heroDamage=/^200 damage · /,bossDamage=/^640 damage$/
     assert.match(preview[0],aimedHero?heroDamage:bossDamage,change)
-    assert.match(preview[1],aimedHero||change==='refresh'?heroDamage:bossDamage,change)
+    if(change.endsWith('Mark')||change==='newAim')
+      assert.deepEqual(preview.slice(1),[null,'Target unavailable','Target unavailable','—'],change)
+    else assert.match(preview[1],aimedHero||change==='refresh'?heroDamage:bossDamage,change)
     if(change==='sold')await page.evaluate(async()=>{
       const {sell}=await import('./equipment.js')
       if(!sell(game.player,0)||game.player.jungle)throw Error('Expected to lose Smite Aura')
     })
+    const turn=change==='turn'||change==='newAim'
     if(touch){
-      if(change==='turn'||change==='center')await send('touchMove',change==='turn'?right:down)
+      if(turn||change==='center')await send('touchMove',turn?right:down)
       await send(change==='cancel'?'touchCancel':'touchEnd')
     }else{
-      if(change==='turn')await point(true)
+      if(turn)await point(true)
       await page.keyboard.up('g')
     }
     const actual=await page.evaluate(()=>[boss.hp,hero.hp,game.player.commonReady,game.player.smiteSpeed])
-    const canceled=['loss','life','range','immune','hidden','sold','cancel'].includes(change)
-    const hitHero=['turn','refresh','hero'].includes(change)
-    assert.deepEqual(actual,[change==='loss'?0:canceled||hitHero?5000:4360,
+    const canceled=change.endsWith('Mark')||['loss','life','range','immune','hidden','sold','cancel'].includes(change)
+    const hitHero=turn||['refresh','hero'].includes(change)
+    const dead=['loss','lostMark','newAim'].includes(change)
+    assert.deepEqual(actual,[dead?0:canceled||hitHero?5000:4360,
       hitHero?2800:3000,canceled?0:210,hitHero?182:0],width+' '+change)
   }
   assert.deepEqual(errors,[])

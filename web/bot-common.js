@@ -14,6 +14,7 @@ import {basicBlocked} from './strikes.js'
 import {slowed} from './traits.js'
 import {riverOrder} from './river-team.js'
 import {activeCall} from './signals.js'
+import {hunterFinishes} from './hunt-forecast.js'
 import {canUseCommon,commonSkills,disruptTarget,executeTargets,flashLanding,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight,visibleWarning} from './vision.js'
@@ -244,9 +245,13 @@ export function secureObjective(g,u,monstersOnly=false){
     if(!b.hp||dist(u,b)>14||g.concealed(b,u.team))continue
     if(dist(u,b)<=range&&b.hp<=smiteThreshold(u,b,g.time)&&g.useCommon(u,{smiteUnit:b}))return true
   }
-  const call=activeCall(g,u),camp=call?.objective
-  if(camp?.kind==='golem'&&!call.spawnAt&&dist(u,camp)<=range&&
-    camp.hp<=smiteThreshold(u,camp,g.time))return g.useCommon(u,{smiteUnit:camp})
+  // A shot windup skips the normal jungle turn, but can still allow an
+  // instant secure. A new team order supersedes the previous camp.
+  const call=activeCall(g,u)
+  const camp=call?call.objective:monstersOnly?u.camp:null
+  if(camp?.kind==='golem'&&!call?.spawnAt&&camp.hp&&!camp.returning&&dist(u,camp)<=range&&
+    !g.concealed(camp,u.team)&&camp.hp<=smiteThreshold(u,camp,g.time)&&
+    (call||!reserveSmite(g,u))&&!hunterFinishes(g,u,camp))return g.useCommon(u,{smiteUnit:camp})
   if(monstersOnly||!u.jungle)return false
   for(const enemy of g.heroes){
     if(enemy.team===u.team||!enemy.hp||dist(u,enemy)>range)continue

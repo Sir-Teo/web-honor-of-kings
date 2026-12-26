@@ -7,6 +7,7 @@ import {hunterFinishes,smiteWindow} from '../web/hunt-forecast.js'
 import {smitePreview} from '../web/common.js'
 import {awakenCamp} from '../web/jungle.js'
 import {startHunt} from '../web/hunting.js'
+import {crimsonHit} from '../web/crimson.js'
 import {opening} from '../web/river-clock.js'
 
 function scene(id=167,gear=1511,buff='azure'){
@@ -163,5 +164,144 @@ test('no future cue after a departure, in a resetting pit, without vision or on 
     g.replay=false
     g.concealed=()=>true
     assert.equal(smiteWindow(g,hit),undefined)
+  }
+})
+
+test('a landed Crimson burn opens Smite on the second Hunter tick, after the buff expires',()=>{
+  const {g,u,v,preview,cue,step,aim}=scene(167,1511,'overlord')
+  u.x++
+  u.crimson=g.time+.4
+  v.hp=1953
+  g.attack(u,v)
+  step(6)
+  assert.equal(v.hp,1780)
+  const next=cue(),hunt=v.hunters.get(u)
+  assert.equal(next.text,'Crimson → Smite · 1.0s')
+  assert.deepEqual(cue(),next)
+  assert.equal(hunt.left,4)
+  assert.equal(v.burn.left,2)
+  step(29)
+  assert.ok(g.time>u.crimson&&!preview().lethal)
+  assert.equal(cue().at,next.at)
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,1580)
+  assert.ok(preview().lethal&&g.useCommon(u,aim))
+  assert.equal(v.hp,0)
+})
+
+test('Crimson bypasses armor and physical immunity but still respects Primal Bond',()=>{
+  const {g,u,v,cue,preview,step}=scene(167,1511,'overlord')
+  Object.assign(u,{primalEarly:true,primalUntil:g.time+4,crimson:g.time+2})
+  Object.assign(v,{hp:831,baseDefense:{armor:600},immune:g.time+3})
+  crimsonHit(u,v,g.time)
+  assert.equal(cue().text,'Crimson → Smite · 2.0s')
+  step(30)
+  assert.equal(v.hp,801)
+  assert.equal(preview().lethal,false)
+  step(30)
+  assert.equal(v.hp,771)
+  assert.ok(preview().lethal)
+})
+
+test('a same-tick Crimson KO wins over the opening Hunter would have left',()=>{
+  const {g,u,v,cue,step}=scene()
+  u.crimson=g.time+2
+  v.hp=100
+  startHunt(g,u,v)
+  crimsonHit(u,v,g.time-.5)
+  assert.equal(cue().text,'Crimson KO · 0.5s')
+  step(15)
+  assert.equal(v.hp,0)
+})
+
+test('a visible released arrow predicts the exact first winning Smite tick and its refreshed Hunter',()=>{
+  for(const after of [false,true]){
+    const {g,u,v,cue,step,preview,aim}=scene(169,1511,'overlord')
+    u.x+=5
+    v.hp=preview().damage+(after?180:18)
+    g.attack(u,v)
+    assert.equal(cue().at,undefined,'an unreleased bow can be interrupted')
+    step(6)
+    const next=cue()
+    assert.equal(next.reason,after?'Hunter → Smite':'Shot → Smite')
+    assert.deepEqual(cue(),next)
+    assert.ok(!v.hunters)
+    step(after?19:4)
+    assert.equal(preview().lethal,false)
+    step()
+    assert.equal(g.time,next.at)
+    assert.ok(preview().lethal&&g.useCommon(u,aim))
+    assert.equal(v.hp,0)
+  }
+})
+
+test('an allied shot must be visible, released and on the current life before departure',()=>{
+  const {g,u,v,cue,step}=scene(169,1511,'overlord')
+  u.x+=5
+  g.attack(u,v)
+  step(6)
+  const s=g.shots.find(s=>s.u===u)
+  v.hp=100
+  assert.equal(cue().reason,'Shot KO')
+  for(const [obj,key,value] of [[s,'life',s.life-1],[s,'done',true],[s,'expires',g.time],
+    [s,'u',g.heroes[5]],[u,'retired',true],[v,'moving',true]]){
+    const previous=obj[key]
+    obj[key]=value
+    assert.equal(cue().text,'Smite now',key)
+    obj[key]=previous
+  }
+  const point={x:s.x,y:s.y}
+  Object.assign(s,{x:50,y:50,speed:500})
+  assert.equal(cue().text,'Smite now')
+  Object.assign(s,point,{speed:20})
+  g.time=opening.until-1/30
+  assert.equal(cue().text,'Smite now')
+})
+
+test('an allied arrow lands before the same-tick Hunter KO on a stationary Sprite',()=>{
+  const {g,u,v,cue,step}=scene(167,1511,'sprite')
+  const ally=g.heroes[1]
+  Object.assign(ally,g.makeHero(heroes.find(h=>h.id===169),u.team,1),v.spawn)
+  ally.x+=5
+  v.hp=200
+  startHunt(g,u,v)
+  v.hunters.get(u).next=g.time+11/30
+  g.attack(ally,v)
+  step(6)
+  const next=cue()
+  assert.equal(next.reason,'Hunter KO')
+  step(4)
+  assert.equal(v.hp,200)
+  step()
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,0)
+  assert.equal(g.objectives.at(-1).by,u.hero.name)
+})
+
+test('an enemy or retired burn never supplies an allied Smite countdown',()=>{
+  const {g,u,v,cue}=scene()
+  v.hp=1620
+  for(const owner of [g.heroes[5],g.heroes[1]]){
+    owner.crimson=g.time+2
+    if(owner.team===u.team)owner.retired=true
+    crimsonHit(owner,v,g.time)
+    assert.equal(cue().text,'20 HP to Smite')
+  }
+})
+
+test('a competing Hunter mark can contest a finish away from its attacker',()=>{
+  const {g,u,v}=scene(),enemy=g.heroes[5]
+  enemy.jungle=u.jungle
+  v.hp=50
+  startHunt(g,enemy,v)
+  startHunt(g,u,v)
+  const h=v.hunters.get(enemy)
+  assert.equal(hunterFinishes(g,u,v),false)
+  for(const [obj,key,val] of [[h,'left',0],[h,'life',h.life-1],[h,'next',h.next+1/30],[enemy,'retired',true]]){
+    const old=obj[key]
+    obj[key]=val
+    assert.ok(hunterFinishes(g,u,v),key)
+    obj[key]=old
   }
 })
