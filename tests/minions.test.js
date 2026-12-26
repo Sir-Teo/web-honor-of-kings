@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {clearReport} from '../web/match-ui.js'
-import {waveTypes,laneClips,laneAction,waveStats,laneAttackFraction} from '../web/waves.js'
+import {waveTypes,laneClips,laneAction,waveStats,laneAttackFraction,provokeWave,beginLaneMoves,finishLaneMoves} from '../web/waves.js'
 
 test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
@@ -264,6 +264,49 @@ test('melee minions strike at contact and never launch a traveling shot',()=>{
   }
 })
 
+test('simultaneous lane contacts can trade, while a later or interrupted swing cannot',()=>{
+  for(const reverse of [false,true])for(const outcome of ['trade','late','stunned','lost']){
+    const {g,a,b}=duel('warrior1',2)
+    g.attack(b,a)
+    a.hp=b.hp=1
+    assert.equal(a.windup.release,b.windup.release)
+    if(reverse)g.shots.reverse()
+    const tick=1/30
+    g.tick(a.windup.release-tick)
+    assert.equal(g.shots.length,2)
+    if(outcome==='late')b.windup.release+=tick
+    if(outcome==='stunned')b.stun=g.time+1
+    if(outcome==='lost')g.concealed=u=>u===a
+    g.tick(tick)
+    assert.equal(a.hp,outcome==='trade'?0:1,outcome)
+    assert.equal(b.hp,0,outcome)
+    g.tick(tick)
+    assert.equal(g.shots.length,0)
+    assert.equal(a.hp,outcome==='trade'?0:1,outcome)
+  }
+})
+
+test('an archer releasing on a lethal contact tick still fires one arrow with only the remaining flight time',()=>{
+  for(const reverse of [false,true]){
+    const {g,a,b}=duel('archer1',6)
+    const release=a.windup.release
+    a.hp=1
+    g.shots.push({u:b,v:a,life:a.life,x:a.x,y:a.y,speed:30,damage:10,flyAt:release})
+    if(reverse)g.shots.reverse()
+    g.tick(release+.01)
+    assert.equal(a.hp,0)
+    assert.equal(g.shots.length,1)
+    const [arrow]=g.shots
+    assert.ok(arrow.u===a&&Math.abs(arrow.x-a.x-.01*arrow.speed)<1e-7)
+    const remaining=(b.x-arrow.x-arrow.hitRadius)/arrow.speed
+    g.tick(remaining-.01)
+    assert.equal(b.hp,b.max)
+    g.tick(.01)
+    assert.equal(g.shots.length,0)
+    assert.equal(b.hp,b.max-96)
+  }
+})
+
 test('the second Tempest animation holds the shot through its long backswing',()=>{
   const {g,a,b}=duel('tempest')
   g.tick(1)
@@ -402,4 +445,59 @@ test('the early wave damage boost affects other soldiers only and follows the sp
   const neutral=g.add(1,'wild',a,1000,0,2)
   g.hurt(a,neutral,160)
   assert.equal(neutral.max-neutral.hp,160)
+})
+
+test('mirrored lane opponents enter attack reach together regardless of deployment order',()=>{
+  for(const first of [0,1])for(const [skin,range] of [['warrior',2.2],['archer',6]]){
+    const g=new Match(heroes[0])
+    g.wave=Infinity
+    g.heroBot=()=>{}
+    const troops=[first,1-first].map(team=>{
+      // Walking just one troop would put the stationary opponent in reach.
+      const x=50+(team?1:-1)*(range+.08)/2
+      const m=g.add(team,'minion',{x,y:50},1000,50,range)
+      return Object.assign(m,{lane:1,squad:{},skin:skin+team})
+    })
+    g.tick(1/30)
+    assert.ok(troops.every(m=>m.moving&&!m.windup))
+    assert.ok(Math.abs(troops[0].x+troops[1].x-100)<1e-8)
+    g.tick(1/30)
+    for(const [i,m] of troops.entries()){
+      assert.equal(m.attackAt,2/30)
+      assert.equal(m.windup?.v,troops[1-i])
+    }
+  }
+})
+
+test('a pursuer uses the old position while its target turns to retaliate against a hero',()=>{
+  const g=new Match(heroes[0],{autoAttack:false})
+  g.wave=Infinity
+  g.heroBot=()=>{}
+  Object.assign(g.player,{x:50,y:46})
+  const enemy=g.add(1,'minion',{x:50,y:50},1000,50,2.2)
+  const ally=g.add(0,'minion',{x:55,y:50},1000,50,2.2)
+  provokeWave(g,g.player,g.heroes[5])
+  g.tick(1/30)
+  assert.equal(enemy.focusedLife,g.player.life)
+  assert.ok(enemy.y<50&&enemy.x===50)
+  assert.ok(ally.x<55&&ally.y===50)
+  g.player.hiddenUntil=10
+  g.tick(1/30)
+  assert.ok(!enemy.retaliation&&!enemy.focusedLife)
+  assert.ok(enemy.x>50)
+})
+
+test('a troop swept before its scheduled walk stays at the defeat point',()=>{
+  const g=new Match(heroes[0])
+  const m=g.add(0,'minion',{x:50,y:50},1000,50,2.2)
+  const foe=g.add(1,'minion',{x:55,y:50},1000,50,2.2)
+  beginLaneMoves(g)
+  g.bot(m,1/30)
+  g.hurt(foe,m,10000,false,true)
+  finishLaneMoves(g,1/30)
+  assert.ok(!m.hp&&m.x===50&&!m.moving)
+  // Direct bot calls outside a match step remain immediate.
+  const next=g.add(0,'minion',{x:50,y:50},1000,50,2.2)
+  g.bot(next,1/30)
+  assert.ok(next.x>50)
 })

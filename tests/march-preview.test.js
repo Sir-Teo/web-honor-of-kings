@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {deployWave} from '../web/waves.js'
+import {marchPreview} from '../web/march-preview.js'
 import {alliedAdvances,approach,lanePressure,nextDefense,scoutPressure,scoutSiege} from '../web/lane-pressure.js'
 import {sendSignal} from '../web/signals.js'
 import {structureReport,clearReport} from '../web/match-ui.js'
@@ -152,4 +153,30 @@ test('an interception after an early tower order lets the player redirect the ca
   assert.equal(u.commonReady,0)
   assert.ok(!u.teleport)
   assert.equal(scoutSiege(g,d).seconds,0)
+})
+
+test('projected opponents take the same closing step as live troops before either stops to attack',()=>{
+  const g=new Match(heroes[0])
+  g.wave=Infinity
+  g.heroBot=()=>{}
+  const troops=[0,1].map(team=>{
+    const m=g.add(team,'minion',{x:team?51.14:48.86,y:50},1000,50,2.2)
+    return Object.assign(m,{lane:1,squad:{},skin:'warrior'+team})
+  })
+  const forecast=marchPreview(g,troops,0,2)
+  forecast.step(1)
+  for(const m of troops){
+    const copy=forecast.copies.get(m)
+    assert.ok(!copy.opponent&&dist(m,copy)>.1)
+  }
+  g.tick(1/30)
+  for(const m of troops)assert.equal(dist(m,forecast.copies.get(m)),0)
+  forecast.step(2)
+  g.tick(1/30)
+  for(const [i,m] of troops.entries()){
+    const copy=forecast.copies.get(m)
+    assert.equal(dist(m,copy),0)
+    assert.equal(copy.opponent,troops[1-i])
+    assert.equal(m.windup.v,copy.opponent)
+  }
 })

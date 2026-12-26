@@ -1,6 +1,6 @@
 import {matchSecond} from './match-clock.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
-import {wealth} from './equipment.js'
+import {exactWealth} from './equipment.js'
 
 // The first payout is at 0:30. Count full-second boundaries once even
 // when 30 simulation steps sum to just under a second.
@@ -21,9 +21,11 @@ export function creditGold(u,amount){
 }
 
 export function teamGold(g){
+  // Five Vanguard shares can add up to four more coins than the
+  // individual displays show. Round once per team after combining them.
   const totals=[0,0]
-  for(const u of g.heroes)totals[u.team]+=wealth(u)
-  return totals
+  for(const u of g.heroes)totals[u.team]+=exactWealth(u)
+  return totals.map(floorReward)
 }
 
 // A bar resets at each level. Include the cost of all completed levels
@@ -48,8 +50,20 @@ export function sampleEconomy(g){
   g.sampledEvents=count
 }
 
-const format=n=>n.toLocaleString('en-US')
+const format=new Intl.NumberFormat('en-US').format
 const lead=n=>n===0?'Even':(n>0?'Blue':'Red')+' +'+format(Math.abs(n))
+
+// Use the chart's wording in both live scoreboards. Keep the team
+// name visible so the leading side never depends on color alone.
+export function showGoldLead(node,totals){
+  const gap=totals[0]-totals[1],label=lead(gap)
+  if(node.textContent!==label){
+    if(gap)node.dataset.team=gap>0?0:1
+    else delete node.dataset.team
+    node.textContent=label
+  }
+  return label
+}
 
 export const stealLabel=event=>event.steal?' · Steal +'+event.steal+'g':''
 

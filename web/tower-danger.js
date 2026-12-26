@@ -7,6 +7,26 @@ import {groundExit} from './ground-danger.js'
 import {skillPath} from './movement-preview.js'
 import {enemyRanges} from './tower-route.js'
 import {closestFraction} from './ground-route.js'
+import {marchPreview} from './march-preview.js'
+import {vanguardSpeed} from './waves.js'
+import {flightSpeed} from './shadow.js'
+
+// Only project a march if a troop could cross the perimeter before
+// acquisition. The forecast uses visible opposition and private copies.
+function coverPositions(g,d,at){
+  const wait=at-g.time
+  let edge
+  for(const m of g.units){
+    if(m.kind!=='minion'||m.team!==g.player.team||!m.hp||m.lane==null)continue
+    const reach=wait*(m.flight?flightSpeed:vanguardSpeed)
+    if(Math.abs(dist(m,d)-d.range)<=reach+1e-8)(edge??=[]).push(m)
+  }
+  if(!edge)return
+  const ticks=Math.round(wait*tickRate)
+  const scene=marchPreview(g,edge,g.player.team,ticks)
+  for(let i=1;i<=ticks;i++)scene.step(i)
+  return scene.copies
+}
 
 function nextThreat(g,d){
   const u=g.player,t=g.time
@@ -17,17 +37,23 @@ function nextThreat(g,d){
   // With no lock, warn only for imminent acquisition. Do not predict
   // another hero dropping focus or a defender being provoked.
   if(at>t+1+1e-8)return
+  if(focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range)return
   // Committed hits resolve before new targets are acquired. Recheck
   // the remaining candidates if another defense is hitting the wave.
+  const positions=coverPositions(g,d,at)
   let lost
-  let next=focus&&targetable(focus,t)&&dist(d,focus)<=d.range?focus:defenseTarget(d,g.units,at)
+  const held=focus&&targetable(focus,t)&&dist(d,positions?.get(focus)??focus)<=d.range
+  let next=held?focus:defenseTarget(d,g.units,at,null,positions)
   while(next?.kind==='minion'){
     if(coverHealth(g,next,at)>0)return
     lost??=new Set()
     lost.add(next)
-    next=defenseTarget(d,g.units,at,lost)
+    next=defenseTarget(d,g.units,at,lost,positions)
   }
-  if(next===u)return {d,at,cover:!!lost}
+  if(next===u){
+    const leaving=positions&&defenseTarget(d,g.units,t)?.kind==='minion'
+    return {d,at,cover:!!(lost||leaving)}
+  }
 }
 
 // A dash can pass through a firing circle even with both ends clear.
@@ -86,10 +112,9 @@ export function towerDanger(g,landing){
     }
   }
   if(!threat)return
-  // A normal blue hero walks before the red defenses. Include that
-  // final step only when the live roster actually has that order.
+  // Both defenses acquire after movement. The hero can still take the
+  // step on the firing tick, unlike a bolt that is already in flight.
   const {d,at}=threat
-  const first=g.units.indexOf(u)<g.units.indexOf(d)
-  threat.exit=groundExit(g,u,d,first?advanceTime(at,1/tickRate):at)
+  threat.exit=groundExit(g,u,d,advanceTime(at,1/tickRate))
   return threat
 }

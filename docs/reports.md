@@ -8,7 +8,7 @@
 
 The clock sits above the team score in the upper right. Your kills, deaths and assists appear next to the team totals. The gear opens Settings and pauses play.
 
-**Live preview** — Hold **Tab** for 200 ms or hold the score with [Single Tap](controls.md#scoreboard-and-settings) selected. Keep walking while you check equipment. Hold **Shift** or slide down to compare max HP, physical attack, magic attack, physical defense and magic defense. Release Shift or slide up for equipment. Release the score or Tab to dismiss the preview.
+**Live preview** — Hold **Tab** for 200 ms or hold the score with [Single Tap](controls.md#scoreboard-and-settings) selected. The clock below the teams shows the gold lead, or **Even** when the totals match. Keep walking while you check equipment. Hold **Shift** or slide down to compare max HP, physical attack, magic attack, physical defense and magic defense. Release Shift or slide up for equipment. Release the score or Tab to dismiss the preview.
 
 **Detailed report** — Press **Tab** briefly or use your selected gesture on the score. In 5v5 the clock, combat, income and ground movement orders continue. The report releases held controls. Choose **Close** or press **Esc** to return. In Practice the report pauses play.
 

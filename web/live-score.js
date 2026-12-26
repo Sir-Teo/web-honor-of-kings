@@ -2,6 +2,7 @@ import {secondsLeft} from './match-clock.js'
 import {skillForm,reportTitle} from './skill-form.js'
 import {art,skillImage} from './heroes.js'
 import {items,wealth} from './equipment.js'
+import {teamGold,showGoldLead} from './economy.js'
 import {respawnSeconds} from './respawn.js'
 import {allyState} from './allies.js'
 import {estimate,ultimateEstimate,itemEstimate} from './score-signals.js'
@@ -74,8 +75,7 @@ function row(panel,g,u){
   return stats=>{
     level(u.level)
     revive(u.hp?'':Math.max(1,respawnSeconds(u.deadUntil,g.time)))
-    const value=wealth(u)
-    counters[0](u.kills);counters[1](u.deaths);counters[2](u.assists);counters[3](value)
+    counters[0](u.kills);counters[1](u.deaths);counters[2](u.assists);counters[3](wealth(u))
     if(u.team===g.player.team){
       common(secondsLeft(u.commonReady,g.time)||'')
       const {state,seconds}=allyState(g,u)
@@ -113,7 +113,6 @@ function row(panel,g,u){
         buildStats(u).forEach((value,i)=>values[i](value))
       }
     }
-    return value
   }
 }
 
@@ -129,14 +128,14 @@ function team(panel,g,t){
   let lastGold
   const score=field(panel,'header em'),gold=field(panel,'header span:last-of-type b')
   const bosses=field(panel,'header span:first-of-type b'),towers=field(panel,'header span:nth-of-type(2) b')
-  return stats=>{
+  return (stats,total)=>{
     score(g.score[t])
-    let taken=0,fallen=0,total=0
+    let taken=0,fallen=0
     for(const o of g.objectives)if(o.team===t&&riverObjective(o.name))taken++
     for(const d of g.defenses)if(d.kind==='tower'&&d.team!==t&&!d.hp)fallen++
     bosses(taken)
     towers(fallen)
-    for(const update of rows)total+=update(stats)
+    for(const update of rows)update(stats)
     if(lastGold!==total){
       lastGold=total
       gold(total.toLocaleString('en-US'))
@@ -157,15 +156,17 @@ export function liveScore(button,g){
     keyboard=byKey
     stats=values
     if(!refresh){
-      layer.innerHTML='<div><section></section><section></section><footer><time></time> · <span></span></footer></div>'
+      layer.innerHTML='<div><section></section><section></section><footer><time></time> · <b></b> gold · <span></span></footer></div>'
       const teams=[...layer.querySelectorAll('section')].map((panel,i)=>team(panel,g,i))
-      const clock=field(layer,'time'),hint=field(layer,'footer span')
+      const clock=field(layer,'time'),hint=field(layer,'footer span'),lead=layer.querySelector('footer b')
       refresh=()=>{
         clock(time(g.time))
         hint(keyboard?(stats?'Release Shift for equipment':'Hold Shift for stats'):
           (stats?'Slide up for equipment':'Slide down for stats'))
         if(layer.classList.contains('showValues')!==stats)layer.classList.toggle('showValues',stats)
-        for(const update of teams)update(stats)
+        const gold=teamGold(g)
+        showGoldLead(lead,gold)
+        teams.forEach((update,i)=>update(stats,gold[i]))
       }
     }
     refresh()

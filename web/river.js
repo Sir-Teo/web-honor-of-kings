@@ -159,6 +159,20 @@ function prepareBoss(g,b){
   }
 }
 
+// Only resolve an unclaimed portal or a boss without a valid target.
+// Hero ID breaks exact distance ties without favoring the first team listed.
+export function nearestContender(g,site,range,eligible){
+  let best=null
+  for(const u of g.heroes){
+    if(!u.hp)continue
+    const d=dist(u,site)
+    if(d>range||d===range&&best&&best.hero.id<=u.hero.id)continue
+    if(eligible&&!eligible(u))continue
+    best=u;range=d
+  }
+  return best
+}
+
 export function riverTick(g,b,dt){
   const t=g.time,storm=b===g.storm
   if(g.practice&&!storm&&!g.bosses.includes(b))return
@@ -177,7 +191,7 @@ export function riverTick(g,b,dt){
   advanceRiverAttack(g,b)
   if(b.impact&&b.busy>t&&b.action?.startsWith('Spell'))return
   if(!b.aggro?.hp||dist(b,b.aggro)>b.range){
-    b.aggro=g.heroes.find(u=>u.hp&&dist(u,b)<=b.range&&(u.camp===b||fighting(b,u,t)))
+    b.aggro=nearestContender(g,b,b.range,u=>u.camp===b||fighting(b,u,t))
     if(!b.aggro){
       b.hp=Math.min(b.max,b.hp+dt*b.max*.1)
       b.slam=b.special=0

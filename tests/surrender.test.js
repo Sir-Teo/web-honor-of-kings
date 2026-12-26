@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {advanceVote,propose,waitToVote} from '../web/surrender.js'
+import {advanceVote,considerSurrender,propose,waitToVote} from '../web/surrender.js'
 import {snapshot,restoreReport} from '../web/history.js'
 
 test('a vote unlocks after six minutes and cannot be restarted mid-vote',()=>{
@@ -14,6 +14,15 @@ test('a vote unlocks after six minutes and cannot be restarted mid-vote',()=>{
   assert.ok(propose(g))
   assert.equal(propose(g),false)
   assert.deepEqual(g.vote.ballots,[true])
+})
+test('bots count shared gold fractions before proposing surrender at a 25% deficit',()=>{
+  const g=new Match(heroes[0])
+  g.time=430
+  for(const u of g.heroes)u.gold=u.team?4000:3000.8
+  // Blue holds 15,004 against 20,000, four coins above the threshold.
+  assert.equal(considerSurrender(g,0),false)
+  g.player.gold-=4
+  assert.equal(considerSurrender(g,0),true)
 })
 test('two refusals keep the match live and start a two minute wait',()=>{
   const g=new Match(heroes[0])

@@ -32,12 +32,12 @@ import {bounty} from './rewards.js'
 import {soloWave} from './farming.js'
 import {formation,riverArrival} from './waves.js'
 import {spiritIcon} from './vision-spirit.js'
-import {economyChart} from './economy.js'
+import {economyChart,teamGold} from './economy.js'
 import {bossName,nextPit} from './river.js'
 import {phaseOf,shadowSpawn,stormSpawn} from './river-clock.js'
 import {pitGuide,bindPitGuides} from './pit-guide.js'
 import {objectiveWalks} from './objective-walk.js'
-import {items,wealth,indexOf} from './equipment.js'
+import {items,wealth,exactWealth,indexOf} from './equipment.js'
 import {skillForm,reportTitle} from './skill-form.js'
 import {art,cardArt,skillIcon} from './heroes.js'
 import {commonSkills,equippedSpell} from './common.js'
@@ -111,7 +111,7 @@ const metrics=[
   ['Hero damage',u=>u.damage],
   ['Damage taken',u=>u.taken],
   ['Structures',u=>u.structureDamage],
-  ['Gold',wealth],
+  ['Gold',exactWealth],
   ['Ally healing',u=>u.healing]
 ]
 export {mvp} from './awards.js'
@@ -137,6 +137,7 @@ function readiness(g,u){
 }
 
 function boards(g,metric,awards){
+  const gold=teamGold(g)
   return [0,1].map(t=>{
     const team=g.heroes.filter(u=>u.team===t)
     const stat=metrics[metric]?.[1]
@@ -145,7 +146,7 @@ function boards(g,metric,awards){
     return `<section class="board">
       <header><b>${teamName(t)} team</b><span>${towers} towers</span>
         ${awards&&!stat?'<button type="button" class="toggleHighlights" aria-keyshortcuts="H" title="Show highlights for both teams (H)">Highlights</button>':''}
-        <strong>${sum(team,wealth).toLocaleString('en-US')} gold</strong></header>
+        <strong>${gold[t].toLocaleString('en-US')} gold</strong></header>
       ${team.map(u=>`<div role="button" tabindex="0" aria-haspopup="dialog" aria-label="Inspect ${u.hero.name}" data-player="${g.heroes.indexOf(u)}" class="${u===g.player?'you':''}">
         <img alt="" src="${art(u.hero)}">${g.winner===null&&!u.hp?`<span class="boardRespawn">${Math.max(1,respawnSeconds(u.deadUntil,g.time))}</span>`:''}
         ${laneBadge(u,g.player)}<span class="identity">${u.hero.name}<small>Lv. ${u.level} · ${wealth(u)} gold</small>${g.winner===null&&g.firstBlood&&u.bountyStep?`<small class="bounty">Bounty ${bounty(u)}</small>`:''}</span>

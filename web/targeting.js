@@ -72,12 +72,13 @@ export function enemyDistance(u,v,p,r,t,position=v){
 }
 
 // Keep spawn order on ties. The HUD can exclude troops that will
-// die to committed bolts before the next acquisition tick.
-export function defenseTarget(d,units,t,exclude){
+// die to committed bolts and provide projected positions for moving
+// troops. Return the original unit for focus and damage checks.
+export function defenseTarget(d,units,t,exclude,positions){
   let best,priority=Infinity
   for(const v of units){
     if(exclude&&(v===exclude||exclude.has?.(v)))continue
-    const distance=enemyDistance(d,v,d,d.range,t)
+    const distance=enemyDistance(d,v,d,d.range,t,positions?.get(v))
     if(distance<0||!v.hero&&v.kind!=='minion')continue
     const score=(v.hero?100:0)+distance
     if(score<priority){best=v;priority=score}

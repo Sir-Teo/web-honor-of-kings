@@ -55,6 +55,43 @@ test('the Falcon team grant bypasses equipment, proximity and sharing',()=>{
   }
 })
 
+test('A free portal picks the closest visitor on either team and keeps the first claim',()=>{
+  for(const team of [0,1]){
+    const g=match(),s=g.sprite
+    g.time=60;g.tick(1/30)
+    const near=g.heroes.find(u=>u.team===team),far=g.heroes.find(u=>u.team!==team)
+    Object.assign(near,s.spawn,{x:s.x+.5})
+    Object.assign(far,s.spawn,{x:s.x-2.8})
+    g.hurt(near,s,9999,false,true)
+    g.tick(1/30)
+    assert.equal(g.portal.owner?.team,team)
+    const tower=u=>g.defenses.find(t=>t.team===u.team&&t.kind==='tower')
+    assert.ok(!beginPortal(g,far,tower(far)))
+    assert.ok(beginPortal(g,near,tower(near)))
+    far.x=s.x
+    g.tick(1/30)
+    assert.ok(g.portal.owner===near&&g.portal.channel?.u===near)
+    near.x=s.x+4
+    g.tick(1/30)
+    assert.ok(g.portal.owner===far&&!g.portal.channel)
+  }
+})
+
+test('An exact portal tie resolves the same way if the roster order changes',()=>{
+  const g=match(),s=g.sprite
+  g.time=60;g.tick(1/30)
+  const a=g.player,b=g.heroes.find(u=>u.team!==a.team)
+  Object.assign(a,s.spawn,{x:s.x-3})
+  Object.assign(b,s.spawn,{x:s.x+3})
+  g.hurt(a,s,9999,false,true)
+  for(let pass=0;pass<2;pass++){
+    g.portal.owner=null
+    portalTick(g)
+    assert.equal(g.portal.owner?.hero.id,Math.min(a.hero.id,b.hero.id))
+    g.heroes.reverse()
+  }
+})
+
 test('only the first visitor can teleport, and a channel follows a moving minion',()=>{
   const {g,p,tower}=unlocked(),other=g.heroes[1]
   Object.assign(other,g.sprite.spawn)

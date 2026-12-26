@@ -12,7 +12,7 @@ import {keyGold,perfectGold,settleFights} from './teamfight.js'
 import {sampleEconomy} from './economy.js'
 import {savedFights} from './fight-stats.js'
 import {heroes,matchTeams} from './heroes.js'
-import {items,indexOf,wealth,validBuild} from './equipment.js'
+import {items,indexOf,exactWealth,validBuild} from './equipment.js'
 
 const key='hok.history.v1'
 export const limit=20
@@ -34,7 +34,7 @@ export function snapshot(g,finished=Date.now()){
       botOrder:u===g.player?undefined:u.skillOrder?.slice(),
       buildLog:u.buildLog?.map(({at,action,item,gold,used,bag})=>
         [at,action,items[item].id,gold,used.map(i=>items[i].id),bag.map(i=>items[i].id)]),
-      value:wealth(u),common:u.common,fixedSpell:u.fixedSpell,botBuild:u.botBuild?.slice(),ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
+      value:exactWealth(u),common:u.common,fixedSpell:u.fixedSpell,botBuild:u.botBuild?.slice(),ranks:u.ranks.slice(),arcana:u.arcana?.slice(),
       damageTo:Object.entries(u.damageTo).map(([id,split])=>[Number(id),...split]),
       fights:savedFights(u,g.time),
       kills:u.kills,deaths:u.deaths,assists:u.assists,

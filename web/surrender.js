@@ -1,4 +1,4 @@
-import {wealth} from './equipment.js'
+import {teamGold} from './economy.js'
 import {voteMotion} from './assets/vote-motion.js'
 import {shareStatus} from './team-messages.js'
 
@@ -23,8 +23,7 @@ export function propose(g){
 // Allies weigh the current team deficit and their own chance of a comeback.
 function pressure(g){
   const team=g.player.team,enemy=1-team
-  const gold=[0,0],lost=[0,0]
-  for(const h of g.heroes)gold[h.team]+=wealth(h)
+  const gold=teamGold(g),lost=[0,0]
   for(const d of g.defenses)if(d.kind==='tower'&&!d.hp)lost[d.team]++
   const deficit=(gold[enemy]-gold[team])/Math.max(1,gold[enemy],gold[team])
   return (g.score[enemy]-g.score[team])*.7+(lost[team]-lost[enemy])*2+20*deficit

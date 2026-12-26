@@ -23,6 +23,56 @@ test('both teams start every lane with the S10 outer and inner tower health',()=
     }
   }
 })
+test('both sides acquire after the same last step into tower or crystal range',()=>{
+  for(const kind of ['tower','base'])for(const leaving of [false,true])for(const reverse of [false,true]){
+    const g=new Match(heroes[0])
+    g.wave=Infinity
+    g.botPlayer=true
+    const guards=kind==='tower'?g.defenses.filter(d=>d.tier===3&&d.lane===1):g.bases
+    const intruders=guards.map(d=>g.heroes.find(h=>h.team!==d.team))
+    if(reverse)g.units.reverse()
+    const start=g.units.slice()
+    for(const [i,d] of guards.entries()){
+      const step=(d.team?-1:1)*Math.SQRT1_2
+      const gap=step*(d.range+(leaving?-.04:.04))
+      Object.assign(intruders[i],{x:d.x+gap,y:d.y-gap})
+      if(leaving)Object.assign(d,{focus:intruders[i],chain:2})
+    }
+    g.bot=(u,dt)=>{
+      if(!intruders.includes(u))return
+      const dx=(u.team?1:-1)*(leaving?1:-1)*Math.SQRT1_2
+      g.walk(u,{x:dx,y:-dx},dt)
+    }
+    g.tick(1/tickRate)
+    for(const [i,d] of guards.entries()){
+      const u=intruders[i]
+      assert.equal(Math.hypot(u.x-d.x,u.y-d.y)>d.range,leaving)
+      assert.equal(d.focus===u,!leaving)
+      assert.equal(d.chain,leaving?0:1)
+      assert.equal(g.shots.filter(s=>s.u===d&&s.v===u).length,leaving?0:1)
+    }
+    assert.ok(start.every((u,i)=>g.units[i]===u))
+  }
+})
+
+test('a wave crossing the perimeter on the firing step supplies cover on either side',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0])
+    g.wave=Infinity
+    g.botPlayer=true
+    const d=g.defenses.find(d=>d.team===team&&d.tier===3&&d.lane===1)
+    const hero=g.heroes.find(h=>h.team!==team)
+    const face=(team?-1:1)*Math.SQRT1_2
+    const gap=face*(d.range+.04)
+    Object.assign(hero,{x:d.x+face*7,y:d.y-face*7})
+    const minion=g.add(hero.team,'minion',{x:d.x+gap,y:d.y-gap},1000,10,2)
+    g.bot=(u,dt)=>{if(u===minion)g.walk(u,{x:-face,y:face},dt)}
+    g.tick(1/tickRate)
+    assert.ok(d.focus===minion)
+    assert.ok(g.shots.some(s=>s.u===d&&s.v===minion))
+  }
+})
+
 test('outer shields and dive protection use the same 30 Hz clock as the HUD',()=>{
   const {g,p,tower}=push()
   const advance=steps=>{for(let i=0;i<steps;i++)g.time+=1/tickRate}

@@ -1,6 +1,6 @@
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {laneRadius,vanguardSpeed,marchSpeed,moveMinion,releaseShot} from './waves.js'
+import {laneRadius,vanguardSpeed,marchSpeed,beginLaneMoves,moveMinion,finishLaneMoves,releaseShot} from './waves.js'
 import {flightSpeed,projectFlight} from './shadow.js'
 import {flee} from './ground-motion.js'
 import {brush} from './vision.js'
@@ -17,8 +17,8 @@ function hiddenAlly(g,h,team){
   return !insideFountain(h,1-team)&&!g.defenses.some(d=>d.team!==team&&d.hp&&dist(d,h)<=d.range)
 }
 
-// Advance a group together in spawn order so every troop in a wave
-// encounters the same moving opposition. No attacks, rolls or hit
+// Choose moves before walking so every troop in a wave encounters
+// the same moving opposition. No attacks, rolls or hit
 // callbacks run. Only the copies can pop waypoints or release a windup.
 export function marchPreview(g,subjects,team,ticks){
   const copies=new Map(),originals=new Map(),targets=[[],[]]
@@ -53,10 +53,11 @@ export function marchPreview(g,subjects,team,ticks){
     pulseFields:[],attack:(m,v)=>{m.opponent=originals.get(v)}}
   function step(i){
     scene.time=advanceTime(g.time,i*dt)
+    beginLaneMoves(scene)
     for(const m of moving){
       m.opponent=null
       if(m.windup){
-        releaseShot(scene,m.windup,dt)
+        releaseShot(scene,m.windup)
         if(m.windup){m.opponent=originals.get(m.windup.v);continue}
       }
       if(m.flight){projectFlight(m,g.defenses,dt);continue}
@@ -65,6 +66,7 @@ export function marchPreview(g,subjects,team,ticks){
       if(m.stun>scene.time)continue
       moveMinion(scene,m,dt)
     }
+    finishLaneMoves(scene,dt)
   }
   return {copies,step}
 }

@@ -112,7 +112,7 @@ import {pageFor,bonuses} from './arcana.js'
 import {advanceHalberd,basicRecovery,liftHalberd} from './lu-bu.js'
 import {advanceIce,iciclesReady,iceShield,iceDamage,chill,frostPenalty,iceCapacity,iceRecharge,burstIce} from './zhaojun.js'
 import {battlefieldActions} from './assets/battlefield-actions.js'
-import {firstWave,waveInterval,deployWave,beginLaneSwing,marchSpeed,vanguardSpeed,provokeWave,moveMinion,windup,releaseShot} from './waves.js'
+import {firstWave,waveInterval,deployWave,beginLaneSwing,marchSpeed,vanguardSpeed,provokeWave,beginLaneMoves,moveMinion,finishLaneMoves,windup,releaseShot} from './waves.js'
 import {sampleEconomy,passiveGold,creditGold} from './economy.js'
 import {recordFight} from './fight-stats.js'
 import {strikeContact} from './contact.js'
@@ -2777,6 +2777,10 @@ export class Match{
     advanceLuban(this,dt)
     advanceYu(this)
     if(this.sunArrows.length)this.sunArrows=this.sunArrows.filter(a=>advanceSun(this,a,dt))
+    // Commit all valid lane weapons together, before any of this step's
+    // queued impacts can kill a second troop that has also finished its
+    // swing. Damage still resolves in shot order, once per target life.
+    for(const s of this.shots)if(s.laneType&&s.u.windup===s)releaseShot(this,s)
     for(const s of this.shots){
       // An aimed strike needs team vision until contact or release. Each
       // bolt has its own release time, including Consort Yu's second hand.
@@ -2788,8 +2792,8 @@ export class Match{
       }
       if(s.meleeAt!=null&&!meleeReady(s,t))continue
       // Yu’s second arrow detaches from her hand before its motion starts.
-      const flight=s.launch?releaseRanged(s,t,dt):s.laneType?releaseShot(this,s,dt):
-        s.yuBolt?Math.min(dt,t-s.release):s.flyAt>t-dt?Math.max(0,t-s.flyAt):dt
+      const flight=s.launch?releaseRanged(s,t,dt):
+        s.yuBolt||s.laneType?Math.min(dt,Math.max(0,t-s.release)):s.flyAt>t-dt?Math.max(0,t-s.flyAt):dt
       if(s.done||s.launch||s.u.windup===s||s.flyAt>t+1e-8)continue
       const remaining=dist(s,s.v)-(s.hitRadius||0)
       if(s.meleeAt!=null||remaining<=s.speed*flight+1e-8){
@@ -2827,6 +2831,7 @@ export class Match{
     if(this.pulseFields.length)retain(this.pulseFields,activeField,t)
     if(this.warnings.length)retain(this.warnings,futureWarning,t)
     this.prepareLaneTargets()
+    beginLaneMoves(this)
     for(const u of this.units){
       u.moving=false
       if(u.squad)u.speed=marchSpeed(u.lane,t)
@@ -2927,12 +2932,7 @@ export class Match{
         springRecovery(u,t,dt)
         if(u.hero.id===166)holyVanguard(this,u)
       }
-      if(!alive(u))continue
-      if(buildings(u)){
-        this.defend(u)
-        if(u.kind==='base')repairCrystal(u,t,dt)
-        continue
-      }
+      if(!alive(u)||buildings(u))continue
       // A manual break must reach playerActions on this same tick. Waiting
       // for portalTick would consume a short press or a single stick step.
       if(u===human&&(u.teleport||this.portal.channel?.u===u)){
@@ -2990,6 +2990,14 @@ export class Match{
       if(t<u.stun&&(u===human||u.hero?.id!==129))continue
       if(u===human)this.playerActions(dt,attackPressed,bufferedAttack,direct)
       else this.bot(u,dt)
+    }
+    finishLaneMoves(this,dt)
+    // Both teams get the same final step to enter or leave range. Check
+    // cover and focus after movement, independent of roster placement.
+    for(const d of this.defenses){
+      if(!alive(d))continue
+      this.defend(d)
+      if(d.kind==='base')repairCrystal(d,t,dt)
     }
     if(this.practice){
       tickEnemyCast(this)

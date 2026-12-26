@@ -41,13 +41,17 @@
 :where(.watchMatch,.watchBoard) [data-team="0"]{--side:#69d8ff;--shade:#0d4772}
 :where(.watchMatch,.watchBoard) [data-team="1"]{--side:#ff988c;--shade:#672735}
 .watchScore{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;min-height:40px;
+ font-variant-numeric:tabular-nums;white-space:nowrap;
  padding:0;border:0;background:#081a30f5;filter:drop-shadow(0 2px 4px #0209158a)}
 .watchScore span,.watchScore time{display:flex;align-items:center;justify-content:center}
 .watchScore span{font-size:1.28em;gap:.7em;padding:.4em 1.2em;color:var(--side);
  background:linear-gradient(140deg,var(--shade),#0a233d);border-bottom:2px solid var(--side)}
 .watchScore span:last-child{flex-direction:row-reverse;background:linear-gradient(-140deg,var(--shade),#0a233d)}
-.watchScore small{font-size:.65em;color:#f9df9a;min-width:4em;padding-left:1.3em;background:url(assets/shop-coin.png) left center/1.12em no-repeat}
-.watchScore time{color:#fff;width:6em;border-bottom:2px solid #f6d698}
+.watchScore small{font-size:.65em;color:#f9df9a;min-width:4.75em;padding-left:1.3em;background:url(assets/shop-coin.png) left center/1.12em no-repeat}
+.watchClock{display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:6.5em;line-height:1.12;gap:1px;border-bottom:2px solid #f6d698}
+.watchClock time{color:#fff}
+.watchClock em{font-size:max(11px,.79em);font-style:normal;color:var(--side,#ecd691)}
 .watchScore:hover time{color:var(--gold)}
 .watchTeam{position:absolute;top:max(50%,calc(var(--map) + var(--pad) + 2.85 * var(--size)));transform:translateY(-50%);
  display:flex;flex-direction:column;gap:calc(var(--size)*.13);width:var(--size)}
@@ -92,7 +96,7 @@
  .watchTeam{--size:clamp(38px,8dvh,53px)}
  .watchScore{flex-wrap:wrap;width:42vw;justify-content:center}
  .watchScore span{width:50%;padding:.3em .2em;flex-direction:column!important;gap:.15em}
- .watchScore time{position:absolute;top:100%;background:#081a30f5;height:1.75em}
+ .watchClock{position:absolute;top:100%;width:100%;height:1.82em;flex-direction:row;gap:.55em;background:#081a30f5}
  .watchDeck{width:min(94%,370px);flex-direction:column}
  .watchFocus{justify-content:space-around}
  .watchSkills i{width:clamp(32px,10vw,44px)}

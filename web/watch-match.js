@@ -11,12 +11,14 @@ import {skillForm,skillTitle} from './skill-form.js'
 import {commonSkills} from './common.js'
 import {time} from './match-ui.js'
 import {items,wealth} from './equipment.js'
+import {teamGold,showGoldLead} from './economy.js'
 import {matchWakeLock} from './display.js'
 
 const sides=['Blue','Red']
 const key=i=>(i+1)%10
 const kda=u=>[u.kills,u.deaths,u.assists].join(' / ')
 const compact=n=>n<1000?n:(n/1000).toFixed(1)+'k'
+const coins=new Intl.NumberFormat('en-US')
 const rateOptions=[1,2,4,8,.5]
 function write(node,value){
   if(node.textContent!==String(value))node.textContent=value
@@ -26,21 +28,12 @@ function roster(g,team){
     team!==u.team?'':`<button title="${u.hero.name} (${key(i)})" aria-label="Follow ${u.hero.name}" aria-keyshortcuts="${key(i)}" data-follow="${i}">
     <img src="${art(u.hero)}" alt=""><b></b><small></small><i></i></button>`).join('')}</section>`
 }
-function teamGold(g,team){
-  let gold=0
-  for(const u of g.heroes)if(u.team===team)gold+=wealth(u)
-  return gold
-}
-function side(g,team){
-  const members=g.heroes.filter(u=>u.team===team)
-  return {members,gold:members.reduce((n,u)=>n+wealth(u),0),
-    towers:g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length}
-}
-
 function stats(g){
+  const gold=teamGold(g)
   return sides.map((name,team)=>{
-    const {members,gold,towers}=side(g,team)
-    return `<section data-team="${team}"><h3>${name} · ${g.score[team]} kills <small>${towers} towers · ${gold.toLocaleString('en-US')} gold</small></h3>
+    const members=g.heroes.filter(u=>u.team===team)
+    const towers=g.defenses.filter(d=>d.kind==='tower'&&d.team!==team&&!d.hp).length
+    return `<section data-team="${team}"><h3>${name} · ${g.score[team]} kills <small>${towers} towers · ${gold[team].toLocaleString('en-US')} gold</small></h3>
       ${members.map(u=>`<button data-observe="${g.heroes.indexOf(u)}">
       <img src="${art(u.hero)}" alt=""><span>${u.hero.name}<small>Lv. ${u.level} · ${u.hero.lane}</small></span>
       <span>${kda(u)}<small>${wealth(u).toLocaleString('en-US')} gold</small></span>
@@ -64,7 +57,9 @@ export async function watchMatch(root,dialog,setup,back){
     <div class="watchPin" hidden></div>
     <div class="watchHUD" hidden>
       <button class="watchScore" aria-keyshortcuts="S" title="Scoreboard (S)" aria-label="Scoreboard" aria-haspopup="dialog">
-        <span data-team="0"><small></small><b></b></span><time></time><span data-team="1"><small></small><b></b></span>
+        <span data-team="0"><small></small><b></b></span>
+        <strong class="watchClock"><time></time><em></em></strong>
+        <span data-team="1"><small></small><b></b></span>
       </button>
       <button class="watchVision" aria-keyshortcuts="V" title="Cycle vision (V)" aria-label="Vision: Both teams">
         <img src="assets/stealth-visible.png" alt=""><span>Both</span>
@@ -112,6 +107,7 @@ export async function watchMatch(root,dialog,setup,back){
   }
   const buttons=[...root.querySelectorAll('[data-follow]')]
   const score=$('.watchScore'),focus=$('.watchFocus'),skills=[...focus.querySelectorAll('i')]
+  const lead=$('.watchClock em')
   const auto=$('.watchAuto'),pause=$('.watchPause'),rate=$('.watchRate'),step=$('.watchStep')
   const result=$('.watchResult'),vision=$('.watchVision')
   const pin=$('.watchPin'),stamp=$('.watchStamp')
@@ -215,12 +211,17 @@ export async function watchMatch(root,dialog,setup,back){
     if(!force&&now<nextHud)return
     nextHud=now+100
     const t=g.time
-    write(score.querySelector('time'),paused&&g.winner==null?time(t)+'.'+String(Math.floor((t+1e-8)*100)%100).padStart(2,'0'):time(t))
+    const clock=paused&&g.winner==null?time(t)+'.'+String(Math.floor((t+1e-8)*100)%100).padStart(2,'0'):time(t)
+    write(score.querySelector('time'),clock)
+    const gold=teamGold(g)
+    const margin=showGoldLead(lead,gold)
     for(const team of [0,1]){
       const node=score.children[team*2]
-      write(node.firstChild,compact(teamGold(g,team)))
+      write(node.firstChild,coins.format(gold[team]))
       write(node.lastChild,g.score[team])
     }
+    const description=clock+'. '+sides.map((side,i)=>side+' '+g.score[i]+' kills, '+coins.format(gold[i])+' gold').join('. ')+'. Gold lead '+margin
+    if(score.getAttribute('aria-description')!==description)score.setAttribute('aria-description',description)
     for(const [i,b] of buttons.entries()){
       const h=g.heroes[i],active=h===selected&&!point
       const hidden=unseen(h)

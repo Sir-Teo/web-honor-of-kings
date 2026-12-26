@@ -112,14 +112,37 @@ function laneTarget(g,m){
   return g.target(m,laneRadius)
 }
 
+// Both sides choose attacks from the same positions. Keep a reusable
+// list of destinations, including a snapshot of any moving opponent.
+export function beginLaneMoves(g){
+  const moves=g.laneMoves??={steps:[]}
+  moves.count=0
+}
+
+export function finishLaneMoves(g,dt){
+  const moves=g.laneMoves,n=moves.count
+  moves.count=-1
+  for(let i=0;i<n;i++){
+    const goal=moves.steps[i],m=goal.m
+    goal.m=null
+    // A Vanguard can sweep a soldier after it chose its step.
+    if(m.hp&&!(m.stun>g.time))g.walkTo(m,goal,dt,goal.pursue)
+  }
+}
+
 // A lane unit either marches, pursues or attacks. Retaliation and the
 // player's threat marker must follow the same decision even on cooldown.
 export function moveMinion(g,m,dt){
   const target=laneTarget(g,m)
   m.focusedLife=target===g.player?target.life:null
-  if(!target)g.walkTo(m,marchTarget(m),dt)
-  else if(Math.hypot(target.x-m.x,target.y-m.y)<=m.range)g.attack(m,target)
-  else g.walkTo(m,target,dt,true)
+  if(target&&Math.hypot(target.x-m.x,target.y-m.y)<=m.range)return g.attack(m,target)
+  const goal=target||marchTarget(m),moves=g.laneMoves
+  if(!moves||moves.count<0)return g.walkTo(m,goal,dt,!!target)
+  const step=moves.steps[moves.count++]??={}
+  step.m=m
+  step.x=goal.x
+  step.y=goal.y
+  step.pursue=!!target
 }
 
 export function formation(g,team,lane,at=g.time){
@@ -234,27 +257,26 @@ export function laneFlight(type,distance){
   return distance-Math.min(distance*.6,.8)
 }
 
-// Return only the portion of the tick after the weapon released.
-// A projectile that has left its source can outlive its shooter.
-export function releaseShot(g,shot,dt){
+// Validate the draw until release. After this point a projectile or a
+// committed melee contact can outlive its shooter.
+export function releaseShot(g,shot){
   const {u,v,laneType:type}=shot
-  if(u.windup!==shot)return dt
+  if(u.windup!==shot)return
   const distance=Math.hypot(v.x-u.x,v.y-u.y)
-  if(!u.hp||u.life!==shot.sourceLife||u.stun>g.time||!v.hp||v.life!==shot.life||
+  if(!u.hp||u.life!==shot.sourceLife||u.stun>g.time||!targetable(v,g.time,shot.life)||
       distance>u.range+.5||g.concealed(v,u.team,null,u)){
     u.windup=null;u.interrupted=true;shot.done=true
-    return 0
+    return
   }
   if(distance)u.face={x:(v.x-u.x)/distance,y:(v.y-u.y)/distance}
-  if(g.time+1e-8<shot.release)return 0
+  if(g.time+1e-8<shot.release)return
   u.windup=null
   const flight=laneFlight(type,distance)
-  if(!flight){shot.x=v.x;shot.y=v.y;return 0}
+  if(!flight){shot.x=v.x;shot.y=v.y;return}
   const muzzle=shot.hitRadius?0:distance-flight
   shot.x=u.x+u.face.x*muzzle
   shot.y=u.y+u.face.y*muzzle
   shot.flightDistance=flight
-  return Math.max(0,Math.min(dt,g.time-shot.release))
 }
 export function laneClips(skin){
   const type=laneType(skin)

@@ -152,8 +152,10 @@ export const items=catalog.map(([id,name,price,stats,recipe=[],active])=>{
   const roam=category==='Roam'?roamGear(id,recipe,active):null
   return {name,price,jungle,roam,note:[note,bootNotes[id],weaponNotes[id],magicNotes[id],defenseNotes[id],jungle&&jungleNote(jungle),roam?.note].filter(Boolean).join(' · '),stats,id,category,recipe,icon:'assets/items/'+id+'.png'}
 })
-// A saved report keeps the original value across balance updates.
-export const wealth=u=>u.value??Math.floor(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
+// Preserve shared gold fractions and the original item prices in reports.
+// Individual displays still show only the whole coins held by each hero.
+export const exactWealth=u=>u.value??(u.gold+u.bag.reduce((sum,i)=>sum+items[i].price,0))
+export const wealth=u=>Math.floor(exactWealth(u))
 // Recipes and saved builds use IDs. Bags and quotes use catalog indices.
 const itemIndex=new Map(items.map((item,i)=>[item.id,i]))
 export const indexOf=id=>itemIndex.get(id)??-1

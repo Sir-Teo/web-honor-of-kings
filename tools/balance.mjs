@@ -4,7 +4,7 @@ import {parseArgs} from 'node:util'
 import {pathToFileURL} from 'node:url'
 import {Match} from '../web/game.js'
 import {draftPool,matchTeams} from '../web/heroes.js'
-import {wealth} from '../web/equipment.js'
+import {teamGold} from '../web/economy.js'
 import {tickRate} from '../web/match-clock.js'
 
 const slots=['Farm Lane','Clash Lane','Mid Lane','Jungle','Roaming']
@@ -33,7 +33,8 @@ export function play(game,seconds=1500){
   for(let i=1;i<=seconds*tickRate&&game.winner==null;i++){
     game.tick(1/tickRate)
     if(i===240*tickRate){
-      lead=Math.round(game.heroes.reduce((sum,u)=>sum+(u.team?-1:1)*wealth(u),0))
+      const [blue,red]=teamGold(game)
+      lead=blue-red
     }
   }
   return {side:game.winner,time:Math.round(game.time),lead}

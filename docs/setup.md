@@ -189,6 +189,8 @@ In **Start Battle → Hero Selection**, pick a hero, adjust the lineup in **Team
 | Inspect both teams | Score at the top | S |
 | Return to the same draft | Draft | Esc |
 
+The top strip shows both teams’ kills and gold, including equipment. Beside the clock, **Red +3** means Red has three more gold than Blue. **Even** means their totals match. Pausing or stepping through a fight keeps the lead visible.
+
 **Both** shows both teams through fog and brush. Choose **Blue** or **Red** to see the field and minimap through that team's vision. The side colors stay fixed. Brush, stealth, structures and scouting affect which heroes appear. You can switch while paused. The scoreboard still shows both teams' stats and equipment. Changing the view leaves bot decisions unchanged.
 
 When a followed enemy disappears, the camera holds their last known position. A closed eye marks the spot and **Last seen** shows the match time. Choose a dimmed portrait with a previous sighting to revisit it. The camera resumes following when your team spots the hero again. Heroes the team has never seen are unavailable in that view.

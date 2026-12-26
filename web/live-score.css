@@ -20,9 +20,11 @@
 }
 #liveScore footer{
   position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#07182ae8;
-  color:white;padding:.1em .8em;font-size:clamp(10px,2.2dvh,19px);white-space:nowrap
+  color:white;padding:.1em .8em;font-size:clamp(10px,min(2.2dvh,3.8cqw),19px);white-space:nowrap
 }
-#liveScore time{color:var(--gold)}
+#liveScore time,#liveScore footer b{color:var(--gold);font-variant-numeric:tabular-nums}
+#liveScore footer b[data-team="0"]{color:#69d8ff}
+#liveScore footer b[data-team="1"]{color:#ff988c}
 #liveScore header{
   height:9cqw;display:flex;align-items:center;gap:5cqw;padding:0 3.2cqw;
   color:var(--tint);background:var(--title) center/100% 100%;font-size:3.6cqw

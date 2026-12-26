@@ -63,18 +63,64 @@ test('fractional cooldowns and Fortify use the same firing tick and chain as com
   }
 })
 
-test('a final short step can clear the perimeter before acquisition, only in the correct update order',()=>{
-  for(const early of [true,false]){
+test('the warning and final step agree even if a hero joins after the tower',()=>{
+  for(const late of [true,false]){
     const {g,d,u,step,warn}=setup()
-    if(!early)g.units.push(...g.units.splice(g.units.indexOf(u),1))
+    if(late)g.units.push(...g.units.splice(g.units.indexOf(u),1))
     const gap=(d.range-.04)/Math.SQRT2
     Object.assign(u,{x:d.x-gap,y:d.y+gap})
-    assert.equal(!!warn().exit,early)
+    assert.ok(warn().exit)
     g.input.move={x:-Math.SQRT1_2,y:Math.SQRT1_2}
     step(1)
-    assert.equal(d.focus===u,!early)
+    assert.ok(!d.focus&&!g.shots.some(s=>s.u===d))
     assert.ok(dist(u,d)>d.range)
   }
+})
+
+test('the warning checks a pursuing minion at the firing tick without moving it',()=>{
+  for(const ticks of [1,6])for(const leaving of [false,true]){
+    const {g,d,u,step,warn}=setup()
+    const gap=(d.range+(leaving?-1:1)*(ticks-.5)*3.5*dt)*Math.SQRT1_2
+    const m=g.add(0,'minion',{x:d.x-gap,y:d.y+gap},1500,50,2.2)
+    Object.assign(m,{lane:1,step:5,squad:{},skin:'warrior0'})
+    g.bot=(v,dt)=>{if(v===m)Match.prototype.bot.call(g,v,dt)}
+    d.next=ticks*dt
+    const attacker=g.heroes.find(v=>v.team===d.team)
+    const offset=leaving?-3:3
+    Object.assign(attacker,{x:m.x+offset,y:m.y-offset})
+    m.retaliation={attacker,life:attacker.life,until:2}
+    if(leaving)d.focus=m
+    const before={...m}
+    const threat=warn()
+    assert.deepEqual(m,before)
+    assert.equal(!!threat,leaving)
+    if(leaving){
+      assert.equal(threat.at,ticks*dt)
+      assert.ok(threat.cover)
+    }
+    step(ticks)
+    assert.equal(dist(d,m)>d.range,leaving)
+    assert.ok(d.focus===(leaving?u:m))
+    assert.ok(g.shots.some(s=>s.u===d&&s.v===d.focus))
+  }
+})
+
+test('a hidden defender cannot change the forecast of incoming cover',()=>{
+  const {g,d,warn}=setup()
+  const gap=(d.range+.04)*Math.SQRT1_2
+  const m=g.add(0,'minion',{x:d.x-gap,y:d.y+gap},1500,50,2.2)
+  Object.assign(m,{lane:1,step:5,squad:{},skin:'warrior0'})
+  const hidden=g.heroes.find(v=>v.team===d.team)
+  const target=g.add(d.team,'minion',{x:m.x+3,y:m.y-3},1000,50,2.2)
+  Object.assign(target,{lane:1,step:4,stun:2})
+  assert.equal(warn(),undefined)
+  Object.assign(hidden,{x:m.x-.5,y:m.y+.5,hiddenUntil:2})
+  m.retaliation={attacker:hidden,life:hidden.life,until:2}
+  assert.ok(g.concealed(hidden,m.team))
+  assert.equal(warn(),undefined)
+  hidden.hiddenUntil=0
+  assert.ok(!g.concealed(hidden,m.team))
+  assert.equal(warn().at,dt)
 })
 
 test('Disrupt, unfinished recovery, control and recall are checked against the firing tick',()=>{

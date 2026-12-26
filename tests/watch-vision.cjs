@@ -41,11 +41,13 @@ async function check(browser,flat){
     Match.prototype.tick=function(dt){
       if(!window.game){
         window.game=this
-        this.time=120
+        // Hold the fixture until Pause, regardless of renderer startup
+        // time. The fourth manual step crosses into the next second.
+        this.time=121-4*dt
         Object.assign(this.player,{x:46,y:46})
         Object.assign(this.heroes[5],{x:43,y:43})
       }
-      this.time+=dt
+      if(window.manualTicks)this.time+=dt
     }
   })
   await press('#watchDraft')
@@ -53,6 +55,7 @@ async function check(browser,flat){
   await page.waitForFunction(()=>window.game&&window.picture?.model[0]&&picture.model[5])
   await press('.watchPause')
   await page.waitForFunction(()=>document.querySelector('.watchPause').textContent==='Play')
+  await page.evaluate(()=>window.manualTicks=true)
   const step=async()=>{
     const tick=await page.evaluate(()=>picture.tick)
     await press('.watchStep')
@@ -100,6 +103,7 @@ async function check(browser,flat){
   await press('[data-follow="5"]')
   await page.waitForSelector('.watchPin')
   await inspect(0,true,false,42.9)
+  assert.equal(await page.innerText('.watchClock time'),'02:01.00')
   assert.equal(await page.innerText('.watchStamp'),'Last seen 02:00')
   await snap('last-seen')
   await page.evaluate(()=>{

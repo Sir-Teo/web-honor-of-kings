@@ -33,6 +33,26 @@ test('river phases use their own 5v5 spawns and reset aim on arrival',()=>{
   assert.deepEqual(g.pits,[{x:33.3964,y:28.9631},{x:66.2927,y:71.1461}])
   for(const pit of g.pits)assert.ok(open(pit.x,pit.y))
 })
+test('A free boss strikes the nearer committed jungler on either side, then holds aggro',()=>{
+  for(const team of [0,1]){
+    const g=match(),[b]=g.bosses
+    const junglers=g.heroes.filter(u=>u.hero.lane==='Jungle')
+    const near=junglers.find(u=>u.team===team),far=junglers.find(u=>u.team!==team)
+    Object.assign(near,b.spawn,{x:b.x+1,camp:b})
+    Object.assign(far,b.spawn,{x:b.x-10,camp:b})
+    Object.assign(g.player,b.spawn)
+    g.tick(1/30)
+    assert.equal(b.aggro?.team,team)
+    assert.ok(b.monsterStrike?.v===near)
+    far.x=b.x
+    g.tick(1/30)
+    assert.ok(b.aggro===near)
+    near.x=b.x+b.range+1
+    g.tick(1/30)
+    assert.ok(b.aggro===far)
+    assert.ok(b.monsterStrike?.v===near)
+  }
+})
 test('boss and Vanguard motion tracks bind to APK skeletons',()=>{
   const read=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
   for(const id of ['tyrant','overlord','vanguard','storm']){

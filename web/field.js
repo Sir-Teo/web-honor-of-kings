@@ -749,7 +749,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const peek=root.querySelector('#allyPeek'),vote=root.querySelector('#vote')
   const hudElements=[...root.querySelectorAll('#allies,#allyPeek,#score,#summon,#portal,#vote,#announcement')]
   if(game.replay)hudElements.push(...root.querySelectorAll(
-    '.watchTeam,.watchDeck,.watchScore,.watchScore time,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
+    '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
   const aimElements=[...root.querySelectorAll('#cancelCast,#aimInset')]
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
   const structureBars=[]

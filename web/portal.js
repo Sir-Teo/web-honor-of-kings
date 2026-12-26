@@ -3,6 +3,7 @@ import {manualHero} from './difficulty.js'
 import {advanceTime} from './match-clock.js'
 import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
+import {nearestContender} from './river.js'
 import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
@@ -181,13 +182,12 @@ export function portalTick(g){
   const p=g.portal,t=g.time
   for(const hero of g.heroes)if(hero.teleport)teleportTick(g,hero)
   if(t>=600)p.open=false
-  const inside=h=>h.hp&&dist(h,g.sprite.spawn)<=3
   if(!p.open||t<p.ready){
     if(p.channel)interruptTravel(g,p.channel.u,'Closed')
     p.owner=null
     return
   }
-  if(!p.owner||!inside(p.owner))p.owner=g.heroes.find(inside)||null
+  if(!p.owner?.hp||dist(p.owner,g.sprite.spawn)>3)p.owner=nearestContender(g,g.sprite.spawn,3)
   const c=p.channel
   if(!c)return
   const {u,v}=c

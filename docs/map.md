@@ -96,6 +96,8 @@ Tower shields, target changes on aggression, damage escalation and minion slows 
 
 ## Tower attacks and warnings
 
+Towers and crystals on both sides check range after movement. One last step out of the circle can prevent a new shot. A minion that walks in on that same step can also draw the first shot. Leaving the circle won’t stop a bolt already committed to you.
+
 A green line means a friendly unit is taking fire. When minions are covering you, an **orange !** on Attack, Last Hit or Tower warns that the next swing could hit a defending hero and turn the tower or crystal on you. Check which buttons are marked before tapping. Even a shot aimed at a tower can hit a defender behind it. The warning follows **Incoming shot warnings** and works independently of last-hit hints.
 
 The preview checks visible defenders, attack reach, projected lunges, weapon effects and protection at contact. A shield that absorbs the damage can still draw fire. The estimate assumes everyone else stays in place. Idle attacks and attack-move skip predicted pulls even if you turn off the warning. A direct attack or chase still goes through. Lane bots can aim at the structure to avoid a defender or back off when both shots would draw fire.
@@ -112,7 +114,7 @@ The estimate accounts for shields that expire or refill before impact and healin
 
 If you pan away from your hero, an arrow points back toward them. **Tower shot** shows time to arrival. **Tower fires in** shows the next firing opportunity when no shot is already on the way. Returning the camera to your hero restores the warnings below their feet. Turn off **Incoming shot warnings** to hide the new timers and the off-screen alert. The basic lock and incoming shot labels remain.
 
-**Last minion** warns you when committed shots will remove your remaining cover by the next firing tick and you’re next in line. The warning counts tower and crystal bolts together where firing circles overlap, even if the shooter has already fallen. It checks the current positions of allied heroes and minions, including the lower damage siege minions and Vanguards take from towers. It checks whether a Teleport will still protect the minion when each bolt lands and updates when a channel is interrupted. A new wave, movement or an attack on a defender can change the target.
+**Last minion** warns you when the last troop covering you could leave range or fall to a committed shot before the defense fires at you. The warning looks up to a second ahead, using visible enemies to estimate where the wave will move. It holds heroes at their current positions. It counts tower and crystal bolts together where firing circles overlap, even if the shooter has already fallen. It accounts for the lower damage siege minions and Vanguards take from towers and checks whether Teleport will still protect each minion when a bolt lands. A new wave, movement or an attack on a defender can change the target.
 
 Follow the teal chevrons to walk out before the next shot. The browser checks the route against terrain, other firing circles and visible attacks. A new slow or stun can close the escape window. Drag **Flash** to check the reachable landing point. [Aimed dashes and leaps](controls.md#skill-direction-and-touch-controls) also mark exposed landings and crossings. **In tower range** can mean a different tower covers the destination. The crystal and enemy fountain also count. These predictions are browser estimates.
 
@@ -163,6 +165,8 @@ At 0:30 the Fire Falcon appears near Farm Lane. Defeating it pays a base camp re
 The 12.1.1.10 detailed 5v5 bird prefab references a 54-frame Spell2 clip. Both WebGL meshes use its 113 tracks. The browser places contact at frame 35 of the 30 fps wing sweep and uses the existing APK danger textures on WebGL and Canvas. Replays store the warning, contact and resulting travel.
 
 At 1:00 the Teleportation Sprite appears on the Clash Lane circle. Defeat it to open the portal. The first hero inside can tap **Teleport** or press **P**, then select a living allied tower or minion on the map. Gold rings mark towers and cyan rings mark minions. Damage, movement, stuns, target loss or pressing Cancel interrupt the three-second channel. The portal cools down for 30 seconds after use. The sprite returns after 60 seconds. The circle closes at 10:00.
+
+If several heroes enter an unclaimed portal together, the one closest to the center gets it. Moving closer won’t displace the current occupant. A river boss without a target also picks the closest eligible challenger. For exact distance ties the browser uses the lower hero ID.
 
 The Clash Lane sprite uses the APK’s `Rise`, `Rise_idle` and `Rise_Out` animations in WebGL. Its entrance starts 0.7 seconds before each spawn in team vision. It becomes targetable at the usual spawn time. At ten minutes a surviving sprite dips away without opening the portal. A defeated sprite still plays its death clip. Reduced motion skips the entrance and departure. The clip assignments and hover height are visual approximations.
 
