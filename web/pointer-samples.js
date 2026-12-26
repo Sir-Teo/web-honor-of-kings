@@ -33,6 +33,17 @@ export function roundedLift(e,x,y){
   return e.type==='pointerup'&&Math.hypot(e.clientX-x,e.clientY-y)<.75
 }
 
+// Keep the last in-bounds sample for a stationary lift. A real move to
+// the threshold or a swipe delivered only on release still ends the tap.
+export function trackTap(e,press,radius){
+  if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<radius){
+    press.lastX=e.clientX
+    press.lastY=e.clientY
+    return true
+  }
+  return press.lastX!=null&&roundedLift(e,press.lastX,press.lastY)
+}
+
 // A swipe can leave a button and return between draws. For a tap that
 // cancels the gesture. For Adaptive Cast it sets the time aiming began.
 export function firstOutside(e,x,y,radius){

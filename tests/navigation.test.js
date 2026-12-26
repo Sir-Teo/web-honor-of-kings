@@ -386,6 +386,32 @@ test('holding Attack and ordering a target both take the short side of the jungl
   }
 })
 
+test('basic pursuit starts a swing on the step that catches a retreating opponent',()=>{
+  const dt=1/30
+  for(const id of [166,169])for(const mode of ['target','hold','moving']){
+    const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false,chase:'close',chaseWhenMove:true})
+    const u=g.player,v=g.heroes[5]
+    g.wave=Infinity
+    g.defend=()=>{}
+    Object.assign(u,{x:id===169?45:50,y:50})
+    Object.assign(v,{x:u.x+g.attackReach()+.01,y:u.y,slow:5,revealed:5})
+    g.bot=(h,step)=>{if(h===v)g.walk(v,{x:1,y:0},step)}
+    if(mode==='target')g.order(v,v)
+    else{
+      g.lockHero(v)
+      Object.assign(g.input,{attack:true,attackMode:'basic',attackPressed:true})
+      if(mode==='moving')g.input.move.x=-1
+    }
+    g.tick(dt)
+    assert.equal(u.attackAt,dt,mode)
+    assert.ok(u.lastStrike?.target===v)
+    // The opponent moves later in this tick, leaving range before the next.
+    assert.ok(dist(u,v)>g.attackReach())
+    for(let i=1;i<24;i++)g.tick(dt)
+    assert.ok(v.hp<v.max)
+  }
+})
+
 test('ranged pursuit stops on the near bank of both Azure camps for mouse and held Attack',()=>{
   for(const x of [34,66])for(const mode of ['target','hold','moving'])for(const extended of [false,true]){
     const g=new Match(heroes.find(h=>h.id===169),{chase:'close',chaseWhenMove:true})

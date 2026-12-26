@@ -6334,4 +6334,9 @@ dialog:has(>.playerRecord){width:min(390px,94vw);max-height:96dvh;background:non
   background:#0d1a2bf5;color:#ffe6ab;font-size:clamp(8px,var(--safe-width)/32,10px);font-weight:bold;line-height:13px
 }
 #barPicker .chosen::before{box-shadow:0 0 0 2px #ffe292,0 0 12px #ffbc43}
+#barPicker [data-locked]::after{
+  content:"";position:absolute;z-index:2;right:2%;top:2%;width:35%;aspect-ratio:1;
+  background:#071a2d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6.6 9V7a3.4 3.4 0 0 1 6.8 0v2' stroke='%23ffe292' stroke-width='2' fill='none'/%3E%3Crect x='4.5' y='8' width='11' height='8' rx='1.6' fill='%23ffe292'/%3E%3Cpath d='M10 11v2' stroke='%23071a2d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100%;
+  border-radius:50%;box-shadow:0 0 0 1px #ffe292
+}
 #barPicker .lost::before{content:"×";background:#112033;color:#91a9bd;display:grid;place-items:center}

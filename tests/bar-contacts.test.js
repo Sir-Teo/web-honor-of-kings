@@ -123,3 +123,12 @@ test('a lost option never returns or invalidates the other hero under the finger
     assert.ok(hit.stack.every(c=>!c.valid()))
   }
 })
+
+test('the picker receives the painted HP label position without expanding its hit area',()=>{
+  const {a,b,view,box}=contactScene()
+  view.save([box(a),{...box(b),labelTop:2}],null,10)
+  view.save([box(b),box(a)],null,20)
+  assert.equal(view.pick(40,5,15,25),null)
+  const hit=view.pick(40,16,15,25)
+  assert.deepEqual(hit.stack.map(c=>c.labelTop),[2,undefined])
+})

@@ -83,6 +83,34 @@ async function check(browser,width,height){
   await at(4.5)
   await send('touchEnd',caution)
   await local('caution',ready+4)
+  if(width===740){
+    // The scouting finger can lift while the signal thumb stays over
+    // the shared edge of Retreat and Assemble and the stick keeps moving.
+    const tick=await draw(36),scout=await center('#mini',3)
+    await send('touchStart',thumb,scout)
+    await send('touchStart',thumb,scout,plus)
+    await send('touchMove',thumb,scout,caution)
+    await page.waitForSelector('#quickSignals')
+    const box=await page.locator('[data-quick=gather]').boundingBox()
+    const edge={id:plus.id,x:box.x,y:box.y+box.height/2}
+    const selected=()=>page.locator('#quickSignals .over').evaluateAll(row=>row.map(el=>el.dataset.quick))
+    await send('touchMove',thumb,scout,edge)
+    await page.waitForSelector('[data-quick=gather].over')
+    assert.deepEqual(await selected(),['gather'])
+    assert.ok(await page.evaluate(()=>game.input.camera&&game.input.move.x>.9))
+    await send('touchEnd',scout)
+    assert.ok(await page.evaluate(()=>!game.input.camera&&game.call.type==='caution'))
+    // Model a browser that rounds a subpixel lift to the nearest CSS pixel.
+    const back={...edge,x:edge.x-.25,y:edge.y-3}
+    await send('touchMove',thumb,back)
+    await page.waitForSelector('[data-quick=retreat].over')
+    assert.deepEqual(await selected(),['retreat'])
+    await page.evaluate(()=>window.addEventListener('pointerup',e=>
+      Object.defineProperty(e,'clientX',{value:Math.round(e.clientX)}),{capture:true,once:true}))
+    await at(2.5)
+    await send('touchEnd',back)
+    await local('retreat',tick+2)
+  }
   await send('touchEnd')
   assert.deepEqual(errors,[])
   console.log(width,height,'direct call position, cooldown and + command while steering passed')

@@ -124,6 +124,24 @@ async function check(browser,width,height){
 
   const c=browser.browserType().name()==='chromium'&&await p.context().newCDPSession(p)
   const send=(type,...touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints})
+  if(c){
+    // A new bar unlock takes precedence over a different held portrait.
+    await p.evaluate(()=>{g.settings.portraits=true;g.lockHero(first)})
+    const portrait=p.locator('#portraits button:nth-child(2)')
+    await portrait.waitFor()
+    const box=await portrait.boundingBox()
+    const press={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
+    await send('touchStart',press)
+    const {x,y}=await point(),bar={x,y,id:2}
+    assert.deepEqual(await state(),[5,-1])
+    await send('touchStart',press,bar)
+    await send('touchEnd',bar)
+    await empty()
+    await send('touchEnd')
+    await empty()
+    await p.evaluate(()=>g.settings.portraits=false)
+    await portrait.waitFor({state:'hidden'})
+  }
   // Put a real enemy bar in the floating stick's starting zone, clear of
   // the visible joystick. A tap targets and a drag steers from that bar.
   await p.evaluate(()=>{Object.assign(first,{x:46,y:54});second.x=54})
@@ -147,6 +165,16 @@ async function check(browser,width,height){
     assert.ok(await p.evaluate(()=>!document.querySelector('#stick.engaged')&&!g.input.move.x))
     await send('touchEnd')
     assert.deepEqual(await state(),[5,5],mode+' small finger drift')
+    await p.evaluate(()=>g.lockTarget(null))
+    // A browser can round a stationary lift across the movement threshold.
+    await p.evaluate(()=>window.addEventListener('pointerdown',e=>{
+      window.addEventListener('pointerup',up=>Object.defineProperty(up,'clientX',
+        {value:e.clientX+8}),{capture:true,once:true})
+    },{capture:true,once:true}))
+    await send('touchStart',bar)
+    await send('touchMove',{...bar,x:x+7.75})
+    await send('touchEnd')
+    assert.deepEqual(await state(),[5,5],mode+' rounded lift after small finger drift')
     await p.evaluate(()=>g.lockTarget(null))
     await send('touchStart',bar)
     await send('touchMove',right)

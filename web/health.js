@@ -191,12 +191,12 @@ export function barContacts(game){
       if(frame.at>stamp)continue
       const {life:playerLife,at}=frame
       const hits=[]
-      for(const {u,life,left,top,right,bottom} of frame.boxes){
+      for(const {u,life,left,top,right,bottom,labelTop} of frame.boxes){
         if(x<left||x>right||y<top||y>bottom)continue
         // Even a canceled press belongs to the field, so it cannot fall
         // through to a nearby button. Never let a lost target return.
         let canceled=expired
-        hits.push({target:u,valid(){
+        hits.push({target:u,labelTop,valid(){
           if(!canceled&&(playerLife!==game.player.life||u.life!==life||
              unavailable.get(u)>=at||!game.canLock(u,'bar')))canceled=true
           return !canceled
@@ -426,7 +426,10 @@ export async function healthBars(game,reduced){
     }
     const k=b.heroScale??Math.max(.32,width/186),left=Math.round(x-93*k)
     // Include the level badge and resource strip, excluding floating labels.
-    targets.push({u,life:u.life,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k})
+    // Keep the selected HP label clear of the picker without making
+    // the label itself part of the tap target.
+    const labelTop=selection?Math.round(y)+(b.readout?.top??-26):undefined
+    targets.push({u,life:u.life,left:left-56*k,right:left+190*k,top:Math.round(y)-17*k,bottom:Math.round(y)+43*k,labelTop})
     const {general,current,total,preview}=healthSegments(u,t,game.replay||u.team===player.team,healing?.get(u))
     const hp=186*k*u.hp/total
     const color=u===player?'green':u.team===player.team?'blue':'red'

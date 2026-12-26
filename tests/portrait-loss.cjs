@@ -79,6 +79,32 @@ async function check(browser,width,height){
       assert.ok(await page.evaluate(()=>!game.player.cd[1]&&!game.input.order&&!game.input.bufferedSkill),
         'a returning portrait inherited a skill drag')
     }
+    // Clearing a newer lock must not bring back an older held attack.
+    await reset(touch)
+    const pending=await center(second)
+    await down(pending)
+    if(touch){
+      const unlock=await center(first,2)
+      await send('touchStart',pending,unlock)
+      await send('touchEnd',unlock)
+    }else{
+      await page.keyboard.press('l')
+      assert.ok(await page.evaluate(()=>game.lockedHero()===foe))
+      await page.evaluate(()=>{foe.x=85;advance(1);foe.x=53;advance(1)})
+    }
+    assert.ok(await page.evaluate(()=>!game.input.lock&&!game.input.bufferedAttack))
+    await up()
+    assert.ok(await page.evaluate(()=>!game.input.lock&&!game.input.bufferedAttack),
+      'an older portrait press revived an attack after unlock')
+    if(!touch){
+      await reset(false)
+      await down(await center(first))
+      await page.keyboard.press('x')
+      await up()
+      assert.ok(await page.evaluate(()=>!game.input.lock&&!game.input.bufferedAttack),
+        'Stop must cancel a pending portrait press even without a prior lock')
+    }
+
     // Losing a different enemy and adding a new one must preserve a
     // valid second portrait and its position under a stationary press.
     await reset(true)

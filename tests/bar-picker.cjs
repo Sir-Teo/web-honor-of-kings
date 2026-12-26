@@ -53,11 +53,13 @@ async function run(){
       })
       const state=()=>page.evaluate(()=>[g.lockedHero()?.hero.name||'',g.input.bufferedAttack?.target.hero.name||''])
       const open=async()=>{
-        await send('touchStart',await point())
+        const finger=await point()
+        await send('touchStart',finger)
         await picker.waitFor()
         assert.equal(await choices.count(),count)
         const box=await picker.boundingBox()
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
+        if(finger.y>=box.height+16)assert.ok(box.y+box.height<=finger.y-12,'picker should clear the fight')
         assert.ok(await page.evaluate(()=>!g.input.move.x&&!g.input.move.y&&!g.input.camera))
       }
       const aim=async i=>{
@@ -81,6 +83,37 @@ async function run(){
         await send(type)
         await picker.waitFor({state:'hidden'})
         assert.ok(await page.evaluate(()=>!g.input.camera&&!g.input.move.x&&!g.input.move.y))
+      }
+      const steerAfterOpen=async(releaseStickFirst=false)=>{
+        await open()
+        const rect=await page.locator('#stick').boundingBox()
+        const stick={x:rect.x+rect.width/2,y:rect.y+rect.height/2,id:3}
+        const up={...stick,y:stick.y-30}
+        const target=await aim(1)
+        const box=await choices.nth(1).boundingBox()
+        const pick={x:box.x+box.width/2,y:box.y+box.height/2,id:1}
+        await send('touchStart',pick,stick)
+        assert.ok(await picker.isVisible(),'grabbing the stick closed the picker')
+        await send('touchMove',pick,up)
+        await page.waitForFunction(()=>g.input.move.y<-.9)
+        assert.equal(await choices.nth(1).getAttribute('class'),'chosen')
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/steer-pick-'+width+(releaseStickFirst?'-floating':'')+'.png'})
+        if(releaseStickFirst){
+          await send('touchEnd',up)
+          assert.ok(await picker.isVisible())
+          assert.deepEqual(await state(),['',''])
+        }else{
+          await send('touchEnd',pick)
+          assert.ok(await picker.isHidden())
+          assert.ok(await page.evaluate(()=>g.input.move.y<-.9))
+          assert.deepEqual(await state(),[target,target])
+        }
+        await end()
+        assert.deepEqual(await state(),[target,target])
+        // The previous choice was painted above its neighbors. Wait for
+        // the unlocked order before sampling the next front bar.
+        await page.evaluate(()=>{g.lockTarget(null);bars.clear()})
+        await page.waitForFunction(()=>enemies.every(u=>bars.has(u)))
       }
       const loseFront=async()=>{
         await open()
@@ -125,6 +158,14 @@ async function run(){
       await open()
       const locked=(await names()).indexOf(name)
       assert.notEqual(locked,-1)
+      assert.equal(await choices.locator('img').count(),count)
+      assert.equal(await picker.locator('[data-locked] img').getAttribute('alt'),name)
+      if(height>width){
+        const box=await picker.boundingBox()
+        const anchor=await page.evaluate(()=>bars.get(g.lockedHero()).y)
+        assert.ok(box.y+box.height<=anchor-36,'picker covers the selected HP label')
+      }
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/locked-choice-'+width+'.png'})
       await aim(locked)
       assert.ok((await picker.innerText()).includes('Unlock '+name))
       assert.equal(await picker.locator('[data-attack-ready]').count(),count-1)
@@ -137,7 +178,13 @@ async function run(){
       await aim(1)
       await end('touchCancel')
       assert.deepEqual(await state(),['',''])
+      await steerAfterOpen()
       if(count===2){
+        await open()
+        await aim(1)
+        await page.keyboard.press('x')
+        await end()
+        assert.deepEqual(await state(),['',''])
         // A bar choice with the other thumb must leave steering alone.
         const rect=await page.locator('#stick').boundingBox()
         const stick={x:rect.x+rect.width/2,y:rect.y+rect.height/2,id:3}
@@ -186,6 +233,7 @@ async function run(){
       // can be chosen even when the permanent portrait controls are off.
       await page.evaluate(()=>{g.settings.stickMode='follow';position(46,54)})
       await page.waitForFunction(()=>bars.get(enemies[0]).x<innerWidth/2)
+      await steerAfterOpen(true)
       if(count===3)await loseFront()
       await open()
       const target=await aim(count-1)

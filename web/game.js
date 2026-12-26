@@ -687,6 +687,13 @@ export class Match{
     }
     return !!this.input.order
   }
+  pursuitAction(order){
+    if(order.skill==null)this.attack(this.player,order.target)
+    else{
+      this.input.order=null
+      this.cast(this.player,order.skill,null,null,order)
+    }
+  }
   followOrder(dt){
     const u=this.player,order=this.input.order,e=order.target
     if(order.objectiveWalk?.assist&&!checkAssist(this,order))return
@@ -705,17 +712,11 @@ export class Match{
     if(engage())return
     const {skill}=order
     const reach=skill!=null?shape(u.hero,skill).reach:e&&this.attackReach()
-    if(skill!=null){
-      if(u.cd[skill]>this.time||u.mana<u.hero.cost[skill]||u.recall||controlLock(u,this.time,'skill')){
-        this.endPursuit()
-        return
-      }
-      if(dist(u,e)<=reach){
-        this.input.order=null
-        this.cast(u,skill,null,null,order)
-        return
-      }
-    }else if(e&&dist(u,e)<=reach){this.attack(u,e);return}
+    if(skill!=null&&(u.cd[skill]>this.time||u.mana<u.hero.cost[skill]||u.recall||controlLock(u,this.time,'skill'))){
+      this.endPursuit()
+      return
+    }
+    if(e&&dist(u,e)<=reach)return this.pursuitAction(order)
     const from=pos(u),budget=dt
     if(e){
       const plan=order.walk=pursuitPath(u,e,reach,skill==null?Infinity:lockRange,order.walk)
@@ -731,6 +732,8 @@ export class Match{
       // A knockback or blink before the next tick needs a new path.
       plan.fromX=u.x
       plan.fromY=u.y
+      // Act before a retreating enemy steps back out of range.
+      if(dist(u,e)<=reach&&this.checkPursuit())return this.pursuitAction(order)
     }else while(dt>1e-8){
       // A ground order has no attack radius. Reach the requested point
       // even for small corrections, then spend spare time on the next leg.
@@ -760,6 +763,12 @@ export class Match{
     }
     order.stuck=dist(from,u)<.001?(order.stuck||0)+budget:0
     if(order.stuck>.5)this.input.order=null
+  }
+  // A retreating target can step out of range later in this same tick.
+  // Recheck the chosen target from the new position before it moves.
+  attackOnArrival(target,reach,mode){
+    if(dist(this.player,target)<=reach&&this.canFocus(target))
+      this.attack(this.player,target,null,mode)
   }
   stopAttacks(){
     this.walkResult=null
@@ -819,7 +828,8 @@ export class Match{
         if(next){
           input.autoStopped=false
           input.focus=next
-          return this.walkTo(u,next,dt,false,range)
+          this.walkTo(u,next,dt,false,range)
+          return this.attackOnArrival(next,range,input.attackMode??'basic')
         }
       }
     }
@@ -869,7 +879,10 @@ export class Match{
       // Without steering, hold Attack to approach even during recovery.
       if(!gap||moving||input.aiming||input.preview)return
       input.focus=this.attackTarget(range+gap,false,direct)
-      if(input.focus)this.walkTo(u,input.focus,dt,false,range)
+      if(input.focus){
+        this.walkTo(u,input.focus,dt,false,range)
+        this.attackOnArrival(input.focus,range,input.attackMode??'basic')
+      }
       return
     }
     if(buffer?.target&&!pressed)this.lostSwing(buffer)

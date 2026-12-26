@@ -56,9 +56,41 @@ test('a marked skill follows the preview to the first reachable casting point, e
     assert.ok(dist(p,guide.end)<1e-5)
     assert.ok(Math.abs(g.time-60-guide.seconds)<.07)
     assert.equal(pursuitGuide(g),undefined)
-    tick()
     assert.ok(p.cd[slot]>g.time&&!g.input.order)
     assert.equal(p.mana,before-p.hero.cost[slot])
+  }
+})
+
+test('a marked skill casts on the step that catches a retreating enemy',()=>{
+  for(const id of [109,174]){
+    const {g,p,h,slot,launch,tick}=lane(id,[40,50],[50,50])
+    const reach=shape(p.hero,slot).reach,mana=p.mana
+    Object.assign(h,{x:p.x+reach+.01,slow:g.time+5})
+    g.bot=(u,dt)=>{if(u===h)g.walk(u,{x:1,y:0},dt)}
+    assert.ok(launch())
+    assert.ok(g.input.order?.target===h)
+    assert.equal(p.mana,mana)
+    assert.equal(p.cd[slot],0)
+    Object.assign(g.heroes[6],{x:p.x+reach-.2,y:p.y})
+    tick()
+    assert.ok(!g.input.order)
+    assert.ok((p.vault?.target??g.dajiShots[0]?.target)===h)
+    assert.equal(p.mana,mana-p.hero.cost[slot])
+    assert.ok(p.cd[slot]>g.time)
+  }
+})
+
+test('a marked approach stops before the final step if mana or cooldown prevents the cast',()=>{
+  for(const blocked of ['mana','cooldown']){
+    const {g,p,slot,launch,tick}=lane(109,[40,50],[48.01,50])
+    assert.ok(launch())
+    if(blocked==='mana')p.mana=0
+    else p.cd[slot]=g.time+3
+    const ready=p.cd[slot]
+    tick()
+    assert.ok(!g.input.order&&!g.dajiShots.length)
+    assert.equal(p.x,40)
+    assert.equal(p.cd[slot],ready)
   }
 })
 

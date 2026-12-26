@@ -244,7 +244,10 @@ test('only a held attack closes the gap when the reserved target steps out of re
     const start=u.x
     advance(1)
     assert.ok(held?u.x>start:u.x<start)
-    assert.equal(attacks.length,0)
+    // Only the held command can swing on arrival. The stale reservation
+    // must never fire an extra shot on the following tick.
+    assert.equal(attacks.length,Number(held))
+    if(held)assert.ok(attacks[0]===v)
     assert.equal(input.bufferedAttack,null)
     advance(1)
     assert.equal(attacks.length,Number(held))

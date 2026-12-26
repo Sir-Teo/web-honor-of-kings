@@ -59,9 +59,13 @@ export function barPicker(hud,g){
     refresh()
     const safe=hud.getBoundingClientRect(),{width,height}=panel.getBoundingClientRect()
     const x=tap.x-safe.left,y=tap.y-safe.top
-    const above=y-height-32
+    // On short landscape screens reduce the gap before putting the
+    // picker below the bar, where it can conceal the whole fight.
+    const above=y-height
+    const label=choices.find(c=>c.labelTop!=null)
+    const top=label?Math.min(above-32,label.labelTop-safe.top-height-4):above-32
     panel.style.left=Math.max(4,Math.min(x-width/2,safe.width-width-4))+'px'
-    panel.style.top=Math.max(4,Math.min(above>=4?above:y+32,safe.height-height-4))+'px'
+    panel.style.top=Math.max(4,Math.min(above>=16?top:y+32,safe.height-height-4))+'px'
     for(const slot of slots)slot.box=slot.el.getBoundingClientRect()
     return true
   }
@@ -73,12 +77,14 @@ export function barPicker(hud,g){
       if(!slot.contact.valid()){
         slot.contact=null
         slot.el.replaceChildren()
+        slot.el.removeAttribute('data-locked')
         slot.el.removeAttribute('data-attack-ready')
         slot.el.className='lost'
         if(selected===slot)selected=null
         continue
       }
       const u=slot.contact.target
+      slot.el.toggleAttribute('data-locked',u===locked)
       slot.el.toggleAttribute('data-attack-ready',g.settings.attackTiming!==false&&u!==locked&&g.canTapAttack(u))
       const hp=Math.ceil(100*u.hp/u.max)
       if(hp!==slot.hp)slot.el.style.setProperty('--hp',hp+'%')

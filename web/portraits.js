@@ -52,6 +52,11 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   // Hold the slots until release. The shared tap handler commits touch
   // commands on the lift and rejects drags and delayed native clicks.
   const presses=new Map()
+  // A deliberate change supersedes every other pending tap, even if
+  // the new lock is cleared before those fingers lift.
+  function cancelPresses(){
+    for(const press of presses.values())press.canceled=true
+  }
   let aim,cancel,releasing,dx=0,dy=0,moved=false
   function anchor(button){
     const {x,y,width,height}=button.getBoundingClientRect()
@@ -101,7 +106,9 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       // Mouse clicks arrive after pointerup removed the original press.
       // Keep it through any simulation steps run by the release itself.
       releasing=press
+      const before=g.input.lock
       try{activate(e,event,valid)}finally{releasing=null}
+      if(!press.canceled&&g.input.lock!==before)cancelPresses()
     },event=>{
       const press={button:b,enemy:e,life:e.life,playerLife:g.player.life,lock:g.input.lock}
       if(event){
@@ -272,7 +279,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   function cycle(){
     const visible=enemies.filter(e=>g.portraitVisible(e))
     const i=visible.indexOf(g.lockedHero())
-    if(visible.length)g.lockHero(visible[(i+1)%visible.length])
+    if(visible.length&&g.lockHero(visible[(i+1)%visible.length]))cancelPresses()
   }
   function select(e,overCancel=false){
     // Crossing a gap preserves the last target's position. Entering
@@ -316,7 +323,7 @@ export function enemyPortraits(panel,g,activate,bindCommand){
   function hovered(){
     return slots.find(slot=>slot.visible&&slot.button.matches(':hover'))?.enemy??null
   }
-  return {update,afterStep,cycle,at,hovered,select,endAim,measure,drawLink,pin,
+  return {update,afterStep,cycle,cancelPresses,at,hovered,select,endAim,measure,drawLink,pin,
     get moved(){return moved},
     get castTarget(){return linked?.chosen?linked.enemy:null},
     get target(){return selected},

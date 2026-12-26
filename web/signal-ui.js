@@ -2,7 +2,7 @@ import {routeOrder,awaitingSpawn} from './respawn.js'
 import {mapRoutes} from './map-route.js'
 import {signalAim,paintSignalAim} from './signal-aim.js'
 import {holdControl,releaseControl} from './touch-layout.js'
-import {earlierMoves,firstOutside} from './pointer-samples.js'
+import {earlierMoves,firstOutside,roundedLift} from './pointer-samples.js'
 import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,signalChoices,reports} from './signals.js'
 
 const commandArt=type=>'assets/'+(type==='caution'||reports.some(c=>c[0]===type)?'signal-':'ping-')+type+'.png'
@@ -280,6 +280,9 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   }
   function trackQuick(e){
     const x=e.clientX,y=e.clientY
+    // Keep the highlighted choice when the browser rounds the final lift.
+    // releaseAim still checks the target against the live match.
+    if(finger.box&&roundedLift(e,finger.lastX,finger.lastY))return
     if(!finger.dragged&&firstOutside(e,finger.x,finger.y,9))finger.dragged=true
     if(!finger.dragged&&quick.hidden&&e.timeStamp<finger.holdAt)return
     clearTimeout(timer)
@@ -293,12 +296,15 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     const point=locationOn(mini,x,y,mapLayout.box)
     let command
     for(const [i,option] of options.entries()){
-      const over=!!locationOn(option,x,y,finger.targets[i])
+      // Adjacent commands share a boundary. Only the right-hand cell owns it.
+      const b=finger.targets[i]
+      const over=x>=b.left&&x<b.right&&y>=b.top&&y<b.bottom
       option.classList.toggle('over',over)
       if(over)command=option.dataset.quick
     }
     finger.aim=signalAim(g,'auto',!command&&point,finger.aim,mapLayout.box.width)
     finger.command=command
+    finger.lastX=x;finger.lastY=y
   }
   expand.onpointerdown=e=>{
     touchPress=e.pointerType==='touch'

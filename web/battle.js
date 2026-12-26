@@ -91,7 +91,7 @@ import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
 import {alternateIcons,skillForm,skillTitle} from './skill-form.js'
-import {earlierMoves,firstOutside,moveTime,roundedLift} from './pointer-samples.js'
+import {earlierMoves,firstOutside,moveTime,roundedLift,trackTap} from './pointer-samples.js'
 import {stickDrag,floatingStick} from './joystick.js'
 import {routeStop,openingWalk} from './route-stop.js'
 import {objectiveReadout} from './objective-walk.js'
@@ -647,7 +647,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   root.addEventListener('pointerdown',e=>{
     if(paused||cancelWithRightClick(e))return
     if(e.pointerType==='touch')view.touchSample?.(e.timeStamp)
-    endBarChoice()
+    // Once a hold has opened the picker, the other thumb can start
+    // steering. An undecided field tap still yields to the new press.
+    if(e.pointerType!=='touch'||e.target!==stick)endBarChoice()
     panField.cancelTap()
     if(stickTap)stickTap.action=null
     if(tip.browsing)tip.hide()
@@ -1101,9 +1103,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     return unit(x,y)
   }
   let dragStick,stickHome,stickTap
-  const withinTap=e=>stickTap&&Math.hypot(e.clientX-stickTap.x,e.clientY-stickTap.y)<stickTap.radius
-  function resetStick(){
-    if(joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
+  const withinTap=e=>stickTap&&trackTap(e,stickTap,stickTap.radius)
+  function resetStick(keepCapture=false){
+    if(!keepCapture&&joystick!=null&&stick.hasPointerCapture(joystick))stick.releasePointerCapture(joystick)
     joystick=null
     dragStick=stickHome=stickTap=null
     releaseControl(stick)
@@ -1257,13 +1259,16 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   }
   function commitBar(contact,up){
     if(paused||aimOwner!=null||precision.active||!contact.valid()||!beforeAction(up)||!contact.valid())return
+    // Unlocking or saving a distant lock supersedes an older portrait
+    // press even when the bar tap does not order a swing.
+    portraits.cancelPresses()
     if(g.tapLock(contact.target,'bar'))feedback.press('basic')
   }
   function endBarChoice(e){
     const id=barChoices.pointerId
     if(id==null)return
     const contact=barChoices.release(e)
-    if(id===joystick)resetStick()
+    if(stick.hasPointerCapture(id))stick.releasePointerCapture(id)
     if(contact)commitBar(contact,e)
   }
   function barTap(e){
@@ -1340,7 +1345,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const target=contact?.target
       if(!beforeAction(e)||target&&contact.life!==target.life)return
       g.input.bufferedSkill=null
-      g.lockTarget(target===g.lockedTarget()?null:target)
+      if(g.lockTarget(target===g.lockedTarget()?null:target))portraits.cancelPresses()
       return
     }
     if(pendingCast(g.input)){
@@ -2012,6 +2017,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(k==='l'&&settings.portraits&&beforeAction(e))portraits.cycle()
     if(k==='x'&&beforeCommand(e)){
       endSteering()
+      portraits.cancelPresses()
+      endBarChoice()
+      panField.cancelTap()
+      if(stickTap)stickTap.action=null
       for(const key of [' ','heroAttack','z','c'])held.delete(key)
       attackPointers.clear();attacks.clear();feedback.clear()
       precision.clear();g.stopAttacks();stopAim()
@@ -2483,10 +2492,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       if(!p.hp||aimOwner!=null||precision.active)endBarChoice()
       else barChoices.refresh()
     }else if(barChoices.open(tap,now)){
-      // Keep capture on the original element until release. The slide
-      // must never start a pan, steer or reach a button underneath it.
+      // Retain capture for the picker finger, including a hold inside
+      // the floating stick zone. Free the joystick for a separate press.
       if(tap===panField.pendingTap)panField.release()
-      else stickTap.action=null
+      else resetStick(true)
     }
     if(g.input.freeCamera&&picker.hidden&&!calls.open&&aimOwner==null){
       const pointer=g.input.attack||p.beam>g.time?null:mouseAim

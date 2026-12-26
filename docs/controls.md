@@ -45,7 +45,7 @@ Gold segments show learned ranks, up to six for a basic skill and three for an u
 
 ## Desktop combat
 
-The desktop action bar sits at the bottom center. To steer continuously, hold the right mouse button on open ground and drag at least eight pixels. Release to stop, or press a movement key to take over. Right-click an enemy to pursue until it dies or leaves vision. **X** stops pursuit. Right-click or **Esc** cancels a skill preview.
+The desktop action bar sits at the bottom center. To steer continuously, hold the right mouse button on open ground and drag at least eight pixels. Release to stop, or press a movement key to take over. Right-click an enemy to pursue until it dies or leaves vision. **X** stops pursuit and cancels any portrait or health bar selection still under your finger. Right-click or **Esc** cancels a skill preview.
 
 A dashed line ends where your hero expects to enter attack range. **Walk · ~1.4s** estimates how long it will take to get there. The line updates as the target moves. With **Incoming shot warnings** on, orange marks an approach that enters or crosses an enemy firing circle. Minion cover can change who takes the shot.
 
@@ -183,7 +183,7 @@ A gold sword on a portrait means a tap can lock the target and start or queue on
 - **Hold** to repeat. Moving the cursor guides later swings. Starting a skill with a second finger leaves a repeating attack active until you lift the attack finger.
 - **Press during recovery** to reserve a swing up to 150 ms early. The browser rounds this window to the next simulation tick. Losing sight or range, starting to aim a skill, getting stunned or pressing **X** cancels the reservation.
 - If your queued target moves beyond reach, you’ll see **Out of range · Attack canceled**. If it disappears, you’ll see **Target lost · Attack canceled**. A queued tap cannot switch enemies or hit the same enemy after revival. Holding Attack or enabling Auto basic attack allows a fresh swing. Losing sight also cancels a strike still winding up. A projectile already in flight can keep going.
-- When a reserved swing becomes ready at the edge of reach, your hero can strike before taking the step that would carry you out of range. If the target has already moved away, a released tap lets you keep retreating. Holding Attack follows your chase settings.
+- When a reserved swing becomes ready at the edge of reach, your hero can strike before taking the step that would carry you out of range. If the target has already moved away, a released tap lets you keep retreating. Holding Attack follows your chase settings. When you catch a retreating enemy, a ready basic attack starts on the step that brings you into range. This also applies to right-click pursuit.
 - A right-click to walk or pursue replaces an earlier attack tap still waiting for its first simulation step. An attack already in motion continues. Holding Space keeps the attack command active.
 - While holding **Attack**, tap **Last Hit** or **Tower** to direct one ready or reserved swing. If both buttons go down together, **Last Hit** or **Tower** takes priority. Release that button and keep holding **Attack** to resume your usual target on the next swing. Pressing **Attack** again after release replaces a reservation.
 - If a locked hero disappears, a queued **Last Hit** or **Tower** still goes through while its own target remains available. Selecting a new portrait or health bar can replace an earlier tap, even before the next tick.
@@ -227,9 +227,9 @@ Turn on **Settings → Attack → Tap enemy health bars** to target a nearby her
 
 Tap the health bar or a hero’s level badge to lock on. Your hero attacks once if the target is in reach and the attack is ready or almost ready. You can keep steering with your other thumb. Tap the same bar again to unlock.
 
-If enemy bars overlap, a quick tap picks the top bar. A locked hero stays above the other enemies, even if you chose them by portrait. Tap their bar again to unlock without switching to a different hero. To choose another target, hold still for **350 ms** where the bars overlap. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. You can slide to another choice right up to release. A tiny rounding difference at the edge of a portrait keeps your highlighted choice. Lift outside the row to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
+If enemy bars overlap, a quick tap picks the top bar. A locked hero stays above the other enemies, even if you chose them by portrait. Tap their bar again to unlock without switching to a different hero. To choose another target, hold still for **350 ms** where the bars overlap. A gold padlock marks your current target. Slide onto a portrait or monster icon to check the name and whether lifting will lock or unlock it. Release there to confirm. You can slide to another choice right up to release. A tiny rounding difference at the edge of a portrait keeps your highlighted choice. Lift outside the row to cancel. **Monster Health → Hide** hides the monster’s health percentage in the picker.
 
-The choices come from the frame you touched. If the top enemy dies, leaves sight or moves out of lock range, a quick tap cancels. Keep holding to choose among the original enemies if at least two are still eligible. Once the row opens, an enemy who disappears leaves an empty spot until you lift. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans.
+The choices come from the frame you touched. If the top enemy dies, leaves sight or moves out of lock range, a quick tap cancels. Keep holding to choose among the original enemies if at least two are still eligible. Once the row opens, an enemy who disappears leaves an empty spot until you lift. Holding a single bar past 350 ms cancels the tap. Moving before the portraits appear still steers or pans. You can hold the joystick before opening the row or start steering with your other thumb once it opens. Lift either finger first.
 
 A bar just outside a skill or attack button takes priority over the button’s extra touch area. If the target dies or the tap arrives more than 350 ms late, the game cancels the recorded bar press without passing it to the nearby skill. Tapping the button itself still uses it.
 
@@ -249,7 +249,7 @@ A tap orders one basic attack if the enemy is in reach and your swing is ready o
 
 On touch, the attack uses the moment you lift your finger. Dragging away from a portrait cancels the tap, even if you slide back. If the enemy disappears during a tap, tap again when they return. Browser toolbar changes keep the portrait under your finger while you tap or aim a skill. When you drag onto **Cancel**, the circle stays put and nearby portraits move clear if the toolbar changes. You can still drag back to a portrait before lifting.
 
-If you select a different portrait with a second finger or cycle targets with **L**, lifting the older press leaves the newer lock and its queued attack alone.
+If you change targets with a second finger or cycle with **L**, the older press can no longer order an attack. You can also unlock with a portrait or health bar while holding another portrait. Lifting the first finger leaves the lock clear.
 
 After securing a Shadow Vanguard, look for the gold outline and dashed minimap route. Hover over a lane or hold its button to preview the flight. Move off the button before releasing to cancel. Tap **Clash**, **Mid** or **Farm** or press **4**, **5** or **6** to launch. The small time under each lane estimates the flight to the first surviving defense. The larger timer counts down the time left to choose.
 
@@ -560,7 +560,7 @@ Hold **Souleater** to see the shield from up to three visible enemies, including
 
 The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. **Target lost · Aim again** means the mark expired. Lift to cancel or swipe to select a new target. A replacement enemy cannot take the cast while you hold still. During a short stun the queued skill keeps the same enemy. It cancels if that enemy dies, disappears or leaves the aimed region, even briefly.
 
-Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
+Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. Your hero casts on the first step that brings the marked target into range, even if the target keeps running. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
 
 If you queue a skill during a short stun, then steer or give a new movement order, the skill won’t take over your route when the stun ends. It can still fire if the marked target comes into reach. Movement skills keep the direction you released.
 

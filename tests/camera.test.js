@@ -421,3 +421,18 @@ test('field taps share the camera threshold and cancel on lost ownership, motion
     assert.equal(count,1,cameraMovement)
   }
 })
+
+test('rounding a stationary lift does not change a field tap into a pan',()=>{
+  for(const cameraMovement of ['swipe','wheel','off']){
+    const {drag,event}=touchPan({cameraMovement},{start:()=>true,turn:()=>null,hide(){},endShift(){}})
+    drag.release()
+    let count=0
+    const tap={valid:()=>true,activate:()=>count++}
+    for(const [move,lift] of [[507.75,508],[507.75,509],[508,508]]){
+      drag.start(event(500),tap)
+      drag.move({...event(move),type:'pointermove'})
+      drag.release({...event(lift),type:'pointerup'})
+      assert.equal(count,1,cameraMovement)
+    }
+  }
+})

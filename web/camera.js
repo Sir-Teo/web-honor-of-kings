@@ -1,4 +1,4 @@
-import {earlierMoves} from './pointer-samples.js'
+import {earlierMoves,trackTap} from './pointer-samples.js'
 import {reach} from './aim.js'
 import {battleCamera} from './assets/terrain/camera.js'
 
@@ -190,7 +190,7 @@ export function cameraDrag(el,game,view,touch){
     return true
   }
   function moveSample(e){
-    if(drag.tap&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=threshold)drag.tap=null
+    if(drag.tap&&!trackTap(e,drag,threshold))drag.tap=null
     if(drag.tapOnly)return
     if(drag.wheel){
       // Settle the previous heading up to the input event. A reversal
@@ -235,7 +235,7 @@ export function cameraDrag(el,game,view,touch){
     // A pan that returns to its origin is still a pan. Check the last
     // sample too, since a fast swipe may only deliver down and up.
     const tap=drag.tap&&!drag.point&&e?.type==='pointerup'&&ownsCamera()&&
-      Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<threshold?drag.tap:null
+      trackTap(e,drag,threshold)?drag.tap:null
     if(drag.point&&input.camera===drag.point)input.camera=null
     if(drag.wheel)touch.hide()
     el.classList.remove('panning')
