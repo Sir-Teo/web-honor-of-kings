@@ -59,6 +59,40 @@ export function allowsSwing(input,mode){
   return !input.attack||input.attackMode==='basic'||input.attackMode===mode
 }
 
+// Explicit lock changes already clear reservations. Losing sight of an
+// unrelated portrait must not cancel a queued Last Hit or Tower tap.
+export function reservationLock(buffer,lock){
+  return lock===buffer.lock||!lock&&auxiliaryMode(buffer.mode)&&buffer.lock?.target!==buffer.target
+}
+
+// Drawing cannot drop a stale lock or consume a pending command.
+export function queuedAttack(g,hidden){
+  const {input,player:u,time:t}=g,buffer=input.bufferedAttack
+  if(!buffer||!(buffer.until>=t)||!u.hp||u.recall||input.order||input.preview||input.aiming||
+     input.precision&&!auxiliaryMode(input.attack?input.attackMode:buffer.mode)||!allowsSwing(input,buffer.mode))return
+  let lock=input.lock
+  if(lock&&(lock.life!==lock.target.life||!g.canLock(lock.target,lock.source,hidden)))lock=null
+  if(!reservationLock(buffer,lock))return
+  if(buffer.dash)return u.empowered>t?buffer:undefined
+  const v=buffer.target
+  if(v&&buffer.life===v.life&&g.canFocus(v,hidden)&&Math.hypot(v.x-u.x,v.y-u.y)<=g.attackReach())return buffer
+}
+
+// A directional preview follows the next committed swing, including a
+// released auxiliary tap. Never redirect a lost reservation to a bystander
+// or turn it into an empty dash while waiting for the simulation to catch up.
+export function directionalAttack(g,reach,hidden){
+  const {input,player:u}=g,{order,bufferedAttack}=input
+  if(!order&&bufferedAttack?.until>=g.time)return queuedAttack(g,hidden)
+  if(order?.target&&order.life!==order.target.life)return
+  // The usual selector can clear a lock. Only let it change a copy here.
+  const scene=input.lock?Object.create(g):g
+  if(input.lock)scene.input=Object.create(input)
+  const target=order?.attackMove?scene.attackMoveScan().target:order?.target||scene.attackTarget(reach)
+  if(!target)return order?.attackMove?undefined:{}
+  if(g.canFocus(target,hidden)&&Math.hypot(target.x-u.x,target.y-u.y)<=reach)return {target}
+}
+
 // Reject distant candidates on either axis before checking status and
 // measuring a radius. Keep the same inclusive circle and distance for
 // tie-breaking, including enemies exactly on top of the attacker.

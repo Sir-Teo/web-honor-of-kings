@@ -65,6 +65,7 @@ import {barPicker} from './bar-picker.js'
 import {barTapMs,healthSegments} from './health.js'
 import {bindHealthWarning} from './health-warning.js'
 import {bindAttackHints} from './attack-hints.js'
+import {bindAttackTiming} from './attack-timing.js'
 import {commonSkills,commonActionLock,canUseCommon,flashLanding,disruptHint} from './common.js'
 import {smitePress,smiteExpired} from './smite-aim.js'
 import {sound,primeSound,configureAudio,unlock,stopSounds} from './audio.js'
@@ -1593,6 +1594,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const combatButtons=new Set([...Object.values(attackButtons),...skills])
   const feedback=attackFeedback(attackButtons,reducedMotion,signal)
   const updateAttackHints=bindAttackHints(g,attackButtons,reducedMotion,describeControl)
+  const updateAttackTiming=bindAttackTiming(attackButtons,describeControl)
   const regionAt=combatRegions(attackButtons,skills)
   const updateCombo=training&&comboHud($('#comboHud'),g,{A:basic,1:skills[0],2:skills[1],3:skills[2],4:shadow},()=>{
     training.click()
@@ -2103,7 +2105,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const attackRing=cooldownRing(basic)
   const updateUtilities=utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},describeControl,flashes,updateReady)
   const showRecommendation=skillRecommendation(reducedMotion)
-  let lastShotHint
+  let lastShotHint,lastPursuit
   let recommendation
   const shownRanks=[]
   let shownPoints,shownLevel
@@ -2262,7 +2264,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       const wallDeadline=speed?deadline/speed:performance.now()
       if(precision.active)owner=precision.sample(wallDeadline)||owner
       g.input.move=movement.sample(deadline,move)
-      g.tick(1/tickRate,direct)
+      g.tick(1/tickRate,direct??owner?.direct)
       portraits.afterStep()
       if(settings.tapHealthBars)view.checkBarContacts()
       if(aimOwner!=null&&previewSlot===3&&common==='smite'){
@@ -2517,16 +2519,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // simulation tick that releases a shot or consumes an enhancement.
     const due=p.hp?nextBasicAt(p):0
     attackRing(due-g.time,due-p.attackAt)
-    if(basic.dataset.attackTiming!==timing?.phase){
-      if(timing){
-        basic.dataset.attackTiming=timing.phase
-        basic.dataset.timingHint=timing.description
-      }else{
-        delete basic.dataset.attackTiming
-        delete basic.dataset.timingHint
-      }
-      describeControl(basic)
-    }
+    updateAttackTiming(timing)
     const attackChanged=updateAttackForm()||shownHits!==p.hits
     shownHits=p.hits
     stopRoute.update(mouse)
@@ -2574,8 +2567,12 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     const travel=channeling||(g.travelHint?.until>g.time?g.travelHint:null)
     const preciseClock=!p.hp&&p.deadUntil-g.time<=3+1e-8
+    // Report a lost target on the same paint that removes the check,
+    // and retire the caption as soon as the next tap is accepted.
+    const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
     const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint||
-      travel!==lastTravel||!!((channeling||preciseClock)&&steps)
+      pursuit!==lastPursuit||travel!==lastTravel||!!((channeling||preciseClock)&&steps)
+    lastPursuit=pursuit
     lastTravel=travel
     lastShotHint=aimForecast
     refreshShop(refresh,!mouse&&!!(view.mapOrders.campPlan||view.mapOrders.rallyPlan||showOpening.focusLabel()))
@@ -2678,7 +2675,6 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     const highlight=g.controlHighlight?.until>g.time?g.controlHighlight.text:''
     const rally=defensePing(g)||riverPing(g)||gankPing(g)
     const rallyText=innerWidth<500&&rally?.compact?rally.compact:rally?.label
-    const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
     const journey=travelReadout(g)
     const returning=journey??recallReadout(g,channel)
     if(lockNotice&&(lockNotice.until<=g.time||p.ranks[lockNotice.i]||g.canUpgrade(p,lockNotice.i)))lockNotice=null

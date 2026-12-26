@@ -3,7 +3,8 @@ import {contact} from './impact-audio.js'
 import {shieldTotal} from './kits.js'
 import {veilBeforeHit} from './defense-items.js'
 import {bladeSpeed,bladeRested} from './movement.js'
-import {targetable} from './targeting.js'
+import {directionalAttack,targetable} from './targeting.js'
+import {empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
@@ -191,16 +192,15 @@ export function tempestNeighbors(g,u,v,yaw,origin=u){
   return meleeBox(g,u,kaizerActions.follow.box,yaw,center).filter(e=>e!==v)
 }
 
-export function tempestGuide(g){
+export function tempestGuide(g,hidden){
   const {player:u,input}=g
-  const buffered=input.bufferedAttack
-  const target=buffered?.dash?null:buffered?.target||g.attackTarget(tempestReach)
-  if(target){
-    if(!g.canFocus(target)||distance(u,target)>tempestReach)return
-    return {target,landing:tempestLanding(u,target,null,u.armorUntil>g.time)}
-  }
+  if(!u.hp||!empoweredSwing(u,g.time))return
+  const guide=directionalAttack(g,tempestReach,hidden)
+  if(!guide)return
+  const {target,dash}=guide
+  if(target)return {target,landing:tempestLanding(u,target,null,u.armorUntil>g.time)}
   if(input.lock||input.attackMode&&input.attackMode!=='basic')return
-  const v=buffered?.dash||((input.move.x||input.move.y)?input.move:u.face)
+  const v=dash||((input.move.x||input.move.y)?input.move:u.face)
   const d=Math.hypot(v.x,v.y)
   if(d)return {landing:tempestLanding(u,null,{x:v.x/d,y:v.y/d})}
 }

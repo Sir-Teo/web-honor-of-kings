@@ -405,6 +405,9 @@ test('staff guidance stops at seven units, expiry and lost sight, including brus
   u.empowered=5
   v.x=57
   g.input.order={target:v,life:v.life}
+  u.next=4.99
+  assert.equal(staffGuide(g),undefined)
+  u.next=0
   assert.deepEqual(staffGuide(g).landing,{x:55.5,y:50})
   v.x+=.01
   assert.equal(staffGuide(g),undefined)

@@ -209,6 +209,75 @@ test('Tap hits the default target before a sub-tick flick changes the lock',()=>
   assert.equal(sample(66),null)
 })
 
+test('a completed Tap flick cannot overwrite a newer portrait lock or its reserved swing',()=>{
+  const {down,up,g,p,hero,sample}=setup('tap')
+  g.bot=g.defend=()=>{}
+  p.next=.15
+  down()
+  assert.equal(up(-39,12),false)
+  assert.ok(g.tapPortrait(hero))
+  const queued=g.input.bufferedAttack
+  assert.equal(sample(33),null)
+  assert.equal(g.lockedTarget(),hero)
+  assert.equal(g.input.bufferedAttack,queued)
+  for(let i=0;i<5;i++)g.tick(1/30)
+  assert.equal(p.lastStrike?.target,hero)
+})
+
+test('a locked Tap opening cannot switch enemies during its tick, then a held thumb retargets',()=>{
+  for(const hold of [false,true]){
+    const {down,up,g,p,hero,minion,control}=setup('tap',{autoAttack:false})
+    g.bot=g.defend=()=>{}
+    assert.ok(g.lockHero(hero))
+    down()
+    if(!hold)up(0,12)
+    const owner=control.sample(33)
+    g.later(null,.01,()=>{hero.hiddenUntil=1})
+    g.tick(1/30,owner?.direct)
+    control.afterStep()
+    assert.ok(!p.lastStrike&&!g.input.bufferedAttack)
+    assert.equal(g.pursuitHint?.text,'Target lost · Attack canceled')
+    g.input.attack=false
+    assert.equal(control.sample(66),undefined)
+    assert.equal(g.input.attackPressed,false)
+    g.tick(1/30)
+    assert.equal(p.lastStrike?.target,hold?minion:undefined)
+  }
+})
+
+test('the opening Tap distinguishes a release from a hold if the target vanishes at tick end',()=>{
+  for(const hold of [false,true]){
+    const {down,up,g,p,hero,control}=setup('tap',{autoAttack:false})
+    p.next=.15
+    g.defend=()=>{}
+    g.bot=u=>{if(u===hero)hero.hiddenUntil=1}
+    assert.ok(g.lockHero(hero))
+    down()
+    if(!hold)up(0,12)
+    const owner=control.sample(33)
+    g.tick(1/30,owner?.direct)
+    control.afterStep()
+    assert.equal(g.input.bufferedAttack,null)
+    assert.equal(g.pursuitHint?.text,hold?undefined:'Target lost · Attack canceled')
+  }
+})
+
+test('a walk issued after Tap suppresses its pending press and flick but leaves a physical hold live',()=>{
+  for(const gesture of ['tap','flick','hold']){
+    const {down,up,g,sample,hero}=setup('tap')
+    down()
+    if(gesture!=='hold')assert.equal(up(gesture==='tap'?0:-39,12),false)
+    g.order({x:41,y:59})
+    const order=g.input.order
+    assert.ok(order)
+    assert.equal(sample(33),gesture==='hold'?hero:null,gesture)
+    assert.equal(g.input.attackPressed,false)
+    assert.equal(g.lockedTarget(),null)
+    g.tick(1/30)
+    if(gesture!=='hold')assert.equal(g.input.order,order)
+  }
+})
+
 test('Tap executes once even if aiming starts before its first tick, then resumes normal holds',()=>{
   const {down,move,up,g,hero,minion,sample}=setup('tap')
   down();move(-39,20)

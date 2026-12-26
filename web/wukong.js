@@ -1,6 +1,7 @@
 import {wukongActions} from './assets/wukong-actions.js'
 import {advanceTime} from './match-clock.js'
-import {targetable} from './targeting.js'
+import {directionalAttack,targetable} from './targeting.js'
+import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
 import {cloudJumps} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
@@ -72,16 +73,11 @@ export function staffLanding(u,target){
   }
 }
 
-// A right-click order takes priority over a buffered attack. A new life
-// invalidates the old target even if the unit object is reused.
-export function staffGuide(g){
-  const {player:u,input,time}=g
-  if(!u.hp||!(u.empowered>time))return
-  const {order,bufferedAttack:buffer}=input
-  const pending=order||(buffer?.until>=time&&buffer.lock===input.lock?buffer:null)
-  if(pending?.target&&pending.life!==pending.target.life)return
-  const target=order?.attackMove?g.attackMoveScan().target:pending?.target||g.attackTarget(staffReach)
-  if(!target||!g.canFocus(target)||Math.hypot(u.x-target.x,u.y-target.y)>staffReach)return
+export function staffGuide(g,hidden){
+  const {player:u,time}=g
+  if(!u.hp||!empoweredSwing(u,time))return
+  const target=directionalAttack(g,staffReach,hidden)?.target
+  if(!target)return
   return {target,landing:staffLanding(u,target)||{x:u.x,y:u.y}}
 }
 

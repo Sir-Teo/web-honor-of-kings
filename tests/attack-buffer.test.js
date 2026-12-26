@@ -4,12 +4,18 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
 const dt=1/30
-function setup(delay=.16,mode='basic'){
-  const g=new Match(heroes.find(h=>h.id===169),{autoAttack:false})
+function scene(id=169){
+  const g=new Match(heroes.find(h=>h.id===id),{autoAttack:false})
   const {player:u,input}=g,v=g.heroes[5]
   g.wave=Infinity;g.bot=g.defend=()=>{}
-  Object.assign(u,{x:50,y:50,next:delay})
+  Object.assign(u,{x:50,y:50})
   Object.assign(v,{x:52,y:50})
+  return {g,u,v,input}
+}
+
+function setup(delay=.16,mode='basic'){
+  const {g,u,v,input}=scene()
+  u.next=delay
   const m=g.add(1,'minion',{x:51,y:50},4000,10,2)
   const attacks=[],attack=g.attack.bind(g)
   g.attack=(a,b)=>{
@@ -41,7 +47,7 @@ test('a late loss of reach or sight cancels the queued marker before the draw an
     // still in recovery. It comes back in time for the next step.
     g.bot=u=>{
       if(u!==v)return
-      if(change==='range')v.x=63
+      if(change==='range')Object.assign(v,{x:63,revealed:1})
       if(change==='fog')v.hiddenUntil=1
       if(change==='untargetable')v.untargetableUntil=1
       if(change==='life')v.life++
@@ -49,11 +55,121 @@ test('a late loss of reach or sight cancels the queued marker before the draw an
     advance(1)
     assert.equal(input.bufferedAttack,null,change)
     assert.equal(input.focus,null,change)
+    const reason=change==='range'?'Out of range':'Target lost'
+    assert.equal(g.pursuitHint?.text,reason+' · Attack canceled',change)
     g.bot=()=>{}
-    Object.assign(v,{x:52,hiddenUntil:0,untargetableUntil:0})
+    Object.assign(v,{x:52,revealed:0,hiddenUntil:0,untargetableUntil:0})
     advance()
     assert.deepEqual(attacks,[],change)
   }
+})
+
+test('loss after release explains cancellation, while holds, overrides and fresh attacks stay clear',()=>{
+  for(const change of ['lost','hold','replace','stop','aim','auto']){
+    const {g,v,m,input,advance}=setup()
+    if(change==='hold')Object.assign(input,{attack:true,attackMode:'basic'})
+    if(change==='replace')g.lockTarget(m)
+    if(change==='stop')g.stopAttacks()
+    if(change==='aim')input.aiming=true
+    if(change==='auto')g.settings.autoAttack=true
+    v.hiddenUntil=1
+    v.x=65 // Leaving range unseen must not leak the new position.
+    advance(1)
+    assert.equal(g.pursuitHint?.text,change==='lost'||change==='auto'?'Target lost · Attack canceled':undefined,change)
+    if(change==='auto'){
+      advance(5)
+      assert.equal(g.player.lastStrike?.target,m)
+      assert.equal(g.pursuitHint,null)
+    }
+  }
+})
+
+test('losing an unrelated hero lock preserves the reserved Last Hit or Tower swing',()=>{
+  for(const mode of ['minion','tower'])for(const held of [false,true])for(const late of [false,true]){
+    const {g,u,v,input}=scene()
+    const target=mode==='tower'?g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3):
+      g.add(1,'minion',{x:53,y:50},4000,10,2)
+    Object.assign(u,{x:target.x-3,y:target.y,next:3*dt})
+    Object.assign(v,{x:u.x+1,y:u.y})
+    const other=Object.assign(g.heroes[6],{x:u.x+2,y:u.y,revealed:1})
+    assert.ok(g.lockHero(v))
+    Object.assign(input,{attack:true,attackMode:mode,attackPressed:true})
+    if(late)g.bot=h=>{if(h===v)v.hiddenUntil=1}
+    g.tick(dt)
+    assert.ok(input.bufferedAttack?.target===target)
+    Object.assign(input,{attack:held,attackMode:held?'basic':null,hover:other})
+    if(!late)v.hiddenUntil=1
+    g.tick(dt)
+    assert.equal(input.lock,null)
+    assert.ok(input.bufferedAttack?.target===target)
+    g.tick(dt)
+    assert.ok(u.lastStrike?.target===target)
+    assert.equal(u.lastStrike.mode,mode)
+  }
+})
+
+test('explicitly changing a lock or losing the actual minion still cancels an auxiliary reservation',()=>{
+  for(const reason of ['deselect','switch','life','range']){
+    const {g,u,v,input}=scene()
+    const m=g.add(1,'minion',{x:51,y:50},4000,10,2)
+    u.next=3*dt
+    assert.ok(g.lockHero(v))
+    Object.assign(input,{attack:true,attackMode:'minion',attackPressed:true})
+    g.tick(dt)
+    assert.ok(input.bufferedAttack?.target===m)
+    Object.assign(input,{attack:false,attackMode:null})
+    if(reason==='deselect')g.lockHero(null)
+    if(reason==='switch')g.lockTarget(m)
+    if(reason==='life')m.life++
+    if(reason==='range')m.x=65
+    v.hiddenUntil=1
+    g.tick(dt)
+    assert.equal(input.bufferedAttack,null,reason)
+    g.tick(dt)
+    assert.equal(u.attackAt,undefined,reason)
+  }
+})
+
+test('an accepted portrait tap clears the previous pursuit warning immediately',()=>{
+  const {g,u,v}=scene()
+  g.targetLost('Attack canceled')
+  u.next=.1
+  assert.ok(g.tapPortrait(v))
+  assert.equal(g.pursuitHint,null)
+  assert.ok(g.input.bufferedAttack?.target===v)
+})
+
+test('a single hidden or untargetable tick after the player acts cancels a melee or ranged windup',()=>{
+  for(const id of [166,169])for(const effect of ['hiddenUntil','untargetableUntil']){
+    const {g,u,v,input}=scene(id)
+    Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:v})
+    g.tick(dt)
+    const shot=g.shots.find(s=>s.u===u&&s.v===v)
+    assert.ok(shot.launch||shot.meleeAt>g.time)
+    Object.assign(input,{attack:false,attackMode:null})
+    g.bot=h=>{if(h===v)v[effect]=3*dt}
+    g.tick(dt)
+    assert.ok(!g.canFocus(v)&&shot.done&&!g.shots.includes(shot))
+    g.bot=()=>{}
+    g.tick(dt)
+    assert.ok(g.canFocus(v))
+    for(let n=0;n<20;n++)g.tick(dt)
+    assert.equal(v.hp,v.max)
+  }
+})
+
+test('a late loss of vision cancels only the arrow still in hand',()=>{
+  const {g,u,v}=scene(174)
+  u.nextBolt=1
+  v.x=56
+  g.attack(u,v)
+  const released=g.shots.find(s=>!s.launch),pending=g.shots.find(s=>s.launch)
+  assert.ok(released&&pending)
+  g.bot=h=>{if(h===v)v.hiddenUntil=1}
+  g.tick(dt)
+  assert.ok(pending.done&&g.shots.length===1&&g.shots[0]===released)
+  for(let n=0;n<20;n++)g.tick(dt)
+  assert.ok(v.hp<v.max)
 })
 
 test('a direct click keeps the chosen enemy for the press, then a hold uses current targeting',()=>{

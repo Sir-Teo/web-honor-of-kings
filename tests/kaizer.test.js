@@ -224,7 +224,7 @@ function freeDash(){
   Object.assign(b,{x:65,y:50})
   Object.assign(u,{face:east,empowered:4})
   Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
-  return {g,u,a,advance}
+  return {g,u,a,b,advance}
 }
 
 test('an empty manual attack dashes forward without damage or critical charge',()=>{
@@ -270,6 +270,36 @@ test('the dash guide matches the real landing and cannot reveal a hidden enemy',
   }
 })
 
+test('a lost queued dash target cannot turn into a free dash or switch to a different enemy',()=>{
+  const {g,u,a,b,advance}=freeDash()
+  a.x=54
+  u.next=.12
+  advance(1)
+  g.input.attack=false
+  b.x=51
+  assert.equal(tempestGuide(g).target,a)
+  assert.equal(tempestGuide(g,new Set([a])),undefined)
+  a.life++
+  assert.equal(tempestGuide(g),undefined)
+  advance(10)
+  assert.ok(!u.tempestDash&&!u.lastStrike)
+  assert.equal(u.empowered,4)
+})
+
+test('the empty dash needs its enhancement on the first playable tick after recovery',()=>{
+  for(const expiry of [.10,.14,.15,5/30,.18]){
+    const {g,u}=freeDash()
+    Object.assign(u,{busy:.14,empowered:expiry})
+    const possible=expiry>5/30
+    assert.equal(!!tempestGuide(g),possible)
+    g.tick(1/30)
+    assert.equal(!!g.input.bufferedAttack?.dash,possible)
+    g.input.attack=false
+    for(let i=0;i<4;i++)g.tick(1/30)
+    assert.equal(!!u.tempestDash,possible)
+  }
+})
+
 test('an early tap stores the direction once, while Stop cancels it',()=>{
   for(const cancel of [false,true]){
     const {g,u,advance}=freeDash()
@@ -281,6 +311,9 @@ test('an early tap stores the direction once, while Stop cancels it',()=>{
     g.input.attack=false
     g.input.move={x:0,y:0}
     u.face=east
+    const guide=tempestGuide(g)
+    assert.equal(guide.target,undefined)
+    assert.deepEqual(guide.landing,{x:50,y:y+3.6})
     if(cancel)g.stopAttacks()
     advance(29)
     assert.equal(u.x,50)

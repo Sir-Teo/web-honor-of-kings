@@ -157,6 +157,31 @@ for(const {id} of heroes)test('held '+id+' follows the strike through contact, t
   assert.equal(marker().target,b)
 })
 
+test('a stale queued target cannot paint a ring on another life or switch to the latest hover',()=>{
+  for(const locked of [true,false])for(const loss of ['life','reach','fog','defeat']){
+    const {g,p,input,a,b,hero,tick}=tracking(166,'minion')
+    if(locked)assert.ok(g.lockHero(hero))
+    p.next=.14
+    input.attackPressed=true
+    tick()
+    Object.assign(input,{attack:false,attackMode:null,hover:b})
+    const mark=hidden=>targetMarker(g,g.lockedTarget(hidden),null,hidden)
+    const active=mark(),reserved=input.bufferedAttack
+    assert.equal(reserved.target,a)
+    assert.equal((active.engagement||active).target,a)
+    assert.ok(active.sweep)
+    if(loss==='life')a.life++
+    if(loss==='reach')a.x=p.x+g.attackReach()+.1
+    if(loss==='defeat')a.hp=0
+    const after=mark(loss==='fog'?new Set([a]):undefined)
+    assert.equal(after?.target,locked?hero:undefined,loss)
+    assert.equal(after?.engagement,undefined,loss)
+    assert.equal(after?.sweep,undefined,loss)
+    assert.equal(input.bufferedAttack,reserved)
+    assert.equal(input.focus,a)
+  }
+})
+
 test('a slowed tap outlives the short marker timeout through the actual contact sample',()=>{
   const {g,p,input,a,b,tick,marker}=tracking(114)
   p.baseSpeed=-60

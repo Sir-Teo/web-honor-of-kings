@@ -1,4 +1,4 @@
-import {advanceTime} from './match-clock.js'
+import {advanceTime,tickRate} from './match-clock.js'
 import {attackSlow} from './defense-items.js'
 import {frostPenalty} from './zhaojun.js'
 import {tempestBonus} from './item-effects.js'
@@ -25,6 +25,13 @@ export function nextBasicAt(u){
 export const attackBuffer=.15
 export const basicDeadline=u=>Math.max(nextBasicAt(u),u.busy??0)
 export const basicReady=(u,t)=>t+1e-8>=basicDeadline(u)
+
+// A ready strike can use the current tick. During recovery, the boost
+// must last through the first playable tick at or after the deadline.
+export function empoweredSwing(u,t,dt=1/tickRate){
+  const steps=Math.max(0,Math.ceil((basicDeadline(u)-t-1e-8)/dt))
+  return u.empowered>advanceTime(t,steps*dt)
+}
 
 // A movement lock can skip the entire input step. Some dashes instead
 // let a press queue during recovery but block the swing until they end.

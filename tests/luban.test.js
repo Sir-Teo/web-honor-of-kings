@@ -3,7 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {barrageReady,bombFlight,strafeFrame} from '../web/luban.js'
+import {barrageReady,barrageShape,bombFlight,strafeFrame} from '../web/luban.js'
+import {directionalAttack,queuedAttack} from '../web/targeting.js'
 import {laneContacts,lastHitHint} from '../web/lane-impact.js'
 import {lastHitDamage} from '../web/strikes.js'
 import {passiveDetails} from '../web/passive-details.js'
@@ -296,6 +297,55 @@ test('Luban starts a fresh attack sequence on the two-second boundary regardless
     assert.equal(badge(),'Barrage 0/4')
     g.attack(u,e)
     assert.equal(u.action,'Atk1')
+  }
+})
+
+test('the barrage guide stays on a released Last Hit through windup, even beside a portrait lock',()=>{
+  for(const lock of [false,true]){
+    const {g,u,e,advance}=setup()
+    const m=g.add(1,'minion',{x:42,y:50},9000,0,1)
+    Object.assign(e,{x:40,y:52})
+    Object.assign(u,{barrage:true,barrageUntil:5,next:.16})
+    if(lock)assert.ok(g.lockHero(e))
+    Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'minion'})
+    advance(1)
+    Object.assign(g.input,{attack:false,attackMode:null,hover:e})
+    assert.equal(g.attackTarget(),e)
+    const reservation=g.input.bufferedAttack
+    for(let n=0;n<4;n++){
+      const guide=directionalAttack(g,barrageShape.reach)
+      assert.equal(guide,reservation)
+      assert.equal(guide.target,m)
+      advance(1)
+    }
+    assert.equal(u.lastStrike.target,m)
+    assert.equal(u.action,'Atk3')
+    assert.deepEqual(u.face,east)
+    assert.equal(g.lockedTarget(),lock?e:null)
+  }
+})
+
+test('a lost barrage reservation previews no replacement and never mutates the lock or queue',()=>{
+  for(const loss of ['fog','life','defeat','reach','untargetable','rendered fog']){
+    const {g,u,e,other,advance}=setup()
+    Object.assign(e,{x:52,y:50})
+    Object.assign(other,{x:50,y:52})
+    Object.assign(u,{x:50,barrage:true,barrageUntil:5,next:.14})
+    assert.ok(g.tapPortrait(e))
+    advance(1)
+    g.input.hover=other
+    const {lock,bufferedAttack}=g.input
+    assert.equal(queuedAttack(g),bufferedAttack)
+    if(loss==='fog')e.hiddenUntil=2
+    if(loss==='life')e.life++
+    if(loss==='defeat')e.hp=0
+    if(loss==='reach')e.x=u.x+barrageShape.reach+.1
+    if(loss==='untargetable')e.untargetableUntil=2
+    const hidden=loss==='rendered fog'?new Set([e]):undefined
+    assert.equal(queuedAttack(g,hidden),undefined,loss)
+    assert.equal(directionalAttack(g,barrageShape.reach,hidden),undefined,loss)
+    assert.equal(g.input.lock,lock)
+    assert.equal(g.input.bufferedAttack,bufferedAttack)
   }
 })
 

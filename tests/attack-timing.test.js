@@ -103,6 +103,44 @@ test('the attack meter can be disabled and clears on control loss, cooldown rese
   }
 })
 
+test('queued feedback identifies the owning control and follows the target even within a single cooldown',()=>{
+  const {g,v,u,cue}=scene()
+  g.settings.advanced=true
+  Object.assign(u,{attackAt:-.6,next:.14})
+  const minion=g.add(1,'minion',{x:51,y:50},4000,10,2)
+  const tower=Object.assign(g.defenses.find(d=>d.team&&d.tier===3),{x:51,y:51})
+  assert.equal(cue().phase,'tap')
+  for(const [mode,unit,label] of [
+    ['basic',v,'Attack queued · '+v.hero.name],['hero',v,'Hero attack queued · '+v.hero.name],
+    ['minion',minion,'Last Hit queued'],['tower',tower,'Tower attack queued']
+  ]){
+    g.reserveAttack(unit,mode,dt)
+    const meter=cue()
+    assert.equal(meter.phase,'queued')
+    assert.equal(meter.owner,mode==='hero'?'basic':mode)
+    assert.equal(meter.description,label)
+    assert.ok(meter.fraction>=meter.notch)
+    assert.equal(attackTiming(g,new Set([unit])).phase,'tap')
+    assert.equal(g.input.bufferedAttack.target,unit)
+  }
+  g.settings.advanced=false
+  assert.equal(cue().owner,'basic')
+  g.settings.attackTiming=false
+  assert.equal(cue(),undefined)
+})
+
+test('a valid queued first attack has a button check without a fabricated health strip',()=>{
+  const {g,u,v,cue}=scene()
+  u.busy=.14
+  g.reserveAttack(v,'basic',dt)
+  const meter=cue()
+  assert.equal(meter.phase,'queued')
+  assert.equal(meter.fraction,undefined)
+  drawAttackTiming({fillRect:()=>assert.fail('no cooldown has started')},meter,1)
+  v.life++
+  assert.equal(cue(),undefined)
+})
+
 test('the attack track fits in the reserved resource strip and changes shape on open and queued taps',()=>{
   for(const k of [.32,.43,.6,1]){
     const states=[]

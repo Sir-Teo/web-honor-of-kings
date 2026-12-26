@@ -1,7 +1,7 @@
 import {firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
 import {attackButtons} from './assets/attack-buttons.js'
-import {cancelAttack} from './attack-input.js'
+import {cancelAttack,lockedPress} from './attack-input.js'
 import {tickRate} from './match-clock.js'
 import {lockRange} from './targeting.js'
 
@@ -43,7 +43,10 @@ export function precisionControl(g,view,button,wheel,beforeAction){
       life:player.life,start:e.timeStamp,cast:precisionCast,held:tap,yielded:skillOwnsWheel,
       deadline:precisionCast==='lift'?Infinity:e.timeStamp+delay,
       aim:{fan:preciseAttack==='fan',pending:true}}
-    if(tap)opening={life:player.life,owner:press}
+    if(tap){
+      press.direct=lockedPress(input.lock)
+      opening={life:player.life,owner:press,order:input.order,lock:input.lock}
+    }
     // Keep the selected casting method even when a skill is already
     // being aimed. This contact never takes the wheel mid-gesture.
     if(!skillOwnsWheel){
@@ -151,6 +154,9 @@ export function precisionControl(g,view,button,wheel,beforeAction){
   // A stalled frame can straddle both sides of the hold threshold.
   function sample(deadline){
     if(press&&!alive(press)||opening&&!alive(opening)){clear();return}
+    // A later walk or target selection supersedes an unsampled Tap and
+    // its deferred flick together. A finger still down remains a hold.
+    if(opening&&(input.order&&input.order!==opening.order||input.lock!==opening.lock))opening=null
     if(opening)input.precision=null
     else if(press&&!press.dragging&&deadline>=press.deadline){
       press.held=true
@@ -160,6 +166,7 @@ export function precisionControl(g,view,button,wheel,beforeAction){
       input.attack=true
       input.attackMode='basic'
       input.attackPressed=!!opening
+      input.tapReleased=!!opening&&!press
       return opening?.owner
     }
   }

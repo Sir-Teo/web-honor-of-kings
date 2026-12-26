@@ -2,6 +2,35 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {attackInput,cancelAttack} from '../web/attack-input.js'
 import {matchClock} from '../web/match-clock.js'
+import {Match} from '../web/game.js'
+import {heroes} from '../web/heroes.js'
+
+function scene(delay=0){
+  const g=new Match(heroes.find(h=>h.id===169),{autoAttack:false,target:'near',portraits:true})
+  const {input,player}=g,attack=attackInput(input)
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  Object.assign(player,{x:50,y:50,next:delay})
+  const hero=Object.assign(g.heroes[5],{x:54,y:50})
+  const near=Object.assign(g.heroes[6],{x:52,y:50})
+  const minion=g.add(1,'minion',{x:51,y:50},4000,10,2)
+  let keys=null
+  function press(mode,hold=false){
+    if(mode==='hero')keys=mode
+    else attack.pointers.set(1,{mode})
+    attack.record(4,keys,mode,null,null,1)
+    if(!hold){
+      keys=null
+      attack.pointers.delete(1)
+      attack.record(9,null)
+    }
+  }
+  function step(){
+    const action=attack.sample((g.time+1/30)*1000,attack.current(keys),input)
+    g.tick(1/30,input.attackPressed?action.direct:null)
+  }
+  return {g,player,hero,near,minion,press,step}
+}
 
 test('a new destination beats an earlier tap in the same tick without suppressing holds or fresh presses',()=>{
   for(const mode of ['basic','hero','tower','minion']){
@@ -35,6 +64,67 @@ test('an earlier direct press never supersedes a newer portrait reservation',()=
   assert.equal(input.attack,false)
   assert.equal(input.attackPressed,false)
   assert.equal(input.bufferedAttack,queued)
+})
+
+test('an earlier released attack cannot take a newer portrait strike in the same tick',()=>{
+  for(const mode of ['minion','tower','basic'])for(const delay of [0,.15]){
+    const {g,player,hero,press,step}=scene(delay)
+    press(mode)
+    assert.ok(g.tapPortrait(hero))
+    const queued=g.input.bufferedAttack
+    step()
+    if(delay)assert.equal(g.input.bufferedAttack,queued,mode)
+    for(let i=0;i<5;i++)step()
+    assert.equal(player.lastStrike?.target,hero,mode)
+  }
+})
+
+test('a locked tap cannot transfer to another enemy during its tick, but a hold can on the next',()=>{
+  for(const mode of ['basic','hero'])for(const hold of [false,true]){
+    const {g,player,hero,near,minion,press,step}=scene()
+    assert.ok(g.lockHero(hero))
+    press(mode,hold)
+    g.later(null,.01,()=>{hero.hiddenUntil=1})
+    step()
+    assert.ok(!player.lastStrike&&!g.input.bufferedAttack)
+    assert.equal(g.pursuitHint?.text,'Target lost · Attack canceled')
+    step()
+    if(hold)assert.equal(player.lastStrike?.target,mode==='hero'?near:minion)
+    else assert.ok(!player.lastStrike)
+  }
+})
+
+test('a tap released before its first tick reports a target lost later in that tick',()=>{
+  for(const hold of [true,false]){
+    const {g,hero,press,step}=scene(.15)
+    g.bot=u=>{if(u===hero)hero.hiddenUntil=1}
+    assert.ok(g.lockHero(hero))
+    press('basic',hold)
+    step()
+    assert.equal(g.input.bufferedAttack,null)
+    assert.equal(g.pursuitHint?.text,hold?undefined:'Target lost · Attack canceled')
+  }
+})
+
+test('tapping a selected portrait to unlock silently cancels an unsampled attack',()=>{
+  const {g,player,hero,press,step}=scene()
+  assert.ok(g.lockHero(hero))
+  press('basic')
+  g.tapPortrait(hero)
+  step()
+  assert.ok(!g.input.lock&&!g.input.bufferedAttack&&!player.lastStrike)
+  assert.ok(!g.pursuitHint)
+})
+
+test('unlocked attacks and filters outside the saved lock still select their usual targets',()=>{
+  for(const mode of ['basic','hero','minion']){
+    const {g,player,hero,near,minion,press,step}=scene()
+    if(mode==='hero')assert.ok(g.lockTarget(minion))
+    if(mode==='minion')assert.ok(g.tapPortrait(hero))
+    press(mode)
+    step()
+    assert.equal(player.lastStrike?.target,mode==='hero'?near:minion,mode)
+  }
 })
 
 test('attack taps and releases keep their ticks through a multi-frame backlog',()=>{
@@ -220,7 +310,7 @@ test('stop and suspension discard past attacks without queuing another swing',()
     attack.record(12,null)
     if(stop)attack.clear()
     attack.sample(stop?33:2500,null,input)
-    assert.deepEqual(input,{attackMode:null,attack:false,attackPressed:false})
+    assert.deepEqual(input,{attackMode:null,attack:false,attackPressed:false,tapReleased:false})
   }
 })
 

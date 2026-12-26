@@ -70,6 +70,7 @@ import {infoOverlay,topSlot} from './target-info.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {drawDaybreak} from './daybreak-art.js'
 import {attackIndicator,rangePose} from './attack-range.js'
+import {directionalAttack} from './targeting.js'
 import {rangeAssets} from './range-layer.js'
 import {skillRing,skillIndicators} from './skill-indicators.js'
 import {levelEffects} from './level-up.js'
@@ -2430,7 +2431,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(smiteAim?.target.buff)smiteAim.window=smiteWindow(game,smiteAim)
     const smiteIdle=!aim&&ending==null&&player.common==='smite'?smitePreview(game,player):null
     if(smiteIdle)smiteIdle.window=idleSmiteWindow(game,smiteIdle)
-    const timing=ending==null?attackTiming(game):undefined
+    const timing=ending==null?attackTiming(game,hidden):undefined
     const executeAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='execute'&&
       spec===shape(player.hero,3,'execute')?executeTargets(game):null
     const purifyAim=aim&&!game.input.cancel&&!game.input.castError&&player.common==='cleanse'&&
@@ -3378,16 +3379,14 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(!aim&&!shotGuide&&!hidden.has(player)&&player.hero.id===112&&barrageReady(player,t)){
       const from=screen(player)
-      const target=engagement||order?.target||game.attackTarget()
+      const target=directionalAttack(game,barrageShape.reach,hidden)?.target
       ctx.save()
       ctx.globalAlpha=.34
       if(!range)drawAim(ctx,from,s,aspect,{kind:'self',reach:barrageShape.reach},player.face,player)
-      if(target&&game.canFocus(target,hidden)){
+      if(target){
         const x=target.x-player.x,y=target.y-player.y
-        if(Math.hypot(x,y)<=barrageShape.reach){
-          ctx.globalAlpha=.55
-          drawAim(ctx,from,s,aspect,barrageShape,{x,y},player)
-        }
+        ctx.globalAlpha=.55
+        drawAim(ctx,from,s,aspect,barrageShape,{x,y},player)
       }
       ctx.restore()
     }
@@ -3402,7 +3401,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if((player.hero.id===193||player.hero.id===167)&&!hidden.has(player)&&player.empowered>t&&!aim&&!preview&&!game.input.precision){
       const staff=player.hero.id===167
-      const guide=staff?staffGuide(game):tempestGuide(game),origin=screen(player)
+      const guide=staff?staffGuide(game,hidden):tempestGuide(game,hidden),origin=screen(player)
       ctx.save()
       ctx.globalAlpha=.32
       if(!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)

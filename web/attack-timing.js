@@ -1,40 +1,82 @@
 import {swingWalkStart} from './attack-motion.js'
 import {actionBlocked,attackBuffer,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
 import {tickRate} from './match-clock.js'
+import {auxiliaryMode,queuedAttack} from './targeting.js'
+import {attacker} from './recap.js'
 
 const descriptions={
   windup:'Attack windup',
   move:'Move between attacks',
-  tap:'Tap to queue the next attack',
-  queued:'Attack queued'
+  tap:'Tap to queue the next attack'
 }
+const queuedLabels={minion:'Last Hit queued',tower:'Tower attack queued',hero:'Hero attack queued'}
 
 // One timer for all basic attack buttons. Its position tracks the existing
 // cooldown ring. A tap reaches the combat loop on the next simulation step.
-export function attackTiming(g){
+export function attackTiming(g,hidden){
   const {player:u,input:i,time:t}=g
   if(g.settings.attackTiming===false||g.replay||g.botPlayer||g.winner!=null||
-     !u.hp||u.attackAt==null||u.attackAt>t||u.recall||u.stun>t||u.moonUntil>t||
+     !u.hp||u.recall||u.stun>t||u.moonUntil>t||
      u.fearUntil>t||u.hiddenUntil>t||u.chargingAt!=null||u.windup||u.leap||
      i.aiming||i.preview||i.bufferedSkill||i.order?.skill!=null||
      actionBlocked(g,u,t)||swingBlocked(u,t))return
+  const queued=queuedAttack(g,hidden)
+  let confirmation
+  if(queued){
+    const {mode,target}=queued
+    const owner=auxiliaryMode(mode)&&g.settings.advanced?mode:'basic'
+    const name=target&&(target.hero||target.buff||target.boss||target.vanguard||target.siege||target.kind==='base')
+    const label=target?queuedLabels[mode]??'Attack queued':'Dash queued'
+    const description=name?label+' · '+attacker(target):label
+    confirmation={phase:'queued',owner,description}
+  }
+  // A tap during skill recovery can precede the first swing. Confirm it
+  // on the button without inventing a cooldown for the health strip.
   const due=nextBasicAt(u),duration=due-u.attackAt
-  if(!(due>t+1e-8)||!Number.isFinite(duration)||basicDeadline(u)>due+1e-8)return
+  if(u.attackAt==null||u.attackAt>t||!(due>t+1e-8)||!Number.isFinite(duration)||basicDeadline(u)>due+1e-8)return confirmation
   const m=u.swingMotion
   // Walking early can cancel the rest of a volley, even on a hero who
   // can normally start moving before the attack animation ends.
   const release=m?.strafe!=null&&m.pulse<2?m.contact:swingWalkStart(u)
   const wait=Math.max(release??0,u.walkFrom||0)
   const opens=due-attackBuffer-1/tickRate
-  const phase=i.bufferedAttack?'queued':t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
-  return {phase,description:descriptions[phase],fraction:(t-u.attackAt)/duration,
-    notch:Math.max(0,(opens-u.attackAt)/duration)}
+  const phase=t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
+  const cue=confirmation??{phase,owner:'basic',description:descriptions[phase]}
+  cue.fraction=(t-u.attackAt)/duration
+  cue.notch=Math.max(0,(opens-u.attackAt)/duration)
+  return cue
+}
+
+// Keep the shared cooldown on Attack. Only the button owning the next
+// swing gets the check mark, even if another tap replaces it mid-window.
+export function bindAttackTiming(buttons,describe){
+  const {basic}=buttons
+  let previous
+  return timing=>{
+    const button=timing&&buttons[timing.owner]
+    if(basic.dataset.attackTiming!==timing?.phase){
+      if(timing)basic.dataset.attackTiming=timing.phase
+      else delete basic.dataset.attackTiming
+    }
+    if(previous&&previous!==button){
+      previous.removeAttribute('data-swing-queued')
+      delete previous.dataset.timingHint
+      describe(previous)
+    }
+    if(button&&button.dataset.timingHint!==timing.description){
+      button.toggleAttribute('data-swing-queued',timing.phase==='queued')
+      button.dataset.timingHint=timing.description
+      describe(button)
+    }
+    previous=button
+  }
 }
 
 // Fit the track in the existing strip under the resource bar. A white
 // outline marks the input window, and a solid gold cap confirms a tap.
 export function drawAttackTiming(ctx,timing,k){
   const {phase,fraction,notch}=timing
+  if(fraction==null)return
   const w=Math.round(186*k),y=Math.round(32*k),h=Math.max(4,Math.round(10*k))
   const key=Math.max(2,Math.min(w-5,Math.round(w*notch)))
   const queued=phase==='queued',open=phase==='tap'

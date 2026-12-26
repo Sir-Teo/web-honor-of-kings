@@ -3,7 +3,7 @@ import {sunpoolActive} from './daybreak.js'
 import {sunpoolPreview} from './sunpool-preview.js'
 import {effectPool} from './effect-pool.js'
 import {volleyTargets} from './hou-yi.js'
-import {matchesAttackMode,auxiliaryMode,allowsSwing} from './targeting.js'
+import {matchesAttackMode,auxiliaryMode,allowsSwing,queuedAttack} from './targeting.js'
 import {striking} from './attack-motion.js'
 import * as T from './lib/three.module.min.js'
 
@@ -17,7 +17,7 @@ function targetStyle(u){
 
 // A tap can start and release between two rendered frames. Keep the attack
 // target marked through windup unless a new order or lock replaces it.
-function primaryMarker(game,lock,impact,recent,committed,hidden){
+function primaryMarker(game,lock,impact,recent,committed,hidden,queued){
   const {player,input}=game
   if(!player.hp||game.winner!=null)return
   if(input.movePreview){
@@ -27,10 +27,14 @@ function primaryMarker(game,lock,impact,recent,committed,hidden){
   }
   const aiming=input.precision&&!input.precision.pending
   const strike=player.lastStrike
-  const focus=committed||(matchesAttackMode(input.focus,input.attackMode)?input.focus:null)
+  // A reservation owns the preview. Its last focus can already be out
+  // of reach or on a new life by the time the field is drawn.
+  const pending=input.bufferedAttack
+  const focus=committed||(pending?queued?.target:
+    matchesAttackMode(input.focus,input.attackMode)?input.focus:null)
   const hover=matchesAttackMode(input.hover,input.attackMode)?input.hover:null
   const target=aiming?input.precision.target:
-    impact||lock||input.order?.target||focus||recent||input.autoTarget?.target||hover
+    impact||lock||input.order?.target||focus||!pending&&(recent||input.autoTarget?.target||hover)
   if(!target?.hp||target.returning||target.team===player.team)return
   const marker={target,mode:aiming||impact||lock?'precise':'normal',style:targetStyle(target)}
   // Auxiliary attacks and attack-move can engage a different unit while
@@ -38,7 +42,7 @@ function primaryMarker(game,lock,impact,recent,committed,hidden){
   // During a drag the crosshair stays primary. Only an explicit Last Hit
   // or Tower command can paint a second ring beside it.
   if(!impact&&(aiming||lock)){
-    const engaged=focus||(recent&&strike.lock===input.lock?recent:null)
+    const engaged=focus||(!pending&&recent&&strike.lock===input.lock?recent:null)
     const mode=recent&&engaged===recent?strike.mode:input.bufferedAttack?.mode??input.attackMode
     if(engaged&&engaged!==target&&(!aiming||auxiliaryMode(mode))&&game.canFocus(engaged,hidden))
       marker.engagement={target:engaged,mode:'normal',style:targetStyle(engaged)}
@@ -53,8 +57,11 @@ export function targetMarker(game,lock,impact,hidden){
   const recent=strike&&(active||strike.until>time)&&strike.life===strike.target.life&&
     matchesAttackMode(strike.target,input.attackMode)&&game.canFocus(strike.target,hidden)?strike.target:null
   const committed=active&&strike.lock===input.lock&&allowsSwing(input,strike.mode)&&recent
-  const marker=primaryMarker(game,lock,impact,recent,committed,hidden)
+  const queued=input.bufferedAttack&&queuedAttack(game,hidden)
+  const marker=primaryMarker(game,lock,impact,recent,committed,hidden,queued)
   if(!marker||impact||input.aiming||input.preview||input.cancel||game.replay||game.botPlayer)return marker
+  // Keep an independent lock, but do not project a canceled swing from it.
+  if(input.bufferedAttack&&!queued?.target&&!committed&&!input.movePreview&&!input.precision)return marker
   if(!canSweep(u)&&u.hero.id!==169&&!sunpoolActive(u,time))return marker
   const target=marker.engagement?.target??marker.target
   if(!game.canFocus(target,hidden))return marker

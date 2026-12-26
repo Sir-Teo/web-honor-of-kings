@@ -27,8 +27,8 @@ import {midOrder,midSpacing} from './bot-mid.js'
 import {breachRally,laneRally,canHealBetweenWaves,escortCarry,peelTarget,resumeLaneTime,laneDew,lanePlan,regroup,regroupShelter,towerFarm,farmCamp,jungleWave,jungleEscort,holdTowerShare,holdWaveShare} from './bot-lane.js'
 import {bossMultiplier,reignSpeed,recordPitDamage,awardSteal} from './river-rewards.js'
 import {heroWalkSpeed,walkTime,movementScale,bladeRested,sprintSpeed} from './movement.js'
-import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,targetable,enemyDistance,defenseTarget} from './targeting.js'
-import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,basicReady,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
+import {directionTarget,skillIndicator,lockRange,barTarget,matchesAttackMode,auxiliaryMode,allowsSwing,reservationLock,targetable,enemyDistance,defenseTarget} from './targeting.js'
+import {attackRate,attackInterval,unitAttackInterval,nextAttackAt,attackBuffer,basicReady,empoweredSwing,fortifyStructure,actionBlocked,swingBlocked} from './attack-speed.js'
 import {dewOffsets} from './assets/terrain/dew.js'
 import {startRecovery} from './recovery.js'
 import {firstDew,collectDew} from './dew.js'
@@ -215,6 +215,12 @@ function retain(list,keep,t){
   if(n!==list.length)list.length=n
 }
 const activeShot=s=>!s.done
+function keepWindup(s,g){
+  if(s.meleeAt==null&&!s.launch)return true
+  if(targetable(s.v,g.time,s.life)&&!g.concealed(s.v,s.u.team))return true
+  s.done=true
+  return false
+}
 const activeEffect=(f,t)=>f.start+f.duration>t
 const futureWarning=(w,t)=>w.at>t+1e-8&&(w.strike?.life==null||w.strike.u.life===w.strike.life)
 const activeScout=(s,t)=>s.until>t
@@ -573,6 +579,7 @@ export class Match{
   }
   reserveAttack(target,mode,dt){
     const input=this.input
+    this.pursuitHint=null
     input.bufferedAttack={target,life:target.life,lock:input.lock,mode,until:this.time+attackBuffer+dt}
   }
   canLock(e,source,hidden){
@@ -640,8 +647,18 @@ export class Match{
       this.pursuitHint={text:reason+' · '+action,until:this.time+1.25}
     }
   }
-  targetLost(action){
-    this.pursuitHint={text:'Target lost · '+action,until:this.time+1.25}
+  targetLost(action,reason='Target lost'){
+    this.pursuitHint={text:reason+' · '+action,until:this.time+1.25,action}
+  }
+  lostSwing(buffer,released=false){
+    // A held button can acquire another target. Give feedback for a
+    // released tap only, without revealing what happened in the fog.
+    const {input,player:u}=this
+    if(!u.hp||u.recall||input.attack&&!released||input.aiming||input.preview||buffer.until<this.time||
+       input.lock&&input.lock!==buffer.lock)return
+    const v=buffer.target
+    const tooFar=buffer.life===v.life&&this.canFocus(v)&&dist(u,v)>this.attackReach()
+    this.targetLost('Attack canceled',tooFar?'Out of range':'Target lost')
   }
   checkPursuit(){
     const {target,life,skill}=this.input.order
@@ -750,17 +767,21 @@ export class Match{
     if(input.order)return this.followOrder(dt)
     // An explicit field click or precision lift names one enemy. Damage
     // and visibility can change after input sampling, even in this step.
-    if(direct&&(input.lock!==direct.lock||direct.life!==direct.target.life||!this.canFocus(direct.target))){
-      if(moving)this.walk(u,input.move,dt)
-      this.targetLost('Attack canceled')
-      return
+    if(direct){
+      const lost=direct.life!==direct.target.life||!this.canFocus(direct.target)
+      if(lost||input.lock!==direct.lock){
+        if(moving)this.walk(u,input.move,dt)
+        // An intentional unlock also drops the old tap, silently.
+        if(lost)this.targetLost('Attack canceled')
+        return
+      }
     }
     const range=attackRange(u,t)
     const gap=input.precision?0:this.settings.chase==='close'?2:this.settings.chase==='long'?5:0
     const emptyDash=pressed&&u.hero.id===193&&u.empowered>t&&input.attackMode==='basic'&&
       !direct&&!input.lock&&!input.aiming&&!input.preview&&!u.recall
     const reserved=buffer&&!pressed&&allowsSwing(input,buffer.mode)&&
-      !input.aiming&&!input.preview&&!u.recall&&input.lock===buffer.lock&&buffer.until>=t&&
+      !input.aiming&&!input.preview&&!u.recall&&reservationLock(buffer,input.lock)&&buffer.until>=t&&
       (buffer.dash?u.empowered>t:buffer.life===buffer.target.life&&this.canFocus(buffer.target))
     const inReach=reserved&&(buffer.dash||dist(u,buffer.target)<=range)
     // Resolve the stick and Attack before moving. Walking twice in a tick
@@ -820,7 +841,8 @@ export class Match{
         if(length){
           const dash={x:x/length,y:y/length}
           if(basicReady(u,t))return this.attack(u,null,dash)
-          if(basicReady(u,t+attackBuffer))input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+attackBuffer+dt}
+          if(basicReady(u,t+attackBuffer)&&empoweredSwing(u,t,dt))
+            input.bufferedAttack={dash,lock:input.lock,mode:input.attackMode,until:t+attackBuffer+dt}
         }
         return
       }
@@ -830,6 +852,7 @@ export class Match{
       if(input.focus)this.walkTo(u,input.focus,dt,false,range)
       return
     }
+    if(buffer?.target&&!pressed)this.lostSwing(buffer)
     if(!this.settings.autoAttack||input.autoStopped||moving||input.aiming||input.preview||input.precision||u.recall||
        u.traceUntil>t||u.hiddenUntil>t||u.fade>t||brush(u)||!basicReady(u,t))return
     input.focus=this.attackTarget(range,true)
@@ -1365,6 +1388,7 @@ export class Match{
       u.swing=nextSwing(u,t,sequence)
       u.attackAt=t
       if(u===this.player){
+        if(this.pursuitHint?.action==='Attack canceled')this.pursuitHint=null
         u.lastStrike={target:v,life:v.life,until:t+.35,lock:this.input.lock,mode:manualMode??this.input.attackMode}
         const sweep=swingPlan(u,v,t,sequence[u.swing])
         if(sweep)u.lastStrike.sweep=sweep
@@ -2671,8 +2695,9 @@ export class Match{
   }
   tick(dt,direct){
     // A tick skipped due to death, crowd control or a channel drops the request.
-    const {attackPressed,bufferedAttack}=this.input
+    const {attackPressed,bufferedAttack,tapReleased}=this.input
     this.input.attackPressed=false
+    this.input.tapReleased=false
     this.input.bufferedAttack=null
     this.input.focus=null
     const recent=this.player.lastStrike
@@ -3023,14 +3048,18 @@ export class Match{
     // where a channel, stun or respawn blocks normal movement.
     if(this.input.order?.objectiveWalk||this.input.respawnRoute?.objectiveWalk)checkObjectiveWalk(this)
     for(const u of this.heroes)if(u.gank)trackGank(this,u)
+    // Movement after the shot pass can break vision for a single tick.
+    // Cancel only strikes still waiting for contact or hand release.
+    if(this.shots.length)retain(this.shots,keepWindup,this)
     // Enemies acting after the player can leave sight or reach before
     // the next draw. Don't show a queued hit or revive it on re-entry.
     if(this.input.lock)this.lockedTarget()
     const queued=this.input.bufferedAttack
-    if(queued?.target&&(!this.player.hp||queued.lock!==this.input.lock||
+    if(queued?.target&&(!this.player.hp||!reservationLock(queued,this.input.lock)||
        queued.life!==queued.target.life||!this.canFocus(queued.target)||dist(this.player,queued.target)>this.attackReach())){
       if(this.input.focus===queued.target)this.input.focus=null
       this.input.bufferedAttack=null
+      this.lostSwing(queued,tapReleased)
     }
     // A windup or stun can skip playerActions for an entire gesture.
     // Steering and Attack still stop the route, even if released by recovery.

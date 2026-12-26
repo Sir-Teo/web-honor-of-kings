@@ -368,7 +368,7 @@ function guide(g,desktop){
   }
   if(!desktop&&g.settings.cameraShift)lines.push(['Camera shift','Drag the camera icon to shift the view. Tap it to center on your hero.'])
   if(g.settings.followSkills)lines.push(['Follow skill aim','Aiming a line or area skill shifts the view toward the edge of its range.'])
-  if(g.settings.attackTiming)lines.push(['Attack timing','Orange shows the windup. Move on blue. When the end of the strip under your health bar lights up, tap Attack to queue a swing. Gold confirms the tap.'])
+  if(g.settings.attackTiming)lines.push(['Attack timing','Orange shows the windup. Move on blue. When the end of the strip lights up, tap an attack button. A gold check marks the button for your next swing.'])
   const priority=attackControls.priority.labels[g.settings.target]
   if(priority)lines.push([priority,g.settings.target==='near'?
     'Attack the closest eligible enemy, including minions and exposed structures. Lock an enemy to override this choice.':
