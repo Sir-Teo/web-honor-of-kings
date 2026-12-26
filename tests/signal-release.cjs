@@ -87,6 +87,8 @@ async function check(browser,width,height){
     // The scouting finger can lift while the signal thumb stays over
     // the shared edge of Retreat and Assemble and the stick keeps moving.
     const tick=await draw(36),scout=await center('#mini',3)
+    const roundedX=()=>page.evaluate(()=>window.addEventListener('pointerup',e=>
+      Object.defineProperty(e,'clientX',{value:Math.round(e.clientX)}),{capture:true,once:true}))
     await send('touchStart',thumb,scout)
     await send('touchStart',thumb,scout,plus)
     await send('touchMove',thumb,scout,caution)
@@ -105,11 +107,62 @@ async function check(browser,width,height){
     await send('touchMove',thumb,back)
     await page.waitForSelector('[data-quick=retreat].over')
     assert.deepEqual(await selected(),['retreat'])
-    await page.evaluate(()=>window.addEventListener('pointerup',e=>
-      Object.defineProperty(e,'clientX',{value:Math.round(e.clientX)}),{capture:true,once:true}))
+    await roundedX()
     await at(2.5)
     await send('touchEnd',back)
     await local('retreat',tick+2)
+
+    // The direct signal map also has fractional edges. Scouting and
+    // steering stay active while the marking finger lifts at either edge.
+    await send('touchStart',thumb,scout)
+    for(const inside of [true,false]){
+      await draw(36)
+      const before=await page.evaluate(()=>game.call.at)
+      await send('touchStart',thumb,scout,gather)
+      await send('touchMove',thumb,scout,{...gather,x:gather.x-30})
+      await page.waitForSelector('#pingTarget')
+      const b=await page.locator('#pingTarget canvas').boundingBox()
+      const within=x=>x>=b.x&&x<=b.x+b.width
+      const x=[b.x-.05,b.x+.05,b.x+b.width-.05,b.x+b.width+.05]
+        .find(x=>within(x)===inside&&within(Math.round(x))!==inside)
+      assert.ok(x,JSON.stringify(b))
+      const spot={id:gather.id,x,y:Math.round(b.y+b.height/2)}
+      await send('touchMove',thumb,scout,spot)
+      assert.equal(await page.locator('#pingTarget i').isVisible(),inside)
+      await roundedX()
+      await send('touchEnd',spot)
+      assert.ok(await page.evaluate(()=>game.input.camera&&game.input.move.x>.9))
+      if(inside)assert.ok(await page.evaluate(x=>game.call.type==='gather'&&!game.call.local&&Math.abs(game.call.x-x)<1,(x-b.x)*100/b.width),
+        'a rounded lift dropped the visible marker')
+      else assert.equal(await page.evaluate(()=>game.call.at),before,'a rounded lift sent a canceled call')
+    }
+    await send('touchEnd',scout)
+
+    // A fractional expanded map edge can also round a held signal in
+    // or out. Keep the preview on lift and leave steering in control.
+    await draw(36)
+    await send('touchStart',thumb,plus)
+    await send('touchEnd',plus)
+    const map=page.locator('#signalMap canvas')
+    await map.waitFor()
+    await map.evaluate(el=>{
+      const {x}=el.getBoundingClientRect()
+      el.style.translate=(Math.floor(x)+.75-x)+'px'
+    })
+    const b=await map.boundingBox()
+    const call=await center('[data-call=retreat]')
+    for(const inside of [false,true]){
+      const spot={id:call.id,x:b.x+(inside?5:-.1),y:Math.round(b.y+b.height/2)}
+      await send('touchStart',thumb,call)
+      await send('touchMove',thumb,spot)
+      await draw(1)
+      assert.equal(await page.locator('#signalMap small').textContent(),inside?'Retreat':'Release to cancel')
+      await roundedX()
+      await send('touchEnd',spot)
+      assert.equal(await map.isVisible(),!inside,'rounded release changed the preview')
+      assert.ok(await page.evaluate(()=>game.input.move.x>.9))
+    }
+    assert.ok(await page.evaluate(()=>game.call.type==='retreat'&&!game.call.local))
   }
   await send('touchEnd')
   assert.deepEqual(errors,[])

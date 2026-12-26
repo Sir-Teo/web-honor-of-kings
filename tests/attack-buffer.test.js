@@ -58,6 +58,37 @@ test('a tap, hold or portrait reservation fires on the tick a skill stun and att
   }
 })
 
+test('a new walk or pursuit retires an older tap even if the order ends before the next action',()=>{
+  for(const id of [169,193])for(const mode of ['walk','attack-move','pursuit']){
+    const {g,u,v,input}=scene(id)
+    g.stopAttacks()
+    u.next=2*dt
+    if(id===193)Object.assign(u,{empowered:4,face:{x:1,y:0}})
+    v.x=id===193?63:u.x+g.attackReach()-.01
+    Object.assign(input,{attack:true,attackPressed:true,attackMode:'basic',hover:v})
+    g.tick(dt)
+    input.attack=false
+    assert.ok(id===193?input.bufferedAttack?.dash:input.bufferedAttack?.target===v)
+    const start=u.x
+    if(mode==='pursuit'){
+      const other=Object.assign(g.heroes[6],{x:39,y:50,revealed:5})
+      g.order(null,other)
+      assert.ok(input.order?.target===other)
+      g.later(null,.01,()=>g.hurt(g.heroes[1],other,1e6,false,true))
+    }else{
+      g.order({x:46,y:50},null,false,mode==='attack-move')
+      input.move.x=-1
+    }
+    g.tick(dt)
+    assert.equal(input.order,null)
+    assert.equal(u.attackAt,undefined,mode)
+    if(mode!=='pursuit')assert.ok(u.x<start)
+    for(let i=0;i<20;i++)g.tick(dt)
+    assert.equal(v.hp,v.max)
+    if(id===193)assert.equal(u.empowered,4)
+  }
+})
+
 test('one short press lands on the original target even after the cursor moves',()=>{
   const {input,v,m,attacks,advance}=setup()
   assert.equal(input.bufferedAttack.target,v)

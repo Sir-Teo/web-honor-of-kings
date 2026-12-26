@@ -45,6 +45,26 @@ async function run(){
       const queue=()=>page.evaluate(()=>order()?.queue.length)
       const undo=await control('undo'),stop=await control('stop')
       const a=point(28,48),b=point(72,52),c=point(50,50)
+      // A browser can round a stationary lift to the other side of the
+      // map edge. Honor both the cancellation and the valid route preview.
+      for(const [offset,shift,walk] of [[-.125,.25,false],[.125,-.25,true],[.125,-3,false]]){
+        const edge={...point(0,60),x:map.x+offset}
+        await touch('touchStart',c)
+        await touch('touchMove',edge)
+        await page.waitForFunction(outside=>{
+          const text=document.querySelector('#signalMap small').textContent
+          return outside?text==='Release to cancel':text.startsWith('Walk ·')
+        },offset<0)
+        await page.evaluate(dx=>window.addEventListener('pointerup',e=>{
+          Object.defineProperty(e,'clientX',{value:e.clientX+dx})
+        },{capture:true,once:true}),shift)
+        await touch('touchEnd')
+        // A deliberate slide off the map on the lift alone still cancels.
+        if(walk){
+          assert.ok(await page.evaluate(()=>order()?.goal.x<3&&Math.abs(order().goal.y-60)<.1))
+          await page.tap('[data-route=stop]')
+        }else assert.equal(await queue(),undefined,'canceled route committed on lift')
+      }
       await page.touchscreen.tap(a.x,a.y)
       await page.touchscreen.tap(b.x,b.y)
       assert.equal(await queue(),1)
@@ -67,7 +87,7 @@ async function run(){
       await page.tap('[data-route=stop]')
       assert.equal(await queue(),undefined)
       assert.deepEqual(errors,[])
-      console.log(width,height,dead?'respawn':'live','older Undo and Stop did not change later orders')
+      console.log(width,height,dead?'respawn':'live','map-edge lifts, Undo and Stop passed')
       await page.close()
     }
   }finally{await browser.close()}

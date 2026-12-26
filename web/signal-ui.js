@@ -205,6 +205,13 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   }
   function trackDirect(e){
     if(!press||e.pointerId!==press.id)return
+    if(roundedLift(e,press.lastX,press.lastY))return press.point
+    press.lastX=e.clientX
+    press.lastY=e.clientY
+    press.point=previewDirect(e)
+    return press.point
+  }
+  function previewDirect(e){
     const {y,button}=press
     if(target.hidden){
       earlierMoves(e,directMotion)

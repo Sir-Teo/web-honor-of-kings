@@ -4,6 +4,7 @@ import {crossesRing} from './ground-route.js'
 import {mapStop,enemyRanges} from './tower-route.js'
 import {travelClock,walkReadyAt} from './travel-time.js'
 import {routeMarkers,paintRouteMarkers} from './route-markers.js'
+import {roundedLift} from './pointer-samples.js'
 
 const tools=[
   ['walk','Walk','M5 18L19 4M8 4H19V15M3 13V21H11'],
@@ -241,6 +242,11 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn,mapCh
   },()=>routePress(key))
   function track(e){
     if(!contact||e.pointerId!==contact.id)return
+    // Keep the last drag sample even outside the canvas. Rounding the
+    // lift across the edge must not turn “Release to cancel” into a walk.
+    if(roundedLift(e,contact.lastX,contact.lastY))return
+    contact.lastX=e.clientX
+    contact.lastY=e.clientY
     const point=locationOn(map,e.clientX,e.clientY,contact.box)
     contact.point=point
     if(!point){

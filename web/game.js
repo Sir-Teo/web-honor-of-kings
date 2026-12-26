@@ -501,7 +501,7 @@ export class Match{
     this.input.autoStopped=false
     u.route=null
     this.input.order={target,life:target.life}
-    this.input.autoTarget=null
+    this.input.autoTarget=this.input.bufferedAttack=null
     endRecall(u)
   }
   // Map and objective plans can start after defeat. Ordinary ground
@@ -532,7 +532,9 @@ export class Match{
     const [{path,...first},...queue]=stops
     u.route=path
     this.input.order={...first,queue}
-    this.input.autoTarget=null
+    // Steering can take over before the next tick. A superseded tap
+    // must not take that opportunity to swing or dash.
+    this.input.autoTarget=this.input.bufferedAttack=null
     endRecall(u)
   }
   // Drawing can reuse the fog pass for this frame. Commands and simulation
