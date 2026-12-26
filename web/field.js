@@ -67,6 +67,7 @@ import {globalGuide,aimWindow} from './global-aim.js'
 import {aimInset} from './aim-inset.js'
 import {airSupport} from './projectiles.js'
 import {infoOverlay,topSlot} from './target-info.js'
+import {updateSelfHealth} from './health-warning.js'
 import {targetMarker,targetRings} from './target-rings.js'
 import {drawDaybreak} from './daybreak-art.js'
 import {attackIndicator,rangePose} from './attack-range.js'
@@ -748,6 +749,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   const teamReport=root.querySelector('#scoreMessage')
   const info=infoOverlay(root,game)
   const peek=root.querySelector('#allyPeek'),vote=root.querySelector('#vote')
+  const selfHealth=root.querySelector('#selfHealth')
   const hudElements=[...root.querySelectorAll('#allies,#allyPeek,#score,#summon,#portal,#vote,#announcement')]
   if(game.replay)hudElements.push(...root.querySelectorAll(
     '.watchTeam,.watchDeck,.watchScore,.watchClock,.watchFeed,.watchVision,.watchPin,.watchExit,[data-layer=mini]'))
@@ -884,6 +886,18 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         barControls.push(slot)
       }
     }
+    if(touch&&selfHealth&&!selfHealth.hidden){
+      const {width,height}=selfHealth.getBoundingClientRect()
+      const blocks=shop?[...barControls,shop]:barControls
+      const slot=topSlot(safeField,blocks,width,height,safeField.left,3,{gap:2,depth:1})
+      selfHealth.style.visibility=slot?'visible':'hidden'
+      if(slot){
+        selfHealth.style.left=slot.left-safeField.left+'px'
+        selfHealth.style.top=slot.top-safeField.top+'px'
+        barControls.push(slot)
+        numberBounds.push(slot)
+      }
+    }
     info?.layout(numberBounds,shop,scoreBounds)
     // Crowded frames test the same edges hundreds of times. Resolve
     // DOMRect getters once per layout change, outside the placement loop.
@@ -952,6 +966,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // Coalesce simultaneous lifts into one measurement on the next draw.
     controls.addEventListener('hudrelease',invalidateHud,{signal})
     if(castReport)hudObserver.observe(castReport)
+    if(selfHealth)hudObserver.observe(selfHealth)
     if(openingWalk)hudObserver.observe(openingWalk)
     for(const button of root.querySelectorAll('#portraits button'))hudObserver.observe(button)
     for(const el of [purchaseArea,shopButton,controls,origin,buffs,...hudElements,...aimElements,...numberElements,...touchButtons])if(el)hudObserver.observe(el)
@@ -2002,6 +2017,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     for(const u of game.units)if(!u.hp||game.concealed(u,player.team,sight))hidden.add(u)
     const lock=game.lockedTarget(hidden)
     if(ending==null)enemyHud?.update(game.input.aiming,hidden,lock)
+    const desktop=root.classList.contains('desktop')
+    const onScreen=u=>{
+      const [x,y]=hudPoint(u)
+      return x>=0&&x<w&&y>=0&&y<h
+    }
+    // Use the drawn camera and interpolated feet, even during a held pan.
+    if(selfHealth){
+      const show=!desktop&&ending==null&&!game.replay&&!game.botPlayer&&player.hp>0&&!onScreen(player)
+      if(selfHealth.hidden===show){
+        selfHealth.hidden=!show
+        invalidateHud()
+      }
+      if(show)updateSelfHealth(selfHealth,game)
+    }
     if(hudMoved||enemyHud?.moved)measureHud()
     const shotGuide=globalGuide(game,hidden),longShot=shotGuide?.hit
     const impact=longShot||judgmentPreview(game,hidden)
@@ -2019,10 +2048,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const shot=ending!=null&&endShot&&endShot(game.bases[1-game.winner],w,h,ending)
     if(ending!=null)drawBreak?.(game.bases[1-game.winner],shot||camera,ending)
     lighting?.follow(cx,cy)
-    const onScreen=u=>{
-      const [x,y]=hudPoint(u)
-      return x>=0&&x<w&&y>=0&&y<h
-    }
     const detail=shotGuide&&aimWindow(game,hidden,longShot,onScreen,shotGuide)
     if(ending==null)radar.prepareFog(sight)
     const aimCamera=inset.begin(detail)
@@ -2511,7 +2536,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.closePath();ctx.strokeStyle='#ffb451cb';ctx.lineWidth=2;ctx.stroke()
       }
     }
-    const desktop=root.classList.contains('desktop')
     const campHint=nearbyCampHint(game,sight,hidden,desktop)
     if(campHint?.fraction)drawCampClock(ctx,...screen(campHint.point),s,aspect,campHint)
     const showHealth=game.settings.monsterHealth!=='hide'

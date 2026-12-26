@@ -1,4 +1,4 @@
-import {lowHealth} from './allies.js'
+import {livingHealth} from './health-warning.js'
 import {tenthsLeft} from './match-clock.js'
 import {respawnClock,respawnProgress,awaitingSpawn,routeOrder} from './respawn.js'
 import {routeTimes} from './map-route.js'
@@ -12,20 +12,16 @@ export function shopState(g){
     const ratio=p.sanctuary?Math.min(1,Math.max(0,(p.deadUntil-t)/reviveDelay)):respawnProgress(p,t)
     return {kind:'down',health:respawnClock(p,t),activity:p.sanctuary?'Reviving':'Respawn',ratio}
   }
-  const ratio=Math.min(1,p.hp/p.max)
-  const health=Math.min(100,Math.ceil(100*p.hp/p.max))+'% HP'
-  const hit=g.incoming?.at(-1)
+  const {ratio,percent,kind,loss}=livingHealth(g)
+  const health=percent+'% HP'
   const channel=p.teleport||(g.portal?.channel?.u===p&&g.portal.channel)
-  const hurt=hit&&hit.at+2>t+1e-8
-  const low=lowHealth(p)
-  const kind=hurt?'hit':low?'low':'alive'
   let activity
   if(channel)activity='Teleport '+tenthsLeft(channel.end,t)+'s'
   else if(p.recall>t)activity=(p.nimbus?'Flying ':'Recall ')+tenthsLeft(p.recall,t)+'s'
-  else if(hurt)activity='Hit −'+Math.ceil(hit.amount)
+  else if(loss)activity='Hit −'+loss
   else if(input.move.x||input.move.y)activity='Steering'
   else if(input.order?.goal)activity=input.order.attackMove?'Attack-move':'On route'
-  else activity=low?'Low HP':'Level '+p.level
+  else activity=kind==='low'?'Low HP':'Level '+p.level
   return {kind,health,activity,ratio}
 }
 

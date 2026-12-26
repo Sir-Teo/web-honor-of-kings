@@ -371,9 +371,6 @@
 }
 .equipment header:has(.shopState) strong{margin-right:0;white-space:nowrap}
 .shopState{margin-right:auto}
-[data-life]{--condition:#87ebc1}
-[data-life=low],[data-life=hit]{--condition:#ffac95}
-[data-life=down]{--condition:#f7ce86}
 .shopState span:first-child{color:var(--condition);font-weight:bold}
 .shopState span:last-of-type{color:#cae3f8}
 .shopState[data-life=hit]{border-color:#fa987ca1;background:#471d27}

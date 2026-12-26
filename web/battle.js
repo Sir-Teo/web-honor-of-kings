@@ -125,6 +125,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     ${votePanel}
     <div id="allies" role="group" aria-label="${opponent?'Training':'Teammates'}">${opponent?'<button id="training" aria-label="Practice controls" aria-keyshortcuts="7" aria-haspopup="dialog" title="Practice controls (7)"><span>Practice</span><time></time><b></b><small></small></button><button id="practiceStep" hidden aria-keyshortcuts="." aria-label="Advance one tick" title="Advance 1/30 s (.)">Step<small></small></button><button id="comboHud" hidden aria-haspopup="dialog" aria-live="polite"></button>':''}</div>
     <div id="allyPeek" hidden aria-hidden="true"><b></b><span></span><small></small><em></em></div>
+    <div id="selfHealth" hidden><b></b><span></span></div>
     <button id="portal" hidden>Teleport</button>
     ${portalMarkup}
     <button id="shop" aria-label="Equipment" title="Equipment (B)" aria-keyshortcuts="B"><b></b></button>

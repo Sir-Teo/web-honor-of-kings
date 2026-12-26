@@ -1,11 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {warningAlpha} from '../web/health-warning.js'
+import {livingHealth,warningAlpha} from '../web/health-warning.js'
 import {healthMotion as clip} from '../web/assets/low-health.js'
 
 function near(a,b){
   assert.ok(Math.abs(a-b)<1e-6,`${a} ≠ ${b}`)
 }
+
+test('remote health counts the latest HP loss and preserves the raw low-health threshold',()=>{
+  const g={player:{hp:199.9,max:1000},time:4,incoming:[{at:3,amount:400},{at:4,amount:1.2}]}
+  const hit=livingHealth(g)
+  assert.equal(hit.loss,2)
+  assert.equal(hit.kind,'hit')
+  assert.equal(hit.percent,20)
+  g.time+=2
+  assert.equal(livingHealth(g).kind,'low')
+  assert.equal(livingHealth(g).loss,0)
+  g.player.hp=200
+  assert.equal(livingHealth(g).kind,'alive')
+  g.player.hp=.1
+  assert.equal(livingHealth(g).percent,1)
+})
 
 test('Flashing_RedHud starts its first loop four frames into the 60 Hz entrance',()=>{
   assert.equal(clip.rate,60)

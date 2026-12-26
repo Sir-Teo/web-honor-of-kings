@@ -137,7 +137,7 @@ A full green tab means the ultimate is ready. While it cools down, the tab fills
 
 Hold a portrait or its desktop key (**7**, **8**, **9**, **0** from left to right) to follow that ally while you keep steering with the joystick or WASD. On mobile, a panel near the shop shows their health percentage and ultimate status. A green **+** value shows how much HP they could regain from active effects, even if shields fill their bar. Health turns red below 20%. If portrait gold is enabled, the panel also shows their gold.
 
-Release to return to your hero. The view also ends when either hero falls, including during a Sage’s Sanctuary revival.
+Near the fountain and outer towers, the camera keeps the teammate you’re watching in view. On touch, [your own health](controls.md#camera) stays visible while you’re off screen. Release to return to your hero. The view also ends when either hero falls, including during a Sage’s Sanctuary revival.
 
 **While waiting to respawn**, tap **Auto view** or press Backquote to follow the action. The [official S37 notes](https://www.taptap.cn/moment/587296784879977373) describe automatic viewing and individual teammate selection. The camera button uses `Battle_DeathInteraction_AutoCamera` from the supplied APK. The browser prioritizes recent hero fights, then boss encounters, then other combat. It holds a living teammate for at least two seconds and stays with them on ties. These priorities and timings are browser choices.
 

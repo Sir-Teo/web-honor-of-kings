@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {battleProjection} from '../web/battle-projection.js'
 import {battleCamera} from '../web/assets/terrain/camera.js'
 import {cameraRig,cameraDrag,scrollCamera,panScale} from '../web/camera.js'
+import {spawnSlot} from '../web/fountain.js'
+import {lanes} from '../web/lane-routes.js'
 
 const landscape={width:45,height:35,portrait:false}
 const portrait={width:20,height:60,portrait:true}
@@ -116,6 +118,35 @@ test('spectator follows live movement, yields to map panning and releases on res
   assert.deepEqual(frame(),{x:60,y:55})
   hero.hp=1
   assert.deepEqual(frame(),{x:40,y:40})
+})
+
+test('portrait peeks and spectator views keep allies in frame at outer towers and fountain slots',()=>{
+  const ally=Object.freeze({...player,hero:{},hp:100})
+  const positions=[lanes[2][3],lanes[0][3],lanes[2][5],lanes[0][5],{x:14,y:86},
+    ...[1,2,3,4].map(i=>spawnSlot(0,i))]
+  for(const [w,h] of [[320,568],[740,320],[1280,720]])for(const webgl of [true,false]){
+    const scale=w<h?Math.max(w/23,h/46):Math.max(w/45,h/27)
+    const projection=battleProjection(w,h,scale,webgl)
+    const view={...projection,portrait:w<h}
+    const rig=cameraRig()
+    for(const p of positions)for(const alive of [true,false]){
+      const input=alive?{camera:ally}:{spectator:ally}
+      const center=rig.frame({...player,hp:alive?100:0},input,view,.03,false,null,u=>u===ally?p:u)
+      const [x,y]=projection.project(p.x-center.x,p.y-center.y)
+      const label=JSON.stringify({w,h,webgl,alive,x,y})
+      // Leave room for the portrait utility row (y=370 on 320×568)
+      // and landscape respawn card (y=192 on 740×320).
+      assert.ok(x>=w*.25&&x<=w*.75&&y>=h*.4&&y<=h*.58,label)
+    }
+  }
+})
+
+test('a centered teammate stays on the displayed point without player-only portrait or aim offsets',()=>{
+  const rig=cameraRig(),hero={...player,hp:1},ally={hero:{},hp:100,x:46,y:54}
+  const input={...shot,camera:ally,cameraOffset:{x:.7,y:-.6},freeCamera:{x:14,y:70}}
+  assert.deepEqual(rig.frame(hero,input,portrait,1,true,null,()=>({x:46.5,y:54.5})),{x:46.5,y:54.5})
+  assert.deepEqual(input.freeCamera,{x:14,y:70})
+  assert.deepEqual(rig.frame(hero,{camera:{x:1,y:98}},portrait,1),{x:10,y:70})
 })
 
 test('free camera holds its ground through movement, skill follow and an ally peek',()=>{

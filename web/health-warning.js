@@ -1,6 +1,25 @@
 import {lowHealth} from './allies.js'
 import {healthMotion as clip} from './assets/low-health.js'
 
+// Shop and remote scouting report only actual HP damage, after shields.
+export function livingHealth(g){
+  const u=g.player,hit=g.incoming?.at(-1)
+  const loss=hit&&hit.at+2>g.time+1e-8?Math.ceil(hit.amount):0
+  return {ratio:Math.min(1,u.hp/u.max),percent:Math.min(100,Math.ceil(100*u.hp/u.max)),
+    kind:loss?'hit':lowHealth(u)?'low':'alive',loss}
+}
+
+export function updateSelfHealth(node,g){
+  const {percent,kind,loss}=livingHealth(g)
+  const label='You '+percent+'%',amount=loss?'Hit −'+loss:Math.ceil(g.player.hp)+' HP'
+  if(node.firstChild.textContent!==label){
+    node.firstChild.textContent=label
+    node.style.setProperty('--remaining',percent+'%')
+  }
+  if(node.lastChild.textContent!==amount)node.lastChild.textContent=amount
+  if(node.dataset.life!==kind)node.dataset.life=kind
+}
+
 const enterEnd=clip.enter.length-1
 const startLoop=enterEnd*clip.exitTime
 const blendFrames=enterEnd*clip.blend

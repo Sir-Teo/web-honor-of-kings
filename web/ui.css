@@ -2759,6 +2759,22 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   padding:.46em .95em;border-bottom:1px solid #98d5ff;background:#061c36e6;
   font-size:clamp(12px,1.3vw,17px);color:#daefff;pointer-events:none
 }
+/* Shop and off-camera health share the same warning thresholds. */
+[data-life]{--condition:#87ebc1}
+[data-life=low],[data-life=hit]{--condition:#ffac95}
+[data-life=down]{--condition:#f7ce86}
+#selfHealth:not([hidden]){
+  position:absolute;display:flex;align-items:center;justify-content:space-between;
+  width:12em;height:1.9em;padding:0 .5em .12em;
+  background:#061a2ef5;color:#e4f0ff;border-radius:4px;pointer-events:none;
+  font-size:clamp(11px,3dvh,14px);font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#selfHealth b{color:var(--condition)}
+#selfHealth[data-life=hit]{background:#471d27;color:#ffcab6}
+#selfHealth:after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(to right,var(--condition) var(--remaining),#48617c80 var(--remaining))
+}
 /* Keep the live teammate readout below the shop and outside the
    pressed portrait, so a second thumb can still steer and see alerts. */
 #allyPeek{display:none}

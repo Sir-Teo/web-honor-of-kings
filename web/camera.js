@@ -21,20 +21,27 @@ export function cameraRig(){
   function reset(){dx=dy=0}
   function frame(hero,input,{width,height,portrait,leftClearance=0},dt,assist,mouse,point=u=>u){
     const {camera,spectator}=input
-    // A held portrait follows the displayed model between simulation ticks.
-    // Minimap and field drags already supply exact map coordinates.
-    const target=camera?.hero?point(camera):camera||(hero.hp?input.freeCamera:spectator?.hp?point(spectator):null)
-    if(target){
+    // Only manual camera positions use strict map bounds. A hero can be
+    // standing on the very edge or even beyond it at the fountain.
+    const target=camera||(hero.hp&&input.freeCamera)
+    if(target&&!camera?.hero){
       reset()
       const center=bounded(target,width,height)
       // Store the bounded position so reversing at an edge responds immediately.
       if(target===input.freeCamera||target.manualPan)Object.assign(target,center)
       return center
     }
-    // At the west edge, stop panning before the player's level badge
-    // runs behind the shop. Leave the opposite edge and manual pans alone.
-    const player=point(hero)
+    // Follow the displayed model between ticks. Portrait peeks and the
+    // spectator camera share edge clearance without the player's offsets.
+    const ally=camera||(!hero.hp&&spectator?.hp?spectator:null)
+    const player=point(ally||hero)
     const x=Math.min(follow(player.x,width,.19),player.x+Math.max(0,width/2-leftClearance))
+    if(ally){
+      reset()
+      // Keep the watched hero between the peek and the utility row or
+      // respawn panel, even under perspective near the home spring.
+      return {x,y:follow(player.y,height,.06)}
+    }
     const y=follow(player.y+(portrait?3:0),height,.13)
     // A touch offset follows the player. Respect the shop, map edges
     // and the existing spawn allowance. A long aim temporarily takes

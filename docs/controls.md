@@ -485,6 +485,8 @@ If the game buys an item or upgrades a skill automatically during a tap, releasi
 
 Choose **Settings → Layout → Camera movement** in the lobby or pause menu. The default is **Swipe**. You can keep moving or attacking while you look around.
 
+On touch, **You** shows your own health whenever your hero is off screen. If you take damage, **Hit** shows the HP lost on the latest hit for two seconds. A hit absorbed entirely by shields leaves your HP display unchanged. Release a teammate portrait or the minimap to return to your hero.
+
 | Option | How to use it |
 | --- | --- |
 | Swipe | Drag the field with a free finger. The view follows your hero until the drag begins. Release to resume tracking. |
