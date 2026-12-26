@@ -15,8 +15,8 @@ export const portalMarkup=`<section id="portalMap" role="group" aria-label="Tele
       <span class="travelRisk"></span>
     </div>
     <b></b>
-    <small class="travelKeys">↑ ↓ Lane　 ← → Target　 Enter to go</small>
-    <small class="travelTouch">Hold to inspect · Release to go</small>
+    <small class="travelKeys" aria-live="polite"></small>
+    <small class="travelTouch" aria-live="polite"></small>
     <div class="travelNav">
       <button class="travelCancel">Cancel</button>
       <button aria-label="Previous destination" data-dir="-1">‹</button>
@@ -92,26 +92,31 @@ export function destinationInfo(g,v,plan=portalForecast(g,v,true)){
     danger:!!(risk||state==='Under attack')}
 }
 
-export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
+export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindCommand){
   const $=s=>picker.querySelector(s),map=$('canvas'),pen=map.getContext('2d')
   const heading=$('.travelHead strong'),detail=$('.travelHead small'),icon=$('img')
   const title=$('.travelTarget strong'),line=$('.travelLane'),index=$('.travelIndex')
   const hp=$('.travelHp'),bar=$('.travelBar i'),state=$('.travelState'),risk=$('.travelRisk')
   const card=$('.travelTarget'),confirm=$('.travelGo')
+  const keyGuide=$('.travelKeys'),touchGuide=$('.travelTouch')
   const hint=$('b'),flower=new Image()
   flower.src='assets/map-exit-lit.png'
-  let spell,selected,life,drag,forecast
+  let spell,selected,choice,drag,forecast
   function preview(){
     if(forecast?.time!==g.time||forecast.v!==selected||forecast.spell!==spell)
       forecast={time:g.time,v:selected,spell,plan:portalForecast(g,selected,spell)}
     return forecast.plan
   }
   function choose(v){
+    // A moving minion keeps its selection. Cycling away and back, a new
+    // map gesture or reopening the picker requires a fresh confirmation.
+    if(choice&&selected===v&&choice.life===v?.life)return
     selected=v
-    life=v?.life
+    choice={life:v?.life,playerLife:g.player.life}
   }
   function open(isSpell){
     forecast=null
+    choice=null
     spell=isSpell
     drag=null
     const src=spell?'assets/skills/common-teleport.png':'assets/map-portal.png'
@@ -121,10 +126,19 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
     choose(firstDestination(g,spell))
   }
   function valid(){
-    return selected&&selected.life===life&&eligible(spell,g.player,selected)&&g.units.includes(selected)
+    return selected&&selected.life===choice.life&&g.player.life===choice.playerLife&&
+      eligible(spell,g.player,selected)&&g.units.includes(selected)
   }
-  function go(e){
-    if(picker.hidden||!valid()||!canStart(e)||picker.hidden||!valid())return
+  function read(){
+    return !picker.hidden&&!drag&&valid()?choice:null
+  }
+  function go(e,start){
+    if(!start||!read())return
+    if(start!==choice){
+      choice.retry=true
+      return
+    }
+    if(!canStart(e)||start!==read())return
     const u=g.player
     if(spell?g.useCommon(u,{destination:selected}):beginPortal(g,u,selected)){
       picker.hidden=true
@@ -134,7 +148,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
   function key(k,e){
     if(picker.hidden||!['arrowup','arrowdown','arrowleft','arrowright','enter'].includes(k))return false
     if(!drag){
-      if(k==='enter'){if(!e.repeat)go(e)}
+      if(k==='enter'){if(!e.repeat)go(e,read())}
       else choose(cycleDestination(g,spell,selected,k))
     }
     return true
@@ -142,7 +156,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
   for(const button of picker.querySelectorAll('[data-dir]'))button.onclick=()=>{
     if(!drag)choose(cycleDestination(g,spell,selected,+button.dataset.dir<0?'arrowleft':'arrowright'))
   }
-  confirm.onclick=e=>{if(!drag)go(e)}
+  bindCommand(confirm,go,read)
   function at(e){
     const box=map.getBoundingClientRect()
     return mapDestination(g,spell,(e.clientX-box.left)*100/box.width,(e.clientY-box.top)*100/box.height)
@@ -152,6 +166,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
     e.preventDefault()
     map.setPointerCapture(e.pointerId)
     drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+    choice=null
     choose(at(e))
   }
   function move(e){
@@ -174,7 +189,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
     move(e)
     drag=null
     const box=map.getBoundingClientRect()
-    if(e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom)go(e)
+    if(e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom)go(e,read())
   }
   map.onpointercancel=map.onlostpointercapture=e=>{
     if(drag?.id===e.pointerId)drag=null
@@ -193,6 +208,9 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint){
       pen.stroke()
     }
     confirm.disabled=!valid()
+    const retry=!confirm.disabled&&choice.retry
+    labelText(keyGuide,retry?'Target changed · Confirm with Go or Enter':'↑ ↓ Lane　 ← → Target　 Enter to go')
+    labelText(touchGuide,retry?'Target changed · Tap Go again':'Hold to inspect · Release to go')
     const plan=confirm.disabled?null:preview()
     const moving=selected?.kind==='minion'
     const instruction=channelHint()

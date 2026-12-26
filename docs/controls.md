@@ -463,7 +463,7 @@ All three joystick modes use the [Season 15 movement adjustment](https://www.mem
 
 You can steer, aim a skill and attack with three fingers. The skill keeps its aim until release, including when [Precise Basic Attack](#precise-basic-attacks) is enabled. The separate minion and tower buttons stay available during skill aim.
 
-On the [Teleport destination map](map.md#river-objectives-and-portal), hold and drag to inspect a target, then release to go. To pick one minion out of a group, use the previous and next buttons and tap **Go**. **↑** and **↓** change lanes, **←** and **→** cycle through targets and **Enter** confirms.
+On the [Teleport destination map](map.md#river-objectives-and-portal), hold and drag to inspect a target, then release to go. To pick one minion out of a group, use the previous and next buttons and tap **Go**. If you change destinations while holding **Go**, release it and tap again to confirm the new target. **↑** and **↓** change lanes, **←** and **→** cycle through targets and **Enter** confirms.
 
 Keep a thumb on the stick and tap Recovery or Gao Changgong’s Shadow with another finger. For Recall or Teleport, return the stick to center first because movement interrupts the channel. If you’re still steering or holding Attack, a prompt tells you which control to release. Then tap Recall or the selected destination again. A quick attack or stick flick you already released won’t cancel a newer channel. These taps work with skill descriptions on or off. Sliding away and back cancels a tap on these controls, a quick purchase or a skill upgrade.
 

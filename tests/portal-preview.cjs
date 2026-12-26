@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict')
 const launch=require('./launch-browser.cjs')
+const gesture=require('./skill-gesture.cjs')
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,spell){
@@ -80,6 +81,10 @@ async function check(browser,width,height,spell){
   await p.waitForFunction(()=>window.pin)
   await capture('march')
   if(spell)assert.doesNotMatch(await p.innerText('.travelRisk'),/Tower range/)
+  // The same minion keeps its confirmation while its landing point and
+  // risk estimate change under a stationary finger.
+  const confirm=await gesture(p,p.locator('.travelGo'),touch)
+  await confirm.down()
   await p.evaluate(()=>{window.pin=null;step(50)})
   await p.waitForFunction(()=>window.pin&&document.querySelector('.travelRisk').textContent.includes('Tower range'))
   await capture('tower')
@@ -87,8 +92,9 @@ async function check(browser,width,height,spell){
   const [x,y,w,h]=await p.evaluate(()=>window.pin)
   const panel=await p.locator('.travelPanel').boundingBox()
   assert.ok(panel.y>=-1&&panel.y+panel.height<=height+1)
-  await press('.travelGo')
+  await confirm.up()
   await map.waitFor({state:'hidden'})
+  assert.ok(await p.evaluate(()=>game.player.teleport?.v===troop||game.portal.channel?.v===troop))
   await p.evaluate(()=>step(6))
   await p.waitForFunction(()=>window.trail&&arrivals.includes('Arrival · Tower range'))
   await capture('channel')

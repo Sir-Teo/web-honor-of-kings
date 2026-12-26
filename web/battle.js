@@ -987,7 +987,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const calls=signalPanel(root,g,view,()=>clear({keepRoute:true,keepStick:true}),signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand)
   const portal=$('#portal'),picker=$('#portalMap')
   const reports=skillReports(root,g,view,signal,()=>!paused&&!liveMenu&&!recapOpen()&&picker.hidden&&!calls.open&&aimOwner==null,bindCommand,beforeAction)
-  const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),startChannel,channelHint)
+  const destinations=portalPicker(g,picker,mini,e=>!paused&&!channelHint()&&beforeAction(e),startChannel,channelHint,bindCommand)
   let spellMap=false
   function toggleMap(spell){
     g.input.bufferedSkill=null
