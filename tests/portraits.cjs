@@ -204,6 +204,16 @@ async function main(){
       await p.waitForSelector(last,{state:'hidden'})
       await rejected()
       assert.equal(await p.locator(last).evaluate(b=>b.style.getPropertyValue('--hp')),'')
+      // A brief loss of vision must not re-arm a stationary drag when
+      // the same enemy returns to the reserved slot before release.
+      await begin()
+      await aim(arrive)
+      await p.evaluate(()=>Object.assign(g.heroes[6],{revealed:0,hiddenUntil:100}))
+      await p.waitForSelector(arrive,{state:'hidden'})
+      await p.evaluate(()=>Object.assign(g.heroes[6],{revealed:100,hiddenUntil:0}))
+      await p.waitForSelector(arrive)
+      assert.ok(!await p.locator(arrive+'.chosen').count(),'returning enemy reclaimed the drag')
+      await rejected()
       await begin()
       await aim(arrive)
       await p.evaluate(()=>{g.heroes[6].life++})

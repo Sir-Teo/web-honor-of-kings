@@ -63,11 +63,10 @@ export function edgeIntro(){
   }
 }
 
-export function edgeAlerts(ctx,root,bar,portraits,reduced){
+export function edgeAlerts(ctx,bar,portraits,reduced){
   const intro=edgeIntro(),atlas=new Image()
   if(!reduced.matches)atlas.src='assets/edge-alert.png'
-  return (points,w,h,time)=>{
-    const slots=points.length?placeEdges(root,points,w,h):[]
+  return (slots,time)=>{
     if(slots.length&&!reduced.matches&&!atlas.src)atlas.src='assets/edge-alert.png'
     for(const slot of intro(slots,time,reduced.matches)){
       const image=portraits[slot.u.hero.id]
@@ -76,7 +75,8 @@ export function edgeAlerts(ctx,root,bar,portraits,reduced){
   }
 }
 
-function placeEdges(root,points,w,h){
+export function placeEdges(root,points,w,h){
+  if(!points.length)return []
   const r=Math.max(19,Math.min(27,Math.min(w,h)*.055))
   return edgeSlots(points,w,h,r,blockedAreas(root,w,h))
 }

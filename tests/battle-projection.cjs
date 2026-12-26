@@ -13,7 +13,7 @@ async function run(){
       const body=(await response.text()).replace('renderer.render(scene,camera)',`
         renderer.render(scene,camera)
         window.lens={camera,ctx,groundLayer,hudPoint,screen,groundPoint,cx,cy,s,w,h,zoomBy}
-      `).replace('drawEdges(edges,w,h,t)',`
+      `).replace('drawEdges(edgeSlots,t)',`
         $&
         // Cover the ground and paint nine landmarks at the points under
         // the cursor. CSS may report the right matrix but paint it flat.

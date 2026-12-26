@@ -151,7 +151,7 @@ export {dist}
 import {shieldTotal,canUseCommon,commonCooldown,executeDamage,frozenBonus,commonSkills,recommended,selectedSpell,flashLanding,areaTargets,disruptTarget,disruptDuration,healAmount,healTargets,smiteDamage,smiteTarget,smiteThreshold} from './common.js'
 import {matchBuild} from './loadouts.js'
 import {bindRoamGear,purchase,autoBuy,advancePurchase,buildFor,validBuild,refreshGear,spentSanctuary} from './equipment.js'
-import {groundRoute,attackEdge,groundStop} from './ground-route.js'
+import {groundRoute,attackEdge,groundStop,pursuitPath} from './ground-route.js'
 import {enemyRanges,towerWaypoint} from './tower-route.js'
 import {castPoint as shift,open,waypoint,clearLine} from './nav.js'
 import {heroes,matchTeams,action,basicAttacks,nextSwing,criticalClips} from './heroes.js'
@@ -672,8 +672,21 @@ export class Match{
       }
     }else if(e&&dist(u,e)<=reach){this.attack(u,e);return}
     const from=pos(u),budget=dt
-    if(e)this.walkTo(u,e,dt,false,reach)
-    else while(dt>1e-8){
+    if(e){
+      const plan=order.walk=pursuitPath(u,e,reach,skill==null?Infinity:lockRange,order.walk)
+      if(!plan)return this.endPursuit('No route')
+      // Spend spare time across bends, stopping on the same edge shown
+      // by the guide. A moving target invalidates the path next tick.
+      while(plan.path.length&&dt>1e-8){
+        const next=plan.path.at(-1)
+        dt=this.walkTo(u,next,dt)
+        if(dist(u,next)>1e-7)break
+        plan.path.pop()
+      }
+      // A knockback or blink before the next tick needs a new path.
+      plan.fromX=u.x
+      plan.fromY=u.y
+    }else while(dt>1e-8){
       // A ground order has no attack radius. Reach the requested point
       // even for small corrections, then spend spare time on the next leg.
       if(dist(u,order.goal)>1e-7){
@@ -1668,7 +1681,10 @@ export class Match{
       target=directionTarget(this,indicator,true,selection?.target)
       if(!target)return {indicator,error:id===174?'No enemy hero in range':'No enemy in range'}
       if(dist(u,target)>spec.reach){
+        const walk=pursuitPath(u,target,spec.reach,lockRange)
+        if(!walk)return {indicator,error:'No path in lock range'}
         indicator.approach=i
+        indicator.walk=walk
         return {indicator,target,aim,v:dir(u,target)}
       }
     }
@@ -1783,7 +1799,7 @@ export class Match{
         // Walking is reversible. Pay the cost and begin the cooldown
         // only when the original target is reached and still eligible.
         endRecall(u)
-        this.input.order={target,life:target.life,skill:i}
+        this.input.order={target,life:target.life,skill:i,walk:result.indicator.walk}
         u.route=null
         return true
       }

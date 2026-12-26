@@ -47,6 +47,8 @@ Gold segments show learned ranks, up to six for a basic skill and three for an u
 
 The desktop action bar sits at the bottom center. To steer continuously, hold the right mouse button on open ground and drag at least eight pixels. Release to stop, or press a movement key to take over. Right-click an enemy to pursue until it dies or leaves vision. **X** stops pursuit. Right-click or **Esc** cancels a skill preview.
 
+A dashed line ends where your hero expects to enter attack range. **Walk · ~1.4s** estimates how long it will take to get there. The line updates as the target moves. With **Incoming shot warnings** on, orange marks an approach that enters or crosses an enemy firing circle. Minion cover can change who takes the shot.
+
 Losing sight of an enemy or losing the ability to target them ends a chase even while you’re stunned or winding up an attack. Regaining sight won’t restart it. Right-click the enemy again to pursue. Tapping a movement key or Attack during a short stun also cancels the chase. A brief **Chase stopped** message explains an unexpected stop when no higher-priority message is showing.
 
 After a sustained stun, a right-click pursuit expires so your hero won’t automatically run back into danger. This adapts the [post-control attack adjustment](https://blog.tradigame.com/2026/06/12/honor-of-kings-season-15-battlefield-adjustment-update/) to desktop. The browser uses an estimated half-second of continuous stun since the command. A new right-click restarts that timer. Ground movement, held buttons, portrait locks and queued skills remain independent.
@@ -226,7 +228,7 @@ In landscape views under 310 CSS pixels high, **Cancel** sits above the second s
 
 The gold ring marks the saved lock. A yellow line connects the portrait to its hero on screen. During a skill drag the line follows the cyan portrait instead. Release or cancel to return to the original lock.
 
-If a target disappears, release in the empty slot to cancel or slide to another portrait. New arrivals use free slots during a hold. An enemy appearing under a stationary finger cannot take over the cast. A lock ends when the enemy dies, leaves vision or moves beyond the display radius. A pending swing cannot transfer to a replacement hero or a new life.
+If a target disappears, release in the empty slot to cancel or slide to another portrait. If the same enemy returns, slide off the portrait and back to select them again. New arrivals use free slots during a hold. An enemy appearing under a stationary finger cannot take over the cast. A lock ends when the enemy dies, leaves vision or moves beyond the display radius. A pending swing cannot transfer to a replacement hero or a new life.
 
 On wide touch screens, portraits follow the arc around Attack. Swapping two hero skills or two utility buttons preserves the arc. Smaller screens, desktop, free placements, resized buttons, swaps across rows and Gao Changgong’s Shadow use a row or column.
 
@@ -506,9 +508,11 @@ Hold **Souleater** to see the shield from up to three visible enemies, including
 | Fan-shaped | Selects the enemy closest to the center line inside the 90° fan and within casting range. |
 | Precise | Selects the enemy nearest the crosshair inside the highlighted strip. Release on a distant enemy to approach and cast. |
 
-The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. If you hold still and that enemy disappears before release, the cast cancels. A last swipe can still change targets. During a short stun the queued skill keeps the same enemy. It cancels if the enemy dies, disappears or leaves the aimed region before the skill can fire.
+The crosshair marks where you aimed. The gold ring shows which enemy will receive the skill. **Target lost · Aim again** means the mark expired. Lift to cancel or swipe to select a new target. A replacement enemy cannot take the cast while you hold still. During a short stun the queued skill keeps the same enemy. It cancels if that enemy dies, disappears or leaves the aimed region, even briefly.
 
 Consort Yu requires a hero. Daji can also select a minion or monster. When **Move to cast** appears, releasing queues a pursuit. The skill costs mana and goes on cooldown when it fires. Tap **Cancel**, steer, attack, select another skill, right-click or press Escape to cancel. The order also ends if you lose sight of the target, it dies or it leaves lock range.
+
+The dashed line and small circle show the walk and where the hero plans to cast. The time estimates the walk to that point if the target stays put. **In tower range · ~2.0s** means a two-second walk would end inside tower range. The estimate excludes projectile flight and any movement caused by the skill. **No path in lock range** means the game could not find a walk that keeps the target close enough. Move around the wall or aim at a different target.
 
 During the approach, the game checks the original target even when your hero can’t move. If the target disappears, becomes immune or leaves lock range, the queued indicator clears and **Cast canceled** shows the reason when space is available. No mana or cooldown is spent. You must choose the target again to retry.
 

@@ -137,6 +137,10 @@ async function run(){
       // Freeze combat for ten draws. Portraits, the current strike and the
       // status panel should all share the field's one visibility pass.
       const counts=await page.evaluate(async()=>{
+        // The replay recorder samples both teams on simulation steps,
+        // even with a frozen Match.tick. Count only the live display.
+        const {finishRecording}=await import('./recording-session.js')
+        finishRecording(g)
         const frames=async n=>{while(n--)await new Promise(requestAnimationFrame)}
         await frames(3)
         const concealed=g.concealed

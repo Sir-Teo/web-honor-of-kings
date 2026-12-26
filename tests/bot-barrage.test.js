@@ -10,7 +10,7 @@ function duel(x=1,y=0){
   const u=g.player,v=g.heroes[5]
   g.time=8
   Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4})
-  Object.assign(v,{x:50+x*6-y*2,y:50+y*6+x*2,observed:{life:v.life,since:7}})
+  Object.assign(v,{x:50+x*6-y*2,y:50+y*6+x*2,observed:{life:v.life,since:7,at:g.time}})
   assert.ok(g.cast(u,2,{x,y,distance:6}))
   return {g,u,v}
 }
@@ -21,6 +21,7 @@ test('Garuda shifts his firing position on either axis without turning the live 
     for(let i=0;i<6;i++){
       assert.ok(alignBarrage(g,u,v,dt))
       g.time+=dt
+      v.observed.at=g.time
     }
     assert.ok(x*(u.y-50)-y*(u.x-50)>.6)
     assert.equal(Math.abs((u.x-50)*x+(u.y-50)*y),0)
@@ -38,6 +39,7 @@ test('Garuda respects vision, reaction delay and defensive zones while tracking 
   v.observed.since=g.time
   assert.equal(alignBarrage(g,u,v,dt),false)
   g.time+=.2
+  v.observed.at=g.time
   v.hiddenUntil=g.time+2
   assert.equal(alignBarrage(g,u,v,dt),false)
   v.hiddenUntil=0
@@ -67,6 +69,37 @@ test('an aligned barrage holds its range and never tracks through fog or behind 
   v.x=57
   v.y=58
   assert.equal(barrageTarget(g,u),undefined)
+})
+
+test('a newly revealed barrage target cannot pull the caster off a tracked rival',()=>{
+  const {g,u,v}=duel()
+  const rival=g.heroes[6],act=g.bot.bind(g)
+  g.player=g.heroes[1]
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  const tick=n=>{while(n-->0)g.tick(dt)}
+  Object.assign(v,{x:68,y:50,revealed:12})
+  Object.assign(rival,{x:70,y:51,revealed:12})
+  tick(6)
+  assert.ok(barrageTarget(g,u)===v)
+  v.revealed=0
+  v.hiddenUntil=12
+  tick(1)
+  assert.ok(barrageTarget(g,u)===rival)
+  v.revealed=12
+  assert.ok(barrageTarget(g,u)===rival)
+  act(u,dt)
+  assert.ok(u.x===50&&u.y>50)
+  tick(5)
+  assert.ok(barrageTarget(g,u)===rival)
+  tick(1)
+  assert.ok(barrageTarget(g,u)===v)
+  v.observed.at-=.2
+  assert.ok(barrageTarget(g,u)===rival)
+  assert.equal(alignBarrage(g,u,v,dt),false)
+  v.observed.at=g.time
+  v.life++
+  assert.ok(barrageTarget(g,u)===rival)
 })
 
 test('the bot brings a sidestepping rival back into real arrow paths while backing off',()=>{

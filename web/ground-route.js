@@ -113,21 +113,25 @@ export function searchGraph(graph,start,blocked,limit,remaining,end){
 }
 
 // Basic attacks can cross a bank. Only the walking portion needs open ground.
+function rangeEdge(from,to,reach,d){
+  const step=d-reach+1e-7
+  return {x:from.x+(to.x-from.x)/d*step,y:from.y+(to.y-from.y)/d*step}
+}
+
 export function attackEdge(from,to,reach,d=length(from,to)){
   if(d<=reach)return from
-  const step=d-reach+1e-7
-  const edge={x:from.x+(to.x-from.x)/d*step,y:from.y+(to.y-from.y)/d*step}
+  const edge=rangeEdge(from,to,reach,d)
   if(clearLine(from,edge))return edge
 }
 
 // Estimate a pursuit using the same turns and range check as walkTo.
 // Recheck at each bend because the remaining walk may now be clear.
 // A caller that needs timing can consume the path in walking order.
-export function approachLength(from,to,reach,visit){
+export function approachLength(from,to,reach,visit,path){
   let d=length(from,to)
   let edge=attackEdge(from,to,reach,d)
   if(edge){visit?.(edge);return Math.max(0,d-reach)}
-  const path=groundRoute(from,to)
+  path??=groundRoute(from,to)
   let walked=0
   for(let i=path.length-1;i>=0;i--){
     const next=path[i],leg=length(from,next)
@@ -139,7 +143,8 @@ export function approachLength(from,to,reach,visit){
     if(along>0&&square>=0){
       const entry=along-Math.sqrt(square)
       if(entry<=leg+1e-8){
-        visit?.({x:from.x+(next.x-from.x)*entry/leg,y:from.y+(next.y-from.y)*entry/leg})
+        const step=Math.min(leg,entry+1e-7)
+        visit?.({x:from.x+(next.x-from.x)*step/leg,y:from.y+(next.y-from.y)*step/leg})
         return walked+entry
       }
     }
@@ -151,6 +156,41 @@ export function approachLength(from,to,reach,visit){
     if(edge){visit?.(edge);return walked+Math.max(0,d-reach)}
   }
   return Infinity
+}
+
+// A direct order ends on the near side of the attack circle. Compare
+// routes to that edge and to the victim, which can be on another bank.
+// The lock circle is convex, so checking each turn covers the whole leg.
+export function pursuitPath(from,to,reach,limit=Infinity,prior){
+  const d=length(from,to)
+  if(d<=reach||d>limit)return
+  if(prior&&prior.x===to.x&&prior.y===to.y&&prior.reach===reach&&prior.path.length&&
+     prior.fromX===from.x&&prior.fromY===from.y)return prior
+  const edge=rangeEdge(from,to,reach,d)
+  const plan=path=>({x:to.x,y:to.y,fromX:from.x,fromY:from.y,reach,path})
+  if(clearLine(from,edge))return plan([edge])
+  let best,cost=Infinity
+  function tryPath(path){
+    if(!path?.length)return
+    const points=[]
+    const distance=approachLength(from,to,reach,p=>points.push(p),path)
+    if(distance>=cost||points.some(p=>length(p,to)>limit))return
+    best=plan(points.reverse())
+    cost=distance
+  }
+  if(open(edge.x,edge.y))tryPath(groundRoute(from,edge))
+  tryPath(groundRoute(from,to))
+  // An ordinary shortest route can start with a step away from the
+  // enemy. Look for an alternate bend that keeps the skill in range.
+  if(!best&&limit<Infinity){
+    const outside=(_,p)=>length(p,to)>limit
+    const remaining=p=>{
+      const d=length(p,to)
+      return d>limit?Infinity:attackEdge(p,to,reach,d)?0:d-reach
+    }
+    tryPath(searchGraph(walls,from,outside,Infinity,remaining))
+  }
+  return best
 }
 
 // Map previews and committed orders must snap to the same bank. A point

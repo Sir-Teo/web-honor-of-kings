@@ -1,7 +1,7 @@
 import {daybreakBonus} from './daybreak.js'
-import {leadAim,kite} from './bot-combat.js'
+import {leadAim,kite,readyToTrack} from './bot-combat.js'
 import {basicReady} from './attack-speed.js'
-import {opponentLevel,reactionTime} from './difficulty.js'
+import {opponentLevel} from './difficulty.js'
 import {dist} from './kits.js'
 import {shotForecast} from './shot-forecast.js'
 import {intercept,sunBox,rocketBox} from './projectiles.js'
@@ -28,9 +28,7 @@ export function coverFire(g,u,order){
   const shape=slot===2?sunBox:rocketBox
   let direction,best=-Infinity
   for(const v of visible){
-    const track=v.observed
-    if(!track||track.life!==v.life||t-track.at>.15||!(t-track.since>=reactionTime(g,u))||
-      v.invulnerable>t)continue
+    if(!readyToTrack(g,u,v)||v.invulnerable>t)continue
     const called=call?.type==='attack'&&call.heroTarget===v
     const d=dist(u,v)
     const aim=leadAim(g,u,v,slot,d,30)||{x:(v.x-u.x)/d,y:(v.y-u.y)/d,distance:d}

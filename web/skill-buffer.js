@@ -83,9 +83,14 @@ export function advanceSkill(g){
     input.bufferedSkill=null
     return
   }
-  if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill'))return
-  // Consume before resolving. Match.cast rechecks range, visibility and
-  // the original gesture from the landing position exactly once.
+  if(motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')){
+    // Leaving the strip, fan or leap reach cancels the mark even if the
+    // enemy returns before the stun ends. A precise approach is still valid.
+    if(q.selection&&g.resolveCast(u,i,q.aim,portrait,q.selection,q.move).error)input.bufferedSkill=null
+    return
+  }
+  // Consume before casting. Match.cast rechecks the original gesture
+  // from the landing position before spending mana or approaching.
   input.bufferedSkill=null
   if(g.cast(u,i,q.aim,portrait,q.selection,q.move)&&input.order?.skill===i){
     // A finger can still be down on Cancel when a queued cast starts

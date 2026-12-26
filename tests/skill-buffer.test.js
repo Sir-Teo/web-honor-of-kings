@@ -175,6 +175,41 @@ test('a quick Arthur drag through a stun keeps the chosen enemy even over a diff
   }
 })
 
+for(const [id,slot,mode] of [[109,1,'precise'],[174,2,'fan'],[166,2,'leap']]){
+  test('a queued '+mode+' cast stays canceled if the marked enemy returns before the stun ends',()=>{
+    const {g,u,input,e,step}=setup(id)
+    if(mode!=='leap')g.settings.skillIndicator=mode
+    Object.assign(e,{x:54,y:50,revealed:10})
+    const mana=u.mana
+    u.stun=.15
+    assert.ok(requestSkill(g,slot,{...forward,distance:4}))
+    assert.equal(input.bufferedSkill.selection.target,e)
+    if(mode==='leap')e.x=61
+    else e.y=55
+    Object.assign(g.heroes[6],{x:54,y:50})
+    step(1)
+    assert.ok(!pendingCast(input))
+    Object.assign(e,{x:54,y:50})
+    step(5)
+    assert.equal(u.cd[slot],0)
+    assert.equal(u.mana,mana)
+    assert.ok(!pendingCast(input))
+  })
+}
+
+test('a precise cast can still approach the marked enemy if it backs away within the strip',()=>{
+  const {g,u,input,e,step}=setup(109)
+  Object.assign(e,{x:54,y:50,revealed:10})
+  u.stun=.15
+  assert.ok(requestSkill(g,1,{...forward,distance:4}))
+  e.x=65
+  Object.assign(g.heroes[6],{x:54,y:50})
+  step(6)
+  assert.equal(input.order?.target,e)
+  assert.equal(input.order.skill,1)
+  assert.equal(u.cd[1],0)
+})
+
 test('Dian Wei keeps the marked minion when cleansing control and loses it on respawn',()=>{
   for(const expired of [false,true]){
     const {g,u,e,input}=setup(129)

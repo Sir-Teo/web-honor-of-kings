@@ -45,7 +45,7 @@ function crossing(start,points,d,sampled){
 }
 
 const defenseName=d=>d.kind==='base'?'crystal':d.kind==='fountain'?'fountain':'tower'
-function rangeHint(g,path){
+export function rangeHint(g,path){
   const {end,returns,airborne,via=[]}=path,u=g.player
   const points=path.steps||!airborne&&[...via,end]
   let from,to,pass

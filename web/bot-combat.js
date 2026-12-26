@@ -542,6 +542,13 @@ export function evadeSpell(g,u,dt){
   return !!exit||hold
 }
 
+// Check before selecting a distant target as well as when aiming.
+// Otherwise a newly revealed hero can start a chase during the delay.
+export function readyToTrack(g,u,v){
+  const track=v.observed
+  return track&&track.life===v.life&&g.time-track.at<=.15&&g.time-track.since>=reactionTime(g,u)
+}
+
 // Beyond normal acquisition range, only follow visible targets already
 // in the firing lane or within one short sidestep of its edge.
 export function barrageTarget(g,u){
@@ -551,7 +558,7 @@ export function barrageTarget(g,u){
   for(const v of g.heroes){
     if(v.team===u.team||!targetable(v,g.time)||v.invulnerable>g.time)continue
     const dx=v.x-u.x,dy=v.y-u.y,ahead=x*dx+y*dy,side=Math.abs(x*dy-y*dx)
-    if(ahead<=0||ahead>reach||side>volleyWidth(ahead)+3||g.concealed(v,u.team))continue
+    if(ahead<=0||ahead>reach||side>volleyWidth(ahead)+3||!readyToTrack(g,u,v)||g.concealed(v,u.team))continue
     const cost=side+ahead*.1
     if(cost<gap){best=v;gap=cost}
   }
@@ -563,7 +570,7 @@ export function barrageTarget(g,u){
 export function alignBarrage(g,u,v,dt){
   const cast=u.volley,t=g.time
   if(!cast||cast.end<=t||!v.hero||opponentLevel(g,u)==='Easy'||u.retreat||
-    !v.observed||v.observed.life!==v.life||t-v.observed.since<reactionTime(g,u)||
+    !readyToTrack(g,u,v)||
     !targetable(v,t)||v.invulnerable>t||g.concealed(v,u.team))return false
   const {x,y}=cast.direction,dx=v.x-u.x,dy=v.y-u.y
   const ahead=x*dx+y*dy,offset=x*dy-y*dx

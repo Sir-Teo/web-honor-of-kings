@@ -390,6 +390,11 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function markedCast(target){
     return {skill:previewSlot,target,life:target?.life,mouse:mouseAim,gesture}
   }
+  function sameCast(i,aim,target){
+    return shownCast&&aim&&!target&&i===shownCast.skill&&
+      (typeof aimOwner==='string'?mouseAim&&shownCast.mouse&&
+        mouseAim[0]===shownCast.mouse[0]&&mouseAim[1]===shownCast.mouse[1]:aim===shownCast.gesture)
+  }
   const presses=skillFeedback(signal)
   function releaseSkill(i,aim,target=portraits.target,move=liftedMove??g.input.move){
     if(target&&(target===portraits.target&&portraits.expired||!g.portraitVisible(target))){
@@ -398,9 +403,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     // A final move, an explicit portrait or returning to the tap buffer
     // supersedes the last visible marker.
-    const same=shownCast&&aim&&!target&&i===shownCast.skill&&
-      (typeof aimOwner==='string'?mouseAim&&shownCast.mouse&&
-        mouseAim[0]===shownCast.mouse[0]&&mouseAim[1]===shownCast.mouse[1]:aim===shownCast.gesture)
+    const same=sameCast(i,aim,target)
+    if(same&&shownCast.expired)return g.notice('Target unavailable')
     if(i===3){
       cancelPursuit()
       g.input.bufferedSkill=g.input.bufferedAttack=null
@@ -1605,7 +1609,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   function describeControl(button){
     const rank=button.classList.contains('rankedSkill')?button.lastElementChild.textContent:''
     const finish=button.classList.contains('finalHit')?'Final hit ready':''
-    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,button.dataset.towerRisk,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
+    const description=[button.hasAttribute('data-queued')?'Queued':button.dataset.blocked,finish,button.dataset.lastHit,button.dataset.towerRisk,button.dataset.approach,rank,button.dataset.learning,button.dataset.damage,button.dataset.smiteHint,button.dataset.aidHint].filter(Boolean).join(' · ')
     if(description)button.setAttribute('aria-description',description)
     else button.removeAttribute('aria-description')
   }
@@ -2078,7 +2082,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
   let shownHits
   let lastLinkCount=0,lastStretch=false
-  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach=false
+  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton
+  function describeApproach(plan){
+    const button=skills[plan?.slot]
+    if(approachButton&&approachButton!==button){
+      delete approachButton.dataset.approach
+      describeControl(approachButton)
+    }
+    approachButton=button
+    if(button&&button.dataset.approach!==plan.text){
+      button.dataset.approach=plan.text
+      describeControl(button)
+    }
+  }
   let playResult,crystalAudio
   function results(spotlight=false){
     crystalAudio?.abort()
@@ -2232,11 +2248,19 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       g.input.preview=previewSlot===3&&common==='flash'?g.flashAim(p,raw):raw||p.face
     }
     else{
-      const result=portraits.expired?{error:'Target unavailable'}:g.resolveCast(p,previewSlot,raw,dragTarget)
+      let result=portraits.expired?{error:'Target unavailable'}:g.resolveCast(p,previewSlot,raw,dragTarget)
+      const marked=!g.input.cancel&&(result.indicator||raw&&!dragTarget&&targetedLeap(pick.id,previewSlot))
+      // A fresh draw may update the best visible candidate. If the
+      // previous mark became invalid, require a new gesture instead of
+      // silently handing the cast to the next enemy under a still finger.
+      if(marked&&sameCast(previewSlot,raw,dragTarget)&&shownCast.target&&
+         (shownCast.expired||shownCast.life!==shownCast.target.life||
+          result.target!==shownCast.target&&g.resolveCast(p,previewSlot,raw,null,shownCast).error)){
+        shownCast.expired=true
+        result={error:'Target lost · Aim again'}
+      }else shownCast=marked?markedCast(result.target):null
       g.input.castTarget=result.target
       g.input.skillIndicator=result.indicator
-      const marked=result.indicator||raw&&!dragTarget&&targetedLeap(pick.id,previewSlot)
-      shownCast=marked&&!g.input.cancel?markedCast(result.target):null
       g.input.dashPath=!result.error&&dashGuide(g,p,previewSlot,result.v,!!result.aim)
       g.input.castError=result.error
       g.input.preview=result.error?p.face:!result.aim&&(g.input.shape.kind==='area'||pick.id===142&&previewSlot===0)
@@ -2366,7 +2390,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       !recapOpen()&&(roamHover&&desktop()||taps.holding(roam)))
     const mouse=desktop()
     showOpening(mouse)
-    const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    const {healing,healingAim,smiteAim,finish:finisherGuide,shotHint,pursuit:walkPlan}=view.render(undefined,previews=>updateAttackHints(steps,acc,previews))
+    describeApproach(walkPlan)
     allies.preview(healingAim)
     // Reuse the visible ring and damage readout. Unaimed taps and blind
     // casts have no marked unit and still use live Smite priorities.
@@ -2407,7 +2432,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     // The normal HUD interval spans three combat ticks. Refresh the
     // effect strip on each charge tick and once more on release or cancel.
     const chargeTick=p.oak||p.chargingAt!=null?g.time:null
-    const approaching=!g.input.cancel&&g.input.skillIndicator?.approach!=null
+    const approaching=g.input.cancel?null:g.input.skillIndicator?.approach??(g.input.order?.skill!=null?g.input.order:null)
     if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach){
       lastChargeTick=chargeTick
       lastApproach=approaching

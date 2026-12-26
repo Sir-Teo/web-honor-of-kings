@@ -198,8 +198,10 @@ export function enemyPortraits(panel,g,activate,bindCommand){
       const {button:b,enemy:e}=slot
       if(!enabled||!g.portraitVisible(e,hidden)){
         if(slot.visible){
-          // Leaving vision or range ends this tap even if the same hero
-          // comes back before the finger lifts.
+          // A returning hero needs a fresh tap or drag onto the portrait.
+          // Keep the expired selection so a stationary lift cancels the
+          // cast instead of falling back to free aim.
+          if(selected===e)life=null
           for(const press of presses.values())if(press.button===b)press.canceled=true
           slot.visible=false
           b.style.visibility='hidden'

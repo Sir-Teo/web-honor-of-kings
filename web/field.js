@@ -1,5 +1,6 @@
 import {damageDirections} from './damage-direction.js'
 import {drawStride} from './stride-guide.js'
+import {pursuitGuide,drawPursuit} from './pursuit-guide.js'
 import {awakened,boltInterval,boltRange} from './awakening.js'
 import {piercingDanger} from './piercing-danger.js'
 import {markFlamePaths} from './flame-motion.js'
@@ -157,7 +158,7 @@ import {strikeArea,strikePreview} from './strike-aim.js'
 import {afterglow,areaLanding,shape,burst} from './aim.js'
 import {minimap} from './minimap.js'
 import {drawRemoteFire} from './defense-alert.js'
-import {edgeAlerts,edgeEnemies} from './enemy-edge.js'
+import {edgeAlerts,edgeEnemies,placeEdges} from './enemy-edge.js'
 import {oakPoint} from './oak-bolt.js'
 import {vaultPoint} from './vault-shot.js'
 import {slowEffects} from './slow-effects.js'
@@ -733,7 +734,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   }
   const aspect=groundAspect,tilt=Math.sqrt(1-aspect*aspect)
   inset=aimInset(layer('aimInset'),game,radar,bar,aspect,!!renderer)
-  const drawEdges=edgeAlerts(hud,root,bar,portraits,reduced)
+  const drawEdges=edgeAlerts(hud,bar,portraits,reduced)
   const rig=cameraRig()
   const purchaseArea=root.querySelector('#purchaseArea'),shopButton=root.querySelector('#shop'),buffs=root.querySelector('#buffs')
   const openingWalk=root.querySelector('#openingWalk')
@@ -2452,6 +2453,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const selected=preview?preview.target:crosshair?crosshair.target:portrait||engagement||lock||order?.target
     const selection=preview||crosshair?'Battle_bgHp_Select':'Battle_bgHp_Select2'
     guides(crosshair,ctx,screen,s,aspect)
+    const pursuit=pursuitGuide(game,hidden)
+    if(pursuit)drawPursuit(ctx,screen,s,aspect,player,pursuit)
     if(order?.goal){
       const [gx,gy]=screen(order.goal)
       ring(gx,gy,s*(.65+.12*Math.sin(t*9)),order.attackMove?'#ffb44f':'#8fffea',2)
@@ -2769,6 +2772,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ctx.restore()
     }
     const edges=ending==null?edgeEnemies(game,hidden,hudPoint,w,h):[]
+    const edgeSlots=placeEdges(root,edges,w,h)
     // A hero just below the camera can still project a detached HP bar over the HUD.
     if(stealth)for(const b of bars)stealth.prepare(b)
     if(will)for(const b of bars)will.prepare(b)
@@ -3201,6 +3205,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     // Keep incoming fire warnings above the Canvas structure portraits.
     const hints=attackHints?.(lanePreviews)
+    // Enemy arrows are painted last. Leave room for them before placing
+    // approach times, warnings and other labels beside the same target.
+    for(const {x,y,r} of edgeSlots)occupied.push({left:x-r,right:x+r,top:y-r,bottom:y+r})
     const danger=drawWarnings(occupied,hints?.risk)
     // Ground labels stay close to their targets even if the health bar
     // is above the viewport. Keep clear of controls, heroes and warnings.
@@ -3216,6 +3223,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       aimMarkers(hud,[label],offset,w,h,taken)
       hud.restore()
       if(label.place)occupied.push(taken.at(-1))
+    }
+    if(pursuit){
+      const [x,y]=hudPoint(pursuit.end)
+      const anchor=x<0||x>w||y<0||y>h?player:pursuit.end
+      groundLabel(anchor,pursuit.text,pursuit.color,Math.max(18,s))
+    }else if(!desktop&&aim&&!game.input.cancel&&game.input.castError&&game.input.shape!==shape(player.hero,3,player.common)){
+      groundLabel(player,game.input.castError,'#ffb095',Math.max(22,s*1.3))
     }
     const finalCrystal=!game.replay&&!game.botPlayer&&game.settings.lastHitHints!==false&&crystalFinish(game,player)
     // Use the same draw's health previews and the helmet's actual target.
@@ -3655,11 +3669,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       hud.restore()
     }
-    drawEdges(edges,w,h,t)
+    drawEdges(edgeSlots,t)
     pass?.draw(projection)
     saveBarFrame(hidden)
     if(flat&&adaptive&&ending==null)adaptive.painted()
-    return {healing,healingAim,smiteAim,finish,shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
+    return {healing,healingAim,smiteAim,finish,pursuit,shotHint:longShot?.forecast&&shotCaption(longShot.forecast)}
   }
   function dewIcon(y){
     const size=flowers?Math.max(23,s):Math.max(23,s*1.85)
