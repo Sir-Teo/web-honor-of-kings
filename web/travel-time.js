@@ -1,4 +1,19 @@
+import {nearGround} from './nav.js'
+import {approachLength} from './ground-route.js'
 import {fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
+
+// Earliest match time to reach a stationary marker on foot. A dash can
+// briefly leave the mesh, so include the leg back to walkable ground.
+export function arrivalAt(g,u,point,reach){
+  const from=nearGround(u.x,u.y,2)
+  if(!from)return Infinity
+  const start=Math.max(g.time,u.stun||0,u.moonUntil||0,u.walkFrom||0,u.shotReady||0)
+  if(Math.hypot(u.x-point.x,u.y-point.y)<=reach)return start
+  const advance=travelClock(g,u,start-g.time)
+  let elapsed=advance(from)
+  const walk=approachLength(from,point,reach,p=>{elapsed=advance(p)})
+  return Number.isFinite(walk)?g.time+elapsed:Infinity
+}
 
 // Feed waypoints in travel order. Keep one clock across the turns so an
 // expiring buff or a spring exit is charged only on the affected legs.

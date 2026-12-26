@@ -1,10 +1,8 @@
 import {dist} from './kits.js'
-import {nearGround} from './nav.js'
 import {commonSkills,smiteThreshold} from './common.js'
 import {needsRetreat} from './difficulty.js'
-import {approachLength} from './ground-route.js'
 import {speedToward} from './movement.js'
-import {travelClock} from './travel-time.js'
+import {arrivalAt} from './travel-time.js'
 import {targetable} from './targeting.js'
 import {smitePriority} from './objective-smite.js'
 
@@ -28,20 +26,9 @@ function arrival(g,u,call){
   const priority=smitePriority(u,call.until)
   const distance=dist(u,call)
   if(distance>34&&!(priority&&call.objective.boss&&call.spawnAt>g.time))return
-  // A dash can cross a wall. Include the distance back to walkable
-  // terrain instead of treating a brief off-mesh position as unreachable.
-  const from=nearGround(u.x,u.y,2)
-  if(!from)return
   const reach=call.spawnAt?2.5:g.attackReach(u)
   const speed=speedToward(g,u,call)
-  const start=Math.max(g.time,u.stun||0,u.moonUntil||0,u.walkFrom||0,u.shotReady||0)
-  function eta(r){
-    if(distance<=r)return start
-    const advance=travelClock(g,u,start-g.time)
-    let elapsed=advance(from)
-    const walk=approachLength(from,call,r,p=>{elapsed=advance(p)})
-    return Number.isFinite(walk)?g.time+elapsed:Infinity
-  }
+  const eta=r=>arrivalAt(g,u,call,r)
   let at=eta(reach)
   if(!call.spawnAt&&priority&&reach<commonSkills.smite.radius)
     at=Math.min(at,Math.max(u.commonReady,eta(commonSkills.smite.radius)))

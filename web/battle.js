@@ -16,7 +16,7 @@ import {resultCall,battleCalls} from './battle-audio.js'
 import {heroVoice} from './voices.js'
 import {battleGuide} from './battle-guide.js'
 import {siegeReply} from './siege-teleport.js'
-import {gankPing,objectiveReply,waveReply} from './signals.js'
+import {gankPing,heroReply,objectiveReply,waveReply} from './signals.js'
 import {skillTip} from './skill-tip.js'
 import {bindUpgradePreview} from './upgrade-preview.js'
 import {skillRecommendation,skillUpgrades} from './upgrade.js'
@@ -2426,7 +2426,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     recapButton.toggleAttribute('hidden',!!p.hp||!!p.sanctuary||!g.lastRecap)
     const message=$('#scoreMessage')
-    const report=g.scoreMessage?.until>g.time?g.scoreMessage:objectiveReply(g)||waveReply(g)||siegeReply(g)
+    const report=g.scoreMessage?.until>g.time?g.scoreMessage:heroReply(g)||objectiveReply(g)||waveReply(g)||siegeReply(g)
     message.toggleAttribute('hidden',!report)
     if(showingCheer)showingCheer=updateCheer(message,g,reducedMotion)
     const text=report?.text||''

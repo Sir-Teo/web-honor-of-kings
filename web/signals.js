@@ -9,7 +9,7 @@ import {bossName,nextPit,rallyWindow} from './river.js'
 import {arrivingSite} from './river-clock.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
-import {roamRange} from './roaming.js'
+import {assignHeroes,updateHeroes,heroReplyText} from './hero-response.js'
 import {laneShareRadius} from './farming.js'
 import {smiteResponse} from './objective-smite.js'
 import {assignObjective,updateObjective,guardTarget} from './objective-response.js'
@@ -304,18 +304,13 @@ export function sendSignal(g,type,point){
   const secure=objective?.boss||tracked(objective)
   const allies=secure?[]:g.heroes.filter(u=>u!==g.player&&u!==heroTarget&&u.team===g.player.team&&u.hp&&!u.recall&&
     dist(u,call)<=(fallback?16:34))
-  // On a Protect call, keep a healthy aura holder close to the named teammate.
-  const protect=heroTarget?.team===g.player.team&&type==='gather'
-  const cost=u=>{
-    const d=dist(u,call)
-    if(protect&&u.roam?.aura&&!u.retreat&&u.hp>=u.max*.5&&!(u.stun>g.time))
-      return Math.max(0,d-roamRange)
-    return d
+  allies.sort((a,b)=>dist(a,call)-dist(b,call))
+  if(heroTarget)assignHeroes(g,call,allies)
+  else{
+    const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):
+      waveTarget?waveResponders(g,allies,call):allies.slice(0,fallback?4:2)
+    call.responders=new Map(responders.map(u=>[u,u.life]))
   }
-  allies.sort((a,b)=>cost(a)-cost(b))
-  const responders=call.holdWave?allies.filter(u=>helperAtWave(g,u,call.squad)):
-    waveTarget?waveResponders(g,allies,call):allies.slice(0,fallback?4:2)
-  call.responders=new Map(responders.map(u=>[u,u.life]))
   if(secure){
     call.dispatched=new Set()
     call.replyUntil=g.time+3
@@ -353,6 +348,12 @@ export function sendSignal(g,type,point){
 
 // The map marker confirms a sent signal, even when no bot can get
 // there. Show the actual assignment separately for its first three seconds.
+export function heroReply(g){
+  const c=g.call
+  if(!c?.arrivals||g.practice||g.botPlayer||g.signalReport||g.time>=c.replyUntil||!liveCall(g))return
+  return {text:heroReplyText(g,c),image:'assets/signal-'+signalIcon(c)+'.png'}
+}
+
 export function waveReply(g){
   const c=g.call
   if(!c?.waveTarget||c.holdWave||g.practice||g.time>=c.at+3||!liveCall(g))return
@@ -433,6 +434,7 @@ export function trackCall(g){
   }
   c.x=marker.x
   c.y=marker.y
+  if(c.arrivals)updateHeroes(g,c)
 }
 
 export function activeCall(g,u){
