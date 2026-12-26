@@ -1,7 +1,7 @@
 const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launchChrome({canvas:!!process.env.CANVAS})
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[390,844,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -12,8 +12,9 @@ async function run(){
       const press=sel=>hasTouch?p.tap(sel):p.click(sel)
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
-        const body=(await response.text()).replace('renderer.render(scene,camera)',
-          'renderer.render(scene,camera);window.actor=models.get(player);if(actor.last==="FollowMe")window.sawGesture=true')
+        // Both the Canvas and WebGL paths update the pose before drawing.
+        const body=(await response.text()).replace('    poseActors(t,visible)\n',
+          '    poseActors(t,visible);window.actor=models.get(player);if(actor?.last==="FollowMe")window.sawGesture=true\n')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')

@@ -2333,6 +2333,12 @@ dialog:has(.liveRecap){width:min(620px,96vw);max-height:94dvh;padding:0}
   font-size:clamp(13px,2.6dvh,18px)
 }
 #signalMap header,#signalMap small{grid-column:1/-1;text-align:center}
+#signalMap:not(.routing) small{
+  min-width:0;min-height:2em;font-size:1em;line-height:2em;color:#e3f2ff;
+  background:#071c34e6;border-radius:.35em
+}
+#signalMap:not(.routing) small[data-preview]{color:var(--gold);box-shadow:inset 0 0 0 1px #cda66880}
+#signalMap:not(.routing) small.changed{color:#ffb7ab;box-shadow:inset 0 0 0 1px #f59888a1}
 #signalMap header,#signalMap nav{grid-row:1;grid-column:1/-1;display:flex;align-items:center;gap:.45em}
 #signalMap header{justify-self:end;color:var(--gold)}
 #signalMap nav{justify-self:start}

@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {signalAim} from '../web/signal-aim.js'
 import {signalSlot} from '../web/minimap.js'
 import {waveReply,activeCall,trackCall,liveCall,mapSignal,sendSignal,signalIcon,signalTarget,latestSignal,signalCooling} from '../web/signals.js'
 
@@ -422,4 +423,51 @@ test('a responder hits a visible soldier in reach before chasing the marked lead
   assert.equal(signalTarget(g,a,g.call),leader)
   leader.untargetableUntil=g.time+1
   assert.equal(signalTarget(g,a,g.call),null)
+})
+
+test('holding an automatic signal keeps its hero identity and invalidates it permanently on vision loss',()=>{
+  const {g,e}=setup(),point={x:51,y:50}
+  Object.assign(e,point,{revealed:1})
+  const aim=signalAim(g,'auto',point,null,320)
+  assert.equal(aim.read().heroTarget,e)
+  e.x++
+  assert.equal(aim.read().heroTarget,e)
+  e.hiddenUntil=5
+  g.time=2
+  assert.equal(aim.read(),undefined)
+  e.revealed=6
+  assert.equal(aim.read(),undefined)
+  assert.equal(signalAim(g,'auto',{x:51.4,y:50},aim,320),aim)
+  assert.equal(signalAim(g,'auto',{x:52,y:50},aim,320).read().heroTarget,e)
+  assert.ok(!g.call&&!g.signalReport)
+})
+
+test('an automatic signal cannot switch to another hero, a new life or a new target on open ground',()=>{
+  const {g,e}=setup(),point={x:51,y:50}
+  const aim=()=>signalAim(g,'auto',point,null,300)
+  const bare=aim()
+  assert.equal(bare.read().type,'caution')
+  Object.assign(e,point,{revealed:1})
+  assert.equal(bare.read(),undefined)
+  const first=aim()
+  e.life++
+  assert.equal(first.read(),undefined)
+  const second=aim(),explicit=signalAim(g,'retreat',point,null,300)
+  assert.equal(second.read().heroTarget,e)
+  e.x=61
+  Object.assign(g.heroes[6],point,{revealed:1})
+  assert.equal(second.read(),undefined)
+  assert.equal(explicit.read().type,'retreat')
+  assert.equal(explicit.read().heroTarget,undefined)
+})
+
+test('the signal preview updates a rally countdown but cannot inherit a different spawn',()=>{
+  const {g}=setup(),boss=g.bosses[0]
+  g.time=boss.deadUntil-10
+  const aim=signalAim(g,'auto',{x:boss.x,y:boss.y},null,300)
+  assert.match(aim.read().label,/Overlord in 10s/)
+  g.time++
+  assert.match(aim.read().label,/Overlord in 9s/)
+  boss.deadUntil++
+  assert.equal(aim.read(),undefined)
 })

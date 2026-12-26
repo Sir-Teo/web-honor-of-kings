@@ -1,5 +1,6 @@
 import {routeOrder,awaitingSpawn} from './respawn.js'
 import {mapRoutes} from './map-route.js'
+import {signalAim,paintSignalAim} from './signal-aim.js'
 import {holdControl,releaseControl} from './touch-layout.js'
 import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {commands,mapSignal,sendSignal,signalIcon,latestSignal,signalCooling,signalChoices,reports} from './signals.js'
@@ -12,7 +13,7 @@ function locationOn(el,x,y,b=el.getBoundingClientRect()){
     return {x:100*(x-b.left)/b.width,y:100*(y-b.top)/b.height}
 }
 
-export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindCommand,beforeRoute){
+export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindCommand,beforeRoute,beforeCommand){
   const mini=root.querySelector('#mini')
   mini.parentElement.insertAdjacentHTML('beforeend',`
     <button id="expandMap" title="M · Team signals" aria-label="Team signals">+</button>
@@ -35,14 +36,14 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       <div>${signalChoices.map(([type,name,key])=>`<button data-call="${type}">
         <img src="${commandArt(type)}" alt="">${name}<kbd>${key.toUpperCase()}</kbd>
       </button>`).join('')}</div>
-      <small>Tap a hero, objective or signal</small>
+      <small aria-live="polite">Hold to preview · Release to send</small>
     </section>`)
   const panel=root.querySelector('#signalMap'),map=panel.querySelector('canvas')
   const hint=panel.querySelector('small'),touchHint=hint.textContent
   const routeHint=panel.querySelector('#routeHint')
   let instruction=touchHint
   const pen=map.getContext('2d'),buttons=panel.querySelectorAll('[data-call]')
-  let pointer,drag,selected,hover
+  let pointer,drag,selected,hover,canceledUntil=0
   const routes=mapRoutes(panel,g,view.mapOrders,bindCommand,beforeRoute,close,locationOn)
   for(const tab of panel.querySelectorAll('[data-map-tab]'))bindCommand(tab,()=>{
     if(panel.hidden||drag!=null)return
@@ -53,6 +54,8 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     draw()
   })
   function choose(type){
+    canceledUntil=0
+    hint.classList.remove('changed')
     selected=type
     for(const button of buttons)button.setAttribute('aria-pressed',button.dataset.call===type)
   }
@@ -61,11 +64,11 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     resetDirect()
     hover=null
     panel.hidden=true
+    hint.classList.remove('changed')
     routes.mode(false)
     drag=null
   }
-  function preview(el,point,fallback){
-    const call=point&&mapSignal(g,point)
+  function preview(el,call,fallback){
     const label=call?call.label:fallback
     if(el.textContent!==label)el.textContent=label
     const icon=call&&signalIcon(call)
@@ -77,11 +80,23 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       el.style.removeProperty('--preview')
     }
   }
+  const changed='Target changed · Slide to aim again'
+  function showAim(aim,call){
+    const blocked=!call||call.locked
+    hint.classList.toggle('changed',!!(aim&&blocked))
+    preview(hint,call,aim?changed:'Release to cancel')
+  }
   function syncMap(){
     if(!target.hidden)targetPen.drawImage(mini,0,0,board.width,board.height)
     if(!panel.hidden){
       pen.drawImage(mini,0,0,map.width,map.height)
       routes.render(pen)
+      if(drag){
+        const call=drag.aim?.read()
+        if(drag.aim)paintSignalAim(pen,drag.aim,call)
+        if(!signalCooling(g))showAim(drag.aim,call)
+        else preview(hint,null,'Signal cooling down')
+      }
     }
   }
   function draw(){
@@ -90,9 +105,9 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     if(cooling)direct.style.setProperty('--remaining',Math.ceil(360*(latestSignal(g).ready-g.time))+'deg')
     if(press&&(cooling||!direct.getClientRects().length))resetDirect()
     if(!quick.hidden){
-      const {point,command}=finger
-      preview(caption,!cooling&&point,cooling?'Signal cooling down':
-        command?'Release to signal here':'Slide to a signal or the minimap')
+      const {aim,command}=finger
+      preview(caption,!cooling&&aim?.read(),cooling?'Signal cooling down':
+        command?'Release to signal here':aim?changed:'Slide to a signal or the minimap')
     }
     if(panel.hidden)return
     const count=routeOrder(g)?.queue?.length||0
@@ -102,7 +117,11 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       const text=count+' queued · Backspace to undo'
       if(routeHint.textContent!==text)routeHint.textContent=text
     }
-    if(!cooling)preview(hint,selected==='auto'&&hover,instruction)
+    if(!drag&&!cooling){
+      if(g.time<canceledUntil)return
+      hint.classList.remove('changed')
+      preview(hint,selected==='auto'&&hover&&mapSignal(g,hover),instruction)
+    }
   }
   const planButton=root.querySelector('#spawnRoute')
   bindCommand(planButton,(e,life)=>{
@@ -260,10 +279,8 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
       option.classList.toggle('over',over)
       if(over)command=option.dataset.quick
     }
-    finger.point=point
+    finger.aim=signalAim(g,'auto',!command&&point,finger.aim,mapLayout.box.width)
     finger.command=command
-    if(command)return [command,g.player]
-    if(point)return ['auto',point]
   }
   expand.onpointerdown=e=>{
     touchPress=e.pointerType==='touch'
@@ -276,6 +293,15 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   // A toolbar can move the original button away from the captured
   // pointer. Keep tracking the same finger across the whole field.
   function finishSignal(e){
+    if(drag?.id===e.pointerId){
+      if(e.type==='pointerup')trackMap(e)
+      const {aim}=drag
+      drag=null
+      hint.classList.remove('changed')
+      preview(hint,null,instruction)
+      if(e.type==='pointerup'&&aim)releaseAim(e,aim)
+      return
+    }
     if(press?.id===e.pointerId){
       if(e.type!=='pointerup')return resetDirect()
       const {button}=press
@@ -287,10 +313,23 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     }
     if(finger?.id!==e.pointerId)return
     if(e.type!=='pointerup')return resetQuick()
-    const target=trackQuick(e),tap=!finger.dragged&&e.timeStamp<finger.holdAt
+    trackQuick(e)
+    const {aim,command}=finger,tap=!finger.dragged&&e.timeStamp<finger.holdAt
     resetQuick()
-    if(target)send(...target)
+    if(command)send(command,g.player)
+    else if(aim)releaseAim(e,aim)
     else if(tap)toggle()
+  }
+  function releaseAim(e,aim){
+    if(!beforeCommand(e))return
+    if(aim.read())send(aim.type,aim.point)
+    else if(panel.hidden)g.notice('Target changed · Signal canceled')
+    else{
+      // A change on the final tick may never have reached the preview.
+      canceledUntil=g.time+1.5
+      hint.classList.add('changed')
+      preview(hint,null,'Target changed · Signal canceled')
+    }
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])
     root.addEventListener(type,finishSignal,{capture:true,signal})
@@ -300,10 +339,11 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
   panel.querySelector('header button').onclick=close
   panel.onpointerdown=e=>{if(e.target===panel||e.button===2)close()}
   map.onpointermove=e=>{
-    if(!routes.active&&e.pointerType==='mouse')hover=locationOn(map,e.clientX,e.clientY)
+    if(!drag&&!routes.active&&e.pointerType==='mouse')hover=locationOn(map,e.clientX,e.clientY)
   }
   map.onpointerleave=()=>hover=null
   map.onpointerdown=e=>{
+    if(e.button===0&&!routes.active)return startMap(e)
     if(e.pointerType!=='mouse'||e.button!==2)return
     const point=locationOn(map,e.clientX,e.clientY)
     if(routes.active){
@@ -315,28 +355,25 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
     // Keep the larger map open while adding more stops.
     if(e.shiftKey)e.stopPropagation()
   }
-  map.onclick=e=>{
-    if(panel.hidden||routes.active||routes.ownsClick)return
-    const point=locationOn(map,e.clientX,e.clientY)
-    if(point)send(selected,point)
+  function startMap(e){
+    if(e.button!==0||drag||panel.hidden||routes.active)return
+    canceledUntil=0
+    hover=null
+    if(e.currentTarget!==map)choose(e.currentTarget.dataset.call)
+    drag={id:e.pointerId,type:selected,box:map.getBoundingClientRect()}
+    e.currentTarget.setPointerCapture(drag.id)
+    trackMap(e)
+  }
+  function trackMap(e){
+    const point=locationOn(map,e.clientX,e.clientY,drag.box)
+    drag.aim=signalAim(g,drag.type,point,drag.aim,drag.box.width)
   }
   for(const b of buttons){
-    b.onpointerdown=e=>{
-      if(e.button!==0||drag!=null)return
-      drag=e.pointerId
-      b.setPointerCapture(drag)
-      choose(b.dataset.call)
-    }
-    b.onpointerup=e=>{
-      if(e.pointerId!==drag)return
-      drag=null
-      const point=locationOn(map,e.clientX,e.clientY)
-      if(point)send(selected,point)
-    }
-    b.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null}
-    b.onclick=()=>choose(b.dataset.call)
+    b.onpointerdown=startMap
+    b.onclick=e=>{if(!e.detail&&!drag)choose(b.dataset.call)}
   }
   root.addEventListener('pointermove',e=>{
+    if(drag?.id===e.pointerId)trackMap(e)
     if(e.pointerType==='mouse')pointer=[e.clientX,e.clientY]
     else if(finger?.id===e.pointerId)trackQuick(e)
     else if(press?.id===e.pointerId)trackDirect(e)
@@ -352,7 +389,7 @@ export function signalPanel(root,g,view,clear,signal,walkMap,mapLayout,bindComma
         return false
       }
       if(k==='escape')close()
-      if(command){
+      if(command&&!drag){
         routes.mode(false)
         choose(command[0])
       }

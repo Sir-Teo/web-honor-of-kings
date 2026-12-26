@@ -131,7 +131,7 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   toggle.textContent='Avoid towers'
   const tabs=panel.querySelectorAll('[data-map-tab]')
   const timer=panel.querySelector('[data-map-tab=route] time')
-  let active=false,waiting=false,life,attack=false,queue=false,avoid=false,contact,warning,until,owned=false
+  let active=false,waiting=false,life,attack=false,queue=false,avoid=false,contact,warning,until
   function mode(on){
     if(on===active)return
     active=on
@@ -240,7 +240,6 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
   }
   map.addEventListener('pointerdown',e=>{
     if(e.button!==0||contact)return
-    owned=active
     if(!active)return
     warning=null
     if(!g.player.hp&&!waiting)return
@@ -286,5 +285,5 @@ export function mapRoutes(panel,g,orders,bind,beforeRoute,close,locationOn){
     if(active&&(g.player.hp||waiting)&&(avoid||contact?.point))
       paint(ctx,contact?.plan,attack,avoid?enemyRanges(g):contact?.defenses||[],contact?.point)
   }
-  return {mode,render,rightClick,get active(){return active},get ownsClick(){return owned}}
+  return {mode,render,rightClick,get active(){return active}}
 }

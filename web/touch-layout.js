@@ -80,7 +80,7 @@ const anchors=skills.map(({center,learn})=>
 // through release, even if a live price update replaces a shop row.
 const tapControls=[
   '#shop','#summon button','#portal','#portalMap button',
-  '#signalMap header button','#signalMap canvas','#vote button',
+  '#signalMap header button','#vote button',
   '#training','#comboHud','#deathRecap','#spectate','#watchNext',
   'dialog[open] .equipment button','dialog.shopPresets[open] button','dialog[open] #resume'
 ].join(',')
@@ -181,7 +181,7 @@ export function bindBattleTaps(signal,root,dialog){
     interrupted.delete(e.pointerId)
     if(root.contains(e.target)||dialog.contains(e.target))contacts.set(e.pointerId,e)
     if(e.pointerType!=='touch'||e.isPrimary||e.button)return
-    const el=e.target.closest('button,canvas')
+    const el=e.target.closest('button')
     if(el?.matches(tapControls)&&!el.disabled)
       presses.set(e.pointerId,{el,x:e.clientX,y:e.clientY})
   },options)
@@ -230,9 +230,7 @@ export function bindBattleTaps(signal,root,dialog){
     if(!valid)return
     if(activate)return activate(e,value)
     if(!el.matches(tapControls))return
-    // Canvas taps need the actual release coordinates for map selection.
-    if(el.tagName==='CANVAS')el.onclick(e)
-    else el.click()
+    el.click()
   }
   document.addEventListener('pointermove',track,options)
   document.addEventListener('pointerup',track,options)
