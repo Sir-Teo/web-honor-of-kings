@@ -4,7 +4,7 @@ import {popularLoadouts} from '../web/popular-loadouts.js'
 import {readFileSync} from 'node:fs'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {items,indexOf,quote,purchase,sell,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus} from '../web/equipment.js'
+import {items,indexOf,quote,purchase,sell,replaceGear,autoBuy,botUpgrade,buildFor,recommend,preorder,quickOffers,quickStatus} from '../web/equipment.js'
 
 // A tier-two jungle item stays in the bag until boots and both core
 // pieces are complete. Only then does it become the first advertised item.
@@ -477,4 +477,59 @@ test('selling and buying back a health item never heals',()=>{
   p.hp=p.max
   assert.ok(sell(p,0));assert.ok(purchase(p,i))
   assert.equal(p.hp,p.max)
+})
+
+function fullBag(){
+  const u=shopper()
+  u.common='flash'
+  for(const id of [1111,1311,1111,1112,1421,1337])assert.ok(purchase(u,indexOf(id)))
+  u.roamClock=72
+  return u
+}
+
+test('full bag replacement selects an exact duplicate and records both transactions at the same time',()=>{
+  const u=fullBag(),before=u.bag.slice(),rod=indexOf(1221)
+  u.gold=655.25
+  u.autoOrder={at:80}
+  let bought
+  u.onPurchase=id=>bought=id
+  assert.ok(replaceGear(u,rod,2,before))
+  assert.equal(bought,1221)
+  assert.equal(u.autoOrder,null)
+  assert.equal(u.gold,.25)
+  const kept=before.filter((_,n)=>n!==2)
+  assert.deepEqual(u.bag,[...kept,rod])
+  assert.deepEqual(u.buildLog.slice(-2),[
+    {at:72,action:'sell',item:before[2],gold:165,used:[],bag:kept},
+    {at:72,action:'buy',item:rod,gold:-820,used:[],bag:u.bag}
+  ])
+  assert.equal(replaceGear(u,rod,2,before),false)
+})
+
+test('an unaffordable or stale replacement never sells first or consumes the pending order',()=>{
+  for(const reason of ['gold','empty','stale','same','invalid','upgrade','boots','jungle','pearl','slot']){
+    const u=fullBag(),bag=u.bag.slice()
+    const id={same:1111,invalid:-5,upgrade:1121,boots:1422,jungle:1511,pearl:1349}[reason]??1221
+    if(reason==='stale')assert.ok(purchase(u,indexOf(1121)))
+    if(reason==='empty'){sell(u,5);bag.pop()}
+    if(reason==='gold')u.gold=654.99
+    u.autoOrder={at:80};u.preorder=1121
+    const before=structuredClone([u.bag,u.gold,u.buildLog,u.autoOrder,u.preorder,u.hp,u.mana,u.kept])
+    assert.equal(replaceGear(u,indexOf(id),reason==='slot'?6:0,bag),false,reason)
+    assert.deepEqual([u.bag,u.gold,u.buildLog,u.autoOrder,u.preorder,u.hp,u.mana,u.kept],before,reason)
+  }
+})
+
+test('confirmed replacement uses the same wounded health, stats and cooldown rules as a manual sale and purchase',()=>{
+  const a=fullBag(),b=fullBag()
+  for(const p of [a,b]){
+    p.hp-=950
+    p.mana-=80
+  }
+  const target=indexOf(1221)
+  assert.ok(replaceGear(a,target,5,a.bag.slice()))
+  assert.ok(sell(b,5))
+  assert.ok(purchase(b,target))
+  for(const key of ['hp','mana','max','maxMana','kept','bonus','bootReady','bag','gold','buildLog'])
+    assert.deepEqual(a[key],b[key],key)
 })

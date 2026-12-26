@@ -1,0 +1,112 @@
+const {launchChrome}=require('./launch-browser.cjs')
+const assert=require('node:assert/strict')
+
+async function run(){
+  const browser=await launchChrome({canvas:true})
+  try{
+    for(const [width,height,mode] of [[320,568,'classic'],[740,320,'compact'],[1280,720,'detailed']]){
+      const touch=width<1000
+      const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch})
+      const errors=[]
+      p.on('pageerror',e=>errors.push(e.message))
+      p.setDefaultTimeout(20000)
+      const press=s=>touch?p.tap(s):p.click(s)
+      // Drive the live match clock and pause just below the affordability threshold.
+      await p.route('**/battle.js',async route=>{
+        const response=await route.fetch()
+        const body=(await response.text()).replace('raf=requestAnimationFrame(frame)',`
+          if(!window.advance){
+            ${require('./virtual-input.cjs')}
+            g.bot=g.defend=()=>{};g.wave=Infinity
+            g.settings.autoBuy=false
+            g.time=29
+            window.game=g
+            window.advance=()=>{for(let i=0;i<4;i++)frame(last+250)}
+          }`)
+        await route.fulfill({response,body})
+      })
+      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await press('#play')
+      await press('.confirm button')
+      await p.waitForFunction(()=>!!window.advance)
+      await p.evaluate(async()=>{
+        const {purchase,indexOf,advancePurchase}=await import('./equipment.js')
+        const u=game.player
+        u.gold=50000
+        for(const id of [1123,1111,1311,1112,1421,1337]){
+          if(!purchase(u,indexOf(id)))throw Error('Failed to fill inventory')
+        }
+        u.gold=637
+        window.autoUpgrade=()=>{
+          const plan=[1121]
+          advancePurchase(u,plan,game.time-5)
+          advancePurchase(u,plan,game.time)
+        }
+        advance()
+        u.gold=637
+      })
+      if(touch)await press('#shop')
+      else await p.keyboard.press('b')
+      if(mode!=='classic'){
+        await press('#shopLayout')
+        await press('[data-layout="'+mode+'"]')
+        await press('.goods [data-look]:has(img[src$="/1221.png"])')
+      }else await press('.goods article:has(img[src$="/1221.png"]) [data-recipe]')
+      const trigger=mode==='classic'?'#buyPart':'.takeGear'
+      const modal='.gearReplace[open]',confirm=modal+' .gold',choice=n=>modal+' section button:nth-child('+n+')'
+      const state=()=>p.evaluate(()=>[game.player.bag,game.player.gold,game.player.buildLog.length])
+      const before=await state()
+      assert.equal(await p.innerText(trigger),'Replace…')
+      await press(trigger)
+      await press(choice(2))
+      assert.ok(await p.isDisabled(confirm))
+      assert.match(await p.innerText(modal+' p'),/18 gold short/)
+      await p.keyboard.press('Escape')
+      await p.waitForSelector(modal,{state:'hidden'})
+      assert.deepEqual(await state(),before)
+      await press(trigger)
+      if(touch)await press(choice(3))
+      else await p.keyboard.press('3')
+      assert.ok(await p.isDisabled(confirm))
+      await p.evaluate(()=>advance())
+      assert.ok(await p.isEnabled(confirm))
+      assert.match(await p.innerText(modal+' p'),/Sell Ruby for 180 gold · 0 gold left/)
+      assert.ok(await p.locator(modal).evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/gear-replace-'+width+'.png'})
+      await press(confirm)
+      await p.waitForSelector(modal,{state:'hidden'})
+      const [bag,gold,count]=await state()
+      assert.equal(gold,0)
+      assert.equal(bag.length,6)
+      assert.ok(!bag.includes(before[0][2]))
+      assert.equal(count,before[2]+2)
+      assert.deepEqual(await p.evaluate(()=>game.player.buildLog.slice(-2).map(x=>[x.action,x.gold])),[['sell',180],['buy',-820]])
+      // A concurrent automatic upgrade invalidates every slot in the old quote.
+      await p.evaluate(()=>{game.player.gold=5000;advance()})
+      if(mode==='classic')await press('.goods article:has(img[src$="/1311.png"]) [data-recipe]')
+      else await press('.goods [data-look]:has(img[src$="/1311.png"])')
+      await press(trigger)
+      await press(choice(2))
+      assert.ok(await p.isEnabled(confirm))
+      await p.evaluate(()=>{autoUpgrade();advance()})
+      assert.match(await p.innerText(modal+' p'),/Inventory changed/)
+      assert.ok(await p.isDisabled(confirm))
+      assert.equal((await state())[2],count+1)
+      await press(modal+' footer button:first-child')
+      assert.equal(await p.locator(modal).count(),0)
+      // Switching away must clear the pending sale before showing Pause.
+      const afterUpgrade=await state()
+      await press(trigger)
+      await press(choice(1))
+      assert.ok(await p.isEnabled(confirm))
+      await p.evaluate(()=>window.dispatchEvent(new Event('blur')))
+      await p.waitForSelector('.pauseMenu')
+      assert.equal(await p.locator(modal).count(),0)
+      assert.deepEqual(await state(),afterUpgrade)
+      assert.deepEqual(errors,[])
+      console.log(mode,width,height,'cancel, live price, sale, purchase, stale inventory and pause passed')
+      await p.close()
+    }
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

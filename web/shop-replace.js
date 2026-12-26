@@ -1,0 +1,70 @@
+import {items,quote,resale,replaceGear} from './equipment.js'
+
+// Keep confirmation separate from the running catalog. A live purchase can
+// replace the underlying buttons while the player is choosing a sale.
+export function chooseReplacement(player,i,ready,done){
+  const bag=player.bag.slice(),item=items[i],price=quote(player,i).cost
+  const dialog=document.createElement('dialog')
+  dialog.className='gearReplace'
+  dialog.setAttribute('aria-labelledby','replaceTitle')
+  dialog.innerHTML=`<header><img src="${item.icon}" alt="">
+      <div><small>Inventory full</small><h2 id="replaceTitle">Buy ${item.name}</h2></div>
+      <b>${price} gold</b></header>
+    <div class="salePrompt">Choose an item to sell <span></span></div>
+    <section>${bag.map((k,n)=>`<button aria-pressed="false" aria-keyshortcuts="${n+1}" ${k===i?'disabled':''}>
+      <img src="${items[k].icon}" alt=""><span>${items[k].name}</span>
+      <b>${k===i?'Same item':'+'+resale(k)+' gold'}</b><small></small></button>`).join('')}</section>
+    <p role="status"></p>
+    <footer><button autofocus>Cancel</button><button class="gold" disabled>Sell &amp; buy</button></footer>`
+  const choices=[...dialog.querySelectorAll('section button')]
+  const [cancel,confirm]=dialog.querySelectorAll('footer button')
+  const balance=dialog.querySelector('.salePrompt span'),summary=dialog.querySelector('p')
+  let selected=-1,stale=false
+  function update(){
+    if(!dialog.open||stale)return
+    const gold=Math.floor(player.gold)
+    balance.textContent=gold+' gold'
+    if(player.bag.length!==bag.length||bag.some((k,n)=>player.bag[n]!==k)||!quote(player,i).needsSlot){
+      stale=true
+      confirm.disabled=true
+      for(const button of choices)button.disabled=true
+      summary.textContent='Inventory changed. Return to the shop to review it.'
+      cancel.textContent='Back'
+      cancel.focus()
+      return
+    }
+    for(const [n,button] of choices.entries()){
+      if(bag[n]===i)continue
+      const left=gold+resale(bag[n])-price
+      button.setAttribute('aria-pressed',selected===n)
+      button.classList.toggle('short',left<0)
+      button.querySelector('small').textContent=left<0?'Need '+(-left)+' more':left+' left'
+    }
+    const k=bag[selected],left=selected<0?0:gold+resale(k)-price
+    confirm.disabled=selected<0||left<0
+    summary.textContent=selected<0?'Selling returns 60% of the item price.':
+      'Sell '+items[k].name+' for '+resale(k)+' gold · '+(left<0?(-left)+' gold short':left+' gold left')
+  }
+  choices.forEach((button,n)=>button.onclick=()=>{selected=n;update()})
+  cancel.onclick=()=>dialog.close()
+  confirm.onclick=e=>{
+    if(stale||!dialog.open||!ready(e)||!dialog.open)return
+    if(!replaceGear(player,i,selected,bag))return update()
+    dialog.close()
+    done()
+  }
+  dialog.onkeydown=e=>{
+    e.stopPropagation()
+    if(!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&/^[1-6]$/.test(e.key)){
+      e.preventDefault()
+      const choice=choices[Number(e.key)-1]
+      choice.click()
+      choice.focus()
+    }
+  }
+  dialog.onclose=()=>dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+  update()
+  return {update,close:()=>dialog.close(),get open(){return dialog.open}}
+}

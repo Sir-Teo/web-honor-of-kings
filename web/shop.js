@@ -1,3 +1,4 @@
+import {chooseReplacement} from './shop-replace.js'
 import {onPanelClose} from './dialog.js'
 import {matchSecond} from './match-clock.js'
 import {plannedGear,shopPresets} from './shop-presets.js'
@@ -65,7 +66,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   const list=$('.goods'),footer=$('footer'),panel=$('.equipment'),detail=$('.gearDetail')
   $('header .gold').onclick=onClose
   const clock=$('header time')
-  let balance,bag,state,updatePresets,updateReport
+  let balance,bag,state,updatePresets,updateReport,replacement
   // Catalog prices change with gear and exchange deadlines. Between
   // those changes income only matters at an affordable price crossing.
   const costs=[],prices=[]
@@ -76,10 +77,14 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
   }
   // Auto-buy can consume a recipe or replace the selected slot between
   // draws. Cancel that click if the visible inventory or terms changed.
+  function currentDeal(e){
+    if(!clock)return true
+    if(beforeCommand&&!beforeCommand(e))return false
+    return refresh()!==false
+  }
   if(clock&&beforeCommand)panel.addEventListener('click',e=>{
     if(!e.target.closest('[data-buy],.takeGear,.queueGear,#buyPart,#preorder,#sell,#bindItem'))return
-    const playing=beforeCommand(e)
-    if(!playing||refresh()===false){
+    if(!currentDeal(e)){
       e.preventDefault()
       e.stopPropagation()
     }
@@ -146,7 +151,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       width=entry.contentRect.width
     })
     resize.observe(list)
-    onPanelClose(dialog,list,()=>resize.disconnect())
+    onPanelClose(dialog,list,()=>{resize.disconnect();replacement?.close()})
     presets.title='P · Quick Buy presets'
     presets.setAttribute('aria-keyshortcuts','P')
     presets.onclick=()=>{
@@ -200,10 +205,30 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     const back=planSlot!=null?strip.querySelector(`[data-slot="${planSlot}"]`):list.querySelector(`[data-recipe="${origin}"],[data-look="${origin}"]`)
     back?.focus({preventScroll:true})
   }
+  const canReplace=(i,deal)=>deal.needsSlot&&player.bag.some(k=>k!==i)
+  function refreshBuy(el,i){
+    const deal=quote(player,i)
+    el.disabled=!deal.affordable&&!canReplace(i,deal)
+  }
+  function buyButton(el,i,deal,done){
+    const replace=canReplace(i,deal)
+    el.disabled=!replace&&!deal.affordable
+    if(replace){
+      el.textContent='Replace…'
+      el.setAttribute('aria-haspopup','dialog')
+      el.onclick=()=>{
+        if(replacement?.open)return
+        replacement=chooseReplacement(player,i,currentDeal,done)
+      }
+    }else{
+      el.textContent=deal.swap?'Switch':'Buy · '+deal.cost
+      el.onclick=()=>{if(purchase(player,i))done()}
+    }
+  }
   function description(item,deal){
     const queued=player.preorder===item.id
     const reason=inactive(item)?'Your item activates when you have less gold than the other holders.':deal.allowed?'':deal.locked?'Requires Pearl of Origin or 20:00':item.jungle&&player.common!=='smite'?'Requires Smite':
-      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?'Inventory full · Select an item in your bag to sell it.':
+      deal.swapWait?'Switch in '+Math.ceil(deal.swapWait)+'s':deal.needsSlot?(canReplace(indexOf(item.id),deal)?'Inventory full · Choose Replace to review a sale.':'Inventory full'):
       item.stats.move?'Sell your current boots first':'Conflicting jungle or roaming equipment'
     return `<div>${icon(item)}<span>${item.name}<b>${deal.cost} gold</b></span></div>
         <p${item.id===1337?' data-revive':''}>${note(item)}</p>
@@ -248,7 +273,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         ${owned?`<p class="gearOwned">Owned · Sell for ${resale(i)} gold</p>`:''}</div>
       <button class="viewTree">Recipe</button>
       <button class="queueGear" ${!queued&&!deal.allowed?'disabled':''}>${queued?'Cancel order':player.preorder?'Replace order':'Preorder'}</button>
-      <button class="takeGear" ${deal.affordable?'':'disabled'}>${deal.swap?'Switch':'Buy · '+deal.cost}</button>`
+      <button class="takeGear"></button>`
     const view=detail.querySelector('.viewTree')
     if(detailed&&i!==target){
       const branch=tree.querySelector('[aria-pressed=true]')
@@ -268,10 +293,9 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     }else view.onclick=()=>inspect(i)
     attachReport(detail.querySelector('.recipeInfo'),i)
     detail.querySelector('.queueGear').onclick=()=>{preorder(player,queued?null:item.id);render()}
-    detail.querySelector('.takeGear').onclick=()=>buy(i)
+    buyButton(detail.querySelector('.takeGear'),i,deal,()=>bought(i))
   }
-  function buy(i){
-    if(!purchase(player,i))return
+  function bought(i){
     selected=-1
     preview=i
     part=-1
@@ -297,13 +321,13 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     list.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>inspect(Number(b.dataset.part)))
     footer.innerHTML=`<div class="recipeActions"><button id="recipeBack">Back</button>
       <button id="preorder" ${!queued&&!deal.allowed?'disabled':''}>${queued?'Cancel order':player.preorder?'Replace order':'Preorder'}</button>
-      <button id="buyPart" class="gold" ${deal.affordable?'':'disabled'}>${deal.swap?'Switch':'Buy · '+deal.cost}</button></div>`
+      <button id="buyPart" class="gold"></button></div>`
     $('#recipeBack').onclick=catalog
     $('#preorder').onclick=()=>{
       preorder(player,queued?null:item.id)
       catalog()
     }
-    $('#buyPart').onclick=()=>{if(purchase(player,focus)){selected=-1;catalog()}}
+    buyButton($('#buyPart'),focus,deal,()=>{selected=-1;catalog()})
   }
   // Refresh prices and ownership only when a deal can change. Ordinary
   // income should never replace a button between pointerdown and pointerup.
@@ -319,6 +343,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
     if(second)clock.textContent=liveClock(time)
     const gearChanged=bag!==player.bag.join(',')
     if(gearChanged||state!==dealState()){
+      replacement?.update()
       if(gearChanged)selected=-1
       render()
       return false
@@ -327,8 +352,9 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
       const previousGold=balance
       balance=Math.floor(player.gold)
       $('header strong').textContent=balance+' gold'
+      replacement?.update()
       if(!editing){
-        if(focus>=0)$('#buyPart').disabled=!quote(player,focus).affordable
+        if(focus>=0)refreshBuy($('#buyPart'),focus)
         else{
           for(const {button,cost,buy} of prices){
             const saving=balance<cost
@@ -337,7 +363,7 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
             else button.classList.toggle('saving',saving)
           }
           const take=$('.takeGear')
-          if(take)take.disabled=!quote(player,preview).affordable
+          if(take)refreshBuy(take,preview)
         }
       }
       updatePresets?.()
@@ -467,8 +493,10 @@ export function equipment(dialog,settings,{player,time=0,game,liveClock,beforeCo
         if(player)editMatchBuild(player,settings,plan)
         else settings.builds[hero.id]=plan
         onSave()
-      }else if(player)return buy(i)
-      else{settings.order=settings.order===i?-1:i;onSave()}
+      }else if(player){
+        if(purchase(player,i))bought(i)
+        return
+      }else{settings.order=settings.order===i?-1:i;onSave()}
       render()
     }
     const toggle=document.createElement('button')

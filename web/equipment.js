@@ -380,6 +380,17 @@ export function sell(u,slot){
   return true
 }
 
+// Only a lack of space can be resolved here. With six items still in
+// keep, none is a component or exchange partner. Removing one cannot
+// raise the cost or introduce a conflict. Recheck before either operation.
+export function replaceGear(u,i,slot,bag){
+  if(!bag||!sameItems(u.bag,bag)||!Number.isInteger(slot)||slot<0||slot>=bag.length||bag[slot]===i)return false
+  const deal=quote(u,i)
+  if(!deal?.needsSlot||!(u.gold+resale(bag[slot])>=deal.cost))return false
+  sell(u,slot)
+  return purchase(u,i)
+}
+
 export function spentSanctuary(u){
   const bag=u.bag.slice(),slot=bag.indexOf(indexOf(1337))
   if(slot<0)return
